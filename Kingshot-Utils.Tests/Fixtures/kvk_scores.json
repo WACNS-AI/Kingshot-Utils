@@ -1,0 +1,57 @@
+{
+ "ok": true,
+ "season": 23,
+ "stage": "armament",
+ "kingdom": 1241,
+ "opponent": 1305,
+ "score": 4471145843,
+ "opponent_score": 6015618795,
+ "updated_at": "2026-11-07T09:44:25.601082+00:00",
+ "days": [
+  {
+   "day": 1,
+   "name": "I",
+   "status": "Ended",
+   "kingdom_score": 871760310,
+   "opponent_score": 538710250,
+   "begin_ts": 1793577600,
+   "end_ts": 1793664000
+  },
+  {
+   "day": 2,
+   "name": "II",
+   "status": "Ended",
+   "kingdom_score": 759634961,
+   "opponent_score": 1684208383,
+   "begin_ts": 1793664000,
+   "end_ts": 1793750400
+  },
+  {
+   "day": 3,
+   "name": "III",
+   "status": "Ended",
+   "kingdom_score": 535997650,
+   "opponent_score": 1141551917,
+   "begin_ts": 1793750400,
+   "end_ts": 1793836800
+  },
+  {
+   "day": 4,
+   "name": "IV",
+   "status": "Ended",
+   "kingdom_score": 979881685,
+   "opponent_score": 1482904540,
+   "begin_ts": 1793836800,
+   "end_ts": 1793923200
+  },
+  {
+   "day": 5,
+   "name": "V",
+   "status": "Ended",
+   "kingdom_score": 1323871237,
+   "opponent_score": 1168243705,
+   "begin_ts": 1793923200,
+   "end_ts": 1794045600
+  }
+ ]
+}

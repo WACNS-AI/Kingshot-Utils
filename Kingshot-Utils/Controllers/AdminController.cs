@@ -1,0 +1,241 @@
+using System.Security.Claims;
+using Kingshot_Utils.Admin;
+using Kingshot_Utils.Data;
+using Kingshot_Utils.Features.Admin;
+using Kingshot_Utils.Features.Input;
+using Kingshot_Utils.Localization;
+using Kingshot_Utils.Models;
+using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.Settings;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using MySqlConnector;
+
+namespace Kingshot_Utils.Controllers;
+
+[Route("admin")]
+[Authorize(Policy = AdminAuth.OwnerPolicy)]
+public sealed class AdminController(
+    AdminCredentialService credentials,
+    LoginThrottle throttle,
+    ISiteSettingsService settingsService,
+    IMightPulseClient mightPulse,
+    MightPulseCache cache,
+    AdminStatusService statusService,
+    IMySqlDb db) : Controller
+{
+    private static readonly string[] DoneCodes = ["saved", "cache", "cached-on", "cached-off", "password"];
+    private static readonly char[] CultureSeparators = [',', ';', ' ', '\n', '\r', '\t'];
+
+    private string ClientKey => HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+
+    // ---------------------------------------------------------------- page --
+    [HttpGet("")]
+    public async Task<IActionResult> Index(string? tab, string? done, string? conn, CancellationToken ct)
+    {
+        var settings = await settingsService.GetAsync(ct);
+        return View(await PageAsync(ParseTab(tab), settings, SettingsForm.From(settings), [],
+            Whitelist(done, DoneCodes), ParseConnection(conn), ct));
+    }
+
+    private static string? Whitelist(string? value, string[] allowed) =>
+        allowed.FirstOrDefault(a => string.Equals(a, value, StringComparison.Ordinal));
+
+    private static AdminTab ParseTab(string? tab) =>
+        Enum.TryParse<AdminTab>(tab, ignoreCase: true, out var t) && Enum.IsDefined(t) ? t : AdminTab.Settings;
+
+    private static MightPulseStatus? ParseConnection(string? conn) =>
+        Enum.TryParse<MightPulseStatus>(conn, out var s) && Enum.IsDefined(s) ? s : null;
+
+    private async Task<AdminPageModel> PageAsync(AdminTab tab, SiteSettings settings, SettingsForm form,
+        IReadOnlyList<string> errors, string? done, MightPulseStatus? connection, CancellationToken ct) =>
+        new(tab, settings, form, await statusService.GetAsync(ct), errors, done, connection);
+
+    private static RedirectResult RedirectToTab(AdminTab tab, string? done = null, MightPulseStatus? conn = null) =>
+        new($"/admin?tab={tab.ToString().ToLowerInvariant()}"
+            + (done is null ? "" : $"&done={done}")
+            + (conn is null ? "" : $"&conn={conn}"));
+
+    // ------------------------------------------------------------ settings --
+    [HttpPost("settings")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SaveSettings([FromForm] SettingsForm form, CancellationToken ct)
+    {
+        var current = await settingsService.GetAsync(ct);
+        var errors = new List<string>();
+
+        var siteName = form.SiteName?.Trim();
+        if (string.IsNullOrEmpty(siteName) || siteName.Length > 60) errors.Add("SiteName");
+
+        var banner = string.IsNullOrWhiteSpace(form.Banner) ? null : form.Banner.Trim();
+        if (banner is { Length: > 280 }) errors.Add("BannerTooLong");
+
+        var tag = string.IsNullOrWhiteSpace(form.HomeAllianceTag) ? null : form.HomeAllianceTag.Trim();
+        var kid = form.HomeKingdomId;
+        if (kid is { } homeKid && !IdParsing.IsValidKingdomId(homeKid)) errors.Add("HomeKingdomRange");
+        else if (tag is { Length: > IdParsing.AllianceTagMaxLength }) errors.Add("HomeTagTooLong");
+        else if ((kid is null) != (tag is null)) errors.Add("HomeAllianceIncomplete");
+
+        if (form.InteractiveDailyReserve is not (>= 0 and <= 10000)) errors.Add("ReserveRange");
+        if (form.PerIpPermitsPerMinute is not (>= SiteSettings.MinPerIpPermitsPerMinute and <= SiteSettings.MaxPerIpPermitsPerMinute))
+            errors.Add("PermitsRange");
+
+        var cultures = (form.EnabledCultures ?? "")
+            .Split(CultureSeparators, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(SiteCultures.TryParse)
+            .ToList();
+        var defaultCulture = SiteCultures.TryParse(form.DefaultCulture);
+        var enabledNames = new List<string>();
+        if (cultures.Count == 0 || cultures.Any(c => c is null) || defaultCulture is null)
+        {
+            errors.Add("InvalidCulture");
+        }
+        else
+        {
+            enabledNames = cultures.Select(c => c!.Name).Distinct(StringComparer.Ordinal).ToList();
+            if (!enabledNames.Contains(defaultCulture.Name, StringComparer.Ordinal)) errors.Add("DefaultCultureNotEnabled");
+        }
+
+        // Only spend an API call when everything else is valid and the alliance actually changed.
+        if (errors.Count == 0 && kid is { } k && tag is not null
+            && (k != current.HomeKingdomId || !string.Equals(tag, current.HomeAllianceTag, StringComparison.Ordinal)))
+        {
+            var lookup = await mightPulse.GetAllianceAsync(k, tag, AllianceIncludes.Info, ct: ct);
+            if (lookup.Status != MightPulseStatus.Ok) errors.Add("HomeAllianceNotFound");
+        }
+
+        if (errors.Count > 0)
+        {
+            return View("Index", await PageAsync(AdminTab.Settings, current, form, errors, null, null, ct));
+        }
+
+        await settingsService.SaveAsync(current with
+        {
+            HomeKingdomId = kid,
+            HomeAllianceTag = tag,
+            SiteName = siteName!,
+            Banner = banner,
+            EnabledCultures = enabledNames,
+            DefaultCulture = defaultCulture!.Name,
+            InteractiveDailyReserve = form.InteractiveDailyReserve!.Value,
+            PerIpPermitsPerMinute = form.PerIpPermitsPerMinute!.Value,
+        }, ct);
+        return RedirectToTab(AdminTab.Settings, "saved");
+    }
+
+    // ------------------------------------------------------------ controls --
+    [HttpPost("cache/clear")]
+    [ValidateAntiForgeryToken]
+    public IActionResult ClearCache()
+    {
+        cache.Clear();
+        return RedirectToTab(AdminTab.Controls, "cache");
+    }
+
+    [HttpPost("cached-only")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CachedOnly([FromForm] bool enabled, CancellationToken ct)
+    {
+        var current = await settingsService.GetAsync(ct);
+        await settingsService.SaveAsync(current with { CachedOnlyMode = enabled }, ct);
+        return RedirectToTab(AdminTab.Controls, enabled ? "cached-on" : "cached-off");
+    }
+
+    [HttpPost("test-connection")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> TestConnection(CancellationToken ct)
+    {
+        var result = await mightPulse.GetUsageAsync(ct);
+        return RedirectToTab(AdminTab.Controls, conn: result.Status);
+    }
+
+    [HttpGet("backup")]
+    public async Task<IActionResult> Backup(CancellationToken ct)
+    {
+        var dump = new MemoryStream();
+        await using (var conn = await db.OpenAsync(readOnly: false, ct))
+        {
+            // The library is synchronous; keep it off the request thread.
+            await Task.Run(() =>
+            {
+                using var cmd = conn.CreateCommand();
+                using var backup = new MySqlBackup(cmd);
+                backup.ExportToStream(dump);
+            }, ct);
+        }
+
+        dump.Position = 0;
+        Response.Headers.CacheControl = "no-store";
+        return File(dump, "application/sql", $"kingshot-{DateTime.UtcNow:yyyyMMdd}.sql");
+    }
+
+    // ------------------------------------------------------------ password --
+    [HttpPost("password")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ChangePassword([FromForm] string? current, [FromForm] string? next, CancellationToken ct)
+    {
+        string? error = null;
+        if (string.IsNullOrEmpty(next) || next.Length < AdminCredentialService.MinPasswordLength) error = "PasswordTooShort";
+        else if (!await credentials.ChangePasswordAsync(current ?? "", next, ct)) error = "PasswordChangeFailed";
+
+        if (error is not null)
+        {
+            var settings = await settingsService.GetAsync(ct);
+            return View("Index", await PageAsync(AdminTab.Password, settings, SettingsForm.From(settings), [error], null, null, ct));
+        }
+
+        return RedirectToTab(AdminTab.Password, "password");
+    }
+
+    // ---------------------------------------------------------- sign-in/out --
+    [HttpGet("login")]
+    [AllowAnonymous]
+    public async Task<IActionResult> Login(string? returnUrl, CancellationToken ct) =>
+        View(await BuildAsync(returnUrl, LoginOutcome.None, ct));
+
+    [HttpPost("login")]
+    [AllowAnonymous]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Login([FromForm] string? password, [FromForm] string? returnUrl, CancellationToken ct)
+    {
+        if (!await credentials.IsConfiguredAsync(ct))
+        {
+            return View(await BuildAsync(returnUrl, LoginOutcome.None, ct));
+        }
+
+        var key = ClientKey;
+        if (throttle.IsLockedOut(key))
+        {
+            return View(await BuildAsync(returnUrl, LoginOutcome.LockedOut, ct));
+        }
+
+        if (!await credentials.VerifyAsync(password ?? "", ct))
+        {
+            throttle.RecordFailure(key);
+            var outcome = throttle.IsLockedOut(key) ? LoginOutcome.LockedOut : LoginOutcome.WrongPassword;
+            return View(await BuildAsync(returnUrl, outcome, ct));
+        }
+
+        throttle.Reset(key);
+        var identity = new ClaimsIdentity([new Claim(ClaimTypes.Name, "owner")], AdminAuth.Scheme);
+        await HttpContext.SignInAsync(AdminAuth.Scheme, new ClaimsPrincipal(identity));
+
+        return Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl!) : Redirect("/admin");
+    }
+
+    [HttpPost("logout")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Logout()
+    {
+        await HttpContext.SignOutAsync(AdminAuth.Scheme);
+        return Redirect("/");
+    }
+
+    private async Task<LoginViewModel> BuildAsync(string? returnUrl, LoginOutcome outcome, CancellationToken ct) =>
+        new(await credentials.IsConfiguredAsync(ct), outcome, Url.IsLocalUrl(returnUrl) ? returnUrl : null);
+}
+
+public enum LoginOutcome { None, WrongPassword, LockedOut }
+
+public sealed record LoginViewModel(bool IsConfigured, LoginOutcome Outcome, string? ReturnUrl);

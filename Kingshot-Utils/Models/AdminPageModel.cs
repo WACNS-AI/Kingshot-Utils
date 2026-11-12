@@ -1,0 +1,44 @@
+using Kingshot_Utils.Features.Admin;
+using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.Settings;
+
+namespace Kingshot_Utils.Models;
+
+/// <summary>Settings form fields as the owner types them; <c>EnabledCultures</c> is a comma-separated list.</summary>
+public sealed class SettingsForm
+{
+    public int? HomeKingdomId { get; set; }
+    public string? HomeAllianceTag { get; set; }
+    public string? SiteName { get; set; }
+    public string? Banner { get; set; }
+    public string? EnabledCultures { get; set; }
+    public string? DefaultCulture { get; set; }
+    public int? InteractiveDailyReserve { get; set; }
+    public int? PerIpPermitsPerMinute { get; set; }
+
+    public static SettingsForm From(SiteSettings s) => new()
+    {
+        HomeKingdomId = s.HomeKingdomId,
+        HomeAllianceTag = s.HomeAllianceTag,
+        SiteName = s.SiteName,
+        Banner = s.Banner,
+        EnabledCultures = string.Join(", ", s.EnabledCultures),
+        DefaultCulture = s.DefaultCulture,
+        InteractiveDailyReserve = s.InteractiveDailyReserve,
+        PerIpPermitsPerMinute = s.PerIpPermitsPerMinute,
+    };
+}
+
+public enum AdminTab { Settings, Controls, Status, Password }
+
+/// <param name="Errors">Codes that map to <c>Admin.Error.{code}</c> resources.</param>
+/// <param name="Done">Whitelisted code of the action that just succeeded (<c>Admin.Done.{code}</c>).</param>
+/// <param name="Connection">Result of the last connection test, shown on the Controls tab.</param>
+public sealed record AdminPageModel(
+    AdminTab Tab,
+    SiteSettings Settings,
+    SettingsForm Form,
+    AdminStatus Status,
+    IReadOnlyList<string> Errors,
+    string? Done,
+    MightPulseStatus? Connection);

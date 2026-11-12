@@ -1,0 +1,80 @@
+using System.Globalization;
+using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.MightPulse.Dtos;
+using Microsoft.Extensions.Options;
+
+namespace Kingshot_Utils.Features.Alliances;
+
+/// <summary>Alliance details, roster and comparison, mapped from MightPulse. Activity fields are never read.</summary>
+public sealed class AllianceService(IMightPulseClient client, IOptions<MightPulseOptions> options)
+{
+    private readonly Uri _assetOrigin = ApiAssetUrl.Origin(options.Value);
+
+    public async Task<PageResult<AllianceDetailsVm>> GetAsync(int kid, string tag, CancellationToken ct)
+    {
+        var result = await client.GetAllianceAsync(kid, tag, AllianceIncludes.Info | AllianceIncludes.Roster, ct: ct);
+        return PageResult.From(result, dto => Map(kid, tag, dto));
+    }
+
+    /// <summary>Two calls (one per side). A failing side makes the whole page that side's problem.</summary>
+    public async Task<PageResult<AllianceCompareVm>> CompareAsync((int kid, string tag) a, (int kid, string tag) b, CancellationToken ct)
+    {
+        var taskA = GetAsync(a.kid, a.tag, ct);
+        var taskB = GetAsync(b.kid, b.tag, ct);
+        var (pa, pb) = (await taskA, await taskB);
+
+        var stale = pa.IsStale || pb.IsStale;
+        var age = Max(pa.AgeSeconds, pb.AgeSeconds);
+        var retry = pa.RetryAfter is { } ra && pb.RetryAfter is { } rb ? (ra > rb ? ra : rb) : pa.RetryAfter ?? pb.RetryAfter;
+
+        if (pa.Model is not { } ma || pb.Model is not { } mb)
+        {
+            var status = pa.Model is null ? pa.Status : pb.Status;
+            return new(status, null, stale, age, retry);
+        }
+
+        return new(MightPulseStatus.Ok, AllianceCompare.Build(ma, mb), stale, age, retry);
+    }
+
+    private static int? Max(int? x, int? y) => x is null ? y : y is null ? x : Math.Max(x.Value, y.Value);
+
+    private AllianceDetailsVm? Map(int kid, string requestedTag, AllianceDto dto)
+    {
+        var info = dto.Info;
+        var members = dto.Roster;
+        if (info is null && (members is null || members.Count == 0)) return null;
+
+        var roster = (members ?? [])
+            .Where(m => m.GovernorId is not null)
+            .Select(m => new AllianceMemberVm(
+                m.GovernorId!.Value.ToString(CultureInfo.InvariantCulture),
+                m.NickName,
+                m.Power,
+                m.TownCenterLevel,
+                m.Kills,
+                m.AllianceRank,
+                m.AllianceRankLabel,
+                ApiAssetUrl.Resolve(m.AvatarUrl, _assetOrigin)))
+            .ToList();
+
+        var abbr = string.IsNullOrWhiteSpace(info?.Abbr) ? null : info.Abbr.Trim();
+        var tag = abbr ?? (string.IsNullOrWhiteSpace(dto.Tag) ? requestedTag : dto.Tag.Trim());
+        var aid = info?.Aid ?? dto.Aid;
+
+        return new AllianceDetailsVm
+        {
+            Kid = (int)(info?.Kid ?? dto.Kid ?? kid),
+            Tag = tag,
+            Aid = aid,
+            Name = info?.Name,
+            Power = info?.Power,
+            MemberCount = info?.Count ?? dto.MemberCount ?? (roster.Count > 0 ? roster.Count : null),
+            LeaderName = info?.LeaderName,
+            LeaderGovernorId = info?.LeaderGovernorId?.ToString(CultureInfo.InvariantCulture),
+            FlagUrl = ApiAssetUrl.Resolve(info?.FlagUrl, _assetOrigin),
+            PowerRank = info?.PowerRank,
+            ColourIndex = AllianceColour.Index(aid, requestedTag),
+            Roster = roster,
+        };
+    }
+}

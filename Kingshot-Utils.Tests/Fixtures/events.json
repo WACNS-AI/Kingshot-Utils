@@ -1,0 +1,175 @@
+{
+ "ok": true,
+ "kid": 1241,
+ "date": "2026-11-12",
+ "count": 21,
+ "categories": [
+  {
+   "name": "Swordland Summit League",
+   "events": [
+    {
+     "name": "Summit Contest",
+     "category": "Swordland Summit League",
+     "when": "30 Oct 00:00 – 14 Dec 24:00",
+     "begin_ts": 1793318400,
+     "end_ts": 1797292800
+    },
+    {
+     "name": "Match Missions",
+     "category": "Swordland Summit League",
+     "when": "2 Nov 00:00 – 13 Dec 24:00",
+     "begin_ts": 1793577600,
+     "end_ts": 1797206400
+    },
+    {
+     "name": "Outcome Prediction",
+     "category": "Swordland Summit League",
+     "when": "7 Nov 00:00 – 14 Dec 24:00",
+     "begin_ts": 1794009600,
+     "end_ts": 1797292800
+    }
+   ]
+  },
+  {
+   "name": "Deals",
+   "events": [
+    {
+     "name": "Mystic Divination",
+     "category": "Deals",
+     "when": "13 Nov 00:00 – 14 Nov 24:00",
+     "begin_ts": 1794528000,
+     "end_ts": 1794700800
+    }
+   ]
+  },
+  {
+   "name": "Events",
+   "events": [
+    {
+     "name": "Call of the Sovereign",
+     "category": "Events",
+     "when": "10 Nov 00:00 – 12 Nov 24:00",
+     "begin_ts": 1794268800,
+     "end_ts": 1794528000
+    },
+    {
+     "name": "Officer Project",
+     "category": "Events",
+     "when": "11 Nov 00:00 – 12 Nov 24:00",
+     "begin_ts": 1794355200,
+     "end_ts": 1794528000
+    },
+    {
+     "name": "Kingdom Transfer",
+     "category": "Events",
+     "when": "8 Nov 00:00 – 14 Nov 24:00",
+     "begin_ts": 1794096000,
+     "end_ts": 1794700800
+    },
+    {
+     "name": "Alliance Brawl",
+     "category": "Events",
+     "when": "9 Nov 00:00 – 15 Nov 12:00",
+     "begin_ts": 1794182400,
+     "end_ts": 1794744000
+    },
+    {
+     "name": "Alliance Championship",
+     "category": "Events",
+     "when": "9 Nov 00:00 – 15 Nov 24:00",
+     "begin_ts": 1794182400,
+     "end_ts": 1794787200
+    },
+    {
+     "name": "Hero Rally",
+     "category": "Events",
+     "when": "9 Nov 00:00 – 22 Nov 24:00",
+     "begin_ts": 1794182400,
+     "end_ts": 1795392000
+    },
+    {
+     "name": "Merchant Empire",
+     "category": "Events",
+     "when": "9 Nov 00:00 – 15 Nov 04:00",
+     "begin_ts": 1794182400,
+     "end_ts": 1794715200
+    },
+    {
+     "name": "Swordland Showdown",
+     "category": "Events",
+     "when": "9 Nov 00:00 – 15 Nov 24:00",
+     "begin_ts": 1794182400,
+     "end_ts": 1794787200
+    },
+    {
+     "name": "Sanctuary Battle",
+     "category": "Events",
+     "when": "10 Nov 00:00 – 13 Nov 24:00",
+     "begin_ts": 1794268800,
+     "end_ts": 1794614400
+    },
+    {
+     "name": "Champion's Way",
+     "category": "Events",
+     "when": "11 Nov 00:00 – 13 Nov 24:00",
+     "begin_ts": 1794355200,
+     "end_ts": 1794614400
+    },
+    {
+     "name": "Armament Competition",
+     "category": "Events",
+     "when": "13 Nov 00:00 – 14 Nov 24:00",
+     "begin_ts": 1794528000,
+     "end_ts": 1794700800
+    },
+    {
+     "name": "Officer Project",
+     "category": "Events",
+     "when": "15 Nov 00:00 – 16 Nov 24:00",
+     "begin_ts": 1794700800,
+     "end_ts": 1794873600
+    },
+    {
+     "name": "Alliance Championship",
+     "category": "Events",
+     "when": "16 Nov 00:00 – 22 Nov 24:00",
+     "begin_ts": 1794787200,
+     "end_ts": 1795392000
+    },
+    {
+     "name": "Golden Glaives",
+     "category": "Events",
+     "when": "16 Nov 00:00 – 17 Nov 24:00",
+     "begin_ts": 1794787200,
+     "end_ts": 1794960000
+    },
+    {
+     "name": "Strongest Governor",
+     "category": "Events",
+     "when": "16 Nov 00:00 – 22 Nov 24:00",
+     "begin_ts": 1794787200,
+     "end_ts": 1795392000
+    }
+   ]
+  },
+  {
+   "name": "Fantasy Theater",
+   "events": [
+    {
+     "name": "Fantasy Theater",
+     "category": "Fantasy Theater",
+     "when": "10 Nov 00:00 – 15 Nov 24:00",
+     "begin_ts": 1794268800,
+     "end_ts": 1794787200
+    },
+    {
+     "name": "Theater Shop",
+     "category": "Fantasy Theater",
+     "when": "10 Nov 00:00 – 16 Nov 24:00",
+     "begin_ts": 1794268800,
+     "end_ts": 1794873600
+    }
+   ]
+  }
+ ]
+}

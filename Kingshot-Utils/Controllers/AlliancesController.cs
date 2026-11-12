@@ -1,0 +1,68 @@
+using Kingshot_Utils.Access;
+using Kingshot_Utils.Features.Alliances;
+using Kingshot_Utils.Features.Input;
+using Kingshot_Utils.MightPulse;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+
+namespace Kingshot_Utils.Controllers;
+
+[Route("alliances")]
+[EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
+public sealed class AlliancesController(AllianceService alliances) : Controller
+{
+    [HttpGet("")]
+    public IActionResult Index() => View(new AlliancesIndexVm());
+
+    [HttpGet("lookup")]
+    public IActionResult Lookup(string? kid, string? tag) =>
+        IdParsing.TryParseKingdomId(kid, out var kingdom) && IdParsing.TryParseAllianceTag(tag, out var parsedTag)
+            ? RedirectToAction(nameof(Details), new { kid = kingdom, tag = parsedTag })
+            : View(nameof(Index), new AlliancesIndexVm { Kid = kid, Tag = tag, LookupInvalid = true });
+
+    [HttpGet("compare")]
+    public async Task<IActionResult> Compare(string? a, string? b, CancellationToken ct)
+    {
+        if (!TryParseSide(a, out var sideA) || !TryParseSide(b, out var sideB))
+        {
+            return View(nameof(Index), new AlliancesIndexVm { CompareA = a, CompareB = b, CompareInvalid = true });
+        }
+
+        var page = await alliances.CompareAsync(sideA, sideB, ct);
+        return View(new AllianceComparePageVm(a!.Trim(), b!.Trim(), page));
+    }
+
+    [HttpGet("{kid:int}/{tag}")]
+    public async Task<IActionResult> Details(int kid, string tag, CancellationToken ct)
+    {
+        if (!IdParsing.TryParseKingdomId(kid.ToString(System.Globalization.CultureInfo.InvariantCulture), out var kingdom) ||
+            !IdParsing.TryParseAllianceTag(tag, out var parsedTag))
+        {
+            return View(nameof(Index), new AlliancesIndexVm
+                { Kid = kid.ToString(System.Globalization.CultureInfo.InvariantCulture), Tag = tag, LookupInvalid = true });
+        }
+
+        var page = await alliances.GetAsync(kingdom, parsedTag, ct);
+        if (page.Status == MightPulseStatus.NotFound)
+        {
+            Response.StatusCode = StatusCodes.Status404NotFound;
+        }
+
+        return View(new AllianceDetailsPageVm(kingdom, parsedTag, page));
+    }
+
+    /// <summary>"1241:ABC": kingdom id, a colon, then the tag (which may itself contain colons).</summary>
+    private static bool TryParseSide(string? input, out (int kid, string tag) side)
+    {
+        side = default;
+        var colon = input?.IndexOf(':') ?? -1;
+        if (colon < 0 || !IdParsing.TryParseKingdomId(input![..colon], out var kid) ||
+            !IdParsing.TryParseAllianceTag(input[(colon + 1)..], out var tag))
+        {
+            return false;
+        }
+
+        side = (kid, tag);
+        return true;
+    }
+}

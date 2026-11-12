@@ -8,4 +8,12 @@
       <UserSecretsId>1aefa54d-4d22-4031-8c06-0efd41d044cf</UserSecretsId>
   </PropertyGroup>
 
+    <ItemGroup>
+      <PackageReference Include="Dapper" Version="2.1.89" />
+      <PackageReference Include="MySqlBackup.NET.MySqlConnector" Version="2.7.1" />
+      <PackageReference Include="MySqlConnector" Version="2.6.2" />
+      <EmbeddedResource Include="Data/Migrations/*.sql" />
+      <InternalsVisibleTo Include="Kingshot-Utils.Tests" />
+    </ItemGroup>
+
 </Project>

@@ -1,0 +1,146 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.Alliances
+@using Kingshot_Utils.Features.Kingdoms
+@using Kingshot_Utils.MightPulse
+@model KingdomBoardPageVm
+@{
+    var data = Model.Page;
+    var b = data.Model;
+    var kid = Model.Kid.ToString(CultureInfo.InvariantCulture);
+    var known = LeaderboardCatalog.All.Any(x => x.Slug == Model.Slug);
+    var boardName = known ? L[$"Board.{Model.Slug}"].Value : L["Kingdoms.BoardsTitle"].Value;
+    ViewData["Title"] = $"{boardName} - {L["Players.KingdomLink", kid].Value}";
+    string Inv(long? v) => v?.ToString(CultureInfo.InvariantCulture) ?? "";
+}
+@section Head {
+    @if (data.Status == MightPulseStatus.Pending)
+    {
+        <meta name="retry-after" content="@data.RetryAfterSeconds.ToString(CultureInfo.InvariantCulture)" />
+    }
+}
+
+<h1 class="page-title">@boardName</h1>
+<p class="profile-sub">
+    <a href="/kingdoms/@kid">@L["Kingdoms.BackToKingdom", kid]</a>
+</p>
+
+<form class="board-picker" method="get" action="/kingdoms/@kid/boards">
+    <label class="form-label" for="board-slug">@L["Kingdoms.BoardPicker"]</label>
+    <select class="form-select" id="board-slug" name="slug">
+        @foreach (var info in LeaderboardCatalog.All)
+        {
+            <option value="@info.Slug" selected="@(info.Slug == Model.Slug)">@L[$"Board.{info.Slug}"]</option>
+        }
+    </select>
+    <button type="submit" class="btn btn-primary">@L["Kingdoms.BoardShow"]</button>
+</form>
+
+<partial name="_DataStatus" model="data.DataStatus" />
+<partial name="_ApiProblem" model="data.Status" />
+
+@if (b is not null)
+{
+    @if (b.CapturedAt is { } captured)
+    {
+        <p class="meta">
+            @L["Kingdoms.CapturedAt"]
+            <time datetime="@captured.UtcDateTime.ToString("O", CultureInfo.InvariantCulture)" data-local="both">@captured.UtcDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) UTC</time>
+        </p>
+    }
+
+    @if (b.Rows.Count == 0)
+    {
+        <p class="meta">@L["Kingdoms.NoRows"]</p>
+    }
+    else
+    {
+        <p class="meta sort-hint" id="board-hint">@L["Players.SortHint"]</p>
+        <div class="table-responsive panel panel--flush">
+            <table class="data-table" data-sortable aria-label="@boardName" aria-describedby="board-hint">
+                <thead>
+                <tr>
+                    <partial name="_SortHead" model='("Kingdoms.Rank", "num", false, true)' />
+                    @if (b.IsAllianceBoard)
+                    {
+                        <partial name="_SortHead" model='("Kingdoms.AllianceCol", "text", false, false)' />
+                        <partial name="_SortHead" model='("Kingdoms.Score", "num", true, false)' />
+                        <partial name="_SortHead" model='("Alliances.Leader", "text", false, false)' />
+                        <partial name="_SortHead" model='("Alliances.Members", "num", true, false)' />
+                    }
+                    else
+                    {
+                        <partial name="_SortHead" model='("Players.Player", "text", false, false)' />
+                        <partial name="_SortHead" model='("Kingdoms.Score", "num", true, false)' />
+                        <partial name="_SortHead" model='("Kingdoms.AllianceCol", "text", false, false)' />
+                    }
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var r in b.Rows)
+                {
+                    <tr>
+                        <th scope="row" class="cell-rank@(r.Rank <= 3 ? " cell-rank--top" : "")" data-value="@r.Rank.ToString(CultureInfo.InvariantCulture)">
+                            @Html.Rank(r.Rank, nullMark: true)
+                        </th>
+                        @if (b.IsAllianceBoard)
+                        {
+                            <td data-value="@(r.Tag ?? r.Name)">
+                                <span class="@AllianceColour.CssClass(r.ColourIndex)">
+                                    <span class="ally-swatch" aria-hidden="true"></span>
+                                    @if (r.Tag is { } tag)
+                                    {
+                                        <a href="/alliances/@r.Kid.ToString(CultureInfo.InvariantCulture)/@Uri.EscapeDataString(tag)"><bdi dir="auto">[@tag]</bdi></a>
+                                    }
+                                </span>
+                                @if (!string.IsNullOrWhiteSpace(r.Name))
+                                {
+                                    <span class="cell-sub">@Html.GameName(r.Name)</span>
+                                }
+                            </td>
+                            <td class="cell-num" data-value="@Inv(r.Score)">@Html.CompactNumber(r.Score, nullMark: true)</td>
+                            <td data-value="@r.LeaderName">
+                                @if (!string.IsNullOrWhiteSpace(r.LeaderName))
+                                {
+                                    @Html.GameName(r.LeaderName)
+                                }
+                                else
+                                {
+                                    @Html.NotAvailable(mark: true)
+                                }
+                            </td>
+                            <td class="cell-num" data-value="@r.MemberCount?.ToString(CultureInfo.InvariantCulture)">@Html.Number(r.MemberCount, nullMark: true)</td>
+                        }
+                        else
+                        {
+                            <td data-value="@(r.Name ?? r.GovernorId)">
+                                @if (r.GovernorId is { } gid)
+                                {
+                                    <a href="/players/@gid">@Html.GameName(r.Name ?? gid)</a>
+                                }
+                                else
+                                {
+                                    @Html.GameName(r.Name)
+                                }
+                            </td>
+                            <td class="cell-num" data-value="@Inv(r.Score)">@Html.CompactNumber(r.Score, nullMark: true)</td>
+                            <td data-value="@r.Tag">
+                                @if (r.Tag is { } tag)
+                                {
+                                    <span class="@AllianceColour.CssClass(r.ColourIndex)">
+                                        <span class="ally-swatch" aria-hidden="true"></span>
+                                        <a href="/alliances/@r.Kid.ToString(CultureInfo.InvariantCulture)/@Uri.EscapeDataString(tag)"><bdi dir="auto">[@tag]</bdi></a>
+                                    </span>
+                                }
+                                else
+                                {
+                                    @Html.NotAvailable(mark: true)
+                                }
+                            </td>
+                        }
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+}

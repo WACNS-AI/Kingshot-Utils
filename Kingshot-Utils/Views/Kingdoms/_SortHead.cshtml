@@ -1,0 +1,10 @@
+@model (string Key, string Kind, bool Num, bool AscendingFirst)
+<th scope="col" class="@(Model.Num ? "cell-num" : null)" data-sort="@Model.Kind" data-sort-first="@(Model.AscendingFirst ? "ascending" : null)" aria-sort="none">
+    <button type="button" class="sort-btn">
+        <span>@L[Model.Key]</span>
+        <svg class="sort-icon" viewBox="0 0 10 14" width="10" height="14" aria-hidden="true" focusable="false">
+            <path class="sort-up" d="M1.5 5.5 5 2l3.5 3.5"/>
+            <path class="sort-down" d="M1.5 8.5 5 12l3.5-3.5"/>
+        </svg>
+    </button>
+</th>

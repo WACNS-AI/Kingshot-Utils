@@ -1,0 +1,700 @@
+{
+ "ok": true,
+ "uid": 45100435,
+ "governor_id": 183828662,
+ "id_type": "governor_id",
+ "include": [
+  "base",
+  "gov_gear",
+  "heroes",
+  "ranks"
+ ],
+ "fresh": false,
+ "cached_at": 1793717235.3176603,
+ "age_seconds": 753875,
+ "player": {
+  "uid": 45100435,
+  "governor_id": 183828662,
+  "fid": 183828662,
+  "nick_name": "ManOfSteel",
+  "kid": 1241,
+  "power": 1032701402,
+  "town_center_level": 70,
+  "vip": null,
+  "x": 470,
+  "y": 502,
+  "kills": 48739416,
+  "office": 3,
+  "online": false,
+  "last_active_at": 1789459384.0,
+  "last_login": "Last active 58d ago",
+  "avatar_url": "https://got-global-avatar.akamaized.net/avatar/2026/06/13/2OkABj_1781330412.png",
+  "alliance": {
+   "aid": 125000018,
+   "abbr": "ULU",
+   "name": "TURAN",
+   "rank": 4,
+   "rank_label": "R4",
+   "power": 26388209144,
+   "count": 97,
+   "flag_url": "/assets/icons/capital_icon_got_4.png",
+   "leader_name": "Gül༄ᵁᴸᵁ"
+  },
+  "shield_endtime": null,
+  "burn_endtime": null,
+  "language": "en"
+ },
+ "heroes": [
+  {
+   "id": 50024,
+   "name": "Long Fei",
+   "level": 80,
+   "star": 30,
+   "stars": 5,
+   "star_label": "5-Star",
+   "quality": null,
+   "power": null,
+   "icon": "/assets/icons/hero_headpic_50024.png",
+   "position": 1,
+   "skill_levels": [
+    {
+     "id": 500241,
+     "level": 5
+    },
+    {
+     "id": 500242,
+     "level": 5
+    },
+    {
+     "id": 500243,
+     "level": 5
+    }
+   ],
+   "exclusive_gear_level": 10,
+   "exclusive_gear": {
+    "id": 1050024,
+    "name": "Immortal's Flask",
+    "level": 10,
+    "slot": "Exclusive",
+    "atk_ratio": 22200,
+    "hp_ratio": 22200,
+    "def_ratio": 22200,
+    "power_ratio": 22200,
+    "slg_skill_id": 500248,
+    "pve_skill_id": 500247,
+    "slg_attr": [
+     {
+      "id": 10103,
+      "value": 22200,
+      "label": "Infantry Lethality"
+     },
+     {
+      "id": 10104,
+      "value": 22200,
+      "label": "Infantry Health"
+     }
+    ]
+   },
+   "gear": [
+    {
+     "eid": 1011501,
+     "sid": 1,
+     "slot": "Helmet",
+     "name": "Champion's Helm",
+     "enhancement_level": 119,
+     "refine_level": 12,
+     "gear_level": 119,
+     "quality": 5,
+     "quality_key": "legendary",
+     "quality_label": "Red Gear",
+     "red": true,
+     "troop": 1,
+     "troop_label": "infantry"
+    },
+    {
+     "eid": 1021501,
+     "sid": 2,
+     "slot": "Gloves",
+     "name": "Champion's Gloves",
+     "enhancement_level": 159,
+     "refine_level": 14,
+     "gear_level": 159,
+     "quality": 5,
+     "quality_key": "legendary",
+     "quality_label": "Red Gear",
+     "red": true,
+     "troop": 1,
+     "troop_label": "infantry"
+    },
+    {
+     "eid": 1031501,
+     "sid": 3,
+     "slot": "Armor",
+     "name": "Champion's Shroud",
+     "enhancement_level": 159,
+     "refine_level": 15,
+     "gear_level": 159,
+     "quality": 5,
+     "quality_key": "legendary",
+     "quality_label": "Red Gear",
+     "red": true,
+     "troop": 1,
+     "troop_label": "infantry"
+    },
+    {
+     "eid": 1041501,
+     "sid": 4,
+     "slot": "Boots",
+     "name": "Champion's Greaves",
+     "enhancement_level": 139,
+     "refine_level": 13,
+     "gear_level": 139,
+     "quality": 5,
+     "quality_key": "legendary",
+     "quality_label": "Red Gear",
+     "red": true,
+     "troop": 1,
+     "troop_label": "infantry"
+    }
+   ]
+  },
+  {
+   "id": 50011,
+   "name": "Amadeus",
+   "level": 80,
+   "star": 30,
+   "stars": 5,
+   "star_label": "5-Star",
+   "quality": null,
+   "power": null,
+   "icon": "/assets/icons/hero_headpic_50011.png",
+   "position": 2,
+   "skill_levels": [
+    {
+     "id": 500111,
+     "level": 5
+    },
+    {
+     "id": 500112,
+     "level": 5
+    },
+    {
+     "id": 500113,
+     "level": 5
+    }
+   ],
+   "exclusive_gear_level": 10,
+   "exclusive_gear": {
+    "id": 1050011,
+    "name": "Aegis of Fate",
+    "level": 10,
+    "slot": "Exclusive",
+    "atk_ratio": 12500,
+    "hp_ratio": 12500,
+    "def_ratio": 12500,
+    "power_ratio": 12500,
+    "slg_skill_id": 500118,
+    "pve_skill_id": 500117,
+    "slg_attr": [
+     {
+      "id": 10103,
+      "value": 12500,
+      "label": "Infantry Lethality"
+     },
+     {
+      "id": 10104,
+      "value": 12500,
+      "label": "Infantry Health"
+     }
+    ]
+   },
+   "gear": [
+    {
+     "eid": 1011501,
+     "sid": 1,
+     "slot": "Helmet",
+     "name": "Champion's Helm",
+     "enhancement_level": 200,
+     "refine_level": 20,
+     "gear_level": 200,
+     "quality": 5,
+     "quality_key": "legendary",
+     "quality_label": "Red Gear",
+     "red": true,
+     "troop": 1,
+     "troop_label": "infantry"
+    },
+    {
+     "eid": 1021501,
+     "sid": 2,
+     "slot": "Gloves",
+     "name": "Champion's Gloves",
+     "enhancement_level": 200,
+     "refine_level": 20,
+     "gear_level": 200,
+     "quality": 5,
+     "quality_key": "legendary",
+     "quality_label": "Red Gear",
+     "red": true,
+     "troop": 1,
+     "troop_label": "infantry"
+    },
+    {
+     "eid": 1031501,
+     "sid": 3,
+     "slot": "Armor",
+     "name": "Champion's Shroud",
+     "enhancement_level": 200,
+     "refine_level": 20,
+     "gear_level": 200,
+     "quality": 5,
+     "quality_key": "legendary",
+     "quality_label": "Red Gear",
+     "red": true,
+     "troop": 1,
+     "troop_label": "infantry"
+    },
+    {
+     "eid": 1041501,
+     "sid": 4,
+     "slot": "Boots",
+     "name": "Champion's Greaves",
+     "enhancement_level": 200,
+     "refine_level": 20,
+     "gear_level": 200,
+     "quality": 5,
+     "quality_key": "legendary",
+     "quality_label": "Red Gear",
+     "red": true,
+     "troop": 1,
+     "troop_label": "infantry"
+    }
+   ]
+  },
+  {
+   "id": 50022,
+   "name": "Rosa",
+   "level": 80,
+   "star": 30,
+   "stars": 5,
+   "star_label": "5-Star",
+   "quality": null,
+   "power": null,
+   "icon": "/assets/icons/hero_headpic_50022.png",
+   "position": 3,
+   "skill_levels": [
+    {
+     "id": 500221,
+     "level": 5
+    },
+    {
+     "id": 500222,
+     "level": 5
+    },
+    {
+     "id": 500223,
+     "level": 5
+    }
+   ],
+   "exclusive_gear_level": 10,
+   "exclusive_gear": {
+    "id": 1050022,
+    "name": "Aeolian",
+    "level": 10,
+    "slot": "Exclusive",
+    "atk_ratio": 18500,
+    "hp_ratio": 18500,
+    "def_ratio": 18500,
+    "power_ratio": 18500,
+    "slg_skill_id": 500228,
+    "pve_skill_id": 500227,
+    "slg_attr": [
+     {
+      "id": 10111,
+      "value": 18500,
+      "label": "Archer Lethality"
+     },
+     {
+      "id": 10112,
+      "value": 18500,
+      "label": "Archer Health"
+     }
+    ]
+   },
+   "gear": [
+    {
+     "eid": 1013501,
+     "sid": 1,
+     "slot": "Helmet",
+     "name": "Annihilator's Faceplate",
+     "enhancement_level": 200,
+     "refine_level": 20,
+     "gear_level": 200,
+     "quality": 5,
+     "quality_key": "legendary",
+     "quality_label": "Red Gear",
+     "red": true,
+     "troop": 3,
+     "troop_label": "archer"
+    },
+    {
+     "eid": 1023501,
+     "sid": 2,
+     "slot": "Gloves",
+     "name": "Annihilator's Bracers",
+     "enhancement_level": 200,
+     "refine_level": 17,
+     "gear_level": 200,
+     "quality": 5,
+     "quality_key": "legendary",
+     "quality_label": "Red Gear",
+     "red": true,
+     "troop": 3,
+     "troop_label": "archer"
+    },
+    {
+     "eid": 1033501,
+     "sid": 3,
+     "slot": "Armor",
+     "name": "Annihilator's Leatherwear",
+     "enhancement_level": 200,
+     "refine_level": 18,
+     "gear_level": 200,
+     "quality": 5,
+     "quality_key": "legendary",
+     "quality_label": "Red Gear",
+     "red": true,
+     "troop": 3,
+     "troop_label": "archer"
+    },
+    {
+     "eid": 1043501,
+     "sid": 4,
+     "slot": "Boots",
+     "name": "Annihilator's Riders",
+     "enhancement_level": 200,
+     "refine_level": 20,
+     "gear_level": 200,
+     "quality": 5,
+     "quality_key": "legendary",
+     "quality_label": "Red Gear",
+     "red": true,
+     "troop": 3,
+     "troop_label": "archer"
+    }
+   ]
+  },
+  {
+   "id": 50027,
+   "name": "Amane",
+   "level": 80,
+   "star": 30,
+   "stars": 5,
+   "star_label": "5-Star",
+   "quality": 4,
+   "power": null,
+   "icon": "/assets/icons/hero_headpic_50027.png",
+   "position": 4,
+   "skill_levels": [
+    {
+     "id": 500271,
+     "level": 5
+    },
+    {
+     "id": 500272,
+     "level": 5
+    },
+    {
+     "id": 500273,
+     "level": 5
+    }
+   ],
+   "exclusive_gear_level": null,
+   "exclusive_gear": null,
+   "gear": [
+    {
+     "eid": 1013501,
+     "sid": 1,
+     "slot": "Helmet",
+     "name": "Annihilator's Faceplate",
+     "enhancement_level": 139,
+     "refine_level": 12,
+     "gear_level": 139,
+     "quality": 5,
+     "quality_key": "legendary",
+     "quality_label": "Red Gear",
+     "red": true,
+     "troop": 3,
+     "troop_label": "archer"
+    },
+    {
+     "eid": 1023501,
+     "sid": 2,
+     "slot": "Gloves",
+     "name": "Annihilator's Bracers",
+     "enhancement_level": 119,
+     "refine_level": 10,
+     "gear_level": 119,
+     "quality": 5,
+     "quality_key": "legendary",
+     "quality_label": "Red Gear",
+     "red": true,
+     "troop": 3,
+     "troop_label": "archer"
+    },
+    {
+     "eid": 1033501,
+     "sid": 3,
+     "slot": "Armor",
+     "name": "Annihilator's Leatherwear",
+     "enhancement_level": 119,
+     "refine_level": 10,
+     "gear_level": 119,
+     "quality": 5,
+     "quality_key": "legendary",
+     "quality_label": "Red Gear",
+     "red": true,
+     "troop": 3,
+     "troop_label": "archer"
+    },
+    {
+     "eid": 1043501,
+     "sid": 4,
+     "slot": "Boots",
+     "name": "Annihilator's Riders",
+     "enhancement_level": 139,
+     "refine_level": 12,
+     "gear_level": 139,
+     "quality": 5,
+     "quality_key": "legendary",
+     "quality_label": "Red Gear",
+     "red": true,
+     "troop": 3,
+     "troop_label": "archer"
+    }
+   ]
+  },
+  {
+   "id": 50016,
+   "name": "Petra",
+   "level": 80,
+   "star": 30,
+   "stars": 5,
+   "star_label": "5-Star",
+   "quality": null,
+   "power": null,
+   "icon": "/assets/icons/hero_headpic_50016.png",
+   "position": 5,
+   "skill_levels": [
+    {
+     "id": 500161,
+     "level": 5
+    },
+    {
+     "id": 500162,
+     "level": 5
+    },
+    {
+     "id": 500163,
+     "level": 5
+    }
+   ],
+   "exclusive_gear_level": 10,
+   "exclusive_gear": {
+    "id": 1050016,
+    "name": "Fate's Writ",
+    "level": 10,
+    "slot": "Exclusive",
+    "atk_ratio": 14000,
+    "hp_ratio": 14000,
+    "def_ratio": 14000,
+    "power_ratio": 14000,
+    "slg_skill_id": 500168,
+    "pve_skill_id": 500167,
+    "slg_attr": [
+     {
+      "id": 10107,
+      "value": 14000,
+      "label": "Cavalry Lethality"
+     },
+     {
+      "id": 10108,
+      "value": 14000,
+      "label": "Cavalry Health"
+     }
+    ]
+   },
+   "gear": [
+    {
+     "eid": 1012501,
+     "sid": 1,
+     "slot": "Helmet",
+     "name": "Judicator's Armet",
+     "enhancement_level": 200,
+     "refine_level": 20,
+     "gear_level": 200,
+     "quality": 5,
+     "quality_key": "legendary",
+     "quality_label": "Red Gear",
+     "red": true,
+     "troop": 2,
+     "troop_label": "cavalry"
+    },
+    {
+     "eid": 1022501,
+     "sid": 2,
+     "slot": "Gloves",
+     "name": "Judicator's Gauntlets",
+     "enhancement_level": 200,
+     "refine_level": 17,
+     "gear_level": 200,
+     "quality": 5,
+     "quality_key": "legendary",
+     "quality_label": "Red Gear",
+     "red": true,
+     "troop": 2,
+     "troop_label": "cavalry"
+    },
+    {
+     "eid": 1032501,
+     "sid": 3,
+     "slot": "Armor",
+     "name": "Judicator's Breastplate",
+     "enhancement_level": 200,
+     "refine_level": 17,
+     "gear_level": 200,
+     "quality": 5,
+     "quality_key": "legendary",
+     "quality_label": "Red Gear",
+     "red": true,
+     "troop": 2,
+     "troop_label": "cavalry"
+    },
+    {
+     "eid": 1042501,
+     "sid": 4,
+     "slot": "Boots",
+     "name": "Judicator's Battle Boots",
+     "enhancement_level": 200,
+     "refine_level": 20,
+     "gear_level": 200,
+     "quality": 5,
+     "quality_key": "legendary",
+     "quality_label": "Red Gear",
+     "red": true,
+     "troop": 2,
+     "troop_label": "cavalry"
+    }
+   ]
+  }
+ ],
+ "ranks": {
+  "power": 1032701402,
+  "power_rank": 1,
+  "kills": 48739416,
+  "kills_rank": 20,
+  "town_center_level": 70,
+  "town_center_rank": 4,
+  "migrant_score": 2966556,
+  "migrant_rank": 2,
+  "mystic_trial": 2895,
+  "mystic_rank": 2,
+  "leaderboards": [
+   {
+    "name": "Personal Power",
+    "value": 1032701402,
+    "value_label": null,
+    "kingdom_rank": 1,
+    "kingdom_rank_label": "#1",
+    "rank_type": 3
+   },
+   {
+    "name": "Kill Count",
+    "value": 48739416,
+    "value_label": null,
+    "kingdom_rank": 20,
+    "kingdom_rank_label": "#20",
+    "rank_type": 4
+   },
+   {
+    "name": "Town Center Level",
+    "value": 70,
+    "value_label": null,
+    "kingdom_rank": 4,
+    "kingdom_rank_label": "#4",
+    "rank_type": 5
+   },
+   {
+    "name": "Migrant Score",
+    "value": 2966556,
+    "value_label": null,
+    "kingdom_rank": 2,
+    "kingdom_rank_label": "#2",
+    "rank_type": 19
+   },
+   {
+    "name": "Mystic Trial",
+    "value": 2895,
+    "value_label": null,
+    "kingdom_rank": 2,
+    "kingdom_rank_label": "#2",
+    "rank_type": 20
+   },
+   {
+    "name": "Coliseum",
+    "value": 10719,
+    "value_label": "72-9",
+    "kingdom_rank": 2,
+    "kingdom_rank_label": "#2",
+    "rank_type": 21
+   },
+   {
+    "name": "Forest of Life",
+    "value": 20305,
+    "value_label": "31-5",
+    "kingdom_rank": 1,
+    "kingdom_rank_label": "#1",
+    "rank_type": 22
+   },
+   {
+    "name": "Crystal Cave",
+    "value": 30355,
+    "value_label": "36-5",
+    "kingdom_rank": 4,
+    "kingdom_rank_label": "#4",
+    "rank_type": 23
+   },
+   {
+    "name": "Knowledge Nexus",
+    "value": 40296,
+    "value_label": "30-6",
+    "kingdom_rank": 2,
+    "kingdom_rank_label": "#2",
+    "rank_type": 24
+   },
+   {
+    "name": "Molten Fort",
+    "value": 50424,
+    "value_label": "43-4",
+    "kingdom_rank": 1,
+    "kingdom_rank_label": "#1",
+    "rank_type": 25
+   },
+   {
+    "name": "Radiant Spire",
+    "value": 60784,
+    "value_label": "79-4",
+    "kingdom_rank": 2,
+    "kingdom_rank_label": "#2",
+    "rank_type": 26
+   }
+  ]
+ },
+ "gov_gear": {
+  "hidden": true,
+  "message": "This player is hiding their governor gear.",
+  "items": []
+ },
+ "refresh": "running",
+ "retry_after": 2
+}

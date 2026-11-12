@@ -1,0 +1,418 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Site.SkipToContent" xml:space="preserve"><value>Skip to content</value></data>
+  <data name="Nav.Main" xml:space="preserve"><value>Main</value></data>
+  <data name="Nav.Home" xml:space="preserve"><value>Home</value></data>
+  <data name="Nav.Players" xml:space="preserve"><value>Players</value></data>
+  <data name="Nav.Alliances" xml:space="preserve"><value>Alliances</value></data>
+  <data name="Nav.Kingdoms" xml:space="preserve"><value>Kingdoms</value></data>
+  <data name="Nav.Kvk" xml:space="preserve"><value>KvK</value></data>
+  <data name="Nav.Events" xml:space="preserve"><value>Events</value></data>
+  <data name="Nav.More" xml:space="preserve"><value>More</value></data>
+  <data name="Shell.Clock" xml:space="preserve"><value>Game time and your time</value></data>
+  <data name="Shell.YourTime" xml:space="preserve"><value>your time</value></data>
+  <data name="Shell.Language" xml:space="preserve"><value>Language</value></data>
+  <data name="Shell.ChangeLanguage" xml:space="preserve"><value>Change</value></data>
+  <data name="Chronicle.Title" xml:space="preserve"><value>Chronicle · last 7 days</value></data>
+  <data name="Chronicle.Kind.Info" xml:space="preserve"><value>Update</value></data>
+  <data name="Chronicle.Kind.Loss" xml:space="preserve"><value>Loss</value></data>
+  <data name="Chronicle.Kind.Win" xml:space="preserve"><value>Win</value></data>
+  <data name="Chronicle.Kind.Join" xml:space="preserve"><value>Joined</value></data>
+  <data name="Chronicle.Kind.Milestone" xml:space="preserve"><value>Milestone</value></data>
+  <data name="Footer.Unofficial" xml:space="preserve"><value>Unofficial fan tool — not affiliated with Century Games.</value></data>
+  <data name="Footer.DataCredit" xml:space="preserve"><value>Game data from</value></data>
+  <data name="Home.Title" xml:space="preserve"><value>Your kingdom at a glance</value></data>
+  <data name="NotAvailable" xml:space="preserve"><value>Not available</value></data>
+  <data name="Data.JustNow" xml:space="preserve"><value>Updated just now</value></data>
+  <data name="Data.UpdatedMinutes.One" xml:space="preserve"><value>Updated 1 minute ago</value></data>
+  <data name="Data.UpdatedMinutes.Two" xml:space="preserve"><value>Updated {0} minutes ago</value></data>
+  <data name="Data.UpdatedMinutes.Few" xml:space="preserve"><value>Updated {0} minutes ago</value></data>
+  <data name="Data.UpdatedMinutes.Many" xml:space="preserve"><value>Updated {0} minutes ago</value></data>
+  <data name="Data.UpdatedMinutes.Other" xml:space="preserve"><value>Updated {0} minutes ago</value></data>
+  <data name="Data.UpdatedHours.One" xml:space="preserve"><value>Updated 1 hour ago</value></data>
+  <data name="Data.UpdatedHours.Two" xml:space="preserve"><value>Updated {0} hours ago</value></data>
+  <data name="Data.UpdatedHours.Few" xml:space="preserve"><value>Updated {0} hours ago</value></data>
+  <data name="Data.UpdatedHours.Many" xml:space="preserve"><value>Updated {0} hours ago</value></data>
+  <data name="Data.UpdatedHours.Other" xml:space="preserve"><value>Updated {0} hours ago</value></data>
+  <data name="Data.MayBeOutdated" xml:space="preserve"><value>Data may be outdated</value></data>
+  <data name="Problem.NotFound" xml:space="preserve"><value>MightPulse has no record of that. Check the ID and try again.</value></data>
+  <data name="Problem.Pending" xml:space="preserve"><value>MightPulse is fetching this for the first time. The page will refresh by itself in a few seconds.</value></data>
+  <data name="Problem.QuotaExhausted" xml:space="preserve"><value>The site has used up its data allowance for now. Try again in a little while.</value></data>
+  <data name="Problem.Unavailable" xml:space="preserve"><value>MightPulse isn't responding right now. Try again in a few minutes.</value></data>
+  <data name="Problem.LookupFailed" xml:space="preserve"><value>The game server didn't answer this lookup. Try again shortly.</value></data>
+  <data name="Problem.Forbidden" xml:space="preserve"><value>This data needs a Mighty-tier MightPulse key, and the site's key does not include it. The site owner can upgrade the key.</value></data>
+  <data name="Problem.InvalidRequest" xml:space="preserve"><value>That request isn't valid. Check what you entered and try again.</value></data>
+  <data name="Problem.Unauthorized" xml:space="preserve"><value>MightPulse rejected the site's key. The site owner needs to check it.</value></data>
+  <data name="Error.Title" xml:space="preserve"><value>Something went wrong</value></data>
+  <data name="Error.Body" xml:space="preserve"><value>The page couldn't be shown. Go back and try again in a moment.</value></data>
+  <data name="Error.RequestId" xml:space="preserve"><value>Reference:</value></data>
+  <data name="Admin.Title" xml:space="preserve"><value>Owner</value></data>
+  <data name="Admin.Login.Title" xml:space="preserve"><value>Owner sign-in</value></data>
+  <data name="Admin.Login.Password" xml:space="preserve"><value>Password</value></data>
+  <data name="Admin.Login.Submit" xml:space="preserve"><value>Sign in</value></data>
+  <data name="Admin.Login.Wrong" xml:space="preserve"><value>That password is not right. Check it and try again.</value></data>
+  <data name="Admin.Login.LockedOut" xml:space="preserve"><value>Too many failed attempts. Wait 5 minutes, then try again.</value></data>
+  <data name="Admin.NotConfigured" xml:space="preserve"><value>No owner password is set, so sign-in is closed. Set the Admin__InitialPassword environment variable (Admin:InitialPassword in configuration) and restart the site.</value></data>
+  <data name="Admin.Tabs" xml:space="preserve"><value>Owner sections</value></data>
+  <data name="Admin.Tab.Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Admin.Tab.Controls" xml:space="preserve"><value>Controls</value></data>
+  <data name="Admin.Tab.Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Admin.Tab.Password" xml:space="preserve"><value>Password</value></data>
+  <data name="Admin.SignOut" xml:space="preserve"><value>Sign out</value></data>
+  <data name="Admin.Done.saved" xml:space="preserve"><value>Settings saved.</value></data>
+  <data name="Admin.Done.cache" xml:space="preserve"><value>Cache cleared. The next visits fetch fresh data.</value></data>
+  <data name="Admin.Done.cached-on" xml:space="preserve"><value>Cached-only mode is on. The site now serves saved data and makes no live calls.</value></data>
+  <data name="Admin.Done.cached-off" xml:space="preserve"><value>Cached-only mode is off. Live calls are allowed again.</value></data>
+  <data name="Admin.Done.password" xml:space="preserve"><value>Password changed. Use the new one next time you sign in.</value></data>
+  <data name="Admin.Error.SiteName" xml:space="preserve"><value>Enter a site name of up to 60 characters.</value></data>
+  <data name="Admin.Error.BannerTooLong" xml:space="preserve"><value>The banner is too long. Keep it under 280 characters.</value></data>
+  <data name="Admin.Error.HomeAllianceIncomplete" xml:space="preserve"><value>Enter both the kingdom number and the alliance tag, or leave both empty.</value></data>
+  <data name="Admin.Error.HomeKingdomRange" xml:space="preserve"><value>The kingdom number must be a whole number from 1 to 999999.</value></data>
+  <data name="Admin.Error.HomeTagTooLong" xml:space="preserve"><value>The alliance tag is too long. Use up to 10 characters.</value></data>
+  <data name="Admin.Error.ReserveRange" xml:space="preserve"><value>The daily reserve must be a whole number from 0 to 10,000.</value></data>
+  <data name="Admin.Error.PermitsRange" xml:space="preserve"><value>Requests per minute must be a whole number from 1 to 600.</value></data>
+  <data name="Admin.Error.InvalidCulture" xml:space="preserve"><value>One of the language codes is not valid. Use codes like en or ar, separated by commas.</value></data>
+  <data name="Admin.Error.DefaultCultureNotEnabled" xml:space="preserve"><value>The default language must be one of the enabled languages.</value></data>
+  <data name="Admin.Error.PasswordTooShort" xml:space="preserve"><value>The new password needs at least 10 characters.</value></data>
+  <data name="Admin.Error.PasswordChangeFailed" xml:space="preserve"><value>The password was not changed. Check the current password and try again.</value></data>
+  <data name="Admin.Settings.HomeTitle" xml:space="preserve"><value>Home alliance</value></data>
+  <data name="Admin.Settings.HomeHelp" xml:space="preserve"><value>The alliance the home page follows. It is checked with MightPulse before saving.</value></data>
+  <data name="Admin.Settings.HomeKingdom" xml:space="preserve"><value>Kingdom number</value></data>
+  <data name="Admin.Settings.HomeTag" xml:space="preserve"><value>Alliance tag</value></data>
+  <data name="Admin.Settings.SiteTitle" xml:space="preserve"><value>Site</value></data>
+  <data name="Admin.Settings.SiteName" xml:space="preserve"><value>Site name</value></data>
+  <data name="Admin.Settings.Banner" xml:space="preserve"><value>Banner message</value></data>
+  <data name="Admin.Settings.BannerHelp" xml:space="preserve"><value>Shown under the header on every page. Leave empty for none.</value></data>
+  <data name="Admin.Settings.LanguagesTitle" xml:space="preserve"><value>Languages</value></data>
+  <data name="Admin.Settings.EnabledCultures" xml:space="preserve"><value>Enabled languages</value></data>
+  <data name="Admin.Settings.EnabledCulturesHelp" xml:space="preserve"><value>Language codes separated by commas, for example en, ar.</value></data>
+  <data name="Admin.Settings.DefaultCulture" xml:space="preserve"><value>Default language</value></data>
+  <data name="Admin.Settings.LimitsTitle" xml:space="preserve"><value>Data allowance</value></data>
+  <data name="Admin.Settings.Reserve" xml:space="preserve"><value>Daily reserve for visitors</value></data>
+  <data name="Admin.Settings.ReserveHelp" xml:space="preserve"><value>Calls kept back each day for people using the site. Background jobs stop when this many remain.</value></data>
+  <data name="Admin.Settings.Permits" xml:space="preserve"><value>Requests per visitor per minute</value></data>
+  <data name="Admin.Settings.PermitsHelp" xml:space="preserve"><value>Applies to live data pages, counted per IP address.</value></data>
+  <data name="Admin.Settings.Save" xml:space="preserve"><value>Save settings</value></data>
+  <data name="Admin.Access.Title" xml:space="preserve"><value>Who can use the site</value></data>
+  <data name="Admin.Access.Public" xml:space="preserve"><value>Public</value></data>
+  <data name="Admin.Access.AllianceOnly" xml:space="preserve"><value>Alliance only</value></data>
+  <data name="Admin.Access.SpecificPeople" xml:space="preserve"><value>Specific people</value></data>
+  <data name="Admin.ComingLater" xml:space="preserve"><value>Coming later</value></data>
+  <data name="Admin.Controls.CachedOnlyTitle" xml:space="preserve"><value>Cached-only mode</value></data>
+  <data name="Admin.Controls.CachedOnlyHelp" xml:space="preserve"><value>Serve saved data only and make no live MightPulse calls. Use it when the allowance is nearly gone.</value></data>
+  <data name="Admin.Controls.On" xml:space="preserve"><value>On</value></data>
+  <data name="Admin.Controls.Off" xml:space="preserve"><value>Off</value></data>
+  <data name="Admin.Controls.TurnOn" xml:space="preserve"><value>Turn on</value></data>
+  <data name="Admin.Controls.TurnOff" xml:space="preserve"><value>Turn off</value></data>
+  <data name="Admin.Controls.CacheTitle" xml:space="preserve"><value>Saved data</value></data>
+  <data name="Admin.Controls.CacheHelp" xml:space="preserve"><value>Forget everything saved in memory so the next visits fetch fresh data. This spends calls.</value></data>
+  <data name="Admin.Controls.CacheClear" xml:space="preserve"><value>Clear saved data</value></data>
+  <data name="Admin.Controls.TestTitle" xml:space="preserve"><value>MightPulse connection</value></data>
+  <data name="Admin.Controls.TestHelp" xml:space="preserve"><value>Ask MightPulse for the key's usage to confirm the key and the connection work.</value></data>
+  <data name="Admin.Controls.TestRun" xml:space="preserve"><value>Test connection</value></data>
+  <data name="Admin.Connection.Ok" xml:space="preserve"><value>Connected. MightPulse accepted the key.</value></data>
+  <data name="Admin.Connection.Unauthorized" xml:space="preserve"><value>MightPulse rejected the key. Check MightPulse__ApiKey and restart the site.</value></data>
+  <data name="Admin.Connection.Unavailable" xml:space="preserve"><value>MightPulse did not answer. Try again in a few minutes.</value></data>
+  <data name="Admin.Controls.BackupTitle" xml:space="preserve"><value>Database backup</value></data>
+  <data name="Admin.Controls.BackupHelp" xml:space="preserve"><value>Download the whole database as one SQL file. It includes the password hash, so keep it private.</value></data>
+  <data name="Admin.Controls.BackupDownload" xml:space="preserve"><value>Download backup</value></data>
+  <data name="Admin.Status.ApiKey" xml:space="preserve"><value>API key</value></data>
+  <data name="Admin.Status.KeySet" xml:space="preserve"><value>Set</value></data>
+  <data name="Admin.Status.KeyMissing" xml:space="preserve"><value>Not set. Set the MightPulse__ApiKey environment variable and restart the site.</value></data>
+  <data name="Admin.Status.DailyQuota" xml:space="preserve"><value>Today's allowance</value></data>
+  <data name="Admin.Status.MinuteQuota" xml:space="preserve"><value>This minute</value></data>
+  <data name="Admin.Status.QuotaUsed" xml:space="preserve"><value>{0} of {1} used</value></data>
+  <data name="Admin.Status.QuotaResets" xml:space="preserve"><value>Resets {0} UTC</value></data>
+  <data name="Admin.Status.QuotaUnknown" xml:space="preserve"><value>Not measured yet. It fills in after the first MightPulse call.</value></data>
+  <data name="Admin.Status.Breaker" xml:space="preserve"><value>MightPulse circuit</value></data>
+  <data name="Admin.Status.BreakerOpen" xml:space="preserve"><value>Open. Live calls are paused after repeated failures and will retry by themselves.</value></data>
+  <data name="Admin.Status.BreakerClosed" xml:space="preserve"><value>Closed. Live calls are flowing.</value></data>
+  <data name="Admin.Status.Database" xml:space="preserve"><value>Database</value></data>
+  <data name="Admin.Status.DbReachable" xml:space="preserve"><value>Reachable</value></data>
+  <data name="Admin.Status.DbUnreachable" xml:space="preserve"><value>Not reachable. Check the connection string and the MySQL server.</value></data>
+  <data name="Admin.Status.DbSize" xml:space="preserve"><value>Size {0}</value></data>
+  <data name="Admin.Password.Title" xml:space="preserve"><value>Change password</value></data>
+  <data name="Admin.Password.Current" xml:space="preserve"><value>Current password</value></data>
+  <data name="Admin.Password.Next" xml:space="preserve"><value>New password</value></data>
+  <data name="Admin.Password.NextHelp" xml:space="preserve"><value>At least 10 characters.</value></data>
+  <data name="Admin.Password.Submit" xml:space="preserve"><value>Change password</value></data>
+  <data name="Admin.HomeAllianceNotFound" xml:space="preserve"><value>MightPulse could not confirm that alliance. Check the kingdom number and tag, and that the API key works, then save again. Nothing was saved.</value></data>
+  <data name="Data.UpdatedDays.One" xml:space="preserve"><value>Updated 1 day ago</value></data>
+  <data name="Data.UpdatedDays.Two" xml:space="preserve"><value>Updated {0} days ago</value></data>
+  <data name="Data.UpdatedDays.Few" xml:space="preserve"><value>Updated {0} days ago</value></data>
+  <data name="Data.UpdatedDays.Many" xml:space="preserve"><value>Updated {0} days ago</value></data>
+  <data name="Data.UpdatedDays.Other" xml:space="preserve"><value>Updated {0} days ago</value></data>
+  <data name="Num.Thousand" xml:space="preserve"><value>{0}K</value></data>
+  <data name="Num.Million" xml:space="preserve"><value>{0}M</value></data>
+  <data name="Num.Billion" xml:space="preserve"><value>{0}B</value></data>
+  <data name="Num.Trillion" xml:space="preserve"><value>{0}T</value></data>
+  <data name="Validation.GovernorId" xml:space="preserve"><value>Enter a governor ID: 5 to 12 digits, nothing else.</value></data>
+  <data name="Validation.CompareIds" xml:space="preserve"><value>Paste at least one governor ID (5 to 12 digits).</value></data>
+  <data name="Players.Title" xml:space="preserve"><value>Players</value></data>
+  <data name="Players.Lede" xml:space="preserve"><value>Look up a governor by ID, or paste several IDs to compare them side by side.</value></data>
+  <data name="Players.LookupTitle" xml:space="preserve"><value>Look up a player</value></data>
+  <data name="Players.GovernorId" xml:space="preserve"><value>Governor ID</value></data>
+  <data name="Players.GovernorIdHelp" xml:space="preserve"><value>It's on the player's profile in the game. Arabic digits work too.</value></data>
+  <data name="Players.LookupSubmit" xml:space="preserve"><value>Look up</value></data>
+  <data name="Players.CompareTitle" xml:space="preserve"><value>Compare players</value></data>
+  <data name="Players.CompareIds" xml:space="preserve"><value>Governor IDs</value></data>
+  <data name="Players.CompareHelp" xml:space="preserve"><value>Up to 50, separated by commas, spaces or new lines.</value></data>
+  <data name="Players.CompareSubmit" xml:space="preserve"><value>Compare</value></data>
+  <data name="Players.CompareAgain" xml:space="preserve"><value>Change the list</value></data>
+  <data name="Players.CompareFound" xml:space="preserve"><value>{0} of {1} found</value></data>
+  <data name="Players.NotFoundIds" xml:space="preserve"><value>No record for: {0}</value></data>
+  <data name="Players.PendingIds" xml:space="preserve"><value>Still being fetched: {0}. The page will refresh by itself.</value></data>
+  <data name="Players.FailedIds" xml:space="preserve"><value>The game server didn't answer for: {0}</value></data>
+  <data name="Alliances.SortBy" xml:space="preserve"><value>Sort by</value></data>
+  <data name="Players.SortHint" xml:space="preserve"><value>Tap a column heading to sort.</value></data>
+  <data name="Players.Governor" xml:space="preserve"><value>Governor {0}</value></data>
+  <data name="Players.Stats" xml:space="preserve"><value>Player stats</value></data>
+  <data name="Players.Player" xml:space="preserve"><value>Player</value></data>
+  <data name="Players.Id" xml:space="preserve"><value>ID</value></data>
+  <data name="Players.Kingdom" xml:space="preserve"><value>Kingdom</value></data>
+  <data name="Players.KingdomLink" xml:space="preserve"><value>Kingdom {0}</value></data>
+  <data name="Players.Alliance" xml:space="preserve"><value>Alliance</value></data>
+  <data name="Players.NoAlliance" xml:space="preserve"><value>No alliance</value></data>
+  <data name="Players.Power" xml:space="preserve"><value>Power</value></data>
+  <data name="Players.Kills" xml:space="preserve"><value>Kills</value></data>
+  <data name="Players.TownCenter" xml:space="preserve"><value>Town Center</value></data>
+  <data name="Players.Vip" xml:space="preserve"><value>VIP</value></data>
+  <data name="Players.Coordinates" xml:space="preserve"><value>Coordinates</value></data>
+  <data name="Players.PowerRank" xml:space="preserve"><value>Power rank</value></data>
+  <data name="Players.KillsRank" xml:space="preserve"><value>Kills rank</value></data>
+  <data name="Players.Total" xml:space="preserve"><value>Total</value></data>
+  <data name="Players.Ranks" xml:space="preserve"><value>Kingdom ranks</value></data>
+  <data name="Players.Board" xml:space="preserve"><value>Leaderboard</value></data>
+  <data name="Players.Value" xml:space="preserve"><value>Value</value></data>
+  <data name="Players.Rank" xml:space="preserve"><value>Rank</value></data>
+  <data name="Players.NoRanks" xml:space="preserve"><value>Not on any kingdom leaderboard right now.</value></data>
+  <data name="Players.Heroes" xml:space="preserve"><value>Heroes</value></data>
+  <data name="Players.NoHeroes" xml:space="preserve"><value>No hero data for this player.</value></data>
+  <data name="Players.Level" xml:space="preserve"><value>Level {0}</value></data>
+  <data name="Players.Stars.One" xml:space="preserve"><value>1 star</value></data>
+  <data name="Players.Stars.Two" xml:space="preserve"><value>{0} stars</value></data>
+  <data name="Players.Stars.Few" xml:space="preserve"><value>{0} stars</value></data>
+  <data name="Players.Stars.Many" xml:space="preserve"><value>{0} stars</value></data>
+  <data name="Players.Stars.Other" xml:space="preserve"><value>{0} stars</value></data>
+  <data name="Players.Skills" xml:space="preserve"><value>Skills</value></data>
+  <data name="Players.ExclusiveGear" xml:space="preserve"><value>Exclusive gear</value></data>
+  <data name="Players.NoExclusiveGear" xml:space="preserve"><value>None yet</value></data>
+  <data name="Players.Gear" xml:space="preserve"><value>Gear</value></data>
+  <data name="Players.GearSlot" xml:space="preserve"><value>Slot</value></data>
+  <data name="Players.GearItem" xml:space="preserve"><value>Item</value></data>
+  <data name="Players.Enhancement" xml:space="preserve"><value>Level</value></data>
+  <data name="Players.Refine" xml:space="preserve"><value>Refine</value></data>
+  <data name="Players.RedGear" xml:space="preserve"><value>Red gear</value></data>
+  <data name="Players.GovGear" xml:space="preserve"><value>Governor gear</value></data>
+  <data name="Players.GovGearHidden" xml:space="preserve"><value>Hidden by the player.</value></data>
+  <data name="Players.GovGearEmpty" xml:space="preserve"><value>No governor gear to show.</value></data>
+  <data name="Players.TryAnother" xml:space="preserve"><value>Look up another player</value></data>
+  <data name="Board.alliance_power" xml:space="preserve"><value>Alliance Power</value></data>
+  <data name="Board.alliance_kills" xml:space="preserve"><value>Alliance Kills</value></data>
+  <data name="Board.personal_power" xml:space="preserve"><value>Personal Power</value></data>
+  <data name="Board.kills" xml:space="preserve"><value>Kill Count</value></data>
+  <data name="Board.town_center" xml:space="preserve"><value>Town Center Level</value></data>
+  <data name="Board.rebel_conquest" xml:space="preserve"><value>Rebel Conquest Stage</value></data>
+  <data name="Board.single_hero" xml:space="preserve"><value>Single Hero Power</value></data>
+  <data name="Board.hero_total" xml:space="preserve"><value>Hero Total Power</value></data>
+  <data name="Board.troop_power" xml:space="preserve"><value>Troop Power</value></data>
+  <data name="Board.building_power" xml:space="preserve"><value>Building Power</value></data>
+  <data name="Board.research_power" xml:space="preserve"><value>Research Power</value></data>
+  <data name="Board.hero_no_equip" xml:space="preserve"><value>Hero Power Without Gear</value></data>
+  <data name="Board.hero_equip" xml:space="preserve"><value>Hero Gear Power</value></data>
+  <data name="Board.gov_gear" xml:space="preserve"><value>Governor Gear Power</value></data>
+  <data name="Board.gov_charm" xml:space="preserve"><value>Governor Charm Power</value></data>
+  <data name="Board.pet_power" xml:space="preserve"><value>Total Pet Power</value></data>
+  <data name="Board.island_prosperity" xml:space="preserve"><value>Island Prosperity</value></data>
+  <data name="Board.migrant_score" xml:space="preserve"><value>Migrant Score</value></data>
+  <data name="Board.mystic_trial" xml:space="preserve"><value>Mystic Trial</value></data>
+  <data name="Board.coliseum" xml:space="preserve"><value>Coliseum</value></data>
+  <data name="Board.forest_of_life" xml:space="preserve"><value>Forest of Life</value></data>
+  <data name="Board.crystal_cave" xml:space="preserve"><value>Crystal Cave</value></data>
+  <data name="Board.knowledge_nexus" xml:space="preserve"><value>Knowledge Nexus</value></data>
+  <data name="Board.molten_fort" xml:space="preserve"><value>Molten Fort</value></data>
+  <data name="Board.radiant_spire" xml:space="preserve"><value>Radiant Spire</value></data>
+  <data name="Board.master_power" xml:space="preserve"><value>Master Total Power</value></data>
+  <data name="Alliances.Title" xml:space="preserve"><value>Alliances</value></data>
+  <data name="Alliances.Lede" xml:space="preserve"><value>Look up an alliance and its roster, or put two alliances side by side.</value></data>
+  <data name="Alliances.LookupTitle" xml:space="preserve"><value>Look up an alliance</value></data>
+  <data name="Alliances.KingdomId" xml:space="preserve"><value>Kingdom number</value></data>
+  <data name="Alliances.Tag" xml:space="preserve"><value>Alliance tag</value></data>
+  <data name="Alliances.TagHelp" xml:space="preserve"><value>Type the tag exactly as it appears in the game. Capital letters matter.</value></data>
+  <data name="Alliances.LookupSubmit" xml:space="preserve"><value>Look up</value></data>
+  <data name="Alliances.CompareTitle" xml:space="preserve"><value>Compare alliances</value></data>
+  <data name="Alliances.SideA" xml:space="preserve"><value>First alliance</value></data>
+  <data name="Alliances.SideB" xml:space="preserve"><value>Second alliance</value></data>
+  <data name="Alliances.CompareHelp" xml:space="preserve"><value>Kingdom number, a colon, then the tag. For example 1241:ABC.</value></data>
+  <data name="Alliances.CompareSubmit" xml:space="preserve"><value>Compare</value></data>
+  <data name="Alliances.CompareAgain" xml:space="preserve"><value>Change the alliances</value></data>
+  <data name="Alliances.CompareWith" xml:space="preserve"><value>Compare with another alliance</value></data>
+  <data name="Alliances.TryAnother" xml:space="preserve"><value>Try another alliance</value></data>
+  <data name="Alliances.Stats" xml:space="preserve"><value>Alliance stats</value></data>
+  <data name="Alliances.Leader" xml:space="preserve"><value>Leader</value></data>
+  <data name="Alliances.Members" xml:space="preserve"><value>Members</value></data>
+  <data name="Alliances.Roster" xml:space="preserve"><value>Roster</value></data>
+  <data name="Alliances.Rank" xml:space="preserve"><value>Rank</value></data>
+  <data name="Alliances.NoRoster" xml:space="preserve"><value>No roster data for this alliance.</value></data>
+  <data name="Alliances.Overview" xml:space="preserve"><value>Overview</value></data>
+  <data name="Alliances.Measure" xml:space="preserve"><value>Measure</value></data>
+  <data name="Alliances.TotalPower" xml:space="preserve"><value>Total power</value></data>
+  <data name="Alliances.AveragePower" xml:space="preserve"><value>Average power</value></data>
+  <data name="Alliances.MaxPower" xml:space="preserve"><value>Strongest member</value></data>
+  <data name="Alliances.TcLevels" xml:space="preserve"><value>Town Center levels</value></data>
+  <data name="Alliances.PowerSpread" xml:space="preserve"><value>Power spread</value></data>
+  <data name="Alliances.PowerSpreadHelp" xml:space="preserve"><value>Members grouped by their power as a share of the alliance's strongest member.</value></data>
+  <data name="Alliances.Band" xml:space="preserve"><value>Share of strongest member's power</value></data>
+  <data name="Validation.AllianceLookup" xml:space="preserve"><value>Enter a kingdom number (digits only) and an alliance tag of up to 10 characters.</value></data>
+  <data name="Validation.AllianceCompare" xml:space="preserve"><value>Write each alliance as the kingdom number, a colon and the tag, for example 1241:ABC.</value></data>
+  <data name="Kingdoms.Title" xml:space="preserve"><value>Kingdoms</value></data>
+  <data name="Kingdoms.Lede" xml:space="preserve"><value>Browse every kingdom, or open one by its number.</value></data>
+  <data name="Kingdoms.GoTitle" xml:space="preserve"><value>Open a kingdom</value></data>
+  <data name="Kingdoms.GoLabel" xml:space="preserve"><value>Kingdom number</value></data>
+  <data name="Kingdoms.GoSubmit" xml:space="preserve"><value>Open</value></data>
+  <data name="Validation.KingdomGo" xml:space="preserve"><value>Enter a kingdom number: digits only, up to 6.</value></data>
+  <data name="Kingdoms.ListTitle" xml:space="preserve"><value>All kingdoms</value></data>
+  <data name="Kingdoms.Kingdom" xml:space="preserve"><value>Kingdom</value></data>
+  <data name="Kingdoms.Players" xml:space="preserve"><value>Players</value></data>
+  <data name="Kingdoms.Alliances" xml:space="preserve"><value>Alliances</value></data>
+  <data name="Kingdoms.Pager" xml:space="preserve"><value>Pages</value></data>
+  <data name="Kingdoms.Prev" xml:space="preserve"><value>Previous page</value></data>
+  <data name="Kingdoms.Next" xml:space="preserve"><value>Next page</value></data>
+  <data name="Kingdoms.PageOf" xml:space="preserve"><value>Page {0} of {1}</value></data>
+  <data name="Kingdoms.Stats" xml:space="preserve"><value>Kingdom stats</value></data>
+  <data name="Kingdoms.Concentration" xml:space="preserve"><value>Power concentration</value></data>
+  <data name="Kingdoms.ConcentrationHelp" xml:space="preserve"><value>Share of the kingdom's total power held by its strongest governors.</value></data>
+  <data name="Kingdoms.Top1" xml:space="preserve"><value>Strongest governor</value></data>
+  <data name="Kingdoms.Top10" xml:space="preserve"><value>Top 10 governors</value></data>
+  <data name="Kingdoms.Top20" xml:space="preserve"><value>Top 20 governors</value></data>
+  <data name="Kingdoms.Facts" xml:space="preserve"><value>Kingdom facts</value></data>
+  <data name="Kingdoms.GovPower" xml:space="preserve"><value>Governor power</value></data>
+  <data name="Kingdoms.AlliancePower" xml:space="preserve"><value>Alliance power</value></data>
+  <data name="Kingdoms.AvgPower" xml:space="preserve"><value>Average power</value></data>
+  <data name="Kingdoms.Located" xml:space="preserve"><value>Players with a known location</value></data>
+  <data name="Kingdoms.Active7d" xml:space="preserve"><value>Active in 7 days</value></data>
+  <data name="Kingdoms.Active30d" xml:space="preserve"><value>Active in 30 days</value></data>
+  <data name="Kingdoms.AllianceKills" xml:space="preserve"><value>Alliance kills</value></data>
+  <data name="Kingdoms.PowerGain7d" xml:space="preserve"><value>Power gained in 7 days</value></data>
+  <data name="Kingdoms.TcPushers" xml:space="preserve"><value>Town Center pushers, 7 days</value></data>
+  <data name="Kingdoms.Age" xml:space="preserve"><value>Age in days</value></data>
+  <data name="Kingdoms.OpenedOn" xml:space="preserve"><value>Opened on</value></data>
+  <data name="Kingdoms.Health" xml:space="preserve"><value>Health grade</value></data>
+  <data name="Kingdoms.ActivityRank" xml:space="preserve"><value>Activity rank</value></data>
+  <data name="Kingdoms.BoardsTitle" xml:space="preserve"><value>Leaderboards</value></data>
+  <data name="Kingdoms.BoardsHelp" xml:space="preserve"><value>Open any board for its top 100. The figure is the kingdom total for that board.</value></data>
+  <data name="Kingdoms.BoardPicker" xml:space="preserve"><value>Board</value></data>
+  <data name="Kingdoms.BoardShow" xml:space="preserve"><value>Show board</value></data>
+  <data name="Kingdoms.BackToKingdom" xml:space="preserve"><value>Back to kingdom {0}</value></data>
+  <data name="Kingdoms.Rank" xml:space="preserve"><value>Rank</value></data>
+  <data name="Kingdoms.Score" xml:space="preserve"><value>Score</value></data>
+  <data name="Kingdoms.AllianceCol" xml:space="preserve"><value>Alliance</value></data>
+  <data name="Kingdoms.CapturedAt" xml:space="preserve"><value>Board captured</value></data>
+  <data name="Kingdoms.NoRows" xml:space="preserve"><value>This board has no entries.</value></data>
+  <data name="Kingdoms.TryAnother" xml:space="preserve"><value>Try another kingdom</value></data>
+  <data name="Kingdoms.TotalPower" xml:space="preserve"><value>Kingdom total power</value></data>
+  <data name="Kvk.Title" xml:space="preserve"><value>KvK</value></data>
+  <data name="Kvk.Lede" xml:space="preserve"><value>See a kingdom's current KvK opponent and prep-day scores.</value></data>
+  <data name="Kvk.GoTitle" xml:space="preserve"><value>Open a kingdom's KvK</value></data>
+  <data name="Kvk.AllMatchups" xml:space="preserve"><value>All matchups this season</value></data>
+  <data name="Kvk.TryAnother" xml:space="preserve"><value>Try another kingdom</value></data>
+  <data name="Kvk.Season" xml:space="preserve"><value>Season {0}</value></data>
+  <data name="Kvk.Stage.resurrection" xml:space="preserve"><value>Resurrection</value></data>
+  <data name="Kvk.Stage.armament" xml:space="preserve"><value>Armament</value></data>
+  <data name="Kvk.Matchup" xml:space="preserve"><value>Matchup and prep-day scores</value></data>
+  <data name="Kvk.Versus" xml:space="preserve"><value>vs</value></data>
+  <data name="Kvk.Bye" xml:space="preserve"><value>Bye</value></data>
+  <data name="Kvk.ByeNote" xml:space="preserve"><value>This kingdom has no opponent this season.</value></data>
+  <data name="Kvk.SplitLabel" xml:space="preserve"><value>{0} {1}% against {2} {3}%</value></data>
+  <data name="Kvk.ScoresUpdated" xml:space="preserve"><value>Scores updated</value></data>
+  <data name="Kvk.PrepDays" xml:space="preserve"><value>Prep days</value></data>
+  <data name="Kvk.DayN" xml:space="preserve"><value>Day {0}</value></data>
+  <data name="Kvk.Day.InProgress" xml:space="preserve"><value>In progress</value></data>
+  <data name="Kvk.Day.Ended" xml:space="preserve"><value>Ended</value></data>
+  <data name="Kvk.Day.Soon" xml:space="preserve"><value>Available soon</value></data>
+  <data name="Kvk.Outcome.win" xml:space="preserve"><value>won</value></data>
+  <data name="Kvk.Outcome.loss" xml:space="preserve"><value>lost</value></data>
+  <data name="Kvk.Outcome.tie" xml:space="preserve"><value>tied</value></data>
+  <data name="Kvk.ScoresNotPublished" xml:space="preserve"><value>Scores for this matchup have not been published yet.</value></data>
+  <data name="Kvk.HeadToHead" xml:space="preserve"><value>Head to head</value></data>
+  <data name="Kvk.HeadToHeadHelp" xml:space="preserve"><value>Each bar is measured against the larger of the two values on its row.</value></data>
+  <data name="Kvk.H2h.active_players" xml:space="preserve"><value>Active players</value></data>
+  <data name="Kvk.H2h.gov_power" xml:space="preserve"><value>Governor power</value></data>
+  <data name="Kvk.H2h.kills" xml:space="preserve"><value>Kills</value></data>
+  <data name="Kvk.H2h.troop_power" xml:space="preserve"><value>Troop power</value></data>
+  <data name="Kvk.H2h.migrant_score" xml:space="preserve"><value>Migrant score</value></data>
+  <data name="Kvk.H2h.mystic_trial" xml:space="preserve"><value>Mystic Trial</value></data>
+  <data name="Kvk.MatchupsTitle" xml:space="preserve"><value>KvK matchups</value></data>
+  <data name="Kvk.MatchupsLede" xml:space="preserve"><value>Every pairing of season {0}.</value></data>
+  <data name="Kvk.FilterLabel" xml:space="preserve"><value>Only pairings of kingdom</value></data>
+  <data name="Kvk.FilterSubmit" xml:space="preserve"><value>Filter</value></data>
+  <data name="Kvk.NoMatchups" xml:space="preserve"><value>No matchups found.</value></data>
+  <data name="Kvk.PairingCount" xml:space="preserve"><value>Pairings: {0}</value></data>
+  <data name="Kvk.Opponent" xml:space="preserve"><value>Opponent</value></data>
+  <data name="Events.Title" xml:space="preserve"><value>Events</value></data>
+  <data name="Events.Lede" xml:space="preserve"><value>See which events are running in a kingdom, and when they start and end.</value></data>
+  <data name="Events.GoTitle" xml:space="preserve"><value>Open a kingdom's events</value></data>
+  <data name="Events.ForKingdom" xml:space="preserve"><value>Events in kingdom {0}.</value></data>
+  <data name="Events.LocalTimes" xml:space="preserve"><value>Times are in your local time.</value></data>
+  <data name="Events.None" xml:space="preserve"><value>No events are listed for this kingdom.</value></data>
+  <data name="Events.Starts" xml:space="preserve"><value>Starts</value></data>
+  <data name="Events.Ends" xml:space="preserve"><value>Ends</value></data>
+  <data name="Home.SearchTitle" xml:space="preserve"><value>Look something up</value></data>
+  <data name="Home.NotConfigured" xml:space="preserve"><value>No home kingdom has been chosen yet, so there is no dashboard to show. You can still search below.</value></data>
+  <data name="Home.SetUpLink" xml:space="preserve"><value>Site owner: choose it in the admin area.</value></data>
+  <data name="Home.SearchPlayer" xml:space="preserve"><value>Find a player</value></data>
+  <data name="Home.SearchAlliance" xml:space="preserve"><value>Find an alliance</value></data>
+  <data name="Home.SearchKingdom" xml:space="preserve"><value>Open a kingdom</value></data>
+  <data name="Home.KvkSeason" xml:space="preserve"><value>KvK · Season {0}</value></data>
+  <data name="Home.OpenKvk" xml:space="preserve"><value>Full KvK board</value></data>
+  <data name="Home.Power" xml:space="preserve"><value>Power</value></data>
+  <data name="Home.RankInKingdom" xml:space="preserve"><value>rank in the kingdom</value></data>
+  <data name="Home.RankOverall" xml:space="preserve"><value>rank among kingdoms</value></data>
+  <data name="Home.Kills" xml:space="preserve"><value>Kills</value></data>
+  <data name="Home.MembersOf" xml:space="preserve"><value>{0} of {1}</value></data>
+  <data name="Home.OpenAlliance" xml:space="preserve"><value>Roster and details</value></data>
+  <data name="Home.NextEvents" xml:space="preserve"><value>Next events (your time)</value></data>
+  <data name="Home.NoUpcoming" xml:space="preserve"><value>No upcoming events on the schedule.</value></data>
+  <data name="Home.AllEvents" xml:space="preserve"><value>All events</value></data>
+  <data name="Home.Players" xml:space="preserve"><value>Players</value></data>
+  <data name="Home.PowerGain7d" xml:space="preserve"><value>Power gain, 7 days</value></data>
+  <data name="Home.OpenKingdom" xml:space="preserve"><value>Kingdom page</value></data>
+  <data name="Home.Chronicle.DayWon" xml:space="preserve"><value>Prep day {0} won</value></data>
+  <data name="Home.Chronicle.DayLost" xml:space="preserve"><value>Prep day {0} lost</value></data>
+  <data name="Home.Chronicle.DayTied" xml:space="preserve"><value>Prep day {0} tied</value></data>
+  <data name="Home.Chronicle.Matchup" xml:space="preserve"><value>KvK vs K{0}</value></data>
+  <data name="Event.alliance-brawl" xml:space="preserve"><value>Alliance Brawl</value></data>
+  <data name="Event.alliance-championship" xml:space="preserve"><value>Alliance Championship</value></data>
+  <data name="Event.armament-competition" xml:space="preserve"><value>Armament Competition</value></data>
+  <data name="Event.call-of-the-sovereign" xml:space="preserve"><value>Call of the Sovereign</value></data>
+  <data name="Event.champions-way" xml:space="preserve"><value>Champion's Way</value></data>
+  <data name="Event.deals" xml:space="preserve"><value>Deals</value></data>
+  <data name="Event.events" xml:space="preserve"><value>Events</value></data>
+  <data name="Event.fantasy-theater" xml:space="preserve"><value>Fantasy Theater</value></data>
+  <data name="Event.golden-glaives" xml:space="preserve"><value>Golden Glaives</value></data>
+  <data name="Event.hero-rally" xml:space="preserve"><value>Hero Rally</value></data>
+  <data name="Event.kingdom-transfer" xml:space="preserve"><value>Kingdom Transfer</value></data>
+  <data name="Event.match-missions" xml:space="preserve"><value>Match Missions</value></data>
+  <data name="Event.merchant-empire" xml:space="preserve"><value>Merchant Empire</value></data>
+  <data name="Event.mystic-divination" xml:space="preserve"><value>Mystic Divination</value></data>
+  <data name="Event.officer-project" xml:space="preserve"><value>Officer Project</value></data>
+  <data name="Event.outcome-prediction" xml:space="preserve"><value>Outcome Prediction</value></data>
+  <data name="Event.sanctuary-battle" xml:space="preserve"><value>Sanctuary Battle</value></data>
+  <data name="Event.strongest-governor" xml:space="preserve"><value>Strongest Governor</value></data>
+  <data name="Event.summit-contest" xml:space="preserve"><value>Summit Contest</value></data>
+  <data name="Event.swordland-showdown" xml:space="preserve"><value>Swordland Showdown</value></data>
+  <data name="Event.swordland-summit-league" xml:space="preserve"><value>Swordland Summit League</value></data>
+  <data name="Event.theater-shop" xml:space="preserve"><value>Theater Shop</value></data>
+  <data name="Status.NotFound.Title" xml:space="preserve"><value>Page not found</value></data>
+  <data name="Status.NotFound.Body" xml:space="preserve"><value>There is no page at this address. The link may be mistyped or out of date.</value></data>
+  <data name="Status.NotFound.Home" xml:space="preserve"><value>Go to the home page</value></data>
+  <data name="Status.TooMany.Title" xml:space="preserve"><value>Too many requests</value></data>
+  <data name="Status.TooMany.Reload" xml:space="preserve"><value>This page reloads by itself when you can continue.</value></data>
+  <data name="Admin.Status.KeyTier" xml:space="preserve"><value>Key tier</value></data>
+  <data name="Admin.Status.TierMighty" xml:space="preserve"><value>Mighty</value></data>
+  <data name="Admin.Status.TierFree" xml:space="preserve"><value>Free</value></data>
+</root>

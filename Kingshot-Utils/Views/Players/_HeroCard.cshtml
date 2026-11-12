@@ -1,0 +1,105 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.Players
+@model HeroVm
+@{
+    var stars = Math.Clamp(Model.Stars ?? 0, 0, 5);
+}
+<article class="hero-card">
+    <header class="hero-head">
+        @if (Model.IconUrl is { } icon)
+        {
+            <img class="hero-icon" src="@icon" width="48" height="48" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+        }
+        else
+        {
+            <span class="hero-icon hero-icon--blank" aria-hidden="true"></span>
+        }
+        <div class="hero-title">
+            <h3 class="hero-name" dir="auto">@(Model.Name ?? L["NotAvailable"].Value)</h3>
+            <p class="hero-meta">
+                <span>@(Model.Level is { } lv ? L["Players.Level", lv.ToString(CultureInfo.CurrentCulture)].Value : L["NotAvailable"].Value)</span>
+                @if (Model.Stars is { } s)
+                {
+                    <span class="star-pips" role="img" aria-label="@L[Plural.Key("Players.Stars", s), s]">
+                        @for (var i = 0; i < 5; i++)
+                        {
+                            <span class="pip@(i < stars ? " pip--on" : "")"></span>
+                        }
+                    </span>
+                }
+            </p>
+        </div>
+    </header>
+
+    <dl class="hero-facts">
+        <div>
+            <dt>@L["Players.Skills"]</dt>
+            <dd>
+                @if (Model.SkillLevels.Count > 0)
+                {
+                    <ol class="skill-levels">
+                        @foreach (var level in Model.SkillLevels)
+                        {
+                            <li>@Html.Number(level)</li>
+                        }
+                    </ol>
+                }
+                else
+                {
+                    @Html.NotAvailable()
+                }
+            </dd>
+        </div>
+        <div>
+            <dt>@L["Players.ExclusiveGear"]</dt>
+            <dd>
+                @if (Model.ExclusiveGear is { } ex)
+                {
+                    <span dir="auto">@(ex.Name ?? L["NotAvailable"].Value)</span>
+                    @if (ex.Level is { } exLevel)
+                    {
+                        <span class="meta">· @L["Players.Level", exLevel.ToString(CultureInfo.CurrentCulture)]</span>
+                    }
+                }
+                else
+                {
+                    <span class="na">@L["Players.NoExclusiveGear"]</span>
+                }
+            </dd>
+        </div>
+    </dl>
+
+    @if (Model.Gear.Count > 0)
+    {
+        <table class="data-table gear-table">
+            <caption class="visually-hidden">@L["Players.Gear"]: @Model.Name</caption>
+            <thead>
+            <tr>
+                <th scope="col">@L["Players.GearItem"]</th>
+                <th scope="col" class="cell-num">@L["Players.Enhancement"]</th>
+                <th scope="col" class="cell-num">@L["Players.Refine"]</th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var g in Model.Gear)
+            {
+                <tr>
+                    <th scope="row">
+                        <span class="gear-name">
+                            @if (g.Red)
+                            {
+                                <span class="quality-swatch quality-swatch--red" aria-hidden="true"></span>
+                                <span class="visually-hidden">@L["Players.RedGear"]:</span>
+                            }
+                            <span dir="auto">@(g.Name ?? L["NotAvailable"].Value)</span>
+                        </span>
+                        <span class="cell-sub" dir="auto">@(g.Slot ?? L["NotAvailable"].Value)</span>
+                    </th>
+                    <td class="cell-num">@Html.Number(g.EnhancementLevel)</td>
+                    <td class="cell-num">@Html.Number(g.RefineLevel)</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+</article>

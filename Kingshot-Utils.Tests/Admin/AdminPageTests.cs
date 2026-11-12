@@ -1,0 +1,296 @@
+using System.Net;
+using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.MightPulse.Dtos;
+using Kingshot_Utils.Settings;
+using Kingshot_Utils.Tests.Infrastructure;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Kingshot_Utils.Tests.Admin;
+
+public class AdminPageTests
+{
+    private static SiteFactory FactoryWith(FakeMightPulseClient fake) =>
+        new SiteFactory().ConfigureTestServices(s => s.AddSingleton<IMightPulseClient>(fake));
+
+    private static Task<SiteSettings> Settings(SiteFactory f) =>
+        f.Services.GetRequiredService<ISiteSettingsService>().GetAsync();
+
+    private static Dictionary<string, string> Form(Dictionary<string, string>? overrides = null)
+    {
+        var form = new Dictionary<string, string>
+        {
+            ["HomeKingdomId"] = "42",
+            ["HomeAllianceTag"] = "ABC",
+            ["SiteName"] = "Test Realm",
+            ["Banner"] = "",
+            ["EnabledCultures"] = "en, ar",
+            ["DefaultCulture"] = "ar",
+            ["InteractiveDailyReserve"] = "2500",
+            ["PerIpPermitsPerMinute"] = "12",
+        };
+        foreach (var (k, v) in overrides ?? new()) form[k] = v;
+        return form;
+    }
+
+    [Fact]
+    public async Task Saving_valid_home_alliance_persists()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Alliance.Returns(new AllianceDto { Tag = "ABC" });
+        using var f = FactoryWith(fake);
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var res = await owner.PostFormAsync("/admin", "/admin/settings", Form());
+
+        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
+        var s = await Settings(f);
+        Assert.Equal(42, s.HomeKingdomId);
+        Assert.Equal("ABC", s.HomeAllianceTag);
+        Assert.Equal("Test Realm", s.SiteName);
+        Assert.Equal("ar", s.DefaultCulture);
+        Assert.Equal(["en", "ar"], s.EnabledCultures);
+        Assert.Equal(2500, s.InteractiveDailyReserve);
+        Assert.Equal(12, s.PerIpPermitsPerMinute);
+        Assert.Equal(1, fake.Alliance.Calls);
+    }
+
+    [Fact]
+    public async Task Saving_unknown_home_alliance_shows_error_and_does_not_persist()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Alliance.Returns(MightPulseStatus.NotFound);
+        using var f = FactoryWith(fake);
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var res = await owner.PostFormAsync("/admin", "/admin/settings", Form());
+        var html = await res.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Contains("data-admin-error=\"HomeAllianceNotFound\"", html);
+        Assert.Equal(new SiteSettings().SiteName, (await Settings(f)).SiteName);
+        Assert.Null((await Settings(f)).HomeAllianceTag);
+    }
+
+    [Fact]
+    public async Task Saving_default_culture_not_in_enabled_list_is_rejected()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Alliance.Returns(new AllianceDto());
+        using var f = FactoryWith(fake);
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var res = await owner.PostFormAsync("/admin", "/admin/settings",
+            Form(new() { ["EnabledCultures"] = "en", ["DefaultCulture"] = "ar" }));
+
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Contains("data-admin-error=\"DefaultCultureNotEnabled\"", await res.Content.ReadAsStringAsync());
+        Assert.Equal("Kingshot Utils", (await Settings(f)).SiteName);
+    }
+
+    [Fact]
+    public async Task Saving_an_invalid_culture_code_is_rejected()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Alliance.Returns(new AllianceDto());
+        using var f = FactoryWith(fake);
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var res = await owner.PostFormAsync("/admin", "/admin/settings",
+            Form(new() { ["EnabledCultures"] = "en, not_a_culture!!", ["DefaultCulture"] = "en" }));
+
+        Assert.Contains("data-admin-error=\"InvalidCulture\"", await res.Content.ReadAsStringAsync());
+        Assert.Equal("Kingshot Utils", (await Settings(f)).SiteName);
+    }
+
+    [Theory]
+    [InlineData(true, "mighty", "Mighty")]
+    [InlineData(false, "free", "Free")]
+    [InlineData(null, "unknown", "Not available")]
+    public async Task Status_shows_the_key_tier(bool? mighty, string tier, string text)
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Usage.Returns(new UsageDto { Ok = true, Mighty = mighty });
+        using var f = FactoryWith(fake);
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var html = await (await owner.GetAsync("/admin?tab=status")).Content.ReadAsStringAsync();
+
+        Assert.Matches($"data-key-tier=\"{tier}\"[^>]*>{text}<", html);
+    }
+
+    [Theory]
+    [InlineData("42", "ABCDEFGHIJK", "HomeTagTooLong")]
+    [InlineData("1000000", "ABC", "HomeKingdomRange")]
+    [InlineData("0", "ABC", "HomeKingdomRange")]
+    public async Task Saving_an_out_of_range_home_alliance_is_rejected(string kid, string tag, string error)
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Alliance.Returns(new AllianceDto());
+        using var f = FactoryWith(fake);
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var res = await owner.PostFormAsync("/admin", "/admin/settings", Form(new() { ["HomeKingdomId"] = kid, ["HomeAllianceTag"] = tag }));
+
+        Assert.Contains($"data-admin-error=\"{error}\"", await res.Content.ReadAsStringAsync());
+        Assert.Null((await Settings(f)).HomeKingdomId);
+        Assert.Equal(0, fake.Alliance.Calls);
+    }
+
+    [Fact]
+    public async Task Saving_the_longest_valid_home_alliance_persists()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Alliance.Returns(new AllianceDto());
+        using var f = FactoryWith(fake);
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var res = await owner.PostFormAsync("/admin", "/admin/settings", Form(new() { ["HomeKingdomId"] = "999999", ["HomeAllianceTag"] = "ABCDEFGHIJ" }));
+
+        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
+        Assert.Equal(999999, (await Settings(f)).HomeKingdomId);
+        Assert.Equal("ABCDEFGHIJ", (await Settings(f)).HomeAllianceTag);
+    }
+
+    [Fact]
+    public async Task Home_fields_carry_the_input_limits()
+    {
+        using var f = FactoryWith(new FakeMightPulseClient());
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var html = await (await owner.GetAsync("/admin")).Content.ReadAsStringAsync();
+
+        Assert.Matches("id=\"HomeAllianceTag\"[^>]*maxlength=\"10\"", html);
+        Assert.Matches("id=\"HomeKingdomId\"[^>]*max=\"999999\"", html);
+    }
+
+    [Fact]
+    public async Task Status_never_contains_full_api_key()
+    {
+        using var f = FactoryWith(new FakeMightPulseClient());
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var res = await owner.GetAsync("/admin");
+        var html = await res.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.DoesNotContain("test-key", html);
+        Assert.Contains("kss_…-key", html);
+    }
+
+    [Fact]
+    public async Task Cached_only_toggle_updates_settings()
+    {
+        using var f = FactoryWith(new FakeMightPulseClient());
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var on = await owner.PostFormAsync("/admin", "/admin/cached-only", new() { ["enabled"] = "true" });
+        Assert.Equal(HttpStatusCode.Redirect, on.StatusCode);
+        Assert.True((await Settings(f)).CachedOnlyMode);
+
+        await owner.PostFormAsync("/admin", "/admin/cached-only", new() { ["enabled"] = "false" });
+        Assert.False((await Settings(f)).CachedOnlyMode);
+    }
+
+    [Fact]
+    public async Task Clear_cache_empties_the_cache()
+    {
+        using var f = FactoryWith(new FakeMightPulseClient());
+        var cache = f.Services.GetRequiredService<MightPulseCache>();
+        cache.Set("k", new MightPulseResult<UsageDto>(MightPulseStatus.Ok, new UsageDto()));
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var res = await owner.PostFormAsync("/admin", "/admin/cache/clear", new());
+
+        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
+        Assert.Equal(0, cache.Count);
+    }
+
+    [Fact]
+    public async Task Test_connection_reports_unauthorized()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Usage.Returns(MightPulseStatus.Unauthorized);
+        using var f = FactoryWith(fake);
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var res = await owner.PostFormAsync("/admin", "/admin/test-connection", new());
+        var follow = await owner.GetAsync(res.Headers.Location!.OriginalString);
+
+        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
+        Assert.Contains("data-connection=\"Unauthorized\"", await follow.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task Password_change_with_wrong_current_is_rejected()
+    {
+        using var f = FactoryWith(new FakeMightPulseClient());
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var res = await owner.PostFormAsync("/admin", "/admin/password",
+            new() { ["current"] = "nope", ["next"] = "a-much-longer-secret" });
+
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Contains("data-admin-error=\"PasswordChangeFailed\"", await res.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task Password_change_succeeds()
+    {
+        using var f = FactoryWith(new FakeMightPulseClient());
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var res = await owner.PostFormAsync("/admin", "/admin/password",
+            new() { ["current"] = AdminSession.OwnerPassword, ["next"] = "a-much-longer-secret" });
+
+        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
+        var again = await new AdminSession(f).LoginAsync("a-much-longer-secret");
+        Assert.Equal(HttpStatusCode.Redirect, again.StatusCode);
+    }
+
+    [Fact]
+    public async Task Admin_actions_require_the_owner()
+    {
+        using var f = FactoryWith(new FakeMightPulseClient());
+        var anon = new AdminSession(f);
+
+        Assert.Equal(HttpStatusCode.Redirect, (await anon.GetAsync("/admin/backup")).StatusCode);
+        // The login form supplies a valid antiforgery token for the anonymous client.
+        var res = await anon.PostFormAsync("/admin/login", "/admin/cache/clear", new());
+        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
+        Assert.StartsWith("/admin/login", res.Headers.Location!.AbsolutePath);
+    }
+
+    [Fact]
+    public async Task Backup_returns_sql_dump()
+    {
+        using var f = FactoryWith(new FakeMightPulseClient());
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var res = await owner.GetAsync("/admin/backup");
+        var sql = await res.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Equal("application/sql", res.Content.Headers.ContentType!.MediaType);
+        Assert.Matches(@"^kingshot-\d{8}\.sql$", res.Content.Headers.ContentDisposition!.FileName!.Trim('"'));
+        Assert.Contains("CREATE TABLE", sql);
+        Assert.Contains("site_settings", sql);
+    }
+
+    [Fact]
+    public async Task Live_api_rate_limit_returns_localized_429_after_permits_used()
+    {
+        using var f = new SiteFactory();
+        await f.Services.GetRequiredService<ISiteSettingsService>()
+            .SaveAsync(new SiteSettings { PerIpPermitsPerMinute = 2 });
+        var client = f.CreateClient();
+
+        // id=1 fails validation, so these spend rate-limit permits without spending MightPulse calls.
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/players/lookup?id=1")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/players/lookup?id=1")).StatusCode);
+        var third = await client.GetAsync("/players/lookup?id=1");
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, third.StatusCode);
+        Assert.Contains("data-problem=\"QuotaExhausted\"", await third.Content.ReadAsStringAsync());
+        Assert.True(third.Headers.Contains("Retry-After"));
+    }
+}

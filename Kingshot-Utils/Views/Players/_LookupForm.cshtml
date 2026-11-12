@@ -1,0 +1,17 @@
+@using Kingshot_Utils.Features.Players
+@model LookupFormVm
+<form class="id-form" method="get" action="/players/lookup" role="search" novalidate>
+    <label class="form-label" for="lookup-id">@L["Players.GovernorId"]</label>
+    <div class="id-form-row">
+        <input class="form-control num@(Model.Invalid ? " is-invalid" : "")" id="lookup-id" name="id" type="text"
+               inputmode="numeric" autocomplete="off" spellcheck="false" dir="ltr" maxlength="40"
+               value="@Model.Input" aria-describedby="@(Model.Invalid ? "lookup-error " : "")lookup-help"
+               aria-invalid="@(Model.Invalid ? "true" : null)" />
+        <button type="submit" class="btn btn-primary">@L["Players.LookupSubmit"]</button>
+    </div>
+    @if (Model.Invalid)
+    {
+        <p class="field-error" id="lookup-error" data-validation="GovernorId">@L["Validation.GovernorId"]</p>
+    }
+    <p class="meta field-help" id="lookup-help">@L["Players.GovernorIdHelp"]</p>
+</form>

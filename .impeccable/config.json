@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/decision/challenger-splitflap.html"
+        ],
+        "createdAt": "2026-11-12T17:02:42.428Z",
+        "reason": "Claude: unchosen direction sketch from the decision round (spent hand, git-ignored, not shipped); its font belongs to that rejected direction"
+      }
+    ]
+  }
+}

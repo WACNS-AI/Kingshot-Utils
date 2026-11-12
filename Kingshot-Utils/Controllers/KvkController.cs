@@ -1,0 +1,63 @@
+using System.Globalization;
+using Kingshot_Utils.Access;
+using Kingshot_Utils.Features;
+using Kingshot_Utils.Features.Input;
+using Kingshot_Utils.Features.Kvk;
+using Kingshot_Utils.Localization;
+using Kingshot_Utils.MightPulse;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+
+namespace Kingshot_Utils.Controllers;
+
+[Route("kvk")]
+[EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
+public sealed class KvkController(KvkService kvk, SafeSiteSettings settings) : Controller
+{
+    /// <summary>The home kingdom's KvK when one is configured, otherwise a kingdom form.</summary>
+    [HttpGet("")]
+    public async Task<IActionResult> Index(CancellationToken ct)
+    {
+        var home = (await settings.GetAsync(ct)).HomeKingdomId;
+        return home is > 0
+            ? Redirect($"/kvk/{home.Value.ToString(CultureInfo.InvariantCulture)}")
+            : View(new KvkPageVm(null, null, null, false));
+    }
+
+    [HttpGet("go")]
+    public IActionResult Go(string? kid) =>
+        IdParsing.TryParseKingdomId(kid, out var id)
+            ? Redirect($"/kvk/{id.ToString(CultureInfo.InvariantCulture)}")
+            : View(nameof(Index), new KvkPageVm(null, null, kid, true));
+
+    [HttpGet("{kid:int}")]
+    public async Task<IActionResult> Details(int kid, CancellationToken ct)
+    {
+        var page = ValidKid(kid) ? await kvk.GetAsync(kid, ct) : PageResult.Invalid<KvkVm>();
+        if (page.Status == MightPulseStatus.NotFound)
+        {
+            Response.StatusCode = StatusCodes.Status404NotFound;
+        }
+
+        return View(nameof(Index), new KvkPageVm(kid, page, null, false));
+    }
+
+    /// <summary>Every pairing of the season, 50 a page; <c>kid</c> narrows to the pairings of one kingdom.</summary>
+    [HttpGet("matchups")]
+    public async Task<IActionResult> Matchups(int page, string? kid, CancellationToken ct)
+    {
+        int? filter = null;
+        var invalid = false;
+        if (!string.IsNullOrWhiteSpace(kid))
+        {
+            if (IdParsing.TryParseKingdomId(kid, out var id)) filter = id;
+            else invalid = true;
+        }
+
+        var data = await kvk.GetMatchupsAsync(ct);
+        return View(new KvkMatchupsViewVm(data, data.Model?.Slice(page, filter), kid, invalid));
+    }
+
+    private static bool ValidKid(int kid) =>
+        IdParsing.TryParseKingdomId(kid.ToString(CultureInfo.InvariantCulture), out _);
+}

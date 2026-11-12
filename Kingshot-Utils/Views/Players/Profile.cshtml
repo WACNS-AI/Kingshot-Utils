@@ -1,0 +1,207 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.Players
+@using Kingshot_Utils.MightPulse
+@model PlayerProfilePageVm
+@{
+    var data = Model.Page;
+    var p = data.Model;
+    var governorTitle = L["Players.Governor", Model.GovernorId].Value;
+    ViewData["Title"] = p?.NickName is { Length: > 0 } nick ? nick : governorTitle;
+}
+@section Head {
+    @if (data.Status == MightPulseStatus.Pending)
+    {
+        <meta name="retry-after" content="@data.RetryAfterSeconds.ToString(CultureInfo.InvariantCulture)" />
+    }
+}
+
+@if (p is null)
+{
+    <h1 class="page-title"><span dir="ltr" class="num">@governorTitle</span></h1>
+    <partial name="_ApiProblem" model="data.Status" />
+    @if (data.Status == MightPulseStatus.NotFound)
+    {
+        <section class="panel panel--narrow" aria-labelledby="lookup-title">
+            <h2 id="lookup-title" class="panel-title">@L["Players.TryAnother"]</h2>
+            <partial name="_LookupForm" model="new LookupFormVm()" />
+        </section>
+    }
+    return;
+}
+
+<header class="profile-head">
+    @if (p.AvatarUrl is { } avatar)
+    {
+        <img class="profile-avatar" src="@avatar" width="72" height="72" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+    }
+    <div class="profile-who">
+        <h1 class="page-title">@Html.GameName(p.NickName ?? governorTitle)</h1>
+        <p class="profile-sub">
+            <span>@L["Players.Id"] <span class="num" dir="ltr">@p.GovernorId</span></span>
+            @if (p.Kid is { } kid)
+            {
+                <a href="/kingdoms/@kid.ToString(CultureInfo.InvariantCulture)">@L["Players.KingdomLink", kid.ToString(CultureInfo.InvariantCulture)]</a>
+            }
+            @if (p.Alliance is { } a && p.Kid is { } akid)
+            {
+                <span>
+                    <a href="/alliances/@akid.ToString(CultureInfo.InvariantCulture)/@Uri.EscapeDataString(a.Tag)"><bdi dir="auto">[@a.Tag]</bdi> @Html.GameName(a.Name)</a>
+                    @if (!string.IsNullOrEmpty(a.RankLabel))
+                    {
+                        <span class="rank-tag" dir="ltr">@a.RankLabel</span>
+                    }
+                </span>
+            }
+            else if (p.Alliance is { } plain)
+            {
+                @* Without a kingdom there is no alliance page to link to: show the tag as text. *@
+                <span>
+                    <bdi dir="auto">[@plain.Tag]</bdi> @Html.GameName(plain.Name)
+                    @if (!string.IsNullOrEmpty(plain.RankLabel))
+                    {
+                        <span class="rank-tag" dir="ltr">@plain.RankLabel</span>
+                    }
+                </span>
+            }
+            else
+            {
+                <span class="cell-mute">@L["Players.NoAlliance"]</span>
+            }
+        </p>
+    </div>
+</header>
+<partial name="_DataStatus" model="data.DataStatus" />
+
+<dl class="stat-strip" aria-label="@L["Players.Stats"]">
+    <div class="stat" data-stat="power">
+        <dt>@L["Players.Power"]</dt>
+        <dd>@Html.CompactNumber(p.Power)</dd>
+    </div>
+    <div class="stat" data-stat="kills">
+        <dt>@L["Players.Kills"]</dt>
+        <dd>@Html.CompactNumber(p.Kills)</dd>
+    </div>
+    <div class="stat" data-stat="town-center">
+        <dt>@L["Players.TownCenter"]</dt>
+        <dd>@Html.Number(p.TownCenterLevel)</dd>
+    </div>
+    <div class="stat" data-stat="vip">
+        <dt>@L["Players.Vip"]</dt>
+        <dd>@Html.Number(p.Vip)</dd>
+    </div>
+    <div class="stat" data-stat="coordinates">
+        <dt>@L["Players.Coordinates"]</dt>
+        <dd>
+            @if (p.X is { } x && p.Y is { } y)
+            {
+                <span class="num" dir="ltr">X @x.ToString(CultureInfo.InvariantCulture) · Y @y.ToString(CultureInfo.InvariantCulture)</span>
+            }
+            else
+            {
+                @Html.NotAvailable()
+            }
+        </dd>
+    </div>
+</dl>
+
+<div class="profile-body">
+    <div class="profile-side">
+        <section aria-labelledby="ranks-title">
+            <h2 id="ranks-title" class="section-head">@L["Players.Ranks"]</h2>
+            @if (p.Ranks.Count > 0)
+            {
+                <div class="panel panel--flush">
+                    <table class="data-table rank-table">
+                        <thead>
+                        <tr>
+                            <th scope="col">@L["Players.Board"]</th>
+                            <th scope="col" class="cell-num">@L["Players.Value"]</th>
+                            <th scope="col" class="cell-num">@L["Players.Rank"]</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var r in p.Ranks)
+                        {
+                            <tr>
+                                <th scope="row">@(r.BoardSlug is { } slug ? L[$"Board.{slug}"].Value : r.ApiName ?? L["NotAvailable"].Value)</th>
+                                <td class="cell-num">
+                                    @if (!string.IsNullOrWhiteSpace(r.ValueLabel))
+                                    {
+                                        <span class="num" dir="ltr" title="@(r.Value is { } v ? NumberHtmlExtensions.Exact(v) : null)">@r.ValueLabel</span>
+                                    }
+                                    else
+                                    {
+                                        @Html.CompactNumber(r.Value)
+                                    }
+                                </td>
+                                <td class="cell-num cell-rank@(r.KingdomRank is >= 1 and <= 3 ? " cell-rank--top" : "")">@Html.Rank(r.KingdomRank)</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <p class="meta">@L["Players.NoRanks"]</p>
+            }
+        </section>
+
+        <section aria-labelledby="govgear-title">
+            <h2 id="govgear-title" class="section-head">@L["Players.GovGear"]</h2>
+            @if (p.GovGear is null)
+            {
+                <p class="meta">@Html.NotAvailable()</p>
+            }
+            else if (p.GovGear.Hidden)
+            {
+                <p class="meta" data-govgear="hidden">@L["Players.GovGearHidden"]</p>
+            }
+            else if (p.GovGear.Items.Count == 0)
+            {
+                <p class="meta">@L["Players.GovGearEmpty"]</p>
+            }
+            else
+            {
+                <div class="panel panel--flush">
+                    <table class="data-table">
+                        <thead>
+                        <tr>
+                            <th scope="col">@L["Players.GearSlot"]</th>
+                            <th scope="col">@L["Players.GearItem"]</th>
+                            <th scope="col" class="cell-num">@L["Players.Enhancement"]</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var item in p.GovGear.Items)
+                        {
+                            <tr>
+                                <th scope="row" class="cell-mute" dir="auto">@(item.Slot ?? L["NotAvailable"].Value)</th>
+                                <td dir="auto">@(item.Name ?? L["NotAvailable"].Value)</td>
+                                <td class="cell-num">@Html.Number(item.Level)</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    </div>
+    <section class="profile-heroes" aria-labelledby="heroes-title">
+        <h2 id="heroes-title" class="section-head">@L["Players.Heroes"]</h2>
+        @if (p.Heroes.Count > 0)
+        {
+            <div class="hero-grid">
+                @foreach (var hero in p.Heroes)
+                {
+                    <partial name="_HeroCard" model="hero" />
+                }
+            </div>
+        }
+        else
+        {
+            <p class="meta">@L["Players.NoHeroes"]</p>
+        }
+    </section>
+
+</div>

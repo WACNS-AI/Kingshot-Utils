@@ -1,0 +1,45 @@
+using Kingshot_Utils.MightPulse;
+
+namespace Kingshot_Utils.Features;
+
+/// <summary>
+/// What a feature service hands its view: the outcome of the MightPulse call, the mapped view model (null when
+/// there is nothing to show), and how old the data is. Every feature service returns this.
+/// </summary>
+public sealed record PageResult<T>(MightPulseStatus Status, T? Model, bool IsStale, int? AgeSeconds, TimeSpan? RetryAfter)
+{
+    /// <summary>Reload delay used for Pending when the API gave no Retry-After.</summary>
+    public const int DefaultRetrySeconds = 5;
+
+    /// <summary>Whole seconds for <c>&lt;meta name="retry-after"&gt;</c>: RetryAfter rounded up, clamped to 1–300, default 5.</summary>
+    public int RetryAfterSeconds => RetryAfter is { } r
+        ? (int)Math.Clamp(Math.Ceiling(r.TotalSeconds), 1, 300)
+        : DefaultRetrySeconds;
+
+    /// <summary>The data-age tuple the <c>_DataStatus</c> partial takes.</summary>
+    public (bool IsStale, int? AgeSeconds) DataStatus => (IsStale, AgeSeconds);
+}
+
+public static class PageResult
+{
+    /// <summary>
+    /// Maps an API result. The model is built only from an Ok result with a value; when <paramref name="map"/>
+    /// returns null (an Ok body without the entity) the status becomes NotFound.
+    /// </summary>
+    public static PageResult<T> From<TSource, T>(MightPulseResult<TSource> result, Func<TSource, T?> map) where T : class
+    {
+        if (result.Status != MightPulseStatus.Ok || result.Value is null)
+        {
+            var status = result.Status == MightPulseStatus.Ok ? MightPulseStatus.NotFound : result.Status;
+            return new(status, null, result.IsStale, result.AgeSeconds, result.RetryAfter);
+        }
+
+        var model = map(result.Value);
+        return model is null
+            ? new(MightPulseStatus.NotFound, null, result.IsStale, result.AgeSeconds, result.RetryAfter)
+            : new(MightPulseStatus.Ok, model, result.IsStale, result.AgeSeconds, result.RetryAfter);
+    }
+
+    /// <summary>A result for input rejected before any API call.</summary>
+    public static PageResult<T> Invalid<T>() => new(MightPulseStatus.InvalidRequest, default, false, null, null);
+}

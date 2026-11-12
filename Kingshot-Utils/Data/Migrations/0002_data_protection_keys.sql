@@ -1,0 +1,6 @@
+CREATE TABLE data_protection_keys (
+    id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    friendly_name VARCHAR(200) NULL,
+    xml LONGTEXT NOT NULL,
+    created_utc DATETIME(6) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

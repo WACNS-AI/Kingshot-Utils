@@ -1,0 +1,27 @@
+@using Kingshot_Utils.Features.Alliances
+@model AlliancesIndexVm
+<form class="id-form" method="get" action="/alliances/compare" novalidate>
+    <div class="alliance-fields">
+        @foreach (var (name, id, label, value) in new[]
+                  {
+                      ("a", "compare-a", "Alliances.SideA", Model.CompareA),
+                      ("b", "compare-b", "Alliances.SideB", Model.CompareB),
+                  })
+        {
+            <div class="alliance-field">
+                <label class="form-label" for="@id">@L[label]</label>
+                <input class="form-control num@(Model.CompareInvalid ? " is-invalid" : "")" id="@id" name="@name" type="text"
+                       autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" maxlength="40"
+                       placeholder="1241:ABC" value="@value"
+                       aria-describedby="@(Model.CompareInvalid ? "compare-error " : "")compare-help"
+                       aria-invalid="@(Model.CompareInvalid ? "true" : null)" />
+            </div>
+        }
+    </div>
+    @if (Model.CompareInvalid)
+    {
+        <p class="field-error" id="compare-error" data-validation="AllianceCompare">@L["Validation.AllianceCompare"]</p>
+    }
+    <p class="meta field-help" id="compare-help">@L["Alliances.CompareHelp"]</p>
+    <button type="submit" class="btn btn-primary id-form-submit">@L["Alliances.CompareSubmit"]</button>
+</form>

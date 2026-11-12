@@ -1,8 +1,330 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@using System.Globalization
+@using Kingshot_Utils.Features
+@using Kingshot_Utils.Features.Alliances
+@using Kingshot_Utils.Features.Home
+@using Kingshot_Utils.Features.Kvk
+@using Kingshot_Utils.MightPulse
+@model HomeVm
+@{
+    ViewData["Title"] = L["Nav.Home"].Value;
+}
+@section Head {
+    @if (Model.RetryAfterSeconds is { } retry)
+    {
+        <meta name="retry-after" content="@retry.ToString(CultureInfo.InvariantCulture)" />
+    }
+}
+@functions {
+    private static string Inv(int n) => n.ToString(CultureInfo.InvariantCulture);
+    private static string W(double share) => Math.Round(share * 100, 2).ToString("0.##", CultureInfo.InvariantCulture);
+    private static string Pct(double share) => Math.Round(share * 100, 1).ToString("0.#", NumberHtmlExtensions.DisplayFormat());
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+@if (!Model.Configured)
+{
+    <h1 class="page-title">@L["Home.SearchTitle"]</h1>
+    <div class="notice notice--info home-setup" data-state="not-configured">
+        <span class="notice-swatch" aria-hidden="true"></span>
+        <p class="notice-text">@L["Home.NotConfigured"] <a href="/admin">@L["Home.SetUpLink"]</a></p>
+    </div>
+
+    <div class="home-search">
+        <section class="panel" aria-labelledby="find-player">
+            <h2 id="find-player" class="panel-title">@L["Home.SearchPlayer"]</h2>
+            <form class="id-form" method="get" action="/players/lookup" role="search">
+                <label class="form-label" for="home-player">@L["Players.GovernorId"]</label>
+                <div class="id-form-row">
+                    <input class="form-control num" id="home-player" name="id" type="text" inputmode="numeric"
+                           autocomplete="off" spellcheck="false" dir="ltr" maxlength="40" required />
+                    <button type="submit" class="btn btn-primary">@L["Players.LookupSubmit"]</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="panel" aria-labelledby="find-alliance">
+            <h2 id="find-alliance" class="panel-title">@L["Home.SearchAlliance"]</h2>
+            <form class="id-form" method="get" action="/alliances/lookup" role="search">
+                <div class="alliance-fields">
+                    <div class="alliance-field alliance-field--kid">
+                        <label class="form-label" for="home-alliance-kid">@L["Alliances.KingdomId"]</label>
+                        <input class="form-control num" id="home-alliance-kid" name="kid" type="text" inputmode="numeric"
+                               autocomplete="off" spellcheck="false" dir="ltr" maxlength="12" required />
+                    </div>
+                    <div class="alliance-field">
+                        <label class="form-label" for="home-alliance-tag">@L["Alliances.Tag"]</label>
+                        <input class="form-control num" id="home-alliance-tag" name="tag" type="text" autocomplete="off"
+                               autocapitalize="off" spellcheck="false" dir="ltr" maxlength="24" required />
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary id-form-submit">@L["Alliances.LookupSubmit"]</button>
+            </form>
+        </section>
+
+        <section class="panel" aria-labelledby="find-kingdom">
+            <h2 id="find-kingdom" class="panel-title">@L["Home.SearchKingdom"]</h2>
+            <form class="id-form" method="get" action="/kingdoms/go" role="search">
+                <label class="form-label" for="home-kingdom">@L["Kingdoms.GoLabel"]</label>
+                <div class="id-form-row">
+                    <input class="form-control num" id="home-kingdom" name="kid" type="text" inputmode="numeric"
+                           autocomplete="off" spellcheck="false" dir="ltr" maxlength="12" required />
+                    <button type="submit" class="btn btn-primary">@L["Kingdoms.GoSubmit"]</button>
+                </div>
+            </form>
+        </section>
+    </div>
+    return;
+}
+
+@{
+    var kid = Inv(Model.Kid!.Value);
+    var kvkPage = Model.Kvk;
+    var k = kvkPage?.Model;
+    var alliancePage = Model.Alliance;
+    var a = alliancePage?.Model;
+    var kingdomPage = Model.Kingdom;
+    var kd = kingdomPage?.Model;
+}
+
+<h1 class="visually-hidden">@L["Home.Title"]</h1>
+
+<div class="home-grid">
+    @* ---------------------------------------------------------------- KvK *@
+    <section class="home-block home-block--kvk" data-section="kvk" aria-labelledby="home-kvk">
+        <h2 id="home-kvk" class="section-head">
+            @if (k?.Season is { } season)
+            {
+                @L["Home.KvkSeason", season.ToString(CultureInfo.CurrentCulture)]
+            }
+            else
+            {
+                @L["Kvk.Title"]
+            }
+        </h2>
+        <div class="home-card">
+            @if (k is null)
+            {
+                <partial name="_ApiProblem" model="kvkPage?.Status ?? MightPulseStatus.Unavailable" />
+            }
+            else
+            {
+                var homeLabel = L["Players.KingdomLink", Inv(k.Kid)].Value;
+                var oppLabel = k.OpponentKid is { } oppId ? L["Players.KingdomLink", Inv(oppId)].Value : L["Kvk.Bye"].Value;
+                <div class="home-vs">
+                    <a class="home-vs-side home-vs-side--home" href="/kingdoms/@Inv(k.Kid)">
+                        <span class="home-vs-name">@homeLabel</span>
+                        @if (k.ScoresAvailable)
+                        {
+                            <span class="home-vs-score">@Html.CompactNumber(k.HomeScore)</span>
+                        }
+                    </a>
+                    <span class="home-vs-mid" aria-hidden="true">@L["Kvk.Versus"]</span>
+                    @if (k.OpponentKid is { } opp)
+                    {
+                        <a class="home-vs-side home-vs-side--opp" href="/kingdoms/@Inv(opp)">
+                            <span class="home-vs-name">@oppLabel</span>
+                            @if (k.ScoresAvailable)
+                            {
+                                <span class="home-vs-score">@Html.CompactNumber(k.OpponentScore)</span>
+                            }
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="home-vs-side home-vs-side--opp"><span class="home-vs-name">@oppLabel</span></span>
+                    }
+                </div>
+
+                @if (k.Bye)
+                {
+                    <p class="meta home-note">@L["Kvk.ByeNote"]</p>
+                }
+                else if (k.ScoresAvailable)
+                {
+                    @if (k.HomeShare is { } share)
+                    {
+                        <div class="kvk-split home-split" role="img"
+                             aria-label="@L["Kvk.SplitLabel", homeLabel, Pct(share), oppLabel, Pct(1 - share)]">
+                            <span class="kvk-split-home" style="inline-size: @(W(share))%"></span>
+                            <span class="kvk-split-opp"></span>
+                        </div>
+                    }
+                    @if (k.Days.Count > 0)
+                    {
+                        <ol class="home-days" aria-label="@L["Kvk.PrepDays"]">
+                            @foreach (var d in k.Days)
+                            {
+                                var outcome = d.Outcome.ToString().ToLowerInvariant();
+                                var status = d.Status.ToString().ToLowerInvariant();
+                                <li class="home-day home-day--@status home-day--@outcome" data-day-cell="@Inv(d.Day)" data-status="@status" data-outcome="@outcome">
+                                    <span aria-hidden="true">@d.Numeral</span>
+                                    <span class="visually-hidden">@L["Kvk.DayN", d.Day.ToString(CultureInfo.CurrentCulture)]:
+                                        @(d.Outcome != KvkDayOutcome.None ? L[$"Kvk.Outcome.{outcome}"] : L[d.Status == KvkDayStatus.InProgress ? "Kvk.Day.InProgress" : d.Status == KvkDayStatus.Ended ? "Kvk.Day.Ended" : "Kvk.Day.Soon"])</span>
+                                </li>
+                            }
+                        </ol>
+                    }
+                }
+                else if (k.ScoresStatus == MightPulseStatus.NotFound)
+                {
+                    <p class="meta home-note" data-state="scores-not-published">@L["Kvk.ScoresNotPublished"]</p>
+                }
+                else
+                {
+                    <partial name="_ApiProblem" model="k.ScoresStatus" />
+                }
+
+                <div class="home-foot">
+                    @* Without a cache age, the scores' own timestamp tells how old they are. *@
+                    <partial name="_DataStatus" model="(kvkPage!.IsStale, kvkPage.AgeSeconds ?? (k.UpdatedAt is { } at ? (int?)Math.Max(0, (DateTimeOffset.UtcNow - at).TotalSeconds) : null))" />
+                    <a class="home-more" href="/kvk/@kid">@L["Home.OpenKvk"]</a>
+                </div>
+            }
+        </div>
+    </section>
+
+    @* ----------------------------------------------------------- alliance *@
+    @if (alliancePage is not null)
+    {
+        <section class="home-block home-block--alliance" data-section="alliance" aria-labelledby="home-alliance">
+            <h2 id="home-alliance" class="section-head home-ally-head">
+                @if (a is not null)
+                {
+                    <span class="ally-swatch @AllianceColour.CssClass(a.ColourIndex)" aria-hidden="true"></span>
+                    <span dir="ltr">[@a.Tag]</span>
+                    @if (!string.IsNullOrWhiteSpace(a.Name))
+                    {
+                        @Html.GameName(a.Name)
+                    }
+                }
+                else
+                {
+                    <span dir="ltr">[@Model.Tag]</span>
+                }
+            </h2>
+            <div class="home-card">
+                @if (a is null)
+                {
+                    <partial name="_ApiProblem" model="alliancePage.Status" />
+                }
+                else
+                {
+                    var members = a.MemberCount;
+                    var cap = AllianceSummaryVm.MemberCap;
+                    <dl class="home-stats home-stats--3">
+                        <div class="home-stat">
+                            <dt>@L["Home.Power"]</dt>
+                            <dd><span class="home-stat-value">@Html.CompactNumber(a.Power)</span>
+                                @if (a.PowerRank is > 0)
+                                {
+                                    <span class="home-stat-rank"><span class="visually-hidden">@L["Home.RankInKingdom"]</span> @Html.Rank(a.PowerRank)</span>
+                                }
+                            </dd>
+                        </div>
+                        <div class="home-stat">
+                            <dt>@L["Home.Kills"]</dt>
+                            <dd><span class="home-stat-value">@Html.CompactNumber(a.Kills)</span></dd>
+                        </div>
+                        <div class="home-stat" data-stat="power-gain">
+                            <dt>@L["Home.PowerGain7d"]</dt>
+                            <dd><span class="home-stat-value">@Html.CompactNumber(a.PowerGain7d)</span></dd>
+                        </div>
+                    </dl>
+                    <div class="home-members">
+                        <p class="meta fill-caption" id="home-members-label">
+                            <span>@L["Alliances.Members"]</span>
+                            <span class="num">@(members is { } m ? L["Home.MembersOf", m.ToString(CultureInfo.CurrentCulture), cap.ToString(CultureInfo.CurrentCulture)].Value : L["NotAvailable"].Value)</span>
+                        </p>
+                        @if (members is { } count)
+                        {
+                            var pct = Math.Clamp(count * 100.0 / cap, 0, 100).ToString("0.##", CultureInfo.InvariantCulture);
+                            <div class="fill fill--members" role="meter" aria-labelledby="home-members-label" aria-valuemin="0"
+                                 aria-valuemax="@Inv(cap)" aria-valuenow="@Inv(count)" style="--fill: @pct%"><span class="fill-bar"></span></div>
+                        }
+                    </div>
+                    <div class="home-foot">
+                        <partial name="_DataStatus" model="alliancePage.DataStatus" />
+                        <a class="home-more" href="/alliances/@Inv(a.Kid)/@Uri.EscapeDataString(a.Tag)">@L["Home.OpenAlliance"]</a>
+                    </div>
+                }
+            </div>
+        </section>
+    }
+
+    @* ------------------------------------------------------------- events *@
+    <section class="home-block home-block--events" data-section="events" aria-labelledby="home-events">
+        <h2 id="home-events" class="section-head">@L["Home.NextEvents"]</h2>
+        <div class="home-card">
+            @if (Model.Events is not { Model: not null })
+            {
+                <partial name="_ApiProblem" model="Model.Events?.Status ?? MightPulseStatus.Unavailable" />
+            }
+            else if (Model.UpcomingEvents.Count == 0)
+            {
+                <p class="meta home-note">@L["Home.NoUpcoming"]</p>
+            }
+            else
+            {
+                <ol class="home-events">
+                    @foreach (var e in Model.UpcomingEvents)
+                    {
+                        <li class="home-event">
+                            <span class="home-event-name" dir="auto">@EventNames.Display(L, e.Name)</span>
+                            <span class="home-event-when">@Html.LocalTime(e.BeginIso)</span>
+                        </li>
+                    }
+                </ol>
+            }
+            <div class="home-foot">
+                @if (Model.Events is { Model: not null } ok)
+                {
+                    <partial name="_DataStatus" model="ok.DataStatus" />
+                }
+                <a class="home-more" href="/events/@kid">@L["Home.AllEvents"]</a>
+            </div>
+        </div>
+    </section>
+
+    @* ------------------------------------------------------------ kingdom *@
+    <section class="home-block home-block--kingdom" data-section="kingdom" aria-labelledby="home-kingdom">
+        <h2 id="home-kingdom" class="section-head">
+            @L["Players.KingdomLink", kid]
+            @if (!string.IsNullOrWhiteSpace(kd?.Name))
+            {
+                <span aria-hidden="true">·</span>
+                @Html.GameName(kd.Name)
+            }
+        </h2>
+        <div class="home-card">
+            @if (kd is null)
+            {
+                <partial name="_ApiProblem" model="kingdomPage?.Status ?? MightPulseStatus.Unavailable" />
+            }
+            else
+            {
+                <dl class="home-stats home-stats--3">
+                    <div class="home-stat">
+                        <dt>@L["Home.Power"]</dt>
+                        <dd><span class="home-stat-value">@Html.CompactNumber(kd.Power)</span>
+                            @if (kd.PowerRank is > 0)
+                            {
+                                <span class="home-stat-rank"><span class="visually-hidden">@L["Home.RankOverall"]</span> @Html.Rank(kd.PowerRank)</span>
+                            }
+                        </dd>
+                    </div>
+                    <div class="home-stat">
+                        <dt>@L["Home.Players"]</dt>
+                        <dd><span class="home-stat-value">@Html.Number(kd.PlayerCount)</span></dd>
+                    </div>
+                    <div class="home-stat">
+                        <dt>@L["Home.PowerGain7d"]</dt>
+                        <dd><span class="home-stat-value">@Html.CompactNumber(kd.PowerGain7d)</span></dd>
+                    </div>
+                </dl>
+                <div class="home-foot">
+                    <partial name="_DataStatus" model="kingdomPage!.DataStatus" />
+                    <a class="home-more" href="/kingdoms/@kid">@L["Home.OpenKingdom"]</a>
+                </div>
+            }
+        </div>
+    </section>
 </div>

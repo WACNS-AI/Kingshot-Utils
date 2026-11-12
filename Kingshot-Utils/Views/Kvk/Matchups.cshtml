@@ -1,0 +1,109 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.Kvk
+@using Kingshot_Utils.MightPulse
+@model KvkMatchupsViewVm
+@{
+    ViewData["Title"] = L["Kvk.MatchupsTitle"].Value;
+    var data = Model.Data;
+    var m = data.Model;
+    var slice = Model.Slice;
+    string Pg(int n) => n.ToString(CultureInfo.InvariantCulture);
+    string Href(int n) => "/kvk/matchups?page=" + Pg(n) + (slice?.FilterKid is { } f ? "&kid=" + Pg(f) : "");
+}
+@section Head {
+    @if (data.Status == MightPulseStatus.Pending)
+    {
+        <meta name="retry-after" content="@data.RetryAfterSeconds.ToString(CultureInfo.InvariantCulture)" />
+    }
+}
+
+<h1 class="page-title">@L["Kvk.MatchupsTitle"]</h1>
+@if (m?.Season is { } season)
+{
+    <p class="lede">@L["Kvk.MatchupsLede", season.ToString(CultureInfo.CurrentCulture)]</p>
+}
+<partial name="_DataStatus" model="data.DataStatus" />
+<partial name="_ApiProblem" model="data.Status" />
+
+@if (slice is not null)
+{
+    <form class="board-picker" method="get" action="/kvk/matchups" role="search" novalidate>
+        <label class="form-label" for="matchup-kid">@L["Kvk.FilterLabel"]</label>
+        <input class="form-control num@(Model.FilterInvalid ? " is-invalid" : "")" id="matchup-kid" name="kid" type="text"
+               inputmode="numeric" autocomplete="off" spellcheck="false" dir="ltr" maxlength="12"
+               value="@Model.FilterValue" aria-describedby="@(Model.FilterInvalid ? "filter-error" : null)"
+               aria-invalid="@(Model.FilterInvalid ? "true" : null)" />
+        <button type="submit" class="btn btn-primary">@L["Kvk.FilterSubmit"]</button>
+    </form>
+    @if (Model.FilterInvalid)
+    {
+        <p class="field-error" id="filter-error" data-validation="KingdomGo">@L["Validation.KingdomGo"]</p>
+    }
+
+    @if (slice.Rows.Count == 0)
+    {
+        <p class="meta">@L["Kvk.NoMatchups"]</p>
+    }
+    else
+    {
+        <p class="meta" id="matchups-count">@L["Kvk.PairingCount", slice.Count.ToString("N0", NumberHtmlExtensions.DisplayFormat())]</p>
+        <div class="table-responsive panel panel--flush">
+            <table class="data-table" aria-describedby="matchups-count">
+                <thead>
+                <tr>
+                    <th scope="col">@L["Kingdoms.Kingdom"]</th>
+                    <th scope="col">@L["Kvk.Opponent"]</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var r in slice.Rows)
+                {
+                    <tr>
+                        <th scope="row">
+                            <a href="/kvk/@Pg(r.Kid)">@L["Players.KingdomLink", Pg(r.Kid)]</a>
+                            @if (!string.IsNullOrWhiteSpace(r.Name))
+                            {
+                                <span class="cell-sub">@Html.GameName(r.Name)</span>
+                            }
+                        </th>
+                        <td>
+                            @if (r.OpponentKid is { } opp)
+                            {
+                                <a href="/kvk/@Pg(opp)">@L["Players.KingdomLink", Pg(opp)]</a>
+                                @if (!string.IsNullOrWhiteSpace(r.OpponentName))
+                                {
+                                    <span class="cell-sub">@Html.GameName(r.OpponentName)</span>
+                                }
+                            }
+                            else
+                            {
+                                <span class="cell-mute">@L["Kvk.Bye"]</span>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+
+        <nav class="pager" aria-label="@L["Kingdoms.Pager"]">
+            @if (slice.Page > 1)
+            {
+                <a class="pager-link" rel="prev" href="@Href(slice.Page - 1)">@L["Kingdoms.Prev"]</a>
+            }
+            else
+            {
+                <span class="pager-link pager-link--off" aria-hidden="true">@L["Kingdoms.Prev"]</span>
+            }
+            <span class="pager-where num">@L["Kingdoms.PageOf", slice.Page.ToString("N0", NumberHtmlExtensions.DisplayFormat()), slice.Pages.ToString("N0", NumberHtmlExtensions.DisplayFormat())]</span>
+            @if (slice.Page < slice.Pages)
+            {
+                <a class="pager-link" rel="next" href="@Href(slice.Page + 1)">@L["Kingdoms.Next"]</a>
+            }
+            else
+            {
+                <span class="pager-link pager-link--off" aria-hidden="true">@L["Kingdoms.Next"]</span>
+            }
+        </nav>
+    }
+}
