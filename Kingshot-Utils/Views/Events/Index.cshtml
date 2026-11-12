@@ -45,12 +45,12 @@
 @foreach (var (cat, i) in e.Categories.Select((c, i) => (c, i)))
 {
     <section aria-labelledby="cat-@i" data-category>
-        <h2 id="cat-@i" class="section-head">@cat.Name</h2>
+        <h2 id="cat-@i" class="section-head">@EventNames.Display(L, cat.Name)</h2>
         <ul class="event-list panel panel--flush">
             @foreach (var ev in cat.Events)
             {
                 <li class="event-item" data-event>
-                    <span class="event-name">@ev.Name</span>
+                    <span class="event-name">@EventNames.Display(L, ev.Name)</span>
                     <span class="event-when">
                         @if (ev.BeginIso is null && ev.EndIso is null)
                         {

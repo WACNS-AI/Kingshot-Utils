@@ -46,7 +46,7 @@
     }
     else
     {
-        <p class="meta" id="matchups-count">@L["Kvk.PairingCount", slice.Count.ToString("N0", CultureInfo.CurrentCulture)]</p>
+        <p class="meta" id="matchups-count">@L["Kvk.PairingCount", slice.Count.ToString("N0", NumberHtmlExtensions.DisplayFormat())]</p>
         <div class="table-responsive panel panel--flush">
             <table class="data-table" aria-describedby="matchups-count">
                 <thead>
@@ -95,7 +95,7 @@
             {
                 <span class="pager-link pager-link--off" aria-hidden="true">@L["Kingdoms.Prev"]</span>
             }
-            <span class="pager-where num">@L["Kingdoms.PageOf", slice.Page.ToString("N0", CultureInfo.CurrentCulture), slice.Pages.ToString("N0", CultureInfo.CurrentCulture)]</span>
+            <span class="pager-where num">@L["Kingdoms.PageOf", slice.Page.ToString("N0", NumberHtmlExtensions.DisplayFormat()), slice.Pages.ToString("N0", NumberHtmlExtensions.DisplayFormat())]</span>
             @if (slice.Page < slice.Pages)
             {
                 <a class="pager-link" rel="next" href="@Href(slice.Page + 1)">@L["Kingdoms.Next"]</a>

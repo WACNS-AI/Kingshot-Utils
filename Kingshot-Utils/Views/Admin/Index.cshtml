@@ -235,7 +235,7 @@
                             <div class="fill@(tone)" role="meter" aria-label="@label" aria-valuemin="0" aria-valuemax="@c.Limit"
                                  aria-valuenow="@c.Used" data-quota="@kind" style="--fill: @pct%"><span class="fill-bar"></span></div>
                             <p class="meta fill-caption">
-                                <span class="num">@L["Admin.Status.QuotaUsed", c.Used.ToString("N0", CultureInfo.CurrentCulture), c.Limit.ToString("N0", CultureInfo.CurrentCulture)]</span>
+                                <span class="num">@L["Admin.Status.QuotaUsed", c.Used.ToString("N0", NumberHtmlExtensions.DisplayFormat()), c.Limit.ToString("N0", NumberHtmlExtensions.DisplayFormat())]</span>
                                 @if (c.Resets is { } resets)
                                 {
                                     <span class="num">@L["Admin.Status.QuotaResets", resets.UtcDateTime.ToString("HH:mm", CultureInfo.InvariantCulture)]</span>
@@ -265,7 +265,7 @@
                         <span class="admin-state admin-state--ok">@L["Admin.Status.DbReachable"]</span>
                         @if (status.DbSizeBytes is { } bytes)
                         {
-                            <span class="meta num">@L["Admin.Status.DbSize", (bytes >= 1048576 ? (bytes / 1048576.0).ToString("0.0", CultureInfo.CurrentCulture) + " MB" : Math.Max(1, bytes / 1024).ToString("N0", CultureInfo.CurrentCulture) + " KB")]</span>
+                            <span class="meta num">@L["Admin.Status.DbSize", (bytes >= 1048576 ? (bytes / 1048576.0).ToString("0.0", NumberHtmlExtensions.DisplayFormat()) + " MB" : Math.Max(1, bytes / 1024).ToString("N0", NumberHtmlExtensions.DisplayFormat()) + " KB")]</span>
                         }
                     }
                     else

@@ -100,8 +100,10 @@ public class HomePageTests
         Assert.True(html.IndexOf("Bear Hunt", StringComparison.Ordinal) < html.IndexOf("Arena reset", StringComparison.Ordinal));
         // Chronicle band from the dashboard's own data.
         Assert.Contains("class=\"chronicle\"", html);
-        Assert.Contains("href=\"/events/1241\"", html);
         Assert.Contains("chip--win", html);
+        Assert.DoesNotContain("Next: ", html);
+        // Alliance card: the 7-day growth stat is held for snapshots and says so.
+        Assert.Matches(@"data-stat=""power-gain""[\s\S]*?<span class=""na"">Not available</span>", html);
         Assert.DoesNotContain("data-problem", html);
     }
 

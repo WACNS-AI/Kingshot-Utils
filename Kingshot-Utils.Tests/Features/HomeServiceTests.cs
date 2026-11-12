@@ -215,7 +215,7 @@ public class HomeServiceTests
         new(n, RomanNumeral.Of(n), status, 1, 2, 0.5, outcome, null, end);
 
     [Fact]
-    public void Chronicle_lists_latest_ended_results_then_matchup_then_next_events()
+    public void Chronicle_lists_latest_ended_results_then_matchup_and_nothing_upcoming()
     {
         var kvk = Kvk(
             Day(1, KvkDayStatus.Ended, KvkDayOutcome.Win, "2026-11-03T00:00:00Z"),
@@ -223,29 +223,21 @@ public class HomeServiceTests
             Day(3, KvkDayStatus.Ended, KvkDayOutcome.Win, "2026-11-05T00:00:00Z"),
             Day(4, KvkDayStatus.InProgress, KvkDayOutcome.None),
             Day(5, KvkDayStatus.Soon, KvkDayOutcome.None));
-        IReadOnlyList<EventItemVm> events =
-        [
-            new("Bear Hunt", "Battle", "2026-11-12T18:00:00Z", null),
-            new("Arena", "Deals", "2026-11-13T03:00:00Z", null),
-            new("Third", "Deals", "2026-11-14T03:00:00Z", null),
-        ];
 
-        var items = HomeChronicle.Build(1241, kvk, events, new KeyLocalizer());
+        var items = HomeChronicle.Build(1241, kvk, new KeyLocalizer());
 
         Assert.Equal(
         [
             "Home.Chronicle.DayWon|III",
             "Home.Chronicle.DayLost|II",
             "Home.Chronicle.Matchup|1305",
-            "Home.Chronicle.Next|Bear Hunt",
-            "Home.Chronicle.Next|Arena",
         ], items.Select(i => i.Text));
-        Assert.Equal([ChronicleKind.Win, ChronicleKind.Loss, ChronicleKind.Info, ChronicleKind.Info, ChronicleKind.Info],
-            items.Select(i => i.Kind));
-        Assert.Equal(["/kvk/1241", "/kvk/1241", "/kvk/1241", "/events/1241", "/events/1241"], items.Select(i => i.Href));
+        Assert.Equal([ChronicleKind.Win, ChronicleKind.Loss, ChronicleKind.Info], items.Select(i => i.Kind));
+        Assert.Equal(["/kvk/1241", "/kvk/1241", "/kvk/1241"], items.Select(i => i.Href));
         Assert.Equal(new DateTime(2026, 11, 5, 0, 0, 0, DateTimeKind.Utc), items[0].WhenUtc);
-        Assert.Equal(new DateTime(2026, 11, 12, 18, 0, 0, DateTimeKind.Utc), items[3].WhenUtc);
         Assert.Null(items[2].WhenUtc);
+        // Every dated item is in the past or present: nothing scheduled ahead.
+        Assert.DoesNotContain(items, i => i.Href is { } h && h.StartsWith("/events/", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -255,7 +247,7 @@ public class HomeServiceTests
             Day(1, KvkDayStatus.Ended, KvkDayOutcome.Tie),
             Day(2, KvkDayStatus.InProgress, KvkDayOutcome.Win));
 
-        var items = HomeChronicle.Build(1241, kvk, [], new KeyLocalizer());
+        var items = HomeChronicle.Build(1241, kvk, new KeyLocalizer());
 
         Assert.Equal(["Home.Chronicle.DayTied|I", "Home.Chronicle.Matchup|1305"], items.Select(i => i.Text));
         Assert.Equal(ChronicleKind.Info, items[0].Kind);
@@ -264,7 +256,7 @@ public class HomeServiceTests
     [Fact]
     public void Chronicle_skips_matchup_on_a_bye_and_is_empty_without_data()
     {
-        Assert.Empty(HomeChronicle.Build(1241, null, [], new KeyLocalizer()));
-        Assert.Empty(HomeChronicle.Build(1241, new KvkVm { Kid = 1241, Bye = true }, [], new KeyLocalizer()));
+        Assert.Empty(HomeChronicle.Build(1241, null, new KeyLocalizer()));
+        Assert.Empty(HomeChronicle.Build(1241, new KvkVm { Kid = 1241, Bye = true }, new KeyLocalizer()));
     }
 }

@@ -72,10 +72,10 @@
                                 <span class="cell-sub">@Html.GameName(k.Name)</span>
                             }
                         </th>
-                        <td class="cell-num" data-value="@Inv(k.Power)">@Html.CompactNumber(k.Power)</td>
-                        <td class="cell-num" data-value="@Inv(k.PowerRank)">@Html.Rank(k.PowerRank)</td>
-                        <td class="cell-num" data-value="@Inv(k.PlayerCount)">@Html.CompactNumber(k.PlayerCount)</td>
-                        <td class="cell-num" data-value="@Inv(k.AllianceCount)">@Html.CompactNumber(k.AllianceCount)</td>
+                        <td class="cell-num" data-value="@Inv(k.Power)">@Html.CompactNumber(k.Power, nullMark: true)</td>
+                        <td class="cell-num" data-value="@Inv(k.PowerRank)">@Html.Rank(k.PowerRank, nullMark: true)</td>
+                        <td class="cell-num" data-value="@Inv(k.PlayerCount)">@Html.CompactNumber(k.PlayerCount, nullMark: true)</td>
+                        <td class="cell-num" data-value="@Inv(k.AllianceCount)">@Html.CompactNumber(k.AllianceCount, nullMark: true)</td>
                     </tr>
                 }
                 </tbody>
@@ -91,7 +91,7 @@
             {
                 <span class="pager-link pager-link--off" aria-hidden="true">@L["Kingdoms.Prev"]</span>
             }
-            <span class="pager-where num">@L["Kingdoms.PageOf", list.Page.ToString("N0", CultureInfo.CurrentCulture), list.Pages.ToString("N0", CultureInfo.CurrentCulture)]</span>
+            <span class="pager-where num">@L["Kingdoms.PageOf", list.Page.ToString("N0", NumberHtmlExtensions.DisplayFormat()), list.Pages.ToString("N0", NumberHtmlExtensions.DisplayFormat())]</span>
             @if (list.Page < list.Pages)
             {
                 <a class="pager-link" rel="next" href="/kingdoms?page=@Pg(list.Page + 1)">@L["Kingdoms.Next"]</a>

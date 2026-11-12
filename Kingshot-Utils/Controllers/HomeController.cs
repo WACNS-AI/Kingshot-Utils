@@ -17,7 +17,7 @@ public class HomeController(HomeService home, IStringLocalizer<SharedResource> l
         var vm = await home.GetAsync(ct);
         if (vm is { Configured: true, Kid: { } kid })
         {
-            ViewData[ChronicleItem.ViewDataKey] = HomeChronicle.Build(kid, vm.Kvk?.Model, vm.UpcomingEvents, localizer);
+            ViewData[ChronicleItem.ViewDataKey] = HomeChronicle.Build(kid, vm.Kvk?.Model, localizer);
         }
 
         return View(vm);

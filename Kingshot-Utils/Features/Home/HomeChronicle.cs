@@ -7,14 +7,14 @@ namespace Kingshot_Utils.Features.Home;
 
 /// <summary>
 /// The chronicle band on Home, built from what the dashboard already loaded until snapshots supply real history:
-/// the latest ended prep-day results, the current matchup, then the next events.
+/// the latest ended prep-day results, then the current matchup. It records what has happened, so upcoming events
+/// stay in their own list and never appear here.
 /// </summary>
 public static class HomeChronicle
 {
     public const int MaxResults = 2;
-    public const int MaxEvents = 2;
 
-    public static IReadOnlyList<ChronicleItem> Build(int kid, KvkVm? kvk, IReadOnlyList<EventItemVm> upcoming, IStringLocalizer l)
+    public static IReadOnlyList<ChronicleItem> Build(int kid, KvkVm? kvk, IStringLocalizer l)
     {
         var id = kid.ToString(CultureInfo.InvariantCulture);
         var kvkHref = $"/kvk/{id}";
@@ -42,11 +42,6 @@ public static class HomeChronicle
                 items.Add(new ChronicleItem(l["Home.Chronicle.Matchup", opp.ToString(CultureInfo.InvariantCulture)].Value,
                     ChronicleKind.Info, kvkHref));
             }
-        }
-
-        foreach (var e in upcoming.Take(MaxEvents))
-        {
-            items.Add(new ChronicleItem(l["Home.Chronicle.Next", e.Name].Value, ChronicleKind.Info, $"/events/{id}", Utc(e.BeginIso)));
         }
 
         return items;

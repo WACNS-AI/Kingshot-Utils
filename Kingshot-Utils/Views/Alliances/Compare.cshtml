@@ -56,28 +56,28 @@ else
                 <th scope="row">@L["Alliances.Members"]</th>
                 @foreach (var s in sides)
                 {
-                    <td class="cell-num">@Html.Number(s.MemberCount)</td>
+                    <td class="cell-num">@Html.Number(s.MemberCount, nullMark: true)</td>
                 }
             </tr>
             <tr>
                 <th scope="row">@L["Alliances.TotalPower"]</th>
                 @foreach (var s in sides)
                 {
-                    <td class="cell-num">@Html.CompactNumber(s.TotalPower)</td>
+                    <td class="cell-num">@Html.CompactNumber(s.TotalPower, nullMark: true)</td>
                 }
             </tr>
             <tr>
                 <th scope="row">@L["Alliances.AveragePower"]</th>
                 @foreach (var s in sides)
                 {
-                    <td class="cell-num">@Html.CompactNumber(s.AveragePower)</td>
+                    <td class="cell-num">@Html.CompactNumber(s.AveragePower, nullMark: true)</td>
                 }
             </tr>
             <tr>
                 <th scope="row">@L["Alliances.MaxPower"]</th>
                 @foreach (var s in sides)
                 {
-                    <td class="cell-num">@Html.CompactNumber(s.MaxPower)</td>
+                    <td class="cell-num">@Html.CompactNumber(s.MaxPower, nullMark: true)</td>
                 }
             </tr>
             </tbody>

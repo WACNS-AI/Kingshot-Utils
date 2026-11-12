@@ -24,7 +24,7 @@
 }
 
 @functions {
-    private static string Pct(double share) => (Math.Round(Math.Min(share, 1d) * 100, 1)).ToString("0.0", CultureInfo.CurrentCulture);
+    private static string Pct(double share) => (Math.Round(Math.Min(share, 1d) * 100, 1)).ToString("0.0", NumberHtmlExtensions.DisplayFormat());
     private static string Fill(double share) => (Math.Round(Math.Min(share, 1d) * 100, 2)).ToString("0.##", CultureInfo.InvariantCulture);
 }
 

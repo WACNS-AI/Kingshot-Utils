@@ -476,9 +476,21 @@ h1, h2, h3 {
   overscroll-behavior-inline: contain;
   scroll-snap-type: inline proximity;
   scroll-padding-inline: var(--chronicle-pad);
-  scrollbar-width: thin;
-  scrollbar-color: var(--ks-stitch) transparent;
+  /* No bar under the stitch rule; the fade at the end edge says the row keeps going. */
+  scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
+  --chronicle-fade: min(40px, var(--chronicle-pad));
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--chronicle-fade)), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - var(--chronicle-fade)), transparent);
+}
+
+.chronicle-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.chronicle-strip:dir(rtl) {
+  -webkit-mask-image: linear-gradient(to left, #000 calc(100% - var(--chronicle-fade)), transparent);
+  mask-image: linear-gradient(to left, #000 calc(100% - var(--chronicle-fade)), transparent);
 }
 
 .chronicle-strip:focus-visible {
@@ -1264,6 +1276,27 @@ body {
 .na {
   color: var(--ks-mute);
   font-weight: 400;
+}
+
+/* In table cells a dash keeps the column narrow; the words stay for screen readers. */
+.na--mark {
+  cursor: help;
+}
+
+/* Wide tables: a soft shadow at the end edge while columns are cut off. The card-coloured
+   cover scrolls with the content and hides the shadow once the last column is in view. */
+.panel.table-responsive {
+  background:
+    linear-gradient(to left, var(--ks-card) 30%, rgb(243 244 240 / 0)) right center / 40px 100% no-repeat local,
+    linear-gradient(to left, rgb(31 45 69 / 0.16), rgb(31 45 69 / 0)) right center / 14px 100% no-repeat scroll,
+    var(--ks-card);
+}
+
+.panel.table-responsive:dir(rtl) {
+  background:
+    linear-gradient(to right, var(--ks-card) 30%, rgb(243 244 240 / 0)) left center / 40px 100% no-repeat local,
+    linear-gradient(to right, rgb(31 45 69 / 0.16), rgb(31 45 69 / 0)) left center / 14px 100% no-repeat scroll,
+    var(--ks-card);
 }
 
 /* .data-table: tables at one type size; hierarchy comes from weight and colour. */
@@ -2587,7 +2620,7 @@ a.home-vs-side:hover .home-vs-name {
   background: var(--ks-wool-teal);
 }
 
-/* Next events: name at the start, local start time at the end. */
+/* Next events: every row the same, name over its local start time on phones. */
 .home-events {
   margin: 0;
   padding: 0;
@@ -2595,11 +2628,9 @@ a.home-vs-side:hover .home-vs-name {
 }
 
 .home-event {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 2px 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
   padding-block: 8px;
   border-block-start: 1px solid var(--ks-hairline);
 }
@@ -2638,6 +2669,12 @@ a.home-vs-side:hover .home-vs-name {
 
   .home-vs-score {
     font-size: 1.5rem;
+  }
+
+  .home-event {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    column-gap: 12px;
   }
 
   .home-search {

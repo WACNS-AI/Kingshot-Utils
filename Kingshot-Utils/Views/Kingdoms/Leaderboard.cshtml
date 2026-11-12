@@ -80,7 +80,7 @@
                 {
                     <tr>
                         <th scope="row" class="cell-rank@(r.Rank <= 3 ? " cell-rank--top" : "")" data-value="@r.Rank.ToString(CultureInfo.InvariantCulture)">
-                            @Html.Rank(r.Rank)
+                            @Html.Rank(r.Rank, nullMark: true)
                         </th>
                         @if (b.IsAllianceBoard)
                         {
@@ -97,7 +97,7 @@
                                     <span class="cell-sub">@Html.GameName(r.Name)</span>
                                 }
                             </td>
-                            <td class="cell-num" data-value="@Inv(r.Score)">@Html.CompactNumber(r.Score)</td>
+                            <td class="cell-num" data-value="@Inv(r.Score)">@Html.CompactNumber(r.Score, nullMark: true)</td>
                             <td data-value="@r.LeaderName">
                                 @if (!string.IsNullOrWhiteSpace(r.LeaderName))
                                 {
@@ -105,10 +105,10 @@
                                 }
                                 else
                                 {
-                                    @Html.NotAvailable()
+                                    @Html.NotAvailable(mark: true)
                                 }
                             </td>
-                            <td class="cell-num" data-value="@r.MemberCount?.ToString(CultureInfo.InvariantCulture)">@Html.Number(r.MemberCount)</td>
+                            <td class="cell-num" data-value="@r.MemberCount?.ToString(CultureInfo.InvariantCulture)">@Html.Number(r.MemberCount, nullMark: true)</td>
                         }
                         else
                         {
@@ -122,7 +122,7 @@
                                     @Html.GameName(r.Name)
                                 }
                             </td>
-                            <td class="cell-num" data-value="@Inv(r.Score)">@Html.CompactNumber(r.Score)</td>
+                            <td class="cell-num" data-value="@Inv(r.Score)">@Html.CompactNumber(r.Score, nullMark: true)</td>
                             <td data-value="@r.Tag">
                                 @if (r.Tag is { } tag)
                                 {
@@ -133,7 +133,7 @@
                                 }
                                 else
                                 {
-                                    @Html.NotAvailable()
+                                    @Html.NotAvailable(mark: true)
                                 }
                             </td>
                         }

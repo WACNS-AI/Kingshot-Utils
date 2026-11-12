@@ -94,14 +94,14 @@ else
                             }
                             else
                             {
-                                @Html.NotAvailable()
+                                @Html.NotAvailable(mark: true)
                             }
                         </td>
-                        <td class="cell-num" data-value="@Inv(r.Power)">@Html.CompactNumber(r.Power)</td>
-                        <td class="cell-num" data-value="@Inv(r.Kills)">@Html.CompactNumber(r.Kills)</td>
-                        <td class="cell-num" data-value="@Inv(r.TownCenterLevel)">@Html.Number(r.TownCenterLevel)</td>
-                        <td class="cell-num" data-value="@Inv(r.PowerRank)">@Html.Rank(r.PowerRank)</td>
-                        <td class="cell-num" data-value="@Inv(r.KillsRank)">@Html.Rank(r.KillsRank)</td>
+                        <td class="cell-num" data-value="@Inv(r.Power)">@Html.CompactNumber(r.Power, nullMark: true)</td>
+                        <td class="cell-num" data-value="@Inv(r.Kills)">@Html.CompactNumber(r.Kills, nullMark: true)</td>
+                        <td class="cell-num" data-value="@Inv(r.TownCenterLevel)">@Html.Number(r.TownCenterLevel, nullMark: true)</td>
+                        <td class="cell-num" data-value="@Inv(r.PowerRank)">@Html.Rank(r.PowerRank, nullMark: true)</td>
+                        <td class="cell-num" data-value="@Inv(r.KillsRank)">@Html.Rank(r.KillsRank, nullMark: true)</td>
                     </tr>
                 }
                 </tbody>
@@ -109,8 +109,8 @@ else
                 <tr>
                     <th scope="row" class="cell-sticky">@L["Players.Total"]</th>
                     <td></td>
-                    <td class="cell-num">@Html.CompactNumber(vm.TotalPower)</td>
-                    <td class="cell-num">@Html.CompactNumber(vm.TotalKills)</td>
+                    <td class="cell-num">@Html.CompactNumber(vm.TotalPower, nullMark: true)</td>
+                    <td class="cell-num">@Html.CompactNumber(vm.TotalKills, nullMark: true)</td>
                     <td colspan="3"></td>
                 </tr>
                 </tfoot>

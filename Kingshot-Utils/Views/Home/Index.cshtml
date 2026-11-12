@@ -17,7 +17,7 @@
 @functions {
     private static string Inv(int n) => n.ToString(CultureInfo.InvariantCulture);
     private static string W(double share) => Math.Round(share * 100, 2).ToString("0.##", CultureInfo.InvariantCulture);
-    private static string Pct(double share) => Math.Round(share * 100, 1).ToString("0.#", CultureInfo.CurrentCulture);
+    private static string Pct(double share) => Math.Round(share * 100, 1).ToString("0.#", NumberHtmlExtensions.DisplayFormat());
 }
 
 @if (!Model.Configured)
@@ -210,7 +210,7 @@
                 {
                     var members = a.MemberCount;
                     var cap = AllianceSummaryVm.MemberCap;
-                    <dl class="home-stats">
+                    <dl class="home-stats home-stats--3">
                         <div class="home-stat">
                             <dt>@L["Home.Power"]</dt>
                             <dd><span class="home-stat-value">@Html.CompactNumber(a.Power)</span>
@@ -223,6 +223,10 @@
                         <div class="home-stat">
                             <dt>@L["Home.Kills"]</dt>
                             <dd><span class="home-stat-value">@Html.CompactNumber(a.Kills)</span></dd>
+                        </div>
+                        <div class="home-stat" data-stat="power-gain">
+                            <dt>@L["Home.PowerGain7d"]</dt>
+                            <dd><span class="home-stat-value">@Html.CompactNumber(a.PowerGain7d)</span></dd>
                         </div>
                     </dl>
                     <div class="home-members">
@@ -264,7 +268,7 @@
                     @foreach (var e in Model.UpcomingEvents)
                     {
                         <li class="home-event">
-                            <span class="home-event-name" dir="auto">@e.Name</span>
+                            <span class="home-event-name" dir="auto">@EventNames.Display(L, e.Name)</span>
                             <span class="home-event-when">@Html.LocalTime(e.BeginIso)</span>
                         </li>
                     }

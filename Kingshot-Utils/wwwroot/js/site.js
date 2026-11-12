@@ -3,7 +3,8 @@
     "use strict";
 
     var lang = document.documentElement.lang || undefined;
-    // Latin digits everywhere, matching the numbers the server renders.
+    // Latin digits everywhere, matching the numbers the server renders. For Arabic the server also uses "."
+    // decimals and "," grouping; a number formatter added here must do the same (Intl.NumberFormat("en-US")).
     var digits = { numberingSystem: "latn" };
 
     function fmt(options) {

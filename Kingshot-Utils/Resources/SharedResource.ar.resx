@@ -382,5 +382,26 @@
   <data name="Home.Chronicle.DayLost" xml:space="preserve"><value>خسرنا يوم التحضير {0}</value></data>
   <data name="Home.Chronicle.DayTied" xml:space="preserve"><value>تعادلنا في يوم التحضير {0}</value></data>
   <data name="Home.Chronicle.Matchup" xml:space="preserve"><value>حرب الممالك ضد المملكة {0}</value></data>
-  <data name="Home.Chronicle.Next" xml:space="preserve"><value>القادم: {0}</value></data>
+  <data name="Event.alliance-brawl" xml:space="preserve"><value>مواجهة التحالفات</value></data>
+  <data name="Event.alliance-championship" xml:space="preserve"><value>بطولة التحالفات</value></data>
+  <data name="Event.armament-competition" xml:space="preserve"><value>مسابقة التسليح</value></data>
+  <data name="Event.call-of-the-sovereign" xml:space="preserve"><value>نداء العاهل</value></data>
+  <data name="Event.champions-way" xml:space="preserve"><value>طريق البطل</value></data>
+  <data name="Event.deals" xml:space="preserve"><value>العروض</value></data>
+  <data name="Event.events" xml:space="preserve"><value>الفعاليات</value></data>
+  <data name="Event.fantasy-theater" xml:space="preserve"><value>مسرح الخيال</value></data>
+  <data name="Event.golden-glaives" xml:space="preserve"><value>النصال الذهبية</value></data>
+  <data name="Event.hero-rally" xml:space="preserve"><value>حشد الأبطال</value></data>
+  <data name="Event.kingdom-transfer" xml:space="preserve"><value>انتقال المملكة</value></data>
+  <data name="Event.match-missions" xml:space="preserve"><value>مهام المباريات</value></data>
+  <data name="Event.merchant-empire" xml:space="preserve"><value>إمبراطورية التجار</value></data>
+  <data name="Event.mystic-divination" xml:space="preserve"><value>العرافة الغامضة</value></data>
+  <data name="Event.officer-project" xml:space="preserve"><value>مشروع الضباط</value></data>
+  <data name="Event.outcome-prediction" xml:space="preserve"><value>توقع النتيجة</value></data>
+  <data name="Event.sanctuary-battle" xml:space="preserve"><value>معركة الملاذ</value></data>
+  <data name="Event.strongest-governor" xml:space="preserve"><value>أقوى حاكم</value></data>
+  <data name="Event.summit-contest" xml:space="preserve"><value>منافسة القمة</value></data>
+  <data name="Event.swordland-showdown" xml:space="preserve"><value>مواجهة أرض السيوف</value></data>
+  <data name="Event.swordland-summit-league" xml:space="preserve"><value>دوري قمة أرض السيوف</value></data>
+  <data name="Event.theater-shop" xml:space="preserve"><value>متجر المسرح</value></data>
 </root>

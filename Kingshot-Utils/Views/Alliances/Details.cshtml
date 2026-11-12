@@ -129,12 +129,12 @@ else
                         }
                         else
                         {
-                            @Html.NotAvailable()
+                            @Html.NotAvailable(mark: true)
                         }
                     </td>
-                    <td class="cell-num" data-value="@Inv(m.Power)">@Html.CompactNumber(m.Power)</td>
-                    <td class="cell-num" data-value="@Inv(m.Kills)">@Html.CompactNumber(m.Kills)</td>
-                    <td class="cell-num" data-value="@Inv(m.TownCenterLevel)">@Html.Number(m.TownCenterLevel)</td>
+                    <td class="cell-num" data-value="@Inv(m.Power)">@Html.CompactNumber(m.Power, nullMark: true)</td>
+                    <td class="cell-num" data-value="@Inv(m.Kills)">@Html.CompactNumber(m.Kills, nullMark: true)</td>
+                    <td class="cell-num" data-value="@Inv(m.TownCenterLevel)">@Html.Number(m.TownCenterLevel, nullMark: true)</td>
                 </tr>
             }
             </tbody>

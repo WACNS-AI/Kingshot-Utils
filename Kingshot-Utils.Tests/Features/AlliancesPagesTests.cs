@@ -93,6 +93,10 @@ public class AlliancesPagesTests
         Assert.Contains("ally-c", html);
         Assert.Contains("KungfuQwerty", html);
         Assert.DoesNotContain("last_active", html);
+        // Unknown kills in the roster are a short dash that still reads "Not available".
+        Assert.Matches("<td class=\"cell-num\" data-value=\"\"><span class=\"na na--mark\" title=\"Not available\"><span aria-hidden=\"true\">(—|&#x2014;)</span><span class=\"visually-hidden\">Not available</span></span></td>", html);
+        // The stat cards above keep the words.
+        Assert.DoesNotMatch("<td[^>]*><span class=\"na\">", html);
     }
 
     [Fact]
