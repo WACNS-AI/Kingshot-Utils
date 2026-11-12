@@ -832,3 +832,32 @@ body {
     animation: none;
   }
 }
+
+/* ------------------------------------------------------------ sign-in -- */
+.signin {
+  inline-size: min(100%, 26rem);
+  margin-inline: auto;
+  margin-block: 8vh 0;
+  padding: 24px 20px;
+  border: 1px solid var(--ks-hairline);
+  border-radius: var(--ks-radius);
+  background: var(--ks-card);
+  box-shadow: var(--ks-shadow-raised);
+}
+
+.signin .page-title {
+  margin-block-start: 0;
+}
+
+.signin .form-label {
+  font-weight: 500;
+}
+
+.signin .btn {
+  inline-size: 100%;
+  margin-block-start: 16px;
+}
+
+.signin .notice {
+  margin-block-end: 16px;
+}

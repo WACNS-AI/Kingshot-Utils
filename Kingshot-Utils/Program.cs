@@ -1,4 +1,6 @@
 using Kingshot_Utils.Access;
+using Kingshot_Utils.Admin;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.DomainEvents;
 using Kingshot_Utils.Localization;
@@ -8,6 +10,7 @@ using System.Text.Unicode;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.WebEncoders;
 using Kingshot_Utils.Settings;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -28,7 +31,22 @@ builder.Services.AddAuthorization(o =>
     var site = new AuthorizationPolicyBuilder().AddRequirements(new SiteAccessRequirement()).Build();
     o.AddPolicy(AccessPolicies.Site, site);
     o.FallbackPolicy = site;
+    o.AddPolicy(AdminAuth.OwnerPolicy, new AuthorizationPolicyBuilder(AdminAuth.Scheme).RequireAuthenticatedUser().Build());
 });
+builder.Services.AddAuthentication(AdminAuth.Scheme)
+    .AddCookie(AdminAuth.Scheme, o =>
+    {
+        o.Cookie.Name = ".KingshotUtils.Admin";
+        o.Cookie.HttpOnly = true;
+        o.Cookie.SameSite = SameSiteMode.Strict;
+        o.Cookie.SecurePolicy = builder.Environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
+        o.LoginPath = AdminAuth.LoginPath;
+        o.ExpireTimeSpan = TimeSpan.FromHours(8);
+        o.SlidingExpiration = true;
+    });
+builder.Services.TryAddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<LoginThrottle>();
+builder.Services.AddScoped<AdminCredentialService>();
 builder.Services.AddSingleton<ISiteSettingsService, SiteSettingsService>();
 builder.Services.AddSingleton<SafeSiteSettings>();
 
@@ -50,6 +68,7 @@ app.UseHttpsRedirection();
 app.UseMiddleware<SiteRequestLocalizationMiddleware>();
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets().AllowAnonymous();

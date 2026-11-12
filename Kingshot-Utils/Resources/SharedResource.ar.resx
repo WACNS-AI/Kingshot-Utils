@@ -51,4 +51,11 @@
   <data name="Error.Title" xml:space="preserve"><value>حدث خطأ ما</value></data>
   <data name="Error.Body" xml:space="preserve"><value>تعذّر عرض الصفحة. ارجع وحاول مرة أخرى بعد لحظات.</value></data>
   <data name="Error.RequestId" xml:space="preserve"><value>رقم المرجع:</value></data>
+  <data name="Admin.Title" xml:space="preserve"><value>المالك</value></data>
+  <data name="Admin.Login.Title" xml:space="preserve"><value>دخول المالك</value></data>
+  <data name="Admin.Login.Password" xml:space="preserve"><value>كلمة المرور</value></data>
+  <data name="Admin.Login.Submit" xml:space="preserve"><value>تسجيل الدخول</value></data>
+  <data name="Admin.Login.Wrong" xml:space="preserve"><value>كلمة المرور غير صحيحة. تحقّق منها وحاول مرة أخرى.</value></data>
+  <data name="Admin.Login.LockedOut" xml:space="preserve"><value>محاولات فاشلة كثيرة. انتظر 5 دقائق ثم حاول مرة أخرى.</value></data>
+  <data name="Admin.NotConfigured" xml:space="preserve"><value>لم تُحدَّد كلمة مرور للمالك، لذا تسجيل الدخول مغلق. عيّن متغير البيئة Admin__InitialPassword (أو Admin:InitialPassword في الإعدادات) ثم أعد تشغيل الموقع.</value></data>
 </root>
