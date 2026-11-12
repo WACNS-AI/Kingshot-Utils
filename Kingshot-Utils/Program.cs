@@ -59,12 +59,15 @@ builder.Services.AddScoped<Kingshot_Utils.Features.Kvk.KvkService>();
 builder.Services.AddScoped<Kingshot_Utils.Features.Events.EventsService>();
 builder.Services.AddScoped<Kingshot_Utils.Features.Home.HomeService>();
 builder.Services.AddLiveApiRateLimiting();
+builder.Services.AddSiteForwardedHeaders(builder.Configuration);
 
 var app = builder.Build();
 
 await app.Services.GetRequiredService<MigrationRunner>().ApplyPendingAsync(app.Lifetime.ApplicationStopping);
 
 // Configure the HTTP request pipeline.
+// First, so everything after (HSTS, HTTPS redirect, rate limiter, login throttle) sees the real client IP and scheme.
+app.UseForwardedHeaders();
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");

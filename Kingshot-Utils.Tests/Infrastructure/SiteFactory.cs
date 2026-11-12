@@ -46,6 +46,14 @@ public sealed class SiteFactory : WebApplicationFactory<Program>
         cmd.ExecuteNonQuery();
     }
 
+    private readonly Dictionary<string, string?> _extraConfig = new();
+
+    public SiteFactory WithConfig(string key, string? value)
+    {
+        _extraConfig[key] = value;
+        return this;
+    }
+
     public SiteFactory ConfigureTestServices(Action<IServiceCollection> configure)
     {
         _configureTestServices += configure;
@@ -60,7 +68,7 @@ public sealed class SiteFactory : WebApplicationFactory<Program>
             ["ConnectionStrings:ReadOnly"] = null,
             ["MightPulse:ApiKey"] = "test-key",
             ["Admin:InitialPassword"] = "owner-pass",
-        }));
+        }.Concat(_extraConfig)));
         builder.ConfigureTestServices(services => _configureTestServices?.Invoke(services));
     }
 

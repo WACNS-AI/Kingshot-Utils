@@ -1,0 +1,17 @@
+**/bin/
+**/obj/
+.git/
+.gitignore
+.idea/
+.vs/
+.superpowers/
+.impeccable/
+.playwright-mcp/
+Kingshot-Utils.Tests/
+.env
+.env.*
+!.env.example
+*.md
+Dockerfile
+docker-compose*.yml
+**/appsettings.Development.json
