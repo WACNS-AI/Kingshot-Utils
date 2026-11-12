@@ -46,6 +46,12 @@ public sealed class SiteFactory : WebApplicationFactory<Program>
         cmd.ExecuteNonQuery();
     }
 
+    /// <summary>Connection string of this factory's throwaway database (lets a second factory share it).</summary>
+    public string DefaultConnectionString => _defaultConnectionString;
+
+    /// <summary>Fixed 32-byte test master key (base64).</summary>
+    public const string TestMasterKey = "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=";
+
     private readonly Dictionary<string, string?> _extraConfig = new();
 
     public SiteFactory WithConfig(string key, string? value)
@@ -68,6 +74,7 @@ public sealed class SiteFactory : WebApplicationFactory<Program>
             ["ConnectionStrings:ReadOnly"] = null,
             ["MightPulse:ApiKey"] = "test-key",
             ["Admin:InitialPassword"] = "owner-pass",
+            ["Secrets:MasterKey"] = TestMasterKey,
         };
         foreach (var (key, value) in _extraConfig) config[key] = value; // WithConfig overrides the defaults
         builder.ConfigureAppConfiguration((_, cfg) => cfg.AddInMemoryCollection(config));

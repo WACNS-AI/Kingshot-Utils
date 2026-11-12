@@ -21,7 +21,7 @@ public class MigrationRunnerTests
 
         var runner = new MigrationRunner(db, NullLogger<MigrationRunner>.Instance);
 
-        Assert.Equal(["0001_initial", "0002_data_protection_keys"], await runner.ApplyPendingAsync(CancellationToken.None));
+        Assert.Equal(["0001_initial", "0002_data_protection_keys", "0003_reset_key_ring"], await runner.ApplyPendingAsync(CancellationToken.None));
         Assert.Empty(await runner.ApplyPendingAsync(CancellationToken.None));
 
         var tables = await db.QueryAsync<string>("SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE()");

@@ -25,6 +25,7 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddSingleton(sp => DbOptions.FromConfiguration(sp.GetRequiredService<IConfiguration>()));
 builder.Services.AddSingleton<IMySqlDb>(sp => new MySqlDb(sp.GetRequiredService<DbOptions>()));
 builder.Services.AddSingleton<MigrationRunner>();
+builder.Services.AddSingleton(sp => Kingshot_Utils.Secrets.MasterKey.FromConfiguration(sp.GetRequiredService<IConfiguration>()));
 // Keys in MySQL (migration 0002), so restarts don't sign the owner out or break antiforgery tokens.
 builder.Services.AddMySqlDataProtection();
 builder.Services.AddSingleton<IDomainEventPublisher, InProcessDomainEventPublisher>();
@@ -69,6 +70,9 @@ var app = builder.Build();
 // Before anything touches the database: refuse to run outside Development with a weak or example owner password.
 AdminPasswordGuard.Check(app.Configuration["Admin:InitialPassword"], app.Environment.IsDevelopment(),
     app.Services.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(AdminPasswordGuard)));
+
+// Fail fast, before migrations: no master key (any environment) means no way to read or write stored secrets.
+_ = app.Services.GetRequiredService<Kingshot_Utils.Secrets.MasterKey>();
 
 await app.Services.GetRequiredService<MigrationRunner>().ApplyPendingAsync(app.Lifetime.ApplicationStopping);
 

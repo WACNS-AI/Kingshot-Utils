@@ -23,6 +23,7 @@ The key is sent as a bearer token and is never rendered, logged or stored in the
 | `ConnectionStrings__ReadOnly` | no | Optional read-only connection used for reads. |
 | `MightPulse__ApiKey` | yes, for live data | Your MightPulse key. |
 | `Admin__InitialPassword` | yes | Owner password for `/admin` until you change it there. Once you set one in the admin page, the stored hash takes over. At least 10 characters and not a `change-me…` placeholder: outside Development the app refuses to start otherwise (Development only logs a warning). |
+| `Secrets__MasterKey` | yes, every environment | Base64 of at least 32 bytes. Encrypts the Data Protection key ring, which protects stored API keys and OAuth secrets, so a database dump alone decrypts nothing. Generate: `openssl rand -base64 32` or PowerShell `[Convert]::ToBase64String((1..32 \| % { Get-Random -Max 256 }))`. Keep a backup: if it is lost, stored keys cannot be read and must be re-entered in admin (everyone is also signed out). The app refuses to start without it. |
 | `ForwardedHeaders__KnownProxies__0`, `ForwardedHeaders__KnownNetworks__0` | behind a proxy | See [Reverse proxy](#reverse-proxy). |
 
 Pending SQL migrations are applied automatically at startup.
@@ -43,6 +44,7 @@ Store the settings with user-secrets (PowerShell, single quotes so nothing is ex
 dotnet user-secrets set 'ConnectionStrings:Default' 'Server=localhost;Port=3306;Database=kingshot;User ID=kingshot;Password=choose-a-password;CharSet=utf8mb4' --project Kingshot-Utils
 dotnet user-secrets set 'MightPulse:ApiKey' 'your-mightpulse-key' --project Kingshot-Utils
 dotnet user-secrets set 'Admin:InitialPassword' 'a-long-owner-password' --project Kingshot-Utils
+dotnet user-secrets set 'Secrets:MasterKey' ([Convert]::ToBase64String((1..32 | % { Get-Random -Max 256 }))) --project Kingshot-Utils
 dotnet run --project Kingshot-Utils
 ```
 
@@ -62,7 +64,7 @@ dotnet test
 With the bundled MySQL:
 
 ```sh
-cp .env.example .env     # then edit .env: set all three passwords (left empty on purpose), MIGHTPULSE_API_KEY
+cp .env.example .env     # then edit .env: set all three passwords (left empty on purpose), MIGHTPULSE_API_KEY, SECRETS_MASTER_KEY (`openssl rand -base64 32`; back it up)
 docker compose up -d
 ```
 

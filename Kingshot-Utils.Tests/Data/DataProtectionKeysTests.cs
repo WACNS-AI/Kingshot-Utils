@@ -2,6 +2,7 @@ using System.Xml.Linq;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Tests.Infrastructure;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Kingshot_Utils.Tests.Data;
@@ -14,6 +15,8 @@ public class DataProtectionKeysTests
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddSingleton(db);
+        services.AddSingleton(Kingshot_Utils.Secrets.MasterKey.FromConfiguration(new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["Secrets:MasterKey"] = SiteFactory.TestMasterKey }).Build()));
         services.AddMySqlDataProtection();
         return services.BuildServiceProvider();
     }
