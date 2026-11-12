@@ -16,6 +16,16 @@ public class SecretProtectorTests
         Assert.Equal("مفتاح سري ١٢٣", p.Unprotect(SecretPurposes.MightPulseKey, cipher));
     }
 
+    [Theory]
+    [InlineData(48)]
+    [InlineData(64)]
+    public void Master_keys_longer_than_32_bytes_round_trip(int length)
+    {
+        using var f = new SiteFactory().WithConfig("Secrets:MasterKey", Convert.ToBase64String(Enumerable.Repeat((byte)9, length).ToArray()));
+        var p = f.Services.GetRequiredService<ISecretProtector>();
+        Assert.Equal("سر", p.Unprotect(SecretPurposes.MightPulseKey, p.Protect(SecretPurposes.MightPulseKey, "سر")));
+    }
+
     [Fact]
     public void Wrong_purpose_returns_null()
     {

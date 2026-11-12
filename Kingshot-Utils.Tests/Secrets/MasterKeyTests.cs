@@ -33,6 +33,8 @@ public class MasterKeyTests
     {
         var raw = Enumerable.Range(1, 32).Select(i => (byte)i).ToArray();
         var key = MasterKey.FromConfiguration(Config(Convert.ToBase64String(raw)));
-        Assert.True(key.Bytes.SequenceEqual(raw));
+        Assert.Equal(32, key.Bytes.Length);
+        Assert.True(key.Bytes.SequenceEqual(MasterKey.FromConfiguration(Config(Convert.ToBase64String(raw))).Bytes)); // deterministic
+        Assert.False(key.Bytes.SequenceEqual(raw));
     }
 }

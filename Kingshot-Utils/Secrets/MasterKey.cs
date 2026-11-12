@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+
 namespace Kingshot_Utils.Secrets;
 
 /// <summary>
@@ -11,6 +13,7 @@ public sealed class MasterKey
 
     private MasterKey(byte[] bytes) => _bytes = bytes;
 
+    /// <summary>The derived 32-byte AES key (HKDF-SHA256 of the configured bytes), not the configured value itself.</summary>
     public ReadOnlySpan<byte> Bytes => _bytes;
 
     public static MasterKey FromConfiguration(IConfiguration configuration)
@@ -32,11 +35,14 @@ public sealed class MasterKey
             throw new InvalidOperationException($"Secrets:MasterKey must be at least {MinBytes} bytes (got {written}). " + SetupHelp);
         }
 
-        return new MasterKey(bytes.AsSpan(0, written).ToArray());
+        // AES-GCM takes only 16/24/32-byte keys; derive a fixed 32-byte key so any length >= 32 works.
+        var derived = HKDF.DeriveKey(HashAlgorithmName.SHA256, bytes.AsSpan(0, written).ToArray(), 32,
+            info: System.Text.Encoding.UTF8.GetBytes("KingshotUtils.MasterKey.v1"));
+        return new MasterKey(derived);
     }
 
     private const string SetupHelp =
-        "Generate one with PowerShell: [Convert]::ToBase64String((1..32 | % { Get-Random -Max 256 })) or openssl rand -base64 32, " +
+        "Generate one with PowerShell: [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32)) or openssl rand -base64 32, " +
         "then set it: dotnet user-secrets set \"Secrets:MasterKey\" \"<base64>\" --project Kingshot-Utils " +
         "(in Docker: SECRETS_MASTER_KEY in .env). Keep a backup: losing it means re-entering stored keys in admin.";
 }
