@@ -1,0 +1,128 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.Players
+@using Kingshot_Utils.MightPulse
+@model PlayerCompareRequestVm
+@{
+    ViewData["Title"] = L["Players.CompareTitle"].Value;
+    var data = Model.Page;
+    var vm = data.Model;
+    var reload = data.Status == MightPulseStatus.Pending || vm is { Pending.Count: > 0 };
+    var listText = string.Join("\n", Model.Ids);
+    string Inv(long? v) => v?.ToString(CultureInfo.InvariantCulture) ?? "";
+    string Ids(IEnumerable<string> ids) => string.Join(", ", ids);
+}
+@section Head {
+    @if (reload)
+    {
+        <meta name="retry-after" content="@data.RetryAfterSeconds.ToString(CultureInfo.InvariantCulture)" />
+    }
+}
+
+<h1 class="page-title">@L["Players.CompareTitle"]</h1>
+
+@if (vm is null)
+{
+    <partial name="_ApiProblem" model="data.Status" />
+}
+else
+{
+    <p class="meta compare-count">@L["Players.CompareFound", vm.Rows.Count.ToString(CultureInfo.CurrentCulture), Model.Ids.Count.ToString(CultureInfo.CurrentCulture)]</p>
+    <partial name="_DataStatus" model="data.DataStatus" />
+
+    @if (vm.Pending.Count > 0)
+    {
+        <div class="notice notice--wait" role="status" data-problem="Pending">
+            <span class="notice-swatch" aria-hidden="true"></span>
+            <p class="notice-text">@L["Players.PendingIds", Ids(vm.Pending)]</p>
+        </div>
+    }
+    @if (vm.NotFound.Count > 0)
+    {
+        <div class="notice notice--error" role="status" data-problem="NotFound">
+            <span class="notice-swatch" aria-hidden="true"></span>
+            <p class="notice-text">@L["Players.NotFoundIds", Ids(vm.NotFound)]</p>
+        </div>
+    }
+    @if (vm.Failed.Count > 0)
+    {
+        <div class="notice notice--warn" role="status" data-problem="LookupFailed">
+            <span class="notice-swatch" aria-hidden="true"></span>
+            <p class="notice-text">@L["Players.FailedIds", Ids(vm.Failed)]</p>
+        </div>
+    }
+
+    @if (vm.Rows.Count > 0)
+    {
+        <p class="meta sort-hint" id="compare-hint">@L["Players.SortHint"]</p>
+        <div class="table-responsive panel panel--flush compare-wrap">
+            <table class="data-table compare-table" data-sortable aria-describedby="compare-hint">
+                <caption class="visually-hidden">@L["Players.CompareTitle"]</caption>
+                <thead>
+                <tr>
+                    @foreach (var (key, kind, num, first) in new (string, string, bool, string?)[]
+                              {
+                                  ("Players.Player", "text", false, null), ("Players.Alliance", "text", false, null),
+                                  ("Players.Power", "num", true, null), ("Players.Kills", "num", true, null),
+                                  ("Players.TownCenter", "num", true, null), ("Players.PowerRank", "num", true, "ascending"),
+                                  ("Players.KillsRank", "num", true, "ascending"),
+                              })
+                    {
+                        <th scope="col" class="@(num ? "cell-num" : null)@(key == "Players.Player" ? " cell-sticky" : null)" data-sort="@kind" data-sort-first="@first" aria-sort="none">
+                            <button type="button" class="sort-btn">
+                                <span>@L[key]</span>
+                                <svg class="sort-icon" viewBox="0 0 10 14" width="10" height="14" aria-hidden="true" focusable="false">
+                                    <path class="sort-up" d="M1.5 5.5 5 2l3.5 3.5"/>
+                                    <path class="sort-down" d="M1.5 8.5 5 12l3.5-3.5"/>
+                                </svg>
+                            </button>
+                        </th>
+                    }
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var r in vm.Rows)
+                {
+                    <tr>
+                        <th scope="row" class="cell-sticky" data-value="@(r.NickName ?? r.GovernorId)">
+                            <a href="/players/@r.GovernorId">@Html.GameName(r.NickName ?? r.GovernorId)</a>
+                            <span class="cell-sub num" dir="ltr">@r.GovernorId</span>
+                        </th>
+                        <td data-value="@r.AllianceTag">
+                            @if (r.AllianceTag is { } tag && r.Kid is { } kid)
+                            {
+                                <a href="/alliances/@kid.ToString(CultureInfo.InvariantCulture)/@Uri.EscapeDataString(tag)" title="@r.AllianceName"><bdi dir="auto">[@tag]</bdi></a>
+                            }
+                            else
+                            {
+                                @Html.NotAvailable()
+                            }
+                        </td>
+                        <td class="cell-num" data-value="@Inv(r.Power)">@Html.CompactNumber(r.Power)</td>
+                        <td class="cell-num" data-value="@Inv(r.Kills)">@Html.CompactNumber(r.Kills)</td>
+                        <td class="cell-num" data-value="@Inv(r.TownCenterLevel)">@Html.Number(r.TownCenterLevel)</td>
+                        <td class="cell-num" data-value="@Inv(r.PowerRank)">@Html.Rank(r.PowerRank)</td>
+                        <td class="cell-num" data-value="@Inv(r.KillsRank)">@Html.Rank(r.KillsRank)</td>
+                    </tr>
+                }
+                </tbody>
+                <tfoot>
+                <tr>
+                    <th scope="row" class="cell-sticky">@L["Players.Total"]</th>
+                    <td></td>
+                    <td class="cell-num">@Html.CompactNumber(vm.TotalPower)</td>
+                    <td class="cell-num">@Html.CompactNumber(vm.TotalKills)</td>
+                    <td colspan="3"></td>
+                </tr>
+                </tfoot>
+            </table>
+        </div>
+    }
+}
+
+<details class="panel compare-edit" open="@(vm is null || vm.Rows.Count == 0 ? "open" : null)">
+    <summary class="panel-title">
+        <svg class="summary-chevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg>
+        <span>@L["Players.CompareAgain"]</span>
+    </summary>
+    <partial name="_CompareForm" model="new LookupFormVm(listText)" />
+</details>

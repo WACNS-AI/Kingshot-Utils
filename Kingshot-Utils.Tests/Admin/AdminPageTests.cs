@@ -3,8 +3,6 @@ using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
 using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.Infrastructure;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Kingshot_Utils.Tests.Admin;
@@ -218,44 +216,20 @@ public class AdminPageTests
     }
 
     [Fact]
-    public async Task Live_api_policy_returns_localized_429_after_permits_used()
-    {
-        using var f = new SiteFactory().ConfigureTestServices(s =>
-            s.AddControllers().AddApplicationPart(typeof(LiveProbeController).Assembly));
-        await f.Services.GetRequiredService<ISiteSettingsService>()
-            .SaveAsync(new SiteSettings { PerIpPermitsPerMinute = 2 });
-        var client = f.CreateClient();
-
-        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/__probe/live")).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/__probe/live")).StatusCode);
-        var third = await client.GetAsync("/__probe/live");
-
-        Assert.Equal(HttpStatusCode.TooManyRequests, third.StatusCode);
-        Assert.Contains("data-problem=\"QuotaExhausted\"", await third.Content.ReadAsStringAsync());
-        Assert.True(third.Headers.Contains("Retry-After"));
-    }
-
-    [Fact(Skip = "until Task 10")]
-    public async Task Live_api_rate_limit_returns_429_after_permits_used()
+    public async Task Live_api_rate_limit_returns_localized_429_after_permits_used()
     {
         using var f = new SiteFactory();
         await f.Services.GetRequiredService<ISiteSettingsService>()
             .SaveAsync(new SiteSettings { PerIpPermitsPerMinute = 2 });
         var client = f.CreateClient();
 
-        await client.GetAsync("/players/lookup?id=1");
-        await client.GetAsync("/players/lookup?id=1");
+        // id=1 fails validation, so these spend rate-limit permits without spending MightPulse calls.
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/players/lookup?id=1")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/players/lookup?id=1")).StatusCode);
         var third = await client.GetAsync("/players/lookup?id=1");
 
         Assert.Equal(HttpStatusCode.TooManyRequests, third.StatusCode);
+        Assert.Contains("data-problem=\"QuotaExhausted\"", await third.Content.ReadAsStringAsync());
+        Assert.True(third.Headers.Contains("Retry-After"));
     }
-}
-
-/// <summary>Test-only stand-in for the Task 10 live-data controllers: proves the "live-api" policy opts in by attribute.</summary>
-[ApiController]
-[EnableRateLimiting("live-api")]
-public sealed class LiveProbeController : ControllerBase
-{
-    [HttpGet("/__probe/live")]
-    public IActionResult Get() => Ok("ok");
 }

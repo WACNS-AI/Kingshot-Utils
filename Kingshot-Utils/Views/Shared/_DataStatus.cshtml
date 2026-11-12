@@ -12,7 +12,8 @@
         {
             < 1 => L["Data.JustNow"].Value,
             < 120 => L[Plural.Key("Data.UpdatedMinutes", minutes), minutes].Value,
-            _ => L[Plural.Key("Data.UpdatedHours", minutes / 60), minutes / 60].Value,
+            < 2880 => L[Plural.Key("Data.UpdatedHours", minutes / 60), minutes / 60].Value,
+            _ => L[Plural.Key("Data.UpdatedDays", minutes / 1440), minutes / 1440].Value,
         };
     }
 }

@@ -86,4 +86,55 @@
             }
         });
     });
+
+    // --- Sortable tables: <table data-sortable>, th[data-sort="num|text"] holding a <button> --
+    // Cells sort by data-value when present (raw numbers), else by text. Empty values stay last.
+    // Numbers sort high to low first unless the header says data-sort-first="ascending" (ranks).
+    function sortValue(cell) {
+        if (!cell) {
+            return "";
+        }
+        var v = cell.getAttribute("data-value");
+        return (v === null ? cell.textContent : v).trim();
+    }
+
+    document.querySelectorAll("table[data-sortable]").forEach(function (table) {
+        var body = table.tBodies[0];
+        if (!body) {
+            return;
+        }
+        var headers = table.querySelectorAll("thead th[data-sort]");
+        var collator = new Intl.Collator(lang, { numeric: true, sensitivity: "base" });
+
+        headers.forEach(function (th) {
+            var button = th.querySelector("button");
+            if (!button) {
+                return;
+            }
+            button.addEventListener("click", function () {
+                var index = th.cellIndex;
+                var numeric = th.getAttribute("data-sort") === "num";
+                var current = th.getAttribute("aria-sort");
+                var first = th.getAttribute("data-sort-first") || (numeric ? "descending" : "ascending");
+                var dir = current === "ascending" ? "descending"
+                    : current === "descending" ? "ascending"
+                    : first;
+
+                headers.forEach(function (h) { h.setAttribute("aria-sort", "none"); });
+                th.setAttribute("aria-sort", dir);
+
+                var rows = Array.prototype.slice.call(body.rows);
+                rows.sort(function (a, b) {
+                    var va = sortValue(a.cells[index]);
+                    var vb = sortValue(b.cells[index]);
+                    if (va === "" || vb === "") {
+                        return (va === "") - (vb === "");
+                    }
+                    var c = numeric ? Number(va) - Number(vb) : collator.compare(va, vb);
+                    return dir === "ascending" ? c : -c;
+                });
+                rows.forEach(function (row) { body.appendChild(row); });
+            });
+        });
+    });
 })();

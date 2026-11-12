@@ -59,6 +59,12 @@ public sealed class FakeMightPulseClient : IMightPulseClient
     /// <summary>Per-id override for GetPlayerAsync (checked before <see cref="Player"/>): <c>Players["123"] = result</c>.</summary>
     public Dictionary<string, MightPulseResult<PlayerDto>> Players { get; } = new();
 
+    /// <summary>Arguments of the most recent GetPlayerAsync call.</summary>
+    public (string Id, PlayerIncludes Include)? LastPlayerRequest { get; private set; }
+
+    /// <summary>Arguments of the most recent GetPlayersAsync call.</summary>
+    public (IReadOnlyList<string> Ids, PlayerIncludes Include)? LastBatchRequest { get; private set; }
+
     /// <summary>Total calls across all methods.</summary>
     public int TotalCalls => Player.Calls + PlayersBatch.Calls + Alliance.Calls + Kingdoms.Calls + Kingdom.Calls +
                              Ranks.Calls + Events.Calls + Kvk.Calls + KvkScores.Calls + KvkMatchups.Calls + Usage.Calls;
@@ -66,6 +72,7 @@ public sealed class FakeMightPulseClient : IMightPulseClient
     public Task<MightPulseResult<PlayerDto>> GetPlayerAsync(string id, PlayerIncludes include = PlayerIncludes.Base,
         PlayerIdType idType = PlayerIdType.GovernorId, CallPriority priority = CallPriority.Interactive, CancellationToken ct = default)
     {
+        LastPlayerRequest = (id, include);
         var r = Player.Next(priority);
         return Task.FromResult(Players.TryGetValue(id, out var byId) ? byId : r);
     }
@@ -74,6 +81,7 @@ public sealed class FakeMightPulseClient : IMightPulseClient
         CallPriority priority = CallPriority.Interactive, CancellationToken ct = default)
     {
         if (ids.Count > 50) throw new ArgumentException("At most 50 ids per request.", nameof(ids));
+        LastBatchRequest = (ids.ToArray(), include);
         return Task.FromResult(PlayersBatch.Next(priority));
     }
 

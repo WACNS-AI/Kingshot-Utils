@@ -1,0 +1,20 @@
+@using Kingshot_Utils.Features.Players
+@model PlayersIndexVm
+@{
+    ViewData["Title"] = L["Players.Title"].Value;
+}
+
+<h1 class="page-title">@L["Players.Title"]</h1>
+<p class="lede">@L["Players.Lede"]</p>
+
+<div class="panel-pair">
+    <section class="panel" aria-labelledby="lookup-title">
+        <h2 id="lookup-title" class="panel-title">@L["Players.LookupTitle"]</h2>
+        <partial name="_LookupForm" model="new LookupFormVm(Model.LookupInput, Model.LookupInvalid)" />
+    </section>
+
+    <section class="panel" aria-labelledby="compare-title">
+        <h2 id="compare-title" class="panel-title">@L["Players.CompareTitle"]</h2>
+        <partial name="_CompareForm" model="new LookupFormVm(Model.CompareInput, Model.CompareInvalid)" />
+    </section>
+</div>

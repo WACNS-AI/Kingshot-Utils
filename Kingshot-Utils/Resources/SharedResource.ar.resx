@@ -140,4 +140,99 @@
   <data name="Admin.Password.NextHelp" xml:space="preserve"><value>10 أحرف على الأقل.</value></data>
   <data name="Admin.Password.Submit" xml:space="preserve"><value>تغيير كلمة المرور</value></data>
   <data name="Admin.HomeAllianceNotFound" xml:space="preserve"><value>تعذّر على MightPulse التأكد من هذا التحالف. تحقّق من رقم المملكة والوسم ومن عمل مفتاح الواجهة، ثم احفظ مرة أخرى. لم يُحفظ شيء.</value></data>
+  <data name="Data.UpdatedDays.One" xml:space="preserve"><value>آخر تحديث قبل يوم</value></data>
+  <data name="Data.UpdatedDays.Two" xml:space="preserve"><value>آخر تحديث قبل يومين</value></data>
+  <data name="Data.UpdatedDays.Few" xml:space="preserve"><value>آخر تحديث قبل {0} أيام</value></data>
+  <data name="Data.UpdatedDays.Many" xml:space="preserve"><value>آخر تحديث قبل {0} يومًا</value></data>
+  <data name="Data.UpdatedDays.Other" xml:space="preserve"><value>آخر تحديث قبل {0} يوم</value></data>
+  <data name="Num.Thousand" xml:space="preserve"><value>{0} ألف</value></data>
+  <data name="Num.Million" xml:space="preserve"><value>{0} مليون</value></data>
+  <data name="Num.Billion" xml:space="preserve"><value>{0} مليار</value></data>
+  <data name="Num.Trillion" xml:space="preserve"><value>{0} تريليون</value></data>
+  <data name="Validation.GovernorId" xml:space="preserve"><value>أدخل معرّف حاكم صحيحًا: من 5 إلى 12 رقمًا فقط.</value></data>
+  <data name="Validation.CompareIds" xml:space="preserve"><value>الصق معرّف حاكم واحدًا على الأقل (من 5 إلى 12 رقمًا).</value></data>
+  <data name="Players.Title" xml:space="preserve"><value>اللاعبون</value></data>
+  <data name="Players.Lede" xml:space="preserve"><value>ابحث عن حاكم بمعرّفه، أو الصق عدة معرّفات لمقارنتهم جنبًا إلى جنب.</value></data>
+  <data name="Players.LookupTitle" xml:space="preserve"><value>البحث عن لاعب</value></data>
+  <data name="Players.GovernorId" xml:space="preserve"><value>معرّف الحاكم</value></data>
+  <data name="Players.GovernorIdHelp" xml:space="preserve"><value>تجده في ملف اللاعب داخل اللعبة، ويمكنك كتابته بالأرقام العربية أيضًا.</value></data>
+  <data name="Players.LookupSubmit" xml:space="preserve"><value>ابحث</value></data>
+  <data name="Players.CompareTitle" xml:space="preserve"><value>مقارنة اللاعبين</value></data>
+  <data name="Players.CompareIds" xml:space="preserve"><value>معرّفات الحكّام</value></data>
+  <data name="Players.CompareHelp" xml:space="preserve"><value>حتى 50 معرّفًا، تفصل بينها فواصل أو مسافات أو أسطر جديدة.</value></data>
+  <data name="Players.CompareSubmit" xml:space="preserve"><value>قارن</value></data>
+  <data name="Players.CompareAgain" xml:space="preserve"><value>تعديل القائمة</value></data>
+  <data name="Players.CompareFound" xml:space="preserve"><value>عُثر على {0} من أصل {1}</value></data>
+  <data name="Players.NotFoundIds" xml:space="preserve"><value>لا يوجد سجلّ لـ: {0}</value></data>
+  <data name="Players.PendingIds" xml:space="preserve"><value>ما زال قيد الجلب: {0}. ستتحدّث الصفحة تلقائيًا.</value></data>
+  <data name="Players.FailedIds" xml:space="preserve"><value>لم يردّ خادم اللعبة بشأن: {0}</value></data>
+  <data name="Players.SortHint" xml:space="preserve"><value>اضغط على عنوان العمود للترتيب.</value></data>
+  <data name="Players.Governor" xml:space="preserve"><value>الحاكم {0}</value></data>
+  <data name="Players.Stats" xml:space="preserve"><value>إحصاءات اللاعب</value></data>
+  <data name="Players.Player" xml:space="preserve"><value>اللاعب</value></data>
+  <data name="Players.Id" xml:space="preserve"><value>المعرّف</value></data>
+  <data name="Players.Kingdom" xml:space="preserve"><value>المملكة</value></data>
+  <data name="Players.KingdomLink" xml:space="preserve"><value>المملكة {0}</value></data>
+  <data name="Players.Alliance" xml:space="preserve"><value>التحالف</value></data>
+  <data name="Players.NoAlliance" xml:space="preserve"><value>بلا تحالف</value></data>
+  <data name="Players.Power" xml:space="preserve"><value>القوة</value></data>
+  <data name="Players.Kills" xml:space="preserve"><value>القتلى</value></data>
+  <data name="Players.TownCenter" xml:space="preserve"><value>مركز المدينة</value></data>
+  <data name="Players.Vip" xml:space="preserve"><value>VIP</value></data>
+  <data name="Players.Coordinates" xml:space="preserve"><value>الإحداثيات</value></data>
+  <data name="Players.PowerRank" xml:space="preserve"><value>ترتيب القوة</value></data>
+  <data name="Players.KillsRank" xml:space="preserve"><value>ترتيب القتلى</value></data>
+  <data name="Players.Total" xml:space="preserve"><value>المجموع</value></data>
+  <data name="Players.Ranks" xml:space="preserve"><value>الترتيب في المملكة</value></data>
+  <data name="Players.Board" xml:space="preserve"><value>لوحة الترتيب</value></data>
+  <data name="Players.Value" xml:space="preserve"><value>القيمة</value></data>
+  <data name="Players.Rank" xml:space="preserve"><value>المرتبة</value></data>
+  <data name="Players.NoRanks" xml:space="preserve"><value>ليس ضمن أي لوحة ترتيب في المملكة حاليًا.</value></data>
+  <data name="Players.Heroes" xml:space="preserve"><value>الأبطال</value></data>
+  <data name="Players.NoHeroes" xml:space="preserve"><value>لا تتوفر بيانات أبطال لهذا اللاعب.</value></data>
+  <data name="Players.Level" xml:space="preserve"><value>المستوى {0}</value></data>
+  <data name="Players.Stars.One" xml:space="preserve"><value>نجمة واحدة</value></data>
+  <data name="Players.Stars.Two" xml:space="preserve"><value>نجمتان</value></data>
+  <data name="Players.Stars.Few" xml:space="preserve"><value>{0} نجوم</value></data>
+  <data name="Players.Stars.Many" xml:space="preserve"><value>{0} نجمة</value></data>
+  <data name="Players.Stars.Other" xml:space="preserve"><value>{0} نجمة</value></data>
+  <data name="Players.Skills" xml:space="preserve"><value>المهارات</value></data>
+  <data name="Players.ExclusiveGear" xml:space="preserve"><value>العتاد الحصري</value></data>
+  <data name="Players.NoExclusiveGear" xml:space="preserve"><value>لا يوجد بعد</value></data>
+  <data name="Players.Gear" xml:space="preserve"><value>العتاد</value></data>
+  <data name="Players.GearSlot" xml:space="preserve"><value>الموضع</value></data>
+  <data name="Players.GearItem" xml:space="preserve"><value>القطعة</value></data>
+  <data name="Players.Enhancement" xml:space="preserve"><value>المستوى</value></data>
+  <data name="Players.Refine" xml:space="preserve"><value>الصقل</value></data>
+  <data name="Players.RedGear" xml:space="preserve"><value>عتاد أحمر</value></data>
+  <data name="Players.GovGear" xml:space="preserve"><value>عتاد الحاكم</value></data>
+  <data name="Players.GovGearHidden" xml:space="preserve"><value>أخفاه اللاعب.</value></data>
+  <data name="Players.GovGearEmpty" xml:space="preserve"><value>لا يوجد عتاد حاكم لعرضه.</value></data>
+  <data name="Players.TryAnother" xml:space="preserve"><value>ابحث عن لاعب آخر</value></data>
+  <data name="Board.alliance_power" xml:space="preserve"><value>قوة التحالف</value></data>
+  <data name="Board.alliance_kills" xml:space="preserve"><value>قتلى التحالف</value></data>
+  <data name="Board.personal_power" xml:space="preserve"><value>القوة الشخصية</value></data>
+  <data name="Board.kills" xml:space="preserve"><value>عدد القتلى</value></data>
+  <data name="Board.town_center" xml:space="preserve"><value>مستوى مركز المدينة</value></data>
+  <data name="Board.rebel_conquest" xml:space="preserve"><value>مرحلة غزو المتمردين</value></data>
+  <data name="Board.single_hero" xml:space="preserve"><value>قوة البطل الواحد</value></data>
+  <data name="Board.hero_total" xml:space="preserve"><value>إجمالي قوة الأبطال</value></data>
+  <data name="Board.troop_power" xml:space="preserve"><value>قوة القوات</value></data>
+  <data name="Board.building_power" xml:space="preserve"><value>قوة المباني</value></data>
+  <data name="Board.research_power" xml:space="preserve"><value>قوة الأبحاث</value></data>
+  <data name="Board.hero_no_equip" xml:space="preserve"><value>قوة الأبطال دون عتاد</value></data>
+  <data name="Board.hero_equip" xml:space="preserve"><value>قوة عتاد الأبطال</value></data>
+  <data name="Board.gov_gear" xml:space="preserve"><value>قوة عتاد الحاكم</value></data>
+  <data name="Board.gov_charm" xml:space="preserve"><value>قوة تمائم الحاكم</value></data>
+  <data name="Board.pet_power" xml:space="preserve"><value>إجمالي قوة الحيوانات الأليفة</value></data>
+  <data name="Board.island_prosperity" xml:space="preserve"><value>ازدهار الجزيرة</value></data>
+  <data name="Board.migrant_score" xml:space="preserve"><value>نقاط المهاجرين</value></data>
+  <data name="Board.mystic_trial" xml:space="preserve"><value>التجربة الغامضة</value></data>
+  <data name="Board.coliseum" xml:space="preserve"><value>الكولوسيوم</value></data>
+  <data name="Board.forest_of_life" xml:space="preserve"><value>غابة الحياة</value></data>
+  <data name="Board.crystal_cave" xml:space="preserve"><value>كهف الكريستال</value></data>
+  <data name="Board.knowledge_nexus" xml:space="preserve"><value>ملتقى المعرفة</value></data>
+  <data name="Board.molten_fort" xml:space="preserve"><value>الحصن المنصهر</value></data>
+  <data name="Board.radiant_spire" xml:space="preserve"><value>البرج المشع</value></data>
+  <data name="Board.master_power" xml:space="preserve"><value>إجمالي قوة الأسياد</value></data>
 </root>

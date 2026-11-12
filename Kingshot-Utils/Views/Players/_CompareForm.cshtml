@@ -1,0 +1,15 @@
+@using Kingshot_Utils.Features.Players
+@model LookupFormVm
+<form class="id-form" method="get" action="/players/compare" novalidate>
+    <label class="form-label" for="compare-ids">@L["Players.CompareIds"]</label>
+    <textarea class="form-control num@(Model.Invalid ? " is-invalid" : "")" id="compare-ids" name="ids" rows="4"
+              inputmode="numeric" autocomplete="off" spellcheck="false" dir="ltr" maxlength="2000"
+              aria-describedby="@(Model.Invalid ? "compare-error " : "")compare-help"
+              aria-invalid="@(Model.Invalid ? "true" : null)">@Model.Input</textarea>
+    @if (Model.Invalid)
+    {
+        <p class="field-error" id="compare-error" data-validation="CompareIds">@L["Validation.CompareIds"]</p>
+    }
+    <p class="meta field-help" id="compare-help">@L["Players.CompareHelp"]</p>
+    <button type="submit" class="btn btn-primary id-form-submit">@L["Players.CompareSubmit"]</button>
+</form>

@@ -34,4 +34,15 @@ public static class LeaderboardCatalog
         new("radiant_spire", false),
         new("master_power", false),
     ];
+
+    // The API's numeric board types for All, in the same order (17, 27 and 28 are not used).
+    private static readonly int[] RankTypes = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 19, 20, 21, 22, 23, 24, 25, 26, 29];
+
+    /// <summary>The board slug for a player leaderboard entry's <c>rank_type</c>, or null when unknown.</summary>
+    public static string? SlugForRankType(int? rankType)
+    {
+        if (rankType is not { } t) return null;
+        var i = Array.IndexOf(RankTypes, t);
+        return i >= 0 ? All[i].Slug : null;
+    }
 }
