@@ -30,6 +30,7 @@ builder.Services.AddAuthorization(o =>
     o.FallbackPolicy = site;
 });
 builder.Services.AddSingleton<ISiteSettingsService, SiteSettingsService>();
+builder.Services.AddSingleton<SafeSiteSettings>();
 
 builder.Services.AddMightPulse(builder.Configuration);
 

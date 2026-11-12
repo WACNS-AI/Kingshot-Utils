@@ -1,5 +1,5 @@
-/* Kingshot Utils: site tokens, Bootstrap restyle and the shared shell.
-   Tokens are defined once here; later pages consume them, never raw hex. */
+/* Site stylesheet: custom properties, Bootstrap overrides, layout shell.
+   Colours are defined once as custom properties below; other rules reference them. */
 
 @font-face {
   font-family: "Readex Pro";
@@ -11,7 +11,7 @@
 
 /* ---------------------------------------------------------------- tokens -- */
 :root {
-  /* Shell */
+  /* Header and tab bar */
   --ks-indigo: #1F2D45;
   --ks-indigo-raised: #2A3B58;
   --ks-indigo-marker: #4A5A78;
@@ -19,7 +19,7 @@
   --ks-on-indigo-muted: #B9C2D3;
   --ks-on-indigo-line: rgba(243, 239, 227, 0.4);
 
-  /* Ground */
+  /* Page and card surfaces, lines, text */
   --ks-linen: #E3E5E0;
   --ks-linen-deep: #D8DBD3;
   --ks-card: #F3F4F0;
@@ -29,7 +29,7 @@
   --ks-ink: #1D2433;
   --ks-mute: #535967;
 
-  /* Wool series: one fixed colour per alliance, assigned in this order */
+  /* Categorical palette; --ks-series-N gives the assignment order */
   --ks-wool-woad: #2E5C8A;
   --ks-wool-madder: #A23B2C;
   --ks-wool-weld: #D1A72A;
@@ -45,18 +45,18 @@
   --ks-series-6: var(--ks-wool-indigo);
   --ks-series-7: var(--ks-wool-buff);
 
-  /* Text-safe inks for the wool colours that are too light as small text on linen */
+  /* Darker variants with AA contrast for small text */
   --ks-sage-ink: #4C6435;
   --ks-weld-ink: #6E5410;
 
-  /* Pale tints for cells and badges */
+  /* Light background tints */
   --ks-tint-woad: #DCE6F0;
   --ks-tint-madder: #F1DEDA;
   --ks-tint-weld: #F3E8C6;
   --ks-tint-sage: #E1E8D8;
   --ks-tint-indigo: #E0E3EE;
 
-  /* State roles */
+  /* Semantic state colours */
   --ks-state-loss: var(--ks-wool-madder);
   --ks-state-enemy: var(--ks-wool-madder);
   --ks-state-win: var(--ks-wool-sage);
@@ -65,7 +65,7 @@
   --ks-state-stale: var(--ks-wool-weld);
   --ks-state-info: var(--ks-wool-indigo);
 
-  /* Action: woad, only on things you can press */
+  /* Interactive elements and focus */
   --ks-action: var(--ks-wool-woad);
   --ks-action-hover: #244A70;
   --ks-action-rgb: 46, 92, 138;
@@ -81,7 +81,7 @@
   --ks-text-xl: 1.5rem;     /* 24px */
   --ks-tracking-label: 0.1em;
 
-  /* Shape and rhythm */
+  /* Sizing */
   --ks-radius: 8px;
   --ks-radius-sm: 4px;
   --ks-gutter: 16px;
@@ -96,7 +96,7 @@
   --ks-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* ------------------------------------------------- Bootstrap, through tokens -- */
+/* --------------------------------------------------- Bootstrap overrides -- */
 :root,
 [data-bs-theme="light"] {
   --bs-body-font-family: var(--ks-font);
@@ -219,7 +219,7 @@ body {
   display: flex;
   flex-direction: column;
   background-color: var(--ks-linen);
-  /* faint warp and weft */
+  /* subtle 3px grid texture */
   background-image:
     repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.025) 0 1px, transparent 1px 3px),
     repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.02) 0 1px, transparent 1px 3px);
@@ -257,6 +257,9 @@ h1, h2, h3 {
 
 .skip-link {
   position: absolute;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
   inset-inline-start: var(--ks-gutter);
   inset-block-start: -100px;
   z-index: 1100;
@@ -279,7 +282,8 @@ h1, h2, h3 {
 }
 
 .shell :focus-visible,
-.tabbar :focus-visible {
+.tabbar > .tab:focus-visible,
+.tab-more > .tab:focus-visible {
   outline-color: var(--ks-focus-on-indigo);
 }
 
@@ -290,11 +294,14 @@ h1, h2, h3 {
   min-block-size: var(--ks-header-h);
   max-inline-size: var(--ks-content-max);
   margin-inline: auto;
-  padding-block: 8px;
+  padding-block: 6px;
   padding-inline: var(--ks-gutter);
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
   min-inline-size: 0;
   margin-inline-end: auto;
   color: var(--ks-on-indigo);
@@ -326,7 +333,7 @@ h1, h2, h3 {
   flex-direction: column;
   align-items: flex-end;
   justify-content: center;
-  min-block-size: 40px;
+  min-block-size: 44px;
   padding-inline: 8px;
   border: 1px solid var(--ks-on-indigo-line);
   border-radius: 6px;
@@ -356,7 +363,7 @@ h1, h2, h3 {
 
 .lang-select {
   appearance: none;
-  min-block-size: 40px;
+  min-block-size: 44px;
   padding-block: 0;
   padding-inline: 10px 26px;
   border: 1px solid var(--ks-on-indigo-line);
@@ -366,7 +373,7 @@ h1, h2, h3 {
   font-size: var(--ks-text-sm);
   font-weight: 500;
   cursor: pointer;
-  /* chevron drawn in the shell's muted ink, placed on the inline end */
+  /* SVG chevron, positioned at the inline end */
   background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23B9C2D3' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 9px center;
 }
 
@@ -385,7 +392,7 @@ h1, h2, h3 {
 
 .lang-go {
   margin-inline-start: 4px;
-  min-block-size: 40px;
+  min-block-size: 44px;
   padding-inline: 10px;
   border: 1px solid var(--ks-on-indigo-line);
   border-radius: 6px;
@@ -441,10 +448,10 @@ h1, h2, h3 {
 /* ------------------------------------------------------------- chronicle -- */
 .chronicle {
   margin-block-start: 12px;
-  padding-block: 10px;
+  padding-block: 8px;
   background: var(--ks-linen-deep);
   border-block: var(--ks-stitch-rule);
-  /* inner edges line up with the content column on wide screens */
+  /* aligns inner padding with .page on wide screens */
   --chronicle-pad: max(var(--ks-gutter), calc((100% - var(--ks-content-max)) / 2 + var(--ks-gutter)));
 }
 
@@ -462,7 +469,7 @@ h1, h2, h3 {
   display: flex;
   gap: 10px;
   margin: 0;
-  padding-block: 4px;
+  padding-block: 6px;
   padding-inline: var(--chronicle-pad);
   list-style: none;
   overflow-x: auto;
@@ -501,6 +508,14 @@ h1, h2, h3 {
   text-decoration: none;
 }
 
+/* Extends the link's hit area to 44px tall without changing its drawn size. */
+a.chip::before {
+  content: "";
+  position: absolute;
+  inset-block: -6px;
+  inset-inline: 0;
+}
+
 a.chip:hover {
   background: #fff;
   color: var(--ks-ink);
@@ -528,7 +543,7 @@ a.chip:hover .chip-text {
 .chip--milestone { --chip-tone: var(--ks-state-milestone); }
 .chip--info { --chip-tone: var(--ks-state-info); }
 
-/* A new entry is stitched in: its dashed outline draws along the reading direction. */
+/* .chip--new: dashed outline revealed by clip-path, start edge to end edge. */
 .chip--new::after {
   content: "";
   position: absolute;
@@ -579,7 +594,7 @@ a.chip:hover .chip-text {
   color: var(--ks-mute);
 }
 
-/* Section heads: small, tracked, uppercase in Latin scripts. */
+/* .section-head: h2 style for content sections. */
 .section-head {
   margin-block: 20px 8px;
   color: var(--ks-mute);
@@ -589,7 +604,7 @@ a.chip:hover .chip-text {
   text-transform: uppercase;
 }
 
-/* Arabic letters join: never track or case-transform them. */
+/* Letter-spacing and text-transform break Arabic joining; disable for lang=ar. */
 :lang(ar) .chronicle-title,
 :lang(ar) .section-head {
   letter-spacing: 0;
@@ -601,7 +616,7 @@ a.chip:hover .chip-text {
   font-size: var(--ks-text-sm);
 }
 
-/* Game names keep their own direction inside either page direction. */
+/* Bidi isolation for user-supplied names. */
 .game-name {
   unicode-bidi: isolate;
 }
@@ -707,6 +722,12 @@ body {
   margin-block-end: 8px !important;
 }
 
+.tab-more .dropdown-item {
+  display: flex;
+  align-items: center;
+  min-block-size: 44px;
+}
+
 .dropdown-item[aria-current="page"] {
   font-weight: 600;
   background: var(--ks-tint-woad);
@@ -737,7 +758,7 @@ body {
     margin-inline-start: 16px;
     margin-inline-end: auto;
     align-self: stretch;
-    margin-block: -8px;
+    margin-block: -6px;
   }
 
   .topnav-link {

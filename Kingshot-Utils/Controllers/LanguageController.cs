@@ -1,18 +1,18 @@
-using Kingshot_Utils.Settings;
+using Kingshot_Utils.Localization;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Kingshot_Utils.Controllers;
 
 [Route("language")]
-public sealed class LanguageController(ISiteSettingsService settings) : Controller
+public sealed class LanguageController(SafeSiteSettings settings) : Controller
 {
     [HttpPost("set")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Set([FromForm] string? culture, [FromForm] string? returnUrl, CancellationToken ct)
     {
-        var enabled = (await settings.GetAsync(ct)).EnabledCultures;
-        var chosen = enabled.FirstOrDefault(c => string.Equals(c, culture?.Trim(), StringComparison.OrdinalIgnoreCase));
+        var enabled = SiteCultures.Enabled(await settings.GetAsync(ct));
+        var chosen = enabled.FirstOrDefault(c => string.Equals(c.Name, culture?.Trim(), StringComparison.OrdinalIgnoreCase))?.Name;
         if (chosen is not null)
         {
             Response.Cookies.Append(

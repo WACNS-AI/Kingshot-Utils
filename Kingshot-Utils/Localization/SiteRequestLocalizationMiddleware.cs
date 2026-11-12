@@ -1,4 +1,3 @@
-using System.Globalization;
 using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.Extensions.Options;
@@ -12,25 +11,14 @@ namespace Kingshot_Utils.Localization;
 /// </summary>
 public sealed class SiteRequestLocalizationMiddleware(
     RequestDelegate next,
-    ISiteSettingsService settings,
-    ILoggerFactory loggerFactory,
-    ILogger<SiteRequestLocalizationMiddleware> logger)
+    SafeSiteSettings settings,
+    ILoggerFactory loggerFactory)
 {
     private volatile Built? _built;
 
     public async Task InvokeAsync(HttpContext context)
     {
-        SiteSettings current;
-        try
-        {
-            current = await settings.GetAsync(context.RequestAborted);
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            // Never let a settings read failure take the page (or the error page) down; fall back to defaults.
-            logger.LogWarning(ex, "Site settings unavailable; using default cultures");
-            current = new SiteSettings();
-        }
+        var current = await settings.GetAsync(context.RequestAborted);
 
         var built = _built;
         if (built is null || !ReferenceEquals(built.Settings, current))
@@ -44,23 +32,10 @@ public sealed class SiteRequestLocalizationMiddleware(
 
     internal static RequestLocalizationOptions BuildOptions(SiteSettings s)
     {
-        var cultures = s.EnabledCultures
-            .Select(TryCulture)
-            .OfType<CultureInfo>()
-            .DistinctBy(c => c.Name)
-            .ToList();
-
-        var fallback = TryCulture(s.DefaultCulture) is { } d && cultures.Any(c => c.Name == d.Name)
-            ? d
-            : cultures.FirstOrDefault() ?? CultureInfo.GetCultureInfo("en");
-        if (cultures.Count == 0)
-        {
-            cultures.Add(fallback);
-        }
-
+        var cultures = SiteCultures.Enabled(s).ToList();
         var options = new RequestLocalizationOptions
         {
-            DefaultRequestCulture = new RequestCulture(fallback),
+            DefaultRequestCulture = new RequestCulture(SiteCultures.Default(s, cultures)),
             SupportedCultures = cultures,
             SupportedUICultures = cultures,
         };
@@ -70,31 +45,6 @@ public sealed class SiteRequestLocalizationMiddleware(
             new AcceptLanguageHeaderRequestCultureProvider { Options = options },
         ];
         return options;
-    }
-
-    private static CultureInfo? TryCulture(string? name)
-    {
-        if (string.IsNullOrWhiteSpace(name))
-        {
-            return null;
-        }
-
-        try
-        {
-            // The game runs on the Gregorian calendar; some cultures (ar-SA) default to another one.
-            var culture = (CultureInfo)CultureInfo.GetCultureInfo(name.Trim()).Clone();
-            if (culture.DateTimeFormat.Calendar is not GregorianCalendar)
-            {
-                culture.DateTimeFormat.Calendar =
-                    culture.OptionalCalendars.OfType<GregorianCalendar>().FirstOrDefault() ?? new GregorianCalendar();
-            }
-
-            return CultureInfo.ReadOnly(culture);
-        }
-        catch (CultureNotFoundException)
-        {
-            return null;
-        }
     }
 
     private sealed record Built(SiteSettings Settings, RequestLocalizationMiddleware Middleware);

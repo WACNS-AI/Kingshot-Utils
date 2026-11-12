@@ -1,8 +1,8 @@
-﻿@using System.Globalization
-@using Kingshot_Utils.Settings
-@inject ISiteSettingsService SiteSettingsService
+@using System.Globalization
+@inject SafeSiteSettings SiteSettings
 @{
-    var site = await SiteSettingsService.GetAsync(Context.RequestAborted);
+    var site = await SiteSettings.GetAsync(Context.RequestAborted);
+    var cultures = SiteCultures.Enabled(site);
     var ui = CultureInfo.CurrentUICulture;
     var culture = ui.Name;
     var rtl = ui.TextInfo.IsRightToLeft;
@@ -69,11 +69,9 @@
                 <input type="hidden" name="returnUrl" value="@returnUrl"/>
                 <label class="visually-hidden" for="lang-select">@L["Shell.Language"]</label>
                 <select id="lang-select" class="lang-select" name="culture" data-autosubmit>
-                    @foreach (var code in site.EnabledCultures)
+                    @foreach (var c in cultures)
                     {
-                        var c = CultureInfo.GetCultureInfo(code);
-                        var native = c.TextInfo.ToTitleCase(c.NativeName);
-                        <option value="@code" lang="@code" selected="@(string.Equals(code, ui.TwoLetterISOLanguageName, StringComparison.OrdinalIgnoreCase) || string.Equals(code, culture, StringComparison.OrdinalIgnoreCase))">@native</option>
+                        <option value="@c.Name" lang="@c.Name" selected="@(c.Name == culture)">@c.TextInfo.ToTitleCase(c.NativeName)</option>
                     }
                 </select>
                 <noscript><button type="submit" class="lang-go">@L["Shell.ChangeLanguage"]</button></noscript>
@@ -102,9 +100,9 @@
                 var kind = item.Kind.ToString().ToLowerInvariant();
                 var chipClass = $"chip chip--{kind}{(item.IsNew ? " chip--new" : "")}";
                 <li class="chronicle-item">
-                    @if (item.Href is not null)
+                    @if (item.SafeHref(Url) is { } href)
                     {
-                        <a class="@chipClass" href="@item.Href">
+                        <a class="@chipClass" href="@href">
                             <span class="chip-swatch" aria-hidden="true"></span>
                             <span class="visually-hidden">@L[$"Chronicle.Kind.{item.Kind}"]:</span>
                             @if (item.WhenUtc is { } when)

@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Mvc;
+
 namespace Kingshot_Utils.Models;
 
 public enum ChronicleKind
@@ -22,4 +24,14 @@ public sealed record ChronicleItem(
     bool IsNew = false)
 {
     public const string ViewDataKey = "ChronicleItems";
+
+    /// <summary>
+    /// <see cref="Href"/> if it is a local URL or an absolute http(s) URL; otherwise null, and the chip renders without a link.
+    /// </summary>
+    public string? SafeHref(IUrlHelper url) =>
+        Href is { } href && (url.IsLocalUrl(href) ||
+                             (Uri.TryCreate(href, UriKind.Absolute, out var uri) &&
+                              (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)))
+            ? href
+            : null;
 }
