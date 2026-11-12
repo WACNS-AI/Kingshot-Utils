@@ -1,0 +1,11 @@
+CREATE TABLE site_settings (
+    id TINYINT NOT NULL PRIMARY KEY,
+    json LONGTEXT NOT NULL,
+    updated_utc DATETIME(6) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE admin_credentials (
+    id TINYINT NOT NULL PRIMARY KEY,
+    password_hash VARCHAR(500) NOT NULL,
+    updated_utc DATETIME(6) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
