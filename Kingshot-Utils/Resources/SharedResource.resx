@@ -267,4 +267,49 @@
   <data name="Alliances.Band" xml:space="preserve"><value>Share of strongest member's power</value></data>
   <data name="Validation.AllianceLookup" xml:space="preserve"><value>Enter a kingdom number (digits only) and an alliance tag of up to 10 characters.</value></data>
   <data name="Validation.AllianceCompare" xml:space="preserve"><value>Write each alliance as the kingdom number, a colon and the tag, for example 1241:ABC.</value></data>
+  <data name="Kingdoms.Title" xml:space="preserve"><value>Kingdoms</value></data>
+  <data name="Kingdoms.Lede" xml:space="preserve"><value>Browse every kingdom, or open one by its number.</value></data>
+  <data name="Kingdoms.GoTitle" xml:space="preserve"><value>Open a kingdom</value></data>
+  <data name="Kingdoms.GoLabel" xml:space="preserve"><value>Kingdom number</value></data>
+  <data name="Kingdoms.GoSubmit" xml:space="preserve"><value>Open</value></data>
+  <data name="Validation.KingdomGo" xml:space="preserve"><value>Enter a kingdom number: digits only, up to 6.</value></data>
+  <data name="Kingdoms.ListTitle" xml:space="preserve"><value>All kingdoms</value></data>
+  <data name="Kingdoms.Kingdom" xml:space="preserve"><value>Kingdom</value></data>
+  <data name="Kingdoms.Players" xml:space="preserve"><value>Players</value></data>
+  <data name="Kingdoms.Alliances" xml:space="preserve"><value>Alliances</value></data>
+  <data name="Kingdoms.Pager" xml:space="preserve"><value>Pages</value></data>
+  <data name="Kingdoms.Prev" xml:space="preserve"><value>Previous page</value></data>
+  <data name="Kingdoms.Next" xml:space="preserve"><value>Next page</value></data>
+  <data name="Kingdoms.PageOf" xml:space="preserve"><value>Page {0} of {1}</value></data>
+  <data name="Kingdoms.Stats" xml:space="preserve"><value>Kingdom stats</value></data>
+  <data name="Kingdoms.Concentration" xml:space="preserve"><value>Power concentration</value></data>
+  <data name="Kingdoms.ConcentrationHelp" xml:space="preserve"><value>Share of the kingdom's total governor power held by its strongest governors.</value></data>
+  <data name="Kingdoms.Top1" xml:space="preserve"><value>Strongest governor</value></data>
+  <data name="Kingdoms.Top10" xml:space="preserve"><value>Top 10 governors</value></data>
+  <data name="Kingdoms.Top20" xml:space="preserve"><value>Top 20 governors</value></data>
+  <data name="Kingdoms.Facts" xml:space="preserve"><value>Kingdom facts</value></data>
+  <data name="Kingdoms.GovPower" xml:space="preserve"><value>Governor power</value></data>
+  <data name="Kingdoms.AlliancePower" xml:space="preserve"><value>Alliance power</value></data>
+  <data name="Kingdoms.AvgPower" xml:space="preserve"><value>Average power</value></data>
+  <data name="Kingdoms.Located" xml:space="preserve"><value>Players with a known location</value></data>
+  <data name="Kingdoms.Active7d" xml:space="preserve"><value>Active in 7 days</value></data>
+  <data name="Kingdoms.Active30d" xml:space="preserve"><value>Active in 30 days</value></data>
+  <data name="Kingdoms.AllianceKills" xml:space="preserve"><value>Alliance kills</value></data>
+  <data name="Kingdoms.PowerGain7d" xml:space="preserve"><value>Power gained in 7 days</value></data>
+  <data name="Kingdoms.TcPushers" xml:space="preserve"><value>Town Center pushers, 7 days</value></data>
+  <data name="Kingdoms.Age" xml:space="preserve"><value>Age in days</value></data>
+  <data name="Kingdoms.OpenedOn" xml:space="preserve"><value>Opened on</value></data>
+  <data name="Kingdoms.Health" xml:space="preserve"><value>Health grade</value></data>
+  <data name="Kingdoms.ActivityRank" xml:space="preserve"><value>Activity rank</value></data>
+  <data name="Kingdoms.BoardsTitle" xml:space="preserve"><value>Leaderboards</value></data>
+  <data name="Kingdoms.BoardsHelp" xml:space="preserve"><value>Open any board for its top 100. The figure is the kingdom total for that board.</value></data>
+  <data name="Kingdoms.BoardPicker" xml:space="preserve"><value>Board</value></data>
+  <data name="Kingdoms.BoardShow" xml:space="preserve"><value>Show board</value></data>
+  <data name="Kingdoms.BackToKingdom" xml:space="preserve"><value>Back to kingdom {0}</value></data>
+  <data name="Kingdoms.Rank" xml:space="preserve"><value>Rank</value></data>
+  <data name="Kingdoms.Score" xml:space="preserve"><value>Score</value></data>
+  <data name="Kingdoms.AllianceCol" xml:space="preserve"><value>Alliance</value></data>
+  <data name="Kingdoms.CapturedAt" xml:space="preserve"><value>Board captured</value></data>
+  <data name="Kingdoms.NoRows" xml:space="preserve"><value>This board has no entries.</value></data>
+  <data name="Kingdoms.TryAnother" xml:space="preserve"><value>Try another kingdom</value></data>
 </root>

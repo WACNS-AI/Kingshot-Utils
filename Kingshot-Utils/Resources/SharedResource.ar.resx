@@ -267,4 +267,49 @@
   <data name="Alliances.Band" xml:space="preserve"><value>نسبة قوة أقوى عضو</value></data>
   <data name="Validation.AllianceLookup" xml:space="preserve"><value>أدخل رقم المملكة (أرقام فقط) ورمز التحالف بطول حتى 10 أحرف.</value></data>
   <data name="Validation.AllianceCompare" xml:space="preserve"><value>اكتب كل تحالف بصيغة رقم المملكة ثم نقطتان ثم الرمز، مثال: 1241:ABC.</value></data>
+  <data name="Kingdoms.Title" xml:space="preserve"><value>الممالك</value></data>
+  <data name="Kingdoms.Lede" xml:space="preserve"><value>تصفّح كل الممالك، أو افتح مملكة برقمها.</value></data>
+  <data name="Kingdoms.GoTitle" xml:space="preserve"><value>فتح مملكة</value></data>
+  <data name="Kingdoms.GoLabel" xml:space="preserve"><value>رقم المملكة</value></data>
+  <data name="Kingdoms.GoSubmit" xml:space="preserve"><value>فتح</value></data>
+  <data name="Validation.KingdomGo" xml:space="preserve"><value>أدخل رقم مملكة: أرقام فقط، حتى 6 أرقام.</value></data>
+  <data name="Kingdoms.ListTitle" xml:space="preserve"><value>كل الممالك</value></data>
+  <data name="Kingdoms.Kingdom" xml:space="preserve"><value>المملكة</value></data>
+  <data name="Kingdoms.Players" xml:space="preserve"><value>اللاعبون</value></data>
+  <data name="Kingdoms.Alliances" xml:space="preserve"><value>التحالفات</value></data>
+  <data name="Kingdoms.Pager" xml:space="preserve"><value>الصفحات</value></data>
+  <data name="Kingdoms.Prev" xml:space="preserve"><value>الصفحة السابقة</value></data>
+  <data name="Kingdoms.Next" xml:space="preserve"><value>الصفحة التالية</value></data>
+  <data name="Kingdoms.PageOf" xml:space="preserve"><value>الصفحة {0} من {1}</value></data>
+  <data name="Kingdoms.Stats" xml:space="preserve"><value>إحصاءات المملكة</value></data>
+  <data name="Kingdoms.Concentration" xml:space="preserve"><value>تركّز القوة</value></data>
+  <data name="Kingdoms.ConcentrationHelp" xml:space="preserve"><value>حصة أقوى الحكام من إجمالي قوة الحكام في المملكة.</value></data>
+  <data name="Kingdoms.Top1" xml:space="preserve"><value>أقوى حاكم</value></data>
+  <data name="Kingdoms.Top10" xml:space="preserve"><value>أقوى 10 حكام</value></data>
+  <data name="Kingdoms.Top20" xml:space="preserve"><value>أقوى 20 حاكمًا</value></data>
+  <data name="Kingdoms.Facts" xml:space="preserve"><value>معلومات المملكة</value></data>
+  <data name="Kingdoms.GovPower" xml:space="preserve"><value>قوة الحكام</value></data>
+  <data name="Kingdoms.AlliancePower" xml:space="preserve"><value>قوة التحالفات</value></data>
+  <data name="Kingdoms.AvgPower" xml:space="preserve"><value>متوسط القوة</value></data>
+  <data name="Kingdoms.Located" xml:space="preserve"><value>لاعبون بمواقع معروفة</value></data>
+  <data name="Kingdoms.Active7d" xml:space="preserve"><value>نشطون خلال 7 أيام</value></data>
+  <data name="Kingdoms.Active30d" xml:space="preserve"><value>نشطون خلال 30 يومًا</value></data>
+  <data name="Kingdoms.AllianceKills" xml:space="preserve"><value>قتلى التحالفات</value></data>
+  <data name="Kingdoms.PowerGain7d" xml:space="preserve"><value>القوة المكتسبة خلال 7 أيام</value></data>
+  <data name="Kingdoms.TcPushers" xml:space="preserve"><value>مرتقو مركز المدينة خلال 7 أيام</value></data>
+  <data name="Kingdoms.Age" xml:space="preserve"><value>العمر بالأيام</value></data>
+  <data name="Kingdoms.OpenedOn" xml:space="preserve"><value>تاريخ الافتتاح</value></data>
+  <data name="Kingdoms.Health" xml:space="preserve"><value>تقييم الصحة</value></data>
+  <data name="Kingdoms.ActivityRank" xml:space="preserve"><value>ترتيب النشاط</value></data>
+  <data name="Kingdoms.BoardsTitle" xml:space="preserve"><value>لوحات الصدارة</value></data>
+  <data name="Kingdoms.BoardsHelp" xml:space="preserve"><value>افتح أي لوحة لعرض أفضل 100. الرقم هو إجمالي المملكة لتلك اللوحة.</value></data>
+  <data name="Kingdoms.BoardPicker" xml:space="preserve"><value>اللوحة</value></data>
+  <data name="Kingdoms.BoardShow" xml:space="preserve"><value>عرض اللوحة</value></data>
+  <data name="Kingdoms.BackToKingdom" xml:space="preserve"><value>العودة إلى المملكة {0}</value></data>
+  <data name="Kingdoms.Rank" xml:space="preserve"><value>الترتيب</value></data>
+  <data name="Kingdoms.Score" xml:space="preserve"><value>النتيجة</value></data>
+  <data name="Kingdoms.AllianceCol" xml:space="preserve"><value>التحالف</value></data>
+  <data name="Kingdoms.CapturedAt" xml:space="preserve"><value>وقت التقاط اللوحة</value></data>
+  <data name="Kingdoms.NoRows" xml:space="preserve"><value>لا توجد إدخالات في هذه اللوحة.</value></data>
+  <data name="Kingdoms.TryAnother" xml:space="preserve"><value>جرّب مملكة أخرى</value></data>
 </root>

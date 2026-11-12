@@ -68,6 +68,15 @@ public sealed class FakeMightPulseClient : IMightPulseClient
     /// <summary>Arguments of every GetAllianceAsync call, in order.</summary>
     public List<(int Kid, string Tag, AllianceIncludes Include)> AllianceRequests { get; } = new();
 
+    /// <summary>Arguments of every GetKingdomsAsync call, in order.</summary>
+    public List<(int Page, int Size)> KingdomsRequests { get; } = new();
+
+    /// <summary>Arguments of every GetKingdomAsync call, in order.</summary>
+    public List<(int Kid, bool IncludeBoards)> KingdomRequests { get; } = new();
+
+    /// <summary>Arguments of every GetRanksAsync call, in order.</summary>
+    public List<(int Kid, string Board, int Limit)> RanksRequests { get; } = new();
+
     /// <summary>Total calls across all methods.</summary>
     public int TotalCalls => Player.Calls + PlayersBatch.Calls + Alliance.Calls + Kingdoms.Calls + Kingdom.Calls +
                              Ranks.Calls + Events.Calls + Kvk.Calls + KvkScores.Calls + KvkMatchups.Calls + Usage.Calls;
@@ -97,16 +106,25 @@ public sealed class FakeMightPulseClient : IMightPulseClient
     }
 
     public Task<MightPulseResult<KingdomPage>> GetKingdomsAsync(int page = 1, int size = 24,
-        CallPriority priority = CallPriority.Interactive, CancellationToken ct = default) =>
-        Task.FromResult(Kingdoms.Next(priority));
+        CallPriority priority = CallPriority.Interactive, CancellationToken ct = default)
+    {
+        KingdomsRequests.Add((page, size));
+        return Task.FromResult(Kingdoms.Next(priority));
+    }
 
     public Task<MightPulseResult<KingdomDetailDto>> GetKingdomAsync(int kid, bool includeBoards = false,
-        CallPriority priority = CallPriority.Interactive, CancellationToken ct = default) =>
-        Task.FromResult(Kingdom.Next(priority));
+        CallPriority priority = CallPriority.Interactive, CancellationToken ct = default)
+    {
+        KingdomRequests.Add((kid, includeBoards));
+        return Task.FromResult(Kingdom.Next(priority));
+    }
 
     public Task<MightPulseResult<RanksDto>> GetRanksAsync(int kid, string board, int limit = 100,
-        CallPriority priority = CallPriority.Interactive, CancellationToken ct = default) =>
-        Task.FromResult(Ranks.Next(priority));
+        CallPriority priority = CallPriority.Interactive, CancellationToken ct = default)
+    {
+        RanksRequests.Add((kid, board, limit));
+        return Task.FromResult(Ranks.Next(priority));
+    }
 
     public Task<MightPulseResult<KingdomEventsDto>> GetEventsAsync(int kid,
         CallPriority priority = CallPriority.Interactive, CancellationToken ct = default) =>
