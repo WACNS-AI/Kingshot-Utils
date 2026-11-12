@@ -93,4 +93,39 @@ public class CircuitBreakerTests
         Assert.True(b.TryAcquire());
         Assert.False(b.IsOpen);
     }
+
+    [Fact]
+    public void AbortTrial_is_noop_when_closed()
+    {
+        var b = new CircuitBreaker(new FakeTimeProvider(new DateTimeOffset(2026, 11, 12, 10, 0, 0, TimeSpan.Zero)));
+        b.AbortTrial();
+        Assert.False(b.IsOpen);
+        Assert.True(b.TryAcquire());
+    }
+
+    [Fact]
+    public void AbortTrial_makes_half_open_trial_immediately_regrantable_without_counting()
+    {
+        var t = new FakeTimeProvider(new DateTimeOffset(2026, 11, 12, 10, 0, 0, TimeSpan.Zero));
+        var b = new CircuitBreaker(t);
+        for (var i = 0; i < 5; i++) { b.TryAcquire(); b.RecordFailure(); }
+        t.Advance(TimeSpan.FromMinutes(3));
+        Assert.True(b.TryAcquire());
+        Assert.False(b.TryAcquire()); // trial in flight
+        b.AbortTrial();
+        Assert.False(b.IsOpen);
+        Assert.True(b.TryAcquire());  // re-granted at once
+        b.RecordFailure();            // still half-open: failure re-opens
+        Assert.True(b.IsOpen);
+    }
+
+    [Fact]
+    public void AbortTrial_does_not_change_failure_count()
+    {
+        var b = new CircuitBreaker(new FakeTimeProvider(new DateTimeOffset(2026, 11, 12, 10, 0, 0, TimeSpan.Zero)));
+        for (var i = 0; i < 4; i++) b.RecordFailure();
+        b.AbortTrial();
+        b.RecordFailure();
+        Assert.True(b.IsOpen);
+    }
 }

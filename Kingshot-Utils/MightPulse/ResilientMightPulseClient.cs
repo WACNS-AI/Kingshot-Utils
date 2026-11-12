@@ -68,9 +68,13 @@ public sealed class ResilientMightPulseClient(
         CallPriority priority = CallPriority.Interactive, CancellationToken ct = default) =>
         Run("kvkmatchups", EventsTtl, priority, ct, () => inner.GetKvkMatchupsAsync(priority, ct));
 
-    /// <summary>Usage is never cached (it is the live quota readout) but still goes through the gates.</summary>
+    /// <summary>
+    /// Ruling R9: /v1/usage does not count against rate limits and is the admin's view of quota health, so it
+    /// bypasses cached-only mode, the governor and the breaker (no TryAcquire, no success/failure accounting)
+    /// and is never cached.
+    /// </summary>
     public Task<MightPulseResult<UsageDto>> GetUsageAsync(CancellationToken ct = default) =>
-        Run<UsageDto>("usage", null, CallPriority.Interactive, ct, () => inner.GetUsageAsync(ct));
+        inner.GetUsageAsync(ct);
 
     private async Task<MightPulseResult<T>> Run<T>(string key, TimeSpan? ttl, CallPriority priority, CancellationToken ct,
         Func<Task<MightPulseResult<T>>> call)
@@ -93,9 +97,10 @@ public sealed class ResilientMightPulseClient(
         {
             result = await call().ConfigureAwait(false);
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
-            throw; // caller gave up; says nothing about the API's health, so the breaker is not told
+            breaker.AbortTrial(); // caller gave up: no verdict on the API, but release a half-open trial
+            throw;
         }
         catch
         {

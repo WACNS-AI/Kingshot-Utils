@@ -17,6 +17,9 @@ public sealed class FakeMightPulseClient : IMightPulseClient
         /// <summary>Returned once the queue is empty. Default: NotFound.</summary>
         public MightPulseResult<T> Result { get; set; } = new(MightPulseStatus.NotFound);
 
+        /// <summary>When set, every call (after counting) throws this instead of returning a result.</summary>
+        public Exception? Throws { get; set; }
+
         /// <summary>Number of times the method was called.</summary>
         public int Calls { get; private set; }
 
@@ -36,6 +39,7 @@ public sealed class FakeMightPulseClient : IMightPulseClient
         {
             Calls++;
             Priorities.Add(p);
+            if (Throws is not null) throw Throws;
             return _queue.Count > 0 ? _queue.Dequeue() : Result;
         }
     }

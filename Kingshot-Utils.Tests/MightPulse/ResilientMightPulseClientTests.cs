@@ -289,6 +289,66 @@ public class ResilientMightPulseClientTests
         Assert.Equal(2, _inner.Player.Calls);
     }
 
+    [Fact]
+    public async Task Usage_bypasses_cached_only_governor_and_breaker()
+    {
+        _inner.Usage.Result = new(MightPulseStatus.Ok, new UsageDto());
+        _inner.Player.Result = new(MightPulseStatus.Unavailable);
+        for (var i = 0; i < 5; i++) await _client.GetPlayerAsync("1");
+        Assert.True(_breaker.IsOpen);
+        _governor.Block(TimeSpan.FromHours(1));
+        _settings.Current = new SiteSettings { CachedOnlyMode = true };
+
+        var r = await _client.GetUsageAsync();
+        Assert.True(r.IsOk);
+        Assert.Equal(1, _inner.Usage.Calls);
+    }
+
+    [Fact]
+    public async Task Usage_unavailable_does_not_change_breaker_state()
+    {
+        _inner.Usage.Result = new(MightPulseStatus.Unavailable);
+        for (var i = 0; i < 10; i++) await _client.GetUsageAsync();
+        Assert.False(_breaker.IsOpen);
+        Assert.Equal(10, _inner.Usage.Calls);
+
+        // And success does not reset a failure streak.
+        _inner.Player.Result = new(MightPulseStatus.Unavailable);
+        for (var i = 0; i < 4; i++) await _client.GetPlayerAsync("1");
+        _inner.Usage.Result = new(MightPulseStatus.Ok, new UsageDto());
+        await _client.GetUsageAsync();
+        await _client.GetPlayerAsync("1");
+        Assert.True(_breaker.IsOpen);
+    }
+
+    [Fact]
+    public async Task Cancelled_half_open_trial_is_aborted_and_next_call_goes_through()
+    {
+        _inner.Player.Result = new(MightPulseStatus.Unavailable);
+        for (var i = 0; i < 5; i++) await _client.GetPlayerAsync("1");
+        _time.Advance(TimeSpan.FromMinutes(3));
+
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+        _inner.Player.Throws = new OperationCanceledException(cts.Token);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => _client.GetPlayerAsync("2", ct: cts.Token));
+
+        _inner.Player.Throws = null;
+        _inner.Player.Result = Ok();
+        var r = await _client.GetPlayerAsync("3");
+        Assert.True(r.IsOk);
+        Assert.Equal(7, _inner.Player.Calls);
+    }
+
+    [Fact]
+    public async Task Other_inner_exception_records_failure_and_rethrows()
+    {
+        _inner.Player.Throws = new InvalidOperationException("boom");
+        for (var i = 0; i < 5; i++)
+            await Assert.ThrowsAsync<InvalidOperationException>(() => _client.GetPlayerAsync("1"));
+        Assert.True(_breaker.IsOpen);
+    }
+
     // ---- DI wiring (R7d) ----
 
     private static ServiceProvider BuildProvider(FakeHttpHandler handler, FakeTimeProvider time)

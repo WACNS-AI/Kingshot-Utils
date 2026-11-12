@@ -48,6 +48,19 @@ public sealed class CircuitBreaker(TimeProvider time, int failureThreshold = 5, 
         }
     }
 
+    /// <summary>
+    /// Releases a granted half-open trial that ended without a verdict (e.g. the caller cancelled):
+    /// the next TryAcquire grants it again immediately. No-op when Closed or Open; counts neither
+    /// success nor failure.
+    /// </summary>
+    public void AbortTrial()
+    {
+        lock (_gate)
+        {
+            if (_state == State.HalfOpen) _until = time.GetUtcNow();
+        }
+    }
+
     public void RecordSuccess()
     {
         lock (_gate)
