@@ -26,7 +26,6 @@
   <data name="Footer.Unofficial" xml:space="preserve"><value>أداة غير رسمية صنعها لاعبون، ولا علاقة لها بشركة Century Games.</value></data>
   <data name="Footer.DataCredit" xml:space="preserve"><value>بيانات اللعبة مصدرها</value></data>
   <data name="Home.Title" xml:space="preserve"><value>مملكتك في لمحة</value></data>
-  <data name="Home.Placeholder" xml:space="preserve"><value>لوحة المتابعة قيد الإعداد. وإلى أن تجهز، ابحث عن اللاعبين والتحالفات والممالك من القائمة.</value></data>
   <data name="NotAvailable" xml:space="preserve"><value>غير متاح</value></data>
   <data name="Data.JustNow" xml:space="preserve"><value>حُدِّثت للتو</value></data>
   <data name="Data.UpdatedMinutes.One" xml:space="preserve"><value>آخر تحديث قبل دقيقة</value></data>
@@ -359,4 +358,29 @@
   <data name="Events.None" xml:space="preserve"><value>لا توجد فعاليات مدرجة لهذه المملكة.</value></data>
   <data name="Events.Starts" xml:space="preserve"><value>تبدأ</value></data>
   <data name="Events.Ends" xml:space="preserve"><value>تنتهي</value></data>
+  <data name="Home.SearchTitle" xml:space="preserve"><value>ابحث عن لاعب أو تحالف أو مملكة</value></data>
+  <data name="Home.NotConfigured" xml:space="preserve"><value>لم تُحدَّد المملكة الرئيسية بعد، لذلك لا توجد لوحة متابعة لعرضها. يمكنك البحث من الأسفل.</value></data>
+  <data name="Home.SetUpLink" xml:space="preserve"><value>مالك الموقع: حدِّدها من لوحة الإدارة.</value></data>
+  <data name="Home.SearchPlayer" xml:space="preserve"><value>ابحث عن لاعب</value></data>
+  <data name="Home.SearchAlliance" xml:space="preserve"><value>ابحث عن تحالف</value></data>
+  <data name="Home.SearchKingdom" xml:space="preserve"><value>افتح صفحة مملكة</value></data>
+  <data name="Home.KvkSeason" xml:space="preserve"><value>حرب الممالك · الموسم {0}</value></data>
+  <data name="Home.OpenKvk" xml:space="preserve"><value>تفاصيل حرب الممالك</value></data>
+  <data name="Home.Power" xml:space="preserve"><value>القوة</value></data>
+  <data name="Home.RankInKingdom" xml:space="preserve"><value>الترتيب في المملكة</value></data>
+  <data name="Home.RankOverall" xml:space="preserve"><value>الترتيب بين الممالك</value></data>
+  <data name="Home.Kills" xml:space="preserve"><value>القتلى</value></data>
+  <data name="Home.MembersOf" xml:space="preserve"><value>{0} من {1}</value></data>
+  <data name="Home.OpenAlliance" xml:space="preserve"><value>الأعضاء والتفاصيل</value></data>
+  <data name="Home.NextEvents" xml:space="preserve"><value>الفعاليات القادمة (بتوقيتك)</value></data>
+  <data name="Home.NoUpcoming" xml:space="preserve"><value>لا توجد فعاليات قادمة في الجدول.</value></data>
+  <data name="Home.AllEvents" xml:space="preserve"><value>كل الفعاليات</value></data>
+  <data name="Home.Players" xml:space="preserve"><value>اللاعبون</value></data>
+  <data name="Home.PowerGain7d" xml:space="preserve"><value>القوة المكتسبة خلال 7 أيام</value></data>
+  <data name="Home.OpenKingdom" xml:space="preserve"><value>صفحة المملكة</value></data>
+  <data name="Home.Chronicle.DayWon" xml:space="preserve"><value>فزنا في يوم التحضير {0}</value></data>
+  <data name="Home.Chronicle.DayLost" xml:space="preserve"><value>خسرنا يوم التحضير {0}</value></data>
+  <data name="Home.Chronicle.DayTied" xml:space="preserve"><value>تعادلنا في يوم التحضير {0}</value></data>
+  <data name="Home.Chronicle.Matchup" xml:space="preserve"><value>حرب الممالك ضد المملكة {0}</value></data>
+  <data name="Home.Chronicle.Next" xml:space="preserve"><value>القادم: {0}</value></data>
 </root>

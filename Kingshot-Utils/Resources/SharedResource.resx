@@ -26,7 +26,6 @@
   <data name="Footer.Unofficial" xml:space="preserve"><value>Unofficial fan tool — not affiliated with Century Games.</value></data>
   <data name="Footer.DataCredit" xml:space="preserve"><value>Game data from</value></data>
   <data name="Home.Title" xml:space="preserve"><value>Your kingdom at a glance</value></data>
-  <data name="Home.Placeholder" xml:space="preserve"><value>The dashboard is on its way. Meanwhile, look up players, alliances and kingdoms from the menu.</value></data>
   <data name="NotAvailable" xml:space="preserve"><value>Not available</value></data>
   <data name="Data.JustNow" xml:space="preserve"><value>Updated just now</value></data>
   <data name="Data.UpdatedMinutes.One" xml:space="preserve"><value>Updated 1 minute ago</value></data>
@@ -359,4 +358,29 @@
   <data name="Events.None" xml:space="preserve"><value>No events are listed for this kingdom.</value></data>
   <data name="Events.Starts" xml:space="preserve"><value>Starts</value></data>
   <data name="Events.Ends" xml:space="preserve"><value>Ends</value></data>
+  <data name="Home.SearchTitle" xml:space="preserve"><value>Look something up</value></data>
+  <data name="Home.NotConfigured" xml:space="preserve"><value>No home kingdom has been chosen yet, so there is no dashboard to show. You can still search below.</value></data>
+  <data name="Home.SetUpLink" xml:space="preserve"><value>Site owner: choose it in the admin area.</value></data>
+  <data name="Home.SearchPlayer" xml:space="preserve"><value>Find a player</value></data>
+  <data name="Home.SearchAlliance" xml:space="preserve"><value>Find an alliance</value></data>
+  <data name="Home.SearchKingdom" xml:space="preserve"><value>Open a kingdom</value></data>
+  <data name="Home.KvkSeason" xml:space="preserve"><value>KvK · Season {0}</value></data>
+  <data name="Home.OpenKvk" xml:space="preserve"><value>Full KvK board</value></data>
+  <data name="Home.Power" xml:space="preserve"><value>Power</value></data>
+  <data name="Home.RankInKingdom" xml:space="preserve"><value>rank in the kingdom</value></data>
+  <data name="Home.RankOverall" xml:space="preserve"><value>rank among kingdoms</value></data>
+  <data name="Home.Kills" xml:space="preserve"><value>Kills</value></data>
+  <data name="Home.MembersOf" xml:space="preserve"><value>{0} of {1}</value></data>
+  <data name="Home.OpenAlliance" xml:space="preserve"><value>Roster and details</value></data>
+  <data name="Home.NextEvents" xml:space="preserve"><value>Next events (your time)</value></data>
+  <data name="Home.NoUpcoming" xml:space="preserve"><value>No upcoming events on the schedule.</value></data>
+  <data name="Home.AllEvents" xml:space="preserve"><value>All events</value></data>
+  <data name="Home.Players" xml:space="preserve"><value>Players</value></data>
+  <data name="Home.PowerGain7d" xml:space="preserve"><value>Power gain, 7 days</value></data>
+  <data name="Home.OpenKingdom" xml:space="preserve"><value>Kingdom page</value></data>
+  <data name="Home.Chronicle.DayWon" xml:space="preserve"><value>Prep day {0} won</value></data>
+  <data name="Home.Chronicle.DayLost" xml:space="preserve"><value>Prep day {0} lost</value></data>
+  <data name="Home.Chronicle.DayTied" xml:space="preserve"><value>Prep day {0} tied</value></data>
+  <data name="Home.Chronicle.Matchup" xml:space="preserve"><value>KvK vs K{0}</value></data>
+  <data name="Home.Chronicle.Next" xml:space="preserve"><value>Next: {0}</value></data>
 </root>

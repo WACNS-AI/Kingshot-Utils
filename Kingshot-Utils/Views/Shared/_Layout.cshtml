@@ -50,7 +50,14 @@
 
 <header class="shell">
     <div class="shell-bar">
-        <a class="brand" href="~/">@site.SiteName</a>
+        <a class="brand" href="~/">
+            <span class="brand-name">@site.SiteName</span>
+            @if (site.HomeKingdomId is > 0)
+            {
+                <span class="brand-sub">@L["Players.KingdomLink", site.HomeKingdomId.Value.ToString(CultureInfo.InvariantCulture)]@if (!string.IsNullOrWhiteSpace(site.HomeAllianceTag))
+                {<span aria-hidden="true"> · </span><span dir="ltr">[@site.HomeAllianceTag.Trim()]</span>}</span>
+            }
+        </a>
 
         <nav class="topnav" aria-label="@L["Nav.Main"]">
             @foreach (var item in nav)

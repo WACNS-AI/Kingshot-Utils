@@ -9,7 +9,7 @@ public enum KvkDayStatus { Soon, InProgress, Ended }
 
 public enum KvkDayOutcome { None, Win, Loss, Tie }
 
-/// <summary>One prep day. Shares are 0..1; times are UTC ISO-8601 with Z.</summary>
+/// <summary>One prep day. Shares are 0..1; times are UTC ISO-8601 with Z. Outcome is set only once the day has ended.</summary>
 public sealed record KvkDayVm(
     int Day,
     string Numeral,
@@ -69,7 +69,11 @@ public static class PrepDays
         {
             var sum = home + opp;
             share = sum > 0 ? (double)home / sum : null;
-            outcome = home > opp ? KvkDayOutcome.Win : home < opp ? KvkDayOutcome.Loss : KvkDayOutcome.Tie;
+            // A day still being played has a live share but no result yet.
+            if (status == KvkDayStatus.Ended)
+            {
+                outcome = home > opp ? KvkDayOutcome.Win : home < opp ? KvkDayOutcome.Loss : KvkDayOutcome.Tie;
+            }
         }
 
         return new KvkDayVm(day, RomanNumeral.Of(day), status, d.KingdomScore, d.OpponentScore, share, outcome,
@@ -146,8 +150,28 @@ public sealed record KvkVm
 
     public bool HasInProgressDay => Days.Any(d => d.Status == KvkDayStatus.InProgress);
 
+    /// <summary>The scores call is still being prepared upstream: the page should reload after its Retry-After.</summary>
+    public bool ScoresPending => ScoresStatus == MightPulseStatus.Pending;
+
     /// <summary>Home share of the two totals, 0..1; null without both scores or when both are zero.</summary>
     public double? HomeShare => HomeScore is { } h && OpponentScore is { } o && h + o > 0 ? (double)h / (h + o) : null;
+}
+
+/// <summary>How soon a page showing a KvK should reload itself, for <c>&lt;meta name="retry-after"&gt;</c>.</summary>
+public static class KvkRefresh
+{
+    /// <summary>Reload interval while a prep day is being played.</summary>
+    public const int LiveSeconds = 300;
+
+    /// <summary>
+    /// The Retry-After seconds when the matchup or its scores are Pending, five minutes during a live day, otherwise null.
+    /// </summary>
+    public static int? Seconds(PageResult<KvkVm>? page)
+    {
+        if (page is null) return null;
+        if (page.Status == MightPulseStatus.Pending || page.Model is { ScoresPending: true }) return page.RetryAfterSeconds;
+        return page.Model is { HasInProgressDay: true } ? LiveSeconds : null;
+    }
 }
 
 public sealed record KvkMatchupRowVm(int Kid, string? Name, int? OpponentKid, string? OpponentName);

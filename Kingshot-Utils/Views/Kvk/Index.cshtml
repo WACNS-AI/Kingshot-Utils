@@ -9,13 +9,9 @@
     var k = data?.Model;
 }
 @section Head {
-    @if (k is { HasInProgressDay: true })
+    @if (KvkRefresh.Seconds(data) is { } retry)
     {
-        <meta name="retry-after" content="300" />
-    }
-    else if (data?.Status == MightPulseStatus.Pending)
-    {
-        <meta name="retry-after" content="@data.RetryAfterSeconds.ToString(CultureInfo.InvariantCulture)" />
+        <meta name="retry-after" content="@retry.ToString(CultureInfo.InvariantCulture)" />
     }
 }
 

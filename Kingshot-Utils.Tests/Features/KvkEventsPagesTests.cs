@@ -142,6 +142,43 @@ public class KvkEventsPagesTests
     }
 
     [Fact]
+    public async Task In_progress_day_is_not_tinted_or_labelled_won_or_lost()
+    {
+        var fake = KvkFake();
+        fake.KvkScores.Returns(TestFixtures.Load<KvkScoresDto>("kvk_scores.json") with
+        {
+            Days =
+            [
+                new KvkDayScoreDto { Day = 1, Name = "I", Status = "Ended", KingdomScore = 1, OpponentScore = 2 },
+                new KvkDayScoreDto { Day = 2, Name = "II", Status = "In Progress", KingdomScore = 3, OpponentScore = 2 },
+            ],
+        });
+        using var f = FactoryWith(fake);
+
+        var (_, html) = await GetAsync(f, "/kvk/1241");
+
+        var live = Regex.Match(html, "<li class=\"([^\"]*)\" data-prep-day=\"2\"[^>]*>").Value;
+        Assert.Contains("prep-day--live", live);
+        Assert.Contains("data-outcome=\"none\"", live);
+        Assert.DoesNotContain("prep-day--win", live);
+        Assert.DoesNotContain(": won", html);
+        Assert.Contains("data-outcome=\"loss\"", html); // the ended day keeps its result
+    }
+
+    [Fact]
+    public async Task Pending_scores_emit_retry_after()
+    {
+        var fake = KvkFake();
+        fake.KvkScores.Result = new MightPulseResult<KvkScoresDto>(MightPulseStatus.Pending, RetryAfter: TimeSpan.FromSeconds(8));
+        using var f = FactoryWith(fake);
+
+        var (_, html) = await GetAsync(f, "/kvk/1241");
+
+        Assert.Contains("<meta name=\"retry-after\" content=\"8\"", html);
+        Assert.Contains("data-problem=\"Pending\"", html);
+    }
+
+    [Fact]
     public async Task Without_an_in_progress_day_there_is_no_refresh()
     {
         using var f = FactoryWith(KvkFake());

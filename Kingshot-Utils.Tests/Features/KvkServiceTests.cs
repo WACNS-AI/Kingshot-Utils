@@ -76,7 +76,9 @@ public class KvkServiceTests
 
         Assert.Equal(["I", "II", "III", "IV", "V"], days.Select(d => d.Numeral));
         Assert.Equal([KvkDayStatus.Ended, KvkDayStatus.Ended, KvkDayStatus.InProgress, KvkDayStatus.Soon, KvkDayStatus.Soon], days.Select(d => d.Status));
-        Assert.Equal([KvkDayOutcome.Win, KvkDayOutcome.Loss, KvkDayOutcome.Tie, KvkDayOutcome.None, KvkDayOutcome.None], days.Select(d => d.Outcome));
+        // Only an ended day has a result; the in-progress day keeps its live share but no win/loss/tie.
+        Assert.Equal([KvkDayOutcome.Win, KvkDayOutcome.Loss, KvkDayOutcome.None, KvkDayOutcome.None, KvkDayOutcome.None], days.Select(d => d.Outcome));
+        Assert.Equal(0.5, days[2].HomeShare!.Value, 6);
         Assert.Equal(0.75, days[0].HomeShare!.Value, 6);
         Assert.Null(days[3].HomeShare);
         Assert.Equal("2026-11-02T00:00:00Z", days[0].BeginIso);
@@ -106,6 +108,32 @@ public class KvkServiceTests
         Assert.Equal(4471145843, vm.HomeScore);
         Assert.Equal(6015618795, vm.OpponentScore);
         Assert.NotEmpty(vm.HeadToHead);
+    }
+
+    [Fact]
+    public async Task Pending_scores_are_flagged_and_carry_their_retry_after()
+    {
+        var fake = Fake();
+        fake.KvkScores.Result = new MightPulseResult<KvkScoresDto>(MightPulseStatus.Pending, RetryAfter: TimeSpan.FromSeconds(7));
+        var svc = new KvkService(fake);
+
+        var page = await svc.GetAsync(1241, default);
+
+        Assert.Equal(MightPulseStatus.Ok, page.Status);
+        Assert.True(page.Model!.ScoresPending);
+        Assert.False(page.Model.ScoresAvailable);
+        Assert.Equal(7, page.RetryAfterSeconds);
+        Assert.Equal(7, KvkRefresh.Seconds(page));
+    }
+
+    [Fact]
+    public void Refresh_is_five_minutes_during_a_live_day_and_none_otherwise()
+    {
+        var live = new KvkVm { Kid = 1, ScoresAvailable = true, Days = [new KvkDayVm(1, "I", KvkDayStatus.InProgress, 1, 1, 0.5, KvkDayOutcome.None, null, null)] };
+        Assert.Equal(300, KvkRefresh.Seconds(new PageResult<KvkVm>(MightPulseStatus.Ok, live, false, null, null)));
+        Assert.Null(KvkRefresh.Seconds(new PageResult<KvkVm>(MightPulseStatus.Ok, new KvkVm { Kid = 1 }, false, null, null)));
+        Assert.Equal(5, KvkRefresh.Seconds(new PageResult<KvkVm>(MightPulseStatus.Pending, null, false, null, null)));
+        Assert.Null(KvkRefresh.Seconds(null));
     }
 
     [Fact]
