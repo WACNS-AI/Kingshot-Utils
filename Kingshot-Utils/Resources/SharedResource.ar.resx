@@ -58,4 +58,86 @@
   <data name="Admin.Login.Wrong" xml:space="preserve"><value>كلمة المرور غير صحيحة. تحقّق منها وحاول مرة أخرى.</value></data>
   <data name="Admin.Login.LockedOut" xml:space="preserve"><value>محاولات فاشلة كثيرة. انتظر 5 دقائق ثم حاول مرة أخرى.</value></data>
   <data name="Admin.NotConfigured" xml:space="preserve"><value>لم تُحدَّد كلمة مرور للمالك، لذا تسجيل الدخول مغلق. عيّن متغير البيئة Admin__InitialPassword (أو Admin:InitialPassword في الإعدادات) ثم أعد تشغيل الموقع.</value></data>
+  <data name="Admin.Tabs" xml:space="preserve"><value>أقسام المالك</value></data>
+  <data name="Admin.Tab.Settings" xml:space="preserve"><value>الإعدادات</value></data>
+  <data name="Admin.Tab.Controls" xml:space="preserve"><value>التحكم</value></data>
+  <data name="Admin.Tab.Status" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Admin.Tab.Password" xml:space="preserve"><value>كلمة المرور</value></data>
+  <data name="Admin.SignOut" xml:space="preserve"><value>تسجيل الخروج</value></data>
+  <data name="Admin.Done.saved" xml:space="preserve"><value>تم حفظ الإعدادات.</value></data>
+  <data name="Admin.Done.cache" xml:space="preserve"><value>تم مسح الذاكرة المؤقتة. ستجلب الزيارات القادمة بيانات جديدة.</value></data>
+  <data name="Admin.Done.cached-on" xml:space="preserve"><value>وضع البيانات المحفوظة فقط مفعّل. يعرض الموقع الآن البيانات المخزّنة دون أي طلبات مباشرة.</value></data>
+  <data name="Admin.Done.cached-off" xml:space="preserve"><value>تم إيقاف وضع البيانات المحفوظة فقط. عادت الطلبات المباشرة.</value></data>
+  <data name="Admin.Done.password" xml:space="preserve"><value>تم تغيير كلمة المرور. استخدم الجديدة عند الدخول في المرة القادمة.</value></data>
+  <data name="Admin.Error.SiteName" xml:space="preserve"><value>أدخل اسمًا للموقع لا يزيد على 60 حرفًا.</value></data>
+  <data name="Admin.Error.BannerTooLong" xml:space="preserve"><value>نص الشريط طويل جدًا. اجعله أقل من 280 حرفًا.</value></data>
+  <data name="Admin.Error.HomeAllianceIncomplete" xml:space="preserve"><value>أدخل رقم المملكة ووسم التحالف معًا، أو اتركهما فارغين.</value></data>
+  <data name="Admin.Error.ReserveRange" xml:space="preserve"><value>يجب أن يكون الاحتياطي اليومي عددًا صحيحًا من 0 إلى 10,000.</value></data>
+  <data name="Admin.Error.PermitsRange" xml:space="preserve"><value>يجب أن يكون عدد الطلبات في الدقيقة عددًا صحيحًا من 1 إلى 600.</value></data>
+  <data name="Admin.Error.InvalidCulture" xml:space="preserve"><value>أحد رموز اللغات غير صالح. استخدم رموزًا مثل en أو ar مفصولة بفواصل.</value></data>
+  <data name="Admin.Error.DefaultCultureNotEnabled" xml:space="preserve"><value>يجب أن تكون اللغة الافتراضية من بين اللغات المفعّلة.</value></data>
+  <data name="Admin.Error.PasswordTooShort" xml:space="preserve"><value>كلمة المرور الجديدة تحتاج 10 أحرف على الأقل.</value></data>
+  <data name="Admin.Error.PasswordChangeFailed" xml:space="preserve"><value>لم تُغيَّر كلمة المرور. تحقّق من كلمة المرور الحالية وحاول مرة أخرى.</value></data>
+  <data name="Admin.Settings.HomeTitle" xml:space="preserve"><value>التحالف الرئيسي</value></data>
+  <data name="Admin.Settings.HomeHelp" xml:space="preserve"><value>التحالف الذي تتابعه الصفحة الرئيسية. يتم التحقق منه عبر MightPulse قبل الحفظ.</value></data>
+  <data name="Admin.Settings.HomeKingdom" xml:space="preserve"><value>رقم المملكة</value></data>
+  <data name="Admin.Settings.HomeTag" xml:space="preserve"><value>وسم التحالف</value></data>
+  <data name="Admin.Settings.SiteTitle" xml:space="preserve"><value>الموقع</value></data>
+  <data name="Admin.Settings.SiteName" xml:space="preserve"><value>اسم الموقع</value></data>
+  <data name="Admin.Settings.Banner" xml:space="preserve"><value>رسالة الشريط</value></data>
+  <data name="Admin.Settings.BannerHelp" xml:space="preserve"><value>تظهر تحت الترويسة في كل الصفحات. اتركها فارغة إن لم تحتج إليها.</value></data>
+  <data name="Admin.Settings.LanguagesTitle" xml:space="preserve"><value>اللغات</value></data>
+  <data name="Admin.Settings.EnabledCultures" xml:space="preserve"><value>اللغات المفعّلة</value></data>
+  <data name="Admin.Settings.EnabledCulturesHelp" xml:space="preserve"><value>رموز اللغات مفصولة بفواصل، مثل en, ar.</value></data>
+  <data name="Admin.Settings.DefaultCulture" xml:space="preserve"><value>اللغة الافتراضية</value></data>
+  <data name="Admin.Settings.LimitsTitle" xml:space="preserve"><value>حصة البيانات</value></data>
+  <data name="Admin.Settings.Reserve" xml:space="preserve"><value>احتياطي الزوار اليومي</value></data>
+  <data name="Admin.Settings.ReserveHelp" xml:space="preserve"><value>عدد الطلبات المحجوزة يوميًا لمستخدمي الموقع. تتوقف المهام الخلفية عند بقاء هذا العدد.</value></data>
+  <data name="Admin.Settings.Permits" xml:space="preserve"><value>الطلبات لكل زائر في الدقيقة</value></data>
+  <data name="Admin.Settings.PermitsHelp" xml:space="preserve"><value>تنطبق على صفحات البيانات المباشرة، وتُحسب لكل عنوان IP.</value></data>
+  <data name="Admin.Settings.Save" xml:space="preserve"><value>حفظ الإعدادات</value></data>
+  <data name="Admin.Access.Title" xml:space="preserve"><value>من يمكنه استخدام الموقع</value></data>
+  <data name="Admin.Access.Public" xml:space="preserve"><value>عام</value></data>
+  <data name="Admin.Access.AllianceOnly" xml:space="preserve"><value>أعضاء التحالف فقط</value></data>
+  <data name="Admin.Access.SpecificPeople" xml:space="preserve"><value>أشخاص محدّدون</value></data>
+  <data name="Admin.ComingLater" xml:space="preserve"><value>قريبًا</value></data>
+  <data name="Admin.Controls.CachedOnlyTitle" xml:space="preserve"><value>وضع البيانات المحفوظة فقط</value></data>
+  <data name="Admin.Controls.CachedOnlyHelp" xml:space="preserve"><value>عرض البيانات المحفوظة فقط دون أي طلبات مباشرة إلى MightPulse. استخدمه عندما تقارب الحصة على النفاد.</value></data>
+  <data name="Admin.Controls.On" xml:space="preserve"><value>مفعّل</value></data>
+  <data name="Admin.Controls.Off" xml:space="preserve"><value>متوقف</value></data>
+  <data name="Admin.Controls.TurnOn" xml:space="preserve"><value>تفعيل</value></data>
+  <data name="Admin.Controls.TurnOff" xml:space="preserve"><value>إيقاف</value></data>
+  <data name="Admin.Controls.CacheTitle" xml:space="preserve"><value>البيانات المحفوظة</value></data>
+  <data name="Admin.Controls.CacheHelp" xml:space="preserve"><value>مسح كل ما هو محفوظ في الذاكرة لتجلب الزيارات القادمة بيانات جديدة. يستهلك هذا من الحصة.</value></data>
+  <data name="Admin.Controls.CacheClear" xml:space="preserve"><value>مسح البيانات المحفوظة</value></data>
+  <data name="Admin.Controls.TestTitle" xml:space="preserve"><value>الاتصال بـ MightPulse</value></data>
+  <data name="Admin.Controls.TestHelp" xml:space="preserve"><value>اطلب من MightPulse استهلاك المفتاح للتأكد من سلامة المفتاح والاتصال.</value></data>
+  <data name="Admin.Controls.TestRun" xml:space="preserve"><value>اختبار الاتصال</value></data>
+  <data name="Admin.Connection.Ok" xml:space="preserve"><value>تم الاتصال. قبِل MightPulse المفتاح.</value></data>
+  <data name="Admin.Connection.Unauthorized" xml:space="preserve"><value>رفض MightPulse المفتاح. تحقّق من MightPulse__ApiKey ثم أعد تشغيل الموقع.</value></data>
+  <data name="Admin.Connection.Unavailable" xml:space="preserve"><value>لم يستجب MightPulse. حاول مرة أخرى بعد دقائق.</value></data>
+  <data name="Admin.Controls.BackupTitle" xml:space="preserve"><value>نسخة احتياطية لقاعدة البيانات</value></data>
+  <data name="Admin.Controls.BackupHelp" xml:space="preserve"><value>نزّل قاعدة البيانات كاملة في ملف SQL واحد. يحتوي الملف على تجزئة كلمة المرور، فاحفظه بسرية.</value></data>
+  <data name="Admin.Controls.BackupDownload" xml:space="preserve"><value>تنزيل النسخة الاحتياطية</value></data>
+  <data name="Admin.Status.ApiKey" xml:space="preserve"><value>مفتاح الواجهة</value></data>
+  <data name="Admin.Status.KeySet" xml:space="preserve"><value>معيّن</value></data>
+  <data name="Admin.Status.KeyMissing" xml:space="preserve"><value>غير معيّن. عيّن متغير البيئة MightPulse__ApiKey ثم أعد تشغيل الموقع.</value></data>
+  <data name="Admin.Status.DailyQuota" xml:space="preserve"><value>حصة اليوم</value></data>
+  <data name="Admin.Status.MinuteQuota" xml:space="preserve"><value>هذه الدقيقة</value></data>
+  <data name="Admin.Status.QuotaUsed" xml:space="preserve"><value>استُهلك {0} من {1}</value></data>
+  <data name="Admin.Status.QuotaResets" xml:space="preserve"><value>يُعاد الضبط {0} بالتوقيت العالمي</value></data>
+  <data name="Admin.Status.QuotaUnknown" xml:space="preserve"><value>لم يُقَس بعد. يظهر بعد أول طلب إلى MightPulse.</value></data>
+  <data name="Admin.Status.Breaker" xml:space="preserve"><value>دائرة MightPulse</value></data>
+  <data name="Admin.Status.BreakerOpen" xml:space="preserve"><value>مفتوحة. توقفت الطلبات المباشرة بعد إخفاقات متكررة وستُعاد المحاولة تلقائيًا.</value></data>
+  <data name="Admin.Status.BreakerClosed" xml:space="preserve"><value>مغلقة. الطلبات المباشرة تعمل.</value></data>
+  <data name="Admin.Status.Database" xml:space="preserve"><value>قاعدة البيانات</value></data>
+  <data name="Admin.Status.DbReachable" xml:space="preserve"><value>متاحة</value></data>
+  <data name="Admin.Status.DbUnreachable" xml:space="preserve"><value>غير متاحة. تحقّق من سلسلة الاتصال وخادم MySQL.</value></data>
+  <data name="Admin.Status.DbSize" xml:space="preserve"><value>الحجم {0}</value></data>
+  <data name="Admin.Password.Title" xml:space="preserve"><value>تغيير كلمة المرور</value></data>
+  <data name="Admin.Password.Current" xml:space="preserve"><value>كلمة المرور الحالية</value></data>
+  <data name="Admin.Password.Next" xml:space="preserve"><value>كلمة المرور الجديدة</value></data>
+  <data name="Admin.Password.NextHelp" xml:space="preserve"><value>10 أحرف على الأقل.</value></data>
+  <data name="Admin.Password.Submit" xml:space="preserve"><value>تغيير كلمة المرور</value></data>
+  <data name="Admin.HomeAllianceNotFound" xml:space="preserve"><value>تعذّر على MightPulse التأكد من هذا التحالف. تحقّق من رقم المملكة والوسم ومن عمل مفتاح الواجهة، ثم احفظ مرة أخرى. لم يُحفظ شيء.</value></data>
 </root>

@@ -58,4 +58,86 @@
   <data name="Admin.Login.Wrong" xml:space="preserve"><value>That password is not right. Check it and try again.</value></data>
   <data name="Admin.Login.LockedOut" xml:space="preserve"><value>Too many failed attempts. Wait 5 minutes, then try again.</value></data>
   <data name="Admin.NotConfigured" xml:space="preserve"><value>No owner password is set, so sign-in is closed. Set the Admin__InitialPassword environment variable (Admin:InitialPassword in configuration) and restart the site.</value></data>
+  <data name="Admin.Tabs" xml:space="preserve"><value>Owner sections</value></data>
+  <data name="Admin.Tab.Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Admin.Tab.Controls" xml:space="preserve"><value>Controls</value></data>
+  <data name="Admin.Tab.Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Admin.Tab.Password" xml:space="preserve"><value>Password</value></data>
+  <data name="Admin.SignOut" xml:space="preserve"><value>Sign out</value></data>
+  <data name="Admin.Done.saved" xml:space="preserve"><value>Settings saved.</value></data>
+  <data name="Admin.Done.cache" xml:space="preserve"><value>Cache cleared. The next visits fetch fresh data.</value></data>
+  <data name="Admin.Done.cached-on" xml:space="preserve"><value>Cached-only mode is on. The site now serves saved data and makes no live calls.</value></data>
+  <data name="Admin.Done.cached-off" xml:space="preserve"><value>Cached-only mode is off. Live calls are allowed again.</value></data>
+  <data name="Admin.Done.password" xml:space="preserve"><value>Password changed. Use the new one next time you sign in.</value></data>
+  <data name="Admin.Error.SiteName" xml:space="preserve"><value>Enter a site name of up to 60 characters.</value></data>
+  <data name="Admin.Error.BannerTooLong" xml:space="preserve"><value>The banner is too long. Keep it under 280 characters.</value></data>
+  <data name="Admin.Error.HomeAllianceIncomplete" xml:space="preserve"><value>Enter both the kingdom number and the alliance tag, or leave both empty.</value></data>
+  <data name="Admin.Error.ReserveRange" xml:space="preserve"><value>The daily reserve must be a whole number from 0 to 10,000.</value></data>
+  <data name="Admin.Error.PermitsRange" xml:space="preserve"><value>Requests per minute must be a whole number from 1 to 600.</value></data>
+  <data name="Admin.Error.InvalidCulture" xml:space="preserve"><value>One of the language codes is not valid. Use codes like en or ar, separated by commas.</value></data>
+  <data name="Admin.Error.DefaultCultureNotEnabled" xml:space="preserve"><value>The default language must be one of the enabled languages.</value></data>
+  <data name="Admin.Error.PasswordTooShort" xml:space="preserve"><value>The new password needs at least 10 characters.</value></data>
+  <data name="Admin.Error.PasswordChangeFailed" xml:space="preserve"><value>The password was not changed. Check the current password and try again.</value></data>
+  <data name="Admin.Settings.HomeTitle" xml:space="preserve"><value>Home alliance</value></data>
+  <data name="Admin.Settings.HomeHelp" xml:space="preserve"><value>The alliance the home page follows. It is checked with MightPulse before saving.</value></data>
+  <data name="Admin.Settings.HomeKingdom" xml:space="preserve"><value>Kingdom number</value></data>
+  <data name="Admin.Settings.HomeTag" xml:space="preserve"><value>Alliance tag</value></data>
+  <data name="Admin.Settings.SiteTitle" xml:space="preserve"><value>Site</value></data>
+  <data name="Admin.Settings.SiteName" xml:space="preserve"><value>Site name</value></data>
+  <data name="Admin.Settings.Banner" xml:space="preserve"><value>Banner message</value></data>
+  <data name="Admin.Settings.BannerHelp" xml:space="preserve"><value>Shown under the header on every page. Leave empty for none.</value></data>
+  <data name="Admin.Settings.LanguagesTitle" xml:space="preserve"><value>Languages</value></data>
+  <data name="Admin.Settings.EnabledCultures" xml:space="preserve"><value>Enabled languages</value></data>
+  <data name="Admin.Settings.EnabledCulturesHelp" xml:space="preserve"><value>Language codes separated by commas, for example en, ar.</value></data>
+  <data name="Admin.Settings.DefaultCulture" xml:space="preserve"><value>Default language</value></data>
+  <data name="Admin.Settings.LimitsTitle" xml:space="preserve"><value>Data allowance</value></data>
+  <data name="Admin.Settings.Reserve" xml:space="preserve"><value>Daily reserve for visitors</value></data>
+  <data name="Admin.Settings.ReserveHelp" xml:space="preserve"><value>Calls kept back each day for people using the site. Background jobs stop when this many remain.</value></data>
+  <data name="Admin.Settings.Permits" xml:space="preserve"><value>Requests per visitor per minute</value></data>
+  <data name="Admin.Settings.PermitsHelp" xml:space="preserve"><value>Applies to live data pages, counted per IP address.</value></data>
+  <data name="Admin.Settings.Save" xml:space="preserve"><value>Save settings</value></data>
+  <data name="Admin.Access.Title" xml:space="preserve"><value>Who can use the site</value></data>
+  <data name="Admin.Access.Public" xml:space="preserve"><value>Public</value></data>
+  <data name="Admin.Access.AllianceOnly" xml:space="preserve"><value>Alliance only</value></data>
+  <data name="Admin.Access.SpecificPeople" xml:space="preserve"><value>Specific people</value></data>
+  <data name="Admin.ComingLater" xml:space="preserve"><value>Coming later</value></data>
+  <data name="Admin.Controls.CachedOnlyTitle" xml:space="preserve"><value>Cached-only mode</value></data>
+  <data name="Admin.Controls.CachedOnlyHelp" xml:space="preserve"><value>Serve saved data only and make no live MightPulse calls. Use it when the allowance is nearly gone.</value></data>
+  <data name="Admin.Controls.On" xml:space="preserve"><value>On</value></data>
+  <data name="Admin.Controls.Off" xml:space="preserve"><value>Off</value></data>
+  <data name="Admin.Controls.TurnOn" xml:space="preserve"><value>Turn on</value></data>
+  <data name="Admin.Controls.TurnOff" xml:space="preserve"><value>Turn off</value></data>
+  <data name="Admin.Controls.CacheTitle" xml:space="preserve"><value>Saved data</value></data>
+  <data name="Admin.Controls.CacheHelp" xml:space="preserve"><value>Forget everything saved in memory so the next visits fetch fresh data. This spends calls.</value></data>
+  <data name="Admin.Controls.CacheClear" xml:space="preserve"><value>Clear saved data</value></data>
+  <data name="Admin.Controls.TestTitle" xml:space="preserve"><value>MightPulse connection</value></data>
+  <data name="Admin.Controls.TestHelp" xml:space="preserve"><value>Ask MightPulse for the key's usage to confirm the key and the connection work.</value></data>
+  <data name="Admin.Controls.TestRun" xml:space="preserve"><value>Test connection</value></data>
+  <data name="Admin.Connection.Ok" xml:space="preserve"><value>Connected. MightPulse accepted the key.</value></data>
+  <data name="Admin.Connection.Unauthorized" xml:space="preserve"><value>MightPulse rejected the key. Check MightPulse__ApiKey and restart the site.</value></data>
+  <data name="Admin.Connection.Unavailable" xml:space="preserve"><value>MightPulse did not answer. Try again in a few minutes.</value></data>
+  <data name="Admin.Controls.BackupTitle" xml:space="preserve"><value>Database backup</value></data>
+  <data name="Admin.Controls.BackupHelp" xml:space="preserve"><value>Download the whole database as one SQL file. It includes the password hash, so keep it private.</value></data>
+  <data name="Admin.Controls.BackupDownload" xml:space="preserve"><value>Download backup</value></data>
+  <data name="Admin.Status.ApiKey" xml:space="preserve"><value>API key</value></data>
+  <data name="Admin.Status.KeySet" xml:space="preserve"><value>Set</value></data>
+  <data name="Admin.Status.KeyMissing" xml:space="preserve"><value>Not set. Set the MightPulse__ApiKey environment variable and restart the site.</value></data>
+  <data name="Admin.Status.DailyQuota" xml:space="preserve"><value>Today's allowance</value></data>
+  <data name="Admin.Status.MinuteQuota" xml:space="preserve"><value>This minute</value></data>
+  <data name="Admin.Status.QuotaUsed" xml:space="preserve"><value>{0} of {1} used</value></data>
+  <data name="Admin.Status.QuotaResets" xml:space="preserve"><value>Resets {0} UTC</value></data>
+  <data name="Admin.Status.QuotaUnknown" xml:space="preserve"><value>Not measured yet. It fills in after the first MightPulse call.</value></data>
+  <data name="Admin.Status.Breaker" xml:space="preserve"><value>MightPulse circuit</value></data>
+  <data name="Admin.Status.BreakerOpen" xml:space="preserve"><value>Open. Live calls are paused after repeated failures and will retry by themselves.</value></data>
+  <data name="Admin.Status.BreakerClosed" xml:space="preserve"><value>Closed. Live calls are flowing.</value></data>
+  <data name="Admin.Status.Database" xml:space="preserve"><value>Database</value></data>
+  <data name="Admin.Status.DbReachable" xml:space="preserve"><value>Reachable</value></data>
+  <data name="Admin.Status.DbUnreachable" xml:space="preserve"><value>Not reachable. Check the connection string and the MySQL server.</value></data>
+  <data name="Admin.Status.DbSize" xml:space="preserve"><value>Size {0}</value></data>
+  <data name="Admin.Password.Title" xml:space="preserve"><value>Change password</value></data>
+  <data name="Admin.Password.Current" xml:space="preserve"><value>Current password</value></data>
+  <data name="Admin.Password.Next" xml:space="preserve"><value>New password</value></data>
+  <data name="Admin.Password.NextHelp" xml:space="preserve"><value>At least 10 characters.</value></data>
+  <data name="Admin.Password.Submit" xml:space="preserve"><value>Change password</value></data>
+  <data name="Admin.HomeAllianceNotFound" xml:space="preserve"><value>MightPulse could not confirm that alliance. Check the kingdom number and tag, and that the API key works, then save again. Nothing was saved.</value></data>
 </root>

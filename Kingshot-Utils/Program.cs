@@ -51,6 +51,8 @@ builder.Services.AddSingleton<ISiteSettingsService, SiteSettingsService>();
 builder.Services.AddSingleton<SafeSiteSettings>();
 
 builder.Services.AddMightPulse(builder.Configuration);
+builder.Services.AddScoped<Kingshot_Utils.Features.Admin.AdminStatusService>();
+builder.Services.AddLiveApiRateLimiting();
 
 var app = builder.Build();
 
@@ -70,6 +72,7 @@ app.UseRouting();
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 app.MapStaticAssets().AllowAnonymous();
 
