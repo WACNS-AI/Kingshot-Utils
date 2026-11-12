@@ -1,0 +1,143 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.Alliances
+@using Kingshot_Utils.MightPulse
+@model AllianceDetailsPageVm
+@{
+    var data = Model.Page;
+    var a = data.Model;
+    ViewData["Title"] = a is null ? $"[{Model.Tag}]" : $"[{a.Tag}] {a.Name}".TrimEnd();
+    string Inv(long? v) => v?.ToString(CultureInfo.InvariantCulture) ?? "";
+}
+@section Head {
+    @if (data.Status == MightPulseStatus.Pending)
+    {
+        <meta name="retry-after" content="@data.RetryAfterSeconds.ToString(CultureInfo.InvariantCulture)" />
+    }
+}
+
+@if (a is null)
+{
+    <h1 class="page-title"><bdi dir="auto">[@Model.Tag]</bdi></h1>
+    <partial name="_ApiProblem" model="data.Status" />
+    @if (data.Status == MightPulseStatus.NotFound)
+    {
+        <section class="panel panel--narrow" aria-labelledby="lookup-title">
+            <h2 id="lookup-title" class="panel-title">@L["Alliances.TryAnother"]</h2>
+            <partial name="_LookupForm" model="new AlliancesIndexVm { Kid = Model.Kid.ToString(CultureInfo.InvariantCulture), Tag = Model.Tag }" />
+        </section>
+    }
+    return;
+}
+
+<header class="profile-head @AllianceColour.CssClass(a.ColourIndex)">
+    @if (a.FlagUrl is { } flag)
+    {
+        <img class="profile-avatar alliance-flag" src="@flag" width="72" height="72" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+    }
+    <div class="profile-who">
+        <h1 class="page-title">
+            <span class="ally-swatch" aria-hidden="true"></span>
+            <bdi dir="auto">[@a.Tag]</bdi>
+            @if (!string.IsNullOrWhiteSpace(a.Name))
+            {
+                @Html.GameName(a.Name)
+            }
+        </h1>
+        <p class="profile-sub">
+            <a href="/kingdoms/@a.Kid.ToString(CultureInfo.InvariantCulture)">@L["Players.KingdomLink", a.Kid.ToString(CultureInfo.InvariantCulture)]</a>
+            @if (!string.IsNullOrWhiteSpace(a.LeaderName))
+            {
+                <span>
+                    @L["Alliances.Leader"]
+                    @if (a.LeaderGovernorId is { } leaderId)
+                    {
+                        <a href="/players/@leaderId">@Html.GameName(a.LeaderName)</a>
+                    }
+                    else
+                    {
+                        @Html.GameName(a.LeaderName)
+                    }
+                </span>
+            }
+        </p>
+    </div>
+</header>
+<partial name="_DataStatus" model="data.DataStatus" />
+
+<dl class="stat-strip stat-strip--3" aria-label="@L["Alliances.Stats"]">
+    <div class="stat" data-stat="power">
+        <dt>@L["Players.Power"]</dt>
+        <dd>@Html.CompactNumber(a.Power)</dd>
+    </div>
+    <div class="stat" data-stat="power-rank">
+        <dt>@L["Players.PowerRank"]</dt>
+        <dd>@Html.Rank(a.PowerRank)</dd>
+    </div>
+    <div class="stat" data-stat="members">
+        <dt>@L["Alliances.Members"]</dt>
+        <dd>@Html.Number(a.MemberCount)</dd>
+    </div>
+</dl>
+
+<p class="meta compare-link">
+    <a href="/alliances">@L["Alliances.CompareWith"]</a>
+</p>
+
+<h2 id="roster-title" class="section-head">@L["Alliances.Roster"]</h2>
+@if (a.Roster.Count == 0)
+{
+    <p class="meta">@L["Alliances.NoRoster"]</p>
+}
+else
+{
+    <p class="meta sort-hint" id="roster-hint">@L["Players.SortHint"]</p>
+    <div class="table-responsive panel panel--flush compare-wrap">
+        <table class="data-table compare-table" data-sortable aria-labelledby="roster-title" aria-describedby="roster-hint">
+            <thead>
+            <tr>
+                @foreach (var (key, kind, num, sticky) in new (string, string, bool, bool)[]
+                          {
+                              ("Players.Player", "text", false, true), ("Alliances.Rank", "num", false, false),
+                              ("Players.Power", "num", true, false), ("Players.Kills", "num", true, false),
+                              ("Players.TownCenter", "num", true, false),
+                          })
+                {
+                    <th scope="col" class="@(num ? "cell-num" : null)@(sticky ? " cell-sticky" : null)" data-sort="@kind" aria-sort="none">
+                        <button type="button" class="sort-btn">
+                            <span>@L[key]</span>
+                            <svg class="sort-icon" viewBox="0 0 10 14" width="10" height="14" aria-hidden="true" focusable="false">
+                                <path class="sort-up" d="M1.5 5.5 5 2l3.5 3.5"/>
+                                <path class="sort-down" d="M1.5 8.5 5 12l3.5-3.5"/>
+                            </svg>
+                        </button>
+                    </th>
+                }
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var m in a.Roster)
+            {
+                <tr>
+                    <th scope="row" class="cell-sticky" data-value="@(m.NickName ?? m.GovernorId)">
+                        <a href="/players/@m.GovernorId">@Html.GameName(m.NickName ?? m.GovernorId)</a>
+                        <span class="cell-sub num" dir="ltr">@m.GovernorId</span>
+                    </th>
+                    <td data-value="@Inv(m.AllianceRank)">
+                        @if (!string.IsNullOrEmpty(m.AllianceRankLabel))
+                        {
+                            <span class="rank-tag" dir="ltr">@m.AllianceRankLabel</span>
+                        }
+                        else
+                        {
+                            @Html.NotAvailable()
+                        }
+                    </td>
+                    <td class="cell-num" data-value="@Inv(m.Power)">@Html.CompactNumber(m.Power)</td>
+                    <td class="cell-num" data-value="@Inv(m.Kills)">@Html.CompactNumber(m.Kills)</td>
+                    <td class="cell-num" data-value="@Inv(m.TownCenterLevel)">@Html.Number(m.TownCenterLevel)</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

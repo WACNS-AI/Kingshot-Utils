@@ -53,6 +53,7 @@ builder.Services.AddSingleton<SafeSiteSettings>();
 builder.Services.AddMightPulse(builder.Configuration);
 builder.Services.AddScoped<Kingshot_Utils.Features.Admin.AdminStatusService>();
 builder.Services.AddScoped<Kingshot_Utils.Features.Players.PlayerService>();
+builder.Services.AddScoped<Kingshot_Utils.Features.Alliances.AllianceService>();
 builder.Services.AddLiveApiRateLimiting();
 
 var app = builder.Build();

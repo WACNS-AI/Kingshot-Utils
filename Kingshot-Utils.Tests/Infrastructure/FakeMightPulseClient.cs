@@ -65,6 +65,9 @@ public sealed class FakeMightPulseClient : IMightPulseClient
     /// <summary>Arguments of the most recent GetPlayersAsync call.</summary>
     public (IReadOnlyList<string> Ids, PlayerIncludes Include)? LastBatchRequest { get; private set; }
 
+    /// <summary>Arguments of every GetAllianceAsync call, in order.</summary>
+    public List<(int Kid, string Tag, AllianceIncludes Include)> AllianceRequests { get; } = new();
+
     /// <summary>Total calls across all methods.</summary>
     public int TotalCalls => Player.Calls + PlayersBatch.Calls + Alliance.Calls + Kingdoms.Calls + Kingdom.Calls +
                              Ranks.Calls + Events.Calls + Kvk.Calls + KvkScores.Calls + KvkMatchups.Calls + Usage.Calls;
@@ -87,8 +90,11 @@ public sealed class FakeMightPulseClient : IMightPulseClient
 
     public Task<MightPulseResult<AllianceDto>> GetAllianceAsync(int kid, string tag,
         AllianceIncludes include = AllianceIncludes.Info | AllianceIncludes.Roster,
-        CallPriority priority = CallPriority.Interactive, CancellationToken ct = default) =>
-        Task.FromResult(Alliance.Next(priority));
+        CallPriority priority = CallPriority.Interactive, CancellationToken ct = default)
+    {
+        AllianceRequests.Add((kid, tag, include));
+        return Task.FromResult(Alliance.Next(priority));
+    }
 
     public Task<MightPulseResult<KingdomPage>> GetKingdomsAsync(int page = 1, int size = 24,
         CallPriority priority = CallPriority.Interactive, CancellationToken ct = default) =>

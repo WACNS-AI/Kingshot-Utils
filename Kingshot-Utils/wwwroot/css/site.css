@@ -1757,3 +1757,133 @@ th[aria-sort="descending"] .sort-up {
     grid-row: 1;
   }
 }
+
+/* ----------------------------------------------------------- alliances -- */
+/* One wool colour per alliance: .ally-cN sets --ally from a series token. */
+.ally-c1 { --ally: var(--ks-series-1); }
+.ally-c2 { --ally: var(--ks-series-2); }
+.ally-c3 { --ally: var(--ks-series-3); }
+.ally-c4 { --ally: var(--ks-series-4); }
+.ally-c5 { --ally: var(--ks-series-5); }
+.ally-c6 { --ally: var(--ks-series-6); }
+.ally-c7 { --ally: var(--ks-series-7); }
+
+.ally-swatch {
+  display: inline-block;
+  flex: none;
+  inline-size: 0.7em;
+  block-size: 0.7em;
+  border-radius: 2px;
+  background: var(--ally, var(--ks-series-1));
+  vertical-align: baseline;
+}
+
+.alliance-flag {
+  border-block-end: 4px solid var(--ally, var(--ks-hairline));
+}
+
+.alliance-fields {
+  display: grid;
+  gap: 12px;
+}
+
+.alliance-field .form-control {
+  inline-size: 100%;
+}
+
+.stat-strip--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.compare-link {
+  margin-block: 10px 0;
+}
+
+.compare-link a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+}
+
+.alliance-compare th,
+.alliance-compare td {
+  white-space: normal;
+}
+
+.alliance-compare tbody th {
+  font-weight: 500;
+  color: var(--ks-mute);
+}
+
+.alliance-compare th,
+.alliance-compare td {
+  padding-inline: 8px;
+  overflow-wrap: anywhere;
+}
+
+.alliance-compare tbody th {
+  inline-size: 6rem;
+}
+
+.alliance-head-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-block-size: 32px;
+  font-weight: 600;
+}
+
+.bar-cell {
+  min-inline-size: 5.5rem;
+}
+
+.ally-bar-count {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+
+.ally-bar {
+  display: block;
+  inline-size: 100%;
+  block-size: 8px;
+  margin-block-start: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--ks-track);
+}
+
+.ally-bar-fill {
+  display: block;
+  inline-size: var(--fill, 0%);
+  block-size: 100%;
+  background: var(--ally, var(--ks-series-1));
+  animation: ks-stitch-in 700ms var(--ks-ease-out) both;
+}
+
+.ally-bar:dir(rtl) .ally-bar-fill {
+  animation-name: ks-stitch-in-rtl;
+}
+
+@media (min-width: 576px) {
+  .alliance-fields {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .alliance-field--kid {
+    grid-column: auto;
+  }
+}
+
+.alliance-compare thead th {
+  white-space: normal;
+}
+
+.alliance-compare .game-name {
+  white-space: normal;
+}
+
+@media (min-width: 576px) {
+  .alliance-compare tbody th {
+    inline-size: 10rem;
+  }
+}

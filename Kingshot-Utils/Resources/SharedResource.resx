@@ -235,4 +235,36 @@
   <data name="Board.molten_fort" xml:space="preserve"><value>Molten Fort</value></data>
   <data name="Board.radiant_spire" xml:space="preserve"><value>Radiant Spire</value></data>
   <data name="Board.master_power" xml:space="preserve"><value>Master Total Power</value></data>
+  <data name="Alliances.Title" xml:space="preserve"><value>Alliances</value></data>
+  <data name="Alliances.Lede" xml:space="preserve"><value>Look up an alliance and its roster, or put two alliances side by side.</value></data>
+  <data name="Alliances.LookupTitle" xml:space="preserve"><value>Look up an alliance</value></data>
+  <data name="Alliances.KingdomId" xml:space="preserve"><value>Kingdom number</value></data>
+  <data name="Alliances.Tag" xml:space="preserve"><value>Alliance tag</value></data>
+  <data name="Alliances.TagHelp" xml:space="preserve"><value>Type the tag exactly as it appears in the game. Capital letters matter.</value></data>
+  <data name="Alliances.LookupSubmit" xml:space="preserve"><value>Look up</value></data>
+  <data name="Alliances.CompareTitle" xml:space="preserve"><value>Compare alliances</value></data>
+  <data name="Alliances.SideA" xml:space="preserve"><value>First alliance</value></data>
+  <data name="Alliances.SideB" xml:space="preserve"><value>Second alliance</value></data>
+  <data name="Alliances.CompareHelp" xml:space="preserve"><value>Kingdom number, a colon, then the tag. For example 1241:ABC.</value></data>
+  <data name="Alliances.CompareSubmit" xml:space="preserve"><value>Compare</value></data>
+  <data name="Alliances.CompareAgain" xml:space="preserve"><value>Change the alliances</value></data>
+  <data name="Alliances.CompareWith" xml:space="preserve"><value>Compare with another alliance</value></data>
+  <data name="Alliances.TryAnother" xml:space="preserve"><value>Try another alliance</value></data>
+  <data name="Alliances.Stats" xml:space="preserve"><value>Alliance stats</value></data>
+  <data name="Alliances.Leader" xml:space="preserve"><value>Leader</value></data>
+  <data name="Alliances.Members" xml:space="preserve"><value>Members</value></data>
+  <data name="Alliances.Roster" xml:space="preserve"><value>Roster</value></data>
+  <data name="Alliances.Rank" xml:space="preserve"><value>Rank</value></data>
+  <data name="Alliances.NoRoster" xml:space="preserve"><value>No roster data for this alliance.</value></data>
+  <data name="Alliances.Overview" xml:space="preserve"><value>Overview</value></data>
+  <data name="Alliances.Measure" xml:space="preserve"><value>Measure</value></data>
+  <data name="Alliances.TotalPower" xml:space="preserve"><value>Total power</value></data>
+  <data name="Alliances.AveragePower" xml:space="preserve"><value>Average power</value></data>
+  <data name="Alliances.MaxPower" xml:space="preserve"><value>Strongest member</value></data>
+  <data name="Alliances.TcLevels" xml:space="preserve"><value>Town Center levels</value></data>
+  <data name="Alliances.PowerSpread" xml:space="preserve"><value>Power spread</value></data>
+  <data name="Alliances.PowerSpreadHelp" xml:space="preserve"><value>Members grouped by their power as a share of the alliance's strongest member.</value></data>
+  <data name="Alliances.Band" xml:space="preserve"><value>Share of strongest member's power</value></data>
+  <data name="Validation.AllianceLookup" xml:space="preserve"><value>Enter a kingdom number (digits only) and an alliance tag of up to 10 characters.</value></data>
+  <data name="Validation.AllianceCompare" xml:space="preserve"><value>Write each alliance as the kingdom number, a colon and the tag, for example 1241:ABC.</value></data>
 </root>

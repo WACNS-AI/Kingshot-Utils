@@ -256,4 +256,18 @@ public class PlayersPagesTests
         Assert.Contains("<meta name=\"retry-after\" content=\"4\"", html);
         Assert.Contains("55555555", html);
     }
+
+    [Fact]
+    public async Task Profile_with_alliance_but_no_kingdom_shows_the_tag_as_plain_text()
+    {
+        var fake = new FakeMightPulseClient();
+        var dto = FullPlayer();
+        fake.Player.Returns(dto with { Player = dto.Player! with { Kid = null } });
+        using var f = FactoryWith(fake);
+
+        var (_, html) = await GetAsync(f, "/players/" + dto.Player!.GovernorId);
+
+        Assert.Contains("[ULU]", html);
+        Assert.DoesNotContain("href=\"/alliances/", html);
+    }
 }

@@ -235,4 +235,36 @@
   <data name="Board.molten_fort" xml:space="preserve"><value>الحصن المنصهر</value></data>
   <data name="Board.radiant_spire" xml:space="preserve"><value>البرج المشع</value></data>
   <data name="Board.master_power" xml:space="preserve"><value>إجمالي قوة الأسياد</value></data>
+  <data name="Alliances.Title" xml:space="preserve"><value>التحالفات</value></data>
+  <data name="Alliances.Lede" xml:space="preserve"><value>ابحث عن تحالف وقائمة أعضائه، أو قارن بين تحالفين جنبًا إلى جنب.</value></data>
+  <data name="Alliances.LookupTitle" xml:space="preserve"><value>البحث عن تحالف</value></data>
+  <data name="Alliances.KingdomId" xml:space="preserve"><value>رقم المملكة</value></data>
+  <data name="Alliances.Tag" xml:space="preserve"><value>رمز التحالف</value></data>
+  <data name="Alliances.TagHelp" xml:space="preserve"><value>اكتب الرمز كما يظهر في اللعبة تمامًا. حالة الأحرف مهمة.</value></data>
+  <data name="Alliances.LookupSubmit" xml:space="preserve"><value>بحث</value></data>
+  <data name="Alliances.CompareTitle" xml:space="preserve"><value>مقارنة التحالفات</value></data>
+  <data name="Alliances.SideA" xml:space="preserve"><value>التحالف الأول</value></data>
+  <data name="Alliances.SideB" xml:space="preserve"><value>التحالف الثاني</value></data>
+  <data name="Alliances.CompareHelp" xml:space="preserve"><value>رقم المملكة ثم نقطتان ثم الرمز. مثال: 1241:ABC.</value></data>
+  <data name="Alliances.CompareSubmit" xml:space="preserve"><value>قارن</value></data>
+  <data name="Alliances.CompareAgain" xml:space="preserve"><value>تعديل التحالفين</value></data>
+  <data name="Alliances.CompareWith" xml:space="preserve"><value>المقارنة مع تحالف آخر</value></data>
+  <data name="Alliances.TryAnother" xml:space="preserve"><value>جرّب تحالفًا آخر</value></data>
+  <data name="Alliances.Stats" xml:space="preserve"><value>إحصاءات التحالف</value></data>
+  <data name="Alliances.Leader" xml:space="preserve"><value>القائد</value></data>
+  <data name="Alliances.Members" xml:space="preserve"><value>الأعضاء</value></data>
+  <data name="Alliances.Roster" xml:space="preserve"><value>قائمة الأعضاء</value></data>
+  <data name="Alliances.Rank" xml:space="preserve"><value>الرتبة</value></data>
+  <data name="Alliances.NoRoster" xml:space="preserve"><value>لا توجد بيانات أعضاء لهذا التحالف.</value></data>
+  <data name="Alliances.Overview" xml:space="preserve"><value>نظرة عامة</value></data>
+  <data name="Alliances.Measure" xml:space="preserve"><value>المقياس</value></data>
+  <data name="Alliances.TotalPower" xml:space="preserve"><value>إجمالي القوة</value></data>
+  <data name="Alliances.AveragePower" xml:space="preserve"><value>متوسط القوة</value></data>
+  <data name="Alliances.MaxPower" xml:space="preserve"><value>أقوى عضو</value></data>
+  <data name="Alliances.TcLevels" xml:space="preserve"><value>مستويات مركز المدينة</value></data>
+  <data name="Alliances.PowerSpread" xml:space="preserve"><value>توزيع القوة</value></data>
+  <data name="Alliances.PowerSpreadHelp" xml:space="preserve"><value>الأعضاء مجمّعون حسب قوتهم كنسبة من قوة أقوى عضو في التحالف.</value></data>
+  <data name="Alliances.Band" xml:space="preserve"><value>نسبة قوة أقوى عضو</value></data>
+  <data name="Validation.AllianceLookup" xml:space="preserve"><value>أدخل رقم المملكة (أرقام فقط) ورمز التحالف بطول حتى 10 أحرف.</value></data>
+  <data name="Validation.AllianceCompare" xml:space="preserve"><value>اكتب كل تحالف بصيغة رقم المملكة ثم نقطتان ثم الرمز، مثال: 1241:ABC.</value></data>
 </root>

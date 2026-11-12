@@ -52,7 +52,18 @@
                     }
                 </span>
             }
-            else if (p.Alliance is null)
+            else if (p.Alliance is { } plain)
+            {
+                @* Without a kingdom there is no alliance page to link to: show the tag as text. *@
+                <span>
+                    <bdi dir="auto">[@plain.Tag]</bdi> @Html.GameName(plain.Name)
+                    @if (!string.IsNullOrEmpty(plain.RankLabel))
+                    {
+                        <span class="rank-tag" dir="ltr">@plain.RankLabel</span>
+                    }
+                </span>
+            }
+            else
             {
                 <span class="cell-mute">@L["Players.NoAlliance"]</span>
             }
