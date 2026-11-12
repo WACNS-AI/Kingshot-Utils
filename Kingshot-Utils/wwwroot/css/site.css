@@ -1665,6 +1665,63 @@ body {
   padding-block: 0;
 }
 
+/* Alliance roster: on phones Kills and Town Center fold into a second line under Power,
+   so the table fits without cutting a value; a sort row keeps them sortable. */
+.roster-sort {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 16px;
+  margin-block: -4px 6px;
+}
+
+.roster-sort-btn {
+  color: var(--ks-mute);
+  font-size: var(--ks-text-sm);
+  font-weight: 500;
+}
+
+.roster-sort-btn[aria-pressed="true"] {
+  color: var(--ks-ink);
+}
+
+.roster-sort-btn[data-dir="ascending"] .sort-up,
+.roster-sort-btn[data-dir="descending"] .sort-down {
+  opacity: 1;
+  stroke: var(--ks-action);
+}
+
+.roster-sort-btn[data-dir="ascending"] .sort-down,
+.roster-sort-btn[data-dir="descending"] .sort-up {
+  opacity: 0.2;
+}
+
+.roster-sub {
+  font-size: var(--ks-text-sm);
+  white-space: nowrap;
+}
+
+.roster-sub-item {
+  display: block;
+}
+
+@media (max-width: 575.98px) {
+  .roster-table .cell-wide {
+    display: none;
+  }
+
+  .roster-table tbody th {
+    min-inline-size: 0;
+  }
+}
+
+@media (min-width: 576px) {
+  .roster-sort,
+  .roster-sub {
+    display: none;
+  }
+}
+
 .sort-btn {
   display: inline-flex;
   align-items: center;

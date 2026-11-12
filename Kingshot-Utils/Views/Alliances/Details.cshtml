@@ -91,18 +91,32 @@
 else
 {
     <p class="meta sort-hint" id="roster-hint">@L["Players.SortHint"]</p>
+    @* On phones Kills and Town Center fold under Power; these buttons keep sorting by them. *@
+    <div class="roster-sort" role="group" aria-labelledby="roster-sort-label">
+        <span class="meta" id="roster-sort-label">@L["Alliances.SortBy"]</span>
+        @foreach (var (key, col) in new[] { ("Players.Kills", 3), ("Players.TownCenter", 4) })
+        {
+            <button type="button" class="sort-btn roster-sort-btn" data-sort-proxy="@col" aria-controls="roster-table" aria-pressed="false">
+                <span>@L[key]</span>
+                <svg class="sort-icon" viewBox="0 0 10 14" width="10" height="14" aria-hidden="true" focusable="false">
+                    <path class="sort-up" d="M1.5 5.5 5 2l3.5 3.5"/>
+                    <path class="sort-down" d="M1.5 8.5 5 12l3.5-3.5"/>
+                </svg>
+            </button>
+        }
+    </div>
     <div class="table-responsive panel panel--flush compare-wrap">
-        <table class="data-table compare-table" data-sortable aria-labelledby="roster-title" aria-describedby="roster-hint">
+        <table class="data-table compare-table roster-table" id="roster-table" data-sortable aria-labelledby="roster-title" aria-describedby="roster-hint">
             <thead>
             <tr>
-                @foreach (var (key, kind, num, sticky) in new (string, string, bool, bool)[]
+                @foreach (var (key, kind, num, sticky, wide) in new (string, string, bool, bool, bool)[]
                           {
-                              ("Players.Player", "text", false, true), ("Alliances.Rank", "num", false, false),
-                              ("Players.Power", "num", true, false), ("Players.Kills", "num", true, false),
-                              ("Players.TownCenter", "num", true, false),
+                              ("Players.Player", "text", false, true, false), ("Alliances.Rank", "num", false, false, false),
+                              ("Players.Power", "num", true, false, false), ("Players.Kills", "num", true, false, true),
+                              ("Players.TownCenter", "num", true, false, true),
                           })
                 {
-                    <th scope="col" class="@(num ? "cell-num" : null)@(sticky ? " cell-sticky" : null)" data-sort="@kind" aria-sort="none">
+                    <th scope="col" class="@(num ? "cell-num" : null)@(sticky ? " cell-sticky" : null)@(wide ? " cell-wide" : null)" data-sort="@kind" aria-sort="none">
                         <button type="button" class="sort-btn">
                             <span>@L[key]</span>
                             <svg class="sort-icon" viewBox="0 0 10 14" width="10" height="14" aria-hidden="true" focusable="false">
@@ -132,9 +146,15 @@ else
                             @Html.NotAvailable(mark: true)
                         }
                     </td>
-                    <td class="cell-num" data-value="@Inv(m.Power)">@Html.CompactNumber(m.Power, nullMark: true)</td>
-                    <td class="cell-num" data-value="@Inv(m.Kills)">@Html.CompactNumber(m.Kills, nullMark: true)</td>
-                    <td class="cell-num" data-value="@Inv(m.TownCenterLevel)">@Html.Number(m.TownCenterLevel, nullMark: true)</td>
+                    <td class="cell-num" data-value="@Inv(m.Power)">
+                        @Html.CompactNumber(m.Power, nullMark: true)
+                        <span class="cell-sub roster-sub" data-roster-sub>
+                            <span class="roster-sub-item">@L["Players.Kills"] @Html.CompactNumber(m.Kills, nullMark: true)</span>
+                            <span class="roster-sub-item">@L["Players.TownCenter"] @Html.Number(m.TownCenterLevel, nullMark: true)</span>
+                        </span>
+                    </td>
+                    <td class="cell-num cell-wide" data-value="@Inv(m.Kills)">@Html.CompactNumber(m.Kills, nullMark: true)</td>
+                    <td class="cell-num cell-wide" data-value="@Inv(m.TownCenterLevel)">@Html.Number(m.TownCenterLevel, nullMark: true)</td>
                 </tr>
             }
             </tbody>

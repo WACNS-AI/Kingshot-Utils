@@ -165,6 +165,7 @@
   <data name="Players.NotFoundIds" xml:space="preserve"><value>لا يوجد سجلّ لـ: {0}</value></data>
   <data name="Players.PendingIds" xml:space="preserve"><value>ما زال قيد الجلب: {0}. ستتحدّث الصفحة تلقائيًا.</value></data>
   <data name="Players.FailedIds" xml:space="preserve"><value>لم يردّ خادم اللعبة بشأن: {0}</value></data>
+  <data name="Alliances.SortBy" xml:space="preserve"><value>ترتيب حسب</value></data>
   <data name="Players.SortHint" xml:space="preserve"><value>اضغط على عنوان العمود للترتيب.</value></data>
   <data name="Players.Governor" xml:space="preserve"><value>الحاكم {0}</value></data>
   <data name="Players.Stats" xml:space="preserve"><value>إحصاءات اللاعب</value></data>

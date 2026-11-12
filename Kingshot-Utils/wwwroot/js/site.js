@@ -135,7 +135,37 @@
                     return dir === "ascending" ? c : -c;
                 });
                 rows.forEach(function (row) { body.appendChild(row); });
+                syncProxies(table);
             });
+        });
+    });
+
+    // --- Sort buttons outside a table: button[data-sort-proxy="<column index>"][aria-controls="<table id>"] --
+    // They press the column's own header button, for columns hidden on narrow screens.
+    function headerCell(table, proxy) {
+        var head = table && table.tHead && table.tHead.rows[0];
+        return head ? head.cells[parseInt(proxy.getAttribute("data-sort-proxy"), 10)] : null;
+    }
+
+    function syncProxies(table) {
+        if (!table.id) {
+            return;
+        }
+        document.querySelectorAll('button[data-sort-proxy][aria-controls="' + table.id + '"]').forEach(function (proxy) {
+            var th = headerCell(table, proxy);
+            var dir = th ? th.getAttribute("aria-sort") || "none" : "none";
+            proxy.setAttribute("aria-pressed", dir === "none" ? "false" : "true");
+            proxy.setAttribute("data-dir", dir);
+        });
+    }
+
+    document.querySelectorAll("button[data-sort-proxy][aria-controls]").forEach(function (proxy) {
+        proxy.addEventListener("click", function () {
+            var th = headerCell(document.getElementById(proxy.getAttribute("aria-controls")), proxy);
+            var button = th && th.querySelector("button");
+            if (button) {
+                button.click();
+            }
         });
     });
 })();

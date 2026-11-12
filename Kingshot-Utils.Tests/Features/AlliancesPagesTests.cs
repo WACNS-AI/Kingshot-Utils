@@ -94,7 +94,12 @@ public class AlliancesPagesTests
         Assert.Contains("KungfuQwerty", html);
         Assert.DoesNotContain("last_active", html);
         // Unknown kills in the roster are a short dash that still reads "Not available".
-        Assert.Matches("<td class=\"cell-num\" data-value=\"\"><span class=\"na na--mark\" title=\"Not available\"><span aria-hidden=\"true\">(—|&#x2014;)</span><span class=\"visually-hidden\">Not available</span></span></td>", html);
+        Assert.Matches("<td class=\"cell-num cell-wide\" data-value=\"\"><span class=\"na na--mark\" title=\"Not available\"><span aria-hidden=\"true\">(—|&#x2014;)</span><span class=\"visually-hidden\">Not available</span></span></td>", html);
+        // On phones Kills and Town Center ride as a second line under Power in the same row.
+        Assert.Matches(@"<td class=""cell-num"" data-value=""948555769"">\s*<data[^>]*>949M</data>\s*<span class=""cell-sub roster-sub"" data-roster-sub>\s*<span class=""roster-sub-item"">Kills <data class=""num"" title=""110,591,010"" value=""110591010"">111M</data></span>\s*<span class=""roster-sub-item"">Town Center <data class=""num"" value=""70"">70</data></span>", html);
+        Assert.Matches(@"<th scope=""col"" class=""cell-num cell-wide"" data-sort=""num""", html);
+        Assert.Contains("data-sort-proxy=\"3\" aria-controls=\"roster-table\"", html);
+        Assert.Contains("data-sort-proxy=\"4\" aria-controls=\"roster-table\"", html);
         // The stat cards above keep the words.
         Assert.DoesNotMatch("<td[^>]*><span class=\"na\">", html);
     }

@@ -165,6 +165,7 @@
   <data name="Players.NotFoundIds" xml:space="preserve"><value>No record for: {0}</value></data>
   <data name="Players.PendingIds" xml:space="preserve"><value>Still being fetched: {0}. The page will refresh by itself.</value></data>
   <data name="Players.FailedIds" xml:space="preserve"><value>The game server didn't answer for: {0}</value></data>
+  <data name="Alliances.SortBy" xml:space="preserve"><value>Sort by</value></data>
   <data name="Players.SortHint" xml:space="preserve"><value>Tap a column heading to sort.</value></data>
   <data name="Players.Governor" xml:space="preserve"><value>Governor {0}</value></data>
   <data name="Players.Stats" xml:space="preserve"><value>Player stats</value></data>
