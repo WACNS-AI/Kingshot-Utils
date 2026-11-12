@@ -16,7 +16,7 @@ public sealed record KingdomListVm(int Page, int Pages, int Count, IReadOnlyList
 public sealed record PowerConcentration(double Top1, double Top10, double Top20)
 {
     /// <summary>
-    /// Top-N power over <paramref name="totalPower"/> (the kingdom field <c>gov_power</c>). Scores are sorted here, so
+    /// Top-N power over <paramref name="totalPower"/> (the kingdom total power, API field <c>power</c>). Scores are sorted here, so
     /// the board order does not matter; a board shorter than N counts what it has. Null when the total is
     /// missing or not positive, or when there are no scores.
     /// </summary>
@@ -47,7 +47,7 @@ public sealed record KingdomDetailsVm
     public long? Active30d { get; init; }
     public long? AllianceCount { get; init; }
 
-    /// <summary>Sum of every governor power (API field gov_power); the denominator of <see cref="Concentration"/>.</summary>
+    /// <summary>Governor power total (API field gov_power, the top-100 personal_power board total); shown as a fact only.</summary>
     public long? GovPower { get; init; }
 
     public long? AlliancePower { get; init; }

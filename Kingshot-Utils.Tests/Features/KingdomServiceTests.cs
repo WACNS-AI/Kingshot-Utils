@@ -80,7 +80,7 @@ public class KingdomServiceTests
     }
 
     [Fact]
-    public async Task Get_asks_for_boards_and_computes_concentration_from_gov_power()
+    public async Task Get_asks_for_boards_and_computes_concentration_from_total_power()
     {
         var fake = new FakeMightPulseClient();
         var detail = Detail();
@@ -94,10 +94,13 @@ public class KingdomServiceTests
         Assert.Equal((1241, "personal_power", 100), Assert.Single(fake.RanksRequests));
         var k = r.Model!;
         Assert.Equal(1241, k.Kid);
-        Assert.Equal(detail.Kingdom!.GovPower, k.GovPower);
-        var rows = ranks.Boards![0].Rows!.OrderByDescending(x => x.Score).ToList();
-        Assert.Equal(rows[0].Score / (double)detail.Kingdom.GovPower!.Value, k.Concentration!.Top1, 10);
-        Assert.Equal(rows.Take(20).Sum(x => x.Score) / (double)detail.Kingdom.GovPower.Value, k.Concentration.Top20, 10);
+        Assert.Equal(112926057630, k.Power);
+        Assert.Equal(1032710717 / 112926057630d, k.Concentration!.Top1, 10);
+        Assert.Equal(6622837328 / 112926057630d, k.Concentration.Top10, 10);
+        Assert.Equal(0.9145, Math.Round(k.Concentration.Top1 * 100, 4));
+        Assert.Equal(5.8648, Math.Round(k.Concentration.Top10 * 100, 4));
+        Assert.Equal(9.8991, Math.Round(k.Concentration.Top20 * 100, 4));
+        Assert.Equal(11178666179 / 112926057630d, k.Concentration.Top20, 10);
         Assert.Equal(detail.Kingdom.BoardTotals!.Count, k.BoardTotals.Count);
     }
 
@@ -116,11 +119,11 @@ public class KingdomServiceTests
     }
 
     [Fact]
-    public async Task Get_hides_concentration_when_gov_power_is_missing()
+    public async Task Get_hides_concentration_when_total_power_is_missing()
     {
         var fake = new FakeMightPulseClient();
         var detail = Detail();
-        fake.Kingdom.Returns(detail with { Kingdom = detail.Kingdom! with { GovPower = null } });
+        fake.Kingdom.Returns(detail with { Kingdom = detail.Kingdom! with { Power = null } });
         fake.Ranks.Returns(Personal());
 
         var r = await Make(fake).GetAsync(1241, default);

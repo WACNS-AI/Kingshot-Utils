@@ -32,7 +32,7 @@ public sealed class KingdomService(IMightPulseClient client, IOptions<MightPulse
 
     /// <summary>
     /// The kingdom with its board totals, plus power concentration: the top 1/10/20 governors of the
-    /// <c>personal_power</c> board over the kingdom field <c>gov_power</c>. A failing ranks call only hides that block.
+    /// <c>personal_power</c> board over the kingdom total <c>power</c>. A failing ranks call only hides that block.
     /// </summary>
     public async Task<PageResult<KingdomDetailsVm>> GetAsync(int kid, CancellationToken ct)
     {
@@ -44,13 +44,13 @@ public sealed class KingdomService(IMightPulseClient client, IOptions<MightPulse
 
         var k = result.Value.Kingdom;
         PowerConcentration? concentration = null;
-        if (k.GovPower is > 0)
+        if (k.Power is > 0)
         {
             var ranks = await client.GetRanksAsync(kid, ConcentrationBoard, BoardLimit, ct: ct);
             if (ranks.Status == MightPulseStatus.Ok)
             {
                 var board = ranks.Value?.Board ?? ranks.Value?.Boards?.FirstOrDefault();
-                concentration = PowerConcentration.Compute(k.GovPower, board?.Rows?.Select(r => r.Score).ToList());
+                concentration = PowerConcentration.Compute(k.Power, board?.Rows?.Select(r => r.Score).ToList());
             }
         }
 

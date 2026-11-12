@@ -74,9 +74,9 @@
         <h2 id="concentration-title" class="section-head">@L["Kingdoms.Concentration"]</h2>
         <p class="meta concentration-help">
             @L["Kingdoms.ConcentrationHelp"]
-            @if (k.GovPower is not null)
+            @if (k.Power is not null)
             {
-                <span>@L["Kingdoms.GovPower"] @Html.CompactNumber(k.GovPower)</span>
+                <span>@L["Kingdoms.TotalPower"] @Html.CompactNumber(k.Power)</span>
             }
         </p>
         <div class="panel concentration">

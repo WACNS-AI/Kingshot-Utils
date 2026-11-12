@@ -283,7 +283,7 @@
   <data name="Kingdoms.PageOf" xml:space="preserve"><value>الصفحة {0} من {1}</value></data>
   <data name="Kingdoms.Stats" xml:space="preserve"><value>إحصاءات المملكة</value></data>
   <data name="Kingdoms.Concentration" xml:space="preserve"><value>تركّز القوة</value></data>
-  <data name="Kingdoms.ConcentrationHelp" xml:space="preserve"><value>حصة أقوى الحكام من إجمالي قوة الحكام في المملكة.</value></data>
+  <data name="Kingdoms.ConcentrationHelp" xml:space="preserve"><value>حصة أقوى الحكام من إجمالي قوة المملكة.</value></data>
   <data name="Kingdoms.Top1" xml:space="preserve"><value>أقوى حاكم</value></data>
   <data name="Kingdoms.Top10" xml:space="preserve"><value>أقوى 10 حكام</value></data>
   <data name="Kingdoms.Top20" xml:space="preserve"><value>أقوى 20 حاكمًا</value></data>
@@ -312,4 +312,5 @@
   <data name="Kingdoms.CapturedAt" xml:space="preserve"><value>وقت التقاط اللوحة</value></data>
   <data name="Kingdoms.NoRows" xml:space="preserve"><value>لا توجد إدخالات في هذه اللوحة.</value></data>
   <data name="Kingdoms.TryAnother" xml:space="preserve"><value>جرّب مملكة أخرى</value></data>
+  <data name="Kingdoms.TotalPower" xml:space="preserve"><value>إجمالي قوة المملكة</value></data>
 </root>

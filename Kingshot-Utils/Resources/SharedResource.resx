@@ -283,7 +283,7 @@
   <data name="Kingdoms.PageOf" xml:space="preserve"><value>Page {0} of {1}</value></data>
   <data name="Kingdoms.Stats" xml:space="preserve"><value>Kingdom stats</value></data>
   <data name="Kingdoms.Concentration" xml:space="preserve"><value>Power concentration</value></data>
-  <data name="Kingdoms.ConcentrationHelp" xml:space="preserve"><value>Share of the kingdom's total governor power held by its strongest governors.</value></data>
+  <data name="Kingdoms.ConcentrationHelp" xml:space="preserve"><value>Share of the kingdom's total power held by its strongest governors.</value></data>
   <data name="Kingdoms.Top1" xml:space="preserve"><value>Strongest governor</value></data>
   <data name="Kingdoms.Top10" xml:space="preserve"><value>Top 10 governors</value></data>
   <data name="Kingdoms.Top20" xml:space="preserve"><value>Top 20 governors</value></data>
@@ -312,4 +312,5 @@
   <data name="Kingdoms.CapturedAt" xml:space="preserve"><value>Board captured</value></data>
   <data name="Kingdoms.NoRows" xml:space="preserve"><value>This board has no entries.</value></data>
   <data name="Kingdoms.TryAnother" xml:space="preserve"><value>Try another kingdom</value></data>
+  <data name="Kingdoms.TotalPower" xml:space="preserve"><value>Kingdom total power</value></data>
 </root>
