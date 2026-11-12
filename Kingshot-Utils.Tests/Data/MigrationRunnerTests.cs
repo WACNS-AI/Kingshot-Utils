@@ -8,7 +8,7 @@ namespace Kingshot_Utils.Tests.Data;
 public class MigrationRunnerTests
 {
     [Fact]
-    public async Task Applies_initial_migration_once_and_is_idempotent()
+    public async Task Applies_migrations_in_order_once_and_is_idempotent()
     {
         using var f = new SiteFactory();
         var db = f.Services.GetRequiredService<IMySqlDb>();
@@ -16,11 +16,12 @@ public class MigrationRunnerTests
         // The app already migrated at startup; start from a clean database to observe the runner itself.
         await db.ExecuteAsync("DROP TABLE site_settings");
         await db.ExecuteAsync("DROP TABLE admin_credentials");
+        await db.ExecuteAsync("DROP TABLE data_protection_keys");
         await db.ExecuteAsync("DROP TABLE schema_migrations");
 
         var runner = new MigrationRunner(db, NullLogger<MigrationRunner>.Instance);
 
-        Assert.Equal(["0001_initial"], await runner.ApplyPendingAsync(CancellationToken.None));
+        Assert.Equal(["0001_initial", "0002_data_protection_keys"], await runner.ApplyPendingAsync(CancellationToken.None));
         Assert.Empty(await runner.ApplyPendingAsync(CancellationToken.None));
 
         var tables = await db.QueryAsync<string>("SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE()");

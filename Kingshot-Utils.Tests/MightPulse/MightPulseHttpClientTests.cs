@@ -75,6 +75,20 @@ public class MightPulseHttpClientTests
         Assert.Equal("lookup_failed", r.ErrorCode);
     }
 
+    [Theory]
+    [InlineData(HttpStatusCode.ServiceUnavailable, "error")]
+    [InlineData(HttpStatusCode.InternalServerError, "error")]
+    [InlineData(HttpStatusCode.OK, "code")]
+    [InlineData(HttpStatusCode.NotFound, "code")]
+    public async Task Scores_unavailable_maps_to_NotFound_for_any_status(HttpStatusCode code, string field)
+    {
+        var (c, h) = Create();
+        h.Enqueue(code, $"{{\"ok\":false,\"{field}\":\"scores_unavailable\"}}");
+        var r = await c.GetKvkScoresAsync(1);
+        Assert.Equal(MightPulseStatus.NotFound, r.Status);
+        Assert.Equal("scores_unavailable", r.ErrorCode);
+    }
+
     [Fact]
     public async Task Plain_503_is_Unavailable()
     {

@@ -64,13 +64,30 @@
     });
 
     // --- <meta name="retry-after" content="N"> -> reload after N seconds ----------
+    // At most MAX_AUTO_RELOADS automatic reloads per URL (counted in sessionStorage); after that the page keeps
+    // its message and waits for the reader. A page without the meta (data arrived) resets the count for its URL.
+    var MAX_AUTO_RELOADS = 12;
+    var reloadKey = "ks-auto-reload:" + window.location.pathname + window.location.search;
     var retry = document.querySelector('meta[name="retry-after"]');
     if (retry) {
         var seconds = parseInt(retry.getAttribute("content"), 10);
-        if (!isNaN(seconds)) {
+        var reloads = 0;
+        try {
+            reloads = parseInt(window.sessionStorage.getItem(reloadKey), 10) || 0;
+        } catch (e) { /* storage blocked: no count */ }
+        if (!isNaN(seconds) && reloads < MAX_AUTO_RELOADS) {
             seconds = Math.min(Math.max(seconds, 1), 300);
-            setTimeout(function () { window.location.reload(); }, seconds * 1000);
+            setTimeout(function () {
+                try {
+                    window.sessionStorage.setItem(reloadKey, String(reloads + 1));
+                } catch (e) { /* storage blocked */ }
+                window.location.reload();
+            }, seconds * 1000);
         }
+    } else {
+        try {
+            window.sessionStorage.removeItem(reloadKey);
+        } catch (e) { /* storage blocked */ }
     }
 
     // --- Selects that submit their form on change (language switch) --------------

@@ -101,7 +101,7 @@ public class KingdomServiceTests
         Assert.Equal(5.8648, Math.Round(k.Concentration.Top10 * 100, 4));
         Assert.Equal(9.8991, Math.Round(k.Concentration.Top20 * 100, 4));
         Assert.Equal(11178666179 / 112926057630d, k.Concentration.Top20, 10);
-        Assert.Equal(detail.Kingdom.BoardTotals!.Count, k.BoardTotals.Count);
+        Assert.Equal(detail.Kingdom!.BoardTotals!.Count, k.BoardTotals.Count);
     }
 
     [Fact]

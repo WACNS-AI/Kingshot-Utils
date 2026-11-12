@@ -62,13 +62,15 @@ public sealed class SiteFactory : WebApplicationFactory<Program>
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.ConfigureAppConfiguration((_, cfg) => cfg.AddInMemoryCollection(new Dictionary<string, string?>
+        var config = new Dictionary<string, string?>
         {
             ["ConnectionStrings:Default"] = _defaultConnectionString,
             ["ConnectionStrings:ReadOnly"] = null,
             ["MightPulse:ApiKey"] = "test-key",
             ["Admin:InitialPassword"] = "owner-pass",
-        }.Concat(_extraConfig)));
+        };
+        foreach (var (key, value) in _extraConfig) config[key] = value; // WithConfig overrides the defaults
+        builder.ConfigureAppConfiguration((_, cfg) => cfg.AddInMemoryCollection(config));
         builder.ConfigureTestServices(services => _configureTestServices?.Invoke(services));
     }
 

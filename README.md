@@ -22,7 +22,7 @@ The key is sent as a bearer token and is never rendered, logged or stored in the
 | `ConnectionStrings__Default` | yes | MySQL connection string (utf8mb4). |
 | `ConnectionStrings__ReadOnly` | no | Optional read-only connection used for reads. |
 | `MightPulse__ApiKey` | yes, for live data | Your MightPulse key. |
-| `Admin__InitialPassword` | yes | Owner password for `/admin` until you change it there. Once you set one in the admin page, the stored hash takes over. |
+| `Admin__InitialPassword` | yes | Owner password for `/admin` until you change it there. Once you set one in the admin page, the stored hash takes over. At least 10 characters and not a `change-me…` placeholder: outside Development the app refuses to start otherwise (Development only logs a warning). |
 | `ForwardedHeaders__KnownProxies__0`, `ForwardedHeaders__KnownNetworks__0` | behind a proxy | See [Reverse proxy](#reverse-proxy). |
 
 Pending SQL migrations are applied automatically at startup.
@@ -62,11 +62,11 @@ dotnet test
 With the bundled MySQL:
 
 ```sh
-cp .env.example .env     # then edit .env: passwords, MIGHTPULSE_API_KEY
+cp .env.example .env     # then edit .env: set all three passwords (left empty on purpose), MIGHTPULSE_API_KEY
 docker compose up -d
 ```
 
-The site is on <http://localhost:8080>. Data lives in the named volume `kingshot-mysql`. The `app` service waits for the
+Compose stops with "set in .env" while any of the passwords is empty. The site is on <http://localhost:8080>. Data lives in the named volume `kingshot-mysql`. The `app` service waits for the
 `db` healthcheck before starting.
 
 Against an existing MySQL server:

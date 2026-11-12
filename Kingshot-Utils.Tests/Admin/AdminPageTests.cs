@@ -102,6 +102,67 @@ public class AdminPageTests
         Assert.Equal("Kingshot Utils", (await Settings(f)).SiteName);
     }
 
+    [Theory]
+    [InlineData(true, "mighty", "Mighty")]
+    [InlineData(false, "free", "Free")]
+    [InlineData(null, "unknown", "Not available")]
+    public async Task Status_shows_the_key_tier(bool? mighty, string tier, string text)
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Usage.Returns(new UsageDto { Ok = true, Mighty = mighty });
+        using var f = FactoryWith(fake);
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var html = await (await owner.GetAsync("/admin?tab=status")).Content.ReadAsStringAsync();
+
+        Assert.Matches($"data-key-tier=\"{tier}\"[^>]*>{text}<", html);
+    }
+
+    [Theory]
+    [InlineData("42", "ABCDEFGHIJK", "HomeTagTooLong")]
+    [InlineData("1000000", "ABC", "HomeKingdomRange")]
+    [InlineData("0", "ABC", "HomeKingdomRange")]
+    public async Task Saving_an_out_of_range_home_alliance_is_rejected(string kid, string tag, string error)
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Alliance.Returns(new AllianceDto());
+        using var f = FactoryWith(fake);
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var res = await owner.PostFormAsync("/admin", "/admin/settings", Form(new() { ["HomeKingdomId"] = kid, ["HomeAllianceTag"] = tag }));
+
+        Assert.Contains($"data-admin-error=\"{error}\"", await res.Content.ReadAsStringAsync());
+        Assert.Null((await Settings(f)).HomeKingdomId);
+        Assert.Equal(0, fake.Alliance.Calls);
+    }
+
+    [Fact]
+    public async Task Saving_the_longest_valid_home_alliance_persists()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Alliance.Returns(new AllianceDto());
+        using var f = FactoryWith(fake);
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var res = await owner.PostFormAsync("/admin", "/admin/settings", Form(new() { ["HomeKingdomId"] = "999999", ["HomeAllianceTag"] = "ABCDEFGHIJ" }));
+
+        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
+        Assert.Equal(999999, (await Settings(f)).HomeKingdomId);
+        Assert.Equal("ABCDEFGHIJ", (await Settings(f)).HomeAllianceTag);
+    }
+
+    [Fact]
+    public async Task Home_fields_carry_the_input_limits()
+    {
+        using var f = FactoryWith(new FakeMightPulseClient());
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var html = await (await owner.GetAsync("/admin")).Content.ReadAsStringAsync();
+
+        Assert.Matches("id=\"HomeAllianceTag\"[^>]*maxlength=\"10\"", html);
+        Assert.Matches("id=\"HomeKingdomId\"[^>]*max=\"999999\"", html);
+    }
+
     [Fact]
     public async Task Status_never_contains_full_api_key()
     {

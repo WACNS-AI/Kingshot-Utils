@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.WebEncoders;
 using Kingshot_Utils.Settings;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.AspNetCore.Diagnostics;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,6 +25,8 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddSingleton(sp => DbOptions.FromConfiguration(sp.GetRequiredService<IConfiguration>()));
 builder.Services.AddSingleton<IMySqlDb>(sp => new MySqlDb(sp.GetRequiredService<DbOptions>()));
 builder.Services.AddSingleton<MigrationRunner>();
+// Keys in MySQL (migration 0002), so restarts don't sign the owner out or break antiforgery tokens.
+builder.Services.AddMySqlDataProtection();
 builder.Services.AddSingleton<IDomainEventPublisher, InProcessDomainEventPublisher>();
 builder.Services.AddSingleton<IAuthorizationHandler, SiteAccessHandler>();
 builder.Services.AddAuthorization(o =>
@@ -63,6 +66,10 @@ builder.Services.AddSiteForwardedHeaders(builder.Configuration);
 
 var app = builder.Build();
 
+// Before anything touches the database: refuse to run outside Development with a weak or example owner password.
+AdminPasswordGuard.Check(app.Configuration["Admin:InitialPassword"], app.Environment.IsDevelopment(),
+    app.Services.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(AdminPasswordGuard)));
+
 await app.Services.GetRequiredService<MigrationRunner>().ApplyPendingAsync(app.Lifetime.ApplicationStopping);
 
 // Configure the HTTP request pipeline.
@@ -76,6 +83,15 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+// Bodiless 4xx/5xx (unmatched routes, the live-API rate limit) become localized pages in the site layout.
+app.UseStatusCodePagesWithReExecute("/status/{0}");
+app.Use((context, next) =>
+{
+    // A missing script, stylesheet or font stays a bare 404 rather than an HTML page.
+    if (Path.HasExtension(context.Request.Path.Value) && context.Features.Get<IStatusCodePagesFeature>() is { } pages)
+        pages.Enabled = false;
+    return next(context);
+});
 app.UseMiddleware<SiteRequestLocalizationMiddleware>();
 app.UseRouting();
 

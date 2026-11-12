@@ -13,6 +13,7 @@ public sealed class MightPulseHttpClient : IMightPulseClient
 {
     public const string UserAgent = "KingshotUtils/1.0 (+self-hosted)";
     public const int MaxBatchIds = 50;
+    public const string ScoresUnavailable = "scores_unavailable";
 
     private readonly HttpClient _http;
     private readonly MightPulseOptions _options;
@@ -128,6 +129,11 @@ public sealed class MightPulseHttpClient : IMightPulseClient
                 TimeSpan? retryAfter = HeaderRetryAfter(resp);
                 if (retryAfter is null && Num(root, "retry_after") is { } secs) retryAfter = ClampRetryAfter(TimeSpan.FromSeconds(Math.Clamp(double.IsNaN(secs) ? 0 : secs, 0, MaxRetryAfter.TotalSeconds)));
                 else if (retryAfter is { } ra) retryAfter = ClampRetryAfter(ra);
+
+                // KvK scores not published yet: an expected "no data", whatever the status code, so it can never
+                // count as an API failure (and trip the breaker).
+                if (errorCode == ScoresUnavailable)
+                    return new MightPulseResult<T>(MightPulseStatus.NotFound, RetryAfter: retryAfter, ErrorCode: errorCode);
 
                 if (code == 200)
                 {

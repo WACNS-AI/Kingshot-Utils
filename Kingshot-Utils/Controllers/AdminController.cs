@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Kingshot_Utils.Admin;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Features.Admin;
+using Kingshot_Utils.Features.Input;
 using Kingshot_Utils.Localization;
 using Kingshot_Utils.Models;
 using Kingshot_Utils.MightPulse;
@@ -72,10 +73,13 @@ public sealed class AdminController(
 
         var tag = string.IsNullOrWhiteSpace(form.HomeAllianceTag) ? null : form.HomeAllianceTag.Trim();
         var kid = form.HomeKingdomId;
-        if (kid is <= 0 || tag is { Length: > 12 } || (kid is null) != (tag is null)) errors.Add("HomeAllianceIncomplete");
+        if (kid is { } homeKid && !IdParsing.IsValidKingdomId(homeKid)) errors.Add("HomeKingdomRange");
+        else if (tag is { Length: > IdParsing.AllianceTagMaxLength }) errors.Add("HomeTagTooLong");
+        else if ((kid is null) != (tag is null)) errors.Add("HomeAllianceIncomplete");
 
         if (form.InteractiveDailyReserve is not (>= 0 and <= 10000)) errors.Add("ReserveRange");
-        if (form.PerIpPermitsPerMinute is not (>= 1 and <= 600)) errors.Add("PermitsRange");
+        if (form.PerIpPermitsPerMinute is not (>= SiteSettings.MinPerIpPermitsPerMinute and <= SiteSettings.MaxPerIpPermitsPerMinute))
+            errors.Add("PermitsRange");
 
         var cultures = (form.EnabledCultures ?? "")
             .Split(CultureSeparators, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)

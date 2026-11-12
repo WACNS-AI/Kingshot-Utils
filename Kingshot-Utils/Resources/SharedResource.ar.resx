@@ -71,6 +71,8 @@
   <data name="Admin.Error.SiteName" xml:space="preserve"><value>أدخل اسمًا للموقع لا يزيد على 60 حرفًا.</value></data>
   <data name="Admin.Error.BannerTooLong" xml:space="preserve"><value>نص الشريط طويل جدًا. اجعله أقل من 280 حرفًا.</value></data>
   <data name="Admin.Error.HomeAllianceIncomplete" xml:space="preserve"><value>أدخل رقم المملكة ووسم التحالف معًا، أو اتركهما فارغين.</value></data>
+  <data name="Admin.Error.HomeKingdomRange" xml:space="preserve"><value>يجب أن يكون رقم المملكة عددًا صحيحًا من 1 إلى 999999.</value></data>
+  <data name="Admin.Error.HomeTagTooLong" xml:space="preserve"><value>وسم التحالف طويل جدًا. استخدم 10 أحرف على الأكثر.</value></data>
   <data name="Admin.Error.ReserveRange" xml:space="preserve"><value>يجب أن يكون الاحتياطي اليومي عددًا صحيحًا من 0 إلى 10,000.</value></data>
   <data name="Admin.Error.PermitsRange" xml:space="preserve"><value>يجب أن يكون عدد الطلبات في الدقيقة عددًا صحيحًا من 1 إلى 600.</value></data>
   <data name="Admin.Error.InvalidCulture" xml:space="preserve"><value>أحد رموز اللغات غير صالح. استخدم رموزًا مثل en أو ar مفصولة بفواصل.</value></data>
@@ -405,4 +407,12 @@
   <data name="Event.swordland-showdown" xml:space="preserve"><value>مواجهة أرض السيوف</value></data>
   <data name="Event.swordland-summit-league" xml:space="preserve"><value>دوري قمة أرض السيوف</value></data>
   <data name="Event.theater-shop" xml:space="preserve"><value>متجر المسرح</value></data>
+  <data name="Status.NotFound.Title" xml:space="preserve"><value>الصفحة غير موجودة</value></data>
+  <data name="Status.NotFound.Body" xml:space="preserve"><value>لا توجد صفحة على هذا العنوان. ربما كُتب الرابط بشكل خاطئ أو أصبح قديمًا.</value></data>
+  <data name="Status.NotFound.Home" xml:space="preserve"><value>الذهاب إلى الصفحة الرئيسية</value></data>
+  <data name="Status.TooMany.Title" xml:space="preserve"><value>طلبات كثيرة جدًا</value></data>
+  <data name="Status.TooMany.Reload" xml:space="preserve"><value>ستُعاد تحميل هذه الصفحة تلقائيًا عندما يمكنك المتابعة.</value></data>
+  <data name="Admin.Status.KeyTier" xml:space="preserve"><value>فئة المفتاح</value></data>
+  <data name="Admin.Status.TierMighty" xml:space="preserve"><value>Mighty</value></data>
+  <data name="Admin.Status.TierFree" xml:space="preserve"><value>مجانية</value></data>
 </root>

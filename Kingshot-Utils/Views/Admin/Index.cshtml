@@ -1,4 +1,5 @@
 @using System.Globalization
+@using Kingshot_Utils.Features.Input
 @using Kingshot_Utils.MightPulse
 @using Kingshot_Utils.Models
 @model AdminPageModel
@@ -68,11 +69,11 @@
                     <div>
                         <label class="form-label" for="HomeKingdomId">@L["Admin.Settings.HomeKingdom"]</label>
                         <input class="form-control num" id="HomeKingdomId" name="HomeKingdomId" type="number" inputmode="numeric"
-                               min="1" step="1" value="@form.HomeKingdomId" />
+                               min="1" max="@IdParsing.KingdomIdMaxValue.ToString(CultureInfo.InvariantCulture)" step="1" value="@form.HomeKingdomId" />
                     </div>
                     <div>
                         <label class="form-label" for="HomeAllianceTag">@L["Admin.Settings.HomeTag"]</label>
-                        <input class="form-control" id="HomeAllianceTag" name="HomeAllianceTag" type="text" maxlength="12"
+                        <input class="form-control" id="HomeAllianceTag" name="HomeAllianceTag" type="text" maxlength="@IdParsing.AllianceTagMaxLength.ToString(CultureInfo.InvariantCulture)"
                                dir="auto" autocapitalize="characters" autocomplete="off" value="@form.HomeAllianceTag" />
                     </div>
                 </div>
@@ -219,6 +220,24 @@
                     else
                     {
                         <span class="admin-state admin-state--bad">@L["Admin.Status.KeyMissing"]</span>
+                    }
+                </dd>
+            </div>
+
+            <div class="admin-status-item">
+                <dt>@L["Admin.Status.KeyTier"]</dt>
+                <dd>
+                    @switch (status.Usage?.Mighty)
+                    {
+                        case true:
+                            <span class="admin-state admin-state--ok" data-key-tier="mighty">@L["Admin.Status.TierMighty"]</span>
+                            break;
+                        case false:
+                            <span class="admin-state" data-key-tier="free">@L["Admin.Status.TierFree"]</span>
+                            break;
+                        default:
+                            <span class="meta" data-key-tier="unknown">@L["NotAvailable"]</span>
+                            break;
                     }
                 </dd>
             </div>

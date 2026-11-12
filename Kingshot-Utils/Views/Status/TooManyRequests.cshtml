@@ -1,0 +1,15 @@
+@using System.Globalization
+@using Kingshot_Utils.MightPulse
+@{
+    ViewData["Title"] = L["Status.TooMany.Title"].Value;
+    var retry = int.TryParse(Context.Response.Headers.RetryAfter.ToString(), NumberStyles.None, CultureInfo.InvariantCulture, out var s) ? s : 60;
+}
+@section Head {
+    <meta name="retry-after" content="@retry.ToString(CultureInfo.InvariantCulture)" />
+}
+
+<div data-status-page="429">
+    <h1 class="page-title">@L["Status.TooMany.Title"]</h1>
+    <partial name="_ApiProblem" model="MightPulseStatus.QuotaExhausted" />
+    <p class="meta">@L["Status.TooMany.Reload"]</p>
+</div>

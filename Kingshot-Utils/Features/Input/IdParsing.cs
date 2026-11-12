@@ -12,6 +12,7 @@ public static class IdParsing
     public const int GovernorIdMinDigits = 5;
     public const int GovernorIdMaxDigits = 12;
     public const int KingdomIdMaxDigits = 6;
+    public const int KingdomIdMaxValue = 999_999; // the largest KingdomIdMaxDigits-digit number
     public const int AllianceTagMaxLength = 10;
     public const int MaxCompareIds = 50;
 
@@ -43,6 +44,9 @@ public static class IdParsing
         kid = value;
         return true;
     }
+
+    /// <summary>The range <see cref="TryParseKingdomId"/> accepts: above zero and at most six digits.</summary>
+    public static bool IsValidKingdomId(int kid) => kid is > 0 and <= KingdomIdMaxValue;
 
     /// <summary>Trims; 1–10 characters; case is kept because tags are case-sensitive in the game.</summary>
     public static bool TryParseAllianceTag(string? input, out string tag)

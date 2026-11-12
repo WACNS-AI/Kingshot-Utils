@@ -203,7 +203,7 @@ public class ResilientMightPulseClientTests
     }
 
     [Fact]
-    public async Task NotFound_is_not_cached_and_counts_as_breaker_success()
+    public async Task NotFound_counts_as_breaker_success()
     {
         _inner.Player.Result = new(MightPulseStatus.Unavailable);
         for (var i = 0; i < 4; i++) await _client.GetPlayerAsync("x");
@@ -212,11 +212,57 @@ public class ResilientMightPulseClientTests
         var b = await _client.GetPlayerAsync("1");
         Assert.Equal(MightPulseStatus.NotFound, a.Status);
         Assert.Equal(MightPulseStatus.NotFound, b.Status);
-        Assert.Equal(6, _inner.Player.Calls);
+        Assert.Equal(5, _inner.Player.Calls); // the second NotFound came from the negative cache
         // The NotFound reset the failure streak, so one more failure does not open it.
         _inner.Player.Result = new(MightPulseStatus.Unavailable);
         await _client.GetPlayerAsync("1");
         Assert.False(_breaker.IsOpen);
+    }
+
+    [Fact]
+    public async Task NotFound_is_negatively_cached_for_five_minutes()
+    {
+        _inner.KvkScores.Result = new(MightPulseStatus.NotFound, ErrorCode: "scores_unavailable");
+        var a = await _client.GetKvkScoresAsync(7);
+        _time.Advance(TimeSpan.FromMinutes(4));
+        var b = await _client.GetKvkScoresAsync(7);
+        Assert.Equal(MightPulseStatus.NotFound, a.Status);
+        Assert.Equal(MightPulseStatus.NotFound, b.Status);
+        Assert.Equal(1, _inner.KvkScores.Calls);
+
+        _time.Advance(TimeSpan.FromMinutes(1) + TimeSpan.FromSeconds(1));
+        await _client.GetKvkScoresAsync(7);
+        Assert.Equal(2, _inner.KvkScores.Calls);
+    }
+
+    [Fact]
+    public async Task Negative_cache_is_per_key_and_cleared_by_a_later_success()
+    {
+        _inner.Player.Enqueue(new(MightPulseStatus.NotFound));
+        await _client.GetPlayerAsync("1");
+        _inner.Player.Result = Ok();
+        Assert.True((await _client.GetPlayerAsync("2")).IsOk); // other key: not affected
+        Assert.Equal(2, _inner.Player.Calls);
+
+        _time.Advance(TimeSpan.FromMinutes(6));
+        Assert.True((await _client.GetPlayerAsync("1")).IsOk);  // negative entry expired, now found
+        _time.Advance(TimeSpan.FromMinutes(1));
+        Assert.True((await _client.GetPlayerAsync("1")).IsOk);  // served from the positive cache
+        Assert.Equal(3, _inner.Player.Calls);
+    }
+
+    [Fact]
+    public async Task Scores_unavailable_on_5xx_is_NotFound_and_never_opens_the_breaker()
+    {
+        var handler = new FakeHttpHandler();
+        using var sp = BuildProvider(handler, _time);
+        for (var i = 0; i < 6; i++)
+        {
+            handler.Enqueue(HttpStatusCode.ServiceUnavailable, "{\"ok\":false,\"error\":\"scores_unavailable\"}");
+            var r = await sp.GetRequiredService<IMightPulseClient>().GetKvkScoresAsync(100 + i);
+            Assert.Equal(MightPulseStatus.NotFound, r.Status);
+        }
+        Assert.False(sp.GetRequiredService<CircuitBreaker>().IsOpen);
     }
 
     [Fact]

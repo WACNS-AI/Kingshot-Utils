@@ -23,6 +23,14 @@ public sealed class ResilientMightPulseClient(
     public static readonly TimeSpan KvkScoresTtl = TimeSpan.FromMinutes(5);
     public static readonly TimeSpan DefaultBlock = TimeSpan.FromSeconds(60);
 
+    /// <summary>
+    /// How long a NotFound (unknown player, unpublished KvK scores) is remembered, so repeated views and the
+    /// compare retry loop do not spend a live call each. A later success for the key replaces it.
+    /// </summary>
+    public static readonly TimeSpan NegativeTtl = TimeSpan.FromMinutes(5);
+
+    private static string NegativeKey(string key) => "notfound|" + key;
+
     public Task<MightPulseResult<PlayerDto>> GetPlayerAsync(string id, PlayerIncludes include = PlayerIncludes.Base,
         PlayerIdType idType = PlayerIdType.GovernorId, CallPriority priority = CallPriority.Interactive, CancellationToken ct = default) =>
         Run($"player|{id}|{(int)include}|{idType}", PlayerTtl, priority, ct, () => inner.GetPlayerAsync(id, include, idType, priority, ct));
@@ -81,6 +89,7 @@ public sealed class ResilientMightPulseClient(
     {
         var cached = ttl is null ? null : cache.Get<T>(key);
         if (cached is { } hit && ttl is { } fresh && hit.Age <= fresh) return hit.Result;
+        if (ttl is not null && cache.Get<T>(NegativeKey(key)) is { } miss && miss.Age <= NegativeTtl) return miss.Result;
 
         MightPulseResult<T> StaleOr(MightPulseResult<T> fallback) =>
             cached is { } c ? c.Result with { IsStale = true, AgeSeconds = (int)Math.Min(c.Age.TotalSeconds, int.MaxValue) } : fallback;
@@ -115,6 +124,10 @@ public sealed class ResilientMightPulseClient(
         {
             case MightPulseStatus.Ok when ttl is not null && result.Value is not null:
                 cache.Set(key, result);
+                cache.Remove(NegativeKey(key));
+                return result;
+            case MightPulseStatus.NotFound when ttl is not null:
+                cache.Set(NegativeKey(key), result);
                 return result;
             case MightPulseStatus.QuotaExhausted:
                 governor.Block(result.RetryAfter ?? DefaultBlock);
