@@ -1,0 +1,183 @@
+using System.Net.Http.Headers;
+using System.Text.Json;
+using Kingshot_Utils.MightPulse.Dtos;
+using Microsoft.Extensions.Options;
+
+namespace Kingshot_Utils.MightPulse;
+
+/// <summary>
+/// Raw MightPulse API client: one HTTP call per method, no caching or queueing. Request headers (and so the
+/// API key) are never logged.
+/// </summary>
+public sealed class MightPulseHttpClient : IMightPulseClient
+{
+    public const string UserAgent = "KingshotUtils/1.0 (+self-hosted)";
+    public const int MaxBatchIds = 50;
+
+    private readonly HttpClient _http;
+    private readonly MightPulseOptions _options;
+
+    public event Action<RateLimitSnapshot>? RateLimitObserved;
+
+    public MightPulseHttpClient(HttpClient http, IOptions<MightPulseOptions> options)
+    {
+        _http = http;
+        _options = options.Value;
+    }
+
+    public Task<MightPulseResult<PlayerDto>> GetPlayerAsync(string id, PlayerIncludes include = PlayerIncludes.Base,
+        PlayerIdType idType = PlayerIdType.GovernorId, CallPriority priority = CallPriority.Interactive, CancellationToken ct = default)
+    {
+        var path = $"/players/{Esc(id)}?include={include.ToQueryValue()}";
+        if (idType != PlayerIdType.GovernorId) path += $"&id_type={idType.ToQueryValue()}";
+        return GetAsync<PlayerDto>(path, ct);
+    }
+
+    public Task<MightPulseResult<PlayersBatchDto>> GetPlayersAsync(IReadOnlyList<string> ids, PlayerIncludes include = PlayerIncludes.Base,
+        CallPriority priority = CallPriority.Interactive, CancellationToken ct = default)
+    {
+        if (ids.Count > MaxBatchIds)
+            throw new ArgumentException($"At most {MaxBatchIds} ids per request.", nameof(ids));
+        var joined = string.Join(',', ids.Select(Esc));
+        return GetAsync<PlayersBatchDto>($"/players?ids={joined}&include={include.ToQueryValue()}", ct);
+    }
+
+    public Task<MightPulseResult<AllianceDto>> GetAllianceAsync(int kid, string tag,
+        AllianceIncludes include = AllianceIncludes.Info | AllianceIncludes.Roster,
+        CallPriority priority = CallPriority.Interactive, CancellationToken ct = default) =>
+        GetAsync<AllianceDto>($"/alliances/{kid}/{Esc(tag)}?include={include.ToQueryValue()}", ct);
+
+    public Task<MightPulseResult<KingdomPage>> GetKingdomsAsync(int page = 1, int size = 24,
+        CallPriority priority = CallPriority.Interactive, CancellationToken ct = default) =>
+        GetAsync<KingdomPage>($"/kingdoms?page={page}&size={size}", ct);
+
+    public Task<MightPulseResult<KingdomDetailDto>> GetKingdomAsync(int kid, bool includeBoards = false,
+        CallPriority priority = CallPriority.Interactive, CancellationToken ct = default) =>
+        GetAsync<KingdomDetailDto>($"/kingdoms/{kid}" + (includeBoards ? "?include=boards" : ""), ct);
+
+    public Task<MightPulseResult<RanksDto>> GetRanksAsync(int kid, string board, int limit = 100,
+        CallPriority priority = CallPriority.Interactive, CancellationToken ct = default) =>
+        GetAsync<RanksDto>($"/kingdoms/{kid}/ranks?board={Esc(board)}&limit={limit}", ct);
+
+    public Task<MightPulseResult<KingdomEventsDto>> GetEventsAsync(int kid,
+        CallPriority priority = CallPriority.Interactive, CancellationToken ct = default) =>
+        GetAsync<KingdomEventsDto>($"/kingdoms/{kid}/events", ct);
+
+    public Task<MightPulseResult<KvkDto>> GetKvkAsync(int kid,
+        CallPriority priority = CallPriority.Interactive, CancellationToken ct = default) =>
+        GetAsync<KvkDto>($"/kingdoms/{kid}/kvk", ct);
+
+    public Task<MightPulseResult<KvkScoresDto>> GetKvkScoresAsync(int kid,
+        CallPriority priority = CallPriority.Interactive, CancellationToken ct = default) =>
+        GetAsync<KvkScoresDto>($"/kingdoms/{kid}/kvk/scores", ct);
+
+    public Task<MightPulseResult<KvkMatchupsDto>> GetKvkMatchupsAsync(
+        CallPriority priority = CallPriority.Interactive, CancellationToken ct = default) =>
+        GetAsync<KvkMatchupsDto>("/kvk/matchups", ct);
+
+    public Task<MightPulseResult<UsageDto>> GetUsageAsync(CancellationToken ct = default) =>
+        GetAsync<UsageDto>("/usage", ct);
+
+    private static string Esc(string s) => Uri.EscapeDataString(s);
+
+    private async Task<MightPulseResult<T>> GetAsync<T>(string pathAndQuery, CancellationToken ct)
+    {
+        using var req = new HttpRequestMessage(HttpMethod.Get, _options.BaseUrl.TrimEnd('/') + pathAndQuery);
+        req.Headers.TryAddWithoutValidation("User-Agent", UserAgent);
+        req.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+        if (!string.IsNullOrEmpty(_options.ApiKey))
+            req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _options.ApiKey);
+
+        HttpResponseMessage resp;
+        string body;
+        try
+        {
+            resp = await _http.SendAsync(req, ct).ConfigureAwait(false);
+            body = await resp.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            return new MightPulseResult<T>(MightPulseStatus.Unavailable, ErrorCode: "timeout");
+        }
+        catch (HttpRequestException)
+        {
+            return new MightPulseResult<T>(MightPulseStatus.Unavailable, ErrorCode: "network");
+        }
+
+        using (resp)
+        {
+            if (RateLimitSnapshot.FromHeaders(resp.Headers) is { } snap)
+                RateLimitObserved?.Invoke(snap);
+
+            JsonDocument? doc = null;
+            JsonElement? root = null;
+            try
+            {
+                if (!string.IsNullOrWhiteSpace(body))
+                {
+                    doc = JsonDocument.Parse(body);
+                    if (doc.RootElement.ValueKind == JsonValueKind.Object) root = doc.RootElement;
+                }
+            }
+            catch (JsonException) { }
+
+            using (doc)
+            {
+                var code = (int)resp.StatusCode;
+                var errorCode = Str(root, "error") ?? Str(root, "code");
+                TimeSpan? retryAfter = HeaderRetryAfter(resp);
+                if (retryAfter is null && Num(root, "retry_after") is { } secs) retryAfter = TimeSpan.FromSeconds(secs);
+
+                if (code == 200)
+                {
+                    if (root is null)
+                        return new MightPulseResult<T>(MightPulseStatus.Unavailable, ErrorCode: "invalid_body");
+                    if (Bool(root, "pending") == true)
+                        return new MightPulseResult<T>(MightPulseStatus.Pending, RetryAfter: retryAfter);
+                    T? value;
+                    try { value = root.Value.Deserialize<T>(MightPulseJson.Options); }
+                    catch (JsonException) { return new MightPulseResult<T>(MightPulseStatus.Unavailable, ErrorCode: "invalid_body"); }
+                    return new MightPulseResult<T>(MightPulseStatus.Ok, value,
+                        IsStale: Bool(root, "fresh") == false,
+                        AgeSeconds: Num(root, "age_seconds") is { } age ? (int)age : null,
+                        RetryAfter: retryAfter);
+                }
+
+                var status = code switch
+                {
+                    202 => MightPulseStatus.Pending,
+                    400 or 422 => MightPulseStatus.InvalidRequest,
+                    401 => MightPulseStatus.Unauthorized,
+                    403 => MightPulseStatus.Forbidden,
+                    404 => MightPulseStatus.NotFound,
+                    429 => MightPulseStatus.QuotaExhausted,
+                    503 when errorCode == "lookup_failed" => MightPulseStatus.LookupFailed,
+                    _ => MightPulseStatus.Unavailable,
+                };
+                return new MightPulseResult<T>(status, RetryAfter: retryAfter, ErrorCode: errorCode);
+            }
+        }
+    }
+
+    private static TimeSpan? HeaderRetryAfter(HttpResponseMessage resp)
+    {
+        var ra = resp.Headers.RetryAfter;
+        if (ra?.Delta is { } delta) return delta;
+        if (ra?.Date is { } date)
+        {
+            var diff = date - DateTimeOffset.UtcNow;
+            return diff > TimeSpan.Zero ? diff : TimeSpan.Zero;
+        }
+        return null;
+    }
+
+    private static string? Str(JsonElement? e, string name) =>
+        e is { } o && o.TryGetProperty(name, out var p) && p.ValueKind == JsonValueKind.String ? p.GetString() : null;
+
+    private static double? Num(JsonElement? e, string name) =>
+        e is { } o && o.TryGetProperty(name, out var p) && p.ValueKind == JsonValueKind.Number ? p.GetDouble() : null;
+
+    private static bool? Bool(JsonElement? e, string name) =>
+        e is { } o && o.TryGetProperty(name, out var p) && (p.ValueKind == JsonValueKind.True || p.ValueKind == JsonValueKind.False)
+            ? p.GetBoolean() : null;
+}

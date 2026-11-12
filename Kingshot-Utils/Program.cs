@@ -23,6 +23,16 @@ builder.Services.AddAuthorization(o =>
 });
 builder.Services.AddSingleton<ISiteSettingsService, SiteSettingsService>();
 
+builder.Services.Configure<Kingshot_Utils.MightPulse.MightPulseOptions>(
+    builder.Configuration.GetSection(Kingshot_Utils.MightPulse.MightPulseOptions.SectionName));
+builder.Services.AddHttpClient<Kingshot_Utils.MightPulse.MightPulseHttpClient>((sp, http) =>
+{
+    var o = sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<Kingshot_Utils.MightPulse.MightPulseOptions>>().Value;
+    http.Timeout = o.Timeout;
+});
+builder.Services.AddTransient<Kingshot_Utils.MightPulse.IMightPulseClient>(
+    sp => sp.GetRequiredService<Kingshot_Utils.MightPulse.MightPulseHttpClient>());
+
 var app = builder.Build();
 
 await app.Services.GetRequiredService<MigrationRunner>().ApplyPendingAsync(app.Lifetime.ApplicationStopping);
