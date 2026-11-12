@@ -1,8 +1,10 @@
+using Kingshot_Utils.Data;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using MySqlConnector;
 
 namespace Kingshot_Utils.Tests.Infrastructure;
@@ -60,6 +62,22 @@ public sealed class SiteFactory : WebApplicationFactory<Program>
             ["Admin:InitialPassword"] = "owner-pass",
         }));
         builder.ConfigureTestServices(services => _configureTestServices?.Invoke(services));
+    }
+
+    protected override IHost CreateHost(IHostBuilder builder)
+    {
+        var host = base.CreateHost(builder);
+        // Safety guard: tests drop tables, so never run against anything but the throwaway database.
+        var actual = host.Services.GetRequiredService<IMySqlDb>().ExecuteScalarAsync<string>("SELECT DATABASE()").GetAwaiter().GetResult();
+        if (actual is null || !actual.StartsWith("kingshot_test_", StringComparison.Ordinal))
+        {
+            host.Dispose();
+            throw new InvalidOperationException(
+                $"SiteFactory refused to run: the app is connected to database '{actual ?? "(none)"}', not a 'kingshot_test_*' database. " +
+                "Tests must never touch a real database.");
+        }
+
+        return host;
     }
 
     protected override void Dispose(bool disposing)

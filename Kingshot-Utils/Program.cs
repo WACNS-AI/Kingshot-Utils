@@ -1,4 +1,7 @@
+using Kingshot_Utils.Access;
 using Kingshot_Utils.Data;
+using Kingshot_Utils.DomainEvents;
+using Microsoft.AspNetCore.Authorization;
 using Kingshot_Utils.Settings;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -10,6 +13,14 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddSingleton(sp => DbOptions.FromConfiguration(sp.GetRequiredService<IConfiguration>()));
 builder.Services.AddSingleton<IMySqlDb>(sp => new MySqlDb(sp.GetRequiredService<DbOptions>()));
 builder.Services.AddSingleton<MigrationRunner>();
+builder.Services.AddSingleton<IDomainEventPublisher, InProcessDomainEventPublisher>();
+builder.Services.AddSingleton<IAuthorizationHandler, SiteAccessHandler>();
+builder.Services.AddAuthorization(o =>
+{
+    var site = new AuthorizationPolicyBuilder().AddRequirements(new SiteAccessRequirement()).Build();
+    o.AddPolicy(AccessPolicies.Site, site);
+    o.FallbackPolicy = site;
+});
 builder.Services.AddSingleton<ISiteSettingsService, SiteSettingsService>();
 
 var app = builder.Build();
@@ -29,7 +40,7 @@ app.UseRouting();
 
 app.UseAuthorization();
 
-app.MapStaticAssets();
+app.MapStaticAssets().AllowAnonymous();
 
 app.MapControllerRoute(
         name: "default",

@@ -1,4 +1,5 @@
 using Kingshot_Utils.Data;
+using Kingshot_Utils.DomainEvents;
 using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
@@ -26,7 +27,7 @@ public class SiteSettingsServiceTests
         var svc = f.Services.GetRequiredService<ISiteSettingsService>();
         await svc.SaveAsync(new SiteSettings { HomeKingdomId = 1241, HomeAllianceTag = "AbC", Banner = "KvK الجمعة" });
 
-        var fresh = new SiteSettingsService(f.Services.GetRequiredService<IMySqlDb>());
+        var fresh = new SiteSettingsService(f.Services.GetRequiredService<IMySqlDb>(), f.Services.GetRequiredService<IDomainEventPublisher>());
         var s = await fresh.GetAsync();
 
         Assert.Equal(1241, s.HomeKingdomId);
@@ -43,7 +44,7 @@ public class SiteSettingsServiceTests
             "INSERT INTO site_settings (id, json, updated_utc) VALUES (1, @json, UTC_TIMESTAMP(6))",
             new { json = """{"siteName":"Custom","somethingNew":42}""" });
 
-        var s = await new SiteSettingsService(db).GetAsync();
+        var s = await new SiteSettingsService(db, f.Services.GetRequiredService<IDomainEventPublisher>()).GetAsync();
 
         Assert.Equal("Custom", s.SiteName);
         Assert.Equal(3000, s.InteractiveDailyReserve);

@@ -1,10 +1,11 @@
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using Kingshot_Utils.Data;
+using Kingshot_Utils.DomainEvents;
 
 namespace Kingshot_Utils.Settings;
 
-public sealed class SiteSettingsService(IMySqlDb db) : ISiteSettingsService
+public sealed class SiteSettingsService(IMySqlDb db, IDomainEventPublisher events) : ISiteSettingsService
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
@@ -36,5 +37,6 @@ public sealed class SiteSettingsService(IMySqlDb db) : ISiteSettingsService
             """,
             new { json = JsonSerializer.Serialize(settings, Json), now = DateTime.UtcNow }, ct);
         _cached = settings;
+        await events.PublishAsync(new SiteSettingsChanged(settings, DateTime.UtcNow), ct);
     }
 }
