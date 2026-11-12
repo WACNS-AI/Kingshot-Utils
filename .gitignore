@@ -1,0 +1,8 @@
+bin/
+obj/
+/packages/
+riderModule.iml
+/_ReSharper.Caches/
+.superpowers/
+.playwright-mcp/
+.impeccable/hook.cache.json

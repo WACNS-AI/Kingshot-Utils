@@ -1,0 +1,11 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <RootNamespace>Kingshot_Utils</RootNamespace>
+      <UserSecretsId>1aefa54d-4d22-4031-8c06-0efd41d044cf</UserSecretsId>
+  </PropertyGroup>
+
+</Project>
