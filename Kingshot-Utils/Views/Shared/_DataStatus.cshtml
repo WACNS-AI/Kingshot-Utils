@@ -1,0 +1,31 @@
+@model (bool IsStale, int? AgeSeconds)
+@*
+    Data age line for any block backed by MightPulse data.
+    Usage: <partial name="_DataStatus" model="(result.IsStale, result.AgeSeconds)" />
+*@
+@{
+    string? age = null;
+    if (Model.AgeSeconds is int seconds && seconds >= 0)
+    {
+        var minutes = seconds / 60;
+        age = minutes switch
+        {
+            < 1 => L["Data.JustNow"].Value,
+            < 120 => L[Plural.Key("Data.UpdatedMinutes", minutes), minutes].Value,
+            _ => L[Plural.Key("Data.UpdatedHours", minutes / 60), minutes / 60].Value,
+        };
+    }
+}
+@if (age is not null || Model.IsStale)
+{
+    <p class="data-status@(Model.IsStale ? " data-status--stale" : "")">
+        @if (age is not null)
+        {
+            <span class="data-status-age">@age</span>
+        }
+        @if (Model.IsStale)
+        {
+            <span class="badge badge-stale">@L["Data.MayBeOutdated"]</span>
+        }
+    </p>
+}

@@ -1,47 +1,162 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+﻿@using System.Globalization
+@using Kingshot_Utils.Settings
+@inject ISiteSettingsService SiteSettingsService
+@{
+    var site = await SiteSettingsService.GetAsync(Context.RequestAborted);
+    var ui = CultureInfo.CurrentUICulture;
+    var culture = ui.Name;
+    var rtl = ui.TextInfo.IsRightToLeft;
+    var returnUrl = $"{Context.Request.PathBase}{Context.Request.Path}{Context.Request.QueryString}";
+    var section = (Context.Request.Path.Value ?? "/").Trim('/').Split('/')[0].ToLowerInvariant();
+    var chronicle = ViewData[ChronicleItem.ViewDataKey] as IReadOnlyList<ChronicleItem>;
+    var nowUtc = DateTime.UtcNow;
+
+    var nav = new (string Section, string Href, string Key)[]
+    {
+        ("", "~/", "Nav.Home"),
+        ("players", "~/players", "Nav.Players"),
+        ("alliances", "~/alliances", "Nav.Alliances"),
+        ("kingdoms", "~/kingdoms", "Nav.Kingdoms"),
+        ("kvk", "~/kvk", "Nav.Kvk"),
+        ("events", "~/events", "Nav.Events"),
+    };
+    // Phone tab bar shows four destinations; the rest sit behind "More".
+    var tabSections = new[] { "", "players", "alliances", "kvk" };
+    var moreItems = nav.Where(n => !tabSections.Contains(n.Section)).ToArray();
+    var moreActive = moreItems.Any(n => n.Section == section);
+    string? Current(string s) => s == section ? "page" : null;
+}
+<!DOCTYPE html>
+<html lang="@culture" dir="@(rtl ? "rtl" : "ltr")">
 <head>
     <meta charset="utf-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>@ViewData["Title"] - Kingshot_Utils</title>
-    <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+    <meta name="theme-color" content="#1F2D45"/>
+    <title>@(ViewData["Title"] is { } title ? $"{title} · {site.SiteName}" : site.SiteName)</title>
+    @await RenderSectionAsync("Head", required: false)
+    <link rel="preload" href="~/fonts/ReadexPro-Variable.ttf" as="font" type="font/ttf" crossorigin/>
+    @if (rtl)
+    {
+        <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css"/>
+    }
+    else
+    {
+        <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css"/>
+    }
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true"/>
-    <link rel="stylesheet" href="~/Kingshot_Utils.styles.css" asp-append-version="true"/>
 </head>
 <body>
-<header>
-    <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-        <div class="container-fluid">
-            <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Kingshot_Utils</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                    aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                <ul class="navbar-nav flex-grow-1">
-                    <li class="nav-item">
-                        <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                    </li>
-                </ul>
-            </div>
-        </div>
-    </nav>
-</header>
-<div class="container">
-    <main role="main" class="pb-3">
-        @RenderBody()
-    </main>
-</div>
+<a class="skip-link" href="#main">@L["Site.SkipToContent"]</a>
 
-<footer class="border-top footer text-muted">
-    <div class="container">
-        &copy; 2026 - Kingshot_Utils - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+<header class="shell">
+    <div class="shell-bar">
+        <a class="brand" href="~/">@site.SiteName</a>
+
+        <nav class="topnav" aria-label="@L["Nav.Main"]">
+            @foreach (var item in nav)
+            {
+                <a class="topnav-link" href="@Url.Content(item.Href)" aria-current="@Current(item.Section)">@L[item.Key]</a>
+            }
+        </nav>
+
+        <div class="shell-tools">
+            <div class="clock" role="group" aria-label="@L["Shell.Clock"]">
+                <span class="clock-utc"><span class="clock-zone">UTC</span> <span id="utc-clock" class="num">@nowUtc.ToString("HH:mm", CultureInfo.InvariantCulture)</span></span>
+                <span class="clock-local" hidden><span id="local-clock" class="num"></span> <span class="clock-zone">@L["Shell.YourTime"]</span></span>
+            </div>
+
+            <form class="lang" method="post" action="~/language/set">
+                <input type="hidden" name="returnUrl" value="@returnUrl"/>
+                <label class="visually-hidden" for="lang-select">@L["Shell.Language"]</label>
+                <select id="lang-select" class="lang-select" name="culture" data-autosubmit>
+                    @foreach (var code in site.EnabledCultures)
+                    {
+                        var c = CultureInfo.GetCultureInfo(code);
+                        var native = c.TextInfo.ToTitleCase(c.NativeName);
+                        <option value="@code" lang="@code" selected="@(string.Equals(code, ui.TwoLetterISOLanguageName, StringComparison.OrdinalIgnoreCase) || string.Equals(code, culture, StringComparison.OrdinalIgnoreCase))">@native</option>
+                    }
+                </select>
+                <noscript><button type="submit" class="lang-go">@L["Shell.ChangeLanguage"]</button></noscript>
+            </form>
+        </div>
     </div>
+</header>
+
+@if (!string.IsNullOrWhiteSpace(site.Banner))
+{
+    <div class="site-banner" role="status">
+        <div class="alert notice notice--info">
+            <span class="notice-swatch" aria-hidden="true"></span>
+            <p class="notice-text" dir="auto">@site.Banner</p>
+        </div>
+    </div>
+}
+
+@if (chronicle is { Count: > 0 })
+{
+    <section class="chronicle" aria-labelledby="chronicle-title">
+        <h2 id="chronicle-title" class="chronicle-title">@L["Chronicle.Title"]</h2>
+        <ol class="chronicle-strip" tabindex="0" aria-labelledby="chronicle-title">
+            @foreach (var item in chronicle)
+            {
+                var kind = item.Kind.ToString().ToLowerInvariant();
+                var chipClass = $"chip chip--{kind}{(item.IsNew ? " chip--new" : "")}";
+                <li class="chronicle-item">
+                    @if (item.Href is not null)
+                    {
+                        <a class="@chipClass" href="@item.Href">
+                            <span class="chip-swatch" aria-hidden="true"></span>
+                            <span class="visually-hidden">@L[$"Chronicle.Kind.{item.Kind}"]:</span>
+                            @if (item.WhenUtc is { } when)
+                            {
+                                <time class="chip-when" datetime="@when.ToString("O", CultureInfo.InvariantCulture)" data-local="date">@when.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</time>
+                            }
+                            <span class="chip-text" dir="auto">@item.Text</span>
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="@chipClass">
+                            <span class="chip-swatch" aria-hidden="true"></span>
+                            <span class="visually-hidden">@L[$"Chronicle.Kind.{item.Kind}"]:</span>
+                            @if (item.WhenUtc is { } when)
+                            {
+                                <time class="chip-when" datetime="@when.ToString("O", CultureInfo.InvariantCulture)" data-local="date">@when.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</time>
+                            }
+                            <span class="chip-text" dir="auto">@item.Text</span>
+                        </span>
+                    }
+                </li>
+            }
+        </ol>
+    </section>
+}
+
+<main id="main" class="page" tabindex="-1">
+    @RenderBody()
+</main>
+
+<footer class="site-footer">
+    <p>@L["Footer.Unofficial"]</p>
+    <p>@L["Footer.DataCredit"] <a href="https://mightpulse.com" rel="noopener" lang="en" dir="ltr">MightPulse</a></p>
 </footer>
+
+<nav class="tabbar" aria-label="@L["Nav.Main"]">
+    @foreach (var item in nav.Where(n => tabSections.Contains(n.Section)))
+    {
+        <a class="tab" href="@Url.Content(item.Href)" aria-current="@Current(item.Section)">@L[item.Key]</a>
+    }
+    <div class="dropup tab-more">
+        <button type="button" class="tab@(moreActive ? " is-active" : "")" data-bs-toggle="dropdown" aria-expanded="false">@L["Nav.More"]</button>
+        <ul class="dropdown-menu dropdown-menu-end">
+            @foreach (var item in moreItems)
+            {
+                <li><a class="dropdown-item" href="@Url.Content(item.Href)" aria-current="@Current(item.Section)">@L[item.Key]</a></li>
+            }
+        </ul>
+    </div>
+</nav>
+
 <script src="~/lib/jquery/dist/jquery.min.js"></script>
 <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
 <script src="~/js/site.js" asp-append-version="true"></script>

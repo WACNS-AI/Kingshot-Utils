@@ -1,0 +1,19 @@
+@using Kingshot_Utils.MightPulse
+@model MightPulseStatus
+@*
+    Localized explanation for a MightPulse call that produced no usable data.
+    Usage: <partial name="_ApiProblem" model="result.Status" />  (renders nothing for Ok)
+*@
+@if (Model != MightPulseStatus.Ok)
+{
+    var tone = Model switch
+    {
+        MightPulseStatus.Pending => "wait",
+        MightPulseStatus.QuotaExhausted or MightPulseStatus.Unavailable or MightPulseStatus.LookupFailed => "warn",
+        _ => "error",
+    };
+    <div class="notice notice--@tone" role="@(Model == MightPulseStatus.Pending ? "status" : "alert")" data-problem="@Model">
+        <span class="notice-swatch" aria-hidden="true"></span>
+        <p class="notice-text">@L[$"Problem.{Model}"]</p>
+    </div>
+}

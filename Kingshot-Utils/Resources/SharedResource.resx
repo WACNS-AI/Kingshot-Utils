@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Site.SkipToContent" xml:space="preserve"><value>Skip to content</value></data>
+  <data name="Nav.Main" xml:space="preserve"><value>Main</value></data>
+  <data name="Nav.Home" xml:space="preserve"><value>Home</value></data>
+  <data name="Nav.Players" xml:space="preserve"><value>Players</value></data>
+  <data name="Nav.Alliances" xml:space="preserve"><value>Alliances</value></data>
+  <data name="Nav.Kingdoms" xml:space="preserve"><value>Kingdoms</value></data>
+  <data name="Nav.Kvk" xml:space="preserve"><value>KvK</value></data>
+  <data name="Nav.Events" xml:space="preserve"><value>Events</value></data>
+  <data name="Nav.More" xml:space="preserve"><value>More</value></data>
+  <data name="Shell.Clock" xml:space="preserve"><value>Game time and your time</value></data>
+  <data name="Shell.YourTime" xml:space="preserve"><value>your time</value></data>
+  <data name="Shell.Language" xml:space="preserve"><value>Language</value></data>
+  <data name="Shell.ChangeLanguage" xml:space="preserve"><value>Change</value></data>
+  <data name="Chronicle.Title" xml:space="preserve"><value>Chronicle · last 7 days</value></data>
+  <data name="Chronicle.Kind.Info" xml:space="preserve"><value>Update</value></data>
+  <data name="Chronicle.Kind.Loss" xml:space="preserve"><value>Loss</value></data>
+  <data name="Chronicle.Kind.Win" xml:space="preserve"><value>Win</value></data>
+  <data name="Chronicle.Kind.Join" xml:space="preserve"><value>Joined</value></data>
+  <data name="Chronicle.Kind.Milestone" xml:space="preserve"><value>Milestone</value></data>
+  <data name="Footer.Unofficial" xml:space="preserve"><value>Unofficial fan tool — not affiliated with Century Games.</value></data>
+  <data name="Footer.DataCredit" xml:space="preserve"><value>Game data from</value></data>
+  <data name="Home.Title" xml:space="preserve"><value>Your kingdom at a glance</value></data>
+  <data name="Home.Placeholder" xml:space="preserve"><value>The dashboard is on its way. Meanwhile, look up players, alliances and kingdoms from the menu.</value></data>
+  <data name="NotAvailable" xml:space="preserve"><value>Not available</value></data>
+  <data name="Data.JustNow" xml:space="preserve"><value>Updated just now</value></data>
+  <data name="Data.UpdatedMinutes.One" xml:space="preserve"><value>Updated 1 minute ago</value></data>
+  <data name="Data.UpdatedMinutes.Two" xml:space="preserve"><value>Updated {0} minutes ago</value></data>
+  <data name="Data.UpdatedMinutes.Few" xml:space="preserve"><value>Updated {0} minutes ago</value></data>
+  <data name="Data.UpdatedMinutes.Many" xml:space="preserve"><value>Updated {0} minutes ago</value></data>
+  <data name="Data.UpdatedMinutes.Other" xml:space="preserve"><value>Updated {0} minutes ago</value></data>
+  <data name="Data.UpdatedHours.One" xml:space="preserve"><value>Updated 1 hour ago</value></data>
+  <data name="Data.UpdatedHours.Two" xml:space="preserve"><value>Updated {0} hours ago</value></data>
+  <data name="Data.UpdatedHours.Few" xml:space="preserve"><value>Updated {0} hours ago</value></data>
+  <data name="Data.UpdatedHours.Many" xml:space="preserve"><value>Updated {0} hours ago</value></data>
+  <data name="Data.UpdatedHours.Other" xml:space="preserve"><value>Updated {0} hours ago</value></data>
+  <data name="Data.MayBeOutdated" xml:space="preserve"><value>Data may be outdated</value></data>
+  <data name="Problem.NotFound" xml:space="preserve"><value>MightPulse has no record of that. Check the ID and try again.</value></data>
+  <data name="Problem.Pending" xml:space="preserve"><value>MightPulse is fetching this for the first time. The page will refresh by itself in a few seconds.</value></data>
+  <data name="Problem.QuotaExhausted" xml:space="preserve"><value>The site has used up its data allowance for now. Try again in a little while.</value></data>
+  <data name="Problem.Unavailable" xml:space="preserve"><value>MightPulse isn't responding right now. Try again in a few minutes.</value></data>
+  <data name="Problem.LookupFailed" xml:space="preserve"><value>The game server didn't answer this lookup. Try again shortly.</value></data>
+  <data name="Problem.Forbidden" xml:space="preserve"><value>This data isn't included in the site's MightPulse plan.</value></data>
+  <data name="Problem.InvalidRequest" xml:space="preserve"><value>That request isn't valid. Check what you entered and try again.</value></data>
+  <data name="Problem.Unauthorized" xml:space="preserve"><value>MightPulse rejected the site's key. The site owner needs to check it.</value></data>
+  <data name="Error.Title" xml:space="preserve"><value>Something went wrong</value></data>
+  <data name="Error.Body" xml:space="preserve"><value>The page couldn't be shown. Go back and try again in a moment.</value></data>
+  <data name="Error.RequestId" xml:space="preserve"><value>Reference:</value></data>
+</root>

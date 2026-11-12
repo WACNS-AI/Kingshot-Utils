@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Site.SkipToContent" xml:space="preserve"><value>انتقل إلى المحتوى</value></data>
+  <data name="Nav.Main" xml:space="preserve"><value>القائمة الرئيسية</value></data>
+  <data name="Nav.Home" xml:space="preserve"><value>الرئيسية</value></data>
+  <data name="Nav.Players" xml:space="preserve"><value>اللاعبون</value></data>
+  <data name="Nav.Alliances" xml:space="preserve"><value>التحالفات</value></data>
+  <data name="Nav.Kingdoms" xml:space="preserve"><value>الممالك</value></data>
+  <data name="Nav.Kvk" xml:space="preserve"><value>حرب الممالك</value></data>
+  <data name="Nav.Events" xml:space="preserve"><value>الفعاليات</value></data>
+  <data name="Nav.More" xml:space="preserve"><value>المزيد</value></data>
+  <data name="Shell.Clock" xml:space="preserve"><value>توقيت اللعبة وتوقيتك</value></data>
+  <data name="Shell.YourTime" xml:space="preserve"><value>بتوقيتك</value></data>
+  <data name="Shell.Language" xml:space="preserve"><value>اللغة</value></data>
+  <data name="Shell.ChangeLanguage" xml:space="preserve"><value>تغيير</value></data>
+  <data name="Chronicle.Title" xml:space="preserve"><value>سجلّ المملكة · آخر 7 أيام</value></data>
+  <data name="Chronicle.Kind.Info" xml:space="preserve"><value>مستجدّ</value></data>
+  <data name="Chronicle.Kind.Loss" xml:space="preserve"><value>خسارة</value></data>
+  <data name="Chronicle.Kind.Win" xml:space="preserve"><value>فوز</value></data>
+  <data name="Chronicle.Kind.Join" xml:space="preserve"><value>انضمام</value></data>
+  <data name="Chronicle.Kind.Milestone" xml:space="preserve"><value>إنجاز</value></data>
+  <data name="Footer.Unofficial" xml:space="preserve"><value>أداة غير رسمية صنعها لاعبون، ولا علاقة لها بشركة Century Games.</value></data>
+  <data name="Footer.DataCredit" xml:space="preserve"><value>بيانات اللعبة مصدرها</value></data>
+  <data name="Home.Title" xml:space="preserve"><value>مملكتك في لمحة</value></data>
+  <data name="Home.Placeholder" xml:space="preserve"><value>لوحة المتابعة قيد الإعداد. وإلى أن تجهز، ابحث عن اللاعبين والتحالفات والممالك من القائمة.</value></data>
+  <data name="NotAvailable" xml:space="preserve"><value>غير متاح</value></data>
+  <data name="Data.JustNow" xml:space="preserve"><value>حُدِّثت للتو</value></data>
+  <data name="Data.UpdatedMinutes.One" xml:space="preserve"><value>آخر تحديث قبل دقيقة</value></data>
+  <data name="Data.UpdatedMinutes.Two" xml:space="preserve"><value>آخر تحديث قبل دقيقتين</value></data>
+  <data name="Data.UpdatedMinutes.Few" xml:space="preserve"><value>آخر تحديث قبل {0} دقائق</value></data>
+  <data name="Data.UpdatedMinutes.Many" xml:space="preserve"><value>آخر تحديث قبل {0} دقيقة</value></data>
+  <data name="Data.UpdatedMinutes.Other" xml:space="preserve"><value>آخر تحديث قبل {0} دقيقة</value></data>
+  <data name="Data.UpdatedHours.One" xml:space="preserve"><value>آخر تحديث قبل ساعة</value></data>
+  <data name="Data.UpdatedHours.Two" xml:space="preserve"><value>آخر تحديث قبل ساعتين</value></data>
+  <data name="Data.UpdatedHours.Few" xml:space="preserve"><value>آخر تحديث قبل {0} ساعات</value></data>
+  <data name="Data.UpdatedHours.Many" xml:space="preserve"><value>آخر تحديث قبل {0} ساعة</value></data>
+  <data name="Data.UpdatedHours.Other" xml:space="preserve"><value>آخر تحديث قبل {0} ساعة</value></data>
+  <data name="Data.MayBeOutdated" xml:space="preserve"><value>قد لا تكون البيانات محدّثة</value></data>
+  <data name="Problem.NotFound" xml:space="preserve"><value>لا يوجد سجلّ لهذا في MightPulse. تأكّد من المعرّف وحاول مرة أخرى.</value></data>
+  <data name="Problem.Pending" xml:space="preserve"><value>يجلب MightPulse هذه البيانات لأول مرة، وستتحدّث الصفحة تلقائيًا خلال ثوانٍ.</value></data>
+  <data name="Problem.QuotaExhausted" xml:space="preserve"><value>استهلك الموقع حصّته من البيانات مؤقتًا. حاول مرة أخرى بعد قليل.</value></data>
+  <data name="Problem.Unavailable" xml:space="preserve"><value>لا يستجيب MightPulse حاليًا. حاول مرة أخرى بعد بضع دقائق.</value></data>
+  <data name="Problem.LookupFailed" xml:space="preserve"><value>لم يردّ خادم اللعبة على هذا البحث. حاول مرة أخرى بعد قليل.</value></data>
+  <data name="Problem.Forbidden" xml:space="preserve"><value>هذه البيانات غير مشمولة في اشتراك الموقع لدى MightPulse.</value></data>
+  <data name="Problem.InvalidRequest" xml:space="preserve"><value>هذا الطلب غير صالح. راجع ما أدخلته وحاول مرة أخرى.</value></data>
+  <data name="Problem.Unauthorized" xml:space="preserve"><value>رفض MightPulse مفتاح الموقع، وعلى مالك الموقع مراجعته.</value></data>
+  <data name="Error.Title" xml:space="preserve"><value>حدث خطأ ما</value></data>
+  <data name="Error.Body" xml:space="preserve"><value>تعذّر عرض الصفحة. ارجع وحاول مرة أخرى بعد لحظات.</value></data>
+  <data name="Error.RequestId" xml:space="preserve"><value>رقم المرجع:</value></data>
+</root>

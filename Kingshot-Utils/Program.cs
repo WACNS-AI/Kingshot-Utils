@@ -1,13 +1,20 @@
 using Kingshot_Utils.Access;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.DomainEvents;
+using Kingshot_Utils.Localization;
 using Kingshot_Utils.MightPulse;
+using System.Text.Encodings.Web;
+using System.Text.Unicode;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.WebEncoders;
 using Kingshot_Utils.Settings;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+builder.Services.AddLocalization(o => o.ResourcesPath = "Resources");
+// Emit Arabic (and any other script) as-is instead of &#x...; entities.
+builder.Services.Configure<WebEncoderOptions>(o => o.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
 builder.Services.AddControllersWithViews();
 
 // Resolved lazily so test hosts can override configuration; fails with a clear message when Default is missing.
@@ -39,6 +46,7 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseMiddleware<SiteRequestLocalizationMiddleware>();
 app.UseRouting();
 
 app.UseAuthorization();
