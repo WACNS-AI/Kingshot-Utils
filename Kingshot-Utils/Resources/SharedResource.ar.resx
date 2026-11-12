@@ -45,7 +45,7 @@
   <data name="Problem.QuotaExhausted" xml:space="preserve"><value>استهلك الموقع حصّته من البيانات مؤقتًا. حاول مرة أخرى بعد قليل.</value></data>
   <data name="Problem.Unavailable" xml:space="preserve"><value>لا يستجيب MightPulse حاليًا. حاول مرة أخرى بعد بضع دقائق.</value></data>
   <data name="Problem.LookupFailed" xml:space="preserve"><value>لم يردّ خادم اللعبة على هذا البحث. حاول مرة أخرى بعد قليل.</value></data>
-  <data name="Problem.Forbidden" xml:space="preserve"><value>هذه البيانات غير مشمولة في اشتراك الموقع لدى MightPulse.</value></data>
+  <data name="Problem.Forbidden" xml:space="preserve"><value>هذه البيانات تحتاج إلى مفتاح MightPulse من فئة Mighty، ومفتاح الموقع لا يشملها. يمكن لمالك الموقع ترقية المفتاح.</value></data>
   <data name="Problem.InvalidRequest" xml:space="preserve"><value>هذا الطلب غير صالح. راجع ما أدخلته وحاول مرة أخرى.</value></data>
   <data name="Problem.Unauthorized" xml:space="preserve"><value>رفض MightPulse مفتاح الموقع، وعلى مالك الموقع مراجعته.</value></data>
   <data name="Error.Title" xml:space="preserve"><value>حدث خطأ ما</value></data>
@@ -313,4 +313,50 @@
   <data name="Kingdoms.NoRows" xml:space="preserve"><value>لا توجد إدخالات في هذه اللوحة.</value></data>
   <data name="Kingdoms.TryAnother" xml:space="preserve"><value>جرّب مملكة أخرى</value></data>
   <data name="Kingdoms.TotalPower" xml:space="preserve"><value>إجمالي قوة المملكة</value></data>
+  <data name="Kvk.Title" xml:space="preserve"><value>حرب الممالك</value></data>
+  <data name="Kvk.Lede" xml:space="preserve"><value>اعرف خصم مملكة ما الحالي في حرب الممالك ونتائج أيام التحضير.</value></data>
+  <data name="Kvk.GoTitle" xml:space="preserve"><value>فتح حرب الممالك لمملكة</value></data>
+  <data name="Kvk.AllMatchups" xml:space="preserve"><value>كل مواجهات هذا الموسم</value></data>
+  <data name="Kvk.TryAnother" xml:space="preserve"><value>جرّب مملكة أخرى</value></data>
+  <data name="Kvk.Season" xml:space="preserve"><value>الموسم {0}</value></data>
+  <data name="Kvk.Stage.resurrection" xml:space="preserve"><value>البعث</value></data>
+  <data name="Kvk.Stage.armament" xml:space="preserve"><value>التسليح</value></data>
+  <data name="Kvk.Matchup" xml:space="preserve"><value>المواجهة ونتائج أيام التحضير</value></data>
+  <data name="Kvk.Versus" xml:space="preserve"><value>ضد</value></data>
+  <data name="Kvk.Bye" xml:space="preserve"><value>استراحة</value></data>
+  <data name="Kvk.ByeNote" xml:space="preserve"><value>لا يوجد خصم لهذه المملكة في هذا الموسم.</value></data>
+  <data name="Kvk.SplitLabel" xml:space="preserve"><value>{0} بنسبة {1}% مقابل {2} بنسبة {3}%</value></data>
+  <data name="Kvk.ScoresUpdated" xml:space="preserve"><value>آخر تحديث للنتائج</value></data>
+  <data name="Kvk.PrepDays" xml:space="preserve"><value>أيام التحضير</value></data>
+  <data name="Kvk.DayN" xml:space="preserve"><value>اليوم {0}</value></data>
+  <data name="Kvk.Day.InProgress" xml:space="preserve"><value>جارٍ الآن</value></data>
+  <data name="Kvk.Day.Ended" xml:space="preserve"><value>انتهى</value></data>
+  <data name="Kvk.Day.Soon" xml:space="preserve"><value>متاح قريباً</value></data>
+  <data name="Kvk.Outcome.win" xml:space="preserve"><value>فوز</value></data>
+  <data name="Kvk.Outcome.loss" xml:space="preserve"><value>خسارة</value></data>
+  <data name="Kvk.Outcome.tie" xml:space="preserve"><value>تعادل</value></data>
+  <data name="Kvk.ScoresNotPublished" xml:space="preserve"><value>لم تُنشر نتائج هذه المواجهة بعد.</value></data>
+  <data name="Kvk.HeadToHead" xml:space="preserve"><value>مقارنة مباشرة</value></data>
+  <data name="Kvk.HeadToHeadHelp" xml:space="preserve"><value>يُقاس كل شريط بالنسبة إلى القيمة الأكبر من القيمتين في صفّه.</value></data>
+  <data name="Kvk.H2h.active_players" xml:space="preserve"><value>اللاعبون النشطون</value></data>
+  <data name="Kvk.H2h.gov_power" xml:space="preserve"><value>قوة الحكام</value></data>
+  <data name="Kvk.H2h.kills" xml:space="preserve"><value>القتلى</value></data>
+  <data name="Kvk.H2h.troop_power" xml:space="preserve"><value>قوة الجنود</value></data>
+  <data name="Kvk.H2h.migrant_score" xml:space="preserve"><value>نقاط المهاجرين</value></data>
+  <data name="Kvk.H2h.mystic_trial" xml:space="preserve"><value>التجربة الغامضة</value></data>
+  <data name="Kvk.MatchupsTitle" xml:space="preserve"><value>مواجهات حرب الممالك</value></data>
+  <data name="Kvk.MatchupsLede" xml:space="preserve"><value>كل مواجهات الموسم {0}.</value></data>
+  <data name="Kvk.FilterLabel" xml:space="preserve"><value>مواجهات المملكة رقم</value></data>
+  <data name="Kvk.FilterSubmit" xml:space="preserve"><value>تصفية</value></data>
+  <data name="Kvk.NoMatchups" xml:space="preserve"><value>لا توجد مواجهات.</value></data>
+  <data name="Kvk.PairingCount" xml:space="preserve"><value>عدد المواجهات: {0}</value></data>
+  <data name="Kvk.Opponent" xml:space="preserve"><value>الخصم</value></data>
+  <data name="Events.Title" xml:space="preserve"><value>الفعاليات</value></data>
+  <data name="Events.Lede" xml:space="preserve"><value>اعرف الفعاليات الجارية في مملكة ما ومتى تبدأ وتنتهي.</value></data>
+  <data name="Events.GoTitle" xml:space="preserve"><value>فتح فعاليات مملكة</value></data>
+  <data name="Events.ForKingdom" xml:space="preserve"><value>فعاليات المملكة {0}.</value></data>
+  <data name="Events.LocalTimes" xml:space="preserve"><value>الأوقات بتوقيتك المحلي.</value></data>
+  <data name="Events.None" xml:space="preserve"><value>لا توجد فعاليات مدرجة لهذه المملكة.</value></data>
+  <data name="Events.Starts" xml:space="preserve"><value>تبدأ</value></data>
+  <data name="Events.Ends" xml:space="preserve"><value>تنتهي</value></data>
 </root>

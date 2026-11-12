@@ -1,0 +1,67 @@
+@using System.Globalization
+@using Kingshot_Utils.Features
+@using Kingshot_Utils.Features.Kvk
+@using Kingshot_Utils.MightPulse
+@model KvkPageVm
+@{
+    ViewData["Title"] = L["Kvk.Title"].Value;
+    var data = Model.Page;
+    var k = data?.Model;
+}
+@section Head {
+    @if (k is { HasInProgressDay: true })
+    {
+        <meta name="retry-after" content="300" />
+    }
+    else if (data?.Status == MightPulseStatus.Pending)
+    {
+        <meta name="retry-after" content="@data.RetryAfterSeconds.ToString(CultureInfo.InvariantCulture)" />
+    }
+}
+
+@if (data is null)
+{
+    <h1 class="page-title">@L["Kvk.Title"]</h1>
+    <p class="lede">@L["Kvk.Lede"]</p>
+    <partial name="_KingdomGoForm" model='new KingdomGoFormVm("/kvk/go", "Kvk.GoTitle", Model.GoValue, Model.GoInvalid)' />
+    <p class="meta"><a href="/kvk/matchups">@L["Kvk.AllMatchups"]</a></p>
+    return;
+}
+
+@functions {
+    private string StageLabel(string? stage)
+    {
+        if (string.IsNullOrWhiteSpace(stage)) return "";
+        var text = L[$"Kvk.Stage.{stage.Trim().ToLowerInvariant()}"];
+        return text.ResourceNotFound ? stage.Trim() : text.Value;
+    }
+}
+
+<h1 class="page-title">@L["Kvk.Title"]</h1>
+
+@if (k is null)
+{
+    <partial name="_ApiProblem" model="data.Status" />
+    <p class="meta">
+        <a href="/kvk">@L["Kvk.TryAnother"]</a>
+        <a href="/kvk/matchups">@L["Kvk.AllMatchups"]</a>
+    </p>
+    return;
+}
+
+<p class="kvk-season meta">
+    @if (k.Season is { } season)
+    {
+        <span>@L["Kvk.Season", season.ToString(CultureInfo.CurrentCulture)]</span>
+    }
+    @if (!string.IsNullOrEmpty(k.Stage))
+    {
+        <span>@StageLabel(k.Stage)</span>
+    }
+</p>
+<partial name="_DataStatus" model="data.DataStatus" />
+
+<partial name="_Matchup" model="k" />
+<partial name="_HeadToHead" model="k" />
+
+<p class="kvk-more"><a href="/kvk/matchups">@L["Kvk.AllMatchups"]</a></p>

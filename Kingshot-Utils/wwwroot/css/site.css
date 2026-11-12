@@ -2057,3 +2057,310 @@ th[aria-sort="descending"] .sort-up {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* ------------------------------------------------------- KvK and events -- */
+.kvk-season {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin-block: 0 4px;
+}
+
+.kvk-board {
+  margin-block-start: 8px;
+  padding: 16px;
+  border: 1px solid var(--ks-hairline);
+  border-radius: var(--ks-radius);
+  background: var(--ks-card);
+}
+
+.kvk-sides {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: start;
+  gap: 8px 10px;
+}
+
+.kvk-side {
+  display: grid;
+  gap: 4px;
+  min-inline-size: 0;
+}
+
+.kvk-side--opp {
+  text-align: end;
+}
+
+.kvk-side-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.kvk-side--home .kvk-side-name { color: var(--ks-wool-woad); }
+.kvk-side--opp .kvk-side-name { color: var(--ks-state-enemy); }
+
+.kvk-side-score {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.kvk-vs {
+  align-self: center;
+  color: var(--ks-mute);
+  font-size: var(--ks-text-sm);
+}
+
+.kvk-note,
+.kvk-updated {
+  margin-block: 12px 0;
+}
+
+/* Stitched split bar: the home share against the rest, between two dashed rules. */
+.kvk-split {
+  display: flex;
+  margin-block: 14px 4px;
+  padding-block: 3px;
+  border-block: var(--ks-stitch-rule);
+}
+
+.kvk-split-home,
+.kvk-split-opp {
+  block-size: 10px;
+  animation: ks-stitch-in 700ms var(--ks-ease-out) both;
+}
+
+.kvk-split-home { background: var(--ks-wool-woad); flex: none; }
+.kvk-split-opp { background: var(--ks-state-enemy); flex: 1 1 auto; }
+
+.kvk-split:dir(rtl) .kvk-split-home,
+.kvk-split:dir(rtl) .kvk-split-opp {
+  animation-name: ks-stitch-in-rtl;
+}
+
+.kvk-split--day {
+  margin-block: 6px 2px;
+  padding-block: 2px;
+}
+
+.kvk-split--day .kvk-split-home,
+.kvk-split--day .kvk-split-opp {
+  block-size: 6px;
+}
+
+.prep-days {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prep-day {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  padding: 10px 12px;
+  border: 1px solid var(--ks-hairline);
+  border-radius: var(--ks-radius);
+  background: var(--ks-linen);
+}
+
+.prep-day--win { background: var(--ks-tint-sage); }
+.prep-day--loss { background: var(--ks-tint-madder); }
+.prep-day--live { border-color: var(--ks-wool-weld); box-shadow: 0 0 0 1px var(--ks-wool-weld); }
+
+.prep-badge {
+  display: grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: var(--ks-radius-sm);
+  background: var(--ks-tint-indigo);
+  color: var(--ks-ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.prep-day--win .prep-badge { background: var(--ks-sage-ink); color: var(--ks-card); }
+.prep-day--loss .prep-badge { background: var(--ks-wool-madder); color: var(--ks-card); }
+
+.prep-scores {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px;
+}
+
+.prep-score {
+  font-variant-numeric: tabular-nums;
+}
+
+.prep-score--opp {
+  text-align: end;
+}
+
+.prep-score--lead {
+  font-weight: 700;
+}
+
+.prep-day--loss .prep-score--opp {
+  font-weight: 700;
+}
+
+.prep-status {
+  color: var(--ks-mute);
+  font-size: var(--ks-text-sm);
+  text-align: center;
+}
+
+.prep-day--live .prep-status {
+  color: var(--ks-weld-ink);
+  font-weight: 600;
+}
+
+.prep-when {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  margin: 4px 0 0;
+}
+
+/* Head to head: label centred over a pair of bars that grow outward from the middle. */
+.h2h {
+  display: grid;
+  gap: 14px;
+}
+
+.h2h-names {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 600;
+}
+
+.h2h-name--home { color: var(--ks-wool-woad); }
+.h2h-name--opp { color: var(--ks-state-enemy); }
+
+.h2h-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto;
+  grid-template-areas:
+    ". label label ."
+    "hval hbar obar oval";
+  align-items: center;
+  column-gap: 6px;
+  row-gap: 4px;
+}
+
+.h2h-label {
+  grid-area: label;
+  text-align: center;
+  color: var(--ks-mute);
+  font-size: var(--ks-text-sm);
+}
+
+.h2h-value {
+  min-inline-size: 3.6em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.h2h-value--home { grid-area: hval; text-align: start; }
+.h2h-value--opp { grid-area: oval; text-align: end; }
+
+.h2h-track {
+  display: flex;
+  block-size: 14px;
+  background: var(--ks-track);
+}
+
+.h2h-track--home { grid-area: hbar; justify-content: flex-end; border-start-start-radius: 3px; border-end-start-radius: 3px; }
+.h2h-track--opp { grid-area: obar; justify-content: flex-start; border-start-end-radius: 3px; border-end-end-radius: 3px; }
+
+.h2h-bar {
+  display: block;
+  block-size: 100%;
+}
+
+.h2h-track--home .h2h-bar { background: var(--ks-wool-woad); border-start-start-radius: 3px; border-end-start-radius: 3px; }
+.h2h-track--opp .h2h-bar { background: var(--ks-state-enemy); border-start-end-radius: 3px; border-end-end-radius: 3px; }
+
+.kvk-more {
+  margin-block: 20px 0;
+}
+
+.kvk-more a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+}
+
+/* Events: name with its start and end, per category. */
+.event-list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.event-item {
+  display: grid;
+  gap: 2px 16px;
+  padding: 12px 16px;
+  border-block-end: 1px solid var(--ks-hairline);
+}
+
+.event-item:last-child {
+  border-block-end: 0;
+}
+
+.event-name {
+  font-weight: 600;
+}
+
+.event-when {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  color: var(--ks-mute);
+  font-variant-numeric: tabular-nums;
+}
+
+.event-time-label {
+  margin-inline-end: 4px;
+}
+
+@media (min-width: 768px) {
+  .kvk-board {
+    padding: 20px;
+  }
+
+  .kvk-side-score {
+    font-size: 1.5rem;
+  }
+
+  .prep-days {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .h2h-row {
+    grid-template-columns: 5.5rem minmax(0, 1fr) minmax(0, 1fr) 5.5rem;
+  }
+
+  .event-item {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    align-items: baseline;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kvk-split-home,
+  .kvk-split-opp {
+    animation: none;
+  }
+}

@@ -1,0 +1,239 @@
+using Kingshot_Utils.Features;
+using Kingshot_Utils.Features.Events;
+using Kingshot_Utils.Features.Kvk;
+using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.MightPulse.Dtos;
+using Kingshot_Utils.Tests.Infrastructure;
+
+namespace Kingshot_Utils.Tests.Features;
+
+public class KvkServiceTests
+{
+    private static FakeMightPulseClient Fake(bool scores = true)
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Kvk.Returns(TestFixtures.Load<KvkDto>("kvk.json"));
+        if (scores) fake.KvkScores.Returns(TestFixtures.Load<KvkScoresDto>("kvk_scores.json"));
+        else fake.KvkScores.Returns(MightPulseStatus.NotFound);
+        fake.Kingdom.Returns(new KingdomDetailDto { Kingdom = new KingdomDto { Kid = 1241, GovPower = 100, Kills = 50 } });
+        return fake;
+    }
+
+    [Theory]
+    [InlineData(1, "I")]
+    [InlineData(4, "IV")]
+    [InlineData(5, "V")]
+    [InlineData(9, "IX")]
+    [InlineData(14, "XIV")]
+    [InlineData(0, "0")]
+    public void Roman_numerals(int n, string expected) => Assert.Equal(expected, RomanNumeral.Of(n));
+
+    [Fact]
+    public void Head_to_head_scales_bars_to_the_larger_value_and_hides_rows_with_a_null_side()
+    {
+        var home = new KingdomDto { ActivePlayers = 50, GovPower = 200, Kills = 10, TroopPower = null, MigrantScore = 0, MysticTrial = 5 };
+        var opp = new KingdomDto { ActivePlayers = 100, GovPower = 100, Kills = 0, TroopPower = 7, MigrantScore = 0, MysticTrial = null };
+
+        var rows = HeadToHead.Build(home, opp);
+
+        Assert.Equal(["active_players", "gov_power", "kills", "migrant_score"], rows.Select(r => r.Key));
+        Assert.Equal(0.5, rows[0].HomeFill, 6);
+        Assert.Equal(1.0, rows[0].OpponentFill, 6);
+        Assert.Equal(1.0, rows[1].HomeFill, 6);
+        Assert.Equal(0.5, rows[1].OpponentFill, 6);
+        Assert.Equal(1.0, rows[2].HomeFill, 6);
+        Assert.Equal(0.0, rows[2].OpponentFill, 6);
+        Assert.Equal(0.0, rows[3].HomeFill);
+        Assert.Equal(0.0, rows[3].OpponentFill);
+    }
+
+    [Fact]
+    public void Head_to_head_is_empty_without_both_kingdoms()
+    {
+        Assert.Empty(HeadToHead.Build(null, new KingdomDto()));
+        Assert.Empty(HeadToHead.Build(new KingdomDto(), null));
+    }
+
+    [Fact]
+    public void Head_to_head_orders_the_six_rows_as_specified()
+    {
+        var k = new KingdomDto { ActivePlayers = 1, GovPower = 1, Kills = 1, TroopPower = 1, MigrantScore = 1, MysticTrial = 1 };
+        Assert.Equal(["active_players", "gov_power", "kills", "troop_power", "migrant_score", "mystic_trial"],
+            HeadToHead.Build(k, k).Select(r => r.Key));
+    }
+
+    [Fact]
+    public void Prep_days_map_status_outcome_numeral_and_utc_times()
+    {
+        var days = PrepDays.Build(
+        [
+            new KvkDayScoreDto { Day = 1, Name = "I", Status = "Ended", KingdomScore = 30, OpponentScore = 10, BeginTs = 1793577600, EndTs = 1793664000 },
+            new KvkDayScoreDto { Day = 2, Name = "II", Status = "Ended", KingdomScore = 10, OpponentScore = 30 },
+            new KvkDayScoreDto { Day = 3, Name = "III", Status = "In Progress", KingdomScore = 5, OpponentScore = 5 },
+            new KvkDayScoreDto { Day = 4, Name = "IV", Status = "Upcoming" },
+            new KvkDayScoreDto { Day = 5, Name = null, Status = null },
+        ]);
+
+        Assert.Equal(["I", "II", "III", "IV", "V"], days.Select(d => d.Numeral));
+        Assert.Equal([KvkDayStatus.Ended, KvkDayStatus.Ended, KvkDayStatus.InProgress, KvkDayStatus.Soon, KvkDayStatus.Soon], days.Select(d => d.Status));
+        Assert.Equal([KvkDayOutcome.Win, KvkDayOutcome.Loss, KvkDayOutcome.Tie, KvkDayOutcome.None, KvkDayOutcome.None], days.Select(d => d.Outcome));
+        Assert.Equal(0.75, days[0].HomeShare!.Value, 6);
+        Assert.Null(days[3].HomeShare);
+        Assert.Equal("2026-11-02T00:00:00Z", days[0].BeginIso);
+        Assert.Equal("2026-11-03T00:00:00Z", days[0].EndIso);
+        Assert.Null(days[1].BeginIso);
+    }
+
+    [Fact]
+    public async Task Service_maps_matchup_scores_and_flags_in_progress_day()
+    {
+        var fake = Fake();
+        fake.KvkScores.Returns(TestFixtures.Load<KvkScoresDto>("kvk_scores.json") with
+        {
+            Days = [new KvkDayScoreDto { Day = 1, Name = "I", Status = "In Progress", KingdomScore = 1, OpponentScore = 2 }],
+        });
+        var svc = new KvkService(fake);
+
+        var page = await svc.GetAsync(1241, default);
+
+        Assert.Equal(MightPulseStatus.Ok, page.Status);
+        var vm = page.Model!;
+        Assert.Equal(1241, vm.Kid);
+        Assert.Equal(1305, vm.OpponentKid);
+        Assert.Equal(23, vm.Season);
+        Assert.True(vm.ScoresAvailable);
+        Assert.True(vm.HasInProgressDay);
+        Assert.Equal(4471145843, vm.HomeScore);
+        Assert.Equal(6015618795, vm.OpponentScore);
+        Assert.NotEmpty(vm.HeadToHead);
+    }
+
+    [Fact]
+    public async Task Service_treats_missing_scores_as_unavailable_not_an_error()
+    {
+        var svc = new KvkService(Fake(scores: false));
+
+        var page = await svc.GetAsync(1241, default);
+
+        Assert.Equal(MightPulseStatus.Ok, page.Status);
+        Assert.False(page.Model!.ScoresAvailable);
+        Assert.Equal(MightPulseStatus.NotFound, page.Model.ScoresStatus);
+        Assert.Empty(page.Model.Days);
+        Assert.False(page.Model.HasInProgressDay);
+        Assert.Equal(1305, page.Model.OpponentKid);
+    }
+
+    [Fact]
+    public async Task Service_propagates_forbidden_from_the_matchup_call()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Kvk.Result = new MightPulseResult<KvkDto>(MightPulseStatus.Forbidden, ErrorCode: "mighty_required");
+        var svc = new KvkService(fake);
+
+        var page = await svc.GetAsync(1241, default);
+
+        Assert.Equal(MightPulseStatus.Forbidden, page.Status);
+        Assert.Null(page.Model);
+        Assert.Equal(0, fake.KvkScores.Calls);
+    }
+
+    [Fact]
+    public async Task Service_skips_scores_and_stats_for_a_bye()
+    {
+        var fake = Fake();
+        fake.Kvk.Returns(new KvkDto { Bye = true, Season = 23, Kingdom = new KvkPairDto { Kid = 1241 }, Opponent = null });
+        var svc = new KvkService(fake);
+
+        var page = await svc.GetAsync(1241, default);
+
+        Assert.True(page.Model!.Bye);
+        Assert.Null(page.Model.OpponentKid);
+        Assert.Empty(page.Model.HeadToHead);
+        Assert.Equal(0, fake.Kingdom.Calls);
+    }
+
+    [Fact]
+    public async Task Service_hides_head_to_head_when_a_kingdom_call_fails()
+    {
+        var fake = Fake();
+        fake.Kingdom.Returns(MightPulseStatus.Unavailable);
+        var svc = new KvkService(fake);
+
+        var page = await svc.GetAsync(1241, default);
+
+        Assert.Equal(MightPulseStatus.Ok, page.Status);
+        Assert.Empty(page.Model!.HeadToHead);
+    }
+
+    [Fact]
+    public async Task Matchups_are_mapped_sorted_and_paged_with_a_kingdom_filter()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.KvkMatchups.Returns(TestFixtures.Load<KvkMatchupsDto>("kvk_matchups.json"));
+        var svc = new KvkService(fake);
+
+        var page = await svc.GetMatchupsAsync(default);
+
+        Assert.Equal(MightPulseStatus.Ok, page.Status);
+        var vm = page.Model!;
+        Assert.Equal(23, vm.Season);
+        Assert.Equal(1, vm.Rows[0].Kid);
+        Assert.Equal(118, vm.Rows[0].OpponentKid);
+        Assert.Null(vm.Rows.First(r => r.Kid == 10).OpponentKid);
+
+        var first = vm.Slice(1, null);
+        Assert.Equal(KvkMatchupsVm.PageSize, first.Rows.Count);
+        Assert.True(first.Pages > 1);
+        Assert.Equal(first.Pages, vm.Slice(9999, null).Page);
+
+        var filtered = vm.Slice(1, 118);
+        Assert.Contains(filtered.Rows, r => r.Kid == 1 && r.OpponentKid == 118);
+        Assert.All(filtered.Rows, r => Assert.True(r.Kid == 118 || r.OpponentKid == 118));
+    }
+
+    [Fact]
+    public async Task Events_service_maps_categories_and_iso_times()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Events.Returns(new KingdomEventsDto
+        {
+            Kid = 1241,
+            Date = "2026-11-12",
+            Count = 2,
+            Categories =
+            [
+                new EventCategoryDto
+                {
+                    Name = "Deals",
+                    Events =
+                    [
+                        new KingdomEventDto { Name = "A", When = "w", BeginTs = 1793000000, EndTs = 1793003600 },
+                        new KingdomEventDto { Name = "B", When = "13 Nov", BeginTs = null, EndTs = null },
+                    ],
+                },
+                new EventCategoryDto { Name = "Empty", Events = [] },
+            ],
+        });
+        var svc = new EventsService(fake);
+
+        var page = await svc.GetAsync(1241, default);
+
+        var vm = page.Model!;
+        var cat = Assert.Single(vm.Categories);
+        Assert.Equal("Deals", cat.Name);
+        Assert.Equal("2026-10-26T07:33:20Z", cat.Events[0].BeginIso);
+        Assert.Equal("2026-10-26T08:33:20Z", cat.Events[0].EndIso);
+        Assert.Null(cat.Events[1].BeginIso);
+        Assert.Equal("13 Nov", cat.Events[1].When);
+    }
+
+    [Fact]
+    public async Task Events_service_passes_through_non_ok_status()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Events.Result = new MightPulseResult<KingdomEventsDto>(MightPulseStatus.Forbidden);
+        var page = await new EventsService(fake).GetAsync(1241, default);
+        Assert.Equal(MightPulseStatus.Forbidden, page.Status);
+        Assert.Null(page.Model);
+    }
+}

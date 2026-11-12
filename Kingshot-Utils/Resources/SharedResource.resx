@@ -45,7 +45,7 @@
   <data name="Problem.QuotaExhausted" xml:space="preserve"><value>The site has used up its data allowance for now. Try again in a little while.</value></data>
   <data name="Problem.Unavailable" xml:space="preserve"><value>MightPulse isn't responding right now. Try again in a few minutes.</value></data>
   <data name="Problem.LookupFailed" xml:space="preserve"><value>The game server didn't answer this lookup. Try again shortly.</value></data>
-  <data name="Problem.Forbidden" xml:space="preserve"><value>This data isn't included in the site's MightPulse plan.</value></data>
+  <data name="Problem.Forbidden" xml:space="preserve"><value>This data needs a Mighty-tier MightPulse key, and the site's key does not include it. The site owner can upgrade the key.</value></data>
   <data name="Problem.InvalidRequest" xml:space="preserve"><value>That request isn't valid. Check what you entered and try again.</value></data>
   <data name="Problem.Unauthorized" xml:space="preserve"><value>MightPulse rejected the site's key. The site owner needs to check it.</value></data>
   <data name="Error.Title" xml:space="preserve"><value>Something went wrong</value></data>
@@ -313,4 +313,50 @@
   <data name="Kingdoms.NoRows" xml:space="preserve"><value>This board has no entries.</value></data>
   <data name="Kingdoms.TryAnother" xml:space="preserve"><value>Try another kingdom</value></data>
   <data name="Kingdoms.TotalPower" xml:space="preserve"><value>Kingdom total power</value></data>
+  <data name="Kvk.Title" xml:space="preserve"><value>KvK</value></data>
+  <data name="Kvk.Lede" xml:space="preserve"><value>See a kingdom's current KvK opponent and prep-day scores.</value></data>
+  <data name="Kvk.GoTitle" xml:space="preserve"><value>Open a kingdom's KvK</value></data>
+  <data name="Kvk.AllMatchups" xml:space="preserve"><value>All matchups this season</value></data>
+  <data name="Kvk.TryAnother" xml:space="preserve"><value>Try another kingdom</value></data>
+  <data name="Kvk.Season" xml:space="preserve"><value>Season {0}</value></data>
+  <data name="Kvk.Stage.resurrection" xml:space="preserve"><value>Resurrection</value></data>
+  <data name="Kvk.Stage.armament" xml:space="preserve"><value>Armament</value></data>
+  <data name="Kvk.Matchup" xml:space="preserve"><value>Matchup and prep-day scores</value></data>
+  <data name="Kvk.Versus" xml:space="preserve"><value>vs</value></data>
+  <data name="Kvk.Bye" xml:space="preserve"><value>Bye</value></data>
+  <data name="Kvk.ByeNote" xml:space="preserve"><value>This kingdom has no opponent this season.</value></data>
+  <data name="Kvk.SplitLabel" xml:space="preserve"><value>{0} {1}% against {2} {3}%</value></data>
+  <data name="Kvk.ScoresUpdated" xml:space="preserve"><value>Scores updated</value></data>
+  <data name="Kvk.PrepDays" xml:space="preserve"><value>Prep days</value></data>
+  <data name="Kvk.DayN" xml:space="preserve"><value>Day {0}</value></data>
+  <data name="Kvk.Day.InProgress" xml:space="preserve"><value>In progress</value></data>
+  <data name="Kvk.Day.Ended" xml:space="preserve"><value>Ended</value></data>
+  <data name="Kvk.Day.Soon" xml:space="preserve"><value>Available soon</value></data>
+  <data name="Kvk.Outcome.win" xml:space="preserve"><value>won</value></data>
+  <data name="Kvk.Outcome.loss" xml:space="preserve"><value>lost</value></data>
+  <data name="Kvk.Outcome.tie" xml:space="preserve"><value>tied</value></data>
+  <data name="Kvk.ScoresNotPublished" xml:space="preserve"><value>Scores for this matchup have not been published yet.</value></data>
+  <data name="Kvk.HeadToHead" xml:space="preserve"><value>Head to head</value></data>
+  <data name="Kvk.HeadToHeadHelp" xml:space="preserve"><value>Each bar is measured against the larger of the two values on its row.</value></data>
+  <data name="Kvk.H2h.active_players" xml:space="preserve"><value>Active players</value></data>
+  <data name="Kvk.H2h.gov_power" xml:space="preserve"><value>Governor power</value></data>
+  <data name="Kvk.H2h.kills" xml:space="preserve"><value>Kills</value></data>
+  <data name="Kvk.H2h.troop_power" xml:space="preserve"><value>Troop power</value></data>
+  <data name="Kvk.H2h.migrant_score" xml:space="preserve"><value>Migrant score</value></data>
+  <data name="Kvk.H2h.mystic_trial" xml:space="preserve"><value>Mystic Trial</value></data>
+  <data name="Kvk.MatchupsTitle" xml:space="preserve"><value>KvK matchups</value></data>
+  <data name="Kvk.MatchupsLede" xml:space="preserve"><value>Every pairing of season {0}.</value></data>
+  <data name="Kvk.FilterLabel" xml:space="preserve"><value>Only pairings of kingdom</value></data>
+  <data name="Kvk.FilterSubmit" xml:space="preserve"><value>Filter</value></data>
+  <data name="Kvk.NoMatchups" xml:space="preserve"><value>No matchups found.</value></data>
+  <data name="Kvk.PairingCount" xml:space="preserve"><value>Pairings: {0}</value></data>
+  <data name="Kvk.Opponent" xml:space="preserve"><value>Opponent</value></data>
+  <data name="Events.Title" xml:space="preserve"><value>Events</value></data>
+  <data name="Events.Lede" xml:space="preserve"><value>See which events are running in a kingdom, and when they start and end.</value></data>
+  <data name="Events.GoTitle" xml:space="preserve"><value>Open a kingdom's events</value></data>
+  <data name="Events.ForKingdom" xml:space="preserve"><value>Events in kingdom {0}.</value></data>
+  <data name="Events.LocalTimes" xml:space="preserve"><value>Times are in your local time.</value></data>
+  <data name="Events.None" xml:space="preserve"><value>No events are listed for this kingdom.</value></data>
+  <data name="Events.Starts" xml:space="preserve"><value>Starts</value></data>
+  <data name="Events.Ends" xml:space="preserve"><value>Ends</value></data>
 </root>

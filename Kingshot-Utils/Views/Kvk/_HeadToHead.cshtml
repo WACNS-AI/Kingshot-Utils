@@ -1,0 +1,31 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.Kvk
+@model KvkVm
+@functions {
+    private static string W(double fill) => Math.Round(fill * 100, 2).ToString("0.##", CultureInfo.InvariantCulture);
+}
+@if (Model.HeadToHead.Count > 0 && Model.OpponentKid is not null)
+{
+    var kid = Model.Kid.ToString(CultureInfo.InvariantCulture);
+    var oppKid = Model.OpponentKid.Value.ToString(CultureInfo.InvariantCulture);
+    <section data-block="head-to-head" aria-labelledby="h2h-title">
+        <h2 id="h2h-title" class="section-head">@L["Kvk.HeadToHead"]</h2>
+        <p class="meta h2h-help">@L["Kvk.HeadToHeadHelp"]</p>
+        <div class="panel h2h">
+            <div class="h2h-names">
+                <a class="h2h-name h2h-name--home" href="/kingdoms/@kid">@L["Players.KingdomLink", kid]</a>
+                <a class="h2h-name h2h-name--opp" href="/kingdoms/@oppKid">@L["Players.KingdomLink", oppKid]</a>
+            </div>
+            @foreach (var r in Model.HeadToHead)
+            {
+                <div class="h2h-row" data-h2h="@r.Key">
+                    <span class="h2h-label">@L[$"Kvk.H2h.{r.Key}"]</span>
+                    <span class="h2h-value h2h-value--home">@Html.CompactNumber(r.Home)</span>
+                    <span class="h2h-track h2h-track--home" aria-hidden="true"><span class="h2h-bar" style="inline-size: @(W(r.HomeFill))%"></span></span>
+                    <span class="h2h-track h2h-track--opp" aria-hidden="true"><span class="h2h-bar" style="inline-size: @(W(r.OpponentFill))%"></span></span>
+                    <span class="h2h-value h2h-value--opp">@Html.CompactNumber(r.Opponent)</span>
+                </div>
+            }
+        </div>
+    </section>
+}
