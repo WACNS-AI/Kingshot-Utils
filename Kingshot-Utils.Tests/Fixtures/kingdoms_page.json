@@ -1,0 +1,3707 @@
+{
+ "ok": true,
+ "count": 2614,
+ "filtered": 2614,
+ "page": 1,
+ "size": 24,
+ "pages": 109,
+ "q": "",
+ "kingdoms": [
+  {
+   "kid": 1,
+   "name": null,
+   "banner_url": "/assets/icons/capital_icon_got_10.png",
+   "player_count": 18982,
+   "located": 4545,
+   "active_players": 4545,
+   "active_7d": 1690,
+   "active_30d": 3313,
+   "alliance_count": 1460,
+   "gov_power": 62984338807,
+   "alliance_power": 256510723323,
+   "alliance_kills": 8219266062,
+   "kills": 7372683970,
+   "hero_power": 1155650483,
+   "single_hero_power": 1155650483,
+   "hero_total": 7567114182,
+   "troop_power": 43653951584,
+   "building_power": 1012386290,
+   "science_power": 4788412490,
+   "research_power": 4788412490,
+   "hero_no_equip": 4479447655,
+   "hero_without_equip": 4479447655,
+   "hero_equip": 3148614645,
+   "lord_equip": 1318645008,
+   "governor_gear_power": 1318645008,
+   "lord_gem": 1536337600,
+   "governor_charm_power": 1536337600,
+   "pet_power": 2700520920,
+   "island_prosperity": 16771900,
+   "migrant_score": 175259288,
+   "mystic_trial": 245922,
+   "master_power": 1866990760,
+   "power_gain_7d": 19746070732,
+   "tc_pushers_7d": 884,
+   "age_days": 626,
+   "opened_on": "2025-02-24",
+   "power": 335285777599,
+   "avg_power": 17699719,
+   "power_rank": 1920,
+   "activity_rank": 1461,
+   "health": "C",
+   "stats_pending": false,
+   "board_totals": [
+    {
+     "type": 1,
+     "key": "alliance_power",
+     "label": "Alliance power",
+     "total": 256510723323
+    },
+    {
+     "type": 2,
+     "key": "alliance_kills",
+     "label": "Alliance kills",
+     "total": 8219266062
+    },
+    {
+     "type": 3,
+     "key": "personal_power",
+     "label": "Gov power",
+     "total": 62984338807
+    },
+    {
+     "type": 4,
+     "key": "kills",
+     "label": "Kills",
+     "total": 7372683970
+    },
+    {
+     "type": 7,
+     "key": "single_hero",
+     "label": "Single hero power",
+     "total": 1155650483
+    },
+    {
+     "type": 8,
+     "key": "hero_total",
+     "label": "Hero total",
+     "total": 7567114182
+    },
+    {
+     "type": 9,
+     "key": "troop_power",
+     "label": "Troop power",
+     "total": 43653951584
+    },
+    {
+     "type": 10,
+     "key": "building_power",
+     "label": "Building power",
+     "total": 1012386290
+    },
+    {
+     "type": 11,
+     "key": "research_power",
+     "label": "Research power",
+     "total": 4788412490
+    },
+    {
+     "type": 12,
+     "key": "hero_no_equip",
+     "label": "Hero without equip",
+     "total": 4479447655
+    },
+    {
+     "type": 13,
+     "key": "hero_equip",
+     "label": "Hero equip",
+     "total": 3148614645
+    },
+    {
+     "type": 14,
+     "key": "gov_gear",
+     "label": "Governor gear power",
+     "total": 1318645008
+    },
+    {
+     "type": 15,
+     "key": "gov_charm",
+     "label": "Governor charm power",
+     "total": 1536337600
+    },
+    {
+     "type": 16,
+     "key": "pet_power",
+     "label": "Pet power",
+     "total": 2700520920
+    },
+    {
+     "type": 18,
+     "key": "island_prosperity",
+     "label": "Island prosperity",
+     "total": 16771900
+    },
+    {
+     "type": 19,
+     "key": "migrant_score",
+     "label": "Migrant score",
+     "total": 175259288
+    },
+    {
+     "type": 20,
+     "key": "mystic_trial",
+     "label": "Mystic Trial",
+     "total": 245922
+    },
+    {
+     "type": 29,
+     "key": "master_power",
+     "label": "Master power",
+     "total": 1866990760
+    }
+   ]
+  },
+  {
+   "kid": 2,
+   "name": null,
+   "banner_url": "/assets/icons/capital_icon_got_15.png",
+   "player_count": 3270,
+   "located": 400,
+   "active_players": 400,
+   "active_7d": 199,
+   "active_30d": 479,
+   "alliance_count": 207,
+   "gov_power": 26012687044,
+   "alliance_power": 32384080310,
+   "alliance_kills": 395958756,
+   "kills": 1147497534,
+   "hero_power": 454596516,
+   "single_hero_power": 454596516,
+   "hero_total": 4020674392,
+   "troop_power": 15907559674,
+   "building_power": 809025848,
+   "science_power": 1490608182,
+   "research_power": 1490608182,
+   "hero_no_equip": 2876227482,
+   "hero_without_equip": 2876227482,
+   "hero_equip": 1186692696,
+   "lord_equip": 826328160,
+   "governor_gear_power": 826328160,
+   "lord_gem": 846970900,
+   "governor_charm_power": 846970900,
+   "pet_power": 1853847480,
+   "island_prosperity": 10334300,
+   "migrant_score": 55290914,
+   "mystic_trial": 139816,
+   "master_power": 960582260,
+   "power_gain_7d": 1029068737,
+   "tc_pushers_7d": 73,
+   "age_days": 624,
+   "opened_on": "2025-02-26",
+   "power": 52691883902,
+   "avg_power": 16133461,
+   "power_rank": 2231,
+   "activity_rank": 904,
+   "health": "F",
+   "stats_pending": false,
+   "board_totals": [
+    {
+     "type": 1,
+     "key": "alliance_power",
+     "label": "Alliance power",
+     "total": 32384080310
+    },
+    {
+     "type": 2,
+     "key": "alliance_kills",
+     "label": "Alliance kills",
+     "total": 395958756
+    },
+    {
+     "type": 3,
+     "key": "personal_power",
+     "label": "Gov power",
+     "total": 26012687044
+    },
+    {
+     "type": 4,
+     "key": "kills",
+     "label": "Kills",
+     "total": 1147497534
+    },
+    {
+     "type": 7,
+     "key": "single_hero",
+     "label": "Single hero power",
+     "total": 454596516
+    },
+    {
+     "type": 8,
+     "key": "hero_total",
+     "label": "Hero total",
+     "total": 4020674392
+    },
+    {
+     "type": 9,
+     "key": "troop_power",
+     "label": "Troop power",
+     "total": 15907559674
+    },
+    {
+     "type": 10,
+     "key": "building_power",
+     "label": "Building power",
+     "total": 809025848
+    },
+    {
+     "type": 11,
+     "key": "research_power",
+     "label": "Research power",
+     "total": 1490608182
+    },
+    {
+     "type": 12,
+     "key": "hero_no_equip",
+     "label": "Hero without equip",
+     "total": 2876227482
+    },
+    {
+     "type": 13,
+     "key": "hero_equip",
+     "label": "Hero equip",
+     "total": 1186692696
+    },
+    {
+     "type": 14,
+     "key": "gov_gear",
+     "label": "Governor gear power",
+     "total": 826328160
+    },
+    {
+     "type": 15,
+     "key": "gov_charm",
+     "label": "Governor charm power",
+     "total": 846970900
+    },
+    {
+     "type": 16,
+     "key": "pet_power",
+     "label": "Pet power",
+     "total": 1853847480
+    },
+    {
+     "type": 18,
+     "key": "island_prosperity",
+     "label": "Island prosperity",
+     "total": 10334300
+    },
+    {
+     "type": 19,
+     "key": "migrant_score",
+     "label": "Migrant score",
+     "total": 55290914
+    },
+    {
+     "type": 20,
+     "key": "mystic_trial",
+     "label": "Mystic Trial",
+     "total": 139816
+    },
+    {
+     "type": 29,
+     "key": "master_power",
+     "label": "Master power",
+     "total": 960582260
+    }
+   ]
+  },
+  {
+   "kid": 3,
+   "name": null,
+   "banner_url": "/assets/icons/capital_icon_got_16.png",
+   "player_count": 5622,
+   "located": 831,
+   "active_players": 831,
+   "active_7d": 263,
+   "active_30d": 606,
+   "alliance_count": 505,
+   "gov_power": 34382785676,
+   "alliance_power": 57333680175,
+   "alliance_kills": 1322949824,
+   "kills": 1907082173,
+   "hero_power": 623470896,
+   "single_hero_power": 623470896,
+   "hero_total": 5126330138,
+   "troop_power": 21354949703,
+   "building_power": 924044100,
+   "science_power": 2524085518,
+   "research_power": 2524085518,
+   "hero_no_equip": 3516811908,
+   "hero_without_equip": 3516811908,
+   "hero_equip": 1641637725,
+   "lord_equip": 977697408,
+   "governor_gear_power": 977697408,
+   "lord_gem": 1041582800,
+   "governor_charm_power": 1041582800,
+   "pet_power": 2226349080,
+   "island_prosperity": 12597200,
+   "migrant_score": 97893362,
+   "mystic_trial": 178178,
+   "master_power": 1277607480,
+   "power_gain_7d": 4354248116,
+   "tc_pushers_7d": 83,
+   "age_days": 623,
+   "opened_on": "2025-02-27",
+   "power": 83033226912,
+   "avg_power": 15004197,
+   "power_rank": 2377,
+   "activity_rank": 1815,
+   "health": "F",
+   "stats_pending": false,
+   "board_totals": [
+    {
+     "type": 1,
+     "key": "alliance_power",
+     "label": "Alliance power",
+     "total": 57333680175
+    },
+    {
+     "type": 2,
+     "key": "alliance_kills",
+     "label": "Alliance kills",
+     "total": 1322949824
+    },
+    {
+     "type": 3,
+     "key": "personal_power",
+     "label": "Gov power",
+     "total": 34382785676
+    },
+    {
+     "type": 4,
+     "key": "kills",
+     "label": "Kills",
+     "total": 1907082173
+    },
+    {
+     "type": 7,
+     "key": "single_hero",
+     "label": "Single hero power",
+     "total": 623470896
+    },
+    {
+     "type": 8,
+     "key": "hero_total",
+     "label": "Hero total",
+     "total": 5126330138
+    },
+    {
+     "type": 9,
+     "key": "troop_power",
+     "label": "Troop power",
+     "total": 21354949703
+    },
+    {
+     "type": 10,
+     "key": "building_power",
+     "label": "Building power",
+     "total": 924044100
+    },
+    {
+     "type": 11,
+     "key": "research_power",
+     "label": "Research power",
+     "total": 2524085518
+    },
+    {
+     "type": 12,
+     "key": "hero_no_equip",
+     "label": "Hero without equip",
+     "total": 3516811908
+    },
+    {
+     "type": 13,
+     "key": "hero_equip",
+     "label": "Hero equip",
+     "total": 1641637725
+    },
+    {
+     "type": 14,
+     "key": "gov_gear",
+     "label": "Governor gear power",
+     "total": 977697408
+    },
+    {
+     "type": 15,
+     "key": "gov_charm",
+     "label": "Governor charm power",
+     "total": 1041582800
+    },
+    {
+     "type": 16,
+     "key": "pet_power",
+     "label": "Pet power",
+     "total": 2226349080
+    },
+    {
+     "type": 18,
+     "key": "island_prosperity",
+     "label": "Island prosperity",
+     "total": 12597200
+    },
+    {
+     "type": 19,
+     "key": "migrant_score",
+     "label": "Migrant score",
+     "total": 97893362
+    },
+    {
+     "type": 20,
+     "key": "mystic_trial",
+     "label": "Mystic Trial",
+     "total": 178178
+    },
+    {
+     "type": 29,
+     "key": "master_power",
+     "label": "Master power",
+     "total": 1277607480
+    }
+   ]
+  },
+  {
+   "kid": 4,
+   "name": null,
+   "banner_url": "/assets/icons/capital_icon_got_20.png",
+   "player_count": 3987,
+   "located": 593,
+   "active_players": 593,
+   "active_7d": 222,
+   "active_30d": 433,
+   "alliance_count": 305,
+   "gov_power": 50197950426,
+   "alliance_power": 113379403915,
+   "alliance_kills": 2791433799,
+   "kills": 2593510593,
+   "hero_power": 734022089,
+   "single_hero_power": 734022089,
+   "hero_total": 5963153614,
+   "troop_power": 34652138125,
+   "building_power": 993177854,
+   "science_power": 3347454991,
+   "research_power": 3347454991,
+   "hero_no_equip": 4021268710,
+   "hero_without_equip": 4021268710,
+   "hero_equip": 2006727933,
+   "lord_equip": 1079552016,
+   "governor_gear_power": 1079552016,
+   "lord_gem": 1180014400,
+   "governor_charm_power": 1180014400,
+   "pet_power": 2480738400,
+   "island_prosperity": 14199050,
+   "migrant_score": 125968590,
+   "mystic_trial": 203352,
+   "master_power": 1491779540,
+   "power_gain_7d": 6604408069,
+   "tc_pushers_7d": 84,
+   "age_days": 622,
+   "opened_on": "2025-02-28",
+   "power": 139234002222,
+   "avg_power": 35027421,
+   "power_rank": 2280,
+   "activity_rank": 1453,
+   "health": "F",
+   "stats_pending": false,
+   "board_totals": [
+    {
+     "type": 1,
+     "key": "alliance_power",
+     "label": "Alliance power",
+     "total": 113379403915
+    },
+    {
+     "type": 2,
+     "key": "alliance_kills",
+     "label": "Alliance kills",
+     "total": 2791433799
+    },
+    {
+     "type": 3,
+     "key": "personal_power",
+     "label": "Gov power",
+     "total": 50197950426
+    },
+    {
+     "type": 4,
+     "key": "kills",
+     "label": "Kills",
+     "total": 2593510593
+    },
+    {
+     "type": 7,
+     "key": "single_hero",
+     "label": "Single hero power",
+     "total": 734022089
+    },
+    {
+     "type": 8,
+     "key": "hero_total",
+     "label": "Hero total",
+     "total": 5963153614
+    },
+    {
+     "type": 9,
+     "key": "troop_power",
+     "label": "Troop power",
+     "total": 34652138125
+    },
+    {
+     "type": 10,
+     "key": "building_power",
+     "label": "Building power",
+     "total": 993177854
+    },
+    {
+     "type": 11,
+     "key": "research_power",
+     "label": "Research power",
+     "total": 3347454991
+    },
+    {
+     "type": 12,
+     "key": "hero_no_equip",
+     "label": "Hero without equip",
+     "total": 4021268710
+    },
+    {
+     "type": 13,
+     "key": "hero_equip",
+     "label": "Hero equip",
+     "total": 2006727933
+    },
+    {
+     "type": 14,
+     "key": "gov_gear",
+     "label": "Governor gear power",
+     "total": 1079552016
+    },
+    {
+     "type": 15,
+     "key": "gov_charm",
+     "label": "Governor charm power",
+     "total": 1180014400
+    },
+    {
+     "type": 16,
+     "key": "pet_power",
+     "label": "Pet power",
+     "total": 2480738400
+    },
+    {
+     "type": 18,
+     "key": "island_prosperity",
+     "label": "Island prosperity",
+     "total": 14199050
+    },
+    {
+     "type": 19,
+     "key": "migrant_score",
+     "label": "Migrant score",
+     "total": 125968590
+    },
+    {
+     "type": 20,
+     "key": "mystic_trial",
+     "label": "Mystic Trial",
+     "total": 203352
+    },
+    {
+     "type": 29,
+     "key": "master_power",
+     "label": "Master power",
+     "total": 1491779540
+    }
+   ]
+  },
+  {
+   "kid": 5,
+   "name": null,
+   "banner_url": "/assets/icons/capital_icon_got_7.png",
+   "player_count": 3202,
+   "located": 448,
+   "active_players": 448,
+   "active_7d": 203,
+   "active_30d": 431,
+   "alliance_count": 167,
+   "gov_power": 50650263371,
+   "alliance_power": 71934255929,
+   "alliance_kills": 2948717656,
+   "kills": 3173630522,
+   "hero_power": 845817953,
+   "single_hero_power": 845817953,
+   "hero_total": 6228081394,
+   "troop_power": 34485998578,
+   "building_power": 970065203,
+   "science_power": 3436797202,
+   "research_power": 3436797202,
+   "hero_no_equip": 4000238232,
+   "hero_without_equip": 4000238232,
+   "hero_equip": 2264925768,
+   "lord_equip": 1076284656,
+   "governor_gear_power": 1076284656,
+   "lord_gem": 1220609000,
+   "governor_charm_power": 1220609000,
+   "pet_power": 2483319840,
+   "island_prosperity": 14634750,
+   "migrant_score": 133092134,
+   "mystic_trial": 206694,
+   "master_power": 1531533720,
+   "power_gain_7d": 3771646125,
+   "tc_pushers_7d": 58,
+   "age_days": 621,
+   "opened_on": "2025-03-01",
+   "power": 94285406019,
+   "avg_power": 29519538,
+   "power_rank": 2208,
+   "activity_rank": 1078,
+   "health": "F",
+   "stats_pending": false,
+   "board_totals": [
+    {
+     "type": 1,
+     "key": "alliance_power",
+     "label": "Alliance power",
+     "total": 71934255929
+    },
+    {
+     "type": 2,
+     "key": "alliance_kills",
+     "label": "Alliance kills",
+     "total": 2948717656
+    },
+    {
+     "type": 3,
+     "key": "personal_power",
+     "label": "Gov power",
+     "total": 50650263371
+    },
+    {
+     "type": 4,
+     "key": "kills",
+     "label": "Kills",
+     "total": 3173630522
+    },
+    {
+     "type": 7,
+     "key": "single_hero",
+     "label": "Single hero power",
+     "total": 845817953
+    },
+    {
+     "type": 8,
+     "key": "hero_total",
+     "label": "Hero total",
+     "total": 6228081394
+    },
+    {
+     "type": 9,
+     "key": "troop_power",
+     "label": "Troop power",
+     "total": 34485998578
+    },
+    {
+     "type": 10,
+     "key": "building_power",
+     "label": "Building power",
+     "total": 970065203
+    },
+    {
+     "type": 11,
+     "key": "research_power",
+     "label": "Research power",
+     "total": 3436797202
+    },
+    {
+     "type": 12,
+     "key": "hero_no_equip",
+     "label": "Hero without equip",
+     "total": 4000238232
+    },
+    {
+     "type": 13,
+     "key": "hero_equip",
+     "label": "Hero equip",
+     "total": 2264925768
+    },
+    {
+     "type": 14,
+     "key": "gov_gear",
+     "label": "Governor gear power",
+     "total": 1076284656
+    },
+    {
+     "type": 15,
+     "key": "gov_charm",
+     "label": "Governor charm power",
+     "total": 1220609000
+    },
+    {
+     "type": 16,
+     "key": "pet_power",
+     "label": "Pet power",
+     "total": 2483319840
+    },
+    {
+     "type": 18,
+     "key": "island_prosperity",
+     "label": "Island prosperity",
+     "total": 14634750
+    },
+    {
+     "type": 19,
+     "key": "migrant_score",
+     "label": "Migrant score",
+     "total": 133092134
+    },
+    {
+     "type": 20,
+     "key": "mystic_trial",
+     "label": "Mystic Trial",
+     "total": 206694
+    },
+    {
+     "type": 29,
+     "key": "master_power",
+     "label": "Master power",
+     "total": 1531533720
+    }
+   ]
+  },
+  {
+   "kid": 6,
+   "name": null,
+   "banner_url": "/assets/icons/capital_icon_got_8.png",
+   "player_count": 4855,
+   "located": 695,
+   "active_players": 695,
+   "active_7d": 261,
+   "active_30d": 558,
+   "alliance_count": 357,
+   "gov_power": 55476098976,
+   "alliance_power": 98760031614,
+   "alliance_kills": 4765380127,
+   "kills": 4856853840,
+   "hero_power": 827629405,
+   "single_hero_power": 827629405,
+   "hero_total": 6272690022,
+   "troop_power": 38859924089,
+   "building_power": 997060883,
+   "science_power": 3601027906,
+   "research_power": 3601027906,
+   "hero_no_equip": 4080865145,
+   "hero_without_equip": 4080865145,
+   "hero_equip": 2253946338,
+   "lord_equip": 1147543968,
+   "governor_gear_power": 1147543968,
+   "lord_gem": 1283416800,
+   "governor_charm_power": 1283416800,
+   "pet_power": 2517764640,
+   "island_prosperity": 14973750,
+   "migrant_score": 142521056,
+   "mystic_trial": 215408,
+   "master_power": 1534690260,
+   "power_gain_7d": 9647143872,
+   "tc_pushers_7d": 85,
+   "age_days": 620,
+   "opened_on": "2025-03-02",
+   "power": 125667788133,
+   "avg_power": 25953694,
+   "power_rank": 2306,
+   "activity_rank": 1439,
+   "health": "F",
+   "stats_pending": false,
+   "board_totals": [
+    {
+     "type": 1,
+     "key": "alliance_power",
+     "label": "Alliance power",
+     "total": 98760031614
+    },
+    {
+     "type": 2,
+     "key": "alliance_kills",
+     "label": "Alliance kills",
+     "total": 4765380127
+    },
+    {
+     "type": 3,
+     "key": "personal_power",
+     "label": "Gov power",
+     "total": 55476098976
+    },
+    {
+     "type": 4,
+     "key": "kills",
+     "label": "Kills",
+     "total": 4856853840
+    },
+    {
+     "type": 7,
+     "key": "single_hero",
+     "label": "Single hero power",
+     "total": 827629405
+    },
+    {
+     "type": 8,
+     "key": "hero_total",
+     "label": "Hero total",
+     "total": 6272690022
+    },
+    {
+     "type": 9,
+     "key": "troop_power",
+     "label": "Troop power",
+     "total": 38859924089
+    },
+    {
+     "type": 10,
+     "key": "building_power",
+     "label": "Building power",
+     "total": 997060883
+    },
+    {
+     "type": 11,
+     "key": "research_power",
+     "label": "Research power",
+     "total": 3601027906
+    },
+    {
+     "type": 12,
+     "key": "hero_no_equip",
+     "label": "Hero without equip",
+     "total": 4080865145
+    },
+    {
+     "type": 13,
+     "key": "hero_equip",
+     "label": "Hero equip",
+     "total": 2253946338
+    },
+    {
+     "type": 14,
+     "key": "gov_gear",
+     "label": "Governor gear power",
+     "total": 1147543968
+    },
+    {
+     "type": 15,
+     "key": "gov_charm",
+     "label": "Governor charm power",
+     "total": 1283416800
+    },
+    {
+     "type": 16,
+     "key": "pet_power",
+     "label": "Pet power",
+     "total": 2517764640
+    },
+    {
+     "type": 18,
+     "key": "island_prosperity",
+     "label": "Island prosperity",
+     "total": 14973750
+    },
+    {
+     "type": 19,
+     "key": "migrant_score",
+     "label": "Migrant score",
+     "total": 142521056
+    },
+    {
+     "type": 20,
+     "key": "mystic_trial",
+     "label": "Mystic Trial",
+     "total": 215408
+    },
+    {
+     "type": 29,
+     "key": "master_power",
+     "label": "Master power",
+     "total": 1534690260
+    }
+   ]
+  },
+  {
+   "kid": 7,
+   "name": null,
+   "banner_url": "/assets/icons/capital_icon_got_12.png",
+   "player_count": 3867,
+   "located": 782,
+   "active_players": 782,
+   "active_7d": 204,
+   "active_30d": 488,
+   "alliance_count": 366,
+   "gov_power": 65959130882,
+   "alliance_power": 114450810948,
+   "alliance_kills": 8484209474,
+   "kills": 8470874672,
+   "hero_power": 1223135481,
+   "single_hero_power": 1223135481,
+   "hero_total": 7907526675,
+   "troop_power": 45319908809,
+   "building_power": 1012169819,
+   "science_power": 4988366423,
+   "research_power": 4988366423,
+   "hero_no_equip": 4577885403,
+   "hero_without_equip": 4577885403,
+   "hero_equip": 3369604572,
+   "lord_equip": 1343196480,
+   "governor_gear_power": 1343196480,
+   "lord_gem": 1566431200,
+   "governor_charm_power": 1566431200,
+   "pet_power": 2733370800,
+   "island_prosperity": 16259750,
+   "migrant_score": 187631197,
+   "mystic_trial": 256079,
+   "master_power": 1878949460,
+   "power_gain_7d": 9743689110,
+   "tc_pushers_7d": 67,
+   "age_days": 619,
+   "opened_on": "2025-03-03",
+   "power": 136503915073,
+   "avg_power": 35492437,
+   "power_rank": 2313,
+   "activity_rank": 2111,
+   "health": "F",
+   "stats_pending": false,
+   "board_totals": [
+    {
+     "type": 1,
+     "key": "alliance_power",
+     "label": "Alliance power",
+     "total": 114450810948
+    },
+    {
+     "type": 2,
+     "key": "alliance_kills",
+     "label": "Alliance kills",
+     "total": 8484209474
+    },
+    {
+     "type": 3,
+     "key": "personal_power",
+     "label": "Gov power",
+     "total": 65959130882
+    },
+    {
+     "type": 4,
+     "key": "kills",
+     "label": "Kills",
+     "total": 8470874672
+    },
+    {
+     "type": 7,
+     "key": "single_hero",
+     "label": "Single hero power",
+     "total": 1223135481
+    },
+    {
+     "type": 8,
+     "key": "hero_total",
+     "label": "Hero total",
+     "total": 7907526675
+    },
+    {
+     "type": 9,
+     "key": "troop_power",
+     "label": "Troop power",
+     "total": 45319908809
+    },
+    {
+     "type": 10,
+     "key": "building_power",
+     "label": "Building power",
+     "total": 1012169819
+    },
+    {
+     "type": 11,
+     "key": "research_power",
+     "label": "Research power",
+     "total": 4988366423
+    },
+    {
+     "type": 12,
+     "key": "hero_no_equip",
+     "label": "Hero without equip",
+     "total": 4577885403
+    },
+    {
+     "type": 13,
+     "key": "hero_equip",
+     "label": "Hero equip",
+     "total": 3369604572
+    },
+    {
+     "type": 14,
+     "key": "gov_gear",
+     "label": "Governor gear power",
+     "total": 1343196480
+    },
+    {
+     "type": 15,
+     "key": "gov_charm",
+     "label": "Governor charm power",
+     "total": 1566431200
+    },
+    {
+     "type": 16,
+     "key": "pet_power",
+     "label": "Pet power",
+     "total": 2733370800
+    },
+    {
+     "type": 18,
+     "key": "island_prosperity",
+     "label": "Island prosperity",
+     "total": 16259750
+    },
+    {
+     "type": 19,
+     "key": "migrant_score",
+     "label": "Migrant score",
+     "total": 187631197
+    },
+    {
+     "type": 20,
+     "key": "mystic_trial",
+     "label": "Mystic Trial",
+     "total": 256079
+    },
+    {
+     "type": 29,
+     "key": "master_power",
+     "label": "Master power",
+     "total": 1878949460
+    }
+   ]
+  },
+  {
+   "kid": 8,
+   "name": null,
+   "banner_url": "/assets/icons/capital_icon_got_13.png",
+   "player_count": 3724,
+   "located": 631,
+   "active_players": 631,
+   "active_7d": 180,
+   "active_30d": 383,
+   "alliance_count": 337,
+   "gov_power": 58381861098,
+   "alliance_power": 91853860302,
+   "alliance_kills": 5107240586,
+   "kills": 5187435533,
+   "hero_power": 885829001,
+   "single_hero_power": 885829001,
+   "hero_total": 6745352076,
+   "troop_power": 40643278370,
+   "building_power": 1005128314,
+   "science_power": 3914369133,
+   "research_power": 3914369133,
+   "hero_no_equip": 4317215045,
+   "hero_without_equip": 4317215045,
+   "hero_equip": 2467391296,
+   "lord_equip": 1177948992,
+   "governor_gear_power": 1177948992,
+   "lord_gem": 1380630400,
+   "governor_charm_power": 1380630400,
+   "pet_power": 2562918960,
+   "island_prosperity": 15737750,
+   "migrant_score": 151618243,
+   "mystic_trial": 225523,
+   "master_power": 1651240740,
+   "power_gain_7d": 7470091680,
+   "tc_pushers_7d": 45,
+   "age_days": 618,
+   "opened_on": "2025-03-04",
+   "power": 110369768051,
+   "avg_power": 29757284,
+   "power_rank": 2367,
+   "activity_rank": 1978,
+   "health": "F",
+   "stats_pending": false,
+   "board_totals": [
+    {
+     "type": 1,
+     "key": "alliance_power",
+     "label": "Alliance power",
+     "total": 91853860302
+    },
+    {
+     "type": 2,
+     "key": "alliance_kills",
+     "label": "Alliance kills",
+     "total": 5107240586
+    },
+    {
+     "type": 3,
+     "key": "personal_power",
+     "label": "Gov power",
+     "total": 58381861098
+    },
+    {
+     "type": 4,
+     "key": "kills",
+     "label": "Kills",
+     "total": 5187435533
+    },
+    {
+     "type": 7,
+     "key": "single_hero",
+     "label": "Single hero power",
+     "total": 885829001
+    },
+    {
+     "type": 8,
+     "key": "hero_total",
+     "label": "Hero total",
+     "total": 6745352076
+    },
+    {
+     "type": 9,
+     "key": "troop_power",
+     "label": "Troop power",
+     "total": 40643278370
+    },
+    {
+     "type": 10,
+     "key": "building_power",
+     "label": "Building power",
+     "total": 1005128314
+    },
+    {
+     "type": 11,
+     "key": "research_power",
+     "label": "Research power",
+     "total": 3914369133
+    },
+    {
+     "type": 12,
+     "key": "hero_no_equip",
+     "label": "Hero without equip",
+     "total": 4317215045
+    },
+    {
+     "type": 13,
+     "key": "hero_equip",
+     "label": "Hero equip",
+     "total": 2467391296
+    },
+    {
+     "type": 14,
+     "key": "gov_gear",
+     "label": "Governor gear power",
+     "total": 1177948992
+    },
+    {
+     "type": 15,
+     "key": "gov_charm",
+     "label": "Governor charm power",
+     "total": 1380630400
+    },
+    {
+     "type": 16,
+     "key": "pet_power",
+     "label": "Pet power",
+     "total": 2562918960
+    },
+    {
+     "type": 18,
+     "key": "island_prosperity",
+     "label": "Island prosperity",
+     "total": 15737750
+    },
+    {
+     "type": 19,
+     "key": "migrant_score",
+     "label": "Migrant score",
+     "total": 151618243
+    },
+    {
+     "type": 20,
+     "key": "mystic_trial",
+     "label": "Mystic Trial",
+     "total": 225523
+    },
+    {
+     "type": 29,
+     "key": "master_power",
+     "label": "Master power",
+     "total": 1651240740
+    }
+   ]
+  },
+  {
+   "kid": 9,
+   "name": null,
+   "banner_url": "/assets/icons/capital_icon_got_18.png",
+   "player_count": 3320,
+   "located": 473,
+   "active_players": 473,
+   "active_7d": 171,
+   "active_30d": 410,
+   "alliance_count": 238,
+   "gov_power": 46704271286,
+   "alliance_power": 64185884499,
+   "alliance_kills": 3276128269,
+   "kills": 3731825892,
+   "hero_power": 805829495,
+   "single_hero_power": 805829495,
+   "hero_total": 5992696170,
+   "troop_power": 30301489909,
+   "building_power": 972562244,
+   "science_power": 3635324180,
+   "research_power": 3635324180,
+   "hero_no_equip": 3901140797,
+   "hero_without_equip": 3901140797,
+   "hero_equip": 2109386967,
+   "lord_equip": 1099202304,
+   "governor_gear_power": 1099202304,
+   "lord_gem": 1224410000,
+   "governor_charm_power": 1224410000,
+   "pet_power": 2441763600,
+   "island_prosperity": 14398400,
+   "migrant_score": 131663217,
+   "mystic_trial": 207335,
+   "master_power": 1483647000,
+   "power_gain_7d": 2689320497,
+   "tc_pushers_7d": 31,
+   "age_days": 617,
+   "opened_on": "2025-03-05",
+   "power": 81812398403,
+   "avg_power": 24679456,
+   "power_rank": 2332,
+   "activity_rank": 1530,
+   "health": "F",
+   "stats_pending": false,
+   "board_totals": [
+    {
+     "type": 1,
+     "key": "alliance_power",
+     "label": "Alliance power",
+     "total": 64185884499
+    },
+    {
+     "type": 2,
+     "key": "alliance_kills",
+     "label": "Alliance kills",
+     "total": 3276128269
+    },
+    {
+     "type": 3,
+     "key": "personal_power",
+     "label": "Gov power",
+     "total": 46704271286
+    },
+    {
+     "type": 4,
+     "key": "kills",
+     "label": "Kills",
+     "total": 3731825892
+    },
+    {
+     "type": 7,
+     "key": "single_hero",
+     "label": "Single hero power",
+     "total": 805829495
+    },
+    {
+     "type": 8,
+     "key": "hero_total",
+     "label": "Hero total",
+     "total": 5992696170
+    },
+    {
+     "type": 9,
+     "key": "troop_power",
+     "label": "Troop power",
+     "total": 30301489909
+    },
+    {
+     "type": 10,
+     "key": "building_power",
+     "label": "Building power",
+     "total": 972562244
+    },
+    {
+     "type": 11,
+     "key": "research_power",
+     "label": "Research power",
+     "total": 3635324180
+    },
+    {
+     "type": 12,
+     "key": "hero_no_equip",
+     "label": "Hero without equip",
+     "total": 3901140797
+    },
+    {
+     "type": 13,
+     "key": "hero_equip",
+     "label": "Hero equip",
+     "total": 2109386967
+    },
+    {
+     "type": 14,
+     "key": "gov_gear",
+     "label": "Governor gear power",
+     "total": 1099202304
+    },
+    {
+     "type": 15,
+     "key": "gov_charm",
+     "label": "Governor charm power",
+     "total": 1224410000
+    },
+    {
+     "type": 16,
+     "key": "pet_power",
+     "label": "Pet power",
+     "total": 2441763600
+    },
+    {
+     "type": 18,
+     "key": "island_prosperity",
+     "label": "Island prosperity",
+     "total": 14398400
+    },
+    {
+     "type": 19,
+     "key": "migrant_score",
+     "label": "Migrant score",
+     "total": 131663217
+    },
+    {
+     "type": 20,
+     "key": "mystic_trial",
+     "label": "Mystic Trial",
+     "total": 207335
+    },
+    {
+     "type": 29,
+     "key": "master_power",
+     "label": "Master power",
+     "total": 1483647000
+    }
+   ]
+  },
+  {
+   "kid": 10,
+   "name": null,
+   "banner_url": "/assets/icons/capital_icon_got_4.png",
+   "player_count": 3179,
+   "located": 352,
+   "active_players": 352,
+   "active_7d": 213,
+   "active_30d": 438,
+   "alliance_count": 170,
+   "gov_power": 18442190204,
+   "alliance_power": 18777150241,
+   "alliance_kills": 331481852,
+   "kills": 1079148211,
+   "hero_power": 374644100,
+   "single_hero_power": 374644100,
+   "hero_total": 3379173108,
+   "troop_power": 10308717257,
+   "building_power": 773947290,
+   "science_power": 1287328485,
+   "research_power": 1287328485,
+   "hero_no_equip": 2381816706,
+   "hero_without_equip": 2381816706,
+   "hero_equip": 1019217298,
+   "lord_equip": 757166400,
+   "governor_gear_power": 757166400,
+   "lord_gem": 796030000,
+   "governor_charm_power": 796030000,
+   "pet_power": 1719889560,
+   "island_prosperity": 8966800,
+   "migrant_score": 27954099,
+   "mystic_trial": 125009,
+   "master_power": 657259880,
+   "power_gain_7d": 332683400,
+   "tc_pushers_7d": 35,
+   "age_days": 616,
+   "opened_on": "2025-03-06",
+   "power": 39831526984,
+   "avg_power": 12588978,
+   "power_rank": 2169,
+   "activity_rank": 538,
+   "health": "F",
+   "stats_pending": false,
+   "board_totals": [
+    {
+     "type": 1,
+     "key": "alliance_power",
+     "label": "Alliance power",
+     "total": 18777150241
+    },
+    {
+     "type": 2,
+     "key": "alliance_kills",
+     "label": "Alliance kills",
+     "total": 331481852
+    },
+    {
+     "type": 3,
+     "key": "personal_power",
+     "label": "Gov power",
+     "total": 18442190204
+    },
+    {
+     "type": 4,
+     "key": "kills",
+     "label": "Kills",
+     "total": 1079148211
+    },
+    {
+     "type": 7,
+     "key": "single_hero",
+     "label": "Single hero power",
+     "total": 374644100
+    },
+    {
+     "type": 8,
+     "key": "hero_total",
+     "label": "Hero total",
+     "total": 3379173108
+    },
+    {
+     "type": 9,
+     "key": "troop_power",
+     "label": "Troop power",
+     "total": 10308717257
+    },
+    {
+     "type": 10,
+     "key": "building_power",
+     "label": "Building power",
+     "total": 773947290
+    },
+    {
+     "type": 11,
+     "key": "research_power",
+     "label": "Research power",
+     "total": 1287328485
+    },
+    {
+     "type": 12,
+     "key": "hero_no_equip",
+     "label": "Hero without equip",
+     "total": 2381816706
+    },
+    {
+     "type": 13,
+     "key": "hero_equip",
+     "label": "Hero equip",
+     "total": 1019217298
+    },
+    {
+     "type": 14,
+     "key": "gov_gear",
+     "label": "Governor gear power",
+     "total": 757166400
+    },
+    {
+     "type": 15,
+     "key": "gov_charm",
+     "label": "Governor charm power",
+     "total": 796030000
+    },
+    {
+     "type": 16,
+     "key": "pet_power",
+     "label": "Pet power",
+     "total": 1719889560
+    },
+    {
+     "type": 18,
+     "key": "island_prosperity",
+     "label": "Island prosperity",
+     "total": 8966800
+    },
+    {
+     "type": 19,
+     "key": "migrant_score",
+     "label": "Migrant score",
+     "total": 27954099
+    },
+    {
+     "type": 20,
+     "key": "mystic_trial",
+     "label": "Mystic Trial",
+     "total": 125009
+    },
+    {
+     "type": 29,
+     "key": "master_power",
+     "label": "Master power",
+     "total": 657259880
+    }
+   ]
+  },
+  {
+   "kid": 11,
+   "name": null,
+   "banner_url": "/assets/icons/capital_icon_got_5.png",
+   "player_count": 5590,
+   "located": 610,
+   "active_players": 610,
+   "active_7d": 190,
+   "active_30d": 440,
+   "alliance_count": 558,
+   "gov_power": 26764132716,
+   "alliance_power": 32506127079,
+   "alliance_kills": 1093160302,
+   "kills": 2155179365,
+   "hero_power": 518890376,
+   "single_hero_power": 518890376,
+   "hero_total": 4512242666,
+   "troop_power": 16078902979,
+   "building_power": 877723767,
+   "science_power": 2022638634,
+   "research_power": 2022638634,
+   "hero_no_equip": 3025459024,
+   "hero_without_equip": 3025459024,
+   "hero_equip": 1526646140,
+   "lord_equip": 914668272,
+   "governor_gear_power": 914668272,
+   "lord_gem": 973301600,
+   "governor_charm_power": 973301600,
+   "pet_power": 2105548200,
+   "island_prosperity": 12156700,
+   "migrant_score": 55814237,
+   "mystic_trial": 156470,
+   "master_power": 908884500,
+   "power_gain_7d": 2185413911,
+   "tc_pushers_7d": 28,
+   "age_days": 615,
+   "opened_on": "2025-03-07",
+   "power": 56346685658,
+   "avg_power": 10571610,
+   "power_rank": 2455,
+   "activity_rank": 1844,
+   "health": "F",
+   "stats_pending": false,
+   "board_totals": [
+    {
+     "type": 1,
+     "key": "alliance_power",
+     "label": "Alliance power",
+     "total": 32506127079
+    },
+    {
+     "type": 2,
+     "key": "alliance_kills",
+     "label": "Alliance kills",
+     "total": 1093160302
+    },
+    {
+     "type": 3,
+     "key": "personal_power",
+     "label": "Gov power",
+     "total": 26764132716
+    },
+    {
+     "type": 4,
+     "key": "kills",
+     "label": "Kills",
+     "total": 2155179365
+    },
+    {
+     "type": 7,
+     "key": "single_hero",
+     "label": "Single hero power",
+     "total": 518890376
+    },
+    {
+     "type": 8,
+     "key": "hero_total",
+     "label": "Hero total",
+     "total": 4512242666
+    },
+    {
+     "type": 9,
+     "key": "troop_power",
+     "label": "Troop power",
+     "total": 16078902979
+    },
+    {
+     "type": 10,
+     "key": "building_power",
+     "label": "Building power",
+     "total": 877723767
+    },
+    {
+     "type": 11,
+     "key": "research_power",
+     "label": "Research power",
+     "total": 2022638634
+    },
+    {
+     "type": 12,
+     "key": "hero_no_equip",
+     "label": "Hero without equip",
+     "total": 3025459024
+    },
+    {
+     "type": 13,
+     "key": "hero_equip",
+     "label": "Hero equip",
+     "total": 1526646140
+    },
+    {
+     "type": 14,
+     "key": "gov_gear",
+     "label": "Governor gear power",
+     "total": 914668272
+    },
+    {
+     "type": 15,
+     "key": "gov_charm",
+     "label": "Governor charm power",
+     "total": 973301600
+    },
+    {
+     "type": 16,
+     "key": "pet_power",
+     "label": "Pet power",
+     "total": 2105548200
+    },
+    {
+     "type": 18,
+     "key": "island_prosperity",
+     "label": "Island prosperity",
+     "total": 12156700
+    },
+    {
+     "type": 19,
+     "key": "migrant_score",
+     "label": "Migrant score",
+     "total": 55814237
+    },
+    {
+     "type": 20,
+     "key": "mystic_trial",
+     "label": "Mystic Trial",
+     "total": 156470
+    },
+    {
+     "type": 29,
+     "key": "master_power",
+     "label": "Master power",
+     "total": 908884500
+    }
+   ]
+  },
+  {
+   "kid": 12,
+   "name": null,
+   "banner_url": "/assets/icons/capital_icon_got_1.png",
+   "player_count": 5145,
+   "located": 787,
+   "active_players": 787,
+   "active_7d": 248,
+   "active_30d": 666,
+   "alliance_count": 396,
+   "gov_power": 47626247961,
+   "alliance_power": 93416618071,
+   "alliance_kills": 3166683156,
+   "kills": 4241734033,
+   "hero_power": 820177679,
+   "single_hero_power": 820177679,
+   "hero_total": 6005024157,
+   "troop_power": 31858233546,
+   "building_power": 991362580,
+   "science_power": 3513240805,
+   "research_power": 3513240805,
+   "hero_no_equip": 3963667191,
+   "hero_without_equip": 3963667191,
+   "hero_equip": 2113385948,
+   "lord_equip": 1120034304,
+   "governor_gear_power": 1120034304,
+   "lord_gem": 1211937600,
+   "governor_charm_power": 1211937600,
+   "pet_power": 2456615040,
+   "island_prosperity": 14515100,
+   "migrant_score": 129095440,
+   "mystic_trial": 208863,
+   "master_power": 1447793440,
+   "power_gain_7d": 7447084723,
+   "tc_pushers_7d": 70,
+   "age_days": 614,
+   "opened_on": "2025-03-08",
+   "power": 131572120872,
+   "avg_power": 25677619,
+   "power_rank": 2366,
+   "activity_rank": 1821,
+   "health": "F",
+   "stats_pending": false,
+   "board_totals": [
+    {
+     "type": 1,
+     "key": "alliance_power",
+     "label": "Alliance power",
+     "total": 93416618071
+    },
+    {
+     "type": 2,
+     "key": "alliance_kills",
+     "label": "Alliance kills",
+     "total": 3166683156
+    },
+    {
+     "type": 3,
+     "key": "personal_power",
+     "label": "Gov power",
+     "total": 47626247961
+    },
+    {
+     "type": 4,
+     "key": "kills",
+     "label": "Kills",
+     "total": 4241734033
+    },
+    {
+     "type": 7,
+     "key": "single_hero",
+     "label": "Single hero power",
+     "total": 820177679
+    },
+    {
+     "type": 8,
+     "key": "hero_total",
+     "label": "Hero total",
+     "total": 6005024157
+    },
+    {
+     "type": 9,
+     "key": "troop_power",
+     "label": "Troop power",
+     "total": 31858233546
+    },
+    {
+     "type": 10,
+     "key": "building_power",
+     "label": "Building power",
+     "total": 991362580
+    },
+    {
+     "type": 11,
+     "key": "research_power",
+     "label": "Research power",
+     "total": 3513240805
+    },
+    {
+     "type": 12,
+     "key": "hero_no_equip",
+     "label": "Hero without equip",
+     "total": 3963667191
+    },
+    {
+     "type": 13,
+     "key": "hero_equip",
+     "label": "Hero equip",
+     "total": 2113385948
+    },
+    {
+     "type": 14,
+     "key": "gov_gear",
+     "label": "Governor gear power",
+     "total": 1120034304
+    },
+    {
+     "type": 15,
+     "key": "gov_charm",
+     "label": "Governor charm power",
+     "total": 1211937600
+    },
+    {
+     "type": 16,
+     "key": "pet_power",
+     "label": "Pet power",
+     "total": 2456615040
+    },
+    {
+     "type": 18,
+     "key": "island_prosperity",
+     "label": "Island prosperity",
+     "total": 14515100
+    },
+    {
+     "type": 19,
+     "key": "migrant_score",
+     "label": "Migrant score",
+     "total": 129095440
+    },
+    {
+     "type": 20,
+     "key": "mystic_trial",
+     "label": "Mystic Trial",
+     "total": 208863
+    },
+    {
+     "type": 29,
+     "key": "master_power",
+     "label": "Master power",
+     "total": 1447793440
+    }
+   ]
+  },
+  {
+   "kid": 13,
+   "name": null,
+   "banner_url": "/assets/icons/capital_icon_got_14.png",
+   "player_count": 5934,
+   "located": 965,
+   "active_players": 965,
+   "active_7d": 271,
+   "active_30d": 606,
+   "alliance_count": 479,
+   "gov_power": 58297755585,
+   "alliance_power": 160337543132,
+   "alliance_kills": 7223382871,
+   "kills": 5932866860,
+   "hero_power": 973485274,
+   "single_hero_power": 973485274,
+   "hero_total": 6774586655,
+   "troop_power": 40620787994,
+   "building_power": 1007325498,
+   "science_power": 3991229499,
+   "research_power": 3991229499,
+   "hero_no_equip": 4299697761,
+   "hero_without_equip": 4299697761,
+   "hero_equip": 2540064752,
+   "lord_equip": 1213325472,
+   "governor_gear_power": 1213325472,
+   "lord_gem": 1397845200,
+   "governor_charm_power": 1397845200,
+   "pet_power": 2594510760,
+   "island_prosperity": 15598950,
+   "migrant_score": 155285541,
+   "mystic_trial": 231147,
+   "master_power": 1702046420,
+   "power_gain_7d": 4377933836,
+   "tc_pushers_7d": 89,
+   "age_days": 613,
+   "opened_on": "2025-03-09",
+   "power": 187093549250,
+   "avg_power": 31550345,
+   "power_rank": 2384,
+   "activity_rank": 1996,
+   "health": "F",
+   "stats_pending": false,
+   "board_totals": [
+    {
+     "type": 1,
+     "key": "alliance_power",
+     "label": "Alliance power",
+     "total": 160337543132
+    },
+    {
+     "type": 2,
+     "key": "alliance_kills",
+     "label": "Alliance kills",
+     "total": 7223382871
+    },
+    {
+     "type": 3,
+     "key": "personal_power",
+     "label": "Gov power",
+     "total": 58297755585
+    },
+    {
+     "type": 4,
+     "key": "kills",
+     "label": "Kills",
+     "total": 5932866860
+    },
+    {
+     "type": 7,
+     "key": "single_hero",
+     "label": "Single hero power",
+     "total": 973485274
+    },
+    {
+     "type": 8,
+     "key": "hero_total",
+     "label": "Hero total",
+     "total": 6774586655
+    },
+    {
+     "type": 9,
+     "key": "troop_power",
+     "label": "Troop power",
+     "total": 40620787994
+    },
+    {
+     "type": 10,
+     "key": "building_power",
+     "label": "Building power",
+     "total": 1007325498
+    },
+    {
+     "type": 11,
+     "key": "research_power",
+     "label": "Research power",
+     "total": 3991229499
+    },
+    {
+     "type": 12,
+     "key": "hero_no_equip",
+     "label": "Hero without equip",
+     "total": 4299697761
+    },
+    {
+     "type": 13,
+     "key": "hero_equip",
+     "label": "Hero equip",
+     "total": 2540064752
+    },
+    {
+     "type": 14,
+     "key": "gov_gear",
+     "label": "Governor gear power",
+     "total": 1213325472
+    },
+    {
+     "type": 15,
+     "key": "gov_charm",
+     "label": "Governor charm power",
+     "total": 1397845200
+    },
+    {
+     "type": 16,
+     "key": "pet_power",
+     "label": "Pet power",
+     "total": 2594510760
+    },
+    {
+     "type": 18,
+     "key": "island_prosperity",
+     "label": "Island prosperity",
+     "total": 15598950
+    },
+    {
+     "type": 19,
+     "key": "migrant_score",
+     "label": "Migrant score",
+     "total": 155285541
+    },
+    {
+     "type": 20,
+     "key": "mystic_trial",
+     "label": "Mystic Trial",
+     "total": 231147
+    },
+    {
+     "type": 29,
+     "key": "master_power",
+     "label": "Master power",
+     "total": 1702046420
+    }
+   ]
+  },
+  {
+   "kid": 14,
+   "name": null,
+   "banner_url": "/assets/icons/capital_icon_got_15.png",
+   "player_count": 4160,
+   "located": 837,
+   "active_players": 837,
+   "active_7d": 185,
+   "active_30d": 486,
+   "alliance_count": 346,
+   "gov_power": 77546362242,
+   "alliance_power": 159965577804,
+   "alliance_kills": 14130050818,
+   "kills": 12861883324,
+   "hero_power": 1390115507,
+   "single_hero_power": 1390115507,
+   "hero_total": 8847042956,
+   "troop_power": 54865778251,
+   "building_power": 1013408300,
+   "science_power": 5717247691,
+   "research_power": 5717247691,
+   "hero_no_equip": 4829115835,
+   "hero_without_equip": 4829115835,
+   "hero_equip": 4087806231,
+   "lord_equip": 1450165776,
+   "governor_gear_power": 1450165776,
+   "lord_gem": 1780009600,
+   "governor_charm_power": 1780009600,
+   "pet_power": 3022065000,
+   "island_prosperity": 18058800,
+   "migrant_score": 215493517,
+   "mystic_trial": 278261,
+   "master_power": 2060715920,
+   "power_gain_7d": 12151233470,
+   "tc_pushers_7d": 82,
+   "age_days": 612,
+   "opened_on": "2025-03-10",
+   "power": 185212725906,
+   "avg_power": 44683407,
+   "power_rank": 2400,
+   "activity_rank": 2283,
+   "health": "F",
+   "stats_pending": false,
+   "board_totals": [
+    {
+     "type": 1,
+     "key": "alliance_power",
+     "label": "Alliance power",
+     "total": 159965577804
+    },
+    {
+     "type": 2,
+     "key": "alliance_kills",
+     "label": "Alliance kills",
+     "total": 14130050818
+    },
+    {
+     "type": 3,
+     "key": "personal_power",
+     "label": "Gov power",
+     "total": 77546362242
+    },
+    {
+     "type": 4,
+     "key": "kills",
+     "label": "Kills",
+     "total": 12861883324
+    },
+    {
+     "type": 7,
+     "key": "single_hero",
+     "label": "Single hero power",
+     "total": 1390115507
+    },
+    {
+     "type": 8,
+     "key": "hero_total",
+     "label": "Hero total",
+     "total": 8847042956
+    },
+    {
+     "type": 9,
+     "key": "troop_power",
+     "label": "Troop power",
+     "total": 54865778251
+    },
+    {
+     "type": 10,
+     "key": "building_power",
+     "label": "Building power",
+     "total": 1013408300
+    },
+    {
+     "type": 11,
+     "key": "research_power",
+     "label": "Research power",
+     "total": 5717247691
+    },
+    {
+     "type": 12,
+     "key": "hero_no_equip",
+     "label": "Hero without equip",
+     "total": 4829115835
+    },
+    {
+     "type": 13,
+     "key": "hero_equip",
+     "label": "Hero equip",
+     "total": 4087806231
+    },
+    {
+     "type": 14,
+     "key": "gov_gear",
+     "label": "Governor gear power",
+     "total": 1450165776
+    },
+    {
+     "type": 15,
+     "key": "gov_charm",
+     "label": "Governor charm power",
+     "total": 1780009600
+    },
+    {
+     "type": 16,
+     "key": "pet_power",
+     "label": "Pet power",
+     "total": 3022065000
+    },
+    {
+     "type": 18,
+     "key": "island_prosperity",
+     "label": "Island prosperity",
+     "total": 18058800
+    },
+    {
+     "type": 19,
+     "key": "migrant_score",
+     "label": "Migrant score",
+     "total": 215493517
+    },
+    {
+     "type": 20,
+     "key": "mystic_trial",
+     "label": "Mystic Trial",
+     "total": 278261
+    },
+    {
+     "type": 29,
+     "key": "master_power",
+     "label": "Master power",
+     "total": 2060715920
+    }
+   ]
+  },
+  {
+   "kid": 15,
+   "name": null,
+   "banner_url": "/assets/icons/capital_icon_got_2.png",
+   "player_count": 4515,
+   "located": 670,
+   "active_players": 670,
+   "active_7d": 214,
+   "active_30d": 724,
+   "alliance_count": 380,
+   "gov_power": 52301475879,
+   "alliance_power": 100690090497,
+   "alliance_kills": 3031732426,
+   "kills": 3424878765,
+   "hero_power": 805921847,
+   "single_hero_power": 805921847,
+   "hero_total": 6174971449,
+   "troop_power": 35903060055,
+   "building_power": 996382520,
+   "science_power": 3709372676,
+   "research_power": 3709372676,
+   "hero_no_equip": 4070834017,
+   "hero_without_equip": 4070834017,
+   "hero_equip": 2166929547,
+   "lord_equip": 1112367552,
+   "governor_gear_power": 1112367552,
+   "lord_gem": 1248397200,
+   "governor_charm_power": 1248397200,
+   "pet_power": 2495602920,
+   "island_prosperity": 15330650,
+   "migrant_score": 136486308,
+   "mystic_trial": 212789,
+   "master_power": 1508017840,
+   "power_gain_7d": 6122264568,
+   "tc_pushers_7d": 58,
+   "age_days": 611,
+   "opened_on": "2025-03-11",
+   "power": 124900521239,
+   "avg_power": 30456113,
+   "power_rank": 2374,
+   "activity_rank": 1800,
+   "health": "F",
+   "stats_pending": false,
+   "board_totals": [
+    {
+     "type": 1,
+     "key": "alliance_power",
+     "label": "Alliance power",
+     "total": 100690090497
+    },
+    {
+     "type": 2,
+     "key": "alliance_kills",
+     "label": "Alliance kills",
+     "total": 3031732426
+    },
+    {
+     "type": 3,
+     "key": "personal_power",
+     "label": "Gov power",
+     "total": 52301475879
+    },
+    {
+     "type": 4,
+     "key": "kills",
+     "label": "Kills",
+     "total": 3424878765
+    },
+    {
+     "type": 7,
+     "key": "single_hero",
+     "label": "Single hero power",
+     "total": 805921847
+    },
+    {
+     "type": 8,
+     "key": "hero_total",
+     "label": "Hero total",
+     "total": 6174971449
+    },
+    {
+     "type": 9,
+     "key": "troop_power",
+     "label": "Troop power",
+     "total": 35903060055
+    },
+    {
+     "type": 10,
+     "key": "building_power",
+     "label": "Building power",
+     "total": 996382520
+    },
+    {
+     "type": 11,
+     "key": "research_power",
+     "label": "Research power",
+     "total": 3709372676
+    },
+    {
+     "type": 12,
+     "key": "hero_no_equip",
+     "label": "Hero without equip",
+     "total": 4070834017
+    },
+    {
+     "type": 13,
+     "key": "hero_equip",
+     "label": "Hero equip",
+     "total": 2166929547
+    },
+    {
+     "type": 14,
+     "key": "gov_gear",
+     "label": "Governor gear power",
+     "total": 1112367552
+    },
+    {
+     "type": 15,
+     "key": "gov_charm",
+     "label": "Governor charm power",
+     "total": 1248397200
+    },
+    {
+     "type": 16,
+     "key": "pet_power",
+     "label": "Pet power",
+     "total": 2495602920
+    },
+    {
+     "type": 18,
+     "key": "island_prosperity",
+     "label": "Island prosperity",
+     "total": 15330650
+    },
+    {
+     "type": 19,
+     "key": "migrant_score",
+     "label": "Migrant score",
+     "total": 136486308
+    },
+    {
+     "type": 20,
+     "key": "mystic_trial",
+     "label": "Mystic Trial",
+     "total": 212789
+    },
+    {
+     "type": 29,
+     "key": "master_power",
+     "label": "Master power",
+     "total": 1508017840
+    }
+   ]
+  },
+  {
+   "kid": 16,
+   "name": null,
+   "banner_url": "/assets/icons/capital_icon_got_20.png",
+   "player_count": 4476,
+   "located": 596,
+   "active_players": 596,
+   "active_7d": 187,
+   "active_30d": 541,
+   "alliance_count": 422,
+   "gov_power": 33264050437,
+   "alliance_power": 43258151777,
+   "alliance_kills": 903912402,
+   "kills": 1659803593,
+   "hero_power": 560009336,
+   "single_hero_power": 560009336,
+   "hero_total": 4829596441,
+   "troop_power": 20936241407,
+   "building_power": 921674409,
+   "science_power": 2164794036,
+   "research_power": 2164794036,
+   "hero_no_equip": 3403306590,
+   "hero_without_equip": 3403306590,
+   "hero_equip": 1466752168,
+   "lord_equip": 912715872,
+   "governor_gear_power": 912715872,
+   "lord_gem": 989119200,
+   "governor_charm_power": 989119200,
+   "pet_power": 2205001800,
+   "island_prosperity": 12585800,
+   "migrant_score": 83841769,
+   "mystic_trial": 167753,
+   "master_power": 1196596080,
+   "power_gain_7d": 3530943172,
+   "tc_pushers_7d": 40,
+   "age_days": 610,
+   "opened_on": "2025-03-12",
+   "power": 66423734908,
+   "avg_power": 15333272,
+   "power_rank": 2414,
+   "activity_rank": 1826,
+   "health": "F",
+   "stats_pending": false,
+   "board_totals": [
+    {
+     "type": 1,
+     "key": "alliance_power",
+     "label": "Alliance power",
+     "total": 43258151777
+    },
+    {
+     "type": 2,
+     "key": "alliance_kills",
+     "label": "Alliance kills",
+     "total": 903912402
+    },
+    {
+     "type": 3,
+     "key": "personal_power",
+     "label": "Gov power",
+     "total": 33264050437
+    },
+    {
+     "type": 4,
+     "key": "kills",
+     "label": "Kills",
+     "total": 1659803593
+    },
+    {
+     "type": 7,
+     "key": "single_hero",
+     "label": "Single hero power",
+     "total": 560009336
+    },
+    {
+     "type": 8,
+     "key": "hero_total",
+     "label": "Hero total",
+     "total": 4829596441
+    },
+    {
+     "type": 9,
+     "key": "troop_power",
+     "label": "Troop power",
+     "total": 20936241407
+    },
+    {
+     "type": 10,
+     "key": "building_power",
+     "label": "Building power",
+     "total": 921674409
+    },
+    {
+     "type": 11,
+     "key": "research_power",
+     "label": "Research power",
+     "total": 2164794036
+    },
+    {
+     "type": 12,
+     "key": "hero_no_equip",
+     "label": "Hero without equip",
+     "total": 3403306590
+    },
+    {
+     "type": 13,
+     "key": "hero_equip",
+     "label": "Hero equip",
+     "total": 1466752168
+    },
+    {
+     "type": 14,
+     "key": "gov_gear",
+     "label": "Governor gear power",
+     "total": 912715872
+    },
+    {
+     "type": 15,
+     "key": "gov_charm",
+     "label": "Governor charm power",
+     "total": 989119200
+    },
+    {
+     "type": 16,
+     "key": "pet_power",
+     "label": "Pet power",
+     "total": 2205001800
+    },
+    {
+     "type": 18,
+     "key": "island_prosperity",
+     "label": "Island prosperity",
+     "total": 12585800
+    },
+    {
+     "type": 19,
+     "key": "migrant_score",
+     "label": "Migrant score",
+     "total": 83841769
+    },
+    {
+     "type": 20,
+     "key": "mystic_trial",
+     "label": "Mystic Trial",
+     "total": 167753
+    },
+    {
+     "type": 29,
+     "key": "master_power",
+     "label": "Master power",
+     "total": 1196596080
+    }
+   ]
+  },
+  {
+   "kid": 17,
+   "name": null,
+   "banner_url": "/assets/icons/capital_icon_got_7.png",
+   "player_count": 3689,
+   "located": 595,
+   "active_players": 595,
+   "active_7d": 228,
+   "active_30d": 690,
+   "alliance_count": 339,
+   "gov_power": 43366703544,
+   "alliance_power": 69305379745,
+   "alliance_kills": 2032130363,
+   "kills": 2101392970,
+   "hero_power": 663143516,
+   "single_hero_power": 663143516,
+   "hero_total": 5591269453,
+   "troop_power": 28952350985,
+   "building_power": 961295486,
+   "science_power": 2694531588,
+   "research_power": 2694531588,
+   "hero_no_equip": 3837480226,
+   "hero_without_equip": 3837480226,
+   "hero_equip": 1794756696,
+   "lord_equip": 1039316352,
+   "governor_gear_power": 1039316352,
+   "lord_gem": 1121467200,
+   "governor_charm_power": 1121467200,
+   "pet_power": 2328831600,
+   "island_prosperity": 13606300,
+   "migrant_score": 109884519,
+   "mystic_trial": 189287,
+   "master_power": 1359427060,
+   "power_gain_7d": 2244715827,
+   "tc_pushers_7d": 54,
+   "age_days": 609,
+   "opened_on": "2025-03-13",
+   "power": 92276586402,
+   "avg_power": 25164054,
+   "power_rank": 2216,
+   "activity_rank": 1401,
+   "health": "F",
+   "stats_pending": false,
+   "board_totals": [
+    {
+     "type": 1,
+     "key": "alliance_power",
+     "label": "Alliance power",
+     "total": 69305379745
+    },
+    {
+     "type": 2,
+     "key": "alliance_kills",
+     "label": "Alliance kills",
+     "total": 2032130363
+    },
+    {
+     "type": 3,
+     "key": "personal_power",
+     "label": "Gov power",
+     "total": 43366703544
+    },
+    {
+     "type": 4,
+     "key": "kills",
+     "label": "Kills",
+     "total": 2101392970
+    },
+    {
+     "type": 7,
+     "key": "single_hero",
+     "label": "Single hero power",
+     "total": 663143516
+    },
+    {
+     "type": 8,
+     "key": "hero_total",
+     "label": "Hero total",
+     "total": 5591269453
+    },
+    {
+     "type": 9,
+     "key": "troop_power",
+     "label": "Troop power",
+     "total": 28952350985
+    },
+    {
+     "type": 10,
+     "key": "building_power",
+     "label": "Building power",
+     "total": 961295486
+    },
+    {
+     "type": 11,
+     "key": "research_power",
+     "label": "Research power",
+     "total": 2694531588
+    },
+    {
+     "type": 12,
+     "key": "hero_no_equip",
+     "label": "Hero without equip",
+     "total": 3837480226
+    },
+    {
+     "type": 13,
+     "key": "hero_equip",
+     "label": "Hero equip",
+     "total": 1794756696
+    },
+    {
+     "type": 14,
+     "key": "gov_gear",
+     "label": "Governor gear power",
+     "total": 1039316352
+    },
+    {
+     "type": 15,
+     "key": "gov_charm",
+     "label": "Governor charm power",
+     "total": 1121467200
+    },
+    {
+     "type": 16,
+     "key": "pet_power",
+     "label": "Pet power",
+     "total": 2328831600
+    },
+    {
+     "type": 18,
+     "key": "island_prosperity",
+     "label": "Island prosperity",
+     "total": 13606300
+    },
+    {
+     "type": 19,
+     "key": "migrant_score",
+     "label": "Migrant score",
+     "total": 109884519
+    },
+    {
+     "type": 20,
+     "key": "mystic_trial",
+     "label": "Mystic Trial",
+     "total": 189287
+    },
+    {
+     "type": 29,
+     "key": "master_power",
+     "label": "Master power",
+     "total": 1359427060
+    }
+   ]
+  },
+  {
+   "kid": 18,
+   "name": null,
+   "banner_url": "/assets/icons/capital_icon_got_11.png",
+   "player_count": 3466,
+   "located": 497,
+   "active_players": 497,
+   "active_7d": 315,
+   "active_30d": 582,
+   "alliance_count": 318,
+   "gov_power": 39551356343,
+   "alliance_power": 51993907575,
+   "alliance_kills": 2801230210,
+   "kills": 3433070997,
+   "hero_power": 703186317,
+   "single_hero_power": 703186317,
+   "hero_total": 5223971943,
+   "troop_power": 26121524832,
+   "building_power": 934972597,
+   "science_power": 2653555165,
+   "research_power": 2653555165,
+   "hero_no_equip": 3564963879,
+   "hero_without_equip": 3564963879,
+   "hero_equip": 1698200240,
+   "lord_equip": 1001936784,
+   "governor_gear_power": 1001936784,
+   "lord_gem": 1062977200,
+   "governor_charm_power": 1062977200,
+   "pet_power": 2260506240,
+   "island_prosperity": 13494000,
+   "migrant_score": 103144814,
+   "mystic_trial": 185547,
+   "master_power": 1255999060,
+   "power_gain_7d": 3255575196,
+   "tc_pushers_7d": 35,
+   "age_days": 608,
+   "opened_on": "2025-03-14",
+   "power": 70383499745,
+   "avg_power": 20377388,
+   "power_rank": 1905,
+   "activity_rank": 470,
+   "health": "F",
+   "stats_pending": false,
+   "board_totals": [
+    {
+     "type": 1,
+     "key": "alliance_power",
+     "label": "Alliance power",
+     "total": 51993907575
+    },
+    {
+     "type": 2,
+     "key": "alliance_kills",
+     "label": "Alliance kills",
+     "total": 2801230210
+    },
+    {
+     "type": 3,
+     "key": "personal_power",
+     "label": "Gov power",
+     "total": 39551356343
+    },
+    {
+     "type": 4,
+     "key": "kills",
+     "label": "Kills",
+     "total": 3433070997
+    },
+    {
+     "type": 7,
+     "key": "single_hero",
+     "label": "Single hero power",
+     "total": 703186317
+    },
+    {
+     "type": 8,
+     "key": "hero_total",
+     "label": "Hero total",
+     "total": 5223971943
+    },
+    {
+     "type": 9,
+     "key": "troop_power",
+     "label": "Troop power",
+     "total": 26121524832
+    },
+    {
+     "type": 10,
+     "key": "building_power",
+     "label": "Building power",
+     "total": 934972597
+    },
+    {
+     "type": 11,
+     "key": "research_power",
+     "label": "Research power",
+     "total": 2653555165
+    },
+    {
+     "type": 12,
+     "key": "hero_no_equip",
+     "label": "Hero without equip",
+     "total": 3564963879
+    },
+    {
+     "type": 13,
+     "key": "hero_equip",
+     "label": "Hero equip",
+     "total": 1698200240
+    },
+    {
+     "type": 14,
+     "key": "gov_gear",
+     "label": "Governor gear power",
+     "total": 1001936784
+    },
+    {
+     "type": 15,
+     "key": "gov_charm",
+     "label": "Governor charm power",
+     "total": 1062977200
+    },
+    {
+     "type": 16,
+     "key": "pet_power",
+     "label": "Pet power",
+     "total": 2260506240
+    },
+    {
+     "type": 18,
+     "key": "island_prosperity",
+     "label": "Island prosperity",
+     "total": 13494000
+    },
+    {
+     "type": 19,
+     "key": "migrant_score",
+     "label": "Migrant score",
+     "total": 103144814
+    },
+    {
+     "type": 20,
+     "key": "mystic_trial",
+     "label": "Mystic Trial",
+     "total": 185547
+    },
+    {
+     "type": 29,
+     "key": "master_power",
+     "label": "Master power",
+     "total": 1255999060
+    }
+   ]
+  },
+  {
+   "kid": 19,
+   "name": null,
+   "banner_url": "/assets/icons/capital_icon_got_12.png",
+   "player_count": 4907,
+   "located": 682,
+   "active_players": 682,
+   "active_7d": 294,
+   "active_30d": 688,
+   "alliance_count": 364,
+   "gov_power": 49708468039,
+   "alliance_power": 91284689244,
+   "alliance_kills": 3788733994,
+   "kills": 3940446296,
+   "hero_power": 820442900,
+   "single_hero_power": 820442900,
+   "hero_total": 6086333119,
+   "troop_power": 33586138267,
+   "building_power": 990570318,
+   "science_power": 3369942397,
+   "research_power": 3369942397,
+   "hero_no_equip": 4036885390,
+   "hero_without_equip": 4036885390,
+   "hero_equip": 2126455370,
+   "lord_equip": 1129943184,
+   "governor_gear_power": 1129943184,
+   "lord_gem": 1239943200,
+   "governor_charm_power": 1239943200,
+   "pet_power": 2473137720,
+   "island_prosperity": 14569350,
+   "migrant_score": 131037643,
+   "mystic_trial": 209405,
+   "master_power": 1482750520,
+   "power_gain_7d": 3318403639,
+   "tc_pushers_7d": 44,
+   "age_days": 607,
+   "opened_on": "2025-03-15",
+   "power": 121679312787,
+   "avg_power": 24827445,
+   "power_rank": 2239,
+   "activity_rank": 1184,
+   "health": "F",
+   "stats_pending": false,
+   "board_totals": [
+    {
+     "type": 1,
+     "key": "alliance_power",
+     "label": "Alliance power",
+     "total": 91284689244
+    },
+    {
+     "type": 2,
+     "key": "alliance_kills",
+     "label": "Alliance kills",
+     "total": 3788733994
+    },
+    {
+     "type": 3,
+     "key": "personal_power",
+     "label": "Gov power",
+     "total": 49708468039
+    },
+    {
+     "type": 4,
+     "key": "kills",
+     "label": "Kills",
+     "total": 3940446296
+    },
+    {
+     "type": 7,
+     "key": "single_hero",
+     "label": "Single hero power",
+     "total": 820442900
+    },
+    {
+     "type": 8,
+     "key": "hero_total",
+     "label": "Hero total",
+     "total": 6086333119
+    },
+    {
+     "type": 9,
+     "key": "troop_power",
+     "label": "Troop power",
+     "total": 33586138267
+    },
+    {
+     "type": 10,
+     "key": "building_power",
+     "label": "Building power",
+     "total": 990570318
+    },
+    {
+     "type": 11,
+     "key": "research_power",
+     "label": "Research power",
+     "total": 3369942397
+    },
+    {
+     "type": 12,
+     "key": "hero_no_equip",
+     "label": "Hero without equip",
+     "total": 4036885390
+    },
+    {
+     "type": 13,
+     "key": "hero_equip",
+     "label": "Hero equip",
+     "total": 2126455370
+    },
+    {
+     "type": 14,
+     "key": "gov_gear",
+     "label": "Governor gear power",
+     "total": 1129943184
+    },
+    {
+     "type": 15,
+     "key": "gov_charm",
+     "label": "Governor charm power",
+     "total": 1239943200
+    },
+    {
+     "type": 16,
+     "key": "pet_power",
+     "label": "Pet power",
+     "total": 2473137720
+    },
+    {
+     "type": 18,
+     "key": "island_prosperity",
+     "label": "Island prosperity",
+     "total": 14569350
+    },
+    {
+     "type": 19,
+     "key": "migrant_score",
+     "label": "Migrant score",
+     "total": 131037643
+    },
+    {
+     "type": 20,
+     "key": "mystic_trial",
+     "label": "Mystic Trial",
+     "total": 209405
+    },
+    {
+     "type": 29,
+     "key": "master_power",
+     "label": "Master power",
+     "total": 1482750520
+    }
+   ]
+  },
+  {
+   "kid": 20,
+   "name": null,
+   "banner_url": "/assets/icons/capital_icon_got_17.png",
+   "player_count": 6530,
+   "located": 785,
+   "active_players": 785,
+   "active_7d": 236,
+   "active_30d": 624,
+   "alliance_count": 540,
+   "gov_power": 45672729048,
+   "alliance_power": 83793430497,
+   "alliance_kills": 3575917479,
+   "kills": 4015245387,
+   "hero_power": 721976917,
+   "single_hero_power": 721976917,
+   "hero_total": 5706869112,
+   "troop_power": 30708031681,
+   "building_power": 983548152,
+   "science_power": 3103625146,
+   "research_power": 3103625146,
+   "hero_no_equip": 3801436792,
+   "hero_without_equip": 3801436792,
+   "hero_equip": 1976665893,
+   "lord_equip": 1070044752,
+   "governor_gear_power": 1070044752,
+   "lord_gem": 1194206400,
+   "governor_charm_power": 1194206400,
+   "pet_power": 2431804080,
+   "island_prosperity": 14195950,
+   "migrant_score": 120145145,
+   "mystic_trial": 197645,
+   "master_power": 1413917100,
+   "power_gain_7d": 6625561727,
+   "tc_pushers_7d": 57,
+   "age_days": 607,
+   "opened_on": "2025-03-15",
+   "power": 113322683203,
+   "avg_power": 17919462,
+   "power_rank": 2444,
+   "activity_rank": 1891,
+   "health": "F",
+   "stats_pending": false,
+   "board_totals": [
+    {
+     "type": 1,
+     "key": "alliance_power",
+     "label": "Alliance power",
+     "total": 83793430497
+    },
+    {
+     "type": 2,
+     "key": "alliance_kills",
+     "label": "Alliance kills",
+     "total": 3575917479
+    },
+    {
+     "type": 3,
+     "key": "personal_power",
+     "label": "Gov power",
+     "total": 45672729048
+    },
+    {
+     "type": 4,
+     "key": "kills",
+     "label": "Kills",
+     "total": 4015245387
+    },
+    {
+     "type": 7,
+     "key": "single_hero",
+     "label": "Single hero power",
+     "total": 721976917
+    },
+    {
+     "type": 8,
+     "key": "hero_total",
+     "label": "Hero total",
+     "total": 5706869112
+    },
+    {
+     "type": 9,
+     "key": "troop_power",
+     "label": "Troop power",
+     "total": 30708031681
+    },
+    {
+     "type": 10,
+     "key": "building_power",
+     "label": "Building power",
+     "total": 983548152
+    },
+    {
+     "type": 11,
+     "key": "research_power",
+     "label": "Research power",
+     "total": 3103625146
+    },
+    {
+     "type": 12,
+     "key": "hero_no_equip",
+     "label": "Hero without equip",
+     "total": 3801436792
+    },
+    {
+     "type": 13,
+     "key": "hero_equip",
+     "label": "Hero equip",
+     "total": 1976665893
+    },
+    {
+     "type": 14,
+     "key": "gov_gear",
+     "label": "Governor gear power",
+     "total": 1070044752
+    },
+    {
+     "type": 15,
+     "key": "gov_charm",
+     "label": "Governor charm power",
+     "total": 1194206400
+    },
+    {
+     "type": 16,
+     "key": "pet_power",
+     "label": "Pet power",
+     "total": 2431804080
+    },
+    {
+     "type": 18,
+     "key": "island_prosperity",
+     "label": "Island prosperity",
+     "total": 14195950
+    },
+    {
+     "type": 19,
+     "key": "migrant_score",
+     "label": "Migrant score",
+     "total": 120145145
+    },
+    {
+     "type": 20,
+     "key": "mystic_trial",
+     "label": "Mystic Trial",
+     "total": 197645
+    },
+    {
+     "type": 29,
+     "key": "master_power",
+     "label": "Master power",
+     "total": 1413917100
+    }
+   ]
+  },
+  {
+   "kid": 21,
+   "name": null,
+   "banner_url": "/assets/icons/capital_icon_got_18.png",
+   "player_count": 5231,
+   "located": 893,
+   "active_players": 893,
+   "active_7d": 238,
+   "active_30d": 702,
+   "alliance_count": 378,
+   "gov_power": 65583298287,
+   "alliance_power": 218758380687,
+   "alliance_kills": 12679828987,
+   "kills": 10397631641,
+   "hero_power": 1255249912,
+   "single_hero_power": 1255249912,
+   "hero_total": 8174037423,
+   "troop_power": 44981609364,
+   "building_power": 1013408300,
+   "science_power": 5374517221,
+   "research_power": 5374517221,
+   "hero_no_equip": 4778745525,
+   "hero_without_equip": 4778745525,
+   "hero_equip": 3461006544,
+   "lord_equip": 1346518560,
+   "governor_gear_power": 1346518560,
+   "lord_gem": 1661405600,
+   "governor_charm_power": 1661405600,
+   "pet_power": 2780640000,
+   "island_prosperity": 17342350,
+   "migrant_score": 194209384,
+   "mystic_trial": 264266,
+   "master_power": 2025642280,
+   "power_gain_7d": 7553116336,
+   "tc_pushers_7d": 80,
+   "age_days": 606,
+   "opened_on": "2025-03-15",
+   "power": 252419194822,
+   "avg_power": 48356167,
+   "power_rank": 2391,
+   "activity_rank": 2079,
+   "health": "D",
+   "stats_pending": false,
+   "board_totals": [
+    {
+     "type": 1,
+     "key": "alliance_power",
+     "label": "Alliance power",
+     "total": 218758380687
+    },
+    {
+     "type": 2,
+     "key": "alliance_kills",
+     "label": "Alliance kills",
+     "total": 12679828987
+    },
+    {
+     "type": 3,
+     "key": "personal_power",
+     "label": "Gov power",
+     "total": 65583298287
+    },
+    {
+     "type": 4,
+     "key": "kills",
+     "label": "Kills",
+     "total": 10397631641
+    },
+    {
+     "type": 7,
+     "key": "single_hero",
+     "label": "Single hero power",
+     "total": 1255249912
+    },
+    {
+     "type": 8,
+     "key": "hero_total",
+     "label": "Hero total",
+     "total": 8174037423
+    },
+    {
+     "type": 9,
+     "key": "troop_power",
+     "label": "Troop power",
+     "total": 44981609364
+    },
+    {
+     "type": 10,
+     "key": "building_power",
+     "label": "Building power",
+     "total": 1013408300
+    },
+    {
+     "type": 11,
+     "key": "research_power",
+     "label": "Research power",
+     "total": 5374517221
+    },
+    {
+     "type": 12,
+     "key": "hero_no_equip",
+     "label": "Hero without equip",
+     "total": 4778745525
+    },
+    {
+     "type": 13,
+     "key": "hero_equip",
+     "label": "Hero equip",
+     "total": 3461006544
+    },
+    {
+     "type": 14,
+     "key": "gov_gear",
+     "label": "Governor gear power",
+     "total": 1346518560
+    },
+    {
+     "type": 15,
+     "key": "gov_charm",
+     "label": "Governor charm power",
+     "total": 1661405600
+    },
+    {
+     "type": 16,
+     "key": "pet_power",
+     "label": "Pet power",
+     "total": 2780640000
+    },
+    {
+     "type": 18,
+     "key": "island_prosperity",
+     "label": "Island prosperity",
+     "total": 17342350
+    },
+    {
+     "type": 19,
+     "key": "migrant_score",
+     "label": "Migrant score",
+     "total": 194209384
+    },
+    {
+     "type": 20,
+     "key": "mystic_trial",
+     "label": "Mystic Trial",
+     "total": 264266
+    },
+    {
+     "type": 29,
+     "key": "master_power",
+     "label": "Master power",
+     "total": 2025642280
+    }
+   ]
+  },
+  {
+   "kid": 22,
+   "name": null,
+   "banner_url": "/assets/icons/capital_icon_got_4.png",
+   "player_count": 6258,
+   "located": 499,
+   "active_players": 499,
+   "active_7d": 200,
+   "active_30d": 639,
+   "alliance_count": 517,
+   "gov_power": 35213075052,
+   "alliance_power": 54715863557,
+   "alliance_kills": 1325495521,
+   "kills": 2112509865,
+   "hero_power": 552781392,
+   "single_hero_power": 552781392,
+   "hero_total": 4963582376,
+   "troop_power": 22561966630,
+   "building_power": 924817030,
+   "science_power": 2363875169,
+   "research_power": 2363875169,
+   "hero_no_equip": 3410082728,
+   "hero_without_equip": 3410082728,
+   "hero_equip": 1580653348,
+   "lord_equip": 953854992,
+   "governor_gear_power": 953854992,
+   "lord_gem": 981163200,
+   "governor_charm_power": 981163200,
+   "pet_power": 2230998600,
+   "island_prosperity": 12836250,
+   "migrant_score": 90145059,
+   "mystic_trial": 169886,
+   "master_power": 1202226960,
+   "power_gain_7d": 2464557729,
+   "tc_pushers_7d": 60,
+   "age_days": 606,
+   "opened_on": "2025-03-16",
+   "power": 81669006853,
+   "avg_power": 13193700,
+   "power_rank": 2459,
+   "activity_rank": 1340,
+   "health": "F",
+   "stats_pending": false,
+   "board_totals": [
+    {
+     "type": 1,
+     "key": "alliance_power",
+     "label": "Alliance power",
+     "total": 54715863557
+    },
+    {
+     "type": 2,
+     "key": "alliance_kills",
+     "label": "Alliance kills",
+     "total": 1325495521
+    },
+    {
+     "type": 3,
+     "key": "personal_power",
+     "label": "Gov power",
+     "total": 35213075052
+    },
+    {
+     "type": 4,
+     "key": "kills",
+     "label": "Kills",
+     "total": 2112509865
+    },
+    {
+     "type": 7,
+     "key": "single_hero",
+     "label": "Single hero power",
+     "total": 552781392
+    },
+    {
+     "type": 8,
+     "key": "hero_total",
+     "label": "Hero total",
+     "total": 4963582376
+    },
+    {
+     "type": 9,
+     "key": "troop_power",
+     "label": "Troop power",
+     "total": 22561966630
+    },
+    {
+     "type": 10,
+     "key": "building_power",
+     "label": "Building power",
+     "total": 924817030
+    },
+    {
+     "type": 11,
+     "key": "research_power",
+     "label": "Research power",
+     "total": 2363875169
+    },
+    {
+     "type": 12,
+     "key": "hero_no_equip",
+     "label": "Hero without equip",
+     "total": 3410082728
+    },
+    {
+     "type": 13,
+     "key": "hero_equip",
+     "label": "Hero equip",
+     "total": 1580653348
+    },
+    {
+     "type": 14,
+     "key": "gov_gear",
+     "label": "Governor gear power",
+     "total": 953854992
+    },
+    {
+     "type": 15,
+     "key": "gov_charm",
+     "label": "Governor charm power",
+     "total": 981163200
+    },
+    {
+     "type": 16,
+     "key": "pet_power",
+     "label": "Pet power",
+     "total": 2230998600
+    },
+    {
+     "type": 18,
+     "key": "island_prosperity",
+     "label": "Island prosperity",
+     "total": 12836250
+    },
+    {
+     "type": 19,
+     "key": "migrant_score",
+     "label": "Migrant score",
+     "total": 90145059
+    },
+    {
+     "type": 20,
+     "key": "mystic_trial",
+     "label": "Mystic Trial",
+     "total": 169886
+    },
+    {
+     "type": 29,
+     "key": "master_power",
+     "label": "Master power",
+     "total": 1202226960
+    }
+   ]
+  },
+  {
+   "kid": 23,
+   "name": null,
+   "banner_url": "/assets/icons/capital_icon_got_9.png",
+   "player_count": 7037,
+   "located": 647,
+   "active_players": 647,
+   "active_7d": 221,
+   "active_30d": 650,
+   "alliance_count": 526,
+   "gov_power": 42911801300,
+   "alliance_power": 70646079622,
+   "alliance_kills": 2020192773,
+   "kills": 3075299158,
+   "hero_power": 700044954,
+   "single_hero_power": 700044954,
+   "hero_total": 5542044230,
+   "troop_power": 28899969446,
+   "building_power": 972692759,
+   "science_power": 2804877592,
+   "research_power": 2804877592,
+   "hero_no_equip": 3707134113,
+   "hero_without_equip": 3707134113,
+   "hero_equip": 1891332538,
+   "lord_equip": 1053347424,
+   "governor_gear_power": 1053347424,
+   "lord_gem": 1125448400,
+   "governor_charm_power": 1125448400,
+   "pet_power": 2379564480,
+   "island_prosperity": 13860650,
+   "migrant_score": 109522908,
+   "mystic_trial": 189062,
+   "master_power": 1276283320,
+   "power_gain_7d": 5844229477,
+   "tc_pushers_7d": 56,
+   "age_days": 606,
+   "opened_on": "2025-03-16",
+   "power": 100956379547,
+   "avg_power": 14488573,
+   "power_rank": 2461,
+   "activity_rank": 1646,
+   "health": "F",
+   "stats_pending": false,
+   "board_totals": [
+    {
+     "type": 1,
+     "key": "alliance_power",
+     "label": "Alliance power",
+     "total": 70646079622
+    },
+    {
+     "type": 2,
+     "key": "alliance_kills",
+     "label": "Alliance kills",
+     "total": 2020192773
+    },
+    {
+     "type": 3,
+     "key": "personal_power",
+     "label": "Gov power",
+     "total": 42911801300
+    },
+    {
+     "type": 4,
+     "key": "kills",
+     "label": "Kills",
+     "total": 3075299158
+    },
+    {
+     "type": 7,
+     "key": "single_hero",
+     "label": "Single hero power",
+     "total": 700044954
+    },
+    {
+     "type": 8,
+     "key": "hero_total",
+     "label": "Hero total",
+     "total": 5542044230
+    },
+    {
+     "type": 9,
+     "key": "troop_power",
+     "label": "Troop power",
+     "total": 28899969446
+    },
+    {
+     "type": 10,
+     "key": "building_power",
+     "label": "Building power",
+     "total": 972692759
+    },
+    {
+     "type": 11,
+     "key": "research_power",
+     "label": "Research power",
+     "total": 2804877592
+    },
+    {
+     "type": 12,
+     "key": "hero_no_equip",
+     "label": "Hero without equip",
+     "total": 3707134113
+    },
+    {
+     "type": 13,
+     "key": "hero_equip",
+     "label": "Hero equip",
+     "total": 1891332538
+    },
+    {
+     "type": 14,
+     "key": "gov_gear",
+     "label": "Governor gear power",
+     "total": 1053347424
+    },
+    {
+     "type": 15,
+     "key": "gov_charm",
+     "label": "Governor charm power",
+     "total": 1125448400
+    },
+    {
+     "type": 16,
+     "key": "pet_power",
+     "label": "Pet power",
+     "total": 2379564480
+    },
+    {
+     "type": 18,
+     "key": "island_prosperity",
+     "label": "Island prosperity",
+     "total": 13860650
+    },
+    {
+     "type": 19,
+     "key": "migrant_score",
+     "label": "Migrant score",
+     "total": 109522908
+    },
+    {
+     "type": 20,
+     "key": "mystic_trial",
+     "label": "Mystic Trial",
+     "total": 189062
+    },
+    {
+     "type": 29,
+     "key": "master_power",
+     "label": "Master power",
+     "total": 1276283320
+    }
+   ]
+  },
+  {
+   "kid": 24,
+   "name": null,
+   "banner_url": "/assets/icons/capital_icon_got_1.png",
+   "player_count": 4346,
+   "located": 492,
+   "active_players": 492,
+   "active_7d": 274,
+   "active_30d": 569,
+   "alliance_count": 328,
+   "gov_power": 28063445412,
+   "alliance_power": 40182720052,
+   "alliance_kills": 1377582339,
+   "kills": 2481670550,
+   "hero_power": 525915448,
+   "single_hero_power": 525915448,
+   "hero_total": 4582575568,
+   "troop_power": 16746232715,
+   "building_power": 882331220,
+   "science_power": 2066085639,
+   "research_power": 2066085639,
+   "hero_no_equip": 3119520681,
+   "hero_without_equip": 3119520681,
+   "hero_equip": 1519214683,
+   "lord_equip": 927089760,
+   "governor_gear_power": 927089760,
+   "lord_gem": 944641200,
+   "governor_charm_power": 944641200,
+   "pet_power": 2127559800,
+   "island_prosperity": 11843550,
+   "migrant_score": 72292209,
+   "mystic_trial": 159254,
+   "master_power": 1083177300,
+   "power_gain_7d": 3996758646,
+   "tc_pushers_7d": 66,
+   "age_days": 605,
+   "opened_on": "2025-03-16",
+   "power": 65409285192,
+   "avg_power": 15067792,
+   "power_rank": 2211,
+   "activity_rank": 674,
+   "health": "F",
+   "stats_pending": false,
+   "board_totals": [
+    {
+     "type": 1,
+     "key": "alliance_power",
+     "label": "Alliance power",
+     "total": 40182720052
+    },
+    {
+     "type": 2,
+     "key": "alliance_kills",
+     "label": "Alliance kills",
+     "total": 1377582339
+    },
+    {
+     "type": 3,
+     "key": "personal_power",
+     "label": "Gov power",
+     "total": 28063445412
+    },
+    {
+     "type": 4,
+     "key": "kills",
+     "label": "Kills",
+     "total": 2481670550
+    },
+    {
+     "type": 7,
+     "key": "single_hero",
+     "label": "Single hero power",
+     "total": 525915448
+    },
+    {
+     "type": 8,
+     "key": "hero_total",
+     "label": "Hero total",
+     "total": 4582575568
+    },
+    {
+     "type": 9,
+     "key": "troop_power",
+     "label": "Troop power",
+     "total": 16746232715
+    },
+    {
+     "type": 10,
+     "key": "building_power",
+     "label": "Building power",
+     "total": 882331220
+    },
+    {
+     "type": 11,
+     "key": "research_power",
+     "label": "Research power",
+     "total": 2066085639
+    },
+    {
+     "type": 12,
+     "key": "hero_no_equip",
+     "label": "Hero without equip",
+     "total": 3119520681
+    },
+    {
+     "type": 13,
+     "key": "hero_equip",
+     "label": "Hero equip",
+     "total": 1519214683
+    },
+    {
+     "type": 14,
+     "key": "gov_gear",
+     "label": "Governor gear power",
+     "total": 927089760
+    },
+    {
+     "type": 15,
+     "key": "gov_charm",
+     "label": "Governor charm power",
+     "total": 944641200
+    },
+    {
+     "type": 16,
+     "key": "pet_power",
+     "label": "Pet power",
+     "total": 2127559800
+    },
+    {
+     "type": 18,
+     "key": "island_prosperity",
+     "label": "Island prosperity",
+     "total": 11843550
+    },
+    {
+     "type": 19,
+     "key": "migrant_score",
+     "label": "Migrant score",
+     "total": 72292209
+    },
+    {
+     "type": 20,
+     "key": "mystic_trial",
+     "label": "Mystic Trial",
+     "total": 159254
+    },
+    {
+     "type": 29,
+     "key": "master_power",
+     "label": "Master power",
+     "total": 1083177300
+    }
+   ]
+  }
+ ]
+}

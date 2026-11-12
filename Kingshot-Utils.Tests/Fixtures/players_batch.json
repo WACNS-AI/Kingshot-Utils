@@ -1,0 +1,156 @@
+{
+ "ok": true,
+ "id_type": "governor_id",
+ "include": [
+  "base"
+ ],
+ "requested": 3,
+ "count": 3,
+ "refresh": {
+  "queued": 3
+ },
+ "players": [
+  {
+   "ok": true,
+   "uid": 34161186,
+   "governor_id": 134423818,
+   "id_type": "governor_id",
+   "include": [
+    "base"
+   ],
+   "fresh": false,
+   "cached_at": 1794460856.4828048,
+   "age_seconds": 10290,
+   "player": {
+    "uid": 34161186,
+    "governor_id": 134423818,
+    "fid": 134423818,
+    "nick_name": "KungfuQwerty",
+    "kid": 1241,
+    "power": 948555769,
+    "town_center_level": 70,
+    "vip": 12,
+    "x": 755,
+    "y": 620,
+    "kills": 110591010,
+    "office": 0,
+    "online": false,
+    "last_active_at": 1789452279.0,
+    "last_login": "Last active 58d ago",
+    "avatar_url": "https://got-global-avatar.akamaized.net/avatar/2026/10/29/9p9r3z_1793284741.png",
+    "alliance": {
+     "aid": 125000066,
+     "abbr": "NAM",
+     "name": "NewAgeMonarchs",
+     "rank": 4,
+     "rank_label": "R4",
+     "power": 31745206730,
+     "count": 97,
+     "flag_url": "/assets/icons/capital_icon_got_6.png",
+     "leader_name": "Mae ᴺᴬᴹ"
+    },
+    "shield_endtime": null,
+    "burn_endtime": null,
+    "language": "en"
+   },
+   "refresh": "queued",
+   "retry_after": 2
+  },
+  {
+   "ok": true,
+   "uid": 45090398,
+   "governor_id": 182042648,
+   "id_type": "governor_id",
+   "include": [
+    "base"
+   ],
+   "fresh": false,
+   "cached_at": 1794460858.4218419,
+   "age_seconds": 10288,
+   "player": {
+    "uid": 45090398,
+    "governor_id": 182042648,
+    "fid": 182042648,
+    "nick_name": "Scorpio",
+    "kid": 1241,
+    "power": 553061024,
+    "town_center_level": 70,
+    "vip": null,
+    "x": 757,
+    "y": 607,
+    "kills": 33430777,
+    "office": 17,
+    "online": false,
+    "last_active_at": 1789454187.0,
+    "last_login": "Last active 58d ago",
+    "avatar_url": "https://got-global-avatar.akamaized.net/avatar/2026/10/29/vD2LkV_1793282527.png",
+    "alliance": {
+     "aid": 125000066,
+     "abbr": "NAM",
+     "name": "NewAgeMonarchs",
+     "rank": 4,
+     "rank_label": "R4",
+     "power": 31745206730,
+     "count": 97,
+     "flag_url": "/assets/icons/capital_icon_got_6.png",
+     "leader_name": "Mae ᴺᴬᴹ"
+    },
+    "shield_endtime": null,
+    "burn_endtime": null,
+    "language": "en"
+   },
+   "refresh": "queued",
+   "retry_after": 2
+  },
+  {
+   "ok": true,
+   "uid": 45058694,
+   "governor_id": 177028650,
+   "id_type": "governor_id",
+   "include": [
+    "base"
+   ],
+   "fresh": false,
+   "cached_at": 1794460858.8037972,
+   "age_seconds": 10287,
+   "player": {
+    "uid": 45058694,
+    "governor_id": 177028650,
+    "fid": 177028650,
+    "nick_name": "Vague88",
+    "kid": 1241,
+    "power": 484904804,
+    "town_center_level": 65,
+    "vip": null,
+    "x": 755,
+    "y": 614,
+    "kills": 125856833,
+    "office": 0,
+    "online": false,
+    "last_active_at": 1789446366.0,
+    "last_login": "Last active 58d ago",
+    "avatar_url": "https://got-global-avatar.akamaized.net/avatar/2026/10/28/o7RNZA_1793190372.png",
+    "alliance": {
+     "aid": 125000066,
+     "abbr": "NAM",
+     "name": "NewAgeMonarchs",
+     "rank": 4,
+     "rank_label": "R4",
+     "power": 31745206730,
+     "count": 97,
+     "flag_url": "/assets/icons/capital_icon_got_6.png",
+     "leader_name": "Mae ᴺᴬᴹ"
+    },
+    "shield_endtime": null,
+    "burn_endtime": null,
+    "language": "en"
+   },
+   "refresh": "queued",
+   "retry_after": 2
+  }
+ ],
+ "not_found": [],
+ "pending": [],
+ "failed": [],
+ "retry_after": 2
+}

@@ -1,0 +1,15 @@
+{
+ "ok": true,
+ "season": 23,
+ "stage": "resurrection",
+ "bye": false,
+ "kingdom": {
+  "kid": 1241,
+  "name": null
+ },
+ "opponent": {
+  "kid": 1305,
+  "name": null
+ },
+ "previous_season": 22
+}

@@ -1,0 +1,16 @@
+{
+ "ok": true,
+ "mighty": true,
+ "minute": {
+  "limit": 120,
+  "used": 0,
+  "remaining": 120,
+  "resets_at": "2026-11-12T08:12:00Z"
+ },
+ "daily": {
+  "limit": 10000,
+  "used": 0,
+  "remaining": 10000,
+  "resets_at": "2026-11-13T00:00:00Z"
+ }
+}
