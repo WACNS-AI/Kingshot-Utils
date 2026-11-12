@@ -22,8 +22,9 @@ public class CircuitBreakerTests
         Assert.True(b.IsOpen);
 
         _time.Advance(TimeSpan.FromMinutes(1).Add(TimeSpan.FromSeconds(1)));
-        Assert.False(b.IsOpen);           // half-open: one trial call
-        Assert.True(b.IsOpen);            // trial in flight, others refused
+        Assert.True(b.TryAcquire());      // half-open: one trial call
+        Assert.True(b.IsOpen);            // trial in flight
+        Assert.False(b.TryAcquire());     // others refused
         b.RecordSuccess();
         Assert.False(b.IsOpen);
     }
@@ -34,11 +35,12 @@ public class CircuitBreakerTests
         var b = new CircuitBreaker(_time);
         Fail(b, 5);
         _time.Advance(TimeSpan.FromMinutes(3));
-        Assert.False(b.IsOpen);
+        Assert.True(b.TryAcquire());
         b.RecordFailure();
         Assert.True(b.IsOpen);
+        Assert.False(b.TryAcquire());
         _time.Advance(TimeSpan.FromMinutes(3));
-        Assert.False(b.IsOpen);
+        Assert.True(b.TryAcquire());
     }
 
     [Fact]
@@ -60,6 +62,35 @@ public class CircuitBreakerTests
         Fail(b, 2);
         Assert.True(b.IsOpen);
         _time.Advance(TimeSpan.FromSeconds(11));
+        Assert.False(b.IsOpen);
+        Assert.True(b.TryAcquire());
+    }
+
+    [Fact]
+    public void Reading_IsOpen_never_consumes_the_trial()
+    {
+        var b = new CircuitBreaker(_time);
+        Fail(b, 5);
+        _time.Advance(TimeSpan.FromMinutes(3));
+        for (var i = 0; i < 5; i++) Assert.False(b.IsOpen);
+        Assert.True(b.TryAcquire());
+    }
+
+    [Fact]
+    public void TryAcquire_grants_exactly_one_trial_and_regrants_a_lost_one()
+    {
+        var b = new CircuitBreaker(_time);
+        Assert.True(b.TryAcquire());      // closed
+        Fail(b, 5);
+        Assert.False(b.TryAcquire());
+        _time.Advance(TimeSpan.FromMinutes(3));
+        Assert.True(b.TryAcquire());
+        Assert.False(b.TryAcquire());
+        Assert.False(b.TryAcquire());
+        _time.Advance(TimeSpan.FromMinutes(3));   // trial never reported
+        Assert.True(b.TryAcquire());
+        b.RecordSuccess();
+        Assert.True(b.TryAcquire());
         Assert.False(b.IsOpen);
     }
 }

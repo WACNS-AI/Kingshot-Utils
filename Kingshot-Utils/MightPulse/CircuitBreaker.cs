@@ -15,9 +15,9 @@ public sealed class CircuitBreaker(TimeProvider time, int failureThreshold = 5, 
     private DateTimeOffset _until;
 
     /// <summary>
-    /// True when calls must be refused. When the cool-down has elapsed this returns false once
-    /// (claiming the single half-open trial); further calls return true until the trial reports
-    /// its result. An unreported trial is abandoned after another cool-down.
+    /// Side-effect-free peek. True while Open (cool-down not elapsed) and while HalfOpen with a
+    /// trial already granted (and not yet expired). False when Closed, or when the cool-down has
+    /// elapsed and a trial is available. Reading it never consumes the trial.
     /// </summary>
     public bool IsOpen
     {
@@ -25,21 +25,26 @@ public sealed class CircuitBreaker(TimeProvider time, int failureThreshold = 5, 
         {
             lock (_gate)
             {
-                switch (_state)
-                {
-                    case State.Closed:
-                        return false;
-                    case State.Open:
-                        if (time.GetUtcNow() < _until) return true;
-                        _state = State.HalfOpen;
-                        _until = time.GetUtcNow() + _coolDown;
-                        return false;
-                    default: // HalfOpen: trial in flight
-                        if (time.GetUtcNow() < _until) return true;
-                        _until = time.GetUtcNow() + _coolDown; // trial lost; allow another
-                        return false;
-                }
+                return _state != State.Closed && time.GetUtcNow() < _until;
             }
+        }
+    }
+
+    /// <summary>
+    /// Call once per outgoing call, then report RecordSuccess/RecordFailure. True when the call may
+    /// proceed: Closed, or the single half-open trial (claimed after the cool-down). A granted
+    /// trial that is never reported is re-granted after another cool-down.
+    /// </summary>
+    public bool TryAcquire()
+    {
+        lock (_gate)
+        {
+            if (_state == State.Closed) return true;
+            var now = time.GetUtcNow();
+            if (now < _until) return false;
+            _state = State.HalfOpen;
+            _until = now + _coolDown;
+            return true;
         }
     }
 
