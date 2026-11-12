@@ -32,7 +32,8 @@ public sealed record RateLimitSnapshot(
         var s = First(h, name);
         if (s is null) return null;
         if (long.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out var epoch))
-            return DateTimeOffset.FromUnixTimeSeconds(epoch);
+            // Out-of-range epochs (garbage from the server) must not throw out of the client.
+            return epoch is >= -62135596800L and <= 253402300799L ? DateTimeOffset.FromUnixTimeSeconds(epoch) : null;
         return DateTimeOffset.TryParse(s, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var d) ? d : null;
     }
 }

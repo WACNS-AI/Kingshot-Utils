@@ -1,6 +1,7 @@
 using Kingshot_Utils.Access;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.DomainEvents;
+using Kingshot_Utils.MightPulse;
 using Microsoft.AspNetCore.Authorization;
 using Kingshot_Utils.Settings;
 
@@ -23,15 +24,7 @@ builder.Services.AddAuthorization(o =>
 });
 builder.Services.AddSingleton<ISiteSettingsService, SiteSettingsService>();
 
-builder.Services.Configure<Kingshot_Utils.MightPulse.MightPulseOptions>(
-    builder.Configuration.GetSection(Kingshot_Utils.MightPulse.MightPulseOptions.SectionName));
-builder.Services.AddHttpClient<Kingshot_Utils.MightPulse.MightPulseHttpClient>((sp, http) =>
-{
-    var o = sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<Kingshot_Utils.MightPulse.MightPulseOptions>>().Value;
-    http.Timeout = o.Timeout;
-});
-builder.Services.AddTransient<Kingshot_Utils.MightPulse.IMightPulseClient>(
-    sp => sp.GetRequiredService<Kingshot_Utils.MightPulse.MightPulseHttpClient>());
+builder.Services.AddMightPulse(builder.Configuration);
 
 var app = builder.Build();
 

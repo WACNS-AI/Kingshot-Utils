@@ -245,4 +245,61 @@ public class MightPulseHttpClientTests
         Assert.Equal("/v1/kingdoms/1241/kvk/scores", paths[6]);
         Assert.Equal("/v1/kvk/matchups", paths[7]);
     }
+
+    // ---- R7: hostile server values and subscribers ----
+
+    [Theory]
+    [InlineData("1e308")]
+    [InlineData("99999999999999999999")]
+    [InlineData("-5")]
+    public async Task Absurd_retry_after_body_value_is_clamped_not_thrown(string raw)
+    {
+        var (c, h) = Create();
+        h.Enqueue((HttpStatusCode)429, "{\"retry_after\":" + raw + "}");
+        var r = await c.GetUsageAsync();
+        Assert.Equal(MightPulseStatus.QuotaExhausted, r.Status);
+        Assert.NotNull(r.RetryAfter);
+        Assert.InRange(r.RetryAfter!.Value, TimeSpan.Zero, MightPulseHttpClient.MaxRetryAfter);
+    }
+
+    [Fact]
+    public async Task Absurd_retry_after_header_is_clamped()
+    {
+        var (c, h) = Create();
+        h.Enqueue((HttpStatusCode)429, "{}", r => r.Headers.RetryAfter = new System.Net.Http.Headers.RetryConditionHeaderValue(TimeSpan.FromSeconds(int.MaxValue)));
+        var r = await c.GetUsageAsync();
+        Assert.Equal(MightPulseHttpClient.MaxRetryAfter, r.RetryAfter);
+    }
+
+    [Fact]
+    public async Task Out_of_range_epoch_reset_does_not_throw()
+    {
+        var (c, h) = Create();
+        h.Enqueue(HttpStatusCode.OK, "{}", r =>
+        {
+            r.Headers.Add("X-RateLimit-Remaining-Minute", "5");
+            r.Headers.Add("X-RateLimit-Reset-Minute", "9223372036854775807");
+            r.Headers.Add("X-RateLimit-Reset-Day", "-9223372036854775808");
+        });
+        RateLimitSnapshot? seen = null;
+        c.RateLimitObserved += s => seen = s;
+        var res = await c.GetUsageAsync();
+        Assert.True(res.IsOk);
+        Assert.Equal(5, seen!.RemainingMinute);
+        Assert.Null(seen.ResetMinute);
+        Assert.Null(seen.ResetDay);
+    }
+
+    [Fact]
+    public async Task Throwing_rate_limit_subscriber_does_not_lose_response_or_skip_others()
+    {
+        var (c, h) = Create();
+        h.Enqueue(HttpStatusCode.OK, "{}", r => r.Headers.Add("X-RateLimit-Remaining-Day", "7"));
+        RateLimitSnapshot? seen = null;
+        c.RateLimitObserved += _ => throw new InvalidOperationException("boom");
+        c.RateLimitObserved += s => seen = s;
+        var res = await c.GetUsageAsync();
+        Assert.True(res.IsOk);
+        Assert.Equal(7, seen!.RemainingDay);
+    }
 }

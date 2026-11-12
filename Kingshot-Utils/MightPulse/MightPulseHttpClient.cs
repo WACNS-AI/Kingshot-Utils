@@ -107,7 +107,7 @@ public sealed class MightPulseHttpClient : IMightPulseClient
         using (resp)
         {
             if (RateLimitSnapshot.FromHeaders(resp.Headers) is { } snap)
-                RateLimitObserved?.Invoke(snap);
+                RaiseRateLimitObserved(snap);
 
             JsonDocument? doc = null;
             JsonElement? root = null;
@@ -126,7 +126,8 @@ public sealed class MightPulseHttpClient : IMightPulseClient
                 var code = (int)resp.StatusCode;
                 var errorCode = Str(root, "error") ?? Str(root, "code");
                 TimeSpan? retryAfter = HeaderRetryAfter(resp);
-                if (retryAfter is null && Num(root, "retry_after") is { } secs) retryAfter = TimeSpan.FromSeconds(secs);
+                if (retryAfter is null && Num(root, "retry_after") is { } secs) retryAfter = ClampRetryAfter(TimeSpan.FromSeconds(Math.Clamp(double.IsNaN(secs) ? 0 : secs, 0, MaxRetryAfter.TotalSeconds)));
+                else if (retryAfter is { } ra) retryAfter = ClampRetryAfter(ra);
 
                 if (code == 200)
                 {
@@ -139,7 +140,7 @@ public sealed class MightPulseHttpClient : IMightPulseClient
                     catch (JsonException) { return new MightPulseResult<T>(MightPulseStatus.Unavailable, ErrorCode: "invalid_body"); }
                     return new MightPulseResult<T>(MightPulseStatus.Ok, value,
                         IsStale: Bool(root, "fresh") == false,
-                        AgeSeconds: Num(root, "age_seconds") is { } age ? (int)age : null,
+                        AgeSeconds: Num(root, "age_seconds") is { } age && !double.IsNaN(age) ? (int)Math.Clamp(age, 0, int.MaxValue) : null,
                         RetryAfter: retryAfter);
                 }
 
@@ -156,6 +157,24 @@ public sealed class MightPulseHttpClient : IMightPulseClient
                 };
                 return new MightPulseResult<T>(status, RetryAfter: retryAfter, ErrorCode: errorCode);
             }
+        }
+    }
+
+    /// <summary>Upper bound for any server-supplied Retry-After, so absurd values cannot overflow or block for years.</summary>
+    public static readonly TimeSpan MaxRetryAfter = TimeSpan.FromDays(1);
+
+    private static TimeSpan ClampRetryAfter(TimeSpan t) =>
+        t < TimeSpan.Zero ? TimeSpan.Zero : t > MaxRetryAfter ? MaxRetryAfter : t;
+
+    /// <summary>A throwing subscriber must never lose the response, nor stop other subscribers.</summary>
+    private void RaiseRateLimitObserved(RateLimitSnapshot snap)
+    {
+        var handlers = RateLimitObserved;
+        if (handlers is null) return;
+        foreach (var h in handlers.GetInvocationList())
+        {
+            try { ((Action<RateLimitSnapshot>)h)(snap); }
+            catch { /* subscriber bug; the response is still valid */ }
         }
     }
 
