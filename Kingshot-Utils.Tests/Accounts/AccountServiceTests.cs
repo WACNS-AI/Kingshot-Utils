@@ -204,16 +204,100 @@ public class AccountServiceTests
     [Fact]
     public async Task Ban_rotates_security_stamp()
     {
-        var (f, svc, _) = Setup();
+        var (f, svc, db) = Setup();
         using var _f = f;
         var user = UserOf(await svc.SignInExternalAsync(Id("Google", "g1")));
 
         await svc.SetBannedAsync(user.Id, true);
-        await svc.SetBannedAsync(user.Id, false);
 
-        var stamp = await svc.GetStampAsync(user.Id);
+        var stamp = await db.ExecuteScalarAsync<string>("SELECT security_stamp FROM users WHERE id = @id", new { id = user.Id });
         Assert.NotNull(stamp);
         Assert.NotEqual(user.SecurityStamp, stamp);
+    }
+
+    [Fact]
+    public async Task Linking_second_identity_of_same_provider_returns_ProviderAlreadyLinked()
+    {
+        var (f, svc, _) = Setup();
+        using var _f = f;
+        var user = UserOf(await svc.SignInExternalAsync(Id("Google", "g1")));
+
+        Assert.Equal(LinkResult.ProviderAlreadyLinked, await svc.LinkAsync(user.Id, Id("Google", "g2")));
+
+        var after = (await svc.GetAsync(user.Id))!;
+        Assert.Equal("Google", Assert.Single(after.Logins).Provider);
+    }
+
+    [Fact]
+    public async Task Unlink_clears_primary_email_that_came_from_removed_login()
+    {
+        var (f, svc, _) = Setup();
+        using var _f = f;
+        var user = UserOf(await svc.SignInExternalAsync(Id("Google", "g1", "old@example.com", true)));
+        await svc.LinkAsync(user.Id, Id("Discord", "d1", "dis@example.com"));
+
+        Assert.True(await svc.UnlinkAsync(user.Id, "Google"));
+
+        var after = (await svc.GetAsync(user.Id))!;
+        Assert.Equal("dis@example.com", after.Email);
+        Assert.False(after.EmailVerified);
+        // The freed verified email no longer blocks a new sign-in.
+        Assert.IsType<SignInOutcome.Created>(await svc.SignInExternalAsync(Id("Google", "g9", "old@example.com", true)));
+    }
+
+    [Fact]
+    public async Task Unlink_with_no_remaining_email_nulls_primary()
+    {
+        var (f, svc, _) = Setup();
+        using var _f = f;
+        var user = UserOf(await svc.SignInExternalAsync(Id("Google", "g1", "old@example.com", true)));
+        await svc.LinkAsync(user.Id, Id("Discord", "d1"));
+
+        Assert.True(await svc.UnlinkAsync(user.Id, "Google"));
+
+        var after = (await svc.GetAsync(user.Id))!;
+        Assert.Null(after.Email);
+        Assert.False(after.EmailVerified);
+    }
+
+    [Fact]
+    public async Task Existing_login_signing_in_verified_upgrades_unverified_primary()
+    {
+        var (f, svc, _) = Setup();
+        using var _f = f;
+        var user = UserOf(await svc.SignInExternalAsync(Id("Discord", "d1", "a@example.com", false)));
+        Assert.False(user.EmailVerified);
+
+        var again = UserOf(await svc.SignInExternalAsync(Id("Discord", "d1", "a@example.com", true)));
+
+        Assert.Equal(user.Id, again.Id);
+        Assert.True(again.EmailVerified);
+        Assert.True(again.Logins.Single().EmailVerified);
+    }
+
+    [Fact]
+    public async Task Existing_login_verified_email_owned_by_other_account_does_not_fail_sign_in()
+    {
+        var (f, svc, _) = Setup();
+        using var _f = f;
+        await svc.SignInExternalAsync(Id("Google", "g1", "a@example.com", true));
+        var user = UserOf(await svc.SignInExternalAsync(Id("Discord", "d1", "mine@example.com", false)));
+
+        var again = UserOf(await svc.SignInExternalAsync(Id("Discord", "d1", "a@example.com", true)));
+
+        Assert.Equal(user.Id, again.Id);
+        Assert.Equal("mine@example.com", again.Email);
+    }
+
+    [Fact]
+    public async Task Overlong_email_is_treated_as_absent()
+    {
+        var (f, svc, _) = Setup();
+        using var _f = f;
+
+        var user = UserOf(await svc.SignInExternalAsync(Id("Google", "g1", new string('a', 250) + "@example.com", true)));
+
+        Assert.Null(user.Email);
     }
 
     [Fact]

@@ -18,7 +18,7 @@ public abstract record SignInOutcome
     public sealed record Banned : SignInOutcome;
 }
 
-public enum LinkResult { Linked, AlreadyLinkedHere, BelongsToAnotherAccount, EmailInUse }
+public enum LinkResult { Linked, AlreadyLinkedHere, BelongsToAnotherAccount, EmailInUse, ProviderAlreadyLinked }
 
 public sealed class AccountService(IMySqlDb db, TimeProvider time)
 {
@@ -86,6 +86,7 @@ public sealed class AccountService(IMySqlDb db, TimeProvider time)
                         }
 
                         await Exec("UPDATE users SET last_seen_utc = @now WHERE id = @id", new { now = Now, id = existing.Id });
+                        await RefreshLoginAsync(conn, tx, existing.Id, id, email, verified, ct);
                         userId = existing.Id;
                         return;
                     }
@@ -176,6 +177,19 @@ public sealed class AccountService(IMySqlDb db, TimeProvider time)
                 if (ownerId is not null)
                 {
                     result = ownerId == userId ? LinkResult.AlreadyLinkedHere : LinkResult.BelongsToAnotherAccount;
+                    if (ownerId == userId)
+                    {
+                        await RefreshLoginAsync(conn, tx, userId, id, email, verified, ct);
+                    }
+
+                    return;
+                }
+
+                var sameProvider = await conn.ExecuteScalarAsync<long?>(new CommandDefinition(
+                    "SELECT 1 FROM user_logins WHERE user_id = @userId AND provider = @p", new { userId, p = id.Provider }, tx, cancellationToken: ct));
+                if (sameProvider is not null)
+                {
+                    result = LinkResult.ProviderAlreadyLinked;
                     return;
                 }
 
@@ -198,15 +212,7 @@ public sealed class AccountService(IMySqlDb db, TimeProvider time)
 
                     if (email is not null)
                     {
-                        // A verified email replaces an unverified or missing primary; an unverified one only fills a gap.
-                        if (verified)
-                        {
-                            await Exec("UPDATE users SET email = @email, email_verified = 1 WHERE id = @userId AND (email IS NULL OR email_verified = 0)", new { email, userId });
-                        }
-                        else
-                        {
-                            await Exec("UPDATE users SET email = @email, email_verified = 0 WHERE id = @userId AND email IS NULL", new { email, userId });
-                        }
+                        await ApplyPrimaryEmailAsync(conn, tx, userId, email, verified, ct);
                     }
                 }
                 catch (Exception ex) when (IsDuplicate(ex))
@@ -220,7 +226,13 @@ public sealed class AccountService(IMySqlDb db, TimeProvider time)
             // Lost a race for the same identity (or verified email): report what the winner left behind.
             var winner = await db.QuerySingleOrDefaultAsync<long?>(
                 "SELECT user_id FROM user_logins WHERE provider = @p AND provider_key = @k", new { p = id.Provider, k = id.ProviderKey }, ct: ct);
-            return winner is null ? LinkResult.EmailInUse : winner == userId ? LinkResult.AlreadyLinkedHere : LinkResult.BelongsToAnotherAccount;
+            if (winner is null)
+            {
+                var hasProvider = await db.ExecuteScalarAsync<long?>("SELECT 1 FROM user_logins WHERE user_id = @userId AND provider = @p", new { userId, p = id.Provider }, ct);
+                return hasProvider is not null ? LinkResult.ProviderAlreadyLinked : LinkResult.EmailInUse;
+            }
+
+            return winner == userId ? LinkResult.AlreadyLinkedHere : LinkResult.BelongsToAnotherAccount;
         }
 
         return result;
@@ -241,8 +253,29 @@ public sealed class AccountService(IMySqlDb db, TimeProvider time)
                 return;
             }
 
-            removed = await conn.ExecuteAsync(new CommandDefinition(
-                "DELETE FROM user_logins WHERE user_id = @userId AND provider = @provider", new { userId, provider }, tx, cancellationToken: ct)) > 0;
+            var gone = await conn.QuerySingleOrDefaultAsync<LoginRow>(new CommandDefinition(
+                "SELECT email AS Email FROM user_logins WHERE user_id = @userId AND provider = @provider", new { userId, provider }, tx, cancellationToken: ct));
+            if (gone is null)
+            {
+                return;
+            }
+
+            await conn.ExecuteAsync(new CommandDefinition(
+                "DELETE FROM user_logins WHERE user_id = @userId AND provider = @provider", new { userId, provider }, tx, cancellationToken: ct));
+            removed = true;
+
+            // The primary email must not outlive the login it came from (it would also keep its unique verified slot).
+            var primary = await conn.ExecuteScalarAsync<string?>(new CommandDefinition("SELECT email FROM users WHERE id = @userId", new { userId }, tx, cancellationToken: ct));
+            if (primary is not null && primary == gone.Email)
+            {
+                var next = await conn.QueryFirstOrDefaultAsync<LoginRow>(new CommandDefinition(
+                    "SELECT email AS Email, email_verified AS EmailVerified FROM user_logins l WHERE user_id = @userId AND email IS NOT NULL " +
+                    "AND NOT (email_verified = 1 AND EXISTS (SELECT 1 FROM users o WHERE o.verified_email = l.email AND o.id <> @userId)) " +
+                    "ORDER BY email_verified DESC, created_utc, provider LIMIT 1", new { userId }, tx, cancellationToken: ct));
+                await conn.ExecuteAsync(new CommandDefinition(
+                    "UPDATE users SET email = @email, email_verified = @verified WHERE id = @userId",
+                    new { userId, email = next?.Email, verified = next?.EmailVerified ?? false }, tx, cancellationToken: ct));
+            }
         }, ct);
         return removed;
     }
@@ -284,6 +317,28 @@ public sealed class AccountService(IMySqlDb db, TimeProvider time)
 
     public async Task TouchLastSeenAsync(long userId, CancellationToken ct = default) =>
         await db.ExecuteAsync("UPDATE users SET last_seen_utc = @now WHERE id = @userId", new { userId, now = Now }, ct);
+
+    /// <summary>Refreshes a login's stored details from a fresh identity, then applies the primary-email rule.</summary>
+    private async Task RefreshLoginAsync(MySqlConnection conn, MySqlTransaction tx, long userId, ExternalIdentity id, string? email, bool verified, CancellationToken ct)
+    {
+        await conn.ExecuteAsync(new CommandDefinition(
+            "UPDATE user_logins SET email = COALESCE(@email, email), email_verified = IF(@email IS NULL, email_verified, @verified), display_name = COALESCE(@name, display_name) " +
+            "WHERE provider = @p AND provider_key = @k",
+            new { email, verified, name = Truncate(id.DisplayName, 100), p = id.Provider, k = id.ProviderKey }, tx, cancellationToken: ct));
+        if (email is not null)
+        {
+            await ApplyPrimaryEmailAsync(conn, tx, userId, email, verified, ct);
+        }
+    }
+
+    /// <summary>A verified email replaces a missing/unverified primary (unless another account owns it); an unverified one only fills a gap.</summary>
+    private static Task<int> ApplyPrimaryEmailAsync(MySqlConnection conn, MySqlTransaction tx, long userId, string email, bool verified, CancellationToken ct) =>
+        conn.ExecuteAsync(new CommandDefinition(
+            verified
+                ? "UPDATE users SET email = @email, email_verified = 1 WHERE id = @userId AND (email IS NULL OR email_verified = 0) " +
+                  "AND NOT EXISTS (SELECT 1 FROM (SELECT id FROM users WHERE verified_email = @email AND id <> @userId) o)"
+                : "UPDATE users SET email = @email, email_verified = 0 WHERE id = @userId AND email IS NULL",
+            new { email, userId }, tx, cancellationToken: ct));
 
     private static string NewStamp() => Guid.NewGuid().ToString("N");
 

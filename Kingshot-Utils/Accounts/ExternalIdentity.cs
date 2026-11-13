@@ -29,6 +29,6 @@ public sealed record ExternalIdentity(string Provider, string ProviderKey, strin
     internal static string? Normalize(string? email)
     {
         var e = email?.Trim().ToLowerInvariant();
-        return string.IsNullOrEmpty(e) ? null : e;
+        return string.IsNullOrEmpty(e) || e.Length > 254 ? null : e; // over-long emails count as absent so inserts cannot fail
     }
 }

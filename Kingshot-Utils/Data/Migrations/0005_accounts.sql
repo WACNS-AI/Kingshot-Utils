@@ -22,7 +22,7 @@ CREATE TABLE user_logins (
     display_name VARCHAR(100) NULL,
     created_utc DATETIME(6) NOT NULL,
     PRIMARY KEY (provider, provider_key),
-    KEY ix_user_logins_user (user_id),
+    UNIQUE KEY ux_user_logins_user_provider (user_id, provider),
     CONSTRAINT fk_user_logins_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
