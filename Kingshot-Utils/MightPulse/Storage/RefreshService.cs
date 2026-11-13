@@ -38,8 +38,8 @@ public sealed class RefreshService(
     public const string ApiPending = "pending";
     public const string NotFound = "notfound";
 
-    /// <summary>Outcomes that count toward the hourly cap: the attempt reached, or is reaching, the API and got an answer or a failure.</summary>
-    public const string CountedOutcomesSql = "('inflight', 'ok', 'failed')";
+    /// <summary>Outcomes that count toward the hourly cap: every attempt that reached, or is reaching, the API, whatever it answered (a Pending or NotFound call spends quota too).</summary>
+    public const string CountedOutcomesSql = "('inflight', 'ok', 'failed', 'pending', 'notfound')";
 
     private static readonly SemaphoreSlim[] ResourceStripes = NewStripes();
     private static readonly SemaphoreSlim[] VisitorStripes = NewStripes();

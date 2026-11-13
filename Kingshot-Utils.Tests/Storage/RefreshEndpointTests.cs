@@ -306,12 +306,19 @@ public class RefreshEndpointTests
     [Theory]
     [InlineData(MightPulseStatus.Pending, "pending")]
     [InlineData(MightPulseStatus.NotFound, "notfound")]
-    public async Task Pending_and_not_found_refreshes_are_neutral_and_do_not_spend_the_allowance(MightPulseStatus status, string flag)
+    public async Task Pending_and_not_found_refreshes_are_neutral_but_still_spend_the_allowance(MightPulseStatus status, string flag)
     {
         using var e = new Env();
         var s = await e.UserAsync();
         await s.GetAsync(Page);
         e.Clock.Advance(TimeSpan.FromHours(2));
+        var now = e.Clock.GetUtcNow().UtcDateTime;
+        for (var i = 0; i < 19; i++) // the cap is 20: one refresh left
+        {
+            await e.Db.ExecuteAsync("INSERT INTO refresh_log (resource_key, user_id, ip, requested_utc, outcome) VALUES ('player:governor:99999', @u, NULL, @t, 'ok')",
+                new { u = s.UserId, t = now.AddMinutes(-5) });
+        }
+
         e.Fake.Player.Result = new(status);
 
         var res = await Refresh(s);
@@ -319,7 +326,12 @@ public class RefreshEndpointTests
 
         var outcome = await e.Db.ExecuteScalarAsync<string>("SELECT outcome FROM refresh_log ORDER BY id DESC LIMIT 1");
         Assert.Equal(flag, outcome);
-        Assert.Equal(0, await e.Db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM refresh_log WHERE outcome IN ('inflight', 'ok', 'failed')"));
+
+        // It reached the API, so it spent the last refresh of the hour (the stored copy is still old enough to refresh again).
+        e.Clock.Advance(TimeSpan.FromMinutes(1));
+        var calls = e.Fake.Player.Calls;
+        Assert.EndsWith("refreshed=cap", Loc(await Refresh(s)));
+        Assert.Equal(calls, e.Fake.Player.Calls);
 
         var html = await Body(await s.GetAsync(Page + "?refreshed=" + flag));
         var message = html[html.IndexOf("data-refresh-result", StringComparison.Ordinal)..];
