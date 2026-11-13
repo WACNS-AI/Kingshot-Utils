@@ -55,6 +55,33 @@ public class StoredResourceStoreTests : IClassFixture<SiteFactory>
     }
 
     [Fact]
+    public async Task Keys_are_case_and_accent_sensitive()
+    {
+        await _store.SaveAsync(Copy("alliance:1:AbC", "{\"n\":1}"));
+        await _store.SaveAsync(Copy("alliance:1:abc", "{\"n\":2}"));
+        await _store.SaveAsync(Copy("alliance:1:ábc", "{\"n\":3}"));
+
+        Assert.Equal("{\"n\":1}", (await _store.GetAsync("alliance:1:AbC"))!.Json);
+        Assert.Equal("{\"n\":2}", (await _store.GetAsync("alliance:1:abc"))!.Json);
+        Assert.Equal("{\"n\":3}", (await _store.GetAsync("alliance:1:ábc"))!.Json);
+        Assert.Null(await _store.GetAsync("alliance:1:ABC"));
+        Assert.Equal(3, (await _store.StatsAsync()).Count);
+        Assert.Equal(["alliance:1:AbC"], (await _store.SearchAsync("alliance:1:A", 10)).Select(c => c.Key));
+        Assert.Empty(await _store.SearchAsync("ALLIANCE:", 10));
+        Assert.True(await _store.DeleteAsync("alliance:1:abc"));
+        Assert.NotNull(await _store.GetAsync("alliance:1:AbC"));
+    }
+
+    [Fact]
+    public async Task A_batch_of_50_ids_round_trips()
+    {
+        var key = new PlayersBatchResource(Enumerable.Range(0, 50).Select(i => (100_000_000_000L + i).ToString()).ToList()).Key;
+        Assert.True(key.Length > 200 && key.Length <= MightPulseResource.MaxKeyLength);
+        await _store.SaveAsync(Copy(key, "{\"ok\":true}"));
+        Assert.Equal("{\"ok\":true}", (await _store.GetAsync(key))!.Json);
+    }
+
+    [Fact]
     public async Task Delete_and_delete_all()
     {
         await _store.SaveAsync(Copy("kingdom:1"));

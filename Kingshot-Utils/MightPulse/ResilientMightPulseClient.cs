@@ -161,16 +161,16 @@ public sealed class ResilientMightPulseClient(
         var key = resource.Key;
         if (!refresh)
         {
-            if (cache.Get<T>(key) is { } hit) return Served(hit.Result);
+            if (cache.Get<T>(key) is { } hit) return await ServedAsync(hit.Result, priority, ct).ConfigureAwait(false);
             if (cache.Get<T>(NegativeKey(key)) is { } miss && miss.Age <= NegativeTtl) return miss.Result;
 
-            if (await store.GetAsync(key, ct).ConfigureAwait(false) is { Status: MightPulseStatus.Ok } copy
+            if (await ReadStoredAsync(key, ct).ConfigureAwait(false) is { Status: MightPulseStatus.Ok } copy
                 && Deserialize<T>(copy.Json) is { } stored)
             {
                 var fromStore = new MightPulseResult<T>(MightPulseStatus.Ok, stored, false, copy.DataAgeSeconds,
                     ResourceKey: key, DataTime: copy.DataTime);
                 cache.Set(key, fromStore);
-                return Served(fromStore);
+                return await ServedAsync(fromStore, priority, ct).ConfigureAwait(false);
             }
         }
 
@@ -221,7 +221,7 @@ public sealed class ResilientMightPulseClient(
                 var age = Math.Max(0, result.AgeSeconds ?? 0);
                 var now = time.GetUtcNow();
                 var saved = result with { IsStale = false, AgeSeconds = age, DataTime = now - TimeSpan.FromSeconds(age) };
-                await SaveAsync(key, saved, now, keyId, refresh ? userId : null, ct).ConfigureAwait(false);
+                await SaveAsync(key, saved, now, keyId, refresh ? userId : null).ConfigureAwait(false);
                 cache.Set(key, saved);
                 cache.Remove(NegativeKey(key));
                 return saved;
@@ -233,20 +233,45 @@ public sealed class ResilientMightPulseClient(
         }
     }
 
-    /// <summary>A copy as served now: its age counts from when the data was current, not from when it was fetched.</summary>
-    private MightPulseResult<T> Served<T>(MightPulseResult<T> r)
+    /// <summary>
+    /// A copy as served now: its age counts from when the data was current, not from when it was fetched. It is
+    /// flagged <c>IsStale</c> only when it stands in for a live call that cannot be made (cached-only mode, no key
+    /// available, every breaker open); a normal read of a stored copy is not stale.
+    /// </summary>
+    private async Task<MightPulseResult<T>> ServedAsync<T>(MightPulseResult<T> r, CallPriority priority, CancellationToken ct)
     {
+        var s = await settings.GetAsync(ct).ConfigureAwait(false);
+        await pool.EnsureLoadedAsync(ct).ConfigureAwait(false);
+        var fallback = s.CachedOnlyMode || !pool.AnyAvailable(priority, s.InteractiveDailyReserve);
         var age = r.DataTime is { } dt ? (int)Math.Clamp((time.GetUtcNow() - dt).TotalSeconds, 0, int.MaxValue) : r.AgeSeconds;
-        return r with { IsStale = false, AgeSeconds = age };
+        return r with { IsStale = fallback, AgeSeconds = age };
     }
 
-    private async Task SaveAsync<T>(string key, MightPulseResult<T> r, DateTimeOffset now, int? keyId, long? userId, CancellationToken ct)
+    /// <summary>
+    /// The stored copy, or null. A database failure (other than the caller giving up) is logged and treated as "no
+    /// stored copy" so the live call can still serve the page; a row under a different key is never trusted.
+    /// </summary>
+    private async Task<StoredCopy?> ReadStoredAsync(string key, CancellationToken ct)
     {
-        if (key.Length > MightPulseResource.MaxKeyLength) return; // a very large batch: served from memory only
+        try
+        {
+            var copy = await store.GetAsync(key, ct).ConfigureAwait(false);
+            return copy is not null && string.Equals(copy.Key, key, StringComparison.Ordinal) ? copy : null;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger?.LogWarning(ex, "Reading the stored MightPulse copy for {ResourceKey} failed; continuing without it", key);
+            return null;
+        }
+    }
+
+    private async Task SaveAsync<T>(string key, MightPulseResult<T> r, DateTimeOffset now, int? keyId, long? userId)
+    {
+        if (key.Length > MightPulseResource.MaxKeyLength) return;
         try
         {
             var json = JsonSerializer.Serialize(r.Value, MightPulseJson.Options);
-            await store.SaveAsync(new StoredCopy(key, json, MightPulseStatus.Ok, now, r.AgeSeconds ?? 0, keyId, userId), ct).ConfigureAwait(false);
+            await store.SaveAsync(new StoredCopy(key, json, MightPulseStatus.Ok, now, r.AgeSeconds ?? 0, keyId, userId), CancellationToken.None).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

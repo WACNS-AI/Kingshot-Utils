@@ -224,14 +224,87 @@ public class ResilientMightPulseClientTests : IClassFixture<SiteFactory>
     }
 
     [Fact]
-    public async Task Oversized_batch_keys_are_served_from_memory_but_not_stored()
+    public async Task A_batch_of_50_ids_is_stored_and_served_after_restart()
     {
-        var ids = Enumerable.Range(0, 50).Select(i => (100_000_000_000L + i).ToString()).ToList(); // key > 200 chars
+        var ids = Enumerable.Range(0, 50).Select(i => (100_000_000_000L + i).ToString()).ToList();
         _inner.PlayersBatch.Result = new(MightPulseStatus.Ok, new PlayersBatchDto());
         await _client.GetPlayersAsync(ids);
-        await _client.GetPlayersAsync(ids);
+        Assert.Equal(1, (await _stored.StatsAsync()).Count);
+        Assert.True((await NewInstance().GetPlayersAsync(ids)).IsOk);
         Assert.Equal(1, _inner.PlayersBatch.Calls);
-        Assert.Equal(0, (await _stored.StatsAsync()).Count);
+    }
+
+    private sealed class ThrowingDb : IMySqlDb
+    {
+        public Task<int> ExecuteAsync(string sql, object? param = null, CancellationToken ct = default) => throw new InvalidOperationException("db down");
+        public Task<T?> ExecuteScalarAsync<T>(string sql, object? param = null, CancellationToken ct = default) => throw new InvalidOperationException("db down");
+        public Task<IReadOnlyList<T>> QueryAsync<T>(string sql, object? param = null, bool readOnly = false, CancellationToken ct = default) => throw new InvalidOperationException("db down");
+        public Task<T?> QuerySingleOrDefaultAsync<T>(string sql, object? param = null, bool readOnly = false, CancellationToken ct = default) => throw new InvalidOperationException("db down");
+        public Task InTransactionAsync(Func<MySqlConnector.MySqlConnection, MySqlConnector.MySqlTransaction, Task> work, CancellationToken ct = default) => throw new InvalidOperationException("db down");
+        public Task<MySqlConnector.MySqlConnection> OpenAsync(bool readOnly = false, CancellationToken ct = default) => throw new InvalidOperationException("db down");
+    }
+
+    [Fact]
+    public async Task Database_failure_does_not_break_the_live_path()
+    {
+        var client = new ResilientMightPulseClient(_factory, _pool, new MightPulseCache(_time), new StoredResourceStore(new ThrowingDb()), _settings, _time);
+        _inner.Player.Result = Ok();
+        var a = await client.GetPlayerAsync("1");
+        var b = await client.GetPlayerAsync("1"); // memory still serves it
+        Assert.True(a.IsOk && b.IsOk);
+        Assert.Equal(1, _inner.Player.Calls);
+    }
+
+    private sealed class CancelOnLeaseFactory(IMightPulseClientFactory inner, CancellationTokenSource cts) : IMightPulseClientFactory
+    {
+        public IMightPulseClient ForLease(ApiKeyLease lease, bool forceFresh) { cts.Cancel(); return inner.ForLease(lease, forceFresh); }
+    }
+
+    [Fact]
+    public async Task A_cancelled_caller_does_not_throw_away_a_paid_result()
+    {
+        using var cts = new CancellationTokenSource();
+        var client = new ResilientMightPulseClient(new CancelOnLeaseFactory(_factory, cts), _pool, _cache, _stored, _settings, _time);
+        _inner.Player.Result = Ok();
+        var r = await client.GetPlayerAsync("1", ct: cts.Token);
+        Assert.True(r.IsOk);
+        Assert.NotNull(await _stored.GetAsync(PlayerKey("1")));
+    }
+
+    [Fact]
+    public async Task Alliance_tags_differing_only_in_case_are_separate_resources()
+    {
+        _inner.Alliance.Result = new(MightPulseStatus.Ok, new AllianceDto { Tag = "AbC" });
+        await _client.GetAllianceAsync(5, "AbC");
+        _inner.Alliance.Result = new(MightPulseStatus.Ok, new AllianceDto { Tag = "abc" });
+        await _client.GetAllianceAsync(5, "abc");
+        var again = await NewInstance().GetAllianceAsync(5, "AbC");
+        Assert.Equal("AbC", again.Value!.Tag);
+        Assert.Equal(2, _inner.Alliance.Calls);
+    }
+
+    [Fact]
+    public async Task Stored_copy_is_flagged_stale_only_when_a_live_call_cannot_be_made()
+    {
+        _inner.Player.Result = Ok();
+        await _client.GetPlayerAsync("1");
+        Assert.False((await _client.GetPlayerAsync("1")).IsStale);
+        Assert.False((await NewInstance().GetPlayerAsync("1")).IsStale);
+
+        _settings.Current = new SiteSettings { CachedOnlyMode = true };
+        Assert.True((await _client.GetPlayerAsync("1")).IsStale); // memory
+        Assert.True((await NewInstance().GetPlayerAsync("1")).IsStale); // store
+        _settings.Current = new SiteSettings();
+
+        Gov.Block(TimeSpan.FromMinutes(5)); // no key available
+        Assert.True((await _client.GetPlayerAsync("1")).IsStale);
+        _time.Advance(TimeSpan.FromMinutes(6));
+        Assert.False((await _client.GetPlayerAsync("1")).IsStale);
+
+        _inner.Player.Result = new(MightPulseStatus.Unavailable);
+        for (var i = 0; i < 5; i++) await _client.GetPlayerAsync("x" + i);
+        Assert.True(Brk.IsOpen); // circuit open
+        Assert.True((await _client.GetPlayerAsync("1")).IsStale);
     }
 
     [Fact]
@@ -390,6 +463,7 @@ public class ResilientMightPulseClientTests : IClassFixture<SiteFactory>
         _settings.Current = new SiteSettings { CachedOnlyMode = true };
         var stored = await NewInstance().GetPlayerAsync("1");
         Assert.True(stored.IsOk);
+        Assert.True(stored.IsStale);
         Assert.Equal(1, _inner.Player.Calls);
 
         var refresh = await _client.RefreshAsync(new PlayerResource("1", PlayerIdType.GovernorId), CallPriority.Interactive, null, default);
@@ -637,7 +711,7 @@ public class ResilientMightPulseClientTests : IClassFixture<SiteFactory>
     }
 
     [Fact]
-    public async Task All_keys_blocked_serves_the_stored_copy_and_cold_resources_get_no_key()
+    public async Task All_keys_blocked_serves_stored_copy_with_QuotaExhausted()
     {
         _inner.Player.Result = Ok();
         await _client.GetPlayerAsync("1");
@@ -646,6 +720,7 @@ public class ResilientMightPulseClientTests : IClassFixture<SiteFactory>
 
         var stored = await _client.GetPlayerAsync("1");
         Assert.True(stored.IsOk);
+        Assert.True(stored.IsStale);
 
         var cold = await _client.GetPlayerAsync("2");
         Assert.Equal(MightPulseStatus.QuotaExhausted, cold.Status);

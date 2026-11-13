@@ -11,7 +11,7 @@ namespace Kingshot_Utils.MightPulse.Storage;
 public abstract record MightPulseResource
 {
     /// <summary>The widest key the database column holds.</summary>
-    public const int MaxKeyLength = 200;
+    public const int MaxKeyLength = 760;
 
     public abstract string Key { get; }
 

@@ -1,5 +1,6 @@
 CREATE TABLE stored_resources (
-    resource_key VARCHAR(200) NOT NULL PRIMARY KEY,
+    -- Binary collation: keys are case- and accent-sensitive (alliance tags are). 760 chars x 4 bytes fits the 3072-byte index limit.
+    resource_key VARCHAR(760) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL PRIMARY KEY,
     kind VARCHAR(20) NOT NULL,
     payload LONGTEXT NOT NULL,
     status VARCHAR(20) NOT NULL,
