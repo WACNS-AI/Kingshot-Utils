@@ -21,7 +21,9 @@ public sealed record MightPulseResult<T>(
     bool IsStale = false,
     int? AgeSeconds = null,
     TimeSpan? RetryAfter = null,
-    string? ErrorCode = null)
+    string? ErrorCode = null,
+    string? ResourceKey = null,
+    DateTimeOffset? DataTime = null)
 {
     public bool IsOk => Status == MightPulseStatus.Ok && Value is not null;
 }

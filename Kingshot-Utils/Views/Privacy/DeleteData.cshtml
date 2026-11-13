@@ -1,0 +1,25 @@
+@inject Kingshot_Utils.Accounts.CurrentVisitor Visitor
+@{
+    ViewData["Title"] = L["DeleteData.Title"].Value;
+}
+
+<article class="legal" aria-labelledby="delete-title">
+    <h1 id="delete-title" class="page-title">@L["DeleteData.Title"]</h1>
+    <p class="legal-lead">@L["DeleteData.Intro"]</p>
+
+    <h2 class="section-head">@L["DeleteData.Steps.Title"]</h2>
+    <ol class="legal-list" data-delete-steps>
+        <li>@L["DeleteData.Step1"]</li>
+        <li>@L["DeleteData.Step2"]</li>
+        <li>@L["DeleteData.Step3"]</li>
+    </ol>
+    <p><a class="btn btn-primary" href="~/account" data-delete-account-link>@L[Visitor.UserId is null ? "DeleteData.SignInLink" : "DeleteData.AccountLink"]</a></p>
+
+    <h2 class="section-head">@L["DeleteData.Removed.Title"]</h2>
+    <p>@L["DeleteData.Removed.Body"]</p>
+
+    <h2 class="section-head">@L["DeleteData.Provider.Title"]</h2>
+    <p>@L["DeleteData.Provider.Body"]</p>
+
+    <p class="meta"><a href="~/privacy">@L["DeleteData.BackToPrivacy"]</a></p>
+</article>

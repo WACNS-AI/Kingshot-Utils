@@ -1,3 +1,4 @@
+using Kingshot_Utils.MightPulse.Keys;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 
@@ -6,31 +7,32 @@ namespace Kingshot_Utils.MightPulse;
 public static class MightPulseServiceCollectionExtensions
 {
     /// <summary>
-    /// Registers the MightPulse stack: options, the (transient) typed HttpClient with the Authorization
-    /// header redacted from logs, singleton governor/breaker/cache, and IMightPulseClient as a
-    /// <see cref="ResilientMightPulseClient"/>. Each resolved client wires the singleton governor to the
-    /// rate-limit headers of the raw client instance it wraps.
+    /// Registers the MightPulse stack: options, the named HttpClient with the Authorization header redacted
+    /// from logs, the singleton key pool (per-key governor and breaker) and cache, the per-lease client factory,
+    /// and IMightPulseClient as a <see cref="ResilientMightPulseClient"/>. The caller registers
+    /// <see cref="IApiKeyStore"/>, which the pool reads its keys from.
     /// </summary>
     public static IServiceCollection AddMightPulse(this IServiceCollection services, IConfiguration configuration)
     {
         services.Configure<MightPulseOptions>(configuration.GetSection(MightPulseOptions.SectionName));
-        services.AddHttpClient<MightPulseHttpClient>((sp, http) =>
+        services.AddHttpClient(MightPulseClientFactory.HttpClientName, (sp, http) =>
             {
                 http.Timeout = sp.GetRequiredService<IOptions<MightPulseOptions>>().Value.Timeout;
             })
             .RedactLoggedHeaders(h => h.Equals("Authorization", StringComparison.OrdinalIgnoreCase));
 
         services.TryAddSingleton(TimeProvider.System);
-        services.AddSingleton<QuotaGovernor>();
-        services.AddSingleton(sp => new CircuitBreaker(sp.GetRequiredService<TimeProvider>()));
+        services.AddSingleton<ApiKeyPool>();
         services.AddSingleton<MightPulseCache>();
-        services.AddTransient<IMightPulseClient>(sp =>
-        {
-            var governor = sp.GetRequiredService<QuotaGovernor>();
-            var raw = sp.GetRequiredService<MightPulseHttpClient>();
-            raw.RateLimitObserved += governor.Observe;
-            return ActivatorUtilities.CreateInstance<ResilientMightPulseClient>(sp, (IMightPulseClient)raw);
-        });
+        services.AddSingleton<IMightPulseClientFactory, MightPulseClientFactory>();
+        services.AddSingleton<Storage.StoredResourceStore>();
+        services.AddSingleton<Storage.BackgroundRefreshQueue>(sp => new Storage.BackgroundRefreshQueue(
+            () => sp.GetRequiredService<IMightPulseRefresher>(), sp.GetService<ILogger<Storage.BackgroundRefreshQueue>>()));
+        services.AddHostedService(sp => sp.GetRequiredService<Storage.BackgroundRefreshQueue>());
+        services.AddHostedService<Storage.HomeRefreshJob>();
+        services.AddSingleton<ResilientMightPulseClient>();
+        services.AddSingleton<IMightPulseClient>(sp => sp.GetRequiredService<ResilientMightPulseClient>());
+        services.AddSingleton<IMightPulseRefresher>(sp => sp.GetRequiredService<ResilientMightPulseClient>());
         return services;
     }
 }

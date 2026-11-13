@@ -30,6 +30,7 @@ services:
       ConnectionStrings__Default: "Server=db;Port=3306;Database=kingshot;User ID=kingshot;Password=${MYSQL_PASSWORD};CharSet=utf8mb4"
       MightPulse__ApiKey: ${MIGHTPULSE_API_KEY:-}
       Admin__InitialPassword: ${ADMIN_INITIAL_PASSWORD:?set in .env}
+      Secrets__MasterKey: ${SECRETS_MASTER_KEY:?set in .env}
       ForwardedHeaders__KnownNetworks__0: ${FORWARDED_NETWORK:-}
 
 volumes:

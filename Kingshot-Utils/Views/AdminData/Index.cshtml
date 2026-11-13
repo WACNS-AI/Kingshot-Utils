@@ -1,0 +1,163 @@
+@using System.Globalization
+@using Kingshot_Utils.Controllers
+@model AdminDataPageModel
+@{
+    ViewData["Title"] = L["Admin.Data.Title"].Value;
+
+    string Iso(DateTimeOffset t) => t.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
+    string Plain(DateTimeOffset t) => t.UtcDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) + " UTC";
+    var kb = Math.Max(0, (Model.Stats.TotalBytes + 512) / 1024).ToString("N0", CultureInfo.InvariantCulture);
+}
+
+<div class="admin">
+<div class="admin-head">
+    <h1 class="page-title">@L["Admin.Title"]</h1>
+    <form method="post" action="/admin/logout">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="btn btn-outline-primary">@L["Admin.SignOut"]</button>
+    </form>
+</div>
+
+@if (Model.Done is { } done)
+{
+    <div class="notice notice--info admin-flash" role="status" data-admin-done="@done">
+        <span class="notice-swatch" aria-hidden="true"></span>
+        <p class="notice-text">@L[$"Admin.Data.Done.{done}"]</p>
+    </div>
+}
+
+<partial name="_AdminNav" model="@("data")" />
+
+<div class="admin-panes">
+    @if (Model.Error is { } error)
+    {
+        <div class="notice notice--error admin-flash" role="alert" data-admin-error="@error">
+            <span class="notice-swatch" aria-hidden="true"></span>
+            <p class="notice-text">@L[$"Admin.Data.Error.{error}"]</p>
+        </div>
+    }
+
+    @if (Model.HomeResults.Count > 0)
+    {
+        <ul class="admin-keys" aria-label="@L["Admin.Data.HomeResults"]">
+            @foreach (var (key, outcome) in Model.HomeResults)
+            {
+                <li class="admin-key" data-home-result="@key" data-home-outcome="@outcome">
+                    <div class="admin-key-main">
+                        <code dir="ltr" class="admin-key-mask">@key</code>
+                        <span class="admin-state @(outcome == "ok" ? "admin-state--ok" : outcome is "pending" or "notfound" ? "" : "admin-state--bad")">@L[$"Admin.Data.Outcome.{outcome}"]</span>
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+
+    <h2 class="admin-group-title">@L["Admin.Data.Heading"]</h2>
+    <p class="meta admin-keys-help">@L["Admin.Data.Help"]</p>
+
+    <p class="admin-data-stats" data-stored-count="@Model.Stats.Count">
+        <strong>@Model.Stats.Count.ToString("N0", CultureInfo.InvariantCulture)</strong>
+        <span class="meta">@L["Admin.Data.Copies"] · @kb KB</span>
+    </p>
+    @if (Model.Stats is { Oldest: { } oldest, Newest: { } newest })
+    {
+        <p class="meta admin-data-range">
+            @L["Admin.Data.Oldest"]
+            <time datetime="@Iso(oldest)" data-local="both">@Plain(oldest)</time>
+            · @L["Admin.Data.Newest"]
+            <time datetime="@Iso(newest)" data-local="both">@Plain(newest)</time>
+        </p>
+    }
+    @if (Model.Kinds.Count > 0)
+    {
+        <ul class="admin-data-kinds" aria-label="@L["Admin.Data.ByKind"]">
+            @foreach (var k in Model.Kinds)
+            {
+                <li class="chip" data-kind="@k.Kind" data-kind-count="@k.Count"><code dir="ltr">@k.Kind</code> <span>@k.Count.ToString("N0", CultureInfo.InvariantCulture)</span></li>
+            }
+        </ul>
+    }
+
+    <div class="admin-row">
+        <div class="admin-row-text">
+            <h2 class="admin-group-title">@L["Admin.Data.HomeTitle"]</h2>
+            <p class="meta">@L[Model.HasHome ? "Admin.Data.HomeHelp" : "Admin.Data.HomeNone"]</p>
+        </div>
+        <form method="post" action="/admin/data/refresh-home">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-primary" disabled="@(!Model.HasHome)">@L["Admin.Data.HomeRefresh"]</button>
+        </form>
+    </div>
+
+    <form method="get" action="/admin/data" class="admin-form admin-data-search" role="search">
+        <label class="form-label" for="q">@L["Admin.Data.Search"]</label>
+        <div class="admin-data-search-row">
+            <input class="form-control" id="q" name="q" type="search" dir="ltr" maxlength="200" autocomplete="off" spellcheck="false" placeholder="player:governor:" value="@Model.Query" />
+            <button type="submit" class="btn btn-outline-primary">@L["Admin.Data.SearchGo"]</button>
+        </div>
+    </form>
+
+    @if (Model.Copies.Count == 0)
+    {
+        <p class="meta" data-data-empty>@L["Admin.Data.Empty"]</p>
+    }
+    else
+    {
+        <ul class="admin-keys">
+            @foreach (var c in Model.Copies)
+            {
+                <li class="admin-key" data-resource-key="@c.Key">
+                    <div class="admin-key-main">
+                        <code dir="ltr" class="admin-key-mask">@c.Key</code>
+                        <span class="admin-state @(c.Status == Kingshot_Utils.MightPulse.MightPulseStatus.Ok ? "admin-state--ok" : "admin-state--bad")">@c.Status</span>
+                    </div>
+                    <p class="meta">
+                        @L["Admin.Data.Fetched"]
+                        <time datetime="@Iso(c.FetchedUtc)" data-local="both">@Plain(c.FetchedUtc)</time>
+                        · @((c.Json.Length / 1024.0).ToString("0.#", CultureInfo.InvariantCulture)) KB
+                    </p>
+                    <p class="meta" data-refreshed-by>
+                        @L["Admin.Data.RefreshedBy"]
+                        @if (c.RefreshedByUserId is { } uid)
+                        {
+                            var name = Model.Users.TryGetValue(uid, out var n) ? n : "#" + uid.ToString(CultureInfo.InvariantCulture);
+                            <a href="/admin/users?q=@Uri.EscapeDataString(Model.Users.ContainsKey(uid) ? name : uid.ToString(CultureInfo.InvariantCulture))" dir="auto">@name</a>
+                        }
+                        else
+                        {
+                            <span>@L["Admin.Data.Automatic"]</span>
+                        }
+                    </p>
+                    <div class="admin-key-actions">
+                        <form method="post" action="/admin/data/refresh">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="resourceKey" value="@c.Key" />
+                            <button type="submit" class="btn btn-outline-primary">@L["Admin.Data.Refresh"]</button>
+                        </form>
+                        <form method="post" action="/admin/data/delete">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="resourceKey" value="@c.Key" />
+                            <button type="submit" class="btn btn-outline-primary">@L["Admin.Data.Delete"]</button>
+                        </form>
+                    </div>
+                </li>
+            }
+        </ul>
+        @if (Model.Copies.Count >= AdminDataController.ResultLimit)
+        {
+            <p class="meta">@string.Format(L["Admin.Data.Limited"].Value, AdminDataController.ResultLimit)</p>
+        }
+    }
+
+    <form method="post" action="/admin/data/delete-all" class="admin-form admin-keys-add" novalidate>
+        @Html.AntiForgeryToken()
+        <fieldset class="admin-group">
+            <legend class="admin-group-title">@L["Admin.Data.DeleteAllTitle"]</legend>
+            <p class="meta admin-keys-help">@L["Admin.Data.DeleteAllHelp"]</p>
+            <label class="form-label" for="confirm">@string.Format(L["Admin.Data.DeleteAllLabel"].Value, AdminDataController.DeleteAllWord)</label>
+            <input class="form-control" id="confirm" name="confirm" type="text" dir="ltr" autocomplete="off" spellcheck="false" required />
+        </fieldset>
+        <button type="submit" class="btn btn-outline-primary admin-submit">@L["Admin.Data.DeleteAll"]</button>
+    </form>
+</div>
+</div>

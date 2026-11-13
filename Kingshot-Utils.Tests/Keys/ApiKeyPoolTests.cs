@@ -1,0 +1,245 @@
+using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.MightPulse.Keys;
+using Kingshot_Utils.Tests.Infrastructure;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
+
+namespace Kingshot_Utils.Tests.Keys;
+
+public class ApiKeyPoolTests
+{
+    private readonly FakeTimeProvider _time = new(new DateTimeOffset(2026, 11, 12, 10, 0, 0, TimeSpan.Zero));
+    private readonly FakeApiKeyStore _store = new();
+
+    private ApiKeyPool Pool() => new(_store, _time);
+
+    private static RateLimitSnapshot Day(int remaining) => new(null, null, null, 10000, remaining, null);
+
+    private static async Task<ApiKeyLease> Lease(ApiKeyPool pool, string resource = "r") =>
+        (await pool.AcquireAsync(resource, CallPriority.Interactive, 0, default))!;
+
+    [Fact]
+    public async Task No_keys_returns_null()
+    {
+        var pool = Pool();
+        Assert.Null(await pool.AcquireAsync("r", CallPriority.Interactive, 0, default));
+        Assert.False(pool.AnyAvailable(CallPriority.Interactive, 0));
+        Assert.Empty(pool.Snapshot());
+    }
+
+    [Fact]
+    public async Task Picks_key_with_most_daily_quota_left()
+    {
+        _store.Add(1).Add(2);
+        var pool = Pool();
+        await pool.ReloadAsync();
+        pool.LeaseOf(1)!.Governor.Observe(Day(100));
+        pool.LeaseOf(2)!.Governor.Observe(Day(900));
+
+        Assert.Equal(2, (await Lease(pool)).KeyId);
+    }
+
+    [Fact]
+    public async Task Same_resource_within_10_minutes_sticks_to_same_key()
+    {
+        _store.Add(1).Add(2);
+        var pool = Pool();
+        await pool.ReloadAsync();
+        pool.LeaseOf(1)!.Governor.Observe(Day(500));
+        pool.LeaseOf(2)!.Governor.Observe(Day(900));
+        Assert.Equal(2, (await Lease(pool, "player|1")).KeyId);
+
+        pool.LeaseOf(1)!.Governor.Observe(Day(5000)); // would now win on quota alone
+        _time.Advance(TimeSpan.FromMinutes(9));
+        Assert.Equal(2, (await Lease(pool, "player|1")).KeyId);
+    }
+
+    [Fact]
+    public async Task Sticky_expires_after_10_minutes()
+    {
+        _store.Add(1).Add(2);
+        var pool = Pool();
+        await pool.ReloadAsync();
+        pool.LeaseOf(1)!.Governor.Observe(Day(500));
+        pool.LeaseOf(2)!.Governor.Observe(Day(900));
+        Assert.Equal(2, (await Lease(pool, "player|1")).KeyId);
+
+        pool.LeaseOf(1)!.Governor.Observe(Day(5000));
+        _time.Advance(TimeSpan.FromMinutes(10) + TimeSpan.FromSeconds(1));
+        Assert.Equal(1, (await Lease(pool, "player|1")).KeyId);
+    }
+
+    [Fact]
+    public async Task QuotaExhausted_blocks_key_until_retry_after_and_next_key_is_used()
+    {
+        _store.Add(1).Add(2);
+        var pool = Pool();
+        await pool.ReloadAsync();
+        pool.LeaseOf(1)!.Governor.Observe(Day(900));
+        pool.LeaseOf(2)!.Governor.Observe(Day(100));
+
+        var first = await Lease(pool, "a");
+        Assert.Equal(1, first.KeyId);
+        pool.Report(first, MightPulseStatus.QuotaExhausted, TimeSpan.FromSeconds(30));
+
+        Assert.Equal(2, (await Lease(pool, "a")).KeyId);
+        Assert.NotNull(Assert.Single(pool.Snapshot(), h => h.KeyId == 1).BlockedUntil);
+
+        _time.Advance(TimeSpan.FromSeconds(31));
+        Assert.Equal(1, (await Lease(pool, "b")).KeyId);
+        Assert.Null(Assert.Single(pool.Snapshot(), h => h.KeyId == 1).BlockedUntil);
+    }
+
+    [Fact]
+    public async Task Blocked_for_60_seconds_when_no_retry_after_and_null_when_all_blocked()
+    {
+        _store.Add(1);
+        var pool = Pool();
+        var l = await Lease(pool);
+        pool.Report(l, MightPulseStatus.QuotaExhausted, null);
+        Assert.Null(await pool.AcquireAsync("r", CallPriority.Interactive, 0, default));
+        Assert.False(pool.AnyAvailable(CallPriority.Interactive, 0));
+        _time.Advance(TimeSpan.FromSeconds(61));
+        Assert.NotNull(await pool.AcquireAsync("r", CallPriority.Interactive, 0, default));
+    }
+
+    [Fact]
+    public async Task Retry_after_zero_still_blocks_the_key_for_a_second()
+    {
+        _store.Add(1);
+        var pool = Pool();
+        var l = await Lease(pool);
+        pool.Report(l, MightPulseStatus.QuotaExhausted, TimeSpan.Zero);
+        Assert.Null(await pool.AcquireAsync("r", CallPriority.Interactive, 0, default));
+        _time.Advance(TimeSpan.FromMilliseconds(900));
+        Assert.Null(await pool.AcquireAsync("r", CallPriority.Interactive, 0, default));
+        _time.Advance(TimeSpan.FromMilliseconds(200));
+        Assert.NotNull(await pool.AcquireAsync("r", CallPriority.Interactive, 0, default));
+    }
+
+    [Fact]
+    public async Task Unauthorized_marks_key_invalid_and_disables_it()
+    {
+        using var f = new SiteFactory().WithConfig("MightPulse:ApiKey", "");
+        var store = f.Services.GetRequiredService<ApiKeyStore>();
+        var id = await store.AddAsync("main", "kss_abcdef1234567890WXYZ");
+        await store.AddAsync("other", "kss_zzzzzzzzzzzzzzzzzzzz1234");
+        var pool = new ApiKeyPool(store, _time);
+        await pool.ReloadAsync();
+
+        pool.Report(pool.LeaseOf(id)!, MightPulseStatus.Unauthorized, null);
+        Assert.DoesNotContain(pool.Snapshot(), h => h.KeyId == id); // gone from the pool at once
+
+        ApiKeyRecord rec;
+        var tries = 0;
+        do
+        {
+            rec = (await store.ListAsync()).Single(r => r.Id == id);
+            if (!rec.Invalid) await Task.Delay(50);
+        } while (!rec.Invalid && ++tries < 100);
+        Assert.True(rec.Invalid);
+        Assert.False(rec.Enabled);
+    }
+
+    [Fact]
+    public async Task Forbidden_also_removes_the_key()
+    {
+        _store.Add(1).Add(2);
+        var pool = Pool();
+        var l = await Lease(pool);
+        pool.Report(l, MightPulseStatus.Forbidden, null);
+        Assert.DoesNotContain(pool.Snapshot(), h => h.KeyId == l.KeyId);
+        Assert.NotNull(await pool.AcquireAsync("x", CallPriority.Interactive, 0, default));
+        for (var i = 0; i < 100 && _store.MarkedInvalid.Count == 0; i++) await Task.Delay(20);
+        Assert.Equal([l.KeyId], _store.MarkedInvalid);
+    }
+
+    [Fact]
+    public async Task Five_unavailable_results_open_that_keys_breaker_only()
+    {
+        _store.Add(1).Add(2);
+        var pool = Pool();
+        await pool.ReloadAsync();
+        var one = pool.LeaseOf(1)!;
+        for (var i = 0; i < 5; i++) pool.Report(one, MightPulseStatus.Unavailable, null);
+
+        var snap = pool.Snapshot();
+        Assert.True(snap.Single(h => h.KeyId == 1).BreakerOpen);
+        Assert.False(snap.Single(h => h.KeyId == 2).BreakerOpen);
+        for (var i = 0; i < 4; i++) Assert.Equal(2, (await Lease(pool, "r" + i)).KeyId);
+    }
+
+    [Fact]
+    public async Task Background_refused_when_combined_remaining_at_or_below_reserve()
+    {
+        _store.Add(1).Add(2);
+        var pool = Pool();
+        await pool.ReloadAsync();
+        pool.LeaseOf(1)!.Governor.Observe(Day(1000));
+        pool.LeaseOf(2)!.Governor.Observe(Day(1500));
+
+        Assert.Null(await pool.AcquireAsync("r", CallPriority.Background, 3000, default));
+        Assert.False(pool.AnyAvailable(CallPriority.Background, 3000));
+        Assert.NotNull(await pool.AcquireAsync("r", CallPriority.Interactive, 3000, default));
+        Assert.True(pool.AnyAvailable(CallPriority.Interactive, 3000));
+        Assert.NotNull(await pool.AcquireAsync("r", CallPriority.Background, 2000, default));
+    }
+
+    [Fact]
+    public async Task Unknown_snapshot_counts_as_room_for_background()
+    {
+        _store.Add(1).Add(2);
+        var pool = Pool();
+        await pool.ReloadAsync();
+        pool.LeaseOf(1)!.Governor.Observe(Day(10));
+        Assert.NotNull(await pool.AcquireAsync("r", CallPriority.Background, 3000, default));
+    }
+
+    [Fact]
+    public async Task Reload_keeps_state_of_surviving_keys_and_picks_up_new_ones()
+    {
+        _store.Add(1).Add(2);
+        var pool = Pool();
+        await pool.ReloadAsync();
+        pool.LeaseOf(1)!.Governor.Observe(Day(321));
+        _store.Add(3);
+        await pool.ReloadAsync();
+
+        var snap = pool.Snapshot();
+        Assert.Equal([1, 2, 3], snap.Select(h => h.KeyId).Order());
+        Assert.Equal(321, snap.Single(h => h.KeyId == 1).Latest!.RemainingDay);
+    }
+
+    [Fact]
+    public async Task Changed_event_reloads_the_pool()
+    {
+        _store.Add(1);
+        var pool = Pool();
+        await pool.ReloadAsync();
+        _store.Add(2);
+        _store.Raise();
+        for (var i = 0; i < 100 && pool.Snapshot().Count < 2; i++) await Task.Delay(20);
+        Assert.Equal(2, pool.Snapshot().Count);
+    }
+
+    [Fact]
+    public async Task Snapshot_never_contains_the_secret()
+    {
+        _store.Add(1, "kss_supersecretvalue");
+        var pool = Pool();
+        await pool.ReloadAsync();
+        var text = string.Join("|", pool.Snapshot().Select(h => h.ToString()));
+        Assert.DoesNotContain("supersecret", text);
+    }
+
+    [Fact]
+    public async Task Success_touches_the_key()
+    {
+        _store.Add(1);
+        var pool = Pool();
+        var l = await Lease(pool);
+        pool.Report(l, MightPulseStatus.Ok, null);
+        for (var i = 0; i < 100 && _store.Touched.Count == 0; i++) await Task.Delay(20);
+        Assert.Equal([1], _store.Touched);
+    }
+}

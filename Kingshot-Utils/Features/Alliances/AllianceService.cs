@@ -30,10 +30,10 @@ public sealed class AllianceService(IMightPulseClient client, IOptions<MightPuls
         if (pa.Model is not { } ma || pb.Model is not { } mb)
         {
             var status = pa.Model is null ? pa.Status : pb.Status;
-            return new(status, null, stale, age, retry);
+            return new(status, null, stale, age, retry, pa.ResourceKey, pa.DataTime);
         }
 
-        return new(MightPulseStatus.Ok, AllianceCompare.Build(ma, mb), stale, age, retry);
+        return new(MightPulseStatus.Ok, AllianceCompare.Build(ma, mb), stale, age, retry, pa.ResourceKey, pa.DataTime);
     }
 
     private static int? Max(int? x, int? y) => x is null ? y : y is null ? x : Math.Max(x.Value, y.Value);

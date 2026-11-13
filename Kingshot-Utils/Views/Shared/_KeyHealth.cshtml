@@ -1,0 +1,44 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.Input
+@using Kingshot_Utils.MightPulse.Keys
+@* One key's health from the pool snapshot: circuit, block, and the last quota the API reported. Never shows a secret. *@
+@model ApiKeyHealth
+@{
+    var latest = Model.Latest;
+    string N(int n) => n.ToString("N0", NumberHtmlExtensions.DisplayFormat());
+}
+<div class="admin-key-health" data-key-health="@Model.KeyId">
+    <p class="meta">
+        <span class="admin-state @(Model.BreakerOpen ? "admin-state--bad" : "admin-state--ok")" data-breaker="@(Model.BreakerOpen ? "open" : "closed")">@L[Model.BreakerOpen ? "Admin.Keys.Health.BreakerOpen" : "Admin.Keys.Health.BreakerClosed"]</span>
+    </p>
+    @if (Model.BlockedUntil is { } until)
+    {
+        <p class="meta num" data-blocked-until="@until.UtcDateTime.ToString("O", CultureInfo.InvariantCulture)">@L["Admin.Keys.Health.BlockedUntil", until.UtcDateTime.ToString("HH:mm:ss", CultureInfo.InvariantCulture)]</p>
+    }
+    @if (latest?.RemainingDay is { } day)
+    {
+        <p class="meta num">
+            @L["Admin.Keys.Health.RemainingDay"]:
+            <strong data-remaining-day="@day">@N(day)</strong>
+            @if (latest.LimitDay is { } limitDay)
+            {
+                <span>@L["Admin.Keys.Health.Of", N(limitDay)]</span>
+            }
+        </p>
+    }
+    @if (latest?.RemainingMinute is { } minute)
+    {
+        <p class="meta num">
+            @L["Admin.Keys.Health.RemainingMinute"]:
+            <strong data-remaining-minute="@minute">@N(minute)</strong>
+            @if (latest.LimitMinute is { } limitMinute)
+            {
+                <span>@L["Admin.Keys.Health.Of", N(limitMinute)]</span>
+            }
+        </p>
+    }
+    @if (latest is null)
+    {
+        <p class="meta" data-quota-unknown>@L["Admin.Keys.Health.NotMeasured"]</p>
+    }
+</div>

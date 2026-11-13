@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Kingshot_Utils.Accounts;
 using Kingshot_Utils.Admin;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Features.Admin;
@@ -23,7 +24,10 @@ public sealed class AdminController(
     IMightPulseClient mightPulse,
     MightPulseCache cache,
     AdminStatusService statusService,
-    IMySqlDb db) : Controller
+    IMySqlDb db,
+    AccountService accounts,
+    CurrentVisitor visitor,
+    TimeProvider time) : Controller
 {
     private static readonly string[] DoneCodes = ["saved", "cache", "cached-on", "cached-off", "password"];
     private static readonly char[] CultureSeparators = [',', ';', ' ', '\n', '\r', '\t'];
@@ -34,6 +38,8 @@ public sealed class AdminController(
     [HttpGet("")]
     public async Task<IActionResult> Index(string? tab, string? done, string? conn, CancellationToken ct)
     {
+        // A signed-in account that is not the owner, while no owner exists (e.g. someone upgrading with an old break-glass cookie): offer the claim.
+        ViewData["ClaimPrompt"] = visitor.UserId is { } uid && !await accounts.IsOwnerAsync(uid, ct) && !await accounts.OwnerExistsAsync(ct);
         var settings = await settingsService.GetAsync(ct);
         return View(await PageAsync(ParseTab(tab), settings, SettingsForm.From(settings), [],
             Whitelist(done, DoneCodes), ParseConnection(conn), ct));
@@ -80,6 +86,10 @@ public sealed class AdminController(
         if (form.InteractiveDailyReserve is not (>= 0 and <= 10000)) errors.Add("ReserveRange");
         if (form.PerIpPermitsPerMinute is not (>= SiteSettings.MinPerIpPermitsPerMinute and <= SiteSettings.MaxPerIpPermitsPerMinute))
             errors.Add("PermitsRange");
+        if (form.AutoRefreshAgeHours is not (>= 0 and <= 720)) errors.Add("AutoRefreshRange");
+        if (form.HomeScoresRefreshMinutes is not (>= 1 and <= 1440)) errors.Add("ScoresRefreshRange");
+        if (form.HomeDataRefreshMinutes is not (>= 5 and <= 1440)) errors.Add("DataRefreshRange");
+        if (form.RefreshLogRetentionDays is not (>= 1 and <= 365)) errors.Add("RetentionRange");
 
         var cultures = (form.EnabledCultures ?? "")
             .Split(CultureSeparators, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
@@ -120,6 +130,10 @@ public sealed class AdminController(
             DefaultCulture = defaultCulture!.Name,
             InteractiveDailyReserve = form.InteractiveDailyReserve!.Value,
             PerIpPermitsPerMinute = form.PerIpPermitsPerMinute!.Value,
+            AutoRefreshAgeHours = form.AutoRefreshAgeHours!.Value,
+            HomeScoresRefreshMinutes = form.HomeScoresRefreshMinutes!.Value,
+            HomeDataRefreshMinutes = form.HomeDataRefreshMinutes!.Value,
+            RefreshLogRetentionDays = form.RefreshLogRetentionDays!.Value,
         }, ct);
         return RedirectToTab(AdminTab.Settings, "saved");
     }
@@ -218,10 +232,72 @@ public sealed class AdminController(
         }
 
         throttle.Reset(key);
-        var identity = new ClaimsIdentity([new Claim(ClaimTypes.Name, "owner")], AdminAuth.Scheme);
+        var identity = new ClaimsIdentity([new Claim(ClaimTypes.Name, "owner"), new Claim(ClaimTypes.Role, Kingshot_Utils.Accounts.Roles.Owner)], AdminAuth.Scheme);
         await HttpContext.SignInAsync(AdminAuth.Scheme, new ClaimsPrincipal(identity));
 
         return Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl!) : Redirect("/admin");
+    }
+
+    // ---------------------------------------------------------------- claim --
+    // The owner role is claimed by a signed-in account that knows the owner password, only while there is no owner. These
+    // actions authorize themselves (a signed-in account who is not yet an owner cannot satisfy the Owner policy).
+    [HttpGet("claim")]
+    [AllowAnonymous]
+    public async Task<IActionResult> Claim(CancellationToken ct)
+    {
+        if (await ClaimGateAsync(ct) is { } blocked) return blocked;
+        return View(await BuildAsync(null, LoginOutcome.None, ct));
+    }
+
+    [HttpPost("claim")]
+    [AllowAnonymous]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Claim([FromForm] string? password, CancellationToken ct)
+    {
+        if (await ClaimGateAsync(ct) is { } blocked) return blocked;
+        if (!await credentials.IsConfiguredAsync(ct))
+        {
+            return View(await BuildAsync(null, LoginOutcome.None, ct));
+        }
+
+        var key = ClientKey;
+        if (throttle.IsLockedOut(key))
+        {
+            return View(await BuildAsync(null, LoginOutcome.LockedOut, ct));
+        }
+
+        if (!await credentials.VerifyAsync(password ?? "", ct))
+        {
+            throttle.RecordFailure(key);
+            var outcome = throttle.IsLockedOut(key) ? LoginOutcome.LockedOut : LoginOutcome.WrongPassword;
+            return View(await BuildAsync(null, outcome, ct));
+        }
+
+        throttle.Reset(key);
+        var userId = visitor.UserId!.Value;
+        if (await accounts.ClaimOwnerAsync(userId, ct) != ClaimOwnerResult.Claimed)
+        {
+            return StatusCode(StatusCodes.Status403Forbidden);
+        }
+
+        // Re-issue the site cookie so the owner role is on it straight away.
+        if (await accounts.GetAsync(userId, ct) is { } user)
+        {
+            await UserSignIn.SignInAsync(HttpContext, user, time);
+        }
+
+        return Redirect("/admin");
+    }
+
+    /// <summary>Null when the claim form may be used; otherwise the response that stops the request.</summary>
+    private async Task<IActionResult?> ClaimGateAsync(CancellationToken ct)
+    {
+        if (visitor.UserId is not { } uid) return Challenge(AuthSchemes.User);
+
+        // The account's own ownership decides, not the merged IsOwner (which a break-glass cookie also sets).
+        if (await accounts.IsOwnerAsync(uid, ct)) return Redirect("/admin");
+        if (await accounts.OwnerExistsAsync(ct)) return StatusCode(StatusCodes.Status403Forbidden);
+        return null;
     }
 
     [HttpPost("logout")]

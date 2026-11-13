@@ -64,7 +64,7 @@
   <data name="Admin.Tab.Password" xml:space="preserve"><value>كلمة المرور</value></data>
   <data name="Admin.SignOut" xml:space="preserve"><value>تسجيل الخروج</value></data>
   <data name="Admin.Done.saved" xml:space="preserve"><value>تم حفظ الإعدادات.</value></data>
-  <data name="Admin.Done.cache" xml:space="preserve"><value>تم مسح الذاكرة المؤقتة. ستجلب الزيارات القادمة بيانات جديدة.</value></data>
+  <data name="Admin.Done.cache" xml:space="preserve"><value>تم مسح ذاكرة التخزين المؤقت. ستقرأ الصفحات النسخ المخزّنة من جديد.</value></data>
   <data name="Admin.Done.cached-on" xml:space="preserve"><value>وضع البيانات المحفوظة فقط مفعّل. يعرض الموقع الآن البيانات المخزّنة دون أي طلبات مباشرة.</value></data>
   <data name="Admin.Done.cached-off" xml:space="preserve"><value>تم إيقاف وضع البيانات المحفوظة فقط. عادت الطلبات المباشرة.</value></data>
   <data name="Admin.Done.password" xml:space="preserve"><value>تم تغيير كلمة المرور. استخدم الجديدة عند الدخول في المرة القادمة.</value></data>
@@ -108,9 +108,9 @@
   <data name="Admin.Controls.Off" xml:space="preserve"><value>متوقف</value></data>
   <data name="Admin.Controls.TurnOn" xml:space="preserve"><value>تفعيل</value></data>
   <data name="Admin.Controls.TurnOff" xml:space="preserve"><value>إيقاف</value></data>
-  <data name="Admin.Controls.CacheTitle" xml:space="preserve"><value>البيانات المحفوظة</value></data>
-  <data name="Admin.Controls.CacheHelp" xml:space="preserve"><value>مسح كل ما هو محفوظ في الذاكرة لتجلب الزيارات القادمة بيانات جديدة. يستهلك هذا من الحصة.</value></data>
-  <data name="Admin.Controls.CacheClear" xml:space="preserve"><value>مسح البيانات المحفوظة</value></data>
+  <data name="Admin.Controls.CacheTitle" xml:space="preserve"><value>ذاكرة التخزين المؤقت</value></data>
+  <data name="Admin.Controls.CacheHelp" xml:space="preserve"><value>نسيان ما هو محمّل في الذاكرة ليُقرأ من جديد من النسخ المخزّنة. تبقى النسخ المخزّنة كما هي؛ أدِرها من صفحة البيانات المخزّنة.</value></data>
+  <data name="Admin.Controls.CacheClear" xml:space="preserve"><value>مسح ذاكرة التخزين المؤقت</value></data>
   <data name="Admin.Controls.TestTitle" xml:space="preserve"><value>الاتصال بـ MightPulse</value></data>
   <data name="Admin.Controls.TestHelp" xml:space="preserve"><value>اطلب من MightPulse استهلاك المفتاح للتأكد من سلامة المفتاح والاتصال.</value></data>
   <data name="Admin.Controls.TestRun" xml:space="preserve"><value>اختبار الاتصال</value></data>
@@ -182,6 +182,7 @@
   <data name="Players.TownCenter" xml:space="preserve"><value>مركز المدينة</value></data>
   <data name="Players.Vip" xml:space="preserve"><value>VIP</value></data>
   <data name="Players.Coordinates" xml:space="preserve"><value>الإحداثيات</value></data>
+  <data name="Image.ViewFull" xml:space="preserve"><value>عرض الصورة كاملة</value></data>
   <data name="Players.PowerRank" xml:space="preserve"><value>ترتيب القوة</value></data>
   <data name="Players.KillsRank" xml:space="preserve"><value>ترتيب القتلى</value></data>
   <data name="Players.Total" xml:space="preserve"><value>المجموع</value></data>
@@ -415,4 +416,364 @@
   <data name="Admin.Status.KeyTier" xml:space="preserve"><value>فئة المفتاح</value></data>
   <data name="Admin.Status.TierMighty" xml:space="preserve"><value>Mighty</value></data>
   <data name="Admin.Status.TierFree" xml:space="preserve"><value>مجانية</value></data>
+  <data name="Admin.Tab.Keys" xml:space="preserve"><value>مفاتيح API</value></data>
+  <data name="Admin.Status.KeysMoved" xml:space="preserve"><value>إدارة مفاتيح API</value></data>
+  <data name="Admin.Keys.Title" xml:space="preserve"><value>مفاتيح API</value></data>
+  <data name="Admin.Keys.ListTitle" xml:space="preserve"><value>مفاتيح MightPulse</value></data>
+  <data name="Admin.Keys.Help" xml:space="preserve"><value>تُخزَّن المفاتيح مشفّرة، ولا تظهر إلا آخر أربعة أحرف منها.</value></data>
+  <data name="Admin.Keys.Empty" xml:space="preserve"><value>لا توجد مفاتيح محفوظة بعد. أضف مفتاحًا أدناه.</value></data>
+  <data name="Admin.Keys.State.on" xml:space="preserve"><value>نشط</value></data>
+  <data name="Admin.Keys.State.off" xml:space="preserve"><value>معطّل</value></data>
+  <data name="Admin.Keys.State.invalid" xml:space="preserve"><value>مرفوض</value></data>
+  <data name="Admin.Keys.State.undecryptable" xml:space="preserve"><value>تعذّر فك التشفير</value></data>
+  <data name="Admin.Keys.UndecryptableNote" xml:space="preserve"><value>حُفظ هذا المفتاح بمفتاح رئيسي مختلف (Secrets:MasterKey)، لذا لا يمكن قراءته ولا يُستخدم حاليًا. لم يتم تعطيله. أعد المفتاح الرئيسي الأصلي ليعمل من جديد.</value></data>
+  <data name="Admin.Keys.LastUsed" xml:space="preserve"><value>آخر استخدام:</value></data>
+  <data name="Admin.Keys.NeverUsed" xml:space="preserve"><value>لم يُستخدم</value></data>
+  <data name="Admin.Keys.Enable" xml:space="preserve"><value>تفعيل</value></data>
+  <data name="Admin.Keys.Disable" xml:space="preserve"><value>تعطيل</value></data>
+  <data name="Admin.Keys.Delete" xml:space="preserve"><value>حذف</value></data>
+  <data name="Admin.Keys.AddTitle" xml:space="preserve"><value>إضافة مفتاح</value></data>
+  <data name="Admin.Keys.AddHelp" xml:space="preserve"><value>يُختبر المفتاح مع MightPulse قبل حفظه.</value></data>
+  <data name="Admin.Keys.Label" xml:space="preserve"><value>التسمية (حتى 80 حرفًا)</value></data>
+  <data name="Admin.Keys.Key" xml:space="preserve"><value>مفتاح API (من 8 إلى 200 حرف)</value></data>
+  <data name="Admin.Keys.Add" xml:space="preserve"><value>اختبار المفتاح وحفظه</value></data>
+  <data name="Admin.Keys.Done.added" xml:space="preserve"><value>اختُبر المفتاح وحُفظ.</value></data>
+  <data name="Admin.Keys.Done.enabled" xml:space="preserve"><value>فُعّل المفتاح.</value></data>
+  <data name="Admin.Keys.Done.disabled" xml:space="preserve"><value>عُطّل المفتاح.</value></data>
+  <data name="Admin.Keys.Done.deleted" xml:space="preserve"><value>حُذف المفتاح.</value></data>
+  <data name="Admin.Keys.Error.KeyLabel" xml:space="preserve"><value>أدخل تسمية من 1 إلى 80 حرفًا.</value></data>
+  <data name="Admin.Keys.Error.KeyLength" xml:space="preserve"><value>يجب أن يتراوح طول المفتاح بين 8 و200 حرف.</value></data>
+  <data name="Admin.Keys.Error.KeyRejected" xml:space="preserve"><value>رفض MightPulse هذا المفتاح. لم يُحفظ شيء.</value></data>
+  <data name="Admin.Keys.Error.KeyUnreachable" xml:space="preserve"><value>لم يردّ MightPulse فتعذّر فحص المفتاح. لم يُحفظ شيء. حاول بعد دقائق.</value></data>
+  <data name="Admin.Status.KeyHealth" xml:space="preserve"><value>حالة المفاتيح</value></data>
+  <data name="Admin.Status.NoKeys" xml:space="preserve"><value>لا توجد مفاتيح صالحة. أضف مفتاحًا من صفحة مفاتيح API.</value></data>
+  <data name="Admin.Keys.Health.BreakerClosed" xml:space="preserve"><value>الدائرة مغلقة. الطلبات تعمل.</value></data>
+  <data name="Admin.Keys.Health.BreakerOpen" xml:space="preserve"><value>الدائرة مفتوحة. توقفت بعد إخفاقات متكررة وستُعاد المحاولة تلقائيًا.</value></data>
+  <data name="Admin.Keys.Health.BlockedUntil" xml:space="preserve"><value>محظور حتى {0} بتوقيت UTC</value></data>
+  <data name="Admin.Keys.Health.RemainingDay" xml:space="preserve"><value>المتبقي اليوم</value></data>
+  <data name="Admin.Keys.Health.RemainingMinute" xml:space="preserve"><value>المتبقي هذه الدقيقة</value></data>
+  <data name="Admin.Keys.Health.Of" xml:space="preserve"><value>من {0}</value></data>
+  <data name="Admin.Keys.Health.NotMeasured" xml:space="preserve"><value>لم يُقَس بعد. يظهر بعد أول طلب بهذا المفتاح.</value></data>
+  <data name="Admin.Tab.Providers" xml:space="preserve"><value>مزوّدو تسجيل الدخول</value></data>
+  <data name="Admin.Providers.Title" xml:space="preserve"><value>مزوّدو تسجيل الدخول</value></data>
+  <data name="Admin.Providers.ListTitle" xml:space="preserve"><value>تسجيل الدخول عبر</value></data>
+  <data name="Admin.Providers.Help" xml:space="preserve"><value>أنشئ تطبيقًا لدى كل مزوّد، وأضف رابط إعادة التوجيه الظاهر أدناه، ثم أدخل معرّف العميل والسرّ هنا. لا يظهر المزوّد للزوّار إلا بعد تفعيله. تُخزَّن الأسرار مشفّرة ولا تُعرض مرة أخرى.</value></data>
+  <data name="Admin.Providers.State.on" xml:space="preserve"><value>مفعّل</value></data>
+  <data name="Admin.Providers.State.off" xml:space="preserve"><value>معطّل</value></data>
+  <data name="Admin.Providers.Secret" xml:space="preserve"><value>سرّ العميل</value></data>
+  <data name="Admin.Providers.Secret.set" xml:space="preserve"><value>محفوظ</value></data>
+  <data name="Admin.Providers.Secret.unset" xml:space="preserve"><value>غير محفوظ</value></data>
+  <data name="Admin.Providers.RedirectUrl" xml:space="preserve"><value>رابط إعادة التوجيه الذي يُسجَّل لدى المزوّد:</value></data>
+  <data name="Admin.Providers.ClientId" xml:space="preserve"><value>معرّف العميل</value></data>
+  <data name="Admin.Providers.NewSecret" xml:space="preserve"><value>سرّ العميل</value></data>
+  <data name="Admin.Providers.SecretKeepHelp" xml:space="preserve"><value>اتركه فارغًا للإبقاء على السرّ المحفوظ.</value></data>
+  <data name="Admin.Providers.SecretNewHelp" xml:space="preserve"><value>مطلوب في المرة الأولى.</value></data>
+  <data name="Admin.Providers.Save" xml:space="preserve"><value>حفظ بيانات الاعتماد</value></data>
+  <data name="Admin.Providers.Enable" xml:space="preserve"><value>تفعيل</value></data>
+  <data name="Admin.Providers.Disable" xml:space="preserve"><value>تعطيل</value></data>
+  <data name="Admin.Providers.OnlyReachable" xml:space="preserve"><value>{0} حساب لا يمكنه الدخول إلا عبر هذا المزوّد. تعطيله يمنعهم من الدخول حتى تفعّله من جديد.</value></data>
+  <data name="Admin.Providers.Done.saved" xml:space="preserve"><value>حُفظت بيانات الاعتماد. تبقى حالة المزوّد كما هي (فعّله عند الاستعداد).</value></data>
+  <data name="Admin.Providers.Done.enabled" xml:space="preserve"><value>فُعّل المزوّد.</value></data>
+  <data name="Admin.Providers.Done.disabled" xml:space="preserve"><value>عُطّل المزوّد.</value></data>
+  <data name="Admin.Providers.Error.ClientId" xml:space="preserve"><value>أدخل معرّف عميل من 1 إلى 300 حرف.</value></data>
+  <data name="Admin.Providers.Error.SecretLength" xml:space="preserve"><value>يجب ألا يزيد سرّ العميل عن 500 حرف.</value></data>
+  <data name="Admin.Providers.Error.SecretRequired" xml:space="preserve"><value>أدخل سرّ العميل. لم يُحفظ أي سرّ بعد.</value></data>
+  <data name="Admin.Providers.Error.NoCredentials" xml:space="preserve"><value>احفظ معرّف العميل والسرّ قبل تفعيل هذا المزوّد.</value></data>
+  <data name="Auth.Nav.SignIn" xml:space="preserve"><value>تسجيل الدخول</value></data>
+  <data name="Auth.Nav.Account" xml:space="preserve"><value>الحساب</value></data>
+  <data name="Auth.Nav.SignOut" xml:space="preserve"><value>تسجيل الخروج</value></data>
+  <data name="Auth.Nav.Menu" xml:space="preserve"><value>قائمة الحساب</value></data>
+  <data name="Auth.SignIn.Title" xml:space="preserve"><value>تسجيل الدخول</value></data>
+  <data name="Auth.SignIn.Intro" xml:space="preserve"><value>استخدم حسابًا لديك بالفعل. نحتفظ بالاسم والبريد الإلكتروني والصورة التي يشاركها معنا، ولا شيء غير ذلك.</value></data>
+  <data name="Auth.SignIn.Continue" xml:space="preserve"><value>المتابعة عبر {0}</value></data>
+  <data name="Auth.SignIn.None" xml:space="preserve"><value>تسجيل الدخول غير متاح حاليًا. يُرجى المحاولة لاحقًا.</value></data>
+  <data name="Auth.SignIn.Error.denied" xml:space="preserve"><value>أُلغي تسجيل الدخول. يمكنك المحاولة مجددًا متى شئت.</value></data>
+  <data name="Auth.SignIn.Error.failed" xml:space="preserve"><value>لم يكتمل تسجيل الدخول. يُرجى المحاولة مرة أخرى.</value></data>
+  <data name="Auth.SignIn.Error.banned" xml:space="preserve"><value>هذا الحساب غير مسموح له بتسجيل الدخول.</value></data>
+  <data name="Auth.EmailInUse.Title" xml:space="preserve"><value>هذا البريد الإلكتروني مرتبط بحساب بالفعل</value></data>
+  <data name="Auth.EmailInUse.Body" xml:space="preserve"><value>البريد الإلكتروني في حسابك على {0} يعود إلى حساب يسجّل الدخول بطريقة أخرى. للإبقاء على حساب واحد، سجّل الدخول بالطريقة التي استخدمتها سابقًا، ثم أضف {0} من صفحة حسابك.</value></data>
+  <data name="Auth.EmailInUse.Existing" xml:space="preserve"><value>سجّل الدخول عبر:</value></data>
+  <data name="Auth.EmailInUse.Hint" xml:space="preserve"><value>بعد تسجيل الدخول، استخدم زر «ربط {0}» في صفحة حسابك.</value></data>
+  <data name="Account.Title" xml:space="preserve"><value>الحساب</value></data>
+  <data name="Account.Email.Verified" xml:space="preserve"><value>موثّق</value></data>
+  <data name="Account.Email.Unverified" xml:space="preserve"><value>غير موثّق</value></data>
+  <data name="Account.Email.None" xml:space="preserve"><value>لا يوجد بريد إلكتروني في هذا الحساب</value></data>
+  <data name="Account.Email.Primary" xml:space="preserve"><value>البريد الأساسي</value></data>
+  <data name="Account.Login.NoEmail" xml:space="preserve"><value>لم يُشارك أي بريد إلكتروني</value></data>
+  <data name="Account.Logins.Title" xml:space="preserve"><value>طرق تسجيل الدخول</value></data>
+  <data name="Account.MakePrimary" xml:space="preserve"><value>اعتماده بريدًا أساسيًا</value></data>
+  <data name="Account.Unlink" xml:space="preserve"><value>إزالة</value></data>
+  <data name="Account.Unlink.Last" xml:space="preserve"><value>هذه هي طريقة الدخول الوحيدة لديك، لذا لا يمكن إزالتها. أضف طريقة أخرى أولًا.</value></data>
+  <data name="Account.Link.Title" xml:space="preserve"><value>إضافة طريقة دخول</value></data>
+  <data name="Account.Link.Help" xml:space="preserve"><value>جميع الطرق المرتبطة تفتح الحساب نفسه.</value></data>
+  <data name="Account.Link.Button" xml:space="preserve"><value>ربط {0}</value></data>
+  <data name="Account.Delete.Title" xml:space="preserve"><value>حذف الحساب</value></data>
+  <data name="Account.Delete.Open" xml:space="preserve"><value>حذف حسابي…</value></data>
+  <data name="Account.Delete.Warning" xml:space="preserve"><value>يؤدي هذا إلى إزالة حسابك وكل طرق الدخول المرتبطة به، ولا يمكن التراجع عنه.</value></data>
+  <data name="Account.Delete.Button" xml:space="preserve"><value>حذف حسابي نهائيًا</value></data>
+  <data name="Account.Done.linked" xml:space="preserve"><value>رُبطت طريقة الدخول.</value></data>
+  <data name="Account.Done.unlinked" xml:space="preserve"><value>أُزيلت طريقة الدخول.</value></data>
+  <data name="Account.Done.primary" xml:space="preserve"><value>حُدّث البريد الأساسي.</value></data>
+  <data name="Account.Done.already" xml:space="preserve"><value>طريقة الدخول هذه مرتبطة بحسابك بالفعل.</value></data>
+  <data name="Account.Error.lastlogin" xml:space="preserve"><value>لا يمكنك إزالة طريقة الدخول الوحيدة لديك.</value></data>
+  <data name="Account.Error.notlinked" xml:space="preserve"><value>طريقة الدخول هذه غير مرتبطة بحسابك.</value></data>
+  <data name="Account.Error.other" xml:space="preserve"><value>هذا الحساب على المزوّد يخص حسابًا آخر، لذا لا يمكن ربطه هنا.</value></data>
+  <data name="Account.Error.email" xml:space="preserve"><value>البريد الإلكتروني في ذلك الحساب يخص حسابًا آخر، لذا لا يمكن ربطه.</value></data>
+  <data name="Account.Error.provider" xml:space="preserve"><value>لديك بالفعل حساب مرتبط من هذا المزوّد.</value></data>
+  <data name="Account.Error.noemail" xml:space="preserve"><value>لا يوجد بريد إلكتروني في طريقة الدخول هذه لاعتماده.</value></data>
+  <data name="Admin.Claim.Title" xml:space="preserve"><value>المطالبة بالملكية</value></data>
+  <data name="Admin.Claim.Intro" xml:space="preserve"><value>لا يملك أحد هذا الموقع بعد. أدخل كلمة مرور المالك لتصبح مالكه بحسابك. يمكن فعل ذلك مرة واحدة فقط.</value></data>
+  <data name="Admin.Claim.Submit" xml:space="preserve"><value>اجعلني المالك</value></data>
+  <data name="Admin.Claim.Prompt" xml:space="preserve"><value>ليس لهذا الموقع حساب مالك بعد، وقد سجّلت الدخول بحساب يمكن أن يصبح المالك.</value></data>
+  <data name="Admin.Login.SiteSignIn" xml:space="preserve"><value>سجّل الدخول بحساب الموقع بدلًا من ذلك</value></data>
+  <data name="Auth.SignIn.BreakGlass" xml:space="preserve"><value>الدخول بكلمة مرور المالك</value></data>
+  <data name="Auth.Nav.Admin" xml:space="preserve"><value>الإدارة</value></data>
+  <data name="Account.Error.linkdenied" xml:space="preserve"><value>أُلغي الربط ولم يتغير حسابك.</value></data>
+  <data name="Account.Error.linkfailed" xml:space="preserve"><value>تعذّر إكمال ربط طريقة الدخول هذه. يُرجى المحاولة مرة أخرى.</value></data>
+  <data name="Account.Error.owner" xml:space="preserve"><value>لا يمكن حذف حساب المالك. انقل الملكية إلى حساب آخر أولًا.</value></data>
+  <data name="Nav.Plans" xml:space="preserve"><value>الخطط</value></data>
+  <data name="Footer.Privacy" xml:space="preserve"><value>الخصوصية</value></data>
+  <data name="Admin.Tab.Users" xml:space="preserve"><value>المستخدمون</value></data>
+  <data name="Admin.Tab.Plans" xml:space="preserve"><value>الخطط</value></data>
+  <data name="Account.Done.transferred" xml:space="preserve"><value>نُقلت الملكية. أصبح حسابك حسابًا عاديًا.</value></data>
+  <data name="Account.Plan.Title" xml:space="preserve"><value>خطتك</value></data>
+  <data name="Account.Plan.Until" xml:space="preserve"><value>سارية حتى</value></data>
+  <data name="Account.Plan.Default" xml:space="preserve"><value>مشمولة مع كل حساب</value></data>
+  <data name="Account.Plan.NoEnd" xml:space="preserve"><value>بلا تاريخ انتهاء</value></data>
+  <data name="Account.Plan.SeeAll" xml:space="preserve"><value>قارن الخطط</value></data>
+  <data name="Admin.Users.Title" xml:space="preserve"><value>المستخدمون</value></data>
+  <data name="Admin.Users.ListTitle" xml:space="preserve"><value>الحسابات</value></data>
+  <data name="Admin.Users.Help" xml:space="preserve"><value>ابحث بالاسم الظاهر أو البريد. البريد خاص ويظهر هنا فقط.</value></data>
+  <data name="Admin.Users.Search" xml:space="preserve"><value>ابحث عن مستخدمين</value></data>
+  <data name="Admin.Users.SearchHint" xml:space="preserve"><value>الاسم أو البريد</value></data>
+  <data name="Admin.Users.SearchButton" xml:space="preserve"><value>بحث</value></data>
+  <data name="Admin.Users.Count" xml:space="preserve"><value>{0} حسابًا</value></data>
+  <data name="Admin.Users.Empty" xml:space="preserve"><value>لا توجد حسابات مطابقة.</value></data>
+  <data name="Admin.Users.Owner" xml:space="preserve"><value>المالك</value></data>
+  <data name="Admin.Users.Banned" xml:space="preserve"><value>محظور</value></data>
+  <data name="Admin.Users.Providers" xml:space="preserve"><value>تسجيل الدخول</value></data>
+  <data name="Admin.Users.Plan" xml:space="preserve"><value>الخطة</value></data>
+  <data name="Admin.Users.PlanDefault" xml:space="preserve"><value>الخطة الافتراضية</value></data>
+  <data name="Admin.Users.PlanUntil" xml:space="preserve"><value>حتى</value></data>
+  <data name="Admin.Users.LastSeen" xml:space="preserve"><value>آخر ظهور</value></data>
+  <data name="Admin.Users.Never" xml:space="preserve"><value>أبدًا</value></data>
+  <data name="Admin.Users.Ban" xml:space="preserve"><value>حظر</value></data>
+  <data name="Admin.Users.Unban" xml:space="preserve"><value>رفع الحظر</value></data>
+  <data name="Admin.Users.PlanSummary" xml:space="preserve"><value>الخطة</value></data>
+  <data name="Admin.Users.PlanLabel" xml:space="preserve"><value>الخطة المراد منحها</value></data>
+  <data name="Admin.Users.EndDate" xml:space="preserve"><value>آخر يوم (بتوقيت UTC)</value></data>
+  <data name="Admin.Users.EndDateHelp" xml:space="preserve"><value>اتركه فارغًا لعدم تحديد نهاية. تنتهي الخطة بانقضاء هذا اليوم.</value></data>
+  <data name="Admin.Users.Note" xml:space="preserve"><value>ملاحظة (اختياري)</value></data>
+  <data name="Admin.Users.PlanAssign" xml:space="preserve"><value>منح الخطة</value></data>
+  <data name="Admin.Users.PlanEnd" xml:space="preserve"><value>إنهاء الخطة الآن</value></data>
+  <data name="Admin.Users.MakeOwner" xml:space="preserve"><value>نقل الملكية</value></data>
+  <data name="Admin.Users.MakeOwnerHelpOwner" xml:space="preserve"><value>ستصبح حسابًا عاديًا ويصبح هذا الحساب المالك.</value></data>
+  <data name="Admin.Users.MakeOwnerHelpBreakGlass" xml:space="preserve"><value>يصبح هذا الحساب المالك، ويعود المالك الحالي إن وُجد حسابًا عاديًا.</value></data>
+  <data name="Admin.Users.MakeOwnerConfirm" xml:space="preserve"><value>اكتب الاسم الظاهر لهذا الحساب أو {0} للتأكيد</value></data>
+  <data name="Admin.Users.MakeOwnerButton" xml:space="preserve"><value>نقل الملكية</value></data>
+  <data name="Admin.Users.Delete" xml:space="preserve"><value>حذف الحساب</value></data>
+  <data name="Admin.Users.DeleteWarning" xml:space="preserve"><value>يحذف الحساب وطرق الدخول المرتبطة به نهائيًا. لا يمكن التراجع.</value></data>
+  <data name="Admin.Users.DeleteButton" xml:space="preserve"><value>حذف نهائيًا</value></data>
+  <data name="Admin.Users.Pages" xml:space="preserve"><value>الصفحات</value></data>
+  <data name="Admin.Users.Prev" xml:space="preserve"><value>السابق</value></data>
+  <data name="Admin.Users.Next" xml:space="preserve"><value>التالي</value></data>
+  <data name="Admin.Users.PageOf" xml:space="preserve"><value>صفحة {0} من {1}</value></data>
+  <data name="Admin.Users.Done.banned" xml:space="preserve"><value>حُظر الحساب.</value></data>
+  <data name="Admin.Users.Done.unbanned" xml:space="preserve"><value>رُفع الحظر عن الحساب.</value></data>
+  <data name="Admin.Users.Done.planned" xml:space="preserve"><value>مُنحت الخطة.</value></data>
+  <data name="Admin.Users.Done.planended" xml:space="preserve"><value>انتهت الخطة. عاد الحساب إلى الخطة الافتراضية.</value></data>
+  <data name="Admin.Users.Done.deleted" xml:space="preserve"><value>حُذف الحساب.</value></data>
+  <data name="Admin.Users.Done.owner" xml:space="preserve"><value>نُقلت الملكية.</value></data>
+  <data name="Admin.Users.Error.owner" xml:space="preserve"><value>لا يمكن حظر حساب المالك. انقل الملكية إلى حساب آخر أولًا.</value></data>
+  <data name="Admin.Users.Error.deleteowner" xml:space="preserve"><value>لا يمكن حذف حساب المالك. انقل الملكية إلى حساب آخر أولًا.</value></data>
+  <data name="Admin.Users.Error.missing" xml:space="preserve"><value>هذا الحساب لم يعد موجودًا.</value></data>
+  <data name="Admin.Users.Error.date" xml:space="preserve"><value>اختر آخر يوم يكون اليوم أو بعده.</value></data>
+  <data name="Admin.Users.Error.plan" xml:space="preserve"><value>هذه الخطة غير موجودة.</value></data>
+  <data name="Admin.Users.Error.note" xml:space="preserve"><value>الملاحظة طويلة جدًا.</value></data>
+  <data name="Admin.Users.Error.confirm" xml:space="preserve"><value>التأكيد غير مطابق. لم يتغير شيء.</value></data>
+  <data name="Admin.Users.Error.transfer" xml:space="preserve"><value>تعذّر نقل الملكية. قد يكون الحساب محظورًا أو محذوفًا أو هو المالك بالفعل.</value></data>
+  <data name="Admin.Plans.Title" xml:space="preserve"><value>الخطط</value></data>
+  <data name="Admin.Plans.ListTitle" xml:space="preserve"><value>الخطط</value></data>
+  <data name="Admin.Plans.Help" xml:space="preserve"><value>الحسابات التي لا خطة مُسنَدة لها تستخدم الخطة الافتراضية. تُحفظ الحدود الآن وتُطبَّق عند وصول ميزة التحديث.</value></data>
+  <data name="Admin.Plans.Default" xml:space="preserve"><value>افتراضية</value></data>
+  <data name="Admin.Plans.Shown" xml:space="preserve"><value>ظاهرة</value></data>
+  <data name="Admin.Plans.Hidden" xml:space="preserve"><value>مخفية</value></data>
+  <data name="Admin.Plans.Name" xml:space="preserve"><value>الاسم</value></data>
+  <data name="Admin.Plans.Price" xml:space="preserve"><value>نص السعر</value></data>
+  <data name="Admin.Plans.PriceHelp" xml:space="preserve"><value>يظهر كما كُتب، مثل 2$ / شهريًا. اتركه فارغًا ليظهر مجاني.</value></data>
+  <data name="Admin.Plans.MinAge" xml:space="preserve"><value>الدقائق قبل إعادة تحديث البيانات نفسها (0-1440)</value></data>
+  <data name="Admin.Plans.PerHour" xml:space="preserve"><value>عمليات التحديث في الساعة (1-10,000)</value></data>
+  <data name="Admin.Plans.Rank" xml:space="preserve"><value>الترتيب</value></data>
+  <data name="Admin.Plans.RankHelp" xml:space="preserve"><value>تُعرض الخطط من أقل ترتيب إلى أعلاه.</value></data>
+  <data name="Admin.Plans.ShowOnPage" xml:space="preserve"><value>إظهار في صفحة الخطط العامة</value></data>
+  <data name="Admin.Plans.MakeDefault" xml:space="preserve"><value>الخطة الافتراضية لكل من لا خطة مُسنَدة له</value></data>
+  <data name="Admin.Plans.Save" xml:space="preserve"><value>حفظ الخطة</value></data>
+  <data name="Admin.Plans.Delete" xml:space="preserve"><value>حذف الخطة</value></data>
+  <data name="Admin.Plans.AddTitle" xml:space="preserve"><value>إضافة خطة</value></data>
+  <data name="Admin.Plans.Key" xml:space="preserve"><value>المعرّف</value></data>
+  <data name="Admin.Plans.KeyHelp" xml:space="preserve"><value>أحرف إنجليزية صغيرة وأرقام و - و _. لا يمكن تغييره لاحقًا.</value></data>
+  <data name="Admin.Plans.Add" xml:space="preserve"><value>إضافة الخطة</value></data>
+  <data name="Admin.Plans.Done.saved" xml:space="preserve"><value>حُفظت الخطة.</value></data>
+  <data name="Admin.Plans.Done.added" xml:space="preserve"><value>أُضيفت الخطة.</value></data>
+  <data name="Admin.Plans.Done.deleted" xml:space="preserve"><value>حُذفت الخطة.</value></data>
+  <data name="Admin.Plans.Error.Key" xml:space="preserve"><value>يجب أن يكون المعرّف من 2 إلى 30 حرفًا: أحرف إنجليزية صغيرة وأرقام و - أو _.</value></data>
+  <data name="Admin.Plans.Error.KeyTaken" xml:space="preserve"><value>خطة أخرى تستخدم هذا المعرّف بالفعل.</value></data>
+  <data name="Admin.Plans.Error.Name" xml:space="preserve"><value>أدخل اسمًا لا يزيد عن 60 حرفًا.</value></data>
+  <data name="Admin.Plans.Error.Price" xml:space="preserve"><value>نص السعر لا يزيد عن 40 حرفًا.</value></data>
+  <data name="Admin.Plans.Error.MinAge" xml:space="preserve"><value>الدقائق قبل التحديث يجب أن تكون بين 0 و1440.</value></data>
+  <data name="Admin.Plans.Error.PerHour" xml:space="preserve"><value>عمليات التحديث في الساعة يجب أن تكون بين 1 و10,000.</value></data>
+  <data name="Admin.Plans.Error.PlanMissing" xml:space="preserve"><value>هذه الخطة لم تعد موجودة.</value></data>
+  <data name="Admin.Plans.Error.InUse" xml:space="preserve"><value>لا يمكن حذف الخطة الافتراضية أو خطة يستخدمها حسابات حاليًا.</value></data>
+  <data name="Plans.Title" xml:space="preserve"><value>الخطط</value></data>
+  <data name="Plans.Intro" xml:space="preserve"><value>كل ما في Kingshot Utils مجاني للقراءة. تحدد الخطط عدد مرات تحديث بيانات اللاعبين من المصدر.</value></data>
+  <data name="Plans.Free" xml:space="preserve"><value>مجاني</value></data>
+  <data name="Plans.RefreshWait" xml:space="preserve"><value>الانتظار بين تحديثات البيانات نفسها</value></data>
+  <data name="Plans.RefreshAllowance" xml:space="preserve"><value>التحديثات المسموحة</value></data>
+  <data name="Plans.Minutes" xml:space="preserve"><value>{0} دقيقة</value></data>
+  <data name="Plans.PerHour" xml:space="preserve"><value>{0} في الساعة</value></data>
+  <data name="Plans.Current" xml:space="preserve"><value>خطتك الحالية</value></data>
+  <data name="Plans.ComingSoon" xml:space="preserve"><value>قريبًا</value></data>
+  <data name="Plans.Unlocks" xml:space="preserve"><value>ما تحصل عليه</value></data>
+  <data name="Plans.Note" xml:space="preserve"><value>الخطط المدفوعة غير متاحة بعد. لن يُحصَّل أي مبلغ.</value></data>
+  <data name="Privacy.Title" xml:space="preserve"><value>الخصوصية</value></data>
+  <data name="Privacy.Intro" xml:space="preserve"><value>Kingshot Utils أداة معجبين غير رسمية. يمكنك قراءة كل شيء دون حساب. إذا سجّلت الدخول فهذا ما نحتفظ به.</value></data>
+  <data name="Privacy.Stored.Title" xml:space="preserve"><value>ما الذي نخزّنه</value></data>
+  <data name="Privacy.Stored.Lead" xml:space="preserve"><value>عند تسجيل الدخول عبر Google أو Discord أو Facebook، نخزّن:</value></data>
+  <data name="Privacy.Stored.Name" xml:space="preserve"><value>اسمك الظاهر كما يعطيه المزوّد</value></data>
+  <data name="Privacy.Stored.Avatar" xml:space="preserve"><value>عنوان صورة ملفك الشخصي (لا ننسخ الصورة نفسها)</value></data>
+  <data name="Privacy.Stored.Email" xml:space="preserve"><value>بريدك الإلكتروني، فقط إن شاركه المزوّد، وهل يؤكد المزوّد توثيقه</value></data>
+  <data name="Privacy.Stored.ProviderId" xml:space="preserve"><value>اسم المزوّد ومعرّفك لديه</value></data>
+  <data name="Privacy.Stored.Times" xml:space="preserve"><value>وقت إنشاء الحساب ووقت آخر ظهور لك</value></data>
+  <data name="Privacy.Stored.Refreshes" xml:space="preserve"><value>سجل التحديثات: أي بيانات طلبت تحديثها ومتى</value></data>
+  <data name="Privacy.NotStored.Title" xml:space="preserve"><value>ما لا نخزّنه</value></data>
+  <data name="Privacy.NotStored.Body" xml:space="preserve"><value>لا نرى كلمة مرورك لدى المزوّد ولا نحتفظ بها. لا نبيع بياناتك ولا نشاركها، ولا نعرض إعلانات.</value></data>
+  <data name="Privacy.Use.Title" xml:space="preserve"><value>كيف نستخدمها</value></data>
+  <data name="Privacy.Use.Body" xml:space="preserve"><value>لإبقائك مسجّلًا، وإظهار اسمك في صفحة حسابك، وتطبيق خطتك، وتحديد عدد مرات تحديث البيانات. بريدك لا يراه إلا مالك الموقع، لأغراض الدعم وإدارة الحسابات.</value></data>
+  <data name="Privacy.Cookies.Title" xml:space="preserve"><value>ملفات تعريف الارتباط</value></data>
+  <data name="Privacy.Cookies.Body" xml:space="preserve"><value>نستخدم ملف تعريف ارتباط لتسجيل الدخول، وآخر قصير العمر أثناء الدخول عبر المزوّد، وآخر للغة. لا نستخدم ملفات تتبّع أو إعلانات.</value></data>
+  <data name="Privacy.Delete.Title" xml:space="preserve"><value>حذف بياناتك</value></data>
+  <data name="Privacy.Delete.Body" xml:space="preserve"><value>يمكنك حذف حسابك بنفسك في أي وقت. يزيل ذلك كل ما سبق مما يرتبط بك.</value></data>
+  <data name="Privacy.Delete.Link" xml:space="preserve"><value>كيفية حذف بياناتك</value></data>
+  <data name="DeleteData.Title" xml:space="preserve"><value>حذف بياناتك</value></data>
+  <data name="DeleteData.Intro" xml:space="preserve"><value>يمكنك حذف حسابك والبيانات المرتبطة به بنفسك وفورًا، دون الحاجة إلى طلب من أحد.</value></data>
+  <data name="DeleteData.Steps.Title" xml:space="preserve"><value>الخطوات</value></data>
+  <data name="DeleteData.Step1" xml:space="preserve"><value>سجّل الدخول بالمزوّد نفسه الذي استخدمته من قبل.</value></data>
+  <data name="DeleteData.Step2" xml:space="preserve"><value>افتح صفحة حسابك وابحث عن حذف حسابي.</value></data>
+  <data name="DeleteData.Step3" xml:space="preserve"><value>افتحه واضغط حذف حسابي نهائيًا.</value></data>
+  <data name="DeleteData.SignInLink" xml:space="preserve"><value>سجّل الدخول لحذف حسابي</value></data>
+  <data name="DeleteData.AccountLink" xml:space="preserve"><value>اذهب إلى حسابي</value></data>
+  <data name="DeleteData.Removed.Title" xml:space="preserve"><value>ما الذي يُحذف</value></data>
+  <data name="DeleteData.Removed.Body" xml:space="preserve"><value>تُحذف أسماؤك الظاهرة وعنوان صورتك وبريدك ومعرّفاتك لدى المزوّدين وخطتك وطرق الدخول المرتبطة. تبقى التحديثات السابقة أعدادًا مجهولة فقط، دون أي رابط بك.</value></data>
+  <data name="DeleteData.Provider.Title" xml:space="preserve"><value>لدى المزوّد</value></data>
+  <data name="DeleteData.Provider.Body" xml:space="preserve"><value>الحذف هنا لا يمس حسابك في Google أو Discord أو Facebook. ولمنع هذا الموقع من استخدام دخولك يمكنك أيضًا إزالة Kingshot Utils من التطبيقات المتصلة في إعدادات المزوّد.</value></data>
+  <data name="DeleteData.BackToPrivacy" xml:space="preserve"><value>العودة إلى الخصوصية</value></data>
+  <data name="Data.LastUpdate" xml:space="preserve"><value>آخر تحديث</value></data>
+  <data name="Data.Refresh" xml:space="preserve"><value>تحديث</value></data>
+  <data name="Data.RefreshWait" xml:space="preserve"><value>التحديث التالي بعد {0} د</value></data>
+  <data name="Data.RefreshCap" xml:space="preserve"><value>بلغتَ حدّ التحديث في الساعة</value></data>
+  <data name="Data.RefreshSignIn" xml:space="preserve"><value>سجّل الدخول للتحديث</value></data>
+  <data name="Data.RefreshBusy" xml:space="preserve"><value>خدمة البيانات مشغولة</value></data>
+  <data name="Data.RefreshNotAllowed" xml:space="preserve"><value>التحديث غير متاح</value></data>
+  <data name="Data.RefreshResult.1" xml:space="preserve"><value>تم التحديث بأحدث البيانات.</value></data>
+  <data name="Data.RefreshResult.wait" xml:space="preserve"><value>جرى تحديث هذه البيانات مؤخرًا. جرّب مجددًا بعد انتهاء الانتظار.</value></data>
+  <data name="Data.RefreshResult.cap" xml:space="preserve"><value>بلغتَ حدّ التحديث في الساعة. جرّب لاحقًا.</value></data>
+  <data name="Data.RefreshResult.nokey" xml:space="preserve"><value>تعذّر التحديث الآن. خدمة البيانات مشغولة.</value></data>
+  <data name="Data.RefreshResult.pending" xml:space="preserve"><value>لا يزال MightPulse يجلب بيانات حديثة. تحقّق مجددًا بعد دقائق.</value></data>
+  <data name="Data.RefreshResult.notfound" xml:space="preserve"><value>لا يوجد لدى MightPulse سجل أحدث لهذا. بقيت النسخة المخزّنة كما هي.</value></data>
+  <data name="Data.RefreshResult.denied" xml:space="preserve"><value>سجّل الدخول لتحديث البيانات.</value></data>
+  <data name="Admin.Users.Refreshes24h" xml:space="preserve"><value>التحديثات خلال آخر 24 ساعة</value></data>
+  <data name="Admin.Error.AutoRefreshRange" xml:space="preserve"><value>يجب أن يكون عمر التحديث التلقائي عددًا صحيحًا من الساعات من 0 إلى 720.</value></data>
+  <data name="Admin.Error.ScoresRefreshRange" xml:space="preserve"><value>يجب أن تكون فترة تحديث النقاط عددًا صحيحًا من الدقائق من 1 إلى 1,440.</value></data>
+  <data name="Admin.Error.DataRefreshRange" xml:space="preserve"><value>يجب أن تكون فترة تحديث بيانات المملكة الرئيسية عددًا صحيحًا من الدقائق من 5 إلى 1,440.</value></data>
+  <data name="Admin.Error.RetentionRange" xml:space="preserve"><value>يجب أن تكون مدة حفظ السجل عددًا صحيحًا من الأيام من 1 إلى 365.</value></data>
+  <data name="Admin.Settings.RefreshTitle" xml:space="preserve"><value>تحديث البيانات</value></data>
+  <data name="Admin.Settings.AutoRefresh" xml:space="preserve"><value>عمر التحديث التلقائي (بالساعات)</value></data>
+  <data name="Admin.Settings.AutoRefreshHelp" xml:space="preserve"><value>النسخة المحفوظة الأقدم من هذا تُحدَّث في الخلفية عند عرضها. القيمة 0 توقف الميزة.</value></data>
+  <data name="Admin.Settings.ScoresRefresh" xml:space="preserve"><value>فترة تحديث نقاط حرب الممالك (بالدقائق)</value></data>
+  <data name="Admin.Settings.ScoresRefreshHelp" xml:space="preserve"><value>كم مرة تُحدَّث نقاط حرب الممالك للمملكة الرئيسية تلقائيًا.</value></data>
+  <data name="Admin.Settings.DataRefresh" xml:space="preserve"><value>فترة تحديث بيانات المملكة الرئيسية (بالدقائق)</value></data>
+  <data name="Admin.Settings.DataRefreshHelp" xml:space="preserve"><value>كم مرة تُحدَّث المملكة الرئيسية والتحالف وحرب الممالك والأحداث تلقائيًا.</value></data>
+  <data name="Admin.Settings.Retention" xml:space="preserve"><value>مدة حفظ سجل التحديث (بالأيام)</value></data>
+  <data name="Admin.Settings.RetentionHelp" xml:space="preserve"><value>تُحذف سجلات التحديث الأقدم من هذه المدة مرة يوميًا.</value></data>
+  <data name="Admin.Tab.Data" xml:space="preserve"><value>البيانات المخزّنة</value></data>
+  <data name="Admin.Data.Title" xml:space="preserve"><value>البيانات المخزّنة</value></data>
+  <data name="Admin.Data.Heading" xml:space="preserve"><value>البيانات المخزّنة</value></data>
+  <data name="Admin.Data.Help" xml:space="preserve"><value>تُعرض كل الصفحات من هذه النسخ المحفوظة لبيانات MightPulse. التحديث من هنا يتجاوز حدود الزوار، وحذف نسخة يزيلها من الذاكرة أيضاً.</value></data>
+  <data name="Admin.Data.Copies" xml:space="preserve"><value>نسخة مخزّنة</value></data>
+  <data name="Admin.Data.Oldest" xml:space="preserve"><value>أقدم جلب</value></data>
+  <data name="Admin.Data.Newest" xml:space="preserve"><value>أحدث جلب</value></data>
+  <data name="Admin.Data.ByKind" xml:space="preserve"><value>النسخ حسب النوع</value></data>
+  <data name="Admin.Data.HomeTitle" xml:space="preserve"><value>المملكة الرئيسية</value></data>
+  <data name="Admin.Data.HomeHelp" xml:space="preserve"><value>حدّث الآن المملكة الرئيسية والتحالف وحرب الممالك ونقاطها والأحداث. يستهلك هذا من الحصة.</value></data>
+  <data name="Admin.Data.HomeNone" xml:space="preserve"><value>لم تُحدَّد مملكة رئيسية. اخترها من الإعدادات أولاً.</value></data>
+  <data name="Admin.Data.HomeRefresh" xml:space="preserve"><value>حدّث الرئيسية الآن</value></data>
+  <data name="Admin.Data.HomeResults" xml:space="preserve"><value>نتائج تحديث الرئيسية</value></data>
+  <data name="Admin.Data.Search" xml:space="preserve"><value>بحث ببداية المفتاح</value></data>
+  <data name="Admin.Data.SearchGo" xml:space="preserve"><value>بحث</value></data>
+  <data name="Admin.Data.Empty" xml:space="preserve"><value>لا توجد نسخ مخزّنة مطابقة.</value></data>
+  <data name="Admin.Data.Fetched" xml:space="preserve"><value>جُلبت</value></data>
+  <data name="Admin.Data.RefreshedBy" xml:space="preserve"><value>حدّثها</value></data>
+  <data name="Admin.Data.Automatic" xml:space="preserve"><value>تلقائي</value></data>
+  <data name="Admin.Data.Refresh" xml:space="preserve"><value>تحديث</value></data>
+  <data name="Admin.Data.Delete" xml:space="preserve"><value>حذف</value></data>
+  <data name="Admin.Data.Limited" xml:space="preserve"><value>عرض أحدث {0}. ضيّق بداية المفتاح لرؤية البقية.</value></data>
+  <data name="Admin.Data.DeleteAllTitle" xml:space="preserve"><value>حذف كل البيانات المخزّنة</value></data>
+  <data name="Admin.Data.DeleteAllHelp" xml:space="preserve"><value>يزيل كل نسخة مخزّنة ويمسح الذاكرة. ثم تجلب الصفحات بيانات جديدة عند الطلب، وهذا يستهلك من الحصة.</value></data>
+  <data name="Admin.Data.DeleteAllLabel" xml:space="preserve"><value>اكتب {0} للتأكيد</value></data>
+  <data name="Admin.Data.DeleteAll" xml:space="preserve"><value>حذف الكل</value></data>
+  <data name="Admin.Data.Done.refreshed" xml:space="preserve"><value>تم التحديث.</value></data>
+  <data name="Admin.Data.Done.pending" xml:space="preserve"><value>لا يزال MightPulse يجهّز هذه البيانات. النسخة المخزّنة لم تتغيّر.</value></data>
+  <data name="Admin.Data.Done.notfound" xml:space="preserve"><value>لا يملك MightPulse شيئاً عن هذا. النسخة المخزّنة لم تتغيّر.</value></data>
+  <data name="Admin.Data.Done.failed" xml:space="preserve"><value>لم ينجح التحديث. النسخة المخزّنة لم تتغيّر.</value></data>
+  <data name="Admin.Data.Done.deleted" xml:space="preserve"><value>حُذفت النسخة.</value></data>
+  <data name="Admin.Data.Done.deleted-all" xml:space="preserve"><value>حُذفت كل النسخ المخزّنة ومُسحت الذاكرة.</value></data>
+  <data name="Admin.Data.Done.home" xml:space="preserve"><value>انتهى تحديث الرئيسية.</value></data>
+  <data name="Admin.Data.Done.nohome" xml:space="preserve"><value>لا توجد مملكة رئيسية، فلم يُحدَّث شيء.</value></data>
+  <data name="Admin.Data.Error.confirm" xml:space="preserve"><value>لم يُحذف شيء. اكتب DELETE تماماً للتأكيد.</value></data>
+  <data name="Admin.Data.Outcome.ok" xml:space="preserve"><value>تم التحديث</value></data>
+  <data name="Admin.Data.Outcome.pending" xml:space="preserve"><value>قيد التجهيز</value></data>
+  <data name="Admin.Data.Outcome.notfound" xml:space="preserve"><value>غير موجود</value></data>
+  <data name="Admin.Data.Outcome.failed" xml:space="preserve"><value>فشل</value></data>
+  <data name="Admin.Data.Outcome.nokey" xml:space="preserve"><value>لا يوجد مفتاح متاح</value></data>
+  <data name="Admin.Data.Outcome.blocked" xml:space="preserve"><value>محجوب</value></data>
+  <data name="Admin.Tab.Access" xml:space="preserve"><value>صلاحيات الميزات</value></data>
+  <data name="Admin.AccessPanel.Title" xml:space="preserve"><value>صلاحيات الميزات</value></data>
+  <data name="Admin.Access.ListTitle" xml:space="preserve"><value>من يستطيع استخدام ماذا</value></data>
+  <data name="Admin.Access.Help" xml:space="preserve"><value>اختر الجمهور لكل ميزة. يسري التغيير عند الطلب التالي. بصفتك المالك تستطيع استخدام كل الميزات إلا ما أُوقف تمامًا.</value></data>
+  <data name="Admin.Access.Audience" xml:space="preserve"><value>الجمهور</value></data>
+  <data name="Admin.Access.Audience.everyone" xml:space="preserve"><value>الجميع</value></data>
+  <data name="Admin.Access.Audience.signed-in" xml:space="preserve"><value>المستخدمون المسجّلون</value></data>
+  <data name="Admin.Access.Audience.plan" xml:space="preserve"><value>خطة {0} أو أعلى</value></data>
+  <data name="Admin.Access.Audience.missing" xml:space="preserve"><value>حُذفت الخطة {0}: للمالك فقط</value></data>
+  <data name="Admin.Access.Audience.owner" xml:space="preserve"><value>للمالك فقط</value></data>
+  <data name="Admin.Access.PlanHidden" xml:space="preserve"><value>{0} (مخفية)</value></data>
+  <data name="Admin.Access.Audience.off" xml:space="preserve"><value>متوقفة للجميع</value></data>
+  <data name="Admin.Access.Save" xml:space="preserve"><value>حفظ الجمهور</value></data>
+  <data name="Admin.Access.Done.saved" xml:space="preserve"><value>حُفظ الجمهور.</value></data>
+  <data name="Admin.Access.Error.Audience" xml:space="preserve"><value>هذا الجمهور غير صالح. اختر واحدًا من القائمة.</value></data>
+  <data name="FeatureGate.Title" xml:space="preserve"><value>هذه الميزة مقيّدة</value></data>
+  <data name="FeatureGate.SignIn" xml:space="preserve"><value>سجّل الدخول لعرض هذا</value></data>
+  <data name="FeatureGate.SignInAction" xml:space="preserve"><value>تسجيل الدخول</value></data>
+  <data name="FeatureGate.Plan" xml:space="preserve"><value>متاح في خطة {0}</value></data>
+  <data name="FeatureGate.PlanAction" xml:space="preserve"><value>عرض الخطط</value></data>
+  <data name="Feature.player.location.Name" xml:space="preserve"><value>موقع اللاعب</value></data>
+  <data name="Feature.player.location.Description" xml:space="preserve"><value>يعرض المملكة والمنطقة التي ينتمي إليها اللاعب.</value></data>
+  <data name="Feature.kingdom.browse-other.Name" xml:space="preserve"><value>تصفّح الممالك الأخرى</value></data>
+  <data name="Feature.kingdom.browse-other.Description" xml:space="preserve"><value>فتح ممالك غير مملكة الزائر.</value></data>
+  <data name="Feature.player.full-image.Name" xml:space="preserve"><value>صورة اللاعب الكاملة</value></data>
+  <data name="Feature.player.full-image.Description" xml:space="preserve"><value>تتحكم فقط في العرض المكبّر لصور اللاعبين وأعلام التحالفات وشعارات الممالك. الصورة المصغّرة تستخدم عنوان الصورة نفسه فلا يمكن إخفاؤها على حدة.</value></data>
+  <data name="Feature.player.lookup.Name" xml:space="preserve"><value>البحث عن لاعب</value></data>
+  <data name="Feature.player.lookup.Description" xml:space="preserve"><value>البحث عن لاعب وفتح صفحته.</value></data>
+  <data name="Feature.player.compare.Name" xml:space="preserve"><value>مقارنة اللاعبين</value></data>
+  <data name="Feature.player.compare.Description" xml:space="preserve"><value>مقارنة لاعبين جنبًا إلى جنب.</value></data>
+  <data name="Feature.player.heroes-gear.Name" xml:space="preserve"><value>الأبطال والعتاد</value></data>
+  <data name="Feature.player.heroes-gear.Description" xml:space="preserve"><value>قسم الأبطال والعتاد في صفحة اللاعب.</value></data>
+  <data name="Feature.alliance.lookup.Name" xml:space="preserve"><value>البحث عن تحالف</value></data>
+  <data name="Feature.alliance.lookup.Description" xml:space="preserve"><value>البحث عن تحالف وفتح صفحته.</value></data>
+  <data name="Feature.alliance.compare.Name" xml:space="preserve"><value>مقارنة التحالفات</value></data>
+  <data name="Feature.alliance.compare.Description" xml:space="preserve"><value>مقارنة تحالفين جنبًا إلى جنب.</value></data>
+  <data name="Feature.kvk.matchups.Name" xml:space="preserve"><value>مواجهات مملكة ضد مملكة</value></data>
+  <data name="Feature.kvk.matchups.Description" xml:space="preserve"><value>صفحات المواجهات في أحداث مملكة ضد مملكة.</value></data>
+  <data name="Feature.data.refresh.Name" xml:space="preserve"><value>تحديث البيانات</value></data>
+  <data name="Feature.data.refresh.Description" xml:space="preserve"><value>زر التحديث الذي يجلب بيانات جديدة من المصدر.</value></data>
 </root>

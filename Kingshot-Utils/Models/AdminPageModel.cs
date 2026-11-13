@@ -15,6 +15,10 @@ public sealed class SettingsForm
     public string? DefaultCulture { get; set; }
     public int? InteractiveDailyReserve { get; set; }
     public int? PerIpPermitsPerMinute { get; set; }
+    public int? AutoRefreshAgeHours { get; set; }
+    public int? HomeScoresRefreshMinutes { get; set; }
+    public int? HomeDataRefreshMinutes { get; set; }
+    public int? RefreshLogRetentionDays { get; set; }
 
     public static SettingsForm From(SiteSettings s) => new()
     {
@@ -26,6 +30,10 @@ public sealed class SettingsForm
         DefaultCulture = s.DefaultCulture,
         InteractiveDailyReserve = s.InteractiveDailyReserve,
         PerIpPermitsPerMinute = s.PerIpPermitsPerMinute,
+        AutoRefreshAgeHours = s.AutoRefreshAgeHours,
+        HomeScoresRefreshMinutes = s.HomeScoresRefreshMinutes,
+        HomeDataRefreshMinutes = s.HomeDataRefreshMinutes,
+        RefreshLogRetentionDays = s.RefreshLogRetentionDays,
     };
 }
 

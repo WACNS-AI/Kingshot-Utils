@@ -1,6 +1,7 @@
 namespace Kingshot_Utils.MightPulse;
 
-/// <summary>Bound from configuration section "MightPulse". The ApiKey is a secret: never log or render it.</summary>
+/// <summary>Bound from configuration section "MightPulse". The ApiKey is a secret (never log or render it) and is read only
+/// by the one-time importer into the encrypted key store; calls use the stored keys.</summary>
 public sealed class MightPulseOptions
 {
     public const string SectionName = "MightPulse";

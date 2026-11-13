@@ -1,0 +1,218 @@
+using System.Collections.Concurrent;
+
+namespace Kingshot_Utils.MightPulse.Keys;
+
+/// <summary>A key checked out for one call. Holds the secret: never log or render it.</summary>
+public sealed record ApiKeyLease(int KeyId, string Secret, QuotaGovernor Governor, CircuitBreaker Breaker)
+{
+    public override string ToString() => $"ApiKeyLease {{ KeyId = {KeyId} }}";
+}
+
+/// <summary>What the admin pages show about one key. Never carries the secret.</summary>
+public sealed record ApiKeyHealth(
+    int KeyId,
+    string Label,
+    string Last4,
+    bool Enabled,
+    bool Invalid,
+    bool BreakerOpen,
+    DateTimeOffset? BlockedUntil,
+    RateLimitSnapshot? Latest);
+
+/// <summary>
+/// Spreads MightPulse calls over the stored keys. Every key keeps its own <see cref="QuotaGovernor"/> and
+/// <see cref="CircuitBreaker"/>. A call goes to the selectable key with the most daily quota left, but the same
+/// resource sticks to the key that served it last for ten minutes so the upstream cache stays warm.
+/// Thread-safe singleton.
+/// </summary>
+public sealed class ApiKeyPool : IDisposable
+{
+    public static readonly TimeSpan StickyFor = TimeSpan.FromMinutes(10);
+    public static readonly TimeSpan DefaultBlock = TimeSpan.FromSeconds(60);
+    public static readonly TimeSpan MinBlock = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan TouchEvery = TimeSpan.FromMinutes(1);
+    private const int StickyLimit = 5000;
+
+    private sealed class Entry(ApiKeyRecord record, string secret, QuotaGovernor governor, CircuitBreaker breaker)
+    {
+        public ApiKeyRecord Record { get; } = record;
+        public QuotaGovernor Governor { get; } = governor;
+        public CircuitBreaker Breaker { get; } = breaker;
+        public ApiKeyLease Lease { get; } = new(record.Id, secret, governor, breaker);
+        public DateTimeOffset LastTouch;
+    }
+
+    private readonly IApiKeyStore _store;
+    private readonly TimeProvider _time;
+    private readonly ILogger<ApiKeyPool>? _logger;
+    private readonly SemaphoreSlim _reload = new(1, 1);
+    private readonly object _gate = new(); // guards _entries swaps and the sticky map pruning
+    private readonly ConcurrentDictionary<string, (int KeyId, DateTimeOffset Until)> _sticky = new();
+    private volatile Entry[] _entries = [];
+    private volatile bool _loaded;
+
+    public ApiKeyPool(IApiKeyStore store, TimeProvider time, ILogger<ApiKeyPool>? logger = null)
+    {
+        _store = store;
+        _time = time;
+        _logger = logger;
+        _store.Changed += OnChanged;
+    }
+
+    public void Dispose() => _store.Changed -= OnChanged;
+
+    private void OnChanged() => _ = ReloadQuietlyAsync();
+
+    private async Task ReloadQuietlyAsync()
+    {
+        try { await ReloadAsync().ConfigureAwait(false); }
+        catch (Exception ex) { _logger?.LogWarning(ex, "Reloading the MightPulse key pool failed"); }
+    }
+
+    /// <summary>Re-reads the usable keys. Keys that survive keep their governor and breaker state.</summary>
+    public async Task ReloadAsync(CancellationToken ct = default)
+    {
+        await _reload.WaitAsync(ct).ConfigureAwait(false);
+        try
+        {
+            var usable = await _store.ListUsableAsync(ct).ConfigureAwait(false);
+            lock (_gate)
+            {
+                var old = _entries.ToDictionary(e => e.Record.Id);
+                _entries = usable.Select(u =>
+                {
+                    if (old.TryGetValue(u.Record.Id, out var e) && e.Lease.Secret == u.Secret)
+                        return e;
+                    return new Entry(u.Record, u.Secret, new QuotaGovernor(_time), new CircuitBreaker(_time));
+                }).ToArray();
+                _loaded = true;
+            }
+        }
+        finally
+        {
+            _reload.Release();
+        }
+    }
+
+    /// <summary>Loads the keys once, on first use.</summary>
+    public Task EnsureLoadedAsync(CancellationToken ct = default) => _loaded ? Task.CompletedTask : ReloadAsync(ct);
+
+    /// <summary>Picks a key for a call. Null when no key can serve it (none stored, all blocked or tripped, or a
+    /// background call with the combined daily room at or below the reserve).</summary>
+    public async Task<ApiKeyLease?> AcquireAsync(string resourceKey, CallPriority priority, int interactiveDailyReserve, CancellationToken ct)
+    {
+        await EnsureLoadedAsync(ct).ConfigureAwait(false);
+        var now = _time.GetUtcNow();
+        var candidates = Selectable(_entries);
+        if (candidates.Count == 0) return null;
+        if (priority == CallPriority.Background && CombinedRoom(candidates) <= interactiveDailyReserve) return null;
+
+        IEnumerable<Entry> ordered = candidates.OrderByDescending(RemainingDay).ThenBy(e => e.Record.Id);
+        if (_sticky.TryGetValue(resourceKey, out var s) && s.Until > now && candidates.FirstOrDefault(e => e.Record.Id == s.KeyId) is { } sticky)
+            ordered = ordered.Prepend(sticky);
+
+        foreach (var e in ordered)
+        {
+            if (!e.Breaker.TryAcquire()) continue; // consumes the half-open trial only for the key actually used
+            Remember(resourceKey, e.Record.Id, now);
+            return e.Lease;
+        }
+
+        return null;
+    }
+
+    /// <summary>The lease for a key without any accounting, or null when it is not in the pool.</summary>
+    public ApiKeyLease? LeaseOf(int keyId) => _entries.FirstOrDefault(e => e.Record.Id == keyId)?.Lease;
+
+    /// <summary>A lease for the first key in the pool whatever its state, for the admin's usage view. No accounting.</summary>
+    public ApiKeyLease? FirstLease() => _entries.FirstOrDefault()?.Lease;
+
+    /// <summary>Records the outcome of a call made with <paramref name="lease"/>.</summary>
+    public void Report(ApiKeyLease lease, MightPulseStatus status, TimeSpan? retryAfter)
+    {
+        switch (status)
+        {
+            case MightPulseStatus.QuotaExhausted:
+                // A Retry-After of 0 must still take the key out for a moment, or in-call failover could pick it again.
+                lease.Governor.Block(retryAfter is { } ra ? (ra < MinBlock ? MinBlock : ra) : DefaultBlock);
+                break;
+            case MightPulseStatus.Unauthorized or MightPulseStatus.Forbidden:
+                Remove(lease.KeyId);
+                _ = RunQuietly(() => _store.MarkInvalidAsync(lease.KeyId), "Flagging a rejected MightPulse key failed");
+                break;
+            case MightPulseStatus.Unavailable:
+                lease.Breaker.RecordFailure();
+                break;
+            default:
+                lease.Breaker.RecordSuccess();
+                Touch(lease.KeyId);
+                break;
+        }
+    }
+
+    public IReadOnlyList<ApiKeyHealth> Snapshot() =>
+        _entries.Select(e => new ApiKeyHealth(e.Record.Id, e.Record.Label, e.Record.Last4, e.Record.Enabled, e.Record.Invalid,
+            e.Breaker.IsOpen, e.Governor.BlockedUntil, e.Governor.Latest)).ToList();
+
+    /// <summary>True when <see cref="AcquireAsync"/> would currently find a key (without consuming anything).</summary>
+    public bool AnyAvailable(CallPriority p, int reserve)
+    {
+        var candidates = Selectable(_entries);
+        return candidates.Count > 0 && (p != CallPriority.Background || CombinedRoom(candidates) > reserve);
+    }
+
+    private List<Entry> Selectable(Entry[] entries) =>
+        entries.Where(e => e is { Record: { Enabled: true, Invalid: false } } && e.Governor.CanSpend(CallPriority.Interactive, 0) && !e.Breaker.IsOpen).ToList();
+
+    private static int RemainingDay(Entry e) => e.Governor.Latest?.RemainingDay ?? int.MaxValue; // unknown counts as room
+
+    private static long CombinedRoom(List<Entry> candidates)
+    {
+        long sum = 0;
+        foreach (var e in candidates)
+        {
+            if (e.Governor.Latest?.RemainingDay is not { } r) return long.MaxValue; // one unknown key means room
+            sum += r;
+        }
+
+        return sum;
+    }
+
+    private void Remember(string resourceKey, int keyId, DateTimeOffset now)
+    {
+        _sticky[resourceKey] = (keyId, now + StickyFor);
+        if (_sticky.Count <= StickyLimit) return;
+        lock (_gate)
+        {
+            if (_sticky.Count <= StickyLimit) return;
+            foreach (var (k, v) in _sticky)
+                if (v.Until <= now) _sticky.TryRemove(k, out _);
+            if (_sticky.Count > StickyLimit) _sticky.Clear();
+        }
+    }
+
+    private void Remove(int keyId)
+    {
+        lock (_gate) _entries = _entries.Where(e => e.Record.Id != keyId).ToArray();
+    }
+
+    private void Touch(int keyId)
+    {
+        var e = _entries.FirstOrDefault(x => x.Record.Id == keyId);
+        if (e is null) return;
+        var now = _time.GetUtcNow();
+        lock (e)
+        {
+            if (now - e.LastTouch < TouchEvery) return; // last_used is only a hint; skip a database write per call
+            e.LastTouch = now;
+        }
+
+        _ = RunQuietly(() => _store.TouchAsync(keyId, now.UtcDateTime), "Recording MightPulse key use failed");
+    }
+
+    private async Task RunQuietly(Func<Task> work, string message)
+    {
+        try { await work().ConfigureAwait(false); }
+        catch (Exception ex) { _logger?.LogWarning(ex, "{Message}", message); }
+    }
+}

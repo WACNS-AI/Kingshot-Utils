@@ -31,7 +31,7 @@
 <header class="profile-head">
     @if (k.BannerUrl is { } banner)
     {
-        <img class="profile-avatar" src="@banner" width="72" height="72" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+        <partial name="_ProfileImage" model="@((banner, "profile-avatar", Model.FullImageAllowed))" />
     }
     <div class="profile-who">
         <h1 class="page-title">

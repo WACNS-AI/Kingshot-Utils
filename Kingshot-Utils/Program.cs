@@ -1,4 +1,10 @@
+using AspNet.Security.OAuth.Discord;
 using Kingshot_Utils.Access;
+using Kingshot_Utils.Accounts;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Facebook;
+using Microsoft.AspNetCore.Authentication.Google;
+using Microsoft.Extensions.Options;
 using Kingshot_Utils.Admin;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Kingshot_Utils.Data;
@@ -25,35 +31,108 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddSingleton(sp => DbOptions.FromConfiguration(sp.GetRequiredService<IConfiguration>()));
 builder.Services.AddSingleton<IMySqlDb>(sp => new MySqlDb(sp.GetRequiredService<DbOptions>()));
 builder.Services.AddSingleton<MigrationRunner>();
+builder.Services.AddSingleton(sp => Kingshot_Utils.Secrets.MasterKey.FromConfiguration(sp.GetRequiredService<IConfiguration>()));
 // Keys in MySQL (migration 0002), so restarts don't sign the owner out or break antiforgery tokens.
 builder.Services.AddMySqlDataProtection();
 builder.Services.AddSingleton<IDomainEventPublisher, InProcessDomainEventPublisher>();
 builder.Services.AddSingleton<IAuthorizationHandler, SiteAccessHandler>();
+builder.Services.AddSingleton<IAuthorizationMiddlewareResultHandler, AdminAuth.OwnerResultHandler>();
 builder.Services.AddAuthorization(o =>
 {
     var site = new AuthorizationPolicyBuilder().AddRequirements(new SiteAccessRequirement()).Build();
     o.AddPolicy(AccessPolicies.Site, site);
     o.FallbackPolicy = site;
-    o.AddPolicy(AdminAuth.OwnerPolicy, new AuthorizationPolicyBuilder(AdminAuth.Scheme).RequireAuthenticatedUser().Build());
+    o.AddPolicy(AdminAuth.OwnerPolicy, AdminAuth.BuildOwnerPolicy());
 });
-builder.Services.AddAuthentication(AdminAuth.Scheme)
+// "User" (the site cookie) is the default scheme; the owner's Admin cookie stays a separate scheme that the Owner policy names explicitly.
+builder.Services.AddAuthentication(AuthSchemes.User)
+    .AddCookie(AuthSchemes.User, o =>
+    {
+        o.Cookie.Name = ".KingshotUtils.User";
+        o.Cookie.HttpOnly = true;
+        o.Cookie.SameSite = SameSiteMode.Lax; // OAuth providers redirect back cross-site
+        o.Cookie.SecurePolicy = builder.Environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
+        o.LoginPath = "/signin";
+        o.ReturnUrlParameter = "returnUrl";
+        o.ExpireTimeSpan = TimeSpan.FromDays(30);
+        o.SlidingExpiration = true;
+        o.Events.OnValidatePrincipal = SecurityStampValidator.ValidateAsync;
+    })
     .AddCookie(AdminAuth.Scheme, o =>
     {
-        o.Cookie.Name = ".KingshotUtils.Admin";
+        o.Cookie.Name = AdminAuth.CookieName;
         o.Cookie.HttpOnly = true;
         o.Cookie.SameSite = SameSiteMode.Strict;
         o.Cookie.SecurePolicy = builder.Environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
         o.LoginPath = AdminAuth.LoginPath;
         o.ExpireTimeSpan = TimeSpan.FromHours(8);
         o.SlidingExpiration = true;
+    })
+    // Temporary cookie for the OAuth round-trip; the provider handlers sign in here and /signin/callback reads it.
+    .AddCookie(AuthSchemes.External, o =>
+    {
+        o.Cookie.Name = ".KingshotUtils.External";
+        o.Cookie.HttpOnly = true;
+        o.Cookie.SameSite = SameSiteMode.Lax; // the provider redirects back cross-site
+        o.Cookie.SecurePolicy = builder.Environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
+        o.ExpireTimeSpan = TimeSpan.FromMinutes(10);
+    })
+    // Client ID and secret come from AuthProviderStore (ProviderOptionsSetup); the first two lines here only shape the handlers.
+    .AddGoogle(AuthProviders.Google, o =>
+    {
+        o.SignInScheme = AuthSchemes.External;
+        o.CallbackPath = ProviderCallbackGuard.CallbackPath(AuthProviders.Google);
+        ProviderSignInEvents.Attach(o);
+        o.ClaimActions.MapCustomJson("email_verified", ProviderClaims.Verified("email_verified"));
+    })
+    .AddDiscord(AuthProviders.Discord, o =>
+    {
+        o.SignInScheme = AuthSchemes.External;
+        o.CallbackPath = ProviderCallbackGuard.CallbackPath(AuthProviders.Discord);
+        ProviderSignInEvents.Attach(o);
+        o.Scope.Clear();
+        o.Scope.Add("identify");
+        o.Scope.Add("email");
+        o.ClaimActions.MapCustomJson("urn:discord:verified", ProviderClaims.Verified("verified"));
+        o.ClaimActions.MapCustomJson(ProviderClaims.DiscordAvatarUrl, ProviderClaims.DiscordAvatar);
+    })
+    .AddFacebook(AuthProviders.Facebook, o =>
+    {
+        o.SignInScheme = AuthSchemes.External;
+        o.CallbackPath = ProviderCallbackGuard.CallbackPath(AuthProviders.Facebook);
+        ProviderSignInEvents.Attach(o);
+        o.Scope.Clear();
+        o.Scope.Add("email");
+        o.Fields.Clear();
+        foreach (var field in new[] { "id", "name", "email", "picture" }) o.Fields.Add(field);
+        o.ClaimActions.MapCustomJson("picture", ProviderClaims.FacebookPicture);
     });
+builder.Services.AddSingleton<AuthProviderStore>();
+builder.Services.AddSingleton<ProviderOptionsSetup>();
+builder.Services.AddSingleton<IPostConfigureOptions<GoogleOptions>>(sp => sp.GetRequiredService<ProviderOptionsSetup>());
+builder.Services.AddSingleton<IPostConfigureOptions<DiscordAuthenticationOptions>>(sp => sp.GetRequiredService<ProviderOptionsSetup>());
+builder.Services.AddSingleton<IPostConfigureOptions<FacebookOptions>>(sp => sp.GetRequiredService<ProviderOptionsSetup>());
 builder.Services.TryAddSingleton(TimeProvider.System);
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped(sp => new CurrentVisitor(sp.GetRequiredService<IHttpContextAccessor>().HttpContext?.User, sp.GetRequiredService<PlanService>()));
+builder.Services.AddSingleton<PlanService>();
+builder.Services.AddSingleton<UserDirectory>();
+builder.Services.AddSingleton<Kingshot_Utils.Access.FeatureAccessStore>();
+builder.Services.AddScoped<Kingshot_Utils.Access.IAccessService, Kingshot_Utils.Access.AccessService>();
+builder.Services.AddScoped<Kingshot_Utils.MightPulse.Storage.RefreshService>();
+builder.Services.AddScoped<Kingshot_Utils.Access.BrowseOtherGate>();
 builder.Services.AddSingleton<LoginThrottle>();
+builder.Services.AddSingleton<Kingshot_Utils.Accounts.AccountService>();
 builder.Services.AddScoped<AdminCredentialService>();
 builder.Services.AddSingleton<ISiteSettingsService, SiteSettingsService>();
 builder.Services.AddSingleton<SafeSiteSettings>();
 
 builder.Services.AddMightPulse(builder.Configuration);
+builder.Services.AddHttpClient("api-key-test").RedactLoggedHeaders(h => h.Equals("Authorization", StringComparison.OrdinalIgnoreCase));
+builder.Services.AddSingleton<Kingshot_Utils.MightPulse.Keys.ApiKeyStore>();
+builder.Services.AddSingleton<Kingshot_Utils.MightPulse.Keys.IApiKeyStore>(sp => sp.GetRequiredService<Kingshot_Utils.MightPulse.Keys.ApiKeyStore>());
+builder.Services.AddSingleton<Kingshot_Utils.MightPulse.Keys.ApiKeyImporter>();
+builder.Services.AddSingleton<Kingshot_Utils.MightPulse.Keys.IApiKeyTester, Kingshot_Utils.MightPulse.Keys.ApiKeyTester>();
 builder.Services.AddScoped<Kingshot_Utils.Features.Admin.AdminStatusService>();
 builder.Services.AddScoped<Kingshot_Utils.Features.Players.PlayerService>();
 builder.Services.AddScoped<Kingshot_Utils.Features.Alliances.AllianceService>();
@@ -70,7 +149,16 @@ var app = builder.Build();
 AdminPasswordGuard.Check(app.Configuration["Admin:InitialPassword"], app.Environment.IsDevelopment(),
     app.Services.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(AdminPasswordGuard)));
 
+// Fail fast, before migrations: no master key (any environment) means no way to read or write stored secrets.
+_ = app.Services.GetRequiredService<Kingshot_Utils.Secrets.MasterKey>();
+
 await app.Services.GetRequiredService<MigrationRunner>().ApplyPendingAsync(app.Lifetime.ApplicationStopping);
+await app.Services.GetRequiredService<Kingshot_Utils.MightPulse.Keys.ApiKeyImporter>().ImportIfEmptyAsync(app.Lifetime.ApplicationStopping);
+await app.Services.GetRequiredService<Kingshot_Utils.MightPulse.Keys.ApiKeyPool>().ReloadAsync(app.Lifetime.ApplicationStopping);
+var providerStore = app.Services.GetRequiredService<AuthProviderStore>();
+await providerStore.ImportFromConfigurationAsync(app.Lifetime.ApplicationStopping);
+await providerStore.LoadAsync(app.Lifetime.ApplicationStopping); // the sync reads (GetAll, IsEnabled, GetCredentials) need the cache filled before the first request
+_ = app.Services.GetRequiredService<ProviderOptionsSetup>(); // subscribes to store changes so saved credentials reach the handlers
 
 // Configure the HTTP request pipeline.
 // First, so everything after (HSTS, HTTPS redirect, rate limiter, login throttle) sees the real client IP and scheme.
@@ -95,7 +183,21 @@ app.Use((context, next) =>
 app.UseMiddleware<SiteRequestLocalizationMiddleware>();
 app.UseRouting();
 
+app.UseMiddleware<ProviderCallbackGuard>(); // a disabled provider's callback path is a 404, before its handler can answer
 app.UseAuthentication();
+// The break-glass Admin cookie counts as an owner everywhere (layout, CurrentVisitor), not only on pages that name its scheme.
+app.Use(async (context, next) =>
+{
+    if (!context.User.IsInRole(Roles.Owner) && context.Request.Cookies.ContainsKey(AdminAuth.CookieName)
+        && await context.AuthenticateAsync(AdminAuth.Scheme) is { Succeeded: true, Principal: { } admin })
+    {
+        var merged = new System.Security.Claims.ClaimsPrincipal(context.User.Identities.Where(i => i.IsAuthenticated));
+        merged.AddIdentities(admin.Identities);
+        context.User = merged;
+    }
+
+    await next();
+});
 app.UseAuthorization();
 app.UseRateLimiter();
 

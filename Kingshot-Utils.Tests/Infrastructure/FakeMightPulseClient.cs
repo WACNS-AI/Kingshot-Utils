@@ -81,12 +81,16 @@ public sealed class FakeMightPulseClient : IMightPulseClient
     public int TotalCalls => Player.Calls + PlayersBatch.Calls + Alliance.Calls + Kingdoms.Calls + Kingdom.Calls +
                              Ranks.Calls + Events.Calls + Kvk.Calls + KvkScores.Calls + KvkMatchups.Calls + Usage.Calls;
 
-    public Task<MightPulseResult<PlayerDto>> GetPlayerAsync(string id, PlayerIncludes include = PlayerIncludes.Base,
+    /// <summary>When set, GetPlayerAsync waits for it after counting the call, so a test can hold several calls in flight.</summary>
+    public Task? PlayerGate { get; set; }
+
+    public async Task<MightPulseResult<PlayerDto>> GetPlayerAsync(string id, PlayerIncludes include = PlayerIncludes.Base,
         PlayerIdType idType = PlayerIdType.GovernorId, CallPriority priority = CallPriority.Interactive, CancellationToken ct = default)
     {
         LastPlayerRequest = (id, include);
         var r = Player.Next(priority);
-        return Task.FromResult(Players.TryGetValue(id, out var byId) ? byId : r);
+        if (PlayerGate is { } gate) await gate;
+        return Players.TryGetValue(id, out var byId) ? byId : r;
     }
 
     public Task<MightPulseResult<PlayersBatchDto>> GetPlayersAsync(IReadOnlyList<string> ids, PlayerIncludes include = PlayerIncludes.Base,

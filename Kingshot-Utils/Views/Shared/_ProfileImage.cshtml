@@ -1,0 +1,13 @@
+@* The 72px profile picture of a player, alliance or kingdom. Model: (image URL, CSS classes, whether the enlarged view is allowed).
+   Allowed: the picture links to the original image (tap to enlarge). Not allowed: the same thumbnail, with no link. *@
+@model (string Url, string Css, bool Full)
+@if (Model.Full)
+{
+    <a class="profile-avatar-link" href="@Model.Url" target="_blank" rel="noopener noreferrer" data-full-image aria-label="@L["Image.ViewFull"]">
+        <img class="@Model.Css" src="@Model.Url" width="72" height="72" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+    </a>
+}
+else
+{
+    <img class="@Model.Css" src="@Model.Url" width="72" height="72" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+}

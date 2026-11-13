@@ -1,6 +1,9 @@
 using System.Net;
+using Kingshot_Utils.Data;
 using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.MightPulse.Storage;
 using Kingshot_Utils.MightPulse.Dtos;
+using Kingshot_Utils.MightPulse.Keys;
 using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.Infrastructure;
 using Microsoft.Extensions.Configuration;
@@ -10,90 +13,439 @@ using Microsoft.Extensions.Time.Testing;
 
 namespace Kingshot_Utils.Tests.MightPulse;
 
-public class ResilientMightPulseClientTests
+public class ResilientMightPulseClientTests : IClassFixture<SiteFactory>
 {
     private sealed class FakeSettings : ISiteSettingsService
     {
         public SiteSettings Current { get; set; } = new();
-        public Task<SiteSettings> GetAsync(CancellationToken ct = default) => Task.FromResult(Current);
+        public Action? OnGet { get; set; }
+        public Task<SiteSettings> GetAsync(CancellationToken ct = default) { OnGet?.Invoke(); return Task.FromResult(Current); }
         public Task SaveAsync(SiteSettings settings, CancellationToken ct = default) { Current = settings; return Task.CompletedTask; }
     }
 
     private readonly FakeTimeProvider _time = new(new DateTimeOffset(2026, 11, 12, 10, 0, 0, TimeSpan.Zero));
     private readonly FakeMightPulseClient _inner = new();
     private readonly FakeSettings _settings = new();
-    private readonly QuotaGovernor _governor;
-    private readonly CircuitBreaker _breaker;
+    private readonly FakeApiKeyStore _store = new FakeApiKeyStore().Add(1);
+    private readonly FakeMightPulseClientFactory _factory;
+    private readonly ApiKeyPool _pool;
     private readonly MightPulseCache _cache;
+    private readonly IMySqlDb _db;
+    private readonly StoredResourceStore _stored;
     private readonly ResilientMightPulseClient _client;
 
-    public ResilientMightPulseClientTests()
+    private QuotaGovernor Gov => _pool.LeaseOf(1)!.Governor;
+    private CircuitBreaker Brk => _pool.LeaseOf(1)!.Breaker;
+
+    public ResilientMightPulseClientTests(SiteFactory site)
     {
-        _governor = new QuotaGovernor(_time);
-        _breaker = new CircuitBreaker(_time);
+        _db = site.Services.GetRequiredService<IMySqlDb>();
+        _db.ExecuteAsync("DELETE FROM stored_resources").GetAwaiter().GetResult();
+        _stored = new StoredResourceStore(_db);
+        _factory = new FakeMightPulseClientFactory(_inner);
+        _pool = new ApiKeyPool(_store, _time);
+        _pool.ReloadAsync().GetAwaiter().GetResult();
         _cache = new MightPulseCache(_time);
-        _client = new ResilientMightPulseClient(_inner, _cache, _governor, _breaker, _settings);
+        _client = new ResilientMightPulseClient(_factory, _pool, _cache, _stored, _settings, _time);
     }
 
     private static MightPulseResult<PlayerDto> Ok() => new(MightPulseStatus.Ok, new PlayerDto());
 
+    private ResilientMightPulseClient NewInstance(MightPulseCache? cache = null) =>
+        new(_factory, _pool, cache ?? new MightPulseCache(_time), _stored, _settings, _time);
+
+    private static string PlayerKey(string id) => new PlayerResource(id, PlayerIdType.GovernorId).Key;
+
     [Fact]
-    public async Task Second_call_within_ttl_hits_cache()
+    public async Task Cold_call_fetches_and_stores_in_db()
+    {
+        _inner.Player.Result = new(MightPulseStatus.Ok, new PlayerDto(), AgeSeconds: 120);
+        var r = await _client.GetPlayerAsync("1");
+
+        Assert.True(r.IsOk);
+        Assert.Equal(1, _inner.Player.Calls);
+        var copy = await _stored.GetAsync(PlayerKey("1"));
+        Assert.NotNull(copy);
+        Assert.Equal(MightPulseStatus.Ok, copy!.Status);
+        Assert.Equal(_time.GetUtcNow(), copy.FetchedUtc);
+        Assert.Equal(120, copy.DataAgeSeconds);
+        Assert.Equal(1, copy.ApiKeyId);
+        Assert.Null(copy.RefreshedByUserId);
+        Assert.Equal(1, await _db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM stored_resources"));
+    }
+
+    [Fact]
+    public async Task Second_call_hits_memory_without_api_call_or_db_read()
     {
         _inner.Player.Result = Ok();
-        var a = await _client.GetPlayerAsync("1");
+        await _client.GetPlayerAsync("1");
+        await _db.ExecuteAsync("DELETE FROM stored_resources"); // memory alone must answer
         _time.Advance(TimeSpan.FromMinutes(9));
         var b = await _client.GetPlayerAsync("1");
         Assert.Equal(1, _inner.Player.Calls);
-        Assert.True(a.IsOk);
         Assert.True(b.IsOk);
         Assert.False(b.IsStale);
     }
 
     [Fact]
-    public async Task Different_arguments_use_different_cache_keys()
+    public async Task Stored_copy_served_after_restart_without_api_call()
+    {
+        _inner.Player.Result = new(MightPulseStatus.Ok, new PlayerDto(), AgeSeconds: 30);
+        await _client.GetPlayerAsync("1");
+        _time.Advance(TimeSpan.FromHours(2));
+
+        var restarted = NewInstance(); // new cache instance, same store
+        var r = await restarted.GetPlayerAsync("1");
+
+        Assert.True(r.IsOk);
+        Assert.False(r.IsStale);
+        Assert.Equal(1, _inner.Player.Calls);
+        Assert.Equal(2 * 3600 + 30, r.AgeSeconds);
+    }
+
+    [Fact]
+    public async Task Stored_copy_served_regardless_of_age_when_auto_refresh_disabled()
+    {
+        _settings.Current = new SiteSettings { AutoRefreshAgeHours = 0 };
+        _inner.Player.Result = Ok();
+        await _client.GetPlayerAsync("1");
+        _time.Advance(TimeSpan.FromDays(60));
+
+        var r = await NewInstance().GetPlayerAsync("1");
+
+        Assert.True(r.IsOk);
+        Assert.Equal(1, _inner.Player.Calls);
+        Assert.Equal(60 * 24 * 3600, r.AgeSeconds);
+    }
+
+    [Fact]
+    public async Task Memory_expiry_falls_back_to_the_stored_copy_not_the_api()
+    {
+        _inner.Player.Result = Ok();
+        await _client.GetPlayerAsync("1");
+        _time.Advance(TimeSpan.FromHours(25)); // past the memory retention
+        var r = await _client.GetPlayerAsync("1");
+        Assert.True(r.IsOk);
+        Assert.Equal(1, _inner.Player.Calls);
+    }
+
+    [Fact]
+    public async Task Different_ids_and_id_types_are_different_resources()
     {
         _inner.Player.Result = Ok();
         await _client.GetPlayerAsync("1");
         await _client.GetPlayerAsync("2");
-        await _client.GetPlayerAsync("1", PlayerIncludes.All);
+        await _client.GetPlayerAsync("1", idType: PlayerIdType.Uid);
         Assert.Equal(3, _inner.Player.Calls);
     }
 
     [Fact]
-    public async Task Expired_ttl_refetches()
+    public async Task Player_lookup_with_any_include_fetches_all_includes_once()
     {
         _inner.Player.Result = Ok();
-        await _client.GetPlayerAsync("1");
-        _time.Advance(TimeSpan.FromMinutes(11));
-        await _client.GetPlayerAsync("1");
-        Assert.Equal(2, _inner.Player.Calls);
+        await _client.GetPlayerAsync("1", PlayerIncludes.Base);
+        await _client.GetPlayerAsync("1", PlayerIncludes.Heroes);
+        await _client.GetPlayerAsync("1", PlayerIncludes.All);
+        Assert.Equal(1, _inner.Player.Calls);
+        Assert.Equal(PlayerIncludes.All, _inner.LastPlayerRequest!.Value.Include);
     }
 
     [Fact]
-    public async Task Unavailable_returns_stale_copy_flagged_IsStale()
+    public async Task Resources_fetch_the_widest_form_and_batches_share_one_key_per_id_set()
     {
+        _inner.Alliance.Result = new(MightPulseStatus.Ok, new AllianceDto());
+        _inner.Kingdom.Result = new(MightPulseStatus.Ok, new KingdomDetailDto());
+        _inner.Ranks.Result = new(MightPulseStatus.Ok, new RanksDto());
+        _inner.PlayersBatch.Result = new(MightPulseStatus.Ok, new PlayersBatchDto());
+
+        await _client.GetAllianceAsync(5, "AbC", AllianceIncludes.Info);
+        await _client.GetAllianceAsync(5, "AbC");
+        await _client.GetKingdomAsync(5);
+        await _client.GetKingdomAsync(5, includeBoards: true);
+        await _client.GetRanksAsync(5, "kills", 10);
+        await _client.GetRanksAsync(5, "kills", 100);
+        await _client.GetPlayersAsync(["3", "1", "2"], PlayerIncludes.Base);
+        await _client.GetPlayersAsync(["1", "2", "3"], PlayerIncludes.All);
+
+        Assert.Equal(1, _inner.Alliance.Calls);
+        Assert.Equal(AllianceIncludes.Info | AllianceIncludes.Roster, _inner.AllianceRequests.Single().Include);
+        Assert.Equal(1, _inner.Kingdom.Calls);
+        Assert.True(_inner.KingdomRequests.Single().IncludeBoards);
+        Assert.Equal(1, _inner.Ranks.Calls);
+        Assert.Equal(100, _inner.RanksRequests.Single().Limit);
+        Assert.Equal(1, _inner.PlayersBatch.Calls);
+        Assert.Equal(PlayerIncludes.All, _inner.LastBatchRequest!.Value.Include);
+    }
+
+    [Fact]
+    public async Task Result_carries_resource_key_and_data_time()
+    {
+        _inner.Player.Result = new(MightPulseStatus.Ok, new PlayerDto(), AgeSeconds: 120);
+        var fetched = await _client.GetPlayerAsync("1");
+        var expected = _time.GetUtcNow().AddSeconds(-120);
+        Assert.Equal(PlayerKey("1"), fetched.ResourceKey);
+        Assert.Equal(expected, fetched.DataTime);
+        Assert.Equal(120, fetched.AgeSeconds);
+
+        _time.Advance(TimeSpan.FromSeconds(60));
+        var fromMemory = await _client.GetPlayerAsync("1");
+        Assert.Equal(expected, fromMemory.DataTime);
+        Assert.Equal(180, fromMemory.AgeSeconds);
+
+        var fromStore = await NewInstance().GetPlayerAsync("1");
+        Assert.Equal(PlayerKey("1"), fromStore.ResourceKey);
+        Assert.Equal(expected, fromStore.DataTime);
+        Assert.Equal(180, fromStore.AgeSeconds);
+    }
+
+    [Fact]
+    public async Task Every_resource_kind_is_stored_and_served_without_a_second_call()
+    {
+        _inner.Kingdom.Result = new(MightPulseStatus.Ok, new KingdomDetailDto());
+        _inner.Kingdoms.Result = new(MightPulseStatus.Ok, new KingdomPage());
+        _inner.KvkScores.Result = new(MightPulseStatus.Ok, new KvkScoresDto());
+        _inner.Events.Result = new(MightPulseStatus.Ok, new KingdomEventsDto());
+        _inner.Kvk.Result = new(MightPulseStatus.Ok, new KvkDto());
+        _inner.KvkMatchups.Result = new(MightPulseStatus.Ok, new KvkMatchupsDto());
+        for (var i = 0; i < 2; i++)
+        {
+            await _client.GetKingdomAsync(1);
+            await _client.GetKingdomsAsync(2, 24);
+            await _client.GetKvkScoresAsync(1);
+            await _client.GetEventsAsync(1);
+            await _client.GetKvkAsync(1);
+            await _client.GetKvkMatchupsAsync();
+            _time.Advance(TimeSpan.FromDays(1));
+        }
+
+        Assert.Equal(6, _inner.Kingdom.Calls + _inner.Kingdoms.Calls + _inner.KvkScores.Calls + _inner.Events.Calls + _inner.Kvk.Calls + _inner.KvkMatchups.Calls);
+        var keys = (await _stored.SearchAsync(null, 50)).Select(c => c.Key).Order().ToList();
+        Assert.Equal(["events:1", "kingdom:1", "kingdoms:2:24", "kvk:1", "kvkmatchups", "kvkscores:1"], keys);
+    }
+
+    [Fact]
+    public async Task A_batch_of_50_ids_is_stored_and_served_after_restart()
+    {
+        var ids = Enumerable.Range(0, 50).Select(i => (100_000_000_000L + i).ToString()).ToList();
+        _inner.PlayersBatch.Result = new(MightPulseStatus.Ok, new PlayersBatchDto());
+        await _client.GetPlayersAsync(ids);
+        Assert.Equal(1, (await _stored.StatsAsync()).Count);
+        Assert.True((await NewInstance().GetPlayersAsync(ids)).IsOk);
+        Assert.Equal(1, _inner.PlayersBatch.Calls);
+    }
+
+    private sealed class ThrowingDb : IMySqlDb
+    {
+        public Task<int> ExecuteAsync(string sql, object? param = null, CancellationToken ct = default) => throw new InvalidOperationException("db down");
+        public Task<T?> ExecuteScalarAsync<T>(string sql, object? param = null, CancellationToken ct = default) => throw new InvalidOperationException("db down");
+        public Task<IReadOnlyList<T>> QueryAsync<T>(string sql, object? param = null, bool readOnly = false, CancellationToken ct = default) => throw new InvalidOperationException("db down");
+        public Task<T?> QuerySingleOrDefaultAsync<T>(string sql, object? param = null, bool readOnly = false, CancellationToken ct = default) => throw new InvalidOperationException("db down");
+        public Task InTransactionAsync(Func<MySqlConnector.MySqlConnection, MySqlConnector.MySqlTransaction, Task> work, CancellationToken ct = default) => throw new InvalidOperationException("db down");
+        public Task<MySqlConnector.MySqlConnection> OpenAsync(bool readOnly = false, CancellationToken ct = default) => throw new InvalidOperationException("db down");
+    }
+
+    [Fact]
+    public async Task Database_failure_does_not_break_the_live_path()
+    {
+        var client = new ResilientMightPulseClient(_factory, _pool, new MightPulseCache(_time), new StoredResourceStore(new ThrowingDb()), _settings, _time);
         _inner.Player.Result = Ok();
-        await _client.GetPlayerAsync("1");
-        _time.Advance(TimeSpan.FromMinutes(11));
-        _inner.Player.Result = new(MightPulseStatus.Unavailable);
-        var r = await _client.GetPlayerAsync("1");
+        var a = await client.GetPlayerAsync("1");
+        var b = await client.GetPlayerAsync("1"); // memory still serves it
+        Assert.True(a.IsOk && b.IsOk);
+        Assert.Equal(1, _inner.Player.Calls);
+    }
+
+    private sealed class CancelOnLeaseFactory(IMightPulseClientFactory inner, CancellationTokenSource cts) : IMightPulseClientFactory
+    {
+        public IMightPulseClient ForLease(ApiKeyLease lease, bool forceFresh) { cts.Cancel(); return inner.ForLease(lease, forceFresh); }
+    }
+
+    [Fact]
+    public async Task A_cancelled_caller_does_not_throw_away_a_paid_result()
+    {
+        using var cts = new CancellationTokenSource();
+        var client = new ResilientMightPulseClient(new CancelOnLeaseFactory(_factory, cts), _pool, _cache, _stored, _settings, _time);
+        _inner.Player.Result = Ok();
+        var r = await client.GetPlayerAsync("1", ct: cts.Token);
         Assert.True(r.IsOk);
-        Assert.True(r.IsStale);
-        Assert.Equal(11 * 60, r.AgeSeconds);
+        Assert.NotNull(await _stored.GetAsync(PlayerKey("1")));
+    }
+
+    [Fact]
+    public async Task Alliance_tags_differing_only_in_case_are_separate_resources()
+    {
+        _inner.Alliance.Result = new(MightPulseStatus.Ok, new AllianceDto { Tag = "AbC" });
+        await _client.GetAllianceAsync(5, "AbC");
+        _inner.Alliance.Result = new(MightPulseStatus.Ok, new AllianceDto { Tag = "abc" });
+        await _client.GetAllianceAsync(5, "abc");
+        var again = await NewInstance().GetAllianceAsync(5, "AbC");
+        Assert.Equal("AbC", again.Value!.Tag);
+        Assert.Equal(2, _inner.Alliance.Calls);
+    }
+
+    [Fact]
+    public async Task Stored_copy_is_flagged_stale_only_when_a_live_call_cannot_be_made()
+    {
+        _inner.Player.Result = Ok();
+        await _client.GetPlayerAsync("1");
+        Assert.False((await _client.GetPlayerAsync("1")).IsStale);
+        Assert.False((await NewInstance().GetPlayerAsync("1")).IsStale);
+
+        _settings.Current = new SiteSettings { CachedOnlyMode = true };
+        Assert.True((await _client.GetPlayerAsync("1")).IsStale); // memory
+        Assert.True((await NewInstance().GetPlayerAsync("1")).IsStale); // store
+        _settings.Current = new SiteSettings();
+
+        Gov.Block(TimeSpan.FromMinutes(5)); // no key available
+        Assert.True((await _client.GetPlayerAsync("1")).IsStale);
+        _time.Advance(TimeSpan.FromMinutes(6));
+        Assert.False((await _client.GetPlayerAsync("1")).IsStale);
+
+        _inner.Player.Result = new(MightPulseStatus.Unavailable);
+        for (var i = 0; i < 5; i++) await _client.GetPlayerAsync("x" + i);
+        Assert.True(Brk.IsOpen); // circuit open
+        Assert.True((await _client.GetPlayerAsync("1")).IsStale);
+    }
+
+    [Fact]
+    public async Task NotFound_remembered_for_5_minutes_not_stored()
+    {
+        _inner.KvkScores.Result = new(MightPulseStatus.NotFound, ErrorCode: "scores_unavailable");
+        var a = await _client.GetKvkScoresAsync(7);
+        _time.Advance(TimeSpan.FromMinutes(4));
+        var b = await _client.GetKvkScoresAsync(7);
+        Assert.Equal(MightPulseStatus.NotFound, a.Status);
+        Assert.Equal(MightPulseStatus.NotFound, b.Status);
+        Assert.Equal(1, _inner.KvkScores.Calls);
+        Assert.Equal(0, (await _stored.StatsAsync()).Count);
+
+        _time.Advance(TimeSpan.FromMinutes(1) + TimeSpan.FromSeconds(1));
+        await _client.GetKvkScoresAsync(7);
+        Assert.Equal(2, _inner.KvkScores.Calls);
+        Assert.Equal(0, (await _stored.StatsAsync()).Count);
+    }
+
+    [Fact]
+    public async Task Refresh_bypasses_stored_copy_and_sends_force_fresh()
+    {
+        _inner.Player.Result = new(MightPulseStatus.Ok, new PlayerDto { GovernorId = 1 }, AgeSeconds: 600);
+        await _client.GetPlayerAsync("1");
+        Assert.All(_factory.Requests, x => Assert.False(x.ForceFresh));
+        _time.Advance(TimeSpan.FromHours(1));
+        _inner.Player.Result = new(MightPulseStatus.Ok, new PlayerDto { GovernorId = 2 }, AgeSeconds: 0);
+
+        var r = await _client.RefreshAsync(new PlayerResource("1", PlayerIdType.GovernorId), CallPriority.Interactive, 42, default);
+
+        Assert.Equal(MightPulseStatus.Ok, r.Status);
+        Assert.Equal(2, _inner.Player.Calls);
+        Assert.True(_factory.Requests.Last().ForceFresh);
+        Assert.Equal(PlayerKey("1"), r.ResourceKey);
+        var copy = await _stored.GetAsync(PlayerKey("1"));
+        Assert.Equal(_time.GetUtcNow(), copy!.FetchedUtc);
+        Assert.Equal(42L, copy.RefreshedByUserId);
+        Assert.Equal(1, copy.ApiKeyId);
+        Assert.Equal(0, copy.DataAgeSeconds);
+        var after = await _client.GetPlayerAsync("1"); // memory was replaced too
+        Assert.Equal(2L, after.Value!.GovernorId);
         Assert.Equal(2, _inner.Player.Calls);
     }
 
     [Fact]
-    public async Task Stale_copy_expires_after_24_hours()
+    public async Task Failed_refresh_keeps_previous_copy()
+    {
+        _inner.Player.Result = new(MightPulseStatus.Ok, new PlayerDto { GovernorId = 1 });
+        await _client.GetPlayerAsync("1");
+        var before = await _stored.GetAsync(PlayerKey("1"));
+        _time.Advance(TimeSpan.FromHours(1));
+
+        foreach (var failure in new[] { MightPulseStatus.Unavailable, MightPulseStatus.NotFound, MightPulseStatus.LookupFailed })
+        {
+            _inner.Player.Result = new(failure);
+            var r = await _client.RefreshAsync(new PlayerResource("1", PlayerIdType.GovernorId), CallPriority.Interactive, 7, default);
+            Assert.Equal(failure, r.Status);
+        }
+
+        var after = await _stored.GetAsync(PlayerKey("1"));
+        Assert.Equal(before!.Json, after!.Json);
+        Assert.Equal(before.FetchedUtc, after.FetchedUtc);
+        Assert.Null(after.RefreshedByUserId);
+        var served = await _client.GetPlayerAsync("1");
+        Assert.True(served.IsOk);
+        Assert.Equal(1L, served.Value!.GovernorId);
+        Assert.Equal(3600, served.AgeSeconds);
+    }
+
+    [Fact]
+    public async Task Refresh_with_no_usable_key_reports_it_and_keeps_the_copy()
     {
         _inner.Player.Result = Ok();
         await _client.GetPlayerAsync("1");
-        _time.Advance(TimeSpan.FromHours(25));
-        _inner.Player.Result = new(MightPulseStatus.Unavailable);
-        var r = await _client.GetPlayerAsync("1");
-        Assert.Equal(MightPulseStatus.Unavailable, r.Status);
+        Gov.Block(TimeSpan.FromMinutes(5));
+        var r = await _client.RefreshAsync(new PlayerResource("1", PlayerIdType.GovernorId), CallPriority.Interactive, null, default);
+        Assert.Equal(MightPulseStatus.QuotaExhausted, r.Status);
+        Assert.Equal("no_key", r.ErrorCode);
+        Assert.Equal(1, _inner.Player.Calls);
+        Assert.NotNull(await _stored.GetAsync(PlayerKey("1")));
     }
+
+    [Fact]
+    public async Task Refresh_dispatches_every_resource_kind()
+    {
+        _inner.Alliance.Result = new(MightPulseStatus.Ok, new AllianceDto());
+        _inner.Kingdom.Result = new(MightPulseStatus.Ok, new KingdomDetailDto());
+        _inner.Ranks.Result = new(MightPulseStatus.Ok, new RanksDto());
+        _inner.PlayersBatch.Result = new(MightPulseStatus.Ok, new PlayersBatchDto());
+        _inner.Kingdoms.Result = new(MightPulseStatus.Ok, new KingdomPage());
+        _inner.KvkScores.Result = new(MightPulseStatus.Ok, new KvkScoresDto());
+        _inner.Events.Result = new(MightPulseStatus.Ok, new KingdomEventsDto());
+        _inner.Kvk.Result = new(MightPulseStatus.Ok, new KvkDto());
+        _inner.KvkMatchups.Result = new(MightPulseStatus.Ok, new KvkMatchupsDto());
+
+        MightPulseResource[] all =
+        [
+            new AllianceResource(5, "AbC"), new KingdomResource(5), new RanksResource(5, "kills"),
+            new PlayersBatchResource(["1", "2"]), new KingdomsPageResource(1, 24), new KvkScoresResource(5),
+            new EventsResource(5), new KvkResource(5), new KvkMatchupsResource(),
+        ];
+        foreach (var res in all)
+        {
+            var r = await _client.RefreshAsync(res, CallPriority.Background, 1, default);
+            Assert.Equal(MightPulseStatus.Ok, r.Status);
+            Assert.Equal(res.Key, r.ResourceKey);
+        }
+
+        Assert.Equal(all.Length, _factory.Requests.Count);
+        Assert.All(_factory.Requests, x => Assert.True(x.ForceFresh));
+        Assert.Equal(all.Length, (await _stored.StatsAsync()).Count);
+    }
+
+    [Fact]
+    public async Task A_429_with_retry_after_zero_does_not_retry_the_same_key_within_the_call()
+    {
+        _inner.Player.Result = new(MightPulseStatus.QuotaExhausted, RetryAfter: TimeSpan.Zero);
+        var r = await _client.GetPlayerAsync("1");
+        Assert.Equal(MightPulseStatus.QuotaExhausted, r.Status);
+        Assert.Equal(1, _inner.Player.Calls);
+    }
+
+    [Fact]
+    public async Task A_follow_up_for_the_same_resource_sticks_to_the_same_key()
+    {
+        _store.Add(2);
+        await _pool.ReloadAsync();
+        Pool(1).Observe(new RateLimitSnapshot(null, null, null, 10000, 100, null));
+        Pool(2).Observe(new RateLimitSnapshot(null, null, null, 10000, 900, null));
+        _inner.Player.Result = Ok();
+
+        await _client.GetPlayerAsync("1", PlayerIncludes.Base);
+        Pool(1).Observe(new RateLimitSnapshot(null, null, null, 10000, 9000, null)); // would win on quota alone
+        _time.Advance(TimeSpan.FromMinutes(5));
+        await _client.RefreshAsync(new PlayerResource("1", PlayerIdType.GovernorId), CallPriority.Interactive, null, default);
+
+        Assert.Equal([2, 2], _factory.Requests.Select(x => x.KeyId));
+    }
+
+    private QuotaGovernor Pool(int keyId) => _pool.LeaseOf(keyId)!.Governor;
 
     [Fact]
     public async Task Cached_only_mode_never_calls_inner()
@@ -102,41 +454,49 @@ public class ResilientMightPulseClientTests
         _settings.Current = new SiteSettings { CachedOnlyMode = true };
         var none = await _client.GetPlayerAsync("1");
         Assert.Equal(MightPulseStatus.QuotaExhausted, none.Status);
+        Assert.Equal("cached_only", none.ErrorCode);
         Assert.Equal(0, _inner.Player.Calls);
 
         _settings.Current = new SiteSettings();
         await _client.GetPlayerAsync("1");
         _time.Advance(TimeSpan.FromMinutes(20));
         _settings.Current = new SiteSettings { CachedOnlyMode = true };
-        var stale = await _client.GetPlayerAsync("1");
-        Assert.True(stale.IsOk && stale.IsStale);
+        var stored = await NewInstance().GetPlayerAsync("1");
+        Assert.True(stored.IsOk);
+        Assert.True(stored.IsStale);
+        Assert.Equal(1, _inner.Player.Calls);
+
+        var refresh = await _client.RefreshAsync(new PlayerResource("1", PlayerIdType.GovernorId), CallPriority.Interactive, null, default);
+        Assert.Equal("cached_only", refresh.ErrorCode);
         Assert.Equal(1, _inner.Player.Calls);
     }
 
     [Fact]
     public async Task Quota_exhausted_with_no_stale_returns_QuotaExhausted()
     {
-        _governor.Block(TimeSpan.FromMinutes(5));
+        Gov.Block(TimeSpan.FromMinutes(5));
         var r = await _client.GetPlayerAsync("1");
         Assert.Equal(MightPulseStatus.QuotaExhausted, r.Status);
         Assert.Equal(0, _inner.Player.Calls);
     }
 
     [Fact]
-    public async Task Inner_429_blocks_governor_for_RetryAfter_and_returns_stale()
+    public async Task Inner_429_blocks_governor_for_RetryAfter_and_keeps_the_stored_copy()
     {
+        var res = new PlayerResource("1", PlayerIdType.GovernorId);
         _inner.Player.Result = Ok();
         await _client.GetPlayerAsync("1");
         _time.Advance(TimeSpan.FromMinutes(11));
         _inner.Player.Result = new(MightPulseStatus.QuotaExhausted, RetryAfter: TimeSpan.FromSeconds(90));
-        var r = await _client.GetPlayerAsync("1");
-        Assert.True(r.IsOk && r.IsStale);
+        var failed = await _client.RefreshAsync(res, CallPriority.Interactive, null, default);
+        Assert.Equal(MightPulseStatus.QuotaExhausted, failed.Status);
+        Assert.True((await _client.GetPlayerAsync("1")).IsOk);
 
         // Blocked: no further inner calls until RetryAfter elapses.
-        await _client.GetPlayerAsync("1");
+        await _client.RefreshAsync(res, CallPriority.Interactive, null, default);
         Assert.Equal(2, _inner.Player.Calls);
         _time.Advance(TimeSpan.FromSeconds(91));
-        await _client.GetPlayerAsync("1");
+        await _client.RefreshAsync(res, CallPriority.Interactive, null, default);
         Assert.Equal(3, _inner.Player.Calls);
     }
 
@@ -157,7 +517,7 @@ public class ResilientMightPulseClientTests
     [Fact]
     public async Task Background_calls_respect_the_interactive_reserve()
     {
-        _governor.Observe(new RateLimitSnapshot(120, 100, null, 10000, 2000, null));
+        Gov.Observe(new RateLimitSnapshot(120, 100, null, 10000, 2000, null));
         var bg = await _client.GetPlayerAsync("1", priority: CallPriority.Background);
         Assert.Equal(MightPulseStatus.QuotaExhausted, bg.Status);
         Assert.Equal(0, _inner.Player.Calls);
@@ -184,22 +544,22 @@ public class ResilientMightPulseClientTests
         _time.Advance(TimeSpan.FromMinutes(3));
         _inner.Player.Result = Ok();
         Assert.True((await _client.GetPlayerAsync("2")).IsOk);
-        Assert.False(_breaker.IsOpen);
+        Assert.False(Brk.IsOpen);
         Assert.True((await _client.GetPlayerAsync("3")).IsOk);
         Assert.Equal(7, _inner.Player.Calls);
     }
 
     [Fact]
-    public async Task Open_breaker_returns_stale_when_available()
+    public async Task Open_breaker_still_serves_the_stored_copy()
     {
         _inner.Player.Result = Ok();
         await _client.GetPlayerAsync("9");
-        _time.Advance(TimeSpan.FromMinutes(11));
         _inner.Player.Result = new(MightPulseStatus.Unavailable);
-        for (var i = 0; i < 4; i++) await _client.GetPlayerAsync("1");
-        await _client.GetPlayerAsync("1"); // 5th failure opens the breaker
-        var r = await _client.GetPlayerAsync("9");
-        Assert.True(r.IsOk && r.IsStale);
+        for (var i = 0; i < 5; i++) await _client.GetPlayerAsync("1"); // the 5th failure opens the breaker
+        Assert.True(Brk.IsOpen);
+        var r = await NewInstance().GetPlayerAsync("9");
+        Assert.True(r.IsOk);
+        Assert.Equal(6, _inner.Player.Calls);
     }
 
     [Fact]
@@ -216,23 +576,7 @@ public class ResilientMightPulseClientTests
         // The NotFound reset the failure streak, so one more failure does not open it.
         _inner.Player.Result = new(MightPulseStatus.Unavailable);
         await _client.GetPlayerAsync("1");
-        Assert.False(_breaker.IsOpen);
-    }
-
-    [Fact]
-    public async Task NotFound_is_negatively_cached_for_five_minutes()
-    {
-        _inner.KvkScores.Result = new(MightPulseStatus.NotFound, ErrorCode: "scores_unavailable");
-        var a = await _client.GetKvkScoresAsync(7);
-        _time.Advance(TimeSpan.FromMinutes(4));
-        var b = await _client.GetKvkScoresAsync(7);
-        Assert.Equal(MightPulseStatus.NotFound, a.Status);
-        Assert.Equal(MightPulseStatus.NotFound, b.Status);
-        Assert.Equal(1, _inner.KvkScores.Calls);
-
-        _time.Advance(TimeSpan.FromMinutes(1) + TimeSpan.FromSeconds(1));
-        await _client.GetKvkScoresAsync(7);
-        Assert.Equal(2, _inner.KvkScores.Calls);
+        Assert.False(Brk.IsOpen);
     }
 
     [Fact]
@@ -262,7 +606,7 @@ public class ResilientMightPulseClientTests
             var r = await sp.GetRequiredService<IMightPulseClient>().GetKvkScoresAsync(100 + i);
             Assert.Equal(MightPulseStatus.NotFound, r.Status);
         }
-        Assert.False(sp.GetRequiredService<CircuitBreaker>().IsOpen);
+        Assert.False(Assert.Single(sp.GetRequiredService<ApiKeyPool>().Snapshot()).BreakerOpen);
     }
 
     [Fact]
@@ -285,37 +629,6 @@ public class ResilientMightPulseClientTests
     }
 
     [Fact]
-    public async Task Ttls_per_data_kind()
-    {
-        _inner.Kingdom.Result = new(MightPulseStatus.Ok, new KingdomDetailDto());
-        _inner.Kingdoms.Result = new(MightPulseStatus.Ok, new KingdomPage());
-        _inner.KvkScores.Result = new(MightPulseStatus.Ok, new KvkScoresDto());
-        _inner.Events.Result = new(MightPulseStatus.Ok, new KingdomEventsDto());
-        await _client.GetKingdomAsync(1);
-        await _client.GetKingdomsAsync();
-        await _client.GetKvkScoresAsync(1);
-        await _client.GetEventsAsync(1);
-
-        _time.Advance(TimeSpan.FromMinutes(6));
-        await _client.GetKingdomAsync(1);       // 30 min: cached
-        await _client.GetKingdomsAsync();       // 6 h: cached
-        await _client.GetKvkScoresAsync(1);     // 5 min: refetched
-        await _client.GetEventsAsync(1);        // 1 h: cached
-        Assert.Equal(1, _inner.Kingdom.Calls);
-        Assert.Equal(1, _inner.Kingdoms.Calls);
-        Assert.Equal(2, _inner.KvkScores.Calls);
-        Assert.Equal(1, _inner.Events.Calls);
-
-        _time.Advance(TimeSpan.FromMinutes(60));
-        await _client.GetKingdomAsync(1);
-        await _client.GetEventsAsync(1);
-        await _client.GetKingdomsAsync();
-        Assert.Equal(2, _inner.Kingdom.Calls);
-        Assert.Equal(2, _inner.Events.Calls);
-        Assert.Equal(1, _inner.Kingdoms.Calls);
-    }
-
-    [Fact]
     public async Task Batch_over_50_ids_throws()
     {
         var ids = Enumerable.Range(1, 51).Select(i => i.ToString()).ToList();
@@ -331,8 +644,9 @@ public class ResilientMightPulseClientTests
         Assert.Equal(1, _cache.Count);
         _cache.Clear();
         Assert.Equal(0, _cache.Count);
-        await _client.GetPlayerAsync("1");
-        Assert.Equal(2, _inner.Player.Calls);
+        Assert.True((await _client.GetPlayerAsync("1")).IsOk); // refilled from the stored copy
+        Assert.Equal(1, _inner.Player.Calls);
+        Assert.Equal(1, _cache.Count);
     }
 
     [Fact]
@@ -341,8 +655,8 @@ public class ResilientMightPulseClientTests
         _inner.Usage.Result = new(MightPulseStatus.Ok, new UsageDto());
         _inner.Player.Result = new(MightPulseStatus.Unavailable);
         for (var i = 0; i < 5; i++) await _client.GetPlayerAsync("1");
-        Assert.True(_breaker.IsOpen);
-        _governor.Block(TimeSpan.FromHours(1));
+        Assert.True(Brk.IsOpen);
+        Gov.Block(TimeSpan.FromHours(1));
         _settings.Current = new SiteSettings { CachedOnlyMode = true };
 
         var r = await _client.GetUsageAsync();
@@ -355,7 +669,7 @@ public class ResilientMightPulseClientTests
     {
         _inner.Usage.Result = new(MightPulseStatus.Unavailable);
         for (var i = 0; i < 10; i++) await _client.GetUsageAsync();
-        Assert.False(_breaker.IsOpen);
+        Assert.False(Brk.IsOpen);
         Assert.Equal(10, _inner.Usage.Calls);
 
         // And success does not reset a failure streak.
@@ -364,7 +678,7 @@ public class ResilientMightPulseClientTests
         _inner.Usage.Result = new(MightPulseStatus.Ok, new UsageDto());
         await _client.GetUsageAsync();
         await _client.GetPlayerAsync("1");
-        Assert.True(_breaker.IsOpen);
+        Assert.True(Brk.IsOpen);
     }
 
     [Fact]
@@ -375,10 +689,11 @@ public class ResilientMightPulseClientTests
         _time.Advance(TimeSpan.FromMinutes(3));
 
         using var cts = new CancellationTokenSource();
-        cts.Cancel();
+        _settings.OnGet = cts.Cancel; // the caller gives up once the call is on its way, after the stored-copy read
         _inner.Player.Throws = new OperationCanceledException(cts.Token);
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => _client.GetPlayerAsync("2", ct: cts.Token));
 
+        _settings.OnGet = null;
         _inner.Player.Throws = null;
         _inner.Player.Result = Ok();
         var r = await _client.GetPlayerAsync("3");
@@ -392,28 +707,92 @@ public class ResilientMightPulseClientTests
         _inner.Player.Throws = new InvalidOperationException("boom");
         for (var i = 0; i < 5; i++)
             await Assert.ThrowsAsync<InvalidOperationException>(() => _client.GetPlayerAsync("1"));
-        Assert.True(_breaker.IsOpen);
+        Assert.True(Brk.IsOpen);
+    }
+
+    [Fact]
+    public async Task All_keys_blocked_serves_stored_copy_with_QuotaExhausted()
+    {
+        _inner.Player.Result = Ok();
+        await _client.GetPlayerAsync("1");
+        _time.Advance(TimeSpan.FromMinutes(11));
+        Gov.Block(TimeSpan.FromMinutes(5));
+
+        var stored = await _client.GetPlayerAsync("1");
+        Assert.True(stored.IsOk);
+        Assert.True(stored.IsStale);
+
+        var cold = await _client.GetPlayerAsync("2");
+        Assert.Equal(MightPulseStatus.QuotaExhausted, cold.Status);
+        Assert.Equal("no_key", cold.ErrorCode);
+        Assert.Equal(1, _inner.Player.Calls);
+    }
+
+    [Fact]
+    public async Task No_keys_at_all_is_QuotaExhausted_no_key()
+    {
+        var empty = new ApiKeyPool(new FakeApiKeyStore(), _time);
+        var client = new ResilientMightPulseClient(_factory, empty, _cache, _stored, _settings, _time);
+        var r = await client.GetPlayerAsync("1");
+        Assert.Equal(MightPulseStatus.QuotaExhausted, r.Status);
+        Assert.Equal("no_key", r.ErrorCode);
+        Assert.Equal(0, _inner.Player.Calls);
+    }
+
+    [Fact]
+    public async Task A_429_on_one_key_fails_over_to_the_next_key_in_the_same_call()
+    {
+        _store.Add(2);
+        await _pool.ReloadAsync();
+        _inner.Player.Enqueue(new(MightPulseStatus.QuotaExhausted, RetryAfter: TimeSpan.FromSeconds(30)));
+        _inner.Player.Result = Ok();
+
+        var r = await _client.GetPlayerAsync("1");
+
+        Assert.True(r.IsOk);
+        Assert.Equal(2, _inner.Player.Calls);
+        Assert.Equal(2, _factory.Requests.Select(x => x.KeyId).Distinct().Count());
+        Assert.All(_factory.Requests, x => Assert.False(x.ForceFresh));
+    }
+
+    [Fact]
+    public async Task Usage_uses_the_first_key_without_lease_accounting()
+    {
+        _inner.Usage.Result = new(MightPulseStatus.Unavailable);
+        for (var i = 0; i < 10; i++) await _client.GetUsageAsync();
+        Assert.False(Assert.Single(_pool.Snapshot()).BreakerOpen);
+        Assert.Equal(1, _factory.Requests.Select(x => x.KeyId).Distinct().Single());
+    }
+
+    [Fact]
+    public async Task Usage_with_no_keys_is_QuotaExhausted_no_key()
+    {
+        var client = new ResilientMightPulseClient(_factory, new ApiKeyPool(new FakeApiKeyStore(), _time), _cache, _stored, _settings, _time);
+        var r = await client.GetUsageAsync();
+        Assert.Equal("no_key", r.ErrorCode);
     }
 
     // ---- DI wiring (R7d) ----
 
-    private static ServiceProvider BuildProvider(FakeHttpHandler handler, FakeTimeProvider time)
+    private ServiceProvider BuildProvider(FakeHttpHandler handler, FakeTimeProvider time)
     {
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddSingleton<TimeProvider>(time);
         services.AddSingleton<ISiteSettingsService>(new FakeSettings());
+        services.AddSingleton(_db);
+        services.AddSingleton<IApiKeyStore>(new FakeApiKeyStore().Add(1, "k"));
         var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
         {
             ["MightPulse:ApiKey"] = "k",
         }).Build();
         services.AddMightPulse(config);
-        services.AddHttpClient<MightPulseHttpClient>().ConfigurePrimaryHttpMessageHandler(() => handler);
+        services.AddHttpClient(MightPulseClientFactory.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => handler);
         return services.BuildServiceProvider();
     }
 
     [Fact]
-    public async Task Rate_limit_headers_seen_through_resolved_client_reach_singleton_governor()
+    public async Task Rate_limit_headers_seen_through_resolved_client_reach_the_keys_governor()
     {
         var handler = new FakeHttpHandler();
         using var sp = BuildProvider(handler, _time);
@@ -423,7 +802,7 @@ public class ResilientMightPulseClientTests
             handler.Enqueue(HttpStatusCode.OK, "{}", r => r.Headers.Add("X-RateLimit-Remaining-Day", (5000 - n).ToString()));
             var client = sp.GetRequiredService<IMightPulseClient>(); // a fresh instance each time
             await client.GetUsageAsync();
-            Assert.Equal(5000 - n, sp.GetRequiredService<QuotaGovernor>().Latest!.RemainingDay);
+            Assert.Equal(5000 - n, Assert.Single(sp.GetRequiredService<ApiKeyPool>().Snapshot()).Latest!.RemainingDay);
         }
     }
 
@@ -432,9 +811,10 @@ public class ResilientMightPulseClientTests
     {
         using var sp = BuildProvider(new FakeHttpHandler(), _time);
         Assert.IsType<ResilientMightPulseClient>(sp.GetRequiredService<IMightPulseClient>());
+        Assert.Same(sp.GetRequiredService<IMightPulseClient>(), sp.GetRequiredService<IMightPulseRefresher>());
+        Assert.Same(sp.GetRequiredService<StoredResourceStore>(), sp.GetRequiredService<StoredResourceStore>());
         Assert.Same(sp.GetRequiredService<MightPulseCache>(), sp.GetRequiredService<MightPulseCache>());
-        Assert.Same(sp.GetRequiredService<CircuitBreaker>(), sp.GetRequiredService<CircuitBreaker>());
-        Assert.Same(sp.GetRequiredService<QuotaGovernor>(), sp.GetRequiredService<QuotaGovernor>());
+        Assert.Same(sp.GetRequiredService<ApiKeyPool>(), sp.GetRequiredService<ApiKeyPool>());
     }
 
     private sealed class CapturingLoggerProvider : Microsoft.Extensions.Logging.ILoggerProvider
@@ -466,9 +846,11 @@ public class ResilientMightPulseClientTests
         services.AddLogging(b => b.SetMinimumLevel(Microsoft.Extensions.Logging.LogLevel.Trace).AddProvider(provider));
         services.AddSingleton<TimeProvider>(_time);
         services.AddSingleton<ISiteSettingsService>(new FakeSettings());
+        services.AddSingleton(_db);
+        services.AddSingleton<IApiKeyStore>(new FakeApiKeyStore().Add(1, "SECRET-KEY-123"));
         services.AddMightPulse(new ConfigurationBuilder().AddInMemoryCollection(
-            new Dictionary<string, string?> { ["MightPulse:ApiKey"] = "SECRET-KEY-123" }).Build());
-        services.AddHttpClient<MightPulseHttpClient>().ConfigurePrimaryHttpMessageHandler(() => handler);
+            new Dictionary<string, string?> { ["MightPulse:BaseUrl"] = "https://api.example.test/v1" }).Build());
+        services.AddHttpClient(MightPulseClientFactory.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => handler);
         using var sp = services.BuildServiceProvider();
 
         await sp.GetRequiredService<IMightPulseClient>().GetUsageAsync();

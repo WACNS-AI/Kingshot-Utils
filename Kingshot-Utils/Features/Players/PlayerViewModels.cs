@@ -73,7 +73,16 @@ public sealed record PlayersIndexVm
     public bool CompareInvalid { get; init; }
 }
 
-public sealed record PlayerProfilePageVm(string GovernorId, PageResult<PlayerProfileVm> Page);
+/// <summary>The profile page. A gate is null when the visitor may see that part; X/Y and Heroes/GovGear are already removed from the model when it is not.</summary>
+public sealed record PlayerProfilePageVm(string GovernorId, PageResult<PlayerProfileVm> Page)
+{
+    public Kingshot_Utils.Access.FeatureGate? LocationGate { get; init; }
+
+    public Kingshot_Utils.Access.FeatureGate? HeroesGate { get; init; }
+
+    /// <summary>Whether the avatar links to its original image (the thumbnail itself is always shown).</summary>
+    public bool FullImageAllowed { get; init; }
+}
 
 public sealed record PlayerCompareRequestVm(IReadOnlyList<string> Ids, string? RawInput, PageResult<PlayerCompareVm> Page);
 

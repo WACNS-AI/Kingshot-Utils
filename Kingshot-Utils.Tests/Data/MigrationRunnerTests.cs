@@ -17,11 +17,23 @@ public class MigrationRunnerTests
         await db.ExecuteAsync("DROP TABLE site_settings");
         await db.ExecuteAsync("DROP TABLE admin_credentials");
         await db.ExecuteAsync("DROP TABLE data_protection_keys");
+        await db.ExecuteAsync("DROP TABLE api_keys");
+        await db.ExecuteAsync("DROP TABLE auth_providers");
+        await db.ExecuteAsync("DROP TABLE stored_resources");
+        await db.ExecuteAsync("DROP TABLE refresh_log");
+        await db.ExecuteAsync("DROP TABLE feature_access");
+        await db.ExecuteAsync("DROP TABLE app_flags");
+        await db.ExecuteAsync("DROP TABLE user_plans");
+        await db.ExecuteAsync("DROP TABLE plans");
+        await db.ExecuteAsync("DROP TABLE user_roles");
+        await db.ExecuteAsync("DROP TABLE roles");
+        await db.ExecuteAsync("DROP TABLE user_logins");
+        await db.ExecuteAsync("DROP TABLE users");
         await db.ExecuteAsync("DROP TABLE schema_migrations");
 
         var runner = new MigrationRunner(db, NullLogger<MigrationRunner>.Instance);
 
-        Assert.Equal(["0001_initial", "0002_data_protection_keys"], await runner.ApplyPendingAsync(CancellationToken.None));
+        Assert.Equal(["0001_initial", "0002_data_protection_keys", "0003_reset_key_ring", "0004_api_keys", "0005_accounts", "0006_auth_providers", "0007_plans", "0008_stored_data", "0009_refresh_log", "0010_feature_access", "0011_app_flags"], await runner.ApplyPendingAsync(CancellationToken.None));
         Assert.Empty(await runner.ApplyPendingAsync(CancellationToken.None));
 
         var tables = await db.QueryAsync<string>("SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE()");

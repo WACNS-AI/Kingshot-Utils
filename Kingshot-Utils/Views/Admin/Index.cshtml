@@ -5,13 +5,6 @@
 @model AdminPageModel
 @{
     ViewData["Title"] = L["Admin.Title"].Value;
-    var tabs = new (AdminTab Tab, string Id, string Key)[]
-    {
-        (AdminTab.Settings, "settings", "Admin.Tab.Settings"),
-        (AdminTab.Controls, "controls", "Admin.Tab.Controls"),
-        (AdminTab.Status, "status", "Admin.Tab.Status"),
-        (AdminTab.Password, "password", "Admin.Tab.Password"),
-    };
     var form = Model.Form;
     var status = Model.Status;
     var settings = Model.Settings;
@@ -28,6 +21,14 @@
     </form>
 </div>
 
+@if (ViewData["ClaimPrompt"] is true)
+{
+    <div class="notice notice--warn" role="status" data-claim-prompt>
+        <span class="notice-swatch" aria-hidden="true"></span>
+        <p class="notice-text">@L["Admin.Claim.Prompt"] <a href="/admin/claim">@L["Admin.Claim.Title"]</a></p>
+    </div>
+}
+
 @if (Model.Done is { } done)
 {
     <div class="notice notice--info admin-flash" role="status" data-admin-done="@done">
@@ -36,14 +37,7 @@
     </div>
 }
 
-<nav class="admin-tabs" role="tablist" aria-label="@L["Admin.Tabs"]">
-    @foreach (var t in tabs)
-    {
-        <a class="admin-tab@(Active(t.Tab))" id="tab-@t.Id" href="/admin?tab=@t.Id#pane-@t.Id" role="tab"
-           data-bs-toggle="tab" data-bs-target="#pane-@t.Id" aria-controls="pane-@t.Id"
-           aria-selected="@(t.Tab == Model.Tab ? "true" : "false")">@L[t.Key]</a>
-    }
-</nav>
+<partial name="_AdminNav" model="@Model.Tab.ToString().ToLowerInvariant()" view-data="@(new ViewDataDictionary(ViewData) { ["AdminNavToggle"] = true })" />
 
 <div class="tab-content admin-panes">
     @* ------------------------------------------------------------ settings -- *@
@@ -109,6 +103,26 @@
                 <input class="form-control num" id="PerIpPermitsPerMinute" name="PerIpPermitsPerMinute" type="number" inputmode="numeric"
                        min="1" max="600" step="1" required aria-describedby="permits-help" value="@form.PerIpPermitsPerMinute" />
                 <p class="meta" id="permits-help">@L["Admin.Settings.PermitsHelp"]</p>
+            </fieldset>
+
+            <fieldset class="admin-group">
+                <legend class="admin-group-title">@L["Admin.Settings.RefreshTitle"]</legend>
+                <label class="form-label" for="AutoRefreshAgeHours">@L["Admin.Settings.AutoRefresh"]</label>
+                <input class="form-control num" id="AutoRefreshAgeHours" name="AutoRefreshAgeHours" type="number" inputmode="numeric"
+                       min="0" max="720" step="1" required aria-describedby="autorefresh-help" value="@form.AutoRefreshAgeHours" />
+                <p class="meta" id="autorefresh-help">@L["Admin.Settings.AutoRefreshHelp"]</p>
+                <label class="form-label" for="HomeScoresRefreshMinutes">@L["Admin.Settings.ScoresRefresh"]</label>
+                <input class="form-control num" id="HomeScoresRefreshMinutes" name="HomeScoresRefreshMinutes" type="number" inputmode="numeric"
+                       min="1" max="1440" step="1" required aria-describedby="scoresrefresh-help" value="@form.HomeScoresRefreshMinutes" />
+                <p class="meta" id="scoresrefresh-help">@L["Admin.Settings.ScoresRefreshHelp"]</p>
+                <label class="form-label" for="HomeDataRefreshMinutes">@L["Admin.Settings.DataRefresh"]</label>
+                <input class="form-control num" id="HomeDataRefreshMinutes" name="HomeDataRefreshMinutes" type="number" inputmode="numeric"
+                       min="5" max="1440" step="1" required aria-describedby="datarefresh-help" value="@form.HomeDataRefreshMinutes" />
+                <p class="meta" id="datarefresh-help">@L["Admin.Settings.DataRefreshHelp"]</p>
+                <label class="form-label" for="RefreshLogRetentionDays">@L["Admin.Settings.Retention"]</label>
+                <input class="form-control num" id="RefreshLogRetentionDays" name="RefreshLogRetentionDays" type="number" inputmode="numeric"
+                       min="1" max="365" step="1" required aria-describedby="retention-help" value="@form.RefreshLogRetentionDays" />
+                <p class="meta" id="retention-help">@L["Admin.Settings.RetentionHelp"]</p>
             </fieldset>
 
             <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Settings.Save"]</button>
@@ -195,33 +209,22 @@
     @* -------------------------------------------------------------- status -- *@
     <section class="tab-pane admin-pane@(Active(AdminTab.Status))" id="pane-status" role="tabpanel" aria-labelledby="tab-status">
         @{
-            // Daily and per-minute capacity, drawn as fill against the hard limit. Prefer the usage endpoint, else the last headers.
+            // Daily and per-minute capacity of the first key, drawn as fill against the hard limit (the usage endpoint).
+            // The per-key picture (last seen quota, breaker, blocks) is the key health list below.
             (int Used, int Limit, DateTimeOffset? Resets)? Capacity(int? limit, int? used, int? remaining, DateTimeOffset? resets)
             {
                 if (limit is not > 0) return null;
                 var u = used ?? (remaining is { } r ? limit.Value - r : (int?)null);
                 return u is { } x ? (Math.Clamp(x, 0, limit.Value), limit.Value, resets) : null;
             }
-            var daily = Capacity(status.Usage?.Daily?.Limit, status.Usage?.Daily?.Used, status.Usage?.Daily?.Remaining, status.Usage?.Daily?.ResetsAt)
-                        ?? Capacity(status.Latest?.LimitDay, null, status.Latest?.RemainingDay, status.Latest?.ResetDay);
-            var minute = Capacity(status.Usage?.Minute?.Limit, status.Usage?.Minute?.Used, status.Usage?.Minute?.Remaining, status.Usage?.Minute?.ResetsAt)
-                         ?? Capacity(status.Latest?.LimitMinute, null, status.Latest?.RemainingMinute, status.Latest?.ResetMinute);
+            var daily = Capacity(status.Usage?.Daily?.Limit, status.Usage?.Daily?.Used, status.Usage?.Daily?.Remaining, status.Usage?.Daily?.ResetsAt);
+            var minute = Capacity(status.Usage?.Minute?.Limit, status.Usage?.Minute?.Used, status.Usage?.Minute?.Remaining, status.Usage?.Minute?.ResetsAt);
         }
 
         <dl class="admin-status">
             <div class="admin-status-item">
                 <dt>@L["Admin.Status.ApiKey"]</dt>
-                <dd>
-                    @if (status.ApiKeySet)
-                    {
-                        <code dir="ltr" data-api-key>@status.ApiKeyMasked</code>
-                        <span class="admin-state admin-state--ok">@L["Admin.Status.KeySet"]</span>
-                    }
-                    else
-                    {
-                        <span class="admin-state admin-state--bad">@L["Admin.Status.KeyMissing"]</span>
-                    }
-                </dd>
+                <dd><a href="/admin/keys">@L["Admin.Status.KeysMoved"]</a></dd>
             </div>
 
             <div class="admin-status-item">
@@ -270,9 +273,27 @@
             }
 
             <div class="admin-status-item">
-                <dt>@L["Admin.Status.Breaker"]</dt>
+                <dt>@L["Admin.Status.KeyHealth"]</dt>
                 <dd>
-                    <span class="admin-state @(status.BreakerOpen ? "admin-state--bad" : "admin-state--ok")" data-breaker="@(status.BreakerOpen ? "open" : "closed")">@L[status.BreakerOpen ? "Admin.Status.BreakerOpen" : "Admin.Status.BreakerClosed"]</span>
+                    @if (status.Keys.Count == 0)
+                    {
+                        <p class="meta" data-keys-empty>@L["Admin.Status.NoKeys"]</p>
+                    }
+                    else
+                    {
+                        <ul class="admin-keys">
+                            @foreach (var h in status.Keys)
+                            {
+                                <li class="admin-key" data-key-id="@h.KeyId">
+                                    <div class="admin-key-main">
+                                        <strong class="admin-key-label" dir="auto">@h.Label</strong>
+                                        <code dir="ltr" class="admin-key-mask">kss_••••@h.Last4</code>
+                                    </div>
+                                    <partial name="_KeyHealth" model="h" />
+                                </li>
+                            }
+                        </ul>
+                    }
                 </dd>
             </div>
 

@@ -6,7 +6,8 @@ namespace Kingshot_Utils.Features;
 /// What a feature service hands its view: the outcome of the MightPulse call, the mapped view model (null when
 /// there is nothing to show), and how old the data is. Every feature service returns this.
 /// </summary>
-public sealed record PageResult<T>(MightPulseStatus Status, T? Model, bool IsStale, int? AgeSeconds, TimeSpan? RetryAfter)
+public sealed record PageResult<T>(MightPulseStatus Status, T? Model, bool IsStale, int? AgeSeconds, TimeSpan? RetryAfter,
+    string? ResourceKey = null, DateTimeOffset? DataTime = null)
 {
     /// <summary>Reload delay used for Pending when the API gave no Retry-After.</summary>
     public const int DefaultRetrySeconds = 5;
@@ -16,8 +17,8 @@ public sealed record PageResult<T>(MightPulseStatus Status, T? Model, bool IsSta
         ? (int)Math.Clamp(Math.Ceiling(r.TotalSeconds), 1, 300)
         : DefaultRetrySeconds;
 
-    /// <summary>The data-age tuple the <c>_DataStatus</c> partial takes.</summary>
-    public (bool IsStale, int? AgeSeconds) DataStatus => (IsStale, AgeSeconds);
+    /// <summary>What the <c>_DataStatus</c> partial takes: age, absolute data time and the resource it can refresh.</summary>
+    public DataStatusVm DataStatus => new(IsStale, DataTime, ResourceKey, null, AgeSeconds);
 }
 
 public static class PageResult
@@ -31,13 +32,13 @@ public static class PageResult
         if (result.Status != MightPulseStatus.Ok || result.Value is null)
         {
             var status = result.Status == MightPulseStatus.Ok ? MightPulseStatus.NotFound : result.Status;
-            return new(status, null, result.IsStale, result.AgeSeconds, result.RetryAfter);
+            return new(status, null, result.IsStale, result.AgeSeconds, result.RetryAfter, result.ResourceKey, result.DataTime);
         }
 
         var model = map(result.Value);
         return model is null
-            ? new(MightPulseStatus.NotFound, null, result.IsStale, result.AgeSeconds, result.RetryAfter)
-            : new(MightPulseStatus.Ok, model, result.IsStale, result.AgeSeconds, result.RetryAfter);
+            ? new(MightPulseStatus.NotFound, null, result.IsStale, result.AgeSeconds, result.RetryAfter, result.ResourceKey, result.DataTime)
+            : new(MightPulseStatus.Ok, model, result.IsStale, result.AgeSeconds, result.RetryAfter, result.ResourceKey, result.DataTime);
     }
 
     /// <summary>A result for input rejected before any API call.</summary>

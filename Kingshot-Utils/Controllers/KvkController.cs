@@ -12,7 +12,7 @@ namespace Kingshot_Utils.Controllers;
 
 [Route("kvk")]
 [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
-public sealed class KvkController(KvkService kvk, SafeSiteSettings settings) : Controller
+public sealed class KvkController(KvkService kvk, SafeSiteSettings settings, BrowseOtherGate browse) : Controller
 {
     /// <summary>The home kingdom's KvK when one is configured, otherwise a kingdom form.</summary>
     [HttpGet("")]
@@ -33,6 +33,8 @@ public sealed class KvkController(KvkService kvk, SafeSiteSettings settings) : C
     [HttpGet("{kid:int}")]
     public async Task<IActionResult> Details(int kid, CancellationToken ct)
     {
+        if (ValidKid(kid) && await browse.BlockedAsync(kid, ct) is { } gate) return this.GatePage(gate);
+
         var page = ValidKid(kid) ? await kvk.GetAsync(kid, ct) : PageResult.Invalid<KvkVm>();
         if (page.Status == MightPulseStatus.NotFound)
         {
@@ -43,7 +45,7 @@ public sealed class KvkController(KvkService kvk, SafeSiteSettings settings) : C
     }
 
     /// <summary>Every pairing of the season, 50 a page; <c>kid</c> narrows to the pairings of one kingdom.</summary>
-    [HttpGet("matchups")]
+    [HttpGet("matchups"), RequireFeature("kvk.matchups")]
     public async Task<IActionResult> Matchups(int page, string? kid, CancellationToken ct)
     {
         int? filter = null;

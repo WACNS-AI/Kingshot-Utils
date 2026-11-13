@@ -1,0 +1,44 @@
+@using Kingshot_Utils.Controllers
+@model LoginViewModel
+@{
+    ViewData["Title"] = L["Admin.Claim.Title"].Value;
+}
+
+<section class="signin" aria-labelledby="claim-title">
+    <h1 id="claim-title" class="page-title">@L["Admin.Claim.Title"]</h1>
+
+    @if (!Model.IsConfigured)
+    {
+        <div class="notice notice--warn" role="alert" data-login-unconfigured>
+            <span class="notice-swatch" aria-hidden="true"></span>
+            <p class="notice-text">@L["Admin.NotConfigured"]</p>
+        </div>
+    }
+    else
+    {
+        <p class="signin-intro">@L["Admin.Claim.Intro"]</p>
+
+        if (Model.Outcome == LoginOutcome.LockedOut)
+        {
+            <div class="notice notice--error" role="alert" data-login-locked>
+                <span class="notice-swatch" aria-hidden="true"></span>
+                <p class="notice-text">@L["Admin.Login.LockedOut"]</p>
+            </div>
+        }
+        else if (Model.Outcome == LoginOutcome.WrongPassword)
+        {
+            <div class="notice notice--error" role="alert" data-login-error>
+                <span class="notice-swatch" aria-hidden="true"></span>
+                <p class="notice-text">@L["Admin.Login.Wrong"]</p>
+            </div>
+        }
+
+        <form method="post" action="/admin/claim" data-claim-form>
+            @Html.AntiForgeryToken()
+            <label class="form-label" for="password">@L["Admin.Login.Password"]</label>
+            <input class="form-control" id="password" name="password" type="password"
+                   autocomplete="current-password" required autofocus />
+            <button type="submit" class="btn btn-primary">@L["Admin.Claim.Submit"]</button>
+        </form>
+    }
+</section>

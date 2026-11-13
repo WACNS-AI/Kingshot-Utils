@@ -9,18 +9,18 @@ namespace Kingshot_Utils.Controllers;
 
 [Route("alliances")]
 [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
-public sealed class AlliancesController(AllianceService alliances) : Controller
+public sealed class AlliancesController(AllianceService alliances, IAccessService access) : Controller
 {
-    [HttpGet("")]
+    [HttpGet(""), RequireFeature("alliance.lookup")]
     public IActionResult Index() => View(new AlliancesIndexVm());
 
-    [HttpGet("lookup")]
+    [HttpGet("lookup"), RequireFeature("alliance.lookup")]
     public IActionResult Lookup(string? kid, string? tag) =>
         IdParsing.TryParseKingdomId(kid, out var kingdom) && IdParsing.TryParseAllianceTag(tag, out var parsedTag)
             ? RedirectToAction(nameof(Details), new { kid = kingdom, tag = parsedTag })
             : View(nameof(Index), new AlliancesIndexVm { Kid = kid, Tag = tag, LookupInvalid = true });
 
-    [HttpGet("compare")]
+    [HttpGet("compare"), RequireFeature("alliance.compare")]
     public async Task<IActionResult> Compare(string? a, string? b, CancellationToken ct)
     {
         if (!TryParseSide(a, out var sideA) || !TryParseSide(b, out var sideB))
@@ -32,7 +32,7 @@ public sealed class AlliancesController(AllianceService alliances) : Controller
         return View(new AllianceComparePageVm(a!.Trim(), b!.Trim(), page));
     }
 
-    [HttpGet("{kid:int}/{tag}")]
+    [HttpGet("{kid:int}/{tag}"), RequireFeature("alliance.lookup")]
     public async Task<IActionResult> Details(int kid, string tag, CancellationToken ct)
     {
         if (!IdParsing.TryParseKingdomId(kid.ToString(System.Globalization.CultureInfo.InvariantCulture), out var kingdom) ||
@@ -48,7 +48,7 @@ public sealed class AlliancesController(AllianceService alliances) : Controller
             Response.StatusCode = StatusCodes.Status404NotFound;
         }
 
-        return View(new AllianceDetailsPageVm(kingdom, parsedTag, page));
+        return View(new AllianceDetailsPageVm(kingdom, parsedTag, page, await access.CanAsync("player.full-image", ct)));
     }
 
     /// <summary>"1241:ABC": kingdom id, a colon, then the tag (which may itself contain colons).</summary>

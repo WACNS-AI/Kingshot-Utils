@@ -32,7 +32,7 @@
 <header class="profile-head @AllianceColour.CssClass(a.ColourIndex)">
     @if (a.FlagUrl is { } flag)
     {
-        <img class="profile-avatar alliance-flag" src="@flag" width="72" height="72" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+        <partial name="_ProfileImage" model="@((flag, "profile-avatar alliance-flag", Model.FullImageAllowed))" />
     }
     <div class="profile-who">
         <h1 class="page-title">

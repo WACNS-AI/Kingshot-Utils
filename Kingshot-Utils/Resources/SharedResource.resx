@@ -64,7 +64,7 @@
   <data name="Admin.Tab.Password" xml:space="preserve"><value>Password</value></data>
   <data name="Admin.SignOut" xml:space="preserve"><value>Sign out</value></data>
   <data name="Admin.Done.saved" xml:space="preserve"><value>Settings saved.</value></data>
-  <data name="Admin.Done.cache" xml:space="preserve"><value>Cache cleared. The next visits fetch fresh data.</value></data>
+  <data name="Admin.Done.cache" xml:space="preserve"><value>Memory cache cleared. Pages read the stored copies again.</value></data>
   <data name="Admin.Done.cached-on" xml:space="preserve"><value>Cached-only mode is on. The site now serves saved data and makes no live calls.</value></data>
   <data name="Admin.Done.cached-off" xml:space="preserve"><value>Cached-only mode is off. Live calls are allowed again.</value></data>
   <data name="Admin.Done.password" xml:space="preserve"><value>Password changed. Use the new one next time you sign in.</value></data>
@@ -108,9 +108,9 @@
   <data name="Admin.Controls.Off" xml:space="preserve"><value>Off</value></data>
   <data name="Admin.Controls.TurnOn" xml:space="preserve"><value>Turn on</value></data>
   <data name="Admin.Controls.TurnOff" xml:space="preserve"><value>Turn off</value></data>
-  <data name="Admin.Controls.CacheTitle" xml:space="preserve"><value>Saved data</value></data>
-  <data name="Admin.Controls.CacheHelp" xml:space="preserve"><value>Forget everything saved in memory so the next visits fetch fresh data. This spends calls.</value></data>
-  <data name="Admin.Controls.CacheClear" xml:space="preserve"><value>Clear saved data</value></data>
+  <data name="Admin.Controls.CacheTitle" xml:space="preserve"><value>Memory cache</value></data>
+  <data name="Admin.Controls.CacheHelp" xml:space="preserve"><value>Forget what is held in memory so it is read again from the stored copies. The stored copies are kept; manage them under Stored data.</value></data>
+  <data name="Admin.Controls.CacheClear" xml:space="preserve"><value>Clear memory cache</value></data>
   <data name="Admin.Controls.TestTitle" xml:space="preserve"><value>MightPulse connection</value></data>
   <data name="Admin.Controls.TestHelp" xml:space="preserve"><value>Ask MightPulse for the key's usage to confirm the key and the connection work.</value></data>
   <data name="Admin.Controls.TestRun" xml:space="preserve"><value>Test connection</value></data>
@@ -182,6 +182,7 @@
   <data name="Players.TownCenter" xml:space="preserve"><value>Town Center</value></data>
   <data name="Players.Vip" xml:space="preserve"><value>VIP</value></data>
   <data name="Players.Coordinates" xml:space="preserve"><value>Coordinates</value></data>
+  <data name="Image.ViewFull" xml:space="preserve"><value>View full image</value></data>
   <data name="Players.PowerRank" xml:space="preserve"><value>Power rank</value></data>
   <data name="Players.KillsRank" xml:space="preserve"><value>Kills rank</value></data>
   <data name="Players.Total" xml:space="preserve"><value>Total</value></data>
@@ -415,4 +416,364 @@
   <data name="Admin.Status.KeyTier" xml:space="preserve"><value>Key tier</value></data>
   <data name="Admin.Status.TierMighty" xml:space="preserve"><value>Mighty</value></data>
   <data name="Admin.Status.TierFree" xml:space="preserve"><value>Free</value></data>
+  <data name="Admin.Tab.Keys" xml:space="preserve"><value>API keys</value></data>
+  <data name="Admin.Status.KeysMoved" xml:space="preserve"><value>Manage API keys</value></data>
+  <data name="Admin.Keys.Title" xml:space="preserve"><value>API keys</value></data>
+  <data name="Admin.Keys.ListTitle" xml:space="preserve"><value>MightPulse keys</value></data>
+  <data name="Admin.Keys.Help" xml:space="preserve"><value>Keys are stored encrypted and only their last four characters are shown.</value></data>
+  <data name="Admin.Keys.Empty" xml:space="preserve"><value>No keys saved yet. Add one below.</value></data>
+  <data name="Admin.Keys.State.on" xml:space="preserve"><value>Active</value></data>
+  <data name="Admin.Keys.State.off" xml:space="preserve"><value>Disabled</value></data>
+  <data name="Admin.Keys.State.invalid" xml:space="preserve"><value>Rejected</value></data>
+  <data name="Admin.Keys.State.undecryptable" xml:space="preserve"><value>Can't be decrypted</value></data>
+  <data name="Admin.Keys.UndecryptableNote" xml:space="preserve"><value>This key was saved under a different Secrets:MasterKey, so it can't be read and is not being used. It has not been disabled. Restore the original master key and it works again.</value></data>
+  <data name="Admin.Keys.LastUsed" xml:space="preserve"><value>Last used:</value></data>
+  <data name="Admin.Keys.NeverUsed" xml:space="preserve"><value>never</value></data>
+  <data name="Admin.Keys.Enable" xml:space="preserve"><value>Enable</value></data>
+  <data name="Admin.Keys.Disable" xml:space="preserve"><value>Disable</value></data>
+  <data name="Admin.Keys.Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Admin.Keys.AddTitle" xml:space="preserve"><value>Add a key</value></data>
+  <data name="Admin.Keys.AddHelp" xml:space="preserve"><value>The key is tested against MightPulse before it is saved.</value></data>
+  <data name="Admin.Keys.Label" xml:space="preserve"><value>Label (up to 80 characters)</value></data>
+  <data name="Admin.Keys.Key" xml:space="preserve"><value>API key (8 to 200 characters)</value></data>
+  <data name="Admin.Keys.Add" xml:space="preserve"><value>Test and save key</value></data>
+  <data name="Admin.Keys.Done.added" xml:space="preserve"><value>Key tested and saved.</value></data>
+  <data name="Admin.Keys.Done.enabled" xml:space="preserve"><value>Key enabled.</value></data>
+  <data name="Admin.Keys.Done.disabled" xml:space="preserve"><value>Key disabled.</value></data>
+  <data name="Admin.Keys.Done.deleted" xml:space="preserve"><value>Key deleted.</value></data>
+  <data name="Admin.Keys.Error.KeyLabel" xml:space="preserve"><value>Enter a label of 1 to 80 characters.</value></data>
+  <data name="Admin.Keys.Error.KeyLength" xml:space="preserve"><value>The key must be 8 to 200 characters.</value></data>
+  <data name="Admin.Keys.Error.KeyRejected" xml:space="preserve"><value>MightPulse rejected this key. Nothing was saved.</value></data>
+  <data name="Admin.Keys.Error.KeyUnreachable" xml:space="preserve"><value>MightPulse did not answer, so the key could not be checked. Nothing was saved. Try again in a few minutes.</value></data>
+  <data name="Admin.Status.KeyHealth" xml:space="preserve"><value>Key health</value></data>
+  <data name="Admin.Status.NoKeys" xml:space="preserve"><value>No usable keys. Add one on the API keys page.</value></data>
+  <data name="Admin.Keys.Health.BreakerClosed" xml:space="preserve"><value>Circuit closed. Calls are flowing.</value></data>
+  <data name="Admin.Keys.Health.BreakerOpen" xml:space="preserve"><value>Circuit open. Paused after repeated failures, retries by itself.</value></data>
+  <data name="Admin.Keys.Health.BlockedUntil" xml:space="preserve"><value>Blocked until {0} UTC</value></data>
+  <data name="Admin.Keys.Health.RemainingDay" xml:space="preserve"><value>Left today</value></data>
+  <data name="Admin.Keys.Health.RemainingMinute" xml:space="preserve"><value>Left this minute</value></data>
+  <data name="Admin.Keys.Health.Of" xml:space="preserve"><value>of {0}</value></data>
+  <data name="Admin.Keys.Health.NotMeasured" xml:space="preserve"><value>Not measured yet. It fills in after the first call with this key.</value></data>
+  <data name="Admin.Tab.Providers" xml:space="preserve"><value>Sign-in providers</value></data>
+  <data name="Admin.Providers.Title" xml:space="preserve"><value>Sign-in providers</value></data>
+  <data name="Admin.Providers.ListTitle" xml:space="preserve"><value>Sign in with</value></data>
+  <data name="Admin.Providers.Help" xml:space="preserve"><value>Create an app with each provider, add the redirect URL shown below, then enter its client ID and secret here. A provider only appears to visitors once it is enabled. Secrets are stored encrypted and are never shown again.</value></data>
+  <data name="Admin.Providers.State.on" xml:space="preserve"><value>Enabled</value></data>
+  <data name="Admin.Providers.State.off" xml:space="preserve"><value>Disabled</value></data>
+  <data name="Admin.Providers.Secret" xml:space="preserve"><value>Client secret</value></data>
+  <data name="Admin.Providers.Secret.set" xml:space="preserve"><value>set</value></data>
+  <data name="Admin.Providers.Secret.unset" xml:space="preserve"><value>not set</value></data>
+  <data name="Admin.Providers.RedirectUrl" xml:space="preserve"><value>Redirect URL to register with the provider:</value></data>
+  <data name="Admin.Providers.ClientId" xml:space="preserve"><value>Client ID</value></data>
+  <data name="Admin.Providers.NewSecret" xml:space="preserve"><value>Client secret</value></data>
+  <data name="Admin.Providers.SecretKeepHelp" xml:space="preserve"><value>Leave empty to keep the saved secret.</value></data>
+  <data name="Admin.Providers.SecretNewHelp" xml:space="preserve"><value>Required the first time.</value></data>
+  <data name="Admin.Providers.Save" xml:space="preserve"><value>Save credentials</value></data>
+  <data name="Admin.Providers.Enable" xml:space="preserve"><value>Enable</value></data>
+  <data name="Admin.Providers.Disable" xml:space="preserve"><value>Disable</value></data>
+  <data name="Admin.Providers.OnlyReachable" xml:space="preserve"><value>{0} account(s) can only sign in with this provider. Disabling it locks them out until you enable it again.</value></data>
+  <data name="Admin.Providers.Done.saved" xml:space="preserve"><value>Credentials saved. The provider stays as it was (enable it when ready).</value></data>
+  <data name="Admin.Providers.Done.enabled" xml:space="preserve"><value>Provider enabled.</value></data>
+  <data name="Admin.Providers.Done.disabled" xml:space="preserve"><value>Provider disabled.</value></data>
+  <data name="Admin.Providers.Error.ClientId" xml:space="preserve"><value>Enter a client ID of 1 to 300 characters.</value></data>
+  <data name="Admin.Providers.Error.SecretLength" xml:space="preserve"><value>The client secret must be at most 500 characters.</value></data>
+  <data name="Admin.Providers.Error.SecretRequired" xml:space="preserve"><value>Enter the client secret. None is saved yet.</value></data>
+  <data name="Admin.Providers.Error.NoCredentials" xml:space="preserve"><value>Save a client ID and secret before enabling this provider.</value></data>
+  <data name="Auth.Nav.SignIn" xml:space="preserve"><value>Sign in</value></data>
+  <data name="Auth.Nav.Account" xml:space="preserve"><value>Account</value></data>
+  <data name="Auth.Nav.SignOut" xml:space="preserve"><value>Sign out</value></data>
+  <data name="Auth.Nav.Menu" xml:space="preserve"><value>Account menu</value></data>
+  <data name="Auth.SignIn.Title" xml:space="preserve"><value>Sign in</value></data>
+  <data name="Auth.SignIn.Intro" xml:space="preserve"><value>Use an account you already have. We keep the name, email address and picture it shares with us, and nothing else.</value></data>
+  <data name="Auth.SignIn.Continue" xml:space="preserve"><value>Continue with {0}</value></data>
+  <data name="Auth.SignIn.None" xml:space="preserve"><value>Sign-in is not available right now. Please check back later.</value></data>
+  <data name="Auth.SignIn.Error.denied" xml:space="preserve"><value>Sign-in was cancelled. You can try again whenever you like.</value></data>
+  <data name="Auth.SignIn.Error.failed" xml:space="preserve"><value>Sign-in did not finish. Please try again.</value></data>
+  <data name="Auth.SignIn.Error.banned" xml:space="preserve"><value>This account is not allowed to sign in.</value></data>
+  <data name="Auth.EmailInUse.Title" xml:space="preserve"><value>This email already has an account</value></data>
+  <data name="Auth.EmailInUse.Body" xml:space="preserve"><value>The email address on your {0} account already belongs to an account that signs in another way. To keep a single account, sign in the way you did before, then add {0} from your account page.</value></data>
+  <data name="Auth.EmailInUse.Existing" xml:space="preserve"><value>Sign in with:</value></data>
+  <data name="Auth.EmailInUse.Hint" xml:space="preserve"><value>After you sign in, use the Link {0} button on your account page.</value></data>
+  <data name="Account.Title" xml:space="preserve"><value>Account</value></data>
+  <data name="Account.Email.Verified" xml:space="preserve"><value>verified</value></data>
+  <data name="Account.Email.Unverified" xml:space="preserve"><value>not verified</value></data>
+  <data name="Account.Email.None" xml:space="preserve"><value>No email address on this account</value></data>
+  <data name="Account.Email.Primary" xml:space="preserve"><value>Primary email</value></data>
+  <data name="Account.Login.NoEmail" xml:space="preserve"><value>No email shared</value></data>
+  <data name="Account.Logins.Title" xml:space="preserve"><value>Sign-in methods</value></data>
+  <data name="Account.MakePrimary" xml:space="preserve"><value>Use as primary email</value></data>
+  <data name="Account.Unlink" xml:space="preserve"><value>Remove</value></data>
+  <data name="Account.Unlink.Last" xml:space="preserve"><value>This is your only sign-in method, so it cannot be removed. Add another one first.</value></data>
+  <data name="Account.Link.Title" xml:space="preserve"><value>Add a sign-in method</value></data>
+  <data name="Account.Link.Help" xml:space="preserve"><value>Every linked method opens the same account.</value></data>
+  <data name="Account.Link.Button" xml:space="preserve"><value>Link {0}</value></data>
+  <data name="Account.Delete.Title" xml:space="preserve"><value>Delete account</value></data>
+  <data name="Account.Delete.Open" xml:space="preserve"><value>Delete my account…</value></data>
+  <data name="Account.Delete.Warning" xml:space="preserve"><value>This removes your account and every sign-in method linked to it. It cannot be undone.</value></data>
+  <data name="Account.Delete.Button" xml:space="preserve"><value>Delete my account permanently</value></data>
+  <data name="Account.Done.linked" xml:space="preserve"><value>Sign-in method linked.</value></data>
+  <data name="Account.Done.unlinked" xml:space="preserve"><value>Sign-in method removed.</value></data>
+  <data name="Account.Done.primary" xml:space="preserve"><value>Primary email updated.</value></data>
+  <data name="Account.Done.already" xml:space="preserve"><value>That sign-in method is already linked to your account.</value></data>
+  <data name="Account.Error.lastlogin" xml:space="preserve"><value>You cannot remove your only sign-in method.</value></data>
+  <data name="Account.Error.notlinked" xml:space="preserve"><value>That sign-in method is not linked to your account.</value></data>
+  <data name="Account.Error.other" xml:space="preserve"><value>That login already belongs to a different account, so it cannot be linked here.</value></data>
+  <data name="Account.Error.email" xml:space="preserve"><value>The email on that login belongs to a different account, so it cannot be linked.</value></data>
+  <data name="Account.Error.provider" xml:space="preserve"><value>A login from that provider is already linked to your account.</value></data>
+  <data name="Account.Error.noemail" xml:space="preserve"><value>That login has no email address to use.</value></data>
+  <data name="Admin.Claim.Title" xml:space="preserve"><value>Claim ownership</value></data>
+  <data name="Admin.Claim.Intro" xml:space="preserve"><value>No one owns this site yet. Enter the owner password to make your account the owner. This can only be done once.</value></data>
+  <data name="Admin.Claim.Submit" xml:space="preserve"><value>Make me the owner</value></data>
+  <data name="Admin.Claim.Prompt" xml:space="preserve"><value>This site has no owner account yet, and you are signed in with an account that could become it.</value></data>
+  <data name="Admin.Login.SiteSignIn" xml:space="preserve"><value>Sign in with a site account instead</value></data>
+  <data name="Auth.SignIn.BreakGlass" xml:space="preserve"><value>Owner password sign-in</value></data>
+  <data name="Auth.Nav.Admin" xml:space="preserve"><value>Admin</value></data>
+  <data name="Account.Error.linkdenied" xml:space="preserve"><value>Linking was cancelled. Your account has not changed.</value></data>
+  <data name="Account.Error.linkfailed" xml:space="preserve"><value>We could not finish linking that login. Please try again.</value></data>
+  <data name="Account.Error.owner" xml:space="preserve"><value>The owner account cannot be deleted. Transfer ownership to another account first.</value></data>
+  <data name="Nav.Plans" xml:space="preserve"><value>Plans</value></data>
+  <data name="Footer.Privacy" xml:space="preserve"><value>Privacy</value></data>
+  <data name="Admin.Tab.Users" xml:space="preserve"><value>Users</value></data>
+  <data name="Admin.Tab.Plans" xml:space="preserve"><value>Plans</value></data>
+  <data name="Account.Done.transferred" xml:space="preserve"><value>Ownership was moved. Your account is now a regular account.</value></data>
+  <data name="Account.Plan.Title" xml:space="preserve"><value>Your plan</value></data>
+  <data name="Account.Plan.Until" xml:space="preserve"><value>Active until</value></data>
+  <data name="Account.Plan.Default" xml:space="preserve"><value>Included with every account</value></data>
+  <data name="Account.Plan.NoEnd" xml:space="preserve"><value>No end date</value></data>
+  <data name="Account.Plan.SeeAll" xml:space="preserve"><value>Compare plans</value></data>
+  <data name="Admin.Users.Title" xml:space="preserve"><value>Users</value></data>
+  <data name="Admin.Users.ListTitle" xml:space="preserve"><value>Accounts</value></data>
+  <data name="Admin.Users.Help" xml:space="preserve"><value>Search by display name or email. Emails are private and shown only here.</value></data>
+  <data name="Admin.Users.Search" xml:space="preserve"><value>Search users</value></data>
+  <data name="Admin.Users.SearchHint" xml:space="preserve"><value>Name or email</value></data>
+  <data name="Admin.Users.SearchButton" xml:space="preserve"><value>Search</value></data>
+  <data name="Admin.Users.Count" xml:space="preserve"><value>{0} accounts</value></data>
+  <data name="Admin.Users.Empty" xml:space="preserve"><value>No accounts match.</value></data>
+  <data name="Admin.Users.Owner" xml:space="preserve"><value>Owner</value></data>
+  <data name="Admin.Users.Banned" xml:space="preserve"><value>Banned</value></data>
+  <data name="Admin.Users.Providers" xml:space="preserve"><value>Sign-in</value></data>
+  <data name="Admin.Users.Plan" xml:space="preserve"><value>Plan</value></data>
+  <data name="Admin.Users.PlanDefault" xml:space="preserve"><value>Default plan</value></data>
+  <data name="Admin.Users.PlanUntil" xml:space="preserve"><value>until</value></data>
+  <data name="Admin.Users.LastSeen" xml:space="preserve"><value>Last seen</value></data>
+  <data name="Admin.Users.Never" xml:space="preserve"><value>Never</value></data>
+  <data name="Admin.Users.Ban" xml:space="preserve"><value>Ban</value></data>
+  <data name="Admin.Users.Unban" xml:space="preserve"><value>Unban</value></data>
+  <data name="Admin.Users.PlanSummary" xml:space="preserve"><value>Plan</value></data>
+  <data name="Admin.Users.PlanLabel" xml:space="preserve"><value>Plan to assign</value></data>
+  <data name="Admin.Users.EndDate" xml:space="preserve"><value>Last day (UTC)</value></data>
+  <data name="Admin.Users.EndDateHelp" xml:space="preserve"><value>Leave empty for no end date. The plan ends when this day is over.</value></data>
+  <data name="Admin.Users.Note" xml:space="preserve"><value>Note (optional)</value></data>
+  <data name="Admin.Users.PlanAssign" xml:space="preserve"><value>Assign plan</value></data>
+  <data name="Admin.Users.PlanEnd" xml:space="preserve"><value>End plan now</value></data>
+  <data name="Admin.Users.MakeOwner" xml:space="preserve"><value>Make owner</value></data>
+  <data name="Admin.Users.MakeOwnerHelpOwner" xml:space="preserve"><value>You will become a regular account and this account becomes the owner.</value></data>
+  <data name="Admin.Users.MakeOwnerHelpBreakGlass" xml:space="preserve"><value>This account becomes the owner. The current owner account, if any, becomes a regular account.</value></data>
+  <data name="Admin.Users.MakeOwnerConfirm" xml:space="preserve"><value>Type this account's display name or {0} to confirm</value></data>
+  <data name="Admin.Users.MakeOwnerButton" xml:space="preserve"><value>Move ownership</value></data>
+  <data name="Admin.Users.Delete" xml:space="preserve"><value>Delete account</value></data>
+  <data name="Admin.Users.DeleteWarning" xml:space="preserve"><value>This permanently removes the account and its linked logins. It cannot be undone.</value></data>
+  <data name="Admin.Users.DeleteButton" xml:space="preserve"><value>Delete permanently</value></data>
+  <data name="Admin.Users.Pages" xml:space="preserve"><value>Pages</value></data>
+  <data name="Admin.Users.Prev" xml:space="preserve"><value>Previous</value></data>
+  <data name="Admin.Users.Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Admin.Users.PageOf" xml:space="preserve"><value>Page {0} of {1}</value></data>
+  <data name="Admin.Users.Done.banned" xml:space="preserve"><value>Account banned.</value></data>
+  <data name="Admin.Users.Done.unbanned" xml:space="preserve"><value>Account unbanned.</value></data>
+  <data name="Admin.Users.Done.planned" xml:space="preserve"><value>Plan assigned.</value></data>
+  <data name="Admin.Users.Done.planended" xml:space="preserve"><value>Plan ended. The account is back on the default plan.</value></data>
+  <data name="Admin.Users.Done.deleted" xml:space="preserve"><value>Account deleted.</value></data>
+  <data name="Admin.Users.Done.owner" xml:space="preserve"><value>Ownership moved.</value></data>
+  <data name="Admin.Users.Error.owner" xml:space="preserve"><value>The owner account cannot be banned. Move ownership to another account first.</value></data>
+  <data name="Admin.Users.Error.deleteowner" xml:space="preserve"><value>The owner account cannot be deleted. Move ownership to another account first.</value></data>
+  <data name="Admin.Users.Error.missing" xml:space="preserve"><value>That account no longer exists.</value></data>
+  <data name="Admin.Users.Error.date" xml:space="preserve"><value>Pick a last day that is today or later.</value></data>
+  <data name="Admin.Users.Error.plan" xml:space="preserve"><value>That plan does not exist.</value></data>
+  <data name="Admin.Users.Error.note" xml:space="preserve"><value>The note is too long.</value></data>
+  <data name="Admin.Users.Error.confirm" xml:space="preserve"><value>Confirmation did not match. Nothing changed.</value></data>
+  <data name="Admin.Users.Error.transfer" xml:space="preserve"><value>Ownership could not be moved. The account may be banned, deleted or already the owner.</value></data>
+  <data name="Admin.Plans.Title" xml:space="preserve"><value>Plans</value></data>
+  <data name="Admin.Plans.ListTitle" xml:space="preserve"><value>Plans</value></data>
+  <data name="Admin.Plans.Help" xml:space="preserve"><value>Accounts without an assigned plan use the default plan. Limits are stored now and enforced when refreshing arrives.</value></data>
+  <data name="Admin.Plans.Default" xml:space="preserve"><value>Default</value></data>
+  <data name="Admin.Plans.Shown" xml:space="preserve"><value>Shown</value></data>
+  <data name="Admin.Plans.Hidden" xml:space="preserve"><value>Hidden</value></data>
+  <data name="Admin.Plans.Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Admin.Plans.Price" xml:space="preserve"><value>Price text</value></data>
+  <data name="Admin.Plans.PriceHelp" xml:space="preserve"><value>Shown as written, for example $2 / month. Leave empty to show Free.</value></data>
+  <data name="Admin.Plans.MinAge" xml:space="preserve"><value>Minutes before the same data can be refreshed again (0-1440)</value></data>
+  <data name="Admin.Plans.PerHour" xml:space="preserve"><value>Refreshes per hour (1-10,000)</value></data>
+  <data name="Admin.Plans.Rank" xml:space="preserve"><value>Rank</value></data>
+  <data name="Admin.Plans.RankHelp" xml:space="preserve"><value>Plans are listed from the lowest rank to the highest.</value></data>
+  <data name="Admin.Plans.ShowOnPage" xml:space="preserve"><value>Show on the public Plans page</value></data>
+  <data name="Admin.Plans.MakeDefault" xml:space="preserve"><value>Default plan for everyone without an assignment</value></data>
+  <data name="Admin.Plans.Save" xml:space="preserve"><value>Save plan</value></data>
+  <data name="Admin.Plans.Delete" xml:space="preserve"><value>Delete plan</value></data>
+  <data name="Admin.Plans.AddTitle" xml:space="preserve"><value>Add a plan</value></data>
+  <data name="Admin.Plans.Key" xml:space="preserve"><value>Key</value></data>
+  <data name="Admin.Plans.KeyHelp" xml:space="preserve"><value>Lowercase letters, digits, - and _. It cannot be changed later.</value></data>
+  <data name="Admin.Plans.Add" xml:space="preserve"><value>Add plan</value></data>
+  <data name="Admin.Plans.Done.saved" xml:space="preserve"><value>Plan saved.</value></data>
+  <data name="Admin.Plans.Done.added" xml:space="preserve"><value>Plan added.</value></data>
+  <data name="Admin.Plans.Done.deleted" xml:space="preserve"><value>Plan deleted.</value></data>
+  <data name="Admin.Plans.Error.Key" xml:space="preserve"><value>The key must be 2-30 characters: lowercase letters, digits, - or _.</value></data>
+  <data name="Admin.Plans.Error.KeyTaken" xml:space="preserve"><value>Another plan already uses that key.</value></data>
+  <data name="Admin.Plans.Error.Name" xml:space="preserve"><value>Enter a name of up to 60 characters.</value></data>
+  <data name="Admin.Plans.Error.Price" xml:space="preserve"><value>The price text can be at most 40 characters.</value></data>
+  <data name="Admin.Plans.Error.MinAge" xml:space="preserve"><value>Minutes before a refresh must be between 0 and 1440.</value></data>
+  <data name="Admin.Plans.Error.PerHour" xml:space="preserve"><value>Refreshes per hour must be between 1 and 10,000.</value></data>
+  <data name="Admin.Plans.Error.PlanMissing" xml:space="preserve"><value>That plan no longer exists.</value></data>
+  <data name="Admin.Plans.Error.InUse" xml:space="preserve"><value>The default plan, or a plan that accounts are using right now, cannot be deleted.</value></data>
+  <data name="Plans.Title" xml:space="preserve"><value>Plans</value></data>
+  <data name="Plans.Intro" xml:space="preserve"><value>Everything on Kingshot Utils is free to read. Plans decide how often you can refresh player data from the source.</value></data>
+  <data name="Plans.Free" xml:space="preserve"><value>Free</value></data>
+  <data name="Plans.RefreshWait" xml:space="preserve"><value>Wait between refreshes of the same data</value></data>
+  <data name="Plans.RefreshAllowance" xml:space="preserve"><value>Refreshes allowed</value></data>
+  <data name="Plans.Minutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="Plans.PerHour" xml:space="preserve"><value>{0} per hour</value></data>
+  <data name="Plans.Current" xml:space="preserve"><value>Your current plan</value></data>
+  <data name="Plans.ComingSoon" xml:space="preserve"><value>Coming soon</value></data>
+  <data name="Plans.Unlocks" xml:space="preserve"><value>What you get</value></data>
+  <data name="Plans.Note" xml:space="preserve"><value>Paid plans are not open yet. Nothing is charged.</value></data>
+  <data name="Privacy.Title" xml:space="preserve"><value>Privacy</value></data>
+  <data name="Privacy.Intro" xml:space="preserve"><value>Kingshot Utils is an unofficial fan tool. You can read everything without an account. If you sign in, this is what we keep.</value></data>
+  <data name="Privacy.Stored.Title" xml:space="preserve"><value>What we store</value></data>
+  <data name="Privacy.Stored.Lead" xml:space="preserve"><value>When you sign in with Google, Discord or Facebook, we store:</value></data>
+  <data name="Privacy.Stored.Name" xml:space="preserve"><value>your display name, as the provider gives it</value></data>
+  <data name="Privacy.Stored.Avatar" xml:space="preserve"><value>the web address of your profile picture (we do not copy the picture)</value></data>
+  <data name="Privacy.Stored.Email" xml:space="preserve"><value>your email address, only if the provider shares one, and whether the provider says it is verified</value></data>
+  <data name="Privacy.Stored.ProviderId" xml:space="preserve"><value>the provider name and your ID at that provider</value></data>
+  <data name="Privacy.Stored.Times" xml:space="preserve"><value>when the account was created and when you were last seen</value></data>
+  <data name="Privacy.Stored.Refreshes" xml:space="preserve"><value>your refresh history: which data you asked to refresh, and when</value></data>
+  <data name="Privacy.NotStored.Title" xml:space="preserve"><value>What we do not store</value></data>
+  <data name="Privacy.NotStored.Body" xml:space="preserve"><value>We never see or keep your provider password. We do not sell or share your data, and we show no ads.</value></data>
+  <data name="Privacy.Use.Title" xml:space="preserve"><value>How we use it</value></data>
+  <data name="Privacy.Use.Body" xml:space="preserve"><value>To keep you signed in, show your name on your account page, apply your plan, and limit how often data is refreshed. Your email is visible only to the site owner, for support and account management.</value></data>
+  <data name="Privacy.Cookies.Title" xml:space="preserve"><value>Cookies</value></data>
+  <data name="Privacy.Cookies.Body" xml:space="preserve"><value>We use a sign-in cookie, a short-lived cookie while you sign in with a provider, and a language cookie. No tracking or advertising cookies.</value></data>
+  <data name="Privacy.Delete.Title" xml:space="preserve"><value>Deleting your data</value></data>
+  <data name="Privacy.Delete.Body" xml:space="preserve"><value>You can delete your account yourself at any time. It removes everything above that is tied to you.</value></data>
+  <data name="Privacy.Delete.Link" xml:space="preserve"><value>How to delete your data</value></data>
+  <data name="DeleteData.Title" xml:space="preserve"><value>Delete your data</value></data>
+  <data name="DeleteData.Intro" xml:space="preserve"><value>You can delete your account and the data tied to it yourself, immediately, without asking anyone.</value></data>
+  <data name="DeleteData.Steps.Title" xml:space="preserve"><value>Steps</value></data>
+  <data name="DeleteData.Step1" xml:space="preserve"><value>Sign in with the same provider you used before.</value></data>
+  <data name="DeleteData.Step2" xml:space="preserve"><value>Open your account page and find Delete my account.</value></data>
+  <data name="DeleteData.Step3" xml:space="preserve"><value>Open it and press Delete my account permanently.</value></data>
+  <data name="DeleteData.SignInLink" xml:space="preserve"><value>Sign in to delete my account</value></data>
+  <data name="DeleteData.AccountLink" xml:space="preserve"><value>Go to my account</value></data>
+  <data name="DeleteData.Removed.Title" xml:space="preserve"><value>What is removed</value></data>
+  <data name="DeleteData.Removed.Body" xml:space="preserve"><value>Your display name, avatar address, email, provider IDs, plan and linked logins are deleted. Past refreshes stay only as anonymous counts, with no link back to you.</value></data>
+  <data name="DeleteData.Provider.Title" xml:space="preserve"><value>At the provider</value></data>
+  <data name="DeleteData.Provider.Body" xml:space="preserve"><value>Deleting here does not touch your Google, Discord or Facebook account. To stop this site from using your login, you can also remove Kingshot Utils from the connected apps in that provider's settings.</value></data>
+  <data name="DeleteData.BackToPrivacy" xml:space="preserve"><value>Back to Privacy</value></data>
+  <data name="Data.LastUpdate" xml:space="preserve"><value>Last update</value></data>
+  <data name="Data.Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="Data.RefreshWait" xml:space="preserve"><value>Next refresh in {0} min</value></data>
+  <data name="Data.RefreshCap" xml:space="preserve"><value>Hourly limit reached</value></data>
+  <data name="Data.RefreshSignIn" xml:space="preserve"><value>Sign in to refresh</value></data>
+  <data name="Data.RefreshBusy" xml:space="preserve"><value>Data service busy</value></data>
+  <data name="Data.RefreshNotAllowed" xml:space="preserve"><value>Refresh is not available</value></data>
+  <data name="Data.RefreshResult.1" xml:space="preserve"><value>Refreshed with the latest data.</value></data>
+  <data name="Data.RefreshResult.wait" xml:space="preserve"><value>This was refreshed recently. Try again after the wait.</value></data>
+  <data name="Data.RefreshResult.cap" xml:space="preserve"><value>Hourly refresh limit reached. Try again later.</value></data>
+  <data name="Data.RefreshResult.nokey" xml:space="preserve"><value>Could not refresh right now. The data service is busy.</value></data>
+  <data name="Data.RefreshResult.pending" xml:space="preserve"><value>MightPulse is still fetching fresh data. Check again in a few minutes.</value></data>
+  <data name="Data.RefreshResult.notfound" xml:space="preserve"><value>MightPulse has no newer record of this. The stored copy was kept.</value></data>
+  <data name="Data.RefreshResult.denied" xml:space="preserve"><value>Sign in to refresh data.</value></data>
+  <data name="Admin.Users.Refreshes24h" xml:space="preserve"><value>Refreshes in the last 24 hours</value></data>
+  <data name="Admin.Error.AutoRefreshRange" xml:space="preserve"><value>Auto-refresh age must be a whole number of hours from 0 to 720.</value></data>
+  <data name="Admin.Error.ScoresRefreshRange" xml:space="preserve"><value>The scores refresh interval must be a whole number of minutes from 1 to 1,440.</value></data>
+  <data name="Admin.Error.DataRefreshRange" xml:space="preserve"><value>The home data refresh interval must be a whole number of minutes from 5 to 1,440.</value></data>
+  <data name="Admin.Error.RetentionRange" xml:space="preserve"><value>Log retention must be a whole number of days from 1 to 365.</value></data>
+  <data name="Admin.Settings.RefreshTitle" xml:space="preserve"><value>Refreshing data</value></data>
+  <data name="Admin.Settings.AutoRefresh" xml:space="preserve"><value>Auto-refresh age (hours)</value></data>
+  <data name="Admin.Settings.AutoRefreshHelp" xml:space="preserve"><value>A stored copy older than this is refreshed in the background when someone views it. 0 turns it off.</value></data>
+  <data name="Admin.Settings.ScoresRefresh" xml:space="preserve"><value>Home KvK scores interval (minutes)</value></data>
+  <data name="Admin.Settings.ScoresRefreshHelp" xml:space="preserve"><value>How often the home kingdom's KvK scores are refreshed on a schedule.</value></data>
+  <data name="Admin.Settings.DataRefresh" xml:space="preserve"><value>Home data interval (minutes)</value></data>
+  <data name="Admin.Settings.DataRefreshHelp" xml:space="preserve"><value>How often the home kingdom, alliance, KvK and events are refreshed on a schedule.</value></data>
+  <data name="Admin.Settings.Retention" xml:space="preserve"><value>Refresh log retention (days)</value></data>
+  <data name="Admin.Settings.RetentionHelp" xml:space="preserve"><value>Refresh log entries older than this are deleted once a day.</value></data>
+  <data name="Admin.Tab.Data" xml:space="preserve"><value>Stored data</value></data>
+  <data name="Admin.Data.Title" xml:space="preserve"><value>Stored data</value></data>
+  <data name="Admin.Data.Heading" xml:space="preserve"><value>Stored data</value></data>
+  <data name="Admin.Data.Help" xml:space="preserve"><value>Every page is served from these saved copies of MightPulse data. Refreshing here ignores the visitor limits; deleting a copy also drops it from memory.</value></data>
+  <data name="Admin.Data.Copies" xml:space="preserve"><value>copies stored</value></data>
+  <data name="Admin.Data.Oldest" xml:space="preserve"><value>Oldest fetched</value></data>
+  <data name="Admin.Data.Newest" xml:space="preserve"><value>newest fetched</value></data>
+  <data name="Admin.Data.ByKind" xml:space="preserve"><value>Copies by kind</value></data>
+  <data name="Admin.Data.HomeTitle" xml:space="preserve"><value>Home kingdom</value></data>
+  <data name="Admin.Data.HomeHelp" xml:space="preserve"><value>Refresh the home kingdom, alliance, KvK, KvK scores and events now. This spends calls.</value></data>
+  <data name="Admin.Data.HomeNone" xml:space="preserve"><value>No home kingdom is set. Choose one in Settings first.</value></data>
+  <data name="Admin.Data.HomeRefresh" xml:space="preserve"><value>Refresh home now</value></data>
+  <data name="Admin.Data.HomeResults" xml:space="preserve"><value>Home refresh results</value></data>
+  <data name="Admin.Data.Search" xml:space="preserve"><value>Find by key prefix</value></data>
+  <data name="Admin.Data.SearchGo" xml:space="preserve"><value>Search</value></data>
+  <data name="Admin.Data.Empty" xml:space="preserve"><value>No stored copies match.</value></data>
+  <data name="Admin.Data.Fetched" xml:space="preserve"><value>Fetched</value></data>
+  <data name="Admin.Data.RefreshedBy" xml:space="preserve"><value>Refreshed by</value></data>
+  <data name="Admin.Data.Automatic" xml:space="preserve"><value>Automatic</value></data>
+  <data name="Admin.Data.Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="Admin.Data.Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Admin.Data.Limited" xml:space="preserve"><value>Showing the newest {0}. Narrow the prefix to see others.</value></data>
+  <data name="Admin.Data.DeleteAllTitle" xml:space="preserve"><value>Delete all stored data</value></data>
+  <data name="Admin.Data.DeleteAllHelp" xml:space="preserve"><value>Removes every stored copy and clears memory. Pages then fetch fresh data on demand, which spends calls.</value></data>
+  <data name="Admin.Data.DeleteAllLabel" xml:space="preserve"><value>Type {0} to confirm</value></data>
+  <data name="Admin.Data.DeleteAll" xml:space="preserve"><value>Delete all</value></data>
+  <data name="Admin.Data.Done.refreshed" xml:space="preserve"><value>Refreshed.</value></data>
+  <data name="Admin.Data.Done.pending" xml:space="preserve"><value>MightPulse is still preparing this data. The stored copy is unchanged.</value></data>
+  <data name="Admin.Data.Done.notfound" xml:space="preserve"><value>MightPulse has nothing for this. The stored copy is unchanged.</value></data>
+  <data name="Admin.Data.Done.failed" xml:space="preserve"><value>The refresh did not go through. The stored copy is unchanged.</value></data>
+  <data name="Admin.Data.Done.deleted" xml:space="preserve"><value>Copy deleted.</value></data>
+  <data name="Admin.Data.Done.deleted-all" xml:space="preserve"><value>All stored copies deleted and memory cleared.</value></data>
+  <data name="Admin.Data.Done.home" xml:space="preserve"><value>Home refresh finished.</value></data>
+  <data name="Admin.Data.Done.nohome" xml:space="preserve"><value>No home kingdom is set, so nothing was refreshed.</value></data>
+  <data name="Admin.Data.Error.confirm" xml:space="preserve"><value>Nothing was deleted. Type DELETE exactly to confirm.</value></data>
+  <data name="Admin.Data.Outcome.ok" xml:space="preserve"><value>Refreshed</value></data>
+  <data name="Admin.Data.Outcome.pending" xml:space="preserve"><value>Pending</value></data>
+  <data name="Admin.Data.Outcome.notfound" xml:space="preserve"><value>Not found</value></data>
+  <data name="Admin.Data.Outcome.failed" xml:space="preserve"><value>Failed</value></data>
+  <data name="Admin.Data.Outcome.nokey" xml:space="preserve"><value>No key available</value></data>
+  <data name="Admin.Data.Outcome.blocked" xml:space="preserve"><value>Blocked</value></data>
+  <data name="Admin.Tab.Access" xml:space="preserve"><value>Feature access</value></data>
+  <data name="Admin.AccessPanel.Title" xml:space="preserve"><value>Feature access</value></data>
+  <data name="Admin.Access.ListTitle" xml:space="preserve"><value>Who can use what</value></data>
+  <data name="Admin.Access.Help" xml:space="preserve"><value>Choose the audience for each feature. A change applies on the next request. As the owner you can use every feature except one that is switched off.</value></data>
+  <data name="Admin.Access.Audience" xml:space="preserve"><value>Audience</value></data>
+  <data name="Admin.Access.Audience.everyone" xml:space="preserve"><value>Everyone</value></data>
+  <data name="Admin.Access.Audience.signed-in" xml:space="preserve"><value>Signed-in users</value></data>
+  <data name="Admin.Access.Audience.plan" xml:space="preserve"><value>{0} plan or higher</value></data>
+  <data name="Admin.Access.Audience.missing" xml:space="preserve"><value>Plan {0} was removed: owner only</value></data>
+  <data name="Admin.Access.Audience.owner" xml:space="preserve"><value>Owner only</value></data>
+  <data name="Admin.Access.PlanHidden" xml:space="preserve"><value>{0} (hidden)</value></data>
+  <data name="Admin.Access.Audience.off" xml:space="preserve"><value>Off for everyone</value></data>
+  <data name="Admin.Access.Save" xml:space="preserve"><value>Save audience</value></data>
+  <data name="Admin.Access.Done.saved" xml:space="preserve"><value>Audience saved.</value></data>
+  <data name="Admin.Access.Error.Audience" xml:space="preserve"><value>That audience is not valid. Pick one from the list.</value></data>
+  <data name="FeatureGate.Title" xml:space="preserve"><value>This feature is limited</value></data>
+  <data name="FeatureGate.SignIn" xml:space="preserve"><value>Sign in to see this</value></data>
+  <data name="FeatureGate.SignInAction" xml:space="preserve"><value>Sign in</value></data>
+  <data name="FeatureGate.Plan" xml:space="preserve"><value>Available on {0}</value></data>
+  <data name="FeatureGate.PlanAction" xml:space="preserve"><value>See plans</value></data>
+  <data name="Feature.player.location.Name" xml:space="preserve"><value>Player location</value></data>
+  <data name="Feature.player.location.Description" xml:space="preserve"><value>Shows which kingdom and region a player is in.</value></data>
+  <data name="Feature.kingdom.browse-other.Name" xml:space="preserve"><value>Browse other kingdoms</value></data>
+  <data name="Feature.kingdom.browse-other.Description" xml:space="preserve"><value>Opening kingdoms other than the visitor's own.</value></data>
+  <data name="Feature.player.full-image.Name" xml:space="preserve"><value>Full player image</value></data>
+  <data name="Feature.player.full-image.Description" xml:space="preserve"><value>Controls the enlarged view of player pictures, alliance flags and kingdom banners only. The small thumbnail uses the same image address, so it cannot be hidden separately.</value></data>
+  <data name="Feature.player.lookup.Name" xml:space="preserve"><value>Player lookup</value></data>
+  <data name="Feature.player.lookup.Description" xml:space="preserve"><value>Searching for a player and opening a player page.</value></data>
+  <data name="Feature.player.compare.Name" xml:space="preserve"><value>Player comparison</value></data>
+  <data name="Feature.player.compare.Description" xml:space="preserve"><value>Comparing two players side by side.</value></data>
+  <data name="Feature.player.heroes-gear.Name" xml:space="preserve"><value>Heroes and gear</value></data>
+  <data name="Feature.player.heroes-gear.Description" xml:space="preserve"><value>The heroes and gear section of a player page.</value></data>
+  <data name="Feature.alliance.lookup.Name" xml:space="preserve"><value>Alliance lookup</value></data>
+  <data name="Feature.alliance.lookup.Description" xml:space="preserve"><value>Searching for an alliance and opening an alliance page.</value></data>
+  <data name="Feature.alliance.compare.Name" xml:space="preserve"><value>Alliance comparison</value></data>
+  <data name="Feature.alliance.compare.Description" xml:space="preserve"><value>Comparing two alliances side by side.</value></data>
+  <data name="Feature.kvk.matchups.Name" xml:space="preserve"><value>Kingdom vs Kingdom matchups</value></data>
+  <data name="Feature.kvk.matchups.Description" xml:space="preserve"><value>The matchup pages for Kingdom vs Kingdom events.</value></data>
+  <data name="Feature.data.refresh.Name" xml:space="preserve"><value>Refresh data</value></data>
+  <data name="Feature.data.refresh.Description" xml:space="preserve"><value>The Refresh button that fetches fresh data from the source.</value></data>
 </root>

@@ -1,0 +1,43 @@
+@* The editable fields of one plan. Model: (plan, id suffix for unique element ids). *@
+@using Kingshot_Utils.Accounts
+@model (Plan Plan, string Suffix)
+@{
+    var p = Model.Plan;
+    var s = Model.Suffix;
+    // Failed validation re-renders what was typed, including the out-of-range sentinel -1 for "not a number".
+    string Num(int v) => v == -1 ? "" : v.ToString(System.Globalization.CultureInfo.InvariantCulture);
+}
+<label class="form-label" for="plan-name-@s">@L["Admin.Plans.Name"]</label>
+<input class="form-control" id="plan-name-@s" name="name" type="text" dir="auto" maxlength="@PlanService.NameMaxLength" autocomplete="off" required value="@p.Name" />
+<label class="form-label" for="plan-price-@s">@L["Admin.Plans.Price"]</label>
+<input class="form-control" id="plan-price-@s" name="displayPrice" type="text" dir="auto" maxlength="@PlanService.PriceMaxLength" autocomplete="off" value="@p.DisplayPrice" />
+<p class="meta">@L["Admin.Plans.PriceHelp"]</p>
+<div class="admin-pair">
+    <div>
+        <label class="form-label" for="plan-minage-@s">@L["Admin.Plans.MinAge"]</label>
+        <input class="form-control" id="plan-minage-@s" name="minAge" type="number" inputmode="numeric" min="0" max="@PlanService.MinAgeMax" dir="ltr" required value="@Num(p.RefreshMinAgeMinutes)" />
+    </div>
+    <div>
+        <label class="form-label" for="plan-perhour-@s">@L["Admin.Plans.PerHour"]</label>
+        <input class="form-control" id="plan-perhour-@s" name="perHour" type="number" inputmode="numeric" min="1" max="@PlanService.PerHourMax" dir="ltr" required value="@Num(p.RefreshesPerHour)" />
+    </div>
+</div>
+<label class="form-label" for="plan-rank-@s">@L["Admin.Plans.Rank"]</label>
+<input class="form-control" id="plan-rank-@s" name="rank" type="number" inputmode="numeric" dir="ltr" value="@p.Rank" />
+<p class="meta">@L["Admin.Plans.RankHelp"]</p>
+<div class="form-check">
+    <input class="form-check-input" id="plan-enabled-@s" name="enabled" type="checkbox" value="true" checked="@p.Enabled" disabled="@p.IsDefault" />
+    <label class="form-check-label" for="plan-enabled-@s">@L["Admin.Plans.ShowOnPage"]</label>
+    @if (p.IsDefault)
+    {
+        <input type="hidden" name="enabled" value="true" />
+    }
+</div>
+<div class="form-check">
+    <input class="form-check-input" id="plan-default-@s" name="isDefault" type="checkbox" value="true" checked="@p.IsDefault" disabled="@p.IsDefault" />
+    <label class="form-check-label" for="plan-default-@s">@L["Admin.Plans.MakeDefault"]</label>
+    @if (p.IsDefault)
+    {
+        <input type="hidden" name="isDefault" value="true" />
+    }
+</div>

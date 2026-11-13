@@ -17,20 +17,29 @@ public sealed class MightPulseHttpClient : IMightPulseClient
 
     private readonly HttpClient _http;
     private readonly MightPulseOptions _options;
+    private readonly string? _apiKey;
+    private readonly bool _forceFresh;
 
     public event Action<RateLimitSnapshot>? RateLimitObserved;
 
-    public MightPulseHttpClient(HttpClient http, IOptions<MightPulseOptions> options)
+    /// <param name="apiKey">The key to send, supplied per client (it is not read from the options).</param>
+    /// <param name="forceFresh">Ask MightPulse for a live copy of player data (<c>max_age=0</c>).</param>
+    public MightPulseHttpClient(HttpClient http, IOptions<MightPulseOptions> options, string? apiKey, bool forceFresh = false)
     {
         _http = http;
         _options = options.Value;
+        _apiKey = apiKey;
+        _forceFresh = forceFresh;
     }
+
+    private string FreshQuery => _forceFresh ? "&max_age=0" : "";
 
     public Task<MightPulseResult<PlayerDto>> GetPlayerAsync(string id, PlayerIncludes include = PlayerIncludes.Base,
         PlayerIdType idType = PlayerIdType.GovernorId, CallPriority priority = CallPriority.Interactive, CancellationToken ct = default)
     {
         var path = $"/players/{Esc(id)}?include={include.ToQueryValue()}";
         if (idType != PlayerIdType.GovernorId) path += $"&id_type={idType.ToQueryValue()}";
+        path += FreshQuery;
         return GetAsync<PlayerDto>(path, ct);
     }
 
@@ -40,7 +49,7 @@ public sealed class MightPulseHttpClient : IMightPulseClient
         if (ids.Count > MaxBatchIds)
             throw new ArgumentException($"At most {MaxBatchIds} ids per request.", nameof(ids));
         var joined = string.Join(',', ids.Select(Esc));
-        return GetAsync<PlayersBatchDto>($"/players?ids={joined}&include={include.ToQueryValue()}", ct);
+        return GetAsync<PlayersBatchDto>($"/players?ids={joined}&include={include.ToQueryValue()}{FreshQuery}", ct);
     }
 
     public Task<MightPulseResult<AllianceDto>> GetAllianceAsync(int kid, string tag,
@@ -86,8 +95,8 @@ public sealed class MightPulseHttpClient : IMightPulseClient
         using var req = new HttpRequestMessage(HttpMethod.Get, _options.BaseUrl.TrimEnd('/') + pathAndQuery);
         req.Headers.TryAddWithoutValidation("User-Agent", UserAgent);
         req.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
-        if (!string.IsNullOrEmpty(_options.ApiKey))
-            req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _options.ApiKey);
+        if (!string.IsNullOrEmpty(_apiKey))
+            req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _apiKey);
 
         HttpResponseMessage resp;
         string body;

@@ -1,5 +1,8 @@
 @using System.Globalization
 @inject SafeSiteSettings SiteSettings
+@inject Kingshot_Utils.Accounts.CurrentVisitor Visitor
+@inject Kingshot_Utils.Accounts.AuthProviderStore AuthProviders
+@inject Kingshot_Utils.Access.IAccessService Access
 @{
     var site = await SiteSettings.GetAsync(Context.RequestAborted);
     var cultures = SiteCultures.Enabled(site);
@@ -20,11 +23,18 @@
         ("kvk", "~/kvk", "Nav.Kvk"),
         ("events", "~/events", "Nav.Events"),
     };
+    // A lookup the owner switched off is not worth a nav slot (a hidden gate means nobody gets in, not even with a sign-in or plan).
+    var hidden = new List<string>();
+    if (await Access.GateAsync("player.lookup", Context.RequestAborted) is Kingshot_Utils.Access.FeatureGate.Hidden) hidden.Add("players");
+    if (await Access.GateAsync("alliance.lookup", Context.RequestAborted) is Kingshot_Utils.Access.FeatureGate.Hidden) hidden.Add("alliances");
+    nav = nav.Where(n => !hidden.Contains(n.Section)).ToArray();
     // Phone tab bar shows four destinations; the rest sit behind "More".
     var tabSections = new[] { "", "players", "alliances", "kvk" };
     var moreItems = nav.Where(n => !tabSections.Contains(n.Section)).ToArray();
     var moreActive = moreItems.Any(n => n.Section == section);
     string? Current(string s) => s == section ? "page" : null;
+    // Offer sign-in only while there is a provider to sign in with, and not on the sign-in pages themselves.
+    var showSignIn = Visitor.UserId is null && section != "signin" && AuthProviders.GetAll().Any(p => p.Enabled);
 }
 <!DOCTYPE html>
 <html lang="@culture" dir="@(rtl ? "rtl" : "ltr")">
@@ -83,6 +93,43 @@
                 </select>
                 <noscript><button type="submit" class="lang-go">@L["Shell.ChangeLanguage"]</button></noscript>
             </form>
+
+            @if (Visitor.UserId is not null)
+            {
+                <div class="dropdown acct-menu" data-account-menu>
+                    <button type="button" class="acct-btn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="@L["Auth.Nav.Menu"]: @Visitor.DisplayName">
+                        <partial name="_Avatar" model="@((Visitor.DisplayName, Visitor.AvatarUrl, "sm"))"/>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end acct-dropdown">
+                        <li class="acct-dropdown-name" dir="auto">@Visitor.DisplayName</li>
+                        <li><a class="dropdown-item" href="~/account">@L["Auth.Nav.Account"]</a></li>
+                        @if (Visitor.IsOwner)
+                        {
+                            <li><a class="dropdown-item" href="~/admin" data-admin-link>@L["Auth.Nav.Admin"]</a></li>
+                        }
+                        <li>
+                            <form method="post" action="~/signout">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="dropdown-item">@L["Auth.Nav.SignOut"]</button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            }
+            else if (Visitor.IsOwner)
+            {
+                <a class="acct-signin" href="~/admin" data-admin-link>
+                    <svg class="acct-signin-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 3 4 6v6c0 4.4 3.2 8 8 9 4.8-1 8-4.6 8-9V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                    <span class="acct-signin-text">@L["Auth.Nav.Admin"]</span>
+                </a>
+            }
+            else if (showSignIn)
+            {
+                <a class="acct-signin" href="~/signin?returnUrl=@Uri.EscapeDataString(returnUrl)" aria-label="@L["Auth.Nav.SignIn"]" data-signin-link>
+                    <svg class="acct-signin-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                    <span class="acct-signin-text">@L["Auth.Nav.SignIn"]</span>
+                </a>
+            }
         </div>
     </div>
 </header>
@@ -143,6 +190,7 @@
 
 <footer class="site-footer">
     <p>@L["Footer.Unofficial"]</p>
+    <p class="footer-links"><a href="~/plans">@L["Nav.Plans"]</a> <span aria-hidden="true">·</span> <a href="~/privacy">@L["Footer.Privacy"]</a></p>
     <p>@L["Footer.DataCredit"] <a href="https://mightpulse.com" rel="noopener" lang="en" dir="ltr">MightPulse</a></p>
 </footer>
 

@@ -11,14 +11,14 @@ namespace Kingshot_Utils.Tests.Admin;
 public class AdminAuthTests
 {
     [Fact]
-    public async Task Admin_index_redirects_anonymous_to_login()
+    public async Task Admin_index_redirects_anonymous_to_signin()
     {
         using var f = new SiteFactory();
         var res = await new AdminSession(f).GetAsync("/admin");
 
         Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
-        Assert.Equal("/admin/login", res.Headers.Location!.AbsolutePath);
-        Assert.Contains("ReturnUrl=%2Fadmin", res.Headers.Location.Query);
+        Assert.Equal("/signin", res.Headers.Location!.OriginalString.Split('?')[0]);
+        Assert.Contains("returnUrl=%2Fadmin", res.Headers.Location.OriginalString);
     }
 
     [Fact]

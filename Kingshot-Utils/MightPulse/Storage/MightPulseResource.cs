@@ -1,0 +1,143 @@
+using System.Globalization;
+using Kingshot_Utils.Features.Input;
+
+namespace Kingshot_Utils.MightPulse.Storage;
+
+/// <summary>
+/// One stored MightPulse entity. <see cref="Key"/> is the only way a resource key is produced and
+/// <see cref="TryParse"/> the only way one is read back: lowercase, colon-separated, canonical (a key that
+/// parses to a resource with a different <see cref="Key"/> is rejected).
+/// </summary>
+public abstract record MightPulseResource
+{
+    /// <summary>The widest key the database column holds.</summary>
+    public const int MaxKeyLength = 760;
+
+    public abstract string Key { get; }
+
+    /// <summary>The key prefix, stored in the <c>kind</c> column.</summary>
+    public string Kind => Key.Split(':', 2)[0];
+
+    public static bool TryParse(string? key, out MightPulseResource? resource)
+    {
+        resource = null;
+        if (string.IsNullOrEmpty(key) || key.Length > MaxKeyLength) return false;
+
+        var parsed = ParseCore(key);
+        if (parsed is null || parsed.Key != key) return false;
+
+        resource = parsed;
+        return true;
+    }
+
+    private static MightPulseResource? ParseCore(string key)
+    {
+        var parts = key.Split(':');
+        switch (parts[0])
+        {
+            case "player" when parts.Length == 3:
+                return parts[1] switch
+                {
+                    "governor" when IdParsing.TryParseGovernorId(parts[2], out var gid) => new PlayerResource(gid, PlayerIdType.GovernorId),
+                    "uid" when IsDigits(parts[2], 1, 20) => new PlayerResource(parts[2], PlayerIdType.Uid),
+                    _ => null,
+                };
+            case "players" when parts.Length == 2:
+                var ids = parts[1].Split(',');
+                if (ids.Length is < 1 or > IdParsing.MaxCompareIds) return null;
+                foreach (var id in ids)
+                {
+                    if (!IdParsing.TryParseGovernorId(id, out _)) return null;
+                }
+
+                return new PlayersBatchResource(ids);
+            case "alliance":
+                // The tag is everything after the second colon, so a tag containing ':' still parses.
+                var a = key.Split(':', 3);
+                return a.Length == 3 && TryKid(a[1], out var akid) && IdParsing.TryParseAllianceTag(a[2], out var tag)
+                    ? new AllianceResource(akid, tag)
+                    : null;
+            case "kingdom" when parts.Length == 2:
+                return TryKid(parts[1], out var kid) ? new KingdomResource(kid) : null;
+            case "ranks" when parts.Length == 3:
+                return TryKid(parts[1], out var rkid) && LeaderboardCatalog.All.Any(b => b.Slug == parts[2])
+                    ? new RanksResource(rkid, parts[2])
+                    : null;
+            case "events" when parts.Length == 2:
+                return TryKid(parts[1], out var ekid) ? new EventsResource(ekid) : null;
+            case "kvk" when parts.Length == 2:
+                return TryKid(parts[1], out var vkid) ? new KvkResource(vkid) : null;
+            case "kvkscores" when parts.Length == 2:
+                return TryKid(parts[1], out var skid) ? new KvkScoresResource(skid) : null;
+            case "kvkmatchups" when parts.Length == 1:
+                return new KvkMatchupsResource();
+            case "kingdoms" when parts.Length == 3:
+                return TryInt(parts[1], KingdomsPageResource.MaxPage, out var page) && TryInt(parts[2], KingdomsPageResource.MaxSize, out var size)
+                    ? new KingdomsPageResource(page, size)
+                    : null;
+            default:
+                return null;
+        }
+    }
+
+    private static bool TryKid(string s, out int kid) => IdParsing.TryParseKingdomId(s, out kid);
+
+    private static bool TryInt(string s, int max, out int value) =>
+        int.TryParse(s, NumberStyles.None, CultureInfo.InvariantCulture, out value) && value >= 1 && value <= max;
+
+    private static bool IsDigits(string s, int min, int max) => s.Length >= min && s.Length <= max && s.All(char.IsAsciiDigit);
+}
+
+public sealed record PlayerResource(string Id, PlayerIdType IdType) : MightPulseResource
+{
+    public override string Key => $"player:{(IdType == PlayerIdType.Uid ? "uid" : "governor")}:{Id}";
+}
+
+public sealed record PlayersBatchResource(IReadOnlyList<string> Ids) : MightPulseResource
+{
+    public override string Key => "players:" + string.Join(',', Ids.Order(StringComparer.Ordinal));
+}
+
+public sealed record AllianceResource(int Kid, string Tag) : MightPulseResource
+{
+    public override string Key => $"alliance:{Kid.ToString(CultureInfo.InvariantCulture)}:{Tag}";
+}
+
+/// <summary>A kingdom, always fetched with its boards.</summary>
+public sealed record KingdomResource(int Kid) : MightPulseResource
+{
+    public override string Key => $"kingdom:{Kid.ToString(CultureInfo.InvariantCulture)}";
+}
+
+public sealed record RanksResource(int Kid, string Board) : MightPulseResource
+{
+    public override string Key => $"ranks:{Kid.ToString(CultureInfo.InvariantCulture)}:{Board}";
+}
+
+public sealed record EventsResource(int Kid) : MightPulseResource
+{
+    public override string Key => $"events:{Kid.ToString(CultureInfo.InvariantCulture)}";
+}
+
+public sealed record KvkResource(int Kid) : MightPulseResource
+{
+    public override string Key => $"kvk:{Kid.ToString(CultureInfo.InvariantCulture)}";
+}
+
+public sealed record KvkScoresResource(int Kid) : MightPulseResource
+{
+    public override string Key => $"kvkscores:{Kid.ToString(CultureInfo.InvariantCulture)}";
+}
+
+public sealed record KvkMatchupsResource : MightPulseResource
+{
+    public override string Key => "kvkmatchups";
+}
+
+public sealed record KingdomsPageResource(int Page, int Size) : MightPulseResource
+{
+    public const int MaxPage = 10_000;
+    public const int MaxSize = 100;
+
+    public override string Key => $"kingdoms:{Page.ToString(CultureInfo.InvariantCulture)}:{Size.ToString(CultureInfo.InvariantCulture)}";
+}

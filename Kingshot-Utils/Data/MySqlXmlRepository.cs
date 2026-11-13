@@ -2,6 +2,8 @@ using System.Xml.Linq;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.DataProtection.KeyManagement;
 using Microsoft.AspNetCore.DataProtection.Repositories;
+using Kingshot_Utils.Secrets;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 
 namespace Kingshot_Utils.Data;
@@ -34,7 +36,12 @@ public static class DataProtectionServiceCollectionExtensions
     {
         services.AddDataProtection().SetApplicationName(ApplicationName);
         services.AddOptions<KeyManagementOptions>()
-            .Configure<IMySqlDb>((o, db) => o.XmlRepository = new MySqlXmlRepository(db));
+            .Configure<IMySqlDb, MasterKey>((o, db, masterKey) =>
+            {
+                o.XmlRepository = new MySqlXmlRepository(db);
+                o.XmlEncryptor = new MasterKeyXmlEncryptor(masterKey); // the ring is useless without Secrets:MasterKey
+            });
+        services.TryAddSingleton<ISecretProtector, SecretProtector>();
         return services;
     }
 }

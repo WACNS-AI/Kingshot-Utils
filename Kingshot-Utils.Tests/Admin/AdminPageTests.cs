@@ -27,6 +27,10 @@ public class AdminPageTests
             ["DefaultCulture"] = "ar",
             ["InteractiveDailyReserve"] = "2500",
             ["PerIpPermitsPerMinute"] = "12",
+            ["AutoRefreshAgeHours"] = "24",
+            ["HomeScoresRefreshMinutes"] = "5",
+            ["HomeDataRefreshMinutes"] = "60",
+            ["RefreshLogRetentionDays"] = "30",
         };
         foreach (var (k, v) in overrides ?? new()) form[k] = v;
         return form;
@@ -51,6 +55,7 @@ public class AdminPageTests
         Assert.Equal(["en", "ar"], s.EnabledCultures);
         Assert.Equal(2500, s.InteractiveDailyReserve);
         Assert.Equal(12, s.PerIpPermitsPerMinute);
+        Assert.Equal(24, s.AutoRefreshAgeHours);
         Assert.Equal(1, fake.Alliance.Calls);
     }
 
@@ -69,6 +74,47 @@ public class AdminPageTests
         Assert.Contains("data-admin-error=\"HomeAllianceNotFound\"", html);
         Assert.Equal(new SiteSettings().SiteName, (await Settings(f)).SiteName);
         Assert.Null((await Settings(f)).HomeAllianceTag);
+    }
+
+    [Theory]
+    [InlineData("AutoRefreshAgeHours", "721", "AutoRefreshRange")]
+    [InlineData("AutoRefreshAgeHours", "-1", "AutoRefreshRange")]
+    [InlineData("HomeScoresRefreshMinutes", "0", "ScoresRefreshRange")]
+    [InlineData("HomeScoresRefreshMinutes", "1441", "ScoresRefreshRange")]
+    [InlineData("HomeDataRefreshMinutes", "4", "DataRefreshRange")]
+    [InlineData("HomeDataRefreshMinutes", "1441", "DataRefreshRange")]
+    [InlineData("RefreshLogRetentionDays", "0", "RetentionRange")]
+    [InlineData("RefreshLogRetentionDays", "366", "RetentionRange")]
+    public async Task Settings_validation_rejects_out_of_range_values(string field, string value, string code)
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Alliance.Returns(new AllianceDto());
+        using var f = FactoryWith(fake);
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var res = await owner.PostFormAsync("/admin", "/admin/settings", Form(new() { [field] = value }));
+
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Contains($"data-admin-error=\"{code}\"", await res.Content.ReadAsStringAsync());
+        Assert.Equal("Kingshot Utils", (await Settings(f)).SiteName);
+    }
+
+    [Theory]
+    [InlineData("AutoRefreshAgeHours", "0")]
+    [InlineData("AutoRefreshAgeHours", "720")]
+    [InlineData("HomeScoresRefreshMinutes", "1")]
+    [InlineData("HomeDataRefreshMinutes", "5")]
+    [InlineData("RefreshLogRetentionDays", "365")]
+    public async Task Settings_validation_accepts_range_edges(string field, string value)
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Alliance.Returns(new AllianceDto());
+        using var f = FactoryWith(fake);
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var res = await owner.PostFormAsync("/admin", "/admin/settings", Form(new() { [field] = value }));
+
+        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
     }
 
     [Fact]
@@ -174,7 +220,8 @@ public class AdminPageTests
 
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
         Assert.DoesNotContain("test-key", html);
-        Assert.Contains("kss_…-key", html);
+        Assert.DoesNotContain("data-api-key", html);
+        Assert.Contains("/admin/keys", html);
     }
 
     [Fact]
@@ -257,7 +304,7 @@ public class AdminPageTests
         // The login form supplies a valid antiforgery token for the anonymous client.
         var res = await anon.PostFormAsync("/admin/login", "/admin/cache/clear", new());
         Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
-        Assert.StartsWith("/admin/login", res.Headers.Location!.AbsolutePath);
+        Assert.StartsWith("/signin", res.Headers.Location!.OriginalString);
     }
 
     [Fact]
@@ -274,6 +321,20 @@ public class AdminPageTests
         Assert.Matches(@"^kingshot-\d{8}\.sql$", res.Content.Headers.ContentDisposition!.FileName!.Trim('"'));
         Assert.Contains("CREATE TABLE", sql);
         Assert.Contains("site_settings", sql);
+    }
+
+    [Fact]
+    public async Task Refresh_endpoint_is_rate_limited_like_the_live_api_pages()
+    {
+        using var f = new SiteFactory();
+        await f.Services.GetRequiredService<ISiteSettingsService>()
+            .SaveAsync(new SiteSettings { PerIpPermitsPerMinute = 1 });
+        var s = new Kingshot_Utils.Tests.Infrastructure.UserSession(f);
+
+        // A bad resource key answers 400 without any MightPulse call, but still spends a permit.
+        var bad = new Dictionary<string, string> { ["resourceKey"] = "nope", ["returnUrl"] = "/" };
+        Assert.Equal(HttpStatusCode.BadRequest, (await s.PostFormAsync("/admin/login", "/refresh", bad)).StatusCode);
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await s.PostFormAsync("/admin/login", "/refresh", bad)).StatusCode);
     }
 
     [Fact]

@@ -13,3 +13,6 @@ riderModule.iml
 
 # Docker compose secrets
 .env
+
+# Claude Code worktrees
+.claude/worktrees/

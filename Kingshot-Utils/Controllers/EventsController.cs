@@ -12,7 +12,7 @@ namespace Kingshot_Utils.Controllers;
 
 [Route("events")]
 [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
-public sealed class EventsController(EventsService events, SafeSiteSettings settings) : Controller
+public sealed class EventsController(EventsService events, SafeSiteSettings settings, BrowseOtherGate browse) : Controller
 {
     /// <summary>The home kingdom's events when one is configured, otherwise a kingdom form.</summary>
     [HttpGet("")]
@@ -33,6 +33,8 @@ public sealed class EventsController(EventsService events, SafeSiteSettings sett
     [HttpGet("{kid:int}")]
     public async Task<IActionResult> Details(int kid, CancellationToken ct)
     {
+        if (IdParsing.TryParseKingdomId(kid.ToString(CultureInfo.InvariantCulture), out _) && await browse.BlockedAsync(kid, ct) is { } gate) return this.GatePage(gate);
+
         var valid = IdParsing.TryParseKingdomId(kid.ToString(CultureInfo.InvariantCulture), out _);
         var page = valid ? await events.GetAsync(kid, ct) : PageResult.Invalid<EventsVm>();
         if (page.Status == MightPulseStatus.NotFound)

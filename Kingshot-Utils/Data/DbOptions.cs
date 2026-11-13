@@ -38,6 +38,7 @@ public sealed class DbOptions
         {
             CharacterSet = "utf8mb4",
             AllowUserVariables = true,
+            DateTimeKind = MySqlDateTimeKind.Utc, // every DATETIME is stored as UTC; reads must say so (the "O" format then ends in Z)
             DefaultCommandTimeout = CommandTimeoutSeconds,
         };
         return builder.ConnectionString;

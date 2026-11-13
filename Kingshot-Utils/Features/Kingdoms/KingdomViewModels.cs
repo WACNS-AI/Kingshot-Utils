@@ -99,6 +99,6 @@ public sealed record BoardVm
 
 public sealed record KingdomsIndexVm(PageResult<KingdomListVm> Page, string? GoValue = null, bool GoInvalid = false);
 
-public sealed record KingdomDetailsPageVm(int Kid, PageResult<KingdomDetailsVm> Page);
+public sealed record KingdomDetailsPageVm(int Kid, PageResult<KingdomDetailsVm> Page, bool FullImageAllowed = false);
 
 public sealed record KingdomBoardPageVm(int Kid, string Slug, PageResult<BoardVm> Page);

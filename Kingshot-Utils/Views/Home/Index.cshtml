@@ -175,7 +175,7 @@
 
                 <div class="home-foot">
                     @* Without a cache age, the scores' own timestamp tells how old they are. *@
-                    <partial name="_DataStatus" model="(kvkPage!.IsStale, kvkPage.AgeSeconds ?? (k.UpdatedAt is { } at ? (int?)Math.Max(0, (DateTimeOffset.UtcNow - at).TotalSeconds) : null))" />
+                    <partial name="_DataStatus" model="kvkPage!.DataStatus with { AgeSeconds = kvkPage.AgeSeconds ?? (k.UpdatedAt is { } at ? (int?)Math.Max(0, (DateTimeOffset.UtcNow - at).TotalSeconds) : null) }" />
                     <a class="home-more" href="/kvk/@kid">@L["Home.OpenKvk"]</a>
                 </div>
             }
