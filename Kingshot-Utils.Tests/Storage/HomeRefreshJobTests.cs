@@ -1,0 +1,121 @@
+using Kingshot_Utils.Data;
+using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.MightPulse.Storage;
+using Kingshot_Utils.Settings;
+using Kingshot_Utils.Tests.Infrastructure;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
+
+namespace Kingshot_Utils.Tests.Storage;
+
+public class HomeRefreshJobTests : IClassFixture<SiteFactory>
+{
+    private sealed class FakeSettings : ISiteSettingsService
+    {
+        public SiteSettings Current { get; set; } = new();
+        public Task<SiteSettings> GetAsync(CancellationToken ct = default) => Task.FromResult(Current);
+        public Task SaveAsync(SiteSettings settings, CancellationToken ct = default) { Current = settings; return Task.CompletedTask; }
+    }
+
+    private sealed class RecordingRefresher : IMightPulseRefresher
+    {
+        public List<string> Keys { get; } = [];
+        public List<(CallPriority P, long? U)> Meta { get; } = [];
+        public Task<MightPulseResult<object>> RefreshAsync(MightPulseResource r, CallPriority p, long? userId, CancellationToken ct)
+        {
+            Keys.Add(r.Key);
+            Meta.Add((p, userId));
+            return Task.FromResult(new MightPulseResult<object>(MightPulseStatus.NotFound)); // nothing is stored: attempts alone must pace the job
+        }
+    }
+
+    private static readonly DateTimeOffset T0 = new(2026, 11, 13, 10, 0, 0, TimeSpan.Zero);
+    private static readonly string[] All = ["kingdom:42", "alliance:42:ABC", "kvk:42", "kvkscores:42", "events:42"];
+    private readonly FakeTimeProvider _time = new(T0);
+    private readonly FakeSettings _settings = new() { Current = new SiteSettings { HomeKingdomId = 42, HomeAllianceTag = "ABC" } };
+    private readonly RecordingRefresher _refresher = new();
+    private readonly IMySqlDb _db;
+    private readonly HomeRefreshJob _job;
+
+    public HomeRefreshJobTests(SiteFactory site)
+    {
+        _db = site.Services.GetRequiredService<IMySqlDb>();
+        _db.ExecuteAsync("DELETE FROM stored_resources").GetAwaiter().GetResult();
+        _db.ExecuteAsync("DELETE FROM refresh_log").GetAwaiter().GetResult();
+        _job = new HomeRefreshJob(_refresher, new StoredResourceStore(_db), _settings, _db, _time);
+    }
+
+    [Fact]
+    public async Task Home_job_refreshes_scores_every_5_minutes_and_rest_hourly()
+    {
+        await _job.RunOnceAsync(T0, default);
+        Assert.Equal(All.Order(), _refresher.Keys.Order());
+        Assert.All(_refresher.Meta, m => Assert.Equal((CallPriority.Background, (long?)null), m));
+
+        _refresher.Keys.Clear();
+        await _job.RunOnceAsync(T0.AddMinutes(4), default);
+        Assert.Empty(_refresher.Keys);
+
+        await _job.RunOnceAsync(T0.AddMinutes(5), default);
+        Assert.Equal(["kvkscores:42"], _refresher.Keys);
+
+        _refresher.Keys.Clear();
+        await _job.RunOnceAsync(T0.AddMinutes(60), default);
+        Assert.Equal(All.Order(), _refresher.Keys.Order());
+    }
+
+    [Fact]
+    public async Task Home_job_uses_stored_fetch_time_so_restarts_catch_up()
+    {
+        var store = new StoredResourceStore(_db);
+        foreach (var key in All)
+            await store.SaveAsync(new StoredCopy(key, "{}", MightPulseStatus.Ok, T0.AddMinutes(-2), 0, null, null));
+
+        await _job.RunOnceAsync(T0, default);
+        Assert.Empty(_refresher.Keys); // everything was fetched 2 minutes ago
+
+        await _job.RunOnceAsync(T0.AddMinutes(3), default);
+        Assert.Equal(["kvkscores:42"], _refresher.Keys);
+    }
+
+    [Fact]
+    public async Task Home_job_does_nothing_without_home_kingdom()
+    {
+        _settings.Current = new SiteSettings();
+        await _job.RunOnceAsync(T0, default);
+        Assert.Empty(_refresher.Keys);
+    }
+
+    [Fact]
+    public async Task Home_job_skips_alliance_without_tag()
+    {
+        _settings.Current = new SiteSettings { HomeKingdomId = 42 };
+        await _job.RunOnceAsync(T0, default);
+        Assert.DoesNotContain(_refresher.Keys, k => k.StartsWith("alliance:"));
+        Assert.Equal(4, _refresher.Keys.Count);
+        Assert.Equal(4, HomeRefreshJob.HomeResources(42, null).Count);
+        Assert.Equal(All.Order(), HomeRefreshJob.HomeResources(42, "ABC").Select(r => r.Key).Order());
+    }
+
+    private Task InsertLog(DateTimeOffset at) => _db.ExecuteAsync(
+        "INSERT INTO refresh_log (resource_key, user_id, ip, is_owner, requested_utc, outcome) VALUES ('kingdom:1', NULL, NULL, 0, @t, 'ok')",
+        new { t = at.UtcDateTime });
+
+    [Fact]
+    public async Task Home_job_prunes_old_refresh_log()
+    {
+        _settings.Current = new SiteSettings { RefreshLogRetentionDays = 10 };
+        await InsertLog(T0.AddDays(-11));
+        await InsertLog(T0.AddDays(-9));
+
+        await _job.RunOnceAsync(T0, default);
+        Assert.Equal(1, await _db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM refresh_log"));
+
+        // Once a day: a row that ages out within the day waits for the next prune.
+        await InsertLog(T0.AddDays(-12));
+        await _job.RunOnceAsync(T0.AddHours(2), default);
+        Assert.Equal(2, await _db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM refresh_log"));
+        await _job.RunOnceAsync(T0.AddHours(25), default);
+        Assert.Equal(0, await _db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM refresh_log"));
+    }
+}

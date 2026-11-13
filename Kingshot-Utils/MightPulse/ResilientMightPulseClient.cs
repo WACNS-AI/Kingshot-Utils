@@ -30,7 +30,8 @@ public sealed class ResilientMightPulseClient(
     StoredResourceStore store,
     ISiteSettingsService settings,
     TimeProvider time,
-    ILogger<ResilientMightPulseClient>? logger = null) : IMightPulseClient, IMightPulseRefresher
+    ILogger<ResilientMightPulseClient>? logger = null,
+    BackgroundRefreshQueue? refreshQueue = null) : IMightPulseClient, IMightPulseRefresher
 {
     private const int MaxAttempts = 3;
 
@@ -161,7 +162,7 @@ public sealed class ResilientMightPulseClient(
         var key = resource.Key;
         if (!refresh)
         {
-            if (cache.Get<T>(key) is { } hit) return await ServedAsync(hit.Result, priority, ct).ConfigureAwait(false);
+            if (cache.Get<T>(key) is { } hit) return await ServedAsync(key, hit.Result, priority, ct).ConfigureAwait(false);
             if (cache.Get<T>(NegativeKey(key)) is { } miss && miss.Age <= NegativeTtl) return miss.Result;
 
             if (await ReadStoredAsync(key, ct).ConfigureAwait(false) is { Status: MightPulseStatus.Ok } copy
@@ -170,7 +171,7 @@ public sealed class ResilientMightPulseClient(
                 var fromStore = new MightPulseResult<T>(MightPulseStatus.Ok, stored, false, copy.DataAgeSeconds,
                     ResourceKey: key, DataTime: copy.DataTime);
                 cache.Set(key, fromStore);
-                return await ServedAsync(fromStore, priority, ct).ConfigureAwait(false);
+                return await ServedAsync(key, fromStore, priority, ct).ConfigureAwait(false);
             }
         }
 
@@ -238,12 +239,17 @@ public sealed class ResilientMightPulseClient(
     /// flagged <c>IsStale</c> only when it stands in for a live call that cannot be made (cached-only mode, no key
     /// available, every breaker open); a normal read of a stored copy is not stale.
     /// </summary>
-    private async Task<MightPulseResult<T>> ServedAsync<T>(MightPulseResult<T> r, CallPriority priority, CancellationToken ct)
+    private async Task<MightPulseResult<T>> ServedAsync<T>(string key, MightPulseResult<T> r, CallPriority priority, CancellationToken ct)
     {
         var s = await settings.GetAsync(ct).ConfigureAwait(false);
         await pool.EnsureLoadedAsync(ct).ConfigureAwait(false);
         var fallback = s.CachedOnlyMode || !pool.AnyAvailable(priority, s.InteractiveDailyReserve);
         var age = r.DataTime is { } dt ? (int)Math.Clamp((time.GetUtcNow() - dt).TotalSeconds, 0, int.MaxValue) : r.AgeSeconds;
+        // A copy past the auto-refresh age is served as is and refreshed in the background (needs a live path to be worth it).
+        if (!fallback && refreshQueue is not null && s.AutoRefreshAgeHours > 0 && r.DataTime is { } served
+            && time.GetUtcNow() - served > TimeSpan.FromHours(s.AutoRefreshAgeHours)
+            && MightPulseResource.TryParse(key, out var resource) && resource is not null)
+            refreshQueue.TryEnqueue(resource);
         return r with { IsStale = fallback, AgeSeconds = age };
     }
 

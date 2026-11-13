@@ -105,6 +105,26 @@
                 <p class="meta" id="permits-help">@L["Admin.Settings.PermitsHelp"]</p>
             </fieldset>
 
+            <fieldset class="admin-group">
+                <legend class="admin-group-title">@L["Admin.Settings.RefreshTitle"]</legend>
+                <label class="form-label" for="AutoRefreshAgeHours">@L["Admin.Settings.AutoRefresh"]</label>
+                <input class="form-control num" id="AutoRefreshAgeHours" name="AutoRefreshAgeHours" type="number" inputmode="numeric"
+                       min="0" max="720" step="1" required aria-describedby="autorefresh-help" value="@form.AutoRefreshAgeHours" />
+                <p class="meta" id="autorefresh-help">@L["Admin.Settings.AutoRefreshHelp"]</p>
+                <label class="form-label" for="HomeScoresRefreshMinutes">@L["Admin.Settings.ScoresRefresh"]</label>
+                <input class="form-control num" id="HomeScoresRefreshMinutes" name="HomeScoresRefreshMinutes" type="number" inputmode="numeric"
+                       min="1" max="1440" step="1" required aria-describedby="scoresrefresh-help" value="@form.HomeScoresRefreshMinutes" />
+                <p class="meta" id="scoresrefresh-help">@L["Admin.Settings.ScoresRefreshHelp"]</p>
+                <label class="form-label" for="HomeDataRefreshMinutes">@L["Admin.Settings.DataRefresh"]</label>
+                <input class="form-control num" id="HomeDataRefreshMinutes" name="HomeDataRefreshMinutes" type="number" inputmode="numeric"
+                       min="5" max="1440" step="1" required aria-describedby="datarefresh-help" value="@form.HomeDataRefreshMinutes" />
+                <p class="meta" id="datarefresh-help">@L["Admin.Settings.DataRefreshHelp"]</p>
+                <label class="form-label" for="RefreshLogRetentionDays">@L["Admin.Settings.Retention"]</label>
+                <input class="form-control num" id="RefreshLogRetentionDays" name="RefreshLogRetentionDays" type="number" inputmode="numeric"
+                       min="1" max="365" step="1" required aria-describedby="retention-help" value="@form.RefreshLogRetentionDays" />
+                <p class="meta" id="retention-help">@L["Admin.Settings.RetentionHelp"]</p>
+            </fieldset>
+
             <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Settings.Save"]</button>
         </form>
 

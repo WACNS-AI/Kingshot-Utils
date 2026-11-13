@@ -678,4 +678,17 @@
   <data name="Data.RefreshResult.notfound" xml:space="preserve"><value>لا يوجد لدى MightPulse سجل أحدث لهذا. بقيت النسخة المخزّنة كما هي.</value></data>
   <data name="Data.RefreshResult.denied" xml:space="preserve"><value>سجّل الدخول لتحديث البيانات.</value></data>
   <data name="Admin.Users.Refreshes24h" xml:space="preserve"><value>التحديثات خلال آخر 24 ساعة</value></data>
+  <data name="Admin.Error.AutoRefreshRange" xml:space="preserve"><value>يجب أن يكون عمر التحديث التلقائي عددًا صحيحًا من الساعات من 0 إلى 720.</value></data>
+  <data name="Admin.Error.ScoresRefreshRange" xml:space="preserve"><value>يجب أن تكون فترة تحديث النقاط عددًا صحيحًا من الدقائق من 1 إلى 1,440.</value></data>
+  <data name="Admin.Error.DataRefreshRange" xml:space="preserve"><value>يجب أن تكون فترة تحديث بيانات المملكة الرئيسية عددًا صحيحًا من الدقائق من 5 إلى 1,440.</value></data>
+  <data name="Admin.Error.RetentionRange" xml:space="preserve"><value>يجب أن تكون مدة حفظ السجل عددًا صحيحًا من الأيام من 1 إلى 365.</value></data>
+  <data name="Admin.Settings.RefreshTitle" xml:space="preserve"><value>تحديث البيانات</value></data>
+  <data name="Admin.Settings.AutoRefresh" xml:space="preserve"><value>عمر التحديث التلقائي (بالساعات)</value></data>
+  <data name="Admin.Settings.AutoRefreshHelp" xml:space="preserve"><value>النسخة المحفوظة الأقدم من هذا تُحدَّث في الخلفية عند عرضها. القيمة 0 توقف الميزة.</value></data>
+  <data name="Admin.Settings.ScoresRefresh" xml:space="preserve"><value>فترة تحديث نقاط حرب الممالك (بالدقائق)</value></data>
+  <data name="Admin.Settings.ScoresRefreshHelp" xml:space="preserve"><value>كم مرة تُحدَّث نقاط حرب الممالك للمملكة الرئيسية تلقائيًا.</value></data>
+  <data name="Admin.Settings.DataRefresh" xml:space="preserve"><value>فترة تحديث بيانات المملكة الرئيسية (بالدقائق)</value></data>
+  <data name="Admin.Settings.DataRefreshHelp" xml:space="preserve"><value>كم مرة تُحدَّث المملكة الرئيسية والتحالف وحرب الممالك والأحداث تلقائيًا.</value></data>
+  <data name="Admin.Settings.Retention" xml:space="preserve"><value>مدة حفظ سجل التحديث (بالأيام)</value></data>
+  <data name="Admin.Settings.RetentionHelp" xml:space="preserve"><value>تُحذف سجلات التحديث الأقدم من هذه المدة مرة يوميًا.</value></data>
 </root>

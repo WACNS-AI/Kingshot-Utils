@@ -86,6 +86,10 @@ public sealed class AdminController(
         if (form.InteractiveDailyReserve is not (>= 0 and <= 10000)) errors.Add("ReserveRange");
         if (form.PerIpPermitsPerMinute is not (>= SiteSettings.MinPerIpPermitsPerMinute and <= SiteSettings.MaxPerIpPermitsPerMinute))
             errors.Add("PermitsRange");
+        if (form.AutoRefreshAgeHours is not (>= 0 and <= 720)) errors.Add("AutoRefreshRange");
+        if (form.HomeScoresRefreshMinutes is not (>= 1 and <= 1440)) errors.Add("ScoresRefreshRange");
+        if (form.HomeDataRefreshMinutes is not (>= 5 and <= 1440)) errors.Add("DataRefreshRange");
+        if (form.RefreshLogRetentionDays is not (>= 1 and <= 365)) errors.Add("RetentionRange");
 
         var cultures = (form.EnabledCultures ?? "")
             .Split(CultureSeparators, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
@@ -126,6 +130,10 @@ public sealed class AdminController(
             DefaultCulture = defaultCulture!.Name,
             InteractiveDailyReserve = form.InteractiveDailyReserve!.Value,
             PerIpPermitsPerMinute = form.PerIpPermitsPerMinute!.Value,
+            AutoRefreshAgeHours = form.AutoRefreshAgeHours!.Value,
+            HomeScoresRefreshMinutes = form.HomeScoresRefreshMinutes!.Value,
+            HomeDataRefreshMinutes = form.HomeDataRefreshMinutes!.Value,
+            RefreshLogRetentionDays = form.RefreshLogRetentionDays!.Value,
         }, ct);
         return RedirectToTab(AdminTab.Settings, "saved");
     }

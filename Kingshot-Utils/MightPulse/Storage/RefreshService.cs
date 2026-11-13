@@ -28,9 +28,6 @@ public sealed class RefreshService(
     /// <summary>The access feature that lets a visitor refresh data. Until the access panel owns it: signed in, or owner.</summary>
     public const string Feature = "data.refresh";
 
-    /// <summary>How long refresh_log rows are kept.</summary>
-    public static readonly TimeSpan LogRetention = TimeSpan.FromDays(30);
-
     // Outcomes (refresh_log.outcome). InFlight rows are written before the API call, so parallel requests see each other.
     public const string InFlight = "inflight";
     public const string Ok = "ok";
@@ -240,12 +237,13 @@ public sealed class RefreshService(
         }
     }
 
-    /// <summary>Deletes log rows past the retention, at most once an hour per process.</summary>
+    /// <summary>Deletes log rows past the configured retention (<see cref="SiteSettings.RefreshLogRetentionDays"/>), at most once an hour per process.</summary>
     private async Task PruneAsync(DateTime now)
     {
         var last = Interlocked.Read(ref _lastPruneTicks);
         if (now.Ticks - last < TimeSpan.FromHours(1).Ticks && now.Ticks >= last) return;
         if (Interlocked.CompareExchange(ref _lastPruneTicks, now.Ticks, last) != last) return;
-        await db.ExecuteAsync("DELETE FROM refresh_log WHERE requested_utc < @cutoff", new { cutoff = now - LogRetention }, CancellationToken.None);
+        var retention = TimeSpan.FromDays((await settings.GetAsync(CancellationToken.None)).RefreshLogRetentionDays);
+        await db.ExecuteAsync("DELETE FROM refresh_log WHERE requested_utc < @cutoff", new { cutoff = now - retention }, CancellationToken.None);
     }
 }
