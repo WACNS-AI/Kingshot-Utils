@@ -1,0 +1,291 @@
+using Dapper;
+using Kingshot_Utils.Data;
+using MySqlConnector;
+
+namespace Kingshot_Utils.Accounts;
+
+public sealed record UserLogin(string Provider, string? Email, bool EmailVerified, DateTime CreatedUtc);
+
+public sealed record UserAccount(
+    long Id, string DisplayName, string? AvatarUrl, string? Email, bool EmailVerified, string SecurityStamp,
+    DateTime CreatedUtc, DateTime? LastSeenUtc, DateTime? BannedUtc, IReadOnlyList<string> Roles, IReadOnlyList<UserLogin> Logins);
+
+public abstract record SignInOutcome
+{
+    public sealed record SignedIn(UserAccount User) : SignInOutcome;
+    public sealed record Created(UserAccount User) : SignInOutcome;
+    public sealed record EmailInUse(IReadOnlyList<string> ExistingProviders) : SignInOutcome;
+    public sealed record Banned : SignInOutcome;
+}
+
+public enum LinkResult { Linked, AlreadyLinkedHere, BelongsToAnotherAccount, EmailInUse }
+
+public sealed class AccountService(IMySqlDb db, TimeProvider time)
+{
+    private sealed class UserRow
+    {
+        public long Id { get; set; }
+        public string DisplayName { get; set; } = "";
+        public string? AvatarUrl { get; set; }
+        public string? Email { get; set; }
+        public bool EmailVerified { get; set; }
+        public string SecurityStamp { get; set; } = "";
+        public DateTime CreatedUtc { get; set; }
+        public DateTime? LastSeenUtc { get; set; }
+        public DateTime? BannedUtc { get; set; }
+    }
+
+    private sealed class LoginRow
+    {
+        public string Provider { get; set; } = "";
+        public string? Email { get; set; }
+        public bool EmailVerified { get; set; }
+        public DateTime CreatedUtc { get; set; }
+    }
+
+    private const string UserColumns = "id AS Id, display_name AS DisplayName, avatar_url AS AvatarUrl, email AS Email, email_verified AS EmailVerified, " +
+                                       "security_stamp AS SecurityStamp, created_utc AS CreatedUtc, last_seen_utc AS LastSeenUtc, banned_utc AS BannedUtc";
+
+    private DateTime Now => time.GetUtcNow().UtcDateTime;
+
+    /// <summary>Thrown inside a transaction to roll it back when another request won a race.</summary>
+    private sealed class RaceLostException : Exception;
+
+    private static bool IsDuplicate(Exception ex) => ex is MySqlException { ErrorCode: MySqlErrorCode.DuplicateKeyEntry };
+
+    public async Task<SignInOutcome> SignInExternalAsync(ExternalIdentity id, CancellationToken ct = default)
+    {
+        var email = ExternalIdentity.Normalize(id.Email);
+        var verified = id.EmailVerified && email is not null;
+
+        // A concurrent first sign-in can win the insert; roll back and re-read, which then finds the winner's rows.
+        for (var attempt = 1; ; attempt++)
+        {
+            SignInOutcome? terminal = null; // Banned / EmailInUse
+            long? userId = null;
+            var created = false;
+            try
+            {
+                await db.InTransactionAsync(async (conn, tx) =>
+                {
+                    terminal = null;
+                    userId = null;
+                    created = false;
+
+                    Task<int> Exec(string sql, object? p) => conn.ExecuteAsync(new CommandDefinition(sql, p, tx, cancellationToken: ct));
+
+                    var existing = await conn.QuerySingleOrDefaultAsync<UserRow>(new CommandDefinition(
+                        "SELECT u.id AS Id, u.banned_utc AS BannedUtc FROM user_logins l JOIN users u ON u.id = l.user_id WHERE l.provider = @p AND l.provider_key = @k",
+                        new { p = id.Provider, k = id.ProviderKey }, tx, cancellationToken: ct));
+                    if (existing is not null)
+                    {
+                        if (existing.BannedUtc is not null)
+                        {
+                            terminal = new SignInOutcome.Banned();
+                            return;
+                        }
+
+                        await Exec("UPDATE users SET last_seen_utc = @now WHERE id = @id", new { now = Now, id = existing.Id });
+                        userId = existing.Id;
+                        return;
+                    }
+
+                    if (verified)
+                    {
+                        var ownerId = await conn.ExecuteScalarAsync<long?>(new CommandDefinition(
+                            "SELECT id FROM users WHERE verified_email = @email", new { email }, tx, cancellationToken: ct));
+                        if (ownerId is not null)
+                        {
+                            var providers = (await conn.QueryAsync<string>(new CommandDefinition(
+                                "SELECT DISTINCT provider FROM user_logins WHERE user_id = @id ORDER BY provider", new { id = ownerId }, tx, cancellationToken: ct))).ToList();
+                            terminal = new SignInOutcome.EmailInUse(providers);
+                            return;
+                        }
+                    }
+
+                    var now = Now;
+                    var name = Truncate(id.DisplayName ?? email?.Split('@')[0], 100) ?? "Player";
+                    long newId;
+                    try
+                    {
+                        newId = await conn.ExecuteScalarAsync<long>(new CommandDefinition(
+                            "INSERT INTO users (display_name, avatar_url, email, email_verified, security_stamp, created_utc, last_seen_utc) " +
+                            "VALUES (@name, @avatar, @email, @verified, @stamp, @now, @now); SELECT LAST_INSERT_ID();",
+                            new { name, avatar = Truncate(id.AvatarUrl, 500), email, verified, stamp = NewStamp(), now }, tx, cancellationToken: ct));
+                        await Exec(
+                            "INSERT INTO user_logins (provider, provider_key, user_id, email, email_verified, display_name, created_utc) VALUES (@p, @k, @uid, @email, @verified, @name, @now)",
+                            new { p = id.Provider, k = id.ProviderKey, uid = newId, email, verified, name = Truncate(id.DisplayName, 100), now });
+                    }
+                    catch (Exception ex) when (IsDuplicate(ex))
+                    {
+                        throw new RaceLostException(); // same identity or same verified email inserted concurrently
+                    }
+
+                    await Exec("INSERT INTO user_roles (user_id, role_id) SELECT @uid, id FROM roles WHERE role_key = @role", new { uid = newId, role = Roles.User });
+                    userId = newId;
+                    created = true;
+                }, ct);
+            }
+            catch (RaceLostException) when (attempt < 3)
+            {
+                continue;
+            }
+
+            if (terminal is not null)
+            {
+                return terminal;
+            }
+
+            var user = await GetAsync(userId!.Value, ct) ?? throw new InvalidOperationException("Signed-in user vanished.");
+            return created ? new SignInOutcome.Created(user) : new SignInOutcome.SignedIn(user);
+        }
+    }
+
+    public async Task<UserAccount?> GetAsync(long userId, CancellationToken ct = default)
+    {
+        var row = await db.QuerySingleOrDefaultAsync<UserRow>($"SELECT {UserColumns} FROM users WHERE id = @userId", new { userId }, ct: ct);
+        if (row is null)
+        {
+            return null;
+        }
+
+        var roles = await db.QueryAsync<string>(
+            "SELECT r.role_key FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = @userId ORDER BY r.id", new { userId }, ct: ct);
+        var logins = await db.QueryAsync<LoginRow>(
+            "SELECT provider AS Provider, email AS Email, email_verified AS EmailVerified, created_utc AS CreatedUtc FROM user_logins WHERE user_id = @userId ORDER BY created_utc, provider",
+            new { userId }, ct: ct);
+        return new UserAccount(row.Id, row.DisplayName, row.AvatarUrl, row.Email, row.EmailVerified, row.SecurityStamp, row.CreatedUtc, row.LastSeenUtc, row.BannedUtc,
+            roles, logins.Select(l => new UserLogin(l.Provider, l.Email, l.EmailVerified, l.CreatedUtc)).ToList());
+    }
+
+    public async Task<LinkResult> LinkAsync(long userId, ExternalIdentity id, CancellationToken ct = default)
+    {
+        var email = ExternalIdentity.Normalize(id.Email);
+        var verified = id.EmailVerified && email is not null;
+
+        var result = LinkResult.Linked;
+        try
+        {
+            await db.InTransactionAsync(async (conn, tx) =>
+            {
+                result = LinkResult.Linked;
+                Task<int> Exec(string sql, object? p) => conn.ExecuteAsync(new CommandDefinition(sql, p, tx, cancellationToken: ct));
+
+                var ownerId = await conn.ExecuteScalarAsync<long?>(new CommandDefinition(
+                    "SELECT user_id FROM user_logins WHERE provider = @p AND provider_key = @k", new { p = id.Provider, k = id.ProviderKey }, tx, cancellationToken: ct));
+                if (ownerId is not null)
+                {
+                    result = ownerId == userId ? LinkResult.AlreadyLinkedHere : LinkResult.BelongsToAnotherAccount;
+                    return;
+                }
+
+                if (verified)
+                {
+                    var other = await conn.ExecuteScalarAsync<long?>(new CommandDefinition(
+                        "SELECT id FROM users WHERE verified_email = @email AND id <> @userId", new { email, userId }, tx, cancellationToken: ct));
+                    if (other is not null)
+                    {
+                        result = LinkResult.EmailInUse;
+                        return;
+                    }
+                }
+
+                try
+                {
+                    await Exec(
+                        "INSERT INTO user_logins (provider, provider_key, user_id, email, email_verified, display_name, created_utc) VALUES (@p, @k, @userId, @email, @verified, @name, @now)",
+                        new { p = id.Provider, k = id.ProviderKey, userId, email, verified, name = Truncate(id.DisplayName, 100), now = Now });
+
+                    if (email is not null)
+                    {
+                        // A verified email replaces an unverified or missing primary; an unverified one only fills a gap.
+                        if (verified)
+                        {
+                            await Exec("UPDATE users SET email = @email, email_verified = 1 WHERE id = @userId AND (email IS NULL OR email_verified = 0)", new { email, userId });
+                        }
+                        else
+                        {
+                            await Exec("UPDATE users SET email = @email, email_verified = 0 WHERE id = @userId AND email IS NULL", new { email, userId });
+                        }
+                    }
+                }
+                catch (Exception ex) when (IsDuplicate(ex))
+                {
+                    throw new RaceLostException();
+                }
+            }, ct);
+        }
+        catch (RaceLostException)
+        {
+            // Lost a race for the same identity (or verified email): report what the winner left behind.
+            var winner = await db.QuerySingleOrDefaultAsync<long?>(
+                "SELECT user_id FROM user_logins WHERE provider = @p AND provider_key = @k", new { p = id.Provider, k = id.ProviderKey }, ct: ct);
+            return winner is null ? LinkResult.EmailInUse : winner == userId ? LinkResult.AlreadyLinkedHere : LinkResult.BelongsToAnotherAccount;
+        }
+
+        return result;
+    }
+
+    /// <summary>Removes a login. Refused (false) when it is the account's last one or does not exist.</summary>
+    public async Task<bool> UnlinkAsync(long userId, string provider, CancellationToken ct = default)
+    {
+        var removed = false;
+        await db.InTransactionAsync(async (conn, tx) =>
+        {
+            removed = false;
+            // Lock the user row so two concurrent unlinks cannot both pass the count check.
+            await conn.ExecuteScalarAsync<long?>(new CommandDefinition("SELECT id FROM users WHERE id = @userId FOR UPDATE", new { userId }, tx, cancellationToken: ct));
+            var count = await conn.ExecuteScalarAsync<long>(new CommandDefinition("SELECT COUNT(*) FROM user_logins WHERE user_id = @userId", new { userId }, tx, cancellationToken: ct));
+            if (count <= 1)
+            {
+                return;
+            }
+
+            removed = await conn.ExecuteAsync(new CommandDefinition(
+                "DELETE FROM user_logins WHERE user_id = @userId AND provider = @provider", new { userId, provider }, tx, cancellationToken: ct)) > 0;
+        }, ct);
+        return removed;
+    }
+
+    /// <summary>Makes the email held by the given login the account's primary email. False if there is none or it belongs to someone else.</summary>
+    public async Task<bool> SetPrimaryEmailFromAsync(long userId, string provider, CancellationToken ct = default)
+    {
+        var login = await db.QuerySingleOrDefaultAsync<LoginRow>(
+            "SELECT provider AS Provider, email AS Email, email_verified AS EmailVerified FROM user_logins WHERE user_id = @userId AND provider = @provider",
+            new { userId, provider }, ct: ct);
+        if (login?.Email is null)
+        {
+            return false;
+        }
+
+        try
+        {
+            return await db.ExecuteAsync(
+                "UPDATE users SET email = @email, email_verified = @verified WHERE id = @userId",
+                new { userId, email = login.Email, verified = login.EmailVerified }, ct) > 0;
+        }
+        catch (Exception ex) when (IsDuplicate(ex))
+        {
+            return false; // the unique verified_email index says another account owns it
+        }
+    }
+
+    public async Task DeleteAsync(long userId, CancellationToken ct = default) =>
+        await db.ExecuteAsync("DELETE FROM users WHERE id = @userId", new { userId }, ct);
+
+    public async Task SetBannedAsync(long userId, bool banned, CancellationToken ct = default) =>
+        await db.ExecuteAsync(
+            "UPDATE users SET banned_utc = @banned, security_stamp = @stamp WHERE id = @userId",
+            new { userId, banned = banned ? Now : (DateTime?)null, stamp = NewStamp() }, ct);
+
+    /// <summary>The current security stamp, or null when the user is deleted or banned.</summary>
+    public async Task<string?> GetStampAsync(long userId, CancellationToken ct = default) =>
+        await db.QuerySingleOrDefaultAsync<string>("SELECT security_stamp FROM users WHERE id = @userId AND banned_utc IS NULL", new { userId }, ct: ct);
+
+    public async Task TouchLastSeenAsync(long userId, CancellationToken ct = default) =>
+        await db.ExecuteAsync("UPDATE users SET last_seen_utc = @now WHERE id = @userId", new { userId, now = Now }, ct);
+
+    private static string NewStamp() => Guid.NewGuid().ToString("N");
+
+    private static string? Truncate(string? s, int max) => s is null ? null : s.Length <= max ? s : s[..max];
+}

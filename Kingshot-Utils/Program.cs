@@ -50,6 +50,7 @@ builder.Services.AddAuthentication(AdminAuth.Scheme)
     });
 builder.Services.TryAddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<LoginThrottle>();
+builder.Services.AddSingleton<Kingshot_Utils.Accounts.AccountService>();
 builder.Services.AddScoped<AdminCredentialService>();
 builder.Services.AddSingleton<ISiteSettingsService, SiteSettingsService>();
 builder.Services.AddSingleton<SafeSiteSettings>();

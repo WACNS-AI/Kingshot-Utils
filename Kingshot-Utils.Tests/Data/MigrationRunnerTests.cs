@@ -18,11 +18,15 @@ public class MigrationRunnerTests
         await db.ExecuteAsync("DROP TABLE admin_credentials");
         await db.ExecuteAsync("DROP TABLE data_protection_keys");
         await db.ExecuteAsync("DROP TABLE api_keys");
+        await db.ExecuteAsync("DROP TABLE user_roles");
+        await db.ExecuteAsync("DROP TABLE roles");
+        await db.ExecuteAsync("DROP TABLE user_logins");
+        await db.ExecuteAsync("DROP TABLE users");
         await db.ExecuteAsync("DROP TABLE schema_migrations");
 
         var runner = new MigrationRunner(db, NullLogger<MigrationRunner>.Instance);
 
-        Assert.Equal(["0001_initial", "0002_data_protection_keys", "0003_reset_key_ring", "0004_api_keys"], await runner.ApplyPendingAsync(CancellationToken.None));
+        Assert.Equal(["0001_initial", "0002_data_protection_keys", "0003_reset_key_ring", "0004_api_keys", "0005_accounts"], await runner.ApplyPendingAsync(CancellationToken.None));
         Assert.Empty(await runner.ApplyPendingAsync(CancellationToken.None));
 
         var tables = await db.QueryAsync<string>("SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE()");
