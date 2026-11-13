@@ -45,14 +45,18 @@
         <ul class="admin-keys">
             @foreach (var k in Model.Keys)
             {
-                var state = k.Invalid ? "invalid" : k.Enabled ? "on" : "off";
+                var state = k.Invalid ? "invalid" : k.Undecryptable ? "undecryptable" : k.Enabled ? "on" : "off";
                 var health = Model.Health.FirstOrDefault(h => h.KeyId == k.Id);
                 <li class="admin-key" data-key-id="@k.Id" data-key-state="@state">
                     <div class="admin-key-main">
                         <strong class="admin-key-label" dir="auto">@k.Label</strong>
                         <code dir="ltr" class="admin-key-mask">kss_••••@k.Last4</code>
-                        <span class="admin-state @(k.Invalid ? "admin-state--bad" : k.Enabled ? "admin-state--ok" : "")">@L[$"Admin.Keys.State.{state}"]</span>
+                        <span class="admin-state @(k.Invalid || k.Undecryptable ? "admin-state--bad" : k.Enabled ? "admin-state--ok" : "")">@L[$"Admin.Keys.State.{state}"]</span>
                     </div>
+                    @if (k.Undecryptable && !k.Invalid)
+                    {
+                        <p class="meta" role="alert" data-key-undecryptable>@L["Admin.Keys.UndecryptableNote"]</p>
+                    }
                     <p class="meta">
                         @L["Admin.Keys.LastUsed"]
                         @if (k.LastUsedUtc is { } used)
@@ -69,7 +73,7 @@
                         <partial name="_KeyHealth" model="health" />
                     }
                     <div class="admin-key-actions">
-                        @if (!k.Invalid)
+                        @if (!k.Invalid && !k.Undecryptable)
                         {
                             <form method="post" action="/admin/keys/@k.Id/enabled">
                                 @Html.AntiForgeryToken()

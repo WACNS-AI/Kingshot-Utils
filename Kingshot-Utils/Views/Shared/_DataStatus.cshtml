@@ -3,6 +3,7 @@
 @model Kingshot_Utils.Features.DataStatusVm
 @inject RefreshService Refresher
 @inject Kingshot_Utils.Access.IAccessService Access
+@inject Kingshot_Utils.Accounts.AuthProviderStore AuthProviders
 @*
     "Last update" line for any block backed by MightPulse data: relative age, the absolute time in the viewer's zone
     (data-local), a stale badge, and the refresh control for the resource the block shows.
@@ -73,7 +74,11 @@
                 @* The refresh button follows the "Refresh data" access setting: sign in, a plan, or nothing at all. *@
                 if (refreshGate is Kingshot_Utils.Access.FeatureGate.NeedsSignIn)
                 {
-                    <a class="btn btn-outline-primary btn-sm data-status-refresh" data-refresh-signin href="/signin?returnUrl=@Uri.EscapeDataString(returnUrl)">@L["Data.RefreshSignIn"]</a>
+                    @* No sign-in provider is on: the link would go nowhere, so there is nothing to offer. *@
+                    if (AuthProviders.GetAll().Any(p => p.Enabled))
+                    {
+                        <a class="btn btn-outline-primary btn-sm data-status-refresh" data-refresh-signin href="/signin?returnUrl=@Uri.EscapeDataString(returnUrl)">@L["Data.RefreshSignIn"]</a>
+                    }
                 }
                 else if (refreshGate is Kingshot_Utils.Access.FeatureGate.NeedsPlan needsPlan)
                 {

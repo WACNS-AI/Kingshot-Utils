@@ -186,6 +186,33 @@ public class AccountServiceTests
     }
 
     [Fact]
+    public async Task Delete_scrubs_refresh_history_and_frees_the_ip_allowance()
+    {
+        var (f, svc, db) = Setup();
+        using var _f = f;
+        var user = UserOf(await svc.SignInExternalAsync(Id("Google", "g1")));
+        var other = UserOf(await svc.SignInExternalAsync(Id("Google", "g2")));
+        var now = DateTime.UtcNow;
+        await db.ExecuteAsync(
+            "INSERT INTO refresh_log (resource_key, user_id, ip, requested_utc, outcome) VALUES ('player:governor:1', @u, '203.0.113.9', @now, 'ok'), ('player:governor:2', @o, '203.0.113.9', @now, 'ok')",
+            new { u = user.Id, o = other.Id, now });
+        await db.ExecuteAsync(
+            "INSERT INTO stored_resources (resource_key, kind, payload, status, fetched_utc, data_age_seconds, refreshed_by_user_id) VALUES ('player:governor:1', 'player', '{}', 'ok', @now, 0, @u), ('player:governor:2', 'player', '{}', 'ok', @now, 0, @o)",
+            new { u = user.Id, o = other.Id, now });
+
+        await svc.DeleteAsync(user.Id);
+
+        Assert.Equal(0, await db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM refresh_log WHERE user_id = @id", new { id = user.Id }));
+        Assert.Equal(0, await db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM stored_resources WHERE refreshed_by_user_id = @id", new { id = user.Id }));
+        // The scrubbed row has no IP any more, so a guest from 203.0.113.9 is not charged for it.
+        Assert.Equal(0, await db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM refresh_log WHERE user_id IS NULL AND ip <=> '203.0.113.9' AND resource_key = 'player:governor:1'"));
+        Assert.Equal(1, await db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM refresh_log WHERE resource_key = 'player:governor:1'"));
+        // Other users' history is untouched.
+        Assert.Equal(1, await db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM refresh_log WHERE user_id = @id AND ip = '203.0.113.9'", new { id = other.Id }));
+        Assert.Equal(1, await db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM stored_resources WHERE refreshed_by_user_id = @id", new { id = other.Id }));
+    }
+
+    [Fact]
     public async Task Banned_user_sign_in_returns_Banned()
     {
         var (f, svc, _) = Setup();

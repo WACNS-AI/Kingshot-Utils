@@ -313,7 +313,19 @@ public sealed class AccountService(IMySqlDb db, TimeProvider time)
     /// <summary>Deletes the account. Throws <see cref="OwnerProtectedException"/> for the owner.</summary>
     public async Task DeleteAsync(long userId, CancellationToken ct = default)
     {
-        var affected = await db.ExecuteAsync($"DELETE FROM users WHERE id = @userId AND NOT {OwnerRoleFilter}", new { userId }, ct);
+        var affected = 0;
+        await db.InTransactionAsync(async (conn, tx) =>
+        {
+            affected = await conn.ExecuteAsync(new CommandDefinition(
+                $"DELETE FROM users WHERE id = @userId AND NOT {OwnerRoleFilter}", new { userId }, tx, cancellationToken: ct));
+            if (affected == 0) return;
+
+            // History stays, detached from the person: no user id, and no IP so it cannot be charged to a guest from the same address.
+            await conn.ExecuteAsync(new CommandDefinition(
+                "UPDATE refresh_log SET user_id = NULL, ip = NULL WHERE user_id = @userId", new { userId }, tx, cancellationToken: ct));
+            await conn.ExecuteAsync(new CommandDefinition(
+                "UPDATE stored_resources SET refreshed_by_user_id = NULL WHERE refreshed_by_user_id = @userId", new { userId }, tx, cancellationToken: ct));
+        }, ct);
         if (affected == 0 && await IsOwnerAsync(userId, ct))
         {
             throw new OwnerProtectedException();

@@ -51,7 +51,7 @@ public sealed class UserDirectory(IMySqlDb db, TimeProvider time)
             "EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = u.id AND r.role_key = 'owner') AS IsOwner, " +
             "(SELECT GROUP_CONCAT(l.provider ORDER BY l.provider SEPARATOR ',') FROM user_logins l WHERE l.user_id = u.id) AS Providers, " +
             "up.plan_id AS PlanId, up.ends_utc AS PlanEndsUtc, " +
-            "(SELECT COUNT(*) FROM refresh_log rl WHERE rl.user_id = u.id AND rl.requested_utc > @since AND rl.outcome IN ('ok', 'failed')) AS Refreshes24h " +
+            $"(SELECT COUNT(*) FROM refresh_log rl WHERE rl.user_id = u.id AND rl.requested_utc > @since AND rl.outcome IN {Kingshot_Utils.MightPulse.Storage.RefreshService.CountedOutcomesSql}) AS Refreshes24h " +
             "FROM users u LEFT JOIN user_plans up ON up.user_id = u.id AND up.starts_utc <= @now AND (up.ends_utc IS NULL OR up.ends_utc > @now) " +
             $"WHERE {where} ORDER BY u.id DESC LIMIT @take OFFSET @skip",
             new { pattern, now, since = now - TimeSpan.FromHours(24), take = PageSize, skip = (page - 1) * PageSize }, ct: ct);

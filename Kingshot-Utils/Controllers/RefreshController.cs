@@ -1,6 +1,8 @@
 using Kingshot_Utils.MightPulse.Storage;
+using Kingshot_Utils.Access;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Kingshot_Utils.Controllers;
 
@@ -14,6 +16,7 @@ public sealed class RefreshController(RefreshService refresh) : Controller
     public const string QueryKey = "refreshed";
 
     [HttpPost("refresh")]
+    [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Refresh([FromForm] string? resourceKey, [FromForm] string? returnUrl, CancellationToken ct)
     {

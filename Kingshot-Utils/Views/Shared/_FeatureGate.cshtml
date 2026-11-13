@@ -1,7 +1,10 @@
 @* In-page notice for a gated spot. Model: FeatureGate. Allowed and Hidden render nothing. *@
 @using Kingshot_Utils.Access
 @model FeatureGate
+@inject Kingshot_Utils.Accounts.AuthProviderStore AuthProviders
 @{
+    // With no sign-in provider switched on, the button would lead nowhere: keep the notice, drop the link.
+    var canSignIn = AuthProviders.GetAll().Any(p => p.Enabled);
     var returnUrl = Context.Request.PathBase + Context.Request.Path + Context.Request.QueryString;
 }
 @if (Model is FeatureGate.NeedsSignIn)
@@ -10,7 +13,10 @@
         <span class="notice-swatch" aria-hidden="true"></span>
         <div class="feature-gate-body">
             <p class="notice-text">@L["FeatureGate.SignIn"]</p>
-            <a class="btn btn-primary" href="/signin?returnUrl=@Uri.EscapeDataString(returnUrl)">@L["FeatureGate.SignInAction"]</a>
+            @if (canSignIn)
+            {
+                <a class="btn btn-primary" href="/signin?returnUrl=@Uri.EscapeDataString(returnUrl)">@L["FeatureGate.SignInAction"]</a>
+            }
         </div>
     </div>
 }

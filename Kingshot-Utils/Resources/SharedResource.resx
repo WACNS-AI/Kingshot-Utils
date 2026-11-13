@@ -425,6 +425,8 @@
   <data name="Admin.Keys.State.on" xml:space="preserve"><value>Active</value></data>
   <data name="Admin.Keys.State.off" xml:space="preserve"><value>Disabled</value></data>
   <data name="Admin.Keys.State.invalid" xml:space="preserve"><value>Rejected</value></data>
+  <data name="Admin.Keys.State.undecryptable" xml:space="preserve"><value>Can't be decrypted</value></data>
+  <data name="Admin.Keys.UndecryptableNote" xml:space="preserve"><value>This key was saved under a different Secrets:MasterKey, so it can't be read and is not being used. It has not been disabled. Restore the original master key and it works again.</value></data>
   <data name="Admin.Keys.LastUsed" xml:space="preserve"><value>Last used:</value></data>
   <data name="Admin.Keys.NeverUsed" xml:space="preserve"><value>never</value></data>
   <data name="Admin.Keys.Enable" xml:space="preserve"><value>Enable</value></data>

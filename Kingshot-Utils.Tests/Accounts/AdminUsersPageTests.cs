@@ -164,13 +164,15 @@ public class AdminUsersPageTests
         await Log(busy, now.AddHours(-1), "ok");
         await Log(busy, now.AddHours(-2), "failed");
         await Log(busy, now.AddHours(-3), "toosoon"); // never reached the API: not a refresh
+        await Log(busy, now.AddHours(-4), "pending"); // reached the API and spent quota, like the cap counts it
+        await Log(busy, now.AddHours(-5), "notfound");
         await Log(busy, now.AddHours(-30), "ok");     // outside the 24 hours
         var owner = await AdminSession.SignedInAsync(f);
 
         var html = await BodyAsync(await owner.GetAsync("/admin/users"));
         var bea = html[html.IndexOf($"data-user-row=\"{busy}\"", StringComparison.Ordinal)..];
         bea = bea[..bea.IndexOf("</li>", StringComparison.Ordinal)];
-        Assert.Contains("data-user-refreshes=\"2\"", bea);
+        Assert.Contains("data-user-refreshes=\"4\"", bea);
         var ian = html[html.IndexOf($"data-user-row=\"{idle}\"", StringComparison.Ordinal)..];
         ian = ian[..ian.IndexOf("</li>", StringComparison.Ordinal)];
         Assert.Contains("data-user-refreshes=\"0\"", ian);

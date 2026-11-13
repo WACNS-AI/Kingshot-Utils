@@ -194,9 +194,45 @@ public class FeatureGatingTests
     }
 
     [Fact]
+    public async Task Nav_hides_players_and_alliances_when_their_lookup_is_off()
+    {
+        using var f = NewSite(new FakeMightPulseClient());
+        var guest = new UserSession(f);
+        var before = await Body(await guest.GetAsync("/"));
+        Assert.Contains("href=\"/players\"", before);
+        Assert.Contains("href=\"/alliances\"", before);
+
+        await Set(f, "player.lookup", "off");
+        var after = await Body(await guest.GetAsync("/"));
+        Assert.DoesNotContain("href=\"/players\"", after);
+        Assert.Contains("href=\"/alliances\"", after);
+
+        await Set(f, "alliance.lookup", "off");
+        Assert.DoesNotContain("href=\"/alliances\"", await Body(await guest.GetAsync("/")));
+    }
+
+    [Fact]
+    public async Task Gated_spots_offer_no_sign_in_link_when_no_provider_is_enabled()
+    {
+        using var f = NewSite(new FakeMightPulseClient());
+        var guest = new UserSession(f);
+
+        var html = await Body(await guest.GetAsync(Profile));
+        Assert.Contains("data-feature-gate=\"signin\"", html);
+        Assert.DoesNotContain("href=\"/signin", html);
+        Assert.DoesNotContain("data-refresh-signin", html);
+
+        await Kingshot_Utils.Tests.Accounts.SignInFlowTests.EnableAsync(f, "Google");
+        var enabled = await Body(await guest.GetAsync(Profile));
+        Assert.Contains("href=\"/signin?returnUrl=", enabled);
+        Assert.Contains("data-refresh-signin", enabled);
+    }
+
+    [Fact]
     public async Task Refresh_button_follows_the_data_refresh_gate()
     {
         using var f = NewSite(new FakeMightPulseClient());
+        await Kingshot_Utils.Tests.Accounts.SignInFlowTests.EnableAsync(f, "Google");
         var guest = new UserSession(f);
         var user = await UserAsync(f);
 

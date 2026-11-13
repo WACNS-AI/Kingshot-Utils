@@ -105,6 +105,7 @@ public sealed class AccountController(AccountService accounts, AuthProviderStore
     public async Task<IActionResult> SignOutUser()
     {
         await HttpContext.SignOutAsync(AuthSchemes.User);
+        await HttpContext.SignOutAsync(Kingshot_Utils.Admin.AdminAuth.Scheme); // "Sign out" means out of both cookies
         return Redirect("/");
     }
 

@@ -62,7 +62,7 @@ public class ApiKeyStoreTests
     }
 
     [Fact]
-    public async Task Undecryptable_rows_are_skipped_and_flagged_invalid()
+    public async Task Undecryptable_rows_are_skipped_but_not_disabled_and_reported()
     {
         using var f = EmptyConfigFactory();
         var store = f.Services.GetRequiredService<ApiKeyStore>();
@@ -71,7 +71,69 @@ public class ApiKeyStoreTests
             .ExecuteAsync("UPDATE api_keys SET encrypted_key = 'garbage' WHERE id = @id", new { id });
 
         Assert.Empty(await store.ListUsableAsync());
-        Assert.True(Assert.Single(await store.ListAsync()).Invalid);
+        var rec = Assert.Single(await store.ListAsync());
+        Assert.True(rec.Enabled);
+        Assert.False(rec.Invalid);
+        Assert.True(rec.Undecryptable);
+    }
+
+    [Fact]
+    public async Task Wrong_master_key_never_disables_stored_keys_and_the_right_key_works_again()
+    {
+        var otherKey = Convert.ToBase64String(Enumerable.Repeat((byte)7, 32).ToArray());
+        using var first = EmptyConfigFactory();
+        await first.Services.GetRequiredService<ApiKeyStore>().AddAsync("main", Secret);
+
+        using (var second = new SiteFactory().WithConfig("MightPulse:ApiKey", "")
+                   .WithConfig("ConnectionStrings:Default", first.DefaultConnectionString)
+                   .WithConfig("Secrets:MasterKey", otherKey))
+        {
+            var store = second.Services.GetRequiredService<ApiKeyStore>();
+            Assert.Empty(await store.ListUsableAsync());
+            var rec = Assert.Single(await store.ListAsync());
+            Assert.True(rec.Undecryptable);
+
+            var db = second.Services.GetRequiredService<IMySqlDb>();
+            Assert.Equal(1, await db.ExecuteScalarAsync<int>("SELECT enabled FROM api_keys"));
+            Assert.Equal(0, await db.ExecuteScalarAsync<int>("SELECT invalid FROM api_keys"));
+
+            var owner = await Kingshot_Utils.Tests.Admin.AdminSession.SignedInAsync(second);
+            var html = await (await owner.GetAsync("/admin/keys")).Content.ReadAsStringAsync();
+            Assert.Contains("data-key-state=\"undecryptable\"", html);
+            Assert.DoesNotContain(Secret, html);
+        }
+
+        var back = first.Services.GetRequiredService<ApiKeyStore>();
+        Assert.Equal(Secret, Assert.Single(await back.ListUsableAsync()).Secret);
+        Assert.False(Assert.Single(await back.ListAsync()).Undecryptable);
+    }
+
+    [Fact]
+    public async Task Importer_does_not_reimport_after_the_key_was_deleted()
+    {
+        using var f = EmptyConfigFactory();
+        var store = f.Services.GetRequiredService<ApiKeyStore>();
+        var importer = new ApiKeyImporter(store, ConfigWith(Secret), f.Services.GetRequiredService<IMySqlDb>());
+
+        Assert.True(await importer.ImportIfEmptyAsync());
+        await store.DeleteAsync(Assert.Single(await store.ListAsync()).Id);
+
+        Assert.False(await importer.ImportIfEmptyAsync());
+        Assert.Empty(await store.ListAsync());
+    }
+
+    [Fact]
+    public async Task Importer_marks_done_when_keys_already_exist()
+    {
+        using var f = EmptyConfigFactory();
+        var store = f.Services.GetRequiredService<ApiKeyStore>();
+        var importer = new ApiKeyImporter(store, ConfigWith(Secret), f.Services.GetRequiredService<IMySqlDb>());
+        var id = await store.AddAsync("manual", "kss_manualkey12345678");
+
+        Assert.False(await importer.ImportIfEmptyAsync()); // an existing install: keys present, so the import counts as done
+        await store.DeleteAsync(id);
+        Assert.False(await importer.ImportIfEmptyAsync());
+        Assert.Empty(await store.ListAsync());
     }
 
     [Fact]
@@ -79,7 +141,7 @@ public class ApiKeyStoreTests
     {
         using var f = EmptyConfigFactory();
         var store = f.Services.GetRequiredService<ApiKeyStore>();
-        var importer = new ApiKeyImporter(store, ConfigWith(Secret));
+        var importer = new ApiKeyImporter(store, ConfigWith(Secret), f.Services.GetRequiredService<IMySqlDb>());
 
         Assert.True(await importer.ImportIfEmptyAsync());
         Assert.False(await importer.ImportIfEmptyAsync());
@@ -93,7 +155,7 @@ public class ApiKeyStoreTests
     {
         using var f = EmptyConfigFactory();
         var store = f.Services.GetRequiredService<ApiKeyStore>();
-        var importer = new ApiKeyImporter(store, ConfigWith(" "));
+        var importer = new ApiKeyImporter(store, ConfigWith(" "), f.Services.GetRequiredService<IMySqlDb>());
 
         Assert.False(await importer.ImportIfEmptyAsync());
         Assert.Empty(await store.ListAsync());

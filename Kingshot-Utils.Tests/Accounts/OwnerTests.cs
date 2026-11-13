@@ -45,6 +45,26 @@ public class OwnerTests
     }
 
     [Fact]
+    public async Task Sign_out_clears_the_break_glass_cookie_too()
+    {
+        using var f = NewFactory();
+        await SignInFlowTests.EnableAsync(f, "Google");
+        var s = await UserSession.SignedInAsync(f, Id("g1"));
+        Assert.Equal(HttpStatusCode.Redirect, (await s.PostFormAsync("/admin/login", "/admin/login", new() { ["password"] = AdminSession.OwnerPassword })).StatusCode);
+        Assert.Contains("data-claim-prompt", await (await s.GetAsync("/admin")).Content.ReadAsStringAsync());
+
+        var res = await s.PostFormAsync("/account", "/signout");
+        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
+
+        var home = await (await s.GetAsync("/")).Content.ReadAsStringAsync();
+        Assert.DoesNotContain("data-admin-link", home);
+        Assert.Contains("data-signin-link", home);
+        var admin = await s.GetAsync("/admin");
+        Assert.Equal(HttpStatusCode.Redirect, admin.StatusCode);
+        Assert.Contains("/signin", Loc(admin));
+    }
+
+    [Fact]
     public async Task Account_holding_a_break_glass_cookie_can_still_claim_and_is_prompted_on_admin()
     {
         using var f = NewFactory();

@@ -3,7 +3,7 @@ using Kingshot_Utils.Secrets;
 
 namespace Kingshot_Utils.MightPulse.Keys;
 
-public sealed record ApiKeyRecord(int Id, string Label, string Last4, bool Enabled, bool Invalid, DateTime CreatedUtc, DateTime? LastUsedUtc);
+public sealed record ApiKeyRecord(int Id, string Label, string Last4, bool Enabled, bool Invalid, DateTime CreatedUtc, DateTime? LastUsedUtc, bool Undecryptable = false);
 
 /// <summary>The part of the key store the key pool depends on (a seam so the pool can be tested without a database).</summary>
 public interface IApiKeyStore
@@ -15,7 +15,7 @@ public interface IApiKeyStore
 }
 
 /// <summary>MightPulse API keys, stored encrypted. Secrets leave this class only through <see cref="ListUsableAsync"/>.</summary>
-public sealed class ApiKeyStore(IMySqlDb db, ISecretProtector protector) : IApiKeyStore
+public sealed class ApiKeyStore(IMySqlDb db, ISecretProtector protector, ILogger<ApiKeyStore> logger) : IApiKeyStore
 {
     private const string Columns = "id AS Id, label AS Label, last4 AS Last4, enabled AS Enabled, invalid AS Invalid, created_utc AS CreatedUtc, last_used_utc AS LastUsedUtc";
 
@@ -41,8 +41,9 @@ public sealed class ApiKeyStore(IMySqlDb db, ISecretProtector protector) : IApiK
 
     public async Task<IReadOnlyList<ApiKeyRecord>> ListAsync(CancellationToken ct = default)
     {
-        var rows = await db.QueryAsync<Row>($"SELECT {Columns} FROM api_keys ORDER BY id", ct: ct);
-        return rows.Select(r => r.ToRecord()).ToList();
+        var rows = await db.QueryAsync<SecretRow>($"SELECT {Columns}, encrypted_key AS EncryptedKey FROM api_keys ORDER BY id", ct: ct);
+        // Undecryptable is computed, never stored: it usually means the wrong Secrets:MasterKey, and the right one makes it go away.
+        return rows.Select(r => r.ToRecord() with { Undecryptable = protector.Unprotect(SecretPurposes.MightPulseKey, r.EncryptedKey) is null }).ToList();
     }
 
     public async Task<IReadOnlyList<(ApiKeyRecord Record, string Secret)>> ListUsableAsync(CancellationToken ct = default)
@@ -50,21 +51,19 @@ public sealed class ApiKeyStore(IMySqlDb db, ISecretProtector protector) : IApiK
         var rows = await db.QueryAsync<SecretRow>(
             $"SELECT {Columns}, encrypted_key AS EncryptedKey FROM api_keys WHERE enabled = 1 AND invalid = 0 ORDER BY id", ct: ct);
         var usable = new List<(ApiKeyRecord, string)>();
-        var flagged = false;
         foreach (var row in rows)
         {
             var secret = protector.Unprotect(SecretPurposes.MightPulseKey, row.EncryptedKey);
             if (secret is null)
             {
-                await db.ExecuteAsync("UPDATE api_keys SET invalid = 1, enabled = 0 WHERE id = @id", new { id = row.Id }, ct);
-                flagged = true;
+                // Not a verdict on the key: a wrong master key looks exactly like this. Leave the row alone so the right key works again.
+                logger.LogError("MightPulse API key {KeyId} cannot be decrypted and is skipped. Check that Secrets:MasterKey is the key the secrets were saved under.", row.Id);
                 continue;
             }
 
             usable.Add((row.ToRecord(), secret));
         }
 
-        if (flagged) Changed?.Invoke();
         return usable;
     }
 

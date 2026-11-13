@@ -324,6 +324,20 @@ public class AdminPageTests
     }
 
     [Fact]
+    public async Task Refresh_endpoint_is_rate_limited_like_the_live_api_pages()
+    {
+        using var f = new SiteFactory();
+        await f.Services.GetRequiredService<ISiteSettingsService>()
+            .SaveAsync(new SiteSettings { PerIpPermitsPerMinute = 1 });
+        var s = new Kingshot_Utils.Tests.Infrastructure.UserSession(f);
+
+        // A bad resource key answers 400 without any MightPulse call, but still spends a permit.
+        var bad = new Dictionary<string, string> { ["resourceKey"] = "nope", ["returnUrl"] = "/" };
+        Assert.Equal(HttpStatusCode.BadRequest, (await s.PostFormAsync("/admin/login", "/refresh", bad)).StatusCode);
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await s.PostFormAsync("/admin/login", "/refresh", bad)).StatusCode);
+    }
+
+    [Fact]
     public async Task Live_api_rate_limit_returns_localized_429_after_permits_used()
     {
         using var f = new SiteFactory();
