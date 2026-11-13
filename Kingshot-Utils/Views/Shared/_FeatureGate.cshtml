@@ -1,0 +1,26 @@
+@* In-page notice for a gated spot. Model: FeatureGate. Allowed and Hidden render nothing. *@
+@using Kingshot_Utils.Access
+@model FeatureGate
+@{
+    var returnUrl = Context.Request.PathBase + Context.Request.Path + Context.Request.QueryString;
+}
+@if (Model is FeatureGate.NeedsSignIn)
+{
+    <div class="notice notice--info feature-gate" data-feature-gate="signin">
+        <span class="notice-swatch" aria-hidden="true"></span>
+        <div class="feature-gate-body">
+            <p class="notice-text">@L["FeatureGate.SignIn"]</p>
+            <a class="btn btn-primary" href="/signin?returnUrl=@Uri.EscapeDataString(returnUrl)">@L["FeatureGate.SignInAction"]</a>
+        </div>
+    </div>
+}
+else if (Model is FeatureGate.NeedsPlan needsPlan)
+{
+    <div class="notice notice--info feature-gate" data-feature-gate="plan">
+        <span class="notice-swatch" aria-hidden="true"></span>
+        <div class="feature-gate-body">
+            <p class="notice-text" dir="auto">@string.Format(L["FeatureGate.Plan"].Value, needsPlan.PlanName)</p>
+            <a class="btn btn-primary" href="/plans">@L["FeatureGate.PlanAction"]</a>
+        </div>
+    </div>
+}

@@ -117,6 +117,8 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped(sp => new CurrentVisitor(sp.GetRequiredService<IHttpContextAccessor>().HttpContext?.User, sp.GetRequiredService<PlanService>()));
 builder.Services.AddSingleton<PlanService>();
 builder.Services.AddSingleton<UserDirectory>();
+builder.Services.AddSingleton<Kingshot_Utils.Access.FeatureAccessStore>();
+builder.Services.AddScoped<Kingshot_Utils.Access.IAccessService, Kingshot_Utils.Access.AccessService>();
 builder.Services.AddScoped<Kingshot_Utils.MightPulse.Storage.RefreshService>();
 // Until the access panel owns "data.refresh" (tasks 13/14): signed in, or owner.
 builder.Services.AddScoped<Func<string, Task<bool>>>(sp =>

@@ -1,0 +1,10 @@
+@using Kingshot_Utils.Access
+@model FeatureGate
+@{
+    ViewData["Title"] = L["FeatureGate.Title"].Value;
+}
+
+<section class="feature-gate-page" aria-labelledby="feature-gate-title">
+    <h1 id="feature-gate-title" class="page-title">@L["FeatureGate.Title"]</h1>
+    <partial name="_FeatureGate" model="Model" />
+</section>

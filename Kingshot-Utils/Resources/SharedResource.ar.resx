@@ -732,4 +732,43 @@
   <data name="Admin.Data.Outcome.failed" xml:space="preserve"><value>فشل</value></data>
   <data name="Admin.Data.Outcome.nokey" xml:space="preserve"><value>لا يوجد مفتاح متاح</value></data>
   <data name="Admin.Data.Outcome.blocked" xml:space="preserve"><value>محجوب</value></data>
+  <data name="Admin.Tab.Access" xml:space="preserve"><value>صلاحيات الميزات</value></data>
+  <data name="Admin.AccessPanel.Title" xml:space="preserve"><value>صلاحيات الميزات</value></data>
+  <data name="Admin.Access.ListTitle" xml:space="preserve"><value>من يستطيع استخدام ماذا</value></data>
+  <data name="Admin.Access.Help" xml:space="preserve"><value>اختر الجمهور لكل ميزة. يسري التغيير عند الطلب التالي. بصفتك المالك تستطيع استخدام كل الميزات إلا ما أُوقف تمامًا.</value></data>
+  <data name="Admin.Access.Audience" xml:space="preserve"><value>الجمهور</value></data>
+  <data name="Admin.Access.Audience.everyone" xml:space="preserve"><value>الجميع</value></data>
+  <data name="Admin.Access.Audience.signed-in" xml:space="preserve"><value>الزوار المسجّلون</value></data>
+  <data name="Admin.Access.Audience.plan" xml:space="preserve"><value>خطة {0} أو أعلى</value></data>
+  <data name="Admin.Access.Audience.missing" xml:space="preserve"><value>حُذفت الخطة {0}: للمالك فقط</value></data>
+  <data name="Admin.Access.Audience.owner" xml:space="preserve"><value>للمالك فقط</value></data>
+  <data name="Admin.Access.Audience.off" xml:space="preserve"><value>متوقفة للجميع</value></data>
+  <data name="Admin.Access.Save" xml:space="preserve"><value>حفظ الجمهور</value></data>
+  <data name="Admin.Access.Done.saved" xml:space="preserve"><value>حُفظ الجمهور.</value></data>
+  <data name="Admin.Access.Error.Audience" xml:space="preserve"><value>هذا الجمهور غير صالح. اختر واحدًا من القائمة.</value></data>
+  <data name="FeatureGate.Title" xml:space="preserve"><value>هذه الميزة مقيّدة</value></data>
+  <data name="FeatureGate.SignIn" xml:space="preserve"><value>سجّل الدخول لاستخدام هذه الميزة.</value></data>
+  <data name="FeatureGate.SignInAction" xml:space="preserve"><value>تسجيل الدخول</value></data>
+  <data name="FeatureGate.Plan" xml:space="preserve"><value>تحتاج هذه الميزة إلى خطة {0} أو أعلى.</value></data>
+  <data name="FeatureGate.PlanAction" xml:space="preserve"><value>عرض الخطط</value></data>
+  <data name="Feature.player.location.Name" xml:space="preserve"><value>موقع اللاعب</value></data>
+  <data name="Feature.player.location.Description" xml:space="preserve"><value>يعرض المملكة والمنطقة التي ينتمي إليها اللاعب.</value></data>
+  <data name="Feature.kingdom.browse-other.Name" xml:space="preserve"><value>تصفّح الممالك الأخرى</value></data>
+  <data name="Feature.kingdom.browse-other.Description" xml:space="preserve"><value>فتح ممالك غير مملكة الزائر.</value></data>
+  <data name="Feature.player.full-image.Name" xml:space="preserve"><value>صورة اللاعب الكاملة</value></data>
+  <data name="Feature.player.full-image.Description" xml:space="preserve"><value>تتحكم في العرض المكبّر فقط. الصورة المصغّرة تستخدم عنوان الصورة نفسه فلا يمكن إخفاؤها على حدة.</value></data>
+  <data name="Feature.player.lookup.Name" xml:space="preserve"><value>البحث عن لاعب</value></data>
+  <data name="Feature.player.lookup.Description" xml:space="preserve"><value>البحث عن لاعب وفتح صفحته.</value></data>
+  <data name="Feature.player.compare.Name" xml:space="preserve"><value>مقارنة اللاعبين</value></data>
+  <data name="Feature.player.compare.Description" xml:space="preserve"><value>مقارنة لاعبين جنبًا إلى جنب.</value></data>
+  <data name="Feature.player.heroes-gear.Name" xml:space="preserve"><value>الأبطال والعتاد</value></data>
+  <data name="Feature.player.heroes-gear.Description" xml:space="preserve"><value>قسم الأبطال والعتاد في صفحة اللاعب.</value></data>
+  <data name="Feature.alliance.lookup.Name" xml:space="preserve"><value>البحث عن تحالف</value></data>
+  <data name="Feature.alliance.lookup.Description" xml:space="preserve"><value>البحث عن تحالف وفتح صفحته.</value></data>
+  <data name="Feature.alliance.compare.Name" xml:space="preserve"><value>مقارنة التحالفات</value></data>
+  <data name="Feature.alliance.compare.Description" xml:space="preserve"><value>مقارنة تحالفين جنبًا إلى جنب.</value></data>
+  <data name="Feature.kvk.matchups.Name" xml:space="preserve"><value>مواجهات مملكة ضد مملكة</value></data>
+  <data name="Feature.kvk.matchups.Description" xml:space="preserve"><value>صفحات المواجهات في أحداث مملكة ضد مملكة.</value></data>
+  <data name="Feature.data.refresh.Name" xml:space="preserve"><value>تحديث البيانات</value></data>
+  <data name="Feature.data.refresh.Description" xml:space="preserve"><value>زر التحديث الذي يجلب بيانات جديدة من المصدر.</value></data>
 </root>

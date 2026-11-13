@@ -1,0 +1,75 @@
+@using Kingshot_Utils.Access
+@using Kingshot_Utils.Controllers
+@model AdminAccessPageModel
+@{
+    ViewData["Title"] = L["Admin.AccessPanel.Title"].Value;
+}
+
+<div class="admin">
+<div class="admin-head">
+    <h1 class="page-title">@L["Admin.Title"]</h1>
+    <form method="post" action="/admin/logout">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="btn btn-outline-primary">@L["Admin.SignOut"]</button>
+    </form>
+</div>
+
+@if (Model.Done is { } done)
+{
+    <div class="notice notice--info admin-flash" role="status" data-admin-done="@done">
+        <span class="notice-swatch" aria-hidden="true"></span>
+        <p class="notice-text">@L[$"Admin.Access.Done.{done}"]</p>
+    </div>
+}
+
+<partial name="_AdminNav" model="@("access")" />
+
+<div class="admin-panes">
+    @if (Model.Error is { } error)
+    {
+        <div class="notice notice--error admin-flash" role="alert" data-admin-error="@error">
+            <span class="notice-swatch" aria-hidden="true"></span>
+            <p class="notice-text">@L[$"Admin.Access.Error.{error}"]</p>
+        </div>
+    }
+
+    <h2 class="admin-group-title">@L["Admin.Access.ListTitle"]</h2>
+    <p class="meta admin-keys-help">@L["Admin.Access.Help"]</p>
+
+    <ul class="admin-keys">
+        @foreach (var feature in Model.Features)
+        {
+            var id = "audience-" + feature.Key.Replace('.', '-');
+            var planKey = Audiences.PlanKeyOf(feature.Audience);
+            var orphan = planKey is not null && Model.Plans.All(p => p.Key != planKey);
+            <li class="admin-key admin-access" data-feature="@feature.Key" data-current="@feature.Audience">
+                <div class="admin-key-main">
+                    <strong class="admin-key-label">@L[$"Feature.{feature.Key}.Name"]</strong>
+                    <code dir="ltr">@feature.Key</code>
+                </div>
+                <p class="meta">@L[$"Feature.{feature.Key}.Description"]</p>
+                <form method="post" action="/admin/access/save" class="admin-form admin-access-form">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="featureKey" value="@feature.Key" />
+                    <label class="form-label" for="@id">@L["Admin.Access.Audience"]</label>
+                    <select class="form-select" id="@id" name="audience">
+                        <option value="everyone" selected="@(feature.Audience == Audiences.Everyone)">@L["Admin.Access.Audience.everyone"]</option>
+                        <option value="signed-in" selected="@(feature.Audience == Audiences.SignedIn)">@L["Admin.Access.Audience.signed-in"]</option>
+                        @foreach (var plan in Model.Plans)
+                        {
+                            <option value="plan:@plan.Key" selected="@(feature.Audience == Audiences.Plan(plan.Key))">@string.Format(L["Admin.Access.Audience.plan"].Value, plan.Name)</option>
+                        }
+                        @if (orphan)
+                        {
+                            <option value="@feature.Audience" selected>@string.Format(L["Admin.Access.Audience.missing"].Value, planKey)</option>
+                        }
+                        <option value="owner" selected="@(feature.Audience == Audiences.Owner)">@L["Admin.Access.Audience.owner"]</option>
+                        <option value="off" selected="@(feature.Audience == Audiences.Off)">@L["Admin.Access.Audience.off"]</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Access.Save"]</button>
+                </form>
+            </li>
+        }
+    </ul>
+</div>
+</div>

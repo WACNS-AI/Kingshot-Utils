@@ -732,4 +732,43 @@
   <data name="Admin.Data.Outcome.failed" xml:space="preserve"><value>Failed</value></data>
   <data name="Admin.Data.Outcome.nokey" xml:space="preserve"><value>No key available</value></data>
   <data name="Admin.Data.Outcome.blocked" xml:space="preserve"><value>Blocked</value></data>
+  <data name="Admin.Tab.Access" xml:space="preserve"><value>Feature access</value></data>
+  <data name="Admin.AccessPanel.Title" xml:space="preserve"><value>Feature access</value></data>
+  <data name="Admin.Access.ListTitle" xml:space="preserve"><value>Who can use what</value></data>
+  <data name="Admin.Access.Help" xml:space="preserve"><value>Choose the audience for each feature. A change applies on the next request. As the owner you can use every feature except one that is switched off.</value></data>
+  <data name="Admin.Access.Audience" xml:space="preserve"><value>Audience</value></data>
+  <data name="Admin.Access.Audience.everyone" xml:space="preserve"><value>Everyone</value></data>
+  <data name="Admin.Access.Audience.signed-in" xml:space="preserve"><value>Signed-in visitors</value></data>
+  <data name="Admin.Access.Audience.plan" xml:space="preserve"><value>{0} plan or higher</value></data>
+  <data name="Admin.Access.Audience.missing" xml:space="preserve"><value>Plan {0} was removed: owner only</value></data>
+  <data name="Admin.Access.Audience.owner" xml:space="preserve"><value>Owner only</value></data>
+  <data name="Admin.Access.Audience.off" xml:space="preserve"><value>Off for everyone</value></data>
+  <data name="Admin.Access.Save" xml:space="preserve"><value>Save audience</value></data>
+  <data name="Admin.Access.Done.saved" xml:space="preserve"><value>Audience saved.</value></data>
+  <data name="Admin.Access.Error.Audience" xml:space="preserve"><value>That audience is not valid. Pick one from the list.</value></data>
+  <data name="FeatureGate.Title" xml:space="preserve"><value>This feature is limited</value></data>
+  <data name="FeatureGate.SignIn" xml:space="preserve"><value>Sign in to use this feature.</value></data>
+  <data name="FeatureGate.SignInAction" xml:space="preserve"><value>Sign in</value></data>
+  <data name="FeatureGate.Plan" xml:space="preserve"><value>This feature needs the {0} plan or higher.</value></data>
+  <data name="FeatureGate.PlanAction" xml:space="preserve"><value>See plans</value></data>
+  <data name="Feature.player.location.Name" xml:space="preserve"><value>Player location</value></data>
+  <data name="Feature.player.location.Description" xml:space="preserve"><value>Shows which kingdom and region a player is in.</value></data>
+  <data name="Feature.kingdom.browse-other.Name" xml:space="preserve"><value>Browse other kingdoms</value></data>
+  <data name="Feature.kingdom.browse-other.Description" xml:space="preserve"><value>Opening kingdoms other than the visitor's own.</value></data>
+  <data name="Feature.player.full-image.Name" xml:space="preserve"><value>Full player image</value></data>
+  <data name="Feature.player.full-image.Description" xml:space="preserve"><value>Controls the enlarged view only. The small thumbnail uses the same image address, so it cannot be hidden separately.</value></data>
+  <data name="Feature.player.lookup.Name" xml:space="preserve"><value>Player lookup</value></data>
+  <data name="Feature.player.lookup.Description" xml:space="preserve"><value>Searching for a player and opening a player page.</value></data>
+  <data name="Feature.player.compare.Name" xml:space="preserve"><value>Player comparison</value></data>
+  <data name="Feature.player.compare.Description" xml:space="preserve"><value>Comparing two players side by side.</value></data>
+  <data name="Feature.player.heroes-gear.Name" xml:space="preserve"><value>Heroes and gear</value></data>
+  <data name="Feature.player.heroes-gear.Description" xml:space="preserve"><value>The heroes and gear section of a player page.</value></data>
+  <data name="Feature.alliance.lookup.Name" xml:space="preserve"><value>Alliance lookup</value></data>
+  <data name="Feature.alliance.lookup.Description" xml:space="preserve"><value>Searching for an alliance and opening an alliance page.</value></data>
+  <data name="Feature.alliance.compare.Name" xml:space="preserve"><value>Alliance comparison</value></data>
+  <data name="Feature.alliance.compare.Description" xml:space="preserve"><value>Comparing two alliances side by side.</value></data>
+  <data name="Feature.kvk.matchups.Name" xml:space="preserve"><value>Kingdom vs Kingdom matchups</value></data>
+  <data name="Feature.kvk.matchups.Description" xml:space="preserve"><value>The matchup pages for Kingdom vs Kingdom events.</value></data>
+  <data name="Feature.data.refresh.Name" xml:space="preserve"><value>Refresh data</value></data>
+  <data name="Feature.data.refresh.Description" xml:space="preserve"><value>The Refresh button that fetches fresh data from the source.</value></data>
 </root>

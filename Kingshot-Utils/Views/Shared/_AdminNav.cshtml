@@ -1,4 +1,4 @@
-@* Owner navigation. Model: the active id ("settings", "controls", "status", "password", "keys", "providers", "users", "plans" or "data").
+@* Owner navigation. Model: the active id ("settings", "controls", "status", "password", "keys", "providers", "users", "plans", "access" or "data").
    ViewData["AdminNavToggle"] = true turns the four tab links into in-page Bootstrap tabs (the /admin page). *@
 @model string
 @{
@@ -30,5 +30,6 @@
     <a class="admin-tab@(Model == "users" ? " active" : "")" href="/admin/users" @(Model == "users" ? "aria-current=page" : "")>@L["Admin.Tab.Users"]</a>
     <a class="admin-tab@(Model == "plans" ? " active" : "")" href="/admin/plans" @(Model == "plans" ? "aria-current=page" : "")>@L["Admin.Tab.Plans"]</a>
     <a class="admin-tab@(Model == "data" ? " active" : "")" href="/admin/data" @(Model == "data" ? "aria-current=page" : "")>@L["Admin.Tab.Data"]</a>
+    <a class="admin-tab@(Model == "access" ? " active" : "")" href="/admin/access" @(Model == "access" ? "aria-current=page" : "")>@L["Admin.Tab.Access"]</a>
     <a class="admin-tab@(Model == "providers" ? " active" : "")" href="/admin/providers" @(Model == "providers" ? "aria-current=page" : "")>@L["Admin.Tab.Providers"]</a>
 </nav>
