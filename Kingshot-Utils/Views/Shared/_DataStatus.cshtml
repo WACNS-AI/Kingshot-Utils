@@ -32,7 +32,7 @@
     string? flash = null;
     const string flashItem = "ks-refresh-flash-shown";
     var flag = Context.Request.Query["refreshed"].ToString();
-    if (flag is "1" or "wait" or "cap" or "nokey" or "denied" && !Context.Items.ContainsKey(flashItem))
+    if (flag is "1" or "wait" or "cap" or "nokey" or "denied" or "pending" or "notfound" && !Context.Items.ContainsKey(flashItem))
     {
         Context.Items[flashItem] = true;
         flash = flag;

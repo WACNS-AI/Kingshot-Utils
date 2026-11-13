@@ -674,6 +674,8 @@
   <data name="Data.RefreshResult.wait" xml:space="preserve"><value>This was refreshed recently. Try again after the wait.</value></data>
   <data name="Data.RefreshResult.cap" xml:space="preserve"><value>Hourly refresh limit reached. Try again later.</value></data>
   <data name="Data.RefreshResult.nokey" xml:space="preserve"><value>Could not refresh right now. The data service is busy.</value></data>
+  <data name="Data.RefreshResult.pending" xml:space="preserve"><value>MightPulse is still fetching fresh data. Check again in a few minutes.</value></data>
+  <data name="Data.RefreshResult.notfound" xml:space="preserve"><value>MightPulse has no newer record of this. The stored copy was kept.</value></data>
   <data name="Data.RefreshResult.denied" xml:space="preserve"><value>Sign in to refresh data.</value></data>
   <data name="Admin.Users.Refreshes24h" xml:space="preserve"><value>Refreshes in the last 24 hours</value></data>
 </root>

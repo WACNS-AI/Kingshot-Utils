@@ -22,12 +22,12 @@ public sealed class RefreshController(RefreshService refresh) : Controller
         var back = string.IsNullOrEmpty(returnUrl) ? "/" : returnUrl;
         if (!Url.IsLocalUrl(back)) return BadRequest();
 
-        var decision = await refresh.RefreshAsync(resource, ct);
-        Response.Headers.Location = WithFlag(back, Flag(decision));
+        var result = await refresh.RefreshWithOutcomeAsync(resource, ct);
+        Response.Headers.Location = WithFlag(back, Flag(result));
         return StatusCode(StatusCodes.Status303SeeOther);
     }
 
-    public static string Flag(RefreshDecision d) => d.Allowed ? "1" : d.Reason switch
+    public static string Flag(RefreshResult r) => r.Outcome is RefreshService.ApiPending or RefreshService.NotFound ? r.Outcome : r.Decision.Allowed ? "1" : r.Decision.Reason switch
     {
         RefreshBlock.TooSoon => "wait",
         RefreshBlock.HourlyCapReached => "cap",

@@ -5,6 +5,9 @@ using Kingshot_Utils.Settings;
 
 namespace Kingshot_Utils.MightPulse.Storage;
 
+/// <summary>What happened to a refresh request: the decision, and for an allowed one how the API call ended.</summary>
+public sealed record RefreshResult(RefreshDecision Decision, string Outcome);
+
 /// <summary>
 /// Applies the refresh rule to real visitors: reads their plan, their refreshes in the last hour (counted by account, or by
 /// client IP for guests) and the API key pool, asks <see cref="RefreshPolicy"/>, and on a go calls the refresher and logs
@@ -28,12 +31,23 @@ public sealed class RefreshService(
     /// <summary>How long refresh_log rows are kept.</summary>
     public static readonly TimeSpan LogRetention = TimeSpan.FromDays(30);
 
-    // Outcomes that reached the API; only these count toward the hourly cap.
-    private const string Ok = "ok";
-    private const string Failed = "failed";
+    // Outcomes (refresh_log.outcome). InFlight rows are written before the API call, so parallel requests see each other.
+    public const string InFlight = "inflight";
+    public const string Ok = "ok";
+    public const string Failed = "failed";
+    public const string ApiPending = "pending";
+    public const string NotFound = "notfound";
 
-    private static readonly SemaphoreSlim[] Stripes = Enumerable.Range(0, 64).Select(_ => new SemaphoreSlim(1, 1)).ToArray();
+    /// <summary>Outcomes that count toward the hourly cap: the attempt reached, or is reaching, the API and got an answer or a failure.</summary>
+    public const string CountedOutcomesSql = "('inflight', 'ok', 'failed')";
+
+    private static readonly SemaphoreSlim[] ResourceStripes = NewStripes();
+    private static readonly SemaphoreSlim[] VisitorStripes = NewStripes();
     private static long _lastPruneTicks;
+
+    private static SemaphoreSlim[] NewStripes() => Enumerable.Range(0, 64).Select(_ => new SemaphoreSlim(1, 1)).ToArray();
+
+    private static SemaphoreSlim Stripe(SemaphoreSlim[] stripes, string key) => stripes[(uint)StringComparer.Ordinal.GetHashCode(key) % (uint)stripes.Length];
 
     private PlanLimits? _limits;
     private int? _inLastHour;
@@ -64,62 +78,95 @@ public sealed class RefreshService(
         }
     }
 
+    /// <summary><see cref="RefreshWithOutcomeAsync"/>, keeping only the decision.</summary>
+    public async Task<RefreshDecision> RefreshAsync(MightPulseResource r, CancellationToken ct = default) =>
+        (await RefreshWithOutcomeAsync(r, ct)).Decision;
+
     /// <summary>
     /// Evaluates the rule against the stored copy, logs the attempt and, when allowed, refreshes. Same-resource requests are
-    /// serialised so a second visitor sees the first one's fresh copy and waits. An allowed request whose refresh did not
-    /// deliver (the API failed, no key, quota) is reported as <see cref="RefreshBlock.NoApiKeyAvailable"/>; the stored copy is kept.
+    /// serialised so a second visitor sees the first one's fresh copy and waits. The visitor's hourly count and an in-flight
+    /// log row are written under one per-visitor lock, so parallel requests for different resources cannot overshoot the cap.
+    /// An allowed request whose refresh did not deliver (the API failed, no key, quota) is reported as
+    /// <see cref="RefreshBlock.NoApiKeyAvailable"/>; a Pending or NotFound answer is allowed but neutral and spends no allowance.
+    /// The stored copy is kept in every non-Ok case.
     /// </summary>
-    public async Task<RefreshDecision> RefreshAsync(MightPulseResource r, CancellationToken ct = default)
+    public async Task<RefreshResult> RefreshWithOutcomeAsync(MightPulseResource r, CancellationToken ct = default)
     {
-        var gate = Stripes[(uint)StringComparer.Ordinal.GetHashCode(r.Key) % (uint)Stripes.Length];
-        await gate.WaitAsync(ct);
+        var resourceGate = Stripe(ResourceStripes, r.Key);
+        await resourceGate.WaitAsync(ct);
         try
         {
-            _inLastHour = null; // another request may just have refreshed
-            _keyAvailable = null;
             var copy = await store.GetAsync(r.Key, ct);
-            var decision = await EvaluateAsync(r.Key, copy?.DataTime, ct);
-            if (!decision.Allowed)
-            {
-                await LogAsync(r.Key, decision.Reason switch
-                {
-                    RefreshBlock.TooSoon => "toosoon",
-                    RefreshBlock.HourlyCapReached => "cap",
-                    RefreshBlock.NoApiKeyAvailable => "nokey",
-                    _ => "denied",
-                });
-                return decision;
-            }
 
-            MightPulseResult<object> result;
+            RefreshDecision decision;
+            long? inFlightId = null;
+            var visitorGate = Stripe(VisitorStripes, VisitorKey());
+            await visitorGate.WaitAsync(ct);
             try
             {
-                result = await refresher.RefreshAsync(r, CallPriority.Interactive, visitor.UserId, ct);
+                _inLastHour = null; // another request may just have refreshed
+                _keyAvailable = null;
+                decision = await EvaluateAsync(r.Key, copy?.DataTime, ct);
+                if (decision.Allowed)
+                {
+                    inFlightId = await InsertAsync(r.Key, InFlight);
+                    _inLastHour = null;
+                }
+                else
+                {
+                    await InsertAsync(r.Key, decision.Reason switch
+                    {
+                        RefreshBlock.TooSoon => "toosoon",
+                        RefreshBlock.HourlyCapReached => "cap",
+                        RefreshBlock.NoApiKeyAvailable => "nokey",
+                        _ => "denied",
+                    });
+                }
+            }
+            finally
+            {
+                visitorGate.Release();
+            }
+
+            if (!decision.Allowed) return new RefreshResult(decision, "blocked");
+
+            var outcome = Failed; // what a cancelled or crashed call counts as
+            try
+            {
+                var result = await refresher.RefreshAsync(r, CallPriority.Interactive, visitor.UserId, ct);
+                outcome = result.Status switch
+                {
+                    MightPulseStatus.Ok => Ok,
+                    MightPulseStatus.Pending => ApiPending,
+                    MightPulseStatus.NotFound => NotFound,
+                    _ when result.ErrorCode is "no_key" or "circuit_open" or "cached_only" => "nokey",
+                    _ => Failed,
+                };
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 logger?.LogWarning(ex, "Refreshing {ResourceKey} failed", r.Key);
-                await LogAsync(r.Key, Failed);
-                _inLastHour = null;
-                return RefreshDecision.No(RefreshBlock.NoApiKeyAvailable);
             }
-
-            _inLastHour = null;
-            if (result.Status == MightPulseStatus.Ok)
+            finally
             {
-                await LogAsync(r.Key, Ok);
-                return RefreshDecision.Yes;
+                await SetOutcomeAsync(inFlightId, r.Key, outcome);
+                _inLastHour = null;
             }
 
-            var neverReached = result.ErrorCode is "no_key" or "circuit_open" or "cached_only";
-            await LogAsync(r.Key, neverReached ? "nokey" : Failed);
-            return RefreshDecision.No(RefreshBlock.NoApiKeyAvailable);
+            return outcome switch
+            {
+                Ok => new RefreshResult(RefreshDecision.Yes, outcome),
+                ApiPending or NotFound => new RefreshResult(RefreshDecision.Yes, outcome),
+                _ => new RefreshResult(RefreshDecision.No(RefreshBlock.NoApiKeyAvailable), outcome),
+            };
         }
         finally
         {
-            gate.Release();
+            resourceGate.Release();
         }
     }
+
+    private string VisitorKey() => visitor.UserId is { } uid ? "u:" + uid : visitor.IsOwner ? "owner" : "ip:" + ClientIp();
 
     private async Task<PlanLimits> LimitsAsync(CancellationToken ct)
     {
@@ -132,9 +179,10 @@ public sealed class RefreshService(
         var since = (time.GetUtcNow() - TimeSpan.FromHours(1)).UtcDateTime;
         return visitor.UserId is { } uid
             ? await db.ExecuteScalarAsync<int>(
-                "SELECT COUNT(*) FROM refresh_log WHERE user_id = @uid AND requested_utc > @since AND outcome IN ('ok', 'failed')", new { uid, since }, ct)
+                $"SELECT COUNT(*) FROM refresh_log WHERE user_id = @uid AND is_owner = 0 AND requested_utc > @since AND outcome IN {CountedOutcomesSql}",
+                new { uid, since }, ct)
             : await db.ExecuteScalarAsync<int>(
-                "SELECT COUNT(*) FROM refresh_log WHERE user_id IS NULL AND ip <=> @ip AND requested_utc > @since AND outcome IN ('ok', 'failed')",
+                $"SELECT COUNT(*) FROM refresh_log WHERE user_id IS NULL AND is_owner = 0 AND ip <=> @ip AND requested_utc > @since AND outcome IN {CountedOutcomesSql}",
                 new { ip = ClientIp(), since }, ct);
     }
 
@@ -154,19 +202,41 @@ public sealed class RefreshService(
         return ip.ToString();
     }
 
-    private async Task LogAsync(string resourceKey, string outcome)
+    /// <summary>Writes a log row and returns its id, or null when the log could not be written (logging never fails a request).</summary>
+    private async Task<long?> InsertAsync(string resourceKey, string outcome)
     {
         try
         {
             var now = time.GetUtcNow().UtcDateTime;
-            await db.ExecuteAsync(
-                "INSERT INTO refresh_log (resource_key, user_id, ip, requested_utc, outcome) VALUES (@resourceKey, @userId, @ip, @now, @outcome)",
-                new { resourceKey, userId = visitor.UserId, ip = ClientIp(), now, outcome }, CancellationToken.None);
+            var id = await db.ExecuteScalarAsync<long>(
+                "INSERT INTO refresh_log (resource_key, user_id, ip, is_owner, requested_utc, outcome) " +
+                "VALUES (@resourceKey, @userId, @ip, @isOwner, @now, @outcome); SELECT LAST_INSERT_ID();",
+                new { resourceKey, userId = visitor.UserId, ip = ClientIp(), isOwner = visitor.IsOwner, now, outcome }, CancellationToken.None);
             await PruneAsync(now);
+            return id;
         }
         catch (Exception ex)
         {
             logger?.LogWarning(ex, "Writing the refresh log for {ResourceKey} failed", resourceKey);
+            return null;
+        }
+    }
+
+    private async Task SetOutcomeAsync(long? id, string resourceKey, string outcome)
+    {
+        if (id is null)
+        {
+            await InsertAsync(resourceKey, outcome);
+            return;
+        }
+
+        try
+        {
+            await db.ExecuteAsync("UPDATE refresh_log SET outcome = @outcome WHERE id = @id", new { outcome, id }, CancellationToken.None);
+        }
+        catch (Exception ex)
+        {
+            logger?.LogWarning(ex, "Updating the refresh log for {ResourceKey} failed", resourceKey);
         }
     }
 
