@@ -476,4 +476,46 @@
   <data name="Admin.Providers.Error.SecretLength" xml:space="preserve"><value>يجب ألا يزيد سرّ العميل عن 500 حرف.</value></data>
   <data name="Admin.Providers.Error.SecretRequired" xml:space="preserve"><value>أدخل سرّ العميل. لم يُحفظ أي سرّ بعد.</value></data>
   <data name="Admin.Providers.Error.NoCredentials" xml:space="preserve"><value>احفظ معرّف العميل والسرّ قبل تفعيل هذا المزوّد.</value></data>
+  <data name="Auth.Nav.SignIn" xml:space="preserve"><value>تسجيل الدخول</value></data>
+  <data name="Auth.Nav.Account" xml:space="preserve"><value>الحساب</value></data>
+  <data name="Auth.Nav.SignOut" xml:space="preserve"><value>تسجيل الخروج</value></data>
+  <data name="Auth.Nav.Menu" xml:space="preserve"><value>قائمة الحساب</value></data>
+  <data name="Auth.SignIn.Title" xml:space="preserve"><value>تسجيل الدخول</value></data>
+  <data name="Auth.SignIn.Intro" xml:space="preserve"><value>استخدم حسابًا لديك بالفعل. نحتفظ بالاسم والبريد الإلكتروني والصورة التي يشاركها معنا، ولا شيء غير ذلك.</value></data>
+  <data name="Auth.SignIn.Continue" xml:space="preserve"><value>المتابعة عبر {0}</value></data>
+  <data name="Auth.SignIn.None" xml:space="preserve"><value>تسجيل الدخول غير متاح حاليًا. يُرجى المحاولة لاحقًا.</value></data>
+  <data name="Auth.SignIn.Error.denied" xml:space="preserve"><value>أُلغي تسجيل الدخول. يمكنك المحاولة مجددًا متى شئت.</value></data>
+  <data name="Auth.SignIn.Error.failed" xml:space="preserve"><value>لم يكتمل تسجيل الدخول. يُرجى المحاولة مرة أخرى.</value></data>
+  <data name="Auth.SignIn.Error.banned" xml:space="preserve"><value>هذا الحساب غير مسموح له بتسجيل الدخول.</value></data>
+  <data name="Auth.EmailInUse.Title" xml:space="preserve"><value>هذا البريد الإلكتروني مرتبط بحساب بالفعل</value></data>
+  <data name="Auth.EmailInUse.Body" xml:space="preserve"><value>البريد الإلكتروني في حسابك على {0} يعود إلى حساب يسجّل الدخول بطريقة أخرى. للإبقاء على حساب واحد، سجّل الدخول بالطريقة التي استخدمتها سابقًا، ثم أضف {0} من صفحة حسابك.</value></data>
+  <data name="Auth.EmailInUse.Existing" xml:space="preserve"><value>سجّل الدخول عبر:</value></data>
+  <data name="Auth.EmailInUse.Hint" xml:space="preserve"><value>بعد تسجيل الدخول، استخدم زر «ربط {0}» في صفحة حسابك.</value></data>
+  <data name="Account.Title" xml:space="preserve"><value>الحساب</value></data>
+  <data name="Account.Email.Verified" xml:space="preserve"><value>موثّق</value></data>
+  <data name="Account.Email.Unverified" xml:space="preserve"><value>غير موثّق</value></data>
+  <data name="Account.Email.None" xml:space="preserve"><value>لا يوجد بريد إلكتروني في هذا الحساب</value></data>
+  <data name="Account.Email.Primary" xml:space="preserve"><value>البريد الأساسي</value></data>
+  <data name="Account.Login.NoEmail" xml:space="preserve"><value>لم يُشارك أي بريد إلكتروني</value></data>
+  <data name="Account.Logins.Title" xml:space="preserve"><value>طرق تسجيل الدخول</value></data>
+  <data name="Account.MakePrimary" xml:space="preserve"><value>اعتماده بريدًا أساسيًا</value></data>
+  <data name="Account.Unlink" xml:space="preserve"><value>إزالة</value></data>
+  <data name="Account.Unlink.Last" xml:space="preserve"><value>هذه هي طريقة الدخول الوحيدة لديك، لذا لا يمكن إزالتها. أضف طريقة أخرى أولًا.</value></data>
+  <data name="Account.Link.Title" xml:space="preserve"><value>إضافة طريقة دخول</value></data>
+  <data name="Account.Link.Help" xml:space="preserve"><value>جميع الطرق المرتبطة تفتح الحساب نفسه.</value></data>
+  <data name="Account.Link.Button" xml:space="preserve"><value>ربط {0}</value></data>
+  <data name="Account.Delete.Title" xml:space="preserve"><value>حذف الحساب</value></data>
+  <data name="Account.Delete.Open" xml:space="preserve"><value>حذف حسابي…</value></data>
+  <data name="Account.Delete.Warning" xml:space="preserve"><value>يؤدي هذا إلى إزالة حسابك وكل طرق الدخول المرتبطة به، ولا يمكن التراجع عنه.</value></data>
+  <data name="Account.Delete.Button" xml:space="preserve"><value>حذف حسابي نهائيًا</value></data>
+  <data name="Account.Done.linked" xml:space="preserve"><value>رُبطت طريقة الدخول.</value></data>
+  <data name="Account.Done.unlinked" xml:space="preserve"><value>أُزيلت طريقة الدخول.</value></data>
+  <data name="Account.Done.primary" xml:space="preserve"><value>حُدّث البريد الأساسي.</value></data>
+  <data name="Account.Done.already" xml:space="preserve"><value>طريقة الدخول هذه مرتبطة بحسابك بالفعل.</value></data>
+  <data name="Account.Error.lastlogin" xml:space="preserve"><value>لا يمكنك إزالة طريقة الدخول الوحيدة لديك.</value></data>
+  <data name="Account.Error.notlinked" xml:space="preserve"><value>طريقة الدخول هذه غير مرتبطة بحسابك.</value></data>
+  <data name="Account.Error.other" xml:space="preserve"><value>هذا الحساب على المزوّد يخص حسابًا آخر، لذا لا يمكن ربطه هنا.</value></data>
+  <data name="Account.Error.email" xml:space="preserve"><value>البريد الإلكتروني في ذلك الحساب يخص حسابًا آخر، لذا لا يمكن ربطه.</value></data>
+  <data name="Account.Error.provider" xml:space="preserve"><value>لديك بالفعل حساب مرتبط من هذا المزوّد.</value></data>
+  <data name="Account.Error.noemail" xml:space="preserve"><value>لا يوجد بريد إلكتروني في طريقة الدخول هذه لاعتماده.</value></data>
 </root>

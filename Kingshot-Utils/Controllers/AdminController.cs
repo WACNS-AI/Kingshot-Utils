@@ -218,7 +218,7 @@ public sealed class AdminController(
         }
 
         throttle.Reset(key);
-        var identity = new ClaimsIdentity([new Claim(ClaimTypes.Name, "owner")], AdminAuth.Scheme);
+        var identity = new ClaimsIdentity([new Claim(ClaimTypes.Name, "owner"), new Claim(ClaimTypes.Role, Kingshot_Utils.Accounts.Roles.Owner)], AdminAuth.Scheme);
         await HttpContext.SignInAsync(AdminAuth.Scheme, new ClaimsPrincipal(identity));
 
         return Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl!) : Redirect("/admin");

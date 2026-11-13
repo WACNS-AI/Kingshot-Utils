@@ -1,0 +1,121 @@
+@using Kingshot_Utils.Accounts
+@using Kingshot_Utils.Controllers
+@model AccountModel
+@{
+    ViewData["Title"] = L["Account.Title"].Value;
+    var user = Model.User;
+    var canUnlink = user.Logins.Count > 1;
+}
+
+<div class="acct">
+    <div class="acct-head">
+        <partial name="_Avatar" model="@((user.DisplayName, user.AvatarUrl, "lg"))"/>
+        <div class="acct-id">
+            <h1 class="page-title" dir="auto">@user.DisplayName</h1>
+            @if (user.Email is not null)
+            {
+                <p class="meta acct-email">
+                    <span dir="ltr">@user.Email</span>
+                    <span class="acct-tag">@L[user.EmailVerified ? "Account.Email.Verified" : "Account.Email.Unverified"]</span>
+                </p>
+            }
+            else
+            {
+                <p class="meta acct-email">@L["Account.Email.None"]</p>
+            }
+        </div>
+    </div>
+
+    @if (Model.Done is { } done)
+    {
+        <div class="notice notice--info" role="status" data-account-done="@done">
+            <span class="notice-swatch" aria-hidden="true"></span>
+            <p class="notice-text">@L[$"Account.Done.{done}"]</p>
+        </div>
+    }
+
+    @if (Model.Error is { } error)
+    {
+        <div class="notice notice--error" role="alert" data-account-error="@error">
+            <span class="notice-swatch" aria-hidden="true"></span>
+            <p class="notice-text">@L[$"Account.Error.{error}"]</p>
+        </div>
+    }
+
+    <section class="acct-section" aria-labelledby="acct-logins">
+        <h2 id="acct-logins" class="section-head">@L["Account.Logins.Title"]</h2>
+        <ul class="acct-logins">
+            @foreach (var login in user.Logins)
+            {
+                var isPrimary = login.Email is not null && string.Equals(login.Email, user.Email, StringComparison.Ordinal);
+                <li class="acct-login" data-login="@login.Provider">
+                    <div class="acct-login-main">
+                        <partial name="_ProviderMark" model="login.Provider"/>
+                        <strong>@login.Provider</strong>
+                        @if (isPrimary)
+                        {
+                            <span class="acct-tag">@L["Account.Email.Primary"]</span>
+                        }
+                        <span class="meta acct-login-email">
+                            @if (login.Email is not null)
+                            {
+                                <span dir="ltr">@login.Email</span>
+                                <span>(@L[login.EmailVerified ? "Account.Email.Verified" : "Account.Email.Unverified"])</span>
+                            }
+                            else
+                            {
+                                @L["Account.Login.NoEmail"]
+                            }
+                        </span>
+                    </div>
+                    <div class="acct-login-actions">
+                        @if (login.Email is not null && !isPrimary)
+                        {
+                            <form method="post" action="/account/primary-email/@login.Provider">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-outline-primary">@L["Account.MakePrimary"]</button>
+                            </form>
+                        }
+                        @if (canUnlink)
+                        {
+                            <form method="post" action="/account/unlink/@login.Provider">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-outline-primary">@L["Account.Unlink"]</button>
+                            </form>
+                        }
+                    </div>
+                </li>
+            }
+        </ul>
+        @if (!canUnlink)
+        {
+            <p class="meta">@L["Account.Unlink.Last"]</p>
+        }
+    </section>
+
+    @if (Model.AddableProviders.Count > 0)
+    {
+        <section class="acct-section" aria-labelledby="acct-link">
+            <h2 id="acct-link" class="section-head">@L["Account.Link.Title"]</h2>
+            <p class="meta">@L["Account.Link.Help"]</p>
+            <div class="provider-list">
+                @foreach (var provider in Model.AddableProviders)
+                {
+                    <partial name="_ProviderButton" model="@(provider, $"/account/link/{provider}", "Account.Link.Button", (string?)null)"/>
+                }
+            </div>
+        </section>
+    }
+
+    <section class="acct-section" aria-labelledby="acct-delete">
+        <h2 id="acct-delete" class="section-head">@L["Account.Delete.Title"]</h2>
+        <details class="acct-danger">
+            <summary>@L["Account.Delete.Open"]</summary>
+            <p>@L["Account.Delete.Warning"]</p>
+            <form method="post" action="/account/delete">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn acct-delete-btn">@L["Account.Delete.Button"]</button>
+            </form>
+        </details>
+    </section>
+</div>

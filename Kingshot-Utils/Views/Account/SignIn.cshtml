@@ -1,0 +1,35 @@
+@using Kingshot_Utils.Controllers
+@model SignInModel
+@{
+    ViewData["Title"] = L["Auth.SignIn.Title"].Value;
+}
+
+<section class="signin" aria-labelledby="signin-title">
+    <h1 id="signin-title" class="page-title">@L["Auth.SignIn.Title"]</h1>
+
+    @if (Model.Error is { } error)
+    {
+        <div class="notice notice--error" role="alert" data-signin-error="@error">
+            <span class="notice-swatch" aria-hidden="true"></span>
+            <p class="notice-text">@L[$"Auth.SignIn.Error.{error}"]</p>
+        </div>
+    }
+
+    @if (Model.Providers.Count == 0)
+    {
+        <div class="notice notice--warn" role="status" data-no-providers>
+            <span class="notice-swatch" aria-hidden="true"></span>
+            <p class="notice-text">@L["Auth.SignIn.None"]</p>
+        </div>
+    }
+    else
+    {
+        <p class="signin-intro">@L["Auth.SignIn.Intro"]</p>
+        <div class="provider-list">
+            @foreach (var provider in Model.Providers)
+            {
+                <partial name="_ProviderButton" model="@(provider, $"/signin/{provider}", "Auth.SignIn.Continue", Model.ReturnUrl)"/>
+            }
+        </div>
+    }
+</section>

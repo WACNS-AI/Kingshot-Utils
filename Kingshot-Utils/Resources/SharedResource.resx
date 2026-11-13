@@ -476,4 +476,46 @@
   <data name="Admin.Providers.Error.SecretLength" xml:space="preserve"><value>The client secret must be at most 500 characters.</value></data>
   <data name="Admin.Providers.Error.SecretRequired" xml:space="preserve"><value>Enter the client secret. None is saved yet.</value></data>
   <data name="Admin.Providers.Error.NoCredentials" xml:space="preserve"><value>Save a client ID and secret before enabling this provider.</value></data>
+  <data name="Auth.Nav.SignIn" xml:space="preserve"><value>Sign in</value></data>
+  <data name="Auth.Nav.Account" xml:space="preserve"><value>Account</value></data>
+  <data name="Auth.Nav.SignOut" xml:space="preserve"><value>Sign out</value></data>
+  <data name="Auth.Nav.Menu" xml:space="preserve"><value>Account menu</value></data>
+  <data name="Auth.SignIn.Title" xml:space="preserve"><value>Sign in</value></data>
+  <data name="Auth.SignIn.Intro" xml:space="preserve"><value>Use an account you already have. We keep the name, email address and picture it shares with us, and nothing else.</value></data>
+  <data name="Auth.SignIn.Continue" xml:space="preserve"><value>Continue with {0}</value></data>
+  <data name="Auth.SignIn.None" xml:space="preserve"><value>Sign-in is not available right now. Please check back later.</value></data>
+  <data name="Auth.SignIn.Error.denied" xml:space="preserve"><value>Sign-in was cancelled. You can try again whenever you like.</value></data>
+  <data name="Auth.SignIn.Error.failed" xml:space="preserve"><value>Sign-in did not finish. Please try again.</value></data>
+  <data name="Auth.SignIn.Error.banned" xml:space="preserve"><value>This account is not allowed to sign in.</value></data>
+  <data name="Auth.EmailInUse.Title" xml:space="preserve"><value>This email already has an account</value></data>
+  <data name="Auth.EmailInUse.Body" xml:space="preserve"><value>The email address on your {0} account already belongs to an account that signs in another way. To keep a single account, sign in the way you did before, then add {0} from your account page.</value></data>
+  <data name="Auth.EmailInUse.Existing" xml:space="preserve"><value>Sign in with:</value></data>
+  <data name="Auth.EmailInUse.Hint" xml:space="preserve"><value>After you sign in, use the Link {0} button on your account page.</value></data>
+  <data name="Account.Title" xml:space="preserve"><value>Account</value></data>
+  <data name="Account.Email.Verified" xml:space="preserve"><value>verified</value></data>
+  <data name="Account.Email.Unverified" xml:space="preserve"><value>not verified</value></data>
+  <data name="Account.Email.None" xml:space="preserve"><value>No email address on this account</value></data>
+  <data name="Account.Email.Primary" xml:space="preserve"><value>Primary email</value></data>
+  <data name="Account.Login.NoEmail" xml:space="preserve"><value>No email shared</value></data>
+  <data name="Account.Logins.Title" xml:space="preserve"><value>Sign-in methods</value></data>
+  <data name="Account.MakePrimary" xml:space="preserve"><value>Use as primary email</value></data>
+  <data name="Account.Unlink" xml:space="preserve"><value>Remove</value></data>
+  <data name="Account.Unlink.Last" xml:space="preserve"><value>This is your only sign-in method, so it cannot be removed. Add another one first.</value></data>
+  <data name="Account.Link.Title" xml:space="preserve"><value>Add a sign-in method</value></data>
+  <data name="Account.Link.Help" xml:space="preserve"><value>Every linked method opens the same account.</value></data>
+  <data name="Account.Link.Button" xml:space="preserve"><value>Link {0}</value></data>
+  <data name="Account.Delete.Title" xml:space="preserve"><value>Delete account</value></data>
+  <data name="Account.Delete.Open" xml:space="preserve"><value>Delete my account…</value></data>
+  <data name="Account.Delete.Warning" xml:space="preserve"><value>This removes your account and every sign-in method linked to it. It cannot be undone.</value></data>
+  <data name="Account.Delete.Button" xml:space="preserve"><value>Delete my account permanently</value></data>
+  <data name="Account.Done.linked" xml:space="preserve"><value>Sign-in method linked.</value></data>
+  <data name="Account.Done.unlinked" xml:space="preserve"><value>Sign-in method removed.</value></data>
+  <data name="Account.Done.primary" xml:space="preserve"><value>Primary email updated.</value></data>
+  <data name="Account.Done.already" xml:space="preserve"><value>That sign-in method is already linked to your account.</value></data>
+  <data name="Account.Error.lastlogin" xml:space="preserve"><value>You cannot remove your only sign-in method.</value></data>
+  <data name="Account.Error.notlinked" xml:space="preserve"><value>That sign-in method is not linked to your account.</value></data>
+  <data name="Account.Error.other" xml:space="preserve"><value>That login already belongs to a different account, so it cannot be linked here.</value></data>
+  <data name="Account.Error.email" xml:space="preserve"><value>The email on that login belongs to a different account, so it cannot be linked.</value></data>
+  <data name="Account.Error.provider" xml:space="preserve"><value>A login from that provider is already linked to your account.</value></data>
+  <data name="Account.Error.noemail" xml:space="preserve"><value>That login has no email address to use.</value></data>
 </root>

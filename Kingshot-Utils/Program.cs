@@ -43,7 +43,20 @@ builder.Services.AddAuthorization(o =>
     o.FallbackPolicy = site;
     o.AddPolicy(AdminAuth.OwnerPolicy, new AuthorizationPolicyBuilder(AdminAuth.Scheme).RequireAuthenticatedUser().Build());
 });
-builder.Services.AddAuthentication(AdminAuth.Scheme)
+// "User" (the site cookie) is the default scheme; the owner's Admin cookie stays a separate scheme that the Owner policy names explicitly.
+builder.Services.AddAuthentication(AuthSchemes.User)
+    .AddCookie(AuthSchemes.User, o =>
+    {
+        o.Cookie.Name = ".KingshotUtils.User";
+        o.Cookie.HttpOnly = true;
+        o.Cookie.SameSite = SameSiteMode.Lax; // OAuth providers redirect back cross-site
+        o.Cookie.SecurePolicy = builder.Environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
+        o.LoginPath = "/signin";
+        o.ReturnUrlParameter = "returnUrl";
+        o.ExpireTimeSpan = TimeSpan.FromDays(30);
+        o.SlidingExpiration = true;
+        o.Events.OnValidatePrincipal = SecurityStampValidator.ValidateAsync;
+    })
     .AddCookie(AdminAuth.Scheme, o =>
     {
         o.Cookie.Name = ".KingshotUtils.Admin";
@@ -54,7 +67,7 @@ builder.Services.AddAuthentication(AdminAuth.Scheme)
         o.ExpireTimeSpan = TimeSpan.FromHours(8);
         o.SlidingExpiration = true;
     })
-    // Temporary cookie for the OAuth round-trip; the provider handlers sign in here before Task 6's sign-in flow reads it.
+    // Temporary cookie for the OAuth round-trip; the provider handlers sign in here and /signin/callback reads it.
     .AddCookie(AuthSchemes.External, o =>
     {
         o.Cookie.Name = ".KingshotUtils.External";
@@ -67,13 +80,15 @@ builder.Services.AddAuthentication(AdminAuth.Scheme)
     .AddGoogle(AuthProviders.Google, o =>
     {
         o.SignInScheme = AuthSchemes.External;
-        o.CallbackPath = "/signin-google";
+        o.CallbackPath = ProviderCallbackGuard.CallbackPath(AuthProviders.Google);
+        ProviderSignInEvents.Attach(o);
         o.ClaimActions.MapCustomJson("email_verified", ProviderClaims.Verified("email_verified"));
     })
     .AddDiscord(AuthProviders.Discord, o =>
     {
         o.SignInScheme = AuthSchemes.External;
-        o.CallbackPath = "/signin-discord";
+        o.CallbackPath = ProviderCallbackGuard.CallbackPath(AuthProviders.Discord);
+        ProviderSignInEvents.Attach(o);
         o.Scope.Clear();
         o.Scope.Add("identify");
         o.Scope.Add("email");
@@ -83,7 +98,8 @@ builder.Services.AddAuthentication(AdminAuth.Scheme)
     .AddFacebook(AuthProviders.Facebook, o =>
     {
         o.SignInScheme = AuthSchemes.External;
-        o.CallbackPath = "/signin-facebook";
+        o.CallbackPath = ProviderCallbackGuard.CallbackPath(AuthProviders.Facebook);
+        ProviderSignInEvents.Attach(o);
         o.Scope.Clear();
         o.Scope.Add("email");
         o.Fields.Clear();
@@ -96,6 +112,8 @@ builder.Services.AddSingleton<IPostConfigureOptions<GoogleOptions>>(sp => sp.Get
 builder.Services.AddSingleton<IPostConfigureOptions<DiscordAuthenticationOptions>>(sp => sp.GetRequiredService<ProviderOptionsSetup>());
 builder.Services.AddSingleton<IPostConfigureOptions<FacebookOptions>>(sp => sp.GetRequiredService<ProviderOptionsSetup>());
 builder.Services.TryAddSingleton(TimeProvider.System);
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped(sp => new CurrentVisitor(sp.GetRequiredService<IHttpContextAccessor>().HttpContext?.User));
 builder.Services.AddSingleton<LoginThrottle>();
 builder.Services.AddSingleton<Kingshot_Utils.Accounts.AccountService>();
 builder.Services.AddScoped<AdminCredentialService>();
@@ -158,6 +176,7 @@ app.Use((context, next) =>
 app.UseMiddleware<SiteRequestLocalizationMiddleware>();
 app.UseRouting();
 
+app.UseMiddleware<ProviderCallbackGuard>(); // a disabled provider's callback path is a 404, before its handler can answer
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();

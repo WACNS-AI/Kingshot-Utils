@@ -1,0 +1,14 @@
+@* One provider sign-in button: a POST form (antiforgery) around a neutral button with the provider's mark and name.
+   Model: (Provider, Action URL, Label resource key, hidden returnUrl or null) *@
+@model (string Provider, string Action, string LabelKey, string? ReturnUrl)
+<form method="post" action="@Model.Action" class="provider-form" data-provider="@Model.Provider">
+    @Html.AntiForgeryToken()
+    @if (Model.ReturnUrl is not null)
+    {
+        <input type="hidden" name="returnUrl" value="@Model.ReturnUrl"/>
+    }
+    <button type="submit" class="provider-btn">
+        <partial name="_ProviderMark" model="Model.Provider"/>
+        <span class="provider-btn-text">@string.Format(L[Model.LabelKey].Value, Model.Provider)</span>
+    </button>
+</form>

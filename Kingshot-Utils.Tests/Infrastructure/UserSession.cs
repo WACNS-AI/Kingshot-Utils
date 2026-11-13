@@ -1,0 +1,116 @@
+using System.Text.RegularExpressions;
+using Kingshot_Utils.Accounts;
+using Microsoft.AspNetCore.Mvc.Testing;
+
+namespace Kingshot_Utils.Tests.Infrastructure;
+
+/// <summary>
+/// A cookie-carrying test client for signed-in visitors (the counterpart of AdminSession).
+/// <c>var s = await UserSession.SignedInAsync(factory, identity);</c> needs the factory prepared with
+/// <see cref="TestSignInStartupFilter.UseTestSignIn"/> before its host is first used.
+/// </summary>
+public sealed class UserSession
+{
+    public const string UserCookie = ".KingshotUtils.User";
+    public const string ExternalCookie = ".KingshotUtils.External";
+
+    private static readonly Regex TokenPattern = new("name=\"__RequestVerificationToken\" type=\"hidden\" value=\"([^\"]+)\"");
+    private readonly Dictionary<string, string> _cookies = new();
+
+    public UserSession(WebApplicationFactory<Program> factory)
+    {
+        Client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+    }
+
+    public HttpClient Client { get; }
+
+    /// <summary>Id of the account behind the site cookie, when signed in through <see cref="SignedInAsync"/>.</summary>
+    public long? UserId { get; private set; }
+
+    public bool HasCookie(string name) => _cookies.ContainsKey(name);
+
+    public async Task<HttpResponseMessage> GetAsync(string url)
+    {
+        using var req = new HttpRequestMessage(HttpMethod.Get, url);
+        return await SendAsync(req);
+    }
+
+    public async Task<HttpResponseMessage> PostAsync(string url, Dictionary<string, string> fields)
+    {
+        using var req = new HttpRequestMessage(HttpMethod.Post, url) { Content = new FormUrlEncodedContent(fields) };
+        return await SendAsync(req);
+    }
+
+    /// <summary>Loads <paramref name="formUrl"/> for a real antiforgery token, then posts it with <paramref name="fields"/>.</summary>
+    public async Task<HttpResponseMessage> PostFormAsync(string formUrl, string postUrl, Dictionary<string, string>? fields = null)
+    {
+        var html = await (await GetAsync(formUrl)).Content.ReadAsStringAsync();
+        var token = TokenPattern.Match(html).Groups[1].Value;
+        Assert.NotEmpty(token);
+
+        var body = new Dictionary<string, string>(fields ?? []) { ["__RequestVerificationToken"] = token };
+        return await PostAsync(postUrl, body);
+    }
+
+    /// <summary>Plants the external cookie for <paramref name="id"/>; follow with <c>GET /signin/callback</c>.</summary>
+    public async Task ExternalAsync(ExternalIdentity id, string? returnUrl = null, long? link = null)
+    {
+        var res = await PostAsync("/__test/external", Fields(id, returnUrl, link));
+        Assert.True(res.IsSuccessStatusCode, $"/__test/external returned {(int)res.StatusCode}; was UseTestSignIn called?");
+    }
+
+    public static async Task<UserSession> SignedInAsync(SiteFactory factory, ExternalIdentity id)
+    {
+        var session = new UserSession(factory);
+        var res = await session.PostAsync("/__test/signin", Fields(id, null, null));
+        Assert.True(res.IsSuccessStatusCode, $"/__test/signin returned {(int)res.StatusCode}; was UseTestSignIn called?");
+        session.UserId = long.Parse(await res.Content.ReadAsStringAsync());
+        return session;
+    }
+
+    private static Dictionary<string, string> Fields(ExternalIdentity id, string? returnUrl, long? link)
+    {
+        var f = new Dictionary<string, string>
+        {
+            ["provider"] = id.Provider,
+            ["key"] = id.ProviderKey,
+            ["verified"] = id.EmailVerified ? "true" : "false",
+        };
+        if (id.DisplayName is not null) f["name"] = id.DisplayName;
+        if (id.Email is not null) f["email"] = id.Email;
+        if (id.AvatarUrl is not null) f["avatar"] = id.AvatarUrl;
+        if (returnUrl is not null) f["returnUrl"] = returnUrl;
+        if (link is not null) f["link"] = link.Value.ToString();
+        return f;
+    }
+
+    private async Task<HttpResponseMessage> SendAsync(HttpRequestMessage req)
+    {
+        if (_cookies.Count > 0)
+        {
+            req.Headers.Add("Cookie", string.Join("; ", _cookies.Select(c => $"{c.Key}={c.Value}")));
+        }
+
+        var res = await Client.SendAsync(req);
+        if (res.Headers.TryGetValues("Set-Cookie", out var set))
+        {
+            foreach (var line in set)
+            {
+                var pair = line.Split(';')[0];
+                var eq = pair.IndexOf('=');
+                var name = pair[..eq];
+                var value = pair[(eq + 1)..];
+                if (value.Length == 0 || line.Contains("expires=Thu, 01 Jan 1970", StringComparison.OrdinalIgnoreCase))
+                {
+                    _cookies.Remove(name);
+                }
+                else
+                {
+                    _cookies[name] = value;
+                }
+            }
+        }
+
+        return res;
+    }
+}
