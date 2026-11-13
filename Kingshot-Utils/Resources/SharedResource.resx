@@ -669,6 +669,7 @@
   <data name="DeleteData.BackToPrivacy" xml:space="preserve"><value>Back to Privacy</value></data>
   <data name="Data.LastUpdate" xml:space="preserve"><value>Last update</value></data>
   <data name="Data.Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="Data.Refreshing" xml:space="preserve"><value>Refreshing…</value></data>
   <data name="Data.RefreshWait" xml:space="preserve"><value>Next refresh in {0} min</value></data>
   <data name="Data.RefreshCap" xml:space="preserve"><value>Hourly limit reached</value></data>
   <data name="Data.RefreshSignIn" xml:space="preserve"><value>Sign in to refresh</value></data>

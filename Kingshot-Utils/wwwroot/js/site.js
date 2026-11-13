@@ -1,4 +1,4 @@
-﻿// Shell behaviour: header clocks, local-time conversion, retry-after reload, language auto-submit.
+﻿// Shell behaviour: header clocks, local-time conversion, retry-after reload, language auto-submit, in-place data refresh.
 (function () {
     "use strict";
 
@@ -50,18 +50,20 @@
     };
     var utcTitle = fmt({ dateStyle: "medium", timeStyle: "short", timeZone: "UTC" });
 
-    document.querySelectorAll("time[data-local][datetime]").forEach(function (el) {
-        var when = new Date(el.getAttribute("datetime"));
-        if (isNaN(when.getTime())) {
-            return;
-        }
-        var mode = el.getAttribute("data-local");
-        var f = localFormats[mode] || localFormats.both;
-        el.textContent = f.format(when);
-        if (!el.title) {
-            el.title = utcTitle.format(when) + " UTC";
-        }
-    });
+    function localTimes(root) {
+        root.querySelectorAll("time[data-local][datetime]").forEach(function (el) {
+            var when = new Date(el.getAttribute("datetime"));
+            if (isNaN(when.getTime())) {
+                return;
+            }
+            var mode = el.getAttribute("data-local");
+            var f = localFormats[mode] || localFormats.both;
+            el.textContent = f.format(when);
+            if (!el.title) {
+                el.title = utcTitle.format(when) + " UTC";
+            }
+        });
+    }
 
     // --- <meta name="retry-after" content="N"> -> reload after N seconds ----------
     // At most MAX_AUTO_RELOADS automatic reloads per URL (counted in sessionStorage); after that the page keeps
@@ -91,19 +93,21 @@
     }
 
     // --- Selects that submit their form on change (language switch) --------------
-    document.querySelectorAll("select[data-autosubmit]").forEach(function (select) {
-        select.addEventListener("change", function () {
-            var form = select.form;
-            if (!form) {
-                return;
-            }
-            if (form.requestSubmit) {
-                form.requestSubmit();
-            } else {
-                form.submit();
-            }
+    function autoSubmits(root) {
+        root.querySelectorAll("select[data-autosubmit]").forEach(function (select) {
+            select.addEventListener("change", function () {
+                var form = select.form;
+                if (!form) {
+                    return;
+                }
+                if (form.requestSubmit) {
+                    form.requestSubmit();
+                } else {
+                    form.submit();
+                }
+            });
         });
-    });
+    }
 
     // --- Sortable tables: <table data-sortable>, th[data-sort="num|text"] holding a <button> --
     // Cells sort by data-value when present (raw numbers), else by text. Empty values stay last.
@@ -116,46 +120,48 @@
         return (v === null ? cell.textContent : v).trim();
     }
 
-    document.querySelectorAll("table[data-sortable]").forEach(function (table) {
-        var body = table.tBodies[0];
-        if (!body) {
-            return;
-        }
-        var headers = table.querySelectorAll("thead th[data-sort]");
-        var collator = new Intl.Collator(lang, { numeric: true, sensitivity: "base" });
-
-        headers.forEach(function (th) {
-            var button = th.querySelector("button");
-            if (!button) {
+    function sortables(root) {
+        root.querySelectorAll("table[data-sortable]").forEach(function (table) {
+            var body = table.tBodies[0];
+            if (!body) {
                 return;
             }
-            button.addEventListener("click", function () {
-                var index = th.cellIndex;
-                var numeric = th.getAttribute("data-sort") === "num";
-                var current = th.getAttribute("aria-sort");
-                var first = th.getAttribute("data-sort-first") || (numeric ? "descending" : "ascending");
-                var dir = current === "ascending" ? "descending"
-                    : current === "descending" ? "ascending"
-                    : first;
+            var headers = table.querySelectorAll("thead th[data-sort]");
+            var collator = new Intl.Collator(lang, { numeric: true, sensitivity: "base" });
 
-                headers.forEach(function (h) { h.setAttribute("aria-sort", "none"); });
-                th.setAttribute("aria-sort", dir);
+            headers.forEach(function (th) {
+                var button = th.querySelector("button");
+                if (!button) {
+                    return;
+                }
+                button.addEventListener("click", function () {
+                    var index = th.cellIndex;
+                    var numeric = th.getAttribute("data-sort") === "num";
+                    var current = th.getAttribute("aria-sort");
+                    var first = th.getAttribute("data-sort-first") || (numeric ? "descending" : "ascending");
+                    var dir = current === "ascending" ? "descending"
+                        : current === "descending" ? "ascending"
+                        : first;
 
-                var rows = Array.prototype.slice.call(body.rows);
-                rows.sort(function (a, b) {
-                    var va = sortValue(a.cells[index]);
-                    var vb = sortValue(b.cells[index]);
-                    if (va === "" || vb === "") {
-                        return (va === "") - (vb === "");
-                    }
-                    var c = numeric ? Number(va) - Number(vb) : collator.compare(va, vb);
-                    return dir === "ascending" ? c : -c;
+                    headers.forEach(function (h) { h.setAttribute("aria-sort", "none"); });
+                    th.setAttribute("aria-sort", dir);
+
+                    var rows = Array.prototype.slice.call(body.rows);
+                    rows.sort(function (a, b) {
+                        var va = sortValue(a.cells[index]);
+                        var vb = sortValue(b.cells[index]);
+                        if (va === "" || vb === "") {
+                            return (va === "") - (vb === "");
+                        }
+                        var c = numeric ? Number(va) - Number(vb) : collator.compare(va, vb);
+                        return dir === "ascending" ? c : -c;
+                    });
+                    rows.forEach(function (row) { body.appendChild(row); });
+                    syncProxies(table);
                 });
-                rows.forEach(function (row) { body.appendChild(row); });
-                syncProxies(table);
             });
         });
-    });
+    }
 
     // --- Sort buttons outside a table: button[data-sort-proxy="<column index>"][aria-controls="<table id>"] --
     // They press the column's own header button, for columns hidden on narrow screens.
@@ -176,13 +182,103 @@
         });
     }
 
-    document.querySelectorAll("button[data-sort-proxy][aria-controls]").forEach(function (proxy) {
-        proxy.addEventListener("click", function () {
-            var th = headerCell(document.getElementById(proxy.getAttribute("aria-controls")), proxy);
-            var button = th && th.querySelector("button");
-            if (button) {
-                button.click();
+    function sortProxies(root) {
+        root.querySelectorAll("button[data-sort-proxy][aria-controls]").forEach(function (proxy) {
+            proxy.addEventListener("click", function () {
+                var th = headerCell(document.getElementById(proxy.getAttribute("aria-controls")), proxy);
+                var button = th && th.querySelector("button");
+                if (button) {
+                    button.click();
+                }
+            });
+        });
+    }
+
+    // Everything that wires up page content. Runs on the whole document at load and again on content swapped in by a refresh.
+    function enhance(root) {
+        localTimes(root);
+        autoSubmits(root);
+        sortables(root);
+        sortProxies(root);
+    }
+
+    enhance(document);
+
+    // --- Refresh in place: form.data-status-form ---------------------------------
+    // The form posts to /refresh, which answers 303 to the same page with ?refreshed=<flag>. Instead of navigating, the
+    // POST runs in the background (fetch follows the redirect), and the page's <main> is replaced with the one from the
+    // answer, which already holds the fresh data and the result message. The address bar keeps its URL, so a reload does
+    // not show the message again. Any failure falls back to the browser's own navigation, so the button always works.
+    document.addEventListener("submit", function (e) {
+        var form = e.target;
+        if (!form || !form.classList || !form.classList.contains("data-status-form") || !window.fetch || !window.DOMParser) {
+            return;
+        }
+        e.preventDefault();
+        if (form.getAttribute("aria-busy") === "true") {
+            return;
+        }
+        var button = form.querySelector("button[type=submit]");
+        var label = button ? button.textContent : "";
+        form.setAttribute("aria-busy", "true");
+        if (button) {
+            button.disabled = true;
+            button.classList.add("is-busy");
+            if (button.getAttribute("data-busy-label")) {
+                button.textContent = button.getAttribute("data-busy-label");
             }
+        }
+
+        function restore() {
+            form.removeAttribute("aria-busy");
+            if (button) {
+                button.disabled = false;
+                button.classList.remove("is-busy");
+                button.textContent = label;
+            }
+        }
+
+        fetch(form.action, {
+            method: "POST",
+            body: new FormData(form),
+            credentials: "same-origin",
+            headers: { "Accept": "text/html" }
+        }).then(function (response) {
+            // The refresh ran and the page behind the redirect failed to render: show that page the normal way.
+            if (!response.ok) {
+                if (response.redirected) {
+                    window.location.assign(response.url);
+                } else {
+                    restore();
+                    form.submit();
+                }
+                return null;
+            }
+            return response.text().then(function (html) {
+                var next = new DOMParser().parseFromString(html, "text/html");
+                var fresh = next.getElementById("main");
+                var main = document.getElementById("main");
+                // A page that wants to reload itself later (MightPulse still fetching) keeps its retry logic: navigate.
+                if (!fresh || !main || next.querySelector('meta[name="retry-after"]')) {
+                    window.location.assign(response.url);
+                    return;
+                }
+                var x = window.scrollX, y = window.scrollY;
+                main.innerHTML = fresh.innerHTML;
+                if (next.title) {
+                    document.title = next.title;
+                }
+                enhance(main);
+                window.scrollTo(x, y);
+                var result = main.querySelector("[data-refresh-result]");
+                if (result) {
+                    result.setAttribute("tabindex", "-1");
+                    result.focus({ preventScroll: true });
+                }
+            });
+        }).catch(function () {
+            restore();
+            form.submit(); // HTMLFormElement.submit() does not fire "submit", so this is the plain post
         });
     });
 })();

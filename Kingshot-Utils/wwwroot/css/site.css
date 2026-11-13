@@ -675,6 +675,34 @@ a.chip:hover .chip-text {
   color: var(--ks-ink);
 }
 
+.data-status-result:focus {
+  outline: none;
+}
+
+/* In-place refresh running (site.js): a small spinner before the busy label. */
+.data-status-refresh.is-busy::before {
+  content: "";
+  display: inline-block;
+  inline-size: 0.8em;
+  block-size: 0.8em;
+  margin-inline-end: 0.4em;
+  vertical-align: -0.1em;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: ks-spin 0.7s linear infinite;
+}
+
+@keyframes ks-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .data-status-refresh.is-busy::before {
+    animation-duration: 2s;
+  }
+}
+
 .badge-stale {
   background: var(--ks-state-stale);
   color: var(--ks-ink);
