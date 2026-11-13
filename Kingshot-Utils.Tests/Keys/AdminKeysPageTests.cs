@@ -36,7 +36,7 @@ public class AdminKeysPageTests
         var client = f.CreateClient(new() { AllowAutoRedirect = false });
         var res = await client.GetAsync("/admin/keys");
         Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
-        Assert.Contains("/admin/login", res.Headers.Location!.ToString());
+        Assert.Contains("/signin", res.Headers.Location!.ToString());
     }
 
     [Fact]

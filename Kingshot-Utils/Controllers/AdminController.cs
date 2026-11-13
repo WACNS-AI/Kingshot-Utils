@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Kingshot_Utils.Accounts;
 using Kingshot_Utils.Admin;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Features.Admin;
@@ -23,7 +24,10 @@ public sealed class AdminController(
     IMightPulseClient mightPulse,
     MightPulseCache cache,
     AdminStatusService statusService,
-    IMySqlDb db) : Controller
+    IMySqlDb db,
+    AccountService accounts,
+    CurrentVisitor visitor,
+    TimeProvider time) : Controller
 {
     private static readonly string[] DoneCodes = ["saved", "cache", "cached-on", "cached-off", "password"];
     private static readonly char[] CultureSeparators = [',', ';', ' ', '\n', '\r', '\t'];
@@ -222,6 +226,70 @@ public sealed class AdminController(
         await HttpContext.SignInAsync(AdminAuth.Scheme, new ClaimsPrincipal(identity));
 
         return Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl!) : Redirect("/admin");
+    }
+
+    // ---------------------------------------------------------------- claim --
+    // The owner role is claimed by a signed-in account that knows the owner password, only while there is no owner. These
+    // actions authorize themselves (a signed-in account who is not yet an owner cannot satisfy the Owner policy).
+    [HttpGet("claim")]
+    [AllowAnonymous]
+    public async Task<IActionResult> Claim(CancellationToken ct)
+    {
+        if (await ClaimGateAsync(ct) is { } blocked) return blocked;
+        return View(await BuildAsync(null, LoginOutcome.None, ct));
+    }
+
+    [HttpPost("claim")]
+    [AllowAnonymous]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Claim([FromForm] string? password, CancellationToken ct)
+    {
+        if (await ClaimGateAsync(ct) is { } blocked) return blocked;
+        if (!await credentials.IsConfiguredAsync(ct))
+        {
+            return View(await BuildAsync(null, LoginOutcome.None, ct));
+        }
+
+        var key = ClientKey;
+        if (throttle.IsLockedOut(key))
+        {
+            return View(await BuildAsync(null, LoginOutcome.LockedOut, ct));
+        }
+
+        if (!await credentials.VerifyAsync(password ?? "", ct))
+        {
+            throttle.RecordFailure(key);
+            var outcome = throttle.IsLockedOut(key) ? LoginOutcome.LockedOut : LoginOutcome.WrongPassword;
+            return View(await BuildAsync(null, outcome, ct));
+        }
+
+        throttle.Reset(key);
+        var userId = visitor.UserId!.Value;
+        if (await accounts.ClaimOwnerAsync(userId, ct) == ClaimOwnerResult.OwnerAlreadyExists)
+        {
+            return StatusCode(StatusCodes.Status403Forbidden);
+        }
+
+        // Re-issue the site cookie so the owner role is on it straight away.
+        if (await accounts.GetAsync(userId, ct) is { } user)
+        {
+            await UserSignIn.SignInAsync(HttpContext, user, time);
+        }
+
+        return Redirect("/admin");
+    }
+
+    /// <summary>Null when the claim form may be used; otherwise the response that stops the request.</summary>
+    private async Task<IActionResult?> ClaimGateAsync(CancellationToken ct)
+    {
+        if (visitor.UserId is null)
+        {
+            return visitor.IsOwner ? Redirect("/admin") : Challenge(AuthSchemes.User);
+        }
+
+        if (visitor.IsOwner) return Redirect("/admin");
+        if (await accounts.OwnerExistsAsync(ct)) return StatusCode(StatusCodes.Status403Forbidden);
+        return null;
     }
 
     [HttpPost("logout")]

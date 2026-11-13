@@ -132,7 +132,7 @@ public class AccountPageTests
 
         var res = await attacker.GetAsync("/signin/callback");
 
-        Assert.Equal("/signin?error=failed", Loc(res));
+        Assert.Equal("/account?r=linkfailed", Loc(res));
         Assert.Single((await LoadAsync(f, victim.UserId!.Value))!.Logins);
     }
 
@@ -147,7 +147,7 @@ public class AccountPageTests
 
         var res = await anon.GetAsync("/signin/callback");
 
-        Assert.Equal("/signin?error=failed", Loc(res));
+        Assert.Equal("/account?r=linkfailed", Loc(res));
         Assert.Single((await LoadAsync(f, owner.UserId!.Value))!.Logins);
     }
 

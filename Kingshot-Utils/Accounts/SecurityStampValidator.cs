@@ -50,6 +50,14 @@ public static class SecurityStampValidator
             }
 
             await accounts.TouchLastSeenAsync(userId, ct);
+
+            // A role change (ownership claimed or transferred) reaches the cookie here, so a demoted owner loses access within the window.
+            var cookieRoles = principal!.FindAll(ClaimTypes.Role).Select(c => c.Value).ToHashSet(StringComparer.Ordinal);
+            var roles = await accounts.GetRolesAsync(userId, ct);
+            if (!cookieRoles.SetEquals(roles) && await accounts.GetAsync(userId, ct) is { } fresh)
+            {
+                context.ReplacePrincipal(UserSignIn.CreatePrincipal(fresh));
+            }
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

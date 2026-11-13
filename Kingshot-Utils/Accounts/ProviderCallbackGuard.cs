@@ -28,23 +28,30 @@ public sealed class ProviderCallbackGuard(RequestDelegate next, AuthProviderStor
     }
 }
 
-/// <summary>Sends a cancelled or failed provider round-trip back to the sign-in page with a code it shows as a friendly message.</summary>
+/// <summary>
+/// Sends a cancelled or failed provider round-trip back with a code it shows as a friendly message: to the sign-in page, or to
+/// the account page when the round-trip was started to link a login to a signed-in account.
+/// </summary>
 public static class ProviderSignInEvents
 {
     public static void Attach(OAuthOptions options)
     {
-        options.Events.OnAccessDenied = ctx => Redirect(ctx, "denied");
+        options.Events.OnAccessDenied = ctx => Redirect(ctx, ctx.Properties, "denied");
         options.Events.OnRemoteFailure = ctx =>
         {
             ctx.HttpContext.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(ProviderSignInEvents))
                 .LogWarning("Sign-in with {Scheme} failed ({Error}).", ctx.Scheme.Name, ctx.Failure?.GetType().Name ?? "unknown");
-            return Redirect(ctx, "failed");
+            return Redirect(ctx, ctx.Properties, "failed");
         };
     }
 
-    private static Task Redirect(HandleRequestContext<RemoteAuthenticationOptions> ctx, string code)
+    /// <summary>Auth-property item set when the round-trip links a login to the signed-in account (see AccountController).</summary>
+    public const string LinkItem = "link";
+
+    private static Task Redirect(HandleRequestContext<RemoteAuthenticationOptions> ctx, AuthenticationProperties? props, string code)
     {
-        ctx.Response.Redirect($"{ctx.Request.PathBase}/signin?error={code}");
+        var target = props?.Items.ContainsKey(LinkItem) == true ? $"/account?r=link{code}" : $"/signin?error={code}";
+        ctx.Response.Redirect(ctx.Request.PathBase + target);
         ctx.HandleResponse();
         return Task.CompletedTask;
     }

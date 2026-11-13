@@ -258,7 +258,7 @@ public class AdminPageTests
         // The login form supplies a valid antiforgery token for the anonymous client.
         var res = await anon.PostFormAsync("/admin/login", "/admin/cache/clear", new());
         Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
-        Assert.StartsWith("/admin/login", res.Headers.Location!.AbsolutePath);
+        Assert.StartsWith("/signin", res.Headers.Location!.OriginalString);
     }
 
     [Fact]

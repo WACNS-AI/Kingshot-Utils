@@ -36,12 +36,13 @@ builder.Services.AddSingleton(sp => Kingshot_Utils.Secrets.MasterKey.FromConfigu
 builder.Services.AddMySqlDataProtection();
 builder.Services.AddSingleton<IDomainEventPublisher, InProcessDomainEventPublisher>();
 builder.Services.AddSingleton<IAuthorizationHandler, SiteAccessHandler>();
+builder.Services.AddSingleton<IAuthorizationMiddlewareResultHandler, AdminAuth.OwnerResultHandler>();
 builder.Services.AddAuthorization(o =>
 {
     var site = new AuthorizationPolicyBuilder().AddRequirements(new SiteAccessRequirement()).Build();
     o.AddPolicy(AccessPolicies.Site, site);
     o.FallbackPolicy = site;
-    o.AddPolicy(AdminAuth.OwnerPolicy, new AuthorizationPolicyBuilder(AdminAuth.Scheme).RequireAuthenticatedUser().Build());
+    o.AddPolicy(AdminAuth.OwnerPolicy, AdminAuth.BuildOwnerPolicy());
 });
 // "User" (the site cookie) is the default scheme; the owner's Admin cookie stays a separate scheme that the Owner policy names explicitly.
 builder.Services.AddAuthentication(AuthSchemes.User)
@@ -59,7 +60,7 @@ builder.Services.AddAuthentication(AuthSchemes.User)
     })
     .AddCookie(AdminAuth.Scheme, o =>
     {
-        o.Cookie.Name = ".KingshotUtils.Admin";
+        o.Cookie.Name = AdminAuth.CookieName;
         o.Cookie.HttpOnly = true;
         o.Cookie.SameSite = SameSiteMode.Strict;
         o.Cookie.SecurePolicy = builder.Environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
@@ -178,6 +179,19 @@ app.UseRouting();
 
 app.UseMiddleware<ProviderCallbackGuard>(); // a disabled provider's callback path is a 404, before its handler can answer
 app.UseAuthentication();
+// The break-glass Admin cookie counts as an owner everywhere (layout, CurrentVisitor), not only on pages that name its scheme.
+app.Use(async (context, next) =>
+{
+    if (!context.User.IsInRole(Roles.Owner) && context.Request.Cookies.ContainsKey(AdminAuth.CookieName)
+        && await context.AuthenticateAsync(AdminAuth.Scheme) is { Succeeded: true, Principal: { } admin })
+    {
+        var merged = new System.Security.Claims.ClaimsPrincipal(context.User.Identities.Where(i => i.IsAuthenticated));
+        merged.AddIdentities(admin.Identities);
+        context.User = merged;
+    }
+
+    await next();
+});
 app.UseAuthorization();
 app.UseRateLimiter();
 

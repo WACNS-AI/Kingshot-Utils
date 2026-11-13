@@ -11,12 +11,12 @@ public sealed class AccountController(AccountService accounts, AuthProviderStore
 {
     private const string ProviderItem = "provider";
     private const string ReturnUrlItem = "returnUrl";
-    private const string LinkItem = "link";
+    private const string LinkItem = ProviderSignInEvents.LinkItem;
     private const string CallbackPath = "/signin/callback";
 
     private static readonly string[] SignInErrors = ["denied", "failed", "banned"];
     private static readonly string[] AccountDone = ["linked", "unlinked", "primary", "already"];
-    private static readonly string[] AccountErrors = ["lastlogin", "notlinked", "other", "email", "provider", "noemail"];
+    private static readonly string[] AccountErrors = ["lastlogin", "notlinked", "other", "email", "provider", "noemail", "linkdenied", "linkfailed", "owner"];
 
     // -------------------------------------------------------------- sign in --
     [HttpGet("signin")]
@@ -47,10 +47,11 @@ public sealed class AccountController(AccountService accounts, AuthProviderStore
 
         var items = external.Properties?.Items;
         if (!external.Succeeded || external.Principal is null || items is null) return SignInFailed("failed");
+        var linking = items.ContainsKey(LinkItem);
 
         // A provider switched off during the round-trip is refused like one that was never on.
-        if (!items.TryGetValue(ProviderItem, out var providerItem) || EnabledProvider(providerItem) is not { } provider) return SignInFailed("failed");
-        if (ExternalIdentity.FromPrincipal(provider, external.Principal) is not { } identity) return SignInFailed("failed");
+        if (!items.TryGetValue(ProviderItem, out var providerItem) || EnabledProvider(providerItem) is not { } provider) return linking ? Redirect("/account?r=linkfailed") : SignInFailed("failed");
+        if (ExternalIdentity.FromPrincipal(provider, external.Principal) is not { } identity) return linking ? Redirect("/account?r=linkfailed") : SignInFailed("failed");
 
         items.TryGetValue(ReturnUrlItem, out var returnItem);
         var returnUrl = SafeReturnUrl(returnItem);
@@ -85,7 +86,7 @@ public sealed class AccountController(AccountService accounts, AuthProviderStore
             || visitor.UserId != linkId
             || await accounts.GetAsync(linkId, ct) is null)
         {
-            return SignInFailed("failed");
+            return Redirect("/account?r=linkfailed");
         }
 
         var code = await accounts.LinkAsync(linkId, identity, ct) switch
@@ -166,7 +167,15 @@ public sealed class AccountController(AccountService accounts, AuthProviderStore
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(CancellationToken ct)
     {
-        await accounts.DeleteAsync(visitor.UserId!.Value, ct);
+        try
+        {
+            await accounts.DeleteAsync(visitor.UserId!.Value, ct);
+        }
+        catch (OwnerProtectedException)
+        {
+            return Redirect("/account?r=owner");
+        }
+
         await HttpContext.SignOutAsync(AuthSchemes.User);
         return Redirect("/");
     }

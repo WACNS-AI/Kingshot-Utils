@@ -518,4 +518,13 @@
   <data name="Account.Error.email" xml:space="preserve"><value>The email on that login belongs to a different account, so it cannot be linked.</value></data>
   <data name="Account.Error.provider" xml:space="preserve"><value>A login from that provider is already linked to your account.</value></data>
   <data name="Account.Error.noemail" xml:space="preserve"><value>That login has no email address to use.</value></data>
+  <data name="Admin.Claim.Title" xml:space="preserve"><value>Claim ownership</value></data>
+  <data name="Admin.Claim.Intro" xml:space="preserve"><value>No one owns this site yet. Enter the owner password to make your account the owner. This can only be done once.</value></data>
+  <data name="Admin.Claim.Submit" xml:space="preserve"><value>Make me the owner</value></data>
+  <data name="Admin.Login.SiteSignIn" xml:space="preserve"><value>Sign in with a site account instead</value></data>
+  <data name="Auth.SignIn.BreakGlass" xml:space="preserve"><value>Owner password sign-in</value></data>
+  <data name="Auth.Nav.Admin" xml:space="preserve"><value>Admin</value></data>
+  <data name="Account.Error.linkdenied" xml:space="preserve"><value>Linking was cancelled. Your account has not changed.</value></data>
+  <data name="Account.Error.linkfailed" xml:space="preserve"><value>We could not finish linking that login. Please try again.</value></data>
+  <data name="Account.Error.owner" xml:space="preserve"><value>The owner account cannot be deleted. Transfer ownership to another account first.</value></data>
 </root>

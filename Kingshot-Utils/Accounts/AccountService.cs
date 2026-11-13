@@ -20,6 +20,11 @@ public abstract record SignInOutcome
 
 public enum LinkResult { Linked, AlreadyLinkedHere, BelongsToAnotherAccount, EmailInUse, ProviderAlreadyLinked }
 
+public enum ClaimOwnerResult { Claimed, OwnerAlreadyExists }
+
+/// <summary>The owner account cannot be banned or deleted; transfer ownership first.</summary>
+public sealed class OwnerProtectedException() : InvalidOperationException("The owner account cannot be banned or deleted. Transfer ownership first.");
+
 public sealed class AccountService(IMySqlDb db, TimeProvider time)
 {
     private sealed class UserRow
@@ -303,13 +308,106 @@ public sealed class AccountService(IMySqlDb db, TimeProvider time)
         }
     }
 
-    public async Task DeleteAsync(long userId, CancellationToken ct = default) =>
-        await db.ExecuteAsync("DELETE FROM users WHERE id = @userId", new { userId }, ct);
+    private const string OwnerRoleFilter = "EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = users.id AND r.role_key = 'owner')";
 
-    public async Task SetBannedAsync(long userId, bool banned, CancellationToken ct = default) =>
-        await db.ExecuteAsync(
-            "UPDATE users SET banned_utc = @banned, security_stamp = @stamp WHERE id = @userId",
+    /// <summary>Deletes the account. Throws <see cref="OwnerProtectedException"/> for the owner.</summary>
+    public async Task DeleteAsync(long userId, CancellationToken ct = default)
+    {
+        var affected = await db.ExecuteAsync($"DELETE FROM users WHERE id = @userId AND NOT {OwnerRoleFilter}", new { userId }, ct);
+        if (affected == 0 && await IsOwnerAsync(userId, ct))
+        {
+            throw new OwnerProtectedException();
+        }
+    }
+
+    /// <summary>Bans or unbans the account (and rotates its stamp). Throws <see cref="OwnerProtectedException"/> when banning the owner.</summary>
+    public async Task SetBannedAsync(long userId, bool banned, CancellationToken ct = default)
+    {
+        var guard = banned ? $" AND NOT {OwnerRoleFilter}" : "";
+        var affected = await db.ExecuteAsync(
+            $"UPDATE users SET banned_utc = @banned, security_stamp = @stamp WHERE id = @userId{guard}",
             new { userId, banned = banned ? Now : (DateTime?)null, stamp = NewStamp() }, ct);
+        if (affected == 0 && banned && await IsOwnerAsync(userId, ct))
+        {
+            throw new OwnerProtectedException();
+        }
+    }
+
+    // ---------------------------------------------------------------- owner --
+    private const string OwnerRoleId = "(SELECT id FROM roles WHERE role_key = 'owner')";
+
+    public async Task<bool> OwnerExistsAsync(CancellationToken ct = default) =>
+        await db.ExecuteScalarAsync<long>($"SELECT COUNT(*) FROM user_roles WHERE role_id = {OwnerRoleId}", null, ct) > 0;
+
+    public async Task<bool> IsOwnerAsync(long userId, CancellationToken ct = default) =>
+        await db.ExecuteScalarAsync<long>($"SELECT COUNT(*) FROM user_roles WHERE user_id = @userId AND role_id = {OwnerRoleId}", new { userId }, ct) > 0;
+
+    /// <summary>
+    /// Makes the account the owner if there is none. Call only after the owner password has been verified. The owner role row is
+    /// locked for the transaction, so two simultaneous claims cannot both win.
+    /// </summary>
+    public async Task<ClaimOwnerResult> ClaimOwnerAsync(long userId, CancellationToken ct = default)
+    {
+        var result = ClaimOwnerResult.Claimed;
+        await db.InTransactionAsync(async (conn, tx) =>
+        {
+            result = ClaimOwnerResult.Claimed;
+            var roleId = await LockOwnerRoleAsync(conn, tx, ct);
+            var holders = await conn.ExecuteScalarAsync<long>(new CommandDefinition(
+                "SELECT COUNT(*) FROM (SELECT user_id FROM user_roles WHERE role_id = @roleId FOR UPDATE) h", new { roleId }, tx, cancellationToken: ct));
+            if (holders > 0)
+            {
+                result = ClaimOwnerResult.OwnerAlreadyExists;
+                return;
+            }
+
+            await RequireActiveUserAsync(conn, tx, userId, ct);
+            await conn.ExecuteAsync(new CommandDefinition("INSERT INTO user_roles (user_id, role_id) VALUES (@userId, @roleId)", new { userId, roleId }, tx, cancellationToken: ct));
+        }, ct);
+        return result;
+    }
+
+    /// <summary>Moves the owner role from <paramref name="fromUserId"/> to <paramref name="toUserId"/> in one transaction; the old owner keeps the user role.</summary>
+    public async Task TransferOwnerAsync(long fromUserId, long toUserId, CancellationToken ct = default)
+    {
+        if (fromUserId == toUserId)
+        {
+            throw new InvalidOperationException("Ownership cannot be transferred to its current holder.");
+        }
+
+        await db.InTransactionAsync(async (conn, tx) =>
+        {
+            var roleId = await LockOwnerRoleAsync(conn, tx, ct);
+            var holders = (await conn.QueryAsync<long>(new CommandDefinition(
+                "SELECT user_id FROM user_roles WHERE role_id = @roleId FOR UPDATE", new { roleId }, tx, cancellationToken: ct))).ToList();
+            if (!holders.Contains(fromUserId))
+            {
+                throw new InvalidOperationException("Only the current owner can transfer ownership.");
+            }
+
+            await RequireActiveUserAsync(conn, tx, toUserId, ct);
+            await conn.ExecuteAsync(new CommandDefinition("DELETE FROM user_roles WHERE user_id = @fromUserId AND role_id = @roleId", new { fromUserId, roleId }, tx, cancellationToken: ct));
+            await conn.ExecuteAsync(new CommandDefinition("INSERT INTO user_roles (user_id, role_id) VALUES (@toUserId, @roleId)", new { toUserId, roleId }, tx, cancellationToken: ct));
+        }, ct);
+    }
+
+    private static Task<int> LockOwnerRoleAsync(MySqlConnection conn, MySqlTransaction tx, CancellationToken ct) =>
+        conn.ExecuteScalarAsync<int>(new CommandDefinition("SELECT id FROM roles WHERE role_key = 'owner' FOR UPDATE", transaction: tx, cancellationToken: ct));
+
+    private static async Task RequireActiveUserAsync(MySqlConnection conn, MySqlTransaction tx, long userId, CancellationToken ct)
+    {
+        var ok = await conn.ExecuteScalarAsync<long?>(new CommandDefinition(
+            "SELECT id FROM users WHERE id = @userId AND banned_utc IS NULL FOR UPDATE", new { userId }, tx, cancellationToken: ct));
+        if (ok is null)
+        {
+            throw new InvalidOperationException("That account does not exist or is banned.");
+        }
+    }
+
+    /// <summary>The account's current role keys (empty when it no longer exists).</summary>
+    public async Task<IReadOnlyList<string>> GetRolesAsync(long userId, CancellationToken ct = default) =>
+        await db.QueryAsync<string>(
+            "SELECT r.role_key FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = @userId ORDER BY r.id", new { userId }, ct: ct);
 
     /// <summary>The current security stamp, or null when the user is deleted or banned.</summary>
     public async Task<string?> GetStampAsync(long userId, CancellationToken ct = default) =>

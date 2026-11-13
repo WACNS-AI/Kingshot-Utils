@@ -2778,6 +2778,8 @@ a.home-vs-side:hover .home-vs-name {
 .admin-provider .admin-flash { margin: 0; }
 
 /* Accounts: sign-in buttons, account page, header account control */
+.signin-alt { margin-block: 24px 0; font-size: var(--ks-text-sm); }
+.signin-alt a { display: inline-flex; align-items: center; min-block-size: 44px; }
 .signin-intro { margin-block: 0 16px; color: var(--ks-mute); max-inline-size: 65ch; }
 .provider-list { display: grid; gap: 12px; }
 .provider-form { margin: 0; }
