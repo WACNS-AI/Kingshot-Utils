@@ -53,6 +53,17 @@ public class AdminAccessPageTests
     }
 
     [Fact]
+    public async Task Hidden_plans_are_marked_in_options()
+    {
+        using var f = new SiteFactory();
+        await f.Services.GetRequiredService<PlanService>().SaveAsync(new Plan(0, "secret", "Secret", null, 5, 100, 5, false, false));
+        var owner = await AdminSession.SignedInAsync(f);
+        var html = await (await owner.GetAsync("/admin/access")).Content.ReadAsStringAsync();
+        Assert.Contains("Secret plan or higher (hidden)", html);
+        Assert.DoesNotContain("Supporter plan or higher (hidden)", html);
+    }
+
+    [Fact]
     public async Task Saves_an_audience_and_redirects()
     {
         using var f = new SiteFactory();

@@ -49,6 +49,7 @@ public class RequireFeatureTests
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
         Assert.DoesNotContain("lookup-body", html);
         Assert.Contains("data-feature-gate=\"signin\"", html);
+        Assert.Contains("Sign in to see this", html);
         Assert.Contains("href=\"/signin?returnUrl=%2F__test%2Fgate%2Flookup%3Fx%3D1\"", html);
     }
 
@@ -59,7 +60,7 @@ public class RequireFeatureTests
         await SetAsync(f, "plan:supporter");
         var html = await (await (await UserAsync(f)).GetAsync("/__test/gate/lookup")).Content.ReadAsStringAsync();
         Assert.Contains("data-feature-gate=\"plan\"", html);
-        Assert.Contains("Supporter", html);
+        Assert.Contains("Available on Supporter", html);
         Assert.Contains("href=\"/plans\"", html);
         Assert.DoesNotContain("lookup-body", html);
     }

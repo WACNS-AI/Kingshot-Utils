@@ -738,18 +738,19 @@
   <data name="Admin.Access.Help" xml:space="preserve"><value>Choose the audience for each feature. A change applies on the next request. As the owner you can use every feature except one that is switched off.</value></data>
   <data name="Admin.Access.Audience" xml:space="preserve"><value>Audience</value></data>
   <data name="Admin.Access.Audience.everyone" xml:space="preserve"><value>Everyone</value></data>
-  <data name="Admin.Access.Audience.signed-in" xml:space="preserve"><value>Signed-in visitors</value></data>
+  <data name="Admin.Access.Audience.signed-in" xml:space="preserve"><value>Signed-in users</value></data>
   <data name="Admin.Access.Audience.plan" xml:space="preserve"><value>{0} plan or higher</value></data>
   <data name="Admin.Access.Audience.missing" xml:space="preserve"><value>Plan {0} was removed: owner only</value></data>
   <data name="Admin.Access.Audience.owner" xml:space="preserve"><value>Owner only</value></data>
+  <data name="Admin.Access.PlanHidden" xml:space="preserve"><value>{0} (hidden)</value></data>
   <data name="Admin.Access.Audience.off" xml:space="preserve"><value>Off for everyone</value></data>
   <data name="Admin.Access.Save" xml:space="preserve"><value>Save audience</value></data>
   <data name="Admin.Access.Done.saved" xml:space="preserve"><value>Audience saved.</value></data>
   <data name="Admin.Access.Error.Audience" xml:space="preserve"><value>That audience is not valid. Pick one from the list.</value></data>
   <data name="FeatureGate.Title" xml:space="preserve"><value>This feature is limited</value></data>
-  <data name="FeatureGate.SignIn" xml:space="preserve"><value>Sign in to use this feature.</value></data>
+  <data name="FeatureGate.SignIn" xml:space="preserve"><value>Sign in to see this</value></data>
   <data name="FeatureGate.SignInAction" xml:space="preserve"><value>Sign in</value></data>
-  <data name="FeatureGate.Plan" xml:space="preserve"><value>This feature needs the {0} plan or higher.</value></data>
+  <data name="FeatureGate.Plan" xml:space="preserve"><value>Available on {0}</value></data>
   <data name="FeatureGate.PlanAction" xml:space="preserve"><value>See plans</value></data>
   <data name="Feature.player.location.Name" xml:space="preserve"><value>Player location</value></data>
   <data name="Feature.player.location.Description" xml:space="preserve"><value>Shows which kingdom and region a player is in.</value></data>

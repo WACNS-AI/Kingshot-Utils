@@ -57,7 +57,7 @@
                         <option value="signed-in" selected="@(feature.Audience == Audiences.SignedIn)">@L["Admin.Access.Audience.signed-in"]</option>
                         @foreach (var plan in Model.Plans)
                         {
-                            <option value="plan:@plan.Key" selected="@(feature.Audience == Audiences.Plan(plan.Key))">@string.Format(L["Admin.Access.Audience.plan"].Value, plan.Name)</option>
+                            <option value="plan:@plan.Key" selected="@(feature.Audience == Audiences.Plan(plan.Key))">@(plan.Enabled ? string.Format(L["Admin.Access.Audience.plan"].Value, plan.Name) : string.Format(L["Admin.Access.PlanHidden"].Value, string.Format(L["Admin.Access.Audience.plan"].Value, plan.Name)))</option>
                         }
                         @if (orphan)
                         {

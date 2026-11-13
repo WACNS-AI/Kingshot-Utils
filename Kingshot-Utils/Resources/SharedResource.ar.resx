@@ -738,18 +738,19 @@
   <data name="Admin.Access.Help" xml:space="preserve"><value>اختر الجمهور لكل ميزة. يسري التغيير عند الطلب التالي. بصفتك المالك تستطيع استخدام كل الميزات إلا ما أُوقف تمامًا.</value></data>
   <data name="Admin.Access.Audience" xml:space="preserve"><value>الجمهور</value></data>
   <data name="Admin.Access.Audience.everyone" xml:space="preserve"><value>الجميع</value></data>
-  <data name="Admin.Access.Audience.signed-in" xml:space="preserve"><value>الزوار المسجّلون</value></data>
+  <data name="Admin.Access.Audience.signed-in" xml:space="preserve"><value>المستخدمون المسجّلون</value></data>
   <data name="Admin.Access.Audience.plan" xml:space="preserve"><value>خطة {0} أو أعلى</value></data>
   <data name="Admin.Access.Audience.missing" xml:space="preserve"><value>حُذفت الخطة {0}: للمالك فقط</value></data>
   <data name="Admin.Access.Audience.owner" xml:space="preserve"><value>للمالك فقط</value></data>
+  <data name="Admin.Access.PlanHidden" xml:space="preserve"><value>{0} (مخفية)</value></data>
   <data name="Admin.Access.Audience.off" xml:space="preserve"><value>متوقفة للجميع</value></data>
   <data name="Admin.Access.Save" xml:space="preserve"><value>حفظ الجمهور</value></data>
   <data name="Admin.Access.Done.saved" xml:space="preserve"><value>حُفظ الجمهور.</value></data>
   <data name="Admin.Access.Error.Audience" xml:space="preserve"><value>هذا الجمهور غير صالح. اختر واحدًا من القائمة.</value></data>
   <data name="FeatureGate.Title" xml:space="preserve"><value>هذه الميزة مقيّدة</value></data>
-  <data name="FeatureGate.SignIn" xml:space="preserve"><value>سجّل الدخول لاستخدام هذه الميزة.</value></data>
+  <data name="FeatureGate.SignIn" xml:space="preserve"><value>سجّل الدخول لعرض هذا</value></data>
   <data name="FeatureGate.SignInAction" xml:space="preserve"><value>تسجيل الدخول</value></data>
-  <data name="FeatureGate.Plan" xml:space="preserve"><value>تحتاج هذه الميزة إلى خطة {0} أو أعلى.</value></data>
+  <data name="FeatureGate.Plan" xml:space="preserve"><value>متاح في خطة {0}</value></data>
   <data name="FeatureGate.PlanAction" xml:space="preserve"><value>عرض الخطط</value></data>
   <data name="Feature.player.location.Name" xml:space="preserve"><value>موقع اللاعب</value></data>
   <data name="Feature.player.location.Description" xml:space="preserve"><value>يعرض المملكة والمنطقة التي ينتمي إليها اللاعب.</value></data>
