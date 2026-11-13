@@ -127,6 +127,9 @@ builder.Services.AddScoped<AdminCredentialService>();
 builder.Services.AddSingleton<ISiteSettingsService, SiteSettingsService>();
 builder.Services.AddSingleton<SafeSiteSettings>();
 builder.Services.AddSingleton<Kingshot_Utils.Audit.AuditLog>();
+builder.Services.AddSingleton<Kingshot_Utils.Traffic.RequestLogWriter>();
+builder.Services.AddSingleton<Kingshot_Utils.Traffic.TrafficStats>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Traffic.RequestLogWriter>());
 
 builder.Services.AddMightPulse(builder.Configuration);
 builder.Services.AddHttpClient("api-key-test").RedactLoggedHeaders(h => h.Equals("Authorization", StringComparison.OrdinalIgnoreCase));
@@ -162,8 +165,17 @@ await providerStore.LoadAsync(app.Lifetime.ApplicationStopping); // the sync rea
 _ = app.Services.GetRequiredService<ProviderOptionsSetup>(); // subscribes to store changes so saved credentials reach the handlers
 
 // Configure the HTTP request pipeline.
+// A client must not claim the marker the forwarded-headers middleware leaves when it trusted a proxy (the request log
+// believes Cloudflare's location headers only when that marker is there).
+app.Use((context, next) =>
+{
+    context.Request.Headers.Remove("X-Original-For");
+    return next(context);
+});
 // First, so everything after (HSTS, HTTPS redirect, rate limiter, login throttle) sees the real client IP and scheme.
 app.UseForwardedHeaders();
+// Right after the real client IP is known, so every request (redirects, static files, errors) is timed and logged.
+app.UseMiddleware<Kingshot_Utils.Traffic.RequestLogMiddleware>();
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");

@@ -798,4 +798,63 @@
   <data name="Admin.Log.Retention" xml:space="preserve"><value>Retention</value></data>
   <data name="Admin.Log.RetentionDays" xml:space="preserve"><value>Keep entries for (days)</value></data>
   <data name="Admin.Log.RetentionHelp" xml:space="preserve"><value>0 keeps entries forever. Older entries are deleted about once an hour.</value></data>
+  <data name="Admin.Tab.Traffic" xml:space="preserve"><value>Traffic</value></data>
+  <data name="Admin.Traffic.Title" xml:space="preserve"><value>Traffic</value></data>
+  <data name="Admin.Traffic.Heading" xml:space="preserve"><value>Requests to the site</value></data>
+  <data name="Admin.Traffic.Off" xml:space="preserve"><value>The request log is turned off, so new requests are not recorded. Turn it on in the settings below.</value></data>
+  <data name="Admin.Traffic.Range" xml:space="preserve"><value>Period</value></data>
+  <data name="Admin.Traffic.Range.24h" xml:space="preserve"><value>Last 24 hours</value></data>
+  <data name="Admin.Traffic.Range.7d" xml:space="preserve"><value>Last 7 days</value></data>
+  <data name="Admin.Traffic.Range.30d" xml:space="preserve"><value>Last 30 days</value></data>
+  <data name="Admin.Traffic.Range.90d" xml:space="preserve"><value>Last 90 days</value></data>
+  <data name="Admin.Traffic.Range.custom" xml:space="preserve"><value>Dates below</value></data>
+  <data name="Admin.Traffic.Path" xml:space="preserve"><value>Page contains</value></data>
+  <data name="Admin.Traffic.Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Admin.Traffic.Country" xml:space="preserve"><value>Country code</value></data>
+  <data name="Admin.Traffic.UserId" xml:space="preserve"><value>Account id</value></data>
+  <data name="Admin.Traffic.Bots" xml:space="preserve"><value>Bots</value></data>
+  <data name="Admin.Traffic.Bots.any" xml:space="preserve"><value>All</value></data>
+  <data name="Admin.Traffic.Bots.no" xml:space="preserve"><value>People only</value></data>
+  <data name="Admin.Traffic.Bots.yes" xml:space="preserve"><value>Bots only</value></data>
+  <data name="Admin.Traffic.Method" xml:space="preserve"><value>Method</value></data>
+  <data name="Admin.Traffic.IncludeStatic" xml:space="preserve"><value>Include files (CSS, scripts, images)</value></data>
+  <data name="Admin.Traffic.Totals" xml:space="preserve"><value>Totals for this period</value></data>
+  <data name="Admin.Traffic.Requests" xml:space="preserve"><value>Requests</value></data>
+  <data name="Admin.Traffic.UniqueIps" xml:space="preserve"><value>Unique IPs</value></data>
+  <data name="Admin.Traffic.Users" xml:space="preserve"><value>Signed-in accounts</value></data>
+  <data name="Admin.Traffic.ClientErrors" xml:space="preserve"><value>4xx responses</value></data>
+  <data name="Admin.Traffic.ServerErrors" xml:space="preserve"><value>5xx errors</value></data>
+  <data name="Admin.Traffic.AvgTime" xml:space="preserve"><value>Average time</value></data>
+  <data name="Admin.Traffic.PerHour" xml:space="preserve"><value>Requests per hour (UTC)</value></data>
+  <data name="Admin.Traffic.PerDay" xml:space="preserve"><value>Requests per day (UTC)</value></data>
+  <data name="Admin.Traffic.AsTable" xml:space="preserve"><value>Show as a table</value></data>
+  <data name="Admin.Traffic.TopPages" xml:space="preserve"><value>Top pages</value></data>
+  <data name="Admin.Traffic.Countries" xml:space="preserve"><value>Countries</value></data>
+  <data name="Admin.Traffic.Devices" xml:space="preserve"><value>Devices</value></data>
+  <data name="Admin.Traffic.Browsers" xml:space="preserve"><value>Browsers</value></data>
+  <data name="Admin.Traffic.Systems" xml:space="preserve"><value>Operating systems</value></data>
+  <data name="Admin.Traffic.Statuses" xml:space="preserve"><value>Responses</value></data>
+  <data name="Admin.Traffic.TopIps" xml:space="preserve"><value>Top IP addresses</value></data>
+  <data name="Admin.Traffic.Referers" xml:space="preserve"><value>Referrers</value></data>
+  <data name="Admin.Traffic.None" xml:space="preserve"><value>No requests for these filters.</value></data>
+  <data name="Admin.Traffic.Unknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="Admin.Traffic.Device.desktop" xml:space="preserve"><value>Desktop</value></data>
+  <data name="Admin.Traffic.Device.mobile" xml:space="preserve"><value>Phone</value></data>
+  <data name="Admin.Traffic.Device.tablet" xml:space="preserve"><value>Tablet</value></data>
+  <data name="Admin.Traffic.Device.bot" xml:space="preserve"><value>Bot</value></data>
+  <data name="Admin.Traffic.Device.unknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="Admin.Traffic.Request" xml:space="preserve"><value>Request</value></data>
+  <data name="Admin.Traffic.Client" xml:space="preserve"><value>Device</value></data>
+  <data name="Admin.Traffic.Visitor" xml:space="preserve"><value>Visitor</value></data>
+  <data name="Admin.Traffic.UserAgent" xml:space="preserve"><value>User agent</value></data>
+  <data name="Admin.Traffic.TheirRequests" xml:space="preserve"><value>their requests</value></data>
+  <data name="Admin.Traffic.Owner" xml:space="preserve"><value>Owner (password)</value></data>
+  <data name="Admin.Traffic.Guest" xml:space="preserve"><value>Guest</value></data>
+  <data name="Admin.Traffic.Settings" xml:space="preserve"><value>Request log settings</value></data>
+  <data name="Admin.Traffic.Set.Enabled" xml:space="preserve"><value>Record requests</value></data>
+  <data name="Admin.Traffic.Set.Static" xml:space="preserve"><value>Record file requests (CSS, scripts, images, fonts)</value></data>
+  <data name="Admin.Traffic.Set.Bots" xml:space="preserve"><value>Record bots and scripts</value></data>
+  <data name="Admin.Traffic.Set.Owner" xml:space="preserve"><value>Record the owner's own requests</value></data>
+  <data name="Admin.Traffic.Set.Query" xml:space="preserve"><value>Record query strings (codes, tokens and keys are always hidden)</value></data>
+  <data name="Admin.Traffic.LocationHelp" xml:space="preserve"><value>Country comes from Cloudflare. For region and city, turn on Cloudflare → Rules → Managed Transforms → "Add visitor location headers".</value></data>
 </root>

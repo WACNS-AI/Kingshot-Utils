@@ -798,4 +798,63 @@
   <data name="Admin.Log.Retention" xml:space="preserve"><value>مدة الاحتفاظ</value></data>
   <data name="Admin.Log.RetentionDays" xml:space="preserve"><value>الاحتفاظ بالإدخالات لمدة (أيام)</value></data>
   <data name="Admin.Log.RetentionHelp" xml:space="preserve"><value>0 يعني الاحتفاظ بها إلى الأبد. تُحذف الإدخالات الأقدم مرة كل ساعة تقريبًا.</value></data>
+  <data name="Admin.Tab.Traffic" xml:space="preserve"><value>الزيارات</value></data>
+  <data name="Admin.Traffic.Title" xml:space="preserve"><value>الزيارات</value></data>
+  <data name="Admin.Traffic.Heading" xml:space="preserve"><value>الطلبات إلى الموقع</value></data>
+  <data name="Admin.Traffic.Off" xml:space="preserve"><value>سجل الطلبات متوقف، لذا لا تُسجَّل الطلبات الجديدة. فعّله من الإعدادات أدناه.</value></data>
+  <data name="Admin.Traffic.Range" xml:space="preserve"><value>الفترة</value></data>
+  <data name="Admin.Traffic.Range.24h" xml:space="preserve"><value>آخر 24 ساعة</value></data>
+  <data name="Admin.Traffic.Range.7d" xml:space="preserve"><value>آخر 7 أيام</value></data>
+  <data name="Admin.Traffic.Range.30d" xml:space="preserve"><value>آخر 30 يومًا</value></data>
+  <data name="Admin.Traffic.Range.90d" xml:space="preserve"><value>آخر 90 يومًا</value></data>
+  <data name="Admin.Traffic.Range.custom" xml:space="preserve"><value>التواريخ أدناه</value></data>
+  <data name="Admin.Traffic.Path" xml:space="preserve"><value>الصفحة تحتوي على</value></data>
+  <data name="Admin.Traffic.Status" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Admin.Traffic.Country" xml:space="preserve"><value>رمز الدولة</value></data>
+  <data name="Admin.Traffic.UserId" xml:space="preserve"><value>رقم الحساب</value></data>
+  <data name="Admin.Traffic.Bots" xml:space="preserve"><value>الروبوتات</value></data>
+  <data name="Admin.Traffic.Bots.any" xml:space="preserve"><value>الكل</value></data>
+  <data name="Admin.Traffic.Bots.no" xml:space="preserve"><value>الأشخاص فقط</value></data>
+  <data name="Admin.Traffic.Bots.yes" xml:space="preserve"><value>الروبوتات فقط</value></data>
+  <data name="Admin.Traffic.Method" xml:space="preserve"><value>الطريقة</value></data>
+  <data name="Admin.Traffic.IncludeStatic" xml:space="preserve"><value>تضمين الملفات (CSS والسكربتات والصور)</value></data>
+  <data name="Admin.Traffic.Totals" xml:space="preserve"><value>الإجماليات لهذه الفترة</value></data>
+  <data name="Admin.Traffic.Requests" xml:space="preserve"><value>الطلبات</value></data>
+  <data name="Admin.Traffic.UniqueIps" xml:space="preserve"><value>عناوين IP فريدة</value></data>
+  <data name="Admin.Traffic.Users" xml:space="preserve"><value>حسابات مسجّلة الدخول</value></data>
+  <data name="Admin.Traffic.ClientErrors" xml:space="preserve"><value>استجابات 4xx</value></data>
+  <data name="Admin.Traffic.ServerErrors" xml:space="preserve"><value>أخطاء 5xx</value></data>
+  <data name="Admin.Traffic.AvgTime" xml:space="preserve"><value>متوسط الوقت</value></data>
+  <data name="Admin.Traffic.PerHour" xml:space="preserve"><value>الطلبات في الساعة (UTC)</value></data>
+  <data name="Admin.Traffic.PerDay" xml:space="preserve"><value>الطلبات في اليوم (UTC)</value></data>
+  <data name="Admin.Traffic.AsTable" xml:space="preserve"><value>عرض كجدول</value></data>
+  <data name="Admin.Traffic.TopPages" xml:space="preserve"><value>أكثر الصفحات زيارة</value></data>
+  <data name="Admin.Traffic.Countries" xml:space="preserve"><value>الدول</value></data>
+  <data name="Admin.Traffic.Devices" xml:space="preserve"><value>الأجهزة</value></data>
+  <data name="Admin.Traffic.Browsers" xml:space="preserve"><value>المتصفحات</value></data>
+  <data name="Admin.Traffic.Systems" xml:space="preserve"><value>أنظمة التشغيل</value></data>
+  <data name="Admin.Traffic.Statuses" xml:space="preserve"><value>الاستجابات</value></data>
+  <data name="Admin.Traffic.TopIps" xml:space="preserve"><value>أكثر عناوين IP</value></data>
+  <data name="Admin.Traffic.Referers" xml:space="preserve"><value>مصادر الإحالة</value></data>
+  <data name="Admin.Traffic.None" xml:space="preserve"><value>لا توجد طلبات لهذه المرشّحات.</value></data>
+  <data name="Admin.Traffic.Unknown" xml:space="preserve"><value>غير معروف</value></data>
+  <data name="Admin.Traffic.Device.desktop" xml:space="preserve"><value>حاسوب</value></data>
+  <data name="Admin.Traffic.Device.mobile" xml:space="preserve"><value>هاتف</value></data>
+  <data name="Admin.Traffic.Device.tablet" xml:space="preserve"><value>جهاز لوحي</value></data>
+  <data name="Admin.Traffic.Device.bot" xml:space="preserve"><value>روبوت</value></data>
+  <data name="Admin.Traffic.Device.unknown" xml:space="preserve"><value>غير معروف</value></data>
+  <data name="Admin.Traffic.Request" xml:space="preserve"><value>الطلب</value></data>
+  <data name="Admin.Traffic.Client" xml:space="preserve"><value>الجهاز</value></data>
+  <data name="Admin.Traffic.Visitor" xml:space="preserve"><value>الزائر</value></data>
+  <data name="Admin.Traffic.UserAgent" xml:space="preserve"><value>وكيل المستخدم</value></data>
+  <data name="Admin.Traffic.TheirRequests" xml:space="preserve"><value>طلباته</value></data>
+  <data name="Admin.Traffic.Owner" xml:space="preserve"><value>المالك (كلمة المرور)</value></data>
+  <data name="Admin.Traffic.Guest" xml:space="preserve"><value>زائر</value></data>
+  <data name="Admin.Traffic.Settings" xml:space="preserve"><value>إعدادات سجل الطلبات</value></data>
+  <data name="Admin.Traffic.Set.Enabled" xml:space="preserve"><value>تسجيل الطلبات</value></data>
+  <data name="Admin.Traffic.Set.Static" xml:space="preserve"><value>تسجيل طلبات الملفات (CSS والسكربتات والصور والخطوط)</value></data>
+  <data name="Admin.Traffic.Set.Bots" xml:space="preserve"><value>تسجيل الروبوتات والسكربتات</value></data>
+  <data name="Admin.Traffic.Set.Owner" xml:space="preserve"><value>تسجيل طلبات المالك نفسه</value></data>
+  <data name="Admin.Traffic.Set.Query" xml:space="preserve"><value>تسجيل سلاسل الاستعلام (تُخفى الرموز والمفاتيح دائمًا)</value></data>
+  <data name="Admin.Traffic.LocationHelp" xml:space="preserve"><value>تأتي الدولة من Cloudflare. لإظهار المنطقة والمدينة، فعّل في Cloudflare: Rules ← Managed Transforms ← "Add visitor location headers".</value></data>
 </root>
