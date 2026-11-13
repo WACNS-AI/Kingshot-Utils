@@ -55,7 +55,7 @@ public sealed class HomeService(
     }
 
     private static PageResult<TOut> Map<TIn, TOut>(PageResult<TIn> p, Func<TIn, TOut> map) =>
-        new(p.Status, p.Model is { } m ? map(m) : default, p.IsStale, p.AgeSeconds, p.RetryAfter);
+        new(p.Status, p.Model is { } m ? map(m) : default, p.IsStale, p.AgeSeconds, p.RetryAfter, p.ResourceKey, p.DataTime);
 
     private static AllianceSummaryVm Summarize(AllianceDetailsVm a)
     {

@@ -16,4 +16,7 @@ public sealed record SiteSettings
     public int InteractiveDailyReserve { get; init; } = 3000;
     public int PerIpPermitsPerMinute { get; init; } = DefaultPerIpPermitsPerMinute;
     public bool CachedOnlyMode { get; init; } = false;
+
+    /// <summary>Stored copies older than this many hours are due for a background refresh. 0 turns auto-refresh off.</summary>
+    public int AutoRefreshAgeHours { get; init; } = 24;
 }

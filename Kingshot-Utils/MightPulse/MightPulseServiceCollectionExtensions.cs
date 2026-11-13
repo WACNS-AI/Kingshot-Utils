@@ -25,7 +25,10 @@ public static class MightPulseServiceCollectionExtensions
         services.AddSingleton<ApiKeyPool>();
         services.AddSingleton<MightPulseCache>();
         services.AddSingleton<IMightPulseClientFactory, MightPulseClientFactory>();
-        services.AddTransient<IMightPulseClient, ResilientMightPulseClient>();
+        services.AddSingleton<Storage.StoredResourceStore>();
+        services.AddSingleton<ResilientMightPulseClient>();
+        services.AddSingleton<IMightPulseClient>(sp => sp.GetRequiredService<ResilientMightPulseClient>());
+        services.AddSingleton<IMightPulseRefresher>(sp => sp.GetRequiredService<ResilientMightPulseClient>());
         return services;
     }
 }

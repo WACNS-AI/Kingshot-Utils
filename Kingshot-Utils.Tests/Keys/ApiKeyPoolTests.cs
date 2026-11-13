@@ -104,6 +104,20 @@ public class ApiKeyPoolTests
     }
 
     [Fact]
+    public async Task Retry_after_zero_still_blocks_the_key_for_a_second()
+    {
+        _store.Add(1);
+        var pool = Pool();
+        var l = await Lease(pool);
+        pool.Report(l, MightPulseStatus.QuotaExhausted, TimeSpan.Zero);
+        Assert.Null(await pool.AcquireAsync("r", CallPriority.Interactive, 0, default));
+        _time.Advance(TimeSpan.FromMilliseconds(900));
+        Assert.Null(await pool.AcquireAsync("r", CallPriority.Interactive, 0, default));
+        _time.Advance(TimeSpan.FromMilliseconds(200));
+        Assert.NotNull(await pool.AcquireAsync("r", CallPriority.Interactive, 0, default));
+    }
+
+    [Fact]
     public async Task Unauthorized_marks_key_invalid_and_disables_it()
     {
         using var f = new SiteFactory().WithConfig("MightPulse:ApiKey", "");

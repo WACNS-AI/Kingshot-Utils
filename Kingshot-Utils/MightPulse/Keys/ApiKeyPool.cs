@@ -29,6 +29,7 @@ public sealed class ApiKeyPool : IDisposable
 {
     public static readonly TimeSpan StickyFor = TimeSpan.FromMinutes(10);
     public static readonly TimeSpan DefaultBlock = TimeSpan.FromSeconds(60);
+    public static readonly TimeSpan MinBlock = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan TouchEvery = TimeSpan.FromMinutes(1);
     private const int StickyLimit = 5000;
 
@@ -132,7 +133,8 @@ public sealed class ApiKeyPool : IDisposable
         switch (status)
         {
             case MightPulseStatus.QuotaExhausted:
-                lease.Governor.Block(retryAfter ?? DefaultBlock);
+                // A Retry-After of 0 must still take the key out for a moment, or in-call failover could pick it again.
+                lease.Governor.Block(retryAfter is { } ra ? (ra < MinBlock ? MinBlock : ra) : DefaultBlock);
                 break;
             case MightPulseStatus.Unauthorized or MightPulseStatus.Forbidden:
                 Remove(lease.KeyId);
