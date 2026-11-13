@@ -43,6 +43,7 @@ public class RequireFeatureTests
     public async Task Guest_sees_sign_in_page_with_200_and_return_link()
     {
         using var f = NewFactory();
+        await Kingshot_Utils.Tests.Accounts.SignInFlowTests.EnableAsync(f, "Google");
         await SetAsync(f, "signed-in");
         var res = await new UserSession(f).GetAsync("/__test/gate/lookup?x=1");
         var html = await res.Content.ReadAsStringAsync();
@@ -81,6 +82,7 @@ public class RequireFeatureTests
     public async Task Partial_renders_notice_for_sign_in()
     {
         using var f = NewFactory();
+        await Kingshot_Utils.Tests.Accounts.SignInFlowTests.EnableAsync(f, "Google");
         await SetAsync(f, "signed-in");
         var html = await (await new UserSession(f).GetAsync("/__test/gate/partial")).Content.ReadAsStringAsync();
         Assert.Contains("data-feature-gate=\"signin\"", html);

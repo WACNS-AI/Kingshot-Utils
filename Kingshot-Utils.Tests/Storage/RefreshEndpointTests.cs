@@ -256,6 +256,7 @@ public class RefreshEndpointTests
     public async Task Guest_sees_sign_in_to_refresh_and_user_sees_enabled_button()
     {
         using var e = new Env();
+        await Kingshot_Utils.Tests.Accounts.SignInFlowTests.EnableAsync(e.Site, "Google");
         var guest = new UserSession(e.Site);
         await guest.GetAsync(Page);
         e.Clock.Advance(TimeSpan.FromHours(2));
