@@ -1,4 +1,6 @@
+using System.Text.Json;
 using Kingshot_Utils.Data;
+using Kingshot_Utils.MightPulse.Dtos;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Storage;
 using Kingshot_Utils.Settings;
@@ -48,6 +50,7 @@ public class HomeRefreshJobTests : IClassFixture<SiteFactory>
     [Fact]
     public async Task Home_job_refreshes_scores_every_5_minutes_and_rest_hourly()
     {
+        _settings.Current = _settings.Current with { HomeScoresIdleMinutes = 5 }; // scores on a 5-minute beat whether or not a KvK runs
         await _job.RunOnceAsync(T0, default);
         Assert.Equal(All.Order(), _refresher.Keys.Order());
         Assert.All(_refresher.Meta, m => Assert.Equal((CallPriority.Background, (long?)null), m));
@@ -67,6 +70,7 @@ public class HomeRefreshJobTests : IClassFixture<SiteFactory>
     [Fact]
     public async Task Home_job_uses_stored_fetch_time_so_restarts_catch_up()
     {
+        _settings.Current = _settings.Current with { HomeScoresIdleMinutes = 5 };
         var store = new StoredResourceStore(_db);
         foreach (var key in All)
             await store.SaveAsync(new StoredCopy(key, "{}", MightPulseStatus.Ok, T0.AddMinutes(-2), 0, null, null));
@@ -117,5 +121,55 @@ public class HomeRefreshJobTests : IClassFixture<SiteFactory>
         Assert.Equal(2, await _db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM refresh_log"));
         await _job.RunOnceAsync(T0.AddHours(25), default);
         Assert.Equal(0, await _db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM refresh_log"));
+    }
+
+    private static string Scores(DateTimeOffset begin, DateTimeOffset end) => JsonSerializer.Serialize(new KvkScoresDto
+    {
+        Ok = true,
+        Days = [new KvkDayScoreDto { Day = 1, Status = "Ongoing", BeginTs = begin.ToUnixTimeSeconds(), EndTs = end.ToUnixTimeSeconds() }],
+    }, MightPulseJson.Options);
+
+    [Fact]
+    public async Task Kvk_scores_follow_the_battle_days_and_idle_otherwise()
+    {
+        var store = new StoredResourceStore(_db);
+        foreach (var key in All)
+            await store.SaveAsync(new StoredCopy(key, key == "kvkscores:42" ? Scores(T0.AddHours(-1), T0.AddHours(23)) : "{}", MightPulseStatus.Ok, T0, 0, null, null));
+
+        await _job.RunOnceAsync(T0.AddMinutes(5), default);
+        Assert.Equal(["kvkscores:42"], _refresher.Keys); // a battle day is running: every 5 minutes
+
+        // After the day (and the 60-minute grace): every 360 minutes from the last attempt.
+        _refresher.Keys.Clear();
+        var after = T0.AddHours(24).AddMinutes(1);
+        await store.SaveAsync(new StoredCopy("kvkscores:42", Scores(T0.AddHours(-1), T0.AddHours(23)), MightPulseStatus.Ok, after.AddMinutes(-10), 0, null, null));
+        await _job.RunOnceAsync(after, default);
+        Assert.DoesNotContain("kvkscores:42", _refresher.Keys);
+        await _job.RunOnceAsync(after.AddMinutes(351), default);
+        Assert.Contains("kvkscores:42", _refresher.Keys);
+    }
+
+    [Fact]
+    public async Task Idle_zero_never_asks_for_scores_outside_a_kvk()
+    {
+        _settings.Current = _settings.Current with { HomeScoresIdleMinutes = 0 };
+        await _job.RunOnceAsync(T0, default);
+        Assert.DoesNotContain("kvkscores:42", _refresher.Keys);
+        Assert.Contains("kingdom:42", _refresher.Keys);
+    }
+
+    [Fact]
+    public async Task Home_job_stops_at_the_background_daily_budget()
+    {
+        _settings.Current = _settings.Current with { BackgroundMaxCallsPerDay = 2 };
+        await _db.ExecuteAsync("DELETE FROM api_calls");
+        var today = DateTime.UtcNow;
+        for (var i = 0; i < 2; i++)
+            await _db.ExecuteAsync("INSERT INTO api_calls (utc, source, kind, resource_key, status) VALUES (@today, 'auto', 'player', 'player:governor:1', 'Ok')", new { today });
+
+        var job = new HomeRefreshJob(_refresher, new StoredResourceStore(_db), _settings, _db, _time, null, new ApiCallLog(_db, _settings, TimeProvider.System));
+        await job.RunOnceAsync(T0, default);
+        Assert.Empty(_refresher.Keys);
+        await _db.ExecuteAsync("DELETE FROM api_calls");
     }
 }
