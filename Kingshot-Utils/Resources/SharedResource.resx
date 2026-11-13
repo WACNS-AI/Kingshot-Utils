@@ -182,6 +182,7 @@
   <data name="Players.TownCenter" xml:space="preserve"><value>Town Center</value></data>
   <data name="Players.Vip" xml:space="preserve"><value>VIP</value></data>
   <data name="Players.Coordinates" xml:space="preserve"><value>Coordinates</value></data>
+  <data name="Image.ViewFull" xml:space="preserve"><value>View full image</value></data>
   <data name="Players.PowerRank" xml:space="preserve"><value>Power rank</value></data>
   <data name="Players.KillsRank" xml:space="preserve"><value>Kills rank</value></data>
   <data name="Players.Total" xml:space="preserve"><value>Total</value></data>
@@ -630,6 +631,7 @@
   <data name="Plans.PerHour" xml:space="preserve"><value>{0} per hour</value></data>
   <data name="Plans.Current" xml:space="preserve"><value>Your current plan</value></data>
   <data name="Plans.ComingSoon" xml:space="preserve"><value>Coming soon</value></data>
+  <data name="Plans.Unlocks" xml:space="preserve"><value>What you get</value></data>
   <data name="Plans.Note" xml:space="preserve"><value>Paid plans are not open yet. Nothing is charged.</value></data>
   <data name="Privacy.Title" xml:space="preserve"><value>Privacy</value></data>
   <data name="Privacy.Intro" xml:space="preserve"><value>Kingshot Utils is an unofficial fan tool. You can read everything without an account. If you sign in, this is what we keep.</value></data>

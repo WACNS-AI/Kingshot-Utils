@@ -22,10 +22,10 @@ public sealed class RefreshService(
     ISiteSettingsService settings,
     TimeProvider time,
     IHttpContextAccessor http,
-    Func<string, Task<bool>> featureGate,
+    Kingshot_Utils.Access.IAccessService access,
     ILogger<RefreshService>? logger = null)
 {
-    /// <summary>The access feature that lets a visitor refresh data. Until the access panel owns it: signed in, or owner.</summary>
+    /// <summary>The access feature that lets a visitor refresh data. Gated by the feature access panel.</summary>
     public const string Feature = "data.refresh";
 
     // Outcomes (refresh_log.outcome). InFlight rows are written before the API call, so parallel requests see each other.
@@ -57,8 +57,8 @@ public sealed class RefreshService(
         var limits = _limits ??= await LimitsAsync(ct);
         var count = _inLastHour ??= await CountLastHourAsync(ct);
         var key = _keyAvailable ??= await KeyAvailableAsync(ct);
-        var allowed = _featureAllowed ??= await featureGate(Feature);
-        return RefreshPolicy.Decide(time.GetUtcNow(), dataTime, limits, count, visitor.IsOwner, allowed, key);
+        var allowed = _featureAllowed ??= await access.CanAsync(Feature, ct);
+        return RefreshPolicy.Decide(time.GetUtcNow(), dataTime, limits, count, visitor.IsOwner && allowed, allowed, key); // the owner passes everything except a feature that is switched off
     }
 
     /// <summary>Like <see cref="EvaluateAsync"/> for page rendering: a database failure hides the control (null) instead of failing the page.</summary>

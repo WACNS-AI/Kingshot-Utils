@@ -120,12 +120,7 @@ builder.Services.AddSingleton<UserDirectory>();
 builder.Services.AddSingleton<Kingshot_Utils.Access.FeatureAccessStore>();
 builder.Services.AddScoped<Kingshot_Utils.Access.IAccessService, Kingshot_Utils.Access.AccessService>();
 builder.Services.AddScoped<Kingshot_Utils.MightPulse.Storage.RefreshService>();
-// Until the access panel owns "data.refresh" (tasks 13/14): signed in, or owner.
-builder.Services.AddScoped<Func<string, Task<bool>>>(sp =>
-{
-    var visitor = sp.GetRequiredService<CurrentVisitor>();
-    return _ => Task.FromResult(visitor.IsSignedIn || visitor.IsOwner);
-});
+builder.Services.AddScoped<Kingshot_Utils.Access.BrowseOtherGate>();
 builder.Services.AddSingleton<LoginThrottle>();
 builder.Services.AddSingleton<Kingshot_Utils.Accounts.AccountService>();
 builder.Services.AddScoped<AdminCredentialService>();

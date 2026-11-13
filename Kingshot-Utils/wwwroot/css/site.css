@@ -2929,3 +2929,13 @@ a.home-vs-side:hover .home-vs-name {
 
 .footer-links a { display: inline-flex; align-items: center; min-block-size: 32px; }
 .acct-plan { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0; }
+
+/* Feature gates: the tap-to-enlarge link around a profile picture, the notice standing in for gated coordinates, plan perks. */
+.profile-avatar-link { flex: none; display: block; line-height: 0; border-radius: var(--ks-radius); }
+.stat[data-stat="coordinates"][data-gated="true"] { grid-column: 1 / -1; }
+.stat[data-gated="true"] dd { font-size: var(--ks-text-md); font-weight: 400; }
+.plan-perks { display: grid; gap: 6px; }
+.plan-perks-title { margin: 0; font-size: var(--ks-text-md); font-weight: 600; }
+.plan-perks [role="list"] { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.plan-perks [role="listitem"] { padding-inline-start: 14px; position: relative; overflow-wrap: anywhere; }
+.plan-perks [role="listitem"]::before { content: ""; position: absolute; inset-inline-start: 0; inset-block-start: 0.6em; inline-size: 6px; block-size: 6px; border-radius: 50%; background: var(--ks-sage-ink); }

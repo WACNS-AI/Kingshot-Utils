@@ -28,6 +28,18 @@
                         <dd class="num" data-plan-allowance>@string.Format(L["Plans.PerHour"].Value, plan.RefreshesPerHour.ToString("N0", CultureInfo.CurrentCulture))</dd>
                     </div>
                 </dl>
+                @if (Model.PerkKeys.TryGetValue(plan.Id, out var perks) && perks.Count > 0)
+                {
+                    <div class="plan-perks" data-plan-perks>
+                        <h3 class="plan-perks-title">@L["Plans.Unlocks"]</h3>
+                        <div role="list">
+                            @foreach (var perk in perks)
+                            {
+                                <span role="listitem" data-perk="@perk">@L[$"Feature.{perk}.Name"]</span>
+                            }
+                        </div>
+                    </div>
+                }
                 @if (current)
                 {
                     <p class="plan-current" data-plan-current>@L["Plans.Current"]</p>

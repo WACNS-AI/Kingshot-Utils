@@ -9,18 +9,18 @@ namespace Kingshot_Utils.Controllers;
 
 [Route("players")]
 [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
-public sealed class PlayersController(PlayerService players) : Controller
+public sealed class PlayersController(PlayerService players, IAccessService access) : Controller
 {
-    [HttpGet("")]
+    [HttpGet(""), RequireFeature("player.lookup")]
     public IActionResult Index() => View(new PlayersIndexVm());
 
-    [HttpGet("lookup")]
+    [HttpGet("lookup"), RequireFeature("player.lookup")]
     public IActionResult Lookup(string? id) =>
         IdParsing.TryParseGovernorId(id, out var governorId)
             ? RedirectToAction(nameof(Profile), new { id = governorId })
             : View(nameof(Index), new PlayersIndexVm { LookupInput = id, LookupInvalid = true });
 
-    [HttpGet("compare")]
+    [HttpGet("compare"), RequireFeature("player.compare")]
     public async Task<IActionResult> Compare(string? ids, CancellationToken ct)
     {
         var list = IdParsing.ParseGovernorIdList(ids);
@@ -33,7 +33,7 @@ public sealed class PlayersController(PlayerService players) : Controller
         return View(new PlayerCompareRequestVm(list, ids, page));
     }
 
-    [HttpGet("{id}")]
+    [HttpGet("{id}"), RequireFeature("player.lookup")]
     public async Task<IActionResult> Profile(string id, CancellationToken ct)
     {
         if (!IdParsing.TryParseGovernorId(id, out var governorId))
@@ -52,6 +52,21 @@ public sealed class PlayersController(PlayerService players) : Controller
             Response.StatusCode = StatusCodes.Status404NotFound;
         }
 
-        return View(new PlayerProfilePageVm(governorId, page));
+        // Gated data is removed here, before the view exists, so it can never reach the HTML.
+        var location = await access.GateAsync("player.location", ct);
+        var heroes = await access.GateAsync("player.heroes-gear", ct);
+        if (page.Model is { } model)
+        {
+            if (location is not FeatureGate.Allowed) model = model with { X = null, Y = null };
+            if (heroes is not FeatureGate.Allowed) model = model with { Heroes = [], GovGear = null };
+            page = page with { Model = model };
+        }
+
+        return View(new PlayerProfilePageVm(governorId, page)
+        {
+            LocationGate = location is FeatureGate.Allowed ? null : location,
+            HeroesGate = heroes is FeatureGate.Allowed ? null : heroes,
+            FullImageAllowed = await access.CanAsync("player.full-image", ct),
+        });
     }
 }

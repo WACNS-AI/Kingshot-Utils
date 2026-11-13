@@ -182,6 +182,7 @@
   <data name="Players.TownCenter" xml:space="preserve"><value>مركز المدينة</value></data>
   <data name="Players.Vip" xml:space="preserve"><value>VIP</value></data>
   <data name="Players.Coordinates" xml:space="preserve"><value>الإحداثيات</value></data>
+  <data name="Image.ViewFull" xml:space="preserve"><value>عرض الصورة كاملة</value></data>
   <data name="Players.PowerRank" xml:space="preserve"><value>ترتيب القوة</value></data>
   <data name="Players.KillsRank" xml:space="preserve"><value>ترتيب القتلى</value></data>
   <data name="Players.Total" xml:space="preserve"><value>المجموع</value></data>
@@ -630,6 +631,7 @@
   <data name="Plans.PerHour" xml:space="preserve"><value>{0} في الساعة</value></data>
   <data name="Plans.Current" xml:space="preserve"><value>خطتك الحالية</value></data>
   <data name="Plans.ComingSoon" xml:space="preserve"><value>قريبًا</value></data>
+  <data name="Plans.Unlocks" xml:space="preserve"><value>ما تحصل عليه</value></data>
   <data name="Plans.Note" xml:space="preserve"><value>الخطط المدفوعة غير متاحة بعد. لن يُحصَّل أي مبلغ.</value></data>
   <data name="Privacy.Title" xml:space="preserve"><value>الخصوصية</value></data>
   <data name="Privacy.Intro" xml:space="preserve"><value>Kingshot Utils أداة معجبين غير رسمية. يمكنك قراءة كل شيء دون حساب. إذا سجّلت الدخول فهذا ما نحتفظ به.</value></data>

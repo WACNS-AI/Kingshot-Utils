@@ -33,8 +33,12 @@ public class RefreshEndpointTests
                 s.AddSingleton<IMightPulseClientFactory>(new FakeMightPulseClientFactory(Fake));
                 s.AddSingleton<IApiKeyStore>(Keys);
                 s.AddSingleton<TimeProvider>(Clock);
-                if (everyoneMayRefresh) s.AddScoped<Func<string, Task<bool>>>(_ => _ => Task.FromResult(true));
             });
+            if (everyoneMayRefresh)
+            {
+                Site.Services.GetRequiredService<Kingshot_Utils.Access.FeatureAccessStore>().SaveAsync("data.refresh", "everyone").GetAwaiter().GetResult();
+            }
+
             Fake.Player.Result = Named("Old Name");
         }
 
@@ -337,6 +341,33 @@ public class RefreshEndpointTests
         var message = html[html.IndexOf("data-refresh-result", StringComparison.Ordinal)..];
         message = message[..message.IndexOf("</span>", StringComparison.Ordinal)];
         Assert.DoesNotContain("busy", message);
+    }
+
+    [Fact]
+    public async Task Refresh_uses_access_panel()
+    {
+        using var e = new Env(everyoneMayRefresh: true);
+        var guest = new UserSession(e.Site);
+        await guest.GetAsync(Page);
+        e.Clock.Advance(TimeSpan.FromHours(2));
+        e.Fake.Player.Result = Named("Guest Refreshed");
+        Assert.EndsWith("refreshed=1", Loc(await Refresh(guest)));
+        Assert.Equal(1, await e.Db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM refresh_log WHERE user_id IS NULL AND is_owner = 0 AND resource_key = @k", new { k = Key }));
+
+        // The default plan's hourly allowance (20) is counted per IP: fill it and the guest is capped.
+        var now = e.Clock.GetUtcNow().UtcDateTime;
+        for (var i = 0; i < 19; i++)
+        {
+            await e.Db.ExecuteAsync("INSERT INTO refresh_log (resource_key, user_id, ip, is_owner, requested_utc, outcome) VALUES ('player:governor:99999', NULL, NULL, 0, @t, 'ok')", new { t = now.AddMinutes(-1) });
+        }
+
+        e.Clock.Advance(TimeSpan.FromHours(1) - TimeSpan.FromMinutes(30)); // past the wait, still inside the hour of the filler rows
+        e.Fake.Player.Result = Named("Again");
+        Assert.EndsWith("refreshed=cap", Loc(await Refresh(guest)));
+
+        // Back to the default audience, the same guest is turned away.
+        await e.Site.Services.GetRequiredService<Kingshot_Utils.Access.FeatureAccessStore>().SaveAsync("data.refresh", "signed-in");
+        Assert.EndsWith("refreshed=denied", Loc(await Refresh(guest)));
     }
 
     [Fact]

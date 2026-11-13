@@ -61,7 +61,7 @@ public sealed record AllianceSideVm
 public sealed record AllianceCompareVm(AllianceSideVm A, AllianceSideVm B);
 
 /// <summary>The route parameters of a details page.</summary>
-public sealed record AllianceDetailsPageVm(int Kid, string Tag, PageResult<AllianceDetailsVm> Page);
+public sealed record AllianceDetailsPageVm(int Kid, string Tag, PageResult<AllianceDetailsVm> Page, bool FullImageAllowed = false);
 
 /// <summary>The inputs of a compare page.</summary>
 public sealed record AllianceComparePageVm(string A, string B, PageResult<AllianceCompareVm> Page);

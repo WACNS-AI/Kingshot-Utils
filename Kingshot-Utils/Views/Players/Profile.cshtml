@@ -1,4 +1,5 @@
 @using System.Globalization
+@using Kingshot_Utils.Access
 @using Kingshot_Utils.Features.Players
 @using Kingshot_Utils.MightPulse
 @model PlayerProfilePageVm
@@ -32,7 +33,7 @@
 <header class="profile-head">
     @if (p.AvatarUrl is { } avatar)
     {
-        <img class="profile-avatar" src="@avatar" width="72" height="72" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+        <partial name="_ProfileImage" model="@((avatar, "profile-avatar", Model.FullImageAllowed))" />
     }
     <div class="profile-who">
         <h1 class="page-title">@Html.GameName(p.NickName ?? governorTitle)</h1>
@@ -72,7 +73,7 @@
 </header>
 <partial name="_DataStatus" model="data.DataStatus" />
 
-<dl class="stat-strip" aria-label="@L["Players.Stats"]">
+<dl class="stat-strip@(Model.LocationGate is FeatureGate.Hidden ? " stat-strip--4" : "")" aria-label="@L["Players.Stats"]">
     <div class="stat" data-stat="power">
         <dt>@L["Players.Power"]</dt>
         <dd>@Html.CompactNumber(p.Power)</dd>
@@ -89,19 +90,26 @@
         <dt>@L["Players.Vip"]</dt>
         <dd>@Html.Number(p.Vip)</dd>
     </div>
-    <div class="stat" data-stat="coordinates">
-        <dt>@L["Players.Coordinates"]</dt>
-        <dd>
-            @if (p.X is { } x && p.Y is { } y)
-            {
-                <span class="num" dir="ltr">X @x.ToString(CultureInfo.InvariantCulture) · Y @y.ToString(CultureInfo.InvariantCulture)</span>
-            }
-            else
-            {
-                @Html.NotAvailable()
-            }
-        </dd>
-    </div>
+    @if (Model.LocationGate is not FeatureGate.Hidden)
+    {
+        <div class="stat" data-stat="coordinates" data-gated="@(Model.LocationGate is null ? "false" : "true")">
+            <dt>@L["Players.Coordinates"]</dt>
+            <dd>
+                @if (Model.LocationGate is { } locationGate)
+                {
+                    <partial name="_FeatureGate" model="locationGate" />
+                }
+                else if (p.X is { } x && p.Y is { } y)
+                {
+                    <span class="num" dir="ltr">X @x.ToString(CultureInfo.InvariantCulture) · Y @y.ToString(CultureInfo.InvariantCulture)</span>
+                }
+                else
+                {
+                    @Html.NotAvailable()
+                }
+            </dd>
+        </div>
+    }
 </dl>
 
 <div class="profile-body">
@@ -147,6 +155,8 @@
             }
         </section>
 
+        @if (Model.HeroesGate is null)
+        {
         <section aria-labelledby="govgear-title">
             <h2 id="govgear-title" class="section-head">@L["Players.GovGear"]</h2>
             @if (p.GovGear is null)
@@ -186,22 +196,30 @@
                 </div>
             }
         </section>
+        }
     </div>
-    <section class="profile-heroes" aria-labelledby="heroes-title">
-        <h2 id="heroes-title" class="section-head">@L["Players.Heroes"]</h2>
-        @if (p.Heroes.Count > 0)
-        {
-            <div class="hero-grid">
-                @foreach (var hero in p.Heroes)
-                {
-                    <partial name="_HeroCard" model="hero" />
-                }
-            </div>
-        }
-        else
-        {
-            <p class="meta">@L["Players.NoHeroes"]</p>
-        }
-    </section>
+    @if (Model.HeroesGate is not FeatureGate.Hidden)
+    {
+        <section class="profile-heroes" aria-labelledby="heroes-title">
+            <h2 id="heroes-title" class="section-head">@L["Players.Heroes"]</h2>
+            @if (Model.HeroesGate is { } heroesGate)
+            {
+                <partial name="_FeatureGate" model="heroesGate" />
+            }
+            else if (p.Heroes.Count > 0)
+            {
+                <div class="hero-grid">
+                    @foreach (var hero in p.Heroes)
+                    {
+                        <partial name="_HeroCard" model="hero" />
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="meta">@L["Players.NoHeroes"]</p>
+            }
+        </section>
+    }
 
 </div>

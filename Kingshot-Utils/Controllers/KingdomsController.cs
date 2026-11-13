@@ -11,7 +11,7 @@ namespace Kingshot_Utils.Controllers;
 
 [Route("kingdoms")]
 [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
-public sealed class KingdomsController(KingdomService kingdoms) : Controller
+public sealed class KingdomsController(KingdomService kingdoms, BrowseOtherGate browse, IAccessService access) : Controller
 {
     [HttpGet("")]
     public Task<IActionResult> Index(int page, CancellationToken ct) => IndexView(page, null, false, ct);
@@ -25,6 +25,8 @@ public sealed class KingdomsController(KingdomService kingdoms) : Controller
     [HttpGet("{kid:int}")]
     public async Task<IActionResult> Details(int kid, CancellationToken ct)
     {
+        if (await browse.BlockedAsync(kid, ct) is { } gate) return this.GatePage(gate);
+
         if (!ValidKid(kid))
         {
             return View(new KingdomDetailsPageVm(kid, PageResult.Invalid<KingdomDetailsVm>()));
@@ -36,7 +38,7 @@ public sealed class KingdomsController(KingdomService kingdoms) : Controller
             Response.StatusCode = StatusCodes.Status404NotFound;
         }
 
-        return View(new KingdomDetailsPageVm(kid, page));
+        return View(new KingdomDetailsPageVm(kid, page, await access.CanAsync("player.full-image", ct)));
     }
 
     /// <summary>The board picker submits here; the chosen board has its own address.</summary>
@@ -47,6 +49,8 @@ public sealed class KingdomsController(KingdomService kingdoms) : Controller
     [HttpGet("{kid:int}/boards/{slug}")]
     public async Task<IActionResult> Board(int kid, string slug, CancellationToken ct)
     {
+        if (await browse.BlockedAsync(kid, ct) is { } gate) return this.GatePage(gate);
+
         var page = ValidKid(kid) ? await kingdoms.GetBoardAsync(kid, slug, ct) : PageResult.Invalid<BoardVm>();
         if (page.Status == MightPulseStatus.NotFound)
         {

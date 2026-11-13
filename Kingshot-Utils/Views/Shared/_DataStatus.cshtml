@@ -2,6 +2,7 @@
 @using Kingshot_Utils.MightPulse.Storage
 @model Kingshot_Utils.Features.DataStatusVm
 @inject RefreshService Refresher
+@inject Kingshot_Utils.Access.IAccessService Access
 @*
     "Last update" line for any block backed by MightPulse data: relative age, the absolute time in the viewer's zone
     (data-local), a stale badge, and the refresh control for the resource the block shows.
@@ -39,9 +40,7 @@
     }
 
     var returnUrl = Context.Request.PathBase + Context.Request.Path
-        + QueryString.Create(Context.Request.Query.Where(q => q.Key != "refreshed").SelectMany(q => q.Value.Select(v => new KeyValuePair<string, string?>(q.Key, v))));
-    var signedIn = Context.User.Identities.Any(i => i.IsAuthenticated);
-}
+        + QueryString.Create(Context.Request.Query.Where(q => q.Key != "refreshed").SelectMany(q => q.Value.Select(v => new KeyValuePair<string, string?>(q.Key, v))));}
 @if (age is not null || Model.DataTime is not null || Model.IsStale || decision is not null || flash is not null)
 {
     <div class="data-status@(Model.IsStale ? " data-status--stale" : "")">
@@ -68,9 +67,17 @@
                     <button type="submit" class="btn btn-outline-primary btn-sm data-status-refresh" data-refresh>@L["Data.Refresh"]</button>
                 </form>
             }
-            else if (decision.Reason == RefreshBlock.NotAllowed && !signedIn)
+            else if (decision.Reason == RefreshBlock.NotAllowed && await Access.GateAsync(RefreshService.Feature, Context.RequestAborted) is { } refreshGate and not Kingshot_Utils.Access.FeatureGate.Allowed)
             {
-                <a class="btn btn-outline-primary btn-sm data-status-refresh" data-refresh-signin href="/signin?returnUrl=@Uri.EscapeDataString(returnUrl)">@L["Data.RefreshSignIn"]</a>
+                @* The refresh button follows the "Refresh data" access setting: sign in, a plan, or nothing at all. *@
+                if (refreshGate is Kingshot_Utils.Access.FeatureGate.NeedsSignIn)
+                {
+                    <a class="btn btn-outline-primary btn-sm data-status-refresh" data-refresh-signin href="/signin?returnUrl=@Uri.EscapeDataString(returnUrl)">@L["Data.RefreshSignIn"]</a>
+                }
+                else if (refreshGate is Kingshot_Utils.Access.FeatureGate.NeedsPlan needsPlan)
+                {
+                    <a class="btn btn-outline-primary btn-sm data-status-refresh" data-refresh-plan href="/plans" dir="auto">@string.Format(L["FeatureGate.Plan"].Value, needsPlan.PlanName)</a>
+                }
             }
             else
             {
