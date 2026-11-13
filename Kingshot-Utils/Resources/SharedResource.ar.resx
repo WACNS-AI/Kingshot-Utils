@@ -777,4 +777,25 @@
   <data name="Feature.kvk.matchups.Description" xml:space="preserve"><value>صفحات المواجهات في أحداث مملكة ضد مملكة.</value></data>
   <data name="Feature.data.refresh.Name" xml:space="preserve"><value>تحديث البيانات</value></data>
   <data name="Feature.data.refresh.Description" xml:space="preserve"><value>زر التحديث الذي يجلب بيانات جديدة من المصدر.</value></data>
+  <data name="Admin.Tab.Audit" xml:space="preserve"><value>سجل التدقيق</value></data>
+  <data name="Admin.Audit.Title" xml:space="preserve"><value>سجل التدقيق</value></data>
+  <data name="Admin.Audit.Heading" xml:space="preserve"><value>سجل التدقيق</value></data>
+  <data name="Admin.Audit.Help" xml:space="preserve"><value>كل إجراء إداري وكل تسجيل دخول: من قام به، ومن أي عنوان IP، وما الذي أُرسل (مع إخفاء كلمات المرور والمفاتيح)، وكيف انتهى.</value></data>
+  <data name="Admin.Audit.Action" xml:space="preserve"><value>الإجراء</value></data>
+  <data name="Admin.Audit.Actor" xml:space="preserve"><value>من</value></data>
+  <data name="Admin.Audit.Outcome" xml:space="preserve"><value>النتيجة</value></data>
+  <data name="Admin.Audit.Details" xml:space="preserve"><value>التفاصيل</value></data>
+  <data name="Admin.Audit.Nobody" xml:space="preserve"><value>غير مسجّل الدخول</value></data>
+  <data name="Admin.Audit.Empty" xml:space="preserve"><value>لا يوجد ما سُجّل لهذه المرشّحات.</value></data>
+  <data name="Admin.Audit.RetentionRange" xml:space="preserve"><value>أدخل عدد أيام من 0 إلى 3650.</value></data>
+  <data name="Admin.Log.Ip" xml:space="preserve"><value>عنوان IP</value></data>
+  <data name="Admin.Log.From" xml:space="preserve"><value>من تاريخ</value></data>
+  <data name="Admin.Log.To" xml:space="preserve"><value>إلى تاريخ</value></data>
+  <data name="Admin.Log.Filter" xml:space="preserve"><value>تصفية</value></data>
+  <data name="Admin.Log.Clear" xml:space="preserve"><value>مسح</value></data>
+  <data name="Admin.Log.Total" xml:space="preserve"><value>{0} إدخال</value></data>
+  <data name="Admin.Log.Time" xml:space="preserve"><value>الوقت</value></data>
+  <data name="Admin.Log.Retention" xml:space="preserve"><value>مدة الاحتفاظ</value></data>
+  <data name="Admin.Log.RetentionDays" xml:space="preserve"><value>الاحتفاظ بالإدخالات لمدة (أيام)</value></data>
+  <data name="Admin.Log.RetentionHelp" xml:space="preserve"><value>0 يعني الاحتفاظ بها إلى الأبد. تُحذف الإدخالات الأقدم مرة كل ساعة تقريبًا.</value></data>
 </root>

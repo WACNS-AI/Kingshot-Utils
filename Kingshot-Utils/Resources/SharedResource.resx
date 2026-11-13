@@ -777,4 +777,25 @@
   <data name="Feature.kvk.matchups.Description" xml:space="preserve"><value>The matchup pages for Kingdom vs Kingdom events.</value></data>
   <data name="Feature.data.refresh.Name" xml:space="preserve"><value>Refresh data</value></data>
   <data name="Feature.data.refresh.Description" xml:space="preserve"><value>The Refresh button that fetches fresh data from the source.</value></data>
+  <data name="Admin.Tab.Audit" xml:space="preserve"><value>Audit log</value></data>
+  <data name="Admin.Audit.Title" xml:space="preserve"><value>Audit log</value></data>
+  <data name="Admin.Audit.Heading" xml:space="preserve"><value>Audit log</value></data>
+  <data name="Admin.Audit.Help" xml:space="preserve"><value>Every admin action and sign-in: who did it, from which IP, what was sent (passwords and keys hidden) and how it ended.</value></data>
+  <data name="Admin.Audit.Action" xml:space="preserve"><value>Action</value></data>
+  <data name="Admin.Audit.Actor" xml:space="preserve"><value>Who</value></data>
+  <data name="Admin.Audit.Outcome" xml:space="preserve"><value>Outcome</value></data>
+  <data name="Admin.Audit.Details" xml:space="preserve"><value>Details</value></data>
+  <data name="Admin.Audit.Nobody" xml:space="preserve"><value>Not signed in</value></data>
+  <data name="Admin.Audit.Empty" xml:space="preserve"><value>Nothing recorded for these filters.</value></data>
+  <data name="Admin.Audit.RetentionRange" xml:space="preserve"><value>Enter a number of days from 0 to 3650.</value></data>
+  <data name="Admin.Log.Ip" xml:space="preserve"><value>IP address</value></data>
+  <data name="Admin.Log.From" xml:space="preserve"><value>From</value></data>
+  <data name="Admin.Log.To" xml:space="preserve"><value>To</value></data>
+  <data name="Admin.Log.Filter" xml:space="preserve"><value>Filter</value></data>
+  <data name="Admin.Log.Clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="Admin.Log.Total" xml:space="preserve"><value>{0} entries</value></data>
+  <data name="Admin.Log.Time" xml:space="preserve"><value>Time</value></data>
+  <data name="Admin.Log.Retention" xml:space="preserve"><value>Retention</value></data>
+  <data name="Admin.Log.RetentionDays" xml:space="preserve"><value>Keep entries for (days)</value></data>
+  <data name="Admin.Log.RetentionHelp" xml:space="preserve"><value>0 keeps entries forever. Older entries are deleted about once an hour.</value></data>
 </root>

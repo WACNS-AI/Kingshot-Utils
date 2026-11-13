@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Kingshot_Utils.Accounts;
 using Kingshot_Utils.Admin;
+using Kingshot_Utils.Audit;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Features.Admin;
 using Kingshot_Utils.Features.Input;
@@ -210,6 +211,7 @@ public sealed class AdminController(
 
     [HttpPost("login")]
     [AllowAnonymous]
+    [Audit("auth.admin.login")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Login([FromForm] string? password, [FromForm] string? returnUrl, CancellationToken ct)
     {
@@ -221,6 +223,7 @@ public sealed class AdminController(
         var key = ClientKey;
         if (throttle.IsLockedOut(key))
         {
+            AuditLog.Annotate(HttpContext, outcome: "locked-out");
             return View(await BuildAsync(returnUrl, LoginOutcome.LockedOut, ct));
         }
 
@@ -228,6 +231,7 @@ public sealed class AdminController(
         {
             throttle.RecordFailure(key);
             var outcome = throttle.IsLockedOut(key) ? LoginOutcome.LockedOut : LoginOutcome.WrongPassword;
+            AuditLog.Annotate(HttpContext, outcome: outcome == LoginOutcome.LockedOut ? "locked-out" : "wrong-password");
             return View(await BuildAsync(returnUrl, outcome, ct));
         }
 
@@ -251,6 +255,7 @@ public sealed class AdminController(
 
     [HttpPost("claim")]
     [AllowAnonymous]
+    [Audit("auth.owner.claim")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Claim([FromForm] string? password, CancellationToken ct)
     {
@@ -263,6 +268,7 @@ public sealed class AdminController(
         var key = ClientKey;
         if (throttle.IsLockedOut(key))
         {
+            AuditLog.Annotate(HttpContext, outcome: "locked-out");
             return View(await BuildAsync(null, LoginOutcome.LockedOut, ct));
         }
 
@@ -270,6 +276,7 @@ public sealed class AdminController(
         {
             throttle.RecordFailure(key);
             var outcome = throttle.IsLockedOut(key) ? LoginOutcome.LockedOut : LoginOutcome.WrongPassword;
+            AuditLog.Annotate(HttpContext, outcome: outcome == LoginOutcome.LockedOut ? "locked-out" : "wrong-password");
             return View(await BuildAsync(null, outcome, ct));
         }
 

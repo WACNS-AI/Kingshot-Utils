@@ -1,5 +1,6 @@
 using System.Globalization;
 using Kingshot_Utils.Accounts;
+using Kingshot_Utils.Audit;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -40,6 +41,7 @@ public sealed class AccountController(AccountService accounts, AuthProviderStore
     }
 
     [HttpGet("signin/callback")]
+    [Audit("auth.signin")]
     public async Task<IActionResult> Callback(CancellationToken ct)
     {
         var external = await HttpContext.AuthenticateAsync(AuthSchemes.External);
@@ -75,6 +77,7 @@ public sealed class AccountController(AccountService accounts, AuthProviderStore
         };
         if (user is null) return SignInFailed("banned");
 
+        AuditLog.Annotate(HttpContext, outcome: outcome is SignInOutcome.Created ? "created" : "ok", actorUserId: user.Id, actorName: user.DisplayName, target: $"provider={provider}");
         await UserSignIn.SignInAsync(HttpContext, user, time);
         return LocalRedirect(returnUrl);
     }
@@ -101,6 +104,7 @@ public sealed class AccountController(AccountService accounts, AuthProviderStore
     }
 
     [HttpPost("signout")]
+    [Audit("auth.signout")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SignOutUser()
     {
@@ -129,6 +133,7 @@ public sealed class AccountController(AccountService accounts, AuthProviderStore
     }
 
     [HttpPost("account/link/{provider}")]
+    [Audit("account.link")]
     [Authorize(AuthenticationSchemes = AuthSchemes.User)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Link(string provider, CancellationToken ct)
@@ -143,6 +148,7 @@ public sealed class AccountController(AccountService accounts, AuthProviderStore
     }
 
     [HttpPost("account/unlink/{provider}")]
+    [Audit("account.unlink")]
     [Authorize(AuthenticationSchemes = AuthSchemes.User)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Unlink(string provider, CancellationToken ct)
@@ -157,6 +163,7 @@ public sealed class AccountController(AccountService accounts, AuthProviderStore
     }
 
     [HttpPost("account/primary-email/{provider}")]
+    [Audit("account.primary-email")]
     [Authorize(AuthenticationSchemes = AuthSchemes.User)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> PrimaryEmail(string provider, CancellationToken ct)
@@ -166,6 +173,7 @@ public sealed class AccountController(AccountService accounts, AuthProviderStore
     }
 
     [HttpPost("account/delete")]
+    [Audit("account.delete")]
     [Authorize(AuthenticationSchemes = AuthSchemes.User)]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(CancellationToken ct)
