@@ -708,6 +708,8 @@
   <data name="Admin.Data.SearchGo" xml:space="preserve"><value>Search</value></data>
   <data name="Admin.Data.Empty" xml:space="preserve"><value>No stored copies match.</value></data>
   <data name="Admin.Data.Fetched" xml:space="preserve"><value>Fetched</value></data>
+  <data name="Admin.Data.RefreshedBy" xml:space="preserve"><value>Refreshed by</value></data>
+  <data name="Admin.Data.Automatic" xml:space="preserve"><value>Automatic</value></data>
   <data name="Admin.Data.Refresh" xml:space="preserve"><value>Refresh</value></data>
   <data name="Admin.Data.Delete" xml:space="preserve"><value>Delete</value></data>
   <data name="Admin.Data.Limited" xml:space="preserve"><value>Showing the newest {0}. Narrow the prefix to see others.</value></data>

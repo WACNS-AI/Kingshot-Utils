@@ -708,6 +708,8 @@
   <data name="Admin.Data.SearchGo" xml:space="preserve"><value>بحث</value></data>
   <data name="Admin.Data.Empty" xml:space="preserve"><value>لا توجد نسخ مخزّنة مطابقة.</value></data>
   <data name="Admin.Data.Fetched" xml:space="preserve"><value>جُلبت</value></data>
+  <data name="Admin.Data.RefreshedBy" xml:space="preserve"><value>حدّثها</value></data>
+  <data name="Admin.Data.Automatic" xml:space="preserve"><value>تلقائي</value></data>
   <data name="Admin.Data.Refresh" xml:space="preserve"><value>تحديث</value></data>
   <data name="Admin.Data.Delete" xml:space="preserve"><value>حذف</value></data>
   <data name="Admin.Data.Limited" xml:space="preserve"><value>عرض أحدث {0}. ضيّق بداية المفتاح لرؤية البقية.</value></data>

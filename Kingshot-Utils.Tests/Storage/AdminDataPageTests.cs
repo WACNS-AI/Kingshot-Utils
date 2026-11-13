@@ -91,6 +91,25 @@ public class AdminDataPageTests
     }
 
     [Fact]
+    public async Task Shows_who_refreshed_each_copy()
+    {
+        using var e = new Env();
+        var user = await UserSession.SignedInAsync(e.Site, SignInFlowTests.Id("Google", "refresher", name: "Rhea Refresher"));
+        await e.Store.SaveAsync(new StoredCopy("kingdom:7", "{}", MightPulseStatus.Ok, Start, 0, null, user.UserId));
+        await e.Seed("kingdom:8", TimeSpan.Zero);
+        var owner = await AdminSession.SignedInAsync(e.Site);
+
+        var html = await Body(await owner.GetAsync("/admin/data"));
+
+        var by = System.Text.RegularExpressions.Regex.Matches(html, "<li class=\"admin-key\" data-resource-key=\"([^\"]+)\">.*?data-refreshed-by>(.*?)</p>",
+            System.Text.RegularExpressions.RegexOptions.Singleline).ToDictionary(m => m.Groups[1].Value, m => m.Groups[2].Value);
+        Assert.Contains("Rhea Refresher", by["kingdom:7"]);
+        Assert.Contains("/admin/users?q=Rhea%20Refresher", by["kingdom:7"]);
+        Assert.Contains("Automatic", by["kingdom:8"]);
+        Assert.DoesNotContain("Rhea", by["kingdom:8"]);
+    }
+
+    [Fact]
     public async Task Search_by_prefix()
     {
         using var e = new Env();

@@ -1,4 +1,5 @@
 using Kingshot_Utils.Admin;
+using Kingshot_Utils.Data;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Storage;
 using Kingshot_Utils.Settings;
@@ -14,7 +15,8 @@ public sealed class AdminDataController(
     StoredResourceStore store,
     RefreshService refresh,
     MightPulseCache cache,
-    ISiteSettingsService settings) : Controller
+    ISiteSettingsService settings,
+    IMySqlDb db) : Controller
 {
     public const int ResultLimit = 100;
     public const string DeleteAllWord = "DELETE";
@@ -36,15 +38,31 @@ public sealed class AdminDataController(
             for (var i = 0; i < Math.Min(keys.Count, outcomes.Count); i++) home.Add((keys[i], outcomes[i]));
         }
 
+        var copies = await store.SearchAsync(q, ResultLimit, ct);
+        var userIds = copies.Where(c => c.RefreshedByUserId is not null).Select(c => c.RefreshedByUserId!.Value).Distinct().ToList();
+        var users = new Dictionary<long, string>();
+        if (userIds.Count > 0)
+        {
+            foreach (var u in await db.QueryAsync<UserName>("SELECT id AS Id, display_name AS DisplayName FROM users WHERE id IN @userIds", new { userIds }, ct: ct))
+                users[u.Id] = u.DisplayName;
+        }
+
         return View(new AdminDataPageModel(
             await store.StatsAsync(ct),
             await store.KindCountsAsync(ct),
-            await store.SearchAsync(q, ResultLimit, ct),
+            copies,
             q,
             DoneCodes.FirstOrDefault(c => string.Equals(c, done, StringComparison.Ordinal)),
             string.Equals(error, "confirm", StringComparison.Ordinal) ? "confirm" : null,
             home,
-            s.HomeKingdomId is not null));
+            s.HomeKingdomId is not null,
+            users));
+    }
+
+    private sealed class UserName
+    {
+        public long Id { get; set; }
+        public string DisplayName { get; set; } = "";
     }
 
     [HttpPost("refresh")]
@@ -111,4 +129,5 @@ public sealed record AdminDataPageModel(
     string? Done,
     string? Error,
     IReadOnlyList<(string Key, string Outcome)> HomeResults,
-    bool HasHome);
+    bool HasHome,
+    IReadOnlyDictionary<long, string> Users);

@@ -116,6 +116,18 @@
                         <time datetime="@Iso(c.FetchedUtc)" data-local="both">@Plain(c.FetchedUtc)</time>
                         · @((c.Json.Length / 1024.0).ToString("0.#", CultureInfo.InvariantCulture)) KB
                     </p>
+                    <p class="meta" data-refreshed-by>
+                        @L["Admin.Data.RefreshedBy"]
+                        @if (c.RefreshedByUserId is { } uid)
+                        {
+                            var name = Model.Users.TryGetValue(uid, out var n) ? n : "#" + uid.ToString(CultureInfo.InvariantCulture);
+                            <a href="/admin/users?q=@Uri.EscapeDataString(Model.Users.ContainsKey(uid) ? name : uid.ToString(CultureInfo.InvariantCulture))" dir="auto">@name</a>
+                        }
+                        else
+                        {
+                            <span>@L["Admin.Data.Automatic"]</span>
+                        }
+                    </p>
                     <div class="admin-key-actions">
                         <form method="post" action="/admin/data/refresh">
                             @Html.AntiForgeryToken()
