@@ -528,4 +528,139 @@
   <data name="Account.Error.linkdenied" xml:space="preserve"><value>Linking was cancelled. Your account has not changed.</value></data>
   <data name="Account.Error.linkfailed" xml:space="preserve"><value>We could not finish linking that login. Please try again.</value></data>
   <data name="Account.Error.owner" xml:space="preserve"><value>The owner account cannot be deleted. Transfer ownership to another account first.</value></data>
+  <data name="Nav.Plans" xml:space="preserve"><value>Plans</value></data>
+  <data name="Footer.Privacy" xml:space="preserve"><value>Privacy</value></data>
+  <data name="Admin.Tab.Users" xml:space="preserve"><value>Users</value></data>
+  <data name="Admin.Tab.Plans" xml:space="preserve"><value>Plans</value></data>
+  <data name="Account.Done.transferred" xml:space="preserve"><value>Ownership was moved. Your account is now a regular account.</value></data>
+  <data name="Account.Plan.Title" xml:space="preserve"><value>Your plan</value></data>
+  <data name="Account.Plan.Until" xml:space="preserve"><value>Active until</value></data>
+  <data name="Account.Plan.Default" xml:space="preserve"><value>Included with every account</value></data>
+  <data name="Account.Plan.NoEnd" xml:space="preserve"><value>No end date</value></data>
+  <data name="Account.Plan.SeeAll" xml:space="preserve"><value>Compare plans</value></data>
+  <data name="Admin.Users.Title" xml:space="preserve"><value>Users</value></data>
+  <data name="Admin.Users.ListTitle" xml:space="preserve"><value>Accounts</value></data>
+  <data name="Admin.Users.Help" xml:space="preserve"><value>Search by display name or email. Emails are private and shown only here.</value></data>
+  <data name="Admin.Users.Search" xml:space="preserve"><value>Search users</value></data>
+  <data name="Admin.Users.SearchHint" xml:space="preserve"><value>Name or email</value></data>
+  <data name="Admin.Users.SearchButton" xml:space="preserve"><value>Search</value></data>
+  <data name="Admin.Users.Count" xml:space="preserve"><value>{0} accounts</value></data>
+  <data name="Admin.Users.Empty" xml:space="preserve"><value>No accounts match.</value></data>
+  <data name="Admin.Users.Owner" xml:space="preserve"><value>Owner</value></data>
+  <data name="Admin.Users.Banned" xml:space="preserve"><value>Banned</value></data>
+  <data name="Admin.Users.Providers" xml:space="preserve"><value>Sign-in</value></data>
+  <data name="Admin.Users.Plan" xml:space="preserve"><value>Plan</value></data>
+  <data name="Admin.Users.PlanDefault" xml:space="preserve"><value>Default plan</value></data>
+  <data name="Admin.Users.PlanUntil" xml:space="preserve"><value>until</value></data>
+  <data name="Admin.Users.LastSeen" xml:space="preserve"><value>Last seen</value></data>
+  <data name="Admin.Users.Never" xml:space="preserve"><value>Never</value></data>
+  <data name="Admin.Users.Ban" xml:space="preserve"><value>Ban</value></data>
+  <data name="Admin.Users.Unban" xml:space="preserve"><value>Unban</value></data>
+  <data name="Admin.Users.PlanSummary" xml:space="preserve"><value>Plan</value></data>
+  <data name="Admin.Users.PlanLabel" xml:space="preserve"><value>Plan to assign</value></data>
+  <data name="Admin.Users.EndDate" xml:space="preserve"><value>Last day (UTC)</value></data>
+  <data name="Admin.Users.EndDateHelp" xml:space="preserve"><value>Leave empty for no end date. The plan ends when this day is over.</value></data>
+  <data name="Admin.Users.Note" xml:space="preserve"><value>Note (optional)</value></data>
+  <data name="Admin.Users.PlanAssign" xml:space="preserve"><value>Assign plan</value></data>
+  <data name="Admin.Users.PlanEnd" xml:space="preserve"><value>End plan now</value></data>
+  <data name="Admin.Users.MakeOwner" xml:space="preserve"><value>Make owner</value></data>
+  <data name="Admin.Users.MakeOwnerHelpOwner" xml:space="preserve"><value>You will become a regular account and this account becomes the owner.</value></data>
+  <data name="Admin.Users.MakeOwnerHelpBreakGlass" xml:space="preserve"><value>This account becomes the owner. The current owner account, if any, becomes a regular account.</value></data>
+  <data name="Admin.Users.MakeOwnerConfirm" xml:space="preserve"><value>Type this account's display name or {0} to confirm</value></data>
+  <data name="Admin.Users.MakeOwnerButton" xml:space="preserve"><value>Move ownership</value></data>
+  <data name="Admin.Users.Delete" xml:space="preserve"><value>Delete account</value></data>
+  <data name="Admin.Users.DeleteWarning" xml:space="preserve"><value>This permanently removes the account and its linked logins. It cannot be undone.</value></data>
+  <data name="Admin.Users.DeleteButton" xml:space="preserve"><value>Delete permanently</value></data>
+  <data name="Admin.Users.Pages" xml:space="preserve"><value>Pages</value></data>
+  <data name="Admin.Users.Prev" xml:space="preserve"><value>Previous</value></data>
+  <data name="Admin.Users.Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Admin.Users.PageOf" xml:space="preserve"><value>Page {0} of {1}</value></data>
+  <data name="Admin.Users.Done.banned" xml:space="preserve"><value>Account banned.</value></data>
+  <data name="Admin.Users.Done.unbanned" xml:space="preserve"><value>Account unbanned.</value></data>
+  <data name="Admin.Users.Done.planned" xml:space="preserve"><value>Plan assigned.</value></data>
+  <data name="Admin.Users.Done.planended" xml:space="preserve"><value>Plan ended. The account is back on the default plan.</value></data>
+  <data name="Admin.Users.Done.deleted" xml:space="preserve"><value>Account deleted.</value></data>
+  <data name="Admin.Users.Done.owner" xml:space="preserve"><value>Ownership moved.</value></data>
+  <data name="Admin.Users.Error.owner" xml:space="preserve"><value>The owner account cannot be banned. Move ownership to another account first.</value></data>
+  <data name="Admin.Users.Error.deleteowner" xml:space="preserve"><value>The owner account cannot be deleted. Move ownership to another account first.</value></data>
+  <data name="Admin.Users.Error.missing" xml:space="preserve"><value>That account no longer exists.</value></data>
+  <data name="Admin.Users.Error.date" xml:space="preserve"><value>Pick a last day that is today or later.</value></data>
+  <data name="Admin.Users.Error.plan" xml:space="preserve"><value>That plan does not exist.</value></data>
+  <data name="Admin.Users.Error.note" xml:space="preserve"><value>The note is too long.</value></data>
+  <data name="Admin.Users.Error.confirm" xml:space="preserve"><value>Confirmation did not match. Nothing changed.</value></data>
+  <data name="Admin.Users.Error.transfer" xml:space="preserve"><value>Ownership could not be moved. The account may be banned, deleted or already the owner.</value></data>
+  <data name="Admin.Plans.Title" xml:space="preserve"><value>Plans</value></data>
+  <data name="Admin.Plans.ListTitle" xml:space="preserve"><value>Plans</value></data>
+  <data name="Admin.Plans.Help" xml:space="preserve"><value>Accounts without an assigned plan use the default plan. Limits are stored now and enforced when refreshing arrives.</value></data>
+  <data name="Admin.Plans.Default" xml:space="preserve"><value>Default</value></data>
+  <data name="Admin.Plans.Shown" xml:space="preserve"><value>Shown</value></data>
+  <data name="Admin.Plans.Hidden" xml:space="preserve"><value>Hidden</value></data>
+  <data name="Admin.Plans.Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Admin.Plans.Price" xml:space="preserve"><value>Price text</value></data>
+  <data name="Admin.Plans.PriceHelp" xml:space="preserve"><value>Shown as written, for example $2 / month. Leave empty to show Free.</value></data>
+  <data name="Admin.Plans.MinAge" xml:space="preserve"><value>Minutes before the same data can be refreshed again (0-1440)</value></data>
+  <data name="Admin.Plans.PerHour" xml:space="preserve"><value>Refreshes per hour (1-10,000)</value></data>
+  <data name="Admin.Plans.Rank" xml:space="preserve"><value>Rank</value></data>
+  <data name="Admin.Plans.RankHelp" xml:space="preserve"><value>Plans are listed from the lowest rank to the highest.</value></data>
+  <data name="Admin.Plans.ShowOnPage" xml:space="preserve"><value>Show on the public Plans page</value></data>
+  <data name="Admin.Plans.MakeDefault" xml:space="preserve"><value>Default plan for everyone without an assignment</value></data>
+  <data name="Admin.Plans.Save" xml:space="preserve"><value>Save plan</value></data>
+  <data name="Admin.Plans.Delete" xml:space="preserve"><value>Delete plan</value></data>
+  <data name="Admin.Plans.AddTitle" xml:space="preserve"><value>Add a plan</value></data>
+  <data name="Admin.Plans.Key" xml:space="preserve"><value>Key</value></data>
+  <data name="Admin.Plans.KeyHelp" xml:space="preserve"><value>Lowercase letters, digits, - and _. It cannot be changed later.</value></data>
+  <data name="Admin.Plans.Add" xml:space="preserve"><value>Add plan</value></data>
+  <data name="Admin.Plans.Done.saved" xml:space="preserve"><value>Plan saved.</value></data>
+  <data name="Admin.Plans.Done.added" xml:space="preserve"><value>Plan added.</value></data>
+  <data name="Admin.Plans.Done.deleted" xml:space="preserve"><value>Plan deleted.</value></data>
+  <data name="Admin.Plans.Error.Key" xml:space="preserve"><value>The key must be 2-30 characters: lowercase letters, digits, - or _.</value></data>
+  <data name="Admin.Plans.Error.KeyTaken" xml:space="preserve"><value>Another plan already uses that key.</value></data>
+  <data name="Admin.Plans.Error.Name" xml:space="preserve"><value>Enter a name of up to 60 characters.</value></data>
+  <data name="Admin.Plans.Error.Price" xml:space="preserve"><value>The price text can be at most 40 characters.</value></data>
+  <data name="Admin.Plans.Error.MinAge" xml:space="preserve"><value>Minutes before a refresh must be between 0 and 1440.</value></data>
+  <data name="Admin.Plans.Error.PerHour" xml:space="preserve"><value>Refreshes per hour must be between 1 and 10,000.</value></data>
+  <data name="Admin.Plans.Error.PlanMissing" xml:space="preserve"><value>That plan no longer exists.</value></data>
+  <data name="Admin.Plans.Error.InUse" xml:space="preserve"><value>The default plan, or a plan that accounts are using right now, cannot be deleted.</value></data>
+  <data name="Plans.Title" xml:space="preserve"><value>Plans</value></data>
+  <data name="Plans.Intro" xml:space="preserve"><value>Everything on Kingshot Utils is free to read. Plans decide how often you can refresh player data from the source.</value></data>
+  <data name="Plans.Free" xml:space="preserve"><value>Free</value></data>
+  <data name="Plans.RefreshWait" xml:space="preserve"><value>Wait between refreshes of the same data</value></data>
+  <data name="Plans.RefreshAllowance" xml:space="preserve"><value>Refreshes allowed</value></data>
+  <data name="Plans.Minutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="Plans.PerHour" xml:space="preserve"><value>{0} per hour</value></data>
+  <data name="Plans.Current" xml:space="preserve"><value>Your current plan</value></data>
+  <data name="Plans.ComingSoon" xml:space="preserve"><value>Coming soon</value></data>
+  <data name="Plans.Note" xml:space="preserve"><value>Paid plans are not open yet. Nothing is charged.</value></data>
+  <data name="Privacy.Title" xml:space="preserve"><value>Privacy</value></data>
+  <data name="Privacy.Intro" xml:space="preserve"><value>Kingshot Utils is an unofficial fan tool. You can read everything without an account. If you sign in, this is what we keep.</value></data>
+  <data name="Privacy.Stored.Title" xml:space="preserve"><value>What we store</value></data>
+  <data name="Privacy.Stored.Lead" xml:space="preserve"><value>When you sign in with Google, Discord or Facebook, we store:</value></data>
+  <data name="Privacy.Stored.Name" xml:space="preserve"><value>your display name, as the provider gives it</value></data>
+  <data name="Privacy.Stored.Avatar" xml:space="preserve"><value>the web address of your profile picture (we do not copy the picture)</value></data>
+  <data name="Privacy.Stored.Email" xml:space="preserve"><value>your email address, only if the provider shares one, and whether the provider says it is verified</value></data>
+  <data name="Privacy.Stored.ProviderId" xml:space="preserve"><value>the provider name and your ID at that provider</value></data>
+  <data name="Privacy.Stored.Times" xml:space="preserve"><value>when the account was created and when you were last seen</value></data>
+  <data name="Privacy.Stored.Refreshes" xml:space="preserve"><value>your refresh history: which data you asked to refresh, and when</value></data>
+  <data name="Privacy.NotStored.Title" xml:space="preserve"><value>What we do not store</value></data>
+  <data name="Privacy.NotStored.Body" xml:space="preserve"><value>We never see or keep your provider password. We do not sell or share your data, and we show no ads.</value></data>
+  <data name="Privacy.Use.Title" xml:space="preserve"><value>How we use it</value></data>
+  <data name="Privacy.Use.Body" xml:space="preserve"><value>To keep you signed in, show your name on your account page, apply your plan, and limit how often data is refreshed. Your email is visible only to the site owner, for support and account management.</value></data>
+  <data name="Privacy.Cookies.Title" xml:space="preserve"><value>Cookies</value></data>
+  <data name="Privacy.Cookies.Body" xml:space="preserve"><value>We use a sign-in cookie, a short-lived cookie while you sign in with a provider, and a language cookie. No tracking or advertising cookies.</value></data>
+  <data name="Privacy.Delete.Title" xml:space="preserve"><value>Deleting your data</value></data>
+  <data name="Privacy.Delete.Body" xml:space="preserve"><value>You can delete your account yourself at any time. It removes everything above that is tied to you.</value></data>
+  <data name="Privacy.Delete.Link" xml:space="preserve"><value>How to delete your data</value></data>
+  <data name="DeleteData.Title" xml:space="preserve"><value>Delete your data</value></data>
+  <data name="DeleteData.Intro" xml:space="preserve"><value>You can delete your account and the data tied to it yourself, immediately, without asking anyone.</value></data>
+  <data name="DeleteData.Steps.Title" xml:space="preserve"><value>Steps</value></data>
+  <data name="DeleteData.Step1" xml:space="preserve"><value>Sign in with the same provider you used before.</value></data>
+  <data name="DeleteData.Step2" xml:space="preserve"><value>Open your account page and find Delete my account.</value></data>
+  <data name="DeleteData.Step3" xml:space="preserve"><value>Open it and press Delete my account permanently.</value></data>
+  <data name="DeleteData.SignInLink" xml:space="preserve"><value>Sign in to delete my account</value></data>
+  <data name="DeleteData.AccountLink" xml:space="preserve"><value>Go to my account</value></data>
+  <data name="DeleteData.Removed.Title" xml:space="preserve"><value>What is removed</value></data>
+  <data name="DeleteData.Removed.Body" xml:space="preserve"><value>Your display name, avatar address, email, provider IDs, plan and linked logins are deleted. Past refreshes stay only as anonymous counts, with no link back to you.</value></data>
+  <data name="DeleteData.Provider.Title" xml:space="preserve"><value>At the provider</value></data>
+  <data name="DeleteData.Provider.Body" xml:space="preserve"><value>Deleting here does not touch your Google, Discord or Facebook account. To stop this site from using your login, you can also remove Kingshot Utils from the connected apps in that provider's settings.</value></data>
+  <data name="DeleteData.BackToPrivacy" xml:space="preserve"><value>Back to Privacy</value></data>
 </root>

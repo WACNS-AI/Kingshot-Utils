@@ -528,4 +528,139 @@
   <data name="Account.Error.linkdenied" xml:space="preserve"><value>أُلغي الربط ولم يتغير حسابك.</value></data>
   <data name="Account.Error.linkfailed" xml:space="preserve"><value>تعذّر إكمال ربط طريقة الدخول هذه. يُرجى المحاولة مرة أخرى.</value></data>
   <data name="Account.Error.owner" xml:space="preserve"><value>لا يمكن حذف حساب المالك. انقل الملكية إلى حساب آخر أولًا.</value></data>
+  <data name="Nav.Plans" xml:space="preserve"><value>الخطط</value></data>
+  <data name="Footer.Privacy" xml:space="preserve"><value>الخصوصية</value></data>
+  <data name="Admin.Tab.Users" xml:space="preserve"><value>المستخدمون</value></data>
+  <data name="Admin.Tab.Plans" xml:space="preserve"><value>الخطط</value></data>
+  <data name="Account.Done.transferred" xml:space="preserve"><value>نُقلت الملكية. أصبح حسابك حسابًا عاديًا.</value></data>
+  <data name="Account.Plan.Title" xml:space="preserve"><value>خطتك</value></data>
+  <data name="Account.Plan.Until" xml:space="preserve"><value>سارية حتى</value></data>
+  <data name="Account.Plan.Default" xml:space="preserve"><value>مشمولة مع كل حساب</value></data>
+  <data name="Account.Plan.NoEnd" xml:space="preserve"><value>بلا تاريخ انتهاء</value></data>
+  <data name="Account.Plan.SeeAll" xml:space="preserve"><value>قارن الخطط</value></data>
+  <data name="Admin.Users.Title" xml:space="preserve"><value>المستخدمون</value></data>
+  <data name="Admin.Users.ListTitle" xml:space="preserve"><value>الحسابات</value></data>
+  <data name="Admin.Users.Help" xml:space="preserve"><value>ابحث بالاسم الظاهر أو البريد. البريد خاص ويظهر هنا فقط.</value></data>
+  <data name="Admin.Users.Search" xml:space="preserve"><value>ابحث عن مستخدمين</value></data>
+  <data name="Admin.Users.SearchHint" xml:space="preserve"><value>الاسم أو البريد</value></data>
+  <data name="Admin.Users.SearchButton" xml:space="preserve"><value>بحث</value></data>
+  <data name="Admin.Users.Count" xml:space="preserve"><value>{0} حسابًا</value></data>
+  <data name="Admin.Users.Empty" xml:space="preserve"><value>لا توجد حسابات مطابقة.</value></data>
+  <data name="Admin.Users.Owner" xml:space="preserve"><value>المالك</value></data>
+  <data name="Admin.Users.Banned" xml:space="preserve"><value>محظور</value></data>
+  <data name="Admin.Users.Providers" xml:space="preserve"><value>تسجيل الدخول</value></data>
+  <data name="Admin.Users.Plan" xml:space="preserve"><value>الخطة</value></data>
+  <data name="Admin.Users.PlanDefault" xml:space="preserve"><value>الخطة الافتراضية</value></data>
+  <data name="Admin.Users.PlanUntil" xml:space="preserve"><value>حتى</value></data>
+  <data name="Admin.Users.LastSeen" xml:space="preserve"><value>آخر ظهور</value></data>
+  <data name="Admin.Users.Never" xml:space="preserve"><value>أبدًا</value></data>
+  <data name="Admin.Users.Ban" xml:space="preserve"><value>حظر</value></data>
+  <data name="Admin.Users.Unban" xml:space="preserve"><value>رفع الحظر</value></data>
+  <data name="Admin.Users.PlanSummary" xml:space="preserve"><value>الخطة</value></data>
+  <data name="Admin.Users.PlanLabel" xml:space="preserve"><value>الخطة المراد منحها</value></data>
+  <data name="Admin.Users.EndDate" xml:space="preserve"><value>آخر يوم (بتوقيت UTC)</value></data>
+  <data name="Admin.Users.EndDateHelp" xml:space="preserve"><value>اتركه فارغًا لعدم تحديد نهاية. تنتهي الخطة بانقضاء هذا اليوم.</value></data>
+  <data name="Admin.Users.Note" xml:space="preserve"><value>ملاحظة (اختياري)</value></data>
+  <data name="Admin.Users.PlanAssign" xml:space="preserve"><value>منح الخطة</value></data>
+  <data name="Admin.Users.PlanEnd" xml:space="preserve"><value>إنهاء الخطة الآن</value></data>
+  <data name="Admin.Users.MakeOwner" xml:space="preserve"><value>نقل الملكية</value></data>
+  <data name="Admin.Users.MakeOwnerHelpOwner" xml:space="preserve"><value>ستصبح حسابًا عاديًا ويصبح هذا الحساب المالك.</value></data>
+  <data name="Admin.Users.MakeOwnerHelpBreakGlass" xml:space="preserve"><value>يصبح هذا الحساب المالك، ويعود المالك الحالي إن وُجد حسابًا عاديًا.</value></data>
+  <data name="Admin.Users.MakeOwnerConfirm" xml:space="preserve"><value>اكتب الاسم الظاهر لهذا الحساب أو {0} للتأكيد</value></data>
+  <data name="Admin.Users.MakeOwnerButton" xml:space="preserve"><value>نقل الملكية</value></data>
+  <data name="Admin.Users.Delete" xml:space="preserve"><value>حذف الحساب</value></data>
+  <data name="Admin.Users.DeleteWarning" xml:space="preserve"><value>يحذف الحساب وطرق الدخول المرتبطة به نهائيًا. لا يمكن التراجع.</value></data>
+  <data name="Admin.Users.DeleteButton" xml:space="preserve"><value>حذف نهائيًا</value></data>
+  <data name="Admin.Users.Pages" xml:space="preserve"><value>الصفحات</value></data>
+  <data name="Admin.Users.Prev" xml:space="preserve"><value>السابق</value></data>
+  <data name="Admin.Users.Next" xml:space="preserve"><value>التالي</value></data>
+  <data name="Admin.Users.PageOf" xml:space="preserve"><value>صفحة {0} من {1}</value></data>
+  <data name="Admin.Users.Done.banned" xml:space="preserve"><value>حُظر الحساب.</value></data>
+  <data name="Admin.Users.Done.unbanned" xml:space="preserve"><value>رُفع الحظر عن الحساب.</value></data>
+  <data name="Admin.Users.Done.planned" xml:space="preserve"><value>مُنحت الخطة.</value></data>
+  <data name="Admin.Users.Done.planended" xml:space="preserve"><value>انتهت الخطة. عاد الحساب إلى الخطة الافتراضية.</value></data>
+  <data name="Admin.Users.Done.deleted" xml:space="preserve"><value>حُذف الحساب.</value></data>
+  <data name="Admin.Users.Done.owner" xml:space="preserve"><value>نُقلت الملكية.</value></data>
+  <data name="Admin.Users.Error.owner" xml:space="preserve"><value>لا يمكن حظر حساب المالك. انقل الملكية إلى حساب آخر أولًا.</value></data>
+  <data name="Admin.Users.Error.deleteowner" xml:space="preserve"><value>لا يمكن حذف حساب المالك. انقل الملكية إلى حساب آخر أولًا.</value></data>
+  <data name="Admin.Users.Error.missing" xml:space="preserve"><value>هذا الحساب لم يعد موجودًا.</value></data>
+  <data name="Admin.Users.Error.date" xml:space="preserve"><value>اختر آخر يوم يكون اليوم أو بعده.</value></data>
+  <data name="Admin.Users.Error.plan" xml:space="preserve"><value>هذه الخطة غير موجودة.</value></data>
+  <data name="Admin.Users.Error.note" xml:space="preserve"><value>الملاحظة طويلة جدًا.</value></data>
+  <data name="Admin.Users.Error.confirm" xml:space="preserve"><value>التأكيد غير مطابق. لم يتغير شيء.</value></data>
+  <data name="Admin.Users.Error.transfer" xml:space="preserve"><value>تعذّر نقل الملكية. قد يكون الحساب محظورًا أو محذوفًا أو هو المالك بالفعل.</value></data>
+  <data name="Admin.Plans.Title" xml:space="preserve"><value>الخطط</value></data>
+  <data name="Admin.Plans.ListTitle" xml:space="preserve"><value>الخطط</value></data>
+  <data name="Admin.Plans.Help" xml:space="preserve"><value>الحسابات التي لا خطة مُسنَدة لها تستخدم الخطة الافتراضية. تُحفظ الحدود الآن وتُطبَّق عند وصول ميزة التحديث.</value></data>
+  <data name="Admin.Plans.Default" xml:space="preserve"><value>افتراضية</value></data>
+  <data name="Admin.Plans.Shown" xml:space="preserve"><value>ظاهرة</value></data>
+  <data name="Admin.Plans.Hidden" xml:space="preserve"><value>مخفية</value></data>
+  <data name="Admin.Plans.Name" xml:space="preserve"><value>الاسم</value></data>
+  <data name="Admin.Plans.Price" xml:space="preserve"><value>نص السعر</value></data>
+  <data name="Admin.Plans.PriceHelp" xml:space="preserve"><value>يظهر كما كُتب، مثل 2$ / شهريًا. اتركه فارغًا ليظهر مجاني.</value></data>
+  <data name="Admin.Plans.MinAge" xml:space="preserve"><value>الدقائق قبل إعادة تحديث البيانات نفسها (0-1440)</value></data>
+  <data name="Admin.Plans.PerHour" xml:space="preserve"><value>عمليات التحديث في الساعة (1-10,000)</value></data>
+  <data name="Admin.Plans.Rank" xml:space="preserve"><value>الترتيب</value></data>
+  <data name="Admin.Plans.RankHelp" xml:space="preserve"><value>تُعرض الخطط من أقل ترتيب إلى أعلاه.</value></data>
+  <data name="Admin.Plans.ShowOnPage" xml:space="preserve"><value>إظهار في صفحة الخطط العامة</value></data>
+  <data name="Admin.Plans.MakeDefault" xml:space="preserve"><value>الخطة الافتراضية لكل من لا خطة مُسنَدة له</value></data>
+  <data name="Admin.Plans.Save" xml:space="preserve"><value>حفظ الخطة</value></data>
+  <data name="Admin.Plans.Delete" xml:space="preserve"><value>حذف الخطة</value></data>
+  <data name="Admin.Plans.AddTitle" xml:space="preserve"><value>إضافة خطة</value></data>
+  <data name="Admin.Plans.Key" xml:space="preserve"><value>المعرّف</value></data>
+  <data name="Admin.Plans.KeyHelp" xml:space="preserve"><value>أحرف إنجليزية صغيرة وأرقام و - و _. لا يمكن تغييره لاحقًا.</value></data>
+  <data name="Admin.Plans.Add" xml:space="preserve"><value>إضافة الخطة</value></data>
+  <data name="Admin.Plans.Done.saved" xml:space="preserve"><value>حُفظت الخطة.</value></data>
+  <data name="Admin.Plans.Done.added" xml:space="preserve"><value>أُضيفت الخطة.</value></data>
+  <data name="Admin.Plans.Done.deleted" xml:space="preserve"><value>حُذفت الخطة.</value></data>
+  <data name="Admin.Plans.Error.Key" xml:space="preserve"><value>يجب أن يكون المعرّف من 2 إلى 30 حرفًا: أحرف إنجليزية صغيرة وأرقام و - أو _.</value></data>
+  <data name="Admin.Plans.Error.KeyTaken" xml:space="preserve"><value>خطة أخرى تستخدم هذا المعرّف بالفعل.</value></data>
+  <data name="Admin.Plans.Error.Name" xml:space="preserve"><value>أدخل اسمًا لا يزيد عن 60 حرفًا.</value></data>
+  <data name="Admin.Plans.Error.Price" xml:space="preserve"><value>نص السعر لا يزيد عن 40 حرفًا.</value></data>
+  <data name="Admin.Plans.Error.MinAge" xml:space="preserve"><value>الدقائق قبل التحديث يجب أن تكون بين 0 و1440.</value></data>
+  <data name="Admin.Plans.Error.PerHour" xml:space="preserve"><value>عمليات التحديث في الساعة يجب أن تكون بين 1 و10,000.</value></data>
+  <data name="Admin.Plans.Error.PlanMissing" xml:space="preserve"><value>هذه الخطة لم تعد موجودة.</value></data>
+  <data name="Admin.Plans.Error.InUse" xml:space="preserve"><value>لا يمكن حذف الخطة الافتراضية أو خطة يستخدمها حسابات حاليًا.</value></data>
+  <data name="Plans.Title" xml:space="preserve"><value>الخطط</value></data>
+  <data name="Plans.Intro" xml:space="preserve"><value>كل ما في Kingshot Utils مجاني للقراءة. تحدد الخطط عدد مرات تحديث بيانات اللاعبين من المصدر.</value></data>
+  <data name="Plans.Free" xml:space="preserve"><value>مجاني</value></data>
+  <data name="Plans.RefreshWait" xml:space="preserve"><value>الانتظار بين تحديثات البيانات نفسها</value></data>
+  <data name="Plans.RefreshAllowance" xml:space="preserve"><value>التحديثات المسموحة</value></data>
+  <data name="Plans.Minutes" xml:space="preserve"><value>{0} دقيقة</value></data>
+  <data name="Plans.PerHour" xml:space="preserve"><value>{0} في الساعة</value></data>
+  <data name="Plans.Current" xml:space="preserve"><value>خطتك الحالية</value></data>
+  <data name="Plans.ComingSoon" xml:space="preserve"><value>قريبًا</value></data>
+  <data name="Plans.Note" xml:space="preserve"><value>الخطط المدفوعة غير متاحة بعد. لن يُحصَّل أي مبلغ.</value></data>
+  <data name="Privacy.Title" xml:space="preserve"><value>الخصوصية</value></data>
+  <data name="Privacy.Intro" xml:space="preserve"><value>Kingshot Utils أداة معجبين غير رسمية. يمكنك قراءة كل شيء دون حساب. إذا سجّلت الدخول فهذا ما نحتفظ به.</value></data>
+  <data name="Privacy.Stored.Title" xml:space="preserve"><value>ما الذي نخزّنه</value></data>
+  <data name="Privacy.Stored.Lead" xml:space="preserve"><value>عند تسجيل الدخول عبر Google أو Discord أو Facebook، نخزّن:</value></data>
+  <data name="Privacy.Stored.Name" xml:space="preserve"><value>اسمك الظاهر كما يعطيه المزوّد</value></data>
+  <data name="Privacy.Stored.Avatar" xml:space="preserve"><value>عنوان صورة ملفك الشخصي (لا ننسخ الصورة نفسها)</value></data>
+  <data name="Privacy.Stored.Email" xml:space="preserve"><value>بريدك الإلكتروني، فقط إن شاركه المزوّد، وهل يؤكد المزوّد توثيقه</value></data>
+  <data name="Privacy.Stored.ProviderId" xml:space="preserve"><value>اسم المزوّد ومعرّفك لديه</value></data>
+  <data name="Privacy.Stored.Times" xml:space="preserve"><value>وقت إنشاء الحساب ووقت آخر ظهور لك</value></data>
+  <data name="Privacy.Stored.Refreshes" xml:space="preserve"><value>سجل التحديثات: أي بيانات طلبت تحديثها ومتى</value></data>
+  <data name="Privacy.NotStored.Title" xml:space="preserve"><value>ما لا نخزّنه</value></data>
+  <data name="Privacy.NotStored.Body" xml:space="preserve"><value>لا نرى كلمة مرورك لدى المزوّد ولا نحتفظ بها. لا نبيع بياناتك ولا نشاركها، ولا نعرض إعلانات.</value></data>
+  <data name="Privacy.Use.Title" xml:space="preserve"><value>كيف نستخدمها</value></data>
+  <data name="Privacy.Use.Body" xml:space="preserve"><value>لإبقائك مسجّلًا، وإظهار اسمك في صفحة حسابك، وتطبيق خطتك، وتحديد عدد مرات تحديث البيانات. بريدك لا يراه إلا مالك الموقع، لأغراض الدعم وإدارة الحسابات.</value></data>
+  <data name="Privacy.Cookies.Title" xml:space="preserve"><value>ملفات تعريف الارتباط</value></data>
+  <data name="Privacy.Cookies.Body" xml:space="preserve"><value>نستخدم ملف تعريف ارتباط لتسجيل الدخول، وآخر قصير العمر أثناء الدخول عبر المزوّد، وآخر للغة. لا نستخدم ملفات تتبّع أو إعلانات.</value></data>
+  <data name="Privacy.Delete.Title" xml:space="preserve"><value>حذف بياناتك</value></data>
+  <data name="Privacy.Delete.Body" xml:space="preserve"><value>يمكنك حذف حسابك بنفسك في أي وقت. يزيل ذلك كل ما سبق مما يرتبط بك.</value></data>
+  <data name="Privacy.Delete.Link" xml:space="preserve"><value>كيفية حذف بياناتك</value></data>
+  <data name="DeleteData.Title" xml:space="preserve"><value>حذف بياناتك</value></data>
+  <data name="DeleteData.Intro" xml:space="preserve"><value>يمكنك حذف حسابك والبيانات المرتبطة به بنفسك وفورًا، دون الحاجة إلى طلب من أحد.</value></data>
+  <data name="DeleteData.Steps.Title" xml:space="preserve"><value>الخطوات</value></data>
+  <data name="DeleteData.Step1" xml:space="preserve"><value>سجّل الدخول بالمزوّد نفسه الذي استخدمته من قبل.</value></data>
+  <data name="DeleteData.Step2" xml:space="preserve"><value>افتح صفحة حسابك وابحث عن حذف حسابي.</value></data>
+  <data name="DeleteData.Step3" xml:space="preserve"><value>افتحه واضغط حذف حسابي نهائيًا.</value></data>
+  <data name="DeleteData.SignInLink" xml:space="preserve"><value>سجّل الدخول لحذف حسابي</value></data>
+  <data name="DeleteData.AccountLink" xml:space="preserve"><value>اذهب إلى حسابي</value></data>
+  <data name="DeleteData.Removed.Title" xml:space="preserve"><value>ما الذي يُحذف</value></data>
+  <data name="DeleteData.Removed.Body" xml:space="preserve"><value>تُحذف أسماؤك الظاهرة وعنوان صورتك وبريدك ومعرّفاتك لدى المزوّدين وخطتك وطرق الدخول المرتبطة. تبقى التحديثات السابقة أعدادًا مجهولة فقط، دون أي رابط بك.</value></data>
+  <data name="DeleteData.Provider.Title" xml:space="preserve"><value>لدى المزوّد</value></data>
+  <data name="DeleteData.Provider.Body" xml:space="preserve"><value>الحذف هنا لا يمس حسابك في Google أو Discord أو Facebook. ولمنع هذا الموقع من استخدام دخولك يمكنك أيضًا إزالة Kingshot Utils من التطبيقات المتصلة في إعدادات المزوّد.</value></data>
+  <data name="DeleteData.BackToPrivacy" xml:space="preserve"><value>العودة إلى الخصوصية</value></data>
 </root>

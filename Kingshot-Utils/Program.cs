@@ -114,7 +114,9 @@ builder.Services.AddSingleton<IPostConfigureOptions<DiscordAuthenticationOptions
 builder.Services.AddSingleton<IPostConfigureOptions<FacebookOptions>>(sp => sp.GetRequiredService<ProviderOptionsSetup>());
 builder.Services.TryAddSingleton(TimeProvider.System);
 builder.Services.AddHttpContextAccessor();
-builder.Services.AddScoped(sp => new CurrentVisitor(sp.GetRequiredService<IHttpContextAccessor>().HttpContext?.User));
+builder.Services.AddScoped(sp => new CurrentVisitor(sp.GetRequiredService<IHttpContextAccessor>().HttpContext?.User, sp.GetRequiredService<PlanService>()));
+builder.Services.AddSingleton<PlanService>();
+builder.Services.AddSingleton<UserDirectory>();
 builder.Services.AddSingleton<LoginThrottle>();
 builder.Services.AddSingleton<Kingshot_Utils.Accounts.AccountService>();
 builder.Services.AddScoped<AdminCredentialService>();

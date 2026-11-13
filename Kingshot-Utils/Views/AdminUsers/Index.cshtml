@@ -1,0 +1,209 @@
+@using System.Globalization
+@using Kingshot_Utils.Accounts
+@using Kingshot_Utils.Controllers
+@model AdminUsersPageModel
+@{
+    ViewData["Title"] = L["Admin.Users.Title"].Value;
+    var users = Model.Users;
+    var q = Model.Query ?? "";
+    var today = Model.NowUtc.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    string PageUrl(int page) => "/admin/users?" + (q.Length > 0 ? "q=" + Uri.EscapeDataString(q) + "&" : "") + "page=" + page.ToString(CultureInfo.InvariantCulture);
+}
+
+<div class="admin">
+<div class="admin-head">
+    <h1 class="page-title">@L["Admin.Title"]</h1>
+    <form method="post" action="/admin/logout">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="btn btn-outline-primary">@L["Admin.SignOut"]</button>
+    </form>
+</div>
+
+@if (Model.Done is { } done)
+{
+    <div class="notice notice--info admin-flash" role="status" data-admin-done="@done">
+        <span class="notice-swatch" aria-hidden="true"></span>
+        <p class="notice-text">@L[$"Admin.Users.Done.{done}"]</p>
+    </div>
+}
+
+<partial name="_AdminNav" model="@("users")" />
+
+<div class="admin-panes">
+    @if (Model.Error is { } error)
+    {
+        <div class="notice notice--error admin-flash" role="alert" data-admin-error="@error">
+            <span class="notice-swatch" aria-hidden="true"></span>
+            <p class="notice-text">@L[$"Admin.Users.Error.{error}"]</p>
+        </div>
+    }
+
+    <h2 class="admin-group-title">@L["Admin.Users.ListTitle"]</h2>
+    <p class="meta admin-keys-help">@L["Admin.Users.Help"]</p>
+
+    <form method="get" action="/admin/users" role="search" class="admin-user-search">
+        <label class="visually-hidden" for="user-q">@L["Admin.Users.Search"]</label>
+        <input class="form-control" id="user-q" name="q" type="search" maxlength="100" dir="auto" autocomplete="off" value="@q" placeholder="@L["Admin.Users.SearchHint"]" />
+        <button type="submit" class="btn btn-primary">@L["Admin.Users.SearchButton"]</button>
+    </form>
+
+    <p class="meta" data-users-count="@users.Total">@string.Format(L["Admin.Users.Count"].Value, users.Total)</p>
+
+    @if (users.Rows.Count == 0)
+    {
+        <p class="meta" data-users-empty>@L["Admin.Users.Empty"]</p>
+    }
+    else
+    {
+        <ul class="admin-keys admin-users">
+            @foreach (var u in users.Rows)
+            {
+                var planName = Model.Plans.FirstOrDefault(p => p.Id == u.PlanId)?.Name;
+                var isSelf = Model.ViewerUserId == u.Id;
+                <li class="admin-key admin-user" data-user-row="@u.Id" data-user-banned="@(u.BannedUtc is null ? "false" : "true")" data-user-plan="@(Model.Plans.FirstOrDefault(p => p.Id == u.PlanId)?.Key ?? "")">
+                    <div class="admin-user-head">
+                        <partial name="_Avatar" model="@((u.DisplayName, u.AvatarUrl, "sm"))" />
+                        <div class="admin-user-id">
+                            <strong class="admin-key-label" dir="auto" data-user-name>@u.DisplayName</strong>
+                            <span class="admin-user-tags">
+                                @if (u.IsOwner)
+                                {
+                                    <span class="acct-tag" data-owner-badge>@L["Admin.Users.Owner"]</span>
+                                }
+                                @if (u.BannedUtc is not null)
+                                {
+                                    <span class="admin-state admin-state--bad" data-banned-badge>@L["Admin.Users.Banned"]</span>
+                                }
+                            </span>
+                        </div>
+                    </div>
+
+                    <p class="meta admin-user-email">
+                        @if (u.Email is not null)
+                        {
+                            <span dir="ltr" data-user-email>@u.Email</span>
+                            <span class="acct-tag" data-email-verified="@(u.EmailVerified ? "true" : "false")">@L[u.EmailVerified ? "Account.Email.Verified" : "Account.Email.Unverified"]</span>
+                        }
+                        else
+                        {
+                            <span data-user-email-none>@L["Account.Email.None"]</span>
+                        }
+                    </p>
+
+                    <p class="meta">
+                        @L["Admin.Users.Providers"]: <span data-user-providers>@(u.Providers.Length > 0 ? u.Providers.Replace(",", ", ") : "–")</span>
+                    </p>
+                    <p class="meta" data-user-plan-line>
+                        @L["Admin.Users.Plan"]: <strong>@(planName ?? L["Admin.Users.PlanDefault"].Value)</strong>
+                        @if (u.PlanEndsUtc is { } ends)
+                        {
+                            <span>·</span> @L["Admin.Users.PlanUntil"]
+                            <time datetime="@ends.ToString("O", CultureInfo.InvariantCulture)" data-local="both">@ends.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) UTC</time>
+                        }
+                    </p>
+                    <p class="meta">
+                        @L["Admin.Users.LastSeen"]:
+                        @if (u.LastSeenUtc is { } seen)
+                        {
+                            <time datetime="@seen.ToString("O", CultureInfo.InvariantCulture)" data-local="both">@seen.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) UTC</time>
+                        }
+                        else
+                        {
+                            <span>@L["Admin.Users.Never"]</span>
+                        }
+                    </p>
+
+                    <div class="admin-key-actions">
+                        @if (!u.IsOwner)
+                        {
+                            <form method="post" action="/admin/users/@u.Id/ban">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="banned" value="@(u.BannedUtc is null ? "true" : "false")" />
+                                <input type="hidden" name="q" value="@q" />
+                                <input type="hidden" name="page" value="@users.Page" />
+                                <button type="submit" class="btn btn-outline-primary" data-action="@(u.BannedUtc is null ? "ban" : "unban")">@L[u.BannedUtc is null ? "Admin.Users.Ban" : "Admin.Users.Unban"]</button>
+                            </form>
+                        }
+                    </div>
+
+                    <details class="admin-disclosure" data-user-plan-form>
+                        <summary>@L["Admin.Users.PlanSummary"]</summary>
+                        <form method="post" action="/admin/users/@u.Id/plan" class="admin-form" novalidate>
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="q" value="@q" />
+                            <input type="hidden" name="page" value="@users.Page" />
+                            <label class="form-label" for="plan-@u.Id">@L["Admin.Users.PlanLabel"]</label>
+                            <select class="form-select" id="plan-@u.Id" name="planId">
+                                @foreach (var p in Model.Plans)
+                                {
+                                    <option value="@p.Id" selected="@(p.Id == u.PlanId)">@p.Name</option>
+                                }
+                            </select>
+                            <label class="form-label" for="end-@u.Id">@L["Admin.Users.EndDate"]</label>
+                            <input class="form-control" id="end-@u.Id" name="endDate" type="date" min="@today" dir="ltr" />
+                            <p class="meta">@L["Admin.Users.EndDateHelp"]</p>
+                            <label class="form-label" for="note-@u.Id">@L["Admin.Users.Note"]</label>
+                            <input class="form-control" id="note-@u.Id" name="note" type="text" maxlength="@PlanService.NoteMaxLength" dir="auto" autocomplete="off" />
+                            <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Users.PlanAssign"]</button>
+                        </form>
+                        @if (u.PlanId is not null)
+                        {
+                            <form method="post" action="/admin/users/@u.Id/plan/end" class="admin-form">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="q" value="@q" />
+                                <input type="hidden" name="page" value="@users.Page" />
+                                <button type="submit" class="btn btn-outline-primary">@L["Admin.Users.PlanEnd"]</button>
+                            </form>
+                        }
+                    </details>
+
+                    @if (!u.IsOwner && u.BannedUtc is null)
+                    {
+                        <details class="admin-disclosure" data-user-owner-form>
+                            <summary>@L["Admin.Users.MakeOwner"]</summary>
+                            <form method="post" action="/admin/users/@u.Id/owner" class="admin-form" novalidate>
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="q" value="@q" />
+                                <input type="hidden" name="page" value="@users.Page" />
+                                <p class="meta">@L[Model.ViewerIsOwnerAccount ? "Admin.Users.MakeOwnerHelpOwner" : "Admin.Users.MakeOwnerHelpBreakGlass"]</p>
+                                <label class="form-label" for="confirm-@u.Id">@string.Format(L["Admin.Users.MakeOwnerConfirm"].Value, AdminUsersController.TransferWord)</label>
+                                <input class="form-control" id="confirm-@u.Id" name="confirm" type="text" dir="auto" autocomplete="off" required />
+                                <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Users.MakeOwnerButton"]</button>
+                            </form>
+                        </details>
+                    }
+
+                    @if (!u.IsOwner)
+                    {
+                        <details class="admin-disclosure acct-danger" data-user-delete-form>
+                            <summary>@L["Admin.Users.Delete"]</summary>
+                            <p>@L["Admin.Users.DeleteWarning"]</p>
+                            <form method="post" action="/admin/users/@u.Id/delete">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="q" value="@q" />
+                                <input type="hidden" name="page" value="@users.Page" />
+                                <button type="submit" class="btn acct-delete-btn">@L["Admin.Users.DeleteButton"]</button>
+                            </form>
+                        </details>
+                    }
+                </li>
+            }
+        </ul>
+
+        @if (users.PageCount > 1)
+        {
+            <nav class="admin-user-pager" aria-label="@L["Admin.Users.Pages"]">
+                @if (users.Page > 1)
+                {
+                    <a class="btn btn-outline-primary" href="@PageUrl(users.Page - 1)" rel="prev">@L["Admin.Users.Prev"]</a>
+                }
+                <span class="meta">@string.Format(L["Admin.Users.PageOf"].Value, users.Page, users.PageCount)</span>
+                @if (users.Page < users.PageCount)
+                {
+                    <a class="btn btn-outline-primary" href="@PageUrl(users.Page + 1)" rel="next">@L["Admin.Users.Next"]</a>
+                }
+            </nav>
+        }
+    }
+</div>
+</div>

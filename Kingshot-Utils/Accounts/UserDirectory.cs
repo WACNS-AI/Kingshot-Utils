@@ -1,0 +1,64 @@
+using Kingshot_Utils.Data;
+
+namespace Kingshot_Utils.Accounts;
+
+public sealed record UserListRow(
+    long Id, string DisplayName, string? AvatarUrl, string? Email, bool EmailVerified, DateTime CreatedUtc, DateTime? LastSeenUtc, DateTime? BannedUtc,
+    bool IsOwner, string Providers, int? PlanId, DateTime? PlanEndsUtc);
+
+public sealed record UserPage(IReadOnlyList<UserListRow> Rows, int Total, int Page, int PageSize)
+{
+    public int PageCount => Math.Max(1, (Total + PageSize - 1) / PageSize);
+}
+
+/// <summary>Read-only listing and search of accounts for the owner's Users page. Contains emails: never expose on a public page.</summary>
+public sealed class UserDirectory(IMySqlDb db, TimeProvider time)
+{
+    public const int PageSize = 50;
+
+    private sealed class Row
+    {
+        public long Id { get; set; }
+        public string DisplayName { get; set; } = "";
+        public string? AvatarUrl { get; set; }
+        public string? Email { get; set; }
+        public bool EmailVerified { get; set; }
+        public DateTime CreatedUtc { get; set; }
+        public DateTime? LastSeenUtc { get; set; }
+        public DateTime? BannedUtc { get; set; }
+        public bool IsOwner { get; set; }
+        public string? Providers { get; set; }
+        public int? PlanId { get; set; }
+        public DateTime? PlanEndsUtc { get; set; }
+    }
+
+    /// <summary>Accounts whose display name, primary email or any login email contains <paramref name="query"/> (all of them when blank), newest first.</summary>
+    public async Task<UserPage> SearchAsync(string? query, int page, CancellationToken ct = default)
+    {
+        query = query?.Trim();
+        var pattern = string.IsNullOrEmpty(query) ? null : "%" + EscapeLike(query) + "%";
+        page = Math.Max(1, page);
+        var now = time.GetUtcNow().UtcDateTime;
+
+        const string where = "(@pattern IS NULL OR u.display_name LIKE @pattern OR u.email LIKE @pattern " +
+                             "OR EXISTS (SELECT 1 FROM user_logins sl WHERE sl.user_id = u.id AND sl.email LIKE @pattern))";
+
+        var total = await db.ExecuteScalarAsync<int>($"SELECT COUNT(*) FROM users u WHERE {where}", new { pattern }, ct);
+        var rows = await db.QueryAsync<Row>(
+            "SELECT u.id AS Id, u.display_name AS DisplayName, u.avatar_url AS AvatarUrl, u.email AS Email, u.email_verified AS EmailVerified, " +
+            "u.created_utc AS CreatedUtc, u.last_seen_utc AS LastSeenUtc, u.banned_utc AS BannedUtc, " +
+            "EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = u.id AND r.role_key = 'owner') AS IsOwner, " +
+            "(SELECT GROUP_CONCAT(l.provider ORDER BY l.provider SEPARATOR ',') FROM user_logins l WHERE l.user_id = u.id) AS Providers, " +
+            "up.plan_id AS PlanId, up.ends_utc AS PlanEndsUtc " +
+            "FROM users u LEFT JOIN user_plans up ON up.user_id = u.id AND up.starts_utc <= @now AND (up.ends_utc IS NULL OR up.ends_utc > @now) " +
+            $"WHERE {where} ORDER BY u.id DESC LIMIT @take OFFSET @skip",
+            new { pattern, now, take = PageSize, skip = (page - 1) * PageSize }, ct: ct);
+
+        return new UserPage(
+            rows.Select(r => new UserListRow(r.Id, r.DisplayName, r.AvatarUrl, r.Email, r.EmailVerified, r.CreatedUtc, r.LastSeenUtc, r.BannedUtc,
+                r.IsOwner, r.Providers ?? "", r.PlanId, r.PlanEndsUtc)).ToList(),
+            total, page, PageSize);
+    }
+
+    private static string EscapeLike(string s) => s.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
+}

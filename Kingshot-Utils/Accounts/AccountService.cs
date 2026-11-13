@@ -339,6 +339,10 @@ public sealed class AccountService(IMySqlDb db, TimeProvider time)
     public async Task<bool> OwnerExistsAsync(CancellationToken ct = default) =>
         await db.ExecuteScalarAsync<long>($"SELECT COUNT(*) FROM user_roles WHERE role_id = {OwnerRoleId}", null, ct) > 0;
 
+    /// <summary>The account holding the owner role, or null when none does.</summary>
+    public async Task<long?> OwnerIdAsync(CancellationToken ct = default) =>
+        await db.ExecuteScalarAsync<long?>($"SELECT user_id FROM user_roles WHERE role_id = {OwnerRoleId} ORDER BY user_id LIMIT 1", null, ct);
+
     public async Task<bool> IsOwnerAsync(long userId, CancellationToken ct = default) =>
         await db.ExecuteScalarAsync<long>($"SELECT COUNT(*) FROM user_roles WHERE user_id = @userId AND role_id = {OwnerRoleId}", new { userId }, ct) > 0;
 

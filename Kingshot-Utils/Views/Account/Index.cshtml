@@ -42,6 +42,23 @@
         </div>
     }
 
+    <section class="acct-section" aria-labelledby="acct-plan">
+        <h2 id="acct-plan" class="section-head">@L["Account.Plan.Title"]</h2>
+        <p class="acct-plan" data-account-plan="@Model.Plan.Key">
+            <strong dir="auto">@Model.Plan.Name</strong>
+            @if (Model.PlanEndsUtc is { } planEnds)
+            {
+                <span class="meta" data-account-plan-ends>@L["Account.Plan.Until"]
+                    <time datetime="@planEnds.ToString("O", System.Globalization.CultureInfo.InvariantCulture)" data-local="both">@planEnds.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture) UTC</time></span>
+            }
+            else
+            {
+                <span class="meta" data-account-plan-ends>@L[Model.Plan.IsDefault ? "Account.Plan.Default" : "Account.Plan.NoEnd"]</span>
+            }
+        </p>
+        <p class="meta"><a href="~/plans">@L["Account.Plan.SeeAll"]</a></p>
+    </section>
+
     <section class="acct-section" aria-labelledby="acct-logins">
         <h2 id="acct-logins" class="section-head">@L["Account.Logins.Title"]</h2>
         <ul class="acct-logins">

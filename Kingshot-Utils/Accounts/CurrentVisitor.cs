@@ -11,8 +11,11 @@ namespace Kingshot_Utils.Accounts;
 /// </summary>
 public sealed class CurrentVisitor
 {
-    public CurrentVisitor(ClaimsPrincipal? principal)
+    private readonly PlanService? _plans;
+
+    public CurrentVisitor(ClaimsPrincipal? principal, PlanService? plans = null)
     {
+        _plans = plans;
         var identities = principal?.Identities.Where(i => i.IsAuthenticated).ToList() ?? [];
         if (identities.Count == 0)
         {
@@ -32,6 +35,10 @@ public sealed class CurrentVisitor
             AvatarUrl = Accounts.AvatarUrl.Safe(site.FindFirst(UserSignIn.AvatarClaim)?.Value);
         }
     }
+
+    /// <summary>The plan in force for this visitor: their unexpired assignment, else the default (anonymous visitors included).</summary>
+    public Task<Plan> GetPlanAsync(CancellationToken ct = default) =>
+        (_plans ?? throw new InvalidOperationException("CurrentVisitor was created without a PlanService.")).EffectiveFor(UserId, ct);
 
     public long? UserId { get; }
     public bool IsSignedIn { get; }

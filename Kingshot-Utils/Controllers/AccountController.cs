@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Kingshot_Utils.Controllers;
 
 /// <summary>Sign-in with Google, Discord or Facebook, and the page where a person manages their linked logins.</summary>
-public sealed class AccountController(AccountService accounts, AuthProviderStore providers, CurrentVisitor visitor, TimeProvider time) : Controller
+public sealed class AccountController(AccountService accounts, AuthProviderStore providers, CurrentVisitor visitor, PlanService plans, TimeProvider time) : Controller
 {
     private const string ProviderItem = "provider";
     private const string ReturnUrlItem = "returnUrl";
@@ -15,7 +15,7 @@ public sealed class AccountController(AccountService accounts, AuthProviderStore
     private const string CallbackPath = "/signin/callback";
 
     private static readonly string[] SignInErrors = ["denied", "failed", "banned"];
-    private static readonly string[] AccountDone = ["linked", "unlinked", "primary", "already"];
+    private static readonly string[] AccountDone = ["linked", "unlinked", "primary", "already", "transferred"];
     private static readonly string[] AccountErrors = ["lastlogin", "notlinked", "other", "email", "provider", "noemail", "linkdenied", "linkfailed", "owner"];
 
     // -------------------------------------------------------------- sign in --
@@ -122,7 +122,9 @@ public sealed class AccountController(AccountService accounts, AuthProviderStore
 
         var linked = user.Logins.Select(l => l.Provider).ToHashSet(StringComparer.Ordinal);
         var addable = EnabledProviders().Where(p => !linked.Contains(p)).ToList();
-        return View(new AccountModel(user, addable, Whitelist(r, AccountDone), Whitelist(r, AccountErrors)));
+        var plan = await plans.EffectiveFor(user.Id, ct);
+        var assignment = await plans.AssignmentFor(user.Id, ct);
+        return View(new AccountModel(user, addable, Whitelist(r, AccountDone), Whitelist(r, AccountErrors), plan, assignment?.PlanId == plan.Id ? assignment.EndsUtc : null));
     }
 
     [HttpPost("account/link/{provider}")]
@@ -209,4 +211,4 @@ public sealed record SignInModel(IReadOnlyList<string> Providers, string ReturnU
 
 public sealed record EmailInUseModel(string Attempted, IReadOnlyList<string> ExistingProviders, IReadOnlyList<string> EnabledProviders);
 
-public sealed record AccountModel(UserAccount User, IReadOnlyList<string> AddableProviders, string? Done, string? Error);
+public sealed record AccountModel(UserAccount User, IReadOnlyList<string> AddableProviders, string? Done, string? Error, Plan Plan, DateTime? PlanEndsUtc);

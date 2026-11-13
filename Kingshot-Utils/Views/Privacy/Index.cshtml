@@ -1,0 +1,32 @@
+@{
+    ViewData["Title"] = L["Privacy.Title"].Value;
+}
+
+<article class="legal" aria-labelledby="privacy-title">
+    <h1 id="privacy-title" class="page-title">@L["Privacy.Title"]</h1>
+    <p class="legal-lead">@L["Privacy.Intro"]</p>
+
+    <h2 class="section-head">@L["Privacy.Stored.Title"]</h2>
+    <p>@L["Privacy.Stored.Lead"]</p>
+    <ul class="legal-list" data-privacy-stored>
+        <li>@L["Privacy.Stored.Name"]</li>
+        <li>@L["Privacy.Stored.Avatar"]</li>
+        <li>@L["Privacy.Stored.Email"]</li>
+        <li>@L["Privacy.Stored.ProviderId"]</li>
+        <li>@L["Privacy.Stored.Times"]</li>
+        <li>@L["Privacy.Stored.Refreshes"]</li>
+    </ul>
+
+    <h2 class="section-head">@L["Privacy.NotStored.Title"]</h2>
+    <p>@L["Privacy.NotStored.Body"]</p>
+
+    <h2 class="section-head">@L["Privacy.Use.Title"]</h2>
+    <p>@L["Privacy.Use.Body"]</p>
+
+    <h2 class="section-head">@L["Privacy.Cookies.Title"]</h2>
+    <p>@L["Privacy.Cookies.Body"]</p>
+
+    <h2 class="section-head">@L["Privacy.Delete.Title"]</h2>
+    <p>@L["Privacy.Delete.Body"]</p>
+    <p><a class="btn btn-outline-primary" href="~/privacy/delete-data">@L["Privacy.Delete.Link"]</a></p>
+</article>

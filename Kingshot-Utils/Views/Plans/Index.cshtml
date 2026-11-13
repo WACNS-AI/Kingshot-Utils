@@ -1,0 +1,43 @@
+@using System.Globalization
+@using Kingshot_Utils.Controllers
+@model PlansPageModel
+@{
+    ViewData["Title"] = L["Plans.Title"].Value;
+}
+
+<section class="plans" aria-labelledby="plans-title">
+    <h1 id="plans-title" class="page-title">@L["Plans.Title"]</h1>
+    <p class="plans-intro">@L["Plans.Intro"]</p>
+
+    <ul class="plan-list">
+        @foreach (var plan in Model.Plans)
+        {
+            var current = Model.CurrentPlanId == plan.Id;
+            <li class="plan" data-plan="@plan.Key" aria-labelledby="plan-name-@plan.Id">
+                <div class="plan-head">
+                    <h2 id="plan-name-@plan.Id" class="plan-name" dir="auto">@plan.Name</h2>
+                    <p class="plan-price" dir="auto">@(plan.DisplayPrice ?? L["Plans.Free"].Value)</p>
+                </div>
+                <dl class="plan-limits">
+                    <div>
+                        <dt>@L["Plans.RefreshWait"]</dt>
+                        <dd class="num" data-plan-wait>@string.Format(L["Plans.Minutes"].Value, plan.RefreshMinAgeMinutes.ToString("N0", CultureInfo.CurrentCulture))</dd>
+                    </div>
+                    <div>
+                        <dt>@L["Plans.RefreshAllowance"]</dt>
+                        <dd class="num" data-plan-allowance>@string.Format(L["Plans.PerHour"].Value, plan.RefreshesPerHour.ToString("N0", CultureInfo.CurrentCulture))</dd>
+                    </div>
+                </dl>
+                @if (current)
+                {
+                    <p class="plan-current" data-plan-current>@L["Plans.Current"]</p>
+                }
+                @if (!plan.IsDefault)
+                {
+                    <button type="button" class="btn btn-outline-primary plan-soon" disabled data-plan-soon>@L["Plans.ComingSoon"]</button>
+                }
+            </li>
+        }
+    </ul>
+    <p class="meta plans-note">@L["Plans.Note"]</p>
+</section>
