@@ -663,4 +663,17 @@
   <data name="DeleteData.Provider.Title" xml:space="preserve"><value>لدى المزوّد</value></data>
   <data name="DeleteData.Provider.Body" xml:space="preserve"><value>الحذف هنا لا يمس حسابك في Google أو Discord أو Facebook. ولمنع هذا الموقع من استخدام دخولك يمكنك أيضًا إزالة Kingshot Utils من التطبيقات المتصلة في إعدادات المزوّد.</value></data>
   <data name="DeleteData.BackToPrivacy" xml:space="preserve"><value>العودة إلى الخصوصية</value></data>
+  <data name="Data.LastUpdate" xml:space="preserve"><value>آخر تحديث</value></data>
+  <data name="Data.Refresh" xml:space="preserve"><value>تحديث</value></data>
+  <data name="Data.RefreshWait" xml:space="preserve"><value>التحديث التالي بعد {0} د</value></data>
+  <data name="Data.RefreshCap" xml:space="preserve"><value>بلغتَ حدّ التحديث في الساعة</value></data>
+  <data name="Data.RefreshSignIn" xml:space="preserve"><value>سجّل الدخول للتحديث</value></data>
+  <data name="Data.RefreshBusy" xml:space="preserve"><value>خدمة البيانات مشغولة</value></data>
+  <data name="Data.RefreshNotAllowed" xml:space="preserve"><value>التحديث غير متاح</value></data>
+  <data name="Data.RefreshResult.1" xml:space="preserve"><value>تم التحديث بأحدث البيانات.</value></data>
+  <data name="Data.RefreshResult.wait" xml:space="preserve"><value>جرى تحديث هذه البيانات مؤخرًا. جرّب مجددًا بعد انتهاء الانتظار.</value></data>
+  <data name="Data.RefreshResult.cap" xml:space="preserve"><value>بلغتَ حدّ التحديث في الساعة. جرّب لاحقًا.</value></data>
+  <data name="Data.RefreshResult.nokey" xml:space="preserve"><value>تعذّر التحديث الآن. خدمة البيانات مشغولة.</value></data>
+  <data name="Data.RefreshResult.denied" xml:space="preserve"><value>سجّل الدخول لتحديث البيانات.</value></data>
+  <data name="Admin.Users.Refreshes24h" xml:space="preserve"><value>التحديثات خلال آخر 24 ساعة</value></data>
 </root>

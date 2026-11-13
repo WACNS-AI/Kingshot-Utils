@@ -644,6 +644,37 @@ a.chip:hover .chip-text {
   font-size: var(--ks-text-xs);
 }
 
+.data-status-last time {
+  color: var(--ks-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.data-status-form {
+  margin: 0;
+}
+
+/* Small outline control that still meets the 44px touch target (.btn). Wraps on 360px rather than overflowing. */
+.data-status-refresh {
+  --bs-btn-padding-x: 0.75rem;
+  --bs-btn-padding-y: 0.25rem;
+  --bs-btn-font-size: var(--ks-text-xs);
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: center;
+}
+
+.data-status-refresh:disabled {
+  --bs-btn-disabled-color: var(--ks-mute);
+  --bs-btn-disabled-border-color: var(--ks-hairline);
+  --bs-btn-disabled-bg: transparent;
+  --bs-btn-disabled-opacity: 1;
+}
+
+.data-status-result {
+  flex-basis: 100%;
+  color: var(--ks-ink);
+}
+
 .badge-stale {
   background: var(--ks-state-stale);
   color: var(--ks-ink);

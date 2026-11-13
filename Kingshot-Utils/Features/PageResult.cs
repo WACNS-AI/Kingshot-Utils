@@ -17,8 +17,8 @@ public sealed record PageResult<T>(MightPulseStatus Status, T? Model, bool IsSta
         ? (int)Math.Clamp(Math.Ceiling(r.TotalSeconds), 1, 300)
         : DefaultRetrySeconds;
 
-    /// <summary>The data-age tuple the <c>_DataStatus</c> partial takes.</summary>
-    public (bool IsStale, int? AgeSeconds) DataStatus => (IsStale, AgeSeconds);
+    /// <summary>What the <c>_DataStatus</c> partial takes: age, absolute data time and the resource it can refresh.</summary>
+    public DataStatusVm DataStatus => new(IsStale, DataTime, ResourceKey, null, AgeSeconds);
 }
 
 public static class PageResult

@@ -1,0 +1,273 @@
+using System.Net;
+using System.Text.RegularExpressions;
+using Kingshot_Utils.Data;
+using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.MightPulse.Dtos;
+using Kingshot_Utils.MightPulse.Keys;
+using Kingshot_Utils.Tests.Accounts;
+using Kingshot_Utils.Tests.Admin;
+using Kingshot_Utils.Tests.Infrastructure;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
+
+namespace Kingshot_Utils.Tests.Storage;
+
+public class RefreshEndpointTests
+{
+    private const string Id = "183828662";
+    private const string Key = "player:governor:" + Id;
+    private const string Page = "/players/" + Id;
+    private static readonly DateTimeOffset Start = new(2026, 11, 13, 12, 0, 0, TimeSpan.Zero);
+
+    private sealed class Env : IDisposable
+    {
+        public FakeMightPulseClient Fake { get; } = new();
+        public FakeTimeProvider Clock { get; } = new(Start);
+        public FakeApiKeyStore Keys { get; } = new FakeApiKeyStore().Add(1);
+        public SiteFactory Site { get; }
+
+        public Env()
+        {
+            Site = TestSignInStartupFilter.UseTestSignIn(new SiteFactory()).ConfigureTestServices(s =>
+            {
+                s.AddSingleton<IMightPulseClientFactory>(new FakeMightPulseClientFactory(Fake));
+                s.AddSingleton<IApiKeyStore>(Keys);
+                s.AddSingleton<TimeProvider>(Clock);
+            });
+            Fake.Player.Result = Named("Old Name");
+        }
+
+        public void Dispose() => Site.Dispose();
+
+        public Task<UserSession> UserAsync(string key = "u1") =>
+            UserSession.SignedInAsync(Site, SignInFlowTests.Id("Google", key, name: "Player " + key));
+
+        public IMySqlDb Db => Site.Services.GetRequiredService<IMySqlDb>();
+    }
+
+    private static MightPulseResult<PlayerDto> Named(string nick, int age = 0)
+    {
+        var dto = TestFixtures.Load<PlayerDto>("player_full.json");
+        return new(MightPulseStatus.Ok, dto with { Player = dto.Player! with { NickName = nick } }, AgeSeconds: age);
+    }
+
+    private static string Loc(HttpResponseMessage r) => r.Headers.Location!.OriginalString;
+
+    private static Task<string> Body(HttpResponseMessage r) => r.Content.ReadAsStringAsync();
+
+    private static Task<HttpResponseMessage> Refresh(UserSession s, string key = Key, string returnUrl = Page) =>
+        s.PostFormAsync(Page, "/refresh", new() { ["resourceKey"] = key, ["returnUrl"] = returnUrl });
+
+    private static string Iso(DateTimeOffset t) => t.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'");
+
+    [Fact]
+    public async Task Refresh_rejects_unparseable_resource_key()
+    {
+        using var e = new Env();
+        var s = await e.UserAsync();
+        var res = await Refresh(s, "player:governor:abc");
+        Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
+        Assert.Equal(1, e.Fake.TotalCalls); // only the form page's own first fetch, never a refresh
+    }
+
+    [Fact]
+    public async Task Refresh_rejects_non_local_return_url()
+    {
+        using var e = new Env();
+        var s = await e.UserAsync();
+        foreach (var bad in new[] { "https://evil.example/x", "//evil.example", "/\\evil.example" })
+        {
+            var res = await Refresh(s, returnUrl: bad);
+            Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
+        }
+
+        Assert.Equal(1, e.Fake.TotalCalls); // only the form page's own first fetch, never a refresh
+    }
+
+    [Fact]
+    public async Task Refresh_requires_an_antiforgery_token()
+    {
+        using var e = new Env();
+        var s = await e.UserAsync();
+        var res = await s.PostAsync("/refresh", new() { ["resourceKey"] = Key, ["returnUrl"] = "/" });
+        Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
+        Assert.Equal(0, e.Fake.TotalCalls);
+    }
+
+    [Fact]
+    public async Task Guest_cannot_refresh_by_default()
+    {
+        using var e = new Env();
+        var guest = new UserSession(e.Site);
+        await guest.GetAsync(Page); // the first fetch is not a refresh
+        Assert.Equal(1, e.Fake.Player.Calls);
+
+        e.Clock.Advance(TimeSpan.FromHours(2));
+        var res = await Refresh(guest);
+
+        Assert.Equal(HttpStatusCode.SeeOther, res.StatusCode);
+        Assert.Equal(Page + "?refreshed=denied", Loc(res));
+        Assert.Equal(1, e.Fake.Player.Calls);
+    }
+
+    [Fact]
+    public async Task Free_user_refresh_updates_copy_for_everyone()
+    {
+        using var e = new Env();
+        var s = await e.UserAsync();
+        Assert.Contains("Old Name", await Body(await s.GetAsync(Page)));
+
+        e.Clock.Advance(TimeSpan.FromMinutes(45));
+        e.Fake.Player.Result = Named("New Name");
+        var res = await Refresh(s);
+
+        Assert.Equal(HttpStatusCode.SeeOther, res.StatusCode);
+        Assert.Equal(Page + "?refreshed=1", Loc(res));
+
+        var anon = await Body(await new UserSession(e.Site).GetAsync(Page));
+        Assert.Contains("New Name", anon);
+        Assert.Contains($"datetime=\"{Iso(e.Clock.GetUtcNow())}\"", anon);
+    }
+
+    [Fact]
+    public async Task Second_refresh_within_30_min_returns_wait()
+    {
+        using var e = new Env();
+        var s = await e.UserAsync();
+        await s.GetAsync(Page);
+        e.Clock.Advance(TimeSpan.FromMinutes(45));
+        e.Fake.Player.Result = Named("New Name");
+        Assert.EndsWith("refreshed=1", Loc(await Refresh(s)));
+
+        e.Clock.Advance(TimeSpan.FromMinutes(10));
+        var calls = e.Fake.Player.Calls;
+        var res = await Refresh(s);
+
+        Assert.EndsWith("refreshed=wait", Loc(res));
+        Assert.Equal(calls, e.Fake.Player.Calls);
+        // The countdown is measured from that one refresh: 30 - 10 = 20 minutes.
+        Assert.Contains("Next refresh in 20 min", await Body(await s.GetAsync(Page)));
+    }
+
+    [Fact]
+    public async Task Owner_refreshes_without_limit()
+    {
+        using var e = new Env();
+        var owner = await AdminSession.SignedInAsync(e.Site);
+        await owner.GetAsync(Page);
+
+        for (var i = 0; i < 3; i++)
+        {
+            e.Fake.Player.Result = Named("Owner " + i);
+            var res = await owner.PostFormAsync(Page, "/refresh", new() { ["resourceKey"] = Key, ["returnUrl"] = Page });
+            Assert.EndsWith("refreshed=1", Loc(res));
+        }
+
+        Assert.Equal(4, e.Fake.Player.Calls);
+    }
+
+    [Fact]
+    public async Task Refresh_logged_with_user_id()
+    {
+        using var e = new Env();
+        var s = await e.UserAsync();
+        await s.GetAsync(Page);
+        e.Clock.Advance(TimeSpan.FromMinutes(45));
+        await Refresh(s);
+        await Refresh(s); // too soon: logged, but never reaches the API
+
+        var rows = (await e.Db.QueryAsync<LogRow>(
+            "SELECT resource_key AS ResourceKey, user_id AS UserId, outcome AS Outcome FROM refresh_log ORDER BY id")).ToList();
+        Assert.Equal(2, rows.Count);
+        Assert.Equal((Key, s.UserId, "ok"), (rows[0].ResourceKey, rows[0].UserId, rows[0].Outcome));
+        Assert.Equal((Key, s.UserId, "toosoon"), (rows[1].ResourceKey, rows[1].UserId, rows[1].Outcome));
+
+        var stored = await e.Db.ExecuteScalarAsync<long?>("SELECT refreshed_by_user_id FROM stored_resources WHERE resource_key = @k", new { k = Key });
+        Assert.Equal(s.UserId, stored);
+    }
+
+    private sealed class LogRow
+    {
+        public string ResourceKey { get; set; } = "";
+        public long? UserId { get; set; }
+        public string Outcome { get; set; } = "";
+    }
+
+    [Fact]
+    public async Task Hourly_cap_counts_only_attempts_that_reached_the_api()
+    {
+        using var e = new Env();
+        var s = await e.UserAsync();
+        await s.GetAsync(Page);
+        var uid = s.UserId!.Value;
+        e.Clock.Advance(TimeSpan.FromMinutes(45));
+        var now = e.Clock.GetUtcNow().UtcDateTime;
+        for (var i = 0; i < 20; i++)
+        {
+            await e.Db.ExecuteAsync("INSERT INTO refresh_log (resource_key, user_id, ip, requested_utc, outcome) VALUES (@k, @u, NULL, @t, @o)",
+                new { k = "player:governor:99999", u = uid, t = now.AddMinutes(-5), o = i < 19 ? "ok" : "toosoon" });
+        }
+
+        e.Fake.Player.Result = Named("New Name");
+        // 19 counted attempts (the blocked row never counts): one more is allowed, the 20th.
+        Assert.EndsWith("refreshed=1", Loc(await Refresh(s)));
+
+        e.Clock.Advance(TimeSpan.FromMinutes(31)); // data is old enough again, the hour's allowance is not
+        Assert.EndsWith("refreshed=cap", Loc(await Refresh(s)));
+    }
+
+    [Fact]
+    public async Task Refresh_button_disabled_when_no_key_available()
+    {
+        using var e = new Env();
+        var s = await e.UserAsync();
+        await s.GetAsync(Page);
+        e.Clock.Advance(TimeSpan.FromHours(2));
+
+        e.Site.Services.GetRequiredService<ApiKeyPool>().LeaseOf(1)!.Governor.Block(TimeSpan.FromHours(3));
+
+        var html = await Body(await s.GetAsync(Page));
+        var button = Regex.Match(html, "<button[^>]*data-refresh[^>]*>", RegexOptions.Singleline);
+        Assert.True(button.Success, html);
+        Assert.Contains("disabled", button.Value);
+        Assert.Contains("Data service busy", html);
+    }
+
+    [Fact]
+    public async Task Refresh_button_disabled_when_every_breaker_is_open()
+    {
+        using var e = new Env();
+        var s = await e.UserAsync();
+        await s.GetAsync(Page);
+        e.Clock.Advance(TimeSpan.FromHours(2));
+
+        var breaker = e.Site.Services.GetRequiredService<ApiKeyPool>().LeaseOf(1)!.Breaker;
+        for (var i = 0; i < 20; i++) breaker.RecordFailure();
+
+        Assert.Contains("Data service busy", await Body(await s.GetAsync(Page)));
+    }
+
+    [Fact]
+    public async Task Guest_sees_sign_in_to_refresh_and_user_sees_enabled_button()
+    {
+        using var e = new Env();
+        var guest = new UserSession(e.Site);
+        await guest.GetAsync(Page);
+        e.Clock.Advance(TimeSpan.FromHours(2));
+
+        Assert.Contains("Sign in to refresh", await Body(await guest.GetAsync(Page)));
+
+        var s = await e.UserAsync();
+        var html = await Body(await s.GetAsync(Page));
+        Assert.Matches("<button[^>]*data-refresh(?![^>]*disabled)[^>]*>", html);
+        Assert.Contains($"name=\"resourceKey\" value=\"{Key}\"", html);
+    }
+
+    [Fact]
+    public async Task Last_update_shows_absolute_time_element()
+    {
+        using var e = new Env();
+        var html = await Body(await new UserSession(e.Site).GetAsync(Page));
+        Assert.Contains($"<time datetime=\"{Iso(Start)}\" data-local", html);
+    }
+}

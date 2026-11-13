@@ -151,6 +151,32 @@ public class AdminUsersPageTests
     }
 
     [Fact]
+    public async Task Users_page_shows_refresh_count()
+    {
+        using var f = NewFactory();
+        var busy = await AddUserAsync(f, "a", "Busy Bea");
+        var idle = await AddUserAsync(f, "b", "Idle Ian");
+        var db = f.Services.GetRequiredService<Kingshot_Utils.Data.IMySqlDb>();
+        var now = DateTime.UtcNow;
+        async Task Log(long user, DateTime at, string outcome) => await db.ExecuteAsync(
+            "INSERT INTO refresh_log (resource_key, user_id, ip, requested_utc, outcome) VALUES ('player:governor:12345', @user, NULL, @at, @outcome)",
+            new { user, at, outcome });
+        await Log(busy, now.AddHours(-1), "ok");
+        await Log(busy, now.AddHours(-2), "failed");
+        await Log(busy, now.AddHours(-3), "toosoon"); // never reached the API: not a refresh
+        await Log(busy, now.AddHours(-30), "ok");     // outside the 24 hours
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var html = await BodyAsync(await owner.GetAsync("/admin/users"));
+        var bea = html[html.IndexOf($"data-user-row=\"{busy}\"", StringComparison.Ordinal)..];
+        bea = bea[..bea.IndexOf("</li>", StringComparison.Ordinal)];
+        Assert.Contains("data-user-refreshes=\"2\"", bea);
+        var ian = html[html.IndexOf($"data-user-row=\"{idle}\"", StringComparison.Ordinal)..];
+        ian = ian[..ian.IndexOf("</li>", StringComparison.Ordinal)];
+        Assert.Contains("data-user-refreshes=\"0\"", ian);
+    }
+
+    [Fact]
     public async Task Huge_page_numbers_are_clamped_not_a_500()
     {
         using var f = NewFactory();

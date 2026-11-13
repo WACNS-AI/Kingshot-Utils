@@ -663,4 +663,17 @@
   <data name="DeleteData.Provider.Title" xml:space="preserve"><value>At the provider</value></data>
   <data name="DeleteData.Provider.Body" xml:space="preserve"><value>Deleting here does not touch your Google, Discord or Facebook account. To stop this site from using your login, you can also remove Kingshot Utils from the connected apps in that provider's settings.</value></data>
   <data name="DeleteData.BackToPrivacy" xml:space="preserve"><value>Back to Privacy</value></data>
+  <data name="Data.LastUpdate" xml:space="preserve"><value>Last update</value></data>
+  <data name="Data.Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="Data.RefreshWait" xml:space="preserve"><value>Next refresh in {0} min</value></data>
+  <data name="Data.RefreshCap" xml:space="preserve"><value>Hourly limit reached</value></data>
+  <data name="Data.RefreshSignIn" xml:space="preserve"><value>Sign in to refresh</value></data>
+  <data name="Data.RefreshBusy" xml:space="preserve"><value>Data service busy</value></data>
+  <data name="Data.RefreshNotAllowed" xml:space="preserve"><value>Refresh is not available</value></data>
+  <data name="Data.RefreshResult.1" xml:space="preserve"><value>Refreshed with the latest data.</value></data>
+  <data name="Data.RefreshResult.wait" xml:space="preserve"><value>This was refreshed recently. Try again after the wait.</value></data>
+  <data name="Data.RefreshResult.cap" xml:space="preserve"><value>Hourly refresh limit reached. Try again later.</value></data>
+  <data name="Data.RefreshResult.nokey" xml:space="preserve"><value>Could not refresh right now. The data service is busy.</value></data>
+  <data name="Data.RefreshResult.denied" xml:space="preserve"><value>Sign in to refresh data.</value></data>
+  <data name="Admin.Users.Refreshes24h" xml:space="preserve"><value>Refreshes in the last 24 hours</value></data>
 </root>

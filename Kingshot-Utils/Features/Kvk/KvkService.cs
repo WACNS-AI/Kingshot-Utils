@@ -69,7 +69,8 @@ public sealed class KvkService(IMightPulseClient client)
         return new PageResult<KvkVm>(MightPulseStatus.Ok, vm,
             matchup.IsStale || (scoresOk && scores.IsStale),
             scoresOk ? scores.AgeSeconds ?? matchup.AgeSeconds : matchup.AgeSeconds,
-            scores.Status == MightPulseStatus.Pending ? scores.RetryAfter : matchup.RetryAfter);
+            scores.Status == MightPulseStatus.Pending ? scores.RetryAfter : matchup.RetryAfter,
+            matchup.ResourceKey, matchup.DataTime);
     }
 
     /// <summary>All matchups of the current season, sorted by kingdom. Use <see cref="KvkMatchupsVm.Slice"/> to page and filter.</summary>

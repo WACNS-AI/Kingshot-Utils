@@ -4,7 +4,7 @@ namespace Kingshot_Utils.Accounts;
 
 public sealed record UserListRow(
     long Id, string DisplayName, string? AvatarUrl, string? Email, bool EmailVerified, DateTime CreatedUtc, DateTime? LastSeenUtc, DateTime? BannedUtc,
-    bool IsOwner, string Providers, int? PlanId, DateTime? PlanEndsUtc);
+    bool IsOwner, string Providers, int? PlanId, DateTime? PlanEndsUtc, int Refreshes24h = 0);
 
 public sealed record UserPage(IReadOnlyList<UserListRow> Rows, int Total, int Page, int PageSize)
 {
@@ -30,6 +30,7 @@ public sealed class UserDirectory(IMySqlDb db, TimeProvider time)
         public string? Providers { get; set; }
         public int? PlanId { get; set; }
         public DateTime? PlanEndsUtc { get; set; }
+        public int Refreshes24h { get; set; }
     }
 
     /// <summary>Accounts whose display name, primary email or any login email contains <paramref name="query"/> (all of them when blank), newest first.</summary>
@@ -49,14 +50,15 @@ public sealed class UserDirectory(IMySqlDb db, TimeProvider time)
             "u.created_utc AS CreatedUtc, u.last_seen_utc AS LastSeenUtc, u.banned_utc AS BannedUtc, " +
             "EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = u.id AND r.role_key = 'owner') AS IsOwner, " +
             "(SELECT GROUP_CONCAT(l.provider ORDER BY l.provider SEPARATOR ',') FROM user_logins l WHERE l.user_id = u.id) AS Providers, " +
-            "up.plan_id AS PlanId, up.ends_utc AS PlanEndsUtc " +
+            "up.plan_id AS PlanId, up.ends_utc AS PlanEndsUtc, " +
+            "(SELECT COUNT(*) FROM refresh_log rl WHERE rl.user_id = u.id AND rl.requested_utc > @since AND rl.outcome IN ('ok', 'failed')) AS Refreshes24h " +
             "FROM users u LEFT JOIN user_plans up ON up.user_id = u.id AND up.starts_utc <= @now AND (up.ends_utc IS NULL OR up.ends_utc > @now) " +
             $"WHERE {where} ORDER BY u.id DESC LIMIT @take OFFSET @skip",
-            new { pattern, now, take = PageSize, skip = (page - 1) * PageSize }, ct: ct);
+            new { pattern, now, since = now - TimeSpan.FromHours(24), take = PageSize, skip = (page - 1) * PageSize }, ct: ct);
 
         return new UserPage(
             rows.Select(r => new UserListRow(r.Id, r.DisplayName, r.AvatarUrl, r.Email, r.EmailVerified, r.CreatedUtc, r.LastSeenUtc, r.BannedUtc,
-                r.IsOwner, r.Providers ?? "", r.PlanId, r.PlanEndsUtc)).ToList(),
+                r.IsOwner, r.Providers ?? "", r.PlanId, r.PlanEndsUtc, r.Refreshes24h)).ToList(),
             total, page, PageSize);
     }
 

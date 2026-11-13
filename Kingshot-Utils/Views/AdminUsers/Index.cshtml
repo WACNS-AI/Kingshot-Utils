@@ -113,6 +113,10 @@
                         }
                     </p>
 
+                    <p class="meta">
+                        @L["Admin.Users.Refreshes24h"]: <span data-user-refreshes="@u.Refreshes24h">@u.Refreshes24h.ToString(CultureInfo.CurrentCulture)</span>
+                    </p>
+
                     <div class="admin-key-actions">
                         @if (!u.IsOwner)
                         {
