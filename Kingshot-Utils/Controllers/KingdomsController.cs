@@ -25,7 +25,7 @@ public sealed class KingdomsController(KingdomService kingdoms, BrowseOtherGate 
     [HttpGet("{kid:int}")]
     public async Task<IActionResult> Details(int kid, CancellationToken ct)
     {
-        if (await browse.BlockedAsync(kid, ct) is { } gate) return this.GatePage(gate);
+        if (ValidKid(kid) && await browse.BlockedAsync(kid, ct) is { } gate) return this.GatePage(gate);
 
         if (!ValidKid(kid))
         {
@@ -49,7 +49,7 @@ public sealed class KingdomsController(KingdomService kingdoms, BrowseOtherGate 
     [HttpGet("{kid:int}/boards/{slug}")]
     public async Task<IActionResult> Board(int kid, string slug, CancellationToken ct)
     {
-        if (await browse.BlockedAsync(kid, ct) is { } gate) return this.GatePage(gate);
+        if (ValidKid(kid) && await browse.BlockedAsync(kid, ct) is { } gate) return this.GatePage(gate);
 
         var page = ValidKid(kid) ? await kingdoms.GetBoardAsync(kid, slug, ct) : PageResult.Invalid<BoardVm>();
         if (page.Status == MightPulseStatus.NotFound)

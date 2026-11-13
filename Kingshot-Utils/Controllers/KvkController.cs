@@ -33,7 +33,7 @@ public sealed class KvkController(KvkService kvk, SafeSiteSettings settings, Bro
     [HttpGet("{kid:int}")]
     public async Task<IActionResult> Details(int kid, CancellationToken ct)
     {
-        if (await browse.BlockedAsync(kid, ct) is { } gate) return this.GatePage(gate);
+        if (ValidKid(kid) && await browse.BlockedAsync(kid, ct) is { } gate) return this.GatePage(gate);
 
         var page = ValidKid(kid) ? await kvk.GetAsync(kid, ct) : PageResult.Invalid<KvkVm>();
         if (page.Status == MightPulseStatus.NotFound)

@@ -759,7 +759,7 @@
   <data name="Feature.kingdom.browse-other.Name" xml:space="preserve"><value>Browse other kingdoms</value></data>
   <data name="Feature.kingdom.browse-other.Description" xml:space="preserve"><value>Opening kingdoms other than the visitor's own.</value></data>
   <data name="Feature.player.full-image.Name" xml:space="preserve"><value>Full player image</value></data>
-  <data name="Feature.player.full-image.Description" xml:space="preserve"><value>Controls the enlarged view only. The small thumbnail uses the same image address, so it cannot be hidden separately.</value></data>
+  <data name="Feature.player.full-image.Description" xml:space="preserve"><value>Controls the enlarged view of player pictures, alliance flags and kingdom banners only. The small thumbnail uses the same image address, so it cannot be hidden separately.</value></data>
   <data name="Feature.player.lookup.Name" xml:space="preserve"><value>Player lookup</value></data>
   <data name="Feature.player.lookup.Description" xml:space="preserve"><value>Searching for a player and opening a player page.</value></data>
   <data name="Feature.player.compare.Name" xml:space="preserve"><value>Player comparison</value></data>

@@ -116,6 +116,18 @@ public class FeatureGatingTests
     }
 
     [Fact]
+    public async Task Invalid_kingdom_id_is_validated_before_the_browse_gate()
+    {
+        using var f = NewSite(new FakeMightPulseClient());
+        await Set(f, "kingdom.browse-other", "signed-in");
+        await f.Services.GetRequiredService<ISiteSettingsService>().SaveAsync(new SiteSettings { HomeKingdomId = 1241 });
+        foreach (var url in new[] { "/kingdoms/0", "/events/0", "/kvk/0", "/kingdoms/0/boards/power" })
+        {
+            Assert.DoesNotContain("data-feature-gate", await Body(await new UserSession(f).GetAsync(url)));
+        }
+    }
+
+    [Fact]
     public async Task Browse_other_restricts_nothing_without_a_home_kingdom()
     {
         using var f = NewSite(new FakeMightPulseClient());

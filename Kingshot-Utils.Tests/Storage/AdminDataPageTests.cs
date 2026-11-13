@@ -139,6 +139,30 @@ public class AdminDataPageTests
     }
 
     [Fact]
+    public async Task Admin_refresh_works_when_data_refresh_is_off_but_the_public_endpoint_refuses_the_owner()
+    {
+        using var e = new Env();
+        await e.Site.Services.GetRequiredService<Kingshot_Utils.Access.FeatureAccessStore>().SaveAsync("data.refresh", "off");
+        var settings = e.Site.Services.GetRequiredService<ISiteSettingsService>();
+        await settings.SaveAsync((await settings.GetAsync()) with { HomeKingdomId = 5, HomeAllianceTag = "ABC" });
+        var owner = await AdminSession.SignedInAsync(e.Site);
+        await owner.GetAsync(Page); // fetched and stored just now
+
+        var calls = e.Fake.Player.Calls;
+        Assert.Equal("/admin/data?done=refreshed", Loc(await owner.PostFormAsync("/admin/data", "/admin/data/refresh", new() { ["resourceKey"] = PlayerKey })));
+        Assert.Equal(calls + 1, e.Fake.Player.Calls);
+
+        var home = await owner.PostFormAsync("/admin/data", "/admin/data/refresh-home", new());
+        Assert.StartsWith("/admin/data?done=home&r=", Loc(home));
+        Assert.Equal(1, e.Fake.Kingdom.Calls);
+
+        var before = e.Fake.Player.Calls;
+        var publicRes = await owner.PostFormAsync(Page, "/refresh", new() { ["resourceKey"] = PlayerKey, ["returnUrl"] = Page });
+        Assert.EndsWith("refreshed=denied", Loc(publicRes));
+        Assert.Equal(before, e.Fake.Player.Calls);
+    }
+
+    [Fact]
     public async Task Rejects_an_unparseable_resource_key()
     {
         using var e = new Env();

@@ -157,45 +157,45 @@
 
         @if (Model.HeroesGate is null)
         {
-        <section aria-labelledby="govgear-title">
-            <h2 id="govgear-title" class="section-head">@L["Players.GovGear"]</h2>
-            @if (p.GovGear is null)
-            {
-                <p class="meta">@Html.NotAvailable()</p>
-            }
-            else if (p.GovGear.Hidden)
-            {
-                <p class="meta" data-govgear="hidden">@L["Players.GovGearHidden"]</p>
-            }
-            else if (p.GovGear.Items.Count == 0)
-            {
-                <p class="meta">@L["Players.GovGearEmpty"]</p>
-            }
-            else
-            {
-                <div class="panel panel--flush">
-                    <table class="data-table">
-                        <thead>
-                        <tr>
-                            <th scope="col">@L["Players.GearSlot"]</th>
-                            <th scope="col">@L["Players.GearItem"]</th>
-                            <th scope="col" class="cell-num">@L["Players.Enhancement"]</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        @foreach (var item in p.GovGear.Items)
-                        {
+            <section aria-labelledby="govgear-title">
+                <h2 id="govgear-title" class="section-head">@L["Players.GovGear"]</h2>
+                @if (p.GovGear is null)
+                {
+                    <p class="meta">@Html.NotAvailable()</p>
+                }
+                else if (p.GovGear.Hidden)
+                {
+                    <p class="meta" data-govgear="hidden">@L["Players.GovGearHidden"]</p>
+                }
+                else if (p.GovGear.Items.Count == 0)
+                {
+                    <p class="meta">@L["Players.GovGearEmpty"]</p>
+                }
+                else
+                {
+                    <div class="panel panel--flush">
+                        <table class="data-table">
+                            <thead>
                             <tr>
-                                <th scope="row" class="cell-mute" dir="auto">@(item.Slot ?? L["NotAvailable"].Value)</th>
-                                <td dir="auto">@(item.Name ?? L["NotAvailable"].Value)</td>
-                                <td class="cell-num">@Html.Number(item.Level)</td>
+                                <th scope="col">@L["Players.GearSlot"]</th>
+                                <th scope="col">@L["Players.GearItem"]</th>
+                                <th scope="col" class="cell-num">@L["Players.Enhancement"]</th>
                             </tr>
-                        }
-                        </tbody>
-                    </table>
-                </div>
-            }
-        </section>
+                            </thead>
+                            <tbody>
+                            @foreach (var item in p.GovGear.Items)
+                            {
+                                <tr>
+                                    <th scope="row" class="cell-mute" dir="auto">@(item.Slot ?? L["NotAvailable"].Value)</th>
+                                    <td dir="auto">@(item.Name ?? L["NotAvailable"].Value)</td>
+                                    <td class="cell-num">@Html.Number(item.Level)</td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </section>
         }
     </div>
     @if (Model.HeroesGate is not FeatureGate.Hidden)

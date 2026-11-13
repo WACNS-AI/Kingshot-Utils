@@ -40,7 +40,8 @@
     }
 
     var returnUrl = Context.Request.PathBase + Context.Request.Path
-        + QueryString.Create(Context.Request.Query.Where(q => q.Key != "refreshed").SelectMany(q => q.Value.Select(v => new KeyValuePair<string, string?>(q.Key, v))));}
+        + QueryString.Create(Context.Request.Query.Where(q => q.Key != "refreshed").SelectMany(q => q.Value.Select(v => new KeyValuePair<string, string?>(q.Key, v))));
+}
 @if (age is not null || Model.DataTime is not null || Model.IsStale || decision is not null || flash is not null)
 {
     <div class="data-status@(Model.IsStale ? " data-status--stale" : "")">

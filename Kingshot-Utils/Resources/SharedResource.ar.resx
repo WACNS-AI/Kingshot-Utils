@@ -759,7 +759,7 @@
   <data name="Feature.kingdom.browse-other.Name" xml:space="preserve"><value>تصفّح الممالك الأخرى</value></data>
   <data name="Feature.kingdom.browse-other.Description" xml:space="preserve"><value>فتح ممالك غير مملكة الزائر.</value></data>
   <data name="Feature.player.full-image.Name" xml:space="preserve"><value>صورة اللاعب الكاملة</value></data>
-  <data name="Feature.player.full-image.Description" xml:space="preserve"><value>تتحكم في العرض المكبّر فقط. الصورة المصغّرة تستخدم عنوان الصورة نفسه فلا يمكن إخفاؤها على حدة.</value></data>
+  <data name="Feature.player.full-image.Description" xml:space="preserve"><value>تتحكم فقط في العرض المكبّر لصور اللاعبين وأعلام التحالفات وشعارات الممالك. الصورة المصغّرة تستخدم عنوان الصورة نفسه فلا يمكن إخفاؤها على حدة.</value></data>
   <data name="Feature.player.lookup.Name" xml:space="preserve"><value>البحث عن لاعب</value></data>
   <data name="Feature.player.lookup.Description" xml:space="preserve"><value>البحث عن لاعب وفتح صفحته.</value></data>
   <data name="Feature.player.compare.Name" xml:space="preserve"><value>مقارنة اللاعبين</value></data>

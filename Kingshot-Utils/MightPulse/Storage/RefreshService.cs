@@ -52,11 +52,13 @@ public sealed class RefreshService(
     private bool? _featureAllowed;
 
     /// <summary>The decision for the refresh button of a block showing <paramref name="resourceKey"/> whose data is from <paramref name="dataTime"/>.</summary>
-    public async Task<RefreshDecision> EvaluateAsync(string resourceKey, DateTimeOffset? dataTime, CancellationToken ct = default)
+    public async Task<RefreshDecision> EvaluateAsync(string resourceKey, DateTimeOffset? dataTime, CancellationToken ct = default, bool adminOverride = false)
     {
         var limits = _limits ??= await LimitsAsync(ct);
         var count = _inLastHour ??= await CountLastHourAsync(ct);
         var key = _keyAvailable ??= await KeyAvailableAsync(ct);
+        // The admin panel (owner only) skips the feature gate, wait and cap; it still needs an API key.
+        if (adminOverride && visitor.IsOwner) return RefreshPolicy.Decide(time.GetUtcNow(), dataTime, limits, count, true, true, key);
         var allowed = _featureAllowed ??= await access.CanAsync(Feature, ct);
         return RefreshPolicy.Decide(time.GetUtcNow(), dataTime, limits, count, visitor.IsOwner && allowed, allowed, key); // the owner passes everything except a feature that is switched off
     }
@@ -87,7 +89,7 @@ public sealed class RefreshService(
     /// <see cref="RefreshBlock.NoApiKeyAvailable"/>; a Pending or NotFound answer is allowed but neutral and spends no allowance.
     /// The stored copy is kept in every non-Ok case.
     /// </summary>
-    public async Task<RefreshResult> RefreshWithOutcomeAsync(MightPulseResource r, CancellationToken ct = default)
+    public async Task<RefreshResult> RefreshWithOutcomeAsync(MightPulseResource r, CancellationToken ct = default, bool adminOverride = false)
     {
         var resourceGate = Stripe(ResourceStripes, r.Key);
         await resourceGate.WaitAsync(ct);
@@ -103,7 +105,7 @@ public sealed class RefreshService(
             {
                 _inLastHour = null; // another request may just have refreshed
                 _keyAvailable = null;
-                decision = await EvaluateAsync(r.Key, copy?.DataTime, ct);
+                decision = await EvaluateAsync(r.Key, copy?.DataTime, ct, adminOverride);
                 if (decision.Allowed)
                 {
                     inFlightId = await InsertAsync(r.Key, InFlight);

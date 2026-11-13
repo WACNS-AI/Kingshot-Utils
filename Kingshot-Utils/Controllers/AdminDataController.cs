@@ -70,7 +70,7 @@ public sealed class AdminDataController(
     public async Task<IActionResult> Refresh([FromForm] string? resourceKey, CancellationToken ct)
     {
         if (!MightPulseResource.TryParse(resourceKey, out var resource) || resource is null) return BadRequest();
-        var result = await refresh.RefreshWithOutcomeAsync(resource, ct);
+        var result = await refresh.RefreshWithOutcomeAsync(resource, ct, adminOverride: true);
         var code = result.Outcome switch
         {
             RefreshService.Ok => "refreshed",
@@ -113,7 +113,7 @@ public sealed class AdminDataController(
         var outcomes = new List<string>();
         foreach (var resource in HomeRefreshJob.HomeResources(kid, s.HomeAllianceTag))
         {
-            var result = await refresh.RefreshWithOutcomeAsync(resource, ct);
+            var result = await refresh.RefreshWithOutcomeAsync(resource, ct, adminOverride: true);
             outcomes.Add(OutcomeCodes.Contains(result.Outcome, StringComparer.Ordinal) ? result.Outcome : "failed");
         }
 
