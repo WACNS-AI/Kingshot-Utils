@@ -2,6 +2,8 @@ using Kingshot_Utils.Access;
 using Kingshot_Utils.Features.Input;
 using Kingshot_Utils.Features.Players;
 using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.Search;
+using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
@@ -9,16 +11,32 @@ namespace Kingshot_Utils.Controllers;
 
 [Route("players")]
 [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
-public sealed class PlayersController(PlayerService players, IAccessService access) : Controller
+public sealed class PlayersController(PlayerService players, IAccessService access, SearchIndex search, ISiteSettingsService settings) : Controller
 {
     [HttpGet(""), RequireFeature("player.lookup")]
     public IActionResult Index() => View(new PlayersIndexVm());
 
+    /// <summary>A governor id opens the profile; anything with letters is a name and goes to the search results.</summary>
     [HttpGet("lookup"), RequireFeature("player.lookup")]
-    public IActionResult Lookup(string? id) =>
-        IdParsing.TryParseGovernorId(id, out var governorId)
-            ? RedirectToAction(nameof(Profile), new { id = governorId })
-            : View(nameof(Index), new PlayersIndexVm { LookupInput = id, LookupInvalid = true });
+    public async Task<IActionResult> Lookup(string? id, CancellationToken ct)
+    {
+        if (IdParsing.TryParseGovernorId(id, out var governorId)) return RedirectToAction(nameof(Profile), new { id = governorId });
+        var text = id?.Trim() ?? "";
+        var min = (await settings.GetAsync(ct)).SearchMinChars;
+        if (text.Any(char.IsLetter) && text.Length >= min) return RedirectToAction(nameof(Search), new { q = text });
+        return View(nameof(Index), new PlayersIndexVm { LookupInput = id, LookupInvalid = true });
+    }
+
+    [HttpGet("search"), RequireFeature("player.lookup")]
+    public async Task<IActionResult> Search(string? q, CancellationToken ct)
+    {
+        var s = await settings.GetAsync(ct);
+        var text = (q ?? "").Trim();
+        if (text.Length > 100) text = text[..100];
+        var tooShort = text.Length < s.SearchMinChars;
+        IReadOnlyList<PlayerHit> hits = tooShort ? [] : await search.SearchPlayersAsync(text, s.SearchMaxResults, ct);
+        return View(new PlayerSearchVm(text, hits, tooShort, s.SearchMinChars, s.SearchMaxResults));
+    }
 
     [HttpGet("compare"), RequireFeature("player.compare")]
     public async Task<IActionResult> Compare(string? ids, CancellationToken ct)

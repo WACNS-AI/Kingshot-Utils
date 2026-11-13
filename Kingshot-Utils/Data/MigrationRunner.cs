@@ -5,7 +5,9 @@ namespace Kingshot_Utils.Data;
 
 public sealed partial class MigrationRunner(IMySqlDb db, ILogger<MigrationRunner> log)
 {
-    private const string LockName = "kingshot_migrations";
+    // The lock guards one database, so it is named after it: other databases on the same server (test databases running
+    // in parallel, a second site) never wait on it. MySQL lock names are at most 64 characters.
+    private const string LockExpr = "LEFT(CONCAT('migrations:', DATABASE()), 64)";
     private const int LockTimeoutSeconds = 30;
 
     [GeneratedRegex(@"\.Data\.Migrations\.(?<version>\d{4})_(?<name>[^.]+)\.sql$")]
@@ -21,10 +23,10 @@ public sealed partial class MigrationRunner(IMySqlDb db, ILogger<MigrationRunner
         // GET_LOCK is per connection, so the whole run uses one connection.
         await using var conn = await db.OpenAsync(false, ct);
         var got = await conn.ExecuteScalarAsync<int?>(
-            new CommandDefinition("SELECT GET_LOCK(@name, @timeout)", new { name = LockName, timeout = LockTimeoutSeconds }, cancellationToken: ct));
+            new CommandDefinition($"SELECT GET_LOCK({LockExpr}, @timeout)", new { timeout = LockTimeoutSeconds }, cancellationToken: ct));
         if (got != 1)
         {
-            throw new InvalidOperationException($"Could not acquire migration lock '{LockName}' within {LockTimeoutSeconds}s.");
+            throw new InvalidOperationException($"Could not acquire the migration lock for this database within {LockTimeoutSeconds}s.");
         }
 
         try
@@ -56,7 +58,7 @@ public sealed partial class MigrationRunner(IMySqlDb db, ILogger<MigrationRunner
         }
         finally
         {
-            await conn.ExecuteAsync(new CommandDefinition("SELECT RELEASE_LOCK(@name)", new { name = LockName }));
+            await conn.ExecuteAsync(new CommandDefinition($"SELECT RELEASE_LOCK({LockExpr})"));
         }
     }
 

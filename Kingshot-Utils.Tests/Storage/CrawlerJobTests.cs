@@ -1,0 +1,228 @@
+using System.Net;
+using System.Text.Json;
+using Kingshot_Utils.Crawler;
+using Kingshot_Utils.Data;
+using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.MightPulse.Dtos;
+using Kingshot_Utils.MightPulse.Storage;
+using Kingshot_Utils.Settings;
+using Kingshot_Utils.Tests.Admin;
+using Kingshot_Utils.Tests.Infrastructure;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Kingshot_Utils.Tests.Storage;
+
+public class CrawlerJobTests
+{
+    private static readonly DateTimeOffset T0 = new(2026, 11, 13, 10, 0, 0, TimeSpan.Zero);
+
+    private static T Fixture<T>(string name) =>
+        JsonSerializer.Deserialize<T>(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", name)), MightPulseJson.Options)!;
+
+    /// <summary>Answers like MightPulse from the recorded fixtures; any key can be overridden.</summary>
+    private sealed class FakeRefresher : IMightPulseRefresher
+    {
+        public List<string> Calls { get; } = [];
+        public Dictionary<string, MightPulseResult<object>> Overrides { get; } = new(StringComparer.Ordinal);
+        public Func<string, MightPulseResult<object>?>? Rule { get; set; }
+
+        public Task<MightPulseResult<object>> RefreshAsync(MightPulseResource r, CallPriority p, long? userId, CancellationToken ct)
+        {
+            Assert.Equal(CallPriority.Background, p);
+            Assert.Null(userId);
+            Calls.Add(r.Key);
+            if (Overrides.TryGetValue(r.Key, out var o)) return Task.FromResult(o);
+            if (Rule?.Invoke(r.Key) is { } ruled) return Task.FromResult(ruled);
+            object? value = r switch
+            {
+                KingdomResource => Fixture<KingdomDetailDto>("kingdom_boards.json"),
+                AllianceResource => Fixture<AllianceDto>("alliance_full.json"),
+                RanksResource => new RanksDto { Ok = true },
+                PlayersBatchResource b => new PlayersBatchDto
+                {
+                    Ok = true,
+                    Players = b.Ids.Select(id => new PlayerDto { GovernorId = long.Parse(id), Player = new PlayerBaseDto { GovernorId = long.Parse(id), NickName = "P" + id } }).ToList(),
+                },
+                _ => null,
+            };
+            return Task.FromResult(new MightPulseResult<object>(MightPulseStatus.Ok, value));
+        }
+    }
+
+    private sealed class Env : IDisposable
+    {
+        public SiteFactory Site { get; } = new();
+        public FakeRefresher Refresher { get; } = new();
+        public CrawlerJob Job { get; }
+        public IMySqlDb Db => Site.Services.GetRequiredService<IMySqlDb>();
+        public ISiteSettingsService Settings => Site.Services.GetRequiredService<ISiteSettingsService>();
+        public StoredResourceStore Store => Site.Services.GetRequiredService<StoredResourceStore>();
+
+        public Env()
+        {
+            Job = new CrawlerJob(Refresher, Store, Settings, Db, TimeProvider.System);
+        }
+
+        public async Task Configure(Func<SiteSettings, SiteSettings> change) => await Settings.SaveAsync(change(await Settings.GetAsync()));
+
+        public Task<DateTime?> DueOf(string key) => Db.QuerySingleOrDefaultAsync<DateTime?>("SELECT due_utc FROM crawl_queue WHERE resource_key = @key", new { key });
+
+        public void Dispose() => Site.Dispose();
+    }
+
+    private static SiteSettings Home(SiteSettings s) => s with
+    {
+        HomeKingdomId = 1241, CrawlerEnabled = true, CrawlerScope = CrawlerScope.Home, CrawlerAlliancesPerKingdom = 3,
+        CrawlerMaxCallsPerMinute = 1000, CrawlerTickSeconds = 60, CrawlerMaxCallsPerDay = 10_000, CrawlerIntervalHours = 24,
+        CrawlerTopPlayers = true, CrawlerPlayerDetails = false, CrawlerRefreshStored = false,
+    };
+
+    [Fact]
+    public async Task Does_nothing_while_disabled()
+    {
+        using var e = new Env();
+        await e.Configure(s => Home(s) with { CrawlerEnabled = false });
+        Assert.Equal(0, await e.Job.RunOnceAsync(T0, default));
+        Assert.Empty(e.Refresher.Calls);
+    }
+
+    [Fact]
+    public async Task Walks_the_home_kingdom_to_its_top_alliances_then_waits_for_the_interval()
+    {
+        using var e = new Env();
+        await e.Configure(Home);
+
+        Assert.Equal(4, await e.Job.RunOnceAsync(T0, default));
+        Assert.Equal("kingdom:1241", e.Refresher.Calls[0]);
+        Assert.Equal(3, e.Refresher.Calls.Count(c => c.StartsWith("alliance:1241:", StringComparison.Ordinal)));
+        Assert.DoesNotContain("ranks:1241:personal_power", e.Refresher.Calls); // the kingdom answer already carried the board
+        Assert.Equal(T0.AddHours(24).UtcDateTime, await e.DueOf("kingdom:1241"));
+
+        e.Refresher.Calls.Clear();
+        Assert.Equal(0, await e.Job.RunOnceAsync(T0.AddHours(1), default));
+        Assert.Equal(4, await e.Job.RunOnceAsync(T0.AddHours(24), default));
+    }
+
+    [Fact]
+    public async Task Daily_and_per_tick_budgets_hold_and_are_counted()
+    {
+        using var e = new Env();
+        await e.Configure(s => Home(s) with { CrawlerMaxCallsPerDay = 2 });
+
+        Assert.Equal(2, await e.Job.RunOnceAsync(T0, default));
+        Assert.Equal(0, await e.Job.RunOnceAsync(T0.AddMinutes(1), default));
+        Assert.Equal("budget", e.Job.LastStop);
+        Assert.Equal(2, await e.Db.ExecuteScalarAsync<int>("SELECT calls FROM crawl_calls"));
+
+        // A new UTC day has a new budget; a 1-per-minute limit with a 60 s tick allows one call per tick.
+        await e.Configure(s => s with { CrawlerMaxCallsPerDay = 100, CrawlerMaxCallsPerMinute = 1 });
+        Assert.Equal(1, await e.Job.RunOnceAsync(T0.AddDays(1), default));
+    }
+
+    [Fact]
+    public async Task Stops_without_spending_when_no_key_is_available_and_backs_off_failures()
+    {
+        using var e = new Env();
+        await e.Configure(Home);
+
+        e.Refresher.Rule = _ => new MightPulseResult<object>(MightPulseStatus.QuotaExhausted, ErrorCode: "no_key");
+        Assert.Equal(0, await e.Job.RunOnceAsync(T0, default));
+        Assert.Equal("no_key", e.Job.LastStop);
+        Assert.Equal(T0.UtcDateTime, await e.DueOf("kingdom:1241")); // still due
+
+        e.Refresher.Rule = _ => new MightPulseResult<object>(MightPulseStatus.Unavailable, ErrorCode: "timeout");
+        await e.Configure(s => s with { CrawlerRetryMinutes = 10 });
+        Assert.Equal(1, await e.Job.RunOnceAsync(T0, default));
+        Assert.Equal(T0.AddMinutes(10).UtcDateTime, await e.DueOf("kingdom:1241"));
+        Assert.Equal(1, await e.Job.RunOnceAsync(T0.AddMinutes(10), default));
+        Assert.Equal(T0.AddMinutes(30).UtcDateTime, await e.DueOf("kingdom:1241")); // doubled
+    }
+
+    [Fact]
+    public async Task Player_details_come_50_per_call_and_are_stored_per_player()
+    {
+        using var e = new Env();
+        await e.Configure(s => Home(s) with { CrawlerAlliancesPerKingdom = 1, CrawlerTopPlayers = false, CrawlerPlayerDetails = true });
+
+        var calls = await e.Job.RunOnceAsync(T0, default);
+        var batches = e.Refresher.Calls.Where(c => c.StartsWith("players:", StringComparison.Ordinal)).ToList();
+        Assert.Equal(2, batches.Count); // 97 members: 50 + 47
+        Assert.Equal(1 + 1 + 2, calls);
+        Assert.NotNull(await e.Store.GetAsync("player:governor:134423818"));
+        Assert.Equal(0, await e.Db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM stored_resources WHERE kind = 'players'"));
+        Assert.Equal(T0.AddHours(24).UtcDateTime, await e.DueOf("player:governor:134423818"));
+    }
+
+    [Fact]
+    public async Task Refreshes_every_stored_copy_older_than_the_interval()
+    {
+        using var e = new Env();
+        await e.Configure(s => Home(s) with { HomeKingdomId = null, CrawlerScope = CrawlerScope.List, CrawlerKingdoms = [], CrawlerRefreshStored = true });
+        await e.Store.SaveAsync(new StoredCopy("events:77", "{}", MightPulseStatus.Ok, T0.AddHours(-30), 0, null, null));
+        await e.Store.SaveAsync(new StoredCopy("events:78", "{}", MightPulseStatus.Ok, T0.AddHours(-2), 0, null, null));
+
+        await e.Job.RunOnceAsync(T0, default);
+        Assert.Equal(["events:77"], e.Refresher.Calls);
+    }
+
+    [Fact]
+    public async Task All_scope_reads_the_kingdom_list_page_by_page()
+    {
+        using var e = new Env();
+        await e.Configure(s => Home(s) with { CrawlerScope = CrawlerScope.All, CrawlerAlliancesPerKingdom = 0, CrawlerTopPlayers = false });
+        e.Refresher.Rule = key => key switch
+        {
+            "kingdoms:1:100" => new(MightPulseStatus.Ok, new KingdomPage { Ok = true, Page = 1, Pages = 2, Kingdoms = [new KingdomDto { Kid = 5 }, new KingdomDto { Kid = 6 }] }),
+            "kingdoms:2:100" => new(MightPulseStatus.Ok, new KingdomPage { Ok = true, Page = 2, Pages = 2, Kingdoms = [new KingdomDto { Kid = 7 }] }),
+            _ => null,
+        };
+
+        await e.Job.RunOnceAsync(T0, default);
+        Assert.Equal(["kingdoms:1:100", "kingdom:5", "kingdom:6"], e.Refresher.Calls);
+        e.Refresher.Calls.Clear();
+        await e.Job.RunOnceAsync(T0.AddMinutes(1), default);
+        Assert.Equal(["kingdoms:2:100", "kingdom:7"], e.Refresher.Calls);
+        Assert.NotNull((await e.Job.StatsAsync()).AllKingdomsListedUtc);
+
+        e.Refresher.Calls.Clear();
+        await e.Job.RunOnceAsync(T0.AddMinutes(2), default);
+        Assert.Empty(e.Refresher.Calls); // listed, and everything is fresh
+    }
+
+    [Fact]
+    public async Task Crawler_page_saves_validates_and_clears_the_queue_when_the_scope_changes()
+    {
+        using var f = new SiteFactory();
+        Assert.NotEqual(HttpStatusCode.OK, (await new AdminSession(f).GetAsync("/admin/crawler")).StatusCode);
+        var admin = await AdminSession.SignedInAsync(f);
+        var settings = f.Services.GetRequiredService<ISiteSettingsService>();
+        var job = f.Services.GetRequiredService<CrawlerJob>();
+        await job.EnqueueAsync(["kingdom:9"], DateTimeOffset.UtcNow);
+
+        Dictionary<string, string> Form(string scope, string kingdoms) => new()
+        {
+            ["scope"] = scope, ["kingdoms"] = kingdoms, ["intervalHours"] = "6", ["maxCallsPerDay"] = "3000", ["maxCallsPerMinute"] = "30",
+            ["tickSeconds"] = "20", ["alliancesPerKingdom"] = "50", ["retryMinutes"] = "5", ["searchMinChars"] = "3", ["searchMaxResults"] = "40",
+            ["refreshStored"] = "true",
+        };
+
+        var bad = await admin.PostFormAsync("/admin/crawler", "/admin/crawler/settings", Form("List", "abc"));
+        Assert.Equal(HttpStatusCode.OK, bad.StatusCode);
+        Assert.Contains("data-admin-errors=\"Kingdoms\"", await bad.Content.ReadAsStringAsync());
+
+        var ok = await admin.PostFormAsync("/admin/crawler", "/admin/crawler/settings", Form("List", "2585, 1241 2585"));
+        Assert.Contains("done=saved", ok.Headers.Location!.OriginalString);
+        var s = await settings.GetAsync();
+        Assert.Equal(CrawlerScope.List, s.CrawlerScope);
+        Assert.Equal([2585, 1241], s.CrawlerKingdoms);
+        Assert.Equal(6, s.CrawlerIntervalHours);
+        Assert.Equal(3, s.SearchMinChars);
+        Assert.True(s.CrawlerRefreshStored);
+        Assert.False(s.CrawlerEnabled);
+        Assert.Equal(0, await f.Services.GetRequiredService<IMySqlDb>().ExecuteScalarAsync<int>("SELECT COUNT(*) FROM crawl_queue"));
+
+        var page = await (await admin.GetAsync("/admin/crawler")).Content.ReadAsStringAsync();
+        Assert.Contains("data-crawler-state=\"off\"", page);
+        Assert.Contains("2585, 1241", page);
+    }
+}

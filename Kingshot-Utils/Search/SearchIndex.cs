@@ -1,0 +1,257 @@
+using System.Globalization;
+using System.Text;
+using System.Text.Json;
+using Dapper;
+using Kingshot_Utils.Data;
+using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.MightPulse.Dtos;
+using Kingshot_Utils.MightPulse.Storage;
+
+namespace Kingshot_Utils.Search;
+
+public sealed record PlayerHit(long GovernorId, long? Uid, string NickName, int? Kid, string? AllianceTag, long? Power, DateTime UpdatedUtc);
+
+public sealed record AllianceHit(int Kid, string Tag, long? Aid, string? Name, long? Power, int? MemberCount, DateTime UpdatedUtc);
+
+/// <summary>
+/// Name search over everything the site has stored. Every saved MightPulse copy is read for players and alliances
+/// (a player page, a batch, an alliance with its members, a ranking board, a kingdom's boards) and upserted into
+/// <c>search_players</c> / <c>search_alliances</c>. Indexing never fails the save that triggered it.
+/// </summary>
+public sealed class SearchIndex(IMySqlDb db, TimeProvider time, ILogger<SearchIndex>? logger = null)
+{
+    private const string PowerBoardPlayers = "personal_power";
+    private const string PowerBoardAlliances = "alliance_power";
+
+    private sealed record PlayerRow(long GovernorId, long? Uid, string NickName, int? Kid, string? Tag, long? Power, bool TagKnown);
+
+    private sealed record AllianceRow(int Kid, string Tag, long? Aid, string? Name, long? Power, int? Members);
+
+    public async Task IndexAsync(StoredCopy copy, CancellationToken ct = default)
+    {
+        if (copy.Status != MightPulseStatus.Ok) return;
+        try
+        {
+            var players = new List<PlayerRow>();
+            var alliances = new List<AllianceRow>();
+            Collect(copy.Key.Split(':', 2)[0], copy.Json, players, alliances);
+            await UpsertPlayersAsync(players, ct);
+            await UpsertAlliancesAsync(alliances, ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger?.LogWarning(ex, "Indexing {ResourceKey} for search failed", copy.Key);
+        }
+    }
+
+    private static void Collect(string kind, string json, List<PlayerRow> players, List<AllianceRow> alliances)
+    {
+        switch (kind)
+        {
+            case "player":
+                AddPlayer(JsonSerializer.Deserialize<PlayerDto>(json, MightPulseJson.Options), players);
+                break;
+            case "players":
+                foreach (var p in JsonSerializer.Deserialize<PlayersBatchDto>(json, MightPulseJson.Options)?.Players ?? []) AddPlayer(p, players);
+                break;
+            case "alliance":
+                var a = JsonSerializer.Deserialize<AllianceDto>(json, MightPulseJson.Options);
+                if (a is null) break;
+                var kid = (int?)(a.Kid ?? a.Info?.Kid);
+                var tag = a.Tag ?? a.Info?.Abbr;
+                if (kid is { } k && !string.IsNullOrWhiteSpace(tag))
+                {
+                    alliances.Add(new AllianceRow(k, tag, a.Aid ?? a.Info?.Aid, a.Info?.Name, a.Info?.Power, a.MemberCount ?? a.Info?.Count));
+                    foreach (var m in a.Members ?? [])
+                    {
+                        if (m.GovernorId is { } gid && !string.IsNullOrWhiteSpace(m.NickName))
+                            players.Add(new PlayerRow(gid, m.Uid, m.NickName!, (int?)(m.Kid ?? k), tag, m.Power, true));
+                    }
+                }
+
+                break;
+            case "ranks":
+                var r = JsonSerializer.Deserialize<RanksDto>(json, MightPulseJson.Options);
+                foreach (var b in (r?.Boards ?? []).Append(r?.Board)) AddBoard(b, (int?)r?.Kid, players, alliances);
+                break;
+            case "kingdom":
+                var kd = JsonSerializer.Deserialize<KingdomDetailDto>(json, MightPulseJson.Options);
+                foreach (var b in kd?.Boards ?? []) AddBoard(b, (int?)kd?.Kid, players, alliances);
+                break;
+        }
+    }
+
+    private static void AddPlayer(PlayerDto? p, List<PlayerRow> players)
+    {
+        var gid = p?.GovernorId ?? p?.Player?.GovernorId;
+        if (p is null || gid is null || string.IsNullOrWhiteSpace(p.NickName)) return;
+        // A full player record is authoritative about the alliance, including having none.
+        players.Add(new PlayerRow(gid.Value, p.Uid ?? p.Player?.Uid, p.NickName!, (int?)p.Kid, p.Alliance?.Abbr, p.Power, true));
+    }
+
+    private static void AddBoard(RankBoardDto? board, int? kid, List<PlayerRow> players, List<AllianceRow> alliances)
+    {
+        if (board?.Rows is null) return;
+        foreach (var row in board.Rows)
+        {
+            var rowKid = (int?)row.Kid ?? kid;
+            if (board.Kind == "alliance" && rowKid is { } ak && !string.IsNullOrWhiteSpace(row.Abbr))
+                alliances.Add(new AllianceRow(ak, row.Abbr!, row.Aid, row.Name, board.Key == PowerBoardAlliances ? row.Score : null, row.MemberCount));
+            else if (board.Kind == "player" && row.GovernorId is { } gid && !string.IsNullOrWhiteSpace(row.NickName))
+                players.Add(new PlayerRow(gid, row.Uid, row.NickName!, rowKid, row.AllianceAbbr, board.Key == PowerBoardPlayers ? row.Score : null, false));
+        }
+    }
+
+    private async Task UpsertPlayersAsync(List<PlayerRow> rows, CancellationToken ct)
+    {
+        // The last row for a governor wins inside one copy. A full player record is authoritative about the alliance
+        // (null means "in none"); a board row only adds a tag it shows and never clears a known one.
+        var distinct = rows.GroupBy(r => r.GovernorId).Select(g => g.Last()).ToList();
+        await UpsertPlayersAsync(distinct.Where(r => r.TagKnown).ToList(), "new.alliance_tag", ct);
+        await UpsertPlayersAsync(distinct.Where(r => !r.TagKnown).ToList(), "COALESCE(new.alliance_tag, search_players.alliance_tag)", ct);
+    }
+
+    private async Task UpsertPlayersAsync(List<PlayerRow> rows, string tagUpdate, CancellationToken ct)
+    {
+        foreach (var chunk in rows.Chunk(200))
+        {
+            var sql = new StringBuilder("INSERT INTO search_players (governor_id, uid, nick_name, kid, alliance_tag, power, updated_utc) VALUES ");
+            var args = new DynamicParameters();
+            for (var i = 0; i < chunk.Length; i++)
+            {
+                var r = chunk[i];
+                if (i > 0) sql.Append(',');
+                sql.Append(CultureInfo.InvariantCulture, $"(@g{i},@u{i},@n{i},@k{i},@t{i},@p{i},@now)");
+                args.Add($"g{i}", r.GovernorId); args.Add($"u{i}", r.Uid); args.Add($"n{i}", Cap(r.NickName, 100)); args.Add($"k{i}", r.Kid);
+                args.Add($"t{i}", string.IsNullOrWhiteSpace(r.Tag) ? null : Cap(r.Tag, 20)); args.Add($"p{i}", r.Power);
+            }
+
+            args.Add("now", time.GetUtcNow().UtcDateTime);
+            sql.Append(" AS new ON DUPLICATE KEY UPDATE nick_name = new.nick_name, uid = COALESCE(new.uid, search_players.uid), " +
+                       $"kid = COALESCE(new.kid, search_players.kid), alliance_tag = {tagUpdate}, " +
+                       "power = COALESCE(new.power, search_players.power), updated_utc = new.updated_utc");
+            await db.ExecuteAsync(sql.ToString(), args, ct);
+        }
+    }
+
+    private async Task UpsertAlliancesAsync(List<AllianceRow> rows, CancellationToken ct)
+    {
+        var distinct = rows.GroupBy(r => (r.Kid, r.Tag)).Select(g => g.Last()).ToList();
+        foreach (var chunk in distinct.Chunk(200))
+        {
+            var sql = new StringBuilder("INSERT INTO search_alliances (kid, tag, aid, name, power, member_count, updated_utc) VALUES ");
+            var args = new DynamicParameters();
+            for (var i = 0; i < chunk.Length; i++)
+            {
+                var r = chunk[i];
+                if (i > 0) sql.Append(',');
+                sql.Append(CultureInfo.InvariantCulture, $"(@k{i},@t{i},@a{i},@n{i},@p{i},@m{i},@now)");
+                args.Add($"k{i}", r.Kid); args.Add($"t{i}", Cap(r.Tag, 20)); args.Add($"a{i}", r.Aid); args.Add($"n{i}", Cap(r.Name, 100));
+                args.Add($"p{i}", r.Power); args.Add($"m{i}", r.Members);
+            }
+
+            args.Add("now", time.GetUtcNow().UtcDateTime);
+            sql.Append(" AS new ON DUPLICATE KEY UPDATE aid = COALESCE(new.aid, search_alliances.aid), name = COALESCE(new.name, search_alliances.name), " +
+                       "power = COALESCE(new.power, search_alliances.power), member_count = COALESCE(new.member_count, search_alliances.member_count), " +
+                       "updated_utc = new.updated_utc");
+            await db.ExecuteAsync(sql.ToString(), args, ct);
+        }
+    }
+
+    /// <summary>
+    /// Players whose name contains <paramref name="q"/> (or whose governor id / uid is <paramref name="q"/>): exact name
+    /// first, then names starting with it, then the rest, each by power.
+    /// </summary>
+    public async Task<IReadOnlyList<PlayerHit>> SearchPlayersAsync(string q, int limit, CancellationToken ct = default)
+    {
+        q = q.Trim();
+        if (q.Length == 0) return [];
+        var phrase = FullTextPhrase(q);
+        var id = long.TryParse(q, NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : -1;
+        const string cols = "governor_id AS GovernorId, uid AS Uid, nick_name AS NickName, kid AS Kid, alliance_tag AS AllianceTag, power AS Power, updated_utc AS UpdatedUtc";
+        var sql = $"""
+            SELECT * FROM (
+                SELECT {cols} FROM search_players WHERE governor_id = @id OR uid = @id
+                UNION SELECT {cols} FROM search_players WHERE nick_name LIKE CONCAT(@like, '%')
+                {(phrase is null ? "" : $"UNION SELECT {cols} FROM search_players WHERE MATCH(nick_name) AGAINST(@phrase IN BOOLEAN MODE)")}
+            ) hits
+            ORDER BY (GovernorId = @id OR Uid = @id) DESC, (NickName = @q) DESC, (NickName LIKE CONCAT(@like, '%')) DESC, Power IS NULL, Power DESC
+            LIMIT @limit
+            """;
+        var rows = await db.QueryAsync<PlayerHitRow>(sql, new { id, q, like = EscapeLike(q), phrase, limit }, readOnly: true, ct: ct);
+        return rows.Select(r => new PlayerHit(r.GovernorId, r.Uid, r.NickName, r.Kid, r.AllianceTag, r.Power, DateTime.SpecifyKind(r.UpdatedUtc, DateTimeKind.Utc))).ToList();
+    }
+
+    /// <summary>Alliances whose tag or name matches <paramref name="q"/>: exact tag first, then tag/name prefixes, then names containing it.</summary>
+    public async Task<IReadOnlyList<AllianceHit>> SearchAlliancesAsync(string q, int limit, CancellationToken ct = default)
+    {
+        q = q.Trim();
+        if (q.Length == 0) return [];
+        var phrase = FullTextPhrase(q);
+        const string cols = "kid AS Kid, tag AS Tag, aid AS Aid, name AS Name, power AS Power, member_count AS MemberCount, updated_utc AS UpdatedUtc";
+        var sql = $"""
+            SELECT * FROM (
+                SELECT {cols} FROM search_alliances WHERE tag COLLATE utf8mb4_0900_ai_ci LIKE CONCAT(@like, '%')
+                UNION SELECT {cols} FROM search_alliances WHERE name LIKE CONCAT(@like, '%')
+                {(phrase is null ? "" : $"UNION SELECT {cols} FROM search_alliances WHERE MATCH(name) AGAINST(@phrase IN BOOLEAN MODE)")}
+            ) hits
+            ORDER BY (Tag COLLATE utf8mb4_0900_ai_ci = @q) DESC, (Tag COLLATE utf8mb4_0900_ai_ci LIKE CONCAT(@like, '%')) DESC,
+                (Name LIKE CONCAT(@like, '%')) DESC, Power IS NULL, Power DESC
+            LIMIT @limit
+            """;
+        var rows = await db.QueryAsync<AllianceHitRow>(sql, new { q, like = EscapeLike(q), phrase, limit }, readOnly: true, ct: ct);
+        return rows.Select(r => new AllianceHit(r.Kid, r.Tag, r.Aid, r.Name, r.Power, r.MemberCount, DateTime.SpecifyKind(r.UpdatedUtc, DateTimeKind.Utc))).ToList();
+    }
+
+    /// <summary>Re-reads every stored copy into the index (after an upgrade, or from the admin page). Returns how many copies were read.</summary>
+    public async Task<int> RebuildAsync(StoredResourceStore store, CancellationToken ct = default)
+    {
+        string? after = null;
+        var count = 0;
+        while (true)
+        {
+            var page = await store.PageAsync(after, 200, ct);
+            if (page.Count == 0) return count;
+            foreach (var copy in page) await IndexAsync(copy, ct);
+            count += page.Count;
+            after = page[^1].Key;
+        }
+    }
+
+    public async Task<(long Players, long Alliances)> CountsAsync(CancellationToken ct = default) => (
+        await db.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM search_players", ct: ct),
+        await db.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM search_alliances", ct: ct));
+
+    /// <summary>A boolean-mode phrase for the ngram index, or null when the text is shorter than one ngram token (2).</summary>
+    private static string? FullTextPhrase(string q)
+    {
+        var clean = new string(q.Where(c => c is not ('"' or '+' or '-' or '<' or '>' or '(' or ')' or '~' or '*' or '@')).ToArray()).Trim();
+        return clean.Length < 2 ? null : $"\"{clean}\"";
+    }
+
+    private static string EscapeLike(string s) => s.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
+
+    private static string? Cap(string? s, int max) => s is null ? null : s.Length <= max ? s : s[..max];
+
+    private sealed class PlayerHitRow
+    {
+        public long GovernorId { get; set; }
+        public long? Uid { get; set; }
+        public string NickName { get; set; } = "";
+        public int? Kid { get; set; }
+        public string? AllianceTag { get; set; }
+        public long? Power { get; set; }
+        public DateTime UpdatedUtc { get; set; }
+    }
+
+    private sealed class AllianceHitRow
+    {
+        public int Kid { get; set; }
+        public string Tag { get; set; } = "";
+        public long? Aid { get; set; }
+        public string? Name { get; set; }
+        public long? Power { get; set; }
+        public int? MemberCount { get; set; }
+        public DateTime UpdatedUtc { get; set; }
+    }
+}

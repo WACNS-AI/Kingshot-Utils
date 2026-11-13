@@ -199,11 +199,13 @@ public class OwnerTests
 
         var html = await (await admin.GetAsync("/")).Content.ReadAsStringAsync();
         Assert.Contains("data-admin-link", html);
+        Assert.Contains("data-nav=\"admin\"", html); // in the main top menu too
         Assert.DoesNotContain("data-signin-link", html);
 
         var anon = await (await new AdminSession(f).GetAsync("/")).Content.ReadAsStringAsync();
         Assert.Contains("data-signin-link", anon);
         Assert.DoesNotContain("data-admin-link", anon);
+        Assert.DoesNotContain("data-nav=\"admin\"", anon);
     }
 
     [Fact]

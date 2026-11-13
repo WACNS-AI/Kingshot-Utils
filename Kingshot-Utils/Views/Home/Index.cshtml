@@ -32,10 +32,10 @@
         <section class="panel" aria-labelledby="find-player">
             <h2 id="find-player" class="panel-title">@L["Home.SearchPlayer"]</h2>
             <form class="id-form" method="get" action="/players/lookup" role="search">
-                <label class="form-label" for="home-player">@L["Players.GovernorId"]</label>
+                <label class="form-label" for="home-player">@L["Players.IdOrName"]</label>
                 <div class="id-form-row">
-                    <input class="form-control num" id="home-player" name="id" type="text" inputmode="numeric"
-                           autocomplete="off" spellcheck="false" dir="ltr" maxlength="40" required />
+                    <input class="form-control" id="home-player" name="id" type="text"
+                           autocomplete="off" spellcheck="false" dir="auto" maxlength="100" required />
                     <button type="submit" class="btn btn-primary">@L["Players.LookupSubmit"]</button>
                 </div>
             </form>
@@ -58,6 +58,7 @@
                 </div>
                 <button type="submit" class="btn btn-primary id-form-submit">@L["Alliances.LookupSubmit"]</button>
             </form>
+            <partial name="~/Views/Alliances/_SearchForm.cshtml" model="@((string?)null)" />
         </section>
 
         <section class="panel" aria-labelledby="find-kingdom">

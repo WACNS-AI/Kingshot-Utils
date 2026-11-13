@@ -19,8 +19,11 @@ public sealed record StoredStats(int Count, long TotalBytes, DateTimeOffset? Old
 
 public sealed record KindCount(string Kind, int Count);
 
-/// <summary>The stored copies of MightPulse data: the source of truth the pages are served from.</summary>
-public sealed class StoredResourceStore(IMySqlDb db)
+/// <summary>
+/// The stored copies of MightPulse data: the source of truth the pages are served from. Every saved copy also feeds the
+/// name-search index (when one is registered).
+/// </summary>
+public sealed class StoredResourceStore(IMySqlDb db, Search.SearchIndex? searchIndex = null)
 {
     private const string Columns =
         "resource_key AS ResourceKey, payload AS Payload, status AS Status, fetched_utc AS FetchedUtc, " +
@@ -58,7 +61,13 @@ public sealed class StoredResourceStore(IMySqlDb db)
         return row?.ToCopy();
     }
 
-    public Task SaveAsync(StoredCopy copy, CancellationToken ct = default) => db.ExecuteAsync(
+    public async Task SaveAsync(StoredCopy copy, CancellationToken ct = default)
+    {
+        await SaveRowAsync(copy, ct);
+        if (searchIndex is not null) await searchIndex.IndexAsync(copy, ct);
+    }
+
+    private Task SaveRowAsync(StoredCopy copy, CancellationToken ct) => db.ExecuteAsync(
         """
         INSERT INTO stored_resources (resource_key, kind, payload, status, fetched_utc, data_age_seconds, api_key_id, refreshed_by_user_id)
         VALUES (@key, @kind, @payload, @status, @fetched, @age, @apiKeyId, @userId) AS new
@@ -117,6 +126,21 @@ public sealed class StoredResourceStore(IMySqlDb db)
             new { pattern, take = Math.Clamp(take, 1, 1000) }, ct: ct);
         return rows.Select(r => r.ToCopy()).ToList();
     }
+
+    /// <summary>One page of all stored copies in key order, starting after <paramref name="afterKey"/> (for re-indexing).</summary>
+    public async Task<IReadOnlyList<StoredCopy>> PageAsync(string? afterKey, int take, CancellationToken ct = default)
+    {
+        var rows = await db.QueryAsync<Row>(
+            $"SELECT {Columns} FROM stored_resources WHERE resource_key > @afterKey ORDER BY resource_key LIMIT @take",
+            new { afterKey = afterKey ?? "", take = Math.Clamp(take, 1, 1000) }, ct: ct);
+        return rows.Select(r => r.ToCopy()).ToList();
+    }
+
+    /// <summary>Keys of copies fetched before <paramref name="olderThanUtc"/>, oldest first.</summary>
+    public Task<IReadOnlyList<string>> StaleKeysAsync(DateTimeOffset olderThanUtc, int take, CancellationToken ct = default) =>
+        db.QueryAsync<string>(
+            "SELECT resource_key FROM stored_resources WHERE fetched_utc < @cutoff ORDER BY fetched_utc LIMIT @take",
+            new { cutoff = olderThanUtc.UtcDateTime, take = Math.Clamp(take, 1, 10_000) }, ct: ct);
 
     private static DateTimeOffset? ToUtc(DateTime? d) =>
         d is { } v ? new DateTimeOffset(DateTime.SpecifyKind(v, DateTimeKind.Utc)) : null;

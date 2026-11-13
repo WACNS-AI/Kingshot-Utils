@@ -18,21 +18,24 @@ public sealed class MightPulseHttpClient : IMightPulseClient
     private readonly HttpClient _http;
     private readonly MightPulseOptions _options;
     private readonly string? _apiKey;
-    private readonly bool _forceFresh;
+    private readonly int? _maxAgeSeconds;
 
     public event Action<RateLimitSnapshot>? RateLimitObserved;
 
     /// <param name="apiKey">The key to send, supplied per client (it is not read from the options).</param>
-    /// <param name="forceFresh">Ask MightPulse for a live copy of player data (<c>max_age=0</c>).</param>
-    public MightPulseHttpClient(HttpClient http, IOptions<MightPulseOptions> options, string? apiKey, bool forceFresh = false)
+    /// <param name="maxAgeSeconds">For player data: the oldest MightPulse-side copy accepted (<c>max_age</c>, raised to the API minimum of 60). Null sends none.</param>
+    public MightPulseHttpClient(HttpClient http, IOptions<MightPulseOptions> options, string? apiKey, int? maxAgeSeconds = null)
     {
         _http = http;
         _options = options.Value;
         _apiKey = apiKey;
-        _forceFresh = forceFresh;
+        _maxAgeSeconds = maxAgeSeconds;
     }
 
-    private string FreshQuery => _forceFresh ? "&max_age=0" : "";
+    /// <summary>The smallest <c>max_age</c> (seconds) MightPulse accepts; anything lower is rejected with a 422.</summary>
+    public const int MinMaxAgeSeconds = 60;
+
+    private string FreshQuery => _maxAgeSeconds is { } m ? $"&max_age={Math.Max(MinMaxAgeSeconds, m).ToString(System.Globalization.CultureInfo.InvariantCulture)}" : "";
 
     public Task<MightPulseResult<PlayerDto>> GetPlayerAsync(string id, PlayerIncludes include = PlayerIncludes.Base,
         PlayerIdType idType = PlayerIdType.GovernorId, CallPriority priority = CallPriority.Interactive, CancellationToken ct = default)

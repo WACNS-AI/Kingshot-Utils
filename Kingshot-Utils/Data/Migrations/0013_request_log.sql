@@ -1,0 +1,27 @@
+-- Every request the site answered (subject to the request-log settings), for the Traffic admin page.
+CREATE TABLE request_log (
+    id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    utc DATETIME(6) NOT NULL,
+    method VARCHAR(10) NOT NULL,
+    path VARCHAR(500) NOT NULL,
+    query VARCHAR(1000) NULL,
+    status SMALLINT NOT NULL,
+    duration_ms INT NOT NULL,
+    ip VARCHAR(45) NULL,
+    country CHAR(2) NULL,
+    region VARCHAR(100) NULL,
+    city VARCHAR(100) NULL,
+    user_agent VARCHAR(500) NULL,
+    device VARCHAR(10) NOT NULL,
+    os VARCHAR(30) NULL,
+    browser VARCHAR(30) NULL,
+    is_bot TINYINT(1) NOT NULL DEFAULT 0,
+    is_static TINYINT(1) NOT NULL DEFAULT 0,
+    user_id BIGINT NULL,
+    is_owner TINYINT(1) NOT NULL DEFAULT 0,
+    referer VARCHAR(500) NULL,
+    KEY ix_request_log_utc (utc),
+    KEY ix_request_log_ip_utc (ip, utc),
+    KEY ix_request_log_user_utc (user_id, utc),
+    KEY ix_request_log_path (path(100), utc)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

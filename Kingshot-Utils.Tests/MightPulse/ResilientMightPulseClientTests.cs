@@ -257,7 +257,7 @@ public class ResilientMightPulseClientTests : IClassFixture<SiteFactory>
 
     private sealed class CancelOnLeaseFactory(IMightPulseClientFactory inner, CancellationTokenSource cts) : IMightPulseClientFactory
     {
-        public IMightPulseClient ForLease(ApiKeyLease lease, bool forceFresh) { cts.Cancel(); return inner.ForLease(lease, forceFresh); }
+        public IMightPulseClient ForLease(ApiKeyLease lease, int? maxAgeSeconds) { cts.Cancel(); return inner.ForLease(lease, maxAgeSeconds); }
     }
 
     [Fact]
@@ -330,7 +330,7 @@ public class ResilientMightPulseClientTests : IClassFixture<SiteFactory>
     {
         _inner.Player.Result = new(MightPulseStatus.Ok, new PlayerDto { GovernorId = 1 }, AgeSeconds: 600);
         await _client.GetPlayerAsync("1");
-        Assert.All(_factory.Requests, x => Assert.False(x.ForceFresh));
+        Assert.All(_factory.Requests, x => Assert.Null(x.MaxAgeSeconds));
         _time.Advance(TimeSpan.FromHours(1));
         _inner.Player.Result = new(MightPulseStatus.Ok, new PlayerDto { GovernorId = 2 }, AgeSeconds: 0);
 
@@ -338,7 +338,7 @@ public class ResilientMightPulseClientTests : IClassFixture<SiteFactory>
 
         Assert.Equal(MightPulseStatus.Ok, r.Status);
         Assert.Equal(2, _inner.Player.Calls);
-        Assert.True(_factory.Requests.Last().ForceFresh);
+        Assert.Equal(60, _factory.Requests.Last().MaxAgeSeconds); // the Refresh button asks for live data
         Assert.Equal(PlayerKey("1"), r.ResourceKey);
         var copy = await _stored.GetAsync(PlayerKey("1"));
         Assert.Equal(_time.GetUtcNow(), copy!.FetchedUtc);
@@ -415,7 +415,7 @@ public class ResilientMightPulseClientTests : IClassFixture<SiteFactory>
         }
 
         Assert.Equal(all.Length, _factory.Requests.Count);
-        Assert.All(_factory.Requests, x => Assert.True(x.ForceFresh));
+        Assert.All(_factory.Requests, x => Assert.Equal(30 * 60, x.MaxAgeSeconds)); // background accepts a 30-minute-old MightPulse copy
         Assert.Equal(all.Length, (await _stored.StatsAsync()).Count);
     }
 
@@ -752,7 +752,7 @@ public class ResilientMightPulseClientTests : IClassFixture<SiteFactory>
         Assert.True(r.IsOk);
         Assert.Equal(2, _inner.Player.Calls);
         Assert.Equal(2, _factory.Requests.Select(x => x.KeyId).Distinct().Count());
-        Assert.All(_factory.Requests, x => Assert.False(x.ForceFresh));
+        Assert.All(_factory.Requests, x => Assert.Null(x.MaxAgeSeconds));
     }
 
     [Fact]

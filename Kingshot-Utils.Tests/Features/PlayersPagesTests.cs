@@ -45,11 +45,12 @@ public class PlayersPagesTests
         var fake = new FakeMightPulseClient();
         using var f = FactoryWith(fake);
 
-        var (status, html) = await GetAsync(f, "/players/lookup?id=%23abc");
+        // No letters, so not a name; and not a valid id. (Text with letters is a name and goes to the search.)
+        var (status, html) = await GetAsync(f, "/players/lookup?id=%2312");
 
         Assert.Equal(HttpStatusCode.OK, status);
-        Assert.Contains("Enter a governor ID: 5 to 12 digits", html);
-        Assert.Contains("value=\"#abc\"", html); // the entry is kept so it can be corrected
+        Assert.Contains("Enter a governor ID (5 to 12 digits) or at least two letters of a name.", html);
+        Assert.Contains("value=\"#12\"", html); // the entry is kept so it can be corrected
         Assert.Equal(0, fake.TotalCalls);
     }
 
@@ -75,7 +76,7 @@ public class PlayersPagesTests
         var (status, html) = await GetAsync(f, "/players/12ab");
 
         Assert.Equal(HttpStatusCode.OK, status);
-        Assert.Contains("Enter a governor ID: 5 to 12 digits", html);
+        Assert.Contains("Enter a governor ID (5 to 12 digits) or at least two letters of a name.", html);
         Assert.Equal(0, fake.TotalCalls);
     }
 

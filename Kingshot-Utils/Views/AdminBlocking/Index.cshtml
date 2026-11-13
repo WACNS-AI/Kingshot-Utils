@@ -1,0 +1,158 @@
+@using System.Globalization
+@using Kingshot_Utils.Access
+@using Kingshot_Utils.Controllers
+@model AdminBlockingPageModel
+@{
+    ViewData["Title"] = L["Admin.Blocking.Title"].Value;
+    var inv = CultureInfo.InvariantCulture;
+    var now = DateTime.UtcNow;
+    string Iso(DateTime d) => d.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", inv);
+    string Plain(DateTime d) => d.ToString("yyyy-MM-dd HH:mm", inv) + " UTC";
+}
+
+<div class="admin">
+<div class="admin-head">
+    <h1 class="page-title">@L["Admin.Title"]</h1>
+    <form method="post" action="/admin/logout">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="btn btn-outline-primary">@L["Admin.SignOut"]</button>
+    </form>
+</div>
+
+@if (Model.Done is { } done)
+{
+    <div class="notice notice--info admin-flash" role="status" data-admin-done="@done">
+        <span class="notice-swatch" aria-hidden="true"></span>
+        <p class="notice-text">@L[$"Admin.Blocking.Done.{done}"]</p>
+    </div>
+}
+
+<partial name="_AdminNav" model="@("blocking")" />
+
+<div class="admin-panes">
+    @if (Model.Error is { } error)
+    {
+        <div class="notice notice--error admin-flash" role="alert" data-admin-error="@error">
+            <span class="notice-swatch" aria-hidden="true"></span>
+            <p class="notice-text">@L[$"Admin.Blocking.Error.{error}"]</p>
+        </div>
+    }
+
+    <h2 class="admin-group-title">@L["Admin.Blocking.Heading"]</h2>
+    <p class="meta admin-keys-help">@L["Admin.Blocking.Help"]</p>
+    @if (Model.YourIp is { } mine)
+    {
+        <p class="meta" data-your-ip>@L["Admin.Blocking.YourIp"] <code dir="ltr">@mine</code></p>
+    }
+
+    <form method="post" action="/admin/blocking/add" class="admin-form log-filters" data-block-form>
+        @Html.AntiForgeryToken()
+        <div class="log-filter">
+            <label class="form-label" for="b-network">@L["Admin.Blocking.Network"]</label>
+            <input class="form-control" id="b-network" name="network" dir="ltr" maxlength="50" required autocomplete="off" placeholder="203.0.113.7 / 203.0.113.0/24" value="@Model.Prefill" />
+        </div>
+        <div class="log-filter">
+            <label class="form-label" for="b-reason">@L["Admin.Blocking.Reason"]</label>
+            <input class="form-control" id="b-reason" name="reason" dir="auto" maxlength="@IpBlockList.MaxReason" autocomplete="off" />
+        </div>
+        <div class="log-filter">
+            <label class="form-label" for="b-expires">@L["Admin.Blocking.Until"]</label>
+            <input class="form-control" id="b-expires" name="expires" type="date" />
+        </div>
+        <div class="log-filter log-filter--actions">
+            <button type="submit" class="btn btn-primary">@L["Admin.Blocking.Add"]</button>
+        </div>
+    </form>
+
+    @if (Model.Blocks.Count == 0)
+    {
+        <p class="meta" data-blocks-empty>@L["Admin.Blocking.Empty"]</p>
+    }
+    else
+    {
+        <div class="table-responsive panel panel--flush">
+            <table class="data-table log-table">
+                <thead>
+                <tr>
+                    <th scope="col">@L["Admin.Blocking.Network"]</th>
+                    <th scope="col">@L["Admin.Blocking.Reason"]</th>
+                    <th scope="col">@L["Admin.Blocking.Since"]</th>
+                    <th scope="col">@L["Admin.Blocking.Until"]</th>
+                    <th scope="col"><span class="visually-hidden">@L["Admin.Blocking.Remove"]</span></th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var b in Model.Blocks)
+                {
+                    var expired = b.ExpiresUtc is { } e && e <= now;
+                    <tr data-block="@b.Network">
+                        <td dir="ltr"><code>@b.Network</code>
+                            <a class="cell-sub" href="/admin/traffic?range=30d&amp;ip=@Uri.EscapeDataString(b.Network.EndsWith("/32") || b.Network.EndsWith("/128") ? b.Network[..b.Network.IndexOf('/')] : b.Network)">@L["Admin.Blocking.Requests"]</a></td>
+                        <td dir="auto">@b.Reason</td>
+                        <td class="cell-mute"><time datetime="@Iso(b.CreatedUtc)" data-local="both">@Plain(b.CreatedUtc)</time></td>
+                        <td>
+                            @if (b.ExpiresUtc is { } until)
+                            {
+                                <time datetime="@Iso(until)" data-local="both">@Plain(until)</time>
+                                @if (expired)
+                                {
+                                    <span class="admin-state">@L["Admin.Blocking.Expired"]</span>
+                                }
+                            }
+                            else
+                            {
+                                <span class="cell-mute">@L["Admin.Blocking.Forever"]</span>
+                            }
+                        </td>
+                        <td>
+                            <form method="post" action="/admin/blocking/@b.Id.ToString(inv)/remove">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-outline-primary btn-sm">@L["Admin.Blocking.Remove"]</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <h2 class="admin-group-title">@L["Admin.Blocking.Message"]</h2>
+    <form method="post" action="/admin/blocking/message" class="admin-form log-settings">
+        @Html.AntiForgeryToken()
+        <label class="form-label" for="b-message">@L["Admin.Blocking.MessageLabel"]</label>
+        <textarea class="form-control" id="b-message" name="message" dir="auto" rows="2" maxlength="@AdminBlockingController.MaxMessage">@Model.Message</textarea>
+        <p class="meta">@L["Admin.Blocking.MessageHelp"]</p>
+        <button type="submit" class="btn btn-primary">@L["Admin.Settings.Save"]</button>
+    </form>
+
+    <h2 class="admin-group-title">@L["Admin.Blocking.Accounts"]</h2>
+    <p class="meta admin-keys-help">@L["Admin.Blocking.AccountsHelp"]</p>
+    @if (Model.Banned.Count == 0)
+    {
+        <p class="meta" data-banned-empty>@L["Admin.Blocking.NoAccounts"]</p>
+    }
+    else
+    {
+        <ul class="admin-keys">
+            @foreach (var u in Model.Banned)
+            {
+                <li class="admin-key" data-banned-user="@u.Id">
+                    <div class="admin-key-main">
+                        <a href="/admin/users?q=@u.Id.ToString(inv)" dir="auto">@u.DisplayName</a>
+                        <span class="meta"><time datetime="@Iso(u.BannedUtc)" data-local="both">@Plain(u.BannedUtc)</time></span>
+                    </div>
+                    <div class="admin-key-actions">
+                        <a class="btn btn-outline-primary" href="/admin/traffic?range=30d&amp;user=@u.Id.ToString(inv)">@L["Admin.Blocking.Requests"]</a>
+                        <form method="post" action="/admin/users/@u.Id.ToString(inv)/ban">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="banned" value="false" />
+                            <button type="submit" class="btn btn-outline-primary">@L["Admin.Blocking.Unban"]</button>
+                        </form>
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+</div>
+</div>

@@ -675,6 +675,34 @@ a.chip:hover .chip-text {
   color: var(--ks-ink);
 }
 
+.data-status-result:focus {
+  outline: none;
+}
+
+/* In-place refresh running (site.js): a small spinner before the busy label. */
+.data-status-refresh.is-busy::before {
+  content: "";
+  display: inline-block;
+  inline-size: 0.8em;
+  block-size: 0.8em;
+  margin-inline-end: 0.4em;
+  vertical-align: -0.1em;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: ks-spin 0.7s linear infinite;
+}
+
+@keyframes ks-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .data-status-refresh.is-busy::before {
+    animation-duration: 2s;
+  }
+}
+
 .badge-stale {
   background: var(--ks-state-stale);
   color: var(--ks-ink);
@@ -2939,3 +2967,295 @@ a.home-vs-side:hover .home-vs-name {
 .plan-perks [role="list"] { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .plan-perks [role="listitem"] { padding-inline-start: 14px; position: relative; overflow-wrap: anywhere; }
 .plan-perks [role="listitem"]::before { content: ""; position: absolute; inset-inline-start: 0; inset-block-start: 0.6em; inline-size: 6px; block-size: 6px; border-radius: 50%; background: var(--ks-sage-ink); }
+
+/* ---- Admin logs (audit, traffic): filter grid, dense table, long details wrap ---- */
+.log-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr));
+  gap: 10px 12px;
+  align-items: end;
+  margin-block: 12px;
+}
+
+.log-filter {
+  min-inline-size: 0;
+}
+
+.log-filter--actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.log-table {
+  font-size: var(--ks-text-sm);
+}
+
+.log-table th,
+.log-table td {
+  padding: 7px 10px;
+  vertical-align: top;
+}
+
+.log-table td {
+  overflow-wrap: anywhere;
+}
+
+.log-details {
+  min-inline-size: 16rem;
+  max-inline-size: 32rem;
+  color: var(--ks-mute);
+}
+
+.log-settings {
+  max-inline-size: 32rem;
+}
+
+.admin-state--warn { --state-tone: var(--ks-state-milestone); }
+
+.log-check {
+  align-self: center;
+}
+
+.log-ua summary {
+  color: var(--ks-mute);
+  font-size: var(--ks-text-xs);
+  cursor: pointer;
+}
+
+/* ---- Traffic: KPI tiles, a one-series column chart, ranked bar lists (one hue: --ks-wool-woad) ---- */
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr));
+  gap: 10px;
+  margin: 16px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stat-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--ks-hairline);
+  border-radius: var(--ks-radius);
+  background: var(--ks-card);
+}
+
+.stat-label {
+  color: var(--ks-mute);
+  font-size: var(--ks-text-xs);
+}
+
+.stat-value {
+  color: var(--ks-ink);
+  font-size: var(--ks-text-xl);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-value small {
+  color: var(--ks-mute);
+  font-size: var(--ks-text-xs);
+  font-weight: 400;
+}
+
+.traffic-chart {
+  margin-block-end: 16px;
+}
+
+.traffic-chart-title,
+.rank-title {
+  margin: 0 0 10px;
+  font-size: var(--ks-text-md);
+  font-weight: 600;
+}
+
+.col-chart {
+  position: relative;
+  padding-block-start: 18px;
+}
+
+.col-chart-max {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  color: var(--ks-mute);
+  font-size: var(--ks-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.col-chart-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  block-size: 160px;
+  margin: 0;
+  padding: 0;
+  border-block-start: 1px solid var(--ks-track);
+  border-block-end: 1px solid var(--ks-hairline);
+  list-style: none;
+}
+
+/* The slot (full height) is the hit target; the bar inside is the mark. */
+.col-chart-slot {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  align-items: flex-end;
+  justify-content: center;
+  block-size: 100%;
+  min-inline-size: 2px;
+  outline-offset: 1px;
+}
+
+.col-chart-bar {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 24px;
+  border-radius: 4px 4px 0 0;
+  background: var(--ks-wool-woad);
+}
+
+.col-chart-slot:hover .col-chart-bar,
+.col-chart-slot:focus-visible .col-chart-bar {
+  background: var(--ks-wool-indigo);
+}
+
+.col-chart-slot:hover::after,
+.col-chart-slot:focus-visible::after {
+  content: attr(data-tip);
+  position: absolute;
+  inset-block-end: calc(100% + 4px);
+  inset-inline-start: 50%;
+  z-index: 2;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: var(--ks-indigo);
+  color: var(--ks-on-indigo);
+  font-size: var(--ks-text-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.col-chart-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-block-start: 4px;
+  color: var(--ks-mute);
+  font-size: var(--ks-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.traffic-table-view {
+  margin-block-start: 10px;
+}
+
+.traffic-table-view summary {
+  color: var(--ks-mute);
+  font-size: var(--ks-text-sm);
+  cursor: pointer;
+}
+
+.rank-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 12px;
+  margin-block-end: 16px;
+}
+
+.rank-rows {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rank-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 10px;
+  font-size: var(--ks-text-sm);
+}
+
+.rank-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rank-figure {
+  color: var(--ks-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.rank-track {
+  grid-column: 1 / -1;
+  display: block;
+  block-size: 6px;
+  border-radius: 3px;
+  background: var(--ks-track);
+}
+
+.rank-bar {
+  display: block;
+  block-size: 100%;
+  min-inline-size: 2px;
+  border-radius: 3px;
+  background: var(--ks-wool-woad);
+}
+
+/* ---- Name search ---- */
+.search-box {
+  margin-block-end: 16px;
+}
+
+.alliance-search {
+  margin-block-start: 16px;
+  padding-block-start: 16px;
+  border-block-start: 1px solid var(--ks-hairline);
+}
+
+.search-note {
+  margin-block-start: 10px;
+}
+
+/* ---- Admin crawler ---- */
+.crawler-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 12px 20px;
+}
+
+.crawler-actions form {
+  margin: 0;
+}
+
+.crawler-settings {
+  display: grid;
+  gap: 10px;
+  max-inline-size: 44rem;
+}
+
+.crawler-scope {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.crawler-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: 10px 12px;
+  align-items: end;
+}
+
+.usage-range {
+  max-inline-size: 24rem;
+  margin-block-end: 12px;
+}

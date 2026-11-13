@@ -1,11 +1,16 @@
+using System.Text.Json;
 using Kingshot_Utils.Data;
+using Kingshot_Utils.MightPulse.Dtos;
 using Kingshot_Utils.Settings;
 
 namespace Kingshot_Utils.MightPulse.Storage;
 
 /// <summary>
 /// Keeps the home kingdom's data current without waiting for a visitor: the KvK scores every
-/// <see cref="SiteSettings.HomeScoresRefreshMinutes"/>, the rest every <see cref="SiteSettings.HomeDataRefreshMinutes"/>, and
+/// <see cref="SiteSettings.HomeScoresRefreshMinutes"/> while a KvK battle day is running (from the stored scores' day
+/// windows, widened by <see cref="SiteSettings.KvkGraceMinutes"/>) and every <see cref="SiteSettings.HomeScoresIdleMinutes"/>
+/// otherwise (0: never), the rest every <see cref="SiteSettings.HomeDataRefreshMinutes"/>, all within the background daily
+/// budget (<see cref="SiteSettings.BackgroundMaxCallsPerDay"/>), and
 /// once a day deletes refresh-log rows past <see cref="SiteSettings.RefreshLogRetentionDays"/>. It ticks every minute. A
 /// resource is due when the later of its stored copy's fetch time and this process's last attempt is old enough: the stored
 /// time makes a restart catch up, the attempt time stops an unpublished (never stored) resource being asked for every tick.
@@ -16,7 +21,8 @@ public sealed class HomeRefreshJob(
     ISiteSettingsService settings,
     IMySqlDb db,
     TimeProvider time,
-    ILogger<HomeRefreshJob>? logger = null) : BackgroundService
+    ILogger<HomeRefreshJob>? logger = null,
+    ApiCallLog? callLog = null) : BackgroundService
 {
     public static readonly TimeSpan Tick = TimeSpan.FromMinutes(1);
     private static readonly TimeSpan PruneEvery = TimeSpan.FromDays(1);
@@ -58,15 +64,22 @@ public sealed class HomeRefreshJob(
         await PruneAsync(now, s, ct).ConfigureAwait(false);
 
         if (s.HomeKingdomId is not { } kid) return;
-        var scores = TimeSpan.FromMinutes(s.HomeScoresRefreshMinutes);
         var data = TimeSpan.FromMinutes(s.HomeDataRefreshMinutes);
         foreach (var r in HomeResources(kid, s.HomeAllianceTag))
         {
             ct.ThrowIfCancellationRequested();
             try
             {
-                if (!await IsDueAsync(r, now, r is KvkScoresResource ? scores : data, ct).ConfigureAwait(false)) continue;
+                var every = r is KvkScoresResource ? await ScoresEveryAsync(r, now, s, ct).ConfigureAwait(false) : data;
+                if (every is null || !await IsDueAsync(r, now, every.Value, ct).ConfigureAwait(false)) continue;
+                if (callLog is not null && await callLog.CallsTodayAsync(ApiCallSource.Background, ct).ConfigureAwait(false) >= s.BackgroundMaxCallsPerDay)
+                {
+                    logger?.LogInformation("The background daily budget ({Budget}) is used up; the home job waits for tomorrow", s.BackgroundMaxCallsPerDay);
+                    return;
+                }
+
                 _attempts[r.Key] = now;
+                using var source = ApiCallSource.Use(ApiCallSource.HomeJob);
                 await refresher.RefreshAsync(r, CallPriority.Background, null, ct).ConfigureAwait(false);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
@@ -74,6 +87,35 @@ public sealed class HomeRefreshJob(
                 logger?.LogWarning(ex, "Scheduled refresh of {ResourceKey} failed", r.Key);
             }
         }
+    }
+
+    /// <summary>How often to ask for KvK scores now: the in-KvK interval while a battle day runs, the idle one otherwise (null: not at all).</summary>
+    private async Task<TimeSpan?> ScoresEveryAsync(MightPulseResource r, DateTimeOffset now, SiteSettings s, CancellationToken ct)
+    {
+        var copy = await store.GetAsync(r.Key, ct).ConfigureAwait(false);
+        KvkScoresDto? scores = null;
+        if (copy is not null)
+        {
+            try { scores = JsonSerializer.Deserialize<KvkScoresDto>(copy.Json, MightPulseJson.Options); }
+            catch (JsonException) { }
+        }
+
+        if (KvkRunning(scores, now, TimeSpan.FromMinutes(Math.Max(0, s.KvkGraceMinutes)))) return TimeSpan.FromMinutes(s.HomeScoresRefreshMinutes);
+        return s.HomeScoresIdleMinutes > 0 ? TimeSpan.FromMinutes(s.HomeScoresIdleMinutes) : null;
+    }
+
+    /// <summary>Whether a battle day of <paramref name="scores"/> covers <paramref name="now"/>, widened by <paramref name="grace"/> on both sides.</summary>
+    public static bool KvkRunning(KvkScoresDto? scores, DateTimeOffset now, TimeSpan grace)
+    {
+        foreach (var day in scores?.Days ?? [])
+        {
+            if (day.BeginTs is not { } b || day.EndTs is not { } e) continue;
+            var begin = DateTimeOffset.FromUnixTimeSeconds(b) - grace;
+            var end = DateTimeOffset.FromUnixTimeSeconds(e) + grace;
+            if (now >= begin && now <= end) return true;
+        }
+
+        return false;
     }
 
     private async Task<bool> IsDueAsync(MightPulseResource r, DateTimeOffset now, TimeSpan every, CancellationToken ct)

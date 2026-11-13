@@ -132,6 +132,7 @@ public sealed class RefreshService(
             var outcome = Failed; // what a cancelled or crashed call counts as
             try
             {
+                using var source = ApiCallSource.Use(adminOverride ? ApiCallSource.Admin : ApiCallSource.RefreshButton);
                 var result = await refresher.RefreshAsync(r, CallPriority.Interactive, visitor.UserId, ct);
                 outcome = result.Status switch
                 {

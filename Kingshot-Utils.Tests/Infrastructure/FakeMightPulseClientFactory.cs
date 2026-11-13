@@ -6,11 +6,11 @@ namespace Kingshot_Utils.Tests.Infrastructure;
 /// <summary>Hands every lease the same <see cref="FakeMightPulseClient"/> and records what was asked for.</summary>
 public sealed class FakeMightPulseClientFactory(FakeMightPulseClient client) : IMightPulseClientFactory
 {
-    public List<(int KeyId, bool ForceFresh)> Requests { get; } = [];
+    public List<(int KeyId, int? MaxAgeSeconds)> Requests { get; } = [];
 
-    public IMightPulseClient ForLease(ApiKeyLease lease, bool forceFresh)
+    public IMightPulseClient ForLease(ApiKeyLease lease, int? maxAgeSeconds)
     {
-        lock (Requests) Requests.Add((lease.KeyId, forceFresh));
+        lock (Requests) Requests.Add((lease.KeyId, maxAgeSeconds));
         return client;
     }
 }

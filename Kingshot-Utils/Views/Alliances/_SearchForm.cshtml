@@ -1,0 +1,13 @@
+@* Find an alliance by name or tag across every alliance the site has stored. Model: the current text (or null). *@
+@model string?
+@{
+    var inputId = Model is null ? "alliance-q-box" : "alliance-q-results";
+}
+<form class="id-form alliance-search" method="get" action="/alliances/search" role="search">
+    <label class="form-label" for="@inputId">@L["Alliances.SearchLabel"]</label>
+    <div class="id-form-row">
+        <input class="form-control" id="@inputId" name="q" type="search" autocomplete="off" spellcheck="false"
+               dir="auto" maxlength="100" required value="@Model" />
+        <button type="submit" class="btn btn-outline-primary">@L["Search.Submit"]</button>
+    </div>
+</form>

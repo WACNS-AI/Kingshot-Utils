@@ -25,7 +25,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddLocalization(o => o.ResourcesPath = "Resources");
 // Emit Arabic (and any other script) as-is instead of &#x...; entities.
 builder.Services.Configure<WebEncoderOptions>(o => o.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(o => o.Filters.Add<Kingshot_Utils.Audit.AuditFilter>()); // every admin POST and [Audit] action lands in audit_log
 
 // Resolved lazily so test hosts can override configuration; fails with a clear message when Default is missing.
 builder.Services.AddSingleton(sp => DbOptions.FromConfiguration(sp.GetRequiredService<IConfiguration>()));
@@ -126,6 +126,15 @@ builder.Services.AddSingleton<Kingshot_Utils.Accounts.AccountService>();
 builder.Services.AddScoped<AdminCredentialService>();
 builder.Services.AddSingleton<ISiteSettingsService, SiteSettingsService>();
 builder.Services.AddSingleton<SafeSiteSettings>();
+builder.Services.AddSingleton<Kingshot_Utils.Audit.AuditLog>();
+builder.Services.AddSingleton<Kingshot_Utils.Traffic.RequestLogWriter>();
+builder.Services.AddSingleton<Kingshot_Utils.Traffic.TrafficStats>();
+builder.Services.AddSingleton<Kingshot_Utils.Access.IpBlockList>();
+builder.Services.AddSingleton<Kingshot_Utils.Search.SearchIndex>();
+builder.Services.AddHostedService<Kingshot_Utils.Search.SearchBackfill>();
+builder.Services.AddSingleton<Kingshot_Utils.Crawler.CrawlerJob>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Crawler.CrawlerJob>());
+builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Traffic.RequestLogWriter>());
 
 builder.Services.AddMightPulse(builder.Configuration);
 builder.Services.AddHttpClient("api-key-test").RedactLoggedHeaders(h => h.Equals("Authorization", StringComparison.OrdinalIgnoreCase));
@@ -161,8 +170,19 @@ await providerStore.LoadAsync(app.Lifetime.ApplicationStopping); // the sync rea
 _ = app.Services.GetRequiredService<ProviderOptionsSetup>(); // subscribes to store changes so saved credentials reach the handlers
 
 // Configure the HTTP request pipeline.
+// A client must not claim the marker the forwarded-headers middleware leaves when it trusted a proxy (the request log
+// believes Cloudflare's location headers only when that marker is there).
+app.Use((context, next) =>
+{
+    context.Request.Headers.Remove("X-Original-For");
+    return next(context);
+});
 // First, so everything after (HSTS, HTTPS redirect, rate limiter, login throttle) sees the real client IP and scheme.
 app.UseForwardedHeaders();
+// Right after the real client IP is known, so every request (redirects, static files, errors) is timed and logged.
+app.UseMiddleware<Kingshot_Utils.Traffic.RequestLogMiddleware>();
+// Blocked addresses get a bare 403 before anything else runs (still recorded by the request log above).
+app.UseMiddleware<Kingshot_Utils.Access.IpBlockMiddleware>();
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");

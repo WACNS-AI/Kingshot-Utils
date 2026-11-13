@@ -10,7 +10,7 @@ namespace Kingshot_Utils.MightPulse;
 public interface IMightPulseRefresher
 {
     /// <summary>
-    /// Bypasses the stored copy and asks MightPulse for live data (<c>max_age=0</c>). Only an Ok result replaces the
+    /// Bypasses the stored copy and asks MightPulse for live data (<c>max_age=60</c>, the API minimum). Only an Ok result replaces the
     /// stored copy; any other outcome leaves it as it was and is returned for the caller to report.
     /// </summary>
     Task<MightPulseResult<object>> RefreshAsync(MightPulseResource r, CallPriority p, long? userId, CancellationToken ct);
@@ -31,7 +31,10 @@ public sealed class ResilientMightPulseClient(
     ISiteSettingsService settings,
     TimeProvider time,
     ILogger<ResilientMightPulseClient>? logger = null,
-    BackgroundRefreshQueue? refreshQueue = null) : IMightPulseClient, IMightPulseRefresher
+    BackgroundRefreshQueue? refreshQueue = null,
+    ApiCallLog? callLog = null,
+    ResourceViews? views = null,
+    IHttpContextAccessor? http = null) : IMightPulseClient, IMightPulseRefresher
 {
     private const int MaxAttempts = 3;
 
@@ -152,7 +155,7 @@ public sealed class ResilientMightPulseClient(
     {
         await pool.EnsureLoadedAsync(ct).ConfigureAwait(false);
         return pool.FirstLease() is { } lease
-            ? await factory.ForLease(lease, false).GetUsageAsync(ct).ConfigureAwait(false)
+            ? await factory.ForLease(lease, null).GetUsageAsync(ct).ConfigureAwait(false)
             : new MightPulseResult<UsageDto>(MightPulseStatus.QuotaExhausted, ErrorCode: "no_key");
     }
 
@@ -180,6 +183,16 @@ public sealed class ResilientMightPulseClient(
         if (s.CachedOnlyMode)
             return new MightPulseResult<T>(MightPulseStatus.QuotaExhausted, ErrorCode: "cached_only", ResourceKey: key);
 
+        // A bot opening a page whose data is not stored gets "not available" instead of spending a call (unless allowed).
+        if (!refresh && !s.BotsMayFetchLive && IsBotVisitor())
+            return new MightPulseResult<T>(MightPulseStatus.Unavailable, ErrorCode: "bot", ResourceKey: key);
+
+        // A refresh asks MightPulse for recent data: the Refresh button for live data, background work for a copy at most
+        // BackgroundMaxAgeMinutes old (which MightPulse serves from its own cache without charging, when it has one).
+        int? maxAge = !refresh ? null
+            : priority == CallPriority.Interactive ? Math.Max(MightPulseHttpClient.MinMaxAgeSeconds, s.RefreshButtonMaxAgeSeconds)
+            : Math.Max(MightPulseHttpClient.MinMaxAgeSeconds, s.BackgroundMaxAgeMinutes * 60);
+
         MightPulseResult<T>? result = null;
         int? keyId = null;
         for (var attempt = 0; attempt < MaxAttempts; attempt++)
@@ -198,7 +211,7 @@ public sealed class ResilientMightPulseClient(
             keyId = lease.KeyId;
             try
             {
-                result = await call(factory.ForLease(lease, refresh)).ConfigureAwait(false);
+                result = await call(factory.ForLease(lease, maxAge)).ConfigureAwait(false);
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested)
             {
@@ -212,6 +225,8 @@ public sealed class ResilientMightPulseClient(
             }
 
             pool.Report(lease, result.Status, result.RetryAfter);
+            callLog?.Record(new ApiCall(time.GetUtcNow().UtcDateTime, ApiCallSource.Now, key, result.Status.ToString(), result.ErrorCode,
+                lease.KeyId, lease.Governor.Latest?.RemainingDay, maxAge));
             if (result.Status is not (MightPulseStatus.QuotaExhausted or MightPulseStatus.Unauthorized or MightPulseStatus.Forbidden))
                 break;
         }
@@ -246,15 +261,52 @@ public sealed class ResilientMightPulseClient(
         await pool.EnsureLoadedAsync(ct).ConfigureAwait(false);
         var fallback = s.CachedOnlyMode || !pool.AnyAvailable(priority, s.InteractiveDailyReserve);
         var age = r.DataTime is { } dt ? (int)Math.Clamp((time.GetUtcNow() - dt).TotalSeconds, 0, int.MaxValue) : r.AgeSeconds;
-        // A copy past the auto-refresh age is served as is and refreshed in the background (needs a live path to be worth it).
-        // Staleness is when we last fetched (data time + its reported age), not how old MightPulse says the data is, so a
-        // quiet player is not refetched on every view; the queue's cooldown covers failed and empty refreshes.
-        if (!fallback && refreshQueue is not null && s.AutoRefreshAgeHours > 0 && r.DataTime is { } dataTime
-            && time.GetUtcNow() - (dataTime + TimeSpan.FromSeconds(r.AgeSeconds ?? 0)) > TimeSpan.FromHours(s.AutoRefreshAgeHours)
-            && MightPulseResource.TryParse(key, out var resource) && resource is not null)
-            refreshQueue.TryEnqueue(resource, TimeSpan.FromHours(Math.Max(1, s.AutoRefreshAgeHours)));
+        if (!fallback && r.DataTime is { } dataTime) await MaybeRefreshOnViewAsync(key, dataTime + TimeSpan.FromSeconds(r.AgeSeconds ?? 0), s, ct).ConfigureAwait(false);
         return r with { IsStale = fallback, AgeSeconds = age };
     }
+
+    /// <summary>
+    /// Refresh on view: a visitor's view counts towards the copy's popularity, and a copy older than its popularity allows
+    /// (<see cref="ResourceViews.MaxAge"/>) is served as is and refreshed in the background. Staleness is when we last
+    /// fetched, not how old MightPulse says the data is, so a quiet player is not refetched on every view; the queue's
+    /// cooldown covers failed and empty refreshes. The home kingdom's own data is left to the home job, and bots neither
+    /// count nor trigger refreshes unless allowed.
+    /// </summary>
+    private async Task MaybeRefreshOnViewAsync(string key, DateTimeOffset fetchedAt, SiteSettings s, CancellationToken ct)
+    {
+        if (refreshQueue is null || !s.RefreshOnView || ApiCallSource.Now != ApiCallSource.Visitor) return;
+        if (!s.BotsTriggerRefresh && IsBotVisitor()) return;
+        if (s.HomeKingdomId is { } home && Storage.HomeRefreshJob.HomeResources(home, s.HomeAllianceTag).Any(h => h.Key == key)) return;
+        if (!MightPulseResource.TryParse(key, out var resource) || resource is null) return;
+
+        views?.Record(key);
+        var stale = time.GetUtcNow() - fetchedAt;
+        TimeSpan? maxAge;
+        if (views is null)
+        {
+            maxAge = s.AutoRefreshAgeHours > 0 ? TimeSpan.FromHours(s.AutoRefreshAgeHours) : null;
+        }
+        else
+        {
+            // Skip the database when even the popular limit has not passed.
+            if (stale <= TimeSpan.FromMinutes(Math.Max(1, s.RefreshHotMinutes))) return;
+            try
+            {
+                maxAge = ResourceViews.MaxAge(await views.TierAsync(key, s, ct).ConfigureAwait(false), s);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                logger?.LogWarning(ex, "Reading the popularity of {ResourceKey} failed; not refreshing it on this view", key);
+                return;
+            }
+        }
+
+        if (maxAge is { } limit && stale > limit) refreshQueue.TryEnqueue(resource, limit);
+    }
+
+    /// <summary>A request whose user agent names a bot or script. An empty user agent is not enough to refuse data.</summary>
+    private bool IsBotVisitor() =>
+        http?.HttpContext?.Request.Headers.UserAgent.ToString() is { Length: > 0 } ua && Traffic.UserAgentInfo.Parse(ua).IsBot;
 
     /// <summary>
     /// The stored copy, or null. A database failure (other than the caller giving up) is logged and treated as "no

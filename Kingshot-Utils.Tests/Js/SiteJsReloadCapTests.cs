@@ -49,6 +49,26 @@ public class SiteJsReloadCapTests
         Assert.Contains("\"reloadsBeforeStop\":12", output);
     }
 
+    /// <summary>
+    /// The refresh button updates the page in place: the POST runs in the background, &lt;main&gt; is swapped with the
+    /// answer's, a page that asks to retry is navigated to instead, and a failed request falls back to the plain post.
+    /// </summary>
+    [Fact]
+    public void Site_js_refreshes_data_in_place_in_a_stub_dom()
+    {
+        var node = FindNode();
+        if (node is null) return; // Node is optional on build machines.
+
+        var harness = Path.Combine(RepoRoot(), "Kingshot-Utils.Tests", "Js", "refresh-in-place-harness.js");
+        var psi = new ProcessStartInfo(node) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
+        psi.ArgumentList.Add(harness);
+        psi.ArgumentList.Add(SiteJs);
+        using var p = Process.Start(psi)!;
+        var output = p.StandardOutput.ReadToEnd() + p.StandardError.ReadToEnd();
+        Assert.True(p.WaitForExit(30_000));
+        Assert.True(p.ExitCode == 0, output);
+    }
+
     private static string? FindNode()
     {
         var names = OperatingSystem.IsWindows() ? new[] { "node.exe" } : new[] { "node" };

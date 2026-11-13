@@ -1,0 +1,351 @@
+@using System.Globalization
+@using Kingshot_Utils.Controllers
+@using Kingshot_Utils.Traffic
+@model AdminTrafficPageModel
+@{
+    ViewData["Title"] = L["Admin.Traffic.Title"].Value;
+    var f = Model.Form;
+    var sum = Model.Summary;
+    var t = sum.Totals;
+    var s = Model.Settings;
+    var inv = CultureInfo.InvariantCulture;
+
+    string N(long v) => v.ToString("N0", inv);
+    string Iso(DateTime d) => d.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", inv);
+    string Plain(DateTime d) => d.ToString("yyyy-MM-dd HH:mm:ss", inv) + " UTC";
+    string Bucket(DateTime d) => sum.Hourly ? d.ToString("MM-dd HH:00", inv) : d.ToString("yyyy-MM-dd", inv);
+    string CountryName(string code)
+    {
+        if (code == "-") return L["Admin.Traffic.Unknown"].Value;
+        try { return new RegionInfo(code).DisplayName; } catch (ArgumentException) { return code; }
+    }
+    string StatusClass(int st) => st >= 500 ? "admin-state--bad" : st >= 400 ? "admin-state--warn" : st >= 300 ? "" : "admin-state--ok";
+    var maxBucket = Math.Max(1, sum.Series.Count == 0 ? 1 : sum.Series.Max(b => b.Count));
+
+    // Each ranked list: title, rows, how a row's name shows, and the filter a click applies (null: not filterable).
+    var tops = new (string Title, IReadOnlyList<TrafficTop> Rows, Func<string, string> Label, string? FilterKey)[]
+    {
+        ("Admin.Traffic.TopPages", sum.Paths, n => n, "path"),
+        ("Admin.Traffic.Countries", sum.Countries, CountryName, "country"),
+        ("Admin.Traffic.Devices", sum.Devices, n => L[$"Admin.Traffic.Device.{n}"].ResourceNotFound ? n : L[$"Admin.Traffic.Device.{n}"].Value, null),
+        ("Admin.Traffic.Browsers", sum.Browsers, n => n == "-" ? L["Admin.Traffic.Unknown"].Value : n, null),
+        ("Admin.Traffic.Systems", sum.Systems, n => n == "-" ? L["Admin.Traffic.Unknown"].Value : n, null),
+        ("Admin.Traffic.Statuses", sum.Statuses, n => n, "status"),
+        ("Admin.Traffic.TopIps", sum.Ips, n => n, "ip"),
+        ("Admin.Traffic.Referers", sum.Referers, n => n, null),
+    };
+}
+
+<div class="admin">
+<div class="admin-head">
+    <h1 class="page-title">@L["Admin.Title"]</h1>
+    <form method="post" action="/admin/logout">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="btn btn-outline-primary">@L["Admin.SignOut"]</button>
+    </form>
+</div>
+
+@if (Model.Done is not null)
+{
+    <div class="notice notice--info admin-flash" role="status" data-admin-done="saved">
+        <span class="notice-swatch" aria-hidden="true"></span>
+        <p class="notice-text">@L["Admin.Done.saved"]</p>
+    </div>
+}
+
+<partial name="_AdminNav" model="@("traffic")" />
+
+<div class="admin-panes">
+    @if (Model.Error is not null)
+    {
+        <div class="notice notice--error admin-flash" role="alert" data-admin-error="range">
+            <span class="notice-swatch" aria-hidden="true"></span>
+            <p class="notice-text">@L["Admin.Audit.RetentionRange"]</p>
+        </div>
+    }
+    @if (!s.RequestLogEnabled)
+    {
+        <div class="notice notice--info admin-flash" role="status" data-traffic-off>
+            <span class="notice-swatch" aria-hidden="true"></span>
+            <p class="notice-text">@L["Admin.Traffic.Off"]</p>
+        </div>
+    }
+
+    <h2 class="admin-group-title">@L["Admin.Traffic.Heading"]</h2>
+
+    <form method="get" action="/admin/traffic" class="admin-form log-filters" role="search">
+        <div class="log-filter">
+            <label class="form-label" for="f-range">@L["Admin.Traffic.Range"]</label>
+            <select class="form-select" id="f-range" name="range">
+                @foreach (var r in AdminTrafficController.Ranges)
+                {
+                    <option value="@r" selected="@(f.Range == r)">@L[$"Admin.Traffic.Range.{r}"]</option>
+                }
+            </select>
+        </div>
+        <div class="log-filter">
+            <label class="form-label" for="f-from">@L["Admin.Log.From"]</label>
+            <input class="form-control" id="f-from" name="from" type="date" value="@f.From" />
+        </div>
+        <div class="log-filter">
+            <label class="form-label" for="f-to">@L["Admin.Log.To"]</label>
+            <input class="form-control" id="f-to" name="to" type="date" value="@f.To" />
+        </div>
+        <div class="log-filter">
+            <label class="form-label" for="f-ip">@L["Admin.Log.Ip"]</label>
+            <input class="form-control" id="f-ip" name="ip" dir="ltr" maxlength="45" autocomplete="off" value="@f.Ip" />
+        </div>
+        <div class="log-filter">
+            <label class="form-label" for="f-path">@L["Admin.Traffic.Path"]</label>
+            <input class="form-control" id="f-path" name="path" dir="ltr" maxlength="200" autocomplete="off" value="@f.Path" />
+        </div>
+        <div class="log-filter">
+            <label class="form-label" for="f-status">@L["Admin.Traffic.Status"]</label>
+            <input class="form-control" id="f-status" name="status" dir="ltr" maxlength="3" placeholder="404, 5xx" autocomplete="off" value="@f.Status" />
+        </div>
+        <div class="log-filter">
+            <label class="form-label" for="f-country">@L["Admin.Traffic.Country"]</label>
+            <input class="form-control" id="f-country" name="country" dir="ltr" maxlength="2" placeholder="SA" autocomplete="off" value="@f.Country" />
+        </div>
+        <div class="log-filter">
+            <label class="form-label" for="f-user">@L["Admin.Traffic.UserId"]</label>
+            <input class="form-control" id="f-user" name="user" type="number" min="1" dir="ltr" value="@f.User" />
+        </div>
+        <div class="log-filter">
+            <label class="form-label" for="f-bot">@L["Admin.Traffic.Bots"]</label>
+            <select class="form-select" id="f-bot" name="bot">
+                <option value="" selected="@(f.Bot is not ("yes" or "no"))">@L["Admin.Traffic.Bots.any"]</option>
+                <option value="no" selected="@(f.Bot == "no")">@L["Admin.Traffic.Bots.no"]</option>
+                <option value="yes" selected="@(f.Bot == "yes")">@L["Admin.Traffic.Bots.yes"]</option>
+            </select>
+        </div>
+        <div class="log-filter">
+            <label class="form-label" for="f-method">@L["Admin.Traffic.Method"]</label>
+            <select class="form-select" id="f-method" name="method">
+                <option value="" selected="@string.IsNullOrEmpty(f.Method)">@L["Admin.Traffic.Bots.any"]</option>
+                @foreach (var m in new[] { "GET", "POST", "HEAD" })
+                {
+                    <option value="@m" selected="@(string.Equals(f.Method, m, StringComparison.OrdinalIgnoreCase))">@m</option>
+                }
+            </select>
+        </div>
+        <div class="log-filter form-check log-check">
+            <input class="form-check-input" id="f-static" name="static" type="checkbox" value="true" checked="@f.Static" />
+            <label class="form-check-label" for="f-static">@L["Admin.Traffic.IncludeStatic"]</label>
+        </div>
+        <div class="log-filter log-filter--actions">
+            <button type="submit" class="btn btn-primary">@L["Admin.Log.Filter"]</button>
+            <a class="btn btn-outline-primary" href="/admin/traffic">@L["Admin.Log.Clear"]</a>
+        </div>
+    </form>
+
+    <ul class="stat-row" aria-label="@L["Admin.Traffic.Totals"]">
+        <li class="stat-tile" data-stat="requests"><span class="stat-label">@L["Admin.Traffic.Requests"]</span><span class="stat-value">@N(t.Requests)</span></li>
+        <li class="stat-tile" data-stat="ips"><span class="stat-label">@L["Admin.Traffic.UniqueIps"]</span><span class="stat-value">@N(t.UniqueIps)</span></li>
+        <li class="stat-tile" data-stat="users"><span class="stat-label">@L["Admin.Traffic.Users"]</span><span class="stat-value">@N(t.Users)</span></li>
+        <li class="stat-tile" data-stat="4xx"><span class="stat-label">@L["Admin.Traffic.ClientErrors"]</span><span class="stat-value">@N(t.ClientErrors)</span></li>
+        <li class="stat-tile" data-stat="5xx"><span class="stat-label">@L["Admin.Traffic.ServerErrors"]</span><span class="stat-value">@N(t.ServerErrors)</span></li>
+        <li class="stat-tile" data-stat="ms"><span class="stat-label">@L["Admin.Traffic.AvgTime"]</span><span class="stat-value">@t.AvgMs.ToString("N0", inv) <small>ms</small></span></li>
+    </ul>
+
+    <section class="panel traffic-chart" aria-labelledby="chart-title">
+        <h3 id="chart-title" class="traffic-chart-title">@L[sum.Hourly ? "Admin.Traffic.PerHour" : "Admin.Traffic.PerDay"]</h3>
+        <div class="col-chart" role="img" aria-label="@L[sum.Hourly ? "Admin.Traffic.PerHour" : "Admin.Traffic.PerDay"]">
+            <span class="col-chart-max" aria-hidden="true">@N(maxBucket)</span>
+            <ol class="col-chart-bars">
+                @foreach (var b in sum.Series)
+                {
+                    var pct = b.Count == 0 ? 0 : Math.Max(1.5, b.Count * 100.0 / maxBucket);
+                    <li class="col-chart-slot" tabindex="0" data-tip="@Bucket(b.StartUtc) · @N(b.Count)" aria-label="@Bucket(b.StartUtc): @N(b.Count)">
+                        <span class="col-chart-bar" style="block-size: @pct.ToString("0.##", inv)%"></span>
+                    </li>
+                }
+            </ol>
+            @if (sum.Series.Count > 0)
+            {
+                <div class="col-chart-axis" aria-hidden="true">
+                    <span>@Bucket(sum.Series[0].StartUtc)</span>
+                    <span>@Bucket(sum.Series[^1].StartUtc)</span>
+                </div>
+            }
+        </div>
+        <details class="traffic-table-view">
+            <summary>@L["Admin.Traffic.AsTable"]</summary>
+            <div class="table-responsive">
+                <table class="data-table log-table">
+                    <thead><tr><th scope="col">@L["Admin.Log.Time"] (UTC)</th><th scope="col" class="cell-num">@L["Admin.Traffic.Requests"]</th></tr></thead>
+                    <tbody>
+                    @foreach (var b in sum.Series)
+                    {
+                        <tr><td>@Bucket(b.StartUtc)</td><td class="cell-num">@N(b.Count)</td></tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </details>
+    </section>
+
+    <div class="rank-grid">
+        @foreach (var top in tops)
+        {
+            var max = Math.Max(1, top.Rows.Count == 0 ? 1 : top.Rows.Max(r => r.Count));
+            <section class="panel rank-list" aria-label="@L[top.Title]">
+                <h3 class="rank-title">@L[top.Title]</h3>
+                @if (top.Rows.Count == 0)
+                {
+                    <p class="meta">@L["Admin.Traffic.None"]</p>
+                }
+                else
+                {
+                    <ol class="rank-rows">
+                        @foreach (var r in top.Rows)
+                        {
+                            var label = top.Label(r.Name);
+                            <li class="rank-row">
+                                <span class="rank-name" dir="auto" title="@r.Name">
+                                    @if (top.FilterKey is { } key)
+                                    {
+                                        <a href="@AdminTrafficController.Url(f, (key, r.Name), ("page", null))">@label</a>
+                                    }
+                                    else
+                                    {
+                                        @label
+                                    }
+                                </span>
+                                <span class="rank-figure">@N(r.Count)</span>
+                                <span class="rank-track" aria-hidden="true"><span class="rank-bar" style="inline-size: @((r.Count * 100.0 / max).ToString("0.##", inv))%"></span></span>
+                            </li>
+                        }
+                    </ol>
+                }
+            </section>
+        }
+    </div>
+
+    <h2 class="admin-group-title">@L["Admin.Traffic.Requests"]</h2>
+    <p class="meta" data-traffic-total="@Model.Rows.Total">@string.Format(CultureInfo.CurrentCulture, L["Admin.Log.Total"].Value, N(Model.Rows.Total))</p>
+
+    @if (Model.Rows.Rows.Count == 0)
+    {
+        <p class="meta" data-traffic-empty>@L["Admin.Traffic.None"]</p>
+    }
+    else
+    {
+        <div class="table-responsive panel panel--flush">
+            <table class="data-table log-table">
+                <thead>
+                <tr>
+                    <th scope="col">@L["Admin.Log.Time"]</th>
+                    <th scope="col">@L["Admin.Traffic.Request"]</th>
+                    <th scope="col">@L["Admin.Traffic.Status"]</th>
+                    <th scope="col">@L["Admin.Log.Ip"]</th>
+                    <th scope="col">@L["Admin.Traffic.Client"]</th>
+                    <th scope="col">@L["Admin.Traffic.Visitor"]</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var r in Model.Rows.Rows)
+                {
+                    <tr data-request-path="@r.Path">
+                        <td class="cell-mute"><time datetime="@Iso(r.Utc)" data-local="both">@Plain(r.Utc)</time><span class="cell-sub">@r.DurationMs.ToString(inv) ms</span></td>
+                        <td dir="ltr"><span class="cell-mute">@r.Method</span> @r.Path<span class="cell-mute">@r.Query</span>
+                            @if (r.Referer is not null)
+                            {
+                                <span class="cell-sub cell-mute">← @r.Referer</span>
+                            }
+                        </td>
+                        <td><span class="admin-state @StatusClass(r.Status)">@r.Status</span></td>
+                        <td dir="ltr">
+                            @if (r.Ip is not null)
+                            {
+                                <a href="@AdminTrafficController.Url(f, ("ip", r.Ip), ("page", null))" data-filter-ip>@r.Ip</a>
+                                <a class="cell-sub" href="/admin/blocking?ip=@Uri.EscapeDataString(r.Ip)" data-block-ip>@L["Admin.Traffic.BlockIp"]</a>
+                            }
+                            @{
+                                var place = string.Join(", ", new[] { r.City, r.Region, r.Country is null ? null : CountryName(r.Country) }.Where(x => !string.IsNullOrEmpty(x)));
+                            }
+                            @if (place.Length > 0)
+                            {
+                                <span class="cell-sub cell-mute" dir="auto">@place</span>
+                            }
+                        </td>
+                        <td>
+                            <span>@(L[$"Admin.Traffic.Device.{r.Device}"].ResourceNotFound ? r.Device : L[$"Admin.Traffic.Device.{r.Device}"].Value)</span>
+                            <span class="cell-sub cell-mute">@string.Join(" · ", new[] { r.Os, r.Browser }.Where(x => x is not null))</span>
+                            @if (r.UserAgent is not null)
+                            {
+                                <details class="log-ua"><summary>@L["Admin.Traffic.UserAgent"]</summary><span dir="ltr">@r.UserAgent</span></details>
+                            }
+                        </td>
+                        <td>
+                            @if (r.UserId is { } uid)
+                            {
+                                <a href="/admin/users?q=@uid.ToString(inv)">#@uid.ToString(inv)</a>
+                                <a class="cell-sub" href="@AdminTrafficController.Url(f, ("user", uid.ToString(inv)), ("page", null))">@L["Admin.Traffic.TheirRequests"]</a>
+                            }
+                            else if (r.IsOwner)
+                            {
+                                <span>@L["Admin.Traffic.Owner"]</span>
+                            }
+                            else
+                            {
+                                <span class="cell-mute">@L["Admin.Traffic.Guest"]</span>
+                            }
+                            @if (r.IsBot)
+                            {
+                                <span class="admin-state">@L["Admin.Traffic.Device.bot"]</span>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model.Rows.Pages > 1)
+        {
+            <nav class="admin-user-pager" aria-label="@L["Admin.Users.Pages"]">
+                @if (Model.Rows.Page > 1)
+                {
+                    <a class="btn btn-outline-primary" href="@AdminTrafficController.Url(f, ("page", (Model.Rows.Page - 1).ToString(inv)))" rel="prev">@L["Admin.Users.Prev"]</a>
+                }
+                <span class="meta">@string.Format(L["Admin.Users.PageOf"].Value, Model.Rows.Page, Model.Rows.Pages)</span>
+                @if (Model.Rows.Page < Model.Rows.Pages)
+                {
+                    <a class="btn btn-outline-primary" href="@AdminTrafficController.Url(f, ("page", (Model.Rows.Page + 1).ToString(inv)))" rel="next">@L["Admin.Users.Next"]</a>
+                }
+            </nav>
+        }
+    }
+
+    <h2 class="admin-group-title">@L["Admin.Traffic.Settings"]</h2>
+    <form method="post" action="/admin/traffic/settings" class="admin-form log-settings" data-traffic-settings>
+        @Html.AntiForgeryToken()
+        <div class="form-check">
+            <input class="form-check-input" id="s-enabled" name="enabled" type="checkbox" value="true" checked="@s.RequestLogEnabled" />
+            <label class="form-check-label" for="s-enabled">@L["Admin.Traffic.Set.Enabled"]</label>
+        </div>
+        <div class="form-check">
+            <input class="form-check-input" id="s-static" name="staticFiles" type="checkbox" value="true" checked="@s.RequestLogStaticFiles" />
+            <label class="form-check-label" for="s-static">@L["Admin.Traffic.Set.Static"]</label>
+        </div>
+        <div class="form-check">
+            <input class="form-check-input" id="s-bots" name="bots" type="checkbox" value="true" checked="@s.RequestLogBots" />
+            <label class="form-check-label" for="s-bots">@L["Admin.Traffic.Set.Bots"]</label>
+        </div>
+        <div class="form-check">
+            <input class="form-check-input" id="s-owner" name="owner" type="checkbox" value="true" checked="@s.RequestLogOwner" />
+            <label class="form-check-label" for="s-owner">@L["Admin.Traffic.Set.Owner"]</label>
+        </div>
+        <div class="form-check">
+            <input class="form-check-input" id="s-query" name="queryStrings" type="checkbox" value="true" checked="@s.RequestLogQueryStrings" />
+            <label class="form-check-label" for="s-query">@L["Admin.Traffic.Set.Query"]</label>
+        </div>
+        <label class="form-label" for="s-retention">@L["Admin.Log.RetentionDays"]</label>
+        <input class="form-control" id="s-retention" name="retentionDays" type="number" min="0" max="@AdminTrafficController.MaxRetentionDays" required value="@s.RequestLogRetentionDays" />
+        <p class="meta">@L["Admin.Log.RetentionHelp"]</p>
+        <p class="meta">@L["Admin.Traffic.LocationHelp"]</p>
+        <button type="submit" class="btn btn-primary">@L["Admin.Settings.Save"]</button>
+    </form>
+</div>
+</div>

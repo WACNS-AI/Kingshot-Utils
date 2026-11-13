@@ -669,6 +669,7 @@
   <data name="DeleteData.BackToPrivacy" xml:space="preserve"><value>العودة إلى الخصوصية</value></data>
   <data name="Data.LastUpdate" xml:space="preserve"><value>آخر تحديث</value></data>
   <data name="Data.Refresh" xml:space="preserve"><value>تحديث</value></data>
+  <data name="Data.Refreshing" xml:space="preserve"><value>جارٍ التحديث…</value></data>
   <data name="Data.RefreshWait" xml:space="preserve"><value>التحديث التالي بعد {0} د</value></data>
   <data name="Data.RefreshCap" xml:space="preserve"><value>بلغتَ حدّ التحديث في الساعة</value></data>
   <data name="Data.RefreshSignIn" xml:space="preserve"><value>سجّل الدخول للتحديث</value></data>
@@ -776,4 +777,254 @@
   <data name="Feature.kvk.matchups.Description" xml:space="preserve"><value>صفحات المواجهات في أحداث مملكة ضد مملكة.</value></data>
   <data name="Feature.data.refresh.Name" xml:space="preserve"><value>تحديث البيانات</value></data>
   <data name="Feature.data.refresh.Description" xml:space="preserve"><value>زر التحديث الذي يجلب بيانات جديدة من المصدر.</value></data>
+  <data name="Admin.Tab.Audit" xml:space="preserve"><value>سجل التدقيق</value></data>
+  <data name="Admin.Audit.Title" xml:space="preserve"><value>سجل التدقيق</value></data>
+  <data name="Admin.Audit.Heading" xml:space="preserve"><value>سجل التدقيق</value></data>
+  <data name="Admin.Audit.Help" xml:space="preserve"><value>كل إجراء إداري وكل تسجيل دخول: من قام به، ومن أي عنوان IP، وما الذي أُرسل (مع إخفاء كلمات المرور والمفاتيح)، وكيف انتهى.</value></data>
+  <data name="Admin.Audit.Action" xml:space="preserve"><value>الإجراء</value></data>
+  <data name="Admin.Audit.Actor" xml:space="preserve"><value>من</value></data>
+  <data name="Admin.Audit.Outcome" xml:space="preserve"><value>النتيجة</value></data>
+  <data name="Admin.Audit.Details" xml:space="preserve"><value>التفاصيل</value></data>
+  <data name="Admin.Audit.Nobody" xml:space="preserve"><value>غير مسجّل الدخول</value></data>
+  <data name="Admin.Audit.Empty" xml:space="preserve"><value>لا يوجد ما سُجّل لهذه المرشّحات.</value></data>
+  <data name="Admin.Audit.RetentionRange" xml:space="preserve"><value>أدخل عدد أيام من 0 إلى 3650.</value></data>
+  <data name="Admin.Log.Ip" xml:space="preserve"><value>عنوان IP</value></data>
+  <data name="Admin.Log.From" xml:space="preserve"><value>من تاريخ</value></data>
+  <data name="Admin.Log.To" xml:space="preserve"><value>إلى تاريخ</value></data>
+  <data name="Admin.Log.Filter" xml:space="preserve"><value>تصفية</value></data>
+  <data name="Admin.Log.Clear" xml:space="preserve"><value>مسح</value></data>
+  <data name="Admin.Log.Total" xml:space="preserve"><value>{0} إدخال</value></data>
+  <data name="Admin.Log.Time" xml:space="preserve"><value>الوقت</value></data>
+  <data name="Admin.Log.Retention" xml:space="preserve"><value>مدة الاحتفاظ</value></data>
+  <data name="Admin.Log.RetentionDays" xml:space="preserve"><value>الاحتفاظ بالإدخالات لمدة (أيام)</value></data>
+  <data name="Admin.Log.RetentionHelp" xml:space="preserve"><value>0 يعني الاحتفاظ بها إلى الأبد. تُحذف الإدخالات الأقدم مرة كل ساعة تقريبًا.</value></data>
+  <data name="Admin.Tab.Traffic" xml:space="preserve"><value>الزيارات</value></data>
+  <data name="Admin.Traffic.Title" xml:space="preserve"><value>الزيارات</value></data>
+  <data name="Admin.Traffic.Heading" xml:space="preserve"><value>الطلبات إلى الموقع</value></data>
+  <data name="Admin.Traffic.Off" xml:space="preserve"><value>سجل الطلبات متوقف، لذا لا تُسجَّل الطلبات الجديدة. فعّله من الإعدادات أدناه.</value></data>
+  <data name="Admin.Traffic.Range" xml:space="preserve"><value>الفترة</value></data>
+  <data name="Admin.Traffic.Range.24h" xml:space="preserve"><value>آخر 24 ساعة</value></data>
+  <data name="Admin.Traffic.Range.7d" xml:space="preserve"><value>آخر 7 أيام</value></data>
+  <data name="Admin.Traffic.Range.30d" xml:space="preserve"><value>آخر 30 يومًا</value></data>
+  <data name="Admin.Traffic.Range.90d" xml:space="preserve"><value>آخر 90 يومًا</value></data>
+  <data name="Admin.Traffic.Range.custom" xml:space="preserve"><value>التواريخ أدناه</value></data>
+  <data name="Admin.Traffic.Path" xml:space="preserve"><value>الصفحة تحتوي على</value></data>
+  <data name="Admin.Traffic.Status" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Admin.Traffic.Country" xml:space="preserve"><value>رمز الدولة</value></data>
+  <data name="Admin.Traffic.UserId" xml:space="preserve"><value>رقم الحساب</value></data>
+  <data name="Admin.Traffic.Bots" xml:space="preserve"><value>الروبوتات</value></data>
+  <data name="Admin.Traffic.Bots.any" xml:space="preserve"><value>الكل</value></data>
+  <data name="Admin.Traffic.Bots.no" xml:space="preserve"><value>الأشخاص فقط</value></data>
+  <data name="Admin.Traffic.Bots.yes" xml:space="preserve"><value>الروبوتات فقط</value></data>
+  <data name="Admin.Traffic.Method" xml:space="preserve"><value>الطريقة</value></data>
+  <data name="Admin.Traffic.IncludeStatic" xml:space="preserve"><value>تضمين الملفات (CSS والسكربتات والصور)</value></data>
+  <data name="Admin.Traffic.Totals" xml:space="preserve"><value>الإجماليات لهذه الفترة</value></data>
+  <data name="Admin.Traffic.Requests" xml:space="preserve"><value>الطلبات</value></data>
+  <data name="Admin.Traffic.UniqueIps" xml:space="preserve"><value>عناوين IP فريدة</value></data>
+  <data name="Admin.Traffic.Users" xml:space="preserve"><value>حسابات مسجّلة الدخول</value></data>
+  <data name="Admin.Traffic.ClientErrors" xml:space="preserve"><value>استجابات 4xx</value></data>
+  <data name="Admin.Traffic.ServerErrors" xml:space="preserve"><value>أخطاء 5xx</value></data>
+  <data name="Admin.Traffic.AvgTime" xml:space="preserve"><value>متوسط الوقت</value></data>
+  <data name="Admin.Traffic.PerHour" xml:space="preserve"><value>الطلبات في الساعة (UTC)</value></data>
+  <data name="Admin.Traffic.PerDay" xml:space="preserve"><value>الطلبات في اليوم (UTC)</value></data>
+  <data name="Admin.Traffic.AsTable" xml:space="preserve"><value>عرض كجدول</value></data>
+  <data name="Admin.Traffic.TopPages" xml:space="preserve"><value>أكثر الصفحات زيارة</value></data>
+  <data name="Admin.Traffic.Countries" xml:space="preserve"><value>الدول</value></data>
+  <data name="Admin.Traffic.Devices" xml:space="preserve"><value>الأجهزة</value></data>
+  <data name="Admin.Traffic.Browsers" xml:space="preserve"><value>المتصفحات</value></data>
+  <data name="Admin.Traffic.Systems" xml:space="preserve"><value>أنظمة التشغيل</value></data>
+  <data name="Admin.Traffic.Statuses" xml:space="preserve"><value>الاستجابات</value></data>
+  <data name="Admin.Traffic.TopIps" xml:space="preserve"><value>أكثر عناوين IP</value></data>
+  <data name="Admin.Traffic.Referers" xml:space="preserve"><value>مصادر الإحالة</value></data>
+  <data name="Admin.Traffic.None" xml:space="preserve"><value>لا توجد طلبات لهذه المرشّحات.</value></data>
+  <data name="Admin.Traffic.Unknown" xml:space="preserve"><value>غير معروف</value></data>
+  <data name="Admin.Traffic.Device.desktop" xml:space="preserve"><value>حاسوب</value></data>
+  <data name="Admin.Traffic.Device.mobile" xml:space="preserve"><value>هاتف</value></data>
+  <data name="Admin.Traffic.Device.tablet" xml:space="preserve"><value>جهاز لوحي</value></data>
+  <data name="Admin.Traffic.Device.bot" xml:space="preserve"><value>روبوت</value></data>
+  <data name="Admin.Traffic.Device.unknown" xml:space="preserve"><value>غير معروف</value></data>
+  <data name="Admin.Traffic.Request" xml:space="preserve"><value>الطلب</value></data>
+  <data name="Admin.Traffic.Client" xml:space="preserve"><value>الجهاز</value></data>
+  <data name="Admin.Traffic.Visitor" xml:space="preserve"><value>الزائر</value></data>
+  <data name="Admin.Traffic.UserAgent" xml:space="preserve"><value>وكيل المستخدم</value></data>
+  <data name="Admin.Traffic.TheirRequests" xml:space="preserve"><value>طلباته</value></data>
+  <data name="Admin.Traffic.Owner" xml:space="preserve"><value>المالك (كلمة المرور)</value></data>
+  <data name="Admin.Traffic.Guest" xml:space="preserve"><value>زائر</value></data>
+  <data name="Admin.Traffic.Settings" xml:space="preserve"><value>إعدادات سجل الطلبات</value></data>
+  <data name="Admin.Traffic.Set.Enabled" xml:space="preserve"><value>تسجيل الطلبات</value></data>
+  <data name="Admin.Traffic.Set.Static" xml:space="preserve"><value>تسجيل طلبات الملفات (CSS والسكربتات والصور والخطوط)</value></data>
+  <data name="Admin.Traffic.Set.Bots" xml:space="preserve"><value>تسجيل الروبوتات والسكربتات</value></data>
+  <data name="Admin.Traffic.Set.Owner" xml:space="preserve"><value>تسجيل طلبات المالك نفسه</value></data>
+  <data name="Admin.Traffic.Set.Query" xml:space="preserve"><value>تسجيل سلاسل الاستعلام (تُخفى الرموز والمفاتيح دائمًا)</value></data>
+  <data name="Admin.Traffic.LocationHelp" xml:space="preserve"><value>تأتي الدولة من Cloudflare. لإظهار المنطقة والمدينة، فعّل في Cloudflare: Rules ← Managed Transforms ← "Add visitor location headers".</value></data>
+  <data name="Admin.Tab.Blocking" xml:space="preserve"><value>الحظر</value></data>
+  <data name="Admin.Users.Requests" xml:space="preserve"><value>الطلبات</value></data>
+  <data name="Admin.Traffic.BlockIp" xml:space="preserve"><value>حظر هذا العنوان</value></data>
+  <data name="Admin.Blocking.Title" xml:space="preserve"><value>الحظر</value></data>
+  <data name="Admin.Blocking.Heading" xml:space="preserve"><value>عناوين IP المحظورة</value></data>
+  <data name="Admin.Blocking.Help" xml:space="preserve"><value>يحصل العنوان أو النطاق المحظور على صفحة قصيرة "تم حظر الوصول" لكل طلب. استخدم عنوانًا واحدًا (203.0.113.7) أو نطاقًا (203.0.113.0/24). لا يحظر الموقع نفسه (loopback) ولا العنوان الذي تستخدمه الآن.</value></data>
+  <data name="Admin.Blocking.YourIp" xml:space="preserve"><value>عنوانك:</value></data>
+  <data name="Admin.Blocking.Network" xml:space="preserve"><value>عنوان IP أو نطاق</value></data>
+  <data name="Admin.Blocking.Reason" xml:space="preserve"><value>السبب (اختياري)</value></data>
+  <data name="Admin.Blocking.Until" xml:space="preserve"><value>محظور حتى (اختياري)</value></data>
+  <data name="Admin.Blocking.Since" xml:space="preserve"><value>منذ</value></data>
+  <data name="Admin.Blocking.Add" xml:space="preserve"><value>حظر</value></data>
+  <data name="Admin.Blocking.Remove" xml:space="preserve"><value>إلغاء الحظر</value></data>
+  <data name="Admin.Blocking.Forever" xml:space="preserve"><value>حتى الإزالة</value></data>
+  <data name="Admin.Blocking.Expired" xml:space="preserve"><value>منتهي</value></data>
+  <data name="Admin.Blocking.Requests" xml:space="preserve"><value>الطلبات</value></data>
+  <data name="Admin.Blocking.Empty" xml:space="preserve"><value>لا توجد عناوين محظورة.</value></data>
+  <data name="Admin.Blocking.Message" xml:space="preserve"><value>رسالة صفحة الحظر</value></data>
+  <data name="Admin.Blocking.MessageLabel" xml:space="preserve"><value>ما يراه الزوار المحظورون</value></data>
+  <data name="Admin.Blocking.MessageHelp" xml:space="preserve"><value>اتركه فارغًا لاستخدام الرسالة المدمجة بالعربية والإنجليزية. حتى 280 حرفًا.</value></data>
+  <data name="Admin.Blocking.Accounts" xml:space="preserve"><value>الحسابات المحظورة</value></data>
+  <data name="Admin.Blocking.AccountsHelp" xml:space="preserve"><value>احظر الحسابات من الإدارة ← المستخدمون. يُسجَّل خروج الحساب المحظور ولا يمكنه تسجيل الدخول.</value></data>
+  <data name="Admin.Blocking.NoAccounts" xml:space="preserve"><value>لا توجد حسابات محظورة.</value></data>
+  <data name="Admin.Blocking.Unban" xml:space="preserve"><value>إلغاء الحظر</value></data>
+  <data name="Admin.Blocking.Done.added" xml:space="preserve"><value>تم حظر العنوان.</value></data>
+  <data name="Admin.Blocking.Done.removed" xml:space="preserve"><value>تمت إزالة الحظر.</value></data>
+  <data name="Admin.Blocking.Done.saved" xml:space="preserve"><value>تم حفظ الرسالة.</value></data>
+  <data name="Admin.Blocking.Error.Invalid" xml:space="preserve"><value>هذا ليس عنوان IP أو نطاقًا صالحًا.</value></data>
+  <data name="Admin.Blocking.Error.Loopback" xml:space="preserve"><value>لا يمكن حظر عنوان loopback الخاص بالموقع.</value></data>
+  <data name="Admin.Blocking.Error.OwnAddress" xml:space="preserve"><value>سيؤدي ذلك إلى حظر العنوان الذي تستخدمه الآن.</value></data>
+  <data name="Admin.Blocking.Error.Duplicate" xml:space="preserve"><value>هذا العنوان أو النطاق محظور بالفعل.</value></data>
+  <data name="Admin.Blocking.Error.ReasonTooLong" xml:space="preserve"><value>السبب طويل جدًا (200 حرف كحد أقصى).</value></data>
+  <data name="Admin.Blocking.Error.ExpiryInPast" xml:space="preserve"><value>اختر تاريخًا في المستقبل.</value></data>
+  <data name="Admin.Blocking.Error.date" xml:space="preserve"><value>هذا التاريخ غير صالح.</value></data>
+  <data name="Admin.Blocking.Error.message" xml:space="preserve"><value>الرسالة طويلة جدًا (280 حرفًا كحد أقصى).</value></data>
+  <data name="Players.IdOrName" xml:space="preserve"><value>رقم الحاكم أو الاسم</value></data>
+  <data name="Players.IdOrNameHelp" xml:space="preserve"><value>الرقم يفتح صفحة اللاعب مباشرة (تعمل الأرقام العربية أيضًا). الاسم يبحث في كل اللاعبين المخزّنين في هذا الموقع.</value></data>
+  <data name="Validation.GovernorIdOrName" xml:space="preserve"><value>أدخل رقم حاكم (من 5 إلى 12 رقمًا) أو حرفين على الأقل من الاسم.</value></data>
+  <data name="Alliances.SearchLabel" xml:space="preserve"><value>أو ابحث بالاسم أو الوسم</value></data>
+  <data name="Search.Submit" xml:space="preserve"><value>بحث</value></data>
+  <data name="Search.PlayersTitle" xml:space="preserve"><value>البحث عن لاعب</value></data>
+  <data name="Search.AlliancesTitle" xml:space="preserve"><value>البحث عن تحالف</value></data>
+  <data name="Search.TooShort" xml:space="preserve"><value>اكتب {0} أحرف على الأقل من الاسم.</value></data>
+  <data name="Search.EnterAlliance" xml:space="preserve"><value>اكتب جزءًا من اسم التحالف أو وسمه.</value></data>
+  <data name="Search.NoPlayers" xml:space="preserve"><value>لا يوجد لاعب مخزّن يطابق "{0}". جرّب أحرفًا أقل، أو ابحث عن اللاعب برقم الحاكم.</value></data>
+  <data name="Search.NoAlliances" xml:space="preserve"><value>لا يوجد تحالف مخزّن يطابق "{0}". جرّب أحرفًا أقل، أو ابحث عنه بالمملكة والوسم.</value></data>
+  <data name="Search.Found" xml:space="preserve"><value>تم العثور على {0}</value></data>
+  <data name="Search.ShowingFirst" xml:space="preserve"><value>عرض أفضل {0} نتيجة</value></data>
+  <data name="Search.Name" xml:space="preserve"><value>الاسم</value></data>
+  <data name="Search.Kingdom" xml:space="preserve"><value>المملكة</value></data>
+  <data name="Search.Alliance" xml:space="preserve"><value>التحالف</value></data>
+  <data name="Search.Members" xml:space="preserve"><value>الأعضاء</value></data>
+  <data name="Search.Power" xml:space="preserve"><value>القوة</value></data>
+  <data name="Search.StoredOnly" xml:space="preserve"><value>تأتي الأسماء من البيانات التي خزّنها هذا الموقع بالفعل، لذا لن يظهر لاعب أو تحالف لم يبحث عنه أحد أو لم يُجمع بعد.</value></data>
+  <data name="Admin.Tab.Crawler" xml:space="preserve"><value>الزاحف</value></data>
+  <data name="Admin.Crawler.Title" xml:space="preserve"><value>الزاحف</value></data>
+  <data name="Admin.Crawler.Heading" xml:space="preserve"><value>زاحف البيانات</value></data>
+  <data name="Admin.Crawler.Help" xml:space="preserve"><value>يتنقّل الزاحف بين الممالك، ثم أقوى تحالفات كل مملكة، ثم أعضائها (اختياريًا)، ويخزّن كل ما يجده لتتوفر للصفحات وللبحث بالاسم. ويمكنه أيضًا إعادة جلب كل ما هو مخزّن بعد أن يصبح أقدم من الفترة المحددة. لا يستهلك إلا الطلبات التي تسمح بها أدناه، ولا يمس الاحتياطي اليومي المخصص للزوار.</value></data>
+  <data name="Admin.Crawler.Status" xml:space="preserve"><value>حالة الزاحف</value></data>
+  <data name="Admin.Crawler.State" xml:space="preserve"><value>الزاحف</value></data>
+  <data name="Admin.Crawler.On" xml:space="preserve"><value>يعمل</value></data>
+  <data name="Admin.Crawler.Off" xml:space="preserve"><value>متوقف</value></data>
+  <data name="Admin.Crawler.CallsToday" xml:space="preserve"><value>طلبات API اليوم</value></data>
+  <data name="Admin.Crawler.Queued" xml:space="preserve"><value>في قائمة الانتظار</value></data>
+  <data name="Admin.Crawler.DueNow" xml:space="preserve"><value>مستحق الآن</value></data>
+  <data name="Admin.Crawler.DueCount" xml:space="preserve"><value>{0} مستحق</value></data>
+  <data name="Admin.Crawler.IndexedPlayers" xml:space="preserve"><value>لاعبون قابلون للبحث</value></data>
+  <data name="Admin.Crawler.IndexedAlliances" xml:space="preserve"><value>تحالفات قابلة للبحث</value></data>
+  <data name="Admin.Crawler.LastRun" xml:space="preserve"><value>آخر تشغيل:</value></data>
+  <data name="Admin.Crawler.LastCalls" xml:space="preserve"><value>{0} طلب</value></data>
+  <data name="Admin.Crawler.NotRunYet" xml:space="preserve"><value>لم يعمل الزاحف منذ بدء تشغيل الموقع.</value></data>
+  <data name="Admin.Crawler.ListedAll" xml:space="preserve"><value>آخر قراءة لقائمة الممالك:</value></data>
+  <data name="Admin.Crawler.Listing" xml:space="preserve"><value>جارٍ قراءة قائمة الممالك (الصفحة التالية: {0}).</value></data>
+  <data name="Admin.Crawler.Stop.budget" xml:space="preserve"><value>توقف: نفدت الحصة</value></data>
+  <data name="Admin.Crawler.Stop.quota" xml:space="preserve"><value>توقف: بلغ حد الحصة في API</value></data>
+  <data name="Admin.Crawler.Stop.no_key" xml:space="preserve"><value>توقف: لا يوجد مفتاح API متاح</value></data>
+  <data name="Admin.Crawler.Stop.circuit_open" xml:space="preserve"><value>توقف: واجهة API تتعطل، بانتظار التعافي</value></data>
+  <data name="Admin.Crawler.Stop.cached_only" xml:space="preserve"><value>توقف: وضع البيانات المخزّنة فقط مفعّل</value></data>
+  <data name="Admin.Crawler.RunNow" xml:space="preserve"><value>تشغيل الآن</value></data>
+  <data name="Admin.Crawler.Reseed" xml:space="preserve"><value>جعل كل شيء مستحقًا الآن</value></data>
+  <data name="Admin.Crawler.Clear" xml:space="preserve"><value>إفراغ قائمة الانتظار</value></data>
+  <data name="Admin.Crawler.Rebuild" xml:space="preserve"><value>إعادة بناء فهرس البحث</value></data>
+  <data name="Admin.Crawler.Settings" xml:space="preserve"><value>إعدادات الزاحف</value></data>
+  <data name="Admin.Crawler.SearchSettings" xml:space="preserve"><value>البحث بالاسم</value></data>
+  <data name="Admin.Crawler.Set.Enabled" xml:space="preserve"><value>تشغيل الزاحف</value></data>
+  <data name="Admin.Crawler.Set.Scope" xml:space="preserve"><value>أي ممالك</value></data>
+  <data name="Admin.Crawler.Scope.Home" xml:space="preserve"><value>المملكة الرئيسية</value></data>
+  <data name="Admin.Crawler.Scope.List" xml:space="preserve"><value>الممالك المدرجة أدناه</value></data>
+  <data name="Admin.Crawler.Scope.All" xml:space="preserve"><value>كل الممالك (الجولة الكاملة تستهلك حصة أيام كثيرة)</value></data>
+  <data name="Admin.Crawler.Set.Kingdoms" xml:space="preserve"><value>أرقام الممالك</value></data>
+  <data name="Admin.Crawler.Set.KingdomsHelp" xml:space="preserve"><value>تُستخدم عند اختيار "الممالك المدرجة أدناه". افصل الأرقام بفواصل أو مسافات. تغيير الممالك يعيد بدء الزحف من البداية.</value></data>
+  <data name="Admin.Crawler.Set.Interval" xml:space="preserve"><value>إعادة الجلب بعد (ساعات)</value></data>
+  <data name="Admin.Crawler.Set.PerDay" xml:space="preserve"><value>الحد الأقصى للطلبات يوميًا</value></data>
+  <data name="Admin.Crawler.Set.PerMinute" xml:space="preserve"><value>الحد الأقصى للطلبات في الدقيقة</value></data>
+  <data name="Admin.Crawler.Set.Tick" xml:space="preserve"><value>التشغيل كل (ثانية)</value></data>
+  <data name="Admin.Crawler.Set.Alliances" xml:space="preserve"><value>أقوى التحالفات لكل مملكة (0–100)</value></data>
+  <data name="Admin.Crawler.Set.Retry" xml:space="preserve"><value>إعادة محاولة الجلب الفاشل بعد (دقائق، تتضاعف كل مرة)</value></data>
+  <data name="Admin.Crawler.Set.RefreshStored" xml:space="preserve"><value>إعادة جلب كل ما هو مخزّن أيضًا عندما يصبح أقدم من الفترة (غير ضروري عادةً: التحديث عند العرض يُبقي ما يفتحه الناس حديثًا بجزء بسيط من الطلبات)</value></data>
+  <data name="Admin.Crawler.Set.TopPlayers" xml:space="preserve"><value>الاحتفاظ أيضًا بلوحة أقوى اللاعبين لكل مملكة</value></data>
+  <data name="Admin.Crawler.Set.PlayerDetails" xml:space="preserve"><value>جلب التفاصيل الكاملة (الأبطال والعتاد) لكل عضو في التحالف أيضًا</value></data>
+  <data name="Admin.Crawler.Set.Cost" xml:space="preserve"><value>التكلفة: نحو طلب واحد لكل مملكة، وطلب لكل تحالف (يفهرس أيضًا نحو 90 عضوًا بأسمائهم)، وطلب لكل لوحة، وطلب لكل 50 لاعبًا للتفاصيل الكاملة. يسمح مفتاحك بـ 10,000 طلب يوميًا و120 في الدقيقة؛ وتزيد المفاتيح الإضافية هذا الحد.</value></data>
+  <data name="Admin.Crawler.Set.MinChars" xml:space="preserve"><value>أقصر اسم يمكن البحث عنه</value></data>
+  <data name="Admin.Crawler.Set.MaxResults" xml:space="preserve"><value>عدد النتائج في كل بحث</value></data>
+  <data name="Admin.Crawler.Done.saved" xml:space="preserve"><value>تم حفظ إعدادات الزاحف.</value></data>
+  <data name="Admin.Crawler.Done.run" xml:space="preserve"><value>الزاحف يعمل الآن.</value></data>
+  <data name="Admin.Crawler.Done.reseed" xml:space="preserve"><value>كل ما في قائمة الانتظار مستحق الآن.</value></data>
+  <data name="Admin.Crawler.Done.cleared" xml:space="preserve"><value>تم إفراغ قائمة الانتظار. سيبدأ الزاحف من جديد بالممالك.</value></data>
+  <data name="Admin.Crawler.Done.rebuilt" xml:space="preserve"><value>تمت إعادة بناء فهرس البحث من البيانات المخزّنة.</value></data>
+  <data name="Admin.Crawler.Error.Scope" xml:space="preserve"><value>اختر الممالك المراد الزحف إليها.</value></data>
+  <data name="Admin.Crawler.Error.Kingdoms" xml:space="preserve"><value>أرقام الممالك غير صالحة (حتى 500 رقم، مفصولة بفواصل أو مسافات).</value></data>
+  <data name="Admin.Crawler.Error.KingdomsEmpty" xml:space="preserve"><value>أدرج رقم مملكة واحدًا على الأقل.</value></data>
+  <data name="Admin.Crawler.Error.NoHome" xml:space="preserve"><value>لا توجد مملكة رئيسية بعد. حدّدها في الإعدادات، أو اختر ممالك مدرجة.</value></data>
+  <data name="Admin.Crawler.Error.Interval" xml:space="preserve"><value>يجب أن تكون الفترة من 1 إلى 720 ساعة.</value></data>
+  <data name="Admin.Crawler.Error.PerDay" xml:space="preserve"><value>يجب أن تكون الطلبات اليومية من 0 إلى 1,000,000.</value></data>
+  <data name="Admin.Crawler.Error.PerMinute" xml:space="preserve"><value>يجب أن تكون الطلبات في الدقيقة من 1 إلى 1000.</value></data>
+  <data name="Admin.Crawler.Error.Tick" xml:space="preserve"><value>التشغيل كل 5 إلى 3600 ثانية.</value></data>
+  <data name="Admin.Crawler.Error.Alliances" xml:space="preserve"><value>يجب أن يكون عدد التحالفات لكل مملكة من 0 إلى 100.</value></data>
+  <data name="Admin.Crawler.Error.Retry" xml:space="preserve"><value>يجب أن تكون مهلة إعادة المحاولة من 1 إلى 1440 دقيقة.</value></data>
+  <data name="Admin.Crawler.Error.MinChars" xml:space="preserve"><value>يجب أن يكون أقصر بحث من 1 إلى 20 حرفًا.</value></data>
+  <data name="Admin.Crawler.Error.MaxResults" xml:space="preserve"><value>يجب أن يكون عدد النتائج من 5 إلى 200.</value></data>
+  <data name="Admin.Tab.Usage" xml:space="preserve"><value>استهلاك API</value></data>
+  <data name="Admin.Usage.Title" xml:space="preserve"><value>استهلاك API</value></data>
+  <data name="Admin.Usage.Heading" xml:space="preserve"><value>أين تذهب حصة MightPulse</value></data>
+  <data name="Admin.Usage.Help" xml:space="preserve"><value>تُسجَّل كل عملية جلب بيانات يجريها الموقع مع الجهة التي طلبتها. "المحتسب" يعدّ الطلبات التي خفّضت الحصة اليومية المتبقية للمفتاح؛ إذ يجيب MightPulse من نسخته الحديثة دون احتساب.</value></data>
+  <data name="Admin.Usage.Today" xml:space="preserve"><value>الحصة اليوم</value></data>
+  <data name="Admin.Usage.LiveDay" xml:space="preserve"><value>المستخدم اليوم (MightPulse)</value></data>
+  <data name="Admin.Usage.LiveMinute" xml:space="preserve"><value>المستخدم هذه الدقيقة</value></data>
+  <data name="Admin.Usage.BackgroundToday" xml:space="preserve"><value>طلبات الخلفية اليوم</value></data>
+  <data name="Admin.Usage.Calls" xml:space="preserve"><value>الطلبات</value></data>
+  <data name="Admin.Usage.Charged" xml:space="preserve"><value>المحتسب (تقديري)</value></data>
+  <data name="Admin.Usage.ChargedHelp" xml:space="preserve"><value>الأرقام بين القوسين هي الطلبات المحتسبة تقديريًا.</value></data>
+  <data name="Admin.Usage.PerHour" xml:space="preserve"><value>الطلبات في الساعة (UTC)</value></data>
+  <data name="Admin.Usage.BySource" xml:space="preserve"><value>حسب الجهة الطالبة</value></data>
+  <data name="Admin.Usage.ByKind" xml:space="preserve"><value>حسب نوع البيانات</value></data>
+  <data name="Admin.Usage.ByStatus" xml:space="preserve"><value>حسب النتيجة</value></data>
+  <data name="Admin.Usage.TopResources" xml:space="preserve"><value>الأكثر جلبًا</value></data>
+  <data name="Admin.Usage.None" xml:space="preserve"><value>لا توجد طلبات في هذه الفترة.</value></data>
+  <data name="Admin.Usage.Invalid" xml:space="preserve"><value>بعض القيم خارج النطاق المسموح؛ وهي مُعلَّمة أدناه.</value></data>
+  <data name="Admin.Usage.Source.visitor" xml:space="preserve"><value>الزوار (أول بحث)</value></data>
+  <data name="Admin.Usage.Source.refresh" xml:space="preserve"><value>زر التحديث</value></data>
+  <data name="Admin.Usage.Source.auto" xml:space="preserve"><value>التحديث عند العرض</value></data>
+  <data name="Admin.Usage.Source.home" xml:space="preserve"><value>مهمة المملكة الرئيسية</value></data>
+  <data name="Admin.Usage.Source.crawler" xml:space="preserve"><value>الزاحف</value></data>
+  <data name="Admin.Usage.Source.admin" xml:space="preserve"><value>الإدارة</value></data>
+  <data name="Admin.Usage.Settings" xml:space="preserve"><value>إعدادات الحصة</value></data>
+  <data name="Admin.Usage.Group.Budget" xml:space="preserve"><value>الميزانية اليومية</value></data>
+  <data name="Admin.Usage.Set.Reserve" xml:space="preserve"><value>طلبات محجوزة للزوار (تتوقف أعمال الخلفية عندما يتبقى أقل منها)</value></data>
+  <data name="Admin.Usage.Set.BackgroundPerDay" xml:space="preserve"><value>الحد الأقصى لطلبات الخلفية يوميًا (التحديث عند العرض ومهمة المملكة)</value></data>
+  <data name="Admin.Usage.Set.BudgetHelp" xml:space="preserve"><value>للزاحف ميزانية يومية خاصة به في صفحة الزاحف.</value></data>
+  <data name="Admin.Usage.Group.OnView" xml:space="preserve"><value>التحديث عند العرض</value></data>
+  <data name="Admin.Usage.Set.OnView" xml:space="preserve"><value>تحديث النسخة المخزّنة في الخلفية عندما يعرضها أحد وتكون قديمة جدًا</value></data>
+  <data name="Admin.Usage.Set.HotViews" xml:space="preserve"><value>عدد المشاهدات خلال 24 ساعة ليُعدّ رائجًا</value></data>
+  <data name="Admin.Usage.Set.HotMinutes" xml:space="preserve"><value>الرائج: التحديث بعد (دقائق)</value></data>
+  <data name="Admin.Usage.Set.WarmDays" xml:space="preserve"><value>عُرض خلال (أيام) ليُعدّ حديثًا</value></data>
+  <data name="Admin.Usage.Set.WarmHours" xml:space="preserve"><value>الحديث: التحديث بعد (ساعات)</value></data>
+  <data name="Admin.Usage.Set.ColdHours" xml:space="preserve"><value>نادر العرض: التحديث بعد (ساعات، 0 = أبدًا)</value></data>
+  <data name="Admin.Usage.Set.BatchSeconds" xml:space="preserve"><value>انتظار لتجميع اللاعبين (ثوانٍ)</value></data>
+  <data name="Admin.Usage.Set.OnViewHelp" xml:space="preserve"><value>لا يُحدَّث شيء ما لم يعرضه أحد. يُجلب اللاعبون المنتظرون معًا 50 في كل طلب.</value></data>
+  <data name="Admin.Usage.Group.Freshness" xml:space="preserve"><value>مدى الحداثة المطلوبة من MightPulse</value></data>
+  <data name="Admin.Usage.Set.BackgroundMaxAge" xml:space="preserve"><value>تقبل أعمال الخلفية نسخة من MightPulse عمرها حتى (دقائق)</value></data>
+  <data name="Admin.Usage.Set.ButtonMaxAge" xml:space="preserve"><value>يقبل زر التحديث نسخة عمرها حتى (ثوانٍ)</value></data>
+  <data name="Admin.Usage.Set.FreshnessHelp" xml:space="preserve"><value>النسخة الموجودة لدى MightPulse لا تكلّف شيئًا؛ وطلب بيانات أحدث يكلّف طلبًا. ينطبق هذا على بيانات اللاعبين، وهي الوحيدة التي يسمح MightPulse بهذا الطلب لها.</value></data>
+  <data name="Admin.Usage.Group.Home" xml:space="preserve"><value>مهمة المملكة الرئيسية</value></data>
+  <data name="Admin.Usage.Set.ScoresDuring" xml:space="preserve"><value>نقاط KvK أثناء KvK: كل (دقائق)</value></data>
+  <data name="Admin.Usage.Set.ScoresIdle" xml:space="preserve"><value>نقاط KvK خارج KvK: كل (دقائق، 0 = أبدًا)</value></data>
+  <data name="Admin.Usage.Set.KvkGrace" xml:space="preserve"><value>يُحتسب يوم KvK من (دقائق) قبله إلى بعده</value></data>
+  <data name="Admin.Usage.Set.HomeData" xml:space="preserve"><value>المملكة والتحالف وKvK والفعاليات: كل (دقائق)</value></data>
+  <data name="Admin.Usage.Group.Bots" xml:space="preserve"><value>الروبوتات</value></data>
+  <data name="Admin.Usage.Set.BotsLive" xml:space="preserve"><value>السماح للروبوتات بجلب بيانات غير مخزّنة بعد (يستهلك طلبات)</value></data>
+  <data name="Admin.Usage.Set.BotsRefresh" xml:space="preserve"><value>السماح لعرض الروبوتات بتشغيل التحديث واحتسابه في الرواج</value></data>
 </root>

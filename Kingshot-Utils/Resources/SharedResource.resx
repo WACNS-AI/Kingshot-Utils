@@ -669,6 +669,7 @@
   <data name="DeleteData.BackToPrivacy" xml:space="preserve"><value>Back to Privacy</value></data>
   <data name="Data.LastUpdate" xml:space="preserve"><value>Last update</value></data>
   <data name="Data.Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="Data.Refreshing" xml:space="preserve"><value>Refreshing…</value></data>
   <data name="Data.RefreshWait" xml:space="preserve"><value>Next refresh in {0} min</value></data>
   <data name="Data.RefreshCap" xml:space="preserve"><value>Hourly limit reached</value></data>
   <data name="Data.RefreshSignIn" xml:space="preserve"><value>Sign in to refresh</value></data>
@@ -776,4 +777,254 @@
   <data name="Feature.kvk.matchups.Description" xml:space="preserve"><value>The matchup pages for Kingdom vs Kingdom events.</value></data>
   <data name="Feature.data.refresh.Name" xml:space="preserve"><value>Refresh data</value></data>
   <data name="Feature.data.refresh.Description" xml:space="preserve"><value>The Refresh button that fetches fresh data from the source.</value></data>
+  <data name="Admin.Tab.Audit" xml:space="preserve"><value>Audit log</value></data>
+  <data name="Admin.Audit.Title" xml:space="preserve"><value>Audit log</value></data>
+  <data name="Admin.Audit.Heading" xml:space="preserve"><value>Audit log</value></data>
+  <data name="Admin.Audit.Help" xml:space="preserve"><value>Every admin action and sign-in: who did it, from which IP, what was sent (passwords and keys hidden) and how it ended.</value></data>
+  <data name="Admin.Audit.Action" xml:space="preserve"><value>Action</value></data>
+  <data name="Admin.Audit.Actor" xml:space="preserve"><value>Who</value></data>
+  <data name="Admin.Audit.Outcome" xml:space="preserve"><value>Outcome</value></data>
+  <data name="Admin.Audit.Details" xml:space="preserve"><value>Details</value></data>
+  <data name="Admin.Audit.Nobody" xml:space="preserve"><value>Not signed in</value></data>
+  <data name="Admin.Audit.Empty" xml:space="preserve"><value>Nothing recorded for these filters.</value></data>
+  <data name="Admin.Audit.RetentionRange" xml:space="preserve"><value>Enter a number of days from 0 to 3650.</value></data>
+  <data name="Admin.Log.Ip" xml:space="preserve"><value>IP address</value></data>
+  <data name="Admin.Log.From" xml:space="preserve"><value>From</value></data>
+  <data name="Admin.Log.To" xml:space="preserve"><value>To</value></data>
+  <data name="Admin.Log.Filter" xml:space="preserve"><value>Filter</value></data>
+  <data name="Admin.Log.Clear" xml:space="preserve"><value>Clear</value></data>
+  <data name="Admin.Log.Total" xml:space="preserve"><value>{0} entries</value></data>
+  <data name="Admin.Log.Time" xml:space="preserve"><value>Time</value></data>
+  <data name="Admin.Log.Retention" xml:space="preserve"><value>Retention</value></data>
+  <data name="Admin.Log.RetentionDays" xml:space="preserve"><value>Keep entries for (days)</value></data>
+  <data name="Admin.Log.RetentionHelp" xml:space="preserve"><value>0 keeps entries forever. Older entries are deleted about once an hour.</value></data>
+  <data name="Admin.Tab.Traffic" xml:space="preserve"><value>Traffic</value></data>
+  <data name="Admin.Traffic.Title" xml:space="preserve"><value>Traffic</value></data>
+  <data name="Admin.Traffic.Heading" xml:space="preserve"><value>Requests to the site</value></data>
+  <data name="Admin.Traffic.Off" xml:space="preserve"><value>The request log is turned off, so new requests are not recorded. Turn it on in the settings below.</value></data>
+  <data name="Admin.Traffic.Range" xml:space="preserve"><value>Period</value></data>
+  <data name="Admin.Traffic.Range.24h" xml:space="preserve"><value>Last 24 hours</value></data>
+  <data name="Admin.Traffic.Range.7d" xml:space="preserve"><value>Last 7 days</value></data>
+  <data name="Admin.Traffic.Range.30d" xml:space="preserve"><value>Last 30 days</value></data>
+  <data name="Admin.Traffic.Range.90d" xml:space="preserve"><value>Last 90 days</value></data>
+  <data name="Admin.Traffic.Range.custom" xml:space="preserve"><value>Dates below</value></data>
+  <data name="Admin.Traffic.Path" xml:space="preserve"><value>Page contains</value></data>
+  <data name="Admin.Traffic.Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Admin.Traffic.Country" xml:space="preserve"><value>Country code</value></data>
+  <data name="Admin.Traffic.UserId" xml:space="preserve"><value>Account id</value></data>
+  <data name="Admin.Traffic.Bots" xml:space="preserve"><value>Bots</value></data>
+  <data name="Admin.Traffic.Bots.any" xml:space="preserve"><value>All</value></data>
+  <data name="Admin.Traffic.Bots.no" xml:space="preserve"><value>People only</value></data>
+  <data name="Admin.Traffic.Bots.yes" xml:space="preserve"><value>Bots only</value></data>
+  <data name="Admin.Traffic.Method" xml:space="preserve"><value>Method</value></data>
+  <data name="Admin.Traffic.IncludeStatic" xml:space="preserve"><value>Include files (CSS, scripts, images)</value></data>
+  <data name="Admin.Traffic.Totals" xml:space="preserve"><value>Totals for this period</value></data>
+  <data name="Admin.Traffic.Requests" xml:space="preserve"><value>Requests</value></data>
+  <data name="Admin.Traffic.UniqueIps" xml:space="preserve"><value>Unique IPs</value></data>
+  <data name="Admin.Traffic.Users" xml:space="preserve"><value>Signed-in accounts</value></data>
+  <data name="Admin.Traffic.ClientErrors" xml:space="preserve"><value>4xx responses</value></data>
+  <data name="Admin.Traffic.ServerErrors" xml:space="preserve"><value>5xx errors</value></data>
+  <data name="Admin.Traffic.AvgTime" xml:space="preserve"><value>Average time</value></data>
+  <data name="Admin.Traffic.PerHour" xml:space="preserve"><value>Requests per hour (UTC)</value></data>
+  <data name="Admin.Traffic.PerDay" xml:space="preserve"><value>Requests per day (UTC)</value></data>
+  <data name="Admin.Traffic.AsTable" xml:space="preserve"><value>Show as a table</value></data>
+  <data name="Admin.Traffic.TopPages" xml:space="preserve"><value>Top pages</value></data>
+  <data name="Admin.Traffic.Countries" xml:space="preserve"><value>Countries</value></data>
+  <data name="Admin.Traffic.Devices" xml:space="preserve"><value>Devices</value></data>
+  <data name="Admin.Traffic.Browsers" xml:space="preserve"><value>Browsers</value></data>
+  <data name="Admin.Traffic.Systems" xml:space="preserve"><value>Operating systems</value></data>
+  <data name="Admin.Traffic.Statuses" xml:space="preserve"><value>Responses</value></data>
+  <data name="Admin.Traffic.TopIps" xml:space="preserve"><value>Top IP addresses</value></data>
+  <data name="Admin.Traffic.Referers" xml:space="preserve"><value>Referrers</value></data>
+  <data name="Admin.Traffic.None" xml:space="preserve"><value>No requests for these filters.</value></data>
+  <data name="Admin.Traffic.Unknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="Admin.Traffic.Device.desktop" xml:space="preserve"><value>Desktop</value></data>
+  <data name="Admin.Traffic.Device.mobile" xml:space="preserve"><value>Phone</value></data>
+  <data name="Admin.Traffic.Device.tablet" xml:space="preserve"><value>Tablet</value></data>
+  <data name="Admin.Traffic.Device.bot" xml:space="preserve"><value>Bot</value></data>
+  <data name="Admin.Traffic.Device.unknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="Admin.Traffic.Request" xml:space="preserve"><value>Request</value></data>
+  <data name="Admin.Traffic.Client" xml:space="preserve"><value>Device</value></data>
+  <data name="Admin.Traffic.Visitor" xml:space="preserve"><value>Visitor</value></data>
+  <data name="Admin.Traffic.UserAgent" xml:space="preserve"><value>User agent</value></data>
+  <data name="Admin.Traffic.TheirRequests" xml:space="preserve"><value>their requests</value></data>
+  <data name="Admin.Traffic.Owner" xml:space="preserve"><value>Owner (password)</value></data>
+  <data name="Admin.Traffic.Guest" xml:space="preserve"><value>Guest</value></data>
+  <data name="Admin.Traffic.Settings" xml:space="preserve"><value>Request log settings</value></data>
+  <data name="Admin.Traffic.Set.Enabled" xml:space="preserve"><value>Record requests</value></data>
+  <data name="Admin.Traffic.Set.Static" xml:space="preserve"><value>Record file requests (CSS, scripts, images, fonts)</value></data>
+  <data name="Admin.Traffic.Set.Bots" xml:space="preserve"><value>Record bots and scripts</value></data>
+  <data name="Admin.Traffic.Set.Owner" xml:space="preserve"><value>Record the owner's own requests</value></data>
+  <data name="Admin.Traffic.Set.Query" xml:space="preserve"><value>Record query strings (codes, tokens and keys are always hidden)</value></data>
+  <data name="Admin.Traffic.LocationHelp" xml:space="preserve"><value>Country comes from Cloudflare. For region and city, turn on Cloudflare → Rules → Managed Transforms → "Add visitor location headers".</value></data>
+  <data name="Admin.Tab.Blocking" xml:space="preserve"><value>Blocking</value></data>
+  <data name="Admin.Users.Requests" xml:space="preserve"><value>Requests</value></data>
+  <data name="Admin.Traffic.BlockIp" xml:space="preserve"><value>Block this IP</value></data>
+  <data name="Admin.Blocking.Title" xml:space="preserve"><value>Blocking</value></data>
+  <data name="Admin.Blocking.Heading" xml:space="preserve"><value>Blocked IP addresses</value></data>
+  <data name="Admin.Blocking.Help" xml:space="preserve"><value>A blocked address or range gets a short "access blocked" page for every request. Use one address (203.0.113.7) or a range (203.0.113.0/24). The site never blocks itself (loopback) or the address you are using now.</value></data>
+  <data name="Admin.Blocking.YourIp" xml:space="preserve"><value>Your address:</value></data>
+  <data name="Admin.Blocking.Network" xml:space="preserve"><value>IP address or range</value></data>
+  <data name="Admin.Blocking.Reason" xml:space="preserve"><value>Reason (optional)</value></data>
+  <data name="Admin.Blocking.Until" xml:space="preserve"><value>Blocked until (optional)</value></data>
+  <data name="Admin.Blocking.Since" xml:space="preserve"><value>Since</value></data>
+  <data name="Admin.Blocking.Add" xml:space="preserve"><value>Block</value></data>
+  <data name="Admin.Blocking.Remove" xml:space="preserve"><value>Unblock</value></data>
+  <data name="Admin.Blocking.Forever" xml:space="preserve"><value>Until removed</value></data>
+  <data name="Admin.Blocking.Expired" xml:space="preserve"><value>Expired</value></data>
+  <data name="Admin.Blocking.Requests" xml:space="preserve"><value>Requests</value></data>
+  <data name="Admin.Blocking.Empty" xml:space="preserve"><value>No addresses are blocked.</value></data>
+  <data name="Admin.Blocking.Message" xml:space="preserve"><value>Blocked page message</value></data>
+  <data name="Admin.Blocking.MessageLabel" xml:space="preserve"><value>What blocked visitors see</value></data>
+  <data name="Admin.Blocking.MessageHelp" xml:space="preserve"><value>Leave empty for the built-in message in English and Arabic. Up to 280 characters.</value></data>
+  <data name="Admin.Blocking.Accounts" xml:space="preserve"><value>Banned accounts</value></data>
+  <data name="Admin.Blocking.AccountsHelp" xml:space="preserve"><value>Ban accounts from Admin → Users. A banned account is signed out and cannot sign in.</value></data>
+  <data name="Admin.Blocking.NoAccounts" xml:space="preserve"><value>No accounts are banned.</value></data>
+  <data name="Admin.Blocking.Unban" xml:space="preserve"><value>Unban</value></data>
+  <data name="Admin.Blocking.Done.added" xml:space="preserve"><value>Address blocked.</value></data>
+  <data name="Admin.Blocking.Done.removed" xml:space="preserve"><value>Block removed.</value></data>
+  <data name="Admin.Blocking.Done.saved" xml:space="preserve"><value>Message saved.</value></data>
+  <data name="Admin.Blocking.Error.Invalid" xml:space="preserve"><value>That is not an IP address or range.</value></data>
+  <data name="Admin.Blocking.Error.Loopback" xml:space="preserve"><value>The site's own loopback address cannot be blocked.</value></data>
+  <data name="Admin.Blocking.Error.OwnAddress" xml:space="preserve"><value>That would block the address you are using now.</value></data>
+  <data name="Admin.Blocking.Error.Duplicate" xml:space="preserve"><value>That address or range is already blocked.</value></data>
+  <data name="Admin.Blocking.Error.ReasonTooLong" xml:space="preserve"><value>The reason is too long (200 characters at most).</value></data>
+  <data name="Admin.Blocking.Error.ExpiryInPast" xml:space="preserve"><value>Pick a date in the future.</value></data>
+  <data name="Admin.Blocking.Error.date" xml:space="preserve"><value>That date is not valid.</value></data>
+  <data name="Admin.Blocking.Error.message" xml:space="preserve"><value>The message is too long (280 characters at most).</value></data>
+  <data name="Players.IdOrName" xml:space="preserve"><value>Governor ID or name</value></data>
+  <data name="Players.IdOrNameHelp" xml:space="preserve"><value>An ID opens the player straight away (Arabic digits work too). A name searches every player this site has stored.</value></data>
+  <data name="Validation.GovernorIdOrName" xml:space="preserve"><value>Enter a governor ID (5 to 12 digits) or at least two letters of a name.</value></data>
+  <data name="Alliances.SearchLabel" xml:space="preserve"><value>Or find by name or tag</value></data>
+  <data name="Search.Submit" xml:space="preserve"><value>Search</value></data>
+  <data name="Search.PlayersTitle" xml:space="preserve"><value>Find a player</value></data>
+  <data name="Search.AlliancesTitle" xml:space="preserve"><value>Find an alliance</value></data>
+  <data name="Search.TooShort" xml:space="preserve"><value>Type at least {0} characters of a name.</value></data>
+  <data name="Search.EnterAlliance" xml:space="preserve"><value>Type part of an alliance name or tag.</value></data>
+  <data name="Search.NoPlayers" xml:space="preserve"><value>No stored player matches "{0}". Try fewer letters, or look the player up by governor ID.</value></data>
+  <data name="Search.NoAlliances" xml:space="preserve"><value>No stored alliance matches "{0}". Try fewer letters, or look it up by kingdom and tag.</value></data>
+  <data name="Search.Found" xml:space="preserve"><value>{0} found</value></data>
+  <data name="Search.ShowingFirst" xml:space="preserve"><value>Showing the best {0} matches</value></data>
+  <data name="Search.Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Search.Kingdom" xml:space="preserve"><value>Kingdom</value></data>
+  <data name="Search.Alliance" xml:space="preserve"><value>Alliance</value></data>
+  <data name="Search.Members" xml:space="preserve"><value>Members</value></data>
+  <data name="Search.Power" xml:space="preserve"><value>Power</value></data>
+  <data name="Search.StoredOnly" xml:space="preserve"><value>Names come from data this site has already stored, so a player or alliance nobody has looked up or crawled yet will not appear.</value></data>
+  <data name="Admin.Tab.Crawler" xml:space="preserve"><value>Crawler</value></data>
+  <data name="Admin.Crawler.Title" xml:space="preserve"><value>Crawler</value></data>
+  <data name="Admin.Crawler.Heading" xml:space="preserve"><value>Data crawler</value></data>
+  <data name="Admin.Crawler.Help" xml:space="preserve"><value>The crawler walks kingdoms, then each kingdom's top alliances, then (optionally) their members, and stores everything it finds so pages and name search have it. It can also re-fetch everything already stored once it is older than the interval. It only spends the calls you allow below, and never touches the daily reserve kept for visitors.</value></data>
+  <data name="Admin.Crawler.Status" xml:space="preserve"><value>Crawler status</value></data>
+  <data name="Admin.Crawler.State" xml:space="preserve"><value>Crawler</value></data>
+  <data name="Admin.Crawler.On" xml:space="preserve"><value>Running</value></data>
+  <data name="Admin.Crawler.Off" xml:space="preserve"><value>Off</value></data>
+  <data name="Admin.Crawler.CallsToday" xml:space="preserve"><value>API calls today</value></data>
+  <data name="Admin.Crawler.Queued" xml:space="preserve"><value>In the queue</value></data>
+  <data name="Admin.Crawler.DueNow" xml:space="preserve"><value>Due now</value></data>
+  <data name="Admin.Crawler.DueCount" xml:space="preserve"><value>{0} due</value></data>
+  <data name="Admin.Crawler.IndexedPlayers" xml:space="preserve"><value>Searchable players</value></data>
+  <data name="Admin.Crawler.IndexedAlliances" xml:space="preserve"><value>Searchable alliances</value></data>
+  <data name="Admin.Crawler.LastRun" xml:space="preserve"><value>Last run:</value></data>
+  <data name="Admin.Crawler.LastCalls" xml:space="preserve"><value>{0} calls</value></data>
+  <data name="Admin.Crawler.NotRunYet" xml:space="preserve"><value>The crawler has not run since the site started.</value></data>
+  <data name="Admin.Crawler.ListedAll" xml:space="preserve"><value>Kingdom list last read:</value></data>
+  <data name="Admin.Crawler.Listing" xml:space="preserve"><value>Reading the kingdom list (next page: {0}).</value></data>
+  <data name="Admin.Crawler.Stop.budget" xml:space="preserve"><value>stopped: budget used up</value></data>
+  <data name="Admin.Crawler.Stop.quota" xml:space="preserve"><value>stopped: API quota reached</value></data>
+  <data name="Admin.Crawler.Stop.no_key" xml:space="preserve"><value>stopped: no API key available</value></data>
+  <data name="Admin.Crawler.Stop.circuit_open" xml:space="preserve"><value>stopped: the API is failing, waiting</value></data>
+  <data name="Admin.Crawler.Stop.cached_only" xml:space="preserve"><value>stopped: cached-only mode is on</value></data>
+  <data name="Admin.Crawler.RunNow" xml:space="preserve"><value>Run now</value></data>
+  <data name="Admin.Crawler.Reseed" xml:space="preserve"><value>Make everything due now</value></data>
+  <data name="Admin.Crawler.Clear" xml:space="preserve"><value>Clear the queue</value></data>
+  <data name="Admin.Crawler.Rebuild" xml:space="preserve"><value>Rebuild search index</value></data>
+  <data name="Admin.Crawler.Settings" xml:space="preserve"><value>Crawler settings</value></data>
+  <data name="Admin.Crawler.SearchSettings" xml:space="preserve"><value>Name search</value></data>
+  <data name="Admin.Crawler.Set.Enabled" xml:space="preserve"><value>Run the crawler</value></data>
+  <data name="Admin.Crawler.Set.Scope" xml:space="preserve"><value>Which kingdoms</value></data>
+  <data name="Admin.Crawler.Scope.Home" xml:space="preserve"><value>The home kingdom</value></data>
+  <data name="Admin.Crawler.Scope.List" xml:space="preserve"><value>The kingdoms listed below</value></data>
+  <data name="Admin.Crawler.Scope.All" xml:space="preserve"><value>Every kingdom (a full pass takes many days of quota)</value></data>
+  <data name="Admin.Crawler.Set.Kingdoms" xml:space="preserve"><value>Kingdom ids</value></data>
+  <data name="Admin.Crawler.Set.KingdomsHelp" xml:space="preserve"><value>Used when "The kingdoms listed below" is chosen. Separate ids with commas or spaces. Changing which kingdoms are crawled starts the walk over.</value></data>
+  <data name="Admin.Crawler.Set.Interval" xml:space="preserve"><value>Fetch again after (hours)</value></data>
+  <data name="Admin.Crawler.Set.PerDay" xml:space="preserve"><value>Calls per day at most</value></data>
+  <data name="Admin.Crawler.Set.PerMinute" xml:space="preserve"><value>Calls per minute at most</value></data>
+  <data name="Admin.Crawler.Set.Tick" xml:space="preserve"><value>Run every (seconds)</value></data>
+  <data name="Admin.Crawler.Set.Alliances" xml:space="preserve"><value>Top alliances per kingdom (0–100)</value></data>
+  <data name="Admin.Crawler.Set.Retry" xml:space="preserve"><value>Retry a failed fetch after (minutes, doubles each time)</value></data>
+  <data name="Admin.Crawler.Set.RefreshStored" xml:space="preserve"><value>Also re-fetch everything already stored once it is older than the interval (usually not needed: refresh on view keeps what people open fresh, at a fraction of the calls)</value></data>
+  <data name="Admin.Crawler.Set.TopPlayers" xml:space="preserve"><value>Also keep each kingdom's top-players board</value></data>
+  <data name="Admin.Crawler.Set.PlayerDetails" xml:space="preserve"><value>Also fetch full details (heroes, gear) of every alliance member</value></data>
+  <data name="Admin.Crawler.Set.Cost" xml:space="preserve"><value>Cost: about 1 call per kingdom, 1 per alliance (which also indexes its ~90 members by name), 1 per board, and 1 per 50 players for full details. Your key allows 10,000 calls a day and 120 a minute; more keys in the key pool raise that.</value></data>
+  <data name="Admin.Crawler.Set.MinChars" xml:space="preserve"><value>Shortest name people can search for</value></data>
+  <data name="Admin.Crawler.Set.MaxResults" xml:space="preserve"><value>Results shown per search</value></data>
+  <data name="Admin.Crawler.Done.saved" xml:space="preserve"><value>Crawler settings saved.</value></data>
+  <data name="Admin.Crawler.Done.run" xml:space="preserve"><value>The crawler is running now.</value></data>
+  <data name="Admin.Crawler.Done.reseed" xml:space="preserve"><value>Everything in the queue is due now.</value></data>
+  <data name="Admin.Crawler.Done.cleared" xml:space="preserve"><value>Queue cleared. The crawler starts over from the kingdoms.</value></data>
+  <data name="Admin.Crawler.Done.rebuilt" xml:space="preserve"><value>Search index rebuilt from the stored data.</value></data>
+  <data name="Admin.Crawler.Error.Scope" xml:space="preserve"><value>Choose which kingdoms to crawl.</value></data>
+  <data name="Admin.Crawler.Error.Kingdoms" xml:space="preserve"><value>The kingdom ids are not valid (up to 500 ids, separated by commas or spaces).</value></data>
+  <data name="Admin.Crawler.Error.KingdomsEmpty" xml:space="preserve"><value>List at least one kingdom id.</value></data>
+  <data name="Admin.Crawler.Error.NoHome" xml:space="preserve"><value>There is no home kingdom yet. Set one in Settings, or choose listed kingdoms.</value></data>
+  <data name="Admin.Crawler.Error.Interval" xml:space="preserve"><value>The interval must be 1 to 720 hours.</value></data>
+  <data name="Admin.Crawler.Error.PerDay" xml:space="preserve"><value>Calls per day must be 0 to 1,000,000.</value></data>
+  <data name="Admin.Crawler.Error.PerMinute" xml:space="preserve"><value>Calls per minute must be 1 to 1000.</value></data>
+  <data name="Admin.Crawler.Error.Tick" xml:space="preserve"><value>Run every 5 to 3600 seconds.</value></data>
+  <data name="Admin.Crawler.Error.Alliances" xml:space="preserve"><value>Alliances per kingdom must be 0 to 100.</value></data>
+  <data name="Admin.Crawler.Error.Retry" xml:space="preserve"><value>The retry wait must be 1 to 1440 minutes.</value></data>
+  <data name="Admin.Crawler.Error.MinChars" xml:space="preserve"><value>The shortest search must be 1 to 20 characters.</value></data>
+  <data name="Admin.Crawler.Error.MaxResults" xml:space="preserve"><value>Results per search must be 5 to 200.</value></data>
+  <data name="Admin.Tab.Usage" xml:space="preserve"><value>API usage</value></data>
+  <data name="Admin.Usage.Title" xml:space="preserve"><value>API usage</value></data>
+  <data name="Admin.Usage.Heading" xml:space="preserve"><value>Where the MightPulse quota goes</value></data>
+  <data name="Admin.Usage.Help" xml:space="preserve"><value>Every data call the site makes is recorded with who asked for it. "Charged" counts calls that lowered the key's remaining daily quota; MightPulse answers from its own recent copy without charging.</value></data>
+  <data name="Admin.Usage.Today" xml:space="preserve"><value>Quota today</value></data>
+  <data name="Admin.Usage.LiveDay" xml:space="preserve"><value>Used today (MightPulse)</value></data>
+  <data name="Admin.Usage.LiveMinute" xml:space="preserve"><value>Used this minute</value></data>
+  <data name="Admin.Usage.BackgroundToday" xml:space="preserve"><value>Background calls today</value></data>
+  <data name="Admin.Usage.Calls" xml:space="preserve"><value>Calls</value></data>
+  <data name="Admin.Usage.Charged" xml:space="preserve"><value>Charged (estimated)</value></data>
+  <data name="Admin.Usage.ChargedHelp" xml:space="preserve"><value>Numbers in brackets are the estimated charged calls.</value></data>
+  <data name="Admin.Usage.PerHour" xml:space="preserve"><value>Calls per hour (UTC)</value></data>
+  <data name="Admin.Usage.BySource" xml:space="preserve"><value>By who asked</value></data>
+  <data name="Admin.Usage.ByKind" xml:space="preserve"><value>By data type</value></data>
+  <data name="Admin.Usage.ByStatus" xml:space="preserve"><value>By result</value></data>
+  <data name="Admin.Usage.TopResources" xml:space="preserve"><value>Most fetched</value></data>
+  <data name="Admin.Usage.None" xml:space="preserve"><value>No calls in this period.</value></data>
+  <data name="Admin.Usage.Invalid" xml:space="preserve"><value>Some values are out of range; they are marked below.</value></data>
+  <data name="Admin.Usage.Source.visitor" xml:space="preserve"><value>Visitors (first lookup)</value></data>
+  <data name="Admin.Usage.Source.refresh" xml:space="preserve"><value>Refresh button</value></data>
+  <data name="Admin.Usage.Source.auto" xml:space="preserve"><value>Refresh on view</value></data>
+  <data name="Admin.Usage.Source.home" xml:space="preserve"><value>Home kingdom job</value></data>
+  <data name="Admin.Usage.Source.crawler" xml:space="preserve"><value>Crawler</value></data>
+  <data name="Admin.Usage.Source.admin" xml:space="preserve"><value>Admin</value></data>
+  <data name="Admin.Usage.Settings" xml:space="preserve"><value>Quota settings</value></data>
+  <data name="Admin.Usage.Group.Budget" xml:space="preserve"><value>Daily budget</value></data>
+  <data name="Admin.Usage.Set.Reserve" xml:space="preserve"><value>Calls kept for visitors (background work stops when fewer remain)</value></data>
+  <data name="Admin.Usage.Set.BackgroundPerDay" xml:space="preserve"><value>Background calls per day at most (refresh on view and home job)</value></data>
+  <data name="Admin.Usage.Set.BudgetHelp" xml:space="preserve"><value>The crawler has its own daily budget on the Crawler page.</value></data>
+  <data name="Admin.Usage.Group.OnView" xml:space="preserve"><value>Refresh on view</value></data>
+  <data name="Admin.Usage.Set.OnView" xml:space="preserve"><value>Refresh a stored copy in the background when someone views it and it is too old</value></data>
+  <data name="Admin.Usage.Set.HotViews" xml:space="preserve"><value>Views in 24 hours to count as popular</value></data>
+  <data name="Admin.Usage.Set.HotMinutes" xml:space="preserve"><value>Popular: refresh after (minutes)</value></data>
+  <data name="Admin.Usage.Set.WarmDays" xml:space="preserve"><value>Viewed within (days) to count as recent</value></data>
+  <data name="Admin.Usage.Set.WarmHours" xml:space="preserve"><value>Recent: refresh after (hours)</value></data>
+  <data name="Admin.Usage.Set.ColdHours" xml:space="preserve"><value>Rarely viewed: refresh after (hours, 0 = never)</value></data>
+  <data name="Admin.Usage.Set.BatchSeconds" xml:space="preserve"><value>Wait to batch players (seconds)</value></data>
+  <data name="Admin.Usage.Set.OnViewHelp" xml:space="preserve"><value>Nothing is refreshed unless someone views it. Players waiting together are fetched 50 per call.</value></data>
+  <data name="Admin.Usage.Group.Freshness" xml:space="preserve"><value>How fresh to ask MightPulse to be</value></data>
+  <data name="Admin.Usage.Set.BackgroundMaxAge" xml:space="preserve"><value>Background work accepts a MightPulse copy up to (minutes) old</value></data>
+  <data name="Admin.Usage.Set.ButtonMaxAge" xml:space="preserve"><value>The Refresh button accepts a copy up to (seconds) old</value></data>
+  <data name="Admin.Usage.Set.FreshnessHelp" xml:space="preserve"><value>A copy MightPulse already has costs nothing; asking for fresher data costs a call. This applies to player data, the only kind MightPulse lets you ask this for.</value></data>
+  <data name="Admin.Usage.Group.Home" xml:space="preserve"><value>Home kingdom job</value></data>
+  <data name="Admin.Usage.Set.ScoresDuring" xml:space="preserve"><value>KvK scores during a KvK: every (minutes)</value></data>
+  <data name="Admin.Usage.Set.ScoresIdle" xml:space="preserve"><value>KvK scores outside a KvK: every (minutes, 0 = never)</value></data>
+  <data name="Admin.Usage.Set.KvkGrace" xml:space="preserve"><value>A KvK day counts from (minutes) before to after</value></data>
+  <data name="Admin.Usage.Set.HomeData" xml:space="preserve"><value>Kingdom, alliance, KvK and events: every (minutes)</value></data>
+  <data name="Admin.Usage.Group.Bots" xml:space="preserve"><value>Bots</value></data>
+  <data name="Admin.Usage.Set.BotsLive" xml:space="preserve"><value>Let bots fetch data that is not stored yet (costs calls)</value></data>
+  <data name="Admin.Usage.Set.BotsRefresh" xml:space="preserve"><value>Let bot views trigger refreshes and count as popularity</value></data>
 </root>
