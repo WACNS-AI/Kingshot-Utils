@@ -2772,3 +2772,7 @@ a.home-vs-side:hover .home-vs-name {
 .admin-key-actions .btn { inline-size: 100%; }
 .admin-keys-help { max-inline-size: 65ch; }
 .admin-keys-add { margin-block-start: 28px; }
+.admin-provider { gap: 12px; }
+.admin-provider-url { display: block; margin-block-start: 4px; overflow-wrap: anywhere; user-select: all; }
+.admin-provider .admin-form { display: grid; gap: 4px; }
+.admin-provider .admin-flash { margin: 0; }

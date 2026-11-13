@@ -28,6 +28,24 @@ The key is sent as a bearer token and is never rendered, logged or stored in the
 
 Pending SQL migrations are applied automatically at startup.
 
+## Sign-in providers
+
+Visitors can sign in with Google, Discord or Facebook. Each needs an app registered with the provider; the owner then enters its credentials on `/admin/providers` (client ID and secret are stored encrypted, the secret is never shown again, and a provider stays off until you enable it).
+
+| Provider | Where to create the app |
+|---|---|
+| Google | [Google Cloud console](https://console.cloud.google.com/apis/credentials) → Credentials → OAuth client ID (Web application) |
+| Discord | [Discord developer portal](https://discord.com/developers/applications) → New Application → OAuth2 |
+| Facebook | [Meta for Developers](https://developers.facebook.com/apps) → Create app → Facebook Login |
+
+Register these redirect URLs with each provider (the admin page shows them with your real host):
+
+- `https://<your-host>/signin-google`
+- `https://<your-host>/signin-discord`
+- `https://<your-host>/signin-facebook`
+
+Credentials saved on the admin page apply immediately, with no restart. Optionally, `Authentication:<Provider>:ClientId` and `Authentication:<Provider>:ClientSecret` in configuration are imported (disabled) the first time a provider has no saved row.
+
 ## Local development (Windows, MySQL installed locally)
 
 Create the database and an app user (run as a MySQL admin):

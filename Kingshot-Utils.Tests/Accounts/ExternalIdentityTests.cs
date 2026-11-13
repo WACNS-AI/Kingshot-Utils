@@ -36,6 +36,19 @@ public class ExternalIdentityTests
     }
 
     [Fact]
+    public void Avatar_is_read_from_each_provider_claim()
+    {
+        var google = ExternalIdentity.FromPrincipal("Google", Principal((ClaimTypes.NameIdentifier, "g"), ("urn:google:picture", "https://g/p.png")));
+        var discord = ExternalIdentity.FromPrincipal("Discord", Principal(
+            (ClaimTypes.NameIdentifier, "d"), (ProviderClaims.DiscordAvatarUrl, "https://d/a.png")));
+        var facebook = ExternalIdentity.FromPrincipal("Facebook", Principal((ClaimTypes.NameIdentifier, "f"), ("picture", "https://f/p.jpg")));
+
+        Assert.Equal("https://g/p.png", google!.AvatarUrl);
+        Assert.Equal("https://d/a.png", discord!.AvatarUrl);
+        Assert.Equal("https://f/p.jpg", facebook!.AvatarUrl);
+    }
+
+    [Fact]
     public void Facebook_is_never_verified()
     {
         var id = ExternalIdentity.FromPrincipal("Facebook", Principal(

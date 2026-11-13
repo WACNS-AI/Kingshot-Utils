@@ -451,4 +451,29 @@
   <data name="Admin.Keys.Health.RemainingMinute" xml:space="preserve"><value>المتبقي هذه الدقيقة</value></data>
   <data name="Admin.Keys.Health.Of" xml:space="preserve"><value>من {0}</value></data>
   <data name="Admin.Keys.Health.NotMeasured" xml:space="preserve"><value>لم يُقَس بعد. يظهر بعد أول طلب بهذا المفتاح.</value></data>
+  <data name="Admin.Tab.Providers" xml:space="preserve"><value>مزوّدو تسجيل الدخول</value></data>
+  <data name="Admin.Providers.Title" xml:space="preserve"><value>مزوّدو تسجيل الدخول</value></data>
+  <data name="Admin.Providers.ListTitle" xml:space="preserve"><value>تسجيل الدخول عبر</value></data>
+  <data name="Admin.Providers.Help" xml:space="preserve"><value>أنشئ تطبيقًا لدى كل مزوّد، وأضف رابط إعادة التوجيه الظاهر أدناه، ثم أدخل معرّف العميل والسرّ هنا. لا يظهر المزوّد للزوّار إلا بعد تفعيله. تُخزَّن الأسرار مشفّرة ولا تُعرض مرة أخرى.</value></data>
+  <data name="Admin.Providers.State.on" xml:space="preserve"><value>مفعّل</value></data>
+  <data name="Admin.Providers.State.off" xml:space="preserve"><value>معطّل</value></data>
+  <data name="Admin.Providers.Secret" xml:space="preserve"><value>سرّ العميل</value></data>
+  <data name="Admin.Providers.Secret.set" xml:space="preserve"><value>محفوظ</value></data>
+  <data name="Admin.Providers.Secret.unset" xml:space="preserve"><value>غير محفوظ</value></data>
+  <data name="Admin.Providers.RedirectUrl" xml:space="preserve"><value>رابط إعادة التوجيه الذي يُسجَّل لدى المزوّد:</value></data>
+  <data name="Admin.Providers.ClientId" xml:space="preserve"><value>معرّف العميل</value></data>
+  <data name="Admin.Providers.NewSecret" xml:space="preserve"><value>سرّ العميل</value></data>
+  <data name="Admin.Providers.SecretKeepHelp" xml:space="preserve"><value>اتركه فارغًا للإبقاء على السرّ المحفوظ.</value></data>
+  <data name="Admin.Providers.SecretNewHelp" xml:space="preserve"><value>مطلوب في المرة الأولى.</value></data>
+  <data name="Admin.Providers.Save" xml:space="preserve"><value>حفظ بيانات الاعتماد</value></data>
+  <data name="Admin.Providers.Enable" xml:space="preserve"><value>تفعيل</value></data>
+  <data name="Admin.Providers.Disable" xml:space="preserve"><value>تعطيل</value></data>
+  <data name="Admin.Providers.OnlyReachable" xml:space="preserve"><value>{0} حساب لا يمكنه الدخول إلا عبر هذا المزوّد. تعطيله يمنعهم من الدخول حتى تفعّله من جديد.</value></data>
+  <data name="Admin.Providers.Done.saved" xml:space="preserve"><value>حُفظت بيانات الاعتماد. تبقى حالة المزوّد كما هي (فعّله عند الاستعداد).</value></data>
+  <data name="Admin.Providers.Done.enabled" xml:space="preserve"><value>فُعّل المزوّد.</value></data>
+  <data name="Admin.Providers.Done.disabled" xml:space="preserve"><value>عُطّل المزوّد.</value></data>
+  <data name="Admin.Providers.Error.ClientId" xml:space="preserve"><value>أدخل معرّف عميل من 1 إلى 300 حرف.</value></data>
+  <data name="Admin.Providers.Error.SecretLength" xml:space="preserve"><value>يجب ألا يزيد سرّ العميل عن 500 حرف.</value></data>
+  <data name="Admin.Providers.Error.SecretRequired" xml:space="preserve"><value>أدخل سرّ العميل. لم يُحفظ أي سرّ بعد.</value></data>
+  <data name="Admin.Providers.Error.NoCredentials" xml:space="preserve"><value>احفظ معرّف العميل والسرّ قبل تفعيل هذا المزوّد.</value></data>
 </root>

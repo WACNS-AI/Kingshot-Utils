@@ -1,4 +1,10 @@
+using AspNet.Security.OAuth.Discord;
 using Kingshot_Utils.Access;
+using Kingshot_Utils.Accounts;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Facebook;
+using Microsoft.AspNetCore.Authentication.Google;
+using Microsoft.Extensions.Options;
 using Kingshot_Utils.Admin;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Kingshot_Utils.Data;
@@ -47,7 +53,48 @@ builder.Services.AddAuthentication(AdminAuth.Scheme)
         o.LoginPath = AdminAuth.LoginPath;
         o.ExpireTimeSpan = TimeSpan.FromHours(8);
         o.SlidingExpiration = true;
+    })
+    // Temporary cookie for the OAuth round-trip; the provider handlers sign in here before Task 6's sign-in flow reads it.
+    .AddCookie(AuthSchemes.External, o =>
+    {
+        o.Cookie.Name = ".KingshotUtils.External";
+        o.Cookie.HttpOnly = true;
+        o.Cookie.SameSite = SameSiteMode.Lax; // the provider redirects back cross-site
+        o.Cookie.SecurePolicy = builder.Environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
+        o.ExpireTimeSpan = TimeSpan.FromMinutes(10);
+    })
+    // Client ID and secret come from AuthProviderStore (ProviderOptionsSetup); the first two lines here only shape the handlers.
+    .AddGoogle(AuthProviders.Google, o =>
+    {
+        o.SignInScheme = AuthSchemes.External;
+        o.CallbackPath = "/signin-google";
+        o.ClaimActions.MapCustomJson("email_verified", ProviderClaims.Verified("email_verified"));
+    })
+    .AddDiscord(AuthProviders.Discord, o =>
+    {
+        o.SignInScheme = AuthSchemes.External;
+        o.CallbackPath = "/signin-discord";
+        o.Scope.Clear();
+        o.Scope.Add("identify");
+        o.Scope.Add("email");
+        o.ClaimActions.MapCustomJson("urn:discord:verified", ProviderClaims.Verified("verified"));
+        o.ClaimActions.MapCustomJson(ProviderClaims.DiscordAvatarUrl, ProviderClaims.DiscordAvatar);
+    })
+    .AddFacebook(AuthProviders.Facebook, o =>
+    {
+        o.SignInScheme = AuthSchemes.External;
+        o.CallbackPath = "/signin-facebook";
+        o.Scope.Clear();
+        o.Scope.Add("email");
+        o.Fields.Clear();
+        foreach (var field in new[] { "id", "name", "email", "picture" }) o.Fields.Add(field);
+        o.ClaimActions.MapCustomJson("picture", ProviderClaims.FacebookPicture);
     });
+builder.Services.AddSingleton<AuthProviderStore>();
+builder.Services.AddSingleton<ProviderOptionsSetup>();
+builder.Services.AddSingleton<IPostConfigureOptions<GoogleOptions>>(sp => sp.GetRequiredService<ProviderOptionsSetup>());
+builder.Services.AddSingleton<IPostConfigureOptions<DiscordAuthenticationOptions>>(sp => sp.GetRequiredService<ProviderOptionsSetup>());
+builder.Services.AddSingleton<IPostConfigureOptions<FacebookOptions>>(sp => sp.GetRequiredService<ProviderOptionsSetup>());
 builder.Services.TryAddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<LoginThrottle>();
 builder.Services.AddSingleton<Kingshot_Utils.Accounts.AccountService>();
@@ -83,6 +130,10 @@ _ = app.Services.GetRequiredService<Kingshot_Utils.Secrets.MasterKey>();
 await app.Services.GetRequiredService<MigrationRunner>().ApplyPendingAsync(app.Lifetime.ApplicationStopping);
 await app.Services.GetRequiredService<Kingshot_Utils.MightPulse.Keys.ApiKeyImporter>().ImportIfEmptyAsync(app.Lifetime.ApplicationStopping);
 await app.Services.GetRequiredService<Kingshot_Utils.MightPulse.Keys.ApiKeyPool>().ReloadAsync(app.Lifetime.ApplicationStopping);
+var providerStore = app.Services.GetRequiredService<AuthProviderStore>();
+await providerStore.ImportFromConfigurationAsync(app.Lifetime.ApplicationStopping);
+await providerStore.LoadAsync(app.Lifetime.ApplicationStopping); // the sync reads (GetAll, IsEnabled, GetCredentials) need the cache filled before the first request
+_ = app.Services.GetRequiredService<ProviderOptionsSetup>(); // subscribes to store changes so saved credentials reach the handlers
 
 // Configure the HTTP request pipeline.
 // First, so everything after (HSTS, HTTPS redirect, rate limiter, login throttle) sees the real client IP and scheme.

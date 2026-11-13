@@ -21,7 +21,10 @@ public sealed record ExternalIdentity(string Provider, string ProviderKey, strin
             _ => false, // Facebook (and anything else) gives no verification flag
         };
 
-        var avatar = p.FindFirst("urn:google:picture")?.Value ?? p.FindFirst("picture")?.Value;
+        // Google: urn:google:picture (handler default). Discord: the package's avatar URL claim. Facebook: "picture" (see ProviderClaims).
+        var avatar = p.FindFirst("urn:google:picture")?.Value
+                     ?? p.FindFirst(ProviderClaims.DiscordAvatarUrl)?.Value
+                     ?? p.FindFirst("picture")?.Value;
         var name = p.FindFirst(ClaimTypes.Name)?.Value;
         return new ExternalIdentity(provider, key, string.IsNullOrWhiteSpace(name) ? null : name.Trim(), email, verified, string.IsNullOrWhiteSpace(avatar) ? null : avatar);
     }
