@@ -32,7 +32,9 @@ public sealed class ResilientMightPulseClient(
     TimeProvider time,
     ILogger<ResilientMightPulseClient>? logger = null,
     BackgroundRefreshQueue? refreshQueue = null,
-    ApiCallLog? callLog = null) : IMightPulseClient, IMightPulseRefresher
+    ApiCallLog? callLog = null,
+    ResourceViews? views = null,
+    IHttpContextAccessor? http = null) : IMightPulseClient, IMightPulseRefresher
 {
     private const int MaxAttempts = 3;
 
@@ -181,6 +183,10 @@ public sealed class ResilientMightPulseClient(
         if (s.CachedOnlyMode)
             return new MightPulseResult<T>(MightPulseStatus.QuotaExhausted, ErrorCode: "cached_only", ResourceKey: key);
 
+        // A bot opening a page whose data is not stored gets "not available" instead of spending a call (unless allowed).
+        if (!refresh && !s.BotsMayFetchLive && IsBotVisitor())
+            return new MightPulseResult<T>(MightPulseStatus.Unavailable, ErrorCode: "bot", ResourceKey: key);
+
         // A refresh asks MightPulse for recent data: the Refresh button for live data, background work for a copy at most
         // BackgroundMaxAgeMinutes old (which MightPulse serves from its own cache without charging, when it has one).
         int? maxAge = !refresh ? null
@@ -255,15 +261,52 @@ public sealed class ResilientMightPulseClient(
         await pool.EnsureLoadedAsync(ct).ConfigureAwait(false);
         var fallback = s.CachedOnlyMode || !pool.AnyAvailable(priority, s.InteractiveDailyReserve);
         var age = r.DataTime is { } dt ? (int)Math.Clamp((time.GetUtcNow() - dt).TotalSeconds, 0, int.MaxValue) : r.AgeSeconds;
-        // A copy past the auto-refresh age is served as is and refreshed in the background (needs a live path to be worth it).
-        // Staleness is when we last fetched (data time + its reported age), not how old MightPulse says the data is, so a
-        // quiet player is not refetched on every view; the queue's cooldown covers failed and empty refreshes.
-        if (!fallback && refreshQueue is not null && s.AutoRefreshAgeHours > 0 && r.DataTime is { } dataTime
-            && time.GetUtcNow() - (dataTime + TimeSpan.FromSeconds(r.AgeSeconds ?? 0)) > TimeSpan.FromHours(s.AutoRefreshAgeHours)
-            && MightPulseResource.TryParse(key, out var resource) && resource is not null)
-            refreshQueue.TryEnqueue(resource, TimeSpan.FromHours(Math.Max(1, s.AutoRefreshAgeHours)));
+        if (!fallback && r.DataTime is { } dataTime) await MaybeRefreshOnViewAsync(key, dataTime + TimeSpan.FromSeconds(r.AgeSeconds ?? 0), s, ct).ConfigureAwait(false);
         return r with { IsStale = fallback, AgeSeconds = age };
     }
+
+    /// <summary>
+    /// Refresh on view: a visitor's view counts towards the copy's popularity, and a copy older than its popularity allows
+    /// (<see cref="ResourceViews.MaxAge"/>) is served as is and refreshed in the background. Staleness is when we last
+    /// fetched, not how old MightPulse says the data is, so a quiet player is not refetched on every view; the queue's
+    /// cooldown covers failed and empty refreshes. The home kingdom's own data is left to the home job, and bots neither
+    /// count nor trigger refreshes unless allowed.
+    /// </summary>
+    private async Task MaybeRefreshOnViewAsync(string key, DateTimeOffset fetchedAt, SiteSettings s, CancellationToken ct)
+    {
+        if (refreshQueue is null || !s.RefreshOnView || ApiCallSource.Now != ApiCallSource.Visitor) return;
+        if (!s.BotsTriggerRefresh && IsBotVisitor()) return;
+        if (s.HomeKingdomId is { } home && Storage.HomeRefreshJob.HomeResources(home, s.HomeAllianceTag).Any(h => h.Key == key)) return;
+        if (!MightPulseResource.TryParse(key, out var resource) || resource is null) return;
+
+        views?.Record(key);
+        var stale = time.GetUtcNow() - fetchedAt;
+        TimeSpan? maxAge;
+        if (views is null)
+        {
+            maxAge = s.AutoRefreshAgeHours > 0 ? TimeSpan.FromHours(s.AutoRefreshAgeHours) : null;
+        }
+        else
+        {
+            // Skip the database when even the popular limit has not passed.
+            if (stale <= TimeSpan.FromMinutes(Math.Max(1, s.RefreshHotMinutes))) return;
+            try
+            {
+                maxAge = ResourceViews.MaxAge(await views.TierAsync(key, s, ct).ConfigureAwait(false), s);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                logger?.LogWarning(ex, "Reading the popularity of {ResourceKey} failed; not refreshing it on this view", key);
+                return;
+            }
+        }
+
+        if (maxAge is { } limit && stale > limit) refreshQueue.TryEnqueue(resource, limit);
+    }
+
+    /// <summary>A request whose user agent names a bot or script. An empty user agent is not enough to refuse data.</summary>
+    private bool IsBotVisitor() =>
+        http?.HttpContext?.Request.Headers.UserAgent.ToString() is { Length: > 0 } ua && Traffic.UserAgentInfo.Parse(ua).IsBot;
 
     /// <summary>
     /// The stored copy, or null. A database failure (other than the caller giving up) is logged and treated as "no

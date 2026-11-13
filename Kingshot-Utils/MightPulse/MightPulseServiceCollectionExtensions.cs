@@ -29,7 +29,10 @@ public static class MightPulseServiceCollectionExtensions
         services.AddSingleton<IMightPulseClientFactory, MightPulseClientFactory>();
         services.AddSingleton<Storage.StoredResourceStore>();
         services.AddSingleton<Storage.BackgroundRefreshQueue>(sp => new Storage.BackgroundRefreshQueue(
-            () => sp.GetRequiredService<IMightPulseRefresher>(), sp.GetService<ILogger<Storage.BackgroundRefreshQueue>>()));
+            () => sp.GetRequiredService<IMightPulseRefresher>(), sp.GetService<ILogger<Storage.BackgroundRefreshQueue>>(), sp.GetService<TimeProvider>(),
+            sp.GetService<Settings.ISiteSettingsService>(), sp.GetService<Storage.StoredResourceStore>(), sp.GetService<ApiCallLog>()));
+        services.AddSingleton<Storage.ResourceViews>();
+        services.AddHostedService(sp => sp.GetRequiredService<Storage.ResourceViews>());
         services.AddHostedService(sp => sp.GetRequiredService<Storage.BackgroundRefreshQueue>());
         services.AddHostedService<Storage.HomeRefreshJob>();
         services.AddSingleton<ResilientMightPulseClient>();

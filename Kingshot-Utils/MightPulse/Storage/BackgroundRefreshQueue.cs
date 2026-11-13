@@ -7,8 +7,16 @@ namespace Kingshot_Utils.MightPulse.Storage;
 /// and never fails the page: a resource already waiting is ignored, and a full queue drops the request. One consumer
 /// refreshes at <see cref="CallPriority.Background"/> with no user, so quota guards keep it behind visitors.
 /// The refresher is resolved lazily because the client that enqueues is the same object that refreshes.
+/// Players waiting together are fetched up to 50 per call (gathered for <see cref="Settings.SiteSettings.AutoRefreshBatchSeconds"/>),
+/// and nothing is fetched once the background daily budget (<see cref="Settings.SiteSettings.BackgroundMaxCallsPerDay"/>) is used.
 /// </summary>
-public sealed class BackgroundRefreshQueue(Func<IMightPulseRefresher> refresher, ILogger<BackgroundRefreshQueue>? logger = null, TimeProvider? time = null) : IHostedService
+public sealed class BackgroundRefreshQueue(
+    Func<IMightPulseRefresher> refresher,
+    ILogger<BackgroundRefreshQueue>? logger = null,
+    TimeProvider? time = null,
+    Settings.ISiteSettingsService? settings = null,
+    StoredResourceStore? store = null,
+    ApiCallLog? callLog = null) : IHostedService
 {
     public const int Capacity = 500;
 
@@ -69,27 +77,96 @@ public sealed class BackgroundRefreshQueue(Func<IMightPulseRefresher> refresher,
 
     private async Task ConsumeAsync(CancellationToken ct)
     {
+        var reader = _channel.Reader;
+        var stash = new Queue<MightPulseResource>();
         try
         {
-            await foreach (var r in _channel.Reader.ReadAllAsync(ct).ConfigureAwait(false))
+            while (true)
             {
-                try
+                MightPulseResource r;
+                if (stash.Count > 0) r = stash.Dequeue();
+                else if (!await reader.WaitToReadAsync(ct).ConfigureAwait(false)) return;
+                else if (!reader.TryRead(out r!)) continue;
+
+                var s = settings is null ? null : await settings.GetAsync(ct).ConfigureAwait(false);
+                if (r is PlayerResource { IdType: PlayerIdType.GovernorId } first && store is not null && s is not null)
                 {
-                    using var source = ApiCallSource.Use(ApiCallSource.AutoRefresh);
-                    await refresher().RefreshAsync(r, CallPriority.Background, null, ct).ConfigureAwait(false);
+                    var players = new List<PlayerResource> { first };
+                    await GatherPlayersAsync(players, stash, TimeSpan.FromSeconds(Math.Clamp(s.AutoRefreshBatchSeconds, 0, 60)), ct).ConfigureAwait(false);
+                    await RunAsync(players.Select(p => p.Key).ToList(), s, async () =>
+                    {
+                        if (players.Count == 1)
+                        {
+                            await refresher().RefreshAsync(first, CallPriority.Background, null, ct).ConfigureAwait(false);
+                            return;
+                        }
+
+                        await PlayerBatch.RefreshAsync(refresher(), store, players.Select(p => p.Id).ToList(), _time.GetUtcNow(), ct).ConfigureAwait(false);
+                    }, ct).ConfigureAwait(false);
+                    continue;
                 }
-                catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
-                catch (Exception ex)
-                {
-                    logger?.LogWarning(ex, "Background refresh of {ResourceKey} failed", r.Key);
-                }
-                finally
-                {
-                    // Removed only now: a view while it refreshes must not queue it a second time.
-                    lock (_gate) _queued.Remove(r.Key);
-                }
+
+                await RunAsync([r.Key], s, () => refresher().RefreshAsync(r, CallPriority.Background, null, ct), ct).ConfigureAwait(false);
             }
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+    }
+
+    /// <summary>Adds waiting players to <paramref name="players"/> (up to 50) for at most <paramref name="wait"/>; anything else waits in <paramref name="stash"/>.</summary>
+    private async Task GatherPlayersAsync(List<PlayerResource> players, Queue<MightPulseResource> stash, TimeSpan wait, CancellationToken ct)
+    {
+        var reader = _channel.Reader;
+        var started = System.Diagnostics.Stopwatch.GetTimestamp(); // real time: the batch window is about wall-clock latency
+        while (players.Count < PlayerBatch.MaxIds)
+        {
+            while (players.Count < PlayerBatch.MaxIds && reader.TryRead(out var next))
+            {
+                if (next is PlayerResource { IdType: PlayerIdType.GovernorId } p && players.All(x => x.Id != p.Id)) players.Add(p);
+                else stash.Enqueue(next);
+            }
+
+            var left = wait - System.Diagnostics.Stopwatch.GetElapsedTime(started);
+            if (players.Count >= PlayerBatch.MaxIds || left <= TimeSpan.Zero) return;
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            timeout.CancelAfter(left);
+            try
+            {
+                if (!await reader.WaitToReadAsync(timeout.Token).ConfigureAwait(false)) return;
+            }
+            catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+            {
+                return;
+            }
+        }
+    }
+
+    /// <summary>Runs one refresh (single or batch) within the background budget, always releasing its keys.</summary>
+    private async Task RunAsync(IReadOnlyList<string> keys, Settings.SiteSettings? s, Func<Task> work, CancellationToken ct)
+    {
+        try
+        {
+            if (s is not null && callLog is not null
+                && await callLog.CallsTodayAsync(ApiCallSource.Background, ct).ConfigureAwait(false) >= s.BackgroundMaxCallsPerDay)
+            {
+                logger?.LogInformation("The background daily budget ({Budget}) is used up; skipping {Count} refresh(es)", s.BackgroundMaxCallsPerDay, keys.Count);
+                return;
+            }
+
+            using var source = ApiCallSource.Use(ApiCallSource.AutoRefresh);
+            await work().ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+        catch (Exception ex)
+        {
+            logger?.LogWarning(ex, "Background refresh of {ResourceKeys} failed", string.Join(", ", keys));
+        }
+        finally
+        {
+            // Removed only now: a view while it refreshes must not queue it a second time.
+            lock (_gate)
+            {
+                foreach (var k in keys) _queued.Remove(k);
+            }
+        }
     }
 }
