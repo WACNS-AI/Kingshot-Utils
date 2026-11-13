@@ -25,7 +25,7 @@ Users are ordinary Kingshot players on phones who are **not comfortable with Dis
 
 ## 3. Non-goals (for now)
 
-- **Access control.** The site is **public** at launch. No login, no accounts.
+- **Payments, email/password sign-in and roles beyond the basic set.** Accounts exist now (Google, Discord and Facebook sign-in; see `2026-11-12-accounts-stored-data-design.md`), but payments, email/password and extra roles are not built for now. Access to features is controlled per feature, not site-wide.
 - Official game data, real-time combat data, or anything the API doesn't provide (terrain, buildings, map artwork).
 - Using the API's activity fields (`online`, `last_active_at`, `last_login`), which MightPulse documents as unreliable. Don't show them as "last online".
 - Native mobile apps.
@@ -68,8 +68,8 @@ Endpoints in use:
 ## 6. How it gets made (decided)
 
 - **Platform:** the existing ASP.NET Core MVC project (`Kingshot-Utils`, .NET 10), server-rendered Razor views. *(Claude's call; the user accepted.)*
-- **API access:** only from the server, through one typed client service. The key comes from configuration (user-secrets in development, an environment variable in production) and is never committed.
-- **Storage:** **MySQL** 8.0+ (user decision, 2026-11-12), for snapshots, the watchlist, settings and all feature data.
+- **API access:** only from the server, through one typed client service. MightPulse keys live in an encrypted pool managed from the admin page; `MightPulse:ApiKey` in configuration is only imported once if the pool is empty (`2026-11-12-accounts-stored-data-design.md` section 8). Keys are never committed.
+- **Storage:** **MySQL** 8.0+ (user decision, 2026-11-12), for snapshots, the watchlist, settings and all feature data. Game data is stored MySQL-first: pages read the stored copy, show a "Last update" time, and a shared plan-aware refresh rule decides when to call the API again (`2026-11-12-accounts-stored-data-design.md` section 6).
   - **Data access uses the user's own foundation** (`RemoteApps.Lib/Foundation/MySQL_Connection.cs`), modernized (user decision): MySqlConnector, a retry on deadlock and lock-wait timeout, and an optional read-only connection. It's async, injected through DI and configured from settings, and maps rows with Dapper.
   - Don't HTML-encode values on save; Razor encodes on output.
   - Never use the hard-coded credentials in that library's `Globals.cs`.
@@ -79,8 +79,8 @@ Endpoints in use:
 - **Charts:** a client-side chart library. *(Claude's call; the user accepted.)*
 - **Languages:** **English and Arabic at launch, with more languages to be added later** (user decision). Use ASP.NET Core localization from day one: every UI string goes through resource files, the culture is chosen by a visible language switcher and remembered in a cookie, and layouts support **RTL** (`dir="rtl"`, Bootstrap RTL CSS, logical CSS properties). Numbers and dates are formatted per culture. Adding a language should mean adding a resource file and a switcher entry, nothing more. Game data from the API (names, hero names, board labels) is shown as the API returns it. Use stable IDs/slugs internally, never display strings.
 - **Hosting:** **not decided yet** (user). *Claude's call:* build it host-agnostic. Ship as a Docker container (also runnable directly with `dotnet run`), plus a `docker-compose.yml` that runs the app together with a MySQL 8 container on a persistent volume. The app can also point at any existing MySQL server through its connection string. All secrets and paths come from environment variables or config. Background jobs must tolerate restarts and idle shutdowns: on startup, each job checks when it last ran and catches up on any missed snapshot or refresh. Assume a single instance. Scale-out is a non-goal.
-- **Owner admin** *(Claude's call)*: viewing is fully public, but anything that changes shared state or spends quota on purpose is protected by **one owner password**, managed from the admin page (§7.15). That covers the settings, watchlist edits, forcing a map refresh and the admin page. This is not user access control (§3). It only stops strangers from changing the owner's setup.
-- **Access:** public now. Keep page access behind a single seam (for example an authorization policy applied globally that currently allows everyone), so the future options can be added: **specific alliances only, specific people only, or public**. The user ruled out Discord login for the future. The likely direction, not yet decided, is an invite code posted in alliance chat, plus a governor ID and password, checked against the alliance roster and re-checked periodically, possibly with officer approval.
+- **Owner admin** *(Claude's call)*: the owner is an account with the `owner` role, claimed once by signing in with a provider and entering the owner password. A break-glass owner password sign-in (`/admin/login`) remains for recovery. Anything that changes shared state or spends quota on purpose is owner-only, and it is managed from the admin page (§7.15). Viewing is governed by the per-feature access panel below.
+- **Access:** superseded by the user decision of 2026-11-12: visitors can sign in with Google, Discord or Facebook, each switchable by the owner in admin. Access control is **per feature** (public, signed in, or a plan), set in the Feature access panel. See `2026-11-12-accounts-stored-data-design.md` (sections 5 and 7). The earlier ideas of an invite code or governor ID and password are not pursued.
 
 ## 7. Features
 
@@ -225,12 +225,14 @@ A Discord bot will be integrated later. The foundation must be ready for it:
 - The owner/admin role model should allow adding **per-Discord-server configuration** later. Assume one alliance/server now.
 
 ### 7.15 Admin page (controls and configuration)
-The user asked for a dedicated admin area for controls and configuration. It sits at its own URL (for example `/admin`), is protected by the owner password, uses the same language and RTL support as the rest of the site, and works on a phone.
+The user asked for a dedicated admin area for controls and configuration. It sits at its own URL (for example `/admin`), is for the owner account (or the break-glass owner password), uses the same language and RTL support as the rest of the site, and works on a phone.
 
 The detailed contents below are *Claude's call*.
 
+**Admin tabs:** Settings, Controls, Status, Password, API keys, Sign-in providers, Users, Plans, Feature access, Stored data (the last six are described in `2026-11-12-accounts-stored-data-design.md` section 10).
+
 **Sign-in**
-- Owner password sign-in, using a cookie with sliding expiry and a sign-out button.
+- Owner password sign-in (break-glass), using a cookie with sliding expiry and a sign-out button.
 - The initial password comes from config or an environment variable. It can be changed from the admin page, in which case its hash is stored in the database and takes precedence.
 - Lock out briefly after repeated failed attempts.
 
@@ -255,7 +257,7 @@ The detailed contents below are *Claude's call*.
 
 **Status**
 - API usage: minute/day used and remaining, and reset times, from `/usage`. Also the key's tier (Mighty or free), and a "test connection" button.
-- API key status: set or missing, shown masked. The key itself stays in an environment variable or user-secrets and is **not** editable from the page, so it never sits in the database.
+- API keys: managed in the API keys tab. Keys are editable from the page, stored encrypted in the database (protected by the master key, `Secrets:MasterKey`), and shown only masked after saving; each has its own health and quota.
 - Background jobs: last run, next run, result, and recent errors.
 - Database connectivity, size (from `information_schema`) and snapshot counts. A button to download a SQL dump backup.
 
@@ -278,6 +280,7 @@ Several community projects call `mightpulse.com` website endpoints (for example 
 
 ## 8. API usage strategy
 
+- Game data is stored in MySQL first, with a "Last update" time and one shared plan-aware refresh rule; calls go through the API key pool with per-key quota and circuit breaker (`2026-11-12-accounts-stored-data-design.md` sections 6 and 8).
 - Cache API responses server-side (in-memory, with MySQL where persistence across restarts matters) with sensible TTLs to avoid re-fetching on every page view.
 - Use batch player calls wherever possible.
 - A central throttle in the API client honours rate-limit headers, `Retry-After` and 429s, and reserves daily headroom for interactive lookups so background jobs can't starve them.
