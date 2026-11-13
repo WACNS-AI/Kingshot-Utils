@@ -71,6 +71,8 @@ public class AdminUsersPageTests
         Assert.Contains("Cael 100%", literal);
         Assert.DoesNotContain("Aldric Stone", literal);
         Assert.Contains("data-users-empty", await BodyAsync(await owner.GetAsync("/admin/users?q=%25%25zzz")));
+        // An underscore is not a one-character wildcard: "a_d" would match "Aldric" if it were.
+        Assert.Contains("data-users-empty", await BodyAsync(await owner.GetAsync("/admin/users?q=a_d")));
 
         Assert.Contains("data-users-count=\"3\"", await BodyAsync(await owner.GetAsync("/admin/users")));
     }
@@ -146,6 +148,72 @@ public class AdminUsersPageTests
             new() { ["planId"] = (await plans.ListAsync())[1].Id.ToString(), ["endDate"] = endDate });
         Assert.Equal("/admin/users?error=date", Loc(res));
         Assert.Null(await plans.AssignmentFor(uid));
+    }
+
+    [Fact]
+    public async Task Huge_page_numbers_are_clamped_not_a_500()
+    {
+        using var f = NewFactory();
+        await AddUserAsync(f, "a", "Aldric");
+        var owner = await AdminSession.SignedInAsync(f);
+        foreach (var page in new[] { "2147483647", "-5", "0" })
+        {
+            var res = await owner.GetAsync("/admin/users?page=" + page);
+            Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+            Assert.Contains("Aldric", await BodyAsync(res));
+        }
+    }
+
+    [Fact]
+    public async Task Absurd_end_year_is_a_validation_error_not_a_500()
+    {
+        using var f = NewFactory();
+        var uid = await AddUserAsync(f, "a", "Aldric");
+        var plans = f.Services.GetRequiredService<PlanService>();
+        var owner = await AdminSession.SignedInAsync(f);
+        var res = await owner.PostFormAsync("/admin/users", $"/admin/users/{uid}/plan", new() { ["planId"] = (await plans.ListAsync())[1].Id.ToString(), ["endDate"] = "9999-12-31" });
+        Assert.Equal("/admin/users?error=date", Loc(res));
+        Assert.Null(await plans.AssignmentFor(uid));
+    }
+
+    [Fact]
+    public async Task Plan_expiry_times_are_marked_utc()
+    {
+        using var f = NewFactory();
+        var s = await UserSession.SignedInAsync(f, SignInFlowTests.Id("Google", "z1", name: "Zed"));
+        var plans = f.Services.GetRequiredService<PlanService>();
+        await plans.AssignAsync(s.UserId!.Value, (await plans.ListAsync())[1].Id, DateTime.UtcNow.AddDays(5), null, null);
+
+        var stamp = new System.Text.RegularExpressions.Regex("<time datetime=\"([^\"]+)\"");
+        var account = await BodyAsync(await s.GetAsync("/account"));
+        var accountPlan = account[account.IndexOf("data-account-plan-ends", StringComparison.Ordinal)..];
+        Assert.Matches(@"(Z|\+00:00)$", stamp.Match(accountPlan).Groups[1].Value);
+
+        var owner = await AdminSession.SignedInAsync(f);
+        var users = await BodyAsync(await owner.GetAsync("/admin/users"));
+        var planLine = users[users.IndexOf("data-user-plan-line", StringComparison.Ordinal)..];
+        Assert.Matches(@"(Z|\+00:00)$", stamp.Match(planLine).Groups[1].Value);
+    }
+
+    [Fact]
+    public async Task Stale_session_of_the_former_owner_cannot_take_ownership_back()
+    {
+        using var f = NewFactory();
+        var first = await OwnerAccountAsync(f);
+        // A second session of the same account, signed in while it was still owner: it keeps the owner claim after the transfer.
+        var stale = await UserSession.SignedInAsync(f, SignInFlowTests.Id("Google", "owner-g", name: "Owner Olga"));
+        var targetId = await AddUserAsync(f, "t", "Tamsin Reed");
+        var accounts = f.Services.GetRequiredService<AccountService>();
+        var stampBefore = (await accounts.GetAsync(first.UserId!.Value))!.SecurityStamp;
+
+        Assert.Equal("/account?r=transferred", Loc(await first.PostFormAsync("/admin/users", $"/admin/users/{targetId}/owner", new() { ["confirm"] = "TRANSFER" })));
+        Assert.NotEqual(stampBefore, (await accounts.GetAsync(first.UserId!.Value))!.SecurityStamp);
+
+        var res = await stale.PostFormAsync("/account", $"/admin/users/{stale.UserId}/owner", new() { ["confirm"] = "TRANSFER" });
+        Assert.NotEqual(HttpStatusCode.OK, res.StatusCode);
+        Assert.True(await accounts.IsOwnerAsync(targetId));
+        Assert.False(await accounts.IsOwnerAsync(stale.UserId!.Value));
+        Assert.Equal(1, await CountOwnersAsync(f));
     }
 
     [Fact]

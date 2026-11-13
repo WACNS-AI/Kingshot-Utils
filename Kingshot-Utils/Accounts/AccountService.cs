@@ -397,6 +397,8 @@ public sealed class AccountService(IMySqlDb db, TimeProvider time)
             }
 
             await RequireActiveUserAsync(conn, tx, toUserId, ct);
+            // The former owner's other sessions still carry the owner role claim; a new stamp has them rejected at the next validation.
+            await conn.ExecuteAsync(new CommandDefinition("UPDATE users SET security_stamp = @stamp WHERE id = @fromUserId", new { fromUserId, stamp = NewStamp() }, tx, cancellationToken: ct));
             await conn.ExecuteAsync(new CommandDefinition("DELETE FROM user_roles WHERE user_id = @fromUserId AND role_id = @roleId", new { fromUserId, roleId }, tx, cancellationToken: ct));
             await conn.ExecuteAsync(new CommandDefinition("INSERT INTO user_roles (user_id, role_id) VALUES (@toUserId, @roleId)", new { toUserId, roleId }, tx, cancellationToken: ct));
         }, ct);

@@ -302,7 +302,7 @@ public class SignInFlowTests
         Assert.Equal(HttpStatusCode.OK, (await s.GetAsync("/account")).StatusCode);
 
         var user = await f.Services.GetRequiredService<AccountService>().GetAsync(s.UserId!.Value);
-        Assert.Equal(new DateTime(2026, 11, 1, 12, 6, 0, DateTimeKind.Utc), DateTime.SpecifyKind(user!.LastSeenUtc!.Value, DateTimeKind.Utc), TimeSpan.FromSeconds(1));
+        Assert.Equal(new DateTime(2026, 11, 1, 12, 6, 0, DateTimeKind.Utc), user!.LastSeenUtc!.Value, TimeSpan.FromSeconds(1));
         // Revalidated just now, so a request one minute later does not check again.
         clock.Advance(TimeSpan.FromMinutes(1));
         await f.Services.GetRequiredService<AccountService>().SetBannedAsync(s.UserId.Value, true);

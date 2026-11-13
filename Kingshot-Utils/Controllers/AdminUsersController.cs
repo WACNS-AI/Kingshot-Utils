@@ -59,6 +59,11 @@ public sealed class AdminUsersController(
                 return Back(q, page, error: "date");
             }
 
+            if (date.Year > 2200)
+            {
+                return Back(q, page, error: "date");
+            }
+
             ends = DateTime.SpecifyKind(date.AddDays(1).ToDateTime(TimeOnly.MinValue), DateTimeKind.Utc);
         }
 
@@ -119,6 +124,9 @@ public sealed class AdminUsersController(
         }
 
         var viewerOwns = visitor.UserId is { } me && await accounts.IsOwnerAsync(me, ct);
+        // Break-glass means a live Admin-cookie identity. A stale owner session (role claim not yet expired) is neither that nor the owner.
+        var hasAdminCookie = User.Identities.Any(i => i.IsAuthenticated && i.AuthenticationType == AdminAuth.Scheme);
+        if (!viewerOwns && !hasAdminCookie) return Back(q, page, error: "transfer");
         try
         {
             if (await accounts.OwnerIdAsync(ct) is { } fromId)
@@ -142,7 +150,7 @@ public sealed class AdminUsersController(
             await UserSignIn.SignInAsync(HttpContext, fresh, time);
         }
 
-        var stillOwner = User.Identities.Any(i => i.IsAuthenticated && i.AuthenticationType == AdminAuth.Scheme)
+        var stillOwner = hasAdminCookie
                          || (visitor.UserId == id);
         return stillOwner ? Back(q, page, done: "owner") : Redirect("/account?r=transferred");
     }

@@ -37,13 +37,13 @@ public sealed class UserDirectory(IMySqlDb db, TimeProvider time)
     {
         query = query?.Trim();
         var pattern = string.IsNullOrEmpty(query) ? null : "%" + EscapeLike(query) + "%";
-        page = Math.Max(1, page);
         var now = time.GetUtcNow().UtcDateTime;
 
         const string where = "(@pattern IS NULL OR u.display_name LIKE @pattern OR u.email LIKE @pattern " +
                              "OR EXISTS (SELECT 1 FROM user_logins sl WHERE sl.user_id = u.id AND sl.email LIKE @pattern))";
 
         var total = await db.ExecuteScalarAsync<int>($"SELECT COUNT(*) FROM users u WHERE {where}", new { pattern }, ct);
+        page = Math.Clamp(page, 1, Math.Max(1, (total + PageSize - 1) / PageSize));
         var rows = await db.QueryAsync<Row>(
             "SELECT u.id AS Id, u.display_name AS DisplayName, u.avatar_url AS AvatarUrl, u.email AS Email, u.email_verified AS EmailVerified, " +
             "u.created_utc AS CreatedUtc, u.last_seen_utc AS LastSeenUtc, u.banned_utc AS BannedUtc, " +

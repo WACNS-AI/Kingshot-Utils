@@ -205,7 +205,8 @@ public class OwnerTests
 
         // Both cookies pick up the change at the next five-minute check, without signing in again.
         clock.Advance(TimeSpan.FromMinutes(6));
-        Assert.Equal(HttpStatusCode.Forbidden, (await oldOwner.GetAsync("/admin")).StatusCode);
+        // The transfer rotated the former owner's stamp, so that session is signed out (sent to sign-in) rather than kept as a plain user.
+        Assert.Equal(HttpStatusCode.Redirect, (await oldOwner.GetAsync("/admin")).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await newOwner.GetAsync("/admin")).StatusCode);
     }
 

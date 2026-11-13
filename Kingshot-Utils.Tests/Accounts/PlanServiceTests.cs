@@ -80,7 +80,7 @@ public class PlanServiceTests
         await plans.AssignAsync(uid, supporter.Id, clock.GetUtcNow().UtcDateTime.AddDays(1), null, null);
         Assert.Equal("supporter", (await plans.EffectiveFor(uid)).Key);
 
-        clock.Advance(TimeSpan.FromDays(1) + TimeSpan.FromSeconds(1));
+        clock.Advance(TimeSpan.FromDays(1)); // exactly ends_utc: no longer active
 
         Assert.Equal("free", (await plans.EffectiveFor(uid)).Key);
         Assert.Null(await plans.AssignmentFor(uid));
