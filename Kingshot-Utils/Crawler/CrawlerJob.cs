@@ -1,0 +1,410 @@
+using System.Globalization;
+using System.Text.Json;
+using Kingshot_Utils.Data;
+using Kingshot_Utils.Features.Input;
+using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.MightPulse.Dtos;
+using Kingshot_Utils.MightPulse.Storage;
+using Kingshot_Utils.Settings;
+
+namespace Kingshot_Utils.Crawler;
+
+public sealed record CrawlerKindStats(string Kind, long Total, long Due);
+
+public sealed record CrawlerStats(
+    IReadOnlyList<CrawlerKindStats> Kinds, int CallsToday, DateTimeOffset? LastTickUtc, int LastTickCalls, string? LastStop,
+    string? LastError, int? AllKingdomsNextPage, DateTimeOffset? AllKingdomsListedUtc);
+
+/// <summary>
+/// Walks kingdoms → alliances → players and keeps everything stored fresh, within a daily and per-minute call budget.
+/// Work lives in <c>crawl_queue</c> (so restarts resume); each tick seeds the kingdoms in scope, adds every stored copy
+/// older than the interval (when <see cref="SiteSettings.CrawlerRefreshStored"/>), then fetches what is due, oldest first,
+/// through the normal refresher at background priority (the visitors' daily reserve is never touched).
+/// </summary>
+public sealed class CrawlerJob(
+    IMightPulseRefresher refresher,
+    StoredResourceStore store,
+    ISiteSettingsService settings,
+    IMySqlDb db,
+    TimeProvider time,
+    ILogger<CrawlerJob>? logger = null) : BackgroundService
+{
+    public const int PlayerBatchSize = 50;
+    public const int KingdomListPageSize = 100;
+    public const string AllianceBoard = "alliance_power";
+    public const string PlayerBoard = "personal_power";
+
+    private const string StateAllPage = "all.next_page";
+    private const string StateAllListed = "all.listed_utc";
+
+    // Errors that mean "no call was made and none can be made right now": the tick stops without spending budget.
+    private static readonly HashSet<string> NoCallErrors = new(StringComparer.Ordinal) { "no_key", "circuit_open", "cached_only" };
+
+    private readonly SemaphoreSlim _wake = new(0, 1);
+    private readonly SemaphoreSlim _tickGate = new(1, 1);
+
+    public DateTimeOffset? LastTickUtc { get; private set; }
+    public int LastTickCalls { get; private set; }
+    public string? LastStop { get; private set; }
+    public string? LastError { get; private set; }
+
+    /// <summary>Starts a tick now instead of waiting for the next one (the admin "Run now" button).</summary>
+    public void RunNow()
+    {
+        if (_wake.CurrentCount == 0) _wake.Release();
+    }
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        while (!stoppingToken.IsCancellationRequested)
+        {
+            var seconds = 30;
+            try
+            {
+                seconds = Math.Clamp((await settings.GetAsync(stoppingToken).ConfigureAwait(false)).CrawlerTickSeconds, 5, 3600);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                logger?.LogWarning(ex, "Reading crawler settings failed");
+            }
+
+            try
+            {
+                await Task.WhenAny(Task.Delay(TimeSpan.FromSeconds(seconds), time, stoppingToken), _wake.WaitAsync(stoppingToken)).ConfigureAwait(false);
+                if (stoppingToken.IsCancellationRequested) break;
+                await RunOnceAsync(time.GetUtcNow(), stoppingToken).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+            {
+                break;
+            }
+            catch (Exception ex)
+            {
+                LastError = ex.Message;
+                logger?.LogWarning(ex, "The crawler tick failed");
+            }
+        }
+    }
+
+    /// <summary>One tick. Returns the number of API calls made.</summary>
+    internal async Task<int> RunOnceAsync(DateTimeOffset now, CancellationToken ct)
+    {
+        await _tickGate.WaitAsync(ct).ConfigureAwait(false);
+        try
+        {
+            var s = await settings.GetAsync(ct).ConfigureAwait(false);
+            if (!s.CrawlerEnabled) return 0;
+
+            var day = DateOnly.FromDateTime(now.UtcDateTime);
+            var usedToday = await CallsOnAsync(day, ct).ConfigureAwait(false);
+            var perTick = Math.Max(1, (int)Math.Ceiling(s.CrawlerMaxCallsPerMinute * Math.Clamp(s.CrawlerTickSeconds, 5, 3600) / 60.0));
+            var budget = Math.Min(perTick, s.CrawlerMaxCallsPerDay - usedToday);
+            var tick = new Tick(s, now, budget);
+            LastTickUtc = now;
+            LastStop = null;
+            LastError = null;
+
+            if (budget > 0)
+            {
+                await SeedAsync(tick, ct).ConfigureAwait(false);
+                if (s.CrawlerRefreshStored) await SweepStoredAsync(tick, ct).ConfigureAwait(false);
+                await WorkAsync(tick, ct).ConfigureAwait(false);
+            }
+            else
+            {
+                LastStop = "budget";
+            }
+
+            if (tick.Spent > 0) await AddCallsAsync(day, tick.Spent, ct).ConfigureAwait(false);
+            LastTickCalls = tick.Spent;
+            LastStop ??= tick.Stop;
+            return tick.Spent;
+        }
+        finally
+        {
+            _tickGate.Release();
+        }
+    }
+
+    private sealed class Tick(SiteSettings s, DateTimeOffset now, int budget)
+    {
+        public SiteSettings S { get; } = s;
+        public DateTimeOffset Now { get; } = now;
+        public int Budget { get; } = budget;
+        public int Spent { get; set; }
+        public string? Stop { get; set; }
+        public bool CanCall => Stop is null && Spent < Budget;
+        public TimeSpan Interval => TimeSpan.FromHours(Math.Clamp(S.CrawlerIntervalHours, 1, 720));
+    }
+
+    // ------------------------------------------------------------------ seeding --
+
+    private async Task SeedAsync(Tick t, CancellationToken ct)
+    {
+        switch (t.S.CrawlerScope)
+        {
+            case CrawlerScope.Home:
+                if (t.S.HomeKingdomId is { } home) await EnqueueAsync([new KingdomResource(home).Key], t.Now, ct).ConfigureAwait(false);
+                break;
+            case CrawlerScope.List:
+                await EnqueueAsync(t.S.CrawlerKingdoms.Where(k => IdParsing.IsValidKingdomId(k)).Select(k => new KingdomResource(k).Key).ToList(), t.Now, ct)
+                    .ConfigureAwait(false);
+                break;
+            case CrawlerScope.All:
+                await ListAllKingdomsAsync(t, ct).ConfigureAwait(false);
+                break;
+        }
+    }
+
+    /// <summary>Reads one page of the kingdom list per tick until the whole list is read, then again after the interval.</summary>
+    private async Task ListAllKingdomsAsync(Tick t, CancellationToken ct)
+    {
+        var listed = await StateAsync(StateAllListed, ct).ConfigureAwait(false);
+        if (listed is not null && DateTimeOffset.TryParse(listed, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var at) && t.Now - at < t.Interval) return;
+        if (!t.CanCall) return;
+
+        var page = int.TryParse(await StateAsync(StateAllPage, ct).ConfigureAwait(false), NumberStyles.None, CultureInfo.InvariantCulture, out var p) ? p : 1;
+        var result = await CallAsync(t, new KingdomsPageResource(page, KingdomListPageSize), ct).ConfigureAwait(false);
+        if (result?.Status != MightPulseStatus.Ok || result.Value is not KingdomPage list) return;
+
+        await EnqueueAsync((list.Kingdoms ?? []).Where(k => k.Kid is > 0 and <= int.MaxValue).Select(k => (int)k.Kid!.Value).Where(IdParsing.IsValidKingdomId).Select(k => new KingdomResource(k).Key).ToList(), t.Now, ct)
+            .ConfigureAwait(false);
+        if (list.Pages is not { } pages || page >= pages || (list.Kingdoms?.Count ?? 0) == 0)
+        {
+            await SetStateAsync(StateAllPage, "1", t.Now, ct).ConfigureAwait(false);
+            await SetStateAsync(StateAllListed, t.Now.ToString("O", CultureInfo.InvariantCulture), t.Now, ct).ConfigureAwait(false);
+        }
+        else
+        {
+            await SetStateAsync(StateAllPage, (page + 1).ToString(CultureInfo.InvariantCulture), t.Now, ct).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>Every stored copy older than the interval joins the queue ("refresh everything").</summary>
+    private async Task SweepStoredAsync(Tick t, CancellationToken ct)
+    {
+        var stale = await store.StaleKeysAsync(t.Now - t.Interval, 2000, ct).ConfigureAwait(false);
+        // Batch copies are the crawler's own by-products (split into players right away); list pages are re-read by seeding.
+        await EnqueueAsync(stale.Where(k => !k.StartsWith("players:", StringComparison.Ordinal)).ToList(), t.Now, ct).ConfigureAwait(false);
+    }
+
+    // ------------------------------------------------------------------ working --
+
+    private sealed class QueueRow
+    {
+        public string ResourceKey { get; set; } = "";
+        public string Kind { get; set; } = "";
+        public int Attempts { get; set; }
+    }
+
+    private async Task WorkAsync(Tick t, CancellationToken ct)
+    {
+        while (t.CanCall)
+        {
+            var due = await db.QueryAsync<QueueRow>(
+                "SELECT resource_key AS ResourceKey, kind AS Kind, attempts AS Attempts FROM crawl_queue WHERE due_utc <= @now ORDER BY due_utc, resource_key LIMIT @take",
+                new { now = t.Now.UtcDateTime, take = Math.Min(2000, (t.Budget - t.Spent) * PlayerBatchSize) }, ct: ct).ConfigureAwait(false);
+            if (due.Count == 0) return;
+
+            var players = new List<QueueRow>();
+            foreach (var row in due)
+            {
+                if (!t.CanCall) return;
+                if (row.Kind == "player" && row.ResourceKey.StartsWith("player:governor:", StringComparison.Ordinal))
+                {
+                    players.Add(row);
+                    if (players.Count == PlayerBatchSize)
+                    {
+                        await PlayersAsync(t, players, ct).ConfigureAwait(false);
+                        players.Clear();
+                    }
+
+                    continue;
+                }
+
+                await ItemAsync(t, row, ct).ConfigureAwait(false);
+            }
+
+            // Every row read was fetched (and rescheduled) or dropped, so the next read sees what is still due.
+            if (players.Count > 0 && t.CanCall) await PlayersAsync(t, players, ct).ConfigureAwait(false);
+        }
+    }
+
+    private async Task ItemAsync(Tick t, QueueRow row, CancellationToken ct)
+    {
+        if (!MightPulseResource.TryParse(row.ResourceKey, out var resource) || resource is null)
+        {
+            await db.ExecuteAsync("DELETE FROM crawl_queue WHERE resource_key = @key", new { key = row.ResourceKey }, ct).ConfigureAwait(false);
+            return;
+        }
+
+        var result = await CallAsync(t, resource, ct).ConfigureAwait(false);
+        if (result is null) return; // the tick stopped; the item stays due
+
+        if (result.Status == MightPulseStatus.Ok) await DiscoverAsync(t, resource, result.Value, ct).ConfigureAwait(false);
+        await RescheduleAsync(t, row.ResourceKey, row.Attempts, result.Status, result.ErrorCode, ct).ConfigureAwait(false);
+    }
+
+    /// <summary>Full details for up to 50 players in one call, split into one stored copy per player.</summary>
+    private async Task PlayersAsync(Tick t, List<QueueRow> rows, CancellationToken ct)
+    {
+        var ids = rows.Select(r => r.ResourceKey["player:governor:".Length..]).ToList();
+        var batch = new PlayersBatchResource(ids);
+        var result = await CallAsync(t, batch, ct).ConfigureAwait(false);
+        if (result is null) return;
+
+        var found = new HashSet<string>(StringComparer.Ordinal);
+        if (result.Status == MightPulseStatus.Ok && result.Value is PlayersBatchDto dto)
+        {
+            foreach (var p in dto.Players ?? [])
+            {
+                if ((p.GovernorId ?? p.Player?.GovernorId) is not { } gid) continue;
+                var id = gid.ToString(CultureInfo.InvariantCulture);
+                if (!ids.Contains(id)) continue;
+                found.Add(id);
+                await store.SaveAsync(new StoredCopy(new PlayerResource(id, PlayerIdType.GovernorId).Key,
+                    JsonSerializer.Serialize(p, MightPulseJson.Options), MightPulseStatus.Ok, t.Now, 0, null, null), ct).ConfigureAwait(false);
+            }
+
+            await store.DeleteAsync(batch.Key, ct).ConfigureAwait(false); // the per-player copies are what pages read
+        }
+
+        foreach (var row in rows)
+        {
+            var id = row.ResourceKey["player:governor:".Length..];
+            var status = found.Contains(id) ? MightPulseStatus.Ok : result.Status == MightPulseStatus.Ok ? MightPulseStatus.Pending : result.Status;
+            await RescheduleAsync(t, row.ResourceKey, row.Attempts, status, result.ErrorCode, ct).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>One API call through the refresher, or null when the tick must stop (no key, breaker open, quota, budget).</summary>
+    private async Task<MightPulseResult<object>?> CallAsync(Tick t, MightPulseResource resource, CancellationToken ct)
+    {
+        if (!t.CanCall) return null;
+        var result = await refresher.RefreshAsync(resource, CallPriority.Background, null, ct).ConfigureAwait(false);
+        if (result.ErrorCode is { } code && NoCallErrors.Contains(code))
+        {
+            t.Stop = code;
+            return null;
+        }
+
+        t.Spent++;
+        if (result.Status == MightPulseStatus.QuotaExhausted)
+        {
+            t.Stop = "quota";
+            return null;
+        }
+
+        return result;
+    }
+
+    /// <summary>What an Ok fetch leads to: a kingdom's top alliances (and its top-players board), an alliance's members.</summary>
+    private async Task DiscoverAsync(Tick t, MightPulseResource resource, object? value, CancellationToken ct)
+    {
+        switch (resource, value)
+        {
+            case (KingdomResource k, KingdomDetailDto kd):
+                var board = kd.Boards?.FirstOrDefault(b => b.Key == AllianceBoard);
+                if (board is null) await EnqueueAsync([new RanksResource(k.Kid, AllianceBoard).Key], t.Now, ct).ConfigureAwait(false);
+                else await EnqueueAlliancesAsync(t, k.Kid, board, ct).ConfigureAwait(false);
+                if (t.S.CrawlerTopPlayers) await EnqueueAsync([new RanksResource(k.Kid, PlayerBoard).Key], t.Now, ct).ConfigureAwait(false);
+                break;
+            case (RanksResource { Board: AllianceBoard } r, RanksDto rd):
+                if ((rd.Boards?.FirstOrDefault() ?? rd.Board) is { } b) await EnqueueAlliancesAsync(t, r.Kid, b, ct).ConfigureAwait(false);
+                break;
+            case (AllianceResource, AllianceDto a) when t.S.CrawlerPlayerDetails:
+                await EnqueueAsync((a.Members ?? []).Where(m => m.GovernorId is not null)
+                    .Select(m => m.GovernorId!.Value.ToString(CultureInfo.InvariantCulture))
+                    .Where(id => IdParsing.TryParseGovernorId(id, out _))
+                    .Select(id => new PlayerResource(id, PlayerIdType.GovernorId).Key).ToList(), t.Now, ct).ConfigureAwait(false);
+                break;
+        }
+    }
+
+    private Task EnqueueAlliancesAsync(Tick t, int kid, RankBoardDto board, CancellationToken ct) =>
+        EnqueueAsync((board.Rows ?? []).OrderBy(r => r.Rank).Take(Math.Clamp(t.S.CrawlerAlliancesPerKingdom, 0, 100))
+            .Select(r => IdParsing.TryParseAllianceTag(r.Abbr, out var tag) ? new AllianceResource((int?)r.Kid ?? kid, tag).Key : null)
+            .OfType<string>().ToList(), t.Now, ct);
+
+    private async Task RescheduleAsync(Tick t, string key, int attempts, MightPulseStatus status, string? error, CancellationToken ct)
+    {
+        var retry = TimeSpan.FromMinutes(Math.Clamp(t.S.CrawlerRetryMinutes, 1, 1440));
+        (DateTimeOffset due, int tries, string outcome) = status switch
+        {
+            MightPulseStatus.Ok => (t.Now + t.Interval, 0, "ok"),
+            MightPulseStatus.NotFound => (t.Now + t.Interval, 0, "notfound"),
+            MightPulseStatus.Pending => (t.Now + retry, attempts + 1, "pending"),
+            _ => (t.Now + Min(t.Interval, retry * Math.Pow(2, Math.Min(attempts, 16))), attempts + 1, (error ?? status.ToString()).ToLowerInvariant()),
+        };
+        await db.ExecuteAsync(
+            "UPDATE crawl_queue SET due_utc = @due, attempts = @tries, last_attempt_utc = @now, last_outcome = @outcome WHERE resource_key = @key",
+            new { due = due.UtcDateTime, tries, now = t.Now.UtcDateTime, outcome = outcome.Length > 30 ? outcome[..30] : outcome, key }, ct).ConfigureAwait(false);
+    }
+
+    private static TimeSpan Min(TimeSpan a, TimeSpan b) => a < b ? a : b;
+
+    // ------------------------------------------------------------------ storage --
+
+    /// <summary>Adds keys that are not queued yet, due now. Keys already queued keep their schedule.</summary>
+    public async Task EnqueueAsync(IReadOnlyList<string> keys, DateTimeOffset now, CancellationToken ct = default)
+    {
+        foreach (var chunk in keys.Distinct(StringComparer.Ordinal).Chunk(500))
+        {
+            var args = new Dapper.DynamicParameters();
+            var values = new List<string>();
+            for (var i = 0; i < chunk.Length; i++)
+            {
+                values.Add($"(@k{i}, @kind{i}, @now, @now)");
+                args.Add($"k{i}", chunk[i]);
+                args.Add($"kind{i}", chunk[i].Split(':', 2)[0]);
+            }
+
+            args.Add("now", now.UtcDateTime);
+            await db.ExecuteAsync("INSERT IGNORE INTO crawl_queue (resource_key, kind, due_utc, discovered_utc) VALUES " + string.Join(',', values), args, ct)
+                .ConfigureAwait(false);
+        }
+    }
+
+    public Task ClearQueueAsync(CancellationToken ct = default) => db.ExecuteAsync("DELETE FROM crawl_queue; DELETE FROM crawl_state", null, ct);
+
+    /// <summary>Makes everything queued due now and forgets when the kingdom list was last read.</summary>
+    public async Task ReseedAsync(DateTimeOffset now, CancellationToken ct = default)
+    {
+        await db.ExecuteAsync("UPDATE crawl_queue SET due_utc = @now; DELETE FROM crawl_state", new { now = now.UtcDateTime }, ct);
+    }
+
+    private Task<int> CallsOnAsync(DateOnly day, CancellationToken ct) =>
+        db.ExecuteScalarAsync<int>("SELECT COALESCE((SELECT calls FROM crawl_calls WHERE day = @day), 0)", new { day = day.ToDateTime(TimeOnly.MinValue) }, ct);
+
+    private Task AddCallsAsync(DateOnly day, int calls, CancellationToken ct) =>
+        db.ExecuteAsync("INSERT INTO crawl_calls (day, calls) VALUES (@day, @calls) AS new ON DUPLICATE KEY UPDATE calls = crawl_calls.calls + new.calls",
+            new { day = day.ToDateTime(TimeOnly.MinValue), calls }, ct);
+
+    private Task<string?> StateAsync(string name, CancellationToken ct) =>
+        db.QuerySingleOrDefaultAsync<string>("SELECT value FROM crawl_state WHERE name = @name", new { name }, ct: ct);
+
+    private Task SetStateAsync(string name, string value, DateTimeOffset now, CancellationToken ct) =>
+        db.ExecuteAsync("INSERT INTO crawl_state (name, value, updated_utc) VALUES (@name, @value, @now) AS new " +
+                        "ON DUPLICATE KEY UPDATE value = new.value, updated_utc = new.updated_utc", new { name, value, now = now.UtcDateTime }, ct);
+
+    public async Task<CrawlerStats> StatsAsync(CancellationToken ct = default)
+    {
+        var now = time.GetUtcNow();
+        var kinds = await db.QueryAsync<KindRow>(
+            "SELECT kind AS Kind, COUNT(*) AS Total, COALESCE(SUM(due_utc <= @now), 0) AS Due FROM crawl_queue GROUP BY kind ORDER BY COUNT(*) DESC",
+            new { now = now.UtcDateTime }, ct: ct);
+        var page = int.TryParse(await StateAsync(StateAllPage, ct), NumberStyles.None, CultureInfo.InvariantCulture, out var p) ? p : (int?)null;
+        var listed = await StateAsync(StateAllListed, ct) is { } l && DateTimeOffset.TryParse(l, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var at)
+            ? at
+            : (DateTimeOffset?)null;
+        return new CrawlerStats(kinds.Select(k => new CrawlerKindStats(k.Kind, k.Total, (long)k.Due)).ToList(),
+            await CallsOnAsync(DateOnly.FromDateTime(now.UtcDateTime), ct), LastTickUtc, LastTickCalls, LastStop, LastError, page, listed);
+    }
+
+    private sealed class KindRow
+    {
+        public string Kind { get; set; } = "";
+        public long Total { get; set; }
+        public decimal Due { get; set; }
+    }
+}

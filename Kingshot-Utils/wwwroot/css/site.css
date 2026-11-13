@@ -3223,3 +3223,34 @@ a.home-vs-side:hover .home-vs-name {
 .search-note {
   margin-block-start: 10px;
 }
+
+/* ---- Admin crawler ---- */
+.crawler-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 12px 20px;
+}
+
+.crawler-actions form {
+  margin: 0;
+}
+
+.crawler-settings {
+  display: grid;
+  gap: 10px;
+  max-inline-size: 44rem;
+}
+
+.crawler-scope {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.crawler-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: 10px 12px;
+  align-items: end;
+}

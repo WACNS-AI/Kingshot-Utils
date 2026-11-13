@@ -121,6 +121,29 @@ Add your proxy with config (or the matching env vars):
 Environment form: `ForwardedHeaders__KnownProxies__0=203.0.113.10`, `ForwardedHeaders__KnownNetworks__0=172.16.0.0/12`.
 With compose, set `FORWARDED_NETWORK` in `.env` to the CIDR of the Docker network the proxy shares with `app`.
 
+**Visitor location (Cloudflare).** Admin → Traffic shows each request's country from Cloudflare's `CF-IPCountry`
+header. For region and city too, turn on **Cloudflare → Rules → Managed Transforms → "Add visitor location headers"**.
+Location headers are only believed on requests that came through a trusted proxy.
+
+## Owner tools
+
+All under **Admin** (in the top menu for owners). Every setting below lives on its page.
+
+- **Crawler** walks kingdoms → their top alliances (≤ 100, the API's board size) → optionally each member's full
+  details, and can re-fetch everything stored once it is older than the interval. It works through a queue in MySQL
+  (restarts resume), within a per-day and per-minute call budget, at background priority (the visitors' daily reserve is
+  never used). Cost: ~1 call per kingdom, 1 per alliance (which also indexes its ~90 members by name), 1 per board, 1 per
+  50 players for details. One key allows 10,000 calls a day, so "every kingdom" (≈ 2,600 kingdoms, ~300k calls) takes
+  weeks per pass with one key; add keys to the pool to go faster.
+- **Name search**: the players box takes a governor ID or a name; alliances can be found by name or tag. It searches
+  everything stored (by visitors or the crawler), through ngram full-text indexes, so any part of a name matches in any
+  script.
+- **Traffic**: every request (IP, location, device, OS, browser, bot flag, account, status, timing, referrer), with
+  totals, charts, a filterable table and configurable retention (0 = forever).
+- **Blocking**: block IP addresses or CIDR ranges (optionally until a date); banned accounts are listed with unban.
+- **Audit log**: every admin action and sign-in event with who, from where, what was sent (secrets masked) and the
+  outcome. Kept forever by default.
+
 ## Backups
 
 While signed in as owner, open `/admin/backup` to download a full SQL dump of the database. **The dump contains the
@@ -132,4 +155,6 @@ admin password hash, user accounts and encrypted secrets, so keep it private, an
   lookup and leaderboards, KvK and events pages, home dashboard, owner admin area (settings, controls, password,
   backup), English and Arabic, Docker packaging.
 - **Accounts and stored data (done):** Google, Discord and Facebook sign-in, roles and plans, per-feature access, game data stored in MySQL with a shared refresh rule, an encrypted MightPulse key pool, and the matching admin tabs.
+- **Owner tools (done):** data crawler, name search, request log and traffic dashboard, IP blocking, audit log, admin in
+  the top menu.
 - **Next:** later phases (not started) build on this foundation.

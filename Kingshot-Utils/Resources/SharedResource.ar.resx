@@ -911,4 +911,70 @@
   <data name="Search.Members" xml:space="preserve"><value>الأعضاء</value></data>
   <data name="Search.Power" xml:space="preserve"><value>القوة</value></data>
   <data name="Search.StoredOnly" xml:space="preserve"><value>تأتي الأسماء من البيانات التي خزّنها هذا الموقع بالفعل، لذا لن يظهر لاعب أو تحالف لم يبحث عنه أحد أو لم يُجمع بعد.</value></data>
+  <data name="Admin.Tab.Crawler" xml:space="preserve"><value>الزاحف</value></data>
+  <data name="Admin.Crawler.Title" xml:space="preserve"><value>الزاحف</value></data>
+  <data name="Admin.Crawler.Heading" xml:space="preserve"><value>زاحف البيانات</value></data>
+  <data name="Admin.Crawler.Help" xml:space="preserve"><value>يتنقّل الزاحف بين الممالك، ثم أقوى تحالفات كل مملكة، ثم أعضائها (اختياريًا)، ويخزّن كل ما يجده لتتوفر للصفحات وللبحث بالاسم. ويمكنه أيضًا إعادة جلب كل ما هو مخزّن بعد أن يصبح أقدم من الفترة المحددة. لا يستهلك إلا الطلبات التي تسمح بها أدناه، ولا يمس الاحتياطي اليومي المخصص للزوار.</value></data>
+  <data name="Admin.Crawler.Status" xml:space="preserve"><value>حالة الزاحف</value></data>
+  <data name="Admin.Crawler.State" xml:space="preserve"><value>الزاحف</value></data>
+  <data name="Admin.Crawler.On" xml:space="preserve"><value>يعمل</value></data>
+  <data name="Admin.Crawler.Off" xml:space="preserve"><value>متوقف</value></data>
+  <data name="Admin.Crawler.CallsToday" xml:space="preserve"><value>طلبات API اليوم</value></data>
+  <data name="Admin.Crawler.Queued" xml:space="preserve"><value>في قائمة الانتظار</value></data>
+  <data name="Admin.Crawler.DueNow" xml:space="preserve"><value>مستحق الآن</value></data>
+  <data name="Admin.Crawler.DueCount" xml:space="preserve"><value>{0} مستحق</value></data>
+  <data name="Admin.Crawler.IndexedPlayers" xml:space="preserve"><value>لاعبون قابلون للبحث</value></data>
+  <data name="Admin.Crawler.IndexedAlliances" xml:space="preserve"><value>تحالفات قابلة للبحث</value></data>
+  <data name="Admin.Crawler.LastRun" xml:space="preserve"><value>آخر تشغيل:</value></data>
+  <data name="Admin.Crawler.LastCalls" xml:space="preserve"><value>{0} طلب</value></data>
+  <data name="Admin.Crawler.NotRunYet" xml:space="preserve"><value>لم يعمل الزاحف منذ بدء تشغيل الموقع.</value></data>
+  <data name="Admin.Crawler.ListedAll" xml:space="preserve"><value>آخر قراءة لقائمة الممالك:</value></data>
+  <data name="Admin.Crawler.Listing" xml:space="preserve"><value>جارٍ قراءة قائمة الممالك (الصفحة التالية: {0}).</value></data>
+  <data name="Admin.Crawler.Stop.budget" xml:space="preserve"><value>توقف: نفدت الحصة</value></data>
+  <data name="Admin.Crawler.Stop.quota" xml:space="preserve"><value>توقف: بلغ حد الحصة في API</value></data>
+  <data name="Admin.Crawler.Stop.no_key" xml:space="preserve"><value>توقف: لا يوجد مفتاح API متاح</value></data>
+  <data name="Admin.Crawler.Stop.circuit_open" xml:space="preserve"><value>توقف: واجهة API تتعطل، بانتظار التعافي</value></data>
+  <data name="Admin.Crawler.Stop.cached_only" xml:space="preserve"><value>توقف: وضع البيانات المخزّنة فقط مفعّل</value></data>
+  <data name="Admin.Crawler.RunNow" xml:space="preserve"><value>تشغيل الآن</value></data>
+  <data name="Admin.Crawler.Reseed" xml:space="preserve"><value>جعل كل شيء مستحقًا الآن</value></data>
+  <data name="Admin.Crawler.Clear" xml:space="preserve"><value>إفراغ قائمة الانتظار</value></data>
+  <data name="Admin.Crawler.Rebuild" xml:space="preserve"><value>إعادة بناء فهرس البحث</value></data>
+  <data name="Admin.Crawler.Settings" xml:space="preserve"><value>إعدادات الزاحف</value></data>
+  <data name="Admin.Crawler.SearchSettings" xml:space="preserve"><value>البحث بالاسم</value></data>
+  <data name="Admin.Crawler.Set.Enabled" xml:space="preserve"><value>تشغيل الزاحف</value></data>
+  <data name="Admin.Crawler.Set.Scope" xml:space="preserve"><value>أي ممالك</value></data>
+  <data name="Admin.Crawler.Scope.Home" xml:space="preserve"><value>المملكة الرئيسية</value></data>
+  <data name="Admin.Crawler.Scope.List" xml:space="preserve"><value>الممالك المدرجة أدناه</value></data>
+  <data name="Admin.Crawler.Scope.All" xml:space="preserve"><value>كل الممالك (الجولة الكاملة تستهلك حصة أيام كثيرة)</value></data>
+  <data name="Admin.Crawler.Set.Kingdoms" xml:space="preserve"><value>أرقام الممالك</value></data>
+  <data name="Admin.Crawler.Set.KingdomsHelp" xml:space="preserve"><value>تُستخدم عند اختيار "الممالك المدرجة أدناه". افصل الأرقام بفواصل أو مسافات. تغيير الممالك يعيد بدء الزحف من البداية.</value></data>
+  <data name="Admin.Crawler.Set.Interval" xml:space="preserve"><value>إعادة الجلب بعد (ساعات)</value></data>
+  <data name="Admin.Crawler.Set.PerDay" xml:space="preserve"><value>الحد الأقصى للطلبات يوميًا</value></data>
+  <data name="Admin.Crawler.Set.PerMinute" xml:space="preserve"><value>الحد الأقصى للطلبات في الدقيقة</value></data>
+  <data name="Admin.Crawler.Set.Tick" xml:space="preserve"><value>التشغيل كل (ثانية)</value></data>
+  <data name="Admin.Crawler.Set.Alliances" xml:space="preserve"><value>أقوى التحالفات لكل مملكة (0–100)</value></data>
+  <data name="Admin.Crawler.Set.Retry" xml:space="preserve"><value>إعادة محاولة الجلب الفاشل بعد (دقائق، تتضاعف كل مرة)</value></data>
+  <data name="Admin.Crawler.Set.RefreshStored" xml:space="preserve"><value>إعادة جلب كل ما هو مخزّن أيضًا عندما يصبح أقدم من الفترة</value></data>
+  <data name="Admin.Crawler.Set.TopPlayers" xml:space="preserve"><value>الاحتفاظ أيضًا بلوحة أقوى اللاعبين لكل مملكة</value></data>
+  <data name="Admin.Crawler.Set.PlayerDetails" xml:space="preserve"><value>جلب التفاصيل الكاملة (الأبطال والعتاد) لكل عضو في التحالف أيضًا</value></data>
+  <data name="Admin.Crawler.Set.Cost" xml:space="preserve"><value>التكلفة: نحو طلب واحد لكل مملكة، وطلب لكل تحالف (يفهرس أيضًا نحو 90 عضوًا بأسمائهم)، وطلب لكل لوحة، وطلب لكل 50 لاعبًا للتفاصيل الكاملة. يسمح مفتاحك بـ 10,000 طلب يوميًا و120 في الدقيقة؛ وتزيد المفاتيح الإضافية هذا الحد.</value></data>
+  <data name="Admin.Crawler.Set.MinChars" xml:space="preserve"><value>أقصر اسم يمكن البحث عنه</value></data>
+  <data name="Admin.Crawler.Set.MaxResults" xml:space="preserve"><value>عدد النتائج في كل بحث</value></data>
+  <data name="Admin.Crawler.Done.saved" xml:space="preserve"><value>تم حفظ إعدادات الزاحف.</value></data>
+  <data name="Admin.Crawler.Done.run" xml:space="preserve"><value>الزاحف يعمل الآن.</value></data>
+  <data name="Admin.Crawler.Done.reseed" xml:space="preserve"><value>كل ما في قائمة الانتظار مستحق الآن.</value></data>
+  <data name="Admin.Crawler.Done.cleared" xml:space="preserve"><value>تم إفراغ قائمة الانتظار. سيبدأ الزاحف من جديد بالممالك.</value></data>
+  <data name="Admin.Crawler.Done.rebuilt" xml:space="preserve"><value>تمت إعادة بناء فهرس البحث من البيانات المخزّنة.</value></data>
+  <data name="Admin.Crawler.Error.Scope" xml:space="preserve"><value>اختر الممالك المراد الزحف إليها.</value></data>
+  <data name="Admin.Crawler.Error.Kingdoms" xml:space="preserve"><value>أرقام الممالك غير صالحة (حتى 500 رقم، مفصولة بفواصل أو مسافات).</value></data>
+  <data name="Admin.Crawler.Error.KingdomsEmpty" xml:space="preserve"><value>أدرج رقم مملكة واحدًا على الأقل.</value></data>
+  <data name="Admin.Crawler.Error.NoHome" xml:space="preserve"><value>لا توجد مملكة رئيسية بعد. حدّدها في الإعدادات، أو اختر ممالك مدرجة.</value></data>
+  <data name="Admin.Crawler.Error.Interval" xml:space="preserve"><value>يجب أن تكون الفترة من 1 إلى 720 ساعة.</value></data>
+  <data name="Admin.Crawler.Error.PerDay" xml:space="preserve"><value>يجب أن تكون الطلبات اليومية من 0 إلى 1,000,000.</value></data>
+  <data name="Admin.Crawler.Error.PerMinute" xml:space="preserve"><value>يجب أن تكون الطلبات في الدقيقة من 1 إلى 1000.</value></data>
+  <data name="Admin.Crawler.Error.Tick" xml:space="preserve"><value>التشغيل كل 5 إلى 3600 ثانية.</value></data>
+  <data name="Admin.Crawler.Error.Alliances" xml:space="preserve"><value>يجب أن يكون عدد التحالفات لكل مملكة من 0 إلى 100.</value></data>
+  <data name="Admin.Crawler.Error.Retry" xml:space="preserve"><value>يجب أن تكون مهلة إعادة المحاولة من 1 إلى 1440 دقيقة.</value></data>
+  <data name="Admin.Crawler.Error.MinChars" xml:space="preserve"><value>يجب أن يكون أقصر بحث من 1 إلى 20 حرفًا.</value></data>
+  <data name="Admin.Crawler.Error.MaxResults" xml:space="preserve"><value>يجب أن يكون عدد النتائج من 5 إلى 200.</value></data>
 </root>

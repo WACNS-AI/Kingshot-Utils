@@ -911,4 +911,70 @@
   <data name="Search.Members" xml:space="preserve"><value>Members</value></data>
   <data name="Search.Power" xml:space="preserve"><value>Power</value></data>
   <data name="Search.StoredOnly" xml:space="preserve"><value>Names come from data this site has already stored, so a player or alliance nobody has looked up or crawled yet will not appear.</value></data>
+  <data name="Admin.Tab.Crawler" xml:space="preserve"><value>Crawler</value></data>
+  <data name="Admin.Crawler.Title" xml:space="preserve"><value>Crawler</value></data>
+  <data name="Admin.Crawler.Heading" xml:space="preserve"><value>Data crawler</value></data>
+  <data name="Admin.Crawler.Help" xml:space="preserve"><value>The crawler walks kingdoms, then each kingdom's top alliances, then (optionally) their members, and stores everything it finds so pages and name search have it. It can also re-fetch everything already stored once it is older than the interval. It only spends the calls you allow below, and never touches the daily reserve kept for visitors.</value></data>
+  <data name="Admin.Crawler.Status" xml:space="preserve"><value>Crawler status</value></data>
+  <data name="Admin.Crawler.State" xml:space="preserve"><value>Crawler</value></data>
+  <data name="Admin.Crawler.On" xml:space="preserve"><value>Running</value></data>
+  <data name="Admin.Crawler.Off" xml:space="preserve"><value>Off</value></data>
+  <data name="Admin.Crawler.CallsToday" xml:space="preserve"><value>API calls today</value></data>
+  <data name="Admin.Crawler.Queued" xml:space="preserve"><value>In the queue</value></data>
+  <data name="Admin.Crawler.DueNow" xml:space="preserve"><value>Due now</value></data>
+  <data name="Admin.Crawler.DueCount" xml:space="preserve"><value>{0} due</value></data>
+  <data name="Admin.Crawler.IndexedPlayers" xml:space="preserve"><value>Searchable players</value></data>
+  <data name="Admin.Crawler.IndexedAlliances" xml:space="preserve"><value>Searchable alliances</value></data>
+  <data name="Admin.Crawler.LastRun" xml:space="preserve"><value>Last run:</value></data>
+  <data name="Admin.Crawler.LastCalls" xml:space="preserve"><value>{0} calls</value></data>
+  <data name="Admin.Crawler.NotRunYet" xml:space="preserve"><value>The crawler has not run since the site started.</value></data>
+  <data name="Admin.Crawler.ListedAll" xml:space="preserve"><value>Kingdom list last read:</value></data>
+  <data name="Admin.Crawler.Listing" xml:space="preserve"><value>Reading the kingdom list (next page: {0}).</value></data>
+  <data name="Admin.Crawler.Stop.budget" xml:space="preserve"><value>stopped: budget used up</value></data>
+  <data name="Admin.Crawler.Stop.quota" xml:space="preserve"><value>stopped: API quota reached</value></data>
+  <data name="Admin.Crawler.Stop.no_key" xml:space="preserve"><value>stopped: no API key available</value></data>
+  <data name="Admin.Crawler.Stop.circuit_open" xml:space="preserve"><value>stopped: the API is failing, waiting</value></data>
+  <data name="Admin.Crawler.Stop.cached_only" xml:space="preserve"><value>stopped: cached-only mode is on</value></data>
+  <data name="Admin.Crawler.RunNow" xml:space="preserve"><value>Run now</value></data>
+  <data name="Admin.Crawler.Reseed" xml:space="preserve"><value>Make everything due now</value></data>
+  <data name="Admin.Crawler.Clear" xml:space="preserve"><value>Clear the queue</value></data>
+  <data name="Admin.Crawler.Rebuild" xml:space="preserve"><value>Rebuild search index</value></data>
+  <data name="Admin.Crawler.Settings" xml:space="preserve"><value>Crawler settings</value></data>
+  <data name="Admin.Crawler.SearchSettings" xml:space="preserve"><value>Name search</value></data>
+  <data name="Admin.Crawler.Set.Enabled" xml:space="preserve"><value>Run the crawler</value></data>
+  <data name="Admin.Crawler.Set.Scope" xml:space="preserve"><value>Which kingdoms</value></data>
+  <data name="Admin.Crawler.Scope.Home" xml:space="preserve"><value>The home kingdom</value></data>
+  <data name="Admin.Crawler.Scope.List" xml:space="preserve"><value>The kingdoms listed below</value></data>
+  <data name="Admin.Crawler.Scope.All" xml:space="preserve"><value>Every kingdom (a full pass takes many days of quota)</value></data>
+  <data name="Admin.Crawler.Set.Kingdoms" xml:space="preserve"><value>Kingdom ids</value></data>
+  <data name="Admin.Crawler.Set.KingdomsHelp" xml:space="preserve"><value>Used when "The kingdoms listed below" is chosen. Separate ids with commas or spaces. Changing which kingdoms are crawled starts the walk over.</value></data>
+  <data name="Admin.Crawler.Set.Interval" xml:space="preserve"><value>Fetch again after (hours)</value></data>
+  <data name="Admin.Crawler.Set.PerDay" xml:space="preserve"><value>Calls per day at most</value></data>
+  <data name="Admin.Crawler.Set.PerMinute" xml:space="preserve"><value>Calls per minute at most</value></data>
+  <data name="Admin.Crawler.Set.Tick" xml:space="preserve"><value>Run every (seconds)</value></data>
+  <data name="Admin.Crawler.Set.Alliances" xml:space="preserve"><value>Top alliances per kingdom (0–100)</value></data>
+  <data name="Admin.Crawler.Set.Retry" xml:space="preserve"><value>Retry a failed fetch after (minutes, doubles each time)</value></data>
+  <data name="Admin.Crawler.Set.RefreshStored" xml:space="preserve"><value>Also re-fetch everything already stored once it is older than the interval</value></data>
+  <data name="Admin.Crawler.Set.TopPlayers" xml:space="preserve"><value>Also keep each kingdom's top-players board</value></data>
+  <data name="Admin.Crawler.Set.PlayerDetails" xml:space="preserve"><value>Also fetch full details (heroes, gear) of every alliance member</value></data>
+  <data name="Admin.Crawler.Set.Cost" xml:space="preserve"><value>Cost: about 1 call per kingdom, 1 per alliance (which also indexes its ~90 members by name), 1 per board, and 1 per 50 players for full details. Your key allows 10,000 calls a day and 120 a minute; more keys in the key pool raise that.</value></data>
+  <data name="Admin.Crawler.Set.MinChars" xml:space="preserve"><value>Shortest name people can search for</value></data>
+  <data name="Admin.Crawler.Set.MaxResults" xml:space="preserve"><value>Results shown per search</value></data>
+  <data name="Admin.Crawler.Done.saved" xml:space="preserve"><value>Crawler settings saved.</value></data>
+  <data name="Admin.Crawler.Done.run" xml:space="preserve"><value>The crawler is running now.</value></data>
+  <data name="Admin.Crawler.Done.reseed" xml:space="preserve"><value>Everything in the queue is due now.</value></data>
+  <data name="Admin.Crawler.Done.cleared" xml:space="preserve"><value>Queue cleared. The crawler starts over from the kingdoms.</value></data>
+  <data name="Admin.Crawler.Done.rebuilt" xml:space="preserve"><value>Search index rebuilt from the stored data.</value></data>
+  <data name="Admin.Crawler.Error.Scope" xml:space="preserve"><value>Choose which kingdoms to crawl.</value></data>
+  <data name="Admin.Crawler.Error.Kingdoms" xml:space="preserve"><value>The kingdom ids are not valid (up to 500 ids, separated by commas or spaces).</value></data>
+  <data name="Admin.Crawler.Error.KingdomsEmpty" xml:space="preserve"><value>List at least one kingdom id.</value></data>
+  <data name="Admin.Crawler.Error.NoHome" xml:space="preserve"><value>There is no home kingdom yet. Set one in Settings, or choose listed kingdoms.</value></data>
+  <data name="Admin.Crawler.Error.Interval" xml:space="preserve"><value>The interval must be 1 to 720 hours.</value></data>
+  <data name="Admin.Crawler.Error.PerDay" xml:space="preserve"><value>Calls per day must be 0 to 1,000,000.</value></data>
+  <data name="Admin.Crawler.Error.PerMinute" xml:space="preserve"><value>Calls per minute must be 1 to 1000.</value></data>
+  <data name="Admin.Crawler.Error.Tick" xml:space="preserve"><value>Run every 5 to 3600 seconds.</value></data>
+  <data name="Admin.Crawler.Error.Alliances" xml:space="preserve"><value>Alliances per kingdom must be 0 to 100.</value></data>
+  <data name="Admin.Crawler.Error.Retry" xml:space="preserve"><value>The retry wait must be 1 to 1440 minutes.</value></data>
+  <data name="Admin.Crawler.Error.MinChars" xml:space="preserve"><value>The shortest search must be 1 to 20 characters.</value></data>
+  <data name="Admin.Crawler.Error.MaxResults" xml:space="preserve"><value>Results per search must be 5 to 200.</value></data>
 </root>
