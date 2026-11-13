@@ -246,10 +246,12 @@ public sealed class ResilientMightPulseClient(
         var fallback = s.CachedOnlyMode || !pool.AnyAvailable(priority, s.InteractiveDailyReserve);
         var age = r.DataTime is { } dt ? (int)Math.Clamp((time.GetUtcNow() - dt).TotalSeconds, 0, int.MaxValue) : r.AgeSeconds;
         // A copy past the auto-refresh age is served as is and refreshed in the background (needs a live path to be worth it).
-        if (!fallback && refreshQueue is not null && s.AutoRefreshAgeHours > 0 && r.DataTime is { } served
-            && time.GetUtcNow() - served > TimeSpan.FromHours(s.AutoRefreshAgeHours)
+        // Staleness is when we last fetched (data time + its reported age), not how old MightPulse says the data is, so a
+        // quiet player is not refetched on every view; the queue's cooldown covers failed and empty refreshes.
+        if (!fallback && refreshQueue is not null && s.AutoRefreshAgeHours > 0 && r.DataTime is { } dataTime
+            && time.GetUtcNow() - (dataTime + TimeSpan.FromSeconds(r.AgeSeconds ?? 0)) > TimeSpan.FromHours(s.AutoRefreshAgeHours)
             && MightPulseResource.TryParse(key, out var resource) && resource is not null)
-            refreshQueue.TryEnqueue(resource);
+            refreshQueue.TryEnqueue(resource, TimeSpan.FromHours(Math.Max(1, s.AutoRefreshAgeHours)));
         return r with { IsStale = fallback, AgeSeconds = age };
     }
 

@@ -24,11 +24,12 @@ public class BackgroundRefreshTests : IClassFixture<SiteFactory>
     {
         public List<(string Key, CallPriority Priority, long? User)> Calls { get; } = [];
         public TaskCompletionSource<bool> Done { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public MightPulseStatus Status { get; init; } = MightPulseStatus.Ok;
         public Task<MightPulseResult<object>> RefreshAsync(MightPulseResource r, CallPriority p, long? userId, CancellationToken ct)
         {
             lock (Calls) Calls.Add((r.Key, p, userId));
             Done.TrySetResult(true);
-            return Task.FromResult(new MightPulseResult<object>(MightPulseStatus.Ok));
+            return Task.FromResult(new MightPulseResult<object>(Status));
         }
     }
 
@@ -37,10 +38,11 @@ public class BackgroundRefreshTests : IClassFixture<SiteFactory>
     private readonly FakeSettings _settings = new();
     private readonly StoredResourceStore _stored;
     private readonly ResilientMightPulseClient _client;
-    private readonly BackgroundRefreshQueue _queue = new(() => new RecordingRefresher());
+    private readonly BackgroundRefreshQueue _queue;
 
     public BackgroundRefreshTests(SiteFactory site)
     {
+        _queue = new BackgroundRefreshQueue(() => new RecordingRefresher(), null, _time);
         var db = site.Services.GetRequiredService<IMySqlDb>();
         db.ExecuteAsync("DELETE FROM stored_resources").GetAwaiter().GetResult();
         _stored = new StoredResourceStore(db);
@@ -66,6 +68,62 @@ public class BackgroundRefreshTests : IClassFixture<SiteFactory>
 
         Assert.Equal(1, _queue.PendingCount);
         Assert.False(_queue.TryEnqueue(new PlayerResource("183828662", PlayerIdType.GovernorId)));
+    }
+
+    private async Task RunConsumerOnce(BackgroundRefreshQueue q)
+    {
+        await q.StartAsync(CancellationToken.None);
+        try
+        {
+            for (var i = 0; i < 400 && q.PendingCount > 0; i++) await Task.Delay(25);
+        }
+        finally { await q.StopAsync(CancellationToken.None); }
+        Assert.Equal(0, q.PendingCount);
+    }
+
+    [Theory]
+    [InlineData(MightPulseStatus.Unavailable)]
+    [InlineData(MightPulseStatus.NotFound)]
+    public async Task Failed_or_empty_refresh_is_not_requeued_within_cooldown_but_is_after(MightPulseStatus outcome)
+    {
+        var refresher = new RecordingRefresher { Status = outcome };
+        var q = new BackgroundRefreshQueue(() => refresher, null, _time);
+        var client = ClientWith(q);
+        await Store("183828662", TimeSpan.FromHours(25));
+
+        await client.GetPlayerAsync("183828662");
+        Assert.Equal(1, q.PendingCount);
+        await RunConsumerOnce(q);
+        Assert.Single(refresher.Calls);
+
+        _time.Advance(TimeSpan.FromHours(23));
+        await client.GetPlayerAsync("183828662");
+        Assert.Equal(0, q.PendingCount); // inside the 24 h cooldown
+
+        _time.Advance(TimeSpan.FromHours(2));
+        await client.GetPlayerAsync("183828662");
+        Assert.Equal(1, q.PendingCount);
+    }
+
+    [Fact]
+    public async Task Fetched_recently_with_a_large_reported_age_is_not_refreshed_on_view()
+    {
+        await _stored.SaveAsync(new StoredCopy(new PlayerResource("183828662", PlayerIdType.GovernorId).Key,
+            JsonSerializer.Serialize(new PlayerDto(), MightPulseJson.Options), MightPulseStatus.Ok,
+            _time.GetUtcNow() - TimeSpan.FromHours(1), (int)TimeSpan.FromDays(100).TotalSeconds, null, null));
+
+        await _client.GetPlayerAsync("183828662");
+        await _client.GetPlayerAsync("183828662");
+
+        Assert.Equal(0, _queue.PendingCount);
+    }
+
+    private ResilientMightPulseClient ClientWith(BackgroundRefreshQueue q)
+    {
+        var pool = new ApiKeyPool(new FakeApiKeyStore().Add(1), _time);
+        pool.ReloadAsync().GetAwaiter().GetResult();
+        return new ResilientMightPulseClient(new FakeMightPulseClientFactory(new FakeMightPulseClient()), pool,
+            new MightPulseCache(_time), _stored, _settings, _time, null, q);
     }
 
     [Fact]

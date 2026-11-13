@@ -8,7 +8,7 @@ namespace Kingshot_Utils.MightPulse.Storage;
 /// refreshes at <see cref="CallPriority.Background"/> with no user, so quota guards keep it behind visitors.
 /// The refresher is resolved lazily because the client that enqueues is the same object that refreshes.
 /// </summary>
-public sealed class BackgroundRefreshQueue(Func<IMightPulseRefresher> refresher, ILogger<BackgroundRefreshQueue>? logger = null) : IHostedService
+public sealed class BackgroundRefreshQueue(Func<IMightPulseRefresher> refresher, ILogger<BackgroundRefreshQueue>? logger = null, TimeProvider? time = null) : IHostedService
 {
     public const int Capacity = 500;
 
@@ -16,6 +16,9 @@ public sealed class BackgroundRefreshQueue(Func<IMightPulseRefresher> refresher,
         new BoundedChannelOptions(Capacity) { FullMode = BoundedChannelFullMode.Wait, SingleReader = true });
 
     private readonly HashSet<string> _queued = new(StringComparer.Ordinal);
+    private const int AttemptsPruneThreshold = 2000;
+    private readonly TimeProvider _time = time ?? TimeProvider.System;
+    private readonly Dictionary<string, DateTimeOffset> _attempts = new(StringComparer.Ordinal);
     private readonly object _gate = new();
     private CancellationTokenSource? _stop;
     private Task? _consumer;
@@ -26,12 +29,25 @@ public sealed class BackgroundRefreshQueue(Func<IMightPulseRefresher> refresher,
         get { lock (_gate) return _queued.Count; }
     }
 
-    public bool TryEnqueue(MightPulseResource r)
+    /// <summary>
+    /// Queues <paramref name="r"/>. With a <paramref name="cooldown"/>, a resource attempted within it is not queued again,
+    /// whatever that attempt's outcome (a failing or empty refresh must not cost an API call per view).
+    /// </summary>
+    public bool TryEnqueue(MightPulseResource r, TimeSpan? cooldown = null)
     {
         lock (_gate)
         {
-            if (_queued.Contains(r.Key) || !_channel.Writer.TryWrite(r)) return false;
+            var now = _time.GetUtcNow();
+            if (_queued.Contains(r.Key)) return false;
+            if (cooldown is { } c && _attempts.TryGetValue(r.Key, out var last) && now - last < c) return false;
+            if (!_channel.Writer.TryWrite(r)) return false;
             _queued.Add(r.Key);
+            if (cooldown is { } keep)
+            {
+                _attempts[r.Key] = now;
+                if (_attempts.Count > AttemptsPruneThreshold)
+                    foreach (var k in _attempts.Where(a => now - a.Value >= keep).Select(a => a.Key).ToList()) _attempts.Remove(k);
+            }
             return true;
         }
     }

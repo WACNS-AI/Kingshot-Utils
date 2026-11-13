@@ -86,11 +86,11 @@ public sealed class HomeRefreshJob(
     private async Task PruneAsync(DateTimeOffset now, SiteSettings s, CancellationToken ct)
     {
         if (_lastPrune is { } last && now - last < PruneEvery) return;
+        _lastPrune = now; // also when it fails: a failing prune retries tomorrow, not every minute
         try
         {
             await db.ExecuteAsync("DELETE FROM refresh_log WHERE requested_utc < @cutoff",
                 new { cutoff = (now - TimeSpan.FromDays(s.RefreshLogRetentionDays)).UtcDateTime }, ct).ConfigureAwait(false);
-            _lastPrune = now;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
