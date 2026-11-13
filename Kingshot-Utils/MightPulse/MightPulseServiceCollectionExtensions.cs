@@ -24,6 +24,8 @@ public static class MightPulseServiceCollectionExtensions
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<ApiKeyPool>();
         services.AddSingleton<MightPulseCache>();
+        services.AddSingleton<ApiCallLog>();
+        services.AddHostedService(sp => sp.GetRequiredService<ApiCallLog>());
         services.AddSingleton<IMightPulseClientFactory, MightPulseClientFactory>();
         services.AddSingleton<Storage.StoredResourceStore>();
         services.AddSingleton<Storage.BackgroundRefreshQueue>(sp => new Storage.BackgroundRefreshQueue(

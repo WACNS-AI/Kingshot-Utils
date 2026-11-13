@@ -3254,3 +3254,8 @@ a.home-vs-side:hover .home-vs-name {
   gap: 10px 12px;
   align-items: end;
 }
+
+.usage-range {
+  max-inline-size: 24rem;
+  margin-block-end: 12px;
+}

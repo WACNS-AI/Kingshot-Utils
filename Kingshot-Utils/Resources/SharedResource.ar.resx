@@ -977,4 +977,54 @@
   <data name="Admin.Crawler.Error.Retry" xml:space="preserve"><value>يجب أن تكون مهلة إعادة المحاولة من 1 إلى 1440 دقيقة.</value></data>
   <data name="Admin.Crawler.Error.MinChars" xml:space="preserve"><value>يجب أن يكون أقصر بحث من 1 إلى 20 حرفًا.</value></data>
   <data name="Admin.Crawler.Error.MaxResults" xml:space="preserve"><value>يجب أن يكون عدد النتائج من 5 إلى 200.</value></data>
+  <data name="Admin.Tab.Usage" xml:space="preserve"><value>استهلاك API</value></data>
+  <data name="Admin.Usage.Title" xml:space="preserve"><value>استهلاك API</value></data>
+  <data name="Admin.Usage.Heading" xml:space="preserve"><value>أين تذهب حصة MightPulse</value></data>
+  <data name="Admin.Usage.Help" xml:space="preserve"><value>تُسجَّل كل عملية جلب بيانات يجريها الموقع مع الجهة التي طلبتها. "المحتسب" يعدّ الطلبات التي خفّضت الحصة اليومية المتبقية للمفتاح؛ إذ يجيب MightPulse من نسخته الحديثة دون احتساب.</value></data>
+  <data name="Admin.Usage.Today" xml:space="preserve"><value>الحصة اليوم</value></data>
+  <data name="Admin.Usage.LiveDay" xml:space="preserve"><value>المستخدم اليوم (MightPulse)</value></data>
+  <data name="Admin.Usage.LiveMinute" xml:space="preserve"><value>المستخدم هذه الدقيقة</value></data>
+  <data name="Admin.Usage.BackgroundToday" xml:space="preserve"><value>طلبات الخلفية اليوم</value></data>
+  <data name="Admin.Usage.Calls" xml:space="preserve"><value>الطلبات</value></data>
+  <data name="Admin.Usage.Charged" xml:space="preserve"><value>المحتسب (تقديري)</value></data>
+  <data name="Admin.Usage.ChargedHelp" xml:space="preserve"><value>الأرقام بين القوسين هي الطلبات المحتسبة تقديريًا.</value></data>
+  <data name="Admin.Usage.PerHour" xml:space="preserve"><value>الطلبات في الساعة (UTC)</value></data>
+  <data name="Admin.Usage.BySource" xml:space="preserve"><value>حسب الجهة الطالبة</value></data>
+  <data name="Admin.Usage.ByKind" xml:space="preserve"><value>حسب نوع البيانات</value></data>
+  <data name="Admin.Usage.ByStatus" xml:space="preserve"><value>حسب النتيجة</value></data>
+  <data name="Admin.Usage.TopResources" xml:space="preserve"><value>الأكثر جلبًا</value></data>
+  <data name="Admin.Usage.None" xml:space="preserve"><value>لا توجد طلبات في هذه الفترة.</value></data>
+  <data name="Admin.Usage.Invalid" xml:space="preserve"><value>بعض القيم خارج النطاق المسموح؛ وهي مُعلَّمة أدناه.</value></data>
+  <data name="Admin.Usage.Source.visitor" xml:space="preserve"><value>الزوار (أول بحث)</value></data>
+  <data name="Admin.Usage.Source.refresh" xml:space="preserve"><value>زر التحديث</value></data>
+  <data name="Admin.Usage.Source.auto" xml:space="preserve"><value>التحديث عند العرض</value></data>
+  <data name="Admin.Usage.Source.home" xml:space="preserve"><value>مهمة المملكة الرئيسية</value></data>
+  <data name="Admin.Usage.Source.crawler" xml:space="preserve"><value>الزاحف</value></data>
+  <data name="Admin.Usage.Source.admin" xml:space="preserve"><value>الإدارة</value></data>
+  <data name="Admin.Usage.Settings" xml:space="preserve"><value>إعدادات الحصة</value></data>
+  <data name="Admin.Usage.Group.Budget" xml:space="preserve"><value>الميزانية اليومية</value></data>
+  <data name="Admin.Usage.Set.Reserve" xml:space="preserve"><value>طلبات محجوزة للزوار (تتوقف أعمال الخلفية عندما يتبقى أقل منها)</value></data>
+  <data name="Admin.Usage.Set.BackgroundPerDay" xml:space="preserve"><value>الحد الأقصى لطلبات الخلفية يوميًا (التحديث عند العرض ومهمة المملكة)</value></data>
+  <data name="Admin.Usage.Set.BudgetHelp" xml:space="preserve"><value>للزاحف ميزانية يومية خاصة به في صفحة الزاحف.</value></data>
+  <data name="Admin.Usage.Group.OnView" xml:space="preserve"><value>التحديث عند العرض</value></data>
+  <data name="Admin.Usage.Set.OnView" xml:space="preserve"><value>تحديث النسخة المخزّنة في الخلفية عندما يعرضها أحد وتكون قديمة جدًا</value></data>
+  <data name="Admin.Usage.Set.HotViews" xml:space="preserve"><value>عدد المشاهدات خلال 24 ساعة ليُعدّ رائجًا</value></data>
+  <data name="Admin.Usage.Set.HotMinutes" xml:space="preserve"><value>الرائج: التحديث بعد (دقائق)</value></data>
+  <data name="Admin.Usage.Set.WarmDays" xml:space="preserve"><value>عُرض خلال (أيام) ليُعدّ حديثًا</value></data>
+  <data name="Admin.Usage.Set.WarmHours" xml:space="preserve"><value>الحديث: التحديث بعد (ساعات)</value></data>
+  <data name="Admin.Usage.Set.ColdHours" xml:space="preserve"><value>نادر العرض: التحديث بعد (ساعات، 0 = أبدًا)</value></data>
+  <data name="Admin.Usage.Set.BatchSeconds" xml:space="preserve"><value>انتظار لتجميع اللاعبين (ثوانٍ)</value></data>
+  <data name="Admin.Usage.Set.OnViewHelp" xml:space="preserve"><value>لا يُحدَّث شيء ما لم يعرضه أحد. يُجلب اللاعبون المنتظرون معًا 50 في كل طلب.</value></data>
+  <data name="Admin.Usage.Group.Freshness" xml:space="preserve"><value>مدى الحداثة المطلوبة من MightPulse</value></data>
+  <data name="Admin.Usage.Set.BackgroundMaxAge" xml:space="preserve"><value>تقبل أعمال الخلفية نسخة من MightPulse عمرها حتى (دقائق)</value></data>
+  <data name="Admin.Usage.Set.ButtonMaxAge" xml:space="preserve"><value>يقبل زر التحديث نسخة عمرها حتى (ثوانٍ)</value></data>
+  <data name="Admin.Usage.Set.FreshnessHelp" xml:space="preserve"><value>النسخة الموجودة لدى MightPulse لا تكلّف شيئًا؛ وطلب بيانات أحدث يكلّف طلبًا. ينطبق هذا على بيانات اللاعبين، وهي الوحيدة التي يسمح MightPulse بهذا الطلب لها.</value></data>
+  <data name="Admin.Usage.Group.Home" xml:space="preserve"><value>مهمة المملكة الرئيسية</value></data>
+  <data name="Admin.Usage.Set.ScoresDuring" xml:space="preserve"><value>نقاط KvK أثناء KvK: كل (دقائق)</value></data>
+  <data name="Admin.Usage.Set.ScoresIdle" xml:space="preserve"><value>نقاط KvK خارج KvK: كل (دقائق، 0 = أبدًا)</value></data>
+  <data name="Admin.Usage.Set.KvkGrace" xml:space="preserve"><value>يُحتسب يوم KvK من (دقائق) قبله إلى بعده</value></data>
+  <data name="Admin.Usage.Set.HomeData" xml:space="preserve"><value>المملكة والتحالف وKvK والفعاليات: كل (دقائق)</value></data>
+  <data name="Admin.Usage.Group.Bots" xml:space="preserve"><value>الروبوتات</value></data>
+  <data name="Admin.Usage.Set.BotsLive" xml:space="preserve"><value>السماح للروبوتات بجلب بيانات غير مخزّنة بعد (يستهلك طلبات)</value></data>
+  <data name="Admin.Usage.Set.BotsRefresh" xml:space="preserve"><value>السماح لعرض الروبوتات بتشغيل التحديث واحتسابه في الرواج</value></data>
 </root>

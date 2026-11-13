@@ -112,6 +112,7 @@ public sealed class AdminController(
         if (errors.Count == 0 && kid is { } k && tag is not null
             && (k != current.HomeKingdomId || !string.Equals(tag, current.HomeAllianceTag, StringComparison.Ordinal)))
         {
+            using var source = ApiCallSource.Use(ApiCallSource.Admin);
             var lookup = await mightPulse.GetAllianceAsync(k, tag, AllianceIncludes.Info, ct: ct);
             if (lookup.Status != MightPulseStatus.Ok) errors.Add("HomeAllianceNotFound");
         }

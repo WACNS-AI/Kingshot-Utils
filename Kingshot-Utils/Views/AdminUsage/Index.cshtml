@@ -1,0 +1,222 @@
+@using System.Globalization
+@using Microsoft.AspNetCore.Html
+@using Kingshot_Utils.Controllers
+@using Kingshot_Utils.MightPulse
+@model AdminUsagePageModel
+@{
+    ViewData["Title"] = L["Admin.Usage.Title"].Value;
+    var sum = Model.Summary;
+    var f = Model.Form;
+    var s = Model.Settings;
+    var inv = CultureInfo.InvariantCulture;
+    string N(long v) => v.ToString("N0", inv);
+    string Hour(DateTime d) => d.ToString("MM-dd HH:00", inv);
+    bool Bad(string name) => Model.Errors.Contains(name);
+    // Show at most the last 7 days hour by hour; longer ranges stay readable as daily totals in the table view.
+    var buckets = sum.PerHour.Count > 24 * 7 ? sum.PerHour.Skip(sum.PerHour.Count - 24 * 7).ToList() : sum.PerHour;
+    var maxBucket = Math.Max(1, buckets.Count == 0 ? 1 : buckets.Max(b => b.Calls));
+    string SourceName(string src) => L[$"Admin.Usage.Source.{src}"].ResourceNotFound ? src : L[$"Admin.Usage.Source.{src}"].Value;
+    var lists = new (string Title, IReadOnlyList<ApiUsageRow> Rows, Func<string, string> Label)[]
+    {
+        ("Admin.Usage.BySource", sum.BySource, SourceName),
+        ("Admin.Usage.ByKind", sum.ByKind, n => n),
+        ("Admin.Usage.ByStatus", sum.ByStatus, n => n),
+        ("Admin.Usage.TopResources", sum.TopResources, n => n),
+    };
+
+    // One number input with its label and range, named after the form property.
+    IHtmlContent Number(string name, string labelKey, string? helpKey = null)
+    {
+        var (min, max) = QuotaForm.Ranges[name];
+        var id = "q-" + name;
+        var cls = "form-control" + (Bad(name) ? " is-invalid" : "");
+        var help = helpKey is null ? "" : $"<p class=\"meta\">{System.Net.WebUtility.HtmlEncode(L[helpKey].Value)}</p>";
+        return new HtmlString(
+            $"<div><label class=\"form-label\" for=\"{id}\">{System.Net.WebUtility.HtmlEncode(L[labelKey].Value)}</label>" +
+            $"<input class=\"{cls}\" id=\"{id}\" name=\"{name}\" type=\"number\" min=\"{min}\" max=\"{max}\" required value=\"{f.Value(name)?.ToString(inv)}\" />{help}</div>");
+    }
+}
+
+<div class="admin">
+<div class="admin-head">
+    <h1 class="page-title">@L["Admin.Title"]</h1>
+    <form method="post" action="/admin/logout">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="btn btn-outline-primary">@L["Admin.SignOut"]</button>
+    </form>
+</div>
+
+@if (Model.Done is not null)
+{
+    <div class="notice notice--info admin-flash" role="status" data-admin-done="saved">
+        <span class="notice-swatch" aria-hidden="true"></span>
+        <p class="notice-text">@L["Admin.Done.saved"]</p>
+    </div>
+}
+
+<partial name="_AdminNav" model="@("usage")" />
+
+<div class="admin-panes">
+    @if (Model.Errors.Count > 0)
+    {
+        <div class="notice notice--error admin-flash" role="alert" data-admin-errors="@string.Join(' ', Model.Errors)">
+            <span class="notice-swatch" aria-hidden="true"></span>
+            <p class="notice-text">@L["Admin.Usage.Invalid"]</p>
+        </div>
+    }
+
+    <h2 class="admin-group-title">@L["Admin.Usage.Heading"]</h2>
+    <p class="meta admin-keys-help">@L["Admin.Usage.Help"]</p>
+
+    <ul class="stat-row" aria-label="@L["Admin.Usage.Today"]">
+        @if (Model.Live?.Daily is { } daily)
+        {
+            <li class="stat-tile" data-stat="live-day"><span class="stat-label">@L["Admin.Usage.LiveDay"]</span>
+                <span class="stat-value">@N(daily.Used ?? 0) <small>/ @N(daily.Limit ?? 0)</small></span></li>
+        }
+        @if (Model.Live?.Minute is { } minute)
+        {
+            <li class="stat-tile" data-stat="live-minute"><span class="stat-label">@L["Admin.Usage.LiveMinute"]</span>
+                <span class="stat-value">@N(minute.Used ?? 0) <small>/ @N(minute.Limit ?? 0)</small></span></li>
+        }
+        <li class="stat-tile" data-stat="background-today"><span class="stat-label">@L["Admin.Usage.BackgroundToday"]</span>
+            <span class="stat-value">@N(Model.BackgroundToday) <small>/ @N(s.BackgroundMaxCallsPerDay)</small></span></li>
+        <li class="stat-tile" data-stat="calls"><span class="stat-label">@L["Admin.Usage.Calls"]</span><span class="stat-value">@N(sum.Calls)</span></li>
+        <li class="stat-tile" data-stat="charged"><span class="stat-label">@L["Admin.Usage.Charged"]</span><span class="stat-value">@N(sum.Charged)</span></li>
+    </ul>
+
+    <form method="get" action="/admin/usage" class="admin-form usage-range">
+        <label class="form-label" for="u-range">@L["Admin.Traffic.Range"]</label>
+        <div class="admin-data-search-row">
+            <select class="form-select" id="u-range" name="range">
+                @foreach (var r in AdminUsageController.RangeOptions)
+                {
+                    <option value="@r" selected="@(Model.Range == r)">@L[$"Admin.Traffic.Range.{r}"]</option>
+                }
+            </select>
+            <button type="submit" class="btn btn-outline-primary">@L["Admin.Log.Filter"]</button>
+        </div>
+    </form>
+
+    <section class="panel traffic-chart" aria-labelledby="usage-chart-title">
+        <h3 id="usage-chart-title" class="traffic-chart-title">@L["Admin.Usage.PerHour"]</h3>
+        <div class="col-chart" role="img" aria-label="@L["Admin.Usage.PerHour"]">
+            <span class="col-chart-max" aria-hidden="true">@N(maxBucket)</span>
+            <ol class="col-chart-bars">
+                @foreach (var b in buckets)
+                {
+                    var pct = b.Calls == 0 ? 0 : Math.Max(1.5, b.Calls * 100.0 / maxBucket);
+                    <li class="col-chart-slot" tabindex="0" data-tip="@Hour(b.StartUtc) · @N(b.Calls) (@N(b.Charged))" aria-label="@Hour(b.StartUtc): @N(b.Calls)">
+                        <span class="col-chart-bar" style="block-size: @pct.ToString("0.##", inv)%"></span>
+                    </li>
+                }
+            </ol>
+            @if (buckets.Count > 0)
+            {
+                <div class="col-chart-axis" aria-hidden="true"><span>@Hour(buckets[0].StartUtc)</span><span>@Hour(buckets[^1].StartUtc)</span></div>
+            }
+        </div>
+        <details class="traffic-table-view">
+            <summary>@L["Admin.Traffic.AsTable"]</summary>
+            <div class="table-responsive">
+                <table class="data-table log-table">
+                    <thead><tr><th scope="col">@L["Admin.Log.Time"] (UTC)</th><th scope="col" class="cell-num">@L["Admin.Usage.Calls"]</th><th scope="col" class="cell-num">@L["Admin.Usage.Charged"]</th></tr></thead>
+                    <tbody>
+                    @foreach (var b in sum.PerHour.Where(b => b.Calls > 0))
+                    {
+                        <tr><td>@Hour(b.StartUtc)</td><td class="cell-num">@N(b.Calls)</td><td class="cell-num">@N(b.Charged)</td></tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </details>
+    </section>
+
+    <div class="rank-grid">
+        @foreach (var list in lists)
+        {
+            var max = Math.Max(1, list.Rows.Count == 0 ? 1 : list.Rows.Max(r => r.Calls));
+            <section class="panel rank-list" aria-label="@L[list.Title]">
+                <h3 class="rank-title">@L[list.Title]</h3>
+                @if (list.Rows.Count == 0)
+                {
+                    <p class="meta">@L["Admin.Usage.None"]</p>
+                }
+                else
+                {
+                    <ol class="rank-rows">
+                        @foreach (var r in list.Rows)
+                        {
+                            <li class="rank-row" data-usage-row="@r.Name">
+                                <span class="rank-name" dir="ltr" title="@r.Name">@list.Label(r.Name)</span>
+                                <span class="rank-figure">@N(r.Calls) <span class="cell-mute">(@N(r.Charged))</span></span>
+                                <span class="rank-track" aria-hidden="true"><span class="rank-bar" style="inline-size: @((r.Calls * 100.0 / max).ToString("0.##", inv))%"></span></span>
+                            </li>
+                        }
+                    </ol>
+                }
+            </section>
+        }
+    </div>
+    <p class="meta">@L["Admin.Usage.ChargedHelp"]</p>
+
+    <h2 class="admin-group-title">@L["Admin.Usage.Settings"]</h2>
+    <form method="post" action="/admin/usage/settings" class="admin-form crawler-settings" data-quota-settings>
+        @Html.AntiForgeryToken()
+
+        <h3 class="admin-group-title">@L["Admin.Usage.Group.Budget"]</h3>
+        <div class="crawler-grid">
+            @Number(nameof(QuotaForm.InteractiveDailyReserve), "Admin.Usage.Set.Reserve")
+            @Number(nameof(QuotaForm.BackgroundMaxCallsPerDay), "Admin.Usage.Set.BackgroundPerDay")
+        </div>
+        <p class="meta">@L["Admin.Usage.Set.BudgetHelp"]</p>
+
+        <h3 class="admin-group-title">@L["Admin.Usage.Group.OnView"]</h3>
+        <div class="form-check">
+            <input class="form-check-input" id="q-onview" name="RefreshOnView" type="checkbox" value="true" checked="@f.RefreshOnView" />
+            <label class="form-check-label" for="q-onview">@L["Admin.Usage.Set.OnView"]</label>
+        </div>
+        <div class="crawler-grid">
+            @Number(nameof(QuotaForm.RefreshHotViews), "Admin.Usage.Set.HotViews")
+            @Number(nameof(QuotaForm.RefreshHotMinutes), "Admin.Usage.Set.HotMinutes")
+            @Number(nameof(QuotaForm.RefreshWarmDays), "Admin.Usage.Set.WarmDays")
+            @Number(nameof(QuotaForm.RefreshWarmHours), "Admin.Usage.Set.WarmHours")
+            @Number(nameof(QuotaForm.AutoRefreshAgeHours), "Admin.Usage.Set.ColdHours")
+            @Number(nameof(QuotaForm.AutoRefreshBatchSeconds), "Admin.Usage.Set.BatchSeconds")
+        </div>
+        <p class="meta">@L["Admin.Usage.Set.OnViewHelp"]</p>
+
+        <h3 class="admin-group-title">@L["Admin.Usage.Group.Freshness"]</h3>
+        <div class="crawler-grid">
+            @Number(nameof(QuotaForm.BackgroundMaxAgeMinutes), "Admin.Usage.Set.BackgroundMaxAge")
+            @Number(nameof(QuotaForm.RefreshButtonMaxAgeSeconds), "Admin.Usage.Set.ButtonMaxAge")
+        </div>
+        <p class="meta">@L["Admin.Usage.Set.FreshnessHelp"]</p>
+
+        <h3 class="admin-group-title">@L["Admin.Usage.Group.Home"]</h3>
+        <div class="crawler-grid">
+            @Number(nameof(QuotaForm.HomeScoresRefreshMinutes), "Admin.Usage.Set.ScoresDuring")
+            @Number(nameof(QuotaForm.HomeScoresIdleMinutes), "Admin.Usage.Set.ScoresIdle")
+            @Number(nameof(QuotaForm.KvkGraceMinutes), "Admin.Usage.Set.KvkGrace")
+            @Number(nameof(QuotaForm.HomeDataRefreshMinutes), "Admin.Usage.Set.HomeData")
+        </div>
+
+        <h3 class="admin-group-title">@L["Admin.Usage.Group.Bots"]</h3>
+        <div class="form-check">
+            <input class="form-check-input" id="q-botslive" name="BotsMayFetchLive" type="checkbox" value="true" checked="@f.BotsMayFetchLive" />
+            <label class="form-check-label" for="q-botslive">@L["Admin.Usage.Set.BotsLive"]</label>
+        </div>
+        <div class="form-check">
+            <input class="form-check-input" id="q-botsrefresh" name="BotsTriggerRefresh" type="checkbox" value="true" checked="@f.BotsTriggerRefresh" />
+            <label class="form-check-label" for="q-botsrefresh">@L["Admin.Usage.Set.BotsRefresh"]</label>
+        </div>
+
+        <h3 class="admin-group-title">@L["Admin.Log.Retention"]</h3>
+        <div class="crawler-grid">
+            @Number(nameof(QuotaForm.ApiCallLogRetentionDays), "Admin.Log.RetentionDays", "Admin.Log.RetentionHelp")
+        </div>
+
+        <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Settings.Save"]</button>
+    </form>
+</div>
+</div>

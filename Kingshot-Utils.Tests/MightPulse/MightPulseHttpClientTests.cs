@@ -18,7 +18,7 @@ public class MightPulseHttpClientTests
     private static (MightPulseHttpClient client, FakeHttpHandler handler) CreateFresh()
     {
         var handler = new FakeHttpHandler();
-        return (new MightPulseHttpClient(new HttpClient(handler), Options.Create(new MightPulseOptions()), "test-key", forceFresh: true), handler);
+        return (new MightPulseHttpClient(new HttpClient(handler), Options.Create(new MightPulseOptions()), "test-key", maxAgeSeconds: 0), handler);
     }
 
     [Fact]
@@ -35,6 +35,16 @@ public class MightPulseHttpClientTests
         Assert.Contains("&max_age=60", h.Requests[0].RequestUri!.ToString());
         Assert.Contains("&max_age=60", h.Requests[1].RequestUri!.ToString());
         Assert.DoesNotContain("max_age", h.Requests[2].RequestUri!.ToString());
+    }
+
+    [Fact]
+    public async Task Max_age_is_sent_as_given_for_player_calls()
+    {
+        var h = new FakeHttpHandler();
+        var c = new MightPulseHttpClient(new HttpClient(h), Options.Create(new MightPulseOptions()), "test-key", maxAgeSeconds: 1800);
+        h.Enqueue(HttpStatusCode.OK, Fixture("player_full.json"));
+        await c.GetPlayerAsync("1");
+        Assert.Contains("&max_age=1800", h.Requests.Single().RequestUri!.ToString());
     }
 
     [Fact]

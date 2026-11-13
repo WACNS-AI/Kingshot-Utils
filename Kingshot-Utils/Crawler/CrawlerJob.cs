@@ -281,6 +281,7 @@ public sealed class CrawlerJob(
     private async Task<MightPulseResult<object>?> CallAsync(Tick t, MightPulseResource resource, CancellationToken ct)
     {
         if (!t.CanCall) return null;
+        using var source = ApiCallSource.Use(ApiCallSource.Crawler);
         var result = await refresher.RefreshAsync(resource, CallPriority.Background, null, ct).ConfigureAwait(false);
         if (result.ErrorCode is { } code && NoCallErrors.Contains(code))
         {

@@ -977,4 +977,54 @@
   <data name="Admin.Crawler.Error.Retry" xml:space="preserve"><value>The retry wait must be 1 to 1440 minutes.</value></data>
   <data name="Admin.Crawler.Error.MinChars" xml:space="preserve"><value>The shortest search must be 1 to 20 characters.</value></data>
   <data name="Admin.Crawler.Error.MaxResults" xml:space="preserve"><value>Results per search must be 5 to 200.</value></data>
+  <data name="Admin.Tab.Usage" xml:space="preserve"><value>API usage</value></data>
+  <data name="Admin.Usage.Title" xml:space="preserve"><value>API usage</value></data>
+  <data name="Admin.Usage.Heading" xml:space="preserve"><value>Where the MightPulse quota goes</value></data>
+  <data name="Admin.Usage.Help" xml:space="preserve"><value>Every data call the site makes is recorded with who asked for it. "Charged" counts calls that lowered the key's remaining daily quota; MightPulse answers from its own recent copy without charging.</value></data>
+  <data name="Admin.Usage.Today" xml:space="preserve"><value>Quota today</value></data>
+  <data name="Admin.Usage.LiveDay" xml:space="preserve"><value>Used today (MightPulse)</value></data>
+  <data name="Admin.Usage.LiveMinute" xml:space="preserve"><value>Used this minute</value></data>
+  <data name="Admin.Usage.BackgroundToday" xml:space="preserve"><value>Background calls today</value></data>
+  <data name="Admin.Usage.Calls" xml:space="preserve"><value>Calls</value></data>
+  <data name="Admin.Usage.Charged" xml:space="preserve"><value>Charged (estimated)</value></data>
+  <data name="Admin.Usage.ChargedHelp" xml:space="preserve"><value>Numbers in brackets are the estimated charged calls.</value></data>
+  <data name="Admin.Usage.PerHour" xml:space="preserve"><value>Calls per hour (UTC)</value></data>
+  <data name="Admin.Usage.BySource" xml:space="preserve"><value>By who asked</value></data>
+  <data name="Admin.Usage.ByKind" xml:space="preserve"><value>By data type</value></data>
+  <data name="Admin.Usage.ByStatus" xml:space="preserve"><value>By result</value></data>
+  <data name="Admin.Usage.TopResources" xml:space="preserve"><value>Most fetched</value></data>
+  <data name="Admin.Usage.None" xml:space="preserve"><value>No calls in this period.</value></data>
+  <data name="Admin.Usage.Invalid" xml:space="preserve"><value>Some values are out of range; they are marked below.</value></data>
+  <data name="Admin.Usage.Source.visitor" xml:space="preserve"><value>Visitors (first lookup)</value></data>
+  <data name="Admin.Usage.Source.refresh" xml:space="preserve"><value>Refresh button</value></data>
+  <data name="Admin.Usage.Source.auto" xml:space="preserve"><value>Refresh on view</value></data>
+  <data name="Admin.Usage.Source.home" xml:space="preserve"><value>Home kingdom job</value></data>
+  <data name="Admin.Usage.Source.crawler" xml:space="preserve"><value>Crawler</value></data>
+  <data name="Admin.Usage.Source.admin" xml:space="preserve"><value>Admin</value></data>
+  <data name="Admin.Usage.Settings" xml:space="preserve"><value>Quota settings</value></data>
+  <data name="Admin.Usage.Group.Budget" xml:space="preserve"><value>Daily budget</value></data>
+  <data name="Admin.Usage.Set.Reserve" xml:space="preserve"><value>Calls kept for visitors (background work stops when fewer remain)</value></data>
+  <data name="Admin.Usage.Set.BackgroundPerDay" xml:space="preserve"><value>Background calls per day at most (refresh on view and home job)</value></data>
+  <data name="Admin.Usage.Set.BudgetHelp" xml:space="preserve"><value>The crawler has its own daily budget on the Crawler page.</value></data>
+  <data name="Admin.Usage.Group.OnView" xml:space="preserve"><value>Refresh on view</value></data>
+  <data name="Admin.Usage.Set.OnView" xml:space="preserve"><value>Refresh a stored copy in the background when someone views it and it is too old</value></data>
+  <data name="Admin.Usage.Set.HotViews" xml:space="preserve"><value>Views in 24 hours to count as popular</value></data>
+  <data name="Admin.Usage.Set.HotMinutes" xml:space="preserve"><value>Popular: refresh after (minutes)</value></data>
+  <data name="Admin.Usage.Set.WarmDays" xml:space="preserve"><value>Viewed within (days) to count as recent</value></data>
+  <data name="Admin.Usage.Set.WarmHours" xml:space="preserve"><value>Recent: refresh after (hours)</value></data>
+  <data name="Admin.Usage.Set.ColdHours" xml:space="preserve"><value>Rarely viewed: refresh after (hours, 0 = never)</value></data>
+  <data name="Admin.Usage.Set.BatchSeconds" xml:space="preserve"><value>Wait to batch players (seconds)</value></data>
+  <data name="Admin.Usage.Set.OnViewHelp" xml:space="preserve"><value>Nothing is refreshed unless someone views it. Players waiting together are fetched 50 per call.</value></data>
+  <data name="Admin.Usage.Group.Freshness" xml:space="preserve"><value>How fresh to ask MightPulse to be</value></data>
+  <data name="Admin.Usage.Set.BackgroundMaxAge" xml:space="preserve"><value>Background work accepts a MightPulse copy up to (minutes) old</value></data>
+  <data name="Admin.Usage.Set.ButtonMaxAge" xml:space="preserve"><value>The Refresh button accepts a copy up to (seconds) old</value></data>
+  <data name="Admin.Usage.Set.FreshnessHelp" xml:space="preserve"><value>A copy MightPulse already has costs nothing; asking for fresher data costs a call. This applies to player data, the only kind MightPulse lets you ask this for.</value></data>
+  <data name="Admin.Usage.Group.Home" xml:space="preserve"><value>Home kingdom job</value></data>
+  <data name="Admin.Usage.Set.ScoresDuring" xml:space="preserve"><value>KvK scores during a KvK: every (minutes)</value></data>
+  <data name="Admin.Usage.Set.ScoresIdle" xml:space="preserve"><value>KvK scores outside a KvK: every (minutes, 0 = never)</value></data>
+  <data name="Admin.Usage.Set.KvkGrace" xml:space="preserve"><value>A KvK day counts from (minutes) before to after</value></data>
+  <data name="Admin.Usage.Set.HomeData" xml:space="preserve"><value>Kingdom, alliance, KvK and events: every (minutes)</value></data>
+  <data name="Admin.Usage.Group.Bots" xml:space="preserve"><value>Bots</value></data>
+  <data name="Admin.Usage.Set.BotsLive" xml:space="preserve"><value>Let bots fetch data that is not stored yet (costs calls)</value></data>
+  <data name="Admin.Usage.Set.BotsRefresh" xml:space="preserve"><value>Let bot views trigger refreshes and count as popularity</value></data>
 </root>

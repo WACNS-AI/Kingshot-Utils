@@ -87,6 +87,56 @@ public sealed record SiteSettings
 
     /// <summary>Days audit-log rows are kept. 0 (the default) keeps them forever.</summary>
     public int AuditLogRetentionDays { get; init; } = 0;
+
+    // ---------------------------------------------------------------- quota (Admin → API usage) --
+
+    /// <summary>Days API-call records are kept. 0 keeps them forever.</summary>
+    public int ApiCallLogRetentionDays { get; init; } = 90;
+
+    /// <summary>
+    /// How often the home job asks for KvK scores while no KvK battle day is running (the scores show none). 0 never asks
+    /// outside a KvK; <see cref="HomeScoresRefreshMinutes"/> applies during one.
+    /// </summary>
+    public int HomeScoresIdleMinutes { get; init; } = 360;
+
+    /// <summary>A KvK battle day counts as running from this many minutes before it starts until this long after it ends.</summary>
+    public int KvkGraceMinutes { get; init; } = 60;
+
+    /// <summary>Refresh a stored copy in the background when someone views it and it is older than its popularity allows.</summary>
+    public bool RefreshOnView { get; init; } = true;
+
+    /// <summary>Viewed at least this many times in the last 24 hours: "popular".</summary>
+    public int RefreshHotViews { get; init; } = 3;
+
+    /// <summary>Popular copies are refreshed on view after this many minutes.</summary>
+    public int RefreshHotMinutes { get; init; } = 60;
+
+    /// <summary>Viewed in the last this-many days (but not popular): "recent".</summary>
+    public int RefreshWarmDays { get; init; } = 7;
+
+    /// <summary>Recently viewed copies are refreshed on view after this many hours.</summary>
+    public int RefreshWarmHours { get; init; } = 6;
+
+    /// <summary>When a bot opens a page whose data is not stored yet, fetch it live (false: the bot gets "not available").</summary>
+    public bool BotsMayFetchLive { get; init; } = false;
+
+    /// <summary>Let bot views trigger background refreshes and count towards popularity.</summary>
+    public bool BotsTriggerRefresh { get; init; } = false;
+
+    /// <summary>Seconds the background refresher waits to gather players into one batch call (up to 50 per call).</summary>
+    public int AutoRefreshBatchSeconds { get; init; } = 5;
+
+    /// <summary>Daily cap on background calls (refresh on view and the home job). The crawler has its own budget.</summary>
+    public int BackgroundMaxCallsPerDay { get; init; } = 2000;
+
+    /// <summary>
+    /// Background player fetches accept a MightPulse-side copy up to this many minutes old (it costs nothing when MightPulse
+    /// already has one). The Refresh button always asks for <see cref="RefreshButtonMaxAgeSeconds"/>.
+    /// </summary>
+    public int BackgroundMaxAgeMinutes { get; init; } = 30;
+
+    /// <summary>How fresh the Refresh button asks MightPulse to be, in seconds (the API's minimum is 60).</summary>
+    public int RefreshButtonMaxAgeSeconds { get; init; } = 60;
 }
 
 [JsonConverter(typeof(JsonStringEnumConverter<CrawlerScope>))] // stored by name, so reordering never changes a saved choice

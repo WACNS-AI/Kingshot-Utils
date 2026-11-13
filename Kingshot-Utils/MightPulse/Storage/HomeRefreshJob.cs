@@ -67,6 +67,7 @@ public sealed class HomeRefreshJob(
             {
                 if (!await IsDueAsync(r, now, r is KvkScoresResource ? scores : data, ct).ConfigureAwait(false)) continue;
                 _attempts[r.Key] = now;
+                using var source = ApiCallSource.Use(ApiCallSource.HomeJob);
                 await refresher.RefreshAsync(r, CallPriority.Background, null, ct).ConfigureAwait(false);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)

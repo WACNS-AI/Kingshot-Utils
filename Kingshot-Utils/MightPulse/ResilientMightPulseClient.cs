@@ -31,7 +31,8 @@ public sealed class ResilientMightPulseClient(
     ISiteSettingsService settings,
     TimeProvider time,
     ILogger<ResilientMightPulseClient>? logger = null,
-    BackgroundRefreshQueue? refreshQueue = null) : IMightPulseClient, IMightPulseRefresher
+    BackgroundRefreshQueue? refreshQueue = null,
+    ApiCallLog? callLog = null) : IMightPulseClient, IMightPulseRefresher
 {
     private const int MaxAttempts = 3;
 
@@ -152,7 +153,7 @@ public sealed class ResilientMightPulseClient(
     {
         await pool.EnsureLoadedAsync(ct).ConfigureAwait(false);
         return pool.FirstLease() is { } lease
-            ? await factory.ForLease(lease, false).GetUsageAsync(ct).ConfigureAwait(false)
+            ? await factory.ForLease(lease, null).GetUsageAsync(ct).ConfigureAwait(false)
             : new MightPulseResult<UsageDto>(MightPulseStatus.QuotaExhausted, ErrorCode: "no_key");
     }
 
@@ -180,6 +181,12 @@ public sealed class ResilientMightPulseClient(
         if (s.CachedOnlyMode)
             return new MightPulseResult<T>(MightPulseStatus.QuotaExhausted, ErrorCode: "cached_only", ResourceKey: key);
 
+        // A refresh asks MightPulse for recent data: the Refresh button for live data, background work for a copy at most
+        // BackgroundMaxAgeMinutes old (which MightPulse serves from its own cache without charging, when it has one).
+        int? maxAge = !refresh ? null
+            : priority == CallPriority.Interactive ? Math.Max(MightPulseHttpClient.MinMaxAgeSeconds, s.RefreshButtonMaxAgeSeconds)
+            : Math.Max(MightPulseHttpClient.MinMaxAgeSeconds, s.BackgroundMaxAgeMinutes * 60);
+
         MightPulseResult<T>? result = null;
         int? keyId = null;
         for (var attempt = 0; attempt < MaxAttempts; attempt++)
@@ -198,7 +205,7 @@ public sealed class ResilientMightPulseClient(
             keyId = lease.KeyId;
             try
             {
-                result = await call(factory.ForLease(lease, refresh)).ConfigureAwait(false);
+                result = await call(factory.ForLease(lease, maxAge)).ConfigureAwait(false);
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested)
             {
@@ -212,6 +219,8 @@ public sealed class ResilientMightPulseClient(
             }
 
             pool.Report(lease, result.Status, result.RetryAfter);
+            callLog?.Record(new ApiCall(time.GetUtcNow().UtcDateTime, ApiCallSource.Now, key, result.Status.ToString(), result.ErrorCode,
+                lease.KeyId, lease.Governor.Latest?.RemainingDay, maxAge));
             if (result.Status is not (MightPulseStatus.QuotaExhausted or MightPulseStatus.Unauthorized or MightPulseStatus.Forbidden))
                 break;
         }

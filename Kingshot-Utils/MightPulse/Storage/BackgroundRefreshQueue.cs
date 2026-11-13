@@ -75,6 +75,7 @@ public sealed class BackgroundRefreshQueue(Func<IMightPulseRefresher> refresher,
             {
                 try
                 {
+                    using var source = ApiCallSource.Use(ApiCallSource.AutoRefresh);
                     await refresher().RefreshAsync(r, CallPriority.Background, null, ct).ConfigureAwait(false);
                 }
                 catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
