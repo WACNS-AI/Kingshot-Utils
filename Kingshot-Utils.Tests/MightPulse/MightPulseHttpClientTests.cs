@@ -22,8 +22,9 @@ public class MightPulseHttpClientTests
     }
 
     [Fact]
-    public async Task Force_fresh_adds_max_age_zero_to_player_calls_only()
+    public async Task Force_fresh_adds_the_api_minimum_max_age_to_player_calls_only()
     {
+        // MightPulse rejects max_age below 60 with a 422, so a forced refresh asks for the freshest it allows.
         var (c, h) = CreateFresh();
         h.Enqueue(HttpStatusCode.OK, Fixture("player_full.json"));
         await c.GetPlayerAsync("1");
@@ -31,8 +32,8 @@ public class MightPulseHttpClientTests
         await c.GetPlayersAsync(["1", "2"]);
         h.Enqueue(HttpStatusCode.OK, "{}");
         await c.GetKingdomAsync(5);
-        Assert.Contains("&max_age=0", h.Requests[0].RequestUri!.ToString());
-        Assert.Contains("&max_age=0", h.Requests[1].RequestUri!.ToString());
+        Assert.Contains("&max_age=60", h.Requests[0].RequestUri!.ToString());
+        Assert.Contains("&max_age=60", h.Requests[1].RequestUri!.ToString());
         Assert.DoesNotContain("max_age", h.Requests[2].RequestUri!.ToString());
     }
 

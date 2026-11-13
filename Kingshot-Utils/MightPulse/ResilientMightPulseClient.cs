@@ -10,7 +10,7 @@ namespace Kingshot_Utils.MightPulse;
 public interface IMightPulseRefresher
 {
     /// <summary>
-    /// Bypasses the stored copy and asks MightPulse for live data (<c>max_age=0</c>). Only an Ok result replaces the
+    /// Bypasses the stored copy and asks MightPulse for live data (<c>max_age=60</c>, the API minimum). Only an Ok result replaces the
     /// stored copy; any other outcome leaves it as it was and is returned for the caller to report.
     /// </summary>
     Task<MightPulseResult<object>> RefreshAsync(MightPulseResource r, CallPriority p, long? userId, CancellationToken ct);

@@ -23,7 +23,7 @@ public sealed class MightPulseHttpClient : IMightPulseClient
     public event Action<RateLimitSnapshot>? RateLimitObserved;
 
     /// <param name="apiKey">The key to send, supplied per client (it is not read from the options).</param>
-    /// <param name="forceFresh">Ask MightPulse for a live copy of player data (<c>max_age=0</c>).</param>
+    /// <param name="forceFresh">Ask MightPulse for a live copy of player data (<c>max_age=60</c>, the API minimum).</param>
     public MightPulseHttpClient(HttpClient http, IOptions<MightPulseOptions> options, string? apiKey, bool forceFresh = false)
     {
         _http = http;
@@ -32,7 +32,10 @@ public sealed class MightPulseHttpClient : IMightPulseClient
         _forceFresh = forceFresh;
     }
 
-    private string FreshQuery => _forceFresh ? "&max_age=0" : "";
+    /// <summary>The smallest <c>max_age</c> (seconds) MightPulse accepts; anything lower is rejected with a 422.</summary>
+    public const int MinMaxAgeSeconds = 60;
+
+    private string FreshQuery => _forceFresh ? $"&max_age={MinMaxAgeSeconds}" : "";
 
     public Task<MightPulseResult<PlayerDto>> GetPlayerAsync(string id, PlayerIncludes include = PlayerIncludes.Base,
         PlayerIdType idType = PlayerIdType.GovernorId, CallPriority priority = CallPriority.Interactive, CancellationToken ct = default)
