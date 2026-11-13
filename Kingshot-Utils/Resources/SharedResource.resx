@@ -64,7 +64,7 @@
   <data name="Admin.Tab.Password" xml:space="preserve"><value>Password</value></data>
   <data name="Admin.SignOut" xml:space="preserve"><value>Sign out</value></data>
   <data name="Admin.Done.saved" xml:space="preserve"><value>Settings saved.</value></data>
-  <data name="Admin.Done.cache" xml:space="preserve"><value>Cache cleared. The next visits fetch fresh data.</value></data>
+  <data name="Admin.Done.cache" xml:space="preserve"><value>Memory cache cleared. Pages read the stored copies again.</value></data>
   <data name="Admin.Done.cached-on" xml:space="preserve"><value>Cached-only mode is on. The site now serves saved data and makes no live calls.</value></data>
   <data name="Admin.Done.cached-off" xml:space="preserve"><value>Cached-only mode is off. Live calls are allowed again.</value></data>
   <data name="Admin.Done.password" xml:space="preserve"><value>Password changed. Use the new one next time you sign in.</value></data>
@@ -108,9 +108,9 @@
   <data name="Admin.Controls.Off" xml:space="preserve"><value>Off</value></data>
   <data name="Admin.Controls.TurnOn" xml:space="preserve"><value>Turn on</value></data>
   <data name="Admin.Controls.TurnOff" xml:space="preserve"><value>Turn off</value></data>
-  <data name="Admin.Controls.CacheTitle" xml:space="preserve"><value>Saved data</value></data>
-  <data name="Admin.Controls.CacheHelp" xml:space="preserve"><value>Forget everything saved in memory so the next visits fetch fresh data. This spends calls.</value></data>
-  <data name="Admin.Controls.CacheClear" xml:space="preserve"><value>Clear saved data</value></data>
+  <data name="Admin.Controls.CacheTitle" xml:space="preserve"><value>Memory cache</value></data>
+  <data name="Admin.Controls.CacheHelp" xml:space="preserve"><value>Forget what is held in memory so it is read again from the stored copies. The stored copies are kept; manage them under Stored data.</value></data>
+  <data name="Admin.Controls.CacheClear" xml:space="preserve"><value>Clear memory cache</value></data>
   <data name="Admin.Controls.TestTitle" xml:space="preserve"><value>MightPulse connection</value></data>
   <data name="Admin.Controls.TestHelp" xml:space="preserve"><value>Ask MightPulse for the key's usage to confirm the key and the connection work.</value></data>
   <data name="Admin.Controls.TestRun" xml:space="preserve"><value>Test connection</value></data>
@@ -691,4 +691,43 @@
   <data name="Admin.Settings.DataRefreshHelp" xml:space="preserve"><value>How often the home kingdom, alliance, KvK and events are refreshed on a schedule.</value></data>
   <data name="Admin.Settings.Retention" xml:space="preserve"><value>Refresh log retention (days)</value></data>
   <data name="Admin.Settings.RetentionHelp" xml:space="preserve"><value>Refresh log entries older than this are deleted once a day.</value></data>
+  <data name="Admin.Tab.Data" xml:space="preserve"><value>Stored data</value></data>
+  <data name="Admin.Data.Title" xml:space="preserve"><value>Stored data</value></data>
+  <data name="Admin.Data.Heading" xml:space="preserve"><value>Stored data</value></data>
+  <data name="Admin.Data.Help" xml:space="preserve"><value>Every page is served from these saved copies of MightPulse data. Refreshing here ignores the visitor limits; deleting a copy also drops it from memory.</value></data>
+  <data name="Admin.Data.Copies" xml:space="preserve"><value>copies stored</value></data>
+  <data name="Admin.Data.Oldest" xml:space="preserve"><value>Oldest fetched</value></data>
+  <data name="Admin.Data.Newest" xml:space="preserve"><value>newest fetched</value></data>
+  <data name="Admin.Data.ByKind" xml:space="preserve"><value>Copies by kind</value></data>
+  <data name="Admin.Data.HomeTitle" xml:space="preserve"><value>Home kingdom</value></data>
+  <data name="Admin.Data.HomeHelp" xml:space="preserve"><value>Refresh the home kingdom, alliance, KvK, KvK scores and events now. This spends calls.</value></data>
+  <data name="Admin.Data.HomeNone" xml:space="preserve"><value>No home kingdom is set. Choose one in Settings first.</value></data>
+  <data name="Admin.Data.HomeRefresh" xml:space="preserve"><value>Refresh home now</value></data>
+  <data name="Admin.Data.HomeResults" xml:space="preserve"><value>Home refresh results</value></data>
+  <data name="Admin.Data.Search" xml:space="preserve"><value>Find by key prefix</value></data>
+  <data name="Admin.Data.SearchGo" xml:space="preserve"><value>Search</value></data>
+  <data name="Admin.Data.Empty" xml:space="preserve"><value>No stored copies match.</value></data>
+  <data name="Admin.Data.Fetched" xml:space="preserve"><value>Fetched</value></data>
+  <data name="Admin.Data.Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="Admin.Data.Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Admin.Data.Limited" xml:space="preserve"><value>Showing the newest {0}. Narrow the prefix to see others.</value></data>
+  <data name="Admin.Data.DeleteAllTitle" xml:space="preserve"><value>Delete all stored data</value></data>
+  <data name="Admin.Data.DeleteAllHelp" xml:space="preserve"><value>Removes every stored copy and clears memory. Pages then fetch fresh data on demand, which spends calls.</value></data>
+  <data name="Admin.Data.DeleteAllLabel" xml:space="preserve"><value>Type {0} to confirm</value></data>
+  <data name="Admin.Data.DeleteAll" xml:space="preserve"><value>Delete all</value></data>
+  <data name="Admin.Data.Done.refreshed" xml:space="preserve"><value>Refreshed.</value></data>
+  <data name="Admin.Data.Done.pending" xml:space="preserve"><value>MightPulse is still preparing this data. The stored copy is unchanged.</value></data>
+  <data name="Admin.Data.Done.notfound" xml:space="preserve"><value>MightPulse has nothing for this. The stored copy is unchanged.</value></data>
+  <data name="Admin.Data.Done.failed" xml:space="preserve"><value>The refresh did not go through. The stored copy is unchanged.</value></data>
+  <data name="Admin.Data.Done.deleted" xml:space="preserve"><value>Copy deleted.</value></data>
+  <data name="Admin.Data.Done.deleted-all" xml:space="preserve"><value>All stored copies deleted and memory cleared.</value></data>
+  <data name="Admin.Data.Done.home" xml:space="preserve"><value>Home refresh finished.</value></data>
+  <data name="Admin.Data.Done.nohome" xml:space="preserve"><value>No home kingdom is set, so nothing was refreshed.</value></data>
+  <data name="Admin.Data.Error.confirm" xml:space="preserve"><value>Nothing was deleted. Type DELETE exactly to confirm.</value></data>
+  <data name="Admin.Data.Outcome.ok" xml:space="preserve"><value>Refreshed</value></data>
+  <data name="Admin.Data.Outcome.pending" xml:space="preserve"><value>Pending</value></data>
+  <data name="Admin.Data.Outcome.notfound" xml:space="preserve"><value>Not found</value></data>
+  <data name="Admin.Data.Outcome.failed" xml:space="preserve"><value>Failed</value></data>
+  <data name="Admin.Data.Outcome.nokey" xml:space="preserve"><value>No key available</value></data>
+  <data name="Admin.Data.Outcome.blocked" xml:space="preserve"><value>Blocked</value></data>
 </root>

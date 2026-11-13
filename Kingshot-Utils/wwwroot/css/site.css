@@ -2803,6 +2803,13 @@ a.home-vs-side:hover .home-vs-name {
 .admin-key-actions .btn { inline-size: 100%; }
 .admin-keys-help { max-inline-size: 65ch; }
 .admin-keys-add { margin-block-start: 28px; }
+.admin-data-stats { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 12px 0 0; font-variant-numeric: tabular-nums; }
+.admin-data-stats strong { font-size: 1.25rem; }
+.admin-data-stats .meta, .admin-data-range { margin: 0; }
+.admin-data-range { margin-block-start: 4px; }
+.admin-data-kinds { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 20px; padding: 0; list-style: none; }
+.admin-data-search { margin-block: 20px 8px; }
+.admin-data-search-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .admin-provider { gap: 12px; }
 .admin-provider-url { display: block; margin-block-start: 4px; overflow-wrap: anywhere; user-select: all; }
 .admin-provider .admin-form { display: grid; gap: 4px; }

@@ -46,7 +46,8 @@ public sealed class ResilientMightPulseClient(
     /// </summary>
     public static readonly TimeSpan NegativeTtl = TimeSpan.FromMinutes(5);
 
-    private static string NegativeKey(string key) => "notfound|" + key;
+    /// <summary>The memory key of a remembered NotFound answer for a resource key.</summary>
+    public static string NegativeKey(string key) => "notfound|" + key;
 
     public Task<MightPulseResult<PlayerDto>> GetPlayerAsync(string id, PlayerIncludes include = PlayerIncludes.Base,
         PlayerIdType idType = PlayerIdType.GovernorId, CallPriority priority = CallPriority.Interactive, CancellationToken ct = default) =>

@@ -64,7 +64,7 @@
   <data name="Admin.Tab.Password" xml:space="preserve"><value>كلمة المرور</value></data>
   <data name="Admin.SignOut" xml:space="preserve"><value>تسجيل الخروج</value></data>
   <data name="Admin.Done.saved" xml:space="preserve"><value>تم حفظ الإعدادات.</value></data>
-  <data name="Admin.Done.cache" xml:space="preserve"><value>تم مسح الذاكرة المؤقتة. ستجلب الزيارات القادمة بيانات جديدة.</value></data>
+  <data name="Admin.Done.cache" xml:space="preserve"><value>تم مسح ذاكرة التخزين المؤقت. ستقرأ الصفحات النسخ المخزّنة من جديد.</value></data>
   <data name="Admin.Done.cached-on" xml:space="preserve"><value>وضع البيانات المحفوظة فقط مفعّل. يعرض الموقع الآن البيانات المخزّنة دون أي طلبات مباشرة.</value></data>
   <data name="Admin.Done.cached-off" xml:space="preserve"><value>تم إيقاف وضع البيانات المحفوظة فقط. عادت الطلبات المباشرة.</value></data>
   <data name="Admin.Done.password" xml:space="preserve"><value>تم تغيير كلمة المرور. استخدم الجديدة عند الدخول في المرة القادمة.</value></data>
@@ -108,9 +108,9 @@
   <data name="Admin.Controls.Off" xml:space="preserve"><value>متوقف</value></data>
   <data name="Admin.Controls.TurnOn" xml:space="preserve"><value>تفعيل</value></data>
   <data name="Admin.Controls.TurnOff" xml:space="preserve"><value>إيقاف</value></data>
-  <data name="Admin.Controls.CacheTitle" xml:space="preserve"><value>البيانات المحفوظة</value></data>
-  <data name="Admin.Controls.CacheHelp" xml:space="preserve"><value>مسح كل ما هو محفوظ في الذاكرة لتجلب الزيارات القادمة بيانات جديدة. يستهلك هذا من الحصة.</value></data>
-  <data name="Admin.Controls.CacheClear" xml:space="preserve"><value>مسح البيانات المحفوظة</value></data>
+  <data name="Admin.Controls.CacheTitle" xml:space="preserve"><value>ذاكرة التخزين المؤقت</value></data>
+  <data name="Admin.Controls.CacheHelp" xml:space="preserve"><value>نسيان ما هو محمّل في الذاكرة ليُقرأ من جديد من النسخ المخزّنة. تبقى النسخ المخزّنة كما هي؛ أدِرها من صفحة البيانات المخزّنة.</value></data>
+  <data name="Admin.Controls.CacheClear" xml:space="preserve"><value>مسح ذاكرة التخزين المؤقت</value></data>
   <data name="Admin.Controls.TestTitle" xml:space="preserve"><value>الاتصال بـ MightPulse</value></data>
   <data name="Admin.Controls.TestHelp" xml:space="preserve"><value>اطلب من MightPulse استهلاك المفتاح للتأكد من سلامة المفتاح والاتصال.</value></data>
   <data name="Admin.Controls.TestRun" xml:space="preserve"><value>اختبار الاتصال</value></data>
@@ -691,4 +691,43 @@
   <data name="Admin.Settings.DataRefreshHelp" xml:space="preserve"><value>كم مرة تُحدَّث المملكة الرئيسية والتحالف وحرب الممالك والأحداث تلقائيًا.</value></data>
   <data name="Admin.Settings.Retention" xml:space="preserve"><value>مدة حفظ سجل التحديث (بالأيام)</value></data>
   <data name="Admin.Settings.RetentionHelp" xml:space="preserve"><value>تُحذف سجلات التحديث الأقدم من هذه المدة مرة يوميًا.</value></data>
+  <data name="Admin.Tab.Data" xml:space="preserve"><value>البيانات المخزّنة</value></data>
+  <data name="Admin.Data.Title" xml:space="preserve"><value>البيانات المخزّنة</value></data>
+  <data name="Admin.Data.Heading" xml:space="preserve"><value>البيانات المخزّنة</value></data>
+  <data name="Admin.Data.Help" xml:space="preserve"><value>تُعرض كل الصفحات من هذه النسخ المحفوظة لبيانات MightPulse. التحديث من هنا يتجاوز حدود الزوار، وحذف نسخة يزيلها من الذاكرة أيضاً.</value></data>
+  <data name="Admin.Data.Copies" xml:space="preserve"><value>نسخة مخزّنة</value></data>
+  <data name="Admin.Data.Oldest" xml:space="preserve"><value>أقدم جلب</value></data>
+  <data name="Admin.Data.Newest" xml:space="preserve"><value>أحدث جلب</value></data>
+  <data name="Admin.Data.ByKind" xml:space="preserve"><value>النسخ حسب النوع</value></data>
+  <data name="Admin.Data.HomeTitle" xml:space="preserve"><value>المملكة الرئيسية</value></data>
+  <data name="Admin.Data.HomeHelp" xml:space="preserve"><value>حدّث الآن المملكة الرئيسية والتحالف وحرب الممالك ونقاطها والأحداث. يستهلك هذا من الحصة.</value></data>
+  <data name="Admin.Data.HomeNone" xml:space="preserve"><value>لم تُحدَّد مملكة رئيسية. اخترها من الإعدادات أولاً.</value></data>
+  <data name="Admin.Data.HomeRefresh" xml:space="preserve"><value>حدّث الرئيسية الآن</value></data>
+  <data name="Admin.Data.HomeResults" xml:space="preserve"><value>نتائج تحديث الرئيسية</value></data>
+  <data name="Admin.Data.Search" xml:space="preserve"><value>بحث ببداية المفتاح</value></data>
+  <data name="Admin.Data.SearchGo" xml:space="preserve"><value>بحث</value></data>
+  <data name="Admin.Data.Empty" xml:space="preserve"><value>لا توجد نسخ مخزّنة مطابقة.</value></data>
+  <data name="Admin.Data.Fetched" xml:space="preserve"><value>جُلبت</value></data>
+  <data name="Admin.Data.Refresh" xml:space="preserve"><value>تحديث</value></data>
+  <data name="Admin.Data.Delete" xml:space="preserve"><value>حذف</value></data>
+  <data name="Admin.Data.Limited" xml:space="preserve"><value>عرض أحدث {0}. ضيّق بداية المفتاح لرؤية البقية.</value></data>
+  <data name="Admin.Data.DeleteAllTitle" xml:space="preserve"><value>حذف كل البيانات المخزّنة</value></data>
+  <data name="Admin.Data.DeleteAllHelp" xml:space="preserve"><value>يزيل كل نسخة مخزّنة ويمسح الذاكرة. ثم تجلب الصفحات بيانات جديدة عند الطلب، وهذا يستهلك من الحصة.</value></data>
+  <data name="Admin.Data.DeleteAllLabel" xml:space="preserve"><value>اكتب {0} للتأكيد</value></data>
+  <data name="Admin.Data.DeleteAll" xml:space="preserve"><value>حذف الكل</value></data>
+  <data name="Admin.Data.Done.refreshed" xml:space="preserve"><value>تم التحديث.</value></data>
+  <data name="Admin.Data.Done.pending" xml:space="preserve"><value>لا يزال MightPulse يجهّز هذه البيانات. النسخة المخزّنة لم تتغيّر.</value></data>
+  <data name="Admin.Data.Done.notfound" xml:space="preserve"><value>لا يملك MightPulse شيئاً عن هذا. النسخة المخزّنة لم تتغيّر.</value></data>
+  <data name="Admin.Data.Done.failed" xml:space="preserve"><value>لم ينجح التحديث. النسخة المخزّنة لم تتغيّر.</value></data>
+  <data name="Admin.Data.Done.deleted" xml:space="preserve"><value>حُذفت النسخة.</value></data>
+  <data name="Admin.Data.Done.deleted-all" xml:space="preserve"><value>حُذفت كل النسخ المخزّنة ومُسحت الذاكرة.</value></data>
+  <data name="Admin.Data.Done.home" xml:space="preserve"><value>انتهى تحديث الرئيسية.</value></data>
+  <data name="Admin.Data.Done.nohome" xml:space="preserve"><value>لا توجد مملكة رئيسية، فلم يُحدَّث شيء.</value></data>
+  <data name="Admin.Data.Error.confirm" xml:space="preserve"><value>لم يُحذف شيء. اكتب DELETE تماماً للتأكيد.</value></data>
+  <data name="Admin.Data.Outcome.ok" xml:space="preserve"><value>تم التحديث</value></data>
+  <data name="Admin.Data.Outcome.pending" xml:space="preserve"><value>قيد التجهيز</value></data>
+  <data name="Admin.Data.Outcome.notfound" xml:space="preserve"><value>غير موجود</value></data>
+  <data name="Admin.Data.Outcome.failed" xml:space="preserve"><value>فشل</value></data>
+  <data name="Admin.Data.Outcome.nokey" xml:space="preserve"><value>لا يوجد مفتاح متاح</value></data>
+  <data name="Admin.Data.Outcome.blocked" xml:space="preserve"><value>محجوب</value></data>
 </root>

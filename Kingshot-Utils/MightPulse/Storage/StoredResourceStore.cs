@@ -17,6 +17,8 @@ public sealed record StoredCopy(
 
 public sealed record StoredStats(int Count, long TotalBytes, DateTimeOffset? Oldest, DateTimeOffset? Newest);
 
+public sealed record KindCount(string Kind, int Count);
+
 /// <summary>The stored copies of MightPulse data: the source of truth the pages are served from.</summary>
 public sealed class StoredResourceStore(IMySqlDb db)
 {
@@ -88,6 +90,20 @@ public sealed class StoredResourceStore(IMySqlDb db)
         return r is null
             ? new StoredStats(0, 0, null, null)
             : new StoredStats(r.Count, r.TotalBytes, ToUtc(r.Oldest), ToUtc(r.Newest));
+    }
+
+    private sealed class KindRow
+    {
+        public string Kind { get; set; } = "";
+        public long Count { get; set; }
+    }
+
+    /// <summary>How many copies are stored per kind (the key's first segment), most first.</summary>
+    public async Task<IReadOnlyList<KindCount>> KindCountsAsync(CancellationToken ct = default)
+    {
+        var rows = await db.QueryAsync<KindRow>(
+            "SELECT kind AS Kind, COUNT(*) AS Count FROM stored_resources GROUP BY kind ORDER BY COUNT(*) DESC, kind", readOnly: false, ct: ct);
+        return rows.Select(r => new KindCount(r.Kind, (int)r.Count)).ToList();
     }
 
     /// <summary>Newest first. <paramref name="prefix"/> is matched literally against the start of the key.</summary>
