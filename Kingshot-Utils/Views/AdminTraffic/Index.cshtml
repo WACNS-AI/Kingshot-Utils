@@ -259,6 +259,7 @@
                             @if (r.Ip is not null)
                             {
                                 <a href="@AdminTrafficController.Url(f, ("ip", r.Ip), ("page", null))" data-filter-ip>@r.Ip</a>
+                                <a class="cell-sub" href="/admin/blocking?ip=@Uri.EscapeDataString(r.Ip)" data-block-ip>@L["Admin.Traffic.BlockIp"]</a>
                             }
                             @{
                                 var place = string.Join(", ", new[] { r.City, r.Region, r.Country is null ? null : CountryName(r.Country) }.Where(x => !string.IsNullOrEmpty(x)));

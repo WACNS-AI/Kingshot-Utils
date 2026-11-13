@@ -857,4 +857,39 @@
   <data name="Admin.Traffic.Set.Owner" xml:space="preserve"><value>Record the owner's own requests</value></data>
   <data name="Admin.Traffic.Set.Query" xml:space="preserve"><value>Record query strings (codes, tokens and keys are always hidden)</value></data>
   <data name="Admin.Traffic.LocationHelp" xml:space="preserve"><value>Country comes from Cloudflare. For region and city, turn on Cloudflare → Rules → Managed Transforms → "Add visitor location headers".</value></data>
+  <data name="Admin.Tab.Blocking" xml:space="preserve"><value>Blocking</value></data>
+  <data name="Admin.Users.Requests" xml:space="preserve"><value>Requests</value></data>
+  <data name="Admin.Traffic.BlockIp" xml:space="preserve"><value>Block this IP</value></data>
+  <data name="Admin.Blocking.Title" xml:space="preserve"><value>Blocking</value></data>
+  <data name="Admin.Blocking.Heading" xml:space="preserve"><value>Blocked IP addresses</value></data>
+  <data name="Admin.Blocking.Help" xml:space="preserve"><value>A blocked address or range gets a short "access blocked" page for every request. Use one address (203.0.113.7) or a range (203.0.113.0/24). The site never blocks itself (loopback) or the address you are using now.</value></data>
+  <data name="Admin.Blocking.YourIp" xml:space="preserve"><value>Your address:</value></data>
+  <data name="Admin.Blocking.Network" xml:space="preserve"><value>IP address or range</value></data>
+  <data name="Admin.Blocking.Reason" xml:space="preserve"><value>Reason (optional)</value></data>
+  <data name="Admin.Blocking.Until" xml:space="preserve"><value>Blocked until (optional)</value></data>
+  <data name="Admin.Blocking.Since" xml:space="preserve"><value>Since</value></data>
+  <data name="Admin.Blocking.Add" xml:space="preserve"><value>Block</value></data>
+  <data name="Admin.Blocking.Remove" xml:space="preserve"><value>Unblock</value></data>
+  <data name="Admin.Blocking.Forever" xml:space="preserve"><value>Until removed</value></data>
+  <data name="Admin.Blocking.Expired" xml:space="preserve"><value>Expired</value></data>
+  <data name="Admin.Blocking.Requests" xml:space="preserve"><value>Requests</value></data>
+  <data name="Admin.Blocking.Empty" xml:space="preserve"><value>No addresses are blocked.</value></data>
+  <data name="Admin.Blocking.Message" xml:space="preserve"><value>Blocked page message</value></data>
+  <data name="Admin.Blocking.MessageLabel" xml:space="preserve"><value>What blocked visitors see</value></data>
+  <data name="Admin.Blocking.MessageHelp" xml:space="preserve"><value>Leave empty for the built-in message in English and Arabic. Up to 280 characters.</value></data>
+  <data name="Admin.Blocking.Accounts" xml:space="preserve"><value>Banned accounts</value></data>
+  <data name="Admin.Blocking.AccountsHelp" xml:space="preserve"><value>Ban accounts from Admin → Users. A banned account is signed out and cannot sign in.</value></data>
+  <data name="Admin.Blocking.NoAccounts" xml:space="preserve"><value>No accounts are banned.</value></data>
+  <data name="Admin.Blocking.Unban" xml:space="preserve"><value>Unban</value></data>
+  <data name="Admin.Blocking.Done.added" xml:space="preserve"><value>Address blocked.</value></data>
+  <data name="Admin.Blocking.Done.removed" xml:space="preserve"><value>Block removed.</value></data>
+  <data name="Admin.Blocking.Done.saved" xml:space="preserve"><value>Message saved.</value></data>
+  <data name="Admin.Blocking.Error.Invalid" xml:space="preserve"><value>That is not an IP address or range.</value></data>
+  <data name="Admin.Blocking.Error.Loopback" xml:space="preserve"><value>The site's own loopback address cannot be blocked.</value></data>
+  <data name="Admin.Blocking.Error.OwnAddress" xml:space="preserve"><value>That would block the address you are using now.</value></data>
+  <data name="Admin.Blocking.Error.Duplicate" xml:space="preserve"><value>That address or range is already blocked.</value></data>
+  <data name="Admin.Blocking.Error.ReasonTooLong" xml:space="preserve"><value>The reason is too long (200 characters at most).</value></data>
+  <data name="Admin.Blocking.Error.ExpiryInPast" xml:space="preserve"><value>Pick a date in the future.</value></data>
+  <data name="Admin.Blocking.Error.date" xml:space="preserve"><value>That date is not valid.</value></data>
+  <data name="Admin.Blocking.Error.message" xml:space="preserve"><value>The message is too long (280 characters at most).</value></data>
 </root>

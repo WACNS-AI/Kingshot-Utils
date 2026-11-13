@@ -118,6 +118,7 @@
                     </p>
 
                     <div class="admin-key-actions">
+                        <a class="btn btn-outline-primary" href="/admin/traffic?range=30d&amp;user=@u.Id" data-user-traffic>@L["Admin.Users.Requests"]</a>
                         @if (!u.IsOwner)
                         {
                             <form method="post" action="/admin/users/@u.Id/ban">

@@ -857,4 +857,39 @@
   <data name="Admin.Traffic.Set.Owner" xml:space="preserve"><value>تسجيل طلبات المالك نفسه</value></data>
   <data name="Admin.Traffic.Set.Query" xml:space="preserve"><value>تسجيل سلاسل الاستعلام (تُخفى الرموز والمفاتيح دائمًا)</value></data>
   <data name="Admin.Traffic.LocationHelp" xml:space="preserve"><value>تأتي الدولة من Cloudflare. لإظهار المنطقة والمدينة، فعّل في Cloudflare: Rules ← Managed Transforms ← "Add visitor location headers".</value></data>
+  <data name="Admin.Tab.Blocking" xml:space="preserve"><value>الحظر</value></data>
+  <data name="Admin.Users.Requests" xml:space="preserve"><value>الطلبات</value></data>
+  <data name="Admin.Traffic.BlockIp" xml:space="preserve"><value>حظر هذا العنوان</value></data>
+  <data name="Admin.Blocking.Title" xml:space="preserve"><value>الحظر</value></data>
+  <data name="Admin.Blocking.Heading" xml:space="preserve"><value>عناوين IP المحظورة</value></data>
+  <data name="Admin.Blocking.Help" xml:space="preserve"><value>يحصل العنوان أو النطاق المحظور على صفحة قصيرة "تم حظر الوصول" لكل طلب. استخدم عنوانًا واحدًا (203.0.113.7) أو نطاقًا (203.0.113.0/24). لا يحظر الموقع نفسه (loopback) ولا العنوان الذي تستخدمه الآن.</value></data>
+  <data name="Admin.Blocking.YourIp" xml:space="preserve"><value>عنوانك:</value></data>
+  <data name="Admin.Blocking.Network" xml:space="preserve"><value>عنوان IP أو نطاق</value></data>
+  <data name="Admin.Blocking.Reason" xml:space="preserve"><value>السبب (اختياري)</value></data>
+  <data name="Admin.Blocking.Until" xml:space="preserve"><value>محظور حتى (اختياري)</value></data>
+  <data name="Admin.Blocking.Since" xml:space="preserve"><value>منذ</value></data>
+  <data name="Admin.Blocking.Add" xml:space="preserve"><value>حظر</value></data>
+  <data name="Admin.Blocking.Remove" xml:space="preserve"><value>إلغاء الحظر</value></data>
+  <data name="Admin.Blocking.Forever" xml:space="preserve"><value>حتى الإزالة</value></data>
+  <data name="Admin.Blocking.Expired" xml:space="preserve"><value>منتهي</value></data>
+  <data name="Admin.Blocking.Requests" xml:space="preserve"><value>الطلبات</value></data>
+  <data name="Admin.Blocking.Empty" xml:space="preserve"><value>لا توجد عناوين محظورة.</value></data>
+  <data name="Admin.Blocking.Message" xml:space="preserve"><value>رسالة صفحة الحظر</value></data>
+  <data name="Admin.Blocking.MessageLabel" xml:space="preserve"><value>ما يراه الزوار المحظورون</value></data>
+  <data name="Admin.Blocking.MessageHelp" xml:space="preserve"><value>اتركه فارغًا لاستخدام الرسالة المدمجة بالعربية والإنجليزية. حتى 280 حرفًا.</value></data>
+  <data name="Admin.Blocking.Accounts" xml:space="preserve"><value>الحسابات المحظورة</value></data>
+  <data name="Admin.Blocking.AccountsHelp" xml:space="preserve"><value>احظر الحسابات من الإدارة ← المستخدمون. يُسجَّل خروج الحساب المحظور ولا يمكنه تسجيل الدخول.</value></data>
+  <data name="Admin.Blocking.NoAccounts" xml:space="preserve"><value>لا توجد حسابات محظورة.</value></data>
+  <data name="Admin.Blocking.Unban" xml:space="preserve"><value>إلغاء الحظر</value></data>
+  <data name="Admin.Blocking.Done.added" xml:space="preserve"><value>تم حظر العنوان.</value></data>
+  <data name="Admin.Blocking.Done.removed" xml:space="preserve"><value>تمت إزالة الحظر.</value></data>
+  <data name="Admin.Blocking.Done.saved" xml:space="preserve"><value>تم حفظ الرسالة.</value></data>
+  <data name="Admin.Blocking.Error.Invalid" xml:space="preserve"><value>هذا ليس عنوان IP أو نطاقًا صالحًا.</value></data>
+  <data name="Admin.Blocking.Error.Loopback" xml:space="preserve"><value>لا يمكن حظر عنوان loopback الخاص بالموقع.</value></data>
+  <data name="Admin.Blocking.Error.OwnAddress" xml:space="preserve"><value>سيؤدي ذلك إلى حظر العنوان الذي تستخدمه الآن.</value></data>
+  <data name="Admin.Blocking.Error.Duplicate" xml:space="preserve"><value>هذا العنوان أو النطاق محظور بالفعل.</value></data>
+  <data name="Admin.Blocking.Error.ReasonTooLong" xml:space="preserve"><value>السبب طويل جدًا (200 حرف كحد أقصى).</value></data>
+  <data name="Admin.Blocking.Error.ExpiryInPast" xml:space="preserve"><value>اختر تاريخًا في المستقبل.</value></data>
+  <data name="Admin.Blocking.Error.date" xml:space="preserve"><value>هذا التاريخ غير صالح.</value></data>
+  <data name="Admin.Blocking.Error.message" xml:space="preserve"><value>الرسالة طويلة جدًا (280 حرفًا كحد أقصى).</value></data>
 </root>
