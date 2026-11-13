@@ -1,0 +1,97 @@
+using Kingshot_Utils.Data;
+using Kingshot_Utils.Secrets;
+
+namespace Kingshot_Utils.MightPulse.Keys;
+
+public sealed record ApiKeyRecord(int Id, string Label, string Last4, bool Enabled, bool Invalid, DateTime CreatedUtc, DateTime? LastUsedUtc);
+
+/// <summary>MightPulse API keys, stored encrypted. Secrets leave this class only through <see cref="ListUsableAsync"/>.</summary>
+public sealed class ApiKeyStore(IMySqlDb db, ISecretProtector protector)
+{
+    private const string Columns = "id AS Id, label AS Label, last4 AS Last4, enabled AS Enabled, invalid AS Invalid, created_utc AS CreatedUtc, last_used_utc AS LastUsedUtc";
+
+    private class Row
+    {
+        public int Id { get; set; }
+        public string Label { get; set; } = "";
+        public string Last4 { get; set; } = "";
+        public bool Enabled { get; set; }
+        public bool Invalid { get; set; }
+        public DateTime CreatedUtc { get; set; }
+        public DateTime? LastUsedUtc { get; set; }
+        public ApiKeyRecord ToRecord() => new(Id, Label, Last4, Enabled, Invalid, CreatedUtc, LastUsedUtc);
+    }
+
+    private sealed class SecretRow : Row
+    {
+        public string EncryptedKey { get; set; } = "";
+    }
+
+    /// <summary>Raised after any change to the stored keys.</summary>
+    public event Action? Changed;
+
+    public async Task<IReadOnlyList<ApiKeyRecord>> ListAsync(CancellationToken ct = default)
+    {
+        var rows = await db.QueryAsync<Row>($"SELECT {Columns} FROM api_keys ORDER BY id", ct: ct);
+        return rows.Select(r => r.ToRecord()).ToList();
+    }
+
+    public async Task<IReadOnlyList<(ApiKeyRecord Record, string Secret)>> ListUsableAsync(CancellationToken ct = default)
+    {
+        var rows = await db.QueryAsync<SecretRow>(
+            $"SELECT {Columns}, encrypted_key AS EncryptedKey FROM api_keys WHERE enabled = 1 AND invalid = 0 ORDER BY id", ct: ct);
+        var usable = new List<(ApiKeyRecord, string)>();
+        var flagged = false;
+        foreach (var row in rows)
+        {
+            var secret = protector.Unprotect(SecretPurposes.MightPulseKey, row.EncryptedKey);
+            if (secret is null)
+            {
+                await db.ExecuteAsync("UPDATE api_keys SET invalid = 1, enabled = 0 WHERE id = @id", new { id = row.Id }, ct);
+                flagged = true;
+                continue;
+            }
+
+            usable.Add((row.ToRecord(), secret));
+        }
+
+        if (flagged) Changed?.Invoke();
+        return usable;
+    }
+
+    public async Task<int> AddAsync(string label, string secret, CancellationToken ct = default)
+    {
+        var last4 = secret.Length >= 4 ? secret[^4..] : secret.PadLeft(4, '*');
+        var id = await db.ExecuteScalarAsync<int>(
+            """
+            INSERT INTO api_keys (label, encrypted_key, last4, enabled, invalid, created_utc)
+            VALUES (@label, @enc, @last4, 1, 0, UTC_TIMESTAMP(6));
+            SELECT LAST_INSERT_ID();
+            """,
+            new { label, enc = protector.Protect(SecretPurposes.MightPulseKey, secret), last4 }, ct);
+        Changed?.Invoke();
+        return id;
+    }
+
+    public async Task SetEnabledAsync(int id, bool enabled, CancellationToken ct = default)
+    {
+        await db.ExecuteAsync("UPDATE api_keys SET enabled = @enabled WHERE id = @id", new { id, enabled }, ct);
+        Changed?.Invoke();
+    }
+
+    /// <summary>Flags the key as rejected by the API and disables it.</summary>
+    public async Task MarkInvalidAsync(int id, CancellationToken ct = default)
+    {
+        await db.ExecuteAsync("UPDATE api_keys SET invalid = 1, enabled = 0 WHERE id = @id", new { id }, ct);
+        Changed?.Invoke();
+    }
+
+    public async Task DeleteAsync(int id, CancellationToken ct = default)
+    {
+        await db.ExecuteAsync("DELETE FROM api_keys WHERE id = @id", new { id }, ct);
+        Changed?.Invoke();
+    }
+
+    public Task TouchAsync(int id, DateTime utc, CancellationToken ct = default) =>
+        db.ExecuteAsync("UPDATE api_keys SET last_used_utc = @utc WHERE id = @id", new { id, utc }, ct);
+}

@@ -1,0 +1,99 @@
+@using System.Globalization
+@using Kingshot_Utils.Controllers
+@model AdminKeysPageModel
+@{
+    ViewData["Title"] = L["Admin.Keys.Title"].Value;
+}
+
+<div class="admin">
+<div class="admin-head">
+    <h1 class="page-title">@L["Admin.Title"]</h1>
+    <form method="post" action="/admin/logout">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="btn btn-outline-primary">@L["Admin.SignOut"]</button>
+    </form>
+</div>
+
+@if (Model.Done is { } done)
+{
+    <div class="notice notice--info admin-flash" role="status" data-admin-done="@done">
+        <span class="notice-swatch" aria-hidden="true"></span>
+        <p class="notice-text">@L[$"Admin.Keys.Done.{done}"]</p>
+    </div>
+}
+
+<partial name="_AdminNav" model="@("keys")" />
+
+<div class="admin-panes">
+    @foreach (var code in Model.Errors)
+    {
+        <div class="notice notice--error admin-flash" role="alert" data-admin-error="@code">
+            <span class="notice-swatch" aria-hidden="true"></span>
+            <p class="notice-text">@L[$"Admin.Keys.Error.{code}"]</p>
+        </div>
+    }
+
+    <h2 class="admin-group-title">@L["Admin.Keys.ListTitle"]</h2>
+    <p class="meta admin-keys-help">@L["Admin.Keys.Help"]</p>
+
+    @if (Model.Keys.Count == 0)
+    {
+        <p class="meta" data-keys-empty>@L["Admin.Keys.Empty"]</p>
+    }
+    else
+    {
+        <ul class="admin-keys">
+            @foreach (var k in Model.Keys)
+            {
+                var state = k.Invalid ? "invalid" : k.Enabled ? "on" : "off";
+                <li class="admin-key" data-key-id="@k.Id" data-key-state="@state">
+                    <div class="admin-key-main">
+                        <strong class="admin-key-label" dir="auto">@k.Label</strong>
+                        <code dir="ltr" class="admin-key-mask">kss_••••@k.Last4</code>
+                        <span class="admin-state @(k.Invalid ? "admin-state--bad" : k.Enabled ? "admin-state--ok" : "")">@L[$"Admin.Keys.State.{state}"]</span>
+                    </div>
+                    <p class="meta">
+                        @L["Admin.Keys.LastUsed"]
+                        @if (k.LastUsedUtc is { } used)
+                        {
+                            <time datetime="@used.ToString("O", CultureInfo.InvariantCulture)" data-local="both">@used.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) UTC</time>
+                        }
+                        else
+                        {
+                            <span>@L["Admin.Keys.NeverUsed"]</span>
+                        }
+                    </p>
+                    <div class="admin-key-actions">
+                        @if (!k.Invalid)
+                        {
+                            <form method="post" action="/admin/keys/@k.Id/enabled">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="enabled" value="@(k.Enabled ? "false" : "true")" />
+                                <button type="submit" class="btn btn-outline-primary">@L[k.Enabled ? "Admin.Keys.Disable" : "Admin.Keys.Enable"]</button>
+                            </form>
+                        }
+                        <form method="post" action="/admin/keys/@k.Id/delete">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-outline-primary">@L["Admin.Keys.Delete"]</button>
+                        </form>
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+
+    <form method="post" action="/admin/keys/add" class="admin-form admin-keys-add" novalidate>
+        @Html.AntiForgeryToken()
+        <fieldset class="admin-group">
+            <legend class="admin-group-title">@L["Admin.Keys.AddTitle"]</legend>
+            <p class="meta">@L["Admin.Keys.AddHelp"]</p>
+            <label class="form-label" for="label">@L["Admin.Keys.Label"]</label>
+            <input class="form-control" id="label" name="label" type="text" maxlength="@AdminKeysController.LabelMaxLength" dir="auto" autocomplete="off" required value="@Model.Label" />
+            <label class="form-label" for="key">@L["Admin.Keys.Key"]</label>
+            <input class="form-control" id="key" name="key" type="password" dir="ltr" autocomplete="off" spellcheck="false"
+                   minlength="@AdminKeysController.KeyMinLength" maxlength="@AdminKeysController.KeyMaxLength" required />
+        </fieldset>
+        <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Keys.Add"]</button>
+    </form>
+</div>
+</div>

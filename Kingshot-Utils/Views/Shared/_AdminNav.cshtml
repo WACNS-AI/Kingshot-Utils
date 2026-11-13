@@ -1,0 +1,30 @@
+@* Owner navigation. Model: the active id ("settings", "controls", "status", "password" or "keys").
+   ViewData["AdminNavToggle"] = true turns the four tab links into in-page Bootstrap tabs (the /admin page). *@
+@model string
+@{
+    var toggle = ViewData["AdminNavToggle"] as bool? == true;
+    var tabs = new (string Id, string Key)[]
+    {
+        ("settings", "Admin.Tab.Settings"),
+        ("controls", "Admin.Tab.Controls"),
+        ("status", "Admin.Tab.Status"),
+        ("password", "Admin.Tab.Password"),
+    };
+}
+<nav class="admin-tabs" @(toggle ? "role=tablist" : "") aria-label="@L["Admin.Tabs"]">
+    @foreach (var t in tabs)
+    {
+        var active = t.Id == Model;
+        if (toggle)
+        {
+            <a class="admin-tab@(active ? " active" : "")" id="tab-@t.Id" href="/admin?tab=@t.Id#pane-@t.Id" role="tab"
+               data-bs-toggle="tab" data-bs-target="#pane-@t.Id" aria-controls="pane-@t.Id"
+               aria-selected="@(active ? "true" : "false")">@L[t.Key]</a>
+        }
+        else
+        {
+            <a class="admin-tab" href="/admin?tab=@t.Id#pane-@t.Id">@L[t.Key]</a>
+        }
+    }
+    <a class="admin-tab@(Model == "keys" ? " active" : "")" href="/admin/keys" @(Model == "keys" ? "aria-current=page" : "")>@L["Admin.Tab.Keys"]</a>
+</nav>

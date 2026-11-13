@@ -904,7 +904,7 @@ body {
 
 .admin-tabs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
   border-block-end: 1px solid var(--ks-hairline);
 }
 
@@ -2758,3 +2758,15 @@ a.home-vs-side:hover .home-vs-name {
   font-size: var(--ks-text-sm);
   font-weight: 500;
 }
+
+/* Owner API keys page */
+.admin-keys { margin: 16px 0 0; padding: 0; list-style: none; }
+.admin-key { display: grid; gap: 8px; padding-block: 16px; border-block-end: 1px solid var(--ks-hairline); }
+.admin-key-main { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-inline-size: 0; }
+.admin-key-label { overflow-wrap: anywhere; }
+.admin-key .meta { margin: 0; }
+.admin-key-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 8px; }
+.admin-key-actions form { margin: 0; }
+.admin-key-actions .btn { inline-size: 100%; }
+.admin-keys-help { max-inline-size: 65ch; }
+.admin-keys-add { margin-block-start: 28px; }

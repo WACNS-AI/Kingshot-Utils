@@ -415,4 +415,31 @@
   <data name="Admin.Status.KeyTier" xml:space="preserve"><value>فئة المفتاح</value></data>
   <data name="Admin.Status.TierMighty" xml:space="preserve"><value>Mighty</value></data>
   <data name="Admin.Status.TierFree" xml:space="preserve"><value>مجانية</value></data>
+  <data name="Admin.Tab.Keys" xml:space="preserve"><value>مفاتيح API</value></data>
+  <data name="Admin.Status.KeysMoved" xml:space="preserve"><value>إدارة مفاتيح API</value></data>
+  <data name="Admin.Keys.Title" xml:space="preserve"><value>مفاتيح API</value></data>
+  <data name="Admin.Keys.ListTitle" xml:space="preserve"><value>مفاتيح MightPulse</value></data>
+  <data name="Admin.Keys.Help" xml:space="preserve"><value>تُخزَّن المفاتيح مشفّرة، ولا تظهر إلا آخر أربعة أحرف منها.</value></data>
+  <data name="Admin.Keys.Empty" xml:space="preserve"><value>لا توجد مفاتيح محفوظة بعد. أضف مفتاحًا أدناه.</value></data>
+  <data name="Admin.Keys.State.on" xml:space="preserve"><value>نشط</value></data>
+  <data name="Admin.Keys.State.off" xml:space="preserve"><value>معطّل</value></data>
+  <data name="Admin.Keys.State.invalid" xml:space="preserve"><value>مرفوض</value></data>
+  <data name="Admin.Keys.LastUsed" xml:space="preserve"><value>آخر استخدام:</value></data>
+  <data name="Admin.Keys.NeverUsed" xml:space="preserve"><value>لم يُستخدم</value></data>
+  <data name="Admin.Keys.Enable" xml:space="preserve"><value>تفعيل</value></data>
+  <data name="Admin.Keys.Disable" xml:space="preserve"><value>تعطيل</value></data>
+  <data name="Admin.Keys.Delete" xml:space="preserve"><value>حذف</value></data>
+  <data name="Admin.Keys.AddTitle" xml:space="preserve"><value>إضافة مفتاح</value></data>
+  <data name="Admin.Keys.AddHelp" xml:space="preserve"><value>يُختبر المفتاح مع MightPulse قبل حفظه.</value></data>
+  <data name="Admin.Keys.Label" xml:space="preserve"><value>التسمية (حتى 80 حرفًا)</value></data>
+  <data name="Admin.Keys.Key" xml:space="preserve"><value>مفتاح API (من 8 إلى 200 حرف)</value></data>
+  <data name="Admin.Keys.Add" xml:space="preserve"><value>اختبار المفتاح وحفظه</value></data>
+  <data name="Admin.Keys.Done.added" xml:space="preserve"><value>اختُبر المفتاح وحُفظ.</value></data>
+  <data name="Admin.Keys.Done.enabled" xml:space="preserve"><value>فُعّل المفتاح.</value></data>
+  <data name="Admin.Keys.Done.disabled" xml:space="preserve"><value>عُطّل المفتاح.</value></data>
+  <data name="Admin.Keys.Done.deleted" xml:space="preserve"><value>حُذف المفتاح.</value></data>
+  <data name="Admin.Keys.Error.KeyLabel" xml:space="preserve"><value>أدخل تسمية من 1 إلى 80 حرفًا.</value></data>
+  <data name="Admin.Keys.Error.KeyLength" xml:space="preserve"><value>يجب أن يتراوح طول المفتاح بين 8 و200 حرف.</value></data>
+  <data name="Admin.Keys.Error.KeyRejected" xml:space="preserve"><value>رفض MightPulse هذا المفتاح. لم يُحفظ شيء.</value></data>
+  <data name="Admin.Keys.Error.KeyUnreachable" xml:space="preserve"><value>لم يردّ MightPulse فتعذّر فحص المفتاح. لم يُحفظ شيء. حاول بعد دقائق.</value></data>
 </root>

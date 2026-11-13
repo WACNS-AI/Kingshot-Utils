@@ -174,7 +174,8 @@ public class AdminPageTests
 
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
         Assert.DoesNotContain("test-key", html);
-        Assert.Contains("kss_…-key", html);
+        Assert.DoesNotContain("data-api-key", html);
+        Assert.Contains("/admin/keys", html);
     }
 
     [Fact]

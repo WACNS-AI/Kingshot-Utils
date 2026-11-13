@@ -1,0 +1,10 @@
+CREATE TABLE api_keys (
+    id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    label VARCHAR(80) NOT NULL,
+    encrypted_key TEXT NOT NULL,
+    last4 CHAR(4) NOT NULL,
+    enabled BOOL NOT NULL DEFAULT TRUE,
+    invalid BOOL NOT NULL DEFAULT FALSE,
+    created_utc DATETIME(6) NOT NULL,
+    last_used_utc DATETIME(6) NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
