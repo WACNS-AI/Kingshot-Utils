@@ -28,6 +28,8 @@
     if (await Access.GateAsync("player.lookup", Context.RequestAborted) is Kingshot_Utils.Access.FeatureGate.Hidden) hidden.Add("players");
     if (await Access.GateAsync("alliance.lookup", Context.RequestAborted) is Kingshot_Utils.Access.FeatureGate.Hidden) hidden.Add("alliances");
     nav = nav.Where(n => !hidden.Contains(n.Section)).ToArray();
+    // Owners get the admin area as a first-class destination (on phones it sits behind "More").
+    if (Visitor.IsOwner) nav = [.. nav, ("admin", "~/admin", "Auth.Nav.Admin")];
     // Phone tab bar shows four destinations; the rest sit behind "More".
     var tabSections = new[] { "", "players", "alliances", "kvk" };
     var moreItems = nav.Where(n => !tabSections.Contains(n.Section)).ToArray();
@@ -72,7 +74,7 @@
         <nav class="topnav" aria-label="@L["Nav.Main"]">
             @foreach (var item in nav)
             {
-                <a class="topnav-link" href="@Url.Content(item.Href)" aria-current="@Current(item.Section)">@L[item.Key]</a>
+                <a class="topnav-link" href="@Url.Content(item.Href)" aria-current="@Current(item.Section)" data-nav="@item.Section">@L[item.Key]</a>
             }
         </nav>
 
