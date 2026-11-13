@@ -38,6 +38,8 @@ public sealed class AdminController(
     [HttpGet("")]
     public async Task<IActionResult> Index(string? tab, string? done, string? conn, CancellationToken ct)
     {
+        // A signed-in account that is not the owner, while no owner exists (e.g. someone upgrading with an old break-glass cookie): offer the claim.
+        ViewData["ClaimPrompt"] = visitor.UserId is { } uid && !await accounts.IsOwnerAsync(uid, ct) && !await accounts.OwnerExistsAsync(ct);
         var settings = await settingsService.GetAsync(ct);
         return View(await PageAsync(ParseTab(tab), settings, SettingsForm.From(settings), [],
             Whitelist(done, DoneCodes), ParseConnection(conn), ct));
@@ -265,7 +267,7 @@ public sealed class AdminController(
 
         throttle.Reset(key);
         var userId = visitor.UserId!.Value;
-        if (await accounts.ClaimOwnerAsync(userId, ct) == ClaimOwnerResult.OwnerAlreadyExists)
+        if (await accounts.ClaimOwnerAsync(userId, ct) != ClaimOwnerResult.Claimed)
         {
             return StatusCode(StatusCodes.Status403Forbidden);
         }
@@ -282,12 +284,10 @@ public sealed class AdminController(
     /// <summary>Null when the claim form may be used; otherwise the response that stops the request.</summary>
     private async Task<IActionResult?> ClaimGateAsync(CancellationToken ct)
     {
-        if (visitor.UserId is null)
-        {
-            return visitor.IsOwner ? Redirect("/admin") : Challenge(AuthSchemes.User);
-        }
+        if (visitor.UserId is not { } uid) return Challenge(AuthSchemes.User);
 
-        if (visitor.IsOwner) return Redirect("/admin");
+        // The account's own ownership decides, not the merged IsOwner (which a break-glass cookie also sets).
+        if (await accounts.IsOwnerAsync(uid, ct)) return Redirect("/admin");
         if (await accounts.OwnerExistsAsync(ct)) return StatusCode(StatusCodes.Status403Forbidden);
         return null;
     }

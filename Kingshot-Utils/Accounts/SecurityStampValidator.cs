@@ -54,8 +54,17 @@ public static class SecurityStampValidator
             // A role change (ownership claimed or transferred) reaches the cookie here, so a demoted owner loses access within the window.
             var cookieRoles = principal!.FindAll(ClaimTypes.Role).Select(c => c.Value).ToHashSet(StringComparer.Ordinal);
             var roles = await accounts.GetRolesAsync(userId, ct);
-            if (!cookieRoles.SetEquals(roles) && await accounts.GetAsync(userId, ct) is { } fresh)
+            if (!cookieRoles.SetEquals(roles))
             {
+                // Only refresh when the stamp is still the cookie's; one rotated in between must sign the person out.
+                var fresh = await accounts.GetAsync(userId, ct);
+                if (fresh is null || fresh.BannedUtc is not null
+                    || !CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(fresh.SecurityStamp), Encoding.UTF8.GetBytes(stamp)))
+                {
+                    await RejectAsync(context);
+                    return;
+                }
+
                 context.ReplacePrincipal(UserSignIn.CreatePrincipal(fresh));
             }
         }

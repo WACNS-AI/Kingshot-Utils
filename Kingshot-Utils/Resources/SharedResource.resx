@@ -521,6 +521,7 @@
   <data name="Admin.Claim.Title" xml:space="preserve"><value>Claim ownership</value></data>
   <data name="Admin.Claim.Intro" xml:space="preserve"><value>No one owns this site yet. Enter the owner password to make your account the owner. This can only be done once.</value></data>
   <data name="Admin.Claim.Submit" xml:space="preserve"><value>Make me the owner</value></data>
+  <data name="Admin.Claim.Prompt" xml:space="preserve"><value>This site has no owner account yet, and you are signed in with an account that could become it.</value></data>
   <data name="Admin.Login.SiteSignIn" xml:space="preserve"><value>Sign in with a site account instead</value></data>
   <data name="Auth.SignIn.BreakGlass" xml:space="preserve"><value>Owner password sign-in</value></data>
   <data name="Auth.Nav.Admin" xml:space="preserve"><value>Admin</value></data>

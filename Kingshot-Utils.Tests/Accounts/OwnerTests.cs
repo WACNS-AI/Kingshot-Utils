@@ -45,6 +45,42 @@ public class OwnerTests
     }
 
     [Fact]
+    public async Task Account_holding_a_break_glass_cookie_can_still_claim_and_is_prompted_on_admin()
+    {
+        using var f = NewFactory();
+        var s = await UserSession.SignedInAsync(f, Id("g1"));
+        var login = await s.PostFormAsync("/admin/login", "/admin/login", new() { ["password"] = AdminSession.OwnerPassword });
+        Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
+
+        var admin = await s.GetAsync("/admin");
+        Assert.Equal(HttpStatusCode.OK, admin.StatusCode);
+        Assert.Contains("data-claim-prompt", await admin.Content.ReadAsStringAsync());
+
+        var page = await s.GetAsync("/admin/claim");
+        Assert.Equal(HttpStatusCode.OK, page.StatusCode);
+        Assert.Contains("data-claim-form", await page.Content.ReadAsStringAsync());
+
+        var res = await Claim(s, AdminSession.OwnerPassword);
+        Assert.Equal("/admin", Loc(res));
+        var accounts = f.Services.GetRequiredService<AccountService>();
+        Assert.True(await accounts.IsOwnerAsync(s.UserId!.Value));
+        Assert.DoesNotContain("data-claim-prompt", await (await s.GetAsync("/admin")).Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task Claim_by_a_missing_or_banned_account_is_not_allowed_rather_than_an_error()
+    {
+        using var f = NewFactory();
+        var s = await UserSession.SignedInAsync(f, Id("g1"));
+        var accounts = f.Services.GetRequiredService<AccountService>();
+
+        Assert.Equal(ClaimOwnerResult.NotAllowed, await accounts.ClaimOwnerAsync(999999));
+        await accounts.SetBannedAsync(s.UserId!.Value, true);
+        Assert.Equal(ClaimOwnerResult.NotAllowed, await accounts.ClaimOwnerAsync(s.UserId.Value));
+        Assert.False(await accounts.OwnerExistsAsync());
+    }
+
+    [Fact]
     public async Task Anonymous_visitor_to_claim_goes_to_signin()
     {
         using var f = NewFactory();

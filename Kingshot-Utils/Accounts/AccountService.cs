@@ -20,7 +20,7 @@ public abstract record SignInOutcome
 
 public enum LinkResult { Linked, AlreadyLinkedHere, BelongsToAnotherAccount, EmailInUse, ProviderAlreadyLinked }
 
-public enum ClaimOwnerResult { Claimed, OwnerAlreadyExists }
+public enum ClaimOwnerResult { Claimed, OwnerAlreadyExists, NotAllowed }
 
 /// <summary>The owner account cannot be banned or deleted; transfer ownership first.</summary>
 public sealed class OwnerProtectedException() : InvalidOperationException("The owner account cannot be banned or deleted. Transfer ownership first.");
@@ -361,7 +361,14 @@ public sealed class AccountService(IMySqlDb db, TimeProvider time)
                 return;
             }
 
-            await RequireActiveUserAsync(conn, tx, userId, ct);
+            var active = await conn.ExecuteScalarAsync<long?>(new CommandDefinition(
+                "SELECT id FROM users WHERE id = @userId AND banned_utc IS NULL FOR UPDATE", new { userId }, tx, cancellationToken: ct));
+            if (active is null)
+            {
+                result = ClaimOwnerResult.NotAllowed; // banned or deleted mid-claim
+                return;
+            }
+
             await conn.ExecuteAsync(new CommandDefinition("INSERT INTO user_roles (user_id, role_id) VALUES (@userId, @roleId)", new { userId, roleId }, tx, cancellationToken: ct));
         }, ct);
         return result;

@@ -521,6 +521,7 @@
   <data name="Admin.Claim.Title" xml:space="preserve"><value>المطالبة بالملكية</value></data>
   <data name="Admin.Claim.Intro" xml:space="preserve"><value>لا يملك أحد هذا الموقع بعد. أدخل كلمة مرور المالك لتصبح مالكه بحسابك. يمكن فعل ذلك مرة واحدة فقط.</value></data>
   <data name="Admin.Claim.Submit" xml:space="preserve"><value>اجعلني المالك</value></data>
+  <data name="Admin.Claim.Prompt" xml:space="preserve"><value>ليس لهذا الموقع حساب مالك بعد، وقد سجّلت الدخول بحساب يمكن أن يصبح المالك.</value></data>
   <data name="Admin.Login.SiteSignIn" xml:space="preserve"><value>سجّل الدخول بحساب الموقع بدلًا من ذلك</value></data>
   <data name="Auth.SignIn.BreakGlass" xml:space="preserve"><value>الدخول بكلمة مرور المالك</value></data>
   <data name="Auth.Nav.Admin" xml:space="preserve"><value>الإدارة</value></data>

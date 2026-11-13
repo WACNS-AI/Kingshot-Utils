@@ -21,6 +21,14 @@
     </form>
 </div>
 
+@if (ViewData["ClaimPrompt"] is true)
+{
+    <div class="notice notice--warn" role="status" data-claim-prompt>
+        <span class="notice-swatch" aria-hidden="true"></span>
+        <p class="notice-text">@L["Admin.Claim.Prompt"] <a href="/admin/claim">@L["Admin.Claim.Title"]</a></p>
+    </div>
+}
+
 @if (Model.Done is { } done)
 {
     <div class="notice notice--info admin-flash" role="status" data-admin-done="@done">
