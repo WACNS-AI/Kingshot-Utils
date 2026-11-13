@@ -1,0 +1,55 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.Alliances
+@model AllianceSearchVm
+@{
+    ViewData["Title"] = L["Search.AlliancesTitle"].Value;
+    var inv = CultureInfo.InvariantCulture;
+}
+
+<h1 class="page-title">@L["Search.AlliancesTitle"]</h1>
+
+<section class="panel search-box">
+    <partial name="_SearchForm" model="@Model.Query" />
+</section>
+
+@if (Model.Empty)
+{
+    <p class="meta" data-search-short>@L["Search.EnterAlliance"]</p>
+}
+else if (Model.Hits.Count == 0)
+{
+    <div class="notice notice--info" role="status" data-search-empty>
+        <span class="notice-swatch" aria-hidden="true"></span>
+        <p class="notice-text">@string.Format(CultureInfo.CurrentCulture, L["Search.NoAlliances"].Value, Model.Query)</p>
+    </div>
+}
+else
+{
+    <p class="meta" data-search-count="@Model.Hits.Count">@string.Format(CultureInfo.CurrentCulture, L[Model.Hits.Count >= Model.MaxResults ? "Search.ShowingFirst" : "Search.Found"].Value, Model.Hits.Count)</p>
+    <div class="table-responsive panel panel--flush">
+        <table class="data-table search-results">
+            <thead>
+            <tr>
+                <th scope="col">@L["Search.Alliance"]</th>
+                <th scope="col">@L["Search.Kingdom"]</th>
+                <th scope="col" class="cell-num">@L["Search.Members"]</th>
+                <th scope="col" class="cell-num">@L["Search.Power"]</th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var h in Model.Hits)
+            {
+                <tr data-search-alliance="@h.Kid.ToString(inv):@h.Tag">
+                    <th scope="row">
+                        <a href="/alliances/@h.Kid.ToString(inv)/@Uri.EscapeDataString(h.Tag)"><span dir="ltr">[@h.Tag]</span> <span dir="auto">@h.Name</span></a>
+                    </th>
+                    <td><a href="/kingdoms/@h.Kid.ToString(inv)" class="num">@h.Kid.ToString(inv)</a></td>
+                    <td class="cell-num">@(h.MemberCount is { } m ? m.ToString(inv) : "—")</td>
+                    <td class="cell-num">@(h.Power is { } p ? p.ToString("N0", inv) : "—")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <p class="meta search-note">@L["Search.StoredOnly"]</p>
+}

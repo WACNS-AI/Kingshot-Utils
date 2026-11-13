@@ -88,3 +88,6 @@ public sealed record PlayerCompareRequestVm(IReadOnlyList<string> Ids, string? R
 
 /// <summary>Model of Views/Players/_LookupForm: the entered text and whether it failed validation.</summary>
 public sealed record LookupFormVm(string? Input = null, bool Invalid = false);
+
+/// <summary>The player name search page: the text, its matches (best first) and whether the text was too short to search.</summary>
+public sealed record PlayerSearchVm(string Query, IReadOnlyList<Kingshot_Utils.Search.PlayerHit> Hits, bool TooShort, int MinChars, int MaxResults);

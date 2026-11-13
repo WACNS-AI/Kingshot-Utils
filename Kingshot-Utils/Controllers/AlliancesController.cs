@@ -2,6 +2,8 @@ using Kingshot_Utils.Access;
 using Kingshot_Utils.Features.Alliances;
 using Kingshot_Utils.Features.Input;
 using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.Search;
+using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
@@ -9,7 +11,7 @@ namespace Kingshot_Utils.Controllers;
 
 [Route("alliances")]
 [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
-public sealed class AlliancesController(AllianceService alliances, IAccessService access) : Controller
+public sealed class AlliancesController(AllianceService alliances, IAccessService access, SearchIndex search, ISiteSettingsService settings) : Controller
 {
     [HttpGet(""), RequireFeature("alliance.lookup")]
     public IActionResult Index() => View(new AlliancesIndexVm());
@@ -19,6 +21,18 @@ public sealed class AlliancesController(AllianceService alliances, IAccessServic
         IdParsing.TryParseKingdomId(kid, out var kingdom) && IdParsing.TryParseAllianceTag(tag, out var parsedTag)
             ? RedirectToAction(nameof(Details), new { kid = kingdom, tag = parsedTag })
             : View(nameof(Index), new AlliancesIndexVm { Kid = kid, Tag = tag, LookupInvalid = true });
+
+    [HttpGet("search"), RequireFeature("alliance.lookup")]
+    public async Task<IActionResult> Search(string? q, CancellationToken ct)
+    {
+        var s = await settings.GetAsync(ct);
+        var text = (q ?? "").Trim();
+        if (text.Length > 100) text = text[..100];
+        // A tag can be a single character, so the minimum applies to names only when the text is longer than a tag.
+        var tooShort = text.Length == 0;
+        IReadOnlyList<AllianceHit> hits = tooShort ? [] : await search.SearchAlliancesAsync(text, s.SearchMaxResults, ct);
+        return View(new AllianceSearchVm(text, hits, tooShort, s.SearchMaxResults));
+    }
 
     [HttpGet("compare"), RequireFeature("alliance.compare")]
     public async Task<IActionResult> Compare(string? a, string? b, CancellationToken ct)

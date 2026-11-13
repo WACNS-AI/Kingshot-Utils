@@ -76,3 +76,6 @@ public sealed record AlliancesIndexVm
     public string? CompareB { get; init; }
     public bool CompareInvalid { get; init; }
 }
+
+/// <summary>The alliance name/tag search page.</summary>
+public sealed record AllianceSearchVm(string Query, IReadOnlyList<Kingshot_Utils.Search.AllianceHit> Hits, bool Empty, int MaxResults);

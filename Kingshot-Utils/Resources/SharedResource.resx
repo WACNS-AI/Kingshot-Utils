@@ -892,4 +892,23 @@
   <data name="Admin.Blocking.Error.ExpiryInPast" xml:space="preserve"><value>Pick a date in the future.</value></data>
   <data name="Admin.Blocking.Error.date" xml:space="preserve"><value>That date is not valid.</value></data>
   <data name="Admin.Blocking.Error.message" xml:space="preserve"><value>The message is too long (280 characters at most).</value></data>
+  <data name="Players.IdOrName" xml:space="preserve"><value>Governor ID or name</value></data>
+  <data name="Players.IdOrNameHelp" xml:space="preserve"><value>An ID opens the player straight away (Arabic digits work too). A name searches every player this site has stored.</value></data>
+  <data name="Validation.GovernorIdOrName" xml:space="preserve"><value>Enter a governor ID (5 to 12 digits) or at least two letters of a name.</value></data>
+  <data name="Alliances.SearchLabel" xml:space="preserve"><value>Or find by name or tag</value></data>
+  <data name="Search.Submit" xml:space="preserve"><value>Search</value></data>
+  <data name="Search.PlayersTitle" xml:space="preserve"><value>Find a player</value></data>
+  <data name="Search.AlliancesTitle" xml:space="preserve"><value>Find an alliance</value></data>
+  <data name="Search.TooShort" xml:space="preserve"><value>Type at least {0} characters of a name.</value></data>
+  <data name="Search.EnterAlliance" xml:space="preserve"><value>Type part of an alliance name or tag.</value></data>
+  <data name="Search.NoPlayers" xml:space="preserve"><value>No stored player matches "{0}". Try fewer letters, or look the player up by governor ID.</value></data>
+  <data name="Search.NoAlliances" xml:space="preserve"><value>No stored alliance matches "{0}". Try fewer letters, or look it up by kingdom and tag.</value></data>
+  <data name="Search.Found" xml:space="preserve"><value>{0} found</value></data>
+  <data name="Search.ShowingFirst" xml:space="preserve"><value>Showing the best {0} matches</value></data>
+  <data name="Search.Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Search.Kingdom" xml:space="preserve"><value>Kingdom</value></data>
+  <data name="Search.Alliance" xml:space="preserve"><value>Alliance</value></data>
+  <data name="Search.Members" xml:space="preserve"><value>Members</value></data>
+  <data name="Search.Power" xml:space="preserve"><value>Power</value></data>
+  <data name="Search.StoredOnly" xml:space="preserve"><value>Names come from data this site has already stored, so a player or alliance nobody has looked up or crawled yet will not appear.</value></data>
 </root>

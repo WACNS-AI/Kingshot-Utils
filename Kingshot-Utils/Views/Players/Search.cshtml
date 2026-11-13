@@ -1,0 +1,75 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.Players
+@model PlayerSearchVm
+@{
+    ViewData["Title"] = L["Search.PlayersTitle"].Value;
+    var inv = CultureInfo.InvariantCulture;
+}
+
+<h1 class="page-title">@L["Search.PlayersTitle"]</h1>
+
+<section class="panel search-box" aria-labelledby="lookup-title">
+    <h2 id="lookup-title" class="visually-hidden">@L["Players.LookupTitle"]</h2>
+    <partial name="_LookupForm" model="new LookupFormVm(Model.Query)" />
+</section>
+
+@if (Model.TooShort)
+{
+    <p class="meta" data-search-short>@string.Format(CultureInfo.CurrentCulture, L["Search.TooShort"].Value, Model.MinChars)</p>
+}
+else if (Model.Hits.Count == 0)
+{
+    <div class="notice notice--info" role="status" data-search-empty>
+        <span class="notice-swatch" aria-hidden="true"></span>
+        <p class="notice-text">@string.Format(CultureInfo.CurrentCulture, L["Search.NoPlayers"].Value, Model.Query)</p>
+    </div>
+}
+else
+{
+    <p class="meta" data-search-count="@Model.Hits.Count">@string.Format(CultureInfo.CurrentCulture, L[Model.Hits.Count >= Model.MaxResults ? "Search.ShowingFirst" : "Search.Found"].Value, Model.Hits.Count)</p>
+    <div class="table-responsive panel panel--flush">
+        <table class="data-table search-results">
+            <thead>
+            <tr>
+                <th scope="col">@L["Search.Name"]</th>
+                <th scope="col">@L["Search.Kingdom"]</th>
+                <th scope="col">@L["Search.Alliance"]</th>
+                <th scope="col" class="cell-num">@L["Search.Power"]</th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var h in Model.Hits)
+            {
+                <tr data-search-player="@h.GovernorId.ToString(inv)">
+                    <th scope="row">
+                        <a href="/players/@h.GovernorId.ToString(inv)" dir="auto">@h.NickName</a>
+                        <span class="cell-sub cell-mute num" dir="ltr">@h.GovernorId.ToString(inv)</span>
+                    </th>
+                    <td>
+                        @if (h.Kid is { } kid)
+                        {
+                            <a href="/kingdoms/@kid.ToString(inv)" class="num">@kid.ToString(inv)</a>
+                        }
+                        else
+                        {
+                            <span class="cell-mute">—</span>
+                        }
+                    </td>
+                    <td dir="ltr">
+                        @if (h.AllianceTag is { } tag && h.Kid is { } akid)
+                        {
+                            <a href="/alliances/@akid.ToString(inv)/@Uri.EscapeDataString(tag)">[@tag]</a>
+                        }
+                        else
+                        {
+                            <span class="cell-mute">—</span>
+                        }
+                    </td>
+                    <td class="cell-num">@(h.Power is { } p ? p.ToString("N0", inv) : "—")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <p class="meta search-note">@L["Search.StoredOnly"]</p>
+}

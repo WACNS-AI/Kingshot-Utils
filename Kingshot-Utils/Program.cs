@@ -130,6 +130,8 @@ builder.Services.AddSingleton<Kingshot_Utils.Audit.AuditLog>();
 builder.Services.AddSingleton<Kingshot_Utils.Traffic.RequestLogWriter>();
 builder.Services.AddSingleton<Kingshot_Utils.Traffic.TrafficStats>();
 builder.Services.AddSingleton<Kingshot_Utils.Access.IpBlockList>();
+builder.Services.AddSingleton<Kingshot_Utils.Search.SearchIndex>();
+builder.Services.AddHostedService<Kingshot_Utils.Search.SearchBackfill>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Traffic.RequestLogWriter>());
 
 builder.Services.AddMightPulse(builder.Configuration);

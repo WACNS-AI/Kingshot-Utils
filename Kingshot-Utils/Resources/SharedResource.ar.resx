@@ -892,4 +892,23 @@
   <data name="Admin.Blocking.Error.ExpiryInPast" xml:space="preserve"><value>اختر تاريخًا في المستقبل.</value></data>
   <data name="Admin.Blocking.Error.date" xml:space="preserve"><value>هذا التاريخ غير صالح.</value></data>
   <data name="Admin.Blocking.Error.message" xml:space="preserve"><value>الرسالة طويلة جدًا (280 حرفًا كحد أقصى).</value></data>
+  <data name="Players.IdOrName" xml:space="preserve"><value>رقم الحاكم أو الاسم</value></data>
+  <data name="Players.IdOrNameHelp" xml:space="preserve"><value>الرقم يفتح صفحة اللاعب مباشرة (تعمل الأرقام العربية أيضًا). الاسم يبحث في كل اللاعبين المخزّنين في هذا الموقع.</value></data>
+  <data name="Validation.GovernorIdOrName" xml:space="preserve"><value>أدخل رقم حاكم (من 5 إلى 12 رقمًا) أو حرفين على الأقل من الاسم.</value></data>
+  <data name="Alliances.SearchLabel" xml:space="preserve"><value>أو ابحث بالاسم أو الوسم</value></data>
+  <data name="Search.Submit" xml:space="preserve"><value>بحث</value></data>
+  <data name="Search.PlayersTitle" xml:space="preserve"><value>البحث عن لاعب</value></data>
+  <data name="Search.AlliancesTitle" xml:space="preserve"><value>البحث عن تحالف</value></data>
+  <data name="Search.TooShort" xml:space="preserve"><value>اكتب {0} أحرف على الأقل من الاسم.</value></data>
+  <data name="Search.EnterAlliance" xml:space="preserve"><value>اكتب جزءًا من اسم التحالف أو وسمه.</value></data>
+  <data name="Search.NoPlayers" xml:space="preserve"><value>لا يوجد لاعب مخزّن يطابق "{0}". جرّب أحرفًا أقل، أو ابحث عن اللاعب برقم الحاكم.</value></data>
+  <data name="Search.NoAlliances" xml:space="preserve"><value>لا يوجد تحالف مخزّن يطابق "{0}". جرّب أحرفًا أقل، أو ابحث عنه بالمملكة والوسم.</value></data>
+  <data name="Search.Found" xml:space="preserve"><value>تم العثور على {0}</value></data>
+  <data name="Search.ShowingFirst" xml:space="preserve"><value>عرض أفضل {0} نتيجة</value></data>
+  <data name="Search.Name" xml:space="preserve"><value>الاسم</value></data>
+  <data name="Search.Kingdom" xml:space="preserve"><value>المملكة</value></data>
+  <data name="Search.Alliance" xml:space="preserve"><value>التحالف</value></data>
+  <data name="Search.Members" xml:space="preserve"><value>الأعضاء</value></data>
+  <data name="Search.Power" xml:space="preserve"><value>القوة</value></data>
+  <data name="Search.StoredOnly" xml:space="preserve"><value>تأتي الأسماء من البيانات التي خزّنها هذا الموقع بالفعل، لذا لن يظهر لاعب أو تحالف لم يبحث عنه أحد أو لم يُجمع بعد.</value></data>
 </root>
