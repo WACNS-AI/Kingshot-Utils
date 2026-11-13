@@ -87,6 +87,44 @@ public class AdminKeysPageTests
     }
 
     [Fact]
+    public async Task Keys_page_shows_each_keys_remaining_day_figure_and_breaker_state()
+    {
+        using var f = Factory(new FakeTester(MightPulseStatus.Ok));
+        var store = f.Services.GetRequiredService<ApiKeyStore>();
+        var pool = f.Services.GetRequiredService<ApiKeyPool>();
+        var owner = await AdminSession.SignedInAsync(f);
+        var id = await store.AddAsync("main", Secret);
+        await pool.ReloadAsync();
+        pool.LeaseOf(id)!.Governor.Observe(new RateLimitSnapshot(120, 100, null, 10000, 4321, null));
+
+        var html = await (await owner.GetAsync("/admin/keys")).Content.ReadAsStringAsync();
+
+        Assert.Matches($"data-key-id=\"{id}\"", html);
+        Assert.Contains("data-remaining-day=\"4321\"", html);
+        Assert.Contains("4,321", html);
+        Assert.Contains("data-breaker=\"closed\"", html);
+        Assert.DoesNotContain(Secret, html);
+    }
+
+    [Fact]
+    public async Task Status_tab_lists_per_key_health()
+    {
+        using var f = Factory(new FakeTester(MightPulseStatus.Ok))
+            .ConfigureTestServices(s => s.AddSingleton<IMightPulseClient>(new FakeMightPulseClient()));
+        var store = f.Services.GetRequiredService<ApiKeyStore>();
+        var pool = f.Services.GetRequiredService<ApiKeyPool>();
+        var owner = await AdminSession.SignedInAsync(f);
+        var id = await store.AddAsync("main", Secret);
+        await pool.ReloadAsync();
+        pool.LeaseOf(id)!.Governor.Observe(new RateLimitSnapshot(120, 100, null, 10000, 777, null));
+
+        var html = await (await owner.GetAsync("/admin?tab=status")).Content.ReadAsStringAsync();
+
+        Assert.Contains("data-remaining-day=\"777\"", html);
+        Assert.DoesNotContain(Secret, html);
+    }
+
+    [Fact]
     public async Task Disable_and_delete_work()
     {
         using var f = Factory(new FakeTester(MightPulseStatus.Ok));

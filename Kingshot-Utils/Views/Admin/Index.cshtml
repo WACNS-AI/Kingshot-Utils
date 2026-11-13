@@ -181,17 +181,16 @@
     @* -------------------------------------------------------------- status -- *@
     <section class="tab-pane admin-pane@(Active(AdminTab.Status))" id="pane-status" role="tabpanel" aria-labelledby="tab-status">
         @{
-            // Daily and per-minute capacity, drawn as fill against the hard limit. Prefer the usage endpoint, else the last headers.
+            // Daily and per-minute capacity of the first key, drawn as fill against the hard limit (the usage endpoint).
+            // The per-key picture (last seen quota, breaker, blocks) is the key health list below.
             (int Used, int Limit, DateTimeOffset? Resets)? Capacity(int? limit, int? used, int? remaining, DateTimeOffset? resets)
             {
                 if (limit is not > 0) return null;
                 var u = used ?? (remaining is { } r ? limit.Value - r : (int?)null);
                 return u is { } x ? (Math.Clamp(x, 0, limit.Value), limit.Value, resets) : null;
             }
-            var daily = Capacity(status.Usage?.Daily?.Limit, status.Usage?.Daily?.Used, status.Usage?.Daily?.Remaining, status.Usage?.Daily?.ResetsAt)
-                        ?? Capacity(status.Latest?.LimitDay, null, status.Latest?.RemainingDay, status.Latest?.ResetDay);
-            var minute = Capacity(status.Usage?.Minute?.Limit, status.Usage?.Minute?.Used, status.Usage?.Minute?.Remaining, status.Usage?.Minute?.ResetsAt)
-                         ?? Capacity(status.Latest?.LimitMinute, null, status.Latest?.RemainingMinute, status.Latest?.ResetMinute);
+            var daily = Capacity(status.Usage?.Daily?.Limit, status.Usage?.Daily?.Used, status.Usage?.Daily?.Remaining, status.Usage?.Daily?.ResetsAt);
+            var minute = Capacity(status.Usage?.Minute?.Limit, status.Usage?.Minute?.Used, status.Usage?.Minute?.Remaining, status.Usage?.Minute?.ResetsAt);
         }
 
         <dl class="admin-status">
@@ -246,9 +245,27 @@
             }
 
             <div class="admin-status-item">
-                <dt>@L["Admin.Status.Breaker"]</dt>
+                <dt>@L["Admin.Status.KeyHealth"]</dt>
                 <dd>
-                    <span class="admin-state @(status.BreakerOpen ? "admin-state--bad" : "admin-state--ok")" data-breaker="@(status.BreakerOpen ? "open" : "closed")">@L[status.BreakerOpen ? "Admin.Status.BreakerOpen" : "Admin.Status.BreakerClosed"]</span>
+                    @if (status.Keys.Count == 0)
+                    {
+                        <p class="meta" data-keys-empty>@L["Admin.Status.NoKeys"]</p>
+                    }
+                    else
+                    {
+                        <ul class="admin-keys">
+                            @foreach (var h in status.Keys)
+                            {
+                                <li class="admin-key" data-key-id="@h.KeyId">
+                                    <div class="admin-key-main">
+                                        <strong class="admin-key-label" dir="auto">@h.Label</strong>
+                                        <code dir="ltr" class="admin-key-mask">kss_••••@h.Last4</code>
+                                    </div>
+                                    <partial name="_KeyHealth" model="h" />
+                                </li>
+                            }
+                        </ul>
+                    }
                 </dd>
             </div>
 

@@ -2765,6 +2765,8 @@ a.home-vs-side:hover .home-vs-name {
 .admin-key-main { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-inline-size: 0; }
 .admin-key-label { overflow-wrap: anywhere; }
 .admin-key .meta { margin: 0; }
+.admin-key-health { display: grid; gap: 4px; min-inline-size: 0; }
+.admin-key-health .meta { margin: 0; }
 .admin-key-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 8px; }
 .admin-key-actions form { margin: 0; }
 .admin-key-actions .btn { inline-size: 100%; }

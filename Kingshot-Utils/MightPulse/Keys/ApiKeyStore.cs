@@ -5,8 +5,17 @@ namespace Kingshot_Utils.MightPulse.Keys;
 
 public sealed record ApiKeyRecord(int Id, string Label, string Last4, bool Enabled, bool Invalid, DateTime CreatedUtc, DateTime? LastUsedUtc);
 
+/// <summary>The part of the key store the key pool depends on (a seam so the pool can be tested without a database).</summary>
+public interface IApiKeyStore
+{
+    event Action? Changed;
+    Task<IReadOnlyList<(ApiKeyRecord Record, string Secret)>> ListUsableAsync(CancellationToken ct = default);
+    Task MarkInvalidAsync(int id, CancellationToken ct = default);
+    Task TouchAsync(int id, DateTime utc, CancellationToken ct = default);
+}
+
 /// <summary>MightPulse API keys, stored encrypted. Secrets leave this class only through <see cref="ListUsableAsync"/>.</summary>
-public sealed class ApiKeyStore(IMySqlDb db, ISecretProtector protector)
+public sealed class ApiKeyStore(IMySqlDb db, ISecretProtector protector) : IApiKeyStore
 {
     private const string Columns = "id AS Id, label AS Label, last4 AS Last4, enabled AS Enabled, invalid AS Invalid, created_utc AS CreatedUtc, last_used_utc AS LastUsedUtc";
 

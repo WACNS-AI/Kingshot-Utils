@@ -12,6 +12,16 @@ public sealed class QuotaGovernor(TimeProvider time)
 
     public RateLimitSnapshot? Latest { get { lock (_gate) return _latest; } }
 
+    /// <summary>When a Retry-After block ends, or null when the key is not blocked.</summary>
+    public DateTimeOffset? BlockedUntil
+    {
+        get
+        {
+            var now = time.GetUtcNow();
+            lock (_gate) return now < _blockedUntil ? _blockedUntil : null;
+        }
+    }
+
     public void Observe(RateLimitSnapshot s)
     {
         lock (_gate) _latest = s;

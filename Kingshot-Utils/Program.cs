@@ -57,6 +57,7 @@ builder.Services.AddSingleton<SafeSiteSettings>();
 builder.Services.AddMightPulse(builder.Configuration);
 builder.Services.AddHttpClient("api-key-test").RedactLoggedHeaders(h => h.Equals("Authorization", StringComparison.OrdinalIgnoreCase));
 builder.Services.AddSingleton<Kingshot_Utils.MightPulse.Keys.ApiKeyStore>();
+builder.Services.AddSingleton<Kingshot_Utils.MightPulse.Keys.IApiKeyStore>(sp => sp.GetRequiredService<Kingshot_Utils.MightPulse.Keys.ApiKeyStore>());
 builder.Services.AddSingleton<Kingshot_Utils.MightPulse.Keys.ApiKeyImporter>();
 builder.Services.AddSingleton<Kingshot_Utils.MightPulse.Keys.IApiKeyTester, Kingshot_Utils.MightPulse.Keys.ApiKeyTester>();
 builder.Services.AddScoped<Kingshot_Utils.Features.Admin.AdminStatusService>();
@@ -80,6 +81,7 @@ _ = app.Services.GetRequiredService<Kingshot_Utils.Secrets.MasterKey>();
 
 await app.Services.GetRequiredService<MigrationRunner>().ApplyPendingAsync(app.Lifetime.ApplicationStopping);
 await app.Services.GetRequiredService<Kingshot_Utils.MightPulse.Keys.ApiKeyImporter>().ImportIfEmptyAsync(app.Lifetime.ApplicationStopping);
+await app.Services.GetRequiredService<Kingshot_Utils.MightPulse.Keys.ApiKeyPool>().ReloadAsync(app.Lifetime.ApplicationStopping);
 
 // Configure the HTTP request pipeline.
 // First, so everything after (HSTS, HTTPS redirect, rate limiter, login throttle) sees the real client IP and scheme.

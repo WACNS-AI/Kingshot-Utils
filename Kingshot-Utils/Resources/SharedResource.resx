@@ -442,4 +442,13 @@
   <data name="Admin.Keys.Error.KeyLength" xml:space="preserve"><value>The key must be 8 to 200 characters.</value></data>
   <data name="Admin.Keys.Error.KeyRejected" xml:space="preserve"><value>MightPulse rejected this key. Nothing was saved.</value></data>
   <data name="Admin.Keys.Error.KeyUnreachable" xml:space="preserve"><value>MightPulse did not answer, so the key could not be checked. Nothing was saved. Try again in a few minutes.</value></data>
+  <data name="Admin.Status.KeyHealth" xml:space="preserve"><value>Key health</value></data>
+  <data name="Admin.Status.NoKeys" xml:space="preserve"><value>No usable keys. Add one on the API keys page.</value></data>
+  <data name="Admin.Keys.Health.BreakerClosed" xml:space="preserve"><value>Circuit closed. Calls are flowing.</value></data>
+  <data name="Admin.Keys.Health.BreakerOpen" xml:space="preserve"><value>Circuit open. Paused after repeated failures, retries by itself.</value></data>
+  <data name="Admin.Keys.Health.BlockedUntil" xml:space="preserve"><value>Blocked until {0} UTC</value></data>
+  <data name="Admin.Keys.Health.RemainingDay" xml:space="preserve"><value>Left today</value></data>
+  <data name="Admin.Keys.Health.RemainingMinute" xml:space="preserve"><value>Left this minute</value></data>
+  <data name="Admin.Keys.Health.Of" xml:space="preserve"><value>of {0}</value></data>
+  <data name="Admin.Keys.Health.NotMeasured" xml:space="preserve"><value>Not measured yet. It fills in after the first call with this key.</value></data>
 </root>

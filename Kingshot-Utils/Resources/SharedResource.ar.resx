@@ -442,4 +442,13 @@
   <data name="Admin.Keys.Error.KeyLength" xml:space="preserve"><value>يجب أن يتراوح طول المفتاح بين 8 و200 حرف.</value></data>
   <data name="Admin.Keys.Error.KeyRejected" xml:space="preserve"><value>رفض MightPulse هذا المفتاح. لم يُحفظ شيء.</value></data>
   <data name="Admin.Keys.Error.KeyUnreachable" xml:space="preserve"><value>لم يردّ MightPulse فتعذّر فحص المفتاح. لم يُحفظ شيء. حاول بعد دقائق.</value></data>
+  <data name="Admin.Status.KeyHealth" xml:space="preserve"><value>حالة المفاتيح</value></data>
+  <data name="Admin.Status.NoKeys" xml:space="preserve"><value>لا توجد مفاتيح صالحة. أضف مفتاحًا من صفحة مفاتيح API.</value></data>
+  <data name="Admin.Keys.Health.BreakerClosed" xml:space="preserve"><value>الدائرة مغلقة. الطلبات تعمل.</value></data>
+  <data name="Admin.Keys.Health.BreakerOpen" xml:space="preserve"><value>الدائرة مفتوحة. توقفت بعد إخفاقات متكررة وستُعاد المحاولة تلقائيًا.</value></data>
+  <data name="Admin.Keys.Health.BlockedUntil" xml:space="preserve"><value>محظور حتى {0} بتوقيت UTC</value></data>
+  <data name="Admin.Keys.Health.RemainingDay" xml:space="preserve"><value>المتبقي اليوم</value></data>
+  <data name="Admin.Keys.Health.RemainingMinute" xml:space="preserve"><value>المتبقي هذه الدقيقة</value></data>
+  <data name="Admin.Keys.Health.Of" xml:space="preserve"><value>من {0}</value></data>
+  <data name="Admin.Keys.Health.NotMeasured" xml:space="preserve"><value>لم يُقَس بعد. يظهر بعد أول طلب بهذا المفتاح.</value></data>
 </root>

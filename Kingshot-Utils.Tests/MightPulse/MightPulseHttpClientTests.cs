@@ -11,8 +11,38 @@ public class MightPulseHttpClientTests
     {
         var handler = new FakeHttpHandler();
         var http = new HttpClient(handler);
-        var opts = Options.Create(new MightPulseOptions { ApiKey = "test-key" });
-        return (new MightPulseHttpClient(http, opts), handler);
+        var opts = Options.Create(new MightPulseOptions());
+        return (new MightPulseHttpClient(http, opts, "test-key"), handler);
+    }
+
+    private static (MightPulseHttpClient client, FakeHttpHandler handler) CreateFresh()
+    {
+        var handler = new FakeHttpHandler();
+        return (new MightPulseHttpClient(new HttpClient(handler), Options.Create(new MightPulseOptions()), "test-key", forceFresh: true), handler);
+    }
+
+    [Fact]
+    public async Task Force_fresh_adds_max_age_zero_to_player_calls_only()
+    {
+        var (c, h) = CreateFresh();
+        h.Enqueue(HttpStatusCode.OK, Fixture("player_full.json"));
+        await c.GetPlayerAsync("1");
+        h.Enqueue(HttpStatusCode.OK, "{}");
+        await c.GetPlayersAsync(["1", "2"]);
+        h.Enqueue(HttpStatusCode.OK, "{}");
+        await c.GetKingdomAsync(5);
+        Assert.Contains("&max_age=0", h.Requests[0].RequestUri!.ToString());
+        Assert.Contains("&max_age=0", h.Requests[1].RequestUri!.ToString());
+        Assert.DoesNotContain("max_age", h.Requests[2].RequestUri!.ToString());
+    }
+
+    [Fact]
+    public async Task Without_force_fresh_no_max_age_is_sent()
+    {
+        var (c, h) = Create();
+        h.Enqueue(HttpStatusCode.OK, Fixture("player_full.json"));
+        await c.GetPlayerAsync("1");
+        Assert.DoesNotContain("max_age", h.Requests.Single().RequestUri!.ToString());
     }
 
     private static string Fixture(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", file));

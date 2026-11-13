@@ -46,6 +46,7 @@
             @foreach (var k in Model.Keys)
             {
                 var state = k.Invalid ? "invalid" : k.Enabled ? "on" : "off";
+                var health = Model.Health.FirstOrDefault(h => h.KeyId == k.Id);
                 <li class="admin-key" data-key-id="@k.Id" data-key-state="@state">
                     <div class="admin-key-main">
                         <strong class="admin-key-label" dir="auto">@k.Label</strong>
@@ -63,6 +64,10 @@
                             <span>@L["Admin.Keys.NeverUsed"]</span>
                         }
                     </p>
+                    @if (health is not null)
+                    {
+                        <partial name="_KeyHealth" model="health" />
+                    }
                     <div class="admin-key-actions">
                         @if (!k.Invalid)
                         {

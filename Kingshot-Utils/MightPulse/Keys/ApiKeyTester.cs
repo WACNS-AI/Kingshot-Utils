@@ -12,10 +12,9 @@ public sealed class ApiKeyTester(IHttpClientFactory httpFactory, IOptions<MightP
 {
     public async Task<MightPulseStatus> TestAsync(string key, CancellationToken ct = default)
     {
-        var opts = new MightPulseOptions { BaseUrl = options.Value.BaseUrl, Timeout = options.Value.Timeout, ApiKey = key };
         var http = httpFactory.CreateClient("api-key-test");
-        http.Timeout = opts.Timeout;
-        var client = new MightPulseHttpClient(http, Options.Create(opts));
+        http.Timeout = options.Value.Timeout;
+        var client = new MightPulseHttpClient(http, options, key);
         try
         {
             return (await client.GetUsageAsync(ct)).Status;

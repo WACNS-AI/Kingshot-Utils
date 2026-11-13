@@ -1,6 +1,7 @@
 using System.Net;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
+using Kingshot_Utils.MightPulse.Keys;
 using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.Infrastructure;
 using Microsoft.Extensions.Configuration;
@@ -22,17 +23,22 @@ public class ResilientMightPulseClientTests
     private readonly FakeTimeProvider _time = new(new DateTimeOffset(2026, 11, 12, 10, 0, 0, TimeSpan.Zero));
     private readonly FakeMightPulseClient _inner = new();
     private readonly FakeSettings _settings = new();
-    private readonly QuotaGovernor _governor;
-    private readonly CircuitBreaker _breaker;
+    private readonly FakeApiKeyStore _store = new FakeApiKeyStore().Add(1);
+    private readonly FakeMightPulseClientFactory _factory;
+    private readonly ApiKeyPool _pool;
     private readonly MightPulseCache _cache;
     private readonly ResilientMightPulseClient _client;
 
+    private QuotaGovernor Gov => _pool.LeaseOf(1)!.Governor;
+    private CircuitBreaker Brk => _pool.LeaseOf(1)!.Breaker;
+
     public ResilientMightPulseClientTests()
     {
-        _governor = new QuotaGovernor(_time);
-        _breaker = new CircuitBreaker(_time);
+        _factory = new FakeMightPulseClientFactory(_inner);
+        _pool = new ApiKeyPool(_store, _time);
+        _pool.ReloadAsync().GetAwaiter().GetResult();
         _cache = new MightPulseCache(_time);
-        _client = new ResilientMightPulseClient(_inner, _cache, _governor, _breaker, _settings);
+        _client = new ResilientMightPulseClient(_factory, _pool, _cache, _settings, _time);
     }
 
     private static MightPulseResult<PlayerDto> Ok() => new(MightPulseStatus.Ok, new PlayerDto());
@@ -116,7 +122,7 @@ public class ResilientMightPulseClientTests
     [Fact]
     public async Task Quota_exhausted_with_no_stale_returns_QuotaExhausted()
     {
-        _governor.Block(TimeSpan.FromMinutes(5));
+        Gov.Block(TimeSpan.FromMinutes(5));
         var r = await _client.GetPlayerAsync("1");
         Assert.Equal(MightPulseStatus.QuotaExhausted, r.Status);
         Assert.Equal(0, _inner.Player.Calls);
@@ -157,7 +163,7 @@ public class ResilientMightPulseClientTests
     [Fact]
     public async Task Background_calls_respect_the_interactive_reserve()
     {
-        _governor.Observe(new RateLimitSnapshot(120, 100, null, 10000, 2000, null));
+        Gov.Observe(new RateLimitSnapshot(120, 100, null, 10000, 2000, null));
         var bg = await _client.GetPlayerAsync("1", priority: CallPriority.Background);
         Assert.Equal(MightPulseStatus.QuotaExhausted, bg.Status);
         Assert.Equal(0, _inner.Player.Calls);
@@ -184,7 +190,7 @@ public class ResilientMightPulseClientTests
         _time.Advance(TimeSpan.FromMinutes(3));
         _inner.Player.Result = Ok();
         Assert.True((await _client.GetPlayerAsync("2")).IsOk);
-        Assert.False(_breaker.IsOpen);
+        Assert.False(Brk.IsOpen);
         Assert.True((await _client.GetPlayerAsync("3")).IsOk);
         Assert.Equal(7, _inner.Player.Calls);
     }
@@ -216,7 +222,7 @@ public class ResilientMightPulseClientTests
         // The NotFound reset the failure streak, so one more failure does not open it.
         _inner.Player.Result = new(MightPulseStatus.Unavailable);
         await _client.GetPlayerAsync("1");
-        Assert.False(_breaker.IsOpen);
+        Assert.False(Brk.IsOpen);
     }
 
     [Fact]
@@ -262,7 +268,7 @@ public class ResilientMightPulseClientTests
             var r = await sp.GetRequiredService<IMightPulseClient>().GetKvkScoresAsync(100 + i);
             Assert.Equal(MightPulseStatus.NotFound, r.Status);
         }
-        Assert.False(sp.GetRequiredService<CircuitBreaker>().IsOpen);
+        Assert.False(Assert.Single(sp.GetRequiredService<ApiKeyPool>().Snapshot()).BreakerOpen);
     }
 
     [Fact]
@@ -341,8 +347,8 @@ public class ResilientMightPulseClientTests
         _inner.Usage.Result = new(MightPulseStatus.Ok, new UsageDto());
         _inner.Player.Result = new(MightPulseStatus.Unavailable);
         for (var i = 0; i < 5; i++) await _client.GetPlayerAsync("1");
-        Assert.True(_breaker.IsOpen);
-        _governor.Block(TimeSpan.FromHours(1));
+        Assert.True(Brk.IsOpen);
+        Gov.Block(TimeSpan.FromHours(1));
         _settings.Current = new SiteSettings { CachedOnlyMode = true };
 
         var r = await _client.GetUsageAsync();
@@ -355,7 +361,7 @@ public class ResilientMightPulseClientTests
     {
         _inner.Usage.Result = new(MightPulseStatus.Unavailable);
         for (var i = 0; i < 10; i++) await _client.GetUsageAsync();
-        Assert.False(_breaker.IsOpen);
+        Assert.False(Brk.IsOpen);
         Assert.Equal(10, _inner.Usage.Calls);
 
         // And success does not reset a failure streak.
@@ -364,7 +370,7 @@ public class ResilientMightPulseClientTests
         _inner.Usage.Result = new(MightPulseStatus.Ok, new UsageDto());
         await _client.GetUsageAsync();
         await _client.GetPlayerAsync("1");
-        Assert.True(_breaker.IsOpen);
+        Assert.True(Brk.IsOpen);
     }
 
     [Fact]
@@ -392,7 +398,68 @@ public class ResilientMightPulseClientTests
         _inner.Player.Throws = new InvalidOperationException("boom");
         for (var i = 0; i < 5; i++)
             await Assert.ThrowsAsync<InvalidOperationException>(() => _client.GetPlayerAsync("1"));
-        Assert.True(_breaker.IsOpen);
+        Assert.True(Brk.IsOpen);
+    }
+
+    [Fact]
+    public async Task All_keys_blocked_serves_stored_copy_with_QuotaExhausted()
+    {
+        _inner.Player.Result = Ok();
+        await _client.GetPlayerAsync("1");
+        _time.Advance(TimeSpan.FromMinutes(11));
+        Gov.Block(TimeSpan.FromMinutes(5));
+
+        var stale = await _client.GetPlayerAsync("1");
+        Assert.True(stale.IsOk && stale.IsStale);
+
+        var cold = await _client.GetPlayerAsync("2");
+        Assert.Equal(MightPulseStatus.QuotaExhausted, cold.Status);
+        Assert.Equal("no_key", cold.ErrorCode);
+        Assert.Equal(1, _inner.Player.Calls);
+    }
+
+    [Fact]
+    public async Task No_keys_at_all_is_QuotaExhausted_no_key()
+    {
+        var empty = new ApiKeyPool(new FakeApiKeyStore(), _time);
+        var client = new ResilientMightPulseClient(_factory, empty, _cache, _settings, _time);
+        var r = await client.GetPlayerAsync("1");
+        Assert.Equal(MightPulseStatus.QuotaExhausted, r.Status);
+        Assert.Equal("no_key", r.ErrorCode);
+        Assert.Equal(0, _inner.Player.Calls);
+    }
+
+    [Fact]
+    public async Task A_429_on_one_key_fails_over_to_the_next_key_in_the_same_call()
+    {
+        _store.Add(2);
+        await _pool.ReloadAsync();
+        _inner.Player.Enqueue(new(MightPulseStatus.QuotaExhausted, RetryAfter: TimeSpan.FromSeconds(30)));
+        _inner.Player.Result = Ok();
+
+        var r = await _client.GetPlayerAsync("1");
+
+        Assert.True(r.IsOk);
+        Assert.Equal(2, _inner.Player.Calls);
+        Assert.Equal(2, _factory.Requests.Select(x => x.KeyId).Distinct().Count());
+        Assert.All(_factory.Requests, x => Assert.False(x.ForceFresh));
+    }
+
+    [Fact]
+    public async Task Usage_uses_the_first_key_without_lease_accounting()
+    {
+        _inner.Usage.Result = new(MightPulseStatus.Unavailable);
+        for (var i = 0; i < 10; i++) await _client.GetUsageAsync();
+        Assert.False(Assert.Single(_pool.Snapshot()).BreakerOpen);
+        Assert.Equal(1, _factory.Requests.Select(x => x.KeyId).Distinct().Single());
+    }
+
+    [Fact]
+    public async Task Usage_with_no_keys_is_QuotaExhausted_no_key()
+    {
+        var client = new ResilientMightPulseClient(_factory, new ApiKeyPool(new FakeApiKeyStore(), _time), _cache, _settings, _time);
+        var r = await client.GetUsageAsync();
+        Assert.Equal("no_key", r.ErrorCode);
     }
 
     // ---- DI wiring (R7d) ----
@@ -403,17 +470,18 @@ public class ResilientMightPulseClientTests
         services.AddLogging();
         services.AddSingleton<TimeProvider>(time);
         services.AddSingleton<ISiteSettingsService>(new FakeSettings());
+        services.AddSingleton<IApiKeyStore>(new FakeApiKeyStore().Add(1, "k"));
         var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
         {
             ["MightPulse:ApiKey"] = "k",
         }).Build();
         services.AddMightPulse(config);
-        services.AddHttpClient<MightPulseHttpClient>().ConfigurePrimaryHttpMessageHandler(() => handler);
+        services.AddHttpClient(MightPulseClientFactory.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => handler);
         return services.BuildServiceProvider();
     }
 
     [Fact]
-    public async Task Rate_limit_headers_seen_through_resolved_client_reach_singleton_governor()
+    public async Task Rate_limit_headers_seen_through_resolved_client_reach_the_keys_governor()
     {
         var handler = new FakeHttpHandler();
         using var sp = BuildProvider(handler, _time);
@@ -423,7 +491,7 @@ public class ResilientMightPulseClientTests
             handler.Enqueue(HttpStatusCode.OK, "{}", r => r.Headers.Add("X-RateLimit-Remaining-Day", (5000 - n).ToString()));
             var client = sp.GetRequiredService<IMightPulseClient>(); // a fresh instance each time
             await client.GetUsageAsync();
-            Assert.Equal(5000 - n, sp.GetRequiredService<QuotaGovernor>().Latest!.RemainingDay);
+            Assert.Equal(5000 - n, Assert.Single(sp.GetRequiredService<ApiKeyPool>().Snapshot()).Latest!.RemainingDay);
         }
     }
 
@@ -433,8 +501,7 @@ public class ResilientMightPulseClientTests
         using var sp = BuildProvider(new FakeHttpHandler(), _time);
         Assert.IsType<ResilientMightPulseClient>(sp.GetRequiredService<IMightPulseClient>());
         Assert.Same(sp.GetRequiredService<MightPulseCache>(), sp.GetRequiredService<MightPulseCache>());
-        Assert.Same(sp.GetRequiredService<CircuitBreaker>(), sp.GetRequiredService<CircuitBreaker>());
-        Assert.Same(sp.GetRequiredService<QuotaGovernor>(), sp.GetRequiredService<QuotaGovernor>());
+        Assert.Same(sp.GetRequiredService<ApiKeyPool>(), sp.GetRequiredService<ApiKeyPool>());
     }
 
     private sealed class CapturingLoggerProvider : Microsoft.Extensions.Logging.ILoggerProvider
@@ -466,9 +533,10 @@ public class ResilientMightPulseClientTests
         services.AddLogging(b => b.SetMinimumLevel(Microsoft.Extensions.Logging.LogLevel.Trace).AddProvider(provider));
         services.AddSingleton<TimeProvider>(_time);
         services.AddSingleton<ISiteSettingsService>(new FakeSettings());
+        services.AddSingleton<IApiKeyStore>(new FakeApiKeyStore().Add(1, "SECRET-KEY-123"));
         services.AddMightPulse(new ConfigurationBuilder().AddInMemoryCollection(
-            new Dictionary<string, string?> { ["MightPulse:ApiKey"] = "SECRET-KEY-123" }).Build());
-        services.AddHttpClient<MightPulseHttpClient>().ConfigurePrimaryHttpMessageHandler(() => handler);
+            new Dictionary<string, string?> { ["MightPulse:BaseUrl"] = "https://api.example.test/v1" }).Build());
+        services.AddHttpClient(MightPulseClientFactory.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => handler);
         using var sp = services.BuildServiceProvider();
 
         await sp.GetRequiredService<IMightPulseClient>().GetUsageAsync();

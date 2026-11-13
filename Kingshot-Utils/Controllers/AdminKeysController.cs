@@ -8,7 +8,7 @@ namespace Kingshot_Utils.Controllers;
 
 [Route("admin/keys")]
 [Authorize(Policy = AdminAuth.OwnerPolicy)]
-public sealed class AdminKeysController(ApiKeyStore store, IApiKeyTester tester) : Controller
+public sealed class AdminKeysController(ApiKeyStore store, IApiKeyTester tester, ApiKeyPool pool) : Controller
 {
     private static readonly string[] DoneCodes = ["added", "enabled", "disabled", "deleted"];
 
@@ -18,8 +18,14 @@ public sealed class AdminKeysController(ApiKeyStore store, IApiKeyTester tester)
 
     [HttpGet("")]
     public async Task<IActionResult> Index(string? done, CancellationToken ct) =>
-        View(new AdminKeysPageModel(await store.ListAsync(ct), [], null,
-            DoneCodes.FirstOrDefault(c => string.Equals(c, done, StringComparison.Ordinal))));
+        View(await PageAsync([], null, DoneCodes.FirstOrDefault(c => string.Equals(c, done, StringComparison.Ordinal)), ct));
+
+    private async Task<AdminKeysPageModel> PageAsync(IReadOnlyList<string> errors, string? label, string? done, CancellationToken ct)
+    {
+        var keys = await store.ListAsync(ct);
+        await pool.EnsureLoadedAsync(ct);
+        return new AdminKeysPageModel(keys, pool.Snapshot(), errors, label, done);
+    }
 
     [HttpPost("add")]
     [ValidateAntiForgeryToken]
@@ -44,7 +50,7 @@ public sealed class AdminKeysController(ApiKeyStore store, IApiKeyTester tester)
         }
 
         // The key is never echoed back; only the label is kept for the retry.
-        return View("Index", new AdminKeysPageModel(await store.ListAsync(ct), errors, label, null));
+        return View("Index", await PageAsync(errors, label, null, ct));
     }
 
     [HttpPost("{id:int}/enabled")]
@@ -64,4 +70,4 @@ public sealed class AdminKeysController(ApiKeyStore store, IApiKeyTester tester)
     }
 }
 
-public sealed record AdminKeysPageModel(IReadOnlyList<ApiKeyRecord> Keys, IReadOnlyList<string> Errors, string? Label, string? Done);
+public sealed record AdminKeysPageModel(IReadOnlyList<ApiKeyRecord> Keys, IReadOnlyList<ApiKeyHealth> Health, IReadOnlyList<string> Errors, string? Label, string? Done);
