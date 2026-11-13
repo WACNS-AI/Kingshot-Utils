@@ -63,8 +63,17 @@ public sealed class FeatureAccessStore(IMySqlDb db, PlanService plans, TimeProvi
             "INSERT INTO feature_access (feature_key, audience, updated_utc) VALUES (@featureKey, @audience, @now) " +
             "ON DUPLICATE KEY UPDATE audience = VALUES(audience), updated_utc = VALUES(updated_utc)",
             new { featureKey, audience, now = time.GetUtcNow().UtcDateTime }, ct);
-        Interlocked.Increment(ref _version);
-        _cache = null;
+        // Under the same lock as the loader's check-and-store, so a load that began before this save can never cache its older rows afterwards.
+        await _gate.WaitAsync(CancellationToken.None);
+        try
+        {
+            Interlocked.Increment(ref _version);
+            _cache = null;
+        }
+        finally
+        {
+            _gate.Release();
+        }
     }
 
     private async Task ValidateAsync(string audience, CancellationToken ct)
