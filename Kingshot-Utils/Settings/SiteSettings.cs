@@ -41,8 +41,11 @@ public sealed record SiteSettings
     /// <summary>The kingdoms crawled when <see cref="CrawlerScope"/> is <see cref="Settings.CrawlerScope.List"/>.</summary>
     public IReadOnlyList<int> CrawlerKingdoms { get; init; } = [];
 
-    /// <summary>Anything the crawler fetched (or anything stored, with <see cref="CrawlerRefreshStored"/>) is fetched again after this many hours.</summary>
-    public int CrawlerIntervalHours { get; init; } = 24;
+    /// <summary>
+    /// Anything the crawler fetched (or anything stored, with <see cref="CrawlerRefreshStored"/>) is fetched again after this many
+    /// hours. A week by default: the crawler finds names for search; refresh on view keeps viewed data fresh.
+    /// </summary>
+    public int CrawlerIntervalHours { get; init; } = 168;
 
     public int CrawlerMaxCallsPerDay { get; init; } = 5000;
     public int CrawlerMaxCallsPerMinute { get; init; } = 60;
@@ -51,14 +54,17 @@ public sealed record SiteSettings
     /// <summary>How many alliances of each kingdom's alliance-power board are crawled (the board holds at most 100).</summary>
     public int CrawlerAlliancesPerKingdom { get; init; } = 100;
 
-    /// <summary>Also fetch each kingdom's top-players board.</summary>
+    /// <summary>Also keep each kingdom's top-players board (fetched separately only when the kingdom answer lacks it).</summary>
     public bool CrawlerTopPlayers { get; init; } = true;
 
     /// <summary>Also fetch full details (heroes, gear) of every alliance member, 50 per call.</summary>
     public bool CrawlerPlayerDetails { get; init; } = false;
 
-    /// <summary>Re-fetch every stored resource older than <see cref="CrawlerIntervalHours"/>, whoever first looked it up.</summary>
-    public bool CrawlerRefreshStored { get; init; } = true;
+    /// <summary>
+    /// Re-fetch every stored resource older than <see cref="CrawlerIntervalHours"/>, whoever first looked it up. Off by default:
+    /// it spends calls on data nobody views; refresh on view covers what people actually open.
+    /// </summary>
+    public bool CrawlerRefreshStored { get; init; } = false;
 
     /// <summary>Base back-off after a failed or pending fetch; doubles per attempt, capped at the interval.</summary>
     public int CrawlerRetryMinutes { get; init; } = 15;

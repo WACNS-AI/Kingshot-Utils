@@ -308,7 +308,9 @@ public sealed class CrawlerJob(
                 var board = kd.Boards?.FirstOrDefault(b => b.Key == AllianceBoard);
                 if (board is null) await EnqueueAsync([new RanksResource(k.Kid, AllianceBoard).Key], t.Now, ct).ConfigureAwait(false);
                 else await EnqueueAlliancesAsync(t, k.Kid, board, ct).ConfigureAwait(false);
-                if (t.S.CrawlerTopPlayers) await EnqueueAsync([new RanksResource(k.Kid, PlayerBoard).Key], t.Now, ct).ConfigureAwait(false);
+                // The kingdom answer normally carries its top-players board already; only fetch it separately when missing.
+                if (t.S.CrawlerTopPlayers && kd.Boards?.Any(b => b.Key == PlayerBoard) != true)
+                    await EnqueueAsync([new RanksResource(k.Kid, PlayerBoard).Key], t.Now, ct).ConfigureAwait(false);
                 break;
             case (RanksResource { Board: AllianceBoard } r, RanksDto rd):
                 if ((rd.Boards?.FirstOrDefault() ?? rd.Board) is { } b) await EnqueueAlliancesAsync(t, r.Kid, b, ct).ConfigureAwait(false);

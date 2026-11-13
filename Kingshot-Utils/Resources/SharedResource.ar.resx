@@ -954,7 +954,7 @@
   <data name="Admin.Crawler.Set.Tick" xml:space="preserve"><value>التشغيل كل (ثانية)</value></data>
   <data name="Admin.Crawler.Set.Alliances" xml:space="preserve"><value>أقوى التحالفات لكل مملكة (0–100)</value></data>
   <data name="Admin.Crawler.Set.Retry" xml:space="preserve"><value>إعادة محاولة الجلب الفاشل بعد (دقائق، تتضاعف كل مرة)</value></data>
-  <data name="Admin.Crawler.Set.RefreshStored" xml:space="preserve"><value>إعادة جلب كل ما هو مخزّن أيضًا عندما يصبح أقدم من الفترة</value></data>
+  <data name="Admin.Crawler.Set.RefreshStored" xml:space="preserve"><value>إعادة جلب كل ما هو مخزّن أيضًا عندما يصبح أقدم من الفترة (غير ضروري عادةً: التحديث عند العرض يُبقي ما يفتحه الناس حديثًا بجزء بسيط من الطلبات)</value></data>
   <data name="Admin.Crawler.Set.TopPlayers" xml:space="preserve"><value>الاحتفاظ أيضًا بلوحة أقوى اللاعبين لكل مملكة</value></data>
   <data name="Admin.Crawler.Set.PlayerDetails" xml:space="preserve"><value>جلب التفاصيل الكاملة (الأبطال والعتاد) لكل عضو في التحالف أيضًا</value></data>
   <data name="Admin.Crawler.Set.Cost" xml:space="preserve"><value>التكلفة: نحو طلب واحد لكل مملكة، وطلب لكل تحالف (يفهرس أيضًا نحو 90 عضوًا بأسمائهم)، وطلب لكل لوحة، وطلب لكل 50 لاعبًا للتفاصيل الكاملة. يسمح مفتاحك بـ 10,000 طلب يوميًا و120 في الدقيقة؛ وتزيد المفاتيح الإضافية هذا الحد.</value></data>

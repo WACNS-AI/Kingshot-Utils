@@ -129,8 +129,19 @@ Location headers are only believed on requests that came through a trusted proxy
 
 All under **Admin** (in the top menu for owners). Every setting below lives on its page.
 
+- **API usage** shows where the MightPulse quota goes: every data call with who asked (visitor, Refresh button, refresh
+  on view, home job, crawler, admin), estimated charged calls, calls per hour, and every setting that spends quota:
+  - *Refresh on view*: nothing is refreshed unless someone views it. A viewed copy is refreshed in the background when
+    older than its popularity allows (popular: 1 h, recently viewed: 6 h, rarely viewed: 72 h, all configurable).
+    Waiting players are fetched 50 per call.
+  - *Freshness*: background work accepts a MightPulse-side copy up to 30 minutes old (free when MightPulse has one);
+    only the Refresh button asks for live data.
+  - *Home job*: KvK scores every 5 minutes only while a KvK battle day runs, every 6 hours otherwise.
+  - *Budgets*: a daily cap for background work, a reserve kept for visitors, and the crawler's own budget.
+  - *Bots* get stored data only: they neither trigger refreshes nor fetch anything new (both switchable).
 - **Crawler** walks kingdoms → their top alliances (≤ 100, the API's board size) → optionally each member's full
-  details, and can re-fetch everything stored once it is older than the interval. It works through a queue in MySQL
+  details, to fill name search (weekly by default). It can also re-fetch everything stored once it is older than the
+  interval, but that is off by default: refresh on view keeps what people open fresh at a fraction of the calls. It works through a queue in MySQL
   (restarts resume), within a per-day and per-minute call budget, at background priority (the visitors' daily reserve is
   never used). Cost: ~1 call per kingdom, 1 per alliance (which also indexes its ~90 members by name), 1 per board, 1 per
   50 players for details. One key allows 10,000 calls a day, so "every kingdom" (≈ 2,600 kingdoms, ~300k calls) takes

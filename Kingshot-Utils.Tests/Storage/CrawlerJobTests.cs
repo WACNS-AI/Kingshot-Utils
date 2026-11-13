@@ -92,15 +92,15 @@ public class CrawlerJobTests
         using var e = new Env();
         await e.Configure(Home);
 
-        Assert.Equal(5, await e.Job.RunOnceAsync(T0, default));
+        Assert.Equal(4, await e.Job.RunOnceAsync(T0, default));
         Assert.Equal("kingdom:1241", e.Refresher.Calls[0]);
         Assert.Equal(3, e.Refresher.Calls.Count(c => c.StartsWith("alliance:1241:", StringComparison.Ordinal)));
-        Assert.Contains("ranks:1241:personal_power", e.Refresher.Calls);
+        Assert.DoesNotContain("ranks:1241:personal_power", e.Refresher.Calls); // the kingdom answer already carried the board
         Assert.Equal(T0.AddHours(24).UtcDateTime, await e.DueOf("kingdom:1241"));
 
         e.Refresher.Calls.Clear();
         Assert.Equal(0, await e.Job.RunOnceAsync(T0.AddHours(1), default));
-        Assert.Equal(5, await e.Job.RunOnceAsync(T0.AddHours(24), default));
+        Assert.Equal(4, await e.Job.RunOnceAsync(T0.AddHours(24), default));
     }
 
     [Fact]
