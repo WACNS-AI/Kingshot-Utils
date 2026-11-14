@@ -22,7 +22,8 @@ public sealed class HomeRefreshJob(
     IMySqlDb db,
     TimeProvider time,
     ILogger<HomeRefreshJob>? logger = null,
-    ApiCallLog? callLog = null
+    ApiCallLog? callLog = null,
+    Jobs.IJobLeadership? leadership = null
 ) : BackgroundService
 {
     public static readonly TimeSpan Tick = TimeSpan.FromMinutes(1);
@@ -66,6 +67,8 @@ public sealed class HomeRefreshJob(
     internal async Task RunOnceAsync(DateTimeOffset now, CancellationToken ct)
     {
         using var activity = Diagnostics.Telemetry.StartRoot("HomeRefreshJob tick");
+        if (leadership is not null && !await leadership.IsLeaderAsync(ct).ConfigureAwait(false))
+            return; // another node runs the jobs
         var s = await settings.GetAsync(ct).ConfigureAwait(false);
         await PruneAsync(now, s, ct).ConfigureAwait(false);
 

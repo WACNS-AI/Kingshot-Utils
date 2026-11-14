@@ -167,6 +167,8 @@ builder.Services.AddSingleton<Kingshot_Utils.Traffic.TrafficStats>();
 builder.Services.AddSingleton<Kingshot_Utils.Access.IpBlockList>();
 builder.Services.AddSingleton<Kingshot_Utils.Search.SearchIndex>();
 builder.Services.AddHostedService<Kingshot_Utils.Search.SearchBackfill>();
+// Several nodes may share the database: background jobs run only on the node holding the job lock.
+builder.Services.AddSingleton<Kingshot_Utils.Jobs.IJobLeadership, Kingshot_Utils.Jobs.MySqlJobLeadership>();
 builder.Services.AddSingleton<Kingshot_Utils.Crawler.CrawlerJob>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Crawler.CrawlerJob>());
 builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Traffic.RequestLogWriter>());

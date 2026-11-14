@@ -57,6 +57,21 @@ public class HomeRefreshJobTests : IClassFixture<SiteFactory>
         _job = new HomeRefreshJob(_refresher, new StoredResourceStore(_db), _settings, _db, _time);
     }
 
+    private sealed class Follower : Kingshot_Utils.Jobs.IJobLeadership
+    {
+        public Task<bool> IsLeaderAsync(CancellationToken ct) => Task.FromResult(false);
+    }
+
+    [Fact]
+    public async Task Home_job_does_nothing_on_a_follower()
+    {
+        var job = new HomeRefreshJob(_refresher, new StoredResourceStore(_db), _settings, _db, _time, leadership: new Follower());
+
+        await job.RunOnceAsync(T0, default);
+
+        Assert.Empty(_refresher.Keys);
+    }
+
     [Fact]
     public async Task Home_job_refreshes_scores_every_5_minutes_and_rest_hourly()
     {
