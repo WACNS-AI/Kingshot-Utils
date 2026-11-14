@@ -77,6 +77,7 @@ dotnet test
 ## Docker
 
 > **Hosting on AWS with Cloudflare Tunnel** (self-configuring servers in an Auto Scaling Group): see [docs/deploy.md](docs/deploy.md).
+Free single-server hosting: [docs/deploy-oracle.md](docs/deploy-oracle.md).
 
 > The Docker files have not been run on the machine they were written on (Docker was not installed there); the
 > .NET publish they wrap was verified. Report any problem you hit.

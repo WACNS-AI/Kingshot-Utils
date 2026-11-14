@@ -1,0 +1,40 @@
+# Deploying to Oracle Cloud (Always Free)
+
+One free Ampere A1 server (2 OCPU, 12 GB, Ubuntu 24.04 arm64) runs MySQL, the app and cloudflared. Every merge to
+`main` builds the image and the **deploy** job in `.github/workflows/image.yml` installs it on the server. The AWS
+Auto Scaling setup in [deploy.md](deploy.md) stays available for when one server is no longer enough.
+
+```
+visitors ─► Cloudflare ─► tunnel ─► Oracle server: cloudflared ─► app ─► MySQL (no open ports except SSH)
+                                                                  └─► nightly dump to Cloudflare R2
+```
+
+## Repository settings (GitHub → Settings → Secrets and variables → Actions)
+
+| Name | Kind | Value |
+|---|---|---|
+| `MYSQL_ROOT_PASSWORD`, `MYSQL_PASSWORD` | secret | new long random passwords |
+| `SECRETS_MASTER_KEY` | secret | the current site's `Secrets:MasterKey`, copied exactly (a new one makes stored keys unreadable) |
+| `ADMIN_INITIAL_PASSWORD` | secret | the owner password |
+| `MIGHTPULSE_API_KEY` | secret | optional |
+| `TUNNEL_TOKEN` | secret | the Cloudflare tunnel's token |
+| `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | secret | R2 token with Object Read & Write on the backup bucket |
+| `DEPLOY_SSH_KEY` | secret | private half of the server's SSH key |
+| `R2_ACCOUNT_ID`, `R2_BUCKET` | variable | Cloudflare account id, `kingshot-backups` |
+| `DEPLOY_HOST` | variable | the server's public IP; the deploy job is skipped while it is unset |
+
+## Creating the server (once)
+
+1. Sign up at `signup.cloud.oracle.com`. The home region cannot be changed later.
+2. In the Oracle console open **Cloud Shell** (the `>_` icon) and run [`deploy/oracle/launch.sh`](../deploy/oracle/launch.sh)
+   with the SSH public key: `bash launch.sh 'ssh-ed25519 AAAA… kingshot-deploy'`. It creates the network and the
+   server, retrying while the region reports no free Arm capacity, and prints the public IP.
+3. Set `DEPLOY_HOST` to that IP and run the **image** workflow on `main` (Actions → image → Run workflow).
+4. Restore the data: dump the current database and load it with
+   `docker compose -f /opt/kingshot/compose.yml exec -T db sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" kingshot' < dump.sql`.
+5. In the tunnel's public hostnames, point the site's hostname at **HTTP `app:8080`**.
+
+Logs on the server: `/var/log/kingshot-deploy.log`, `/var/log/kingshot-backup.log`, `docker compose -f /opt/kingshot/compose.yml logs`.
+
+Upgrading the Oracle account to Pay As You Go keeps Always Free resources free and stops Oracle from reclaiming an
+idle free server.

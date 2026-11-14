@@ -50,3 +50,59 @@ jobs:
             ${{ steps.name.outputs.image }}:sha-${{ steps.sha.outputs.short }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  # Deploys the image just pushed to the Oracle Cloud server named by the DEPLOY_HOST repository variable (skipped
+  # while it is unset). Writes the server's settings from repository secrets, copies deploy/oracle/ and runs setup.sh.
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DEPLOY_HOST != ''
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Server settings
+        env:
+          MYSQL_ROOT_PASSWORD: ${{ secrets.MYSQL_ROOT_PASSWORD }}
+          MYSQL_PASSWORD: ${{ secrets.MYSQL_PASSWORD }}
+          SECRETS_MASTER_KEY: ${{ secrets.SECRETS_MASTER_KEY }}
+          ADMIN_INITIAL_PASSWORD: ${{ secrets.ADMIN_INITIAL_PASSWORD }}
+          MIGHTPULSE_API_KEY: ${{ secrets.MIGHTPULSE_API_KEY }}
+          TUNNEL_TOKEN: ${{ secrets.TUNNEL_TOKEN }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ACCOUNT_ID: ${{ vars.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+        run: |
+          umask 077
+          for name in MYSQL_ROOT_PASSWORD MYSQL_PASSWORD SECRETS_MASTER_KEY ADMIN_INITIAL_PASSWORD TUNNEL_TOKEN; do
+            [ -n "${!name}" ] || { echo "::error::repository secret $name is missing"; exit 1; }
+          done
+          for name in MYSQL_ROOT_PASSWORD MYSQL_PASSWORD SECRETS_MASTER_KEY ADMIN_INITIAL_PASSWORD MIGHTPULSE_API_KEY \
+                      TUNNEL_TOKEN R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_ACCOUNT_ID R2_BUCKET; do
+            case "${!name}" in *"'"*) echo "::error::$name contains a single quote"; exit 1 ;; esac
+            printf "%s='%s'\n" "$name" "${!name}"
+          done > deploy/oracle/.env
+          echo "IMAGE_TAG='sha-${GITHUB_SHA::7}'" >> deploy/oracle/.env
+
+      - name: SSH key
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+
+      - name: Deploy
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ssh "ubuntu@$DEPLOY_HOST" "rm -rf /tmp/kingshot-deploy"
+          scp -r deploy/oracle "ubuntu@$DEPLOY_HOST:/tmp/kingshot-deploy"
+          printf '%s\n%s\n' "${{ github.actor }}" "$TOKEN" \
+            | ssh "ubuntu@$DEPLOY_HOST" 'sudo bash /tmp/kingshot-deploy/setup.sh'
