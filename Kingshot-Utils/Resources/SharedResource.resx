@@ -1063,4 +1063,7 @@
   <data name="Admin.Trace.Kind.error" xml:space="preserve"><value>Error</value></data>
   <data name="Admin.Trace.Kind.log" xml:space="preserve"><value>Log</value></data>
   <data name="Admin.Trace.Kind.audit" xml:space="preserve"><value>Audit</value></data>
+  <data name="Copy.Label" xml:space="preserve"><value>Copy {0}</value></data>
+  <data name="Copy.Done" xml:space="preserve"><value>Copied</value></data>
+  <data name="Copy.Failed" xml:space="preserve"><value>Couldn't copy. Select the number and copy it.</value></data>
 </root>

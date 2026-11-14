@@ -1063,4 +1063,7 @@
   <data name="Admin.Trace.Kind.error" xml:space="preserve"><value>خطأ</value></data>
   <data name="Admin.Trace.Kind.log" xml:space="preserve"><value>سجل</value></data>
   <data name="Admin.Trace.Kind.audit" xml:space="preserve"><value>تدقيق</value></data>
+  <data name="Copy.Label" xml:space="preserve"><value>نسخ {0}</value></data>
+  <data name="Copy.Done" xml:space="preserve"><value>تم النسخ</value></data>
+  <data name="Copy.Failed" xml:space="preserve"><value>تعذّر النسخ. حدّد الرقم وانسخه.</value></data>
 </root>

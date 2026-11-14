@@ -140,6 +140,64 @@
         });
     }
 
+    // --- Copy buttons: button[data-copy="value"] ----------------------------------
+    // The clipboard API first; where it is missing or refused, a temporary textarea and execCommand("copy"). The
+    // result is spoken through #copy-status (texts in its data-copied / data-copy-failed) and the button is marked
+    // data-copied for two seconds.
+    function announce(attribute) {
+        var region = document.getElementById("copy-status");
+        if (region) {
+            region.textContent = region.getAttribute(attribute) || "";
+        }
+    }
+
+    function markCopied(button) {
+        button.setAttribute("data-copied", "");
+        announce("data-copied");
+        setTimeout(function () { button.removeAttribute("data-copied"); }, 2000);
+    }
+
+    function copyWithTextarea(text) {
+        try {
+            var area = document.createElement("textarea");
+            area.value = text;
+            area.setAttribute("readonly", "");
+            area.style.position = "fixed";
+            area.style.insetInlineStart = "-9999px";
+            document.body.appendChild(area);
+            area.select();
+            var done = document.execCommand("copy");
+            document.body.removeChild(area);
+            return done;
+        } catch (e) {
+            return false;
+        }
+    }
+
+    document.addEventListener("click", function (e) {
+        var button = e.target && e.target.closest ? e.target.closest("[data-copy]") : null;
+        var text = button ? button.getAttribute("data-copy") : null;
+        if (!text) {
+            return;
+        }
+        e.preventDefault();
+
+        function fallback() {
+            if (copyWithTextarea(text)) {
+                markCopied(button);
+            } else {
+                announce("data-copy-failed");
+            }
+        }
+
+        var clipboard = window.navigator && window.navigator.clipboard;
+        if (clipboard && clipboard.writeText) {
+            clipboard.writeText(text).then(function () { markCopied(button); }, fallback);
+        } else {
+            fallback();
+        }
+    });
+
     // --- Sortable tables: <table data-sortable>, th[data-sort="num|text"] holding a <button> --
     // Cells sort by data-value when present (raw numbers), else by text. Empty values stay last.
     // Numbers sort high to low first unless the header says data-sort-first="ascending" (ranks).
@@ -251,7 +309,12 @@
         }
         var button = form.querySelector("button[type=submit]");
         var label = button ? button.textContent : "";
+        // The whole page content is busy too: assistive tech is told, and CSS shows the data blocks as placeholders.
+        var page = document.getElementById("main");
         form.setAttribute("aria-busy", "true");
+        if (page) {
+            page.setAttribute("aria-busy", "true");
+        }
         if (button) {
             button.disabled = true;
             button.classList.add("is-busy");
@@ -262,6 +325,9 @@
 
         function restore() {
             form.removeAttribute("aria-busy");
+            if (page) {
+                page.removeAttribute("aria-busy");
+            }
             if (button) {
                 button.disabled = false;
                 button.classList.remove("is-busy");
@@ -296,6 +362,7 @@
                 }
                 var x = window.scrollX, y = window.scrollY;
                 main.innerHTML = fresh.innerHTML;
+                main.removeAttribute("aria-busy");
                 if (next.title) {
                     document.title = next.title;
                 }

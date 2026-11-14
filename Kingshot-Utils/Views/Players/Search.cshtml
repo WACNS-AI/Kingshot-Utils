@@ -43,7 +43,7 @@ else
                 <tr data-search-player="@h.GovernorId.ToString(inv)">
                     <th scope="row">
                         <a href="/players/@h.GovernorId.ToString(inv)" dir="auto">@h.NickName</a>
-                        <span class="cell-sub cell-mute num" dir="ltr">@h.GovernorId.ToString(inv)</span>
+                        <span class="cell-sub cell-mute num" dir="ltr">@h.GovernorId.ToString(inv)<partial name="_CopyButton" model="@h.GovernorId.ToString(inv)" /></span>
                     </th>
                     <td>
                         @if (h.Kid is { } kid)

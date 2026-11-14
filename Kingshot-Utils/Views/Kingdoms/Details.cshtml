@@ -43,7 +43,7 @@
     }
     <div class="profile-who">
         <h1 class="page-title">
-            @L["Players.KingdomLink", kid]
+            @L["Players.KingdomLink", kid]<partial name="_CopyButton" model="@kid" />
             @if (!string.IsNullOrWhiteSpace(k.Name))
             {
                 @Html.GameName(k.Name)

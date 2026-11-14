@@ -6,7 +6,9 @@ const none = { forEach() {} };
 
 async function run(fetchImpl, answer) {
   let submitHandler = null; const log = { assigned: null, plainSubmit: false, focused: false, scrolledTo: null };
+  const mainAttrs = {};
   const main = { innerHTML: '<old>', querySelectorAll: () => none,
+    setAttribute: (n, v) => { mainAttrs[n] = String(v); }, removeAttribute: n => { delete mainAttrs[n]; },
     querySelector: s => s === '[data-refresh-result]' ? { setAttribute() {}, focus() { log.focused = true; } } : null };
   const doc = {
     readyState: 'complete', documentElement: { lang: 'en' }, title: 'Old',
@@ -33,8 +35,9 @@ async function run(fetchImpl, answer) {
   let prevented = false;
   submitHandler({ target: form, preventDefault() { prevented = true; } });
   const busyLabelShown = button.textContent === 'Refreshing…' && button.disabled;
+  const busyDuring = mainAttrs['aria-busy'] ?? null;
   await new Promise(r => setImmediate(r)); await new Promise(r => setImmediate(r));
-  return { prevented, busyLabelShown, main: main.innerHTML, title: doc.title, ...log };
+  return { prevented, busyLabelShown, busyDuring, busyAfter: mainAttrs['aria-busy'] ?? null, main: main.innerHTML, title: doc.title, ...log };
 }
 
 const ok = html => () => Promise.resolve({ ok: true, redirected: true, url: '/players/1?refreshed=1', text: () => Promise.resolve(html) });
@@ -46,6 +49,7 @@ const ok = html => () => Promise.resolve({ ok: true, redirected: true, url: '/pl
   const pass = swapped.prevented && swapped.busyLabelShown && swapped.main === '<fresh>' && swapped.title === 'New'
     && swapped.assigned === null && !swapped.plainSubmit && swapped.focused && swapped.scrolledTo === 640
     && retry.main === '<old>' && retry.assigned === '/players/1?refreshed=1'
-    && failed.plainSubmit && failed.assigned === null;
+    && failed.plainSubmit && failed.assigned === null
+    && swapped.busyDuring === 'true' && swapped.busyAfter === null && failed.busyDuring === 'true' && failed.busyAfter === null;
   process.exit(pass ? 0 : 1);
 })();

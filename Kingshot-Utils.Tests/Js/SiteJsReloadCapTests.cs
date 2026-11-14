@@ -108,6 +108,32 @@ public class SiteJsReloadCapTests
         Assert.True(p.ExitCode == 0, output);
     }
 
+    /// <summary>
+    /// A [data-copy] button copies its value with the clipboard API, falls back to a textarea and execCommand, and
+    /// announces the result in #copy-status either way.
+    /// </summary>
+    [Fact]
+    public void Site_js_copies_values_in_a_stub_dom()
+    {
+        var node = FindNode();
+        if (node is null)
+            return; // Node is optional on build machines.
+
+        var harness = Path.Combine(RepoRoot(), "Kingshot-Utils.Tests", "Js", "copy-harness.js");
+        var psi = new ProcessStartInfo(node)
+        {
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+        };
+        psi.ArgumentList.Add(harness);
+        psi.ArgumentList.Add(SiteJs);
+        using var p = Process.Start(psi)!;
+        var output = p.StandardOutput.ReadToEnd() + p.StandardError.ReadToEnd();
+        Assert.True(p.WaitForExit(30_000));
+        Assert.True(p.ExitCode == 0, output);
+    }
+
     private static string? FindNode()
     {
         var names = OperatingSystem.IsWindows() ? new[] { "node.exe" } : new[] { "node" };

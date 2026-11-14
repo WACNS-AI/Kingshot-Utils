@@ -46,7 +46,7 @@
     <div class="profile-who">
         <h1 class="page-title">@Html.GameName(p.NickName ?? governorTitle)</h1>
         <p class="profile-sub">
-            <span>@L["Players.Id"] <span class="num" dir="ltr">@p.GovernorId</span></span>
+            <span>@L["Players.Id"] <span class="num" dir="ltr">@p.GovernorId</span><partial name="_CopyButton" model="@p.GovernorId.ToString()" /></span>
             @if (p.Kid is { } kid)
             {
                 <a href="/kingdoms/@kid.ToString(CultureInfo.InvariantCulture)">@L["Players.KingdomLink", kid.ToString(CultureInfo.InvariantCulture)]</a>
@@ -110,6 +110,7 @@
                 else if (p.X is { } x && p.Y is { } y)
                 {
                     <span class="num" dir="ltr">X @x.ToString(CultureInfo.InvariantCulture) · Y @y.ToString(CultureInfo.InvariantCulture)</span>
+                    <partial name="_CopyButton" model="@($"X:{x.ToString(CultureInfo.InvariantCulture)} Y:{y.ToString(CultureInfo.InvariantCulture)}")" />
                 }
                 else
                 {
