@@ -18,7 +18,10 @@ public class MightPulseHttpClientTests
     private static (MightPulseHttpClient client, FakeHttpHandler handler) CreateFresh()
     {
         var handler = new FakeHttpHandler();
-        return (new MightPulseHttpClient(new HttpClient(handler), Options.Create(new MightPulseOptions()), "test-key", maxAgeSeconds: 0), handler);
+        return (
+            new MightPulseHttpClient(new HttpClient(handler), Options.Create(new MightPulseOptions()), "test-key", maxAgeSeconds: 0),
+            handler
+        );
     }
 
     [Fact]
@@ -160,8 +163,11 @@ public class MightPulseHttpClientTests
     public async Task Retry_after_header_wins_over_body()
     {
         var (c, h) = Create();
-        h.Enqueue(HttpStatusCode.TooManyRequests, "{\"error\":\"rate_limited\",\"retry_after\":30}",
-            r => r.Headers.TryAddWithoutValidation("Retry-After", "7"));
+        h.Enqueue(
+            HttpStatusCode.TooManyRequests,
+            "{\"error\":\"rate_limited\",\"retry_after\":30}",
+            r => r.Headers.TryAddWithoutValidation("Retry-After", "7")
+        );
         Assert.Equal(TimeSpan.FromSeconds(7), (await c.GetPlayerAsync("1")).RetryAfter);
     }
 
@@ -189,12 +195,16 @@ public class MightPulseHttpClientTests
         var (c, h) = Create();
         RateLimitSnapshot? seen = null;
         c.RateLimitObserved += s => seen = s;
-        h.Enqueue(HttpStatusCode.OK, Fixture("usage.json"), r =>
-        {
-            r.Headers.TryAddWithoutValidation("X-RateLimit-Remaining-Day", "9000");
-            r.Headers.TryAddWithoutValidation("X-RateLimit-Limit-Day", "10000");
-            r.Headers.TryAddWithoutValidation("X-RateLimit-Remaining-Minute", "100");
-        });
+        h.Enqueue(
+            HttpStatusCode.OK,
+            Fixture("usage.json"),
+            r =>
+            {
+                r.Headers.TryAddWithoutValidation("X-RateLimit-Remaining-Day", "9000");
+                r.Headers.TryAddWithoutValidation("X-RateLimit-Limit-Day", "10000");
+                r.Headers.TryAddWithoutValidation("X-RateLimit-Remaining-Minute", "100");
+            }
+        );
         await c.GetUsageAsync();
         Assert.NotNull(seen);
         Assert.Equal(9000, seen!.RemainingDay);
@@ -275,13 +285,13 @@ public class MightPulseHttpClientTests
     {
         var (c, h) = Create();
         h.Enqueue(HttpStatusCode.OK, Fixture("kingdoms_page.json"))
-         .Enqueue(HttpStatusCode.OK, Fixture("kingdom_boards.json"))
-         .Enqueue(HttpStatusCode.OK, Fixture("kingdom_boards.json"))
-         .Enqueue(HttpStatusCode.OK, Fixture("ranks_alliance_power.json"))
-         .Enqueue(HttpStatusCode.OK, Fixture("events.json"))
-         .Enqueue(HttpStatusCode.OK, Fixture("kvk.json"))
-         .Enqueue(HttpStatusCode.OK, Fixture("kvk_scores.json"))
-         .Enqueue(HttpStatusCode.OK, Fixture("kvk_matchups.json"));
+            .Enqueue(HttpStatusCode.OK, Fixture("kingdom_boards.json"))
+            .Enqueue(HttpStatusCode.OK, Fixture("kingdom_boards.json"))
+            .Enqueue(HttpStatusCode.OK, Fixture("ranks_alliance_power.json"))
+            .Enqueue(HttpStatusCode.OK, Fixture("events.json"))
+            .Enqueue(HttpStatusCode.OK, Fixture("kvk.json"))
+            .Enqueue(HttpStatusCode.OK, Fixture("kvk_scores.json"))
+            .Enqueue(HttpStatusCode.OK, Fixture("kvk_matchups.json"));
         Assert.True((await c.GetKingdomsAsync(2, 10)).IsOk);
         Assert.True((await c.GetKingdomAsync(1241)).IsOk);
         Assert.True((await c.GetKingdomAsync(1241, true)).IsOk);
@@ -321,7 +331,11 @@ public class MightPulseHttpClientTests
     public async Task Absurd_retry_after_header_is_clamped()
     {
         var (c, h) = Create();
-        h.Enqueue((HttpStatusCode)429, "{}", r => r.Headers.RetryAfter = new System.Net.Http.Headers.RetryConditionHeaderValue(TimeSpan.FromSeconds(int.MaxValue)));
+        h.Enqueue(
+            (HttpStatusCode)429,
+            "{}",
+            r => r.Headers.RetryAfter = new System.Net.Http.Headers.RetryConditionHeaderValue(TimeSpan.FromSeconds(int.MaxValue))
+        );
         var r = await c.GetUsageAsync();
         Assert.Equal(MightPulseHttpClient.MaxRetryAfter, r.RetryAfter);
     }
@@ -330,12 +344,16 @@ public class MightPulseHttpClientTests
     public async Task Out_of_range_epoch_reset_does_not_throw()
     {
         var (c, h) = Create();
-        h.Enqueue(HttpStatusCode.OK, "{}", r =>
-        {
-            r.Headers.Add("X-RateLimit-Remaining-Minute", "5");
-            r.Headers.Add("X-RateLimit-Reset-Minute", "9223372036854775807");
-            r.Headers.Add("X-RateLimit-Reset-Day", "-9223372036854775808");
-        });
+        h.Enqueue(
+            HttpStatusCode.OK,
+            "{}",
+            r =>
+            {
+                r.Headers.Add("X-RateLimit-Remaining-Minute", "5");
+                r.Headers.Add("X-RateLimit-Reset-Minute", "9223372036854775807");
+                r.Headers.Add("X-RateLimit-Reset-Day", "-9223372036854775808");
+            }
+        );
         RateLimitSnapshot? seen = null;
         c.RateLimitObserved += s => seen = s;
         var res = await c.GetUsageAsync();

@@ -33,7 +33,8 @@ public sealed record HeroVm(
     int? Stars,
     IReadOnlyList<int?> SkillLevels,
     ExclusiveGearVm? ExclusiveGear,
-    IReadOnlyList<HeroGearVm> Gear);
+    IReadOnlyList<HeroGearVm> Gear
+);
 
 public sealed record ExclusiveGearVm(string? Name, int? Level);
 
@@ -50,7 +51,8 @@ public sealed record PlayerCompareVm(
     IReadOnlyList<string> Pending,
     IReadOnlyList<string> Failed,
     long? TotalPower,
-    long? TotalKills);
+    long? TotalKills
+);
 
 public sealed record PlayerCompareRowVm(
     string GovernorId,
@@ -62,7 +64,8 @@ public sealed record PlayerCompareRowVm(
     long? Kills,
     int? TownCenterLevel,
     int? PowerRank,
-    int? KillsRank);
+    int? KillsRank
+);
 
 /// <summary>The /players page: lookup and compare forms, each echoing its input when it failed validation.</summary>
 public sealed record PlayersIndexVm
@@ -90,4 +93,10 @@ public sealed record PlayerCompareRequestVm(IReadOnlyList<string> Ids, string? R
 public sealed record LookupFormVm(string? Input = null, bool Invalid = false);
 
 /// <summary>The player name search page: the text, its matches (best first) and whether the text was too short to search.</summary>
-public sealed record PlayerSearchVm(string Query, IReadOnlyList<Kingshot_Utils.Search.PlayerHit> Hits, bool TooShort, int MinChars, int MaxResults);
+public sealed record PlayerSearchVm(
+    string Query,
+    IReadOnlyList<Kingshot_Utils.Search.PlayerHit> Hits,
+    bool TooShort,
+    int MinChars,
+    int MaxResults
+);

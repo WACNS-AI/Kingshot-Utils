@@ -3,7 +3,17 @@ using Kingshot_Utils.Data;
 
 namespace Kingshot_Utils.Accounts;
 
-public sealed record Plan(int Id, string Key, string Name, string? DisplayPrice, int RefreshMinAgeMinutes, int RefreshesPerHour, int Rank, bool IsDefault, bool Enabled);
+public sealed record Plan(
+    int Id,
+    string Key,
+    string Name,
+    string? DisplayPrice,
+    int RefreshMinAgeMinutes,
+    int RefreshesPerHour,
+    int Rank,
+    bool IsDefault,
+    bool Enabled
+);
 
 public sealed record PlanAssignment(int PlanId, DateTime StartsUtc, DateTime? EndsUtc, string? Note);
 
@@ -23,8 +33,9 @@ public sealed class PlanService(IMySqlDb db, TimeProvider time)
     public const int MinAgeMax = 1440;
     public const int PerHourMax = 10_000;
 
-    private const string Columns = "id AS Id, plan_key AS `Key`, name AS Name, display_price AS DisplayPrice, refresh_min_age_minutes AS RefreshMinAgeMinutes, " +
-                                   "refreshes_per_hour AS RefreshesPerHour, plan_rank AS `Rank`, is_default AS IsDefault, enabled AS Enabled";
+    private const string Columns =
+        "id AS Id, plan_key AS `Key`, name AS Name, display_price AS DisplayPrice, refresh_min_age_minutes AS RefreshMinAgeMinutes, "
+        + "refreshes_per_hour AS RefreshesPerHour, plan_rank AS `Rank`, is_default AS IsDefault, enabled AS Enabled";
 
     private DateTime Now => time.GetUtcNow().UtcDateTime;
 
@@ -45,7 +56,9 @@ public sealed class PlanService(IMySqlDb db, TimeProvider time)
         {
             var assigned = await db.QuerySingleOrDefaultAsync<Plan>(
                 $"SELECT {Columns} FROM plans WHERE id = (SELECT plan_id FROM user_plans WHERE user_id = @id AND starts_utc <= @now AND (ends_utc IS NULL OR ends_utc > @now))",
-                new { id, now = Now }, ct: ct);
+                new { id, now = Now },
+                ct: ct
+            );
             if (assigned is not null)
             {
                 return assigned;
@@ -58,10 +71,20 @@ public sealed class PlanService(IMySqlDb db, TimeProvider time)
     /// <summary>The user's current (unexpired) assignment, for display; null when they are on the default plan.</summary>
     public async Task<PlanAssignment?> AssignmentFor(long userId, CancellationToken ct = default) =>
         await db.QuerySingleOrDefaultAsync<PlanAssignment>(
-            "SELECT plan_id AS PlanId, starts_utc AS StartsUtc, ends_utc AS EndsUtc, note AS Note FROM user_plans " +
-            "WHERE user_id = @userId AND starts_utc <= @now AND (ends_utc IS NULL OR ends_utc > @now)", new { userId, now = Now }, ct: ct);
+            "SELECT plan_id AS PlanId, starts_utc AS StartsUtc, ends_utc AS EndsUtc, note AS Note FROM user_plans "
+                + "WHERE user_id = @userId AND starts_utc <= @now AND (ends_utc IS NULL OR ends_utc > @now)",
+            new { userId, now = Now },
+            ct: ct
+        );
 
-    public async Task AssignAsync(long userId, int planId, DateTime? endsUtc, long? assignedBy, string? note, CancellationToken ct = default)
+    public async Task AssignAsync(
+        long userId,
+        int planId,
+        DateTime? endsUtc,
+        long? assignedBy,
+        string? note,
+        CancellationToken ct = default
+    )
     {
         var now = Now;
         if (endsUtc is { } end && end <= now)
@@ -81,9 +104,19 @@ public sealed class PlanService(IMySqlDb db, TimeProvider time)
         }
 
         await db.ExecuteAsync(
-            "INSERT INTO user_plans (user_id, plan_id, starts_utc, ends_utc, assigned_by, note) VALUES (@userId, @planId, @now, @endsUtc, @assignedBy, @note) " +
-            "ON DUPLICATE KEY UPDATE plan_id = VALUES(plan_id), starts_utc = VALUES(starts_utc), ends_utc = VALUES(ends_utc), assigned_by = VALUES(assigned_by), note = VALUES(note)",
-            new { userId, planId, now, endsUtc, assignedBy, note }, ct);
+            "INSERT INTO user_plans (user_id, plan_id, starts_utc, ends_utc, assigned_by, note) VALUES (@userId, @planId, @now, @endsUtc, @assignedBy, @note) "
+                + "ON DUPLICATE KEY UPDATE plan_id = VALUES(plan_id), starts_utc = VALUES(starts_utc), ends_utc = VALUES(ends_utc), assigned_by = VALUES(assigned_by), note = VALUES(note)",
+            new
+            {
+                userId,
+                planId,
+                now,
+                endsUtc,
+                assignedBy,
+                note,
+            },
+            ct
+        );
     }
 
     public async Task EndAsync(long userId, CancellationToken ct = default) =>
@@ -100,69 +133,116 @@ public sealed class PlanService(IMySqlDb db, TimeProvider time)
         var price = string.IsNullOrWhiteSpace(plan.DisplayPrice) ? null : plan.DisplayPrice.Trim();
         if (key.Length is < 2 or > KeyMaxLength || !key.All(c => c is (>= 'a' and <= 'z') or (>= '0' and <= '9') or '-' or '_'))
             throw new PlanValidationException("Key");
-        if (name.Length is < 1 or > NameMaxLength) throw new PlanValidationException("Name");
-        if (price is { Length: > PriceMaxLength }) throw new PlanValidationException("Price");
-        if (plan.RefreshMinAgeMinutes is < 0 or > MinAgeMax) throw new PlanValidationException("MinAge");
-        if (plan.RefreshesPerHour is < 1 or > PerHourMax) throw new PlanValidationException("PerHour");
+        if (name.Length is < 1 or > NameMaxLength)
+            throw new PlanValidationException("Name");
+        if (price is { Length: > PriceMaxLength })
+            throw new PlanValidationException("Price");
+        if (plan.RefreshMinAgeMinutes is < 0 or > MinAgeMax)
+            throw new PlanValidationException("MinAge");
+        if (plan.RefreshesPerHour is < 1 or > PerHourMax)
+            throw new PlanValidationException("PerHour");
 
-        await db.InTransactionAsync(async (conn, tx) =>
-        {
-            Task<int> Exec(string sql, object? p) => conn.ExecuteAsync(new CommandDefinition(sql, p, tx, cancellationToken: ct));
-
-            // Serialise default changes: lock every plan row.
-            var current = (await conn.QueryAsync<Plan>(new CommandDefinition($"SELECT {Columns} FROM plans FOR UPDATE", transaction: tx, cancellationToken: ct))).ToList();
-            var existing = plan.Id == 0 ? null : current.FirstOrDefault(p => p.Id == plan.Id) ?? throw new PlanValidationException("PlanMissing");
-            if (current.Any(p => p.Key == key && p.Id != plan.Id)) throw new PlanValidationException("KeyTaken");
-
-            var isDefault = plan.IsDefault || existing?.IsDefault == true;
-            var enabled = plan.Enabled || isDefault;
-            var args = new { id = plan.Id, key, name, price, minAge = plan.RefreshMinAgeMinutes, perHour = plan.RefreshesPerHour, rank = plan.Rank, isDefault, enabled };
-
-            if (isDefault)
+        await db.InTransactionAsync(
+            async (conn, tx) =>
             {
-                await Exec("UPDATE plans SET is_default = 0 WHERE id <> @id", args);
-            }
+                Task<int> Exec(string sql, object? p) => conn.ExecuteAsync(new CommandDefinition(sql, p, tx, cancellationToken: ct));
 
-            if (existing is null)
-            {
-                await Exec(
-                    "INSERT INTO plans (plan_key, name, display_price, refresh_min_age_minutes, refreshes_per_hour, plan_rank, is_default, enabled) " +
-                    "VALUES (@key, @name, @price, @minAge, @perHour, @rank, @isDefault, @enabled)", args);
-            }
-            else
-            {
-                await Exec(
-                    "UPDATE plans SET plan_key = @key, name = @name, display_price = @price, refresh_min_age_minutes = @minAge, refreshes_per_hour = @perHour, " +
-                    "plan_rank = @rank, is_default = @isDefault, enabled = @enabled WHERE id = @id", args);
-            }
-        }, ct);
+                // Serialise default changes: lock every plan row.
+                var current = (
+                    await conn.QueryAsync<Plan>(
+                        new CommandDefinition($"SELECT {Columns} FROM plans FOR UPDATE", transaction: tx, cancellationToken: ct)
+                    )
+                ).ToList();
+                var existing =
+                    plan.Id == 0 ? null : current.FirstOrDefault(p => p.Id == plan.Id) ?? throw new PlanValidationException("PlanMissing");
+                if (current.Any(p => p.Key == key && p.Id != plan.Id))
+                    throw new PlanValidationException("KeyTaken");
+
+                var isDefault = plan.IsDefault || existing?.IsDefault == true;
+                var enabled = plan.Enabled || isDefault;
+                var args = new
+                {
+                    id = plan.Id,
+                    key,
+                    name,
+                    price,
+                    minAge = plan.RefreshMinAgeMinutes,
+                    perHour = plan.RefreshesPerHour,
+                    rank = plan.Rank,
+                    isDefault,
+                    enabled,
+                };
+
+                if (isDefault)
+                {
+                    await Exec("UPDATE plans SET is_default = 0 WHERE id <> @id", args);
+                }
+
+                if (existing is null)
+                {
+                    await Exec(
+                        "INSERT INTO plans (plan_key, name, display_price, refresh_min_age_minutes, refreshes_per_hour, plan_rank, is_default, enabled) "
+                            + "VALUES (@key, @name, @price, @minAge, @perHour, @rank, @isDefault, @enabled)",
+                        args
+                    );
+                }
+                else
+                {
+                    await Exec(
+                        "UPDATE plans SET plan_key = @key, name = @name, display_price = @price, refresh_min_age_minutes = @minAge, refreshes_per_hour = @perHour, "
+                            + "plan_rank = @rank, is_default = @isDefault, enabled = @enabled WHERE id = @id",
+                        args
+                    );
+                }
+            },
+            ct
+        );
     }
 
     /// <summary>Deletes a plan. Refused (false) for the default plan or one that still has an active assignment; expired assignments are cleared with it.</summary>
     public async Task<bool> DeleteAsync(int planId, CancellationToken ct = default)
     {
         var deleted = false;
-        await db.InTransactionAsync(async (conn, tx) =>
-        {
-            deleted = false;
-            var plan = await conn.QuerySingleOrDefaultAsync<Plan>(new CommandDefinition(
-                $"SELECT {Columns} FROM plans WHERE id = @planId FOR UPDATE", new { planId }, tx, cancellationToken: ct));
-            if (plan is null || plan.IsDefault)
+        await db.InTransactionAsync(
+            async (conn, tx) =>
             {
-                return;
-            }
+                deleted = false;
+                var plan = await conn.QuerySingleOrDefaultAsync<Plan>(
+                    new CommandDefinition(
+                        $"SELECT {Columns} FROM plans WHERE id = @planId FOR UPDATE",
+                        new { planId },
+                        tx,
+                        cancellationToken: ct
+                    )
+                );
+                if (plan is null || plan.IsDefault)
+                {
+                    return;
+                }
 
-            var active = await conn.ExecuteScalarAsync<long>(new CommandDefinition(
-                "SELECT COUNT(*) FROM user_plans WHERE plan_id = @planId AND (ends_utc IS NULL OR ends_utc > @now)", new { planId, now = Now }, tx, cancellationToken: ct));
-            if (active > 0)
-            {
-                return;
-            }
+                var active = await conn.ExecuteScalarAsync<long>(
+                    new CommandDefinition(
+                        "SELECT COUNT(*) FROM user_plans WHERE plan_id = @planId AND (ends_utc IS NULL OR ends_utc > @now)",
+                        new { planId, now = Now },
+                        tx,
+                        cancellationToken: ct
+                    )
+                );
+                if (active > 0)
+                {
+                    return;
+                }
 
-            await conn.ExecuteAsync(new CommandDefinition("DELETE FROM user_plans WHERE plan_id = @planId", new { planId }, tx, cancellationToken: ct));
-            await conn.ExecuteAsync(new CommandDefinition("DELETE FROM plans WHERE id = @planId", new { planId }, tx, cancellationToken: ct));
-            deleted = true;
-        }, ct);
+                await conn.ExecuteAsync(
+                    new CommandDefinition("DELETE FROM user_plans WHERE plan_id = @planId", new { planId }, tx, cancellationToken: ct)
+                );
+                await conn.ExecuteAsync(
+                    new CommandDefinition("DELETE FROM plans WHERE id = @planId", new { planId }, tx, cancellationToken: ct)
+                );
+                deleted = true;
+            },
+            ct
+        );
         return deleted;
     }
 }

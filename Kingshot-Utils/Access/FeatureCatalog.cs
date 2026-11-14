@@ -36,5 +36,7 @@ public static class Audiences
 
     /// <summary>The plan key of a <c>plan:&lt;key&gt;</c> audience, or null when the string is not of that form.</summary>
     public static string? PlanKeyOf(string audience) =>
-        audience.StartsWith(PlanPrefix, StringComparison.Ordinal) && audience.Length > PlanPrefix.Length ? audience[PlanPrefix.Length..] : null;
+        audience.StartsWith(PlanPrefix, StringComparison.Ordinal) && audience.Length > PlanPrefix.Length
+            ? audience[PlanPrefix.Length..]
+            : null;
 }

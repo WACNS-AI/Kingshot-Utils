@@ -59,7 +59,9 @@ public sealed class AdminCredentialService(IMySqlDb db, IConfiguration config)
             INSERT INTO admin_credentials (id, password_hash, updated_utc) VALUES (1, @hash, @now) AS new
             ON DUPLICATE KEY UPDATE password_hash = new.password_hash, updated_utc = new.updated_utc
             """,
-            new { hash = Hasher.HashPassword(null!, next), now = DateTime.UtcNow }, ct);
+            new { hash = Hasher.HashPassword(null!, next), now = DateTime.UtcNow },
+            ct
+        );
         return true;
     }
 }

@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Kingshot_Utils.Data;
-using Kingshot_Utils.MightPulse.Dtos;
 using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.MightPulse.Dtos;
 using Kingshot_Utils.MightPulse.Storage;
 using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.Infrastructure;
@@ -15,14 +15,21 @@ public class HomeRefreshJobTests : IClassFixture<SiteFactory>
     private sealed class FakeSettings : ISiteSettingsService
     {
         public SiteSettings Current { get; set; } = new();
+
         public Task<SiteSettings> GetAsync(CancellationToken ct = default) => Task.FromResult(Current);
-        public Task SaveAsync(SiteSettings settings, CancellationToken ct = default) { Current = settings; return Task.CompletedTask; }
+
+        public Task SaveAsync(SiteSettings settings, CancellationToken ct = default)
+        {
+            Current = settings;
+            return Task.CompletedTask;
+        }
     }
 
     private sealed class RecordingRefresher : IMightPulseRefresher
     {
         public List<string> Keys { get; } = [];
         public List<(CallPriority P, long? U)> Meta { get; } = [];
+
         public Task<MightPulseResult<object>> RefreshAsync(MightPulseResource r, CallPriority p, long? userId, CancellationToken ct)
         {
             Keys.Add(r.Key);
@@ -34,7 +41,10 @@ public class HomeRefreshJobTests : IClassFixture<SiteFactory>
     private static readonly DateTimeOffset T0 = new(2026, 11, 13, 10, 0, 0, TimeSpan.Zero);
     private static readonly string[] All = ["kingdom:42", "alliance:42:ABC", "kvk:42", "kvkscores:42", "events:42"];
     private readonly FakeTimeProvider _time = new(T0);
-    private readonly FakeSettings _settings = new() { Current = new SiteSettings { HomeKingdomId = 42, HomeAllianceTag = "ABC" } };
+    private readonly FakeSettings _settings = new()
+    {
+        Current = new SiteSettings { HomeKingdomId = 42, HomeAllianceTag = "ABC" },
+    };
     private readonly RecordingRefresher _refresher = new();
     private readonly IMySqlDb _db;
     private readonly HomeRefreshJob _job;
@@ -101,9 +111,11 @@ public class HomeRefreshJobTests : IClassFixture<SiteFactory>
         Assert.Equal(All.Order(), HomeRefreshJob.HomeResources(42, "ABC").Select(r => r.Key).Order());
     }
 
-    private Task InsertLog(DateTimeOffset at) => _db.ExecuteAsync(
-        "INSERT INTO refresh_log (resource_key, user_id, ip, is_owner, requested_utc, outcome) VALUES ('kingdom:1', NULL, NULL, 0, @t, 'ok')",
-        new { t = at.UtcDateTime });
+    private Task InsertLog(DateTimeOffset at) =>
+        _db.ExecuteAsync(
+            "INSERT INTO refresh_log (resource_key, user_id, ip, is_owner, requested_utc, outcome) VALUES ('kingdom:1', NULL, NULL, 0, @t, 'ok')",
+            new { t = at.UtcDateTime }
+        );
 
     [Fact]
     public async Task Home_job_prunes_old_refresh_log()
@@ -123,18 +135,41 @@ public class HomeRefreshJobTests : IClassFixture<SiteFactory>
         Assert.Equal(0, await _db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM refresh_log"));
     }
 
-    private static string Scores(DateTimeOffset begin, DateTimeOffset end) => JsonSerializer.Serialize(new KvkScoresDto
-    {
-        Ok = true,
-        Days = [new KvkDayScoreDto { Day = 1, Status = "Ongoing", BeginTs = begin.ToUnixTimeSeconds(), EndTs = end.ToUnixTimeSeconds() }],
-    }, MightPulseJson.Options);
+    private static string Scores(DateTimeOffset begin, DateTimeOffset end) =>
+        JsonSerializer.Serialize(
+            new KvkScoresDto
+            {
+                Ok = true,
+                Days =
+                [
+                    new KvkDayScoreDto
+                    {
+                        Day = 1,
+                        Status = "Ongoing",
+                        BeginTs = begin.ToUnixTimeSeconds(),
+                        EndTs = end.ToUnixTimeSeconds(),
+                    },
+                ],
+            },
+            MightPulseJson.Options
+        );
 
     [Fact]
     public async Task Kvk_scores_follow_the_battle_days_and_idle_otherwise()
     {
         var store = new StoredResourceStore(_db);
         foreach (var key in All)
-            await store.SaveAsync(new StoredCopy(key, key == "kvkscores:42" ? Scores(T0.AddHours(-1), T0.AddHours(23)) : "{}", MightPulseStatus.Ok, T0, 0, null, null));
+            await store.SaveAsync(
+                new StoredCopy(
+                    key,
+                    key == "kvkscores:42" ? Scores(T0.AddHours(-1), T0.AddHours(23)) : "{}",
+                    MightPulseStatus.Ok,
+                    T0,
+                    0,
+                    null,
+                    null
+                )
+            );
 
         await _job.RunOnceAsync(T0.AddMinutes(5), default);
         Assert.Equal(["kvkscores:42"], _refresher.Keys); // a battle day is running: every 5 minutes
@@ -142,7 +177,17 @@ public class HomeRefreshJobTests : IClassFixture<SiteFactory>
         // After the day (and the 60-minute grace): every 360 minutes from the last attempt.
         _refresher.Keys.Clear();
         var after = T0.AddHours(24).AddMinutes(1);
-        await store.SaveAsync(new StoredCopy("kvkscores:42", Scores(T0.AddHours(-1), T0.AddHours(23)), MightPulseStatus.Ok, after.AddMinutes(-10), 0, null, null));
+        await store.SaveAsync(
+            new StoredCopy(
+                "kvkscores:42",
+                Scores(T0.AddHours(-1), T0.AddHours(23)),
+                MightPulseStatus.Ok,
+                after.AddMinutes(-10),
+                0,
+                null,
+                null
+            )
+        );
         await _job.RunOnceAsync(after, default);
         Assert.DoesNotContain("kvkscores:42", _refresher.Keys);
         await _job.RunOnceAsync(after.AddMinutes(351), default);
@@ -165,9 +210,20 @@ public class HomeRefreshJobTests : IClassFixture<SiteFactory>
         await _db.ExecuteAsync("DELETE FROM api_calls");
         var today = DateTime.UtcNow;
         for (var i = 0; i < 2; i++)
-            await _db.ExecuteAsync("INSERT INTO api_calls (utc, source, kind, resource_key, status) VALUES (@today, 'auto', 'player', 'player:governor:1', 'Ok')", new { today });
+            await _db.ExecuteAsync(
+                "INSERT INTO api_calls (utc, source, kind, resource_key, status) VALUES (@today, 'auto', 'player', 'player:governor:1', 'Ok')",
+                new { today }
+            );
 
-        var job = new HomeRefreshJob(_refresher, new StoredResourceStore(_db), _settings, _db, _time, null, new ApiCallLog(_db, _settings, TimeProvider.System));
+        var job = new HomeRefreshJob(
+            _refresher,
+            new StoredResourceStore(_db),
+            _settings,
+            _db,
+            _time,
+            null,
+            new ApiCallLog(_db, _settings, TimeProvider.System)
+        );
         await job.RunOnceAsync(T0, default);
         Assert.Empty(_refresher.Keys);
         await _db.ExecuteAsync("DELETE FROM api_calls");

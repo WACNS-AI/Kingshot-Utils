@@ -20,8 +20,10 @@ public static class SecurityStampValidator
         var services = context.HttpContext.RequestServices;
         var now = services.GetRequiredService<TimeProvider>().GetUtcNow();
 
-        if (context.Properties.Items.TryGetValue(UserSignIn.IssuedItem, out var raw)
-            && long.TryParse(raw, NumberStyles.None, CultureInfo.InvariantCulture, out var seconds))
+        if (
+            context.Properties.Items.TryGetValue(UserSignIn.IssuedItem, out var raw)
+            && long.TryParse(raw, NumberStyles.None, CultureInfo.InvariantCulture, out var seconds)
+        )
         {
             var age = now - DateTimeOffset.FromUnixTimeSeconds(seconds);
             if (age >= TimeSpan.Zero && age < Interval)
@@ -32,7 +34,14 @@ public static class SecurityStampValidator
 
         var principal = context.Principal;
         var stamp = principal?.FindFirstValue(UserSignIn.StampClaim);
-        if (!long.TryParse(principal?.FindFirstValue(ClaimTypes.NameIdentifier), NumberStyles.None, CultureInfo.InvariantCulture, out var userId) || stamp is null)
+        if (
+            !long.TryParse(
+                principal?.FindFirstValue(ClaimTypes.NameIdentifier),
+                NumberStyles.None,
+                CultureInfo.InvariantCulture,
+                out var userId
+            ) || stamp is null
+        )
         {
             await RejectAsync(context);
             return;
@@ -58,8 +67,11 @@ public static class SecurityStampValidator
             {
                 // Only refresh when the stamp is still the cookie's; one rotated in between must sign the person out.
                 var fresh = await accounts.GetAsync(userId, ct);
-                if (fresh is null || fresh.BannedUtc is not null
-                    || !CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(fresh.SecurityStamp), Encoding.UTF8.GetBytes(stamp)))
+                if (
+                    fresh is null
+                    || fresh.BannedUtc is not null
+                    || !CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(fresh.SecurityStamp), Encoding.UTF8.GetBytes(stamp))
+                )
                 {
                     await RejectAsync(context);
                     return;
@@ -71,7 +83,9 @@ public static class SecurityStampValidator
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             // A database hiccup must not sign everyone out; the next request tries again.
-            services.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(SecurityStampValidator))
+            services
+                .GetRequiredService<ILoggerFactory>()
+                .CreateLogger(typeof(SecurityStampValidator))
                 .LogWarning("Could not validate the security stamp ({Error}); keeping the session.", ex.GetType().Name);
             return;
         }

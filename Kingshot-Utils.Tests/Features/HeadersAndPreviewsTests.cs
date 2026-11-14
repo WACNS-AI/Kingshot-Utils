@@ -17,12 +17,12 @@ public class HeadersAndPreviewsTests
     private static SiteFactory FactoryWith(FakeMightPulseClient fake) =>
         new SiteFactory().ConfigureTestServices(s => s.AddSingleton<IMightPulseClient>(fake));
 
-    private static HttpClient Client(SiteFactory f) =>
-        f.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+    private static HttpClient Client(SiteFactory f) => f.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
     private static string Header(HttpResponseMessage res, string name) =>
         res.Headers.TryGetValues(name, out var v) ? string.Join(",", v)
-        : res.Content.Headers.TryGetValues(name, out var c) ? string.Join(",", c) : "";
+        : res.Content.Headers.TryGetValues(name, out var c) ? string.Join(",", c)
+        : "";
 
     [Theory]
     [InlineData("/privacy")]
@@ -90,7 +90,10 @@ public class HeadersAndPreviewsTests
 
         Assert.Contains("<meta property=\"og:title\" content=\"ManOfSteel\"", html);
         Assert.Contains("<meta property=\"og:description\" content=\"Power 1.03B · Kingdom 1241 · [ULU]\"", html);
-        Assert.Contains("<meta property=\"og:image\" content=\"https://got-global-avatar.akamaized.net/avatar/2026/06/13/2OkABj_1781330412.png\"", html);
+        Assert.Contains(
+            "<meta property=\"og:image\" content=\"https://got-global-avatar.akamaized.net/avatar/2026/06/13/2OkABj_1781330412.png\"",
+            html
+        );
     }
 
     [Fact]

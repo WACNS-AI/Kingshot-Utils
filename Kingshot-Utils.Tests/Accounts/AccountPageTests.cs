@@ -53,7 +53,15 @@ public class AccountPageTests
         var ok = await UserSession.SignedInAsync(f, Id("Google", "g1", avatar: "https://lh3.example.com/a.png"));
         Assert.Contains("src=\"https://lh3.example.com/a.png\"", await (await ok.GetAsync("/account")).Content.ReadAsStringAsync());
 
-        foreach (var (key, bad) in new[] { ("g2", "http://insecure.example/a.png"), ("g3", "javascript:alert(1)"), ("g4", "//proto-relative.example/a.png"), ("g5", "data:image/png;base64,AAAA") })
+        foreach (
+            var (key, bad) in new[]
+            {
+                ("g2", "http://insecure.example/a.png"),
+                ("g3", "javascript:alert(1)"),
+                ("g4", "//proto-relative.example/a.png"),
+                ("g5", "data:image/png;base64,AAAA"),
+            }
+        )
         {
             var s = await UserSession.SignedInAsync(f, Id("Google", key, avatar: bad));
             var html = await (await s.GetAsync("/account")).Content.ReadAsStringAsync();

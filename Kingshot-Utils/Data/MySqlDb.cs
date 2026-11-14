@@ -16,9 +16,8 @@ public sealed class MySqlDb : IMySqlDb
         DefaultTypeMap.MatchNamesWithUnderscores = true;
     }
 
-    public MySqlDb(DbOptions options) : this(options, IsDeadlockOrLockWait)
-    {
-    }
+    public MySqlDb(DbOptions options)
+        : this(options, IsDeadlockOrLockWait) { }
 
     // Seam for tests: lets them simulate transient failures without crafting a MySqlException.
     internal MySqlDb(DbOptions options, Func<Exception, bool> isTransient)
@@ -33,27 +32,41 @@ public sealed class MySqlDb : IMySqlDb
     public async Task<int> ExecuteAsync(string sql, object? param = null, CancellationToken ct = default)
     {
         var affected = 0;
-        await InTransactionAsync(async (conn, tx) =>
-            affected = await conn.ExecuteAsync(new CommandDefinition(sql, param, tx, cancellationToken: ct)), ct);
+        await InTransactionAsync(
+            async (conn, tx) => affected = await conn.ExecuteAsync(new CommandDefinition(sql, param, tx, cancellationToken: ct)),
+            ct
+        );
         return affected;
     }
 
     public async Task<T?> ExecuteScalarAsync<T>(string sql, object? param = null, CancellationToken ct = default)
     {
         T? result = default;
-        await InTransactionAsync(async (conn, tx) =>
-            result = await conn.ExecuteScalarAsync<T>(new CommandDefinition(sql, param, tx, cancellationToken: ct)), ct);
+        await InTransactionAsync(
+            async (conn, tx) => result = await conn.ExecuteScalarAsync<T>(new CommandDefinition(sql, param, tx, cancellationToken: ct)),
+            ct
+        );
         return result;
     }
 
-    public async Task<IReadOnlyList<T>> QueryAsync<T>(string sql, object? param = null, bool readOnly = false, CancellationToken ct = default)
+    public async Task<IReadOnlyList<T>> QueryAsync<T>(
+        string sql,
+        object? param = null,
+        bool readOnly = false,
+        CancellationToken ct = default
+    )
     {
         await using var conn = await OpenAsync(readOnly, ct);
         var rows = await conn.QueryAsync<T>(new CommandDefinition(sql, param, cancellationToken: ct));
         return rows.AsList();
     }
 
-    public async Task<T?> QuerySingleOrDefaultAsync<T>(string sql, object? param = null, bool readOnly = false, CancellationToken ct = default)
+    public async Task<T?> QuerySingleOrDefaultAsync<T>(
+        string sql,
+        object? param = null,
+        bool readOnly = false,
+        CancellationToken ct = default
+    )
     {
         await using var conn = await OpenAsync(readOnly, ct);
         return await conn.QuerySingleOrDefaultAsync<T>(new CommandDefinition(sql, param, cancellationToken: ct));

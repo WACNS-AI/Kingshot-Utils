@@ -22,7 +22,8 @@ public class ApiKeyStoreTests
         var store = f.Services.GetRequiredService<ApiKeyStore>();
         var id = await store.AddAsync("main", Secret);
 
-        var raw = await f.Services.GetRequiredService<IMySqlDb>()
+        var raw = await f
+            .Services.GetRequiredService<IMySqlDb>()
             .ExecuteScalarAsync<string>("SELECT encrypted_key FROM api_keys WHERE id = @id", new { id });
         Assert.NotNull(raw);
         Assert.DoesNotContain(Secret, raw);
@@ -67,7 +68,8 @@ public class ApiKeyStoreTests
         using var f = EmptyConfigFactory();
         var store = f.Services.GetRequiredService<ApiKeyStore>();
         var id = await store.AddAsync("main", Secret);
-        await f.Services.GetRequiredService<IMySqlDb>()
+        await f
+            .Services.GetRequiredService<IMySqlDb>()
             .ExecuteAsync("UPDATE api_keys SET encrypted_key = 'garbage' WHERE id = @id", new { id });
 
         Assert.Empty(await store.ListUsableAsync());
@@ -84,9 +86,12 @@ public class ApiKeyStoreTests
         using var first = EmptyConfigFactory();
         await first.Services.GetRequiredService<ApiKeyStore>().AddAsync("main", Secret);
 
-        using (var second = new SiteFactory().WithConfig("MightPulse:ApiKey", "")
-                   .WithConfig("ConnectionStrings:Default", first.DefaultConnectionString)
-                   .WithConfig("Secrets:MasterKey", otherKey))
+        using (
+            var second = new SiteFactory()
+                .WithConfig("MightPulse:ApiKey", "")
+                .WithConfig("ConnectionStrings:Default", first.DefaultConnectionString)
+                .WithConfig("Secrets:MasterKey", otherKey)
+        )
         {
             var store = second.Services.GetRequiredService<ApiKeyStore>();
             Assert.Empty(await store.ListUsableAsync());

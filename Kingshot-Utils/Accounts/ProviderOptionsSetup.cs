@@ -10,10 +10,10 @@ namespace Kingshot_Utils.Accounts;
 /// Fills each provider handler's client ID and secret from <see cref="AuthProviderStore"/> and drops the handler's cached options
 /// whenever the store changes, so a saved credential applies on the next request without a restart.
 /// </summary>
-public sealed class ProviderOptionsSetup :
-    IPostConfigureOptions<GoogleOptions>,
-    IPostConfigureOptions<DiscordAuthenticationOptions>,
-    IPostConfigureOptions<FacebookOptions>
+public sealed class ProviderOptionsSetup
+    : IPostConfigureOptions<GoogleOptions>,
+        IPostConfigureOptions<DiscordAuthenticationOptions>,
+        IPostConfigureOptions<FacebookOptions>
 {
     /// <summary>Stands in until real credentials are saved so options validation passes; disabled providers are refused elsewhere.</summary>
     public const string Placeholder = "not-configured";
@@ -24,16 +24,23 @@ public sealed class ProviderOptionsSetup :
         AuthProviderStore store,
         IOptionsMonitorCache<GoogleOptions> google,
         IOptionsMonitorCache<DiscordAuthenticationOptions> discord,
-        IOptionsMonitorCache<FacebookOptions> facebook)
+        IOptionsMonitorCache<FacebookOptions> facebook
+    )
     {
         _store = store;
         store.Changed += provider =>
         {
             switch (provider)
             {
-                case AuthProviders.Google: google.TryRemove(AuthProviders.Google); break;
-                case AuthProviders.Discord: discord.TryRemove(AuthProviders.Discord); break;
-                case AuthProviders.Facebook: facebook.TryRemove(AuthProviders.Facebook); break;
+                case AuthProviders.Google:
+                    google.TryRemove(AuthProviders.Google);
+                    break;
+                case AuthProviders.Discord:
+                    discord.TryRemove(AuthProviders.Discord);
+                    break;
+                case AuthProviders.Facebook:
+                    facebook.TryRemove(AuthProviders.Facebook);
+                    break;
             }
         };
     }
@@ -46,7 +53,8 @@ public sealed class ProviderOptionsSetup :
 
     private void Fill(string? name, string provider, OAuthOptions options)
     {
-        if (name != provider) return;
+        if (name != provider)
+            return;
         var creds = _store.GetCredentials(provider);
         options.ClientId = creds?.ClientId ?? Placeholder;
         options.ClientSecret = creds?.Secret ?? Placeholder;

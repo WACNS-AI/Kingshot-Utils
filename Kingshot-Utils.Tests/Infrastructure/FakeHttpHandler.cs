@@ -31,7 +31,8 @@ public sealed class FakeHttpHandler : HttpMessageHandler
     protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
         Requests.Add(request);
-        if (_queue.Count == 0) throw new InvalidOperationException("No queued response for " + request.RequestUri);
+        if (_queue.Count == 0)
+            throw new InvalidOperationException("No queued response for " + request.RequestUri);
         return Task.FromResult(_queue.Dequeue()(request));
     }
 }

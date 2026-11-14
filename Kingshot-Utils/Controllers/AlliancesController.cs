@@ -11,7 +11,8 @@ namespace Kingshot_Utils.Controllers;
 
 [Route("alliances")]
 [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
-public sealed class AlliancesController(AllianceService alliances, IAccessService access, SearchIndex search, ISiteSettingsService settings) : Controller
+public sealed class AlliancesController(AllianceService alliances, IAccessService access, SearchIndex search, ISiteSettingsService settings)
+    : Controller
 {
     [HttpGet(""), RequireFeature("alliance.lookup")]
     public IActionResult Index() => View(new AlliancesIndexVm());
@@ -20,14 +21,23 @@ public sealed class AlliancesController(AllianceService alliances, IAccessServic
     public IActionResult Lookup(string? kid, string? tag) =>
         IdParsing.TryParseKingdomId(kid, out var kingdom) && IdParsing.TryParseAllianceTag(tag, out var parsedTag)
             ? RedirectToAction(nameof(Details), new { kid = kingdom, tag = parsedTag })
-            : View(nameof(Index), new AlliancesIndexVm { Kid = kid, Tag = tag, LookupInvalid = true });
+            : View(
+                nameof(Index),
+                new AlliancesIndexVm
+                {
+                    Kid = kid,
+                    Tag = tag,
+                    LookupInvalid = true,
+                }
+            );
 
     [HttpGet("search"), RequireFeature("alliance.lookup")]
     public async Task<IActionResult> Search(string? q, CancellationToken ct)
     {
         var s = await settings.GetAsync(ct);
         var text = (q ?? "").Trim();
-        if (text.Length > 100) text = text[..100];
+        if (text.Length > 100)
+            text = text[..100];
         // A tag can be a single character, so the minimum applies to names only when the text is longer than a tag.
         var tooShort = text.Length == 0;
         IReadOnlyList<AllianceHit> hits = tooShort ? [] : await search.SearchAlliancesAsync(text, s.SearchMaxResults, ct);
@@ -39,7 +49,15 @@ public sealed class AlliancesController(AllianceService alliances, IAccessServic
     {
         if (!TryParseSide(a, out var sideA) || !TryParseSide(b, out var sideB))
         {
-            return View(nameof(Index), new AlliancesIndexVm { CompareA = a, CompareB = b, CompareInvalid = true });
+            return View(
+                nameof(Index),
+                new AlliancesIndexVm
+                {
+                    CompareA = a,
+                    CompareB = b,
+                    CompareInvalid = true,
+                }
+            );
         }
 
         var page = await alliances.CompareAsync(sideA, sideB, ct);
@@ -49,11 +67,20 @@ public sealed class AlliancesController(AllianceService alliances, IAccessServic
     [HttpGet("{kid:int}/{tag}"), RequireFeature("alliance.lookup")]
     public async Task<IActionResult> Details(int kid, string tag, CancellationToken ct)
     {
-        if (!IdParsing.TryParseKingdomId(kid.ToString(System.Globalization.CultureInfo.InvariantCulture), out var kingdom) ||
-            !IdParsing.TryParseAllianceTag(tag, out var parsedTag))
+        if (
+            !IdParsing.TryParseKingdomId(kid.ToString(System.Globalization.CultureInfo.InvariantCulture), out var kingdom)
+            || !IdParsing.TryParseAllianceTag(tag, out var parsedTag)
+        )
         {
-            return View(nameof(Index), new AlliancesIndexVm
-                { Kid = kid.ToString(System.Globalization.CultureInfo.InvariantCulture), Tag = tag, LookupInvalid = true });
+            return View(
+                nameof(Index),
+                new AlliancesIndexVm
+                {
+                    Kid = kid.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                    Tag = tag,
+                    LookupInvalid = true,
+                }
+            );
         }
 
         var page = await alliances.GetAsync(kingdom, parsedTag, ct);
@@ -70,8 +97,11 @@ public sealed class AlliancesController(AllianceService alliances, IAccessServic
     {
         side = default;
         var colon = input?.IndexOf(':') ?? -1;
-        if (colon < 0 || !IdParsing.TryParseKingdomId(input![..colon], out var kid) ||
-            !IdParsing.TryParseAllianceTag(input[(colon + 1)..], out var tag))
+        if (
+            colon < 0
+            || !IdParsing.TryParseKingdomId(input![..colon], out var kid)
+            || !IdParsing.TryParseAllianceTag(input[(colon + 1)..], out var tag)
+        )
         {
             return false;
         }

@@ -13,7 +13,8 @@ public class PublicPagesTests
     private static async Task<string> GetAsync(HttpClient client, string url, string? culture = null)
     {
         using var req = new HttpRequestMessage(HttpMethod.Get, url);
-        if (culture is not null) req.Headers.Add("Cookie", $".AspNetCore.Culture=c%3D{culture}%7Cuic%3D{culture}");
+        if (culture is not null)
+            req.Headers.Add("Cookie", $".AspNetCore.Culture=c%3D{culture}%7Cuic%3D{culture}");
         var res = await client.SendAsync(req);
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
         return await res.Content.ReadAsStringAsync();
@@ -91,7 +92,17 @@ public class PublicPagesTests
         using var f = NewFactory();
         var client = f.CreateClient();
         var privacy = await GetAsync(client, "/privacy");
-        foreach (var term in new[] { "display name", "profile picture", "email address", "your ID at that provider", "refresh history", "/privacy/delete-data" })
+        foreach (
+            var term in new[]
+            {
+                "display name",
+                "profile picture",
+                "email address",
+                "your ID at that provider",
+                "refresh history",
+                "/privacy/delete-data",
+            }
+        )
         {
             Assert.Contains(term, privacy);
         }
@@ -151,18 +162,39 @@ public class PublicPagesTests
         var supporter = (await plans.ListAsync())[1];
         var owner = await AdminSession.SignedInAsync(f);
 
-        var ok = await owner.PostFormAsync("/admin/plans", $"/admin/plans/{supporter.Id}/save", new()
-        {
-            ["name"] = "Patron", ["displayPrice"] = "$3 / month", ["minAge"] = "10", ["perHour"] = "200", ["rank"] = "10", ["enabled"] = "true",
-        });
+        var ok = await owner.PostFormAsync(
+            "/admin/plans",
+            $"/admin/plans/{supporter.Id}/save",
+            new()
+            {
+                ["name"] = "Patron",
+                ["displayPrice"] = "$3 / month",
+                ["minAge"] = "10",
+                ["perHour"] = "200",
+                ["rank"] = "10",
+                ["enabled"] = "true",
+            }
+        );
         Assert.Equal("/admin/plans?done=saved", ok.Headers.Location!.ToString());
         var saved = (await plans.ListAsync())[1];
-        Assert.Equal(("Patron", "$3 / month", 10, 200), (saved.Name, saved.DisplayPrice, saved.RefreshMinAgeMinutes, saved.RefreshesPerHour));
+        Assert.Equal(
+            ("Patron", "$3 / month", 10, 200),
+            (saved.Name, saved.DisplayPrice, saved.RefreshMinAgeMinutes, saved.RefreshesPerHour)
+        );
 
-        var bad = await owner.PostFormAsync("/admin/plans", $"/admin/plans/{supporter.Id}/save", new()
-        {
-            ["name"] = "Typed Name", ["displayPrice"] = "", ["minAge"] = "5000", ["perHour"] = "200", ["rank"] = "10", ["enabled"] = "true",
-        });
+        var bad = await owner.PostFormAsync(
+            "/admin/plans",
+            $"/admin/plans/{supporter.Id}/save",
+            new()
+            {
+                ["name"] = "Typed Name",
+                ["displayPrice"] = "",
+                ["minAge"] = "5000",
+                ["perHour"] = "200",
+                ["rank"] = "10",
+                ["enabled"] = "true",
+            }
+        );
         var html = await bad.Content.ReadAsStringAsync();
         Assert.Equal(HttpStatusCode.OK, bad.StatusCode);
         Assert.Contains("data-admin-error=\"MinAge\"", html);
@@ -177,17 +209,34 @@ public class PublicPagesTests
         var plans = f.Services.GetRequiredService<PlanService>();
         var owner = await AdminSession.SignedInAsync(f);
 
-        var add = await owner.PostFormAsync("/admin/plans", "/admin/plans/add", new()
-        {
-            ["key"] = "gold", ["name"] = "Gold", ["displayPrice"] = "$5", ["minAge"] = "1", ["perHour"] = "500", ["rank"] = "20", ["enabled"] = "true", ["isDefault"] = "true",
-        });
+        var add = await owner.PostFormAsync(
+            "/admin/plans",
+            "/admin/plans/add",
+            new()
+            {
+                ["key"] = "gold",
+                ["name"] = "Gold",
+                ["displayPrice"] = "$5",
+                ["minAge"] = "1",
+                ["perHour"] = "500",
+                ["rank"] = "20",
+                ["enabled"] = "true",
+                ["isDefault"] = "true",
+            }
+        );
         Assert.Equal("/admin/plans?done=added", add.Headers.Location!.ToString());
         Assert.Equal(["gold"], (await plans.ListAsync()).Where(p => p.IsDefault).Select(p => p.Key));
 
         var free = (await plans.ListAsync()).Single(p => p.Key == "free");
-        Assert.Equal("/admin/plans?done=deleted", (await owner.PostFormAsync("/admin/plans", $"/admin/plans/{free.Id}/delete", new())).Headers.Location!.ToString());
+        Assert.Equal(
+            "/admin/plans?done=deleted",
+            (await owner.PostFormAsync("/admin/plans", $"/admin/plans/{free.Id}/delete", new())).Headers.Location!.ToString()
+        );
         var gold = (await plans.ListAsync()).Single(p => p.Key == "gold");
-        Assert.Equal("/admin/plans?error=InUse", (await owner.PostFormAsync("/admin/plans", $"/admin/plans/{gold.Id}/delete", new())).Headers.Location!.ToString());
+        Assert.Equal(
+            "/admin/plans?error=InUse",
+            (await owner.PostFormAsync("/admin/plans", $"/admin/plans/{gold.Id}/delete", new())).Headers.Location!.ToString()
+        );
         Assert.Equal("gold", (await plans.DefaultAsync()).Key);
     }
 }

@@ -33,7 +33,10 @@ public sealed class EventsController(EventsService events, SafeSiteSettings sett
     [HttpGet("{kid:int}")]
     public async Task<IActionResult> Details(int kid, CancellationToken ct)
     {
-        if (IdParsing.TryParseKingdomId(kid.ToString(CultureInfo.InvariantCulture), out _) && await browse.BlockedAsync(kid, ct) is { } gate) return this.GatePage(gate);
+        if (
+            IdParsing.TryParseKingdomId(kid.ToString(CultureInfo.InvariantCulture), out _) && await browse.BlockedAsync(kid, ct) is { } gate
+        )
+            return this.GatePage(gate);
 
         var valid = IdParsing.TryParseKingdomId(kid.ToString(CultureInfo.InvariantCulture), out _);
         var page = valid ? await events.GetAsync(kid, ct) : PageResult.Invalid<EventsVm>();

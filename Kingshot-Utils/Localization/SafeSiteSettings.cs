@@ -55,11 +55,7 @@ public static class SiteCultures
     /// <summary>The valid, distinct enabled cultures, never empty (falls back to English).</summary>
     public static IReadOnlyList<CultureInfo> Enabled(SiteSettings s)
     {
-        var cultures = s.EnabledCultures
-            .Select(TryParse)
-            .OfType<CultureInfo>()
-            .DistinctBy(c => c.Name)
-            .ToList();
+        var cultures = s.EnabledCultures.Select(TryParse).OfType<CultureInfo>().DistinctBy(c => c.Name).ToList();
         if (cultures.Count == 0)
         {
             cultures.Add(TryParse("en")!);
@@ -70,7 +66,5 @@ public static class SiteCultures
 
     /// <summary>The default culture if it is valid and enabled, otherwise the first enabled culture.</summary>
     public static CultureInfo Default(SiteSettings s, IReadOnlyList<CultureInfo> enabled) =>
-        TryParse(s.DefaultCulture) is { } d && enabled.FirstOrDefault(c => c.Name == d.Name) is { } match
-            ? match
-            : enabled[0];
+        TryParse(s.DefaultCulture) is { } d && enabled.FirstOrDefault(c => c.Name == d.Name) is { } match ? match : enabled[0];
 }

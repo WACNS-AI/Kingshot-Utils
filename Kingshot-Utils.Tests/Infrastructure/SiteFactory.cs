@@ -21,19 +21,17 @@ public sealed class SiteFactory : WebApplicationFactory<Program>
 
     public SiteFactory()
     {
-        var config = new ConfigurationBuilder()
-            .AddUserSecrets<SiteFactory>(optional: true)
-            .AddEnvironmentVariables()
-            .Build();
+        var config = new ConfigurationBuilder().AddUserSecrets<SiteFactory>(optional: true).AddEnvironmentVariables().Build();
 
         var server = config["ConnectionStrings:TestServer"];
         if (string.IsNullOrWhiteSpace(server))
         {
             throw new InvalidOperationException(
-                "ConnectionStrings:TestServer is not configured, so DB-backed tests cannot run. Set it to a server-level " +
-                "connection string (no Database=) whose user can CREATE/DROP DATABASE, e.g. " +
-                "dotnet user-secrets set \"ConnectionStrings:TestServer\" \"Server=localhost;Port=3306;User ID=...;Password=...\" " +
-                "--project Kingshot-Utils.Tests, or set the environment variable ConnectionStrings__TestServer.");
+                "ConnectionStrings:TestServer is not configured, so DB-backed tests cannot run. Set it to a server-level "
+                    + "connection string (no Database=) whose user can CREATE/DROP DATABASE, e.g. "
+                    + "dotnet user-secrets set \"ConnectionStrings:TestServer\" \"Server=localhost;Port=3306;User ID=...;Password=...\" "
+                    + "--project Kingshot-Utils.Tests, or set the environment variable ConnectionStrings__TestServer."
+            );
         }
 
         _serverConnectionString = server;
@@ -76,7 +74,8 @@ public sealed class SiteFactory : WebApplicationFactory<Program>
             ["Admin:InitialPassword"] = "owner-pass",
             ["Secrets:MasterKey"] = TestMasterKey,
         };
-        foreach (var (key, value) in _extraConfig) config[key] = value; // WithConfig overrides the defaults
+        foreach (var (key, value) in _extraConfig)
+            config[key] = value; // WithConfig overrides the defaults
         builder.ConfigureAppConfiguration((_, cfg) => cfg.AddInMemoryCollection(config));
         builder.ConfigureTestServices(services => _configureTestServices?.Invoke(services));
     }
@@ -90,8 +89,9 @@ public sealed class SiteFactory : WebApplicationFactory<Program>
         {
             host.Dispose();
             throw new InvalidOperationException(
-                $"SiteFactory refused to run: the app is connected to database '{actual ?? "(none)"}', not a 'kingshot_test_*' database. " +
-                "Tests must never touch a real database.");
+                $"SiteFactory refused to run: the app is connected to database '{actual ?? "(none)"}', not a 'kingshot_test_*' database. "
+                    + "Tests must never touch a real database."
+            );
         }
 
         return host;

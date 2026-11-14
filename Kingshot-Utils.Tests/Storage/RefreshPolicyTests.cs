@@ -8,9 +8,14 @@ public class RefreshPolicyTests
     private static readonly PlanLimits Free = new(30, 20);
     private static readonly PlanLimits Supporter = new(5, 100);
 
-    private static RefreshDecision Decide(DateTimeOffset? dataTime, PlanLimits limits, int inLastHour = 0, bool owner = false,
-        bool featureAllowed = true, bool keyAvailable = true) =>
-        RefreshPolicy.Decide(Now, dataTime, limits, inLastHour, owner, featureAllowed, keyAvailable);
+    private static RefreshDecision Decide(
+        DateTimeOffset? dataTime,
+        PlanLimits limits,
+        int inLastHour = 0,
+        bool owner = false,
+        bool featureAllowed = true,
+        bool keyAvailable = true
+    ) => RefreshPolicy.Decide(Now, dataTime, limits, inLastHour, owner, featureAllowed, keyAvailable);
 
     [Fact]
     public void Free_plan_with_ten_minute_old_data_must_wait_twenty_minutes()

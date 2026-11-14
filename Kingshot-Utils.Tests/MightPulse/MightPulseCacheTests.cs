@@ -27,7 +27,7 @@ public class MightPulseCacheTests
         var cache = new MightPulseCache(_time);
         cache.Set("a", R("a"));
         _time.Advance(MightPulseCache.StaleRetention - TimeSpan.FromMinutes(5));
-        cache.Set("b", R("b"));                 // sweeps; "a" is still within retention
+        cache.Set("b", R("b")); // sweeps; "a" is still within retention
         Assert.Equal(2, cache.Count);
 
         _time.Advance(TimeSpan.FromMinutes(6)); // "a" is now past retention, but the last sweep was 6 min ago

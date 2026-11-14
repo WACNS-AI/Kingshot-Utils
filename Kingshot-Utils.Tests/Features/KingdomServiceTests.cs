@@ -9,10 +9,10 @@ namespace Kingshot_Utils.Tests.Features;
 
 public class KingdomServiceTests
 {
-    private static KingdomService Make(FakeMightPulseClient fake) =>
-        new(fake, Options.Create(new MightPulseOptions()));
+    private static KingdomService Make(FakeMightPulseClient fake) => new(fake, Options.Create(new MightPulseOptions()));
 
     private static KingdomDetailDto Detail() => TestFixtures.Load<KingdomDetailDto>("kingdom_boards.json");
+
     private static RanksDto Personal() => TestFixtures.Load<RanksDto>("ranks_personal_power.json");
 
     [Fact]
@@ -40,8 +40,7 @@ public class KingdomServiceTests
     [InlineData(null)]
     [InlineData(0L)]
     [InlineData(-5L)]
-    public void Concentration_is_null_without_a_usable_total(long? total) =>
-        Assert.Null(PowerConcentration.Compute(total, [10, 20]));
+    public void Concentration_is_null_without_a_usable_total(long? total) => Assert.Null(PowerConcentration.Compute(total, [10, 20]));
 
     [Fact]
     public void Concentration_is_null_without_scores()

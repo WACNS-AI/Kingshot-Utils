@@ -6,17 +6,9 @@ using Kingshot_Utils.MightPulse.Keys;
 namespace Kingshot_Utils.Features.Admin;
 
 /// <summary>What the owner's Status tab shows. Keys appear only as label and last four characters.</summary>
-public sealed record AdminStatus(
-    UsageDto? Usage,
-    IReadOnlyList<ApiKeyHealth> Keys,
-    bool DbReachable,
-    long? DbSizeBytes);
+public sealed record AdminStatus(UsageDto? Usage, IReadOnlyList<ApiKeyHealth> Keys, bool DbReachable, long? DbSizeBytes);
 
-public sealed class AdminStatusService(
-    IMightPulseClient client,
-    ApiKeyPool pool,
-    IMySqlDb db,
-    ILogger<AdminStatusService> logger)
+public sealed class AdminStatusService(IMightPulseClient client, ApiKeyPool pool, IMySqlDb db, ILogger<AdminStatusService> logger)
 {
     public async Task<AdminStatus> GetAsync(CancellationToken ct = default)
     {
@@ -38,7 +30,8 @@ public sealed class AdminStatusService(
         {
             size = await db.QuerySingleOrDefaultAsync<long?>(
                 "SELECT CAST(COALESCE(SUM(data_length + index_length), 0) AS SIGNED) FROM information_schema.tables WHERE table_schema = DATABASE()",
-                ct: ct);
+                ct: ct
+            );
             reachable = true;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
@@ -47,10 +40,6 @@ public sealed class AdminStatusService(
         }
 
         await pool.EnsureLoadedAsync(ct);
-        return new AdminStatus(
-            Usage: usage,
-            Keys: pool.Snapshot(),
-            DbReachable: reachable,
-            DbSizeBytes: size);
+        return new AdminStatus(Usage: usage, Keys: pool.Snapshot(), DbReachable: reachable, DbSizeBytes: size);
     }
 }

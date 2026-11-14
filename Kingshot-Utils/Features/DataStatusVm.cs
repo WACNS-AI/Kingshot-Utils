@@ -8,4 +8,10 @@ namespace Kingshot_Utils.Features;
 /// refresh control for <paramref name="ResourceKey"/>. <paramref name="Refresh"/> is normally left null: the partial then asks
 /// <see cref="RefreshService"/> for the viewer's decision. No <paramref name="ResourceKey"/> means no refresh control.
 /// </summary>
-public sealed record DataStatusVm(bool IsStale, DateTimeOffset? DataTime, string? ResourceKey, RefreshDecision? Refresh, int? AgeSeconds = null);
+public sealed record DataStatusVm(
+    bool IsStale,
+    DateTimeOffset? DataTime,
+    string? ResourceKey,
+    RefreshDecision? Refresh,
+    int? AgeSeconds = null
+);

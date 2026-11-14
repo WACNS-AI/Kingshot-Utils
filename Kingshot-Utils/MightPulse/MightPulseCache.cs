@@ -43,8 +43,10 @@ public sealed class MightPulseCache
     private void Maintain(DateTimeOffset now)
     {
         var sweepDue = now - _lastSweep >= SweepInterval;
-        if (!sweepDue && _entries.Count <= _maxEntries) return;
-        if (!Monitor.TryEnter(_maintenance)) return; // another thread is already doing it
+        if (!sweepDue && _entries.Count <= _maxEntries)
+            return;
+        if (!Monitor.TryEnter(_maintenance))
+            return; // another thread is already doing it
         try
         {
             if (now - _lastSweep >= SweepInterval)
@@ -52,7 +54,8 @@ public sealed class MightPulseCache
                 _lastSweep = now;
                 foreach (var kv in _entries)
                 {
-                    if (now - kv.Value.StoredAt > StaleRetention) _entries.TryRemove(kv);
+                    if (now - kv.Value.StoredAt > StaleRetention)
+                        _entries.TryRemove(kv);
                 }
             }
 
@@ -76,7 +79,8 @@ public sealed class MightPulseCache
     /// <summary>The stored result and its age, or null when nothing (or only an expired copy) is stored.</summary>
     public (MightPulseResult<T> Result, TimeSpan Age)? Get<T>(string key)
     {
-        if (!_entries.TryGetValue(key, out var e) || e.Value is not MightPulseResult<T> r) return null;
+        if (!_entries.TryGetValue(key, out var e) || e.Value is not MightPulseResult<T> r)
+            return null;
         var age = _time.GetUtcNow() - e.StoredAt;
         if (age > StaleRetention)
         {

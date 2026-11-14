@@ -15,7 +15,8 @@ public static class SecurityHeaders
     public static string ContentSecurityPolicy(bool development)
     {
         const string local = " http://localhost:* https://localhost:*";
-        return string.Join("; ",
+        return string.Join(
+            "; ",
             "default-src 'self'",
             "script-src 'self'" + (development ? local : ""),
             "style-src 'self' 'unsafe-inline'",
@@ -24,25 +25,28 @@ public static class SecurityHeaders
             "connect-src 'self'" + (development ? local + " ws://localhost:* wss://localhost:*" : ""),
             "object-src 'none'",
             "base-uri 'self'",
-            "frame-ancestors 'none'");
+            "frame-ancestors 'none'"
+        );
     }
 
     public static IApplicationBuilder UseSecurityHeaders(this IApplicationBuilder app, bool development)
     {
         var csp = ContentSecurityPolicy(development);
-        return app.Use((context, next) =>
-        {
-            context.Response.OnStarting(() =>
+        return app.Use(
+            (context, next) =>
             {
-                var h = context.Response.Headers;
-                h["X-Content-Type-Options"] = "nosniff";
-                h["X-Frame-Options"] = "DENY";
-                h["Referrer-Policy"] = "strict-origin-when-cross-origin";
-                h["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=(), usb=()";
-                h["Content-Security-Policy"] = csp;
-                return Task.CompletedTask;
-            });
-            return next(context);
-        });
+                context.Response.OnStarting(() =>
+                {
+                    var h = context.Response.Headers;
+                    h["X-Content-Type-Options"] = "nosniff";
+                    h["X-Frame-Options"] = "DENY";
+                    h["Referrer-Policy"] = "strict-origin-when-cross-origin";
+                    h["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=(), usb=()";
+                    h["Content-Security-Policy"] = csp;
+                    return Task.CompletedTask;
+                });
+                return next(context);
+            }
+        );
     }
 }

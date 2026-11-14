@@ -18,7 +18,8 @@ public sealed record AllianceSummaryVm(
     long? Kills,
     int? MemberCount,
     int ColourIndex,
-    long? PowerGain7d = null)
+    long? PowerGain7d = null
+)
 {
     /// <summary>The game's member limit for an alliance; the members bar is drawn against it.</summary>
     public const int MemberCap = 100;
@@ -41,7 +42,8 @@ public sealed record HomeVm(
     PageResult<AllianceSummaryVm>? Alliance,
     PageResult<KingdomSummaryVm>? Kingdom,
     PageResult<KvkVm>? Kvk,
-    PageResult<IReadOnlyList<EventItemVm>>? Events)
+    PageResult<IReadOnlyList<EventItemVm>>? Events
+)
 {
     public static HomeVm NotConfigured { get; } = new(false, null, null, null, null, null, null);
 
@@ -57,13 +59,16 @@ public sealed record HomeVm(
         get
         {
             var pending = new int?[]
-                {
-                    Pending(Alliance), Pending(Kingdom), Pending(Events),
-                    Kvk is { } k && (k.Status == MightPulseStatus.Pending || k.Model is { ScoresPending: true }) ? k.RetryAfterSeconds : null,
-                }
+            {
+                Pending(Alliance),
+                Pending(Kingdom),
+                Pending(Events),
+                Kvk is { } k && (k.Status == MightPulseStatus.Pending || k.Model is { ScoresPending: true }) ? k.RetryAfterSeconds : null,
+            }
                 .Where(s => s is not null)
                 .ToList();
-            if (pending.Count > 0) return pending.Min();
+            if (pending.Count > 0)
+                return pending.Min();
             return KvkRefresh.Seconds(Kvk);
         }
     }
@@ -78,20 +83,29 @@ public static class UpcomingEvents
 
     /// <summary>Events starting at or after <paramref name="now"/>, soonest first, at most <paramref name="take"/>. Events without a start time are skipped.</summary>
     public static IReadOnlyList<EventItemVm> Select(EventsVm events, DateTimeOffset now, int take = Take) =>
-        events.Categories
-            .SelectMany(c => c.Events.Select(e => (Category: c.Name, Event: e)))
+        events
+            .Categories.SelectMany(c => c.Events.Select(e => (Category: c.Name, Event: e)))
             .Select(x => (x.Category, x.Event, Begin: Parse(x.Event.BeginIso)))
             .Where(x => x.Begin is { } b && b >= now)
             .OrderBy(x => x.Begin)
             .ThenBy(x => x.Event.Name, StringComparer.Ordinal)
             .DistinctBy(x => (x.Event.Name, x.Begin))
             .Take(take)
-            .Select(x => new EventItemVm(x.Event.Name, string.IsNullOrWhiteSpace(x.Category) ? null : x.Category,
-                x.Event.BeginIso!, x.Event.EndIso))
+            .Select(x => new EventItemVm(
+                x.Event.Name,
+                string.IsNullOrWhiteSpace(x.Category) ? null : x.Category,
+                x.Event.BeginIso!,
+                x.Event.EndIso
+            ))
             .ToList();
 
     internal static DateTimeOffset? Parse(string? iso) =>
-        DateTimeOffset.TryParse(iso, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var t)
+        DateTimeOffset.TryParse(
+            iso,
+            CultureInfo.InvariantCulture,
+            DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal,
+            out var t
+        )
             ? t
             : null;
 }

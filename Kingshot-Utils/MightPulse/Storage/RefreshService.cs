@@ -23,7 +23,8 @@ public sealed class RefreshService(
     TimeProvider time,
     IHttpContextAccessor http,
     Kingshot_Utils.Access.IAccessService access,
-    ILogger<RefreshService>? logger = null)
+    ILogger<RefreshService>? logger = null
+)
 {
     /// <summary>The access feature that lets a visitor refresh data. Gated by the feature access panel.</summary>
     public const string Feature = "data.refresh";
@@ -44,7 +45,8 @@ public sealed class RefreshService(
 
     private static SemaphoreSlim[] NewStripes() => Enumerable.Range(0, 64).Select(_ => new SemaphoreSlim(1, 1)).ToArray();
 
-    private static SemaphoreSlim Stripe(SemaphoreSlim[] stripes, string key) => stripes[(uint)StringComparer.Ordinal.GetHashCode(key) % (uint)stripes.Length];
+    private static SemaphoreSlim Stripe(SemaphoreSlim[] stripes, string key) =>
+        stripes[(uint)StringComparer.Ordinal.GetHashCode(key) % (uint)stripes.Length];
 
     private PlanLimits? _limits;
     private int? _inLastHour;
@@ -52,13 +54,19 @@ public sealed class RefreshService(
     private bool? _featureAllowed;
 
     /// <summary>The decision for the refresh button of a block showing <paramref name="resourceKey"/> whose data is from <paramref name="dataTime"/>.</summary>
-    public async Task<RefreshDecision> EvaluateAsync(string resourceKey, DateTimeOffset? dataTime, CancellationToken ct = default, bool adminOverride = false)
+    public async Task<RefreshDecision> EvaluateAsync(
+        string resourceKey,
+        DateTimeOffset? dataTime,
+        CancellationToken ct = default,
+        bool adminOverride = false
+    )
     {
         var limits = _limits ??= await LimitsAsync(ct);
         var count = _inLastHour ??= await CountLastHourAsync(ct);
         var key = _keyAvailable ??= await KeyAvailableAsync(ct);
         // The admin panel (owner only) skips the feature gate, wait and cap; it still needs an API key.
-        if (adminOverride && visitor.IsOwner) return RefreshPolicy.Decide(time.GetUtcNow(), dataTime, limits, count, true, true, key);
+        if (adminOverride && visitor.IsOwner)
+            return RefreshPolicy.Decide(time.GetUtcNow(), dataTime, limits, count, true, true, key);
         var allowed = _featureAllowed ??= await access.CanAsync(Feature, ct);
         return RefreshPolicy.Decide(time.GetUtcNow(), dataTime, limits, count, visitor.IsOwner && allowed, allowed, key); // the owner passes everything except a feature that is switched off
     }
@@ -89,7 +97,11 @@ public sealed class RefreshService(
     /// <see cref="RefreshBlock.NoApiKeyAvailable"/>; a Pending or NotFound answer is allowed but neutral and spends no allowance.
     /// The stored copy is kept in every non-Ok case.
     /// </summary>
-    public async Task<RefreshResult> RefreshWithOutcomeAsync(MightPulseResource r, CancellationToken ct = default, bool adminOverride = false)
+    public async Task<RefreshResult> RefreshWithOutcomeAsync(
+        MightPulseResource r,
+        CancellationToken ct = default,
+        bool adminOverride = false
+    )
     {
         var resourceGate = Stripe(ResourceStripes, r.Key);
         await resourceGate.WaitAsync(ct);
@@ -113,13 +125,16 @@ public sealed class RefreshService(
                 }
                 else
                 {
-                    await InsertAsync(r.Key, decision.Reason switch
-                    {
-                        RefreshBlock.TooSoon => "toosoon",
-                        RefreshBlock.HourlyCapReached => "cap",
-                        RefreshBlock.NoApiKeyAvailable => "nokey",
-                        _ => "denied",
-                    });
+                    await InsertAsync(
+                        r.Key,
+                        decision.Reason switch
+                        {
+                            RefreshBlock.TooSoon => "toosoon",
+                            RefreshBlock.HourlyCapReached => "cap",
+                            RefreshBlock.NoApiKeyAvailable => "nokey",
+                            _ => "denied",
+                        }
+                    );
                 }
             }
             finally
@@ -127,7 +142,8 @@ public sealed class RefreshService(
                 visitorGate.Release();
             }
 
-            if (!decision.Allowed) return new RefreshResult(decision, "blocked");
+            if (!decision.Allowed)
+                return new RefreshResult(decision, "blocked");
 
             var outcome = Failed; // what a cancelled or crashed call counts as
             try
@@ -166,7 +182,10 @@ public sealed class RefreshService(
         }
     }
 
-    private string VisitorKey() => visitor.UserId is { } uid ? "u:" + uid : visitor.IsOwner ? "owner" : "ip:" + ClientIp();
+    private string VisitorKey() =>
+        visitor.UserId is { } uid ? "u:" + uid
+        : visitor.IsOwner ? "owner"
+        : "ip:" + ClientIp();
 
     private async Task<PlanLimits> LimitsAsync(CancellationToken ct)
     {
@@ -180,10 +199,14 @@ public sealed class RefreshService(
         return visitor.UserId is { } uid
             ? await db.ExecuteScalarAsync<int>(
                 $"SELECT COUNT(*) FROM refresh_log WHERE user_id = @uid AND is_owner = 0 AND requested_utc > @since AND outcome IN {CountedOutcomesSql}",
-                new { uid, since }, ct)
+                new { uid, since },
+                ct
+            )
             : await db.ExecuteScalarAsync<int>(
                 $"SELECT COUNT(*) FROM refresh_log WHERE user_id IS NULL AND is_owner = 0 AND ip <=> @ip AND requested_utc > @since AND outcome IN {CountedOutcomesSql}",
-                new { ip = ClientIp(), since }, ct);
+                new { ip = ClientIp(), since },
+                ct
+            );
     }
 
     private async Task<bool> KeyAvailableAsync(CancellationToken ct)
@@ -197,8 +220,10 @@ public sealed class RefreshService(
     private string? ClientIp()
     {
         var ip = http.HttpContext?.Connection.RemoteIpAddress;
-        if (ip is null) return null;
-        if (ip.IsIPv4MappedToIPv6) ip = ip.MapToIPv4();
+        if (ip is null)
+            return null;
+        if (ip.IsIPv4MappedToIPv6)
+            ip = ip.MapToIPv4();
         return ip.ToString();
     }
 
@@ -209,9 +234,19 @@ public sealed class RefreshService(
         {
             var now = time.GetUtcNow().UtcDateTime;
             var id = await db.ExecuteScalarAsync<long>(
-                "INSERT INTO refresh_log (resource_key, user_id, ip, is_owner, requested_utc, outcome) " +
-                "VALUES (@resourceKey, @userId, @ip, @isOwner, @now, @outcome); SELECT LAST_INSERT_ID();",
-                new { resourceKey, userId = visitor.UserId, ip = ClientIp(), isOwner = visitor.IsOwner, now, outcome }, CancellationToken.None);
+                "INSERT INTO refresh_log (resource_key, user_id, ip, is_owner, requested_utc, outcome) "
+                    + "VALUES (@resourceKey, @userId, @ip, @isOwner, @now, @outcome); SELECT LAST_INSERT_ID();",
+                new
+                {
+                    resourceKey,
+                    userId = visitor.UserId,
+                    ip = ClientIp(),
+                    isOwner = visitor.IsOwner,
+                    now,
+                    outcome,
+                },
+                CancellationToken.None
+            );
             await PruneAsync(now);
             return id;
         }
@@ -244,9 +279,15 @@ public sealed class RefreshService(
     private async Task PruneAsync(DateTime now)
     {
         var last = Interlocked.Read(ref _lastPruneTicks);
-        if (now.Ticks - last < TimeSpan.FromHours(1).Ticks && now.Ticks >= last) return;
-        if (Interlocked.CompareExchange(ref _lastPruneTicks, now.Ticks, last) != last) return;
+        if (now.Ticks - last < TimeSpan.FromHours(1).Ticks && now.Ticks >= last)
+            return;
+        if (Interlocked.CompareExchange(ref _lastPruneTicks, now.Ticks, last) != last)
+            return;
         var retention = TimeSpan.FromDays((await settings.GetAsync(CancellationToken.None)).RefreshLogRetentionDays);
-        await db.ExecuteAsync("DELETE FROM refresh_log WHERE requested_utc < @cutoff", new { cutoff = now - retention }, CancellationToken.None);
+        await db.ExecuteAsync(
+            "DELETE FROM refresh_log WHERE requested_utc < @cutoff",
+            new { cutoff = now - retention },
+            CancellationToken.None
+        );
     }
 }

@@ -6,6 +6,7 @@ namespace Kingshot_Utils.Tests.MightPulse;
 public class QuotaGovernorTests
 {
     private readonly FakeTimeProvider _time = new(new DateTimeOffset(2026, 11, 12, 10, 0, 0, TimeSpan.Zero));
+
     private QuotaGovernor Gov() => new(_time);
 
     [Fact]

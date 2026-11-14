@@ -4,7 +4,8 @@ namespace Kingshot_Utils.DomainEvents;
 public sealed class InProcessDomainEventPublisher(IServiceScopeFactory scopes, ILogger<InProcessDomainEventPublisher> logger)
     : IDomainEventPublisher
 {
-    public async Task PublishAsync<T>(T e, CancellationToken ct = default) where T : IDomainEvent
+    public async Task PublishAsync<T>(T e, CancellationToken ct = default)
+        where T : IDomainEvent
     {
         using var scope = scopes.CreateScope();
         foreach (var handler in scope.ServiceProvider.GetServices<IDomainEventHandler<T>>())

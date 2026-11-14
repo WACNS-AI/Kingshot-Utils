@@ -4,7 +4,8 @@ using Kingshot_Utils.MightPulse.Storage;
 namespace Kingshot_Utils.Search;
 
 /// <summary>Once per database, after startup: indexes every copy stored before name search existed.</summary>
-public sealed class SearchBackfill(SearchIndex index, StoredResourceStore store, IMySqlDb db, ILogger<SearchBackfill>? logger = null) : BackgroundService
+public sealed class SearchBackfill(SearchIndex index, StoredResourceStore store, IMySqlDb db, ILogger<SearchBackfill>? logger = null)
+    : BackgroundService
 {
     public const string FlagName = "search-index-built";
 
@@ -12,9 +13,20 @@ public sealed class SearchBackfill(SearchIndex index, StoredResourceStore store,
     {
         try
         {
-            if (await db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM app_flags WHERE name = @name", new { name = FlagName }, stoppingToken) > 0) return;
+            if (
+                await db.ExecuteScalarAsync<int>(
+                    "SELECT COUNT(*) FROM app_flags WHERE name = @name",
+                    new { name = FlagName },
+                    stoppingToken
+                ) > 0
+            )
+                return;
             var read = await index.RebuildAsync(store, stoppingToken);
-            await db.ExecuteAsync("INSERT IGNORE INTO app_flags (name, set_utc) VALUES (@name, UTC_TIMESTAMP(6))", new { name = FlagName }, stoppingToken);
+            await db.ExecuteAsync(
+                "INSERT IGNORE INTO app_flags (name, set_utc) VALUES (@name, UTC_TIMESTAMP(6))",
+                new { name = FlagName },
+                stoppingToken
+            );
             logger?.LogInformation("Search index built from {Count} stored copies", read);
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { }

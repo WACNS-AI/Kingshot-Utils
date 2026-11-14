@@ -176,8 +176,10 @@ public class DtoDeserializationTests
     public void LeaderboardCatalog_has_26_unique_slugs()
     {
         Assert.Equal(26, LeaderboardCatalog.All.Select(b => b.Slug).Distinct().Count());
-        Assert.Equal(new[] { "alliance_power", "alliance_kills" },
-            LeaderboardCatalog.All.Where(b => b.IsAllianceBoard).Select(b => b.Slug));
+        Assert.Equal(
+            new[] { "alliance_power", "alliance_kills" },
+            LeaderboardCatalog.All.Where(b => b.IsAllianceBoard).Select(b => b.Slug)
+        );
     }
 
     [Fact]
@@ -188,8 +190,7 @@ public class DtoDeserializationTests
     }
 
     [Fact]
-    public void PlayerIncludes_All_maps_to_query() =>
-        Assert.Equal("base,heroes,ranks,gov_gear", PlayerIncludes.All.ToQueryValue());
+    public void PlayerIncludes_All_maps_to_query() => Assert.Equal("base,heroes,ranks,gov_gear", PlayerIncludes.All.ToQueryValue());
 
     [Fact]
     public void AllianceIncludes_map_to_query() =>

@@ -23,7 +23,11 @@ public sealed class PlansController(PlanService plans, CurrentVisitor visitor, F
     /// Per plan id, the feature keys that plan unlocks, in catalog order: features open to signed-in users (every plan), and features
     /// whose audience is <c>plan:&lt;key&gt;</c> for that plan or a lower-ranked one. Open-to-everyone, owner-only and off features are not perks.
     /// </summary>
-    public static IReadOnlyDictionary<int, IReadOnlyList<string>> Perks(IReadOnlyList<Plan> shown, IReadOnlyList<Plan> all, IReadOnlyDictionary<string, string> audiences)
+    public static IReadOnlyDictionary<int, IReadOnlyList<string>> Perks(
+        IReadOnlyList<Plan> shown,
+        IReadOnlyList<Plan> all,
+        IReadOnlyDictionary<string, string> audiences
+    )
     {
         var result = new Dictionary<int, IReadOnlyList<string>>();
         foreach (var plan in shown)
@@ -36,10 +40,13 @@ public sealed class PlansController(PlanService plans, CurrentVisitor visitor, F
                     continue;
                 }
 
-                var unlocked = audience == Audiences.SignedIn
-                    || (Audiences.PlanKeyOf(audience) is { } planKey
+                var unlocked =
+                    audience == Audiences.SignedIn
+                    || (
+                        Audiences.PlanKeyOf(audience) is { } planKey
                         && all.FirstOrDefault(p => string.Equals(p.Key, planKey, StringComparison.Ordinal)) is { } required
-                        && required.Rank <= plan.Rank);
+                        && required.Rank <= plan.Rank
+                    );
                 if (unlocked)
                 {
                     keys.Add(feature.Key);
@@ -53,4 +60,8 @@ public sealed class PlansController(PlanService plans, CurrentVisitor visitor, F
     }
 }
 
-public sealed record PlansPageModel(IReadOnlyList<Plan> Plans, int? CurrentPlanId, IReadOnlyDictionary<int, IReadOnlyList<string>> PerkKeys);
+public sealed record PlansPageModel(
+    IReadOnlyList<Plan> Plans,
+    int? CurrentPlanId,
+    IReadOnlyDictionary<int, IReadOnlyList<string>> PerkKeys
+);

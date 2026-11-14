@@ -24,16 +24,19 @@ public sealed class KvkService(IMightPulseClient client)
         int? opponentKid = m.Bye == true || m.Opponent?.Kid is not > 0 ? null : (int)m.Opponent.Kid.Value;
         if (opponentKid is null)
         {
-            return PageResult.From(matchup, _ => new KvkVm
-            {
-                Kid = kid,
-                Name = m.Kingdom?.Name,
-                Season = m.Season,
-                Stage = m.Stage,
-                Bye = m.Bye == true,
-                PreviousSeason = m.PreviousSeason,
-                ScoresStatus = MightPulseStatus.NotFound,
-            });
+            return PageResult.From(
+                matchup,
+                _ => new KvkVm
+                {
+                    Kid = kid,
+                    Name = m.Kingdom?.Name,
+                    Season = m.Season,
+                    Stage = m.Stage,
+                    Bye = m.Bye == true,
+                    PreviousSeason = m.PreviousSeason,
+                    ScoresStatus = MightPulseStatus.NotFound,
+                }
+            );
         }
 
         var scores = await client.GetKvkScoresAsync(kid, ct: ct);
@@ -66,26 +69,38 @@ public sealed class KvkService(IMightPulseClient client)
         };
 
         // Freshness of the page is that of the scores when we have them: they are what changes during a KvK day.
-        return new PageResult<KvkVm>(MightPulseStatus.Ok, vm,
+        return new PageResult<KvkVm>(
+            MightPulseStatus.Ok,
+            vm,
             matchup.IsStale || (scoresOk && scores.IsStale),
             scoresOk ? scores.AgeSeconds ?? matchup.AgeSeconds : matchup.AgeSeconds,
             scores.Status == MightPulseStatus.Pending ? scores.RetryAfter : matchup.RetryAfter,
-            scoresOk ? scores.ResourceKey : matchup.ResourceKey, scoresOk ? scores.DataTime : matchup.DataTime);
+            scoresOk ? scores.ResourceKey : matchup.ResourceKey,
+            scoresOk ? scores.DataTime : matchup.DataTime
+        );
     }
 
     /// <summary>All matchups of the current season, sorted by kingdom. Use <see cref="KvkMatchupsVm.Slice"/> to page and filter.</summary>
     public async Task<PageResult<KvkMatchupsVm>> GetMatchupsAsync(CancellationToken ct)
     {
         var result = await client.GetKvkMatchupsAsync(ct: ct);
-        return PageResult.From(result, dto => new KvkMatchupsVm(
-            dto.Season,
-            dto.Stage,
-            (dto.Matchups ?? [])
-                .Where(x => x.Kingdom is > 0)
-                .OrderBy(x => x.Kingdom)
-                .Select(x => new KvkMatchupRowVm((int)x.Kingdom!.Value, x.KingdomName,
-                    x.Opponent is > 0 ? (int)x.Opponent.Value : null, x.OpponentName))
-                .ToList()));
+        return PageResult.From(
+            result,
+            dto => new KvkMatchupsVm(
+                dto.Season,
+                dto.Stage,
+                (dto.Matchups ?? [])
+                    .Where(x => x.Kingdom is > 0)
+                    .OrderBy(x => x.Kingdom)
+                    .Select(x => new KvkMatchupRowVm(
+                        (int)x.Kingdom!.Value,
+                        x.KingdomName,
+                        x.Opponent is > 0 ? (int)x.Opponent.Value : null,
+                        x.OpponentName
+                    ))
+                    .ToList()
+            )
+        );
     }
 
     private static long? Total(IEnumerable<long?> values)

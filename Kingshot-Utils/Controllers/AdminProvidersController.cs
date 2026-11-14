@@ -18,7 +18,13 @@ public sealed class AdminProvidersController(AuthProviderStore store) : Controll
     public async Task<IActionResult> Index(string? done, CancellationToken ct) =>
         View(await PageAsync([], DoneCodes.FirstOrDefault(c => string.Equals(c, done, StringComparison.Ordinal)), null, null, ct));
 
-    private async Task<AdminProvidersPageModel> PageAsync(IReadOnlyList<string> errors, string? done, string? errorProvider, string? clientId, CancellationToken ct)
+    private async Task<AdminProvidersPageModel> PageAsync(
+        IReadOnlyList<string> errors,
+        string? done,
+        string? errorProvider,
+        string? clientId,
+        CancellationToken ct
+    )
     {
         var baseUrl = $"{Request.Scheme}://{Request.Host}";
         var rows = new List<AdminProviderRow>();
@@ -26,7 +32,9 @@ public sealed class AdminProvidersController(AuthProviderStore store) : Controll
         {
             var onlyReachable = cfg.Enabled ? await store.CountUsersOnlyReachableThroughAsync(cfg.Provider, ct) : 0;
             var shownId = cfg.Provider == errorProvider && clientId is not null ? clientId : cfg.ClientId;
-            rows.Add(new AdminProviderRow(cfg with { ClientId = shownId }, $"{baseUrl}/signin-{cfg.Provider.ToLowerInvariant()}", onlyReachable));
+            rows.Add(
+                new AdminProviderRow(cfg with { ClientId = shownId }, $"{baseUrl}/signin-{cfg.Provider.ToLowerInvariant()}", onlyReachable)
+            );
         }
 
         return new AdminProvidersPageModel(rows, errors, errorProvider, done);
@@ -36,15 +44,19 @@ public sealed class AdminProvidersController(AuthProviderStore store) : Controll
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Save(string provider, [FromForm] string? clientId, [FromForm] string? secret, CancellationToken ct)
     {
-        if (!AuthProviders.IsKnown(provider)) return NotFound();
+        if (!AuthProviders.IsKnown(provider))
+            return NotFound();
         clientId = clientId?.Trim() ?? "";
         secret = string.IsNullOrWhiteSpace(secret) ? null : secret.Trim();
 
         var errors = new List<string>();
-        if (clientId.Length is < 1 or > ClientIdMaxLength) errors.Add("ClientId");
-        if (secret is { Length: > SecretMaxLength }) errors.Add("SecretLength");
+        if (clientId.Length is < 1 or > ClientIdMaxLength)
+            errors.Add("ClientId");
+        if (secret is { Length: > SecretMaxLength })
+            errors.Add("SecretLength");
         // A provider with no secret yet needs one on the first save.
-        if (secret is null && !store.GetAll().Any(p => p.Provider == provider && p.HasSecret)) errors.Add("SecretRequired");
+        if (secret is null && !store.GetAll().Any(p => p.Provider == provider && p.HasSecret))
+            errors.Add("SecretRequired");
 
         if (errors.Count > 0)
         {
@@ -60,7 +72,8 @@ public sealed class AdminProvidersController(AuthProviderStore store) : Controll
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SetEnabled(string provider, [FromForm] bool enabled, CancellationToken ct)
     {
-        if (!AuthProviders.IsKnown(provider)) return NotFound();
+        if (!AuthProviders.IsKnown(provider))
+            return NotFound();
         if (!await store.SetEnabledAsync(provider, enabled, ct))
         {
             return View("Index", await PageAsync(["NoCredentials"], null, provider, null, ct));
@@ -72,4 +85,9 @@ public sealed class AdminProvidersController(AuthProviderStore store) : Controll
 
 public sealed record AdminProviderRow(AuthProviderConfig Config, string RedirectUrl, int OnlyReachable);
 
-public sealed record AdminProvidersPageModel(IReadOnlyList<AdminProviderRow> Providers, IReadOnlyList<string> Errors, string? ErrorProvider, string? Done);
+public sealed record AdminProvidersPageModel(
+    IReadOnlyList<AdminProviderRow> Providers,
+    IReadOnlyList<string> Errors,
+    string? ErrorProvider,
+    string? Done
+);

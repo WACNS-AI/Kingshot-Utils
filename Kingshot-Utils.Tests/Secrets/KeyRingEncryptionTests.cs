@@ -15,12 +15,15 @@ public class KeyRingEncryptionTests
 
         var rows = await f.Services.GetRequiredService<IMySqlDb>().QueryAsync<string>("SELECT xml FROM data_protection_keys");
         Assert.NotEmpty(rows);
-        Assert.All(rows, xml =>
-        {
-            Assert.DoesNotContain("<masterKey", xml);
-            Assert.Contains("encryptedSecret", xml);
-            Assert.Contains("<encryptedKey", xml);
-        });
+        Assert.All(
+            rows,
+            xml =>
+            {
+                Assert.DoesNotContain("<masterKey", xml);
+                Assert.Contains("encryptedSecret", xml);
+                Assert.Contains("<encryptedKey", xml);
+            }
+        );
     }
 
     [Fact]

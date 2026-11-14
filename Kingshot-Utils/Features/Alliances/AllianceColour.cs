@@ -25,8 +25,10 @@ public static class AllianceColour
     /// </summary>
     public static int Index(long? aid, string? tag)
     {
-        if (aid is > 0) return (int)(aid.Value % Count) + 1;
-        if (string.IsNullOrEmpty(tag)) return 1;
+        if (aid is > 0)
+            return (int)(aid.Value % Count) + 1;
+        if (string.IsNullOrEmpty(tag))
+            return 1;
 
         uint hash = 2166136261;
         foreach (var b in Encoding.UTF8.GetBytes(tag))

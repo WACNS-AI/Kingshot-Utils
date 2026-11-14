@@ -15,17 +15,22 @@ internal sealed class TestClientIpStartupFilter : IStartupFilter
 {
     public const string Header = "X-Test-Ip";
 
-    public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
-    {
-        app.Use((context, nextMiddleware) =>
+    public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) =>
+        app =>
         {
-            if (IPAddress.TryParse(context.Request.Headers[Header].ToString(), out var ip)) context.Connection.RemoteIpAddress = ip;
-            return nextMiddleware(context);
-        });
-        next(app);
-    };
+            app.Use(
+                (context, nextMiddleware) =>
+                {
+                    if (IPAddress.TryParse(context.Request.Headers[Header].ToString(), out var ip))
+                        context.Connection.RemoteIpAddress = ip;
+                    return nextMiddleware(context);
+                }
+            );
+            next(app);
+        };
 
-    public static SiteFactory Use(SiteFactory f) => f.ConfigureTestServices(s => s.AddSingleton<IStartupFilter, TestClientIpStartupFilter>());
+    public static SiteFactory Use(SiteFactory f) =>
+        f.ConfigureTestServices(s => s.AddSingleton<IStartupFilter, TestClientIpStartupFilter>());
 }
 
 public class IpBlockingTests
@@ -107,8 +112,11 @@ public class IpBlockingTests
         Assert.Contains("Go away &lt;b&gt;now&lt;/b&gt;", custom);
 
         await f.Services.GetRequiredService<RequestLogWriter>().FlushAsync();
-        var rows = (await f.Services.GetRequiredService<TrafficStats>().RowsAsync(
-            new TrafficQuery(DateTime.UtcNow.AddHours(-1), DateTime.UtcNow.AddHours(1), Ip: "203.0.113.50"))).Rows;
+        var rows = (
+            await f
+                .Services.GetRequiredService<TrafficStats>()
+                .RowsAsync(new TrafficQuery(DateTime.UtcNow.AddHours(-1), DateTime.UtcNow.AddHours(1), Ip: "203.0.113.50"))
+        ).Rows;
         Assert.All(rows, r => Assert.Equal(403, r.Status));
         Assert.Equal(2, rows.Count);
     }
@@ -123,7 +131,11 @@ public class IpBlockingTests
         var prefill = await (await admin.GetAsync("/admin/blocking?ip=203.0.113.7")).Content.ReadAsStringAsync();
         Assert.Contains("value=\"203.0.113.7\"", prefill);
 
-        var added = await admin.PostFormAsync("/admin/blocking", "/admin/blocking/add", new() { ["network"] = "203.0.113.7", ["reason"] = "scraper" });
+        var added = await admin.PostFormAsync(
+            "/admin/blocking",
+            "/admin/blocking/add",
+            new() { ["network"] = "203.0.113.7", ["reason"] = "scraper" }
+        );
         Assert.Contains("done=added", added.Headers.Location!.OriginalString);
         var bad = await admin.PostFormAsync("/admin/blocking", "/admin/blocking/add", new() { ["network"] = "203.0.113.7" });
         Assert.Contains("error=Duplicate", bad.Headers.Location!.OriginalString);

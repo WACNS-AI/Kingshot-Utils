@@ -20,8 +20,7 @@ public class AccountSupportTests
     [InlineData("https://user:pw@cdn.example.com/a.png", null)]
     [InlineData("", null)]
     [InlineData(null, null)]
-    public void Avatar_url_must_be_absolute_https(string? input, string? expected) =>
-        Assert.Equal(expected, AvatarUrl.Safe(input));
+    public void Avatar_url_must_be_absolute_https(string? input, string? expected) => Assert.Equal(expected, AvatarUrl.Safe(input));
 
     [Fact]
     public void Avatar_url_over_the_length_cap_is_dropped() =>
@@ -32,8 +31,7 @@ public class AccountSupportTests
     [InlineData("  سارة", "س")]
     [InlineData("", "?")]
     [InlineData(null, "?")]
-    public void Initial_takes_the_first_text_element(string? name, string expected) =>
-        Assert.Equal(expected, AvatarUrl.Initial(name));
+    public void Initial_takes_the_first_text_element(string? name, string expected) => Assert.Equal(expected, AvatarUrl.Initial(name));
 
     [Fact]
     public void User_principal_carries_the_documented_claims()

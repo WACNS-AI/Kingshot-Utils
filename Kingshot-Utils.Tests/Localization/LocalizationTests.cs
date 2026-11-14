@@ -23,13 +23,13 @@ public class LocalizationTests
     }
 
     private static HashSet<string> ResxKeys(string file) =>
-        XDocument.Load(Path.Combine(ResourcesDir(), file))
+        XDocument
+            .Load(Path.Combine(ResourcesDir(), file))
             .Root!.Elements("data")
             .Select(e => (string)e.Attribute("name")!)
             .ToHashSet(StringComparer.Ordinal);
 
-    private static HttpClient Client(SiteFactory f) =>
-        f.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+    private static HttpClient Client(SiteFactory f) => f.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
     [Fact]
     public void Every_english_resource_key_exists_in_arabic()
@@ -84,12 +84,14 @@ public class LocalizationTests
 
         using var post = new HttpRequestMessage(HttpMethod.Post, "/language/set")
         {
-            Content = new FormUrlEncodedContent(new Dictionary<string, string>
-            {
-                ["culture"] = "ar",
-                ["returnUrl"] = "https://evil.example",
-                ["__RequestVerificationToken"] = token,
-            }),
+            Content = new FormUrlEncodedContent(
+                new Dictionary<string, string>
+                {
+                    ["culture"] = "ar",
+                    ["returnUrl"] = "https://evil.example",
+                    ["__RequestVerificationToken"] = token,
+                }
+            ),
         };
         post.Headers.Add("Cookie", string.Join("; ", cookies));
         var res = await client.SendAsync(post);

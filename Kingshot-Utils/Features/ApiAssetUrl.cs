@@ -15,7 +15,8 @@ public static class ApiAssetUrl
 
     public static string? Resolve(string? url, Uri origin)
     {
-        if (string.IsNullOrWhiteSpace(url)) return null;
+        if (string.IsNullOrWhiteSpace(url))
+            return null;
         url = url.Trim();
 
         if (url.StartsWith('/') && !url.StartsWith("//", StringComparison.Ordinal))

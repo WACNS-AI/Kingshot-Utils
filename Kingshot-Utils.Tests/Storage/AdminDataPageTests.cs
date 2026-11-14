@@ -29,12 +29,14 @@ public class AdminDataPageTests
 
         public Env()
         {
-            Site = TestSignInStartupFilter.UseTestSignIn(new SiteFactory()).ConfigureTestServices(s =>
-            {
-                s.AddSingleton<IMightPulseClientFactory>(new FakeMightPulseClientFactory(Fake));
-                s.AddSingleton<IApiKeyStore>(new FakeApiKeyStore().Add(1));
-                s.AddSingleton<TimeProvider>(Clock);
-            });
+            Site = TestSignInStartupFilter
+                .UseTestSignIn(new SiteFactory())
+                .ConfigureTestServices(s =>
+                {
+                    s.AddSingleton<IMightPulseClientFactory>(new FakeMightPulseClientFactory(Fake));
+                    s.AddSingleton<IApiKeyStore>(new FakeApiKeyStore().Add(1));
+                    s.AddSingleton<TimeProvider>(Clock);
+                });
             var dto = TestFixtures.Load<PlayerDto>("player_full.json");
             Fake.Player.Result = new(MightPulseStatus.Ok, dto);
         }
@@ -43,9 +45,18 @@ public class AdminDataPageTests
 
         public StoredResourceStore Store => Site.Services.GetRequiredService<StoredResourceStore>();
 
-        public Task Seed(string key, TimeSpan age) => Store.SaveAsync(new StoredCopy(
-            key, JsonSerializer.Serialize(new PlayerDto(), MightPulseJson.Options), MightPulseStatus.Ok,
-            Clock.GetUtcNow() - age, 0, null, null));
+        public Task Seed(string key, TimeSpan age) =>
+            Store.SaveAsync(
+                new StoredCopy(
+                    key,
+                    JsonSerializer.Serialize(new PlayerDto(), MightPulseJson.Options),
+                    MightPulseStatus.Ok,
+                    Clock.GetUtcNow() - age,
+                    0,
+                    null,
+                    null
+                )
+            );
     }
 
     private static string Loc(HttpResponseMessage r) => r.Headers.Location!.OriginalString;
@@ -101,8 +112,13 @@ public class AdminDataPageTests
 
         var html = await Body(await owner.GetAsync("/admin/data"));
 
-        var by = System.Text.RegularExpressions.Regex.Matches(html, "<li class=\"admin-key\" data-resource-key=\"([^\"]+)\">.*?data-refreshed-by>(.*?)</p>",
-            System.Text.RegularExpressions.RegexOptions.Singleline).ToDictionary(m => m.Groups[1].Value, m => m.Groups[2].Value);
+        var by = System
+            .Text.RegularExpressions.Regex.Matches(
+                html,
+                "<li class=\"admin-key\" data-resource-key=\"([^\"]+)\">.*?data-refreshed-by>(.*?)</p>",
+                System.Text.RegularExpressions.RegexOptions.Singleline
+            )
+            .ToDictionary(m => m.Groups[1].Value, m => m.Groups[2].Value);
         Assert.Contains("Rhea Refresher", by["kingdom:7"]);
         Assert.Contains("/admin/users?q=Rhea%20Refresher", by["kingdom:7"]);
         Assert.Contains("Automatic", by["kingdom:8"]);
@@ -149,7 +165,10 @@ public class AdminDataPageTests
         await owner.GetAsync(Page); // fetched and stored just now
 
         var calls = e.Fake.Player.Calls;
-        Assert.Equal("/admin/data?done=refreshed", Loc(await owner.PostFormAsync("/admin/data", "/admin/data/refresh", new() { ["resourceKey"] = PlayerKey })));
+        Assert.Equal(
+            "/admin/data?done=refreshed",
+            Loc(await owner.PostFormAsync("/admin/data", "/admin/data/refresh", new() { ["resourceKey"] = PlayerKey }))
+        );
         Assert.Equal(calls + 1, e.Fake.Player.Calls);
 
         var home = await owner.PostFormAsync("/admin/data", "/admin/data/refresh-home", new());

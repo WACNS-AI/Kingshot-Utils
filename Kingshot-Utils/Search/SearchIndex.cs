@@ -9,7 +9,15 @@ using Kingshot_Utils.MightPulse.Storage;
 
 namespace Kingshot_Utils.Search;
 
-public sealed record PlayerHit(long GovernorId, long? Uid, string NickName, int? Kid, string? AllianceTag, long? Power, DateTime UpdatedUtc);
+public sealed record PlayerHit(
+    long GovernorId,
+    long? Uid,
+    string NickName,
+    int? Kid,
+    string? AllianceTag,
+    long? Power,
+    DateTime UpdatedUtc
+);
 
 public sealed record AllianceHit(int Kid, string Tag, long? Aid, string? Name, long? Power, int? MemberCount, DateTime UpdatedUtc);
 
@@ -29,7 +37,8 @@ public sealed class SearchIndex(IMySqlDb db, TimeProvider time, ILogger<SearchIn
 
     public async Task IndexAsync(StoredCopy copy, CancellationToken ct = default)
     {
-        if (copy.Status != MightPulseStatus.Ok) return;
+        if (copy.Status != MightPulseStatus.Ok)
+            return;
         try
         {
             var players = new List<PlayerRow>();
@@ -52,16 +61,20 @@ public sealed class SearchIndex(IMySqlDb db, TimeProvider time, ILogger<SearchIn
                 AddPlayer(JsonSerializer.Deserialize<PlayerDto>(json, MightPulseJson.Options), players);
                 break;
             case "players":
-                foreach (var p in JsonSerializer.Deserialize<PlayersBatchDto>(json, MightPulseJson.Options)?.Players ?? []) AddPlayer(p, players);
+                foreach (var p in JsonSerializer.Deserialize<PlayersBatchDto>(json, MightPulseJson.Options)?.Players ?? [])
+                    AddPlayer(p, players);
                 break;
             case "alliance":
                 var a = JsonSerializer.Deserialize<AllianceDto>(json, MightPulseJson.Options);
-                if (a is null) break;
+                if (a is null)
+                    break;
                 var kid = (int?)(a.Kid ?? a.Info?.Kid);
                 var tag = a.Tag ?? a.Info?.Abbr;
                 if (kid is { } k && !string.IsNullOrWhiteSpace(tag))
                 {
-                    alliances.Add(new AllianceRow(k, tag, a.Aid ?? a.Info?.Aid, a.Info?.Name, a.Info?.Power, a.MemberCount ?? a.Info?.Count));
+                    alliances.Add(
+                        new AllianceRow(k, tag, a.Aid ?? a.Info?.Aid, a.Info?.Name, a.Info?.Power, a.MemberCount ?? a.Info?.Count)
+                    );
                     foreach (var m in a.Members ?? [])
                     {
                         if (m.GovernorId is { } gid && !string.IsNullOrWhiteSpace(m.NickName))
@@ -72,11 +85,13 @@ public sealed class SearchIndex(IMySqlDb db, TimeProvider time, ILogger<SearchIn
                 break;
             case "ranks":
                 var r = JsonSerializer.Deserialize<RanksDto>(json, MightPulseJson.Options);
-                foreach (var b in (r?.Boards ?? []).Append(r?.Board)) AddBoard(b, (int?)r?.Kid, players, alliances);
+                foreach (var b in (r?.Boards ?? []).Append(r?.Board))
+                    AddBoard(b, (int?)r?.Kid, players, alliances);
                 break;
             case "kingdom":
                 var kd = JsonSerializer.Deserialize<KingdomDetailDto>(json, MightPulseJson.Options);
-                foreach (var b in kd?.Boards ?? []) AddBoard(b, (int?)kd?.Kid, players, alliances);
+                foreach (var b in kd?.Boards ?? [])
+                    AddBoard(b, (int?)kd?.Kid, players, alliances);
                 break;
         }
     }
@@ -84,21 +99,35 @@ public sealed class SearchIndex(IMySqlDb db, TimeProvider time, ILogger<SearchIn
     private static void AddPlayer(PlayerDto? p, List<PlayerRow> players)
     {
         var gid = p?.GovernorId ?? p?.Player?.GovernorId;
-        if (p is null || gid is null || string.IsNullOrWhiteSpace(p.NickName)) return;
+        if (p is null || gid is null || string.IsNullOrWhiteSpace(p.NickName))
+            return;
         // A full player record is authoritative about the alliance, including having none.
         players.Add(new PlayerRow(gid.Value, p.Uid ?? p.Player?.Uid, p.NickName!, (int?)p.Kid, p.Alliance?.Abbr, p.Power, true));
     }
 
     private static void AddBoard(RankBoardDto? board, int? kid, List<PlayerRow> players, List<AllianceRow> alliances)
     {
-        if (board?.Rows is null) return;
+        if (board?.Rows is null)
+            return;
         foreach (var row in board.Rows)
         {
             var rowKid = (int?)row.Kid ?? kid;
             if (board.Kind == "alliance" && rowKid is { } ak && !string.IsNullOrWhiteSpace(row.Abbr))
-                alliances.Add(new AllianceRow(ak, row.Abbr!, row.Aid, row.Name, board.Key == PowerBoardAlliances ? row.Score : null, row.MemberCount));
+                alliances.Add(
+                    new AllianceRow(ak, row.Abbr!, row.Aid, row.Name, board.Key == PowerBoardAlliances ? row.Score : null, row.MemberCount)
+                );
             else if (board.Kind == "player" && row.GovernorId is { } gid && !string.IsNullOrWhiteSpace(row.NickName))
-                players.Add(new PlayerRow(gid, row.Uid, row.NickName!, rowKid, row.AllianceAbbr, board.Key == PowerBoardPlayers ? row.Score : null, false));
+                players.Add(
+                    new PlayerRow(
+                        gid,
+                        row.Uid,
+                        row.NickName!,
+                        rowKid,
+                        row.AllianceAbbr,
+                        board.Key == PowerBoardPlayers ? row.Score : null,
+                        false
+                    )
+                );
         }
     }
 
@@ -115,21 +144,30 @@ public sealed class SearchIndex(IMySqlDb db, TimeProvider time, ILogger<SearchIn
     {
         foreach (var chunk in rows.Chunk(200))
         {
-            var sql = new StringBuilder("INSERT INTO search_players (governor_id, uid, nick_name, kid, alliance_tag, power, updated_utc) VALUES ");
+            var sql = new StringBuilder(
+                "INSERT INTO search_players (governor_id, uid, nick_name, kid, alliance_tag, power, updated_utc) VALUES "
+            );
             var args = new DynamicParameters();
             for (var i = 0; i < chunk.Length; i++)
             {
                 var r = chunk[i];
-                if (i > 0) sql.Append(',');
+                if (i > 0)
+                    sql.Append(',');
                 sql.Append(CultureInfo.InvariantCulture, $"(@g{i},@u{i},@n{i},@k{i},@t{i},@p{i},@now)");
-                args.Add($"g{i}", r.GovernorId); args.Add($"u{i}", r.Uid); args.Add($"n{i}", Cap(r.NickName, 100)); args.Add($"k{i}", r.Kid);
-                args.Add($"t{i}", string.IsNullOrWhiteSpace(r.Tag) ? null : Cap(r.Tag, 20)); args.Add($"p{i}", r.Power);
+                args.Add($"g{i}", r.GovernorId);
+                args.Add($"u{i}", r.Uid);
+                args.Add($"n{i}", Cap(r.NickName, 100));
+                args.Add($"k{i}", r.Kid);
+                args.Add($"t{i}", string.IsNullOrWhiteSpace(r.Tag) ? null : Cap(r.Tag, 20));
+                args.Add($"p{i}", r.Power);
             }
 
             args.Add("now", time.GetUtcNow().UtcDateTime);
-            sql.Append(" AS new ON DUPLICATE KEY UPDATE nick_name = new.nick_name, uid = COALESCE(new.uid, search_players.uid), " +
-                       $"kid = COALESCE(new.kid, search_players.kid), alliance_tag = {tagUpdate}, " +
-                       "power = COALESCE(new.power, search_players.power), updated_utc = new.updated_utc");
+            sql.Append(
+                " AS new ON DUPLICATE KEY UPDATE nick_name = new.nick_name, uid = COALESCE(new.uid, search_players.uid), "
+                    + $"kid = COALESCE(new.kid, search_players.kid), alliance_tag = {tagUpdate}, "
+                    + "power = COALESCE(new.power, search_players.power), updated_utc = new.updated_utc"
+            );
             await db.ExecuteAsync(sql.ToString(), args, ct);
         }
     }
@@ -144,16 +182,23 @@ public sealed class SearchIndex(IMySqlDb db, TimeProvider time, ILogger<SearchIn
             for (var i = 0; i < chunk.Length; i++)
             {
                 var r = chunk[i];
-                if (i > 0) sql.Append(',');
+                if (i > 0)
+                    sql.Append(',');
                 sql.Append(CultureInfo.InvariantCulture, $"(@k{i},@t{i},@a{i},@n{i},@p{i},@m{i},@now)");
-                args.Add($"k{i}", r.Kid); args.Add($"t{i}", Cap(r.Tag, 20)); args.Add($"a{i}", r.Aid); args.Add($"n{i}", Cap(r.Name, 100));
-                args.Add($"p{i}", r.Power); args.Add($"m{i}", r.Members);
+                args.Add($"k{i}", r.Kid);
+                args.Add($"t{i}", Cap(r.Tag, 20));
+                args.Add($"a{i}", r.Aid);
+                args.Add($"n{i}", Cap(r.Name, 100));
+                args.Add($"p{i}", r.Power);
+                args.Add($"m{i}", r.Members);
             }
 
             args.Add("now", time.GetUtcNow().UtcDateTime);
-            sql.Append(" AS new ON DUPLICATE KEY UPDATE aid = COALESCE(new.aid, search_alliances.aid), name = COALESCE(new.name, search_alliances.name), " +
-                       "power = COALESCE(new.power, search_alliances.power), member_count = COALESCE(new.member_count, search_alliances.member_count), " +
-                       "updated_utc = new.updated_utc");
+            sql.Append(
+                " AS new ON DUPLICATE KEY UPDATE aid = COALESCE(new.aid, search_alliances.aid), name = COALESCE(new.name, search_alliances.name), "
+                    + "power = COALESCE(new.power, search_alliances.power), member_count = COALESCE(new.member_count, search_alliances.member_count), "
+                    + "updated_utc = new.updated_utc"
+            );
             await db.ExecuteAsync(sql.ToString(), args, ct);
         }
     }
@@ -165,10 +210,12 @@ public sealed class SearchIndex(IMySqlDb db, TimeProvider time, ILogger<SearchIn
     public async Task<IReadOnlyList<PlayerHit>> SearchPlayersAsync(string q, int limit, CancellationToken ct = default)
     {
         q = q.Trim();
-        if (q.Length == 0) return [];
+        if (q.Length == 0)
+            return [];
         var phrase = FullTextPhrase(q);
         var id = long.TryParse(q, NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : -1;
-        const string cols = "governor_id AS GovernorId, uid AS Uid, nick_name AS NickName, kid AS Kid, alliance_tag AS AllianceTag, power AS Power, updated_utc AS UpdatedUtc";
+        const string cols =
+            "governor_id AS GovernorId, uid AS Uid, nick_name AS NickName, kid AS Kid, alliance_tag AS AllianceTag, power AS Power, updated_utc AS UpdatedUtc";
         var sql = $"""
             SELECT * FROM (
                 SELECT {cols} FROM search_players WHERE governor_id = @id OR uid = @id
@@ -178,17 +225,40 @@ public sealed class SearchIndex(IMySqlDb db, TimeProvider time, ILogger<SearchIn
             ORDER BY (GovernorId = @id OR Uid = @id) DESC, (NickName = @q) DESC, (NickName LIKE CONCAT(@like, '%')) DESC, Power IS NULL, Power DESC
             LIMIT @limit
             """;
-        var rows = await db.QueryAsync<PlayerHitRow>(sql, new { id, q, like = EscapeLike(q), phrase, limit }, readOnly: true, ct: ct);
-        return rows.Select(r => new PlayerHit(r.GovernorId, r.Uid, r.NickName, r.Kid, r.AllianceTag, r.Power, DateTime.SpecifyKind(r.UpdatedUtc, DateTimeKind.Utc))).ToList();
+        var rows = await db.QueryAsync<PlayerHitRow>(
+            sql,
+            new
+            {
+                id,
+                q,
+                like = EscapeLike(q),
+                phrase,
+                limit,
+            },
+            readOnly: true,
+            ct: ct
+        );
+        return rows.Select(r => new PlayerHit(
+                r.GovernorId,
+                r.Uid,
+                r.NickName,
+                r.Kid,
+                r.AllianceTag,
+                r.Power,
+                DateTime.SpecifyKind(r.UpdatedUtc, DateTimeKind.Utc)
+            ))
+            .ToList();
     }
 
     /// <summary>Alliances whose tag or name matches <paramref name="q"/>: exact tag first, then tag/name prefixes, then names containing it.</summary>
     public async Task<IReadOnlyList<AllianceHit>> SearchAlliancesAsync(string q, int limit, CancellationToken ct = default)
     {
         q = q.Trim();
-        if (q.Length == 0) return [];
+        if (q.Length == 0)
+            return [];
         var phrase = FullTextPhrase(q);
-        const string cols = "kid AS Kid, tag AS Tag, aid AS Aid, name AS Name, power AS Power, member_count AS MemberCount, updated_utc AS UpdatedUtc";
+        const string cols =
+            "kid AS Kid, tag AS Tag, aid AS Aid, name AS Name, power AS Power, member_count AS MemberCount, updated_utc AS UpdatedUtc";
         var sql = $"""
             SELECT * FROM (
                 SELECT {cols} FROM search_alliances WHERE tag COLLATE utf8mb4_0900_ai_ci LIKE CONCAT(@like, '%')
@@ -199,8 +269,28 @@ public sealed class SearchIndex(IMySqlDb db, TimeProvider time, ILogger<SearchIn
                 (Name LIKE CONCAT(@like, '%')) DESC, Power IS NULL, Power DESC
             LIMIT @limit
             """;
-        var rows = await db.QueryAsync<AllianceHitRow>(sql, new { q, like = EscapeLike(q), phrase, limit }, readOnly: true, ct: ct);
-        return rows.Select(r => new AllianceHit(r.Kid, r.Tag, r.Aid, r.Name, r.Power, r.MemberCount, DateTime.SpecifyKind(r.UpdatedUtc, DateTimeKind.Utc))).ToList();
+        var rows = await db.QueryAsync<AllianceHitRow>(
+            sql,
+            new
+            {
+                q,
+                like = EscapeLike(q),
+                phrase,
+                limit,
+            },
+            readOnly: true,
+            ct: ct
+        );
+        return rows.Select(r => new AllianceHit(
+                r.Kid,
+                r.Tag,
+                r.Aid,
+                r.Name,
+                r.Power,
+                r.MemberCount,
+                DateTime.SpecifyKind(r.UpdatedUtc, DateTimeKind.Utc)
+            ))
+            .ToList();
     }
 
     /// <summary>Re-reads every stored copy into the index (after an upgrade, or from the admin page). Returns how many copies were read.</summary>
@@ -211,27 +301,36 @@ public sealed class SearchIndex(IMySqlDb db, TimeProvider time, ILogger<SearchIn
         while (true)
         {
             var page = await store.PageAsync(after, 200, ct);
-            if (page.Count == 0) return count;
-            foreach (var copy in page) await IndexAsync(copy, ct);
+            if (page.Count == 0)
+                return count;
+            foreach (var copy in page)
+                await IndexAsync(copy, ct);
             count += page.Count;
             after = page[^1].Key;
         }
     }
 
-    public async Task<(long Players, long Alliances)> CountsAsync(CancellationToken ct = default) => (
-        await db.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM search_players", ct: ct),
-        await db.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM search_alliances", ct: ct));
+    public async Task<(long Players, long Alliances)> CountsAsync(CancellationToken ct = default) =>
+        (
+            await db.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM search_players", ct: ct),
+            await db.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM search_alliances", ct: ct)
+        );
 
     /// <summary>A boolean-mode phrase for the ngram index, or null when the text is shorter than one ngram token (2).</summary>
     private static string? FullTextPhrase(string q)
     {
-        var clean = new string(q.Where(c => c is not ('"' or '+' or '-' or '<' or '>' or '(' or ')' or '~' or '*' or '@')).ToArray()).Trim();
+        var clean = new string(
+            q.Where(c => c is not ('"' or '+' or '-' or '<' or '>' or '(' or ')' or '~' or '*' or '@')).ToArray()
+        ).Trim();
         return clean.Length < 2 ? null : $"\"{clean}\"";
     }
 
     private static string EscapeLike(string s) => s.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
 
-    private static string? Cap(string? s, int max) => s is null ? null : s.Length <= max ? s : s[..max];
+    private static string? Cap(string? s, int max) =>
+        s is null ? null
+        : s.Length <= max ? s
+        : s[..max];
 
     private sealed class PlayerHitRow
     {

@@ -36,13 +36,17 @@ public sealed class MasterKey
         }
 
         // AES-GCM takes only 16/24/32-byte keys; derive a fixed 32-byte key so any length >= 32 works.
-        var derived = HKDF.DeriveKey(HashAlgorithmName.SHA256, bytes.AsSpan(0, written).ToArray(), 32,
-            info: System.Text.Encoding.UTF8.GetBytes("KingshotUtils.MasterKey.v1"));
+        var derived = HKDF.DeriveKey(
+            HashAlgorithmName.SHA256,
+            bytes.AsSpan(0, written).ToArray(),
+            32,
+            info: System.Text.Encoding.UTF8.GetBytes("KingshotUtils.MasterKey.v1")
+        );
         return new MasterKey(derived);
     }
 
     private const string SetupHelp =
-        "Generate one with PowerShell: [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32)) or openssl rand -base64 32, " +
-        "then set it: dotnet user-secrets set \"Secrets:MasterKey\" \"<base64>\" --project Kingshot-Utils " +
-        "(in Docker: SECRETS_MASTER_KEY in .env). Keep a backup: losing it means re-entering stored keys in admin.";
+        "Generate one with PowerShell: [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32)) or openssl rand -base64 32, "
+        + "then set it: dotnet user-secrets set \"Secrets:MasterKey\" \"<base64>\" --project Kingshot-Utils "
+        + "(in Docker: SECRETS_MASTER_KEY in .env). Keep a backup: losing it means re-entering stored keys in admin.";
 }

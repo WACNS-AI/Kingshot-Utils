@@ -52,16 +52,22 @@ public sealed class AuthProviderStore(IMySqlDb db, ISecretProtector protector, I
     public async Task LoadAsync(CancellationToken ct = default)
     {
         var rows = await db.QueryAsync<Row>(
-            "SELECT provider AS Provider, enabled AS Enabled, client_id AS ClientId, encrypted_secret AS EncryptedSecret FROM auth_providers", ct: ct);
+            "SELECT provider AS Provider, enabled AS Enabled, client_id AS ClientId, encrypted_secret AS EncryptedSecret FROM auth_providers",
+            ct: ct
+        );
         var map = Empty();
         foreach (var row in rows)
         {
-            if (!map.ContainsKey(row.Provider)) continue;
+            if (!map.ContainsKey(row.Provider))
+                continue;
             var secret = row.EncryptedSecret is null ? null : protector.Unprotect(SecretPurposes.OAuthClientSecret, row.EncryptedSecret);
             var clientId = string.IsNullOrEmpty(row.ClientId) ? null : row.ClientId;
             // A secret that can no longer be decrypted counts as unset, so a provider cannot stay enabled on a dead credential.
             var usable = clientId is not null && secret is not null;
-            map[row.Provider] = new Entry(new AuthProviderConfig(row.Provider, row.Enabled && usable, clientId, secret is not null), secret);
+            map[row.Provider] = new Entry(
+                new AuthProviderConfig(row.Provider, row.Enabled && usable, clientId, secret is not null),
+                secret
+            );
         }
 
         _cache = map;
@@ -79,7 +85,14 @@ public sealed class AuthProviderStore(IMySqlDb db, ISecretProtector protector, I
                 encrypted_secret = COALESCE(n.encrypted_secret, auth_providers.encrypted_secret),
                 updated_utc = n.updated_utc
             """,
-            new { provider, clientId = clientId.Trim(), enc }, ct);
+            new
+            {
+                provider,
+                clientId = clientId.Trim(),
+                enc,
+            },
+            ct
+        );
         await LoadAsync(ct);
         Changed?.Invoke(provider);
     }
@@ -88,9 +101,13 @@ public sealed class AuthProviderStore(IMySqlDb db, ISecretProtector protector, I
     public async Task<bool> SetEnabledAsync(string provider, bool enabled, CancellationToken ct = default)
     {
         RequireKnown(provider);
-        if (enabled && GetCredentials(provider) is null) return false;
-        await db.ExecuteAsync("UPDATE auth_providers SET enabled = @enabled, updated_utc = UTC_TIMESTAMP(6) WHERE provider = @provider",
-            new { provider, enabled }, ct);
+        if (enabled && GetCredentials(provider) is null)
+            return false;
+        await db.ExecuteAsync(
+            "UPDATE auth_providers SET enabled = @enabled, updated_utc = UTC_TIMESTAMP(6) WHERE provider = @provider",
+            new { provider, enabled },
+            ct
+        );
         await LoadAsync(ct);
         Changed?.Invoke(provider);
         return true;
@@ -105,7 +122,9 @@ public sealed class AuthProviderStore(IMySqlDb db, ISecretProtector protector, I
               AND EXISTS (SELECT 1 FROM user_logins l WHERE l.user_id = u.id AND l.provider = @provider)
               AND NOT EXISTS (SELECT 1 FROM user_logins l WHERE l.user_id = u.id AND l.provider <> @provider)
             """,
-            new { provider }, ct);
+            new { provider },
+            ct
+        );
 
     /// <summary>One-time move of <c>Authentication:{Provider}:ClientId/ClientSecret</c> into the table. Imported providers stay disabled.</summary>
     public async Task ImportFromConfigurationAsync(CancellationToken ct = default)
@@ -115,18 +134,28 @@ public sealed class AuthProviderStore(IMySqlDb db, ISecretProtector protector, I
         {
             var id = config[$"Authentication:{provider}:ClientId"]?.Trim();
             var secret = config[$"Authentication:{provider}:ClientSecret"]?.Trim();
-            if (string.IsNullOrEmpty(id) || string.IsNullOrEmpty(secret)) continue;
+            if (string.IsNullOrEmpty(id) || string.IsNullOrEmpty(secret))
+                continue;
             var rows = await db.ExecuteAsync(
                 "INSERT IGNORE INTO auth_providers (provider, enabled, client_id, encrypted_secret, updated_utc) VALUES (@provider, 0, @id, @enc, UTC_TIMESTAMP(6))",
-                new { provider, id, enc = protector.Protect(SecretPurposes.OAuthClientSecret, secret) }, ct);
+                new
+                {
+                    provider,
+                    id,
+                    enc = protector.Protect(SecretPurposes.OAuthClientSecret, secret),
+                },
+                ct
+            );
             imported |= rows > 0;
         }
 
-        if (imported) await LoadAsync(ct);
+        if (imported)
+            await LoadAsync(ct);
     }
 
     private static void RequireKnown(string provider)
     {
-        if (!AuthProviders.IsKnown(provider)) throw new ArgumentException("Unknown provider.", nameof(provider));
+        if (!AuthProviders.IsKnown(provider))
+            throw new ArgumentException("Unknown provider.", nameof(provider));
     }
 }

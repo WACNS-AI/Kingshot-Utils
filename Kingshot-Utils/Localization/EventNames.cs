@@ -18,10 +18,12 @@ public static class EventNames
         var pendingDash = false;
         foreach (var ch in name.Trim().ToLowerInvariant())
         {
-            if (ch is '\'' or '’') continue;
+            if (ch is '\'' or '’')
+                continue;
             if (ch is >= 'a' and <= 'z' or >= '0' and <= '9')
             {
-                if (pendingDash && sb.Length > 0) sb.Append('-');
+                if (pendingDash && sb.Length > 0)
+                    sb.Append('-');
                 pendingDash = false;
                 sb.Append(ch);
             }
@@ -37,9 +39,11 @@ public static class EventNames
     /// <summary>The localized name of <paramref name="name"/>, or the name itself when no translation is known.</summary>
     public static string Display(IStringLocalizer l, string? name)
     {
-        if (string.IsNullOrWhiteSpace(name)) return name ?? "";
+        if (string.IsNullOrWhiteSpace(name))
+            return name ?? "";
         var slug = Slug(name);
-        if (slug.Length == 0) return name;
+        if (slug.Length == 0)
+            return name;
         var text = l[KeyPrefix + slug];
         return text.ResourceNotFound || string.IsNullOrWhiteSpace(text.Value) ? name : text.Value;
     }

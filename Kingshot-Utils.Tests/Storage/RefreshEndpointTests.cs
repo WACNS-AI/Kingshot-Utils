@@ -28,15 +28,20 @@ public class RefreshEndpointTests
 
         public Env(bool everyoneMayRefresh = false)
         {
-            Site = TestSignInStartupFilter.UseTestSignIn(new SiteFactory()).ConfigureTestServices(s =>
-            {
-                s.AddSingleton<IMightPulseClientFactory>(new FakeMightPulseClientFactory(Fake));
-                s.AddSingleton<IApiKeyStore>(Keys);
-                s.AddSingleton<TimeProvider>(Clock);
-            });
+            Site = TestSignInStartupFilter
+                .UseTestSignIn(new SiteFactory())
+                .ConfigureTestServices(s =>
+                {
+                    s.AddSingleton<IMightPulseClientFactory>(new FakeMightPulseClientFactory(Fake));
+                    s.AddSingleton<IApiKeyStore>(Keys);
+                    s.AddSingleton<TimeProvider>(Clock);
+                });
             if (everyoneMayRefresh)
             {
-                Site.Services.GetRequiredService<Kingshot_Utils.Access.FeatureAccessStore>().SaveAsync("data.refresh", "everyone").GetAwaiter().GetResult();
+                Site.Services.GetRequiredService<Kingshot_Utils.Access.FeatureAccessStore>()
+                    .SaveAsync("data.refresh", "everyone")
+                    .GetAwaiter()
+                    .GetResult();
             }
 
             Fake.Player.Result = Named("Old Name");
@@ -181,13 +186,19 @@ public class RefreshEndpointTests
         await Refresh(s);
         await Refresh(s); // too soon: logged, but never reaches the API
 
-        var rows = (await e.Db.QueryAsync<LogRow>(
-            "SELECT resource_key AS ResourceKey, user_id AS UserId, outcome AS Outcome FROM refresh_log ORDER BY id")).ToList();
+        var rows = (
+            await e.Db.QueryAsync<LogRow>(
+                "SELECT resource_key AS ResourceKey, user_id AS UserId, outcome AS Outcome FROM refresh_log ORDER BY id"
+            )
+        ).ToList();
         Assert.Equal(2, rows.Count);
         Assert.Equal((Key, s.UserId, "ok"), (rows[0].ResourceKey, rows[0].UserId, rows[0].Outcome));
         Assert.Equal((Key, s.UserId, "toosoon"), (rows[1].ResourceKey, rows[1].UserId, rows[1].Outcome));
 
-        var stored = await e.Db.ExecuteScalarAsync<long?>("SELECT refreshed_by_user_id FROM stored_resources WHERE resource_key = @k", new { k = Key });
+        var stored = await e.Db.ExecuteScalarAsync<long?>(
+            "SELECT refreshed_by_user_id FROM stored_resources WHERE resource_key = @k",
+            new { k = Key }
+        );
         Assert.Equal(s.UserId, stored);
     }
 
@@ -209,8 +220,16 @@ public class RefreshEndpointTests
         var now = e.Clock.GetUtcNow().UtcDateTime;
         for (var i = 0; i < 20; i++)
         {
-            await e.Db.ExecuteAsync("INSERT INTO refresh_log (resource_key, user_id, ip, requested_utc, outcome) VALUES (@k, @u, NULL, @t, @o)",
-                new { k = "player:governor:99999", u = uid, t = now.AddMinutes(-5), o = i < 19 ? "ok" : "toosoon" });
+            await e.Db.ExecuteAsync(
+                "INSERT INTO refresh_log (resource_key, user_id, ip, requested_utc, outcome) VALUES (@k, @u, NULL, @t, @o)",
+                new
+                {
+                    k = "player:governor:99999",
+                    u = uid,
+                    t = now.AddMinutes(-5),
+                    o = i < 19 ? "ok" : "toosoon",
+                }
+            );
         }
 
         e.Fake.Player.Result = Named("New Name");
@@ -247,7 +266,8 @@ public class RefreshEndpointTests
         e.Clock.Advance(TimeSpan.FromHours(2));
 
         var breaker = e.Site.Services.GetRequiredService<ApiKeyPool>().LeaseOf(1)!.Breaker;
-        for (var i = 0; i < 20; i++) breaker.RecordFailure();
+        for (var i = 0; i < 20; i++)
+            breaker.RecordFailure();
 
         Assert.Contains("Data service busy", await Body(await s.GetAsync(Page)));
     }
@@ -285,20 +305,42 @@ public class RefreshEndpointTests
         var now = e.Clock.GetUtcNow().UtcDateTime;
         for (var i = 0; i < 19; i++) // the cap is 20: one refresh left
         {
-            await e.Db.ExecuteAsync("INSERT INTO refresh_log (resource_key, user_id, ip, requested_utc, outcome) VALUES ('player:governor:99999', @u, NULL, @t, 'ok')",
-                new { u = s.UserId, t = now.AddMinutes(-5) });
+            await e.Db.ExecuteAsync(
+                "INSERT INTO refresh_log (resource_key, user_id, ip, requested_utc, outcome) VALUES ('player:governor:99999', @u, NULL, @t, 'ok')",
+                new { u = s.UserId, t = now.AddMinutes(-5) }
+            );
         }
 
         var gate = new TaskCompletionSource();
         e.Fake.PlayerGate = gate.Task;
         const string otherKey = "player:governor:183828663";
         // One token, fetched first: concurrent form loads would each rotate the antiforgery cookie and invalidate the other's token.
-        var token = Regex.Match(await Body(await s.GetAsync("/account")), "name=\"__RequestVerificationToken\" type=\"hidden\" value=\"([^\"]+)\"").Groups[1].Value;
+        var token = Regex
+            .Match(await Body(await s.GetAsync("/account")), "name=\"__RequestVerificationToken\" type=\"hidden\" value=\"([^\"]+)\"")
+            .Groups[1]
+            .Value;
         Assert.NotEmpty(token);
-        var first = s.PostAsync("/refresh", new() { ["resourceKey"] = Key, ["returnUrl"] = Page, ["__RequestVerificationToken"] = token });
-        var second = s.PostAsync("/refresh", new() { ["resourceKey"] = otherKey, ["returnUrl"] = Page, ["__RequestVerificationToken"] = token });
+        var first = s.PostAsync(
+            "/refresh",
+            new()
+            {
+                ["resourceKey"] = Key,
+                ["returnUrl"] = Page,
+                ["__RequestVerificationToken"] = token,
+            }
+        );
+        var second = s.PostAsync(
+            "/refresh",
+            new()
+            {
+                ["resourceKey"] = otherKey,
+                ["returnUrl"] = Page,
+                ["__RequestVerificationToken"] = token,
+            }
+        );
         // Let both reach the decision while the first API call is held in flight.
-        for (var i = 0; i < 100 && e.Fake.Player.Calls == 0; i++) await Task.Delay(50);
+        for (var i = 0; i < 100 && e.Fake.Player.Calls == 0; i++)
+            await Task.Delay(50);
         await Task.Delay(500);
         gate.SetResult();
         var results = new[] { Loc(await first), Loc(await second) };
@@ -320,8 +362,10 @@ public class RefreshEndpointTests
         var now = e.Clock.GetUtcNow().UtcDateTime;
         for (var i = 0; i < 19; i++) // the cap is 20: one refresh left
         {
-            await e.Db.ExecuteAsync("INSERT INTO refresh_log (resource_key, user_id, ip, requested_utc, outcome) VALUES ('player:governor:99999', @u, NULL, @t, 'ok')",
-                new { u = s.UserId, t = now.AddMinutes(-5) });
+            await e.Db.ExecuteAsync(
+                "INSERT INTO refresh_log (resource_key, user_id, ip, requested_utc, outcome) VALUES ('player:governor:99999', @u, NULL, @t, 'ok')",
+                new { u = s.UserId, t = now.AddMinutes(-5) }
+            );
         }
 
         e.Fake.Player.Result = new(status);
@@ -353,13 +397,22 @@ public class RefreshEndpointTests
         e.Clock.Advance(TimeSpan.FromHours(2));
         e.Fake.Player.Result = Named("Guest Refreshed");
         Assert.EndsWith("refreshed=1", Loc(await Refresh(guest)));
-        Assert.Equal(1, await e.Db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM refresh_log WHERE user_id IS NULL AND is_owner = 0 AND resource_key = @k", new { k = Key }));
+        Assert.Equal(
+            1,
+            await e.Db.ExecuteScalarAsync<int>(
+                "SELECT COUNT(*) FROM refresh_log WHERE user_id IS NULL AND is_owner = 0 AND resource_key = @k",
+                new { k = Key }
+            )
+        );
 
         // The default plan's hourly allowance (20) is counted per IP: fill it and the guest is capped.
         var now = e.Clock.GetUtcNow().UtcDateTime;
         for (var i = 0; i < 19; i++)
         {
-            await e.Db.ExecuteAsync("INSERT INTO refresh_log (resource_key, user_id, ip, is_owner, requested_utc, outcome) VALUES ('player:governor:99999', NULL, NULL, 0, @t, 'ok')", new { t = now.AddMinutes(-1) });
+            await e.Db.ExecuteAsync(
+                "INSERT INTO refresh_log (resource_key, user_id, ip, is_owner, requested_utc, outcome) VALUES ('player:governor:99999', NULL, NULL, 0, @t, 'ok')",
+                new { t = now.AddMinutes(-1) }
+            );
         }
 
         e.Clock.Advance(TimeSpan.FromHours(1) - TimeSpan.FromMinutes(30)); // past the wait, still inside the hour of the filler rows
@@ -381,8 +434,10 @@ public class RefreshEndpointTests
         var now = e.Clock.GetUtcNow().UtcDateTime;
         for (var i = 0; i < 30; i++) // the owner's break-glass refreshes: user_id NULL, same (absent) IP
         {
-            await e.Db.ExecuteAsync("INSERT INTO refresh_log (resource_key, user_id, ip, is_owner, requested_utc, outcome) VALUES ('player:governor:99999', NULL, NULL, 1, @t, 'ok')",
-                new { t = now.AddMinutes(-5) });
+            await e.Db.ExecuteAsync(
+                "INSERT INTO refresh_log (resource_key, user_id, ip, is_owner, requested_utc, outcome) VALUES ('player:governor:99999', NULL, NULL, 1, @t, 'ok')",
+                new { t = now.AddMinutes(-5) }
+            );
         }
 
         e.Fake.Player.Result = Named("Guest Refreshed");
@@ -391,7 +446,10 @@ public class RefreshEndpointTests
         e.Clock.Advance(TimeSpan.FromMinutes(1));
         var owner = await AdminSession.SignedInAsync(e.Site);
         await owner.PostFormAsync(Page, "/refresh", new() { ["resourceKey"] = Key, ["returnUrl"] = Page });
-        Assert.Equal(1, await e.Db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM refresh_log WHERE is_owner = 1 AND resource_key = @k", new { k = Key }));
+        Assert.Equal(
+            1,
+            await e.Db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM refresh_log WHERE is_owner = 1 AND resource_key = @k", new { k = Key })
+        );
     }
 
     [Fact]

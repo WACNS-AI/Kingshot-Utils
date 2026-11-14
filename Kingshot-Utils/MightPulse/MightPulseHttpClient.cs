@@ -35,19 +35,32 @@ public sealed class MightPulseHttpClient : IMightPulseClient
     /// <summary>The smallest <c>max_age</c> (seconds) MightPulse accepts; anything lower is rejected with a 422.</summary>
     public const int MinMaxAgeSeconds = 60;
 
-    private string FreshQuery => _maxAgeSeconds is { } m ? $"&max_age={Math.Max(MinMaxAgeSeconds, m).ToString(System.Globalization.CultureInfo.InvariantCulture)}" : "";
+    private string FreshQuery =>
+        _maxAgeSeconds is { } m
+            ? $"&max_age={Math.Max(MinMaxAgeSeconds, m).ToString(System.Globalization.CultureInfo.InvariantCulture)}"
+            : "";
 
-    public Task<MightPulseResult<PlayerDto>> GetPlayerAsync(string id, PlayerIncludes include = PlayerIncludes.Base,
-        PlayerIdType idType = PlayerIdType.GovernorId, CallPriority priority = CallPriority.Interactive, CancellationToken ct = default)
+    public Task<MightPulseResult<PlayerDto>> GetPlayerAsync(
+        string id,
+        PlayerIncludes include = PlayerIncludes.Base,
+        PlayerIdType idType = PlayerIdType.GovernorId,
+        CallPriority priority = CallPriority.Interactive,
+        CancellationToken ct = default
+    )
     {
         var path = $"/players/{Esc(id)}?include={include.ToQueryValue()}";
-        if (idType != PlayerIdType.GovernorId) path += $"&id_type={idType.ToQueryValue()}";
+        if (idType != PlayerIdType.GovernorId)
+            path += $"&id_type={idType.ToQueryValue()}";
         path += FreshQuery;
         return GetAsync<PlayerDto>(path, ct);
     }
 
-    public Task<MightPulseResult<PlayersBatchDto>> GetPlayersAsync(IReadOnlyList<string> ids, PlayerIncludes include = PlayerIncludes.Base,
-        CallPriority priority = CallPriority.Interactive, CancellationToken ct = default)
+    public Task<MightPulseResult<PlayersBatchDto>> GetPlayersAsync(
+        IReadOnlyList<string> ids,
+        PlayerIncludes include = PlayerIncludes.Base,
+        CallPriority priority = CallPriority.Interactive,
+        CancellationToken ct = default
+    )
     {
         if (ids.Count > MaxBatchIds)
             throw new ArgumentException($"At most {MaxBatchIds} ids per request.", nameof(ids));
@@ -55,41 +68,60 @@ public sealed class MightPulseHttpClient : IMightPulseClient
         return GetAsync<PlayersBatchDto>($"/players?ids={joined}&include={include.ToQueryValue()}{FreshQuery}", ct);
     }
 
-    public Task<MightPulseResult<AllianceDto>> GetAllianceAsync(int kid, string tag,
+    public Task<MightPulseResult<AllianceDto>> GetAllianceAsync(
+        int kid,
+        string tag,
         AllianceIncludes include = AllianceIncludes.Info | AllianceIncludes.Roster,
-        CallPriority priority = CallPriority.Interactive, CancellationToken ct = default) =>
-        GetAsync<AllianceDto>($"/alliances/{kid}/{Esc(tag)}?include={include.ToQueryValue()}", ct);
+        CallPriority priority = CallPriority.Interactive,
+        CancellationToken ct = default
+    ) => GetAsync<AllianceDto>($"/alliances/{kid}/{Esc(tag)}?include={include.ToQueryValue()}", ct);
 
-    public Task<MightPulseResult<KingdomPage>> GetKingdomsAsync(int page = 1, int size = 24,
-        CallPriority priority = CallPriority.Interactive, CancellationToken ct = default) =>
-        GetAsync<KingdomPage>($"/kingdoms?page={page}&size={size}", ct);
+    public Task<MightPulseResult<KingdomPage>> GetKingdomsAsync(
+        int page = 1,
+        int size = 24,
+        CallPriority priority = CallPriority.Interactive,
+        CancellationToken ct = default
+    ) => GetAsync<KingdomPage>($"/kingdoms?page={page}&size={size}", ct);
 
-    public Task<MightPulseResult<KingdomDetailDto>> GetKingdomAsync(int kid, bool includeBoards = false,
-        CallPriority priority = CallPriority.Interactive, CancellationToken ct = default) =>
-        GetAsync<KingdomDetailDto>($"/kingdoms/{kid}" + (includeBoards ? "?include=boards" : ""), ct);
+    public Task<MightPulseResult<KingdomDetailDto>> GetKingdomAsync(
+        int kid,
+        bool includeBoards = false,
+        CallPriority priority = CallPriority.Interactive,
+        CancellationToken ct = default
+    ) => GetAsync<KingdomDetailDto>($"/kingdoms/{kid}" + (includeBoards ? "?include=boards" : ""), ct);
 
-    public Task<MightPulseResult<RanksDto>> GetRanksAsync(int kid, string board, int limit = 100,
-        CallPriority priority = CallPriority.Interactive, CancellationToken ct = default) =>
-        GetAsync<RanksDto>($"/kingdoms/{kid}/ranks?board={Esc(board)}&limit={limit}", ct);
+    public Task<MightPulseResult<RanksDto>> GetRanksAsync(
+        int kid,
+        string board,
+        int limit = 100,
+        CallPriority priority = CallPriority.Interactive,
+        CancellationToken ct = default
+    ) => GetAsync<RanksDto>($"/kingdoms/{kid}/ranks?board={Esc(board)}&limit={limit}", ct);
 
-    public Task<MightPulseResult<KingdomEventsDto>> GetEventsAsync(int kid,
-        CallPriority priority = CallPriority.Interactive, CancellationToken ct = default) =>
-        GetAsync<KingdomEventsDto>($"/kingdoms/{kid}/events", ct);
+    public Task<MightPulseResult<KingdomEventsDto>> GetEventsAsync(
+        int kid,
+        CallPriority priority = CallPriority.Interactive,
+        CancellationToken ct = default
+    ) => GetAsync<KingdomEventsDto>($"/kingdoms/{kid}/events", ct);
 
-    public Task<MightPulseResult<KvkDto>> GetKvkAsync(int kid,
-        CallPriority priority = CallPriority.Interactive, CancellationToken ct = default) =>
-        GetAsync<KvkDto>($"/kingdoms/{kid}/kvk", ct);
+    public Task<MightPulseResult<KvkDto>> GetKvkAsync(
+        int kid,
+        CallPriority priority = CallPriority.Interactive,
+        CancellationToken ct = default
+    ) => GetAsync<KvkDto>($"/kingdoms/{kid}/kvk", ct);
 
-    public Task<MightPulseResult<KvkScoresDto>> GetKvkScoresAsync(int kid,
-        CallPriority priority = CallPriority.Interactive, CancellationToken ct = default) =>
-        GetAsync<KvkScoresDto>($"/kingdoms/{kid}/kvk/scores", ct);
+    public Task<MightPulseResult<KvkScoresDto>> GetKvkScoresAsync(
+        int kid,
+        CallPriority priority = CallPriority.Interactive,
+        CancellationToken ct = default
+    ) => GetAsync<KvkScoresDto>($"/kingdoms/{kid}/kvk/scores", ct);
 
     public Task<MightPulseResult<KvkMatchupsDto>> GetKvkMatchupsAsync(
-        CallPriority priority = CallPriority.Interactive, CancellationToken ct = default) =>
-        GetAsync<KvkMatchupsDto>("/kvk/matchups", ct);
+        CallPriority priority = CallPriority.Interactive,
+        CancellationToken ct = default
+    ) => GetAsync<KvkMatchupsDto>("/kvk/matchups", ct);
 
-    public Task<MightPulseResult<UsageDto>> GetUsageAsync(CancellationToken ct = default) =>
-        GetAsync<UsageDto>("/usage", ct);
+    public Task<MightPulseResult<UsageDto>> GetUsageAsync(CancellationToken ct = default) => GetAsync<UsageDto>("/usage", ct);
 
     private static string Esc(string s) => Uri.EscapeDataString(s);
 
@@ -129,7 +161,8 @@ public sealed class MightPulseHttpClient : IMightPulseClient
                 if (!string.IsNullOrWhiteSpace(body))
                 {
                     doc = JsonDocument.Parse(body);
-                    if (doc.RootElement.ValueKind == JsonValueKind.Object) root = doc.RootElement;
+                    if (doc.RootElement.ValueKind == JsonValueKind.Object)
+                        root = doc.RootElement;
                 }
             }
             catch (JsonException) { }
@@ -139,8 +172,12 @@ public sealed class MightPulseHttpClient : IMightPulseClient
                 var code = (int)resp.StatusCode;
                 var errorCode = Str(root, "error") ?? Str(root, "code");
                 TimeSpan? retryAfter = HeaderRetryAfter(resp);
-                if (retryAfter is null && Num(root, "retry_after") is { } secs) retryAfter = ClampRetryAfter(TimeSpan.FromSeconds(Math.Clamp(double.IsNaN(secs) ? 0 : secs, 0, MaxRetryAfter.TotalSeconds)));
-                else if (retryAfter is { } ra) retryAfter = ClampRetryAfter(ra);
+                if (retryAfter is null && Num(root, "retry_after") is { } secs)
+                    retryAfter = ClampRetryAfter(
+                        TimeSpan.FromSeconds(Math.Clamp(double.IsNaN(secs) ? 0 : secs, 0, MaxRetryAfter.TotalSeconds))
+                    );
+                else if (retryAfter is { } ra)
+                    retryAfter = ClampRetryAfter(ra);
 
                 // KvK scores not published yet: an expected "no data", whatever the status code, so it can never
                 // count as an API failure (and trip the breaker).
@@ -154,12 +191,23 @@ public sealed class MightPulseHttpClient : IMightPulseClient
                     if (Bool(root, "pending") == true)
                         return new MightPulseResult<T>(MightPulseStatus.Pending, RetryAfter: retryAfter);
                     T? value;
-                    try { value = root.Value.Deserialize<T>(MightPulseJson.Options); }
-                    catch (JsonException) { return new MightPulseResult<T>(MightPulseStatus.Unavailable, ErrorCode: "invalid_body"); }
-                    return new MightPulseResult<T>(MightPulseStatus.Ok, value,
+                    try
+                    {
+                        value = root.Value.Deserialize<T>(MightPulseJson.Options);
+                    }
+                    catch (JsonException)
+                    {
+                        return new MightPulseResult<T>(MightPulseStatus.Unavailable, ErrorCode: "invalid_body");
+                    }
+                    return new MightPulseResult<T>(
+                        MightPulseStatus.Ok,
+                        value,
                         IsStale: Bool(root, "fresh") == false,
-                        AgeSeconds: Num(root, "age_seconds") is { } age && !double.IsNaN(age) ? (int)Math.Clamp(age, 0, int.MaxValue) : null,
-                        RetryAfter: retryAfter);
+                        AgeSeconds: Num(root, "age_seconds") is { } age && !double.IsNaN(age)
+                            ? (int)Math.Clamp(age, 0, int.MaxValue)
+                            : null,
+                        RetryAfter: retryAfter
+                    );
                 }
 
                 var status = code switch
@@ -182,24 +230,33 @@ public sealed class MightPulseHttpClient : IMightPulseClient
     public static readonly TimeSpan MaxRetryAfter = TimeSpan.FromDays(1);
 
     private static TimeSpan ClampRetryAfter(TimeSpan t) =>
-        t < TimeSpan.Zero ? TimeSpan.Zero : t > MaxRetryAfter ? MaxRetryAfter : t;
+        t < TimeSpan.Zero ? TimeSpan.Zero
+        : t > MaxRetryAfter ? MaxRetryAfter
+        : t;
 
     /// <summary>A throwing subscriber must never lose the response, nor stop other subscribers.</summary>
     private void RaiseRateLimitObserved(RateLimitSnapshot snap)
     {
         var handlers = RateLimitObserved;
-        if (handlers is null) return;
+        if (handlers is null)
+            return;
         foreach (var h in handlers.GetInvocationList())
         {
-            try { ((Action<RateLimitSnapshot>)h)(snap); }
-            catch { /* subscriber bug; the response is still valid */ }
+            try
+            {
+                ((Action<RateLimitSnapshot>)h)(snap);
+            }
+            catch
+            { /* subscriber bug; the response is still valid */
+            }
         }
     }
 
     private static TimeSpan? HeaderRetryAfter(HttpResponseMessage resp)
     {
         var ra = resp.Headers.RetryAfter;
-        if (ra?.Delta is { } delta) return delta;
+        if (ra?.Delta is { } delta)
+            return delta;
         if (ra?.Date is { } date)
         {
             var diff = date - DateTimeOffset.UtcNow;
@@ -216,5 +273,6 @@ public sealed class MightPulseHttpClient : IMightPulseClient
 
     private static bool? Bool(JsonElement? e, string name) =>
         e is { } o && o.TryGetProperty(name, out var p) && (p.ValueKind == JsonValueKind.True || p.ValueKind == JsonValueKind.False)
-            ? p.GetBoolean() : null;
+            ? p.GetBoolean()
+            : null;
 }

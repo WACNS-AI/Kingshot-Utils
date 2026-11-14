@@ -8,7 +8,8 @@ public static class UtcTime
     /// <summary>"2026-10-26T07:33:20Z", or null when the value is missing or out of range.</summary>
     public static string? Iso(long? unixSeconds)
     {
-        if (unixSeconds is not { } s || s < 0 || s > 253_402_300_799) return null;
+        if (unixSeconds is not { } s || s < 0 || s > 253_402_300_799)
+            return null;
         return DateTimeOffset.FromUnixTimeSeconds(s).UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
     }
 }

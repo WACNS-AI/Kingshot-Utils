@@ -31,8 +31,10 @@ public class CrawlerJobTests
             Assert.Equal(CallPriority.Background, p);
             Assert.Null(userId);
             Calls.Add(r.Key);
-            if (Overrides.TryGetValue(r.Key, out var o)) return Task.FromResult(o);
-            if (Rule?.Invoke(r.Key) is { } ruled) return Task.FromResult(ruled);
+            if (Overrides.TryGetValue(r.Key, out var o))
+                return Task.FromResult(o);
+            if (Rule?.Invoke(r.Key) is { } ruled)
+                return Task.FromResult(ruled);
             object? value = r switch
             {
                 KingdomResource => Fixture<KingdomDetailDto>("kingdom_boards.json"),
@@ -41,7 +43,13 @@ public class CrawlerJobTests
                 PlayersBatchResource b => new PlayersBatchDto
                 {
                     Ok = true,
-                    Players = b.Ids.Select(id => new PlayerDto { GovernorId = long.Parse(id), Player = new PlayerBaseDto { GovernorId = long.Parse(id), NickName = "P" + id } }).ToList(),
+                    Players = b
+                        .Ids.Select(id => new PlayerDto
+                        {
+                            GovernorId = long.Parse(id),
+                            Player = new PlayerBaseDto { GovernorId = long.Parse(id), NickName = "P" + id },
+                        })
+                        .ToList(),
                 },
                 _ => null,
             };
@@ -65,17 +73,27 @@ public class CrawlerJobTests
 
         public async Task Configure(Func<SiteSettings, SiteSettings> change) => await Settings.SaveAsync(change(await Settings.GetAsync()));
 
-        public Task<DateTime?> DueOf(string key) => Db.QuerySingleOrDefaultAsync<DateTime?>("SELECT due_utc FROM crawl_queue WHERE resource_key = @key", new { key });
+        public Task<DateTime?> DueOf(string key) =>
+            Db.QuerySingleOrDefaultAsync<DateTime?>("SELECT due_utc FROM crawl_queue WHERE resource_key = @key", new { key });
 
         public void Dispose() => Site.Dispose();
     }
 
-    private static SiteSettings Home(SiteSettings s) => s with
-    {
-        HomeKingdomId = 1241, CrawlerEnabled = true, CrawlerScope = CrawlerScope.Home, CrawlerAlliancesPerKingdom = 3,
-        CrawlerMaxCallsPerMinute = 1000, CrawlerTickSeconds = 60, CrawlerMaxCallsPerDay = 10_000, CrawlerIntervalHours = 24,
-        CrawlerTopPlayers = true, CrawlerPlayerDetails = false, CrawlerRefreshStored = false,
-    };
+    private static SiteSettings Home(SiteSettings s) =>
+        s with
+        {
+            HomeKingdomId = 1241,
+            CrawlerEnabled = true,
+            CrawlerScope = CrawlerScope.Home,
+            CrawlerAlliancesPerKingdom = 3,
+            CrawlerMaxCallsPerMinute = 1000,
+            CrawlerTickSeconds = 60,
+            CrawlerMaxCallsPerDay = 10_000,
+            CrawlerIntervalHours = 24,
+            CrawlerTopPlayers = true,
+            CrawlerPlayerDetails = false,
+            CrawlerRefreshStored = false,
+        };
 
     [Fact]
     public async Task Does_nothing_while_disabled()
@@ -157,7 +175,15 @@ public class CrawlerJobTests
     public async Task Refreshes_every_stored_copy_older_than_the_interval()
     {
         using var e = new Env();
-        await e.Configure(s => Home(s) with { HomeKingdomId = null, CrawlerScope = CrawlerScope.List, CrawlerKingdoms = [], CrawlerRefreshStored = true });
+        await e.Configure(s =>
+            Home(s) with
+            {
+                HomeKingdomId = null,
+                CrawlerScope = CrawlerScope.List,
+                CrawlerKingdoms = [],
+                CrawlerRefreshStored = true,
+            }
+        );
         await e.Store.SaveAsync(new StoredCopy("events:77", "{}", MightPulseStatus.Ok, T0.AddHours(-30), 0, null, null));
         await e.Store.SaveAsync(new StoredCopy("events:78", "{}", MightPulseStatus.Ok, T0.AddHours(-2), 0, null, null));
 
@@ -170,12 +196,31 @@ public class CrawlerJobTests
     {
         using var e = new Env();
         await e.Configure(s => Home(s) with { CrawlerScope = CrawlerScope.All, CrawlerAlliancesPerKingdom = 0, CrawlerTopPlayers = false });
-        e.Refresher.Rule = key => key switch
-        {
-            "kingdoms:1:100" => new(MightPulseStatus.Ok, new KingdomPage { Ok = true, Page = 1, Pages = 2, Kingdoms = [new KingdomDto { Kid = 5 }, new KingdomDto { Kid = 6 }] }),
-            "kingdoms:2:100" => new(MightPulseStatus.Ok, new KingdomPage { Ok = true, Page = 2, Pages = 2, Kingdoms = [new KingdomDto { Kid = 7 }] }),
-            _ => null,
-        };
+        e.Refresher.Rule = key =>
+            key switch
+            {
+                "kingdoms:1:100" => new(
+                    MightPulseStatus.Ok,
+                    new KingdomPage
+                    {
+                        Ok = true,
+                        Page = 1,
+                        Pages = 2,
+                        Kingdoms = [new KingdomDto { Kid = 5 }, new KingdomDto { Kid = 6 }],
+                    }
+                ),
+                "kingdoms:2:100" => new(
+                    MightPulseStatus.Ok,
+                    new KingdomPage
+                    {
+                        Ok = true,
+                        Page = 2,
+                        Pages = 2,
+                        Kingdoms = [new KingdomDto { Kid = 7 }],
+                    }
+                ),
+                _ => null,
+            };
 
         await e.Job.RunOnceAsync(T0, default);
         Assert.Equal(["kingdoms:1:100", "kingdom:5", "kingdom:6"], e.Refresher.Calls);
@@ -199,12 +244,21 @@ public class CrawlerJobTests
         var job = f.Services.GetRequiredService<CrawlerJob>();
         await job.EnqueueAsync(["kingdom:9"], DateTimeOffset.UtcNow);
 
-        Dictionary<string, string> Form(string scope, string kingdoms) => new()
-        {
-            ["scope"] = scope, ["kingdoms"] = kingdoms, ["intervalHours"] = "6", ["maxCallsPerDay"] = "3000", ["maxCallsPerMinute"] = "30",
-            ["tickSeconds"] = "20", ["alliancesPerKingdom"] = "50", ["retryMinutes"] = "5", ["searchMinChars"] = "3", ["searchMaxResults"] = "40",
-            ["refreshStored"] = "true",
-        };
+        Dictionary<string, string> Form(string scope, string kingdoms) =>
+            new()
+            {
+                ["scope"] = scope,
+                ["kingdoms"] = kingdoms,
+                ["intervalHours"] = "6",
+                ["maxCallsPerDay"] = "3000",
+                ["maxCallsPerMinute"] = "30",
+                ["tickSeconds"] = "20",
+                ["alliancesPerKingdom"] = "50",
+                ["retryMinutes"] = "5",
+                ["searchMinChars"] = "3",
+                ["searchMaxResults"] = "40",
+                ["refreshStored"] = "true",
+            };
 
         var bad = await admin.PostFormAsync("/admin/crawler", "/admin/crawler/settings", Form("List", "abc"));
         Assert.Equal(HttpStatusCode.OK, bad.StatusCode);

@@ -15,7 +15,8 @@ public sealed class StatusController : Controller
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Index(int code)
     {
-        if (code is < 400 or > 599) code = StatusCodes.Status404NotFound;
+        if (code is < 400 or > 599)
+            code = StatusCodes.Status404NotFound;
         Response.StatusCode = code;
         return code switch
         {

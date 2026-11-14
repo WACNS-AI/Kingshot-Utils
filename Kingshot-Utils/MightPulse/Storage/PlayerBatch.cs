@@ -14,22 +14,43 @@ public static class PlayerBatch
 
     /// <returns>The call's result and the governor ids it returned.</returns>
     public static async Task<(MightPulseResult<object> Result, IReadOnlySet<string> Found)> RefreshAsync(
-        IMightPulseRefresher refresher, StoredResourceStore store, IReadOnlyList<string> ids, DateTimeOffset now, CancellationToken ct)
+        IMightPulseRefresher refresher,
+        StoredResourceStore store,
+        IReadOnlyList<string> ids,
+        DateTimeOffset now,
+        CancellationToken ct
+    )
     {
-        if (ids.Count is < 1 or > MaxIds) throw new ArgumentOutOfRangeException(nameof(ids), $"1 to {MaxIds} ids per batch.");
+        if (ids.Count is < 1 or > MaxIds)
+            throw new ArgumentOutOfRangeException(nameof(ids), $"1 to {MaxIds} ids per batch.");
         var batch = new PlayersBatchResource(ids);
         var result = await refresher.RefreshAsync(batch, CallPriority.Background, null, ct).ConfigureAwait(false);
         var found = new HashSet<string>(StringComparer.Ordinal);
-        if (result.Status != MightPulseStatus.Ok || result.Value is not PlayersBatchDto dto) return (result, found);
+        if (result.Status != MightPulseStatus.Ok || result.Value is not PlayersBatchDto dto)
+            return (result, found);
 
         foreach (var p in dto.Players ?? [])
         {
-            if ((p.GovernorId ?? p.Player?.GovernorId) is not { } gid) continue;
+            if ((p.GovernorId ?? p.Player?.GovernorId) is not { } gid)
+                continue;
             var id = gid.ToString(CultureInfo.InvariantCulture);
-            if (!ids.Contains(id)) continue;
+            if (!ids.Contains(id))
+                continue;
             found.Add(id);
-            await store.SaveAsync(new StoredCopy(new PlayerResource(id, PlayerIdType.GovernorId).Key,
-                JsonSerializer.Serialize(p, MightPulseJson.Options), MightPulseStatus.Ok, now, 0, null, null), ct).ConfigureAwait(false);
+            await store
+                .SaveAsync(
+                    new StoredCopy(
+                        new PlayerResource(id, PlayerIdType.GovernorId).Key,
+                        JsonSerializer.Serialize(p, MightPulseJson.Options),
+                        MightPulseStatus.Ok,
+                        now,
+                        0,
+                        null,
+                        null
+                    ),
+                    ct
+                )
+                .ConfigureAwait(false);
         }
 
         await store.DeleteAsync(batch.Key, ct).ConfigureAwait(false);

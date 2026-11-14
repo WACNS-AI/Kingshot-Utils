@@ -9,7 +9,8 @@ public sealed record AllianceMemberVm(
     long? Kills,
     int? AllianceRank,
     string? AllianceRankLabel,
-    string? AvatarUrl);
+    string? AvatarUrl
+);
 
 /// <summary>An alliance with its roster. <see cref="Tag"/> is the tag as the game spells it (case kept).</summary>
 public sealed record AllianceDetailsVm

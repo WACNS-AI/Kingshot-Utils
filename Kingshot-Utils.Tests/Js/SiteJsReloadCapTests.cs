@@ -11,7 +11,8 @@ public class SiteJsReloadCapTests
     private static string RepoRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Kingshot-Utils.slnx"))) dir = dir.Parent;
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Kingshot-Utils.slnx")))
+            dir = dir.Parent;
         Assert.NotNull(dir);
         return dir!.FullName;
     }
@@ -36,10 +37,16 @@ public class SiteJsReloadCapTests
     public void Site_js_stops_after_12_reloads_in_a_stub_dom()
     {
         var node = FindNode();
-        if (node is null) return; // Node is optional on build machines; the static test above still guards the cap.
+        if (node is null)
+            return; // Node is optional on build machines; the static test above still guards the cap.
 
         var harness = Path.Combine(RepoRoot(), "Kingshot-Utils.Tests", "Js", "reload-cap-harness.js");
-        var psi = new ProcessStartInfo(node) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
+        var psi = new ProcessStartInfo(node)
+        {
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+        };
         psi.ArgumentList.Add(harness);
         psi.ArgumentList.Add(SiteJs);
         using var p = Process.Start(psi)!;
@@ -57,10 +64,16 @@ public class SiteJsReloadCapTests
     public void Site_js_refreshes_data_in_place_in_a_stub_dom()
     {
         var node = FindNode();
-        if (node is null) return; // Node is optional on build machines.
+        if (node is null)
+            return; // Node is optional on build machines.
 
         var harness = Path.Combine(RepoRoot(), "Kingshot-Utils.Tests", "Js", "refresh-in-place-harness.js");
-        var psi = new ProcessStartInfo(node) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
+        var psi = new ProcessStartInfo(node)
+        {
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+        };
         psi.ArgumentList.Add(harness);
         psi.ArgumentList.Add(SiteJs);
         using var p = Process.Start(psi)!;
@@ -77,10 +90,16 @@ public class SiteJsReloadCapTests
     public void Site_js_language_switch_waits_for_keyboard_users_in_a_stub_dom()
     {
         var node = FindNode();
-        if (node is null) return; // Node is optional on build machines.
+        if (node is null)
+            return; // Node is optional on build machines.
 
         var harness = Path.Combine(RepoRoot(), "Kingshot-Utils.Tests", "Js", "language-switch-harness.js");
-        var psi = new ProcessStartInfo(node) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
+        var psi = new ProcessStartInfo(node)
+        {
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+        };
         psi.ArgumentList.Add(harness);
         psi.ArgumentList.Add(SiteJs);
         using var p = Process.Start(psi)!;
@@ -92,12 +111,15 @@ public class SiteJsReloadCapTests
     private static string? FindNode()
     {
         var names = OperatingSystem.IsWindows() ? new[] { "node.exe" } : new[] { "node" };
-        foreach (var dir in (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
+        foreach (
+            var dir in (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
+        )
         {
             foreach (var n in names)
             {
                 var full = Path.Combine(dir.Trim(), n);
-                if (File.Exists(full)) return full;
+                if (File.Exists(full))
+                    return full;
             }
         }
 

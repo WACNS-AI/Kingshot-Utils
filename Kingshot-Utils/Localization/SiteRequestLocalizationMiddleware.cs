@@ -9,10 +9,7 @@ namespace Kingshot_Utils.Localization;
 /// resolved from the culture cookie, then Accept-Language, then <see cref="SiteSettings.DefaultCulture"/>.
 /// The framework middleware is rebuilt only when the settings instance changes (saves replace it).
 /// </summary>
-public sealed class SiteRequestLocalizationMiddleware(
-    RequestDelegate next,
-    SafeSiteSettings settings,
-    ILoggerFactory loggerFactory)
+public sealed class SiteRequestLocalizationMiddleware(RequestDelegate next, SafeSiteSettings settings, ILoggerFactory loggerFactory)
 {
     private volatile Built? _built;
 

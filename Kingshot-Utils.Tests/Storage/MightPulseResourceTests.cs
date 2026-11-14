@@ -5,20 +5,21 @@ namespace Kingshot_Utils.Tests.Storage;
 
 public class MightPulseResourceTests
 {
-    public static TheoryData<MightPulseResource, string> Samples => new()
-    {
-        { new PlayerResource("177028650", PlayerIdType.GovernorId), "player:governor:177028650" },
-        { new PlayerResource("12345678", PlayerIdType.Uid), "player:uid:12345678" },
-        { new PlayersBatchResource(["300000", "100000", "200000"]), "players:100000,200000,300000" },
-        { new AllianceResource(245, "AbC"), "alliance:245:AbC" },
-        { new KingdomResource(245), "kingdom:245" },
-        { new RanksResource(245, "personal_power"), "ranks:245:personal_power" },
-        { new EventsResource(245), "events:245" },
-        { new KvkResource(245), "kvk:245" },
-        { new KvkScoresResource(245), "kvkscores:245" },
-        { new KvkMatchupsResource(), "kvkmatchups" },
-        { new KingdomsPageResource(2, 24), "kingdoms:2:24" },
-    };
+    public static TheoryData<MightPulseResource, string> Samples =>
+        new()
+        {
+            { new PlayerResource("177028650", PlayerIdType.GovernorId), "player:governor:177028650" },
+            { new PlayerResource("12345678", PlayerIdType.Uid), "player:uid:12345678" },
+            { new PlayersBatchResource(["300000", "100000", "200000"]), "players:100000,200000,300000" },
+            { new AllianceResource(245, "AbC"), "alliance:245:AbC" },
+            { new KingdomResource(245), "kingdom:245" },
+            { new RanksResource(245, "personal_power"), "ranks:245:personal_power" },
+            { new EventsResource(245), "events:245" },
+            { new KvkResource(245), "kvk:245" },
+            { new KvkScoresResource(245), "kvkscores:245" },
+            { new KvkMatchupsResource(), "kvkmatchups" },
+            { new KingdomsPageResource(2, 24), "kingdoms:2:24" },
+        };
 
     [Theory]
     [MemberData(nameof(Samples))]

@@ -14,11 +14,12 @@ public class ShellResilienceTests
     private sealed class ThrowingSettings : ISiteSettingsService
     {
         public Task<SiteSettings> GetAsync(CancellationToken ct = default) => throw new InvalidOperationException("settings store down");
-        public Task SaveAsync(SiteSettings settings, CancellationToken ct = default) => throw new InvalidOperationException("settings store down");
+
+        public Task SaveAsync(SiteSettings settings, CancellationToken ct = default) =>
+            throw new InvalidOperationException("settings store down");
     }
 
-    private static HttpClient Client(SiteFactory f) =>
-        f.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+    private static HttpClient Client(SiteFactory f) => f.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
     [Theory]
     [InlineData("/")]
@@ -44,7 +45,8 @@ public class ShellResilienceTests
     public async Task Invalid_culture_code_is_skipped_in_the_language_select()
     {
         using var f = new SiteFactory();
-        await f.Services.GetRequiredService<ISiteSettingsService>()
+        await f
+            .Services.GetRequiredService<ISiteSettingsService>()
             .SaveAsync(new SiteSettings { EnabledCultures = ["en", "not a culture!", "ar"] });
 
         var res = await Client(f).GetAsync("/");
@@ -60,7 +62,8 @@ public class ShellResilienceTests
     public async Task Chronicle_links_only_safe_hrefs()
     {
         using var f = new SiteFactory().ConfigureTestServices(s =>
-            s.AddControllersWithViews().AddApplicationPart(typeof(ChronicleProbeController).Assembly));
+            s.AddControllersWithViews().AddApplicationPart(typeof(ChronicleProbeController).Assembly)
+        );
 
         var html = await Client(f).GetStringAsync("/test/chronicle");
 

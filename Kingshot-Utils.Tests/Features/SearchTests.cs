@@ -16,7 +16,9 @@ public class SearchTests
     private static string Fixture(string name) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", name));
 
     private static Task Save(SiteFactory f, string key, string json) =>
-        f.Services.GetRequiredService<StoredResourceStore>().SaveAsync(new StoredCopy(key, json, MightPulseStatus.Ok, DateTimeOffset.UtcNow, 0, null, null));
+        f
+            .Services.GetRequiredService<StoredResourceStore>()
+            .SaveAsync(new StoredCopy(key, json, MightPulseStatus.Ok, DateTimeOffset.UtcNow, 0, null, null));
 
     private static SearchIndex Index(SiteFactory f) => f.Services.GetRequiredService<SearchIndex>();
 
@@ -63,11 +65,22 @@ public class SearchTests
     public async Task Ids_exact_names_and_prefixes_rank_first_and_arabic_works()
     {
         using var f = new SiteFactory();
-        static string Player(long gid, string name, long power) => JsonSerializer.Serialize(new PlayerDto
-        {
-            GovernorId = gid, Uid = gid + 1,
-            Player = new PlayerBaseDto { GovernorId = gid, NickName = name, Kid = 10, Power = power },
-        }, MightPulseJson.Options);
+        static string Player(long gid, string name, long power) =>
+            JsonSerializer.Serialize(
+                new PlayerDto
+                {
+                    GovernorId = gid,
+                    Uid = gid + 1,
+                    Player = new PlayerBaseDto
+                    {
+                        GovernorId = gid,
+                        NickName = name,
+                        Kid = 10,
+                        Power = power,
+                    },
+                },
+                MightPulseJson.Options
+            );
         await Save(f, "player:governor:11111111", Player(11111111, "Big Ali", 900));
         await Save(f, "player:governor:22222222", Player(22222222, "Ali", 10));
         await Save(f, "player:governor:33333333", Player(33333333, "Alice", 50));
@@ -87,7 +100,9 @@ public class SearchTests
     {
         using var f = new SiteFactory();
         var store = new StoredResourceStore(f.Services.GetRequiredService<Kingshot_Utils.Data.IMySqlDb>()); // no index: an old copy
-        await store.SaveAsync(new StoredCopy("alliance:1241:NAM", Fixture("alliance_full.json"), MightPulseStatus.Ok, DateTimeOffset.UtcNow, 0, null, null));
+        await store.SaveAsync(
+            new StoredCopy("alliance:1241:NAM", Fixture("alliance_full.json"), MightPulseStatus.Ok, DateTimeOffset.UtcNow, 0, null, null)
+        );
         Assert.Empty(await Index(f).SearchAlliancesAsync("NAM", 25));
 
         Assert.Equal(1, await Index(f).RebuildAsync(store));
@@ -138,11 +153,24 @@ public class SearchTests
 
         for (var i = 1; i <= 7; i++)
         {
-            await Save(f, $"player:governor:5555555{i}", JsonSerializer.Serialize(new PlayerDto
-            {
-                GovernorId = 55555550 + i,
-                Player = new PlayerBaseDto { GovernorId = 55555550 + i, NickName = $"Zedd {i}", Kid = 9, Power = i },
-            }, MightPulseJson.Options));
+            await Save(
+                f,
+                $"player:governor:5555555{i}",
+                JsonSerializer.Serialize(
+                    new PlayerDto
+                    {
+                        GovernorId = 55555550 + i,
+                        Player = new PlayerBaseDto
+                        {
+                            GovernorId = 55555550 + i,
+                            NickName = $"Zedd {i}",
+                            Kid = 9,
+                            Power = i,
+                        },
+                    },
+                    MightPulseJson.Options
+                )
+            );
         }
 
         var capped = await (await client.GetAsync("/players/search?q=Zedd")).Content.ReadAsStringAsync();

@@ -71,8 +71,11 @@ public class AdminAuthTests
         using var f = new SiteFactory();
         var session = new AdminSession(f);
 
-        var res = await session.PostFormAsync("/admin/login", "/admin/login",
-            new() { ["password"] = "owner-pass", ["returnUrl"] = "https://evil.example" });
+        var res = await session.PostFormAsync(
+            "/admin/login",
+            "/admin/login",
+            new() { ["password"] = "owner-pass", ["returnUrl"] = "https://evil.example" }
+        );
 
         Assert.Equal("/admin", res.Headers.Location!.OriginalString);
     }
@@ -169,8 +172,11 @@ public class AdminAuthTests
     public async Task Unconfigured_site_cannot_sign_in_and_explains_why()
     {
         using var f = new SiteFactory();
-        var bare = f.WithWebHostBuilder(b => b.ConfigureAppConfiguration((_, c) =>
-            c.AddInMemoryCollection(new Dictionary<string, string?> { ["Admin:InitialPassword"] = "" })));
+        var bare = f.WithWebHostBuilder(b =>
+            b.ConfigureAppConfiguration(
+                (_, c) => c.AddInMemoryCollection(new Dictionary<string, string?> { ["Admin:InitialPassword"] = "" })
+            )
+        );
         var session = new AdminSession(bare);
 
         var html = await (await session.GetAsync("/admin/login")).Content.ReadAsStringAsync();

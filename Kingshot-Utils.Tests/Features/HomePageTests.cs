@@ -17,7 +17,8 @@ public class HomePageTests
     private static async Task<(HttpStatusCode Status, string Html)> GetAsync(SiteFactory f, string url, string? culture = null)
     {
         using var req = new HttpRequestMessage(HttpMethod.Get, url);
-        if (culture is not null) req.Headers.Add("Cookie", $".AspNetCore.Culture=c%3D{culture}%7Cuic%3D{culture}");
+        if (culture is not null)
+            req.Headers.Add("Cookie", $".AspNetCore.Culture=c%3D{culture}%7Cuic%3D{culture}");
         var res = await f.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false }).SendAsync(req);
         return (res.StatusCode, await res.Content.ReadAsStringAsync());
     }
@@ -35,23 +36,35 @@ public class HomePageTests
         fake.Kingdom.Returns(TestFixtures.Load<KingdomDetailDto>("kingdom_boards.json"));
         fake.Kvk.Returns(TestFixtures.Load<KvkDto>("kvk.json"));
         fake.KvkScores.Returns(TestFixtures.Load<KvkScoresDto>("kvk_scores.json"));
-        fake.Events.Returns(new KingdomEventsDto
-        {
-            Kid = 1241,
-            Categories =
-            [
-                new EventCategoryDto
-                {
-                    Name = "Battle",
-                    Events =
-                    [
-                        new KingdomEventDto { Name = "Already started", BeginTs = Unix(now.AddHours(-3)), EndTs = Unix(now.AddHours(3)) },
-                        new KingdomEventDto { Name = "Bear Hunt", BeginTs = Unix(now.AddHours(4)), EndTs = Unix(now.AddHours(5)) },
-                        new KingdomEventDto { Name = "Arena reset", BeginTs = Unix(now.AddHours(20)) },
-                    ],
-                },
-            ],
-        });
+        fake.Events.Returns(
+            new KingdomEventsDto
+            {
+                Kid = 1241,
+                Categories =
+                [
+                    new EventCategoryDto
+                    {
+                        Name = "Battle",
+                        Events =
+                        [
+                            new KingdomEventDto
+                            {
+                                Name = "Already started",
+                                BeginTs = Unix(now.AddHours(-3)),
+                                EndTs = Unix(now.AddHours(3)),
+                            },
+                            new KingdomEventDto
+                            {
+                                Name = "Bear Hunt",
+                                BeginTs = Unix(now.AddHours(4)),
+                                EndTs = Unix(now.AddHours(5)),
+                            },
+                            new KingdomEventDto { Name = "Arena reset", BeginTs = Unix(now.AddHours(20)) },
+                        ],
+                    },
+                ],
+            }
+        );
         return fake;
     }
 
@@ -144,14 +157,30 @@ public class HomePageTests
     public async Task In_progress_day_on_home_is_live_not_won_or_lost()
     {
         var fake = ConfiguredFake();
-        fake.KvkScores.Returns(TestFixtures.Load<KvkScoresDto>("kvk_scores.json") with
-        {
-            Days =
-            [
-                new KvkDayScoreDto { Day = 1, Name = "I", Status = "Ended", KingdomScore = 1, OpponentScore = 2 },
-                new KvkDayScoreDto { Day = 2, Name = "II", Status = "In Progress", KingdomScore = 3, OpponentScore = 2 },
-            ],
-        });
+        fake.KvkScores.Returns(
+            TestFixtures.Load<KvkScoresDto>("kvk_scores.json") with
+            {
+                Days =
+                [
+                    new KvkDayScoreDto
+                    {
+                        Day = 1,
+                        Name = "I",
+                        Status = "Ended",
+                        KingdomScore = 1,
+                        OpponentScore = 2,
+                    },
+                    new KvkDayScoreDto
+                    {
+                        Day = 2,
+                        Name = "II",
+                        Status = "In Progress",
+                        KingdomScore = 3,
+                        OpponentScore = 2,
+                    },
+                ],
+            }
+        );
         using var f = FactoryWith(fake);
         await Configure(f);
 

@@ -14,7 +14,21 @@ public class MigrationRunnerTests
         var db = f.Services.GetRequiredService<IMySqlDb>();
 
         // The app already migrated at startup; start from a clean database to observe the runner itself.
-        foreach (var table in new[] { "resource_views", "api_calls", "crawl_state", "crawl_calls", "crawl_queue", "search_alliances", "search_players", "ip_blocks", "request_log", "audit_log" })
+        foreach (
+            var table in new[]
+            {
+                "resource_views",
+                "api_calls",
+                "crawl_state",
+                "crawl_calls",
+                "crawl_queue",
+                "search_alliances",
+                "search_players",
+                "ip_blocks",
+                "request_log",
+                "audit_log",
+            }
+        )
             await db.ExecuteAsync($"DROP TABLE {table}");
         await db.ExecuteAsync("DROP TABLE site_settings");
         await db.ExecuteAsync("DROP TABLE admin_credentials");
@@ -35,7 +49,29 @@ public class MigrationRunnerTests
 
         var runner = new MigrationRunner(db, NullLogger<MigrationRunner>.Instance);
 
-        Assert.Equal(["0001_initial", "0002_data_protection_keys", "0003_reset_key_ring", "0004_api_keys", "0005_accounts", "0006_auth_providers", "0007_plans", "0008_stored_data", "0009_refresh_log", "0010_feature_access", "0011_app_flags", "0012_audit_log", "0013_request_log", "0014_ip_blocks", "0015_search_index", "0016_crawler", "0017_api_calls", "0018_resource_views"], await runner.ApplyPendingAsync(CancellationToken.None));
+        Assert.Equal(
+            [
+                "0001_initial",
+                "0002_data_protection_keys",
+                "0003_reset_key_ring",
+                "0004_api_keys",
+                "0005_accounts",
+                "0006_auth_providers",
+                "0007_plans",
+                "0008_stored_data",
+                "0009_refresh_log",
+                "0010_feature_access",
+                "0011_app_flags",
+                "0012_audit_log",
+                "0013_request_log",
+                "0014_ip_blocks",
+                "0015_search_index",
+                "0016_crawler",
+                "0017_api_calls",
+                "0018_resource_views",
+            ],
+            await runner.ApplyPendingAsync(CancellationToken.None)
+        );
         Assert.Empty(await runner.ApplyPendingAsync(CancellationToken.None));
 
         var tables = await db.QueryAsync<string>("SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE()");

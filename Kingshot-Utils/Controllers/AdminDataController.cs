@@ -16,7 +16,8 @@ public sealed class AdminDataController(
     RefreshService refresh,
     MightPulseCache cache,
     ISiteSettingsService settings,
-    IMySqlDb db) : Controller
+    IMySqlDb db
+) : Controller
 {
     public const int ResultLimit = 100;
     public const string DeleteAllWord = "DELETE";
@@ -28,14 +29,16 @@ public sealed class AdminDataController(
     public async Task<IActionResult> Index(string? q, string? done, string? error, string? r, CancellationToken ct)
     {
         q = q?.Trim();
-        if (q is { Length: > 200 }) q = q[..200];
+        if (q is { Length: > 200 })
+            q = q[..200];
         var s = await settings.GetAsync(ct);
         var home = new List<(string Key, string Outcome)>();
         if (string.Equals(done, "home", StringComparison.Ordinal) && s.HomeKingdomId is { } kid && r is not null)
         {
             var keys = HomeRefreshJob.HomeResources(kid, s.HomeAllianceTag).Select(x => x.Key).ToList();
             var outcomes = r.Split(',').Select(o => OutcomeCodes.Contains(o, StringComparer.Ordinal) ? o : "failed").ToList();
-            for (var i = 0; i < Math.Min(keys.Count, outcomes.Count); i++) home.Add((keys[i], outcomes[i]));
+            for (var i = 0; i < Math.Min(keys.Count, outcomes.Count); i++)
+                home.Add((keys[i], outcomes[i]));
         }
 
         var copies = await store.SearchAsync(q, ResultLimit, ct);
@@ -43,20 +46,29 @@ public sealed class AdminDataController(
         var users = new Dictionary<long, string>();
         if (userIds.Count > 0)
         {
-            foreach (var u in await db.QueryAsync<UserName>("SELECT id AS Id, display_name AS DisplayName FROM users WHERE id IN @userIds", new { userIds }, ct: ct))
+            foreach (
+                var u in await db.QueryAsync<UserName>(
+                    "SELECT id AS Id, display_name AS DisplayName FROM users WHERE id IN @userIds",
+                    new { userIds },
+                    ct: ct
+                )
+            )
                 users[u.Id] = u.DisplayName;
         }
 
-        return View(new AdminDataPageModel(
-            await store.StatsAsync(ct),
-            await store.KindCountsAsync(ct),
-            copies,
-            q,
-            DoneCodes.FirstOrDefault(c => string.Equals(c, done, StringComparison.Ordinal)),
-            string.Equals(error, "confirm", StringComparison.Ordinal) ? "confirm" : null,
-            home,
-            s.HomeKingdomId is not null,
-            users));
+        return View(
+            new AdminDataPageModel(
+                await store.StatsAsync(ct),
+                await store.KindCountsAsync(ct),
+                copies,
+                q,
+                DoneCodes.FirstOrDefault(c => string.Equals(c, done, StringComparison.Ordinal)),
+                string.Equals(error, "confirm", StringComparison.Ordinal) ? "confirm" : null,
+                home,
+                s.HomeKingdomId is not null,
+                users
+            )
+        );
     }
 
     private sealed class UserName
@@ -69,7 +81,8 @@ public sealed class AdminDataController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Refresh([FromForm] string? resourceKey, CancellationToken ct)
     {
-        if (!MightPulseResource.TryParse(resourceKey, out var resource) || resource is null) return BadRequest();
+        if (!MightPulseResource.TryParse(resourceKey, out var resource) || resource is null)
+            return BadRequest();
         var result = await refresh.RefreshWithOutcomeAsync(resource, ct, adminOverride: true);
         var code = result.Outcome switch
         {
@@ -85,7 +98,8 @@ public sealed class AdminDataController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete([FromForm] string? resourceKey, CancellationToken ct)
     {
-        if (!MightPulseResource.TryParse(resourceKey, out var resource) || resource is null) return BadRequest();
+        if (!MightPulseResource.TryParse(resourceKey, out var resource) || resource is null)
+            return BadRequest();
         await store.DeleteAsync(resource.Key, ct);
         // The memory copy (and a remembered NotFound) would otherwise keep being served.
         cache.Remove(resource.Key);
@@ -97,7 +111,8 @@ public sealed class AdminDataController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteAll([FromForm] string? confirm, CancellationToken ct)
     {
-        if (!string.Equals(confirm?.Trim(), DeleteAllWord, StringComparison.Ordinal)) return Redirect("/admin/data?error=confirm");
+        if (!string.Equals(confirm?.Trim(), DeleteAllWord, StringComparison.Ordinal))
+            return Redirect("/admin/data?error=confirm");
         await store.DeleteAllAsync(ct);
         cache.Clear();
         return Redirect("/admin/data?done=deleted-all");
@@ -108,7 +123,8 @@ public sealed class AdminDataController(
     public async Task<IActionResult> RefreshHome(CancellationToken ct)
     {
         var s = await settings.GetAsync(ct);
-        if (s.HomeKingdomId is not { } kid) return Redirect("/admin/data?done=nohome");
+        if (s.HomeKingdomId is not { } kid)
+            return Redirect("/admin/data?done=nohome");
 
         var outcomes = new List<string>();
         foreach (var resource in HomeRefreshJob.HomeResources(kid, s.HomeAllianceTag))
@@ -130,4 +146,5 @@ public sealed record AdminDataPageModel(
     string? Error,
     IReadOnlyList<(string Key, string Outcome)> HomeResults,
     bool HasHome,
-    IReadOnlyDictionary<long, string> Users);
+    IReadOnlyDictionary<long, string> Users
+);

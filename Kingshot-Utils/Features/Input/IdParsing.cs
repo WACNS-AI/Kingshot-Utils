@@ -20,10 +20,12 @@ public static class IdParsing
     public static bool TryParseGovernorId(string? input, out string id)
     {
         id = string.Empty;
-        if (input is null) return false;
+        if (input is null)
+            return false;
 
         var normalized = NormalizeDigits(RemoveWhitespace(input));
-        if (normalized.Length is < GovernorIdMinDigits or > GovernorIdMaxDigits || !AllAsciiDigits(normalized)) return false;
+        if (normalized.Length is < GovernorIdMinDigits or > GovernorIdMaxDigits || !AllAsciiDigits(normalized))
+            return false;
 
         id = normalized;
         return true;
@@ -33,13 +35,16 @@ public static class IdParsing
     public static bool TryParseKingdomId(string? input, out int kid)
     {
         kid = 0;
-        if (input is null) return false;
+        if (input is null)
+            return false;
 
         var normalized = NormalizeDigits(RemoveWhitespace(input));
-        if (normalized.Length is < 1 or > KingdomIdMaxDigits || !AllAsciiDigits(normalized)) return false;
+        if (normalized.Length is < 1 or > KingdomIdMaxDigits || !AllAsciiDigits(normalized))
+            return false;
 
         var value = int.Parse(normalized, NumberStyles.None, CultureInfo.InvariantCulture);
-        if (value <= 0) return false;
+        if (value <= 0)
+            return false;
 
         kid = value;
         return true;
@@ -53,7 +58,8 @@ public static class IdParsing
     {
         tag = string.Empty;
         var trimmed = input?.Trim();
-        if (string.IsNullOrEmpty(trimmed) || trimmed.Length > AllianceTagMaxLength) return false;
+        if (string.IsNullOrEmpty(trimmed) || trimmed.Length > AllianceTagMaxLength)
+            return false;
 
         tag = trimmed;
         return true;
@@ -65,16 +71,22 @@ public static class IdParsing
     /// </summary>
     public static IReadOnlyList<string> ParseGovernorIdList(string? input, int max = MaxCompareIds)
     {
-        if (string.IsNullOrWhiteSpace(input) || max <= 0) return [];
+        if (string.IsNullOrWhiteSpace(input) || max <= 0)
+            return [];
 
         var seen = new HashSet<string>(StringComparer.Ordinal);
         var ids = new List<string>();
-        foreach (var token in input.Split([',', '،', ';'], StringSplitOptions.RemoveEmptyEntries)
-                     .SelectMany(part => part.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)))
+        foreach (
+            var token in input
+                .Split([',', '،', ';'], StringSplitOptions.RemoveEmptyEntries)
+                .SelectMany(part => part.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
+        )
         {
-            if (!TryParseGovernorId(token, out var id) || !seen.Add(id)) continue;
+            if (!TryParseGovernorId(token, out var id) || !seen.Add(id))
+                continue;
             ids.Add(id);
-            if (ids.Count == max) break;
+            if (ids.Count == max)
+                break;
         }
 
         return ids;
@@ -85,7 +97,8 @@ public static class IdParsing
         var sb = new StringBuilder(s.Length);
         foreach (var c in s)
         {
-            if (!char.IsWhiteSpace(c)) sb.Append(c);
+            if (!char.IsWhiteSpace(c))
+                sb.Append(c);
         }
 
         return sb.ToString();
@@ -111,7 +124,8 @@ public static class IdParsing
     {
         foreach (var c in s)
         {
-            if (!char.IsAsciiDigit(c)) return false;
+            if (!char.IsAsciiDigit(c))
+                return false;
         }
 
         return true;

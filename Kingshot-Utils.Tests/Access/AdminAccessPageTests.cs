@@ -48,8 +48,10 @@ public class AdminAccessPageTests
         var supporter = block.IndexOf("value=\"plan:supporter\"", StringComparison.Ordinal);
         var ownerOpt = block.IndexOf("value=\"owner\"", StringComparison.Ordinal);
         var off = block.IndexOf("value=\"off\"", StringComparison.Ordinal);
-        Assert.True(everyone >= 0 && everyone < free && free < bronze && bronze < supporter && supporter < ownerOpt && ownerOpt < off,
-            $"{everyone} {free} {bronze} {supporter} {ownerOpt} {off}");
+        Assert.True(
+            everyone >= 0 && everyone < free && free < bronze && bronze < supporter && supporter < ownerOpt && ownerOpt < off,
+            $"{everyone} {free} {bronze} {supporter} {ownerOpt} {off}"
+        );
     }
 
     [Fact]
@@ -68,7 +70,11 @@ public class AdminAccessPageTests
     {
         using var f = new SiteFactory();
         var owner = await AdminSession.SignedInAsync(f);
-        var res = await owner.PostFormAsync("/admin/access", "/admin/access/save", new() { ["featureKey"] = "kvk.matchups", ["audience"] = "plan:supporter" });
+        var res = await owner.PostFormAsync(
+            "/admin/access",
+            "/admin/access/save",
+            new() { ["featureKey"] = "kvk.matchups", ["audience"] = "plan:supporter" }
+        );
         Assert.Equal("/admin/access?done=saved", Loc(res));
         Assert.Equal("plan:supporter", (await f.Services.GetRequiredService<FeatureAccessStore>().GetAllAsync())["kvk.matchups"]);
         Assert.Contains("data-admin-done=\"saved\"", await (await owner.GetAsync("/admin/access?done=saved")).Content.ReadAsStringAsync());
@@ -82,16 +88,30 @@ public class AdminAccessPageTests
 
         foreach (var bad in new[] { "bogus", "plan:nope", "" })
         {
-            var res = await owner.PostFormAsync("/admin/access", "/admin/access/save", new() { ["featureKey"] = "kvk.matchups", ["audience"] = bad });
+            var res = await owner.PostFormAsync(
+                "/admin/access",
+                "/admin/access/save",
+                new() { ["featureKey"] = "kvk.matchups", ["audience"] = bad }
+            );
             Assert.Equal("/admin/access?error=Audience", Loc(res));
         }
 
         Assert.Equal("everyone", (await f.Services.GetRequiredService<FeatureAccessStore>().GetAllAsync())["kvk.matchups"]);
-        Assert.Contains("data-admin-error=\"Audience\"", await (await owner.GetAsync("/admin/access?error=Audience")).Content.ReadAsStringAsync());
+        Assert.Contains(
+            "data-admin-error=\"Audience\"",
+            await (await owner.GetAsync("/admin/access?error=Audience")).Content.ReadAsStringAsync()
+        );
         // An arbitrary error code in the query string is not rendered.
-        Assert.DoesNotContain("data-admin-error", await (await owner.GetAsync("/admin/access?error=%3Cb%3Ex%3C%2Fb%3E")).Content.ReadAsStringAsync());
+        Assert.DoesNotContain(
+            "data-admin-error",
+            await (await owner.GetAsync("/admin/access?error=%3Cb%3Ex%3C%2Fb%3E")).Content.ReadAsStringAsync()
+        );
 
-        var unknown = await owner.PostFormAsync("/admin/access", "/admin/access/save", new() { ["featureKey"] = "no.such", ["audience"] = "off" });
+        var unknown = await owner.PostFormAsync(
+            "/admin/access",
+            "/admin/access/save",
+            new() { ["featureKey"] = "no.such", ["audience"] = "off" }
+        );
         Assert.Equal(HttpStatusCode.NotFound, unknown.StatusCode);
     }
 
@@ -107,7 +127,12 @@ public class AdminAccessPageTests
         var boss = await UserSession.SignedInAsync(f, SignInFlowTests.Id("Google", "boss", name: "Boss"));
         await boss.PostFormAsync("/admin/claim", "/admin/claim", new() { ["password"] = AdminSession.OwnerPassword });
         Assert.Equal(HttpStatusCode.Forbidden, (await user.GetAsync("/admin/access")).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await user.PostFormAsync("/account", "/admin/access/save", new() { ["featureKey"] = "kvk.matchups", ["audience"] = "off" })).StatusCode);
+        Assert.Equal(
+            HttpStatusCode.Forbidden,
+            (
+                await user.PostFormAsync("/account", "/admin/access/save", new() { ["featureKey"] = "kvk.matchups", ["audience"] = "off" })
+            ).StatusCode
+        );
         Assert.Equal("everyone", (await f.Services.GetRequiredService<FeatureAccessStore>().GetAllAsync())["kvk.matchups"]);
     }
 }

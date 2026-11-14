@@ -67,8 +67,9 @@ public class NumberAndEventNameTests
 
     private static IStringLocalizer Resources() =>
         new ResourceManagerStringLocalizerFactory(
-                Options.Create(new LocalizationOptions { ResourcesPath = "Resources" }), NullLoggerFactory.Instance)
-            .Create(typeof(SharedResource));
+            Options.Create(new LocalizationOptions { ResourcesPath = "Resources" }),
+            NullLoggerFactory.Instance
+        ).Create(typeof(SharedResource));
 
     private static IEnumerable<string> FixtureNames()
     {

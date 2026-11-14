@@ -23,10 +23,12 @@ public sealed class MasterKeyXmlEncryptor(MasterKey masterKey) : IXmlEncryptor
             aes.Encrypt(nonce, plaintext, cipher, tag);
         }
 
-        var element = new XElement("encryptedKey",
+        var element = new XElement(
+            "encryptedKey",
             new XElement("nonce", Convert.ToBase64String(nonce)),
             new XElement("tag", Convert.ToBase64String(tag)),
-            new XElement("value", Convert.ToBase64String(cipher)));
+            new XElement("value", Convert.ToBase64String(cipher))
+        );
         return new EncryptedXmlInfo(element, typeof(MasterKeyXmlDecryptor));
     }
 }

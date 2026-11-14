@@ -36,8 +36,11 @@ public class AdminProvidersPageTests
     {
         using var f = new SiteFactory();
         var owner = await AdminSession.SignedInAsync(f);
-        var res = await owner.PostFormAsync("/admin/providers", "/admin/providers/Google/save",
-            new() { ["clientId"] = "cid-123", ["secret"] = Secret });
+        var res = await owner.PostFormAsync(
+            "/admin/providers",
+            "/admin/providers/Google/save",
+            new() { ["clientId"] = "cid-123", ["secret"] = Secret }
+        );
         Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
 
         var html = await (await owner.GetAsync("/admin/providers?done=saved")).Content.ReadAsStringAsync();
@@ -74,7 +77,8 @@ public class AdminProvidersPageTests
         var store = f.Services.GetRequiredService<AuthProviderStore>();
         await store.SaveAsync("Google", "cid", Secret);
         await store.SetEnabledAsync("Google", true);
-        await f.Services.GetRequiredService<AccountService>()
+        await f
+            .Services.GetRequiredService<AccountService>()
             .SignInExternalAsync(new ExternalIdentity("Google", "g1", "Solo", null, false, null));
 
         var owner = await AdminSession.SignedInAsync(f);

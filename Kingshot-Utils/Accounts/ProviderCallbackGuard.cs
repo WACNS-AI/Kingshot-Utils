@@ -39,7 +39,8 @@ public static class ProviderSignInEvents
         options.Events.OnAccessDenied = ctx => Redirect(ctx, ctx.Properties, "denied");
         options.Events.OnRemoteFailure = ctx =>
         {
-            ctx.HttpContext.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(ProviderSignInEvents))
+            ctx.HttpContext.RequestServices.GetRequiredService<ILoggerFactory>()
+                .CreateLogger(typeof(ProviderSignInEvents))
                 .LogWarning("Sign-in with {Scheme} failed ({Error}).", ctx.Scheme.Name, ctx.Failure?.GetType().Name ?? "unknown");
             return Redirect(ctx, ctx.Properties, "failed");
         };

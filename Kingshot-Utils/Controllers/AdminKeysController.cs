@@ -34,8 +34,10 @@ public sealed class AdminKeysController(ApiKeyStore store, IApiKeyTester tester,
         label = label?.Trim() ?? "";
         key = key?.Trim() ?? "";
         var errors = new List<string>();
-        if (label.Length is < 1 or > LabelMaxLength) errors.Add("KeyLabel");
-        if (key.Length is < KeyMinLength or > KeyMaxLength) errors.Add("KeyLength");
+        if (label.Length is < 1 or > LabelMaxLength)
+            errors.Add("KeyLabel");
+        if (key.Length is < KeyMinLength or > KeyMaxLength)
+            errors.Add("KeyLength");
 
         if (errors.Count == 0)
         {
@@ -70,4 +72,10 @@ public sealed class AdminKeysController(ApiKeyStore store, IApiKeyTester tester,
     }
 }
 
-public sealed record AdminKeysPageModel(IReadOnlyList<ApiKeyRecord> Keys, IReadOnlyList<ApiKeyHealth> Health, IReadOnlyList<string> Errors, string? Label, string? Done);
+public sealed record AdminKeysPageModel(
+    IReadOnlyList<ApiKeyRecord> Keys,
+    IReadOnlyList<ApiKeyHealth> Health,
+    IReadOnlyList<string> Errors,
+    string? Label,
+    string? Done
+);

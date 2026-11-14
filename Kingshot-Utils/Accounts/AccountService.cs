@@ -7,23 +7,49 @@ namespace Kingshot_Utils.Accounts;
 public sealed record UserLogin(string Provider, string? Email, bool EmailVerified, DateTime CreatedUtc);
 
 public sealed record UserAccount(
-    long Id, string DisplayName, string? AvatarUrl, string? Email, bool EmailVerified, string SecurityStamp,
-    DateTime CreatedUtc, DateTime? LastSeenUtc, DateTime? BannedUtc, IReadOnlyList<string> Roles, IReadOnlyList<UserLogin> Logins);
+    long Id,
+    string DisplayName,
+    string? AvatarUrl,
+    string? Email,
+    bool EmailVerified,
+    string SecurityStamp,
+    DateTime CreatedUtc,
+    DateTime? LastSeenUtc,
+    DateTime? BannedUtc,
+    IReadOnlyList<string> Roles,
+    IReadOnlyList<UserLogin> Logins
+);
 
 public abstract record SignInOutcome
 {
     public sealed record SignedIn(UserAccount User) : SignInOutcome;
+
     public sealed record Created(UserAccount User) : SignInOutcome;
+
     public sealed record EmailInUse(IReadOnlyList<string> ExistingProviders) : SignInOutcome;
+
     public sealed record Banned : SignInOutcome;
 }
 
-public enum LinkResult { Linked, AlreadyLinkedHere, BelongsToAnotherAccount, EmailInUse, ProviderAlreadyLinked }
+public enum LinkResult
+{
+    Linked,
+    AlreadyLinkedHere,
+    BelongsToAnotherAccount,
+    EmailInUse,
+    ProviderAlreadyLinked,
+}
 
-public enum ClaimOwnerResult { Claimed, OwnerAlreadyExists, NotAllowed }
+public enum ClaimOwnerResult
+{
+    Claimed,
+    OwnerAlreadyExists,
+    NotAllowed,
+}
 
 /// <summary>The owner account cannot be banned or deleted; transfer ownership first.</summary>
-public sealed class OwnerProtectedException() : InvalidOperationException("The owner account cannot be banned or deleted. Transfer ownership first.");
+public sealed class OwnerProtectedException()
+    : InvalidOperationException("The owner account cannot be banned or deleted. Transfer ownership first.");
 
 public sealed class AccountService(IMySqlDb db, TimeProvider time)
 {
@@ -48,8 +74,9 @@ public sealed class AccountService(IMySqlDb db, TimeProvider time)
         public DateTime CreatedUtc { get; set; }
     }
 
-    private const string UserColumns = "id AS Id, display_name AS DisplayName, avatar_url AS AvatarUrl, email AS Email, email_verified AS EmailVerified, " +
-                                       "security_stamp AS SecurityStamp, created_utc AS CreatedUtc, last_seen_utc AS LastSeenUtc, banned_utc AS BannedUtc";
+    private const string UserColumns =
+        "id AS Id, display_name AS DisplayName, avatar_url AS AvatarUrl, email AS Email, email_verified AS EmailVerified, "
+        + "security_stamp AS SecurityStamp, created_utc AS CreatedUtc, last_seen_utc AS LastSeenUtc, banned_utc AS BannedUtc";
 
     private DateTime Now => time.GetUtcNow().UtcDateTime;
 
@@ -71,66 +98,115 @@ public sealed class AccountService(IMySqlDb db, TimeProvider time)
             var created = false;
             try
             {
-                await db.InTransactionAsync(async (conn, tx) =>
-                {
-                    terminal = null;
-                    userId = null;
-                    created = false;
-
-                    Task<int> Exec(string sql, object? p) => conn.ExecuteAsync(new CommandDefinition(sql, p, tx, cancellationToken: ct));
-
-                    var existing = await conn.QuerySingleOrDefaultAsync<UserRow>(new CommandDefinition(
-                        "SELECT u.id AS Id, u.banned_utc AS BannedUtc FROM user_logins l JOIN users u ON u.id = l.user_id WHERE l.provider = @p AND l.provider_key = @k",
-                        new { p = id.Provider, k = id.ProviderKey }, tx, cancellationToken: ct));
-                    if (existing is not null)
+                await db.InTransactionAsync(
+                    async (conn, tx) =>
                     {
-                        if (existing.BannedUtc is not null)
+                        terminal = null;
+                        userId = null;
+                        created = false;
+
+                        Task<int> Exec(string sql, object? p) =>
+                            conn.ExecuteAsync(new CommandDefinition(sql, p, tx, cancellationToken: ct));
+
+                        var existing = await conn.QuerySingleOrDefaultAsync<UserRow>(
+                            new CommandDefinition(
+                                "SELECT u.id AS Id, u.banned_utc AS BannedUtc FROM user_logins l JOIN users u ON u.id = l.user_id WHERE l.provider = @p AND l.provider_key = @k",
+                                new { p = id.Provider, k = id.ProviderKey },
+                                tx,
+                                cancellationToken: ct
+                            )
+                        );
+                        if (existing is not null)
                         {
-                            terminal = new SignInOutcome.Banned();
+                            if (existing.BannedUtc is not null)
+                            {
+                                terminal = new SignInOutcome.Banned();
+                                return;
+                            }
+
+                            await Exec("UPDATE users SET last_seen_utc = @now WHERE id = @id", new { now = Now, id = existing.Id });
+                            await RefreshLoginAsync(conn, tx, existing.Id, id, email, verified, ct);
+                            userId = existing.Id;
                             return;
                         }
 
-                        await Exec("UPDATE users SET last_seen_utc = @now WHERE id = @id", new { now = Now, id = existing.Id });
-                        await RefreshLoginAsync(conn, tx, existing.Id, id, email, verified, ct);
-                        userId = existing.Id;
-                        return;
-                    }
-
-                    if (verified)
-                    {
-                        var ownerId = await conn.ExecuteScalarAsync<long?>(new CommandDefinition(
-                            "SELECT id FROM users WHERE verified_email = @email", new { email }, tx, cancellationToken: ct));
-                        if (ownerId is not null)
+                        if (verified)
                         {
-                            var providers = (await conn.QueryAsync<string>(new CommandDefinition(
-                                "SELECT DISTINCT provider FROM user_logins WHERE user_id = @id ORDER BY provider", new { id = ownerId }, tx, cancellationToken: ct))).ToList();
-                            terminal = new SignInOutcome.EmailInUse(providers);
-                            return;
+                            var ownerId = await conn.ExecuteScalarAsync<long?>(
+                                new CommandDefinition(
+                                    "SELECT id FROM users WHERE verified_email = @email",
+                                    new { email },
+                                    tx,
+                                    cancellationToken: ct
+                                )
+                            );
+                            if (ownerId is not null)
+                            {
+                                var providers = (
+                                    await conn.QueryAsync<string>(
+                                        new CommandDefinition(
+                                            "SELECT DISTINCT provider FROM user_logins WHERE user_id = @id ORDER BY provider",
+                                            new { id = ownerId },
+                                            tx,
+                                            cancellationToken: ct
+                                        )
+                                    )
+                                ).ToList();
+                                terminal = new SignInOutcome.EmailInUse(providers);
+                                return;
+                            }
                         }
-                    }
 
-                    var now = Now;
-                    var name = Truncate(id.DisplayName ?? email?.Split('@')[0], 100) ?? "Player";
-                    long newId;
-                    try
-                    {
-                        newId = await conn.ExecuteScalarAsync<long>(new CommandDefinition(
-                            "INSERT INTO users (display_name, avatar_url, email, email_verified, security_stamp, created_utc, last_seen_utc) " +
-                            "VALUES (@name, @avatar, @email, @verified, @stamp, @now, @now); SELECT LAST_INSERT_ID();",
-                            new { name, avatar = Truncate(id.AvatarUrl, 500), email, verified, stamp = NewStamp(), now }, tx, cancellationToken: ct));
+                        var now = Now;
+                        var name = Truncate(id.DisplayName ?? email?.Split('@')[0], 100) ?? "Player";
+                        long newId;
+                        try
+                        {
+                            newId = await conn.ExecuteScalarAsync<long>(
+                                new CommandDefinition(
+                                    "INSERT INTO users (display_name, avatar_url, email, email_verified, security_stamp, created_utc, last_seen_utc) "
+                                        + "VALUES (@name, @avatar, @email, @verified, @stamp, @now, @now); SELECT LAST_INSERT_ID();",
+                                    new
+                                    {
+                                        name,
+                                        avatar = Truncate(id.AvatarUrl, 500),
+                                        email,
+                                        verified,
+                                        stamp = NewStamp(),
+                                        now,
+                                    },
+                                    tx,
+                                    cancellationToken: ct
+                                )
+                            );
+                            await Exec(
+                                "INSERT INTO user_logins (provider, provider_key, user_id, email, email_verified, display_name, created_utc) VALUES (@p, @k, @uid, @email, @verified, @name, @now)",
+                                new
+                                {
+                                    p = id.Provider,
+                                    k = id.ProviderKey,
+                                    uid = newId,
+                                    email,
+                                    verified,
+                                    name = Truncate(id.DisplayName, 100),
+                                    now,
+                                }
+                            );
+                        }
+                        catch (Exception ex) when (IsDuplicate(ex))
+                        {
+                            throw new RaceLostException(); // same identity or same verified email inserted concurrently
+                        }
+
                         await Exec(
-                            "INSERT INTO user_logins (provider, provider_key, user_id, email, email_verified, display_name, created_utc) VALUES (@p, @k, @uid, @email, @verified, @name, @now)",
-                            new { p = id.Provider, k = id.ProviderKey, uid = newId, email, verified, name = Truncate(id.DisplayName, 100), now });
-                    }
-                    catch (Exception ex) when (IsDuplicate(ex))
-                    {
-                        throw new RaceLostException(); // same identity or same verified email inserted concurrently
-                    }
-
-                    await Exec("INSERT INTO user_roles (user_id, role_id) SELECT @uid, id FROM roles WHERE role_key = @role", new { uid = newId, role = Roles.User });
-                    userId = newId;
-                    created = true;
-                }, ct);
+                            "INSERT INTO user_roles (user_id, role_id) SELECT @uid, id FROM roles WHERE role_key = @role",
+                            new { uid = newId, role = Roles.User }
+                        );
+                        userId = newId;
+                        created = true;
+                    },
+                    ct
+                );
             }
             catch (RaceLostException) when (attempt < 3)
             {
@@ -149,19 +225,39 @@ public sealed class AccountService(IMySqlDb db, TimeProvider time)
 
     public async Task<UserAccount?> GetAsync(long userId, CancellationToken ct = default)
     {
-        var row = await db.QuerySingleOrDefaultAsync<UserRow>($"SELECT {UserColumns} FROM users WHERE id = @userId", new { userId }, ct: ct);
+        var row = await db.QuerySingleOrDefaultAsync<UserRow>(
+            $"SELECT {UserColumns} FROM users WHERE id = @userId",
+            new { userId },
+            ct: ct
+        );
         if (row is null)
         {
             return null;
         }
 
         var roles = await db.QueryAsync<string>(
-            "SELECT r.role_key FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = @userId ORDER BY r.id", new { userId }, ct: ct);
+            "SELECT r.role_key FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = @userId ORDER BY r.id",
+            new { userId },
+            ct: ct
+        );
         var logins = await db.QueryAsync<LoginRow>(
             "SELECT provider AS Provider, email AS Email, email_verified AS EmailVerified, created_utc AS CreatedUtc FROM user_logins WHERE user_id = @userId ORDER BY created_utc, provider",
-            new { userId }, ct: ct);
-        return new UserAccount(row.Id, row.DisplayName, row.AvatarUrl, row.Email, row.EmailVerified, row.SecurityStamp, row.CreatedUtc, row.LastSeenUtc, row.BannedUtc,
-            roles, logins.Select(l => new UserLogin(l.Provider, l.Email, l.EmailVerified, l.CreatedUtc)).ToList());
+            new { userId },
+            ct: ct
+        );
+        return new UserAccount(
+            row.Id,
+            row.DisplayName,
+            row.AvatarUrl,
+            row.Email,
+            row.EmailVerified,
+            row.SecurityStamp,
+            row.CreatedUtc,
+            row.LastSeenUtc,
+            row.BannedUtc,
+            roles,
+            logins.Select(l => new UserLogin(l.Provider, l.Email, l.EmailVerified, l.CreatedUtc)).ToList()
+        );
     }
 
     public async Task<LinkResult> LinkAsync(long userId, ExternalIdentity id, CancellationToken ct = default)
@@ -172,68 +268,106 @@ public sealed class AccountService(IMySqlDb db, TimeProvider time)
         var result = LinkResult.Linked;
         try
         {
-            await db.InTransactionAsync(async (conn, tx) =>
-            {
-                result = LinkResult.Linked;
-                Task<int> Exec(string sql, object? p) => conn.ExecuteAsync(new CommandDefinition(sql, p, tx, cancellationToken: ct));
-
-                var ownerId = await conn.ExecuteScalarAsync<long?>(new CommandDefinition(
-                    "SELECT user_id FROM user_logins WHERE provider = @p AND provider_key = @k", new { p = id.Provider, k = id.ProviderKey }, tx, cancellationToken: ct));
-                if (ownerId is not null)
+            await db.InTransactionAsync(
+                async (conn, tx) =>
                 {
-                    result = ownerId == userId ? LinkResult.AlreadyLinkedHere : LinkResult.BelongsToAnotherAccount;
-                    if (ownerId == userId)
+                    result = LinkResult.Linked;
+                    Task<int> Exec(string sql, object? p) => conn.ExecuteAsync(new CommandDefinition(sql, p, tx, cancellationToken: ct));
+
+                    var ownerId = await conn.ExecuteScalarAsync<long?>(
+                        new CommandDefinition(
+                            "SELECT user_id FROM user_logins WHERE provider = @p AND provider_key = @k",
+                            new { p = id.Provider, k = id.ProviderKey },
+                            tx,
+                            cancellationToken: ct
+                        )
+                    );
+                    if (ownerId is not null)
                     {
-                        await RefreshLoginAsync(conn, tx, userId, id, email, verified, ct);
-                    }
+                        result = ownerId == userId ? LinkResult.AlreadyLinkedHere : LinkResult.BelongsToAnotherAccount;
+                        if (ownerId == userId)
+                        {
+                            await RefreshLoginAsync(conn, tx, userId, id, email, verified, ct);
+                        }
 
-                    return;
-                }
-
-                var sameProvider = await conn.ExecuteScalarAsync<long?>(new CommandDefinition(
-                    "SELECT 1 FROM user_logins WHERE user_id = @userId AND provider = @p", new { userId, p = id.Provider }, tx, cancellationToken: ct));
-                if (sameProvider is not null)
-                {
-                    result = LinkResult.ProviderAlreadyLinked;
-                    return;
-                }
-
-                if (verified)
-                {
-                    var other = await conn.ExecuteScalarAsync<long?>(new CommandDefinition(
-                        "SELECT id FROM users WHERE verified_email = @email AND id <> @userId", new { email, userId }, tx, cancellationToken: ct));
-                    if (other is not null)
-                    {
-                        result = LinkResult.EmailInUse;
                         return;
                     }
-                }
 
-                try
-                {
-                    await Exec(
-                        "INSERT INTO user_logins (provider, provider_key, user_id, email, email_verified, display_name, created_utc) VALUES (@p, @k, @userId, @email, @verified, @name, @now)",
-                        new { p = id.Provider, k = id.ProviderKey, userId, email, verified, name = Truncate(id.DisplayName, 100), now = Now });
-
-                    if (email is not null)
+                    var sameProvider = await conn.ExecuteScalarAsync<long?>(
+                        new CommandDefinition(
+                            "SELECT 1 FROM user_logins WHERE user_id = @userId AND provider = @p",
+                            new { userId, p = id.Provider },
+                            tx,
+                            cancellationToken: ct
+                        )
+                    );
+                    if (sameProvider is not null)
                     {
-                        await ApplyPrimaryEmailAsync(conn, tx, userId, email, verified, ct);
+                        result = LinkResult.ProviderAlreadyLinked;
+                        return;
                     }
-                }
-                catch (Exception ex) when (IsDuplicate(ex))
-                {
-                    throw new RaceLostException();
-                }
-            }, ct);
+
+                    if (verified)
+                    {
+                        var other = await conn.ExecuteScalarAsync<long?>(
+                            new CommandDefinition(
+                                "SELECT id FROM users WHERE verified_email = @email AND id <> @userId",
+                                new { email, userId },
+                                tx,
+                                cancellationToken: ct
+                            )
+                        );
+                        if (other is not null)
+                        {
+                            result = LinkResult.EmailInUse;
+                            return;
+                        }
+                    }
+
+                    try
+                    {
+                        await Exec(
+                            "INSERT INTO user_logins (provider, provider_key, user_id, email, email_verified, display_name, created_utc) VALUES (@p, @k, @userId, @email, @verified, @name, @now)",
+                            new
+                            {
+                                p = id.Provider,
+                                k = id.ProviderKey,
+                                userId,
+                                email,
+                                verified,
+                                name = Truncate(id.DisplayName, 100),
+                                now = Now,
+                            }
+                        );
+
+                        if (email is not null)
+                        {
+                            await ApplyPrimaryEmailAsync(conn, tx, userId, email, verified, ct);
+                        }
+                    }
+                    catch (Exception ex) when (IsDuplicate(ex))
+                    {
+                        throw new RaceLostException();
+                    }
+                },
+                ct
+            );
         }
         catch (RaceLostException)
         {
             // Lost a race for the same identity (or verified email): report what the winner left behind.
             var winner = await db.QuerySingleOrDefaultAsync<long?>(
-                "SELECT user_id FROM user_logins WHERE provider = @p AND provider_key = @k", new { p = id.Provider, k = id.ProviderKey }, ct: ct);
+                "SELECT user_id FROM user_logins WHERE provider = @p AND provider_key = @k",
+                new { p = id.Provider, k = id.ProviderKey },
+                ct: ct
+            );
             if (winner is null)
             {
-                var hasProvider = await db.ExecuteScalarAsync<long?>("SELECT 1 FROM user_logins WHERE user_id = @userId AND provider = @p", new { userId, p = id.Provider }, ct);
+                var hasProvider = await db.ExecuteScalarAsync<long?>(
+                    "SELECT 1 FROM user_logins WHERE user_id = @userId AND provider = @p",
+                    new { userId, p = id.Provider },
+                    ct
+                );
                 return hasProvider is not null ? LinkResult.ProviderAlreadyLinked : LinkResult.EmailInUse;
             }
 
@@ -247,41 +381,83 @@ public sealed class AccountService(IMySqlDb db, TimeProvider time)
     public async Task<bool> UnlinkAsync(long userId, string provider, CancellationToken ct = default)
     {
         var removed = false;
-        await db.InTransactionAsync(async (conn, tx) =>
-        {
-            removed = false;
-            // Lock the user row so two concurrent unlinks cannot both pass the count check.
-            await conn.ExecuteScalarAsync<long?>(new CommandDefinition("SELECT id FROM users WHERE id = @userId FOR UPDATE", new { userId }, tx, cancellationToken: ct));
-            var count = await conn.ExecuteScalarAsync<long>(new CommandDefinition("SELECT COUNT(*) FROM user_logins WHERE user_id = @userId", new { userId }, tx, cancellationToken: ct));
-            if (count <= 1)
+        await db.InTransactionAsync(
+            async (conn, tx) =>
             {
-                return;
-            }
+                removed = false;
+                // Lock the user row so two concurrent unlinks cannot both pass the count check.
+                await conn.ExecuteScalarAsync<long?>(
+                    new CommandDefinition("SELECT id FROM users WHERE id = @userId FOR UPDATE", new { userId }, tx, cancellationToken: ct)
+                );
+                var count = await conn.ExecuteScalarAsync<long>(
+                    new CommandDefinition(
+                        "SELECT COUNT(*) FROM user_logins WHERE user_id = @userId",
+                        new { userId },
+                        tx,
+                        cancellationToken: ct
+                    )
+                );
+                if (count <= 1)
+                {
+                    return;
+                }
 
-            var gone = await conn.QuerySingleOrDefaultAsync<LoginRow>(new CommandDefinition(
-                "SELECT email AS Email FROM user_logins WHERE user_id = @userId AND provider = @provider", new { userId, provider }, tx, cancellationToken: ct));
-            if (gone is null)
-            {
-                return;
-            }
+                var gone = await conn.QuerySingleOrDefaultAsync<LoginRow>(
+                    new CommandDefinition(
+                        "SELECT email AS Email FROM user_logins WHERE user_id = @userId AND provider = @provider",
+                        new { userId, provider },
+                        tx,
+                        cancellationToken: ct
+                    )
+                );
+                if (gone is null)
+                {
+                    return;
+                }
 
-            await conn.ExecuteAsync(new CommandDefinition(
-                "DELETE FROM user_logins WHERE user_id = @userId AND provider = @provider", new { userId, provider }, tx, cancellationToken: ct));
-            removed = true;
+                await conn.ExecuteAsync(
+                    new CommandDefinition(
+                        "DELETE FROM user_logins WHERE user_id = @userId AND provider = @provider",
+                        new { userId, provider },
+                        tx,
+                        cancellationToken: ct
+                    )
+                );
+                removed = true;
 
-            // The primary email must not outlive the login it came from (it would also keep its unique verified slot).
-            var primary = await conn.ExecuteScalarAsync<string?>(new CommandDefinition("SELECT email FROM users WHERE id = @userId", new { userId }, tx, cancellationToken: ct));
-            if (primary is not null && primary == gone.Email)
-            {
-                var next = await conn.QueryFirstOrDefaultAsync<LoginRow>(new CommandDefinition(
-                    "SELECT email AS Email, email_verified AS EmailVerified FROM user_logins l WHERE user_id = @userId AND email IS NOT NULL " +
-                    "AND NOT (email_verified = 1 AND EXISTS (SELECT 1 FROM users o WHERE o.verified_email = l.email AND o.id <> @userId)) " +
-                    "ORDER BY email_verified DESC, created_utc, provider LIMIT 1", new { userId }, tx, cancellationToken: ct));
-                await conn.ExecuteAsync(new CommandDefinition(
-                    "UPDATE users SET email = @email, email_verified = @verified WHERE id = @userId",
-                    new { userId, email = next?.Email, verified = next?.EmailVerified ?? false }, tx, cancellationToken: ct));
-            }
-        }, ct);
+                // The primary email must not outlive the login it came from (it would also keep its unique verified slot).
+                var primary = await conn.ExecuteScalarAsync<string?>(
+                    new CommandDefinition("SELECT email FROM users WHERE id = @userId", new { userId }, tx, cancellationToken: ct)
+                );
+                if (primary is not null && primary == gone.Email)
+                {
+                    var next = await conn.QueryFirstOrDefaultAsync<LoginRow>(
+                        new CommandDefinition(
+                            "SELECT email AS Email, email_verified AS EmailVerified FROM user_logins l WHERE user_id = @userId AND email IS NOT NULL "
+                                + "AND NOT (email_verified = 1 AND EXISTS (SELECT 1 FROM users o WHERE o.verified_email = l.email AND o.id <> @userId)) "
+                                + "ORDER BY email_verified DESC, created_utc, provider LIMIT 1",
+                            new { userId },
+                            tx,
+                            cancellationToken: ct
+                        )
+                    );
+                    await conn.ExecuteAsync(
+                        new CommandDefinition(
+                            "UPDATE users SET email = @email, email_verified = @verified WHERE id = @userId",
+                            new
+                            {
+                                userId,
+                                email = next?.Email,
+                                verified = next?.EmailVerified ?? false,
+                            },
+                            tx,
+                            cancellationToken: ct
+                        )
+                    );
+                }
+            },
+            ct
+        );
         return removed;
     }
 
@@ -290,7 +466,9 @@ public sealed class AccountService(IMySqlDb db, TimeProvider time)
     {
         var login = await db.QuerySingleOrDefaultAsync<LoginRow>(
             "SELECT provider AS Provider, email AS Email, email_verified AS EmailVerified FROM user_logins WHERE user_id = @userId AND provider = @provider",
-            new { userId, provider }, ct: ct);
+            new { userId, provider },
+            ct: ct
+        );
         if (login?.Email is null)
         {
             return false;
@@ -299,8 +477,15 @@ public sealed class AccountService(IMySqlDb db, TimeProvider time)
         try
         {
             return await db.ExecuteAsync(
-                "UPDATE users SET email = @email, email_verified = @verified WHERE id = @userId",
-                new { userId, email = login.Email, verified = login.EmailVerified }, ct) > 0;
+                    "UPDATE users SET email = @email, email_verified = @verified WHERE id = @userId",
+                    new
+                    {
+                        userId,
+                        email = login.Email,
+                        verified = login.EmailVerified,
+                    },
+                    ct
+                ) > 0;
         }
         catch (Exception ex) when (IsDuplicate(ex))
         {
@@ -308,24 +493,47 @@ public sealed class AccountService(IMySqlDb db, TimeProvider time)
         }
     }
 
-    private const string OwnerRoleFilter = "EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = users.id AND r.role_key = 'owner')";
+    private const string OwnerRoleFilter =
+        "EXISTS (SELECT 1 FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = users.id AND r.role_key = 'owner')";
 
     /// <summary>Deletes the account. Throws <see cref="OwnerProtectedException"/> for the owner.</summary>
     public async Task DeleteAsync(long userId, CancellationToken ct = default)
     {
         var affected = 0;
-        await db.InTransactionAsync(async (conn, tx) =>
-        {
-            affected = await conn.ExecuteAsync(new CommandDefinition(
-                $"DELETE FROM users WHERE id = @userId AND NOT {OwnerRoleFilter}", new { userId }, tx, cancellationToken: ct));
-            if (affected == 0) return;
+        await db.InTransactionAsync(
+            async (conn, tx) =>
+            {
+                affected = await conn.ExecuteAsync(
+                    new CommandDefinition(
+                        $"DELETE FROM users WHERE id = @userId AND NOT {OwnerRoleFilter}",
+                        new { userId },
+                        tx,
+                        cancellationToken: ct
+                    )
+                );
+                if (affected == 0)
+                    return;
 
-            // History stays, detached from the person: no user id, and no IP so it cannot be charged to a guest from the same address.
-            await conn.ExecuteAsync(new CommandDefinition(
-                "UPDATE refresh_log SET user_id = NULL, ip = NULL WHERE user_id = @userId", new { userId }, tx, cancellationToken: ct));
-            await conn.ExecuteAsync(new CommandDefinition(
-                "UPDATE stored_resources SET refreshed_by_user_id = NULL WHERE refreshed_by_user_id = @userId", new { userId }, tx, cancellationToken: ct));
-        }, ct);
+                // History stays, detached from the person: no user id, and no IP so it cannot be charged to a guest from the same address.
+                await conn.ExecuteAsync(
+                    new CommandDefinition(
+                        "UPDATE refresh_log SET user_id = NULL, ip = NULL WHERE user_id = @userId",
+                        new { userId },
+                        tx,
+                        cancellationToken: ct
+                    )
+                );
+                await conn.ExecuteAsync(
+                    new CommandDefinition(
+                        "UPDATE stored_resources SET refreshed_by_user_id = NULL WHERE refreshed_by_user_id = @userId",
+                        new { userId },
+                        tx,
+                        cancellationToken: ct
+                    )
+                );
+            },
+            ct
+        );
         if (affected == 0 && await IsOwnerAsync(userId, ct))
         {
             throw new OwnerProtectedException();
@@ -338,7 +546,14 @@ public sealed class AccountService(IMySqlDb db, TimeProvider time)
         var guard = banned ? $" AND NOT {OwnerRoleFilter}" : "";
         var affected = await db.ExecuteAsync(
             $"UPDATE users SET banned_utc = @banned, security_stamp = @stamp WHERE id = @userId{guard}",
-            new { userId, banned = banned ? Now : (DateTime?)null, stamp = NewStamp() }, ct);
+            new
+            {
+                userId,
+                banned = banned ? Now : (DateTime?)null,
+                stamp = NewStamp(),
+            },
+            ct
+        );
         if (affected == 0 && banned && await IsOwnerAsync(userId, ct))
         {
             throw new OwnerProtectedException();
@@ -353,10 +568,18 @@ public sealed class AccountService(IMySqlDb db, TimeProvider time)
 
     /// <summary>The account holding the owner role, or null when none does.</summary>
     public async Task<long?> OwnerIdAsync(CancellationToken ct = default) =>
-        await db.ExecuteScalarAsync<long?>($"SELECT user_id FROM user_roles WHERE role_id = {OwnerRoleId} ORDER BY user_id LIMIT 1", null, ct);
+        await db.ExecuteScalarAsync<long?>(
+            $"SELECT user_id FROM user_roles WHERE role_id = {OwnerRoleId} ORDER BY user_id LIMIT 1",
+            null,
+            ct
+        );
 
     public async Task<bool> IsOwnerAsync(long userId, CancellationToken ct = default) =>
-        await db.ExecuteScalarAsync<long>($"SELECT COUNT(*) FROM user_roles WHERE user_id = @userId AND role_id = {OwnerRoleId}", new { userId }, ct) > 0;
+        await db.ExecuteScalarAsync<long>(
+            $"SELECT COUNT(*) FROM user_roles WHERE user_id = @userId AND role_id = {OwnerRoleId}",
+            new { userId },
+            ct
+        ) > 0;
 
     /// <summary>
     /// Makes the account the owner if there is none. Call only after the owner password has been verified. The owner role row is
@@ -365,28 +588,50 @@ public sealed class AccountService(IMySqlDb db, TimeProvider time)
     public async Task<ClaimOwnerResult> ClaimOwnerAsync(long userId, CancellationToken ct = default)
     {
         var result = ClaimOwnerResult.Claimed;
-        await db.InTransactionAsync(async (conn, tx) =>
-        {
-            result = ClaimOwnerResult.Claimed;
-            var roleId = await LockOwnerRoleAsync(conn, tx, ct);
-            var holders = await conn.ExecuteScalarAsync<long>(new CommandDefinition(
-                "SELECT COUNT(*) FROM (SELECT user_id FROM user_roles WHERE role_id = @roleId FOR UPDATE) h", new { roleId }, tx, cancellationToken: ct));
-            if (holders > 0)
+        await db.InTransactionAsync(
+            async (conn, tx) =>
             {
-                result = ClaimOwnerResult.OwnerAlreadyExists;
-                return;
-            }
+                result = ClaimOwnerResult.Claimed;
+                var roleId = await LockOwnerRoleAsync(conn, tx, ct);
+                var holders = await conn.ExecuteScalarAsync<long>(
+                    new CommandDefinition(
+                        "SELECT COUNT(*) FROM (SELECT user_id FROM user_roles WHERE role_id = @roleId FOR UPDATE) h",
+                        new { roleId },
+                        tx,
+                        cancellationToken: ct
+                    )
+                );
+                if (holders > 0)
+                {
+                    result = ClaimOwnerResult.OwnerAlreadyExists;
+                    return;
+                }
 
-            var active = await conn.ExecuteScalarAsync<long?>(new CommandDefinition(
-                "SELECT id FROM users WHERE id = @userId AND banned_utc IS NULL FOR UPDATE", new { userId }, tx, cancellationToken: ct));
-            if (active is null)
-            {
-                result = ClaimOwnerResult.NotAllowed; // banned or deleted mid-claim
-                return;
-            }
+                var active = await conn.ExecuteScalarAsync<long?>(
+                    new CommandDefinition(
+                        "SELECT id FROM users WHERE id = @userId AND banned_utc IS NULL FOR UPDATE",
+                        new { userId },
+                        tx,
+                        cancellationToken: ct
+                    )
+                );
+                if (active is null)
+                {
+                    result = ClaimOwnerResult.NotAllowed; // banned or deleted mid-claim
+                    return;
+                }
 
-            await conn.ExecuteAsync(new CommandDefinition("INSERT INTO user_roles (user_id, role_id) VALUES (@userId, @roleId)", new { userId, roleId }, tx, cancellationToken: ct));
-        }, ct);
+                await conn.ExecuteAsync(
+                    new CommandDefinition(
+                        "INSERT INTO user_roles (user_id, role_id) VALUES (@userId, @roleId)",
+                        new { userId, roleId },
+                        tx,
+                        cancellationToken: ct
+                    )
+                );
+            },
+            ct
+        );
         return result;
     }
 
@@ -398,31 +643,71 @@ public sealed class AccountService(IMySqlDb db, TimeProvider time)
             throw new InvalidOperationException("Ownership cannot be transferred to its current holder.");
         }
 
-        await db.InTransactionAsync(async (conn, tx) =>
-        {
-            var roleId = await LockOwnerRoleAsync(conn, tx, ct);
-            var holders = (await conn.QueryAsync<long>(new CommandDefinition(
-                "SELECT user_id FROM user_roles WHERE role_id = @roleId FOR UPDATE", new { roleId }, tx, cancellationToken: ct))).ToList();
-            if (!holders.Contains(fromUserId))
+        await db.InTransactionAsync(
+            async (conn, tx) =>
             {
-                throw new InvalidOperationException("Only the current owner can transfer ownership.");
-            }
+                var roleId = await LockOwnerRoleAsync(conn, tx, ct);
+                var holders = (
+                    await conn.QueryAsync<long>(
+                        new CommandDefinition(
+                            "SELECT user_id FROM user_roles WHERE role_id = @roleId FOR UPDATE",
+                            new { roleId },
+                            tx,
+                            cancellationToken: ct
+                        )
+                    )
+                ).ToList();
+                if (!holders.Contains(fromUserId))
+                {
+                    throw new InvalidOperationException("Only the current owner can transfer ownership.");
+                }
 
-            await RequireActiveUserAsync(conn, tx, toUserId, ct);
-            // The former owner's other sessions still carry the owner role claim; a new stamp has them rejected at the next validation.
-            await conn.ExecuteAsync(new CommandDefinition("UPDATE users SET security_stamp = @stamp WHERE id = @fromUserId", new { fromUserId, stamp = NewStamp() }, tx, cancellationToken: ct));
-            await conn.ExecuteAsync(new CommandDefinition("DELETE FROM user_roles WHERE user_id = @fromUserId AND role_id = @roleId", new { fromUserId, roleId }, tx, cancellationToken: ct));
-            await conn.ExecuteAsync(new CommandDefinition("INSERT INTO user_roles (user_id, role_id) VALUES (@toUserId, @roleId)", new { toUserId, roleId }, tx, cancellationToken: ct));
-        }, ct);
+                await RequireActiveUserAsync(conn, tx, toUserId, ct);
+                // The former owner's other sessions still carry the owner role claim; a new stamp has them rejected at the next validation.
+                await conn.ExecuteAsync(
+                    new CommandDefinition(
+                        "UPDATE users SET security_stamp = @stamp WHERE id = @fromUserId",
+                        new { fromUserId, stamp = NewStamp() },
+                        tx,
+                        cancellationToken: ct
+                    )
+                );
+                await conn.ExecuteAsync(
+                    new CommandDefinition(
+                        "DELETE FROM user_roles WHERE user_id = @fromUserId AND role_id = @roleId",
+                        new { fromUserId, roleId },
+                        tx,
+                        cancellationToken: ct
+                    )
+                );
+                await conn.ExecuteAsync(
+                    new CommandDefinition(
+                        "INSERT INTO user_roles (user_id, role_id) VALUES (@toUserId, @roleId)",
+                        new { toUserId, roleId },
+                        tx,
+                        cancellationToken: ct
+                    )
+                );
+            },
+            ct
+        );
     }
 
     private static Task<int> LockOwnerRoleAsync(MySqlConnection conn, MySqlTransaction tx, CancellationToken ct) =>
-        conn.ExecuteScalarAsync<int>(new CommandDefinition("SELECT id FROM roles WHERE role_key = 'owner' FOR UPDATE", transaction: tx, cancellationToken: ct));
+        conn.ExecuteScalarAsync<int>(
+            new CommandDefinition("SELECT id FROM roles WHERE role_key = 'owner' FOR UPDATE", transaction: tx, cancellationToken: ct)
+        );
 
     private static async Task RequireActiveUserAsync(MySqlConnection conn, MySqlTransaction tx, long userId, CancellationToken ct)
     {
-        var ok = await conn.ExecuteScalarAsync<long?>(new CommandDefinition(
-            "SELECT id FROM users WHERE id = @userId AND banned_utc IS NULL FOR UPDATE", new { userId }, tx, cancellationToken: ct));
+        var ok = await conn.ExecuteScalarAsync<long?>(
+            new CommandDefinition(
+                "SELECT id FROM users WHERE id = @userId AND banned_utc IS NULL FOR UPDATE",
+                new { userId },
+                tx,
+                cancellationToken: ct
+            )
+        );
         if (ok is null)
         {
             throw new InvalidOperationException("That account does not exist or is banned.");
@@ -432,22 +717,49 @@ public sealed class AccountService(IMySqlDb db, TimeProvider time)
     /// <summary>The account's current role keys (empty when it no longer exists).</summary>
     public async Task<IReadOnlyList<string>> GetRolesAsync(long userId, CancellationToken ct = default) =>
         await db.QueryAsync<string>(
-            "SELECT r.role_key FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = @userId ORDER BY r.id", new { userId }, ct: ct);
+            "SELECT r.role_key FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE ur.user_id = @userId ORDER BY r.id",
+            new { userId },
+            ct: ct
+        );
 
     /// <summary>The current security stamp, or null when the user is deleted or banned.</summary>
     public async Task<string?> GetStampAsync(long userId, CancellationToken ct = default) =>
-        await db.QuerySingleOrDefaultAsync<string>("SELECT security_stamp FROM users WHERE id = @userId AND banned_utc IS NULL", new { userId }, ct: ct);
+        await db.QuerySingleOrDefaultAsync<string>(
+            "SELECT security_stamp FROM users WHERE id = @userId AND banned_utc IS NULL",
+            new { userId },
+            ct: ct
+        );
 
     public async Task TouchLastSeenAsync(long userId, CancellationToken ct = default) =>
         await db.ExecuteAsync("UPDATE users SET last_seen_utc = @now WHERE id = @userId", new { userId, now = Now }, ct);
 
     /// <summary>Refreshes a login's stored details from a fresh identity, then applies the primary-email rule.</summary>
-    private async Task RefreshLoginAsync(MySqlConnection conn, MySqlTransaction tx, long userId, ExternalIdentity id, string? email, bool verified, CancellationToken ct)
+    private async Task RefreshLoginAsync(
+        MySqlConnection conn,
+        MySqlTransaction tx,
+        long userId,
+        ExternalIdentity id,
+        string? email,
+        bool verified,
+        CancellationToken ct
+    )
     {
-        await conn.ExecuteAsync(new CommandDefinition(
-            "UPDATE user_logins SET email = COALESCE(@email, email), email_verified = IF(@email IS NULL, email_verified, @verified), display_name = COALESCE(@name, display_name) " +
-            "WHERE provider = @p AND provider_key = @k",
-            new { email, verified, name = Truncate(id.DisplayName, 100), p = id.Provider, k = id.ProviderKey }, tx, cancellationToken: ct));
+        await conn.ExecuteAsync(
+            new CommandDefinition(
+                "UPDATE user_logins SET email = COALESCE(@email, email), email_verified = IF(@email IS NULL, email_verified, @verified), display_name = COALESCE(@name, display_name) "
+                    + "WHERE provider = @p AND provider_key = @k",
+                new
+                {
+                    email,
+                    verified,
+                    name = Truncate(id.DisplayName, 100),
+                    p = id.Provider,
+                    k = id.ProviderKey,
+                },
+                tx,
+                cancellationToken: ct
+            )
+        );
         if (email is not null)
         {
             await ApplyPrimaryEmailAsync(conn, tx, userId, email, verified, ct);
@@ -455,15 +767,30 @@ public sealed class AccountService(IMySqlDb db, TimeProvider time)
     }
 
     /// <summary>A verified email replaces a missing/unverified primary (unless another account owns it); an unverified one only fills a gap.</summary>
-    private static Task<int> ApplyPrimaryEmailAsync(MySqlConnection conn, MySqlTransaction tx, long userId, string email, bool verified, CancellationToken ct) =>
-        conn.ExecuteAsync(new CommandDefinition(
-            verified
-                ? "UPDATE users SET email = @email, email_verified = 1 WHERE id = @userId AND (email IS NULL OR email_verified = 0) " +
-                  "AND NOT EXISTS (SELECT 1 FROM (SELECT id FROM users WHERE verified_email = @email AND id <> @userId) o)"
-                : "UPDATE users SET email = @email, email_verified = 0 WHERE id = @userId AND email IS NULL",
-            new { email, userId }, tx, cancellationToken: ct));
+    private static Task<int> ApplyPrimaryEmailAsync(
+        MySqlConnection conn,
+        MySqlTransaction tx,
+        long userId,
+        string email,
+        bool verified,
+        CancellationToken ct
+    ) =>
+        conn.ExecuteAsync(
+            new CommandDefinition(
+                verified
+                    ? "UPDATE users SET email = @email, email_verified = 1 WHERE id = @userId AND (email IS NULL OR email_verified = 0) "
+                        + "AND NOT EXISTS (SELECT 1 FROM (SELECT id FROM users WHERE verified_email = @email AND id <> @userId) o)"
+                    : "UPDATE users SET email = @email, email_verified = 0 WHERE id = @userId AND email IS NULL",
+                new { email, userId },
+                tx,
+                cancellationToken: ct
+            )
+        );
 
     private static string NewStamp() => Guid.NewGuid().ToString("N");
 
-    private static string? Truncate(string? s, int max) => s is null ? null : s.Length <= max ? s : s[..max];
+    private static string? Truncate(string? s, int max) =>
+        s is null ? null
+        : s.Length <= max ? s
+        : s[..max];
 }

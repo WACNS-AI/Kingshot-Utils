@@ -19,26 +19,35 @@ public static class LiveApiRateLimiting
         services.AddRateLimiter(o =>
         {
             o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-            o.AddPolicy(PolicyName, http =>
-            {
-                // Read per request (cached after the first load), so a Settings change applies to new partitions.
-                var settings = http.RequestServices.GetRequiredService<SafeSiteSettings>()
-                    .GetAsync(http.RequestAborted).GetAwaiter().GetResult();
-
-                // The unconfigured Home landing makes no API calls, so it is never limited.
-                if (settings.HomeKingdomId is not > 0 && IsHomeIndex(http))
-                    return RateLimitPartition.GetNoLimiter("home-unconfigured");
-
-                var ip = http.Connection.RemoteIpAddress?.ToString() ?? "unknown";
-                // The limit is fixed when the partition is created (the first request from an IP in a window).
-                return RateLimitPartition.GetFixedWindowLimiter(ip, _ => new FixedWindowRateLimiterOptions
+            o.AddPolicy(
+                PolicyName,
+                http =>
                 {
-                    PermitLimit = Math.Max(1, settings.PerIpPermitsPerMinute),
-                    Window = TimeSpan.FromMinutes(1),
-                    QueueLimit = 0,
-                    AutoReplenishment = true,
-                });
-            });
+                    // Read per request (cached after the first load), so a Settings change applies to new partitions.
+                    var settings = http
+                        .RequestServices.GetRequiredService<SafeSiteSettings>()
+                        .GetAsync(http.RequestAborted)
+                        .GetAwaiter()
+                        .GetResult();
+
+                    // The unconfigured Home landing makes no API calls, so it is never limited.
+                    if (settings.HomeKingdomId is not > 0 && IsHomeIndex(http))
+                        return RateLimitPartition.GetNoLimiter("home-unconfigured");
+
+                    var ip = http.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+                    // The limit is fixed when the partition is created (the first request from an IP in a window).
+                    return RateLimitPartition.GetFixedWindowLimiter(
+                        ip,
+                        _ => new FixedWindowRateLimiterOptions
+                        {
+                            PermitLimit = Math.Max(1, settings.PerIpPermitsPerMinute),
+                            Window = TimeSpan.FromMinutes(1),
+                            QueueLimit = 0,
+                            AutoReplenishment = true,
+                        }
+                    );
+                }
+            );
             o.OnRejected = (context, _) =>
             {
                 var http = context.HttpContext;

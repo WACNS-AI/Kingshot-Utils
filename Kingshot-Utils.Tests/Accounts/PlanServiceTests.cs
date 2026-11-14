@@ -39,7 +39,10 @@ public class PlanServiceTests
 
         var supporter = all[1];
         Assert.Equal("$2 / month", supporter.DisplayPrice);
-        Assert.Equal((5, 100, 10, false), (supporter.RefreshMinAgeMinutes, supporter.RefreshesPerHour, supporter.Rank, supporter.IsDefault));
+        Assert.Equal(
+            (5, 100, 10, false),
+            (supporter.RefreshMinAgeMinutes, supporter.RefreshesPerHour, supporter.Rank, supporter.IsDefault)
+        );
         Assert.Equal("free", (await plans.DefaultAsync()).Key);
     }
 
@@ -93,7 +96,9 @@ public class PlanServiceTests
         using var _f = f;
         var uid = await NewUserAsync(accounts, "g1");
         var supporter = (await plans.ListAsync())[1];
-        var ex = await Assert.ThrowsAsync<PlanValidationException>(() => plans.AssignAsync(uid, supporter.Id, clock.GetUtcNow().UtcDateTime.AddMinutes(-1), null, null));
+        var ex = await Assert.ThrowsAsync<PlanValidationException>(() =>
+            plans.AssignAsync(uid, supporter.Id, clock.GetUtcNow().UtcDateTime.AddMinutes(-1), null, null)
+        );
         Assert.Equal("EndInPast", ex.Code);
     }
 
@@ -132,7 +137,9 @@ public class PlanServiceTests
         var (f, plans, _, _) = Setup();
         using var _f = f;
         var free = await plans.DefaultAsync();
-        var ex = await Assert.ThrowsAsync<PlanValidationException>(() => plans.SaveAsync(free with { RefreshMinAgeMinutes = minAge, RefreshesPerHour = perHour }));
+        var ex = await Assert.ThrowsAsync<PlanValidationException>(() =>
+            plans.SaveAsync(free with { RefreshMinAgeMinutes = minAge, RefreshesPerHour = perHour })
+        );
         Assert.Equal(code, ex.Code);
     }
 
@@ -174,7 +181,9 @@ public class PlanServiceTests
     {
         var (f, plans, _, _) = Setup();
         using var _f = f;
-        var ex = await Assert.ThrowsAsync<PlanValidationException>(() => plans.SaveAsync(new Plan(0, "free", "Another", null, 10, 10, 5, false, true)));
+        var ex = await Assert.ThrowsAsync<PlanValidationException>(() =>
+            plans.SaveAsync(new Plan(0, "free", "Another", null, 10, 10, 5, false, true))
+        );
         Assert.Equal("KeyTaken", ex.Code);
     }
 

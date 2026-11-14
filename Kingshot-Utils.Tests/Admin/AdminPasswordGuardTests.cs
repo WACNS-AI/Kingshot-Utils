@@ -11,10 +11,19 @@ public class AdminPasswordGuardTests
     private sealed class ListLogger : ILogger
     {
         public List<(LogLevel Level, string Text)> Entries { get; } = new();
-        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+        public IDisposable? BeginScope<TState>(TState state)
+            where TState : notnull => null;
+
         public bool IsEnabled(LogLevel logLevel) => true;
-        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) =>
-            Entries.Add((logLevel, formatter(state, exception)));
+
+        public void Log<TState>(
+            LogLevel logLevel,
+            EventId eventId,
+            TState state,
+            Exception? exception,
+            Func<TState, Exception?, string> formatter
+        ) => Entries.Add((logLevel, formatter(state, exception)));
     }
 
     [Theory]
@@ -25,7 +34,8 @@ public class AdminPasswordGuardTests
     public void Outside_development_a_weak_initial_password_refuses_to_start(string password)
     {
         var ex = Assert.Throws<InvalidOperationException>(() =>
-            AdminPasswordGuard.Check(password, isDevelopment: false, NullLogger.Instance));
+            AdminPasswordGuard.Check(password, isDevelopment: false, NullLogger.Instance)
+        );
         Assert.Contains("Admin:InitialPassword", ex.Message);
         Assert.Contains("10", ex.Message);
         Assert.DoesNotContain(password, ex.Message); // never echo the secret

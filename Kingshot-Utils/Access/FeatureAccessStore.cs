@@ -35,7 +35,9 @@ public sealed class FeatureAccessStore(IMySqlDb db, PlanService plans, TimeProvi
             var version = Volatile.Read(ref _version);
             var rows = await db.QueryAsync<Row>("SELECT feature_key AS FeatureKey, audience AS Audience FROM feature_access", null, ct: ct);
             var stored = rows.ToDictionary(r => r.FeatureKey, r => r.Audience, StringComparer.Ordinal);
-            var all = FeatureCatalog.All.ToDictionary(f => f.Key, f => stored.GetValueOrDefault(f.Key) ?? f.Audience, StringComparer.Ordinal).ToFrozenDictionary(StringComparer.Ordinal);
+            var all = FeatureCatalog
+                .All.ToDictionary(f => f.Key, f => stored.GetValueOrDefault(f.Key) ?? f.Audience, StringComparer.Ordinal)
+                .ToFrozenDictionary(StringComparer.Ordinal);
             // A save that ran while we were loading bumped the version; our rows may predate it, so do not cache them.
             if (version == Volatile.Read(ref _version))
             {
@@ -60,9 +62,16 @@ public sealed class FeatureAccessStore(IMySqlDb db, PlanService plans, TimeProvi
 
         await ValidateAsync(audience, ct);
         await db.ExecuteAsync(
-            "INSERT INTO feature_access (feature_key, audience, updated_utc) VALUES (@featureKey, @audience, @now) " +
-            "ON DUPLICATE KEY UPDATE audience = VALUES(audience), updated_utc = VALUES(updated_utc)",
-            new { featureKey, audience, now = time.GetUtcNow().UtcDateTime }, ct);
+            "INSERT INTO feature_access (feature_key, audience, updated_utc) VALUES (@featureKey, @audience, @now) "
+                + "ON DUPLICATE KEY UPDATE audience = VALUES(audience), updated_utc = VALUES(updated_utc)",
+            new
+            {
+                featureKey,
+                audience,
+                now = time.GetUtcNow().UtcDateTime,
+            },
+            ct
+        );
         // Under the same lock as the loader's check-and-store, so a load that began before this save can never cache its older rows afterwards.
         await _gate.WaitAsync(CancellationToken.None);
         try
@@ -83,8 +92,11 @@ public sealed class FeatureAccessStore(IMySqlDb db, PlanService plans, TimeProvi
             return;
         }
 
-        if (audience.Length <= Audiences.MaxLength && Audiences.PlanKeyOf(audience) is { } planKey
-            && (await plans.ListAsync(ct)).Any(p => string.Equals(p.Key, planKey, StringComparison.Ordinal)))
+        if (
+            audience.Length <= Audiences.MaxLength
+            && Audiences.PlanKeyOf(audience) is { } planKey
+            && (await plans.ListAsync(ct)).Any(p => string.Equals(p.Key, planKey, StringComparison.Ordinal))
+        )
         {
             return;
         }

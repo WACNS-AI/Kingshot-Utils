@@ -14,13 +14,13 @@ public class KingdomsPagesTests
     private static SiteFactory FactoryWith(FakeMightPulseClient fake) =>
         new SiteFactory().ConfigureTestServices(s => s.AddSingleton<IMightPulseClient>(fake));
 
-    private static HttpClient Client(SiteFactory f) =>
-        f.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+    private static HttpClient Client(SiteFactory f) => f.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
     private static async Task<(HttpStatusCode Status, string Html)> GetAsync(SiteFactory f, string url, string? culture = null)
     {
         using var req = new HttpRequestMessage(HttpMethod.Get, url);
-        if (culture is not null) req.Headers.Add("Cookie", $".AspNetCore.Culture=c%3D{culture}%7Cuic%3D{culture}");
+        if (culture is not null)
+            req.Headers.Add("Cookie", $".AspNetCore.Culture=c%3D{culture}%7Cuic%3D{culture}");
         var res = await Client(f).SendAsync(req);
         return (res.StatusCode, await res.Content.ReadAsStringAsync());
     }
@@ -199,18 +199,23 @@ public class KingdomsPagesTests
     public void Every_board_has_en_and_ar_label()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Kingshot-Utils.slnx"))) dir = dir.Parent;
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Kingshot-Utils.slnx")))
+            dir = dir.Parent;
         Assert.NotNull(dir);
         var resources = Path.Combine(dir!.FullName, "Kingshot-Utils", "Resources");
 
         foreach (var file in new[] { "SharedResource.resx", "SharedResource.ar.resx" })
         {
-            var map = XDocument.Load(Path.Combine(resources, file)).Root!.Elements("data")
+            var map = XDocument
+                .Load(Path.Combine(resources, file))
+                .Root!.Elements("data")
                 .ToDictionary(e => (string)e.Attribute("name")!, e => (string?)e.Element("value"));
             foreach (var info in LeaderboardCatalog.All)
             {
-                Assert.True(map.TryGetValue($"Board.{info.Slug}", out var v) && !string.IsNullOrWhiteSpace(v),
-                    $"{file} lacks Board.{info.Slug}");
+                Assert.True(
+                    map.TryGetValue($"Board.{info.Slug}", out var v) && !string.IsNullOrWhiteSpace(v),
+                    $"{file} lacks Board.{info.Slug}"
+                );
             }
         }
     }

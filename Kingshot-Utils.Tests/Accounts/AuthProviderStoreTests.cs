@@ -19,12 +19,15 @@ public class AuthProviderStoreTests
         var store = f.Services.GetRequiredService<AuthProviderStore>();
         var all = store.GetAll();
         Assert.Equal(["Google", "Discord", "Facebook"], all.Select(p => p.Provider));
-        Assert.All(all, p =>
-        {
-            Assert.False(p.Enabled);
-            Assert.False(p.HasSecret);
-            Assert.Null(p.ClientId);
-        });
+        Assert.All(
+            all,
+            p =>
+            {
+                Assert.False(p.Enabled);
+                Assert.False(p.HasSecret);
+                Assert.Null(p.ClientId);
+            }
+        );
         Assert.False(store.IsEnabled(AuthProviders.Google));
         Assert.Null(store.GetCredentials(AuthProviders.Google));
     }
@@ -49,7 +52,8 @@ public class AuthProviderStoreTests
         var store = f.Services.GetRequiredService<AuthProviderStore>();
         await store.SaveAsync(AuthProviders.Google, ClientId, Secret);
 
-        var raw = await f.Services.GetRequiredService<IMySqlDb>()
+        var raw = await f
+            .Services.GetRequiredService<IMySqlDb>()
             .ExecuteScalarAsync<string>("SELECT encrypted_secret FROM auth_providers WHERE provider = 'Google'");
         Assert.NotNull(raw);
         Assert.DoesNotContain(Secret, raw);

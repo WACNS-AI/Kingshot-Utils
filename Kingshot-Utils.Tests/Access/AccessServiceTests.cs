@@ -19,13 +19,19 @@ public class AccessServiceTests
     {
         var f = new SiteFactory();
         var s = f.Services;
-        return new Rig(f, s.GetRequiredService<FeatureAccessStore>(), s.GetRequiredService<PlanService>(), s.GetRequiredService<AccountService>());
+        return new Rig(
+            f,
+            s.GetRequiredService<FeatureAccessStore>(),
+            s.GetRequiredService<PlanService>(),
+            s.GetRequiredService<AccountService>()
+        );
     }
 
     private static ClaimsPrincipal Principal(long? id, params string[] roles)
     {
         var claims = new List<Claim>();
-        if (id is { } i) claims.Add(new Claim(ClaimTypes.NameIdentifier, i.ToString()));
+        if (id is { } i)
+            claims.Add(new Claim(ClaimTypes.NameIdentifier, i.ToString()));
         claims.AddRange(roles.Select(r => new Claim(ClaimTypes.Role, r)));
         return new ClaimsPrincipal(new ClaimsIdentity(claims, "test"));
     }
@@ -54,38 +60,39 @@ public class AccessServiceTests
         }
     }
 
-    private static string Describe(FeatureGate g) => g switch
-    {
-        FeatureGate.Allowed => "Allowed",
-        FeatureGate.NeedsSignIn => "NeedsSignIn",
-        FeatureGate.NeedsPlan p => "NeedsPlan:" + p.PlanName,
-        FeatureGate.Hidden => "Hidden",
-        _ => "?",
-    };
+    private static string Describe(FeatureGate g) =>
+        g switch
+        {
+            FeatureGate.Allowed => "Allowed",
+            FeatureGate.NeedsSignIn => "NeedsSignIn",
+            FeatureGate.NeedsPlan p => "NeedsPlan:" + p.PlanName,
+            FeatureGate.Hidden => "Hidden",
+            _ => "?",
+        };
 
     public static IEnumerable<object[]> Matrix() =>
-    [
-        ["guest", "everyone", "Allowed"],
-        ["guest", "signed-in", "NeedsSignIn"],
-        ["guest", "plan:supporter", "NeedsSignIn"],
-        ["guest", "owner", "Hidden"],
-        ["guest", "off", "Hidden"],
-        ["free", "everyone", "Allowed"],
-        ["free", "signed-in", "Allowed"],
-        ["free", "plan:supporter", "NeedsPlan:Supporter"],
-        ["free", "owner", "Hidden"],
-        ["free", "off", "Hidden"],
-        ["supporter", "everyone", "Allowed"],
-        ["supporter", "signed-in", "Allowed"],
-        ["supporter", "plan:supporter", "Allowed"],
-        ["supporter", "owner", "Hidden"],
-        ["supporter", "off", "Hidden"],
-        ["owner", "everyone", "Allowed"],
-        ["owner", "signed-in", "Allowed"],
-        ["owner", "plan:supporter", "Allowed"],
-        ["owner", "owner", "Allowed"],
-        ["owner", "off", "Hidden"],
-    ];
+        [
+            ["guest", "everyone", "Allowed"],
+            ["guest", "signed-in", "NeedsSignIn"],
+            ["guest", "plan:supporter", "NeedsSignIn"],
+            ["guest", "owner", "Hidden"],
+            ["guest", "off", "Hidden"],
+            ["free", "everyone", "Allowed"],
+            ["free", "signed-in", "Allowed"],
+            ["free", "plan:supporter", "NeedsPlan:Supporter"],
+            ["free", "owner", "Hidden"],
+            ["free", "off", "Hidden"],
+            ["supporter", "everyone", "Allowed"],
+            ["supporter", "signed-in", "Allowed"],
+            ["supporter", "plan:supporter", "Allowed"],
+            ["supporter", "owner", "Hidden"],
+            ["supporter", "off", "Hidden"],
+            ["owner", "everyone", "Allowed"],
+            ["owner", "signed-in", "Allowed"],
+            ["owner", "plan:supporter", "Allowed"],
+            ["owner", "owner", "Allowed"],
+            ["owner", "off", "Hidden"],
+        ];
 
     [Theory]
     [MemberData(nameof(Matrix))]

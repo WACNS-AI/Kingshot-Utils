@@ -26,11 +26,13 @@ public class FeatureGatingTests
         fake.KvkScores.Returns(TestFixtures.Load<KvkScoresDto>("kvk_scores.json"));
         fake.KvkMatchups.Returns(TestFixtures.Load<KvkMatchupsDto>("kvk_matchups.json"));
         fake.Alliance.Returns(TestFixtures.Load<AllianceDto>("alliance_full.json"));
-        return TestSignInStartupFilter.UseTestSignIn(new SiteFactory()).ConfigureTestServices(s =>
-        {
-            s.AddSingleton<IMightPulseClientFactory>(new FakeMightPulseClientFactory(fake));
-            s.AddSingleton<IApiKeyStore>(new FakeApiKeyStore().Add(1));
-        });
+        return TestSignInStartupFilter
+            .UseTestSignIn(new SiteFactory())
+            .ConfigureTestServices(s =>
+            {
+                s.AddSingleton<IMightPulseClientFactory>(new FakeMightPulseClientFactory(fake));
+                s.AddSingleton<IApiKeyStore>(new FakeApiKeyStore().Add(1));
+            });
     }
 
     private static Task Set(SiteFactory f, string key, string audience) =>

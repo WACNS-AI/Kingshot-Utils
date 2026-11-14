@@ -19,15 +19,26 @@ public sealed class KingdomService(IMightPulseClient client, IOptions<MightPulse
     {
         page = Math.Max(1, page);
         var result = await client.GetKingdomsAsync(page, PageSize, ct: ct);
-        return PageResult.From(result, dto => new KingdomListVm(
-            page,
-            dto.Pages ?? 1,
-            dto.Count ?? dto.Kingdoms?.Count ?? 0,
-            (dto.Kingdoms ?? [])
-                .Where(k => k.Kid is > 0)
-                .Select(k => new KingdomListItemVm((int)k.Kid!.Value, k.Name, ApiAssetUrl.Resolve(k.BannerUrl, _assetOrigin),
-                    k.Power, k.PlayerCount, k.AllianceCount, k.PowerRank))
-                .ToList()));
+        return PageResult.From(
+            result,
+            dto => new KingdomListVm(
+                page,
+                dto.Pages ?? 1,
+                dto.Count ?? dto.Kingdoms?.Count ?? 0,
+                (dto.Kingdoms ?? [])
+                    .Where(k => k.Kid is > 0)
+                    .Select(k => new KingdomListItemVm(
+                        (int)k.Kid!.Value,
+                        k.Name,
+                        ApiAssetUrl.Resolve(k.BannerUrl, _assetOrigin),
+                        k.Power,
+                        k.PlayerCount,
+                        k.AllianceCount,
+                        k.PowerRank
+                    ))
+                    .ToList()
+            )
+        );
     }
 
     /// <summary>
@@ -54,42 +65,46 @@ public sealed class KingdomService(IMightPulseClient client, IOptions<MightPulse
             }
         }
 
-        return PageResult.From(result, _ => new KingdomDetailsVm
-        {
-            Kid = kid,
-            Name = k.Name,
-            BannerUrl = ApiAssetUrl.Resolve(k.BannerUrl, _assetOrigin),
-            Power = k.Power,
-            PowerRank = k.PowerRank,
-            ActivityRank = k.ActivityRank,
-            PlayerCount = k.PlayerCount,
-            Located = k.Located,
-            Active7d = k.Active7d,
-            Active30d = k.Active30d,
-            AllianceCount = k.AllianceCount,
-            GovPower = k.GovPower,
-            AlliancePower = k.AlliancePower,
-            AvgPower = k.AvgPower,
-            Kills = k.Kills,
-            AllianceKills = k.AllianceKills,
-            PowerGain7d = k.PowerGain7d,
-            TcPushers7d = k.TcPushers7d,
-            AgeDays = k.AgeDays,
-            OpenedOn = k.OpenedOn,
-            Health = k.Health,
-            Concentration = concentration,
-            BoardTotals = (k.BoardTotals ?? [])
-                .Where(t => !string.IsNullOrEmpty(t.Key))
-                .Select(t => new BoardTotalVm(t.Key!, t.Total))
-                .ToList(),
-        });
+        return PageResult.From(
+            result,
+            _ => new KingdomDetailsVm
+            {
+                Kid = kid,
+                Name = k.Name,
+                BannerUrl = ApiAssetUrl.Resolve(k.BannerUrl, _assetOrigin),
+                Power = k.Power,
+                PowerRank = k.PowerRank,
+                ActivityRank = k.ActivityRank,
+                PlayerCount = k.PlayerCount,
+                Located = k.Located,
+                Active7d = k.Active7d,
+                Active30d = k.Active30d,
+                AllianceCount = k.AllianceCount,
+                GovPower = k.GovPower,
+                AlliancePower = k.AlliancePower,
+                AvgPower = k.AvgPower,
+                Kills = k.Kills,
+                AllianceKills = k.AllianceKills,
+                PowerGain7d = k.PowerGain7d,
+                TcPushers7d = k.TcPushers7d,
+                AgeDays = k.AgeDays,
+                OpenedOn = k.OpenedOn,
+                Health = k.Health,
+                Concentration = concentration,
+                BoardTotals = (k.BoardTotals ?? [])
+                    .Where(t => !string.IsNullOrEmpty(t.Key))
+                    .Select(t => new BoardTotalVm(t.Key!, t.Total))
+                    .ToList(),
+            }
+        );
     }
 
     /// <summary>An unknown slug is InvalidRequest and no API call is made.</summary>
     public async Task<PageResult<BoardVm>> GetBoardAsync(int kid, string slug, CancellationToken ct)
     {
         var info = LeaderboardCatalog.All.FirstOrDefault(b => string.Equals(b.Slug, slug, StringComparison.Ordinal));
-        if (info is null) return PageResult.Invalid<BoardVm>();
+        if (info is null)
+            return PageResult.Invalid<BoardVm>();
 
         var result = await client.GetRanksAsync(kid, info.Slug, BoardLimit, ct: ct);
         return PageResult.From(result, dto => MapBoard(kid, info, dto));
@@ -98,27 +113,30 @@ public sealed class KingdomService(IMightPulseClient client, IOptions<MightPulse
     private BoardVm? MapBoard(int kid, LeaderboardInfo info, RanksDto dto)
     {
         var board = dto.Board ?? dto.Boards?.FirstOrDefault(b => b.Key == info.Slug) ?? dto.Boards?.FirstOrDefault();
-        if (board?.Rows is null) return null;
+        if (board?.Rows is null)
+            return null;
 
-        var rows = board.Rows.Select(r =>
-        {
-            var tag = info.IsAllianceBoard ? r.Abbr : r.AllianceAbbr;
-            return new BoardRowVm
+        var rows = board
+            .Rows.Select(r =>
             {
-                Rank = r.Rank,
-                Score = r.Score,
-                Tag = string.IsNullOrWhiteSpace(tag) ? null : tag.Trim(),
-                Aid = r.Aid,
-                Name = info.IsAllianceBoard ? r.Name : r.NickName,
-                GovernorId = r.GovernorId?.ToString(CultureInfo.InvariantCulture),
-                LeaderName = r.LeaderName,
-                MemberCount = r.MemberCount,
-                FlagUrl = ApiAssetUrl.Resolve(r.FlagUrl, _assetOrigin),
-                AvatarUrl = ApiAssetUrl.Resolve(r.AvatarUrl, _assetOrigin),
-                Kid = (int)(r.Kid ?? kid),
-                ColourIndex = AllianceColour.Index(r.Aid, tag),
-            };
-        }).ToList();
+                var tag = info.IsAllianceBoard ? r.Abbr : r.AllianceAbbr;
+                return new BoardRowVm
+                {
+                    Rank = r.Rank,
+                    Score = r.Score,
+                    Tag = string.IsNullOrWhiteSpace(tag) ? null : tag.Trim(),
+                    Aid = r.Aid,
+                    Name = info.IsAllianceBoard ? r.Name : r.NickName,
+                    GovernorId = r.GovernorId?.ToString(CultureInfo.InvariantCulture),
+                    LeaderName = r.LeaderName,
+                    MemberCount = r.MemberCount,
+                    FlagUrl = ApiAssetUrl.Resolve(r.FlagUrl, _assetOrigin),
+                    AvatarUrl = ApiAssetUrl.Resolve(r.AvatarUrl, _assetOrigin),
+                    Kid = (int)(r.Kid ?? kid),
+                    ColourIndex = AllianceColour.Index(r.Aid, tag),
+                };
+            })
+            .ToList();
 
         return new BoardVm
         {

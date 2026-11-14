@@ -21,7 +21,8 @@ public sealed record ChronicleItem(
     ChronicleKind Kind = ChronicleKind.Info,
     string? Href = null,
     DateTime? WhenUtc = null,
-    bool IsNew = false)
+    bool IsNew = false
+)
 {
     public const string ViewDataKey = "ChronicleItems";
 
@@ -29,9 +30,11 @@ public sealed record ChronicleItem(
     /// <see cref="Href"/> if it is a local URL or an absolute http(s) URL; otherwise null, and the chip renders without a link.
     /// </summary>
     public string? SafeHref(IUrlHelper url) =>
-        Href is { } href && (url.IsLocalUrl(href) ||
-                             (Uri.TryCreate(href, UriKind.Absolute, out var uri) &&
-                              (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)))
+        Href is { } href
+        && (
+            url.IsLocalUrl(href)
+            || (Uri.TryCreate(href, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
+        )
             ? href
             : null;
 }

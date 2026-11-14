@@ -11,13 +11,55 @@ namespace Kingshot_Utils.Tests.Admin;
 public class UserAgentInfoTests
 {
     [Theory]
-    [InlineData("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36", "desktop", "Windows", "Chrome", false)]
-    [InlineData("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0", "desktop", "Windows", "Edge", false)]
-    [InlineData("Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1", "mobile", "iOS", "Safari", false)]
-    [InlineData("Mozilla/5.0 (Linux; Android 14; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/26.0 Chrome/122.0.0.0 Mobile Safari/537.36", "mobile", "Android", "Samsung Internet", false)]
-    [InlineData("Mozilla/5.0 (Linux; Android 13; SM-X700) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36", "tablet", "Android", "Chrome", false)]
-    [InlineData("Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1", "tablet", "iPadOS", "Safari", false)]
-    [InlineData("Mozilla/5.0 (Macintosh; Intel Mac OS X 14.5; rv:132.0) Gecko/20100101 Firefox/132.0", "desktop", "macOS", "Firefox", false)]
+    [InlineData(
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        "desktop",
+        "Windows",
+        "Chrome",
+        false
+    )]
+    [InlineData(
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0",
+        "desktop",
+        "Windows",
+        "Edge",
+        false
+    )]
+    [InlineData(
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1",
+        "mobile",
+        "iOS",
+        "Safari",
+        false
+    )]
+    [InlineData(
+        "Mozilla/5.0 (Linux; Android 14; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/26.0 Chrome/122.0.0.0 Mobile Safari/537.36",
+        "mobile",
+        "Android",
+        "Samsung Internet",
+        false
+    )]
+    [InlineData(
+        "Mozilla/5.0 (Linux; Android 13; SM-X700) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+        "tablet",
+        "Android",
+        "Chrome",
+        false
+    )]
+    [InlineData(
+        "Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
+        "tablet",
+        "iPadOS",
+        "Safari",
+        false
+    )]
+    [InlineData(
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 14.5; rv:132.0) Gecko/20100101 Firefox/132.0",
+        "desktop",
+        "macOS",
+        "Firefox",
+        false
+    )]
     [InlineData("Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", "bot", null, null, true)]
     [InlineData("Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)", "bot", null, null, true)]
     [InlineData("curl/8.5.0", "bot", null, null, true)]
@@ -59,7 +101,8 @@ public class UserAgentInfoTests
             c.Request.Headers["cf-region"] = "Cairo Governorate";
             // "القاهرة" as Kestrel hands it over: UTF-8 bytes read as Latin-1.
             c.Request.Headers["cf-ipcity"] = new string(System.Text.Encoding.UTF8.GetBytes("القاهرة").Select(b => (char)b).ToArray());
-            if (trusted) c.Request.Headers["X-Original-For"] = "127.0.0.1:5000";
+            if (trusted)
+                c.Request.Headers["X-Original-For"] = "127.0.0.1:5000";
             return c;
         }
 
@@ -78,7 +121,8 @@ public class UserAgentInfoTests
 
 public class RequestLogTests
 {
-    private const string Chrome = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+    private const string Chrome =
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
     private static async Task<HttpResponseMessage> Get(SiteFactory f, string url, string ua = Chrome)
     {
@@ -120,7 +164,14 @@ public class RequestLogTests
     {
         using var f = new SiteFactory();
         var settings = f.Services.GetRequiredService<ISiteSettingsService>();
-        await settings.SaveAsync((await settings.GetAsync()) with { RequestLogStaticFiles = false, RequestLogBots = false, RequestLogQueryStrings = false });
+        await settings.SaveAsync(
+            (await settings.GetAsync()) with
+            {
+                RequestLogStaticFiles = false,
+                RequestLogBots = false,
+                RequestLogQueryStrings = false,
+            }
+        );
 
         await Get(f, "/css/site.css");
         await Get(f, "/privacy", "curl/8.5.0");
@@ -140,8 +191,10 @@ public class RequestLogTests
     {
         using var f = new SiteFactory();
         var db = f.Services.GetRequiredService<IMySqlDb>();
-        await db.ExecuteAsync("INSERT INTO request_log (utc, method, path, status, duration_ms, device) VALUES (@old, 'GET', '/old', 200, 1, 'desktop')",
-            new { old = DateTime.UtcNow.AddDays(-40) });
+        await db.ExecuteAsync(
+            "INSERT INTO request_log (utc, method, path, status, duration_ms, device) VALUES (@old, 'GET', '/old', 200, 1, 'desktop')",
+            new { old = DateTime.UtcNow.AddDays(-40) }
+        );
         await f.Services.GetRequiredService<RequestLogWriter>().PruneAsync(DateTime.UtcNow.AddDays(-30));
         Assert.Equal(0, await db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM request_log WHERE path = '/old'"));
     }
@@ -177,11 +230,23 @@ public class RequestLogTests
         var admin = await AdminSession.SignedInAsync(f);
         var settings = f.Services.GetRequiredService<ISiteSettingsService>();
 
-        var bad = await admin.PostFormAsync("/admin/traffic", "/admin/traffic/settings", new() { ["enabled"] = "true", ["retentionDays"] = "99999" });
+        var bad = await admin.PostFormAsync(
+            "/admin/traffic",
+            "/admin/traffic/settings",
+            new() { ["enabled"] = "true", ["retentionDays"] = "99999" }
+        );
         Assert.Contains("error=range", bad.Headers.Location!.OriginalString);
 
-        var ok = await admin.PostFormAsync("/admin/traffic", "/admin/traffic/settings",
-            new() { ["enabled"] = "true", ["retentionDays"] = "0", ["bots"] = "true" });
+        var ok = await admin.PostFormAsync(
+            "/admin/traffic",
+            "/admin/traffic/settings",
+            new()
+            {
+                ["enabled"] = "true",
+                ["retentionDays"] = "0",
+                ["bots"] = "true",
+            }
+        );
         Assert.Contains("done=saved", ok.Headers.Location!.OriginalString);
         var s = await settings.GetAsync();
         Assert.True(s.RequestLogEnabled);

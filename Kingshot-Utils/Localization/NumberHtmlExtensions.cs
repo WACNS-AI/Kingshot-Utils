@@ -33,7 +33,8 @@ public static class NumberHtmlExtensions
     /// </summary>
     public static IHtmlContent CompactNumber(this IHtmlHelper html, long? value, bool nullMark = false)
     {
-        if (value is not { } v) return NotAvailable(html, nullMark);
+        if (value is not { } v)
+            return NotAvailable(html, nullMark);
         var l = Localizer(html);
         var compact = CompactText(v, (key, number) => l[key, number].Value);
         return compact is null ? Data(v, Exact(v), title: null) : Data(v, compact, Exact(v));
@@ -90,16 +91,27 @@ public static class NumberHtmlExtensions
     public static string? CompactText(long value, Func<string, string, string> scale)
     {
         var abs = Math.Abs((double)value);
-        if (abs < 10_000) return null;
+        if (abs < 10_000)
+            return null;
 
         for (var i = 0; i < Scales.Length; i++)
         {
             var (divisor, key) = Scales[i];
-            if (abs < divisor) continue;
+            if (abs < divisor)
+                continue;
 
             var scaled = abs / divisor;
-            var format = scaled < 10 ? "0.##" : scaled < 100 ? "0.#" : "0";
-            var text = Math.Round(scaled, scaled < 10 ? 2 : scaled < 100 ? 1 : 0, MidpointRounding.AwayFromZero);
+            var format =
+                scaled < 10 ? "0.##"
+                : scaled < 100 ? "0.#"
+                : "0";
+            var text = Math.Round(
+                scaled,
+                scaled < 10 ? 2
+                    : scaled < 100 ? 1
+                    : 0,
+                MidpointRounding.AwayFromZero
+            );
             if (text >= 1000 && i > 0)
             {
                 // 999.95M rounds to 1000M: show it as 1B instead.
@@ -120,7 +132,8 @@ public static class NumberHtmlExtensions
         var tag = new TagBuilder("data");
         tag.AddCssClass("num");
         tag.Attributes["value"] = value.ToString(CultureInfo.InvariantCulture);
-        if (title is not null) tag.Attributes["title"] = title;
+        if (title is not null)
+            tag.Attributes["title"] = title;
         tag.InnerHtml.Append(text);
         return tag;
     }
@@ -132,17 +145,21 @@ public static class NumberHtmlExtensions
     public static NumberFormatInfo DisplayFormat()
     {
         var culture = CultureInfo.CurrentCulture;
-        if (culture.TwoLetterISOLanguageName != "ar") return culture.NumberFormat;
-        return ArabicFormats.GetOrAdd(culture.Name, _ =>
-        {
-            var f = (NumberFormatInfo)culture.NumberFormat.Clone();
-            f.NumberDecimalSeparator = ".";
-            f.NumberGroupSeparator = ",";
-            f.PercentDecimalSeparator = ".";
-            f.PercentGroupSeparator = ",";
-            f.NegativeSign = "-";
-            return NumberFormatInfo.ReadOnly(f);
-        });
+        if (culture.TwoLetterISOLanguageName != "ar")
+            return culture.NumberFormat;
+        return ArabicFormats.GetOrAdd(
+            culture.Name,
+            _ =>
+            {
+                var f = (NumberFormatInfo)culture.NumberFormat.Clone();
+                f.NumberDecimalSeparator = ".";
+                f.NumberGroupSeparator = ",";
+                f.PercentDecimalSeparator = ".";
+                f.PercentGroupSeparator = ",";
+                f.NegativeSign = "-";
+                return NumberFormatInfo.ReadOnly(f);
+            }
+        );
     }
 
     private static IStringLocalizer Localizer(IHtmlHelper html) =>

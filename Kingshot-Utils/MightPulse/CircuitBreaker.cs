@@ -6,7 +6,12 @@ namespace Kingshot_Utils.MightPulse;
 /// </summary>
 public sealed class CircuitBreaker(TimeProvider time, int failureThreshold = 5, TimeSpan? coolDown = null)
 {
-    private enum State { Closed, Open, HalfOpen }
+    private enum State
+    {
+        Closed,
+        Open,
+        HalfOpen,
+    }
 
     private readonly TimeSpan _coolDown = coolDown ?? TimeSpan.FromMinutes(2);
     private readonly object _gate = new();
@@ -39,9 +44,11 @@ public sealed class CircuitBreaker(TimeProvider time, int failureThreshold = 5, 
     {
         lock (_gate)
         {
-            if (_state == State.Closed) return true;
+            if (_state == State.Closed)
+                return true;
             var now = time.GetUtcNow();
-            if (now < _until) return false;
+            if (now < _until)
+                return false;
             _state = State.HalfOpen;
             _until = now + _coolDown;
             return true;
@@ -57,7 +64,8 @@ public sealed class CircuitBreaker(TimeProvider time, int failureThreshold = 5, 
     {
         lock (_gate)
         {
-            if (_state == State.HalfOpen) _until = time.GetUtcNow();
+            if (_state == State.HalfOpen)
+                _until = time.GetUtcNow();
         }
     }
 

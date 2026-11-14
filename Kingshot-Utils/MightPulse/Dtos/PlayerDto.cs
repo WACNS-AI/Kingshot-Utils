@@ -20,13 +20,26 @@ public record PlayerDto : Envelope
     public PlayerRanksDto? Ranks { get; init; }
     public GovGearDto? GovGear { get; init; }
 
-    [JsonIgnore] public string? NickName => Player?.NickName;
-    [JsonIgnore] public long? Kid => Player?.Kid;
-    [JsonIgnore] public long? Power => Player?.Power;
-    [JsonIgnore] public long? Kills => Player?.Kills;
-    [JsonIgnore] public int? TownCenterLevel => Player?.TownCenterLevel;
-    [JsonIgnore] public string? AvatarUrl => Player?.AvatarUrl;
-    [JsonIgnore] public PlayerAllianceDto? Alliance => Player?.Alliance;
+    [JsonIgnore]
+    public string? NickName => Player?.NickName;
+
+    [JsonIgnore]
+    public long? Kid => Player?.Kid;
+
+    [JsonIgnore]
+    public long? Power => Player?.Power;
+
+    [JsonIgnore]
+    public long? Kills => Player?.Kills;
+
+    [JsonIgnore]
+    public int? TownCenterLevel => Player?.TownCenterLevel;
+
+    [JsonIgnore]
+    public string? AvatarUrl => Player?.AvatarUrl;
+
+    [JsonIgnore]
+    public PlayerAllianceDto? Alliance => Player?.Alliance;
 }
 
 public record PlayerBaseDto

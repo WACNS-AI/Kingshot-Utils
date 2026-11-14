@@ -15,7 +15,9 @@ public static class LinkPreview
     public static void Set(ViewDataDictionary viewData, IEnumerable<string?> parts, string? imageUrl = null)
     {
         var text = string.Join(" · ", parts.Where(p => !string.IsNullOrWhiteSpace(p)));
-        if (text.Length > 0) viewData[PreviewKeys.Description] = text;
-        if (!string.IsNullOrWhiteSpace(imageUrl)) viewData[PreviewKeys.Image] = imageUrl;
+        if (text.Length > 0)
+            viewData[PreviewKeys.Description] = text;
+        if (!string.IsNullOrWhiteSpace(imageUrl))
+            viewData[PreviewKeys.Image] = imageUrl;
     }
 }

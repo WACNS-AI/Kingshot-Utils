@@ -10,7 +10,12 @@ namespace Kingshot_Utils.Controllers;
 [Route("admin/users")]
 [Authorize(Policy = AdminAuth.OwnerPolicy)]
 public sealed class AdminUsersController(
-    AccountService accounts, UserDirectory directory, PlanService plans, CurrentVisitor visitor, TimeProvider time) : Controller
+    AccountService accounts,
+    UserDirectory directory,
+    PlanService plans,
+    CurrentVisitor visitor,
+    TimeProvider time
+) : Controller
 {
     private static readonly string[] DoneCodes = ["banned", "unbanned", "planned", "planended", "deleted", "owner"];
     private static readonly string[] ErrorCodes = ["owner", "missing", "date", "plan", "note", "confirm", "transfer", "deleteowner"];
@@ -21,12 +26,23 @@ public sealed class AdminUsersController(
     public async Task<IActionResult> Index(string? q, int page, string? done, string? error, CancellationToken ct)
     {
         q = q?.Trim();
-        if (q is { Length: > 100 }) q = q[..100];
+        if (q is { Length: > 100 })
+            q = q[..100];
         var result = await directory.SearchAsync(q, page, ct);
         var allPlans = await plans.ListAsync(ct);
         var viewerIsOwnerAccount = visitor.UserId is { } id && await accounts.IsOwnerAsync(id, ct);
-        return View(new AdminUsersPageModel(
-            result, allPlans, q, Whitelist(done, DoneCodes), Whitelist(error, ErrorCodes), visitor.UserId, viewerIsOwnerAccount, time.GetUtcNow().UtcDateTime));
+        return View(
+            new AdminUsersPageModel(
+                result,
+                allPlans,
+                q,
+                Whitelist(done, DoneCodes),
+                Whitelist(error, ErrorCodes),
+                visitor.UserId,
+                viewerIsOwnerAccount,
+                time.GetUtcNow().UtcDateTime
+            )
+        );
     }
 
     [HttpPost("{id:long}/ban")]
@@ -47,8 +63,15 @@ public sealed class AdminUsersController(
 
     [HttpPost("{id:long}/plan")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> AssignPlan(long id, [FromForm] int planId, [FromForm] string? endDate, [FromForm] string? note,
-        [FromForm] string? q, [FromForm] int page, CancellationToken ct)
+    public async Task<IActionResult> AssignPlan(
+        long id,
+        [FromForm] int planId,
+        [FromForm] string? endDate,
+        [FromForm] string? note,
+        [FromForm] string? q,
+        [FromForm] int page,
+        CancellationToken ct
+    )
     {
         DateTime? ends = null;
         if (!string.IsNullOrWhiteSpace(endDate))
@@ -67,7 +90,8 @@ public sealed class AdminUsersController(
             ends = DateTime.SpecifyKind(date.AddDays(1).ToDateTime(TimeOnly.MinValue), DateTimeKind.Utc);
         }
 
-        if (await accounts.GetAsync(id, ct) is null) return Back(q, page, error: "missing");
+        if (await accounts.GetAsync(id, ct) is null)
+            return Back(q, page, error: "missing");
 
         try
         {
@@ -75,7 +99,16 @@ public sealed class AdminUsersController(
         }
         catch (PlanValidationException ex)
         {
-            return Back(q, page, error: ex.Code switch { "EndInPast" => "date", "NoteLength" => "note", _ => "plan" });
+            return Back(
+                q,
+                page,
+                error: ex.Code switch
+                {
+                    "EndInPast" => "date",
+                    "NoteLength" => "note",
+                    _ => "plan",
+                }
+            );
         }
 
         return Back(q, page, done: "planned");
@@ -111,14 +144,26 @@ public sealed class AdminUsersController(
     /// </summary>
     [HttpPost("{id:long}/owner")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> MakeOwner(long id, [FromForm] string? confirm, [FromForm] string? q, [FromForm] int page, CancellationToken ct)
+    public async Task<IActionResult> MakeOwner(
+        long id,
+        [FromForm] string? confirm,
+        [FromForm] string? q,
+        [FromForm] int page,
+        CancellationToken ct
+    )
     {
         var target = await accounts.GetAsync(id, ct);
-        if (target is null || target.BannedUtc is not null) return Back(q, page, error: target is null ? "missing" : "transfer");
+        if (target is null || target.BannedUtc is not null)
+            return Back(q, page, error: target is null ? "missing" : "transfer");
 
         confirm = confirm?.Trim();
-        if (string.IsNullOrEmpty(confirm)
-            || !(string.Equals(confirm, TransferWord, StringComparison.Ordinal) || string.Equals(confirm, target.DisplayName, StringComparison.OrdinalIgnoreCase)))
+        if (
+            string.IsNullOrEmpty(confirm)
+            || !(
+                string.Equals(confirm, TransferWord, StringComparison.Ordinal)
+                || string.Equals(confirm, target.DisplayName, StringComparison.OrdinalIgnoreCase)
+            )
+        )
         {
             return Back(q, page, error: "confirm");
         }
@@ -126,12 +171,14 @@ public sealed class AdminUsersController(
         var viewerOwns = visitor.UserId is { } me && await accounts.IsOwnerAsync(me, ct);
         // Break-glass means a live Admin-cookie identity. A stale owner session (role claim not yet expired) is neither that nor the owner.
         var hasAdminCookie = User.Identities.Any(i => i.IsAuthenticated && i.AuthenticationType == AdminAuth.Scheme);
-        if (!viewerOwns && !hasAdminCookie) return Back(q, page, error: "transfer");
+        if (!viewerOwns && !hasAdminCookie)
+            return Back(q, page, error: "transfer");
         try
         {
             if (await accounts.OwnerIdAsync(ct) is { } fromId)
             {
-                if (viewerOwns && fromId != visitor.UserId) return Back(q, page, error: "transfer"); // stale cookie: not the current owner any more
+                if (viewerOwns && fromId != visitor.UserId)
+                    return Back(q, page, error: "transfer"); // stale cookie: not the current owner any more
                 await accounts.TransferOwnerAsync(fromId, id, ct);
             }
             else if (await accounts.ClaimOwnerAsync(id, ct) != ClaimOwnerResult.Claimed)
@@ -150,18 +197,21 @@ public sealed class AdminUsersController(
             await UserSignIn.SignInAsync(HttpContext, fresh, time);
         }
 
-        var stillOwner = hasAdminCookie
-                         || (visitor.UserId == id);
+        var stillOwner = hasAdminCookie || (visitor.UserId == id);
         return stillOwner ? Back(q, page, done: "owner") : Redirect("/account?r=transferred");
     }
 
     private IActionResult Back(string? q, int page, string? done = null, string? error = null)
     {
         var query = new List<string>();
-        if (!string.IsNullOrWhiteSpace(q)) query.Add("q=" + Uri.EscapeDataString(q.Trim()));
-        if (page > 1) query.Add("page=" + page.ToString(CultureInfo.InvariantCulture));
-        if (done is not null) query.Add("done=" + done);
-        if (error is not null) query.Add("error=" + error);
+        if (!string.IsNullOrWhiteSpace(q))
+            query.Add("q=" + Uri.EscapeDataString(q.Trim()));
+        if (page > 1)
+            query.Add("page=" + page.ToString(CultureInfo.InvariantCulture));
+        if (done is not null)
+            query.Add("done=" + done);
+        if (error is not null)
+            query.Add("error=" + error);
         return Redirect("/admin/users" + (query.Count > 0 ? "?" + string.Join("&", query) : ""));
     }
 
@@ -170,4 +220,12 @@ public sealed class AdminUsersController(
 }
 
 public sealed record AdminUsersPageModel(
-    UserPage Users, IReadOnlyList<Plan> Plans, string? Query, string? Done, string? Error, long? ViewerUserId, bool ViewerIsOwnerAccount, DateTime NowUtc);
+    UserPage Users,
+    IReadOnlyList<Plan> Plans,
+    string? Query,
+    string? Done,
+    string? Error,
+    long? ViewerUserId,
+    bool ViewerIsOwnerAccount,
+    DateTime NowUtc
+);

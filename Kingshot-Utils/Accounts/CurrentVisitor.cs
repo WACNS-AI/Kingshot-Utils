@@ -28,7 +28,10 @@ public sealed class CurrentVisitor
         IsOwner = isAdminCookie || Roles.Contains(Accounts.Roles.Owner);
 
         var site = identities.FirstOrDefault(i => i.AuthenticationType != AdminAuth.Scheme);
-        if (site is not null && long.TryParse(site.FindFirst(ClaimTypes.NameIdentifier)?.Value, NumberStyles.None, CultureInfo.InvariantCulture, out var id))
+        if (
+            site is not null
+            && long.TryParse(site.FindFirst(ClaimTypes.NameIdentifier)?.Value, NumberStyles.None, CultureInfo.InvariantCulture, out var id)
+        )
         {
             UserId = id;
             DisplayName = site.Name;

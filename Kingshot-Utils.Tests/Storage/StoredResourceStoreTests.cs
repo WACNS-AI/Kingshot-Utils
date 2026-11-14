@@ -18,8 +18,14 @@ public class StoredResourceStoreTests : IClassFixture<SiteFactory>
         _store = new StoredResourceStore(db);
     }
 
-    private static StoredCopy Copy(string key, string json = "{}", int age = 0, DateTimeOffset? at = null, int? keyId = null, long? user = null) =>
-        new(key, json, MightPulseStatus.Ok, at ?? T0, age, keyId, user);
+    private static StoredCopy Copy(
+        string key,
+        string json = "{}",
+        int age = 0,
+        DateTimeOffset? at = null,
+        int? keyId = null,
+        long? user = null
+    ) => new(key, json, MightPulseStatus.Ok, at ?? T0, age, keyId, user);
 
     [Fact]
     public async Task Missing_key_is_null()

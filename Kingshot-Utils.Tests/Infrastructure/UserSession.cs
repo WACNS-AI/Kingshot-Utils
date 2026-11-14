@@ -76,11 +76,16 @@ public sealed class UserSession
             ["key"] = id.ProviderKey,
             ["verified"] = id.EmailVerified ? "true" : "false",
         };
-        if (id.DisplayName is not null) f["name"] = id.DisplayName;
-        if (id.Email is not null) f["email"] = id.Email;
-        if (id.AvatarUrl is not null) f["avatar"] = id.AvatarUrl;
-        if (returnUrl is not null) f["returnUrl"] = returnUrl;
-        if (link is not null) f["link"] = link.Value.ToString();
+        if (id.DisplayName is not null)
+            f["name"] = id.DisplayName;
+        if (id.Email is not null)
+            f["email"] = id.Email;
+        if (id.AvatarUrl is not null)
+            f["avatar"] = id.AvatarUrl;
+        if (returnUrl is not null)
+            f["returnUrl"] = returnUrl;
+        if (link is not null)
+            f["link"] = link.Value.ToString();
         return f;
     }
 

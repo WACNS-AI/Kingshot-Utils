@@ -8,11 +8,27 @@ using Kingshot_Utils.Settings;
 namespace Kingshot_Utils.Audit;
 
 public sealed record AuditEntry(
-    long Id, DateTime Utc, long? ActorUserId, string? ActorName, bool ActorAdminCookie, string? Ip,
-    string Action, string? Target, string? Details, string? Outcome);
+    long Id,
+    DateTime Utc,
+    long? ActorUserId,
+    string? ActorName,
+    bool ActorAdminCookie,
+    string? Ip,
+    string Action,
+    string? Target,
+    string? Details,
+    string? Outcome
+);
 
 /// <summary>Filters for the audit page. Every field is optional; <see cref="Action"/> matches a prefix ("admin.users").</summary>
-public sealed record AuditQuery(string? Action = null, string? Actor = null, string? Ip = null, DateTime? FromUtc = null, DateTime? ToUtc = null, int Page = 1)
+public sealed record AuditQuery(
+    string? Action = null,
+    string? Actor = null,
+    string? Ip = null,
+    DateTime? FromUtc = null,
+    DateTime? ToUtc = null,
+    int Page = 1
+)
 {
     public const int PageSize = 50;
 }
@@ -43,14 +59,25 @@ public sealed class AuditLog(IMySqlDb db, ISiteSettingsService settings, TimePro
     /// Lets an audited action describe its result better than its response can, e.g. a failed password ("wrong-password")
     /// or the account that just signed in (the request's own principal is still the anonymous one).
     /// </summary>
-    public static void Annotate(HttpContext context, string? outcome = null, long? actorUserId = null, string? actorName = null,
-        string? target = null, string? details = null)
+    public static void Annotate(
+        HttpContext context,
+        string? outcome = null,
+        long? actorUserId = null,
+        string? actorName = null,
+        string? target = null,
+        string? details = null
+    )
     {
-        if (outcome is not null) context.Items[OutcomeItem] = outcome;
-        if (actorUserId is not null) context.Items[ActorIdItem] = actorUserId;
-        if (actorName is not null) context.Items[ActorNameItem] = actorName;
-        if (target is not null) context.Items[TargetItem] = target;
-        if (details is not null) context.Items[DetailsItem] = details;
+        if (outcome is not null)
+            context.Items[OutcomeItem] = outcome;
+        if (actorUserId is not null)
+            context.Items[ActorIdItem] = actorUserId;
+        if (actorName is not null)
+            context.Items[ActorNameItem] = actorName;
+        if (target is not null)
+            context.Items[TargetItem] = target;
+        if (details is not null)
+            context.Items[DetailsItem] = details;
     }
 
     /// <summary>Records one action by the visitor of <paramref name="context"/> (or by nobody, for background work).</summary>
@@ -67,7 +94,8 @@ public sealed class AuditLog(IMySqlDb db, ISiteSettingsService settings, TimePro
                 actorId = context.Items[ActorIdItem] as long? ?? visitor?.UserId;
                 actorName = context.Items[ActorNameItem] as string ?? visitor?.DisplayName;
                 adminCookie = context.User.Identities.Any(i => i.IsAuthenticated && i.AuthenticationType == AdminAuth.Scheme);
-                if (actorName is null && adminCookie) actorName = "owner (password)";
+                if (actorName is null && adminCookie)
+                    actorName = "owner (password)";
                 target = context.Items[TargetItem] as string ?? target;
                 details = context.Items[DetailsItem] as string ?? details;
                 outcome = context.Items[OutcomeItem] as string ?? outcome;
@@ -75,13 +103,22 @@ public sealed class AuditLog(IMySqlDb db, ISiteSettingsService settings, TimePro
 
             var now = time.GetUtcNow().UtcDateTime;
             await db.ExecuteAsync(
-                "INSERT INTO audit_log (utc, actor_user_id, actor_name, actor_admin_cookie, ip, action, target, details, outcome) " +
-                "VALUES (@now, @actorId, @actorName, @adminCookie, @ip, @action, @target, @details, @outcome)",
+                "INSERT INTO audit_log (utc, actor_user_id, actor_name, actor_admin_cookie, ip, action, target, details, outcome) "
+                    + "VALUES (@now, @actorId, @actorName, @adminCookie, @ip, @action, @target, @details, @outcome)",
                 new
                 {
-                    now, actorId, actorName = Cap(actorName, 100), adminCookie, ip = ClientIp.Of(context), action = Cap(action, 80)!,
-                    target = Cap(target, 200), details = Cap(details, MaxDetails), outcome = Cap(outcome, 80),
-                }, CancellationToken.None);
+                    now,
+                    actorId,
+                    actorName = Cap(actorName, 100),
+                    adminCookie,
+                    ip = ClientIp.Of(context),
+                    action = Cap(action, 80)!,
+                    target = Cap(target, 200),
+                    details = Cap(details, MaxDetails),
+                    outcome = Cap(outcome, 80),
+                },
+                CancellationToken.None
+            );
             await PruneAsync(now);
         }
         catch (Exception ex)
@@ -93,24 +130,38 @@ public sealed class AuditLog(IMySqlDb db, ISiteSettingsService settings, TimePro
     public async Task<AuditPage> SearchAsync(AuditQuery q, CancellationToken ct = default)
     {
         var where = new StringBuilder("WHERE 1=1");
-        if (!string.IsNullOrWhiteSpace(q.Action)) where.Append(" AND action LIKE CONCAT(@action, '%')");
+        if (!string.IsNullOrWhiteSpace(q.Action))
+            where.Append(" AND action LIKE CONCAT(@action, '%')");
         if (!string.IsNullOrWhiteSpace(q.Actor))
             where.Append(long.TryParse(q.Actor, out _) ? " AND actor_user_id = @actorId" : " AND actor_name LIKE CONCAT('%', @actor, '%')");
-        if (!string.IsNullOrWhiteSpace(q.Ip)) where.Append(" AND ip = @ip");
-        if (q.FromUtc is not null) where.Append(" AND utc >= @from");
-        if (q.ToUtc is not null) where.Append(" AND utc < @to");
+        if (!string.IsNullOrWhiteSpace(q.Ip))
+            where.Append(" AND ip = @ip");
+        if (q.FromUtc is not null)
+            where.Append(" AND utc >= @from");
+        if (q.ToUtc is not null)
+            where.Append(" AND utc < @to");
 
         var page = Math.Max(1, q.Page);
         var args = new
         {
-            action = q.Action?.Trim(), actor = q.Actor?.Trim(), actorId = long.TryParse(q.Actor, out var aid) ? aid : 0, ip = q.Ip?.Trim(),
-            from = q.FromUtc, to = q.ToUtc, skip = (page - 1) * AuditQuery.PageSize, take = AuditQuery.PageSize,
+            action = q.Action?.Trim(),
+            actor = q.Actor?.Trim(),
+            actorId = long.TryParse(q.Actor, out var aid) ? aid : 0,
+            ip = q.Ip?.Trim(),
+            from = q.FromUtc,
+            to = q.ToUtc,
+            skip = (page - 1) * AuditQuery.PageSize,
+            take = AuditQuery.PageSize,
         };
         var total = await db.ExecuteScalarAsync<int>($"SELECT COUNT(*) FROM audit_log {where}", args, ct);
         var rows = await db.QueryAsync<Row>(
-            "SELECT id AS Id, utc AS Utc, actor_user_id AS ActorUserId, actor_name AS ActorName, actor_admin_cookie AS ActorAdminCookie, " +
-            $"ip AS Ip, action AS Action, target AS Target, details AS Details, outcome AS Outcome FROM audit_log {where} " +
-            "ORDER BY id DESC LIMIT @skip, @take", args, readOnly: true, ct: ct);
+            "SELECT id AS Id, utc AS Utc, actor_user_id AS ActorUserId, actor_name AS ActorName, actor_admin_cookie AS ActorAdminCookie, "
+                + $"ip AS Ip, action AS Action, target AS Target, details AS Details, outcome AS Outcome FROM audit_log {where} "
+                + "ORDER BY id DESC LIMIT @skip, @take",
+            args,
+            readOnly: true,
+            ct: ct
+        );
         return new AuditPage(rows.Select(r => r.ToEntry()).ToList(), total, page);
     }
 
@@ -121,14 +172,24 @@ public sealed class AuditLog(IMySqlDb db, ISiteSettingsService settings, TimePro
     private async Task PruneAsync(DateTime now)
     {
         var last = Interlocked.Read(ref _lastPruneTicks);
-        if (now.Ticks - last < TimeSpan.FromHours(1).Ticks && now.Ticks >= last) return;
-        if (Interlocked.CompareExchange(ref _lastPruneTicks, now.Ticks, last) != last) return;
+        if (now.Ticks - last < TimeSpan.FromHours(1).Ticks && now.Ticks >= last)
+            return;
+        if (Interlocked.CompareExchange(ref _lastPruneTicks, now.Ticks, last) != last)
+            return;
         var days = (await settings.GetAsync(CancellationToken.None)).AuditLogRetentionDays;
-        if (days <= 0) return; // forever
-        await db.ExecuteAsync("DELETE FROM audit_log WHERE utc < @cutoff", new { cutoff = now - TimeSpan.FromDays(days) }, CancellationToken.None);
+        if (days <= 0)
+            return; // forever
+        await db.ExecuteAsync(
+            "DELETE FROM audit_log WHERE utc < @cutoff",
+            new { cutoff = now - TimeSpan.FromDays(days) },
+            CancellationToken.None
+        );
     }
 
-    private static string? Cap(string? s, int max) => s is null ? null : s.Length <= max ? s : s[..max];
+    private static string? Cap(string? s, int max) =>
+        s is null ? null
+        : s.Length <= max ? s
+        : s[..max];
 
     private sealed class Row
     {
@@ -143,6 +204,18 @@ public sealed class AuditLog(IMySqlDb db, ISiteSettingsService settings, TimePro
         public string? Details { get; set; }
         public string? Outcome { get; set; }
 
-        public AuditEntry ToEntry() => new(Id, DateTime.SpecifyKind(Utc, DateTimeKind.Utc), ActorUserId, ActorName, ActorAdminCookie, Ip, Action, Target, Details, Outcome);
+        public AuditEntry ToEntry() =>
+            new(
+                Id,
+                DateTime.SpecifyKind(Utc, DateTimeKind.Utc),
+                ActorUserId,
+                ActorName,
+                ActorAdminCookie,
+                Ip,
+                Action,
+                Target,
+                Details,
+                Outcome
+            );
     }
 }
