@@ -682,6 +682,11 @@ a.chip:hover .chip-text {
   --bs-btn-disabled-opacity: 1;
 }
 
+/* Why a refresh isn't possible right now: plain readable text, not a disabled control. */
+.data-status-limit {
+  color: var(--ks-ink);
+}
+
 .data-status-result {
   flex-basis: 100%;
   color: var(--ks-ink);

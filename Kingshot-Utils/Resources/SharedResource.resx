@@ -366,6 +366,7 @@
   <data name="Events.Ends" xml:space="preserve"><value>Ends</value></data>
   <data name="Home.SearchTitle" xml:space="preserve"><value>Look something up</value></data>
   <data name="Home.NotConfigured" xml:space="preserve"><value>No home kingdom has been chosen yet, so there is no dashboard to show. You can still search below.</value></data>
+  <data name="Home.NotConfiguredVisitor" xml:space="preserve"><value>This site isn't set up yet. Check back soon.</value></data>
   <data name="Home.SetUpLink" xml:space="preserve"><value>Site owner: choose it in the admin area.</value></data>
   <data name="Home.SearchPlayer" xml:space="preserve"><value>Find a player</value></data>
   <data name="Home.SearchAlliance" xml:space="preserve"><value>Find an alliance</value></data>

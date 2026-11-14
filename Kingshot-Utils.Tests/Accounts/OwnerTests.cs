@@ -171,7 +171,7 @@ public class OwnerTests
     }
 
     [Fact]
-    public async Task Anonymous_admin_redirects_to_signin_with_break_glass_link()
+    public async Task Anonymous_admin_redirects_to_signin_which_has_no_owner_link()
     {
         using var f = NewFactory();
         var s = new UserSession(f);
@@ -183,8 +183,8 @@ public class OwnerTests
         Assert.Contains("returnUrl=%2Fadmin", target.Query);
 
         var html = await (await s.GetAsync("/signin")).Content.ReadAsStringAsync();
-        Assert.Contains("data-break-glass", html);
-        Assert.Contains("href=\"/admin/login\"", html);
+        Assert.DoesNotContain("data-break-glass", html);
+        Assert.DoesNotContain("href=\"/admin/login\"", html);
 
         var login = await (await s.GetAsync("/admin/login")).Content.ReadAsStringAsync();
         Assert.Contains("href=\"/signin\"", login);

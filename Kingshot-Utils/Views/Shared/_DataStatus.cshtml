@@ -95,7 +95,7 @@
                     RefreshBlock.NoApiKeyAvailable => L["Data.RefreshBusy"].Value,
                     _ => L["Data.RefreshNotAllowed"].Value,
                 };
-                <button type="button" class="btn btn-outline-primary btn-sm data-status-refresh" data-refresh disabled aria-disabled="true">@reason</button>
+                <span class="data-status-limit" data-refresh-limit>@reason</span>
             }
         }
         @if (flash is not null)

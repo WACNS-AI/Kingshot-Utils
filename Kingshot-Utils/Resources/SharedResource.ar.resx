@@ -366,6 +366,7 @@
   <data name="Events.Ends" xml:space="preserve"><value>تنتهي</value></data>
   <data name="Home.SearchTitle" xml:space="preserve"><value>ابحث عن لاعب أو تحالف أو مملكة</value></data>
   <data name="Home.NotConfigured" xml:space="preserve"><value>لم تُحدَّد المملكة الرئيسية بعد، لذلك لا توجد لوحة متابعة لعرضها. يمكنك البحث من الأسفل.</value></data>
+  <data name="Home.NotConfiguredVisitor" xml:space="preserve"><value>لم يُجهَّز هذا الموقع بعد. عُد إليه قريبًا.</value></data>
   <data name="Home.SetUpLink" xml:space="preserve"><value>مالك الموقع: حدِّدها من لوحة الإدارة.</value></data>
   <data name="Home.SearchPlayer" xml:space="preserve"><value>ابحث عن لاعب</value></data>
   <data name="Home.SearchAlliance" xml:space="preserve"><value>ابحث عن تحالف</value></data>
