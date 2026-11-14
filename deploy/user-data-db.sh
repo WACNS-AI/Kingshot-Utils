@@ -62,6 +62,11 @@ services:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_0900_ai_ci
       - --innodb-buffer-pool-size=512M
+      # A node that vanishes without closing its connection would hold the job lock until MySQL notices: 5 minutes,
+      # not the 8-hour default. Safe: the job leader uses its lock connection every minute, and the app's pooled
+      # connections are closed after 3 idle minutes.
+      - --wait-timeout=300
+      - --interactive-timeout=300
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: kingshot
