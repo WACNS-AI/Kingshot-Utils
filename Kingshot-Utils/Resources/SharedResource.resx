@@ -1071,4 +1071,45 @@
   <data name="Copy.Label" xml:space="preserve"><value>Copy {0}</value></data>
   <data name="Copy.Done" xml:space="preserve"><value>Copied</value></data>
   <data name="Copy.Failed" xml:space="preserve"><value>Couldn't copy. Select the number and copy it.</value></data>
+  <data name="Players.RemovedName" xml:space="preserve"><value>Removed player</value></data>
+  <data name="Players.Removed.Title" xml:space="preserve"><value>Removed at the player's request</value></data>
+  <data name="Players.Removed.Body" xml:space="preserve"><value>This player asked to be removed from the site, so nothing about them is shown or kept here.</value></data>
+  <data name="RemovePlayer.Title" xml:space="preserve"><value>Ask to be removed</value></data>
+  <data name="RemovePlayer.Intro" xml:space="preserve"><value>This site shows game data about Kingshot players, read from MightPulse. If you are one of those players, you can ask for your data to be removed.</value></data>
+  <data name="RemovePlayer.What.Title" xml:space="preserve"><value>What happens next</value></data>
+  <data name="RemovePlayer.What.Body" xml:space="preserve"><value>The site owner reviews each request. Once accepted, your profile, saved copies and search entry are deleted, and the site stops saving you. In alliance member lists you appear as "Removed player".</value></data>
+  <data name="RemovePlayer.GovernorId" xml:space="preserve"><value>Your governor ID</value></data>
+  <data name="RemovePlayer.Reason" xml:space="preserve"><value>Why you want to be removed</value></data>
+  <data name="RemovePlayer.ReasonHelp" xml:space="preserve"><value>Up to 500 characters. Saying how to tell it is your account helps the owner decide.</value></data>
+  <data name="RemovePlayer.Contact" xml:space="preserve"><value>How to reach you (optional)</value></data>
+  <data name="RemovePlayer.ContactHelp" xml:space="preserve"><value>An email or a Discord name, up to 200 characters. Only the site owner sees it.</value></data>
+  <data name="RemovePlayer.Submit" xml:space="preserve"><value>Send request</value></data>
+  <data name="RemovePlayer.Sent" xml:space="preserve"><value>Your request was sent. The site owner will review it.</value></data>
+  <data name="RemovePlayer.Error.Reason" xml:space="preserve"><value>Write a reason of up to 500 characters.</value></data>
+  <data name="RemovePlayer.Error.Contact" xml:space="preserve"><value>Keep the contact under 200 characters.</value></data>
+  <data name="DeleteData.Tracked.Title" xml:space="preserve"><value>Are you a player tracked on this site?</value></data>
+  <data name="DeleteData.Tracked.Body" xml:space="preserve"><value>Player pages come from game data, not from a sign-in. To have your player removed, send a request to the site owner.</value></data>
+  <data name="DeleteData.Tracked.Link" xml:space="preserve"><value>Ask to remove my player</value></data>
+  <data name="Admin.Tab.Removals" xml:space="preserve"><value>Removals</value></data>
+  <data name="Admin.Removals.Title" xml:space="preserve"><value>Removal requests</value></data>
+  <data name="Admin.Removals.Pending" xml:space="preserve"><value>Waiting for you</value></data>
+  <data name="Admin.Removals.AcceptHelp" xml:space="preserve"><value>Accept deletes the player's saved copies and search entry, and the site stops saving them. Reject closes the request and changes nothing.</value></data>
+  <data name="Admin.Removals.PendingEmpty" xml:space="preserve"><value>No requests are waiting.</value></data>
+  <data name="Admin.Removals.GovernorId" xml:space="preserve"><value>Governor ID</value></data>
+  <data name="Admin.Removals.Reason" xml:space="preserve"><value>Reason</value></data>
+  <data name="Admin.Removals.Contact" xml:space="preserve"><value>Contact</value></data>
+  <data name="Admin.Removals.Received" xml:space="preserve"><value>Received</value></data>
+  <data name="Admin.Removals.Decide" xml:space="preserve"><value>Decision</value></data>
+  <data name="Admin.Removals.Accept" xml:space="preserve"><value>Accept</value></data>
+  <data name="Admin.Removals.Reject" xml:space="preserve"><value>Reject</value></data>
+  <data name="Admin.Removals.Removed" xml:space="preserve"><value>Removed players</value></data>
+  <data name="Admin.Removals.UndoHelp" xml:space="preserve"><value>Undo lets the site save the player again. Copies deleted when you accepted are not brought back.</value></data>
+  <data name="Admin.Removals.RemovedEmpty" xml:space="preserve"><value>No players have been removed.</value></data>
+  <data name="Admin.Removals.Uid" xml:space="preserve"><value>UID</value></data>
+  <data name="Admin.Removals.Since" xml:space="preserve"><value>Removed</value></data>
+  <data name="Admin.Removals.Undo" xml:space="preserve"><value>Undo</value></data>
+  <data name="Admin.Removals.Done.accepted" xml:space="preserve"><value>Request accepted. The player was removed.</value></data>
+  <data name="Admin.Removals.Done.rejected" xml:space="preserve"><value>Request rejected.</value></data>
+  <data name="Admin.Removals.Done.undone" xml:space="preserve"><value>The player can be saved again.</value></data>
+  <data name="Admin.Removals.Error.missing" xml:space="preserve"><value>That request or player is no longer there, or was already decided.</value></data>
 </root>

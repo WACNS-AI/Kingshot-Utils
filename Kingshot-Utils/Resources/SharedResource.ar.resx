@@ -1071,4 +1071,45 @@
   <data name="Copy.Label" xml:space="preserve"><value>نسخ {0}</value></data>
   <data name="Copy.Done" xml:space="preserve"><value>تم النسخ</value></data>
   <data name="Copy.Failed" xml:space="preserve"><value>تعذّر النسخ. حدّد الرقم وانسخه.</value></data>
+  <data name="Players.RemovedName" xml:space="preserve"><value>لاعب محذوف</value></data>
+  <data name="Players.Removed.Title" xml:space="preserve"><value>حُذف بناءً على طلب اللاعب</value></data>
+  <data name="Players.Removed.Body" xml:space="preserve"><value>طلب هذا اللاعب حذفه من الموقع، لذلك لا يُعرض عنه شيء هنا ولا يُحفظ.</value></data>
+  <data name="RemovePlayer.Title" xml:space="preserve"><value>اطلب حذفك من الموقع</value></data>
+  <data name="RemovePlayer.Intro" xml:space="preserve"><value>يعرض هذا الموقع بيانات لاعبي Kingshot كما تصل من MightPulse. إن كنت أحد هؤلاء اللاعبين، يمكنك طلب حذف بياناتك.</value></data>
+  <data name="RemovePlayer.What.Title" xml:space="preserve"><value>ماذا يحدث بعد ذلك</value></data>
+  <data name="RemovePlayer.What.Body" xml:space="preserve"><value>يراجع مالك الموقع كل طلب. عند قبوله تُحذف صفحتك ونسخك المحفوظة ونتيجتك في البحث، ويتوقف الموقع عن حفظ بياناتك. وتظهر في قوائم أعضاء التحالف باسم "لاعب محذوف".</value></data>
+  <data name="RemovePlayer.GovernorId" xml:space="preserve"><value>معرّف الحاكم الخاص بك</value></data>
+  <data name="RemovePlayer.Reason" xml:space="preserve"><value>سبب طلب الحذف</value></data>
+  <data name="RemovePlayer.ReasonHelp" xml:space="preserve"><value>حتى 500 حرف. ذِكر ما يثبت أن الحساب حسابك يساعد المالك على اتخاذ القرار.</value></data>
+  <data name="RemovePlayer.Contact" xml:space="preserve"><value>وسيلة التواصل معك (اختياري)</value></data>
+  <data name="RemovePlayer.ContactHelp" xml:space="preserve"><value>بريد إلكتروني أو اسم في Discord، حتى 200 حرف. لا يراه إلا مالك الموقع.</value></data>
+  <data name="RemovePlayer.Submit" xml:space="preserve"><value>إرسال الطلب</value></data>
+  <data name="RemovePlayer.Sent" xml:space="preserve"><value>أُرسل طلبك. سيراجعه مالك الموقع.</value></data>
+  <data name="RemovePlayer.Error.Reason" xml:space="preserve"><value>اكتب سببًا لا يتجاوز 500 حرف.</value></data>
+  <data name="RemovePlayer.Error.Contact" xml:space="preserve"><value>اجعل وسيلة التواصل أقل من 200 حرف.</value></data>
+  <data name="DeleteData.Tracked.Title" xml:space="preserve"><value>هل أنت لاعب يتتبّعه هذا الموقع؟</value></data>
+  <data name="DeleteData.Tracked.Body" xml:space="preserve"><value>تأتي صفحات اللاعبين من بيانات اللعبة، لا من تسجيل الدخول. لحذف بيانات لاعبك، أرسل طلبًا إلى مالك الموقع.</value></data>
+  <data name="DeleteData.Tracked.Link" xml:space="preserve"><value>اطلب حذف لاعبي</value></data>
+  <data name="Admin.Tab.Removals" xml:space="preserve"><value>طلبات الحذف</value></data>
+  <data name="Admin.Removals.Title" xml:space="preserve"><value>طلبات الحذف</value></data>
+  <data name="Admin.Removals.Pending" xml:space="preserve"><value>بانتظار قرارك</value></data>
+  <data name="Admin.Removals.AcceptHelp" xml:space="preserve"><value>القبول يحذف نسخ اللاعب المحفوظة ونتيجته في البحث، ويتوقف الموقع عن حفظه. الرفض يغلق الطلب ولا يغيّر شيئًا.</value></data>
+  <data name="Admin.Removals.PendingEmpty" xml:space="preserve"><value>لا توجد طلبات بانتظارك.</value></data>
+  <data name="Admin.Removals.GovernorId" xml:space="preserve"><value>معرّف الحاكم</value></data>
+  <data name="Admin.Removals.Reason" xml:space="preserve"><value>السبب</value></data>
+  <data name="Admin.Removals.Contact" xml:space="preserve"><value>التواصل</value></data>
+  <data name="Admin.Removals.Received" xml:space="preserve"><value>تاريخ الاستلام</value></data>
+  <data name="Admin.Removals.Decide" xml:space="preserve"><value>القرار</value></data>
+  <data name="Admin.Removals.Accept" xml:space="preserve"><value>قبول</value></data>
+  <data name="Admin.Removals.Reject" xml:space="preserve"><value>رفض</value></data>
+  <data name="Admin.Removals.Removed" xml:space="preserve"><value>اللاعبون المحذوفون</value></data>
+  <data name="Admin.Removals.UndoHelp" xml:space="preserve"><value>التراجع يسمح للموقع بحفظ اللاعب من جديد. النسخ التي حُذفت عند القبول لا تعود.</value></data>
+  <data name="Admin.Removals.RemovedEmpty" xml:space="preserve"><value>لم يُحذف أي لاعب.</value></data>
+  <data name="Admin.Removals.Uid" xml:space="preserve"><value>UID</value></data>
+  <data name="Admin.Removals.Since" xml:space="preserve"><value>تاريخ الحذف</value></data>
+  <data name="Admin.Removals.Undo" xml:space="preserve"><value>تراجع</value></data>
+  <data name="Admin.Removals.Done.accepted" xml:space="preserve"><value>قُبل الطلب وحُذف اللاعب.</value></data>
+  <data name="Admin.Removals.Done.rejected" xml:space="preserve"><value>رُفض الطلب.</value></data>
+  <data name="Admin.Removals.Done.undone" xml:space="preserve"><value>يمكن حفظ اللاعب من جديد.</value></data>
+  <data name="Admin.Removals.Error.missing" xml:space="preserve"><value>لم يعد هذا الطلب أو اللاعب موجودًا، أو اتُّخذ قرار بشأنه مسبقًا.</value></data>
 </root>

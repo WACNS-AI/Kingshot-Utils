@@ -57,7 +57,11 @@
             {
                 <span>
                     @L["Alliances.Leader"]
-                    @if (a.LeaderGovernorId is { } leaderId)
+                    @if (Model.IsRemoved(a.LeaderGovernorId))
+                    {
+                        <span data-removed-player>@L["Players.RemovedName"]</span>
+                    }
+                    else if (a.LeaderGovernorId is { } leaderId)
                     {
                         <a href="/players/@leaderId">@Html.GameName(a.LeaderName)</a>
                     }
@@ -140,10 +144,19 @@ else
             @foreach (var m in a.Roster)
             {
                 <tr>
-                    <th scope="row" class="cell-sticky" data-value="@(m.NickName ?? m.GovernorId)">
-                        <a href="/players/@m.GovernorId">@Html.GameName(m.NickName ?? m.GovernorId)</a>
-                        <span class="cell-sub num" dir="ltr">@m.GovernorId<partial name="_CopyButton" model="@m.GovernorId.ToString()" /></span>
-                    </th>
+                    @if (Model.IsRemoved(m.GovernorId))
+                    {
+                        <th scope="row" class="cell-sticky" data-value="@L["Players.RemovedName"]" data-removed-player>
+                            <span class="cell-mute">@L["Players.RemovedName"]</span>
+                        </th>
+                    }
+                    else
+                    {
+                        <th scope="row" class="cell-sticky" data-value="@(m.NickName ?? m.GovernorId)">
+                            <a href="/players/@m.GovernorId">@Html.GameName(m.NickName ?? m.GovernorId)</a>
+                            <span class="cell-sub num" dir="ltr">@m.GovernorId<partial name="_CopyButton" model="@m.GovernorId.ToString()" /></span>
+                        </th>
+                    }
                     <td data-value="@Inv(m.AllianceRank)">
                         @if (!string.IsNullOrEmpty(m.AllianceRankLabel))
                         {

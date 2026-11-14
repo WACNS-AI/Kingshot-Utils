@@ -11,8 +11,13 @@ namespace Kingshot_Utils.Controllers;
 
 [Route("alliances")]
 [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
-public sealed class AlliancesController(AllianceService alliances, IAccessService access, SearchIndex search, ISiteSettingsService settings)
-    : Controller
+public sealed class AlliancesController(
+    AllianceService alliances,
+    IAccessService access,
+    SearchIndex search,
+    ISiteSettingsService settings,
+    Kingshot_Utils.Privacy.PlayerRemovals removals
+) : Controller
 {
     [HttpGet(""), RequireFeature("alliance.lookup")]
     public IActionResult Index() => View(new AlliancesIndexVm());
@@ -89,7 +94,15 @@ public sealed class AlliancesController(AllianceService alliances, IAccessServic
             Response.StatusCode = StatusCodes.Status404NotFound;
         }
 
-        return View(new AllianceDetailsPageVm(kingdom, parsedTag, page, await access.CanAsync("player.full-image", ct)));
+        return View(
+            new AllianceDetailsPageVm(
+                kingdom,
+                parsedTag,
+                page,
+                await access.CanAsync("player.full-image", ct),
+                await removals.RemovedGovernorIdsAsync(ct)
+            )
+        );
     }
 
     /// <summary>"1241:ABC": kingdom id, a colon, then the tag (which may itself contain colons).</summary>

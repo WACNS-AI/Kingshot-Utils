@@ -62,7 +62,17 @@ public sealed record AllianceSideVm
 public sealed record AllianceCompareVm(AllianceSideVm A, AllianceSideVm B);
 
 /// <summary>The route parameters of a details page.</summary>
-public sealed record AllianceDetailsPageVm(int Kid, string Tag, PageResult<AllianceDetailsVm> Page, bool FullImageAllowed = false);
+/// <param name="RemovedIds">Governor IDs on the removal list: their roster rows stay (totals) but show no name or link.</param>
+public sealed record AllianceDetailsPageVm(
+    int Kid,
+    string Tag,
+    PageResult<AllianceDetailsVm> Page,
+    bool FullImageAllowed = false,
+    IReadOnlySet<string>? RemovedIds = null
+)
+{
+    public bool IsRemoved(string? governorId) => governorId is not null && RemovedIds?.Contains(governorId) == true;
+}
 
 /// <summary>The inputs of a compare page.</summary>
 public sealed record AllianceComparePageVm(string A, string B, PageResult<AllianceCompareVm> Page);
