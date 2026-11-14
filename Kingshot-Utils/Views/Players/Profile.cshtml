@@ -30,6 +30,14 @@
     return;
 }
 
+@{
+    LinkPreview.Set(ViewData, [
+        p.Power is { } previewPower ? L["Preview.Power", Html.CompactPlain(previewPower)].Value : null,
+        p.Kid is { } previewKid ? L["Players.KingdomLink", previewKid.ToString(CultureInfo.InvariantCulture)].Value : null,
+        p.Alliance is { } previewAlliance ? $"[{previewAlliance.Tag}]" : null,
+    ], p.AvatarUrl);
+}
+
 <header class="profile-head">
     @if (p.AvatarUrl is { } avatar)
     {
