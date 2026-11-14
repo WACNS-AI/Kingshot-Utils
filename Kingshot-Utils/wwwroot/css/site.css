@@ -633,6 +633,13 @@ a.chip:hover .chip-text {
   font-size: var(--ks-text-sm);
 }
 
+/* Ways forward on the error page: home, and back to the page that failed. */
+.error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 /* Bidi isolation for user-supplied names. */
 .game-name {
   unicode-bidi: isolate;

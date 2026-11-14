@@ -10,3 +10,11 @@
 {
     <p class="meta">@L["Error.RequestId"] <code dir="ltr">@Model.RequestId</code></p>
 }
+
+<p class="error-actions">
+    <a class="btn btn-primary" href="/">@L["Error.Home"]</a>
+    @if (Model.RetryPath is { } retry)
+    {
+        <a class="btn btn-outline-primary" data-error-retry href="@retry">@L["Error.Retry"]</a>
+    }
+</p>

@@ -48,8 +48,10 @@
   <data name="Problem.InvalidRequest" xml:space="preserve"><value>هذا الطلب غير صالح. راجع ما أدخلته وحاول مرة أخرى.</value></data>
   <data name="Problem.Unauthorized" xml:space="preserve"><value>رفض MightPulse مفتاح الموقع، وعلى مالك الموقع مراجعته.</value></data>
   <data name="Error.Title" xml:space="preserve"><value>حدث خطأ ما</value></data>
-  <data name="Error.Body" xml:space="preserve"><value>تعذّر عرض الصفحة. ارجع وحاول مرة أخرى بعد لحظات.</value></data>
+  <data name="Error.Body" xml:space="preserve"><value>تعذّر عرض الصفحة. حاول مرة أخرى بعد لحظات.</value></data>
   <data name="Error.RequestId" xml:space="preserve"><value>رقم المرجع:</value></data>
+  <data name="Error.Home" xml:space="preserve"><value>الذهاب إلى الصفحة الرئيسية</value></data>
+  <data name="Error.Retry" xml:space="preserve"><value>حاول مرة أخرى</value></data>
   <data name="Admin.Title" xml:space="preserve"><value>المالك</value></data>
   <data name="Admin.Login.Title" xml:space="preserve"><value>دخول المالك</value></data>
   <data name="Admin.Login.Password" xml:space="preserve"><value>كلمة المرور</value></data>

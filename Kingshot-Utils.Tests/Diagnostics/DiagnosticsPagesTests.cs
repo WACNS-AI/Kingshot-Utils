@@ -1,9 +1,13 @@
 using System.Net;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Diagnostics;
+using Kingshot_Utils.Models;
 using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.Admin;
 using Kingshot_Utils.Tests.Infrastructure;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -30,7 +34,8 @@ public class DiagnosticsPagesTests
             "INSERT INTO app_log (utc, level, category, message, trace_id) VALUES (@now, 'Warning', 'Kingshot_Utils.Seed', 'seeded-log-line', @t)",
             new { now, t = Trace }
         );
-        await f.Services.GetRequiredService<ErrorLog>()
+        await f
+            .Services.GetRequiredService<ErrorLog>()
             .RecordAsync(new InvalidOperationException("seeded-failure"), Trace, "request", null, CancellationToken.None);
     }
 
@@ -160,4 +165,51 @@ public class DiagnosticsPagesTests
         Assert.Contains("الأخطاء", errors);
         Assert.Contains("السجلات", logs);
     }
+
+    private static SiteFactory FailingSite() =>
+        new SiteFactory()
+            .WithEnvironment("Production")
+            .ConfigureTestServices(s =>
+            {
+                s.AddSingleton<IStartupFilter>(new FailingPagesStartupFilter("page-boom"));
+                s.AddControllersWithViews().AddApplicationPart(typeof(ThrowingPostController).Assembly);
+            });
+
+    [Fact]
+    public async Task Error_page_links_home_and_back_to_the_failed_page()
+    {
+        using var f = FailingSite();
+
+        var html = await (await f.CreateClient().GetAsync("/__test/boom?page=2")).Content.ReadAsStringAsync();
+
+        Assert.Contains("href=\"/\"", html);
+        Assert.Contains("data-error-retry href=\"/__test/boom?page=2\"", html);
+    }
+
+    [Fact]
+    public async Task Error_page_omits_retry_for_post_and_offsite_paths()
+    {
+        using var f = FailingSite();
+
+        var res = await f.CreateClient().PostAsync("/__test/post-boom", new FormUrlEncodedContent([]));
+        var html = await res.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.InternalServerError, res.StatusCode);
+        Assert.Contains("href=\"/\"", html);
+        Assert.DoesNotContain("data-error-retry", html);
+        Assert.Null(ErrorViewModel.SafeRetryPath("GET", "//evil.example/x", ""));
+        Assert.Null(ErrorViewModel.SafeRetryPath("GET", @"/\evil.example/x", ""));
+        Assert.Null(ErrorViewModel.SafeRetryPath("GET", "evil.example", ""));
+        Assert.Null(ErrorViewModel.SafeRetryPath("POST", "/players/123", ""));
+        Assert.Equal("/players/123?x=1", ErrorViewModel.SafeRetryPath("GET", "/players/123", "?x=1"));
+    }
+}
+
+/// <summary>A form POST that fails, so the error page can be checked for a request that must not be retried.</summary>
+[AllowAnonymous]
+[IgnoreAntiforgeryToken]
+public sealed class ThrowingPostController : Controller
+{
+    [HttpPost("__test/post-boom")]
+    public IActionResult Boom() => throw new InvalidOperationException("post-boom");
 }

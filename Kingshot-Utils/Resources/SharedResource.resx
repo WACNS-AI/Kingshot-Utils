@@ -48,8 +48,10 @@
   <data name="Problem.InvalidRequest" xml:space="preserve"><value>That request isn't valid. Check what you entered and try again.</value></data>
   <data name="Problem.Unauthorized" xml:space="preserve"><value>MightPulse rejected the site's key. The site owner needs to check it.</value></data>
   <data name="Error.Title" xml:space="preserve"><value>Something went wrong</value></data>
-  <data name="Error.Body" xml:space="preserve"><value>The page couldn't be shown. Go back and try again in a moment.</value></data>
+  <data name="Error.Body" xml:space="preserve"><value>The page couldn't be shown. Try again in a moment.</value></data>
   <data name="Error.RequestId" xml:space="preserve"><value>Reference:</value></data>
+  <data name="Error.Home" xml:space="preserve"><value>Go to the home page</value></data>
+  <data name="Error.Retry" xml:space="preserve"><value>Try again</value></data>
   <data name="Admin.Title" xml:space="preserve"><value>Owner</value></data>
   <data name="Admin.Login.Title" xml:space="preserve"><value>Owner sign-in</value></data>
   <data name="Admin.Login.Password" xml:space="preserve"><value>Password</value></data>
