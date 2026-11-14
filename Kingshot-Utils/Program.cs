@@ -153,6 +153,7 @@ builder.Services.AddScoped<AdminCredentialService>();
 builder.Services.AddSingleton<ISiteSettingsService, SiteSettingsService>();
 builder.Services.AddSingleton<SafeSiteSettings>();
 builder.Services.AddSingleton<Kingshot_Utils.Audit.AuditLog>();
+builder.Services.AddSingleton<Kingshot_Utils.Diagnostics.ErrorLog>();
 builder.Services.AddSingleton<Kingshot_Utils.Traffic.RequestLogWriter>();
 builder.Services.AddSingleton<Kingshot_Utils.Traffic.TrafficStats>();
 builder.Services.AddSingleton<Kingshot_Utils.Access.IpBlockList>();
@@ -228,6 +229,10 @@ if (!app.Environment.IsDevelopment())
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
+
+// Just inside the exception handler (the developer page in Development): records an unhandled exception under the
+// trace id the error page shows, then rethrows so the page still renders.
+app.UseMiddleware<Kingshot_Utils.Diagnostics.ErrorRecordingMiddleware>();
 
 app.UseHttpsRedirection();
 

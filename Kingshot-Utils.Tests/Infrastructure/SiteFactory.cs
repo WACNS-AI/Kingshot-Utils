@@ -64,6 +64,15 @@ public sealed class SiteFactory : WebApplicationFactory<Program>
         return this;
     }
 
+    private string? _environment;
+
+    /// <summary>Runs the app as <paramref name="environment"/> (the factory's default is Development).</summary>
+    public SiteFactory WithEnvironment(string environment)
+    {
+        _environment = environment;
+        return this;
+    }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         var config = new Dictionary<string, string?>
@@ -76,6 +85,8 @@ public sealed class SiteFactory : WebApplicationFactory<Program>
         };
         foreach (var (key, value) in _extraConfig)
             config[key] = value; // WithConfig overrides the defaults
+        if (_environment is not null)
+            builder.UseEnvironment(_environment);
         builder.ConfigureAppConfiguration((_, cfg) => cfg.AddInMemoryCollection(config));
         builder.ConfigureTestServices(services => _configureTestServices?.Invoke(services));
     }

@@ -94,6 +94,9 @@ public sealed record SiteSettings
     /// <summary>Days audit-log rows are kept. 0 (the default) keeps them forever.</summary>
     public int AuditLogRetentionDays { get; init; } = 0;
 
+    /// <summary>Days error-log rows are kept. 0 keeps them forever.</summary>
+    public int ErrorLogRetentionDays { get; init; } = 30;
+
     // ---------------------------------------------------------------- quota (Admin → API usage) --
 
     /// <summary>Days API-call records are kept. 0 keeps them forever.</summary>

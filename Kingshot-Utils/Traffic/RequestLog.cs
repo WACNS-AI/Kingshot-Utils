@@ -145,7 +145,7 @@ public sealed partial class RequestLogMiddleware(
         return Path.HasExtension(path);
     }
 
-    private static (long? UserId, bool IsOwner) Who(ClaimsPrincipal user)
+    internal static (long? UserId, bool IsOwner) Who(ClaimsPrincipal user)
     {
         long? id = null;
         var site = user.Identities.FirstOrDefault(i => i.IsAuthenticated && i.AuthenticationType != AdminAuth.Scheme);
