@@ -1,5 +1,7 @@
 # Foundation roadmap (2026-11-14)
 
+> Superseded for order by `docs/superpowers/specs/2026-11-15-pipeline-design.md`; items 2–5 are now built just before the feature that needs them.
+
 Foundation pieces taken from `wapi.remoteapps.com` (backend) and `web.remoteapps.com` (frontend), built before History. Each line is its own plan, worktree and pull request, and leaves the site working. A plan is written when its turn comes, so it reads the code as the earlier ones left it.
 
 1. **Diagnostics and code quality**: `2026-11-14-diagnostics-and-code-quality.md` (editorconfig, analyzers, CSharpier hook, error log, database log, tracing, admin Errors/Logs/Trace pages, tap to copy, loading placeholders).
