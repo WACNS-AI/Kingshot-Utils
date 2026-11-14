@@ -29,6 +29,14 @@
     return;
 }
 
+@{
+    LinkPreview.Set(ViewData, [
+        a.Power is { } previewPower ? L["Preview.Power", Html.CompactPlain(previewPower)].Value : null,
+        a.MemberCount is { } previewMembers ? L["Preview.Members", previewMembers.ToString(CultureInfo.CurrentCulture)].Value : null,
+        L["Players.KingdomLink", a.Kid.ToString(CultureInfo.InvariantCulture)].Value,
+    ], a.FlagUrl);
+}
+
 <header class="profile-head @AllianceColour.CssClass(a.ColourIndex)">
     @if (a.FlagUrl is { } flag)
     {

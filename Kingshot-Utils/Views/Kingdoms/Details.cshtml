@@ -28,6 +28,14 @@
     private static string Fill(double share) => (Math.Round(Math.Min(share, 1d) * 100, 2)).ToString("0.##", CultureInfo.InvariantCulture);
 }
 
+@{
+    LinkPreview.Set(ViewData, [
+        string.IsNullOrWhiteSpace(k.Name) ? null : k.Name,
+        k.Power is { } previewPower ? L["Preview.Power", Html.CompactPlain(previewPower)].Value : null,
+        k.PlayerCount is { } previewPlayers ? L["Preview.Players", Html.CompactPlain(previewPlayers)].Value : null,
+    ], k.BannerUrl);
+}
+
 <header class="profile-head">
     @if (k.BannerUrl is { } banner)
     {

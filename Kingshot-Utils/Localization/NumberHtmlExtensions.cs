@@ -39,6 +39,13 @@ public static class NumberHtmlExtensions
         return compact is null ? Data(v, Exact(v), title: null) : Data(v, compact, Exact(v));
     }
 
+    /// <summary>The same short form as plain text ("1.03B"), for attributes such as a link preview.</summary>
+    public static string CompactPlain(this IHtmlHelper html, long value)
+    {
+        var l = Localizer(html);
+        return CompactText(value, (key, number) => l[key, number].Value) ?? Exact(value);
+    }
+
     /// <summary>A kingdom rank as "#4", or not available.</summary>
     public static IHtmlContent Rank(this IHtmlHelper html, int? rank, bool nullMark = false) =>
         rank is { } r and > 0 ? Data(r, "#" + r.ToString(CultureInfo.InvariantCulture), title: null) : NotAvailable(html, nullMark);

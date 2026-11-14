@@ -13,6 +13,9 @@
     var section = (Context.Request.Path.Value ?? "/").Trim('/').Split('/')[0].ToLowerInvariant();
     var chronicle = ViewData[ChronicleItem.ViewDataKey] as IReadOnlyList<ChronicleItem>;
     var nowUtc = DateTime.UtcNow;
+    // Link preview (og: tags): pages set a one-line summary and an image; others get the site's own line.
+    var description = ViewData[PreviewKeys.Description] as string ?? L["Preview.Site"].Value;
+    var pageUrl = $"{Context.Request.Scheme}://{Context.Request.Host}{Context.Request.PathBase}{Context.Request.Path}";
 
     var nav = new (string Section, string Href, string Key)[]
     {
@@ -44,7 +47,18 @@
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
     <meta name="theme-color" content="#1F2D45"/>
-    <script>document.documentElement.classList.add("js");</script>
+    <script src="~/js/early.js" asp-append-version="true"></script>
+    <meta name="description" content="@description"/>
+    <meta property="og:site_name" content="@site.SiteName"/>
+    <meta property="og:type" content="website"/>
+    <meta property="og:title" content="@(ViewData["Title"] as string ?? site.SiteName)"/>
+    <meta property="og:description" content="@description"/>
+    <meta property="og:url" content="@pageUrl"/>
+    @if (ViewData[PreviewKeys.Image] is string previewImage)
+    {
+        <meta property="og:image" content="@previewImage"/>
+    }
+    <meta name="twitter:card" content="summary"/>
     <title>@(ViewData["Title"] is { } title ? $"{title} · {site.SiteName}" : site.SiteName)</title>
     @await RenderSectionAsync("Head", required: false)
     <link rel="preload" href="~/fonts/ReadexPro-Variable.ttf" as="font" type="font/ttf" crossorigin/>

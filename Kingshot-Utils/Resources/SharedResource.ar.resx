@@ -1027,4 +1027,8 @@
   <data name="Admin.Usage.Group.Bots" xml:space="preserve"><value>الروبوتات</value></data>
   <data name="Admin.Usage.Set.BotsLive" xml:space="preserve"><value>السماح للروبوتات بجلب بيانات غير مخزّنة بعد (يستهلك طلبات)</value></data>
   <data name="Admin.Usage.Set.BotsRefresh" xml:space="preserve"><value>السماح لعرض الروبوتات بتشغيل التحديث واحتسابه في الرواج</value></data>
+  <data name="Preview.Site" xml:space="preserve"><value>ابحث عن لاعبي Kingshot وتحالفاتهم وممالكهم ومواجهات KvK، مع عمر البيانات. أداة غير رسمية من المعجبين.</value></data>
+  <data name="Preview.Power" xml:space="preserve"><value>القوة {0}</value></data>
+  <data name="Preview.Members" xml:space="preserve"><value>الأعضاء: {0}</value></data>
+  <data name="Preview.Players" xml:space="preserve"><value>اللاعبون: {0}</value></data>
 </root>

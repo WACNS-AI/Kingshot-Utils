@@ -183,6 +183,8 @@ app.UseForwardedHeaders();
 app.UseMiddleware<Kingshot_Utils.Traffic.RequestLogMiddleware>();
 // Blocked addresses get a bare 403 before anything else runs (still recorded by the request log above).
 app.UseMiddleware<Kingshot_Utils.Access.IpBlockMiddleware>();
+// Security headers on every response from here on: pages, static files, error and status pages.
+Kingshot_Utils.Security.SecurityHeaders.UseSecurityHeaders(app, app.Environment.IsDevelopment());
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");

@@ -1027,4 +1027,8 @@
   <data name="Admin.Usage.Group.Bots" xml:space="preserve"><value>Bots</value></data>
   <data name="Admin.Usage.Set.BotsLive" xml:space="preserve"><value>Let bots fetch data that is not stored yet (costs calls)</value></data>
   <data name="Admin.Usage.Set.BotsRefresh" xml:space="preserve"><value>Let bot views trigger refreshes and count as popularity</value></data>
+  <data name="Preview.Site" xml:space="preserve"><value>Look up Kingshot players, alliances, kingdoms and KvK matchups, with how old the data is. Unofficial fan tool.</value></data>
+  <data name="Preview.Power" xml:space="preserve"><value>Power {0}</value></data>
+  <data name="Preview.Members" xml:space="preserve"><value>{0} members</value></data>
+  <data name="Preview.Players" xml:space="preserve"><value>{0} players</value></data>
 </root>
