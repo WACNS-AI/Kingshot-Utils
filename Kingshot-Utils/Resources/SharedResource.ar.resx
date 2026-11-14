@@ -531,7 +531,6 @@
   <data name="Admin.Claim.Submit" xml:space="preserve"><value>اجعلني المالك</value></data>
   <data name="Admin.Claim.Prompt" xml:space="preserve"><value>ليس لهذا الموقع حساب مالك بعد، وقد سجّلت الدخول بحساب يمكن أن يصبح المالك.</value></data>
   <data name="Admin.Login.SiteSignIn" xml:space="preserve"><value>سجّل الدخول بحساب الموقع بدلًا من ذلك</value></data>
-  <data name="Auth.SignIn.BreakGlass" xml:space="preserve"><value>الدخول بكلمة مرور المالك</value></data>
   <data name="Auth.Nav.Admin" xml:space="preserve"><value>الإدارة</value></data>
   <data name="Account.Error.linkdenied" xml:space="preserve"><value>أُلغي الربط ولم يتغير حسابك.</value></data>
   <data name="Account.Error.linkfailed" xml:space="preserve"><value>تعذّر إكمال ربط طريقة الدخول هذه. يُرجى المحاولة مرة أخرى.</value></data>
