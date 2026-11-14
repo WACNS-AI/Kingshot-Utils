@@ -44,6 +44,7 @@
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
     <meta name="theme-color" content="#1F2D45"/>
+    <script>document.documentElement.classList.add("js");</script>
     <title>@(ViewData["Title"] is { } title ? $"{title} · {site.SiteName}" : site.SiteName)</title>
     @await RenderSectionAsync("Head", required: false)
     <link rel="preload" href="~/fonts/ReadexPro-Variable.ttf" as="font" type="font/ttf" crossorigin/>
@@ -93,7 +94,8 @@
                         <option value="@c.Name" lang="@c.Name" selected="@(c.Name == culture)">@c.TextInfo.ToTitleCase(c.NativeName)</option>
                     }
                 </select>
-                <noscript><button type="submit" class="lang-go">@L["Shell.ChangeLanguage"]</button></noscript>
+                @* Hidden while scripts run until a keyboard change needs it (site.js, autoSubmits); always shown without scripts. *@
+                <button type="submit" class="lang-go" data-autosubmit-go>@L["Shell.ChangeLanguage"]</button>
             </form>
 
             @if (Visitor.UserId is not null)

@@ -69,6 +69,26 @@ public class SiteJsReloadCapTests
         Assert.True(p.ExitCode == 0, output);
     }
 
+    /// <summary>
+    /// The language select submits on a pointer or native-picker change, but not while a keyboard user arrows through
+    /// the options (WCAG 3.2.2): that shows the Change button instead, and Enter on the select submits.
+    /// </summary>
+    [Fact]
+    public void Site_js_language_switch_waits_for_keyboard_users_in_a_stub_dom()
+    {
+        var node = FindNode();
+        if (node is null) return; // Node is optional on build machines.
+
+        var harness = Path.Combine(RepoRoot(), "Kingshot-Utils.Tests", "Js", "language-switch-harness.js");
+        var psi = new ProcessStartInfo(node) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
+        psi.ArgumentList.Add(harness);
+        psi.ArgumentList.Add(SiteJs);
+        using var p = Process.Start(psi)!;
+        var output = p.StandardOutput.ReadToEnd() + p.StandardError.ReadToEnd();
+        Assert.True(p.WaitForExit(30_000));
+        Assert.True(p.ExitCode == 0, output);
+    }
+
     private static string? FindNode()
     {
         var names = OperatingSystem.IsWindows() ? new[] { "node.exe" } : new[] { "node" };
