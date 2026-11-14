@@ -46,7 +46,7 @@ jobs:
           platforms: linux/arm64,linux/amd64
           push: ${{ github.event_name != 'pull_request' }}
           tags: |
-            ${{ steps.name.outputs.image }}:${{ github.ref == 'refs/heads/main' && 'latest' || format('branch-{0}', github.ref_name) }}
+            ${{ steps.name.outputs.image }}:${{ github.ref == 'refs/heads/main' && 'latest' || 'unpublished' }}
             ${{ steps.name.outputs.image }}:sha-${{ steps.sha.outputs.short }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
