@@ -12,8 +12,14 @@
         MightPulseStatus.QuotaExhausted or MightPulseStatus.Unavailable or MightPulseStatus.LookupFailed => "warn",
         _ => "error",
     };
-    <div class="notice notice--@tone" role="@(Model == MightPulseStatus.Pending ? "status" : "alert")" data-problem="@Model">
+    var pending = Model == MightPulseStatus.Pending;
+    <div class="notice notice--@tone" role="@(pending ? "status" : "alert")" data-problem="@Model"
+         data-stalled-text="@(pending ? L["Problem.PendingStalled"].Value : null)">
         <span class="notice-swatch" aria-hidden="true"></span>
         <p class="notice-text">@L[$"Problem.{Model}"]</p>
+        @if (pending)
+        {
+            <button type="button" class="btn btn-outline-primary btn-sm notice-action" data-reload hidden>@L["Problem.Reload"]</button>
+        }
     </div>
 }

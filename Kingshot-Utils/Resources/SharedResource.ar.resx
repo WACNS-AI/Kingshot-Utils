@@ -41,6 +41,8 @@
   <data name="Data.MayBeOutdated" xml:space="preserve"><value>قد لا تكون البيانات محدّثة</value></data>
   <data name="Problem.NotFound" xml:space="preserve"><value>لا يوجد سجلّ لهذا في MightPulse. تأكّد من المعرّف وحاول مرة أخرى.</value></data>
   <data name="Problem.Pending" xml:space="preserve"><value>يجلب MightPulse هذه البيانات لأول مرة، وستتحدّث الصفحة تلقائيًا خلال ثوانٍ.</value></data>
+  <data name="Problem.PendingStalled" xml:space="preserve"><value>يستغرق هذا وقتًا أطول من المعتاد. أعد تحميل الصفحة للتحقق مرة أخرى.</value></data>
+  <data name="Problem.Reload" xml:space="preserve"><value>إعادة التحميل</value></data>
   <data name="Problem.QuotaExhausted" xml:space="preserve"><value>استهلك الموقع حصّته من البيانات مؤقتًا. حاول مرة أخرى بعد قليل.</value></data>
   <data name="Problem.Unavailable" xml:space="preserve"><value>لا يستجيب MightPulse حاليًا. حاول مرة أخرى بعد بضع دقائق.</value></data>
   <data name="Problem.LookupFailed" xml:space="preserve"><value>لم يردّ خادم اللعبة على هذا البحث. حاول مرة أخرى بعد قليل.</value></data>

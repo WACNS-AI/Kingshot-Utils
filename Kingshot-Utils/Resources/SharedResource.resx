@@ -41,6 +41,8 @@
   <data name="Data.MayBeOutdated" xml:space="preserve"><value>Data may be outdated</value></data>
   <data name="Problem.NotFound" xml:space="preserve"><value>MightPulse has no record of that. Check the ID and try again.</value></data>
   <data name="Problem.Pending" xml:space="preserve"><value>MightPulse is fetching this for the first time. The page will refresh by itself in a few seconds.</value></data>
+  <data name="Problem.PendingStalled" xml:space="preserve"><value>This is taking longer than usual. Reload the page to check again.</value></data>
+  <data name="Problem.Reload" xml:space="preserve"><value>Reload</value></data>
   <data name="Problem.QuotaExhausted" xml:space="preserve"><value>The site has used up its data allowance for now. Try again in a little while.</value></data>
   <data name="Problem.Unavailable" xml:space="preserve"><value>MightPulse isn't responding right now. Try again in a few minutes.</value></data>
   <data name="Problem.LookupFailed" xml:space="preserve"><value>The game server didn't answer this lookup. Try again shortly.</value></data>

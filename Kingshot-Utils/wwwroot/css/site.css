@@ -445,6 +445,12 @@ h1, h2, h3 {
   max-inline-size: 70ch;
 }
 
+/* A control inside a notice (the stalled Pending notice's Reload): after the text, end-aligned. */
+.notice-action {
+  flex: none;
+  margin-inline-start: auto;
+}
+
 .notice--info { --notice-tone: var(--ks-state-info); background: var(--ks-tint-indigo); }
 .notice--wait { --notice-tone: var(--ks-state-milestone); }
 .notice--warn { --notice-tone: var(--ks-state-stale); background: var(--ks-tint-weld); border-color: #D9C78E; }

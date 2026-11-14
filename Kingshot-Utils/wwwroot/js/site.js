@@ -66,8 +66,9 @@
     }
 
     // --- <meta name="retry-after" content="N"> -> reload after N seconds ----------
-    // At most MAX_AUTO_RELOADS automatic reloads per URL (counted in sessionStorage); after that the page keeps
-    // its message and waits for the reader. A page without the meta (data arrived) resets the count for its URL.
+    // At most MAX_AUTO_RELOADS automatic reloads per URL (counted in sessionStorage); after that the Pending notice
+    // swaps its "refreshes by itself" sentence for its data-stalled-text and shows its [data-reload] button, which
+    // clears the count and reloads. A page without the meta (data arrived) resets the count for its URL.
     var MAX_AUTO_RELOADS = 12;
     var reloadKey = "ks-auto-reload:" + window.location.pathname + window.location.search;
     var retry = document.querySelector('meta[name="retry-after"]');
@@ -85,11 +86,34 @@
                 } catch (e) { /* storage blocked */ }
                 window.location.reload();
             }, seconds * 1000);
+        } else if (reloads >= MAX_AUTO_RELOADS) {
+            showStalled(document.querySelector('[data-problem="Pending"]'));
         }
     } else {
         try {
             window.sessionStorage.removeItem(reloadKey);
         } catch (e) { /* storage blocked */ }
+    }
+
+    function showStalled(notice) {
+        if (!notice) {
+            return;
+        }
+        var stalled = notice.getAttribute("data-stalled-text");
+        var text = notice.querySelector(".notice-text");
+        if (stalled && text) {
+            text.textContent = stalled;
+        }
+        var button = notice.querySelector("[data-reload]");
+        if (button) {
+            button.hidden = false;
+            button.addEventListener("click", function () {
+                try {
+                    window.sessionStorage.removeItem(reloadKey);
+                } catch (e) { /* storage blocked */ }
+                window.location.reload();
+            });
+        }
     }
 
     // --- Selects that submit their form on change (language switch) --------------
