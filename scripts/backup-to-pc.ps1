@@ -1,0 +1,32 @@
+# Copies a fresh backup of the live database from the Oracle server to this PC.
+# Usage:  pwsh scripts/backup-to-pc.ps1 [-Destination <folder>] [-Keep <count>]
+# Needs the deploy key (~/.ssh/kingshot_oracle) and either the gh CLI (reads the DEPLOY_HOST repository variable)
+# or the KINGSHOT_HOST environment variable. Keeps the newest -Keep files in the destination folder.
+param(
+    [string]$Destination = (Join-Path $HOME 'Documents\Kingshot-Backups'),
+    [int]$Keep = 30
+)
+$ErrorActionPreference = 'Stop'
+
+$key = Join-Path $HOME '.ssh\kingshot_oracle'
+if (-not (Test-Path $key)) { throw "Deploy key not found: $key" }
+$server = $env:KINGSHOT_HOST
+if (-not $server) { $server = (gh variable get DEPLOY_HOST -R wacns/Kingshot-Utils).Trim() }
+if (-not $server) { throw 'Set KINGSHOT_HOST or the DEPLOY_HOST repository variable.' }
+
+New-Item -ItemType Directory -Force -Path $Destination | Out-Null
+$name = 'kingshot-{0}.sql.gz' -f (Get-Date).ToUniversalTime().ToString('yyyyMMdd-HHmm')
+$remote = "/tmp/$name"
+
+# Dump inside the MySQL container to a file on the server, copy it here, then delete the server copy.
+$dump = "sudo docker exec kingshot-db-1 sh -c 'exec mysqldump --single-transaction --routines --no-tablespaces -uroot -p""`$MYSQL_ROOT_PASSWORD"" kingshot 2>/dev/null' | gzip > $remote && test -s $remote"
+ssh -i $key "ubuntu@$server" $dump
+if ($LASTEXITCODE -ne 0) { throw 'The dump on the server failed.' }
+scp -q -i $key "ubuntu@${server}:$remote" (Join-Path $Destination $name)
+$copied = $LASTEXITCODE
+ssh -i $key "ubuntu@$server" "rm -f $remote"
+if ($copied -ne 0) { throw 'Copying the dump to this PC failed.' }
+
+Get-ChildItem $Destination -Filter 'kingshot-*.sql.gz' | Sort-Object Name -Descending | Select-Object -Skip $Keep | Remove-Item
+$file = Get-Item (Join-Path $Destination $name)
+'Saved {0} ({1:N0} KB)' -f $file.FullName, ($file.Length / 1KB)

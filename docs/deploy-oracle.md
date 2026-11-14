@@ -38,3 +38,12 @@ Logs on the server: `/var/log/kingshot-deploy.log`, `/var/log/kingshot-backup.lo
 
 Upgrading the Oracle account to Pay As You Go keeps Always Free resources free and stops Oracle from reclaiming an
 idle free server.
+
+## Backups
+
+- **Nightly, off-site:** 03:30 UTC to the R2 bucket, newest 14 kept. Run one now with `ssh ubuntu@<server> sudo /opt/kingshot/backup.sh`.
+- **On demand, to this PC:** `pwsh scripts/backup-to-pc.ps1` saves a fresh `.sql.gz` in `Documents\Kingshot-Backups` (newest 30 kept).
+- **On demand, any device:** sign in as owner and open `/admin/backup`.
+
+Restoring a dump taken from an older version of the database: drop the tables that newer migrations created (they are
+not in the dump) before starting the app, or the migration runner stops with "Table … already exists".
