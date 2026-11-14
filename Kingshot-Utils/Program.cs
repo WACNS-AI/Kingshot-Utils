@@ -155,6 +155,7 @@ builder.Services.AddSingleton<ISiteSettingsService, SiteSettingsService>();
 builder.Services.AddSingleton<SafeSiteSettings>();
 builder.Services.AddSingleton<Kingshot_Utils.Audit.AuditLog>();
 builder.Services.AddSingleton<Kingshot_Utils.Diagnostics.ErrorLog>();
+
 // Warnings and errors from every category also go to the database (app_log), through a queue the writer drains.
 builder.Services.AddSingleton<Kingshot_Utils.Diagnostics.DbLogQueue>();
 builder.Services.AddSingleton<ILoggerProvider, Kingshot_Utils.Diagnostics.DbLoggerProvider>();
@@ -166,7 +167,9 @@ builder.Services.AddSingleton<Kingshot_Utils.Traffic.RequestLogWriter>();
 builder.Services.AddSingleton<Kingshot_Utils.Traffic.TrafficStats>();
 builder.Services.AddSingleton<Kingshot_Utils.Access.IpBlockList>();
 builder.Services.AddSingleton<Kingshot_Utils.Search.SearchIndex>();
+builder.Services.AddSingleton<Kingshot_Utils.Privacy.PlayerRemovals>();
 builder.Services.AddHostedService<Kingshot_Utils.Search.SearchBackfill>();
+
 // Several nodes may share the database: background jobs run only on the node holding the job lock.
 builder.Services.AddSingleton<Kingshot_Utils.Jobs.IJobLeadership, Kingshot_Utils.Jobs.MySqlJobLeadership>();
 builder.Services.AddSingleton<Kingshot_Utils.Crawler.CrawlerJob>();
