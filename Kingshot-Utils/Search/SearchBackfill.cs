@@ -4,7 +4,13 @@ using Kingshot_Utils.MightPulse.Storage;
 namespace Kingshot_Utils.Search;
 
 /// <summary>Once per database, after startup: indexes every copy stored before name search existed.</summary>
-public sealed class SearchBackfill(SearchIndex index, StoredResourceStore store, IMySqlDb db, ILogger<SearchBackfill>? logger = null)
+public sealed class SearchBackfill(
+    SearchIndex index,
+    StoredResourceStore store,
+    IMySqlDb db,
+    ILogger<SearchBackfill>? logger = null,
+    Jobs.IJobLeadership? leadership = null
+)
     : BackgroundService
 {
     public const string FlagName = "search-index-built";
@@ -13,6 +19,8 @@ public sealed class SearchBackfill(SearchIndex index, StoredResourceStore store,
     {
         try
         {
+            if (leadership is not null && !await leadership.IsLeaderAsync(stoppingToken))
+                return; // the leading node builds the index
             if (
                 await db.ExecuteScalarAsync<int>(
                     "SELECT COUNT(*) FROM app_flags WHERE name = @name",

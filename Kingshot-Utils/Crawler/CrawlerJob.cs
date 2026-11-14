@@ -34,7 +34,8 @@ public sealed class CrawlerJob(
     ISiteSettingsService settings,
     IMySqlDb db,
     TimeProvider time,
-    ILogger<CrawlerJob>? logger = null
+    ILogger<CrawlerJob>? logger = null,
+    Jobs.IJobLeadership? leadership = null
 ) : BackgroundService
 {
     public const int PlayerBatchSize = 50;
@@ -101,6 +102,8 @@ public sealed class CrawlerJob(
     internal async Task<int> RunOnceAsync(DateTimeOffset now, CancellationToken ct)
     {
         using var activity = Diagnostics.Telemetry.StartRoot("CrawlerJob tick");
+        if (leadership is not null && !await leadership.IsLeaderAsync(ct).ConfigureAwait(false))
+            return 0; // another node runs the jobs
         await _tickGate.WaitAsync(ct).ConfigureAwait(false);
         try
         {
