@@ -177,4 +177,33 @@ public class SearchTests
         Assert.Contains("data-search-count=\"5\"", capped);
         Assert.Equal(5, capped.Split("data-search-player=").Length - 1);
     }
+
+    [Fact]
+    public async Task Search_results_show_compact_power_with_exact_title()
+    {
+        using var f = new SiteFactory();
+        await Save(
+            f,
+            "player:governor:66666661",
+            JsonSerializer.Serialize(
+                new PlayerDto
+                {
+                    GovernorId = 66666661,
+                    Player = new PlayerBaseDto
+                    {
+                        GovernorId = 66666661,
+                        NickName = "Compacto",
+                        Kid = 9,
+                        Power = 1234567890,
+                    },
+                },
+                MightPulseJson.Options
+            )
+        );
+
+        var html = await (await f.CreateClient().GetAsync("/players/search?q=Compacto")).Content.ReadAsStringAsync();
+
+        Assert.Contains("1.23B", html);
+        Assert.Contains("title=\"1,234,567,890\"", html);
+    }
 }
