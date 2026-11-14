@@ -111,7 +111,6 @@ The owner decides when this starts. In order:
   `FND_AI_Helper` `[CallableFunction]`; idea from kingdom846). Provider and key in admin.
 - AI translation of owner-written text only (event descriptions, battle plans), with a game-term glossary, run when
   the text changes (idea from kingdom-1241). Not the UI strings.
-- Compare two players (help-grow).
 - "This is me" personal card on Home, stored on the device (UI inventory).
 - Merge planner (§7.12), kingdom map (§7.10), Discord bot (§7.18) as already specified.
 
