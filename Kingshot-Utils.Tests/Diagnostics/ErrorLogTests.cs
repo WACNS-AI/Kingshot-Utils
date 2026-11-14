@@ -139,6 +139,20 @@ public class ErrorLogTests
     }
 
     [Fact]
+    public async Task Error_log_keeps_no_query_string_when_the_owner_turned_them_off()
+    {
+        using var f = Factory();
+        var settings = f.Services.GetRequiredService<ISiteSettingsService>();
+        await settings.SaveAsync((await settings.GetAsync()) with { RequestLogQueryStrings = false });
+
+        await f.CreateClient().GetAsync("/__test/boom?page=2&player=183828662");
+
+        var row = Assert.Single(await RowsAsync(f));
+        Assert.Null(row.Query);
+        Assert.Equal("/__test/boom", row.Path);
+    }
+
+    [Fact]
     public async Task Error_log_write_failure_does_not_change_the_response()
     {
         using var f = Factory(environment: "Production")

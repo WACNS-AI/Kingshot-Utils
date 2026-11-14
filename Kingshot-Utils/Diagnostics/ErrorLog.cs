@@ -38,6 +38,8 @@ public sealed class ErrorLog(IMySqlDb db, ISiteSettingsService settings, TimePro
         {
             var request = context?.Request;
             var now = time.GetUtcNow().UtcDateTime;
+            // Keep no more than the request log does: query strings only while the owner keeps them there.
+            var keepQuery = request is not null && (await settings.GetAsync(CancellationToken.None)).RequestLogQueryStrings;
             await db.ExecuteAsync(
                 "INSERT INTO error_log (utc, trace_id, source, method, path, query, user_id, ip, exception_type, message, detail) "
                     + "VALUES (@now, @traceId, @source, @method, @path, @query, @userId, @ip, @type, @message, @detail)",
@@ -48,7 +50,7 @@ public sealed class ErrorLog(IMySqlDb db, ISiteSettingsService settings, TimePro
                     source = Cap(source, 200),
                     method = request?.Method,
                     path = Cap(request is null ? null : request.PathBase.Add(request.Path).Value, 500),
-                    query = Cap(RequestLogMiddleware.RedactQuery(request?.QueryString.Value), 1000),
+                    query = keepQuery ? Cap(RequestLogMiddleware.RedactQuery(request!.QueryString.Value), 1000) : null,
                     userId = context is null ? null : RequestLogMiddleware.Who(context.User).UserId,
                     ip = context is null ? null : ClientIp.Of(context),
                     type = Cap(ex.GetType().FullName ?? ex.GetType().Name, 200),

@@ -96,6 +96,55 @@ public class AppLogTests
         Assert.Equal(HttpStatusCode.OK, (await f.CreateClient().GetAsync("/privacy")).StatusCode);
     }
 
+    /// <summary>A database that refuses everything, counting the statements it was asked to run.</summary>
+    private sealed class CountingDownDb : Kingshot_Utils.Data.IMySqlDb
+    {
+        public List<string> Statements { get; } = [];
+
+        private Task<T> Fail<T>(string sql)
+        {
+            lock (Statements)
+                Statements.Add(sql);
+            return Task.FromException<T>(new InvalidOperationException("database is down"));
+        }
+
+        public Task<int> ExecuteAsync(string sql, object? param = null, CancellationToken ct = default) => Fail<int>(sql);
+
+        public Task<T?> ExecuteScalarAsync<T>(string sql, object? param = null, CancellationToken ct = default) => Fail<T?>(sql);
+
+        public Task<IReadOnlyList<T>> QueryAsync<T>(string sql, object? param = null, bool readOnly = false, CancellationToken ct = default) =>
+            Fail<IReadOnlyList<T>>(sql);
+
+        public Task<T?> QuerySingleOrDefaultAsync<T>(string sql, object? param = null, bool readOnly = false, CancellationToken ct = default) =>
+            Fail<T?>(sql);
+
+        public Task InTransactionAsync(
+            Func<MySqlConnector.MySqlConnection, MySqlConnector.MySqlTransaction, Task> work,
+            CancellationToken ct = default
+        ) => Fail<int>("transaction");
+
+        public Task<MySqlConnector.MySqlConnection> OpenAsync(bool readOnly = false, CancellationToken ct = default) =>
+            Fail<MySqlConnector.MySqlConnection>("open");
+    }
+
+    [Fact]
+    public async Task A_failed_batch_does_not_retry_each_error_one_by_one()
+    {
+        using var f = new SiteFactory();
+        var settings = f.Services.GetRequiredService<ISiteSettingsService>();
+        var down = new CountingDownDb();
+        var queue = new DbLogQueue();
+        var writer = new DbLogWriter(queue, down, settings, TimeProvider.System, new ErrorLog(down, settings, TimeProvider.System));
+        for (var i = 0; i < 3; i++)
+            queue.TryWrite(new AppLogWrite(DateTime.UtcNow, "Error", "Kingshot_Utils.Tests.Job", null, "failed", "x", null, null, new InvalidOperationException("x")));
+
+        await writer.FlushAsync();
+
+        Assert.Single(down.Statements, s => s.Contains("INSERT INTO app_log", StringComparison.Ordinal));
+        Assert.DoesNotContain(down.Statements, s => s.Contains("INSERT INTO error_log", StringComparison.Ordinal));
+        Assert.Equal(0, queue.Count);
+    }
+
     [Fact]
     public async Task Background_exceptions_land_in_error_log()
     {

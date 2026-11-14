@@ -33,5 +33,9 @@ CREATE TABLE app_log (
     KEY ix_app_log_level_utc (level, utc)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-ALTER TABLE request_log ADD COLUMN trace_id CHAR(32) NULL, ADD KEY ix_request_log_trace (trace_id);
-ALTER TABLE audit_log ADD COLUMN trace_id CHAR(32) NULL, ADD KEY ix_audit_log_trace (trace_id);
+-- Column and index in separate statements: ADD COLUMN alone is instant in MySQL 8, and ADD KEY alone builds in place,
+-- so the request log (up to 30 days of traffic) is not rebuilt while the site waits for migrations at startup.
+ALTER TABLE request_log ADD COLUMN trace_id CHAR(32) NULL, ALGORITHM=INSTANT;
+ALTER TABLE request_log ADD KEY ix_request_log_trace (trace_id);
+ALTER TABLE audit_log ADD COLUMN trace_id CHAR(32) NULL, ALGORITHM=INSTANT;
+ALTER TABLE audit_log ADD KEY ix_audit_log_trace (trace_id);

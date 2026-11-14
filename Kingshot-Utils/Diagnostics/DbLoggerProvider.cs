@@ -206,7 +206,12 @@ public sealed class DbLogWriter(DbLogQueue queue, IMySqlDb db, ISiteSettingsServ
 
             await db.ExecuteAsync(sql.ToString(), args, CancellationToken.None).ConfigureAwait(false);
         }
-        catch (Exception) { } // the console logger already printed these events; there is nowhere else to report this
+        catch (Exception)
+        {
+            // The console logger already printed these events. The database is down: copying each error into
+            // error_log would wait out one connection timeout per entry and stall every later flush, so skip it.
+            return;
+        }
 
         foreach (var e in batch)
         {
