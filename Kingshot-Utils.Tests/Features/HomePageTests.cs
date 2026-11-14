@@ -88,6 +88,9 @@ public class HomePageTests
         Assert.Equal(5, Regex.Matches(html, "data-day-cell=\"").Count);
         Assert.Contains("data-outcome=\"win\"", html);
         Assert.Contains("data-outcome=\"loss\"", html);
+        // An ended day's result is a visible mark too, not only its colour (WCAG 1.4.1).
+        Assert.Contains("data-day-mark=\"win\"", html);
+        Assert.Contains("data-day-mark=\"loss\"", html);
         // Alliance card: name, power, members against the cap of 100.
         Assert.Contains("data-section=\"alliance\"", html);
         Assert.Contains("NewAgeMonarchs", html);
@@ -156,6 +159,7 @@ public class HomePageTests
 
         Assert.Contains("data-day-cell=\"2\" data-status=\"inprogress\" data-outcome=\"none\"", html);
         Assert.DoesNotContain("data-outcome=\"win\"", html);
+        Assert.Single(Regex.Matches(html, "data-day-mark=\"")); // only the ended day 1
         Assert.Contains("<meta name=\"retry-after\" content=\"300\"", html);
     }
 

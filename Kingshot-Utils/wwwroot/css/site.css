@@ -402,6 +402,11 @@ h1, h2, h3 {
   font-size: var(--ks-text-sm);
 }
 
+/* With scripts, a pointer choice switches at once; the button appears only after a keyboard change. */
+.js .lang-go:not([data-shown]) {
+  display: none;
+}
+
 /* --------------------------------------------------------------- banner -- */
 .site-banner {
   max-inline-size: var(--ks-content-max);
@@ -2647,6 +2652,17 @@ a.home-vs-side:hover .home-vs-name {
 .home-day--ended.home-day--loss { background: var(--ks-tint-madder); color: var(--ks-wool-madder); }
 .home-day--ended.home-day--tie { background: var(--ks-track); color: var(--ks-ink); }
 .home-day--inprogress { border: 1.5px dashed var(--ks-wool-weld); background: var(--ks-card); color: var(--ks-weld-ink); }
+
+/* The result's shape beside the numeral, in the cell's own colour. */
+.home-day-mark {
+  margin-inline-start: 3px;
+  vertical-align: -1px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 
 .home-note {
   margin: 10px 0 0;

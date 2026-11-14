@@ -93,18 +93,49 @@
     }
 
     // --- Selects that submit their form on change (language switch) --------------
+    // A pointer or native-picker choice submits at once. Arrow keys on a closed select fire "change" for every option
+    // passed, so a keyboard change does not submit (WCAG 3.2.2): it shows the form's [data-autosubmit-go] button,
+    // and Enter on the select submits.
+    function submitForm(form) {
+        if (form.requestSubmit) {
+            form.requestSubmit();
+        } else {
+            form.submit();
+        }
+    }
+
     function autoSubmits(root) {
         root.querySelectorAll("select[data-autosubmit]").forEach(function (select) {
+            var viaKeys = false;
+            var pending = false;
+            select.addEventListener("pointerdown", function () {
+                viaKeys = false;
+            });
+            select.addEventListener("keydown", function (e) {
+                if (e.key === "Enter" && pending && select.form) {
+                    e.preventDefault();
+                    pending = false;
+                    submitForm(select.form);
+                    return;
+                }
+                if (e.key !== "Tab" && e.key !== "Shift") {
+                    viaKeys = true;
+                }
+            });
             select.addEventListener("change", function () {
                 var form = select.form;
                 if (!form) {
                     return;
                 }
-                if (form.requestSubmit) {
-                    form.requestSubmit();
-                } else {
-                    form.submit();
+                if (viaKeys) {
+                    pending = true;
+                    var go = form.querySelector("[data-autosubmit-go]");
+                    if (go) {
+                        go.setAttribute("data-shown", "");
+                    }
+                    return;
                 }
+                submitForm(form);
             });
         });
     }
