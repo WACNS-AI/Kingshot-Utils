@@ -1031,4 +1031,39 @@
   <data name="Preview.Power" xml:space="preserve"><value>Power {0}</value></data>
   <data name="Preview.Members" xml:space="preserve"><value>{0} members</value></data>
   <data name="Preview.Players" xml:space="preserve"><value>{0} players</value></data>
+  <data name="Admin.Tab.Errors" xml:space="preserve"><value>Errors</value></data>
+  <data name="Admin.Tab.Logs" xml:space="preserve"><value>Logs</value></data>
+  <data name="Admin.Errors.Heading" xml:space="preserve"><value>Errors</value></data>
+  <data name="Admin.Errors.Help" xml:space="preserve"><value>Every unhandled error, newest first. The reference is the code a visitor sees on the error page; search with its first 8 characters or more.</value></data>
+  <data name="Admin.Errors.None" xml:space="preserve"><value>No errors recorded.</value></data>
+  <data name="Admin.Errors.Type" xml:space="preserve"><value>Error</value></data>
+  <data name="Admin.Errors.Where" xml:space="preserve"><value>Where</value></data>
+  <data name="Admin.Errors.Detail" xml:space="preserve"><value>Error details</value></data>
+  <data name="Admin.Errors.Back" xml:space="preserve"><value>All errors</value></data>
+  <data name="Admin.Diag.Reference" xml:space="preserve"><value>Reference</value></data>
+  <data name="Admin.Diag.Text" xml:space="preserve"><value>Contains</value></data>
+  <data name="Admin.Diag.OpenTrace" xml:space="preserve"><value>Everything recorded under this reference</value></data>
+  <data name="Admin.Diag.RangeError" xml:space="preserve"><value>Days must be between 0 and 3650, and the level Information, Warning or Error.</value></data>
+  <data name="Admin.Logs.Heading" xml:space="preserve"><value>Logs</value></data>
+  <data name="Admin.Logs.Help" xml:space="preserve"><value>Warnings and errors from the site and its background jobs (or every level from the one chosen below), newest first.</value></data>
+  <data name="Admin.Logs.None" xml:space="preserve"><value>No log lines match.</value></data>
+  <data name="Admin.Logs.Level" xml:space="preserve"><value>Level</value></data>
+  <data name="Admin.Logs.AnyLevel" xml:space="preserve"><value>Any level</value></data>
+  <data name="Admin.Logs.Category" xml:space="preserve"><value>Category</value></data>
+  <data name="Admin.Logs.Message" xml:space="preserve"><value>Message</value></data>
+  <data name="Admin.Logs.Exception" xml:space="preserve"><value>Exception</value></data>
+  <data name="Admin.Logs.MinLevel" xml:space="preserve"><value>Lowest level saved</value></data>
+  <data name="Admin.Logs.MinLevelHelp" xml:space="preserve"><value>Information saves much more; use it for a while when tracking down a problem.</value></data>
+  <data name="Admin.Trace.Title" xml:space="preserve"><value>Trace</value></data>
+  <data name="Admin.Trace.Help" xml:space="preserve"><value>The request, errors, log lines and audit rows recorded under one reference, in time order.</value></data>
+  <data name="Admin.Trace.Empty" xml:space="preserve"><value>Nothing was recorded under this reference.</value></data>
+  <data name="Admin.Trace.Kind" xml:space="preserve"><value>Kind</value></data>
+  <data name="Admin.Trace.What" xml:space="preserve"><value>What</value></data>
+  <data name="Admin.Trace.Kind.request" xml:space="preserve"><value>Request</value></data>
+  <data name="Admin.Trace.Kind.error" xml:space="preserve"><value>Error</value></data>
+  <data name="Admin.Trace.Kind.log" xml:space="preserve"><value>Log</value></data>
+  <data name="Admin.Trace.Kind.audit" xml:space="preserve"><value>Audit</value></data>
+  <data name="Copy.Label" xml:space="preserve"><value>Copy {0}</value></data>
+  <data name="Copy.Done" xml:space="preserve"><value>Copied</value></data>
+  <data name="Copy.Failed" xml:space="preserve"><value>Couldn't copy. Select the number and copy it.</value></data>
 </root>

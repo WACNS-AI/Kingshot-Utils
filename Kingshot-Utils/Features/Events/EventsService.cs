@@ -18,18 +18,22 @@ public sealed class EventsService(IMightPulseClient client)
     public async Task<PageResult<EventsVm>> GetAsync(int kid, CancellationToken ct)
     {
         var result = await client.GetEventsAsync(kid, ct: ct);
-        return PageResult.From(result, dto =>
-        {
-            var categories = (dto.Categories ?? [])
-                .Select(c => new EventCategoryVm(
-                    c.Name ?? "",
-                    (c.Events ?? [])
-                        .Where(e => !string.IsNullOrWhiteSpace(e.Name))
-                        .Select(e => new EventVm(e.Name!, e.When, UtcTime.Iso(e.BeginTs), UtcTime.Iso(e.EndTs)))
-                        .ToList()))
-                .Where(c => c.Events.Count > 0)
-                .ToList();
-            return new EventsVm(kid, dto.Date, dto.Count ?? categories.Sum(c => c.Events.Count), categories);
-        });
+        return PageResult.From(
+            result,
+            dto =>
+            {
+                var categories = (dto.Categories ?? [])
+                    .Select(c => new EventCategoryVm(
+                        c.Name ?? "",
+                        (c.Events ?? [])
+                            .Where(e => !string.IsNullOrWhiteSpace(e.Name))
+                            .Select(e => new EventVm(e.Name!, e.When, UtcTime.Iso(e.BeginTs), UtcTime.Iso(e.EndTs)))
+                            .ToList()
+                    ))
+                    .Where(c => c.Events.Count > 0)
+                    .ToList();
+                return new EventsVm(kid, dto.Date, dto.Count ?? categories.Sum(c => c.Events.Count), categories);
+            }
+        );
     }
 }

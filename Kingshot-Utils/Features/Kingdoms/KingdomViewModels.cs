@@ -8,7 +8,8 @@ public sealed record KingdomListItemVm(
     long? Power,
     long? PlayerCount,
     long? AllianceCount,
-    int? PowerRank);
+    int? PowerRank
+);
 
 public sealed record KingdomListVm(int Page, int Pages, int Count, IReadOnlyList<KingdomListItemVm> Items);
 
@@ -22,7 +23,8 @@ public sealed record PowerConcentration(double Top1, double Top10, double Top20)
     /// </summary>
     public static PowerConcentration? Compute(long? totalPower, IReadOnlyList<long>? scores)
     {
-        if (totalPower is not > 0 || scores is null || scores.Count == 0) return null;
+        if (totalPower is not > 0 || scores is null || scores.Count == 0)
+            return null;
 
         var sorted = scores.OrderByDescending(s => s).ToList();
         double Share(int n) => sorted.Take(n).Sum() / (double)totalPower.Value;

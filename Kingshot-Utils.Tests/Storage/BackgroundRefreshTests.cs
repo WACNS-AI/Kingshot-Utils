@@ -16,8 +16,14 @@ public class BackgroundRefreshTests : IClassFixture<SiteFactory>
     private sealed class FakeSettings : ISiteSettingsService
     {
         public SiteSettings Current { get; set; } = new();
+
         public Task<SiteSettings> GetAsync(CancellationToken ct = default) => Task.FromResult(Current);
-        public Task SaveAsync(SiteSettings settings, CancellationToken ct = default) { Current = settings; return Task.CompletedTask; }
+
+        public Task SaveAsync(SiteSettings settings, CancellationToken ct = default)
+        {
+            Current = settings;
+            return Task.CompletedTask;
+        }
     }
 
     private sealed class RecordingRefresher : IMightPulseRefresher
@@ -25,9 +31,11 @@ public class BackgroundRefreshTests : IClassFixture<SiteFactory>
         public List<(string Key, CallPriority Priority, long? User)> Calls { get; } = [];
         public TaskCompletionSource<bool> Done { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public MightPulseStatus Status { get; init; } = MightPulseStatus.Ok;
+
         public Task<MightPulseResult<object>> RefreshAsync(MightPulseResource r, CallPriority p, long? userId, CancellationToken ct)
         {
-            lock (Calls) Calls.Add((r.Key, p, userId));
+            lock (Calls)
+                Calls.Add((r.Key, p, userId));
             Done.TrySetResult(true);
             return Task.FromResult(new MightPulseResult<object>(Status));
         }
@@ -48,13 +56,30 @@ public class BackgroundRefreshTests : IClassFixture<SiteFactory>
         _stored = new StoredResourceStore(db);
         var pool = new ApiKeyPool(new FakeApiKeyStore().Add(1), _time);
         pool.ReloadAsync().GetAwaiter().GetResult();
-        _client = new ResilientMightPulseClient(new FakeMightPulseClientFactory(new FakeMightPulseClient()), pool,
-            new MightPulseCache(_time), _stored, _settings, _time, null, _queue);
+        _client = new ResilientMightPulseClient(
+            new FakeMightPulseClientFactory(new FakeMightPulseClient()),
+            pool,
+            new MightPulseCache(_time),
+            _stored,
+            _settings,
+            _time,
+            null,
+            _queue
+        );
     }
 
-    private Task Store(string id, TimeSpan age) => _stored.SaveAsync(new StoredCopy(
-        new PlayerResource(id, PlayerIdType.GovernorId).Key, JsonSerializer.Serialize(new PlayerDto(), MightPulseJson.Options),
-        MightPulseStatus.Ok, _time.GetUtcNow() - age, 0, null, null));
+    private Task Store(string id, TimeSpan age) =>
+        _stored.SaveAsync(
+            new StoredCopy(
+                new PlayerResource(id, PlayerIdType.GovernorId).Key,
+                JsonSerializer.Serialize(new PlayerDto(), MightPulseJson.Options),
+                MightPulseStatus.Ok,
+                _time.GetUtcNow() - age,
+                0,
+                null,
+                null
+            )
+        );
 
     [Fact]
     public async Task Viewing_copy_older_than_auto_refresh_age_enqueues_once()
@@ -75,9 +100,13 @@ public class BackgroundRefreshTests : IClassFixture<SiteFactory>
         await q.StartAsync(CancellationToken.None);
         try
         {
-            for (var i = 0; i < 400 && q.PendingCount > 0; i++) await Task.Delay(25);
+            for (var i = 0; i < 400 && q.PendingCount > 0; i++)
+                await Task.Delay(25);
         }
-        finally { await q.StopAsync(CancellationToken.None); }
+        finally
+        {
+            await q.StopAsync(CancellationToken.None);
+        }
         Assert.Equal(0, q.PendingCount);
     }
 
@@ -108,9 +137,17 @@ public class BackgroundRefreshTests : IClassFixture<SiteFactory>
     [Fact]
     public async Task Fetched_recently_with_a_large_reported_age_is_not_refreshed_on_view()
     {
-        await _stored.SaveAsync(new StoredCopy(new PlayerResource("183828662", PlayerIdType.GovernorId).Key,
-            JsonSerializer.Serialize(new PlayerDto(), MightPulseJson.Options), MightPulseStatus.Ok,
-            _time.GetUtcNow() - TimeSpan.FromHours(1), (int)TimeSpan.FromDays(100).TotalSeconds, null, null));
+        await _stored.SaveAsync(
+            new StoredCopy(
+                new PlayerResource("183828662", PlayerIdType.GovernorId).Key,
+                JsonSerializer.Serialize(new PlayerDto(), MightPulseJson.Options),
+                MightPulseStatus.Ok,
+                _time.GetUtcNow() - TimeSpan.FromHours(1),
+                (int)TimeSpan.FromDays(100).TotalSeconds,
+                null,
+                null
+            )
+        );
 
         await _client.GetPlayerAsync("183828662");
         await _client.GetPlayerAsync("183828662");
@@ -122,8 +159,16 @@ public class BackgroundRefreshTests : IClassFixture<SiteFactory>
     {
         var pool = new ApiKeyPool(new FakeApiKeyStore().Add(1), _time);
         pool.ReloadAsync().GetAwaiter().GetResult();
-        return new ResilientMightPulseClient(new FakeMightPulseClientFactory(new FakeMightPulseClient()), pool,
-            new MightPulseCache(_time), _stored, _settings, _time, null, q);
+        return new ResilientMightPulseClient(
+            new FakeMightPulseClientFactory(new FakeMightPulseClient()),
+            pool,
+            new MightPulseCache(_time),
+            _stored,
+            _settings,
+            _time,
+            null,
+            q
+        );
     }
 
     [Fact]
@@ -143,7 +188,8 @@ public class BackgroundRefreshTests : IClassFixture<SiteFactory>
         var q = new BackgroundRefreshQueue(() => new RecordingRefresher());
         Assert.True(q.TryEnqueue(new KingdomResource(1)));
         Assert.False(q.TryEnqueue(new KingdomResource(1)));
-        for (var kid = 2; kid <= 500; kid++) Assert.True(q.TryEnqueue(new KingdomResource(kid)));
+        for (var kid = 2; kid <= 500; kid++)
+            Assert.True(q.TryEnqueue(new KingdomResource(kid)));
         Assert.False(q.TryEnqueue(new KingdomResource(501)));
         Assert.Equal(500, q.PendingCount);
     }
@@ -159,7 +205,10 @@ public class BackgroundRefreshTests : IClassFixture<SiteFactory>
             Assert.True(q.TryEnqueue(new KingdomResource(7)));
             await refresher.Done.Task.WaitAsync(TimeSpan.FromSeconds(10));
         }
-        finally { await q.StopAsync(CancellationToken.None); }
+        finally
+        {
+            await q.StopAsync(CancellationToken.None);
+        }
 
         var call = Assert.Single(refresher.Calls);
         Assert.Equal("kingdom:7", call.Key);

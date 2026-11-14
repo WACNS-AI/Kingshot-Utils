@@ -19,11 +19,14 @@ public sealed class AdminAccessController(FeatureAccessStore store, PlanService 
     {
         var current = await store.GetAllAsync(ct);
         var features = FeatureCatalog.All.Select(f => new AdminAccessFeature(f.Key, current[f.Key])).ToList();
-        return View(new AdminAccessPageModel(
-            features,
-            await plans.ListAsync(ct),
-            DoneCodes.FirstOrDefault(c => string.Equals(c, done, StringComparison.Ordinal)),
-            ErrorCodes.FirstOrDefault(c => string.Equals(c, error, StringComparison.Ordinal))));
+        return View(
+            new AdminAccessPageModel(
+                features,
+                await plans.ListAsync(ct),
+                DoneCodes.FirstOrDefault(c => string.Equals(c, done, StringComparison.Ordinal)),
+                ErrorCodes.FirstOrDefault(c => string.Equals(c, error, StringComparison.Ordinal))
+            )
+        );
     }
 
     [HttpPost("save")]
@@ -50,4 +53,9 @@ public sealed class AdminAccessController(FeatureAccessStore store, PlanService 
 
 public sealed record AdminAccessFeature(string Key, string Audience);
 
-public sealed record AdminAccessPageModel(IReadOnlyList<AdminAccessFeature> Features, IReadOnlyList<Plan> Plans, string? Done, string? Error);
+public sealed record AdminAccessPageModel(
+    IReadOnlyList<AdminAccessFeature> Features,
+    IReadOnlyList<Plan> Plans,
+    string? Done,
+    string? Error
+);

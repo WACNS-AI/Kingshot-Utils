@@ -26,7 +26,8 @@ public sealed class LanguageController(SafeSiteSettings settings) : Controller
                     Secure = Request.IsHttps,
                     SameSite = SameSiteMode.Lax,
                     Path = "/",
-                });
+                }
+            );
         }
 
         // Only ever bounce back inside this site.

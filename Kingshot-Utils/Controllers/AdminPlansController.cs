@@ -14,7 +14,14 @@ public sealed class AdminPlansController(PlanService plans) : Controller
 
     [HttpGet("")]
     public async Task<IActionResult> Index(string? done, string? error, CancellationToken ct) =>
-        View(await PageAsync(error is null ? [] : [error], DoneCodes.FirstOrDefault(c => string.Equals(c, done, StringComparison.Ordinal)), null, ct));
+        View(
+            await PageAsync(
+                error is null ? [] : [error],
+                DoneCodes.FirstOrDefault(c => string.Equals(c, done, StringComparison.Ordinal)),
+                null,
+                ct
+            )
+        );
 
     private async Task<AdminPlansPageModel> PageAsync(IReadOnlyList<string> errors, string? done, Plan? attempted, CancellationToken ct)
     {
@@ -28,26 +35,60 @@ public sealed class AdminPlansController(PlanService plans) : Controller
 
     [HttpPost("{id:int}/save")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Save(int id, [FromForm] string? name, [FromForm] string? displayPrice, [FromForm] int? minAge, [FromForm] int? perHour,
-        [FromForm] int? rank, [FromForm] string? enabled, [FromForm] string? isDefault, CancellationToken ct)
+    public async Task<IActionResult> Save(
+        int id,
+        [FromForm] string? name,
+        [FromForm] string? displayPrice,
+        [FromForm] int? minAge,
+        [FromForm] int? perHour,
+        [FromForm] int? rank,
+        [FromForm] string? enabled,
+        [FromForm] string? isDefault,
+        CancellationToken ct
+    )
     {
         var existing = await plans.GetAsync(id, ct);
-        if (existing is null) return NotFound();
+        if (existing is null)
+            return NotFound();
 
         var attempt = existing with
         {
-            Name = name ?? "", DisplayPrice = displayPrice, RefreshMinAgeMinutes = minAge ?? -1, RefreshesPerHour = perHour ?? -1,
-            Rank = rank ?? existing.Rank, Enabled = enabled == "true", IsDefault = isDefault == "true",
+            Name = name ?? "",
+            DisplayPrice = displayPrice,
+            RefreshMinAgeMinutes = minAge ?? -1,
+            RefreshesPerHour = perHour ?? -1,
+            Rank = rank ?? existing.Rank,
+            Enabled = enabled == "true",
+            IsDefault = isDefault == "true",
         };
         return await TrySaveAsync(attempt, "saved", ct);
     }
 
     [HttpPost("add")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Add([FromForm] string? key, [FromForm] string? name, [FromForm] string? displayPrice, [FromForm] int? minAge, [FromForm] int? perHour,
-        [FromForm] int? rank, [FromForm] string? enabled, [FromForm] string? isDefault, CancellationToken ct)
+    public async Task<IActionResult> Add(
+        [FromForm] string? key,
+        [FromForm] string? name,
+        [FromForm] string? displayPrice,
+        [FromForm] int? minAge,
+        [FromForm] int? perHour,
+        [FromForm] int? rank,
+        [FromForm] string? enabled,
+        [FromForm] string? isDefault,
+        CancellationToken ct
+    )
     {
-        var attempt = new Plan(0, key ?? "", name ?? "", displayPrice, minAge ?? -1, perHour ?? -1, rank ?? 0, isDefault == "true", enabled == "true");
+        var attempt = new Plan(
+            0,
+            key ?? "",
+            name ?? "",
+            displayPrice,
+            minAge ?? -1,
+            perHour ?? -1,
+            rank ?? 0,
+            isDefault == "true",
+            enabled == "true"
+        );
         return await TrySaveAsync(attempt, "added", ct);
     }
 
@@ -59,7 +100,8 @@ public sealed class AdminPlansController(PlanService plans) : Controller
         }
         catch (PlanValidationException ex)
         {
-            if (ex.Code == "PlanMissing") return NotFound();
+            if (ex.Code == "PlanMissing")
+                return NotFound();
             // Show the form again with what was typed, so nothing is lost.
             return View("Index", await PageAsync([ex.Code], null, attempt, ct));
         }
@@ -73,4 +115,10 @@ public sealed class AdminPlansController(PlanService plans) : Controller
         Redirect(await plans.DeleteAsync(id, ct) ? "/admin/plans?done=deleted" : "/admin/plans?error=InUse");
 }
 
-public sealed record AdminPlansPageModel(IReadOnlyList<Plan> Plans, IReadOnlyList<string> Errors, int? ErrorPlanId, Plan? NewPlan, string? Done);
+public sealed record AdminPlansPageModel(
+    IReadOnlyList<Plan> Plans,
+    IReadOnlyList<string> Errors,
+    int? ErrorPlanId,
+    Plan? NewPlan,
+    string? Done
+);

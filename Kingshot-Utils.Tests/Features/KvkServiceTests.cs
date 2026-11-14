@@ -13,9 +13,21 @@ public class KvkServiceTests
     {
         var fake = new FakeMightPulseClient();
         fake.Kvk.Returns(TestFixtures.Load<KvkDto>("kvk.json"));
-        if (scores) fake.KvkScores.Returns(TestFixtures.Load<KvkScoresDto>("kvk_scores.json"));
-        else fake.KvkScores.Returns(MightPulseStatus.NotFound);
-        fake.Kingdom.Returns(new KingdomDetailDto { Kingdom = new KingdomDto { Kid = 1241, GovPower = 100, Kills = 50 } });
+        if (scores)
+            fake.KvkScores.Returns(TestFixtures.Load<KvkScoresDto>("kvk_scores.json"));
+        else
+            fake.KvkScores.Returns(MightPulseStatus.NotFound);
+        fake.Kingdom.Returns(
+            new KingdomDetailDto
+            {
+                Kingdom = new KingdomDto
+                {
+                    Kid = 1241,
+                    GovPower = 100,
+                    Kills = 50,
+                },
+            }
+        );
         return fake;
     }
 
@@ -31,8 +43,24 @@ public class KvkServiceTests
     [Fact]
     public void Head_to_head_scales_bars_to_the_larger_value_and_hides_rows_with_a_null_side()
     {
-        var home = new KingdomDto { ActivePlayers = 50, GovPower = 200, Kills = 10, TroopPower = null, MigrantScore = 0, MysticTrial = 5 };
-        var opp = new KingdomDto { ActivePlayers = 100, GovPower = 100, Kills = 0, TroopPower = 7, MigrantScore = 0, MysticTrial = null };
+        var home = new KingdomDto
+        {
+            ActivePlayers = 50,
+            GovPower = 200,
+            Kills = 10,
+            TroopPower = null,
+            MigrantScore = 0,
+            MysticTrial = 5,
+        };
+        var opp = new KingdomDto
+        {
+            ActivePlayers = 100,
+            GovPower = 100,
+            Kills = 0,
+            TroopPower = 7,
+            MigrantScore = 0,
+            MysticTrial = null,
+        };
 
         var rows = HeadToHead.Build(home, opp);
 
@@ -57,27 +85,75 @@ public class KvkServiceTests
     [Fact]
     public void Head_to_head_orders_the_six_rows_as_specified()
     {
-        var k = new KingdomDto { ActivePlayers = 1, GovPower = 1, Kills = 1, TroopPower = 1, MigrantScore = 1, MysticTrial = 1 };
-        Assert.Equal(["active_players", "gov_power", "kills", "troop_power", "migrant_score", "mystic_trial"],
-            HeadToHead.Build(k, k).Select(r => r.Key));
+        var k = new KingdomDto
+        {
+            ActivePlayers = 1,
+            GovPower = 1,
+            Kills = 1,
+            TroopPower = 1,
+            MigrantScore = 1,
+            MysticTrial = 1,
+        };
+        Assert.Equal(
+            ["active_players", "gov_power", "kills", "troop_power", "migrant_score", "mystic_trial"],
+            HeadToHead.Build(k, k).Select(r => r.Key)
+        );
     }
 
     [Fact]
     public void Prep_days_map_status_outcome_numeral_and_utc_times()
     {
-        var days = PrepDays.Build(
-        [
-            new KvkDayScoreDto { Day = 1, Name = "I", Status = "Ended", KingdomScore = 30, OpponentScore = 10, BeginTs = 1793577600, EndTs = 1793664000 },
-            new KvkDayScoreDto { Day = 2, Name = "II", Status = "Ended", KingdomScore = 10, OpponentScore = 30 },
-            new KvkDayScoreDto { Day = 3, Name = "III", Status = "In Progress", KingdomScore = 5, OpponentScore = 5 },
-            new KvkDayScoreDto { Day = 4, Name = "IV", Status = "Upcoming" },
-            new KvkDayScoreDto { Day = 5, Name = null, Status = null },
+        var days = PrepDays.Build([
+            new KvkDayScoreDto
+            {
+                Day = 1,
+                Name = "I",
+                Status = "Ended",
+                KingdomScore = 30,
+                OpponentScore = 10,
+                BeginTs = 1793577600,
+                EndTs = 1793664000,
+            },
+            new KvkDayScoreDto
+            {
+                Day = 2,
+                Name = "II",
+                Status = "Ended",
+                KingdomScore = 10,
+                OpponentScore = 30,
+            },
+            new KvkDayScoreDto
+            {
+                Day = 3,
+                Name = "III",
+                Status = "In Progress",
+                KingdomScore = 5,
+                OpponentScore = 5,
+            },
+            new KvkDayScoreDto
+            {
+                Day = 4,
+                Name = "IV",
+                Status = "Upcoming",
+            },
+            new KvkDayScoreDto
+            {
+                Day = 5,
+                Name = null,
+                Status = null,
+            },
         ]);
 
         Assert.Equal(["I", "II", "III", "IV", "V"], days.Select(d => d.Numeral));
-        Assert.Equal([KvkDayStatus.Ended, KvkDayStatus.Ended, KvkDayStatus.InProgress, KvkDayStatus.Soon, KvkDayStatus.Soon], days.Select(d => d.Status));
+        Assert.Equal(
+            [KvkDayStatus.Ended, KvkDayStatus.Ended, KvkDayStatus.InProgress, KvkDayStatus.Soon, KvkDayStatus.Soon],
+            days.Select(d => d.Status)
+        );
         // Only an ended day has a result; the in-progress day keeps its live share but no win/loss/tie.
-        Assert.Equal([KvkDayOutcome.Win, KvkDayOutcome.Loss, KvkDayOutcome.None, KvkDayOutcome.None, KvkDayOutcome.None], days.Select(d => d.Outcome));
+        Assert.Equal(
+            [KvkDayOutcome.Win, KvkDayOutcome.Loss, KvkDayOutcome.None, KvkDayOutcome.None, KvkDayOutcome.None],
+            days.Select(d => d.Outcome)
+        );
         Assert.Equal(0.5, days[2].HomeShare!.Value, 6);
         Assert.Equal(0.75, days[0].HomeShare!.Value, 6);
         Assert.Null(days[3].HomeShare);
@@ -90,10 +166,22 @@ public class KvkServiceTests
     public async Task Service_maps_matchup_scores_and_flags_in_progress_day()
     {
         var fake = Fake();
-        fake.KvkScores.Returns(TestFixtures.Load<KvkScoresDto>("kvk_scores.json") with
-        {
-            Days = [new KvkDayScoreDto { Day = 1, Name = "I", Status = "In Progress", KingdomScore = 1, OpponentScore = 2 }],
-        });
+        fake.KvkScores.Returns(
+            TestFixtures.Load<KvkScoresDto>("kvk_scores.json") with
+            {
+                Days =
+                [
+                    new KvkDayScoreDto
+                    {
+                        Day = 1,
+                        Name = "I",
+                        Status = "In Progress",
+                        KingdomScore = 1,
+                        OpponentScore = 2,
+                    },
+                ],
+            }
+        );
         var svc = new KvkService(fake);
 
         var page = await svc.GetAsync(1241, default);
@@ -129,7 +217,12 @@ public class KvkServiceTests
     [Fact]
     public void Refresh_is_five_minutes_during_a_live_day_and_none_otherwise()
     {
-        var live = new KvkVm { Kid = 1, ScoresAvailable = true, Days = [new KvkDayVm(1, "I", KvkDayStatus.InProgress, 1, 1, 0.5, KvkDayOutcome.None, null, null)] };
+        var live = new KvkVm
+        {
+            Kid = 1,
+            ScoresAvailable = true,
+            Days = [new KvkDayVm(1, "I", KvkDayStatus.InProgress, 1, 1, 0.5, KvkDayOutcome.None, null, null)],
+        };
         Assert.Equal(300, KvkRefresh.Seconds(new PageResult<KvkVm>(MightPulseStatus.Ok, live, false, null, null)));
         Assert.Null(KvkRefresh.Seconds(new PageResult<KvkVm>(MightPulseStatus.Ok, new KvkVm { Kid = 1 }, false, null, null)));
         Assert.Equal(5, KvkRefresh.Seconds(new PageResult<KvkVm>(MightPulseStatus.Pending, null, false, null, null)));
@@ -169,7 +262,15 @@ public class KvkServiceTests
     public async Task Service_skips_scores_and_stats_for_a_bye()
     {
         var fake = Fake();
-        fake.Kvk.Returns(new KvkDto { Bye = true, Season = 23, Kingdom = new KvkPairDto { Kid = 1241 }, Opponent = null });
+        fake.Kvk.Returns(
+            new KvkDto
+            {
+                Bye = true,
+                Season = 23,
+                Kingdom = new KvkPairDto { Kid = 1241 },
+                Opponent = null,
+            }
+        );
         var svc = new KvkService(fake);
 
         var page = await svc.GetAsync(1241, default);
@@ -223,25 +324,39 @@ public class KvkServiceTests
     public async Task Events_service_maps_categories_and_iso_times()
     {
         var fake = new FakeMightPulseClient();
-        fake.Events.Returns(new KingdomEventsDto
-        {
-            Kid = 1241,
-            Date = "2026-11-12",
-            Count = 2,
-            Categories =
-            [
-                new EventCategoryDto
-                {
-                    Name = "Deals",
-                    Events =
-                    [
-                        new KingdomEventDto { Name = "A", When = "w", BeginTs = 1793000000, EndTs = 1793003600 },
-                        new KingdomEventDto { Name = "B", When = "13 Nov", BeginTs = null, EndTs = null },
-                    ],
-                },
-                new EventCategoryDto { Name = "Empty", Events = [] },
-            ],
-        });
+        fake.Events.Returns(
+            new KingdomEventsDto
+            {
+                Kid = 1241,
+                Date = "2026-11-12",
+                Count = 2,
+                Categories =
+                [
+                    new EventCategoryDto
+                    {
+                        Name = "Deals",
+                        Events =
+                        [
+                            new KingdomEventDto
+                            {
+                                Name = "A",
+                                When = "w",
+                                BeginTs = 1793000000,
+                                EndTs = 1793003600,
+                            },
+                            new KingdomEventDto
+                            {
+                                Name = "B",
+                                When = "13 Nov",
+                                BeginTs = null,
+                                EndTs = null,
+                            },
+                        ],
+                    },
+                    new EventCategoryDto { Name = "Empty", Events = [] },
+                ],
+            }
+        );
         var svc = new EventsService(fake);
 
         var page = await svc.GetAsync(1241, default);

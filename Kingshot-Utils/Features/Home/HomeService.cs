@@ -18,16 +18,20 @@ public sealed class HomeService(
     KvkService kvk,
     EventsService events,
     TimeProvider time,
-    ILogger<HomeService> logger)
+    ILogger<HomeService> logger
+)
 {
     public async Task<HomeVm> GetAsync(CancellationToken ct)
     {
         var site = await settings.GetAsync(ct);
-        if (site.HomeKingdomId is not (> 0 and var kid)) return HomeVm.NotConfigured;
+        if (site.HomeKingdomId is not (> 0 and var kid))
+            return HomeVm.NotConfigured;
 
         var tag = string.IsNullOrWhiteSpace(site.HomeAllianceTag) ? null : site.HomeAllianceTag.Trim();
 
-        var allianceTask = tag is null ? Task.FromResult<PageResult<AllianceSummaryVm>?>(null) : Nullable(Guard("alliance", async () => Map(await alliances.GetAsync(kid, tag, ct), Summarize)));
+        var allianceTask = tag is null
+            ? Task.FromResult<PageResult<AllianceSummaryVm>?>(null)
+            : Nullable(Guard("alliance", async () => Map(await alliances.GetAsync(kid, tag, ct), Summarize)));
         var kingdomTask = Guard("kingdom", async () => Map(await kingdoms.GetAsync(kid, ct), Summarize));
         var kvkTask = Guard("kvk", () => kvk.GetAsync(kid, ct));
         var now = time.GetUtcNow();
@@ -60,10 +64,17 @@ public sealed class HomeService(
     private static AllianceSummaryVm Summarize(AllianceDetailsVm a)
     {
         var kills = a.Roster.Where(m => m.Kills is not null).Select(m => m.Kills!.Value).ToList();
-        return new AllianceSummaryVm(a.Kid, a.Tag, a.Name, a.Power, a.PowerRank,
-            kills.Count == 0 ? null : kills.Sum(), a.MemberCount, a.ColourIndex);
+        return new AllianceSummaryVm(
+            a.Kid,
+            a.Tag,
+            a.Name,
+            a.Power,
+            a.PowerRank,
+            kills.Count == 0 ? null : kills.Sum(),
+            a.MemberCount,
+            a.ColourIndex
+        );
     }
 
-    private static KingdomSummaryVm Summarize(KingdomDetailsVm k) =>
-        new(k.Kid, k.Name, k.Power, k.PowerRank, k.PlayerCount, k.PowerGain7d);
+    private static KingdomSummaryVm Summarize(KingdomDetailsVm k) => new(k.Kid, k.Name, k.Power, k.PowerRank, k.PlayerCount, k.PowerGain7d);
 }

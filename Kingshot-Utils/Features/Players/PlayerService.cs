@@ -19,11 +19,13 @@ public sealed class PlayerService(IMightPulseClient client, IOptions<MightPulseO
 
     public async Task<PageResult<PlayerCompareVm>> CompareAsync(IReadOnlyList<string> ids, CancellationToken ct)
     {
-        if (ids.Count == 0) return PageResult.Invalid<PlayerCompareVm>();
+        if (ids.Count == 0)
+            return PageResult.Invalid<PlayerCompareVm>();
 
         var result = await client.GetPlayersAsync(ids, PlayerIncludes.Base | PlayerIncludes.Ranks, ct: ct);
         var page = PageResult.From(result, batch => MapCompare(ids, batch));
-        if (page.Model is null || result.Value is not { } value) return page;
+        if (page.Model is null || result.Value is not { } value)
+            return page;
 
         // The batch envelope carries no freshness of its own; each player does.
         var players = value.Players ?? [];
@@ -35,7 +37,8 @@ public sealed class PlayerService(IMightPulseClient client, IOptions<MightPulseO
 
     private PlayerProfileVm? MapProfile(string requestedId, PlayerDto dto)
     {
-        if (dto.Player is not { } p) return null;
+        if (dto.Player is not { } p)
+            return null;
 
         return new PlayerProfileVm
         {
@@ -53,7 +56,10 @@ public sealed class PlayerService(IMightPulseClient client, IOptions<MightPulseO
             Ranks = MapRanks(dto.Ranks),
             Heroes = (dto.Heroes ?? []).OrderBy(h => h.Position ?? int.MaxValue).Select(MapHero).ToList(),
             GovGear = dto.GovGear is { } g
-                ? new GovGearVm(g.Hidden == true, g.Hidden == true ? [] : (g.Items ?? []).Select(MapGovGearItem).OfType<GovGearItemVm>().ToList())
+                ? new GovGearVm(
+                    g.Hidden == true,
+                    g.Hidden == true ? [] : (g.Items ?? []).Select(MapGovGearItem).OfType<GovGearItemVm>().ToList()
+                )
                 : null,
         };
     }
@@ -63,45 +69,64 @@ public sealed class PlayerService(IMightPulseClient client, IOptions<MightPulseO
 
     private static IReadOnlyList<PlayerRankRowVm> MapRanks(PlayerRanksDto? r)
     {
-        if (r is null) return [];
+        if (r is null)
+            return [];
         if (r.Leaderboards is { Count: > 0 } boards)
         {
             return boards
-                .Select(b => new PlayerRankRowVm(LeaderboardCatalog.SlugForRankType(b.RankType), b.Name, b.Value, b.ValueLabel, b.KingdomRank))
+                .Select(b => new PlayerRankRowVm(
+                    LeaderboardCatalog.SlugForRankType(b.RankType),
+                    b.Name,
+                    b.Value,
+                    b.ValueLabel,
+                    b.KingdomRank
+                ))
                 .ToList();
         }
 
         // Older or partial responses: fall back to the fixed rank fields.
         return new[]
-            {
-                new PlayerRankRowVm("personal_power", null, r.Power, null, r.PowerRank),
-                new PlayerRankRowVm("kills", null, r.Kills, null, r.KillsRank),
-                new PlayerRankRowVm("town_center", null, r.TownCenterLevel, null, r.TownCenterRank),
-                new PlayerRankRowVm("migrant_score", null, r.MigrantScore, null, r.MigrantRank),
-                new PlayerRankRowVm("mystic_trial", null, r.MysticTrial, null, r.MysticRank),
-            }
+        {
+            new PlayerRankRowVm("personal_power", null, r.Power, null, r.PowerRank),
+            new PlayerRankRowVm("kills", null, r.Kills, null, r.KillsRank),
+            new PlayerRankRowVm("town_center", null, r.TownCenterLevel, null, r.TownCenterRank),
+            new PlayerRankRowVm("migrant_score", null, r.MigrantScore, null, r.MigrantRank),
+            new PlayerRankRowVm("mystic_trial", null, r.MysticTrial, null, r.MysticRank),
+        }
             .Where(row => row.Value is not null || row.KingdomRank is not null)
             .ToList();
     }
 
-    private HeroVm MapHero(HeroDto h) => new(
-        h.Name,
-        ApiAssetUrl.Resolve(h.Icon, _assetOrigin),
-        h.Level,
-        h.Stars,
-        (h.SkillLevels ?? []).Select(s => s.Level).ToList(),
-        h.ExclusiveGear is { } ex ? new ExclusiveGearVm(ex.Name, ex.Level ?? h.ExclusiveGearLevel) : null,
-        (h.Gear ?? []).OrderBy(g => g.Sid ?? int.MaxValue)
-            .Select(g => new HeroGearVm(g.Slot, g.Name, g.EnhancementLevel ?? g.GearLevel, g.RefineLevel, g.QualityLabel, g.Red == true))
-            .ToList());
+    private HeroVm MapHero(HeroDto h) =>
+        new(
+            h.Name,
+            ApiAssetUrl.Resolve(h.Icon, _assetOrigin),
+            h.Level,
+            h.Stars,
+            (h.SkillLevels ?? []).Select(s => s.Level).ToList(),
+            h.ExclusiveGear is { } ex ? new ExclusiveGearVm(ex.Name, ex.Level ?? h.ExclusiveGearLevel) : null,
+            (h.Gear ?? [])
+                .OrderBy(g => g.Sid ?? int.MaxValue)
+                .Select(g => new HeroGearVm(
+                    g.Slot,
+                    g.Name,
+                    g.EnhancementLevel ?? g.GearLevel,
+                    g.RefineLevel,
+                    g.QualityLabel,
+                    g.Red == true
+                ))
+                .ToList()
+        );
 
     /// <summary>Visible governor gear has not been recorded yet, so items are read field by field and skipped if unusable.</summary>
     private static GovGearItemVm? MapGovGearItem(JsonElement e)
     {
-        if (e.ValueKind != JsonValueKind.Object) return null;
+        if (e.ValueKind != JsonValueKind.Object)
+            return null;
         var name = Text(e, "name");
         var slot = Text(e, "slot");
-        if (name is null && slot is null) return null;
+        if (name is null && slot is null)
+            return null;
         return new GovGearItemVm(name, slot, Int(e, "level") ?? Int(e, "enhancement_level"), Text(e, "quality_label"));
     }
 
@@ -111,16 +136,29 @@ public sealed class PlayerService(IMightPulseClient client, IOptions<MightPulseO
         foreach (var p in batch.Players ?? [])
         {
             var id = (p.Player?.GovernorId ?? p.GovernorId)?.ToString(CultureInfo.InvariantCulture);
-            if (id is not null && p.Player is not null) byId.TryAdd(id, p);
+            if (id is not null && p.Player is not null)
+                byId.TryAdd(id, p);
         }
 
-        var rows = ids.Where(byId.ContainsKey).Select(id =>
-        {
-            var dto = byId[id];
-            var p = dto.Player!;
-            return new PlayerCompareRowVm(id, p.NickName, p.Kid, string.IsNullOrWhiteSpace(p.Alliance?.Abbr) ? null : p.Alliance.Abbr.Trim(),
-                p.Alliance?.Name, p.Power, p.Kills, p.TownCenterLevel, dto.Ranks?.PowerRank, dto.Ranks?.KillsRank);
-        }).ToList();
+        var rows = ids.Where(byId.ContainsKey)
+            .Select(id =>
+            {
+                var dto = byId[id];
+                var p = dto.Player!;
+                return new PlayerCompareRowVm(
+                    id,
+                    p.NickName,
+                    p.Kid,
+                    string.IsNullOrWhiteSpace(p.Alliance?.Abbr) ? null : p.Alliance.Abbr.Trim(),
+                    p.Alliance?.Name,
+                    p.Power,
+                    p.Kills,
+                    p.TownCenterLevel,
+                    dto.Ranks?.PowerRank,
+                    dto.Ranks?.KillsRank
+                );
+            })
+            .ToList();
 
         var pending = Ids(batch.Pending);
         var failed = Ids(batch.Failed).Except(pending).ToList();
@@ -132,7 +170,8 @@ public sealed class PlayerService(IMightPulseClient client, IOptions<MightPulseO
             pending.Where(ids.Contains).ToList(),
             failed.Where(ids.Contains).ToList(),
             Sum(rows.Select(r => r.Power)),
-            Sum(rows.Select(r => r.Kills)));
+            Sum(rows.Select(r => r.Kills))
+        );
     }
 
     private static long? Sum(IEnumerable<long?> values)
@@ -140,7 +179,8 @@ public sealed class PlayerService(IMightPulseClient client, IOptions<MightPulseO
         long? total = null;
         foreach (var v in values)
         {
-            if (v is { } x) total = (total ?? 0) + x;
+            if (v is { } x)
+                total = (total ?? 0) + x;
         }
 
         return total;
@@ -159,7 +199,8 @@ public sealed class PlayerService(IMightPulseClient client, IOptions<MightPulseO
                 JsonValueKind.Object => Text(e, "governor_id") ?? Text(e, "id"),
                 _ => null,
             };
-            if (!string.IsNullOrWhiteSpace(id) && !list.Contains(id)) list.Add(id.Trim());
+            if (!string.IsNullOrWhiteSpace(id) && !list.Contains(id))
+                list.Add(id.Trim());
         }
 
         return list;

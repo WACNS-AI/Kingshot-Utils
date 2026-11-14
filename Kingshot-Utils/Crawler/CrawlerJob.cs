@@ -12,8 +12,15 @@ namespace Kingshot_Utils.Crawler;
 public sealed record CrawlerKindStats(string Kind, long Total, long Due);
 
 public sealed record CrawlerStats(
-    IReadOnlyList<CrawlerKindStats> Kinds, int CallsToday, DateTimeOffset? LastTickUtc, int LastTickCalls, string? LastStop,
-    string? LastError, int? AllKingdomsNextPage, DateTimeOffset? AllKingdomsListedUtc);
+    IReadOnlyList<CrawlerKindStats> Kinds,
+    int CallsToday,
+    DateTimeOffset? LastTickUtc,
+    int LastTickCalls,
+    string? LastStop,
+    string? LastError,
+    int? AllKingdomsNextPage,
+    DateTimeOffset? AllKingdomsListedUtc
+);
 
 /// <summary>
 /// Walks kingdoms → alliances → players and keeps everything stored fresh, within a daily and per-minute call budget.
@@ -27,7 +34,8 @@ public sealed class CrawlerJob(
     ISiteSettingsService settings,
     IMySqlDb db,
     TimeProvider time,
-    ILogger<CrawlerJob>? logger = null) : BackgroundService
+    ILogger<CrawlerJob>? logger = null
+) : BackgroundService
 {
     public const int PlayerBatchSize = 50;
     public const int KingdomListPageSize = 100;
@@ -51,7 +59,8 @@ public sealed class CrawlerJob(
     /// <summary>Starts a tick now instead of waiting for the next one (the admin "Run now" button).</summary>
     public void RunNow()
     {
-        if (_wake.CurrentCount == 0) _wake.Release();
+        if (_wake.CurrentCount == 0)
+            _wake.Release();
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -70,8 +79,10 @@ public sealed class CrawlerJob(
 
             try
             {
-                await Task.WhenAny(Task.Delay(TimeSpan.FromSeconds(seconds), time, stoppingToken), _wake.WaitAsync(stoppingToken)).ConfigureAwait(false);
-                if (stoppingToken.IsCancellationRequested) break;
+                await Task.WhenAny(Task.Delay(TimeSpan.FromSeconds(seconds), time, stoppingToken), _wake.WaitAsync(stoppingToken))
+                    .ConfigureAwait(false);
+                if (stoppingToken.IsCancellationRequested)
+                    break;
                 await RunOnceAsync(time.GetUtcNow(), stoppingToken).ConfigureAwait(false);
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
@@ -89,11 +100,13 @@ public sealed class CrawlerJob(
     /// <summary>One tick. Returns the number of API calls made.</summary>
     internal async Task<int> RunOnceAsync(DateTimeOffset now, CancellationToken ct)
     {
+        using var activity = Diagnostics.Telemetry.StartRoot("CrawlerJob tick");
         await _tickGate.WaitAsync(ct).ConfigureAwait(false);
         try
         {
             var s = await settings.GetAsync(ct).ConfigureAwait(false);
-            if (!s.CrawlerEnabled) return 0;
+            if (!s.CrawlerEnabled)
+                return 0;
 
             var day = DateOnly.FromDateTime(now.UtcDateTime);
             var usedToday = await CallsOnAsync(day, ct).ConfigureAwait(false);
@@ -107,7 +120,8 @@ public sealed class CrawlerJob(
             if (budget > 0)
             {
                 await SeedAsync(tick, ct).ConfigureAwait(false);
-                if (s.CrawlerRefreshStored) await SweepStoredAsync(tick, ct).ConfigureAwait(false);
+                if (s.CrawlerRefreshStored)
+                    await SweepStoredAsync(tick, ct).ConfigureAwait(false);
                 await WorkAsync(tick, ct).ConfigureAwait(false);
             }
             else
@@ -115,7 +129,8 @@ public sealed class CrawlerJob(
                 LastStop = "budget";
             }
 
-            if (tick.Spent > 0) await AddCallsAsync(day, tick.Spent, ct).ConfigureAwait(false);
+            if (tick.Spent > 0)
+                await AddCallsAsync(day, tick.Spent, ct).ConfigureAwait(false);
             LastTickCalls = tick.Spent;
             LastStop ??= tick.Stop;
             return tick.Spent;
@@ -144,10 +159,15 @@ public sealed class CrawlerJob(
         switch (t.S.CrawlerScope)
         {
             case CrawlerScope.Home:
-                if (t.S.HomeKingdomId is { } home) await EnqueueAsync([new KingdomResource(home).Key], t.Now, ct).ConfigureAwait(false);
+                if (t.S.HomeKingdomId is { } home)
+                    await EnqueueAsync([new KingdomResource(home).Key], t.Now, ct).ConfigureAwait(false);
                 break;
             case CrawlerScope.List:
-                await EnqueueAsync(t.S.CrawlerKingdoms.Where(k => IdParsing.IsValidKingdomId(k)).Select(k => new KingdomResource(k).Key).ToList(), t.Now, ct)
+                await EnqueueAsync(
+                        t.S.CrawlerKingdoms.Where(k => IdParsing.IsValidKingdomId(k)).Select(k => new KingdomResource(k).Key).ToList(),
+                        t.Now,
+                        ct
+                    )
                     .ConfigureAwait(false);
                 break;
             case CrawlerScope.All:
@@ -160,14 +180,37 @@ public sealed class CrawlerJob(
     private async Task ListAllKingdomsAsync(Tick t, CancellationToken ct)
     {
         var listed = await StateAsync(StateAllListed, ct).ConfigureAwait(false);
-        if (listed is not null && DateTimeOffset.TryParse(listed, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var at) && t.Now - at < t.Interval) return;
-        if (!t.CanCall) return;
+        if (
+            listed is not null
+            && DateTimeOffset.TryParse(listed, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var at)
+            && t.Now - at < t.Interval
+        )
+            return;
+        if (!t.CanCall)
+            return;
 
-        var page = int.TryParse(await StateAsync(StateAllPage, ct).ConfigureAwait(false), NumberStyles.None, CultureInfo.InvariantCulture, out var p) ? p : 1;
+        var page = int.TryParse(
+            await StateAsync(StateAllPage, ct).ConfigureAwait(false),
+            NumberStyles.None,
+            CultureInfo.InvariantCulture,
+            out var p
+        )
+            ? p
+            : 1;
         var result = await CallAsync(t, new KingdomsPageResource(page, KingdomListPageSize), ct).ConfigureAwait(false);
-        if (result?.Status != MightPulseStatus.Ok || result.Value is not KingdomPage list) return;
+        if (result?.Status != MightPulseStatus.Ok || result.Value is not KingdomPage list)
+            return;
 
-        await EnqueueAsync((list.Kingdoms ?? []).Where(k => k.Kid is > 0 and <= int.MaxValue).Select(k => (int)k.Kid!.Value).Where(IdParsing.IsValidKingdomId).Select(k => new KingdomResource(k).Key).ToList(), t.Now, ct)
+        await EnqueueAsync(
+                (list.Kingdoms ?? [])
+                    .Where(k => k.Kid is > 0 and <= int.MaxValue)
+                    .Select(k => (int)k.Kid!.Value)
+                    .Where(IdParsing.IsValidKingdomId)
+                    .Select(k => new KingdomResource(k).Key)
+                    .ToList(),
+                t.Now,
+                ct
+            )
             .ConfigureAwait(false);
         if (list.Pages is not { } pages || page >= pages || (list.Kingdoms?.Count ?? 0) == 0)
         {
@@ -202,14 +245,19 @@ public sealed class CrawlerJob(
         while (t.CanCall)
         {
             var due = await db.QueryAsync<QueueRow>(
-                "SELECT resource_key AS ResourceKey, kind AS Kind, attempts AS Attempts FROM crawl_queue WHERE due_utc <= @now ORDER BY due_utc, resource_key LIMIT @take",
-                new { now = t.Now.UtcDateTime, take = Math.Min(2000, (t.Budget - t.Spent) * PlayerBatchSize) }, ct: ct).ConfigureAwait(false);
-            if (due.Count == 0) return;
+                    "SELECT resource_key AS ResourceKey, kind AS Kind, attempts AS Attempts FROM crawl_queue WHERE due_utc <= @now ORDER BY due_utc, resource_key LIMIT @take",
+                    new { now = t.Now.UtcDateTime, take = Math.Min(2000, (t.Budget - t.Spent) * PlayerBatchSize) },
+                    ct: ct
+                )
+                .ConfigureAwait(false);
+            if (due.Count == 0)
+                return;
 
             var players = new List<QueueRow>();
             foreach (var row in due)
             {
-                if (!t.CanCall) return;
+                if (!t.CanCall)
+                    return;
                 if (row.Kind == "player" && row.ResourceKey.StartsWith("player:governor:", StringComparison.Ordinal))
                 {
                     players.Add(row);
@@ -226,7 +274,8 @@ public sealed class CrawlerJob(
             }
 
             // Every row read was fetched (and rescheduled) or dropped, so the next read sees what is still due.
-            if (players.Count > 0 && t.CanCall) await PlayersAsync(t, players, ct).ConfigureAwait(false);
+            if (players.Count > 0 && t.CanCall)
+                await PlayersAsync(t, players, ct).ConfigureAwait(false);
         }
     }
 
@@ -234,14 +283,17 @@ public sealed class CrawlerJob(
     {
         if (!MightPulseResource.TryParse(row.ResourceKey, out var resource) || resource is null)
         {
-            await db.ExecuteAsync("DELETE FROM crawl_queue WHERE resource_key = @key", new { key = row.ResourceKey }, ct).ConfigureAwait(false);
+            await db.ExecuteAsync("DELETE FROM crawl_queue WHERE resource_key = @key", new { key = row.ResourceKey }, ct)
+                .ConfigureAwait(false);
             return;
         }
 
         var result = await CallAsync(t, resource, ct).ConfigureAwait(false);
-        if (result is null) return; // the tick stopped; the item stays due
+        if (result is null)
+            return; // the tick stopped; the item stays due
 
-        if (result.Status == MightPulseStatus.Ok) await DiscoverAsync(t, resource, result.Value, ct).ConfigureAwait(false);
+        if (result.Status == MightPulseStatus.Ok)
+            await DiscoverAsync(t, resource, result.Value, ct).ConfigureAwait(false);
         await RescheduleAsync(t, row.ResourceKey, row.Attempts, result.Status, result.ErrorCode, ct).ConfigureAwait(false);
     }
 
@@ -251,19 +303,34 @@ public sealed class CrawlerJob(
         var ids = rows.Select(r => r.ResourceKey["player:governor:".Length..]).ToList();
         var batch = new PlayersBatchResource(ids);
         var result = await CallAsync(t, batch, ct).ConfigureAwait(false);
-        if (result is null) return;
+        if (result is null)
+            return;
 
         var found = new HashSet<string>(StringComparer.Ordinal);
         if (result.Status == MightPulseStatus.Ok && result.Value is PlayersBatchDto dto)
         {
             foreach (var p in dto.Players ?? [])
             {
-                if ((p.GovernorId ?? p.Player?.GovernorId) is not { } gid) continue;
+                if ((p.GovernorId ?? p.Player?.GovernorId) is not { } gid)
+                    continue;
                 var id = gid.ToString(CultureInfo.InvariantCulture);
-                if (!ids.Contains(id)) continue;
+                if (!ids.Contains(id))
+                    continue;
                 found.Add(id);
-                await store.SaveAsync(new StoredCopy(new PlayerResource(id, PlayerIdType.GovernorId).Key,
-                    JsonSerializer.Serialize(p, MightPulseJson.Options), MightPulseStatus.Ok, t.Now, 0, null, null), ct).ConfigureAwait(false);
+                await store
+                    .SaveAsync(
+                        new StoredCopy(
+                            new PlayerResource(id, PlayerIdType.GovernorId).Key,
+                            JsonSerializer.Serialize(p, MightPulseJson.Options),
+                            MightPulseStatus.Ok,
+                            t.Now,
+                            0,
+                            null,
+                            null
+                        ),
+                        ct
+                    )
+                    .ConfigureAwait(false);
             }
 
             await store.DeleteAsync(batch.Key, ct).ConfigureAwait(false); // the per-player copies are what pages read
@@ -272,7 +339,10 @@ public sealed class CrawlerJob(
         foreach (var row in rows)
         {
             var id = row.ResourceKey["player:governor:".Length..];
-            var status = found.Contains(id) ? MightPulseStatus.Ok : result.Status == MightPulseStatus.Ok ? MightPulseStatus.Pending : result.Status;
+            var status =
+                found.Contains(id) ? MightPulseStatus.Ok
+                : result.Status == MightPulseStatus.Ok ? MightPulseStatus.Pending
+                : result.Status;
             await RescheduleAsync(t, row.ResourceKey, row.Attempts, status, result.ErrorCode, ct).ConfigureAwait(false);
         }
     }
@@ -280,7 +350,8 @@ public sealed class CrawlerJob(
     /// <summary>One API call through the refresher, or null when the tick must stop (no key, breaker open, quota, budget).</summary>
     private async Task<MightPulseResult<object>?> CallAsync(Tick t, MightPulseResource resource, CancellationToken ct)
     {
-        if (!t.CanCall) return null;
+        if (!t.CanCall)
+            return null;
         using var source = ApiCallSource.Use(ApiCallSource.Crawler);
         var result = await refresher.RefreshAsync(resource, CallPriority.Background, null, ct).ConfigureAwait(false);
         if (result.ErrorCode is { } code && NoCallErrors.Contains(code))
@@ -306,28 +377,45 @@ public sealed class CrawlerJob(
         {
             case (KingdomResource k, KingdomDetailDto kd):
                 var board = kd.Boards?.FirstOrDefault(b => b.Key == AllianceBoard);
-                if (board is null) await EnqueueAsync([new RanksResource(k.Kid, AllianceBoard).Key], t.Now, ct).ConfigureAwait(false);
-                else await EnqueueAlliancesAsync(t, k.Kid, board, ct).ConfigureAwait(false);
+                if (board is null)
+                    await EnqueueAsync([new RanksResource(k.Kid, AllianceBoard).Key], t.Now, ct).ConfigureAwait(false);
+                else
+                    await EnqueueAlliancesAsync(t, k.Kid, board, ct).ConfigureAwait(false);
                 // The kingdom answer normally carries its top-players board already; only fetch it separately when missing.
                 if (t.S.CrawlerTopPlayers && kd.Boards?.Any(b => b.Key == PlayerBoard) != true)
                     await EnqueueAsync([new RanksResource(k.Kid, PlayerBoard).Key], t.Now, ct).ConfigureAwait(false);
                 break;
             case (RanksResource { Board: AllianceBoard } r, RanksDto rd):
-                if ((rd.Boards?.FirstOrDefault() ?? rd.Board) is { } b) await EnqueueAlliancesAsync(t, r.Kid, b, ct).ConfigureAwait(false);
+                if ((rd.Boards?.FirstOrDefault() ?? rd.Board) is { } b)
+                    await EnqueueAlliancesAsync(t, r.Kid, b, ct).ConfigureAwait(false);
                 break;
             case (AllianceResource, AllianceDto a) when t.S.CrawlerPlayerDetails:
-                await EnqueueAsync((a.Members ?? []).Where(m => m.GovernorId is not null)
-                    .Select(m => m.GovernorId!.Value.ToString(CultureInfo.InvariantCulture))
-                    .Where(id => IdParsing.TryParseGovernorId(id, out _))
-                    .Select(id => new PlayerResource(id, PlayerIdType.GovernorId).Key).ToList(), t.Now, ct).ConfigureAwait(false);
+                await EnqueueAsync(
+                        (a.Members ?? [])
+                            .Where(m => m.GovernorId is not null)
+                            .Select(m => m.GovernorId!.Value.ToString(CultureInfo.InvariantCulture))
+                            .Where(id => IdParsing.TryParseGovernorId(id, out _))
+                            .Select(id => new PlayerResource(id, PlayerIdType.GovernorId).Key)
+                            .ToList(),
+                        t.Now,
+                        ct
+                    )
+                    .ConfigureAwait(false);
                 break;
         }
     }
 
     private Task EnqueueAlliancesAsync(Tick t, int kid, RankBoardDto board, CancellationToken ct) =>
-        EnqueueAsync((board.Rows ?? []).OrderBy(r => r.Rank).Take(Math.Clamp(t.S.CrawlerAlliancesPerKingdom, 0, 100))
-            .Select(r => IdParsing.TryParseAllianceTag(r.Abbr, out var tag) ? new AllianceResource((int?)r.Kid ?? kid, tag).Key : null)
-            .OfType<string>().ToList(), t.Now, ct);
+        EnqueueAsync(
+            (board.Rows ?? [])
+                .OrderBy(r => r.Rank)
+                .Take(Math.Clamp(t.S.CrawlerAlliancesPerKingdom, 0, 100))
+                .Select(r => IdParsing.TryParseAllianceTag(r.Abbr, out var tag) ? new AllianceResource((int?)r.Kid ?? kid, tag).Key : null)
+                .OfType<string>()
+                .ToList(),
+            t.Now,
+            ct
+        );
 
     private async Task RescheduleAsync(Tick t, string key, int attempts, MightPulseStatus status, string? error, CancellationToken ct)
     {
@@ -337,11 +425,25 @@ public sealed class CrawlerJob(
             MightPulseStatus.Ok => (t.Now + t.Interval, 0, "ok"),
             MightPulseStatus.NotFound => (t.Now + t.Interval, 0, "notfound"),
             MightPulseStatus.Pending => (t.Now + retry, attempts + 1, "pending"),
-            _ => (t.Now + Min(t.Interval, retry * Math.Pow(2, Math.Min(attempts, 16))), attempts + 1, (error ?? status.ToString()).ToLowerInvariant()),
+            _ => (
+                t.Now + Min(t.Interval, retry * Math.Pow(2, Math.Min(attempts, 16))),
+                attempts + 1,
+                (error ?? status.ToString()).ToLowerInvariant()
+            ),
         };
         await db.ExecuteAsync(
-            "UPDATE crawl_queue SET due_utc = @due, attempts = @tries, last_attempt_utc = @now, last_outcome = @outcome WHERE resource_key = @key",
-            new { due = due.UtcDateTime, tries, now = t.Now.UtcDateTime, outcome = outcome.Length > 30 ? outcome[..30] : outcome, key }, ct).ConfigureAwait(false);
+                "UPDATE crawl_queue SET due_utc = @due, attempts = @tries, last_attempt_utc = @now, last_outcome = @outcome WHERE resource_key = @key",
+                new
+                {
+                    due = due.UtcDateTime,
+                    tries,
+                    now = t.Now.UtcDateTime,
+                    outcome = outcome.Length > 30 ? outcome[..30] : outcome,
+                    key,
+                },
+                ct
+            )
+            .ConfigureAwait(false);
     }
 
     private static TimeSpan Min(TimeSpan a, TimeSpan b) => a < b ? a : b;
@@ -363,12 +465,17 @@ public sealed class CrawlerJob(
             }
 
             args.Add("now", now.UtcDateTime);
-            await db.ExecuteAsync("INSERT IGNORE INTO crawl_queue (resource_key, kind, due_utc, discovered_utc) VALUES " + string.Join(',', values), args, ct)
+            await db.ExecuteAsync(
+                    "INSERT IGNORE INTO crawl_queue (resource_key, kind, due_utc, discovered_utc) VALUES " + string.Join(',', values),
+                    args,
+                    ct
+                )
                 .ConfigureAwait(false);
         }
     }
 
-    public Task ClearQueueAsync(CancellationToken ct = default) => db.ExecuteAsync("DELETE FROM crawl_queue; DELETE FROM crawl_state", null, ct);
+    public Task ClearQueueAsync(CancellationToken ct = default) =>
+        db.ExecuteAsync("DELETE FROM crawl_queue; DELETE FROM crawl_state", null, ct);
 
     /// <summary>Makes everything queued due now and forgets when the kingdom list was last read.</summary>
     public async Task ReseedAsync(DateTimeOffset now, CancellationToken ct = default)
@@ -377,31 +484,61 @@ public sealed class CrawlerJob(
     }
 
     private Task<int> CallsOnAsync(DateOnly day, CancellationToken ct) =>
-        db.ExecuteScalarAsync<int>("SELECT COALESCE((SELECT calls FROM crawl_calls WHERE day = @day), 0)", new { day = day.ToDateTime(TimeOnly.MinValue) }, ct);
+        db.ExecuteScalarAsync<int>(
+            "SELECT COALESCE((SELECT calls FROM crawl_calls WHERE day = @day), 0)",
+            new { day = day.ToDateTime(TimeOnly.MinValue) },
+            ct
+        );
 
     private Task AddCallsAsync(DateOnly day, int calls, CancellationToken ct) =>
-        db.ExecuteAsync("INSERT INTO crawl_calls (day, calls) VALUES (@day, @calls) AS new ON DUPLICATE KEY UPDATE calls = crawl_calls.calls + new.calls",
-            new { day = day.ToDateTime(TimeOnly.MinValue), calls }, ct);
+        db.ExecuteAsync(
+            "INSERT INTO crawl_calls (day, calls) VALUES (@day, @calls) AS new ON DUPLICATE KEY UPDATE calls = crawl_calls.calls + new.calls",
+            new { day = day.ToDateTime(TimeOnly.MinValue), calls },
+            ct
+        );
 
     private Task<string?> StateAsync(string name, CancellationToken ct) =>
         db.QuerySingleOrDefaultAsync<string>("SELECT value FROM crawl_state WHERE name = @name", new { name }, ct: ct);
 
     private Task SetStateAsync(string name, string value, DateTimeOffset now, CancellationToken ct) =>
-        db.ExecuteAsync("INSERT INTO crawl_state (name, value, updated_utc) VALUES (@name, @value, @now) AS new " +
-                        "ON DUPLICATE KEY UPDATE value = new.value, updated_utc = new.updated_utc", new { name, value, now = now.UtcDateTime }, ct);
+        db.ExecuteAsync(
+            "INSERT INTO crawl_state (name, value, updated_utc) VALUES (@name, @value, @now) AS new "
+                + "ON DUPLICATE KEY UPDATE value = new.value, updated_utc = new.updated_utc",
+            new
+            {
+                name,
+                value,
+                now = now.UtcDateTime,
+            },
+            ct
+        );
 
     public async Task<CrawlerStats> StatsAsync(CancellationToken ct = default)
     {
         var now = time.GetUtcNow();
         var kinds = await db.QueryAsync<KindRow>(
             "SELECT kind AS Kind, COUNT(*) AS Total, COALESCE(SUM(due_utc <= @now), 0) AS Due FROM crawl_queue GROUP BY kind ORDER BY COUNT(*) DESC",
-            new { now = now.UtcDateTime }, ct: ct);
-        var page = int.TryParse(await StateAsync(StateAllPage, ct), NumberStyles.None, CultureInfo.InvariantCulture, out var p) ? p : (int?)null;
-        var listed = await StateAsync(StateAllListed, ct) is { } l && DateTimeOffset.TryParse(l, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var at)
-            ? at
-            : (DateTimeOffset?)null;
-        return new CrawlerStats(kinds.Select(k => new CrawlerKindStats(k.Kind, k.Total, (long)k.Due)).ToList(),
-            await CallsOnAsync(DateOnly.FromDateTime(now.UtcDateTime), ct), LastTickUtc, LastTickCalls, LastStop, LastError, page, listed);
+            new { now = now.UtcDateTime },
+            ct: ct
+        );
+        var page = int.TryParse(await StateAsync(StateAllPage, ct), NumberStyles.None, CultureInfo.InvariantCulture, out var p)
+            ? p
+            : (int?)null;
+        var listed =
+            await StateAsync(StateAllListed, ct) is { } l
+            && DateTimeOffset.TryParse(l, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var at)
+                ? at
+                : (DateTimeOffset?)null;
+        return new CrawlerStats(
+            kinds.Select(k => new CrawlerKindStats(k.Kind, k.Total, (long)k.Due)).ToList(),
+            await CallsOnAsync(DateOnly.FromDateTime(now.UtcDateTime), ct),
+            LastTickUtc,
+            LastTickCalls,
+            LastStop,
+            LastError,
+            page,
+            listed
+        );
     }
 
     private sealed class KindRow

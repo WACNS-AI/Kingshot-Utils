@@ -20,24 +20,31 @@ public sealed class SettingsForm
     public int? HomeDataRefreshMinutes { get; set; }
     public int? RefreshLogRetentionDays { get; set; }
 
-    public static SettingsForm From(SiteSettings s) => new()
-    {
-        HomeKingdomId = s.HomeKingdomId,
-        HomeAllianceTag = s.HomeAllianceTag,
-        SiteName = s.SiteName,
-        Banner = s.Banner,
-        EnabledCultures = string.Join(", ", s.EnabledCultures),
-        DefaultCulture = s.DefaultCulture,
-        InteractiveDailyReserve = s.InteractiveDailyReserve,
-        PerIpPermitsPerMinute = s.PerIpPermitsPerMinute,
-        AutoRefreshAgeHours = s.AutoRefreshAgeHours,
-        HomeScoresRefreshMinutes = s.HomeScoresRefreshMinutes,
-        HomeDataRefreshMinutes = s.HomeDataRefreshMinutes,
-        RefreshLogRetentionDays = s.RefreshLogRetentionDays,
-    };
+    public static SettingsForm From(SiteSettings s) =>
+        new()
+        {
+            HomeKingdomId = s.HomeKingdomId,
+            HomeAllianceTag = s.HomeAllianceTag,
+            SiteName = s.SiteName,
+            Banner = s.Banner,
+            EnabledCultures = string.Join(", ", s.EnabledCultures),
+            DefaultCulture = s.DefaultCulture,
+            InteractiveDailyReserve = s.InteractiveDailyReserve,
+            PerIpPermitsPerMinute = s.PerIpPermitsPerMinute,
+            AutoRefreshAgeHours = s.AutoRefreshAgeHours,
+            HomeScoresRefreshMinutes = s.HomeScoresRefreshMinutes,
+            HomeDataRefreshMinutes = s.HomeDataRefreshMinutes,
+            RefreshLogRetentionDays = s.RefreshLogRetentionDays,
+        };
 }
 
-public enum AdminTab { Settings, Controls, Status, Password }
+public enum AdminTab
+{
+    Settings,
+    Controls,
+    Status,
+    Password,
+}
 
 /// <param name="Errors">Codes that map to <c>Admin.Error.{code}</c> resources.</param>
 /// <param name="Done">Whitelisted code of the action that just succeeded (<c>Admin.Done.{code}</c>).</param>
@@ -49,4 +56,5 @@ public sealed record AdminPageModel(
     AdminStatus Status,
     IReadOnlyList<string> Errors,
     string? Done,
-    MightPulseStatus? Connection);
+    MightPulseStatus? Connection
+);

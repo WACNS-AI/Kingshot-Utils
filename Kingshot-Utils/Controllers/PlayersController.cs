@@ -11,7 +11,8 @@ namespace Kingshot_Utils.Controllers;
 
 [Route("players")]
 [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
-public sealed class PlayersController(PlayerService players, IAccessService access, SearchIndex search, ISiteSettingsService settings) : Controller
+public sealed class PlayersController(PlayerService players, IAccessService access, SearchIndex search, ISiteSettingsService settings)
+    : Controller
 {
     [HttpGet(""), RequireFeature("player.lookup")]
     public IActionResult Index() => View(new PlayersIndexVm());
@@ -20,10 +21,12 @@ public sealed class PlayersController(PlayerService players, IAccessService acce
     [HttpGet("lookup"), RequireFeature("player.lookup")]
     public async Task<IActionResult> Lookup(string? id, CancellationToken ct)
     {
-        if (IdParsing.TryParseGovernorId(id, out var governorId)) return RedirectToAction(nameof(Profile), new { id = governorId });
+        if (IdParsing.TryParseGovernorId(id, out var governorId))
+            return RedirectToAction(nameof(Profile), new { id = governorId });
         var text = id?.Trim() ?? "";
         var min = (await settings.GetAsync(ct)).SearchMinChars;
-        if (text.Any(char.IsLetter) && text.Length >= min) return RedirectToAction(nameof(Search), new { q = text });
+        if (text.Any(char.IsLetter) && text.Length >= min)
+            return RedirectToAction(nameof(Search), new { q = text });
         return View(nameof(Index), new PlayersIndexVm { LookupInput = id, LookupInvalid = true });
     }
 
@@ -32,7 +35,8 @@ public sealed class PlayersController(PlayerService players, IAccessService acce
     {
         var s = await settings.GetAsync(ct);
         var text = (q ?? "").Trim();
-        if (text.Length > 100) text = text[..100];
+        if (text.Length > 100)
+            text = text[..100];
         var tooShort = text.Length < s.SearchMinChars;
         IReadOnlyList<PlayerHit> hits = tooShort ? [] : await search.SearchPlayersAsync(text, s.SearchMaxResults, ct);
         return View(new PlayerSearchVm(text, hits, tooShort, s.SearchMinChars, s.SearchMaxResults));
@@ -75,16 +79,20 @@ public sealed class PlayersController(PlayerService players, IAccessService acce
         var heroes = await access.GateAsync("player.heroes-gear", ct);
         if (page.Model is { } model)
         {
-            if (location is not FeatureGate.Allowed) model = model with { X = null, Y = null };
-            if (heroes is not FeatureGate.Allowed) model = model with { Heroes = [], GovGear = null };
+            if (location is not FeatureGate.Allowed)
+                model = model with { X = null, Y = null };
+            if (heroes is not FeatureGate.Allowed)
+                model = model with { Heroes = [], GovGear = null };
             page = page with { Model = model };
         }
 
-        return View(new PlayerProfilePageVm(governorId, page)
-        {
-            LocationGate = location is FeatureGate.Allowed ? null : location,
-            HeroesGate = heroes is FeatureGate.Allowed ? null : heroes,
-            FullImageAllowed = await access.CanAsync("player.full-image", ct),
-        });
+        return View(
+            new PlayerProfilePageVm(governorId, page)
+            {
+                LocationGate = location is FeatureGate.Allowed ? null : location,
+                HeroesGate = heroes is FeatureGate.Allowed ? null : heroes,
+                FullImageAllowed = await access.CanAsync("player.full-image", ct),
+            }
+        );
     }
 }

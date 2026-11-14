@@ -1,5 +1,5 @@
-using Kingshot_Utils.MightPulse.Storage;
 using Kingshot_Utils.Access;
+using Kingshot_Utils.MightPulse.Storage;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -20,23 +20,28 @@ public sealed class RefreshController(RefreshService refresh) : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Refresh([FromForm] string? resourceKey, [FromForm] string? returnUrl, CancellationToken ct)
     {
-        if (!MightPulseResource.TryParse(resourceKey, out var resource) || resource is null) return BadRequest();
+        if (!MightPulseResource.TryParse(resourceKey, out var resource) || resource is null)
+            return BadRequest();
 
         var back = string.IsNullOrEmpty(returnUrl) ? "/" : returnUrl;
-        if (!Url.IsLocalUrl(back)) return BadRequest();
+        if (!Url.IsLocalUrl(back))
+            return BadRequest();
 
         var result = await refresh.RefreshWithOutcomeAsync(resource, ct);
         Response.Headers.Location = WithFlag(back, Flag(result));
         return StatusCode(StatusCodes.Status303SeeOther);
     }
 
-    public static string Flag(RefreshResult r) => r.Outcome is RefreshService.ApiPending or RefreshService.NotFound ? r.Outcome : r.Decision.Allowed ? "1" : r.Decision.Reason switch
-    {
-        RefreshBlock.TooSoon => "wait",
-        RefreshBlock.HourlyCapReached => "cap",
-        RefreshBlock.NoApiKeyAvailable => "nokey",
-        _ => "denied",
-    };
+    public static string Flag(RefreshResult r) =>
+        r.Outcome is RefreshService.ApiPending or RefreshService.NotFound ? r.Outcome
+        : r.Decision.Allowed ? "1"
+        : r.Decision.Reason switch
+        {
+            RefreshBlock.TooSoon => "wait",
+            RefreshBlock.HourlyCapReached => "cap",
+            RefreshBlock.NoApiKeyAvailable => "nokey",
+            _ => "denied",
+        };
 
     /// <summary>Adds <c>refreshed=flag</c> to a local URL, replacing an earlier one and keeping any fragment.</summary>
     private static string WithFlag(string url, string flag)

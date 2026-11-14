@@ -15,7 +15,9 @@ public class MySqlDbTests
         var db = f.Services.GetRequiredService<IMySqlDb>();
         const string value = "<KING> ملك 👑 A&B";
 
-        await db.ExecuteAsync("CREATE TABLE tmp_roundtrip (id INT PRIMARY KEY, name VARCHAR(100) NOT NULL) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci");
+        await db.ExecuteAsync(
+            "CREATE TABLE tmp_roundtrip (id INT PRIMARY KEY, name VARCHAR(100) NOT NULL) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        );
         await db.ExecuteAsync("INSERT INTO tmp_roundtrip (id, name) VALUES (1, @name)", new { name = value });
 
         var read = await db.QuerySingleOrDefaultAsync<string>("SELECT name FROM tmp_roundtrip WHERE id = 1");
@@ -29,16 +31,18 @@ public class MySqlDbTests
         var db = new MySqlDb(f.Services.GetRequiredService<DbOptions>(), ex => ex is FakeTransientException);
         var attempts = 0;
 
-        await db.InTransactionAsync((_, _) =>
-        {
-            attempts++;
-            if (attempts == 1)
+        await db.InTransactionAsync(
+            (_, _) =>
             {
-                throw new FakeTransientException();
-            }
+                attempts++;
+                if (attempts == 1)
+                {
+                    throw new FakeTransientException();
+                }
 
-            return Task.CompletedTask;
-        });
+                return Task.CompletedTask;
+            }
+        );
 
         Assert.Equal(2, attempts);
     }
@@ -50,11 +54,15 @@ public class MySqlDbTests
         var db = new MySqlDb(f.Services.GetRequiredService<DbOptions>(), ex => ex is FakeTransientException);
         var attempts = 0;
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => db.InTransactionAsync((_, _) =>
-        {
-            attempts++;
-            throw new InvalidOperationException("boom");
-        }));
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            db.InTransactionAsync(
+                (_, _) =>
+                {
+                    attempts++;
+                    throw new InvalidOperationException("boom");
+                }
+            )
+        );
 
         Assert.Equal(1, attempts);
     }

@@ -14,13 +14,13 @@ public class KvkEventsPagesTests
     private static SiteFactory FactoryWith(FakeMightPulseClient fake) =>
         new SiteFactory().ConfigureTestServices(s => s.AddSingleton<IMightPulseClient>(fake));
 
-    private static HttpClient Client(SiteFactory f) =>
-        f.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+    private static HttpClient Client(SiteFactory f) => f.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
     private static async Task<(HttpStatusCode Status, string Html)> GetAsync(SiteFactory f, string url, string? culture = null)
     {
         using var req = new HttpRequestMessage(HttpMethod.Get, url);
-        if (culture is not null) req.Headers.Add("Cookie", $".AspNetCore.Culture=c%3D{culture}%7Cuic%3D{culture}");
+        if (culture is not null)
+            req.Headers.Add("Cookie", $".AspNetCore.Culture=c%3D{culture}%7Cuic%3D{culture}");
         var res = await Client(f).SendAsync(req);
         return (res.StatusCode, await res.Content.ReadAsStringAsync());
     }
@@ -29,12 +29,25 @@ public class KvkEventsPagesTests
     {
         var fake = new FakeMightPulseClient();
         fake.Kvk.Returns(TestFixtures.Load<KvkDto>("kvk.json"));
-        if (scores) fake.KvkScores.Returns(TestFixtures.Load<KvkScoresDto>("kvk_scores.json"));
-        else fake.KvkScores.Returns(MightPulseStatus.NotFound);
-        fake.Kingdom.Returns(new KingdomDetailDto
-        {
-            Kingdom = new KingdomDto { Kid = 1241, ActivePlayers = 10, GovPower = 4_000_000, Kills = 900, TroopPower = 300, MigrantScore = 5, MysticTrial = 7 },
-        });
+        if (scores)
+            fake.KvkScores.Returns(TestFixtures.Load<KvkScoresDto>("kvk_scores.json"));
+        else
+            fake.KvkScores.Returns(MightPulseStatus.NotFound);
+        fake.Kingdom.Returns(
+            new KingdomDetailDto
+            {
+                Kingdom = new KingdomDto
+                {
+                    Kid = 1241,
+                    ActivePlayers = 10,
+                    GovPower = 4_000_000,
+                    Kills = 900,
+                    TroopPower = 300,
+                    MigrantScore = 5,
+                    MysticTrial = 7,
+                },
+            }
+        );
         return fake;
     }
 
@@ -124,35 +137,70 @@ public class KvkEventsPagesTests
     public async Task In_progress_day_adds_5_minute_refresh_and_leads_with_the_score_block()
     {
         var fake = KvkFake();
-        fake.KvkScores.Returns(TestFixtures.Load<KvkScoresDto>("kvk_scores.json") with
-        {
-            Days =
-            [
-                new KvkDayScoreDto { Day = 1, Name = "I", Status = "Ended", KingdomScore = 1, OpponentScore = 2 },
-                new KvkDayScoreDto { Day = 2, Name = "II", Status = "In Progress", KingdomScore = 3, OpponentScore = 2 },
-            ],
-        });
+        fake.KvkScores.Returns(
+            TestFixtures.Load<KvkScoresDto>("kvk_scores.json") with
+            {
+                Days =
+                [
+                    new KvkDayScoreDto
+                    {
+                        Day = 1,
+                        Name = "I",
+                        Status = "Ended",
+                        KingdomScore = 1,
+                        OpponentScore = 2,
+                    },
+                    new KvkDayScoreDto
+                    {
+                        Day = 2,
+                        Name = "II",
+                        Status = "In Progress",
+                        KingdomScore = 3,
+                        OpponentScore = 2,
+                    },
+                ],
+            }
+        );
         using var f = FactoryWith(fake);
 
         var (_, html) = await GetAsync(f, "/kvk/1241");
 
         Assert.Contains("<meta name=\"retry-after\" content=\"300\"", html);
         Assert.Contains("In progress", html);
-        Assert.True(html.IndexOf("data-block=\"scores\"", StringComparison.Ordinal) < html.IndexOf("data-block=\"head-to-head\"", StringComparison.Ordinal));
+        Assert.True(
+            html.IndexOf("data-block=\"scores\"", StringComparison.Ordinal)
+                < html.IndexOf("data-block=\"head-to-head\"", StringComparison.Ordinal)
+        );
     }
 
     [Fact]
     public async Task In_progress_day_is_not_tinted_or_labelled_won_or_lost()
     {
         var fake = KvkFake();
-        fake.KvkScores.Returns(TestFixtures.Load<KvkScoresDto>("kvk_scores.json") with
-        {
-            Days =
-            [
-                new KvkDayScoreDto { Day = 1, Name = "I", Status = "Ended", KingdomScore = 1, OpponentScore = 2 },
-                new KvkDayScoreDto { Day = 2, Name = "II", Status = "In Progress", KingdomScore = 3, OpponentScore = 2 },
-            ],
-        });
+        fake.KvkScores.Returns(
+            TestFixtures.Load<KvkScoresDto>("kvk_scores.json") with
+            {
+                Days =
+                [
+                    new KvkDayScoreDto
+                    {
+                        Day = 1,
+                        Name = "I",
+                        Status = "Ended",
+                        KingdomScore = 1,
+                        OpponentScore = 2,
+                    },
+                    new KvkDayScoreDto
+                    {
+                        Day = 2,
+                        Name = "II",
+                        Status = "In Progress",
+                        KingdomScore = 3,
+                        OpponentScore = 2,
+                    },
+                ],
+            }
+        );
         using var f = FactoryWith(fake);
 
         var (_, html) = await GetAsync(f, "/kvk/1241");
@@ -192,11 +240,28 @@ public class KvkEventsPagesTests
     public async Task Event_times_render_as_utc_iso_time_elements()
     {
         var fake = new FakeMightPulseClient();
-        fake.Events.Returns(new KingdomEventsDto
-        {
-            Kid = 1241,
-            Categories = [new EventCategoryDto { Name = "Deals", Events = [new KingdomEventDto { Name = "Mystic Divination", BeginTs = 1793000000, EndTs = 1793086400 }] }],
-        });
+        fake.Events.Returns(
+            new KingdomEventsDto
+            {
+                Kid = 1241,
+                Categories =
+                [
+                    new EventCategoryDto
+                    {
+                        Name = "Deals",
+                        Events =
+                        [
+                            new KingdomEventDto
+                            {
+                                Name = "Mystic Divination",
+                                BeginTs = 1793000000,
+                                EndTs = 1793086400,
+                            },
+                        ],
+                    },
+                ],
+            }
+        );
         using var f = FactoryWith(fake);
 
         var (status, html) = await GetAsync(f, "/events/1241");

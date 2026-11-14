@@ -23,8 +23,7 @@ public class AdminKeysPageTests
     }
 
     private static SiteFactory Factory(FakeTester tester) =>
-        new SiteFactory().WithConfig("MightPulse:ApiKey", "")
-            .ConfigureTestServices(s => s.AddSingleton<IApiKeyTester>(tester));
+        new SiteFactory().WithConfig("MightPulse:ApiKey", "").ConfigureTestServices(s => s.AddSingleton<IApiKeyTester>(tester));
 
     private static Dictionary<string, string> AddForm(string label = "main", string key = Secret) =>
         new() { ["label"] = label, ["key"] = key };

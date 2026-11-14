@@ -1,9 +1,9 @@
 using System.Net;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.MightPulse;
-using Kingshot_Utils.MightPulse.Storage;
 using Kingshot_Utils.MightPulse.Dtos;
 using Kingshot_Utils.MightPulse.Keys;
+using Kingshot_Utils.MightPulse.Storage;
 using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.Infrastructure;
 using Microsoft.Extensions.Configuration;
@@ -19,8 +19,18 @@ public class ResilientMightPulseClientTests : IClassFixture<SiteFactory>
     {
         public SiteSettings Current { get; set; } = new();
         public Action? OnGet { get; set; }
-        public Task<SiteSettings> GetAsync(CancellationToken ct = default) { OnGet?.Invoke(); return Task.FromResult(Current); }
-        public Task SaveAsync(SiteSettings settings, CancellationToken ct = default) { Current = settings; return Task.CompletedTask; }
+
+        public Task<SiteSettings> GetAsync(CancellationToken ct = default)
+        {
+            OnGet?.Invoke();
+            return Task.FromResult(Current);
+        }
+
+        public Task SaveAsync(SiteSettings settings, CancellationToken ct = default)
+        {
+            Current = settings;
+            return Task.CompletedTask;
+        }
     }
 
     private readonly FakeTimeProvider _time = new(new DateTimeOffset(2026, 11, 12, 10, 0, 0, TimeSpan.Zero));
@@ -218,7 +228,15 @@ public class ResilientMightPulseClientTests : IClassFixture<SiteFactory>
             _time.Advance(TimeSpan.FromDays(1));
         }
 
-        Assert.Equal(6, _inner.Kingdom.Calls + _inner.Kingdoms.Calls + _inner.KvkScores.Calls + _inner.Events.Calls + _inner.Kvk.Calls + _inner.KvkMatchups.Calls);
+        Assert.Equal(
+            6,
+            _inner.Kingdom.Calls
+                + _inner.Kingdoms.Calls
+                + _inner.KvkScores.Calls
+                + _inner.Events.Calls
+                + _inner.Kvk.Calls
+                + _inner.KvkMatchups.Calls
+        );
         var keys = (await _stored.SearchAsync(null, 50)).Select(c => c.Key).Order().ToList();
         Assert.Equal(["events:1", "kingdom:1", "kingdoms:2:24", "kvk:1", "kvkmatchups", "kvkscores:1"], keys);
     }
@@ -236,18 +254,46 @@ public class ResilientMightPulseClientTests : IClassFixture<SiteFactory>
 
     private sealed class ThrowingDb : IMySqlDb
     {
-        public Task<int> ExecuteAsync(string sql, object? param = null, CancellationToken ct = default) => throw new InvalidOperationException("db down");
-        public Task<T?> ExecuteScalarAsync<T>(string sql, object? param = null, CancellationToken ct = default) => throw new InvalidOperationException("db down");
-        public Task<IReadOnlyList<T>> QueryAsync<T>(string sql, object? param = null, bool readOnly = false, CancellationToken ct = default) => throw new InvalidOperationException("db down");
-        public Task<T?> QuerySingleOrDefaultAsync<T>(string sql, object? param = null, bool readOnly = false, CancellationToken ct = default) => throw new InvalidOperationException("db down");
-        public Task InTransactionAsync(Func<MySqlConnector.MySqlConnection, MySqlConnector.MySqlTransaction, Task> work, CancellationToken ct = default) => throw new InvalidOperationException("db down");
-        public Task<MySqlConnector.MySqlConnection> OpenAsync(bool readOnly = false, CancellationToken ct = default) => throw new InvalidOperationException("db down");
+        public Task<int> ExecuteAsync(string sql, object? param = null, CancellationToken ct = default) =>
+            throw new InvalidOperationException("db down");
+
+        public Task<T?> ExecuteScalarAsync<T>(string sql, object? param = null, CancellationToken ct = default) =>
+            throw new InvalidOperationException("db down");
+
+        public Task<IReadOnlyList<T>> QueryAsync<T>(
+            string sql,
+            object? param = null,
+            bool readOnly = false,
+            CancellationToken ct = default
+        ) => throw new InvalidOperationException("db down");
+
+        public Task<T?> QuerySingleOrDefaultAsync<T>(
+            string sql,
+            object? param = null,
+            bool readOnly = false,
+            CancellationToken ct = default
+        ) => throw new InvalidOperationException("db down");
+
+        public Task InTransactionAsync(
+            Func<MySqlConnector.MySqlConnection, MySqlConnector.MySqlTransaction, Task> work,
+            CancellationToken ct = default
+        ) => throw new InvalidOperationException("db down");
+
+        public Task<MySqlConnector.MySqlConnection> OpenAsync(bool readOnly = false, CancellationToken ct = default) =>
+            throw new InvalidOperationException("db down");
     }
 
     [Fact]
     public async Task Database_failure_does_not_break_the_live_path()
     {
-        var client = new ResilientMightPulseClient(_factory, _pool, new MightPulseCache(_time), new StoredResourceStore(new ThrowingDb()), _settings, _time);
+        var client = new ResilientMightPulseClient(
+            _factory,
+            _pool,
+            new MightPulseCache(_time),
+            new StoredResourceStore(new ThrowingDb()),
+            _settings,
+            _time
+        );
         _inner.Player.Result = Ok();
         var a = await client.GetPlayerAsync("1");
         var b = await client.GetPlayerAsync("1"); // memory still serves it
@@ -257,7 +303,11 @@ public class ResilientMightPulseClientTests : IClassFixture<SiteFactory>
 
     private sealed class CancelOnLeaseFactory(IMightPulseClientFactory inner, CancellationTokenSource cts) : IMightPulseClientFactory
     {
-        public IMightPulseClient ForLease(ApiKeyLease lease, int? maxAgeSeconds) { cts.Cancel(); return inner.ForLease(lease, maxAgeSeconds); }
+        public IMightPulseClient ForLease(ApiKeyLease lease, int? maxAgeSeconds)
+        {
+            cts.Cancel();
+            return inner.ForLease(lease, maxAgeSeconds);
+        }
     }
 
     [Fact]
@@ -302,7 +352,8 @@ public class ResilientMightPulseClientTests : IClassFixture<SiteFactory>
         Assert.False((await _client.GetPlayerAsync("1")).IsStale);
 
         _inner.Player.Result = new(MightPulseStatus.Unavailable);
-        for (var i = 0; i < 5; i++) await _client.GetPlayerAsync("x" + i);
+        for (var i = 0; i < 5; i++)
+            await _client.GetPlayerAsync("x" + i);
         Assert.True(Brk.IsOpen); // circuit open
         Assert.True((await _client.GetPlayerAsync("1")).IsStale);
     }
@@ -403,9 +454,15 @@ public class ResilientMightPulseClientTests : IClassFixture<SiteFactory>
 
         MightPulseResource[] all =
         [
-            new AllianceResource(5, "AbC"), new KingdomResource(5), new RanksResource(5, "kills"),
-            new PlayersBatchResource(["1", "2"]), new KingdomsPageResource(1, 24), new KvkScoresResource(5),
-            new EventsResource(5), new KvkResource(5), new KvkMatchupsResource(),
+            new AllianceResource(5, "AbC"),
+            new KingdomResource(5),
+            new RanksResource(5, "kills"),
+            new PlayersBatchResource(["1", "2"]),
+            new KingdomsPageResource(1, 24),
+            new KvkScoresResource(5),
+            new EventsResource(5),
+            new KvkResource(5),
+            new KvkMatchupsResource(),
         ];
         foreach (var res in all)
         {
@@ -530,7 +587,8 @@ public class ResilientMightPulseClientTests : IClassFixture<SiteFactory>
     public async Task Open_breaker_skips_inner_call()
     {
         _inner.Player.Result = new(MightPulseStatus.Unavailable);
-        for (var i = 0; i < 5; i++) await _client.GetPlayerAsync("1");
+        for (var i = 0; i < 5; i++)
+            await _client.GetPlayerAsync("1");
         var sixth = await _client.GetPlayerAsync("1");
         Assert.Equal(5, _inner.Player.Calls);
         Assert.Equal(MightPulseStatus.Unavailable, sixth.Status);
@@ -540,7 +598,8 @@ public class ResilientMightPulseClientTests : IClassFixture<SiteFactory>
     public async Task Half_open_trial_success_closes_breaker()
     {
         _inner.Player.Result = new(MightPulseStatus.Unavailable);
-        for (var i = 0; i < 5; i++) await _client.GetPlayerAsync("1");
+        for (var i = 0; i < 5; i++)
+            await _client.GetPlayerAsync("1");
         _time.Advance(TimeSpan.FromMinutes(3));
         _inner.Player.Result = Ok();
         Assert.True((await _client.GetPlayerAsync("2")).IsOk);
@@ -555,7 +614,8 @@ public class ResilientMightPulseClientTests : IClassFixture<SiteFactory>
         _inner.Player.Result = Ok();
         await _client.GetPlayerAsync("9");
         _inner.Player.Result = new(MightPulseStatus.Unavailable);
-        for (var i = 0; i < 5; i++) await _client.GetPlayerAsync("1"); // the 5th failure opens the breaker
+        for (var i = 0; i < 5; i++)
+            await _client.GetPlayerAsync("1"); // the 5th failure opens the breaker
         Assert.True(Brk.IsOpen);
         var r = await NewInstance().GetPlayerAsync("9");
         Assert.True(r.IsOk);
@@ -566,7 +626,8 @@ public class ResilientMightPulseClientTests : IClassFixture<SiteFactory>
     public async Task NotFound_counts_as_breaker_success()
     {
         _inner.Player.Result = new(MightPulseStatus.Unavailable);
-        for (var i = 0; i < 4; i++) await _client.GetPlayerAsync("x");
+        for (var i = 0; i < 4; i++)
+            await _client.GetPlayerAsync("x");
         _inner.Player.Result = new(MightPulseStatus.NotFound);
         var a = await _client.GetPlayerAsync("1");
         var b = await _client.GetPlayerAsync("1");
@@ -589,9 +650,9 @@ public class ResilientMightPulseClientTests : IClassFixture<SiteFactory>
         Assert.Equal(2, _inner.Player.Calls);
 
         _time.Advance(TimeSpan.FromMinutes(6));
-        Assert.True((await _client.GetPlayerAsync("1")).IsOk);  // negative entry expired, now found
+        Assert.True((await _client.GetPlayerAsync("1")).IsOk); // negative entry expired, now found
         _time.Advance(TimeSpan.FromMinutes(1));
-        Assert.True((await _client.GetPlayerAsync("1")).IsOk);  // served from the positive cache
+        Assert.True((await _client.GetPlayerAsync("1")).IsOk); // served from the positive cache
         Assert.Equal(3, _inner.Player.Calls);
     }
 
@@ -654,7 +715,8 @@ public class ResilientMightPulseClientTests : IClassFixture<SiteFactory>
     {
         _inner.Usage.Result = new(MightPulseStatus.Ok, new UsageDto());
         _inner.Player.Result = new(MightPulseStatus.Unavailable);
-        for (var i = 0; i < 5; i++) await _client.GetPlayerAsync("1");
+        for (var i = 0; i < 5; i++)
+            await _client.GetPlayerAsync("1");
         Assert.True(Brk.IsOpen);
         Gov.Block(TimeSpan.FromHours(1));
         _settings.Current = new SiteSettings { CachedOnlyMode = true };
@@ -668,13 +730,15 @@ public class ResilientMightPulseClientTests : IClassFixture<SiteFactory>
     public async Task Usage_unavailable_does_not_change_breaker_state()
     {
         _inner.Usage.Result = new(MightPulseStatus.Unavailable);
-        for (var i = 0; i < 10; i++) await _client.GetUsageAsync();
+        for (var i = 0; i < 10; i++)
+            await _client.GetUsageAsync();
         Assert.False(Brk.IsOpen);
         Assert.Equal(10, _inner.Usage.Calls);
 
         // And success does not reset a failure streak.
         _inner.Player.Result = new(MightPulseStatus.Unavailable);
-        for (var i = 0; i < 4; i++) await _client.GetPlayerAsync("1");
+        for (var i = 0; i < 4; i++)
+            await _client.GetPlayerAsync("1");
         _inner.Usage.Result = new(MightPulseStatus.Ok, new UsageDto());
         await _client.GetUsageAsync();
         await _client.GetPlayerAsync("1");
@@ -685,7 +749,8 @@ public class ResilientMightPulseClientTests : IClassFixture<SiteFactory>
     public async Task Cancelled_half_open_trial_is_aborted_and_next_call_goes_through()
     {
         _inner.Player.Result = new(MightPulseStatus.Unavailable);
-        for (var i = 0; i < 5; i++) await _client.GetPlayerAsync("1");
+        for (var i = 0; i < 5; i++)
+            await _client.GetPlayerAsync("1");
         _time.Advance(TimeSpan.FromMinutes(3));
 
         using var cts = new CancellationTokenSource();
@@ -759,7 +824,8 @@ public class ResilientMightPulseClientTests : IClassFixture<SiteFactory>
     public async Task Usage_uses_the_first_key_without_lease_accounting()
     {
         _inner.Usage.Result = new(MightPulseStatus.Unavailable);
-        for (var i = 0; i < 10; i++) await _client.GetUsageAsync();
+        for (var i = 0; i < 10; i++)
+            await _client.GetUsageAsync();
         Assert.False(Assert.Single(_pool.Snapshot()).BreakerOpen);
         Assert.Equal(1, _factory.Requests.Select(x => x.KeyId).Distinct().Single());
     }
@@ -767,7 +833,14 @@ public class ResilientMightPulseClientTests : IClassFixture<SiteFactory>
     [Fact]
     public async Task Usage_with_no_keys_is_QuotaExhausted_no_key()
     {
-        var client = new ResilientMightPulseClient(_factory, new ApiKeyPool(new FakeApiKeyStore(), _time), _cache, _stored, _settings, _time);
+        var client = new ResilientMightPulseClient(
+            _factory,
+            new ApiKeyPool(new FakeApiKeyStore(), _time),
+            _cache,
+            _stored,
+            _settings,
+            _time
+        );
         var r = await client.GetUsageAsync();
         Assert.Equal("no_key", r.ErrorCode);
     }
@@ -782,10 +855,9 @@ public class ResilientMightPulseClientTests : IClassFixture<SiteFactory>
         services.AddSingleton<ISiteSettingsService>(new FakeSettings());
         services.AddSingleton(_db);
         services.AddSingleton<IApiKeyStore>(new FakeApiKeyStore().Add(1, "k"));
-        var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
-        {
-            ["MightPulse:ApiKey"] = "k",
-        }).Build();
+        var config = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["MightPulse:ApiKey"] = "k" })
+            .Build();
         services.AddMightPulse(config);
         services.AddHttpClient(MightPulseClientFactory.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => handler);
         return services.BuildServiceProvider();
@@ -820,19 +892,31 @@ public class ResilientMightPulseClientTests : IClassFixture<SiteFactory>
     private sealed class CapturingLoggerProvider : Microsoft.Extensions.Logging.ILoggerProvider
     {
         public List<string> Lines { get; } = new();
+
         public Microsoft.Extensions.Logging.ILogger CreateLogger(string categoryName) => new L(this);
+
         public void Dispose() { }
+
         private sealed class L(CapturingLoggerProvider p) : Microsoft.Extensions.Logging.ILogger
         {
-            public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+            public IDisposable? BeginScope<TState>(TState state)
+                where TState : notnull => null;
+
             public bool IsEnabled(Microsoft.Extensions.Logging.LogLevel logLevel) => true;
-            public void Log<TState>(Microsoft.Extensions.Logging.LogLevel logLevel, Microsoft.Extensions.Logging.EventId eventId,
-                TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+
+            public void Log<TState>(
+                Microsoft.Extensions.Logging.LogLevel logLevel,
+                Microsoft.Extensions.Logging.EventId eventId,
+                TState state,
+                Exception? exception,
+                Func<TState, Exception?, string> formatter
+            )
             {
                 var text = formatter(state, exception);
                 if (state is IEnumerable<KeyValuePair<string, object?>> kvs)
                     text += " " + string.Join(" ", kvs.Select(kv => $"{kv.Key}={kv.Value}"));
-                lock (p.Lines) p.Lines.Add(text);
+                lock (p.Lines)
+                    p.Lines.Add(text);
             }
         }
     }
@@ -848,15 +932,19 @@ public class ResilientMightPulseClientTests : IClassFixture<SiteFactory>
         services.AddSingleton<ISiteSettingsService>(new FakeSettings());
         services.AddSingleton(_db);
         services.AddSingleton<IApiKeyStore>(new FakeApiKeyStore().Add(1, "SECRET-KEY-123"));
-        services.AddMightPulse(new ConfigurationBuilder().AddInMemoryCollection(
-            new Dictionary<string, string?> { ["MightPulse:BaseUrl"] = "https://api.example.test/v1" }).Build());
+        services.AddMightPulse(
+            new ConfigurationBuilder()
+                .AddInMemoryCollection(new Dictionary<string, string?> { ["MightPulse:BaseUrl"] = "https://api.example.test/v1" })
+                .Build()
+        );
         services.AddHttpClient(MightPulseClientFactory.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => handler);
         using var sp = services.BuildServiceProvider();
 
         await sp.GetRequiredService<IMightPulseClient>().GetUsageAsync();
 
         string[] lines;
-        lock (provider.Lines) lines = provider.Lines.ToArray();
+        lock (provider.Lines)
+            lines = provider.Lines.ToArray();
         Assert.Contains(lines, l => l.Contains("Authorization")); // the header is logged, but redacted
         Assert.DoesNotContain(lines, l => l.Contains("SECRET-KEY-123"));
     }

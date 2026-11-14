@@ -6,7 +6,12 @@ using Kingshot_Utils.Settings;
 
 namespace Kingshot_Utils.MightPulse.Storage;
 
-public enum ViewTier { Hot, Warm, Cold }
+public enum ViewTier
+{
+    Hot,
+    Warm,
+    Cold,
+}
 
 /// <summary>
 /// Counts views of stored resources per hour (<c>resource_views</c>) and turns them into a refresh age: popular copies
@@ -35,7 +40,8 @@ public sealed class ResourceViews(IMySqlDb db, TimeProvider time, ILogger<Resour
 
     public void Record(string key)
     {
-        if (_pending.Count > 50_000) return; // the database is behind; popularity is a hint, not a ledger
+        if (_pending.Count > 50_000)
+            return; // the database is behind; popularity is a hint, not a ledger
         _pending.AddOrUpdate((key, HourOf(time.GetUtcNow())), 1, (_, n) => n + 1);
     }
 
@@ -45,28 +51,46 @@ public sealed class ResourceViews(IMySqlDb db, TimeProvider time, ILogger<Resour
         var now = time.GetUtcNow();
         var dayAgo = HourOf(now.AddHours(-23));
         var warmFrom = HourOf(now.AddDays(-Math.Clamp(s.RefreshWarmDays, 1, 90)));
-        var row = await db.QuerySingleOrDefaultAsync<CountsRow>(
-            "SELECT COALESCE(SUM(CASE WHEN hour_utc >= @dayAgo THEN views ELSE 0 END), 0) AS Day, COALESCE(SUM(views), 0) AS Warm " +
-            "FROM resource_views WHERE resource_key = @key AND hour_utc >= @warmFrom",
-            new { key, dayAgo, warmFrom }, readOnly: false, ct: ct).ConfigureAwait(false) ?? new CountsRow();
-        long day = (long)row.Day, warm = (long)row.Warm;
+        var row =
+            await db.QuerySingleOrDefaultAsync<CountsRow>(
+                    "SELECT COALESCE(SUM(CASE WHEN hour_utc >= @dayAgo THEN views ELSE 0 END), 0) AS Day, COALESCE(SUM(views), 0) AS Warm "
+                        + "FROM resource_views WHERE resource_key = @key AND hour_utc >= @warmFrom",
+                    new
+                    {
+                        key,
+                        dayAgo,
+                        warmFrom,
+                    },
+                    readOnly: false,
+                    ct: ct
+                )
+                .ConfigureAwait(false)
+            ?? new CountsRow();
+        long day = (long)row.Day,
+            warm = (long)row.Warm;
         foreach (var ((k, hour), n) in _pending)
         {
-            if (!string.Equals(k, key, StringComparison.Ordinal)) continue;
-            if (hour >= dayAgo) day += n;
-            if (hour >= warmFrom) warm += n;
+            if (!string.Equals(k, key, StringComparison.Ordinal))
+                continue;
+            if (hour >= dayAgo)
+                day += n;
+            if (hour >= warmFrom)
+                warm += n;
         }
 
-        return day >= Math.Max(1, s.RefreshHotViews) ? ViewTier.Hot : warm >= 2 ? ViewTier.Warm : ViewTier.Cold;
+        return day >= Math.Max(1, s.RefreshHotViews) ? ViewTier.Hot
+            : warm >= 2 ? ViewTier.Warm
+            : ViewTier.Cold;
     }
 
     /// <summary>How old a copy of this tier may get before a view refreshes it; null never refreshes it.</summary>
-    public static TimeSpan? MaxAge(ViewTier tier, SiteSettings s) => tier switch
-    {
-        ViewTier.Hot => TimeSpan.FromMinutes(Math.Max(1, s.RefreshHotMinutes)),
-        ViewTier.Warm => TimeSpan.FromHours(Math.Max(1, s.RefreshWarmHours)),
-        _ => s.AutoRefreshAgeHours > 0 ? TimeSpan.FromHours(s.AutoRefreshAgeHours) : null,
-    };
+    public static TimeSpan? MaxAge(ViewTier tier, SiteSettings s) =>
+        tier switch
+        {
+            ViewTier.Hot => TimeSpan.FromMinutes(Math.Max(1, s.RefreshHotMinutes)),
+            ViewTier.Warm => TimeSpan.FromHours(Math.Max(1, s.RefreshWarmHours)),
+            _ => s.AutoRefreshAgeHours > 0 ? TimeSpan.FromHours(s.AutoRefreshAgeHours) : null,
+        };
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -96,9 +120,12 @@ public sealed class ResourceViews(IMySqlDb db, TimeProvider time, ILogger<Resour
                 var args = new DynamicParameters();
                 for (var i = 0; i < chunk.Length; i++)
                 {
-                    if (i > 0) sql.Append(',');
+                    if (i > 0)
+                        sql.Append(',');
                     sql.Append($"(@k{i},@h{i},@n{i})");
-                    args.Add($"k{i}", chunk[i].Key.Key); args.Add($"h{i}", chunk[i].Key.Hour); args.Add($"n{i}", chunk[i].Value);
+                    args.Add($"k{i}", chunk[i].Key.Key);
+                    args.Add($"h{i}", chunk[i].Key.Hour);
+                    args.Add($"n{i}", chunk[i].Value);
                 }
 
                 sql.Append(" AS new ON DUPLICATE KEY UPDATE views = resource_views.views + new.views");
@@ -121,11 +148,13 @@ public sealed class ResourceViews(IMySqlDb db, TimeProvider time, ILogger<Resour
     private async Task PruneIfDueAsync(CancellationToken ct)
     {
         var now = time.GetUtcNow().UtcDateTime;
-        if (now - _lastPrune < PruneEvery) return;
+        if (now - _lastPrune < PruneEvery)
+            return;
         _lastPrune = now;
         try
         {
-            await db.ExecuteAsync("DELETE FROM resource_views WHERE hour_utc < @cutoff", new { cutoff = now - Keep }, ct).ConfigureAwait(false);
+            await db.ExecuteAsync("DELETE FROM resource_views WHERE hour_utc < @cutoff", new { cutoff = now - Keep }, ct)
+                .ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

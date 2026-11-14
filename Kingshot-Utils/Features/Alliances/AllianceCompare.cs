@@ -59,11 +59,12 @@ public static class AllianceCompare
         };
     }
 
-    public static string BucketFor(int townCenterLevel) => townCenterLevel switch
-    {
-        <= 20 => TcUpTo20,
-        <= 24 => Tc21To24,
-        <= 29 => Tc25To29,
-        _ => Tc30Plus,
-    };
+    public static string BucketFor(int townCenterLevel) =>
+        townCenterLevel switch
+        {
+            <= 20 => TcUpTo20,
+            <= 24 => Tc21To24,
+            <= 29 => Tc25To29,
+            _ => Tc30Plus,
+        };
 }

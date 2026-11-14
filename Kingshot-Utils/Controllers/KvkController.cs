@@ -33,7 +33,8 @@ public sealed class KvkController(KvkService kvk, SafeSiteSettings settings, Bro
     [HttpGet("{kid:int}")]
     public async Task<IActionResult> Details(int kid, CancellationToken ct)
     {
-        if (ValidKid(kid) && await browse.BlockedAsync(kid, ct) is { } gate) return this.GatePage(gate);
+        if (ValidKid(kid) && await browse.BlockedAsync(kid, ct) is { } gate)
+            return this.GatePage(gate);
 
         var page = ValidKid(kid) ? await kvk.GetAsync(kid, ct) : PageResult.Invalid<KvkVm>();
         if (page.Status == MightPulseStatus.NotFound)
@@ -52,14 +53,15 @@ public sealed class KvkController(KvkService kvk, SafeSiteSettings settings, Bro
         var invalid = false;
         if (!string.IsNullOrWhiteSpace(kid))
         {
-            if (IdParsing.TryParseKingdomId(kid, out var id)) filter = id;
-            else invalid = true;
+            if (IdParsing.TryParseKingdomId(kid, out var id))
+                filter = id;
+            else
+                invalid = true;
         }
 
         var data = await kvk.GetMatchupsAsync(ct);
         return View(new KvkMatchupsViewVm(data, data.Model?.Slice(page, filter), kid, invalid));
     }
 
-    private static bool ValidKid(int kid) =>
-        IdParsing.TryParseKingdomId(kid.ToString(CultureInfo.InvariantCulture), out _);
+    private static bool ValidKid(int kid) => IdParsing.TryParseKingdomId(kid.ToString(CultureInfo.InvariantCulture), out _);
 }

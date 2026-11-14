@@ -50,7 +50,9 @@ public class PublisherTests
             .AddScoped<IDomainEventHandler<TestEvent>, RecordingHandler>()
             .BuildServiceProvider();
         var publisher = new InProcessDomainEventPublisher(
-            services.GetRequiredService<IServiceScopeFactory>(), NullLogger<InProcessDomainEventPublisher>.Instance);
+            services.GetRequiredService<IServiceScopeFactory>(),
+            NullLogger<InProcessDomainEventPublisher>.Instance
+        );
 
         await publisher.PublishAsync(new TestEvent(DateTime.UtcNow));
 

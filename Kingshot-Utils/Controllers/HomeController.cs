@@ -1,9 +1,9 @@
 using System.Diagnostics;
 using Kingshot_Utils.Access;
 using Kingshot_Utils.Features.Home;
+using Kingshot_Utils.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Kingshot_Utils.Models;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Localization;
 
@@ -27,6 +27,6 @@ public class HomeController(HomeService home, IStringLocalizer<SharedResource> l
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {
-        return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+        return View(new ErrorViewModel { RequestId = Kingshot_Utils.Diagnostics.TraceRef.Current(HttpContext) });
     }
 }

@@ -12,8 +12,7 @@ public class AdminPageTests
     private static SiteFactory FactoryWith(FakeMightPulseClient fake) =>
         new SiteFactory().ConfigureTestServices(s => s.AddSingleton<IMightPulseClient>(fake));
 
-    private static Task<SiteSettings> Settings(SiteFactory f) =>
-        f.Services.GetRequiredService<ISiteSettingsService>().GetAsync();
+    private static Task<SiteSettings> Settings(SiteFactory f) => f.Services.GetRequiredService<ISiteSettingsService>().GetAsync();
 
     private static Dictionary<string, string> Form(Dictionary<string, string>? overrides = null)
     {
@@ -32,7 +31,8 @@ public class AdminPageTests
             ["HomeDataRefreshMinutes"] = "60",
             ["RefreshLogRetentionDays"] = "30",
         };
-        foreach (var (k, v) in overrides ?? new()) form[k] = v;
+        foreach (var (k, v) in overrides ?? new())
+            form[k] = v;
         return form;
     }
 
@@ -125,8 +125,11 @@ public class AdminPageTests
         using var f = FactoryWith(fake);
         var owner = await AdminSession.SignedInAsync(f);
 
-        var res = await owner.PostFormAsync("/admin", "/admin/settings",
-            Form(new() { ["EnabledCultures"] = "en", ["DefaultCulture"] = "ar" }));
+        var res = await owner.PostFormAsync(
+            "/admin",
+            "/admin/settings",
+            Form(new() { ["EnabledCultures"] = "en", ["DefaultCulture"] = "ar" })
+        );
 
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
         Assert.Contains("data-admin-error=\"DefaultCultureNotEnabled\"", await res.Content.ReadAsStringAsync());
@@ -141,8 +144,11 @@ public class AdminPageTests
         using var f = FactoryWith(fake);
         var owner = await AdminSession.SignedInAsync(f);
 
-        var res = await owner.PostFormAsync("/admin", "/admin/settings",
-            Form(new() { ["EnabledCultures"] = "en, not_a_culture!!", ["DefaultCulture"] = "en" }));
+        var res = await owner.PostFormAsync(
+            "/admin",
+            "/admin/settings",
+            Form(new() { ["EnabledCultures"] = "en, not_a_culture!!", ["DefaultCulture"] = "en" })
+        );
 
         Assert.Contains("data-admin-error=\"InvalidCulture\"", await res.Content.ReadAsStringAsync());
         Assert.Equal("Kingshot Utils", (await Settings(f)).SiteName);
@@ -175,7 +181,11 @@ public class AdminPageTests
         using var f = FactoryWith(fake);
         var owner = await AdminSession.SignedInAsync(f);
 
-        var res = await owner.PostFormAsync("/admin", "/admin/settings", Form(new() { ["HomeKingdomId"] = kid, ["HomeAllianceTag"] = tag }));
+        var res = await owner.PostFormAsync(
+            "/admin",
+            "/admin/settings",
+            Form(new() { ["HomeKingdomId"] = kid, ["HomeAllianceTag"] = tag })
+        );
 
         Assert.Contains($"data-admin-error=\"{error}\"", await res.Content.ReadAsStringAsync());
         Assert.Null((await Settings(f)).HomeKingdomId);
@@ -190,7 +200,11 @@ public class AdminPageTests
         using var f = FactoryWith(fake);
         var owner = await AdminSession.SignedInAsync(f);
 
-        var res = await owner.PostFormAsync("/admin", "/admin/settings", Form(new() { ["HomeKingdomId"] = "999999", ["HomeAllianceTag"] = "ABCDEFGHIJ" }));
+        var res = await owner.PostFormAsync(
+            "/admin",
+            "/admin/settings",
+            Form(new() { ["HomeKingdomId"] = "999999", ["HomeAllianceTag"] = "ABCDEFGHIJ" })
+        );
 
         Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
         Assert.Equal(999999, (await Settings(f)).HomeKingdomId);
@@ -273,8 +287,7 @@ public class AdminPageTests
         using var f = FactoryWith(new FakeMightPulseClient());
         var owner = await AdminSession.SignedInAsync(f);
 
-        var res = await owner.PostFormAsync("/admin", "/admin/password",
-            new() { ["current"] = "nope", ["next"] = "a-much-longer-secret" });
+        var res = await owner.PostFormAsync("/admin", "/admin/password", new() { ["current"] = "nope", ["next"] = "a-much-longer-secret" });
 
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
         Assert.Contains("data-admin-error=\"PasswordChangeFailed\"", await res.Content.ReadAsStringAsync());
@@ -286,8 +299,11 @@ public class AdminPageTests
         using var f = FactoryWith(new FakeMightPulseClient());
         var owner = await AdminSession.SignedInAsync(f);
 
-        var res = await owner.PostFormAsync("/admin", "/admin/password",
-            new() { ["current"] = AdminSession.OwnerPassword, ["next"] = "a-much-longer-secret" });
+        var res = await owner.PostFormAsync(
+            "/admin",
+            "/admin/password",
+            new() { ["current"] = AdminSession.OwnerPassword, ["next"] = "a-much-longer-secret" }
+        );
 
         Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
         var again = await new AdminSession(f).LoginAsync("a-much-longer-secret");
@@ -327,8 +343,7 @@ public class AdminPageTests
     public async Task Refresh_endpoint_is_rate_limited_like_the_live_api_pages()
     {
         using var f = new SiteFactory();
-        await f.Services.GetRequiredService<ISiteSettingsService>()
-            .SaveAsync(new SiteSettings { PerIpPermitsPerMinute = 1 });
+        await f.Services.GetRequiredService<ISiteSettingsService>().SaveAsync(new SiteSettings { PerIpPermitsPerMinute = 1 });
         var s = new Kingshot_Utils.Tests.Infrastructure.UserSession(f);
 
         // A bad resource key answers 400 without any MightPulse call, but still spends a permit.
@@ -341,8 +356,7 @@ public class AdminPageTests
     public async Task Live_api_rate_limit_returns_localized_429_after_permits_used()
     {
         using var f = new SiteFactory();
-        await f.Services.GetRequiredService<ISiteSettingsService>()
-            .SaveAsync(new SiteSettings { PerIpPermitsPerMinute = 2 });
+        await f.Services.GetRequiredService<ISiteSettingsService>().SaveAsync(new SiteSettings { PerIpPermitsPerMinute = 2 });
         var client = f.CreateClient();
 
         // id=1 fails validation, so these spend rate-limit permits without spending MightPulse calls.

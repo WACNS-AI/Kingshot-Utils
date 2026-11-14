@@ -1,0 +1,131 @@
+@using System.Globalization
+@using Kingshot_Utils.Controllers
+@model AdminLogsPageModel
+@{
+    ViewData["Title"] = L["Admin.Logs.Heading"].Value;
+    string Iso(DateTime t) => t.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
+    string Plain(DateTime t) => t.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + " UTC";
+    string PageUrl(int page)
+    {
+        var parts = new List<string>();
+        void Add(string k, string? v) { if (!string.IsNullOrEmpty(v)) parts.Add(k + "=" + Uri.EscapeDataString(v)); }
+        Add("level", Model.Level); Add("category", Model.Category); Add("ref", Model.Ref); Add("q", Model.Text);
+        parts.Add("page=" + page.ToString(CultureInfo.InvariantCulture));
+        return "/admin/logs?" + string.Join('&', parts);
+    }
+    string LevelClass(string level) => level switch { "Error" or "Critical" => "admin-state--bad", "Warning" => "", _ => "admin-state--ok" };
+}
+
+<div class="admin">
+<partial name="_Head" model="@(("logs", Model.Done, Model.Error))" />
+
+<div class="admin-panes">
+    <h2 class="admin-group-title">@L["Admin.Logs.Heading"]</h2>
+    <p class="meta admin-keys-help">@L["Admin.Logs.Help"]</p>
+
+    <form method="get" action="/admin/logs" class="admin-form log-filters" role="search">
+        <div class="log-filter">
+            <label class="form-label" for="f-level">@L["Admin.Logs.Level"]</label>
+            <select class="form-select" id="f-level" name="level">
+                <option value="">@L["Admin.Logs.AnyLevel"]</option>
+                @foreach (var l in AdminDiagnosticsController.Levels)
+                {
+                    <option value="@l" selected="@(l == Model.Level)">@l</option>
+                }
+            </select>
+        </div>
+        <div class="log-filter">
+            <label class="form-label" for="f-category">@L["Admin.Logs.Category"]</label>
+            <input class="form-control" id="f-category" name="category" dir="ltr" maxlength="200" autocomplete="off" value="@Model.Category" />
+        </div>
+        <div class="log-filter">
+            <label class="form-label" for="f-ref">@L["Admin.Diag.Reference"]</label>
+            <input class="form-control" id="f-ref" name="ref" dir="ltr" maxlength="32" autocomplete="off" spellcheck="false" value="@Model.Ref" />
+        </div>
+        <div class="log-filter">
+            <label class="form-label" for="f-q">@L["Admin.Diag.Text"]</label>
+            <input class="form-control" id="f-q" name="q" dir="auto" maxlength="200" autocomplete="off" value="@Model.Text" />
+        </div>
+        <div class="log-filter log-filter--actions">
+            <button type="submit" class="btn btn-primary">@L["Admin.Log.Filter"]</button>
+            <a class="btn btn-outline-primary" href="/admin/logs">@L["Admin.Log.Clear"]</a>
+        </div>
+    </form>
+
+    <p class="meta" data-logs-total="@Model.Total">@string.Format(CultureInfo.CurrentCulture, L["Admin.Log.Total"].Value, Model.Total.ToString("N0", CultureInfo.InvariantCulture))</p>
+
+    @if (Model.Rows.Count == 0)
+    {
+        <p class="meta" data-logs-empty>@L["Admin.Logs.None"]</p>
+    }
+    else
+    {
+        <div class="table-responsive panel panel--flush">
+            <table class="data-table log-table">
+                <thead>
+                <tr>
+                    <th scope="col">@L["Admin.Log.Time"]</th>
+                    <th scope="col">@L["Admin.Logs.Level"]</th>
+                    <th scope="col">@L["Admin.Logs.Message"]</th>
+                    <th scope="col">@L["Admin.Diag.Reference"]</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var l in Model.Rows)
+                {
+                    <tr data-log-level="@l.Level">
+                        <td class="cell-mute"><time datetime="@Iso(l.Utc)" data-local="both">@Plain(l.Utc)</time></td>
+                        <td><span class="admin-state @LevelClass(l.Level)">@l.Level</span></td>
+                        <td dir="ltr">@l.Message<span class="cell-sub cell-mute">@l.Category</span>
+                            @if (l.Exception is not null)
+                            {
+                                <details class="cell-sub"><summary>@L["Admin.Logs.Exception"]</summary><pre dir="ltr" class="admin-stack">@l.Exception</pre></details>
+                            }
+                        </td>
+                        <td dir="ltr">
+                            @if (l.TraceId is { } t)
+                            {
+                                <a href="/admin/trace/@t"><code>@t[..8]</code></a>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model.Pages > 1)
+        {
+            <nav class="admin-user-pager" aria-label="@L["Admin.Users.Pages"]">
+                @if (Model.Page > 1)
+                {
+                    <a class="btn btn-outline-primary" href="@PageUrl(Model.Page - 1)" rel="prev">@L["Admin.Users.Prev"]</a>
+                }
+                <span class="meta">@string.Format(L["Admin.Users.PageOf"].Value, Model.Page, Model.Pages)</span>
+                @if (Model.Page < Model.Pages)
+                {
+                    <a class="btn btn-outline-primary" href="@PageUrl(Model.Page + 1)" rel="next">@L["Admin.Users.Next"]</a>
+                }
+            </nav>
+        }
+    }
+
+    <h2 class="admin-group-title">@L["Admin.Log.Retention"]</h2>
+    <form method="post" action="/admin/logs/settings" class="admin-form log-settings">
+        @Html.AntiForgeryToken()
+        <label class="form-label" for="retentionDays">@L["Admin.Log.RetentionDays"]</label>
+        <input class="form-control" id="retentionDays" name="retentionDays" type="number" min="0" max="@AdminDiagnosticsController.MaxRetentionDays" required value="@Model.RetentionDays" />
+        <label class="form-label" for="level">@L["Admin.Logs.MinLevel"]</label>
+        <div class="admin-data-search-row">
+            <select class="form-select" id="level" name="level">
+                @foreach (var l in AdminDiagnosticsController.Levels)
+                {
+                    <option value="@l" selected="@(l == Model.MinLevel)">@l</option>
+                }
+            </select>
+            <button type="submit" class="btn btn-primary">@L["Admin.Settings.Save"]</button>
+        </div>
+        <p class="meta">@L["Admin.Logs.MinLevelHelp"]</p>
+    </form>
+</div>
+</div>

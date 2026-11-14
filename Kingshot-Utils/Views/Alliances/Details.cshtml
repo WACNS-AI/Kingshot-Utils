@@ -142,7 +142,7 @@ else
                 <tr>
                     <th scope="row" class="cell-sticky" data-value="@(m.NickName ?? m.GovernorId)">
                         <a href="/players/@m.GovernorId">@Html.GameName(m.NickName ?? m.GovernorId)</a>
-                        <span class="cell-sub num" dir="ltr">@m.GovernorId</span>
+                        <span class="cell-sub num" dir="ltr">@m.GovernorId<partial name="_CopyButton" model="@m.GovernorId.ToString()" /></span>
                     </th>
                     <td data-value="@Inv(m.AllianceRank)">
                         @if (!string.IsNullOrEmpty(m.AllianceRankLabel))

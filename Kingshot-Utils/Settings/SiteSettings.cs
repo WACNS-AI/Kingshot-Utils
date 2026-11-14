@@ -94,6 +94,15 @@ public sealed record SiteSettings
     /// <summary>Days audit-log rows are kept. 0 (the default) keeps them forever.</summary>
     public int AuditLogRetentionDays { get; init; } = 0;
 
+    /// <summary>Days error-log rows are kept. 0 keeps them forever.</summary>
+    public int ErrorLogRetentionDays { get; init; } = 30;
+
+    /// <summary>Days app-log rows are kept. 0 keeps them forever.</summary>
+    public int AppLogRetentionDays { get; init; } = 14;
+
+    /// <summary>The lowest log level written to the database log: Information, Warning or Error.</summary>
+    public string AppLogMinLevel { get; init; } = "Warning";
+
     // ---------------------------------------------------------------- quota (Admin → API usage) --
 
     /// <summary>Days API-call records are kept. 0 keeps them forever.</summary>

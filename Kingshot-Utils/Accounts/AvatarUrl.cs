@@ -9,8 +9,10 @@ public static class AvatarUrl
 
     public static string? Safe(string? url)
     {
-        if (string.IsNullOrWhiteSpace(url) || url.Length > MaxLength) return null;
-        if (!Uri.TryCreate(url.Trim(), UriKind.Absolute, out var uri)) return null;
+        if (string.IsNullOrWhiteSpace(url) || url.Length > MaxLength)
+            return null;
+        if (!Uri.TryCreate(url.Trim(), UriKind.Absolute, out var uri))
+            return null;
         return uri.Scheme == Uri.UriSchemeHttps && uri.UserInfo.Length == 0 ? uri.AbsoluteUri : null;
     }
 
@@ -18,7 +20,8 @@ public static class AvatarUrl
     public static string Initial(string? name)
     {
         var trimmed = name?.Trim();
-        if (string.IsNullOrEmpty(trimmed)) return "?";
+        if (string.IsNullOrEmpty(trimmed))
+            return "?";
         return StringInfo.GetNextTextElement(trimmed).ToUpperInvariant();
     }
 }

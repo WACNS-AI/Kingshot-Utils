@@ -1,0 +1,27 @@
+@* Top of every diagnostics page: title, sign-out, the saved/range notices and the admin tabs. Model: (active tab, done, error). *@
+@model (string Tab, string? Done, string? Error)
+<div class="admin-head">
+    <h1 class="page-title">@L["Admin.Title"]</h1>
+    <form method="post" action="/admin/logout">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="btn btn-outline-primary">@L["Admin.SignOut"]</button>
+    </form>
+</div>
+
+@if (Model.Done is not null)
+{
+    <div class="notice notice--info admin-flash" role="status" data-admin-done="saved">
+        <span class="notice-swatch" aria-hidden="true"></span>
+        <p class="notice-text">@L["Admin.Done.saved"]</p>
+    </div>
+}
+
+<partial name="_AdminNav" model="@Model.Tab" />
+
+@if (Model.Error is not null)
+{
+    <div class="notice notice--error admin-flash" role="alert" data-admin-error="range">
+        <span class="notice-swatch" aria-hidden="true"></span>
+        <p class="notice-text">@L["Admin.Diag.RangeError"]</p>
+    </div>
+}

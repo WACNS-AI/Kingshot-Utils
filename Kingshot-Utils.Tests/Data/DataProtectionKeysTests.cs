@@ -15,8 +15,13 @@ public class DataProtectionKeysTests
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddSingleton(db);
-        services.AddSingleton(Kingshot_Utils.Secrets.MasterKey.FromConfiguration(new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?> { ["Secrets:MasterKey"] = SiteFactory.TestMasterKey }).Build()));
+        services.AddSingleton(
+            Kingshot_Utils.Secrets.MasterKey.FromConfiguration(
+                new ConfigurationBuilder()
+                    .AddInMemoryCollection(new Dictionary<string, string?> { ["Secrets:MasterKey"] = SiteFactory.TestMasterKey })
+                    .Build()
+            )
+        );
         services.AddMySqlDataProtection();
         return services.BuildServiceProvider();
     }
@@ -47,15 +52,21 @@ public class DataProtectionKeysTests
 
         var read = Assert.Single(all, e => (string?)e.Attribute("id") == "abc");
         Assert.Equal("سلام", read.Element("note")!.Value);
-        Assert.Equal(1, await db.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM data_protection_keys WHERE friendly_name = @n", new { n = "key-abc" }));
+        Assert.Equal(
+            1,
+            await db.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM data_protection_keys WHERE friendly_name = @n", new { n = "key-abc" })
+        );
     }
 
     [Fact]
     public async Task Table_uses_utf8mb4_0900()
     {
         using var f = new SiteFactory();
-        var collation = await f.Services.GetRequiredService<IMySqlDb>().ExecuteScalarAsync<string>(
-            "SELECT table_collation FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'data_protection_keys'");
+        var collation = await f
+            .Services.GetRequiredService<IMySqlDb>()
+            .ExecuteScalarAsync<string>(
+                "SELECT table_collation FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'data_protection_keys'"
+            );
         Assert.Equal("utf8mb4_0900_ai_ci", collation);
     }
 }

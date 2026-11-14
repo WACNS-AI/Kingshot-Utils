@@ -23,10 +23,12 @@ public static class HomeChronicle
         if (kvk is not null)
         {
             // Only ended days have a result; a day being played is never reported as won or lost.
-            foreach (var day in kvk.Days
-                         .Where(d => d.Status == KvkDayStatus.Ended && d.Outcome != KvkDayOutcome.None)
-                         .OrderByDescending(d => d.Day)
-                         .Take(MaxResults))
+            foreach (
+                var day in kvk
+                    .Days.Where(d => d.Status == KvkDayStatus.Ended && d.Outcome != KvkDayOutcome.None)
+                    .OrderByDescending(d => d.Day)
+                    .Take(MaxResults)
+            )
             {
                 var (key, kind) = day.Outcome switch
                 {
@@ -39,8 +41,13 @@ public static class HomeChronicle
 
             if (!kvk.Bye && kvk.OpponentKid is { } opp)
             {
-                items.Add(new ChronicleItem(l["Home.Chronicle.Matchup", opp.ToString(CultureInfo.InvariantCulture)].Value,
-                    ChronicleKind.Info, kvkHref));
+                items.Add(
+                    new ChronicleItem(
+                        l["Home.Chronicle.Matchup", opp.ToString(CultureInfo.InvariantCulture)].Value,
+                        ChronicleKind.Info,
+                        kvkHref
+                    )
+                );
             }
         }
 

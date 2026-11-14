@@ -12,11 +12,12 @@ namespace Kingshot_Utils.Tests.Admin;
 
 public class ApiUsageTests
 {
-    private static SiteFactory Site(FakeMightPulseClient fake) => new SiteFactory().ConfigureTestServices(s =>
-    {
-        s.AddSingleton<IMightPulseClientFactory>(new FakeMightPulseClientFactory(fake));
-        s.AddSingleton<IApiKeyStore>(new FakeApiKeyStore().Add(1));
-    });
+    private static SiteFactory Site(FakeMightPulseClient fake) =>
+        new SiteFactory().ConfigureTestServices(s =>
+        {
+            s.AddSingleton<IMightPulseClientFactory>(new FakeMightPulseClientFactory(fake));
+            s.AddSingleton<IApiKeyStore>(new FakeApiKeyStore().Add(1));
+        });
 
     [Fact]
     public async Task Every_live_call_is_recorded_with_its_source()
@@ -34,8 +35,11 @@ public class ApiUsageTests
 
         var log = f.Services.GetRequiredService<ApiCallLog>();
         await log.FlushAsync();
-        var rows = await f.Services.GetRequiredService<IMySqlDb>().QueryAsync<(string Source, string Kind, string Status, int? MaxAge)>(
-            "SELECT source, kind, status, max_age_seconds FROM api_calls ORDER BY id");
+        var rows = await f
+            .Services.GetRequiredService<IMySqlDb>()
+            .QueryAsync<(string Source, string Kind, string Status, int? MaxAge)>(
+                "SELECT source, kind, status, max_age_seconds FROM api_calls ORDER BY id"
+            );
         Assert.Equal([("visitor", "player", "Ok", (int?)null), ("crawler", "player", "Ok", 1800)], rows);
         Assert.Equal(1, await log.CallsTodayAsync([ApiCallSource.Crawler]));
         Assert.Equal(0, await log.CallsTodayAsync(ApiCallSource.Background));
@@ -48,10 +52,27 @@ public class ApiUsageTests
         var db = f.Services.GetRequiredService<IMySqlDb>();
         var t = DateTime.UtcNow.AddMinutes(-30);
         // Key 1: 100 -> 99 (charged) -> 99 (cache, free) -> 98 (charged). Key 2 alone: first call has nothing to compare with.
-        foreach (var (i, key, remaining, source) in new[] { (0, 1, 100, "crawler"), (1, 1, 99, "crawler"), (2, 1, 99, "auto"), (3, 1, 98, "visitor"), (4, 2, 50, "auto") })
+        foreach (
+            var (i, key, remaining, source) in new[]
+            {
+                (0, 1, 100, "crawler"),
+                (1, 1, 99, "crawler"),
+                (2, 1, 99, "auto"),
+                (3, 1, 98, "visitor"),
+                (4, 2, 50, "auto"),
+            }
+        )
         {
-            await db.ExecuteAsync("INSERT INTO api_calls (utc, source, kind, resource_key, status, key_id, remaining_day) VALUES (@utc, @source, 'player', 'player:governor:1', 'Ok', @key, @remaining)",
-                new { utc = t.AddSeconds(i), source, key, remaining });
+            await db.ExecuteAsync(
+                "INSERT INTO api_calls (utc, source, kind, resource_key, status, key_id, remaining_day) VALUES (@utc, @source, 'player', 'player:governor:1', 'Ok', @key, @remaining)",
+                new
+                {
+                    utc = t.AddSeconds(i),
+                    source,
+                    key,
+                    remaining,
+                }
+            );
         }
 
         var sum = await f.Services.GetRequiredService<ApiCallLog>().SummaryAsync(t.AddMinutes(-1), DateTime.UtcNow);
@@ -74,10 +95,22 @@ public class ApiUsageTests
 
         var form = new Dictionary<string, string>
         {
-            ["ApiCallLogRetentionDays"] = "0", ["InteractiveDailyReserve"] = "2500", ["BackgroundMaxCallsPerDay"] = "800", ["BackgroundMaxAgeMinutes"] = "45",
-            ["RefreshButtonMaxAgeSeconds"] = "120", ["RefreshOnView"] = "true", ["RefreshHotViews"] = "4", ["RefreshHotMinutes"] = "90", ["RefreshWarmDays"] = "3",
-            ["RefreshWarmHours"] = "12", ["AutoRefreshAgeHours"] = "96", ["AutoRefreshBatchSeconds"] = "8", ["HomeScoresRefreshMinutes"] = "10",
-            ["HomeScoresIdleMinutes"] = "0", ["KvkGraceMinutes"] = "30", ["HomeDataRefreshMinutes"] = "120",
+            ["ApiCallLogRetentionDays"] = "0",
+            ["InteractiveDailyReserve"] = "2500",
+            ["BackgroundMaxCallsPerDay"] = "800",
+            ["BackgroundMaxAgeMinutes"] = "45",
+            ["RefreshButtonMaxAgeSeconds"] = "120",
+            ["RefreshOnView"] = "true",
+            ["RefreshHotViews"] = "4",
+            ["RefreshHotMinutes"] = "90",
+            ["RefreshWarmDays"] = "3",
+            ["RefreshWarmHours"] = "12",
+            ["AutoRefreshAgeHours"] = "96",
+            ["AutoRefreshBatchSeconds"] = "8",
+            ["HomeScoresRefreshMinutes"] = "10",
+            ["HomeScoresIdleMinutes"] = "0",
+            ["KvkGraceMinutes"] = "30",
+            ["HomeDataRefreshMinutes"] = "120",
         };
         var bad = await admin.PostFormAsync("/admin/usage", "/admin/usage/settings", new(form) { ["RefreshButtonMaxAgeSeconds"] = "30" });
         Assert.Equal(HttpStatusCode.OK, bad.StatusCode);
@@ -86,9 +119,28 @@ public class ApiUsageTests
         var ok = await admin.PostFormAsync("/admin/usage", "/admin/usage/settings", form);
         Assert.Contains("done=saved", ok.Headers.Location!.OriginalString);
         var s = await f.Services.GetRequiredService<ISiteSettingsService>().GetAsync();
-        Assert.Equal((0, 2500, 800, 45, 120, true, 4, 90, 3, 12, 96, 8, 10, 0, 30, 120, false, false),
-            (s.ApiCallLogRetentionDays, s.InteractiveDailyReserve, s.BackgroundMaxCallsPerDay, s.BackgroundMaxAgeMinutes, s.RefreshButtonMaxAgeSeconds,
-             s.RefreshOnView, s.RefreshHotViews, s.RefreshHotMinutes, s.RefreshWarmDays, s.RefreshWarmHours, s.AutoRefreshAgeHours, s.AutoRefreshBatchSeconds,
-             s.HomeScoresRefreshMinutes, s.HomeScoresIdleMinutes, s.KvkGraceMinutes, s.HomeDataRefreshMinutes, s.BotsMayFetchLive, s.BotsTriggerRefresh));
+        Assert.Equal(
+            (0, 2500, 800, 45, 120, true, 4, 90, 3, 12, 96, 8, 10, 0, 30, 120, false, false),
+            (
+                s.ApiCallLogRetentionDays,
+                s.InteractiveDailyReserve,
+                s.BackgroundMaxCallsPerDay,
+                s.BackgroundMaxAgeMinutes,
+                s.RefreshButtonMaxAgeSeconds,
+                s.RefreshOnView,
+                s.RefreshHotViews,
+                s.RefreshHotMinutes,
+                s.RefreshWarmDays,
+                s.RefreshWarmHours,
+                s.AutoRefreshAgeHours,
+                s.AutoRefreshBatchSeconds,
+                s.HomeScoresRefreshMinutes,
+                s.HomeScoresIdleMinutes,
+                s.KvkGraceMinutes,
+                s.HomeDataRefreshMinutes,
+                s.BotsMayFetchLive,
+                s.BotsTriggerRefresh
+            )
+        );
     }
 }

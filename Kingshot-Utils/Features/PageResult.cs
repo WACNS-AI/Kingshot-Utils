@@ -6,16 +6,21 @@ namespace Kingshot_Utils.Features;
 /// What a feature service hands its view: the outcome of the MightPulse call, the mapped view model (null when
 /// there is nothing to show), and how old the data is. Every feature service returns this.
 /// </summary>
-public sealed record PageResult<T>(MightPulseStatus Status, T? Model, bool IsStale, int? AgeSeconds, TimeSpan? RetryAfter,
-    string? ResourceKey = null, DateTimeOffset? DataTime = null)
+public sealed record PageResult<T>(
+    MightPulseStatus Status,
+    T? Model,
+    bool IsStale,
+    int? AgeSeconds,
+    TimeSpan? RetryAfter,
+    string? ResourceKey = null,
+    DateTimeOffset? DataTime = null
+)
 {
     /// <summary>Reload delay used for Pending when the API gave no Retry-After.</summary>
     public const int DefaultRetrySeconds = 5;
 
     /// <summary>Whole seconds for <c>&lt;meta name="retry-after"&gt;</c>: RetryAfter rounded up, clamped to 1–300, default 5.</summary>
-    public int RetryAfterSeconds => RetryAfter is { } r
-        ? (int)Math.Clamp(Math.Ceiling(r.TotalSeconds), 1, 300)
-        : DefaultRetrySeconds;
+    public int RetryAfterSeconds => RetryAfter is { } r ? (int)Math.Clamp(Math.Ceiling(r.TotalSeconds), 1, 300) : DefaultRetrySeconds;
 
     /// <summary>What the <c>_DataStatus</c> partial takes: age, absolute data time and the resource it can refresh.</summary>
     public DataStatusVm DataStatus => new(IsStale, DataTime, ResourceKey, null, AgeSeconds);
@@ -27,7 +32,8 @@ public static class PageResult
     /// Maps an API result. The model is built only from an Ok result with a value; when <paramref name="map"/>
     /// returns null (an Ok body without the entity) the status becomes NotFound.
     /// </summary>
-    public static PageResult<T> From<TSource, T>(MightPulseResult<TSource> result, Func<TSource, T?> map) where T : class
+    public static PageResult<T> From<TSource, T>(MightPulseResult<TSource> result, Func<TSource, T?> map)
+        where T : class
     {
         if (result.Status != MightPulseStatus.Ok || result.Value is null)
         {
@@ -37,7 +43,15 @@ public static class PageResult
 
         var model = map(result.Value);
         return model is null
-            ? new(MightPulseStatus.NotFound, null, result.IsStale, result.AgeSeconds, result.RetryAfter, result.ResourceKey, result.DataTime)
+            ? new(
+                MightPulseStatus.NotFound,
+                null,
+                result.IsStale,
+                result.AgeSeconds,
+                result.RetryAfter,
+                result.ResourceKey,
+                result.DataTime
+            )
             : new(MightPulseStatus.Ok, model, result.IsStale, result.AgeSeconds, result.RetryAfter, result.ResourceKey, result.DataTime);
     }
 

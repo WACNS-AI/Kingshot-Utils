@@ -12,13 +12,13 @@ public class PlayersPagesTests
     private static SiteFactory FactoryWith(FakeMightPulseClient fake) =>
         new SiteFactory().ConfigureTestServices(s => s.AddSingleton<IMightPulseClient>(fake));
 
-    private static HttpClient Client(SiteFactory f) =>
-        f.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+    private static HttpClient Client(SiteFactory f) => f.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
     private static async Task<(HttpStatusCode Status, string Html)> GetAsync(SiteFactory f, string url, string? culture = null)
     {
         using var req = new HttpRequestMessage(HttpMethod.Get, url);
-        if (culture is not null) req.Headers.Add("Cookie", $".AspNetCore.Culture=c%3D{culture}%7Cuic%3D{culture}");
+        if (culture is not null)
+            req.Headers.Add("Cookie", $".AspNetCore.Culture=c%3D{culture}%7Cuic%3D{culture}");
         var res = await Client(f).SendAsync(req);
         return (res.StatusCode, await res.Content.ReadAsStringAsync());
     }
@@ -245,11 +245,14 @@ public class PlayersPagesTests
     public async Task Compare_with_pending_players_lists_them_and_reloads()
     {
         var fake = new FakeMightPulseClient();
-        fake.PlayersBatch.Result = new(MightPulseStatus.Ok, TestFixtures.Load<PlayersBatchDto>("players_batch.json") with
-        {
-            Pending = [System.Text.Json.JsonDocument.Parse("55555555").RootElement.Clone()],
-            RetryAfter = 4,
-        });
+        fake.PlayersBatch.Result = new(
+            MightPulseStatus.Ok,
+            TestFixtures.Load<PlayersBatchDto>("players_batch.json") with
+            {
+                Pending = [System.Text.Json.JsonDocument.Parse("55555555").RootElement.Clone()],
+                RetryAfter = 4,
+            }
+        );
         using var f = FactoryWith(fake);
 
         var (_, html) = await GetAsync(f, "/players/compare?ids=134423818,55555555");

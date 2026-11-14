@@ -7,8 +7,13 @@ namespace Kingshot_Utils.Tests.Accounts;
 
 public class AccountServiceTests
 {
-    private static ExternalIdentity Id(string provider, string key, string? email = null, bool verified = false, string? name = "Player One") =>
-        new(provider, key, name, email, verified, null);
+    private static ExternalIdentity Id(
+        string provider,
+        string key,
+        string? email = null,
+        bool verified = false,
+        string? name = "Player One"
+    ) => new(provider, key, name, email, verified, null);
 
     private static (SiteFactory F, AccountService Svc, IMySqlDb Db) Setup()
     {
@@ -17,12 +22,13 @@ public class AccountServiceTests
         return (f, new AccountService(db, TimeProvider.System), db);
     }
 
-    private static UserAccount UserOf(SignInOutcome o) => o switch
-    {
-        SignInOutcome.Created c => c.User,
-        SignInOutcome.SignedIn s => s.User,
-        _ => throw new Xunit.Sdk.XunitException($"Expected a user outcome, got {o}"),
-    };
+    private static UserAccount UserOf(SignInOutcome o) =>
+        o switch
+        {
+            SignInOutcome.Created c => c.User,
+            SignInOutcome.SignedIn s => s.User,
+            _ => throw new Xunit.Sdk.XunitException($"Expected a user outcome, got {o}"),
+        };
 
     [Fact]
     public async Task First_sign_in_creates_account_with_user_role()
@@ -195,21 +201,53 @@ public class AccountServiceTests
         var now = DateTime.UtcNow;
         await db.ExecuteAsync(
             "INSERT INTO refresh_log (resource_key, user_id, ip, requested_utc, outcome) VALUES ('player:governor:1', @u, '203.0.113.9', @now, 'ok'), ('player:governor:2', @o, '203.0.113.9', @now, 'ok')",
-            new { u = user.Id, o = other.Id, now });
+            new
+            {
+                u = user.Id,
+                o = other.Id,
+                now,
+            }
+        );
         await db.ExecuteAsync(
             "INSERT INTO stored_resources (resource_key, kind, payload, status, fetched_utc, data_age_seconds, refreshed_by_user_id) VALUES ('player:governor:1', 'player', '{}', 'ok', @now, 0, @u), ('player:governor:2', 'player', '{}', 'ok', @now, 0, @o)",
-            new { u = user.Id, o = other.Id, now });
+            new
+            {
+                u = user.Id,
+                o = other.Id,
+                now,
+            }
+        );
 
         await svc.DeleteAsync(user.Id);
 
         Assert.Equal(0, await db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM refresh_log WHERE user_id = @id", new { id = user.Id }));
-        Assert.Equal(0, await db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM stored_resources WHERE refreshed_by_user_id = @id", new { id = user.Id }));
+        Assert.Equal(
+            0,
+            await db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM stored_resources WHERE refreshed_by_user_id = @id", new { id = user.Id })
+        );
         // The scrubbed row has no IP any more, so a guest from 203.0.113.9 is not charged for it.
-        Assert.Equal(0, await db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM refresh_log WHERE user_id IS NULL AND ip <=> '203.0.113.9' AND resource_key = 'player:governor:1'"));
+        Assert.Equal(
+            0,
+            await db.ExecuteScalarAsync<int>(
+                "SELECT COUNT(*) FROM refresh_log WHERE user_id IS NULL AND ip <=> '203.0.113.9' AND resource_key = 'player:governor:1'"
+            )
+        );
         Assert.Equal(1, await db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM refresh_log WHERE resource_key = 'player:governor:1'"));
         // Other users' history is untouched.
-        Assert.Equal(1, await db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM refresh_log WHERE user_id = @id AND ip = '203.0.113.9'", new { id = other.Id }));
-        Assert.Equal(1, await db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM stored_resources WHERE refreshed_by_user_id = @id", new { id = other.Id }));
+        Assert.Equal(
+            1,
+            await db.ExecuteScalarAsync<int>(
+                "SELECT COUNT(*) FROM refresh_log WHERE user_id = @id AND ip = '203.0.113.9'",
+                new { id = other.Id }
+            )
+        );
+        Assert.Equal(
+            1,
+            await db.ExecuteScalarAsync<int>(
+                "SELECT COUNT(*) FROM stored_resources WHERE refreshed_by_user_id = @id",
+                new { id = other.Id }
+            )
+        );
     }
 
     [Fact]
@@ -333,7 +371,9 @@ public class AccountServiceTests
         var (f, svc, db) = Setup();
         using var _f = f;
 
-        var outcomes = await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => Task.Run(() => svc.SignInExternalAsync(Id("Google", "race")))));
+        var outcomes = await Task.WhenAll(
+            Enumerable.Range(0, 8).Select(_ => Task.Run(() => svc.SignInExternalAsync(Id("Google", "race"))))
+        );
 
         Assert.All(outcomes, o => Assert.True(o is SignInOutcome.Created or SignInOutcome.SignedIn));
         Assert.Equal(1, await db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM users"));

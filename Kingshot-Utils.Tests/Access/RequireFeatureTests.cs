@@ -21,8 +21,11 @@ public sealed class GateProbeController : Controller
 public class RequireFeatureTests
 {
     private static SiteFactory NewFactory() =>
-        TestSignInStartupFilter.UseTestSignIn(new SiteFactory().ConfigureTestServices(s =>
-            s.AddControllersWithViews().AddApplicationPart(typeof(GateProbeController).Assembly)));
+        TestSignInStartupFilter.UseTestSignIn(
+            new SiteFactory().ConfigureTestServices(s =>
+                s.AddControllersWithViews().AddApplicationPart(typeof(GateProbeController).Assembly)
+            )
+        );
 
     private static async Task SetAsync(SiteFactory f, string audience) =>
         await f.Services.GetRequiredService<FeatureAccessStore>().SaveAsync("player.lookup", audience);

@@ -15,14 +15,23 @@ public class StatusPagesTests
     private static async Task<(HttpResponseMessage Res, string Html)> GetAsync(HttpClient client, string url, bool arabic = false)
     {
         using var req = new HttpRequestMessage(HttpMethod.Get, url);
-        if (arabic) req.Headers.Add("Cookie", ArabicCookie);
+        if (arabic)
+            req.Headers.Add("Cookie", ArabicCookie);
         var res = await client.SendAsync(req);
         return (res, await res.Content.ReadAsStringAsync());
     }
 
     private static async Task SavePermits(SiteFactory f, int permits, int? homeKid = null, string? homeTag = null) =>
-        await f.Services.GetRequiredService<ISiteSettingsService>()
-            .SaveAsync(new SiteSettings { PerIpPermitsPerMinute = permits, HomeKingdomId = homeKid, HomeAllianceTag = homeTag });
+        await f
+            .Services.GetRequiredService<ISiteSettingsService>()
+            .SaveAsync(
+                new SiteSettings
+                {
+                    PerIpPermitsPerMinute = permits,
+                    HomeKingdomId = homeKid,
+                    HomeAllianceTag = homeTag,
+                }
+            );
 
     [Fact]
     public void Default_per_ip_permits_is_60()

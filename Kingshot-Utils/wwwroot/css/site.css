@@ -3275,3 +3275,140 @@ a.home-vs-side:hover .home-vs-name {
   max-inline-size: 24rem;
   margin-block-end: 12px;
 }
+
+/* ---------------------------------------------------------- diagnostics -- */
+/* Error details: label/value pairs, then the stack trace, which always reads left to right. */
+.admin-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  margin: 0 0 16px;
+}
+
+.admin-facts > div {
+  display: contents;
+}
+
+.admin-facts dt {
+  color: var(--ks-mute);
+  font-weight: 600;
+}
+
+.admin-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.admin-stack {
+  max-block-size: 60vh;
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid var(--ks-hairline);
+  border-radius: 8px;
+  background: var(--ks-card);
+  color: var(--ks-ink);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------ copy button -- */
+/* A small inline button beside an id; the invisible ::after widens the tap target to 44px. */
+.copy-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  margin-inline-start: 4px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ks-mute);
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+.copy-btn::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: 44px;
+  block-size: 44px;
+  transform: translate(-50%, -50%);
+}
+
+[dir="rtl"] .copy-btn::after {
+  transform: translate(50%, -50%);
+}
+
+.copy-btn:hover,
+.copy-btn:focus-visible {
+  border-color: var(--ks-hairline);
+  color: var(--ks-ink);
+}
+
+.copy-btn svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.copy-btn .copy-done,
+.copy-btn[data-copied] .copy-icon {
+  display: none;
+}
+
+.copy-btn[data-copied] .copy-done {
+  display: inline;
+}
+
+.copy-btn[data-copied] {
+  color: var(--ks-sage-ink);
+}
+
+/* ------------------------------------------------------- busy placeholders -- */
+/* While a refresh runs, data blocks show as placeholders instead of stale numbers. */
+main[aria-busy="true"] .panel,
+main[aria-busy="true"] .home-card,
+main[aria-busy="true"] .stat-strip {
+  position: relative;
+}
+
+main[aria-busy="true"] .panel::before,
+main[aria-busy="true"] .home-card::before,
+main[aria-busy="true"] .stat-strip::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent) var(--ks-track);
+  background-size: 200% 100%;
+  opacity: 0.7;
+  animation: skeleton 1.2s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes skeleton {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main[aria-busy="true"] .panel::before,
+  main[aria-busy="true"] .home-card::before,
+  main[aria-busy="true"] .stat-strip::before {
+    animation: none;
+  }
+}

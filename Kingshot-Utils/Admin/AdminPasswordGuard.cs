@@ -12,19 +12,23 @@ public static class AdminPasswordGuard
 
     public static void Check(string? initialPassword, bool isDevelopment, ILogger logger)
     {
-        if (string.IsNullOrEmpty(initialPassword)) return;
+        if (string.IsNullOrEmpty(initialPassword))
+            return;
 
         var tooShort = initialPassword.Length < AdminCredentialService.MinPasswordLength;
         var placeholder = initialPassword.StartsWith(PlaceholderPrefix, StringComparison.OrdinalIgnoreCase);
-        if (!tooShort && !placeholder) return;
+        if (!tooShort && !placeholder)
+            return;
 
         var reason = tooShort
             ? $"is shorter than {AdminCredentialService.MinPasswordLength} characters"
             : $"still starts with \"{PlaceholderPrefix}\" (the example value)";
-        var message = $"Admin:InitialPassword {reason}. Set a password of at least {AdminCredentialService.MinPasswordLength} " +
-                      "characters (environment variable Admin__InitialPassword, or ADMIN_INITIAL_PASSWORD in .env for Docker Compose).";
+        var message =
+            $"Admin:InitialPassword {reason}. Set a password of at least {AdminCredentialService.MinPasswordLength} "
+            + "characters (environment variable Admin__InitialPassword, or ADMIN_INITIAL_PASSWORD in .env for Docker Compose).";
 
-        if (!isDevelopment) throw new InvalidOperationException(message);
+        if (!isDevelopment)
+            throw new InvalidOperationException(message);
         logger.LogWarning("{Message} Allowed in Development only.", message);
     }
 }

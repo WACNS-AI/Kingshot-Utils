@@ -19,9 +19,10 @@ public sealed class DbOptions
         if (string.IsNullOrWhiteSpace(def))
         {
             throw new InvalidOperationException(
-                "ConnectionStrings:Default is not configured. Set it with user-secrets in development " +
-                "(dotnet user-secrets set \"ConnectionStrings:Default\" \"Server=...;Database=...;User ID=...;Password=...\") " +
-                "or the environment variable ConnectionStrings__Default in production.");
+                "ConnectionStrings:Default is not configured. Set it with user-secrets in development "
+                    + "(dotnet user-secrets set \"ConnectionStrings:Default\" \"Server=...;Database=...;User ID=...;Password=...\") "
+                    + "or the environment variable ConnectionStrings__Default in production."
+            );
         }
 
         var ro = configuration["ConnectionStrings:ReadOnly"];

@@ -23,7 +23,8 @@ public sealed partial class MigrationRunner(IMySqlDb db, ILogger<MigrationRunner
         // GET_LOCK is per connection, so the whole run uses one connection.
         await using var conn = await db.OpenAsync(false, ct);
         var got = await conn.ExecuteScalarAsync<int?>(
-            new CommandDefinition($"SELECT GET_LOCK({LockExpr}, @timeout)", new { timeout = LockTimeoutSeconds }, cancellationToken: ct));
+            new CommandDefinition($"SELECT GET_LOCK({LockExpr}, @timeout)", new { timeout = LockTimeoutSeconds }, cancellationToken: ct)
+        );
         if (got != 1)
         {
             throw new InvalidOperationException($"Could not acquire the migration lock for this database within {LockTimeoutSeconds}s.");
@@ -31,16 +32,22 @@ public sealed partial class MigrationRunner(IMySqlDb db, ILogger<MigrationRunner
 
         try
         {
-            await conn.ExecuteAsync(new CommandDefinition(
-                """
-                CREATE TABLE IF NOT EXISTS schema_migrations (
-                    version INT NOT NULL PRIMARY KEY,
-                    name VARCHAR(200) NOT NULL,
-                    applied_utc DATETIME(6) NOT NULL
-                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
-                """, cancellationToken: ct));
+            await conn.ExecuteAsync(
+                new CommandDefinition(
+                    """
+                    CREATE TABLE IF NOT EXISTS schema_migrations (
+                        version INT NOT NULL PRIMARY KEY,
+                        name VARCHAR(200) NOT NULL,
+                        applied_utc DATETIME(6) NOT NULL
+                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+                    """,
+                    cancellationToken: ct
+                )
+            );
 
-            var done = (await conn.QueryAsync<int>(new CommandDefinition("SELECT version FROM schema_migrations", cancellationToken: ct))).ToHashSet();
+            var done = (
+                await conn.QueryAsync<int>(new CommandDefinition("SELECT version FROM schema_migrations", cancellationToken: ct))
+            ).ToHashSet();
             var applied = new List<string>();
 
             foreach (var m in migrations.Where(m => !done.Contains(m.Version)))
@@ -48,9 +55,18 @@ public sealed partial class MigrationRunner(IMySqlDb db, ILogger<MigrationRunner
                 log.LogInformation("Applying migration {Migration}", m.Stem);
                 // DDL is non-transactional in MySQL: run the file, then record the version only if it all succeeded.
                 await conn.ExecuteAsync(new CommandDefinition(m.Sql, cancellationToken: ct));
-                await conn.ExecuteAsync(new CommandDefinition(
-                    "INSERT INTO schema_migrations (version, name, applied_utc) VALUES (@Version, @Name, @now)",
-                    new { m.Version, m.Name, now = DateTime.UtcNow }, cancellationToken: ct));
+                await conn.ExecuteAsync(
+                    new CommandDefinition(
+                        "INSERT INTO schema_migrations (version, name, applied_utc) VALUES (@Version, @Name, @now)",
+                        new
+                        {
+                            m.Version,
+                            m.Name,
+                            now = DateTime.UtcNow,
+                        },
+                        cancellationToken: ct
+                    )
+                );
                 applied.Add(m.Stem);
             }
 

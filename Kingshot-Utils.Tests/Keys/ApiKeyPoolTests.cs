@@ -135,7 +135,8 @@ public class ApiKeyPoolTests
         do
         {
             rec = (await store.ListAsync()).Single(r => r.Id == id);
-            if (!rec.Invalid) await Task.Delay(50);
+            if (!rec.Invalid)
+                await Task.Delay(50);
         } while (!rec.Invalid && ++tries < 100);
         Assert.True(rec.Invalid);
         Assert.False(rec.Enabled);
@@ -150,7 +151,8 @@ public class ApiKeyPoolTests
         pool.Report(l, MightPulseStatus.Forbidden, null);
         Assert.DoesNotContain(pool.Snapshot(), h => h.KeyId == l.KeyId);
         Assert.NotNull(await pool.AcquireAsync("x", CallPriority.Interactive, 0, default));
-        for (var i = 0; i < 100 && _store.MarkedInvalid.Count == 0; i++) await Task.Delay(20);
+        for (var i = 0; i < 100 && _store.MarkedInvalid.Count == 0; i++)
+            await Task.Delay(20);
         Assert.Equal([l.KeyId], _store.MarkedInvalid);
     }
 
@@ -161,12 +163,14 @@ public class ApiKeyPoolTests
         var pool = Pool();
         await pool.ReloadAsync();
         var one = pool.LeaseOf(1)!;
-        for (var i = 0; i < 5; i++) pool.Report(one, MightPulseStatus.Unavailable, null);
+        for (var i = 0; i < 5; i++)
+            pool.Report(one, MightPulseStatus.Unavailable, null);
 
         var snap = pool.Snapshot();
         Assert.True(snap.Single(h => h.KeyId == 1).BreakerOpen);
         Assert.False(snap.Single(h => h.KeyId == 2).BreakerOpen);
-        for (var i = 0; i < 4; i++) Assert.Equal(2, (await Lease(pool, "r" + i)).KeyId);
+        for (var i = 0; i < 4; i++)
+            Assert.Equal(2, (await Lease(pool, "r" + i)).KeyId);
     }
 
     [Fact]
@@ -218,7 +222,8 @@ public class ApiKeyPoolTests
         await pool.ReloadAsync();
         _store.Add(2);
         _store.Raise();
-        for (var i = 0; i < 100 && pool.Snapshot().Count < 2; i++) await Task.Delay(20);
+        for (var i = 0; i < 100 && pool.Snapshot().Count < 2; i++)
+            await Task.Delay(20);
         Assert.Equal(2, pool.Snapshot().Count);
     }
 
@@ -239,7 +244,8 @@ public class ApiKeyPoolTests
         var pool = Pool();
         var l = await Lease(pool);
         pool.Report(l, MightPulseStatus.Ok, null);
-        for (var i = 0; i < 100 && _store.Touched.Count == 0; i++) await Task.Delay(20);
+        for (var i = 0; i < 100 && _store.Touched.Count == 0; i++)
+            await Task.Delay(20);
         Assert.Equal([1], _store.Touched);
     }
 }

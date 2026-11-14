@@ -21,10 +21,12 @@ public abstract record MightPulseResource
     public static bool TryParse(string? key, out MightPulseResource? resource)
     {
         resource = null;
-        if (string.IsNullOrEmpty(key) || key.Length > MaxKeyLength) return false;
+        if (string.IsNullOrEmpty(key) || key.Length > MaxKeyLength)
+            return false;
 
         var parsed = ParseCore(key);
-        if (parsed is null || parsed.Key != key) return false;
+        if (parsed is null || parsed.Key != key)
+            return false;
 
         resource = parsed;
         return true;
@@ -44,10 +46,12 @@ public abstract record MightPulseResource
                 };
             case "players" when parts.Length == 2:
                 var ids = parts[1].Split(',');
-                if (ids.Length is < 1 or > IdParsing.MaxCompareIds) return null;
+                if (ids.Length is < 1 or > IdParsing.MaxCompareIds)
+                    return null;
                 foreach (var id in ids)
                 {
-                    if (!IdParsing.TryParseGovernorId(id, out _)) return null;
+                    if (!IdParsing.TryParseGovernorId(id, out _))
+                        return null;
                 }
 
                 return new PlayersBatchResource(ids);
@@ -72,7 +76,9 @@ public abstract record MightPulseResource
             case "kvkmatchups" when parts.Length == 1:
                 return new KvkMatchupsResource();
             case "kingdoms" when parts.Length == 3:
-                return TryInt(parts[1], KingdomsPageResource.MaxPage, out var page) && TryInt(parts[2], KingdomsPageResource.MaxSize, out var size)
+                return
+                    TryInt(parts[1], KingdomsPageResource.MaxPage, out var page)
+                    && TryInt(parts[2], KingdomsPageResource.MaxSize, out var size)
                     ? new KingdomsPageResource(page, size)
                     : null;
             default:

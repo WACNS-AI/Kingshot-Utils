@@ -41,9 +41,12 @@ public sealed partial class AuditFilter(AuditLog audit) : IAsyncActionFilter
 
         var http = context.HttpContext;
         var details = await FormDetailsAsync(http.Request);
-        var target = string.Join(' ', context.RouteData.Values
-            .Where(v => v.Key is not ("controller" or "action") && v.Value is not null)
-            .Select(v => $"{v.Key}={v.Value}"));
+        var target = string.Join(
+            ' ',
+            context
+                .RouteData.Values.Where(v => v.Key is not ("controller" or "action") && v.Value is not null)
+                .Select(v => $"{v.Key}={v.Value}")
+        );
 
         var executed = await next();
         var outcome = executed.Exception is not null && !executed.ExceptionHandled ? "exception" : Outcome(executed.Result, http);
@@ -54,10 +57,14 @@ public sealed partial class AuditFilter(AuditLog audit) : IAsyncActionFilter
     internal static string? AuditName(ActionExecutingContext context)
     {
         var metadata = context.ActionDescriptor.EndpointMetadata;
-        if (metadata.OfType<AuditAttribute>().LastOrDefault() is { } explicitName) return explicitName.Name;
-        if (!HttpMethods.IsPost(context.HttpContext.Request.Method)) return null;
-        if (metadata.OfType<IAllowAnonymous>().Any()) return null;
-        if (!metadata.OfType<AuthorizeAttribute>().Any(a => a.Policy == AdminAuth.OwnerPolicy)) return null;
+        if (metadata.OfType<AuditAttribute>().LastOrDefault() is { } explicitName)
+            return explicitName.Name;
+        if (!HttpMethods.IsPost(context.HttpContext.Request.Method))
+            return null;
+        if (metadata.OfType<IAllowAnonymous>().Any())
+            return null;
+        if (!metadata.OfType<AuthorizeAttribute>().Any(a => a.Policy == AdminAuth.OwnerPolicy))
+            return null;
 
         var descriptor = context.ActionDescriptor as ControllerActionDescriptor;
         var controller = descriptor?.ControllerName ?? "admin";
@@ -71,7 +78,8 @@ public sealed partial class AuditFilter(AuditLog audit) : IAsyncActionFilter
         var sb = new StringBuilder(s.Length + 4);
         for (var i = 0; i < s.Length; i++)
         {
-            if (char.IsUpper(s[i]) && i > 0) sb.Append('-');
+            if (char.IsUpper(s[i]) && i > 0)
+                sb.Append('-');
             sb.Append(char.ToLowerInvariant(s[i]));
         }
 
@@ -80,10 +88,10 @@ public sealed partial class AuditFilter(AuditLog audit) : IAsyncActionFilter
 
     private static async Task<string?> FormDetailsAsync(HttpRequest request)
     {
-        if (!request.HasFormContentType) return null;
+        if (!request.HasFormContentType)
+            return null;
         var form = await request.ReadFormAsync();
-        var parts = form
-            .Where(f => !SkippedFields.Contains(f.Key))
+        var parts = form.Where(f => !SkippedFields.Contains(f.Key))
             .Select(f => $"{f.Key}={(SecretField().IsMatch(f.Key) ? (string.IsNullOrEmpty(f.Value) ? "" : "***") : (string?)f.Value)}")
             .ToList();
         return parts.Count == 0 ? null : string.Join("; ", parts);
@@ -106,7 +114,8 @@ public sealed partial class AuditFilter(AuditLog audit) : IAsyncActionFilter
                 var query = QueryHelpers.ParseQuery(location[q..]);
                 foreach (var p in OutcomeParams)
                 {
-                    if (query.TryGetValue(p, out var v) && v.Count > 0) return $"{p}:{v[0]}";
+                    if (query.TryGetValue(p, out var v) && v.Count > 0)
+                        return $"{p}:{v[0]}";
                 }
             }
 

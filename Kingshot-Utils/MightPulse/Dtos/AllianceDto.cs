@@ -14,11 +14,14 @@ public record AllianceDto : Envelope
     public long? Kid { get; init; }
     public string? Tag { get; init; }
     public IReadOnlyList<string>? Include { get; init; }
-    [JsonPropertyName("alliance")] public AllianceInfoDto? Info { get; init; }
+
+    [JsonPropertyName("alliance")]
+    public AllianceInfoDto? Info { get; init; }
     public IReadOnlyList<RosterMemberDto>? Members { get; init; }
     public int? MemberCount { get; init; }
 
-    [JsonIgnore] public IReadOnlyList<RosterMemberDto>? Roster => Members;
+    [JsonIgnore]
+    public IReadOnlyList<RosterMemberDto>? Roster => Members;
 }
 
 public record AllianceInfoDto

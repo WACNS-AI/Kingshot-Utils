@@ -21,7 +21,10 @@ public class SecretProtectorTests
     [InlineData(64)]
     public void Master_keys_longer_than_32_bytes_round_trip(int length)
     {
-        using var f = new SiteFactory().WithConfig("Secrets:MasterKey", Convert.ToBase64String(Enumerable.Repeat((byte)9, length).ToArray()));
+        using var f = new SiteFactory().WithConfig(
+            "Secrets:MasterKey",
+            Convert.ToBase64String(Enumerable.Repeat((byte)9, length).ToArray())
+        );
         var p = f.Services.GetRequiredService<ISecretProtector>();
         Assert.Equal("سر", p.Unprotect(SecretPurposes.MightPulseKey, p.Protect(SecretPurposes.MightPulseKey, "سر")));
     }

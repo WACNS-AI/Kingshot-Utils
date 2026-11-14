@@ -14,21 +14,53 @@ using Microsoft.AspNetCore.WebUtilities;
 namespace Kingshot_Utils.Traffic;
 
 public sealed record RequestLogEntry(
-    DateTime Utc, string Method, string Path, string? Query, int Status, int DurationMs, string? Ip,
-    string? Country, string? Region, string? City, string? UserAgent, string Device, string? Os, string? Browser,
-    bool IsBot, bool IsStatic, long? UserId, bool IsOwner, string? Referer);
+    DateTime Utc,
+    string Method,
+    string Path,
+    string? Query,
+    int Status,
+    int DurationMs,
+    string? Ip,
+    string? Country,
+    string? Region,
+    string? City,
+    string? UserAgent,
+    string Device,
+    string? Os,
+    string? Browser,
+    bool IsBot,
+    bool IsStatic,
+    long? UserId,
+    bool IsOwner,
+    string? Referer,
+    string? TraceId = null
+);
 
 /// <summary>
 /// Times every request and hands a <see cref="RequestLogEntry"/> to <see cref="RequestLogWriter"/> once the response is
 /// done (or failed). Which requests are kept follows the request-log settings. Never slows or fails a request: the
 /// queue drops entries when the database falls behind.
 /// </summary>
-public sealed partial class RequestLogMiddleware(RequestDelegate next, RequestLogWriter writer, ISiteSettingsService settings, TimeProvider time)
+public sealed partial class RequestLogMiddleware(
+    RequestDelegate next,
+    RequestLogWriter writer,
+    ISiteSettingsService settings,
+    TimeProvider time
+)
 {
     /// <summary>Set by the forwarded-headers middleware when it took the client address from a trusted proxy.</summary>
     private const string TrustedProxyMarker = "X-Original-For";
 
-    private static readonly HashSet<string> StaticRoots = new(StringComparer.OrdinalIgnoreCase) { "lib", "css", "js", "fonts", "img", "images", "assets" };
+    private static readonly HashSet<string> StaticRoots = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "lib",
+        "css",
+        "js",
+        "fonts",
+        "img",
+        "images",
+        "assets",
+    };
 
     [GeneratedRegex("(?i)code|state|token|pass|secret|key|signature|sig$")]
     private static partial Regex SecretParam();
@@ -69,48 +101,69 @@ public sealed partial class RequestLogMiddleware(RequestDelegate next, RequestLo
         var request = context.Request;
         var path = request.PathBase.Add(request.Path).Value ?? "/";
         var isStatic = IsStatic(path);
-        if (isStatic && !s.RequestLogStaticFiles) return null;
+        if (isStatic && !s.RequestLogStaticFiles)
+            return null;
 
         var ua = request.Headers.UserAgent.ToString();
         var info = UserAgentInfo.Parse(ua);
-        if (info.IsBot && !s.RequestLogBots) return null;
+        if (info.IsBot && !s.RequestLogBots)
+            return null;
 
         var (userId, isOwner) = Who(context.User);
-        if (isOwner && !s.RequestLogOwner) return null;
+        if (isOwner && !s.RequestLogOwner)
+            return null;
 
         var trusted = request.Headers.ContainsKey(TrustedProxyMarker);
         return new RequestLogEntry(
-            utc, request.Method, Cap(path, 500)!, s.RequestLogQueryStrings ? Cap(RedactQuery(request.QueryString.Value), 1000) : null,
+            utc,
+            request.Method,
+            Cap(path, 500)!,
+            s.RequestLogQueryStrings ? Cap(RedactQuery(request.QueryString.Value), 1000) : null,
             failed ? StatusCodes.Status500InternalServerError : context.Response.StatusCode,
             (int)Math.Min(int.MaxValue, Math.Max(0, elapsed.TotalMilliseconds)),
             ClientIp.Of(context),
             trusted ? Country(request.Headers["CF-IPCountry"].ToString()) : null,
             trusted ? Cap(Header(request, "cf-region"), 100) : null,
             trusted ? Cap(Header(request, "cf-ipcity"), 100) : null,
-            Cap(ua.Length == 0 ? null : ua, 500), info.Device, info.Os, info.Browser, info.IsBot, isStatic, userId, isOwner,
-            Cap(request.Headers.Referer.ToString() is { Length: > 0 } r ? r : null, 500));
+            Cap(ua.Length == 0 ? null : ua, 500),
+            info.Device,
+            info.Os,
+            info.Browser,
+            info.IsBot,
+            isStatic,
+            userId,
+            isOwner,
+            Cap(request.Headers.Referer.ToString() is { Length: > 0 } r ? r : null, 500),
+            Diagnostics.TraceRef.Current(context)
+        );
     }
 
     internal static bool IsStatic(string path)
     {
         var trimmed = path.TrimStart('/');
         var slash = trimmed.IndexOf('/');
-        if (slash > 0 && StaticRoots.Contains(trimmed[..slash])) return true;
+        if (slash > 0 && StaticRoots.Contains(trimmed[..slash]))
+            return true;
         return Path.HasExtension(path);
     }
 
-    private static (long? UserId, bool IsOwner) Who(ClaimsPrincipal user)
+    internal static (long? UserId, bool IsOwner) Who(ClaimsPrincipal user)
     {
         long? id = null;
         var site = user.Identities.FirstOrDefault(i => i.IsAuthenticated && i.AuthenticationType != AdminAuth.Scheme);
-        if (site is not null && long.TryParse(site.FindFirst(ClaimTypes.NameIdentifier)?.Value, NumberStyles.None, CultureInfo.InvariantCulture, out var uid)) id = uid;
+        if (
+            site is not null
+            && long.TryParse(site.FindFirst(ClaimTypes.NameIdentifier)?.Value, NumberStyles.None, CultureInfo.InvariantCulture, out var uid)
+        )
+            id = uid;
         return (id, user.IsInRole(Roles.Owner));
     }
 
     /// <summary>The query string with secret-looking values (OAuth code/state, tokens, keys) replaced by ***.</summary>
     internal static string? RedactQuery(string? query)
     {
-        if (string.IsNullOrEmpty(query) || query == "?") return null;
+        if (string.IsNullOrEmpty(query) || query == "?")
+            return null;
         var parsed = QueryHelpers.ParseQuery(query);
         var sb = new StringBuilder();
         foreach (var (key, values) in parsed)
@@ -125,7 +178,9 @@ public sealed partial class RequestLogMiddleware(RequestDelegate next, RequestLo
     }
 
     private static string? Country(string? code) =>
-        code is { Length: 2 } && char.IsAsciiLetter(code[0]) && char.IsAsciiLetter(code[1]) && code != "XX" ? code.ToUpperInvariant() : null;
+        code is { Length: 2 } && char.IsAsciiLetter(code[0]) && char.IsAsciiLetter(code[1]) && code != "XX"
+            ? code.ToUpperInvariant()
+            : null;
 
     /// <summary>
     /// A Cloudflare location header. Kestrel reads header bytes as Latin-1, so a UTF-8 city name ("São Paulo", "القاهرة")
@@ -134,9 +189,12 @@ public sealed partial class RequestLogMiddleware(RequestDelegate next, RequestLo
     private static string? Header(HttpRequest request, string name)
     {
         var raw = request.Headers[name].ToString();
-        if (raw.Length == 0) return null;
-        if (raw.All(c => c < 0x80)) return raw;
-        if (raw.Any(c => c > 0xFF)) return raw; // already decoded
+        if (raw.Length == 0)
+            return null;
+        if (raw.All(c => c < 0x80))
+            return raw;
+        if (raw.Any(c => c > 0xFF))
+            return raw; // already decoded
         try
         {
             var bytes = raw.Select(c => (byte)c).ToArray();
@@ -148,15 +206,22 @@ public sealed partial class RequestLogMiddleware(RequestDelegate next, RequestLo
         }
     }
 
-    private static string? Cap(string? s, int max) => s is null ? null : s.Length <= max ? s : s[..max];
+    private static string? Cap(string? s, int max) =>
+        s is null ? null
+        : s.Length <= max ? s
+        : s[..max];
 }
 
 /// <summary>
 /// Saves request-log entries in batches from a bounded queue, and deletes rows past
 /// <see cref="SiteSettings.RequestLogRetentionDays"/> (0 keeps them forever) about once an hour.
 /// </summary>
-public sealed class RequestLogWriter(IMySqlDb db, ISiteSettingsService settings, TimeProvider time, ILogger<RequestLogWriter>? logger = null)
-    : BackgroundService
+public sealed class RequestLogWriter(
+    IMySqlDb db,
+    ISiteSettingsService settings,
+    TimeProvider time,
+    ILogger<RequestLogWriter>? logger = null
+) : BackgroundService
 {
     public const int Capacity = 20_000;
     public const int BatchSize = 500;
@@ -164,7 +229,8 @@ public sealed class RequestLogWriter(IMySqlDb db, ISiteSettingsService settings,
     private static readonly TimeSpan PruneEvery = TimeSpan.FromHours(1);
 
     private readonly Channel<RequestLogEntry> _queue = Channel.CreateBounded<RequestLogEntry>(
-        new BoundedChannelOptions(Capacity) { FullMode = BoundedChannelFullMode.DropWrite, SingleReader = true });
+        new BoundedChannelOptions(Capacity) { FullMode = BoundedChannelFullMode.DropWrite, SingleReader = true }
+    );
 
     private readonly SemaphoreSlim _flushGate = new(1, 1);
     private DateTime _lastPrune = DateTime.MinValue;
@@ -204,7 +270,8 @@ public sealed class RequestLogWriter(IMySqlDb db, ISiteSettingsService settings,
                 }
             }
 
-            if (batch.Count > 0) await InsertAsync(batch).ConfigureAwait(false);
+            if (batch.Count > 0)
+                await InsertAsync(batch).ConfigureAwait(false);
         }
         finally
         {
@@ -218,19 +285,38 @@ public sealed class RequestLogWriter(IMySqlDb db, ISiteSettingsService settings,
         {
             // One multi-row INSERT per batch.
             var sql = new StringBuilder(
-                "INSERT INTO request_log (utc, method, path, query, status, duration_ms, ip, country, region, city, user_agent, device, os, browser, " +
-                "is_bot, is_static, user_id, is_owner, referer) VALUES ");
+                "INSERT INTO request_log (utc, method, path, query, status, duration_ms, ip, country, region, city, user_agent, device, os, browser, "
+                    + "is_bot, is_static, user_id, is_owner, referer, trace_id) VALUES "
+            );
             var args = new Dapper.DynamicParameters();
             for (var i = 0; i < batch.Count; i++)
             {
                 var e = batch[i];
-                if (i > 0) sql.Append(',');
-                sql.Append($"(@u{i},@m{i},@p{i},@q{i},@s{i},@d{i},@ip{i},@c{i},@r{i},@ci{i},@ua{i},@dv{i},@o{i},@b{i},@bt{i},@st{i},@us{i},@ow{i},@rf{i})");
-                args.Add($"u{i}", e.Utc); args.Add($"m{i}", e.Method); args.Add($"p{i}", e.Path); args.Add($"q{i}", e.Query);
-                args.Add($"s{i}", e.Status); args.Add($"d{i}", e.DurationMs); args.Add($"ip{i}", e.Ip); args.Add($"c{i}", e.Country);
-                args.Add($"r{i}", e.Region); args.Add($"ci{i}", e.City); args.Add($"ua{i}", e.UserAgent); args.Add($"dv{i}", e.Device);
-                args.Add($"o{i}", e.Os); args.Add($"b{i}", e.Browser); args.Add($"bt{i}", e.IsBot); args.Add($"st{i}", e.IsStatic);
-                args.Add($"us{i}", e.UserId); args.Add($"ow{i}", e.IsOwner); args.Add($"rf{i}", e.Referer);
+                if (i > 0)
+                    sql.Append(',');
+                sql.Append(
+                    $"(@u{i},@m{i},@p{i},@q{i},@s{i},@d{i},@ip{i},@c{i},@r{i},@ci{i},@ua{i},@dv{i},@o{i},@b{i},@bt{i},@st{i},@us{i},@ow{i},@rf{i},@tr{i})"
+                );
+                args.Add($"u{i}", e.Utc);
+                args.Add($"m{i}", e.Method);
+                args.Add($"p{i}", e.Path);
+                args.Add($"q{i}", e.Query);
+                args.Add($"s{i}", e.Status);
+                args.Add($"d{i}", e.DurationMs);
+                args.Add($"ip{i}", e.Ip);
+                args.Add($"c{i}", e.Country);
+                args.Add($"r{i}", e.Region);
+                args.Add($"ci{i}", e.City);
+                args.Add($"ua{i}", e.UserAgent);
+                args.Add($"dv{i}", e.Device);
+                args.Add($"o{i}", e.Os);
+                args.Add($"b{i}", e.Browser);
+                args.Add($"bt{i}", e.IsBot);
+                args.Add($"st{i}", e.IsStatic);
+                args.Add($"us{i}", e.UserId);
+                args.Add($"ow{i}", e.IsOwner);
+                args.Add($"rf{i}", e.Referer);
+                args.Add($"tr{i}", e.TraceId);
             }
 
             await db.ExecuteAsync(sql.ToString(), args, CancellationToken.None).ConfigureAwait(false);
@@ -244,12 +330,14 @@ public sealed class RequestLogWriter(IMySqlDb db, ISiteSettingsService settings,
     private async Task PruneIfDueAsync(CancellationToken ct)
     {
         var now = time.GetUtcNow().UtcDateTime;
-        if (now - _lastPrune < PruneEvery) return;
+        if (now - _lastPrune < PruneEvery)
+            return;
         _lastPrune = now;
         try
         {
             var days = (await settings.GetAsync(ct).ConfigureAwait(false)).RequestLogRetentionDays;
-            if (days > 0) await PruneAsync(now - TimeSpan.FromDays(days), ct).ConfigureAwait(false);
+            if (days > 0)
+                await PruneAsync(now - TimeSpan.FromDays(days), ct).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -260,8 +348,9 @@ public sealed class RequestLogWriter(IMySqlDb db, ISiteSettingsService settings,
     /// <summary>Deletes rows older than <paramref name="cutoff"/> in chunks, so a long backlog never locks the table for long.</summary>
     public async Task PruneAsync(DateTime cutoff, CancellationToken ct = default)
     {
-        while (await db.ExecuteAsync("DELETE FROM request_log WHERE utc < @cutoff LIMIT 5000", new { cutoff }, ct).ConfigureAwait(false) == 5000)
-        {
-        }
+        while (
+            await db.ExecuteAsync("DELETE FROM request_log WHERE utc < @cutoff LIMIT 5000", new { cutoff }, ct).ConfigureAwait(false)
+            == 5000
+        ) { }
     }
 }

@@ -35,7 +35,9 @@ public sealed class SiteSettingsService(IMySqlDb db, IDomainEventPublisher event
             INSERT INTO site_settings (id, json, updated_utc) VALUES (1, @json, @now) AS new
             ON DUPLICATE KEY UPDATE json = new.json, updated_utc = new.updated_utc
             """,
-            new { json = JsonSerializer.Serialize(settings, Json), now = DateTime.UtcNow }, ct);
+            new { json = JsonSerializer.Serialize(settings, Json), now = DateTime.UtcNow },
+            ct
+        );
         _cached = settings;
         await events.PublishAsync(new SiteSettingsChanged(settings, DateTime.UtcNow), ct);
     }

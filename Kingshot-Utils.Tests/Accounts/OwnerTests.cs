@@ -23,8 +23,9 @@ public class OwnerTests
         s.PostFormAsync("/admin/claim", "/admin/claim", new() { ["password"] = password });
 
     private static Task<long> OwnerCountAsync(SiteFactory f) =>
-        f.Services.GetRequiredService<IMySqlDb>().ExecuteScalarAsync<long>(
-            "SELECT COUNT(*) FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE r.role_key = 'owner'")!;
+        f
+            .Services.GetRequiredService<IMySqlDb>()
+            .ExecuteScalarAsync<long>("SELECT COUNT(*) FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE r.role_key = 'owner'")!;
 
     [Fact]
     public async Task Signed_in_user_without_owner_sees_claim_form_when_no_owner_exists()
@@ -50,7 +51,10 @@ public class OwnerTests
         using var f = NewFactory();
         await SignInFlowTests.EnableAsync(f, "Google");
         var s = await UserSession.SignedInAsync(f, Id("g1"));
-        Assert.Equal(HttpStatusCode.Redirect, (await s.PostFormAsync("/admin/login", "/admin/login", new() { ["password"] = AdminSession.OwnerPassword })).StatusCode);
+        Assert.Equal(
+            HttpStatusCode.Redirect,
+            (await s.PostFormAsync("/admin/login", "/admin/login", new() { ["password"] = AdminSession.OwnerPassword })).StatusCode
+        );
         Assert.Contains("data-claim-prompt", await (await s.GetAsync("/admin")).Content.ReadAsStringAsync());
 
         var res = await s.PostFormAsync("/account", "/signout");
@@ -138,7 +142,8 @@ public class OwnerTests
         Assert.Contains("data-login-error", await wrong.Content.ReadAsStringAsync());
         Assert.False(await f.Services.GetRequiredService<AccountService>().OwnerExistsAsync());
 
-        for (var i = 0; i < 4; i++) await Claim(s, "wrong-" + i);
+        for (var i = 0; i < 4; i++)
+            await Claim(s, "wrong-" + i);
 
         var locked = await Claim(s, AdminSession.OwnerPassword);
         Assert.Contains("data-login-locked", await locked.Content.ReadAsStringAsync());
@@ -154,7 +159,10 @@ public class OwnerTests
         await Claim(first, AdminSession.OwnerPassword);
 
         Assert.Equal(HttpStatusCode.Forbidden, (await second.GetAsync("/admin/claim")).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await second.PostFormAsync("/account", "/admin/claim", new() { ["password"] = AdminSession.OwnerPassword })).StatusCode);
+        Assert.Equal(
+            HttpStatusCode.Forbidden,
+            (await second.PostFormAsync("/account", "/admin/claim", new() { ["password"] = AdminSession.OwnerPassword })).StatusCode
+        );
         Assert.Equal(HttpStatusCode.Forbidden, (await second.GetAsync("/admin")).StatusCode);
         Assert.Equal(1, await OwnerCountAsync(f));
 
@@ -284,7 +292,8 @@ public class OwnerTests
         using var f = NewFactory();
         var accounts = f.Services.GetRequiredService<AccountService>();
         var ids = new List<long>();
-        for (var i = 0; i < 8; i++) ids.Add((await UserSession.SignedInAsync(f, Id("p" + i))).UserId!.Value);
+        for (var i = 0; i < 8; i++)
+            ids.Add((await UserSession.SignedInAsync(f, Id("p" + i))).UserId!.Value);
 
         var results = await Task.WhenAll(ids.Select(id => Task.Run(() => accounts.ClaimOwnerAsync(id))));
 
@@ -303,19 +312,19 @@ public class OwnerTests
 
         async Task<string> Run(bool link, bool denied)
         {
-            var http = new DefaultHttpContext
-            {
-                RequestServices = new ServiceCollection().AddLogging().BuildServiceProvider(),
-            };
+            var http = new DefaultHttpContext { RequestServices = new ServiceCollection().AddLogging().BuildServiceProvider() };
             var props = new AuthenticationProperties();
-            if (link) props.Items["link"] = "7";
+            if (link)
+                props.Items["link"] = "7";
             if (denied)
             {
                 await options.Events.OnAccessDenied(new AccessDeniedContext(http, scheme, options) { Properties = props });
             }
             else
             {
-                await options.Events.OnRemoteFailure(new RemoteFailureContext(http, scheme, options, new Exception("x")) { Properties = props });
+                await options.Events.OnRemoteFailure(
+                    new RemoteFailureContext(http, scheme, options, new Exception("x")) { Properties = props }
+                );
             }
 
             return http.Response.Headers.Location.ToString();

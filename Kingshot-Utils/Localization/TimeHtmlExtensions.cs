@@ -12,7 +12,8 @@ public static class TimeHtmlExtensions
     /// </summary>
     public static IHtmlContent LocalTime(this IHtmlHelper html, string? iso, string mode = "both")
     {
-        if (string.IsNullOrEmpty(iso)) return html.NotAvailable();
+        if (string.IsNullOrEmpty(iso))
+            return html.NotAvailable();
 
         var tag = new TagBuilder("time");
         tag.Attributes["data-local"] = mode;

@@ -17,7 +17,8 @@ public sealed record ApiKeyHealth(
     bool Invalid,
     bool BreakerOpen,
     DateTimeOffset? BlockedUntil,
-    RateLimitSnapshot? Latest);
+    RateLimitSnapshot? Latest
+);
 
 /// <summary>
 /// Spreads MightPulse calls over the stored keys. Every key keeps its own <see cref="QuotaGovernor"/> and
@@ -65,8 +66,14 @@ public sealed class ApiKeyPool : IDisposable
 
     private async Task ReloadQuietlyAsync()
     {
-        try { await ReloadAsync().ConfigureAwait(false); }
-        catch (Exception ex) { _logger?.LogWarning(ex, "Reloading the MightPulse key pool failed"); }
+        try
+        {
+            await ReloadAsync().ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogWarning(ex, "Reloading the MightPulse key pool failed");
+        }
     }
 
     /// <summary>Re-reads the usable keys. Keys that survive keep their governor and breaker state.</summary>
@@ -79,12 +86,14 @@ public sealed class ApiKeyPool : IDisposable
             lock (_gate)
             {
                 var old = _entries.ToDictionary(e => e.Record.Id);
-                _entries = usable.Select(u =>
-                {
-                    if (old.TryGetValue(u.Record.Id, out var e) && e.Lease.Secret == u.Secret)
-                        return e;
-                    return new Entry(u.Record, u.Secret, new QuotaGovernor(_time), new CircuitBreaker(_time));
-                }).ToArray();
+                _entries = usable
+                    .Select(u =>
+                    {
+                        if (old.TryGetValue(u.Record.Id, out var e) && e.Lease.Secret == u.Secret)
+                            return e;
+                        return new Entry(u.Record, u.Secret, new QuotaGovernor(_time), new CircuitBreaker(_time));
+                    })
+                    .ToArray();
                 _loaded = true;
             }
         }
@@ -99,21 +108,33 @@ public sealed class ApiKeyPool : IDisposable
 
     /// <summary>Picks a key for a call. Null when no key can serve it (none stored, all blocked or tripped, or a
     /// background call with the combined daily room at or below the reserve).</summary>
-    public async Task<ApiKeyLease?> AcquireAsync(string resourceKey, CallPriority priority, int interactiveDailyReserve, CancellationToken ct)
+    public async Task<ApiKeyLease?> AcquireAsync(
+        string resourceKey,
+        CallPriority priority,
+        int interactiveDailyReserve,
+        CancellationToken ct
+    )
     {
         await EnsureLoadedAsync(ct).ConfigureAwait(false);
         var now = _time.GetUtcNow();
         var candidates = Selectable(_entries);
-        if (candidates.Count == 0) return null;
-        if (priority == CallPriority.Background && CombinedRoom(candidates) <= interactiveDailyReserve) return null;
+        if (candidates.Count == 0)
+            return null;
+        if (priority == CallPriority.Background && CombinedRoom(candidates) <= interactiveDailyReserve)
+            return null;
 
         IEnumerable<Entry> ordered = candidates.OrderByDescending(RemainingDay).ThenBy(e => e.Record.Id);
-        if (_sticky.TryGetValue(resourceKey, out var s) && s.Until > now && candidates.FirstOrDefault(e => e.Record.Id == s.KeyId) is { } sticky)
+        if (
+            _sticky.TryGetValue(resourceKey, out var s)
+            && s.Until > now
+            && candidates.FirstOrDefault(e => e.Record.Id == s.KeyId) is { } sticky
+        )
             ordered = ordered.Prepend(sticky);
 
         foreach (var e in ordered)
         {
-            if (!e.Breaker.TryAcquire()) continue; // consumes the half-open trial only for the key actually used
+            if (!e.Breaker.TryAcquire())
+                continue; // consumes the half-open trial only for the key actually used
             Remember(resourceKey, e.Record.Id, now);
             return e.Lease;
         }
@@ -151,8 +172,18 @@ public sealed class ApiKeyPool : IDisposable
     }
 
     public IReadOnlyList<ApiKeyHealth> Snapshot() =>
-        _entries.Select(e => new ApiKeyHealth(e.Record.Id, e.Record.Label, e.Record.Last4, e.Record.Enabled, e.Record.Invalid,
-            e.Breaker.IsOpen, e.Governor.BlockedUntil, e.Governor.Latest)).ToList();
+        _entries
+            .Select(e => new ApiKeyHealth(
+                e.Record.Id,
+                e.Record.Label,
+                e.Record.Last4,
+                e.Record.Enabled,
+                e.Record.Invalid,
+                e.Breaker.IsOpen,
+                e.Governor.BlockedUntil,
+                e.Governor.Latest
+            ))
+            .ToList();
 
     /// <summary>True when <see cref="AcquireAsync"/> would currently find a key (without consuming anything).</summary>
     public bool AnyAvailable(CallPriority p, int reserve)
@@ -162,7 +193,11 @@ public sealed class ApiKeyPool : IDisposable
     }
 
     private List<Entry> Selectable(Entry[] entries) =>
-        entries.Where(e => e is { Record: { Enabled: true, Invalid: false } } && e.Governor.CanSpend(CallPriority.Interactive, 0) && !e.Breaker.IsOpen).ToList();
+        entries
+            .Where(e =>
+                e is { Record: { Enabled: true, Invalid: false } } && e.Governor.CanSpend(CallPriority.Interactive, 0) && !e.Breaker.IsOpen
+            )
+            .ToList();
 
     private static int RemainingDay(Entry e) => e.Governor.Latest?.RemainingDay ?? int.MaxValue; // unknown counts as room
 
@@ -171,7 +206,8 @@ public sealed class ApiKeyPool : IDisposable
         long sum = 0;
         foreach (var e in candidates)
         {
-            if (e.Governor.Latest?.RemainingDay is not { } r) return long.MaxValue; // one unknown key means room
+            if (e.Governor.Latest?.RemainingDay is not { } r)
+                return long.MaxValue; // one unknown key means room
             sum += r;
         }
 
@@ -181,29 +217,36 @@ public sealed class ApiKeyPool : IDisposable
     private void Remember(string resourceKey, int keyId, DateTimeOffset now)
     {
         _sticky[resourceKey] = (keyId, now + StickyFor);
-        if (_sticky.Count <= StickyLimit) return;
+        if (_sticky.Count <= StickyLimit)
+            return;
         lock (_gate)
         {
-            if (_sticky.Count <= StickyLimit) return;
+            if (_sticky.Count <= StickyLimit)
+                return;
             foreach (var (k, v) in _sticky)
-                if (v.Until <= now) _sticky.TryRemove(k, out _);
-            if (_sticky.Count > StickyLimit) _sticky.Clear();
+                if (v.Until <= now)
+                    _sticky.TryRemove(k, out _);
+            if (_sticky.Count > StickyLimit)
+                _sticky.Clear();
         }
     }
 
     private void Remove(int keyId)
     {
-        lock (_gate) _entries = _entries.Where(e => e.Record.Id != keyId).ToArray();
+        lock (_gate)
+            _entries = _entries.Where(e => e.Record.Id != keyId).ToArray();
     }
 
     private void Touch(int keyId)
     {
         var e = _entries.FirstOrDefault(x => x.Record.Id == keyId);
-        if (e is null) return;
+        if (e is null)
+            return;
         var now = _time.GetUtcNow();
         lock (e)
         {
-            if (now - e.LastTouch < TouchEvery) return; // last_used is only a hint; skip a database write per call
+            if (now - e.LastTouch < TouchEvery)
+                return; // last_used is only a hint; skip a database write per call
             e.LastTouch = now;
         }
 
@@ -212,7 +255,13 @@ public sealed class ApiKeyPool : IDisposable
 
     private async Task RunQuietly(Func<Task> work, string message)
     {
-        try { await work().ConfigureAwait(false); }
-        catch (Exception ex) { _logger?.LogWarning(ex, "{Message}", message); }
+        try
+        {
+            await work().ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            _logger?.LogWarning(ex, "{Message}", message);
+        }
     }
 }

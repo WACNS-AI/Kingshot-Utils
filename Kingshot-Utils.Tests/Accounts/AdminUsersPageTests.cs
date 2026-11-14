@@ -12,7 +12,8 @@ public class AdminUsersPageTests
 
     private static async Task<long> AddUserAsync(SiteFactory f, string key, string name, string? email = null, bool verified = false)
     {
-        var outcome = await f.Services.GetRequiredService<AccountService>()
+        var outcome = await f
+            .Services.GetRequiredService<AccountService>()
             .SignInExternalAsync(new ExternalIdentity("Google", key, name, email, verified, null));
         return ((SignInOutcome.Created)outcome).User.Id;
     }
@@ -45,7 +46,10 @@ public class AdminUsersPageTests
         Assert.Equal(HttpStatusCode.Forbidden, (await user.GetAsync("/admin/plans")).StatusCode);
 
         var id = await AddUserAsync(f, "victim", "Victim");
-        Assert.Equal(HttpStatusCode.Forbidden, (await user.PostFormAsync("/account", $"/admin/users/{id}/ban", new() { ["banned"] = "true" })).StatusCode);
+        Assert.Equal(
+            HttpStatusCode.Forbidden,
+            (await user.PostFormAsync("/account", $"/admin/users/{id}/ban", new() { ["banned"] = "true" })).StatusCode
+        );
         Assert.Null((await f.Services.GetRequiredService<AccountService>().GetAsync(id))!.BannedUtc);
     }
 
@@ -115,8 +119,17 @@ public class AdminUsersPageTests
         var supporter = (await plans.ListAsync()).Single(p => p.Key == "supporter");
         var owner = await AdminSession.SignedInAsync(f);
 
-        var res = await owner.PostFormAsync("/admin/users", $"/admin/users/{uid}/plan",
-            new() { ["planId"] = supporter.Id.ToString(), ["endDate"] = "2099-01-31", ["note"] = "gift", ["q"] = "Aldric" });
+        var res = await owner.PostFormAsync(
+            "/admin/users",
+            $"/admin/users/{uid}/plan",
+            new()
+            {
+                ["planId"] = supporter.Id.ToString(),
+                ["endDate"] = "2099-01-31",
+                ["note"] = "gift",
+                ["q"] = "Aldric",
+            }
+        );
         Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
         Assert.Equal("/admin/users?q=Aldric&done=planned", Loc(res));
 
@@ -144,8 +157,11 @@ public class AdminUsersPageTests
         var plans = f.Services.GetRequiredService<PlanService>();
         var owner = await AdminSession.SignedInAsync(f);
 
-        var res = await owner.PostFormAsync("/admin/users", $"/admin/users/{uid}/plan",
-            new() { ["planId"] = (await plans.ListAsync())[1].Id.ToString(), ["endDate"] = endDate });
+        var res = await owner.PostFormAsync(
+            "/admin/users",
+            $"/admin/users/{uid}/plan",
+            new() { ["planId"] = (await plans.ListAsync())[1].Id.ToString(), ["endDate"] = endDate }
+        );
         Assert.Equal("/admin/users?error=date", Loc(res));
         Assert.Null(await plans.AssignmentFor(uid));
     }
@@ -158,15 +174,22 @@ public class AdminUsersPageTests
         var idle = await AddUserAsync(f, "b", "Idle Ian");
         var db = f.Services.GetRequiredService<Kingshot_Utils.Data.IMySqlDb>();
         var now = DateTime.UtcNow;
-        async Task Log(long user, DateTime at, string outcome) => await db.ExecuteAsync(
-            "INSERT INTO refresh_log (resource_key, user_id, ip, requested_utc, outcome) VALUES ('player:governor:12345', @user, NULL, @at, @outcome)",
-            new { user, at, outcome });
+        async Task Log(long user, DateTime at, string outcome) =>
+            await db.ExecuteAsync(
+                "INSERT INTO refresh_log (resource_key, user_id, ip, requested_utc, outcome) VALUES ('player:governor:12345', @user, NULL, @at, @outcome)",
+                new
+                {
+                    user,
+                    at,
+                    outcome,
+                }
+            );
         await Log(busy, now.AddHours(-1), "ok");
         await Log(busy, now.AddHours(-2), "failed");
         await Log(busy, now.AddHours(-3), "toosoon"); // never reached the API: not a refresh
         await Log(busy, now.AddHours(-4), "pending"); // reached the API and spent quota, like the cap counts it
         await Log(busy, now.AddHours(-5), "notfound");
-        await Log(busy, now.AddHours(-30), "ok");     // outside the 24 hours
+        await Log(busy, now.AddHours(-30), "ok"); // outside the 24 hours
         var owner = await AdminSession.SignedInAsync(f);
 
         var html = await BodyAsync(await owner.GetAsync("/admin/users"));
@@ -199,7 +222,11 @@ public class AdminUsersPageTests
         var uid = await AddUserAsync(f, "a", "Aldric");
         var plans = f.Services.GetRequiredService<PlanService>();
         var owner = await AdminSession.SignedInAsync(f);
-        var res = await owner.PostFormAsync("/admin/users", $"/admin/users/{uid}/plan", new() { ["planId"] = (await plans.ListAsync())[1].Id.ToString(), ["endDate"] = "9999-12-31" });
+        var res = await owner.PostFormAsync(
+            "/admin/users",
+            $"/admin/users/{uid}/plan",
+            new() { ["planId"] = (await plans.ListAsync())[1].Id.ToString(), ["endDate"] = "9999-12-31" }
+        );
         Assert.Equal("/admin/users?error=date", Loc(res));
         Assert.Null(await plans.AssignmentFor(uid));
     }
@@ -234,7 +261,10 @@ public class AdminUsersPageTests
         var accounts = f.Services.GetRequiredService<AccountService>();
         var stampBefore = (await accounts.GetAsync(first.UserId!.Value))!.SecurityStamp;
 
-        Assert.Equal("/account?r=transferred", Loc(await first.PostFormAsync("/admin/users", $"/admin/users/{targetId}/owner", new() { ["confirm"] = "TRANSFER" })));
+        Assert.Equal(
+            "/account?r=transferred",
+            Loc(await first.PostFormAsync("/admin/users", $"/admin/users/{targetId}/owner", new() { ["confirm"] = "TRANSFER" }))
+        );
         Assert.NotEqual(stampBefore, (await accounts.GetAsync(first.UserId!.Value))!.SecurityStamp);
 
         var res = await stale.PostFormAsync("/account", $"/admin/users/{stale.UserId}/owner", new() { ["confirm"] = "TRANSFER" });
@@ -294,7 +324,10 @@ public class AdminUsersPageTests
 
         Assert.Equal("/admin/users?done=deleted", Loc(await owner.PostFormAsync("/admin/users", $"/admin/users/{uid}/delete", new())));
         Assert.Null(await accounts.GetAsync(uid));
-        Assert.Equal("/admin/users?error=deleteowner", Loc(await owner.PostFormAsync("/admin/users", $"/admin/users/{owner.UserId}/delete", new())));
+        Assert.Equal(
+            "/admin/users?error=deleteowner",
+            Loc(await owner.PostFormAsync("/admin/users", $"/admin/users/{owner.UserId}/delete", new()))
+        );
         Assert.NotNull(await accounts.GetAsync(owner.UserId!.Value));
     }
 
@@ -359,9 +392,18 @@ public class AdminUsersPageTests
         var banned = await AddUserAsync(f, "b", "Banned Bo");
         await accounts.SetBannedAsync(banned, true);
 
-        Assert.Equal("/admin/users?error=transfer", Loc(await s.PostFormAsync("/admin/users", $"/admin/users/{banned}/owner", new() { ["confirm"] = "TRANSFER" })));
-        Assert.Equal("/admin/users?error=missing", Loc(await s.PostFormAsync("/admin/users", "/admin/users/987654/owner", new() { ["confirm"] = "TRANSFER" })));
-        Assert.Equal("/admin/users?error=transfer", Loc(await s.PostFormAsync("/admin/users", $"/admin/users/{s.UserId}/owner", new() { ["confirm"] = "TRANSFER" })));
+        Assert.Equal(
+            "/admin/users?error=transfer",
+            Loc(await s.PostFormAsync("/admin/users", $"/admin/users/{banned}/owner", new() { ["confirm"] = "TRANSFER" }))
+        );
+        Assert.Equal(
+            "/admin/users?error=missing",
+            Loc(await s.PostFormAsync("/admin/users", "/admin/users/987654/owner", new() { ["confirm"] = "TRANSFER" }))
+        );
+        Assert.Equal(
+            "/admin/users?error=transfer",
+            Loc(await s.PostFormAsync("/admin/users", $"/admin/users/{s.UserId}/owner", new() { ["confirm"] = "TRANSFER" }))
+        );
         Assert.True(await accounts.IsOwnerAsync(s.UserId!.Value));
     }
 
@@ -426,6 +468,7 @@ public class AdminUsersPageTests
     }
 
     private static Task<long> CountOwnersAsync(SiteFactory f) =>
-        f.Services.GetRequiredService<Kingshot_Utils.Data.IMySqlDb>().ExecuteScalarAsync<long>(
-            "SELECT COUNT(*) FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE r.role_key = 'owner'")!;
+        f
+            .Services.GetRequiredService<Kingshot_Utils.Data.IMySqlDb>()
+            .ExecuteScalarAsync<long>("SELECT COUNT(*) FROM user_roles ur JOIN roles r ON r.id = ur.role_id WHERE r.role_key = 'owner'")!;
 }

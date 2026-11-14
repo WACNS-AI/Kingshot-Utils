@@ -22,7 +22,8 @@ public sealed class HomeRefreshJob(
     IMySqlDb db,
     TimeProvider time,
     ILogger<HomeRefreshJob>? logger = null,
-    ApiCallLog? callLog = null) : BackgroundService
+    ApiCallLog? callLog = null
+) : BackgroundService
 {
     public static readonly TimeSpan Tick = TimeSpan.FromMinutes(1);
     private static readonly TimeSpan PruneEvery = TimeSpan.FromDays(1);
@@ -34,7 +35,8 @@ public sealed class HomeRefreshJob(
     public static IReadOnlyList<MightPulseResource> HomeResources(int kid, string? tag)
     {
         var list = new List<MightPulseResource> { new KingdomResource(kid) };
-        if (!string.IsNullOrEmpty(tag)) list.Add(new AllianceResource(kid, tag));
+        if (!string.IsNullOrEmpty(tag))
+            list.Add(new AllianceResource(kid, tag));
         list.Add(new KvkResource(kid));
         list.Add(new KvkScoresResource(kid));
         list.Add(new EventsResource(kid));
@@ -48,7 +50,10 @@ public sealed class HomeRefreshJob(
         {
             while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false))
             {
-                try { await RunOnceAsync(time.GetUtcNow(), stoppingToken).ConfigureAwait(false); }
+                try
+                {
+                    await RunOnceAsync(time.GetUtcNow(), stoppingToken).ConfigureAwait(false);
+                }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
                     logger?.LogWarning(ex, "The home refresh tick failed");
@@ -60,10 +65,12 @@ public sealed class HomeRefreshJob(
 
     internal async Task RunOnceAsync(DateTimeOffset now, CancellationToken ct)
     {
+        using var activity = Diagnostics.Telemetry.StartRoot("HomeRefreshJob tick");
         var s = await settings.GetAsync(ct).ConfigureAwait(false);
         await PruneAsync(now, s, ct).ConfigureAwait(false);
 
-        if (s.HomeKingdomId is not { } kid) return;
+        if (s.HomeKingdomId is not { } kid)
+            return;
         var data = TimeSpan.FromMinutes(s.HomeDataRefreshMinutes);
         foreach (var r in HomeResources(kid, s.HomeAllianceTag))
         {
@@ -71,10 +78,17 @@ public sealed class HomeRefreshJob(
             try
             {
                 var every = r is KvkScoresResource ? await ScoresEveryAsync(r, now, s, ct).ConfigureAwait(false) : data;
-                if (every is null || !await IsDueAsync(r, now, every.Value, ct).ConfigureAwait(false)) continue;
-                if (callLog is not null && await callLog.CallsTodayAsync(ApiCallSource.Background, ct).ConfigureAwait(false) >= s.BackgroundMaxCallsPerDay)
+                if (every is null || !await IsDueAsync(r, now, every.Value, ct).ConfigureAwait(false))
+                    continue;
+                if (
+                    callLog is not null
+                    && await callLog.CallsTodayAsync(ApiCallSource.Background, ct).ConfigureAwait(false) >= s.BackgroundMaxCallsPerDay
+                )
                 {
-                    logger?.LogInformation("The background daily budget ({Budget}) is used up; the home job waits for tomorrow", s.BackgroundMaxCallsPerDay);
+                    logger?.LogInformation(
+                        "The background daily budget ({Budget}) is used up; the home job waits for tomorrow",
+                        s.BackgroundMaxCallsPerDay
+                    );
                     return;
                 }
 
@@ -96,11 +110,15 @@ public sealed class HomeRefreshJob(
         KvkScoresDto? scores = null;
         if (copy is not null)
         {
-            try { scores = JsonSerializer.Deserialize<KvkScoresDto>(copy.Json, MightPulseJson.Options); }
+            try
+            {
+                scores = JsonSerializer.Deserialize<KvkScoresDto>(copy.Json, MightPulseJson.Options);
+            }
             catch (JsonException) { }
         }
 
-        if (KvkRunning(scores, now, TimeSpan.FromMinutes(Math.Max(0, s.KvkGraceMinutes)))) return TimeSpan.FromMinutes(s.HomeScoresRefreshMinutes);
+        if (KvkRunning(scores, now, TimeSpan.FromMinutes(Math.Max(0, s.KvkGraceMinutes))))
+            return TimeSpan.FromMinutes(s.HomeScoresRefreshMinutes);
         return s.HomeScoresIdleMinutes > 0 ? TimeSpan.FromMinutes(s.HomeScoresIdleMinutes) : null;
     }
 
@@ -109,10 +127,12 @@ public sealed class HomeRefreshJob(
     {
         foreach (var day in scores?.Days ?? [])
         {
-            if (day.BeginTs is not { } b || day.EndTs is not { } e) continue;
+            if (day.BeginTs is not { } b || day.EndTs is not { } e)
+                continue;
             var begin = DateTimeOffset.FromUnixTimeSeconds(b) - grace;
             var end = DateTimeOffset.FromUnixTimeSeconds(e) + grace;
-            if (now >= begin && now <= end) return true;
+            if (now >= begin && now <= end)
+                return true;
         }
 
         return false;
@@ -121,18 +141,24 @@ public sealed class HomeRefreshJob(
     private async Task<bool> IsDueAsync(MightPulseResource r, DateTimeOffset now, TimeSpan every, CancellationToken ct)
     {
         var last = (await store.GetAsync(r.Key, ct).ConfigureAwait(false))?.FetchedUtc;
-        if (_attempts.TryGetValue(r.Key, out var attempt) && (last is null || attempt > last)) last = attempt;
+        if (_attempts.TryGetValue(r.Key, out var attempt) && (last is null || attempt > last))
+            last = attempt;
         return last is null || now - last >= every;
     }
 
     private async Task PruneAsync(DateTimeOffset now, SiteSettings s, CancellationToken ct)
     {
-        if (_lastPrune is { } last && now - last < PruneEvery) return;
+        if (_lastPrune is { } last && now - last < PruneEvery)
+            return;
         _lastPrune = now; // also when it fails: a failing prune retries tomorrow, not every minute
         try
         {
-            await db.ExecuteAsync("DELETE FROM refresh_log WHERE requested_utc < @cutoff",
-                new { cutoff = (now - TimeSpan.FromDays(s.RefreshLogRetentionDays)).UtcDateTime }, ct).ConfigureAwait(false);
+            await db.ExecuteAsync(
+                    "DELETE FROM refresh_log WHERE requested_utc < @cutoff",
+                    new { cutoff = (now - TimeSpan.FromDays(s.RefreshLogRetentionDays)).UtcDateTime },
+                    ct
+                )
+                .ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

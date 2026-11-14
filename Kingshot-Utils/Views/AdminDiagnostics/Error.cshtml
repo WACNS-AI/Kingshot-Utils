@@ -1,0 +1,30 @@
+@using System.Globalization
+@using Kingshot_Utils.Diagnostics
+@model ErrorEntry
+@{
+    ViewData["Title"] = L["Admin.Errors.Detail"].Value;
+}
+
+<div class="admin">
+<partial name="_Head" model="@(("errors", (string?)null, (string?)null))" />
+
+<div class="admin-panes">
+    <h2 class="admin-group-title">@L["Admin.Errors.Detail"]</h2>
+    <dl class="admin-facts" data-error-detail="@Model.Id">
+        <div><dt>@L["Admin.Log.Time"]</dt><dd><time datetime="@Model.Utc.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture)" data-local="both">@Model.Utc.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) UTC</time></dd></div>
+        <div><dt>@L["Admin.Errors.Type"]</dt><dd dir="ltr">@Model.ExceptionType</dd></div>
+        <div><dt>@L["Admin.Errors.Where"]</dt><dd dir="ltr">@(Model.Path is null ? Model.Source : $"{Model.Method} {Model.Path}{Model.Query}")</dd></div>
+        @if (Model.UserId is { } uid)
+        {
+            <div><dt>@L["Admin.Audit.Actor"]</dt><dd><a href="/admin/users?q=@uid.ToString(CultureInfo.InvariantCulture)">#@uid.ToString(CultureInfo.InvariantCulture)</a></dd></div>
+        }
+        @if (Model.Ip is not null)
+        {
+            <div><dt>@L["Admin.Log.Ip"]</dt><dd dir="ltr"><a href="/admin/traffic?ip=@Uri.EscapeDataString(Model.Ip)">@Model.Ip</a></dd></div>
+        }
+        <div><dt>@L["Admin.Diag.Reference"]</dt><dd dir="ltr"><a href="/admin/trace/@Model.TraceId"><code>@Model.TraceId</code></a></dd></div>
+    </dl>
+    <pre dir="ltr" class="admin-stack">@Model.Detail</pre>
+    <p class="meta"><a href="/admin/trace/@Model.TraceId">@L["Admin.Diag.OpenTrace"]</a> · <a href="/admin/errors">@L["Admin.Errors.Back"]</a></p>
+</div>
+</div>

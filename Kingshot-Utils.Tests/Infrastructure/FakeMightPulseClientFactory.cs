@@ -10,7 +10,8 @@ public sealed class FakeMightPulseClientFactory(FakeMightPulseClient client) : I
 
     public IMightPulseClient ForLease(ApiKeyLease lease, int? maxAgeSeconds)
     {
-        lock (Requests) Requests.Add((lease.KeyId, maxAgeSeconds));
+        lock (Requests)
+            Requests.Add((lease.KeyId, maxAgeSeconds));
         return client;
     }
 }

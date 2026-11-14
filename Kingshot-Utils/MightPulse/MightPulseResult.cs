@@ -1,6 +1,10 @@
 namespace Kingshot_Utils.MightPulse;
 
-public enum CallPriority { Interactive, Background }
+public enum CallPriority
+{
+    Interactive,
+    Background,
+}
 
 public enum MightPulseStatus
 {
@@ -23,7 +27,8 @@ public sealed record MightPulseResult<T>(
     TimeSpan? RetryAfter = null,
     string? ErrorCode = null,
     string? ResourceKey = null,
-    DateTimeOffset? DataTime = null)
+    DateTimeOffset? DataTime = null
+)
 {
     public bool IsOk => Status == MightPulseStatus.Ok && Value is not null;
 }

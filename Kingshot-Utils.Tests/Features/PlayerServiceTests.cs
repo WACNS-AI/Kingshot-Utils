@@ -84,14 +84,16 @@ public class PlayerServiceTests
     public async Task Profile_reads_visible_governor_gear_items_defensively()
     {
         var fake = new FakeMightPulseClient();
-        fake.Player.Returns(TestFixtures.Load<PlayerDto>("player_full.json") with
-        {
-            GovGear = new GovGearDto
+        fake.Player.Returns(
+            TestFixtures.Load<PlayerDto>("player_full.json") with
             {
-                Hidden = false,
-                Items = [Json("""{"name":"Crown","slot":"Head","level":"12","quality_label":"Mythic"}"""), Json("7")],
-            },
-        });
+                GovGear = new GovGearDto
+                {
+                    Hidden = false,
+                    Items = [Json("""{"name":"Crown","slot":"Head","level":"12","quality_label":"Mythic"}"""), Json("7")],
+                },
+            }
+        );
 
         var p = (await Service(fake).GetProfileAsync("183828662", CancellationToken.None)).Model!;
 
@@ -104,8 +106,7 @@ public class PlayerServiceTests
     public async Task Pending_profile_carries_retry_after_and_defaults_to_five_seconds()
     {
         var fake = new FakeMightPulseClient();
-        fake.Player.Enqueue(new(MightPulseStatus.Pending, RetryAfter: TimeSpan.FromSeconds(7)))
-            .Enqueue(new(MightPulseStatus.Pending));
+        fake.Player.Enqueue(new(MightPulseStatus.Pending, RetryAfter: TimeSpan.FromSeconds(7))).Enqueue(new(MightPulseStatus.Pending));
         var service = Service(fake);
 
         var first = await service.GetProfileAsync("183828662", CancellationToken.None);
@@ -146,11 +147,13 @@ public class PlayerServiceTests
     public async Task Compare_uses_one_batch_call_with_base_and_ranks_in_requested_order()
     {
         var fake = new FakeMightPulseClient();
-        fake.PlayersBatch.Returns(TestFixtures.Load<PlayersBatchDto>("players_batch.json") with
-        {
-            NotFound = [Json("99999999")],
-            Pending = [Json("\"88888888\"")],
-        });
+        fake.PlayersBatch.Returns(
+            TestFixtures.Load<PlayersBatchDto>("players_batch.json") with
+            {
+                NotFound = [Json("99999999")],
+                Pending = [Json("\"88888888\"")],
+            }
+        );
         string[] ids = ["177028650", "134423818", "99999999", "182042648", "88888888"];
 
         var page = await Service(fake).CompareAsync(ids, CancellationToken.None);

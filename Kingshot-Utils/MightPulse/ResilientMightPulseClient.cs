@@ -34,7 +34,8 @@ public sealed class ResilientMightPulseClient(
     BackgroundRefreshQueue? refreshQueue = null,
     ApiCallLog? callLog = null,
     ResourceViews? views = null,
-    IHttpContextAccessor? http = null) : IMightPulseClient, IMightPulseRefresher
+    IHttpContextAccessor? http = null
+) : IMightPulseClient, IMightPulseRefresher
 {
     private const int MaxAttempts = 3;
 
@@ -52,65 +53,94 @@ public sealed class ResilientMightPulseClient(
     /// <summary>The memory key of a remembered NotFound answer for a resource key.</summary>
     public static string NegativeKey(string key) => "notfound|" + key;
 
-    public Task<MightPulseResult<PlayerDto>> GetPlayerAsync(string id, PlayerIncludes include = PlayerIncludes.Base,
-        PlayerIdType idType = PlayerIdType.GovernorId, CallPriority priority = CallPriority.Interactive, CancellationToken ct = default) =>
-        Player(new PlayerResource(id, idType), priority, false, null, ct);
+    public Task<MightPulseResult<PlayerDto>> GetPlayerAsync(
+        string id,
+        PlayerIncludes include = PlayerIncludes.Base,
+        PlayerIdType idType = PlayerIdType.GovernorId,
+        CallPriority priority = CallPriority.Interactive,
+        CancellationToken ct = default
+    ) => Player(new PlayerResource(id, idType), priority, false, null, ct);
 
-    public Task<MightPulseResult<PlayersBatchDto>> GetPlayersAsync(IReadOnlyList<string> ids, PlayerIncludes include = PlayerIncludes.Base,
-        CallPriority priority = CallPriority.Interactive, CancellationToken ct = default)
+    public Task<MightPulseResult<PlayersBatchDto>> GetPlayersAsync(
+        IReadOnlyList<string> ids,
+        PlayerIncludes include = PlayerIncludes.Base,
+        CallPriority priority = CallPriority.Interactive,
+        CancellationToken ct = default
+    )
     {
         if (ids.Count > MightPulseHttpClient.MaxBatchIds)
             throw new ArgumentException($"At most {MightPulseHttpClient.MaxBatchIds} ids per request.", nameof(ids));
         return Batch(new PlayersBatchResource(ids), priority, false, null, ct);
     }
 
-    public Task<MightPulseResult<AllianceDto>> GetAllianceAsync(int kid, string tag,
+    public Task<MightPulseResult<AllianceDto>> GetAllianceAsync(
+        int kid,
+        string tag,
         AllianceIncludes include = AllianceIncludes.Info | AllianceIncludes.Roster,
-        CallPriority priority = CallPriority.Interactive, CancellationToken ct = default) =>
-        Alliance(new AllianceResource(kid, tag), priority, false, null, ct);
+        CallPriority priority = CallPriority.Interactive,
+        CancellationToken ct = default
+    ) => Alliance(new AllianceResource(kid, tag), priority, false, null, ct);
 
-    public Task<MightPulseResult<KingdomPage>> GetKingdomsAsync(int page = 1, int size = 24,
-        CallPriority priority = CallPriority.Interactive, CancellationToken ct = default) =>
-        KingdomsList(new KingdomsPageResource(page, size), priority, false, null, ct);
+    public Task<MightPulseResult<KingdomPage>> GetKingdomsAsync(
+        int page = 1,
+        int size = 24,
+        CallPriority priority = CallPriority.Interactive,
+        CancellationToken ct = default
+    ) => KingdomsList(new KingdomsPageResource(page, size), priority, false, null, ct);
 
-    public Task<MightPulseResult<KingdomDetailDto>> GetKingdomAsync(int kid, bool includeBoards = false,
-        CallPriority priority = CallPriority.Interactive, CancellationToken ct = default) =>
-        Kingdom(new KingdomResource(kid), priority, false, null, ct);
+    public Task<MightPulseResult<KingdomDetailDto>> GetKingdomAsync(
+        int kid,
+        bool includeBoards = false,
+        CallPriority priority = CallPriority.Interactive,
+        CancellationToken ct = default
+    ) => Kingdom(new KingdomResource(kid), priority, false, null, ct);
 
-    public Task<MightPulseResult<RanksDto>> GetRanksAsync(int kid, string board, int limit = 100,
-        CallPriority priority = CallPriority.Interactive, CancellationToken ct = default) =>
-        Ranks(new RanksResource(kid, board), priority, false, null, ct);
+    public Task<MightPulseResult<RanksDto>> GetRanksAsync(
+        int kid,
+        string board,
+        int limit = 100,
+        CallPriority priority = CallPriority.Interactive,
+        CancellationToken ct = default
+    ) => Ranks(new RanksResource(kid, board), priority, false, null, ct);
 
-    public Task<MightPulseResult<KingdomEventsDto>> GetEventsAsync(int kid,
-        CallPriority priority = CallPriority.Interactive, CancellationToken ct = default) =>
-        Events(new EventsResource(kid), priority, false, null, ct);
+    public Task<MightPulseResult<KingdomEventsDto>> GetEventsAsync(
+        int kid,
+        CallPriority priority = CallPriority.Interactive,
+        CancellationToken ct = default
+    ) => Events(new EventsResource(kid), priority, false, null, ct);
 
-    public Task<MightPulseResult<KvkDto>> GetKvkAsync(int kid,
-        CallPriority priority = CallPriority.Interactive, CancellationToken ct = default) =>
-        Kvk(new KvkResource(kid), priority, false, null, ct);
+    public Task<MightPulseResult<KvkDto>> GetKvkAsync(
+        int kid,
+        CallPriority priority = CallPriority.Interactive,
+        CancellationToken ct = default
+    ) => Kvk(new KvkResource(kid), priority, false, null, ct);
 
-    public Task<MightPulseResult<KvkScoresDto>> GetKvkScoresAsync(int kid,
-        CallPriority priority = CallPriority.Interactive, CancellationToken ct = default) =>
-        KvkScores(new KvkScoresResource(kid), priority, false, null, ct);
+    public Task<MightPulseResult<KvkScoresDto>> GetKvkScoresAsync(
+        int kid,
+        CallPriority priority = CallPriority.Interactive,
+        CancellationToken ct = default
+    ) => KvkScores(new KvkScoresResource(kid), priority, false, null, ct);
 
     public Task<MightPulseResult<KvkMatchupsDto>> GetKvkMatchupsAsync(
-        CallPriority priority = CallPriority.Interactive, CancellationToken ct = default) =>
-        KvkMatchups(new KvkMatchupsResource(), priority, false, null, ct);
+        CallPriority priority = CallPriority.Interactive,
+        CancellationToken ct = default
+    ) => KvkMatchups(new KvkMatchupsResource(), priority, false, null, ct);
 
-    public async Task<MightPulseResult<object>> RefreshAsync(MightPulseResource r, CallPriority p, long? userId, CancellationToken ct) => r switch
-    {
-        PlayerResource x => Box(await Player(x, p, true, userId, ct).ConfigureAwait(false)),
-        PlayersBatchResource x => Box(await Batch(x, p, true, userId, ct).ConfigureAwait(false)),
-        AllianceResource x => Box(await Alliance(x, p, true, userId, ct).ConfigureAwait(false)),
-        KingdomResource x => Box(await Kingdom(x, p, true, userId, ct).ConfigureAwait(false)),
-        RanksResource x => Box(await Ranks(x, p, true, userId, ct).ConfigureAwait(false)),
-        EventsResource x => Box(await Events(x, p, true, userId, ct).ConfigureAwait(false)),
-        KvkResource x => Box(await Kvk(x, p, true, userId, ct).ConfigureAwait(false)),
-        KvkScoresResource x => Box(await KvkScores(x, p, true, userId, ct).ConfigureAwait(false)),
-        KvkMatchupsResource x => Box(await KvkMatchups(x, p, true, userId, ct).ConfigureAwait(false)),
-        KingdomsPageResource x => Box(await KingdomsList(x, p, true, userId, ct).ConfigureAwait(false)),
-        _ => throw new ArgumentException("Unknown resource type.", nameof(r)),
-    };
+    public async Task<MightPulseResult<object>> RefreshAsync(MightPulseResource r, CallPriority p, long? userId, CancellationToken ct) =>
+        r switch
+        {
+            PlayerResource x => Box(await Player(x, p, true, userId, ct).ConfigureAwait(false)),
+            PlayersBatchResource x => Box(await Batch(x, p, true, userId, ct).ConfigureAwait(false)),
+            AllianceResource x => Box(await Alliance(x, p, true, userId, ct).ConfigureAwait(false)),
+            KingdomResource x => Box(await Kingdom(x, p, true, userId, ct).ConfigureAwait(false)),
+            RanksResource x => Box(await Ranks(x, p, true, userId, ct).ConfigureAwait(false)),
+            EventsResource x => Box(await Events(x, p, true, userId, ct).ConfigureAwait(false)),
+            KvkResource x => Box(await Kvk(x, p, true, userId, ct).ConfigureAwait(false)),
+            KvkScoresResource x => Box(await KvkScores(x, p, true, userId, ct).ConfigureAwait(false)),
+            KvkMatchupsResource x => Box(await KvkMatchups(x, p, true, userId, ct).ConfigureAwait(false)),
+            KingdomsPageResource x => Box(await KingdomsList(x, p, true, userId, ct).ConfigureAwait(false)),
+            _ => throw new ArgumentException("Unknown resource type.", nameof(r)),
+        };
 
     private static MightPulseResult<object> Box<T>(MightPulseResult<T> r) =>
         new(r.Status, r.Value, r.IsStale, r.AgeSeconds, r.RetryAfter, r.ErrorCode, r.ResourceKey, r.DataTime);
@@ -119,32 +149,67 @@ public sealed class ResilientMightPulseClient(
     private Task<MightPulseResult<PlayerDto>> Player(PlayerResource r, CallPriority p, bool refresh, long? user, CancellationToken ct) =>
         Run(r, p, refresh, user, ct, c => c.GetPlayerAsync(r.Id, PlayerIncludes.All, r.IdType, p, ct));
 
-    private Task<MightPulseResult<PlayersBatchDto>> Batch(PlayersBatchResource r, CallPriority p, bool refresh, long? user, CancellationToken ct) =>
-        Run(r, p, refresh, user, ct, c => c.GetPlayersAsync(r.Ids, PlayerIncludes.All, p, ct));
+    private Task<MightPulseResult<PlayersBatchDto>> Batch(
+        PlayersBatchResource r,
+        CallPriority p,
+        bool refresh,
+        long? user,
+        CancellationToken ct
+    ) => Run(r, p, refresh, user, ct, c => c.GetPlayersAsync(r.Ids, PlayerIncludes.All, p, ct));
 
-    private Task<MightPulseResult<AllianceDto>> Alliance(AllianceResource r, CallPriority p, bool refresh, long? user, CancellationToken ct) =>
-        Run(r, p, refresh, user, ct, c => c.GetAllianceAsync(r.Kid, r.Tag, AllianceIncludes.Info | AllianceIncludes.Roster, p, ct));
+    private Task<MightPulseResult<AllianceDto>> Alliance(
+        AllianceResource r,
+        CallPriority p,
+        bool refresh,
+        long? user,
+        CancellationToken ct
+    ) => Run(r, p, refresh, user, ct, c => c.GetAllianceAsync(r.Kid, r.Tag, AllianceIncludes.Info | AllianceIncludes.Roster, p, ct));
 
-    private Task<MightPulseResult<KingdomPage>> KingdomsList(KingdomsPageResource r, CallPriority p, bool refresh, long? user, CancellationToken ct) =>
-        Run(r, p, refresh, user, ct, c => c.GetKingdomsAsync(r.Page, r.Size, p, ct));
+    private Task<MightPulseResult<KingdomPage>> KingdomsList(
+        KingdomsPageResource r,
+        CallPriority p,
+        bool refresh,
+        long? user,
+        CancellationToken ct
+    ) => Run(r, p, refresh, user, ct, c => c.GetKingdomsAsync(r.Page, r.Size, p, ct));
 
-    private Task<MightPulseResult<KingdomDetailDto>> Kingdom(KingdomResource r, CallPriority p, bool refresh, long? user, CancellationToken ct) =>
-        Run(r, p, refresh, user, ct, c => c.GetKingdomAsync(r.Kid, true, p, ct));
+    private Task<MightPulseResult<KingdomDetailDto>> Kingdom(
+        KingdomResource r,
+        CallPriority p,
+        bool refresh,
+        long? user,
+        CancellationToken ct
+    ) => Run(r, p, refresh, user, ct, c => c.GetKingdomAsync(r.Kid, true, p, ct));
 
     private Task<MightPulseResult<RanksDto>> Ranks(RanksResource r, CallPriority p, bool refresh, long? user, CancellationToken ct) =>
         Run(r, p, refresh, user, ct, c => c.GetRanksAsync(r.Kid, r.Board, RanksLimit, p, ct));
 
-    private Task<MightPulseResult<KingdomEventsDto>> Events(EventsResource r, CallPriority p, bool refresh, long? user, CancellationToken ct) =>
-        Run(r, p, refresh, user, ct, c => c.GetEventsAsync(r.Kid, p, ct));
+    private Task<MightPulseResult<KingdomEventsDto>> Events(
+        EventsResource r,
+        CallPriority p,
+        bool refresh,
+        long? user,
+        CancellationToken ct
+    ) => Run(r, p, refresh, user, ct, c => c.GetEventsAsync(r.Kid, p, ct));
 
     private Task<MightPulseResult<KvkDto>> Kvk(KvkResource r, CallPriority p, bool refresh, long? user, CancellationToken ct) =>
         Run(r, p, refresh, user, ct, c => c.GetKvkAsync(r.Kid, p, ct));
 
-    private Task<MightPulseResult<KvkScoresDto>> KvkScores(KvkScoresResource r, CallPriority p, bool refresh, long? user, CancellationToken ct) =>
-        Run(r, p, refresh, user, ct, c => c.GetKvkScoresAsync(r.Kid, p, ct));
+    private Task<MightPulseResult<KvkScoresDto>> KvkScores(
+        KvkScoresResource r,
+        CallPriority p,
+        bool refresh,
+        long? user,
+        CancellationToken ct
+    ) => Run(r, p, refresh, user, ct, c => c.GetKvkScoresAsync(r.Kid, p, ct));
 
-    private Task<MightPulseResult<KvkMatchupsDto>> KvkMatchups(KvkMatchupsResource r, CallPriority p, bool refresh, long? user, CancellationToken ct) =>
-        Run(r, p, refresh, user, ct, c => c.GetKvkMatchupsAsync(p, ct));
+    private Task<MightPulseResult<KvkMatchupsDto>> KvkMatchups(
+        KvkMatchupsResource r,
+        CallPriority p,
+        bool refresh,
+        long? user,
+        CancellationToken ct
+    ) => Run(r, p, refresh, user, ct, c => c.GetKvkMatchupsAsync(p, ct));
 
     /// <summary>
     /// Ruling R9: /v1/usage does not count against rate limits and is the admin's view of quota health, so it
@@ -159,21 +224,37 @@ public sealed class ResilientMightPulseClient(
             : new MightPulseResult<UsageDto>(MightPulseStatus.QuotaExhausted, ErrorCode: "no_key");
     }
 
-    private async Task<MightPulseResult<T>> Run<T>(MightPulseResource resource, CallPriority priority, bool refresh, long? userId,
-        CancellationToken ct, Func<IMightPulseClient, Task<MightPulseResult<T>>> call)
+    private async Task<MightPulseResult<T>> Run<T>(
+        MightPulseResource resource,
+        CallPriority priority,
+        bool refresh,
+        long? userId,
+        CancellationToken ct,
+        Func<IMightPulseClient, Task<MightPulseResult<T>>> call
+    )
     {
         // The pool's stickiness is keyed on this too, so a resource's follow-up lands on the same API key.
         var key = resource.Key;
         if (!refresh)
         {
-            if (cache.Get<T>(key) is { } hit) return await ServedAsync(key, hit.Result, priority, ct).ConfigureAwait(false);
-            if (cache.Get<T>(NegativeKey(key)) is { } miss && miss.Age <= NegativeTtl) return miss.Result;
+            if (cache.Get<T>(key) is { } hit)
+                return await ServedAsync(key, hit.Result, priority, ct).ConfigureAwait(false);
+            if (cache.Get<T>(NegativeKey(key)) is { } miss && miss.Age <= NegativeTtl)
+                return miss.Result;
 
-            if (await ReadStoredAsync(key, ct).ConfigureAwait(false) is { Status: MightPulseStatus.Ok } copy
-                && Deserialize<T>(copy.Json) is { } stored)
+            if (
+                await ReadStoredAsync(key, ct).ConfigureAwait(false) is { Status: MightPulseStatus.Ok } copy
+                && Deserialize<T>(copy.Json) is { } stored
+            )
             {
-                var fromStore = new MightPulseResult<T>(MightPulseStatus.Ok, stored, false, copy.DataAgeSeconds,
-                    ResourceKey: key, DataTime: copy.DataTime);
+                var fromStore = new MightPulseResult<T>(
+                    MightPulseStatus.Ok,
+                    stored,
+                    false,
+                    copy.DataAgeSeconds,
+                    ResourceKey: key,
+                    DataTime: copy.DataTime
+                );
                 cache.Set(key, fromStore);
                 return await ServedAsync(key, fromStore, priority, ct).ConfigureAwait(false);
             }
@@ -189,7 +270,8 @@ public sealed class ResilientMightPulseClient(
 
         // A refresh asks MightPulse for recent data: the Refresh button for live data, background work for a copy at most
         // BackgroundMaxAgeMinutes old (which MightPulse serves from its own cache without charging, when it has one).
-        int? maxAge = !refresh ? null
+        int? maxAge =
+            !refresh ? null
             : priority == CallPriority.Interactive ? Math.Max(MightPulseHttpClient.MinMaxAgeSeconds, s.RefreshButtonMaxAgeSeconds)
             : Math.Max(MightPulseHttpClient.MinMaxAgeSeconds, s.BackgroundMaxAgeMinutes * 60);
 
@@ -200,7 +282,8 @@ public sealed class ResilientMightPulseClient(
             var lease = await pool.AcquireAsync(key, priority, s.InteractiveDailyReserve, ct).ConfigureAwait(false);
             if (lease is null)
             {
-                if (result is not null) break; // the previous key's verdict is the answer
+                if (result is not null)
+                    break; // the previous key's verdict is the answer
                 var snap = pool.Snapshot();
                 var tripped = snap.Count > 0 && snap.All(h => h.BreakerOpen);
                 return tripped
@@ -225,8 +308,18 @@ public sealed class ResilientMightPulseClient(
             }
 
             pool.Report(lease, result.Status, result.RetryAfter);
-            callLog?.Record(new ApiCall(time.GetUtcNow().UtcDateTime, ApiCallSource.Now, key, result.Status.ToString(), result.ErrorCode,
-                lease.KeyId, lease.Governor.Latest?.RemainingDay, maxAge));
+            callLog?.Record(
+                new ApiCall(
+                    time.GetUtcNow().UtcDateTime,
+                    ApiCallSource.Now,
+                    key,
+                    result.Status.ToString(),
+                    result.ErrorCode,
+                    lease.KeyId,
+                    lease.Governor.Latest?.RemainingDay,
+                    maxAge
+                )
+            );
             if (result.Status is not (MightPulseStatus.QuotaExhausted or MightPulseStatus.Unauthorized or MightPulseStatus.Forbidden))
                 break;
         }
@@ -261,7 +354,8 @@ public sealed class ResilientMightPulseClient(
         await pool.EnsureLoadedAsync(ct).ConfigureAwait(false);
         var fallback = s.CachedOnlyMode || !pool.AnyAvailable(priority, s.InteractiveDailyReserve);
         var age = r.DataTime is { } dt ? (int)Math.Clamp((time.GetUtcNow() - dt).TotalSeconds, 0, int.MaxValue) : r.AgeSeconds;
-        if (!fallback && r.DataTime is { } dataTime) await MaybeRefreshOnViewAsync(key, dataTime + TimeSpan.FromSeconds(r.AgeSeconds ?? 0), s, ct).ConfigureAwait(false);
+        if (!fallback && r.DataTime is { } dataTime)
+            await MaybeRefreshOnViewAsync(key, dataTime + TimeSpan.FromSeconds(r.AgeSeconds ?? 0), s, ct).ConfigureAwait(false);
         return r with { IsStale = fallback, AgeSeconds = age };
     }
 
@@ -274,10 +368,14 @@ public sealed class ResilientMightPulseClient(
     /// </summary>
     private async Task MaybeRefreshOnViewAsync(string key, DateTimeOffset fetchedAt, SiteSettings s, CancellationToken ct)
     {
-        if (refreshQueue is null || !s.RefreshOnView || ApiCallSource.Now != ApiCallSource.Visitor) return;
-        if (!s.BotsTriggerRefresh && IsBotVisitor()) return;
-        if (s.HomeKingdomId is { } home && Storage.HomeRefreshJob.HomeResources(home, s.HomeAllianceTag).Any(h => h.Key == key)) return;
-        if (!MightPulseResource.TryParse(key, out var resource) || resource is null) return;
+        if (refreshQueue is null || !s.RefreshOnView || ApiCallSource.Now != ApiCallSource.Visitor)
+            return;
+        if (!s.BotsTriggerRefresh && IsBotVisitor())
+            return;
+        if (s.HomeKingdomId is { } home && Storage.HomeRefreshJob.HomeResources(home, s.HomeAllianceTag).Any(h => h.Key == key))
+            return;
+        if (!MightPulseResource.TryParse(key, out var resource) || resource is null)
+            return;
 
         views?.Record(key);
         var stale = time.GetUtcNow() - fetchedAt;
@@ -289,7 +387,8 @@ public sealed class ResilientMightPulseClient(
         else
         {
             // Skip the database when even the popular limit has not passed.
-            if (stale <= TimeSpan.FromMinutes(Math.Max(1, s.RefreshHotMinutes))) return;
+            if (stale <= TimeSpan.FromMinutes(Math.Max(1, s.RefreshHotMinutes)))
+                return;
             try
             {
                 maxAge = ResourceViews.MaxAge(await views.TierAsync(key, s, ct).ConfigureAwait(false), s);
@@ -301,7 +400,8 @@ public sealed class ResilientMightPulseClient(
             }
         }
 
-        if (maxAge is { } limit && stale > limit) refreshQueue.TryEnqueue(resource, limit);
+        if (maxAge is { } limit && stale > limit)
+            refreshQueue.TryEnqueue(resource, limit);
     }
 
     /// <summary>A request whose user agent names a bot or script. An empty user agent is not enough to refuse data.</summary>
@@ -328,11 +428,14 @@ public sealed class ResilientMightPulseClient(
 
     private async Task SaveAsync<T>(string key, MightPulseResult<T> r, DateTimeOffset now, int? keyId, long? userId)
     {
-        if (key.Length > MightPulseResource.MaxKeyLength) return;
+        if (key.Length > MightPulseResource.MaxKeyLength)
+            return;
         try
         {
             var json = JsonSerializer.Serialize(r.Value, MightPulseJson.Options);
-            await store.SaveAsync(new StoredCopy(key, json, MightPulseStatus.Ok, now, r.AgeSeconds ?? 0, keyId, userId), CancellationToken.None).ConfigureAwait(false);
+            await store
+                .SaveAsync(new StoredCopy(key, json, MightPulseStatus.Ok, now, r.AgeSeconds ?? 0, keyId, userId), CancellationToken.None)
+                .ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -342,7 +445,13 @@ public sealed class ResilientMightPulseClient(
 
     private static T? Deserialize<T>(string json)
     {
-        try { return JsonSerializer.Deserialize<T>(json, MightPulseJson.Options); }
-        catch (JsonException) { return default; } // an unreadable copy is treated as missing and fetched again
+        try
+        {
+            return JsonSerializer.Deserialize<T>(json, MightPulseJson.Options);
+        }
+        catch (JsonException)
+        {
+            return default;
+        } // an unreadable copy is treated as missing and fetched again
     }
 }

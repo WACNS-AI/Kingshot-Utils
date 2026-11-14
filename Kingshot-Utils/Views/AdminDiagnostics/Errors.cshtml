@@ -1,0 +1,99 @@
+@using System.Globalization
+@using Kingshot_Utils.Controllers
+@model AdminErrorsPageModel
+@{
+    ViewData["Title"] = L["Admin.Errors.Heading"].Value;
+    string Iso(DateTime t) => t.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
+    string Plain(DateTime t) => t.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + " UTC";
+    string PageUrl(int page)
+    {
+        var parts = new List<string>();
+        if (Model.Ref is not null) parts.Add("ref=" + Model.Ref);
+        if (Model.Text is not null) parts.Add("q=" + Uri.EscapeDataString(Model.Text));
+        parts.Add("page=" + page.ToString(CultureInfo.InvariantCulture));
+        return "/admin/errors?" + string.Join('&', parts);
+    }
+}
+
+<div class="admin">
+<partial name="_Head" model="@(("errors", Model.Done, Model.Error))" />
+
+<div class="admin-panes">
+    <h2 class="admin-group-title">@L["Admin.Errors.Heading"]</h2>
+    <p class="meta admin-keys-help">@L["Admin.Errors.Help"]</p>
+
+    <form method="get" action="/admin/errors" class="admin-form log-filters" role="search">
+        <div class="log-filter">
+            <label class="form-label" for="f-ref">@L["Admin.Diag.Reference"]</label>
+            <input class="form-control" id="f-ref" name="ref" dir="ltr" maxlength="32" autocomplete="off" spellcheck="false" value="@Model.Ref" />
+        </div>
+        <div class="log-filter">
+            <label class="form-label" for="f-q">@L["Admin.Diag.Text"]</label>
+            <input class="form-control" id="f-q" name="q" dir="auto" maxlength="200" autocomplete="off" value="@Model.Text" />
+        </div>
+        <div class="log-filter log-filter--actions">
+            <button type="submit" class="btn btn-primary">@L["Admin.Log.Filter"]</button>
+            <a class="btn btn-outline-primary" href="/admin/errors">@L["Admin.Log.Clear"]</a>
+        </div>
+    </form>
+
+    <p class="meta" data-errors-total="@Model.Total">@string.Format(CultureInfo.CurrentCulture, L["Admin.Log.Total"].Value, Model.Total.ToString("N0", CultureInfo.InvariantCulture))</p>
+
+    @if (Model.Rows.Count == 0)
+    {
+        <p class="meta" data-errors-empty>@L["Admin.Errors.None"]</p>
+    }
+    else
+    {
+        <div class="table-responsive panel panel--flush">
+            <table class="data-table log-table">
+                <thead>
+                <tr>
+                    <th scope="col">@L["Admin.Log.Time"]</th>
+                    <th scope="col">@L["Admin.Errors.Type"]</th>
+                    <th scope="col">@L["Admin.Errors.Where"]</th>
+                    <th scope="col">@L["Admin.Diag.Reference"]</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var e in Model.Rows)
+                {
+                    <tr data-error-id="@e.Id">
+                        <td class="cell-mute"><time datetime="@Iso(e.Utc)" data-local="both">@Plain(e.Utc)</time></td>
+                        <td dir="ltr"><a href="/admin/errors/@e.Id">@e.ExceptionType</a><span class="cell-sub">@e.Message</span></td>
+                        <td dir="ltr">@(e.Path is null ? e.Source : $"{e.Method} {e.Path}")</td>
+                        <td dir="ltr"><a href="/admin/trace/@e.TraceId"><code>@e.TraceId[..8]</code></a></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model.Pages > 1)
+        {
+            <nav class="admin-user-pager" aria-label="@L["Admin.Users.Pages"]">
+                @if (Model.Page > 1)
+                {
+                    <a class="btn btn-outline-primary" href="@PageUrl(Model.Page - 1)" rel="prev">@L["Admin.Users.Prev"]</a>
+                }
+                <span class="meta">@string.Format(L["Admin.Users.PageOf"].Value, Model.Page, Model.Pages)</span>
+                @if (Model.Page < Model.Pages)
+                {
+                    <a class="btn btn-outline-primary" href="@PageUrl(Model.Page + 1)" rel="next">@L["Admin.Users.Next"]</a>
+                }
+            </nav>
+        }
+    }
+
+    <h2 class="admin-group-title">@L["Admin.Log.Retention"]</h2>
+    <form method="post" action="/admin/errors/settings" class="admin-form log-settings">
+        @Html.AntiForgeryToken()
+        <label class="form-label" for="retentionDays">@L["Admin.Log.RetentionDays"]</label>
+        <div class="admin-data-search-row">
+            <input class="form-control" id="retentionDays" name="retentionDays" type="number" min="0" max="@AdminDiagnosticsController.MaxRetentionDays" required value="@Model.RetentionDays" />
+            <button type="submit" class="btn btn-primary">@L["Admin.Settings.Save"]</button>
+        </div>
+        <p class="meta">@L["Admin.Log.RetentionHelp"]</p>
+    </form>
+</div>
+</div>

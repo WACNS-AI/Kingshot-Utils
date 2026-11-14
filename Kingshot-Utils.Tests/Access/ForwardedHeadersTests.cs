@@ -1,10 +1,10 @@
 using System.Net;
 using Kingshot_Utils.Tests.Infrastructure;
-using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Kingshot_Utils.Tests.Access;
@@ -31,15 +31,18 @@ public class ForwardedHeadersTests
     /// <summary>Pretends the TCP peer is <paramref name="peer"/> (TestServer has no real socket).</summary>
     private sealed class PeerStartupFilter(string peer) : IStartupFilter
     {
-        public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
-        {
-            app.Use((ctx, nxt) =>
+        public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) =>
+            app =>
             {
-                ctx.Connection.RemoteIpAddress = IPAddress.Parse(peer);
-                return nxt();
-            });
-            next(app);
-        };
+                app.Use(
+                    (ctx, nxt) =>
+                    {
+                        ctx.Connection.RemoteIpAddress = IPAddress.Parse(peer);
+                        return nxt();
+                    }
+                );
+                next(app);
+            };
     }
 
     private static SiteFactory Factory(string peer, Seen seen, string? knownProxy)
@@ -53,10 +56,7 @@ public class ForwardedHeadersTests
     }
 
     private static HttpRequestMessage Request() =>
-        new(HttpMethod.Get, "/admin/login")
-        {
-            Headers = { { "X-Forwarded-For", "203.0.113.9" }, { "X-Forwarded-Proto", "https" } },
-        };
+        new(HttpMethod.Get, "/admin/login") { Headers = { { "X-Forwarded-For", "203.0.113.9" }, { "X-Forwarded-Proto", "https" } } };
 
     [Fact]
     public async Task Configured_known_proxy_makes_forwarded_client_ip_the_remote_ip()

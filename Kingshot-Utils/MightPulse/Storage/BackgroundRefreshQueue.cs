@@ -16,12 +16,14 @@ public sealed class BackgroundRefreshQueue(
     TimeProvider? time = null,
     Settings.ISiteSettingsService? settings = null,
     StoredResourceStore? store = null,
-    ApiCallLog? callLog = null) : IHostedService
+    ApiCallLog? callLog = null
+) : IHostedService
 {
     public const int Capacity = 500;
 
     private readonly Channel<MightPulseResource> _channel = Channel.CreateBounded<MightPulseResource>(
-        new BoundedChannelOptions(Capacity) { FullMode = BoundedChannelFullMode.Wait, SingleReader = true });
+        new BoundedChannelOptions(Capacity) { FullMode = BoundedChannelFullMode.Wait, SingleReader = true }
+    );
 
     private readonly HashSet<string> _queued = new(StringComparer.Ordinal);
     private const int AttemptsPruneThreshold = 2000;
@@ -34,7 +36,11 @@ public sealed class BackgroundRefreshQueue(
     /// <summary>Resources waiting or being refreshed right now.</summary>
     public int PendingCount
     {
-        get { lock (_gate) return _queued.Count; }
+        get
+        {
+            lock (_gate)
+                return _queued.Count;
+        }
     }
 
     /// <summary>
@@ -46,15 +52,19 @@ public sealed class BackgroundRefreshQueue(
         lock (_gate)
         {
             var now = _time.GetUtcNow();
-            if (_queued.Contains(r.Key)) return false;
-            if (cooldown is { } c && _attempts.TryGetValue(r.Key, out var last) && now - last < c) return false;
-            if (!_channel.Writer.TryWrite(r)) return false;
+            if (_queued.Contains(r.Key))
+                return false;
+            if (cooldown is { } c && _attempts.TryGetValue(r.Key, out var last) && now - last < c)
+                return false;
+            if (!_channel.Writer.TryWrite(r))
+                return false;
             _queued.Add(r.Key);
             if (cooldown is { } keep)
             {
                 _attempts[r.Key] = now;
                 if (_attempts.Count > AttemptsPruneThreshold)
-                    foreach (var k in _attempts.Where(a => now - a.Value >= keep).Select(a => a.Key).ToList()) _attempts.Remove(k);
+                    foreach (var k in _attempts.Where(a => now - a.Value >= keep).Select(a => a.Key).ToList())
+                        _attempts.Remove(k);
             }
             return true;
         }
@@ -69,9 +79,13 @@ public sealed class BackgroundRefreshQueue(
 
     public async Task StopAsync(CancellationToken cancellationToken)
     {
-        if (_stop is null || _consumer is null) return;
+        if (_stop is null || _consumer is null)
+            return;
         await _stop.CancelAsync().ConfigureAwait(false);
-        try { await _consumer.WaitAsync(cancellationToken).ConfigureAwait(false); }
+        try
+        {
+            await _consumer.WaitAsync(cancellationToken).ConfigureAwait(false);
+        }
         catch (OperationCanceledException) { }
     }
 
@@ -84,25 +98,37 @@ public sealed class BackgroundRefreshQueue(
             while (true)
             {
                 MightPulseResource r;
-                if (stash.Count > 0) r = stash.Dequeue();
-                else if (!await reader.WaitToReadAsync(ct).ConfigureAwait(false)) return;
-                else if (!reader.TryRead(out r!)) continue;
+                if (stash.Count > 0)
+                    r = stash.Dequeue();
+                else if (!await reader.WaitToReadAsync(ct).ConfigureAwait(false))
+                    return;
+                else if (!reader.TryRead(out r!))
+                    continue;
 
                 var s = settings is null ? null : await settings.GetAsync(ct).ConfigureAwait(false);
                 if (r is PlayerResource { IdType: PlayerIdType.GovernorId } first && store is not null && s is not null)
                 {
                     var players = new List<PlayerResource> { first };
-                    await GatherPlayersAsync(players, stash, TimeSpan.FromSeconds(Math.Clamp(s.AutoRefreshBatchSeconds, 0, 60)), ct).ConfigureAwait(false);
-                    await RunAsync(players.Select(p => p.Key).ToList(), s, async () =>
-                    {
-                        if (players.Count == 1)
-                        {
-                            await refresher().RefreshAsync(first, CallPriority.Background, null, ct).ConfigureAwait(false);
-                            return;
-                        }
+                    await GatherPlayersAsync(players, stash, TimeSpan.FromSeconds(Math.Clamp(s.AutoRefreshBatchSeconds, 0, 60)), ct)
+                        .ConfigureAwait(false);
+                    await RunAsync(
+                            players.Select(p => p.Key).ToList(),
+                            s,
+                            async () =>
+                            {
+                                if (players.Count == 1)
+                                {
+                                    await refresher().RefreshAsync(first, CallPriority.Background, null, ct).ConfigureAwait(false);
+                                    return;
+                                }
 
-                        await PlayerBatch.RefreshAsync(refresher(), store, players.Select(p => p.Id).ToList(), _time.GetUtcNow(), ct).ConfigureAwait(false);
-                    }, ct).ConfigureAwait(false);
+                                await PlayerBatch
+                                    .RefreshAsync(refresher(), store, players.Select(p => p.Id).ToList(), _time.GetUtcNow(), ct)
+                                    .ConfigureAwait(false);
+                            },
+                            ct
+                        )
+                        .ConfigureAwait(false);
                     continue;
                 }
 
@@ -113,7 +139,12 @@ public sealed class BackgroundRefreshQueue(
     }
 
     /// <summary>Adds waiting players to <paramref name="players"/> (up to 50) for at most <paramref name="wait"/>; anything else waits in <paramref name="stash"/>.</summary>
-    private async Task GatherPlayersAsync(List<PlayerResource> players, Queue<MightPulseResource> stash, TimeSpan wait, CancellationToken ct)
+    private async Task GatherPlayersAsync(
+        List<PlayerResource> players,
+        Queue<MightPulseResource> stash,
+        TimeSpan wait,
+        CancellationToken ct
+    )
     {
         var reader = _channel.Reader;
         var started = System.Diagnostics.Stopwatch.GetTimestamp(); // real time: the batch window is about wall-clock latency
@@ -121,17 +152,21 @@ public sealed class BackgroundRefreshQueue(
         {
             while (players.Count < PlayerBatch.MaxIds && reader.TryRead(out var next))
             {
-                if (next is PlayerResource { IdType: PlayerIdType.GovernorId } p && players.All(x => x.Id != p.Id)) players.Add(p);
-                else stash.Enqueue(next);
+                if (next is PlayerResource { IdType: PlayerIdType.GovernorId } p && players.All(x => x.Id != p.Id))
+                    players.Add(p);
+                else
+                    stash.Enqueue(next);
             }
 
             var left = wait - System.Diagnostics.Stopwatch.GetElapsedTime(started);
-            if (players.Count >= PlayerBatch.MaxIds || left <= TimeSpan.Zero) return;
+            if (players.Count >= PlayerBatch.MaxIds || left <= TimeSpan.Zero)
+                return;
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
             timeout.CancelAfter(left);
             try
             {
-                if (!await reader.WaitToReadAsync(timeout.Token).ConfigureAwait(false)) return;
+                if (!await reader.WaitToReadAsync(timeout.Token).ConfigureAwait(false))
+                    return;
             }
             catch (OperationCanceledException) when (!ct.IsCancellationRequested)
             {
@@ -145,17 +180,27 @@ public sealed class BackgroundRefreshQueue(
     {
         try
         {
-            if (s is not null && callLog is not null
-                && await callLog.CallsTodayAsync(ApiCallSource.Background, ct).ConfigureAwait(false) >= s.BackgroundMaxCallsPerDay)
+            if (
+                s is not null
+                && callLog is not null
+                && await callLog.CallsTodayAsync(ApiCallSource.Background, ct).ConfigureAwait(false) >= s.BackgroundMaxCallsPerDay
+            )
             {
-                logger?.LogInformation("The background daily budget ({Budget}) is used up; skipping {Count} refresh(es)", s.BackgroundMaxCallsPerDay, keys.Count);
+                logger?.LogInformation(
+                    "The background daily budget ({Budget}) is used up; skipping {Count} refresh(es)",
+                    s.BackgroundMaxCallsPerDay,
+                    keys.Count
+                );
                 return;
             }
 
             using var source = ApiCallSource.Use(ApiCallSource.AutoRefresh);
             await work().ConfigureAwait(false);
         }
-        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
+        }
         catch (Exception ex)
         {
             logger?.LogWarning(ex, "Background refresh of {ResourceKeys} failed", string.Join(", ", keys));
@@ -165,7 +210,8 @@ public sealed class BackgroundRefreshQueue(
             // Removed only now: a view while it refreshes must not queue it a second time.
             lock (_gate)
             {
-                foreach (var k in keys) _queued.Remove(k);
+                foreach (var k in keys)
+                    _queued.Remove(k);
             }
         }
     }

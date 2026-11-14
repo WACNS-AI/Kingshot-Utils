@@ -13,7 +13,8 @@ public sealed class ApiKeyImporter(ApiKeyStore store, IConfiguration config, IMy
 
     public async Task<bool> ImportIfEmptyAsync(CancellationToken ct = default)
     {
-        if (await db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM app_flags WHERE name = @name", new { name = FlagName }, ct) > 0) return false;
+        if (await db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM app_flags WHERE name = @name", new { name = FlagName }, ct) > 0)
+            return false;
 
         if ((await store.ListAsync(ct)).Count > 0)
         {
@@ -22,7 +23,8 @@ public sealed class ApiKeyImporter(ApiKeyStore store, IConfiguration config, IMy
         }
 
         var key = config[$"{MightPulseOptions.SectionName}:ApiKey"]?.Trim();
-        if (string.IsNullOrEmpty(key)) return false;
+        if (string.IsNullOrEmpty(key))
+            return false;
 
         await store.AddAsync(ImportedLabel, key, ct);
         await SetFlagAsync(ct);

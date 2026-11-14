@@ -15,7 +15,8 @@ public static class SecurityHeaders
     public static string ContentSecurityPolicy(bool development)
     {
         const string local = " http://localhost:* https://localhost:*";
-        return string.Join("; ",
+        return string.Join(
+            "; ",
             "default-src 'self'",
             "script-src 'self'" + (development ? local : ""),
             "style-src 'self' 'unsafe-inline'",
@@ -24,25 +25,34 @@ public static class SecurityHeaders
             "connect-src 'self'" + (development ? local + " ws://localhost:* wss://localhost:*" : ""),
             "object-src 'none'",
             "base-uri 'self'",
-            "frame-ancestors 'none'");
+            "frame-ancestors 'none'"
+        );
     }
 
+    /// <summary>
+    /// Adds the headers. In Development the relaxed policy is only for requests from the machine itself; a request that
+    /// came through a trusted proxy (the site published from a development box) gets the production policy.
+    /// </summary>
     public static IApplicationBuilder UseSecurityHeaders(this IApplicationBuilder app, bool development)
     {
-        var csp = ContentSecurityPolicy(development);
-        return app.Use((context, next) =>
-        {
-            context.Response.OnStarting(() =>
+        var strict = ContentSecurityPolicy(false);
+        var relaxed = ContentSecurityPolicy(development);
+        return app.Use(
+            (context, next) =>
             {
-                var h = context.Response.Headers;
-                h["X-Content-Type-Options"] = "nosniff";
-                h["X-Frame-Options"] = "DENY";
-                h["Referrer-Policy"] = "strict-origin-when-cross-origin";
-                h["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=(), usb=()";
-                h["Content-Security-Policy"] = csp;
-                return Task.CompletedTask;
-            });
-            return next(context);
-        });
+                var csp = development && !ProxiedRequest.Is(context) ? relaxed : strict;
+                context.Response.OnStarting(() =>
+                {
+                    var h = context.Response.Headers;
+                    h["X-Content-Type-Options"] = "nosniff";
+                    h["X-Frame-Options"] = "DENY";
+                    h["Referrer-Policy"] = "strict-origin-when-cross-origin";
+                    h["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=(), usb=()";
+                    h["Content-Security-Policy"] = csp;
+                    return Task.CompletedTask;
+                });
+                return next(context);
+            }
+        );
     }
 }

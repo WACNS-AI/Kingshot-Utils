@@ -247,7 +247,8 @@
                 @foreach (var r in Model.Rows.Rows)
                 {
                     <tr data-request-path="@r.Path">
-                        <td class="cell-mute"><time datetime="@Iso(r.Utc)" data-local="both">@Plain(r.Utc)</time><span class="cell-sub">@r.DurationMs.ToString(inv) ms</span></td>
+                        <td class="cell-mute"><time datetime="@Iso(r.Utc)" data-local="both">@Plain(r.Utc)</time><span class="cell-sub">@r.DurationMs.ToString(inv) ms</span>@if (r.TraceId is { } trace)
+                            {<a class="cell-sub" href="/admin/trace/@trace" dir="ltr"><code>@trace[..8]</code></a>}</td>
                         <td dir="ltr"><span class="cell-mute">@r.Method</span> @r.Path<span class="cell-mute">@r.Query</span>
                             @if (r.Referer is not null)
                             {

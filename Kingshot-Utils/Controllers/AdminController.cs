@@ -6,8 +6,8 @@ using Kingshot_Utils.Data;
 using Kingshot_Utils.Features.Admin;
 using Kingshot_Utils.Features.Input;
 using Kingshot_Utils.Localization;
-using Kingshot_Utils.Models;
 using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.Models;
 using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
@@ -28,7 +28,8 @@ public sealed class AdminController(
     IMySqlDb db,
     AccountService accounts,
     CurrentVisitor visitor,
-    TimeProvider time) : Controller
+    TimeProvider time
+) : Controller
 {
     private static readonly string[] DoneCodes = ["saved", "cache", "cached-on", "cached-off", "password"];
     private static readonly char[] CultureSeparators = [',', ';', ' ', '\n', '\r', '\t'];
@@ -40,10 +41,12 @@ public sealed class AdminController(
     public async Task<IActionResult> Index(string? tab, string? done, string? conn, CancellationToken ct)
     {
         // A signed-in account that is not the owner, while no owner exists (e.g. someone upgrading with an old break-glass cookie): offer the claim.
-        ViewData["ClaimPrompt"] = visitor.UserId is { } uid && !await accounts.IsOwnerAsync(uid, ct) && !await accounts.OwnerExistsAsync(ct);
+        ViewData["ClaimPrompt"] =
+            visitor.UserId is { } uid && !await accounts.IsOwnerAsync(uid, ct) && !await accounts.OwnerExistsAsync(ct);
         var settings = await settingsService.GetAsync(ct);
-        return View(await PageAsync(ParseTab(tab), settings, SettingsForm.From(settings), [],
-            Whitelist(done, DoneCodes), ParseConnection(conn), ct));
+        return View(
+            await PageAsync(ParseTab(tab), settings, SettingsForm.From(settings), [], Whitelist(done, DoneCodes), ParseConnection(conn), ct)
+        );
     }
 
     private static string? Whitelist(string? value, string[] allowed) =>
@@ -55,14 +58,22 @@ public sealed class AdminController(
     private static MightPulseStatus? ParseConnection(string? conn) =>
         Enum.TryParse<MightPulseStatus>(conn, out var s) && Enum.IsDefined(s) ? s : null;
 
-    private async Task<AdminPageModel> PageAsync(AdminTab tab, SiteSettings settings, SettingsForm form,
-        IReadOnlyList<string> errors, string? done, MightPulseStatus? connection, CancellationToken ct) =>
-        new(tab, settings, form, await statusService.GetAsync(ct), errors, done, connection);
+    private async Task<AdminPageModel> PageAsync(
+        AdminTab tab,
+        SiteSettings settings,
+        SettingsForm form,
+        IReadOnlyList<string> errors,
+        string? done,
+        MightPulseStatus? connection,
+        CancellationToken ct
+    ) => new(tab, settings, form, await statusService.GetAsync(ct), errors, done, connection);
 
     private static RedirectResult RedirectToTab(AdminTab tab, string? done = null, MightPulseStatus? conn = null) =>
-        new($"/admin?tab={tab.ToString().ToLowerInvariant()}"
-            + (done is null ? "" : $"&done={done}")
-            + (conn is null ? "" : $"&conn={conn}"));
+        new(
+            $"/admin?tab={tab.ToString().ToLowerInvariant()}"
+                + (done is null ? "" : $"&done={done}")
+                + (conn is null ? "" : $"&conn={conn}")
+        );
 
     // ------------------------------------------------------------ settings --
     [HttpPost("settings")]
@@ -73,24 +84,34 @@ public sealed class AdminController(
         var errors = new List<string>();
 
         var siteName = form.SiteName?.Trim();
-        if (string.IsNullOrEmpty(siteName) || siteName.Length > 60) errors.Add("SiteName");
+        if (string.IsNullOrEmpty(siteName) || siteName.Length > 60)
+            errors.Add("SiteName");
 
         var banner = string.IsNullOrWhiteSpace(form.Banner) ? null : form.Banner.Trim();
-        if (banner is { Length: > 280 }) errors.Add("BannerTooLong");
+        if (banner is { Length: > 280 })
+            errors.Add("BannerTooLong");
 
         var tag = string.IsNullOrWhiteSpace(form.HomeAllianceTag) ? null : form.HomeAllianceTag.Trim();
         var kid = form.HomeKingdomId;
-        if (kid is { } homeKid && !IdParsing.IsValidKingdomId(homeKid)) errors.Add("HomeKingdomRange");
-        else if (tag is { Length: > IdParsing.AllianceTagMaxLength }) errors.Add("HomeTagTooLong");
-        else if ((kid is null) != (tag is null)) errors.Add("HomeAllianceIncomplete");
+        if (kid is { } homeKid && !IdParsing.IsValidKingdomId(homeKid))
+            errors.Add("HomeKingdomRange");
+        else if (tag is { Length: > IdParsing.AllianceTagMaxLength })
+            errors.Add("HomeTagTooLong");
+        else if ((kid is null) != (tag is null))
+            errors.Add("HomeAllianceIncomplete");
 
-        if (form.InteractiveDailyReserve is not (>= 0 and <= 10000)) errors.Add("ReserveRange");
+        if (form.InteractiveDailyReserve is not (>= 0 and <= 10000))
+            errors.Add("ReserveRange");
         if (form.PerIpPermitsPerMinute is not (>= SiteSettings.MinPerIpPermitsPerMinute and <= SiteSettings.MaxPerIpPermitsPerMinute))
             errors.Add("PermitsRange");
-        if (form.AutoRefreshAgeHours is not (>= 0 and <= 720)) errors.Add("AutoRefreshRange");
-        if (form.HomeScoresRefreshMinutes is not (>= 1 and <= 1440)) errors.Add("ScoresRefreshRange");
-        if (form.HomeDataRefreshMinutes is not (>= 5 and <= 1440)) errors.Add("DataRefreshRange");
-        if (form.RefreshLogRetentionDays is not (>= 1 and <= 365)) errors.Add("RetentionRange");
+        if (form.AutoRefreshAgeHours is not (>= 0 and <= 720))
+            errors.Add("AutoRefreshRange");
+        if (form.HomeScoresRefreshMinutes is not (>= 1 and <= 1440))
+            errors.Add("ScoresRefreshRange");
+        if (form.HomeDataRefreshMinutes is not (>= 5 and <= 1440))
+            errors.Add("DataRefreshRange");
+        if (form.RefreshLogRetentionDays is not (>= 1 and <= 365))
+            errors.Add("RetentionRange");
 
         var cultures = (form.EnabledCultures ?? "")
             .Split(CultureSeparators, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
@@ -105,16 +126,22 @@ public sealed class AdminController(
         else
         {
             enabledNames = cultures.Select(c => c!.Name).Distinct(StringComparer.Ordinal).ToList();
-            if (!enabledNames.Contains(defaultCulture.Name, StringComparer.Ordinal)) errors.Add("DefaultCultureNotEnabled");
+            if (!enabledNames.Contains(defaultCulture.Name, StringComparer.Ordinal))
+                errors.Add("DefaultCultureNotEnabled");
         }
 
         // Only spend an API call when everything else is valid and the alliance actually changed.
-        if (errors.Count == 0 && kid is { } k && tag is not null
-            && (k != current.HomeKingdomId || !string.Equals(tag, current.HomeAllianceTag, StringComparison.Ordinal)))
+        if (
+            errors.Count == 0
+            && kid is { } k
+            && tag is not null
+            && (k != current.HomeKingdomId || !string.Equals(tag, current.HomeAllianceTag, StringComparison.Ordinal))
+        )
         {
             using var source = ApiCallSource.Use(ApiCallSource.Admin);
             var lookup = await mightPulse.GetAllianceAsync(k, tag, AllianceIncludes.Info, ct: ct);
-            if (lookup.Status != MightPulseStatus.Ok) errors.Add("HomeAllianceNotFound");
+            if (lookup.Status != MightPulseStatus.Ok)
+                errors.Add("HomeAllianceNotFound");
         }
 
         if (errors.Count > 0)
@@ -122,21 +149,24 @@ public sealed class AdminController(
             return View("Index", await PageAsync(AdminTab.Settings, current, form, errors, null, null, ct));
         }
 
-        await settingsService.SaveAsync(current with
-        {
-            HomeKingdomId = kid,
-            HomeAllianceTag = tag,
-            SiteName = siteName!,
-            Banner = banner,
-            EnabledCultures = enabledNames,
-            DefaultCulture = defaultCulture!.Name,
-            InteractiveDailyReserve = form.InteractiveDailyReserve!.Value,
-            PerIpPermitsPerMinute = form.PerIpPermitsPerMinute!.Value,
-            AutoRefreshAgeHours = form.AutoRefreshAgeHours!.Value,
-            HomeScoresRefreshMinutes = form.HomeScoresRefreshMinutes!.Value,
-            HomeDataRefreshMinutes = form.HomeDataRefreshMinutes!.Value,
-            RefreshLogRetentionDays = form.RefreshLogRetentionDays!.Value,
-        }, ct);
+        await settingsService.SaveAsync(
+            current with
+            {
+                HomeKingdomId = kid,
+                HomeAllianceTag = tag,
+                SiteName = siteName!,
+                Banner = banner,
+                EnabledCultures = enabledNames,
+                DefaultCulture = defaultCulture!.Name,
+                InteractiveDailyReserve = form.InteractiveDailyReserve!.Value,
+                PerIpPermitsPerMinute = form.PerIpPermitsPerMinute!.Value,
+                AutoRefreshAgeHours = form.AutoRefreshAgeHours!.Value,
+                HomeScoresRefreshMinutes = form.HomeScoresRefreshMinutes!.Value,
+                HomeDataRefreshMinutes = form.HomeDataRefreshMinutes!.Value,
+                RefreshLogRetentionDays = form.RefreshLogRetentionDays!.Value,
+            },
+            ct
+        );
         return RedirectToTab(AdminTab.Settings, "saved");
     }
 
@@ -173,12 +203,15 @@ public sealed class AdminController(
         await using (var conn = await db.OpenAsync(readOnly: false, ct))
         {
             // The library is synchronous; keep it off the request thread.
-            await Task.Run(() =>
-            {
-                using var cmd = conn.CreateCommand();
-                using var backup = new MySqlBackup(cmd);
-                backup.ExportToStream(dump);
-            }, ct);
+            await Task.Run(
+                () =>
+                {
+                    using var cmd = conn.CreateCommand();
+                    using var backup = new MySqlBackup(cmd);
+                    backup.ExportToStream(dump);
+                },
+                ct
+            );
         }
 
         dump.Position = 0;
@@ -192,8 +225,10 @@ public sealed class AdminController(
     public async Task<IActionResult> ChangePassword([FromForm] string? current, [FromForm] string? next, CancellationToken ct)
     {
         string? error = null;
-        if (string.IsNullOrEmpty(next) || next.Length < AdminCredentialService.MinPasswordLength) error = "PasswordTooShort";
-        else if (!await credentials.ChangePasswordAsync(current ?? "", next, ct)) error = "PasswordChangeFailed";
+        if (string.IsNullOrEmpty(next) || next.Length < AdminCredentialService.MinPasswordLength)
+            error = "PasswordTooShort";
+        else if (!await credentials.ChangePasswordAsync(current ?? "", next, ct))
+            error = "PasswordChangeFailed";
 
         if (error is not null)
         {
@@ -237,7 +272,10 @@ public sealed class AdminController(
         }
 
         throttle.Reset(key);
-        var identity = new ClaimsIdentity([new Claim(ClaimTypes.Name, "owner"), new Claim(ClaimTypes.Role, Kingshot_Utils.Accounts.Roles.Owner)], AdminAuth.Scheme);
+        var identity = new ClaimsIdentity(
+            [new Claim(ClaimTypes.Name, "owner"), new Claim(ClaimTypes.Role, Kingshot_Utils.Accounts.Roles.Owner)],
+            AdminAuth.Scheme
+        );
         await HttpContext.SignInAsync(AdminAuth.Scheme, new ClaimsPrincipal(identity));
 
         return Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl!) : Redirect("/admin");
@@ -250,7 +288,8 @@ public sealed class AdminController(
     [AllowAnonymous]
     public async Task<IActionResult> Claim(CancellationToken ct)
     {
-        if (await ClaimGateAsync(ct) is { } blocked) return blocked;
+        if (await ClaimGateAsync(ct) is { } blocked)
+            return blocked;
         return View(await BuildAsync(null, LoginOutcome.None, ct));
     }
 
@@ -260,7 +299,8 @@ public sealed class AdminController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Claim([FromForm] string? password, CancellationToken ct)
     {
-        if (await ClaimGateAsync(ct) is { } blocked) return blocked;
+        if (await ClaimGateAsync(ct) is { } blocked)
+            return blocked;
         if (!await credentials.IsConfiguredAsync(ct))
         {
             return View(await BuildAsync(null, LoginOutcome.None, ct));
@@ -300,11 +340,14 @@ public sealed class AdminController(
     /// <summary>Null when the claim form may be used; otherwise the response that stops the request.</summary>
     private async Task<IActionResult?> ClaimGateAsync(CancellationToken ct)
     {
-        if (visitor.UserId is not { } uid) return Challenge(AuthSchemes.User);
+        if (visitor.UserId is not { } uid)
+            return Challenge(AuthSchemes.User);
 
         // The account's own ownership decides, not the merged IsOwner (which a break-glass cookie also sets).
-        if (await accounts.IsOwnerAsync(uid, ct)) return Redirect("/admin");
-        if (await accounts.OwnerExistsAsync(ct)) return StatusCode(StatusCodes.Status403Forbidden);
+        if (await accounts.IsOwnerAsync(uid, ct))
+            return Redirect("/admin");
+        if (await accounts.OwnerExistsAsync(ct))
+            return StatusCode(StatusCodes.Status403Forbidden);
         return null;
     }
 
@@ -320,6 +363,11 @@ public sealed class AdminController(
         new(await credentials.IsConfiguredAsync(ct), outcome, Url.IsLocalUrl(returnUrl) ? returnUrl : null);
 }
 
-public enum LoginOutcome { None, WrongPassword, LockedOut }
+public enum LoginOutcome
+{
+    None,
+    WrongPassword,
+    LockedOut,
+}
 
 public sealed record LoginViewModel(bool IsConfigured, LoginOutcome Outcome, string? ReturnUrl);

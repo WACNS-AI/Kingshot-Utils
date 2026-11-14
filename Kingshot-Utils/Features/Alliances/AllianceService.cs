@@ -36,13 +36,17 @@ public sealed class AllianceService(IMightPulseClient client, IOptions<MightPuls
         return new(MightPulseStatus.Ok, AllianceCompare.Build(ma, mb), stale, age, retry, pa.ResourceKey, pa.DataTime);
     }
 
-    private static int? Max(int? x, int? y) => x is null ? y : y is null ? x : Math.Max(x.Value, y.Value);
+    private static int? Max(int? x, int? y) =>
+        x is null ? y
+        : y is null ? x
+        : Math.Max(x.Value, y.Value);
 
     private AllianceDetailsVm? Map(int kid, string requestedTag, AllianceDto dto)
     {
         var info = dto.Info;
         var members = dto.Roster;
-        if (info is null && (members is null || members.Count == 0)) return null;
+        if (info is null && (members is null || members.Count == 0))
+            return null;
 
         var roster = (members ?? [])
             .Where(m => m.GovernorId is not null)
@@ -54,7 +58,8 @@ public sealed class AllianceService(IMightPulseClient client, IOptions<MightPuls
                 m.Kills,
                 m.AllianceRank,
                 m.AllianceRankLabel,
-                ApiAssetUrl.Resolve(m.AvatarUrl, _assetOrigin)))
+                ApiAssetUrl.Resolve(m.AvatarUrl, _assetOrigin)
+            ))
             .ToList();
 
         var abbr = string.IsNullOrWhiteSpace(info?.Abbr) ? null : info.Abbr.Trim();

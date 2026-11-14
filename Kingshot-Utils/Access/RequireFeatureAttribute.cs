@@ -11,7 +11,8 @@ namespace Kingshot_Utils.Access;
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = true)]
 public sealed class RequireFeatureAttribute : TypeFilterAttribute
 {
-    public RequireFeatureAttribute(string featureKey) : base(typeof(RequireFeatureFilter))
+    public RequireFeatureAttribute(string featureKey)
+        : base(typeof(RequireFeatureFilter))
     {
         FeatureKey = featureKey;
         Arguments = [featureKey];

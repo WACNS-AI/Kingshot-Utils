@@ -5,9 +5,20 @@ using Kingshot_Utils.MightPulse.Dtos;
 
 namespace Kingshot_Utils.Features.Kvk;
 
-public enum KvkDayStatus { Soon, InProgress, Ended }
+public enum KvkDayStatus
+{
+    Soon,
+    InProgress,
+    Ended,
+}
 
-public enum KvkDayOutcome { None, Win, Loss, Tie }
+public enum KvkDayOutcome
+{
+    None,
+    Win,
+    Loss,
+    Tie,
+}
 
 /// <summary>One prep day. Shares are 0..1; times are UTC ISO-8601 with Z. Outcome is set only once the day has ended.</summary>
 public sealed record KvkDayVm(
@@ -19,7 +30,8 @@ public sealed record KvkDayVm(
     double? HomeShare,
     KvkDayOutcome Outcome,
     string? BeginIso,
-    string? EndIso);
+    string? EndIso
+);
 
 /// <summary>One mirrored bar row. Fills are 0..1 of the larger of the two values.</summary>
 public sealed record HeadToHeadRowVm(string Key, long Home, long Opponent, double HomeFill, double OpponentFill);
@@ -28,14 +40,26 @@ public static class RomanNumeral
 {
     private static readonly (int Value, string Text)[] Table =
     [
-        (1000, "M"), (900, "CM"), (500, "D"), (400, "CD"), (100, "C"), (90, "XC"),
-        (50, "L"), (40, "XL"), (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I"),
+        (1000, "M"),
+        (900, "CM"),
+        (500, "D"),
+        (400, "CD"),
+        (100, "C"),
+        (90, "XC"),
+        (50, "L"),
+        (40, "XL"),
+        (10, "X"),
+        (9, "IX"),
+        (5, "V"),
+        (4, "IV"),
+        (1, "I"),
     ];
 
     /// <summary>Roman numeral for 1..3999; anything else is returned as plain digits.</summary>
     public static string Of(int n)
     {
-        if (n is < 1 or > 3999) return n.ToString(CultureInfo.InvariantCulture);
+        if (n is < 1 or > 3999)
+            return n.ToString(CultureInfo.InvariantCulture);
         var sb = new StringBuilder();
         foreach (var (value, text) in Table)
         {
@@ -72,12 +96,24 @@ public static class PrepDays
             // A day still being played has a live share but no result yet.
             if (status == KvkDayStatus.Ended)
             {
-                outcome = home > opp ? KvkDayOutcome.Win : home < opp ? KvkDayOutcome.Loss : KvkDayOutcome.Tie;
+                outcome =
+                    home > opp ? KvkDayOutcome.Win
+                    : home < opp ? KvkDayOutcome.Loss
+                    : KvkDayOutcome.Tie;
             }
         }
 
-        return new KvkDayVm(day, RomanNumeral.Of(day), status, d.KingdomScore, d.OpponentScore, share, outcome,
-            UtcTime.Iso(d.BeginTs), UtcTime.Iso(d.EndTs));
+        return new KvkDayVm(
+            day,
+            RomanNumeral.Of(day),
+            status,
+            d.KingdomScore,
+            d.OpponentScore,
+            share,
+            outcome,
+            UtcTime.Iso(d.BeginTs),
+            UtcTime.Iso(d.EndTs)
+        );
     }
 
     /// <summary>"In Progress" / "Ended"; anything else (Upcoming, Not Started, missing) reads as available soon.</summary>
@@ -109,12 +145,14 @@ public static class HeadToHead
     /// <summary>A row is dropped when either side is null. Each fill is value over the larger value (0 when both are 0).</summary>
     public static IReadOnlyList<HeadToHeadRowVm> Build(KingdomDto? home, KingdomDto? opponent)
     {
-        if (home is null || opponent is null) return [];
+        if (home is null || opponent is null)
+            return [];
 
         var rows = new List<HeadToHeadRowVm>();
         foreach (var (key, get) in Metrics)
         {
-            if (get(home) is not { } h || get(opponent) is not { } o) continue;
+            if (get(home) is not { } h || get(opponent) is not { } o)
+                continue;
             h = Math.Max(0, h);
             o = Math.Max(0, o);
             var max = Math.Max(h, o);
@@ -168,8 +206,10 @@ public static class KvkRefresh
     /// </summary>
     public static int? Seconds(PageResult<KvkVm>? page)
     {
-        if (page is null) return null;
-        if (page.Status == MightPulseStatus.Pending || page.Model is { ScoresPending: true }) return page.RetryAfterSeconds;
+        if (page is null)
+            return null;
+        if (page.Status == MightPulseStatus.Pending || page.Model is { ScoresPending: true })
+            return page.RetryAfterSeconds;
         return page.Model is { HasInProgressDay: true } ? LiveSeconds : null;
     }
 }

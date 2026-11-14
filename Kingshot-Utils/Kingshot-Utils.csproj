@@ -15,6 +15,10 @@
       <PackageReference Include="Microsoft.AspNetCore.Authentication.Google" Version="10.0.15" />
       <PackageReference Include="MySqlBackup.NET.MySqlConnector" Version="2.7.1" />
       <PackageReference Include="MySqlConnector" Version="2.6.2" />
+      <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.20.1" />
+      <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.20.1" />
+      <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.20.1" />
+      <PackageReference Include="OpenTelemetry.Instrumentation.Http" Version="1.20.1" />
       <EmbeddedResource Include="Data/Migrations/*.sql" />
       <InternalsVisibleTo Include="Kingshot-Utils.Tests" />
     </ItemGroup>

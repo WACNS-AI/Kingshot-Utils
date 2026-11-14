@@ -8,16 +8,18 @@ namespace Kingshot_Utils.Tests.Features;
 
 public class AllianceServiceTests
 {
-    private static AllianceService Service(FakeMightPulseClient fake) =>
-        new(fake, Options.Create(new MightPulseOptions()));
+    private static AllianceService Service(FakeMightPulseClient fake) => new(fake, Options.Create(new MightPulseOptions()));
 
-    private static AllianceDetailsVm Side(string tag, long? aid, params (long? Power, int? Tc)[] members) => new()
-    {
-        Kid = 1241,
-        Tag = tag,
-        Aid = aid,
-        Roster = members.Select((m, i) => new AllianceMemberVm((1000 + i).ToString(), $"m{i}", m.Power, m.Tc, null, 1, "R1", null)).ToList(),
-    };
+    private static AllianceDetailsVm Side(string tag, long? aid, params (long? Power, int? Tc)[] members) =>
+        new()
+        {
+            Kid = 1241,
+            Tag = tag,
+            Aid = aid,
+            Roster = members
+                .Select((m, i) => new AllianceMemberVm((1000 + i).ToString(), $"m{i}", m.Power, m.Tc, null, 1, "R1", null))
+                .ToList(),
+        };
 
     [Fact]
     public void Compare_computes_totals_averages_and_tc_buckets()
@@ -73,7 +75,12 @@ public class AllianceServiceTests
     public async Task GetAsync_maps_the_fixture_and_requests_info_and_roster()
     {
         var fake = new FakeMightPulseClient();
-        fake.Alliance.Result = new(MightPulseStatus.Ok, TestFixtures.Load<AllianceDto>("alliance_full.json"), IsStale: true, AgeSeconds: 18042);
+        fake.Alliance.Result = new(
+            MightPulseStatus.Ok,
+            TestFixtures.Load<AllianceDto>("alliance_full.json"),
+            IsStale: true,
+            AgeSeconds: 18042
+        );
 
         var page = await Service(fake).GetAsync(1241, "NAM", CancellationToken.None);
 
@@ -158,7 +165,9 @@ public class AllianceColourTests
         Assert.Equal(AllianceColour.Index(null, "NAM"), AllianceColour.Index(null, "NAM"));
         Assert.Equal(AllianceColour.Index(0, "NAM"), AllianceColour.Index(null, "NAM"));
         var distinct = new[] { "NAM", "nam", "Nam", "nAM", "naM", "NaM", "NAm", "ABC", "XyZ", "A&b" }
-            .Select(t => AllianceColour.Index(null, t)).Distinct().Count();
+            .Select(t => AllianceColour.Index(null, t))
+            .Distinct()
+            .Count();
         Assert.True(distinct > 1);
         Assert.InRange(AllianceColour.Index(null, null), 1, AllianceColour.Count);
     }
@@ -166,7 +175,8 @@ public class AllianceColourTests
     [Fact]
     public void Pair_moves_side_b_to_the_next_colour_on_collision_and_wraps()
     {
-        long a = 7, b = 14; // same bucket
+        long a = 7,
+            b = 14; // same bucket
         var (ia, ib) = AllianceColour.Pair((a, "A"), (b, "B"));
         Assert.Equal(AllianceColour.Index(a, "A"), ia);
         Assert.NotEqual(ia, ib);

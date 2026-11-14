@@ -16,23 +16,48 @@ public class RefreshOnViewTests : IClassFixture<SiteFactory>
 {
     private sealed class FakeSettings : ISiteSettingsService
     {
-        public SiteSettings Current { get; set; } = new()
-        {
-            RefreshOnView = true, RefreshHotViews = 3, RefreshHotMinutes = 60, RefreshWarmDays = 7, RefreshWarmHours = 6, AutoRefreshAgeHours = 72,
-            AutoRefreshBatchSeconds = 0, BackgroundMaxCallsPerDay = 1000,
-        };
+        public SiteSettings Current { get; set; } =
+            new()
+            {
+                RefreshOnView = true,
+                RefreshHotViews = 3,
+                RefreshHotMinutes = 60,
+                RefreshWarmDays = 7,
+                RefreshWarmHours = 6,
+                AutoRefreshAgeHours = 72,
+                AutoRefreshBatchSeconds = 0,
+                BackgroundMaxCallsPerDay = 1000,
+            };
+
         public Task<SiteSettings> GetAsync(CancellationToken ct = default) => Task.FromResult(Current);
-        public Task SaveAsync(SiteSettings settings, CancellationToken ct = default) { Current = settings; return Task.CompletedTask; }
+
+        public Task SaveAsync(SiteSettings settings, CancellationToken ct = default)
+        {
+            Current = settings;
+            return Task.CompletedTask;
+        }
     }
 
     private sealed class RecordingRefresher : IMightPulseRefresher
     {
         public List<string> Keys { get; } = [];
+
         public Task<MightPulseResult<object>> RefreshAsync(MightPulseResource r, CallPriority p, long? userId, CancellationToken ct)
         {
-            lock (Keys) Keys.Add(r.Key);
+            lock (Keys)
+                Keys.Add(r.Key);
             object? value = r is PlayersBatchResource b
-                ? new PlayersBatchDto { Ok = true, Players = b.Ids.Select(id => new PlayerDto { GovernorId = long.Parse(id), Player = new PlayerBaseDto { NickName = "n" + id } }).ToList() }
+                ? new PlayersBatchDto
+                {
+                    Ok = true,
+                    Players = b
+                        .Ids.Select(id => new PlayerDto
+                        {
+                            GovernorId = long.Parse(id),
+                            Player = new PlayerBaseDto { NickName = "n" + id },
+                        })
+                        .ToList(),
+                }
                 : null;
             return Task.FromResult(new MightPulseResult<object>(MightPulseStatus.Ok, value));
         }
@@ -58,16 +83,36 @@ public class RefreshOnViewTests : IClassFixture<SiteFactory>
         _queue = new BackgroundRefreshQueue(() => new RecordingRefresher(), null, _time);
         var pool = new ApiKeyPool(new FakeApiKeyStore().Add(1), _time);
         pool.ReloadAsync().GetAwaiter().GetResult();
-        _client = new ResilientMightPulseClient(new FakeMightPulseClientFactory(_api), pool, new MightPulseCache(_time), _stored, _settings, _time,
-            null, _queue, null, _views, _http);
+        _client = new ResilientMightPulseClient(
+            new FakeMightPulseClientFactory(_api),
+            pool,
+            new MightPulseCache(_time),
+            _stored,
+            _settings,
+            _time,
+            null,
+            _queue,
+            null,
+            _views,
+            _http
+        );
         UserAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36");
     }
 
     private void UserAgent(string ua) => _http.HttpContext!.Request.Headers.UserAgent = ua;
 
-    private Task Store(string id, TimeSpan age) => _stored.SaveAsync(new StoredCopy(
-        new PlayerResource(id, PlayerIdType.GovernorId).Key, JsonSerializer.Serialize(new PlayerDto(), MightPulseJson.Options),
-        MightPulseStatus.Ok, _time.GetUtcNow() - age, 0, null, null));
+    private Task Store(string id, TimeSpan age) =>
+        _stored.SaveAsync(
+            new StoredCopy(
+                new PlayerResource(id, PlayerIdType.GovernorId).Key,
+                JsonSerializer.Serialize(new PlayerDto(), MightPulseJson.Options),
+                MightPulseStatus.Ok,
+                _time.GetUtcNow() - age,
+                0,
+                null,
+                null
+            )
+        );
 
     [Fact]
     public async Task A_rarely_viewed_copy_waits_for_the_cold_age_but_a_popular_one_refreshes_after_an_hour()
@@ -139,8 +184,17 @@ public class RefreshOnViewTests : IClassFixture<SiteFactory>
     public async Task The_home_kingdom_is_left_to_the_home_job()
     {
         _settings.Current = _settings.Current with { HomeKingdomId = 42, HomeAllianceTag = "ABC" };
-        await _stored.SaveAsync(new StoredCopy("kingdom:42", JsonSerializer.Serialize(new KingdomDetailDto(), MightPulseJson.Options),
-            MightPulseStatus.Ok, T0.AddDays(-30), 0, null, null));
+        await _stored.SaveAsync(
+            new StoredCopy(
+                "kingdom:42",
+                JsonSerializer.Serialize(new KingdomDetailDto(), MightPulseJson.Options),
+                MightPulseStatus.Ok,
+                T0.AddDays(-30),
+                0,
+                null,
+                null
+            )
+        );
         await _client.GetKingdomAsync(42, true);
         Assert.Equal(0, _queue.PendingCount);
     }
@@ -151,13 +205,15 @@ public class RefreshOnViewTests : IClassFixture<SiteFactory>
         var refresher = new RecordingRefresher();
         var settings = new FakeSettings { Current = _settings.Current with { AutoRefreshBatchSeconds = 1 } };
         var queue = new BackgroundRefreshQueue(() => refresher, null, _time, settings, _stored, new ApiCallLog(_db, settings, _time));
-        for (var i = 0; i < 3; i++) Assert.True(queue.TryEnqueue(new PlayerResource($"9000000{i}", PlayerIdType.GovernorId)));
+        for (var i = 0; i < 3; i++)
+            Assert.True(queue.TryEnqueue(new PlayerResource($"9000000{i}", PlayerIdType.GovernorId)));
         Assert.True(queue.TryEnqueue(new KingdomResource(7)));
 
         await queue.StartAsync(CancellationToken.None);
         try
         {
-            for (var i = 0; i < 200 && queue.PendingCount > 0; i++) await Task.Delay(25);
+            for (var i = 0; i < 200 && queue.PendingCount > 0; i++)
+                await Task.Delay(25);
         }
         finally
         {
@@ -173,14 +229,24 @@ public class RefreshOnViewTests : IClassFixture<SiteFactory>
     {
         var refresher = new RecordingRefresher();
         var settings = new FakeSettings { Current = _settings.Current with { BackgroundMaxCallsPerDay = 1 } };
-        await _db.ExecuteAsync("INSERT INTO api_calls (utc, source, kind, resource_key, status) VALUES (UTC_TIMESTAMP(6), 'home', 'kingdom', 'kingdom:1', 'Ok')");
-        var queue = new BackgroundRefreshQueue(() => refresher, null, _time, settings, _stored, new ApiCallLog(_db, settings, TimeProvider.System));
+        await _db.ExecuteAsync(
+            "INSERT INTO api_calls (utc, source, kind, resource_key, status) VALUES (UTC_TIMESTAMP(6), 'home', 'kingdom', 'kingdom:1', 'Ok')"
+        );
+        var queue = new BackgroundRefreshQueue(
+            () => refresher,
+            null,
+            _time,
+            settings,
+            _stored,
+            new ApiCallLog(_db, settings, TimeProvider.System)
+        );
         Assert.True(queue.TryEnqueue(new KingdomResource(8)));
 
         await queue.StartAsync(CancellationToken.None);
         try
         {
-            for (var i = 0; i < 200 && queue.PendingCount > 0; i++) await Task.Delay(25);
+            for (var i = 0; i < 200 && queue.PendingCount > 0; i++)
+                await Task.Delay(25);
         }
         finally
         {

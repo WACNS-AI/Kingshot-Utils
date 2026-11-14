@@ -25,9 +25,19 @@ public class SiteSettingsServiceTests
     {
         using var f = new SiteFactory();
         var svc = f.Services.GetRequiredService<ISiteSettingsService>();
-        await svc.SaveAsync(new SiteSettings { HomeKingdomId = 1241, HomeAllianceTag = "AbC", Banner = "KvK الجمعة" });
+        await svc.SaveAsync(
+            new SiteSettings
+            {
+                HomeKingdomId = 1241,
+                HomeAllianceTag = "AbC",
+                Banner = "KvK الجمعة",
+            }
+        );
 
-        var fresh = new SiteSettingsService(f.Services.GetRequiredService<IMySqlDb>(), f.Services.GetRequiredService<IDomainEventPublisher>());
+        var fresh = new SiteSettingsService(
+            f.Services.GetRequiredService<IMySqlDb>(),
+            f.Services.GetRequiredService<IDomainEventPublisher>()
+        );
         var s = await fresh.GetAsync();
 
         Assert.Equal(1241, s.HomeKingdomId);
@@ -42,7 +52,8 @@ public class SiteSettingsServiceTests
         var db = f.Services.GetRequiredService<IMySqlDb>();
         await db.ExecuteAsync(
             "INSERT INTO site_settings (id, json, updated_utc) VALUES (1, @json, UTC_TIMESTAMP(6))",
-            new { json = """{"siteName":"Custom","somethingNew":42}""" });
+            new { json = """{"siteName":"Custom","somethingNew":42}""" }
+        );
 
         var s = await new SiteSettingsService(db, f.Services.GetRequiredService<IDomainEventPublisher>()).GetAsync();
 

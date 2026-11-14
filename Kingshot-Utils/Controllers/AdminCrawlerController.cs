@@ -28,24 +28,46 @@ public sealed class CrawlerForm
     public int? SearchMinChars { get; set; }
     public int? SearchMaxResults { get; set; }
 
-    public static CrawlerForm From(SiteSettings s) => new()
-    {
-        Enabled = s.CrawlerEnabled, Scope = s.CrawlerScope.ToString(), Kingdoms = string.Join(", ", s.CrawlerKingdoms),
-        IntervalHours = s.CrawlerIntervalHours, MaxCallsPerDay = s.CrawlerMaxCallsPerDay, MaxCallsPerMinute = s.CrawlerMaxCallsPerMinute,
-        TickSeconds = s.CrawlerTickSeconds, AlliancesPerKingdom = s.CrawlerAlliancesPerKingdom, TopPlayers = s.CrawlerTopPlayers,
-        PlayerDetails = s.CrawlerPlayerDetails, RefreshStored = s.CrawlerRefreshStored, RetryMinutes = s.CrawlerRetryMinutes,
-        SearchMinChars = s.SearchMinChars, SearchMaxResults = s.SearchMaxResults,
-    };
+    public static CrawlerForm From(SiteSettings s) =>
+        new()
+        {
+            Enabled = s.CrawlerEnabled,
+            Scope = s.CrawlerScope.ToString(),
+            Kingdoms = string.Join(", ", s.CrawlerKingdoms),
+            IntervalHours = s.CrawlerIntervalHours,
+            MaxCallsPerDay = s.CrawlerMaxCallsPerDay,
+            MaxCallsPerMinute = s.CrawlerMaxCallsPerMinute,
+            TickSeconds = s.CrawlerTickSeconds,
+            AlliancesPerKingdom = s.CrawlerAlliancesPerKingdom,
+            TopPlayers = s.CrawlerTopPlayers,
+            PlayerDetails = s.CrawlerPlayerDetails,
+            RefreshStored = s.CrawlerRefreshStored,
+            RetryMinutes = s.CrawlerRetryMinutes,
+            SearchMinChars = s.SearchMinChars,
+            SearchMaxResults = s.SearchMaxResults,
+        };
 }
 
 public sealed record AdminCrawlerPageModel(
-    CrawlerForm Form, SiteSettings Settings, CrawlerStats Stats, long IndexedPlayers, long IndexedAlliances, IReadOnlyList<string> Errors, string? Done);
+    CrawlerForm Form,
+    SiteSettings Settings,
+    CrawlerStats Stats,
+    long IndexedPlayers,
+    long IndexedAlliances,
+    IReadOnlyList<string> Errors,
+    string? Done
+);
 
 /// <summary>Owner-only crawler: its settings (and the search settings), status and controls.</summary>
 [Route("admin/crawler")]
 [Authorize(Policy = AdminAuth.OwnerPolicy)]
-public sealed class AdminCrawlerController(CrawlerJob crawler, SearchIndex search, StoredResourceStore store, ISiteSettingsService settings, TimeProvider time)
-    : Controller
+public sealed class AdminCrawlerController(
+    CrawlerJob crawler,
+    SearchIndex search,
+    StoredResourceStore store,
+    ISiteSettingsService settings,
+    TimeProvider time
+) : Controller
 {
     private static readonly string[] DoneCodes = ["saved", "run", "reseed", "cleared", "rebuilt"];
     private static readonly char[] Separators = [',', ';', ' ', '\n', '\r', '\t'];
@@ -58,7 +80,13 @@ public sealed class AdminCrawlerController(CrawlerJob crawler, SearchIndex searc
         return View(await PageAsync(CrawlerForm.From(s), s, [], DoneCodes.FirstOrDefault(c => c == done), ct));
     }
 
-    private async Task<AdminCrawlerPageModel> PageAsync(CrawlerForm form, SiteSettings s, IReadOnlyList<string> errors, string? done, CancellationToken ct)
+    private async Task<AdminCrawlerPageModel> PageAsync(
+        CrawlerForm form,
+        SiteSettings s,
+        IReadOnlyList<string> errors,
+        string? done,
+        CancellationToken ct
+    )
     {
         var (players, alliances) = await search.CountsAsync(ct);
         return new AdminCrawlerPageModel(form, s, await crawler.StatsAsync(ct), players, alliances, errors, done);
@@ -71,11 +99,13 @@ public sealed class AdminCrawlerController(CrawlerJob crawler, SearchIndex searc
         var current = await settings.GetAsync(ct);
         var errors = new List<string>();
 
-        if (!Enum.TryParse<CrawlerScope>(form.Scope, ignoreCase: false, out var scope) || !Enum.IsDefined(scope)) errors.Add("Scope");
+        if (!Enum.TryParse<CrawlerScope>(form.Scope, ignoreCase: false, out var scope) || !Enum.IsDefined(scope))
+            errors.Add("Scope");
         var kingdoms = new List<int>();
         foreach (var part in (form.Kingdoms ?? "").Split(Separators, StringSplitOptions.RemoveEmptyEntries))
         {
-            if (IdParsing.TryParseKingdomId(part, out var kid)) kingdoms.Add(kid);
+            if (IdParsing.TryParseKingdomId(part, out var kid))
+                kingdoms.Add(kid);
             else
             {
                 errors.Add("Kingdoms");
@@ -84,19 +114,31 @@ public sealed class AdminCrawlerController(CrawlerJob crawler, SearchIndex searc
         }
 
         kingdoms = kingdoms.Distinct().ToList();
-        if (kingdoms.Count > MaxListedKingdoms) errors.Add("Kingdoms");
-        if (scope == CrawlerScope.List && kingdoms.Count == 0 && !errors.Contains("Kingdoms")) errors.Add("KingdomsEmpty");
-        if (scope == CrawlerScope.Home && current.HomeKingdomId is null && form.Enabled) errors.Add("NoHome");
-        if (form.IntervalHours is not (>= 1 and <= 720)) errors.Add("Interval");
-        if (form.MaxCallsPerDay is not (>= 0 and <= 1_000_000)) errors.Add("PerDay");
-        if (form.MaxCallsPerMinute is not (>= 1 and <= 1000)) errors.Add("PerMinute");
-        if (form.TickSeconds is not (>= 5 and <= 3600)) errors.Add("Tick");
-        if (form.AlliancesPerKingdom is not (>= 0 and <= 100)) errors.Add("Alliances");
-        if (form.RetryMinutes is not (>= 1 and <= 1440)) errors.Add("Retry");
-        if (form.SearchMinChars is not (>= 1 and <= 20)) errors.Add("MinChars");
-        if (form.SearchMaxResults is not (>= 5 and <= 200)) errors.Add("MaxResults");
+        if (kingdoms.Count > MaxListedKingdoms)
+            errors.Add("Kingdoms");
+        if (scope == CrawlerScope.List && kingdoms.Count == 0 && !errors.Contains("Kingdoms"))
+            errors.Add("KingdomsEmpty");
+        if (scope == CrawlerScope.Home && current.HomeKingdomId is null && form.Enabled)
+            errors.Add("NoHome");
+        if (form.IntervalHours is not (>= 1 and <= 720))
+            errors.Add("Interval");
+        if (form.MaxCallsPerDay is not (>= 0 and <= 1_000_000))
+            errors.Add("PerDay");
+        if (form.MaxCallsPerMinute is not (>= 1 and <= 1000))
+            errors.Add("PerMinute");
+        if (form.TickSeconds is not (>= 5 and <= 3600))
+            errors.Add("Tick");
+        if (form.AlliancesPerKingdom is not (>= 0 and <= 100))
+            errors.Add("Alliances");
+        if (form.RetryMinutes is not (>= 1 and <= 1440))
+            errors.Add("Retry");
+        if (form.SearchMinChars is not (>= 1 and <= 20))
+            errors.Add("MinChars");
+        if (form.SearchMaxResults is not (>= 5 and <= 200))
+            errors.Add("MaxResults");
 
-        if (errors.Count > 0) return View("Index", await PageAsync(form, current, errors, null, ct));
+        if (errors.Count > 0)
+            return View("Index", await PageAsync(form, current, errors, null, ct));
 
         var next = current with
         {
@@ -120,7 +162,8 @@ public sealed class AdminCrawlerController(CrawlerJob crawler, SearchIndex searc
         // A different scope means a different set of kingdoms: start the walk over.
         if (next.CrawlerScope != current.CrawlerScope || !next.CrawlerKingdoms.SequenceEqual(current.CrawlerKingdoms))
             await crawler.ClearQueueAsync(ct);
-        if (next.CrawlerEnabled) crawler.RunNow();
+        if (next.CrawlerEnabled)
+            crawler.RunNow();
         return Redirect("/admin/crawler?done=saved");
     }
 

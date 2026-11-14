@@ -8,7 +8,13 @@ using Microsoft.AspNetCore.Mvc;
 namespace Kingshot_Utils.Controllers;
 
 /// <summary>Sign-in with Google, Discord or Facebook, and the page where a person manages their linked logins.</summary>
-public sealed class AccountController(AccountService accounts, AuthProviderStore providers, CurrentVisitor visitor, PlanService plans, TimeProvider time) : Controller
+public sealed class AccountController(
+    AccountService accounts,
+    AuthProviderStore providers,
+    CurrentVisitor visitor,
+    PlanService plans,
+    TimeProvider time
+) : Controller
 {
     private const string ProviderItem = "provider";
     private const string ReturnUrlItem = "returnUrl";
@@ -17,7 +23,18 @@ public sealed class AccountController(AccountService accounts, AuthProviderStore
 
     private static readonly string[] SignInErrors = ["denied", "failed", "banned"];
     private static readonly string[] AccountDone = ["linked", "unlinked", "primary", "already", "transferred"];
-    private static readonly string[] AccountErrors = ["lastlogin", "notlinked", "other", "email", "provider", "noemail", "linkdenied", "linkfailed", "owner"];
+    private static readonly string[] AccountErrors =
+    [
+        "lastlogin",
+        "notlinked",
+        "other",
+        "email",
+        "provider",
+        "noemail",
+        "linkdenied",
+        "linkfailed",
+        "owner",
+    ];
 
     // -------------------------------------------------------------- sign in --
     [HttpGet("signin")]
@@ -36,7 +53,8 @@ public sealed class AccountController(AccountService accounts, AuthProviderStore
     [ValidateAntiForgeryToken]
     public IActionResult StartSignIn(string provider, [FromForm] string? returnUrl)
     {
-        if (EnabledProvider(provider) is not { } name) return NotFound();
+        if (EnabledProvider(provider) is not { } name)
+            return NotFound();
         return Challenge(ChallengeProperties(name, SafeReturnUrl(returnUrl), null), name);
     }
 
@@ -48,12 +66,15 @@ public sealed class AccountController(AccountService accounts, AuthProviderStore
         await HttpContext.SignOutAsync(AuthSchemes.External); // single use, whatever happens next
 
         var items = external.Properties?.Items;
-        if (!external.Succeeded || external.Principal is null || items is null) return SignInFailed("failed");
+        if (!external.Succeeded || external.Principal is null || items is null)
+            return SignInFailed("failed");
         var linking = items.ContainsKey(LinkItem);
 
         // A provider switched off during the round-trip is refused like one that was never on.
-        if (!items.TryGetValue(ProviderItem, out var providerItem) || EnabledProvider(providerItem) is not { } provider) return linking ? Redirect("/account?r=linkfailed") : SignInFailed("failed");
-        if (ExternalIdentity.FromPrincipal(provider, external.Principal) is not { } identity) return linking ? Redirect("/account?r=linkfailed") : SignInFailed("failed");
+        if (!items.TryGetValue(ProviderItem, out var providerItem) || EnabledProvider(providerItem) is not { } provider)
+            return linking ? Redirect("/account?r=linkfailed") : SignInFailed("failed");
+        if (ExternalIdentity.FromPrincipal(provider, external.Principal) is not { } identity)
+            return linking ? Redirect("/account?r=linkfailed") : SignInFailed("failed");
 
         items.TryGetValue(ReturnUrlItem, out var returnItem);
         var returnUrl = SafeReturnUrl(returnItem);
@@ -75,9 +96,16 @@ public sealed class AccountController(AccountService accounts, AuthProviderStore
             SignInOutcome.Created c => c.User,
             _ => null, // banned
         };
-        if (user is null) return SignInFailed("banned");
+        if (user is null)
+            return SignInFailed("banned");
 
-        AuditLog.Annotate(HttpContext, outcome: outcome is SignInOutcome.Created ? "created" : "ok", actorUserId: user.Id, actorName: user.DisplayName, target: $"provider={provider}");
+        AuditLog.Annotate(
+            HttpContext,
+            outcome: outcome is SignInOutcome.Created ? "created" : "ok",
+            actorUserId: user.Id,
+            actorName: user.DisplayName,
+            target: $"provider={provider}"
+        );
         await UserSignIn.SignInAsync(HttpContext, user, time);
         return LocalRedirect(returnUrl);
     }
@@ -85,9 +113,11 @@ public sealed class AccountController(AccountService accounts, AuthProviderStore
     private async Task<IActionResult> LinkCallbackAsync(string linkItem, ExternalIdentity identity, CancellationToken ct)
     {
         // Only the account that started the link may finish it, and only while it still exists.
-        if (!long.TryParse(linkItem, NumberStyles.None, CultureInfo.InvariantCulture, out var linkId)
+        if (
+            !long.TryParse(linkItem, NumberStyles.None, CultureInfo.InvariantCulture, out var linkId)
             || visitor.UserId != linkId
-            || await accounts.GetAsync(linkId, ct) is null)
+            || await accounts.GetAsync(linkId, ct) is null
+        )
         {
             return Redirect("/account?r=linkfailed");
         }
@@ -129,7 +159,16 @@ public sealed class AccountController(AccountService accounts, AuthProviderStore
         var addable = EnabledProviders().Where(p => !linked.Contains(p)).ToList();
         var plan = await plans.EffectiveFor(user.Id, ct);
         var assignment = await plans.AssignmentFor(user.Id, ct);
-        return View(new AccountModel(user, addable, Whitelist(r, AccountDone), Whitelist(r, AccountErrors), plan, assignment?.PlanId == plan.Id ? assignment.EndsUtc : null));
+        return View(
+            new AccountModel(
+                user,
+                addable,
+                Whitelist(r, AccountDone),
+                Whitelist(r, AccountErrors),
+                plan,
+                assignment?.PlanId == plan.Id ? assignment.EndsUtc : null
+            )
+        );
     }
 
     [HttpPost("account/link/{provider}")]
@@ -138,11 +177,14 @@ public sealed class AccountController(AccountService accounts, AuthProviderStore
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Link(string provider, CancellationToken ct)
     {
-        if (EnabledProvider(provider) is not { } name) return NotFound();
+        if (EnabledProvider(provider) is not { } name)
+            return NotFound();
         var userId = visitor.UserId!.Value;
         var user = await accounts.GetAsync(userId, ct);
-        if (user is null) return Redirect("/signin");
-        if (user.Logins.Any(l => l.Provider == name)) return Redirect("/account?r=provider");
+        if (user is null)
+            return Redirect("/signin");
+        if (user.Logins.Any(l => l.Provider == name))
+            return Redirect("/account?r=provider");
 
         return Challenge(ChallengeProperties(name, "/account", userId), name);
     }
@@ -153,11 +195,14 @@ public sealed class AccountController(AccountService accounts, AuthProviderStore
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Unlink(string provider, CancellationToken ct)
     {
-        if (KnownProvider(provider) is not { } name) return NotFound();
+        if (KnownProvider(provider) is not { } name)
+            return NotFound();
         var userId = visitor.UserId!.Value;
         var user = await accounts.GetAsync(userId, ct);
-        if (user is null) return Redirect("/signin");
-        if (user.Logins.All(l => l.Provider != name)) return Redirect("/account?r=notlinked");
+        if (user is null)
+            return Redirect("/signin");
+        if (user.Logins.All(l => l.Provider != name))
+            return Redirect("/account?r=notlinked");
 
         return Redirect(await accounts.UnlinkAsync(userId, name, ct) ? "/account?r=unlinked" : "/account?r=lastlogin");
     }
@@ -168,8 +213,11 @@ public sealed class AccountController(AccountService accounts, AuthProviderStore
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> PrimaryEmail(string provider, CancellationToken ct)
     {
-        if (KnownProvider(provider) is not { } name) return NotFound();
-        return Redirect(await accounts.SetPrimaryEmailFromAsync(visitor.UserId!.Value, name, ct) ? "/account?r=primary" : "/account?r=noemail");
+        if (KnownProvider(provider) is not { } name)
+            return NotFound();
+        return Redirect(
+            await accounts.SetPrimaryEmailFromAsync(visitor.UserId!.Value, name, ct) ? "/account?r=primary" : "/account?r=noemail"
+        );
     }
 
     [HttpPost("account/delete")]
@@ -211,7 +259,8 @@ public sealed class AccountController(AccountService accounts, AuthProviderStore
         var props = new AuthenticationProperties { RedirectUri = CallbackPath };
         props.Items[ProviderItem] = provider;
         props.Items[ReturnUrlItem] = returnUrl;
-        if (linkUserId is { } id) props.Items[LinkItem] = id.ToString(CultureInfo.InvariantCulture);
+        if (linkUserId is { } id)
+            props.Items[LinkItem] = id.ToString(CultureInfo.InvariantCulture);
         return props;
     }
 }
@@ -220,4 +269,11 @@ public sealed record SignInModel(IReadOnlyList<string> Providers, string ReturnU
 
 public sealed record EmailInUseModel(string Attempted, IReadOnlyList<string> ExistingProviders, IReadOnlyList<string> EnabledProviders);
 
-public sealed record AccountModel(UserAccount User, IReadOnlyList<string> AddableProviders, string? Done, string? Error, Plan Plan, DateTime? PlanEndsUtc);
+public sealed record AccountModel(
+    UserAccount User,
+    IReadOnlyList<string> AddableProviders,
+    string? Done,
+    string? Error,
+    Plan Plan,
+    DateTime? PlanEndsUtc
+);

@@ -9,8 +9,14 @@ namespace Kingshot_Utils.Tests.Accounts;
 
 public class SignInFlowTests
 {
-    internal static ExternalIdentity Id(string provider, string key, string? email = null, bool verified = false, string? name = "Player One", string? avatar = null) =>
-        new(provider, key, name, email, verified, avatar);
+    internal static ExternalIdentity Id(
+        string provider,
+        string key,
+        string? email = null,
+        bool verified = false,
+        string? name = "Player One",
+        string? avatar = null
+    ) => new(provider, key, name, email, verified, avatar);
 
     internal static async Task EnableAsync(SiteFactory f, params string[] providers)
     {

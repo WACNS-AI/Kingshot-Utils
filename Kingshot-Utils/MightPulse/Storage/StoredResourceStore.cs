@@ -10,7 +10,8 @@ public sealed record StoredCopy(
     DateTimeOffset FetchedUtc,
     int DataAgeSeconds,
     int? ApiKeyId,
-    long? RefreshedByUserId)
+    long? RefreshedByUserId
+)
 {
     public DateTimeOffset DataTime => FetchedUtc - TimeSpan.FromSeconds(DataAgeSeconds);
 }
@@ -26,8 +27,8 @@ public sealed record KindCount(string Kind, int Count);
 public sealed class StoredResourceStore(IMySqlDb db, Search.SearchIndex? searchIndex = null)
 {
     private const string Columns =
-        "resource_key AS ResourceKey, payload AS Payload, status AS Status, fetched_utc AS FetchedUtc, " +
-        "data_age_seconds AS DataAgeSeconds, api_key_id AS ApiKeyId, refreshed_by_user_id AS RefreshedByUserId";
+        "resource_key AS ResourceKey, payload AS Payload, status AS Status, fetched_utc AS FetchedUtc, "
+        + "data_age_seconds AS DataAgeSeconds, api_key_id AS ApiKeyId, refreshed_by_user_id AS RefreshedByUserId";
 
     private sealed class Row
     {
@@ -39,11 +40,16 @@ public sealed class StoredResourceStore(IMySqlDb db, Search.SearchIndex? searchI
         public int? ApiKeyId { get; set; }
         public long? RefreshedByUserId { get; set; }
 
-        public StoredCopy ToCopy() => new(
-            ResourceKey, Payload,
-            Enum.TryParse<MightPulseStatus>(Status, out var s) ? s : MightPulseStatus.Ok,
-            new DateTimeOffset(DateTime.SpecifyKind(FetchedUtc, DateTimeKind.Utc)),
-            DataAgeSeconds, ApiKeyId, RefreshedByUserId);
+        public StoredCopy ToCopy() =>
+            new(
+                ResourceKey,
+                Payload,
+                Enum.TryParse<MightPulseStatus>(Status, out var s) ? s : MightPulseStatus.Ok,
+                new DateTimeOffset(DateTime.SpecifyKind(FetchedUtc, DateTimeKind.Utc)),
+                DataAgeSeconds,
+                ApiKeyId,
+                RefreshedByUserId
+            );
     }
 
     private sealed class StatsRow
@@ -57,34 +63,42 @@ public sealed class StoredResourceStore(IMySqlDb db, Search.SearchIndex? searchI
     public async Task<StoredCopy?> GetAsync(string key, CancellationToken ct = default)
     {
         var row = await db.QuerySingleOrDefaultAsync<Row>(
-            $"SELECT {Columns} FROM stored_resources WHERE resource_key = @key", new { key }, readOnly: false, ct: ct);
+            $"SELECT {Columns} FROM stored_resources WHERE resource_key = @key",
+            new { key },
+            readOnly: false,
+            ct: ct
+        );
         return row?.ToCopy();
     }
 
     public async Task SaveAsync(StoredCopy copy, CancellationToken ct = default)
     {
         await SaveRowAsync(copy, ct);
-        if (searchIndex is not null) await searchIndex.IndexAsync(copy, ct);
+        if (searchIndex is not null)
+            await searchIndex.IndexAsync(copy, ct);
     }
 
-    private Task SaveRowAsync(StoredCopy copy, CancellationToken ct) => db.ExecuteAsync(
-        """
-        INSERT INTO stored_resources (resource_key, kind, payload, status, fetched_utc, data_age_seconds, api_key_id, refreshed_by_user_id)
-        VALUES (@key, @kind, @payload, @status, @fetched, @age, @apiKeyId, @userId) AS new
-        ON DUPLICATE KEY UPDATE kind = new.kind, payload = new.payload, status = new.status, fetched_utc = new.fetched_utc,
-            data_age_seconds = new.data_age_seconds, api_key_id = new.api_key_id, refreshed_by_user_id = new.refreshed_by_user_id
-        """,
-        new
-        {
-            key = copy.Key,
-            kind = copy.Key.Split(':', 2)[0],
-            payload = copy.Json,
-            status = copy.Status.ToString(),
-            fetched = copy.FetchedUtc.UtcDateTime,
-            age = copy.DataAgeSeconds,
-            apiKeyId = copy.ApiKeyId,
-            userId = copy.RefreshedByUserId,
-        }, ct);
+    private Task SaveRowAsync(StoredCopy copy, CancellationToken ct) =>
+        db.ExecuteAsync(
+            """
+            INSERT INTO stored_resources (resource_key, kind, payload, status, fetched_utc, data_age_seconds, api_key_id, refreshed_by_user_id)
+            VALUES (@key, @kind, @payload, @status, @fetched, @age, @apiKeyId, @userId) AS new
+            ON DUPLICATE KEY UPDATE kind = new.kind, payload = new.payload, status = new.status, fetched_utc = new.fetched_utc,
+                data_age_seconds = new.data_age_seconds, api_key_id = new.api_key_id, refreshed_by_user_id = new.refreshed_by_user_id
+            """,
+            new
+            {
+                key = copy.Key,
+                kind = copy.Key.Split(':', 2)[0],
+                payload = copy.Json,
+                status = copy.Status.ToString(),
+                fetched = copy.FetchedUtc.UtcDateTime,
+                age = copy.DataAgeSeconds,
+                apiKeyId = copy.ApiKeyId,
+                userId = copy.RefreshedByUserId,
+            },
+            ct
+        );
 
     public async Task<bool> DeleteAsync(string key, CancellationToken ct = default) =>
         await db.ExecuteAsync("DELETE FROM stored_resources WHERE resource_key = @key", new { key }, ct) > 0;
@@ -95,10 +109,10 @@ public sealed class StoredResourceStore(IMySqlDb db, Search.SearchIndex? searchI
     {
         var r = await db.QuerySingleOrDefaultAsync<StatsRow>(
             "SELECT COUNT(*) AS Count, COALESCE(SUM(LENGTH(payload)), 0) AS TotalBytes, MIN(fetched_utc) AS Oldest, MAX(fetched_utc) AS Newest FROM stored_resources",
-            readOnly: false, ct: ct);
-        return r is null
-            ? new StoredStats(0, 0, null, null)
-            : new StoredStats(r.Count, r.TotalBytes, ToUtc(r.Oldest), ToUtc(r.Newest));
+            readOnly: false,
+            ct: ct
+        );
+        return r is null ? new StoredStats(0, 0, null, null) : new StoredStats(r.Count, r.TotalBytes, ToUtc(r.Oldest), ToUtc(r.Newest));
     }
 
     private sealed class KindRow
@@ -111,19 +125,22 @@ public sealed class StoredResourceStore(IMySqlDb db, Search.SearchIndex? searchI
     public async Task<IReadOnlyList<KindCount>> KindCountsAsync(CancellationToken ct = default)
     {
         var rows = await db.QueryAsync<KindRow>(
-            "SELECT kind AS Kind, COUNT(*) AS Count FROM stored_resources GROUP BY kind ORDER BY COUNT(*) DESC, kind", readOnly: false, ct: ct);
+            "SELECT kind AS Kind, COUNT(*) AS Count FROM stored_resources GROUP BY kind ORDER BY COUNT(*) DESC, kind",
+            readOnly: false,
+            ct: ct
+        );
         return rows.Select(r => new KindCount(r.Kind, (int)r.Count)).ToList();
     }
 
     /// <summary>Newest first. <paramref name="prefix"/> is matched literally against the start of the key.</summary>
     public async Task<IReadOnlyList<StoredCopy>> SearchAsync(string? prefix, int take, CancellationToken ct = default)
     {
-        var pattern = string.IsNullOrEmpty(prefix)
-            ? "%"
-            : prefix.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_") + "%";
+        var pattern = string.IsNullOrEmpty(prefix) ? "%" : prefix.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_") + "%";
         var rows = await db.QueryAsync<Row>(
             $"SELECT {Columns} FROM stored_resources WHERE resource_key LIKE @pattern ESCAPE '\\\\' ORDER BY fetched_utc DESC, resource_key LIMIT @take",
-            new { pattern, take = Math.Clamp(take, 1, 1000) }, ct: ct);
+            new { pattern, take = Math.Clamp(take, 1, 1000) },
+            ct: ct
+        );
         return rows.Select(r => r.ToCopy()).ToList();
     }
 
@@ -132,7 +149,9 @@ public sealed class StoredResourceStore(IMySqlDb db, Search.SearchIndex? searchI
     {
         var rows = await db.QueryAsync<Row>(
             $"SELECT {Columns} FROM stored_resources WHERE resource_key > @afterKey ORDER BY resource_key LIMIT @take",
-            new { afterKey = afterKey ?? "", take = Math.Clamp(take, 1, 1000) }, ct: ct);
+            new { afterKey = afterKey ?? "", take = Math.Clamp(take, 1, 1000) },
+            ct: ct
+        );
         return rows.Select(r => r.ToCopy()).ToList();
     }
 
@@ -140,8 +159,9 @@ public sealed class StoredResourceStore(IMySqlDb db, Search.SearchIndex? searchI
     public Task<IReadOnlyList<string>> StaleKeysAsync(DateTimeOffset olderThanUtc, int take, CancellationToken ct = default) =>
         db.QueryAsync<string>(
             "SELECT resource_key FROM stored_resources WHERE fetched_utc < @cutoff ORDER BY fetched_utc LIMIT @take",
-            new { cutoff = olderThanUtc.UtcDateTime, take = Math.Clamp(take, 1, 10_000) }, ct: ct);
+            new { cutoff = olderThanUtc.UtcDateTime, take = Math.Clamp(take, 1, 10_000) },
+            ct: ct
+        );
 
-    private static DateTimeOffset? ToUtc(DateTime? d) =>
-        d is { } v ? new DateTimeOffset(DateTime.SpecifyKind(v, DateTimeKind.Utc)) : null;
+    private static DateTimeOffset? ToUtc(DateTime? d) => d is { } v ? new DateTimeOffset(DateTime.SpecifyKind(v, DateTimeKind.Utc)) : null;
 }

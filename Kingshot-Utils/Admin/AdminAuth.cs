@@ -31,7 +31,12 @@ public static class AdminAuth
     {
         private readonly AuthorizationMiddlewareResultHandler _default = new();
 
-        public async Task HandleAsync(RequestDelegate next, HttpContext context, AuthorizationPolicy policy, PolicyAuthorizationResult authorizeResult)
+        public async Task HandleAsync(
+            RequestDelegate next,
+            HttpContext context,
+            AuthorizationPolicy policy,
+            PolicyAuthorizationResult authorizeResult
+        )
         {
             if (authorizeResult.Succeeded || !policy.AuthenticationSchemes.Contains(Scheme))
             {
