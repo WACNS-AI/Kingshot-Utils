@@ -1,0 +1,52 @@
+# The whole site on one Oracle Cloud server: MySQL, the app and cloudflared on a private network, no published ports.
+# Values come from /opt/kingshot/.env, which the deploy job writes from GitHub secrets.
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --innodb-buffer-pool-size=2G
+      # A vanished connection frees the job lock within 5 minutes instead of 8 hours (see deploy/user-data-db.sh).
+      - --wait-timeout=300
+      - --interactive-timeout=300
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: kingshot
+      MYSQL_USER: kingshot
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - /var/lib/kingshot-mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      retries: 30
+    networks: [kingshot]
+  app:
+    image: ghcr.io/wacns/kingshot-utils:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__Default: "Server=db;Port=3306;Database=kingshot;User ID=kingshot;Password=${MYSQL_PASSWORD};CharSet=utf8mb4"
+      MightPulse__ApiKey: ${MIGHTPULSE_API_KEY:-}
+      Admin__InitialPassword: ${ADMIN_INITIAL_PASSWORD}
+      Secrets__MasterKey: ${SECRETS_MASTER_KEY}
+      # Only cloudflared, on this network, may tell the app the visitor's real IP.
+      ForwardedHeaders__KnownNetworks__0: 172.30.0.0/24
+    networks: [kingshot]
+  cloudflared:
+    image: cloudflare/cloudflared:${CLOUDFLARED_TAG:-2025.1.0}
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN}
+    depends_on: [app]
+    networks: [kingshot]
+networks:
+  kingshot:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24

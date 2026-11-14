@@ -16,3 +16,6 @@ riderModule.iml
 
 # Claude Code worktrees
 .claude/worktrees/
+
+# written by the deploy job, never committed
+deploy/oracle/.env

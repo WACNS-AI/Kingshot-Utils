@@ -1,0 +1,49 @@
+#!/bin/bash
+# Runs on the Oracle server as root on every deploy (GitHub Actions copies deploy/oracle/ plus a .env and calls it).
+# Safe to repeat: installs Docker and the AWS CLI once, then installs the new settings and restarts what changed.
+# stdin: line 1 = registry user, line 2 = a short-lived GitHub token that can read the private image.
+set -euo pipefail
+SRC=$(cd "$(dirname "$0")" && pwd)
+read -r GHCR_USER
+read -r GHCR_TOKEN
+exec > >(tee -a /var/log/kingshot-deploy.log) 2>&1
+echo "== kingshot deploy $(date -u +%FT%TZ)"
+
+retry() { # retry <command...>: five tries, ten seconds apart
+  local n
+  for n in 1 2 3 4 5; do
+    if "$@"; then return 0; fi
+    echo "attempt $n failed: $*" >&2; sleep 10
+  done
+  return 1
+}
+
+if ! command -v docker >/dev/null; then
+  export DEBIAN_FRONTEND=noninteractive
+  retry apt-get update -y
+  retry apt-get install -y ca-certificates curl
+  install -m 0755 -d /etc/apt/keyrings
+  retry curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+  chmod a+r /etc/apt/keyrings/docker.asc
+  echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" \
+    > /etc/apt/sources.list.d/docker.list
+  retry apt-get update -y
+  retry apt-get install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin
+fi
+command -v aws >/dev/null || [ -x /snap/bin/aws ] || retry snap install aws-cli --classic
+
+install -d -m 700 /opt/kingshot /var/lib/kingshot-mysql
+install -m 600 "$SRC/.env" /opt/kingshot/.env
+install -m 644 "$SRC/compose.yml" /opt/kingshot/compose.yml
+install -m 700 "$SRC/backup.sh" /opt/kingshot/backup.sh
+echo '30 3 * * * root /opt/kingshot/backup.sh >> /var/log/kingshot-backup.log 2>&1' > /etc/cron.d/kingshot-backup
+rm -rf "$SRC"
+
+cd /opt/kingshot
+ghcr_login() { printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin; }
+retry ghcr_login
+retry docker compose pull
+docker logout ghcr.io
+docker compose up -d --remove-orphans
+docker image prune -f >/dev/null
+echo "== kingshot deploy done $(date -u +%FT%TZ)"
