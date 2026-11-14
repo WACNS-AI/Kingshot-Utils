@@ -17,7 +17,8 @@ public sealed record AuditEntry(
     string Action,
     string? Target,
     string? Details,
-    string? Outcome
+    string? Outcome,
+    string? TraceId = null
 );
 
 /// <summary>Filters for the audit page. Every field is optional; <see cref="Action"/> matches a prefix ("admin.users").</summary>
@@ -157,7 +158,7 @@ public sealed class AuditLog(IMySqlDb db, ISiteSettingsService settings, TimePro
         var total = await db.ExecuteScalarAsync<int>($"SELECT COUNT(*) FROM audit_log {where}", args, ct);
         var rows = await db.QueryAsync<Row>(
             "SELECT id AS Id, utc AS Utc, actor_user_id AS ActorUserId, actor_name AS ActorName, actor_admin_cookie AS ActorAdminCookie, "
-                + $"ip AS Ip, action AS Action, target AS Target, details AS Details, outcome AS Outcome FROM audit_log {where} "
+                + $"ip AS Ip, action AS Action, target AS Target, details AS Details, outcome AS Outcome, trace_id AS TraceId FROM audit_log {where} "
                 + "ORDER BY id DESC LIMIT @skip, @take",
             args,
             readOnly: true,
@@ -165,6 +166,21 @@ public sealed class AuditLog(IMySqlDb db, ISiteSettingsService settings, TimePro
         );
         return new AuditPage(rows.Select(r => r.ToEntry()).ToList(), total, page);
     }
+
+    /// <summary>Every audit row written under <paramref name="traceId"/>, oldest first.</summary>
+    public async Task<IReadOnlyList<AuditEntry>> ForTraceAsync(string traceId, CancellationToken ct = default) =>
+        (
+            await db.QueryAsync<Row>(
+                "SELECT id AS Id, utc AS Utc, actor_user_id AS ActorUserId, actor_name AS ActorName, actor_admin_cookie AS ActorAdminCookie, "
+                    + "ip AS Ip, action AS Action, target AS Target, details AS Details, outcome AS Outcome, trace_id AS TraceId "
+                    + "FROM audit_log WHERE trace_id = @traceId ORDER BY id",
+                new { traceId },
+                readOnly: true,
+                ct: ct
+            )
+        )
+            .Select(r => r.ToEntry())
+            .ToList();
 
     /// <summary>The distinct actions recorded, for the filter's suggestions.</summary>
     public Task<IReadOnlyList<string>> ActionsAsync(CancellationToken ct = default) =>
@@ -204,6 +220,7 @@ public sealed class AuditLog(IMySqlDb db, ISiteSettingsService settings, TimePro
         public string? Target { get; set; }
         public string? Details { get; set; }
         public string? Outcome { get; set; }
+        public string? TraceId { get; set; }
 
         public AuditEntry ToEntry() =>
             new(
@@ -216,7 +233,8 @@ public sealed class AuditLog(IMySqlDb db, ISiteSettingsService settings, TimePro
                 Action,
                 Target,
                 Details,
-                Outcome
+                Outcome,
+                TraceId
             );
     }
 }

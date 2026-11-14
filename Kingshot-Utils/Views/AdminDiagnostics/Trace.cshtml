@@ -1,0 +1,57 @@
+@using System.Globalization
+@using Kingshot_Utils.Controllers
+@model AdminTracePageModel
+@{
+    ViewData["Title"] = L["Admin.Trace.Title"].Value;
+}
+
+<div class="admin">
+<partial name="_Head" model="@(("errors", (string?)null, (string?)null))" />
+
+<div class="admin-panes">
+    <h2 class="admin-group-title">@L["Admin.Trace.Title"] <code dir="ltr">@Model.TraceId</code></h2>
+    <p class="meta admin-keys-help">@L["Admin.Trace.Help"]</p>
+
+    @if (Model.Items.Count == 0)
+    {
+        <p class="meta" data-trace-empty>@L["Admin.Trace.Empty"]</p>
+    }
+    else
+    {
+        <div class="table-responsive panel panel--flush">
+            <table class="data-table log-table">
+                <thead>
+                <tr>
+                    <th scope="col">@L["Admin.Log.Time"]</th>
+                    <th scope="col">@L["Admin.Trace.Kind"]</th>
+                    <th scope="col">@L["Admin.Trace.What"]</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var i in Model.Items)
+                {
+                    <tr data-trace-kind="@i.Kind">
+                        <td class="cell-mute"><time datetime="@i.Utc.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture)" data-local="both">@i.Utc.ToString("yyyy-MM-dd HH:mm:ss.fff", CultureInfo.InvariantCulture) UTC</time></td>
+                        <td><span class="admin-state@(i.Kind == "error" ? " admin-state--bad" : "")">@L[$"Admin.Trace.Kind.{i.Kind}"]</span></td>
+                        <td dir="ltr">
+                            @if (i.Link is not null)
+                            {
+                                <a href="@i.Link">@i.Title</a>
+                            }
+                            else
+                            {
+                                @i.Title
+                            }
+                            @if (!string.IsNullOrWhiteSpace(i.Detail))
+                            {
+                                <span class="cell-sub">@i.Detail</span>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+</div>

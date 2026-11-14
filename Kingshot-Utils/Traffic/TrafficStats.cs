@@ -48,7 +48,8 @@ public sealed record TrafficRow(
     bool IsStatic,
     long? UserId,
     bool IsOwner,
-    string? Referer
+    string? Referer,
+    string? TraceId = null
 );
 
 public sealed record TrafficSummary(
@@ -202,6 +203,22 @@ public sealed class TrafficStats(IMySqlDb db)
         return rows.Select(r => new TrafficTop(r.Name, r.Count)).ToList();
     }
 
+    /// <summary>Every request row logged under <paramref name="traceId"/>, oldest first.</summary>
+    public async Task<IReadOnlyList<TrafficRow>> ForTraceAsync(string traceId, CancellationToken ct = default) =>
+        (
+            await db.QueryAsync<Row>(
+                "SELECT id AS Id, utc AS Utc, method AS Method, path AS Path, query AS Query, status AS Status, duration_ms AS DurationMs, ip AS Ip, "
+                    + "country AS Country, region AS Region, city AS City, user_agent AS UserAgent, device AS Device, os AS Os, browser AS Browser, "
+                    + "is_bot AS IsBot, is_static AS IsStatic, user_id AS UserId, is_owner AS IsOwner, referer AS Referer, trace_id AS TraceId "
+                    + "FROM request_log WHERE trace_id = @traceId ORDER BY id",
+                new { traceId },
+                readOnly: true,
+                ct: ct
+            )
+        )
+            .Select(r => r.ToRow())
+            .ToList();
+
     public async Task<TrafficRows> RowsAsync(TrafficQuery q, CancellationToken ct = default)
     {
         var (where, args) = Filter(q);
@@ -209,7 +226,7 @@ public sealed class TrafficStats(IMySqlDb db)
         var rows = await db.QueryAsync<Row>(
             "SELECT id AS Id, utc AS Utc, method AS Method, path AS Path, query AS Query, status AS Status, duration_ms AS DurationMs, ip AS Ip, "
                 + "country AS Country, region AS Region, city AS City, user_agent AS UserAgent, device AS Device, os AS Os, browser AS Browser, "
-                + $"is_bot AS IsBot, is_static AS IsStatic, user_id AS UserId, is_owner AS IsOwner, referer AS Referer FROM request_log {where} "
+                + $"is_bot AS IsBot, is_static AS IsStatic, user_id AS UserId, is_owner AS IsOwner, referer AS Referer, trace_id AS TraceId FROM request_log {where} "
                 + "ORDER BY id DESC LIMIT @skip, @take",
             args,
             readOnly: true,
@@ -262,6 +279,7 @@ public sealed class TrafficStats(IMySqlDb db)
         public long? UserId { get; set; }
         public bool IsOwner { get; set; }
         public string? Referer { get; set; }
+        public string? TraceId { get; set; }
 
         public TrafficRow ToRow() =>
             new(
@@ -284,7 +302,8 @@ public sealed class TrafficStats(IMySqlDb db)
                 IsStatic,
                 UserId,
                 IsOwner,
-                Referer
+                Referer,
+                TraceId
             );
     }
 }

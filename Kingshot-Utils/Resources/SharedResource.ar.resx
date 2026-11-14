@@ -1031,4 +1031,36 @@
   <data name="Preview.Power" xml:space="preserve"><value>القوة {0}</value></data>
   <data name="Preview.Members" xml:space="preserve"><value>الأعضاء: {0}</value></data>
   <data name="Preview.Players" xml:space="preserve"><value>اللاعبون: {0}</value></data>
+  <data name="Admin.Tab.Errors" xml:space="preserve"><value>الأخطاء</value></data>
+  <data name="Admin.Tab.Logs" xml:space="preserve"><value>السجلات</value></data>
+  <data name="Admin.Errors.Heading" xml:space="preserve"><value>الأخطاء</value></data>
+  <data name="Admin.Errors.Help" xml:space="preserve"><value>كل خطأ لم يُعالَج، الأحدث أولًا. المرجع هو الرمز الذي يراه الزائر في صفحة الخطأ؛ ابحث بأول 8 أحرف منه أو أكثر.</value></data>
+  <data name="Admin.Errors.None" xml:space="preserve"><value>لا توجد أخطاء مسجّلة.</value></data>
+  <data name="Admin.Errors.Type" xml:space="preserve"><value>الخطأ</value></data>
+  <data name="Admin.Errors.Where" xml:space="preserve"><value>المكان</value></data>
+  <data name="Admin.Errors.Detail" xml:space="preserve"><value>تفاصيل الخطأ</value></data>
+  <data name="Admin.Errors.Back" xml:space="preserve"><value>كل الأخطاء</value></data>
+  <data name="Admin.Diag.Reference" xml:space="preserve"><value>المرجع</value></data>
+  <data name="Admin.Diag.Text" xml:space="preserve"><value>يحتوي على</value></data>
+  <data name="Admin.Diag.OpenTrace" xml:space="preserve"><value>كل ما سُجّل تحت هذا المرجع</value></data>
+  <data name="Admin.Diag.RangeError" xml:space="preserve"><value>يجب أن تكون الأيام بين 0 و3650، والمستوى Information أو Warning أو Error.</value></data>
+  <data name="Admin.Logs.Heading" xml:space="preserve"><value>السجلات</value></data>
+  <data name="Admin.Logs.Help" xml:space="preserve"><value>التحذيرات والأخطاء من الموقع ومهامه الخلفية (أو كل مستوى من المستوى المختار أدناه)، الأحدث أولًا.</value></data>
+  <data name="Admin.Logs.None" xml:space="preserve"><value>لا توجد أسطر مطابقة.</value></data>
+  <data name="Admin.Logs.Level" xml:space="preserve"><value>المستوى</value></data>
+  <data name="Admin.Logs.AnyLevel" xml:space="preserve"><value>أي مستوى</value></data>
+  <data name="Admin.Logs.Category" xml:space="preserve"><value>الفئة</value></data>
+  <data name="Admin.Logs.Message" xml:space="preserve"><value>الرسالة</value></data>
+  <data name="Admin.Logs.Exception" xml:space="preserve"><value>الاستثناء</value></data>
+  <data name="Admin.Logs.MinLevel" xml:space="preserve"><value>أدنى مستوى يُحفظ</value></data>
+  <data name="Admin.Logs.MinLevelHelp" xml:space="preserve"><value>مستوى Information يحفظ أكثر بكثير؛ استخدمه لفترة عند تتبّع مشكلة.</value></data>
+  <data name="Admin.Trace.Title" xml:space="preserve"><value>التتبّع</value></data>
+  <data name="Admin.Trace.Help" xml:space="preserve"><value>الطلب والأخطاء وأسطر السجل وسجلات التدقيق المسجّلة تحت مرجع واحد، بترتيب الوقت.</value></data>
+  <data name="Admin.Trace.Empty" xml:space="preserve"><value>لم يُسجَّل شيء تحت هذا المرجع.</value></data>
+  <data name="Admin.Trace.Kind" xml:space="preserve"><value>النوع</value></data>
+  <data name="Admin.Trace.What" xml:space="preserve"><value>التفاصيل</value></data>
+  <data name="Admin.Trace.Kind.request" xml:space="preserve"><value>طلب</value></data>
+  <data name="Admin.Trace.Kind.error" xml:space="preserve"><value>خطأ</value></data>
+  <data name="Admin.Trace.Kind.log" xml:space="preserve"><value>سجل</value></data>
+  <data name="Admin.Trace.Kind.audit" xml:space="preserve"><value>تدقيق</value></data>
 </root>

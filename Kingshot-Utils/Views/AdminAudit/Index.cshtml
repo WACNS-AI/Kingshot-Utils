@@ -113,7 +113,8 @@
                 @foreach (var e in Model.Page.Rows)
                 {
                     <tr data-audit-action="@e.Action">
-                        <td class="cell-mute"><time datetime="@Iso(e.Utc)" data-local="both">@Plain(e.Utc)</time></td>
+                        <td class="cell-mute"><time datetime="@Iso(e.Utc)" data-local="both">@Plain(e.Utc)</time>@if (e.TraceId is { } trace)
+                            {<a class="cell-sub" href="/admin/trace/@trace" dir="ltr"><code>@trace[..8]</code></a>}</td>
                         <td><code dir="ltr">@e.Action</code>@if (e.Target is not null)
                             {<span class="cell-sub cell-mute" dir="ltr">@e.Target</span>}</td>
                         <td dir="auto">

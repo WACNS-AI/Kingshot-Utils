@@ -3275,3 +3275,40 @@ a.home-vs-side:hover .home-vs-name {
   max-inline-size: 24rem;
   margin-block-end: 12px;
 }
+
+/* ---------------------------------------------------------- diagnostics -- */
+/* Error details: label/value pairs, then the stack trace, which always reads left to right. */
+.admin-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  margin: 0 0 16px;
+}
+
+.admin-facts > div {
+  display: contents;
+}
+
+.admin-facts dt {
+  color: var(--ks-mute);
+  font-weight: 600;
+}
+
+.admin-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.admin-stack {
+  max-block-size: 60vh;
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid var(--ks-hairline);
+  border-radius: 8px;
+  background: var(--ks-card);
+  color: var(--ks-ink);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
