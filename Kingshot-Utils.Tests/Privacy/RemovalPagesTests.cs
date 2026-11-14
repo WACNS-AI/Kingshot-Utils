@@ -1,6 +1,8 @@
 using System.Net;
+using System.Text.RegularExpressions;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
+using Kingshot_Utils.MightPulse.Keys;
 using Kingshot_Utils.MightPulse.Storage;
 using Kingshot_Utils.Privacy;
 using Kingshot_Utils.Search;
@@ -187,6 +189,36 @@ public class RemovalPagesTests
         Assert.DoesNotContain($"href=\"/players/{Kungfu}\"", html);
         Assert.DoesNotContain("KungfuQwerty", html);
         Assert.Contains("href=\"/players/182042648\"", html); // other members keep their link
+    }
+
+    [Fact]
+    public async Task Stored_board_shows_removed_player_without_name_or_link_and_keeps_the_rank()
+    {
+        var fake = new FakeMightPulseClient();
+        using var f = new SiteFactory().ConfigureTestServices(s =>
+            s.AddSingleton<IMightPulseClientFactory>(new FakeMightPulseClientFactory(fake))
+        );
+        // The board copy was saved before the removal, so it still names the player.
+        var json = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "ranks_personal_power.json"));
+        await f.Services.GetRequiredService<StoredResourceStore>().SaveAsync(Copy("ranks:1241:personal_power", json));
+        await RemoveAsync(f, Kungfu);
+
+        var res = await f.CreateClient().GetAsync("/kingdoms/1241/boards/personal_power");
+        var html = await res.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Equal(0, fake.TotalCalls); // served from the stored copy
+        Assert.Contains("data-removed-player", html);
+        Assert.Contains("Removed player", html);
+        Assert.DoesNotContain($"href=\"/players/{Kungfu}\"", html);
+        Assert.DoesNotContain("KungfuQwerty", html);
+        Assert.Contains("href=\"/players/183828662\"", html); // rank 1 keeps its link
+        Assert.Contains("href=\"/players/145329158\"", html); // rank 3 keeps its link
+        // The removed player's row stays at rank 2, so the positions below it do not move.
+        Assert.Matches(
+            new Regex("""data-value="2">[^#]{0,200}#2[\s\S]{0,100}?</th>\s*<td data-value="Removed player" data-removed-player>"""),
+            html
+        );
     }
 
     [Fact]
