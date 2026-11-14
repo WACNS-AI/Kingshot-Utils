@@ -1,0 +1,10 @@
+<Project>
+  <PropertyGroup>
+    <!-- Enable built-in .NET Roslyn analyzers for all projects -->
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <!-- Use the recommended rule set — avoids noise from rarely-applicable rules -->
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <!-- Surface analyzer findings as warnings (not errors) so existing code doesn't break the build -->
+    <AnalysisMode>Recommended</AnalysisMode>
+  </PropertyGroup>
+</Project>
