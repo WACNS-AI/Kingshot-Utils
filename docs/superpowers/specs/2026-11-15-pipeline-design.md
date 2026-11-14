@@ -135,6 +135,19 @@ The owner decides when this starts. In order:
 - **Damage calculator inputs and formula** are researched when step 5's plan is written, from community sources; if
   no trustworthy formula is found, the calculator is dropped from step 5 rather than guessed.
 
+## 3B. Additions from the community-tools research (*Claude's calls*, owner asked for self-directed improvements)
+Full list and sources: `2026-11-15-ideas-backlog.md`.
+- **Step 3 (event sign-ups)** also gets: availability by UTC hour with a turnout heatmap for the owner; troop tier and
+  Truegold level as optional sign-up questions with a tier grid; CSV export and "copy summary for chat"; a
+  "copy your edit link" so a member can change their entry from another phone; after the event, the owner marks
+  attendance (joined / no-show), shown as reliability per member.
+- **Step 3** also gets a **game calendar**: daily reset countdown (UTC, time set in admin), today's and upcoming
+  events from the owner's repeat rules, shown on Home and the Events page.
+- **Step 4 (History)** also gets a **"quiet members" review list**: Recent signals / Quiet / Not enough data, needs at
+  least 7 days of snapshots (threshold in admin), worded as "signals, not login times".
+- Any future calculator follows the backlog's static-data rules (owner-editable tables, source and checked-on date
+  shown, nothing copied without a licence).
+
 ## 4. Parked or dropped
 - **Community translation platform** (Crowdin / Weblate / Tolgee, "help translate" link): parked by the user
   2026-11-15. Note for later: the repo is private, so it means self-hosting Weblate or making the repo public.
