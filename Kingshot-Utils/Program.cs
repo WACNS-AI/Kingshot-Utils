@@ -154,6 +154,12 @@ builder.Services.AddSingleton<ISiteSettingsService, SiteSettingsService>();
 builder.Services.AddSingleton<SafeSiteSettings>();
 builder.Services.AddSingleton<Kingshot_Utils.Audit.AuditLog>();
 builder.Services.AddSingleton<Kingshot_Utils.Diagnostics.ErrorLog>();
+// Warnings and errors from every category also go to the database (app_log), through a queue the writer drains.
+builder.Services.AddSingleton<Kingshot_Utils.Diagnostics.DbLogQueue>();
+builder.Services.AddSingleton<ILoggerProvider, Kingshot_Utils.Diagnostics.DbLoggerProvider>();
+builder.Services.AddSingleton<Kingshot_Utils.Diagnostics.DbLogWriter>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Diagnostics.DbLogWriter>());
+builder.Services.AddSingleton<Kingshot_Utils.Diagnostics.AppLogStore>();
 builder.Services.AddSingleton<Kingshot_Utils.Traffic.RequestLogWriter>();
 builder.Services.AddSingleton<Kingshot_Utils.Traffic.TrafficStats>();
 builder.Services.AddSingleton<Kingshot_Utils.Access.IpBlockList>();
