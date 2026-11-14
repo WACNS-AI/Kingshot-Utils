@@ -100,6 +100,7 @@ public sealed class CrawlerJob(
     /// <summary>One tick. Returns the number of API calls made.</summary>
     internal async Task<int> RunOnceAsync(DateTimeOffset now, CancellationToken ct)
     {
+        using var activity = Diagnostics.Telemetry.StartRoot("CrawlerJob tick");
         await _tickGate.WaitAsync(ct).ConfigureAwait(false);
         try
         {

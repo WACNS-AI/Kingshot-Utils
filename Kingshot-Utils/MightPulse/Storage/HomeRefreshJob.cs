@@ -65,6 +65,7 @@ public sealed class HomeRefreshJob(
 
     internal async Task RunOnceAsync(DateTimeOffset now, CancellationToken ct)
     {
+        using var activity = Diagnostics.Telemetry.StartRoot("HomeRefreshJob tick");
         var s = await settings.GetAsync(ct).ConfigureAwait(false);
         await PruneAsync(now, s, ct).ConfigureAwait(false);
 

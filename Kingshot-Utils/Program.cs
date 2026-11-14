@@ -5,6 +5,7 @@ using Kingshot_Utils.Access;
 using Kingshot_Utils.Accounts;
 using Kingshot_Utils.Admin;
 using Kingshot_Utils.Data;
+using Kingshot_Utils.Diagnostics;
 using Kingshot_Utils.DomainEvents;
 using Kingshot_Utils.Localization;
 using Kingshot_Utils.MightPulse;
@@ -160,6 +161,7 @@ builder.Services.AddSingleton<ILoggerProvider, Kingshot_Utils.Diagnostics.DbLogg
 builder.Services.AddSingleton<Kingshot_Utils.Diagnostics.DbLogWriter>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Diagnostics.DbLogWriter>());
 builder.Services.AddSingleton<Kingshot_Utils.Diagnostics.AppLogStore>();
+builder.Services.AddSiteTelemetry(builder.Configuration);
 builder.Services.AddSingleton<Kingshot_Utils.Traffic.RequestLogWriter>();
 builder.Services.AddSingleton<Kingshot_Utils.Traffic.TrafficStats>();
 builder.Services.AddSingleton<Kingshot_Utils.Access.IpBlockList>();

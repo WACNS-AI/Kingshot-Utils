@@ -125,7 +125,21 @@ public sealed class MightPulseHttpClient : IMightPulseClient
 
     private static string Esc(string s) => Uri.EscapeDataString(s);
 
+    /// <summary>One API call inside a "MightPulse GET" span tagged with the path (no query, no key) and the outcome.</summary>
     private async Task<MightPulseResult<T>> GetAsync<T>(string pathAndQuery, CancellationToken ct)
+    {
+        using var activity = Diagnostics.Telemetry.Source.StartActivity("MightPulse GET", System.Diagnostics.ActivityKind.Client);
+        activity?.SetTag("mightpulse.path", pathAndQuery.Split('?', 2)[0]);
+        var result = await GetCoreAsync<T>(pathAndQuery, ct).ConfigureAwait(false);
+        activity?.SetTag("mightpulse.status", result.Status.ToString());
+        if (result.ErrorCode is { } error)
+            activity?.SetTag("mightpulse.error", error);
+        if (result.Status is not (MightPulseStatus.Ok or MightPulseStatus.NotFound or MightPulseStatus.Pending))
+            activity?.SetStatus(System.Diagnostics.ActivityStatusCode.Error);
+        return result;
+    }
+
+    private async Task<MightPulseResult<T>> GetCoreAsync<T>(string pathAndQuery, CancellationToken ct)
     {
         using var req = new HttpRequestMessage(HttpMethod.Get, _options.BaseUrl.TrimEnd('/') + pathAndQuery);
         req.Headers.TryAddWithoutValidation("User-Agent", UserAgent);

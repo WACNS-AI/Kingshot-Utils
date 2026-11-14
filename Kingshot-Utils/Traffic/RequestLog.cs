@@ -32,7 +32,8 @@ public sealed record RequestLogEntry(
     bool IsStatic,
     long? UserId,
     bool IsOwner,
-    string? Referer
+    string? Referer,
+    string? TraceId = null
 );
 
 /// <summary>
@@ -132,7 +133,8 @@ public sealed partial class RequestLogMiddleware(
             isStatic,
             userId,
             isOwner,
-            Cap(request.Headers.Referer.ToString() is { Length: > 0 } r ? r : null, 500)
+            Cap(request.Headers.Referer.ToString() is { Length: > 0 } r ? r : null, 500),
+            Diagnostics.TraceRef.Current(context)
         );
     }
 
@@ -284,7 +286,7 @@ public sealed class RequestLogWriter(
             // One multi-row INSERT per batch.
             var sql = new StringBuilder(
                 "INSERT INTO request_log (utc, method, path, query, status, duration_ms, ip, country, region, city, user_agent, device, os, browser, "
-                    + "is_bot, is_static, user_id, is_owner, referer) VALUES "
+                    + "is_bot, is_static, user_id, is_owner, referer, trace_id) VALUES "
             );
             var args = new Dapper.DynamicParameters();
             for (var i = 0; i < batch.Count; i++)
@@ -293,7 +295,7 @@ public sealed class RequestLogWriter(
                 if (i > 0)
                     sql.Append(',');
                 sql.Append(
-                    $"(@u{i},@m{i},@p{i},@q{i},@s{i},@d{i},@ip{i},@c{i},@r{i},@ci{i},@ua{i},@dv{i},@o{i},@b{i},@bt{i},@st{i},@us{i},@ow{i},@rf{i})"
+                    $"(@u{i},@m{i},@p{i},@q{i},@s{i},@d{i},@ip{i},@c{i},@r{i},@ci{i},@ua{i},@dv{i},@o{i},@b{i},@bt{i},@st{i},@us{i},@ow{i},@rf{i},@tr{i})"
                 );
                 args.Add($"u{i}", e.Utc);
                 args.Add($"m{i}", e.Method);
@@ -314,6 +316,7 @@ public sealed class RequestLogWriter(
                 args.Add($"us{i}", e.UserId);
                 args.Add($"ow{i}", e.IsOwner);
                 args.Add($"rf{i}", e.Referer);
+                args.Add($"tr{i}", e.TraceId);
             }
 
             await db.ExecuteAsync(sql.ToString(), args, CancellationToken.None).ConfigureAwait(false);

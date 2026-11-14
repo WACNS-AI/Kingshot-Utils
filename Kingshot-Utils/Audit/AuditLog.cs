@@ -103,8 +103,8 @@ public sealed class AuditLog(IMySqlDb db, ISiteSettingsService settings, TimePro
 
             var now = time.GetUtcNow().UtcDateTime;
             await db.ExecuteAsync(
-                "INSERT INTO audit_log (utc, actor_user_id, actor_name, actor_admin_cookie, ip, action, target, details, outcome) "
-                    + "VALUES (@now, @actorId, @actorName, @adminCookie, @ip, @action, @target, @details, @outcome)",
+                "INSERT INTO audit_log (utc, actor_user_id, actor_name, actor_admin_cookie, ip, action, target, details, outcome, trace_id) "
+                    + "VALUES (@now, @actorId, @actorName, @adminCookie, @ip, @action, @target, @details, @outcome, @traceId)",
                 new
                 {
                     now,
@@ -116,6 +116,7 @@ public sealed class AuditLog(IMySqlDb db, ISiteSettingsService settings, TimePro
                     target = Cap(target, 200),
                     details = Cap(details, MaxDetails),
                     outcome = Cap(outcome, 80),
+                    traceId = context is null ? Diagnostics.TraceRef.Ambient() : Diagnostics.TraceRef.Current(context),
                 },
                 CancellationToken.None
             );
