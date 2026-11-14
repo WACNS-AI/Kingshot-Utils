@@ -8,4 +8,4 @@ Foundation pieces taken from `wapi.remoteapps.com` (backend) and `web.remoteapps
 4. **Notifications**: installable web app (manifest and service worker), opt-in per topic only after the reader taps "Notify me", OneSignal web push first, a daily send cap; email and SMS channels pluggable later. Off until the owner adds OneSignal keys in admin.
 5. **File storage**: S3-compatible storage (AWS S3 or Cloudflare R2) behind an interface, for uploads such as Bear Hunt screenshots. Off until the owner adds a bucket in admin.
 
-Then **History**: `2026-11-14-history.md` (migration `0020`).
+Then **History**: `2026-11-14-history.md` (migration `0021`).

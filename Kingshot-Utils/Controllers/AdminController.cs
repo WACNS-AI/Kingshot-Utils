@@ -257,7 +257,7 @@ public sealed class AdminController(
         }
 
         var key = ClientKey;
-        if (throttle.IsLockedOut(key))
+        if (await throttle.IsLockedOutAsync(key, ct))
         {
             AuditLog.Annotate(HttpContext, outcome: "locked-out");
             return View(await BuildAsync(returnUrl, LoginOutcome.LockedOut, ct));
@@ -265,13 +265,13 @@ public sealed class AdminController(
 
         if (!await credentials.VerifyAsync(password ?? "", ct))
         {
-            throttle.RecordFailure(key);
-            var outcome = throttle.IsLockedOut(key) ? LoginOutcome.LockedOut : LoginOutcome.WrongPassword;
+            await throttle.RecordFailureAsync(key, ct);
+            var outcome = await throttle.IsLockedOutAsync(key, ct) ? LoginOutcome.LockedOut : LoginOutcome.WrongPassword;
             AuditLog.Annotate(HttpContext, outcome: outcome == LoginOutcome.LockedOut ? "locked-out" : "wrong-password");
             return View(await BuildAsync(returnUrl, outcome, ct));
         }
 
-        throttle.Reset(key);
+        await throttle.ResetAsync(key, ct);
         var identity = new ClaimsIdentity(
             [new Claim(ClaimTypes.Name, "owner"), new Claim(ClaimTypes.Role, Kingshot_Utils.Accounts.Roles.Owner)],
             AdminAuth.Scheme
@@ -307,7 +307,7 @@ public sealed class AdminController(
         }
 
         var key = ClientKey;
-        if (throttle.IsLockedOut(key))
+        if (await throttle.IsLockedOutAsync(key, ct))
         {
             AuditLog.Annotate(HttpContext, outcome: "locked-out");
             return View(await BuildAsync(null, LoginOutcome.LockedOut, ct));
@@ -315,13 +315,13 @@ public sealed class AdminController(
 
         if (!await credentials.VerifyAsync(password ?? "", ct))
         {
-            throttle.RecordFailure(key);
-            var outcome = throttle.IsLockedOut(key) ? LoginOutcome.LockedOut : LoginOutcome.WrongPassword;
+            await throttle.RecordFailureAsync(key, ct);
+            var outcome = await throttle.IsLockedOutAsync(key, ct) ? LoginOutcome.LockedOut : LoginOutcome.WrongPassword;
             AuditLog.Annotate(HttpContext, outcome: outcome == LoginOutcome.LockedOut ? "locked-out" : "wrong-password");
             return View(await BuildAsync(null, outcome, ct));
         }
 
-        throttle.Reset(key);
+        await throttle.ResetAsync(key, ct);
         var userId = visitor.UserId!.Value;
         if (await accounts.ClaimOwnerAsync(userId, ct) != ClaimOwnerResult.Claimed)
         {

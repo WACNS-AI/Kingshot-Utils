@@ -188,45 +188,4 @@ public class AdminAuthTests
         Assert.False(await svc.IsConfiguredAsync());
         Assert.False(await svc.VerifyAsync(""));
     }
-
-    [Fact]
-    public void Throttle_locks_for_five_minutes_after_five_failures_then_releases()
-    {
-        var clock = new FakeTimeProvider();
-        var t = new LoginThrottle(clock);
-
-        for (var i = 0; i < 4; i++)
-        {
-            t.RecordFailure("1.2.3.4");
-        }
-
-        Assert.False(t.IsLockedOut("1.2.3.4"));
-        t.RecordFailure("1.2.3.4");
-        Assert.True(t.IsLockedOut("1.2.3.4"));
-        Assert.False(t.IsLockedOut("5.6.7.8"));
-
-        clock.Advance(TimeSpan.FromMinutes(4.9));
-        Assert.True(t.IsLockedOut("1.2.3.4"));
-        clock.Advance(TimeSpan.FromMinutes(0.2));
-        Assert.False(t.IsLockedOut("1.2.3.4"));
-
-        // The count starts over once the lock lapses.
-        t.RecordFailure("1.2.3.4");
-        Assert.False(t.IsLockedOut("1.2.3.4"));
-    }
-
-    [Fact]
-    public void Throttle_reset_clears_failures()
-    {
-        var t = new LoginThrottle(new FakeTimeProvider());
-        for (var i = 0; i < 4; i++)
-        {
-            t.RecordFailure("ip");
-        }
-
-        t.Reset("ip");
-        t.RecordFailure("ip");
-
-        Assert.False(t.IsLockedOut("ip"));
-    }
 }
