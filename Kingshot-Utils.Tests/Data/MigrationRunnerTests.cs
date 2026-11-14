@@ -17,6 +17,8 @@ public class MigrationRunnerTests
         foreach (
             var table in new[]
             {
+                "error_log",
+                "app_log",
                 "resource_views",
                 "api_calls",
                 "crawl_state",
@@ -69,6 +71,7 @@ public class MigrationRunnerTests
                 "0016_crawler",
                 "0017_api_calls",
                 "0018_resource_views",
+                "0019_diagnostics",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );
