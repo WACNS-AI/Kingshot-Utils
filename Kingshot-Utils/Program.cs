@@ -237,6 +237,12 @@ if (!app.Environment.IsDevelopment())
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
+else
+{
+    // Development published through a tunnel: visitors who came through the trusted proxy get the normal error page with
+    // its reference, never the developer exception page (stack traces, source lines, headers). Localhost keeps it.
+    app.UseWhen(Kingshot_Utils.Security.ProxiedRequest.Is, branch => branch.UseExceptionHandler("/Home/Error"));
+}
 
 // Just inside the exception handler (the developer page in Development): records an unhandled exception under the
 // trace id the error page shows, then rethrows so the page still renders.

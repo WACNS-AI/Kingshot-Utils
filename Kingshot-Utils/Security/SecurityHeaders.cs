@@ -29,12 +29,18 @@ public static class SecurityHeaders
         );
     }
 
+    /// <summary>
+    /// Adds the headers. In Development the relaxed policy is only for requests from the machine itself; a request that
+    /// came through a trusted proxy (the site published from a development box) gets the production policy.
+    /// </summary>
     public static IApplicationBuilder UseSecurityHeaders(this IApplicationBuilder app, bool development)
     {
-        var csp = ContentSecurityPolicy(development);
+        var strict = ContentSecurityPolicy(false);
+        var relaxed = ContentSecurityPolicy(development);
         return app.Use(
             (context, next) =>
             {
+                var csp = development && !ProxiedRequest.Is(context) ? relaxed : strict;
                 context.Response.OnStarting(() =>
                 {
                     var h = context.Response.Headers;
