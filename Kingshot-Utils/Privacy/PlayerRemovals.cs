@@ -1,6 +1,7 @@
 using System.Globalization;
 using Dapper;
 using Kingshot_Utils.Data;
+using Kingshot_Utils.DomainEvents;
 
 namespace Kingshot_Utils.Privacy;
 
@@ -16,7 +17,7 @@ public sealed record PlayerRemoval(string GovernorId, string? Uid, DateTime Remo
 /// player copies and search rows; from then on every writer of player data asks <see cref="IsRemovedAsync"/> first.
 /// Undo only takes the player off the list, so the site may save them again: deleted copies are not restored.
 /// </summary>
-public sealed class PlayerRemovals(IMySqlDb db, TimeProvider time)
+public sealed class PlayerRemovals(IMySqlDb db, TimeProvider time, IDomainEventPublisher events)
 {
     public const int MaxReason = 500;
     public const int MaxContact = 200;
@@ -47,11 +48,15 @@ public sealed class PlayerRemovals(IMySqlDb db, TimeProvider time)
         public DateTime RemovedUtc { get; set; }
     }
 
-    /// <summary>Files a pending request. Callers validate the ID and lengths; this trims and caps defensively.</summary>
+    /// <summary>
+    /// Files a pending request and raises <see cref="RemovalRequested"/>. Callers validate the ID and lengths; this trims
+    /// and caps defensively.
+    /// </summary>
     public async Task<long> RequestAsync(string governorId, string? contact, string reason, string? ip, CancellationToken ct = default)
     {
         contact = string.IsNullOrWhiteSpace(contact) ? null : Cap(contact.Trim(), MaxContact);
-        return await db.ExecuteScalarAsync<long>(
+        var now = Now;
+        var id = await db.ExecuteScalarAsync<long>(
             """
             INSERT INTO player_removal_requests (governor_id, contact, reason, ip, status, created_utc)
             VALUES (@governorId, @contact, @reason, @ip, 'pending', @now);
@@ -63,10 +68,12 @@ public sealed class PlayerRemovals(IMySqlDb db, TimeProvider time)
                 contact,
                 reason = Cap(reason.Trim(), MaxReason),
                 ip = ip is null ? null : Cap(ip, 45),
-                now = Now,
+                now,
             },
             ct
         );
+        await events.PublishAsync(new RemovalRequested(id, governorId, now), ct);
+        return id;
     }
 
     /// <summary>Requests waiting for the owner, oldest first.</summary>

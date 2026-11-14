@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Kingshot_Utils.Data;
+using Kingshot_Utils.DomainEvents;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
 using Kingshot_Utils.MightPulse.Storage;
@@ -39,6 +40,31 @@ public class PlayerRemovalsTests
 
     private static Task<long> RequestAsync(SiteFactory f, string reason = "Please remove me") =>
         Removals(f).RequestAsync(Gid, "me@example.com", reason, "203.0.113.5", CancellationToken.None);
+
+    [Fact]
+    public async Task Filing_a_request_raises_RemovalRequested()
+    {
+        var received = new List<RemovalRequested>();
+        using var f = new SiteFactory().ConfigureTestServices(s =>
+            s.AddScoped<IDomainEventHandler<RemovalRequested>>(_ => new Handler(received))
+        );
+
+        var id = await RequestAsync(f);
+
+        var e = Assert.Single(received);
+        Assert.Equal(id, e.RequestId);
+        Assert.Equal(Gid, e.GovernorId);
+        Assert.Equal(DateTimeKind.Utc, e.OccurredUtc.Kind);
+    }
+
+    private sealed class Handler(List<RemovalRequested> received) : IDomainEventHandler<RemovalRequested>
+    {
+        public Task HandleAsync(RemovalRequested e, CancellationToken ct)
+        {
+            received.Add(e);
+            return Task.CompletedTask;
+        }
+    }
 
     [Fact]
     public async Task Accept_adds_to_list_and_deletes_stored_copies_and_search_rows()
@@ -114,7 +140,7 @@ public class PlayerRemovalsTests
         using var f = new SiteFactory();
         var clock = new FakeTimeProvider(DateTimeOffset.UtcNow);
         var db = f.Services.GetRequiredService<IMySqlDb>();
-        var removals = new PlayerRemovals(db, clock);
+        var removals = new PlayerRemovals(db, clock, f.Services.GetRequiredService<IDomainEventPublisher>());
         Assert.False(await removals.IsRemovedAsync(Gid, null, CancellationToken.None)); // loads the empty list
 
         // Another node accepts: the row appears without this node clearing its copy.
