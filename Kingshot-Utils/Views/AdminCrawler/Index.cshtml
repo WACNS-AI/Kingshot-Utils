@@ -1,5 +1,6 @@
 @using System.Globalization
 @using Kingshot_Utils.Controllers
+@using Kingshot_Utils.Crawler
 @using Kingshot_Utils.Settings
 @model AdminCrawlerPageModel
 @{
@@ -178,6 +179,15 @@
             <div>
                 <label class="form-label" for="c-pagesize">@L["Admin.Crawler.Set.PageSize"]</label>
                 <input class="form-control@(Bad("PageSize") ? " is-invalid" : "")" id="c-pagesize" name="kingdomPageSize" type="number" min="1" max="100" required value="@f.KingdomPageSize" />
+            </div>
+            <div>
+                <label class="form-label" for="c-parallel">@L["Admin.Crawler.Set.Parallelism"]</label>
+                <input class="form-control@(Bad("Parallelism") ? " is-invalid" : "")" id="c-parallel" name="parallelism" type="number" min="1" max="@CrawlerJob.MaxParallelism" required value="@f.Parallelism" />
+            </div>
+            <div>
+                <label class="form-label" for="c-reserve">@L["Admin.Crawler.Set.Reserve"]</label>
+                <input class="form-control@(Bad("Reserve") ? " is-invalid" : "")" id="c-reserve" name="visitorReserve" type="number" min="0" max="1000000" required value="@f.VisitorReserve" aria-describedby="c-reserve-help" />
+                <p class="meta" id="c-reserve-help">@L["Admin.Crawler.Set.ReserveHelp"]</p>
             </div>
             <div>
                 <label class="form-label" for="c-retry">@L["Admin.Crawler.Set.Retry"]</label>
