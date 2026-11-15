@@ -51,6 +51,10 @@ public sealed record SiteSettings
     public int CrawlerMaxCallsPerMinute { get; init; } = 60;
     public int CrawlerTickSeconds { get; init; } = 30;
 
+    /// <summary>How many crawler calls run at once (1–16). Calls are spread over the keys; each key keeps its own
+    /// per-minute and daily limits, and the crawler stays within its own per-minute and daily caps.</summary>
+    public int CrawlerParallelism { get; init; } = 4;
+
     /// <summary>Kingdoms per page when the crawler reads the whole kingdom list ("every kingdom" scope). MightPulse
     /// refuses sizes it does not allow (422); 24 is the size the site's own kingdom pages use.</summary>
     public int CrawlerKingdomPageSize { get; init; } = 24;

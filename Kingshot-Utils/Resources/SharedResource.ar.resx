@@ -993,6 +993,11 @@
   <data name="Admin.Crawler.Error.Alliances" xml:space="preserve"><value>يجب أن يكون عدد التحالفات لكل مملكة من 0 إلى 100.</value></data>
   <data name="Admin.Crawler.Set.PageSize" xml:space="preserve"><value>عدد الممالك في كل صفحة من القائمة، لنطاق "كل الممالك" (1–100)</value></data>
   <data name="Admin.Crawler.Error.PageSize" xml:space="preserve"><value>يجب أن يكون عدد الممالك في الصفحة من 1 إلى 100.</value></data>
+  <data name="Admin.Crawler.Set.Parallelism" xml:space="preserve"><value>عدد الطلبات في الوقت نفسه (1–16)</value></data>
+  <data name="Admin.Crawler.Error.Parallelism" xml:space="preserve"><value>يجب أن يكون عدد الطلبات المتزامنة من 1 إلى 16.</value></data>
+  <data name="Admin.Crawler.Set.Reserve" xml:space="preserve"><value>الطلبات اليومية المحجوزة للزوار (لكل المفاتيح معًا)</value></data>
+  <data name="Admin.Crawler.Set.ReserveHelp" xml:space="preserve"><value>يتوقف الزاحف لبقية اليوم عندما يبقى في المفاتيح معًا هذا العدد من الطلبات. 0 يسمح له باستخدام كل شيء. هو نفس الإعداد في صفحة استخدام الواجهة.</value></data>
+  <data name="Admin.Crawler.Error.Reserve" xml:space="preserve"><value>يجب أن تكون الطلبات المحجوزة للزوار 0 أو أكثر.</value></data>
   <data name="Admin.Crawler.Stop.list_rejected" xml:space="preserve"><value>رُفض طلب قائمة الممالك (MightPulse لا يقبل حجم الصفحة هذا؛ جرّب 24)</value></data>
   <data name="Admin.Crawler.Stop.list_failed" xml:space="preserve"><value>تعذّرت قراءة قائمة الممالك؛ ستُعاد المحاولة في التشغيل التالي</value></data>
   <data name="Admin.Crawler.Error.Retry" xml:space="preserve"><value>يجب أن تكون مهلة إعادة المحاولة من 1 إلى 1440 دقيقة.</value></data>
