@@ -1377,4 +1377,226 @@
   <data name="Feature.events.signups.Description" xml:space="preserve"><value>Signing up for the alliance's events from a shared link, and published lineups.</value></data>
   <data name="Feature.events.calendar.Name" xml:space="preserve"><value>Game calendar</value></data>
   <data name="Feature.events.calendar.Description" xml:space="preserve"><value>The daily reset countdown and the upcoming events on Home and the Events page.</value></data>
+  <data name="Nav.Signups" xml:space="preserve"><value>Sign-ups</value></data>
+  <data name="Admin.Tab.Events" xml:space="preserve"><value>Events</value></data>
+  <data name="Calendar.Title" xml:space="preserve"><value>Game calendar</value></data>
+  <data name="Calendar.ResetIn" xml:space="preserve"><value>Daily reset in</value></data>
+  <data name="Calendar.Empty" xml:space="preserve"><value>No events planned in the next days.</value></data>
+  <data name="Calendar.ListLabel" xml:space="preserve"><value>Coming events</value></data>
+  <data name="Calendar.Running" xml:space="preserve"><value>Running now</value></data>
+  <data name="Calendar.Today" xml:space="preserve"><value>Today</value></data>
+  <data name="Calendar.AllSignups" xml:space="preserve"><value>All event sign-ups</value></data>
+  <data name="Signups.Title" xml:space="preserve"><value>Event sign-ups</value></data>
+  <data name="Signups.Preview" xml:space="preserve"><value>Sign up for the alliance's events with your governor ID.</value></data>
+  <data name="Signups.EventPreview" xml:space="preserve"><value>Sign up for {0} with your governor ID.</value></data>
+  <data name="Signups.Lede" xml:space="preserve"><value>Pick an event and sign up with your governor ID. You can change or withdraw your entry until the deadline.</value></data>
+  <data name="Signups.Empty" xml:space="preserve"><value>No events are open for sign-up right now.</value></data>
+  <data name="Signups.ListLabel" xml:space="preserve"><value>Events</value></data>
+  <data name="Signups.Count" xml:space="preserve"><value>{0} signed up</value></data>
+  <data name="Signups.Cap" xml:space="preserve"><value>{0} places</value></data>
+  <data name="Signups.Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Signups.Closed" xml:space="preserve"><value>Closed</value></data>
+  <data name="Signups.ClosedHelp" xml:space="preserve"><value>Sign-ups for this event are closed.</value></data>
+  <data name="Signups.NextTitle" xml:space="preserve"><value>Always the next event</value></data>
+  <data name="Signups.NextHelp" xml:space="preserve"><value>These links always open the coming event of that kind, so you can pin them in the alliance chat.</value></data>
+  <data name="Signups.NextLink" xml:space="preserve"><value>Next {0}</value></data>
+  <data name="Signups.Deadline" xml:space="preserve"><value>Sign-ups close</value></data>
+  <data name="Signups.SeeLineup" xml:space="preserve"><value>See the lineup</value></data>
+  <data name="Signups.YouAreIn" xml:space="preserve"><value>You are signed up</value></data>
+  <data name="Signups.NoName" xml:space="preserve"><value>(no name)</value></data>
+  <data name="Signups.EditLinkHelp" xml:space="preserve"><value>This browser remembers your entry. To change it from another phone, copy your edit link and keep it private.</value></data>
+  <data name="Signups.CopyEditLink" xml:space="preserve"><value>Copy your edit link</value></data>
+  <data name="Signups.FormTitle" xml:space="preserve"><value>Sign up</value></data>
+  <data name="Signups.ChangeTitle" xml:space="preserve"><value>Change your entry</value></data>
+  <data name="Signups.GovernorId" xml:space="preserve"><value>Governor ID</value></data>
+  <data name="Signups.GovernorIdHelp" xml:space="preserve"><value>Your in-game ID (5 to 12 digits), shown on your profile.</value></data>
+  <data name="Signups.Hours" xml:space="preserve"><value>Hours you can play (UTC)</value></data>
+  <data name="Signups.HoursHelp" xml:space="preserve"><value>Tick every hour you can be online, in UTC (the clock at the top of the page).</value></data>
+  <data name="Signups.TroopType" xml:space="preserve"><value>Troop type</value></data>
+  <data name="Signups.TroopTier" xml:space="preserve"><value>Troop tier</value></data>
+  <data name="Signups.Truegold" xml:space="preserve"><value>Truegold level</value></data>
+  <data name="Signups.Note" xml:space="preserve"><value>Note for the organizer (optional)</value></data>
+  <data name="Signups.Submit" xml:space="preserve"><value>Sign up</value></data>
+  <data name="Signups.SaveChanges" xml:space="preserve"><value>Save changes</value></data>
+  <data name="Signups.Withdraw" xml:space="preserve"><value>Withdraw my entry</value></data>
+  <data name="Signups.ShareTitle" xml:space="preserve"><value>Share this event</value></data>
+  <data name="Signups.QrAlt" xml:space="preserve"><value>QR code of the sign-up link for {0}</value></data>
+  <data name="Signups.Troop.infantry" xml:space="preserve"><value>Infantry</value></data>
+  <data name="Signups.Troop.cavalry" xml:space="preserve"><value>Cavalry</value></data>
+  <data name="Signups.Troop.archer" xml:space="preserve"><value>Archers</value></data>
+  <data name="Signups.Notice.saved" xml:space="preserve"><value>You are signed up. This browser remembers your entry.</value></data>
+  <data name="Signups.Notice.saved-unverified" xml:space="preserve"><value>You are signed up. The player data service is not answering, so your ID is checked later.</value></data>
+  <data name="Signups.Notice.updated" xml:space="preserve"><value>Your entry was saved.</value></data>
+  <data name="Signups.Notice.withdrawn" xml:space="preserve"><value>Your entry was withdrawn.</value></data>
+  <data name="Signups.Notice.invalid-id" xml:space="preserve"><value>A governor ID is 5 to 12 digits.</value></data>
+  <data name="Signups.Notice.not-found" xml:space="preserve"><value>No player has this governor ID.</value></data>
+  <data name="Signups.Notice.not-allowed" xml:space="preserve"><value>This event is for the home alliance's members.</value></data>
+  <data name="Signups.Notice.closed" xml:space="preserve"><value>Sign-ups for this event are closed.</value></data>
+  <data name="Signups.Notice.full" xml:space="preserve"><value>This event is full.</value></data>
+  <data name="Signups.Notice.already" xml:space="preserve"><value>This ID is already signed up. Open your edit link to change the entry, or ask the organizer.</value></data>
+  <data name="Signups.Notice.invalid-answer" xml:space="preserve"><value>One of the answers is not allowed. Check the form and try again.</value></data>
+  <data name="Signups.Notice.captcha" xml:space="preserve"><value>Please complete the "I'm not a robot" check.</value></data>
+  <data name="Signups.Notice.no-next" xml:space="preserve"><value>There is no coming event of that kind yet.</value></data>
+  <data name="Signups.Notice.bad-link" xml:space="preserve"><value>This edit link does not match an entry of this event.</value></data>
+  <data name="Admin.Events.Title" xml:space="preserve"><value>Events</value></data>
+  <data name="Admin.Events.Help" xml:space="preserve"><value>Create events from the event types and share one link per event. Members sign up with their governor ID.</value></data>
+  <data name="Admin.Events.PublicPage" xml:space="preserve"><value>Public sign-up page</value></data>
+  <data name="Admin.Events.TypesLink" xml:space="preserve"><value>Event types</value></data>
+  <data name="Admin.Events.Back" xml:space="preserve"><value>Back to events</value></data>
+  <data name="Admin.Events.BackToEvent" xml:space="preserve"><value>Back to the event</value></data>
+  <data name="Admin.Events.Create" xml:space="preserve"><value>Create an event</value></data>
+  <data name="Admin.Events.CreateSubmit" xml:space="preserve"><value>Create</value></data>
+  <data name="Admin.Events.Type" xml:space="preserve"><value>Event type</value></data>
+  <data name="Admin.Events.StartsUtc" xml:space="preserve"><value>Starts (UTC)</value></data>
+  <data name="Admin.Events.StartsHelp" xml:space="preserve"><value>Type the time in UTC. Sign-ups close at the type's deadline before it.</value></data>
+  <data name="Admin.Events.Note" xml:space="preserve"><value>Note shown to members (optional)</value></data>
+  <data name="Admin.Events.SaveNote" xml:space="preserve"><value>Save the note</value></data>
+  <data name="Admin.Events.List" xml:space="preserve"><value>Events</value></data>
+  <data name="Admin.Events.Empty" xml:space="preserve"><value>No events yet.</value></data>
+  <data name="Admin.Events.Starts" xml:space="preserve"><value>Starts</value></data>
+  <data name="Admin.Events.Signups" xml:space="preserve"><value>Sign-ups</value></data>
+  <data name="Admin.Events.State" xml:space="preserve"><value>State</value></data>
+  <data name="Admin.Events.State.open" xml:space="preserve"><value>Open</value></data>
+  <data name="Admin.Events.State.closed" xml:space="preserve"><value>Closed by you</value></data>
+  <data name="Admin.Events.State.cancelled" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="Admin.Events.State.rule" xml:space="preserve"><value>From a repeat rule</value></data>
+  <data name="Admin.Events.Settings" xml:space="preserve"><value>Event settings</value></data>
+  <data name="Admin.Events.Set.WhoMay" xml:space="preserve"><value>Who may sign up</value></data>
+  <data name="Admin.Events.Set.WhoMay.Anyone" xml:space="preserve"><value>Anyone with a valid governor ID</value></data>
+  <data name="Admin.Events.Set.WhoMay.HomeKingdom" xml:space="preserve"><value>Players of the home kingdom</value></data>
+  <data name="Admin.Events.Set.WhoMay.HomeAlliance" xml:space="preserve"><value>Members of the home alliance(s)</value></data>
+  <data name="Admin.Events.Set.WhoMayHelp" xml:space="preserve"><value>Checked against the player's alliance. When the player data service is down, the sign-up is kept and marked unverified.</value></data>
+  <data name="Admin.Events.Set.Tags" xml:space="preserve"><value>Other home alliance tags</value></data>
+  <data name="Admin.Events.Set.TagsHelp" xml:space="preserve"><value>Alliance tags in the home kingdom that count as home too, separated by commas.</value></data>
+  <data name="Admin.Events.Set.Ahead" xml:space="preserve"><value>Create repeating events this many hours ahead</value></data>
+  <data name="Admin.Events.Set.Reminder" xml:space="preserve"><value>"Starts soon" this many minutes before</value></data>
+  <data name="Admin.Events.Set.Days" xml:space="preserve"><value>Days shown on the calendar</value></data>
+  <data name="Admin.Events.Set.Reset" xml:space="preserve"><value>Daily reset (UTC)</value></data>
+  <data name="Admin.Events.Set.Reliability" xml:space="preserve"><value>Show reliability after this many marked events</value></data>
+  <data name="Admin.Events.Set.Recaptcha" xml:space="preserve"><value>Ask for reCAPTCHA on the sign-up form (when reCAPTCHA is set up)</value></data>
+  <data name="Admin.Events.Set.Intro" xml:space="preserve"><value>Text above the open events</value></data>
+  <data name="Admin.Events.Set.IntroHelp" xml:space="preserve"><value>Leave empty for the built-in line. Up to 500 characters.</value></data>
+  <data name="Admin.Events.OpenPublic" xml:space="preserve"><value>Open the sign-up page</value></data>
+  <data name="Admin.Events.Close" xml:space="preserve"><value>Close sign-ups</value></data>
+  <data name="Admin.Events.Reopen" xml:space="preserve"><value>Reopen sign-ups</value></data>
+  <data name="Admin.Events.Cancel" xml:space="preserve"><value>Cancel the event</value></data>
+  <data name="Admin.Events.Uncancel" xml:space="preserve"><value>Restore the event</value></data>
+  <data name="Admin.Events.Share" xml:space="preserve"><value>Share</value></data>
+  <data name="Admin.Events.NextLinkHelp" xml:space="preserve"><value>Stable link to the next event of this type:</value></data>
+  <data name="Admin.Events.CopySummary" xml:space="preserve"><value>Copy summary for chat</value></data>
+  <data name="Admin.Events.Csv" xml:space="preserve"><value>Download CSV</value></data>
+  <data name="Admin.Events.SignupsTitle" xml:space="preserve"><value>Sign-ups ({0})</value></data>
+  <data name="Admin.Events.AddPlayer" xml:space="preserve"><value>Add a player by governor ID</value></data>
+  <data name="Admin.Events.Add" xml:space="preserve"><value>Add</value></data>
+  <data name="Admin.Events.NoSignups" xml:space="preserve"><value>Nobody has signed up yet.</value></data>
+  <data name="Admin.Events.Player" xml:space="preserve"><value>Player</value></data>
+  <data name="Admin.Events.Power" xml:space="preserve"><value>Power</value></data>
+  <data name="Admin.Events.Attendance" xml:space="preserve"><value>Attendance</value></data>
+  <data name="Admin.Events.Actions" xml:space="preserve"><value>Actions</value></data>
+  <data name="Admin.Events.Unverified" xml:space="preserve"><value>not verified</value></data>
+  <data name="Admin.Events.AddedByOwner" xml:space="preserve"><value>added by you</value></data>
+  <data name="Admin.Events.Joined" xml:space="preserve"><value>Joined</value></data>
+  <data name="Admin.Events.NoShow" xml:space="preserve"><value>No-show</value></data>
+  <data name="Admin.Events.ClearAttendance" xml:space="preserve"><value>Clear</value></data>
+  <data name="Admin.Events.ReliabilityLabel" xml:space="preserve"><value>Reliability:</value></data>
+  <data name="Admin.Events.ReliabilityValue" xml:space="preserve"><value>Joined {0} of {1}</value></data>
+  <data name="Admin.Events.Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Admin.Events.Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Admin.Events.Heatmap" xml:space="preserve"><value>Who can play, by UTC hour</value></data>
+  <data name="Admin.Events.HeatmapHelp" xml:space="preserve"><value>Each bar counts the members who ticked that hour.</value></data>
+  <data name="Admin.Events.TierGrid" xml:space="preserve"><value>Troops by tier</value></data>
+  <data name="Admin.Events.Done.saved" xml:space="preserve"><value>Event settings saved.</value></data>
+  <data name="Admin.Events.Done.created" xml:space="preserve"><value>Event created. Share its link.</value></data>
+  <data name="Admin.Events.Done.added" xml:space="preserve"><value>Player added.</value></data>
+  <data name="Admin.Events.Done.removed" xml:space="preserve"><value>Entry removed.</value></data>
+  <data name="Admin.Events.Done.updated" xml:space="preserve"><value>Entry saved.</value></data>
+  <data name="Admin.Events.Done.cancelled" xml:space="preserve"><value>Event cancelled.</value></data>
+  <data name="Admin.Events.Done.uncancelled" xml:space="preserve"><value>Event restored.</value></data>
+  <data name="Admin.Events.Done.closed" xml:space="preserve"><value>Sign-ups closed.</value></data>
+  <data name="Admin.Events.Done.reopened" xml:space="preserve"><value>Sign-ups reopened.</value></data>
+  <data name="Admin.Events.Done.note" xml:space="preserve"><value>Note saved.</value></data>
+  <data name="Admin.Events.Done.attendance" xml:space="preserve"><value>Attendance saved.</value></data>
+  <data name="Admin.Events.Done.lineup-suggested" xml:space="preserve"><value>A lineup was suggested from the sign-ups.</value></data>
+  <data name="Admin.Events.Done.lineup-moved" xml:space="preserve"><value>Player moved.</value></data>
+  <data name="Admin.Events.Done.lineup-published" xml:space="preserve"><value>Lineup published.</value></data>
+  <data name="Admin.Events.Done.lineup-unpublished" xml:space="preserve"><value>Lineup hidden.</value></data>
+  <data name="Admin.Events.Error.missing" xml:space="preserve"><value>That entry no longer exists.</value></data>
+  <data name="Admin.Events.Error.type" xml:space="preserve"><value>Choose an event type.</value></data>
+  <data name="Admin.Events.Error.start" xml:space="preserve"><value>Type the start as a date and time.</value></data>
+  <data name="Admin.Events.Error.duplicate" xml:space="preserve"><value>That type already has an event at that time.</value></data>
+  <data name="Admin.Events.Error.invalid-id" xml:space="preserve"><value>A governor ID is 5 to 12 digits.</value></data>
+  <data name="Admin.Events.Error.not-found" xml:space="preserve"><value>No player has this governor ID.</value></data>
+  <data name="Admin.Events.Error.already" xml:space="preserve"><value>This player is already signed up.</value></data>
+  <data name="Admin.Events.Error.invalid-answer" xml:space="preserve"><value>One of the answers is out of range.</value></data>
+  <data name="Admin.Events.Error.note" xml:space="preserve"><value>The note can be at most 500 characters.</value></data>
+  <data name="Admin.Events.Error.lineup-no-teams" xml:space="preserve"><value>This event type has no teams.</value></data>
+  <data name="Admin.Events.Error.lineup-move" xml:space="preserve"><value>That place does not exist in the lineup.</value></data>
+  <data name="Admin.Events.Error.WhoMay" xml:space="preserve"><value>Choose who may sign up.</value></data>
+  <data name="Admin.Events.Error.Tags" xml:space="preserve"><value>Up to 20 tags of up to 16 characters each.</value></data>
+  <data name="Admin.Events.Error.Ahead" xml:space="preserve"><value>Create ahead between 1 and 1440 hours.</value></data>
+  <data name="Admin.Events.Error.Reminder" xml:space="preserve"><value>The reminder is between 1 and 1440 minutes.</value></data>
+  <data name="Admin.Events.Error.Days" xml:space="preserve"><value>The calendar shows between 1 and 60 days.</value></data>
+  <data name="Admin.Events.Error.Reset" xml:space="preserve"><value>Type the daily reset as HH:mm.</value></data>
+  <data name="Admin.Events.Error.Intro" xml:space="preserve"><value>The text can be at most 500 characters.</value></data>
+  <data name="Admin.Events.Error.Reliability" xml:space="preserve"><value>Reliability needs between 1 and 100 events.</value></data>
+  <data name="Admin.EventTypes.Title" xml:space="preserve"><value>Event types</value></data>
+  <data name="Admin.EventTypes.Help" xml:space="preserve"><value>Each type sets names per language, teams and rows, the sign-up deadline and the questions members answer. An optional repeat rule creates events by itself.</value></data>
+  <data name="Admin.EventTypes.Back" xml:space="preserve"><value>Back to event types</value></data>
+  <data name="Admin.EventTypes.Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Admin.EventTypes.NameIn" xml:space="preserve"><value>Name ({0})</value></data>
+  <data name="Admin.EventTypes.DescriptionIn" xml:space="preserve"><value>Description for members ({0}, optional)</value></data>
+  <data name="Admin.EventTypes.Shape" xml:space="preserve"><value>Teams</value></data>
+  <data name="Admin.EventTypes.ShapeList" xml:space="preserve"><value>One list</value></data>
+  <data name="Admin.EventTypes.ShapeTeams" xml:space="preserve"><value>{0} teams × {1} rows × {2}</value></data>
+  <data name="Admin.EventTypes.Repeat" xml:space="preserve"><value>Repeats</value></data>
+  <data name="Admin.EventTypes.RepeatEvery" xml:space="preserve"><value>Every {0} days at {1} UTC</value></data>
+  <data name="Admin.EventTypes.Actions" xml:space="preserve"><value>Actions</value></data>
+  <data name="Admin.EventTypes.Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Admin.EventTypes.Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Admin.EventTypes.Add" xml:space="preserve"><value>Add an event type</value></data>
+  <data name="Admin.EventTypes.Disabled" xml:space="preserve"><value>switched off</value></data>
+  <data name="Admin.EventTypes.Slug" xml:space="preserve"><value>Link name</value></data>
+  <data name="Admin.EventTypes.SlugHelp" xml:space="preserve"><value>Used in the "next event" link: lowercase letters, digits and dashes.</value></data>
+  <data name="Admin.EventTypes.Sort" xml:space="preserve"><value>Order</value></data>
+  <data name="Admin.EventTypes.Enabled" xml:space="preserve"><value>On (members can sign up, repeat rule runs)</value></data>
+  <data name="Admin.EventTypes.TimesTitle" xml:space="preserve"><value>Times and places</value></data>
+  <data name="Admin.EventTypes.Deadline" xml:space="preserve"><value>Sign-ups close this many minutes before the start</value></data>
+  <data name="Admin.EventTypes.Duration" xml:space="preserve"><value>Length in minutes</value></data>
+  <data name="Admin.EventTypes.Cap" xml:space="preserve"><value>Most sign-ups</value></data>
+  <data name="Admin.EventTypes.CapHelp" xml:space="preserve"><value>0 means no limit.</value></data>
+  <data name="Admin.EventTypes.RepeatEveryDays" xml:space="preserve"><value>Repeat every … days</value></data>
+  <data name="Admin.EventTypes.RepeatFirst" xml:space="preserve"><value>First start (UTC)</value></data>
+  <data name="Admin.EventTypes.RepeatHelp" xml:space="preserve"><value>Leave both empty for one-off events you create by hand.</value></data>
+  <data name="Admin.EventTypes.TeamsTitle" xml:space="preserve"><value>Teams and rows</value></data>
+  <data name="Admin.EventTypes.HasTeams" xml:space="preserve"><value>This event has teams (lineups with captains and rows)</value></data>
+  <data name="Admin.EventTypes.Teams" xml:space="preserve"><value>Teams</value></data>
+  <data name="Admin.EventTypes.Rows" xml:space="preserve"><value>Rows per team</value></data>
+  <data name="Admin.EventTypes.RowSize" xml:space="preserve"><value>Players per row</value></data>
+  <data name="Admin.EventTypes.TeamsHelp" xml:space="preserve"><value>Each team gets one captain plus its rows.</value></data>
+  <data name="Admin.EventTypes.QuestionsTitle" xml:space="preserve"><value>Questions</value></data>
+  <data name="Admin.EventTypes.AskAvailability" xml:space="preserve"><value>Hours they can play (UTC)</value></data>
+  <data name="Admin.EventTypes.AskTroopType" xml:space="preserve"><value>Troop type</value></data>
+  <data name="Admin.EventTypes.AskTroopTier" xml:space="preserve"><value>Troop tier</value></data>
+  <data name="Admin.EventTypes.AskTruegold" xml:space="preserve"><value>Truegold level</value></data>
+  <data name="Admin.EventTypes.AskNote" xml:space="preserve"><value>A note</value></data>
+  <data name="Admin.EventTypes.TierMax" xml:space="preserve"><value>Highest troop tier</value></data>
+  <data name="Admin.EventTypes.TruegoldMax" xml:space="preserve"><value>Highest Truegold level</value></data>
+  <data name="Admin.EventTypes.Done.saved" xml:space="preserve"><value>Event type saved.</value></data>
+  <data name="Admin.EventTypes.Done.added" xml:space="preserve"><value>Event type added.</value></data>
+  <data name="Admin.EventTypes.Done.removed" xml:space="preserve"><value>Event type removed.</value></data>
+  <data name="Admin.EventTypes.Error.in-use" xml:space="preserve"><value>This type has events. Switch it off instead.</value></data>
+  <data name="Admin.EventTypes.Error.missing" xml:space="preserve"><value>That event type no longer exists.</value></data>
+  <data name="Admin.EventTypes.Error.Slug" xml:space="preserve"><value>The link name uses lowercase letters, digits and dashes (up to 40).</value></data>
+  <data name="Admin.EventTypes.Error.SlugTaken" xml:space="preserve"><value>Another type already uses this link name.</value></data>
+  <data name="Admin.EventTypes.Error.Name" xml:space="preserve"><value>Give the type a name in at least one language.</value></data>
+  <data name="Admin.EventTypes.Error.NameLength" xml:space="preserve"><value>A name can be at most 60 characters.</value></data>
+  <data name="Admin.EventTypes.Error.Description" xml:space="preserve"><value>A description can be at most 500 characters.</value></data>
+  <data name="Admin.EventTypes.Error.Sort" xml:space="preserve"><value>The order is between 0 and 10000.</value></data>
+  <data name="Admin.EventTypes.Error.Teams" xml:space="preserve"><value>Teams 1–20, rows 1–20, players per row 1–100.</value></data>
+  <data name="Admin.EventTypes.Error.Cap" xml:space="preserve"><value>Most sign-ups is between 0 and 5000.</value></data>
+  <data name="Admin.EventTypes.Error.Deadline" xml:space="preserve"><value>The deadline is between 0 and 20160 minutes.</value></data>
+  <data name="Admin.EventTypes.Error.Duration" xml:space="preserve"><value>The length is between 1 and 20160 minutes.</value></data>
+  <data name="Admin.EventTypes.Error.TierMax" xml:space="preserve"><value>The highest tier is between 1 and 30.</value></data>
+  <data name="Admin.EventTypes.Error.TruegoldMax" xml:space="preserve"><value>The highest Truegold level is between 1 and 30.</value></data>
+  <data name="Admin.EventTypes.Error.Repeat" xml:space="preserve"><value>A repeat rule needs every 1–90 days and a first start.</value></data>
 </root>

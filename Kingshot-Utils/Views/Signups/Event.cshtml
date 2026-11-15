@@ -1,0 +1,195 @@
+@using System.Globalization
+@using Kingshot_Utils.Controllers
+@using Kingshot_Utils.Events
+@using Kingshot_Utils.Features
+@model SignupPageVm
+@{
+    var culture = CultureInfo.CurrentUICulture;
+    var inv = CultureInfo.InvariantCulture;
+    var t = Model.Type;
+    var ev = Model.Event;
+    var name = t.Name(culture);
+    ViewData["Title"] = name;
+    ViewData[PreviewKeys.Description] = L["Signups.EventPreview", name].Value;
+    var bad = Model.Notice is "invalid-id" or "not-found" or "not-allowed" or "closed" or "full" or "already" or "invalid-answer" or "captcha" or "bad-link";
+    var mine = Model.Mine;
+    var form = Model.Form;
+    // What the form shows: the visitor's entry, else what they just typed.
+    var hours = mine?.Hours.ToHashSet() ?? form?.Hours?.ToHashSet() ?? [];
+    var troop = mine?.TroopType ?? form?.TroopType;
+    var tier = mine?.TroopTier ?? form?.TroopTier;
+    var truegold = mine?.Truegold ?? form?.Truegold;
+    var note = mine?.Note ?? form?.Note;
+    var editLink = Model.EditToken is { } token ? Model.PageUrl + "?edit=" + Uri.EscapeDataString(token) : null;
+}
+@section Scripts {
+    @if (Model.RecaptchaSiteKey is not null)
+    {
+        <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    }
+}
+
+<h1 class="page-title" dir="auto">@name</h1>
+<p class="lede">
+    <span class="event-time-label">@L["Events.Starts"]</span> @Html.LocalTime(UtcTime.Iso(ev.StartsUtc))
+    <span class="meta">(@ev.StartsUtc.ToString("yyyy-MM-dd HH:mm", inv) UTC)</span>
+</p>
+<p class="meta" data-signup-deadline>
+    @L["Signups.Deadline"] @Html.LocalTime(UtcTime.Iso(ev.DeadlineUtc))
+    · @L["Signups.Count", Model.Count.ToString("N0", NumberHtmlExtensions.DisplayFormat())]
+    @if (t.MaxSignups > 0)
+    {
+        <text> · @L["Signups.Cap", t.MaxSignups.ToString("N0", NumberHtmlExtensions.DisplayFormat())]</text>
+    }
+</p>
+@if (t.Description(culture) is { } description)
+{
+    <p dir="auto" data-signup-description>@description</p>
+}
+@if (!string.IsNullOrWhiteSpace(ev.Note))
+{
+    <p class="signup-note" dir="auto" data-signup-note>@ev.Note</p>
+}
+@if (Model.LineupPublished)
+{
+    <p data-signup-lineup-link><a href="/sign-ups/@ev.Code/lineup">@L["Signups.SeeLineup"]</a></p>
+}
+
+@if (Model.Notice is { } notice)
+{
+    <div class="notice @(bad ? "notice--error" : "notice--info")" role="@(bad ? "alert" : "status")" data-signup-notice="@notice">
+        <span class="notice-swatch" aria-hidden="true"></span>
+        <p class="notice-text">@L[$"Signups.Notice.{notice}"]</p>
+    </div>
+}
+
+@if (!Model.Open)
+{
+    <div class="notice notice--warn" role="status" data-signup-closed>
+        <span class="notice-swatch" aria-hidden="true"></span>
+        <p class="notice-text">@L["Signups.ClosedHelp"]</p>
+    </div>
+}
+
+@if (mine is not null)
+{
+    <section class="panel signup-mine" aria-labelledby="signup-mine" data-signup-mine="@mine.GovernorId">
+        <h2 class="panel-title" id="signup-mine">@L["Signups.YouAreIn"]</h2>
+        <p>
+            <span dir="auto">@(mine.Nickname ?? L["Signups.NoName"].Value)</span>
+            <span class="meta" dir="ltr">· @mine.GovernorId</span>
+            @if (mine.Power is { } power)
+            {
+                <span class="meta">· @Html.CompactNumber(power)</span>
+            }
+        </p>
+        @if (editLink is not null)
+        {
+            <p class="meta">@L["Signups.EditLinkHelp"]</p>
+            <button type="button" class="btn btn-outline-primary btn-sm" data-copy="@editLink" data-signup-edit-link>@L["Signups.CopyEditLink"]</button>
+        }
+    </section>
+}
+
+@if (Model.Open)
+{
+    <section aria-labelledby="signup-form-title">
+        <h2 class="section-head" id="signup-form-title">@(mine is null ? L["Signups.FormTitle"] : L["Signups.ChangeTitle"])</h2>
+        <form class="removal-form signup-form" method="post" action="/sign-ups/@ev.Code" novalidate data-signup-form>
+            @Html.AntiForgeryToken()
+            @if (mine is null)
+            {
+                <div class="removal-field">
+                    <label class="form-label" for="su-id">@L["Signups.GovernorId"]</label>
+                    <input class="form-control@(Model.Notice is "invalid-id" ? " is-invalid" : "")" id="su-id" name="governorId" type="text" inputmode="numeric"
+                           autocomplete="off" spellcheck="false" dir="ltr" maxlength="20" required value="@form?.GovernorId"
+                           aria-describedby="su-id-help" />
+                    <p class="meta field-help" id="su-id-help">@L["Signups.GovernorIdHelp"]</p>
+                </div>
+            }
+            @if (t.AskAvailability)
+            {
+                <fieldset class="signup-hours" data-signup-hours>
+                    <legend class="form-label">@L["Signups.Hours"]</legend>
+                    <p class="meta field-help">@L["Signups.HoursHelp"]</p>
+                    <div class="hour-grid" dir="ltr">
+                        @for (var h = 0; h < 24; h++)
+                        {
+                            var hs = h.ToString("00", inv);
+                            <label class="hour-chip">
+                                <input type="checkbox" name="hours" value="@h.ToString(inv)" checked="@hours.Contains(h)" />
+                                <span class="num">@hs</span>
+                            </label>
+                        }
+                    </div>
+                </fieldset>
+            }
+            @if (t.AskTroopType)
+            {
+                <div class="removal-field">
+                    <label class="form-label" for="su-troop">@L["Signups.TroopType"]</label>
+                    <select class="form-select" id="su-troop" name="troopType">
+                        <option value="">—</option>
+                        @foreach (var tt in SignupService.TroopTypes)
+                        {
+                            <option value="@tt" selected="@(troop == tt)">@L[$"Signups.Troop.{tt}"]</option>
+                        }
+                    </select>
+                </div>
+            }
+            @if (t.AskTroopTier)
+            {
+                <div class="removal-field">
+                    <label class="form-label" for="su-tier">@L["Signups.TroopTier"]</label>
+                    <select class="form-select" id="su-tier" name="troopTier" dir="ltr">
+                        <option value="">—</option>
+                        @for (var i = t.TroopTierMax; i >= 1; i--)
+                        {
+                            <option value="@i.ToString(inv)" selected="@(tier == i)">T@(i.ToString(inv))</option>
+                        }
+                    </select>
+                </div>
+            }
+            @if (t.AskTruegold)
+            {
+                <div class="removal-field">
+                    <label class="form-label" for="su-tg">@L["Signups.Truegold"]</label>
+                    <select class="form-select" id="su-tg" name="truegold" dir="ltr">
+                        <option value="">—</option>
+                        @for (var i = t.TruegoldMax; i >= 0; i--)
+                        {
+                            <option value="@i.ToString(inv)" selected="@(truegold == i)">@i.ToString(inv)</option>
+                        }
+                    </select>
+                </div>
+            }
+            @if (t.AskNote)
+            {
+                <div class="removal-field">
+                    <label class="form-label" for="su-note">@L["Signups.Note"]</label>
+                    <textarea class="form-control" id="su-note" name="note" rows="2" maxlength="@SignupService.MaxNote" dir="auto">@note</textarea>
+                </div>
+            }
+            @if (Model.RecaptchaSiteKey is { } key)
+            {
+                <div class="g-recaptcha" data-sitekey="@key" data-recaptcha></div>
+            }
+            <button type="submit" class="btn btn-primary" data-signup-submit>@(mine is null ? L["Signups.Submit"] : L["Signups.SaveChanges"])</button>
+        </form>
+
+        @if (mine is not null)
+        {
+            <form method="post" action="/sign-ups/@ev.Code/withdraw" class="signup-withdraw">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-danger" data-signup-withdraw>@L["Signups.Withdraw"]</button>
+            </form>
+        }
+    </section>
+}
+
+<section class="signup-share" aria-labelledby="signup-share">
+    <h2 class="section-head" id="signup-share">@L["Signups.ShareTitle"]</h2>
+    <p class="meta"><a href="@Model.PageUrl" dir="ltr">@Model.PageUrl</a> <partial name="_CopyButton" model="@Model.PageUrl" /></p>
+    <img class="signup-qr" src="/sign-ups/@ev.Code/qr.svg" width="180" height="180" alt="@L["Signups.QrAlt", name]" loading="lazy" data-signup-qr />
+    <p class="meta"><a href="/sign-ups/next/@t.Slug">@L["Signups.NextLink", name]</a></p>
+</section>

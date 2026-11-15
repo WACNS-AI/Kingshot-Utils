@@ -307,6 +307,39 @@
         });
     }
 
+    // --- Countdowns: <time data-countdown datetime="..."> -> "HH:MM:SS" until then ---------
+    // Hours run past 24 ("51:03:12") so the text needs no words. A daily-reset countdown
+    // (inside [data-calendar-reset]) rolls over to the next day when it reaches zero.
+    function pad(n) {
+        return (n < 10 ? "0" : "") + n;
+    }
+
+    function countdowns() {
+        var els = document.querySelectorAll("time[data-countdown][datetime]");
+        if (!els.length) {
+            return;
+        }
+        function update() {
+            var now = Date.now();
+            els.forEach(function (el) {
+                var until = new Date(el.getAttribute("datetime")).getTime();
+                if (isNaN(until)) {
+                    return;
+                }
+                if (until <= now && el.closest("[data-calendar-reset]")) {
+                    until += Math.ceil((now - until + 1) / 86400000) * 86400000;
+                    el.setAttribute("datetime", new Date(until).toISOString());
+                }
+                var left = Math.max(0, Math.floor((until - now) / 1000));
+                el.textContent = pad(Math.floor(left / 3600)) + ":" + pad(Math.floor(left / 60) % 60) + ":" + pad(left % 60);
+            });
+        }
+        update();
+        setInterval(update, 1000);
+    }
+
+    countdowns();
+
     // Everything that wires up page content. Runs on the whole document at load and again on content swapped in by a refresh.
     function enhance(root) {
         localTimes(root);

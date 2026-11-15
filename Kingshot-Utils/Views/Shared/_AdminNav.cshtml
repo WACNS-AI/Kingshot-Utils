@@ -1,4 +1,4 @@
-@* Owner navigation. Model: the active id ("settings", "controls", "status", "password", "keys", "providers", "users", "plans", "access", "data", "crawler", "traffic", "blocking", "removals", "giftcodes", "giftredeem" or "audit").
+@* Owner navigation. Model: the active id ("settings", "controls", "status", "password", "keys", "providers", "users", "plans", "access", "data", "crawler", "traffic", "blocking", "removals", "giftcodes", "giftredeem", "events" or "audit").
    ViewData["AdminNavToggle"] = true turns the four tab links into in-page Bootstrap tabs (the /admin page). *@
 @model string
 @{
@@ -38,6 +38,7 @@
     <a class="admin-tab@(Model == "blocking" ? " active" : "")" href="/admin/blocking" @(Model == "blocking" ? "aria-current=page" : "")>@L["Admin.Tab.Blocking"]</a>
     <a class="admin-tab@(Model == "giftcodes" ? " active" : "")" href="/admin/gift-codes" @(Model == "giftcodes" ? "aria-current=page" : "")>@L["Admin.Tab.GiftCodes"]</a>
     <a class="admin-tab@(Model == "giftredeem" ? " active" : "")" href="/admin/gift-redeem" @(Model == "giftredeem" ? "aria-current=page" : "")>@L["Admin.Tab.GiftRedeem"]</a>
+    <a class="admin-tab@(Model == "events" ? " active" : "")" href="/admin/events" @(Model == "events" ? "aria-current=page" : "")>@L["Admin.Tab.Events"]</a>
     <a class="admin-tab@(Model == "removals" ? " active" : "")" href="/admin/removals" @(Model == "removals" ? "aria-current=page" : "")>@L["Admin.Tab.Removals"]</a>
     <a class="admin-tab@(Model == "audit" ? " active" : "")" href="/admin/audit" @(Model == "audit" ? "aria-current=page" : "")>@L["Admin.Tab.Audit"]</a>
     <a class="admin-tab@(Model == "errors" ? " active" : "")" href="/admin/errors" @(Model == "errors" ? "aria-current=page" : "")>@L["Admin.Tab.Errors"]</a>

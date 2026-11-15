@@ -8,7 +8,7 @@ and a game calendar with the daily-reset countdown on Home and the Events page.
 
 **Architecture:** Two stacked PRs. **PR A** (`feat/event-signups`, base `feat/gift-codes-redeem`): migration `0024`
 with every table both PRs need, event types, events, the repeat-rule job, sign-ups, the calendar, exports, heatmap,
-tier grid, QR codes. **PR B** (`feat/event-lineups`, base `feat/event-signups`): suggested lineup, owner
+tier grid, attendance and reliability, QR codes. **PR B** (`feat/event-lineups`, base `feat/event-signups`): suggested lineup, owner
 adjustments, published lineup page, attendance and reliability. Logic lives in services under
 `Kingshot-Utils/Events/` (namespace `Kingshot_Utils.Events`, separate from the existing MightPulse-backed
 `Features/Events`), controllers stay thin, domain events are raised for the bot / push later.

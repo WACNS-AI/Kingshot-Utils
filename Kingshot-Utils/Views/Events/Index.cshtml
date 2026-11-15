@@ -17,6 +17,8 @@
 
 <h1 class="page-title">@L["Events.Title"]</h1>
 
+@await Component.InvokeAsync("GameCalendar")
+
 @if (data is null)
 {
     <p class="lede">@L["Events.Lede"]</p>

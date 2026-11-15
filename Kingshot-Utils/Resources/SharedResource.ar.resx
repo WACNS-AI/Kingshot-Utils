@@ -1377,4 +1377,226 @@
   <data name="Feature.events.signups.Description" xml:space="preserve"><value>التسجيل في فعاليات التحالف من رابط مشترك، والتشكيلات المنشورة.</value></data>
   <data name="Feature.events.calendar.Name" xml:space="preserve"><value>تقويم اللعبة</value></data>
   <data name="Feature.events.calendar.Description" xml:space="preserve"><value>العدّ التنازلي لإعادة الضبط اليومية والفعاليات القادمة في الرئيسية وصفحة الفعاليات.</value></data>
+  <data name="Nav.Signups" xml:space="preserve"><value>التسجيل</value></data>
+  <data name="Admin.Tab.Events" xml:space="preserve"><value>الفعاليات</value></data>
+  <data name="Calendar.Title" xml:space="preserve"><value>تقويم اللعبة</value></data>
+  <data name="Calendar.ResetIn" xml:space="preserve"><value>إعادة الضبط اليومية بعد</value></data>
+  <data name="Calendar.Empty" xml:space="preserve"><value>لا فعاليات مخطط لها في الأيام القادمة.</value></data>
+  <data name="Calendar.ListLabel" xml:space="preserve"><value>الفعاليات القادمة</value></data>
+  <data name="Calendar.Running" xml:space="preserve"><value>جارية الآن</value></data>
+  <data name="Calendar.Today" xml:space="preserve"><value>اليوم</value></data>
+  <data name="Calendar.AllSignups" xml:space="preserve"><value>كل التسجيلات في الفعاليات</value></data>
+  <data name="Signups.Title" xml:space="preserve"><value>التسجيل في الفعاليات</value></data>
+  <data name="Signups.Preview" xml:space="preserve"><value>سجّل في فعاليات التحالف بمعرّف الحاكم الخاص بك.</value></data>
+  <data name="Signups.EventPreview" xml:space="preserve"><value>سجّل في {0} بمعرّف الحاكم الخاص بك.</value></data>
+  <data name="Signups.Lede" xml:space="preserve"><value>اختر فعالية وسجّل بمعرّف الحاكم. يمكنك تعديل تسجيلك أو سحبه حتى الموعد النهائي.</value></data>
+  <data name="Signups.Empty" xml:space="preserve"><value>لا توجد فعاليات مفتوحة للتسجيل حاليًا.</value></data>
+  <data name="Signups.ListLabel" xml:space="preserve"><value>الفعاليات</value></data>
+  <data name="Signups.Count" xml:space="preserve"><value>{0} مسجّل</value></data>
+  <data name="Signups.Cap" xml:space="preserve"><value>{0} مقعدًا</value></data>
+  <data name="Signups.Open" xml:space="preserve"><value>مفتوح</value></data>
+  <data name="Signups.Closed" xml:space="preserve"><value>مغلق</value></data>
+  <data name="Signups.ClosedHelp" xml:space="preserve"><value>التسجيل في هذه الفعالية مغلق.</value></data>
+  <data name="Signups.NextTitle" xml:space="preserve"><value>دائمًا الفعالية التالية</value></data>
+  <data name="Signups.NextHelp" xml:space="preserve"><value>تفتح هذه الروابط دائمًا الفعالية القادمة من هذا النوع، فيمكنك تثبيتها في دردشة التحالف.</value></data>
+  <data name="Signups.NextLink" xml:space="preserve"><value>{0} القادمة</value></data>
+  <data name="Signups.Deadline" xml:space="preserve"><value>يُغلق التسجيل</value></data>
+  <data name="Signups.SeeLineup" xml:space="preserve"><value>اعرض التشكيلة</value></data>
+  <data name="Signups.YouAreIn" xml:space="preserve"><value>أنت مسجّل</value></data>
+  <data name="Signups.NoName" xml:space="preserve"><value>(بلا اسم)</value></data>
+  <data name="Signups.EditLinkHelp" xml:space="preserve"><value>يتذكر هذا المتصفح تسجيلك. لتعديله من هاتف آخر، انسخ رابط التعديل واحتفظ به لنفسك.</value></data>
+  <data name="Signups.CopyEditLink" xml:space="preserve"><value>انسخ رابط التعديل</value></data>
+  <data name="Signups.FormTitle" xml:space="preserve"><value>التسجيل</value></data>
+  <data name="Signups.ChangeTitle" xml:space="preserve"><value>عدّل تسجيلك</value></data>
+  <data name="Signups.GovernorId" xml:space="preserve"><value>معرّف الحاكم</value></data>
+  <data name="Signups.GovernorIdHelp" xml:space="preserve"><value>معرّفك داخل اللعبة (من 5 إلى 12 رقمًا)، يظهر في ملفك الشخصي.</value></data>
+  <data name="Signups.Hours" xml:space="preserve"><value>الساعات التي يمكنك اللعب فيها (UTC)</value></data>
+  <data name="Signups.HoursHelp" xml:space="preserve"><value>حدّد كل ساعة يمكنك أن تكون فيها متصلًا، بتوقيت UTC (الساعة أعلى الصفحة).</value></data>
+  <data name="Signups.TroopType" xml:space="preserve"><value>نوع القوات</value></data>
+  <data name="Signups.TroopTier" xml:space="preserve"><value>مستوى القوات</value></data>
+  <data name="Signups.Truegold" xml:space="preserve"><value>مستوى الذهب الحقيقي</value></data>
+  <data name="Signups.Note" xml:space="preserve"><value>ملاحظة للمنظّم (اختيارية)</value></data>
+  <data name="Signups.Submit" xml:space="preserve"><value>سجّل</value></data>
+  <data name="Signups.SaveChanges" xml:space="preserve"><value>احفظ التغييرات</value></data>
+  <data name="Signups.Withdraw" xml:space="preserve"><value>اسحب تسجيلي</value></data>
+  <data name="Signups.ShareTitle" xml:space="preserve"><value>شارك هذه الفعالية</value></data>
+  <data name="Signups.QrAlt" xml:space="preserve"><value>رمز QR لرابط التسجيل في {0}</value></data>
+  <data name="Signups.Troop.infantry" xml:space="preserve"><value>مشاة</value></data>
+  <data name="Signups.Troop.cavalry" xml:space="preserve"><value>فرسان</value></data>
+  <data name="Signups.Troop.archer" xml:space="preserve"><value>رماة</value></data>
+  <data name="Signups.Notice.saved" xml:space="preserve"><value>تم تسجيلك. يتذكر هذا المتصفح تسجيلك.</value></data>
+  <data name="Signups.Notice.saved-unverified" xml:space="preserve"><value>تم تسجيلك. خدمة بيانات اللاعبين لا تستجيب، لذا سيُتحقق من معرّفك لاحقًا.</value></data>
+  <data name="Signups.Notice.updated" xml:space="preserve"><value>تم حفظ تسجيلك.</value></data>
+  <data name="Signups.Notice.withdrawn" xml:space="preserve"><value>تم سحب تسجيلك.</value></data>
+  <data name="Signups.Notice.invalid-id" xml:space="preserve"><value>معرّف الحاكم من 5 إلى 12 رقمًا.</value></data>
+  <data name="Signups.Notice.not-found" xml:space="preserve"><value>لا يوجد لاعب بهذا المعرّف.</value></data>
+  <data name="Signups.Notice.not-allowed" xml:space="preserve"><value>هذه الفعالية لأعضاء التحالف الأساسي.</value></data>
+  <data name="Signups.Notice.closed" xml:space="preserve"><value>التسجيل في هذه الفعالية مغلق.</value></data>
+  <data name="Signups.Notice.full" xml:space="preserve"><value>هذه الفعالية ممتلئة.</value></data>
+  <data name="Signups.Notice.already" xml:space="preserve"><value>هذا المعرّف مسجّل بالفعل. افتح رابط التعديل لتغيير التسجيل، أو اسأل المنظّم.</value></data>
+  <data name="Signups.Notice.invalid-answer" xml:space="preserve"><value>إحدى الإجابات غير مقبولة. راجع النموذج وحاول مجددًا.</value></data>
+  <data name="Signups.Notice.captcha" xml:space="preserve"><value>يُرجى إكمال التحقق "لست روبوتًا".</value></data>
+  <data name="Signups.Notice.no-next" xml:space="preserve"><value>لا توجد فعالية قادمة من هذا النوع بعد.</value></data>
+  <data name="Signups.Notice.bad-link" xml:space="preserve"><value>رابط التعديل هذا لا يطابق أي تسجيل في هذه الفعالية.</value></data>
+  <data name="Admin.Events.Title" xml:space="preserve"><value>الفعاليات</value></data>
+  <data name="Admin.Events.Help" xml:space="preserve"><value>أنشئ فعاليات من أنواع الفعاليات وشارك رابطًا واحدًا لكل فعالية. يسجّل الأعضاء بمعرّف الحاكم.</value></data>
+  <data name="Admin.Events.PublicPage" xml:space="preserve"><value>صفحة التسجيل العامة</value></data>
+  <data name="Admin.Events.TypesLink" xml:space="preserve"><value>أنواع الفعاليات</value></data>
+  <data name="Admin.Events.Back" xml:space="preserve"><value>العودة إلى الفعاليات</value></data>
+  <data name="Admin.Events.BackToEvent" xml:space="preserve"><value>العودة إلى الفعالية</value></data>
+  <data name="Admin.Events.Create" xml:space="preserve"><value>أنشئ فعالية</value></data>
+  <data name="Admin.Events.CreateSubmit" xml:space="preserve"><value>أنشئ</value></data>
+  <data name="Admin.Events.Type" xml:space="preserve"><value>نوع الفعالية</value></data>
+  <data name="Admin.Events.StartsUtc" xml:space="preserve"><value>تبدأ (UTC)</value></data>
+  <data name="Admin.Events.StartsHelp" xml:space="preserve"><value>اكتب الوقت بتوقيت UTC. يُغلق التسجيل قبله بمهلة نوع الفعالية.</value></data>
+  <data name="Admin.Events.Note" xml:space="preserve"><value>ملاحظة تظهر للأعضاء (اختيارية)</value></data>
+  <data name="Admin.Events.SaveNote" xml:space="preserve"><value>احفظ الملاحظة</value></data>
+  <data name="Admin.Events.List" xml:space="preserve"><value>الفعاليات</value></data>
+  <data name="Admin.Events.Empty" xml:space="preserve"><value>لا فعاليات بعد.</value></data>
+  <data name="Admin.Events.Starts" xml:space="preserve"><value>تبدأ</value></data>
+  <data name="Admin.Events.Signups" xml:space="preserve"><value>المسجّلون</value></data>
+  <data name="Admin.Events.State" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Admin.Events.State.open" xml:space="preserve"><value>مفتوحة</value></data>
+  <data name="Admin.Events.State.closed" xml:space="preserve"><value>أغلقتها</value></data>
+  <data name="Admin.Events.State.cancelled" xml:space="preserve"><value>ملغاة</value></data>
+  <data name="Admin.Events.State.rule" xml:space="preserve"><value>من قاعدة تكرار</value></data>
+  <data name="Admin.Events.Settings" xml:space="preserve"><value>إعدادات الفعاليات</value></data>
+  <data name="Admin.Events.Set.WhoMay" xml:space="preserve"><value>من يمكنه التسجيل</value></data>
+  <data name="Admin.Events.Set.WhoMay.Anyone" xml:space="preserve"><value>أي شخص بمعرّف حاكم صالح</value></data>
+  <data name="Admin.Events.Set.WhoMay.HomeKingdom" xml:space="preserve"><value>لاعبو المملكة الأساسية</value></data>
+  <data name="Admin.Events.Set.WhoMay.HomeAlliance" xml:space="preserve"><value>أعضاء التحالف (التحالفات) الأساسي</value></data>
+  <data name="Admin.Events.Set.WhoMayHelp" xml:space="preserve"><value>يُتحقق منه بتحالف اللاعب. إذا تعطلت خدمة بيانات اللاعبين، يُحفظ التسجيل ويُعلَّم غير مُتحقق منه.</value></data>
+  <data name="Admin.Events.Set.Tags" xml:space="preserve"><value>وسوم تحالفات أساسية أخرى</value></data>
+  <data name="Admin.Events.Set.TagsHelp" xml:space="preserve"><value>وسوم تحالفات في المملكة الأساسية تُعدّ أساسية أيضًا، مفصولة بفواصل.</value></data>
+  <data name="Admin.Events.Set.Ahead" xml:space="preserve"><value>أنشئ الفعاليات المتكررة قبل موعدها بهذا العدد من الساعات</value></data>
+  <data name="Admin.Events.Set.Reminder" xml:space="preserve"><value>"تبدأ قريبًا" قبل موعدها بهذا العدد من الدقائق</value></data>
+  <data name="Admin.Events.Set.Days" xml:space="preserve"><value>الأيام المعروضة في التقويم</value></data>
+  <data name="Admin.Events.Set.Reset" xml:space="preserve"><value>إعادة الضبط اليومية (UTC)</value></data>
+  <data name="Admin.Events.Set.Reliability" xml:space="preserve"><value>اعرض الالتزام بعد هذا العدد من الفعاليات المعلَّمة</value></data>
+  <data name="Admin.Events.Set.Recaptcha" xml:space="preserve"><value>اطلب reCAPTCHA في نموذج التسجيل (عند إعداد reCAPTCHA)</value></data>
+  <data name="Admin.Events.Set.Intro" xml:space="preserve"><value>نص فوق الفعاليات المفتوحة</value></data>
+  <data name="Admin.Events.Set.IntroHelp" xml:space="preserve"><value>اتركه فارغًا لاستخدام النص الافتراضي. حتى 500 حرف.</value></data>
+  <data name="Admin.Events.OpenPublic" xml:space="preserve"><value>افتح صفحة التسجيل</value></data>
+  <data name="Admin.Events.Close" xml:space="preserve"><value>أغلق التسجيل</value></data>
+  <data name="Admin.Events.Reopen" xml:space="preserve"><value>أعد فتح التسجيل</value></data>
+  <data name="Admin.Events.Cancel" xml:space="preserve"><value>ألغِ الفعالية</value></data>
+  <data name="Admin.Events.Uncancel" xml:space="preserve"><value>استعد الفعالية</value></data>
+  <data name="Admin.Events.Share" xml:space="preserve"><value>المشاركة</value></data>
+  <data name="Admin.Events.NextLinkHelp" xml:space="preserve"><value>رابط ثابت للفعالية التالية من هذا النوع:</value></data>
+  <data name="Admin.Events.CopySummary" xml:space="preserve"><value>انسخ ملخصًا للدردشة</value></data>
+  <data name="Admin.Events.Csv" xml:space="preserve"><value>نزّل CSV</value></data>
+  <data name="Admin.Events.SignupsTitle" xml:space="preserve"><value>المسجّلون ({0})</value></data>
+  <data name="Admin.Events.AddPlayer" xml:space="preserve"><value>أضف لاعبًا بمعرّف الحاكم</value></data>
+  <data name="Admin.Events.Add" xml:space="preserve"><value>أضف</value></data>
+  <data name="Admin.Events.NoSignups" xml:space="preserve"><value>لم يسجّل أحد بعد.</value></data>
+  <data name="Admin.Events.Player" xml:space="preserve"><value>اللاعب</value></data>
+  <data name="Admin.Events.Power" xml:space="preserve"><value>القوة</value></data>
+  <data name="Admin.Events.Attendance" xml:space="preserve"><value>الحضور</value></data>
+  <data name="Admin.Events.Actions" xml:space="preserve"><value>إجراءات</value></data>
+  <data name="Admin.Events.Unverified" xml:space="preserve"><value>غير مُتحقق منه</value></data>
+  <data name="Admin.Events.AddedByOwner" xml:space="preserve"><value>أضفته أنت</value></data>
+  <data name="Admin.Events.Joined" xml:space="preserve"><value>حضر</value></data>
+  <data name="Admin.Events.NoShow" xml:space="preserve"><value>لم يحضر</value></data>
+  <data name="Admin.Events.ClearAttendance" xml:space="preserve"><value>امسح</value></data>
+  <data name="Admin.Events.ReliabilityLabel" xml:space="preserve"><value>الالتزام:</value></data>
+  <data name="Admin.Events.ReliabilityValue" xml:space="preserve"><value>حضر {0} من {1}</value></data>
+  <data name="Admin.Events.Edit" xml:space="preserve"><value>عدّل</value></data>
+  <data name="Admin.Events.Remove" xml:space="preserve"><value>احذف</value></data>
+  <data name="Admin.Events.Heatmap" xml:space="preserve"><value>من يمكنه اللعب حسب الساعة (UTC)</value></data>
+  <data name="Admin.Events.HeatmapHelp" xml:space="preserve"><value>يعدّ كل عمود الأعضاء الذين حددوا تلك الساعة.</value></data>
+  <data name="Admin.Events.TierGrid" xml:space="preserve"><value>القوات حسب المستوى</value></data>
+  <data name="Admin.Events.Done.saved" xml:space="preserve"><value>حُفظت إعدادات الفعاليات.</value></data>
+  <data name="Admin.Events.Done.created" xml:space="preserve"><value>أُنشئت الفعالية. شارك رابطها.</value></data>
+  <data name="Admin.Events.Done.added" xml:space="preserve"><value>أُضيف اللاعب.</value></data>
+  <data name="Admin.Events.Done.removed" xml:space="preserve"><value>حُذف التسجيل.</value></data>
+  <data name="Admin.Events.Done.updated" xml:space="preserve"><value>حُفظ التسجيل.</value></data>
+  <data name="Admin.Events.Done.cancelled" xml:space="preserve"><value>أُلغيت الفعالية.</value></data>
+  <data name="Admin.Events.Done.uncancelled" xml:space="preserve"><value>استُعيدت الفعالية.</value></data>
+  <data name="Admin.Events.Done.closed" xml:space="preserve"><value>أُغلق التسجيل.</value></data>
+  <data name="Admin.Events.Done.reopened" xml:space="preserve"><value>أُعيد فتح التسجيل.</value></data>
+  <data name="Admin.Events.Done.note" xml:space="preserve"><value>حُفظت الملاحظة.</value></data>
+  <data name="Admin.Events.Done.attendance" xml:space="preserve"><value>حُفظ الحضور.</value></data>
+  <data name="Admin.Events.Done.lineup-suggested" xml:space="preserve"><value>اقتُرحت تشكيلة من المسجّلين.</value></data>
+  <data name="Admin.Events.Done.lineup-moved" xml:space="preserve"><value>نُقل اللاعب.</value></data>
+  <data name="Admin.Events.Done.lineup-published" xml:space="preserve"><value>نُشرت التشكيلة.</value></data>
+  <data name="Admin.Events.Done.lineup-unpublished" xml:space="preserve"><value>أُخفيت التشكيلة.</value></data>
+  <data name="Admin.Events.Error.missing" xml:space="preserve"><value>لم يعد هذا العنصر موجودًا.</value></data>
+  <data name="Admin.Events.Error.type" xml:space="preserve"><value>اختر نوع الفعالية.</value></data>
+  <data name="Admin.Events.Error.start" xml:space="preserve"><value>اكتب وقت البدء كتاريخ ووقت.</value></data>
+  <data name="Admin.Events.Error.duplicate" xml:space="preserve"><value>لهذا النوع فعالية في هذا الوقت بالفعل.</value></data>
+  <data name="Admin.Events.Error.invalid-id" xml:space="preserve"><value>معرّف الحاكم من 5 إلى 12 رقمًا.</value></data>
+  <data name="Admin.Events.Error.not-found" xml:space="preserve"><value>لا يوجد لاعب بهذا المعرّف.</value></data>
+  <data name="Admin.Events.Error.already" xml:space="preserve"><value>هذا اللاعب مسجّل بالفعل.</value></data>
+  <data name="Admin.Events.Error.invalid-answer" xml:space="preserve"><value>إحدى الإجابات خارج النطاق المسموح.</value></data>
+  <data name="Admin.Events.Error.note" xml:space="preserve"><value>الملاحظة 500 حرف على الأكثر.</value></data>
+  <data name="Admin.Events.Error.lineup-no-teams" xml:space="preserve"><value>نوع هذه الفعالية بلا فرق.</value></data>
+  <data name="Admin.Events.Error.lineup-move" xml:space="preserve"><value>هذا المكان غير موجود في التشكيلة.</value></data>
+  <data name="Admin.Events.Error.WhoMay" xml:space="preserve"><value>اختر من يمكنه التسجيل.</value></data>
+  <data name="Admin.Events.Error.Tags" xml:space="preserve"><value>حتى 20 وسمًا، كل منها حتى 16 حرفًا.</value></data>
+  <data name="Admin.Events.Error.Ahead" xml:space="preserve"><value>الإنشاء المسبق بين 1 و1440 ساعة.</value></data>
+  <data name="Admin.Events.Error.Reminder" xml:space="preserve"><value>التذكير بين 1 و1440 دقيقة.</value></data>
+  <data name="Admin.Events.Error.Days" xml:space="preserve"><value>يعرض التقويم بين 1 و60 يومًا.</value></data>
+  <data name="Admin.Events.Error.Reset" xml:space="preserve"><value>اكتب وقت إعادة الضبط بصيغة HH:mm.</value></data>
+  <data name="Admin.Events.Error.Intro" xml:space="preserve"><value>النص 500 حرف على الأكثر.</value></data>
+  <data name="Admin.Events.Error.Reliability" xml:space="preserve"><value>يحتاج الالتزام بين 1 و100 فعالية.</value></data>
+  <data name="Admin.EventTypes.Title" xml:space="preserve"><value>أنواع الفعاليات</value></data>
+  <data name="Admin.EventTypes.Help" xml:space="preserve"><value>يحدد كل نوع الأسماء لكل لغة، والفرق والصفوف، وموعد إغلاق التسجيل، والأسئلة التي يجيب عنها الأعضاء. وتُنشئ قاعدة التكرار الاختيارية الفعاليات تلقائيًا.</value></data>
+  <data name="Admin.EventTypes.Back" xml:space="preserve"><value>العودة إلى أنواع الفعاليات</value></data>
+  <data name="Admin.EventTypes.Name" xml:space="preserve"><value>الاسم</value></data>
+  <data name="Admin.EventTypes.NameIn" xml:space="preserve"><value>الاسم ({0})</value></data>
+  <data name="Admin.EventTypes.DescriptionIn" xml:space="preserve"><value>وصف للأعضاء ({0}، اختياري)</value></data>
+  <data name="Admin.EventTypes.Shape" xml:space="preserve"><value>الفرق</value></data>
+  <data name="Admin.EventTypes.ShapeList" xml:space="preserve"><value>قائمة واحدة</value></data>
+  <data name="Admin.EventTypes.ShapeTeams" xml:space="preserve"><value>{0} فرق × {1} صفوف × {2}</value></data>
+  <data name="Admin.EventTypes.Repeat" xml:space="preserve"><value>التكرار</value></data>
+  <data name="Admin.EventTypes.RepeatEvery" xml:space="preserve"><value>كل {0} أيام عند {1} UTC</value></data>
+  <data name="Admin.EventTypes.Actions" xml:space="preserve"><value>إجراءات</value></data>
+  <data name="Admin.EventTypes.Edit" xml:space="preserve"><value>عدّل</value></data>
+  <data name="Admin.EventTypes.Remove" xml:space="preserve"><value>احذف</value></data>
+  <data name="Admin.EventTypes.Add" xml:space="preserve"><value>أضف نوع فعالية</value></data>
+  <data name="Admin.EventTypes.Disabled" xml:space="preserve"><value>معطّل</value></data>
+  <data name="Admin.EventTypes.Slug" xml:space="preserve"><value>اسم الرابط</value></data>
+  <data name="Admin.EventTypes.SlugHelp" xml:space="preserve"><value>يُستخدم في رابط "الفعالية التالية": أحرف لاتينية صغيرة وأرقام وشرطات.</value></data>
+  <data name="Admin.EventTypes.Sort" xml:space="preserve"><value>الترتيب</value></data>
+  <data name="Admin.EventTypes.Enabled" xml:space="preserve"><value>مفعّل (يمكن للأعضاء التسجيل، وتعمل قاعدة التكرار)</value></data>
+  <data name="Admin.EventTypes.TimesTitle" xml:space="preserve"><value>الأوقات والمقاعد</value></data>
+  <data name="Admin.EventTypes.Deadline" xml:space="preserve"><value>يُغلق التسجيل قبل البدء بهذا العدد من الدقائق</value></data>
+  <data name="Admin.EventTypes.Duration" xml:space="preserve"><value>المدة بالدقائق</value></data>
+  <data name="Admin.EventTypes.Cap" xml:space="preserve"><value>أقصى عدد للمسجّلين</value></data>
+  <data name="Admin.EventTypes.CapHelp" xml:space="preserve"><value>0 يعني بلا حد.</value></data>
+  <data name="Admin.EventTypes.RepeatEveryDays" xml:space="preserve"><value>كرّر كل … أيام</value></data>
+  <data name="Admin.EventTypes.RepeatFirst" xml:space="preserve"><value>أول بدء (UTC)</value></data>
+  <data name="Admin.EventTypes.RepeatHelp" xml:space="preserve"><value>اتركهما فارغين للفعاليات التي تنشئها يدويًا مرة واحدة.</value></data>
+  <data name="Admin.EventTypes.TeamsTitle" xml:space="preserve"><value>الفرق والصفوف</value></data>
+  <data name="Admin.EventTypes.HasTeams" xml:space="preserve"><value>لهذه الفعالية فرق (تشكيلات بقادة وصفوف)</value></data>
+  <data name="Admin.EventTypes.Teams" xml:space="preserve"><value>الفرق</value></data>
+  <data name="Admin.EventTypes.Rows" xml:space="preserve"><value>الصفوف في كل فريق</value></data>
+  <data name="Admin.EventTypes.RowSize" xml:space="preserve"><value>اللاعبون في كل صف</value></data>
+  <data name="Admin.EventTypes.TeamsHelp" xml:space="preserve"><value>يحصل كل فريق على قائد واحد إضافة إلى صفوفه.</value></data>
+  <data name="Admin.EventTypes.QuestionsTitle" xml:space="preserve"><value>الأسئلة</value></data>
+  <data name="Admin.EventTypes.AskAvailability" xml:space="preserve"><value>الساعات التي يمكنهم اللعب فيها (UTC)</value></data>
+  <data name="Admin.EventTypes.AskTroopType" xml:space="preserve"><value>نوع القوات</value></data>
+  <data name="Admin.EventTypes.AskTroopTier" xml:space="preserve"><value>مستوى القوات</value></data>
+  <data name="Admin.EventTypes.AskTruegold" xml:space="preserve"><value>مستوى الذهب الحقيقي</value></data>
+  <data name="Admin.EventTypes.AskNote" xml:space="preserve"><value>ملاحظة</value></data>
+  <data name="Admin.EventTypes.TierMax" xml:space="preserve"><value>أعلى مستوى للقوات</value></data>
+  <data name="Admin.EventTypes.TruegoldMax" xml:space="preserve"><value>أعلى مستوى للذهب الحقيقي</value></data>
+  <data name="Admin.EventTypes.Done.saved" xml:space="preserve"><value>حُفظ نوع الفعالية.</value></data>
+  <data name="Admin.EventTypes.Done.added" xml:space="preserve"><value>أُضيف نوع الفعالية.</value></data>
+  <data name="Admin.EventTypes.Done.removed" xml:space="preserve"><value>حُذف نوع الفعالية.</value></data>
+  <data name="Admin.EventTypes.Error.in-use" xml:space="preserve"><value>لهذا النوع فعاليات. عطّله بدلًا من ذلك.</value></data>
+  <data name="Admin.EventTypes.Error.missing" xml:space="preserve"><value>لم يعد نوع الفعالية هذا موجودًا.</value></data>
+  <data name="Admin.EventTypes.Error.Slug" xml:space="preserve"><value>يستخدم اسم الرابط أحرفًا لاتينية صغيرة وأرقامًا وشرطات (حتى 40).</value></data>
+  <data name="Admin.EventTypes.Error.SlugTaken" xml:space="preserve"><value>نوع آخر يستخدم اسم الرابط هذا بالفعل.</value></data>
+  <data name="Admin.EventTypes.Error.Name" xml:space="preserve"><value>أعطِ النوع اسمًا بلغة واحدة على الأقل.</value></data>
+  <data name="Admin.EventTypes.Error.NameLength" xml:space="preserve"><value>الاسم 60 حرفًا على الأكثر.</value></data>
+  <data name="Admin.EventTypes.Error.Description" xml:space="preserve"><value>الوصف 500 حرف على الأكثر.</value></data>
+  <data name="Admin.EventTypes.Error.Sort" xml:space="preserve"><value>الترتيب بين 0 و10000.</value></data>
+  <data name="Admin.EventTypes.Error.Teams" xml:space="preserve"><value>الفرق 1–20، والصفوف 1–20، واللاعبون في الصف 1–100.</value></data>
+  <data name="Admin.EventTypes.Error.Cap" xml:space="preserve"><value>أقصى عدد للمسجّلين بين 0 و5000.</value></data>
+  <data name="Admin.EventTypes.Error.Deadline" xml:space="preserve"><value>المهلة بين 0 و20160 دقيقة.</value></data>
+  <data name="Admin.EventTypes.Error.Duration" xml:space="preserve"><value>المدة بين 1 و20160 دقيقة.</value></data>
+  <data name="Admin.EventTypes.Error.TierMax" xml:space="preserve"><value>أعلى مستوى بين 1 و30.</value></data>
+  <data name="Admin.EventTypes.Error.TruegoldMax" xml:space="preserve"><value>أعلى مستوى للذهب الحقيقي بين 1 و30.</value></data>
+  <data name="Admin.EventTypes.Error.Repeat" xml:space="preserve"><value>تحتاج قاعدة التكرار إلى فترة من 1 إلى 90 يومًا ووقت بدء أول.</value></data>
 </root>

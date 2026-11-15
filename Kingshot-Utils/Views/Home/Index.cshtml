@@ -36,6 +36,8 @@
         }
     </div>
 
+    @await Component.InvokeAsync("GameCalendar")
+
     <div class="home-search">
         <section class="panel" aria-labelledby="find-player">
             <h2 id="find-player" class="panel-title">@L["Home.SearchPlayer"]</h2>
@@ -269,6 +271,11 @@
             </div>
         </section>
     }
+
+    @* ----------------------------------------------------------- calendar *@
+    <div class="home-block home-block--calendar" data-section="calendar">
+        @await Component.InvokeAsync("GameCalendar")
+    </div>
 
     @* ------------------------------------------------------------- events *@
     <section class="home-block home-block--events" data-section="events" aria-labelledby="home-events">
