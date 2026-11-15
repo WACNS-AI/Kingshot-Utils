@@ -45,7 +45,7 @@
             <form class="id-form" method="get" action="/players/lookup" role="search">
                 <label class="form-label" for="home-player">@L["Players.IdOrName"]</label>
                 <div class="id-form-row">
-                    <input class="form-control" id="home-player" name="id" type="text"
+                    <input class="form-control" id="home-player" name="id" type="text" data-suggest-url="/players/suggest"
                            autocomplete="off" spellcheck="false" dir="auto" maxlength="100" required />
                     <button type="submit" class="btn btn-primary">@L["Players.LookupSubmit"]</button>
                 </div>

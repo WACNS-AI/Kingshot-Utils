@@ -24,13 +24,7 @@
 }
 
 <div class="admin">
-<div class="admin-head">
-    <h1 class="page-title">@L["Admin.Title"]</h1>
-    <form method="post" action="/admin/logout">
-        @Html.AntiForgeryToken()
-        <button type="submit" class="btn btn-outline-primary">@L["Admin.SignOut"]</button>
-    </form>
-</div>
+<partial name="_AdminNav" model="@("history")" />
 
 @if (Model.Done is not null)
 {
@@ -39,8 +33,6 @@
         <p class="notice-text">@L["Admin.Done.saved"]</p>
     </div>
 }
-
-<partial name="_AdminNav" model="@("history")" />
 
 <div class="admin-panes">
     @if (Model.Errors.Count > 0)
@@ -51,8 +43,11 @@
         </div>
     }
 
-    <h2 class="admin-group-title">@L["Admin.History.Heading"]</h2>
-    <p class="meta admin-keys-help">@L["Admin.History.Help"]</p>
+    <section class="admin-card">
+    <div class="admin-card-head">
+        <h2 class="admin-card-title">@L["Admin.History.Heading"]</h2>
+    </div>
+    <p class="meta admin-card-lede">@L["Admin.History.Help"]</p>
 
     <ul class="stat-row" aria-label="@L["Admin.History.Heading"]">
         <li class="stat-tile" data-stat="players"><span class="stat-label">@L["Admin.History.Players"]</span><span class="stat-value">@N(c.Players)</span></li>
@@ -67,7 +62,12 @@
         <dd dir="ltr" data-last-job>@Day(Model.LastJobDay)</dd>
     </dl>
 
-    <h2 class="admin-group-title">@L["Admin.History.Settings"]</h2>
+    </section>
+
+    <section class="admin-card">
+    <div class="admin-card-head">
+        <h2 class="admin-card-title">@L["Admin.History.Settings"]</h2>
+    </div>
     <form method="post" action="/admin/history/settings" class="admin-form crawler-settings" data-history-settings>
         @Html.AntiForgeryToken()
         <div class="form-check">
@@ -84,5 +84,6 @@
         </div>
         <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Settings.Save"]</button>
     </form>
+    </section>
 </div>
 </div>

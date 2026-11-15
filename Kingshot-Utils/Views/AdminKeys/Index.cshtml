@@ -6,13 +6,7 @@
 }
 
 <div class="admin">
-<div class="admin-head">
-    <h1 class="page-title">@L["Admin.Title"]</h1>
-    <form method="post" action="/admin/logout">
-        @Html.AntiForgeryToken()
-        <button type="submit" class="btn btn-outline-primary">@L["Admin.SignOut"]</button>
-    </form>
-</div>
+<partial name="_AdminNav" model="@("keys")" />
 
 @if (Model.Done is { } done)
 {
@@ -21,8 +15,6 @@
         <p class="notice-text">@L[$"Admin.Keys.Done.{done}"]</p>
     </div>
 }
-
-<partial name="_AdminNav" model="@("keys")" />
 
 <div class="admin-panes">
     @foreach (var code in Model.Errors)
@@ -33,8 +25,11 @@
         </div>
     }
 
-    <h2 class="admin-group-title">@L["Admin.Keys.ListTitle"]</h2>
-    <p class="meta admin-keys-help">@L["Admin.Keys.Help"]</p>
+    <section class="admin-card" aria-labelledby="keys-list">
+    <div class="admin-card-head">
+        <h2 class="admin-card-title" id="keys-list">@L["Admin.Keys.ListTitle"]</h2>
+    </div>
+    <p class="meta admin-card-lede">@L["Admin.Keys.Help"]</p>
 
     @if (Model.Keys.Count == 0)
     {
@@ -93,15 +88,17 @@
                         }
                         <form method="post" action="/admin/keys/@k.Id/delete">
                             @Html.AntiForgeryToken()
-                            <button type="submit" class="btn btn-outline-primary">@L["Admin.Keys.Delete"]</button>
+                            <button type="submit" class="btn btn-outline-primary admin-btn-danger">@L["Admin.Keys.Delete"]</button>
                         </form>
                     </div>
                 </li>
             }
         </ul>
     }
+    </section>
 
-    <form method="post" action="/admin/keys/add" class="admin-form admin-keys-add" novalidate>
+    <section class="admin-card">
+    <form method="post" action="/admin/keys/add" class="admin-form" novalidate>
         @Html.AntiForgeryToken()
         <fieldset class="admin-group">
             <legend class="admin-group-title">@L["Admin.Keys.AddTitle"]</legend>
@@ -114,5 +111,6 @@
         </fieldset>
         <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Keys.Add"]</button>
     </form>
+    </section>
 </div>
 </div>

@@ -26,35 +26,12 @@
         </div>
     }
 
-    <p class="meta admin-keys-help">@L["Admin.Events.Help"] <a href="/sign-ups">@L["Admin.Events.PublicPage"]</a> · <a href="/admin/event-types" data-types-link>@L["Admin.Events.TypesLink"]</a></p>
 
-    @* ------------------------------------------------------------ create *@
-    <h2 class="admin-group-title" id="create">@L["Admin.Events.Create"]</h2>
-    <form method="post" action="/admin/events" class="admin-form" data-event-create>
-        @Html.AntiForgeryToken()
-        <div class="giftcode-admin-grid">
-            <div>
-                <label class="form-label" for="ev-type">@L["Admin.Events.Type"]</label>
-                <select class="form-select" id="ev-type" name="typeId" required>
-                    @foreach (var t in Model.Types.Where(t => t.Enabled))
-                    {
-                        <option value="@t.Id.ToString(inv)">@t.Name(culture)</option>
-                    }
-                </select>
-            </div>
-            <div>
-                <label class="form-label" for="ev-starts">@L["Admin.Events.StartsUtc"]</label>
-                <input class="form-control" id="ev-starts" name="starts" type="datetime-local" dir="ltr" required />
-                <p class="meta">@L["Admin.Events.StartsHelp"]</p>
-            </div>
-        </div>
-        <label class="form-label" for="ev-note">@L["Admin.Events.Note"]</label>
-        <textarea class="form-control" id="ev-note" name="note" rows="2" dir="auto" maxlength="500"></textarea>
-        <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Events.CreateSubmit"]</button>
-    </form>
-
-    @* ------------------------------------------------------------ list *@
-    <h2 class="admin-group-title" id="list">@L["Admin.Events.List"]</h2>
+    <section class="admin-card" id="list">
+    <div class="admin-card-head">
+        <h2 class="admin-card-title">@L["Admin.Events.List"]</h2>
+    </div>
+    <p class="meta admin-card-lede">@L["Admin.Events.Help"] <a href="/sign-ups">@L["Admin.Events.PublicPage"]</a> · <a href="/admin/event-types" data-types-link>@L["Admin.Events.TypesLink"]</a></p>
     @if (Model.Events.Count == 0)
     {
         <p class="meta" data-events-empty>@L["Admin.Events.Empty"]</p>
@@ -86,10 +63,40 @@
             </table>
         </div>
     }
+    </section>
 
-    @* ------------------------------------------------------------ settings *@
-    <h2 class="admin-group-title" id="settings">@L["Admin.Events.Settings"]</h2>
-    <form method="post" action="/admin/events/settings" class="admin-form" data-events-settings>
+    <section class="admin-card" id="create">
+    <details class="admin-fold" open="@(Model.Events.Count == 0)">
+        <partial name="_AdminFold" model='(L["Admin.Events.Create"].Value, (string?)null)' />
+    <form method="post" action="/admin/events" class="admin-form admin-fold-body" data-event-create>
+        @Html.AntiForgeryToken()
+        <div class="giftcode-admin-grid">
+            <div>
+                <label class="form-label" for="ev-type">@L["Admin.Events.Type"]</label>
+                <select class="form-select" id="ev-type" name="typeId" required>
+                    @foreach (var t in Model.Types.Where(t => t.Enabled))
+                    {
+                        <option value="@t.Id.ToString(inv)">@t.Name(culture)</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label class="form-label" for="ev-starts">@L["Admin.Events.StartsUtc"]</label>
+                <input class="form-control" id="ev-starts" name="starts" type="datetime-local" dir="ltr" required />
+                <p class="meta">@L["Admin.Events.StartsHelp"]</p>
+            </div>
+        </div>
+        <label class="form-label" for="ev-note">@L["Admin.Events.Note"]</label>
+        <textarea class="form-control" id="ev-note" name="note" rows="2" dir="auto" maxlength="500"></textarea>
+        <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Events.CreateSubmit"]</button>
+    </form>
+    </details>
+    </section>
+
+    <section class="admin-card" id="settings">
+    <details class="admin-fold" open="@(Model.Errors.Count > 0)">
+        <partial name="_AdminFold" model='(L["Admin.Events.Settings"].Value, (string?)null)' />
+    <form method="post" action="/admin/events/settings" class="admin-form admin-fold-body" data-events-settings>
         @Html.AntiForgeryToken()
         <label class="form-label" for="es-who">@L["Admin.Events.Set.WhoMay"]</label>
         <select class="form-select@(Bad("WhoMay") ? " is-invalid" : "")" id="es-who" name="whoMay">
@@ -133,5 +140,7 @@
         <p class="meta">@L["Admin.Events.Set.IntroHelp"]</p>
         <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Settings.Save"]</button>
     </form>
+    </details>
+    </section>
 </div>
 </div>

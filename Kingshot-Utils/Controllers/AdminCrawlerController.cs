@@ -29,6 +29,7 @@ public sealed class CrawlerForm
     public bool RefreshStored { get; set; }
     public int? RetryMinutes { get; set; }
     public int? SearchMinChars { get; set; }
+    public int? SearchSuggestResults { get; set; }
     public int? SearchMaxResults { get; set; }
 
     public static CrawlerForm From(SiteSettings s) =>
@@ -50,6 +51,7 @@ public sealed class CrawlerForm
             RefreshStored = s.CrawlerRefreshStored,
             RetryMinutes = s.CrawlerRetryMinutes,
             SearchMinChars = s.SearchMinChars,
+            SearchSuggestResults = s.SearchSuggestResults,
             SearchMaxResults = s.SearchMaxResults,
         };
 }
@@ -148,6 +150,8 @@ public sealed class AdminCrawlerController(
             errors.Add("Retry");
         if (form.SearchMinChars is not (>= 1 and <= 20))
             errors.Add("MinChars");
+        if (form.SearchSuggestResults is not (>= 1 and <= 20))
+            errors.Add("SuggestResults");
         if (form.SearchMaxResults is not (>= 5 and <= 200))
             errors.Add("MaxResults");
 
@@ -172,6 +176,7 @@ public sealed class AdminCrawlerController(
             CrawlerRefreshStored = form.RefreshStored,
             CrawlerRetryMinutes = form.RetryMinutes!.Value,
             SearchMinChars = form.SearchMinChars!.Value,
+            SearchSuggestResults = form.SearchSuggestResults!.Value,
             SearchMaxResults = form.SearchMaxResults!.Value,
         };
         await settings.SaveAsync(next, ct);

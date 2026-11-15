@@ -49,6 +49,20 @@ public sealed class AlliancesController(
         return View(new AllianceSearchVm(text, hits, tooShort, s.SearchMaxResults));
     }
 
+    /// <summary>Suggestions while the visitor types in an alliance search field: stored name and tag matches.</summary>
+    [HttpGet("suggest"), RequireFeature("alliance.lookup")]
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+    public async Task<IActionResult> Suggest(string? q, CancellationToken ct)
+    {
+        var s = await settings.GetAsync(ct);
+        var text = SearchSuggestVm.Clean(q);
+        var tooShort = text.Length == 0;
+        IReadOnlyList<AllianceHit> hits = tooShort ? [] : await search.SearchAlliancesAsync(text, s.SearchSuggestResults, ct);
+        return PartialView(
+            "_SearchSuggest",
+            new SearchSuggestVm("alliances", text, null, [], hits, tooShort, 1, "/alliances/search?q=" + Uri.EscapeDataString(text))
+        );
+    }
     [HttpGet("compare"), RequireFeature("alliance.compare")]
     public async Task<IActionResult> Compare(string? a, string? b, CancellationToken ct)
     {

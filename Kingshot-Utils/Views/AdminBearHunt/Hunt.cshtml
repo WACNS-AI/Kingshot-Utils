@@ -28,7 +28,10 @@
     }
     <p class="meta admin-keys-help"><a href="/admin/bear-hunt">@L["Admin.BearHunt.Back"]</a> · <a href="/bear-hunt/@id">@L["Admin.BearHunt.OpenPublic"]</a></p>
 
-    <h2 class="admin-group-title">@L["Admin.BearHunt.HuntTitle"]</h2>
+    <section class="admin-card">
+    <div class="admin-card-head">
+        <h2 class="admin-card-title">@L["Admin.BearHunt.HuntTitle"]</h2>
+    </div>
     <p>
         @Html.LocalTime(UtcTime.Iso(h.HuntUtc)) <span class="meta">(@h.HuntUtc.ToString("yyyy-MM-dd HH:mm", inv) UTC)</span>
         @if (Model.EventName is { } ev) { <br/><span class="meta" data-hunt-from-event>@L["Admin.BearHunt.FromEvent", ev]</span> }
@@ -65,7 +68,12 @@
     </details>
 
     @* ------------------------------------------------------------ players *@
-    <h3 class="admin-group-title" id="results">@L["Admin.BearHunt.Results", N(Model.Entries.Count)]</h3>
+    </section>
+
+    <section class="admin-card">
+    <div class="admin-card-head">
+        <h2 class="admin-card-title" id="results">@L["Admin.BearHunt.Results", N(Model.Entries.Count)]</h2>
+    </div>
     <div class="giftcode-admin-actions">
         <a class="btn btn-primary btn-sm" href="/admin/bear-hunt/@id/import" data-import-link>@L["Admin.BearHunt.Import"]</a>
         <form method="post" action="/admin/bear-hunt/@id/add-alliance">
@@ -150,5 +158,6 @@
         </div>
         <button type="submit" form="entries-form" class="btn btn-primary admin-submit" data-entries-save>@L["Admin.BearHunt.SaveResults"]</button>
     }
+    </section>
 </div>
 </div>

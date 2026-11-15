@@ -23,7 +23,10 @@
         </div>
     }
     <p class="meta admin-keys-help"><a href="/admin/bear-hunt/@id">@L["Admin.BearHunt.BackToHunt"]</a></p>
-    <h2 class="admin-group-title">@L["Admin.BearHunt.Import"]</h2>
+    <section class="admin-card">
+    <div class="admin-card-head">
+        <h2 class="admin-card-title">@L["Admin.BearHunt.Import"]</h2>
+    </div>
 
     @if (m is null)
     {
@@ -107,5 +110,6 @@
             <button type="submit" class="btn btn-primary admin-submit" data-import-save>@L["Admin.BearHunt.SaveImport"]</button>
         </form>
     }
+    </section>
 </div>
 </div>

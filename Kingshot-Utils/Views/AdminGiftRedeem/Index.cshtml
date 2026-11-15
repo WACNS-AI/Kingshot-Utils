@@ -16,13 +16,7 @@
 }
 
 <div class="admin">
-<div class="admin-head">
-    <h1 class="page-title">@L["Admin.Title"]</h1>
-    <form method="post" action="/admin/logout">
-        @Html.AntiForgeryToken()
-        <button type="submit" class="btn btn-outline-primary">@L["Admin.SignOut"]</button>
-    </form>
-</div>
+<partial name="_AdminNav" model="@("giftredeem")" />
 
 @if (Model.Done is { } done)
 {
@@ -31,8 +25,6 @@
         <p class="notice-text">@string.Format(CultureInfo.CurrentCulture, L[$"Admin.GiftRedeem.Done.{done}"].Value, Model.DoneDetail ?? "—")</p>
     </div>
 }
-
-<partial name="_AdminNav" model="@("giftredeem")" />
 
 <div class="admin-panes">
     @if (Model.Errors.Count > 0)
@@ -89,7 +81,10 @@
     </div>
 
     @* ------------------------------------------------------------ progress *@
-    <h2 class="admin-group-title">@L["Admin.GiftRedeem.Progress"]</h2>
+    <section class="admin-card">
+    <div class="admin-card-head">
+        <h2 class="admin-card-title">@L["Admin.GiftRedeem.Progress"]</h2>
+    </div>
     @if (Model.Progress.Count == 0)
     {
         <p class="meta">@L["Admin.GiftCodes.ActiveEmpty"]</p>
@@ -130,8 +125,13 @@
     }
 
     @* ------------------------------------------------------------ rosters *@
-    <h2 class="admin-group-title">@L["Admin.GiftRedeem.Rosters"]</h2>
-    <p class="meta admin-keys-help">@L["Admin.GiftRedeem.RostersHelp"]</p>
+    </section>
+
+    <section class="admin-card">
+    <div class="admin-card-head">
+        <h2 class="admin-card-title">@L["Admin.GiftRedeem.Rosters"]</h2>
+    </div>
+    <p class="meta admin-card-lede">@L["Admin.GiftRedeem.RostersHelp"]</p>
     <form method="post" action="/admin/gift-redeem/roster" class="admin-form" data-redeem-roster>
         @Html.AntiForgeryToken()
         <div class="giftcode-admin-grid">
@@ -181,7 +181,12 @@
     }
 
     @* ------------------------------------------------------------ players *@
-    <h2 class="admin-group-title">@L["Admin.GiftRedeem.Registered"]</h2>
+    </section>
+
+    <section class="admin-card">
+    <div class="admin-card-head">
+        <h2 class="admin-card-title">@L["Admin.GiftRedeem.Registered"]</h2>
+    </div>
     <p class="meta">@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.RegisteredHelp"].Value, Num(AdminGiftRedeemController.PlayersShown))</p>
     @if (Model.Recent.Count == 0)
     {
@@ -237,7 +242,12 @@
     }
 
     @* ------------------------------------------------------------ settings *@
-    <h2 class="admin-group-title" id="settings">@L["Admin.GiftCodes.Settings"]</h2>
+    </section>
+
+    <section class="admin-card">
+    <div class="admin-card-head">
+        <h2 class="admin-card-title" id="settings">@L["Admin.GiftCodes.Settings"]</h2>
+    </div>
     <form method="post" action="/admin/gift-redeem/settings" class="admin-form" data-redeem-settings>
         @Html.AntiForgeryToken()
         <div class="form-check">
@@ -282,7 +292,9 @@
         <input class="form-control@(Bad("Tags") ? " is-invalid" : "")" id="gr-tags" name="allianceTags" type="text" dir="ltr" value="@f.AllianceTags" />
         <p class="meta">@L["Admin.GiftRedeem.Set.TagsHelp"]</p>
 
-        <h3 class="admin-group-title">@L["Admin.GiftRedeem.Recaptcha"]</h3>
+        <details class="admin-fold" open="@(Model.Errors.Count > 0)">
+            <partial name="_AdminFold" model='(L["Admin.GiftRedeem.Recaptcha"].Value, (string?)null)' />
+            <div class="admin-fold-body">
         <div class="form-check">
             <input class="form-check-input" id="gr-rc" name="recaptchaEnabled" type="checkbox" value="true" checked="@f.RecaptchaEnabled" />
             <label class="form-check-label" for="gr-rc">@L["Admin.GiftRedeem.Set.RecaptchaEnabled"]</label>
@@ -309,14 +321,21 @@
             </div>
         </div>
 
-        <h3 class="admin-group-title">@L["Admin.GiftRedeem.Advanced"]</h3>
+            </div>
+        </details>
+        <details class="admin-fold" open="@(Model.Errors.Count > 0)">
+            <partial name="_AdminFold" model='(L["Admin.GiftRedeem.Advanced"].Value, (string?)null)' />
+            <div class="admin-fold-body">
         <p class="meta">@L["Admin.GiftRedeem.AdvancedHelp"]</p>
         <label class="form-label" for="gr-endpoint">@L["Admin.GiftRedeem.Set.Endpoint"]</label>
         <input class="form-control@(Bad("Endpoint") ? " is-invalid" : "")" id="gr-endpoint" name="endpoint" type="url" dir="ltr" required value="@f.Endpoint" />
         <label class="form-label" for="gr-signing">@L["Admin.GiftRedeem.Set.SigningKey"]</label>
         <input class="form-control@(Bad("SigningKey") ? " is-invalid" : "")" id="gr-signing" name="signingKey" type="text" dir="ltr" autocomplete="off" required value="@f.SigningKey" />
+            </div>
+        </details>
 
         <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Settings.Save"]</button>
     </form>
+    </section>
 </div>
 </div>

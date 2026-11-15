@@ -1,0 +1,13 @@
+@* The summary row of a foldable owner settings group: its name, a one-line hint of what it holds, and a chevron.
+   Model: (title, hint or null). Use inside <details class="admin-fold">. *@
+@model (string Title, string? Hint)
+<summary>
+    <span class="admin-fold-text">
+        <span class="admin-fold-title">@Model.Title</span>
+        @if (!string.IsNullOrWhiteSpace(Model.Hint))
+        {
+            <span class="admin-fold-hint" dir="auto">@Model.Hint</span>
+        }
+    </span>
+    <svg class="summary-chevron" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" /></svg>
+</summary>

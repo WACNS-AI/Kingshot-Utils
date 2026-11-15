@@ -38,13 +38,7 @@
 }
 
 <div class="admin">
-<div class="admin-head">
-    <h1 class="page-title">@L["Admin.Title"]</h1>
-    <form method="post" action="/admin/logout">
-        @Html.AntiForgeryToken()
-        <button type="submit" class="btn btn-outline-primary">@L["Admin.SignOut"]</button>
-    </form>
-</div>
+<partial name="_AdminNav" model="@("usage")" />
 
 @if (Model.Done is not null)
 {
@@ -53,8 +47,6 @@
         <p class="notice-text">@L["Admin.Done.saved"]</p>
     </div>
 }
-
-<partial name="_AdminNav" model="@("usage")" />
 
 <div class="admin-panes">
     @if (Model.Errors.Count > 0)
@@ -65,8 +57,11 @@
         </div>
     }
 
-    <h2 class="admin-group-title">@L["Admin.Usage.Heading"]</h2>
-    <p class="meta admin-keys-help">@L["Admin.Usage.Help"]</p>
+    <section class="admin-card">
+    <div class="admin-card-head">
+        <h2 class="admin-card-title">@L["Admin.Usage.Heading"]</h2>
+    </div>
+    <p class="meta admin-card-lede">@L["Admin.Usage.Help"]</p>
 
     <ul class="stat-row" aria-label="@L["Admin.Usage.Today"]">
         @if (Model.Live?.Daily is { } daily)
@@ -160,18 +155,29 @@
     </div>
     <p class="meta">@L["Admin.Usage.ChargedHelp"]</p>
 
-    <h2 class="admin-group-title">@L["Admin.Usage.Settings"]</h2>
+    </section>
+
+    <section class="admin-card">
+    <div class="admin-card-head">
+        <h2 class="admin-card-title">@L["Admin.Usage.Settings"]</h2>
+    </div>
     <form method="post" action="/admin/usage/settings" class="admin-form crawler-settings" data-quota-settings>
         @Html.AntiForgeryToken()
 
-        <h3 class="admin-group-title">@L["Admin.Usage.Group.Budget"]</h3>
+        <details class="admin-fold" open="@(Model.Errors.Count > 0)">
+            <partial name="_AdminFold" model='(L["Admin.Usage.Group.Budget"].Value, (string?)null)' />
+            <div class="admin-fold-body">
         <div class="crawler-grid">
             @Number(nameof(QuotaForm.InteractiveDailyReserve), "Admin.Usage.Set.Reserve")
             @Number(nameof(QuotaForm.BackgroundMaxCallsPerDay), "Admin.Usage.Set.BackgroundPerDay")
         </div>
         <p class="meta">@L["Admin.Usage.Set.BudgetHelp"]</p>
 
-        <h3 class="admin-group-title">@L["Admin.Usage.Group.OnView"]</h3>
+            </div>
+        </details>
+        <details class="admin-fold" open="@(Model.Errors.Count > 0)">
+            <partial name="_AdminFold" model='(L["Admin.Usage.Group.OnView"].Value, (string?)null)' />
+            <div class="admin-fold-body">
         <div class="form-check">
             <input class="form-check-input" id="q-onview" name="RefreshOnView" type="checkbox" value="true" checked="@f.RefreshOnView" />
             <label class="form-check-label" for="q-onview">@L["Admin.Usage.Set.OnView"]</label>
@@ -186,14 +192,22 @@
         </div>
         <p class="meta">@L["Admin.Usage.Set.OnViewHelp"]</p>
 
-        <h3 class="admin-group-title">@L["Admin.Usage.Group.Freshness"]</h3>
+            </div>
+        </details>
+        <details class="admin-fold" open="@(Model.Errors.Count > 0)">
+            <partial name="_AdminFold" model='(L["Admin.Usage.Group.Freshness"].Value, (string?)null)' />
+            <div class="admin-fold-body">
         <div class="crawler-grid">
             @Number(nameof(QuotaForm.BackgroundMaxAgeMinutes), "Admin.Usage.Set.BackgroundMaxAge")
             @Number(nameof(QuotaForm.RefreshButtonMaxAgeSeconds), "Admin.Usage.Set.ButtonMaxAge")
         </div>
         <p class="meta">@L["Admin.Usage.Set.FreshnessHelp"]</p>
 
-        <h3 class="admin-group-title">@L["Admin.Usage.Group.Home"]</h3>
+            </div>
+        </details>
+        <details class="admin-fold" open="@(Model.Errors.Count > 0)">
+            <partial name="_AdminFold" model='(L["Admin.Usage.Group.Home"].Value, (string?)null)' />
+            <div class="admin-fold-body">
         <div class="crawler-grid">
             @Number(nameof(QuotaForm.HomeScoresRefreshMinutes), "Admin.Usage.Set.ScoresDuring")
             @Number(nameof(QuotaForm.HomeScoresIdleMinutes), "Admin.Usage.Set.ScoresIdle")
@@ -201,7 +215,11 @@
             @Number(nameof(QuotaForm.HomeDataRefreshMinutes), "Admin.Usage.Set.HomeData")
         </div>
 
-        <h3 class="admin-group-title">@L["Admin.Usage.Group.Bots"]</h3>
+            </div>
+        </details>
+        <details class="admin-fold" open="@(Model.Errors.Count > 0)">
+            <partial name="_AdminFold" model='(L["Admin.Usage.Group.Bots"].Value, (string?)null)' />
+            <div class="admin-fold-body">
         <div class="form-check">
             <input class="form-check-input" id="q-botslive" name="BotsMayFetchLive" type="checkbox" value="true" checked="@f.BotsMayFetchLive" />
             <label class="form-check-label" for="q-botslive">@L["Admin.Usage.Set.BotsLive"]</label>
@@ -211,12 +229,19 @@
             <label class="form-check-label" for="q-botsrefresh">@L["Admin.Usage.Set.BotsRefresh"]</label>
         </div>
 
-        <h3 class="admin-group-title">@L["Admin.Log.Retention"]</h3>
+            </div>
+        </details>
+        <details class="admin-fold" open="@(Model.Errors.Count > 0)">
+            <partial name="_AdminFold" model='(L["Admin.Log.Retention"].Value, (string?)null)' />
+            <div class="admin-fold-body">
         <div class="crawler-grid">
             @Number(nameof(QuotaForm.ApiCallLogRetentionDays), "Admin.Log.RetentionDays", "Admin.Log.RetentionHelp")
         </div>
+            </div>
+        </details>
 
         <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Settings.Save"]</button>
     </form>
+    </section>
 </div>
 </div>
