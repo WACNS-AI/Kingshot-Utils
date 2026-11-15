@@ -127,7 +127,11 @@ public class PlayersPagesTests
         Assert.Contains("href=\"/alliances/1241/ULU\"", html);
         Assert.Contains("Long Fei", html);
         Assert.Contains("Immortal&#x27;s Flask", html);
-        Assert.Contains("https://api.mightpulse.com/assets/icons/hero_headpic_50024.png", html);
+        Assert.Contains(
+            Kingshot_Utils.Images.ImageStore.PathPrefix + Kingshot_Utils.Images.ImageStore.Hash("https://api.mightpulse.com/assets/icons/hero_headpic_50024.png"),
+            html
+        );
+        Assert.DoesNotContain("api.mightpulse.com", html);
         Assert.Contains("data-stat=\"vip\"", html);
         Assert.Matches("data-stat=\"vip\"[^>]*>\\s*<dt[^>]*>[^<]*</dt>\\s*<dd[^>]*>\\s*<span class=\"na\">Not available</span>", html);
         Assert.Contains("Hidden by the player", html);

@@ -19,6 +19,7 @@ public class MigrationRunnerTests
             {
                 "bear_hunt_entries",
                 "bear_hunts",
+                "images",
                 "watchlist",
                 "kingdom_snapshots",
                 "alliance_roster_complete",
@@ -100,6 +101,7 @@ public class MigrationRunnerTests
                 "0024_event_signups",
                 "0025_history",
                 "0026_bear_hunt",
+                "0027_images",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );

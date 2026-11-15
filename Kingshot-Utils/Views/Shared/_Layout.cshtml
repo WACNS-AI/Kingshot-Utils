@@ -64,7 +64,8 @@
     <meta property="og:url" content="@pageUrl"/>
     @if (ViewData[PreviewKeys.Image] is string previewImage)
     {
-        <meta property="og:image" content="@previewImage"/>
+        @* Our own /img/ links are made absolute: link previews need a full URL. *@
+        <meta property="og:image" content="@(previewImage.StartsWith('/') ? $"{Context.Request.Scheme}://{Context.Request.Host}{Context.Request.PathBase}{previewImage}" : previewImage)"/>
     }
     <meta name="twitter:card" content="summary"/>
     <title>@(ViewData["Title"] is { } title ? $"{title} · {site.SiteName}" : site.SiteName)</title>

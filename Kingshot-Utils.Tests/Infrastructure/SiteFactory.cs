@@ -98,6 +98,7 @@ public sealed class SiteFactory : WebApplicationFactory<Program>
             services
                 .AddHttpClient(Kingshot_Utils.Security.RecaptchaValidator.ClientName)
                 .ConfigurePrimaryHttpMessageHandler(() => new OfflineHttpHandler());
+            services.AddHttpClient(Kingshot_Utils.Images.ImageStore.ClientName).ConfigurePrimaryHttpMessageHandler(() => new OfflineHttpHandler());
             _configureTestServices?.Invoke(services);
         });
     }

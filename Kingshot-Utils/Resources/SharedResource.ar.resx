@@ -734,6 +734,19 @@
   <data name="Admin.Data.Done.deleted-all" xml:space="preserve"><value>حُذفت كل النسخ المخزّنة ومُسحت الذاكرة.</value></data>
   <data name="Admin.Data.Done.home" xml:space="preserve"><value>انتهى تحديث الرئيسية.</value></data>
   <data name="Admin.Data.Done.nohome" xml:space="preserve"><value>لا توجد مملكة رئيسية، فلم يُحدَّث شيء.</value></data>
+  <data name="Admin.Images.Title" xml:space="preserve"><value>الصور</value></data>
+  <data name="Admin.Images.Help" xml:space="preserve"><value>تُحفظ صور اللاعبين وأعلام التحالفات ورايات الممالك وأيقونات الأبطال في قاعدة بيانات هذا الموقع وتُعرض من روابطه. لا تُحمّلها متصفحات الزوار من أي مكان آخر.</value></data>
+  <data name="Admin.Images.Stats" xml:space="preserve"><value>{0} من {1} صورة محفوظة، {2} كيلوبايت.</value></data>
+  <data name="Admin.Images.Hosts" xml:space="preserve"><value>اجلب الصور من هذه المواقع فقط (موقع في كل سطر)</value></data>
+  <data name="Admin.Images.HostsHelp" xml:space="preserve"><value>يشمل الموقع نطاقاته الفرعية. لا تُعرض الصور من أي موقع آخر.</value></data>
+  <data name="Admin.Images.MaxKb" xml:space="preserve"><value>أكبر حجم للصورة (كيلوبايت)</value></data>
+  <data name="Admin.Images.RefreshDays" xml:space="preserve"><value>أعد جلب الصورة بعد (أيام)</value></data>
+  <data name="Admin.Images.RefreshDaysHelp" xml:space="preserve"><value>0 يحفظ النسخة الأولى للأبد.</value></data>
+  <data name="Admin.Images.Save" xml:space="preserve"><value>حفظ إعدادات الصور</value></data>
+  <data name="Admin.Images.Clear" xml:space="preserve"><value>أعد جلب كل الصور</value></data>
+  <data name="Admin.Images.Error" xml:space="preserve"><value>تحقق من إعدادات الصور: أسماء مواقع صحيحة، الحجم من 1 إلى 16384 كيلوبايت، الأيام من 0 إلى 3650.</value></data>
+  <data name="Admin.Data.Done.images-saved" xml:space="preserve"><value>حُفظت إعدادات الصور.</value></data>
+  <data name="Admin.Data.Done.images-cleared" xml:space="preserve"><value>مُسحت الصور المحفوظة. تُجلب كل صورة من جديد عند عرضها.</value></data>
   <data name="Admin.Data.Error.confirm" xml:space="preserve"><value>لم يُحذف شيء. اكتب DELETE تماماً للتأكيد.</value></data>
   <data name="Admin.Data.Outcome.ok" xml:space="preserve"><value>تم التحديث</value></data>
   <data name="Admin.Data.Outcome.pending" xml:space="preserve"><value>قيد التجهيز</value></data>

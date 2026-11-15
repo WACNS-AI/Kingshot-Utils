@@ -149,6 +149,37 @@
         }
     }
 
+    <section class="admin-group" aria-labelledby="images-title" data-admin-images>
+        <h2 class="admin-group-title" id="images-title">@L["Admin.Images.Title"]</h2>
+        <p class="meta admin-keys-help">@L["Admin.Images.Help"]</p>
+        <p class="meta" data-images-stats>@string.Format(
+            CultureInfo.CurrentCulture,
+            L["Admin.Images.Stats"].Value,
+            Model.Images.Stored.ToString("N0", CultureInfo.CurrentCulture),
+            Model.Images.Links.ToString("N0", CultureInfo.CurrentCulture),
+            ((Model.Images.Bytes + 512) / 1024).ToString("N0", CultureInfo.CurrentCulture))</p>
+        @if (Model.Error == "images")
+        {
+            <p class="notice notice--error" role="alert"><span class="notice-text">@L["Admin.Images.Error"]</span></p>
+        }
+        <form method="post" action="/admin/data/images" class="admin-form" novalidate>
+            @Html.AntiForgeryToken()
+            <label class="form-label" for="img-hosts">@L["Admin.Images.Hosts"]</label>
+            <textarea class="form-control" id="img-hosts" name="hosts" rows="3" dir="ltr" spellcheck="false" aria-describedby="img-hosts-help">@Model.ImageHosts</textarea>
+            <p class="meta" id="img-hosts-help">@L["Admin.Images.HostsHelp"]</p>
+            <label class="form-label" for="img-max">@L["Admin.Images.MaxKb"]</label>
+            <input class="form-control" id="img-max" name="maxKilobytes" type="number" min="1" max="16384" required value="@Model.ImageMaxKilobytes" />
+            <label class="form-label" for="img-days">@L["Admin.Images.RefreshDays"]</label>
+            <input class="form-control" id="img-days" name="refreshDays" type="number" min="0" max="3650" required value="@Model.ImageRefreshDays" aria-describedby="img-days-help" />
+            <p class="meta" id="img-days-help">@L["Admin.Images.RefreshDaysHelp"]</p>
+            <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Images.Save"]</button>
+        </form>
+        <form method="post" action="/admin/data/images-clear" class="admin-form">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-outline-primary">@L["Admin.Images.Clear"]</button>
+        </form>
+    </section>
+
     <form method="post" action="/admin/data/delete-all" class="admin-form admin-keys-add" novalidate>
         @Html.AntiForgeryToken()
         <fieldset class="admin-group">

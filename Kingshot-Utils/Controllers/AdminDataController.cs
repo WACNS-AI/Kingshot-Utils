@@ -16,13 +16,26 @@ public sealed class AdminDataController(
     RefreshService refresh,
     MightPulseCache cache,
     ISiteSettingsService settings,
-    IMySqlDb db
+    IMySqlDb db,
+    Kingshot_Utils.Images.ImageStore images
 ) : Controller
 {
     public const int ResultLimit = 100;
     public const string DeleteAllWord = "DELETE";
 
-    private static readonly string[] DoneCodes = ["refreshed", "pending", "notfound", "failed", "deleted", "deleted-all", "home", "nohome"];
+    private static readonly string[] DoneCodes =
+    [
+        "refreshed",
+        "pending",
+        "notfound",
+        "failed",
+        "deleted",
+        "deleted-all",
+        "home",
+        "nohome",
+        "images-saved",
+        "images-cleared",
+    ];
     private static readonly string[] OutcomeCodes = ["ok", "pending", "notfound", "failed", "nokey", "blocked"];
 
     [HttpGet("")]
@@ -63,10 +76,14 @@ public sealed class AdminDataController(
                 copies,
                 q,
                 DoneCodes.FirstOrDefault(c => string.Equals(c, done, StringComparison.Ordinal)),
-                string.Equals(error, "confirm", StringComparison.Ordinal) ? "confirm" : null,
+                error is "confirm" or "images" ? error : null,
                 home,
                 s.HomeKingdomId is not null,
-                users
+                users,
+                await images.StatsAsync(ct),
+                string.Join("\n", s.ImageSourceHosts),
+                s.ImageMaxKilobytes,
+                s.ImageRefreshDays
             )
         );
     }
@@ -118,6 +135,44 @@ public sealed class AdminDataController(
         return Redirect("/admin/data?done=deleted-all");
     }
 
+    [HttpPost("images")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SaveImages(
+        [FromForm] string? hosts,
+        [FromForm] int? maxKilobytes,
+        [FromForm] int? refreshDays,
+        CancellationToken ct
+    )
+    {
+        var list = (hosts ?? "")
+            .Split(['\n', '\r', ',', ' '], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(h => h.ToLowerInvariant())
+            .Distinct()
+            .ToList();
+        var hostsOk = list.Count <= 50 && list.All(h => h.Length <= 253 && Uri.CheckHostName(h) == UriHostNameType.Dns);
+        if (!hostsOk || maxKilobytes is not (>= 1 and <= 16384) || refreshDays is not (>= 0 and <= 3650))
+            return Redirect("/admin/data?error=images");
+        var s = await settings.GetAsync(ct);
+        await settings.SaveAsync(
+            s with
+            {
+                ImageSourceHosts = list,
+                ImageMaxKilobytes = maxKilobytes.Value,
+                ImageRefreshDays = refreshDays.Value,
+            },
+            ct
+        );
+        return Redirect("/admin/data?done=images-saved");
+    }
+
+    [HttpPost("images-clear")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ClearImages(CancellationToken ct)
+    {
+        await images.ClearAsync(ct);
+        return Redirect("/admin/data?done=images-cleared");
+    }
+
     [HttpPost("refresh-home")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> RefreshHome(CancellationToken ct)
@@ -146,5 +201,9 @@ public sealed record AdminDataPageModel(
     string? Error,
     IReadOnlyList<(string Key, string Outcome)> HomeResults,
     bool HasHome,
-    IReadOnlyDictionary<long, string> Users
+    IReadOnlyDictionary<long, string> Users,
+    Kingshot_Utils.Images.ImageStats Images,
+    string ImageHosts,
+    int ImageMaxKilobytes,
+    int ImageRefreshDays
 );
