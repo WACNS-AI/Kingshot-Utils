@@ -1373,4 +1373,8 @@
   <data name="Admin.GiftRedeem.Error.Recaptcha" xml:space="preserve"><value>reCAPTCHA keys can be at most 100 characters.</value></data>
   <data name="Admin.GiftRedeem.Error.RecaptchaKeys" xml:space="preserve"><value>reCAPTCHA needs both the site key and the secret key.</value></data>
   <data name="Admin.GiftRedeem.Error.Score" xml:space="preserve"><value>The lowest score is between 0 and 1.</value></data>
+  <data name="Feature.events.signups.Name" xml:space="preserve"><value>Event sign-ups</value></data>
+  <data name="Feature.events.signups.Description" xml:space="preserve"><value>Signing up for the alliance's events from a shared link, and published lineups.</value></data>
+  <data name="Feature.events.calendar.Name" xml:space="preserve"><value>Game calendar</value></data>
+  <data name="Feature.events.calendar.Description" xml:space="preserve"><value>The daily reset countdown and the upcoming events on Home and the Events page.</value></data>
 </root>

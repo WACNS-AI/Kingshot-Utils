@@ -1373,4 +1373,8 @@
   <data name="Admin.GiftRedeem.Error.Recaptcha" xml:space="preserve"><value>يمكن أن يصل مفتاح reCAPTCHA إلى 100 حرف كحد أقصى.</value></data>
   <data name="Admin.GiftRedeem.Error.RecaptchaKeys" xml:space="preserve"><value>يحتاج reCAPTCHA إلى مفتاح الموقع والمفتاح السري معًا.</value></data>
   <data name="Admin.GiftRedeem.Error.Score" xml:space="preserve"><value>أدنى نتيجة بين 0 و1.</value></data>
+  <data name="Feature.events.signups.Name" xml:space="preserve"><value>التسجيل في الفعاليات</value></data>
+  <data name="Feature.events.signups.Description" xml:space="preserve"><value>التسجيل في فعاليات التحالف من رابط مشترك، والتشكيلات المنشورة.</value></data>
+  <data name="Feature.events.calendar.Name" xml:space="preserve"><value>تقويم اللعبة</value></data>
+  <data name="Feature.events.calendar.Description" xml:space="preserve"><value>العدّ التنازلي لإعادة الضبط اليومية والفعاليات القادمة في الرئيسية وصفحة الفعاليات.</value></data>
 </root>

@@ -226,6 +226,35 @@ public sealed record SiteSettings
 
     /// <summary>The lowest score accepted when Google returns one (reCAPTCHA v3); v2 answers carry no score.</summary>
     public double RecaptchaMinScore { get; init; } = 0.5;
+
+    // ---------------------------------------------------------------- event sign-ups (Admin → Events) --
+
+    /// <summary>Who may sign up for events. Checked against the player's alliance; fail-open when MightPulse is down.</summary>
+    public GiftRedeemAudience EventSignupWhoMay { get; init; } = GiftRedeemAudience.HomeAlliance;
+
+    /// <summary>Alliance tags in the home kingdom counted as home alliances for sign-ups, besides <see cref="HomeAllianceTag"/>.</summary>
+    public IReadOnlyList<string> EventAllianceTags { get; init; } = [];
+
+    /// <summary>A repeat rule creates each event this many hours before it starts.</summary>
+    public int EventCreateAheadHours { get; init; } = 72;
+
+    /// <summary>"Starts soon" is raised this many minutes before an event starts.</summary>
+    public int EventReminderMinutes { get; init; } = 30;
+
+    /// <summary>How many days ahead the game calendar shows.</summary>
+    public int EventCalendarDays { get; init; } = 7;
+
+    /// <summary>The game's daily reset, "HH:mm" in UTC.</summary>
+    public string GameDailyResetUtc { get; init; } = "00:00";
+
+    /// <summary>Ask for reCAPTCHA on the public sign-up form (only when reCAPTCHA is on and has keys).</summary>
+    public bool EventSignupRecaptcha { get; init; } = true;
+
+    /// <summary>Owner text above the open events; null shows the built-in localized line.</summary>
+    public string? EventSignupsIntro { get; init; } = null;
+
+    /// <summary>Reliability shows next to a member once this many of their sign-ups have attendance marked.</summary>
+    public int EventReliabilityMinEvents { get; init; } = 3;
 }
 
 [JsonConverter(typeof(JsonStringEnumConverter<CrawlerScope>))] // stored by name, so reordering never changes a saved choice
