@@ -52,6 +52,8 @@
                         <strong class="admin-key-label" dir="auto">@k.Label</strong>
                         <code dir="ltr" class="admin-key-mask">kss_••••@k.Last4</code>
                         <span class="admin-state @(k.Invalid || k.Undecryptable ? "admin-state--bad" : k.Enabled ? "admin-state--ok" : "")">@L[$"Admin.Keys.State.{state}"]</span>
+                        @{ var tier = k.Mighty switch { true => "mighty", false => "free", null => "unknown" }; }
+                        <span class="admin-state@(k.Mighty == true ? " admin-state--ok" : "")" data-key-tier="@tier">@L[$"Admin.Keys.Tier.{tier}"]</span>
                     </div>
                     @if (k.Undecryptable && !k.Invalid)
                     {
@@ -80,6 +82,13 @@
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="enabled" value="@(k.Enabled ? "false" : "true")" />
                                 <button type="submit" class="btn btn-outline-primary">@L[k.Enabled ? "Admin.Keys.Disable" : "Admin.Keys.Enable"]</button>
+                            </form>
+                        }
+                        @if (!k.Undecryptable)
+                        {
+                            <form method="post" action="/admin/keys/@k.Id/check">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-outline-primary">@L["Admin.Keys.CheckTier"]</button>
                             </form>
                         }
                         <form method="post" action="/admin/keys/@k.Id/delete">

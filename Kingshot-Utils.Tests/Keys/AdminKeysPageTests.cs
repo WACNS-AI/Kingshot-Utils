@@ -11,14 +11,15 @@ public class AdminKeysPageTests
 {
     private const string Secret = "kss_abcdef1234567890WXYZ";
 
-    private sealed class FakeTester(MightPulseStatus status) : IApiKeyTester
+    private sealed class FakeTester(MightPulseStatus status, bool? mighty = null) : IApiKeyTester
     {
         public List<string> Tested { get; } = [];
+        public bool? Mighty { get; set; } = mighty;
 
-        public Task<MightPulseStatus> TestAsync(string key, CancellationToken ct = default)
+        public Task<ApiKeyCheck> TestAsync(string key, CancellationToken ct = default)
         {
             Tested.Add(key);
-            return Task.FromResult(status);
+            return Task.FromResult(new ApiKeyCheck(status, status == MightPulseStatus.Ok ? Mighty : null));
         }
     }
 
@@ -83,6 +84,49 @@ public class AdminKeysPageTests
         Assert.Contains("••••WXYZ", html);
         Assert.DoesNotContain(Secret, html);
         Assert.DoesNotContain("abcdef1234567890", html);
+    }
+
+    [Fact]
+    public async Task Keys_show_their_plan_from_usage_and_can_be_checked_again()
+    {
+        var tester = new FakeTester(MightPulseStatus.Ok, mighty: true);
+        using var f = Factory(tester);
+        var store = f.Services.GetRequiredService<ApiKeyStore>();
+        var owner = await AdminSession.SignedInAsync(f);
+
+        // Added: the plan comes with the test call.
+        await owner.PostFormAsync("/admin/keys", "/admin/keys/add", AddForm(label: "paid"));
+        var paid = (await store.ListAsync()).Single();
+        Assert.True(paid.Mighty);
+        Assert.Contains("data-key-tier=\"mighty\"", await (await owner.GetAsync("/admin/keys")).Content.ReadAsStringAsync());
+
+        // A key stored before plans were recorded is checked once when the page opens.
+        tester.Mighty = false;
+        var old = await store.AddAsync("old", "kss_zzzzzzzzzzzzzzzz9999");
+        var html = await (await owner.GetAsync("/admin/keys")).Content.ReadAsStringAsync();
+        Assert.Matches($"data-key-id=\"{old}\"[\\s\\S]*?data-key-tier=\"free\"", html);
+        Assert.DoesNotContain("kss_zzzzzzzzzzzzzzzz9999", html);
+
+        // "Check plan" asks again.
+        tester.Mighty = true;
+        var res = await owner.PostFormAsync("/admin/keys", $"/admin/keys/{old}/check", []);
+        Assert.Equal("/admin/keys?done=checked", res.Headers.Location!.OriginalString);
+        Assert.True((await store.ListAsync()).Single(k => k.Id == old).Mighty);
+    }
+
+    [Fact]
+    public async Task A_mighty_required_refusal_records_the_key_as_free()
+    {
+        var store = new FakeApiKeyStore().Add(1);
+        var pool = new ApiKeyPool(store, TimeProvider.System);
+        await pool.ReloadAsync();
+
+        pool.Report(pool.LeaseOf(1)!, MightPulseStatus.Forbidden, null, "kvk:1", "mighty_required");
+
+        for (var i = 0; i < 100 && store.Tiers.Count == 0; i++)
+            await Task.Delay(20);
+        Assert.Equal([(1, (bool?)false)], store.Tiers);
+        Assert.Empty(store.MarkedInvalid); // still a working key
     }
 
     [Fact]

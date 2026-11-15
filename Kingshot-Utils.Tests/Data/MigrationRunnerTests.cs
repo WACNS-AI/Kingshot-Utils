@@ -102,6 +102,7 @@ public class MigrationRunnerTests
                 "0025_history",
                 "0026_bear_hunt",
                 "0027_images",
+                "0028_api_key_tier",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );

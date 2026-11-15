@@ -170,7 +170,7 @@ public sealed class ApiKeyPool : IDisposable
     }
 
     /// <summary>Records the outcome of a call made with <paramref name="lease"/> for <paramref name="resourceKey"/>.</summary>
-    public void Report(ApiKeyLease lease, MightPulseStatus status, TimeSpan? retryAfter, string? resourceKey = null)
+    public void Report(ApiKeyLease lease, MightPulseStatus status, TimeSpan? retryAfter, string? resourceKey = null, string? errorCode = null)
     {
         switch (status)
         {
@@ -182,7 +182,12 @@ public sealed class ApiKeyPool : IDisposable
                 // The key works but may not use this endpoint (a free key on a Mighty-only one): skip it for this kind
                 // only. Only a 401 means the key itself is bad.
                 if (_entries.FirstOrDefault(e => e.Record.Id == lease.KeyId) is { } refused)
+                {
                     refused.RefusedKinds[resourceKey is null ? "" : KindOf(resourceKey)] = 0;
+                    // MightPulse says why: the key is on the free plan. Shown on the keys page.
+                    if (errorCode == "mighty_required" && refused.Record.Mighty != false)
+                        _ = RunQuietly(() => _store.SetTierAsync(lease.KeyId, false), "Recording a MightPulse key's plan failed");
+                }
                 break;
             case MightPulseStatus.Unauthorized:
                 Remove(lease.KeyId);

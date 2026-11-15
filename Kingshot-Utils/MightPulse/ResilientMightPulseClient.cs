@@ -309,7 +309,7 @@ public sealed class ResilientMightPulseClient(
                 throw;
             }
 
-            pool.Report(lease, result.Status, result.RetryAfter, key);
+            pool.Report(lease, result.Status, result.RetryAfter, key, result.ErrorCode);
             callLog?.Record(
                 new ApiCall(
                     time.GetUtcNow().UtcDateTime,

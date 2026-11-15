@@ -11,7 +11,9 @@ public sealed record ApiKeyRecord(
     bool Invalid,
     DateTime CreatedUtc,
     DateTime? LastUsedUtc,
-    bool Undecryptable = false
+    bool Undecryptable = false,
+    bool? Mighty = null,
+    DateTime? TierCheckedUtc = null
 );
 
 /// <summary>The part of the key store the key pool depends on (a seam so the pool can be tested without a database).</summary>
@@ -21,13 +23,17 @@ public interface IApiKeyStore
     Task<IReadOnlyList<(ApiKeyRecord Record, string Secret)>> ListUsableAsync(CancellationToken ct = default);
     Task MarkInvalidAsync(int id, CancellationToken ct = default);
     Task TouchAsync(int id, DateTime utc, CancellationToken ct = default);
+
+    /// <summary>Records whether the key is on the Mighty plan (null: unknown).</summary>
+    Task SetTierAsync(int id, bool? mighty, CancellationToken ct = default);
 }
 
 /// <summary>MightPulse API keys, stored encrypted. Secrets leave this class only through <see cref="ListUsableAsync"/>.</summary>
 public sealed class ApiKeyStore(IMySqlDb db, ISecretProtector protector, ILogger<ApiKeyStore> logger) : IApiKeyStore
 {
     private const string Columns =
-        "id AS Id, label AS Label, last4 AS Last4, enabled AS Enabled, invalid AS Invalid, created_utc AS CreatedUtc, last_used_utc AS LastUsedUtc";
+        "id AS Id, label AS Label, last4 AS Last4, enabled AS Enabled, invalid AS Invalid, created_utc AS CreatedUtc, last_used_utc AS LastUsedUtc, "
+        + "mighty AS Mighty, tier_checked_utc AS TierCheckedUtc";
 
     private class Row
     {
@@ -38,8 +44,10 @@ public sealed class ApiKeyStore(IMySqlDb db, ISecretProtector protector, ILogger
         public bool Invalid { get; set; }
         public DateTime CreatedUtc { get; set; }
         public DateTime? LastUsedUtc { get; set; }
+        public bool? Mighty { get; set; }
+        public DateTime? TierCheckedUtc { get; set; }
 
-        public ApiKeyRecord ToRecord() => new(Id, Label, Last4, Enabled, Invalid, CreatedUtc, LastUsedUtc);
+        public ApiKeyRecord ToRecord() => new(Id, Label, Last4, Enabled, Invalid, CreatedUtc, LastUsedUtc, false, Mighty, TierCheckedUtc);
     }
 
     private sealed class SecretRow : Row
@@ -87,6 +95,23 @@ public sealed class ApiKeyStore(IMySqlDb db, ISecretProtector protector, ILogger
         }
 
         return usable;
+    }
+
+    /// <summary>One key's secret, whatever its state, or null when it is missing or cannot be decrypted.</summary>
+    public async Task<string?> SecretOfAsync(int id, CancellationToken ct = default)
+    {
+        var enc = await db.QuerySingleOrDefaultAsync<string>("SELECT encrypted_key FROM api_keys WHERE id = @id", new { id }, ct: ct);
+        return enc is null ? null : protector.Unprotect(SecretPurposes.MightPulseKey, enc);
+    }
+
+    public async Task SetTierAsync(int id, bool? mighty, CancellationToken ct = default)
+    {
+        await db.ExecuteAsync(
+            "UPDATE api_keys SET mighty = @mighty, tier_checked_utc = UTC_TIMESTAMP(6) WHERE id = @id",
+            new { id, mighty },
+            ct
+        );
+        Changed?.Invoke();
     }
 
     public async Task<int> AddAsync(string label, string secret, CancellationToken ct = default)
