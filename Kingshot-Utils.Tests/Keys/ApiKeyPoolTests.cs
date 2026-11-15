@@ -40,6 +40,18 @@ public class ApiKeyPoolTests
     }
 
     [Fact]
+    public async Task Picks_key_with_the_largest_share_of_its_quota_left()
+    {
+        _store.Add(1).Add(2);
+        var pool = Pool();
+        await pool.ReloadAsync();
+        pool.LeaseOf(1)!.Governor.Observe(new RateLimitSnapshot(null, null, null, 10000, 6785, null)); // 68% left
+        pool.LeaseOf(2)!.Governor.Observe(new RateLimitSnapshot(null, null, null, 5000, 4999, null)); // ~100% left
+
+        Assert.Equal(2, (await Lease(pool)).KeyId); // more calls left on key 1, but a smaller share
+    }
+
+    [Fact]
     public async Task Same_resource_within_10_minutes_sticks_to_same_key()
     {
         _store.Add(1).Add(2);
