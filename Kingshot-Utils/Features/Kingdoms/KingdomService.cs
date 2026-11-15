@@ -7,13 +7,20 @@ using Microsoft.Extensions.Options;
 namespace Kingshot_Utils.Features.Kingdoms;
 
 /// <summary>Kingdom list, kingdom page and leaderboards, mapped from MightPulse. Activity fields are never read.</summary>
-public sealed class KingdomService(IMightPulseClient client, IOptions<MightPulseOptions> options)
+public sealed class KingdomService(
+    IMightPulseClient client,
+    IOptions<MightPulseOptions> options,
+    Kingshot_Utils.Images.ImageStore? images = null
+)
 {
     public const int PageSize = 24;
     public const int BoardLimit = 100;
     private const string ConcentrationBoard = "personal_power";
 
     private readonly Uri _assetOrigin = ApiAssetUrl.Origin(options.Value);
+
+    /// <summary>Our own /img/ link for a game image (stored in the database), never the source URL.</summary>
+    private string? Img(string? url) => images is null ? ApiAssetUrl.Resolve(url, _assetOrigin) : images.Local(ApiAssetUrl.Resolve(url, _assetOrigin));
 
     public async Task<PageResult<KingdomListVm>> ListAsync(int page, CancellationToken ct)
     {
@@ -30,7 +37,7 @@ public sealed class KingdomService(IMightPulseClient client, IOptions<MightPulse
                     .Select(k => new KingdomListItemVm(
                         (int)k.Kid!.Value,
                         k.Name,
-                        ApiAssetUrl.Resolve(k.BannerUrl, _assetOrigin),
+                        Img(k.BannerUrl),
                         k.Power,
                         k.PlayerCount,
                         k.AllianceCount,
@@ -71,7 +78,7 @@ public sealed class KingdomService(IMightPulseClient client, IOptions<MightPulse
             {
                 Kid = kid,
                 Name = k.Name,
-                BannerUrl = ApiAssetUrl.Resolve(k.BannerUrl, _assetOrigin),
+                BannerUrl = Img(k.BannerUrl),
                 Power = k.Power,
                 PowerRank = k.PowerRank,
                 ActivityRank = k.ActivityRank,
@@ -130,8 +137,8 @@ public sealed class KingdomService(IMightPulseClient client, IOptions<MightPulse
                     GovernorId = r.GovernorId?.ToString(CultureInfo.InvariantCulture),
                     LeaderName = r.LeaderName,
                     MemberCount = r.MemberCount,
-                    FlagUrl = ApiAssetUrl.Resolve(r.FlagUrl, _assetOrigin),
-                    AvatarUrl = ApiAssetUrl.Resolve(r.AvatarUrl, _assetOrigin),
+                    FlagUrl = Img(r.FlagUrl),
+                    AvatarUrl = Img(r.AvatarUrl),
                     Kid = (int)(r.Kid ?? kid),
                     ColourIndex = AllianceColour.Index(r.Aid, tag),
                 };

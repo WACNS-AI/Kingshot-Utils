@@ -204,6 +204,10 @@ builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.IRedeemPacer, King
 builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.GiftRedeemService>();
 builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.GiftCodePlayers>();
 builder.Services.AddSingleton<Kingshot_Utils.Security.RecaptchaValidator>();
+// Game images are stored in the database and served from /img/<hash>; browsers never load them from elsewhere.
+builder.Services.AddHttpClient(Kingshot_Utils.Images.ImageStore.ClientName);
+builder.Services.AddSingleton<Kingshot_Utils.Images.ImageStore>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Images.ImageStore>());
 builder.Services.AddScoped<
     Kingshot_Utils.DomainEvents.IDomainEventHandler<Kingshot_Utils.GiftCodes.GiftCodePublished>,
     Kingshot_Utils.GiftCodes.Redeem.QueueOnGiftCodePublished

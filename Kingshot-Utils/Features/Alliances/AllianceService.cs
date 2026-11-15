@@ -6,9 +6,16 @@ using Microsoft.Extensions.Options;
 namespace Kingshot_Utils.Features.Alliances;
 
 /// <summary>Alliance details, roster and comparison, mapped from MightPulse. Activity fields are never read.</summary>
-public sealed class AllianceService(IMightPulseClient client, IOptions<MightPulseOptions> options)
+public sealed class AllianceService(
+    IMightPulseClient client,
+    IOptions<MightPulseOptions> options,
+    Kingshot_Utils.Images.ImageStore? images = null
+)
 {
     private readonly Uri _assetOrigin = ApiAssetUrl.Origin(options.Value);
+
+    /// <summary>Our own /img/ link for a game image (stored in the database), never the source URL.</summary>
+    private string? Img(string? url) => images is null ? ApiAssetUrl.Resolve(url, _assetOrigin) : images.Local(ApiAssetUrl.Resolve(url, _assetOrigin));
 
     public async Task<PageResult<AllianceDetailsVm>> GetAsync(int kid, string tag, CancellationToken ct)
     {
@@ -58,7 +65,7 @@ public sealed class AllianceService(IMightPulseClient client, IOptions<MightPuls
                 m.Kills,
                 m.AllianceRank,
                 m.AllianceRankLabel,
-                ApiAssetUrl.Resolve(m.AvatarUrl, _assetOrigin)
+                Img(m.AvatarUrl)
             ))
             .ToList();
 
@@ -76,7 +83,7 @@ public sealed class AllianceService(IMightPulseClient client, IOptions<MightPuls
             MemberCount = info?.Count ?? dto.MemberCount ?? (roster.Count > 0 ? roster.Count : null),
             LeaderName = info?.LeaderName,
             LeaderGovernorId = info?.LeaderGovernorId?.ToString(CultureInfo.InvariantCulture),
-            FlagUrl = ApiAssetUrl.Resolve(info?.FlagUrl, _assetOrigin),
+            FlagUrl = Img(info?.FlagUrl),
             PowerRank = info?.PowerRank,
             ColourIndex = AllianceColour.Index(aid, requestedTag),
             Roster = roster,

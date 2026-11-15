@@ -28,7 +28,7 @@ public sealed record SiteSettings
     /// <summary>How often the scheduled job refreshes the home kingdom, alliance, KvK and events.</summary>
     public int HomeDataRefreshMinutes { get; init; } = 60;
 
-    /// <summary>How many days refresh_log rows are kept.</summary>
+    /// <summary>How many days refresh_log rows are kept. 0 keeps them forever.</summary>
     public int RefreshLogRetentionDays { get; init; } = 30;
 
     // ---------------------------------------------------------------- crawler (Admin → Crawler) --
@@ -50,6 +50,10 @@ public sealed record SiteSettings
     public int CrawlerMaxCallsPerDay { get; init; } = 5000;
     public int CrawlerMaxCallsPerMinute { get; init; } = 60;
     public int CrawlerTickSeconds { get; init; } = 30;
+
+    /// <summary>How many crawler calls run at once (1–16). Calls are spread over the keys; each key keeps its own
+    /// per-minute and daily limits, and the crawler stays within its own per-minute and daily caps.</summary>
+    public int CrawlerParallelism { get; init; } = 4;
 
     /// <summary>Kingdoms per page when the crawler reads the whole kingdom list ("every kingdom" scope). MightPulse
     /// refuses sizes it does not allow (422); 24 is the size the site's own kingdom pages use.</summary>
@@ -222,6 +226,18 @@ public sealed record SiteSettings
 
     /// <summary>Ask for reCAPTCHA on the public ID registration form. Off until the owner adds keys.</summary>
     public bool RecaptchaEnabled { get; init; } = false;
+
+    // ---------------------------------------------------------------- images (Admin → Stored data) --
+
+    /// <summary>Hosts game images may be fetched from (a host also covers its subdomains). Images are stored in the
+    /// database and served from our own /img/ links; anything from another host is not shown.</summary>
+    public IReadOnlyList<string> ImageSourceHosts { get; init; } = ["api.mightpulse.com", "got-global-avatar.akamaized.net"];
+
+    /// <summary>The largest image stored, in kilobytes.</summary>
+    public int ImageMaxKilobytes { get; init; } = 2048;
+
+    /// <summary>A stored image is fetched again when viewed after this many days. 0 keeps the first copy forever.</summary>
+    public int ImageRefreshDays { get; init; } = 30;
 
     /// <summary>Which kind of reCAPTCHA key the owner has: the v2 "I'm not a robot" checkbox or the invisible v3 score.
     /// Google ties each key to one kind, and the wrong widget shows "Invalid key type".</summary>

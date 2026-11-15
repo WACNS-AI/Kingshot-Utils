@@ -22,7 +22,8 @@ public sealed record ApiKeyHealth(
 
 /// <summary>
 /// Spreads MightPulse calls over the stored keys. Every key keeps its own <see cref="QuotaGovernor"/> and
-/// <see cref="CircuitBreaker"/>. A call goes to the selectable key with the most daily quota left, but the same
+/// <see cref="CircuitBreaker"/>. A call goes to the selectable key with the largest share of its daily quota left (so a
+/// 10,000-a-day key and a 5,000-a-day key wear down together instead of the big one being drained first), but the same
 /// resource sticks to the key that served it last for ten minutes so the upstream cache stays warm.
 /// Thread-safe singleton.
 /// </summary>
@@ -131,7 +132,11 @@ public sealed class ApiKeyPool : IDisposable
         if (priority == CallPriority.Background && CombinedRoom(candidates) <= interactiveDailyReserve)
             return null;
 
-        IEnumerable<Entry> ordered = candidates.OrderByDescending(RemainingDay).ThenBy(e => e.Record.Id);
+        IEnumerable<Entry> ordered = candidates
+            .OrderByDescending(ShareLeft)
+            .ThenByDescending(MinuteLeft)
+            .ThenByDescending(RemainingDay)
+            .ThenBy(e => e.Record.Id);
         if (
             _sticky.TryGetValue(resourceKey, out var s)
             && s.Until > now
@@ -222,6 +227,14 @@ public sealed class ApiKeyPool : IDisposable
             .ToList();
 
     private static int RemainingDay(Entry e) => e.Governor.Latest?.RemainingDay ?? int.MaxValue; // unknown counts as room
+
+    /// <summary>Share of the day's quota left, 0–1. A key not seen yet counts as full.</summary>
+    private static double ShareLeft(Entry e) =>
+        e.Governor.Latest is { RemainingDay: { } r, LimitDay: { } l } && l > 0 ? Math.Clamp((double)r / l, 0, 1) : 1;
+
+    /// <summary>Share of this minute's quota left, 0–1, so parallel calls spread over keys within a minute too.</summary>
+    private static double MinuteLeft(Entry e) =>
+        e.Governor.Latest is { RemainingMinute: { } r, LimitMinute: { } l } && l > 0 ? Math.Clamp((double)r / l, 0, 1) : 1;
 
     private static long CombinedRoom(List<Entry> candidates)
     {

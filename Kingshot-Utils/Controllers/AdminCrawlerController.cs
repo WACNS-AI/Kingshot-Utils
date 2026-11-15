@@ -22,6 +22,8 @@ public sealed class CrawlerForm
     public int? TickSeconds { get; set; }
     public int? AlliancesPerKingdom { get; set; }
     public int? KingdomPageSize { get; set; }
+    public int? Parallelism { get; set; }
+    public int? VisitorReserve { get; set; }
     public bool TopPlayers { get; set; }
     public bool PlayerDetails { get; set; }
     public bool RefreshStored { get; set; }
@@ -41,6 +43,8 @@ public sealed class CrawlerForm
             TickSeconds = s.CrawlerTickSeconds,
             AlliancesPerKingdom = s.CrawlerAlliancesPerKingdom,
             KingdomPageSize = s.CrawlerKingdomPageSize,
+            Parallelism = s.CrawlerParallelism,
+            VisitorReserve = s.InteractiveDailyReserve,
             TopPlayers = s.CrawlerTopPlayers,
             PlayerDetails = s.CrawlerPlayerDetails,
             RefreshStored = s.CrawlerRefreshStored,
@@ -134,6 +138,12 @@ public sealed class AdminCrawlerController(
             errors.Add("Alliances");
         if (form.KingdomPageSize is not (>= 1 and <= 100))
             errors.Add("PageSize");
+        if (form.Parallelism is not (>= 1 and <= CrawlerJob.MaxParallelism))
+            errors.Add("Parallelism");
+        // Left out of the form (an older page): keep the current reserve.
+        form.VisitorReserve ??= current.InteractiveDailyReserve;
+        if (form.VisitorReserve is not (>= 0 and <= 1_000_000))
+            errors.Add("Reserve");
         if (form.RetryMinutes is not (>= 1 and <= 1440))
             errors.Add("Retry");
         if (form.SearchMinChars is not (>= 1 and <= 20))
@@ -155,6 +165,8 @@ public sealed class AdminCrawlerController(
             CrawlerTickSeconds = form.TickSeconds!.Value,
             CrawlerAlliancesPerKingdom = form.AlliancesPerKingdom!.Value,
             CrawlerKingdomPageSize = form.KingdomPageSize!.Value,
+            CrawlerParallelism = form.Parallelism!.Value,
+            InteractiveDailyReserve = form.VisitorReserve!.Value,
             CrawlerTopPlayers = form.TopPlayers,
             CrawlerPlayerDetails = form.PlayerDetails,
             CrawlerRefreshStored = form.RefreshStored,
