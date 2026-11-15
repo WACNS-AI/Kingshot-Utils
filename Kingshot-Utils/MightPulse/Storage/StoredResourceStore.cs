@@ -22,9 +22,14 @@ public sealed record KindCount(string Kind, int Count);
 
 /// <summary>
 /// The stored copies of MightPulse data: the source of truth the pages are served from. Every saved copy also feeds the
-/// name-search index (when one is registered). A copy of a player on the removal list (when one is registered) is not saved.
+/// name-search index and the daily history (when they are registered). A copy of a player on the removal list (when one is registered) is not saved.
 /// </summary>
-public sealed class StoredResourceStore(IMySqlDb db, Search.SearchIndex? searchIndex = null, Privacy.PlayerRemovals? removals = null)
+public sealed class StoredResourceStore(
+    IMySqlDb db,
+    Search.SearchIndex? searchIndex = null,
+    Privacy.PlayerRemovals? removals = null,
+    History.SnapshotRecorder? snapshots = null
+)
 {
     private const string Columns =
         "resource_key AS ResourceKey, payload AS Payload, status AS Status, fetched_utc AS FetchedUtc, "
@@ -78,6 +83,8 @@ public sealed class StoredResourceStore(IMySqlDb db, Search.SearchIndex? searchI
         await SaveRowAsync(copy, ct);
         if (searchIndex is not null)
             await searchIndex.IndexAsync(copy, ct);
+        if (snapshots is not null)
+            await snapshots.RecordAsync(copy, ct);
     }
 
     /// <summary>True for a single-player key (<c>player:governor:{id}</c> or <c>player:uid:{id}</c>) whose player is on the list.</summary>
