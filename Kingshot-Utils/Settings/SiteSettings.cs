@@ -51,6 +51,10 @@ public sealed record SiteSettings
     public int CrawlerMaxCallsPerMinute { get; init; } = 60;
     public int CrawlerTickSeconds { get; init; } = 30;
 
+    /// <summary>Kingdoms per page when the crawler reads the whole kingdom list ("every kingdom" scope). MightPulse
+    /// refuses sizes it does not allow (422); 24 is the size the site's own kingdom pages use.</summary>
+    public int CrawlerKingdomPageSize { get; init; } = 24;
+
     /// <summary>How many alliances of each kingdom's alliance-power board are crawled (the board holds at most 100).</summary>
     public int CrawlerAlliancesPerKingdom { get; init; } = 100;
 
