@@ -1,0 +1,227 @@
+@using System.Globalization
+@using Kingshot_Utils.Controllers
+@using Kingshot_Utils.Events
+@using Kingshot_Utils.Features
+@model AdminEventVm
+@{
+    var inv = CultureInfo.InvariantCulture;
+    var culture = CultureInfo.CurrentUICulture;
+    var ev = Model.Event;
+    var t = Model.Type;
+    var id = ev.Id.ToString(inv);
+    var name = t.Name(culture);
+    ViewData["Title"] = name;
+    var maxHour = Math.Max(1, Model.Heatmap.Max());
+    string N(long n) => n.ToString("N0", NumberHtmlExtensions.DisplayFormat());
+}
+<div class="admin">
+<partial name="_AdminHead" model='("events", Model.Done is { } d ? $"Admin.Events.Done.{d}" : (string?)null)' />
+<div class="admin-panes">
+    @if (Model.Errors.Count > 0)
+    {
+        <div class="notice notice--error admin-flash" role="alert" data-admin-errors="@string.Join(' ', Model.Errors)">
+            <span class="notice-swatch" aria-hidden="true"></span>
+            <ul class="notice-text">
+                @foreach (var e in Model.Errors)
+                {
+                    <li>@L[$"Admin.Events.Error.{e}"]</li>
+                }
+            </ul>
+        </div>
+    }
+    <p class="meta admin-keys-help"><a href="/admin/events">@L["Admin.Events.Back"]</a></p>
+
+    <h2 class="admin-group-title" dir="auto">@name</h2>
+    <p>
+        @L["Events.Starts"] @Html.LocalTime(UtcTime.Iso(ev.StartsUtc)) <span class="meta">(@ev.StartsUtc.ToString("yyyy-MM-dd HH:mm", inv) UTC)</span>
+        <br/><span class="meta">@L["Signups.Deadline"] @Html.LocalTime(UtcTime.Iso(ev.DeadlineUtc))</span>
+        <br/><span class="meta" data-admin-event-state>@L[ev.Cancelled ? "Admin.Events.State.cancelled" : ev.Closed ? "Admin.Events.State.closed" : "Admin.Events.State.open"]</span>
+    </p>
+
+    <div class="giftcode-admin-actions">
+        <a class="btn btn-outline-primary btn-sm" href="/sign-ups/@ev.Code">@L["Admin.Events.OpenPublic"]</a>
+        <form method="post" action="/admin/events/@id/state/@(ev.Closed ? "reopen" : "close")">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-outline-primary btn-sm" data-event-close>@L[ev.Closed ? "Admin.Events.Reopen" : "Admin.Events.Close"]</button>
+        </form>
+        <form method="post" action="/admin/events/@id/state/@(ev.Cancelled ? "uncancel" : "cancel")">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-outline-danger btn-sm" data-event-cancel>@L[ev.Cancelled ? "Admin.Events.Uncancel" : "Admin.Events.Cancel"]</button>
+        </form>
+    </div>
+
+    @* ------------------------------------------------------------ share *@
+    <h3 class="admin-group-title">@L["Admin.Events.Share"]</h3>
+    <p class="meta"><a href="@Model.PageUrl" dir="ltr">@Model.PageUrl</a> <partial name="_CopyButton" model="@Model.PageUrl" /></p>
+    <p class="meta">@L["Admin.Events.NextLinkHelp"] <a href="/sign-ups/next/@t.Slug" dir="ltr">/sign-ups/next/@t.Slug</a></p>
+    <img class="signup-qr" src="/sign-ups/@ev.Code/qr.svg" width="180" height="180" alt="@L["Signups.QrAlt", name]" loading="lazy" />
+    <div class="giftcode-admin-actions">
+        <button type="button" class="btn btn-primary btn-sm" data-copy="@Model.ChatSummary" data-chat-summary>@L["Admin.Events.CopySummary"]</button>
+        <a class="btn btn-outline-primary btn-sm" href="/admin/events/@id/signups.csv" data-csv-link>@L["Admin.Events.Csv"]</a>
+    </div>
+
+    <form method="post" action="/admin/events/@id/note" class="admin-form">
+        @Html.AntiForgeryToken()
+        <label class="form-label" for="ev-note">@L["Admin.Events.Note"]</label>
+        <textarea class="form-control" id="ev-note" name="note" rows="2" dir="auto" maxlength="@EventStore.MaxNote">@ev.Note</textarea>
+        <button type="submit" class="btn btn-outline-primary btn-sm admin-submit">@L["Admin.Events.SaveNote"]</button>
+    </form>
+
+    @* ------------------------------------------------------------ sign-ups *@
+    <h3 class="admin-group-title" id="signups">@L["Admin.Events.SignupsTitle", N(Model.Signups.Count)]</h3>
+    <form method="post" action="/admin/events/@id/signups" class="admin-form admin-inline-form" data-signup-add>
+        @Html.AntiForgeryToken()
+        <label class="form-label" for="ev-add">@L["Admin.Events.AddPlayer"]</label>
+        <div class="id-form-row">
+            <input class="form-control" id="ev-add" name="governorId" type="text" inputmode="numeric" dir="ltr" maxlength="20" required />
+            <button type="submit" class="btn btn-primary">@L["Admin.Events.Add"]</button>
+        </div>
+    </form>
+    @if (Model.Signups.Count == 0)
+    {
+        <p class="meta" data-signups-empty>@L["Admin.Events.NoSignups"]</p>
+    }
+    else
+    {
+        <div class="table-responsive panel panel--flush">
+            <table class="data-table log-table" data-sortable>
+                <thead>
+                <tr>
+                    <th scope="col">@L["Admin.Events.Player"]</th>
+                    <th scope="col" data-sort="num"><button type="button">@L["Admin.Events.Power"]</button></th>
+                    @if (t.AskTroopType || t.AskTroopTier)
+                    {
+                        <th scope="col">@L["Signups.TroopType"]</th>
+                    }
+                    @if (t.AskTruegold)
+                    {
+                        <th scope="col" data-sort="num"><button type="button">@L["Signups.Truegold"]</button></th>
+                    }
+                    @if (t.AskAvailability)
+                    {
+                        <th scope="col">@L["Signups.Hours"]</th>
+                    }
+                    <th scope="col">@L["Admin.Events.Attendance"]</th>
+                    <th scope="col"><span class="visually-hidden">@L["Admin.Events.Actions"]</span></th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var s in Model.Signups)
+                {
+                    var sid = s.Id.ToString(inv);
+                    <tr data-admin-signup="@s.GovernorId">
+                        <td>
+                            <span dir="auto">@(s.Nickname ?? "—")</span>
+                            @if (s.AllianceTag is { } tag) { <span class="meta" dir="ltr">[@tag]</span> }
+                            <br/><span class="meta" dir="ltr">@s.GovernorId</span>
+                            @if (!s.Verified) { <span class="meta" data-unverified>· @L["Admin.Events.Unverified"]</span> }
+                            @if (s.Source == SignupService.SourceOwner) { <span class="meta">· @L["Admin.Events.AddedByOwner"]</span> }
+                            @if (s.Note is { } note) { <br/><span class="meta" dir="auto">@note</span> }
+                        </td>
+                        <td class="num" data-value="@(s.Power?.ToString(inv))">@Html.CompactNumber(s.Power)</td>
+                        @if (t.AskTroopType || t.AskTroopTier)
+                        {
+                            <td>@(s.TroopType is { } tt ? L[$"Signups.Troop.{tt}"].Value : "—")@if (s.TroopTier is { } tier) { <span dir="ltr"> T@(tier.ToString(inv))</span> }</td>
+                        }
+                        @if (t.AskTruegold)
+                        {
+                            <td class="num" data-value="@(s.Truegold?.ToString(inv))">@(s.Truegold?.ToString(inv) ?? "—")</td>
+                        }
+                        @if (t.AskAvailability)
+                        {
+                            <td class="cell-mute" dir="ltr">@(s.Availability is null || s.Hours.Count == 0 ? "—" : string.Join(" ", s.Hours.Select(h => h.ToString("00", inv))))</td>
+                        }
+                        <td>
+                            <form method="post" action="/admin/events/@id/signups/@sid/attendance" class="attendance-form" data-attendance="@(s.Attendance ?? "")">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" name="attendance" value="joined" class="btn btn-sm @(s.Attendance == "joined" ? "btn-primary" : "btn-outline-primary")" aria-pressed="@(s.Attendance == "joined" ? "true" : "false")">@L["Admin.Events.Joined"]</button>
+                                <button type="submit" name="attendance" value="no_show" class="btn btn-sm @(s.Attendance == "no_show" ? "btn-danger" : "btn-outline-danger")" aria-pressed="@(s.Attendance == "no_show" ? "true" : "false")">@L["Admin.Events.NoShow"]</button>
+                                @if (s.Attendance is not null)
+                                {
+                                    <button type="submit" name="attendance" value="" class="btn btn-sm btn-link">@L["Admin.Events.ClearAttendance"]</button>
+                                }
+                            </form>
+                            <span class="meta" data-reliability>
+                                @if (Model.Reliability.TryGetValue(s.GovernorId, out var r))
+                                {
+                                    @L["Admin.Events.ReliabilityValue", N(r.Joined), N(r.Marked)]
+                                }
+                                else
+                                {
+                                    <text>@L["Admin.Events.ReliabilityLabel"] —</text>
+                                }
+                            </span>
+                        </td>
+                        <td>
+                            <div class="giftcode-admin-actions">
+                                <a class="btn btn-outline-primary btn-sm" href="/admin/events/@id/signups/@sid">@L["Admin.Events.Edit"]</a>
+                                <form method="post" action="/admin/events/@id/signups/@sid/remove">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" data-signup-remove>@L["Admin.Events.Remove"]</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    @* ------------------------------------------------------------ heatmap and tier grid *@
+    @if (t.AskAvailability && Model.Signups.Count > 0)
+    {
+        <section class="panel traffic-chart" aria-labelledby="heat-title" data-heatmap>
+            <h3 id="heat-title" class="traffic-chart-title">@L["Admin.Events.Heatmap"]</h3>
+            <p class="meta">@L["Admin.Events.HeatmapHelp"]</p>
+            <div class="col-chart" role="img" aria-label="@L["Admin.Events.Heatmap"]">
+                <span class="col-chart-max" aria-hidden="true">@N(Model.Heatmap.Max())</span>
+                <ol class="col-chart-bars">
+                    @for (var h = 0; h < 24; h++)
+                    {
+                        var c = Model.Heatmap[h];
+                        var pct = c == 0 ? 0 : Math.Max(1.5, c * 100.0 / maxHour);
+                        var label = h.ToString("00", inv) + ":00 UTC · " + N(c);
+                        <li class="col-chart-slot" tabindex="0" data-tip="@label" aria-label="@label" data-hour="@h.ToString(inv)" data-count="@c.ToString(inv)">
+                            <span class="col-chart-bar" style="block-size: @pct.ToString("0.##", inv)%"></span>
+                        </li>
+                    }
+                </ol>
+                <div class="col-chart-axis" aria-hidden="true"><span>00 UTC</span><span>23 UTC</span></div>
+            </div>
+        </section>
+    }
+    @if ((t.AskTroopType || t.AskTroopTier) && Model.TierGrid.Count > 0)
+    {
+        <h3 class="admin-group-title">@L["Admin.Events.TierGrid"]</h3>
+        <div class="table-responsive panel panel--flush" data-tier-grid>
+            <table class="data-table log-table">
+                <thead>
+                <tr>
+                    <th scope="col">@L["Signups.TroopType"]</th>
+                    @for (var i = t.TroopTierMax; i >= 1; i--)
+                    {
+                        <th scope="col" class="num" dir="ltr">T@(i.ToString(inv))</th>
+                    }
+                    <th scope="col" class="num">—</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var g in Model.TierGrid)
+                {
+                    <tr data-tier-row="@g.TroopType">
+                        <th scope="row">@(g.TroopType == "" ? "—" : L[$"Signups.Troop.{g.TroopType}"].Value)</th>
+                        @for (var i = t.TroopTierMax; i >= 1; i--)
+                        {
+                            <td class="num">@N(g.ByTier[i])</td>
+                        }
+                        <td class="num">@N(g.NoTier)</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+
+</div>
+</div>

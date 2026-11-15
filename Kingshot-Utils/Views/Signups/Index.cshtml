@@ -1,0 +1,71 @@
+@using System.Globalization
+@using Kingshot_Utils.Controllers
+@using Kingshot_Utils.Features
+@model SignupsIndexVm
+@{
+    ViewData["Title"] = L["Signups.Title"].Value;
+    ViewData[PreviewKeys.Description] = L["Signups.Preview"].Value;
+    var culture = CultureInfo.CurrentUICulture;
+    var inv = CultureInfo.InvariantCulture;
+}
+
+<h1 class="page-title">@L["Signups.Title"]</h1>
+@if (Model.Intro is { } intro)
+{
+    <p class="lede" dir="auto" data-signups-intro>@intro</p>
+}
+else
+{
+    <p class="lede">@L["Signups.Lede"]</p>
+}
+
+@if (Model.Notice is { } notice)
+{
+    <div class="notice notice--info" role="status" data-signups-notice="@notice">
+        <span class="notice-swatch" aria-hidden="true"></span>
+        <p class="notice-text">@L[$"Signups.Notice.{notice}"]</p>
+    </div>
+}
+
+@if (Model.Events.Count == 0)
+{
+    <div class="notice notice--info" role="status" data-signups-empty>
+        <span class="notice-swatch" aria-hidden="true"></span>
+        <p class="notice-text">@L["Signups.Empty"]</p>
+    </div>
+}
+else
+{
+    <ul class="event-list panel panel--flush" aria-label="@L["Signups.ListLabel"]">
+        @foreach (var item in Model.Events)
+        {
+            <li class="event-item" data-signup-event="@item.Event.Code">
+                <span class="event-name"><a href="/sign-ups/@item.Event.Code" dir="auto">@item.Type.Name(culture)</a></span>
+                <span class="event-when">
+                    <span class="event-time"><span class="event-time-label">@L["Events.Starts"]</span> @Html.LocalTime(UtcTime.Iso(item.Event.StartsUtc))</span>
+                    <span>@L["Signups.Count", item.Count.ToString("N0", NumberHtmlExtensions.DisplayFormat())]</span>
+                    @if (item.Open)
+                    {
+                        <span class="chip chip--win"><span class="chip-swatch" aria-hidden="true"></span>@L["Signups.Open"]</span>
+                    }
+                    else
+                    {
+                        <span class="chip chip--info"><span class="chip-swatch" aria-hidden="true"></span>@L["Signups.Closed"]</span>
+                    }
+                </span>
+            </li>
+        }
+    </ul>
+}
+
+@if (Model.Next.Count > 0)
+{
+    <h2 class="section-head">@L["Signups.NextTitle"]</h2>
+    <p class="meta">@L["Signups.NextHelp"]</p>
+    <ul class="signup-next-list">
+        @foreach (var n in Model.Next)
+        {
+            <li data-signup-next="@n.Slug"><a href="/sign-ups/next/@n.Slug" dir="auto">@L["Signups.NextLink", n.Name]</a></li>
+        }
+    </ul>
+}

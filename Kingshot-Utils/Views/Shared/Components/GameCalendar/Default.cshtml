@@ -1,0 +1,69 @@
+@using System.Globalization
+@using Kingshot_Utils.Events
+@using Kingshot_Utils.Features
+@model GameCalendarVm
+@{
+    var inv = CultureInfo.InvariantCulture;
+    var signups = ViewData["SignupsAllowed"] as bool? == true;
+    string Left(DateTime until)
+    {
+        var left = until - Model.NowUtc;
+        return ((int)left.TotalHours).ToString("00", inv) + ":" + left.Minutes.ToString("00", inv) + ":" + left.Seconds.ToString("00", inv);
+    }
+    var today = Model.NowUtc.Date;
+}
+<section class="panel game-calendar" aria-labelledby="game-calendar-title" data-game-calendar>
+    <h2 class="panel-title" id="game-calendar-title">@L["Calendar.Title"]</h2>
+    <p class="calendar-reset" data-calendar-reset>
+        <span>@L["Calendar.ResetIn"]</span>
+        <time class="num calendar-countdown" dir="ltr" datetime="@UtcTime.Iso(Model.NextResetUtc)" data-countdown>@Left(Model.NextResetUtc)</time>
+        <span class="meta">(@Model.NextResetUtc.ToString("HH:mm", inv) UTC)</span>
+    </p>
+    @if (Model.Items.Count == 0)
+    {
+        <p class="meta" data-calendar-empty>@L["Calendar.Empty"]</p>
+    }
+    else
+    {
+        <ul class="event-list" aria-label="@L["Calendar.ListLabel"]">
+            @foreach (var i in Model.Items)
+            {
+                <li class="event-item" data-calendar-item="@i.TypeSlug" data-calendar-code="@i.Code">
+                    <span class="event-name">
+                        @if (signups && i.Code is { } code)
+                        {
+                            <a href="/sign-ups/@code" dir="auto">@i.Name</a>
+                        }
+                        else
+                        {
+                            <span dir="auto">@i.Name</span>
+                        }
+                        @if (i.StartsUtc.Date == today)
+                        {
+                            <span class="chip chip--info"><span class="chip-swatch" aria-hidden="true"></span>@L["Calendar.Today"]</span>
+                        }
+                    </span>
+                    <span class="event-when">
+                        <span class="event-time">@Html.LocalTime(UtcTime.Iso(i.StartsUtc))</span>
+                        @if (i.StartsUtc > Model.NowUtc)
+                        {
+                            <time class="num calendar-countdown" dir="ltr" datetime="@UtcTime.Iso(i.StartsUtc)" data-countdown>@Left(i.StartsUtc)</time>
+                        }
+                        else
+                        {
+                            <span class="chip chip--win"><span class="chip-swatch" aria-hidden="true"></span>@L["Calendar.Running"]</span>
+                        }
+                        @if (signups && i.Open)
+                        {
+                            <span class="chip chip--join"><span class="chip-swatch" aria-hidden="true"></span>@L["Signups.Open"]</span>
+                        }
+                    </span>
+                </li>
+            }
+        </ul>
+    }
+    @if (signups)
+    {
+        <p class="meta"><a href="/sign-ups">@L["Calendar.AllSignups"]</a></p>
+    }
+</section>

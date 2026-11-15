@@ -111,8 +111,10 @@ public class AccessServiceTests
     {
         using var r = NewRig();
         var all = await r.Store.GetAllAsync();
-        Assert.Equal(12, all.Count);
+        Assert.Equal(14, all.Count);
         Assert.Equal("everyone", all["giftcodes.redeem"]);
+        Assert.Equal("everyone", all["events.signups"]);
+        Assert.Equal("everyone", all["events.calendar"]);
         Assert.Equal("everyone", all["giftcodes.list"]);
         Assert.Equal("signed-in", all["player.location"]);
         Assert.Equal("signed-in", all["data.refresh"]);

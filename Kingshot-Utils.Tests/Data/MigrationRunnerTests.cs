@@ -17,6 +17,10 @@ public class MigrationRunnerTests
         foreach (
             var table in new[]
             {
+                "event_lineup_slots",
+                "event_signups",
+                "events",
+                "event_types",
                 "gift_redeem_state",
                 "gift_code_redemptions",
                 "gift_code_players",
@@ -85,6 +89,7 @@ public class MigrationRunnerTests
                 "0021_player_removals",
                 "0022_gift_codes",
                 "0023_gift_code_redeem",
+                "0024_event_signups",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );

@@ -46,6 +46,7 @@ builder.Services.AddAuthorization(o =>
     o.AddPolicy(AccessPolicies.Site, site);
     o.FallbackPolicy = site;
     o.AddPolicy(AdminAuth.OwnerPolicy, AdminAuth.BuildOwnerPolicy());
+    o.AddPolicy(AdminAuth.EventManagerPolicy, AdminAuth.BuildEventManagerPolicy());
 });
 
 // "User" (the site cookie) is the default scheme; the owner's Admin cookie stays a separate scheme that the Owner policy names explicitly.
@@ -204,6 +205,14 @@ builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.GiftCodeRedeemJob>
 builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.GiftCodes.Redeem.GiftCodeRedeemJob>());
 builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.GiftCodeRosterSync>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.GiftCodes.Redeem.GiftCodeRosterSync>());
+
+// Event sign-ups and the game calendar: owner-defined types, events (one-off or from a repeat rule), sign-ups.
+builder.Services.AddSingleton<Kingshot_Utils.Events.EventTypeStore>();
+builder.Services.AddSingleton<Kingshot_Utils.Events.EventStore>();
+builder.Services.AddSingleton<Kingshot_Utils.Events.SignupService>();
+builder.Services.AddSingleton<Kingshot_Utils.Events.GameCalendarService>();
+builder.Services.AddSingleton<Kingshot_Utils.Events.EventScheduleJob>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Events.EventScheduleJob>());
 
 builder.Services.AddMightPulse(builder.Configuration);
 builder.Services.AddHttpClient("api-key-test").RedactLoggedHeaders(h => h.Equals("Authorization", StringComparison.OrdinalIgnoreCase));
