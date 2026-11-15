@@ -26,7 +26,7 @@ public class AdminAccessPageTests
             Assert.Contains($"data-feature=\"{feature.Key}\"", html);
         }
 
-        Assert.Equal(10, Regex.Matches(html, "data-feature=\"").Count);
+        Assert.Equal(FeatureCatalog.All.Count, Regex.Matches(html, "data-feature=\"").Count);
         Assert.Contains("data-current=\"signed-in\"", html);
         Assert.Contains("data-current=\"plan:supporter\"", html);
         Assert.Contains("Player location", html);
