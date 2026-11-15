@@ -284,6 +284,8 @@ public sealed class ResilientMightPulseClient(
             {
                 if (result is not null)
                     break; // the previous key's verdict is the answer
+                if (pool.RefusedEverywhere(key))
+                    return new MightPulseResult<T>(MightPulseStatus.Forbidden, ErrorCode: "mighty_required", ResourceKey: key);
                 var snap = pool.Snapshot();
                 var tripped = snap.Count > 0 && snap.All(h => h.BreakerOpen);
                 return tripped
@@ -307,7 +309,7 @@ public sealed class ResilientMightPulseClient(
                 throw;
             }
 
-            pool.Report(lease, result.Status, result.RetryAfter);
+            pool.Report(lease, result.Status, result.RetryAfter, key);
             callLog?.Record(
                 new ApiCall(
                     time.GetUtcNow().UtcDateTime,

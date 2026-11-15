@@ -143,17 +143,50 @@ public class ApiKeyPoolTests
     }
 
     [Fact]
-    public async Task Forbidden_also_removes_the_key()
+    public async Task Forbidden_skips_the_key_for_that_kind_only_and_keeps_it_valid()
     {
         _store.Add(1).Add(2);
         var pool = Pool();
-        var l = await Lease(pool);
-        pool.Report(l, MightPulseStatus.Forbidden, null);
-        Assert.DoesNotContain(pool.Snapshot(), h => h.KeyId == l.KeyId);
-        Assert.NotNull(await pool.AcquireAsync("x", CallPriority.Interactive, 0, default));
-        for (var i = 0; i < 100 && _store.MarkedInvalid.Count == 0; i++)
-            await Task.Delay(20);
-        Assert.Equal([l.KeyId], _store.MarkedInvalid);
+        await pool.ReloadAsync();
+        pool.LeaseOf(1)!.Governor.Observe(Day(900)); // key 1 would win on quota
+        pool.LeaseOf(2)!.Governor.Observe(Day(100));
+
+        pool.Report(pool.LeaseOf(1)!, MightPulseStatus.Forbidden, null, "kvk:2585");
+
+        Assert.Equal(2, (await Lease(pool, "kvk:100")).KeyId); // refused kind goes to the other key
+        Assert.Equal(1, (await Lease(pool, "player:governor:1")).KeyId); // everything else still uses key 1
+        Assert.Contains(pool.Snapshot(), h => h.KeyId == 1);
+        Assert.False(pool.RefusedEverywhere("kvk:1"));
+        await Task.Delay(50);
+        Assert.Empty(_store.MarkedInvalid);
+    }
+
+    [Fact]
+    public async Task Kind_refused_by_every_key_reports_it()
+    {
+        _store.Add(1);
+        var pool = Pool();
+        await pool.ReloadAsync();
+        pool.Report(pool.LeaseOf(1)!, MightPulseStatus.Forbidden, null, "events:2585");
+
+        Assert.Null(await pool.AcquireAsync("events:1", CallPriority.Interactive, 0, default));
+        Assert.True(pool.RefusedEverywhere("events:1"));
+        Assert.NotNull(await pool.AcquireAsync("kingdom:1", CallPriority.Interactive, 0, default));
+    }
+
+    [Fact]
+    public async Task Enabling_a_rejected_key_clears_rejected()
+    {
+        using var f = new SiteFactory().WithConfig("MightPulse:ApiKey", "");
+        var store = f.Services.GetRequiredService<ApiKeyStore>();
+        var id = await store.AddAsync("main", "kss_abcdef1234567890WXYZ");
+        await store.MarkInvalidAsync(id);
+
+        await store.SetEnabledAsync(id, true);
+
+        var rec = (await store.ListAsync()).Single(r => r.Id == id);
+        Assert.True(rec.Enabled);
+        Assert.False(rec.Invalid);
     }
 
     [Fact]

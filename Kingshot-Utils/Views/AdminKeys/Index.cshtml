@@ -73,7 +73,8 @@
                         <partial name="_KeyHealth" model="health" />
                     }
                     <div class="admin-key-actions">
-                        @if (!k.Invalid && !k.Undecryptable)
+                        @* A rejected key can be turned back on (e.g. after a 403 the old code took for a bad key); a 401 flags it again. *@
+                        @if (!k.Undecryptable)
                         {
                             <form method="post" action="/admin/keys/@k.Id/enabled">
                                 @Html.AntiForgeryToken()
