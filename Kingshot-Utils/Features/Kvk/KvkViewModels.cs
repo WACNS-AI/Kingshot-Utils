@@ -188,6 +188,14 @@ public sealed record KvkVm
 
     public bool HasInProgressDay => Days.Any(d => d.Status == KvkDayStatus.InProgress);
 
+    /// <summary>Prep days that have finished, and how many of them the home kingdom won.</summary>
+    public int DaysEnded => Days.Count(d => d.Status == KvkDayStatus.Ended);
+
+    public int DaysWon => Days.Count(d => d.Outcome == KvkDayOutcome.Win);
+
+    /// <summary>Home total minus opponent total; null without both.</summary>
+    public long? Lead => HomeScore is { } h && OpponentScore is { } o ? h - o : null;
+
     /// <summary>The scores call is still being prepared upstream: the page should reload after its Retry-After.</summary>
     public bool ScoresPending => ScoresStatus == MightPulseStatus.Pending;
 

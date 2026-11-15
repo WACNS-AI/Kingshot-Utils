@@ -6,6 +6,7 @@
 @using Kingshot_Utils.MightPulse
 @model HomeVm
 @inject Kingshot_Utils.Accounts.CurrentVisitor Visitor
+@inject Kingshot_Utils.Access.IAccessService Access
 @{
     ViewData["Title"] = L["Nav.Home"].Value;
 }
@@ -106,6 +107,39 @@
     </p>
 }
 
+@* Fast paths for members: find a player (suggestions while typing) and jump to the member tools. *@
+@{
+    var quick = new List<(string Href, string Key)>();
+    if (await Access.GateAsync(Kingshot_Utils.GiftCodes.GiftCodeFeatures.List, Context.RequestAborted) is not Kingshot_Utils.Access.FeatureGate.Hidden) quick.Add(("/gift-codes", "Nav.GiftCodes"));
+    if (await Access.GateAsync(Kingshot_Utils.Events.EventFeatures.Signups, Context.RequestAborted) is not Kingshot_Utils.Access.FeatureGate.Hidden) quick.Add(("/sign-ups", "Nav.Signups"));
+    if (await Access.GateAsync(Kingshot_Utils.BearHunt.BearHuntFeatures.View, Context.RequestAborted) is not Kingshot_Utils.Access.FeatureGate.Hidden) quick.Add(("/bear-hunt", "Nav.BearHunt"));
+    var canLookUp = await Access.GateAsync("player.lookup", Context.RequestAborted) is not Kingshot_Utils.Access.FeatureGate.Hidden;
+}
+@if (canLookUp || quick.Count > 0)
+{
+    <section class="home-find" aria-label="@L["Home.FindTitle"]" data-home-find>
+        @if (canLookUp)
+        {
+            <form class="id-form" method="get" action="/players/lookup" role="search">
+                <label class="visually-hidden" for="home-find">@L["Players.IdOrName"]</label>
+                <div class="id-form-row">
+                    <input class="form-control" id="home-find" name="id" type="search" autocomplete="off" spellcheck="false" dir="auto"
+                           maxlength="100" required placeholder="@L["Home.FindPlaceholder"]" data-suggest-url="/players/suggest" />
+                    <button type="submit" class="btn btn-primary">@L["Players.LookupSubmit"]</button>
+                </div>
+            </form>
+        }
+        @if (quick.Count > 0)
+        {
+            <nav class="home-quick" aria-label="@L["Home.QuickLinks"]">
+                @foreach (var q in quick)
+                {
+                    <a class="chip" href="@q.Href">@L[q.Key]</a>
+                }
+            </nav>
+        }
+    </section>
+}
 <div class="home-grid">
     @* ---------------------------------------------------------------- KvK *@
     <section class="home-block home-block--kvk" data-section="kvk" aria-labelledby="home-kvk">

@@ -71,6 +71,8 @@
 
     @if (Model.Gear.Count > 0)
     {
+        <details class="hero-gear">
+            <summary><span>@L["Players.Gear"] <span class="meta num">(@Model.Gear.Count.ToString(CultureInfo.CurrentCulture))</span></span><svg class="summary-chevron" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" /></svg></summary>
         <table class="data-table gear-table">
             <caption class="visually-hidden">@L["Players.Gear"]: @Model.Name</caption>
             <thead>
@@ -101,5 +103,6 @@
             }
             </tbody>
         </table>
+        </details>
     }
 </article>

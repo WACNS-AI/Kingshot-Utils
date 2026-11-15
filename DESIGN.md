@@ -59,7 +59,7 @@ typography:
     letterSpacing: "0.1em"
   caption:
     fontFamily: "Readex Pro, system-ui, Segoe UI, Tahoma, sans-serif"
-    fontSize: "0.6875rem"
+    fontSize: "0.75rem"
     fontWeight: 400
     lineHeight: 1.3
 rounded:
@@ -186,7 +186,7 @@ A cool linen-and-indigo ground carrying a saturated dyed-wool palette that only 
 **Display Font:** Readex Pro, self-hosted variable (weights 160 to 700), with system-ui, Segoe UI, Tahoma
 **Body Font:** Readex Pro (same family)
 
-**Character:** One geometric-humanist family covers Latin and Arabic, so a bilingual page keeps one voice. Weight does the ranking; the size ramp stays short (11, 12, 15, 18, 24px).
+**Character:** One geometric-humanist family covers Latin and Arabic, so a bilingual page keeps one voice. Weight does the ranking; the size ramp stays short (12, 15, 18, 24px).
 
 ### Hierarchy
 - **Display** (700, 1.5rem rising to 1.75rem from 768px, 1.25): page titles only, balanced wrapping.
@@ -194,7 +194,7 @@ A cool linen-and-indigo ground carrying a saturated dyed-wool palette that only 
 - **Title** (600, 1.125rem, 1.3): panel titles, admin group titles, stat values in stat strips.
 - **Body** (400, 0.9375rem / 15px, 1.55): all running text and every data-table cell. Ledes and help text stop at 65ch; notices at 70ch.
 - **Label** (600, 0.75rem, 0.1em tracking, uppercase in Latin scripts): section headings (h2) and the chronicle title, in mute. Chips and meta lines use the same 12px size without tracking or case.
-- **Caption** (400, 0.6875rem / 11px): data-status lines, home stat labels, the local time under the clock, the brand subline.
+- **Caption** (400, 0.75rem / 12px, 0.8125rem / 13px under `lang=ar`): data-status lines, home stat labels, the local time under the clock, the brand subline. 12px is the floor: nothing on the site is set smaller.
 
 ### Named Rules
 **The One Size Table Rule.** Data tables are set at body size throughout. Headers are mute at 600, row headers 500, totals 700 over an ink rule, unavailable values mute at 400. Rank is shown by weight, never by a bigger font.
@@ -209,7 +209,7 @@ A single centred column, 1200px max, with a 16px gutter on phones that widens to
 
 Phones get a fixed 64px indigo tab bar at the bottom (Home, Players, Alliances, KvK, More), padded for the safe area; the body reserves that space. From 768px the tab bar disappears and the same destinations become a top nav inside the 56px header. The home dashboard is one column on phones and two columns from 992px. Profile pages split into main plus a 19 to 25rem side column from 1024px. Multi-column grids collapse to one column below 576px.
 
-Spacing runs on a 4px base: 4, 8, 12, 16, 24, with 20 and 28 for section breaks. Every interactive target is at least 44px tall; links that draw smaller (chips) extend their hit area invisibly.
+Spacing runs on a 4px base: 4, 8, 12, 16, 24, with 20 and 28 for section breaks. Every interactive target is at least 44px tall; links that draw smaller (chips, links inside meta lines and ledes) extend their hit area invisibly.
 
 Wide tables scroll inside their panel with a soft shadow at the end edge while columns are cut off. On phones, roster columns that would be cut fold into a second line under the main value instead, and a sort row keeps them sortable. Compare tables pin the first column.
 
@@ -237,7 +237,7 @@ Gently rounded, never pill-shaped. Containers, buttons, inputs, notices and page
 Lines come in two kinds. A solid 1px hairline separates rows and outlines surfaces. A 2px dashed stitch rule marks woven elements only. Star ratings are five 7px lozenges (squares turned 45 degrees), weld when earned, track when not.
 
 ### Named Rules
-**The Stitch Is Woven Rule.** Dashed rules belong to the chronicle band, the KvK split bars, a newly arrived chip's outline and the in-progress prep day. Everything else uses a plain hairline. The disabled pager link is the one non-woven dash, marking an absent target.
+**The Stitch Is Woven Rule.** Dashed rules belong to the chronicle band, the KvK split bars, a newly arrived chip's outline, the in-progress prep day and the gift-code coupon (a code to cut out and use). Everything else uses a plain hairline. The disabled pager link is the one non-woven dash, marking an absent target.
 
 ## Components
 

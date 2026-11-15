@@ -115,7 +115,7 @@
                             var hs = h.ToString("00", inv);
                             <label class="hour-chip">
                                 <input type="checkbox" name="hours" value="@h.ToString(inv)" checked="@hours.Contains(h)" />
-                                <span class="num">@hs</span>
+                                <span class="num">@hs<small class="hour-local" data-utc-hour="@h.ToString(inv)" aria-hidden="true"></small></span>
                             </label>
                         }
                     </div>

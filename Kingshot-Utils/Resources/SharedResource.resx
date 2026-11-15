@@ -1414,7 +1414,7 @@
   <data name="Admin.Tab.Events" xml:space="preserve"><value>Events</value></data>
   <data name="Calendar.Title" xml:space="preserve"><value>Game calendar</value></data>
   <data name="Calendar.ResetIn" xml:space="preserve"><value>Daily reset in</value></data>
-  <data name="Calendar.Empty" xml:space="preserve"><value>No events planned in the next days.</value></data>
+  <data name="Calendar.Empty" xml:space="preserve"><value>No alliance events are scheduled in the next few days.</value></data>
   <data name="Calendar.ListLabel" xml:space="preserve"><value>Coming events</value></data>
   <data name="Calendar.Running" xml:space="preserve"><value>Running now</value></data>
   <data name="Calendar.Today" xml:space="preserve"><value>Today</value></data>
@@ -1444,7 +1444,7 @@
   <data name="Signups.GovernorId" xml:space="preserve"><value>Governor ID</value></data>
   <data name="Signups.GovernorIdHelp" xml:space="preserve"><value>Your in-game ID (5 to 12 digits), shown on your profile.</value></data>
   <data name="Signups.Hours" xml:space="preserve"><value>Hours you can play (UTC)</value></data>
-  <data name="Signups.HoursHelp" xml:space="preserve"><value>Tick every hour you can be online, in UTC (the clock at the top of the page).</value></data>
+  <data name="Signups.HoursHelp" xml:space="preserve"><value>Tick every hour you can be online. Hours are in UTC, the game's clock; your own time shows under each one.</value></data>
   <data name="Signups.TroopType" xml:space="preserve"><value>Troop type</value></data>
   <data name="Signups.TroopTier" xml:space="preserve"><value>Troop tier</value></data>
   <data name="Signups.Truegold" xml:space="preserve"><value>Truegold level</value></data>
@@ -1897,6 +1897,14 @@
   <data name="Home.Whose.Site" xml:space="preserve"><value>The site's home kingdom, {0}.</value></data>
   <data name="Home.Whose.Change" xml:space="preserve"><value>Change</value></data>
   <data name="Home.Whose.Set" xml:space="preserve"><value>Set your own</value></data>
+  <data name="Home.FindTitle" xml:space="preserve"><value>Find a player</value></data>
+  <data name="Home.FindPlaceholder" xml:space="preserve"><value>Name or ID</value></data>
+  <data name="Home.QuickLinks" xml:space="preserve"><value>Member tools</value></data>
+  <data name="Kvk.Tally" xml:space="preserve"><value>Won {0} of {1} prep days</value></data>
+  <data name="Kvk.Ahead" xml:space="preserve"><value>Ahead by</value></data>
+  <data name="Kvk.Behind" xml:space="preserve"><value>Behind by</value></data>
+  <data name="Kvk.Level" xml:space="preserve"><value>Level on total score</value></data>
+  <data name="Watch.QuietLink" xml:space="preserve"><value>See who has gone quiet</value></data>
   <data name="Admin.Cat.Site" xml:space="preserve"><value>Site</value></data>
   <data name="Admin.Cat.Data" xml:space="preserve"><value>Data</value></data>
   <data name="Admin.Cat.People" xml:space="preserve"><value>People</value></data>
