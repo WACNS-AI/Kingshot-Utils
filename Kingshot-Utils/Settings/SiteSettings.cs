@@ -223,6 +223,10 @@ public sealed record SiteSettings
     /// <summary>Ask for reCAPTCHA on the public ID registration form. Off until the owner adds keys.</summary>
     public bool RecaptchaEnabled { get; init; } = false;
 
+    /// <summary>Which kind of reCAPTCHA key the owner has: the v2 "I'm not a robot" checkbox or the invisible v3 score.
+    /// Google ties each key to one kind, and the wrong widget shows "Invalid key type".</summary>
+    public RecaptchaKind RecaptchaKind { get; init; } = RecaptchaKind.Checkbox;
+
     public string? RecaptchaSiteKey { get; init; } = null;
 
     /// <summary>The secret key, encrypted with the site's master key (<see cref="Secrets.SecretPurposes.RecaptchaSecret"/>).</summary>
@@ -317,6 +321,14 @@ public sealed record SiteSettings
 
     /// <summary>Owner text at the top of the public Bear Hunt page; null shows the built-in localized line.</summary>
     public string? BearHuntIntro { get; init; }
+}
+
+/// <summary>reCAPTCHA key kinds: <see cref="Checkbox"/> is v2 "I'm not a robot"; <see cref="Score"/> is v3 (invisible, scored).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<RecaptchaKind>))]
+public enum RecaptchaKind
+{
+    Checkbox,
+    Score,
 }
 
 [JsonConverter(typeof(JsonStringEnumConverter<CrawlerScope>))] // stored by name, so reordering never changes a saved choice

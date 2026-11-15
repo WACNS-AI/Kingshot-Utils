@@ -287,6 +287,12 @@
             <input class="form-check-input" id="gr-rc" name="recaptchaEnabled" type="checkbox" value="true" checked="@f.RecaptchaEnabled" />
             <label class="form-check-label" for="gr-rc">@L["Admin.GiftRedeem.Set.RecaptchaEnabled"]</label>
         </div>
+        <label class="form-label" for="gr-rc-kind">@L["Admin.GiftRedeem.Set.RecaptchaKind"]</label>
+        <select class="form-select@(Bad("RecaptchaKind") ? " is-invalid" : "")" id="gr-rc-kind" name="recaptchaKind" aria-describedby="gr-rc-kind-help">
+            <option value="Checkbox" selected="@(f.RecaptchaKind != "Score")">@L["Admin.GiftRedeem.RecaptchaKind.Checkbox"]</option>
+            <option value="Score" selected="@(f.RecaptchaKind == "Score")">@L["Admin.GiftRedeem.RecaptchaKind.Score"]</option>
+        </select>
+        <p class="meta" id="gr-rc-kind-help">@L["Admin.GiftRedeem.Set.RecaptchaKindHelp"]</p>
         <div class="giftcode-admin-grid">
             <div>
                 <label class="form-label" for="gr-rc-site">@L["Admin.GiftRedeem.Set.SiteKey"]</label>

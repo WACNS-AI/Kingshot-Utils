@@ -142,6 +142,53 @@ public class RedeemPagesTests
         Assert.Contains("secret=secret-1", env.Web.Bodies.Last());
     }
 
+    [Fact]
+    public async Task Recaptcha_v3_key_gets_a_hidden_token_field_and_needs_a_good_score_for_this_form()
+    {
+        using var env = new RedeemEnv();
+        var protector = env.Get<ISecretProtector>();
+        await env.Configure(s =>
+            s with
+            {
+                RecaptchaEnabled = true,
+                RecaptchaKind = RecaptchaKind.Score,
+                RecaptchaSiteKey = "site-key-3",
+                RecaptchaSecretProtected = protector.Protect(SecretPurposes.RecaptchaSecret, "secret-3"),
+                RecaptchaMinScore = 0.5,
+            }
+        );
+        env.KnowPlayer(Gid);
+        var s = new UserSession(env.Site);
+
+        var form = await s.GetAsync("/gift-codes/me");
+        var html = await form.Content.ReadAsStringAsync();
+        Assert.Contains("<script src=\"https://www.google.com/recaptcha/api.js?render=site-key-3\" async defer></script>", html);
+        Assert.Contains("data-recaptcha-v3=\"site-key-3\"", html);
+        Assert.Contains("data-recaptcha-action=\"register\"", html);
+        Assert.DoesNotContain("class=\"g-recaptcha\"", html); // no checkbox: it would show "Invalid key type"
+        Assert.Contains("https://www.google.com/recaptcha/", form.Headers.GetValues("Content-Security-Policy").Single());
+
+        async Task<string> Post()
+        {
+            var r = await s.PostFormAsync(
+                "/gift-codes/me",
+                "/gift-codes/me/register",
+                new() { ["governorId"] = Gid, ["g-recaptcha-response"] = "tok" }
+            );
+            return r.StatusCode == HttpStatusCode.Redirect ? "ok" : await r.Content.ReadAsStringAsync();
+        }
+
+        var verify = Kingshot_Utils.Security.RecaptchaValidator.VerifyUrl;
+        env.Web.On(verify, HttpStatusCode.OK, """{"success":true}""", "application/json"); // a checkbox token: no score
+        Assert.Contains("data-me-notice=\"captcha\"", await Post());
+        env.Web.On(verify, HttpStatusCode.OK, """{"success":true,"score":0.2,"action":"register"}""", "application/json");
+        Assert.Contains("data-me-notice=\"captcha\"", await Post());
+        env.Web.On(verify, HttpStatusCode.OK, """{"success":true,"score":0.9,"action":"signup"}""", "application/json"); // another form's token
+        Assert.Contains("data-me-notice=\"captcha\"", await Post());
+        env.Web.On(verify, HttpStatusCode.OK, """{"success":true,"score":0.9,"action":"register"}""", "application/json");
+        Assert.Equal("ok", await Post());
+    }
+
     // ------------------------------------------------------------------ admin --
 
     [Fact]
@@ -236,6 +283,7 @@ public class RedeemPagesTests
                 ["recaptchaSiteKey"] = recaptcha ? "site-key" : "",
                 ["recaptchaSecret"] = secret,
                 ["recaptchaMinScore"] = "0.5",
+                ["recaptchaKind"] = "Score",
             };
 
         var noKeys = await owner.PostFormAsync("/admin/gift-redeem", "/admin/gift-redeem/settings", Form(true, ""));
@@ -257,6 +305,7 @@ public class RedeemPagesTests
             )
         );
         Assert.Equal(["AC2", "nam"], s.GiftRedeemAllianceTags);
+        Assert.Equal(RecaptchaKind.Score, s.RecaptchaKind);
         Assert.NotEqual("top-secret", s.RecaptchaSecretProtected);
         Assert.Equal("top-secret", env.Get<ISecretProtector>().Unprotect(SecretPurposes.RecaptchaSecret, s.RecaptchaSecretProtected!));
 

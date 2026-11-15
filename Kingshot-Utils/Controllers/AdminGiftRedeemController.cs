@@ -23,6 +23,7 @@ public sealed class GiftRedeemSettingsForm
     public string? Endpoint { get; set; }
     public string? SigningKey { get; set; }
     public bool RecaptchaEnabled { get; set; }
+    public string? RecaptchaKind { get; set; }
     public string? RecaptchaSiteKey { get; set; }
     public string? RecaptchaSecret { get; set; }
     public double? RecaptchaMinScore { get; set; }
@@ -41,6 +42,7 @@ public sealed class GiftRedeemSettingsForm
             Endpoint = s.GiftRedeemEndpoint,
             SigningKey = s.GiftRedeemSigningKey,
             RecaptchaEnabled = s.RecaptchaEnabled,
+            RecaptchaKind = s.RecaptchaKind.ToString(),
             RecaptchaSiteKey = s.RecaptchaSiteKey,
             RecaptchaMinScore = s.RecaptchaMinScore,
         };
@@ -182,6 +184,12 @@ public sealed class AdminGiftRedeemController(
             errors.Add("RecaptchaKeys");
         if (form.RecaptchaMinScore is not (>= 0 and <= 1))
             errors.Add("Score");
+        var kind = Kingshot_Utils.Settings.RecaptchaKind.Checkbox; // a form without the field keeps the v2 checkbox
+        if (
+            !string.IsNullOrEmpty(form.RecaptchaKind)
+            && (!Enum.TryParse(form.RecaptchaKind, ignoreCase: false, out kind) || !Enum.IsDefined(kind))
+        )
+            errors.Add("RecaptchaKind");
 
         if (errors.Count > 0)
         {
@@ -204,6 +212,7 @@ public sealed class AdminGiftRedeemController(
                 GiftRedeemEndpoint = endpoint!,
                 GiftRedeemSigningKey = signingKey!,
                 RecaptchaEnabled = form.RecaptchaEnabled,
+                RecaptchaKind = kind,
                 RecaptchaSiteKey = siteKey,
                 RecaptchaSecretProtected = secret is null
                     ? current.RecaptchaSecretProtected

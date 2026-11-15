@@ -1350,6 +1350,12 @@
   <data name="Admin.GiftRedeem.Set.SiteKey" xml:space="preserve"><value>Site key</value></data>
   <data name="Admin.GiftRedeem.Set.Secret" xml:space="preserve"><value>Secret key</value></data>
   <data name="Admin.GiftRedeem.Set.MinScore" xml:space="preserve"><value>Lowest score (v3 keys only)</value></data>
+  <data name="Admin.GiftRedeem.Set.RecaptchaKind" xml:space="preserve"><value>Key type</value></data>
+  <data name="Admin.GiftRedeem.RecaptchaKind.Checkbox" xml:space="preserve"><value>v2 – "I'm not a robot" checkbox</value></data>
+  <data name="Admin.GiftRedeem.RecaptchaKind.Score" xml:space="preserve"><value>v3 – invisible, scored</value></data>
+  <data name="Admin.GiftRedeem.Set.RecaptchaKindHelp" xml:space="preserve"><value>Pick the type you chose when you made the key in Google's reCAPTCHA admin. The wrong type shows "Invalid key type" on the form.</value></data>
+  <data name="Admin.GiftRedeem.Error.RecaptchaKind" xml:space="preserve"><value>Pick a reCAPTCHA key type.</value></data>
+  <data name="Recaptcha.Notice" xml:space="preserve"><value>This form is protected by reCAPTCHA; Google's policies apply:</value></data>
   <data name="Admin.GiftRedeem.Set.Endpoint" xml:space="preserve"><value>Redemption service address</value></data>
   <data name="Admin.GiftRedeem.Set.SigningKey" xml:space="preserve"><value>Signing value from the official page</value></data>
   <data name="Admin.GiftRedeem.Done.saved" xml:space="preserve"><value>Auto-redeem settings saved.</value></data>
