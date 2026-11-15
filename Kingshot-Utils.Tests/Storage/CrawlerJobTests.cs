@@ -313,6 +313,7 @@ public class CrawlerJobTests
                 ["retryMinutes"] = "5",
                 ["searchMinChars"] = "3",
                 ["searchMaxResults"] = "40",
+                ["searchSuggestResults"] = "8",
                 ["refreshStored"] = "true",
             };
 

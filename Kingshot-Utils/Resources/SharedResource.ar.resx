@@ -1915,4 +1915,12 @@
   <data name="Admin.Access.Group.bearhunt" xml:space="preserve"><value>صيد الدب</value></data>
   <data name="Admin.Traffic.MoreFilters" xml:space="preserve"><value>مرشحات إضافية</value></data>
   <data name="Admin.Traffic.FiltersActive" xml:space="preserve"><value>{0} مُفعّل</value></data>
+  <data name="Search.Suggest.OpenPlayer" xml:space="preserve"><value>فتح اللاعب {0}</value></data>
+  <data name="Search.Suggest.Kingdom" xml:space="preserve"><value>المملكة {0}</value></data>
+  <data name="Search.Suggest.All" xml:space="preserve"><value>عرض كل النتائج</value></data>
+  <data name="Search.Suggest.None" xml:space="preserve"><value>لا توجد نتيجة مخزّنة لـ «{0}». اضغط الزر للبحث عنها.</value></data>
+  <data name="Search.Suggest.Count" xml:space="preserve"><value>{0} اقتراحات</value></data>
+  <data name="Search.Suggest.Hint" xml:space="preserve"><value>اكتب {0} أحرف على الأقل من الاسم، أو معرّف اللاعب.</value></data>
+  <data name="Admin.Crawler.Set.SuggestResults" xml:space="preserve"><value>الاقتراحات المعروضة أثناء الكتابة</value></data>
+  <data name="Admin.Crawler.Error.SuggestResults" xml:space="preserve"><value>يجب أن تكون الاقتراحات أثناء الكتابة من 1 إلى 20.</value></data>
 </root>
