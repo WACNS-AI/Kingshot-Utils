@@ -429,6 +429,12 @@
   <data name="Admin.Keys.State.on" xml:space="preserve"><value>Active</value></data>
   <data name="Admin.Keys.State.off" xml:space="preserve"><value>Disabled</value></data>
   <data name="Admin.Keys.State.invalid" xml:space="preserve"><value>Rejected</value></data>
+  <data name="Admin.Keys.Tier.mighty" xml:space="preserve"><value>Mighty</value></data>
+  <data name="Admin.Keys.Tier.free" xml:space="preserve"><value>Free</value></data>
+  <data name="Admin.Keys.Tier.unknown" xml:space="preserve"><value>Plan not checked</value></data>
+  <data name="Admin.Keys.CheckTier" xml:space="preserve"><value>Check plan</value></data>
+  <data name="Admin.Keys.Done.checked" xml:space="preserve"><value>Plan checked.</value></data>
+  <data name="Admin.Keys.Done.check-failed" xml:space="preserve"><value>The plan could not be checked. Try again in a moment.</value></data>
   <data name="Admin.Keys.State.undecryptable" xml:space="preserve"><value>Can't be decrypted</value></data>
   <data name="Admin.Keys.UndecryptableNote" xml:space="preserve"><value>This key was saved under a different Secrets:MasterKey, so it can't be read and is not being used. It has not been disabled. Restore the original master key and it works again.</value></data>
   <data name="Admin.Keys.LastUsed" xml:space="preserve"><value>Last used:</value></data>

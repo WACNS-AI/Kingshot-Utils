@@ -40,4 +40,13 @@ public sealed class FakeApiKeyStore : IApiKeyStore
             Touched.Add(id);
         return Task.CompletedTask;
     }
+
+    public List<(int Id, bool? Mighty)> Tiers { get; } = [];
+
+    public Task SetTierAsync(int id, bool? mighty, CancellationToken ct = default)
+    {
+        lock (_gate)
+            Tiers.Add((id, mighty));
+        return Task.CompletedTask;
+    }
 }

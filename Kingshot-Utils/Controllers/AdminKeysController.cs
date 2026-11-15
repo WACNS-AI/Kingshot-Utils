@@ -10,7 +10,7 @@ namespace Kingshot_Utils.Controllers;
 [Authorize(Policy = AdminAuth.OwnerPolicy)]
 public sealed class AdminKeysController(ApiKeyStore store, IApiKeyTester tester, ApiKeyPool pool) : Controller
 {
-    private static readonly string[] DoneCodes = ["added", "enabled", "disabled", "deleted"];
+    private static readonly string[] DoneCodes = ["added", "enabled", "disabled", "deleted", "checked", "check-failed"];
 
     public const int LabelMaxLength = 80;
     public const int KeyMinLength = 8;
@@ -23,6 +23,15 @@ public sealed class AdminKeysController(ApiKeyStore store, IApiKeyTester tester,
     private async Task<AdminKeysPageModel> PageAsync(IReadOnlyList<string> errors, string? label, string? done, CancellationToken ct)
     {
         var keys = await store.ListAsync(ct);
+        // Keys never checked (added before the plan was recorded) are checked once, here; /usage costs no quota.
+        var toCheck = keys.Where(k => k.TierCheckedUtc is null && !k.Undecryptable).ToList();
+        if (toCheck.Count > 0)
+        {
+            foreach (var k in toCheck)
+                await CheckAsync(k.Id, ct);
+            keys = await store.ListAsync(ct);
+        }
+
         await pool.EnsureLoadedAsync(ct);
         return new AdminKeysPageModel(keys, pool.Snapshot(), errors, label, done);
     }
@@ -41,14 +50,15 @@ public sealed class AdminKeysController(ApiKeyStore store, IApiKeyTester tester,
 
         if (errors.Count == 0)
         {
-            var status = await tester.TestAsync(key, ct);
-            if (status == MightPulseStatus.Ok)
+            var check = await tester.TestAsync(key, ct);
+            if (check.Status == MightPulseStatus.Ok)
             {
-                await store.AddAsync(label, key, ct);
+                var id = await store.AddAsync(label, key, ct);
+                await store.SetTierAsync(id, check.Mighty, ct);
                 return Redirect("/admin/keys?done=added");
             }
 
-            errors.Add(status == MightPulseStatus.Unauthorized ? "KeyRejected" : "KeyUnreachable");
+            errors.Add(check.Status == MightPulseStatus.Unauthorized ? "KeyRejected" : "KeyUnreachable");
         }
 
         // The key is never echoed back; only the label is kept for the retry.
@@ -61,6 +71,23 @@ public sealed class AdminKeysController(ApiKeyStore store, IApiKeyTester tester,
     {
         await store.SetEnabledAsync(id, enabled, ct);
         return Redirect(enabled ? "/admin/keys?done=enabled" : "/admin/keys?done=disabled");
+    }
+
+    [HttpPost("{id:int}/check")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Check(int id, CancellationToken ct) =>
+        Redirect(await CheckAsync(id, ct) ? "/admin/keys?done=checked" : "/admin/keys?done=check-failed");
+
+    /// <summary>Asks /usage whether the key is on the Mighty plan and stores the answer. False when it could not tell.</summary>
+    private async Task<bool> CheckAsync(int id, CancellationToken ct)
+    {
+        if (await store.SecretOfAsync(id, ct) is not { } secret)
+            return false;
+        var check = await tester.TestAsync(secret, ct);
+        if (check.Status != MightPulseStatus.Ok || check.Mighty is null)
+            return false;
+        await store.SetTierAsync(id, check.Mighty, ct);
+        return true;
     }
 
     [HttpPost("{id:int}/delete")]

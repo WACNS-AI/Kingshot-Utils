@@ -429,6 +429,12 @@
   <data name="Admin.Keys.State.on" xml:space="preserve"><value>نشط</value></data>
   <data name="Admin.Keys.State.off" xml:space="preserve"><value>معطّل</value></data>
   <data name="Admin.Keys.State.invalid" xml:space="preserve"><value>مرفوض</value></data>
+  <data name="Admin.Keys.Tier.mighty" xml:space="preserve"><value>Mighty</value></data>
+  <data name="Admin.Keys.Tier.free" xml:space="preserve"><value>مجاني</value></data>
+  <data name="Admin.Keys.Tier.unknown" xml:space="preserve"><value>لم تُفحص الخطة</value></data>
+  <data name="Admin.Keys.CheckTier" xml:space="preserve"><value>افحص الخطة</value></data>
+  <data name="Admin.Keys.Done.checked" xml:space="preserve"><value>فُحصت الخطة.</value></data>
+  <data name="Admin.Keys.Done.check-failed" xml:space="preserve"><value>تعذّر فحص الخطة. حاول بعد قليل.</value></data>
   <data name="Admin.Keys.State.undecryptable" xml:space="preserve"><value>تعذّر فك التشفير</value></data>
   <data name="Admin.Keys.UndecryptableNote" xml:space="preserve"><value>حُفظ هذا المفتاح بمفتاح رئيسي مختلف (Secrets:MasterKey)، لذا لا يمكن قراءته ولا يُستخدم حاليًا. لم يتم تعطيله. أعد المفتاح الرئيسي الأصلي ليعمل من جديد.</value></data>
   <data name="Admin.Keys.LastUsed" xml:space="preserve"><value>آخر استخدام:</value></data>
