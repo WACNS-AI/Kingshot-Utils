@@ -39,6 +39,16 @@ Logs on the server: `/var/log/kingshot-deploy.log`, `/var/log/kingshot-backup.lo
 Upgrading the Oracle account to Pay As You Go keeps Always Free resources free and stops Oracle from reclaiming an
 idle free server.
 
+## Database client (Rider, DataGrip)
+
+MySQL is published on the server's loopback only (`127.0.0.1:3306`), so a client reaches it through SSH and the
+address never changes when the container is recreated.
+
+- **SSH/SSL tab:** use SSH tunnel, host `<server>`, port 22, user `ubuntu`, key pair `~/.ssh/kingshot_oracle`.
+- **General tab:** host `127.0.0.1`, port 3306, database `kingshot`, user `root` or `kingshot`.
+- Passwords: `ssh -i ~/.ssh/kingshot_oracle ubuntu@<server> sudo docker compose -f /opt/kingshot/compose.yml exec -T db printenv MYSQL_ROOT_PASSWORD`
+  (or `MYSQL_PASSWORD` for `kingshot`). Take a backup before changing live data.
+
 ## Backups
 
 - **Nightly, off-site:** 03:30 UTC to the R2 bucket, newest 14 kept. Run one now with `ssh ubuntu@<server> sudo /opt/kingshot/backup.sh`.
