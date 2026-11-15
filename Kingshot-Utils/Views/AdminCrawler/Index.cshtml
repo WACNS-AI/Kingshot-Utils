@@ -176,6 +176,10 @@
                 <input class="form-control@(Bad("Alliances") ? " is-invalid" : "")" id="c-alliances" name="alliancesPerKingdom" type="number" min="0" max="100" required value="@f.AlliancesPerKingdom" />
             </div>
             <div>
+                <label class="form-label" for="c-pagesize">@L["Admin.Crawler.Set.PageSize"]</label>
+                <input class="form-control@(Bad("PageSize") ? " is-invalid" : "")" id="c-pagesize" name="kingdomPageSize" type="number" min="1" max="100" required value="@f.KingdomPageSize" />
+            </div>
+            <div>
                 <label class="form-label" for="c-retry">@L["Admin.Crawler.Set.Retry"]</label>
                 <input class="form-control@(Bad("Retry") ? " is-invalid" : "")" id="c-retry" name="retryMinutes" type="number" min="1" max="1440" required value="@f.RetryMinutes" />
             </div>

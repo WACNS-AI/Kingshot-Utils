@@ -978,6 +978,10 @@
   <data name="Admin.Crawler.Error.PerMinute" xml:space="preserve"><value>يجب أن تكون الطلبات في الدقيقة من 1 إلى 1000.</value></data>
   <data name="Admin.Crawler.Error.Tick" xml:space="preserve"><value>التشغيل كل 5 إلى 3600 ثانية.</value></data>
   <data name="Admin.Crawler.Error.Alliances" xml:space="preserve"><value>يجب أن يكون عدد التحالفات لكل مملكة من 0 إلى 100.</value></data>
+  <data name="Admin.Crawler.Set.PageSize" xml:space="preserve"><value>عدد الممالك في كل صفحة من القائمة، لنطاق "كل الممالك" (1–100)</value></data>
+  <data name="Admin.Crawler.Error.PageSize" xml:space="preserve"><value>يجب أن يكون عدد الممالك في الصفحة من 1 إلى 100.</value></data>
+  <data name="Admin.Crawler.Stop.list_rejected" xml:space="preserve"><value>رُفض طلب قائمة الممالك (MightPulse لا يقبل حجم الصفحة هذا؛ جرّب 24)</value></data>
+  <data name="Admin.Crawler.Stop.list_failed" xml:space="preserve"><value>تعذّرت قراءة قائمة الممالك؛ ستُعاد المحاولة في التشغيل التالي</value></data>
   <data name="Admin.Crawler.Error.Retry" xml:space="preserve"><value>يجب أن تكون مهلة إعادة المحاولة من 1 إلى 1440 دقيقة.</value></data>
   <data name="Admin.Crawler.Error.MinChars" xml:space="preserve"><value>يجب أن يكون أقصر بحث من 1 إلى 20 حرفًا.</value></data>
   <data name="Admin.Crawler.Error.MaxResults" xml:space="preserve"><value>يجب أن يكون عدد النتائج من 5 إلى 200.</value></data>

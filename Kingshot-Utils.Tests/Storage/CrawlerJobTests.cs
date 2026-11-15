@@ -199,7 +199,7 @@ public class CrawlerJobTests
         e.Refresher.Rule = key =>
             key switch
             {
-                "kingdoms:1:100" => new(
+                "kingdoms:1:24" => new(
                     MightPulseStatus.Ok,
                     new KingdomPage
                     {
@@ -209,7 +209,7 @@ public class CrawlerJobTests
                         Kingdoms = [new KingdomDto { Kid = 5 }, new KingdomDto { Kid = 6 }],
                     }
                 ),
-                "kingdoms:2:100" => new(
+                "kingdoms:2:24" => new(
                     MightPulseStatus.Ok,
                     new KingdomPage
                     {
@@ -223,15 +223,29 @@ public class CrawlerJobTests
             };
 
         await e.Job.RunOnceAsync(T0, default);
-        Assert.Equal(["kingdoms:1:100", "kingdom:5", "kingdom:6"], e.Refresher.Calls);
+        Assert.Equal(["kingdoms:1:24", "kingdom:5", "kingdom:6"], e.Refresher.Calls);
         e.Refresher.Calls.Clear();
         await e.Job.RunOnceAsync(T0.AddMinutes(1), default);
-        Assert.Equal(["kingdoms:2:100", "kingdom:7"], e.Refresher.Calls);
+        Assert.Equal(["kingdoms:2:24", "kingdom:7"], e.Refresher.Calls);
         Assert.NotNull((await e.Job.StatsAsync()).AllKingdomsListedUtc);
 
         e.Refresher.Calls.Clear();
         await e.Job.RunOnceAsync(T0.AddMinutes(2), default);
         Assert.Empty(e.Refresher.Calls); // listed, and everything is fresh
+    }
+
+    [Fact]
+    public async Task All_scope_uses_the_page_size_setting_and_reports_a_refused_list()
+    {
+        using var e = new Env();
+        await e.Configure(s => Home(s) with { CrawlerScope = CrawlerScope.All, CrawlerKingdomPageSize = 100 });
+        e.Refresher.Rule = key => key == "kingdoms:1:100" ? new(MightPulseStatus.InvalidRequest, null) : null;
+
+        await e.Job.RunOnceAsync(T0, default);
+
+        Assert.Equal(["kingdoms:1:100"], e.Refresher.Calls);
+        Assert.Equal("list_rejected", (await e.Job.StatsAsync()).LastStop);
+        Assert.Equal(1, (await e.Job.StatsAsync()).AllKingdomsNextPage ?? 1);
     }
 
     [Fact]
@@ -254,6 +268,7 @@ public class CrawlerJobTests
                 ["maxCallsPerMinute"] = "30",
                 ["tickSeconds"] = "20",
                 ["alliancesPerKingdom"] = "50",
+                ["kingdomPageSize"] = "24",
                 ["retryMinutes"] = "5",
                 ["searchMinChars"] = "3",
                 ["searchMaxResults"] = "40",

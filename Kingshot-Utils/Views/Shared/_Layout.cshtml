@@ -94,11 +94,21 @@
             }
         </a>
 
-        <nav class="topnav" aria-label="@L["Nav.Main"]">
+        @* Links that do not fit move into "More" (site.js, fitTopnav); without scripts the row wraps instead. *@
+        <nav class="topnav" aria-label="@L["Nav.Main"]" data-topnav>
             @foreach (var item in nav)
             {
                 <a class="topnav-link" href="@Url.Content(item.Href)" aria-current="@Current(item.Section)" data-nav="@item.Section">@L[item.Key]</a>
             }
+            <div class="dropdown topnav-more" data-topnav-more hidden>
+                <button type="button" class="topnav-link topnav-more-btn" data-bs-toggle="dropdown" aria-expanded="false">@L["Nav.More"]<span class="topnav-caret" aria-hidden="true"></span></button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    @foreach (var item in nav)
+                    {
+                        <li data-nav-more="@item.Section" hidden><a class="dropdown-item" href="@Url.Content(item.Href)" aria-current="@Current(item.Section)">@L[item.Key]</a></li>
+                    }
+                </ul>
+            </div>
         </nav>
 
         <div class="shell-tools">

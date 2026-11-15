@@ -41,7 +41,14 @@ public sealed class ApiKeyPool : IDisposable
         public CircuitBreaker Breaker { get; } = breaker;
         public ApiKeyLease Lease { get; } = new(record.Id, secret, governor, breaker);
         public DateTimeOffset LastTouch;
+
+        /// <summary>Kinds of resource this key was refused (403, e.g. <c>mighty_required</c> on a free key). The key stays
+        /// in use for everything else; the set lives until the key is edited or the site restarts.</summary>
+        public ConcurrentDictionary<string, byte> RefusedKinds { get; } = new(StringComparer.Ordinal);
     }
+
+    /// <summary>The kind part of a resource key ("kvk:123" → "kvk").</summary>
+    public static string KindOf(string resourceKey) => resourceKey.Split(':', 2)[0];
 
     private readonly IApiKeyStore _store;
     private readonly TimeProvider _time;
@@ -117,7 +124,8 @@ public sealed class ApiKeyPool : IDisposable
     {
         await EnsureLoadedAsync(ct).ConfigureAwait(false);
         var now = _time.GetUtcNow();
-        var candidates = Selectable(_entries);
+        var kind = KindOf(resourceKey);
+        var candidates = Selectable(_entries).Where(e => !e.RefusedKinds.ContainsKey(kind)).ToList();
         if (candidates.Count == 0)
             return null;
         if (priority == CallPriority.Background && CombinedRoom(candidates) <= interactiveDailyReserve)
@@ -148,8 +156,16 @@ public sealed class ApiKeyPool : IDisposable
     /// <summary>A lease for the first key in the pool whatever its state, for the admin's usage view. No accounting.</summary>
     public ApiKeyLease? FirstLease() => _entries.FirstOrDefault()?.Lease;
 
-    /// <summary>Records the outcome of a call made with <paramref name="lease"/>.</summary>
-    public void Report(ApiKeyLease lease, MightPulseStatus status, TimeSpan? retryAfter)
+    /// <summary>True when every usable key has been refused this kind of resource (a 403 such as <c>mighty_required</c>).</summary>
+    public bool RefusedEverywhere(string resourceKey)
+    {
+        var kind = KindOf(resourceKey);
+        var usable = Selectable(_entries);
+        return usable.Count > 0 && usable.All(e => e.RefusedKinds.ContainsKey(kind));
+    }
+
+    /// <summary>Records the outcome of a call made with <paramref name="lease"/> for <paramref name="resourceKey"/>.</summary>
+    public void Report(ApiKeyLease lease, MightPulseStatus status, TimeSpan? retryAfter, string? resourceKey = null)
     {
         switch (status)
         {
@@ -157,7 +173,13 @@ public sealed class ApiKeyPool : IDisposable
                 // A Retry-After of 0 must still take the key out for a moment, or in-call failover could pick it again.
                 lease.Governor.Block(retryAfter is { } ra ? (ra < MinBlock ? MinBlock : ra) : DefaultBlock);
                 break;
-            case MightPulseStatus.Unauthorized or MightPulseStatus.Forbidden:
+            case MightPulseStatus.Forbidden:
+                // The key works but may not use this endpoint (a free key on a Mighty-only one): skip it for this kind
+                // only. Only a 401 means the key itself is bad.
+                if (_entries.FirstOrDefault(e => e.Record.Id == lease.KeyId) is { } refused)
+                    refused.RefusedKinds[resourceKey is null ? "" : KindOf(resourceKey)] = 0;
+                break;
+            case MightPulseStatus.Unauthorized:
                 Remove(lease.KeyId);
                 _ = RunQuietly(() => _store.MarkInvalidAsync(lease.KeyId), "Flagging a rejected MightPulse key failed");
                 break;

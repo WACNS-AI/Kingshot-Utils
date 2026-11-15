@@ -112,7 +112,12 @@ public sealed class ApiKeyStore(IMySqlDb db, ISecretProtector protector, ILogger
 
     public async Task SetEnabledAsync(int id, bool enabled, CancellationToken ct = default)
     {
-        await db.ExecuteAsync("UPDATE api_keys SET enabled = @enabled WHERE id = @id", new { id, enabled }, ct);
+        // Turning a key back on also clears "rejected": the owner is vouching for it, and a still-bad key is flagged again on its next 401.
+        await db.ExecuteAsync(
+            "UPDATE api_keys SET enabled = @enabled, invalid = CASE WHEN @enabled THEN 0 ELSE invalid END WHERE id = @id",
+            new { id, enabled },
+            ct
+        );
         Changed?.Invoke();
     }
 
