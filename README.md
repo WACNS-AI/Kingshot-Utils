@@ -66,8 +66,10 @@ dotnet user-secrets set 'Secrets:MasterKey' ([Convert]::ToBase64String([Security
 dotnet run --project Kingshot-Utils
 ```
 
-Running the tests needs a server-level connection whose user can `CREATE`/`DROP DATABASE`; each test run creates and
-drops its own `kingshot_test_<guid>` database:
+Running the tests needs a server-level connection whose user can `CREATE`/`DROP DATABASE` on `kingshot_test_%`. The
+migrations run once into a `kingshot_test_tmpl_<hash>` template (rebuilt when a migration changes). Each test gets its
+own `kingshot_test_*` database copied from it, and that database is reset and reused by later tests in the same run
+(see `Kingshot-Utils.Tests/Infrastructure/TestDatabases.cs`):
 
 ```powershell
 dotnet user-secrets set 'ConnectionStrings:TestServer' 'Server=localhost;Port=3306;User ID=root;Password=...' --project Kingshot-Utils.Tests

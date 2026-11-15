@@ -10,14 +10,17 @@ using MySqlConnector;
 namespace Kingshot_Utils.Tests.Infrastructure;
 
 /// <summary>
-/// Boots the web app against a throwaway database (kingshot_test_&lt;guid&gt;) created from ConnectionStrings:TestServer.
+/// Boots the web app against a throwaway database (kingshot_test_&lt;time&gt;_&lt;guid&gt;) on ConnectionStrings:TestServer. The
+/// database arrives already migrated and holding only the seeded rows (a reset one from the pool or a copy of the migrated
+/// template, see <see cref="TestDatabases"/>), so startup finds nothing to apply; on dispose it goes back to the pool.
 /// </summary>
 public sealed class SiteFactory : WebApplicationFactory<Program>
 {
     private readonly string _serverConnectionString;
-    private readonly string _databaseName = $"kingshot_test_{Guid.NewGuid():N}";
+    private readonly string _databaseName;
     private readonly string _defaultConnectionString;
     private Action<IServiceCollection>? _configureTestServices;
+    private int _databaseReturned;
 
     public SiteFactory()
     {
@@ -35,13 +38,8 @@ public sealed class SiteFactory : WebApplicationFactory<Program>
         }
 
         _serverConnectionString = server;
+        _databaseName = TestDatabases.Rent(server);
         _defaultConnectionString = new MySqlConnectionStringBuilder(server) { Database = _databaseName }.ConnectionString;
-
-        using var conn = new MySqlConnection(_serverConnectionString);
-        conn.Open();
-        using var cmd = conn.CreateCommand();
-        cmd.CommandText = $"CREATE DATABASE `{_databaseName}` CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci";
-        cmd.ExecuteNonQuery();
     }
 
     /// <summary>Connection string of this factory's throwaway database (lets a second factory share it).</summary>
@@ -109,7 +107,11 @@ public sealed class SiteFactory : WebApplicationFactory<Program>
         var host = base.CreateHost(builder);
         // Safety guard: tests drop tables, so never run against anything but the throwaway database.
         var actual = host.Services.GetRequiredService<IMySqlDb>().ExecuteScalarAsync<string>("SELECT DATABASE()").GetAwaiter().GetResult();
-        if (actual is null || !actual.StartsWith("kingshot_test_", StringComparison.Ordinal))
+        if (
+            actual is null
+            || !actual.StartsWith(TestDatabases.TestPrefix, StringComparison.Ordinal)
+            || actual.StartsWith(TestDatabases.TemplatePrefix, StringComparison.Ordinal)
+        )
         {
             host.Dispose();
             throw new InvalidOperationException(
@@ -124,16 +126,14 @@ public sealed class SiteFactory : WebApplicationFactory<Program>
     protected override void Dispose(bool disposing)
     {
         base.Dispose(disposing);
-        if (!disposing)
+        // Dispose can run more than once (Dispose and DisposeAsync); the database goes back to the pool only once, or two
+        // tests would share it.
+        if (!disposing || Interlocked.Exchange(ref _databaseReturned, 1) == 1)
         {
             return;
         }
 
         MySqlConnection.ClearAllPools();
-        using var conn = new MySqlConnection(_serverConnectionString);
-        conn.Open();
-        using var cmd = conn.CreateCommand();
-        cmd.CommandText = $"DROP DATABASE IF EXISTS `{_databaseName}`";
-        cmd.ExecuteNonQuery();
+        TestDatabases.Return(_serverConnectionString, _databaseName);
     }
 }
