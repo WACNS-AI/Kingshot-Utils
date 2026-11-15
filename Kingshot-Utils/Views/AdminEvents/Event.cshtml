@@ -223,5 +223,9 @@
         </div>
     }
 
+    @if (Model.Lineup is { } lineup)
+    {
+        <partial name="_Lineup" model="Model" />
+    }
 </div>
 </div>
