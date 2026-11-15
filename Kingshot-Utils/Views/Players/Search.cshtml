@@ -65,7 +65,7 @@ else
                             <span class="cell-mute">—</span>
                         }
                     </td>
-                    <td class="cell-num">@(h.Power is { } p ? p.ToString("N0", inv) : "—")</td>
+                    <td class="cell-num">@Html.CompactNumber(h.Power, nullMark: true)</td>
                 </tr>
             }
             </tbody>

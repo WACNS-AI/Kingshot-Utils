@@ -11,7 +11,12 @@ namespace Kingshot_Utils.Controllers;
 
 [Route("kingdoms")]
 [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
-public sealed class KingdomsController(KingdomService kingdoms, BrowseOtherGate browse, IAccessService access) : Controller
+public sealed class KingdomsController(
+    KingdomService kingdoms,
+    BrowseOtherGate browse,
+    IAccessService access,
+    Kingshot_Utils.Privacy.PlayerRemovals removals
+) : Controller
 {
     [HttpGet("")]
     public Task<IActionResult> Index(int page, CancellationToken ct) => IndexView(page, null, false, ct);
@@ -59,7 +64,7 @@ public sealed class KingdomsController(KingdomService kingdoms, BrowseOtherGate 
             Response.StatusCode = StatusCodes.Status404NotFound;
         }
 
-        return View("Leaderboard", new KingdomBoardPageVm(kid, slug, page));
+        return View("Leaderboard", new KingdomBoardPageVm(kid, slug, page, await removals.RemovedGovernorIdsAsync(ct)));
     }
 
     private async Task<IActionResult> IndexView(int page, string? goValue, bool goInvalid, CancellationToken ct) =>

@@ -93,6 +93,9 @@ public class PlayersPagesTests
         Assert.Contains("<meta name=\"retry-after\" content=\"7\"", html);
         Assert.Contains("data-problem=\"Pending\"", html);
         Assert.Contains("MightPulse is fetching this for the first time", html);
+        // What site.js shows once its automatic reloads stop: the stalled sentence and a hidden Reload button.
+        Assert.Contains("data-stalled-text=\"This is taking longer than usual. Reload the page to check again.\"", html);
+        Assert.Matches("<button type=\"button\"[^>]*data-reload hidden>Reload</button>", html);
         Assert.DoesNotContain("data-problem=\"NotFound\"", html);
     }
 

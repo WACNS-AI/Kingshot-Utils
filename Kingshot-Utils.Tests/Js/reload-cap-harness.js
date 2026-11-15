@@ -1,12 +1,25 @@
 // Runs site.js in a stub DOM and counts automatic reloads for one URL across simulated page loads.
+// Each pending load also carries the Pending notice (_ApiProblem.cshtml) so the stalled state after the cap can be checked.
 const fs = require('fs'); const vm = require('vm');
-const src = fs.readFileSync(process.argv[2], 'utf8').replace(/^\uFEFF/, '');
+const src = fs.readFileSync(process.argv[2], 'utf8').replace(/^﻿/, '');
 const store = {};
+const reloadKey = 'ks-auto-reload:/players/1';
+function pendingNotice() {
+  const text = { textContent: 'The page will refresh by itself in a few seconds.' };
+  const button = { hidden: true, handlers: {}, addEventListener(type, fn) { this.handlers[type] = fn; } };
+  return {
+    text, button,
+    getAttribute: name => (name === 'data-stalled-text' ? 'STALLED' : null),
+    querySelector: s => (s === '.notice-text' ? text : s === '[data-reload]' ? button : null),
+  };
+}
 function load(pending) {
   let reloaded = false, timers = [];
+  const notice = pending ? pendingNotice() : null;
   const doc = {
     readyState: 'complete', documentElement: { lang: 'en' },
-    querySelector: s => (s.includes('retry-after') && pending) ? { getAttribute: () => '5' } : null,
+    querySelector: s => (s.includes('retry-after') && pending) ? { getAttribute: () => '5' }
+      : (s === '[data-problem="Pending"]' ? notice : null),
     querySelectorAll: () => ({ forEach() {} }), getElementById: () => null, addEventListener: () => {},
   };
   const win = { location: { pathname: '/players/1', search: '', reload: () => { reloaded = true; } },
@@ -15,9 +28,22 @@ function load(pending) {
   ctx.window.document = doc; ctx.self = win;
   try { vm.runInNewContext(src, ctx); } catch (e) { console.error('script error', e.message); }
   timers.forEach(f => f());
-  return reloaded;
+  return { reloaded, notice, wasReloaded: () => reloaded };
 }
-let n = 0; for (let i = 0; i < 20; i++) { if (load(true)) n++; else break; }
-const afterReset = (load(false), load(true));
-console.log(JSON.stringify({ reloadsBeforeStop: n, reloadsAgainAfterNonPendingPage: afterReset }));
-process.exit(n === 12 && afterReset ? 0 : 1);
+let n = 0, stalled = null;
+for (let i = 0; i < 20; i++) { const r = load(true); if (r.reloaded) n++; else { stalled = r; break; } }
+const result = { reloadsBeforeStop: n };
+if (stalled) {
+  result.stalledTextShown = stalled.notice.text.textContent === 'STALLED';
+  result.reloadButtonVisible = stalled.notice.button.hidden === false;
+  const click = stalled.notice.button.handlers.click;
+  if (click) click({ preventDefault() {} });
+  result.countAfterClick = reloadKey in store ? store[reloadKey] : null;
+  result.reloadedAfterClick = stalled.wasReloaded();
+}
+// A page under the cap keeps the usual sentence and no button.
+const early = (load(false), load(true));
+result.reloadsAgainAfterNonPendingPage = early.reloaded;
+result.earlyTextUnchanged = early.notice.text.textContent !== 'STALLED' && early.notice.button.hidden === true;
+console.log(JSON.stringify(result));
+process.exit(n === 12 && early.reloaded ? 0 : 1);

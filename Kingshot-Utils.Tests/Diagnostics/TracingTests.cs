@@ -82,6 +82,9 @@ public class TracingTests
         Assert.DoesNotContain(span.TagObjects, t => (t.Value?.ToString() ?? "").Contains("secret-test-key"));
     }
 
+    /// <summary>Set only in this test's own async flow, so ticks from other test hosts running in parallel are ignored.</summary>
+    private static readonly AsyncLocal<bool> OwnTicks = new();
+
     [Fact]
     public async Task Background_ticks_get_their_own_trace_id()
     {
@@ -90,16 +93,27 @@ public class TracingTests
         {
             ShouldListenTo = s => s.Name == Telemetry.SourceName,
             Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded,
-            ActivityStopped = a => seen.Add(a),
+            ActivityStopped = a =>
+            {
+                // The listener is process-wide: other hosts' timers stop ticks too. Keep only the ones run below.
+                if (!OwnTicks.Value || a.DisplayName != "HomeRefreshJob tick")
+                    return;
+                lock (seen)
+                    seen.Add(a);
+            },
         };
         ActivitySource.AddActivityListener(listener);
         using var f = new SiteFactory();
         var job = f.Services.GetServices<Microsoft.Extensions.Hosting.IHostedService>().OfType<HomeRefreshJob>().Single();
 
+        OwnTicks.Value = true;
         await job.RunOnceAsync(DateTimeOffset.UtcNow, CancellationToken.None);
         await job.RunOnceAsync(DateTimeOffset.UtcNow, CancellationToken.None);
+        OwnTicks.Value = false;
 
-        var ticks = seen.Where(a => a.DisplayName == "HomeRefreshJob tick").ToList();
+        List<Activity> ticks;
+        lock (seen)
+            ticks = seen.ToList();
         Assert.Equal(2, ticks.Count);
         Assert.NotEqual(ticks[0].TraceId, ticks[1].TraceId);
         Assert.Equal(default, ticks[0].ParentSpanId);

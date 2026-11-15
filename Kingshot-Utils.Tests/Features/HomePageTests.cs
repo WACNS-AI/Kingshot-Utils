@@ -81,7 +81,6 @@ public class HomePageTests
         Assert.Contains("action=\"/alliances/lookup\"", html);
         Assert.Contains("action=\"/kingdoms/go\"", html);
         Assert.Contains("data-state=\"not-configured\"", html);
-        Assert.Contains("href=\"/admin\"", html);
         Assert.DoesNotContain("class=\"chronicle\"", html);
         Assert.Equal(0, fake.TotalCalls);
     }
@@ -203,5 +202,20 @@ public class HomePageTests
         Assert.Equal(HttpStatusCode.OK, status);
         Assert.Contains("dir=\"rtl\"", html);
         Assert.Contains("data-section=\"kvk\"", html);
+    }
+
+    [Fact]
+    public async Task Unconfigured_home_shows_setup_link_only_to_owner()
+    {
+        using var f = FactoryWith(new FakeMightPulseClient());
+
+        var (_, anonymous) = await GetAsync(f, "/");
+        Assert.Contains("This site isn&#x27;t set up yet. Check back soon.", anonymous);
+        Assert.DoesNotContain("href=\"/admin\"", anonymous);
+
+        var owner = await Kingshot_Utils.Tests.Admin.AdminSession.SignedInAsync(f);
+        var html = await (await owner.GetAsync("/")).Content.ReadAsStringAsync();
+        Assert.Contains("href=\"/admin\"", html);
+        Assert.DoesNotContain("Check back soon", html);
     }
 }

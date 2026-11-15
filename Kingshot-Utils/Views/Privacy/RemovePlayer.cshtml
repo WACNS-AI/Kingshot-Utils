@@ -1,0 +1,65 @@
+@using Kingshot_Utils.Controllers
+@using Kingshot_Utils.Privacy
+@model RemovePlayerFormVm
+@{
+    ViewData["Title"] = L["RemovePlayer.Title"].Value;
+}
+
+<article class="legal" aria-labelledby="remove-title">
+    <h1 id="remove-title" class="page-title">@L["RemovePlayer.Title"]</h1>
+    <p class="legal-lead">@L["RemovePlayer.Intro"]</p>
+
+    @if (Model.Sent)
+    {
+        <div class="notice notice--info" role="status" data-removal-sent>
+            <span class="notice-swatch" aria-hidden="true"></span>
+            <p class="notice-text">@L["RemovePlayer.Sent"]</p>
+        </div>
+    }
+    else
+    {
+        <h2 class="section-head">@L["RemovePlayer.What.Title"]</h2>
+        <p>@L["RemovePlayer.What.Body"]</p>
+
+        <form class="removal-form" method="post" action="/privacy/remove-player" novalidate data-removal-form>
+            @Html.AntiForgeryToken()
+            <div class="removal-field">
+                <label class="form-label" for="rm-id">@L["RemovePlayer.GovernorId"]</label>
+                <input class="form-control@(Model.GovernorIdInvalid ? " is-invalid" : "")" id="rm-id" name="governorId" type="text"
+                       inputmode="numeric" autocomplete="off" spellcheck="false" dir="ltr" maxlength="20" required
+                       value="@Model.GovernorId" aria-invalid="@(Model.GovernorIdInvalid ? "true" : null)"
+                       aria-describedby="@(Model.GovernorIdInvalid ? "rm-id-error" : null)" />
+                @if (Model.GovernorIdInvalid)
+                {
+                    <p class="field-error" id="rm-id-error" data-validation="GovernorId">@L["Validation.GovernorId"]</p>
+                }
+            </div>
+            <div class="removal-field">
+                <label class="form-label" for="rm-reason">@L["RemovePlayer.Reason"]</label>
+                <textarea class="form-control@(Model.ReasonInvalid ? " is-invalid" : "")" id="rm-reason" name="reason" dir="auto" rows="4"
+                          maxlength="@PlayerRemovals.MaxReason" required aria-invalid="@(Model.ReasonInvalid ? "true" : null)"
+                          aria-describedby="rm-reason-help@(Model.ReasonInvalid ? " rm-reason-error" : "")">@Model.Reason</textarea>
+                <p class="meta field-help" id="rm-reason-help">@L["RemovePlayer.ReasonHelp"]</p>
+                @if (Model.ReasonInvalid)
+                {
+                    <p class="field-error" id="rm-reason-error" data-validation="Reason">@L["RemovePlayer.Error.Reason"]</p>
+                }
+            </div>
+            <div class="removal-field">
+                <label class="form-label" for="rm-contact">@L["RemovePlayer.Contact"]</label>
+                <input class="form-control@(Model.ContactInvalid ? " is-invalid" : "")" id="rm-contact" name="contact" type="text"
+                       autocomplete="email" dir="auto" maxlength="@PlayerRemovals.MaxContact" value="@Model.Contact"
+                       aria-invalid="@(Model.ContactInvalid ? "true" : null)"
+                       aria-describedby="rm-contact-help@(Model.ContactInvalid ? " rm-contact-error" : "")" />
+                <p class="meta field-help" id="rm-contact-help">@L["RemovePlayer.ContactHelp"]</p>
+                @if (Model.ContactInvalid)
+                {
+                    <p class="field-error" id="rm-contact-error" data-validation="Contact">@L["RemovePlayer.Error.Contact"]</p>
+                }
+            </div>
+            <button type="submit" class="btn btn-primary">@L["RemovePlayer.Submit"]</button>
+        </form>
+    }
+
+    <p class="meta"><a href="~/privacy">@L["DeleteData.BackToPrivacy"]</a></p>
+</article>

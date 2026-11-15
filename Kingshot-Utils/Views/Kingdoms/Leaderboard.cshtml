@@ -112,16 +112,25 @@
                         }
                         else
                         {
-                            <td data-value="@(r.Name ?? r.GovernorId)">
-                                @if (r.GovernorId is { } gid)
-                                {
-                                    <a href="/players/@gid">@Html.GameName(r.Name ?? gid)</a>
-                                }
-                                else
-                                {
-                                    @Html.GameName(r.Name)
-                                }
-                            </td>
+                            if (Model.IsRemoved(r.GovernorId))
+                            {
+                                <td data-value="@L["Players.RemovedName"]" data-removed-player>
+                                    <span class="cell-mute">@L["Players.RemovedName"]</span>
+                                </td>
+                            }
+                            else
+                            {
+                                <td data-value="@(r.Name ?? r.GovernorId)">
+                                    @if (r.GovernorId is { } gid)
+                                    {
+                                        <a href="/players/@gid">@Html.GameName(r.Name ?? gid)</a>
+                                    }
+                                    else
+                                    {
+                                        @Html.GameName(r.Name)
+                                    }
+                                </td>
+                            }
                             <td class="cell-num" data-value="@Inv(r.Score)">@Html.CompactNumber(r.Score, nullMark: true)</td>
                             <td data-value="@r.Tag">
                                 @if (r.Tag is { } tag)

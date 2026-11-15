@@ -27,6 +27,6 @@ public class HomeController(HomeService home, IStringLocalizer<SharedResource> l
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {
-        return View(new ErrorViewModel { RequestId = Kingshot_Utils.Diagnostics.TraceRef.Current(HttpContext) });
+        return View(ErrorViewModel.For(HttpContext));
     }
 }

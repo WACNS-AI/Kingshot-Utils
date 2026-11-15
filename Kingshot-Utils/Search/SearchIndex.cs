@@ -24,9 +24,15 @@ public sealed record AllianceHit(int Kid, string Tag, long? Aid, string? Name, l
 /// <summary>
 /// Name search over everything the site has stored. Every saved MightPulse copy is read for players and alliances
 /// (a player page, a batch, an alliance with its members, a ranking board, a kingdom's boards) and upserted into
-/// <c>search_players</c> / <c>search_alliances</c>. Indexing never fails the save that triggered it.
+/// <c>search_players</c> / <c>search_alliances</c>. Indexing never fails the save that triggered it. Players on the removal
+/// list (when one is registered) get no row, wherever they appear (a roster, a batch, a board).
 /// </summary>
-public sealed class SearchIndex(IMySqlDb db, TimeProvider time, ILogger<SearchIndex>? logger = null)
+public sealed class SearchIndex(
+    IMySqlDb db,
+    TimeProvider time,
+    ILogger<SearchIndex>? logger = null,
+    Privacy.PlayerRemovals? removals = null
+)
 {
     private const string PowerBoardPlayers = "personal_power";
     private const string PowerBoardAlliances = "alliance_power";
@@ -44,6 +50,8 @@ public sealed class SearchIndex(IMySqlDb db, TimeProvider time, ILogger<SearchIn
             var players = new List<PlayerRow>();
             var alliances = new List<AllianceRow>();
             Collect(copy.Key.Split(':', 2)[0], copy.Json, players, alliances);
+            if (removals is not null)
+                players = await WithoutRemovedAsync(players, removals, ct);
             await UpsertPlayersAsync(players, ct);
             await UpsertAlliancesAsync(alliances, ct);
         }
@@ -51,6 +59,22 @@ public sealed class SearchIndex(IMySqlDb db, TimeProvider time, ILogger<SearchIn
         {
             logger?.LogWarning(ex, "Indexing {ResourceKey} for search failed", copy.Key);
         }
+    }
+
+    private static async Task<List<PlayerRow>> WithoutRemovedAsync(
+        List<PlayerRow> rows,
+        Privacy.PlayerRemovals removals,
+        CancellationToken ct
+    )
+    {
+        var kept = new List<PlayerRow>(rows.Count);
+        foreach (var r in rows)
+        {
+            if (!await removals.IsRemovedAsync(r.GovernorId, r.Uid, ct))
+                kept.Add(r);
+        }
+
+        return kept;
     }
 
     private static void Collect(string kind, string json, List<PlayerRow> players, List<AllianceRow> alliances)

@@ -11,8 +11,13 @@ namespace Kingshot_Utils.Controllers;
 
 [Route("players")]
 [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
-public sealed class PlayersController(PlayerService players, IAccessService access, SearchIndex search, ISiteSettingsService settings)
-    : Controller
+public sealed class PlayersController(
+    PlayerService players,
+    IAccessService access,
+    SearchIndex search,
+    ISiteSettingsService settings,
+    Kingshot_Utils.Privacy.PlayerRemovals removals
+) : Controller
 {
     [HttpGet(""), RequireFeature("player.lookup")]
     public IActionResult Index() => View(new PlayersIndexVm());
@@ -45,7 +50,14 @@ public sealed class PlayersController(PlayerService players, IAccessService acce
     [HttpGet("compare"), RequireFeature("player.compare")]
     public async Task<IActionResult> Compare(string? ids, CancellationToken ct)
     {
-        var list = IdParsing.ParseGovernorIdList(ids);
+        var list = new List<string>();
+        foreach (var gid in IdParsing.ParseGovernorIdList(ids))
+        {
+            // Players on the removal list are not looked up (or saved again through the batch copy).
+            if (!await removals.IsRemovedAsync(gid, gid, ct))
+                list.Add(gid);
+        }
+
         if (list.Count == 0)
         {
             return View(nameof(Index), new PlayersIndexVm { CompareInput = ids, CompareInvalid = true });
@@ -66,6 +78,14 @@ public sealed class PlayersController(PlayerService players, IAccessService acce
         if (governorId != id)
         {
             return RedirectToAction(nameof(Profile), new { id = governorId });
+        }
+
+        // A player on the removal list: no lookup, no saved copy. The digits are checked as a uid too, since the same
+        // number may be the uid the list recorded for them.
+        if (await removals.IsRemovedAsync(governorId, governorId, ct))
+        {
+            Response.StatusCode = StatusCodes.Status410Gone;
+            return View("Removed");
         }
 
         var page = await players.GetProfileAsync(governorId, ct);
