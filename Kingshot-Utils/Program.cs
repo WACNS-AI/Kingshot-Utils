@@ -150,6 +150,8 @@ builder.Services.AddSingleton<UserDirectory>();
 builder.Services.AddSingleton<Kingshot_Utils.Access.FeatureAccessStore>();
 builder.Services.AddScoped<Kingshot_Utils.Access.IAccessService, Kingshot_Utils.Access.AccessService>();
 builder.Services.AddScoped<Kingshot_Utils.MightPulse.Storage.RefreshService>();
+builder.Services.AddScoped<Kingshot_Utils.Accounts.UserHomeStore>();
+builder.Services.AddScoped<Kingshot_Utils.Accounts.HomeKingdomResolver>();
 builder.Services.AddScoped<Kingshot_Utils.Access.BrowseOtherGate>();
 builder.Services.AddSingleton<LoginThrottle>();
 builder.Services.AddSingleton<Kingshot_Utils.Accounts.AccountService>();

@@ -45,7 +45,8 @@ public sealed record HomeVm(
     PageResult<AllianceSummaryVm>? Alliance,
     PageResult<KingdomSummaryVm>? Kingdom,
     PageResult<KvkVm>? Kvk,
-    PageResult<IReadOnlyList<EventItemVm>>? Events
+    PageResult<IReadOnlyList<EventItemVm>>? Events,
+    bool Personal = false
 )
 {
     public static HomeVm NotConfigured { get; } = new(false, null, null, null, null, null, null);

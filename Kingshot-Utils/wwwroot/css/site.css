@@ -3076,6 +3076,10 @@ a.home-vs-side:hover .home-vs-name {
 
 .footer-links a { display: inline-flex; align-items: center; min-block-size: 32px; }
 .acct-plan { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0; }
+.acct-home-form { display: grid; gap: 8px; max-inline-size: 32rem; margin-block-end: 8px; }
+.acct-home-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
+.acct-home-form .btn { justify-self: start; }
+.home-whose { margin: 0 0 12px; }
 
 /* Feature gates: the tap-to-enlarge link around a profile picture, the notice standing in for gated coordinates, plan perks. */
 .profile-avatar-link { flex: none; display: block; line-height: 0; border-radius: var(--ks-radius); }

@@ -12,13 +12,13 @@ namespace Kingshot_Utils.Controllers;
 
 [Route("kvk")]
 [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
-public sealed class KvkController(KvkService kvk, SafeSiteSettings settings, BrowseOtherGate browse) : Controller
+public sealed class KvkController(KvkService kvk, Kingshot_Utils.Accounts.HomeKingdomResolver homes, BrowseOtherGate browse) : Controller
 {
     /// <summary>The home kingdom's KvK when one is configured, otherwise a kingdom form.</summary>
     [HttpGet("")]
     public async Task<IActionResult> Index(CancellationToken ct)
     {
-        var home = (await settings.GetAsync(ct)).HomeKingdomId;
+        var home = (await homes.ResolveAsync(ct))?.Kid;
         return home is > 0
             ? Redirect($"/kvk/{home.Value.ToString(CultureInfo.InvariantCulture)}")
             : View(new KvkPageVm(null, null, null, false));

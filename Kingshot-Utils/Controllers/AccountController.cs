@@ -1,6 +1,9 @@
 using System.Globalization;
 using Kingshot_Utils.Accounts;
 using Kingshot_Utils.Audit;
+using Kingshot_Utils.Features.Input;
+using Kingshot_Utils.Localization;
+using Kingshot_Utils.MightPulse;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -13,7 +16,10 @@ public sealed class AccountController(
     AuthProviderStore providers,
     CurrentVisitor visitor,
     PlanService plans,
-    TimeProvider time
+    TimeProvider time,
+    UserHomeStore homes,
+    SafeSiteSettings settings,
+    IMightPulseClient mightPulse
 ) : Controller
 {
     private const string ProviderItem = "provider";
@@ -22,7 +28,7 @@ public sealed class AccountController(
     private const string CallbackPath = "/signin/callback";
 
     private static readonly string[] SignInErrors = ["denied", "failed", "banned"];
-    private static readonly string[] AccountDone = ["linked", "unlinked", "primary", "already", "transferred"];
+    private static readonly string[] AccountDone = ["linked", "unlinked", "primary", "already", "transferred", "home", "homecleared"];
     private static readonly string[] AccountErrors =
     [
         "lastlogin",
@@ -34,6 +40,8 @@ public sealed class AccountController(
         "linkdenied",
         "linkfailed",
         "owner",
+        "homekingdom",
+        "homealliance",
     ];
 
     // -------------------------------------------------------------- sign in --
@@ -166,7 +174,9 @@ public sealed class AccountController(
                 Whitelist(r, AccountDone),
                 Whitelist(r, AccountErrors),
                 plan,
-                assignment?.PlanId == plan.Id ? assignment.EndsUtc : null
+                assignment?.PlanId == plan.Id ? assignment.EndsUtc : null,
+                await homes.GetAsync(user.Id, ct),
+                (await settings.GetAsync(ct)).HomeKingdomId
             )
         );
     }
@@ -220,6 +230,41 @@ public sealed class AccountController(
         );
     }
 
+    /// <summary>Saves the player's own home kingdom (and optional alliance tag), or clears it to follow the site's home.</summary>
+    [HttpPost("account/home")]
+    [Audit("account.home")]
+    [Authorize(AuthenticationSchemes = AuthSchemes.User)]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Home(string? kingdom, string? tag, bool clear, CancellationToken ct)
+    {
+        var userId = visitor.UserId!.Value;
+        if (clear)
+        {
+            await homes.ClearAsync(userId, ct);
+            return Redirect("/account?r=homecleared#acct-home");
+        }
+
+        if (!IdParsing.TryParseKingdomId(kingdom, out var kid))
+            return Redirect("/account?r=homekingdom#acct-home");
+
+        string? allianceTag = null;
+        if (!string.IsNullOrWhiteSpace(tag))
+        {
+            if (!IdParsing.TryParseAllianceTag(tag, out var parsed))
+                return Redirect("/account?r=homealliance#acct-home");
+            allianceTag = parsed;
+        }
+
+        // One lookup proves the choice exists: the alliance when a tag is given (it carries its kingdom), else the kingdom.
+        var found = allianceTag is not null
+            ? (await mightPulse.GetAllianceAsync(kid, allianceTag, AllianceIncludes.Info, ct: ct)).Status
+            : (await mightPulse.GetKingdomAsync(kid, ct: ct)).Status;
+        if (found == MightPulseStatus.NotFound)
+            return Redirect(allianceTag is null ? "/account?r=homekingdom#acct-home" : "/account?r=homealliance#acct-home");
+
+        await homes.SetAsync(userId, kid, allianceTag, ct);
+        return Redirect("/account?r=home#acct-home");
+    }
     [HttpPost("account/delete")]
     [Audit("account.delete")]
     [Authorize(AuthenticationSchemes = AuthSchemes.User)]
@@ -275,5 +320,7 @@ public sealed record AccountModel(
     string? Done,
     string? Error,
     Plan Plan,
-    DateTime? PlanEndsUtc
+    DateTime? PlanEndsUtc,
+    (int Kid, string? Tag)? Home = null,
+    int? SiteHomeKid = null
 );

@@ -12,7 +12,7 @@ namespace Kingshot_Utils.Features.Home;
 /// its own status: a failing (or throwing) section becomes that section's problem, never the page's.
 /// </summary>
 public sealed class HomeService(
-    SafeSiteSettings settings,
+    Accounts.HomeKingdomResolver homes,
     AllianceService alliances,
     KingdomService kingdoms,
     KvkService kvk,
@@ -24,11 +24,11 @@ public sealed class HomeService(
 {
     public async Task<HomeVm> GetAsync(CancellationToken ct)
     {
-        var site = await settings.GetAsync(ct);
-        if (site.HomeKingdomId is not (> 0 and var kid))
+        if (await homes.ResolveAsync(ct) is not { } home)
             return HomeVm.NotConfigured;
 
-        var tag = string.IsNullOrWhiteSpace(site.HomeAllianceTag) ? null : site.HomeAllianceTag.Trim();
+        var kid = home.Kid;
+        var tag = home.Tag;
 
         var allianceTask = tag is null
             ? Task.FromResult<PageResult<AllianceSummaryVm>?>(null)
@@ -59,7 +59,7 @@ public sealed class HomeService(
             }
         }
 
-        return new HomeVm(true, kid, tag, alliance, kingdom, await kvkTask, await eventsTask);
+        return new HomeVm(true, kid, tag, alliance, kingdom, await kvkTask, await eventsTask, home.Personal);
     }
 
     private static async Task<PageResult<T>?> Nullable<T>(Task<PageResult<T>> task) => await task;

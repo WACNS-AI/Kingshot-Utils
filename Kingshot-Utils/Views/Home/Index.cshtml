@@ -98,6 +98,14 @@
 
 <h1 class="visually-hidden">@L["Home.Title"]</h1>
 
+@if (Visitor.IsSignedIn && Visitor.UserId is not null)
+{
+    <p class="meta home-whose" data-home-personal="@(Model.Personal ? "true" : "false")">
+        @L[Model.Personal ? "Home.Whose.Yours" : "Home.Whose.Site", kid]
+        <a href="/account#acct-home">@L[Model.Personal ? "Home.Whose.Change" : "Home.Whose.Set"]</a>
+    </p>
+}
+
 <div class="home-grid">
     @* ---------------------------------------------------------------- KvK *@
     <section class="home-block home-block--kvk" data-section="kvk" aria-labelledby="home-kvk">

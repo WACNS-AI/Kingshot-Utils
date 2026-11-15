@@ -42,7 +42,11 @@ public class HomeServiceTests
     {
         var options = Options.Create(new MightPulseOptions());
         return new HomeService(
-            new SafeSiteSettings(new MemorySettings(settings), NullLogger<SafeSiteSettings>.Instance),
+            new Kingshot_Utils.Accounts.HomeKingdomResolver(
+                new SafeSiteSettings(new MemorySettings(settings), NullLogger<SafeSiteSettings>.Instance),
+                new Kingshot_Utils.Accounts.CurrentVisitor(null),
+                new Kingshot_Utils.Accounts.UserHomeStore(null!)
+            ),
             new AllianceService(fake, options),
             new KingdomService(fake, options),
             new KvkService(fake),

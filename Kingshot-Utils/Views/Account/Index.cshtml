@@ -59,6 +59,48 @@
         <p class="meta"><a href="~/plans">@L["Account.Plan.SeeAll"]</a></p>
     </section>
 
+    <section class="acct-section" aria-labelledby="acct-home" data-account-home="@(Model.Home is null ? "site" : "own")">
+        <h2 id="acct-home" class="section-head">@L["Account.Home.Title"]</h2>
+        <p class="meta">
+            @if (Model.Home is { } mine)
+            {
+                @L["Account.Home.Yours", mine.Kid.ToString(System.Globalization.CultureInfo.InvariantCulture) + (mine.Tag is null ? "" : " · " + mine.Tag)]
+            }
+            else if (Model.SiteHomeKid is { } site)
+            {
+                @L["Account.Home.FollowsSite", site.ToString(System.Globalization.CultureInfo.InvariantCulture)]
+            }
+            else
+            {
+                @L["Account.Home.None"]
+            }
+        </p>
+        <form method="post" action="/account/home" class="acct-home-form">
+            @Html.AntiForgeryToken()
+            <div class="acct-home-fields">
+                <div>
+                    <label class="form-label" for="home-kingdom">@L["Account.Home.Kingdom"]</label>
+                    <input class="form-control num" id="home-kingdom" name="kingdom" type="text" inputmode="numeric" dir="ltr" autocomplete="off"
+                           maxlength="6" required value="@Model.Home?.Kid" placeholder="@Model.SiteHomeKid" />
+                </div>
+                <div>
+                    <label class="form-label" for="home-tag">@L["Account.Home.Tag"]</label>
+                    <input class="form-control" id="home-tag" name="tag" type="text" dir="auto" autocomplete="off" autocapitalize="characters"
+                           maxlength="@Kingshot_Utils.Features.Input.IdParsing.AllianceTagMaxLength" value="@Model.Home?.Tag" />
+                </div>
+            </div>
+            <p class="meta">@L["Account.Home.Help"]</p>
+            <button type="submit" class="btn btn-primary">@L["Account.Home.Save"]</button>
+        </form>
+        @if (Model.Home is not null)
+        {
+            <form method="post" action="/account/home">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="clear" value="true" />
+                <button type="submit" class="btn btn-outline-primary" data-account-home-clear>@L["Account.Home.Clear"]</button>
+            </form>
+        }
+    </section>
     <section class="acct-section" aria-labelledby="acct-logins">
         <h2 id="acct-logins" class="section-head">@L["Account.Logins.Title"]</h2>
         <ul class="acct-logins">
