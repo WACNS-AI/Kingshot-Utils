@@ -74,7 +74,7 @@
 
   /* Type */
   --ks-font: "Readex Pro", system-ui, "Segoe UI", Tahoma, sans-serif;
-  --ks-text-xs: 0.6875rem;  /* 11px */
+  --ks-text-xs: 0.75rem;    /* 12px: the caption floor */
   --ks-text-sm: 0.75rem;    /* 12px */
   --ks-text-md: 0.9375rem;  /* 15px body */
   --ks-text-lg: 1.125rem;   /* 18px */
@@ -1017,7 +1017,6 @@ body {
   border: 1px solid var(--ks-hairline);
   border-radius: var(--ks-radius);
   background: var(--ks-card);
-  box-shadow: var(--ks-shadow-raised);
 }
 
 .signin .page-title {
@@ -2747,7 +2746,7 @@ a.home-vs-side:hover .home-vs-name {
 }
 
 /* Only an ended day carries a result colour: the side that took it. */
-.home-day--ended.home-day--win { background: var(--ks-tint-woad); color: var(--ks-wool-woad); }
+.home-day--ended.home-day--win { background: var(--ks-tint-sage); color: var(--ks-sage-ink); }
 .home-day--ended.home-day--loss { background: var(--ks-tint-madder); color: var(--ks-wool-madder); }
 .home-day--ended.home-day--tie { background: var(--ks-track); color: var(--ks-ink); }
 .home-day--inprogress { border: 1.5px dashed var(--ks-wool-weld); background: var(--ks-card); color: var(--ks-weld-ink); }
@@ -3074,7 +3073,7 @@ a.home-vs-side:hover .home-vs-name {
 .admin-row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .admin-row-actions form { margin: 0; }
 
-.footer-links a { display: inline-flex; align-items: center; min-block-size: 32px; }
+.footer-links a { display: inline-flex; align-items: center; min-block-size: 44px; }
 .acct-plan { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0; }
 .acct-home-form { display: grid; gap: 8px; max-inline-size: 32rem; margin-block-end: 8px; }
 .acct-home-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
@@ -3550,7 +3549,7 @@ main[aria-busy="true"] .stat-strip::before {
   padding: 8px 12px;
   border: 1.5px dashed var(--ks-stitch);
   border-radius: var(--ks-radius-sm);
-  background: #fff;
+  background: var(--ks-card);
   color: var(--ks-ink);
   text-align: start;
   cursor: pointer;
@@ -3792,4 +3791,108 @@ main[aria-busy="true"] .stat-strip::before {
 
 .recaptcha-note {
   margin: 0;
+}
+
+/* ---------------------------------------------------------- reach and read -- */
+/* Arabic captions read one step larger: joined letters lose detail first in sunlight on small screens. */
+:lang(ar) {
+  --ks-text-xs: 0.8125rem;
+}
+
+/* Links inside running text and meta lines keep their line height but get a taller hit area. */
+.meta a,
+.lede a,
+.notice-text a {
+  padding-block: 12px;
+  margin-block: -12px;
+}
+
+/* Chips draw at 36px; their hit area reaches 44px. */
+a.chip::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
+
+/* A phone header with the account button: the brand keeps its own name and drops the second clock line. */
+.brand-name {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+@media (max-width: 400px) {
+  .shell-tools:has(.avatar) .clock-local {
+    display: none !important;
+  }
+}
+.hour-local {
+  display: block;
+  color: var(--ks-mute);
+  font-size: var(--ks-text-xs);
+  font-weight: 400;
+}
+
+.hour-local:empty {
+  display: none;
+}
+
+.hour-chip input:checked + span .hour-local {
+  color: var(--ks-on-indigo);
+}
+
+/* KvK standing: days won and the gap in total score, in the fixed state colours. */
+.kvk-verdict {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: 0 0 10px;
+  font-weight: 600;
+}
+
+.kvk-verdict-lead--ahead { color: var(--ks-sage-ink); }
+.kvk-verdict-lead--behind { color: var(--ks-wool-madder); }
+
+/* Hero gear folds under each hero card: the profile reads as heroes first, gear on demand. */
+.hero-gear > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: 44px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.hero-gear > summary::-webkit-details-marker {
+  display: none;
+}
+
+.hero-gear > summary:focus-visible {
+  outline: 2px solid var(--ks-focus);
+  outline-offset: 2px;
+}
+
+.hero-gear[open] > summary .summary-chevron {
+  transform: rotate(90deg);
+}
+
+/* Home fast paths: one search field and the member tools, above the kingdom story. */
+.home-find {
+  display: grid;
+  gap: 10px;
+  margin-block-end: 16px;
+}
+
+.home-find .id-form {
+  margin: 0;
+}
+
+.home-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.notice + .meta {
+  margin-block-start: 12px;
 }

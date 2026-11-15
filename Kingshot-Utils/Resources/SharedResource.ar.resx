@@ -1414,7 +1414,7 @@
   <data name="Admin.Tab.Events" xml:space="preserve"><value>الفعاليات</value></data>
   <data name="Calendar.Title" xml:space="preserve"><value>تقويم اللعبة</value></data>
   <data name="Calendar.ResetIn" xml:space="preserve"><value>إعادة الضبط اليومية بعد</value></data>
-  <data name="Calendar.Empty" xml:space="preserve"><value>لا فعاليات مخطط لها في الأيام القادمة.</value></data>
+  <data name="Calendar.Empty" xml:space="preserve"><value>لا توجد فعاليات للتحالف مجدولة في الأيام القادمة.</value></data>
   <data name="Calendar.ListLabel" xml:space="preserve"><value>الفعاليات القادمة</value></data>
   <data name="Calendar.Running" xml:space="preserve"><value>جارية الآن</value></data>
   <data name="Calendar.Today" xml:space="preserve"><value>اليوم</value></data>
@@ -1444,7 +1444,7 @@
   <data name="Signups.GovernorId" xml:space="preserve"><value>معرّف الحاكم</value></data>
   <data name="Signups.GovernorIdHelp" xml:space="preserve"><value>معرّفك داخل اللعبة (من 5 إلى 12 رقمًا)، يظهر في ملفك الشخصي.</value></data>
   <data name="Signups.Hours" xml:space="preserve"><value>الساعات التي يمكنك اللعب فيها (UTC)</value></data>
-  <data name="Signups.HoursHelp" xml:space="preserve"><value>حدّد كل ساعة يمكنك أن تكون فيها متصلًا، بتوقيت UTC (الساعة أعلى الصفحة).</value></data>
+  <data name="Signups.HoursHelp" xml:space="preserve"><value>حدّد كل ساعة يمكنك أن تكون فيها متصلًا. الساعات بتوقيت UTC، ساعة اللعبة؛ ويظهر توقيتك تحت كل ساعة.</value></data>
   <data name="Signups.TroopType" xml:space="preserve"><value>نوع القوات</value></data>
   <data name="Signups.TroopTier" xml:space="preserve"><value>مستوى القوات</value></data>
   <data name="Signups.Truegold" xml:space="preserve"><value>مستوى الذهب الحقيقي</value></data>
@@ -1897,4 +1897,12 @@
   <data name="Home.Whose.Site" xml:space="preserve"><value>المملكة الرئيسية للموقع، {0}.</value></data>
   <data name="Home.Whose.Change" xml:space="preserve"><value>تغيير</value></data>
   <data name="Home.Whose.Set" xml:space="preserve"><value>حدّد مملكتك</value></data>
+  <data name="Home.FindTitle" xml:space="preserve"><value>ابحث عن لاعب</value></data>
+  <data name="Home.FindPlaceholder" xml:space="preserve"><value>الاسم أو المعرّف</value></data>
+  <data name="Home.QuickLinks" xml:space="preserve"><value>أدوات الأعضاء</value></data>
+  <data name="Kvk.Tally" xml:space="preserve"><value>الفوز في {0} من {1} أيام تحضير</value></data>
+  <data name="Kvk.Ahead" xml:space="preserve"><value>متقدّمون بفارق</value></data>
+  <data name="Kvk.Behind" xml:space="preserve"><value>متأخّرون بفارق</value></data>
+  <data name="Kvk.Level" xml:space="preserve"><value>تعادل في مجموع النقاط</value></data>
+  <data name="Watch.QuietLink" xml:space="preserve"><value>اعرض من توقّف عن النشاط</value></data>
 </root>

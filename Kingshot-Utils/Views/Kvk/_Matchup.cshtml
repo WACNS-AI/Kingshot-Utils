@@ -66,6 +66,29 @@
     }
     else if (Model.ScoresAvailable)
     {
+        @* The standing in one line: days won so far and the gap in total score. *@
+        @if (Model.DaysEnded > 0 || Model.Lead is not null)
+        {
+            <p class="kvk-verdict" data-kvk-verdict>
+                @if (Model.DaysEnded > 0)
+                {
+                    <span>@L["Kvk.Tally", Model.DaysWon.ToString(CultureInfo.CurrentCulture), Model.DaysEnded.ToString(CultureInfo.CurrentCulture)]</span>
+                }
+                @if (Model.Lead is { } lead)
+                {
+                    <span class="kvk-verdict-lead kvk-verdict-lead--@(lead > 0 ? "ahead" : lead < 0 ? "behind" : "level")">
+                        @if (lead == 0)
+                        {
+                            @L["Kvk.Level"]
+                        }
+                        else
+                        {
+                            @L[lead > 0 ? "Kvk.Ahead" : "Kvk.Behind"] <span class="num">@Html.CompactNumber(Math.Abs(lead))</span>
+                        }
+                    </span>
+                }
+            </p>
+        }
         @if (Model.HomeShare is { } share)
         {
             <div class="kvk-split" role="img"

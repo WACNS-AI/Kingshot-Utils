@@ -528,3 +528,15 @@
         });
     });
 })();
+
+// Sign-up hours are asked in UTC (the game's clock); each hour also shows the visitor's own time under it.
+(function () {
+    "use strict";
+    var offset = -new Date().getTimezoneOffset();
+    if (offset === 0) return;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-utc-hour]"), function (el) {
+        var minutes = ((parseInt(el.getAttribute("data-utc-hour"), 10) * 60 + offset) % 1440 + 1440) % 1440;
+        var h = Math.floor(minutes / 60), m = minutes % 60;
+        el.textContent = (h < 10 ? "0" : "") + h + (m ? ":" + (m < 10 ? "0" : "") + m : "");
+    });
+})();
