@@ -1880,6 +1880,23 @@
   <data name="Admin.BearHunt.ImportError.NotSpreadsheet" xml:space="preserve"><value>تعذّرت قراءة الملف كجدول بيانات.</value></data>
   <data name="Admin.BearHunt.ImportError.Xls" xml:space="preserve"><value>ملفات ‎.xls القديمة غير مدعومة. احفظه بصيغة ‎.xlsx أو CSV، أو الصق الخلايا.</value></data>
   <data name="Admin.BearHunt.ImportError.NoPlayerColumn" xml:space="preserve"><value>اختر عمود الاسم أو معرّف الحاكم.</value></data>
+  <data name="Account.Home.Title" xml:space="preserve"><value>المملكة الرئيسية</value></data>
+  <data name="Account.Home.Yours" xml:space="preserve"><value>صفحتك الرئيسية وحرب الممالك والفعاليات تتبع المملكة {0}.</value></data>
+  <data name="Account.Home.FollowsSite" xml:space="preserve"><value>أنت تتبع المملكة الرئيسية للموقع، {0}. حدّد مملكتك أدناه.</value></data>
+  <data name="Account.Home.None" xml:space="preserve"><value>حدّد مملكتك لتفتح عليها الصفحة الرئيسية وحرب الممالك والفعاليات.</value></data>
+  <data name="Account.Home.Kingdom" xml:space="preserve"><value>رقم المملكة</value></data>
+  <data name="Account.Home.Tag" xml:space="preserve"><value>وسم التحالف (اختياري)</value></data>
+  <data name="Account.Home.Help" xml:space="preserve"><value>مع الوسم تعرض الصفحة الرئيسية تحالفك أيضًا. مملكتك تُفتح لك دائمًا حتى لو كان تصفّح الممالك الأخرى مقيّدًا.</value></data>
+  <data name="Account.Home.Save" xml:space="preserve"><value>حفظ المملكة الرئيسية</value></data>
+  <data name="Account.Home.Clear" xml:space="preserve"><value>استخدام المملكة الرئيسية للموقع</value></data>
+  <data name="Account.Done.home" xml:space="preserve"><value>حُفظت مملكتك الرئيسية.</value></data>
+  <data name="Account.Done.homecleared" xml:space="preserve"><value>أنت الآن تتبع المملكة الرئيسية للموقع.</value></data>
+  <data name="Account.Error.homekingdom" xml:space="preserve"><value>لم يُعثر على رقم المملكة هذا. تحقّق منه وحاول مجددًا.</value></data>
+  <data name="Account.Error.homealliance" xml:space="preserve"><value>لم يُعثر على تحالف بهذا الوسم في تلك المملكة.</value></data>
+  <data name="Home.Whose.Yours" xml:space="preserve"><value>مملكتك الرئيسية، {0}.</value></data>
+  <data name="Home.Whose.Site" xml:space="preserve"><value>المملكة الرئيسية للموقع، {0}.</value></data>
+  <data name="Home.Whose.Change" xml:space="preserve"><value>تغيير</value></data>
+  <data name="Home.Whose.Set" xml:space="preserve"><value>حدّد مملكتك</value></data>
   <data name="Admin.Cat.Site" xml:space="preserve"><value>الموقع</value></data>
   <data name="Admin.Cat.Data" xml:space="preserve"><value>البيانات</value></data>
   <data name="Admin.Cat.People" xml:space="preserve"><value>الأشخاص</value></data>

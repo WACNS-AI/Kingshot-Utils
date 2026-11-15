@@ -1880,6 +1880,23 @@
   <data name="Admin.BearHunt.ImportError.NotSpreadsheet" xml:space="preserve"><value>That file could not be read as a spreadsheet.</value></data>
   <data name="Admin.BearHunt.ImportError.Xls" xml:space="preserve"><value>Old .xls files are not supported. Save it as .xlsx or CSV, or paste the cells.</value></data>
   <data name="Admin.BearHunt.ImportError.NoPlayerColumn" xml:space="preserve"><value>Choose the column with the name or the governor ID.</value></data>
+  <data name="Account.Home.Title" xml:space="preserve"><value>Home kingdom</value></data>
+  <data name="Account.Home.Yours" xml:space="preserve"><value>Your home page, KvK and events follow kingdom {0}.</value></data>
+  <data name="Account.Home.FollowsSite" xml:space="preserve"><value>You follow the site's home kingdom, {0}. Set your own below.</value></data>
+  <data name="Account.Home.None" xml:space="preserve"><value>Set your kingdom to make the home page, KvK and events open on it.</value></data>
+  <data name="Account.Home.Kingdom" xml:space="preserve"><value>Kingdom number</value></data>
+  <data name="Account.Home.Tag" xml:space="preserve"><value>Alliance tag (optional)</value></data>
+  <data name="Account.Home.Help" xml:space="preserve"><value>With a tag, the home page also shows your alliance. Your own kingdom always opens for you, even when browsing other kingdoms is limited.</value></data>
+  <data name="Account.Home.Save" xml:space="preserve"><value>Save home kingdom</value></data>
+  <data name="Account.Home.Clear" xml:space="preserve"><value>Use the site's home kingdom</value></data>
+  <data name="Account.Done.home" xml:space="preserve"><value>Your home kingdom is saved.</value></data>
+  <data name="Account.Done.homecleared" xml:space="preserve"><value>You now follow the site's home kingdom.</value></data>
+  <data name="Account.Error.homekingdom" xml:space="preserve"><value>That kingdom number was not found. Check it and try again.</value></data>
+  <data name="Account.Error.homealliance" xml:space="preserve"><value>No alliance with that tag was found in that kingdom.</value></data>
+  <data name="Home.Whose.Yours" xml:space="preserve"><value>Your home kingdom, {0}.</value></data>
+  <data name="Home.Whose.Site" xml:space="preserve"><value>The site's home kingdom, {0}.</value></data>
+  <data name="Home.Whose.Change" xml:space="preserve"><value>Change</value></data>
+  <data name="Home.Whose.Set" xml:space="preserve"><value>Set your own</value></data>
   <data name="Admin.Cat.Site" xml:space="preserve"><value>Site</value></data>
   <data name="Admin.Cat.Data" xml:space="preserve"><value>Data</value></data>
   <data name="Admin.Cat.People" xml:space="preserve"><value>People</value></data>
