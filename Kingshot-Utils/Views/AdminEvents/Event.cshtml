@@ -31,7 +31,10 @@
     }
     <p class="meta admin-keys-help"><a href="/admin/events">@L["Admin.Events.Back"]</a></p>
 
-    <h2 class="admin-group-title" dir="auto">@name</h2>
+    <section class="admin-card">
+    <div class="admin-card-head">
+        <h2 class="admin-card-title" dir="auto">@name</h2>
+    </div>
     <p>
         @L["Events.Starts"] @Html.LocalTime(UtcTime.Iso(ev.StartsUtc)) <span class="meta">(@ev.StartsUtc.ToString("yyyy-MM-dd HH:mm", inv) UTC)</span>
         <br/><span class="meta">@L["Signups.Deadline"] @Html.LocalTime(UtcTime.Iso(ev.DeadlineUtc))</span>
@@ -51,7 +54,12 @@
     </div>
 
     @* ------------------------------------------------------------ share *@
-    <h3 class="admin-group-title">@L["Admin.Events.Share"]</h3>
+    </section>
+
+    <section class="admin-card">
+    <div class="admin-card-head">
+        <h2 class="admin-card-title">@L["Admin.Events.Share"]</h2>
+    </div>
     <p class="meta"><a href="@Model.PageUrl" dir="ltr">@Model.PageUrl</a> <partial name="_CopyButton" model="@Model.PageUrl" /></p>
     <p class="meta">@L["Admin.Events.NextLinkHelp"] <a href="/sign-ups/next/@t.Slug" dir="ltr">/sign-ups/next/@t.Slug</a></p>
     <img class="signup-qr" src="/sign-ups/@ev.Code/qr.svg" width="180" height="180" alt="@L["Signups.QrAlt", name]" loading="lazy" />
@@ -68,7 +76,12 @@
     </form>
 
     @* ------------------------------------------------------------ sign-ups *@
-    <h3 class="admin-group-title" id="signups">@L["Admin.Events.SignupsTitle", N(Model.Signups.Count)]</h3>
+    </section>
+
+    <section class="admin-card">
+    <div class="admin-card-head">
+        <h2 class="admin-card-title" id="signups">@L["Admin.Events.SignupsTitle", N(Model.Signups.Count)]</h2>
+    </div>
     <form method="post" action="/admin/events/@id/signups" class="admin-form admin-inline-form" data-signup-add>
         @Html.AntiForgeryToken()
         <label class="form-label" for="ev-add">@L["Admin.Events.AddPlayer"]</label>
@@ -227,5 +240,6 @@
     {
         <partial name="_Lineup" model="Model" />
     }
+    </section>
 </div>
 </div>

@@ -82,6 +82,9 @@ public sealed record SiteSettings
     public int SearchMinChars { get; init; } = 2;
     public int SearchMaxResults { get; init; } = 25;
 
+    /// <summary>Suggestions shown under a search field while the visitor types (from the stored search index, no API calls).</summary>
+    public int SearchSuggestResults { get; init; } = 8;
+
     // ---------------------------------------------------------------- request log (Admin → Traffic) --
 
     public bool RequestLogEnabled { get; init; } = true;

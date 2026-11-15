@@ -14,13 +14,7 @@
 }
 
 <div class="admin">
-<div class="admin-head">
-    <h1 class="page-title">@L["Admin.Title"]</h1>
-    <form method="post" action="/admin/logout">
-        @Html.AntiForgeryToken()
-        <button type="submit" class="btn btn-outline-primary">@L["Admin.SignOut"]</button>
-    </form>
-</div>
+<partial name="_AdminNav" model="@("giftcodes")" />
 
 @if (Model.Done is { } done)
 {
@@ -29,8 +23,6 @@
         <p class="notice-text">@L[$"Admin.GiftCodes.Done.{done}"]</p>
     </div>
 }
-
-<partial name="_AdminNav" model="@("giftcodes")" />
 
 <div class="admin-panes">
     @if (Model.Errors.Count > 0)
@@ -49,8 +41,11 @@
     <p class="meta admin-keys-help">@L["Admin.GiftCodes.Help"] <a href="/gift-codes">@L["Admin.GiftCodes.PublicPage"]</a></p>
 
     @* ------------------------------------------------------------ review queue *@
-    <h2 class="admin-group-title" id="queue">@L["Admin.GiftCodes.Queue"]</h2>
-    <p class="meta admin-keys-help">@L["Admin.GiftCodes.QueueHelp"]</p>
+    <section class="admin-card">
+    <div class="admin-card-head">
+        <h2 class="admin-card-title" id="queue">@L["Admin.GiftCodes.Queue"]</h2>
+    </div>
+    <p class="meta admin-card-lede">@L["Admin.GiftCodes.QueueHelp"]</p>
     @if (Model.Pending.Count == 0)
     {
         <p class="meta" data-giftcodes-queue-empty>@L["Admin.GiftCodes.QueueEmpty"]</p>
@@ -96,24 +91,12 @@
     }
 
     @* ------------------------------------------------------------ codes *@
-    <h2 class="admin-group-title" id="codes">@L["Admin.GiftCodes.Active"]</h2>
-    <form method="post" action="/admin/gift-codes/codes" class="admin-form" data-giftcode-add>
-        @Html.AntiForgeryToken()
-        <div class="giftcode-admin-grid">
-            <div>
-                <label class="form-label" for="gc-code">@L["Admin.GiftCodes.Code"]</label>
-                <input class="form-control@(Bad("code-invalid") || Bad("code-duplicate") ? " is-invalid" : "")" id="gc-code" name="code" type="text"
-                       dir="ltr" autocomplete="off" spellcheck="false" maxlength="@GiftCodeStore.MaxCodeLength" required />
-            </div>
-            <div>
-                <label class="form-label" for="gc-expires">@L["Admin.GiftCodes.ExpiresUtc"]</label>
-                <input class="form-control@(Bad("expiry-invalid") ? " is-invalid" : "")" id="gc-expires" name="expires" type="datetime-local" dir="ltr" />
-                <p class="meta">@L["Admin.GiftCodes.ExpiresHelp"]</p>
-            </div>
-        </div>
-        <button type="submit" class="btn btn-primary admin-submit">@L["Admin.GiftCodes.Add"]</button>
-    </form>
+    </section>
 
+    <section class="admin-card">
+    <div class="admin-card-head">
+        <h2 class="admin-card-title" id="codes">@L["Admin.GiftCodes.Active"]</h2>
+    </div>
     @if (Model.Active.Count == 0)
     {
         <p class="meta" data-giftcodes-active-empty>@L["Admin.GiftCodes.ActiveEmpty"]</p>
@@ -152,6 +135,26 @@
         </div>
     }
 
+    <details class="admin-fold" open="@(Bad("code-invalid") || Bad("code-duplicate") || Bad("expiry-invalid"))">
+        <partial name="_AdminFold" model='(L["Admin.GiftCodes.AddTitle"].Value, (string?)null)' />
+    <form method="post" action="/admin/gift-codes/codes" class="admin-form admin-fold-body" data-giftcode-add>
+        @Html.AntiForgeryToken()
+        <div class="giftcode-admin-grid">
+            <div>
+                <label class="form-label" for="gc-code">@L["Admin.GiftCodes.Code"]</label>
+                <input class="form-control@(Bad("code-invalid") || Bad("code-duplicate") ? " is-invalid" : "")" id="gc-code" name="code" type="text"
+                       dir="ltr" autocomplete="off" spellcheck="false" maxlength="@GiftCodeStore.MaxCodeLength" required />
+            </div>
+            <div>
+                <label class="form-label" for="gc-expires">@L["Admin.GiftCodes.ExpiresUtc"]</label>
+                <input class="form-control@(Bad("expiry-invalid") ? " is-invalid" : "")" id="gc-expires" name="expires" type="datetime-local" dir="ltr" />
+                <p class="meta">@L["Admin.GiftCodes.ExpiresHelp"]</p>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary admin-submit">@L["Admin.GiftCodes.Add"]</button>
+    </form>
+    </details>
+
     @if (Model.Inactive.Count > 0)
     {
         <h3 class="admin-group-title">@L["Admin.GiftCodes.Inactive"]</h3>
@@ -165,8 +168,13 @@
     }
 
     @* ------------------------------------------------------------ sources *@
-    <h2 class="admin-group-title" id="sources">@L["Admin.GiftCodes.Sources"]</h2>
-    <p class="meta admin-keys-help">@L["Admin.GiftCodes.SourcesHelp"]</p>
+    </section>
+
+    <section class="admin-card">
+    <div class="admin-card-head">
+        <h2 class="admin-card-title" id="sources">@L["Admin.GiftCodes.Sources"]</h2>
+    </div>
+    <p class="meta admin-card-lede">@L["Admin.GiftCodes.SourcesHelp"]</p>
     <div class="table-responsive panel panel--flush">
         <table class="data-table log-table">
             <thead>
@@ -225,8 +233,9 @@
         </table>
     </div>
 
-    <h3 class="admin-group-title">@L["Admin.GiftCodes.AddSource"]</h3>
-    <form method="post" action="/admin/gift-codes/sources" class="admin-form" data-source-add>
+    <details class="admin-fold" open="@(Model.Errors.Any(e => e.StartsWith("Source", StringComparison.Ordinal)))">
+        <partial name="_AdminFold" model='(L["Admin.GiftCodes.AddSource"].Value, (string?)null)' />
+    <form method="post" action="/admin/gift-codes/sources" class="admin-form admin-fold-body" data-source-add>
         @Html.AntiForgeryToken()
         <div class="giftcode-admin-grid">
             <div>
@@ -262,9 +271,15 @@
         </div>
         <button type="submit" class="btn btn-primary admin-submit">@L["Admin.GiftCodes.AddSource"]</button>
     </form>
+    </details>
 
     @* ------------------------------------------------------------ runs *@
-    <h2 class="admin-group-title" id="runs">@L["Admin.GiftCodes.Runs"]</h2>
+    </section>
+
+    <section class="admin-card">
+    <div class="admin-card-head">
+        <h2 class="admin-card-title" id="runs">@L["Admin.GiftCodes.Runs"]</h2>
+    </div>
     <form method="post" action="/admin/gift-codes/run" class="crawler-actions">
         @Html.AntiForgeryToken()
         <button type="submit" class="btn btn-primary" data-giftcodes-run>@L["Admin.GiftCodes.CheckNow"]</button>
@@ -312,7 +327,12 @@
     }
 
     @* ------------------------------------------------------------ settings *@
-    <h2 class="admin-group-title" id="settings">@L["Admin.GiftCodes.Settings"]</h2>
+    </section>
+
+    <section class="admin-card">
+    <div class="admin-card-head">
+        <h2 class="admin-card-title" id="settings">@L["Admin.GiftCodes.Settings"]</h2>
+    </div>
     <form method="post" action="/admin/gift-codes/settings" class="admin-form" data-giftcodes-settings>
         @Html.AntiForgeryToken()
         <div class="form-check">
@@ -349,5 +369,6 @@
         <p class="meta">@L["Admin.GiftCodes.Set.IntroHelp"]</p>
         <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Settings.Save"]</button>
     </form>
+    </section>
 </div>
 </div>

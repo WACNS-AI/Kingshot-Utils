@@ -9,8 +9,11 @@
 <partial name="_Head" model="@(("errors", (string?)null, (string?)null))" />
 
 <div class="admin-panes">
-    <h2 class="admin-group-title">@L["Admin.Trace.Title"] <code dir="ltr">@Model.TraceId</code></h2>
-    <p class="meta admin-keys-help">@L["Admin.Trace.Help"]</p>
+    <section class="admin-card">
+    <div class="admin-card-head">
+        <h2 class="admin-card-title">@L["Admin.Trace.Title"] <code dir="ltr">@Model.TraceId</code></h2>
+    </div>
+    <p class="meta admin-card-lede">@L["Admin.Trace.Help"]</p>
 
     @if (Model.Items.Count == 0)
     {
@@ -53,5 +56,6 @@
             </table>
         </div>
     }
+    </section>
 </div>
 </div>

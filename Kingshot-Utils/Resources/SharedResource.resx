@@ -1897,4 +1897,47 @@
   <data name="Home.Whose.Site" xml:space="preserve"><value>The site's home kingdom, {0}.</value></data>
   <data name="Home.Whose.Change" xml:space="preserve"><value>Change</value></data>
   <data name="Home.Whose.Set" xml:space="preserve"><value>Set your own</value></data>
+  <data name="Admin.Cat.Site" xml:space="preserve"><value>Site</value></data>
+  <data name="Admin.Cat.Data" xml:space="preserve"><value>Data</value></data>
+  <data name="Admin.Cat.People" xml:space="preserve"><value>People</value></data>
+  <data name="Admin.Cat.Tools" xml:space="preserve"><value>Tools</value></data>
+  <data name="Admin.Cat.Safety" xml:space="preserve"><value>Safety</value></data>
+  <data name="Admin.Crawler.Card.Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Admin.Crawler.Card.Queue" xml:space="preserve"><value>Queue</value></data>
+  <data name="Admin.Crawler.Card.Search" xml:space="preserve"><value>Search index</value></data>
+  <data name="Admin.Crawler.Kind" xml:space="preserve"><value>Kind</value></data>
+  <data name="Admin.Crawler.LastRunLabel" xml:space="preserve"><value>Last run</value></data>
+  <data name="Admin.Crawler.ListLabel" xml:space="preserve"><value>Kingdom list</value></data>
+  <data name="Admin.Crawler.Fold.Schedule" xml:space="preserve"><value>Schedule and scope</value></data>
+  <data name="Admin.Crawler.Fold.ScheduleHint" xml:space="preserve"><value>fetch again after {0} h</value></data>
+  <data name="Admin.Crawler.Fold.Budget" xml:space="preserve"><value>API budget</value></data>
+  <data name="Admin.Crawler.Fold.BudgetHint" xml:space="preserve"><value>{0} calls a day · {1} a minute</value></data>
+  <data name="Admin.Crawler.Fold.Fetch" xml:space="preserve"><value>What to fetch</value></data>
+  <data name="Admin.Crawler.Fold.FetchHint" xml:space="preserve"><value>Top {0} alliances per kingdom</value></data>
+  <data name="Admin.Crawler.Fold.SearchHint" xml:space="preserve"><value>From {0} letters · up to {1} results</value></data>
+  <data name="Admin.Settings.LimitsHint" xml:space="preserve"><value>{0} calls kept for visitors · {1} a minute each</value></data>
+  <data name="Admin.Settings.RefreshHint" xml:space="preserve"><value>Refresh after {0} h · scores every {1} min</value></data>
+  <data name="Admin.Controls.ApiCard" xml:space="preserve"><value>MightPulse API</value></data>
+  <data name="Admin.Status.ApiCard" xml:space="preserve"><value>API keys and quota</value></data>
+  <data name="Admin.GiftCodes.AddTitle" xml:space="preserve"><value>Add a code</value></data>
+  <data name="Admin.Data.BrowseTitle" xml:space="preserve"><value>Browse stored copies</value></data>
+  <data name="Admin.Access.Group.player" xml:space="preserve"><value>Players</value></data>
+  <data name="Admin.Access.Group.kingdom" xml:space="preserve"><value>Kingdoms</value></data>
+  <data name="Admin.Access.Group.alliance" xml:space="preserve"><value>Alliances</value></data>
+  <data name="Admin.Access.Group.kvk" xml:space="preserve"><value>KvK</value></data>
+  <data name="Admin.Access.Group.data" xml:space="preserve"><value>Data</value></data>
+  <data name="Admin.Access.Group.giftcodes" xml:space="preserve"><value>Gift codes</value></data>
+  <data name="Admin.Access.Group.events" xml:space="preserve"><value>Events</value></data>
+  <data name="Admin.Access.Group.history" xml:space="preserve"><value>History</value></data>
+  <data name="Admin.Access.Group.bearhunt" xml:space="preserve"><value>Bear Hunt</value></data>
+  <data name="Admin.Traffic.MoreFilters" xml:space="preserve"><value>More filters</value></data>
+  <data name="Admin.Traffic.FiltersActive" xml:space="preserve"><value>{0} in use</value></data>
+  <data name="Search.Suggest.OpenPlayer" xml:space="preserve"><value>Open player {0}</value></data>
+  <data name="Search.Suggest.Kingdom" xml:space="preserve"><value>Kingdom {0}</value></data>
+  <data name="Search.Suggest.All" xml:space="preserve"><value>See all results</value></data>
+  <data name="Search.Suggest.None" xml:space="preserve"><value>No stored match for "{0}". Press the button to look it up.</value></data>
+  <data name="Search.Suggest.Count" xml:space="preserve"><value>{0} suggestions</value></data>
+  <data name="Search.Suggest.Hint" xml:space="preserve"><value>Type at least {0} letters of a name, or a governor ID.</value></data>
+  <data name="Admin.Crawler.Set.SuggestResults" xml:space="preserve"><value>Suggestions shown while typing</value></data>
+  <data name="Admin.Crawler.Error.SuggestResults" xml:space="preserve"><value>Suggestions while typing must be 1 to 20.</value></data>
 </root>

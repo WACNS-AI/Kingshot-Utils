@@ -3,7 +3,7 @@
 <form class="id-form" method="get" action="/players/lookup" role="search" novalidate>
     <label class="form-label" for="lookup-id">@L["Players.IdOrName"]</label>
     <div class="id-form-row">
-        <input class="form-control@(Model.Invalid ? " is-invalid" : "")" id="lookup-id" name="id" type="text"
+        <input class="form-control@(Model.Invalid ? " is-invalid" : "")" id="lookup-id" name="id" type="text" data-suggest-url="/players/suggest"
                autocomplete="off" spellcheck="false" dir="auto" maxlength="100"
                value="@Model.Input" aria-describedby="@(Model.Invalid ? "lookup-error " : "")lookup-help"
                aria-invalid="@(Model.Invalid ? "true" : null)" />

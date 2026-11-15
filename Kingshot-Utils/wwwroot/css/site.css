@@ -641,7 +641,8 @@ a.chip:hover .chip-text {
 
 /* Letter-spacing and text-transform break Arabic joining; disable for lang=ar. */
 :lang(ar) .chronicle-title,
-:lang(ar) .section-head {
+:lang(ar) .section-head,
+:lang(ar) .admin-eyebrow {
   letter-spacing: 0;
   text-transform: none;
 }
@@ -1044,13 +1045,31 @@ body {
   margin-inline: auto;
 }
 
+/* Page top: where you are, then the two-level owner nav. */
+.admin-top {
+  margin-block-end: 16px;
+}
+
 .admin-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 8px 16px;
   margin-block-end: 12px;
+}
+
+.admin-where {
+  min-inline-size: 0;
+}
+
+.admin-eyebrow {
+  margin: 0 0 2px;
+  color: var(--ks-mute);
+  font-size: var(--ks-text-sm);
+  font-weight: 600;
+  letter-spacing: var(--ks-tracking-label);
+  text-transform: uppercase;
 }
 
 .admin-head .page-title {
@@ -1065,48 +1084,289 @@ body {
   margin-block-end: 16px;
 }
 
-.admin-tabs {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
-  border-block-end: 1px solid var(--ks-hairline);
+/* Row one: the five owner areas. The current one takes the shell's indigo and weld marker. */
+.admin-cats,
+.admin-subnav {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
 }
 
-.admin-tab {
+.admin-cats::-webkit-scrollbar,
+.admin-subnav::-webkit-scrollbar {
+  display: none;
+}
+
+.admin-cats {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(max-content, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--ks-hairline);
+  border-radius: var(--ks-radius);
+  background: var(--ks-card);
+}
+
+.admin-cats li,
+.admin-subnav li {
+  scroll-snap-align: start;
+}
+
+.admin-cat {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-block-size: 48px;
-  padding-inline: 4px;
+  min-block-size: 44px;
+  padding-inline: 12px;
+  border-radius: var(--ks-radius-sm);
   color: var(--ks-mute);
   font-weight: 500;
-  text-align: center;
+  white-space: nowrap;
   text-decoration: none;
-  box-shadow: inset 0 -3px 0 transparent;
-  transition: color 160ms var(--ks-ease-out), box-shadow 160ms var(--ks-ease-out);
+  transition: background-color 160ms var(--ks-ease-out), color 160ms var(--ks-ease-out);
 }
 
-.admin-tab:hover {
+.admin-cat:hover {
+  background: var(--ks-linen-deep);
   color: var(--ks-ink);
-  box-shadow: inset 0 -3px 0 var(--ks-hairline);
 }
 
-.admin-tab.active {
+.admin-cat.active {
+  background: var(--ks-indigo);
+  color: var(--ks-on-indigo);
+  font-weight: 600;
+  box-shadow: inset 0 -3px 0 var(--ks-wool-weld);
+}
+
+.admin-cat:focus-visible,
+.admin-sub:focus-visible {
+  outline: 2px solid var(--ks-focus);
+  outline-offset: 2px;
+}
+
+/* Row two: the pages inside the current area. */
+.admin-subnav {
+  display: flex;
+  gap: 8px;
+  padding-block: 10px 2px;
+}
+
+.admin-sub {
+  display: flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding-inline: 14px;
+  border: 1px solid var(--ks-hairline);
+  border-radius: var(--ks-radius);
+  background: var(--ks-card);
   color: var(--ks-ink);
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: border-color 160ms var(--ks-ease-out), background-color 160ms var(--ks-ease-out);
+}
+
+.admin-sub:hover {
+  border-color: var(--ks-action);
+}
+
+.admin-sub.active {
+  border-color: var(--ks-action);
+  background: var(--ks-tint-woad);
   font-weight: 600;
   box-shadow: inset 0 -3px 0 var(--ks-action);
 }
 
-.admin-tab:focus-visible {
-  outline: 2px solid var(--ks-focus);
-  outline-offset: -2px;
+/* Page body: a stack of cards, one per job on the page. */
+.admin-panes {
+  display: grid;
+  gap: 16px;
+  min-inline-size: 0;
 }
 
-.admin-panes {
-  padding: 20px 16px 24px;
+.admin-panes > .tab-pane.active,
+.admin-pane-stack {
+  display: grid;
+  gap: 16px;
+  min-inline-size: 0;
+}
+
+.admin-panes > .tab-pane:not(.active) {
+  display: none;
+}
+
+.admin-card {
+  min-inline-size: 0;
+  padding: 12px;
   border: 1px solid var(--ks-hairline);
-  border-block-start: 0;
-  border-radius: 0 0 var(--ks-radius) var(--ks-radius);
+  border-radius: var(--ks-radius);
   background: var(--ks-card);
+}
+
+.admin-card > :last-child {
+  margin-block-end: 0;
+}
+
+.admin-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-block-end: 12px;
+}
+
+.admin-card-head > .admin-group-title,
+.admin-card-title {
+  margin: 0;
+  font-size: var(--ks-text-lg);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.admin-card-head .meta {
+  margin: 0;
+}
+
+.admin-card-lede {
+  max-inline-size: 65ch;
+  margin-block: -6px 12px;
+}
+
+/* A foldable group of settings inside a card. Closed groups say what they hold. */
+.admin-fold {
+  border-block-start: 1px solid var(--ks-hairline);
+}
+
+.admin-fold:last-of-type {
+  border-block-end: 1px solid var(--ks-hairline);
+}
+
+.admin-fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 52px;
+  padding-block: 8px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.admin-fold > summary::-webkit-details-marker {
+  display: none;
+}
+
+.admin-fold > summary:focus-visible {
+  outline: 2px solid var(--ks-focus);
+  outline-offset: 2px;
+}
+
+.admin-fold-text {
+  display: grid;
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.admin-fold-title {
+  font-weight: 600;
+}
+
+.admin-fold-hint {
+  color: var(--ks-mute);
+  font-size: var(--ks-text-sm);
+}
+
+.admin-fold[open] > summary .summary-chevron {
+  transform: rotate(90deg);
+}
+
+.admin-fold-body {
+  display: grid;
+  gap: 10px;
+  padding-block: 4px 16px;
+}
+
+.admin-fold-body .form-label {
+  margin-block: 4px 0;
+}
+
+.admin-fold-body .meta {
+  margin: 0;
+}
+
+/* Buttons that act on the page's data: two across on phones, a row on wider screens. */
+.admin-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 8px;
+  margin-block: 12px 0;
+}
+
+.admin-actions form {
+  margin: 0;
+}
+
+.admin-actions .btn {
+  inline-size: 100%;
+}
+
+.btn.admin-btn-danger {
+  border-color: var(--ks-wool-madder);
+  color: var(--ks-wool-madder);
+}
+
+.btn.admin-btn-danger:hover,
+.btn.admin-btn-danger:active {
+  border-color: var(--ks-wool-madder);
+  background: var(--ks-wool-madder);
+  color: #fff;
+}
+
+/* A label and a value per line, for small status facts inside a card. */
+.admin-kv {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 6px 16px;
+  margin: 12px 0 0;
+}
+
+.admin-kv dt {
+  color: var(--ks-mute);
+  font-weight: 500;
+}
+
+.admin-kv dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A table inside a card runs edge to edge between two hairlines instead of nesting a second box. */
+.admin-card .panel {
+  margin-inline: -12px;
+  border-inline: 0;
+  border-radius: 0;
+}
+
+.admin-card .panel:not(.panel--flush) {
+  padding-inline: 12px;
+}
+
+@media (min-width: 768px) {
+  .admin-card {
+    padding: 16px;
+  }
+
+  .admin-card .panel {
+    margin-inline: -16px;
+  }
+
+  .admin-card .panel:not(.panel--flush) {
+    padding-inline: 16px;
+  }
 }
 
 .admin-group {
@@ -1320,10 +1580,6 @@ body {
 }
 
 @media (min-width: 576px) {
-  .admin-panes {
-    padding: 28px 28px 32px;
-  }
-
   .admin-row {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: start;
@@ -3147,12 +3403,17 @@ a.home-vs-side:hover .home-vs-name {
 }
 
 /* ---- Traffic: KPI tiles, a one-series column chart, ranked bar lists (one hue: --ks-wool-woad) ---- */
+/* Stat strip: key numbers in one bordered strip, cells split by hairline gaps; two across on phones. */
 .stat-row {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr));
-  gap: 10px;
-  margin: 16px 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin: 12px 0;
   padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--ks-hairline);
+  border-radius: var(--ks-radius);
+  background: var(--ks-hairline);
   list-style: none;
 }
 
@@ -3160,22 +3421,35 @@ a.home-vs-side:hover .home-vs-name {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 12px 14px;
-  border: 1px solid var(--ks-hairline);
-  border-radius: var(--ks-radius);
+  min-inline-size: 0;
+  padding: 10px 12px;
   background: var(--ks-card);
 }
 
 .stat-label {
   color: var(--ks-mute);
-  font-size: var(--ks-text-xs);
+  font-size: var(--ks-text-sm);
 }
 
 .stat-value {
   color: var(--ks-ink);
-  font-size: var(--ks-text-xl);
+  font-size: var(--ks-text-lg);
   font-weight: 700;
+  line-height: 1.3;
   font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.stat-value small {
+  color: var(--ks-mute);
+  font-size: var(--ks-text-sm);
+  font-weight: 500;
+}
+
+@media (min-width: 768px) {
+  .stat-row {
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  }
 }
 
 .stat-value small {
@@ -3792,4 +4066,160 @@ main[aria-busy="true"] .stat-strip::before {
 
 .recaptcha-note {
   margin: 0;
+}
+
+.admin-fold-body.admin-group {
+  margin: 0;
+}
+
+/* A nav row cut off at its end edge fades there, so it reads as "scroll for more". */
+.admin-cats.is-cut,
+.admin-subnav.is-cut {
+  mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+}
+
+.admin-cats.is-cut:dir(rtl),
+.admin-subnav.is-cut:dir(rtl) {
+  mask-image: linear-gradient(to left, #000 calc(100% - 40px), transparent);
+}
+
+/* A card that opens straight onto its folds needs no rule above the first one. */
+.admin-card > .admin-form:first-child > .admin-fold:first-of-type {
+  border-block-start: 0;
+}
+
+.admin-card > .admin-form:first-child > .admin-fold:first-of-type > summary {
+  padding-block-start: 0;
+}
+
+.admin-fold ~ .admin-submit {
+  margin-block-start: 16px;
+}
+
+.admin-fold-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+}
+
+.admin-fold-list > .notice {
+  margin-block: 0 12px;
+}
+
+.admin-card > .admin-fold:first-child {
+  border-block-start: 0;
+}
+
+.admin-card > .admin-fold:first-child > summary {
+  padding-block-start: 0;
+}
+
+.admin-card .admin-fold:last-child,
+.admin-card > form:last-child > .admin-fold:last-of-type:nth-last-child(1) {
+  border-block-end: 0;
+}
+
+.admin-card > .admin-fold:last-child > .admin-fold-body,
+.admin-card > form:last-child > .admin-fold:last-child > .admin-fold-body {
+  padding-block-end: 0;
+}
+
+/* Feature access: the audience picker and its save button share a row. */
+.admin-access-form {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  column-gap: 8px;
+  max-inline-size: 32rem;
+}
+
+.admin-access-form > .form-label {
+  grid-column: 1 / -1;
+}
+
+.admin-access-form > .admin-submit {
+  inline-size: auto;
+}
+
+/* Traffic: the less-used filters fold away under the period picker. */
+.log-filters > .log-more {
+  grid-column: 1 / -1;
+}
+
+.log-more > .admin-fold-body.log-filters {
+  margin-block: 0;
+}
+
+/* Live search: stored matches listed under a search field while the visitor types. */
+.suggest {
+  margin-block-start: 6px;
+  overflow: hidden;
+  border: 1px solid var(--ks-hairline);
+  border-radius: var(--ks-radius);
+  background: var(--ks-card);
+}
+
+.suggest-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.suggest-list li + li {
+  border-block-start: 1px solid var(--ks-hairline);
+}
+
+.suggest-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  min-block-size: 48px;
+  padding: 8px 12px;
+  color: var(--ks-ink);
+  text-decoration: none;
+}
+
+.suggest-item:hover,
+.suggest-item.is-active {
+  background: var(--ks-tint-woad);
+}
+
+.suggest-item:focus-visible {
+  outline: 2px solid var(--ks-focus);
+  outline-offset: -2px;
+}
+
+.suggest-name {
+  min-inline-size: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.suggest-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  color: var(--ks-mute);
+  font-size: var(--ks-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.suggest-item--shortcut .suggest-name,
+.suggest-item--more {
+  color: var(--ks-action);
+}
+
+.suggest-item--more {
+  justify-content: center;
+  font-weight: 500;
+  text-decoration: underline;
+}
+
+.suggest-hint {
+  margin: 0;
+  padding: 10px 12px;
+  color: var(--ks-mute);
+  font-size: var(--ks-text-sm);
 }
