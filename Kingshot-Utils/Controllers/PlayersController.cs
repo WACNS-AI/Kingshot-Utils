@@ -47,6 +47,23 @@ public sealed class PlayersController(
         return View(new PlayerSearchVm(text, hits, tooShort, s.SearchMinChars, s.SearchMaxResults));
     }
 
+    /// <summary>Suggestions while the visitor types in a player search field: an id shortcut and stored name matches.</summary>
+    [HttpGet("suggest"), RequireFeature("player.lookup")]
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+    public async Task<IActionResult> Suggest(string? q, CancellationToken ct)
+    {
+        var s = await settings.GetAsync(ct);
+        var text = SearchSuggestVm.Clean(q);
+        SuggestShortcut? shortcut = IdParsing.TryParseGovernorId(text, out var gid)
+            ? new SuggestShortcut("/players/" + gid, "Search.Suggest.OpenPlayer", gid)
+            : null;
+        var tooShort = shortcut is null && (text.Length < s.SearchMinChars || !text.Any(char.IsLetter));
+        IReadOnlyList<PlayerHit> hits = shortcut is not null || tooShort ? [] : await search.SearchPlayersAsync(text, s.SearchSuggestResults, ct);
+        return PartialView(
+            "_SearchSuggest",
+            new SearchSuggestVm("players", text, shortcut, hits, [], tooShort, s.SearchMinChars, "/players/search?q=" + Uri.EscapeDataString(text))
+        );
+    }
     [HttpGet("compare"), RequireFeature("player.compare")]
     public async Task<IActionResult> Compare(string? ids, CancellationToken ct)
     {
