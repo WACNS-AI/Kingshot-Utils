@@ -24,7 +24,6 @@
   <data name="Chronicle.Kind.Join" xml:space="preserve"><value>انضمام</value></data>
   <data name="Chronicle.Kind.Milestone" xml:space="preserve"><value>إنجاز</value></data>
   <data name="Footer.Unofficial" xml:space="preserve"><value>أداة غير رسمية صنعها لاعبون، ولا علاقة لها بشركة Century Games.</value></data>
-  <data name="Footer.DataCredit" xml:space="preserve"><value>بيانات اللعبة مصدرها</value></data>
   <data name="Home.Title" xml:space="preserve"><value>مملكتك في لمحة</value></data>
   <data name="NotAvailable" xml:space="preserve"><value>غير متاح</value></data>
   <data name="Data.JustNow" xml:space="preserve"><value>حُدِّثت للتو</value></data>
@@ -39,16 +38,16 @@
   <data name="Data.UpdatedHours.Many" xml:space="preserve"><value>آخر تحديث قبل {0} ساعة</value></data>
   <data name="Data.UpdatedHours.Other" xml:space="preserve"><value>آخر تحديث قبل {0} ساعة</value></data>
   <data name="Data.MayBeOutdated" xml:space="preserve"><value>قد لا تكون البيانات محدّثة</value></data>
-  <data name="Problem.NotFound" xml:space="preserve"><value>لا يوجد سجلّ لهذا في MightPulse. تأكّد من المعرّف وحاول مرة أخرى.</value></data>
-  <data name="Problem.Pending" xml:space="preserve"><value>يجلب MightPulse هذه البيانات لأول مرة، وستتحدّث الصفحة تلقائيًا خلال ثوانٍ.</value></data>
+  <data name="Problem.NotFound" xml:space="preserve"><value>لم يُعثر على سجلّ لهذا. تأكّد من المعرّف وحاول مرة أخرى.</value></data>
+  <data name="Problem.Pending" xml:space="preserve"><value>تُجلب هذه البيانات لأول مرة، وستتحدّث الصفحة تلقائيًا خلال ثوانٍ.</value></data>
   <data name="Problem.PendingStalled" xml:space="preserve"><value>يستغرق هذا وقتًا أطول من المعتاد. أعد تحميل الصفحة للتحقق مرة أخرى.</value></data>
   <data name="Problem.Reload" xml:space="preserve"><value>إعادة التحميل</value></data>
   <data name="Problem.QuotaExhausted" xml:space="preserve"><value>استهلك الموقع حصّته من البيانات مؤقتًا. حاول مرة أخرى بعد قليل.</value></data>
-  <data name="Problem.Unavailable" xml:space="preserve"><value>لا يستجيب MightPulse حاليًا. حاول مرة أخرى بعد بضع دقائق.</value></data>
+  <data name="Problem.Unavailable" xml:space="preserve"><value>بيانات اللعبة غير متاحة حاليًا. حاول مرة أخرى بعد بضع دقائق.</value></data>
   <data name="Problem.LookupFailed" xml:space="preserve"><value>لم يردّ خادم اللعبة على هذا البحث. حاول مرة أخرى بعد قليل.</value></data>
-  <data name="Problem.Forbidden" xml:space="preserve"><value>هذه البيانات تحتاج إلى مفتاح MightPulse من فئة Mighty، ومفتاح الموقع لا يشملها. يمكن لمالك الموقع ترقية المفتاح.</value></data>
+  <data name="Problem.Forbidden" xml:space="preserve"><value>هذه البيانات غير متاحة على هذا الموقع حاليًا.</value></data>
   <data name="Problem.InvalidRequest" xml:space="preserve"><value>هذا الطلب غير صالح. راجع ما أدخلته وحاول مرة أخرى.</value></data>
-  <data name="Problem.Unauthorized" xml:space="preserve"><value>رفض MightPulse مفتاح الموقع، وعلى مالك الموقع مراجعته.</value></data>
+  <data name="Problem.Unauthorized" xml:space="preserve"><value>بيانات اللعبة غير متاحة حاليًا، وقد أُبلغ مالك الموقع.</value></data>
   <data name="Error.Title" xml:space="preserve"><value>حدث خطأ ما</value></data>
   <data name="Error.Body" xml:space="preserve"><value>تعذّر عرض الصفحة. حاول مرة أخرى بعد لحظات.</value></data>
   <data name="Error.RequestId" xml:space="preserve"><value>رقم المرجع:</value></data>
@@ -683,8 +682,8 @@
   <data name="Data.RefreshResult.wait" xml:space="preserve"><value>جرى تحديث هذه البيانات مؤخرًا. جرّب مجددًا بعد انتهاء الانتظار.</value></data>
   <data name="Data.RefreshResult.cap" xml:space="preserve"><value>بلغتَ حدّ التحديث في الساعة. جرّب لاحقًا.</value></data>
   <data name="Data.RefreshResult.nokey" xml:space="preserve"><value>تعذّر التحديث الآن. خدمة البيانات مشغولة.</value></data>
-  <data name="Data.RefreshResult.pending" xml:space="preserve"><value>لا يزال MightPulse يجلب بيانات حديثة. تحقّق مجددًا بعد دقائق.</value></data>
-  <data name="Data.RefreshResult.notfound" xml:space="preserve"><value>لا يوجد لدى MightPulse سجل أحدث لهذا. بقيت النسخة المخزّنة كما هي.</value></data>
+  <data name="Data.RefreshResult.pending" xml:space="preserve"><value>لا تزال البيانات الحديثة قيد الجلب. تحقّق مجددًا بعد دقائق.</value></data>
+  <data name="Data.RefreshResult.notfound" xml:space="preserve"><value>لم يُعثر على سجل أحدث لهذا. بقيت النسخة المخزّنة كما هي.</value></data>
   <data name="Data.RefreshResult.denied" xml:space="preserve"><value>سجّل الدخول لتحديث البيانات.</value></data>
   <data name="Admin.Users.Refreshes24h" xml:space="preserve"><value>التحديثات خلال آخر 24 ساعة</value></data>
   <data name="Admin.Error.AutoRefreshRange" xml:space="preserve"><value>يجب أن يكون عمر التحديث التلقائي عددًا صحيحًا من الساعات من 0 إلى 720.</value></data>
@@ -1078,7 +1077,7 @@
   <data name="Players.Removed.Title" xml:space="preserve"><value>حُذف بناءً على طلب اللاعب</value></data>
   <data name="Players.Removed.Body" xml:space="preserve"><value>طلب هذا اللاعب حذفه من الموقع، لذلك لا يُعرض عنه شيء هنا ولا يُحفظ.</value></data>
   <data name="RemovePlayer.Title" xml:space="preserve"><value>اطلب حذفك من الموقع</value></data>
-  <data name="RemovePlayer.Intro" xml:space="preserve"><value>يعرض هذا الموقع بيانات لاعبي Kingshot كما تصل من MightPulse. إن كنت أحد هؤلاء اللاعبين، يمكنك طلب حذف بياناتك.</value></data>
+  <data name="RemovePlayer.Intro" xml:space="preserve"><value>يعرض هذا الموقع بيانات لاعبي Kingshot. إن كنت أحد هؤلاء اللاعبين، يمكنك طلب حذف بياناتك.</value></data>
   <data name="RemovePlayer.What.Title" xml:space="preserve"><value>ماذا يحدث بعد ذلك</value></data>
   <data name="RemovePlayer.What.Body" xml:space="preserve"><value>يراجع مالك الموقع كل طلب. عند قبوله تُحذف صفحتك ونسخك المحفوظة ونتيجتك في البحث، ويتوقف الموقع عن حفظ بياناتك. وتظهر في قوائم أعضاء التحالف باسم "لاعب محذوف".</value></data>
   <data name="RemovePlayer.GovernorId" xml:space="preserve"><value>معرّف الحاكم الخاص بك</value></data>
