@@ -1234,4 +1234,143 @@
   <data name="Admin.GiftCodes.Error.SourceKind" xml:space="preserve"><value>Choose how to read the page.</value></data>
   <data name="Admin.GiftCodes.Error.SourceStart" xml:space="preserve"><value>"List under a heading" needs the heading above the codes.</value></data>
   <data name="Admin.GiftCodes.Error.SourceMarker" xml:space="preserve"><value>Headings can be at most 120 characters.</value></data>
+  <data name="Feature.giftcodes.redeem.Name" xml:space="preserve"><value>Gift code auto-redeem</value></data>
+  <data name="Feature.giftcodes.redeem.Description" xml:space="preserve"><value>Registering a governor ID so new codes are redeemed for it, and its status page.</value></data>
+  <data name="GiftCodes.AutoRedeem" xml:space="preserve"><value>Get every new code without doing anything: register your governor ID once.</value></data>
+  <data name="GiftCodes.AutoRedeemLink" xml:space="preserve"><value>Register or check my ID</value></data>
+  <data name="GiftCodes.Me.Title" xml:space="preserve"><value>Auto-redeem</value></data>
+  <data name="GiftCodes.Me.Lede" xml:space="preserve"><value>Register your governor ID and the site redeems each new gift code for you. You can check your results or remove your ID at any time.</value></data>
+  <data name="GiftCodes.Me.BackToList" xml:space="preserve"><value>Back to the gift codes</value></data>
+  <data name="GiftCodes.Me.RegisterTitle" xml:space="preserve"><value>Register your ID</value></data>
+  <data name="GiftCodes.Me.RegisterHelp" xml:space="preserve"><value>Your governor ID is in the game under your avatar. Codes still active are redeemed for you right after you register.</value></data>
+  <data name="GiftCodes.Me.GovernorId" xml:space="preserve"><value>Governor ID</value></data>
+  <data name="GiftCodes.Me.GovernorIdHelp" xml:space="preserve"><value>5 to 12 digits.</value></data>
+  <data name="GiftCodes.Me.Register" xml:space="preserve"><value>Register</value></data>
+  <data name="GiftCodes.Me.CheckTitle" xml:space="preserve"><value>Already registered?</value></data>
+  <data name="GiftCodes.Me.Check" xml:space="preserve"><value>Show my results</value></data>
+  <data name="GiftCodes.Me.NoName" xml:space="preserve"><value>Your ID</value></data>
+  <data name="GiftCodes.Me.Since" xml:space="preserve"><value>Registered on</value></data>
+  <data name="GiftCodes.Me.Bookmark" xml:space="preserve"><value>Save this link to come back:</value></data>
+  <data name="GiftCodes.Me.RedeemNow" xml:space="preserve"><value>Redeem this code now</value></data>
+  <data name="GiftCodes.Me.RemoveTitle" xml:space="preserve"><value>Remove my ID</value></data>
+  <data name="GiftCodes.Me.RemoveHelp" xml:space="preserve"><value>Codes stop being redeemed for this ID, and its results are deleted.</value></data>
+  <data name="GiftCodes.Me.Remove" xml:space="preserve"><value>Remove my ID</value></data>
+  <data name="GiftCodes.Me.RunsPaused" xml:space="preserve"><value>Automatic redemption is paused for now. You can still redeem codes yourself on the</value></data>
+  <data name="GiftCodes.Me.Paused.invalid" xml:space="preserve"><value>Paused: the game did not accept this ID</value></data>
+  <data name="GiftCodes.Me.Paused.owner" xml:space="preserve"><value>Paused by the site owner</value></data>
+  <data name="GiftCodes.Me.Status.none" xml:space="preserve"><value>Not tried yet</value></data>
+  <data name="GiftCodes.Me.Status.queued" xml:space="preserve"><value>Waiting</value></data>
+  <data name="GiftCodes.Me.Status.success" xml:space="preserve"><value>Claimed</value></data>
+  <data name="GiftCodes.Me.Status.already" xml:space="preserve"><value>Already claimed</value></data>
+  <data name="GiftCodes.Me.Status.invalid_id" xml:space="preserve"><value>ID not accepted</value></data>
+  <data name="GiftCodes.Me.Status.rejected" xml:space="preserve"><value>Rejected by the game</value></data>
+  <data name="GiftCodes.Me.Status.failed" xml:space="preserve"><value>Failed</value></data>
+  <data name="GiftCodes.Me.Status.manual" xml:space="preserve"><value>Redeem it yourself</value></data>
+  <data name="GiftCodes.Me.Notice.registered" xml:space="preserve"><value>Your ID is registered. Active codes are being redeemed for you.</value></data>
+  <data name="GiftCodes.Me.Notice.registered-unverified" xml:space="preserve"><value>Your ID is registered. It could not be checked right now; it is checked again before the first code is redeemed.</value></data>
+  <data name="GiftCodes.Me.Notice.already" xml:space="preserve"><value>This ID was already registered.</value></data>
+  <data name="GiftCodes.Me.Notice.removed" xml:space="preserve"><value>The ID was removed.</value></data>
+  <data name="GiftCodes.Me.Notice.invalid-id" xml:space="preserve"><value>A governor ID is 5 to 12 digits.</value></data>
+  <data name="GiftCodes.Me.Notice.not-found" xml:space="preserve"><value>No player has this governor ID. Check it in the game and try again.</value></data>
+  <data name="GiftCodes.Me.Notice.not-allowed" xml:space="preserve"><value>Registration is open to members of this site's kingdom or alliance only.</value></data>
+  <data name="GiftCodes.Me.Notice.captcha" xml:space="preserve"><value>Please complete the "I'm not a robot" check.</value></data>
+  <data name="GiftCodes.Me.Notice.not-registered" xml:space="preserve"><value>Register this ID first.</value></data>
+  <data name="GiftCodes.Me.Notice.code-not-active" xml:space="preserve"><value>That code is no longer on the list.</value></data>
+  <data name="GiftCodes.Me.Notice.paused" xml:space="preserve"><value>Automatic redemption is paused for now. Try again later.</value></data>
+  <data name="GiftCodes.Me.Notice.postponed" xml:space="preserve"><value>Your ID could not be checked right now. It will be tried again shortly.</value></data>
+  <data name="GiftCodes.Me.Notice.result-success" xml:space="preserve"><value>Done: the code was redeemed. The reward is in your in-game mail.</value></data>
+  <data name="GiftCodes.Me.Notice.result-already" xml:space="preserve"><value>This ID had already claimed that code.</value></data>
+  <data name="GiftCodes.Me.Notice.result-invalid" xml:space="preserve"><value>The game did not accept this ID.</value></data>
+  <data name="GiftCodes.Me.Notice.result-dead" xml:space="preserve"><value>The game says this code has expired or run out.</value></data>
+  <data name="GiftCodes.Me.Notice.result-rejected" xml:space="preserve"><value>The game refused this code for this ID.</value></data>
+  <data name="GiftCodes.Me.Notice.result-retry" xml:space="preserve"><value>The game's service did not answer. It will be tried again later.</value></data>
+  <data name="GiftCodes.Me.Notice.result-manual" xml:space="preserve"><value>The game wants a manual check for this code. Redeem it yourself on the official page.</value></data>
+  <data name="Admin.Tab.GiftRedeem" xml:space="preserve"><value>Auto-redeem</value></data>
+  <data name="Admin.GiftRedeem.Title" xml:space="preserve"><value>Auto-redeem</value></data>
+  <data name="Admin.GiftRedeem.Help" xml:space="preserve"><value>Each published code is redeemed for every registered ID through the official gift-code page's service. It is unofficial and best-effort: if it breaks, only these results are affected.</value></data>
+  <data name="Admin.GiftRedeem.PublicPage" xml:space="preserve"><value>Public registration page</value></data>
+  <data name="Admin.GiftRedeem.Status" xml:space="preserve"><value>Auto-redeem status</value></data>
+  <data name="Admin.GiftRedeem.State" xml:space="preserve"><value>State</value></data>
+  <data name="Admin.GiftRedeem.On" xml:space="preserve"><value>running</value></data>
+  <data name="Admin.GiftRedeem.Off" xml:space="preserve"><value>off</value></data>
+  <data name="Admin.GiftRedeem.Paused" xml:space="preserve"><value>paused</value></data>
+  <data name="Admin.GiftRedeem.Players" xml:space="preserve"><value>Registered IDs</value></data>
+  <data name="Admin.GiftRedeem.PausedCount" xml:space="preserve"><value>{0} paused</value></data>
+  <data name="Admin.GiftRedeem.Pending" xml:space="preserve"><value>Redemptions waiting</value></data>
+  <data name="Admin.GiftRedeem.Estimate" xml:space="preserve"><value>Estimated run time</value></data>
+  <data name="Admin.GiftRedeem.Minutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="Admin.GiftRedeem.PauseReason.rate-limit" xml:space="preserve"><value>The game's service asked to slow down.</value></data>
+  <data name="Admin.GiftRedeem.PauseReason.captcha" xml:space="preserve"><value>The game's service asked for a captcha. Runs stay paused until you resume them; players redeem on the official page meanwhile.</value></data>
+  <data name="Admin.GiftRedeem.PauseReason.owner" xml:space="preserve"><value>Paused by you.</value></data>
+  <data name="Admin.GiftRedeem.Until" xml:space="preserve"><value>until</value></data>
+  <data name="Admin.GiftRedeem.Pause" xml:space="preserve"><value>Pause</value></data>
+  <data name="Admin.GiftRedeem.Resume" xml:space="preserve"><value>Resume</value></data>
+  <data name="Admin.GiftRedeem.Progress" xml:space="preserve"><value>Progress per code</value></data>
+  <data name="Admin.GiftRedeem.Rosters" xml:space="preserve"><value>Alliance rosters</value></data>
+  <data name="Admin.GiftRedeem.RostersHelp" xml:space="preserve"><value>Register every member of an alliance now, or add it to the scheduled sync so new members are registered too. Players on the removal list are skipped.</value></data>
+  <data name="Admin.GiftRedeem.Kingdom" xml:space="preserve"><value>Kingdom</value></data>
+  <data name="Admin.GiftRedeem.Tag" xml:space="preserve"><value>Alliance tag</value></data>
+  <data name="Admin.GiftRedeem.RegisterRoster" xml:space="preserve"><value>Register the roster now</value></data>
+  <data name="Admin.GiftRedeem.AddSync" xml:space="preserve"><value>Add to the scheduled sync</value></data>
+  <data name="Admin.GiftRedeem.SyncList" xml:space="preserve"><value>Scheduled sync</value></data>
+  <data name="Admin.GiftRedeem.SyncEmpty" xml:space="preserve"><value>No alliance is synced.</value></data>
+  <data name="Admin.GiftRedeem.LastSync" xml:space="preserve"><value>Last sync:</value></data>
+  <data name="Admin.GiftRedeem.SyncNow" xml:space="preserve"><value>Sync now</value></data>
+  <data name="Admin.GiftRedeem.Registered" xml:space="preserve"><value>Registered IDs</value></data>
+  <data name="Admin.GiftRedeem.RegisteredHelp" xml:space="preserve"><value>The latest {0} registrations.</value></data>
+  <data name="Admin.GiftRedeem.NoPlayers" xml:space="preserve"><value>No ID is registered yet.</value></data>
+  <data name="Admin.GiftRedeem.Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Admin.GiftRedeem.Source" xml:space="preserve"><value>Added by</value></data>
+  <data name="Admin.GiftRedeem.Source.self" xml:space="preserve"><value>the player</value></data>
+  <data name="Admin.GiftRedeem.Source.owner" xml:space="preserve"><value>you</value></data>
+  <data name="Admin.GiftRedeem.Source.sync" xml:space="preserve"><value>roster sync</value></data>
+  <data name="Admin.GiftRedeem.Active" xml:space="preserve"><value>active</value></data>
+  <data name="Admin.GiftRedeem.Recaptcha" xml:space="preserve"><value>reCAPTCHA on the registration form</value></data>
+  <data name="Admin.GiftRedeem.SecretSet" xml:space="preserve"><value>A secret key is stored. Leave empty to keep it.</value></data>
+  <data name="Admin.GiftRedeem.SecretNone" xml:space="preserve"><value>No secret key is stored.</value></data>
+  <data name="Admin.GiftRedeem.Advanced" xml:space="preserve"><value>Game service</value></data>
+  <data name="Admin.GiftRedeem.AdvancedHelp" xml:space="preserve"><value>Change these only if the official gift-code page changes how it talks to the game.</value></data>
+  <data name="Admin.GiftRedeem.Set.Enabled" xml:space="preserve"><value>Redeem published codes automatically</value></data>
+  <data name="Admin.GiftRedeem.Set.PerMinute" xml:space="preserve"><value>Requests per minute</value></data>
+  <data name="Admin.GiftRedeem.Set.Retries" xml:space="preserve"><value>Retries after a failure</value></data>
+  <data name="Admin.GiftRedeem.Set.Delay" xml:space="preserve"><value>Minutes before a retry</value></data>
+  <data name="Admin.GiftRedeem.Set.Invalid" xml:space="preserve"><value>Pause an ID after this many "invalid ID" answers</value></data>
+  <data name="Admin.GiftRedeem.Set.SyncHours" xml:space="preserve"><value>Hours between roster syncs</value></data>
+  <data name="Admin.GiftRedeem.Set.Audience" xml:space="preserve"><value>Who may register</value></data>
+  <data name="Admin.GiftRedeem.Audience.Anyone" xml:space="preserve"><value>Anyone with a valid governor ID</value></data>
+  <data name="Admin.GiftRedeem.Audience.HomeKingdom" xml:space="preserve"><value>Players of the home kingdom</value></data>
+  <data name="Admin.GiftRedeem.Audience.HomeAlliance" xml:space="preserve"><value>Members of the home alliance(s)</value></data>
+  <data name="Admin.GiftRedeem.Set.Tags" xml:space="preserve"><value>More home alliances (tags)</value></data>
+  <data name="Admin.GiftRedeem.Set.TagsHelp" xml:space="preserve"><value>Tags in the home kingdom, comma separated, counted with the home alliance. When MightPulse cannot be reached, registration is let through and checked later.</value></data>
+  <data name="Admin.GiftRedeem.Set.RecaptchaEnabled" xml:space="preserve"><value>Ask for reCAPTCHA (needs both keys)</value></data>
+  <data name="Admin.GiftRedeem.Set.SiteKey" xml:space="preserve"><value>Site key</value></data>
+  <data name="Admin.GiftRedeem.Set.Secret" xml:space="preserve"><value>Secret key</value></data>
+  <data name="Admin.GiftRedeem.Set.MinScore" xml:space="preserve"><value>Lowest score (v3 keys only)</value></data>
+  <data name="Admin.GiftRedeem.Set.Endpoint" xml:space="preserve"><value>Redemption service address</value></data>
+  <data name="Admin.GiftRedeem.Set.SigningKey" xml:space="preserve"><value>Signing value from the official page</value></data>
+  <data name="Admin.GiftRedeem.Done.saved" xml:space="preserve"><value>Auto-redeem settings saved.</value></data>
+  <data name="Admin.GiftRedeem.Done.paused" xml:space="preserve"><value>Auto-redeem is paused.</value></data>
+  <data name="Admin.GiftRedeem.Done.resumed" xml:space="preserve"><value>Auto-redeem resumed.</value></data>
+  <data name="Admin.GiftRedeem.Done.player-paused" xml:space="preserve"><value>The ID is paused.</value></data>
+  <data name="Admin.GiftRedeem.Done.player-resumed" xml:space="preserve"><value>The ID is active again and gets the active codes.</value></data>
+  <data name="Admin.GiftRedeem.Done.player-removed" xml:space="preserve"><value>The ID was removed.</value></data>
+  <data name="Admin.GiftRedeem.Done.roster" xml:space="preserve"><value>Roster registered: {0} new IDs.</value></data>
+  <data name="Admin.GiftRedeem.Done.sync-added" xml:space="preserve"><value>The alliance is in the scheduled sync.</value></data>
+  <data name="Admin.GiftRedeem.Done.sync-removed" xml:space="preserve"><value>The alliance was taken out of the sync.</value></data>
+  <data name="Admin.GiftRedeem.Done.synced" xml:space="preserve"><value>Sync done: {0} new IDs.</value></data>
+  <data name="Admin.GiftRedeem.Error.missing" xml:space="preserve"><value>That ID or alliance no longer exists.</value></data>
+  <data name="Admin.GiftRedeem.Error.alliance-invalid" xml:space="preserve"><value>Enter a kingdom number and an alliance tag of up to 10 characters.</value></data>
+  <data name="Admin.GiftRedeem.Error.roster-failed" xml:space="preserve"><value>The roster could not be read from MightPulse. Check the tag, or try again later.</value></data>
+  <data name="Admin.GiftRedeem.Error.PerMinute" xml:space="preserve"><value>Requests per minute: 1 to 60.</value></data>
+  <data name="Admin.GiftRedeem.Error.Retries" xml:space="preserve"><value>Retries: 0 to 10.</value></data>
+  <data name="Admin.GiftRedeem.Error.Delay" xml:space="preserve"><value>Minutes before a retry: 1 to 1440.</value></data>
+  <data name="Admin.GiftRedeem.Error.Invalid" xml:space="preserve"><value>Pause after: 1 to 20 answers.</value></data>
+  <data name="Admin.GiftRedeem.Error.SyncHours" xml:space="preserve"><value>Hours between syncs: 1 to 720.</value></data>
+  <data name="Admin.GiftRedeem.Error.Audience" xml:space="preserve"><value>Choose who may register.</value></data>
+  <data name="Admin.GiftRedeem.Error.Tags" xml:space="preserve"><value>Up to 20 tags of up to 10 characters each.</value></data>
+  <data name="Admin.GiftRedeem.Error.Endpoint" xml:space="preserve"><value>The service address must be a full https address.</value></data>
+  <data name="Admin.GiftRedeem.Error.SigningKey" xml:space="preserve"><value>The signing value is required (up to 100 characters).</value></data>
+  <data name="Admin.GiftRedeem.Error.Recaptcha" xml:space="preserve"><value>reCAPTCHA keys can be at most 100 characters.</value></data>
+  <data name="Admin.GiftRedeem.Error.RecaptchaKeys" xml:space="preserve"><value>reCAPTCHA needs both the site key and the secret key.</value></data>
+  <data name="Admin.GiftRedeem.Error.Score" xml:space="preserve"><value>The lowest score is between 0 and 1.</value></data>
 </root>

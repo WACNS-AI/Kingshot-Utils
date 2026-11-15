@@ -1,0 +1,316 @@
+@using System.Globalization
+@using Kingshot_Utils.Controllers
+@using Kingshot_Utils.GiftCodes.Redeem
+@using Kingshot_Utils.Settings
+@model AdminGiftRedeemPageModel
+@{
+    ViewData["Title"] = L["Admin.GiftRedeem.Title"].Value;
+    var f = Model.Form;
+    var s = Model.Settings;
+    var inv = CultureInfo.InvariantCulture;
+    string Iso(DateTime d) => d.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", inv);
+    string Plain(DateTime d) => d.ToString("yyyy-MM-dd HH:mm", inv) + " UTC";
+    bool Bad(string code) => Model.Errors.Contains(code);
+    string Num(long v) => v.ToString("N0", CultureInfo.CurrentCulture);
+    var minutes = (long)Math.Ceiling(Model.PendingWork / (double)Math.Clamp(s.GiftRedeemPerMinute, 1, 60));
+}
+
+<div class="admin">
+<div class="admin-head">
+    <h1 class="page-title">@L["Admin.Title"]</h1>
+    <form method="post" action="/admin/logout">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="btn btn-outline-primary">@L["Admin.SignOut"]</button>
+    </form>
+</div>
+
+@if (Model.Done is { } done)
+{
+    <div class="notice notice--info admin-flash" role="status" data-admin-done="@done">
+        <span class="notice-swatch" aria-hidden="true"></span>
+        <p class="notice-text">@string.Format(CultureInfo.CurrentCulture, L[$"Admin.GiftRedeem.Done.{done}"].Value, Model.DoneDetail ?? "—")</p>
+    </div>
+}
+
+<partial name="_AdminNav" model="@("giftredeem")" />
+
+<div class="admin-panes">
+    @if (Model.Errors.Count > 0)
+    {
+        <div class="notice notice--error admin-flash" role="alert" data-admin-errors="@string.Join(' ', Model.Errors)">
+            <span class="notice-swatch" aria-hidden="true"></span>
+            <ul class="notice-text">
+                @foreach (var e in Model.Errors)
+                {
+                    <li>@L[$"Admin.GiftRedeem.Error.{e}"]</li>
+                }
+            </ul>
+        </div>
+    }
+
+    <p class="meta admin-keys-help">@L["Admin.GiftRedeem.Help"] <a href="/admin/gift-codes">@L["Admin.Tab.GiftCodes"]</a> · <a href="/gift-codes/me">@L["Admin.GiftRedeem.PublicPage"]</a></p>
+
+    <ul class="stat-row" aria-label="@L["Admin.GiftRedeem.Status"]">
+        <li class="stat-tile" data-redeem-state="@(Model.Paused ? "paused" : s.GiftRedeemEnabled ? "on" : "off")">
+            <span class="stat-label">@L["Admin.GiftRedeem.State"]</span>
+            <span class="stat-value"><span class="admin-state @(Model.Paused || !s.GiftRedeemEnabled ? "admin-state--bad" : "admin-state--ok")">@L[Model.Paused ? "Admin.GiftRedeem.Paused" : s.GiftRedeemEnabled ? "Admin.GiftRedeem.On" : "Admin.GiftRedeem.Off"]</span></span>
+        </li>
+        <li class="stat-tile" data-stat="players"><span class="stat-label">@L["Admin.GiftRedeem.Players"]</span><span class="stat-value">@Num(Model.Players) <small>(@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.PausedCount"].Value, Num(Model.PausedPlayers)))</small></span></li>
+        <li class="stat-tile" data-stat="pending"><span class="stat-label">@L["Admin.GiftRedeem.Pending"]</span><span class="stat-value">@Num(Model.PendingWork)</span></li>
+        <li class="stat-tile" data-stat="estimate"><span class="stat-label">@L["Admin.GiftRedeem.Estimate"]</span><span class="stat-value">@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.Minutes"].Value, Num(minutes))</span></li>
+    </ul>
+
+    @if (Model.Paused)
+    {
+        <p class="meta" data-redeem-pause-reason="@Model.State.PauseReason">
+            @L[$"Admin.GiftRedeem.PauseReason.{Model.State.PauseReason}"]
+            @if (Model.State.PausedUntilUtc is { } until)
+            {
+                <span>· @L["Admin.GiftRedeem.Until"] <time datetime="@Iso(until)" data-local="both">@Plain(until)</time></span>
+            }
+        </p>
+    }
+
+    <div class="crawler-actions">
+        @if (Model.Paused)
+        {
+            <form method="post" action="/admin/gift-redeem/resume">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-primary" data-redeem-resume>@L["Admin.GiftRedeem.Resume"]</button>
+            </form>
+        }
+        else
+        {
+            <form method="post" action="/admin/gift-redeem/pause">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-primary" data-redeem-pause>@L["Admin.GiftRedeem.Pause"]</button>
+            </form>
+        }
+    </div>
+
+    @* ------------------------------------------------------------ progress *@
+    <h2 class="admin-group-title">@L["Admin.GiftRedeem.Progress"]</h2>
+    @if (Model.Progress.Count == 0)
+    {
+        <p class="meta">@L["Admin.GiftCodes.ActiveEmpty"]</p>
+    }
+    else
+    {
+        <div class="table-responsive panel panel--flush">
+            <table class="data-table log-table">
+                <thead>
+                <tr>
+                    <th scope="col">@L["Admin.GiftCodes.Code"]</th>
+                    <th scope="col">@L["GiftCodes.Me.Status.queued"]</th>
+                    <th scope="col">@L["GiftCodes.Me.Status.success"]</th>
+                    <th scope="col">@L["GiftCodes.Me.Status.already"]</th>
+                    <th scope="col">@L["GiftCodes.Me.Status.invalid_id"]</th>
+                    <th scope="col">@L["GiftCodes.Me.Status.rejected"]</th>
+                    <th scope="col">@L["GiftCodes.Me.Status.failed"]</th>
+                    <th scope="col">@L["GiftCodes.Me.Status.manual"]</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var p in Model.Progress)
+                {
+                    <tr data-progress="@p.Code">
+                        <td dir="ltr"><code>@p.Code</code></td>
+                        <td class="num" data-progress-queued>@Num(p.Queued)</td>
+                        <td class="num" data-progress-success>@Num(p.Success)</td>
+                        <td class="num">@Num(p.Already)</td>
+                        <td class="num">@Num(p.InvalidId)</td>
+                        <td class="num">@Num(p.Rejected)</td>
+                        <td class="num">@Num(p.Failed)</td>
+                        <td class="num">@Num(p.Manual)</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    @* ------------------------------------------------------------ rosters *@
+    <h2 class="admin-group-title">@L["Admin.GiftRedeem.Rosters"]</h2>
+    <p class="meta admin-keys-help">@L["Admin.GiftRedeem.RostersHelp"]</p>
+    <form method="post" action="/admin/gift-redeem/roster" class="admin-form" data-redeem-roster>
+        @Html.AntiForgeryToken()
+        <div class="giftcode-admin-grid">
+            <div>
+                <label class="form-label" for="r-kid">@L["Admin.GiftRedeem.Kingdom"]</label>
+                <input class="form-control" id="r-kid" name="kid" type="text" inputmode="numeric" dir="ltr" required value="@s.HomeKingdomId" />
+            </div>
+            <div>
+                <label class="form-label" for="r-tag">@L["Admin.GiftRedeem.Tag"]</label>
+                <input class="form-control" id="r-tag" name="tag" type="text" dir="ltr" maxlength="10" required value="@s.HomeAllianceTag" />
+            </div>
+        </div>
+        <div class="crawler-actions">
+            <button type="submit" class="btn btn-primary">@L["Admin.GiftRedeem.RegisterRoster"]</button>
+            <button type="submit" class="btn btn-outline-primary" formaction="/admin/gift-redeem/sync">@L["Admin.GiftRedeem.AddSync"]</button>
+        </div>
+    </form>
+
+    <h3 class="admin-group-title">@L["Admin.GiftRedeem.SyncList"]</h3>
+    @if (s.GiftRedeemSyncAlliances.Count == 0)
+    {
+        <p class="meta" data-sync-empty>@L["Admin.GiftRedeem.SyncEmpty"]</p>
+    }
+    else
+    {
+        <ul class="admin-data-kinds">
+            @foreach (var a in s.GiftRedeemSyncAlliances)
+            {
+                <li class="chip" data-sync="@a">
+                    <code dir="ltr">@a</code>
+                    <form method="post" action="/admin/gift-redeem/sync/remove">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="entry" value="@a" />
+                        <button type="submit" class="btn btn-link btn-sm">@L["Admin.GiftCodes.Remove"]</button>
+                    </form>
+                </li>
+            }
+        </ul>
+        <p class="meta">
+            @L["Admin.GiftRedeem.LastSync"]
+            @if (Model.State.LastSyncUtc is { } ls) { <time datetime="@Iso(ls)" data-local="both">@Plain(ls)</time> } else { <span>—</span> }
+        </p>
+        <form method="post" action="/admin/gift-redeem/sync/run">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-outline-primary">@L["Admin.GiftRedeem.SyncNow"]</button>
+        </form>
+    }
+
+    @* ------------------------------------------------------------ players *@
+    <h2 class="admin-group-title">@L["Admin.GiftRedeem.Registered"]</h2>
+    <p class="meta">@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.RegisteredHelp"].Value, Num(AdminGiftRedeemController.PlayersShown))</p>
+    @if (Model.Recent.Count == 0)
+    {
+        <p class="meta" data-players-empty>@L["Admin.GiftRedeem.NoPlayers"]</p>
+    }
+    else
+    {
+        <div class="table-responsive panel panel--flush">
+            <table class="data-table log-table">
+                <thead>
+                <tr>
+                    <th scope="col">@L["Admin.Removals.GovernorId"]</th>
+                    <th scope="col">@L["Admin.GiftRedeem.Name"]</th>
+                    <th scope="col">@L["Admin.GiftRedeem.Source"]</th>
+                    <th scope="col">@L["Admin.GiftCodes.SourceState"]</th>
+                    <th scope="col"><span class="visually-hidden">@L["Admin.GiftCodes.SourceActions"]</span></th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var p in Model.Recent)
+                {
+                    <tr data-player="@p.GovernorId">
+                        <td dir="ltr"><a href="/gift-codes/me?id=@p.GovernorId"><code>@p.GovernorId</code></a></td>
+                        <td dir="auto">@(p.Nickname ?? "—")@if (p.AllianceTag is { } tag) { <span class="meta" dir="ltr"> [@tag]</span> }@if (p.Kid is { } kid) { <span class="meta" dir="ltr"> #@kid.ToString(inv)</span> }</td>
+                        <td>@L[$"Admin.GiftRedeem.Source.{p.Source}"]</td>
+                        <td>
+                            @if (p.Paused)
+                            {
+                                <span class="admin-state admin-state--bad">@L[$"GiftCodes.Me.Paused.{p.PausedReason ?? "owner"}"]</span>
+                            }
+                            else
+                            {
+                                <span class="admin-state admin-state--ok">@L["Admin.GiftRedeem.Active"]</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="giftcode-admin-actions">
+                                <form method="post" action="/admin/gift-redeem/players/@p.GovernorId/@(p.Paused ? "resume" : "pause")">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-outline-primary btn-sm">@L[p.Paused ? "Admin.GiftRedeem.Resume" : "Admin.GiftRedeem.Pause"]</button>
+                                </form>
+                                <form method="post" action="/admin/gift-redeem/players/@p.GovernorId/remove">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">@L["Admin.GiftCodes.Remove"]</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    @* ------------------------------------------------------------ settings *@
+    <h2 class="admin-group-title" id="settings">@L["Admin.GiftCodes.Settings"]</h2>
+    <form method="post" action="/admin/gift-redeem/settings" class="admin-form" data-redeem-settings>
+        @Html.AntiForgeryToken()
+        <div class="form-check">
+            <input class="form-check-input" id="gr-enabled" name="enabled" type="checkbox" value="true" checked="@f.Enabled" />
+            <label class="form-check-label" for="gr-enabled">@L["Admin.GiftRedeem.Set.Enabled"]</label>
+        </div>
+        <div class="giftcode-admin-grid">
+            <div>
+                <label class="form-label" for="gr-rate">@L["Admin.GiftRedeem.Set.PerMinute"]</label>
+                <input class="form-control@(Bad("PerMinute") ? " is-invalid" : "")" id="gr-rate" name="perMinute" type="number" min="1" max="60" required value="@f.PerMinute" />
+            </div>
+            <div>
+                <label class="form-label" for="gr-retries">@L["Admin.GiftRedeem.Set.Retries"]</label>
+                <input class="form-control@(Bad("Retries") ? " is-invalid" : "")" id="gr-retries" name="maxRetries" type="number" min="0" max="10" required value="@f.MaxRetries" />
+            </div>
+            <div>
+                <label class="form-label" for="gr-delay">@L["Admin.GiftRedeem.Set.Delay"]</label>
+                <input class="form-control@(Bad("Delay") ? " is-invalid" : "")" id="gr-delay" name="retryDelayMinutes" type="number" min="1" max="1440" required value="@f.RetryDelayMinutes" />
+            </div>
+            <div>
+                <label class="form-label" for="gr-invalid">@L["Admin.GiftRedeem.Set.Invalid"]</label>
+                <input class="form-control@(Bad("Invalid") ? " is-invalid" : "")" id="gr-invalid" name="pauseAfterInvalid" type="number" min="1" max="20" required value="@f.PauseAfterInvalid" />
+            </div>
+            <div>
+                <label class="form-label" for="gr-sync">@L["Admin.GiftRedeem.Set.SyncHours"]</label>
+                <input class="form-control@(Bad("SyncHours") ? " is-invalid" : "")" id="gr-sync" name="syncHours" type="number" min="1" max="720" required value="@f.SyncHours" />
+            </div>
+        </div>
+
+        <fieldset>
+            <legend class="form-label">@L["Admin.GiftRedeem.Set.Audience"]</legend>
+            @foreach (var a in Enum.GetValues<GiftRedeemAudience>())
+            {
+                var id = "gr-aud-" + a.ToString().ToLowerInvariant();
+                <div class="form-check">
+                    <input class="form-check-input" id="@id" name="whoMayRegister" type="radio" value="@a" checked="@(f.WhoMayRegister == a.ToString())" />
+                    <label class="form-check-label" for="@id">@L[$"Admin.GiftRedeem.Audience.{a}"]</label>
+                </div>
+            }
+        </fieldset>
+        <label class="form-label" for="gr-tags">@L["Admin.GiftRedeem.Set.Tags"]</label>
+        <input class="form-control@(Bad("Tags") ? " is-invalid" : "")" id="gr-tags" name="allianceTags" type="text" dir="ltr" value="@f.AllianceTags" />
+        <p class="meta">@L["Admin.GiftRedeem.Set.TagsHelp"]</p>
+
+        <h3 class="admin-group-title">@L["Admin.GiftRedeem.Recaptcha"]</h3>
+        <div class="form-check">
+            <input class="form-check-input" id="gr-rc" name="recaptchaEnabled" type="checkbox" value="true" checked="@f.RecaptchaEnabled" />
+            <label class="form-check-label" for="gr-rc">@L["Admin.GiftRedeem.Set.RecaptchaEnabled"]</label>
+        </div>
+        <div class="giftcode-admin-grid">
+            <div>
+                <label class="form-label" for="gr-rc-site">@L["Admin.GiftRedeem.Set.SiteKey"]</label>
+                <input class="form-control@(Bad("Recaptcha") || Bad("RecaptchaKeys") ? " is-invalid" : "")" id="gr-rc-site" name="recaptchaSiteKey" type="text" dir="ltr" autocomplete="off" value="@f.RecaptchaSiteKey" />
+            </div>
+            <div>
+                <label class="form-label" for="gr-rc-secret">@L["Admin.GiftRedeem.Set.Secret"]</label>
+                <input class="form-control@(Bad("Recaptcha") || Bad("RecaptchaKeys") ? " is-invalid" : "")" id="gr-rc-secret" name="recaptchaSecret" type="password" dir="ltr" autocomplete="new-password" />
+                <p class="meta" data-recaptcha-secret="@(Model.HasRecaptchaSecret ? "set" : "none")">@L[Model.HasRecaptchaSecret ? "Admin.GiftRedeem.SecretSet" : "Admin.GiftRedeem.SecretNone"]</p>
+            </div>
+            <div>
+                <label class="form-label" for="gr-rc-score">@L["Admin.GiftRedeem.Set.MinScore"]</label>
+                <input class="form-control@(Bad("Score") ? " is-invalid" : "")" id="gr-rc-score" name="recaptchaMinScore" type="number" min="0" max="1" step="0.1" required value="@f.RecaptchaMinScore?.ToString(inv)" />
+            </div>
+        </div>
+
+        <h3 class="admin-group-title">@L["Admin.GiftRedeem.Advanced"]</h3>
+        <p class="meta">@L["Admin.GiftRedeem.AdvancedHelp"]</p>
+        <label class="form-label" for="gr-endpoint">@L["Admin.GiftRedeem.Set.Endpoint"]</label>
+        <input class="form-control@(Bad("Endpoint") ? " is-invalid" : "")" id="gr-endpoint" name="endpoint" type="url" dir="ltr" required value="@f.Endpoint" />
+        <label class="form-label" for="gr-signing">@L["Admin.GiftRedeem.Set.SigningKey"]</label>
+        <input class="form-control@(Bad("SigningKey") ? " is-invalid" : "")" id="gr-signing" name="signingKey" type="text" dir="ltr" autocomplete="off" required value="@f.SigningKey" />
+
+        <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Settings.Save"]</button>
+    </form>
+</div>
+</div>

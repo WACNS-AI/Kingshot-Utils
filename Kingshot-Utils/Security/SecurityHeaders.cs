@@ -12,22 +12,35 @@ public static class SecurityHeaders
     /// The Content-Security-Policy value. In Development the localhost origins of the IDE's browser-refresh
     /// script and its websocket are allowed too.
     /// </summary>
-    public static string ContentSecurityPolicy(bool development)
+    public static string ContentSecurityPolicy(bool development, bool recaptcha = false)
     {
         const string local = " http://localhost:* https://localhost:*";
-        return string.Join(
-            "; ",
+        const string google = " https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/";
+        string[] directives =
+        [
             "default-src 'self'",
-            "script-src 'self'" + (development ? local : ""),
+            "script-src 'self'" + (development ? local : "") + (recaptcha ? google : ""),
             "style-src 'self' 'unsafe-inline'",
             "img-src 'self' https: data:",
             "font-src 'self'",
             "connect-src 'self'" + (development ? local + " ws://localhost:* wss://localhost:*" : ""),
             "object-src 'none'",
             "base-uri 'self'",
-            "frame-ancestors 'none'"
+            "frame-ancestors 'none'",
+        ];
+        return string.Join(
+            "; ",
+            recaptcha ? [.. directives, "frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/"] : directives
         );
     }
+
+    private const string RecaptchaItem = "csp.recaptcha";
+
+    /// <summary>
+    /// Lets this one response load Google's reCAPTCHA script and frame (a page with a reCAPTCHA form, while the owner
+    /// has it switched on). Every other response keeps the strict policy.
+    /// </summary>
+    public static void AllowRecaptcha(HttpContext context) => context.Items[RecaptchaItem] = true;
 
     /// <summary>
     /// Adds the headers. In Development the relaxed policy is only for requests from the machine itself; a request that
@@ -37,12 +50,19 @@ public static class SecurityHeaders
     {
         var strict = ContentSecurityPolicy(false);
         var relaxed = ContentSecurityPolicy(development);
+        var strictRecaptcha = ContentSecurityPolicy(false, recaptcha: true);
+        var relaxedRecaptcha = ContentSecurityPolicy(development, recaptcha: true);
         return app.Use(
             (context, next) =>
             {
-                var csp = development && !ProxiedRequest.Is(context) ? relaxed : strict;
+                var local = development && !ProxiedRequest.Is(context);
                 context.Response.OnStarting(() =>
                 {
+                    var recaptcha = context.Items.ContainsKey(RecaptchaItem);
+                    var csp =
+                        recaptcha ? (local ? relaxedRecaptcha : strictRecaptcha)
+                        : local ? relaxed
+                        : strict;
                     var h = context.Response.Headers;
                     h["X-Content-Type-Options"] = "nosniff";
                     h["X-Frame-Options"] = "DENY";

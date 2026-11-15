@@ -61,6 +61,14 @@ else
     </ul>
 }
 
+@if (Model.AutoRedeem)
+{
+    <div class="notice notice--info giftcode-auto" data-giftcodes-auto>
+        <span class="notice-swatch" aria-hidden="true"></span>
+        <p class="notice-text">@L["GiftCodes.AutoRedeem"] <a href="/gift-codes/me">@L["GiftCodes.AutoRedeemLink"]</a></p>
+    </div>
+}
+
 <p class="giftcode-redeem">
     @L["GiftCodes.RedeemHow"]
     <a href="@Model.RedeemPageUrl" rel="noopener noreferrer" target="_blank" data-giftcodes-official>@L["GiftCodes.RedeemLink"]</a>

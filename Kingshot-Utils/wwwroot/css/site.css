@@ -3546,3 +3546,14 @@ main[aria-busy="true"] .stat-strip::before {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
   gap: 12px;
 }
+
+/* A code the viewer's ID already claimed: quieter, with the claim chip doing the talking. */
+.giftcode--claimed .giftcode-copy {
+  border-style: solid;
+  border-color: var(--ks-hairline);
+  opacity: 0.75;
+}
+
+.giftcode-auto {
+  margin-block: 8px 16px;
+}
