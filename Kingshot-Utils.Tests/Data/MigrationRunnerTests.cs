@@ -17,6 +17,8 @@ public class MigrationRunnerTests
         foreach (
             var table in new[]
             {
+                "bear_hunt_entries",
+                "bear_hunts",
                 "watchlist",
                 "kingdom_snapshots",
                 "alliance_roster_complete",
@@ -97,6 +99,7 @@ public class MigrationRunnerTests
                 "0023_gift_code_redeem",
                 "0024_event_signups",
                 "0025_history",
+                "0026_bear_hunt",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );

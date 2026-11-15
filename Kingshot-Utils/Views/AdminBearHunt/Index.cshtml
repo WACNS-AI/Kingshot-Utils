@@ -1,0 +1,134 @@
+@using System.Globalization
+@using Microsoft.AspNetCore.Html
+@using Kingshot_Utils.Controllers
+@using Kingshot_Utils.Features
+@model AdminBearHuntVm
+@{
+    ViewData["Title"] = L["Admin.BearHunt.Title"].Value;
+    var inv = CultureInfo.InvariantCulture;
+    var f = Model.Form;
+    bool Bad(string name) => Model.Errors.Contains(name);
+    var formErrors = Model.Errors.Where(e => !BearHuntSettingsForm.Ranges.ContainsKey(e) && e != "Intro").ToList();
+    var settingErrors = Model.Errors.Except(formErrors).ToList();
+
+    IHtmlContent Number(string name)
+    {
+        var (min, max) = BearHuntSettingsForm.Ranges[name];
+        var id = "bh-" + name;
+        var cls = "form-control" + (Bad(name) ? " is-invalid" : "");
+        var help = L[$"Admin.BearHunt.Set.{name}.Help"].Value;
+        return new HtmlString(
+            $"<div><label class=\"form-label\" for=\"{id}\">{System.Net.WebUtility.HtmlEncode(L[$"Admin.BearHunt.Set.{name}"].Value)}</label>" +
+            $"<input class=\"{cls}\" id=\"{id}\" name=\"{name}\" type=\"number\" min=\"{min}\" max=\"{max}\" required value=\"{f.Value(name)?.ToString(inv)}\" />" +
+            $"<p class=\"meta\">{System.Net.WebUtility.HtmlEncode(help)}</p></div>");
+    }
+}
+<div class="admin">
+<partial name="_AdminHead" model='("bearhunt", Model.Done is { } d ? $"Admin.BearHunt.Done.{d}" : (string?)null)' />
+<div class="admin-panes">
+    @if (formErrors.Count > 0)
+    {
+        <div class="notice notice--error admin-flash" role="alert" data-admin-errors="@string.Join(' ', formErrors)">
+            <span class="notice-swatch" aria-hidden="true"></span>
+            <ul class="notice-text">
+                @foreach (var e in formErrors)
+                {
+                    <li>@L[$"Admin.BearHunt.Error.{e}"]</li>
+                }
+            </ul>
+        </div>
+    }
+    @if (settingErrors.Count > 0)
+    {
+        <div class="notice notice--error admin-flash" role="alert" data-admin-errors="@string.Join(' ', settingErrors)">
+            <span class="notice-swatch" aria-hidden="true"></span>
+            <p class="notice-text">@L["Admin.Usage.Invalid"]</p>
+        </div>
+    }
+
+    <p class="meta admin-keys-help">@L["Admin.BearHunt.Help"] <a href="/bear-hunt">@L["Admin.BearHunt.PublicPage"]</a></p>
+
+    @* ------------------------------------------------------------ create *@
+    <h2 class="admin-group-title" id="create">@L["Admin.BearHunt.Create"]</h2>
+    <form method="post" action="/admin/bear-hunt" class="admin-form" data-hunt-create>
+        @Html.AntiForgeryToken()
+        <fieldset>
+            <legend class="form-label">@L["Admin.BearHunt.Source"]</legend>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="source" id="bh-src-empty" value="empty" checked />
+                <label class="form-check-label" for="bh-src-empty">@L["Admin.BearHunt.Source.empty"]</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="source" id="bh-src-previous" value="previous" />
+                <label class="form-check-label" for="bh-src-previous">@L["Admin.BearHunt.Source.previous"]</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="source" id="bh-src-alliance" value="alliance" />
+                <label class="form-check-label" for="bh-src-alliance">@L["Admin.BearHunt.Source.alliance"]</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="source" id="bh-src-event" value="event" disabled="@(Model.Events.Count == 0)" />
+                <label class="form-check-label" for="bh-src-event">@L["Admin.BearHunt.Source.event"]</label>
+            </div>
+        </fieldset>
+        <label class="form-label" for="bh-event">@L["Admin.BearHunt.Event"]</label>
+        <select class="form-select" id="bh-event" name="eventId">
+            @if (Model.Events.Count == 0)
+            {
+                <option value="">@L["Admin.BearHunt.NoEvents"]</option>
+            }
+            @foreach (var e in Model.Events)
+            {
+                <option value="@e.Event.Id.ToString(inv)" data-hunt-event="@e.Event.Id.ToString(inv)">@e.TypeName · @e.Event.StartsUtc.ToString("yyyy-MM-dd HH:mm", inv) UTC · @L["Signups.Count", e.Signups.ToString("N0", NumberHtmlExtensions.DisplayFormat())]</option>
+            }
+        </select>
+        <div class="giftcode-admin-grid">
+            <div>
+                <label class="form-label" for="bh-time">@L["Admin.BearHunt.TimeUtc"]</label>
+                <input class="form-control" id="bh-time" name="huntUtc" type="datetime-local" dir="ltr" />
+                <p class="meta">@L["Admin.BearHunt.TimeHelp"]</p>
+            </div>
+            <div>
+                <label class="form-label" for="bh-trap">@L["Admin.BearHunt.Trap"]</label>
+                <input class="form-control" id="bh-trap" name="trap" type="number" min="1" max="99" inputmode="numeric" />
+                <p class="meta">@L["Admin.BearHunt.TrapHelp"]</p>
+            </div>
+        </div>
+        <label class="form-label" for="bh-note">@L["Admin.BearHunt.Note"]</label>
+        <textarea class="form-control" id="bh-note" name="note" rows="2" dir="auto" maxlength="500"></textarea>
+        <button type="submit" class="btn btn-primary admin-submit">@L["Admin.BearHunt.CreateSubmit"]</button>
+    </form>
+
+    @* ------------------------------------------------------------ list *@
+    <h2 class="admin-group-title" id="list">@L["Admin.BearHunt.List"]</h2>
+    @if (Model.Hunts.Count == 0)
+    {
+        <p class="meta" data-hunts-empty>@L["BearHunt.NoHunts"]</p>
+    }
+    else
+    {
+        <partial name="_HuntTable" model="(Model.Hunts, true)" />
+    }
+
+    @* ------------------------------------------------------------ settings *@
+    <h2 class="admin-group-title" id="settings">@L["Admin.BearHunt.Settings"]</h2>
+    <form method="post" action="/admin/bear-hunt/settings" class="admin-form crawler-settings" data-bearhunt-settings>
+        @Html.AntiForgeryToken()
+        <div class="crawler-grid">
+            @Number(nameof(BearHuntSettingsForm.BearHuntRecentHunts))
+            @Number(nameof(BearHuntSettingsForm.BearHuntTopCount))
+            @Number(nameof(BearHuntSettingsForm.BearHuntMinHunts))
+            @Number(nameof(BearHuntSettingsForm.BearHuntFrontRows))
+            @Number(nameof(BearHuntSettingsForm.BearHuntUnreliableBelowPercent))
+            @Number(nameof(BearHuntSettingsForm.BearHuntPromotionAttendancePercent))
+            @Number(nameof(BearHuntSettingsForm.BearHuntPromotionGrowthPercent))
+            @Number(nameof(BearHuntSettingsForm.BearHuntImportMaxRows))
+            @Number(nameof(BearHuntSettingsForm.BearHuntImportMaxKb))
+        </div>
+        <label class="form-label" for="bh-intro">@L["Admin.BearHunt.Set.Intro"]</label>
+        <textarea class="form-control@(Bad("Intro") ? " is-invalid" : "")" id="bh-intro" name="BearHuntIntro" dir="auto" rows="2" maxlength="500">@f.BearHuntIntro</textarea>
+        <p class="meta">@L["Admin.BearHunt.Set.IntroHelp"]</p>
+        <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Settings.Save"]</button>
+    </form>
+</div>
+</div>

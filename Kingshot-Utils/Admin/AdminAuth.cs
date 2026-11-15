@@ -25,6 +25,12 @@ public static class AdminAuth
     /// </summary>
     public const string HistoryManagerPolicy = "HistoryManager";
 
+    /// <summary>
+    /// Authorization policy for recording Bear Hunts and their results. The owner only for now; the one place an Officer
+    /// role is added later (pipeline rule 2).
+    /// </summary>
+    public const string BearHuntManagerPolicy = "BearHuntManager";
+
     /// <summary>Name of the break-glass cookie (read by the pipeline to decide whether to authenticate it).</summary>
     public const string CookieName = ".KingshotUtils.Admin";
 
@@ -35,6 +41,9 @@ public static class AdminAuth
         new AuthorizationPolicyBuilder(AuthSchemes.User, Scheme).RequireAuthenticatedUser().RequireRole(Roles.Owner).Build();
 
     public static AuthorizationPolicy BuildHistoryManagerPolicy() =>
+        new AuthorizationPolicyBuilder(AuthSchemes.User, Scheme).RequireAuthenticatedUser().RequireRole(Roles.Owner).Build();
+
+    public static AuthorizationPolicy BuildBearHuntManagerPolicy() =>
         new AuthorizationPolicyBuilder(AuthSchemes.User, Scheme).RequireAuthenticatedUser().RequireRole(Roles.Owner).Build();
 
     public static AuthorizationPolicy BuildOwnerPolicy() =>

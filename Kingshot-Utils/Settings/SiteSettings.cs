@@ -281,6 +281,38 @@ public sealed record SiteSettings
     /// they show (power, kills, town centre) changed over that many days.
     /// </summary>
     public int QuietMembersDays { get; init; } = 7;
+
+    // ---------------------------------------------------------------- Bear Hunt (Admin → Bear Hunt) --
+
+    /// <summary>The Bear Hunt views look at this many of the latest hunts.</summary>
+    public int BearHuntRecentHunts { get; init; } = 10;
+
+    /// <summary>How many top contributors the Bear Hunt page lists.</summary>
+    public int BearHuntTopCount { get; init; } = 10;
+
+    /// <summary>A player is judged (unreliable, promotion) only after this many counted hunts.</summary>
+    public int BearHuntMinHunts { get; init; } = 3;
+
+    /// <summary>Rows 1 to this number count as the front row.</summary>
+    public int BearHuntFrontRows { get; init; } = 1;
+
+    /// <summary>A front-row player whose attendance is below this percentage is listed as unreliable.</summary>
+    public int BearHuntUnreliableBelowPercent { get; init; } = 75;
+
+    /// <summary>Promotion candidates attend at least this percentage of hunts.</summary>
+    public int BearHuntPromotionAttendancePercent { get; init; } = 90;
+
+    /// <summary>Promotion candidates' later-half average damage beats their earlier half by at least this percentage.</summary>
+    public int BearHuntPromotionGrowthPercent { get; init; } = 10;
+
+    /// <summary>An import may hold at most this many rows.</summary>
+    public int BearHuntImportMaxRows { get; init; } = 500;
+
+    /// <summary>An imported file may be at most this many kilobytes.</summary>
+    public int BearHuntImportMaxKb { get; init; } = 1024;
+
+    /// <summary>Owner text at the top of the public Bear Hunt page; null shows the built-in localized line.</summary>
+    public string? BearHuntIntro { get; init; }
 }
 
 [JsonConverter(typeof(JsonStringEnumConverter<CrawlerScope>))] // stored by name, so reordering never changes a saved choice

@@ -93,7 +93,7 @@ public sealed class PlayerRemovals(IMySqlDb db, TimeProvider time, IDomainEventP
 
     /// <summary>
     /// Puts the request's governor ID on the list, closes every pending request for that ID, and deletes the stored
-    /// player copies, search rows, history snapshots and watchlist entries for the ID and its known uid. False when the request is missing or already decided.
+    /// player copies, search rows, history snapshots, watchlist entries and Bear Hunt entries for the ID and its known uid. False when the request is missing or already decided.
     /// </summary>
     public async Task<bool> AcceptAsync(long requestId, long? decidedBy, CancellationToken ct = default)
     {
@@ -166,6 +166,7 @@ public sealed class PlayerRemovals(IMySqlDb db, TimeProvider time, IDomainEventP
                     "DELETE FROM player_snapshots WHERE governor_id = @gid OR (@uid IS NOT NULL AND uid = @uid)",
                     new { gid, uid = uidValue }
                 );
+                await Exec("DELETE FROM bear_hunt_entries WHERE governor_id = @governorId", new { governorId });
                 if (uidValue is not null)
                 {
                     await Exec("DELETE FROM alliance_roster_days WHERE uid = @uid", new { uid = uidValue });

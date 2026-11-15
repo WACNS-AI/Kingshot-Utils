@@ -1,0 +1,123 @@
+@using System.Globalization
+@using Kingshot_Utils.BearHunt
+@using Kingshot_Utils.Controllers
+@using Kingshot_Utils.Features
+@using Kingshot_Utils.History
+@model BearHuntPageVm
+@{
+    ViewData["Title"] = L["BearHunt.Title"].Value;
+    ViewData[PreviewKeys.Description] = L["BearHunt.Preview"].Value;
+    var inv = CultureInfo.InvariantCulture;
+    var r = Model.Report;
+    var rules = Model.Rules;
+    string N(long n) => n.ToString("N0", NumberHtmlExtensions.DisplayFormat());
+    var trend = new TrendVm(r.Trend, "BearHunt.Trend");
+    string P(int? p) => p is { } v ? v.ToString(inv) + "%" : "—";
+}
+@functions {
+    private Microsoft.AspNetCore.Html.IHtmlContent Who(HuntPlayer p)
+    {
+        var name = p.Name ?? p.GovernorId ?? "—";
+        var b = new Microsoft.AspNetCore.Html.HtmlContentBuilder();
+        if (p.GovernorId is { } gid)
+            b.AppendHtml($"<a href=\"/players/{System.Net.WebUtility.HtmlEncode(gid)}\">").AppendHtml(Html.GameName(name)).AppendHtml("</a>");
+        else
+            b.AppendHtml(Html.GameName(name));
+        return b;
+    }
+}
+
+<h1 class="page-title">@L["BearHunt.Title"]</h1>
+@if (Model.Intro is { } intro)
+{
+    <p class="lede" dir="auto" data-bearhunt-intro>@intro</p>
+}
+else
+{
+    <p class="lede">@L["BearHunt.Lede"]</p>
+}
+@if (Model.CanManage)
+{
+    <p class="meta"><a href="/admin/bear-hunt" data-bearhunt-manage>@L["BearHunt.Manage"]</a></p>
+}
+
+@if (r.Hunts.Count == 0)
+{
+    <div class="notice notice--info" role="status" data-bearhunt-empty>
+        <span class="notice-swatch" aria-hidden="true"></span>
+        <p class="notice-text">@L["BearHunt.NoHunts"]</p>
+    </div>
+}
+else
+{
+    <p class="meta" data-bearhunt-window="@Model.Window.ToString(inv)">@L["BearHunt.Window", N(r.Hunts.Count)]</p>
+
+    <section class="panel" aria-labelledby="bh-trend" data-bearhunt-trend>
+        <h2 id="bh-trend" class="history-sub">@L["BearHunt.Trend"]</h2>
+        <partial name="_Trend" model="trend" />
+    </section>
+
+    <div class="rank-grid">
+        <section class="panel rank-list" aria-labelledby="bh-top" data-bearhunt-top>
+            <h2 id="bh-top" class="rank-title">@L["BearHunt.Top"]</h2>
+            <ol class="history-list">
+                @foreach (var c in r.TopContributors)
+                {
+                    <li data-top="@c.Player.Key">@Who(c.Player) · @Html.CompactNumber(c.TotalDamage) <span class="meta">@L["BearHunt.InHunts", N(c.Hunts)]</span></li>
+                }
+                @if (r.TopContributors.Count == 0) { <li class="meta">@L["BearHunt.NoDamage"]</li> }
+            </ol>
+        </section>
+
+        <section class="panel rank-list" aria-labelledby="bh-unreliable" data-bearhunt-unreliable>
+            <h2 id="bh-unreliable" class="rank-title">@L["BearHunt.Unreliable"]</h2>
+            <p class="meta">@L["BearHunt.UnreliableHelp", rules.FrontRows.ToString(inv), rules.UnreliableBelowPercent.ToString(inv), rules.MinHunts.ToString(inv)]</p>
+            <ul class="history-list">
+                @foreach (var u in r.Unreliable)
+                {
+                    <li data-unreliable="@u.Player.Key">@Who(u.Player) · @P(u.RatePercent) <span class="meta">@L["BearHunt.JoinedCount", N(u.FrontJoined), N(u.FrontCounted)]</span></li>
+                }
+                @if (r.Unreliable.Count == 0) { <li class="meta">@L["BearHunt.NobodyListed"]</li> }
+            </ul>
+        </section>
+
+        <section class="panel rank-list" aria-labelledby="bh-promo" data-bearhunt-promotion>
+            <h2 id="bh-promo" class="rank-title">@L["BearHunt.Promotion"]</h2>
+            <p class="meta">@L["BearHunt.PromotionHelp", rules.PromotionAttendancePercent.ToString(inv), rules.PromotionGrowthPercent.ToString(inv), rules.MinHunts.ToString(inv)]</p>
+            <ul class="history-list">
+                @foreach (var p in r.Promotion)
+                {
+                    <li data-promotion="@p.Player.Key">@Who(p.Player) · @P(p.RatePercent) <span class="meta">@Html.CompactNumber(p.EarlierAverage) → @Html.CompactNumber(p.LaterAverage) (@(p.GrowthPercent is { } g ? "+" + g.ToString(inv) + "%" : "—"))</span></li>
+                }
+                @if (r.Promotion.Count == 0) { <li class="meta">@L["BearHunt.NobodyListed"]</li> }
+            </ul>
+        </section>
+    </div>
+
+    <h2 class="section-head" id="attendance">@L["BearHunt.Attendance"]</h2>
+    <p class="meta">@L["BearHunt.AttendanceHelp"]</p>
+    <div class="table-responsive panel panel--flush">
+        <table class="data-table log-table" data-bearhunt-attendance>
+            <thead>
+            <tr>
+                <th scope="col">@L["BearHunt.Player"]</th>
+                <th scope="col" class="num">@L["BearHunt.Rate"]</th>
+                <th scope="col" class="num">@L["BearHunt.JoinedOfCounted"]</th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var a in r.Attendance)
+            {
+                <tr data-attendance="@a.Player.Key">
+                    <td>@Who(a.Player)</td>
+                    <td class="num">@P(a.RatePercent)</td>
+                    <td class="num">@(a.Counted == 0 ? "—" : $"{N(a.Joined)} / {N(a.Counted)}")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+
+    <h2 class="section-head" id="hunts">@L["BearHunt.Hunts"]</h2>
+    <partial name="_HuntTable" model="(r.Hunts, false)" />
+}

@@ -1,0 +1,73 @@
+@using System.Globalization
+@using Kingshot_Utils.Controllers
+@using Kingshot_Utils.Features
+@model BearHuntHuntVm
+@{
+    ViewData["Title"] = L["BearHunt.HuntTitle"].Value;
+    var inv = CultureInfo.InvariantCulture;
+    var h = Model.Hunt;
+    var s = Model.Summary;
+    string N(long n) => n.ToString("N0", NumberHtmlExtensions.DisplayFormat());
+}
+<p class="meta"><a href="/bear-hunt">@L["BearHunt.BackToReport"]</a></p>
+<h1 class="page-title">@L["BearHunt.HuntTitle"]</h1>
+<p>
+    @Html.LocalTime(UtcTime.Iso(h.HuntUtc))
+    @if (h.Trap is { } trap) { <span class="meta">· @L["BearHunt.TrapNumber", trap.ToString(inv)]</span> }
+</p>
+@if (h.Note is { } note)
+{
+    <p class="lede" dir="auto">@note</p>
+}
+@if (Model.CanManage)
+{
+    <p class="meta"><a href="/admin/bear-hunt/@h.Id.ToString(inv)" data-bearhunt-manage>@L["BearHunt.ManageHunt"]</a></p>
+}
+<ul class="stat-row">
+    <li class="stat-tile"><span class="stat-label">@L["BearHunt.Expected"]</span><span class="stat-value">@N(s.Expected)</span></li>
+    <li class="stat-tile"><span class="stat-label">@L["BearHunt.JoinedOfMarked"]</span><span class="stat-value">@(s.Marked == 0 ? "—" : $"{N(s.Joined)} / {N(s.Marked)}")</span></li>
+    <li class="stat-tile" data-hunt-total><span class="stat-label">@L["BearHunt.TotalDamage"]</span><span class="stat-value">@Html.CompactNumber(s.TotalDamage)</span></li>
+</ul>
+
+@if (Model.Entries.Count == 0)
+{
+    <p class="meta" data-entries-empty>@L["BearHunt.NoResults"]</p>
+}
+else
+{
+    <div class="table-responsive panel panel--flush">
+        <table class="data-table log-table" data-sortable data-hunt-results>
+            <thead>
+            <tr>
+                <th scope="col">@L["BearHunt.Player"]</th>
+                <th scope="col" data-sort="num"><button type="button">@L["BearHunt.Damage"]</button></th>
+                <th scope="col" data-sort="num"><button type="button">@L["BearHunt.Rank"]</button></th>
+                <th scope="col" data-sort="num"><button type="button">@L["BearHunt.Row"]</button></th>
+                <th scope="col">@L["BearHunt.Joined"]</th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var e in Model.Entries)
+            {
+                <tr data-hunt-entry="@e.PlayerKey">
+                    <td>
+                        @if (e.GovernorId is { } gid)
+                        {
+                            <a href="/players/@gid">@Html.GameName(e.Name ?? gid)</a>
+                        }
+                        else
+                        {
+                            @Html.GameName(e.Name ?? "—")
+                        }
+                        @if (!e.Expected) { <span class="meta">· @L["BearHunt.NotExpected"]</span> }
+                    </td>
+                    <td class="num" data-value="@(e.Damage?.ToString(inv))">@Html.CompactNumber(e.Damage)</td>
+                    <td class="num" data-value="@(e.Rank?.ToString(inv))">@(e.Rank?.ToString(inv) ?? "—")</td>
+                    <td class="num" data-value="@(e.Row?.ToString(inv))">@(e.Row?.ToString(inv) ?? "—")</td>
+                    <td>@(e.Joined is { } j ? L[j ? "BearHunt.Yes" : "BearHunt.No"].Value : "—")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

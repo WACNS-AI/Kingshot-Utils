@@ -1,0 +1,154 @@
+@using System.Globalization
+@using Kingshot_Utils.BearHunt
+@using Kingshot_Utils.Controllers
+@using Kingshot_Utils.Features
+@model AdminHuntVm
+@{
+    var inv = CultureInfo.InvariantCulture;
+    var h = Model.Hunt;
+    var id = h.Id.ToString(inv);
+    ViewData["Title"] = L["Admin.BearHunt.HuntTitle"].Value;
+    string N(long n) => n.ToString("N0", NumberHtmlExtensions.DisplayFormat());
+    var s = Model.Summary;
+}
+<div class="admin">
+<partial name="_AdminHead" model='("bearhunt", Model.Done is { } d ? $"Admin.BearHunt.Done.{d}" : (string?)null)' />
+<div class="admin-panes">
+    @if (Model.Errors.Count > 0)
+    {
+        <div class="notice notice--error admin-flash" role="alert" data-admin-errors="@string.Join(' ', Model.Errors)">
+            <span class="notice-swatch" aria-hidden="true"></span>
+            <ul class="notice-text">
+                @foreach (var e in Model.Errors)
+                {
+                    <li>@L[$"Admin.BearHunt.Error.{e}"]@if (e == "numbers" && Model.BadLines.Count > 0) { <text>: </text><bdi dir="auto" data-bad-lines>@string.Join(", ", Model.BadLines)</bdi> }</li>
+                }
+            </ul>
+        </div>
+    }
+    <p class="meta admin-keys-help"><a href="/admin/bear-hunt">@L["Admin.BearHunt.Back"]</a> · <a href="/bear-hunt/@id">@L["Admin.BearHunt.OpenPublic"]</a></p>
+
+    <h2 class="admin-group-title">@L["Admin.BearHunt.HuntTitle"]</h2>
+    <p>
+        @Html.LocalTime(UtcTime.Iso(h.HuntUtc)) <span class="meta">(@h.HuntUtc.ToString("yyyy-MM-dd HH:mm", inv) UTC)</span>
+        @if (Model.EventName is { } ev) { <br/><span class="meta" data-hunt-from-event>@L["Admin.BearHunt.FromEvent", ev]</span> }
+    </p>
+    <ul class="stat-row" aria-label="@L["Admin.BearHunt.HuntTitle"]">
+        <li class="stat-tile" data-stat="expected"><span class="stat-label">@L["BearHunt.Expected"]</span><span class="stat-value">@N(s.Expected)</span></li>
+        <li class="stat-tile" data-stat="joined"><span class="stat-label">@L["BearHunt.JoinedOfMarked"]</span><span class="stat-value">@(s.Marked == 0 ? "—" : $"{N(s.Joined)} / {N(s.Marked)}")</span></li>
+        <li class="stat-tile" data-stat="damage"><span class="stat-label">@L["BearHunt.TotalDamage"]</span><span class="stat-value">@Html.CompactNumber(s.TotalDamage)</span></li>
+    </ul>
+
+    <details class="panel">
+        <summary>@L["Admin.BearHunt.EditDetails"]</summary>
+        <form method="post" action="/admin/bear-hunt/@id/details" class="admin-form" data-hunt-details>
+            @Html.AntiForgeryToken()
+            <div class="giftcode-admin-grid">
+                <div>
+                    <label class="form-label" for="hd-time">@L["Admin.BearHunt.TimeUtc"]</label>
+                    <input class="form-control" id="hd-time" name="huntUtc" type="datetime-local" dir="ltr" required value="@h.HuntUtc.ToString("yyyy-MM-dd'T'HH:mm", inv)" />
+                </div>
+                <div>
+                    <label class="form-label" for="hd-trap">@L["Admin.BearHunt.Trap"]</label>
+                    <input class="form-control" id="hd-trap" name="trap" type="number" min="1" max="99" value="@(h.Trap?.ToString(inv))" />
+                </div>
+            </div>
+            <label class="form-label" for="hd-note">@L["Admin.BearHunt.Note"]</label>
+            <textarea class="form-control" id="hd-note" name="note" rows="2" dir="auto" maxlength="500">@h.Note</textarea>
+            <button type="submit" class="btn btn-outline-primary btn-sm admin-submit">@L["Admin.BearHunt.SaveDetails"]</button>
+        </form>
+        <form method="post" action="/admin/bear-hunt/@id/delete" class="admin-form">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-outline-danger btn-sm" data-hunt-delete>@L["Admin.BearHunt.Delete"]</button>
+            <p class="meta">@L["Admin.BearHunt.DeleteHelp"]</p>
+        </form>
+    </details>
+
+    @* ------------------------------------------------------------ players *@
+    <h3 class="admin-group-title" id="results">@L["Admin.BearHunt.Results", N(Model.Entries.Count)]</h3>
+    <div class="giftcode-admin-actions">
+        <a class="btn btn-primary btn-sm" href="/admin/bear-hunt/@id/import" data-import-link>@L["Admin.BearHunt.Import"]</a>
+        <form method="post" action="/admin/bear-hunt/@id/add-alliance">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-outline-primary btn-sm" data-add-alliance>@L["Admin.BearHunt.AddAlliance"]</button>
+        </form>
+    </div>
+    <form method="post" action="/admin/bear-hunt/@id/add" class="admin-form admin-inline-form" data-hunt-add>
+        @Html.AntiForgeryToken()
+        <div class="giftcode-admin-grid">
+            <div>
+                <label class="form-label" for="ha-name">@L["Admin.BearHunt.AddName"]</label>
+                <input class="form-control" id="ha-name" name="name" type="text" dir="auto" maxlength="64" />
+            </div>
+            <div>
+                <label class="form-label" for="ha-gid">@L["Admin.BearHunt.AddId"]</label>
+                <input class="form-control" id="ha-gid" name="governorId" type="text" inputmode="numeric" dir="ltr" maxlength="20" />
+            </div>
+        </div>
+        <button type="submit" class="btn btn-outline-primary btn-sm admin-submit">@L["Admin.BearHunt.Add"]</button>
+    </form>
+
+    @if (Model.Entries.Count == 0)
+    {
+        <p class="meta" data-entries-empty>@L["Admin.BearHunt.NoEntries"]</p>
+    }
+    else
+    {
+        <p class="meta">@L["Admin.BearHunt.ResultsHelp"]</p>
+        <form method="post" action="/admin/bear-hunt/@id/entries" id="entries-form" data-entries-form>
+            @Html.AntiForgeryToken()
+        </form>
+        <div class="table-responsive panel panel--flush">
+            <table class="data-table log-table">
+                <thead>
+                <tr>
+                    <th scope="col">@L["BearHunt.Player"]</th>
+                    <th scope="col">@L["BearHunt.Expected"]</th>
+                    <th scope="col">@L["BearHunt.Joined"]</th>
+                    <th scope="col">@L["BearHunt.Damage"]</th>
+                    <th scope="col">@L["BearHunt.Rank"]</th>
+                    <th scope="col">@L["BearHunt.Row"]</th>
+                    <th scope="col"><span class="visually-hidden">@L["Admin.Events.Actions"]</span></th>
+                </tr>
+                </thead>
+                <tbody>
+                @for (var i = 0; i < Model.Entries.Count; i++)
+                {
+                    var e = Model.Entries[i];
+                    var p = $"e[{i.ToString(inv)}]";
+                    var who = e.Name ?? e.GovernorId ?? "—";
+                    <tr data-hunt-entry="@e.PlayerKey">
+                        <td>
+                            <input type="hidden" form="entries-form" name="@(p).Id" value="@e.Id.ToString(inv)" />
+                            <span dir="auto">@who</span>
+                            @if (e.GovernorId is { } gid && e.Name is not null) { <br/><span class="meta" dir="ltr">@gid</span> }
+                        </td>
+                        <td>
+                            <input class="form-check-input" type="checkbox" form="entries-form" name="@(p).Expected" value="true" checked="@e.Expected" aria-label="@L["BearHunt.Expected"]: @who" />
+                            <input type="hidden" form="entries-form" name="@(p).Expected" value="false" />
+                        </td>
+                        <td>
+                            <select class="form-select form-select-sm" form="entries-form" name="@(p).Joined" aria-label="@L["BearHunt.Joined"]: @who">
+                                <option value="" selected="@(e.Joined is null)">—</option>
+                                <option value="yes" selected="@(e.Joined == true)">@L["BearHunt.Yes"]</option>
+                                <option value="no" selected="@(e.Joined == false)">@L["BearHunt.No"]</option>
+                            </select>
+                        </td>
+                        <td><input class="form-control form-control-sm" form="entries-form" name="@(p).Damage" type="text" inputmode="decimal" dir="ltr" size="10" value="@(e.Damage?.ToString(inv))" aria-label="@L["BearHunt.Damage"]: @who" /></td>
+                        <td><input class="form-control form-control-sm" form="entries-form" name="@(p).Rank" type="text" inputmode="numeric" dir="ltr" size="4" value="@(e.Rank?.ToString(inv))" aria-label="@L["BearHunt.Rank"]: @who" /></td>
+                        <td><input class="form-control form-control-sm" form="entries-form" name="@(p).Row" type="text" inputmode="numeric" dir="ltr" size="3" value="@(e.Row?.ToString(inv))" aria-label="@L["BearHunt.Row"]: @who" /></td>
+                        <td>
+                            <form method="post" action="/admin/bear-hunt/@id/entries/@e.Id.ToString(inv)/remove">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-outline-danger btn-sm" data-entry-remove>@L["Admin.Events.Remove"]</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        <button type="submit" form="entries-form" class="btn btn-primary admin-submit" data-entries-save>@L["Admin.BearHunt.SaveResults"]</button>
+    }
+</div>
+</div>

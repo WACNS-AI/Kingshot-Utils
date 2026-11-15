@@ -48,6 +48,7 @@ builder.Services.AddAuthorization(o =>
     o.AddPolicy(AdminAuth.OwnerPolicy, AdminAuth.BuildOwnerPolicy());
     o.AddPolicy(AdminAuth.EventManagerPolicy, AdminAuth.BuildEventManagerPolicy());
     o.AddPolicy(AdminAuth.HistoryManagerPolicy, AdminAuth.BuildHistoryManagerPolicy());
+    o.AddPolicy(AdminAuth.BearHuntManagerPolicy, AdminAuth.BuildBearHuntManagerPolicy());
 });
 
 // "User" (the site cookie) is the default scheme; the owner's Admin cookie stays a separate scheme that the Owner policy names explicitly.
@@ -220,6 +221,10 @@ builder.Services.AddSingleton<Kingshot_Utils.Events.LineupService>();
 builder.Services.AddSingleton<Kingshot_Utils.Events.GameCalendarService>();
 builder.Services.AddSingleton<Kingshot_Utils.Events.EventScheduleJob>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Events.EventScheduleJob>());
+
+// Bear Hunt tracker: hunts and per-player results, entered or imported by the owner.
+builder.Services.AddSingleton<Kingshot_Utils.BearHunt.BearHuntStore>();
+builder.Services.AddSingleton<Kingshot_Utils.BearHunt.BearHuntService>();
 
 builder.Services.AddMightPulse(builder.Configuration);
 builder.Services.AddHttpClient("api-key-test").RedactLoggedHeaders(h => h.Equals("Authorization", StringComparison.OrdinalIgnoreCase));
