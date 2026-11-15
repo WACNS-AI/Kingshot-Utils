@@ -41,6 +41,8 @@
   <data name="Data.MayBeOutdated" xml:space="preserve"><value>قد لا تكون البيانات محدّثة</value></data>
   <data name="Problem.NotFound" xml:space="preserve"><value>لا يوجد سجلّ لهذا في MightPulse. تأكّد من المعرّف وحاول مرة أخرى.</value></data>
   <data name="Problem.Pending" xml:space="preserve"><value>يجلب MightPulse هذه البيانات لأول مرة، وستتحدّث الصفحة تلقائيًا خلال ثوانٍ.</value></data>
+  <data name="Problem.PendingStalled" xml:space="preserve"><value>يستغرق هذا وقتًا أطول من المعتاد. أعد تحميل الصفحة للتحقق مرة أخرى.</value></data>
+  <data name="Problem.Reload" xml:space="preserve"><value>إعادة التحميل</value></data>
   <data name="Problem.QuotaExhausted" xml:space="preserve"><value>استهلك الموقع حصّته من البيانات مؤقتًا. حاول مرة أخرى بعد قليل.</value></data>
   <data name="Problem.Unavailable" xml:space="preserve"><value>لا يستجيب MightPulse حاليًا. حاول مرة أخرى بعد بضع دقائق.</value></data>
   <data name="Problem.LookupFailed" xml:space="preserve"><value>لم يردّ خادم اللعبة على هذا البحث. حاول مرة أخرى بعد قليل.</value></data>
@@ -48,8 +50,10 @@
   <data name="Problem.InvalidRequest" xml:space="preserve"><value>هذا الطلب غير صالح. راجع ما أدخلته وحاول مرة أخرى.</value></data>
   <data name="Problem.Unauthorized" xml:space="preserve"><value>رفض MightPulse مفتاح الموقع، وعلى مالك الموقع مراجعته.</value></data>
   <data name="Error.Title" xml:space="preserve"><value>حدث خطأ ما</value></data>
-  <data name="Error.Body" xml:space="preserve"><value>تعذّر عرض الصفحة. ارجع وحاول مرة أخرى بعد لحظات.</value></data>
+  <data name="Error.Body" xml:space="preserve"><value>تعذّر عرض الصفحة. حاول مرة أخرى بعد لحظات.</value></data>
   <data name="Error.RequestId" xml:space="preserve"><value>رقم المرجع:</value></data>
+  <data name="Error.Home" xml:space="preserve"><value>الذهاب إلى الصفحة الرئيسية</value></data>
+  <data name="Error.Retry" xml:space="preserve"><value>حاول مرة أخرى</value></data>
   <data name="Admin.Title" xml:space="preserve"><value>المالك</value></data>
   <data name="Admin.Login.Title" xml:space="preserve"><value>دخول المالك</value></data>
   <data name="Admin.Login.Password" xml:space="preserve"><value>كلمة المرور</value></data>
@@ -364,6 +368,7 @@
   <data name="Events.Ends" xml:space="preserve"><value>تنتهي</value></data>
   <data name="Home.SearchTitle" xml:space="preserve"><value>ابحث عن لاعب أو تحالف أو مملكة</value></data>
   <data name="Home.NotConfigured" xml:space="preserve"><value>لم تُحدَّد المملكة الرئيسية بعد، لذلك لا توجد لوحة متابعة لعرضها. يمكنك البحث من الأسفل.</value></data>
+  <data name="Home.NotConfiguredVisitor" xml:space="preserve"><value>لم يُجهَّز هذا الموقع بعد. عُد إليه قريبًا.</value></data>
   <data name="Home.SetUpLink" xml:space="preserve"><value>مالك الموقع: حدِّدها من لوحة الإدارة.</value></data>
   <data name="Home.SearchPlayer" xml:space="preserve"><value>ابحث عن لاعب</value></data>
   <data name="Home.SearchAlliance" xml:space="preserve"><value>ابحث عن تحالف</value></data>
@@ -526,7 +531,6 @@
   <data name="Admin.Claim.Submit" xml:space="preserve"><value>اجعلني المالك</value></data>
   <data name="Admin.Claim.Prompt" xml:space="preserve"><value>ليس لهذا الموقع حساب مالك بعد، وقد سجّلت الدخول بحساب يمكن أن يصبح المالك.</value></data>
   <data name="Admin.Login.SiteSignIn" xml:space="preserve"><value>سجّل الدخول بحساب الموقع بدلًا من ذلك</value></data>
-  <data name="Auth.SignIn.BreakGlass" xml:space="preserve"><value>الدخول بكلمة مرور المالك</value></data>
   <data name="Auth.Nav.Admin" xml:space="preserve"><value>الإدارة</value></data>
   <data name="Account.Error.linkdenied" xml:space="preserve"><value>أُلغي الربط ولم يتغير حسابك.</value></data>
   <data name="Account.Error.linkfailed" xml:space="preserve"><value>تعذّر إكمال ربط طريقة الدخول هذه. يُرجى المحاولة مرة أخرى.</value></data>
@@ -1066,4 +1070,580 @@
   <data name="Copy.Label" xml:space="preserve"><value>نسخ {0}</value></data>
   <data name="Copy.Done" xml:space="preserve"><value>تم النسخ</value></data>
   <data name="Copy.Failed" xml:space="preserve"><value>تعذّر النسخ. حدّد الرقم وانسخه.</value></data>
+  <data name="Players.RemovedName" xml:space="preserve"><value>لاعب محذوف</value></data>
+  <data name="Players.Removed.Title" xml:space="preserve"><value>حُذف بناءً على طلب اللاعب</value></data>
+  <data name="Players.Removed.Body" xml:space="preserve"><value>طلب هذا اللاعب حذفه من الموقع، لذلك لا يُعرض عنه شيء هنا ولا يُحفظ.</value></data>
+  <data name="RemovePlayer.Title" xml:space="preserve"><value>اطلب حذفك من الموقع</value></data>
+  <data name="RemovePlayer.Intro" xml:space="preserve"><value>يعرض هذا الموقع بيانات لاعبي Kingshot كما تصل من MightPulse. إن كنت أحد هؤلاء اللاعبين، يمكنك طلب حذف بياناتك.</value></data>
+  <data name="RemovePlayer.What.Title" xml:space="preserve"><value>ماذا يحدث بعد ذلك</value></data>
+  <data name="RemovePlayer.What.Body" xml:space="preserve"><value>يراجع مالك الموقع كل طلب. عند قبوله تُحذف صفحتك ونسخك المحفوظة ونتيجتك في البحث، ويتوقف الموقع عن حفظ بياناتك. وتظهر في قوائم أعضاء التحالف باسم "لاعب محذوف".</value></data>
+  <data name="RemovePlayer.GovernorId" xml:space="preserve"><value>معرّف الحاكم الخاص بك</value></data>
+  <data name="RemovePlayer.Reason" xml:space="preserve"><value>سبب طلب الحذف</value></data>
+  <data name="RemovePlayer.ReasonHelp" xml:space="preserve"><value>حتى 500 حرف. ذِكر ما يثبت أن الحساب حسابك يساعد المالك على اتخاذ القرار.</value></data>
+  <data name="RemovePlayer.Contact" xml:space="preserve"><value>وسيلة التواصل معك (اختياري)</value></data>
+  <data name="RemovePlayer.ContactHelp" xml:space="preserve"><value>بريد إلكتروني أو اسم في Discord، حتى 200 حرف. لا يراه إلا مالك الموقع.</value></data>
+  <data name="RemovePlayer.Submit" xml:space="preserve"><value>إرسال الطلب</value></data>
+  <data name="RemovePlayer.Sent" xml:space="preserve"><value>أُرسل طلبك. سيراجعه مالك الموقع.</value></data>
+  <data name="RemovePlayer.Error.Reason" xml:space="preserve"><value>اكتب سببًا لا يتجاوز 500 حرف.</value></data>
+  <data name="RemovePlayer.Error.Contact" xml:space="preserve"><value>اجعل وسيلة التواصل أقل من 200 حرف.</value></data>
+  <data name="DeleteData.Tracked.Title" xml:space="preserve"><value>هل أنت لاعب يتتبّعه هذا الموقع؟</value></data>
+  <data name="DeleteData.Tracked.Body" xml:space="preserve"><value>تأتي صفحات اللاعبين من بيانات اللعبة، لا من تسجيل الدخول. لحذف بيانات لاعبك، أرسل طلبًا إلى مالك الموقع.</value></data>
+  <data name="DeleteData.Tracked.Link" xml:space="preserve"><value>اطلب حذف لاعبي</value></data>
+  <data name="Admin.Tab.Removals" xml:space="preserve"><value>طلبات الحذف</value></data>
+  <data name="Admin.Removals.Title" xml:space="preserve"><value>طلبات الحذف</value></data>
+  <data name="Admin.Removals.Pending" xml:space="preserve"><value>بانتظار قرارك</value></data>
+  <data name="Admin.Removals.AcceptHelp" xml:space="preserve"><value>القبول يحذف نسخ اللاعب المحفوظة ونتيجته في البحث، ويتوقف الموقع عن حفظه. الرفض يغلق الطلب ولا يغيّر شيئًا.</value></data>
+  <data name="Admin.Removals.PendingEmpty" xml:space="preserve"><value>لا توجد طلبات بانتظارك.</value></data>
+  <data name="Admin.Removals.GovernorId" xml:space="preserve"><value>معرّف الحاكم</value></data>
+  <data name="Admin.Removals.Reason" xml:space="preserve"><value>السبب</value></data>
+  <data name="Admin.Removals.Contact" xml:space="preserve"><value>التواصل</value></data>
+  <data name="Admin.Removals.Received" xml:space="preserve"><value>تاريخ الاستلام</value></data>
+  <data name="Admin.Removals.Decide" xml:space="preserve"><value>القرار</value></data>
+  <data name="Admin.Removals.Accept" xml:space="preserve"><value>قبول</value></data>
+  <data name="Admin.Removals.Reject" xml:space="preserve"><value>رفض</value></data>
+  <data name="Admin.Removals.Removed" xml:space="preserve"><value>اللاعبون المحذوفون</value></data>
+  <data name="Admin.Removals.UndoHelp" xml:space="preserve"><value>التراجع يسمح للموقع بحفظ اللاعب من جديد. النسخ التي حُذفت عند القبول لا تعود.</value></data>
+  <data name="Admin.Removals.RemovedEmpty" xml:space="preserve"><value>لم يُحذف أي لاعب.</value></data>
+  <data name="Admin.Removals.Uid" xml:space="preserve"><value>UID</value></data>
+  <data name="Admin.Removals.Since" xml:space="preserve"><value>تاريخ الحذف</value></data>
+  <data name="Admin.Removals.Undo" xml:space="preserve"><value>تراجع</value></data>
+  <data name="Admin.Removals.Done.accepted" xml:space="preserve"><value>قُبل الطلب وحُذف اللاعب.</value></data>
+  <data name="Admin.Removals.Done.rejected" xml:space="preserve"><value>رُفض الطلب.</value></data>
+  <data name="Admin.Removals.Done.undone" xml:space="preserve"><value>يمكن حفظ اللاعب من جديد.</value></data>
+  <data name="Admin.Removals.Error.missing" xml:space="preserve"><value>لم يعد هذا الطلب أو اللاعب موجودًا، أو اتُّخذ قرار بشأنه مسبقًا.</value></data>
+  <data name="Feature.giftcodes.list.Name" xml:space="preserve"><value>قائمة رموز الهدايا</value></data>
+  <data name="Feature.giftcodes.list.Description" xml:space="preserve"><value>الصفحة العامة التي تعرض رموز الهدايا الفعّالة.</value></data>
+  <data name="Nav.GiftCodes" xml:space="preserve"><value>رموز الهدايا</value></data>
+  <data name="GiftCodes.Title" xml:space="preserve"><value>رموز الهدايا</value></data>
+  <data name="GiftCodes.Preview" xml:space="preserve"><value>رموز هدايا Kingshot الفعّالة مع تاريخ انتهائها. اضغط على الرمز لنسخه.</value></data>
+  <data name="GiftCodes.Lede" xml:space="preserve"><value>رموز تعمل الآن. اضغط على الرمز لنسخه، ثم استخدمه داخل اللعبة أو في الصفحة الرسمية.</value></data>
+  <data name="GiftCodes.Empty" xml:space="preserve"><value>لا توجد رموز فعّالة الآن. تظهر الرموز الجديدة هنا فور العثور عليها.</value></data>
+  <data name="GiftCodes.ListLabel" xml:space="preserve"><value>رموز الهدايا الفعّالة</value></data>
+  <data name="GiftCodes.TapToCopy" xml:space="preserve"><value>نسخ</value></data>
+  <data name="GiftCodes.New" xml:space="preserve"><value>جديد</value></data>
+  <data name="GiftCodes.Expires" xml:space="preserve"><value>ينتهي</value></data>
+  <data name="GiftCodes.NoExpiry" xml:space="preserve"><value>لم يُعلن تاريخ انتهاء</value></data>
+  <data name="GiftCodes.RedeemHow" xml:space="preserve"><value>داخل اللعبة: الصورة الرمزية ثم الإعدادات ثم رمز الهدية. أو عبر الويب:</value></data>
+  <data name="GiftCodes.RedeemLink" xml:space="preserve"><value>صفحة رموز الهدايا الرسمية</value></data>
+  <data name="Admin.Tab.GiftCodes" xml:space="preserve"><value>رموز الهدايا</value></data>
+  <data name="Admin.GiftCodes.Title" xml:space="preserve"><value>رموز الهدايا</value></data>
+  <data name="Admin.GiftCodes.Help" xml:space="preserve"><value>تأتي الرموز من المصادر أدناه ومن الرموز التي تضيفها. تُنشر رموز المصادر الموثوقة فورًا، وتنتظر البقية في قائمة المراجعة.</value></data>
+  <data name="Admin.GiftCodes.PublicPage" xml:space="preserve"><value>افتح الصفحة العامة</value></data>
+  <data name="Admin.GiftCodes.Queue" xml:space="preserve"><value>قائمة المراجعة</value></data>
+  <data name="Admin.GiftCodes.QueueHelp" xml:space="preserve"><value>عثر عليها مصدر لم تضع عليه علامة موثوق. وافق للنشر، أو ارفض لإبقائها خارج القائمة نهائيًا.</value></data>
+  <data name="Admin.GiftCodes.QueueEmpty" xml:space="preserve"><value>لا شيء بانتظار المراجعة.</value></data>
+  <data name="Admin.GiftCodes.Code" xml:space="preserve"><value>الرمز</value></data>
+  <data name="Admin.GiftCodes.FoundBy" xml:space="preserve"><value>عثر عليه</value></data>
+  <data name="Admin.GiftCodes.FirstSeen" xml:space="preserve"><value>أول ظهور</value></data>
+  <data name="Admin.GiftCodes.Expires" xml:space="preserve"><value>ينتهي</value></data>
+  <data name="Admin.GiftCodes.Decide" xml:space="preserve"><value>قرّر</value></data>
+  <data name="Admin.GiftCodes.Approve" xml:space="preserve"><value>موافقة</value></data>
+  <data name="Admin.GiftCodes.Reject" xml:space="preserve"><value>رفض</value></data>
+  <data name="Admin.GiftCodes.Active" xml:space="preserve"><value>الرموز الفعّالة</value></data>
+  <data name="Admin.GiftCodes.ExpiresUtc" xml:space="preserve"><value>ينتهي (بتوقيت UTC، اختياري)</value></data>
+  <data name="Admin.GiftCodes.ExpiresHelp" xml:space="preserve"><value>اتركه فارغًا إذا لم يُعلن تاريخ انتهاء.</value></data>
+  <data name="Admin.GiftCodes.Add" xml:space="preserve"><value>أضف وانشر</value></data>
+  <data name="Admin.GiftCodes.ActiveEmpty" xml:space="preserve"><value>لا يوجد أي رمز في القائمة.</value></data>
+  <data name="Admin.GiftCodes.Origin" xml:space="preserve"><value>المصدر</value></data>
+  <data name="Admin.GiftCodes.Origin.owner" xml:space="preserve"><value>أضفته أنت</value></data>
+  <data name="Admin.GiftCodes.Published" xml:space="preserve"><value>نُشر</value></data>
+  <data name="Admin.GiftCodes.End" xml:space="preserve"><value>إنهاء</value></data>
+  <data name="Admin.GiftCodes.Inactive" xml:space="preserve"><value>انتهت مؤخرًا</value></data>
+  <data name="Admin.GiftCodes.InactiveHelp" xml:space="preserve"><value>رموز منتهية أو منتهية الصلاحية أو مرفوضة. إضافتها من جديد تعيدها إلى القائمة.</value></data>
+  <data name="Admin.GiftCodes.Status.Pending" xml:space="preserve"><value>بانتظار المراجعة</value></data>
+  <data name="Admin.GiftCodes.Status.Active" xml:space="preserve"><value>فعّال</value></data>
+  <data name="Admin.GiftCodes.Status.Ended" xml:space="preserve"><value>منتهٍ</value></data>
+  <data name="Admin.GiftCodes.Status.Rejected" xml:space="preserve"><value>مرفوض</value></data>
+  <data name="Admin.GiftCodes.Status.Expired" xml:space="preserve"><value>منتهي الصلاحية</value></data>
+  <data name="Admin.GiftCodes.Sources" xml:space="preserve"><value>المصادر</value></data>
+  <data name="Admin.GiftCodes.SourcesHelp" xml:space="preserve"><value>صفحات عامة تعرض الرموز. الموقع الذي يمنع القراءة الآلية (رفض أو صفحة تحقق أو ملف robots.txt) يُعلَّم بأنه غير متاح ويُتخطّى، ولا يحاول الموقع الالتفاف عليه أبدًا.</value></data>
+  <data name="Admin.GiftCodes.SourceName" xml:space="preserve"><value>الاسم</value></data>
+  <data name="Admin.GiftCodes.SourceState" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Admin.GiftCodes.LastChecked" xml:space="preserve"><value>آخر فحص</value></data>
+  <data name="Admin.GiftCodes.Found" xml:space="preserve"><value>الرموز التي عُثر عليها</value></data>
+  <data name="Admin.GiftCodes.SourceActions" xml:space="preserve"><value>الإجراءات</value></data>
+  <data name="Admin.GiftCodes.State.New" xml:space="preserve"><value>لم يُفحص بعد</value></data>
+  <data name="Admin.GiftCodes.State.Ok" xml:space="preserve"><value>يعمل</value></data>
+  <data name="Admin.GiftCodes.State.Failed" xml:space="preserve"><value>فشل</value></data>
+  <data name="Admin.GiftCodes.State.Unavailable" xml:space="preserve"><value>غير متاح</value></data>
+  <data name="Admin.GiftCodes.Disabled" xml:space="preserve"><value>متوقف</value></data>
+  <data name="Admin.GiftCodes.Trusted" xml:space="preserve"><value>موثوق</value></data>
+  <data name="Admin.GiftCodes.Enable" xml:space="preserve"><value>تشغيل</value></data>
+  <data name="Admin.GiftCodes.Disable" xml:space="preserve"><value>إيقاف</value></data>
+  <data name="Admin.GiftCodes.Trust" xml:space="preserve"><value>اعتبره موثوقًا</value></data>
+  <data name="Admin.GiftCodes.Untrust" xml:space="preserve"><value>ألغِ الثقة</value></data>
+  <data name="Admin.GiftCodes.Retry" xml:space="preserve"><value>أعد المحاولة</value></data>
+  <data name="Admin.GiftCodes.Remove" xml:space="preserve"><value>إزالة</value></data>
+  <data name="Admin.GiftCodes.AddSource" xml:space="preserve"><value>أضف مصدرًا</value></data>
+  <data name="Admin.GiftCodes.SourceUrl" xml:space="preserve"><value>عنوان الصفحة</value></data>
+  <data name="Admin.GiftCodes.SourceKind" xml:space="preserve"><value>طريقة القراءة</value></data>
+  <data name="Admin.GiftCodes.Kind.kingshot-net" xml:space="preserve"><value>صفحة رموز الهدايا في Kingshot.net</value></data>
+  <data name="Admin.GiftCodes.Kind.section-list" xml:space="preserve"><value>قائمة تحت عنوان</value></data>
+  <data name="Admin.GiftCodes.StartMarker" xml:space="preserve"><value>العنوان الذي يسبق الرموز</value></data>
+  <data name="Admin.GiftCodes.EndMarker" xml:space="preserve"><value>العنوان الذي يلي الرموز</value></data>
+  <data name="Admin.GiftCodes.MarkersHelp" xml:space="preserve"><value>لطريقة "قائمة تحت عنوان": نص العنوان كما هو فوق الرموز الفعّالة، والعنوان التالي (مثل "Expired codes").</value></data>
+  <data name="Admin.GiftCodes.TrustedHelp" xml:space="preserve"><value>موثوق: انشر رموزه دون مراجعة</value></data>
+  <data name="Admin.GiftCodes.Runs" xml:space="preserve"><value>سجل الفحص</value></data>
+  <data name="Admin.GiftCodes.CheckNow" xml:space="preserve"><value>افحص المصادر الآن</value></data>
+  <data name="Admin.GiftCodes.RunsEmpty" xml:space="preserve"><value>لم يجرِ أي فحص بعد.</value></data>
+  <data name="Admin.GiftCodes.RunStarted" xml:space="preserve"><value>البدء</value></data>
+  <data name="Admin.GiftCodes.RunSources" xml:space="preserve"><value>المصادر</value></data>
+  <data name="Admin.GiftCodes.RunSourcesValue" xml:space="preserve"><value>{0} فُحص، {1} فشل، {2} تُخطّي</value></data>
+  <data name="Admin.GiftCodes.RunNew" xml:space="preserve"><value>جديدة</value></data>
+  <data name="Admin.GiftCodes.RunDuplicate" xml:space="preserve"><value>معروفة مسبقًا</value></data>
+  <data name="Admin.GiftCodes.RunExpired" xml:space="preserve"><value>انتهت صلاحيتها</value></data>
+  <data name="Admin.GiftCodes.RunDetails" xml:space="preserve"><value>لكل مصدر</value></data>
+  <data name="Admin.GiftCodes.Trigger.schedule" xml:space="preserve"><value>مجدول</value></data>
+  <data name="Admin.GiftCodes.Trigger.manual" xml:space="preserve"><value>بواسطتك</value></data>
+  <data name="Admin.GiftCodes.Outcome.ok" xml:space="preserve"><value>تم</value></data>
+  <data name="Admin.GiftCodes.Outcome.failed" xml:space="preserve"><value>فشل</value></data>
+  <data name="Admin.GiftCodes.Outcome.unavailable" xml:space="preserve"><value>غير متاح</value></data>
+  <data name="Admin.GiftCodes.Outcome.skipped" xml:space="preserve"><value>تُخطّي</value></data>
+  <data name="Admin.GiftCodes.OutcomeFound" xml:space="preserve"><value>{0} عُثر عليها، {1} جديدة</value></data>
+  <data name="Admin.GiftCodes.Settings" xml:space="preserve"><value>الإعدادات</value></data>
+  <data name="Admin.GiftCodes.Set.Enabled" xml:space="preserve"><value>افحص المصادر وفق جدول</value></data>
+  <data name="Admin.GiftCodes.Set.AutoPublishAll" xml:space="preserve"><value>انشر رموز كل المصادر دون مراجعة</value></data>
+  <data name="Admin.GiftCodes.Set.Interval" xml:space="preserve"><value>الدقائق بين كل فحص وآخر</value></data>
+  <data name="Admin.GiftCodes.Set.NewBadge" xml:space="preserve"><value>عدد الساعات التي يظهر فيها الرمز "جديد"</value></data>
+  <data name="Admin.GiftCodes.Set.Retry" xml:space="preserve"><value>الساعات قبل إعادة تجربة مصدر غير متاح</value></data>
+  <data name="Admin.GiftCodes.Set.Timeout" xml:space="preserve"><value>الثواني المسموح بها لكل مصدر</value></data>
+  <data name="Admin.GiftCodes.Set.RedeemUrl" xml:space="preserve"><value>صفحة الاستبدال الرسمية</value></data>
+  <data name="Admin.GiftCodes.Set.Intro" xml:space="preserve"><value>نص فوق القائمة العامة (اختياري)</value></data>
+  <data name="Admin.GiftCodes.Set.IntroHelp" xml:space="preserve"><value>اتركه فارغًا لاستخدام النص المدمج المترجم.</value></data>
+  <data name="Admin.GiftCodes.Done.saved" xml:space="preserve"><value>حُفظت إعدادات رموز الهدايا.</value></data>
+  <data name="Admin.GiftCodes.Done.added" xml:space="preserve"><value>أصبح الرمز في القائمة.</value></data>
+  <data name="Admin.GiftCodes.Done.ended" xml:space="preserve"><value>أُزيل الرمز من القائمة.</value></data>
+  <data name="Admin.GiftCodes.Done.approved" xml:space="preserve"><value>نُشر الرمز.</value></data>
+  <data name="Admin.GiftCodes.Done.rejected" xml:space="preserve"><value>رُفض الرمز.</value></data>
+  <data name="Admin.GiftCodes.Done.source-added" xml:space="preserve"><value>أُضيف المصدر. ستتم قراءته في الفحص القادم.</value></data>
+  <data name="Admin.GiftCodes.Done.source-changed" xml:space="preserve"><value>حُدّث المصدر.</value></data>
+  <data name="Admin.GiftCodes.Done.source-removed" xml:space="preserve"><value>أُزيل المصدر. تبقى الرموز التي عثر عليها.</value></data>
+  <data name="Admin.GiftCodes.Done.checked" xml:space="preserve"><value>فُحصت المصادر. النتيجة في السجل أدناه.</value></data>
+  <data name="Admin.GiftCodes.Error.missing" xml:space="preserve"><value>لم يعد هذا الرمز أو المصدر موجودًا، أو اتُّخذ قرار بشأنه مسبقًا.</value></data>
+  <data name="Admin.GiftCodes.Error.code-invalid" xml:space="preserve"><value>الرمز من 4 إلى 40 حرفًا أو رقمًا أو شرطة سفلية أو شرطة، ويجب أن يكون تاريخ انتهائه في المستقبل.</value></data>
+  <data name="Admin.GiftCodes.Error.code-duplicate" xml:space="preserve"><value>هذا الرمز موجود في القائمة بالفعل.</value></data>
+  <data name="Admin.GiftCodes.Error.expiry-invalid" xml:space="preserve"><value>تعذّرت قراءة تاريخ الانتهاء.</value></data>
+  <data name="Admin.GiftCodes.Error.Interval" xml:space="preserve"><value>الدقائق بين الفحوص: من 5 إلى 1440.</value></data>
+  <data name="Admin.GiftCodes.Error.NewBadge" xml:space="preserve"><value>ساعات علامة "جديد": من 0 إلى 720.</value></data>
+  <data name="Admin.GiftCodes.Error.Retry" xml:space="preserve"><value>الساعات قبل إعادة المحاولة: من 1 إلى 720.</value></data>
+  <data name="Admin.GiftCodes.Error.Timeout" xml:space="preserve"><value>الثواني لكل مصدر: من 5 إلى 120.</value></data>
+  <data name="Admin.GiftCodes.Error.RedeemUrl" xml:space="preserve"><value>يجب أن تكون صفحة الاستبدال عنوان http(s) كاملًا.</value></data>
+  <data name="Admin.GiftCodes.Error.Intro" xml:space="preserve"><value>يمكن أن يصل النص فوق القائمة إلى 500 حرف كحد أقصى.</value></data>
+  <data name="Admin.GiftCodes.Error.SourceName" xml:space="preserve"><value>أعطِ المصدر اسمًا (حتى 80 حرفًا).</value></data>
+  <data name="Admin.GiftCodes.Error.SourceUrl" xml:space="preserve"><value>يجب أن يكون عنوان الصفحة عنوان http(s) كاملًا.</value></data>
+  <data name="Admin.GiftCodes.Error.SourceKind" xml:space="preserve"><value>اختر طريقة قراءة الصفحة.</value></data>
+  <data name="Admin.GiftCodes.Error.SourceStart" xml:space="preserve"><value>تحتاج طريقة "قائمة تحت عنوان" إلى العنوان الذي يسبق الرموز.</value></data>
+  <data name="Admin.GiftCodes.Error.SourceMarker" xml:space="preserve"><value>يمكن أن يصل العنوان إلى 120 حرفًا كحد أقصى.</value></data>
+  <data name="Feature.giftcodes.redeem.Name" xml:space="preserve"><value>الاستبدال التلقائي لرموز الهدايا</value></data>
+  <data name="Feature.giftcodes.redeem.Description" xml:space="preserve"><value>تسجيل معرّف حاكم لتُستبدل له الرموز الجديدة تلقائيًا، وصفحة حالته.</value></data>
+  <data name="GiftCodes.AutoRedeem" xml:space="preserve"><value>احصل على كل رمز جديد دون أي جهد: سجّل معرّف الحاكم مرة واحدة.</value></data>
+  <data name="GiftCodes.AutoRedeemLink" xml:space="preserve"><value>سجّل معرّفي أو تحقق منه</value></data>
+  <data name="GiftCodes.Me.Title" xml:space="preserve"><value>الاستبدال التلقائي</value></data>
+  <data name="GiftCodes.Me.Lede" xml:space="preserve"><value>سجّل معرّف الحاكم وسيستبدل الموقع كل رمز هدية جديد لك. يمكنك مراجعة النتائج أو إزالة معرّفك في أي وقت.</value></data>
+  <data name="GiftCodes.Me.BackToList" xml:space="preserve"><value>العودة إلى رموز الهدايا</value></data>
+  <data name="GiftCodes.Me.RegisterTitle" xml:space="preserve"><value>سجّل معرّفك</value></data>
+  <data name="GiftCodes.Me.RegisterHelp" xml:space="preserve"><value>تجد معرّف الحاكم داخل اللعبة تحت صورتك الرمزية. تُستبدل لك الرموز الفعّالة مباشرة بعد التسجيل.</value></data>
+  <data name="GiftCodes.Me.GovernorId" xml:space="preserve"><value>معرّف الحاكم</value></data>
+  <data name="GiftCodes.Me.GovernorIdHelp" xml:space="preserve"><value>من 5 إلى 12 رقمًا.</value></data>
+  <data name="GiftCodes.Me.Register" xml:space="preserve"><value>سجّل</value></data>
+  <data name="GiftCodes.Me.CheckTitle" xml:space="preserve"><value>مسجّل من قبل؟</value></data>
+  <data name="GiftCodes.Me.Check" xml:space="preserve"><value>اعرض نتائجي</value></data>
+  <data name="GiftCodes.Me.NoName" xml:space="preserve"><value>معرّفك</value></data>
+  <data name="GiftCodes.Me.Since" xml:space="preserve"><value>تاريخ التسجيل</value></data>
+  <data name="GiftCodes.Me.Bookmark" xml:space="preserve"><value>احفظ هذا الرابط للعودة:</value></data>
+  <data name="GiftCodes.Me.RedeemNow" xml:space="preserve"><value>استبدل هذا الرمز الآن</value></data>
+  <data name="GiftCodes.Me.RemoveTitle" xml:space="preserve"><value>أزل معرّفي</value></data>
+  <data name="GiftCodes.Me.RemoveHelp" xml:space="preserve"><value>يتوقف استبدال الرموز لهذا المعرّف وتُحذف نتائجه.</value></data>
+  <data name="GiftCodes.Me.Remove" xml:space="preserve"><value>أزل معرّفي</value></data>
+  <data name="GiftCodes.Me.RunsPaused" xml:space="preserve"><value>الاستبدال التلقائي متوقف مؤقتًا. ما زال بإمكانك استبدال الرموز بنفسك عبر</value></data>
+  <data name="GiftCodes.Me.Paused.invalid" xml:space="preserve"><value>موقوف: لم تقبل اللعبة هذا المعرّف</value></data>
+  <data name="GiftCodes.Me.Paused.owner" xml:space="preserve"><value>أوقفه مالك الموقع</value></data>
+  <data name="GiftCodes.Me.Status.none" xml:space="preserve"><value>لم تتم المحاولة بعد</value></data>
+  <data name="GiftCodes.Me.Status.queued" xml:space="preserve"><value>بالانتظار</value></data>
+  <data name="GiftCodes.Me.Status.success" xml:space="preserve"><value>تم الاستلام</value></data>
+  <data name="GiftCodes.Me.Status.already" xml:space="preserve"><value>مستلم من قبل</value></data>
+  <data name="GiftCodes.Me.Status.invalid_id" xml:space="preserve"><value>المعرّف غير مقبول</value></data>
+  <data name="GiftCodes.Me.Status.rejected" xml:space="preserve"><value>رفضته اللعبة</value></data>
+  <data name="GiftCodes.Me.Status.failed" xml:space="preserve"><value>فشل</value></data>
+  <data name="GiftCodes.Me.Status.manual" xml:space="preserve"><value>استبدله بنفسك</value></data>
+  <data name="GiftCodes.Me.Notice.registered" xml:space="preserve"><value>سُجّل معرّفك. يجري استبدال الرموز الفعّالة لك.</value></data>
+  <data name="GiftCodes.Me.Notice.registered-unverified" xml:space="preserve"><value>سُجّل معرّفك. تعذّر التحقق منه الآن، وسيُتحقق منه قبل استبدال أول رمز.</value></data>
+  <data name="GiftCodes.Me.Notice.already" xml:space="preserve"><value>هذا المعرّف مسجّل من قبل.</value></data>
+  <data name="GiftCodes.Me.Notice.removed" xml:space="preserve"><value>أُزيل المعرّف.</value></data>
+  <data name="GiftCodes.Me.Notice.invalid-id" xml:space="preserve"><value>معرّف الحاكم من 5 إلى 12 رقمًا.</value></data>
+  <data name="GiftCodes.Me.Notice.not-found" xml:space="preserve"><value>لا يوجد لاعب بهذا المعرّف. تحقّق منه داخل اللعبة وحاول مجددًا.</value></data>
+  <data name="GiftCodes.Me.Notice.not-allowed" xml:space="preserve"><value>التسجيل متاح لأعضاء مملكة هذا الموقع أو تحالفه فقط.</value></data>
+  <data name="GiftCodes.Me.Notice.captcha" xml:space="preserve"><value>يرجى إكمال التحقق "لست روبوتًا".</value></data>
+  <data name="GiftCodes.Me.Notice.not-registered" xml:space="preserve"><value>سجّل هذا المعرّف أولًا.</value></data>
+  <data name="GiftCodes.Me.Notice.code-not-active" xml:space="preserve"><value>لم يعد هذا الرمز في القائمة.</value></data>
+  <data name="GiftCodes.Me.Notice.paused" xml:space="preserve"><value>الاستبدال التلقائي متوقف مؤقتًا. حاول لاحقًا.</value></data>
+  <data name="GiftCodes.Me.Notice.postponed" xml:space="preserve"><value>تعذّر التحقق من معرّفك الآن. ستُعاد المحاولة قريبًا.</value></data>
+  <data name="GiftCodes.Me.Notice.result-success" xml:space="preserve"><value>تم: استُبدل الرمز. الجائزة في بريدك داخل اللعبة.</value></data>
+  <data name="GiftCodes.Me.Notice.result-already" xml:space="preserve"><value>سبق لهذا المعرّف استلام هذا الرمز.</value></data>
+  <data name="GiftCodes.Me.Notice.result-invalid" xml:space="preserve"><value>لم تقبل اللعبة هذا المعرّف.</value></data>
+  <data name="GiftCodes.Me.Notice.result-dead" xml:space="preserve"><value>تقول اللعبة إن هذا الرمز انتهت صلاحيته أو نفد.</value></data>
+  <data name="GiftCodes.Me.Notice.result-rejected" xml:space="preserve"><value>رفضت اللعبة هذا الرمز لهذا المعرّف.</value></data>
+  <data name="GiftCodes.Me.Notice.result-retry" xml:space="preserve"><value>لم تستجب خدمة اللعبة. ستُعاد المحاولة لاحقًا.</value></data>
+  <data name="GiftCodes.Me.Notice.result-manual" xml:space="preserve"><value>تطلب اللعبة تحققًا يدويًا لهذا الرمز. استبدله بنفسك عبر الصفحة الرسمية.</value></data>
+  <data name="Admin.Tab.GiftRedeem" xml:space="preserve"><value>الاستبدال التلقائي</value></data>
+  <data name="Admin.GiftRedeem.Title" xml:space="preserve"><value>الاستبدال التلقائي</value></data>
+  <data name="Admin.GiftRedeem.Help" xml:space="preserve"><value>يُستبدل كل رمز منشور لكل معرّف مسجّل عبر خدمة صفحة رموز الهدايا الرسمية. هذه الخدمة غير رسمية وتعمل بأفضل جهد: إن تعطلت فلا يتأثر إلا هذه النتائج.</value></data>
+  <data name="Admin.GiftRedeem.PublicPage" xml:space="preserve"><value>صفحة التسجيل العامة</value></data>
+  <data name="Admin.GiftRedeem.Status" xml:space="preserve"><value>حالة الاستبدال التلقائي</value></data>
+  <data name="Admin.GiftRedeem.State" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Admin.GiftRedeem.On" xml:space="preserve"><value>يعمل</value></data>
+  <data name="Admin.GiftRedeem.Off" xml:space="preserve"><value>متوقف</value></data>
+  <data name="Admin.GiftRedeem.Paused" xml:space="preserve"><value>موقوف مؤقتًا</value></data>
+  <data name="Admin.GiftRedeem.Players" xml:space="preserve"><value>المعرّفات المسجّلة</value></data>
+  <data name="Admin.GiftRedeem.PausedCount" xml:space="preserve"><value>{0} موقوف</value></data>
+  <data name="Admin.GiftRedeem.Pending" xml:space="preserve"><value>استبدالات بالانتظار</value></data>
+  <data name="Admin.GiftRedeem.Estimate" xml:space="preserve"><value>الوقت المقدّر للتشغيل</value></data>
+  <data name="Admin.GiftRedeem.Minutes" xml:space="preserve"><value>{0} دقيقة</value></data>
+  <data name="Admin.GiftRedeem.PauseReason.rate-limit" xml:space="preserve"><value>طلبت خدمة اللعبة الإبطاء.</value></data>
+  <data name="Admin.GiftRedeem.PauseReason.captcha" xml:space="preserve"><value>طلبت خدمة اللعبة اختبار تحقق. تبقى العمليات موقوفة حتى تستأنفها، ويستبدل اللاعبون عبر الصفحة الرسمية في الأثناء.</value></data>
+  <data name="Admin.GiftRedeem.PauseReason.owner" xml:space="preserve"><value>أوقفته أنت.</value></data>
+  <data name="Admin.GiftRedeem.Until" xml:space="preserve"><value>حتى</value></data>
+  <data name="Admin.GiftRedeem.Pause" xml:space="preserve"><value>إيقاف مؤقت</value></data>
+  <data name="Admin.GiftRedeem.Resume" xml:space="preserve"><value>استئناف</value></data>
+  <data name="Admin.GiftRedeem.Progress" xml:space="preserve"><value>التقدم لكل رمز</value></data>
+  <data name="Admin.GiftRedeem.Rosters" xml:space="preserve"><value>قوائم أعضاء التحالفات</value></data>
+  <data name="Admin.GiftRedeem.RostersHelp" xml:space="preserve"><value>سجّل كل أعضاء تحالف الآن، أو أضفه إلى المزامنة المجدولة ليُسجَّل الأعضاء الجدد أيضًا. يُتخطّى اللاعبون الموجودون في قائمة الحذف.</value></data>
+  <data name="Admin.GiftRedeem.Kingdom" xml:space="preserve"><value>المملكة</value></data>
+  <data name="Admin.GiftRedeem.Tag" xml:space="preserve"><value>وسم التحالف</value></data>
+  <data name="Admin.GiftRedeem.RegisterRoster" xml:space="preserve"><value>سجّل الأعضاء الآن</value></data>
+  <data name="Admin.GiftRedeem.AddSync" xml:space="preserve"><value>أضف إلى المزامنة المجدولة</value></data>
+  <data name="Admin.GiftRedeem.SyncList" xml:space="preserve"><value>المزامنة المجدولة</value></data>
+  <data name="Admin.GiftRedeem.SyncEmpty" xml:space="preserve"><value>لا يوجد تحالف ضمن المزامنة.</value></data>
+  <data name="Admin.GiftRedeem.LastSync" xml:space="preserve"><value>آخر مزامنة:</value></data>
+  <data name="Admin.GiftRedeem.SyncNow" xml:space="preserve"><value>زامن الآن</value></data>
+  <data name="Admin.GiftRedeem.Registered" xml:space="preserve"><value>المعرّفات المسجّلة</value></data>
+  <data name="Admin.GiftRedeem.RegisteredHelp" xml:space="preserve"><value>آخر {0} تسجيل.</value></data>
+  <data name="Admin.GiftRedeem.NoPlayers" xml:space="preserve"><value>لم يُسجَّل أي معرّف بعد.</value></data>
+  <data name="Admin.GiftRedeem.Name" xml:space="preserve"><value>الاسم</value></data>
+  <data name="Admin.GiftRedeem.Source" xml:space="preserve"><value>أضافه</value></data>
+  <data name="Admin.GiftRedeem.Source.self" xml:space="preserve"><value>اللاعب</value></data>
+  <data name="Admin.GiftRedeem.Source.owner" xml:space="preserve"><value>أنت</value></data>
+  <data name="Admin.GiftRedeem.Source.sync" xml:space="preserve"><value>مزامنة القائمة</value></data>
+  <data name="Admin.GiftRedeem.Active" xml:space="preserve"><value>نشط</value></data>
+  <data name="Admin.GiftRedeem.Recaptcha" xml:space="preserve"><value>reCAPTCHA في نموذج التسجيل</value></data>
+  <data name="Admin.GiftRedeem.SecretSet" xml:space="preserve"><value>يوجد مفتاح سري محفوظ. اتركه فارغًا للإبقاء عليه.</value></data>
+  <data name="Admin.GiftRedeem.SecretNone" xml:space="preserve"><value>لا يوجد مفتاح سري محفوظ.</value></data>
+  <data name="Admin.GiftRedeem.Advanced" xml:space="preserve"><value>خدمة اللعبة</value></data>
+  <data name="Admin.GiftRedeem.AdvancedHelp" xml:space="preserve"><value>غيّر هذه فقط إذا غيّرت صفحة رموز الهدايا الرسمية طريقة تواصلها مع اللعبة.</value></data>
+  <data name="Admin.GiftRedeem.Set.Enabled" xml:space="preserve"><value>استبدل الرموز المنشورة تلقائيًا</value></data>
+  <data name="Admin.GiftRedeem.Set.PerMinute" xml:space="preserve"><value>الطلبات في الدقيقة</value></data>
+  <data name="Admin.GiftRedeem.Set.Retries" xml:space="preserve"><value>المحاولات بعد الفشل</value></data>
+  <data name="Admin.GiftRedeem.Set.Delay" xml:space="preserve"><value>الدقائق قبل إعادة المحاولة</value></data>
+  <data name="Admin.GiftRedeem.Set.Invalid" xml:space="preserve"><value>أوقف المعرّف بعد هذا العدد من ردود "معرّف غير صالح"</value></data>
+  <data name="Admin.GiftRedeem.Set.SyncHours" xml:space="preserve"><value>الساعات بين مزامنات القوائم</value></data>
+  <data name="Admin.GiftRedeem.Set.Audience" xml:space="preserve"><value>من يمكنه التسجيل</value></data>
+  <data name="Admin.GiftRedeem.Audience.Anyone" xml:space="preserve"><value>أي شخص لديه معرّف حاكم صالح</value></data>
+  <data name="Admin.GiftRedeem.Audience.HomeKingdom" xml:space="preserve"><value>لاعبو المملكة الرئيسية</value></data>
+  <data name="Admin.GiftRedeem.Audience.HomeAlliance" xml:space="preserve"><value>أعضاء التحالف (التحالفات) الرئيسي</value></data>
+  <data name="Admin.GiftRedeem.Set.Tags" xml:space="preserve"><value>تحالفات رئيسية إضافية (وسوم)</value></data>
+  <data name="Admin.GiftRedeem.Set.TagsHelp" xml:space="preserve"><value>وسوم في المملكة الرئيسية مفصولة بفواصل، تُحسب مع التحالف الرئيسي. عند تعذّر الوصول إلى MightPulse يُقبل التسجيل ويُتحقق منه لاحقًا.</value></data>
+  <data name="Admin.GiftRedeem.Set.RecaptchaEnabled" xml:space="preserve"><value>اطلب reCAPTCHA (يحتاج المفتاحين)</value></data>
+  <data name="Admin.GiftRedeem.Set.SiteKey" xml:space="preserve"><value>مفتاح الموقع</value></data>
+  <data name="Admin.GiftRedeem.Set.Secret" xml:space="preserve"><value>المفتاح السري</value></data>
+  <data name="Admin.GiftRedeem.Set.MinScore" xml:space="preserve"><value>أدنى نتيجة (لمفاتيح v3 فقط)</value></data>
+  <data name="Admin.GiftRedeem.Set.Endpoint" xml:space="preserve"><value>عنوان خدمة الاستبدال</value></data>
+  <data name="Admin.GiftRedeem.Set.SigningKey" xml:space="preserve"><value>قيمة التوقيع من الصفحة الرسمية</value></data>
+  <data name="Admin.GiftRedeem.Done.saved" xml:space="preserve"><value>حُفظت إعدادات الاستبدال التلقائي.</value></data>
+  <data name="Admin.GiftRedeem.Done.paused" xml:space="preserve"><value>أُوقف الاستبدال التلقائي مؤقتًا.</value></data>
+  <data name="Admin.GiftRedeem.Done.resumed" xml:space="preserve"><value>استُؤنف الاستبدال التلقائي.</value></data>
+  <data name="Admin.GiftRedeem.Done.player-paused" xml:space="preserve"><value>أُوقف المعرّف.</value></data>
+  <data name="Admin.GiftRedeem.Done.player-resumed" xml:space="preserve"><value>عاد المعرّف نشطًا وسيحصل على الرموز الفعّالة.</value></data>
+  <data name="Admin.GiftRedeem.Done.player-removed" xml:space="preserve"><value>أُزيل المعرّف.</value></data>
+  <data name="Admin.GiftRedeem.Done.roster" xml:space="preserve"><value>سُجّلت القائمة: {0} معرّفات جديدة.</value></data>
+  <data name="Admin.GiftRedeem.Done.sync-added" xml:space="preserve"><value>أصبح التحالف ضمن المزامنة المجدولة.</value></data>
+  <data name="Admin.GiftRedeem.Done.sync-removed" xml:space="preserve"><value>أُزيل التحالف من المزامنة.</value></data>
+  <data name="Admin.GiftRedeem.Done.synced" xml:space="preserve"><value>تمت المزامنة: {0} معرّفات جديدة.</value></data>
+  <data name="Admin.GiftRedeem.Error.missing" xml:space="preserve"><value>لم يعد هذا المعرّف أو التحالف موجودًا.</value></data>
+  <data name="Admin.GiftRedeem.Error.alliance-invalid" xml:space="preserve"><value>أدخل رقم مملكة ووسم تحالف حتى 10 أحرف.</value></data>
+  <data name="Admin.GiftRedeem.Error.roster-failed" xml:space="preserve"><value>تعذّرت قراءة القائمة من MightPulse. تحقّق من الوسم أو حاول لاحقًا.</value></data>
+  <data name="Admin.GiftRedeem.Error.PerMinute" xml:space="preserve"><value>الطلبات في الدقيقة: من 1 إلى 60.</value></data>
+  <data name="Admin.GiftRedeem.Error.Retries" xml:space="preserve"><value>المحاولات: من 0 إلى 10.</value></data>
+  <data name="Admin.GiftRedeem.Error.Delay" xml:space="preserve"><value>الدقائق قبل إعادة المحاولة: من 1 إلى 1440.</value></data>
+  <data name="Admin.GiftRedeem.Error.Invalid" xml:space="preserve"><value>الإيقاف بعد: من 1 إلى 20 ردًا.</value></data>
+  <data name="Admin.GiftRedeem.Error.SyncHours" xml:space="preserve"><value>الساعات بين المزامنات: من 1 إلى 720.</value></data>
+  <data name="Admin.GiftRedeem.Error.Audience" xml:space="preserve"><value>اختر من يمكنه التسجيل.</value></data>
+  <data name="Admin.GiftRedeem.Error.Tags" xml:space="preserve"><value>حتى 20 وسمًا، كل منها حتى 10 أحرف.</value></data>
+  <data name="Admin.GiftRedeem.Error.Endpoint" xml:space="preserve"><value>يجب أن يكون عنوان الخدمة عنوان https كاملًا.</value></data>
+  <data name="Admin.GiftRedeem.Error.SigningKey" xml:space="preserve"><value>قيمة التوقيع مطلوبة (حتى 100 حرف).</value></data>
+  <data name="Admin.GiftRedeem.Error.Recaptcha" xml:space="preserve"><value>يمكن أن يصل مفتاح reCAPTCHA إلى 100 حرف كحد أقصى.</value></data>
+  <data name="Admin.GiftRedeem.Error.RecaptchaKeys" xml:space="preserve"><value>يحتاج reCAPTCHA إلى مفتاح الموقع والمفتاح السري معًا.</value></data>
+  <data name="Admin.GiftRedeem.Error.Score" xml:space="preserve"><value>أدنى نتيجة بين 0 و1.</value></data>
+  <data name="Feature.events.signups.Name" xml:space="preserve"><value>التسجيل في الفعاليات</value></data>
+  <data name="Feature.events.signups.Description" xml:space="preserve"><value>التسجيل في فعاليات التحالف من رابط مشترك، والتشكيلات المنشورة.</value></data>
+  <data name="Feature.events.calendar.Name" xml:space="preserve"><value>تقويم اللعبة</value></data>
+  <data name="Feature.events.calendar.Description" xml:space="preserve"><value>العدّ التنازلي لإعادة الضبط اليومية والفعاليات القادمة في الرئيسية وصفحة الفعاليات.</value></data>
+  <data name="Nav.Signups" xml:space="preserve"><value>التسجيل</value></data>
+  <data name="Admin.Tab.Events" xml:space="preserve"><value>الفعاليات</value></data>
+  <data name="Calendar.Title" xml:space="preserve"><value>تقويم اللعبة</value></data>
+  <data name="Calendar.ResetIn" xml:space="preserve"><value>إعادة الضبط اليومية بعد</value></data>
+  <data name="Calendar.Empty" xml:space="preserve"><value>لا فعاليات مخطط لها في الأيام القادمة.</value></data>
+  <data name="Calendar.ListLabel" xml:space="preserve"><value>الفعاليات القادمة</value></data>
+  <data name="Calendar.Running" xml:space="preserve"><value>جارية الآن</value></data>
+  <data name="Calendar.Today" xml:space="preserve"><value>اليوم</value></data>
+  <data name="Calendar.AllSignups" xml:space="preserve"><value>كل التسجيلات في الفعاليات</value></data>
+  <data name="Signups.Title" xml:space="preserve"><value>التسجيل في الفعاليات</value></data>
+  <data name="Signups.Preview" xml:space="preserve"><value>سجّل في فعاليات التحالف بمعرّف الحاكم الخاص بك.</value></data>
+  <data name="Signups.EventPreview" xml:space="preserve"><value>سجّل في {0} بمعرّف الحاكم الخاص بك.</value></data>
+  <data name="Signups.Lede" xml:space="preserve"><value>اختر فعالية وسجّل بمعرّف الحاكم. يمكنك تعديل تسجيلك أو سحبه حتى الموعد النهائي.</value></data>
+  <data name="Signups.Empty" xml:space="preserve"><value>لا توجد فعاليات مفتوحة للتسجيل حاليًا.</value></data>
+  <data name="Signups.ListLabel" xml:space="preserve"><value>الفعاليات</value></data>
+  <data name="Signups.Count" xml:space="preserve"><value>{0} مسجّل</value></data>
+  <data name="Signups.Cap" xml:space="preserve"><value>{0} مقعدًا</value></data>
+  <data name="Signups.Open" xml:space="preserve"><value>مفتوح</value></data>
+  <data name="Signups.Closed" xml:space="preserve"><value>مغلق</value></data>
+  <data name="Signups.ClosedHelp" xml:space="preserve"><value>التسجيل في هذه الفعالية مغلق.</value></data>
+  <data name="Signups.NextTitle" xml:space="preserve"><value>دائمًا الفعالية التالية</value></data>
+  <data name="Signups.NextHelp" xml:space="preserve"><value>تفتح هذه الروابط دائمًا الفعالية القادمة من هذا النوع، فيمكنك تثبيتها في دردشة التحالف.</value></data>
+  <data name="Signups.NextLink" xml:space="preserve"><value>{0} القادمة</value></data>
+  <data name="Signups.Deadline" xml:space="preserve"><value>يُغلق التسجيل</value></data>
+  <data name="Signups.SeeLineup" xml:space="preserve"><value>اعرض التشكيلة</value></data>
+  <data name="Signups.YouAreIn" xml:space="preserve"><value>أنت مسجّل</value></data>
+  <data name="Signups.NoName" xml:space="preserve"><value>(بلا اسم)</value></data>
+  <data name="Signups.EditLinkHelp" xml:space="preserve"><value>يتذكر هذا المتصفح تسجيلك. لتعديله من هاتف آخر، انسخ رابط التعديل واحتفظ به لنفسك.</value></data>
+  <data name="Signups.CopyEditLink" xml:space="preserve"><value>انسخ رابط التعديل</value></data>
+  <data name="Signups.FormTitle" xml:space="preserve"><value>التسجيل</value></data>
+  <data name="Signups.ChangeTitle" xml:space="preserve"><value>عدّل تسجيلك</value></data>
+  <data name="Signups.GovernorId" xml:space="preserve"><value>معرّف الحاكم</value></data>
+  <data name="Signups.GovernorIdHelp" xml:space="preserve"><value>معرّفك داخل اللعبة (من 5 إلى 12 رقمًا)، يظهر في ملفك الشخصي.</value></data>
+  <data name="Signups.Hours" xml:space="preserve"><value>الساعات التي يمكنك اللعب فيها (UTC)</value></data>
+  <data name="Signups.HoursHelp" xml:space="preserve"><value>حدّد كل ساعة يمكنك أن تكون فيها متصلًا، بتوقيت UTC (الساعة أعلى الصفحة).</value></data>
+  <data name="Signups.TroopType" xml:space="preserve"><value>نوع القوات</value></data>
+  <data name="Signups.TroopTier" xml:space="preserve"><value>مستوى القوات</value></data>
+  <data name="Signups.Truegold" xml:space="preserve"><value>مستوى الذهب الحقيقي</value></data>
+  <data name="Signups.Note" xml:space="preserve"><value>ملاحظة للمنظّم (اختيارية)</value></data>
+  <data name="Signups.Submit" xml:space="preserve"><value>سجّل</value></data>
+  <data name="Signups.SaveChanges" xml:space="preserve"><value>احفظ التغييرات</value></data>
+  <data name="Signups.Withdraw" xml:space="preserve"><value>اسحب تسجيلي</value></data>
+  <data name="Signups.ShareTitle" xml:space="preserve"><value>شارك هذه الفعالية</value></data>
+  <data name="Signups.QrAlt" xml:space="preserve"><value>رمز QR لرابط التسجيل في {0}</value></data>
+  <data name="Signups.Troop.infantry" xml:space="preserve"><value>مشاة</value></data>
+  <data name="Signups.Troop.cavalry" xml:space="preserve"><value>فرسان</value></data>
+  <data name="Signups.Troop.archer" xml:space="preserve"><value>رماة</value></data>
+  <data name="Signups.Notice.saved" xml:space="preserve"><value>تم تسجيلك. يتذكر هذا المتصفح تسجيلك.</value></data>
+  <data name="Signups.Notice.saved-unverified" xml:space="preserve"><value>تم تسجيلك. خدمة بيانات اللاعبين لا تستجيب، لذا سيُتحقق من معرّفك لاحقًا.</value></data>
+  <data name="Signups.Notice.updated" xml:space="preserve"><value>تم حفظ تسجيلك.</value></data>
+  <data name="Signups.Notice.withdrawn" xml:space="preserve"><value>تم سحب تسجيلك.</value></data>
+  <data name="Signups.Notice.invalid-id" xml:space="preserve"><value>معرّف الحاكم من 5 إلى 12 رقمًا.</value></data>
+  <data name="Signups.Notice.not-found" xml:space="preserve"><value>لا يوجد لاعب بهذا المعرّف.</value></data>
+  <data name="Signups.Notice.not-allowed" xml:space="preserve"><value>هذه الفعالية لأعضاء التحالف الأساسي.</value></data>
+  <data name="Signups.Notice.closed" xml:space="preserve"><value>التسجيل في هذه الفعالية مغلق.</value></data>
+  <data name="Signups.Notice.full" xml:space="preserve"><value>هذه الفعالية ممتلئة.</value></data>
+  <data name="Signups.Notice.already" xml:space="preserve"><value>هذا المعرّف مسجّل بالفعل. افتح رابط التعديل لتغيير التسجيل، أو اسأل المنظّم.</value></data>
+  <data name="Signups.Notice.invalid-answer" xml:space="preserve"><value>إحدى الإجابات غير مقبولة. راجع النموذج وحاول مجددًا.</value></data>
+  <data name="Signups.Notice.captcha" xml:space="preserve"><value>يُرجى إكمال التحقق "لست روبوتًا".</value></data>
+  <data name="Signups.Notice.no-next" xml:space="preserve"><value>لا توجد فعالية قادمة من هذا النوع بعد.</value></data>
+  <data name="Signups.Notice.bad-link" xml:space="preserve"><value>رابط التعديل هذا لا يطابق أي تسجيل في هذه الفعالية.</value></data>
+  <data name="Admin.Events.Title" xml:space="preserve"><value>الفعاليات</value></data>
+  <data name="Admin.Events.Help" xml:space="preserve"><value>أنشئ فعاليات من أنواع الفعاليات وشارك رابطًا واحدًا لكل فعالية. يسجّل الأعضاء بمعرّف الحاكم.</value></data>
+  <data name="Admin.Events.PublicPage" xml:space="preserve"><value>صفحة التسجيل العامة</value></data>
+  <data name="Admin.Events.TypesLink" xml:space="preserve"><value>أنواع الفعاليات</value></data>
+  <data name="Admin.Events.Back" xml:space="preserve"><value>العودة إلى الفعاليات</value></data>
+  <data name="Admin.Events.BackToEvent" xml:space="preserve"><value>العودة إلى الفعالية</value></data>
+  <data name="Admin.Events.Create" xml:space="preserve"><value>أنشئ فعالية</value></data>
+  <data name="Admin.Events.CreateSubmit" xml:space="preserve"><value>أنشئ</value></data>
+  <data name="Admin.Events.Type" xml:space="preserve"><value>نوع الفعالية</value></data>
+  <data name="Admin.Events.StartsUtc" xml:space="preserve"><value>تبدأ (UTC)</value></data>
+  <data name="Admin.Events.StartsHelp" xml:space="preserve"><value>اكتب الوقت بتوقيت UTC. يُغلق التسجيل قبله بمهلة نوع الفعالية.</value></data>
+  <data name="Admin.Events.Note" xml:space="preserve"><value>ملاحظة تظهر للأعضاء (اختيارية)</value></data>
+  <data name="Admin.Events.SaveNote" xml:space="preserve"><value>احفظ الملاحظة</value></data>
+  <data name="Admin.Events.List" xml:space="preserve"><value>الفعاليات</value></data>
+  <data name="Admin.Events.Empty" xml:space="preserve"><value>لا فعاليات بعد.</value></data>
+  <data name="Admin.Events.Starts" xml:space="preserve"><value>تبدأ</value></data>
+  <data name="Admin.Events.Signups" xml:space="preserve"><value>المسجّلون</value></data>
+  <data name="Admin.Events.State" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Admin.Events.State.open" xml:space="preserve"><value>مفتوحة</value></data>
+  <data name="Admin.Events.State.closed" xml:space="preserve"><value>أغلقتها</value></data>
+  <data name="Admin.Events.State.cancelled" xml:space="preserve"><value>ملغاة</value></data>
+  <data name="Admin.Events.State.rule" xml:space="preserve"><value>من قاعدة تكرار</value></data>
+  <data name="Admin.Events.Settings" xml:space="preserve"><value>إعدادات الفعاليات</value></data>
+  <data name="Admin.Events.Set.WhoMay" xml:space="preserve"><value>من يمكنه التسجيل</value></data>
+  <data name="Admin.Events.Set.WhoMay.Anyone" xml:space="preserve"><value>أي شخص بمعرّف حاكم صالح</value></data>
+  <data name="Admin.Events.Set.WhoMay.HomeKingdom" xml:space="preserve"><value>لاعبو المملكة الأساسية</value></data>
+  <data name="Admin.Events.Set.WhoMay.HomeAlliance" xml:space="preserve"><value>أعضاء التحالف (التحالفات) الأساسي</value></data>
+  <data name="Admin.Events.Set.WhoMayHelp" xml:space="preserve"><value>يُتحقق منه بتحالف اللاعب. إذا تعطلت خدمة بيانات اللاعبين، يُحفظ التسجيل ويُعلَّم غير مُتحقق منه.</value></data>
+  <data name="Admin.Events.Set.Tags" xml:space="preserve"><value>وسوم تحالفات أساسية أخرى</value></data>
+  <data name="Admin.Events.Set.TagsHelp" xml:space="preserve"><value>وسوم تحالفات في المملكة الأساسية تُعدّ أساسية أيضًا، مفصولة بفواصل.</value></data>
+  <data name="Admin.Events.Set.Ahead" xml:space="preserve"><value>أنشئ الفعاليات المتكررة قبل موعدها بهذا العدد من الساعات</value></data>
+  <data name="Admin.Events.Set.Reminder" xml:space="preserve"><value>"تبدأ قريبًا" قبل موعدها بهذا العدد من الدقائق</value></data>
+  <data name="Admin.Events.Set.Days" xml:space="preserve"><value>الأيام المعروضة في التقويم</value></data>
+  <data name="Admin.Events.Set.Reset" xml:space="preserve"><value>إعادة الضبط اليومية (UTC)</value></data>
+  <data name="Admin.Events.Set.Reliability" xml:space="preserve"><value>اعرض الالتزام بعد هذا العدد من الفعاليات المعلَّمة</value></data>
+  <data name="Admin.Events.Set.Recaptcha" xml:space="preserve"><value>اطلب reCAPTCHA في نموذج التسجيل (عند إعداد reCAPTCHA)</value></data>
+  <data name="Admin.Events.Set.Intro" xml:space="preserve"><value>نص فوق الفعاليات المفتوحة</value></data>
+  <data name="Admin.Events.Set.IntroHelp" xml:space="preserve"><value>اتركه فارغًا لاستخدام النص الافتراضي. حتى 500 حرف.</value></data>
+  <data name="Admin.Events.OpenPublic" xml:space="preserve"><value>افتح صفحة التسجيل</value></data>
+  <data name="Admin.Events.Close" xml:space="preserve"><value>أغلق التسجيل</value></data>
+  <data name="Admin.Events.Reopen" xml:space="preserve"><value>أعد فتح التسجيل</value></data>
+  <data name="Admin.Events.Cancel" xml:space="preserve"><value>ألغِ الفعالية</value></data>
+  <data name="Admin.Events.Uncancel" xml:space="preserve"><value>استعد الفعالية</value></data>
+  <data name="Admin.Events.Share" xml:space="preserve"><value>المشاركة</value></data>
+  <data name="Admin.Events.NextLinkHelp" xml:space="preserve"><value>رابط ثابت للفعالية التالية من هذا النوع:</value></data>
+  <data name="Admin.Events.CopySummary" xml:space="preserve"><value>انسخ ملخصًا للدردشة</value></data>
+  <data name="Admin.Events.Csv" xml:space="preserve"><value>نزّل CSV</value></data>
+  <data name="Admin.Events.SignupsTitle" xml:space="preserve"><value>المسجّلون ({0})</value></data>
+  <data name="Admin.Events.AddPlayer" xml:space="preserve"><value>أضف لاعبًا بمعرّف الحاكم</value></data>
+  <data name="Admin.Events.Add" xml:space="preserve"><value>أضف</value></data>
+  <data name="Admin.Events.NoSignups" xml:space="preserve"><value>لم يسجّل أحد بعد.</value></data>
+  <data name="Admin.Events.Player" xml:space="preserve"><value>اللاعب</value></data>
+  <data name="Admin.Events.Power" xml:space="preserve"><value>القوة</value></data>
+  <data name="Admin.Events.Attendance" xml:space="preserve"><value>الحضور</value></data>
+  <data name="Admin.Events.Actions" xml:space="preserve"><value>إجراءات</value></data>
+  <data name="Admin.Events.Unverified" xml:space="preserve"><value>غير مُتحقق منه</value></data>
+  <data name="Admin.Events.AddedByOwner" xml:space="preserve"><value>أضفته أنت</value></data>
+  <data name="Admin.Events.Joined" xml:space="preserve"><value>حضر</value></data>
+  <data name="Admin.Events.NoShow" xml:space="preserve"><value>لم يحضر</value></data>
+  <data name="Admin.Events.ClearAttendance" xml:space="preserve"><value>امسح</value></data>
+  <data name="Admin.Events.ReliabilityLabel" xml:space="preserve"><value>الالتزام:</value></data>
+  <data name="Admin.Events.ReliabilityValue" xml:space="preserve"><value>حضر {0} من {1}</value></data>
+  <data name="Admin.Events.Edit" xml:space="preserve"><value>عدّل</value></data>
+  <data name="Admin.Events.Remove" xml:space="preserve"><value>احذف</value></data>
+  <data name="Admin.Events.Heatmap" xml:space="preserve"><value>من يمكنه اللعب حسب الساعة (UTC)</value></data>
+  <data name="Admin.Events.HeatmapHelp" xml:space="preserve"><value>يعدّ كل عمود الأعضاء الذين حددوا تلك الساعة.</value></data>
+  <data name="Admin.Events.TierGrid" xml:space="preserve"><value>القوات حسب المستوى</value></data>
+  <data name="Admin.Events.Done.saved" xml:space="preserve"><value>حُفظت إعدادات الفعاليات.</value></data>
+  <data name="Admin.Events.Done.created" xml:space="preserve"><value>أُنشئت الفعالية. شارك رابطها.</value></data>
+  <data name="Admin.Events.Done.added" xml:space="preserve"><value>أُضيف اللاعب.</value></data>
+  <data name="Admin.Events.Done.removed" xml:space="preserve"><value>حُذف التسجيل.</value></data>
+  <data name="Admin.Events.Done.updated" xml:space="preserve"><value>حُفظ التسجيل.</value></data>
+  <data name="Admin.Events.Done.cancelled" xml:space="preserve"><value>أُلغيت الفعالية.</value></data>
+  <data name="Admin.Events.Done.uncancelled" xml:space="preserve"><value>استُعيدت الفعالية.</value></data>
+  <data name="Admin.Events.Done.closed" xml:space="preserve"><value>أُغلق التسجيل.</value></data>
+  <data name="Admin.Events.Done.reopened" xml:space="preserve"><value>أُعيد فتح التسجيل.</value></data>
+  <data name="Admin.Events.Done.note" xml:space="preserve"><value>حُفظت الملاحظة.</value></data>
+  <data name="Admin.Events.Done.attendance" xml:space="preserve"><value>حُفظ الحضور.</value></data>
+  <data name="Admin.Events.Done.lineup-suggested" xml:space="preserve"><value>اقتُرحت تشكيلة من المسجّلين.</value></data>
+  <data name="Admin.Events.Done.lineup-moved" xml:space="preserve"><value>نُقل اللاعب.</value></data>
+  <data name="Admin.Events.Done.lineup-published" xml:space="preserve"><value>نُشرت التشكيلة.</value></data>
+  <data name="Admin.Events.Done.lineup-unpublished" xml:space="preserve"><value>أُخفيت التشكيلة.</value></data>
+  <data name="Admin.Events.Error.missing" xml:space="preserve"><value>لم يعد هذا العنصر موجودًا.</value></data>
+  <data name="Admin.Events.Error.type" xml:space="preserve"><value>اختر نوع الفعالية.</value></data>
+  <data name="Admin.Events.Error.start" xml:space="preserve"><value>اكتب وقت البدء كتاريخ ووقت.</value></data>
+  <data name="Admin.Events.Error.duplicate" xml:space="preserve"><value>لهذا النوع فعالية في هذا الوقت بالفعل.</value></data>
+  <data name="Admin.Events.Error.invalid-id" xml:space="preserve"><value>معرّف الحاكم من 5 إلى 12 رقمًا.</value></data>
+  <data name="Admin.Events.Error.not-found" xml:space="preserve"><value>لا يوجد لاعب بهذا المعرّف.</value></data>
+  <data name="Admin.Events.Error.already" xml:space="preserve"><value>هذا اللاعب مسجّل بالفعل.</value></data>
+  <data name="Admin.Events.Error.invalid-answer" xml:space="preserve"><value>إحدى الإجابات خارج النطاق المسموح.</value></data>
+  <data name="Admin.Events.Error.note" xml:space="preserve"><value>الملاحظة 500 حرف على الأكثر.</value></data>
+  <data name="Admin.Events.Error.lineup-no-teams" xml:space="preserve"><value>نوع هذه الفعالية بلا فرق.</value></data>
+  <data name="Admin.Events.Error.lineup-move" xml:space="preserve"><value>هذا المكان غير موجود في التشكيلة.</value></data>
+  <data name="Admin.Events.Error.WhoMay" xml:space="preserve"><value>اختر من يمكنه التسجيل.</value></data>
+  <data name="Admin.Events.Error.Tags" xml:space="preserve"><value>حتى 20 وسمًا، كل منها حتى 16 حرفًا.</value></data>
+  <data name="Admin.Events.Error.Ahead" xml:space="preserve"><value>الإنشاء المسبق بين 1 و1440 ساعة.</value></data>
+  <data name="Admin.Events.Error.Reminder" xml:space="preserve"><value>التذكير بين 1 و1440 دقيقة.</value></data>
+  <data name="Admin.Events.Error.Days" xml:space="preserve"><value>يعرض التقويم بين 1 و60 يومًا.</value></data>
+  <data name="Admin.Events.Error.Reset" xml:space="preserve"><value>اكتب وقت إعادة الضبط بصيغة HH:mm.</value></data>
+  <data name="Admin.Events.Error.Intro" xml:space="preserve"><value>النص 500 حرف على الأكثر.</value></data>
+  <data name="Admin.Events.Error.Reliability" xml:space="preserve"><value>يحتاج الالتزام بين 1 و100 فعالية.</value></data>
+  <data name="Admin.EventTypes.Title" xml:space="preserve"><value>أنواع الفعاليات</value></data>
+  <data name="Admin.EventTypes.Help" xml:space="preserve"><value>يحدد كل نوع الأسماء لكل لغة، والفرق والصفوف، وموعد إغلاق التسجيل، والأسئلة التي يجيب عنها الأعضاء. وتُنشئ قاعدة التكرار الاختيارية الفعاليات تلقائيًا.</value></data>
+  <data name="Admin.EventTypes.Back" xml:space="preserve"><value>العودة إلى أنواع الفعاليات</value></data>
+  <data name="Admin.EventTypes.Name" xml:space="preserve"><value>الاسم</value></data>
+  <data name="Admin.EventTypes.NameIn" xml:space="preserve"><value>الاسم ({0})</value></data>
+  <data name="Admin.EventTypes.DescriptionIn" xml:space="preserve"><value>وصف للأعضاء ({0}، اختياري)</value></data>
+  <data name="Admin.EventTypes.Shape" xml:space="preserve"><value>الفرق</value></data>
+  <data name="Admin.EventTypes.ShapeList" xml:space="preserve"><value>قائمة واحدة</value></data>
+  <data name="Admin.EventTypes.ShapeTeams" xml:space="preserve"><value>{0} فرق × {1} صفوف × {2}</value></data>
+  <data name="Admin.EventTypes.Repeat" xml:space="preserve"><value>التكرار</value></data>
+  <data name="Admin.EventTypes.RepeatEvery" xml:space="preserve"><value>كل {0} أيام عند {1} UTC</value></data>
+  <data name="Admin.EventTypes.Actions" xml:space="preserve"><value>إجراءات</value></data>
+  <data name="Admin.EventTypes.Edit" xml:space="preserve"><value>عدّل</value></data>
+  <data name="Admin.EventTypes.Remove" xml:space="preserve"><value>احذف</value></data>
+  <data name="Admin.EventTypes.Add" xml:space="preserve"><value>أضف نوع فعالية</value></data>
+  <data name="Admin.EventTypes.Disabled" xml:space="preserve"><value>معطّل</value></data>
+  <data name="Admin.EventTypes.Slug" xml:space="preserve"><value>اسم الرابط</value></data>
+  <data name="Admin.EventTypes.SlugHelp" xml:space="preserve"><value>يُستخدم في رابط "الفعالية التالية": أحرف لاتينية صغيرة وأرقام وشرطات.</value></data>
+  <data name="Admin.EventTypes.Sort" xml:space="preserve"><value>الترتيب</value></data>
+  <data name="Admin.EventTypes.Enabled" xml:space="preserve"><value>مفعّل (يمكن للأعضاء التسجيل، وتعمل قاعدة التكرار)</value></data>
+  <data name="Admin.EventTypes.TimesTitle" xml:space="preserve"><value>الأوقات والمقاعد</value></data>
+  <data name="Admin.EventTypes.Deadline" xml:space="preserve"><value>يُغلق التسجيل قبل البدء بهذا العدد من الدقائق</value></data>
+  <data name="Admin.EventTypes.Duration" xml:space="preserve"><value>المدة بالدقائق</value></data>
+  <data name="Admin.EventTypes.Cap" xml:space="preserve"><value>أقصى عدد للمسجّلين</value></data>
+  <data name="Admin.EventTypes.CapHelp" xml:space="preserve"><value>0 يعني بلا حد.</value></data>
+  <data name="Admin.EventTypes.RepeatEveryDays" xml:space="preserve"><value>كرّر كل … أيام</value></data>
+  <data name="Admin.EventTypes.RepeatFirst" xml:space="preserve"><value>أول بدء (UTC)</value></data>
+  <data name="Admin.EventTypes.RepeatHelp" xml:space="preserve"><value>اتركهما فارغين للفعاليات التي تنشئها يدويًا مرة واحدة.</value></data>
+  <data name="Admin.EventTypes.TeamsTitle" xml:space="preserve"><value>الفرق والصفوف</value></data>
+  <data name="Admin.EventTypes.HasTeams" xml:space="preserve"><value>لهذه الفعالية فرق (تشكيلات بقادة وصفوف)</value></data>
+  <data name="Admin.EventTypes.Teams" xml:space="preserve"><value>الفرق</value></data>
+  <data name="Admin.EventTypes.Rows" xml:space="preserve"><value>الصفوف في كل فريق</value></data>
+  <data name="Admin.EventTypes.RowSize" xml:space="preserve"><value>اللاعبون في كل صف</value></data>
+  <data name="Admin.EventTypes.TeamsHelp" xml:space="preserve"><value>يحصل كل فريق على قائد واحد إضافة إلى صفوفه.</value></data>
+  <data name="Admin.EventTypes.QuestionsTitle" xml:space="preserve"><value>الأسئلة</value></data>
+  <data name="Admin.EventTypes.AskAvailability" xml:space="preserve"><value>الساعات التي يمكنهم اللعب فيها (UTC)</value></data>
+  <data name="Admin.EventTypes.AskTroopType" xml:space="preserve"><value>نوع القوات</value></data>
+  <data name="Admin.EventTypes.AskTroopTier" xml:space="preserve"><value>مستوى القوات</value></data>
+  <data name="Admin.EventTypes.AskTruegold" xml:space="preserve"><value>مستوى الذهب الحقيقي</value></data>
+  <data name="Admin.EventTypes.AskNote" xml:space="preserve"><value>ملاحظة</value></data>
+  <data name="Admin.EventTypes.TierMax" xml:space="preserve"><value>أعلى مستوى للقوات</value></data>
+  <data name="Admin.EventTypes.TruegoldMax" xml:space="preserve"><value>أعلى مستوى للذهب الحقيقي</value></data>
+  <data name="Admin.EventTypes.Done.saved" xml:space="preserve"><value>حُفظ نوع الفعالية.</value></data>
+  <data name="Admin.EventTypes.Done.added" xml:space="preserve"><value>أُضيف نوع الفعالية.</value></data>
+  <data name="Admin.EventTypes.Done.removed" xml:space="preserve"><value>حُذف نوع الفعالية.</value></data>
+  <data name="Admin.EventTypes.Error.in-use" xml:space="preserve"><value>لهذا النوع فعاليات. عطّله بدلًا من ذلك.</value></data>
+  <data name="Admin.EventTypes.Error.missing" xml:space="preserve"><value>لم يعد نوع الفعالية هذا موجودًا.</value></data>
+  <data name="Admin.EventTypes.Error.Slug" xml:space="preserve"><value>يستخدم اسم الرابط أحرفًا لاتينية صغيرة وأرقامًا وشرطات (حتى 40).</value></data>
+  <data name="Admin.EventTypes.Error.SlugTaken" xml:space="preserve"><value>نوع آخر يستخدم اسم الرابط هذا بالفعل.</value></data>
+  <data name="Admin.EventTypes.Error.Name" xml:space="preserve"><value>أعطِ النوع اسمًا بلغة واحدة على الأقل.</value></data>
+  <data name="Admin.EventTypes.Error.NameLength" xml:space="preserve"><value>الاسم 60 حرفًا على الأكثر.</value></data>
+  <data name="Admin.EventTypes.Error.Description" xml:space="preserve"><value>الوصف 500 حرف على الأكثر.</value></data>
+  <data name="Admin.EventTypes.Error.Sort" xml:space="preserve"><value>الترتيب بين 0 و10000.</value></data>
+  <data name="Admin.EventTypes.Error.Teams" xml:space="preserve"><value>الفرق 1–20، والصفوف 1–20، واللاعبون في الصف 1–100.</value></data>
+  <data name="Admin.EventTypes.Error.Cap" xml:space="preserve"><value>أقصى عدد للمسجّلين بين 0 و5000.</value></data>
+  <data name="Admin.EventTypes.Error.Deadline" xml:space="preserve"><value>المهلة بين 0 و20160 دقيقة.</value></data>
+  <data name="Admin.EventTypes.Error.Duration" xml:space="preserve"><value>المدة بين 1 و20160 دقيقة.</value></data>
+  <data name="Admin.EventTypes.Error.TierMax" xml:space="preserve"><value>أعلى مستوى بين 1 و30.</value></data>
+  <data name="Admin.EventTypes.Error.TruegoldMax" xml:space="preserve"><value>أعلى مستوى للذهب الحقيقي بين 1 و30.</value></data>
+  <data name="Admin.EventTypes.Error.Repeat" xml:space="preserve"><value>تحتاج قاعدة التكرار إلى فترة من 1 إلى 90 يومًا ووقت بدء أول.</value></data>
+  <data name="Lineup.Title" xml:space="preserve"><value>التشكيلة</value></data>
+  <data name="Lineup.OwnerHelp" xml:space="preserve"><value>اقترح تشكيلة من المسجّلين (القادة والصفوف حسب القوة)، وانقل اللاعبين حيث تريد، ثم انشرها.</value></data>
+  <data name="Lineup.Suggest" xml:space="preserve"><value>اقترح تشكيلة</value></data>
+  <data name="Lineup.Publish" xml:space="preserve"><value>انشر التشكيلة</value></data>
+  <data name="Lineup.Unpublish" xml:space="preserve"><value>أخفِ التشكيلة</value></data>
+  <data name="Lineup.OpenPublic" xml:space="preserve"><value>افتح صفحة التشكيلة</value></data>
+  <data name="Lineup.Empty" xml:space="preserve"><value>لا تشكيلة بعد. اقترح واحدة من المسجّلين.</value></data>
+  <data name="Lineup.Team" xml:space="preserve"><value>الفريق {0}</value></data>
+  <data name="Lineup.Captain" xml:space="preserve"><value>القائد</value></data>
+  <data name="Lineup.Row" xml:space="preserve"><value>الصف {0}</value></data>
+  <data name="Lineup.Bench" xml:space="preserve"><value>الاحتياط</value></data>
+  <data name="Lineup.Unplaced" xml:space="preserve"><value>سجّلوا بعد إعداد التشكيلة</value></data>
+  <data name="Lineup.PlaceCaptain" xml:space="preserve"><value>الفريق {0}، القائد</value></data>
+  <data name="Lineup.PlaceRow" xml:space="preserve"><value>الفريق {0}، الصف {1}</value></data>
+  <data name="Lineup.MoveTo" xml:space="preserve"><value>انقل إلى</value></data>
+  <data name="Lineup.Move" xml:space="preserve"><value>انقل</value></data>
+  <data name="Lineup.PageTitle" xml:space="preserve"><value>تشكيلة {0}</value></data>
+  <data name="Lineup.Preview" xml:space="preserve"><value>تشكيلة {0}: الفرق والقادة والصفوف.</value></data>
+  <data name="Lineup.HowMade" xml:space="preserve"><value>يقود الأقوى الفرق، ويُوزَّع الباقون على الفرق والصفوف حسب القوة لتبقى الفرق متقاربة. قد يكون المنظّم نقل بعض اللاعبين.</value></data>
+  <data name="Lineup.BackToSignup" xml:space="preserve"><value>العودة إلى صفحة التسجيل</value></data>
+  <data name="Lineup.Share" xml:space="preserve"><value>شارك التشكيلة</value></data>
+  <data name="Lineup.QrAlt" xml:space="preserve"><value>رمز QR لرابط تشكيلة {0}</value></data>
+  <data name="Lineup.Reason.captain" xml:space="preserve"><value>قائد: من الأقوى</value></data>
+  <data name="Lineup.Reason.power" xml:space="preserve"><value>وُضع حسب القوة</value></data>
+  <data name="Lineup.Reason.bench" xml:space="preserve"><value>احتياط: الفرق ممتلئة</value></data>
+  <data name="Lineup.Reason.owner" xml:space="preserve"><value>وضعه المنظّم</value></data>
+  <data name="Admin.Tab.History" xml:space="preserve"><value>السجل التاريخي</value></data>
+  <data name="Admin.History.Title" xml:space="preserve"><value>السجل التاريخي</value></data>
+  <data name="Admin.History.Heading" xml:space="preserve"><value>السجل المحفوظ</value></data>
+  <data name="Admin.History.Help" xml:space="preserve"><value>يُسجَّل كل لاعب وتحالف ومملكة يحفظها الموقع مرة واحدة في اليوم. وتُبقي المهمة اليومية أيضًا التحالف الرئيسي والعناصر المتابَعة والأعضاء الذين غادروها محدَّثة، ضمن حصة طلبات الخلفية.</value></data>
+  <data name="Admin.History.Players" xml:space="preserve"><value>أيام اللاعبين</value></data>
+  <data name="Admin.History.Alliances" xml:space="preserve"><value>أيام التحالفات</value></data>
+  <data name="Admin.History.Kingdoms" xml:space="preserve"><value>أيام الممالك</value></data>
+  <data name="Admin.History.Rosters" xml:space="preserve"><value>قوائم أعضاء كاملة</value></data>
+  <data name="Admin.History.Span" xml:space="preserve"><value>أقدم يوم – أحدث يوم</value></data>
+  <data name="Admin.History.LastJob" xml:space="preserve"><value>آخر إتمام للمهمة اليومية</value></data>
+  <data name="Admin.History.Settings" xml:space="preserve"><value>إعدادات السجل</value></data>
+  <data name="Admin.History.Set.JobEnabled" xml:space="preserve"><value>تشغيل مهمة اللقطة اليومية</value></data>
+  <data name="Admin.History.Set.Hour" xml:space="preserve"><value>اللقطة اليومية ابتداءً من (ساعة UTC)</value></data>
+  <data name="Admin.History.Set.HourHelp" xml:space="preserve"><value>يحدِّث MightPulse لوحاته نحو الساعة 01:00 UTC.</value></data>
+  <data name="Admin.History.Set.Departed" xml:space="preserve"><value>متابعة الأعضاء المغادرين (أيام)</value></data>
+  <data name="Admin.History.Set.Retention" xml:space="preserve"><value>مدة الاحتفاظ بالسجل (أيام)</value></data>
+  <data name="Admin.History.Set.RetentionHelp" xml:space="preserve"><value>القيمة 0 تحتفظ بالسجل إلى الأبد.</value></data>
+  <data name="Admin.History.Set.Inactive" xml:space="preserve"><value>ربما غير نشط بعد (أيام دون تغيّر في القوة)</value></data>
+  <data name="Admin.History.Set.Tolerance" xml:space="preserve"><value>هامش يوم المقارنة (أيام)</value></data>
+  <data name="Admin.History.Set.ToleranceHelp" xml:space="preserve"><value>كم يمكن أن يكون يوم المقارنة أقدم من الفترة؛ وبعد ذلك يظهر التغيّر على أنه غير متاح.</value></data>
+  <data name="Admin.Usage.Source.snapshot" xml:space="preserve"><value>لقطة السجل اليومية</value></data>
 </root>

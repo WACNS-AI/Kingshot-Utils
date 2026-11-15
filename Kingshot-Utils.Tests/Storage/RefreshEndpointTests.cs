@@ -241,7 +241,7 @@ public class RefreshEndpointTests
     }
 
     [Fact]
-    public async Task Refresh_button_disabled_when_no_key_available()
+    public async Task Refresh_limit_text_when_no_key_available()
     {
         using var e = new Env();
         var s = await e.UserAsync();
@@ -251,14 +251,13 @@ public class RefreshEndpointTests
         e.Site.Services.GetRequiredService<ApiKeyPool>().LeaseOf(1)!.Governor.Block(TimeSpan.FromHours(3));
 
         var html = await Body(await s.GetAsync(Page));
-        var button = Regex.Match(html, "<button[^>]*data-refresh[^>]*>", RegexOptions.Singleline);
-        Assert.True(button.Success, html);
-        Assert.Contains("disabled", button.Value);
-        Assert.Contains("Data service busy", html);
+        // The reason is readable text, not a disabled button.
+        Assert.DoesNotMatch("<button[^>]*data-refresh", html);
+        Assert.Contains("<span class=\"data-status-limit\" data-refresh-limit>Data service busy</span>", html);
     }
 
     [Fact]
-    public async Task Refresh_button_disabled_when_every_breaker_is_open()
+    public async Task Refresh_limit_text_when_every_breaker_is_open()
     {
         using var e = new Env();
         var s = await e.UserAsync();
@@ -465,5 +464,22 @@ public class RefreshEndpointTests
         var html = await Body(await s.GetAsync("/kvk/1241"));
         Assert.Contains("name=\"resourceKey\" value=\"kvkscores:1241\"", html);
         Assert.DoesNotContain("value=\"kvk:1241\"", html);
+    }
+
+    [Fact]
+    public async Task Blocked_refresh_reason_is_text_not_a_disabled_button()
+    {
+        using var e = new Env();
+        var s = await e.UserAsync();
+        await s.GetAsync(Page);
+        e.Clock.Advance(TimeSpan.FromMinutes(45));
+        e.Fake.Player.Result = Named("New Name");
+        Assert.EndsWith("refreshed=1", Loc(await Refresh(s)));
+        e.Clock.Advance(TimeSpan.FromMinutes(10));
+
+        var html = await Body(await s.GetAsync(Page));
+
+        Assert.Contains("<span class=\"data-status-limit\" data-refresh-limit>Next refresh in 20 min</span>", html);
+        Assert.DoesNotMatch("data-refresh[^>]*disabled", html);
     }
 }

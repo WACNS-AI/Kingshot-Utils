@@ -41,6 +41,8 @@
   <data name="Data.MayBeOutdated" xml:space="preserve"><value>Data may be outdated</value></data>
   <data name="Problem.NotFound" xml:space="preserve"><value>MightPulse has no record of that. Check the ID and try again.</value></data>
   <data name="Problem.Pending" xml:space="preserve"><value>MightPulse is fetching this for the first time. The page will refresh by itself in a few seconds.</value></data>
+  <data name="Problem.PendingStalled" xml:space="preserve"><value>This is taking longer than usual. Reload the page to check again.</value></data>
+  <data name="Problem.Reload" xml:space="preserve"><value>Reload</value></data>
   <data name="Problem.QuotaExhausted" xml:space="preserve"><value>The site has used up its data allowance for now. Try again in a little while.</value></data>
   <data name="Problem.Unavailable" xml:space="preserve"><value>MightPulse isn't responding right now. Try again in a few minutes.</value></data>
   <data name="Problem.LookupFailed" xml:space="preserve"><value>The game server didn't answer this lookup. Try again shortly.</value></data>
@@ -48,8 +50,10 @@
   <data name="Problem.InvalidRequest" xml:space="preserve"><value>That request isn't valid. Check what you entered and try again.</value></data>
   <data name="Problem.Unauthorized" xml:space="preserve"><value>MightPulse rejected the site's key. The site owner needs to check it.</value></data>
   <data name="Error.Title" xml:space="preserve"><value>Something went wrong</value></data>
-  <data name="Error.Body" xml:space="preserve"><value>The page couldn't be shown. Go back and try again in a moment.</value></data>
+  <data name="Error.Body" xml:space="preserve"><value>The page couldn't be shown. Try again in a moment.</value></data>
   <data name="Error.RequestId" xml:space="preserve"><value>Reference:</value></data>
+  <data name="Error.Home" xml:space="preserve"><value>Go to the home page</value></data>
+  <data name="Error.Retry" xml:space="preserve"><value>Try again</value></data>
   <data name="Admin.Title" xml:space="preserve"><value>Owner</value></data>
   <data name="Admin.Login.Title" xml:space="preserve"><value>Owner sign-in</value></data>
   <data name="Admin.Login.Password" xml:space="preserve"><value>Password</value></data>
@@ -364,6 +368,7 @@
   <data name="Events.Ends" xml:space="preserve"><value>Ends</value></data>
   <data name="Home.SearchTitle" xml:space="preserve"><value>Look something up</value></data>
   <data name="Home.NotConfigured" xml:space="preserve"><value>No home kingdom has been chosen yet, so there is no dashboard to show. You can still search below.</value></data>
+  <data name="Home.NotConfiguredVisitor" xml:space="preserve"><value>This site isn't set up yet. Check back soon.</value></data>
   <data name="Home.SetUpLink" xml:space="preserve"><value>Site owner: choose it in the admin area.</value></data>
   <data name="Home.SearchPlayer" xml:space="preserve"><value>Find a player</value></data>
   <data name="Home.SearchAlliance" xml:space="preserve"><value>Find an alliance</value></data>
@@ -526,7 +531,6 @@
   <data name="Admin.Claim.Submit" xml:space="preserve"><value>Make me the owner</value></data>
   <data name="Admin.Claim.Prompt" xml:space="preserve"><value>This site has no owner account yet, and you are signed in with an account that could become it.</value></data>
   <data name="Admin.Login.SiteSignIn" xml:space="preserve"><value>Sign in with a site account instead</value></data>
-  <data name="Auth.SignIn.BreakGlass" xml:space="preserve"><value>Owner password sign-in</value></data>
   <data name="Auth.Nav.Admin" xml:space="preserve"><value>Admin</value></data>
   <data name="Account.Error.linkdenied" xml:space="preserve"><value>Linking was cancelled. Your account has not changed.</value></data>
   <data name="Account.Error.linkfailed" xml:space="preserve"><value>We could not finish linking that login. Please try again.</value></data>
@@ -1066,4 +1070,580 @@
   <data name="Copy.Label" xml:space="preserve"><value>Copy {0}</value></data>
   <data name="Copy.Done" xml:space="preserve"><value>Copied</value></data>
   <data name="Copy.Failed" xml:space="preserve"><value>Couldn't copy. Select the number and copy it.</value></data>
+  <data name="Players.RemovedName" xml:space="preserve"><value>Removed player</value></data>
+  <data name="Players.Removed.Title" xml:space="preserve"><value>Removed at the player's request</value></data>
+  <data name="Players.Removed.Body" xml:space="preserve"><value>This player asked to be removed from the site, so nothing about them is shown or kept here.</value></data>
+  <data name="RemovePlayer.Title" xml:space="preserve"><value>Ask to be removed</value></data>
+  <data name="RemovePlayer.Intro" xml:space="preserve"><value>This site shows game data about Kingshot players, read from MightPulse. If you are one of those players, you can ask for your data to be removed.</value></data>
+  <data name="RemovePlayer.What.Title" xml:space="preserve"><value>What happens next</value></data>
+  <data name="RemovePlayer.What.Body" xml:space="preserve"><value>The site owner reviews each request. Once accepted, your profile, saved copies and search entry are deleted, and the site stops saving you. In alliance member lists you appear as "Removed player".</value></data>
+  <data name="RemovePlayer.GovernorId" xml:space="preserve"><value>Your governor ID</value></data>
+  <data name="RemovePlayer.Reason" xml:space="preserve"><value>Why you want to be removed</value></data>
+  <data name="RemovePlayer.ReasonHelp" xml:space="preserve"><value>Up to 500 characters. Saying how to tell it is your account helps the owner decide.</value></data>
+  <data name="RemovePlayer.Contact" xml:space="preserve"><value>How to reach you (optional)</value></data>
+  <data name="RemovePlayer.ContactHelp" xml:space="preserve"><value>An email or a Discord name, up to 200 characters. Only the site owner sees it.</value></data>
+  <data name="RemovePlayer.Submit" xml:space="preserve"><value>Send request</value></data>
+  <data name="RemovePlayer.Sent" xml:space="preserve"><value>Your request was sent. The site owner will review it.</value></data>
+  <data name="RemovePlayer.Error.Reason" xml:space="preserve"><value>Write a reason of up to 500 characters.</value></data>
+  <data name="RemovePlayer.Error.Contact" xml:space="preserve"><value>Keep the contact under 200 characters.</value></data>
+  <data name="DeleteData.Tracked.Title" xml:space="preserve"><value>Are you a player tracked on this site?</value></data>
+  <data name="DeleteData.Tracked.Body" xml:space="preserve"><value>Player pages come from game data, not from a sign-in. To have your player removed, send a request to the site owner.</value></data>
+  <data name="DeleteData.Tracked.Link" xml:space="preserve"><value>Ask to remove my player</value></data>
+  <data name="Admin.Tab.Removals" xml:space="preserve"><value>Removals</value></data>
+  <data name="Admin.Removals.Title" xml:space="preserve"><value>Removal requests</value></data>
+  <data name="Admin.Removals.Pending" xml:space="preserve"><value>Waiting for you</value></data>
+  <data name="Admin.Removals.AcceptHelp" xml:space="preserve"><value>Accept deletes the player's saved copies and search entry, and the site stops saving them. Reject closes the request and changes nothing.</value></data>
+  <data name="Admin.Removals.PendingEmpty" xml:space="preserve"><value>No requests are waiting.</value></data>
+  <data name="Admin.Removals.GovernorId" xml:space="preserve"><value>Governor ID</value></data>
+  <data name="Admin.Removals.Reason" xml:space="preserve"><value>Reason</value></data>
+  <data name="Admin.Removals.Contact" xml:space="preserve"><value>Contact</value></data>
+  <data name="Admin.Removals.Received" xml:space="preserve"><value>Received</value></data>
+  <data name="Admin.Removals.Decide" xml:space="preserve"><value>Decision</value></data>
+  <data name="Admin.Removals.Accept" xml:space="preserve"><value>Accept</value></data>
+  <data name="Admin.Removals.Reject" xml:space="preserve"><value>Reject</value></data>
+  <data name="Admin.Removals.Removed" xml:space="preserve"><value>Removed players</value></data>
+  <data name="Admin.Removals.UndoHelp" xml:space="preserve"><value>Undo lets the site save the player again. Copies deleted when you accepted are not brought back.</value></data>
+  <data name="Admin.Removals.RemovedEmpty" xml:space="preserve"><value>No players have been removed.</value></data>
+  <data name="Admin.Removals.Uid" xml:space="preserve"><value>UID</value></data>
+  <data name="Admin.Removals.Since" xml:space="preserve"><value>Removed</value></data>
+  <data name="Admin.Removals.Undo" xml:space="preserve"><value>Undo</value></data>
+  <data name="Admin.Removals.Done.accepted" xml:space="preserve"><value>Request accepted. The player was removed.</value></data>
+  <data name="Admin.Removals.Done.rejected" xml:space="preserve"><value>Request rejected.</value></data>
+  <data name="Admin.Removals.Done.undone" xml:space="preserve"><value>The player can be saved again.</value></data>
+  <data name="Admin.Removals.Error.missing" xml:space="preserve"><value>That request or player is no longer there, or was already decided.</value></data>
+  <data name="Feature.giftcodes.list.Name" xml:space="preserve"><value>Gift codes list</value></data>
+  <data name="Feature.giftcodes.list.Description" xml:space="preserve"><value>The public page with the active gift codes.</value></data>
+  <data name="Nav.GiftCodes" xml:space="preserve"><value>Gift codes</value></data>
+  <data name="GiftCodes.Title" xml:space="preserve"><value>Gift codes</value></data>
+  <data name="GiftCodes.Preview" xml:space="preserve"><value>Active Kingshot gift codes, with their expiry. Tap a code to copy it.</value></data>
+  <data name="GiftCodes.Lede" xml:space="preserve"><value>Codes that work right now. Tap a code to copy it, then redeem it in the game or on the official page.</value></data>
+  <data name="GiftCodes.Empty" xml:space="preserve"><value>There are no active codes right now. New codes appear here as soon as they are found.</value></data>
+  <data name="GiftCodes.ListLabel" xml:space="preserve"><value>Active gift codes</value></data>
+  <data name="GiftCodes.TapToCopy" xml:space="preserve"><value>Copy</value></data>
+  <data name="GiftCodes.New" xml:space="preserve"><value>New</value></data>
+  <data name="GiftCodes.Expires" xml:space="preserve"><value>Expires</value></data>
+  <data name="GiftCodes.NoExpiry" xml:space="preserve"><value>No expiry announced</value></data>
+  <data name="GiftCodes.RedeemHow" xml:space="preserve"><value>In the game: avatar, Settings, Gift Code. Or on the web:</value></data>
+  <data name="GiftCodes.RedeemLink" xml:space="preserve"><value>official gift code page</value></data>
+  <data name="Admin.Tab.GiftCodes" xml:space="preserve"><value>Gift codes</value></data>
+  <data name="Admin.GiftCodes.Title" xml:space="preserve"><value>Gift codes</value></data>
+  <data name="Admin.GiftCodes.Help" xml:space="preserve"><value>Codes come from the sources below and from codes you add. Codes from trusted sources publish at once; the rest wait in the review queue.</value></data>
+  <data name="Admin.GiftCodes.PublicPage" xml:space="preserve"><value>Open the public page</value></data>
+  <data name="Admin.GiftCodes.Queue" xml:space="preserve"><value>Review queue</value></data>
+  <data name="Admin.GiftCodes.QueueHelp" xml:space="preserve"><value>Found by a source you have not marked trusted. Approve to publish, reject to keep it off the list for good.</value></data>
+  <data name="Admin.GiftCodes.QueueEmpty" xml:space="preserve"><value>Nothing is waiting for review.</value></data>
+  <data name="Admin.GiftCodes.Code" xml:space="preserve"><value>Code</value></data>
+  <data name="Admin.GiftCodes.FoundBy" xml:space="preserve"><value>Found by</value></data>
+  <data name="Admin.GiftCodes.FirstSeen" xml:space="preserve"><value>First seen</value></data>
+  <data name="Admin.GiftCodes.Expires" xml:space="preserve"><value>Expires</value></data>
+  <data name="Admin.GiftCodes.Decide" xml:space="preserve"><value>Decide</value></data>
+  <data name="Admin.GiftCodes.Approve" xml:space="preserve"><value>Approve</value></data>
+  <data name="Admin.GiftCodes.Reject" xml:space="preserve"><value>Reject</value></data>
+  <data name="Admin.GiftCodes.Active" xml:space="preserve"><value>Active codes</value></data>
+  <data name="Admin.GiftCodes.ExpiresUtc" xml:space="preserve"><value>Expires (UTC, optional)</value></data>
+  <data name="Admin.GiftCodes.ExpiresHelp" xml:space="preserve"><value>Leave empty when no expiry was announced.</value></data>
+  <data name="Admin.GiftCodes.Add" xml:space="preserve"><value>Add and publish</value></data>
+  <data name="Admin.GiftCodes.ActiveEmpty" xml:space="preserve"><value>No code is on the list.</value></data>
+  <data name="Admin.GiftCodes.Origin" xml:space="preserve"><value>Source</value></data>
+  <data name="Admin.GiftCodes.Origin.owner" xml:space="preserve"><value>Added by you</value></data>
+  <data name="Admin.GiftCodes.Published" xml:space="preserve"><value>Published</value></data>
+  <data name="Admin.GiftCodes.End" xml:space="preserve"><value>End</value></data>
+  <data name="Admin.GiftCodes.Inactive" xml:space="preserve"><value>Recently ended</value></data>
+  <data name="Admin.GiftCodes.InactiveHelp" xml:space="preserve"><value>Ended, expired and rejected codes. Adding one again puts it back on the list.</value></data>
+  <data name="Admin.GiftCodes.Status.Pending" xml:space="preserve"><value>waiting</value></data>
+  <data name="Admin.GiftCodes.Status.Active" xml:space="preserve"><value>active</value></data>
+  <data name="Admin.GiftCodes.Status.Ended" xml:space="preserve"><value>ended</value></data>
+  <data name="Admin.GiftCodes.Status.Rejected" xml:space="preserve"><value>rejected</value></data>
+  <data name="Admin.GiftCodes.Status.Expired" xml:space="preserve"><value>expired</value></data>
+  <data name="Admin.GiftCodes.Sources" xml:space="preserve"><value>Sources</value></data>
+  <data name="Admin.GiftCodes.SourcesHelp" xml:space="preserve"><value>Public pages that list codes. A site that blocks automated reading (refusal, a challenge page or robots.txt) is marked unavailable and skipped; the site never works around it.</value></data>
+  <data name="Admin.GiftCodes.SourceName" xml:space="preserve"><value>Name</value></data>
+  <data name="Admin.GiftCodes.SourceState" xml:space="preserve"><value>State</value></data>
+  <data name="Admin.GiftCodes.LastChecked" xml:space="preserve"><value>Last checked</value></data>
+  <data name="Admin.GiftCodes.Found" xml:space="preserve"><value>Codes found</value></data>
+  <data name="Admin.GiftCodes.SourceActions" xml:space="preserve"><value>Actions</value></data>
+  <data name="Admin.GiftCodes.State.New" xml:space="preserve"><value>not checked yet</value></data>
+  <data name="Admin.GiftCodes.State.Ok" xml:space="preserve"><value>working</value></data>
+  <data name="Admin.GiftCodes.State.Failed" xml:space="preserve"><value>failed</value></data>
+  <data name="Admin.GiftCodes.State.Unavailable" xml:space="preserve"><value>unavailable</value></data>
+  <data name="Admin.GiftCodes.Disabled" xml:space="preserve"><value>off</value></data>
+  <data name="Admin.GiftCodes.Trusted" xml:space="preserve"><value>trusted</value></data>
+  <data name="Admin.GiftCodes.Enable" xml:space="preserve"><value>Turn on</value></data>
+  <data name="Admin.GiftCodes.Disable" xml:space="preserve"><value>Turn off</value></data>
+  <data name="Admin.GiftCodes.Trust" xml:space="preserve"><value>Trust</value></data>
+  <data name="Admin.GiftCodes.Untrust" xml:space="preserve"><value>Stop trusting</value></data>
+  <data name="Admin.GiftCodes.Retry" xml:space="preserve"><value>Try again</value></data>
+  <data name="Admin.GiftCodes.Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Admin.GiftCodes.AddSource" xml:space="preserve"><value>Add a source</value></data>
+  <data name="Admin.GiftCodes.SourceUrl" xml:space="preserve"><value>Page address</value></data>
+  <data name="Admin.GiftCodes.SourceKind" xml:space="preserve"><value>How to read it</value></data>
+  <data name="Admin.GiftCodes.Kind.kingshot-net" xml:space="preserve"><value>Kingshot.net gift code page</value></data>
+  <data name="Admin.GiftCodes.Kind.section-list" xml:space="preserve"><value>List under a heading</value></data>
+  <data name="Admin.GiftCodes.StartMarker" xml:space="preserve"><value>Heading above the codes</value></data>
+  <data name="Admin.GiftCodes.EndMarker" xml:space="preserve"><value>Heading after the codes</value></data>
+  <data name="Admin.GiftCodes.MarkersHelp" xml:space="preserve"><value>For "List under a heading": the exact heading text above the active codes, and the next heading (for example "Expired codes").</value></data>
+  <data name="Admin.GiftCodes.TrustedHelp" xml:space="preserve"><value>Trusted: publish its codes without review</value></data>
+  <data name="Admin.GiftCodes.Runs" xml:space="preserve"><value>Check log</value></data>
+  <data name="Admin.GiftCodes.CheckNow" xml:space="preserve"><value>Check the sources now</value></data>
+  <data name="Admin.GiftCodes.RunsEmpty" xml:space="preserve"><value>No check has run yet.</value></data>
+  <data name="Admin.GiftCodes.RunStarted" xml:space="preserve"><value>Started</value></data>
+  <data name="Admin.GiftCodes.RunSources" xml:space="preserve"><value>Sources</value></data>
+  <data name="Admin.GiftCodes.RunSourcesValue" xml:space="preserve"><value>{0} checked, {1} failed, {2} skipped</value></data>
+  <data name="Admin.GiftCodes.RunNew" xml:space="preserve"><value>New</value></data>
+  <data name="Admin.GiftCodes.RunDuplicate" xml:space="preserve"><value>Already known</value></data>
+  <data name="Admin.GiftCodes.RunExpired" xml:space="preserve"><value>Expired</value></data>
+  <data name="Admin.GiftCodes.RunDetails" xml:space="preserve"><value>Per source</value></data>
+  <data name="Admin.GiftCodes.Trigger.schedule" xml:space="preserve"><value>scheduled</value></data>
+  <data name="Admin.GiftCodes.Trigger.manual" xml:space="preserve"><value>by you</value></data>
+  <data name="Admin.GiftCodes.Outcome.ok" xml:space="preserve"><value>ok</value></data>
+  <data name="Admin.GiftCodes.Outcome.failed" xml:space="preserve"><value>failed</value></data>
+  <data name="Admin.GiftCodes.Outcome.unavailable" xml:space="preserve"><value>unavailable</value></data>
+  <data name="Admin.GiftCodes.Outcome.skipped" xml:space="preserve"><value>skipped</value></data>
+  <data name="Admin.GiftCodes.OutcomeFound" xml:space="preserve"><value>{0} found, {1} new</value></data>
+  <data name="Admin.GiftCodes.Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Admin.GiftCodes.Set.Enabled" xml:space="preserve"><value>Check the sources on a schedule</value></data>
+  <data name="Admin.GiftCodes.Set.AutoPublishAll" xml:space="preserve"><value>Publish codes from every source without review</value></data>
+  <data name="Admin.GiftCodes.Set.Interval" xml:space="preserve"><value>Minutes between checks</value></data>
+  <data name="Admin.GiftCodes.Set.NewBadge" xml:space="preserve"><value>Hours a code shows "New"</value></data>
+  <data name="Admin.GiftCodes.Set.Retry" xml:space="preserve"><value>Hours before an unavailable source is tried again</value></data>
+  <data name="Admin.GiftCodes.Set.Timeout" xml:space="preserve"><value>Seconds each source may take</value></data>
+  <data name="Admin.GiftCodes.Set.RedeemUrl" xml:space="preserve"><value>Official redemption page</value></data>
+  <data name="Admin.GiftCodes.Set.Intro" xml:space="preserve"><value>Text above the public list (optional)</value></data>
+  <data name="Admin.GiftCodes.Set.IntroHelp" xml:space="preserve"><value>Leave empty for the built-in text, which is translated.</value></data>
+  <data name="Admin.GiftCodes.Done.saved" xml:space="preserve"><value>Gift code settings saved.</value></data>
+  <data name="Admin.GiftCodes.Done.added" xml:space="preserve"><value>The code is on the list.</value></data>
+  <data name="Admin.GiftCodes.Done.ended" xml:space="preserve"><value>The code is off the list.</value></data>
+  <data name="Admin.GiftCodes.Done.approved" xml:space="preserve"><value>The code is published.</value></data>
+  <data name="Admin.GiftCodes.Done.rejected" xml:space="preserve"><value>The code was rejected.</value></data>
+  <data name="Admin.GiftCodes.Done.source-added" xml:space="preserve"><value>Source added. It is read on the next check.</value></data>
+  <data name="Admin.GiftCodes.Done.source-changed" xml:space="preserve"><value>Source updated.</value></data>
+  <data name="Admin.GiftCodes.Done.source-removed" xml:space="preserve"><value>Source removed. Codes it found stay.</value></data>
+  <data name="Admin.GiftCodes.Done.checked" xml:space="preserve"><value>The sources were checked. The result is in the log below.</value></data>
+  <data name="Admin.GiftCodes.Error.missing" xml:space="preserve"><value>That code or source no longer exists, or was already decided.</value></data>
+  <data name="Admin.GiftCodes.Error.code-invalid" xml:space="preserve"><value>A code is 4 to 40 letters, digits, underscores or hyphens, and its expiry must be in the future.</value></data>
+  <data name="Admin.GiftCodes.Error.code-duplicate" xml:space="preserve"><value>That code is already on the list.</value></data>
+  <data name="Admin.GiftCodes.Error.expiry-invalid" xml:space="preserve"><value>The expiry date could not be read.</value></data>
+  <data name="Admin.GiftCodes.Error.Interval" xml:space="preserve"><value>Minutes between checks: 5 to 1440.</value></data>
+  <data name="Admin.GiftCodes.Error.NewBadge" xml:space="preserve"><value>Hours for "New": 0 to 720.</value></data>
+  <data name="Admin.GiftCodes.Error.Retry" xml:space="preserve"><value>Hours before trying again: 1 to 720.</value></data>
+  <data name="Admin.GiftCodes.Error.Timeout" xml:space="preserve"><value>Seconds per source: 5 to 120.</value></data>
+  <data name="Admin.GiftCodes.Error.RedeemUrl" xml:space="preserve"><value>The redemption page must be a full http(s) address.</value></data>
+  <data name="Admin.GiftCodes.Error.Intro" xml:space="preserve"><value>The text above the list can be at most 500 characters.</value></data>
+  <data name="Admin.GiftCodes.Error.SourceName" xml:space="preserve"><value>Give the source a name (up to 80 characters).</value></data>
+  <data name="Admin.GiftCodes.Error.SourceUrl" xml:space="preserve"><value>The page address must be a full http(s) address.</value></data>
+  <data name="Admin.GiftCodes.Error.SourceKind" xml:space="preserve"><value>Choose how to read the page.</value></data>
+  <data name="Admin.GiftCodes.Error.SourceStart" xml:space="preserve"><value>"List under a heading" needs the heading above the codes.</value></data>
+  <data name="Admin.GiftCodes.Error.SourceMarker" xml:space="preserve"><value>Headings can be at most 120 characters.</value></data>
+  <data name="Feature.giftcodes.redeem.Name" xml:space="preserve"><value>Gift code auto-redeem</value></data>
+  <data name="Feature.giftcodes.redeem.Description" xml:space="preserve"><value>Registering a governor ID so new codes are redeemed for it, and its status page.</value></data>
+  <data name="GiftCodes.AutoRedeem" xml:space="preserve"><value>Get every new code without doing anything: register your governor ID once.</value></data>
+  <data name="GiftCodes.AutoRedeemLink" xml:space="preserve"><value>Register or check my ID</value></data>
+  <data name="GiftCodes.Me.Title" xml:space="preserve"><value>Auto-redeem</value></data>
+  <data name="GiftCodes.Me.Lede" xml:space="preserve"><value>Register your governor ID and the site redeems each new gift code for you. You can check your results or remove your ID at any time.</value></data>
+  <data name="GiftCodes.Me.BackToList" xml:space="preserve"><value>Back to the gift codes</value></data>
+  <data name="GiftCodes.Me.RegisterTitle" xml:space="preserve"><value>Register your ID</value></data>
+  <data name="GiftCodes.Me.RegisterHelp" xml:space="preserve"><value>Your governor ID is in the game under your avatar. Codes still active are redeemed for you right after you register.</value></data>
+  <data name="GiftCodes.Me.GovernorId" xml:space="preserve"><value>Governor ID</value></data>
+  <data name="GiftCodes.Me.GovernorIdHelp" xml:space="preserve"><value>5 to 12 digits.</value></data>
+  <data name="GiftCodes.Me.Register" xml:space="preserve"><value>Register</value></data>
+  <data name="GiftCodes.Me.CheckTitle" xml:space="preserve"><value>Already registered?</value></data>
+  <data name="GiftCodes.Me.Check" xml:space="preserve"><value>Show my results</value></data>
+  <data name="GiftCodes.Me.NoName" xml:space="preserve"><value>Your ID</value></data>
+  <data name="GiftCodes.Me.Since" xml:space="preserve"><value>Registered on</value></data>
+  <data name="GiftCodes.Me.Bookmark" xml:space="preserve"><value>Save this link to come back:</value></data>
+  <data name="GiftCodes.Me.RedeemNow" xml:space="preserve"><value>Redeem this code now</value></data>
+  <data name="GiftCodes.Me.RemoveTitle" xml:space="preserve"><value>Remove my ID</value></data>
+  <data name="GiftCodes.Me.RemoveHelp" xml:space="preserve"><value>Codes stop being redeemed for this ID, and its results are deleted.</value></data>
+  <data name="GiftCodes.Me.Remove" xml:space="preserve"><value>Remove my ID</value></data>
+  <data name="GiftCodes.Me.RunsPaused" xml:space="preserve"><value>Automatic redemption is paused for now. You can still redeem codes yourself on the</value></data>
+  <data name="GiftCodes.Me.Paused.invalid" xml:space="preserve"><value>Paused: the game did not accept this ID</value></data>
+  <data name="GiftCodes.Me.Paused.owner" xml:space="preserve"><value>Paused by the site owner</value></data>
+  <data name="GiftCodes.Me.Status.none" xml:space="preserve"><value>Not tried yet</value></data>
+  <data name="GiftCodes.Me.Status.queued" xml:space="preserve"><value>Waiting</value></data>
+  <data name="GiftCodes.Me.Status.success" xml:space="preserve"><value>Claimed</value></data>
+  <data name="GiftCodes.Me.Status.already" xml:space="preserve"><value>Already claimed</value></data>
+  <data name="GiftCodes.Me.Status.invalid_id" xml:space="preserve"><value>ID not accepted</value></data>
+  <data name="GiftCodes.Me.Status.rejected" xml:space="preserve"><value>Rejected by the game</value></data>
+  <data name="GiftCodes.Me.Status.failed" xml:space="preserve"><value>Failed</value></data>
+  <data name="GiftCodes.Me.Status.manual" xml:space="preserve"><value>Redeem it yourself</value></data>
+  <data name="GiftCodes.Me.Notice.registered" xml:space="preserve"><value>Your ID is registered. Active codes are being redeemed for you.</value></data>
+  <data name="GiftCodes.Me.Notice.registered-unverified" xml:space="preserve"><value>Your ID is registered. It could not be checked right now; it is checked again before the first code is redeemed.</value></data>
+  <data name="GiftCodes.Me.Notice.already" xml:space="preserve"><value>This ID was already registered.</value></data>
+  <data name="GiftCodes.Me.Notice.removed" xml:space="preserve"><value>The ID was removed.</value></data>
+  <data name="GiftCodes.Me.Notice.invalid-id" xml:space="preserve"><value>A governor ID is 5 to 12 digits.</value></data>
+  <data name="GiftCodes.Me.Notice.not-found" xml:space="preserve"><value>No player has this governor ID. Check it in the game and try again.</value></data>
+  <data name="GiftCodes.Me.Notice.not-allowed" xml:space="preserve"><value>Registration is open to members of this site's kingdom or alliance only.</value></data>
+  <data name="GiftCodes.Me.Notice.captcha" xml:space="preserve"><value>Please complete the "I'm not a robot" check.</value></data>
+  <data name="GiftCodes.Me.Notice.not-registered" xml:space="preserve"><value>Register this ID first.</value></data>
+  <data name="GiftCodes.Me.Notice.code-not-active" xml:space="preserve"><value>That code is no longer on the list.</value></data>
+  <data name="GiftCodes.Me.Notice.paused" xml:space="preserve"><value>Automatic redemption is paused for now. Try again later.</value></data>
+  <data name="GiftCodes.Me.Notice.postponed" xml:space="preserve"><value>Your ID could not be checked right now. It will be tried again shortly.</value></data>
+  <data name="GiftCodes.Me.Notice.result-success" xml:space="preserve"><value>Done: the code was redeemed. The reward is in your in-game mail.</value></data>
+  <data name="GiftCodes.Me.Notice.result-already" xml:space="preserve"><value>This ID had already claimed that code.</value></data>
+  <data name="GiftCodes.Me.Notice.result-invalid" xml:space="preserve"><value>The game did not accept this ID.</value></data>
+  <data name="GiftCodes.Me.Notice.result-dead" xml:space="preserve"><value>The game says this code has expired or run out.</value></data>
+  <data name="GiftCodes.Me.Notice.result-rejected" xml:space="preserve"><value>The game refused this code for this ID.</value></data>
+  <data name="GiftCodes.Me.Notice.result-retry" xml:space="preserve"><value>The game's service did not answer. It will be tried again later.</value></data>
+  <data name="GiftCodes.Me.Notice.result-manual" xml:space="preserve"><value>The game wants a manual check for this code. Redeem it yourself on the official page.</value></data>
+  <data name="Admin.Tab.GiftRedeem" xml:space="preserve"><value>Auto-redeem</value></data>
+  <data name="Admin.GiftRedeem.Title" xml:space="preserve"><value>Auto-redeem</value></data>
+  <data name="Admin.GiftRedeem.Help" xml:space="preserve"><value>Each published code is redeemed for every registered ID through the official gift-code page's service. It is unofficial and best-effort: if it breaks, only these results are affected.</value></data>
+  <data name="Admin.GiftRedeem.PublicPage" xml:space="preserve"><value>Public registration page</value></data>
+  <data name="Admin.GiftRedeem.Status" xml:space="preserve"><value>Auto-redeem status</value></data>
+  <data name="Admin.GiftRedeem.State" xml:space="preserve"><value>State</value></data>
+  <data name="Admin.GiftRedeem.On" xml:space="preserve"><value>running</value></data>
+  <data name="Admin.GiftRedeem.Off" xml:space="preserve"><value>off</value></data>
+  <data name="Admin.GiftRedeem.Paused" xml:space="preserve"><value>paused</value></data>
+  <data name="Admin.GiftRedeem.Players" xml:space="preserve"><value>Registered IDs</value></data>
+  <data name="Admin.GiftRedeem.PausedCount" xml:space="preserve"><value>{0} paused</value></data>
+  <data name="Admin.GiftRedeem.Pending" xml:space="preserve"><value>Redemptions waiting</value></data>
+  <data name="Admin.GiftRedeem.Estimate" xml:space="preserve"><value>Estimated run time</value></data>
+  <data name="Admin.GiftRedeem.Minutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="Admin.GiftRedeem.PauseReason.rate-limit" xml:space="preserve"><value>The game's service asked to slow down.</value></data>
+  <data name="Admin.GiftRedeem.PauseReason.captcha" xml:space="preserve"><value>The game's service asked for a captcha. Runs stay paused until you resume them; players redeem on the official page meanwhile.</value></data>
+  <data name="Admin.GiftRedeem.PauseReason.owner" xml:space="preserve"><value>Paused by you.</value></data>
+  <data name="Admin.GiftRedeem.Until" xml:space="preserve"><value>until</value></data>
+  <data name="Admin.GiftRedeem.Pause" xml:space="preserve"><value>Pause</value></data>
+  <data name="Admin.GiftRedeem.Resume" xml:space="preserve"><value>Resume</value></data>
+  <data name="Admin.GiftRedeem.Progress" xml:space="preserve"><value>Progress per code</value></data>
+  <data name="Admin.GiftRedeem.Rosters" xml:space="preserve"><value>Alliance rosters</value></data>
+  <data name="Admin.GiftRedeem.RostersHelp" xml:space="preserve"><value>Register every member of an alliance now, or add it to the scheduled sync so new members are registered too. Players on the removal list are skipped.</value></data>
+  <data name="Admin.GiftRedeem.Kingdom" xml:space="preserve"><value>Kingdom</value></data>
+  <data name="Admin.GiftRedeem.Tag" xml:space="preserve"><value>Alliance tag</value></data>
+  <data name="Admin.GiftRedeem.RegisterRoster" xml:space="preserve"><value>Register the roster now</value></data>
+  <data name="Admin.GiftRedeem.AddSync" xml:space="preserve"><value>Add to the scheduled sync</value></data>
+  <data name="Admin.GiftRedeem.SyncList" xml:space="preserve"><value>Scheduled sync</value></data>
+  <data name="Admin.GiftRedeem.SyncEmpty" xml:space="preserve"><value>No alliance is synced.</value></data>
+  <data name="Admin.GiftRedeem.LastSync" xml:space="preserve"><value>Last sync:</value></data>
+  <data name="Admin.GiftRedeem.SyncNow" xml:space="preserve"><value>Sync now</value></data>
+  <data name="Admin.GiftRedeem.Registered" xml:space="preserve"><value>Registered IDs</value></data>
+  <data name="Admin.GiftRedeem.RegisteredHelp" xml:space="preserve"><value>The latest {0} registrations.</value></data>
+  <data name="Admin.GiftRedeem.NoPlayers" xml:space="preserve"><value>No ID is registered yet.</value></data>
+  <data name="Admin.GiftRedeem.Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Admin.GiftRedeem.Source" xml:space="preserve"><value>Added by</value></data>
+  <data name="Admin.GiftRedeem.Source.self" xml:space="preserve"><value>the player</value></data>
+  <data name="Admin.GiftRedeem.Source.owner" xml:space="preserve"><value>you</value></data>
+  <data name="Admin.GiftRedeem.Source.sync" xml:space="preserve"><value>roster sync</value></data>
+  <data name="Admin.GiftRedeem.Active" xml:space="preserve"><value>active</value></data>
+  <data name="Admin.GiftRedeem.Recaptcha" xml:space="preserve"><value>reCAPTCHA on the registration form</value></data>
+  <data name="Admin.GiftRedeem.SecretSet" xml:space="preserve"><value>A secret key is stored. Leave empty to keep it.</value></data>
+  <data name="Admin.GiftRedeem.SecretNone" xml:space="preserve"><value>No secret key is stored.</value></data>
+  <data name="Admin.GiftRedeem.Advanced" xml:space="preserve"><value>Game service</value></data>
+  <data name="Admin.GiftRedeem.AdvancedHelp" xml:space="preserve"><value>Change these only if the official gift-code page changes how it talks to the game.</value></data>
+  <data name="Admin.GiftRedeem.Set.Enabled" xml:space="preserve"><value>Redeem published codes automatically</value></data>
+  <data name="Admin.GiftRedeem.Set.PerMinute" xml:space="preserve"><value>Requests per minute</value></data>
+  <data name="Admin.GiftRedeem.Set.Retries" xml:space="preserve"><value>Retries after a failure</value></data>
+  <data name="Admin.GiftRedeem.Set.Delay" xml:space="preserve"><value>Minutes before a retry</value></data>
+  <data name="Admin.GiftRedeem.Set.Invalid" xml:space="preserve"><value>Pause an ID after this many "invalid ID" answers</value></data>
+  <data name="Admin.GiftRedeem.Set.SyncHours" xml:space="preserve"><value>Hours between roster syncs</value></data>
+  <data name="Admin.GiftRedeem.Set.Audience" xml:space="preserve"><value>Who may register</value></data>
+  <data name="Admin.GiftRedeem.Audience.Anyone" xml:space="preserve"><value>Anyone with a valid governor ID</value></data>
+  <data name="Admin.GiftRedeem.Audience.HomeKingdom" xml:space="preserve"><value>Players of the home kingdom</value></data>
+  <data name="Admin.GiftRedeem.Audience.HomeAlliance" xml:space="preserve"><value>Members of the home alliance(s)</value></data>
+  <data name="Admin.GiftRedeem.Set.Tags" xml:space="preserve"><value>More home alliances (tags)</value></data>
+  <data name="Admin.GiftRedeem.Set.TagsHelp" xml:space="preserve"><value>Tags in the home kingdom, comma separated, counted with the home alliance. When MightPulse cannot be reached, registration is let through and checked later.</value></data>
+  <data name="Admin.GiftRedeem.Set.RecaptchaEnabled" xml:space="preserve"><value>Ask for reCAPTCHA (needs both keys)</value></data>
+  <data name="Admin.GiftRedeem.Set.SiteKey" xml:space="preserve"><value>Site key</value></data>
+  <data name="Admin.GiftRedeem.Set.Secret" xml:space="preserve"><value>Secret key</value></data>
+  <data name="Admin.GiftRedeem.Set.MinScore" xml:space="preserve"><value>Lowest score (v3 keys only)</value></data>
+  <data name="Admin.GiftRedeem.Set.Endpoint" xml:space="preserve"><value>Redemption service address</value></data>
+  <data name="Admin.GiftRedeem.Set.SigningKey" xml:space="preserve"><value>Signing value from the official page</value></data>
+  <data name="Admin.GiftRedeem.Done.saved" xml:space="preserve"><value>Auto-redeem settings saved.</value></data>
+  <data name="Admin.GiftRedeem.Done.paused" xml:space="preserve"><value>Auto-redeem is paused.</value></data>
+  <data name="Admin.GiftRedeem.Done.resumed" xml:space="preserve"><value>Auto-redeem resumed.</value></data>
+  <data name="Admin.GiftRedeem.Done.player-paused" xml:space="preserve"><value>The ID is paused.</value></data>
+  <data name="Admin.GiftRedeem.Done.player-resumed" xml:space="preserve"><value>The ID is active again and gets the active codes.</value></data>
+  <data name="Admin.GiftRedeem.Done.player-removed" xml:space="preserve"><value>The ID was removed.</value></data>
+  <data name="Admin.GiftRedeem.Done.roster" xml:space="preserve"><value>Roster registered: {0} new IDs.</value></data>
+  <data name="Admin.GiftRedeem.Done.sync-added" xml:space="preserve"><value>The alliance is in the scheduled sync.</value></data>
+  <data name="Admin.GiftRedeem.Done.sync-removed" xml:space="preserve"><value>The alliance was taken out of the sync.</value></data>
+  <data name="Admin.GiftRedeem.Done.synced" xml:space="preserve"><value>Sync done: {0} new IDs.</value></data>
+  <data name="Admin.GiftRedeem.Error.missing" xml:space="preserve"><value>That ID or alliance no longer exists.</value></data>
+  <data name="Admin.GiftRedeem.Error.alliance-invalid" xml:space="preserve"><value>Enter a kingdom number and an alliance tag of up to 10 characters.</value></data>
+  <data name="Admin.GiftRedeem.Error.roster-failed" xml:space="preserve"><value>The roster could not be read from MightPulse. Check the tag, or try again later.</value></data>
+  <data name="Admin.GiftRedeem.Error.PerMinute" xml:space="preserve"><value>Requests per minute: 1 to 60.</value></data>
+  <data name="Admin.GiftRedeem.Error.Retries" xml:space="preserve"><value>Retries: 0 to 10.</value></data>
+  <data name="Admin.GiftRedeem.Error.Delay" xml:space="preserve"><value>Minutes before a retry: 1 to 1440.</value></data>
+  <data name="Admin.GiftRedeem.Error.Invalid" xml:space="preserve"><value>Pause after: 1 to 20 answers.</value></data>
+  <data name="Admin.GiftRedeem.Error.SyncHours" xml:space="preserve"><value>Hours between syncs: 1 to 720.</value></data>
+  <data name="Admin.GiftRedeem.Error.Audience" xml:space="preserve"><value>Choose who may register.</value></data>
+  <data name="Admin.GiftRedeem.Error.Tags" xml:space="preserve"><value>Up to 20 tags of up to 10 characters each.</value></data>
+  <data name="Admin.GiftRedeem.Error.Endpoint" xml:space="preserve"><value>The service address must be a full https address.</value></data>
+  <data name="Admin.GiftRedeem.Error.SigningKey" xml:space="preserve"><value>The signing value is required (up to 100 characters).</value></data>
+  <data name="Admin.GiftRedeem.Error.Recaptcha" xml:space="preserve"><value>reCAPTCHA keys can be at most 100 characters.</value></data>
+  <data name="Admin.GiftRedeem.Error.RecaptchaKeys" xml:space="preserve"><value>reCAPTCHA needs both the site key and the secret key.</value></data>
+  <data name="Admin.GiftRedeem.Error.Score" xml:space="preserve"><value>The lowest score is between 0 and 1.</value></data>
+  <data name="Feature.events.signups.Name" xml:space="preserve"><value>Event sign-ups</value></data>
+  <data name="Feature.events.signups.Description" xml:space="preserve"><value>Signing up for the alliance's events from a shared link, and published lineups.</value></data>
+  <data name="Feature.events.calendar.Name" xml:space="preserve"><value>Game calendar</value></data>
+  <data name="Feature.events.calendar.Description" xml:space="preserve"><value>The daily reset countdown and the upcoming events on Home and the Events page.</value></data>
+  <data name="Nav.Signups" xml:space="preserve"><value>Sign-ups</value></data>
+  <data name="Admin.Tab.Events" xml:space="preserve"><value>Events</value></data>
+  <data name="Calendar.Title" xml:space="preserve"><value>Game calendar</value></data>
+  <data name="Calendar.ResetIn" xml:space="preserve"><value>Daily reset in</value></data>
+  <data name="Calendar.Empty" xml:space="preserve"><value>No events planned in the next days.</value></data>
+  <data name="Calendar.ListLabel" xml:space="preserve"><value>Coming events</value></data>
+  <data name="Calendar.Running" xml:space="preserve"><value>Running now</value></data>
+  <data name="Calendar.Today" xml:space="preserve"><value>Today</value></data>
+  <data name="Calendar.AllSignups" xml:space="preserve"><value>All event sign-ups</value></data>
+  <data name="Signups.Title" xml:space="preserve"><value>Event sign-ups</value></data>
+  <data name="Signups.Preview" xml:space="preserve"><value>Sign up for the alliance's events with your governor ID.</value></data>
+  <data name="Signups.EventPreview" xml:space="preserve"><value>Sign up for {0} with your governor ID.</value></data>
+  <data name="Signups.Lede" xml:space="preserve"><value>Pick an event and sign up with your governor ID. You can change or withdraw your entry until the deadline.</value></data>
+  <data name="Signups.Empty" xml:space="preserve"><value>No events are open for sign-up right now.</value></data>
+  <data name="Signups.ListLabel" xml:space="preserve"><value>Events</value></data>
+  <data name="Signups.Count" xml:space="preserve"><value>{0} signed up</value></data>
+  <data name="Signups.Cap" xml:space="preserve"><value>{0} places</value></data>
+  <data name="Signups.Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Signups.Closed" xml:space="preserve"><value>Closed</value></data>
+  <data name="Signups.ClosedHelp" xml:space="preserve"><value>Sign-ups for this event are closed.</value></data>
+  <data name="Signups.NextTitle" xml:space="preserve"><value>Always the next event</value></data>
+  <data name="Signups.NextHelp" xml:space="preserve"><value>These links always open the coming event of that kind, so you can pin them in the alliance chat.</value></data>
+  <data name="Signups.NextLink" xml:space="preserve"><value>Next {0}</value></data>
+  <data name="Signups.Deadline" xml:space="preserve"><value>Sign-ups close</value></data>
+  <data name="Signups.SeeLineup" xml:space="preserve"><value>See the lineup</value></data>
+  <data name="Signups.YouAreIn" xml:space="preserve"><value>You are signed up</value></data>
+  <data name="Signups.NoName" xml:space="preserve"><value>(no name)</value></data>
+  <data name="Signups.EditLinkHelp" xml:space="preserve"><value>This browser remembers your entry. To change it from another phone, copy your edit link and keep it private.</value></data>
+  <data name="Signups.CopyEditLink" xml:space="preserve"><value>Copy your edit link</value></data>
+  <data name="Signups.FormTitle" xml:space="preserve"><value>Sign up</value></data>
+  <data name="Signups.ChangeTitle" xml:space="preserve"><value>Change your entry</value></data>
+  <data name="Signups.GovernorId" xml:space="preserve"><value>Governor ID</value></data>
+  <data name="Signups.GovernorIdHelp" xml:space="preserve"><value>Your in-game ID (5 to 12 digits), shown on your profile.</value></data>
+  <data name="Signups.Hours" xml:space="preserve"><value>Hours you can play (UTC)</value></data>
+  <data name="Signups.HoursHelp" xml:space="preserve"><value>Tick every hour you can be online, in UTC (the clock at the top of the page).</value></data>
+  <data name="Signups.TroopType" xml:space="preserve"><value>Troop type</value></data>
+  <data name="Signups.TroopTier" xml:space="preserve"><value>Troop tier</value></data>
+  <data name="Signups.Truegold" xml:space="preserve"><value>Truegold level</value></data>
+  <data name="Signups.Note" xml:space="preserve"><value>Note for the organizer (optional)</value></data>
+  <data name="Signups.Submit" xml:space="preserve"><value>Sign up</value></data>
+  <data name="Signups.SaveChanges" xml:space="preserve"><value>Save changes</value></data>
+  <data name="Signups.Withdraw" xml:space="preserve"><value>Withdraw my entry</value></data>
+  <data name="Signups.ShareTitle" xml:space="preserve"><value>Share this event</value></data>
+  <data name="Signups.QrAlt" xml:space="preserve"><value>QR code of the sign-up link for {0}</value></data>
+  <data name="Signups.Troop.infantry" xml:space="preserve"><value>Infantry</value></data>
+  <data name="Signups.Troop.cavalry" xml:space="preserve"><value>Cavalry</value></data>
+  <data name="Signups.Troop.archer" xml:space="preserve"><value>Archers</value></data>
+  <data name="Signups.Notice.saved" xml:space="preserve"><value>You are signed up. This browser remembers your entry.</value></data>
+  <data name="Signups.Notice.saved-unverified" xml:space="preserve"><value>You are signed up. The player data service is not answering, so your ID is checked later.</value></data>
+  <data name="Signups.Notice.updated" xml:space="preserve"><value>Your entry was saved.</value></data>
+  <data name="Signups.Notice.withdrawn" xml:space="preserve"><value>Your entry was withdrawn.</value></data>
+  <data name="Signups.Notice.invalid-id" xml:space="preserve"><value>A governor ID is 5 to 12 digits.</value></data>
+  <data name="Signups.Notice.not-found" xml:space="preserve"><value>No player has this governor ID.</value></data>
+  <data name="Signups.Notice.not-allowed" xml:space="preserve"><value>This event is for the home alliance's members.</value></data>
+  <data name="Signups.Notice.closed" xml:space="preserve"><value>Sign-ups for this event are closed.</value></data>
+  <data name="Signups.Notice.full" xml:space="preserve"><value>This event is full.</value></data>
+  <data name="Signups.Notice.already" xml:space="preserve"><value>This ID is already signed up. Open your edit link to change the entry, or ask the organizer.</value></data>
+  <data name="Signups.Notice.invalid-answer" xml:space="preserve"><value>One of the answers is not allowed. Check the form and try again.</value></data>
+  <data name="Signups.Notice.captcha" xml:space="preserve"><value>Please complete the "I'm not a robot" check.</value></data>
+  <data name="Signups.Notice.no-next" xml:space="preserve"><value>There is no coming event of that kind yet.</value></data>
+  <data name="Signups.Notice.bad-link" xml:space="preserve"><value>This edit link does not match an entry of this event.</value></data>
+  <data name="Admin.Events.Title" xml:space="preserve"><value>Events</value></data>
+  <data name="Admin.Events.Help" xml:space="preserve"><value>Create events from the event types and share one link per event. Members sign up with their governor ID.</value></data>
+  <data name="Admin.Events.PublicPage" xml:space="preserve"><value>Public sign-up page</value></data>
+  <data name="Admin.Events.TypesLink" xml:space="preserve"><value>Event types</value></data>
+  <data name="Admin.Events.Back" xml:space="preserve"><value>Back to events</value></data>
+  <data name="Admin.Events.BackToEvent" xml:space="preserve"><value>Back to the event</value></data>
+  <data name="Admin.Events.Create" xml:space="preserve"><value>Create an event</value></data>
+  <data name="Admin.Events.CreateSubmit" xml:space="preserve"><value>Create</value></data>
+  <data name="Admin.Events.Type" xml:space="preserve"><value>Event type</value></data>
+  <data name="Admin.Events.StartsUtc" xml:space="preserve"><value>Starts (UTC)</value></data>
+  <data name="Admin.Events.StartsHelp" xml:space="preserve"><value>Type the time in UTC. Sign-ups close at the type's deadline before it.</value></data>
+  <data name="Admin.Events.Note" xml:space="preserve"><value>Note shown to members (optional)</value></data>
+  <data name="Admin.Events.SaveNote" xml:space="preserve"><value>Save the note</value></data>
+  <data name="Admin.Events.List" xml:space="preserve"><value>Events</value></data>
+  <data name="Admin.Events.Empty" xml:space="preserve"><value>No events yet.</value></data>
+  <data name="Admin.Events.Starts" xml:space="preserve"><value>Starts</value></data>
+  <data name="Admin.Events.Signups" xml:space="preserve"><value>Sign-ups</value></data>
+  <data name="Admin.Events.State" xml:space="preserve"><value>State</value></data>
+  <data name="Admin.Events.State.open" xml:space="preserve"><value>Open</value></data>
+  <data name="Admin.Events.State.closed" xml:space="preserve"><value>Closed by you</value></data>
+  <data name="Admin.Events.State.cancelled" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="Admin.Events.State.rule" xml:space="preserve"><value>From a repeat rule</value></data>
+  <data name="Admin.Events.Settings" xml:space="preserve"><value>Event settings</value></data>
+  <data name="Admin.Events.Set.WhoMay" xml:space="preserve"><value>Who may sign up</value></data>
+  <data name="Admin.Events.Set.WhoMay.Anyone" xml:space="preserve"><value>Anyone with a valid governor ID</value></data>
+  <data name="Admin.Events.Set.WhoMay.HomeKingdom" xml:space="preserve"><value>Players of the home kingdom</value></data>
+  <data name="Admin.Events.Set.WhoMay.HomeAlliance" xml:space="preserve"><value>Members of the home alliance(s)</value></data>
+  <data name="Admin.Events.Set.WhoMayHelp" xml:space="preserve"><value>Checked against the player's alliance. When the player data service is down, the sign-up is kept and marked unverified.</value></data>
+  <data name="Admin.Events.Set.Tags" xml:space="preserve"><value>Other home alliance tags</value></data>
+  <data name="Admin.Events.Set.TagsHelp" xml:space="preserve"><value>Alliance tags in the home kingdom that count as home too, separated by commas.</value></data>
+  <data name="Admin.Events.Set.Ahead" xml:space="preserve"><value>Create repeating events this many hours ahead</value></data>
+  <data name="Admin.Events.Set.Reminder" xml:space="preserve"><value>"Starts soon" this many minutes before</value></data>
+  <data name="Admin.Events.Set.Days" xml:space="preserve"><value>Days shown on the calendar</value></data>
+  <data name="Admin.Events.Set.Reset" xml:space="preserve"><value>Daily reset (UTC)</value></data>
+  <data name="Admin.Events.Set.Reliability" xml:space="preserve"><value>Show reliability after this many marked events</value></data>
+  <data name="Admin.Events.Set.Recaptcha" xml:space="preserve"><value>Ask for reCAPTCHA on the sign-up form (when reCAPTCHA is set up)</value></data>
+  <data name="Admin.Events.Set.Intro" xml:space="preserve"><value>Text above the open events</value></data>
+  <data name="Admin.Events.Set.IntroHelp" xml:space="preserve"><value>Leave empty for the built-in line. Up to 500 characters.</value></data>
+  <data name="Admin.Events.OpenPublic" xml:space="preserve"><value>Open the sign-up page</value></data>
+  <data name="Admin.Events.Close" xml:space="preserve"><value>Close sign-ups</value></data>
+  <data name="Admin.Events.Reopen" xml:space="preserve"><value>Reopen sign-ups</value></data>
+  <data name="Admin.Events.Cancel" xml:space="preserve"><value>Cancel the event</value></data>
+  <data name="Admin.Events.Uncancel" xml:space="preserve"><value>Restore the event</value></data>
+  <data name="Admin.Events.Share" xml:space="preserve"><value>Share</value></data>
+  <data name="Admin.Events.NextLinkHelp" xml:space="preserve"><value>Stable link to the next event of this type:</value></data>
+  <data name="Admin.Events.CopySummary" xml:space="preserve"><value>Copy summary for chat</value></data>
+  <data name="Admin.Events.Csv" xml:space="preserve"><value>Download CSV</value></data>
+  <data name="Admin.Events.SignupsTitle" xml:space="preserve"><value>Sign-ups ({0})</value></data>
+  <data name="Admin.Events.AddPlayer" xml:space="preserve"><value>Add a player by governor ID</value></data>
+  <data name="Admin.Events.Add" xml:space="preserve"><value>Add</value></data>
+  <data name="Admin.Events.NoSignups" xml:space="preserve"><value>Nobody has signed up yet.</value></data>
+  <data name="Admin.Events.Player" xml:space="preserve"><value>Player</value></data>
+  <data name="Admin.Events.Power" xml:space="preserve"><value>Power</value></data>
+  <data name="Admin.Events.Attendance" xml:space="preserve"><value>Attendance</value></data>
+  <data name="Admin.Events.Actions" xml:space="preserve"><value>Actions</value></data>
+  <data name="Admin.Events.Unverified" xml:space="preserve"><value>not verified</value></data>
+  <data name="Admin.Events.AddedByOwner" xml:space="preserve"><value>added by you</value></data>
+  <data name="Admin.Events.Joined" xml:space="preserve"><value>Joined</value></data>
+  <data name="Admin.Events.NoShow" xml:space="preserve"><value>No-show</value></data>
+  <data name="Admin.Events.ClearAttendance" xml:space="preserve"><value>Clear</value></data>
+  <data name="Admin.Events.ReliabilityLabel" xml:space="preserve"><value>Reliability:</value></data>
+  <data name="Admin.Events.ReliabilityValue" xml:space="preserve"><value>Joined {0} of {1}</value></data>
+  <data name="Admin.Events.Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Admin.Events.Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Admin.Events.Heatmap" xml:space="preserve"><value>Who can play, by UTC hour</value></data>
+  <data name="Admin.Events.HeatmapHelp" xml:space="preserve"><value>Each bar counts the members who ticked that hour.</value></data>
+  <data name="Admin.Events.TierGrid" xml:space="preserve"><value>Troops by tier</value></data>
+  <data name="Admin.Events.Done.saved" xml:space="preserve"><value>Event settings saved.</value></data>
+  <data name="Admin.Events.Done.created" xml:space="preserve"><value>Event created. Share its link.</value></data>
+  <data name="Admin.Events.Done.added" xml:space="preserve"><value>Player added.</value></data>
+  <data name="Admin.Events.Done.removed" xml:space="preserve"><value>Entry removed.</value></data>
+  <data name="Admin.Events.Done.updated" xml:space="preserve"><value>Entry saved.</value></data>
+  <data name="Admin.Events.Done.cancelled" xml:space="preserve"><value>Event cancelled.</value></data>
+  <data name="Admin.Events.Done.uncancelled" xml:space="preserve"><value>Event restored.</value></data>
+  <data name="Admin.Events.Done.closed" xml:space="preserve"><value>Sign-ups closed.</value></data>
+  <data name="Admin.Events.Done.reopened" xml:space="preserve"><value>Sign-ups reopened.</value></data>
+  <data name="Admin.Events.Done.note" xml:space="preserve"><value>Note saved.</value></data>
+  <data name="Admin.Events.Done.attendance" xml:space="preserve"><value>Attendance saved.</value></data>
+  <data name="Admin.Events.Done.lineup-suggested" xml:space="preserve"><value>A lineup was suggested from the sign-ups.</value></data>
+  <data name="Admin.Events.Done.lineup-moved" xml:space="preserve"><value>Player moved.</value></data>
+  <data name="Admin.Events.Done.lineup-published" xml:space="preserve"><value>Lineup published.</value></data>
+  <data name="Admin.Events.Done.lineup-unpublished" xml:space="preserve"><value>Lineup hidden.</value></data>
+  <data name="Admin.Events.Error.missing" xml:space="preserve"><value>That entry no longer exists.</value></data>
+  <data name="Admin.Events.Error.type" xml:space="preserve"><value>Choose an event type.</value></data>
+  <data name="Admin.Events.Error.start" xml:space="preserve"><value>Type the start as a date and time.</value></data>
+  <data name="Admin.Events.Error.duplicate" xml:space="preserve"><value>That type already has an event at that time.</value></data>
+  <data name="Admin.Events.Error.invalid-id" xml:space="preserve"><value>A governor ID is 5 to 12 digits.</value></data>
+  <data name="Admin.Events.Error.not-found" xml:space="preserve"><value>No player has this governor ID.</value></data>
+  <data name="Admin.Events.Error.already" xml:space="preserve"><value>This player is already signed up.</value></data>
+  <data name="Admin.Events.Error.invalid-answer" xml:space="preserve"><value>One of the answers is out of range.</value></data>
+  <data name="Admin.Events.Error.note" xml:space="preserve"><value>The note can be at most 500 characters.</value></data>
+  <data name="Admin.Events.Error.lineup-no-teams" xml:space="preserve"><value>This event type has no teams.</value></data>
+  <data name="Admin.Events.Error.lineup-move" xml:space="preserve"><value>That place does not exist in the lineup.</value></data>
+  <data name="Admin.Events.Error.WhoMay" xml:space="preserve"><value>Choose who may sign up.</value></data>
+  <data name="Admin.Events.Error.Tags" xml:space="preserve"><value>Up to 20 tags of up to 16 characters each.</value></data>
+  <data name="Admin.Events.Error.Ahead" xml:space="preserve"><value>Create ahead between 1 and 1440 hours.</value></data>
+  <data name="Admin.Events.Error.Reminder" xml:space="preserve"><value>The reminder is between 1 and 1440 minutes.</value></data>
+  <data name="Admin.Events.Error.Days" xml:space="preserve"><value>The calendar shows between 1 and 60 days.</value></data>
+  <data name="Admin.Events.Error.Reset" xml:space="preserve"><value>Type the daily reset as HH:mm.</value></data>
+  <data name="Admin.Events.Error.Intro" xml:space="preserve"><value>The text can be at most 500 characters.</value></data>
+  <data name="Admin.Events.Error.Reliability" xml:space="preserve"><value>Reliability needs between 1 and 100 events.</value></data>
+  <data name="Admin.EventTypes.Title" xml:space="preserve"><value>Event types</value></data>
+  <data name="Admin.EventTypes.Help" xml:space="preserve"><value>Each type sets names per language, teams and rows, the sign-up deadline and the questions members answer. An optional repeat rule creates events by itself.</value></data>
+  <data name="Admin.EventTypes.Back" xml:space="preserve"><value>Back to event types</value></data>
+  <data name="Admin.EventTypes.Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Admin.EventTypes.NameIn" xml:space="preserve"><value>Name ({0})</value></data>
+  <data name="Admin.EventTypes.DescriptionIn" xml:space="preserve"><value>Description for members ({0}, optional)</value></data>
+  <data name="Admin.EventTypes.Shape" xml:space="preserve"><value>Teams</value></data>
+  <data name="Admin.EventTypes.ShapeList" xml:space="preserve"><value>One list</value></data>
+  <data name="Admin.EventTypes.ShapeTeams" xml:space="preserve"><value>{0} teams × {1} rows × {2}</value></data>
+  <data name="Admin.EventTypes.Repeat" xml:space="preserve"><value>Repeats</value></data>
+  <data name="Admin.EventTypes.RepeatEvery" xml:space="preserve"><value>Every {0} days at {1} UTC</value></data>
+  <data name="Admin.EventTypes.Actions" xml:space="preserve"><value>Actions</value></data>
+  <data name="Admin.EventTypes.Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Admin.EventTypes.Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Admin.EventTypes.Add" xml:space="preserve"><value>Add an event type</value></data>
+  <data name="Admin.EventTypes.Disabled" xml:space="preserve"><value>switched off</value></data>
+  <data name="Admin.EventTypes.Slug" xml:space="preserve"><value>Link name</value></data>
+  <data name="Admin.EventTypes.SlugHelp" xml:space="preserve"><value>Used in the "next event" link: lowercase letters, digits and dashes.</value></data>
+  <data name="Admin.EventTypes.Sort" xml:space="preserve"><value>Order</value></data>
+  <data name="Admin.EventTypes.Enabled" xml:space="preserve"><value>On (members can sign up, repeat rule runs)</value></data>
+  <data name="Admin.EventTypes.TimesTitle" xml:space="preserve"><value>Times and places</value></data>
+  <data name="Admin.EventTypes.Deadline" xml:space="preserve"><value>Sign-ups close this many minutes before the start</value></data>
+  <data name="Admin.EventTypes.Duration" xml:space="preserve"><value>Length in minutes</value></data>
+  <data name="Admin.EventTypes.Cap" xml:space="preserve"><value>Most sign-ups</value></data>
+  <data name="Admin.EventTypes.CapHelp" xml:space="preserve"><value>0 means no limit.</value></data>
+  <data name="Admin.EventTypes.RepeatEveryDays" xml:space="preserve"><value>Repeat every … days</value></data>
+  <data name="Admin.EventTypes.RepeatFirst" xml:space="preserve"><value>First start (UTC)</value></data>
+  <data name="Admin.EventTypes.RepeatHelp" xml:space="preserve"><value>Leave both empty for one-off events you create by hand.</value></data>
+  <data name="Admin.EventTypes.TeamsTitle" xml:space="preserve"><value>Teams and rows</value></data>
+  <data name="Admin.EventTypes.HasTeams" xml:space="preserve"><value>This event has teams (lineups with captains and rows)</value></data>
+  <data name="Admin.EventTypes.Teams" xml:space="preserve"><value>Teams</value></data>
+  <data name="Admin.EventTypes.Rows" xml:space="preserve"><value>Rows per team</value></data>
+  <data name="Admin.EventTypes.RowSize" xml:space="preserve"><value>Players per row</value></data>
+  <data name="Admin.EventTypes.TeamsHelp" xml:space="preserve"><value>Each team gets one captain plus its rows.</value></data>
+  <data name="Admin.EventTypes.QuestionsTitle" xml:space="preserve"><value>Questions</value></data>
+  <data name="Admin.EventTypes.AskAvailability" xml:space="preserve"><value>Hours they can play (UTC)</value></data>
+  <data name="Admin.EventTypes.AskTroopType" xml:space="preserve"><value>Troop type</value></data>
+  <data name="Admin.EventTypes.AskTroopTier" xml:space="preserve"><value>Troop tier</value></data>
+  <data name="Admin.EventTypes.AskTruegold" xml:space="preserve"><value>Truegold level</value></data>
+  <data name="Admin.EventTypes.AskNote" xml:space="preserve"><value>A note</value></data>
+  <data name="Admin.EventTypes.TierMax" xml:space="preserve"><value>Highest troop tier</value></data>
+  <data name="Admin.EventTypes.TruegoldMax" xml:space="preserve"><value>Highest Truegold level</value></data>
+  <data name="Admin.EventTypes.Done.saved" xml:space="preserve"><value>Event type saved.</value></data>
+  <data name="Admin.EventTypes.Done.added" xml:space="preserve"><value>Event type added.</value></data>
+  <data name="Admin.EventTypes.Done.removed" xml:space="preserve"><value>Event type removed.</value></data>
+  <data name="Admin.EventTypes.Error.in-use" xml:space="preserve"><value>This type has events. Switch it off instead.</value></data>
+  <data name="Admin.EventTypes.Error.missing" xml:space="preserve"><value>That event type no longer exists.</value></data>
+  <data name="Admin.EventTypes.Error.Slug" xml:space="preserve"><value>The link name uses lowercase letters, digits and dashes (up to 40).</value></data>
+  <data name="Admin.EventTypes.Error.SlugTaken" xml:space="preserve"><value>Another type already uses this link name.</value></data>
+  <data name="Admin.EventTypes.Error.Name" xml:space="preserve"><value>Give the type a name in at least one language.</value></data>
+  <data name="Admin.EventTypes.Error.NameLength" xml:space="preserve"><value>A name can be at most 60 characters.</value></data>
+  <data name="Admin.EventTypes.Error.Description" xml:space="preserve"><value>A description can be at most 500 characters.</value></data>
+  <data name="Admin.EventTypes.Error.Sort" xml:space="preserve"><value>The order is between 0 and 10000.</value></data>
+  <data name="Admin.EventTypes.Error.Teams" xml:space="preserve"><value>Teams 1–20, rows 1–20, players per row 1–100.</value></data>
+  <data name="Admin.EventTypes.Error.Cap" xml:space="preserve"><value>Most sign-ups is between 0 and 5000.</value></data>
+  <data name="Admin.EventTypes.Error.Deadline" xml:space="preserve"><value>The deadline is between 0 and 20160 minutes.</value></data>
+  <data name="Admin.EventTypes.Error.Duration" xml:space="preserve"><value>The length is between 1 and 20160 minutes.</value></data>
+  <data name="Admin.EventTypes.Error.TierMax" xml:space="preserve"><value>The highest tier is between 1 and 30.</value></data>
+  <data name="Admin.EventTypes.Error.TruegoldMax" xml:space="preserve"><value>The highest Truegold level is between 1 and 30.</value></data>
+  <data name="Admin.EventTypes.Error.Repeat" xml:space="preserve"><value>A repeat rule needs every 1–90 days and a first start.</value></data>
+  <data name="Lineup.Title" xml:space="preserve"><value>Lineup</value></data>
+  <data name="Lineup.OwnerHelp" xml:space="preserve"><value>Suggest a lineup from the sign-ups (captains and rows by power), move players where you want them, then publish it.</value></data>
+  <data name="Lineup.Suggest" xml:space="preserve"><value>Suggest a lineup</value></data>
+  <data name="Lineup.Publish" xml:space="preserve"><value>Publish the lineup</value></data>
+  <data name="Lineup.Unpublish" xml:space="preserve"><value>Hide the lineup</value></data>
+  <data name="Lineup.OpenPublic" xml:space="preserve"><value>Open the lineup page</value></data>
+  <data name="Lineup.Empty" xml:space="preserve"><value>No lineup yet. Suggest one from the sign-ups.</value></data>
+  <data name="Lineup.Team" xml:space="preserve"><value>Team {0}</value></data>
+  <data name="Lineup.Captain" xml:space="preserve"><value>Captain</value></data>
+  <data name="Lineup.Row" xml:space="preserve"><value>Row {0}</value></data>
+  <data name="Lineup.Bench" xml:space="preserve"><value>Bench</value></data>
+  <data name="Lineup.Unplaced" xml:space="preserve"><value>Signed up after the lineup was made</value></data>
+  <data name="Lineup.PlaceCaptain" xml:space="preserve"><value>Team {0}, captain</value></data>
+  <data name="Lineup.PlaceRow" xml:space="preserve"><value>Team {0}, row {1}</value></data>
+  <data name="Lineup.MoveTo" xml:space="preserve"><value>Move to</value></data>
+  <data name="Lineup.Move" xml:space="preserve"><value>Move</value></data>
+  <data name="Lineup.PageTitle" xml:space="preserve"><value>{0} lineup</value></data>
+  <data name="Lineup.Preview" xml:space="preserve"><value>The lineup for {0}: teams, captains and rows.</value></data>
+  <data name="Lineup.HowMade" xml:space="preserve"><value>The strongest players lead the teams; the others are spread over the teams and rows by power so the teams stay even. The organizer may have moved some players.</value></data>
+  <data name="Lineup.BackToSignup" xml:space="preserve"><value>Back to the sign-up page</value></data>
+  <data name="Lineup.Share" xml:space="preserve"><value>Share the lineup</value></data>
+  <data name="Lineup.QrAlt" xml:space="preserve"><value>QR code of the lineup link for {0}</value></data>
+  <data name="Lineup.Reason.captain" xml:space="preserve"><value>Captain: among the strongest</value></data>
+  <data name="Lineup.Reason.power" xml:space="preserve"><value>Placed by power</value></data>
+  <data name="Lineup.Reason.bench" xml:space="preserve"><value>Bench: the teams are full</value></data>
+  <data name="Lineup.Reason.owner" xml:space="preserve"><value>Placed by the organizer</value></data>
+  <data name="Admin.Tab.History" xml:space="preserve"><value>History</value></data>
+  <data name="Admin.History.Title" xml:space="preserve"><value>History</value></data>
+  <data name="Admin.History.Heading" xml:space="preserve"><value>Stored history</value></data>
+  <data name="Admin.History.Help" xml:space="preserve"><value>Every player, alliance and kingdom the site stores is recorded once per day. The daily job also keeps the home alliance, watched entries and members who left them up to date, within the background call budget.</value></data>
+  <data name="Admin.History.Players" xml:space="preserve"><value>Player days</value></data>
+  <data name="Admin.History.Alliances" xml:space="preserve"><value>Alliance days</value></data>
+  <data name="Admin.History.Kingdoms" xml:space="preserve"><value>Kingdom days</value></data>
+  <data name="Admin.History.Rosters" xml:space="preserve"><value>Complete rosters</value></data>
+  <data name="Admin.History.Span" xml:space="preserve"><value>Oldest – newest day</value></data>
+  <data name="Admin.History.LastJob" xml:space="preserve"><value>Daily job last finished</value></data>
+  <data name="Admin.History.Settings" xml:space="preserve"><value>History settings</value></data>
+  <data name="Admin.History.Set.JobEnabled" xml:space="preserve"><value>Run the daily snapshot job</value></data>
+  <data name="Admin.History.Set.Hour" xml:space="preserve"><value>Daily snapshot from (UTC hour)</value></data>
+  <data name="Admin.History.Set.HourHelp" xml:space="preserve"><value>MightPulse refreshes its boards at about 01:00 UTC.</value></data>
+  <data name="Admin.History.Set.Departed" xml:space="preserve"><value>Keep following members who left (days)</value></data>
+  <data name="Admin.History.Set.Retention" xml:space="preserve"><value>Keep history (days)</value></data>
+  <data name="Admin.History.Set.RetentionHelp" xml:space="preserve"><value>0 keeps history forever.</value></data>
+  <data name="Admin.History.Set.Inactive" xml:space="preserve"><value>Possibly inactive after (days without power change)</value></data>
+  <data name="Admin.History.Set.Tolerance" xml:space="preserve"><value>Baseline tolerance (days)</value></data>
+  <data name="Admin.History.Set.ToleranceHelp" xml:space="preserve"><value>How much older than the window the comparison day may be; beyond that a change shows as not available.</value></data>
+  <data name="Admin.Usage.Source.snapshot" xml:space="preserve"><value>Daily history snapshot</value></data>
 </root>

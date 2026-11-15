@@ -445,6 +445,12 @@ h1, h2, h3 {
   max-inline-size: 70ch;
 }
 
+/* A control inside a notice (the stalled Pending notice's Reload): after the text, end-aligned. */
+.notice-action {
+  flex: none;
+  margin-inline-start: auto;
+}
+
 .notice--info { --notice-tone: var(--ks-state-info); background: var(--ks-tint-indigo); }
 .notice--wait { --notice-tone: var(--ks-state-milestone); }
 .notice--warn { --notice-tone: var(--ks-state-stale); background: var(--ks-tint-weld); border-color: #D9C78E; }
@@ -633,6 +639,13 @@ a.chip:hover .chip-text {
   font-size: var(--ks-text-sm);
 }
 
+/* Ways forward on the error page: home, and back to the page that failed. */
+.error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 /* Bidi isolation for user-supplied names. */
 .game-name {
   unicode-bidi: isolate;
@@ -673,6 +686,11 @@ a.chip:hover .chip-text {
   --bs-btn-disabled-border-color: var(--ks-hairline);
   --bs-btn-disabled-bg: transparent;
   --bs-btn-disabled-opacity: 1;
+}
+
+/* Why a refresh isn't possible right now: plain readable text, not a disabled control. */
+.data-status-limit {
+  color: var(--ks-ink);
 }
 
 .data-status-result {
@@ -2970,6 +2988,10 @@ a.home-vs-side:hover .home-vs-name {
 .legal p, .legal-list { line-height: 1.55; }
 .legal-list { padding-inline-start: 1.25rem; }
 .legal .section-head { margin-block-start: 24px; }
+.removal-form { display: grid; gap: 16px; margin-block: 16px; }
+.removal-form .btn { justify-self: start; }
+.admin-row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-row-actions form { margin: 0; }
 
 .footer-links a { display: inline-flex; align-items: center; min-block-size: 32px; }
 .acct-plan { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0; }
@@ -3411,4 +3433,179 @@ main[aria-busy="true"] .stat-strip::before {
   main[aria-busy="true"] .stat-strip::before {
     animation: none;
   }
+}
+
+/* ------------------------------------------------------------- gift codes -- */
+/* One card per code; the whole code is the copy button (a 44px+ target on phones). */
+.giftcode-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 12px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.giftcode {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--ks-hairline);
+  border-radius: var(--ks-radius);
+  background: var(--ks-card);
+}
+
+.giftcode-copy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-block-size: 52px;
+  padding: 8px 12px;
+  border: 1.5px dashed var(--ks-stitch);
+  border-radius: var(--ks-radius-sm);
+  background: #fff;
+  color: var(--ks-ink);
+  text-align: start;
+  cursor: pointer;
+}
+
+.giftcode-copy:hover,
+.giftcode-copy:focus-visible {
+  border-style: solid;
+  border-color: var(--ks-ink);
+}
+
+.giftcode-code {
+  color: inherit;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: var(--ks-text-xl);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+}
+
+.giftcode-copy-hint {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  color: var(--ks-mute);
+  font-size: var(--ks-text-sm);
+}
+
+.giftcode-copy svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.giftcode-copy .copy-done,
+.giftcode-copy[data-copied] .copy-icon {
+  display: none;
+}
+
+.giftcode-copy[data-copied] .copy-done {
+  display: inline;
+}
+
+.giftcode-copy[data-copied] .giftcode-copy-hint {
+  color: var(--ks-sage-ink);
+}
+
+.giftcode-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0;
+}
+
+.giftcode-expiry {
+  display: inline-flex;
+  gap: 6px;
+  align-items: baseline;
+}
+
+.giftcode-redeem {
+  margin-block-start: 8px;
+}
+
+/* Admin: review queue and source tables wrap their action buttons. */
+.giftcode-admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.giftcode-admin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: 12px;
+}
+
+/* A code the viewer's ID already claimed: quieter, with the claim chip doing the talking. */
+.giftcode--claimed .giftcode-copy {
+  border-style: solid;
+  border-color: var(--ks-hairline);
+  opacity: 0.75;
+}
+
+.giftcode-auto {
+  margin-block: 8px 16px;
+}
+
+/* ---------------------------------------------------------------- event sign-ups and the game calendar */
+.game-calendar { margin-block: 16px; }
+.game-calendar .event-list { margin-block: 8px; }
+.game-calendar .event-item { padding-inline: 0; }
+.calendar-reset { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 0; }
+.calendar-countdown { font-variant-numeric: tabular-nums; font-weight: 600; }
+.home-block--calendar .game-calendar { margin-block: 0; }
+
+.signup-next-list { display: grid; gap: 8px; padding: 0; list-style: none; }
+.signup-note { padding: 12px 16px; border-inline-start: 3px solid var(--ks-action); background: var(--ks-card); }
+.signup-mine { margin-block: 16px; }
+.signup-withdraw { margin-block: 8px 24px; }
+.signup-share { margin-block: 24px; }
+.signup-qr { display: block; inline-size: 180px; block-size: 180px; padding: 8px; background: #fff; border: 1px solid var(--ks-hairline); border-radius: var(--ks-radius-sm); }
+
+.signup-hours { margin: 0; padding: 0; border: 0; }
+.hour-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.hour-chip { position: relative; display: block; }
+.hour-chip input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.hour-chip span {
+  display: block;
+  padding-block: 10px;
+  text-align: center;
+  border: 1px solid var(--ks-hairline);
+  border-radius: var(--ks-radius-sm);
+  background: var(--ks-card);
+  font-variant-numeric: tabular-nums;
+}
+.hour-chip input:checked + span { background: var(--ks-action); border-color: var(--ks-action); color: #fff; font-weight: 600; }
+.hour-chip input:focus-visible + span { outline: 2px solid var(--ks-focus); outline-offset: 2px; }
+
+.attendance-form { display: flex; flex-wrap: wrap; gap: 4px; }
+.admin-inline-form .id-form-row { max-inline-size: 28rem; }
+
+@media (min-width: 768px) {
+  .hour-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+}
+
+/* ---------------------------------------------------------------- lineups */
+.lineup-teams { display: grid; gap: 16px; margin-block: 16px; }
+.lineup-team .panel-title { display: flex; justify-content: space-between; gap: 8px; }
+.lineup-list { display: grid; gap: 6px; margin: 0 0 12px; padding: 0; list-style: none; }
+.lineup-member { display: grid; gap: 2px 12px; padding-block: 6px; border-block-end: 1px solid var(--ks-hairline); }
+.lineup-member:last-child { border-block-end: 0; }
+.lineup-name { font-weight: 600; }
+.lineup-move { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.lineup-move .form-select { inline-size: auto; max-inline-size: 14rem; }
+
+@media (min-width: 768px) {
+  .lineup-teams { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

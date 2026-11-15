@@ -22,9 +22,14 @@ public sealed record KindCount(string Kind, int Count);
 
 /// <summary>
 /// The stored copies of MightPulse data: the source of truth the pages are served from. Every saved copy also feeds the
-/// name-search index (when one is registered).
+/// name-search index and the daily history (when they are registered). A copy of a player on the removal list (when one is registered) is not saved.
 /// </summary>
-public sealed class StoredResourceStore(IMySqlDb db, Search.SearchIndex? searchIndex = null)
+public sealed class StoredResourceStore(
+    IMySqlDb db,
+    Search.SearchIndex? searchIndex = null,
+    Privacy.PlayerRemovals? removals = null,
+    History.SnapshotRecorder? snapshots = null
+)
 {
     private const string Columns =
         "resource_key AS ResourceKey, payload AS Payload, status AS Status, fetched_utc AS FetchedUtc, "
@@ -73,9 +78,27 @@ public sealed class StoredResourceStore(IMySqlDb db, Search.SearchIndex? searchI
 
     public async Task SaveAsync(StoredCopy copy, CancellationToken ct = default)
     {
+        if (removals is not null && await IsRemovedPlayerAsync(copy.Key, removals, ct))
+            return;
         await SaveRowAsync(copy, ct);
         if (searchIndex is not null)
             await searchIndex.IndexAsync(copy, ct);
+        if (snapshots is not null)
+            await snapshots.RecordAsync(copy, ct);
+    }
+
+    /// <summary>True for a single-player key (<c>player:governor:{id}</c> or <c>player:uid:{id}</c>) whose player is on the list.</summary>
+    private static Task<bool> IsRemovedPlayerAsync(string key, Privacy.PlayerRemovals removals, CancellationToken ct)
+    {
+        var parts = key.Split(':', 3);
+        if (parts.Length != 3 || parts[0] != "player")
+            return Task.FromResult(false);
+        return parts[1] switch
+        {
+            "governor" => removals.IsRemovedAsync(parts[2], null, ct),
+            "uid" => removals.IsRemovedAsync(null, parts[2], ct),
+            _ => Task.FromResult(false),
+        };
     }
 
     private Task SaveRowAsync(StoredCopy copy, CancellationToken ct) =>

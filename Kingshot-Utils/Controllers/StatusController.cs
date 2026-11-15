@@ -22,7 +22,7 @@ public sealed class StatusController : Controller
         {
             StatusCodes.Status404NotFound => View("NotFound"),
             StatusCodes.Status429TooManyRequests => View("TooManyRequests"),
-            _ => View("~/Views/Shared/Error.cshtml", new Models.ErrorViewModel { RequestId = Kingshot_Utils.Diagnostics.TraceRef.Current(HttpContext) }),
+            _ => View("~/Views/Shared/Error.cshtml", Models.ErrorViewModel.For(HttpContext)),
         };
     }
 }

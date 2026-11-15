@@ -13,11 +13,20 @@ public static class AdminAuth
     /// <summary>Authorization policy: an owner, by the site account's <c>owner</c> role or by the break-glass Admin cookie.</summary>
     public const string OwnerPolicy = "Owner";
 
+    /// <summary>
+    /// Authorization policy for managing events, sign-ups and lineups. The owner only for now; this is the one place an
+    /// Officer role is added later (pipeline rule 2).
+    /// </summary>
+    public const string EventManagerPolicy = "EventManager";
+
     /// <summary>Name of the break-glass cookie (read by the pipeline to decide whether to authenticate it).</summary>
     public const string CookieName = ".KingshotUtils.Admin";
 
     public const string LoginPath = "/admin/login";
     public const string ClaimPath = "/admin/claim";
+
+    public static AuthorizationPolicy BuildEventManagerPolicy() =>
+        new AuthorizationPolicyBuilder(AuthSchemes.User, Scheme).RequireAuthenticatedUser().RequireRole(Roles.Owner).Build();
 
     public static AuthorizationPolicy BuildOwnerPolicy() =>
         new AuthorizationPolicyBuilder(AuthSchemes.User, Scheme).RequireAuthenticatedUser().RequireRole(Roles.Owner).Build();

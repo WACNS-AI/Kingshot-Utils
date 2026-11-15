@@ -1,0 +1,150 @@
+using System.Globalization;
+using Kingshot_Utils.DomainEvents;
+using Kingshot_Utils.Features.Input;
+using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.Settings;
+
+namespace Kingshot_Utils.GiftCodes.Redeem;
+
+/// <summary>A published code is queued for every registered player.</summary>
+public sealed class QueueOnGiftCodePublished(GiftRedeemService queue) : IDomainEventHandler<GiftCodePublished>
+{
+    public Task HandleAsync(GiftCodePublished e, CancellationToken ct) => queue.EnqueueCodeAsync(e.CodeId, ct);
+}
+
+/// <summary>
+/// Works through the redeem queue on the node holding the job lock, paced to the owner's per-minute limit. Stops the
+/// batch at a "slow down" or captcha answer (the service has paused runs). Isolated: a failure is logged and the next
+/// wake-up carries on; no page waits on it.
+/// </summary>
+public sealed class GiftCodeRedeemJob(
+    GiftRedeemService queue,
+    ISiteSettingsService settings,
+    TimeProvider time,
+    ILogger<GiftCodeRedeemJob>? logger = null,
+    Jobs.IJobLeadership? leadership = null
+) : BackgroundService
+{
+    public static readonly TimeSpan Tick = TimeSpan.FromSeconds(15);
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        while (!stoppingToken.IsCancellationRequested)
+        {
+            try
+            {
+                await Task.Delay(Tick, time, stoppingToken).ConfigureAwait(false);
+                await RunBatchAsync(stoppingToken).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+            {
+                break;
+            }
+            catch (Exception ex)
+            {
+                logger?.LogWarning(ex, "The gift-code redeem run failed");
+            }
+        }
+    }
+
+    /// <summary>One batch (at most a minute's worth of calls). Returns how many rows were handled.</summary>
+    internal async Task<int> RunBatchAsync(CancellationToken ct)
+    {
+        if (leadership is not null && !await leadership.IsLeaderAsync(ct).ConfigureAwait(false))
+            return 0;
+        var s = await settings.GetAsync(ct).ConfigureAwait(false);
+        if (!s.GiftRedeemEnabled || (await queue.StateAsync(ct).ConfigureAwait(false)).IsPaused(time.GetUtcNow().UtcDateTime))
+            return 0;
+
+        var handled = 0;
+        foreach (var due in await queue.DueAsync(Math.Clamp(s.GiftRedeemPerMinute, 1, 60), ct).ConfigureAwait(false))
+        {
+            var outcome = await queue.ProcessAsync(due, ct).ConfigureAwait(false);
+            handled++;
+            if (outcome is RedeemOutcome.RateLimited or RedeemOutcome.NeedsManual)
+                break;
+        }
+
+        return handled;
+    }
+}
+
+/// <summary>Registers new members of the owner's chosen alliances every <see cref="SiteSettings.GiftRedeemSyncHours"/>.</summary>
+public sealed class GiftCodeRosterSync(
+    GiftCodePlayers players,
+    GiftRedeemService queue,
+    ISiteSettingsService settings,
+    TimeProvider time,
+    ILogger<GiftCodeRosterSync>? logger = null,
+    Jobs.IJobLeadership? leadership = null
+) : BackgroundService
+{
+    public static readonly TimeSpan Tick = TimeSpan.FromMinutes(5);
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        while (!stoppingToken.IsCancellationRequested)
+        {
+            try
+            {
+                await Task.Delay(Tick, time, stoppingToken).ConfigureAwait(false);
+                if (leadership is not null && !await leadership.IsLeaderAsync(stoppingToken).ConfigureAwait(false))
+                    continue;
+                await SyncIfDueAsync(stoppingToken).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+            {
+                break;
+            }
+            catch (Exception ex)
+            {
+                logger?.LogWarning(ex, "The gift-code roster sync failed");
+            }
+        }
+    }
+
+    /// <summary>Syncs when the last sync is older than the owner's interval. True when it ran.</summary>
+    internal async Task<bool> SyncIfDueAsync(CancellationToken ct)
+    {
+        var s = await settings.GetAsync(ct).ConfigureAwait(false);
+        if (s.GiftRedeemSyncAlliances.Count == 0)
+            return false;
+        var last = (await queue.StateAsync(ct).ConfigureAwait(false)).LastSyncUtc;
+        if (last is { } l && time.GetUtcNow().UtcDateTime - l < TimeSpan.FromHours(Math.Clamp(s.GiftRedeemSyncHours, 1, 720)))
+            return false;
+        await SyncNowAsync(s, CallPriority.Background, ct).ConfigureAwait(false);
+        return true;
+    }
+
+    /// <summary>Registers the members of every chosen alliance now. Returns the total of new IDs.</summary>
+    public async Task<int> SyncNowAsync(SiteSettings s, CallPriority priority, CancellationToken ct)
+    {
+        var added = 0;
+        foreach (var entry in s.GiftRedeemSyncAlliances)
+        {
+            if (!TryParseAlliance(entry, out var kid, out var tag))
+                continue;
+            var result = await players.RegisterRosterAsync(kid, tag, GiftCodePlayers.SourceSync, priority, ct).ConfigureAwait(false);
+            added += result.Added;
+            if (result.Status != MightPulseStatus.Ok)
+                logger?.LogInformation("Roster sync of {Alliance} got {Status}", entry, result.Status);
+        }
+
+        await queue.MarkSyncedAsync(ct).ConfigureAwait(false);
+        return added;
+    }
+
+    /// <summary>"1241/NAM" → (1241, "NAM").</summary>
+    public static bool TryParseAlliance(string? entry, out int kid, out string tag)
+    {
+        kid = 0;
+        tag = "";
+        var slash = entry?.IndexOf('/') ?? -1;
+        if (slash <= 0 || !IdParsing.TryParseKingdomId(entry![..slash], out kid))
+            return false;
+        tag = entry[(slash + 1)..].Trim();
+        return tag.Length is > 0 and <= IdParsing.AllianceTagMaxLength;
+    }
+
+    public static string Format(int kid, string tag) => kid.ToString(CultureInfo.InvariantCulture) + "/" + tag;
+}

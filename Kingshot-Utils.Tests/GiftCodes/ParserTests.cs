@@ -1,0 +1,74 @@
+using Kingshot_Utils.GiftCodes.Sources;
+using Kingshot_Utils.Tests.Infrastructure;
+
+namespace Kingshot_Utils.Tests.GiftCodes;
+
+public class ParserTests
+{
+    private static readonly DateTimeOffset Now = new(2026, 11, 15, 10, 0, 0, TimeSpan.Zero);
+
+    [Fact]
+    public void KingshotNet_reads_active_codes_and_expiry()
+    {
+        var found = new KingshotNetParser().Parse(RoutingHttpHandler.Fixture("giftcodes_kingshotnet.html"), new(null, null), Now);
+
+        Assert.Equal(["VIP777", "FORTHEKINGDOM"], found.Select(f => f.Code));
+        Assert.Equal(new DateTime(2026, 12, 31, 23, 59, 59, DateTimeKind.Utc), found[0].ExpiresUtc);
+        Assert.Equal(DateTimeKind.Utc, found[0].ExpiresUtc!.Value.Kind);
+        Assert.Null(found[1].ExpiresUtc);
+    }
+
+    [Fact]
+    public void PocketGamer_reads_active_section()
+    {
+        var found = new SectionListParser().Parse(
+            RoutingHttpHandler.Fixture("giftcodes_pocketgamer.html"),
+            new("Active Kingshot codes", "Expired codes"),
+            Now
+        );
+
+        Assert.Equal(["FORTHEKINGDOM", "OFFICIALSTORE1023", "KS1025", "Hangul2026", "EIDALADHA0527", "VIP888"], found.Select(f => f.Code));
+        Assert.Equal(new DateTime(2026, 12, 31, 23, 59, 59, DateTimeKind.Utc), found[^1].ExpiresUtc);
+        Assert.DoesNotContain(found, f => f.Code == "MIDAUTUMN26");
+    }
+
+    [Fact]
+    public void Beebom_reads_active_section()
+    {
+        var found = new SectionListParser().Parse(
+            RoutingHttpHandler.Fixture("giftcodes_beebom.html"),
+            new("All New Kingshot Codes", "Expired Kingshot Codes"),
+            Now
+        );
+
+        Assert.Equal(["AKeYD8gK8", "EXPLORETHEWORLD", "Kingshot888", "VIP777"], found.Select(f => f.Code));
+        Assert.All(found, f => Assert.Null(f.ExpiresUtc));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("A heading the page does not have")]
+    public void Section_parser_without_start_marker_finds_nothing(string? start)
+    {
+        Assert.Empty(new SectionListParser().Parse(RoutingHttpHandler.Fixture("giftcodes_beebom.html"), new(start, null), Now));
+    }
+
+    [Fact]
+    public void KingshotNet_page_without_the_section_finds_nothing() =>
+        Assert.Empty(new KingshotNetParser().Parse("<html><body><h1>Maintenance</h1></body></html>", new(null, null), Now));
+
+    [Theory]
+    [InlineData("December 31, 2026")]
+    [InlineData("31st December 2026")]
+    [InlineData("Dec 31 2026")]
+    [InlineData("12/31/2026")]
+    public void Written_dates_end_that_day(string text) =>
+        Assert.Equal(new DateTime(2026, 12, 31, 23, 59, 59, DateTimeKind.Utc), CodeText.EndOfDay(text));
+
+    [Fact]
+    public void Html_text_drops_scripts_and_decodes_entities()
+    {
+        var lines = HtmlText.Lines("<p>A&amp;B</p><script>var x='<p>no</p>';</script><div>C&nbsp;D</div>");
+        Assert.Equal(["A&B", "C D"], lines);
+    }
+}

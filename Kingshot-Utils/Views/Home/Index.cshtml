@@ -5,6 +5,7 @@
 @using Kingshot_Utils.Features.Kvk
 @using Kingshot_Utils.MightPulse
 @model HomeVm
+@inject Kingshot_Utils.Accounts.CurrentVisitor Visitor
 @{
     ViewData["Title"] = L["Nav.Home"].Value;
 }
@@ -25,8 +26,17 @@
     <h1 class="page-title">@L["Home.SearchTitle"]</h1>
     <div class="notice notice--info home-setup" data-state="not-configured">
         <span class="notice-swatch" aria-hidden="true"></span>
-        <p class="notice-text">@L["Home.NotConfigured"] <a href="/admin">@L["Home.SetUpLink"]</a></p>
+        @if (Visitor.IsOwner)
+        {
+            <p class="notice-text">@L["Home.NotConfigured"] <a href="/admin">@L["Home.SetUpLink"]</a></p>
+        }
+        else
+        {
+            <p class="notice-text">@L["Home.NotConfiguredVisitor"]</p>
+        }
     </div>
+
+    @await Component.InvokeAsync("GameCalendar")
 
     <div class="home-search">
         <section class="panel" aria-labelledby="find-player">
@@ -261,6 +271,11 @@
             </div>
         </section>
     }
+
+    @* ----------------------------------------------------------- calendar *@
+    <div class="home-block home-block--calendar" data-section="calendar">
+        @await Component.InvokeAsync("GameCalendar")
+    </div>
 
     @* ------------------------------------------------------------- events *@
     <section class="home-block home-block--events" data-section="events" aria-labelledby="home-events">

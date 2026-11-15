@@ -66,8 +66,9 @@
     }
 
     // --- <meta name="retry-after" content="N"> -> reload after N seconds ----------
-    // At most MAX_AUTO_RELOADS automatic reloads per URL (counted in sessionStorage); after that the page keeps
-    // its message and waits for the reader. A page without the meta (data arrived) resets the count for its URL.
+    // At most MAX_AUTO_RELOADS automatic reloads per URL (counted in sessionStorage); after that the Pending notice
+    // swaps its "refreshes by itself" sentence for its data-stalled-text and shows its [data-reload] button, which
+    // clears the count and reloads. A page without the meta (data arrived) resets the count for its URL.
     var MAX_AUTO_RELOADS = 12;
     var reloadKey = "ks-auto-reload:" + window.location.pathname + window.location.search;
     var retry = document.querySelector('meta[name="retry-after"]');
@@ -85,11 +86,34 @@
                 } catch (e) { /* storage blocked */ }
                 window.location.reload();
             }, seconds * 1000);
+        } else if (reloads >= MAX_AUTO_RELOADS) {
+            showStalled(document.querySelector('[data-problem="Pending"]'));
         }
     } else {
         try {
             window.sessionStorage.removeItem(reloadKey);
         } catch (e) { /* storage blocked */ }
+    }
+
+    function showStalled(notice) {
+        if (!notice) {
+            return;
+        }
+        var stalled = notice.getAttribute("data-stalled-text");
+        var text = notice.querySelector(".notice-text");
+        if (stalled && text) {
+            text.textContent = stalled;
+        }
+        var button = notice.querySelector("[data-reload]");
+        if (button) {
+            button.hidden = false;
+            button.addEventListener("click", function () {
+                try {
+                    window.sessionStorage.removeItem(reloadKey);
+                } catch (e) { /* storage blocked */ }
+                window.location.reload();
+            });
+        }
     }
 
     // --- Selects that submit their form on change (language switch) --------------
@@ -282,6 +306,39 @@
             });
         });
     }
+
+    // --- Countdowns: <time data-countdown datetime="..."> -> "HH:MM:SS" until then ---------
+    // Hours run past 24 ("51:03:12") so the text needs no words. A daily-reset countdown
+    // (inside [data-calendar-reset]) rolls over to the next day when it reaches zero.
+    function pad(n) {
+        return (n < 10 ? "0" : "") + n;
+    }
+
+    function countdowns() {
+        var els = document.querySelectorAll("time[data-countdown][datetime]");
+        if (!els.length) {
+            return;
+        }
+        function update() {
+            var now = Date.now();
+            els.forEach(function (el) {
+                var until = new Date(el.getAttribute("datetime")).getTime();
+                if (isNaN(until)) {
+                    return;
+                }
+                if (until <= now && el.closest("[data-calendar-reset]")) {
+                    until += Math.ceil((now - until + 1) / 86400000) * 86400000;
+                    el.setAttribute("datetime", new Date(until).toISOString());
+                }
+                var left = Math.max(0, Math.floor((until - now) / 1000));
+                el.textContent = pad(Math.floor(left / 3600)) + ":" + pad(Math.floor(left / 60) % 60) + ":" + pad(left % 60);
+            });
+        }
+        update();
+        setInterval(update, 1000);
+    }
+
+    countdowns();
 
     // Everything that wires up page content. Runs on the whole document at load and again on content swapped in by a refresh.
     function enhance(root) {

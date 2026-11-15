@@ -46,6 +46,7 @@ builder.Services.AddAuthorization(o =>
     o.AddPolicy(AccessPolicies.Site, site);
     o.FallbackPolicy = site;
     o.AddPolicy(AdminAuth.OwnerPolicy, AdminAuth.BuildOwnerPolicy());
+    o.AddPolicy(AdminAuth.EventManagerPolicy, AdminAuth.BuildEventManagerPolicy());
 });
 
 // "User" (the site cookie) is the default scheme; the owner's Admin cookie stays a separate scheme that the Owner policy names explicitly.
@@ -155,6 +156,7 @@ builder.Services.AddSingleton<ISiteSettingsService, SiteSettingsService>();
 builder.Services.AddSingleton<SafeSiteSettings>();
 builder.Services.AddSingleton<Kingshot_Utils.Audit.AuditLog>();
 builder.Services.AddSingleton<Kingshot_Utils.Diagnostics.ErrorLog>();
+
 // Warnings and errors from every category also go to the database (app_log), through a queue the writer drains.
 builder.Services.AddSingleton<Kingshot_Utils.Diagnostics.DbLogQueue>();
 builder.Services.AddSingleton<ILoggerProvider, Kingshot_Utils.Diagnostics.DbLoggerProvider>();
@@ -166,12 +168,56 @@ builder.Services.AddSingleton<Kingshot_Utils.Traffic.RequestLogWriter>();
 builder.Services.AddSingleton<Kingshot_Utils.Traffic.TrafficStats>();
 builder.Services.AddSingleton<Kingshot_Utils.Access.IpBlockList>();
 builder.Services.AddSingleton<Kingshot_Utils.Search.SearchIndex>();
+builder.Services.AddSingleton<Kingshot_Utils.Privacy.PlayerRemovals>();
+builder.Services.AddSingleton<Kingshot_Utils.History.HistoryStore>();
+builder.Services.AddSingleton<Kingshot_Utils.History.WatchlistStore>();
+builder.Services.AddSingleton<Kingshot_Utils.History.SnapshotJob>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.History.SnapshotJob>());
 builder.Services.AddHostedService<Kingshot_Utils.Search.SearchBackfill>();
+
 // Several nodes may share the database: background jobs run only on the node holding the job lock.
 builder.Services.AddSingleton<Kingshot_Utils.Jobs.IJobLeadership, Kingshot_Utils.Jobs.MySqlJobLeadership>();
 builder.Services.AddSingleton<Kingshot_Utils.Crawler.CrawlerJob>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Crawler.CrawlerJob>());
 builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Traffic.RequestLogWriter>());
+
+// Gift codes: sources read through one fetcher (robots.txt, User-Agent, limits), checked on the owner's schedule.
+builder.Services.AddHttpClient(Kingshot_Utils.GiftCodes.Sources.GiftCodeFetcher.ClientName);
+builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Sources.IGiftCodeParser, Kingshot_Utils.GiftCodes.Sources.KingshotNetParser>();
+builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Sources.IGiftCodeParser, Kingshot_Utils.GiftCodes.Sources.SectionListParser>();
+builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Sources.GiftCodeParsers>();
+builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Sources.GiftCodeFetcher>();
+builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.GiftCodeStore>();
+builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.GiftCodeSourceStore>();
+builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.GiftCodeCheckService>();
+builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.GiftCodeJob>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.GiftCodes.GiftCodeJob>());
+
+// Gift-code auto-redeem: isolated and best-effort; a broken game service only fills the queue's results.
+builder.Services.AddHttpClient(Kingshot_Utils.GiftCodes.Redeem.CenturyGamesRedeemer.ClientName);
+builder.Services.AddHttpClient(Kingshot_Utils.Security.RecaptchaValidator.ClientName);
+builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.IGiftCodeRedeemer, Kingshot_Utils.GiftCodes.Redeem.CenturyGamesRedeemer>();
+builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.IRedeemPacer, Kingshot_Utils.GiftCodes.Redeem.RedeemPacer>();
+builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.GiftRedeemService>();
+builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.GiftCodePlayers>();
+builder.Services.AddSingleton<Kingshot_Utils.Security.RecaptchaValidator>();
+builder.Services.AddScoped<
+    Kingshot_Utils.DomainEvents.IDomainEventHandler<Kingshot_Utils.GiftCodes.GiftCodePublished>,
+    Kingshot_Utils.GiftCodes.Redeem.QueueOnGiftCodePublished
+>();
+builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.GiftCodeRedeemJob>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.GiftCodes.Redeem.GiftCodeRedeemJob>());
+builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.GiftCodeRosterSync>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.GiftCodes.Redeem.GiftCodeRosterSync>());
+
+// Event sign-ups and the game calendar: owner-defined types, events (one-off or from a repeat rule), sign-ups.
+builder.Services.AddSingleton<Kingshot_Utils.Events.EventTypeStore>();
+builder.Services.AddSingleton<Kingshot_Utils.Events.EventStore>();
+builder.Services.AddSingleton<Kingshot_Utils.Events.SignupService>();
+builder.Services.AddSingleton<Kingshot_Utils.Events.LineupService>();
+builder.Services.AddSingleton<Kingshot_Utils.Events.GameCalendarService>();
+builder.Services.AddSingleton<Kingshot_Utils.Events.EventScheduleJob>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Events.EventScheduleJob>());
 
 builder.Services.AddMightPulse(builder.Configuration);
 builder.Services.AddHttpClient("api-key-test").RedactLoggedHeaders(h => h.Equals("Authorization", StringComparison.OrdinalIgnoreCase));

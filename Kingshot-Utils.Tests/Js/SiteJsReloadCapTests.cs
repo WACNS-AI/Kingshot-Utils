@@ -28,7 +28,7 @@ public class SiteJsReloadCapTests
         Assert.Contains("window.sessionStorage.removeItem(reloadKey)", js);
         // Every storage access sits in a try block (storage can be blocked or throw).
         var accesses = js.Split("window.sessionStorage.").Length - 1;
-        Assert.Equal(3, accesses);
+        Assert.Equal(4, accesses);
         Assert.True(js.Split("try {").Length - 1 >= accesses);
     }
 
@@ -54,6 +54,36 @@ public class SiteJsReloadCapTests
         Assert.True(p.WaitForExit(30_000));
         Assert.True(p.ExitCode == 0, output);
         Assert.Contains("\"reloadsBeforeStop\":12", output);
+    }
+
+    /// <summary>
+    /// After the cap the Pending notice stops promising a refresh: it shows its stalled text and a Reload button, and
+    /// the button clears the count for the URL and reloads. Pages under the cap keep the usual sentence.
+    /// </summary>
+    [Fact]
+    public void Site_js_shows_stalled_message_after_cap()
+    {
+        var node = FindNode();
+        if (node is null)
+            return; // Node is optional on build machines.
+
+        var harness = Path.Combine(RepoRoot(), "Kingshot-Utils.Tests", "Js", "reload-cap-harness.js");
+        var psi = new ProcessStartInfo(node)
+        {
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+        };
+        psi.ArgumentList.Add(harness);
+        psi.ArgumentList.Add(SiteJs);
+        using var p = Process.Start(psi)!;
+        var output = p.StandardOutput.ReadToEnd() + p.StandardError.ReadToEnd();
+        Assert.True(p.WaitForExit(30_000));
+        Assert.Contains("\"stalledTextShown\":true", output);
+        Assert.Contains("\"reloadButtonVisible\":true", output);
+        Assert.Contains("\"countAfterClick\":null", output);
+        Assert.Contains("\"reloadedAfterClick\":true", output);
+        Assert.Contains("\"earlyTextUnchanged\":true", output);
     }
 
     /// <summary>

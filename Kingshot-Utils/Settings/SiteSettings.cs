@@ -152,6 +152,129 @@ public sealed record SiteSettings
 
     /// <summary>How fresh the Refresh button asks MightPulse to be, in seconds (the API's minimum is 60).</summary>
     public int RefreshButtonMaxAgeSeconds { get; init; } = 60;
+
+    // ---------------------------------------------------------------- gift codes (Admin → Gift codes) --
+
+    /// <summary>The scheduled check of the gift-code sources runs.</summary>
+    public bool GiftCodeCheckEnabled { get; init; } = true;
+
+    /// <summary>Minutes between two checks of the sources.</summary>
+    public int GiftCodeCheckIntervalMinutes { get; init; } = 60;
+
+    /// <summary>Publish codes from untrusted sources at once too, instead of putting them in the review queue.</summary>
+    public bool GiftCodeAutoPublishAll { get; init; } = false;
+
+    /// <summary>A code published within this many hours shows a "New" badge. 0 shows none.</summary>
+    public int GiftCodeNewBadgeHours { get; init; } = 48;
+
+    /// <summary>A source marked unavailable (blocked, robots.txt) is tried again after this many hours.</summary>
+    public int GiftCodeUnavailableRetryHours { get; init; } = 24;
+
+    /// <summary>How long one source may take to answer, in seconds.</summary>
+    public int GiftCodeFetchTimeoutSeconds { get; init; } = 20;
+
+    /// <summary>The official redemption page the list links to.</summary>
+    public string GiftCodeRedeemPageUrl { get; init; } = "https://ks-giftcode.centurygame.com/";
+
+    /// <summary>Owner text shown above the code list; null shows the built-in localized line.</summary>
+    public string? GiftCodesIntro { get; init; } = null;
+
+    // ---------------------------------------------------------------- gift-code auto-redeem (Admin → Auto-redeem) --
+
+    /// <summary>Redeem published codes for registered governor IDs. Nothing is sent until someone registers.</summary>
+    public bool GiftRedeemEnabled { get; init; } = true;
+
+    /// <summary>Redemption requests per minute to the game's service (others report about 30 as its limit).</summary>
+    public int GiftRedeemPerMinute { get; init; } = 30;
+
+    /// <summary>Retries of a failed redemption (timeouts, server errors) before it counts as failed.</summary>
+    public int GiftRedeemMaxRetries { get; init; } = 3;
+
+    /// <summary>Minutes before a failed redemption is retried, and how long runs pause after the service asks to slow down.</summary>
+    public int GiftRedeemRetryDelayMinutes { get; init; } = 10;
+
+    /// <summary>An ID is paused after this many "invalid ID" answers in a row.</summary>
+    public int GiftRedeemPauseAfterInvalid { get; init; } = 3;
+
+    /// <summary>Who may register a governor ID on the public form.</summary>
+    public GiftRedeemAudience GiftRedeemWhoMayRegister { get; init; } = GiftRedeemAudience.Anyone;
+
+    /// <summary>Alliance tags in the home kingdom counted as home alliances, besides <see cref="HomeAllianceTag"/>.</summary>
+    public IReadOnlyList<string> GiftRedeemAllianceTags { get; init; } = [];
+
+    /// <summary>Alliances ("kid/TAG") whose new members are registered automatically.</summary>
+    public IReadOnlyList<string> GiftRedeemSyncAlliances { get; init; } = [];
+
+    /// <summary>Hours between two roster syncs of <see cref="GiftRedeemSyncAlliances"/>.</summary>
+    public int GiftRedeemSyncHours { get; init; } = 24;
+
+    /// <summary>The game's gift-code redemption endpoint (the official page's backend).</summary>
+    public string GiftRedeemEndpoint { get; init; } = "https://kingshot-giftcode.centurygame.com/api/gift_code";
+
+    /// <summary>The signing value the official page's script ships publicly; changes only if the game changes its page.</summary>
+    public string GiftRedeemSigningKey { get; init; } = "mN4!pQs6JrYwV9";
+
+    // ---------------------------------------------------------------- reCAPTCHA (public registration form) --
+
+    /// <summary>Ask for reCAPTCHA on the public ID registration form. Off until the owner adds keys.</summary>
+    public bool RecaptchaEnabled { get; init; } = false;
+
+    public string? RecaptchaSiteKey { get; init; } = null;
+
+    /// <summary>The secret key, encrypted with the site's master key (<see cref="Secrets.SecretPurposes.RecaptchaSecret"/>).</summary>
+    public string? RecaptchaSecretProtected { get; init; } = null;
+
+    /// <summary>The lowest score accepted when Google returns one (reCAPTCHA v3); v2 answers carry no score.</summary>
+    public double RecaptchaMinScore { get; init; } = 0.5;
+
+    // ---------------------------------------------------------------- event sign-ups (Admin → Events) --
+
+    /// <summary>Who may sign up for events. Checked against the player's alliance; fail-open when MightPulse is down.</summary>
+    public GiftRedeemAudience EventSignupWhoMay { get; init; } = GiftRedeemAudience.HomeAlliance;
+
+    /// <summary>Alliance tags in the home kingdom counted as home alliances for sign-ups, besides <see cref="HomeAllianceTag"/>.</summary>
+    public IReadOnlyList<string> EventAllianceTags { get; init; } = [];
+
+    /// <summary>A repeat rule creates each event this many hours before it starts.</summary>
+    public int EventCreateAheadHours { get; init; } = 72;
+
+    /// <summary>"Starts soon" is raised this many minutes before an event starts.</summary>
+    public int EventReminderMinutes { get; init; } = 30;
+
+    /// <summary>How many days ahead the game calendar shows.</summary>
+    public int EventCalendarDays { get; init; } = 7;
+
+    /// <summary>The game's daily reset, "HH:mm" in UTC.</summary>
+    public string GameDailyResetUtc { get; init; } = "00:00";
+
+    /// <summary>Ask for reCAPTCHA on the public sign-up form (only when reCAPTCHA is on and has keys).</summary>
+    public bool EventSignupRecaptcha { get; init; } = true;
+
+    /// <summary>Owner text above the open events; null shows the built-in localized line.</summary>
+    public string? EventSignupsIntro { get; init; } = null;
+
+    /// <summary>Reliability shows next to a member once this many of their sign-ups have attendance marked.</summary>
+    public int EventReliabilityMinEvents { get; init; } = 3;
+
+    // ---------------------------------------------------------------- history (Admin → History) --
+
+    /// <summary>The daily snapshot job tops up the history of the home alliance, watched entries and departed members.</summary>
+    public bool SnapshotJobEnabled { get; init; } = true;
+
+    /// <summary>The UTC hour from which the daily snapshot runs (after MightPulse's board refresh at about 01:00 UTC).</summary>
+    public int SnapshotHourUtc { get; init; } = 2;
+
+    /// <summary>Snapshot days older than this are deleted. 0 keeps history forever.</summary>
+    public int SnapshotRetentionDays { get; init; } = 365;
+
+    /// <summary>Members who leave the home alliance or a watched alliance are still snapshotted for this many days.</summary>
+    public int DepartedTrackDays { get; init; } = 30;
+
+    /// <summary>A member whose power has not moved for this many days is listed as possibly inactive.</summary>
+    public int InactiveDays { get; init; } = 7;
+
+    /// <summary>How many days older than the window a change's baseline may be before the change shows as not available.</summary>
+    public int HistoryBaselineToleranceDays { get; init; } = 3;
 }
 
 [JsonConverter(typeof(JsonStringEnumConverter<CrawlerScope>))] // stored by name, so reordering never changes a saved choice
@@ -165,4 +288,17 @@ public enum CrawlerScope
 
     /// <summary>Every kingdom MightPulse lists.</summary>
     All,
+}
+
+[JsonConverter(typeof(JsonStringEnumConverter<GiftRedeemAudience>))]
+public enum GiftRedeemAudience
+{
+    /// <summary>Any valid governor ID.</summary>
+    Anyone,
+
+    /// <summary>Players of the home kingdom.</summary>
+    HomeKingdom,
+
+    /// <summary>Members of the home alliance(s) in the home kingdom.</summary>
+    HomeAlliance,
 }

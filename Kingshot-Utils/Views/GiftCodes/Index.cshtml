@@ -1,0 +1,75 @@
+@using System.Globalization
+@using Kingshot_Utils.Controllers
+@model GiftCodesPageVm
+@{
+    ViewData["Title"] = L["GiftCodes.Title"].Value;
+    ViewData[PreviewKeys.Description] = L["GiftCodes.Preview"].Value;
+    var inv = CultureInfo.InvariantCulture;
+}
+
+<h1 class="page-title">@L["GiftCodes.Title"]</h1>
+@if (Model.Intro is { } intro)
+{
+    <p class="lede" dir="auto" data-giftcodes-intro>@intro</p>
+}
+else
+{
+    <p class="lede">@L["GiftCodes.Lede"]</p>
+}
+
+@if (Model.Codes.Count == 0)
+{
+    <div class="notice notice--info" role="status" data-giftcodes-empty>
+        <span class="notice-swatch" aria-hidden="true"></span>
+        <p class="notice-text">@L["GiftCodes.Empty"]</p>
+    </div>
+}
+else
+{
+    <ul class="giftcode-list" aria-label="@L["GiftCodes.ListLabel"]">
+        @foreach (var c in Model.Codes)
+        {
+            <li class="giftcode" data-giftcode="@c.Code">
+                <button type="button" class="giftcode-copy" data-copy="@c.Code" aria-label="@L["Copy.Label", c.Code]">
+                    <code class="giftcode-code" dir="ltr">@c.Code</code>
+                    <span class="giftcode-copy-hint" aria-hidden="true">
+                        <svg class="copy-icon" viewBox="0 0 16 16" width="16" height="16" focusable="false"><rect x="5" y="5" width="8.5" height="9" rx="1.5"/><path d="M3 10.5V3.5A1.5 1.5 0 0 1 4.5 2H10"/></svg>
+                        <svg class="copy-done" viewBox="0 0 16 16" width="16" height="16" focusable="false"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>
+                        <span>@L["GiftCodes.TapToCopy"]</span>
+                    </span>
+                </button>
+                <p class="giftcode-meta">
+                    @if (c.IsNew)
+                    {
+                        <span class="chip chip--win giftcode-new" data-giftcode-new><span class="chip-swatch" aria-hidden="true"></span>@L["GiftCodes.New"]</span>
+                    }
+                    <span class="giftcode-expiry">
+                        <span class="meta">@L["GiftCodes.Expires"]</span>
+                        @if (c.ExpiresUtc is { } exp)
+                        {
+                            <time class="num" datetime="@exp.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", inv)" data-local="both">@exp.ToString("yyyy-MM-dd HH:mm", inv) UTC</time>
+                        }
+                        else
+                        {
+                            <span data-giftcode-no-expiry title="@L["GiftCodes.NoExpiry"]">—</span>
+                            <span class="visually-hidden">@L["GiftCodes.NoExpiry"]</span>
+                        }
+                    </span>
+                </p>
+            </li>
+        }
+    </ul>
+}
+
+@if (Model.AutoRedeem)
+{
+    <div class="notice notice--info giftcode-auto" data-giftcodes-auto>
+        <span class="notice-swatch" aria-hidden="true"></span>
+        <p class="notice-text">@L["GiftCodes.AutoRedeem"] <a href="/gift-codes/me">@L["GiftCodes.AutoRedeemLink"]</a></p>
+    </div>
+}
+
+<p class="giftcode-redeem">
+    @L["GiftCodes.RedeemHow"]
+    <a href="@Model.RedeemPageUrl" rel="noopener noreferrer" target="_blank" data-giftcodes-official>@L["GiftCodes.RedeemLink"]</a>
+</p>

@@ -1,0 +1,79 @@
+@using System.Globalization
+@using Kingshot_Utils.Controllers
+@model AdminEventTypesVm
+@{
+    ViewData["Title"] = L["Admin.EventTypes.Title"].Value;
+    var inv = CultureInfo.InvariantCulture;
+}
+<div class="admin">
+<partial name="_AdminHead" model='("events", Model.Done is { } d ? $"Admin.EventTypes.Done.{d}" : (string?)null)' />
+<div class="admin-panes">
+    @if (Model.Error is { } error)
+    {
+        <div class="notice notice--error admin-flash" role="alert" data-admin-errors="@error">
+            <span class="notice-swatch" aria-hidden="true"></span>
+            <p class="notice-text">@L[$"Admin.EventTypes.Error.{error}"]</p>
+        </div>
+    }
+    <p class="meta admin-keys-help"><a href="/admin/events">@L["Admin.Events.Back"]</a></p>
+    <h2 class="admin-group-title">@L["Admin.EventTypes.Title"]</h2>
+    <p class="meta admin-keys-help">@L["Admin.EventTypes.Help"]</p>
+    <div class="table-responsive panel panel--flush">
+        <table class="data-table log-table">
+            <thead>
+            <tr>
+                <th scope="col">@L["Admin.EventTypes.Name"]</th>
+                <th scope="col">@L["Admin.EventTypes.Shape"]</th>
+                <th scope="col">@L["Admin.EventTypes.Repeat"]</th>
+                <th scope="col"><span class="visually-hidden">@L["Admin.EventTypes.Actions"]</span></th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var t in Model.Types)
+            {
+                <tr id="type-@t.Id.ToString(inv)" data-event-type="@t.Slug">
+                    <td>
+                        @foreach (var c in Model.Cultures)
+                        {
+                            <span class="d-block" lang="@c.Name" dir="auto">@(t.Names.GetValueOrDefault(c.Name) ?? "—")</span>
+                        }
+                        <code class="meta" dir="ltr">@t.Slug</code>
+                        @if (!t.Enabled) { <span class="meta">· @L["Admin.EventTypes.Disabled"]</span> }
+                    </td>
+                    <td class="cell-mute">
+                        @if (t.HasTeams)
+                        {
+                            @L["Admin.EventTypes.ShapeTeams", t.Teams.ToString(inv), t.RowsPerTeam.ToString(inv), t.RowSize.ToString(inv)]
+                        }
+                        else
+                        {
+                            @L["Admin.EventTypes.ShapeList"]
+                        }
+                    </td>
+                    <td class="cell-mute">
+                        @if (t.Repeat is { } r)
+                        {
+                            @L["Admin.EventTypes.RepeatEvery", r.EveryDays.ToString(inv), r.FirstUtc.ToString("HH:mm", inv)]
+                        }
+                        else
+                        {
+                            <span>—</span>
+                        }
+                    </td>
+                    <td>
+                        <div class="giftcode-admin-actions">
+                            <a class="btn btn-outline-primary btn-sm" href="/admin/event-types/@t.Id.ToString(inv)" data-type-edit>@L["Admin.EventTypes.Edit"]</a>
+                            <form method="post" action="/admin/event-types/@t.Id.ToString(inv)/remove">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-outline-danger btn-sm" data-type-remove>@L["Admin.EventTypes.Remove"]</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <p><a class="btn btn-primary" href="/admin/event-types/new" data-type-new>@L["Admin.EventTypes.Add"]</a></p>
+</div>
+</div>

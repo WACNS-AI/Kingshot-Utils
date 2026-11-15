@@ -103,4 +103,8 @@ public sealed record KingdomsIndexVm(PageResult<KingdomListVm> Page, string? GoV
 
 public sealed record KingdomDetailsPageVm(int Kid, PageResult<KingdomDetailsVm> Page, bool FullImageAllowed = false);
 
-public sealed record KingdomBoardPageVm(int Kid, string Slug, PageResult<BoardVm> Page);
+/// <param name="RemovedIds">Governor IDs on the removal list: their board rows keep the rank but show no name or link.</param>
+public sealed record KingdomBoardPageVm(int Kid, string Slug, PageResult<BoardVm> Page, IReadOnlySet<string>? RemovedIds = null)
+{
+    public bool IsRemoved(string? governorId) => governorId is not null && RemovedIds?.Contains(governorId) == true;
+}
