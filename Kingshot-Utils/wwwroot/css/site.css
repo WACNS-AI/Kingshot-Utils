@@ -3434,3 +3434,115 @@ main[aria-busy="true"] .stat-strip::before {
     animation: none;
   }
 }
+
+/* ------------------------------------------------------------- gift codes -- */
+/* One card per code; the whole code is the copy button (a 44px+ target on phones). */
+.giftcode-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 12px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.giftcode {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--ks-hairline);
+  border-radius: var(--ks-radius);
+  background: var(--ks-card);
+}
+
+.giftcode-copy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-block-size: 52px;
+  padding: 8px 12px;
+  border: 1.5px dashed var(--ks-stitch);
+  border-radius: var(--ks-radius-sm);
+  background: #fff;
+  color: var(--ks-ink);
+  text-align: start;
+  cursor: pointer;
+}
+
+.giftcode-copy:hover,
+.giftcode-copy:focus-visible {
+  border-style: solid;
+  border-color: var(--ks-ink);
+}
+
+.giftcode-code {
+  color: inherit;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: var(--ks-text-xl);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+}
+
+.giftcode-copy-hint {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  color: var(--ks-mute);
+  font-size: var(--ks-text-sm);
+}
+
+.giftcode-copy svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.giftcode-copy .copy-done,
+.giftcode-copy[data-copied] .copy-icon {
+  display: none;
+}
+
+.giftcode-copy[data-copied] .copy-done {
+  display: inline;
+}
+
+.giftcode-copy[data-copied] .giftcode-copy-hint {
+  color: var(--ks-sage-ink);
+}
+
+.giftcode-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0;
+}
+
+.giftcode-expiry {
+  display: inline-flex;
+  gap: 6px;
+  align-items: baseline;
+}
+
+.giftcode-redeem {
+  margin-block-start: 8px;
+}
+
+/* Admin: review queue and source tables wrap their action buttons. */
+.giftcode-admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.giftcode-admin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: 12px;
+}

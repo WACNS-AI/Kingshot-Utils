@@ -1,0 +1,272 @@
+using System.Net;
+using Kingshot_Utils.Access;
+using Kingshot_Utils.GiftCodes;
+using Kingshot_Utils.Tests.Admin;
+using Microsoft.AspNetCore.Mvc.Testing;
+using static Kingshot_Utils.Tests.GiftCodes.GiftCodeEnv;
+
+namespace Kingshot_Utils.Tests.GiftCodes;
+
+public class GiftCodesPagesTests
+{
+    private static async Task<string> GetHtml(GiftCodeEnv env, string url, string? culture = null)
+    {
+        using var req = new HttpRequestMessage(HttpMethod.Get, url);
+        if (culture is not null)
+            req.Headers.Add("Cookie", $".AspNetCore.Culture=c%3D{culture}%7Cuic%3D{culture}");
+        var res = await env.Site.CreateClient().SendAsync(req);
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        return await res.Content.ReadAsStringAsync();
+    }
+
+    [Fact]
+    public async Task Lists_active_codes_with_copy_and_new_badge()
+    {
+        using var env = new GiftCodeEnv();
+        await env.Codes.AddByOwnerAsync("OLDER01", new DateTime(2026, 12, 31, 23, 59, 0, DateTimeKind.Utc));
+        env.Clock.Advance(TimeSpan.FromHours(49)); // past the 48-hour "new" window
+        await env.Codes.AddByOwnerAsync("FRESH01", null);
+
+        var html = await GetHtml(env, "/gift-codes");
+
+        Assert.Contains("data-giftcode=\"FRESH01\"", html);
+        Assert.Contains("data-copy=\"OLDER01\"", html);
+        Assert.Contains("datetime=\"2026-12-31T23:59:00Z\"", html);
+        Assert.Equal(1, html.Split("data-giftcode-new").Length - 1); // only FRESH01
+        Assert.True(html.IndexOf("FRESH01", StringComparison.Ordinal) < html.IndexOf("OLDER01", StringComparison.Ordinal)); // newest first
+        Assert.Contains("href=\"https://ks-giftcode.centurygame.com/\"", html);
+        Assert.Contains("href=\"/gift-codes\"", html); // in the nav
+    }
+
+    [Fact]
+    public async Task Missing_expiry_shows_dash()
+    {
+        using var env = new GiftCodeEnv();
+        await env.Codes.AddByOwnerAsync("NOEXP01", null);
+
+        var html = await GetHtml(env, "/gift-codes");
+
+        Assert.Contains("data-giftcode-no-expiry title=\"No expiry announced\">—</span>", html);
+    }
+
+    [Fact]
+    public async Task Queued_codes_are_not_public_and_empty_state_shows()
+    {
+        using var env = new GiftCodeEnv();
+        await env.Codes.RecordFoundAsync("QUEUED01", null, "Beebom", null, publish: false);
+
+        var html = await GetHtml(env, "/gift-codes");
+
+        Assert.DoesNotContain("QUEUED01", html);
+        Assert.Contains("data-giftcodes-empty", html);
+    }
+
+    [Fact]
+    public async Task Hidden_feature_is_404_and_not_in_nav()
+    {
+        using var env = new GiftCodeEnv();
+        await env.Get<FeatureAccessStore>().SaveAsync(GiftCodeFeatures.List, Audiences.Off);
+
+        Assert.Equal(HttpStatusCode.NotFound, (await env.Site.CreateClient().GetAsync("/gift-codes")).StatusCode);
+        var home = await (await env.Site.CreateClient().GetAsync("/privacy")).Content.ReadAsStringAsync();
+        Assert.DoesNotContain("href=\"/gift-codes\"", home);
+    }
+
+    [Fact]
+    public async Task Owner_text_replaces_the_lede()
+    {
+        using var env = new GiftCodeEnv();
+        await env.Configure(s => s with { GiftCodesIntro = "Ask in alliance chat if a code fails." });
+
+        Assert.Contains("Ask in alliance chat if a code fails.", await GetHtml(env, "/gift-codes"));
+    }
+
+    [Fact]
+    public async Task Arabic_page_renders()
+    {
+        using var env = new GiftCodeEnv();
+        await env.Codes.AddByOwnerAsync("VIP777", null);
+
+        var html = await GetHtml(env, "/gift-codes", "ar");
+
+        Assert.Contains("dir=\"rtl\"", html);
+        Assert.Contains("رموز الهدايا", html);
+        Assert.Contains("<code class=\"giftcode-code\" dir=\"ltr\">VIP777</code>", html);
+    }
+
+    // ------------------------------------------------------------------ admin --
+
+    [Fact]
+    public async Task Admin_requires_owner()
+    {
+        using var env = new GiftCodeEnv();
+        var anonymous = env.Site.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+
+        var res = await anonymous.GetAsync("/admin/gift-codes");
+
+        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
+    }
+
+    [Fact]
+    public async Task Owner_adds_and_ends_a_code()
+    {
+        using var env = new GiftCodeEnv();
+        var owner = await AdminSession.SignedInAsync(env.Site);
+
+        var add = await owner.PostFormAsync(
+            "/admin/gift-codes",
+            "/admin/gift-codes/codes",
+            new() { ["code"] = "HAND01", ["expires"] = "2026-12-01T12:00" }
+        );
+        Assert.Equal("/admin/gift-codes?done=added", add.Headers.Location!.OriginalString);
+        var code = (await env.Codes.FindAsync("HAND01"))!;
+        Assert.Equal(new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc), code.ExpiresUtc);
+        Assert.Single(env.Published);
+
+        var dup = await owner.PostFormAsync("/admin/gift-codes", "/admin/gift-codes/codes", new() { ["code"] = "hand01" });
+        Assert.Equal("/admin/gift-codes?error=code-duplicate", dup.Headers.Location!.OriginalString);
+
+        var bad = await owner.PostFormAsync("/admin/gift-codes", "/admin/gift-codes/codes", new() { ["code"] = "x" });
+        Assert.Equal("/admin/gift-codes?error=code-invalid", bad.Headers.Location!.OriginalString);
+
+        var page = await (await owner.GetAsync("/admin/gift-codes")).Content.ReadAsStringAsync();
+        Assert.Contains("data-active-code=\"HAND01\"", page);
+        Assert.Contains("href=\"/admin/gift-codes\"", page); // admin nav
+
+        var end = await owner.PostFormAsync("/admin/gift-codes", $"/admin/gift-codes/codes/{code.Id}/end", new());
+        Assert.Equal("/admin/gift-codes?done=ended", end.Headers.Location!.OriginalString);
+        Assert.Empty(await env.Codes.ActiveAsync());
+    }
+
+    [Fact]
+    public async Task Owner_approves_a_queued_code()
+    {
+        using var env = new GiftCodeEnv();
+        await env.Codes.RecordFoundAsync("QUEUED01", null, "Beebom", null, publish: false);
+        await env.Codes.RecordFoundAsync("QUEUED02", null, "Beebom", null, publish: false);
+        var owner = await AdminSession.SignedInAsync(env.Site);
+
+        var page = await (await owner.GetAsync("/admin/gift-codes")).Content.ReadAsStringAsync();
+        Assert.Contains("data-queued-code=\"QUEUED01\"", page);
+
+        var q1 = (await env.Codes.FindAsync("QUEUED01"))!.Id;
+        var q2 = (await env.Codes.FindAsync("QUEUED02"))!.Id;
+        Assert.Equal(
+            "/admin/gift-codes?done=approved",
+            (await owner.PostFormAsync("/admin/gift-codes", $"/admin/gift-codes/codes/{q1}/approve", new()))
+                .Headers
+                .Location!
+                .OriginalString
+        );
+        Assert.Equal(
+            "/admin/gift-codes?done=rejected",
+            (await owner.PostFormAsync("/admin/gift-codes", $"/admin/gift-codes/codes/{q2}/reject", new())).Headers.Location!.OriginalString
+        );
+        Assert.Equal(
+            "/admin/gift-codes?error=missing",
+            (await owner.PostFormAsync("/admin/gift-codes", $"/admin/gift-codes/codes/{q2}/approve", new()))
+                .Headers
+                .Location!
+                .OriginalString
+        );
+        Assert.Equal(["QUEUED01"], (await env.Codes.ActiveAsync()).Select(c => c.Code));
+    }
+
+    [Fact]
+    public async Task Owner_manages_sources()
+    {
+        using var env = new GiftCodeEnv();
+        var owner = await AdminSession.SignedInAsync(env.Site);
+
+        var missingMarker = await owner.PostFormAsync(
+            "/admin/gift-codes",
+            "/admin/gift-codes/sources",
+            new()
+            {
+                ["name"] = "My site",
+                ["url"] = "https://example.com/codes",
+                ["kind"] = "section-list",
+            }
+        );
+        Assert.Equal(HttpStatusCode.BadRequest, missingMarker.StatusCode);
+        Assert.Contains("SourceStart", await missingMarker.Content.ReadAsStringAsync());
+
+        var added = await owner.PostFormAsync(
+            "/admin/gift-codes",
+            "/admin/gift-codes/sources",
+            new()
+            {
+                ["name"] = "My site",
+                ["url"] = "https://example.com/codes",
+                ["kind"] = "section-list",
+                ["startMarker"] = "Codes",
+                ["trusted"] = "true",
+            }
+        );
+        Assert.Equal("/admin/gift-codes?done=source-added", added.Headers.Location!.OriginalString);
+        var source = await env.SourceAsync("https://example.com/codes");
+        Assert.True(source.Trusted);
+
+        await owner.PostFormAsync("/admin/gift-codes", $"/admin/gift-codes/sources/{source.Id}/disable", new());
+        await owner.PostFormAsync("/admin/gift-codes", $"/admin/gift-codes/sources/{source.Id}/untrust", new());
+        source = await env.SourceAsync("https://example.com/codes");
+        Assert.False(source.Enabled);
+        Assert.False(source.Trusted);
+
+        var removed = await owner.PostFormAsync("/admin/gift-codes", $"/admin/gift-codes/sources/{source.Id}/remove", new());
+        Assert.Equal("/admin/gift-codes?done=source-removed", removed.Headers.Location!.OriginalString);
+        Assert.DoesNotContain(await env.Sources.AllAsync(), s => s.Url == "https://example.com/codes");
+        Assert.Equal(3, (await env.Sources.AllAsync()).Count); // the seeded defaults
+    }
+
+    [Fact]
+    public async Task Settings_validate_and_save()
+    {
+        using var env = new GiftCodeEnv();
+        var owner = await AdminSession.SignedInAsync(env.Site);
+        Dictionary<string, string> Form(string interval) =>
+            new()
+            {
+                ["checkEnabled"] = "true",
+                ["intervalMinutes"] = interval,
+                ["newBadgeHours"] = "24",
+                ["unavailableRetryHours"] = "12",
+                ["fetchTimeoutSeconds"] = "30",
+                ["redeemPageUrl"] = "https://ks-giftcode.centurygame.com/",
+            };
+
+        var bad = await owner.PostFormAsync("/admin/gift-codes", "/admin/gift-codes/settings", Form("2"));
+        Assert.Equal(HttpStatusCode.BadRequest, bad.StatusCode);
+        Assert.Contains("data-admin-errors=\"Interval\"", await bad.Content.ReadAsStringAsync());
+
+        var ok = await owner.PostFormAsync("/admin/gift-codes", "/admin/gift-codes/settings", Form("30"));
+        Assert.Equal("/admin/gift-codes?done=saved", ok.Headers.Location!.OriginalString);
+        var s = await env.Get<Kingshot_Utils.Settings.ISiteSettingsService>().GetAsync();
+        Assert.Equal(
+            (30, 24, 12, 30, false),
+            (
+                s.GiftCodeCheckIntervalMinutes,
+                s.GiftCodeNewBadgeHours,
+                s.GiftCodeUnavailableRetryHours,
+                s.GiftCodeFetchTimeoutSeconds,
+                s.GiftCodeAutoPublishAll
+            )
+        );
+    }
+
+    [Fact]
+    public async Task Check_now_writes_a_log_row()
+    {
+        using var env = new GiftCodeEnv().ServeDefaults();
+        var owner = await AdminSession.SignedInAsync(env.Site);
+
+        var res = await owner.PostFormAsync("/admin/gift-codes", "/admin/gift-codes/run", new());
+
+        Assert.Equal("/admin/gift-codes?done=checked#runs", res.Headers.Location!.OriginalString);
+        var page = await (await owner.GetAsync("/admin/gift-codes")).Content.ReadAsStringAsync();
+        Assert.Contains("data-run=", page);
+        Assert.Contains("data-source-state=\"ok\"", page);
+        Assert.Contains("data-queued-code=\"AKeYD8gK8\"", page);
+        Assert.Single(await env.Checks.RecentRunsAsync(5));
+    }
+}

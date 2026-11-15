@@ -1111,4 +1111,127 @@
   <data name="Admin.Removals.Done.rejected" xml:space="preserve"><value>رُفض الطلب.</value></data>
   <data name="Admin.Removals.Done.undone" xml:space="preserve"><value>يمكن حفظ اللاعب من جديد.</value></data>
   <data name="Admin.Removals.Error.missing" xml:space="preserve"><value>لم يعد هذا الطلب أو اللاعب موجودًا، أو اتُّخذ قرار بشأنه مسبقًا.</value></data>
+  <data name="Feature.giftcodes.list.Name" xml:space="preserve"><value>قائمة رموز الهدايا</value></data>
+  <data name="Feature.giftcodes.list.Description" xml:space="preserve"><value>الصفحة العامة التي تعرض رموز الهدايا الفعّالة.</value></data>
+  <data name="Nav.GiftCodes" xml:space="preserve"><value>رموز الهدايا</value></data>
+  <data name="GiftCodes.Title" xml:space="preserve"><value>رموز الهدايا</value></data>
+  <data name="GiftCodes.Preview" xml:space="preserve"><value>رموز هدايا Kingshot الفعّالة مع تاريخ انتهائها. اضغط على الرمز لنسخه.</value></data>
+  <data name="GiftCodes.Lede" xml:space="preserve"><value>رموز تعمل الآن. اضغط على الرمز لنسخه، ثم استخدمه داخل اللعبة أو في الصفحة الرسمية.</value></data>
+  <data name="GiftCodes.Empty" xml:space="preserve"><value>لا توجد رموز فعّالة الآن. تظهر الرموز الجديدة هنا فور العثور عليها.</value></data>
+  <data name="GiftCodes.ListLabel" xml:space="preserve"><value>رموز الهدايا الفعّالة</value></data>
+  <data name="GiftCodes.TapToCopy" xml:space="preserve"><value>نسخ</value></data>
+  <data name="GiftCodes.New" xml:space="preserve"><value>جديد</value></data>
+  <data name="GiftCodes.Expires" xml:space="preserve"><value>ينتهي</value></data>
+  <data name="GiftCodes.NoExpiry" xml:space="preserve"><value>لم يُعلن تاريخ انتهاء</value></data>
+  <data name="GiftCodes.RedeemHow" xml:space="preserve"><value>داخل اللعبة: الصورة الرمزية ثم الإعدادات ثم رمز الهدية. أو عبر الويب:</value></data>
+  <data name="GiftCodes.RedeemLink" xml:space="preserve"><value>صفحة رموز الهدايا الرسمية</value></data>
+  <data name="Admin.Tab.GiftCodes" xml:space="preserve"><value>رموز الهدايا</value></data>
+  <data name="Admin.GiftCodes.Title" xml:space="preserve"><value>رموز الهدايا</value></data>
+  <data name="Admin.GiftCodes.Help" xml:space="preserve"><value>تأتي الرموز من المصادر أدناه ومن الرموز التي تضيفها. تُنشر رموز المصادر الموثوقة فورًا، وتنتظر البقية في قائمة المراجعة.</value></data>
+  <data name="Admin.GiftCodes.PublicPage" xml:space="preserve"><value>افتح الصفحة العامة</value></data>
+  <data name="Admin.GiftCodes.Queue" xml:space="preserve"><value>قائمة المراجعة</value></data>
+  <data name="Admin.GiftCodes.QueueHelp" xml:space="preserve"><value>عثر عليها مصدر لم تضع عليه علامة موثوق. وافق للنشر، أو ارفض لإبقائها خارج القائمة نهائيًا.</value></data>
+  <data name="Admin.GiftCodes.QueueEmpty" xml:space="preserve"><value>لا شيء بانتظار المراجعة.</value></data>
+  <data name="Admin.GiftCodes.Code" xml:space="preserve"><value>الرمز</value></data>
+  <data name="Admin.GiftCodes.FoundBy" xml:space="preserve"><value>عثر عليه</value></data>
+  <data name="Admin.GiftCodes.FirstSeen" xml:space="preserve"><value>أول ظهور</value></data>
+  <data name="Admin.GiftCodes.Expires" xml:space="preserve"><value>ينتهي</value></data>
+  <data name="Admin.GiftCodes.Decide" xml:space="preserve"><value>قرّر</value></data>
+  <data name="Admin.GiftCodes.Approve" xml:space="preserve"><value>موافقة</value></data>
+  <data name="Admin.GiftCodes.Reject" xml:space="preserve"><value>رفض</value></data>
+  <data name="Admin.GiftCodes.Active" xml:space="preserve"><value>الرموز الفعّالة</value></data>
+  <data name="Admin.GiftCodes.ExpiresUtc" xml:space="preserve"><value>ينتهي (بتوقيت UTC، اختياري)</value></data>
+  <data name="Admin.GiftCodes.ExpiresHelp" xml:space="preserve"><value>اتركه فارغًا إذا لم يُعلن تاريخ انتهاء.</value></data>
+  <data name="Admin.GiftCodes.Add" xml:space="preserve"><value>أضف وانشر</value></data>
+  <data name="Admin.GiftCodes.ActiveEmpty" xml:space="preserve"><value>لا يوجد أي رمز في القائمة.</value></data>
+  <data name="Admin.GiftCodes.Origin" xml:space="preserve"><value>المصدر</value></data>
+  <data name="Admin.GiftCodes.Origin.owner" xml:space="preserve"><value>أضفته أنت</value></data>
+  <data name="Admin.GiftCodes.Published" xml:space="preserve"><value>نُشر</value></data>
+  <data name="Admin.GiftCodes.End" xml:space="preserve"><value>إنهاء</value></data>
+  <data name="Admin.GiftCodes.Inactive" xml:space="preserve"><value>انتهت مؤخرًا</value></data>
+  <data name="Admin.GiftCodes.InactiveHelp" xml:space="preserve"><value>رموز منتهية أو منتهية الصلاحية أو مرفوضة. إضافتها من جديد تعيدها إلى القائمة.</value></data>
+  <data name="Admin.GiftCodes.Status.Pending" xml:space="preserve"><value>بانتظار المراجعة</value></data>
+  <data name="Admin.GiftCodes.Status.Active" xml:space="preserve"><value>فعّال</value></data>
+  <data name="Admin.GiftCodes.Status.Ended" xml:space="preserve"><value>منتهٍ</value></data>
+  <data name="Admin.GiftCodes.Status.Rejected" xml:space="preserve"><value>مرفوض</value></data>
+  <data name="Admin.GiftCodes.Status.Expired" xml:space="preserve"><value>منتهي الصلاحية</value></data>
+  <data name="Admin.GiftCodes.Sources" xml:space="preserve"><value>المصادر</value></data>
+  <data name="Admin.GiftCodes.SourcesHelp" xml:space="preserve"><value>صفحات عامة تعرض الرموز. الموقع الذي يمنع القراءة الآلية (رفض أو صفحة تحقق أو ملف robots.txt) يُعلَّم بأنه غير متاح ويُتخطّى، ولا يحاول الموقع الالتفاف عليه أبدًا.</value></data>
+  <data name="Admin.GiftCodes.SourceName" xml:space="preserve"><value>الاسم</value></data>
+  <data name="Admin.GiftCodes.SourceState" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Admin.GiftCodes.LastChecked" xml:space="preserve"><value>آخر فحص</value></data>
+  <data name="Admin.GiftCodes.Found" xml:space="preserve"><value>الرموز التي عُثر عليها</value></data>
+  <data name="Admin.GiftCodes.SourceActions" xml:space="preserve"><value>الإجراءات</value></data>
+  <data name="Admin.GiftCodes.State.New" xml:space="preserve"><value>لم يُفحص بعد</value></data>
+  <data name="Admin.GiftCodes.State.Ok" xml:space="preserve"><value>يعمل</value></data>
+  <data name="Admin.GiftCodes.State.Failed" xml:space="preserve"><value>فشل</value></data>
+  <data name="Admin.GiftCodes.State.Unavailable" xml:space="preserve"><value>غير متاح</value></data>
+  <data name="Admin.GiftCodes.Disabled" xml:space="preserve"><value>متوقف</value></data>
+  <data name="Admin.GiftCodes.Trusted" xml:space="preserve"><value>موثوق</value></data>
+  <data name="Admin.GiftCodes.Enable" xml:space="preserve"><value>تشغيل</value></data>
+  <data name="Admin.GiftCodes.Disable" xml:space="preserve"><value>إيقاف</value></data>
+  <data name="Admin.GiftCodes.Trust" xml:space="preserve"><value>اعتبره موثوقًا</value></data>
+  <data name="Admin.GiftCodes.Untrust" xml:space="preserve"><value>ألغِ الثقة</value></data>
+  <data name="Admin.GiftCodes.Retry" xml:space="preserve"><value>أعد المحاولة</value></data>
+  <data name="Admin.GiftCodes.Remove" xml:space="preserve"><value>إزالة</value></data>
+  <data name="Admin.GiftCodes.AddSource" xml:space="preserve"><value>أضف مصدرًا</value></data>
+  <data name="Admin.GiftCodes.SourceUrl" xml:space="preserve"><value>عنوان الصفحة</value></data>
+  <data name="Admin.GiftCodes.SourceKind" xml:space="preserve"><value>طريقة القراءة</value></data>
+  <data name="Admin.GiftCodes.Kind.kingshot-net" xml:space="preserve"><value>صفحة رموز الهدايا في Kingshot.net</value></data>
+  <data name="Admin.GiftCodes.Kind.section-list" xml:space="preserve"><value>قائمة تحت عنوان</value></data>
+  <data name="Admin.GiftCodes.StartMarker" xml:space="preserve"><value>العنوان الذي يسبق الرموز</value></data>
+  <data name="Admin.GiftCodes.EndMarker" xml:space="preserve"><value>العنوان الذي يلي الرموز</value></data>
+  <data name="Admin.GiftCodes.MarkersHelp" xml:space="preserve"><value>لطريقة "قائمة تحت عنوان": نص العنوان كما هو فوق الرموز الفعّالة، والعنوان التالي (مثل "Expired codes").</value></data>
+  <data name="Admin.GiftCodes.TrustedHelp" xml:space="preserve"><value>موثوق: انشر رموزه دون مراجعة</value></data>
+  <data name="Admin.GiftCodes.Runs" xml:space="preserve"><value>سجل الفحص</value></data>
+  <data name="Admin.GiftCodes.CheckNow" xml:space="preserve"><value>افحص المصادر الآن</value></data>
+  <data name="Admin.GiftCodes.RunsEmpty" xml:space="preserve"><value>لم يجرِ أي فحص بعد.</value></data>
+  <data name="Admin.GiftCodes.RunStarted" xml:space="preserve"><value>البدء</value></data>
+  <data name="Admin.GiftCodes.RunSources" xml:space="preserve"><value>المصادر</value></data>
+  <data name="Admin.GiftCodes.RunSourcesValue" xml:space="preserve"><value>{0} فُحص، {1} فشل، {2} تُخطّي</value></data>
+  <data name="Admin.GiftCodes.RunNew" xml:space="preserve"><value>جديدة</value></data>
+  <data name="Admin.GiftCodes.RunDuplicate" xml:space="preserve"><value>معروفة مسبقًا</value></data>
+  <data name="Admin.GiftCodes.RunExpired" xml:space="preserve"><value>انتهت صلاحيتها</value></data>
+  <data name="Admin.GiftCodes.RunDetails" xml:space="preserve"><value>لكل مصدر</value></data>
+  <data name="Admin.GiftCodes.Trigger.schedule" xml:space="preserve"><value>مجدول</value></data>
+  <data name="Admin.GiftCodes.Trigger.manual" xml:space="preserve"><value>بواسطتك</value></data>
+  <data name="Admin.GiftCodes.Outcome.ok" xml:space="preserve"><value>تم</value></data>
+  <data name="Admin.GiftCodes.Outcome.failed" xml:space="preserve"><value>فشل</value></data>
+  <data name="Admin.GiftCodes.Outcome.unavailable" xml:space="preserve"><value>غير متاح</value></data>
+  <data name="Admin.GiftCodes.Outcome.skipped" xml:space="preserve"><value>تُخطّي</value></data>
+  <data name="Admin.GiftCodes.OutcomeFound" xml:space="preserve"><value>{0} عُثر عليها، {1} جديدة</value></data>
+  <data name="Admin.GiftCodes.Settings" xml:space="preserve"><value>الإعدادات</value></data>
+  <data name="Admin.GiftCodes.Set.Enabled" xml:space="preserve"><value>افحص المصادر وفق جدول</value></data>
+  <data name="Admin.GiftCodes.Set.AutoPublishAll" xml:space="preserve"><value>انشر رموز كل المصادر دون مراجعة</value></data>
+  <data name="Admin.GiftCodes.Set.Interval" xml:space="preserve"><value>الدقائق بين كل فحص وآخر</value></data>
+  <data name="Admin.GiftCodes.Set.NewBadge" xml:space="preserve"><value>عدد الساعات التي يظهر فيها الرمز "جديد"</value></data>
+  <data name="Admin.GiftCodes.Set.Retry" xml:space="preserve"><value>الساعات قبل إعادة تجربة مصدر غير متاح</value></data>
+  <data name="Admin.GiftCodes.Set.Timeout" xml:space="preserve"><value>الثواني المسموح بها لكل مصدر</value></data>
+  <data name="Admin.GiftCodes.Set.RedeemUrl" xml:space="preserve"><value>صفحة الاستبدال الرسمية</value></data>
+  <data name="Admin.GiftCodes.Set.Intro" xml:space="preserve"><value>نص فوق القائمة العامة (اختياري)</value></data>
+  <data name="Admin.GiftCodes.Set.IntroHelp" xml:space="preserve"><value>اتركه فارغًا لاستخدام النص المدمج المترجم.</value></data>
+  <data name="Admin.GiftCodes.Done.saved" xml:space="preserve"><value>حُفظت إعدادات رموز الهدايا.</value></data>
+  <data name="Admin.GiftCodes.Done.added" xml:space="preserve"><value>أصبح الرمز في القائمة.</value></data>
+  <data name="Admin.GiftCodes.Done.ended" xml:space="preserve"><value>أُزيل الرمز من القائمة.</value></data>
+  <data name="Admin.GiftCodes.Done.approved" xml:space="preserve"><value>نُشر الرمز.</value></data>
+  <data name="Admin.GiftCodes.Done.rejected" xml:space="preserve"><value>رُفض الرمز.</value></data>
+  <data name="Admin.GiftCodes.Done.source-added" xml:space="preserve"><value>أُضيف المصدر. ستتم قراءته في الفحص القادم.</value></data>
+  <data name="Admin.GiftCodes.Done.source-changed" xml:space="preserve"><value>حُدّث المصدر.</value></data>
+  <data name="Admin.GiftCodes.Done.source-removed" xml:space="preserve"><value>أُزيل المصدر. تبقى الرموز التي عثر عليها.</value></data>
+  <data name="Admin.GiftCodes.Done.checked" xml:space="preserve"><value>فُحصت المصادر. النتيجة في السجل أدناه.</value></data>
+  <data name="Admin.GiftCodes.Error.missing" xml:space="preserve"><value>لم يعد هذا الرمز أو المصدر موجودًا، أو اتُّخذ قرار بشأنه مسبقًا.</value></data>
+  <data name="Admin.GiftCodes.Error.code-invalid" xml:space="preserve"><value>الرمز من 4 إلى 40 حرفًا أو رقمًا أو شرطة سفلية أو شرطة، ويجب أن يكون تاريخ انتهائه في المستقبل.</value></data>
+  <data name="Admin.GiftCodes.Error.code-duplicate" xml:space="preserve"><value>هذا الرمز موجود في القائمة بالفعل.</value></data>
+  <data name="Admin.GiftCodes.Error.expiry-invalid" xml:space="preserve"><value>تعذّرت قراءة تاريخ الانتهاء.</value></data>
+  <data name="Admin.GiftCodes.Error.Interval" xml:space="preserve"><value>الدقائق بين الفحوص: من 5 إلى 1440.</value></data>
+  <data name="Admin.GiftCodes.Error.NewBadge" xml:space="preserve"><value>ساعات علامة "جديد": من 0 إلى 720.</value></data>
+  <data name="Admin.GiftCodes.Error.Retry" xml:space="preserve"><value>الساعات قبل إعادة المحاولة: من 1 إلى 720.</value></data>
+  <data name="Admin.GiftCodes.Error.Timeout" xml:space="preserve"><value>الثواني لكل مصدر: من 5 إلى 120.</value></data>
+  <data name="Admin.GiftCodes.Error.RedeemUrl" xml:space="preserve"><value>يجب أن تكون صفحة الاستبدال عنوان http(s) كاملًا.</value></data>
+  <data name="Admin.GiftCodes.Error.Intro" xml:space="preserve"><value>يمكن أن يصل النص فوق القائمة إلى 500 حرف كحد أقصى.</value></data>
+  <data name="Admin.GiftCodes.Error.SourceName" xml:space="preserve"><value>أعطِ المصدر اسمًا (حتى 80 حرفًا).</value></data>
+  <data name="Admin.GiftCodes.Error.SourceUrl" xml:space="preserve"><value>يجب أن يكون عنوان الصفحة عنوان http(s) كاملًا.</value></data>
+  <data name="Admin.GiftCodes.Error.SourceKind" xml:space="preserve"><value>اختر طريقة قراءة الصفحة.</value></data>
+  <data name="Admin.GiftCodes.Error.SourceStart" xml:space="preserve"><value>تحتاج طريقة "قائمة تحت عنوان" إلى العنوان الذي يسبق الرموز.</value></data>
+  <data name="Admin.GiftCodes.Error.SourceMarker" xml:space="preserve"><value>يمكن أن يصل العنوان إلى 120 حرفًا كحد أقصى.</value></data>
 </root>
