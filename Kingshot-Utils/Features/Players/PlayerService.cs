@@ -7,9 +7,16 @@ using Microsoft.Extensions.Options;
 namespace Kingshot_Utils.Features.Players;
 
 /// <summary>Player profile and comparison, mapped from MightPulse into view models. Activity fields are never read.</summary>
-public sealed class PlayerService(IMightPulseClient client, IOptions<MightPulseOptions> options)
+public sealed class PlayerService(
+    IMightPulseClient client,
+    IOptions<MightPulseOptions> options,
+    Kingshot_Utils.Images.ImageStore? images = null
+)
 {
     private readonly Uri _assetOrigin = ApiAssetUrl.Origin(options.Value);
+
+    /// <summary>Our own /img/ link for a game image (stored in the database), never the source URL.</summary>
+    private string? Img(string? url) => images is null ? ApiAssetUrl.Resolve(url, _assetOrigin) : images.Local(ApiAssetUrl.Resolve(url, _assetOrigin));
 
     public async Task<PageResult<PlayerProfileVm>> GetProfileAsync(string governorId, CancellationToken ct)
     {
@@ -46,7 +53,7 @@ public sealed class PlayerService(IMightPulseClient client, IOptions<MightPulseO
             Uid = dto.Uid ?? p.Uid,
             NickName = p.NickName,
             Kid = p.Kid,
-            AvatarUrl = ApiAssetUrl.Resolve(p.AvatarUrl, _assetOrigin),
+            AvatarUrl = Img(p.AvatarUrl),
             Alliance = MapAlliance(p.Alliance),
             Power = p.Power,
             Kills = p.Kills,
@@ -101,7 +108,7 @@ public sealed class PlayerService(IMightPulseClient client, IOptions<MightPulseO
     private HeroVm MapHero(HeroDto h) =>
         new(
             h.Name,
-            ApiAssetUrl.Resolve(h.Icon, _assetOrigin),
+            Img(h.Icon),
             h.Level,
             h.Stars,
             (h.SkillLevels ?? []).Select(s => s.Level).ToList(),

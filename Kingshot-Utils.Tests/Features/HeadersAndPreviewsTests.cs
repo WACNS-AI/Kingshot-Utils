@@ -90,10 +90,9 @@ public class HeadersAndPreviewsTests
 
         Assert.Contains("<meta property=\"og:title\" content=\"ManOfSteel\"", html);
         Assert.Contains("<meta property=\"og:description\" content=\"Power 1.03B · Kingdom 1241 · [ULU]\"", html);
-        Assert.Contains(
-            "<meta property=\"og:image\" content=\"https://got-global-avatar.akamaized.net/avatar/2026/06/13/2OkABj_1781330412.png\"",
-            html
-        );
+        // Our own stored copy, as an absolute link; never the game's or the data provider's address.
+        Assert.Matches("<meta property=\"og:image\" content=\"http://localhost/img/[0-9a-f]{40}\"", html);
+        Assert.DoesNotContain("akamaized", html);
     }
 
     [Fact]

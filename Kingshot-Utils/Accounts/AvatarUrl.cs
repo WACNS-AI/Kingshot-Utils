@@ -11,6 +11,10 @@ public static class AvatarUrl
     {
         if (string.IsNullOrWhiteSpace(url) || url.Length > MaxLength)
             return null;
+        // Our own stored game images (/img/<hash>, see Images.ImageStore).
+        if (url.StartsWith(Kingshot_Utils.Images.ImageStore.PathPrefix, StringComparison.Ordinal)
+            && Kingshot_Utils.Images.ImageStore.IsHash(url[Kingshot_Utils.Images.ImageStore.PathPrefix.Length..]))
+            return url;
         if (!Uri.TryCreate(url.Trim(), UriKind.Absolute, out var uri))
             return null;
         return uri.Scheme == Uri.UriSchemeHttps && uri.UserInfo.Length == 0 ? uri.AbsoluteUri : null;
