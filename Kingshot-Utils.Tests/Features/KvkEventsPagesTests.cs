@@ -285,12 +285,13 @@ public class KvkEventsPagesTests
         {
             var (_, html) = await GetAsync(f, url);
             Assert.Contains("data-problem=\"Forbidden\"", html);
-            Assert.Contains("Mighty", html);
+            Assert.Contains("isn&#x27;t available on this site", html);
+            Assert.DoesNotContain("Mighty", html); // visitors never see the data provider or its plans
         }
 
         var (_, ar) = await GetAsync(f, "/kvk/1241", "ar");
         Assert.Contains("data-problem=\"Forbidden\"", ar);
-        Assert.Contains("Mighty", ar);
+        Assert.DoesNotContain("Mighty", ar);
     }
 
     [Fact]

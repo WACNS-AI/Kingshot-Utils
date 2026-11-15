@@ -92,7 +92,7 @@ public class PlayersPagesTests
         Assert.Equal(HttpStatusCode.OK, status);
         Assert.Contains("<meta name=\"retry-after\" content=\"7\"", html);
         Assert.Contains("data-problem=\"Pending\"", html);
-        Assert.Contains("MightPulse is fetching this for the first time", html);
+        Assert.Contains("This is being fetched for the first time", html);
         // What site.js shows once its automatic reloads stop: the stalled sentence and a hidden Reload button.
         Assert.Contains("data-stalled-text=\"This is taking longer than usual. Reload the page to check again.\"", html);
         Assert.Matches("<button type=\"button\"[^>]*data-reload hidden>Reload</button>", html);
@@ -131,7 +131,7 @@ public class PlayersPagesTests
             Kingshot_Utils.Images.ImageStore.PathPrefix + Kingshot_Utils.Images.ImageStore.Hash("https://api.mightpulse.com/assets/icons/hero_headpic_50024.png"),
             html
         );
-        Assert.DoesNotContain("api.mightpulse.com", html);
+        Assert.DoesNotContain("mightpulse", html, StringComparison.OrdinalIgnoreCase); // no image address, credit or link
         Assert.Contains("data-stat=\"vip\"", html);
         Assert.Matches("data-stat=\"vip\"[^>]*>\\s*<dt[^>]*>[^<]*</dt>\\s*<dd[^>]*>\\s*<span class=\"na\">Not available</span>", html);
         Assert.Contains("Hidden by the player", html);
@@ -181,7 +181,7 @@ public class PlayersPagesTests
 
         Assert.Equal(HttpStatusCode.OK, status);
         Assert.Contains("data-problem=\"Unavailable\"", html);
-        Assert.Contains("MightPulse isn&#x27;t responding right now", html);
+        Assert.Contains("Game data isn&#x27;t available right now", html);
         Assert.DoesNotContain("<meta name=\"retry-after\"", html);
     }
 
