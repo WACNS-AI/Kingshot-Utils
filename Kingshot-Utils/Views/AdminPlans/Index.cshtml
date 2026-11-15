@@ -7,13 +7,7 @@
 }
 
 <div class="admin">
-<div class="admin-head">
-    <h1 class="page-title">@L["Admin.Title"]</h1>
-    <form method="post" action="/admin/logout">
-        @Html.AntiForgeryToken()
-        <button type="submit" class="btn btn-outline-primary">@L["Admin.SignOut"]</button>
-    </form>
-</div>
+<partial name="_AdminNav" model="@("plans")" />
 
 @if (Model.Done is { } done)
 {
@@ -22,8 +16,6 @@
         <p class="notice-text">@L[$"Admin.Plans.Done.{done}"]</p>
     </div>
 }
-
-<partial name="_AdminNav" model="@("plans")" />
 
 <div class="admin-panes">
     @foreach (var code in Model.Errors)
@@ -34,48 +26,66 @@
         </div>
     }
 
-    <h2 class="admin-group-title">@L["Admin.Plans.ListTitle"]</h2>
-    <p class="meta admin-keys-help">@L["Admin.Plans.Help"]</p>
+    @* ---- Each plan folds to one line: its name, key and whether it is shown. ---- *@
+    <section class="admin-card" aria-labelledby="plans-list">
+        <div class="admin-card-head">
+            <h2 class="admin-card-title" id="plans-list">@L["Admin.Plans.ListTitle"]</h2>
+        </div>
+        <p class="meta admin-card-lede">@L["Admin.Plans.Help"]</p>
 
-    <ul class="admin-keys">
-        @foreach (var p in Model.Plans)
-        {
-            <li class="admin-key admin-plan" data-plan="@p.Key" data-plan-default="@(p.IsDefault ? "true" : "false")">
-                <div class="admin-key-main">
-                    <strong class="admin-key-label" dir="auto">@p.Name</strong>
-                    <code dir="ltr">@p.Key</code>
-                    @if (p.IsDefault)
-                    {
-                        <span class="acct-tag">@L["Admin.Plans.Default"]</span>
-                    }
-                    <span class="admin-state @(p.Enabled ? "admin-state--ok" : "")">@L[p.Enabled ? "Admin.Plans.Shown" : "Admin.Plans.Hidden"]</span>
-                </div>
-                <form method="post" action="/admin/plans/@p.Id/save" class="admin-form" novalidate>
-                    @Html.AntiForgeryToken()
-                    <partial name="_PlanFields" model="@((p, p.Id.ToString()))" />
-                    <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Plans.Save"]</button>
-                </form>
-                @if (!p.IsDefault)
-                {
-                    <form method="post" action="/admin/plans/@p.Id/delete">
-                        @Html.AntiForgeryToken()
-                        <button type="submit" class="btn btn-outline-primary">@L["Admin.Plans.Delete"]</button>
-                    </form>
-                }
-            </li>
-        }
-    </ul>
+        <div class="admin-fold-list">
+            @foreach (var p in Model.Plans)
+            {
+                <details class="admin-fold admin-plan" data-plan="@p.Key" data-plan-default="@(p.IsDefault ? "true" : "false")">
+                    <summary>
+                        <span class="admin-fold-text">
+                            <span class="admin-fold-title" dir="auto">@p.Name</span>
+                            <span class="admin-fold-hint">
+                                <code dir="ltr">@p.Key</code>
+                                @if (p.IsDefault)
+                                {
+                                    <span class="acct-tag">@L["Admin.Plans.Default"]</span>
+                                }
+                                <span class="admin-state @(p.Enabled ? "admin-state--ok" : "")">@L[p.Enabled ? "Admin.Plans.Shown" : "Admin.Plans.Hidden"]</span>
+                            </span>
+                        </span>
+                        <svg class="summary-chevron" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" /></svg>
+                    </summary>
+                    <div class="admin-fold-body">
+                        <form method="post" action="/admin/plans/@p.Id/save" class="admin-form" novalidate>
+                            @Html.AntiForgeryToken()
+                            <partial name="_PlanFields" model="@((p, p.Id.ToString()))" />
+                            <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Plans.Save"]</button>
+                        </form>
+                        @if (!p.IsDefault)
+                        {
+                            <form method="post" action="/admin/plans/@p.Id/delete">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-outline-primary admin-btn-danger">@L["Admin.Plans.Delete"]</button>
+                            </form>
+                        }
+                    </div>
+                </details>
+            }
+        </div>
+    </section>
 
-    <form method="post" action="/admin/plans/add" class="admin-form admin-keys-add" novalidate>
-        @Html.AntiForgeryToken()
-        <fieldset class="admin-group">
-            <legend class="admin-group-title">@L["Admin.Plans.AddTitle"]</legend>
-            <label class="form-label" for="plan-key-new">@L["Admin.Plans.Key"]</label>
-            <input class="form-control" id="plan-key-new" name="key" type="text" dir="ltr" maxlength="@PlanService.KeyMaxLength" autocomplete="off" required value="@blank.Key" />
-            <p class="meta">@L["Admin.Plans.KeyHelp"]</p>
-            <partial name="_PlanFields" model="@((blank, "new"))" />
-        </fieldset>
-        <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Plans.Add"]</button>
-    </form>
+    @* ---- New plan: closed until needed, open when the last try came back with errors. ---- *@
+    <section class="admin-card">
+        <form method="post" action="/admin/plans/add" class="admin-form" novalidate>
+            @Html.AntiForgeryToken()
+            <details class="admin-fold" open="@(Model.NewPlan is not null && Model.Errors.Count > 0)">
+                <partial name="_AdminFold" model='(L["Admin.Plans.AddTitle"].Value, (string?)null)' />
+                <fieldset class="admin-group admin-fold-body">
+                    <legend class="visually-hidden">@L["Admin.Plans.AddTitle"]</legend>
+                    <label class="form-label" for="plan-key-new">@L["Admin.Plans.Key"]</label>
+                    <input class="form-control" id="plan-key-new" name="key" type="text" dir="ltr" maxlength="@PlanService.KeyMaxLength" autocomplete="off" required value="@blank.Key" />
+                    <p class="meta">@L["Admin.Plans.KeyHelp"]</p>
+                    <partial name="_PlanFields" model="@((blank, "new"))" />
+                    <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Plans.Add"]</button>
+                </fieldset>
+            </details>
+        </form>
+    </section>
 </div>
 </div>

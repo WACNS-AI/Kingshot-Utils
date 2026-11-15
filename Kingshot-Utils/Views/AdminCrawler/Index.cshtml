@@ -12,18 +12,17 @@
     string Iso(DateTimeOffset d) => d.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", inv);
     string Plain(DateTimeOffset d) => d.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss", inv) + " UTC";
     bool Bad(string code) => Model.Errors.Contains(code);
+    bool AnyBad(params string[] codes) => codes.Any(Bad);
+    string Fmt(string key, params object[] args) => string.Format(CultureInfo.CurrentCulture, L[key].Value, args);
     var queued = st.Kinds.Sum(k => k.Total);
     var dueNow = st.Kinds.Sum(k => k.Due);
+    var limit = s.CrawlerMaxCallsPerDay;
+    var pct = limit > 0 ? Math.Clamp((int)Math.Round(100.0 * st.CallsToday / limit), 0, 100) : 100;
+    var tone = pct >= 95 ? " fill--full" : pct >= 80 ? " fill--high" : "";
 }
 
 <div class="admin">
-<div class="admin-head">
-    <h1 class="page-title">@L["Admin.Title"]</h1>
-    <form method="post" action="/admin/logout">
-        @Html.AntiForgeryToken()
-        <button type="submit" class="btn btn-outline-primary">@L["Admin.SignOut"]</button>
-    </form>
-</div>
+<partial name="_AdminNav" model="@("crawler")" />
 
 @if (Model.Done is { } done)
 {
@@ -32,8 +31,6 @@
         <p class="notice-text">@L[$"Admin.Crawler.Done.{done}"]</p>
     </div>
 }
-
-<partial name="_AdminNav" model="@("crawler")" />
 
 <div class="admin-panes">
     @if (Model.Errors.Count > 0)
@@ -49,179 +46,274 @@
         </div>
     }
 
-    <h2 class="admin-group-title">@L["Admin.Crawler.Heading"]</h2>
-    <p class="meta admin-keys-help">@L["Admin.Crawler.Help"]</p>
+    @* ---- Status: is it running, how much of today's budget it has spent, what happened last. ---- *@
+    <section class="admin-card" aria-labelledby="crawler-status" data-crawler-state="@(s.CrawlerEnabled ? "on" : "off")">
+        <div class="admin-card-head">
+            <h2 class="admin-card-title" id="crawler-status">@L["Admin.Crawler.Card.Status"]</h2>
+            <span class="admin-state @(s.CrawlerEnabled ? "admin-state--ok" : "admin-state--bad")">@L[s.CrawlerEnabled ? "Admin.Crawler.On" : "Admin.Crawler.Off"]</span>
+        </div>
+        <p class="meta admin-card-lede">@L["Admin.Crawler.Help"]</p>
 
-    <ul class="stat-row" aria-label="@L["Admin.Crawler.Status"]">
-        <li class="stat-tile" data-crawler-state="@(s.CrawlerEnabled ? "on" : "off")">
-            <span class="stat-label">@L["Admin.Crawler.State"]</span>
-            <span class="stat-value"><span class="admin-state @(s.CrawlerEnabled ? "admin-state--ok" : "")">@L[s.CrawlerEnabled ? "Admin.Crawler.On" : "Admin.Crawler.Off"]</span></span>
-        </li>
-        <li class="stat-tile" data-stat="calls-today">
-            <span class="stat-label">@L["Admin.Crawler.CallsToday"]</span>
-            <span class="stat-value">@AdminCrawlerController.Num(st.CallsToday) <small>/ @AdminCrawlerController.Num(s.CrawlerMaxCallsPerDay)</small></span>
-        </li>
-        <li class="stat-tile" data-stat="queued"><span class="stat-label">@L["Admin.Crawler.Queued"]</span><span class="stat-value">@AdminCrawlerController.Num(queued)</span></li>
-        <li class="stat-tile" data-stat="due"><span class="stat-label">@L["Admin.Crawler.DueNow"]</span><span class="stat-value">@AdminCrawlerController.Num(dueNow)</span></li>
-        <li class="stat-tile" data-stat="indexed-players"><span class="stat-label">@L["Admin.Crawler.IndexedPlayers"]</span><span class="stat-value">@AdminCrawlerController.Num(Model.IndexedPlayers)</span></li>
-        <li class="stat-tile" data-stat="indexed-alliances"><span class="stat-label">@L["Admin.Crawler.IndexedAlliances"]</span><span class="stat-value">@AdminCrawlerController.Num(Model.IndexedAlliances)</span></li>
-    </ul>
-
-    <p class="meta" data-crawler-last>
-        @if (st.LastTickUtc is { } last)
-        {
-            @L["Admin.Crawler.LastRun"] <time datetime="@Iso(last)" data-local="both">@Plain(last)</time>
-            <span>· @string.Format(CultureInfo.CurrentCulture, L["Admin.Crawler.LastCalls"].Value, st.LastTickCalls)</span>
-            @if (st.LastStop is { } stop)
-            {
-                <span>· @(L[$"Admin.Crawler.Stop.{stop}"].ResourceNotFound ? stop : L[$"Admin.Crawler.Stop.{stop}"].Value)</span>
-            }
-        }
-        else
-        {
-            @L["Admin.Crawler.NotRunYet"]
-        }
-        @if (st.LastError is { } err)
-        {
-            <span class="admin-state admin-state--bad" dir="ltr">@err</span>
-        }
-    </p>
-    @if (s.CrawlerScope == CrawlerScope.All)
-    {
-        <p class="meta" data-crawler-listing>
-            @if (st.AllKingdomsListedUtc is { } listed)
-            {
-                @L["Admin.Crawler.ListedAll"] <time datetime="@Iso(listed)" data-local="both">@Plain(listed)</time>
-            }
-            else
-            {
-                @string.Format(CultureInfo.CurrentCulture, L["Admin.Crawler.Listing"].Value, st.AllKingdomsNextPage ?? 1)
-            }
+        <p class="meta fill-caption" id="crawler-calls-label" data-stat="calls-today">
+            <span>@L["Admin.Crawler.CallsToday"]</span>
+            <span class="num">@AdminCrawlerController.Num(st.CallsToday) / @AdminCrawlerController.Num(limit)</span>
         </p>
-    }
+        <div class="fill@(tone)" role="meter" aria-labelledby="crawler-calls-label" aria-valuemin="0" aria-valuemax="@limit"
+             aria-valuenow="@Math.Min(st.CallsToday, limit)" style="--fill: @pct.ToString(inv)%"><span class="fill-bar"></span></div>
 
-    @if (st.Kinds.Count > 0)
-    {
-        <ul class="admin-data-kinds" aria-label="@L["Admin.Crawler.Queued"]">
-            @foreach (var k in st.Kinds)
+        <dl class="admin-kv">
+            <dt>@L["Admin.Crawler.LastRunLabel"]</dt>
+            <dd data-crawler-last>
+                @if (st.LastTickUtc is { } last)
+                {
+                    <time datetime="@Iso(last)" data-local="both">@Plain(last)</time>
+                    <span>· @Fmt("Admin.Crawler.LastCalls", st.LastTickCalls)</span>
+                    @if (st.LastStop is { } stop)
+                    {
+                        <span>· @(L[$"Admin.Crawler.Stop.{stop}"].ResourceNotFound ? stop : L[$"Admin.Crawler.Stop.{stop}"].Value)</span>
+                    }
+                }
+                else
+                {
+                    @L["Admin.Crawler.NotRunYet"]
+                }
+                @if (st.LastError is { } err)
+                {
+                    <span class="admin-state admin-state--bad" dir="ltr">@err</span>
+                }
+            </dd>
+            @if (s.CrawlerScope == CrawlerScope.All)
             {
-                <li class="chip" data-queue-kind="@k.Kind"><code dir="ltr">@k.Kind</code> <span>@AdminCrawlerController.Num(k.Total)</span> <span class="meta">(@string.Format(CultureInfo.CurrentCulture, L["Admin.Crawler.DueCount"].Value, AdminCrawlerController.Num(k.Due)))</span></li>
+                <dt>@L["Admin.Crawler.ListLabel"]</dt>
+                <dd data-crawler-listing>
+                    @if (st.AllKingdomsListedUtc is { } listed)
+                    {
+                        <time datetime="@Iso(listed)" data-local="both">@Plain(listed)</time>
+                    }
+                    else
+                    {
+                        @Fmt("Admin.Crawler.Listing", st.AllKingdomsNextPage ?? 1)
+                    }
+                </dd>
             }
+        </dl>
+
+        <div class="admin-actions">
+            <form method="post" action="/admin/crawler/run">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-primary" disabled="@(!s.CrawlerEnabled)">@L["Admin.Crawler.RunNow"]</button>
+            </form>
+        </div>
+    </section>
+
+    @* ---- Queue: what is waiting, by kind, and the two ways to reset it. ---- *@
+    <section class="admin-card" aria-labelledby="crawler-queue">
+        <div class="admin-card-head">
+            <h2 class="admin-card-title" id="crawler-queue">@L["Admin.Crawler.Card.Queue"]</h2>
+        </div>
+        <ul class="stat-row" aria-label="@L["Admin.Crawler.Status"]">
+            <li class="stat-tile" data-stat="queued"><span class="stat-label">@L["Admin.Crawler.Queued"]</span><span class="stat-value">@AdminCrawlerController.Num(queued)</span></li>
+            <li class="stat-tile" data-stat="due"><span class="stat-label">@L["Admin.Crawler.DueNow"]</span><span class="stat-value">@AdminCrawlerController.Num(dueNow)</span></li>
         </ul>
-    }
 
-    <div class="crawler-actions">
-        <form method="post" action="/admin/crawler/run">
-            @Html.AntiForgeryToken()
-            <button type="submit" class="btn btn-primary" disabled="@(!s.CrawlerEnabled)">@L["Admin.Crawler.RunNow"]</button>
-        </form>
-        <form method="post" action="/admin/crawler/reseed">
-            @Html.AntiForgeryToken()
-            <button type="submit" class="btn btn-outline-primary">@L["Admin.Crawler.Reseed"]</button>
-        </form>
-        <form method="post" action="/admin/crawler/clear">
-            @Html.AntiForgeryToken()
-            <button type="submit" class="btn btn-outline-primary">@L["Admin.Crawler.Clear"]</button>
-        </form>
-        <form method="post" action="/admin/crawler/rebuild-search">
-            @Html.AntiForgeryToken()
-            <button type="submit" class="btn btn-outline-primary">@L["Admin.Crawler.Rebuild"]</button>
-        </form>
-    </div>
+        @if (st.Kinds.Count > 0)
+        {
+            <div class="table-responsive panel panel--flush">
+                <table class="data-table log-table" aria-label="@L["Admin.Crawler.Queued"]">
+                    <thead>
+                        <tr>
+                            <th scope="col">@L["Admin.Crawler.Kind"]</th>
+                            <th scope="col" class="num">@L["Admin.Crawler.Queued"]</th>
+                            <th scope="col" class="num">@L["Admin.Crawler.DueNow"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var k in st.Kinds)
+                        {
+                            <tr data-queue-kind="@k.Kind">
+                                <th scope="row"><code dir="ltr">@k.Kind</code></th>
+                                <td class="num">@AdminCrawlerController.Num(k.Total)</td>
+                                <td class="num">@Fmt("Admin.Crawler.DueCount", AdminCrawlerController.Num(k.Due))</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
 
-    <h2 class="admin-group-title">@L["Admin.Crawler.Settings"]</h2>
-    <form method="post" action="/admin/crawler/settings" class="admin-form crawler-settings" data-crawler-settings>
-        @Html.AntiForgeryToken()
-
-        <div class="form-check">
-            <input class="form-check-input" id="c-enabled" name="enabled" type="checkbox" value="true" checked="@f.Enabled" />
-            <label class="form-check-label" for="c-enabled">@L["Admin.Crawler.Set.Enabled"]</label>
+        <div class="admin-actions">
+            <form method="post" action="/admin/crawler/reseed">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-primary">@L["Admin.Crawler.Reseed"]</button>
+            </form>
+            <form method="post" action="/admin/crawler/clear">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-primary admin-btn-danger">@L["Admin.Crawler.Clear"]</button>
+            </form>
         </div>
+    </section>
 
-        <fieldset class="crawler-scope">
-            <legend class="form-label">@L["Admin.Crawler.Set.Scope"]</legend>
-            @foreach (var scope in Enum.GetValues<CrawlerScope>())
-            {
-                var id = "c-scope-" + scope.ToString().ToLowerInvariant();
-                <div class="form-check">
-                    <input class="form-check-input" id="@id" name="scope" type="radio" value="@scope" checked="@(f.Scope == scope.ToString())" />
-                    <label class="form-check-label" for="@id">@L[$"Admin.Crawler.Scope.{scope}"]</label>
+    @* ---- Search index: what name search can find today. ---- *@
+    <section class="admin-card" aria-labelledby="crawler-search">
+        <div class="admin-card-head">
+            <h2 class="admin-card-title" id="crawler-search">@L["Admin.Crawler.Card.Search"]</h2>
+        </div>
+        <ul class="stat-row">
+            <li class="stat-tile" data-stat="indexed-players"><span class="stat-label">@L["Admin.Crawler.IndexedPlayers"]</span><span class="stat-value">@AdminCrawlerController.Num(Model.IndexedPlayers)</span></li>
+            <li class="stat-tile" data-stat="indexed-alliances"><span class="stat-label">@L["Admin.Crawler.IndexedAlliances"]</span><span class="stat-value">@AdminCrawlerController.Num(Model.IndexedAlliances)</span></li>
+        </ul>
+        <div class="admin-actions">
+            <form method="post" action="/admin/crawler/rebuild-search">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-primary">@L["Admin.Crawler.Rebuild"]</button>
+            </form>
+        </div>
+    </section>
+
+    @* ---- Settings, folded by topic. A group with an error opens on load. ---- *@
+    <section class="admin-card" aria-labelledby="crawler-settings">
+        <div class="admin-card-head">
+            <h2 class="admin-card-title" id="crawler-settings">@L["Admin.Crawler.Settings"]</h2>
+        </div>
+        <form method="post" action="/admin/crawler/settings" class="admin-form crawler-settings" data-crawler-settings>
+            @Html.AntiForgeryToken()
+
+            <details class="admin-fold" open="@AnyBad("Scope", "Kingdoms", "KingdomsEmpty", "NoHome", "Interval")">
+                <summary>
+                    <span class="admin-fold-text">
+                        <span class="admin-fold-title">@L["Admin.Crawler.Fold.Schedule"]</span>
+                        <span class="admin-fold-hint">@L[$"Admin.Crawler.Scope.{s.CrawlerScope}"] · @Fmt("Admin.Crawler.Fold.ScheduleHint", AdminCrawlerController.Num(s.CrawlerIntervalHours))</span>
+                    </span>
+                    <svg class="summary-chevron" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" /></svg>
+                </summary>
+                <div class="admin-fold-body">
+                    <div class="form-check">
+                        <input class="form-check-input" id="c-enabled" name="enabled" type="checkbox" value="true" checked="@f.Enabled" />
+                        <label class="form-check-label" for="c-enabled">@L["Admin.Crawler.Set.Enabled"]</label>
+                    </div>
+
+                    <fieldset class="crawler-scope">
+                        <legend class="form-label">@L["Admin.Crawler.Set.Scope"]</legend>
+                        @foreach (var scope in Enum.GetValues<CrawlerScope>())
+                        {
+                            var id = "c-scope-" + scope.ToString().ToLowerInvariant();
+                            <div class="form-check">
+                                <input class="form-check-input" id="@id" name="scope" type="radio" value="@scope" checked="@(f.Scope == scope.ToString())" />
+                                <label class="form-check-label" for="@id">@L[$"Admin.Crawler.Scope.{scope}"]</label>
+                            </div>
+                        }
+                    </fieldset>
+
+                    <label class="form-label" for="c-kingdoms">@L["Admin.Crawler.Set.Kingdoms"]</label>
+                    <textarea class="form-control@(Bad("Kingdoms") || Bad("KingdomsEmpty") ? " is-invalid" : "")" id="c-kingdoms" name="kingdoms" dir="ltr" rows="2" spellcheck="false" placeholder="2585, 1241" aria-describedby="c-kingdoms-help">@f.Kingdoms</textarea>
+                    <p class="meta" id="c-kingdoms-help">@L["Admin.Crawler.Set.KingdomsHelp"]</p>
+
+                    <div class="crawler-grid">
+                        <div>
+                            <label class="form-label" for="c-interval">@L["Admin.Crawler.Set.Interval"]</label>
+                            <input class="form-control@(Bad("Interval") ? " is-invalid" : "")" id="c-interval" name="intervalHours" type="number" inputmode="numeric" min="1" max="720" required value="@f.IntervalHours" list="c-interval-presets" />
+                            <datalist id="c-interval-presets"><option value="6"></option><option value="12"></option><option value="24"></option><option value="48"></option><option value="168"></option></datalist>
+                        </div>
+                    </div>
                 </div>
-            }
-        </fieldset>
+            </details>
 
-        <label class="form-label" for="c-kingdoms">@L["Admin.Crawler.Set.Kingdoms"]</label>
-        <textarea class="form-control@(Bad("Kingdoms") || Bad("KingdomsEmpty") ? " is-invalid" : "")" id="c-kingdoms" name="kingdoms" dir="ltr" rows="2" spellcheck="false" placeholder="2585, 1241">@f.Kingdoms</textarea>
-        <p class="meta">@L["Admin.Crawler.Set.KingdomsHelp"]</p>
+            <details class="admin-fold" open="@AnyBad("PerDay", "PerMinute", "Tick", "Parallelism", "Reserve", "Retry")">
+                <summary>
+                    <span class="admin-fold-text">
+                        <span class="admin-fold-title">@L["Admin.Crawler.Fold.Budget"]</span>
+                        <span class="admin-fold-hint">@Fmt("Admin.Crawler.Fold.BudgetHint", AdminCrawlerController.Num(s.CrawlerMaxCallsPerDay), AdminCrawlerController.Num(s.CrawlerMaxCallsPerMinute))</span>
+                    </span>
+                    <svg class="summary-chevron" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" /></svg>
+                </summary>
+                <div class="admin-fold-body">
+                    <div class="crawler-grid">
+                        <div>
+                            <label class="form-label" for="c-perday">@L["Admin.Crawler.Set.PerDay"]</label>
+                            <input class="form-control@(Bad("PerDay") ? " is-invalid" : "")" id="c-perday" name="maxCallsPerDay" type="number" inputmode="numeric" min="0" max="1000000" required value="@f.MaxCallsPerDay" />
+                        </div>
+                        <div>
+                            <label class="form-label" for="c-perminute">@L["Admin.Crawler.Set.PerMinute"]</label>
+                            <input class="form-control@(Bad("PerMinute") ? " is-invalid" : "")" id="c-perminute" name="maxCallsPerMinute" type="number" inputmode="numeric" min="1" max="1000" required value="@f.MaxCallsPerMinute" />
+                        </div>
+                        <div>
+                            <label class="form-label" for="c-parallel">@L["Admin.Crawler.Set.Parallelism"]</label>
+                            <input class="form-control@(Bad("Parallelism") ? " is-invalid" : "")" id="c-parallel" name="parallelism" type="number" inputmode="numeric" min="1" max="@CrawlerJob.MaxParallelism" required value="@f.Parallelism" />
+                        </div>
+                        <div>
+                            <label class="form-label" for="c-tick">@L["Admin.Crawler.Set.Tick"]</label>
+                            <input class="form-control@(Bad("Tick") ? " is-invalid" : "")" id="c-tick" name="tickSeconds" type="number" inputmode="numeric" min="5" max="3600" required value="@f.TickSeconds" />
+                        </div>
+                        <div>
+                            <label class="form-label" for="c-retry">@L["Admin.Crawler.Set.Retry"]</label>
+                            <input class="form-control@(Bad("Retry") ? " is-invalid" : "")" id="c-retry" name="retryMinutes" type="number" inputmode="numeric" min="1" max="1440" required value="@f.RetryMinutes" />
+                        </div>
+                    </div>
+                    <label class="form-label" for="c-reserve">@L["Admin.Crawler.Set.Reserve"]</label>
+                    <input class="form-control@(Bad("Reserve") ? " is-invalid" : "")" id="c-reserve" name="visitorReserve" type="number" inputmode="numeric" min="0" max="1000000" required value="@f.VisitorReserve" aria-describedby="c-reserve-help" />
+                    <p class="meta" id="c-reserve-help">@L["Admin.Crawler.Set.ReserveHelp"]</p>
+                </div>
+            </details>
 
-        <div class="crawler-grid">
-            <div>
-                <label class="form-label" for="c-interval">@L["Admin.Crawler.Set.Interval"]</label>
-                <input class="form-control@(Bad("Interval") ? " is-invalid" : "")" id="c-interval" name="intervalHours" type="number" min="1" max="720" required value="@f.IntervalHours" list="c-interval-presets" />
-                <datalist id="c-interval-presets"><option value="6"></option><option value="12"></option><option value="24"></option><option value="48"></option><option value="168"></option></datalist>
-            </div>
-            <div>
-                <label class="form-label" for="c-perday">@L["Admin.Crawler.Set.PerDay"]</label>
-                <input class="form-control@(Bad("PerDay") ? " is-invalid" : "")" id="c-perday" name="maxCallsPerDay" type="number" min="0" max="1000000" required value="@f.MaxCallsPerDay" />
-            </div>
-            <div>
-                <label class="form-label" for="c-perminute">@L["Admin.Crawler.Set.PerMinute"]</label>
-                <input class="form-control@(Bad("PerMinute") ? " is-invalid" : "")" id="c-perminute" name="maxCallsPerMinute" type="number" min="1" max="1000" required value="@f.MaxCallsPerMinute" />
-            </div>
-            <div>
-                <label class="form-label" for="c-tick">@L["Admin.Crawler.Set.Tick"]</label>
-                <input class="form-control@(Bad("Tick") ? " is-invalid" : "")" id="c-tick" name="tickSeconds" type="number" min="5" max="3600" required value="@f.TickSeconds" />
-            </div>
-            <div>
-                <label class="form-label" for="c-alliances">@L["Admin.Crawler.Set.Alliances"]</label>
-                <input class="form-control@(Bad("Alliances") ? " is-invalid" : "")" id="c-alliances" name="alliancesPerKingdom" type="number" min="0" max="100" required value="@f.AlliancesPerKingdom" />
-            </div>
-            <div>
-                <label class="form-label" for="c-pagesize">@L["Admin.Crawler.Set.PageSize"]</label>
-                <input class="form-control@(Bad("PageSize") ? " is-invalid" : "")" id="c-pagesize" name="kingdomPageSize" type="number" min="1" max="100" required value="@f.KingdomPageSize" />
-            </div>
-            <div>
-                <label class="form-label" for="c-parallel">@L["Admin.Crawler.Set.Parallelism"]</label>
-                <input class="form-control@(Bad("Parallelism") ? " is-invalid" : "")" id="c-parallel" name="parallelism" type="number" min="1" max="@CrawlerJob.MaxParallelism" required value="@f.Parallelism" />
-            </div>
-            <div>
-                <label class="form-label" for="c-reserve">@L["Admin.Crawler.Set.Reserve"]</label>
-                <input class="form-control@(Bad("Reserve") ? " is-invalid" : "")" id="c-reserve" name="visitorReserve" type="number" min="0" max="1000000" required value="@f.VisitorReserve" aria-describedby="c-reserve-help" />
-                <p class="meta" id="c-reserve-help">@L["Admin.Crawler.Set.ReserveHelp"]</p>
-            </div>
-            <div>
-                <label class="form-label" for="c-retry">@L["Admin.Crawler.Set.Retry"]</label>
-                <input class="form-control@(Bad("Retry") ? " is-invalid" : "")" id="c-retry" name="retryMinutes" type="number" min="1" max="1440" required value="@f.RetryMinutes" />
-            </div>
-        </div>
+            <details class="admin-fold" open="@AnyBad("Alliances", "PageSize")">
+                <summary>
+                    <span class="admin-fold-text">
+                        <span class="admin-fold-title">@L["Admin.Crawler.Fold.Fetch"]</span>
+                        <span class="admin-fold-hint">@Fmt("Admin.Crawler.Fold.FetchHint", AdminCrawlerController.Num(s.CrawlerAlliancesPerKingdom))</span>
+                    </span>
+                    <svg class="summary-chevron" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" /></svg>
+                </summary>
+                <div class="admin-fold-body">
+                    <div class="crawler-grid">
+                        <div>
+                            <label class="form-label" for="c-alliances">@L["Admin.Crawler.Set.Alliances"]</label>
+                            <input class="form-control@(Bad("Alliances") ? " is-invalid" : "")" id="c-alliances" name="alliancesPerKingdom" type="number" inputmode="numeric" min="0" max="100" required value="@f.AlliancesPerKingdom" />
+                        </div>
+                        <div>
+                            <label class="form-label" for="c-pagesize">@L["Admin.Crawler.Set.PageSize"]</label>
+                            <input class="form-control@(Bad("PageSize") ? " is-invalid" : "")" id="c-pagesize" name="kingdomPageSize" type="number" inputmode="numeric" min="1" max="100" required value="@f.KingdomPageSize" />
+                        </div>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" id="c-top" name="topPlayers" type="checkbox" value="true" checked="@f.TopPlayers" />
+                        <label class="form-check-label" for="c-top">@L["Admin.Crawler.Set.TopPlayers"]</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" id="c-details" name="playerDetails" type="checkbox" value="true" checked="@f.PlayerDetails" />
+                        <label class="form-check-label" for="c-details">@L["Admin.Crawler.Set.PlayerDetails"]</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" id="c-stored" name="refreshStored" type="checkbox" value="true" checked="@f.RefreshStored" />
+                        <label class="form-check-label" for="c-stored">@L["Admin.Crawler.Set.RefreshStored"]</label>
+                    </div>
+                    <p class="meta">@L["Admin.Crawler.Set.Cost"]</p>
+                </div>
+            </details>
 
-        <div class="form-check">
-            <input class="form-check-input" id="c-stored" name="refreshStored" type="checkbox" value="true" checked="@f.RefreshStored" />
-            <label class="form-check-label" for="c-stored">@L["Admin.Crawler.Set.RefreshStored"]</label>
-        </div>
-        <div class="form-check">
-            <input class="form-check-input" id="c-top" name="topPlayers" type="checkbox" value="true" checked="@f.TopPlayers" />
-            <label class="form-check-label" for="c-top">@L["Admin.Crawler.Set.TopPlayers"]</label>
-        </div>
-        <div class="form-check">
-            <input class="form-check-input" id="c-details" name="playerDetails" type="checkbox" value="true" checked="@f.PlayerDetails" />
-            <label class="form-check-label" for="c-details">@L["Admin.Crawler.Set.PlayerDetails"]</label>
-        </div>
-        <p class="meta">@L["Admin.Crawler.Set.Cost"]</p>
+            <details class="admin-fold" open="@AnyBad("MinChars", "MaxResults")">
+                <summary>
+                    <span class="admin-fold-text">
+                        <span class="admin-fold-title">@L["Admin.Crawler.SearchSettings"]</span>
+                        <span class="admin-fold-hint">@Fmt("Admin.Crawler.Fold.SearchHint", AdminCrawlerController.Num(s.SearchMinChars), AdminCrawlerController.Num(s.SearchMaxResults))</span>
+                    </span>
+                    <svg class="summary-chevron" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" /></svg>
+                </summary>
+                <div class="admin-fold-body">
+                    <div class="crawler-grid">
+                        <div>
+                            <label class="form-label" for="c-minchars">@L["Admin.Crawler.Set.MinChars"]</label>
+                            <input class="form-control@(Bad("MinChars") ? " is-invalid" : "")" id="c-minchars" name="searchMinChars" type="number" inputmode="numeric" min="1" max="20" required value="@f.SearchMinChars" />
+                        </div>
+                        <div>
+                            <label class="form-label" for="c-maxresults">@L["Admin.Crawler.Set.MaxResults"]</label>
+                            <input class="form-control@(Bad("MaxResults") ? " is-invalid" : "")" id="c-maxresults" name="searchMaxResults" type="number" inputmode="numeric" min="5" max="200" required value="@f.SearchMaxResults" />
+                        </div>
+                    </div>
+                </div>
+            </details>
 
-        <h3 class="admin-group-title">@L["Admin.Crawler.SearchSettings"]</h3>
-        <div class="crawler-grid">
-            <div>
-                <label class="form-label" for="c-minchars">@L["Admin.Crawler.Set.MinChars"]</label>
-                <input class="form-control@(Bad("MinChars") ? " is-invalid" : "")" id="c-minchars" name="searchMinChars" type="number" min="1" max="20" required value="@f.SearchMinChars" />
-            </div>
-            <div>
-                <label class="form-label" for="c-maxresults">@L["Admin.Crawler.Set.MaxResults"]</label>
-                <input class="form-control@(Bad("MaxResults") ? " is-invalid" : "")" id="c-maxresults" name="searchMaxResults" type="number" min="5" max="200" required value="@f.SearchMaxResults" />
-            </div>
-        </div>
-
-        <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Settings.Save"]</button>
-    </form>
+            <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Settings.Save"]</button>
+        </form>
+    </section>
 </div>
 </div>

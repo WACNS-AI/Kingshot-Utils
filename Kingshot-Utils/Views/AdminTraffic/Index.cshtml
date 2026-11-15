@@ -37,13 +37,7 @@
 }
 
 <div class="admin">
-<div class="admin-head">
-    <h1 class="page-title">@L["Admin.Title"]</h1>
-    <form method="post" action="/admin/logout">
-        @Html.AntiForgeryToken()
-        <button type="submit" class="btn btn-outline-primary">@L["Admin.SignOut"]</button>
-    </form>
-</div>
+<partial name="_AdminNav" model="@("traffic")" />
 
 @if (Model.Done is not null)
 {
@@ -52,8 +46,6 @@
         <p class="notice-text">@L["Admin.Done.saved"]</p>
     </div>
 }
-
-<partial name="_AdminNav" model="@("traffic")" />
 
 <div class="admin-panes">
     @if (Model.Error is not null)
@@ -71,7 +63,10 @@
         </div>
     }
 
-    <h2 class="admin-group-title">@L["Admin.Traffic.Heading"]</h2>
+    <section class="admin-card">
+    <div class="admin-card-head">
+        <h2 class="admin-card-title">@L["Admin.Traffic.Heading"]</h2>
+    </div>
 
     <form method="get" action="/admin/traffic" class="admin-form log-filters" role="search">
         <div class="log-filter">
@@ -83,6 +78,10 @@
                 }
             </select>
         </div>
+        @{ var extraFilters = new object?[] { f.From, f.To, f.Ip, f.Path, f.Status, f.Country, f.User, f.Bot is "yes" or "no" ? f.Bot : null, f.Method, f.Static ? "y" : null }.Count(x => x is string str ? str.Length > 0 : x is not null); }
+        <details class="admin-fold log-more" open="@(extraFilters > 0)">
+            <partial name="_AdminFold" model='(L["Admin.Traffic.MoreFilters"].Value, extraFilters > 0 ? L["Admin.Traffic.FiltersActive", extraFilters.ToString(CultureInfo.InvariantCulture)].Value : null)' />
+            <div class="admin-fold-body log-filters">
         <div class="log-filter">
             <label class="form-label" for="f-from">@L["Admin.Log.From"]</label>
             <input class="form-control" id="f-from" name="from" type="date" value="@f.From" />
@@ -133,6 +132,8 @@
             <input class="form-check-input" id="f-static" name="static" type="checkbox" value="true" checked="@f.Static" />
             <label class="form-check-label" for="f-static">@L["Admin.Traffic.IncludeStatic"]</label>
         </div>
+            </div>
+        </details>
         <div class="log-filter log-filter--actions">
             <button type="submit" class="btn btn-primary">@L["Admin.Log.Filter"]</button>
             <a class="btn btn-outline-primary" href="/admin/traffic">@L["Admin.Log.Clear"]</a>
@@ -222,7 +223,12 @@
         }
     </div>
 
-    <h2 class="admin-group-title">@L["Admin.Traffic.Requests"]</h2>
+    </section>
+
+    <section class="admin-card">
+    <div class="admin-card-head">
+        <h2 class="admin-card-title">@L["Admin.Traffic.Requests"]</h2>
+    </div>
     <p class="meta" data-traffic-total="@Model.Rows.Total">@string.Format(CultureInfo.CurrentCulture, L["Admin.Log.Total"].Value, N(Model.Rows.Total))</p>
 
     @if (Model.Rows.Rows.Count == 0)
@@ -319,7 +325,12 @@
         }
     }
 
-    <h2 class="admin-group-title">@L["Admin.Traffic.Settings"]</h2>
+    </section>
+
+    <section class="admin-card">
+    <div class="admin-card-head">
+        <h2 class="admin-card-title">@L["Admin.Traffic.Settings"]</h2>
+    </div>
     <form method="post" action="/admin/traffic/settings" class="admin-form log-settings" data-traffic-settings>
         @Html.AntiForgeryToken()
         <div class="form-check">
@@ -348,5 +359,6 @@
         <p class="meta">@L["Admin.Traffic.LocationHelp"]</p>
         <button type="submit" class="btn btn-primary">@L["Admin.Settings.Save"]</button>
     </form>
+    </section>
 </div>
 </div>

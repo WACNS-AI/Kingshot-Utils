@@ -5,13 +5,7 @@
 }
 
 <div class="admin">
-<div class="admin-head">
-    <h1 class="page-title">@L["Admin.Title"]</h1>
-    <form method="post" action="/admin/logout">
-        @Html.AntiForgeryToken()
-        <button type="submit" class="btn btn-outline-primary">@L["Admin.SignOut"]</button>
-    </form>
-</div>
+<partial name="_AdminNav" model="@("providers")" />
 
 @if (Model.Done is { } done)
 {
@@ -20,8 +14,6 @@
         <p class="notice-text">@L[$"Admin.Providers.Done.{done}"]</p>
     </div>
 }
-
-<partial name="_AdminNav" model="@("providers")" />
 
 <div class="admin-panes">
     @foreach (var code in Model.Errors)
@@ -32,54 +24,64 @@
         </div>
     }
 
-    <h2 class="admin-group-title">@L["Admin.Providers.ListTitle"]</h2>
-    <p class="meta admin-keys-help">@L["Admin.Providers.Help"]</p>
+    <section class="admin-card" aria-labelledby="providers-list">
+        <div class="admin-card-head">
+            <h2 class="admin-card-title" id="providers-list">@L["Admin.Providers.ListTitle"]</h2>
+        </div>
+        <p class="meta admin-card-lede">@L["Admin.Providers.Help"]</p>
 
-    <ul class="admin-keys">
-        @foreach (var row in Model.Providers)
-        {
-            var p = row.Config;
-            var slug = p.Provider.ToLowerInvariant();
-            <li class="admin-key admin-provider" data-provider="@p.Provider" data-provider-state="@(p.Enabled ? "on" : "off")">
-                <div class="admin-key-main">
-                    <strong class="admin-key-label">@p.Provider</strong>
-                    <span class="admin-state @(p.Enabled ? "admin-state--ok" : "")">@L[p.Enabled ? "Admin.Providers.State.on" : "Admin.Providers.State.off"]</span>
-                    <span class="meta" data-secret-state="@(p.HasSecret ? "set" : "unset")">@L["Admin.Providers.Secret"]: @L[p.HasSecret ? "Admin.Providers.Secret.set" : "Admin.Providers.Secret.unset"]</span>
-                </div>
-                <p class="meta">
-                    @L["Admin.Providers.RedirectUrl"]
-                    <code dir="ltr" class="admin-provider-url" data-redirect-url>@row.RedirectUrl</code>
-                </p>
+        <div class="admin-fold-list">
+            @foreach (var row in Model.Providers)
+            {
+                var p = row.Config;
+                var slug = p.Provider.ToLowerInvariant();
+                <details class="admin-fold admin-provider" data-provider="@p.Provider" data-provider-state="@(p.Enabled ? "on" : "off")" open="@(Model.ErrorProvider == p.Provider)">
+                    <summary>
+                        <span class="admin-fold-text">
+                            <span class="admin-fold-title">@p.Provider</span>
+                            <span class="admin-fold-hint">
+                                <span class="admin-state @(p.Enabled ? "admin-state--ok" : "")">@L[p.Enabled ? "Admin.Providers.State.on" : "Admin.Providers.State.off"]</span>
+                                <span data-secret-state="@(p.HasSecret ? "set" : "unset")">@L["Admin.Providers.Secret"]: @L[p.HasSecret ? "Admin.Providers.Secret.set" : "Admin.Providers.Secret.unset"]</span>
+                            </span>
+                        </span>
+                        <svg class="summary-chevron" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" /></svg>
+                    </summary>
+                    <div class="admin-fold-body">
+                        <p class="meta">
+                            @L["Admin.Providers.RedirectUrl"]
+                            <code dir="ltr" class="admin-provider-url" data-redirect-url>@row.RedirectUrl</code>
+                        </p>
 
-                <form method="post" action="/admin/providers/@p.Provider/save" class="admin-form" novalidate>
-                    @Html.AntiForgeryToken()
-                    <label class="form-label" for="clientId-@slug">@L["Admin.Providers.ClientId"]</label>
-                    <input class="form-control" id="clientId-@slug" name="clientId" type="text" dir="ltr" autocomplete="off" spellcheck="false"
-                           maxlength="@AdminProvidersController.ClientIdMaxLength" required value="@p.ClientId" />
-                    <label class="form-label" for="secret-@slug">@L["Admin.Providers.NewSecret"]</label>
-                    <input class="form-control" id="secret-@slug" name="secret" type="password" dir="ltr" autocomplete="new-password" spellcheck="false"
-                           maxlength="@AdminProvidersController.SecretMaxLength" />
-                    <p class="meta">@L[p.HasSecret ? "Admin.Providers.SecretKeepHelp" : "Admin.Providers.SecretNewHelp"]</p>
-                    <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Providers.Save"]</button>
-                </form>
+                        <form method="post" action="/admin/providers/@p.Provider/save" class="admin-form" novalidate>
+                            @Html.AntiForgeryToken()
+                            <label class="form-label" for="clientId-@slug">@L["Admin.Providers.ClientId"]</label>
+                            <input class="form-control" id="clientId-@slug" name="clientId" type="text" dir="ltr" autocomplete="off" spellcheck="false"
+                                   maxlength="@AdminProvidersController.ClientIdMaxLength" required value="@p.ClientId" />
+                            <label class="form-label" for="secret-@slug">@L["Admin.Providers.NewSecret"]</label>
+                            <input class="form-control" id="secret-@slug" name="secret" type="password" dir="ltr" autocomplete="new-password" spellcheck="false"
+                                   maxlength="@AdminProvidersController.SecretMaxLength" />
+                            <p class="meta">@L[p.HasSecret ? "Admin.Providers.SecretKeepHelp" : "Admin.Providers.SecretNewHelp"]</p>
+                            <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Providers.Save"]</button>
+                        </form>
 
+                        <div class="admin-key-actions">
+                            <form method="post" action="/admin/providers/@p.Provider/enabled">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="enabled" value="@(p.Enabled ? "false" : "true")" />
+                                <button type="submit" class="btn btn-outline-primary">@L[p.Enabled ? "Admin.Providers.Disable" : "Admin.Providers.Enable"]</button>
+                            </form>
+                        </div>
+                    </div>
+                </details>
                 @if (p.Enabled && row.OnlyReachable > 0)
                 {
-                    <div class="notice notice--error admin-flash" role="note" data-only-reachable="@row.OnlyReachable">
+                    <div class="notice notice--error" role="note" data-only-reachable="@row.OnlyReachable">
                         <span class="notice-swatch" aria-hidden="true"></span>
-                        <p class="notice-text">@string.Format(L["Admin.Providers.OnlyReachable"].Value, row.OnlyReachable)</p>
+                        <p class="notice-text">@p.Provider: @string.Format(L["Admin.Providers.OnlyReachable"].Value, row.OnlyReachable)</p>
                     </div>
                 }
-
-                <div class="admin-key-actions">
-                    <form method="post" action="/admin/providers/@p.Provider/enabled">
-                        @Html.AntiForgeryToken()
-                        <input type="hidden" name="enabled" value="@(p.Enabled ? "false" : "true")" />
-                        <button type="submit" class="btn btn-outline-primary">@L[p.Enabled ? "Admin.Providers.Disable" : "Admin.Providers.Enable"]</button>
-                    </form>
-                </div>
-            </li>
-        }
-    </ul>
+            }
+        </div>
+    </section>
 </div>
 </div>

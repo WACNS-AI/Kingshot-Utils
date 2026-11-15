@@ -1880,4 +1880,39 @@
   <data name="Admin.BearHunt.ImportError.NotSpreadsheet" xml:space="preserve"><value>تعذّرت قراءة الملف كجدول بيانات.</value></data>
   <data name="Admin.BearHunt.ImportError.Xls" xml:space="preserve"><value>ملفات ‎.xls القديمة غير مدعومة. احفظه بصيغة ‎.xlsx أو CSV، أو الصق الخلايا.</value></data>
   <data name="Admin.BearHunt.ImportError.NoPlayerColumn" xml:space="preserve"><value>اختر عمود الاسم أو معرّف الحاكم.</value></data>
+  <data name="Admin.Cat.Site" xml:space="preserve"><value>الموقع</value></data>
+  <data name="Admin.Cat.Data" xml:space="preserve"><value>البيانات</value></data>
+  <data name="Admin.Cat.People" xml:space="preserve"><value>الأشخاص</value></data>
+  <data name="Admin.Cat.Tools" xml:space="preserve"><value>الأدوات</value></data>
+  <data name="Admin.Cat.Safety" xml:space="preserve"><value>الأمان</value></data>
+  <data name="Admin.Crawler.Card.Status" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Admin.Crawler.Card.Queue" xml:space="preserve"><value>قائمة الانتظار</value></data>
+  <data name="Admin.Crawler.Card.Search" xml:space="preserve"><value>فهرس البحث</value></data>
+  <data name="Admin.Crawler.Kind" xml:space="preserve"><value>النوع</value></data>
+  <data name="Admin.Crawler.LastRunLabel" xml:space="preserve"><value>آخر تشغيل</value></data>
+  <data name="Admin.Crawler.ListLabel" xml:space="preserve"><value>قائمة الممالك</value></data>
+  <data name="Admin.Crawler.Fold.Schedule" xml:space="preserve"><value>الجدول والنطاق</value></data>
+  <data name="Admin.Crawler.Fold.ScheduleHint" xml:space="preserve"><value>إعادة الجلب بعد {0} ساعة</value></data>
+  <data name="Admin.Crawler.Fold.Budget" xml:space="preserve"><value>ميزانية API</value></data>
+  <data name="Admin.Crawler.Fold.BudgetHint" xml:space="preserve"><value>{0} طلب يوميًا · {1} في الدقيقة</value></data>
+  <data name="Admin.Crawler.Fold.Fetch" xml:space="preserve"><value>ما يُجلب</value></data>
+  <data name="Admin.Crawler.Fold.FetchHint" xml:space="preserve"><value>أفضل {0} تحالف في كل مملكة</value></data>
+  <data name="Admin.Crawler.Fold.SearchHint" xml:space="preserve"><value>من {0} أحرف · حتى {1} نتيجة</value></data>
+  <data name="Admin.Settings.LimitsHint" xml:space="preserve"><value>{0} طلب محجوز للزوار · {1} في الدقيقة لكل زائر</value></data>
+  <data name="Admin.Settings.RefreshHint" xml:space="preserve"><value>التحديث بعد {0} ساعة · النتائج كل {1} دقيقة</value></data>
+  <data name="Admin.Controls.ApiCard" xml:space="preserve"><value>واجهة MightPulse</value></data>
+  <data name="Admin.Status.ApiCard" xml:space="preserve"><value>مفاتيح API والحصة</value></data>
+  <data name="Admin.GiftCodes.AddTitle" xml:space="preserve"><value>إضافة رمز</value></data>
+  <data name="Admin.Data.BrowseTitle" xml:space="preserve"><value>تصفّح النسخ المخزّنة</value></data>
+  <data name="Admin.Access.Group.player" xml:space="preserve"><value>اللاعبون</value></data>
+  <data name="Admin.Access.Group.kingdom" xml:space="preserve"><value>الممالك</value></data>
+  <data name="Admin.Access.Group.alliance" xml:space="preserve"><value>التحالفات</value></data>
+  <data name="Admin.Access.Group.kvk" xml:space="preserve"><value>حرب الممالك</value></data>
+  <data name="Admin.Access.Group.data" xml:space="preserve"><value>البيانات</value></data>
+  <data name="Admin.Access.Group.giftcodes" xml:space="preserve"><value>رموز الهدايا</value></data>
+  <data name="Admin.Access.Group.events" xml:space="preserve"><value>الفعاليات</value></data>
+  <data name="Admin.Access.Group.history" xml:space="preserve"><value>السجل التاريخي</value></data>
+  <data name="Admin.Access.Group.bearhunt" xml:space="preserve"><value>صيد الدب</value></data>
+  <data name="Admin.Traffic.MoreFilters" xml:space="preserve"><value>مرشحات إضافية</value></data>
+  <data name="Admin.Traffic.FiltersActive" xml:space="preserve"><value>{0} مُفعّل</value></data>
 </root>

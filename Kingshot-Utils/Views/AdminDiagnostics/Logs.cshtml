@@ -20,8 +20,11 @@
 <partial name="_Head" model="@(("logs", Model.Done, Model.Error))" />
 
 <div class="admin-panes">
-    <h2 class="admin-group-title">@L["Admin.Logs.Heading"]</h2>
-    <p class="meta admin-keys-help">@L["Admin.Logs.Help"]</p>
+    <section class="admin-card">
+    <div class="admin-card-head">
+        <h2 class="admin-card-title">@L["Admin.Logs.Heading"]</h2>
+    </div>
+    <p class="meta admin-card-lede">@L["Admin.Logs.Help"]</p>
 
     <form method="get" action="/admin/logs" class="admin-form log-filters" role="search">
         <div class="log-filter">
@@ -110,7 +113,12 @@
         }
     }
 
-    <h2 class="admin-group-title">@L["Admin.Log.Retention"]</h2>
+    </section>
+
+    <section class="admin-card">
+    <div class="admin-card-head">
+        <h2 class="admin-card-title">@L["Admin.Log.Retention"]</h2>
+    </div>
     <form method="post" action="/admin/logs/settings" class="admin-form log-settings">
         @Html.AntiForgeryToken()
         <label class="form-label" for="retentionDays">@L["Admin.Log.RetentionDays"]</label>
@@ -127,5 +135,6 @@
         </div>
         <p class="meta">@L["Admin.Logs.MinLevelHelp"]</p>
     </form>
+    </section>
 </div>
 </div>

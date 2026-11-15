@@ -25,7 +25,10 @@
         </div>
     }
     <p class="meta admin-keys-help"><a href="/admin/event-types">@L["Admin.EventTypes.Back"]</a></p>
-    <h2 class="admin-group-title">@(Model.Id is null ? L["Admin.EventTypes.Add"] : L["Admin.EventTypes.Edit"])</h2>
+    <section class="admin-card">
+    <div class="admin-card-head">
+        <h2 class="admin-card-title">@(Model.Id is null ? L["Admin.EventTypes.Add"] : L["Admin.EventTypes.Edit"])</h2>
+    </div>
 
     <form method="post" action="@action" class="admin-form" data-type-form>
         @Html.AntiForgeryToken()
@@ -144,5 +147,6 @@
         </div>
         <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Settings.Save"]</button>
     </form>
+    </section>
 </div>
 </div>

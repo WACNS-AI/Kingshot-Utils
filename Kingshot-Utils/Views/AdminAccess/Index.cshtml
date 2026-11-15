@@ -6,13 +6,7 @@
 }
 
 <div class="admin">
-<div class="admin-head">
-    <h1 class="page-title">@L["Admin.Title"]</h1>
-    <form method="post" action="/admin/logout">
-        @Html.AntiForgeryToken()
-        <button type="submit" class="btn btn-outline-primary">@L["Admin.SignOut"]</button>
-    </form>
-</div>
+<partial name="_AdminNav" model="@("access")" />
 
 @if (Model.Done is { } done)
 {
@@ -21,8 +15,6 @@
         <p class="notice-text">@L[$"Admin.Access.Done.{done}"]</p>
     </div>
 }
-
-<partial name="_AdminNav" model="@("access")" />
 
 <div class="admin-panes">
     @if (Model.Error is { } error)
@@ -33,11 +25,26 @@
         </div>
     }
 
-    <h2 class="admin-group-title">@L["Admin.Access.ListTitle"]</h2>
-    <p class="meta admin-keys-help">@L["Admin.Access.Help"]</p>
+    <section class="admin-card" aria-labelledby="access-list">
 
+    <div class="admin-card-head">
+
+        <h2 class="admin-card-title" id="access-list">@L["Admin.Access.ListTitle"]</h2>
+
+    </div>
+
+    <p class="meta admin-card-lede">@L["Admin.Access.Help"]</p>
+
+    </section>
+
+    @foreach (var group in Model.Features.GroupBy(x => x.Key.Split('.')[0]))
+    {
+    <section class="admin-card" data-feature-group="@group.Key">
+    <div class="admin-card-head">
+        <h2 class="admin-card-title">@(L[$"Admin.Access.Group.{group.Key}"].ResourceNotFound ? group.Key : L[$"Admin.Access.Group.{group.Key}"].Value)</h2>
+    </div>
     <ul class="admin-keys">
-        @foreach (var feature in Model.Features)
+        @foreach (var feature in group)
         {
             var id = "audience-" + feature.Key.Replace('.', '-');
             var planKey = Audiences.PlanKeyOf(feature.Audience);
@@ -71,5 +78,7 @@
             </li>
         }
     </ul>
+    </section>
+    }
 </div>
 </div>

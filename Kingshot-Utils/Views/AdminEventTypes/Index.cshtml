@@ -15,9 +15,13 @@
             <p class="notice-text">@L[$"Admin.EventTypes.Error.{error}"]</p>
         </div>
     }
-    <p class="meta admin-keys-help"><a href="/admin/events">@L["Admin.Events.Back"]</a></p>
-    <h2 class="admin-group-title">@L["Admin.EventTypes.Title"]</h2>
-    <p class="meta admin-keys-help">@L["Admin.EventTypes.Help"]</p>
+    <p class="meta"><a href="/admin/events">@L["Admin.Events.Back"]</a></p>
+    <section class="admin-card">
+    <div class="admin-card-head">
+        <h2 class="admin-card-title">@L["Admin.EventTypes.Title"]</h2>
+        <a class="btn btn-primary" href="/admin/event-types/new" data-type-new>@L["Admin.EventTypes.Add"]</a>
+    </div>
+    <p class="meta admin-card-lede">@L["Admin.EventTypes.Help"]</p>
     <div class="table-responsive panel panel--flush">
         <table class="data-table log-table">
             <thead>
@@ -74,6 +78,6 @@
             </tbody>
         </table>
     </div>
-    <p><a class="btn btn-primary" href="/admin/event-types/new" data-type-new>@L["Admin.EventTypes.Add"]</a></p>
+    </section>
 </div>
 </div>

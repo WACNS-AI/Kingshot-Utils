@@ -21,7 +21,10 @@
         </div>
     }
     <p class="meta admin-keys-help"><a href="/admin/events/@id#signups">@L["Admin.Events.BackToEvent"]</a></p>
-    <h2 class="admin-group-title"><span dir="auto">@(s.Nickname ?? "—")</span> <span class="meta" dir="ltr">@s.GovernorId</span></h2>
+    <section class="admin-card">
+    <div class="admin-card-head">
+        <h2 class="admin-card-title"><span dir="auto">@(s.Nickname ?? "—")</span> <span class="meta" dir="ltr">@s.GovernorId</span></h2>
+    </div>
 
     <form method="post" action="/admin/events/@id/signups/@s.Id.ToString(inv)" class="admin-form" data-signup-edit>
         @Html.AntiForgeryToken()
@@ -80,5 +83,6 @@
         }
         <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Settings.Save"]</button>
     </form>
+    </section>
 </div>
 </div>

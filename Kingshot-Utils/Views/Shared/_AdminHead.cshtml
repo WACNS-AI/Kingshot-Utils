@@ -1,13 +1,7 @@
-@* The admin page heading with the sign-out button, a "done" flash, and the owner navigation.
+@* The owner page top (heading, sign-out, navigation) and a "done" flash.
    Model: (active nav id, resource key of the done message or null). *@
 @model (string Nav, string? DoneKey)
-<div class="admin-head">
-    <h1 class="page-title">@L["Admin.Title"]</h1>
-    <form method="post" action="/admin/logout">
-        @Html.AntiForgeryToken()
-        <button type="submit" class="btn btn-outline-primary">@L["Admin.SignOut"]</button>
-    </form>
-</div>
+<partial name="_AdminNav" model="@Model.Nav" />
 @if (Model.DoneKey is { } done)
 {
     <div class="notice notice--info admin-flash" role="status" data-admin-done="@done">
@@ -15,4 +9,3 @@
         <p class="notice-text">@L[done]</p>
     </div>
 }
-<partial name="_AdminNav" model="@Model.Nav" />
