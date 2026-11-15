@@ -10,20 +10,17 @@
     var settings = Model.Settings;
     string ErrorText(string code) => code == "HomeAllianceNotFound" ? L["Admin.HomeAllianceNotFound"].Value : L[$"Admin.Error.{code}"].Value;
     string Active(AdminTab t) => t == Model.Tab ? " active" : "";
+    string N(int? v) => v is { } x ? x.ToString("N0", NumberHtmlExtensions.DisplayFormat()) : "";
+    // A settings group opens when the form came back with errors, so the bad field is in view.
+    var openSettings = Model.Tab == AdminTab.Settings && Model.Errors.Count > 0;
 }
 
 <div class="admin">
-<div class="admin-head">
-    <h1 class="page-title">@L["Admin.Title"]</h1>
-    <form method="post" action="/admin/logout">
-        @Html.AntiForgeryToken()
-        <button type="submit" class="btn btn-outline-primary">@L["Admin.SignOut"]</button>
-    </form>
-</div>
+<partial name="_AdminNav" model="@Model.Tab.ToString().ToLowerInvariant()" view-data="@(new ViewDataDictionary(ViewData) { ["AdminNavToggle"] = true })" />
 
 @if (ViewData["ClaimPrompt"] is true)
 {
-    <div class="notice notice--warn" role="status" data-claim-prompt>
+    <div class="notice notice--warn admin-flash" role="status" data-claim-prompt>
         <span class="notice-swatch" aria-hidden="true"></span>
         <p class="notice-text">@L["Admin.Claim.Prompt"] <a href="/admin/claim">@L["Admin.Claim.Title"]</a></p>
     </div>
@@ -37,8 +34,6 @@
     </div>
 }
 
-<partial name="_AdminNav" model="@Model.Tab.ToString().ToLowerInvariant()" view-data="@(new ViewDataDictionary(ViewData) { ["AdminNavToggle"] = true })" />
-
 <div class="tab-content admin-panes">
     @* ------------------------------------------------------------ settings -- *@
     <section class="tab-pane admin-pane@(Active(AdminTab.Settings))" id="pane-settings" role="tabpanel" aria-labelledby="tab-settings">
@@ -46,163 +41,189 @@
         {
             foreach (var code in Model.Errors)
             {
-                <div class="notice notice--error admin-flash" role="alert" data-admin-error="@code">
+                <div class="notice notice--error" role="alert" data-admin-error="@code">
                     <span class="notice-swatch" aria-hidden="true"></span>
                     <p class="notice-text">@ErrorText(code)</p>
                 </div>
             }
         }
 
-        <form method="post" action="/admin/settings" class="admin-form" novalidate>
-            @Html.AntiForgeryToken()
+        <div class="admin-card">
+            <form method="post" action="/admin/settings" class="admin-form" novalidate>
+                @Html.AntiForgeryToken()
 
-            <fieldset class="admin-group">
-                <legend class="admin-group-title">@L["Admin.Settings.HomeTitle"]</legend>
-                <p class="meta">@L["Admin.Settings.HomeHelp"]</p>
-                <div class="admin-pair">
-                    <div>
-                        <label class="form-label" for="HomeKingdomId">@L["Admin.Settings.HomeKingdom"]</label>
-                        <input class="form-control num" id="HomeKingdomId" name="HomeKingdomId" type="number" inputmode="numeric"
-                               min="1" max="@IdParsing.KingdomIdMaxValue.ToString(CultureInfo.InvariantCulture)" step="1" value="@form.HomeKingdomId" />
-                    </div>
-                    <div>
-                        <label class="form-label" for="HomeAllianceTag">@L["Admin.Settings.HomeTag"]</label>
-                        <input class="form-control" id="HomeAllianceTag" name="HomeAllianceTag" type="text" maxlength="@IdParsing.AllianceTagMaxLength.ToString(CultureInfo.InvariantCulture)"
-                               dir="auto" autocapitalize="characters" autocomplete="off" value="@form.HomeAllianceTag" />
-                    </div>
+                <details class="admin-fold" open="@(openSettings || form.HomeKingdomId is null)">
+                    <partial name="_AdminFold" model='(L["Admin.Settings.HomeTitle"].Value, form.HomeKingdomId is { } hk ? string.Join(" · ", new[] { "#" + hk.ToString(CultureInfo.InvariantCulture), form.HomeAllianceTag }.Where(x => !string.IsNullOrWhiteSpace(x))) : null)' />
+                    <fieldset class="admin-group admin-fold-body">
+                        <legend class="visually-hidden">@L["Admin.Settings.HomeTitle"]</legend>
+                        <p class="meta">@L["Admin.Settings.HomeHelp"]</p>
+                        <div class="admin-pair">
+                            <div>
+                                <label class="form-label" for="HomeKingdomId">@L["Admin.Settings.HomeKingdom"]</label>
+                                <input class="form-control num" id="HomeKingdomId" name="HomeKingdomId" type="number" inputmode="numeric"
+                                       min="1" max="@IdParsing.KingdomIdMaxValue.ToString(CultureInfo.InvariantCulture)" step="1" value="@form.HomeKingdomId" />
+                            </div>
+                            <div>
+                                <label class="form-label" for="HomeAllianceTag">@L["Admin.Settings.HomeTag"]</label>
+                                <input class="form-control" id="HomeAllianceTag" name="HomeAllianceTag" type="text" maxlength="@IdParsing.AllianceTagMaxLength.ToString(CultureInfo.InvariantCulture)"
+                                       dir="auto" autocapitalize="characters" autocomplete="off" value="@form.HomeAllianceTag" />
+                            </div>
+                        </div>
+                    </fieldset>
+                </details>
+
+                <details class="admin-fold" open="@openSettings">
+                    <partial name="_AdminFold" model='(L["Admin.Settings.SiteTitle"].Value, form.SiteName)' />
+                    <fieldset class="admin-group admin-fold-body">
+                        <legend class="visually-hidden">@L["Admin.Settings.SiteTitle"]</legend>
+                        <label class="form-label" for="SiteName">@L["Admin.Settings.SiteName"]</label>
+                        <input class="form-control" id="SiteName" name="SiteName" type="text" maxlength="60" required value="@form.SiteName" />
+                        <label class="form-label" for="Banner">@L["Admin.Settings.Banner"]</label>
+                        <textarea class="form-control" id="Banner" name="Banner" rows="2" maxlength="280" dir="auto" aria-describedby="banner-help">@form.Banner</textarea>
+                        <p class="meta" id="banner-help">@L["Admin.Settings.BannerHelp"]</p>
+                    </fieldset>
+                </details>
+
+                <details class="admin-fold" open="@openSettings">
+                    <partial name="_AdminFold" model='(L["Admin.Settings.LanguagesTitle"].Value, form.EnabledCultures)' />
+                    <fieldset class="admin-group admin-fold-body">
+                        <legend class="visually-hidden">@L["Admin.Settings.LanguagesTitle"]</legend>
+                        <label class="form-label" for="EnabledCultures">@L["Admin.Settings.EnabledCultures"]</label>
+                        <input class="form-control" id="EnabledCultures" name="EnabledCultures" type="text" dir="ltr" autocomplete="off"
+                               aria-describedby="cultures-help" required value="@form.EnabledCultures" />
+                        <p class="meta" id="cultures-help">@L["Admin.Settings.EnabledCulturesHelp"]</p>
+                        <label class="form-label" for="DefaultCulture">@L["Admin.Settings.DefaultCulture"]</label>
+                        <input class="form-control" id="DefaultCulture" name="DefaultCulture" type="text" dir="ltr" autocomplete="off"
+                               maxlength="16" required value="@form.DefaultCulture" />
+                    </fieldset>
+                </details>
+
+                <details class="admin-fold" open="@openSettings">
+                    <partial name="_AdminFold" model='(L["Admin.Settings.LimitsTitle"].Value, form.InteractiveDailyReserve is null ? null : L["Admin.Settings.LimitsHint", N(form.InteractiveDailyReserve), N(form.PerIpPermitsPerMinute)].Value)' />
+                    <fieldset class="admin-group admin-fold-body">
+                        <legend class="visually-hidden">@L["Admin.Settings.LimitsTitle"]</legend>
+                        <label class="form-label" for="InteractiveDailyReserve">@L["Admin.Settings.Reserve"]</label>
+                        <input class="form-control num" id="InteractiveDailyReserve" name="InteractiveDailyReserve" type="number" inputmode="numeric"
+                               min="0" max="10000" step="1" required aria-describedby="reserve-help" value="@form.InteractiveDailyReserve" />
+                        <p class="meta" id="reserve-help">@L["Admin.Settings.ReserveHelp"]</p>
+                        <label class="form-label" for="PerIpPermitsPerMinute">@L["Admin.Settings.Permits"]</label>
+                        <input class="form-control num" id="PerIpPermitsPerMinute" name="PerIpPermitsPerMinute" type="number" inputmode="numeric"
+                               min="1" max="600" step="1" required aria-describedby="permits-help" value="@form.PerIpPermitsPerMinute" />
+                        <p class="meta" id="permits-help">@L["Admin.Settings.PermitsHelp"]</p>
+                    </fieldset>
+                </details>
+
+                <details class="admin-fold" open="@openSettings">
+                    <partial name="_AdminFold" model='(L["Admin.Settings.RefreshTitle"].Value, form.AutoRefreshAgeHours is null ? null : L["Admin.Settings.RefreshHint", N(form.AutoRefreshAgeHours), N(form.HomeScoresRefreshMinutes)].Value)' />
+                    <fieldset class="admin-group admin-fold-body">
+                        <legend class="visually-hidden">@L["Admin.Settings.RefreshTitle"]</legend>
+                        <label class="form-label" for="AutoRefreshAgeHours">@L["Admin.Settings.AutoRefresh"]</label>
+                        <input class="form-control num" id="AutoRefreshAgeHours" name="AutoRefreshAgeHours" type="number" inputmode="numeric"
+                               min="0" max="720" step="1" required aria-describedby="autorefresh-help" value="@form.AutoRefreshAgeHours" />
+                        <p class="meta" id="autorefresh-help">@L["Admin.Settings.AutoRefreshHelp"]</p>
+                        <label class="form-label" for="HomeScoresRefreshMinutes">@L["Admin.Settings.ScoresRefresh"]</label>
+                        <input class="form-control num" id="HomeScoresRefreshMinutes" name="HomeScoresRefreshMinutes" type="number" inputmode="numeric"
+                               min="1" max="1440" step="1" required aria-describedby="scoresrefresh-help" value="@form.HomeScoresRefreshMinutes" />
+                        <p class="meta" id="scoresrefresh-help">@L["Admin.Settings.ScoresRefreshHelp"]</p>
+                        <label class="form-label" for="HomeDataRefreshMinutes">@L["Admin.Settings.DataRefresh"]</label>
+                        <input class="form-control num" id="HomeDataRefreshMinutes" name="HomeDataRefreshMinutes" type="number" inputmode="numeric"
+                               min="5" max="1440" step="1" required aria-describedby="datarefresh-help" value="@form.HomeDataRefreshMinutes" />
+                        <p class="meta" id="datarefresh-help">@L["Admin.Settings.DataRefreshHelp"]</p>
+                        <label class="form-label" for="RefreshLogRetentionDays">@L["Admin.Settings.Retention"]</label>
+                        <input class="form-control num" id="RefreshLogRetentionDays" name="RefreshLogRetentionDays" type="number" inputmode="numeric"
+                               min="0" max="3650" step="1" required aria-describedby="retention-help" value="@form.RefreshLogRetentionDays" />
+                        <p class="meta" id="retention-help">@L["Admin.Settings.RetentionHelp"]</p>
+                    </fieldset>
+                </details>
+
+                <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Settings.Save"]</button>
+            </form>
+        </div>
+
+        <div class="admin-card">
+            <fieldset class="admin-group admin-access" disabled>
+                <legend class="admin-group-title">@L["Admin.Access.Title"]</legend>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" id="access-public" checked />
+                    <label class="form-check-label" for="access-public">@L["Admin.Access.Public"]</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" id="access-alliance" />
+                    <label class="form-check-label" for="access-alliance">@L["Admin.Access.AllianceOnly"] <span class="chip chip--info">@L["Admin.ComingLater"]</span></label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" id="access-people" />
+                    <label class="form-check-label" for="access-people">@L["Admin.Access.SpecificPeople"] <span class="chip chip--info">@L["Admin.ComingLater"]</span></label>
                 </div>
             </fieldset>
-
-            <fieldset class="admin-group">
-                <legend class="admin-group-title">@L["Admin.Settings.SiteTitle"]</legend>
-                <label class="form-label" for="SiteName">@L["Admin.Settings.SiteName"]</label>
-                <input class="form-control" id="SiteName" name="SiteName" type="text" maxlength="60" required value="@form.SiteName" />
-                <label class="form-label" for="Banner">@L["Admin.Settings.Banner"]</label>
-                <textarea class="form-control" id="Banner" name="Banner" rows="2" maxlength="280" dir="auto" aria-describedby="banner-help">@form.Banner</textarea>
-                <p class="meta" id="banner-help">@L["Admin.Settings.BannerHelp"]</p>
-            </fieldset>
-
-            <fieldset class="admin-group">
-                <legend class="admin-group-title">@L["Admin.Settings.LanguagesTitle"]</legend>
-                <label class="form-label" for="EnabledCultures">@L["Admin.Settings.EnabledCultures"]</label>
-                <input class="form-control" id="EnabledCultures" name="EnabledCultures" type="text" dir="ltr" autocomplete="off"
-                       aria-describedby="cultures-help" required value="@form.EnabledCultures" />
-                <p class="meta" id="cultures-help">@L["Admin.Settings.EnabledCulturesHelp"]</p>
-                <label class="form-label" for="DefaultCulture">@L["Admin.Settings.DefaultCulture"]</label>
-                <input class="form-control" id="DefaultCulture" name="DefaultCulture" type="text" dir="ltr" autocomplete="off"
-                       maxlength="16" required value="@form.DefaultCulture" />
-            </fieldset>
-
-            <fieldset class="admin-group">
-                <legend class="admin-group-title">@L["Admin.Settings.LimitsTitle"]</legend>
-                <label class="form-label" for="InteractiveDailyReserve">@L["Admin.Settings.Reserve"]</label>
-                <input class="form-control num" id="InteractiveDailyReserve" name="InteractiveDailyReserve" type="number" inputmode="numeric"
-                       min="0" max="10000" step="1" required aria-describedby="reserve-help" value="@form.InteractiveDailyReserve" />
-                <p class="meta" id="reserve-help">@L["Admin.Settings.ReserveHelp"]</p>
-                <label class="form-label" for="PerIpPermitsPerMinute">@L["Admin.Settings.Permits"]</label>
-                <input class="form-control num" id="PerIpPermitsPerMinute" name="PerIpPermitsPerMinute" type="number" inputmode="numeric"
-                       min="1" max="600" step="1" required aria-describedby="permits-help" value="@form.PerIpPermitsPerMinute" />
-                <p class="meta" id="permits-help">@L["Admin.Settings.PermitsHelp"]</p>
-            </fieldset>
-
-            <fieldset class="admin-group">
-                <legend class="admin-group-title">@L["Admin.Settings.RefreshTitle"]</legend>
-                <label class="form-label" for="AutoRefreshAgeHours">@L["Admin.Settings.AutoRefresh"]</label>
-                <input class="form-control num" id="AutoRefreshAgeHours" name="AutoRefreshAgeHours" type="number" inputmode="numeric"
-                       min="0" max="720" step="1" required aria-describedby="autorefresh-help" value="@form.AutoRefreshAgeHours" />
-                <p class="meta" id="autorefresh-help">@L["Admin.Settings.AutoRefreshHelp"]</p>
-                <label class="form-label" for="HomeScoresRefreshMinutes">@L["Admin.Settings.ScoresRefresh"]</label>
-                <input class="form-control num" id="HomeScoresRefreshMinutes" name="HomeScoresRefreshMinutes" type="number" inputmode="numeric"
-                       min="1" max="1440" step="1" required aria-describedby="scoresrefresh-help" value="@form.HomeScoresRefreshMinutes" />
-                <p class="meta" id="scoresrefresh-help">@L["Admin.Settings.ScoresRefreshHelp"]</p>
-                <label class="form-label" for="HomeDataRefreshMinutes">@L["Admin.Settings.DataRefresh"]</label>
-                <input class="form-control num" id="HomeDataRefreshMinutes" name="HomeDataRefreshMinutes" type="number" inputmode="numeric"
-                       min="5" max="1440" step="1" required aria-describedby="datarefresh-help" value="@form.HomeDataRefreshMinutes" />
-                <p class="meta" id="datarefresh-help">@L["Admin.Settings.DataRefreshHelp"]</p>
-                <label class="form-label" for="RefreshLogRetentionDays">@L["Admin.Settings.Retention"]</label>
-                <input class="form-control num" id="RefreshLogRetentionDays" name="RefreshLogRetentionDays" type="number" inputmode="numeric"
-                       min="0" max="3650" step="1" required aria-describedby="retention-help" value="@form.RefreshLogRetentionDays" />
-                <p class="meta" id="retention-help">@L["Admin.Settings.RetentionHelp"]</p>
-            </fieldset>
-
-            <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Settings.Save"]</button>
-        </form>
-
-        <fieldset class="admin-group admin-access" disabled>
-            <legend class="admin-group-title">@L["Admin.Access.Title"]</legend>
-            <div class="form-check">
-                <input class="form-check-input" type="radio" id="access-public" checked />
-                <label class="form-check-label" for="access-public">@L["Admin.Access.Public"]</label>
-            </div>
-            <div class="form-check">
-                <input class="form-check-input" type="radio" id="access-alliance" />
-                <label class="form-check-label" for="access-alliance">@L["Admin.Access.AllianceOnly"] <span class="chip chip--info">@L["Admin.ComingLater"]</span></label>
-            </div>
-            <div class="form-check">
-                <input class="form-check-input" type="radio" id="access-people" />
-                <label class="form-check-label" for="access-people">@L["Admin.Access.SpecificPeople"] <span class="chip chip--info">@L["Admin.ComingLater"]</span></label>
-            </div>
-        </fieldset>
+        </div>
     </section>
 
     @* ------------------------------------------------------------ controls -- *@
     <section class="tab-pane admin-pane@(Active(AdminTab.Controls))" id="pane-controls" role="tabpanel" aria-labelledby="tab-controls">
-        <div class="admin-row">
-            <div class="admin-row-text">
-                <h2 class="admin-group-title">@L["Admin.Controls.CachedOnlyTitle"]
-                    <span class="chip @(settings.CachedOnlyMode ? "chip--milestone" : "chip--info")" data-cached-only="@(settings.CachedOnlyMode ? "on" : "off")">@L[settings.CachedOnlyMode ? "Admin.Controls.On" : "Admin.Controls.Off"]</span>
-                </h2>
-                <p class="meta">@L["Admin.Controls.CachedOnlyHelp"]</p>
+        <div class="admin-card">
+            <div class="admin-card-head">
+                <h2 class="admin-card-title">@L["Admin.Controls.ApiCard"]</h2>
             </div>
-            <form method="post" action="/admin/cached-only">
-                @Html.AntiForgeryToken()
-                <input type="hidden" name="enabled" value="@(settings.CachedOnlyMode ? "false" : "true")" />
-                <button type="submit" class="btn btn-primary">@L[settings.CachedOnlyMode ? "Admin.Controls.TurnOff" : "Admin.Controls.TurnOn"]</button>
-            </form>
-        </div>
-
-        <div class="admin-row">
-            <div class="admin-row-text">
-                <h2 class="admin-group-title">@L["Admin.Controls.CacheTitle"]</h2>
-                <p class="meta">@L["Admin.Controls.CacheHelp"]</p>
+            <div class="admin-row">
+                <div class="admin-row-text">
+                    <h3 class="admin-group-title">@L["Admin.Controls.CachedOnlyTitle"]
+                        <span class="chip @(settings.CachedOnlyMode ? "chip--milestone" : "chip--info")" data-cached-only="@(settings.CachedOnlyMode ? "on" : "off")">@L[settings.CachedOnlyMode ? "Admin.Controls.On" : "Admin.Controls.Off"]</span>
+                    </h3>
+                    <p class="meta">@L["Admin.Controls.CachedOnlyHelp"]</p>
+                </div>
+                <form method="post" action="/admin/cached-only">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="enabled" value="@(settings.CachedOnlyMode ? "false" : "true")" />
+                    <button type="submit" class="btn btn-primary">@L[settings.CachedOnlyMode ? "Admin.Controls.TurnOff" : "Admin.Controls.TurnOn"]</button>
+                </form>
             </div>
-            <form method="post" action="/admin/cache/clear">
-                @Html.AntiForgeryToken()
-                <button type="submit" class="btn btn-outline-primary">@L["Admin.Controls.CacheClear"]</button>
-            </form>
-        </div>
 
-        <div class="admin-row">
-            <div class="admin-row-text">
-                <h2 class="admin-group-title">@L["Admin.Controls.TestTitle"]</h2>
-                <p class="meta">@L["Admin.Controls.TestHelp"]</p>
-                @if (Model.Connection is { } conn)
-                {
-                    var tone = conn == MightPulseStatus.Ok ? "info" : conn == MightPulseStatus.Unauthorized ? "error" : "warn";
-                    var textKey = conn switch
+            <div class="admin-row">
+                <div class="admin-row-text">
+                    <h3 class="admin-group-title">@L["Admin.Controls.TestTitle"]</h3>
+                    <p class="meta">@L["Admin.Controls.TestHelp"]</p>
+                    @if (Model.Connection is { } conn)
                     {
-                        MightPulseStatus.Ok => "Admin.Connection.Ok",
-                        MightPulseStatus.Unauthorized => "Admin.Connection.Unauthorized",
-                        _ => "Admin.Connection.Unavailable",
-                    };
-                    <div class="notice notice--@tone" role="status" data-connection="@conn">
-                        <span class="notice-swatch" aria-hidden="true"></span>
-                        <p class="notice-text">@L[textKey]</p>
-                    </div>
-                }
+                        var tone = conn == MightPulseStatus.Ok ? "info" : conn == MightPulseStatus.Unauthorized ? "error" : "warn";
+                        var textKey = conn switch
+                        {
+                            MightPulseStatus.Ok => "Admin.Connection.Ok",
+                            MightPulseStatus.Unauthorized => "Admin.Connection.Unauthorized",
+                            _ => "Admin.Connection.Unavailable",
+                        };
+                        <div class="notice notice--@tone" role="status" data-connection="@conn">
+                            <span class="notice-swatch" aria-hidden="true"></span>
+                            <p class="notice-text">@L[textKey]</p>
+                        </div>
+                    }
+                </div>
+                <form method="post" action="/admin/test-connection">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-outline-primary">@L["Admin.Controls.TestRun"]</button>
+                </form>
             </div>
-            <form method="post" action="/admin/test-connection">
-                @Html.AntiForgeryToken()
-                <button type="submit" class="btn btn-outline-primary">@L["Admin.Controls.TestRun"]</button>
-            </form>
+
+            <div class="admin-row">
+                <div class="admin-row-text">
+                    <h3 class="admin-group-title">@L["Admin.Controls.CacheTitle"]</h3>
+                    <p class="meta">@L["Admin.Controls.CacheHelp"]</p>
+                </div>
+                <form method="post" action="/admin/cache/clear">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-outline-primary">@L["Admin.Controls.CacheClear"]</button>
+                </form>
+            </div>
         </div>
 
-        <div class="admin-row">
-            <div class="admin-row-text">
-                <h2 class="admin-group-title">@L["Admin.Controls.BackupTitle"]</h2>
-                <p class="meta">@L["Admin.Controls.BackupHelp"]</p>
+        <div class="admin-card">
+            <div class="admin-row">
+                <div class="admin-row-text">
+                    <h2 class="admin-group-title">@L["Admin.Controls.BackupTitle"]</h2>
+                    <p class="meta">@L["Admin.Controls.BackupHelp"]</p>
+                </div>
+                <a class="btn btn-outline-primary" href="/admin/backup" download>@L["Admin.Controls.BackupDownload"]</a>
             </div>
-            <a class="btn btn-outline-primary" href="/admin/backup" download>@L["Admin.Controls.BackupDownload"]</a>
         </div>
     </section>
 
@@ -221,100 +242,105 @@
             var minute = Capacity(status.Usage?.Minute?.Limit, status.Usage?.Minute?.Used, status.Usage?.Minute?.Remaining, status.Usage?.Minute?.ResetsAt);
         }
 
-        <dl class="admin-status">
-            <div class="admin-status-item">
-                <dt>@L["Admin.Status.ApiKey"]</dt>
-                <dd><a href="/admin/keys">@L["Admin.Status.KeysMoved"]</a></dd>
+        <div class="admin-card">
+            <div class="admin-card-head">
+                <h2 class="admin-card-title">@L["Admin.Status.ApiCard"]</h2>
+                <a href="/admin/keys">@L["Admin.Status.KeysMoved"]</a>
             </div>
-
-            <div class="admin-status-item">
-                <dt>@L["Admin.Status.KeyTier"]</dt>
-                <dd>
-                    @switch (status.Usage?.Mighty)
-                    {
-                        case true:
-                            <span class="admin-state admin-state--ok" data-key-tier="mighty">@L["Admin.Status.TierMighty"]</span>
-                            break;
-                        case false:
-                            <span class="admin-state" data-key-tier="free">@L["Admin.Status.TierFree"]</span>
-                            break;
-                        default:
-                            <span class="meta" data-key-tier="unknown">@L["NotAvailable"]</span>
-                            break;
-                    }
-                </dd>
-            </div>
-
-            @foreach (var (label, cap, kind) in new[] { (L["Admin.Status.DailyQuota"].Value, daily, "daily"), (L["Admin.Status.MinuteQuota"].Value, minute, "minute") })
-            {
+            <dl class="admin-status">
                 <div class="admin-status-item">
-                    <dt>@label</dt>
+                    <dt>@L["Admin.Status.KeyTier"]</dt>
                     <dd>
-                        @if (cap is { } c)
+                        @switch (status.Usage?.Mighty)
                         {
-                            var pct = (int)Math.Round(100.0 * c.Used / c.Limit);
-                            var tone = pct >= 95 ? " fill--full" : pct >= 80 ? " fill--high" : "";
-                            <div class="fill@(tone)" role="meter" aria-label="@label" aria-valuemin="0" aria-valuemax="@c.Limit"
-                                 aria-valuenow="@c.Used" data-quota="@kind" style="--fill: @pct%"><span class="fill-bar"></span></div>
-                            <p class="meta fill-caption">
-                                <span class="num">@L["Admin.Status.QuotaUsed", c.Used.ToString("N0", NumberHtmlExtensions.DisplayFormat()), c.Limit.ToString("N0", NumberHtmlExtensions.DisplayFormat())]</span>
-                                @if (c.Resets is { } resets)
-                                {
-                                    <span class="num">@L["Admin.Status.QuotaResets", resets.UtcDateTime.ToString("HH:mm", CultureInfo.InvariantCulture)]</span>
-                                }
-                            </p>
-                        }
-                        else
-                        {
-                            <p class="meta">@L["Admin.Status.QuotaUnknown"]</p>
+                            case true:
+                                <span class="admin-state admin-state--ok" data-key-tier="mighty">@L["Admin.Status.TierMighty"]</span>
+                                break;
+                            case false:
+                                <span class="admin-state" data-key-tier="free">@L["Admin.Status.TierFree"]</span>
+                                break;
+                            default:
+                                <span class="meta" data-key-tier="unknown">@L["NotAvailable"]</span>
+                                break;
                         }
                     </dd>
                 </div>
-            }
 
-            <div class="admin-status-item">
-                <dt>@L["Admin.Status.KeyHealth"]</dt>
-                <dd>
-                    @if (status.Keys.Count == 0)
-                    {
-                        <p class="meta" data-keys-empty>@L["Admin.Status.NoKeys"]</p>
-                    }
-                    else
-                    {
-                        <ul class="admin-keys">
-                            @foreach (var h in status.Keys)
+                @foreach (var (label, cap, kind) in new[] { (L["Admin.Status.DailyQuota"].Value, daily, "daily"), (L["Admin.Status.MinuteQuota"].Value, minute, "minute") })
+                {
+                    <div class="admin-status-item">
+                        <dt>@label</dt>
+                        <dd>
+                            @if (cap is { } c)
                             {
-                                <li class="admin-key" data-key-id="@h.KeyId">
-                                    <div class="admin-key-main">
-                                        <strong class="admin-key-label" dir="auto">@h.Label</strong>
-                                        <code dir="ltr" class="admin-key-mask">kss_••••@h.Last4</code>
-                                    </div>
-                                    <partial name="_KeyHealth" model="h" />
-                                </li>
+                                var pct = (int)Math.Round(100.0 * c.Used / c.Limit);
+                                var tone = pct >= 95 ? " fill--full" : pct >= 80 ? " fill--high" : "";
+                                <div class="fill@(tone)" role="meter" aria-label="@label" aria-valuemin="0" aria-valuemax="@c.Limit"
+                                     aria-valuenow="@c.Used" data-quota="@kind" style="--fill: @pct%"><span class="fill-bar"></span></div>
+                                <p class="meta fill-caption">
+                                    <span class="num">@L["Admin.Status.QuotaUsed", c.Used.ToString("N0", NumberHtmlExtensions.DisplayFormat()), c.Limit.ToString("N0", NumberHtmlExtensions.DisplayFormat())]</span>
+                                    @if (c.Resets is { } resets)
+                                    {
+                                        <span class="num">@L["Admin.Status.QuotaResets", resets.UtcDateTime.ToString("HH:mm", CultureInfo.InvariantCulture)]</span>
+                                    }
+                                </p>
                             }
-                        </ul>
-                    }
-                </dd>
-            </div>
+                            else
+                            {
+                                <p class="meta">@L["Admin.Status.QuotaUnknown"]</p>
+                            }
+                        </dd>
+                    </div>
+                }
 
-            <div class="admin-status-item">
-                <dt>@L["Admin.Status.Database"]</dt>
-                <dd>
-                    @if (status.DbReachable)
-                    {
-                        <span class="admin-state admin-state--ok">@L["Admin.Status.DbReachable"]</span>
-                        @if (status.DbSizeBytes is { } bytes)
+                <div class="admin-status-item">
+                    <dt>@L["Admin.Status.KeyHealth"]</dt>
+                    <dd>
+                        @if (status.Keys.Count == 0)
                         {
-                            <span class="meta num">@L["Admin.Status.DbSize", (bytes >= 1048576 ? (bytes / 1048576.0).ToString("0.0", NumberHtmlExtensions.DisplayFormat()) + " MB" : Math.Max(1, bytes / 1024).ToString("N0", NumberHtmlExtensions.DisplayFormat()) + " KB")]</span>
+                            <p class="meta" data-keys-empty>@L["Admin.Status.NoKeys"]</p>
                         }
-                    }
-                    else
-                    {
-                        <span class="admin-state admin-state--bad">@L["Admin.Status.DbUnreachable"]</span>
-                    }
-                </dd>
-            </div>
-        </dl>
+                        else
+                        {
+                            <ul class="admin-keys">
+                                @foreach (var h in status.Keys)
+                                {
+                                    <li class="admin-key" data-key-id="@h.KeyId">
+                                        <div class="admin-key-main">
+                                            <strong class="admin-key-label" dir="auto">@h.Label</strong>
+                                            <code dir="ltr" class="admin-key-mask">kss_••••@h.Last4</code>
+                                        </div>
+                                        <partial name="_KeyHealth" model="h" />
+                                    </li>
+                                }
+                            </ul>
+                        }
+                    </dd>
+                </div>
+            </dl>
+        </div>
+
+        <div class="admin-card">
+            <dl class="admin-status">
+                <div class="admin-status-item">
+                    <dt>@L["Admin.Status.Database"]</dt>
+                    <dd>
+                        @if (status.DbReachable)
+                        {
+                            <span class="admin-state admin-state--ok">@L["Admin.Status.DbReachable"]</span>
+                            @if (status.DbSizeBytes is { } bytes)
+                            {
+                                <span class="meta num">@L["Admin.Status.DbSize", (bytes >= 1048576 ? (bytes / 1048576.0).ToString("0.0", NumberHtmlExtensions.DisplayFormat()) + " MB" : Math.Max(1, bytes / 1024).ToString("N0", NumberHtmlExtensions.DisplayFormat()) + " KB")]</span>
+                            }
+                        }
+                        else
+                        {
+                            <span class="admin-state admin-state--bad">@L["Admin.Status.DbUnreachable"]</span>
+                        }
+                    </dd>
+                </div>
+            </dl>
+        </div>
     </section>
 
     @* ------------------------------------------------------------ password -- *@
@@ -323,25 +349,27 @@
         {
             foreach (var code in Model.Errors)
             {
-                <div class="notice notice--error admin-flash" role="alert" data-admin-error="@code">
+                <div class="notice notice--error" role="alert" data-admin-error="@code">
                     <span class="notice-swatch" aria-hidden="true"></span>
                     <p class="notice-text">@ErrorText(code)</p>
                 </div>
             }
         }
 
-        <form method="post" action="/admin/password" class="admin-form">
-            @Html.AntiForgeryToken()
-            <fieldset class="admin-group">
-                <legend class="admin-group-title">@L["Admin.Password.Title"]</legend>
-                <label class="form-label" for="current">@L["Admin.Password.Current"]</label>
-                <input class="form-control" id="current" name="current" type="password" autocomplete="current-password" required />
-                <label class="form-label" for="next">@L["Admin.Password.Next"]</label>
-                <input class="form-control" id="next" name="next" type="password" autocomplete="new-password" minlength="10" required aria-describedby="next-help" />
-                <p class="meta" id="next-help">@L["Admin.Password.NextHelp"]</p>
-            </fieldset>
-            <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Password.Submit"]</button>
-        </form>
+        <div class="admin-card">
+            <form method="post" action="/admin/password" class="admin-form">
+                @Html.AntiForgeryToken()
+                <fieldset class="admin-group">
+                    <legend class="admin-group-title">@L["Admin.Password.Title"]</legend>
+                    <label class="form-label" for="current">@L["Admin.Password.Current"]</label>
+                    <input class="form-control" id="current" name="current" type="password" autocomplete="current-password" required />
+                    <label class="form-label" for="next">@L["Admin.Password.Next"]</label>
+                    <input class="form-control" id="next" name="next" type="password" autocomplete="new-password" minlength="10" required aria-describedby="next-help" />
+                    <p class="meta" id="next-help">@L["Admin.Password.NextHelp"]</p>
+                </fieldset>
+                <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Password.Submit"]</button>
+            </form>
+        </div>
     </section>
 </div>
 </div>

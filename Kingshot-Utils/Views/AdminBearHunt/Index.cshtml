@@ -46,11 +46,26 @@
         </div>
     }
 
-    <p class="meta admin-keys-help">@L["Admin.BearHunt.Help"] <a href="/bear-hunt">@L["Admin.BearHunt.PublicPage"]</a></p>
 
-    @* ------------------------------------------------------------ create *@
-    <h2 class="admin-group-title" id="create">@L["Admin.BearHunt.Create"]</h2>
-    <form method="post" action="/admin/bear-hunt" class="admin-form" data-hunt-create>
+    <section class="admin-card" id="list">
+    <div class="admin-card-head">
+        <h2 class="admin-card-title">@L["Admin.BearHunt.List"]</h2>
+    </div>
+    <p class="meta admin-card-lede">@L["Admin.BearHunt.Help"] <a href="/bear-hunt">@L["Admin.BearHunt.PublicPage"]</a></p>
+    @if (Model.Hunts.Count == 0)
+    {
+        <p class="meta" data-hunts-empty>@L["BearHunt.NoHunts"]</p>
+    }
+    else
+    {
+        <partial name="_HuntTable" model="(Model.Hunts, true)" />
+    }
+    </section>
+
+    <section class="admin-card" id="create">
+    <details class="admin-fold" open="@(formErrors.Count > 0 || Model.Hunts.Count == 0)">
+        <partial name="_AdminFold" model='(L["Admin.BearHunt.Create"].Value, (string?)null)' />
+    <form method="post" action="/admin/bear-hunt" class="admin-form admin-fold-body" data-hunt-create>
         @Html.AntiForgeryToken()
         <fieldset>
             <legend class="form-label">@L["Admin.BearHunt.Source"]</legend>
@@ -98,21 +113,13 @@
         <textarea class="form-control" id="bh-note" name="note" rows="2" dir="auto" maxlength="500"></textarea>
         <button type="submit" class="btn btn-primary admin-submit">@L["Admin.BearHunt.CreateSubmit"]</button>
     </form>
+    </details>
+    </section>
 
-    @* ------------------------------------------------------------ list *@
-    <h2 class="admin-group-title" id="list">@L["Admin.BearHunt.List"]</h2>
-    @if (Model.Hunts.Count == 0)
-    {
-        <p class="meta" data-hunts-empty>@L["BearHunt.NoHunts"]</p>
-    }
-    else
-    {
-        <partial name="_HuntTable" model="(Model.Hunts, true)" />
-    }
-
-    @* ------------------------------------------------------------ settings *@
-    <h2 class="admin-group-title" id="settings">@L["Admin.BearHunt.Settings"]</h2>
-    <form method="post" action="/admin/bear-hunt/settings" class="admin-form crawler-settings" data-bearhunt-settings>
+    <section class="admin-card" id="settings">
+    <details class="admin-fold" open="@(settingErrors.Count > 0)">
+        <partial name="_AdminFold" model='(L["Admin.BearHunt.Settings"].Value, (string?)null)' />
+    <form method="post" action="/admin/bear-hunt/settings" class="admin-form admin-fold-body crawler-settings" data-bearhunt-settings>
         @Html.AntiForgeryToken()
         <div class="crawler-grid">
             @Number(nameof(BearHuntSettingsForm.BearHuntRecentHunts))
@@ -130,5 +137,7 @@
         <p class="meta">@L["Admin.BearHunt.Set.IntroHelp"]</p>
         <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Settings.Save"]</button>
     </form>
+    </details>
+    </section>
 </div>
 </div>

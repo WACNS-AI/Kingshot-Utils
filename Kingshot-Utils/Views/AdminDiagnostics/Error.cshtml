@@ -9,7 +9,10 @@
 <partial name="_Head" model="@(("errors", (string?)null, (string?)null))" />
 
 <div class="admin-panes">
-    <h2 class="admin-group-title">@L["Admin.Errors.Detail"]</h2>
+    <section class="admin-card">
+    <div class="admin-card-head">
+        <h2 class="admin-card-title">@L["Admin.Errors.Detail"]</h2>
+    </div>
     <dl class="admin-facts" data-error-detail="@Model.Id">
         <div><dt>@L["Admin.Log.Time"]</dt><dd><time datetime="@Model.Utc.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture)" data-local="both">@Model.Utc.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) UTC</time></dd></div>
         <div><dt>@L["Admin.Errors.Type"]</dt><dd dir="ltr">@Model.ExceptionType</dd></div>
@@ -26,5 +29,6 @@
     </dl>
     <pre dir="ltr" class="admin-stack">@Model.Detail</pre>
     <p class="meta"><a href="/admin/trace/@Model.TraceId">@L["Admin.Diag.OpenTrace"]</a> · <a href="/admin/errors">@L["Admin.Errors.Back"]</a></p>
+    </section>
 </div>
 </div>

@@ -11,13 +11,7 @@
 }
 
 <div class="admin">
-<div class="admin-head">
-    <h1 class="page-title">@L["Admin.Title"]</h1>
-    <form method="post" action="/admin/logout">
-        @Html.AntiForgeryToken()
-        <button type="submit" class="btn btn-outline-primary">@L["Admin.SignOut"]</button>
-    </form>
-</div>
+<partial name="_AdminNav" model="@("blocking")" />
 
 @if (Model.Done is { } done)
 {
@@ -26,8 +20,6 @@
         <p class="notice-text">@L[$"Admin.Blocking.Done.{done}"]</p>
     </div>
 }
-
-<partial name="_AdminNav" model="@("blocking")" />
 
 <div class="admin-panes">
     @if (Model.Error is { } error)
@@ -38,8 +30,11 @@
         </div>
     }
 
-    <h2 class="admin-group-title">@L["Admin.Blocking.Heading"]</h2>
-    <p class="meta admin-keys-help">@L["Admin.Blocking.Help"]</p>
+    <section class="admin-card">
+    <div class="admin-card-head">
+        <h2 class="admin-card-title">@L["Admin.Blocking.Heading"]</h2>
+    </div>
+    <p class="meta admin-card-lede">@L["Admin.Blocking.Help"]</p>
     @if (Model.YourIp is { } mine)
     {
         <p class="meta" data-your-ip>@L["Admin.Blocking.YourIp"] <code dir="ltr">@mine</code></p>
@@ -117,7 +112,12 @@
         </div>
     }
 
-    <h2 class="admin-group-title">@L["Admin.Blocking.Message"]</h2>
+    </section>
+
+    <section class="admin-card">
+    <div class="admin-card-head">
+        <h2 class="admin-card-title">@L["Admin.Blocking.Message"]</h2>
+    </div>
     <form method="post" action="/admin/blocking/message" class="admin-form log-settings">
         @Html.AntiForgeryToken()
         <label class="form-label" for="b-message">@L["Admin.Blocking.MessageLabel"]</label>
@@ -126,8 +126,13 @@
         <button type="submit" class="btn btn-primary">@L["Admin.Settings.Save"]</button>
     </form>
 
-    <h2 class="admin-group-title">@L["Admin.Blocking.Accounts"]</h2>
-    <p class="meta admin-keys-help">@L["Admin.Blocking.AccountsHelp"]</p>
+    </section>
+
+    <section class="admin-card">
+    <div class="admin-card-head">
+        <h2 class="admin-card-title">@L["Admin.Blocking.Accounts"]</h2>
+    </div>
+    <p class="meta admin-card-lede">@L["Admin.Blocking.AccountsHelp"]</p>
     @if (Model.Banned.Count == 0)
     {
         <p class="meta" data-banned-empty>@L["Admin.Blocking.NoAccounts"]</p>
@@ -154,5 +159,6 @@
             }
         </ul>
     }
+    </section>
 </div>
 </div>
