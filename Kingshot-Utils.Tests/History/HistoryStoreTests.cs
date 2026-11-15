@@ -182,6 +182,7 @@ public class HistoryStoreTests : IClassFixture<SiteFactory>
             ["DepartedTrackDays"] = "20",
             ["InactiveDays"] = "10",
             ["HistoryBaselineToleranceDays"] = "2",
+            ["QuietMembersDays"] = "14",
         };
         var bad = await admin.PostFormAsync("/admin/history", "/admin/history/settings", new(form) { ["InactiveDays"] = "1" });
         Assert.Equal(HttpStatusCode.OK, bad.StatusCode);
@@ -190,6 +191,7 @@ public class HistoryStoreTests : IClassFixture<SiteFactory>
         var ok = await admin.PostFormAsync("/admin/history", "/admin/history/settings", form);
         Assert.Contains("done=saved", ok.Headers.Location!.OriginalString);
         var s = await _f.Services.GetRequiredService<ISiteSettingsService>().GetAsync();
+        Assert.Equal(14, s.QuietMembersDays);
         Assert.Equal(
             (true, 3, 100, 20, 10, 2),
             (

@@ -18,7 +18,8 @@ public sealed class HomeService(
     KvkService kvk,
     EventsService events,
     TimeProvider time,
-    ILogger<HomeService> logger
+    ILogger<HomeService> logger,
+    History.HistoryService? history = null
 )
 {
     public async Task<HomeVm> GetAsync(CancellationToken ct)
@@ -39,7 +40,26 @@ public sealed class HomeService(
 
         await Task.WhenAll(allianceTask, kingdomTask, kvkTask, eventsTask);
 
-        return new HomeVm(true, kid, tag, await allianceTask, await kingdomTask, await kvkTask, await eventsTask);
+        var alliance = await allianceTask;
+        var kingdom = await kingdomTask;
+        if (history is not null)
+        {
+            try
+            {
+                // The API has no alliance growth: it comes from the site's own history. The kingdom's comes from the API,
+                // and from history only when the API has none.
+                if (alliance?.Model is { } a)
+                    alliance = alliance with { Model = a with { PowerGain7d = await history.AllianceChange7dAsync(a.Kid, a.Tag, a.Aid, ct) } };
+                if (kingdom.Model is { PowerGain7d: null } k)
+                    kingdom = kingdom with { Model = k with { PowerGain7d = await history.KingdomChange7dAsync(k.Kid, ct) } };
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                logger.LogWarning(ex, "Home power gain from history failed");
+            }
+        }
+
+        return new HomeVm(true, kid, tag, alliance, kingdom, await kvkTask, await eventsTask);
     }
 
     private static async Task<PageResult<T>?> Nullable<T>(Task<PageResult<T>> task) => await task;
@@ -73,7 +93,10 @@ public sealed class HomeService(
             kills.Count == 0 ? null : kills.Sum(),
             a.MemberCount,
             a.ColourIndex
-        );
+        )
+        {
+            Aid = a.Aid,
+        };
     }
 
     private static KingdomSummaryVm Summarize(KingdomDetailsVm k) => new(k.Kid, k.Name, k.Power, k.PowerRank, k.PlayerCount, k.PowerGain7d);

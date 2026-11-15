@@ -1,0 +1,85 @@
+@using System.Globalization
+@using Kingshot_Utils.Controllers
+@model WatchlistPageVm
+@inject Kingshot_Utils.Access.IAccessService Access
+@{
+    ViewData["Title"] = L["Watchlist.Title"].Value;
+    var inv = CultureInfo.InvariantCulture;
+    var quiet = await Access.CanAsync(Kingshot_Utils.History.HistoryFeatures.Quiet, Context.RequestAborted);
+}
+
+<h1 class="page-title">@L["Watchlist.Title"]</h1>
+<p class="lede">@L["Watchlist.Lede"]</p>
+@if (quiet)
+{
+    <p><a href="/history/quiet" data-quiet-link>@L["Quiet.Title"]</a></p>
+}
+
+@if (Model.Alliances.Count == 0 && Model.Players.Count == 0)
+{
+    <div class="notice notice--info" role="status" data-watchlist-empty>
+        <span class="notice-swatch" aria-hidden="true"></span>
+        <p class="notice-text">@L[Model.CanManage ? "Watchlist.EmptyOwner" : "Watchlist.Empty"]</p>
+    </div>
+}
+
+@foreach (var (rows, titleKey, kind) in new[] { (Model.Alliances, "Watchlist.Alliances", "alliance"), (Model.Players, "Watchlist.Players", "player") })
+{
+    if (rows.Count == 0)
+    {
+        continue;
+    }
+    <section aria-labelledby="watch-@kind" data-watchlist="@kind">
+        <h2 id="watch-@kind" class="section-head">@L[titleKey]</h2>
+        <div class="panel panel--flush">
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">@L[kind == "player" ? "Watchlist.Player" : "Watchlist.Alliance"]</th>
+                            <th scope="col" class="cell-num">@L["Watchlist.Power"]</th>
+                            <th scope="col" class="cell-num">@L["History.Change7d"]</th>
+                            @if (Model.CanManage)
+                            {
+                                <th scope="col"><span class="visually-hidden">@L["Watch.Remove"]</span></th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var r in rows)
+                    {
+                        var e = r.Entry;
+                        <tr>
+                            <td>
+                                @if (kind == "player")
+                                {
+                                    var gid = e.GovernorId!.Value.ToString(inv);
+                                    <a href="/players/@gid">@if (r.Name is null) { <span class="num" dir="ltr">@gid</span> } else { @Html.GameName(r.Name) }</a>
+                                }
+                                else
+                                {
+                                    <a href="/alliances/@e.Kid!.Value.ToString(inv)/@Uri.EscapeDataString(e.Tag!)"><bdi dir="auto">[@e.Tag]</bdi> @Html.GameName(r.Name)</a>
+                                    <span class="cell-mute">#@e.Kid!.Value.ToString(inv)</span>
+                                }
+                            </td>
+                            <td class="cell-num">@Html.CompactNumber(r.Power, nullMark: true)</td>
+                            <td class="cell-num"><partial name="_Change" model="r.Change7d" /></td>
+                            @if (Model.CanManage)
+                            {
+                                <td>
+                                    <form method="post" action="/watchlist/remove" class="watch-form">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@e.Id.ToString(inv)" />
+                                        <input type="hidden" name="returnUrl" value="/watchlist" />
+                                        <button type="submit" class="btn btn-outline-primary btn-sm">@L["Watch.Remove"]</button>
+                                    </form>
+                                </td>
+                            }
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+}

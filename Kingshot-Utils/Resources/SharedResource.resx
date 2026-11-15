@@ -1646,4 +1646,59 @@
   <data name="Admin.History.Set.Tolerance" xml:space="preserve"><value>Baseline tolerance (days)</value></data>
   <data name="Admin.History.Set.ToleranceHelp" xml:space="preserve"><value>How much older than the window the comparison day may be; beyond that a change shows as not available.</value></data>
   <data name="Admin.Usage.Source.snapshot" xml:space="preserve"><value>Daily history snapshot</value></data>
+  <data name="Nav.Watchlist" xml:space="preserve"><value>Watchlist</value></data>
+  <data name="Watch.Add" xml:space="preserve"><value>Add to watchlist</value></data>
+  <data name="Watch.Remove" xml:space="preserve"><value>Remove from watchlist</value></data>
+  <data name="Watchlist.Title" xml:space="preserve"><value>Watchlist</value></data>
+  <data name="Watchlist.Lede" xml:space="preserve"><value>Players and alliances the site follows every day, with their power and the change over the last 7 days.</value></data>
+  <data name="Watchlist.Empty" xml:space="preserve"><value>Nothing is on the watchlist yet.</value></data>
+  <data name="Watchlist.EmptyOwner" xml:space="preserve"><value>Nothing is on the watchlist yet. Use "Add to watchlist" on a player or alliance page.</value></data>
+  <data name="Watchlist.Alliances" xml:space="preserve"><value>Alliances</value></data>
+  <data name="Watchlist.Players" xml:space="preserve"><value>Players</value></data>
+  <data name="Watchlist.Player" xml:space="preserve"><value>Player</value></data>
+  <data name="Watchlist.Alliance" xml:space="preserve"><value>Alliance</value></data>
+  <data name="Watchlist.Power" xml:space="preserve"><value>Power</value></data>
+  <data name="History.Title" xml:space="preserve"><value>History</value></data>
+  <data name="History.Span" xml:space="preserve"><value>Recorded from {0} to {1} (UTC days)</value></data>
+  <data name="History.Change7d" xml:space="preserve"><value>Change, 7 days</value></data>
+  <data name="History.Change30d" xml:space="preserve"><value>Change, 30 days</value></data>
+  <data name="History.PowerTrend" xml:space="preserve"><value>Power over time</value></data>
+  <data name="History.TrendLabel" xml:space="preserve"><value>{0}: {1} on {2}, {3} on {4}</value></data>
+  <data name="History.AllianceMoves" xml:space="preserve"><value>Alliance moves</value></data>
+  <data name="History.NameChanges" xml:space="preserve"><value>Name changes</value></data>
+  <data name="History.RenamedFrom" xml:space="preserve"><value>Renamed from</value></data>
+  <data name="History.Gainers" xml:space="preserve"><value>Top gainers, {0} days</value></data>
+  <data name="History.Stallers" xml:space="preserve"><value>Least growth, {0} days</value></data>
+  <data name="History.NoneYet" xml:space="preserve"><value>Not enough history yet.</value></data>
+  <data name="History.RosterChanges" xml:space="preserve"><value>Joined and left, last 30 days</value></data>
+  <data name="History.NoRosterChanges" xml:space="preserve"><value>No changes in the complete member lists recorded.</value></data>
+  <data name="History.Joined" xml:space="preserve"><value>Joined</value></data>
+  <data name="History.Left" xml:space="preserve"><value>Left</value></data>
+  <data name="History.PossiblyInactive" xml:space="preserve"><value>Power unchanged for {0} days</value></data>
+  <data name="History.InactiveHelp" xml:space="preserve"><value>A signal from the daily snapshots, not a login time: a member can be online and not grow.</value></data>
+  <data name="Quiet.Title" xml:space="preserve"><value>Quiet members</value></data>
+  <data name="Quiet.Lede" xml:space="preserve"><value>Members sorted by what the daily snapshots show over the last {0} days: power, kills and town centre.</value></data>
+  <data name="Quiet.SignalsNotLogins" xml:space="preserve"><value>These are signals, not login times. A quiet member may still play every day; use this list to start a conversation, not to judge.</value></data>
+  <data name="Quiet.NoAlliance" xml:space="preserve"><value>Set the home alliance in admin, or add an alliance to the watchlist.</value></data>
+  <data name="Quiet.Alliance" xml:space="preserve"><value>Alliance</value></data>
+  <data name="Quiet.Show" xml:space="preserve"><value>Show</value></data>
+  <data name="Quiet.NoMembers" xml:space="preserve"><value>No members recorded for this alliance yet.</value></data>
+  <data name="Quiet.NoRoster" xml:space="preserve"><value>No complete member list is recorded yet; the members of the latest snapshot are shown.</value></data>
+  <data name="Quiet.Group.Quiet" xml:space="preserve"><value>Quiet</value></data>
+  <data name="Quiet.Group.QuietHelp" xml:space="preserve"><value>Nothing changed in the last {0} days.</value></data>
+  <data name="Quiet.Group.Signals" xml:space="preserve"><value>Recent signals</value></data>
+  <data name="Quiet.Group.SignalsHelp" xml:space="preserve"><value>Something changed in the last {0} days.</value></data>
+  <data name="Quiet.Group.NoData" xml:space="preserve"><value>Not enough data</value></data>
+  <data name="Quiet.Group.NoDataHelp" xml:space="preserve"><value>Fewer than {0} days of snapshots, or none from the last day.</value></data>
+  <data name="Quiet.Member" xml:space="preserve"><value>Member</value></data>
+  <data name="Quiet.LastSignal" xml:space="preserve"><value>Last change seen (UTC day)</value></data>
+  <data name="Quiet.Reliability" xml:space="preserve"><value>Event attendance</value></data>
+  <data name="Admin.History.Set.QuietDays" xml:space="preserve"><value>Quiet members: days of snapshots needed</value></data>
+  <data name="Admin.History.Set.QuietDaysHelp" xml:space="preserve"><value>Also the window: a member is quiet when nothing changed over that many days.</value></data>
+  <data name="Feature.history.view.Name" xml:space="preserve"><value>History on pages</value></data>
+  <data name="Feature.history.view.Description" xml:space="preserve"><value>Growth, roster changes, gainers and possible inactivity on player, alliance and kingdom pages.</value></data>
+  <data name="Feature.history.watchlist.Name" xml:space="preserve"><value>Watchlist</value></data>
+  <data name="Feature.history.watchlist.Description" xml:space="preserve"><value>The page of players and alliances the site follows every day.</value></data>
+  <data name="Feature.history.quiet.Name" xml:space="preserve"><value>Quiet members</value></data>
+  <data name="Feature.history.quiet.Description" xml:space="preserve"><value>The review list of members with recent signals, quiet members and those without enough data.</value></data>
 </root>

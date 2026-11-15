@@ -7,7 +7,7 @@ namespace Kingshot_Utils.Features.Home;
 
 /// <summary>
 /// The home alliance at a glance. <see cref="Kills"/> is the roster's kills summed (null when none is known).
-/// <see cref="PowerGain7d"/> stays null until power snapshots exist; the API has no alliance growth.
+/// <see cref="PowerGain7d"/> comes from the site's own history (the API has no alliance growth); null without a 7-day baseline.
 /// </summary>
 public sealed record AllianceSummaryVm(
     int Kid,
@@ -21,6 +21,9 @@ public sealed record AllianceSummaryVm(
     long? PowerGain7d = null
 )
 {
+    /// <summary>The alliance's permanent id, which its history follows.</summary>
+    public long? Aid { get; init; }
+
     /// <summary>The game's member limit for an alliance; the members bar is drawn against it.</summary>
     public const int MemberCap = 100;
 }

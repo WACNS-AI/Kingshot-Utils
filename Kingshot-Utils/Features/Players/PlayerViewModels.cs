@@ -4,6 +4,9 @@ namespace Kingshot_Utils.Features.Players;
 public sealed record PlayerProfileVm
 {
     public required string GovernorId { get; init; }
+
+    /// <summary>The player's stable id (history follows it); null when the API did not send it.</summary>
+    public long? Uid { get; init; }
     public string? NickName { get; init; }
     public long? Kid { get; init; }
     public string? AvatarUrl { get; init; }

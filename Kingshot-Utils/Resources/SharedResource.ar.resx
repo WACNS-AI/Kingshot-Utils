@@ -1646,4 +1646,59 @@
   <data name="Admin.History.Set.Tolerance" xml:space="preserve"><value>هامش يوم المقارنة (أيام)</value></data>
   <data name="Admin.History.Set.ToleranceHelp" xml:space="preserve"><value>كم يمكن أن يكون يوم المقارنة أقدم من الفترة؛ وبعد ذلك يظهر التغيّر على أنه غير متاح.</value></data>
   <data name="Admin.Usage.Source.snapshot" xml:space="preserve"><value>لقطة السجل اليومية</value></data>
+  <data name="Nav.Watchlist" xml:space="preserve"><value>قائمة المتابعة</value></data>
+  <data name="Watch.Add" xml:space="preserve"><value>أضف إلى قائمة المتابعة</value></data>
+  <data name="Watch.Remove" xml:space="preserve"><value>أزل من قائمة المتابعة</value></data>
+  <data name="Watchlist.Title" xml:space="preserve"><value>قائمة المتابعة</value></data>
+  <data name="Watchlist.Lede" xml:space="preserve"><value>لاعبون وتحالفات يتابعها الموقع كل يوم، مع قوتهم والتغيّر خلال آخر 7 أيام.</value></data>
+  <data name="Watchlist.Empty" xml:space="preserve"><value>لا شيء في قائمة المتابعة بعد.</value></data>
+  <data name="Watchlist.EmptyOwner" xml:space="preserve"><value>لا شيء في قائمة المتابعة بعد. استخدم «أضف إلى قائمة المتابعة» في صفحة لاعب أو تحالف.</value></data>
+  <data name="Watchlist.Alliances" xml:space="preserve"><value>التحالفات</value></data>
+  <data name="Watchlist.Players" xml:space="preserve"><value>اللاعبون</value></data>
+  <data name="Watchlist.Player" xml:space="preserve"><value>اللاعب</value></data>
+  <data name="Watchlist.Alliance" xml:space="preserve"><value>التحالف</value></data>
+  <data name="Watchlist.Power" xml:space="preserve"><value>القوة</value></data>
+  <data name="History.Title" xml:space="preserve"><value>السجل</value></data>
+  <data name="History.Span" xml:space="preserve"><value>مسجَّل من {0} إلى {1} (أيام UTC)</value></data>
+  <data name="History.Change7d" xml:space="preserve"><value>التغيّر خلال 7 أيام</value></data>
+  <data name="History.Change30d" xml:space="preserve"><value>التغيّر خلال 30 يومًا</value></data>
+  <data name="History.PowerTrend" xml:space="preserve"><value>القوة عبر الزمن</value></data>
+  <data name="History.TrendLabel" xml:space="preserve"><value>{0}: {1} في {2}، و{3} في {4}</value></data>
+  <data name="History.AllianceMoves" xml:space="preserve"><value>تنقلات بين التحالفات</value></data>
+  <data name="History.NameChanges" xml:space="preserve"><value>تغييرات الاسم</value></data>
+  <data name="History.RenamedFrom" xml:space="preserve"><value>الاسم السابق</value></data>
+  <data name="History.Gainers" xml:space="preserve"><value>الأكثر نموًا خلال {0} يوم</value></data>
+  <data name="History.Stallers" xml:space="preserve"><value>الأقل نموًا خلال {0} يوم</value></data>
+  <data name="History.NoneYet" xml:space="preserve"><value>لا يوجد سجل كافٍ بعد.</value></data>
+  <data name="History.RosterChanges" xml:space="preserve"><value>من انضم ومن غادر، آخر 30 يومًا</value></data>
+  <data name="History.NoRosterChanges" xml:space="preserve"><value>لا تغييرات في قوائم الأعضاء الكاملة المسجَّلة.</value></data>
+  <data name="History.Joined" xml:space="preserve"><value>انضم</value></data>
+  <data name="History.Left" xml:space="preserve"><value>غادر</value></data>
+  <data name="History.PossiblyInactive" xml:space="preserve"><value>لم تتغيّر القوة منذ {0} أيام</value></data>
+  <data name="History.InactiveHelp" xml:space="preserve"><value>إشارة من اللقطات اليومية، وليست وقت دخول: قد يكون العضو متصلًا دون أن ينمو.</value></data>
+  <data name="Quiet.Title" xml:space="preserve"><value>الأعضاء الهادئون</value></data>
+  <data name="Quiet.Lede" xml:space="preserve"><value>الأعضاء مرتَّبون حسب ما تُظهره اللقطات اليومية خلال آخر {0} أيام: القوة والقتلى ومركز المدينة.</value></data>
+  <data name="Quiet.SignalsNotLogins" xml:space="preserve"><value>هذه إشارات، وليست أوقات دخول. قد يلعب العضو الهادئ كل يوم؛ استخدم هذه القائمة لبدء حديث، لا للحكم.</value></data>
+  <data name="Quiet.NoAlliance" xml:space="preserve"><value>حدِّد التحالف الرئيسي في الإدارة، أو أضف تحالفًا إلى قائمة المتابعة.</value></data>
+  <data name="Quiet.Alliance" xml:space="preserve"><value>التحالف</value></data>
+  <data name="Quiet.Show" xml:space="preserve"><value>اعرض</value></data>
+  <data name="Quiet.NoMembers" xml:space="preserve"><value>لا أعضاء مسجَّلون لهذا التحالف بعد.</value></data>
+  <data name="Quiet.NoRoster" xml:space="preserve"><value>لا توجد قائمة أعضاء كاملة مسجَّلة بعد؛ يظهر أعضاء آخر لقطة.</value></data>
+  <data name="Quiet.Group.Quiet" xml:space="preserve"><value>هادئون</value></data>
+  <data name="Quiet.Group.QuietHelp" xml:space="preserve"><value>لم يتغيّر شيء خلال آخر {0} أيام.</value></data>
+  <data name="Quiet.Group.Signals" xml:space="preserve"><value>إشارات حديثة</value></data>
+  <data name="Quiet.Group.SignalsHelp" xml:space="preserve"><value>تغيّر شيء خلال آخر {0} أيام.</value></data>
+  <data name="Quiet.Group.NoData" xml:space="preserve"><value>بيانات غير كافية</value></data>
+  <data name="Quiet.Group.NoDataHelp" xml:space="preserve"><value>أقل من {0} أيام من اللقطات، أو لا لقطة من اليوم الأخير.</value></data>
+  <data name="Quiet.Member" xml:space="preserve"><value>العضو</value></data>
+  <data name="Quiet.LastSignal" xml:space="preserve"><value>آخر تغيّر مرصود (يوم UTC)</value></data>
+  <data name="Quiet.Reliability" xml:space="preserve"><value>حضور الفعاليات</value></data>
+  <data name="Admin.History.Set.QuietDays" xml:space="preserve"><value>الأعضاء الهادئون: أيام اللقطات المطلوبة</value></data>
+  <data name="Admin.History.Set.QuietDaysHelp" xml:space="preserve"><value>وهي أيضًا الفترة: يُعدّ العضو هادئًا إذا لم يتغيّر شيء خلال هذا العدد من الأيام.</value></data>
+  <data name="Feature.history.view.Name" xml:space="preserve"><value>السجل في الصفحات</value></data>
+  <data name="Feature.history.view.Description" xml:space="preserve"><value>النمو وتغييرات الأعضاء والأكثر نموًا والخمول المحتمل في صفحات اللاعبين والتحالفات والممالك.</value></data>
+  <data name="Feature.history.watchlist.Name" xml:space="preserve"><value>قائمة المتابعة</value></data>
+  <data name="Feature.history.watchlist.Description" xml:space="preserve"><value>صفحة اللاعبين والتحالفات التي يتابعها الموقع كل يوم.</value></data>
+  <data name="Feature.history.quiet.Name" xml:space="preserve"><value>الأعضاء الهادئون</value></data>
+  <data name="Feature.history.quiet.Description" xml:space="preserve"><value>قائمة مراجعة الأعضاء: إشارات حديثة، وهادئون، ومن لا تتوفر عنهم بيانات كافية.</value></data>
 </root>

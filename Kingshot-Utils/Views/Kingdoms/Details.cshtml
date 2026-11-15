@@ -172,3 +172,8 @@
         </li>
     }
 </ul>
+
+@if (k is not null)
+{
+    @await Component.InvokeAsync("History", new { kind = "kingdom", kid = Model.Kid })
+}

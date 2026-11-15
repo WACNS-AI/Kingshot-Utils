@@ -77,4 +77,36 @@ public class HistoryMathTests
         (DateOnly, string?)[] names = [(D(11, 1), "A"), (D(11, 2), null), (D(11, 3), "A")];
         Assert.Empty(HistoryMath.Renames(names));
     }
+
+    [Fact]
+    public void Quietness_needs_the_whole_window_of_snapshots()
+    {
+        var flat = Enumerable.Range(7, 8).Select(d => P(11, d, 500)).ToList();
+        var moved = flat.Take(7).Append(P(11, 14, 501)).ToList();
+        var shortSpan = Enumerable.Range(12, 3).Select(d => P(11, d, 500)).ToList();
+
+        Assert.Equal(new QuietResult(QuietStatus.Quiet, null), HistoryMath.Quietness([flat], D(11, 14), 7));
+        Assert.Equal(new QuietResult(QuietStatus.RecentSignals, D(11, 14)), HistoryMath.Quietness([moved], D(11, 14), 7));
+        Assert.Equal(QuietStatus.NotEnoughData, HistoryMath.Quietness([shortSpan], D(11, 14), 7).Status);
+    }
+
+    [Fact]
+    public void Quietness_counts_a_move_in_any_signal()
+    {
+        var power = Enumerable.Range(7, 8).Select(d => P(11, d, 500)).ToList();
+        var kills = Enumerable.Range(7, 8).Select(d => P(11, d, d == 10 ? 9 : 8)).ToList();
+        var noKills = Enumerable.Range(7, 8).Select(d => P(11, d, null)).ToList();
+
+        Assert.Equal(new QuietResult(QuietStatus.RecentSignals, D(11, 11)), HistoryMath.Quietness([power, kills], D(11, 14), 7));
+        Assert.Equal(QuietStatus.Quiet, HistoryMath.Quietness([power, noKills], D(11, 14), 7).Status);
+    }
+
+    [Fact]
+    public void Quietness_reports_the_last_signal_before_the_window()
+    {
+        var series = new List<Point> { P(11, 1, 400) };
+        series.AddRange(Enumerable.Range(3, 12).Select(d => P(11, d, 500)));
+
+        Assert.Equal(new QuietResult(QuietStatus.Quiet, D(11, 3)), HistoryMath.Quietness([series], D(11, 14), 7));
+    }
 }

@@ -1,0 +1,28 @@
+@using System.Globalization
+@model Kingshot_Utils.ViewComponents.WatchButtonVm
+@{
+    string? Inv(long? v) => v?.ToString(CultureInfo.InvariantCulture);
+}
+@if (Model.WatchId is { } id)
+{
+    <form method="post" action="/watchlist/remove" class="watch-form" data-watch="on">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@id.ToString(CultureInfo.InvariantCulture)" />
+        <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+        <button type="submit" class="btn btn-outline-primary btn-sm">@L["Watch.Remove"]</button>
+    </form>
+}
+else
+{
+    <form method="post" action="/watchlist/add" class="watch-form" data-watch="off">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="kind" value="@Model.Kind" />
+        @if (Model.GovernorId is not null) { <input type="hidden" name="governorId" value="@Inv(Model.GovernorId)" /> }
+        @if (Model.Uid is not null) { <input type="hidden" name="uid" value="@Inv(Model.Uid)" /> }
+        @if (Model.Kid is { } kid) { <input type="hidden" name="kid" value="@kid.ToString(CultureInfo.InvariantCulture)" /> }
+        @if (Model.Tag is not null) { <input type="hidden" name="tag" value="@Model.Tag" /> }
+        @if (Model.Aid is not null) { <input type="hidden" name="aid" value="@Inv(Model.Aid)" /> }
+        <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+        <button type="submit" class="btn btn-outline-primary btn-sm">@L["Watch.Add"]</button>
+    </form>
+}

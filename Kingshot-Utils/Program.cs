@@ -47,6 +47,7 @@ builder.Services.AddAuthorization(o =>
     o.FallbackPolicy = site;
     o.AddPolicy(AdminAuth.OwnerPolicy, AdminAuth.BuildOwnerPolicy());
     o.AddPolicy(AdminAuth.EventManagerPolicy, AdminAuth.BuildEventManagerPolicy());
+    o.AddPolicy(AdminAuth.HistoryManagerPolicy, AdminAuth.BuildHistoryManagerPolicy());
 });
 
 // "User" (the site cookie) is the default scheme; the owner's Admin cookie stays a separate scheme that the Owner policy names explicitly.
@@ -172,6 +173,7 @@ builder.Services.AddSingleton<Kingshot_Utils.Privacy.PlayerRemovals>();
 builder.Services.AddSingleton<Kingshot_Utils.History.HistoryStore>();
 builder.Services.AddSingleton<Kingshot_Utils.History.WatchlistStore>();
 builder.Services.AddSingleton<Kingshot_Utils.History.SnapshotJob>();
+builder.Services.AddSingleton<Kingshot_Utils.History.HistoryService>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.History.SnapshotJob>());
 builder.Services.AddHostedService<Kingshot_Utils.Search.SearchBackfill>();
 

@@ -3609,3 +3609,91 @@ main[aria-busy="true"] .stat-strip::before {
 @media (min-width: 768px) {
   .lineup-teams { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ---------------------------------------------------------- history -- */
+/* Trend lines are drawn on the server; time runs left to right in both languages (the SVG is dir="ltr"). */
+.history {
+  margin-block: 24px;
+}
+
+.history > .panel + .rank-grid,
+.history > .rank-grid + .panel {
+  margin-block-start: 16px;
+}
+
+.history-changes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 8px 0 12px;
+}
+
+.history-changes > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.history-changes dt {
+  color: var(--ks-mute);
+  font-size: var(--ks-text-sm);
+  font-weight: 600;
+}
+
+.history-changes dd {
+  margin: 0;
+  font-size: var(--ks-text-md);
+}
+
+.trend {
+  margin: 0;
+}
+
+.trend-svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 96px;
+}
+
+.trend-svg polyline {
+  fill: none;
+  stroke: var(--ks-action);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.trend-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-block-start: 4px;
+}
+
+.history-sub {
+  margin-block: 16px 6px;
+  font-size: var(--ks-text-md);
+}
+
+.history-list {
+  margin: 0;
+  padding-inline-start: 1.25em;
+}
+
+.history-list > li + li {
+  margin-block-start: 4px;
+}
+
+.history-renamed {
+  font-weight: 600;
+}
+
+.change--up {
+  color: var(--ks-ink);
+}
+
+.change--down {
+  color: var(--ks-mute);
+}
+
+.watch-form {
+  margin-block: 0 12px;
+}
