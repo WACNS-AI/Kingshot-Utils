@@ -94,6 +94,12 @@ public sealed class SiteFactory : WebApplicationFactory<Program>
             services
                 .AddHttpClient(Kingshot_Utils.GiftCodes.Sources.GiftCodeFetcher.ClientName)
                 .ConfigurePrimaryHttpMessageHandler(() => new OfflineHttpHandler());
+            services
+                .AddHttpClient(Kingshot_Utils.GiftCodes.Redeem.CenturyGamesRedeemer.ClientName)
+                .ConfigurePrimaryHttpMessageHandler(() => new OfflineHttpHandler());
+            services
+                .AddHttpClient(Kingshot_Utils.Security.RecaptchaValidator.ClientName)
+                .ConfigurePrimaryHttpMessageHandler(() => new OfflineHttpHandler());
             _configureTestServices?.Invoke(services);
         });
     }

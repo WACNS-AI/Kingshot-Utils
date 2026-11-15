@@ -17,6 +17,9 @@ public class MigrationRunnerTests
         foreach (
             var table in new[]
             {
+                "gift_redeem_state",
+                "gift_code_redemptions",
+                "gift_code_players",
                 "gift_code_runs",
                 "gift_codes",
                 "gift_code_sources",
@@ -81,6 +84,7 @@ public class MigrationRunnerTests
                 "0020_login_throttle",
                 "0021_player_removals",
                 "0022_gift_codes",
+                "0023_gift_code_redeem",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );

@@ -8,6 +8,7 @@ public static class SecretPurposes
 {
     public const string MightPulseKey = "secret.mightpulse-key";
     public const string OAuthClientSecret = "secret.oauth-client-secret";
+    public const string RecaptchaSecret = "secret.recaptcha";
 }
 
 /// <summary>Encrypts secrets (API keys, OAuth client secrets) before they are stored in the database.</summary>

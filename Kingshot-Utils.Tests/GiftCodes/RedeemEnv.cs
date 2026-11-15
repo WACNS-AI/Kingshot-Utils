@@ -1,0 +1,107 @@
+using Kingshot_Utils.Data;
+using Kingshot_Utils.GiftCodes;
+using Kingshot_Utils.GiftCodes.Redeem;
+using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.MightPulse.Dtos;
+using Kingshot_Utils.Settings;
+using Kingshot_Utils.Tests.Infrastructure;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
+
+namespace Kingshot_Utils.Tests.GiftCodes;
+
+/// <summary>Answers like the game's gift-code service from a script; never touches the network.</summary>
+public sealed class FakeRedeemer : IGiftCodeRedeemer
+{
+    public List<(string Fid, int Kid, string Code)> Calls { get; } = [];
+    public Queue<RedeemAnswer> Script { get; } = new();
+    public RedeemAnswer Default { get; set; } = new(RedeemOutcome.Success, "SUCCESS");
+
+    public Task<RedeemAnswer> RedeemAsync(string fid, int kid, string code, CancellationToken ct)
+    {
+        lock (Calls)
+        {
+            Calls.Add((fid, kid, code));
+            return Task.FromResult(Script.Count > 0 ? Script.Dequeue() : Default);
+        }
+    }
+}
+
+/// <summary>No waiting between calls in tests.</summary>
+public sealed class NoWaitPacer : IRedeemPacer
+{
+    public Task WaitTurnAsync(int perMinute, CancellationToken ct) => Task.CompletedTask;
+}
+
+/// <summary>A site with jobs off, a fake game service, a fake MightPulse and a controllable clock.</summary>
+public sealed class RedeemEnv : IDisposable
+{
+    public static readonly DateTimeOffset T0 = new(2026, 11, 15, 10, 0, 0, TimeSpan.Zero);
+
+    public FakeRedeemer Game { get; } = new();
+    public FakeMightPulseClient MightPulse { get; } = new();
+    public FakeTimeProvider Clock { get; } = new(T0);
+    public RoutingHttpHandler Web { get; } = new();
+    public SiteFactory Site { get; }
+
+    public RedeemEnv()
+    {
+        Site = new SiteFactory()
+            .WithConfig("Jobs:Enabled", "false")
+            .ConfigureTestServices(s =>
+            {
+                s.AddSingleton<TimeProvider>(Clock);
+                s.AddSingleton<IGiftCodeRedeemer>(Game);
+                s.AddSingleton<IRedeemPacer, NoWaitPacer>();
+                s.AddSingleton<IMightPulseClient>(MightPulse);
+                s.AddHttpClient(Kingshot_Utils.Security.RecaptchaValidator.ClientName).ConfigurePrimaryHttpMessageHandler(() => Web);
+            });
+        _ = Site.Server;
+    }
+
+    public T Get<T>()
+        where T : notnull => Site.Services.GetRequiredService<T>();
+
+    public GiftCodeStore Codes => Get<GiftCodeStore>();
+    public GiftRedeemService Queue => Get<GiftRedeemService>();
+    public GiftCodePlayers Players => Get<GiftCodePlayers>();
+    public IMySqlDb Db => Get<IMySqlDb>();
+
+    public GiftCodeRedeemJob NewJob() => new(Queue, Get<ISiteSettingsService>(), Clock);
+
+    public async Task Configure(Func<SiteSettings, SiteSettings> change)
+    {
+        var settings = Get<ISiteSettingsService>();
+        await settings.SaveAsync(change(await settings.GetAsync()));
+    }
+
+    /// <summary>MightPulse knows this player in kingdom <paramref name="kid"/> and alliance <paramref name="tag"/>.</summary>
+    public void KnowPlayer(string governorId, long kid = 1241, string? tag = "NAM", string name = "Hero") =>
+        MightPulse.Player.Returns(
+            new PlayerDto
+            {
+                GovernorId = long.Parse(governorId),
+                Player = new PlayerBaseDto
+                {
+                    GovernorId = long.Parse(governorId),
+                    NickName = name,
+                    Kid = kid,
+                    Alliance = tag is null ? null : new PlayerAllianceDto { Abbr = tag },
+                },
+            }
+        );
+
+    public async Task<long> PublishAsync(string code)
+    {
+        await Codes.AddByOwnerAsync(code, null);
+        return (await Codes.FindAsync(code))!.Id;
+    }
+
+    public async Task<string?> StatusAsync(long codeId, string governorId) =>
+        await Db.ExecuteScalarAsync<string>(
+            "SELECT status FROM gift_code_redemptions WHERE code_id = @codeId AND governor_id = @governorId",
+            new { codeId, governorId }
+        );
+
+    public void Dispose() => Site.Dispose();
+}

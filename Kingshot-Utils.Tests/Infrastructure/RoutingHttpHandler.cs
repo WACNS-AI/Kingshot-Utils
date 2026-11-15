@@ -9,6 +9,9 @@ public sealed class RoutingHttpHandler : HttpMessageHandler
     private readonly Dictionary<string, Func<HttpRequestMessage, HttpResponseMessage>> _routes = new(StringComparer.Ordinal);
     public List<HttpRequestMessage> Requests { get; } = [];
 
+    /// <summary>Request bodies in send order ("" for none), read before the caller disposes the request.</summary>
+    public List<string> Bodies { get; } = [];
+
     public RoutingHttpHandler On(string url, Func<HttpRequestMessage, HttpResponseMessage> answer)
     {
         _routes[url] = answer;
@@ -22,14 +25,16 @@ public sealed class RoutingHttpHandler : HttpMessageHandler
 
     public int CountFor(string url) => Requests.Count(r => r.RequestUri!.AbsoluteUri == url);
 
-    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
+        var body = request.Content is null ? "" : await request.Content.ReadAsStringAsync(cancellationToken);
         lock (Requests)
+        {
             Requests.Add(request);
+            Bodies.Add(body);
+        }
         var url = request.RequestUri!.AbsoluteUri;
-        return Task.FromResult(
-            _routes.TryGetValue(url, out var answer) ? answer(request) : new HttpResponseMessage(HttpStatusCode.NotFound)
-        );
+        return _routes.TryGetValue(url, out var answer) ? answer(request) : new HttpResponseMessage(HttpStatusCode.NotFound);
     }
 
     public static string Fixture(string name) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", name));

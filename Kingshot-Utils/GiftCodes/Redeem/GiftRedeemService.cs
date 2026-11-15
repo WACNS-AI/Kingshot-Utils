@@ -1,0 +1,485 @@
+using Kingshot_Utils.Data;
+using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.Privacy;
+using Kingshot_Utils.Settings;
+
+namespace Kingshot_Utils.GiftCodes.Redeem;
+
+/// <summary>The stored result of one code for one player. Status: queued, success, already, invalid_id, rejected, failed, manual.</summary>
+public sealed record RedemptionRow(
+    long CodeId,
+    string Code,
+    string GovernorId,
+    string Status,
+    int Attempts,
+    string? LastMessage,
+    DateTime UpdatedUtc
+);
+
+/// <summary>Work due now: one code for one registered, unpaused player.</summary>
+public sealed record DueRedemption(long CodeId, string Code, string GovernorId, int? Kid, int Attempts);
+
+/// <summary>A pause every node respects. <see cref="PausedUntilUtc"/> null with a reason: until the owner resumes.</summary>
+public sealed record RedeemState(string? PauseReason, DateTime? PausedUntilUtc, DateTime? LastSyncUtc)
+{
+    public bool IsPaused(DateTime now) => PauseReason is not null && (PausedUntilUtc is null || PausedUntilUtc > now);
+}
+
+/// <summary>Per-code progress for admin.</summary>
+public sealed record CodeProgress(
+    long CodeId,
+    string Code,
+    long Queued,
+    long Success,
+    long Already,
+    long InvalidId,
+    long Rejected,
+    long Failed,
+    long Manual
+);
+
+public enum RedeemNowResult
+{
+    Done,
+    NotRegistered,
+    CodeNotActive,
+    Paused,
+    Postponed,
+}
+
+/// <summary>
+/// The auto-redeem queue. Every (published code, registered player) pair gets one row; queued rows are the work left, so
+/// a restart resumes. Each result is written as soon as it is known. Failures are retried after the owner's delay up to
+/// the owner's count; an ID is paused after the owner's number of "invalid ID" answers; a code the game calls dead is
+/// ended for everyone; a "slow down" answer pauses all runs for the delay; a captcha answer pauses them until the owner
+/// resumes. Nothing here throws into a page: callers get an outcome.
+/// </summary>
+public sealed class GiftRedeemService(
+    IMySqlDb db,
+    IGiftCodeRedeemer redeemer,
+    IRedeemPacer pacer,
+    GiftCodeStore codes,
+    IMightPulseClient mightPulse,
+    PlayerRemovals removals,
+    ISiteSettingsService settings,
+    TimeProvider time,
+    ILogger<GiftRedeemService>? logger = null
+)
+{
+    public const string PauseRateLimit = "rate-limit";
+    public const string PauseCaptcha = "captcha";
+    public const string PauseOwner = "owner";
+    public const string PlayerPausedInvalid = "invalid";
+    public const string PlayerPausedOwner = "owner";
+
+    private DateTime Now => time.GetUtcNow().UtcDateTime;
+
+    private static DateTime? Utc(DateTime? d) => d is { } v ? DateTime.SpecifyKind(v, DateTimeKind.Utc) : null;
+
+    // ------------------------------------------------------------------ queue --
+
+    /// <summary>Queues a newly published code for every registered player who is not paused.</summary>
+    public Task<int> EnqueueCodeAsync(long codeId, CancellationToken ct = default) =>
+        db.ExecuteAsync(
+            """
+            INSERT IGNORE INTO gift_code_redemptions (code_id, governor_id, status, attempts, next_attempt_utc, updated_utc)
+            SELECT @codeId, governor_id, 'queued', 0, @now, @now FROM gift_code_players WHERE paused = FALSE
+            """,
+            new { codeId, now = Now },
+            ct
+        );
+
+    /// <summary>Queues every code still on the list for one player (a late registration gets the active codes).</summary>
+    public Task<int> EnqueuePlayerAsync(string governorId, CancellationToken ct = default) =>
+        db.ExecuteAsync(
+            """
+            INSERT IGNORE INTO gift_code_redemptions (code_id, governor_id, status, attempts, next_attempt_utc, updated_utc)
+            SELECT id, @governorId, 'queued', 0, @now, @now FROM gift_codes
+            WHERE status = 'active' AND (expires_utc IS NULL OR expires_utc > @now)
+            """,
+            new { governorId, now = Now },
+            ct
+        );
+
+    private sealed class DueRow
+    {
+        public long CodeId { get; set; }
+        public string Code { get; set; } = "";
+        public string GovernorId { get; set; } = "";
+        public int? Kid { get; set; }
+        public int Attempts { get; set; }
+    }
+
+    /// <summary>Queued work whose time has come, for active codes and unpaused players, oldest first.</summary>
+    public async Task<IReadOnlyList<DueRedemption>> DueAsync(int limit, CancellationToken ct = default) => (
+            await db.QueryAsync<DueRow>(
+                """
+                SELECT r.code_id AS CodeId, c.code AS Code, r.governor_id AS GovernorId, p.kid AS Kid, r.attempts AS Attempts
+                FROM gift_code_redemptions r
+                JOIN gift_codes c ON c.id = r.code_id
+                JOIN gift_code_players p ON p.governor_id = r.governor_id
+                WHERE r.status = 'queued' AND r.next_attempt_utc <= @now AND p.paused = FALSE
+                  AND c.status = 'active' AND (c.expires_utc IS NULL OR c.expires_utc > @now)
+                ORDER BY r.next_attempt_utc, r.code_id, r.governor_id
+                LIMIT @limit
+                """,
+                new { now = Now, limit },
+                ct: ct
+            )
+        ).Select(r => new DueRedemption(r.CodeId, r.Code, r.GovernorId, r.Kid, r.Attempts)).ToList();
+
+    /// <summary>
+    /// Redeems one due row and stores the result. Returns the game's outcome, or null when the row was put off without
+    /// asking the game (the player's kingdom is still unknown because MightPulse is down).
+    /// </summary>
+    public async Task<RedeemOutcome?> ProcessAsync(DueRedemption due, CancellationToken ct = default)
+    {
+        var s = await settings.GetAsync(ct).ConfigureAwait(false);
+        var delay = TimeSpan.FromMinutes(Math.Clamp(s.GiftRedeemRetryDelayMinutes, 1, 1440));
+
+        // A batch reads its rows up front: the player may have been paused, or the code ended, since then.
+        var stillDue = await db.ExecuteScalarAsync<long>(
+                """
+                SELECT COUNT(*) FROM gift_code_players p JOIN gift_codes c ON c.id = @CodeId
+                WHERE p.governor_id = @GovernorId AND p.paused = FALSE
+                  AND c.status = 'active' AND (c.expires_utc IS NULL OR c.expires_utc > @now)
+                """,
+                new
+                {
+                    due.CodeId,
+                    due.GovernorId,
+                    now = Now,
+                },
+                ct
+            )
+            .ConfigureAwait(false);
+        if (stillDue == 0)
+            return null;
+
+        var kid = due.Kid;
+        if (kid is null)
+        {
+            switch (await LookUpAsync(due.GovernorId, ct).ConfigureAwait(false))
+            {
+                case LookupResult.Found found:
+                    kid = found.Kid;
+                    break;
+                case LookupResult.NotFound:
+                    await RecordInvalidAsync(due, "Not found by MightPulse", s, ct).ConfigureAwait(false);
+                    return RedeemOutcome.InvalidId;
+                default:
+                    await SetRowAsync(due, "queued", due.Attempts, Now + delay, "Waiting for the player's kingdom", ct)
+                        .ConfigureAwait(false);
+                    return null;
+            }
+        }
+
+        await pacer.WaitTurnAsync(s.GiftRedeemPerMinute, ct).ConfigureAwait(false);
+        RedeemAnswer answer;
+        try
+        {
+            answer = await redeemer.RedeemAsync(due.GovernorId, kid.Value, due.Code, ct).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
+        {
+            logger?.LogWarning(ex, "Redeeming a gift code failed unexpectedly");
+            answer = new RedeemAnswer(RedeemOutcome.Failed, "Unexpected error");
+        }
+
+        var now = Now;
+        switch (answer.Outcome)
+        {
+            case RedeemOutcome.Success:
+                await SetRowAsync(due, "success", due.Attempts + 1, now, answer.Message, ct).ConfigureAwait(false);
+                await ResetInvalidAsync(due.GovernorId, ct).ConfigureAwait(false);
+                break;
+            case RedeemOutcome.AlreadyRedeemed:
+                await SetRowAsync(due, "already", due.Attempts + 1, now, answer.Message, ct).ConfigureAwait(false);
+                await ResetInvalidAsync(due.GovernorId, ct).ConfigureAwait(false);
+                break;
+            case RedeemOutcome.InvalidId:
+                await RecordInvalidAsync(due, answer.Message, s, ct).ConfigureAwait(false);
+                break;
+            case RedeemOutcome.CodeDead:
+                await SetRowAsync(due, "rejected", due.Attempts + 1, now, answer.Message, ct).ConfigureAwait(false);
+                if (await codes.EndAsync(due.CodeId, ct).ConfigureAwait(false))
+                    logger?.LogInformation("Gift code {Code} ended: the game answered {Answer}", due.Code, answer.Message);
+                break;
+            case RedeemOutcome.Rejected:
+                await SetRowAsync(due, "rejected", due.Attempts + 1, now, answer.Message, ct).ConfigureAwait(false);
+                break;
+            case RedeemOutcome.RateLimited:
+                // Not the player's fault: no attempt counted; every run waits out the delay.
+                await SetRowAsync(due, "queued", due.Attempts, now + delay, answer.Message, ct).ConfigureAwait(false);
+                await PauseAsync(PauseRateLimit, now + delay, ct).ConfigureAwait(false);
+                break;
+            case RedeemOutcome.NeedsManual:
+                await SetRowAsync(due, "manual", due.Attempts + 1, now, answer.Message, ct).ConfigureAwait(false);
+                await PauseAsync(PauseCaptcha, null, ct).ConfigureAwait(false);
+                logger?.LogWarning("The gift-code service asked for a captcha; auto-redeem is paused until the owner resumes it");
+                break;
+            default:
+                var attempts = due.Attempts + 1;
+                var final = attempts > Math.Clamp(s.GiftRedeemMaxRetries, 0, 10);
+                await SetRowAsync(due, final ? "failed" : "queued", attempts, now + delay, answer.Message, ct).ConfigureAwait(false);
+                break;
+        }
+
+        return answer.Outcome;
+    }
+
+    /// <summary>The "redeem this code now" button: one code for one registered ID, right away (still paced).</summary>
+    public async Task<(RedeemNowResult Result, RedeemOutcome? Outcome)> RedeemNowAsync(
+        string governorId,
+        long codeId,
+        CancellationToken ct = default
+    )
+    {
+        if ((await StateAsync(ct).ConfigureAwait(false)).IsPaused(Now))
+            return (RedeemNowResult.Paused, null);
+        var player = await db.QuerySingleOrDefaultAsync<DueRow>(
+                "SELECT governor_id AS GovernorId, kid AS Kid FROM gift_code_players WHERE governor_id = @governorId",
+                new { governorId },
+                ct: ct
+            )
+            .ConfigureAwait(false);
+        if (player is null)
+            return (RedeemNowResult.NotRegistered, null);
+        var code = await codes.GetAsync(codeId, ct).ConfigureAwait(false);
+        if (code is not { Status: GiftCodeStatus.Active } || code.ExpiresUtc is { } e && e <= Now)
+            return (RedeemNowResult.CodeNotActive, null);
+
+        await db.ExecuteAsync(
+                """
+                INSERT INTO gift_code_redemptions (code_id, governor_id, status, attempts, next_attempt_utc, updated_utc)
+                VALUES (@codeId, @governorId, 'queued', 0, @now, @now) AS new
+                ON DUPLICATE KEY UPDATE status = IF(gift_code_redemptions.status IN ('success','already'), gift_code_redemptions.status, 'queued')
+                """,
+                new
+                {
+                    codeId,
+                    governorId,
+                    now = Now,
+                },
+                ct
+            )
+            .ConfigureAwait(false);
+        var attempts = await db.ExecuteScalarAsync<int>(
+                "SELECT attempts FROM gift_code_redemptions WHERE code_id = @codeId AND governor_id = @governorId",
+                new { codeId, governorId },
+                ct
+            )
+            .ConfigureAwait(false);
+        var outcome = await ProcessAsync(new DueRedemption(codeId, code.Code, governorId, player.Kid, attempts), ct).ConfigureAwait(false);
+        return outcome is null ? (RedeemNowResult.Postponed, null) : (RedeemNowResult.Done, outcome);
+    }
+
+    private Task SetRowAsync(DueRedemption due, string status, int attempts, DateTime next, string? message, CancellationToken ct) =>
+        db.ExecuteAsync(
+            """
+            UPDATE gift_code_redemptions SET status = @status, attempts = @attempts, next_attempt_utc = @next,
+                last_message = @message, updated_utc = @now
+            WHERE code_id = @CodeId AND governor_id = @GovernorId
+            """,
+            new
+            {
+                status,
+                attempts,
+                next,
+                message = message is { Length: > 200 } ? message[..200] : message,
+                now = Now,
+                due.CodeId,
+                due.GovernorId,
+            },
+            ct
+        );
+
+    private async Task RecordInvalidAsync(DueRedemption due, string? message, SiteSettings s, CancellationToken ct)
+    {
+        await SetRowAsync(due, "invalid_id", due.Attempts + 1, Now, message, ct).ConfigureAwait(false);
+        await db.ExecuteAsync(
+                """
+                UPDATE gift_code_players SET
+                    paused_reason = IF(invalid_count + 1 >= @threshold AND paused = FALSE, @reason, paused_reason),
+                    paused = IF(invalid_count + 1 >= @threshold, TRUE, paused),
+                    invalid_count = invalid_count + 1, updated_utc = @now
+                WHERE governor_id = @governorId
+                """,
+                new
+                {
+                    now = Now,
+                    threshold = Math.Clamp(s.GiftRedeemPauseAfterInvalid, 1, 20),
+                    reason = PlayerPausedInvalid,
+                    governorId = due.GovernorId,
+                },
+                ct
+            )
+            .ConfigureAwait(false);
+    }
+
+    private Task ResetInvalidAsync(string governorId, CancellationToken ct) =>
+        db.ExecuteAsync(
+            "UPDATE gift_code_players SET invalid_count = 0 WHERE governor_id = @governorId AND invalid_count > 0",
+            new { governorId },
+            ct
+        );
+
+    // ------------------------------------------------------------------ lookups --
+
+    private abstract record LookupResult
+    {
+        public sealed record Found(int Kid) : LookupResult;
+
+        public sealed record NotFound : LookupResult;
+
+        public sealed record Unknown : LookupResult;
+    }
+
+    /// <summary>Fills in a player's kingdom (and name, unless the player is on the removal list) from MightPulse.</summary>
+    private async Task<LookupResult> LookUpAsync(string governorId, CancellationToken ct)
+    {
+        MightPulseResult<MightPulse.Dtos.PlayerDto> result;
+        try
+        {
+            result = await mightPulse
+                .GetPlayerAsync(governorId, PlayerIncludes.Base, PlayerIdType.GovernorId, CallPriority.Background, ct)
+                .ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
+        {
+            logger?.LogInformation(ex, "MightPulse lookup for auto-redeem failed");
+            return new LookupResult.Unknown();
+        }
+
+        if (result.Status == MightPulseStatus.NotFound)
+            return new LookupResult.NotFound();
+        if (!result.IsOk || result.Value!.Kid is not { } kid)
+            return new LookupResult.Unknown();
+        var removed = await removals
+            .IsRemovedAsync(governorId, result.Value.Uid?.ToString(System.Globalization.CultureInfo.InvariantCulture), ct)
+            .ConfigureAwait(false);
+        await db.ExecuteAsync(
+                "UPDATE gift_code_players SET kid = @kid, nickname = @nick, alliance_tag = @tag, updated_utc = @now WHERE governor_id = @governorId",
+                new
+                {
+                    kid = (int)kid,
+                    nick = removed ? null : Cap(result.Value.NickName, 64),
+                    tag = removed ? null : Cap(result.Value.Alliance?.Abbr, 16),
+                    now = Now,
+                    governorId,
+                },
+                ct
+            )
+            .ConfigureAwait(false);
+        return new LookupResult.Found((int)kid);
+    }
+
+    private static string? Cap(string? s, int max) =>
+        s is null ? null
+        : s.Length <= max ? s
+        : s[..max];
+
+    // ------------------------------------------------------------------ state --
+
+    private sealed class StateRow
+    {
+        public string? PauseReason { get; set; }
+        public DateTime? PausedUntilUtc { get; set; }
+        public DateTime? LastSyncUtc { get; set; }
+    }
+
+    public async Task<RedeemState> StateAsync(CancellationToken ct = default)
+    {
+        var row = await db.QuerySingleOrDefaultAsync<StateRow>(
+                "SELECT pause_reason AS PauseReason, paused_until_utc AS PausedUntilUtc, last_sync_utc AS LastSyncUtc FROM gift_redeem_state WHERE id = 1",
+                ct: ct
+            )
+            .ConfigureAwait(false);
+        return row is null
+            ? new RedeemState(null, null, null)
+            : new RedeemState(row.PauseReason, Utc(row.PausedUntilUtc), Utc(row.LastSyncUtc));
+    }
+
+    /// <summary>Pauses every run until <paramref name="untilUtc"/> (null: until resumed).</summary>
+    public Task PauseAsync(string reason, DateTime? untilUtc, CancellationToken ct = default) =>
+        db.ExecuteAsync(
+            "UPDATE gift_redeem_state SET pause_reason = @reason, paused_until_utc = @untilUtc, updated_utc = @now WHERE id = 1",
+            new
+            {
+                reason,
+                untilUtc,
+                now = Now,
+            },
+            ct
+        );
+
+    public Task ResumeAsync(CancellationToken ct = default) =>
+        db.ExecuteAsync(
+            "UPDATE gift_redeem_state SET pause_reason = NULL, paused_until_utc = NULL, updated_utc = @now WHERE id = 1",
+            new { now = Now },
+            ct
+        );
+
+    public Task MarkSyncedAsync(CancellationToken ct = default) =>
+        db.ExecuteAsync("UPDATE gift_redeem_state SET last_sync_utc = @now, updated_utc = @now WHERE id = 1", new { now = Now }, ct);
+
+    // ------------------------------------------------------------------ reading --
+
+    /// <summary>Progress of every code on the list, newest first.</summary>
+    public Task<IReadOnlyList<CodeProgress>> ProgressAsync(CancellationToken ct = default) =>
+        db.QueryAsync<CodeProgress>(
+            """
+            SELECT c.id AS CodeId, c.code AS Code,
+                CAST(COALESCE(SUM(r.status = 'queued'), 0) AS SIGNED) AS Queued,
+                CAST(COALESCE(SUM(r.status = 'success'), 0) AS SIGNED) AS Success,
+                CAST(COALESCE(SUM(r.status = 'already'), 0) AS SIGNED) AS Already,
+                CAST(COALESCE(SUM(r.status = 'invalid_id'), 0) AS SIGNED) AS InvalidId,
+                CAST(COALESCE(SUM(r.status = 'rejected'), 0) AS SIGNED) AS Rejected,
+                CAST(COALESCE(SUM(r.status = 'failed'), 0) AS SIGNED) AS Failed,
+                CAST(COALESCE(SUM(r.status = 'manual'), 0) AS SIGNED) AS Manual
+            FROM gift_codes c LEFT JOIN gift_code_redemptions r ON r.code_id = c.id
+            WHERE c.status = 'active' AND (c.expires_utc IS NULL OR c.expires_utc > @now)
+            GROUP BY c.id, c.code, c.published_utc
+            ORDER BY c.published_utc DESC, c.id DESC
+            """,
+            new { now = Now },
+            ct: ct
+        );
+
+    /// <summary>Queued rows that a run would take (active codes, unpaused players), for the run-time estimate.</summary>
+    public Task<long> PendingWorkAsync(CancellationToken ct = default) =>
+        db.ExecuteScalarAsync<long>(
+            """
+            SELECT COUNT(*) FROM gift_code_redemptions r
+            JOIN gift_codes c ON c.id = r.code_id JOIN gift_code_players p ON p.governor_id = r.governor_id
+            WHERE r.status = 'queued' AND p.paused = FALSE AND c.status = 'active' AND (c.expires_utc IS NULL OR c.expires_utc > @now)
+            """,
+            new { now = Now },
+            ct
+        );
+
+    private sealed class ResultRow
+    {
+        public long CodeId { get; set; }
+        public string Code { get; set; } = "";
+        public string GovernorId { get; set; } = "";
+        public string Status { get; set; } = "";
+        public int Attempts { get; set; }
+        public string? LastMessage { get; set; }
+        public DateTime UpdatedUtc { get; set; }
+    }
+
+    /// <summary>One player's result for every code on the list (codes without a row yet are left out).</summary>
+    public async Task<IReadOnlyList<RedemptionRow>> ResultsForAsync(string governorId, CancellationToken ct = default) => (
+            await db.QueryAsync<ResultRow>(
+                """
+                SELECT r.code_id AS CodeId, c.code AS Code, r.governor_id AS GovernorId, r.status AS Status, r.attempts AS Attempts,
+                    r.last_message AS LastMessage, r.updated_utc AS UpdatedUtc
+                FROM gift_code_redemptions r JOIN gift_codes c ON c.id = r.code_id
+                WHERE r.governor_id = @governorId
+                """,
+                new { governorId },
+                ct: ct
+            )
+        ).Select(r => new RedemptionRow(r.CodeId, r.Code, r.GovernorId, r.Status, r.Attempts, r.LastMessage, DateTime.SpecifyKind(r.UpdatedUtc, DateTimeKind.Utc))).ToList();
+}

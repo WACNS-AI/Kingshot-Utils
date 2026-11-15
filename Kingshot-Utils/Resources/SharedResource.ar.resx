@@ -1234,4 +1234,143 @@
   <data name="Admin.GiftCodes.Error.SourceKind" xml:space="preserve"><value>اختر طريقة قراءة الصفحة.</value></data>
   <data name="Admin.GiftCodes.Error.SourceStart" xml:space="preserve"><value>تحتاج طريقة "قائمة تحت عنوان" إلى العنوان الذي يسبق الرموز.</value></data>
   <data name="Admin.GiftCodes.Error.SourceMarker" xml:space="preserve"><value>يمكن أن يصل العنوان إلى 120 حرفًا كحد أقصى.</value></data>
+  <data name="Feature.giftcodes.redeem.Name" xml:space="preserve"><value>الاستبدال التلقائي لرموز الهدايا</value></data>
+  <data name="Feature.giftcodes.redeem.Description" xml:space="preserve"><value>تسجيل معرّف حاكم لتُستبدل له الرموز الجديدة تلقائيًا، وصفحة حالته.</value></data>
+  <data name="GiftCodes.AutoRedeem" xml:space="preserve"><value>احصل على كل رمز جديد دون أي جهد: سجّل معرّف الحاكم مرة واحدة.</value></data>
+  <data name="GiftCodes.AutoRedeemLink" xml:space="preserve"><value>سجّل معرّفي أو تحقق منه</value></data>
+  <data name="GiftCodes.Me.Title" xml:space="preserve"><value>الاستبدال التلقائي</value></data>
+  <data name="GiftCodes.Me.Lede" xml:space="preserve"><value>سجّل معرّف الحاكم وسيستبدل الموقع كل رمز هدية جديد لك. يمكنك مراجعة النتائج أو إزالة معرّفك في أي وقت.</value></data>
+  <data name="GiftCodes.Me.BackToList" xml:space="preserve"><value>العودة إلى رموز الهدايا</value></data>
+  <data name="GiftCodes.Me.RegisterTitle" xml:space="preserve"><value>سجّل معرّفك</value></data>
+  <data name="GiftCodes.Me.RegisterHelp" xml:space="preserve"><value>تجد معرّف الحاكم داخل اللعبة تحت صورتك الرمزية. تُستبدل لك الرموز الفعّالة مباشرة بعد التسجيل.</value></data>
+  <data name="GiftCodes.Me.GovernorId" xml:space="preserve"><value>معرّف الحاكم</value></data>
+  <data name="GiftCodes.Me.GovernorIdHelp" xml:space="preserve"><value>من 5 إلى 12 رقمًا.</value></data>
+  <data name="GiftCodes.Me.Register" xml:space="preserve"><value>سجّل</value></data>
+  <data name="GiftCodes.Me.CheckTitle" xml:space="preserve"><value>مسجّل من قبل؟</value></data>
+  <data name="GiftCodes.Me.Check" xml:space="preserve"><value>اعرض نتائجي</value></data>
+  <data name="GiftCodes.Me.NoName" xml:space="preserve"><value>معرّفك</value></data>
+  <data name="GiftCodes.Me.Since" xml:space="preserve"><value>تاريخ التسجيل</value></data>
+  <data name="GiftCodes.Me.Bookmark" xml:space="preserve"><value>احفظ هذا الرابط للعودة:</value></data>
+  <data name="GiftCodes.Me.RedeemNow" xml:space="preserve"><value>استبدل هذا الرمز الآن</value></data>
+  <data name="GiftCodes.Me.RemoveTitle" xml:space="preserve"><value>أزل معرّفي</value></data>
+  <data name="GiftCodes.Me.RemoveHelp" xml:space="preserve"><value>يتوقف استبدال الرموز لهذا المعرّف وتُحذف نتائجه.</value></data>
+  <data name="GiftCodes.Me.Remove" xml:space="preserve"><value>أزل معرّفي</value></data>
+  <data name="GiftCodes.Me.RunsPaused" xml:space="preserve"><value>الاستبدال التلقائي متوقف مؤقتًا. ما زال بإمكانك استبدال الرموز بنفسك عبر</value></data>
+  <data name="GiftCodes.Me.Paused.invalid" xml:space="preserve"><value>موقوف: لم تقبل اللعبة هذا المعرّف</value></data>
+  <data name="GiftCodes.Me.Paused.owner" xml:space="preserve"><value>أوقفه مالك الموقع</value></data>
+  <data name="GiftCodes.Me.Status.none" xml:space="preserve"><value>لم تتم المحاولة بعد</value></data>
+  <data name="GiftCodes.Me.Status.queued" xml:space="preserve"><value>بالانتظار</value></data>
+  <data name="GiftCodes.Me.Status.success" xml:space="preserve"><value>تم الاستلام</value></data>
+  <data name="GiftCodes.Me.Status.already" xml:space="preserve"><value>مستلم من قبل</value></data>
+  <data name="GiftCodes.Me.Status.invalid_id" xml:space="preserve"><value>المعرّف غير مقبول</value></data>
+  <data name="GiftCodes.Me.Status.rejected" xml:space="preserve"><value>رفضته اللعبة</value></data>
+  <data name="GiftCodes.Me.Status.failed" xml:space="preserve"><value>فشل</value></data>
+  <data name="GiftCodes.Me.Status.manual" xml:space="preserve"><value>استبدله بنفسك</value></data>
+  <data name="GiftCodes.Me.Notice.registered" xml:space="preserve"><value>سُجّل معرّفك. يجري استبدال الرموز الفعّالة لك.</value></data>
+  <data name="GiftCodes.Me.Notice.registered-unverified" xml:space="preserve"><value>سُجّل معرّفك. تعذّر التحقق منه الآن، وسيُتحقق منه قبل استبدال أول رمز.</value></data>
+  <data name="GiftCodes.Me.Notice.already" xml:space="preserve"><value>هذا المعرّف مسجّل من قبل.</value></data>
+  <data name="GiftCodes.Me.Notice.removed" xml:space="preserve"><value>أُزيل المعرّف.</value></data>
+  <data name="GiftCodes.Me.Notice.invalid-id" xml:space="preserve"><value>معرّف الحاكم من 5 إلى 12 رقمًا.</value></data>
+  <data name="GiftCodes.Me.Notice.not-found" xml:space="preserve"><value>لا يوجد لاعب بهذا المعرّف. تحقّق منه داخل اللعبة وحاول مجددًا.</value></data>
+  <data name="GiftCodes.Me.Notice.not-allowed" xml:space="preserve"><value>التسجيل متاح لأعضاء مملكة هذا الموقع أو تحالفه فقط.</value></data>
+  <data name="GiftCodes.Me.Notice.captcha" xml:space="preserve"><value>يرجى إكمال التحقق "لست روبوتًا".</value></data>
+  <data name="GiftCodes.Me.Notice.not-registered" xml:space="preserve"><value>سجّل هذا المعرّف أولًا.</value></data>
+  <data name="GiftCodes.Me.Notice.code-not-active" xml:space="preserve"><value>لم يعد هذا الرمز في القائمة.</value></data>
+  <data name="GiftCodes.Me.Notice.paused" xml:space="preserve"><value>الاستبدال التلقائي متوقف مؤقتًا. حاول لاحقًا.</value></data>
+  <data name="GiftCodes.Me.Notice.postponed" xml:space="preserve"><value>تعذّر التحقق من معرّفك الآن. ستُعاد المحاولة قريبًا.</value></data>
+  <data name="GiftCodes.Me.Notice.result-success" xml:space="preserve"><value>تم: استُبدل الرمز. الجائزة في بريدك داخل اللعبة.</value></data>
+  <data name="GiftCodes.Me.Notice.result-already" xml:space="preserve"><value>سبق لهذا المعرّف استلام هذا الرمز.</value></data>
+  <data name="GiftCodes.Me.Notice.result-invalid" xml:space="preserve"><value>لم تقبل اللعبة هذا المعرّف.</value></data>
+  <data name="GiftCodes.Me.Notice.result-dead" xml:space="preserve"><value>تقول اللعبة إن هذا الرمز انتهت صلاحيته أو نفد.</value></data>
+  <data name="GiftCodes.Me.Notice.result-rejected" xml:space="preserve"><value>رفضت اللعبة هذا الرمز لهذا المعرّف.</value></data>
+  <data name="GiftCodes.Me.Notice.result-retry" xml:space="preserve"><value>لم تستجب خدمة اللعبة. ستُعاد المحاولة لاحقًا.</value></data>
+  <data name="GiftCodes.Me.Notice.result-manual" xml:space="preserve"><value>تطلب اللعبة تحققًا يدويًا لهذا الرمز. استبدله بنفسك عبر الصفحة الرسمية.</value></data>
+  <data name="Admin.Tab.GiftRedeem" xml:space="preserve"><value>الاستبدال التلقائي</value></data>
+  <data name="Admin.GiftRedeem.Title" xml:space="preserve"><value>الاستبدال التلقائي</value></data>
+  <data name="Admin.GiftRedeem.Help" xml:space="preserve"><value>يُستبدل كل رمز منشور لكل معرّف مسجّل عبر خدمة صفحة رموز الهدايا الرسمية. هذه الخدمة غير رسمية وتعمل بأفضل جهد: إن تعطلت فلا يتأثر إلا هذه النتائج.</value></data>
+  <data name="Admin.GiftRedeem.PublicPage" xml:space="preserve"><value>صفحة التسجيل العامة</value></data>
+  <data name="Admin.GiftRedeem.Status" xml:space="preserve"><value>حالة الاستبدال التلقائي</value></data>
+  <data name="Admin.GiftRedeem.State" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Admin.GiftRedeem.On" xml:space="preserve"><value>يعمل</value></data>
+  <data name="Admin.GiftRedeem.Off" xml:space="preserve"><value>متوقف</value></data>
+  <data name="Admin.GiftRedeem.Paused" xml:space="preserve"><value>موقوف مؤقتًا</value></data>
+  <data name="Admin.GiftRedeem.Players" xml:space="preserve"><value>المعرّفات المسجّلة</value></data>
+  <data name="Admin.GiftRedeem.PausedCount" xml:space="preserve"><value>{0} موقوف</value></data>
+  <data name="Admin.GiftRedeem.Pending" xml:space="preserve"><value>استبدالات بالانتظار</value></data>
+  <data name="Admin.GiftRedeem.Estimate" xml:space="preserve"><value>الوقت المقدّر للتشغيل</value></data>
+  <data name="Admin.GiftRedeem.Minutes" xml:space="preserve"><value>{0} دقيقة</value></data>
+  <data name="Admin.GiftRedeem.PauseReason.rate-limit" xml:space="preserve"><value>طلبت خدمة اللعبة الإبطاء.</value></data>
+  <data name="Admin.GiftRedeem.PauseReason.captcha" xml:space="preserve"><value>طلبت خدمة اللعبة اختبار تحقق. تبقى العمليات موقوفة حتى تستأنفها، ويستبدل اللاعبون عبر الصفحة الرسمية في الأثناء.</value></data>
+  <data name="Admin.GiftRedeem.PauseReason.owner" xml:space="preserve"><value>أوقفته أنت.</value></data>
+  <data name="Admin.GiftRedeem.Until" xml:space="preserve"><value>حتى</value></data>
+  <data name="Admin.GiftRedeem.Pause" xml:space="preserve"><value>إيقاف مؤقت</value></data>
+  <data name="Admin.GiftRedeem.Resume" xml:space="preserve"><value>استئناف</value></data>
+  <data name="Admin.GiftRedeem.Progress" xml:space="preserve"><value>التقدم لكل رمز</value></data>
+  <data name="Admin.GiftRedeem.Rosters" xml:space="preserve"><value>قوائم أعضاء التحالفات</value></data>
+  <data name="Admin.GiftRedeem.RostersHelp" xml:space="preserve"><value>سجّل كل أعضاء تحالف الآن، أو أضفه إلى المزامنة المجدولة ليُسجَّل الأعضاء الجدد أيضًا. يُتخطّى اللاعبون الموجودون في قائمة الحذف.</value></data>
+  <data name="Admin.GiftRedeem.Kingdom" xml:space="preserve"><value>المملكة</value></data>
+  <data name="Admin.GiftRedeem.Tag" xml:space="preserve"><value>وسم التحالف</value></data>
+  <data name="Admin.GiftRedeem.RegisterRoster" xml:space="preserve"><value>سجّل الأعضاء الآن</value></data>
+  <data name="Admin.GiftRedeem.AddSync" xml:space="preserve"><value>أضف إلى المزامنة المجدولة</value></data>
+  <data name="Admin.GiftRedeem.SyncList" xml:space="preserve"><value>المزامنة المجدولة</value></data>
+  <data name="Admin.GiftRedeem.SyncEmpty" xml:space="preserve"><value>لا يوجد تحالف ضمن المزامنة.</value></data>
+  <data name="Admin.GiftRedeem.LastSync" xml:space="preserve"><value>آخر مزامنة:</value></data>
+  <data name="Admin.GiftRedeem.SyncNow" xml:space="preserve"><value>زامن الآن</value></data>
+  <data name="Admin.GiftRedeem.Registered" xml:space="preserve"><value>المعرّفات المسجّلة</value></data>
+  <data name="Admin.GiftRedeem.RegisteredHelp" xml:space="preserve"><value>آخر {0} تسجيل.</value></data>
+  <data name="Admin.GiftRedeem.NoPlayers" xml:space="preserve"><value>لم يُسجَّل أي معرّف بعد.</value></data>
+  <data name="Admin.GiftRedeem.Name" xml:space="preserve"><value>الاسم</value></data>
+  <data name="Admin.GiftRedeem.Source" xml:space="preserve"><value>أضافه</value></data>
+  <data name="Admin.GiftRedeem.Source.self" xml:space="preserve"><value>اللاعب</value></data>
+  <data name="Admin.GiftRedeem.Source.owner" xml:space="preserve"><value>أنت</value></data>
+  <data name="Admin.GiftRedeem.Source.sync" xml:space="preserve"><value>مزامنة القائمة</value></data>
+  <data name="Admin.GiftRedeem.Active" xml:space="preserve"><value>نشط</value></data>
+  <data name="Admin.GiftRedeem.Recaptcha" xml:space="preserve"><value>reCAPTCHA في نموذج التسجيل</value></data>
+  <data name="Admin.GiftRedeem.SecretSet" xml:space="preserve"><value>يوجد مفتاح سري محفوظ. اتركه فارغًا للإبقاء عليه.</value></data>
+  <data name="Admin.GiftRedeem.SecretNone" xml:space="preserve"><value>لا يوجد مفتاح سري محفوظ.</value></data>
+  <data name="Admin.GiftRedeem.Advanced" xml:space="preserve"><value>خدمة اللعبة</value></data>
+  <data name="Admin.GiftRedeem.AdvancedHelp" xml:space="preserve"><value>غيّر هذه فقط إذا غيّرت صفحة رموز الهدايا الرسمية طريقة تواصلها مع اللعبة.</value></data>
+  <data name="Admin.GiftRedeem.Set.Enabled" xml:space="preserve"><value>استبدل الرموز المنشورة تلقائيًا</value></data>
+  <data name="Admin.GiftRedeem.Set.PerMinute" xml:space="preserve"><value>الطلبات في الدقيقة</value></data>
+  <data name="Admin.GiftRedeem.Set.Retries" xml:space="preserve"><value>المحاولات بعد الفشل</value></data>
+  <data name="Admin.GiftRedeem.Set.Delay" xml:space="preserve"><value>الدقائق قبل إعادة المحاولة</value></data>
+  <data name="Admin.GiftRedeem.Set.Invalid" xml:space="preserve"><value>أوقف المعرّف بعد هذا العدد من ردود "معرّف غير صالح"</value></data>
+  <data name="Admin.GiftRedeem.Set.SyncHours" xml:space="preserve"><value>الساعات بين مزامنات القوائم</value></data>
+  <data name="Admin.GiftRedeem.Set.Audience" xml:space="preserve"><value>من يمكنه التسجيل</value></data>
+  <data name="Admin.GiftRedeem.Audience.Anyone" xml:space="preserve"><value>أي شخص لديه معرّف حاكم صالح</value></data>
+  <data name="Admin.GiftRedeem.Audience.HomeKingdom" xml:space="preserve"><value>لاعبو المملكة الرئيسية</value></data>
+  <data name="Admin.GiftRedeem.Audience.HomeAlliance" xml:space="preserve"><value>أعضاء التحالف (التحالفات) الرئيسي</value></data>
+  <data name="Admin.GiftRedeem.Set.Tags" xml:space="preserve"><value>تحالفات رئيسية إضافية (وسوم)</value></data>
+  <data name="Admin.GiftRedeem.Set.TagsHelp" xml:space="preserve"><value>وسوم في المملكة الرئيسية مفصولة بفواصل، تُحسب مع التحالف الرئيسي. عند تعذّر الوصول إلى MightPulse يُقبل التسجيل ويُتحقق منه لاحقًا.</value></data>
+  <data name="Admin.GiftRedeem.Set.RecaptchaEnabled" xml:space="preserve"><value>اطلب reCAPTCHA (يحتاج المفتاحين)</value></data>
+  <data name="Admin.GiftRedeem.Set.SiteKey" xml:space="preserve"><value>مفتاح الموقع</value></data>
+  <data name="Admin.GiftRedeem.Set.Secret" xml:space="preserve"><value>المفتاح السري</value></data>
+  <data name="Admin.GiftRedeem.Set.MinScore" xml:space="preserve"><value>أدنى نتيجة (لمفاتيح v3 فقط)</value></data>
+  <data name="Admin.GiftRedeem.Set.Endpoint" xml:space="preserve"><value>عنوان خدمة الاستبدال</value></data>
+  <data name="Admin.GiftRedeem.Set.SigningKey" xml:space="preserve"><value>قيمة التوقيع من الصفحة الرسمية</value></data>
+  <data name="Admin.GiftRedeem.Done.saved" xml:space="preserve"><value>حُفظت إعدادات الاستبدال التلقائي.</value></data>
+  <data name="Admin.GiftRedeem.Done.paused" xml:space="preserve"><value>أُوقف الاستبدال التلقائي مؤقتًا.</value></data>
+  <data name="Admin.GiftRedeem.Done.resumed" xml:space="preserve"><value>استُؤنف الاستبدال التلقائي.</value></data>
+  <data name="Admin.GiftRedeem.Done.player-paused" xml:space="preserve"><value>أُوقف المعرّف.</value></data>
+  <data name="Admin.GiftRedeem.Done.player-resumed" xml:space="preserve"><value>عاد المعرّف نشطًا وسيحصل على الرموز الفعّالة.</value></data>
+  <data name="Admin.GiftRedeem.Done.player-removed" xml:space="preserve"><value>أُزيل المعرّف.</value></data>
+  <data name="Admin.GiftRedeem.Done.roster" xml:space="preserve"><value>سُجّلت القائمة: {0} معرّفات جديدة.</value></data>
+  <data name="Admin.GiftRedeem.Done.sync-added" xml:space="preserve"><value>أصبح التحالف ضمن المزامنة المجدولة.</value></data>
+  <data name="Admin.GiftRedeem.Done.sync-removed" xml:space="preserve"><value>أُزيل التحالف من المزامنة.</value></data>
+  <data name="Admin.GiftRedeem.Done.synced" xml:space="preserve"><value>تمت المزامنة: {0} معرّفات جديدة.</value></data>
+  <data name="Admin.GiftRedeem.Error.missing" xml:space="preserve"><value>لم يعد هذا المعرّف أو التحالف موجودًا.</value></data>
+  <data name="Admin.GiftRedeem.Error.alliance-invalid" xml:space="preserve"><value>أدخل رقم مملكة ووسم تحالف حتى 10 أحرف.</value></data>
+  <data name="Admin.GiftRedeem.Error.roster-failed" xml:space="preserve"><value>تعذّرت قراءة القائمة من MightPulse. تحقّق من الوسم أو حاول لاحقًا.</value></data>
+  <data name="Admin.GiftRedeem.Error.PerMinute" xml:space="preserve"><value>الطلبات في الدقيقة: من 1 إلى 60.</value></data>
+  <data name="Admin.GiftRedeem.Error.Retries" xml:space="preserve"><value>المحاولات: من 0 إلى 10.</value></data>
+  <data name="Admin.GiftRedeem.Error.Delay" xml:space="preserve"><value>الدقائق قبل إعادة المحاولة: من 1 إلى 1440.</value></data>
+  <data name="Admin.GiftRedeem.Error.Invalid" xml:space="preserve"><value>الإيقاف بعد: من 1 إلى 20 ردًا.</value></data>
+  <data name="Admin.GiftRedeem.Error.SyncHours" xml:space="preserve"><value>الساعات بين المزامنات: من 1 إلى 720.</value></data>
+  <data name="Admin.GiftRedeem.Error.Audience" xml:space="preserve"><value>اختر من يمكنه التسجيل.</value></data>
+  <data name="Admin.GiftRedeem.Error.Tags" xml:space="preserve"><value>حتى 20 وسمًا، كل منها حتى 10 أحرف.</value></data>
+  <data name="Admin.GiftRedeem.Error.Endpoint" xml:space="preserve"><value>يجب أن يكون عنوان الخدمة عنوان https كاملًا.</value></data>
+  <data name="Admin.GiftRedeem.Error.SigningKey" xml:space="preserve"><value>قيمة التوقيع مطلوبة (حتى 100 حرف).</value></data>
+  <data name="Admin.GiftRedeem.Error.Recaptcha" xml:space="preserve"><value>يمكن أن يصل مفتاح reCAPTCHA إلى 100 حرف كحد أقصى.</value></data>
+  <data name="Admin.GiftRedeem.Error.RecaptchaKeys" xml:space="preserve"><value>يحتاج reCAPTCHA إلى مفتاح الموقع والمفتاح السري معًا.</value></data>
+  <data name="Admin.GiftRedeem.Error.Score" xml:space="preserve"><value>أدنى نتيجة بين 0 و1.</value></data>
 </root>

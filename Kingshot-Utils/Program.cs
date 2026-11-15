@@ -188,6 +188,23 @@ builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.GiftCodeCheckService>();
 builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.GiftCodeJob>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.GiftCodes.GiftCodeJob>());
 
+// Gift-code auto-redeem: isolated and best-effort; a broken game service only fills the queue's results.
+builder.Services.AddHttpClient(Kingshot_Utils.GiftCodes.Redeem.CenturyGamesRedeemer.ClientName);
+builder.Services.AddHttpClient(Kingshot_Utils.Security.RecaptchaValidator.ClientName);
+builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.IGiftCodeRedeemer, Kingshot_Utils.GiftCodes.Redeem.CenturyGamesRedeemer>();
+builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.IRedeemPacer, Kingshot_Utils.GiftCodes.Redeem.RedeemPacer>();
+builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.GiftRedeemService>();
+builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.GiftCodePlayers>();
+builder.Services.AddSingleton<Kingshot_Utils.Security.RecaptchaValidator>();
+builder.Services.AddScoped<
+    Kingshot_Utils.DomainEvents.IDomainEventHandler<Kingshot_Utils.GiftCodes.GiftCodePublished>,
+    Kingshot_Utils.GiftCodes.Redeem.QueueOnGiftCodePublished
+>();
+builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.GiftCodeRedeemJob>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.GiftCodes.Redeem.GiftCodeRedeemJob>());
+builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.GiftCodeRosterSync>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.GiftCodes.Redeem.GiftCodeRosterSync>());
+
 builder.Services.AddMightPulse(builder.Configuration);
 builder.Services.AddHttpClient("api-key-test").RedactLoggedHeaders(h => h.Equals("Authorization", StringComparison.OrdinalIgnoreCase));
 builder.Services.AddSingleton<Kingshot_Utils.MightPulse.Keys.ApiKeyStore>();

@@ -178,6 +178,54 @@ public sealed record SiteSettings
 
     /// <summary>Owner text shown above the code list; null shows the built-in localized line.</summary>
     public string? GiftCodesIntro { get; init; } = null;
+
+    // ---------------------------------------------------------------- gift-code auto-redeem (Admin → Auto-redeem) --
+
+    /// <summary>Redeem published codes for registered governor IDs. Nothing is sent until someone registers.</summary>
+    public bool GiftRedeemEnabled { get; init; } = true;
+
+    /// <summary>Redemption requests per minute to the game's service (others report about 30 as its limit).</summary>
+    public int GiftRedeemPerMinute { get; init; } = 30;
+
+    /// <summary>Retries of a failed redemption (timeouts, server errors) before it counts as failed.</summary>
+    public int GiftRedeemMaxRetries { get; init; } = 3;
+
+    /// <summary>Minutes before a failed redemption is retried, and how long runs pause after the service asks to slow down.</summary>
+    public int GiftRedeemRetryDelayMinutes { get; init; } = 10;
+
+    /// <summary>An ID is paused after this many "invalid ID" answers in a row.</summary>
+    public int GiftRedeemPauseAfterInvalid { get; init; } = 3;
+
+    /// <summary>Who may register a governor ID on the public form.</summary>
+    public GiftRedeemAudience GiftRedeemWhoMayRegister { get; init; } = GiftRedeemAudience.Anyone;
+
+    /// <summary>Alliance tags in the home kingdom counted as home alliances, besides <see cref="HomeAllianceTag"/>.</summary>
+    public IReadOnlyList<string> GiftRedeemAllianceTags { get; init; } = [];
+
+    /// <summary>Alliances ("kid/TAG") whose new members are registered automatically.</summary>
+    public IReadOnlyList<string> GiftRedeemSyncAlliances { get; init; } = [];
+
+    /// <summary>Hours between two roster syncs of <see cref="GiftRedeemSyncAlliances"/>.</summary>
+    public int GiftRedeemSyncHours { get; init; } = 24;
+
+    /// <summary>The game's gift-code redemption endpoint (the official page's backend).</summary>
+    public string GiftRedeemEndpoint { get; init; } = "https://kingshot-giftcode.centurygame.com/api/gift_code";
+
+    /// <summary>The signing value the official page's script ships publicly; changes only if the game changes its page.</summary>
+    public string GiftRedeemSigningKey { get; init; } = "mN4!pQs6JrYwV9";
+
+    // ---------------------------------------------------------------- reCAPTCHA (public registration form) --
+
+    /// <summary>Ask for reCAPTCHA on the public ID registration form. Off until the owner adds keys.</summary>
+    public bool RecaptchaEnabled { get; init; } = false;
+
+    public string? RecaptchaSiteKey { get; init; } = null;
+
+    /// <summary>The secret key, encrypted with the site's master key (<see cref="Secrets.SecretPurposes.RecaptchaSecret"/>).</summary>
+    public string? RecaptchaSecretProtected { get; init; } = null;
+
+    /// <summary>The lowest score accepted when Google returns one (reCAPTCHA v3); v2 answers carry no score.</summary>
+    public double RecaptchaMinScore { get; init; } = 0.5;
 }
 
 [JsonConverter(typeof(JsonStringEnumConverter<CrawlerScope>))] // stored by name, so reordering never changes a saved choice
@@ -191,4 +239,17 @@ public enum CrawlerScope
 
     /// <summary>Every kingdom MightPulse lists.</summary>
     All,
+}
+
+[JsonConverter(typeof(JsonStringEnumConverter<GiftRedeemAudience>))]
+public enum GiftRedeemAudience
+{
+    /// <summary>Any valid governor ID.</summary>
+    Anyone,
+
+    /// <summary>Players of the home kingdom.</summary>
+    HomeKingdom,
+
+    /// <summary>Members of the home alliance(s) in the home kingdom.</summary>
+    HomeAlliance,
 }

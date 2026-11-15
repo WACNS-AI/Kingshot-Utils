@@ -1,0 +1,323 @@
+using System.Globalization;
+using Kingshot_Utils.Data;
+using Kingshot_Utils.Features.Input;
+using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.MightPulse.Dtos;
+using Kingshot_Utils.Privacy;
+using Kingshot_Utils.Settings;
+
+namespace Kingshot_Utils.GiftCodes.Redeem;
+
+public sealed record GiftCodePlayer(
+    string GovernorId,
+    int? Kid,
+    string? Nickname,
+    string? AllianceTag,
+    string Source,
+    bool Paused,
+    string? PausedReason,
+    int InvalidCount,
+    DateTime CreatedUtc
+);
+
+public enum RegisterResult
+{
+    Registered,
+
+    /// <summary>Already registered (a paused ID is resumed and gets the active codes again).</summary>
+    AlreadyRegistered,
+
+    /// <summary>Not 5–12 digits.</summary>
+    InvalidId,
+
+    /// <summary>MightPulse says there is no such player.</summary>
+    NotFound,
+
+    /// <summary>The owner limits registration to the home kingdom or alliance(s), and this player is not in it.</summary>
+    NotAllowed,
+}
+
+/// <param name="Verified">False when MightPulse could not be asked (fail-open: registered, checked again before redeeming).</param>
+public sealed record RegisterOutcome(RegisterResult Result, string? GovernorId, bool Verified);
+
+/// <summary>Result of registering an alliance roster (the owner's bulk register, or the scheduled sync).</summary>
+public sealed record RosterRegistration(MightPulseStatus Status, int Added, int Known, int SkippedRemoved);
+
+/// <summary>
+/// The governor IDs that get codes redeemed. Players register themselves (validated through MightPulse, fail-open when
+/// it is down, limited by the owner's "who may register" setting); the owner registers whole alliance rosters. A player
+/// on the removal list may still register themselves, but their name and alliance are not stored, and roster
+/// registration skips them.
+/// </summary>
+public sealed class GiftCodePlayers(
+    IMySqlDb db,
+    IMightPulseClient mightPulse,
+    PlayerRemovals removals,
+    GiftRedeemService queue,
+    ISiteSettingsService settings,
+    TimeProvider time,
+    ILogger<GiftCodePlayers>? logger = null
+)
+{
+    public const string SourceSelf = "self";
+    public const string SourceOwner = "owner";
+    public const string SourceSync = "sync";
+
+    private DateTime Now => time.GetUtcNow().UtcDateTime;
+
+    private sealed class Row
+    {
+        public string GovernorId { get; set; } = "";
+        public int? Kid { get; set; }
+        public string? Nickname { get; set; }
+        public string? AllianceTag { get; set; }
+        public string Source { get; set; } = "";
+        public bool Paused { get; set; }
+        public string? PausedReason { get; set; }
+        public int InvalidCount { get; set; }
+        public DateTime CreatedUtc { get; set; }
+
+        public GiftCodePlayer ToPlayer() =>
+            new(
+                GovernorId,
+                Kid,
+                Nickname,
+                AllianceTag,
+                Source,
+                Paused,
+                PausedReason,
+                InvalidCount,
+                DateTime.SpecifyKind(CreatedUtc, DateTimeKind.Utc)
+            );
+    }
+
+    private const string Columns =
+        "governor_id AS GovernorId, kid AS Kid, nickname AS Nickname, alliance_tag AS AllianceTag, source AS Source, "
+        + "paused AS Paused, paused_reason AS PausedReason, invalid_count AS InvalidCount, created_utc AS CreatedUtc";
+
+    public async Task<GiftCodePlayer?> GetAsync(string governorId, CancellationToken ct = default) =>
+        (
+            await db.QuerySingleOrDefaultAsync<Row>(
+                $"SELECT {Columns} FROM gift_code_players WHERE governor_id = @governorId",
+                new { governorId },
+                ct: ct
+            )
+        )?.ToPlayer();
+
+    /// <summary>The most recently registered players first.</summary>
+    public async Task<IReadOnlyList<GiftCodePlayer>> ListAsync(int limit, CancellationToken ct = default) =>
+        (
+            await db.QueryAsync<Row>(
+                $"SELECT {Columns} FROM gift_code_players ORDER BY created_utc DESC, governor_id LIMIT @limit",
+                new { limit },
+                ct: ct
+            )
+        )
+            .Select(r => r.ToPlayer())
+            .ToList();
+
+    public async Task<(long Total, long Paused)> CountsAsync(CancellationToken ct = default)
+    {
+        var total = await db.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM gift_code_players", ct: ct);
+        var paused = await db.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM gift_code_players WHERE paused = TRUE", ct: ct);
+        return (total, paused);
+    }
+
+    /// <summary>The public form: a player registers their own ID.</summary>
+    public async Task<RegisterOutcome> RegisterSelfAsync(string? input, CancellationToken ct = default)
+    {
+        if (!IdParsing.TryParseGovernorId(input, out var governorId))
+            return new RegisterOutcome(RegisterResult.InvalidId, null, false);
+
+        if (await GetAsync(governorId, ct) is { } existing)
+        {
+            if (existing.Paused)
+            {
+                await SetPausedAsync(governorId, false, ct);
+                await queue.EnqueuePlayerAsync(governorId, ct);
+            }
+
+            return new RegisterOutcome(RegisterResult.AlreadyRegistered, governorId, true);
+        }
+
+        MightPulseResult<PlayerDto>? found;
+        try
+        {
+            found = await mightPulse.GetPlayerAsync(governorId, PlayerIncludes.Base, PlayerIdType.GovernorId, CallPriority.Interactive, ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
+        {
+            logger?.LogInformation(ex, "MightPulse lookup for a gift-code registration failed; registering unverified");
+            found = null;
+        }
+
+        if (found?.Status == MightPulseStatus.NotFound)
+            return new RegisterOutcome(RegisterResult.NotFound, governorId, true);
+
+        var player = found is { IsOk: true } ? found.Value : null;
+        if (player is not null && !await MayRegisterAsync(player, ct))
+            return new RegisterOutcome(RegisterResult.NotAllowed, governorId, true);
+
+        var removed = await removals.IsRemovedAsync(governorId, player?.Uid?.ToString(CultureInfo.InvariantCulture), ct);
+        await InsertAsync(
+            governorId,
+            player?.Kid is { } kid ? (int)kid : null,
+            removed ? null : player?.NickName,
+            removed ? null : player?.Alliance?.Abbr,
+            SourceSelf,
+            ct
+        );
+        await queue.EnqueuePlayerAsync(governorId, ct);
+        return new RegisterOutcome(RegisterResult.Registered, governorId, player is not null);
+    }
+
+    /// <summary>Whether the owner's "who may register" setting lets this player in. No home set: everyone.</summary>
+    private async Task<bool> MayRegisterAsync(PlayerDto player, CancellationToken ct)
+    {
+        var s = await settings.GetAsync(ct);
+        if (s.GiftRedeemWhoMayRegister == GiftRedeemAudience.Anyone || s.HomeKingdomId is not { } home)
+            return true;
+        if (player.Kid != home)
+            return false;
+        if (s.GiftRedeemWhoMayRegister == GiftRedeemAudience.HomeKingdom)
+            return true;
+        var tags = HomeAllianceTags(s);
+        return tags.Count == 0 || player.Alliance?.Abbr is { } tag && tags.Contains(tag.Trim());
+    }
+
+    /// <summary>The home alliance tag and the owner's extra tags.</summary>
+    public static IReadOnlySet<string> HomeAllianceTags(SiteSettings s)
+    {
+        var tags = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (!string.IsNullOrWhiteSpace(s.HomeAllianceTag))
+            tags.Add(s.HomeAllianceTag.Trim());
+        foreach (var t in s.GiftRedeemAllianceTags)
+            if (!string.IsNullOrWhiteSpace(t))
+                tags.Add(t.Trim());
+        return tags;
+    }
+
+    /// <summary>
+    /// Registers every member of an alliance (one MightPulse call). Members already registered are left as they are;
+    /// players on the removal list are skipped.
+    /// </summary>
+    public async Task<RosterRegistration> RegisterRosterAsync(
+        int kid,
+        string tag,
+        string source,
+        CallPriority priority,
+        CancellationToken ct = default
+    )
+    {
+        MightPulseResult<AllianceDto> result;
+        try
+        {
+            result = await mightPulse.GetAllianceAsync(kid, tag, AllianceIncludes.Info | AllianceIncludes.Roster, priority, ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
+        {
+            logger?.LogWarning(ex, "Reading alliance {Kid}/{Tag} for gift-code registration failed", kid, tag);
+            return new RosterRegistration(MightPulseStatus.Unavailable, 0, 0, 0);
+        }
+
+        if (!result.IsOk || result.Value!.Roster is not { } roster)
+            return new RosterRegistration(result.Status == MightPulseStatus.Ok ? MightPulseStatus.NotFound : result.Status, 0, 0, 0);
+
+        int added = 0,
+            known = 0,
+            skipped = 0;
+        var allianceTag = result.Value.Tag ?? result.Value.Info?.Abbr ?? tag;
+        foreach (var member in roster)
+        {
+            if (member.GovernorId is not { } gidValue)
+                continue;
+            var governorId = gidValue.ToString(CultureInfo.InvariantCulture);
+            if (await removals.IsRemovedAsync(gidValue, member.Uid, ct))
+            {
+                skipped++;
+                continue;
+            }
+
+            if (await InsertAsync(governorId, kid, member.NickName, allianceTag, source, ct))
+            {
+                added++;
+                await queue.EnqueuePlayerAsync(governorId, ct);
+            }
+            else
+            {
+                known++;
+            }
+        }
+
+        return new RosterRegistration(MightPulseStatus.Ok, added, known, skipped);
+    }
+
+    /// <summary>True when a new row was written.</summary>
+    private async Task<bool> InsertAsync(string governorId, int? kid, string? nickname, string? tag, string source, CancellationToken ct)
+    {
+        var now = Now;
+        return await db.ExecuteAsync(
+                """
+                INSERT IGNORE INTO gift_code_players (governor_id, kid, nickname, alliance_tag, source, created_utc, updated_utc)
+                VALUES (@governorId, @kid, @nickname, @tag, @source, @now, @now)
+                """,
+                new
+                {
+                    governorId,
+                    kid,
+                    nickname = nickname is { Length: > 64 } ? nickname[..64] : nickname,
+                    tag = tag is { Length: > 16 } ? tag[..16] : tag,
+                    source,
+                    now,
+                },
+                ct
+            ) > 0;
+    }
+
+    /// <summary>Pauses or resumes an ID; resuming clears its invalid count.</summary>
+    public async Task<bool> SetPausedAsync(string governorId, bool paused, CancellationToken ct = default) =>
+        await db.ExecuteAsync(
+            "UPDATE gift_code_players SET paused = @paused, paused_reason = IF(@paused, @reason, NULL), "
+                + "invalid_count = IF(@paused, invalid_count, 0), updated_utc = @now WHERE governor_id = @governorId",
+            new
+            {
+                paused,
+                reason = GiftRedeemService.PlayerPausedOwner,
+                now = Now,
+                governorId,
+            },
+            ct
+        ) > 0;
+
+    /// <summary>Removes an ID and its results.</summary>
+    public async Task<bool> RemoveAsync(string governorId, CancellationToken ct = default)
+    {
+        var removed = false;
+        await db.InTransactionAsync(
+            async (conn, tx) =>
+            {
+                await Dapper.SqlMapper.ExecuteAsync(
+                    conn,
+                    new Dapper.CommandDefinition(
+                        "DELETE FROM gift_code_redemptions WHERE governor_id = @governorId",
+                        new { governorId },
+                        tx,
+                        cancellationToken: ct
+                    )
+                );
+                removed =
+                    await Dapper.SqlMapper.ExecuteAsync(
+                        conn,
+                        new Dapper.CommandDefinition(
+                            "DELETE FROM gift_code_players WHERE governor_id = @governorId",
+                            new { governorId },
+                            tx,
+                            cancellationToken: ct
+                        )
+                    ) > 0;
+            },
+            ct
+        );
+        return removed;
+    }
+}
