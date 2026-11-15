@@ -83,8 +83,8 @@ public class AdminPageTests
     [InlineData("HomeScoresRefreshMinutes", "1441", "ScoresRefreshRange")]
     [InlineData("HomeDataRefreshMinutes", "4", "DataRefreshRange")]
     [InlineData("HomeDataRefreshMinutes", "1441", "DataRefreshRange")]
-    [InlineData("RefreshLogRetentionDays", "0", "RetentionRange")]
-    [InlineData("RefreshLogRetentionDays", "366", "RetentionRange")]
+    [InlineData("RefreshLogRetentionDays", "-1", "RetentionRange")]
+    [InlineData("RefreshLogRetentionDays", "3651", "RetentionRange")]
     public async Task Settings_validation_rejects_out_of_range_values(string field, string value, string code)
     {
         var fake = new FakeMightPulseClient();
@@ -104,7 +104,8 @@ public class AdminPageTests
     [InlineData("AutoRefreshAgeHours", "720")]
     [InlineData("HomeScoresRefreshMinutes", "1")]
     [InlineData("HomeDataRefreshMinutes", "5")]
-    [InlineData("RefreshLogRetentionDays", "365")]
+    [InlineData("RefreshLogRetentionDays", "3650")]
+    [InlineData("RefreshLogRetentionDays", "0")]
     public async Task Settings_validation_accepts_range_edges(string field, string value)
     {
         var fake = new FakeMightPulseClient();

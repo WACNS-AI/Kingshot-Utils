@@ -110,7 +110,7 @@ public sealed class AdminController(
             errors.Add("ScoresRefreshRange");
         if (form.HomeDataRefreshMinutes is not (>= 5 and <= 1440))
             errors.Add("DataRefreshRange");
-        if (form.RefreshLogRetentionDays is not (>= 1 and <= 365))
+        if (form.RefreshLogRetentionDays is not (>= 0 and <= 3650))
             errors.Add("RetentionRange");
 
         var cultures = (form.EnabledCultures ?? "")
