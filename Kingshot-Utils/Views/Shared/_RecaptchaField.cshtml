@@ -1,0 +1,15 @@
+@model (Kingshot_Utils.Security.RecaptchaWidget? Widget, string Action)
+@* The reCAPTCHA part of a form. v2: Google's "I'm not a robot" checkbox. v3: an empty hidden field that site.js fills with
+   a token for this action when the form is sent, and the notice Google requires when its badge is hidden. *@
+@if (Model.Widget is { } w)
+{
+    if (w.Kind == Kingshot_Utils.Settings.RecaptchaKind.Score)
+    {
+        <input type="hidden" name="@Kingshot_Utils.Security.RecaptchaValidator.FormField" value="" data-recaptcha-v3="@w.SiteKey" data-recaptcha-action="@Model.Action" />
+        <p class="meta recaptcha-note">@L["Recaptcha.Notice"] <a href="https://policies.google.com/privacy" rel="noopener" lang="en" dir="ltr">Privacy</a> · <a href="https://policies.google.com/terms" rel="noopener" lang="en" dir="ltr">Terms</a></p>
+    }
+    else
+    {
+        <div class="g-recaptcha" data-sitekey="@w.SiteKey" data-recaptcha></div>
+    }
+}

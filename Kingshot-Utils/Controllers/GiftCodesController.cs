@@ -25,7 +25,7 @@ public sealed record GiftCodeMeVm(
     string? GovernorId,
     GiftCodePlayer? Player,
     IReadOnlyList<GiftCodeMeRow> Codes,
-    string? RecaptchaSiteKey,
+    Kingshot_Utils.Security.RecaptchaWidget? Recaptcha,
     string? Notice,
     bool InputInvalid,
     bool RunsPaused,
@@ -115,7 +115,7 @@ public sealed class GiftCodesController(
             }
         }
 
-        var siteKey = player is null ? await recaptcha.SiteKeyAsync(ct) : null;
+        var siteKey = player is null ? await recaptcha.WidgetAsync(ct) : null;
         if (siteKey is not null)
             SecurityHeaders.AllowRecaptcha(HttpContext);
         var paused = (await redeem.StateAsync(ct)).IsPaused(time.GetUtcNow().UtcDateTime);
@@ -130,7 +130,7 @@ public sealed class GiftCodesController(
     [RequireFeature(GiftCodeFeatures.Redeem)]
     public async Task<IActionResult> Register([FromForm] string? governorId, CancellationToken ct)
     {
-        if (!await recaptcha.PassesAsync(Request.Form[RecaptchaValidator.FormField], ClientIp.Of(HttpContext), ct))
+        if (!await recaptcha.PassesAsync(Request.Form[RecaptchaValidator.FormField], ClientIp.Of(HttpContext), RecaptchaValidator.ActionRegister, ct))
             return await MePageAsync(governorId, "captcha", false, ct);
 
         var outcome = await players.RegisterSelfAsync(governorId, ct);

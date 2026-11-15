@@ -9,10 +9,7 @@
     var claimed = new HashSet<string> { "success", "already" };
 }
 @section Scripts {
-    @if (Model.RecaptchaSiteKey is not null)
-    {
-        <script src="https://www.google.com/recaptcha/api.js" async defer></script>
-    }
+    <partial name="_RecaptchaScript" model="Model.Recaptcha" />
 }
 
 <h1 class="page-title">@L["GiftCodes.Me.Title"]</h1>
@@ -49,10 +46,7 @@
                        aria-invalid="@(Model.InputInvalid ? "true" : null)" aria-describedby="me-id-help" />
                 <p class="meta field-help" id="me-id-help">@L["GiftCodes.Me.GovernorIdHelp"]</p>
             </div>
-            @if (Model.RecaptchaSiteKey is { } key)
-            {
-                <div class="g-recaptcha" data-sitekey="@key" data-recaptcha></div>
-            }
+            <partial name="_RecaptchaField" model="(Model.Recaptcha, Kingshot_Utils.Security.RecaptchaValidator.ActionRegister)" />
             <button type="submit" class="btn btn-primary">@L["GiftCodes.Me.Register"]</button>
         </form>
 

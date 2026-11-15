@@ -350,6 +350,35 @@
 
     enhance(document);
 
+    // --- reCAPTCHA v3: a token for the form's action, fetched as the form is sent -------------------------
+    // Tokens expire after two minutes, so one is asked for at submit time, put in the hidden field, and the form is sent
+    // again. If Google's script never loaded, the form goes as it is and the server refuses it with its own message.
+    document.addEventListener("submit", function (e) {
+        var form = e.target;
+        var field = form && form.querySelector ? form.querySelector("input[data-recaptcha-v3]") : null;
+        if (!field || field.value || !window.grecaptcha || !window.grecaptcha.ready) {
+            return;
+        }
+        e.preventDefault();
+        if (form.getAttribute("data-recaptcha-busy")) {
+            return;
+        }
+        form.setAttribute("data-recaptcha-busy", "1");
+        var submitter = e.submitter || null;
+        function send() {
+            form.removeAttribute("data-recaptcha-busy");
+            if (form.requestSubmit) {
+                form.requestSubmit(submitter && submitter.form === form ? submitter : undefined);
+            } else {
+                form.submit();
+            }
+        }
+        window.grecaptcha.ready(function () {
+            window.grecaptcha.execute(field.getAttribute("data-recaptcha-v3"), { action: field.getAttribute("data-recaptcha-action") || "submit" })
+                .then(function (token) { field.value = token; send(); }, send);
+        });
+    }, true);
+
     // --- Refresh in place: form.data-status-form ---------------------------------
     // The form posts to /refresh, which answers 303 to the same page with ?refreshed=<flag>. Instead of navigating, the
     // POST runs in the background (fetch follows the redirect), and the page's <main> is replaced with the one from the

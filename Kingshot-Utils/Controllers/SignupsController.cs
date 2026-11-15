@@ -35,7 +35,7 @@ public sealed record SignupPageVm(
     Signup? Mine,
     string? EditToken,
     string PageUrl,
-    string? RecaptchaSiteKey,
+    Kingshot_Utils.Security.RecaptchaWidget? Recaptcha,
     string? Notice,
     SignupInput? Form,
     bool LineupPublished
@@ -174,7 +174,7 @@ public sealed class SignupsController(
         var editing = token is not null && await signups.FindByTokenAsync(ev.Id, token, ct) is not null;
         if (!editing && (await settings.GetAsync(ct)).EventSignupRecaptcha)
         {
-            if (!await recaptcha.PassesAsync(Request.Form[RecaptchaValidator.FormField], ClientIp.Of(HttpContext), ct))
+            if (!await recaptcha.PassesAsync(Request.Form[RecaptchaValidator.FormField], ClientIp.Of(HttpContext), RecaptchaValidator.ActionSignup, ct))
                 return await PageAsync(ev, type, token, "captcha", input, ct);
         }
 
@@ -271,7 +271,7 @@ public sealed class SignupsController(
     {
         var mine = await signups.FindByTokenAsync(ev.Id, token, ct);
         var open = ev.IsOpen(Now) && type.Enabled;
-        var siteKey = open && mine is null && (await settings.GetAsync(ct)).EventSignupRecaptcha ? await recaptcha.SiteKeyAsync(ct) : null;
+        var siteKey = open && mine is null && (await settings.GetAsync(ct)).EventSignupRecaptcha ? await recaptcha.WidgetAsync(ct) : null;
         if (siteKey is not null)
             SecurityHeaders.AllowRecaptcha(HttpContext);
         Response.StatusCode = status;

@@ -1346,6 +1346,12 @@
   <data name="Admin.GiftRedeem.Set.SiteKey" xml:space="preserve"><value>مفتاح الموقع</value></data>
   <data name="Admin.GiftRedeem.Set.Secret" xml:space="preserve"><value>المفتاح السري</value></data>
   <data name="Admin.GiftRedeem.Set.MinScore" xml:space="preserve"><value>أدنى نتيجة (لمفاتيح v3 فقط)</value></data>
+  <data name="Admin.GiftRedeem.Set.RecaptchaKind" xml:space="preserve"><value>نوع المفتاح</value></data>
+  <data name="Admin.GiftRedeem.RecaptchaKind.Checkbox" xml:space="preserve"><value>v2 – مربع "لست روبوتًا"</value></data>
+  <data name="Admin.GiftRedeem.RecaptchaKind.Score" xml:space="preserve"><value>v3 – غير مرئي، بنتيجة</value></data>
+  <data name="Admin.GiftRedeem.Set.RecaptchaKindHelp" xml:space="preserve"><value>اختر النوع الذي حددته عند إنشاء المفتاح في لوحة reCAPTCHA من Google. النوع الخاطئ يُظهر "Invalid key type" في النموذج.</value></data>
+  <data name="Admin.GiftRedeem.Error.RecaptchaKind" xml:space="preserve"><value>اختر نوع مفتاح reCAPTCHA.</value></data>
+  <data name="Recaptcha.Notice" xml:space="preserve"><value>هذا النموذج محمي بـ reCAPTCHA، وتنطبق سياسات Google:</value></data>
   <data name="Admin.GiftRedeem.Set.Endpoint" xml:space="preserve"><value>عنوان خدمة الاستبدال</value></data>
   <data name="Admin.GiftRedeem.Set.SigningKey" xml:space="preserve"><value>قيمة التوقيع من الصفحة الرسمية</value></data>
   <data name="Admin.GiftRedeem.Done.saved" xml:space="preserve"><value>حُفظت إعدادات الاستبدال التلقائي.</value></data>

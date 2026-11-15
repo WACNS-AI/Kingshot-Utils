@@ -23,10 +23,7 @@
     var editLink = Model.EditToken is { } token ? Model.PageUrl + "?edit=" + Uri.EscapeDataString(token) : null;
 }
 @section Scripts {
-    @if (Model.RecaptchaSiteKey is not null)
-    {
-        <script src="https://www.google.com/recaptcha/api.js" async defer></script>
-    }
+    <partial name="_RecaptchaScript" model="Model.Recaptcha" />
 }
 
 <h1 class="page-title" dir="auto">@name</h1>
@@ -170,10 +167,7 @@
                     <textarea class="form-control" id="su-note" name="note" rows="2" maxlength="@SignupService.MaxNote" dir="auto">@note</textarea>
                 </div>
             }
-            @if (Model.RecaptchaSiteKey is { } key)
-            {
-                <div class="g-recaptcha" data-sitekey="@key" data-recaptcha></div>
-            }
+            <partial name="_RecaptchaField" model="(Model.Recaptcha, Kingshot_Utils.Security.RecaptchaValidator.ActionSignup)" />
             <button type="submit" class="btn btn-primary" data-signup-submit>@(mine is null ? L["Signups.Submit"] : L["Signups.SaveChanges"])</button>
         </form>
 
