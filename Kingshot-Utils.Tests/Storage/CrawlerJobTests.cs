@@ -25,12 +25,28 @@ public class CrawlerJobTests
         public List<string> Calls { get; } = [];
         public Dictionary<string, MightPulseResult<object>> Overrides { get; } = new(StringComparer.Ordinal);
         public Func<string, MightPulseResult<object>?>? Rule { get; set; }
+        public TimeSpan Delay { get; set; }
+        private int _running;
+        public int MaxRunning;
+
+        private async Task<MightPulseResult<object>> SlowAsync(MightPulseResource r, CancellationToken ct)
+        {
+            var now = Interlocked.Increment(ref _running);
+            lock (Calls)
+                MaxRunning = Math.Max(MaxRunning, now);
+            await Task.Delay(Delay, ct);
+            Interlocked.Decrement(ref _running);
+            return new MightPulseResult<object>(MightPulseStatus.Ok, r is AllianceResource ? Fixture<AllianceDto>("alliance_full.json") : null);
+        }
 
         public Task<MightPulseResult<object>> RefreshAsync(MightPulseResource r, CallPriority p, long? userId, CancellationToken ct)
         {
             Assert.Equal(CallPriority.Background, p);
             Assert.Null(userId);
-            Calls.Add(r.Key);
+            lock (Calls)
+                Calls.Add(r.Key);
+            if (Delay > TimeSpan.Zero)
+                return SlowAsync(r, ct);
             if (Overrides.TryGetValue(r.Key, out var o))
                 return Task.FromResult(o);
             if (Rule?.Invoke(r.Key) is { } ruled)
@@ -88,6 +104,7 @@ public class CrawlerJobTests
             CrawlerAlliancesPerKingdom = 3,
             CrawlerMaxCallsPerMinute = 1000,
             CrawlerTickSeconds = 60,
+            CrawlerParallelism = 1, // the order checks below need one call at a time
             CrawlerMaxCallsPerDay = 10_000,
             CrawlerIntervalHours = 24,
             CrawlerTopPlayers = true,
@@ -249,6 +266,29 @@ public class CrawlerJobTests
     }
 
     [Fact]
+    public async Task Calls_run_in_parallel_up_to_the_setting_and_never_past_the_budget()
+    {
+        using var e = new Env();
+        await e.Configure(s =>
+            Home(s) with
+            {
+                CrawlerParallelism = 4,
+                CrawlerMaxCallsPerMinute = 10,
+                CrawlerTickSeconds = 60,
+                CrawlerTopPlayers = false,
+            }
+        );
+        await e.Job.EnqueueAsync([.. Enumerable.Range(1, 30).Select(i => $"alliance:1241:A{i:00}")], T0);
+        e.Refresher.Delay = TimeSpan.FromMilliseconds(150);
+
+        var spent = await e.Job.RunOnceAsync(T0, default);
+
+        Assert.Equal(10, spent); // the per-tick budget (10 a minute, 60-second tick)
+        Assert.Equal(10, e.Refresher.Calls.Count);
+        Assert.Equal(4, e.Refresher.MaxRunning);
+    }
+
+    [Fact]
     public async Task Crawler_page_saves_validates_and_clears_the_queue_when_the_scope_changes()
     {
         using var f = new SiteFactory();
@@ -269,6 +309,7 @@ public class CrawlerJobTests
                 ["tickSeconds"] = "20",
                 ["alliancesPerKingdom"] = "50",
                 ["kingdomPageSize"] = "24",
+                ["parallelism"] = "4",
                 ["retryMinutes"] = "5",
                 ["searchMinChars"] = "3",
                 ["searchMaxResults"] = "40",

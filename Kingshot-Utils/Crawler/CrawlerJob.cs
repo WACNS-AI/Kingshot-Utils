@@ -39,6 +39,7 @@ public sealed class CrawlerJob(
 ) : BackgroundService
 {
     public const int PlayerBatchSize = 50;
+    public const int MaxParallelism = 16;
     public const string AllianceBoard = "alliance_power";
     public const string PlayerBoard = "personal_power";
 
@@ -143,17 +144,71 @@ public sealed class CrawlerJob(
         }
     }
 
+    /// <summary>One tick's budget, shared by the parallel workers. Thread-safe.</summary>
     private sealed class Tick(SiteSettings s, DateTimeOffset now, int budget)
     {
+        private readonly object _gate = new();
+        private int _spent;
+        private string? _stop;
+
         public SiteSettings S { get; } = s;
         public DateTimeOffset Now { get; } = now;
         public int Budget { get; } = budget;
-        public int Spent { get; set; }
-        public string? Stop { get; set; }
+
+        public int Spent
+        {
+            get
+            {
+                lock (_gate)
+                    return _spent;
+            }
+        }
+
+        public string? Stop
+        {
+            get
+            {
+                lock (_gate)
+                    return _stop;
+            }
+            set
+            {
+                lock (_gate)
+                    _stop ??= value; // the first reason wins
+            }
+        }
 
         /// <summary>Why the kingdom list could not be read this tick (shown in admin; the rest of the tick goes on).</summary>
         public string? ListProblem { get; set; }
-        public bool CanCall => Stop is null && Spent < Budget;
+
+        public bool CanCall
+        {
+            get
+            {
+                lock (_gate)
+                    return _stop is null && _spent < Budget;
+            }
+        }
+
+        /// <summary>Takes one call from the budget, or false when it is spent or the tick stopped.</summary>
+        public bool TryTake()
+        {
+            lock (_gate)
+            {
+                if (_stop is not null || _spent >= Budget)
+                    return false;
+                _spent++;
+                return true;
+            }
+        }
+
+        /// <summary>Gives back a call that was not made (no key, breaker open, cached-only).</summary>
+        public void GiveBack()
+        {
+            lock (_gate)
+                _spent--;
+        }
+
         public TimeSpan Interval => TimeSpan.FromHours(Math.Clamp(S.CrawlerIntervalHours, 1, 720));
     }
 
@@ -259,8 +314,13 @@ public sealed class CrawlerJob(
         public int Attempts { get; set; }
     }
 
+    /// <summary>
+    /// Fetches what is due, oldest first, with up to <see cref="SiteSettings.CrawlerParallelism"/> calls at once. Player
+    /// rows go out 50 to a call. Each read takes at most what the budget left can cover, so rows are not fetched twice.
+    /// </summary>
     private async Task WorkAsync(Tick t, CancellationToken ct)
     {
+        var parallel = Math.Clamp(t.S.CrawlerParallelism, 1, MaxParallelism);
         while (t.CanCall)
         {
             var due = await db.QueryAsync<QueueRow>(
@@ -272,29 +332,47 @@ public sealed class CrawlerJob(
             if (due.Count == 0)
                 return;
 
+            // Work units: one item per call, players grouped 50 to a call; no more units than calls left.
+            var units = new List<List<QueueRow>>();
             var players = new List<QueueRow>();
             foreach (var row in due)
             {
-                if (!t.CanCall)
-                    return;
                 if (row.Kind == "player" && row.ResourceKey.StartsWith("player:governor:", StringComparison.Ordinal))
                 {
                     players.Add(row);
                     if (players.Count == PlayerBatchSize)
                     {
-                        await PlayersAsync(t, players, ct).ConfigureAwait(false);
-                        players.Clear();
+                        units.Add(players);
+                        players = [];
                     }
-
-                    continue;
                 }
-
-                await ItemAsync(t, row, ct).ConfigureAwait(false);
+                else
+                {
+                    units.Add([row]);
+                }
             }
+            if (players.Count > 0)
+                units.Add(players);
+            units = units.Take(Math.Max(0, t.Budget - t.Spent)).ToList();
+            if (units.Count == 0)
+                return;
 
-            // Every row read was fetched (and rescheduled) or dropped, so the next read sees what is still due.
-            if (players.Count > 0 && t.CanCall)
-                await PlayersAsync(t, players, ct).ConfigureAwait(false);
+            await Parallel
+                .ForEachAsync(
+                    units,
+                    new ParallelOptions { MaxDegreeOfParallelism = parallel, CancellationToken = ct },
+                    async (unit, token) =>
+                    {
+                        if (!t.CanCall)
+                            return;
+                        if (unit[0].ResourceKey.StartsWith("player:governor:", StringComparison.Ordinal))
+                            await PlayersAsync(t, unit, token).ConfigureAwait(false);
+                        else
+                            await ItemAsync(t, unit[0], token).ConfigureAwait(false);
+                    }
+                )
+                .ConfigureAwait(false);
+            // Every row fetched was rescheduled; rows left due (the tick stopped) are read again next tick.
         }
     }
 
@@ -369,17 +447,17 @@ public sealed class CrawlerJob(
     /// <summary>One API call through the refresher, or null when the tick must stop (no key, breaker open, quota, budget).</summary>
     private async Task<MightPulseResult<object>?> CallAsync(Tick t, MightPulseResource resource, CancellationToken ct)
     {
-        if (!t.CanCall)
+        if (!t.TryTake())
             return null;
         using var source = ApiCallSource.Use(ApiCallSource.Crawler);
         var result = await refresher.RefreshAsync(resource, CallPriority.Background, null, ct).ConfigureAwait(false);
         if (result.ErrorCode is { } code && NoCallErrors.Contains(code))
         {
+            t.GiveBack();
             t.Stop = code;
             return null;
         }
 
-        t.Spent++;
         if (result.Status == MightPulseStatus.QuotaExhausted)
         {
             t.Stop = "quota";
