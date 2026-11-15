@@ -1625,4 +1625,24 @@
   <data name="Lineup.Reason.power" xml:space="preserve"><value>Placed by power</value></data>
   <data name="Lineup.Reason.bench" xml:space="preserve"><value>Bench: the teams are full</value></data>
   <data name="Lineup.Reason.owner" xml:space="preserve"><value>Placed by the organizer</value></data>
+  <data name="Admin.Tab.History" xml:space="preserve"><value>History</value></data>
+  <data name="Admin.History.Title" xml:space="preserve"><value>History</value></data>
+  <data name="Admin.History.Heading" xml:space="preserve"><value>Stored history</value></data>
+  <data name="Admin.History.Help" xml:space="preserve"><value>Every player, alliance and kingdom the site stores is recorded once per day. The daily job also keeps the home alliance, watched entries and members who left them up to date, within the background call budget.</value></data>
+  <data name="Admin.History.Players" xml:space="preserve"><value>Player days</value></data>
+  <data name="Admin.History.Alliances" xml:space="preserve"><value>Alliance days</value></data>
+  <data name="Admin.History.Kingdoms" xml:space="preserve"><value>Kingdom days</value></data>
+  <data name="Admin.History.Rosters" xml:space="preserve"><value>Complete rosters</value></data>
+  <data name="Admin.History.Span" xml:space="preserve"><value>Oldest – newest day</value></data>
+  <data name="Admin.History.LastJob" xml:space="preserve"><value>Daily job last finished</value></data>
+  <data name="Admin.History.Settings" xml:space="preserve"><value>History settings</value></data>
+  <data name="Admin.History.Set.JobEnabled" xml:space="preserve"><value>Run the daily snapshot job</value></data>
+  <data name="Admin.History.Set.Hour" xml:space="preserve"><value>Daily snapshot from (UTC hour)</value></data>
+  <data name="Admin.History.Set.HourHelp" xml:space="preserve"><value>MightPulse refreshes its boards at about 01:00 UTC.</value></data>
+  <data name="Admin.History.Set.Departed" xml:space="preserve"><value>Keep following members who left (days)</value></data>
+  <data name="Admin.History.Set.Retention" xml:space="preserve"><value>Keep history (days)</value></data>
+  <data name="Admin.History.Set.RetentionHelp" xml:space="preserve"><value>0 keeps history forever.</value></data>
+  <data name="Admin.History.Set.Inactive" xml:space="preserve"><value>Possibly inactive after (days without power change)</value></data>
+  <data name="Admin.History.Set.Tolerance" xml:space="preserve"><value>Baseline tolerance (days)</value></data>
+  <data name="Admin.History.Set.ToleranceHelp" xml:space="preserve"><value>How much older than the window the comparison day may be; beyond that a change shows as not available.</value></data>
 </root>

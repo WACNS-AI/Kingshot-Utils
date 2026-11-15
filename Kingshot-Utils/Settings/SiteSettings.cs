@@ -255,6 +255,26 @@ public sealed record SiteSettings
 
     /// <summary>Reliability shows next to a member once this many of their sign-ups have attendance marked.</summary>
     public int EventReliabilityMinEvents { get; init; } = 3;
+
+    // ---------------------------------------------------------------- history (Admin → History) --
+
+    /// <summary>The daily snapshot job tops up the history of the home alliance, watched entries and departed members.</summary>
+    public bool SnapshotJobEnabled { get; init; } = true;
+
+    /// <summary>The UTC hour from which the daily snapshot runs (after MightPulse's board refresh at about 01:00 UTC).</summary>
+    public int SnapshotHourUtc { get; init; } = 2;
+
+    /// <summary>Snapshot days older than this are deleted. 0 keeps history forever.</summary>
+    public int SnapshotRetentionDays { get; init; } = 365;
+
+    /// <summary>Members who leave the home alliance or a watched alliance are still snapshotted for this many days.</summary>
+    public int DepartedTrackDays { get; init; } = 30;
+
+    /// <summary>A member whose power has not moved for this many days is listed as possibly inactive.</summary>
+    public int InactiveDays { get; init; } = 7;
+
+    /// <summary>How many days older than the window a change's baseline may be before the change shows as not available.</summary>
+    public int HistoryBaselineToleranceDays { get; init; } = 3;
 }
 
 [JsonConverter(typeof(JsonStringEnumConverter<CrawlerScope>))] // stored by name, so reordering never changes a saved choice

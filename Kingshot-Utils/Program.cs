@@ -169,6 +169,7 @@ builder.Services.AddSingleton<Kingshot_Utils.Traffic.TrafficStats>();
 builder.Services.AddSingleton<Kingshot_Utils.Access.IpBlockList>();
 builder.Services.AddSingleton<Kingshot_Utils.Search.SearchIndex>();
 builder.Services.AddSingleton<Kingshot_Utils.Privacy.PlayerRemovals>();
+builder.Services.AddSingleton<Kingshot_Utils.History.HistoryStore>();
 builder.Services.AddHostedService<Kingshot_Utils.Search.SearchBackfill>();
 
 // Several nodes may share the database: background jobs run only on the node holding the job lock.
