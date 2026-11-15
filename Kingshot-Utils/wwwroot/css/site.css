@@ -310,7 +310,13 @@ h1, h2, h3 {
   letter-spacing: 0.01em;
   line-height: 1.2;
   text-decoration: none;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+}
+
+.brand > span {
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .brand:hover {
@@ -612,6 +618,12 @@ a.chip:hover .chip-text {
   line-height: 1.25;
 }
 
+/* Running text directly in a page or section keeps a readable line length on wide screens. */
+.page > p,
+.page > section > p {
+  max-inline-size: 75ch;
+}
+
 .lede {
   max-inline-size: 65ch;
   color: var(--ks-mute);
@@ -842,28 +854,75 @@ body {
   }
 
   .brand {
+    flex-shrink: 0;
     margin-inline-end: 0;
   }
 
+  /* The menu takes the room left between the brand and the tools. Without scripts it wraps onto a second row; with
+     scripts the links that do not fit move into "More" (site.js, fitTopnav). */
   .topnav {
     display: flex;
+    flex: 1 1 0;
+    flex-wrap: wrap;
     align-items: stretch;
-    gap: 4px;
+    min-inline-size: 0;
+    gap: 0 4px;
     margin-inline-start: 16px;
-    margin-inline-end: auto;
     align-self: stretch;
     margin-block: -6px;
+  }
+
+  .js .topnav {
+    flex-wrap: nowrap;
   }
 
   .topnav-link {
     position: relative;
     display: flex;
+    flex-shrink: 0;
     align-items: center;
+    min-block-size: 44px;
     padding-inline: 10px;
     color: var(--ks-on-indigo-muted);
     font-size: 0.875rem;
     font-weight: 500;
+    white-space: nowrap;
     text-decoration: none;
+  }
+
+  .topnav-link[hidden],
+  .topnav-more[hidden] {
+    display: none;
+  }
+
+  .topnav-more {
+    display: flex;
+    flex-shrink: 0;
+  }
+
+  .topnav-more-btn {
+    gap: 6px;
+    border: 0;
+    background: none;
+  }
+
+  .topnav-caret {
+    inline-size: 0;
+    block-size: 0;
+    border-inline: 4px solid transparent;
+    border-block-start: 5px solid currentColor;
+  }
+
+  .topnav-more-btn.is-active {
+    color: #fff;
+  }
+
+  .topnav-more-btn.is-active::after {
+    background: var(--ks-wool-weld);
+  }
+
+  .topnav-more .dropdown-item[aria-current="page"] {
+    font-weight: 600;
   }
 
   .topnav-link::after {
@@ -898,6 +957,28 @@ body {
 
   .page-title {
     font-size: 1.75rem;
+  }
+}
+
+/* Wide monitors: the page grows with the screen instead of sitting in a 1200px column. Running text keeps its own
+   measure (65ch and similar), so only tables, grids and cards get the extra room. */
+@media (min-width: 1600px) {
+  :root {
+    --ks-content-max: 1520px;
+    --ks-gutter: 32px;
+  }
+}
+
+@media (min-width: 1920px) {
+  :root {
+    --ks-content-max: 1800px;
+    --ks-gutter: 40px;
+  }
+}
+
+@media (min-width: 2400px) {
+  :root {
+    --ks-content-max: 2200px;
   }
 }
 
@@ -2988,7 +3069,7 @@ a.home-vs-side:hover .home-vs-name {
 .legal p, .legal-list { line-height: 1.55; }
 .legal-list { padding-inline-start: 1.25rem; }
 .legal .section-head { margin-block-start: 24px; }
-.removal-form { display: grid; gap: 16px; margin-block: 16px; }
+.removal-form { display: grid; gap: 16px; margin-block: 16px; max-inline-size: 36rem; }
 .removal-form .btn { justify-self: start; }
 .admin-row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .admin-row-actions form { margin: 0; }
