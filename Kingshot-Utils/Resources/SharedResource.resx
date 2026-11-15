@@ -1701,4 +1701,150 @@
   <data name="Feature.history.watchlist.Description" xml:space="preserve"><value>The page of players and alliances the site follows every day.</value></data>
   <data name="Feature.history.quiet.Name" xml:space="preserve"><value>Quiet members</value></data>
   <data name="Feature.history.quiet.Description" xml:space="preserve"><value>The review list of members with recent signals, quiet members and those without enough data.</value></data>
+  <data name="Nav.BearHunt" xml:space="preserve"><value>Bear Hunt</value></data>
+  <data name="Admin.Tab.BearHunt" xml:space="preserve"><value>Bear Hunt</value></data>
+  <data name="Feature.bearhunt.view.Name" xml:space="preserve"><value>Bear Hunt tracker</value></data>
+  <data name="Feature.bearhunt.view.Description" xml:space="preserve"><value>The Bear Hunt report (attendance, top contributors, strength trend, front-row and promotion lists) and each hunt's results.</value></data>
+  <data name="BearHunt.Title" xml:space="preserve"><value>Bear Hunt</value></data>
+  <data name="BearHunt.Preview" xml:space="preserve"><value>Bear Hunt attendance, damage and trends for the alliance.</value></data>
+  <data name="BearHunt.Lede" xml:space="preserve"><value>Who joined, who dealt the most damage, and how the alliance's hunts are trending. Results are entered by the site owner.</value></data>
+  <data name="BearHunt.Manage" xml:space="preserve"><value>Record hunts and results</value></data>
+  <data name="BearHunt.ManageHunt" xml:space="preserve"><value>Edit this hunt</value></data>
+  <data name="BearHunt.NoHunts" xml:space="preserve"><value>No hunts recorded yet.</value></data>
+  <data name="BearHunt.Window" xml:space="preserve"><value>Based on the latest {0} hunts.</value></data>
+  <data name="BearHunt.Trend" xml:space="preserve"><value>Hunt strength (total damage per day)</value></data>
+  <data name="BearHunt.Top" xml:space="preserve"><value>Top contributors</value></data>
+  <data name="BearHunt.InHunts" xml:space="preserve"><value>in {0} hunts</value></data>
+  <data name="BearHunt.NoDamage" xml:space="preserve"><value>No damage entered yet.</value></data>
+  <data name="BearHunt.Unreliable" xml:space="preserve"><value>Unreliable front-row players</value></data>
+  <data name="BearHunt.UnreliableHelp" xml:space="preserve"><value>Placed in rows 1–{0} and joined less than {1}% of the time, after at least {2} counted hunts there.</value></data>
+  <data name="BearHunt.Promotion" xml:space="preserve"><value>Promotion candidates</value></data>
+  <data name="BearHunt.PromotionHelp" xml:space="preserve"><value>Not in the front row, joined at least {0}% of hunts and raised their damage by at least {1}%, after at least {2} counted hunts.</value></data>
+  <data name="BearHunt.JoinedCount" xml:space="preserve"><value>joined {0} of {1}</value></data>
+  <data name="BearHunt.NobodyListed" xml:space="preserve"><value>Nobody right now.</value></data>
+  <data name="BearHunt.Attendance" xml:space="preserve"><value>Attendance</value></data>
+  <data name="BearHunt.AttendanceHelp" xml:space="preserve"><value>A hunt counts when the player was expected or joined and attendance was marked.</value></data>
+  <data name="BearHunt.Player" xml:space="preserve"><value>Player</value></data>
+  <data name="BearHunt.Rate" xml:space="preserve"><value>Attendance</value></data>
+  <data name="BearHunt.JoinedOfCounted" xml:space="preserve"><value>Joined / counted</value></data>
+  <data name="BearHunt.Hunts" xml:space="preserve"><value>Recent hunts</value></data>
+  <data name="BearHunt.When" xml:space="preserve"><value>When</value></data>
+  <data name="BearHunt.TrapShort" xml:space="preserve"><value>Trap</value></data>
+  <data name="BearHunt.TrapNumber" xml:space="preserve"><value>Trap {0}</value></data>
+  <data name="BearHunt.Expected" xml:space="preserve"><value>Expected</value></data>
+  <data name="BearHunt.Joined" xml:space="preserve"><value>Joined</value></data>
+  <data name="BearHunt.JoinedOfMarked" xml:space="preserve"><value>Joined / marked</value></data>
+  <data name="BearHunt.TotalDamage" xml:space="preserve"><value>Total damage</value></data>
+  <data name="BearHunt.Damage" xml:space="preserve"><value>Damage</value></data>
+  <data name="BearHunt.Rank" xml:space="preserve"><value>Rank</value></data>
+  <data name="BearHunt.Row" xml:space="preserve"><value>Row</value></data>
+  <data name="BearHunt.Yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="BearHunt.No" xml:space="preserve"><value>No</value></data>
+  <data name="BearHunt.NotExpected" xml:space="preserve"><value>not expected</value></data>
+  <data name="BearHunt.HuntTitle" xml:space="preserve"><value>Bear Hunt results</value></data>
+  <data name="BearHunt.BackToReport" xml:space="preserve"><value>Back to the Bear Hunt report</value></data>
+  <data name="BearHunt.NoResults" xml:space="preserve"><value>No results entered for this hunt yet.</value></data>
+  <data name="Admin.BearHunt.Title" xml:space="preserve"><value>Bear Hunt</value></data>
+  <data name="Admin.BearHunt.Help" xml:space="preserve"><value>Record each hunt, then enter or import its results. Members see the report on the public page.</value></data>
+  <data name="Admin.BearHunt.PublicPage" xml:space="preserve"><value>Open the public page</value></data>
+  <data name="Admin.BearHunt.Create" xml:space="preserve"><value>Record a hunt</value></data>
+  <data name="Admin.BearHunt.CreateSubmit" xml:space="preserve"><value>Create hunt</value></data>
+  <data name="Admin.BearHunt.Source" xml:space="preserve"><value>Start the player list from</value></data>
+  <data name="Admin.BearHunt.Source.empty" xml:space="preserve"><value>An empty list</value></data>
+  <data name="Admin.BearHunt.Source.previous" xml:space="preserve"><value>The previous hunt's roster and rows (attendance and damage reset)</value></data>
+  <data name="Admin.BearHunt.Source.alliance" xml:space="preserve"><value>The stored home alliance members</value></data>
+  <data name="Admin.BearHunt.Source.event" xml:space="preserve"><value>An event's sign-up list (chosen below)</value></data>
+  <data name="Admin.BearHunt.Event" xml:space="preserve"><value>Event</value></data>
+  <data name="Admin.BearHunt.NoEvents" xml:space="preserve"><value>No recent events</value></data>
+  <data name="Admin.BearHunt.TimeUtc" xml:space="preserve"><value>Hunt time (UTC)</value></data>
+  <data name="Admin.BearHunt.TimeHelp" xml:space="preserve"><value>Typed in UTC. Left empty with an event, the event's start is used.</value></data>
+  <data name="Admin.BearHunt.Trap" xml:space="preserve"><value>Trap number (optional)</value></data>
+  <data name="Admin.BearHunt.TrapHelp" xml:space="preserve"><value>For alliances that run more than one trap.</value></data>
+  <data name="Admin.BearHunt.Note" xml:space="preserve"><value>Note</value></data>
+  <data name="Admin.BearHunt.List" xml:space="preserve"><value>Hunts</value></data>
+  <data name="Admin.BearHunt.Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Admin.BearHunt.Set.Intro" xml:space="preserve"><value>Text at the top of the public page</value></data>
+  <data name="Admin.BearHunt.Set.IntroHelp" xml:space="preserve"><value>Empty shows the built-in line.</value></data>
+  <data name="Admin.BearHunt.Set.BearHuntRecentHunts" xml:space="preserve"><value>Hunts in the report</value></data>
+  <data name="Admin.BearHunt.Set.BearHuntRecentHunts.Help" xml:space="preserve"><value>The views look at this many of the latest hunts.</value></data>
+  <data name="Admin.BearHunt.Set.BearHuntTopCount" xml:space="preserve"><value>Top contributors shown</value></data>
+  <data name="Admin.BearHunt.Set.BearHuntTopCount.Help" xml:space="preserve"><value>How many players the top list shows.</value></data>
+  <data name="Admin.BearHunt.Set.BearHuntMinHunts" xml:space="preserve"><value>Hunts before judging a player</value></data>
+  <data name="Admin.BearHunt.Set.BearHuntMinHunts.Help" xml:space="preserve"><value>A player appears in the unreliable or promotion list only after this many counted hunts.</value></data>
+  <data name="Admin.BearHunt.Set.BearHuntFrontRows" xml:space="preserve"><value>Front-row rows</value></data>
+  <data name="Admin.BearHunt.Set.BearHuntFrontRows.Help" xml:space="preserve"><value>Rows 1 to this number count as the front row.</value></data>
+  <data name="Admin.BearHunt.Set.BearHuntUnreliableBelowPercent" xml:space="preserve"><value>Unreliable below (%)</value></data>
+  <data name="Admin.BearHunt.Set.BearHuntUnreliableBelowPercent.Help" xml:space="preserve"><value>Front-row players who join less often than this are listed.</value></data>
+  <data name="Admin.BearHunt.Set.BearHuntPromotionAttendancePercent" xml:space="preserve"><value>Promotion: attendance at least (%)</value></data>
+  <data name="Admin.BearHunt.Set.BearHuntPromotionAttendancePercent.Help" xml:space="preserve"><value>Candidates join at least this share of hunts.</value></data>
+  <data name="Admin.BearHunt.Set.BearHuntPromotionGrowthPercent" xml:space="preserve"><value>Promotion: damage growth at least (%)</value></data>
+  <data name="Admin.BearHunt.Set.BearHuntPromotionGrowthPercent.Help" xml:space="preserve"><value>The later half of their hunts beats the earlier half by this much on average.</value></data>
+  <data name="Admin.BearHunt.Set.BearHuntImportMaxRows" xml:space="preserve"><value>Import: most rows</value></data>
+  <data name="Admin.BearHunt.Set.BearHuntImportMaxRows.Help" xml:space="preserve"><value>Larger files are refused.</value></data>
+  <data name="Admin.BearHunt.Set.BearHuntImportMaxKb" xml:space="preserve"><value>Import: largest file (KB)</value></data>
+  <data name="Admin.BearHunt.Set.BearHuntImportMaxKb.Help" xml:space="preserve"><value>Also applies to pasted text.</value></data>
+  <data name="Admin.BearHunt.Done.saved" xml:space="preserve"><value>Settings saved.</value></data>
+  <data name="Admin.BearHunt.Done.created" xml:space="preserve"><value>Hunt created.</value></data>
+  <data name="Admin.BearHunt.Done.copied" xml:space="preserve"><value>Hunt created from the previous roster.</value></data>
+  <data name="Admin.BearHunt.Done.imported" xml:space="preserve"><value>Results imported.</value></data>
+  <data name="Admin.BearHunt.Done.updated" xml:space="preserve"><value>Results saved.</value></data>
+  <data name="Admin.BearHunt.Done.added" xml:space="preserve"><value>Players added.</value></data>
+  <data name="Admin.BearHunt.Done.removed" xml:space="preserve"><value>Player removed from this hunt.</value></data>
+  <data name="Admin.BearHunt.Done.deleted" xml:space="preserve"><value>Hunt deleted.</value></data>
+  <data name="Admin.BearHunt.Done.details" xml:space="preserve"><value>Hunt details saved.</value></data>
+  <data name="Admin.BearHunt.Error.time" xml:space="preserve"><value>Enter the hunt time.</value></data>
+  <data name="Admin.BearHunt.Error.trap" xml:space="preserve"><value>The trap number must be between 1 and 99.</value></data>
+  <data name="Admin.BearHunt.Error.note" xml:space="preserve"><value>The note is too long (500 characters at most).</value></data>
+  <data name="Admin.BearHunt.Error.event" xml:space="preserve"><value>Choose an event.</value></data>
+  <data name="Admin.BearHunt.Error.no-previous" xml:space="preserve"><value>There is no earlier hunt to copy; the hunt was created empty.</value></data>
+  <data name="Admin.BearHunt.Error.missing" xml:space="preserve"><value>That no longer exists.</value></data>
+  <data name="Admin.BearHunt.Error.add" xml:space="preserve"><value>Enter a name or a governor ID (digits). The player may already be on the list or removed at their request.</value></data>
+  <data name="Admin.BearHunt.Error.numbers" xml:space="preserve"><value>Nothing was saved. Check the numbers for</value></data>
+  <data name="Admin.BearHunt.HuntTitle" xml:space="preserve"><value>Bear Hunt</value></data>
+  <data name="Admin.BearHunt.Back" xml:space="preserve"><value>Back to all hunts</value></data>
+  <data name="Admin.BearHunt.OpenPublic" xml:space="preserve"><value>Open the public page</value></data>
+  <data name="Admin.BearHunt.FromEvent" xml:space="preserve"><value>Started from the event: {0}</value></data>
+  <data name="Admin.BearHunt.EditDetails" xml:space="preserve"><value>Time, trap, note, delete</value></data>
+  <data name="Admin.BearHunt.SaveDetails" xml:space="preserve"><value>Save details</value></data>
+  <data name="Admin.BearHunt.Delete" xml:space="preserve"><value>Delete this hunt</value></data>
+  <data name="Admin.BearHunt.DeleteHelp" xml:space="preserve"><value>Deletes the hunt and all its results.</value></data>
+  <data name="Admin.BearHunt.Results" xml:space="preserve"><value>Players ({0})</value></data>
+  <data name="Admin.BearHunt.ResultsHelp" xml:space="preserve"><value>Damage accepts 1.2B, 350M, 12K or the full number. Leave a cell empty when it is not known.</value></data>
+  <data name="Admin.BearHunt.Import" xml:space="preserve"><value>Import results</value></data>
+  <data name="Admin.BearHunt.AddAlliance" xml:space="preserve"><value>Add the home alliance members</value></data>
+  <data name="Admin.BearHunt.AddName" xml:space="preserve"><value>Name</value></data>
+  <data name="Admin.BearHunt.AddId" xml:space="preserve"><value>Governor ID</value></data>
+  <data name="Admin.BearHunt.Add" xml:space="preserve"><value>Add player</value></data>
+  <data name="Admin.BearHunt.NoEntries" xml:space="preserve"><value>No players on this hunt yet. Add them, add the home alliance, or import results.</value></data>
+  <data name="Admin.BearHunt.SaveResults" xml:space="preserve"><value>Save results</value></data>
+  <data name="Admin.BearHunt.BackToHunt" xml:space="preserve"><value>Back to the hunt</value></data>
+  <data name="Admin.BearHunt.ImportHelp" xml:space="preserve"><value>Upload a CSV or Excel (.xlsx) file, or paste cells copied from a spreadsheet. You choose the columns and see a preview before anything is saved.</value></data>
+  <data name="Admin.BearHunt.ImportFile" xml:space="preserve"><value>File (.csv, .tsv, .txt or .xlsx)</value></data>
+  <data name="Admin.BearHunt.ImportPaste" xml:space="preserve"><value>Or paste cells</value></data>
+  <data name="Admin.BearHunt.ImportPasteHelp" xml:space="preserve"><value>One player per line; columns separated by tabs (as copied from a spreadsheet), commas or semicolons.</value></data>
+  <data name="Admin.BearHunt.ImportRead" xml:space="preserve"><value>Read and preview</value></data>
+  <data name="Admin.BearHunt.Mapping" xml:space="preserve"><value>Columns</value></data>
+  <data name="Admin.BearHunt.MappingHelp" xml:space="preserve"><value>Choose which column holds each value. A name or a governor ID is needed; the rest is optional.</value></data>
+  <data name="Admin.BearHunt.HeaderRow" xml:space="preserve"><value>The first row holds headings</value></data>
+  <data name="Admin.BearHunt.Field.Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Admin.BearHunt.Field.GovernorId" xml:space="preserve"><value>Governor ID</value></data>
+  <data name="Admin.BearHunt.Field.Damage" xml:space="preserve"><value>Damage</value></data>
+  <data name="Admin.BearHunt.Field.Rank" xml:space="preserve"><value>Rank</value></data>
+  <data name="Admin.BearHunt.Field.Row" xml:space="preserve"><value>Row</value></data>
+  <data name="Admin.BearHunt.Field.Joined" xml:space="preserve"><value>Joined</value></data>
+  <data name="Admin.BearHunt.NotImported" xml:space="preserve"><value>Not imported</value></data>
+  <data name="Admin.BearHunt.UpdatePreview" xml:space="preserve"><value>Update preview</value></data>
+  <data name="Admin.BearHunt.Preview" xml:space="preserve"><value>Preview</value></data>
+  <data name="Admin.BearHunt.PreviewCounts" xml:space="preserve"><value>{0} rows will be imported, {1} skipped.</value></data>
+  <data name="Admin.BearHunt.PreviewFirst" xml:space="preserve"><value>Showing the first {0} rows.</value></data>
+  <data name="Admin.BearHunt.Line" xml:space="preserve"><value>Line</value></data>
+  <data name="Admin.BearHunt.Skipped" xml:space="preserve"><value>skipped</value></data>
+  <data name="Admin.BearHunt.SaveImportHelp" xml:space="preserve"><value>Rows match players already on the hunt by governor ID or name (any case); others are added. A row with damage counts as joined unless a Joined column says otherwise.</value></data>
+  <data name="Admin.BearHunt.SaveImport" xml:space="preserve"><value>Save import</value></data>
+  <data name="Admin.BearHunt.ImportError.Empty" xml:space="preserve"><value>Nothing to import: choose a file or paste cells.</value></data>
+  <data name="Admin.BearHunt.ImportError.TooLarge" xml:space="preserve"><value>The file is larger than the import limit.</value></data>
+  <data name="Admin.BearHunt.ImportError.TooManyRows" xml:space="preserve"><value>The file has more rows than the import limit.</value></data>
+  <data name="Admin.BearHunt.ImportError.NotSpreadsheet" xml:space="preserve"><value>That file could not be read as a spreadsheet.</value></data>
+  <data name="Admin.BearHunt.ImportError.Xls" xml:space="preserve"><value>Old .xls files are not supported. Save it as .xlsx or CSV, or paste the cells.</value></data>
+  <data name="Admin.BearHunt.ImportError.NoPlayerColumn" xml:space="preserve"><value>Choose the column with the name or the governor ID.</value></data>
 </root>

@@ -1701,4 +1701,150 @@
   <data name="Feature.history.watchlist.Description" xml:space="preserve"><value>صفحة اللاعبين والتحالفات التي يتابعها الموقع كل يوم.</value></data>
   <data name="Feature.history.quiet.Name" xml:space="preserve"><value>الأعضاء الهادئون</value></data>
   <data name="Feature.history.quiet.Description" xml:space="preserve"><value>قائمة مراجعة الأعضاء: إشارات حديثة، وهادئون، ومن لا تتوفر عنهم بيانات كافية.</value></data>
+  <data name="Nav.BearHunt" xml:space="preserve"><value>صيد الدب</value></data>
+  <data name="Admin.Tab.BearHunt" xml:space="preserve"><value>صيد الدب</value></data>
+  <data name="Feature.bearhunt.view.Name" xml:space="preserve"><value>متتبع صيد الدب</value></data>
+  <data name="Feature.bearhunt.view.Description" xml:space="preserve"><value>تقرير صيد الدب (الحضور، أعلى المساهمين، اتجاه القوة، قوائم الصف الأمامي والترقية) ونتائج كل صيد.</value></data>
+  <data name="BearHunt.Title" xml:space="preserve"><value>صيد الدب</value></data>
+  <data name="BearHunt.Preview" xml:space="preserve"><value>حضور صيد الدب والضرر والاتجاهات للتحالف.</value></data>
+  <data name="BearHunt.Lede" xml:space="preserve"><value>من حضر، ومن أحدث أكبر ضرر، وكيف تسير صيدات التحالف. يُدخل مالك الموقع النتائج.</value></data>
+  <data name="BearHunt.Manage" xml:space="preserve"><value>تسجيل الصيدات والنتائج</value></data>
+  <data name="BearHunt.ManageHunt" xml:space="preserve"><value>تعديل هذا الصيد</value></data>
+  <data name="BearHunt.NoHunts" xml:space="preserve"><value>لم يُسجَّل أي صيد بعد.</value></data>
+  <data name="BearHunt.Window" xml:space="preserve"><value>بناءً على آخر {0} من الصيدات.</value></data>
+  <data name="BearHunt.Trend" xml:space="preserve"><value>قوة الصيد (إجمالي الضرر في اليوم)</value></data>
+  <data name="BearHunt.Top" xml:space="preserve"><value>أعلى المساهمين</value></data>
+  <data name="BearHunt.InHunts" xml:space="preserve"><value>في {0} من الصيدات</value></data>
+  <data name="BearHunt.NoDamage" xml:space="preserve"><value>لم يُدخل أي ضرر بعد.</value></data>
+  <data name="BearHunt.Unreliable" xml:space="preserve"><value>لاعبو الصف الأمامي غير المنتظمين</value></data>
+  <data name="BearHunt.UnreliableHelp" xml:space="preserve"><value>وُضعوا في الصفوف 1–{0} وحضروا أقل من {1}% من المرات، بعد {2} صيدات محسوبة على الأقل هناك.</value></data>
+  <data name="BearHunt.Promotion" xml:space="preserve"><value>المرشحون للترقية</value></data>
+  <data name="BearHunt.PromotionHelp" xml:space="preserve"><value>ليسوا في الصف الأمامي، حضروا {0}% من الصيدات على الأقل ورفعوا ضررهم بنسبة {1}% على الأقل، بعد {2} صيدات محسوبة على الأقل.</value></data>
+  <data name="BearHunt.JoinedCount" xml:space="preserve"><value>حضر {0} من {1}</value></data>
+  <data name="BearHunt.NobodyListed" xml:space="preserve"><value>لا أحد حاليًا.</value></data>
+  <data name="BearHunt.Attendance" xml:space="preserve"><value>الحضور</value></data>
+  <data name="BearHunt.AttendanceHelp" xml:space="preserve"><value>يُحسب الصيد عندما يكون اللاعب متوقعًا أو حاضرًا وسُجّل الحضور.</value></data>
+  <data name="BearHunt.Player" xml:space="preserve"><value>اللاعب</value></data>
+  <data name="BearHunt.Rate" xml:space="preserve"><value>الحضور</value></data>
+  <data name="BearHunt.JoinedOfCounted" xml:space="preserve"><value>حضر / محسوب</value></data>
+  <data name="BearHunt.Hunts" xml:space="preserve"><value>الصيدات الأخيرة</value></data>
+  <data name="BearHunt.When" xml:space="preserve"><value>الوقت</value></data>
+  <data name="BearHunt.TrapShort" xml:space="preserve"><value>الفخ</value></data>
+  <data name="BearHunt.TrapNumber" xml:space="preserve"><value>الفخ {0}</value></data>
+  <data name="BearHunt.Expected" xml:space="preserve"><value>متوقع</value></data>
+  <data name="BearHunt.Joined" xml:space="preserve"><value>حضر</value></data>
+  <data name="BearHunt.JoinedOfMarked" xml:space="preserve"><value>حضر / مسجّل</value></data>
+  <data name="BearHunt.TotalDamage" xml:space="preserve"><value>إجمالي الضرر</value></data>
+  <data name="BearHunt.Damage" xml:space="preserve"><value>الضرر</value></data>
+  <data name="BearHunt.Rank" xml:space="preserve"><value>الترتيب</value></data>
+  <data name="BearHunt.Row" xml:space="preserve"><value>الصف</value></data>
+  <data name="BearHunt.Yes" xml:space="preserve"><value>نعم</value></data>
+  <data name="BearHunt.No" xml:space="preserve"><value>لا</value></data>
+  <data name="BearHunt.NotExpected" xml:space="preserve"><value>غير متوقع</value></data>
+  <data name="BearHunt.HuntTitle" xml:space="preserve"><value>نتائج صيد الدب</value></data>
+  <data name="BearHunt.BackToReport" xml:space="preserve"><value>العودة إلى تقرير صيد الدب</value></data>
+  <data name="BearHunt.NoResults" xml:space="preserve"><value>لم تُدخل نتائج لهذا الصيد بعد.</value></data>
+  <data name="Admin.BearHunt.Title" xml:space="preserve"><value>صيد الدب</value></data>
+  <data name="Admin.BearHunt.Help" xml:space="preserve"><value>سجّل كل صيد، ثم أدخل نتائجه أو استوردها. يرى الأعضاء التقرير في الصفحة العامة.</value></data>
+  <data name="Admin.BearHunt.PublicPage" xml:space="preserve"><value>فتح الصفحة العامة</value></data>
+  <data name="Admin.BearHunt.Create" xml:space="preserve"><value>تسجيل صيد</value></data>
+  <data name="Admin.BearHunt.CreateSubmit" xml:space="preserve"><value>إنشاء الصيد</value></data>
+  <data name="Admin.BearHunt.Source" xml:space="preserve"><value>ابدأ قائمة اللاعبين من</value></data>
+  <data name="Admin.BearHunt.Source.empty" xml:space="preserve"><value>قائمة فارغة</value></data>
+  <data name="Admin.BearHunt.Source.previous" xml:space="preserve"><value>قائمة الصيد السابق وصفوفه (مع تصفير الحضور والضرر)</value></data>
+  <data name="Admin.BearHunt.Source.alliance" xml:space="preserve"><value>أعضاء التحالف الرئيسي المخزّنين</value></data>
+  <data name="Admin.BearHunt.Source.event" xml:space="preserve"><value>قائمة التسجيل لفعالية (اخترها أدناه)</value></data>
+  <data name="Admin.BearHunt.Event" xml:space="preserve"><value>الفعالية</value></data>
+  <data name="Admin.BearHunt.NoEvents" xml:space="preserve"><value>لا توجد فعاليات حديثة</value></data>
+  <data name="Admin.BearHunt.TimeUtc" xml:space="preserve"><value>وقت الصيد (UTC)</value></data>
+  <data name="Admin.BearHunt.TimeHelp" xml:space="preserve"><value>يُكتب بتوقيت UTC. إن تُرك فارغًا مع فعالية، يُستخدم وقت بدئها.</value></data>
+  <data name="Admin.BearHunt.Trap" xml:space="preserve"><value>رقم الفخ (اختياري)</value></data>
+  <data name="Admin.BearHunt.TrapHelp" xml:space="preserve"><value>للتحالفات التي تشغّل أكثر من فخ.</value></data>
+  <data name="Admin.BearHunt.Note" xml:space="preserve"><value>ملاحظة</value></data>
+  <data name="Admin.BearHunt.List" xml:space="preserve"><value>الصيدات</value></data>
+  <data name="Admin.BearHunt.Settings" xml:space="preserve"><value>الإعدادات</value></data>
+  <data name="Admin.BearHunt.Set.Intro" xml:space="preserve"><value>النص أعلى الصفحة العامة</value></data>
+  <data name="Admin.BearHunt.Set.IntroHelp" xml:space="preserve"><value>إن تُرك فارغًا يظهر السطر الافتراضي.</value></data>
+  <data name="Admin.BearHunt.Set.BearHuntRecentHunts" xml:space="preserve"><value>عدد الصيدات في التقرير</value></data>
+  <data name="Admin.BearHunt.Set.BearHuntRecentHunts.Help" xml:space="preserve"><value>تعتمد العروض على هذا العدد من أحدث الصيدات.</value></data>
+  <data name="Admin.BearHunt.Set.BearHuntTopCount" xml:space="preserve"><value>عدد أعلى المساهمين المعروضين</value></data>
+  <data name="Admin.BearHunt.Set.BearHuntTopCount.Help" xml:space="preserve"><value>عدد اللاعبين في قائمة الأعلى.</value></data>
+  <data name="Admin.BearHunt.Set.BearHuntMinHunts" xml:space="preserve"><value>عدد الصيدات قبل الحكم على لاعب</value></data>
+  <data name="Admin.BearHunt.Set.BearHuntMinHunts.Help" xml:space="preserve"><value>لا يظهر اللاعب في قائمة غير المنتظمين أو الترقية إلا بعد هذا العدد من الصيدات المحسوبة.</value></data>
+  <data name="Admin.BearHunt.Set.BearHuntFrontRows" xml:space="preserve"><value>صفوف الصف الأمامي</value></data>
+  <data name="Admin.BearHunt.Set.BearHuntFrontRows.Help" xml:space="preserve"><value>تُعد الصفوف من 1 إلى هذا الرقم صفًا أماميًا.</value></data>
+  <data name="Admin.BearHunt.Set.BearHuntUnreliableBelowPercent" xml:space="preserve"><value>غير منتظم تحت (%)</value></data>
+  <data name="Admin.BearHunt.Set.BearHuntUnreliableBelowPercent.Help" xml:space="preserve"><value>يُدرج لاعبو الصف الأمامي الذين يحضرون أقل من هذه النسبة.</value></data>
+  <data name="Admin.BearHunt.Set.BearHuntPromotionAttendancePercent" xml:space="preserve"><value>الترقية: الحضور على الأقل (%)</value></data>
+  <data name="Admin.BearHunt.Set.BearHuntPromotionAttendancePercent.Help" xml:space="preserve"><value>يحضر المرشحون هذه النسبة من الصيدات على الأقل.</value></data>
+  <data name="Admin.BearHunt.Set.BearHuntPromotionGrowthPercent" xml:space="preserve"><value>الترقية: نمو الضرر على الأقل (%)</value></data>
+  <data name="Admin.BearHunt.Set.BearHuntPromotionGrowthPercent.Help" xml:space="preserve"><value>يتفوق النصف الأخير من صيداتهم على النصف الأول بهذه النسبة في المتوسط.</value></data>
+  <data name="Admin.BearHunt.Set.BearHuntImportMaxRows" xml:space="preserve"><value>الاستيراد: أقصى عدد صفوف</value></data>
+  <data name="Admin.BearHunt.Set.BearHuntImportMaxRows.Help" xml:space="preserve"><value>تُرفض الملفات الأكبر.</value></data>
+  <data name="Admin.BearHunt.Set.BearHuntImportMaxKb" xml:space="preserve"><value>الاستيراد: أكبر حجم ملف (كيلوبايت)</value></data>
+  <data name="Admin.BearHunt.Set.BearHuntImportMaxKb.Help" xml:space="preserve"><value>ينطبق أيضًا على النص الملصق.</value></data>
+  <data name="Admin.BearHunt.Done.saved" xml:space="preserve"><value>حُفظت الإعدادات.</value></data>
+  <data name="Admin.BearHunt.Done.created" xml:space="preserve"><value>أُنشئ الصيد.</value></data>
+  <data name="Admin.BearHunt.Done.copied" xml:space="preserve"><value>أُنشئ الصيد من قائمة الصيد السابق.</value></data>
+  <data name="Admin.BearHunt.Done.imported" xml:space="preserve"><value>استُوردت النتائج.</value></data>
+  <data name="Admin.BearHunt.Done.updated" xml:space="preserve"><value>حُفظت النتائج.</value></data>
+  <data name="Admin.BearHunt.Done.added" xml:space="preserve"><value>أُضيف اللاعبون.</value></data>
+  <data name="Admin.BearHunt.Done.removed" xml:space="preserve"><value>أُزيل اللاعب من هذا الصيد.</value></data>
+  <data name="Admin.BearHunt.Done.deleted" xml:space="preserve"><value>حُذف الصيد.</value></data>
+  <data name="Admin.BearHunt.Done.details" xml:space="preserve"><value>حُفظت تفاصيل الصيد.</value></data>
+  <data name="Admin.BearHunt.Error.time" xml:space="preserve"><value>أدخل وقت الصيد.</value></data>
+  <data name="Admin.BearHunt.Error.trap" xml:space="preserve"><value>يجب أن يكون رقم الفخ بين 1 و99.</value></data>
+  <data name="Admin.BearHunt.Error.note" xml:space="preserve"><value>الملاحظة طويلة جدًا (500 حرف كحد أقصى).</value></data>
+  <data name="Admin.BearHunt.Error.event" xml:space="preserve"><value>اختر فعالية.</value></data>
+  <data name="Admin.BearHunt.Error.no-previous" xml:space="preserve"><value>لا يوجد صيد سابق للنسخ منه؛ أُنشئ الصيد فارغًا.</value></data>
+  <data name="Admin.BearHunt.Error.missing" xml:space="preserve"><value>لم يعد ذلك موجودًا.</value></data>
+  <data name="Admin.BearHunt.Error.add" xml:space="preserve"><value>أدخل اسمًا أو معرّف حاكم (أرقام). قد يكون اللاعب في القائمة بالفعل أو أُزيل بطلبه.</value></data>
+  <data name="Admin.BearHunt.Error.numbers" xml:space="preserve"><value>لم يُحفظ شيء. تحقق من الأرقام لـ</value></data>
+  <data name="Admin.BearHunt.HuntTitle" xml:space="preserve"><value>صيد الدب</value></data>
+  <data name="Admin.BearHunt.Back" xml:space="preserve"><value>العودة إلى كل الصيدات</value></data>
+  <data name="Admin.BearHunt.OpenPublic" xml:space="preserve"><value>فتح الصفحة العامة</value></data>
+  <data name="Admin.BearHunt.FromEvent" xml:space="preserve"><value>بدأ من الفعالية: {0}</value></data>
+  <data name="Admin.BearHunt.EditDetails" xml:space="preserve"><value>الوقت والفخ والملاحظة والحذف</value></data>
+  <data name="Admin.BearHunt.SaveDetails" xml:space="preserve"><value>حفظ التفاصيل</value></data>
+  <data name="Admin.BearHunt.Delete" xml:space="preserve"><value>حذف هذا الصيد</value></data>
+  <data name="Admin.BearHunt.DeleteHelp" xml:space="preserve"><value>يحذف الصيد وكل نتائجه.</value></data>
+  <data name="Admin.BearHunt.Results" xml:space="preserve"><value>اللاعبون ({0})</value></data>
+  <data name="Admin.BearHunt.ResultsHelp" xml:space="preserve"><value>يقبل الضرر 1.2B أو 350M أو 12K أو الرقم كاملًا. اترك الخانة فارغة إن لم تكن معروفة.</value></data>
+  <data name="Admin.BearHunt.Import" xml:space="preserve"><value>استيراد النتائج</value></data>
+  <data name="Admin.BearHunt.AddAlliance" xml:space="preserve"><value>إضافة أعضاء التحالف الرئيسي</value></data>
+  <data name="Admin.BearHunt.AddName" xml:space="preserve"><value>الاسم</value></data>
+  <data name="Admin.BearHunt.AddId" xml:space="preserve"><value>معرّف الحاكم</value></data>
+  <data name="Admin.BearHunt.Add" xml:space="preserve"><value>إضافة لاعب</value></data>
+  <data name="Admin.BearHunt.NoEntries" xml:space="preserve"><value>لا يوجد لاعبون في هذا الصيد بعد. أضفهم، أو أضف التحالف الرئيسي، أو استورد النتائج.</value></data>
+  <data name="Admin.BearHunt.SaveResults" xml:space="preserve"><value>حفظ النتائج</value></data>
+  <data name="Admin.BearHunt.BackToHunt" xml:space="preserve"><value>العودة إلى الصيد</value></data>
+  <data name="Admin.BearHunt.ImportHelp" xml:space="preserve"><value>ارفع ملف CSV أو Excel ‏(.xlsx)، أو الصق خلايا منسوخة من جدول. تختار الأعمدة وترى معاينة قبل حفظ أي شيء.</value></data>
+  <data name="Admin.BearHunt.ImportFile" xml:space="preserve"><value>ملف (.csv أو .tsv أو .txt أو .xlsx)</value></data>
+  <data name="Admin.BearHunt.ImportPaste" xml:space="preserve"><value>أو الصق الخلايا</value></data>
+  <data name="Admin.BearHunt.ImportPasteHelp" xml:space="preserve"><value>لاعب واحد في كل سطر؛ الأعمدة مفصولة بعلامات جدولة (كما تُنسخ من الجدول) أو فواصل أو فواصل منقوطة.</value></data>
+  <data name="Admin.BearHunt.ImportRead" xml:space="preserve"><value>القراءة والمعاينة</value></data>
+  <data name="Admin.BearHunt.Mapping" xml:space="preserve"><value>الأعمدة</value></data>
+  <data name="Admin.BearHunt.MappingHelp" xml:space="preserve"><value>اختر العمود الذي يحوي كل قيمة. يلزم اسم أو معرّف حاكم؛ والباقي اختياري.</value></data>
+  <data name="Admin.BearHunt.HeaderRow" xml:space="preserve"><value>الصف الأول يحوي العناوين</value></data>
+  <data name="Admin.BearHunt.Field.Name" xml:space="preserve"><value>الاسم</value></data>
+  <data name="Admin.BearHunt.Field.GovernorId" xml:space="preserve"><value>معرّف الحاكم</value></data>
+  <data name="Admin.BearHunt.Field.Damage" xml:space="preserve"><value>الضرر</value></data>
+  <data name="Admin.BearHunt.Field.Rank" xml:space="preserve"><value>الترتيب</value></data>
+  <data name="Admin.BearHunt.Field.Row" xml:space="preserve"><value>الصف</value></data>
+  <data name="Admin.BearHunt.Field.Joined" xml:space="preserve"><value>حضر</value></data>
+  <data name="Admin.BearHunt.NotImported" xml:space="preserve"><value>لا يُستورد</value></data>
+  <data name="Admin.BearHunt.UpdatePreview" xml:space="preserve"><value>تحديث المعاينة</value></data>
+  <data name="Admin.BearHunt.Preview" xml:space="preserve"><value>المعاينة</value></data>
+  <data name="Admin.BearHunt.PreviewCounts" xml:space="preserve"><value>سيُستورد {0} من الصفوف، ويُتخطى {1}.</value></data>
+  <data name="Admin.BearHunt.PreviewFirst" xml:space="preserve"><value>تُعرض أول {0} من الصفوف.</value></data>
+  <data name="Admin.BearHunt.Line" xml:space="preserve"><value>السطر</value></data>
+  <data name="Admin.BearHunt.Skipped" xml:space="preserve"><value>مُتخطى</value></data>
+  <data name="Admin.BearHunt.SaveImportHelp" xml:space="preserve"><value>تُطابق الصفوف اللاعبين الموجودين في الصيد بمعرّف الحاكم أو الاسم (بغض النظر عن حالة الأحرف)؛ ويُضاف الباقون. الصف الذي فيه ضرر يُعد حاضرًا ما لم يقل عمود الحضور غير ذلك.</value></data>
+  <data name="Admin.BearHunt.SaveImport" xml:space="preserve"><value>حفظ الاستيراد</value></data>
+  <data name="Admin.BearHunt.ImportError.Empty" xml:space="preserve"><value>لا شيء للاستيراد: اختر ملفًا أو الصق خلايا.</value></data>
+  <data name="Admin.BearHunt.ImportError.TooLarge" xml:space="preserve"><value>الملف أكبر من حد الاستيراد.</value></data>
+  <data name="Admin.BearHunt.ImportError.TooManyRows" xml:space="preserve"><value>يحوي الملف صفوفًا أكثر من حد الاستيراد.</value></data>
+  <data name="Admin.BearHunt.ImportError.NotSpreadsheet" xml:space="preserve"><value>تعذّرت قراءة الملف كجدول بيانات.</value></data>
+  <data name="Admin.BearHunt.ImportError.Xls" xml:space="preserve"><value>ملفات ‎.xls القديمة غير مدعومة. احفظه بصيغة ‎.xlsx أو CSV، أو الصق الخلايا.</value></data>
+  <data name="Admin.BearHunt.ImportError.NoPlayerColumn" xml:space="preserve"><value>اختر عمود الاسم أو معرّف الحاكم.</value></data>
 </root>

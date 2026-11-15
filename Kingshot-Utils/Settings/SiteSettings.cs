@@ -312,7 +312,7 @@ public sealed record SiteSettings
     public int BearHuntImportMaxKb { get; init; } = 1024;
 
     /// <summary>Owner text at the top of the public Bear Hunt page; null shows the built-in localized line.</summary>
-    public string? BearHuntIntro { get; init; } = null;
+    public string? BearHuntIntro { get; init; }
 }
 
 [JsonConverter(typeof(JsonStringEnumConverter<CrawlerScope>))] // stored by name, so reordering never changes a saved choice

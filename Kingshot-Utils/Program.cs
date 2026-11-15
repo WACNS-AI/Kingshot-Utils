@@ -224,6 +224,7 @@ builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Eve
 
 // Bear Hunt tracker: hunts and per-player results, entered or imported by the owner.
 builder.Services.AddSingleton<Kingshot_Utils.BearHunt.BearHuntStore>();
+builder.Services.AddSingleton<Kingshot_Utils.BearHunt.BearHuntService>();
 
 builder.Services.AddMightPulse(builder.Configuration);
 builder.Services.AddHttpClient("api-key-test").RedactLoggedHeaders(h => h.Equals("Authorization", StringComparison.OrdinalIgnoreCase));
