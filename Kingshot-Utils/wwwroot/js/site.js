@@ -350,6 +350,69 @@
 
     enhance(document);
 
+    // --- Top menu: links that do not fit go into "More" -----------------------------
+    // Shows every link, then, while the row overflows, hides links from the end (the current page's link last) and
+    // shows each hidden one in the "More" menu instead. Runs again whenever the header changes size.
+    function fitTopnav() {
+        var nav = document.querySelector("[data-topnav]");
+        var more = nav && nav.querySelector("[data-topnav-more]");
+        if (!nav || !more) {
+            return;
+        }
+        var links = Array.prototype.slice.call(nav.querySelectorAll(":scope > .topnav-link[data-nav]"));
+        var items = {};
+        Array.prototype.forEach.call(more.querySelectorAll("[data-nav-more]"), function (li) {
+            items[li.getAttribute("data-nav-more")] = li;
+        });
+
+        function setHidden(link, hide) {
+            link.hidden = hide;
+            var item = items[link.getAttribute("data-nav")];
+            if (item) {
+                item.hidden = !hide;
+            }
+        }
+
+        links.forEach(function (link) { setHidden(link, false); });
+        more.hidden = true;
+        if (getComputedStyle(nav).display === "none" || nav.scrollWidth <= nav.clientWidth) {
+            return;
+        }
+
+        more.hidden = false;
+        // Hide the current page's link only when everything else is already hidden.
+        var order = links.filter(function (l) { return !l.hasAttribute("aria-current"); }).reverse()
+            .concat(links.filter(function (l) { return l.hasAttribute("aria-current"); }));
+        for (var i = 0; i < order.length && nav.scrollWidth > nav.clientWidth; i++) {
+            setHidden(order[i], true);
+        }
+        var button = more.querySelector("button");
+        if (button) {
+            button.classList.toggle("is-active", !!more.querySelector("li:not([hidden]) [aria-current]"));
+        }
+    }
+
+    // Wired only on pages with the top menu (and so never in the script tests' stub page).
+    if (document.querySelector("[data-topnav]")) {
+        fitTopnav();
+        var shellBar = document.querySelector(".shell-bar");
+        if (window.ResizeObserver && shellBar) {
+            var lastWidth = -1;
+            new ResizeObserver(function (entries) {
+                var w = Math.round(entries[0].contentRect.width);
+                if (w !== lastWidth) {
+                    lastWidth = w;
+                    fitTopnav();
+                }
+            }).observe(shellBar);
+        } else if (window.addEventListener) {
+            window.addEventListener("resize", fitTopnav);
+        }
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(fitTopnav);
+        }
+    }
+
     // --- Refresh in place: form.data-status-form ---------------------------------
     // The form posts to /refresh, which answers 303 to the same page with ?refreshed=<flag>. Instead of navigating, the
     // POST runs in the background (fetch follows the redirect), and the page's <main> is replaced with the one from the
