@@ -91,7 +91,13 @@ public sealed class SignupsController(
             .ToList();
         return View(
             new SignupsIndexVm(
-                list.Select(e => new SignupListItem(e, all[e.TypeId], counts.GetValueOrDefault(e.Id), e.IsOpen(now))).ToList(),
+                list.Select(e => new SignupListItem(
+                        e,
+                        all[e.TypeId],
+                        counts.GetValueOrDefault(e.Id),
+                        e.IsOpen(now) && all[e.TypeId].Enabled
+                    ))
+                    .ToList(),
                 next,
                 string.IsNullOrWhiteSpace(s.EventSignupsIntro) ? null : s.EventSignupsIntro,
                 Notices.FirstOrDefault(n => n == done)
@@ -242,7 +248,7 @@ public sealed class SignupsController(
     )
     {
         var mine = await signups.FindByTokenAsync(ev.Id, token, ct);
-        var open = ev.IsOpen(Now);
+        var open = ev.IsOpen(Now) && type.Enabled;
         var siteKey = open && mine is null && (await settings.GetAsync(ct)).EventSignupRecaptcha ? await recaptcha.SiteKeyAsync(ct) : null;
         if (siteKey is not null)
             SecurityHeaders.AllowRecaptcha(HttpContext);

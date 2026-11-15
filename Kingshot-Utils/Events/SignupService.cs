@@ -257,7 +257,7 @@ public sealed class SignupService(
         CancellationToken ct = default
     )
     {
-        if (!ev.IsOpen(Now))
+        if (!type.Enabled || !ev.IsOpen(Now))
             return new SignupOutcome(SignupResult.Closed);
         var answers = Validate(type, input);
 

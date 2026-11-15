@@ -206,6 +206,18 @@ public class EventServiceTests
     }
 
     [Fact]
+    public async Task Switched_off_type_takes_no_signups()
+    {
+        using var env = new EventsEnv();
+        env.KnowPlayer(Gid);
+        var ev = await env.EventAsync();
+        var type = await env.TypeAsync();
+        await env.Types.SaveAsync(type with { Enabled = false });
+
+        Assert.Equal(SignupResult.Closed, (await env.Signups.SubmitAsync(ev, (await env.TypeAsync())!, Input(), null)).Result);
+    }
+
+    [Fact]
     public async Task Signup_is_kept_when_MightPulse_is_down()
     {
         using var env = new EventsEnv();
