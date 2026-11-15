@@ -392,11 +392,12 @@
         }
     }
 
-    fitTopnav();
-    if (window.ResizeObserver) {
+    // Wired only on pages with the top menu (and so never in the script tests' stub page).
+    if (document.querySelector("[data-topnav]")) {
+        fitTopnav();
         var shellBar = document.querySelector(".shell-bar");
-        var lastWidth = -1;
-        if (shellBar) {
+        if (window.ResizeObserver && shellBar) {
+            var lastWidth = -1;
             new ResizeObserver(function (entries) {
                 var w = Math.round(entries[0].contentRect.width);
                 if (w !== lastWidth) {
@@ -404,12 +405,12 @@
                     fitTopnav();
                 }
             }).observe(shellBar);
+        } else if (window.addEventListener) {
+            window.addEventListener("resize", fitTopnav);
         }
-    } else {
-        window.addEventListener("resize", fitTopnav);
-    }
-    if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(fitTopnav);
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(fitTopnav);
+        }
     }
 
     // --- Refresh in place: form.data-status-form ---------------------------------
