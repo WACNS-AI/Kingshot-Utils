@@ -1,0 +1,94 @@
+@using System.Globalization
+@using Kingshot_Utils.History
+@model AllianceHistoryVm
+@{
+    var inv = CultureInfo.InvariantCulture;
+    string D(DateOnly d) => d.ToString("yyyy-MM-dd", inv);
+}
+@functions {
+    private Microsoft.AspNetCore.Html.IHtmlContent Who(MemberRef m) =>
+        m.GovernorId is { } gid
+            ? new Microsoft.AspNetCore.Html.HtmlContentBuilder()
+                .AppendHtml($"<a href=\"/players/{gid.ToString(CultureInfo.InvariantCulture)}\">")
+                .AppendHtml(Html.GameName(m.Name ?? gid.ToString(CultureInfo.InvariantCulture)))
+                .AppendHtml("</a>")
+            : Html.GameName(m.Name ?? m.Uid.ToString(CultureInfo.InvariantCulture));
+}
+<section class="history" aria-labelledby="history-title" data-history="alliance">
+    <h2 id="history-title" class="section-head">@L["History.Title"]</h2>
+    <div class="panel">
+        @if (Model.RenamedFrom is { } old)
+        {
+            <p class="history-renamed" data-renamed-from="@old">@L["History.RenamedFrom"] <bdi dir="auto">[@old]</bdi></p>
+        }
+        <p class="meta">@L["History.Span", D(Model.From), D(Model.To)]</p>
+        <partial name="_HistoryChanges" model="(Model.Change7d, Model.Change30d)" />
+        <partial name="_Trend" model="Model.Power" />
+    </div>
+
+    <div class="rank-grid">
+        @foreach (var w in Model.Rankings)
+        {
+            var days = w.Days.ToString(inv);
+            <div class="panel rank-list" role="group" aria-label="@L["History.Gainers", days]">
+                <h3 class="rank-title">@L["History.Gainers", days]</h3>
+                <ol class="history-list" data-gainers="@days">
+                    @foreach (var c in w.Gainers)
+                    {
+                        <li>@Who(c.Member) <partial name="_Change" model="(long?)c.Change" /></li>
+                    }
+                    @if (w.Gainers.Count == 0) { <li class="meta">@L["History.NoneYet"]</li> }
+                </ol>
+            </div>
+            <div class="panel rank-list" role="group" aria-label="@L["History.Stallers", days]">
+                <h3 class="rank-title">@L["History.Stallers", days]</h3>
+                <ol class="history-list" data-stallers="@days">
+                    @foreach (var c in w.Stallers)
+                    {
+                        <li>@Who(c.Member) <partial name="_Change" model="(long?)c.Change" /></li>
+                    }
+                    @if (w.Stallers.Count == 0) { <li class="meta">@L["History.NoneYet"]</li> }
+                </ol>
+            </div>
+        }
+    </div>
+
+    <div class="panel">
+        <h3 class="history-sub">@L["History.RosterChanges"]</h3>
+        @if (Model.RosterChanges.Count == 0)
+        {
+            <p class="meta">@L["History.NoRosterChanges"]</p>
+        }
+        else
+        {
+            <ul class="history-list">
+                @foreach (var c in Model.RosterChanges)
+                {
+                    if (c.Joined)
+                    {
+                        <li data-joined><span dir="ltr" class="cell-mute">@D(c.Day)</span> @L["History.Joined"]: @Who(c.Member)</li>
+                    }
+                    else
+                    {
+                        <li data-left><span dir="ltr" class="cell-mute">@D(c.Day)</span> @L["History.Left"]: @Who(c.Member)</li>
+                    }
+                }
+            </ul>
+        }
+        <h3 class="history-sub">@L["History.PossiblyInactive", Model.InactiveDays.ToString(inv)]</h3>
+        <p class="meta">@L["History.InactiveHelp"]</p>
+        @if (Model.PossiblyInactive.Count == 0)
+        {
+            <p class="meta">@L["History.NoneYet"]</p>
+        }
+        else
+        {
+            <ul class="history-list" data-inactive>
+                @foreach (var m in Model.PossiblyInactive)
+                {
+                    <li>@Who(m)</li>
+                }
+            </ul>
+        }
+    </div>
+</section>

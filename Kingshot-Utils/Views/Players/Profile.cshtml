@@ -79,6 +79,10 @@
         </p>
     </div>
 </header>
+@if (long.TryParse(p.GovernorId, NumberStyles.None, CultureInfo.InvariantCulture, out var watchGid))
+{
+    @await Component.InvokeAsync("WatchButton", new { kind = Kingshot_Utils.History.WatchKind.Player, governorId = watchGid, uid = p.Uid })
+}
 <partial name="_DataStatus" model="data.DataStatus" />
 
 <dl class="stat-strip@(Model.LocationGate is FeatureGate.Hidden ? " stat-strip--4" : "")" aria-label="@L["Players.Stats"]">
@@ -232,3 +236,8 @@
     }
 
 </div>
+
+@if (long.TryParse(p.GovernorId, NumberStyles.None, CultureInfo.InvariantCulture, out var historyGid))
+{
+    @await Component.InvokeAsync("History", new { kind = "player", governorId = historyGid, uid = p.Uid })
+}

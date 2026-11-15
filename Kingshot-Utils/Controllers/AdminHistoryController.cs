@@ -15,6 +15,7 @@ public sealed class HistorySettingsForm
     public int? DepartedTrackDays { get; set; }
     public int? InactiveDays { get; set; }
     public int? HistoryBaselineToleranceDays { get; set; }
+    public int? QuietMembersDays { get; set; }
 
     public static HistorySettingsForm From(SiteSettings s) =>
         new()
@@ -25,6 +26,7 @@ public sealed class HistorySettingsForm
             DepartedTrackDays = s.DepartedTrackDays,
             InactiveDays = s.InactiveDays,
             HistoryBaselineToleranceDays = s.HistoryBaselineToleranceDays,
+            QuietMembersDays = s.QuietMembersDays,
         };
 
     /// <summary>Field name → (min, max) for every number on the form.</summary>
@@ -35,6 +37,7 @@ public sealed class HistorySettingsForm
         [nameof(DepartedTrackDays)] = (0, 90),
         [nameof(InactiveDays)] = (2, 60),
         [nameof(HistoryBaselineToleranceDays)] = (0, 14),
+        [nameof(QuietMembersDays)] = (2, 90),
     };
 
     public int? Value(string name) => (int?)typeof(HistorySettingsForm).GetProperty(name)!.GetValue(this);
@@ -78,6 +81,7 @@ public sealed class AdminHistoryController(HistoryStore history, ISiteSettingsSe
                 DepartedTrackDays = form.DepartedTrackDays!.Value,
                 InactiveDays = form.InactiveDays!.Value,
                 HistoryBaselineToleranceDays = form.HistoryBaselineToleranceDays!.Value,
+                QuietMembersDays = form.QuietMembersDays!.Value,
             },
             ct
         );

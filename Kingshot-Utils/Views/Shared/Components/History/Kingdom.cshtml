@@ -1,0 +1,14 @@
+@using System.Globalization
+@using Kingshot_Utils.History
+@model KingdomHistoryVm
+@{
+    string D(DateOnly d) => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+}
+<section class="history" aria-labelledby="history-title" data-history="kingdom">
+    <h2 id="history-title" class="section-head">@L["History.Title"]</h2>
+    <div class="panel">
+        <p class="meta">@L["History.Span", D(Model.From), D(Model.To)]</p>
+        <partial name="_HistoryChanges" model="(Model.Change7d, Model.Change30d)" />
+        <partial name="_Trend" model="Model.Power" />
+    </div>
+</section>

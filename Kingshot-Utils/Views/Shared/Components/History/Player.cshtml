@@ -1,0 +1,34 @@
+@using System.Globalization
+@using Kingshot_Utils.History
+@model PlayerHistoryVm
+@{
+    string D(DateOnly d) => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+}
+<section class="history" aria-labelledby="history-title" data-history="player">
+    <h2 id="history-title" class="section-head">@L["History.Title"]</h2>
+    <div class="panel">
+        <p class="meta">@L["History.Span", D(Model.From), D(Model.To)]</p>
+        <partial name="_HistoryChanges" model="(Model.Change7d, Model.Change30d)" />
+        <partial name="_Trend" model="Model.Power" />
+        @if (Model.AllianceMoves.Count > 0)
+        {
+            <h3 class="history-sub">@L["History.AllianceMoves"]</h3>
+            <ul class="history-list">
+                @foreach (var m in Model.AllianceMoves)
+                {
+                    <li data-move><span dir="ltr" class="cell-mute">@D(m.Day)</span> <bdi dir="auto">[@m.From]</bdi> → <bdi dir="auto">[@m.To]</bdi></li>
+                }
+            </ul>
+        }
+        @if (Model.NameChanges.Count > 0)
+        {
+            <h3 class="history-sub">@L["History.NameChanges"]</h3>
+            <ul class="history-list">
+                @foreach (var m in Model.NameChanges)
+                {
+                    <li data-rename><span dir="ltr" class="cell-mute">@D(m.Day)</span> @Html.GameName(m.From) → @Html.GameName(m.To)</li>
+                }
+            </ul>
+        }
+    </div>
+</section>

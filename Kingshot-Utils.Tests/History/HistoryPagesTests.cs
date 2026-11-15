@@ -1,0 +1,226 @@
+using System.Net;
+using System.Text.RegularExpressions;
+using Kingshot_Utils.Access;
+using Kingshot_Utils.Data;
+using Kingshot_Utils.History;
+using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.MightPulse.Dtos;
+using Kingshot_Utils.Tests.Infrastructure;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Kingshot_Utils.Tests.History;
+
+/// <summary>One site with a fake MightPulse client that serves the recorded player, alliance and kingdom.</summary>
+public sealed class HistorySite : IDisposable
+{
+    public FakeMightPulseClient Fake { get; } = new();
+    public SiteFactory Site { get; }
+
+    public HistorySite()
+    {
+        Fake.Player.Returns(TestFixtures.Load<PlayerDto>("player_full.json"));
+        Fake.Alliance.Returns(TestFixtures.Load<AllianceDto>("alliance_full.json"));
+        Fake.Kingdom.Returns(TestFixtures.Load<KingdomDetailDto>("kingdom_boards.json"));
+        Site = new SiteFactory().ConfigureTestServices(s => s.AddSingleton<IMightPulseClient>(Fake));
+    }
+
+    public IMySqlDb Db => Site.Services.GetRequiredService<IMySqlDb>();
+
+    public T Get<T>()
+        where T : notnull => Site.Services.GetRequiredService<T>();
+
+    public async Task ResetAsync()
+    {
+        foreach (var t in SnapshotRecorderTests.Tables.Append("watchlist"))
+            await Db.ExecuteAsync($"DELETE FROM {t}");
+        await Get<FeatureAccessStore>().SaveAsync(HistoryFeatures.View, Audiences.Everyone);
+    }
+
+    public async Task<(HttpStatusCode Status, string Html)> GetAsync(string url, string? culture = null)
+    {
+        using var client = Site.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        using var req = new HttpRequestMessage(HttpMethod.Get, url);
+        if (culture is not null)
+            req.Headers.Add("Cookie", $".AspNetCore.Culture=c%3D{culture}%7Cuic%3D{culture}");
+        var res = await client.SendAsync(req);
+        return (res.StatusCode, await res.Content.ReadAsStringAsync());
+    }
+
+    public static DateOnly Today => DateOnly.FromDateTime(DateTime.UtcNow);
+
+    public void Dispose() => Site.Dispose();
+}
+
+public class HistoryPagesTests(HistorySite env) : IClassFixture<HistorySite>, IAsyncLifetime
+{
+    private const long Uid = 45100435; // player_full.json
+    private const long Aid = 125000066; // alliance_full.json
+    private static DateOnly T => HistorySite.Today;
+
+    public Task InitializeAsync() => env.ResetAsync();
+
+    public Task DisposeAsync() => Task.CompletedTask;
+
+    private static string Section(string html, string kind)
+    {
+        var m = Regex.Match(html, $"<section[^>]*data-history=\"{kind}\".*?</section>", RegexOptions.Singleline);
+        Assert.True(m.Success, $"no {kind} history section");
+        return m.Value;
+    }
+
+    private async Task SeedPlayerDays(int days, long start, long step, string tag = "ULU", string name = "ManOfSteel")
+    {
+        for (var i = days; i >= 0; i--)
+            await HistoryStoreTests.SeedPlayer(
+                env.Db,
+                Uid,
+                T.AddDays(-i),
+                start + (days - i) * step,
+                aid: 125000018,
+                tag: tag,
+                gid: 183828662,
+                name: name
+            );
+    }
+
+    [Fact]
+    public async Task Player_page_shows_trend_and_changes()
+    {
+        await SeedPlayerDays(8, 1_000_000_000, 1_000_000);
+
+        var (status, html) = await env.GetAsync("/players/183828662");
+
+        Assert.Equal(HttpStatusCode.OK, status);
+        var section = Section(html, "player");
+        Assert.Contains("<svg", section);
+        Assert.Contains("dir=\"ltr\"", section);
+        Assert.Contains("role=\"img\"", section);
+        Assert.Matches("data-change=\"7\"[^>]*>\\s*<span[^>]*>\\+<data class=\"num\"[^>]*value=\"7000000\"[^>]*>7M</data>", section);
+        Assert.Contains("data-change=\"30\"", section);
+    }
+
+    [Fact]
+    public async Task Player_page_lists_alliance_moves_and_name_changes()
+    {
+        await HistoryStoreTests.SeedPlayer(env.Db, Uid, T.AddDays(-5), 1, aid: 1, tag: "OLD", gid: 183828662, name: "Clark");
+        await HistoryStoreTests.SeedPlayer(env.Db, Uid, T.AddDays(-1), 2, aid: 125000018, tag: "ULU", gid: 183828662, name: "ManOfSteel");
+
+        var section = Section((await env.GetAsync("/players/183828662")).Html, "player");
+
+        Assert.Contains("data-move", section);
+        Assert.Contains("OLD", section);
+        Assert.Contains("data-rename", section);
+        Assert.Contains("Clark", section);
+    }
+
+    [Fact]
+    public async Task Player_page_without_history_shows_no_section()
+    {
+        await HistoryStoreTests.SeedPlayer(env.Db, Uid, T, 1, gid: 183828662);
+
+        var (status, html) = await env.GetAsync("/players/183828662");
+
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.DoesNotContain("data-history=", html);
+    }
+
+    [Fact]
+    public async Task Alliance_page_lists_joined_left_gainers_and_inactive()
+    {
+        // Members 34161186 (KungfuQwerty, in the fixture roster) and two made-up uids.
+        const long stays = 34161186,
+            left = 1,
+            joined = 2,
+            flat = 3;
+        await HistoryStoreTests.SeedRoster(env.Db, Aid, T.AddDays(-10), true, stays, left, flat);
+        await HistoryStoreTests.SeedRoster(env.Db, Aid, T, true, stays, joined, flat);
+        for (var i = 31; i >= 0; i--)
+        {
+            var day = T.AddDays(-i);
+            await HistoryStoreTests.SeedAlliance(env.Db, Aid, day, "NAM", 30_000_000_000 + (31 - i) * 1_000_000);
+            await HistoryStoreTests.SeedPlayer(
+                env.Db,
+                stays,
+                day,
+                900_000_000 + (31 - i) * 2_000_000,
+                aid: Aid,
+                tag: "NAM",
+                gid: 134423818,
+                name: "KungfuQwerty"
+            );
+            await HistoryStoreTests.SeedPlayer(env.Db, flat, day, 500_000_000, aid: Aid, tag: "NAM", gid: 33, name: "Sleepy");
+        }
+
+        await HistoryStoreTests.SeedPlayer(env.Db, left, T.AddDays(-10), 5, aid: Aid, tag: "NAM", gid: 11, name: "Gone");
+        await HistoryStoreTests.SeedPlayer(env.Db, joined, T, 7, aid: Aid, tag: "NAM", gid: 22, name: "Newbie"); // no baseline
+
+        var (status, html) = await env.GetAsync("/alliances/1241/NAM");
+
+        Assert.Equal(HttpStatusCode.OK, status);
+        var section = Section(html, "alliance");
+        Assert.Matches("data-joined[^>]*>.*Newbie", section);
+        Assert.Matches("data-left[^>]*>.*Gone", section);
+        foreach (var window in new[] { "7", "30" })
+        {
+            var gainers = Regex.Match(section, $"data-gainers=\"{window}\".*?</ol>", RegexOptions.Singleline).Value;
+            Assert.Contains("KungfuQwerty", gainers);
+            Assert.DoesNotContain("Newbie", gainers);
+            var stallers = Regex.Match(section, $"data-stallers=\"{window}\".*?</ol>", RegexOptions.Singleline).Value;
+            Assert.Contains("Sleepy", stallers);
+            Assert.DoesNotContain("Newbie", stallers);
+        }
+
+        Assert.Matches("data-inactive[^>]*>.*Sleepy", Regex.Replace(section, "\\s+", " "));
+    }
+
+    [Fact]
+    public async Task Alliance_page_says_renamed_from_old_tag()
+    {
+        await HistoryStoreTests.SeedAlliance(env.Db, Aid, T.AddDays(-5), "OLDT", 1);
+        await HistoryStoreTests.SeedAlliance(env.Db, Aid, T.AddDays(-1), "NAM", 2);
+
+        var section = Section((await env.GetAsync("/alliances/1241/NAM")).Html, "alliance");
+
+        Assert.Contains("data-renamed-from=\"OLDT\"", section);
+    }
+
+    [Fact]
+    public async Task Kingdom_page_shows_trend()
+    {
+        for (var i = 8; i >= 0; i--)
+            await env.Db.ExecuteAsync(
+                "INSERT INTO kingdom_snapshots (kid, day, power, player_count, data_utc) VALUES (1241, @d, @p, 2000, @d)",
+                new { d = T.AddDays(-i).ToDateTime(TimeOnly.MinValue), p = 100_000_000_000L + (8 - i) * 1_000_000_000L }
+            );
+
+        var section = Section((await env.GetAsync("/kingdoms/1241")).Html, "kingdom");
+
+        Assert.Contains("<svg", section);
+        Assert.Contains("value=\"7000000000\"", section);
+    }
+
+    [Fact]
+    public async Task History_feature_can_be_switched_off()
+    {
+        await SeedPlayerDays(8, 1_000_000_000, 1_000_000);
+        await env.Get<FeatureAccessStore>().SaveAsync(HistoryFeatures.View, Audiences.Off);
+
+        var (status, html) = await env.GetAsync("/players/183828662");
+
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.DoesNotContain("data-history=", html);
+    }
+
+    [Fact]
+    public async Task History_sections_render_in_arabic()
+    {
+        await SeedPlayerDays(8, 1_000_000_000, 1_000_000);
+
+        var section = Section((await env.GetAsync("/players/183828662", "ar")).Html, "player");
+
+        Assert.Contains("السجل", section);
+        Assert.DoesNotContain("Power over", section);
+        Assert.DoesNotContain("7 days", section);
+    }
+}

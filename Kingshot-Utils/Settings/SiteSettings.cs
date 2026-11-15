@@ -275,6 +275,12 @@ public sealed record SiteSettings
 
     /// <summary>How many days older than the window a change's baseline may be before the change shows as not available.</summary>
     public int HistoryBaselineToleranceDays { get; init; } = 3;
+
+    /// <summary>
+    /// The quiet-members review list needs this many days of snapshots per member, and calls a member quiet when nothing
+    /// they show (power, kills, town centre) changed over that many days.
+    /// </summary>
+    public int QuietMembersDays { get; init; } = 7;
 }
 
 [JsonConverter(typeof(JsonStringEnumConverter<CrawlerScope>))] // stored by name, so reordering never changes a saved choice

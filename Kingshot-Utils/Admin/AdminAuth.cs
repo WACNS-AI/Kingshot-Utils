@@ -19,6 +19,12 @@ public static class AdminAuth
     /// </summary>
     public const string EventManagerPolicy = "EventManager";
 
+    /// <summary>
+    /// Authorization policy for managing the watchlist. The owner only for now; the one place an Officer role is added
+    /// later (pipeline rule 2).
+    /// </summary>
+    public const string HistoryManagerPolicy = "HistoryManager";
+
     /// <summary>Name of the break-glass cookie (read by the pipeline to decide whether to authenticate it).</summary>
     public const string CookieName = ".KingshotUtils.Admin";
 
@@ -26,6 +32,9 @@ public static class AdminAuth
     public const string ClaimPath = "/admin/claim";
 
     public static AuthorizationPolicy BuildEventManagerPolicy() =>
+        new AuthorizationPolicyBuilder(AuthSchemes.User, Scheme).RequireAuthenticatedUser().RequireRole(Roles.Owner).Build();
+
+    public static AuthorizationPolicy BuildHistoryManagerPolicy() =>
         new AuthorizationPolicyBuilder(AuthSchemes.User, Scheme).RequireAuthenticatedUser().RequireRole(Roles.Owner).Build();
 
     public static AuthorizationPolicy BuildOwnerPolicy() =>

@@ -288,4 +288,76 @@ public sealed class HistoryStore(IMySqlDb db)
         );
         return rows.ToDictionary(r => r.Uid, r => r.GovernorId);
     }
+
+    private sealed class LatestRow
+    {
+        public long Uid { get; set; }
+        public long? GovernorId { get; set; }
+        public string? Name { get; set; }
+        public long? Power { get; set; }
+        public long? AllianceAid { get; set; }
+        public DateTime Day { get; set; }
+    }
+
+    /// <summary>The latest snapshot of each of these players.</summary>
+    public async Task<IReadOnlyDictionary<long, (long? GovernorId, string? Name, long? Power, long? AllianceAid, DateOnly Day)>> LatestAsync(
+        IReadOnlyCollection<long> uids,
+        CancellationToken ct
+    )
+    {
+        if (uids.Count == 0)
+            return new Dictionary<long, (long?, string?, long?, long?, DateOnly)>();
+        var rows = await db.QueryAsync<LatestRow>(
+            "SELECT s.uid AS Uid, s.governor_id AS GovernorId, s.nick_name AS Name, s.power AS Power, s.alliance_aid AS AllianceAid, s.day AS Day "
+                + "FROM player_snapshots s JOIN (SELECT uid, MAX(day) AS day FROM player_snapshots WHERE uid IN @uids GROUP BY uid) m "
+                + "ON m.uid = s.uid AND m.day = s.day",
+            new { uids },
+            readOnly: true,
+            ct: ct
+        );
+        return rows.ToDictionary(r => r.Uid, r => (r.GovernorId, r.Name, r.Power, r.AllianceAid, Day(r.Day)));
+    }
+
+    /// <summary>Everyone whose latest snapshot day in this alliance is its latest day (for alliances without a complete roster).</summary>
+    public Task<IReadOnlyList<long>> MembersOnLatestDayAsync(long aid, CancellationToken ct) =>
+        db.QueryAsync<long>(
+            "SELECT uid FROM player_snapshots WHERE alliance_aid = @aid AND day = (SELECT MAX(day) FROM player_snapshots WHERE alliance_aid = @aid)",
+            new { aid },
+            readOnly: true,
+            ct: ct
+        );
+
+    /// <summary>The kills and town-centre series of these players since <paramref name="from"/>.</summary>
+    public async Task<IReadOnlyDictionary<long, (IReadOnlyList<Point> Kills, IReadOnlyList<Point> TcLevel)>> SignalsOfAsync(
+        IReadOnlyCollection<long> uids,
+        DateOnly from,
+        CancellationToken ct
+    )
+    {
+        if (uids.Count == 0)
+            return new Dictionary<long, (IReadOnlyList<Point>, IReadOnlyList<Point>)>();
+        var rows = await db.QueryAsync<SignalRow>(
+            "SELECT uid AS Uid, day AS Day, kills AS Kills, tc_level AS TcLevel FROM player_snapshots WHERE uid IN @uids AND day >= @from ORDER BY uid, day",
+            new { uids, from = At(from) },
+            readOnly: true,
+            ct: ct
+        );
+        return rows.GroupBy(r => r.Uid)
+            .ToDictionary(
+                g => g.Key,
+                g =>
+                    (
+                        (IReadOnlyList<Point>)g.Select(r => new Point(Day(r.Day), r.Kills)).ToList(),
+                        (IReadOnlyList<Point>)g.Select(r => new Point(Day(r.Day), (long?)r.TcLevel)).ToList()
+                    )
+            );
+    }
+
+    private sealed class SignalRow
+    {
+        public long Uid { get; set; }
+        public DateTime Day { get; set; }
+        public long? Kills { get; set; }
+        public int? TcLevel { get; set; }
+    }
 }

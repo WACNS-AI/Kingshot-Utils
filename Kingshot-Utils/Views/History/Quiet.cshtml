@@ -1,0 +1,110 @@
+@using System.Globalization
+@using Kingshot_Utils.History
+@model QuietMembersVm
+@{
+    ViewData["Title"] = L["Quiet.Title"].Value;
+    var inv = CultureInfo.InvariantCulture;
+    string D(DateOnly? d) => d is { } v ? v.ToString("yyyy-MM-dd", inv) : "—";
+    var days = Model.Days.ToString(inv);
+    var groups = new (QuietStatus Status, string Id, string TitleKey, string HelpKey)[]
+    {
+        (QuietStatus.Quiet, "quiet", "Quiet.Group.Quiet", "Quiet.Group.QuietHelp"),
+        (QuietStatus.RecentSignals, "signals", "Quiet.Group.Signals", "Quiet.Group.SignalsHelp"),
+        (QuietStatus.NotEnoughData, "nodata", "Quiet.Group.NoData", "Quiet.Group.NoDataHelp"),
+    };
+}
+
+<h1 class="page-title">@L["Quiet.Title"]</h1>
+<p class="lede">@L["Quiet.Lede", days]</p>
+<div class="notice notice--info" role="note">
+    <span class="notice-swatch" aria-hidden="true"></span>
+    <p class="notice-text">@L["Quiet.SignalsNotLogins"]</p>
+</div>
+
+@if (Model.Options.Count == 0)
+{
+    <p class="meta" data-quiet-none>@L["Quiet.NoAlliance"]</p>
+    return;
+}
+
+@if (Model.Options.Count > 1)
+{
+    <form method="get" action="/history/quiet" class="admin-form">
+        <label class="form-label" for="quiet-a">@L["Quiet.Alliance"]</label>
+        <div class="admin-data-search-row">
+            <select class="form-select" id="quiet-a" name="a">
+                @foreach (var o in Model.Options)
+                {
+                    <option value="@HistoryService.Key(o)" selected="@(o == Model.Selected)">[@o.Tag] #@o.Kid.ToString(inv)</option>
+                }
+            </select>
+            <button type="submit" class="btn btn-outline-primary">@L["Quiet.Show"]</button>
+        </div>
+    </form>
+}
+
+@if (Model.Selected is { } sel)
+{
+    <h2 class="section-head"><a href="/alliances/@sel.Kid.ToString(inv)/@Uri.EscapeDataString(sel.Tag)"><bdi dir="auto">[@sel.Tag]</bdi></a></h2>
+}
+@if (Model.Members.Count == 0)
+{
+    <p class="meta" data-quiet-empty>@L["Quiet.NoMembers"]</p>
+}
+else if (!Model.HasRoster)
+{
+    <p class="meta">@L["Quiet.NoRoster"]</p>
+}
+
+@foreach (var g in groups)
+{
+    var members = Model.Members.Where(m => m.Result.Status == g.Status).ToList();
+    <section class="panel" aria-labelledby="quiet-@g.Id" data-quiet-group="@g.Id">
+        <h3 id="quiet-@g.Id" class="panel-title">@L[g.TitleKey] <span class="cell-mute">(@members.Count.ToString(inv))</span></h3>
+        <p class="meta">@L[g.HelpKey, days]</p>
+        @if (members.Count > 0)
+        {
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">@L["Quiet.Member"]</th>
+                            <th scope="col" class="cell-num">@L["Watchlist.Power"]</th>
+                            <th scope="col">@L["Quiet.LastSignal"]</th>
+                            <th scope="col">@L["Quiet.Reliability"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var m in members)
+                    {
+                        <tr>
+                            <td>
+                                @if (m.Member.GovernorId is { } gid)
+                                {
+                                    <a href="/players/@gid.ToString(inv)">@Html.GameName(m.Member.Name ?? gid.ToString(inv))</a>
+                                }
+                                else
+                                {
+                                    @Html.GameName(m.Member.Name ?? m.Member.Uid.ToString(inv))
+                                }
+                            </td>
+                            <td class="cell-num">@Html.CompactNumber(m.Power, nullMark: true)</td>
+                            <td dir="ltr">@D(m.Result.LastSignalDay)</td>
+                            <td>
+                                @if (m.Reliability is { } r)
+                                {
+                                    @L["Admin.Events.ReliabilityValue", r.Joined.ToString(inv), r.Marked.ToString(inv)]
+                                }
+                                else
+                                {
+                                    @Html.NotAvailable(mark: true)
+                                }
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+}

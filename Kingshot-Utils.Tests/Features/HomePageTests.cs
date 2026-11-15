@@ -123,6 +123,34 @@ public class HomePageTests
     }
 
     [Fact]
+    public async Task Home_power_gain_comes_from_history()
+    {
+        using var f = FactoryWith(ConfiguredFake());
+        await Configure(f);
+        var db = f.Services.GetRequiredService<Kingshot_Utils.Data.IMySqlDb>();
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        for (var i = 8; i >= 0; i--)
+            await Kingshot_Utils.Tests.History.HistoryStoreTests.SeedAlliance(db, 125000066, today.AddDays(-i), "NAM", 30_000_000_000 + (8 - i) * 100_000_000L);
+
+        var (_, html) = await GetAsync(f, "/");
+
+        Assert.Matches(@"data-stat=""power-gain""[\s\S]*?<data class=""num""[^>]*value=""700000000""", html);
+    }
+
+    [Fact]
+    public async Task Home_power_gain_is_not_available_without_baseline()
+    {
+        using var f = FactoryWith(ConfiguredFake());
+        await Configure(f);
+        var db = f.Services.GetRequiredService<Kingshot_Utils.Data.IMySqlDb>();
+        await Kingshot_Utils.Tests.History.HistoryStoreTests.SeedAlliance(db, 125000066, DateOnly.FromDateTime(DateTime.UtcNow), "NAM", 1);
+
+        var (_, html) = await GetAsync(f, "/");
+
+        Assert.Matches(@"data-stat=""power-gain""[\s\S]*?<span class=""na"">Not available</span>", html);
+    }
+
+    [Fact]
     public async Task One_failing_section_does_not_break_page()
     {
         var fake = ConfiguredFake();

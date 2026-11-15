@@ -9,6 +9,17 @@ public sealed record RosterChange(long Uid, bool Joined);
 /// <summary>A name or tag that changed on <see cref="Day"/>.</summary>
 public sealed record NameChange(DateOnly Day, string From, string To);
 
+/// <summary>How a member looks on the quiet-members review list. These are signals from snapshots, not login times.</summary>
+public enum QuietStatus
+{
+    RecentSignals,
+    Quiet,
+    NotEnoughData,
+}
+
+/// <param name="LastSignalDay">The last day any signal changed, or null when none changed in the stored history.</param>
+public sealed record QuietResult(QuietStatus Status, DateOnly? LastSignalDay);
+
 /// <summary>
 /// Pure calculations over snapshot series. A missing baseline or value is "not available" (null), never 0.
 /// </summary>
@@ -78,5 +89,39 @@ public static class HistoryMath
         }
 
         return changes;
+    }
+
+    /// <summary>
+    /// Classifies a member from several signal series (power, kills, town centre level): not enough data unless the first
+    /// series has a value on or before <c>today - days</c> (within <paramref name="toleranceDays"/>) and one on or after
+    /// <c>today - 1</c>; otherwise recent signals when any series changed after that baseline day, else quiet.
+    /// </summary>
+    public static QuietResult Quietness(IReadOnlyList<IReadOnlyList<Point>> signals, DateOnly today, int days, int toleranceDays = 3)
+    {
+        var last = signals.Select(LastChange).Where(d => d is not null).Max();
+        if (signals.Count == 0)
+            return new QuietResult(QuietStatus.NotEnoughData, last);
+        var main = signals[0];
+        var baseline = Baseline(main, today, days, toleranceDays);
+        var recent = main.Where(p => p.Value is not null && p.Day <= today).Select(p => (DateOnly?)p.Day).Max();
+        if (baseline is null || recent is null || recent < today.AddDays(-1))
+            return new QuietResult(QuietStatus.NotEnoughData, last);
+        var moved = last is { } l && l > baseline.Day;
+        return new QuietResult(moved ? QuietStatus.RecentSignals : QuietStatus.Quiet, last);
+    }
+
+    /// <summary>The last day a non-null value differs from the previous non-null value.</summary>
+    private static DateOnly? LastChange(IReadOnlyList<Point> series)
+    {
+        DateOnly? changed = null;
+        long? previous = null;
+        foreach (var p in series.Where(p => p.Value is not null).OrderBy(p => p.Day))
+        {
+            if (previous is not null && p.Value != previous)
+                changed = p.Day;
+            previous = p.Value;
+        }
+
+        return changed;
     }
 }

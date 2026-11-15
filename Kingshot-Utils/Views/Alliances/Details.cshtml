@@ -74,6 +74,7 @@
         </p>
     </div>
 </header>
+@await Component.InvokeAsync("WatchButton", new { kind = Kingshot_Utils.History.WatchKind.Alliance, kid = a.Kid, tag = a.Tag, aid = a.Aid })
 <partial name="_DataStatus" model="data.DataStatus" />
 
 <dl class="stat-strip stat-strip--3" aria-label="@L["Alliances.Stats"]">
@@ -182,3 +183,5 @@ else
         </table>
     </div>
 }
+
+@await Component.InvokeAsync("History", new { kind = "alliance", kid = a.Kid, tag = a.Tag, aid = a.Aid })

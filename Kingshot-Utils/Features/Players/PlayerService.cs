@@ -43,6 +43,7 @@ public sealed class PlayerService(IMightPulseClient client, IOptions<MightPulseO
         return new PlayerProfileVm
         {
             GovernorId = (p.GovernorId ?? dto.GovernorId)?.ToString(CultureInfo.InvariantCulture) ?? requestedId,
+            Uid = dto.Uid ?? p.Uid,
             NickName = p.NickName,
             Kid = p.Kid,
             AvatarUrl = ApiAssetUrl.Resolve(p.AvatarUrl, _assetOrigin),
