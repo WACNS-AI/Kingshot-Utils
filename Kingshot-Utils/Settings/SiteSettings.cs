@@ -28,7 +28,7 @@ public sealed record SiteSettings
     /// <summary>How often the scheduled job refreshes the home kingdom, alliance, KvK and events.</summary>
     public int HomeDataRefreshMinutes { get; init; } = 60;
 
-    /// <summary>How many days refresh_log rows are kept.</summary>
+    /// <summary>How many days refresh_log rows are kept. 0 keeps them forever.</summary>
     public int RefreshLogRetentionDays { get; init; } = 30;
 
     // ---------------------------------------------------------------- crawler (Admin → Crawler) --

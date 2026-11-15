@@ -121,7 +121,7 @@
                 <p class="meta" id="datarefresh-help">@L["Admin.Settings.DataRefreshHelp"]</p>
                 <label class="form-label" for="RefreshLogRetentionDays">@L["Admin.Settings.Retention"]</label>
                 <input class="form-control num" id="RefreshLogRetentionDays" name="RefreshLogRetentionDays" type="number" inputmode="numeric"
-                       min="1" max="365" step="1" required aria-describedby="retention-help" value="@form.RefreshLogRetentionDays" />
+                       min="0" max="3650" step="1" required aria-describedby="retention-help" value="@form.RefreshLogRetentionDays" />
                 <p class="meta" id="retention-help">@L["Admin.Settings.RetentionHelp"]</p>
             </fieldset>
 

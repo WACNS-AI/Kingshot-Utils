@@ -690,7 +690,7 @@
   <data name="Admin.Error.AutoRefreshRange" xml:space="preserve"><value>Auto-refresh age must be a whole number of hours from 0 to 720.</value></data>
   <data name="Admin.Error.ScoresRefreshRange" xml:space="preserve"><value>The scores refresh interval must be a whole number of minutes from 1 to 1,440.</value></data>
   <data name="Admin.Error.DataRefreshRange" xml:space="preserve"><value>The home data refresh interval must be a whole number of minutes from 5 to 1,440.</value></data>
-  <data name="Admin.Error.RetentionRange" xml:space="preserve"><value>Log retention must be a whole number of days from 1 to 365.</value></data>
+  <data name="Admin.Error.RetentionRange" xml:space="preserve"><value>Log retention must be a whole number of days from 0 to 3650.</value></data>
   <data name="Admin.Settings.RefreshTitle" xml:space="preserve"><value>Refreshing data</value></data>
   <data name="Admin.Settings.AutoRefresh" xml:space="preserve"><value>Auto-refresh age (hours)</value></data>
   <data name="Admin.Settings.AutoRefreshHelp" xml:space="preserve"><value>A stored copy older than this is refreshed in the background when someone views it. 0 turns it off.</value></data>
@@ -699,7 +699,7 @@
   <data name="Admin.Settings.DataRefresh" xml:space="preserve"><value>Home data interval (minutes)</value></data>
   <data name="Admin.Settings.DataRefreshHelp" xml:space="preserve"><value>How often the home kingdom, alliance, KvK and events are refreshed on a schedule.</value></data>
   <data name="Admin.Settings.Retention" xml:space="preserve"><value>Refresh log retention (days)</value></data>
-  <data name="Admin.Settings.RetentionHelp" xml:space="preserve"><value>Refresh log entries older than this are deleted once a day.</value></data>
+  <data name="Admin.Settings.RetentionHelp" xml:space="preserve"><value>Refresh log entries older than this are deleted once a day. 0 keeps them forever.</value></data>
   <data name="Admin.Tab.Data" xml:space="preserve"><value>Stored data</value></data>
   <data name="Admin.Data.Title" xml:space="preserve"><value>Stored data</value></data>
   <data name="Admin.Data.Heading" xml:space="preserve"><value>Stored data</value></data>
