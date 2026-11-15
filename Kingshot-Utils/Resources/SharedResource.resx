@@ -1948,4 +1948,5 @@
   <data name="Search.Suggest.Hint" xml:space="preserve"><value>Type at least {0} letters of a name, or a governor ID.</value></data>
   <data name="Admin.Crawler.Set.SuggestResults" xml:space="preserve"><value>Suggestions shown while typing</value></data>
   <data name="Admin.Crawler.Error.SuggestResults" xml:space="preserve"><value>Suggestions while typing must be 1 to 20.</value></data>
+  <data name="Kvk.NoMatchup" xml:space="preserve"><value>Kingdom {0} has no KvK matchup on record this season. It may not be in a KvK yet, or the kingdom number may be wrong.</value></data>
 </root>

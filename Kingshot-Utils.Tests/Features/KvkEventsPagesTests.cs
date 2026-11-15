@@ -333,7 +333,10 @@ public class KvkEventsPagesTests
         fake.Events.Returns(MightPulseStatus.NotFound);
         using var f = FactoryWith(fake);
 
-        Assert.Equal(HttpStatusCode.NotFound, (await GetAsync(f, "/kvk/5")).Status);
+        var kvkPage = await GetAsync(f, "/kvk/5");
+        Assert.Equal(HttpStatusCode.NotFound, kvkPage.Status);
+        Assert.Contains("data-kvk-none", kvkPage.Html);
+        Assert.DoesNotContain("Check the ID", kvkPage.Html);
         Assert.Equal(HttpStatusCode.NotFound, (await GetAsync(f, "/events/5")).Status);
     }
 
