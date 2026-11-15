@@ -37,7 +37,18 @@
 
 @if (k is null)
 {
-    <partial name="_ApiProblem" model="data.Status" />
+    @if (data.Status == MightPulseStatus.NotFound && Model.Kid is { } noKid)
+    {
+        @* MightPulse says not found both for a kingdom with no KvK this season and for a wrong number. *@
+        <div class="notice notice--info" role="status" data-kvk-none>
+            <span class="notice-swatch" aria-hidden="true"></span>
+            <p class="notice-text">@L["Kvk.NoMatchup", noKid.ToString(CultureInfo.InvariantCulture)]</p>
+        </div>
+    }
+    else
+    {
+        <partial name="_ApiProblem" model="data.Status" />
+    }
     <p class="meta">
         <a href="/kvk">@L["Kvk.TryAnother"]</a>
         <span aria-hidden="true">·</span>

@@ -1948,4 +1948,5 @@
   <data name="Search.Suggest.Hint" xml:space="preserve"><value>اكتب {0} أحرف على الأقل من الاسم، أو معرّف اللاعب.</value></data>
   <data name="Admin.Crawler.Set.SuggestResults" xml:space="preserve"><value>الاقتراحات المعروضة أثناء الكتابة</value></data>
   <data name="Admin.Crawler.Error.SuggestResults" xml:space="preserve"><value>يجب أن تكون الاقتراحات أثناء الكتابة من 1 إلى 20.</value></data>
+  <data name="Kvk.NoMatchup" xml:space="preserve"><value>لا توجد مواجهة حرب ممالك مسجّلة للمملكة {0} في هذا الموسم. ربما لم تدخل حرب الممالك بعد، أو أن رقم المملكة غير صحيح.</value></data>
 </root>

@@ -41,3 +41,27 @@
   table is dropped and recreated on reset rather than emptied, because InnoDB keeps deleted rows in the index.
 - Rejected: reading the setting back from INNODB_FT_CONFIG (needs a global variable and privileges the test user lacks).
 - Rests on: 0015 being the only full-text migration today.
+
+## 2026-11-15 · Open: four product decisions from the UX review (waiting on the owner)
+Raised by the site-wide UX review (PR #33). Nothing is built for these yet; each becomes its own PR once decided.
+
+1. **"You" block on home.** Let a signed-in player link a governor ID to their account so home leads with them
+   (power, rank, weekly change, gift codes still to redeem). The site cannot verify an ID belongs to the person.
+   - Options: show it as "your player" with no proof (easy); or verify ownership, e.g. a code in the in-game
+     profile (hard, maybe impossible through MightPulse).
+   - Suggested: link without verification, worded "Your player", never "verified".
+2. **Quiet members on every roster.** "Who stopped growing" needs daily history, which is kept only for watched
+   alliances and the home alliance. Watched alliances already link to /history/quiet (PR #33).
+   - Options: keep it to watched alliances (no cost); or snapshot every alliance the crawler reads (more storage,
+     more snapshot work).
+   - Suggested: keep to watched alliances; tell people on alliance pages that watching turns it on.
+3. **Weld (gold) does two jobs.** Weld means stale and milestone (Fixed State Rule), but it is also one of the seven
+   alliance series colours (NAM renders weld), so an alliance can read as "stale".
+   - Options: take weld out of the alliance series and add another neutral wool (some alliances change colour once);
+     or accept the clash.
+   - Suggested: take it out.
+4. **Gift-code status pages are open.** /gift-codes/me?id=… shows any player's redeem status and auto-redeem
+   registration to anyone with the ID, and IDs are public on every roster.
+   - Options: keep open and say so on the page; or require sign-in and show it only to the account that registered
+     the ID (friction, against "link first").
+   - Suggested: keep open, add the notice, hide anything the owner considers personal.
