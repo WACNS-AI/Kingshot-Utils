@@ -89,6 +89,31 @@ public class PlayerRemovalsTests
     }
 
     [Fact]
+    public async Task Accept_deletes_the_players_history()
+    {
+        using var f = new SiteFactory();
+        var db = f.Services.GetRequiredService<IMySqlDb>();
+        await f.Services.GetRequiredService<StoredResourceStore>().SaveAsync(Copy("player:governor:" + Gid, PlayerJson()));
+        await db.ExecuteAsync("DELETE FROM search_players"); // the uid must be found through the history alone
+        await db.ExecuteAsync(
+            "INSERT INTO player_snapshots (uid, day, governor_id, data_utc) VALUES (@uid, '2026-11-01', NULL, '2026-11-01')",
+            new { uid = long.Parse(Uid) }
+        );
+        await db.ExecuteAsync(
+            "INSERT INTO alliance_roster_days (aid, day, uid) VALUES (5, '2026-11-01', @uid), (5, '2026-11-01', 1)",
+            new { uid = long.Parse(Uid) }
+        );
+        Assert.Equal(2, await db.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM player_snapshots"));
+
+        var id = await RequestAsync(f);
+        Assert.True(await Removals(f).AcceptAsync(id, null, CancellationToken.None));
+
+        Assert.Equal(0, await db.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM player_snapshots"));
+        Assert.Equal(1, await db.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM alliance_roster_days"));
+        Assert.True(await Removals(f).IsRemovedAsync(null, Uid, CancellationToken.None));
+    }
+
+    [Fact]
     public async Task Accepting_closes_other_pending_requests_for_same_id()
     {
         using var f = new SiteFactory();
