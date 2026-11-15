@@ -18,6 +18,7 @@ public static class FeatureCatalog
         new("kvk.matchups", "everyone"),
         new("data.refresh", "signed-in"),
         new("giftcodes.list", "everyone"),
+        new("giftcodes.redeem", "everyone"),
     ];
 
     public static FeatureDefinition? Find(string? key) => All.FirstOrDefault(f => string.Equals(f.Key, key, StringComparison.Ordinal));
