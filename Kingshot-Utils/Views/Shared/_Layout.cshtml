@@ -25,11 +25,13 @@
         ("kingdoms", "~/kingdoms", "Nav.Kingdoms"),
         ("kvk", "~/kvk", "Nav.Kvk"),
         ("events", "~/events", "Nav.Events"),
+        ("gift-codes", "~/gift-codes", "Nav.GiftCodes"),
     };
     // A lookup the owner switched off is not worth a nav slot (a hidden gate means nobody gets in, not even with a sign-in or plan).
     var hidden = new List<string>();
     if (await Access.GateAsync("player.lookup", Context.RequestAborted) is Kingshot_Utils.Access.FeatureGate.Hidden) hidden.Add("players");
     if (await Access.GateAsync("alliance.lookup", Context.RequestAborted) is Kingshot_Utils.Access.FeatureGate.Hidden) hidden.Add("alliances");
+    if (await Access.GateAsync(Kingshot_Utils.GiftCodes.GiftCodeFeatures.List, Context.RequestAborted) is Kingshot_Utils.Access.FeatureGate.Hidden) hidden.Add("gift-codes");
     nav = nav.Where(n => !hidden.Contains(n.Section)).ToArray();
     // Owners get the admin area as a first-class destination (on phones it sits behind "More").
     if (Visitor.IsOwner) nav = [.. nav, ("admin", "~/admin", "Auth.Nav.Admin")];

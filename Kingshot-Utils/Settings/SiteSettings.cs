@@ -152,6 +152,32 @@ public sealed record SiteSettings
 
     /// <summary>How fresh the Refresh button asks MightPulse to be, in seconds (the API's minimum is 60).</summary>
     public int RefreshButtonMaxAgeSeconds { get; init; } = 60;
+
+    // ---------------------------------------------------------------- gift codes (Admin → Gift codes) --
+
+    /// <summary>The scheduled check of the gift-code sources runs.</summary>
+    public bool GiftCodeCheckEnabled { get; init; } = true;
+
+    /// <summary>Minutes between two checks of the sources.</summary>
+    public int GiftCodeCheckIntervalMinutes { get; init; } = 60;
+
+    /// <summary>Publish codes from untrusted sources at once too, instead of putting them in the review queue.</summary>
+    public bool GiftCodeAutoPublishAll { get; init; } = false;
+
+    /// <summary>A code published within this many hours shows a "New" badge. 0 shows none.</summary>
+    public int GiftCodeNewBadgeHours { get; init; } = 48;
+
+    /// <summary>A source marked unavailable (blocked, robots.txt) is tried again after this many hours.</summary>
+    public int GiftCodeUnavailableRetryHours { get; init; } = 24;
+
+    /// <summary>How long one source may take to answer, in seconds.</summary>
+    public int GiftCodeFetchTimeoutSeconds { get; init; } = 20;
+
+    /// <summary>The official redemption page the list links to.</summary>
+    public string GiftCodeRedeemPageUrl { get; init; } = "https://ks-giftcode.centurygame.com/";
+
+    /// <summary>Owner text shown above the code list; null shows the built-in localized line.</summary>
+    public string? GiftCodesIntro { get; init; } = null;
 }
 
 [JsonConverter(typeof(JsonStringEnumConverter<CrawlerScope>))] // stored by name, so reordering never changes a saved choice

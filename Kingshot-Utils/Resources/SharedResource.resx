@@ -1111,4 +1111,127 @@
   <data name="Admin.Removals.Done.rejected" xml:space="preserve"><value>Request rejected.</value></data>
   <data name="Admin.Removals.Done.undone" xml:space="preserve"><value>The player can be saved again.</value></data>
   <data name="Admin.Removals.Error.missing" xml:space="preserve"><value>That request or player is no longer there, or was already decided.</value></data>
+  <data name="Feature.giftcodes.list.Name" xml:space="preserve"><value>Gift codes list</value></data>
+  <data name="Feature.giftcodes.list.Description" xml:space="preserve"><value>The public page with the active gift codes.</value></data>
+  <data name="Nav.GiftCodes" xml:space="preserve"><value>Gift codes</value></data>
+  <data name="GiftCodes.Title" xml:space="preserve"><value>Gift codes</value></data>
+  <data name="GiftCodes.Preview" xml:space="preserve"><value>Active Kingshot gift codes, with their expiry. Tap a code to copy it.</value></data>
+  <data name="GiftCodes.Lede" xml:space="preserve"><value>Codes that work right now. Tap a code to copy it, then redeem it in the game or on the official page.</value></data>
+  <data name="GiftCodes.Empty" xml:space="preserve"><value>There are no active codes right now. New codes appear here as soon as they are found.</value></data>
+  <data name="GiftCodes.ListLabel" xml:space="preserve"><value>Active gift codes</value></data>
+  <data name="GiftCodes.TapToCopy" xml:space="preserve"><value>Copy</value></data>
+  <data name="GiftCodes.New" xml:space="preserve"><value>New</value></data>
+  <data name="GiftCodes.Expires" xml:space="preserve"><value>Expires</value></data>
+  <data name="GiftCodes.NoExpiry" xml:space="preserve"><value>No expiry announced</value></data>
+  <data name="GiftCodes.RedeemHow" xml:space="preserve"><value>In the game: avatar, Settings, Gift Code. Or on the web:</value></data>
+  <data name="GiftCodes.RedeemLink" xml:space="preserve"><value>official gift code page</value></data>
+  <data name="Admin.Tab.GiftCodes" xml:space="preserve"><value>Gift codes</value></data>
+  <data name="Admin.GiftCodes.Title" xml:space="preserve"><value>Gift codes</value></data>
+  <data name="Admin.GiftCodes.Help" xml:space="preserve"><value>Codes come from the sources below and from codes you add. Codes from trusted sources publish at once; the rest wait in the review queue.</value></data>
+  <data name="Admin.GiftCodes.PublicPage" xml:space="preserve"><value>Open the public page</value></data>
+  <data name="Admin.GiftCodes.Queue" xml:space="preserve"><value>Review queue</value></data>
+  <data name="Admin.GiftCodes.QueueHelp" xml:space="preserve"><value>Found by a source you have not marked trusted. Approve to publish, reject to keep it off the list for good.</value></data>
+  <data name="Admin.GiftCodes.QueueEmpty" xml:space="preserve"><value>Nothing is waiting for review.</value></data>
+  <data name="Admin.GiftCodes.Code" xml:space="preserve"><value>Code</value></data>
+  <data name="Admin.GiftCodes.FoundBy" xml:space="preserve"><value>Found by</value></data>
+  <data name="Admin.GiftCodes.FirstSeen" xml:space="preserve"><value>First seen</value></data>
+  <data name="Admin.GiftCodes.Expires" xml:space="preserve"><value>Expires</value></data>
+  <data name="Admin.GiftCodes.Decide" xml:space="preserve"><value>Decide</value></data>
+  <data name="Admin.GiftCodes.Approve" xml:space="preserve"><value>Approve</value></data>
+  <data name="Admin.GiftCodes.Reject" xml:space="preserve"><value>Reject</value></data>
+  <data name="Admin.GiftCodes.Active" xml:space="preserve"><value>Active codes</value></data>
+  <data name="Admin.GiftCodes.ExpiresUtc" xml:space="preserve"><value>Expires (UTC, optional)</value></data>
+  <data name="Admin.GiftCodes.ExpiresHelp" xml:space="preserve"><value>Leave empty when no expiry was announced.</value></data>
+  <data name="Admin.GiftCodes.Add" xml:space="preserve"><value>Add and publish</value></data>
+  <data name="Admin.GiftCodes.ActiveEmpty" xml:space="preserve"><value>No code is on the list.</value></data>
+  <data name="Admin.GiftCodes.Origin" xml:space="preserve"><value>Source</value></data>
+  <data name="Admin.GiftCodes.Origin.owner" xml:space="preserve"><value>Added by you</value></data>
+  <data name="Admin.GiftCodes.Published" xml:space="preserve"><value>Published</value></data>
+  <data name="Admin.GiftCodes.End" xml:space="preserve"><value>End</value></data>
+  <data name="Admin.GiftCodes.Inactive" xml:space="preserve"><value>Recently ended</value></data>
+  <data name="Admin.GiftCodes.InactiveHelp" xml:space="preserve"><value>Ended, expired and rejected codes. Adding one again puts it back on the list.</value></data>
+  <data name="Admin.GiftCodes.Status.Pending" xml:space="preserve"><value>waiting</value></data>
+  <data name="Admin.GiftCodes.Status.Active" xml:space="preserve"><value>active</value></data>
+  <data name="Admin.GiftCodes.Status.Ended" xml:space="preserve"><value>ended</value></data>
+  <data name="Admin.GiftCodes.Status.Rejected" xml:space="preserve"><value>rejected</value></data>
+  <data name="Admin.GiftCodes.Status.Expired" xml:space="preserve"><value>expired</value></data>
+  <data name="Admin.GiftCodes.Sources" xml:space="preserve"><value>Sources</value></data>
+  <data name="Admin.GiftCodes.SourcesHelp" xml:space="preserve"><value>Public pages that list codes. A site that blocks automated reading (refusal, a challenge page or robots.txt) is marked unavailable and skipped; the site never works around it.</value></data>
+  <data name="Admin.GiftCodes.SourceName" xml:space="preserve"><value>Name</value></data>
+  <data name="Admin.GiftCodes.SourceState" xml:space="preserve"><value>State</value></data>
+  <data name="Admin.GiftCodes.LastChecked" xml:space="preserve"><value>Last checked</value></data>
+  <data name="Admin.GiftCodes.Found" xml:space="preserve"><value>Codes found</value></data>
+  <data name="Admin.GiftCodes.SourceActions" xml:space="preserve"><value>Actions</value></data>
+  <data name="Admin.GiftCodes.State.New" xml:space="preserve"><value>not checked yet</value></data>
+  <data name="Admin.GiftCodes.State.Ok" xml:space="preserve"><value>working</value></data>
+  <data name="Admin.GiftCodes.State.Failed" xml:space="preserve"><value>failed</value></data>
+  <data name="Admin.GiftCodes.State.Unavailable" xml:space="preserve"><value>unavailable</value></data>
+  <data name="Admin.GiftCodes.Disabled" xml:space="preserve"><value>off</value></data>
+  <data name="Admin.GiftCodes.Trusted" xml:space="preserve"><value>trusted</value></data>
+  <data name="Admin.GiftCodes.Enable" xml:space="preserve"><value>Turn on</value></data>
+  <data name="Admin.GiftCodes.Disable" xml:space="preserve"><value>Turn off</value></data>
+  <data name="Admin.GiftCodes.Trust" xml:space="preserve"><value>Trust</value></data>
+  <data name="Admin.GiftCodes.Untrust" xml:space="preserve"><value>Stop trusting</value></data>
+  <data name="Admin.GiftCodes.Retry" xml:space="preserve"><value>Try again</value></data>
+  <data name="Admin.GiftCodes.Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Admin.GiftCodes.AddSource" xml:space="preserve"><value>Add a source</value></data>
+  <data name="Admin.GiftCodes.SourceUrl" xml:space="preserve"><value>Page address</value></data>
+  <data name="Admin.GiftCodes.SourceKind" xml:space="preserve"><value>How to read it</value></data>
+  <data name="Admin.GiftCodes.Kind.kingshot-net" xml:space="preserve"><value>Kingshot.net gift code page</value></data>
+  <data name="Admin.GiftCodes.Kind.section-list" xml:space="preserve"><value>List under a heading</value></data>
+  <data name="Admin.GiftCodes.StartMarker" xml:space="preserve"><value>Heading above the codes</value></data>
+  <data name="Admin.GiftCodes.EndMarker" xml:space="preserve"><value>Heading after the codes</value></data>
+  <data name="Admin.GiftCodes.MarkersHelp" xml:space="preserve"><value>For "List under a heading": the exact heading text above the active codes, and the next heading (for example "Expired codes").</value></data>
+  <data name="Admin.GiftCodes.TrustedHelp" xml:space="preserve"><value>Trusted: publish its codes without review</value></data>
+  <data name="Admin.GiftCodes.Runs" xml:space="preserve"><value>Check log</value></data>
+  <data name="Admin.GiftCodes.CheckNow" xml:space="preserve"><value>Check the sources now</value></data>
+  <data name="Admin.GiftCodes.RunsEmpty" xml:space="preserve"><value>No check has run yet.</value></data>
+  <data name="Admin.GiftCodes.RunStarted" xml:space="preserve"><value>Started</value></data>
+  <data name="Admin.GiftCodes.RunSources" xml:space="preserve"><value>Sources</value></data>
+  <data name="Admin.GiftCodes.RunSourcesValue" xml:space="preserve"><value>{0} checked, {1} failed, {2} skipped</value></data>
+  <data name="Admin.GiftCodes.RunNew" xml:space="preserve"><value>New</value></data>
+  <data name="Admin.GiftCodes.RunDuplicate" xml:space="preserve"><value>Already known</value></data>
+  <data name="Admin.GiftCodes.RunExpired" xml:space="preserve"><value>Expired</value></data>
+  <data name="Admin.GiftCodes.RunDetails" xml:space="preserve"><value>Per source</value></data>
+  <data name="Admin.GiftCodes.Trigger.schedule" xml:space="preserve"><value>scheduled</value></data>
+  <data name="Admin.GiftCodes.Trigger.manual" xml:space="preserve"><value>by you</value></data>
+  <data name="Admin.GiftCodes.Outcome.ok" xml:space="preserve"><value>ok</value></data>
+  <data name="Admin.GiftCodes.Outcome.failed" xml:space="preserve"><value>failed</value></data>
+  <data name="Admin.GiftCodes.Outcome.unavailable" xml:space="preserve"><value>unavailable</value></data>
+  <data name="Admin.GiftCodes.Outcome.skipped" xml:space="preserve"><value>skipped</value></data>
+  <data name="Admin.GiftCodes.OutcomeFound" xml:space="preserve"><value>{0} found, {1} new</value></data>
+  <data name="Admin.GiftCodes.Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="Admin.GiftCodes.Set.Enabled" xml:space="preserve"><value>Check the sources on a schedule</value></data>
+  <data name="Admin.GiftCodes.Set.AutoPublishAll" xml:space="preserve"><value>Publish codes from every source without review</value></data>
+  <data name="Admin.GiftCodes.Set.Interval" xml:space="preserve"><value>Minutes between checks</value></data>
+  <data name="Admin.GiftCodes.Set.NewBadge" xml:space="preserve"><value>Hours a code shows "New"</value></data>
+  <data name="Admin.GiftCodes.Set.Retry" xml:space="preserve"><value>Hours before an unavailable source is tried again</value></data>
+  <data name="Admin.GiftCodes.Set.Timeout" xml:space="preserve"><value>Seconds each source may take</value></data>
+  <data name="Admin.GiftCodes.Set.RedeemUrl" xml:space="preserve"><value>Official redemption page</value></data>
+  <data name="Admin.GiftCodes.Set.Intro" xml:space="preserve"><value>Text above the public list (optional)</value></data>
+  <data name="Admin.GiftCodes.Set.IntroHelp" xml:space="preserve"><value>Leave empty for the built-in text, which is translated.</value></data>
+  <data name="Admin.GiftCodes.Done.saved" xml:space="preserve"><value>Gift code settings saved.</value></data>
+  <data name="Admin.GiftCodes.Done.added" xml:space="preserve"><value>The code is on the list.</value></data>
+  <data name="Admin.GiftCodes.Done.ended" xml:space="preserve"><value>The code is off the list.</value></data>
+  <data name="Admin.GiftCodes.Done.approved" xml:space="preserve"><value>The code is published.</value></data>
+  <data name="Admin.GiftCodes.Done.rejected" xml:space="preserve"><value>The code was rejected.</value></data>
+  <data name="Admin.GiftCodes.Done.source-added" xml:space="preserve"><value>Source added. It is read on the next check.</value></data>
+  <data name="Admin.GiftCodes.Done.source-changed" xml:space="preserve"><value>Source updated.</value></data>
+  <data name="Admin.GiftCodes.Done.source-removed" xml:space="preserve"><value>Source removed. Codes it found stay.</value></data>
+  <data name="Admin.GiftCodes.Done.checked" xml:space="preserve"><value>The sources were checked. The result is in the log below.</value></data>
+  <data name="Admin.GiftCodes.Error.missing" xml:space="preserve"><value>That code or source no longer exists, or was already decided.</value></data>
+  <data name="Admin.GiftCodes.Error.code-invalid" xml:space="preserve"><value>A code is 4 to 40 letters, digits, underscores or hyphens, and its expiry must be in the future.</value></data>
+  <data name="Admin.GiftCodes.Error.code-duplicate" xml:space="preserve"><value>That code is already on the list.</value></data>
+  <data name="Admin.GiftCodes.Error.expiry-invalid" xml:space="preserve"><value>The expiry date could not be read.</value></data>
+  <data name="Admin.GiftCodes.Error.Interval" xml:space="preserve"><value>Minutes between checks: 5 to 1440.</value></data>
+  <data name="Admin.GiftCodes.Error.NewBadge" xml:space="preserve"><value>Hours for "New": 0 to 720.</value></data>
+  <data name="Admin.GiftCodes.Error.Retry" xml:space="preserve"><value>Hours before trying again: 1 to 720.</value></data>
+  <data name="Admin.GiftCodes.Error.Timeout" xml:space="preserve"><value>Seconds per source: 5 to 120.</value></data>
+  <data name="Admin.GiftCodes.Error.RedeemUrl" xml:space="preserve"><value>The redemption page must be a full http(s) address.</value></data>
+  <data name="Admin.GiftCodes.Error.Intro" xml:space="preserve"><value>The text above the list can be at most 500 characters.</value></data>
+  <data name="Admin.GiftCodes.Error.SourceName" xml:space="preserve"><value>Give the source a name (up to 80 characters).</value></data>
+  <data name="Admin.GiftCodes.Error.SourceUrl" xml:space="preserve"><value>The page address must be a full http(s) address.</value></data>
+  <data name="Admin.GiftCodes.Error.SourceKind" xml:space="preserve"><value>Choose how to read the page.</value></data>
+  <data name="Admin.GiftCodes.Error.SourceStart" xml:space="preserve"><value>"List under a heading" needs the heading above the codes.</value></data>
+  <data name="Admin.GiftCodes.Error.SourceMarker" xml:space="preserve"><value>Headings can be at most 120 characters.</value></data>
 </root>

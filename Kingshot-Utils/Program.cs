@@ -176,6 +176,18 @@ builder.Services.AddSingleton<Kingshot_Utils.Crawler.CrawlerJob>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Crawler.CrawlerJob>());
 builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Traffic.RequestLogWriter>());
 
+// Gift codes: sources read through one fetcher (robots.txt, User-Agent, limits), checked on the owner's schedule.
+builder.Services.AddHttpClient(Kingshot_Utils.GiftCodes.Sources.GiftCodeFetcher.ClientName);
+builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Sources.IGiftCodeParser, Kingshot_Utils.GiftCodes.Sources.KingshotNetParser>();
+builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Sources.IGiftCodeParser, Kingshot_Utils.GiftCodes.Sources.SectionListParser>();
+builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Sources.GiftCodeParsers>();
+builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Sources.GiftCodeFetcher>();
+builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.GiftCodeStore>();
+builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.GiftCodeSourceStore>();
+builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.GiftCodeCheckService>();
+builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.GiftCodeJob>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.GiftCodes.GiftCodeJob>());
+
 builder.Services.AddMightPulse(builder.Configuration);
 builder.Services.AddHttpClient("api-key-test").RedactLoggedHeaders(h => h.Equals("Authorization", StringComparison.OrdinalIgnoreCase));
 builder.Services.AddSingleton<Kingshot_Utils.MightPulse.Keys.ApiKeyStore>();

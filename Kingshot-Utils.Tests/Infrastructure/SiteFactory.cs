@@ -88,7 +88,14 @@ public sealed class SiteFactory : WebApplicationFactory<Program>
         if (_environment is not null)
             builder.UseEnvironment(_environment);
         builder.ConfigureAppConfiguration((_, cfg) => cfg.AddInMemoryCollection(config));
-        builder.ConfigureTestServices(services => _configureTestServices?.Invoke(services));
+        builder.ConfigureTestServices(services =>
+        {
+            // Tests never reach the internet: outside sites answer through an offline handler unless a test swaps it.
+            services
+                .AddHttpClient(Kingshot_Utils.GiftCodes.Sources.GiftCodeFetcher.ClientName)
+                .ConfigurePrimaryHttpMessageHandler(() => new OfflineHttpHandler());
+            _configureTestServices?.Invoke(services);
+        });
     }
 
     protected override IHost CreateHost(IHostBuilder builder)
