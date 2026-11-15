@@ -18,9 +18,10 @@ public static class ApiCallSource
     public const string HomeJob = "home";
     public const string Crawler = "crawler";
     public const string Admin = "admin";
+    public const string SnapshotJob = "snapshot";
 
     /// <summary>Sources that count as background work (they share the background daily budget).</summary>
-    public static readonly string[] Background = [AutoRefresh, HomeJob];
+    public static readonly string[] Background = [AutoRefresh, HomeJob, SnapshotJob];
 
     private static readonly AsyncLocal<string?> Current = new();
 

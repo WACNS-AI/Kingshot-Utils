@@ -1645,4 +1645,5 @@
   <data name="Admin.History.Set.Inactive" xml:space="preserve"><value>Possibly inactive after (days without power change)</value></data>
   <data name="Admin.History.Set.Tolerance" xml:space="preserve"><value>Baseline tolerance (days)</value></data>
   <data name="Admin.History.Set.ToleranceHelp" xml:space="preserve"><value>How much older than the window the comparison day may be; beyond that a change shows as not available.</value></data>
+  <data name="Admin.Usage.Source.snapshot" xml:space="preserve"><value>Daily history snapshot</value></data>
 </root>

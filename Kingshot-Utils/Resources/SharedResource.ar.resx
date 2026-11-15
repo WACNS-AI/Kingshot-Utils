@@ -1645,4 +1645,5 @@
   <data name="Admin.History.Set.Inactive" xml:space="preserve"><value>ربما غير نشط بعد (أيام دون تغيّر في القوة)</value></data>
   <data name="Admin.History.Set.Tolerance" xml:space="preserve"><value>هامش يوم المقارنة (أيام)</value></data>
   <data name="Admin.History.Set.ToleranceHelp" xml:space="preserve"><value>كم يمكن أن يكون يوم المقارنة أقدم من الفترة؛ وبعد ذلك يظهر التغيّر على أنه غير متاح.</value></data>
+  <data name="Admin.Usage.Source.snapshot" xml:space="preserve"><value>لقطة السجل اليومية</value></data>
 </root>

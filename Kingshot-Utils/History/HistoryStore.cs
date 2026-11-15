@@ -247,4 +247,45 @@ public sealed class HistoryStore(IMySqlDb db)
             },
             ct
         );
+
+    /// <summary>Whether this alliance already has a snapshot for <paramref name="day"/>.</summary>
+    public async Task<bool> HasAllianceDayAsync(long aid, DateOnly day, CancellationToken ct) =>
+        await db.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM alliance_snapshots WHERE aid = @aid AND day = @day", new { aid, day = At(day) }, ct) > 0;
+
+    /// <summary>Whether this player (by uid, or by governor ID when the uid is unknown) has a snapshot for <paramref name="day"/>.</summary>
+    public async Task<bool> HasPlayerDayAsync(long? uid, long? governorId, DateOnly day, CancellationToken ct) =>
+        (uid ?? governorId) is not null
+        && await db.ExecuteScalarAsync<long>(
+            uid is not null
+                ? "SELECT COUNT(*) FROM player_snapshots WHERE uid = @uid AND day = @day"
+                : "SELECT COUNT(*) FROM player_snapshots WHERE governor_id = @governorId AND day = @day",
+            new
+            {
+                uid,
+                governorId,
+                day = At(day),
+            },
+            ct
+        ) > 0;
+
+    private sealed class GidRow
+    {
+        public long Uid { get; set; }
+        public long GovernorId { get; set; }
+    }
+
+    /// <summary>The governor ID last seen for each of these uids (uids never seen with one are left out).</summary>
+    public async Task<IReadOnlyDictionary<long, long>> GovernorIdsOfAsync(IReadOnlyCollection<long> uids, CancellationToken ct)
+    {
+        if (uids.Count == 0)
+            return new Dictionary<long, long>();
+        var rows = await db.QueryAsync<GidRow>(
+            "SELECT s.uid AS Uid, s.governor_id AS GovernorId FROM player_snapshots s "
+                + "JOIN (SELECT uid, MAX(day) AS day FROM player_snapshots WHERE uid IN @uids AND governor_id IS NOT NULL GROUP BY uid) m "
+                + "ON m.uid = s.uid AND m.day = s.day",
+            new { uids },
+            ct: ct
+        );
+        return rows.ToDictionary(r => r.Uid, r => r.GovernorId);
+    }
 }
