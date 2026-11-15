@@ -978,6 +978,10 @@
   <data name="Admin.Crawler.Error.PerMinute" xml:space="preserve"><value>Calls per minute must be 1 to 1000.</value></data>
   <data name="Admin.Crawler.Error.Tick" xml:space="preserve"><value>Run every 5 to 3600 seconds.</value></data>
   <data name="Admin.Crawler.Error.Alliances" xml:space="preserve"><value>Alliances per kingdom must be 0 to 100.</value></data>
+  <data name="Admin.Crawler.Set.PageSize" xml:space="preserve"><value>Kingdoms per list page, "every kingdom" scope (1–100)</value></data>
+  <data name="Admin.Crawler.Error.PageSize" xml:space="preserve"><value>Kingdoms per list page must be 1 to 100.</value></data>
+  <data name="Admin.Crawler.Stop.list_rejected" xml:space="preserve"><value>the kingdom list was refused (MightPulse does not accept this page size; try 24)</value></data>
+  <data name="Admin.Crawler.Stop.list_failed" xml:space="preserve"><value>the kingdom list could not be read; it is tried again next run</value></data>
   <data name="Admin.Crawler.Error.Retry" xml:space="preserve"><value>The retry wait must be 1 to 1440 minutes.</value></data>
   <data name="Admin.Crawler.Error.MinChars" xml:space="preserve"><value>The shortest search must be 1 to 20 characters.</value></data>
   <data name="Admin.Crawler.Error.MaxResults" xml:space="preserve"><value>Results per search must be 5 to 200.</value></data>

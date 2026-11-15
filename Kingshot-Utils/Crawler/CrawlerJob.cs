@@ -39,7 +39,6 @@ public sealed class CrawlerJob(
 ) : BackgroundService
 {
     public const int PlayerBatchSize = 50;
-    public const int KingdomListPageSize = 100;
     public const string AllianceBoard = "alliance_power";
     public const string PlayerBoard = "personal_power";
 
@@ -135,7 +134,7 @@ public sealed class CrawlerJob(
             if (tick.Spent > 0)
                 await AddCallsAsync(day, tick.Spent, ct).ConfigureAwait(false);
             LastTickCalls = tick.Spent;
-            LastStop ??= tick.Stop;
+            LastStop ??= tick.Stop ?? tick.ListProblem;
             return tick.Spent;
         }
         finally
@@ -151,6 +150,9 @@ public sealed class CrawlerJob(
         public int Budget { get; } = budget;
         public int Spent { get; set; }
         public string? Stop { get; set; }
+
+        /// <summary>Why the kingdom list could not be read this tick (shown in admin; the rest of the tick goes on).</summary>
+        public string? ListProblem { get; set; }
         public bool CanCall => Stop is null && Spent < Budget;
         public TimeSpan Interval => TimeSpan.FromHours(Math.Clamp(S.CrawlerIntervalHours, 1, 720));
     }
@@ -200,9 +202,23 @@ public sealed class CrawlerJob(
         )
             ? p
             : 1;
-        var result = await CallAsync(t, new KingdomsPageResource(page, KingdomListPageSize), ct).ConfigureAwait(false);
-        if (result?.Status != MightPulseStatus.Ok || result.Value is not KingdomPage list)
+        var size = Math.Clamp(t.S.CrawlerKingdomPageSize, 1, 100);
+        var result = await CallAsync(t, new KingdomsPageResource(page, size), ct).ConfigureAwait(false);
+        if (result is null)
+            return; // the tick stopped (no key, quota, budget); it says why
+        if (result.Status != MightPulseStatus.Ok || result.Value is not KingdomPage list)
+        {
+            // Without this the page stayed at 1 forever with nothing on screen saying why.
+            t.ListProblem = result.Status == MightPulseStatus.InvalidRequest ? "list_rejected" : "list_failed";
+            logger?.LogWarning(
+                "The crawler could not read kingdom list page {Page} (size {Size}): {Status} {Error}",
+                page,
+                size,
+                result.Status,
+                result.ErrorCode
+            );
             return;
+        }
 
         await EnqueueAsync(
                 (list.Kingdoms ?? [])

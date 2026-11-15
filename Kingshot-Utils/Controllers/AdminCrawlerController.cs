@@ -21,6 +21,7 @@ public sealed class CrawlerForm
     public int? MaxCallsPerMinute { get; set; }
     public int? TickSeconds { get; set; }
     public int? AlliancesPerKingdom { get; set; }
+    public int? KingdomPageSize { get; set; }
     public bool TopPlayers { get; set; }
     public bool PlayerDetails { get; set; }
     public bool RefreshStored { get; set; }
@@ -39,6 +40,7 @@ public sealed class CrawlerForm
             MaxCallsPerMinute = s.CrawlerMaxCallsPerMinute,
             TickSeconds = s.CrawlerTickSeconds,
             AlliancesPerKingdom = s.CrawlerAlliancesPerKingdom,
+            KingdomPageSize = s.CrawlerKingdomPageSize,
             TopPlayers = s.CrawlerTopPlayers,
             PlayerDetails = s.CrawlerPlayerDetails,
             RefreshStored = s.CrawlerRefreshStored,
@@ -130,6 +132,8 @@ public sealed class AdminCrawlerController(
             errors.Add("Tick");
         if (form.AlliancesPerKingdom is not (>= 0 and <= 100))
             errors.Add("Alliances");
+        if (form.KingdomPageSize is not (>= 1 and <= 100))
+            errors.Add("PageSize");
         if (form.RetryMinutes is not (>= 1 and <= 1440))
             errors.Add("Retry");
         if (form.SearchMinChars is not (>= 1 and <= 20))
@@ -150,6 +154,7 @@ public sealed class AdminCrawlerController(
             CrawlerMaxCallsPerMinute = form.MaxCallsPerMinute!.Value,
             CrawlerTickSeconds = form.TickSeconds!.Value,
             CrawlerAlliancesPerKingdom = form.AlliancesPerKingdom!.Value,
+            CrawlerKingdomPageSize = form.KingdomPageSize!.Value,
             CrawlerTopPlayers = form.TopPlayers,
             CrawlerPlayerDetails = form.PlayerDetails,
             CrawlerRefreshStored = form.RefreshStored,
