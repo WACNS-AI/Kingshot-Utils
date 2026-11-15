@@ -283,7 +283,10 @@ public sealed class RefreshService(
             return;
         if (Interlocked.CompareExchange(ref _lastPruneTicks, now.Ticks, last) != last)
             return;
-        var retention = TimeSpan.FromDays((await settings.GetAsync(CancellationToken.None)).RefreshLogRetentionDays);
+        var days = (await settings.GetAsync(CancellationToken.None)).RefreshLogRetentionDays;
+        if (days <= 0)
+            return; // 0 keeps the log forever
+        var retention = TimeSpan.FromDays(days);
         await db.ExecuteAsync(
             "DELETE FROM refresh_log WHERE requested_utc < @cutoff",
             new { cutoff = now - retention },

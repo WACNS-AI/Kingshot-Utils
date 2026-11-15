@@ -154,6 +154,8 @@ public sealed class HomeRefreshJob(
         if (_lastPrune is { } last && now - last < PruneEvery)
             return;
         _lastPrune = now; // also when it fails: a failing prune retries tomorrow, not every minute
+        if (s.RefreshLogRetentionDays <= 0)
+            return; // 0 keeps the log forever
         try
         {
             await db.ExecuteAsync(
