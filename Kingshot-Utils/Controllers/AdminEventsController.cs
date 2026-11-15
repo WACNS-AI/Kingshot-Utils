@@ -58,7 +58,8 @@ public sealed record AdminEventVm(
     string PageUrl,
     IReadOnlyDictionary<string, Reliability> Reliability,
     IReadOnlyList<string> Errors,
-    string? Done
+    string? Done,
+    LineupVm? Lineup = null
 );
 
 public sealed record AdminSignupEditVm(EventInstance Event, EventType Type, Signup Signup, bool Invalid);
@@ -73,6 +74,7 @@ public sealed class AdminEventsController(
     EventStore events,
     EventTypeStore types,
     SignupService signups,
+    LineupService lineups,
     ISiteSettingsService settings,
     Microsoft.Extensions.Localization.IStringLocalizer<SharedResource> l,
     TimeProvider time
@@ -273,7 +275,8 @@ public sealed class AdminEventsController(
             url,
             reliability,
             errors,
-            done
+            done,
+            type.HasTeams ? LineupVm.Arrange(type, list, await lineups.GetAsync(ev.Id, ct)) : null
         );
     }
 
@@ -399,6 +402,61 @@ public sealed class AdminEventsController(
         if (done == "")
             return NotFound();
         return Back(id, ok ? "done=" + done : "error=missing");
+    }
+
+    [HttpPost("{id:long}/lineup/suggest")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SuggestLineup(long id, CancellationToken ct)
+    {
+        if (await LoadAsync(id, ct) is not ({ } ev, { } type))
+            return NotFound();
+        return Back(id, await lineups.SuggestAsync(ev, type, ct) ? "done=lineup-suggested" : "error=lineup-no-teams", "#lineup");
+    }
+
+    /// <summary>Moves one player. <paramref name="place"/> is "bench", "captain-{team}" or "{team}-{row}".</summary>
+    [HttpPost("{id:long}/lineup/move")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> MoveInLineup(long id, [FromForm] string? governorId, [FromForm] string? place, CancellationToken ct)
+    {
+        if (await LoadAsync(id, ct) is not ({ } ev, { } type))
+            return NotFound();
+        if (governorId is null || !TryParsePlace(place, out var team, out var row, out var captain))
+            return Back(id, "error=lineup-move", "#lineup");
+        var ok = await lineups.MoveAsync(ev, type, governorId, team, row, captain, ct);
+        return Back(id, ok ? "done=lineup-moved" : "error=lineup-move", "#lineup");
+    }
+
+    [HttpPost("{id:long}/lineup/{change}")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> PublishLineup(long id, string change, CancellationToken ct)
+    {
+        if (await LoadAsync(id, ct) is not ({ } ev, { } type))
+            return NotFound();
+        if (change is not ("publish" or "unpublish"))
+            return NotFound();
+        if (!type.HasTeams)
+            return Back(id, "error=lineup-no-teams");
+        await lineups.SetPublishedAsync(ev, change == "publish", ct);
+        return Back(id, change == "publish" ? "done=lineup-published" : "done=lineup-unpublished", "#lineup");
+    }
+
+    internal static bool TryParsePlace(string? place, out int team, out int row, out bool captain)
+    {
+        (team, row, captain) = (0, 0, false);
+        if (place == "bench")
+            return true;
+        if (place?.StartsWith("captain-", StringComparison.Ordinal) == true)
+        {
+            captain = true;
+            return int.TryParse(place["captain-".Length..], NumberStyles.None, CultureInfo.InvariantCulture, out team) && team > 0;
+        }
+
+        var parts = place?.Split('-') ?? [];
+        return parts.Length == 2
+            && int.TryParse(parts[0], NumberStyles.None, CultureInfo.InvariantCulture, out team)
+            && int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out row)
+            && team > 0
+            && row > 0;
     }
 
     internal async Task<(EventInstance, EventType)?> LoadAsync(long id, CancellationToken ct)

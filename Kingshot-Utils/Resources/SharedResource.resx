@@ -1599,4 +1599,30 @@
   <data name="Admin.EventTypes.Error.TierMax" xml:space="preserve"><value>The highest tier is between 1 and 30.</value></data>
   <data name="Admin.EventTypes.Error.TruegoldMax" xml:space="preserve"><value>The highest Truegold level is between 1 and 30.</value></data>
   <data name="Admin.EventTypes.Error.Repeat" xml:space="preserve"><value>A repeat rule needs every 1–90 days and a first start.</value></data>
+  <data name="Lineup.Title" xml:space="preserve"><value>Lineup</value></data>
+  <data name="Lineup.OwnerHelp" xml:space="preserve"><value>Suggest a lineup from the sign-ups (captains and rows by power), move players where you want them, then publish it.</value></data>
+  <data name="Lineup.Suggest" xml:space="preserve"><value>Suggest a lineup</value></data>
+  <data name="Lineup.Publish" xml:space="preserve"><value>Publish the lineup</value></data>
+  <data name="Lineup.Unpublish" xml:space="preserve"><value>Hide the lineup</value></data>
+  <data name="Lineup.OpenPublic" xml:space="preserve"><value>Open the lineup page</value></data>
+  <data name="Lineup.Empty" xml:space="preserve"><value>No lineup yet. Suggest one from the sign-ups.</value></data>
+  <data name="Lineup.Team" xml:space="preserve"><value>Team {0}</value></data>
+  <data name="Lineup.Captain" xml:space="preserve"><value>Captain</value></data>
+  <data name="Lineup.Row" xml:space="preserve"><value>Row {0}</value></data>
+  <data name="Lineup.Bench" xml:space="preserve"><value>Bench</value></data>
+  <data name="Lineup.Unplaced" xml:space="preserve"><value>Signed up after the lineup was made</value></data>
+  <data name="Lineup.PlaceCaptain" xml:space="preserve"><value>Team {0}, captain</value></data>
+  <data name="Lineup.PlaceRow" xml:space="preserve"><value>Team {0}, row {1}</value></data>
+  <data name="Lineup.MoveTo" xml:space="preserve"><value>Move to</value></data>
+  <data name="Lineup.Move" xml:space="preserve"><value>Move</value></data>
+  <data name="Lineup.PageTitle" xml:space="preserve"><value>{0} lineup</value></data>
+  <data name="Lineup.Preview" xml:space="preserve"><value>The lineup for {0}: teams, captains and rows.</value></data>
+  <data name="Lineup.HowMade" xml:space="preserve"><value>The strongest players lead the teams; the others are spread over the teams and rows by power so the teams stay even. The organizer may have moved some players.</value></data>
+  <data name="Lineup.BackToSignup" xml:space="preserve"><value>Back to the sign-up page</value></data>
+  <data name="Lineup.Share" xml:space="preserve"><value>Share the lineup</value></data>
+  <data name="Lineup.QrAlt" xml:space="preserve"><value>QR code of the lineup link for {0}</value></data>
+  <data name="Lineup.Reason.captain" xml:space="preserve"><value>Captain: among the strongest</value></data>
+  <data name="Lineup.Reason.power" xml:space="preserve"><value>Placed by power</value></data>
+  <data name="Lineup.Reason.bench" xml:space="preserve"><value>Bench: the teams are full</value></data>
+  <data name="Lineup.Reason.owner" xml:space="preserve"><value>Placed by the organizer</value></data>
 </root>

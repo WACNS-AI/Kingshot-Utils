@@ -1,0 +1,81 @@
+@using System.Globalization
+@using Kingshot_Utils.Controllers
+@using Kingshot_Utils.Events
+@using Kingshot_Utils.Features
+@model LineupPageVm
+@{
+    var inv = CultureInfo.InvariantCulture;
+    var culture = CultureInfo.CurrentUICulture;
+    var ev = Model.Event;
+    var name = Model.Type.Name(culture);
+    ViewData["Title"] = L["Lineup.PageTitle", name].Value;
+    ViewData[PreviewKeys.Description] = L["Lineup.Preview", name].Value;
+}
+@functions {
+    private async Task Member(LineupMember m)
+    {
+        <li class="lineup-member" data-lineup-member="@m.Signup.GovernorId">
+            <span class="lineup-name"><span dir="auto">@(m.Signup.Nickname ?? L["Signups.NoName"].Value)</span> <span class="meta">@Html.CompactNumber(m.Signup.Power)</span></span>
+            <span class="meta lineup-reason">@L[$"Lineup.Reason.{m.Slot.Reason}"]</span>
+        </li>
+        await Task.CompletedTask;
+    }
+}
+
+<h1 class="page-title" dir="auto">@L["Lineup.PageTitle", name]</h1>
+<p class="lede">
+    <span class="event-time-label">@L["Events.Starts"]</span> @Html.LocalTime(UtcTime.Iso(ev.StartsUtc))
+    <span class="meta">(@ev.StartsUtc.ToString("yyyy-MM-dd HH:mm", inv) UTC)</span>
+</p>
+<p class="meta">@L["Lineup.HowMade"]</p>
+<p class="meta"><a href="/sign-ups/@ev.Code">@L["Lineup.BackToSignup"]</a></p>
+
+<div class="lineup-teams">
+    @foreach (var team in Model.Lineup.Teams)
+    {
+        <section class="panel lineup-team" aria-labelledby="team-@team.Number.ToString(inv)" data-lineup-team="@team.Number.ToString(inv)">
+            <h2 class="panel-title" id="team-@team.Number.ToString(inv)">@L["Lineup.Team", team.Number.ToString(inv)] <span class="meta">@Html.CompactNumber(team.TotalPower)</span></h2>
+            <p class="meta">@L["Lineup.Captain"]</p>
+            <ul class="lineup-list">
+                @if (team.Captain is { } c)
+                {
+                    await Member(c);
+                }
+                else
+                {
+                    <li class="meta">—</li>
+                }
+            </ul>
+            @for (var r = 0; r < team.Rows.Count; r++)
+            {
+                <p class="meta">@L["Lineup.Row", (r + 1).ToString(inv)]</p>
+                <ul class="lineup-list">
+                    @if (team.Rows[r].Count == 0)
+                    {
+                        <li class="meta">—</li>
+                    }
+                    @foreach (var m in team.Rows[r])
+                    {
+                        await Member(m);
+                    }
+                </ul>
+            }
+        </section>
+    }
+</div>
+@if (Model.Lineup.Bench.Count > 0)
+{
+    <h2 class="section-head">@L["Lineup.Bench"]</h2>
+    <ul class="lineup-list">
+        @foreach (var m in Model.Lineup.Bench)
+        {
+            await Member(m);
+        }
+    </ul>
+}
+
+<section class="signup-share" aria-labelledby="lineup-share">
+    <h2 class="section-head" id="lineup-share">@L["Lineup.Share"]</h2>
+    <p class="meta"><a href="@Model.PageUrl" dir="ltr">@Model.PageUrl</a> <partial name="_CopyButton" model="@Model.PageUrl" /></p>
+    <img class="signup-qr" src="/sign-ups/@ev.Code/lineup/qr.svg" width="180" height="180" alt="@L["Lineup.QrAlt", name]" loading="lazy" />
+</section>

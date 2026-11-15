@@ -1,0 +1,119 @@
+using System.Net;
+using Kingshot_Utils.Controllers;
+using Kingshot_Utils.Events;
+using Kingshot_Utils.Tests.Admin;
+using Kingshot_Utils.Tests.Infrastructure;
+
+namespace Kingshot_Utils.Tests.Events;
+
+public class LineupTests
+{
+    private static List<LineupCandidate> Players(params long?[] powers) =>
+        powers.Select((p, i) => new LineupCandidate((100000 + i).ToString(), p)).ToList();
+
+    [Fact]
+    public void Captains_are_the_strongest()
+    {
+        var slots = LineupBuilder.Suggest(Players(10, 90, 50, 80, 20), teams: 2, rows: 2, rowSize: 2);
+        var captains = slots.Where(s => s.Captain).OrderBy(s => s.Team).ToList();
+        Assert.Equal(["100001", "100003"], captains.Select(c => c.GovernorId)); // 90 and 80
+        Assert.All(captains, c => Assert.Equal(LineupBuilder.ReasonCaptain, c.Reason));
+    }
+
+    [Fact]
+    public void Team_totals_are_balanced()
+    {
+        var powers = new long?[] { 100, 95, 90, 85, 80, 75, 70, 65, 60, 55, 50, 45, 40, 35 };
+        var slots = LineupBuilder.Suggest(Players(powers), teams: 2, rows: 3, rowSize: 2);
+        var power = Players(powers).ToDictionary(p => p.GovernorId, p => p.Power!.Value);
+        var totals = slots.Where(s => s.Team > 0).GroupBy(s => s.Team).Select(g => g.Sum(s => power[s.GovernorId])).ToList();
+
+        Assert.Equal(2, totals.Count);
+        Assert.True(Math.Abs(totals[0] - totals[1]) <= 35, $"{totals[0]} vs {totals[1]}");
+        // Each row holds at most rowSize players.
+        Assert.All(slots.Where(s => s.Team > 0 && !s.Captain).GroupBy(s => (s.Team, s.Row)), g => Assert.True(g.Count() <= 2));
+    }
+
+    [Fact]
+    public void Overflow_goes_to_bench_and_unknown_power_goes_last()
+    {
+        var slots = LineupBuilder.Suggest(Players(null, 10, 20, 30, 40), teams: 1, rows: 1, rowSize: 2);
+        Assert.Equal("100004", slots.Single(s => s.Captain).GovernorId);
+        var bench = slots.Where(s => s.Team == 0).Select(s => s.GovernorId).ToList();
+        Assert.Equal(["100001", "100000"], bench); // 10, then unknown
+        Assert.All(slots.Where(s => s.Team == 0), s => Assert.Equal(LineupBuilder.ReasonBench, s.Reason));
+    }
+
+    [Fact]
+    public void Place_values_parse()
+    {
+        Assert.True(AdminEventsController.TryParsePlace("captain-2", out var t, out var r, out var c));
+        Assert.Equal((2, 0, true), (t, r, c));
+        Assert.True(AdminEventsController.TryParsePlace("1-3", out t, out r, out c));
+        Assert.Equal((1, 3, false), (t, r, c));
+        Assert.True(AdminEventsController.TryParsePlace("bench", out t, out _, out _));
+        Assert.Equal(0, t);
+        Assert.False(AdminEventsController.TryParsePlace("0-1", out _, out _, out _));
+        Assert.False(AdminEventsController.TryParsePlace("x", out _, out _, out _));
+    }
+
+    [Fact]
+    public async Task Owner_suggests_adjusts_and_publishes()
+    {
+        using var env = new EventsEnv();
+        var ids = new[] { "111111", "222222", "333333", "444444" };
+        for (var i = 0; i < ids.Length; i++)
+            env.KnowPlayer(ids[i], name: "P" + i, power: (i + 1) * 1_000_000);
+        var ev = await env.EventAsync(); // Swordland: 2 teams × 4 rows × 5
+        var type = await env.TypeAsync();
+        foreach (var id in ids)
+            await env.Signups.SubmitAsync(ev, type, new SignupInput(id, null, null, null, null, null), null);
+        var owner = await AdminSession.SignedInAsync(env.Site);
+        var url = $"/admin/events/{ev.Id}";
+        var s = new UserSession(env.Site);
+
+        Assert.Equal(HttpStatusCode.NotFound, (await s.GetAsync($"/sign-ups/{ev.Code}/lineup")).StatusCode);
+
+        var suggest = await owner.PostFormAsync(url, url + "/lineup/suggest", new());
+        Assert.Contains("done=lineup-suggested", suggest.Headers.Location!.OriginalString);
+        var page = await (await owner.GetAsync(url)).Content.ReadAsStringAsync();
+        Assert.Contains("data-lineup-member=\"444444\" data-lineup-place=\"captain-1\"", page);
+        Assert.Contains("data-lineup-member=\"333333\" data-lineup-place=\"captain-2\"", page);
+
+        var move = await owner.PostFormAsync(url, url + "/lineup/move", new() { ["governorId"] = "111111", ["place"] = "captain-1" });
+        Assert.Contains("done=lineup-moved", move.Headers.Location!.OriginalString);
+        var slots = await env.Get<LineupService>().GetAsync(ev.Id);
+        Assert.True(slots.Single(x => x.GovernorId == "111111").Captain);
+        Assert.Equal((1, 1, false), slots.Where(x => x.GovernorId == "444444").Select(x => (x.Team, x.Row, x.Captain)).Single());
+
+        var badMove = await owner.PostFormAsync(url, url + "/lineup/move", new() { ["governorId"] = "111111", ["place"] = "9-1" });
+        Assert.Contains("error=lineup-move", badMove.Headers.Location!.OriginalString);
+
+        var publish = await owner.PostFormAsync(url, url + "/lineup/publish", new());
+        Assert.Contains("done=lineup-published", publish.Headers.Location!.OriginalString);
+        Assert.Single(env.Raised.All.OfType<LineupPublished>(), e => e.EventId == ev.Id);
+
+        var lineup = await s.GetAsync($"/sign-ups/{ev.Code}/lineup");
+        Assert.Equal(HttpStatusCode.OK, lineup.StatusCode);
+        var html = await lineup.Content.ReadAsStringAsync();
+        Assert.Contains("data-lineup-team=\"2\"", html);
+        Assert.Contains("data-lineup-member=\"111111\"", html);
+        Assert.Contains("data-signup-lineup-link", await (await s.GetAsync("/sign-ups/" + ev.Code)).Content.ReadAsStringAsync());
+        Assert.Equal("image/svg+xml", (await s.GetAsync($"/sign-ups/{ev.Code}/lineup/qr.svg")).Content.Headers.ContentType!.MediaType);
+
+        await owner.PostFormAsync(url, url + "/lineup/unpublish", new());
+        Assert.Equal(HttpStatusCode.NotFound, (await s.GetAsync($"/sign-ups/{ev.Code}/lineup")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Lineup_tools_only_for_team_events()
+    {
+        using var env = new EventsEnv();
+        var ev = await env.EventAsync("bear-hunt");
+        var owner = await AdminSession.SignedInAsync(env.Site);
+        var url = $"/admin/events/{ev.Id}";
+        Assert.DoesNotContain("data-admin-lineup", await (await owner.GetAsync(url)).Content.ReadAsStringAsync());
+        var res = await owner.PostFormAsync(url, url + "/lineup/suggest", new());
+        Assert.Contains("error=lineup-no-teams", res.Headers.Location!.OriginalString);
+    }
+}

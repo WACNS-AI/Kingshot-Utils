@@ -48,6 +48,7 @@ public sealed class EventsEnv : IDisposable
                 s.AddSingleton(Raised);
                 s.AddScoped<IDomainEventHandler<EventScheduled>, Collect<EventScheduled>>();
                 s.AddScoped<IDomainEventHandler<EventStartingSoon>, Collect<EventStartingSoon>>();
+                s.AddScoped<IDomainEventHandler<LineupPublished>, Collect<LineupPublished>>();
             });
         _ = Site.Server;
     }

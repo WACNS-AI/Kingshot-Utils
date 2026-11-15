@@ -210,6 +210,7 @@ builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Gif
 builder.Services.AddSingleton<Kingshot_Utils.Events.EventTypeStore>();
 builder.Services.AddSingleton<Kingshot_Utils.Events.EventStore>();
 builder.Services.AddSingleton<Kingshot_Utils.Events.SignupService>();
+builder.Services.AddSingleton<Kingshot_Utils.Events.LineupService>();
 builder.Services.AddSingleton<Kingshot_Utils.Events.GameCalendarService>();
 builder.Services.AddSingleton<Kingshot_Utils.Events.EventScheduleJob>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Events.EventScheduleJob>());

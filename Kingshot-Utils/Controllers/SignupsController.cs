@@ -14,6 +14,9 @@ public sealed record SignupListItem(EventInstance Event, EventType Type, long Co
 /// <summary>One type with a "next" link (it has an upcoming event or a repeat rule).</summary>
 public sealed record SignupNextLink(string Slug, string Name);
 
+/// <summary>The published lineup page.</summary>
+public sealed record LineupPageVm(EventInstance Event, EventType Type, LineupVm Lineup, string PageUrl);
+
 public sealed record SignupsIndexVm(
     IReadOnlyList<SignupListItem> Events,
     IReadOnlyList<SignupNextLink> Next,
@@ -49,6 +52,7 @@ public sealed class SignupsController(
     EventStore events,
     EventTypeStore types,
     SignupService signups,
+    LineupService lineups,
     RecaptchaValidator recaptcha,
     SafeSiteSettings settings,
     TimeProvider time
@@ -226,6 +230,24 @@ public sealed class SignupsController(
         if (await LoadAsync(code, ct) is not ({ } ev, _))
             return NotFound();
         return Content(QrCodes.Svg(AbsoluteUrl("/sign-ups/" + ev.Code)), "image/svg+xml");
+    }
+
+    /// <summary>The published lineup; 404 until the owner publishes it.</summary>
+    [HttpGet("{code}/lineup")]
+    public async Task<IActionResult> Lineup(string code, CancellationToken ct)
+    {
+        if (await LoadAsync(code, ct) is not ({ } ev, { } type) || ev.LineupPublishedUtc is null || !type.HasTeams)
+            return NotFound();
+        var lineup = LineupVm.Arrange(type, await signups.ListAsync(ev.Id, ct), await lineups.GetAsync(ev.Id, ct));
+        return View(new LineupPageVm(ev, type, lineup, AbsoluteUrl($"/sign-ups/{ev.Code}/lineup")));
+    }
+
+    [HttpGet("{code}/lineup/qr.svg")]
+    public async Task<IActionResult> LineupQr(string code, CancellationToken ct)
+    {
+        if (await LoadAsync(code, ct) is not ({ } ev, _) || ev.LineupPublishedUtc is null)
+            return NotFound();
+        return Content(QrCodes.Svg(AbsoluteUrl($"/sign-ups/{ev.Code}/lineup")), "image/svg+xml");
     }
 
     private async Task<(EventInstance, EventType)?> LoadAsync(string code, CancellationToken ct)
