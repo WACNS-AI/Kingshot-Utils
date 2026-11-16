@@ -3341,6 +3341,19 @@ a.home-vs-side:hover .home-vs-name {
 .home-you-name { margin: 0; font-size: var(--ks-text-lg); font-weight: 600; overflow-wrap: anywhere; }
 .home-you-id .meta { margin: 0; }
 .home-you-invite { margin: 0 0 12px; }
+.acct-claims { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.acct-claim { padding: 12px; border: 1px solid var(--ks-hairline); border-radius: var(--ks-radius); background: var(--ks-card); }
+.acct-claim p { margin: 0 0 6px; }
+.acct-claim-code { font-size: var(--ks-text-xl); font-weight: 700; letter-spacing: 0.15em; font-variant-numeric: tabular-nums; }
+.claim-steps { padding-inline-start: 1.25rem; }
+.claim-steps li { margin-block-end: 4px; }
+.claim-form { display: grid; gap: 12px; justify-items: start; }
+.claim-form > div { inline-size: 100%; max-inline-size: 32rem; }
+.admin-claim { display: grid; gap: 10px; padding-block: 12px; border-block-start: 1px solid var(--ks-hairline); }
+.admin-claim:first-of-type { border-block-start: 0; }
+.admin-claim-reject { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.admin-claim-reject .form-control { inline-size: auto; min-inline-size: 12rem; flex: 1 1 12rem; }
+.claim-shot { max-inline-size: 100%; max-block-size: 480px; border: 1px solid var(--ks-hairline); border-radius: var(--ks-radius); }
 
 /* Feature gates: the tap-to-enlarge link around a profile picture, the notice standing in for gated coordinates, plan perks. */
 .profile-avatar-link { flex: none; display: block; line-height: 0; border-radius: var(--ks-radius); }

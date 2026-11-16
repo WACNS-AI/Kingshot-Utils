@@ -20,7 +20,8 @@ public sealed class AccountController(
     UserHomeStore homes,
     SafeSiteSettings settings,
     IMightPulseClient mightPulse,
-    GovernorLinkStore links
+    GovernorLinkStore links,
+    GovernorClaimStore claims
 ) : Controller
 {
     private const string ProviderItem = "provider";
@@ -29,7 +30,7 @@ public sealed class AccountController(
     private const string CallbackPath = "/signin/callback";
 
     private static readonly string[] SignInErrors = ["denied", "failed", "banned"];
-    private static readonly string[] AccountDone = ["linked", "unlinked", "primary", "already", "transferred", "home", "homecleared", "player", "playercleared"];
+    private static readonly string[] AccountDone = ["linked", "unlinked", "primary", "already", "transferred", "home", "homecleared", "player", "playercleared", "claimed", "withdrawn"];
     private static readonly string[] AccountErrors =
     [
         "lastlogin",
@@ -46,7 +47,10 @@ public sealed class AccountController(
         "playerid",
         "playernotfound",
         "playerheld",
+        "claimsoff",
+        "claimfree",
     ];
+    private static readonly string[] ClaimErrors = ["file", "type", "size", "limit", "duplicate"];
 
     // -------------------------------------------------------------- sign in --
     [HttpGet("signin")]
@@ -158,7 +162,7 @@ public sealed class AccountController(
     // -------------------------------------------------------------- account --
     [HttpGet("account")]
     [Authorize(AuthenticationSchemes = AuthSchemes.User)]
-    public async Task<IActionResult> Index(string? r, CancellationToken ct)
+    public async Task<IActionResult> Index(string? r, string? id, CancellationToken ct)
     {
         var user = await accounts.GetAsync(visitor.UserId!.Value, ct);
         if (user is null)
@@ -167,6 +171,7 @@ public sealed class AccountController(
             return Redirect("/signin");
         }
 
+        var s = await settings.GetAsync(ct);
         var linked = user.Logins.Select(l => l.Provider).ToHashSet(StringComparer.Ordinal);
         var addable = EnabledProviders().Where(p => !linked.Contains(p)).ToList();
         var plan = await plans.EffectiveFor(user.Id, ct);
@@ -180,9 +185,16 @@ public sealed class AccountController(
                 plan,
                 assignment?.PlanId == plan.Id ? assignment.EndsUtc : null,
                 await homes.GetAsync(user.Id, ct),
-                (await settings.GetAsync(ct)).HomeKingdomId,
+                s.HomeKingdomId,
                 await links.GetAsync(user.Id, ct)
             )
+            {
+                HeldId = r == "playerheld" && IdParsing.TryParseGovernorId(id, out var held) ? held : null,
+                ClaimsOpen = ClaimsOpen(s),
+                ContactGovernorId = s.ClaimContactGovernorId,
+                Claims = await claims.ForClaimantAsync(user.Id, 10, ct),
+                MovedAway = await claims.MovedAwayFromAsync(user.Id, time.GetUtcNow().UtcDateTime.AddDays(-s.ClaimNoticeDays), ct),
+            }
         );
     }
 
@@ -306,6 +318,89 @@ public sealed class AccountController(
         );
     }
 
+    // ---------------------------------------------------------------- claims --
+    private static bool ClaimsOpen(Settings.SiteSettings s) => s.ClaimsEnabled && !string.IsNullOrWhiteSpace(s.ClaimContactGovernorId);
+
+    /// <summary>The form for claiming an ID another account holds: a screenshot of the claimant's own Governor Profile.</summary>
+    [HttpGet("account/claim")]
+    [Authorize(AuthenticationSchemes = AuthSchemes.User)]
+    public async Task<IActionResult> Claim(string? id, string? e, CancellationToken ct)
+    {
+        var s = await settings.GetAsync(ct);
+        if (!ClaimsOpen(s))
+            return Redirect("/account?r=claimsoff#acct-player");
+        if (!IdParsing.TryParseGovernorId(id, out var gid))
+            return Redirect("/account?r=playerid#acct-player");
+        var holder = await links.HolderOfAsync(gid, ct);
+        if (holder is null)
+            return Redirect("/account?r=claimfree#acct-player");
+        if (holder == visitor.UserId)
+            return Redirect("/account?r=player#acct-player");
+        return View("Claim", new ClaimPageModel(gid, s.ClaimContactGovernorId!, s.ClaimScreenshotMaxKb, Whitelist(e, ClaimErrors)));
+    }
+
+    /// <summary>
+    /// Files a claim. The holder keeps the ID until the owner approves; the claimant is then shown a code to send in an
+    /// in-game mail to the owner's governor. An ID nobody holds any more is simply linked.
+    /// </summary>
+    [HttpPost("account/claim")]
+    [Audit("account.claim")]
+    [Authorize(AuthenticationSchemes = AuthSchemes.User)]
+    [ValidateAntiForgeryToken]
+    [RequestSizeLimit(12 * 1024 * 1024)]
+    public async Task<IActionResult> FileClaim(string? governorId, string? note, IFormFile? screenshot, CancellationToken ct)
+    {
+        var s = await settings.GetAsync(ct);
+        if (!ClaimsOpen(s))
+            return Redirect("/account?r=claimsoff#acct-player");
+        if (!IdParsing.TryParseGovernorId(governorId, out var gid))
+            return Redirect("/account?r=playerid#acct-player");
+        var userId = visitor.UserId!.Value;
+        var holder = await links.HolderOfAsync(gid, ct);
+        if (holder == userId)
+            return Redirect("/account?r=player#acct-player");
+        if (holder is null)
+        {
+            return Redirect(
+                await links.LinkAsync(userId, gid, ct) == GovernorLinkResult.Linked ? "/account?r=player#acct-player" : $"/account/claim?id={gid}"
+            );
+        }
+
+        string Back(string error) => $"/account/claim?id={gid}&e={error}";
+        if (await claims.HasOpenAsync(userId, gid, ct))
+            return Redirect(Back("duplicate"));
+        if (await claims.OpenCountForAsync(userId, ct) >= s.ClaimMaxOpenPerAccount)
+            return Redirect(Back("limit"));
+        if (screenshot is not { Length: > 0 })
+            return Redirect(Back("file"));
+        if (screenshot.Length > s.ClaimScreenshotMaxKb * 1024L)
+            return Redirect(Back("size"));
+
+        byte[] bytes;
+        await using (var stream = screenshot.OpenReadStream())
+        using (var buffer = new MemoryStream())
+        {
+            await stream.CopyToAsync(buffer, ct);
+            bytes = buffer.ToArray();
+        }
+
+        if (ClaimScreenshot.ContentTypeOf(bytes) is not { } type)
+            return Redirect(Back("type"));
+
+        await claims.CreateAsync(gid, userId, holder, note, bytes, type, ct);
+        return Redirect("/account?r=claimed#acct-claims");
+    }
+
+    [HttpPost("account/claim/{id:long}/withdraw")]
+    [Audit("account.claim-withdraw")]
+    [Authorize(AuthenticationSchemes = AuthSchemes.User)]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> WithdrawClaim(long id, CancellationToken ct)
+    {
+        await claims.WithdrawAsync(id, visitor.UserId!.Value, ct);
+        return Redirect("/account?r=withdrawn#acct-claims");
+    }
+
     [HttpPost("account/delete")]
     [Audit("account.delete")]
     [Authorize(AuthenticationSchemes = AuthSchemes.User)]
@@ -365,4 +460,22 @@ public sealed record AccountModel(
     (int Kid, string? Tag)? Home = null,
     int? SiteHomeKid = null,
     GovernorLink? Player = null
-);
+)
+{
+    /// <summary>The ID the player just tried to link that another account holds (offered as a claim).</summary>
+    public string? HeldId { get; init; }
+
+    /// <summary>Claims are switched on and the owner's contact governor is set.</summary>
+    public bool ClaimsOpen { get; init; }
+
+    /// <summary>The owner's governor ID, to message in-game about a claim.</summary>
+    public string? ContactGovernorId { get; init; }
+
+    public IReadOnlyList<GovernorClaim> Claims { get; init; } = [];
+
+    /// <summary>Approved claims that recently took this account's player.</summary>
+    public IReadOnlyList<GovernorClaim> MovedAway { get; init; } = [];
+}
+
+/// <summary>The claim form for <see cref="GovernorId"/>. <see cref="Error"/> is a whitelisted code from the last try.</summary>
+public sealed record ClaimPageModel(string GovernorId, string ContactGovernorId, int MaxKb, string? Error);

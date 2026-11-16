@@ -1960,11 +1960,81 @@
   <data name="Account.Done.playercleared" xml:space="preserve"><value>أُلغي ربط لاعبك.</value></data>
   <data name="Account.Error.playerid" xml:space="preserve"><value>هذا ليس معرّف حاكم. أدخل الرقم المكوّن من 5 إلى 12 خانة من ملف الحاكم.</value></data>
   <data name="Account.Error.playernotfound" xml:space="preserve"><value>لم يُعثر على حاكم بهذا المعرّف. تحقّق من الرقم وحاول مجددًا.</value></data>
-  <data name="Account.Error.playerheld" xml:space="preserve"><value>ربط حساب آخر هذا المعرّف بالفعل. إن كان لك، فتواصل مع مالك الموقع.</value></data>
+  <data name="Account.Error.playerheld" xml:space="preserve"><value>ربط حساب آخر هذا المعرّف بالفعل.</value></data>
   <data name="Home.You.Title" xml:space="preserve"><value>لاعبك</value></data>
   <data name="Home.You.Id" xml:space="preserve"><value>المعرّف</value></data>
   <data name="Home.You.GiftCodes" xml:space="preserve"><value>رموز هدايا لم تُستبدل</value></data>
   <data name="Home.You.Open" xml:space="preserve"><value>افتح ملفك</value></data>
   <data name="Home.You.Link" xml:space="preserve"><value>اربط معرّف الحاكم لترى قوتك ورموز الهدايا الخاصة بك هنا.</value></data>
   <data name="Admin.History.Set.Linked" xml:space="preserve"><value>التقط لقطة يومية لكل لاعب مرتبط (لتغيّره خلال 7 أيام في الصفحة الرئيسية)</value></data>
+  <data name="Account.Error.claimsoff" xml:space="preserve"><value>المطالبات مغلقة حاليًا. تواصل مع مالك الموقع.</value></data>
+  <data name="Account.Error.claimfree" xml:space="preserve"><value>لم يعد أحد يملك هذا المعرّف. اربطه مباشرة.</value></data>
+  <data name="Account.Done.claimed" xml:space="preserve"><value>قُدّمت مطالبتك. أرسل الرمز أدناه في رسالة داخل اللعبة لإكمالها.</value></data>
+  <data name="Account.Done.withdrawn" xml:space="preserve"><value>سُحبت مطالبتك.</value></data>
+  <data name="Account.Player.ClaimIt" xml:space="preserve"><value>هذا حاكمي: قدّم مطالبة</value></data>
+  <data name="Account.Player.Contact" xml:space="preserve"><value>أو راسل هذا الحاكم داخل اللعبة للمساعدة:</value></data>
+  <data name="Account.Player.ClaimsClosed" xml:space="preserve"><value>إن كان لك، فتواصل مع مالك الموقع.</value></data>
+  <data name="Account.Player.MovedAway" xml:space="preserve"><value>نُقل الحاكم {0} إلى حساب آخر بعد قبول مطالبة مدعومة بإثبات. إن كان ذلك خطأ، فتواصل مع مالك الموقع.</value></data>
+  <data name="Account.Claims.Title" xml:space="preserve"><value>مطالباتك</value></data>
+  <data name="Account.Claims.Status.open" xml:space="preserve"><value>بانتظار المراجعة</value></data>
+  <data name="Account.Claims.Status.approved" xml:space="preserve"><value>مقبولة</value></data>
+  <data name="Account.Claims.Status.rejected" xml:space="preserve"><value>مرفوضة</value></data>
+  <data name="Account.Claims.Status.withdrawn" xml:space="preserve"><value>مسحوبة</value></data>
+  <data name="Account.Claims.SendCode" xml:space="preserve"><value>من حساب ذلك الحاكم داخل اللعبة، أرسل هذا الرمز في رسالة إلى الحاكم {0}:</value></data>
+  <data name="Account.Claims.Waiting" xml:space="preserve"><value>يحتفظ الحساب الذي يملك المعرّف به حتى يتحقق مالك الموقع من لقطة الشاشة والرمز.</value></data>
+  <data name="Account.Claims.Withdraw" xml:space="preserve"><value>سحب المطالبة</value></data>
+  <data name="Claim.Title" xml:space="preserve"><value>المطالبة بمعرّف حاكم</value></data>
+  <data name="Claim.Lede" xml:space="preserve"><value>ربط حساب آخر الحاكم {0}. إن كان لك، فأثبت ذلك وسينقله مالك الموقع إليك.</value></data>
+  <data name="Claim.Steps" xml:space="preserve"><value>كيف تعمل</value></data>
+  <data name="Claim.Step.Screenshot" xml:space="preserve"><value>افتح ملف الحاكم الخاص بك داخل اللعبة والتقط لقطة شاشة. يجب أن تظهر المعرّف وقلم تغيير الاسم وأزرار المظاهر والفرقة والإعدادات، وهي لا تظهر إلا في ملفك أنت.</value></data>
+  <data name="Claim.Step.Upload" xml:space="preserve"><value>ارفع لقطة الشاشة أدناه.</value></data>
+  <data name="Claim.Step.Code" xml:space="preserve"><value>ستحصل على رمز قصير. أرسله في رسالة داخل اللعبة من ذلك الحاكم إلى الحاكم</value></data>
+  <data name="Claim.Step.Review" xml:space="preserve"><value>يتحقق مالك الموقع من لقطة الشاشة والرسالة، ثم يقبل المطالبة أو يرفضها.</value></data>
+  <data name="Claim.Keeps" xml:space="preserve"><value>وحتى ذلك الحين، يحتفظ الحساب الذي يملك المعرّف به.</value></data>
+  <data name="Claim.Screenshot" xml:space="preserve"><value>لقطة شاشة لملف الحاكم الخاص بك</value></data>
+  <data name="Claim.ScreenshotHelp" xml:space="preserve"><value>PNG أو JPEG أو WebP، حتى {0} كيلوبايت. لا يراها إلا مالك الموقع، وتُحذف بعد البت في المطالبة.</value></data>
+  <data name="Claim.Note" xml:space="preserve"><value>أي شيء ينبغي أن يعرفه المالك (اختياري)</value></data>
+  <data name="Claim.Submit" xml:space="preserve"><value>تقديم المطالبة</value></data>
+  <data name="Claim.Cancel" xml:space="preserve"><value>إلغاء</value></data>
+  <data name="Claim.Error.file" xml:space="preserve"><value>اختر لقطة شاشة لرفعها.</value></data>
+  <data name="Claim.Error.type" xml:space="preserve"><value>هذا الملف ليس صورة PNG أو JPEG أو WebP.</value></data>
+  <data name="Claim.Error.size" xml:space="preserve"><value>لقطة الشاشة كبيرة جدًا. الحد {0} كيلوبايت.</value></data>
+  <data name="Claim.Error.limit" xml:space="preserve"><value>لديك بالفعل أقصى عدد مسموح من المطالبات المفتوحة. انتظر البت فيها أو اسحب إحداها.</value></data>
+  <data name="Claim.Error.duplicate" xml:space="preserve"><value>لديك بالفعل مطالبة مفتوحة لهذا المعرّف.</value></data>
+  <data name="Admin.Tab.Claims" xml:space="preserve"><value>المطالبات</value></data>
+  <data name="Admin.Claims.Title" xml:space="preserve"><value>المطالبات</value></data>
+  <data name="Admin.Claims.Open" xml:space="preserve"><value>المطالبات المفتوحة</value></data>
+  <data name="Admin.Claims.Help" xml:space="preserve"><value>يقول شخص ما إن معرّف حاكم ربطه حساب آخر يخصه. لا تقبل إلا إذا كانت لقطة الشاشة لملفه هو ووصل الرمز داخل اللعبة من ذلك الحاكم. القبول ينقل المعرّف، ويُبلَّغ المالك السابق في صفحة حسابه.</value></data>
+  <data name="Admin.Claims.OpenEmpty" xml:space="preserve"><value>لا توجد مطالبات مفتوحة.</value></data>
+  <data name="Admin.Claims.GovernorId" xml:space="preserve"><value>معرّف الحاكم</value></data>
+  <data name="Admin.Claims.Code" xml:space="preserve"><value>الرمز المطلوب مطابقته</value></data>
+  <data name="Admin.Claims.Claimant" xml:space="preserve"><value>صاحب المطالبة</value></data>
+  <data name="Admin.Claims.Holder" xml:space="preserve"><value>يملكه الآن</value></data>
+  <data name="Admin.Claims.Filed" xml:space="preserve"><value>تاريخ التقديم</value></data>
+  <data name="Admin.Claims.Note" xml:space="preserve"><value>ملاحظة</value></data>
+  <data name="Admin.Claims.ScreenshotAlt" xml:space="preserve"><value>لقطة شاشة مرسلة إثباتًا للحاكم {0}</value></data>
+  <data name="Admin.Claims.Check" xml:space="preserve"><value>قبل القبول، تحقّق من:</value></data>
+  <data name="Admin.Claims.Check.Id" xml:space="preserve"><value>أن لقطة الشاشة تُظهر المعرّف {0}.</value></data>
+  <data name="Admin.Claims.Check.Own" xml:space="preserve"><value>أنه ملفه هو: قلم تغيير الاسم بجوار الاسم، وأزرار المظاهر والفرقة والإعدادات في الأسفل.</value></data>
+  <data name="Admin.Claims.Check.Code" xml:space="preserve"><value>أن رسالة داخل اللعبة بالرمز {0} وصلت من الحاكم {1}.</value></data>
+  <data name="Admin.Claims.Approve" xml:space="preserve"><value>قبول ونقل المعرّف</value></data>
+  <data name="Admin.Claims.Reject" xml:space="preserve"><value>رفض</value></data>
+  <data name="Admin.Claims.RejectNote" xml:space="preserve"><value>السبب (يظهر لصاحب المطالبة)</value></data>
+  <data name="Admin.Claims.Decided" xml:space="preserve"><value>ما بُتّ فيه مؤخرًا</value></data>
+  <data name="Admin.Claims.DecidedEmpty" xml:space="preserve"><value>لم يُبتّ في شيء بعد.</value></data>
+  <data name="Admin.Claims.Outcome" xml:space="preserve"><value>النتيجة</value></data>
+  <data name="Admin.Claims.DecidedAt" xml:space="preserve"><value>تاريخ القرار</value></data>
+  <data name="Admin.Claims.Done.approved" xml:space="preserve"><value>قُبلت المطالبة. أصبح المعرّف لصاحب المطالبة.</value></data>
+  <data name="Admin.Claims.Done.rejected" xml:space="preserve"><value>رُفضت المطالبة.</value></data>
+  <data name="Admin.Claims.Done.saved" xml:space="preserve"><value>حُفظ.</value></data>
+  <data name="Admin.Claims.Error.missing" xml:space="preserve"><value>لم تعد هذه المطالبة مفتوحة.</value></data>
+  <data name="Admin.Claims.Settings" xml:space="preserve"><value>إعدادات المطالبات</value></data>
+  <data name="Admin.Claims.Set.Enabled" xml:space="preserve"><value>يمكن للاعبين المطالبة بمعرّف ربطه حساب آخر</value></data>
+  <data name="Admin.Claims.Set.Contact" xml:space="preserve"><value>معرّف الحاكم الخاص بك</value></data>
+  <data name="Admin.Claims.Set.ContactHelp" xml:space="preserve"><value>يرسل أصحاب المطالبات رموزهم إلى هذا الحاكم، ويمكن لأي شخص مراسلته بشأن مطالبة. بدونه تكون المطالبات مغلقة.</value></data>
+  <data name="Admin.Claims.Set.MaxKb" xml:space="preserve"><value>أكبر حجم للقطة الشاشة (كيلوبايت)</value></data>
+  <data name="Admin.Claims.Set.MaxOpen" xml:space="preserve"><value>المطالبات المفتوحة لكل حساب</value></data>
+  <data name="Admin.Claims.Set.KeepDays" xml:space="preserve"><value>حذف لقطات الشاشة بعد القرار (أيام)</value></data>
+  <data name="Admin.Claims.Set.KeepDaysHelp" xml:space="preserve"><value>0 يحذف لقطة الشاشة فور البت في المطالبة.</value></data>
+  <data name="Admin.Claims.Set.NoticeDays" xml:space="preserve"><value>إبلاغ المالك السابق لمدة (أيام)</value></data>
 </root>

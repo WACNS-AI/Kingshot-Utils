@@ -61,6 +61,30 @@
 
     <section class="acct-section" aria-labelledby="acct-player" data-account-player="@(Model.Player is null ? "none" : "linked")">
         <h2 id="acct-player" class="section-head">@L["Account.Player.Title"]</h2>
+        @foreach (var moved in Model.MovedAway)
+        {
+            <div class="notice notice--warn" role="status" data-account-player-moved="@moved.GovernorId">
+                <span class="notice-swatch" aria-hidden="true"></span>
+                <p class="notice-text">@L["Account.Player.MovedAway", moved.GovernorId]</p>
+            </div>
+        }
+        @if (Model.HeldId is { } heldId)
+        {
+            <div class="notice notice--info" data-account-player-held="@heldId">
+                <span class="notice-swatch" aria-hidden="true"></span>
+                <p class="notice-text">
+                    @if (Model.ClaimsOpen)
+                    {
+                        <a href="/account/claim?id=@heldId" data-account-claim-link>@L["Account.Player.ClaimIt"]</a>
+                        <span>@L["Account.Player.Contact"]</span> <span dir="ltr" class="num">@Model.ContactGovernorId</span>
+                    }
+                    else
+                    {
+                        @L["Account.Player.ClaimsClosed"]
+                    }
+                </p>
+            </div>
+        }
         @if (Model.Player is { } linked)
         {
             <p class="meta" data-account-player-id="@linked.GovernorId">
@@ -90,6 +114,39 @@
             </form>
         }
     </section>
+
+    @if (Model.Claims.Count > 0)
+    {
+        <section class="acct-section" aria-labelledby="acct-claims" data-account-claims>
+            <h2 id="acct-claims" class="section-head">@L["Account.Claims.Title"]</h2>
+            <ul class="acct-claims">
+                @foreach (var c in Model.Claims)
+                {
+                    var status = c.Status.ToString().ToLowerInvariant();
+                    <li class="acct-claim" data-claim="@c.Id" data-claim-status="@status">
+                        <p>
+                            <strong dir="ltr" class="num">@c.GovernorId</strong>
+                            <span class="acct-tag">@L[$"Account.Claims.Status.{status}"]</span>
+                        </p>
+                        @if (c.Status == GovernorClaimStatus.Open)
+                        {
+                            <p class="meta">@L["Account.Claims.SendCode", Model.ContactGovernorId ?? ""]</p>
+                            <p class="acct-claim-code" dir="ltr" data-claim-code>@c.Code</p>
+                            <p class="meta">@L["Account.Claims.Waiting"]</p>
+                            <form method="post" action="/account/claim/@c.Id/withdraw">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-outline-primary btn-sm" data-claim-withdraw>@L["Account.Claims.Withdraw"]</button>
+                            </form>
+                        }
+                        else if (c.DecisionNote is { } why)
+                        {
+                            <p class="meta" dir="auto">@why</p>
+                        }
+                    </li>
+                }
+            </ul>
+        </section>
+    }
 
     <section class="acct-section" aria-labelledby="acct-home" data-account-home="@(Model.Home is null ? "site" : "own")">
         <h2 id="acct-home" class="section-head">@L["Account.Home.Title"]</h2>

@@ -43,6 +43,7 @@ public static class AdminNavigation
                 new("plans", "/admin/plans", "Admin.Tab.Plans"),
                 new("access", "/admin/access", "Admin.Tab.Access"),
                 new("providers", "/admin/providers", "Admin.Tab.Providers"),
+                new("claims", "/admin/claims", "Admin.Tab.Claims"),
             ]
         ),
         new(
