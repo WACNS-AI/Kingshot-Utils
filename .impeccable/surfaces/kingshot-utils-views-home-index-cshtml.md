@@ -45,7 +45,7 @@ related_targets: ["Kingshot-Utils/Views/Shared/_Layout.cshtml"]
 **OWN-WORLD:**
 - **Shell:** deep woad-indigo `#1F2D45` header and bottom tab bar, with a weld-gold `#D1A72A` rule.
 - **Ground:** cool flax-grey linen `#E3E5E0` with a faint warp/weft texture, and lighter linen cards `#F3F4F0` with a `#C5C9BF` hairline. Never a warm cream or beige ground; the warmth comes from the wool colours.
-- **Wool data series:** woad `#2E5C8A`, madder `#A23B2C`, weld `#D1A72A`, sage `#6E8B4E`, teal `#3E7E78`, plus indigo, buff and sky extras. Alliances use woad, madder, sky, sage, teal, indigo, buff; never weld.
+- **Wool data series:** woad `#2E5C8A`, madder `#A23B2C`, weld `#D1A72A`, sage `#6E8B4E`, teal `#3E7E78`, plus indigo, buff, sky and heather extras. Alliances use woad, madder, sky, sage, teal, heather, buff; never weld or indigo.
   - Each alliance keeps one wool colour everywhere: map, tables, charts. A legend decodes it.
 - **States:** madder means loss or enemy, sage means win or joined, weld means milestone or stale warning.
 - **Stitching:** dashed "stitch" rules mark woven elements (the chronicle band, score bars). Plain hairlines elsewhere.

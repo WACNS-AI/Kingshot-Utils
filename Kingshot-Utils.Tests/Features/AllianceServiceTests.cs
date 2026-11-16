@@ -206,7 +206,8 @@ public class AllianceColourTests
     public void Every_series_token_is_defined_and_none_is_a_state_colour()
     {
         // Weld means stale and milestone, madder loss, sage win (the Fixed State Rule); an alliance drawn in weld
-        // reads as stale. Madder and sage stay in the series by decision; weld must not come back.
+        // reads as stale. Madder and sage stay in the series by decision; weld must not come back. Wool indigo means
+        // information and could not be told from woad, so it stays out too.
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Kingshot-Utils.slnx")))
             dir = dir.Parent;
@@ -218,6 +219,7 @@ public class AllianceColourTests
             var token = System.Text.RegularExpressions.Regex.Match(css, $@"--ks-series-{n}:\s*([^;]+);");
             Assert.True(token.Success, $"--ks-series-{n} is missing");
             Assert.DoesNotContain("weld", token.Groups[1].Value);
+            Assert.DoesNotContain("indigo", token.Groups[1].Value);
             Assert.Contains($".ally-c{n} {{ --ally: var(--ks-series-{n}); }}", css);
         }
     }

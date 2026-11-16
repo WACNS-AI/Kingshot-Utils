@@ -24,6 +24,7 @@ colors:
   wool-indigo: "#4B5A8C"
   wool-buff: "#B8976A"
   wool-sky: "#4890DE"
+  wool-heather: "#B466AE"
   sage-ink: "#4C6435"
   weld-ink: "#6E5410"
   tint-woad: "#DCE6F0"
@@ -162,9 +163,10 @@ A cool linen-and-indigo ground carrying a saturated dyed-wool palette that only 
 - **Sage** (wool-sage): win and joined. For text and filled badges use **Sage Ink** (sage-ink).
 
 ### Tertiary
-- **Sky** (wool-sky): the third alliance series only. A light woad, told apart from woad and indigo by lightness; it took the slot from weld so no alliance reads as stale.
+- **Sky** (wool-sky): the third alliance series only. A light woad, told apart from woad by lightness; it took the slot from weld so no alliance reads as stale.
+- **Heather** (wool-heather): the sixth alliance series only. It took the slot from wool indigo, which read as woad (and means information).
 - **Teal** (wool-teal): the members fill and the fifth alliance series.
-- **Wool Indigo** (wool-indigo): information state, notice swatches, sixth series.
+- **Wool Indigo** (wool-indigo): information state and notice swatches. Never an alliance colour.
 - **Buff** (wool-buff): seventh series only.
 - **Tints** (tint-woad, tint-madder, tint-weld, tint-sage, tint-indigo): pale backgrounds for state rows, selected dropdown items, skill-level cells, rank tags and the text selection. Tints carry state on a surface; the full wool colour carries it on a mark.
 
