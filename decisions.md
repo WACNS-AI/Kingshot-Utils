@@ -1,5 +1,15 @@
 # Decisions
 
+## 2026-11-16 · Our files are versioned by their contents and cached for a year
+- Decided by: the owner asked for cache-busting on new uploads; Claude chose the method
+- Why: every local file a page links (CSS, JS, fonts, icons, the logo, the link-preview image, the manifest's icons)
+  gets `?v=<hash of the file>` from `asp-append-version` / `IFileVersionProvider`. A changed file gets a new URL on the
+  next page load, an unchanged one keeps its URL, and nobody has to bump a number. A request carrying `v` is answered
+  with `Cache-Control: public, max-age=31536000, immutable` (Security/VersionedAssetCaching.cs); without `v` the default
+  short cache stays, so a bookmarked or crawled file can never get stuck.
+- Rejected: a hand-typed release stamp (`?v=2022.09.4`, as in the owner's company project): it changes every file's
+  URL on every release, and a forgotten bump leaves users on old files.
+
 ## 2026-11-15 · Test databases are pooled and reset, not copied fresh per test
 - Decided by: Claude, default
 - Why: measured on the owner's PC, copying the template's tables into a new database took as long as running the

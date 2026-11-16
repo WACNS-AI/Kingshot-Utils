@@ -1,5 +1,6 @@
 @using System.Globalization
 @inject SafeSiteSettings SiteSettings
+@inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider FileVersions
 @inject Kingshot_Utils.Accounts.CurrentVisitor Visitor
 @inject Kingshot_Utils.Accounts.AuthProviderStore AuthProviders
 @inject Kingshot_Utils.Access.IAccessService Access
@@ -55,9 +56,9 @@
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
     <meta name="theme-color" content="#1F2D45"/>
-    <link rel="icon" href="~/favicon.ico" sizes="16x16 32x32 48x48"/>
-    <link rel="icon" href="~/img/brand/favicon.svg" type="image/svg+xml"/>
-    <link rel="apple-touch-icon" href="~/img/brand/apple-touch-icon.png"/>
+    <link rel="icon" href="~/favicon.ico" sizes="16x16 32x32 48x48" asp-append-version="true"/>
+    <link rel="icon" href="~/img/brand/favicon.svg" type="image/svg+xml" asp-append-version="true"/>
+    <link rel="apple-touch-icon" href="~/img/brand/apple-touch-icon.png" asp-append-version="true"/>
     <link rel="manifest" href="/site.webmanifest"/>
     <script src="~/js/early.js" asp-append-version="true"></script>
     <meta name="description" content="@description"/>
@@ -69,7 +70,7 @@
     @{
         // A page's own image (a player's avatar, an alliance flag) wins; every other page shares the brand card.
         var ownImage = ViewData[PreviewKeys.Image] as string;
-        var shareImage = ownImage ?? "/img/brand/og-default.png";
+        var shareImage = ownImage ?? FileVersions.AddFileVersionToPath(Context.Request.PathBase, "/img/brand/og-default.png");
     }
     @* Our own /img/ links are made absolute: link previews need a full URL. *@
     <meta property="og:image" content="@(shareImage.StartsWith('/') ? $"{Context.Request.Scheme}://{Context.Request.Host}{Context.Request.PathBase}{shareImage}" : shareImage)"/>
@@ -82,14 +83,14 @@
     <meta name="twitter:card" content="@(ownImage is null ? "summary_large_image" : "summary")"/>
     <title>@(ViewData["Title"] is { } title ? $"{title} · {site.SiteName}" : site.SiteName)</title>
     @await RenderSectionAsync("Head", required: false)
-    <link rel="preload" href="~/fonts/ReadexPro-Variable.ttf" as="font" type="font/ttf" crossorigin/>
+    <link rel="preload" href="~/fonts/ReadexPro-Variable.ttf" as="font" type="font/ttf" crossorigin asp-append-version="true"/>
     @if (rtl)
     {
-        <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css"/>
+        <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" asp-append-version="true"/>
     }
     else
     {
-        <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css"/>
+        <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" asp-append-version="true"/>
     }
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true"/>
 </head>
@@ -99,7 +100,7 @@
 <header class="shell">
     <div class="shell-bar">
         <a class="brand" href="~/">
-            <img class="brand-mark" src="~/img/brand/mark-on-dark.svg" alt="" width="32" height="32"/>
+            <img class="brand-mark" src="~/img/brand/mark-on-dark.svg" alt="" width="32" height="32" asp-append-version="true"/>
             <span class="brand-name">@site.SiteName</span>
             @if (site.HomeKingdomId is > 0)
             {
@@ -262,8 +263,8 @@
 @* Spoken result of a copy button (site.js fills it from these texts). *@
 <p id="copy-status" class="visually-hidden" aria-live="polite" data-copied="@L["Copy.Done"]" data-copy-failed="@L["Copy.Failed"]"></p>
 
-<script src="~/lib/jquery/dist/jquery.min.js"></script>
-<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/lib/jquery/dist/jquery.min.js" asp-append-version="true"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js" asp-append-version="true"></script>
 <script src="~/js/site.js" asp-append-version="true"></script>
 @await RenderSectionAsync("Scripts", required: false)
 </body>
