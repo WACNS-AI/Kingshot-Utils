@@ -2,6 +2,7 @@ using System.Globalization;
 using Kingshot_Utils.Admin;
 using Kingshot_Utils.Crawler;
 using Kingshot_Utils.Features.Input;
+using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Storage;
 using Kingshot_Utils.Search;
 using Kingshot_Utils.Settings;
@@ -28,6 +29,8 @@ public sealed class CrawlerForm
     public bool PlayerDetails { get; set; }
     public bool RefreshStored { get; set; }
     public int? RetryMinutes { get; set; }
+    public int? WaitSeconds { get; set; }
+    public bool FollowUp { get; set; }
     public int? SearchMinChars { get; set; }
     public int? SearchSuggestResults { get; set; }
     public int? SearchMaxResults { get; set; }
@@ -50,6 +53,8 @@ public sealed class CrawlerForm
             PlayerDetails = s.CrawlerPlayerDetails,
             RefreshStored = s.CrawlerRefreshStored,
             RetryMinutes = s.CrawlerRetryMinutes,
+            WaitSeconds = s.CrawlerWaitSeconds,
+            FollowUp = s.CrawlerFollowUp,
             SearchMinChars = s.SearchMinChars,
             SearchSuggestResults = s.SearchSuggestResults,
             SearchMaxResults = s.SearchMaxResults,
@@ -148,6 +153,9 @@ public sealed class AdminCrawlerController(
             errors.Add("Reserve");
         if (form.RetryMinutes is not (>= 1 and <= 1440))
             errors.Add("Retry");
+        form.WaitSeconds ??= current.CrawlerWaitSeconds; // left out of the form (an older page): keep it
+        if (form.WaitSeconds is not (>= 0 and <= MightPulseHttpClient.MaxWaitSeconds))
+            errors.Add("Wait");
         if (form.SearchMinChars is not (>= 1 and <= 20))
             errors.Add("MinChars");
         if (form.SearchSuggestResults is not (>= 1 and <= 20))
@@ -175,6 +183,8 @@ public sealed class AdminCrawlerController(
             CrawlerPlayerDetails = form.PlayerDetails,
             CrawlerRefreshStored = form.RefreshStored,
             CrawlerRetryMinutes = form.RetryMinutes!.Value,
+            CrawlerWaitSeconds = form.WaitSeconds!.Value,
+            CrawlerFollowUp = form.FollowUp,
             SearchMinChars = form.SearchMinChars!.Value,
             SearchSuggestResults = form.SearchSuggestResults!.Value,
             SearchMaxResults = form.SearchMaxResults!.Value,

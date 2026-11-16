@@ -976,6 +976,9 @@
   <data name="Admin.Crawler.Set.Tick" xml:space="preserve"><value>Run every (seconds)</value></data>
   <data name="Admin.Crawler.Set.Alliances" xml:space="preserve"><value>Top alliances per kingdom (0–100)</value></data>
   <data name="Admin.Crawler.Set.Retry" xml:space="preserve"><value>Retry a failed fetch after (minutes, doubles each time)</value></data>
+  <data name="Admin.Crawler.Set.Wait" xml:space="preserve"><value>Wait for an update (seconds, 0 to 60)</value></data>
+  <data name="Admin.Crawler.Set.WaitHelp" xml:space="preserve"><value>When MightPulse only has an old copy of a player or alliance, it updates it while the crawler waits, so the one request brings back new data. 0 stores the old copy.</value></data>
+  <data name="Admin.Crawler.Set.FollowUp" xml:space="preserve"><value>If the update takes longer than the wait, fetch it again once it is ready (free within 10 minutes)</value></data>
   <data name="Admin.Crawler.Set.RefreshStored" xml:space="preserve"><value>Also re-fetch everything already stored once it is older than the interval (usually not needed: refresh on view keeps what people open fresh, at a fraction of the calls)</value></data>
   <data name="Admin.Crawler.Set.TopPlayers" xml:space="preserve"><value>Also keep each kingdom's top-players board</value></data>
   <data name="Admin.Crawler.Set.PlayerDetails" xml:space="preserve"><value>Also fetch full details (heroes, gear) of every alliance member</value></data>
@@ -1005,13 +1008,14 @@
   <data name="Admin.Crawler.Error.Reserve" xml:space="preserve"><value>Calls kept for visitors must be 0 or more.</value></data>
   <data name="Admin.Crawler.Stop.list_rejected" xml:space="preserve"><value>the kingdom list was refused (MightPulse does not accept this page size; try 24)</value></data>
   <data name="Admin.Crawler.Stop.list_failed" xml:space="preserve"><value>the kingdom list could not be read; it is tried again next run</value></data>
+  <data name="Admin.Crawler.Error.Wait" xml:space="preserve"><value>The wait for an update must be 0 to 60 seconds.</value></data>
   <data name="Admin.Crawler.Error.Retry" xml:space="preserve"><value>The retry wait must be 1 to 1440 minutes.</value></data>
   <data name="Admin.Crawler.Error.MinChars" xml:space="preserve"><value>The shortest search must be 1 to 20 characters.</value></data>
   <data name="Admin.Crawler.Error.MaxResults" xml:space="preserve"><value>Results per search must be 5 to 200.</value></data>
   <data name="Admin.Tab.Usage" xml:space="preserve"><value>API usage</value></data>
   <data name="Admin.Usage.Title" xml:space="preserve"><value>API usage</value></data>
   <data name="Admin.Usage.Heading" xml:space="preserve"><value>Where the MightPulse quota goes</value></data>
-  <data name="Admin.Usage.Help" xml:space="preserve"><value>Every data call the site makes is recorded with who asked for it. "Charged" counts calls that lowered the key's remaining daily quota; MightPulse answers from its own recent copy without charging.</value></data>
+  <data name="Admin.Usage.Help" xml:space="preserve"><value>Every data call the site makes is recorded with who asked for it. "Charged" counts calls that lowered the key's remaining daily quota; the call that picks up an update MightPulse just made is free, so it is not charged.</value></data>
   <data name="Admin.Usage.Today" xml:space="preserve"><value>Quota today</value></data>
   <data name="Admin.Usage.LiveDay" xml:space="preserve"><value>Used today (MightPulse)</value></data>
   <data name="Admin.Usage.LiveMinute" xml:space="preserve"><value>Used this minute</value></data>

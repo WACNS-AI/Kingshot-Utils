@@ -976,6 +976,9 @@
   <data name="Admin.Crawler.Set.Tick" xml:space="preserve"><value>التشغيل كل (ثانية)</value></data>
   <data name="Admin.Crawler.Set.Alliances" xml:space="preserve"><value>أقوى التحالفات لكل مملكة (0–100)</value></data>
   <data name="Admin.Crawler.Set.Retry" xml:space="preserve"><value>إعادة محاولة الجلب الفاشل بعد (دقائق، تتضاعف كل مرة)</value></data>
+  <data name="Admin.Crawler.Set.Wait" xml:space="preserve"><value>انتظار التحديث (ثوانٍ، من 0 إلى 60)</value></data>
+  <data name="Admin.Crawler.Set.WaitHelp" xml:space="preserve"><value>عندما لا يملك MightPulse إلا نسخة قديمة من لاعب أو تحالف، يحدّثها بينما ينتظر الزاحف، فيعيد الطلب الواحد بيانات جديدة. القيمة 0 تحفظ النسخة القديمة.</value></data>
+  <data name="Admin.Crawler.Set.FollowUp" xml:space="preserve"><value>إذا استغرق التحديث أطول من مهلة الانتظار، يُعاد جلبه حين يجهز (مجانًا خلال 10 دقائق)</value></data>
   <data name="Admin.Crawler.Set.RefreshStored" xml:space="preserve"><value>إعادة جلب كل ما هو مخزّن أيضًا عندما يصبح أقدم من الفترة (غير ضروري عادةً: التحديث عند العرض يُبقي ما يفتحه الناس حديثًا بجزء بسيط من الطلبات)</value></data>
   <data name="Admin.Crawler.Set.TopPlayers" xml:space="preserve"><value>الاحتفاظ أيضًا بلوحة أقوى اللاعبين لكل مملكة</value></data>
   <data name="Admin.Crawler.Set.PlayerDetails" xml:space="preserve"><value>جلب التفاصيل الكاملة (الأبطال والعتاد) لكل عضو في التحالف أيضًا</value></data>
@@ -1005,13 +1008,14 @@
   <data name="Admin.Crawler.Error.Reserve" xml:space="preserve"><value>يجب أن تكون الطلبات المحجوزة للزوار 0 أو أكثر.</value></data>
   <data name="Admin.Crawler.Stop.list_rejected" xml:space="preserve"><value>رُفض طلب قائمة الممالك (MightPulse لا يقبل حجم الصفحة هذا؛ جرّب 24)</value></data>
   <data name="Admin.Crawler.Stop.list_failed" xml:space="preserve"><value>تعذّرت قراءة قائمة الممالك؛ ستُعاد المحاولة في التشغيل التالي</value></data>
+  <data name="Admin.Crawler.Error.Wait" xml:space="preserve"><value>يجب أن تكون مهلة انتظار التحديث من 0 إلى 60 ثانية.</value></data>
   <data name="Admin.Crawler.Error.Retry" xml:space="preserve"><value>يجب أن تكون مهلة إعادة المحاولة من 1 إلى 1440 دقيقة.</value></data>
   <data name="Admin.Crawler.Error.MinChars" xml:space="preserve"><value>يجب أن يكون أقصر بحث من 1 إلى 20 حرفًا.</value></data>
   <data name="Admin.Crawler.Error.MaxResults" xml:space="preserve"><value>يجب أن يكون عدد النتائج من 5 إلى 200.</value></data>
   <data name="Admin.Tab.Usage" xml:space="preserve"><value>استهلاك API</value></data>
   <data name="Admin.Usage.Title" xml:space="preserve"><value>استهلاك API</value></data>
   <data name="Admin.Usage.Heading" xml:space="preserve"><value>أين تذهب حصة MightPulse</value></data>
-  <data name="Admin.Usage.Help" xml:space="preserve"><value>تُسجَّل كل عملية جلب بيانات يجريها الموقع مع الجهة التي طلبتها. "المحتسب" يعدّ الطلبات التي خفّضت الحصة اليومية المتبقية للمفتاح؛ إذ يجيب MightPulse من نسخته الحديثة دون احتساب.</value></data>
+  <data name="Admin.Usage.Help" xml:space="preserve"><value>تُسجَّل كل عملية جلب بيانات يجريها الموقع مع الجهة التي طلبتها. "المحتسب" يعدّ الطلبات التي خفّضت الحصة اليومية المتبقية للمفتاح؛ أما الطلب الذي يجلب تحديثًا أجراه MightPulse للتو فهو مجاني ولا يُحتسب.</value></data>
   <data name="Admin.Usage.Today" xml:space="preserve"><value>الحصة اليوم</value></data>
   <data name="Admin.Usage.LiveDay" xml:space="preserve"><value>المستخدم اليوم (MightPulse)</value></data>
   <data name="Admin.Usage.LiveMinute" xml:space="preserve"><value>المستخدم هذه الدقيقة</value></data>

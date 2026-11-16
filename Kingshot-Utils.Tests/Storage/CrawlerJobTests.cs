@@ -174,6 +174,53 @@ public class CrawlerJobTests
     }
 
     [Fact]
+    public async Task An_old_copy_still_updating_is_fetched_once_more_inside_the_free_window_without_spending_budget()
+    {
+        using var e = new Env();
+        await e.Configure(s => Home(s) with { CrawlerAlliancesPerKingdom = 1 });
+        var alliance = Fixture<AllianceDto>("alliance_full.json");
+        var allianceCalls = 0;
+        e.Refresher.Rule = key =>
+            !key.StartsWith("alliance:", StringComparison.Ordinal) ? null
+            : ++allianceCalls == 1
+                ? new MightPulseResult<object>(MightPulseStatus.Ok, alliance, RetryAfter: TimeSpan.FromSeconds(20), UpdateQueued: true)
+            : new MightPulseResult<object>(MightPulseStatus.Ok, alliance, FreeCall: true);
+
+        Assert.Equal(2, await e.Job.RunOnceAsync(T0, default)); // kingdom + alliance
+        var key = e.Refresher.Calls.Single(c => c.StartsWith("alliance:", StringComparison.Ordinal));
+        Assert.Equal(T0.AddSeconds(20).UtcDateTime, await e.DueOf(key));
+
+        Assert.Equal(0, await e.Job.RunOnceAsync(T0.AddSeconds(20), default)); // the follow-up is free
+        Assert.Equal(2, allianceCalls);
+        Assert.Equal(T0.AddSeconds(20).AddHours(24).UtcDateTime, await e.DueOf(key));
+        Assert.Equal(2, await e.Db.ExecuteScalarAsync<int>("SELECT calls FROM crawl_calls"));
+    }
+
+    [Fact]
+    public async Task Only_one_follow_up_and_none_when_turned_off()
+    {
+        using var e = new Env();
+        await e.Configure(s => Home(s) with { CrawlerAlliancesPerKingdom = 1 });
+        var alliance = Fixture<AllianceDto>("alliance_full.json");
+        e.Refresher.Rule = key =>
+            key.StartsWith("alliance:", StringComparison.Ordinal)
+                ? new MightPulseResult<object>(MightPulseStatus.Ok, alliance, RetryAfter: TimeSpan.FromHours(1), UpdateQueued: true)
+                : null;
+
+        await e.Job.RunOnceAsync(T0, default);
+        var key = e.Refresher.Calls.Single(c => c.StartsWith("alliance:", StringComparison.Ordinal));
+        Assert.Equal(T0.Add(CrawlerJob.MaxFollowUpDelay).UtcDateTime, await e.DueOf(key)); // kept inside the 10 minutes
+        var at = T0.Add(CrawlerJob.MaxFollowUpDelay);
+        await e.Job.RunOnceAsync(at, default);
+        Assert.Equal(at.AddHours(24).UtcDateTime, await e.DueOf(key)); // still updating: back to the normal schedule
+
+        await e.Configure(s => s with { CrawlerFollowUp = false });
+        var later = at.AddHours(24);
+        await e.Job.RunOnceAsync(later, default);
+        Assert.Equal(later.AddHours(24).UtcDateTime, await e.DueOf(key));
+    }
+
+    [Fact]
     public async Task Player_details_come_50_per_call_and_are_stored_per_player()
     {
         using var e = new Env();

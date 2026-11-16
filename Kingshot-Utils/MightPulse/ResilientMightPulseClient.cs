@@ -143,7 +143,7 @@ public sealed class ResilientMightPulseClient(
         };
 
     private static MightPulseResult<object> Box<T>(MightPulseResult<T> r) =>
-        new(r.Status, r.Value, r.IsStale, r.AgeSeconds, r.RetryAfter, r.ErrorCode, r.ResourceKey, r.DataTime);
+        new(r.Status, r.Value, r.IsStale, r.AgeSeconds, r.RetryAfter, r.ErrorCode, r.ResourceKey, r.DataTime, r.UpdateQueued, r.FreeCall);
 
     // Each resource is stored in its widest form so one stored copy answers every view of it.
     private Task<MightPulseResult<PlayerDto>> Player(PlayerResource r, CallPriority p, bool refresh, long? user, CancellationToken ct) =>
@@ -269,11 +269,17 @@ public sealed class ResilientMightPulseClient(
             return new MightPulseResult<T>(MightPulseStatus.Unavailable, ErrorCode: "bot", ResourceKey: key);
 
         // A refresh asks MightPulse for recent data: the Refresh button for live data, background work for a copy at most
-        // BackgroundMaxAgeMinutes old (which MightPulse serves from its own cache without charging, when it has one).
+        // BackgroundMaxAgeMinutes old. An older copy makes MightPulse queue an update; every call counts the same either way
+        // (only /usage and the follow-up after an update are free).
         int? maxAge =
             !refresh ? null
             : priority == CallPriority.Interactive ? Math.Max(MightPulseHttpClient.MinMaxAgeSeconds, s.RefreshButtonMaxAgeSeconds)
             : Math.Max(MightPulseHttpClient.MinMaxAgeSeconds, s.BackgroundMaxAgeMinutes * 60);
+        // The crawler lets MightPulse finish that update within the call, so the one request it pays for brings back new data.
+        int? wait =
+            refresh && ApiCallSource.Now == ApiCallSource.Crawler && s.CrawlerWaitSeconds > 0
+                ? Math.Min(MightPulseHttpClient.MaxWaitSeconds, s.CrawlerWaitSeconds)
+                : null;
 
         MightPulseResult<T>? result = null;
         int? keyId = null;
@@ -296,7 +302,7 @@ public sealed class ResilientMightPulseClient(
             keyId = lease.KeyId;
             try
             {
-                result = await call(factory.ForLease(lease, maxAge)).ConfigureAwait(false);
+                result = await call(factory.ForLease(lease, maxAge, wait)).ConfigureAwait(false);
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested)
             {

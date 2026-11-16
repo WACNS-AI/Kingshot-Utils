@@ -72,7 +72,7 @@ public sealed record ApiUsageSummary(
 /// <summary>
 /// The ledger of MightPulse data calls (<c>api_calls</c>): written through a bounded queue in batches, read by the
 /// API usage page and by the background budget. "Charged" is estimated per key from the drop in the remaining daily
-/// quota between consecutive calls (MightPulse answers from its own cache without charging).
+/// quota between consecutive calls (MightPulse does not charge /usage or the follow-up call after an update).
 /// </summary>
 public sealed class ApiCallLog(IMySqlDb db, ISiteSettingsService settings, TimeProvider time, ILogger<ApiCallLog>? logger = null)
     : BackgroundService

@@ -51,6 +51,62 @@ public class MightPulseHttpClientTests
     }
 
     [Fact]
+    public async Task Max_age_and_wait_go_on_player_and_alliance_calls_only_and_wait_is_capped_at_60()
+    {
+        var h = new FakeHttpHandler();
+        var c = new MightPulseHttpClient(
+            new HttpClient(h),
+            Options.Create(new MightPulseOptions()),
+            "test-key",
+            maxAgeSeconds: 1800,
+            waitSeconds: 90
+        );
+        h.Enqueue(HttpStatusCode.OK, Fixture("player_full.json"));
+        await c.GetPlayerAsync("1");
+        h.Enqueue(HttpStatusCode.OK, "{}");
+        await c.GetPlayersAsync(["1", "2"]);
+        h.Enqueue(HttpStatusCode.OK, "{}");
+        await c.GetAllianceAsync(5, "AbC");
+        h.Enqueue(HttpStatusCode.OK, "{}");
+        await c.GetRanksAsync(5, "kills");
+        for (var i = 0; i < 3; i++)
+        {
+            Assert.Contains("&max_age=1800", h.Requests[i].RequestUri!.ToString());
+            Assert.Contains("&wait=60", h.Requests[i].RequestUri!.ToString());
+        }
+        Assert.DoesNotContain("wait", h.Requests[3].RequestUri!.ToString());
+        Assert.DoesNotContain("max_age", h.Requests[3].RequestUri!.ToString());
+    }
+
+    [Fact]
+    public async Task A_zero_wait_sends_none()
+    {
+        var h = new FakeHttpHandler();
+        var c = new MightPulseHttpClient(new HttpClient(h), Options.Create(new MightPulseOptions()), "test-key", waitSeconds: 0);
+        h.Enqueue(HttpStatusCode.OK, Fixture("player_full.json"));
+        await c.GetPlayerAsync("1");
+        Assert.DoesNotContain("wait", h.Requests.Single().RequestUri!.ToString());
+    }
+
+    [Fact]
+    public async Task An_older_copy_is_marked_update_queued_and_the_free_follow_up_is_recognised()
+    {
+        var (c, h) = Create();
+        h.Enqueue(HttpStatusCode.OK, """{"ok":true,"fresh":false,"refresh":"queued","retry_after":20}""");
+        var first = await c.GetAllianceAsync(5, "AbC");
+        Assert.True(first.UpdateQueued);
+        Assert.False(first.FreeCall);
+        Assert.Equal(TimeSpan.FromSeconds(20), first.RetryAfter);
+
+        var free = new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("""{"ok":true,"fresh":true}""") };
+        free.Headers.Add("X-Free-Followup", "1");
+        h.Enqueue(free);
+        var second = await c.GetAllianceAsync(5, "AbC");
+        Assert.False(second.UpdateQueued);
+        Assert.True(second.FreeCall);
+    }
+
+    [Fact]
     public async Task Without_force_fresh_no_max_age_is_sent()
     {
         var (c, h) = Create();
