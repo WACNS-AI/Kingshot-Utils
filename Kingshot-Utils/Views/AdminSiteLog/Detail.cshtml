@@ -1,0 +1,63 @@
+@using System.Globalization
+@using Kingshot_Utils.MightPulse.Site
+@model SiteRequest
+@{
+    ViewData["Title"] = L["Admin.SiteLog.Detail"].Value;
+    var inv = CultureInfo.InvariantCulture;
+}
+
+<div class="admin">
+<partial name="_AdminNav" model="@("sitelog")" />
+
+<div class="admin-panes">
+    <section class="admin-card">
+    <div class="admin-card-head">
+        <h2 class="admin-card-title">@L["Admin.SiteLog.Detail"]</h2>
+    </div>
+    <dl class="admin-facts" data-sitelog-detail="@Model.Id">
+        <div><dt>@L["Admin.Log.Time"]</dt><dd><time datetime="@Model.Utc.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", inv)" data-local="both">@Model.Utc.ToString("yyyy-MM-dd HH:mm:ss.fff", inv) UTC</time></dd></div>
+        <div><dt>@L["Admin.SiteLog.Outcome"]</dt><dd dir="ltr"><span class="admin-state @(Model.IsOk ? "admin-state--ok" : Model.Outcome == SiteOutcome.NotIndexed ? "" : "admin-state--bad")">@Model.Outcome</span></dd></div>
+        <div><dt>@L["Admin.SiteLog.StatusCode"]</dt><dd dir="ltr" data-sitelog-code>@(Model.StatusCode is { } sc ? sc.ToString(inv) + " " + Model.Reason : "—")</dd></div>
+        @if (Model.StatusCode is null && Model.Reason is not null)
+        {
+            <div><dt>@L["Admin.SiteLog.Reason"]</dt><dd dir="ltr">@Model.Reason</dd></div>
+        }
+        <div><dt>@L["Admin.SiteLog.Url"]</dt><dd dir="ltr"><code data-sitelog-url>@Model.Method @Model.Url</code></dd></div>
+        <div><dt>@L["Admin.SiteLog.UserAgent"]</dt><dd dir="ltr"><code data-sitelog-ua>@Model.UserAgent</code></dd></div>
+        <div><dt>@L["Admin.SiteLog.Step"]</dt><dd dir="ltr">@Model.Step</dd></div>
+        <div><dt>@L["Admin.SiteLog.Source"]</dt><dd dir="ltr">@Model.Source</dd></div>
+        <div><dt>@L["Admin.SiteLog.Resource"]</dt><dd dir="ltr"><a href="/admin/site-log?q=@Uri.EscapeDataString(Model.ResourceKey)">@Model.ResourceKey</a></dd></div>
+        <div><dt>@L["Admin.SiteLog.Duration"]</dt><dd dir="ltr">@Model.DurationMs.ToString("N0", inv) ms</dd></div>
+        <div><dt>@L["Admin.SiteLog.Waited"]</dt><dd dir="ltr">@Model.WaitMs.ToString("N0", inv) ms</dd></div>
+        @if (Model.ResponseBytes is { } bytes)
+        {
+            <div><dt>@L["Admin.SiteLog.Size"]</dt><dd dir="ltr">@bytes.ToString("N0", inv) B</dd></div>
+        }
+        @if (Model.ContentType is not null)
+        {
+            <div><dt>@L["Admin.SiteLog.ContentType"]</dt><dd dir="ltr">@Model.ContentType</dd></div>
+        }
+        @if (Model.Error is not null)
+        {
+            <div><dt>@L["Admin.SiteLog.Error"]</dt><dd dir="ltr" data-sitelog-error>@Model.Error</dd></div>
+        }
+        @if (Model.TraceId is { } t)
+        {
+            <div><dt>@L["Admin.Diag.Reference"]</dt><dd dir="ltr"><a href="/admin/trace/@t"><code>@t</code></a></dd></div>
+        }
+    </dl>
+
+    @if (Model.ResponseHeaders is not null)
+    {
+        <h3 class="rank-title">@L["Admin.SiteLog.Headers"]</h3>
+        <pre dir="ltr" class="admin-stack" data-sitelog-headers>@Model.ResponseHeaders</pre>
+    }
+    @if (Model.BodySample is not null)
+    {
+        <h3 class="rank-title">@L["Admin.SiteLog.Body"]</h3>
+        <pre dir="ltr" class="admin-stack" data-sitelog-body>@Model.BodySample</pre>
+    }
+    <p class="meta"><a href="/admin/site-log">@L["Admin.SiteLog.Back"]</a></p>
+    </section>
+</div>
+</div>

@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using Kingshot_Utils.Admin;
 using Kingshot_Utils.Audit;
 using Kingshot_Utils.Diagnostics;
+using Kingshot_Utils.MightPulse.Site;
 using Kingshot_Utils.Settings;
 using Kingshot_Utils.Traffic;
 using Microsoft.AspNetCore.Authorization;
@@ -52,7 +53,8 @@ public sealed partial class AdminDiagnosticsController(
     AppLogStore logs,
     TrafficStats traffic,
     AuditLog audit,
-    ISiteSettingsService settings
+    ISiteSettingsService settings,
+    SiteRequestLog siteRequests
 ) : Controller
 {
     public const int MaxRetentionDays = 3650;
@@ -151,6 +153,8 @@ public sealed partial class AdminDiagnosticsController(
             items.Add(new TraceItem(e.Utc, "error", e.ExceptionType, e.Message, $"/admin/errors/{e.Id}"));
         foreach (var l in await logs.ForTraceAsync(traceId, ct))
             items.Add(new TraceItem(l.Utc, "log", $"{l.Level} · {l.Category}", l.Message, null));
+        foreach (var w in await siteRequests.ForTraceAsync(traceId, ct))
+            items.Add(new TraceItem(w.Utc, "website", $"{w.Method} {w.Url} → {w.StatusCode?.ToString() ?? w.Outcome}", $"{w.Outcome} · {w.DurationMs} ms", $"/admin/site-log/{w.Id}"));
         foreach (var a in await audit.ForTraceAsync(traceId, ct))
             items.Add(new TraceItem(a.Utc, "audit", a.Action, $"{a.ActorName} · {a.Outcome}", null));
 

@@ -192,6 +192,17 @@ public sealed record SiteSettings
     /// <summary>Obey the website's robots.txt.</summary>
     public bool SiteSourceRespectRobots { get; init; } = true;
 
+    // ---------------------------------------------------------------- website log (Admin → Website log) --
+
+    /// <summary>Record every website request (address, user agent, status code, timing, headers, a body sample).</summary>
+    public bool SiteRequestLogEnabled { get; init; } = true;
+
+    /// <summary>Days website-request records are kept. 0 keeps them forever.</summary>
+    public int SiteRequestLogRetentionDays { get; init; } = 30;
+
+    /// <summary>How many characters of each response body are kept with its record. 0 keeps none.</summary>
+    public int SiteRequestLogBodyChars { get; init; } = 2000;
+
     // ---------------------------------------------------------------- quota (Admin → API usage) --
 
     /// <summary>Days API-call records are kept. 0 keeps them forever.</summary>

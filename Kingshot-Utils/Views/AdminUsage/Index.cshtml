@@ -175,7 +175,7 @@
             <input class="form-check-input" id="q-site" name="SiteSourceEnabled" type="checkbox" value="true" checked="@f.SiteSourceEnabled" />
             <label class="form-check-label" for="q-site">@L["Admin.Usage.Set.SiteEnabled"]</label>
         </div>
-        <p class="meta" data-stat="site-today">@string.Format(inv, L["Admin.Usage.SiteToday"].Value, Model.SiteToday.Answered.ToString("N0", inv), Model.SiteToday.NotUsed.ToString("N0", inv))</p>
+        <p class="meta" data-stat="site-today">@string.Format(inv, L["Admin.Usage.SiteToday"].Value, Model.SiteToday.Answered.ToString("N0", inv), Model.SiteToday.NotUsed.ToString("N0", inv)) <a href="/admin/site-log">@L["Admin.SiteLog.Open"]</a></p>
         <div>
             <label class="form-label" for="q-SiteSourceBaseUrl">@L["Admin.Usage.Set.SiteUrl"]</label>
             <input class="form-control@(Bad(nameof(QuotaForm.SiteSourceBaseUrl)) ? " is-invalid" : "")" id="q-SiteSourceBaseUrl" name="SiteSourceBaseUrl" type="url" required dir="ltr" value="@f.SiteSourceBaseUrl" />

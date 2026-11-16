@@ -1139,6 +1139,44 @@
   <data name="Admin.Trace.Kind.error" xml:space="preserve"><value>Error</value></data>
   <data name="Admin.Trace.Kind.log" xml:space="preserve"><value>Log</value></data>
   <data name="Admin.Trace.Kind.audit" xml:space="preserve"><value>Audit</value></data>
+  <data name="Admin.Trace.Kind.website" xml:space="preserve"><value>Website</value></data>
+  <data name="Admin.Tab.SiteLog" xml:space="preserve"><value>Website log</value></data>
+  <data name="Admin.SiteLog.Heading" xml:space="preserve"><value>Website log</value></data>
+  <data name="Admin.SiteLog.Help" xml:space="preserve"><value>Every request the site made to MightPulse's public website (robots.txt, search, profile, alliance, KvK scores), and every read held back by robots.txt or the per-minute limit. Newest first; open a row for its headers and response.</value></data>
+  <data name="Admin.SiteLog.Off" xml:space="preserve"><value>The website log is switched off below; new requests are not being recorded.</value></data>
+  <data name="Admin.SiteLog.Last24" xml:space="preserve"><value>Last 24 hours:</value></data>
+  <data name="Admin.SiteLog.NoneYet" xml:space="preserve"><value>no requests.</value></data>
+  <data name="Admin.SiteLog.Outcome" xml:space="preserve"><value>Outcome</value></data>
+  <data name="Admin.SiteLog.AnyOutcome" xml:space="preserve"><value>Any outcome</value></data>
+  <data name="Admin.SiteLog.StatusCode" xml:space="preserve"><value>Status code</value></data>
+  <data name="Admin.SiteLog.Step" xml:space="preserve"><value>Step</value></data>
+  <data name="Admin.SiteLog.AnyStep" xml:space="preserve"><value>Any step</value></data>
+  <data name="Admin.SiteLog.Source" xml:space="preserve"><value>Asked by</value></data>
+  <data name="Admin.SiteLog.AnySource" xml:space="preserve"><value>Anyone</value></data>
+  <data name="Admin.SiteLog.TextHint" xml:space="preserve"><value>address, resource, error</value></data>
+  <data name="Admin.SiteLog.FailedOnly" xml:space="preserve"><value>Failures only</value></data>
+  <data name="Admin.SiteLog.None" xml:space="preserve"><value>No website requests match.</value></data>
+  <data name="Admin.SiteLog.Request" xml:space="preserve"><value>Request</value></data>
+  <data name="Admin.SiteLog.Timing" xml:space="preserve"><value>Time taken</value></data>
+  <data name="Admin.SiteLog.Waited" xml:space="preserve"><value>Waited for turn</value></data>
+  <data name="Admin.SiteLog.Settings" xml:space="preserve"><value>Website log settings</value></data>
+  <data name="Admin.SiteLog.Enabled" xml:space="preserve"><value>Record website requests</value></data>
+  <data name="Admin.SiteLog.BodyChars" xml:space="preserve"><value>Response characters kept per request</value></data>
+  <data name="Admin.SiteLog.BodyCharsHelp" xml:space="preserve"><value>The start of every response body is kept with its record. 0 keeps none.</value></data>
+  <data name="Admin.SiteLog.RangeError" xml:space="preserve"><value>Days must be between 0 and {0}, and response characters between 0 and {1}.</value></data>
+  <data name="Admin.SiteLog.Detail" xml:space="preserve"><value>Website request</value></data>
+  <data name="Admin.SiteLog.Reason" xml:space="preserve"><value>Reason</value></data>
+  <data name="Admin.SiteLog.Url" xml:space="preserve"><value>Address</value></data>
+  <data name="Admin.SiteLog.UserAgent" xml:space="preserve"><value>User agent</value></data>
+  <data name="Admin.SiteLog.Resource" xml:space="preserve"><value>Resource</value></data>
+  <data name="Admin.SiteLog.Duration" xml:space="preserve"><value>Time taken</value></data>
+  <data name="Admin.SiteLog.Size" xml:space="preserve"><value>Response size</value></data>
+  <data name="Admin.SiteLog.ContentType" xml:space="preserve"><value>Content type</value></data>
+  <data name="Admin.SiteLog.Error" xml:space="preserve"><value>Error</value></data>
+  <data name="Admin.SiteLog.Headers" xml:space="preserve"><value>Response headers</value></data>
+  <data name="Admin.SiteLog.Body" xml:space="preserve"><value>Response (start)</value></data>
+  <data name="Admin.SiteLog.Back" xml:space="preserve"><value>Back to the website log</value></data>
+  <data name="Admin.SiteLog.Open" xml:space="preserve"><value>Open the website log</value></data>
   <data name="Copy.Label" xml:space="preserve"><value>Copy {0}</value></data>
   <data name="Copy.Done" xml:space="preserve"><value>Copied</value></data>
   <data name="Copy.Failed" xml:space="preserve"><value>Couldn't copy. Select the number and copy it.</value></data>

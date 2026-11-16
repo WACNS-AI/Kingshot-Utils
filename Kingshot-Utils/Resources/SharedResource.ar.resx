@@ -1139,6 +1139,44 @@
   <data name="Admin.Trace.Kind.error" xml:space="preserve"><value>خطأ</value></data>
   <data name="Admin.Trace.Kind.log" xml:space="preserve"><value>سجل</value></data>
   <data name="Admin.Trace.Kind.audit" xml:space="preserve"><value>تدقيق</value></data>
+  <data name="Admin.Trace.Kind.website" xml:space="preserve"><value>الموقع</value></data>
+  <data name="Admin.Tab.SiteLog" xml:space="preserve"><value>سجل الموقع</value></data>
+  <data name="Admin.SiteLog.Heading" xml:space="preserve"><value>سجل الموقع</value></data>
+  <data name="Admin.SiteLog.Help" xml:space="preserve"><value>كل طلب أرسله الموقع إلى موقع MightPulse العام (robots.txt، البحث، الملف الشخصي، التحالف، نقاط KvK)، وكل قراءة أوقفها robots.txt أو حد الطلبات في الدقيقة. الأحدث أولاً؛ افتح الصف لترى الترويسات والرد.</value></data>
+  <data name="Admin.SiteLog.Off" xml:space="preserve"><value>سجل الموقع متوقف من الإعدادات أدناه؛ الطلبات الجديدة لا تُسجَّل.</value></data>
+  <data name="Admin.SiteLog.Last24" xml:space="preserve"><value>آخر 24 ساعة:</value></data>
+  <data name="Admin.SiteLog.NoneYet" xml:space="preserve"><value>لا طلبات.</value></data>
+  <data name="Admin.SiteLog.Outcome" xml:space="preserve"><value>النتيجة</value></data>
+  <data name="Admin.SiteLog.AnyOutcome" xml:space="preserve"><value>أي نتيجة</value></data>
+  <data name="Admin.SiteLog.StatusCode" xml:space="preserve"><value>رمز الحالة</value></data>
+  <data name="Admin.SiteLog.Step" xml:space="preserve"><value>الخطوة</value></data>
+  <data name="Admin.SiteLog.AnyStep" xml:space="preserve"><value>أي خطوة</value></data>
+  <data name="Admin.SiteLog.Source" xml:space="preserve"><value>الطالب</value></data>
+  <data name="Admin.SiteLog.AnySource" xml:space="preserve"><value>أي طرف</value></data>
+  <data name="Admin.SiteLog.TextHint" xml:space="preserve"><value>العنوان، المورد، الخطأ</value></data>
+  <data name="Admin.SiteLog.FailedOnly" xml:space="preserve"><value>الإخفاقات فقط</value></data>
+  <data name="Admin.SiteLog.None" xml:space="preserve"><value>لا توجد طلبات مطابقة.</value></data>
+  <data name="Admin.SiteLog.Request" xml:space="preserve"><value>الطلب</value></data>
+  <data name="Admin.SiteLog.Timing" xml:space="preserve"><value>المدة</value></data>
+  <data name="Admin.SiteLog.Waited" xml:space="preserve"><value>انتظار الدور</value></data>
+  <data name="Admin.SiteLog.Settings" xml:space="preserve"><value>إعدادات سجل الموقع</value></data>
+  <data name="Admin.SiteLog.Enabled" xml:space="preserve"><value>تسجيل طلبات الموقع</value></data>
+  <data name="Admin.SiteLog.BodyChars" xml:space="preserve"><value>عدد أحرف الرد المحفوظة لكل طلب</value></data>
+  <data name="Admin.SiteLog.BodyCharsHelp" xml:space="preserve"><value>تُحفظ بداية كل رد مع سجله. 0 لا يحفظ شيئاً.</value></data>
+  <data name="Admin.SiteLog.RangeError" xml:space="preserve"><value>يجب أن تكون الأيام بين 0 و{0}، وأحرف الرد بين 0 و{1}.</value></data>
+  <data name="Admin.SiteLog.Detail" xml:space="preserve"><value>طلب إلى الموقع</value></data>
+  <data name="Admin.SiteLog.Reason" xml:space="preserve"><value>السبب</value></data>
+  <data name="Admin.SiteLog.Url" xml:space="preserve"><value>العنوان</value></data>
+  <data name="Admin.SiteLog.UserAgent" xml:space="preserve"><value>وكيل المستخدم</value></data>
+  <data name="Admin.SiteLog.Resource" xml:space="preserve"><value>المورد</value></data>
+  <data name="Admin.SiteLog.Duration" xml:space="preserve"><value>المدة</value></data>
+  <data name="Admin.SiteLog.Size" xml:space="preserve"><value>حجم الرد</value></data>
+  <data name="Admin.SiteLog.ContentType" xml:space="preserve"><value>نوع المحتوى</value></data>
+  <data name="Admin.SiteLog.Error" xml:space="preserve"><value>الخطأ</value></data>
+  <data name="Admin.SiteLog.Headers" xml:space="preserve"><value>ترويسات الرد</value></data>
+  <data name="Admin.SiteLog.Body" xml:space="preserve"><value>الرد (البداية)</value></data>
+  <data name="Admin.SiteLog.Back" xml:space="preserve"><value>العودة إلى سجل الموقع</value></data>
+  <data name="Admin.SiteLog.Open" xml:space="preserve"><value>افتح سجل الموقع</value></data>
   <data name="Copy.Label" xml:space="preserve"><value>نسخ {0}</value></data>
   <data name="Copy.Done" xml:space="preserve"><value>تم النسخ</value></data>
   <data name="Copy.Failed" xml:space="preserve"><value>تعذّر النسخ. حدّد الرقم وانسخه.</value></data>

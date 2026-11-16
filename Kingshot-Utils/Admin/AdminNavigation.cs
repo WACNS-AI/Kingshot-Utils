@@ -30,6 +30,7 @@ public static class AdminNavigation
             [
                 new("keys", "/admin/keys", "Admin.Tab.Keys"),
                 new("usage", "/admin/usage", "Admin.Tab.Usage"),
+                new("sitelog", "/admin/site-log", "Admin.Tab.SiteLog"),
                 new("crawler", "/admin/crawler", "Admin.Tab.Crawler"),
                 new("data", "/admin/data", "Admin.Tab.Data"),
                 new("history", "/admin/history", "Admin.Tab.History"),
