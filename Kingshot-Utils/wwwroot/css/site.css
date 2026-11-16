@@ -37,9 +37,10 @@
   --ks-wool-teal: #3E7E78;
   --ks-wool-indigo: #4B5A8C;
   --ks-wool-buff: #B8976A;
+  --ks-wool-sky: #4890DE;
   --ks-series-1: var(--ks-wool-woad);
   --ks-series-2: var(--ks-wool-madder);
-  --ks-series-3: var(--ks-wool-weld);
+  --ks-series-3: var(--ks-wool-sky); /* not weld: weld means stale and milestone */
   --ks-series-4: var(--ks-wool-sage);
   --ks-series-5: var(--ks-wool-teal);
   --ks-series-6: var(--ks-wool-indigo);

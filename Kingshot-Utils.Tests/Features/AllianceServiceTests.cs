@@ -201,4 +201,24 @@ public class AllianceColourTests
         Assert.Equal("ally-c3", AllianceColour.CssClass(3));
         Assert.Equal("ally-c1", AllianceColour.CssClass(AllianceColour.Count + 1)); // out of range wraps
     }
+
+    [Fact]
+    public void Every_series_token_is_defined_and_none_is_a_state_colour()
+    {
+        // Weld means stale and milestone, madder loss, sage win (the Fixed State Rule); an alliance drawn in weld
+        // reads as stale. Madder and sage stay in the series by decision; weld must not come back.
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Kingshot-Utils.slnx")))
+            dir = dir.Parent;
+        Assert.NotNull(dir);
+        var css = File.ReadAllText(Path.Combine(dir.FullName, "Kingshot-Utils", "wwwroot", "css", "site.css"));
+
+        for (var n = 1; n <= AllianceColour.Count; n++)
+        {
+            var token = System.Text.RegularExpressions.Regex.Match(css, $@"--ks-series-{n}:\s*([^;]+);");
+            Assert.True(token.Success, $"--ks-series-{n} is missing");
+            Assert.DoesNotContain("weld", token.Groups[1].Value);
+            Assert.Contains($".ally-c{n} {{ --ally: var(--ks-series-{n}); }}", css);
+        }
+    }
 }
