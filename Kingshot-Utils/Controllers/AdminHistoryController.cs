@@ -10,6 +10,7 @@ namespace Kingshot_Utils.Controllers;
 public sealed class HistorySettingsForm
 {
     public bool SnapshotJobEnabled { get; set; }
+    public bool SnapshotLinkedPlayers { get; set; }
     public int? SnapshotHourUtc { get; set; }
     public int? SnapshotRetentionDays { get; set; }
     public int? DepartedTrackDays { get; set; }
@@ -21,6 +22,7 @@ public sealed class HistorySettingsForm
         new()
         {
             SnapshotJobEnabled = s.SnapshotJobEnabled,
+            SnapshotLinkedPlayers = s.SnapshotLinkedPlayers,
             SnapshotHourUtc = s.SnapshotHourUtc,
             SnapshotRetentionDays = s.SnapshotRetentionDays,
             DepartedTrackDays = s.DepartedTrackDays,
@@ -76,6 +78,7 @@ public sealed class AdminHistoryController(HistoryStore history, ISiteSettingsSe
             current with
             {
                 SnapshotJobEnabled = form.SnapshotJobEnabled,
+                SnapshotLinkedPlayers = form.SnapshotLinkedPlayers,
                 SnapshotHourUtc = form.SnapshotHourUtc!.Value,
                 SnapshotRetentionDays = form.SnapshotRetentionDays!.Value,
                 DepartedTrackDays = form.DepartedTrackDays!.Value,

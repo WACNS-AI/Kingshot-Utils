@@ -129,6 +129,36 @@ public class SnapshotJobTests : IClassFixture<SiteFactory>
     }
 
     [Fact]
+    public async Task Linked_players_are_snapshotted_unless_switched_off()
+    {
+        await _db.ExecuteAsync("DELETE FROM governor_links");
+        var userId = await _db.ExecuteScalarAsync<long>(
+            "INSERT INTO users (display_name, security_stamp, created_utc) VALUES ('Linked', REPEAT('a', 32), UTC_TIMESTAMP(6)); SELECT LAST_INSERT_ID();"
+        );
+        var links = new Kingshot_Utils.Accounts.GovernorLinkStore(_db, TimeProvider.System);
+        await links.LinkAsync(userId, "71");
+        _settings.Current = _settings.Current with { HomeAllianceTag = null, SnapshotLinkedPlayers = false };
+        SnapshotJob Job() =>
+            new(
+                _refresher,
+                new StoredResourceStore(_db),
+                new HistoryStore(_db),
+                new WatchlistStore(_db, TimeProvider.System),
+                _settings,
+                new FakeTimeProvider(Nov14At3),
+                callLog: new ApiCallLog(_db, _settings, TimeProvider.System),
+                links: links
+            );
+
+        await Job().RunOnceAsync(Nov14At3, default);
+        Assert.Empty(BatchIds);
+
+        _settings.Current = _settings.Current with { SnapshotLinkedPlayers = true };
+        await Job().RunOnceAsync(Nov14At3.AddDays(1), default); // the job runs once a day
+        Assert.Equal(["71"], BatchIds);
+    }
+
+    [Fact]
     public async Task Departed_members_are_followed_for_30_days()
     {
         await HistoryStoreTests.SeedAlliance(_db, HomeAid, new DateOnly(2026, 11, 10), "NAM", 5);

@@ -3337,6 +3337,12 @@ a.home-vs-side:hover .home-vs-name {
 .acct-home-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
 .acct-home-form .btn { justify-self: start; }
 .home-whose { margin: 0 0 12px; }
+.home-you { margin-block-end: 8px; }
+.home-you > .section-head { margin-block-start: 0; }
+.home-you-id { display: flex; align-items: center; gap: 12px; margin-block-end: 12px; }
+.home-you-name { margin: 0; font-size: var(--ks-text-lg); font-weight: 600; overflow-wrap: anywhere; }
+.home-you-id .meta { margin: 0; }
+.home-you-invite { margin: 0 0 12px; }
 
 /* Feature gates: the tap-to-enlarge link around a profile picture, the notice standing in for gated coordinates, plan perks. */
 .profile-avatar-link { flex: none; display: block; line-height: 0; border-radius: var(--ks-radius); }

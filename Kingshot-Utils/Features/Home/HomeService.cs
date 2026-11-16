@@ -1,3 +1,4 @@
+using Kingshot_Utils.Accounts;
 using Kingshot_Utils.Features.Alliances;
 using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.Kingdoms;
@@ -19,7 +20,12 @@ public sealed class HomeService(
     EventsService events,
     TimeProvider time,
     ILogger<HomeService> logger,
-    History.HistoryService? history = null
+    History.HistoryService? history = null,
+    Accounts.CurrentVisitor? visitor = null,
+    Accounts.GovernorLinkStore? links = null,
+    Players.PlayerService? players = null,
+    GiftCodes.GiftCodeStore? giftCodes = null,
+    GiftCodes.Redeem.GiftRedeemService? redeem = null
 )
 {
     public async Task<HomeVm> GetAsync(CancellationToken ct)
@@ -37,8 +43,9 @@ public sealed class HomeService(
         var kvkTask = Guard("kvk", () => kvk.GetAsync(kid, ct));
         var now = time.GetUtcNow();
         var eventsTask = Guard("events", async () => Map(await events.GetAsync(kid, ct), e => UpcomingEvents.Select(e, now)));
+        var youTask = YouAsync(ct);
 
-        await Task.WhenAll(allianceTask, kingdomTask, kvkTask, eventsTask);
+        await Task.WhenAll(allianceTask, kingdomTask, kvkTask, eventsTask, youTask);
 
         var alliance = await allianceTask;
         var kingdom = await kingdomTask;
@@ -59,7 +66,54 @@ public sealed class HomeService(
             }
         }
 
-        return new HomeVm(true, kid, tag, alliance, kingdom, await kvkTask, await eventsTask, home.Personal);
+        return new HomeVm(true, kid, tag, alliance, kingdom, await kvkTask, await eventsTask, home.Personal) { You = await youTask };
+    }
+
+    /// <summary>
+    /// The signed-in player's own governor ("Your player"), or null when they have not linked one. The profile comes from
+    /// the API (the same resource as their player page); the 7-day change from the site's history; the gift codes still to
+    /// redeem from the site's own redeem results.
+    /// </summary>
+    private async Task<PageResult<YouVm>?> YouAsync(CancellationToken ct)
+    {
+        if (visitor?.UserId is not { } userId || links is null || players is null)
+            return null;
+        GovernorLink? link;
+        try
+        {
+            link = await links.GetAsync(userId, ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(ex, "Home: reading the linked player failed");
+            return null;
+        }
+
+        if (link is null)
+            return null;
+
+        var gid = link.GovernorId;
+        var page = await Guard("you", async () => Map(await players.GetProfileAsync(gid, ct), p => YouVm.From(gid, p)));
+        var you = page.Model ?? new YouVm(gid);
+        try
+        {
+            if (history is not null && long.TryParse(gid, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var g))
+                you = you with { PowerChange7d = (await history.WatchedPlayerAsync(g, page.Model?.Uid, ct)).Change7d };
+            if (giftCodes is not null && redeem is not null)
+            {
+                var done = (await redeem.ResultsForAsync(gid, ct))
+                    .Where(r => r.Status is "success" or "already")
+                    .Select(r => r.CodeId)
+                    .ToHashSet();
+                you = you with { GiftCodesToRedeem = (await giftCodes.ActiveAsync(ct)).Count(c => !done.Contains(c.Id)) };
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(ex, "Home: the linked player's change or gift codes failed");
+        }
+
+        return page with { Model = you };
     }
 
     private static async Task<PageResult<T>?> Nullable<T>(Task<PageResult<T>> task) => await task;

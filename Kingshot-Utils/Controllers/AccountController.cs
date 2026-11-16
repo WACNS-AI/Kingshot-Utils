@@ -19,7 +19,8 @@ public sealed class AccountController(
     TimeProvider time,
     UserHomeStore homes,
     SafeSiteSettings settings,
-    IMightPulseClient mightPulse
+    IMightPulseClient mightPulse,
+    GovernorLinkStore links
 ) : Controller
 {
     private const string ProviderItem = "provider";
@@ -28,7 +29,7 @@ public sealed class AccountController(
     private const string CallbackPath = "/signin/callback";
 
     private static readonly string[] SignInErrors = ["denied", "failed", "banned"];
-    private static readonly string[] AccountDone = ["linked", "unlinked", "primary", "already", "transferred", "home", "homecleared"];
+    private static readonly string[] AccountDone = ["linked", "unlinked", "primary", "already", "transferred", "home", "homecleared", "player", "playercleared"];
     private static readonly string[] AccountErrors =
     [
         "lastlogin",
@@ -42,6 +43,9 @@ public sealed class AccountController(
         "owner",
         "homekingdom",
         "homealliance",
+        "playerid",
+        "playernotfound",
+        "playerheld",
     ];
 
     // -------------------------------------------------------------- sign in --
@@ -176,7 +180,8 @@ public sealed class AccountController(
                 plan,
                 assignment?.PlanId == plan.Id ? assignment.EndsUtc : null,
                 await homes.GetAsync(user.Id, ct),
-                (await settings.GetAsync(ct)).HomeKingdomId
+                (await settings.GetAsync(ct)).HomeKingdomId,
+                await links.GetAsync(user.Id, ct)
             )
         );
     }
@@ -265,6 +270,42 @@ public sealed class AccountController(
         await homes.SetAsync(userId, kid, allianceTag, ct);
         return Redirect("/account?r=home#acct-home");
     }
+
+    /// <summary>
+    /// Links the account's own governor ("Your player"), or clears it. Not verified: any ID nobody else holds can be
+    /// linked. An ID another account holds is refused; its owner claims it with proof instead.
+    /// </summary>
+    [HttpPost("account/player")]
+    [Audit("account.player")]
+    [Authorize(AuthenticationSchemes = AuthSchemes.User)]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Player(string? governorId, bool clear, CancellationToken ct)
+    {
+        var userId = visitor.UserId!.Value;
+        if (clear)
+        {
+            await links.UnlinkAsync(userId, ct);
+            return Redirect("/account?r=playercleared#acct-player");
+        }
+
+        if (!IdParsing.TryParseGovernorId(governorId, out var gid))
+            return Redirect("/account?r=playerid#acct-player");
+
+        var holder = await links.HolderOfAsync(gid, ct);
+        if (holder is not null && holder != userId)
+            return Redirect($"/account?r=playerheld&id={gid}#acct-player");
+
+        // The ID must exist in the game. When the API cannot answer, the link is saved anyway (it proves nothing either way).
+        if ((await mightPulse.GetPlayerAsync(gid, PlayerIncludes.Base, ct: ct)).Status == MightPulseStatus.NotFound)
+            return Redirect("/account?r=playernotfound#acct-player");
+
+        return Redirect(
+            await links.LinkAsync(userId, gid, ct) == GovernorLinkResult.Linked
+                ? "/account?r=player#acct-player"
+                : $"/account?r=playerheld&id={gid}#acct-player"
+        );
+    }
+
     [HttpPost("account/delete")]
     [Audit("account.delete")]
     [Authorize(AuthenticationSchemes = AuthSchemes.User)]
@@ -322,5 +363,6 @@ public sealed record AccountModel(
     Plan Plan,
     DateTime? PlanEndsUtc,
     (int Kid, string? Tag)? Home = null,
-    int? SiteHomeKid = null
+    int? SiteHomeKid = null,
+    GovernorLink? Player = null
 );

@@ -1949,4 +1949,22 @@
   <data name="Admin.Crawler.Set.SuggestResults" xml:space="preserve"><value>الاقتراحات المعروضة أثناء الكتابة</value></data>
   <data name="Admin.Crawler.Error.SuggestResults" xml:space="preserve"><value>يجب أن تكون الاقتراحات أثناء الكتابة من 1 إلى 20.</value></data>
   <data name="Kvk.NoMatchup" xml:space="preserve"><value>لا توجد مواجهة حرب ممالك مسجّلة للمملكة {0} في هذا الموسم. ربما لم تدخل حرب الممالك بعد، أو أن رقم المملكة غير صحيح.</value></data>
+  <data name="Account.Player.Title" xml:space="preserve"><value>لاعبك</value></data>
+  <data name="Account.Player.Linked" xml:space="preserve"><value>لاعبك هو الحاكم</value></data>
+  <data name="Account.Player.None" xml:space="preserve"><value>اربط معرّف الحاكم الخاص بك لتفتح الصفحة الرئيسية على قوتك وترتيبك ورموز الهدايا الخاصة بك.</value></data>
+  <data name="Account.Player.Id" xml:space="preserve"><value>معرّف الحاكم</value></data>
+  <data name="Account.Player.Help" xml:space="preserve"><value>تجده في ملف الحاكم داخل اللعبة. لا يستطيع الموقع التحقق من أن المعرّف لك، لذا يظهر بعنوان "لاعبك" وليس كحساب موثّق. يمكن ربط كل معرّف بحساب واحد فقط.</value></data>
+  <data name="Account.Player.Save" xml:space="preserve"><value>ربط اللاعب</value></data>
+  <data name="Account.Player.Clear" xml:space="preserve"><value>إلغاء ربط اللاعب</value></data>
+  <data name="Account.Done.player" xml:space="preserve"><value>رُبط لاعبك.</value></data>
+  <data name="Account.Done.playercleared" xml:space="preserve"><value>أُلغي ربط لاعبك.</value></data>
+  <data name="Account.Error.playerid" xml:space="preserve"><value>هذا ليس معرّف حاكم. أدخل الرقم المكوّن من 5 إلى 12 خانة من ملف الحاكم.</value></data>
+  <data name="Account.Error.playernotfound" xml:space="preserve"><value>لم يُعثر على حاكم بهذا المعرّف. تحقّق من الرقم وحاول مجددًا.</value></data>
+  <data name="Account.Error.playerheld" xml:space="preserve"><value>ربط حساب آخر هذا المعرّف بالفعل. إن كان لك، فتواصل مع مالك الموقع.</value></data>
+  <data name="Home.You.Title" xml:space="preserve"><value>لاعبك</value></data>
+  <data name="Home.You.Id" xml:space="preserve"><value>المعرّف</value></data>
+  <data name="Home.You.GiftCodes" xml:space="preserve"><value>رموز هدايا لم تُستبدل</value></data>
+  <data name="Home.You.Open" xml:space="preserve"><value>افتح ملفك</value></data>
+  <data name="Home.You.Link" xml:space="preserve"><value>اربط معرّف الحاكم لترى قوتك ورموز الهدايا الخاصة بك هنا.</value></data>
+  <data name="Admin.History.Set.Linked" xml:space="preserve"><value>التقط لقطة يومية لكل لاعب مرتبط (لتغيّره خلال 7 أيام في الصفحة الرئيسية)</value></data>
 </root>
