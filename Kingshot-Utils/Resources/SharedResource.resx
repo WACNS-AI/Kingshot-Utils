@@ -974,7 +974,7 @@
   <data name="Admin.Crawler.Set.PerDay" xml:space="preserve"><value>Calls per day at most</value></data>
   <data name="Admin.Crawler.Set.PerMinute" xml:space="preserve"><value>Calls per minute at most</value></data>
   <data name="Admin.Crawler.Set.Tick" xml:space="preserve"><value>Run every (seconds)</value></data>
-  <data name="Admin.Crawler.Set.Alliances" xml:space="preserve"><value>Top alliances per kingdom (0–100)</value></data>
+  <data name="Admin.Crawler.Set.Alliances" xml:space="preserve"><value>Top alliances per kingdom, from each alliance board (0–100)</value></data>
   <data name="Admin.Crawler.Set.Retry" xml:space="preserve"><value>Retry a failed fetch after (minutes, doubles each time)</value></data>
   <data name="Admin.Crawler.Set.Wait" xml:space="preserve"><value>Wait for an update (seconds, 0 to 60)</value></data>
   <data name="Admin.Crawler.Set.WaitHelp" xml:space="preserve"><value>When MightPulse only has an old copy of a player or alliance, it updates it while the crawler waits, so the one request brings back new data. 0 stores the old copy.</value></data>
@@ -1002,8 +1002,17 @@
   <data name="Admin.Crawler.Error.Alliances" xml:space="preserve"><value>Alliances per kingdom must be 0 to 100.</value></data>
   <data name="Admin.Crawler.Set.PageSize" xml:space="preserve"><value>Kingdoms per list page, "every kingdom" scope (1–100)</value></data>
   <data name="Admin.Crawler.Error.PageSize" xml:space="preserve"><value>Kingdoms per list page must be 1 to 100.</value></data>
-  <data name="Admin.Crawler.Set.Parallelism" xml:space="preserve"><value>Calls at the same time (1–16)</value></data>
-  <data name="Admin.Crawler.Error.Parallelism" xml:space="preserve"><value>Calls at the same time must be 1 to 16.</value></data>
+  <data name="Admin.Crawler.Set.AutoScale" xml:space="preserve"><value>Scale with the API keys (as fast as the keys allow)</value></data>
+  <data name="Admin.Crawler.Set.AutoScaleHelp" xml:space="preserve"><value>Every usable key adds its per-minute limit and what it has left today above the visitors' reserve, so adding a key in Admin → Keys speeds the crawler up at once. The fixed limits below apply only when this is off.</value></data>
+  <data name="Admin.Crawler.Set.KeyShare" xml:space="preserve"><value>Share of each key's per-minute limit for the crawler (%)</value></data>
+  <data name="Admin.Crawler.Set.PerKey" xml:space="preserve"><value>Calls at the same time per key</value></data>
+  <data name="Admin.Crawler.Error.KeyShare" xml:space="preserve"><value>The crawler's share of a key must be 1 to 100%.</value></data>
+  <data name="Admin.Crawler.Error.PerKey" xml:space="preserve"><value>Calls at the same time per key must be 1 to 64.</value></data>
+  <data name="Admin.Crawler.Set.Unaffiliated" xml:space="preserve"><value>Also fetch players in no alliance found on the kingdom's leaderboards</value></data>
+  <data name="Admin.Crawler.CapacityLabel" xml:space="preserve"><value>Keys allow</value></data>
+  <data name="Admin.Crawler.Capacity" xml:space="preserve"><value>{0} keys · {1} calls a minute · {2} left today · {3} at a time</value></data>
+  <data name="Admin.Crawler.Set.Parallelism" xml:space="preserve"><value>Calls at the same time (1–64)</value></data>
+  <data name="Admin.Crawler.Error.Parallelism" xml:space="preserve"><value>Calls at the same time must be 1 to 64.</value></data>
   <data name="Admin.Crawler.Set.Reserve" xml:space="preserve"><value>Daily calls kept for visitors (all keys together)</value></data>
   <data name="Admin.Crawler.Set.ReserveHelp" xml:space="preserve"><value>The crawler stops for the day when the keys together have this many calls left. 0 lets it use everything. Same setting as on the API usage page.</value></data>
   <data name="Admin.Crawler.Error.Reserve" xml:space="preserve"><value>Calls kept for visitors must be 0 or more.</value></data>

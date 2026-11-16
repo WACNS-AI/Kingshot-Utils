@@ -83,9 +83,9 @@ public class CrawlerJobTests
         public ISiteSettingsService Settings => Site.Services.GetRequiredService<ISiteSettingsService>();
         public StoredResourceStore Store => Site.Services.GetRequiredService<StoredResourceStore>();
 
-        public Env()
+        public Env(Kingshot_Utils.MightPulse.Keys.ApiKeyPool? pool = null)
         {
-            Job = new CrawlerJob(Refresher, Store, Settings, Db, TimeProvider.System);
+            Job = new CrawlerJob(Refresher, Store, Settings, Db, TimeProvider.System, pool: pool);
         }
 
         public async Task Configure(Func<SiteSettings, SiteSettings> change) => await Settings.SaveAsync(change(await Settings.GetAsync()));
@@ -225,7 +225,15 @@ public class CrawlerJobTests
     public async Task With_members_full_an_alliance_and_all_its_members_cost_one_call()
     {
         using var e = new Env();
-        await e.Configure(s => Home(s) with { CrawlerAlliancesPerKingdom = 1, CrawlerTopPlayers = false, CrawlerPlayerDetails = true });
+        await e.Configure(s =>
+            Home(s) with
+            {
+                CrawlerAlliancesPerKingdom = 1,
+                CrawlerTopPlayers = false,
+                CrawlerPlayerDetails = true,
+                CrawlerUnaffiliatedPlayers = false,
+            }
+        );
         var allianceKey = new AllianceResource(1241, "NAM").Key;
         await e.Job.EnqueueAsync(["player:governor:134423818"], T0.AddMinutes(5)); // already queued on its own, due soon
 
@@ -254,6 +262,65 @@ public class CrawlerJobTests
     }
 
     [Fact]
+    public async Task Scaling_with_the_keys_spends_what_the_keys_allow_and_stops_without_keys()
+    {
+        var keys = new FakeApiKeyStore().Add(1).Add(2);
+        using var e = new Env(new Kingshot_Utils.MightPulse.Keys.ApiKeyPool(keys, TimeProvider.System));
+        // Fixed limits that would allow only one call: scaling ignores them.
+        await e.Configure(s =>
+            Home(s) with
+            {
+                CrawlerAutoScale = true,
+                CrawlerKeySharePercent = 50,
+                CrawlerMaxCallsPerMinute = 1,
+                CrawlerMaxCallsPerDay = 1,
+                CrawlerTickSeconds = 60,
+                InteractiveDailyReserve = 0,
+            }
+        );
+
+        Assert.Equal(4, await e.Job.RunOnceAsync(T0, default)); // kingdom + 3 alliances, well within 2 × 30 a minute
+        Assert.Equal(new CrawlerCapacity(2, 60, 10_000, 12), e.Job.LastCapacity);
+
+        using var none = new Env(new Kingshot_Utils.MightPulse.Keys.ApiKeyPool(new FakeApiKeyStore(), TimeProvider.System));
+        await none.Configure(s => Home(s) with { CrawlerAutoScale = true });
+        Assert.Equal(0, await none.Job.RunOnceAsync(T0, default));
+        Assert.Equal("no_key", none.Job.LastStop);
+        Assert.Empty(none.Refresher.Calls);
+    }
+
+    [Fact]
+    public async Task Players_in_no_alliance_are_fetched_from_the_kingdom_boards()
+    {
+        using var e = new Env();
+        await e.Configure(s =>
+            Home(s) with
+            {
+                CrawlerAlliancesPerKingdom = 0,
+                CrawlerTopPlayers = false,
+                CrawlerPlayerDetails = true,
+                CrawlerUnaffiliatedPlayers = true,
+            }
+        );
+
+        Assert.Equal(1 + 1, await e.Job.RunOnceAsync(T0, default)); // kingdom + the 23 players in no alliance in one batch
+        var batch = Assert.Single(e.Refresher.Calls, c => c.StartsWith("players:", StringComparison.Ordinal));
+        Assert.Equal(23, batch["players:".Length..].Split(',').Length);
+
+        using var off = new Env();
+        await off.Configure(s =>
+            Home(s) with
+            {
+                CrawlerAlliancesPerKingdom = 0,
+                CrawlerTopPlayers = false,
+                CrawlerPlayerDetails = true,
+                CrawlerUnaffiliatedPlayers = false,
+            }
+        );
+        Assert.Equal(1, await off.Job.RunOnceAsync(T0, default));
+    }
+
+    [Fact]
     public async Task Player_details_come_50_per_call_and_are_stored_per_player()
     {
         using var e = new Env();
@@ -264,6 +331,7 @@ public class CrawlerJobTests
                 CrawlerTopPlayers = false,
                 CrawlerPlayerDetails = true,
                 CrawlerAllianceMembersFull = false,
+                CrawlerUnaffiliatedPlayers = false,
             }
         );
 

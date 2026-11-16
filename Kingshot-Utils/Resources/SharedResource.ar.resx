@@ -974,7 +974,7 @@
   <data name="Admin.Crawler.Set.PerDay" xml:space="preserve"><value>الحد الأقصى للطلبات يوميًا</value></data>
   <data name="Admin.Crawler.Set.PerMinute" xml:space="preserve"><value>الحد الأقصى للطلبات في الدقيقة</value></data>
   <data name="Admin.Crawler.Set.Tick" xml:space="preserve"><value>التشغيل كل (ثانية)</value></data>
-  <data name="Admin.Crawler.Set.Alliances" xml:space="preserve"><value>أقوى التحالفات لكل مملكة (0–100)</value></data>
+  <data name="Admin.Crawler.Set.Alliances" xml:space="preserve"><value>أقوى التحالفات لكل مملكة، من كل لوحة تحالفات (0–100)</value></data>
   <data name="Admin.Crawler.Set.Retry" xml:space="preserve"><value>إعادة محاولة الجلب الفاشل بعد (دقائق، تتضاعف كل مرة)</value></data>
   <data name="Admin.Crawler.Set.Wait" xml:space="preserve"><value>انتظار التحديث (ثوانٍ، من 0 إلى 60)</value></data>
   <data name="Admin.Crawler.Set.WaitHelp" xml:space="preserve"><value>عندما لا يملك MightPulse إلا نسخة قديمة من لاعب أو تحالف، يحدّثها بينما ينتظر الزاحف، فيعيد الطلب الواحد بيانات جديدة. القيمة 0 تحفظ النسخة القديمة.</value></data>
@@ -1002,8 +1002,17 @@
   <data name="Admin.Crawler.Error.Alliances" xml:space="preserve"><value>يجب أن يكون عدد التحالفات لكل مملكة من 0 إلى 100.</value></data>
   <data name="Admin.Crawler.Set.PageSize" xml:space="preserve"><value>عدد الممالك في كل صفحة من القائمة، لنطاق "كل الممالك" (1–100)</value></data>
   <data name="Admin.Crawler.Error.PageSize" xml:space="preserve"><value>يجب أن يكون عدد الممالك في الصفحة من 1 إلى 100.</value></data>
-  <data name="Admin.Crawler.Set.Parallelism" xml:space="preserve"><value>عدد الطلبات في الوقت نفسه (1–16)</value></data>
-  <data name="Admin.Crawler.Error.Parallelism" xml:space="preserve"><value>يجب أن يكون عدد الطلبات المتزامنة من 1 إلى 16.</value></data>
+  <data name="Admin.Crawler.Set.AutoScale" xml:space="preserve"><value>التوسّع حسب مفاتيح API (بأقصى سرعة تسمح بها المفاتيح)</value></data>
+  <data name="Admin.Crawler.Set.AutoScaleHelp" xml:space="preserve"><value>كل مفتاح صالح يضيف حدّه في الدقيقة وما تبقّى له اليوم فوق الحصة المحجوزة للزوار، فإضافة مفتاح من الإدارة ← المفاتيح تسرّع الزاحف فورًا. الحدود الثابتة أدناه لا تُطبَّق إلا عند إيقاف هذا الخيار.</value></data>
+  <data name="Admin.Crawler.Set.KeyShare" xml:space="preserve"><value>حصة الزاحف من حدّ كل مفتاح في الدقيقة (%)</value></data>
+  <data name="Admin.Crawler.Set.PerKey" xml:space="preserve"><value>عدد الطلبات المتزامنة لكل مفتاح</value></data>
+  <data name="Admin.Crawler.Error.KeyShare" xml:space="preserve"><value>يجب أن تكون حصة الزاحف من المفتاح من 1 إلى 100%.</value></data>
+  <data name="Admin.Crawler.Error.PerKey" xml:space="preserve"><value>يجب أن يكون عدد الطلبات المتزامنة لكل مفتاح من 1 إلى 64.</value></data>
+  <data name="Admin.Crawler.Set.Unaffiliated" xml:space="preserve"><value>جلب اللاعبين غير المنتمين إلى تحالف الظاهرين في لوحات صدارة المملكة أيضًا</value></data>
+  <data name="Admin.Crawler.CapacityLabel" xml:space="preserve"><value>ما تسمح به المفاتيح</value></data>
+  <data name="Admin.Crawler.Capacity" xml:space="preserve"><value>{0} مفاتيح · {1} طلبًا في الدقيقة · {2} متبقٍّ اليوم · {3} في الوقت نفسه</value></data>
+  <data name="Admin.Crawler.Set.Parallelism" xml:space="preserve"><value>عدد الطلبات في الوقت نفسه (1–64)</value></data>
+  <data name="Admin.Crawler.Error.Parallelism" xml:space="preserve"><value>يجب أن يكون عدد الطلبات المتزامنة من 1 إلى 64.</value></data>
   <data name="Admin.Crawler.Set.Reserve" xml:space="preserve"><value>الطلبات اليومية المحجوزة للزوار (لكل المفاتيح معًا)</value></data>
   <data name="Admin.Crawler.Set.ReserveHelp" xml:space="preserve"><value>يتوقف الزاحف لبقية اليوم عندما يبقى في المفاتيح معًا هذا العدد من الطلبات. 0 يسمح له باستخدام كل شيء. هو نفس الإعداد في صفحة استخدام الواجهة.</value></data>
   <data name="Admin.Crawler.Error.Reserve" xml:space="preserve"><value>يجب أن تكون الطلبات المحجوزة للزوار 0 أو أكثر.</value></data>
