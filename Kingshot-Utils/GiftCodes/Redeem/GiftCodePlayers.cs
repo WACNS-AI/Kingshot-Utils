@@ -40,6 +40,12 @@ public enum RegisterResult
 /// <param name="Verified">False when MightPulse could not be asked (fail-open: registered, checked again before redeeming).</param>
 public sealed record RegisterOutcome(RegisterResult Result, string? GovernorId, bool Verified);
 
+/// <summary>Result of the owner adding players by governor ID.</summary>
+/// <param name="Added">New IDs registered.</param>
+/// <param name="Known">Already registered (a paused one is resumed).</param>
+/// <param name="Skipped">Not a valid ID, or MightPulse says there is no such player.</param>
+public sealed record OwnerRegistration(int Added, int Known, int Skipped);
+
 /// <summary>Result of registering an alliance roster (the owner's bulk register, or the scheduled sync).</summary>
 public sealed record RosterRegistration(MightPulseStatus Status, int Added, int Known, int SkippedRemoved);
 
@@ -169,6 +175,84 @@ public sealed class GiftCodePlayers(
         );
         await queue.EnqueuePlayerAsync(governorId, ct);
         return new RegisterOutcome(RegisterResult.Registered, governorId, player is not null);
+    }
+
+    /// <summary>The most IDs the owner may add in one go.</summary>
+    public const int MaxOwnerIds = 50;
+
+    /// <summary>
+    /// The owner adds players by governor ID, whoever they are: in any kingdom or alliance, or none, and whatever the
+    /// "who may register" setting says. Each ID is checked through MightPulse (an ID it does not know is skipped; when it
+    /// cannot be asked, the ID is registered anyway and checked again before redeeming). A player on the removal list is
+    /// registered without a name or alliance.
+    /// </summary>
+    public async Task<OwnerRegistration> RegisterByOwnerAsync(IEnumerable<string> inputs, CancellationToken ct = default)
+    {
+        int added = 0, known = 0, skipped = 0;
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var input in inputs.Take(MaxOwnerIds))
+        {
+            if (!IdParsing.TryParseGovernorId(input?.Trim(), out var governorId))
+            {
+                skipped++;
+                continue;
+            }
+
+            if (!seen.Add(governorId))
+                continue;
+
+            if (await GetAsync(governorId, ct) is { } existing)
+            {
+                if (existing.Paused)
+                {
+                    await SetPausedAsync(governorId, false, ct);
+                    await queue.EnqueuePlayerAsync(governorId, ct);
+                }
+
+                known++;
+                continue;
+            }
+
+            MightPulseResult<PlayerDto>? found;
+            try
+            {
+                found = await mightPulse.GetPlayerAsync(governorId, PlayerIncludes.Base, PlayerIdType.GovernorId, CallPriority.Interactive, ct);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
+            {
+                logger?.LogInformation(ex, "MightPulse lookup for an owner-added gift-code player failed; registering unverified");
+                found = null;
+            }
+
+            if (found?.Status == MightPulseStatus.NotFound)
+            {
+                skipped++;
+                continue;
+            }
+
+            var player = found is { IsOk: true } ? found.Value : null;
+            var removed = await removals.IsRemovedAsync(governorId, player?.Uid?.ToString(CultureInfo.InvariantCulture), ct);
+            if (
+                await InsertAsync(
+                    governorId,
+                    player?.Kid is { } kid ? (int)kid : null,
+                    removed ? null : player?.NickName,
+                    removed ? null : player?.Alliance?.Abbr,
+                    SourceOwner,
+                    ct
+                )
+            )
+            {
+                added++;
+                await queue.EnqueuePlayerAsync(governorId, ct);
+            }
+            else
+            {
+                known++; // registered meanwhile
+            }
+        }
+
+        return new OwnerRegistration(added, known, skipped);
     }
 
     /// <summary>Whether the owner's "who may register" setting lets this player in. No home set: everyone.</summary>

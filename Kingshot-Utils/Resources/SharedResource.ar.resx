@@ -1409,6 +1409,13 @@
   <data name="Admin.GiftRedeem.Done.player-paused" xml:space="preserve"><value>أُوقف المعرّف.</value></data>
   <data name="Admin.GiftRedeem.Done.player-resumed" xml:space="preserve"><value>عاد المعرّف نشطًا وسيحصل على الرموز الفعّالة.</value></data>
   <data name="Admin.GiftRedeem.Done.player-removed" xml:space="preserve"><value>أُزيل المعرّف.</value></data>
+  <data name="Admin.GiftRedeem.AddPlayers" xml:space="preserve"><value>إضافة لاعبين</value></data>
+  <data name="Admin.GiftRedeem.AddPlayersHelp" xml:space="preserve"><value>سجّل أي لاعب برقم الحاكم: لا يلزم أن يكون ضمن قائمة تحالف مسجّلة أو في المملكة الرئيسية أو في أي تحالف، ولا ينطبق عليه إعداد «من يمكنه التسجيل». يُتحقَّق من كل رقم عبر MightPulse، وحتى {0} رقمًا في المرة الواحدة.</value></data>
+  <data name="Admin.GiftRedeem.PlayerIds" xml:space="preserve"><value>أرقام الحكّام (رقم في كل سطر، أو مفصولة بفواصل)</value></data>
+  <data name="Admin.GiftRedeem.AddPlayersButton" xml:space="preserve"><value>إضافة واسترداد الرموز النشطة</value></data>
+  <data name="Admin.GiftRedeem.Done.players-added" xml:space="preserve"><value>أُضيف اللاعبون: {0} جديد، و{1} مسجّل مسبقًا، و{2} تم تخطّيه (رقم غير صالح أو غير موجود في اللعبة).</value></data>
+  <data name="Admin.GiftRedeem.Error.players-missing" xml:space="preserve"><value>أدخل رقم حاكم واحدًا على الأقل.</value></data>
+  <data name="Admin.GiftRedeem.Error.players-too-many" xml:space="preserve"><value>أرقام كثيرة دفعة واحدة: أضف 50 رقمًا على الأكثر.</value></data>
   <data name="Admin.GiftRedeem.Done.roster" xml:space="preserve"><value>سُجّلت القائمة: {0} معرّفات جديدة.</value></data>
   <data name="Admin.GiftRedeem.Done.sync-added" xml:space="preserve"><value>أصبح التحالف ضمن المزامنة المجدولة.</value></data>
   <data name="Admin.GiftRedeem.Done.sync-removed" xml:space="preserve"><value>أُزيل التحالف من المزامنة.</value></data>

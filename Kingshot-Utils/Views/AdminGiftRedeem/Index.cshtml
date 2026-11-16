@@ -22,7 +22,7 @@
 {
     <div class="notice notice--info admin-flash" role="status" data-admin-done="@done">
         <span class="notice-swatch" aria-hidden="true"></span>
-        <p class="notice-text">@string.Format(CultureInfo.CurrentCulture, L[$"Admin.GiftRedeem.Done.{done}"].Value, Model.DoneDetail ?? "—")</p>
+        <p class="notice-text">@string.Format(CultureInfo.CurrentCulture, L[$"Admin.GiftRedeem.Done.{done}"].Value, Model.DoneDetail ?? "—", Model.DoneDetail2 ?? "0", Model.DoneDetail3 ?? "0")</p>
     </div>
 }
 
@@ -125,6 +125,21 @@
     }
 
     @* ------------------------------------------------------------ rosters *@
+    </section>
+
+    <section class="admin-card" aria-labelledby="redeem-add-players">
+    <div class="admin-card-head">
+        <h2 class="admin-card-title" id="redeem-add-players">@L["Admin.GiftRedeem.AddPlayers"]</h2>
+    </div>
+    <p class="meta admin-card-lede">@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.AddPlayersHelp"].Value, GiftCodePlayers.MaxOwnerIds)</p>
+    <form method="post" action="/admin/gift-redeem/players/add" class="admin-form" data-redeem-add-players>
+        @Html.AntiForgeryToken()
+        <label class="form-label" for="p-ids">@L["Admin.GiftRedeem.PlayerIds"]</label>
+        <textarea class="form-control" id="p-ids" name="ids" dir="ltr" rows="3" spellcheck="false" required inputmode="numeric" placeholder="134423818, 183828662"></textarea>
+        <div class="crawler-actions">
+            <button type="submit" class="btn btn-primary">@L["Admin.GiftRedeem.AddPlayersButton"]</button>
+        </div>
+    </form>
     </section>
 
     <section class="admin-card">

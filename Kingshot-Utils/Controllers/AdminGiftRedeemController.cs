@@ -1,3 +1,4 @@
+using System.Globalization;
 using Kingshot_Utils.Admin;
 using Kingshot_Utils.Features.Input;
 using Kingshot_Utils.GiftCodes.Redeem;
@@ -61,7 +62,9 @@ public sealed record AdminGiftRedeemPageModel(
     bool HasRecaptchaSecret,
     IReadOnlyList<string> Errors,
     string? Done,
-    string? DoneDetail
+    string? DoneDetail,
+    string? DoneDetail2 = null,
+    string? DoneDetail3 = null
 );
 
 /// <summary>
@@ -94,15 +97,17 @@ public sealed class AdminGiftRedeemController(
         "player-resumed",
         "player-removed",
         "roster",
+        "players-added",
         "sync-added",
         "sync-removed",
         "synced",
     ];
 
-    private static readonly string[] ErrorCodes = ["missing", "alliance-invalid", "roster-failed"];
+    private static readonly string[] ErrorCodes = ["missing", "alliance-invalid", "roster-failed", "players-missing", "players-too-many"];
+    private static readonly char[] IdSeparators = [',', ';', ' ', '\n', '\r', '\t'];
 
     [HttpGet("")]
-    public async Task<IActionResult> Index(string? done, string? error, string? n, CancellationToken ct)
+    public async Task<IActionResult> Index(string? done, string? error, string? n, string? k, string? x, CancellationToken ct)
     {
         var s = await settings.GetAsync(ct);
         return View(
@@ -111,11 +116,15 @@ public sealed class AdminGiftRedeemController(
                 s,
                 ErrorCodes.Where(c => c == error).ToList(),
                 DoneCodes.FirstOrDefault(c => c == done),
-                n is { Length: <= 12 } && n.All(char.IsAsciiDigit) ? n : null,
-                ct
+                Digits(n),
+                ct,
+                Digits(k),
+                Digits(x)
             )
         );
     }
+
+    private static string? Digits(string? v) => v is { Length: <= 12 } && v.All(char.IsAsciiDigit) ? v : null;
 
     private async Task<AdminGiftRedeemPageModel> PageAsync(
         GiftRedeemSettingsForm form,
@@ -123,7 +132,9 @@ public sealed class AdminGiftRedeemController(
         IReadOnlyList<string> errors,
         string? done,
         string? detail,
-        CancellationToken ct
+        CancellationToken ct,
+        string? detail2 = null,
+        string? detail3 = null
     )
     {
         var state = await redeem.StateAsync(ct);
@@ -141,7 +152,9 @@ public sealed class AdminGiftRedeemController(
             s.RecaptchaSecretProtected is not null,
             errors,
             done,
-            detail
+            detail,
+            detail2,
+            detail3
         );
     }
 
@@ -260,6 +273,25 @@ public sealed class AdminGiftRedeemController(
             default:
                 return NotFound();
         }
+    }
+
+    /// <summary>
+    /// Adds players by governor ID (one per line, or separated by commas or spaces), whoever they are: they need not be
+    /// in a registered roster, the home kingdom or an alliance.
+    /// </summary>
+    [HttpPost("players/add")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AddPlayers([FromForm] string? ids, CancellationToken ct)
+    {
+        var list = (ids ?? "").Split(IdSeparators, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (list.Length == 0)
+            return Redirect("/admin/gift-redeem?error=players-missing");
+        if (list.Length > GiftCodePlayers.MaxOwnerIds)
+            return Redirect("/admin/gift-redeem?error=players-too-many");
+        var r = await players.RegisterByOwnerAsync(list, ct);
+        return Redirect(
+            string.Create(CultureInfo.InvariantCulture, $"/admin/gift-redeem?done=players-added&n={r.Added}&k={r.Known}&x={r.Skipped}")
+        );
     }
 
     /// <summary>Registers every member of one alliance now.</summary>

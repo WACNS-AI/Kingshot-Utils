@@ -1409,6 +1409,13 @@
   <data name="Admin.GiftRedeem.Done.player-paused" xml:space="preserve"><value>The ID is paused.</value></data>
   <data name="Admin.GiftRedeem.Done.player-resumed" xml:space="preserve"><value>The ID is active again and gets the active codes.</value></data>
   <data name="Admin.GiftRedeem.Done.player-removed" xml:space="preserve"><value>The ID was removed.</value></data>
+  <data name="Admin.GiftRedeem.AddPlayers" xml:space="preserve"><value>Add players</value></data>
+  <data name="Admin.GiftRedeem.AddPlayersHelp" xml:space="preserve"><value>Register anyone by governor ID: they don't need to be in a registered roster, the home kingdom or any alliance, and the "who may register" setting doesn't apply. Each ID is checked with MightPulse; up to {0} at a time.</value></data>
+  <data name="Admin.GiftRedeem.PlayerIds" xml:space="preserve"><value>Governor IDs (one per line, or separated by commas)</value></data>
+  <data name="Admin.GiftRedeem.AddPlayersButton" xml:space="preserve"><value>Add and redeem the active codes</value></data>
+  <data name="Admin.GiftRedeem.Done.players-added" xml:space="preserve"><value>Players added: {0} new, {1} already registered, {2} skipped (not a valid ID or not found in the game).</value></data>
+  <data name="Admin.GiftRedeem.Error.players-missing" xml:space="preserve"><value>Enter at least one governor ID.</value></data>
+  <data name="Admin.GiftRedeem.Error.players-too-many" xml:space="preserve"><value>Too many IDs at once: add at most 50.</value></data>
   <data name="Admin.GiftRedeem.Done.roster" xml:space="preserve"><value>Roster registered: {0} new IDs.</value></data>
   <data name="Admin.GiftRedeem.Done.sync-added" xml:space="preserve"><value>The alliance is in the scheduled sync.</value></data>
   <data name="Admin.GiftRedeem.Done.sync-removed" xml:space="preserve"><value>The alliance was taken out of the sync.</value></data>
