@@ -59,6 +59,38 @@
         <p class="meta"><a href="~/plans">@L["Account.Plan.SeeAll"]</a></p>
     </section>
 
+    <section class="acct-section" aria-labelledby="acct-player" data-account-player="@(Model.Player is null ? "none" : "linked")">
+        <h2 id="acct-player" class="section-head">@L["Account.Player.Title"]</h2>
+        @if (Model.Player is { } linked)
+        {
+            <p class="meta" data-account-player-id="@linked.GovernorId">
+                @L["Account.Player.Linked"] <a href="/players/@linked.GovernorId" dir="ltr">@linked.GovernorId</a>
+            </p>
+        }
+        else
+        {
+            <p class="meta">@L["Account.Player.None"]</p>
+        }
+        <form method="post" action="/account/player" class="acct-home-form">
+            @Html.AntiForgeryToken()
+            <div>
+                <label class="form-label" for="player-id">@L["Account.Player.Id"]</label>
+                <input class="form-control num" id="player-id" name="governorId" type="text" inputmode="numeric" dir="ltr" autocomplete="off"
+                       maxlength="20" required value="@Model.Player?.GovernorId" />
+            </div>
+            <p class="meta">@L["Account.Player.Help"]</p>
+            <button type="submit" class="btn btn-primary">@L["Account.Player.Save"]</button>
+        </form>
+        @if (Model.Player is not null)
+        {
+            <form method="post" action="/account/player">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="clear" value="true" />
+                <button type="submit" class="btn btn-outline-primary" data-account-player-clear>@L["Account.Player.Clear"]</button>
+            </form>
+        }
+    </section>
+
     <section class="acct-section" aria-labelledby="acct-home" data-account-home="@(Model.Home is null ? "site" : "own")">
         <h2 id="acct-home" class="section-head">@L["Account.Home.Title"]</h2>
         <p class="meta">

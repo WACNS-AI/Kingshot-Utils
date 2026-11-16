@@ -1949,4 +1949,22 @@
   <data name="Admin.Crawler.Set.SuggestResults" xml:space="preserve"><value>Suggestions shown while typing</value></data>
   <data name="Admin.Crawler.Error.SuggestResults" xml:space="preserve"><value>Suggestions while typing must be 1 to 20.</value></data>
   <data name="Kvk.NoMatchup" xml:space="preserve"><value>Kingdom {0} has no KvK matchup on record this season. It may not be in a KvK yet, or the kingdom number may be wrong.</value></data>
+  <data name="Account.Player.Title" xml:space="preserve"><value>Your player</value></data>
+  <data name="Account.Player.Linked" xml:space="preserve"><value>Your player is governor</value></data>
+  <data name="Account.Player.None" xml:space="preserve"><value>Link your governor ID and the home page opens with your own power, rank and gift codes.</value></data>
+  <data name="Account.Player.Id" xml:space="preserve"><value>Governor ID</value></data>
+  <data name="Account.Player.Help" xml:space="preserve"><value>It is on your Governor Profile in the game. The site cannot check that the ID is yours, so it shows as "Your player", not as verified. Each ID can be linked to one account.</value></data>
+  <data name="Account.Player.Save" xml:space="preserve"><value>Link player</value></data>
+  <data name="Account.Player.Clear" xml:space="preserve"><value>Unlink player</value></data>
+  <data name="Account.Done.player" xml:space="preserve"><value>Your player is linked.</value></data>
+  <data name="Account.Done.playercleared" xml:space="preserve"><value>Your player is unlinked.</value></data>
+  <data name="Account.Error.playerid" xml:space="preserve"><value>That is not a governor ID. Enter the 5 to 12 digit number from your Governor Profile.</value></data>
+  <data name="Account.Error.playernotfound" xml:space="preserve"><value>No governor with that ID was found. Check the number and try again.</value></data>
+  <data name="Account.Error.playerheld" xml:space="preserve"><value>Another account has already linked that ID. If it is yours, contact the site owner.</value></data>
+  <data name="Home.You.Title" xml:space="preserve"><value>Your player</value></data>
+  <data name="Home.You.Id" xml:space="preserve"><value>ID</value></data>
+  <data name="Home.You.GiftCodes" xml:space="preserve"><value>Gift codes to redeem</value></data>
+  <data name="Home.You.Open" xml:space="preserve"><value>Open your profile</value></data>
+  <data name="Home.You.Link" xml:space="preserve"><value>Link your governor ID to see your own power and gift codes here.</value></data>
+  <data name="Admin.History.Set.Linked" xml:space="preserve"><value>Snapshot every linked player daily (their 7-day change on Home)</value></data>
 </root>

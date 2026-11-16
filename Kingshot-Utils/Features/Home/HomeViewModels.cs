@@ -28,6 +28,35 @@ public sealed record AllianceSummaryVm(
     public const int MemberCap = 100;
 }
 
+/// <summary>
+/// The signed-in player's own governor ("Your player", never verified). Values the API or history does not have are null
+/// and render as not available. <see cref="GiftCodesToRedeem"/> counts active codes the site has not redeemed for them.
+/// </summary>
+public sealed record YouVm(string GovernorId)
+{
+    public long? Uid { get; init; }
+    public string? Name { get; init; }
+    public string? AvatarUrl { get; init; }
+    public long? Kid { get; init; }
+    public string? AllianceTag { get; init; }
+    public long? Power { get; init; }
+    public int? PowerRank { get; init; }
+    public long? PowerChange7d { get; init; }
+    public int? GiftCodesToRedeem { get; init; }
+
+    public static YouVm From(string governorId, Players.PlayerProfileVm p) =>
+        new(governorId)
+        {
+            Uid = p.Uid,
+            Name = p.NickName,
+            AvatarUrl = p.AvatarUrl,
+            Kid = p.Kid,
+            AllianceTag = p.Alliance?.Tag,
+            Power = p.Power,
+            PowerRank = p.Ranks.FirstOrDefault(r => r.BoardSlug == "personal_power")?.KingdomRank,
+        };
+}
+
 /// <summary>The home kingdom at a glance.</summary>
 public sealed record KingdomSummaryVm(int Kid, string? Name, long? Power, int? PowerRank, long? PlayerCount, long? PowerGain7d);
 
@@ -50,6 +79,9 @@ public sealed record HomeVm(
 )
 {
     public static HomeVm NotConfigured { get; } = new(false, null, null, null, null, null, null);
+
+    /// <summary>The signed-in player's own governor; null when they are signed out or have not linked one.</summary>
+    public PageResult<YouVm>? You { get; init; }
 
     /// <summary>The next events (at most <see cref="UpcomingEvents.Take"/>), empty when the events call failed.</summary>
     public IReadOnlyList<EventItemVm> UpcomingEvents => Events?.Model ?? [];

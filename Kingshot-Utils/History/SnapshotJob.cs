@@ -22,7 +22,8 @@ public sealed class SnapshotJob(
     TimeProvider time,
     ILogger<SnapshotJob>? logger = null,
     ApiCallLog? callLog = null,
-    Jobs.IJobLeadership? leadership = null
+    Jobs.IJobLeadership? leadership = null,
+    Accounts.GovernorLinkStore? links = null
 ) : BackgroundService
 {
     public static readonly TimeSpan Tick = TimeSpan.FromMinutes(1);
@@ -107,10 +108,18 @@ public sealed class SnapshotJob(
                 trackedAids.Add(fetched);
         }
 
-        // Players: watched ones, then members who left a tracked alliance within the follow window.
+        // Players: watched ones, linked ones ("Your player"), then members who left a tracked alliance within the follow window.
         var players = new List<(long GovernorId, long? Uid)>();
         foreach (var e in entries.Where(e => e.Kind == WatchKind.Player && e.GovernorId is not null))
             players.Add((e.GovernorId!.Value, e.Uid));
+        if (s.SnapshotLinkedPlayers && links is not null)
+        {
+            foreach (var linked in await links.AllGovernorIdsAsync(ct).ConfigureAwait(false))
+            {
+                if (long.TryParse(linked, NumberStyles.None, CultureInfo.InvariantCulture, out var gid) && players.All(p => p.GovernorId != gid))
+                    players.Add((gid, null));
+            }
+        }
         var departed = await DepartedAsync(trackedAids.Distinct().ToList(), today, s.DepartedTrackDays, ct).ConfigureAwait(false);
         var gids = await history.GovernorIdsOfAsync(departed, ct).ConfigureAwait(false);
         foreach (var uid in departed)

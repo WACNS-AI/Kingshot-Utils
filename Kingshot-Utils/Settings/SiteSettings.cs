@@ -294,6 +294,9 @@ public sealed record SiteSettings
     /// <summary>Snapshot days older than this are deleted. 0 keeps history forever.</summary>
     public int SnapshotRetentionDays { get; init; } = 365;
 
+    /// <summary>The daily snapshot also covers every account's linked governor ("Your player"), for its 7-day change.</summary>
+    public bool SnapshotLinkedPlayers { get; init; } = true;
+
     /// <summary>Members who leave the home alliance or a watched alliance are still snapshotted for this many days.</summary>
     public int DepartedTrackDays { get; init; } = 30;
 
