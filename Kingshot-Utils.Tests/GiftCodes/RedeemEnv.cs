@@ -4,6 +4,7 @@ using Kingshot_Utils.GiftCodes.Redeem;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
 using Kingshot_Utils.Settings;
+using Kingshot_Utils.Tests.Accounts;
 using Kingshot_Utils.Tests.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
@@ -46,7 +47,8 @@ public sealed class RedeemEnv : IDisposable
 
     public RedeemEnv()
     {
-        Site = new SiteFactory()
+        Site = TestSignInStartupFilter
+            .UseTestSignIn(new SiteFactory())
             .WithConfig("Jobs:Enabled", "false")
             .ConfigureTestServices(s =>
             {
@@ -90,6 +92,17 @@ public sealed class RedeemEnv : IDisposable
                 },
             }
         );
+
+    /// <summary>A signed-in player whose account has <paramref name="governorId"/> linked ("Your player").</summary>
+    public async Task<UserSession> PlayerAsync(string governorId, string key = "gift-player")
+    {
+        var session = await UserSession.SignedInAsync(Site, SignInFlowTests.Id("Google", key, name: "Gift " + key));
+        Assert.Equal(
+            Kingshot_Utils.Accounts.GovernorLinkResult.Linked,
+            await Get<Kingshot_Utils.Accounts.GovernorLinkStore>().LinkAsync(session.UserId!.Value, governorId)
+        );
+        return session;
+    }
 
     public async Task<long> PublishAsync(string code)
     {

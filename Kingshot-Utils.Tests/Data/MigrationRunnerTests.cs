@@ -108,6 +108,7 @@ public class MigrationRunnerTests
                 "0029_user_home",
                 "0030_governor_links",
                 "0031_governor_claims",
+                "0032_gift_redeem_reregister",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );
