@@ -1,0 +1,59 @@
+using Kingshot_Utils.Localization;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Kingshot_Utils.Controllers;
+
+/// <summary>
+/// The web app manifest, so a phone's "Add to home screen" shows the stitched shield and the site's name. Served from
+/// code, not a static file, because the name is an owner setting (<see cref="Settings.SiteSettings.SiteName"/>).
+/// </summary>
+[AllowAnonymous]
+public sealed class BrandController(SafeSiteSettings settings) : Controller
+{
+    public const string ThemeColor = "#1F2D45"; // shell indigo, as the <meta name="theme-color">
+    public const string BackgroundColor = "#E3E5E0"; // linen
+
+    [HttpGet("/site.webmanifest")]
+    [ResponseCache(Duration = 3600)]
+    public async Task<IActionResult> Manifest(CancellationToken ct)
+    {
+        var s = await settings.GetAsync(ct);
+        var name = string.IsNullOrWhiteSpace(s.SiteName) ? "Kingshot Utils" : s.SiteName.Trim();
+        var manifest = new
+        {
+            name,
+            short_name = name, // the owner's name as it is; the phone shortens it under the icon
+            start_url = "/",
+            scope = "/",
+            display = "standalone",
+            theme_color = ThemeColor,
+            background_color = BackgroundColor,
+            icons = new object[]
+            {
+                new
+                {
+                    src = "/img/brand/icon-192.png",
+                    sizes = "192x192",
+                    type = "image/png",
+                    purpose = "any maskable",
+                },
+                new
+                {
+                    src = "/img/brand/icon-512.png",
+                    sizes = "512x512",
+                    type = "image/png",
+                    purpose = "any maskable",
+                },
+                new
+                {
+                    src = "/img/brand/favicon.svg",
+                    sizes = "any",
+                    type = "image/svg+xml",
+                    purpose = "any",
+                },
+            },
+        };
+        return new JsonResult(manifest) { ContentType = "application/manifest+json" };
+    }
+}

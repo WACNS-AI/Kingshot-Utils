@@ -75,8 +75,52 @@ public class HeadersAndPreviewsTests
         Assert.Contains("<meta property=\"og:title\" content=\"Players\"", html);
         Assert.Matches("<meta name=\"description\" content=\"[^\"]+\"", html);
         Assert.Matches("<meta property=\"og:url\" content=\"http://localhost/players\"", html);
-        Assert.Contains("<meta name=\"twitter:card\" content=\"summary\"", html);
-        Assert.DoesNotContain("og:image", html);
+        // No image of its own: the brand card, shown large.
+        Assert.Contains("<meta property=\"og:image\" content=\"http://localhost/img/brand/og-default.png\"", html);
+        Assert.Contains("<meta name=\"twitter:card\" content=\"summary_large_image\"", html);
+    }
+
+    [Fact]
+    public async Task Every_page_carries_the_logo_icons_and_manifest()
+    {
+        using var f = FactoryWith(new FakeMightPulseClient());
+        var client = Client(f);
+
+        var html = await (await client.GetAsync("/players")).Content.ReadAsStringAsync();
+        Assert.Contains("<img class=\"brand-mark\" src=\"/img/brand/mark-on-dark.svg\" alt=\"\"", html); // decorative: the name follows
+        Assert.Contains("<link rel=\"icon\" href=\"/img/brand/favicon.svg\" type=\"image/svg+xml\"", html);
+        Assert.Contains("<link rel=\"apple-touch-icon\" href=\"/img/brand/apple-touch-icon.png\"", html);
+        Assert.Contains("<link rel=\"manifest\" href=\"/site.webmanifest\"", html);
+
+        // Every file the page and the manifest point to is served.
+        foreach (var url in new[]
+        {
+            "/favicon.ico",
+            "/img/brand/favicon.svg",
+            "/img/brand/mark.svg",
+            "/img/brand/mark-on-dark.svg",
+            "/img/brand/apple-touch-icon.png",
+            "/img/brand/icon-192.png",
+            "/img/brand/icon-512.png",
+            "/img/brand/og-default.png",
+        })
+            Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(url)).StatusCode);
+    }
+
+    [Fact]
+    public async Task The_manifest_uses_the_owners_site_name()
+    {
+        using var f = FactoryWith(new FakeMightPulseClient());
+        await f.Services.GetRequiredService<Kingshot_Utils.Settings.ISiteSettingsService>()
+            .SaveAsync(new Kingshot_Utils.Settings.SiteSettings { SiteName = "NAM Hub" });
+
+        var res = await Client(f).GetAsync("/site.webmanifest");
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Equal("application/manifest+json", res.Content.Headers.ContentType?.MediaType);
+        using var json = System.Text.Json.JsonDocument.Parse(await res.Content.ReadAsStringAsync());
+        Assert.Equal("NAM Hub", json.RootElement.GetProperty("name").GetString());
+        Assert.Equal("#1F2D45", json.RootElement.GetProperty("theme_color").GetString());
+        Assert.Contains(json.RootElement.GetProperty("icons").EnumerateArray(), i => i.GetProperty("sizes").GetString() == "512x512");
     }
 
     [Fact]
@@ -92,6 +136,8 @@ public class HeadersAndPreviewsTests
         Assert.Contains("<meta property=\"og:description\" content=\"Power 1.03B · Kingdom 1241 · [ULU]\"", html);
         // Our own stored copy, as an absolute link; never the game's or the data provider's address.
         Assert.Matches("<meta property=\"og:image\" content=\"http://localhost/img/[0-9a-f]{40}\"", html);
+        Assert.DoesNotContain("og-default.png", html); // the page's own image wins over the brand card
+        Assert.Contains("<meta name=\"twitter:card\" content=\"summary\"", html);
         Assert.DoesNotContain("akamaized", html);
     }
 

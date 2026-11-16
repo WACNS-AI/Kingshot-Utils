@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Tab icon: the shield and band only (the stitch is lost below 24 px). A linen edge in dark browser themes. -->
+  <style>
+    .edge { stroke: none; }
+    @media (prefers-color-scheme: dark) { .edge { stroke: #F3EFE3; stroke-width: 4; stroke-linejoin: round; } }
+  </style>
+  <path class="edge" d="M32 4 L56 12 V30 C56 45 46 55 32 60 C18 55 8 45 8 30 V12 Z" fill="#2E5C8A"/>
+  <rect x="8" y="23" width="48" height="8" fill="#D1A72A"/>
+</svg>

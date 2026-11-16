@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Kingshot Utils">
+  <!-- The stitched shield for dark grounds (the shell indigo header): a linen edge keeps woad apart from indigo. -->
+  <path d="M32 4 L56 12 V30 C56 45 46 55 32 60 C18 55 8 45 8 30 V12 Z" fill="#2E5C8A" stroke="#F3EFE3" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="9.2" y="23" width="45.6" height="7" fill="#D1A72A"/>
+  <path d="M32 9.5 L51 15.8 V30 C51 42 43 50.5 32 54.6 C21 50.5 13 42 13 30 V15.8 Z" fill="none" stroke="#F3EFE3" stroke-width="1.6" stroke-dasharray="3 2.4" stroke-linecap="round"/>
+</svg>
