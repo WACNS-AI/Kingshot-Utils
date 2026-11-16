@@ -2,6 +2,15 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+> **As built (2026-11-16), differs from the plan below:**
+> - **No game player lookup.** `POST kingshot-giftcode.centurygame.com/api/player` answers 404 to a signed request (the route
+>   exists in the official page's script, but a plain server request is not accepted), and the open-source redeemers use
+>   MightPulse for lookups too. PR A was dropped; the "two methods" are the MightPulse API and the MightPulse website.
+> - **Both on by default and never paused** (owner's decision): no circuit breaker on the website. Every website read,
+>   failures included, is a row in `api_calls` (no key, `error` starting with `site`).
+> - **Kingdoms are not read from the website** (its answer has 2 of the 26 boards the stored copy keeps).
+> - Settings live on Admin → API usage → Data sources (not a separate page).
+
 **Goal:** Spend fewer MightPulse API calls by first trying two free sources, each switched on or off in admin: (A) the game's own player lookup and (B) the JSON behind MightPulse's public website.
 
 **Architecture:**
