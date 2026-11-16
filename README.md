@@ -144,6 +144,11 @@ All under **Admin** (in the top menu for owners). Every setting below lives on i
   - *Home job*: KvK scores every 5 minutes only while a KvK battle day runs, every 6 hours otherwise.
   - *Budgets*: a daily cap for background work, a reserve kept for visitors, and the crawler's own budget.
   - *Bots* get stored data only: they neither trigger refreshes nor fetch anything new (both switchable).
+- **Website log** (Data → Website log) lists every request made to MightPulse's public website: address, user agent,
+  status code and reason, outcome, who asked, wait for its turn, time taken, size, response headers and the start of
+  the response (2,000 characters by default). Reads held back by robots.txt or the per-minute limit are listed too.
+  Filter by outcome, status code, step, who asked or text; recording, how long rows are kept (30 days) and the body
+  length are set on the page.
 - **Crawler** walks kingdoms → their top alliances (≤ 100, the API's board size) → optionally each member's full
   details, to fill name search (weekly by default). It can also re-fetch everything stored once it is older than the
   interval, but that is off by default: refresh on view keeps what people open fresh at a fraction of the calls. It works through a queue in MySQL

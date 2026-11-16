@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.Text;
+using Kingshot_Utils.Diagnostics;
 using Kingshot_Utils.GiftCodes.Sources;
 using Kingshot_Utils.MightPulse.Dtos;
 using Kingshot_Utils.MightPulse.Storage;
@@ -29,6 +31,9 @@ public static class SiteOutcome
 
     /// <summary>Every website row in the API call log has an error starting with this (none of the API's codes do).</summary>
     public const string LogPrefix = "site";
+
+    /// <summary>The outcomes the website log page offers as a filter (HTTP failures are filtered by status code).</summary>
+    public static readonly IReadOnlyList<string> Listed = [Ok, NotIndexed, Unreadable, Robots, Busy, Timeout, Network];
 }
 
 /// <summary>One website read: the mapped answer when <see cref="Outcome"/> is <see cref="SiteOutcome.Ok"/>.</summary>
@@ -53,13 +58,15 @@ public interface IMightPulseSiteSource
 /// </list>
 /// Kingdoms are not read: the website's kingdom answer has 2 of the 26 boards the stored copy keeps. Requests are spaced
 /// to <see cref="SiteSettings.SiteSourcePerMinute"/> for the whole site (a read that would queue too long is "busy"), robots.txt is obeyed (read at most hourly), and
-/// the source is never paused: a refusal is reported for that call only, and the next call tries again.
+/// the source is never paused: a refusal is reported for that call only, and the next call tries again. Every request,
+/// and every read held back by robots.txt or the pacer, goes to the <see cref="SiteRequestLog"/>.
 /// </summary>
 public sealed class MightPulseSiteSource(
     IHttpClientFactory http,
     ISiteSettingsService settings,
     TimeProvider time,
-    ILogger<MightPulseSiteSource>? logger = null
+    ILogger<MightPulseSiteSource>? logger = null,
+    SiteRequestLog? requestLog = null
 ) : IMightPulseSiteSource
 {
     public const string ClientName = "mightpulse-site";
@@ -76,6 +83,12 @@ public sealed class MightPulseSiteSource(
     private readonly SemaphoreSlim _robotsGate = new(1, 1);
     private (string Base, DateTimeOffset At, RobotsRules Rules)? _robots;
 
+    /// <summary>One read of one resource: what every request it makes is logged under.</summary>
+    private sealed record Read(string BaseUrl, string ResourceKey, SiteSettings Settings);
+
+    /// <summary>One GET: Body is null when it failed (the outcome says why); Entry is its log record, null when not logging.</summary>
+    private sealed record Page(string Outcome, string? Body, SiteRequest? Entry);
+
     public async Task<SiteFetch<T>> TryGetAsync<T>(MightPulseResource resource, CancellationToken ct)
     {
         var s = await settings.GetAsync(ct).ConfigureAwait(false);
@@ -86,21 +99,20 @@ public sealed class MightPulseSiteSource(
         if (!Uri.TryCreate(baseUrl, UriKind.Absolute, out _))
             return new SiteFetch<T>(SiteOutcome.Skipped);
 
+        var read = new Read(baseUrl, resource.Key, s);
         var fetched = resource switch
         {
-            PlayerResource p => await PlayerAsync(p, baseUrl, s, ct).ConfigureAwait(false),
+            PlayerResource p => await PlayerAsync(p, read, ct).ConfigureAwait(false),
             AllianceResource a => await ReadAsync(
-                    baseUrl,
+                    read,
                     "/api/alliances/lookup?kid=" + a.Kid.ToString(CultureInfo.InvariantCulture) + "&slug=" + Uri.EscapeDataString(a.Tag),
-                    s,
                     j => (SiteMapper.Alliance(j), SiteMapper.AllianceDataTime(j)),
                     ct
                 )
                 .ConfigureAwait(false),
             KvkScoresResource k => await ReadAsync(
-                    baseUrl,
+                    read,
                     "/api/kvk/scores/" + k.Kid.ToString(CultureInfo.InvariantCulture),
-                    s,
                     j => SiteMapper.KvkScores(j) is { } v ? ((object?)v, v.UpdatedAt) : (null, null),
                     ct
                 )
@@ -125,24 +137,29 @@ public sealed class MightPulseSiteSource(
             _ => null,
         };
 
-    private async Task<SiteFetch<object>> PlayerAsync(PlayerResource p, string baseUrl, SiteSettings s, CancellationToken ct)
+    private async Task<SiteFetch<object>> PlayerAsync(PlayerResource p, Read read, CancellationToken ct)
     {
         var uid = p.Id;
         if (p.IdType == PlayerIdType.GovernorId)
         {
-            var search = await GetAsync(baseUrl, "/api/search?q=" + Uri.EscapeDataString(p.Id) + "&limit=10&live=0", s, ct)
+            var search = await GetAsync(
+                    read,
+                    "/api/search?q=" + Uri.EscapeDataString(p.Id) + "&limit=10&live=0",
+                    SiteRequestStep.Search,
+                    ct
+                )
                 .ConfigureAwait(false);
             if (search.Body is null)
-                return new SiteFetch<object>(search.Outcome);
+                return Done(search, search.Outcome);
             if (SiteMapper.SearchUid(search.Body, p.Id) is not { } found)
-                return new SiteFetch<object>(search.Body.TrimStart().StartsWith('{') ? SiteOutcome.NotIndexed : SiteOutcome.Unreadable);
+                return Done(search, search.Body.TrimStart().StartsWith('{') ? SiteOutcome.NotIndexed : SiteOutcome.Unreadable);
+            Done(search, SiteOutcome.Ok);
             uid = found.ToString(CultureInfo.InvariantCulture);
         }
 
         return await ReadAsync(
-                baseUrl,
+                read,
                 "/api/players/" + Uri.EscapeDataString(uid),
-                s,
                 j => (SiteMapper.Player(j), SiteMapper.PlayerDataTime(j)),
                 ct
             )
@@ -150,56 +167,158 @@ public sealed class MightPulseSiteSource(
     }
 
     private async Task<SiteFetch<object>> ReadAsync(
-        string baseUrl,
+        Read read,
         string pathAndQuery,
-        SiteSettings s,
         Func<string, (object? Value, DateTimeOffset? DataTime)> map,
         CancellationToken ct
     )
     {
-        var page = await GetAsync(baseUrl, pathAndQuery, s, ct).ConfigureAwait(false);
+        var page = await GetAsync(read, pathAndQuery, SiteRequestStep.Read, ct).ConfigureAwait(false);
         if (page.Body is null)
-            return new SiteFetch<object>(page.Outcome);
+            return Done(page, page.Outcome);
         var (value, dataTime) = map(page.Body);
-        return value is null ? new SiteFetch<object>(SiteOutcome.Unreadable) : new SiteFetch<object>(SiteOutcome.Ok, value, dataTime);
+        if (value is null)
+            return Done(page, SiteOutcome.Unreadable);
+        Done(page, SiteOutcome.Ok);
+        return new SiteFetch<object>(SiteOutcome.Ok, value, dataTime);
+    }
+
+    /// <summary>Logs the request with its final outcome (a 200 can still be unreadable) and returns that outcome as a fetch.</summary>
+    private SiteFetch<object> Done(Page page, string outcome)
+    {
+        if (page.Entry is { } e)
+            requestLog?.Record(e with { Outcome = outcome });
+        return new SiteFetch<object>(outcome);
     }
 
     /// <summary>One paced GET. Body is null when it failed; the outcome says why.</summary>
-    private async Task<(string Outcome, string? Body)> GetAsync(string baseUrl, string pathAndQuery, SiteSettings s, CancellationToken ct)
+    private async Task<Page> GetAsync(Read read, string pathAndQuery, string step, CancellationToken ct)
     {
-        if (s.SiteSourceRespectRobots && !(await RobotsAsync(baseUrl, s, ct).ConfigureAwait(false)).IsAllowed(pathAndQuery))
-            return (SiteOutcome.Robots, null);
+        var s = read.Settings;
+        var url = read.BaseUrl + pathAndQuery;
+        var logging = requestLog is not null && s.SiteRequestLogEnabled;
 
-        if (!await TakeTurnAsync(s, ct).ConfigureAwait(false))
-            return (SiteOutcome.Busy, null);
+        if (s.SiteSourceRespectRobots && !(await RobotsAsync(read, ct).ConfigureAwait(false)).IsAllowed(pathAndQuery))
+            return new Page(
+                SiteOutcome.Robots,
+                null,
+                logging ? NewEntry(read, step, url) with { Reason = "robots.txt does not allow this address for " + RobotsToken } : null
+            );
+
+        var (turn, wait) = await TakeTurnAsync(s, ct).ConfigureAwait(false);
+        if (!turn)
+            return new Page(
+                SiteOutcome.Busy,
+                null,
+                logging
+                    ? NewEntry(read, step, url) with
+                    {
+                        Reason = string.Create(
+                            CultureInfo.InvariantCulture,
+                            $"next turn was {wait.TotalSeconds:0.#} s away; a read waits at most {Math.Clamp(s.SiteSourceMaxWaitSeconds, 0, 300)} s"
+                        ),
+                        WaitMs = Ms(wait),
+                    }
+                    : null
+            );
+
+        var entry = logging ? NewEntry(read, step, url) with { WaitMs = Ms(wait) } : null;
+        var timeout = Math.Clamp(s.SiteSourceTimeoutSeconds, 1, 120);
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        cts.CancelAfter(TimeSpan.FromSeconds(Math.Clamp(s.SiteSourceTimeoutSeconds, 1, 120)));
+        cts.CancelAfter(TimeSpan.FromSeconds(timeout));
+        var started = time.GetTimestamp();
         try
         {
-            using var request = new HttpRequestMessage(HttpMethod.Get, baseUrl + pathAndQuery);
+            using var request = new HttpRequestMessage(HttpMethod.Get, url);
             request.Headers.TryAddWithoutValidation("User-Agent", UserAgent);
             request.Headers.TryAddWithoutValidation("Accept", "application/json");
             using var response = await http.CreateClient(ClientName).SendAsync(request, cts.Token).ConfigureAwait(false);
-            if (!response.IsSuccessStatusCode)
-                return (SiteOutcome.Http((int)response.StatusCode), null);
-            return (SiteOutcome.Ok, await response.Content.ReadAsStringAsync(cts.Token).ConfigureAwait(false));
+            var body = await response.Content.ReadAsStringAsync(cts.Token).ConfigureAwait(false);
+            return response.IsSuccessStatusCode
+                ? new Page(SiteOutcome.Ok, body, Answered(entry, response, body, s, started))
+                : new Page(SiteOutcome.Http((int)response.StatusCode), null, Answered(entry, response, body, s, started));
         }
-        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        catch (OperationCanceledException ex) when (!ct.IsCancellationRequested)
         {
-            return (SiteOutcome.Timeout, null);
+            return new Page(
+                SiteOutcome.Timeout,
+                null,
+                Failed(entry, ex, started, string.Create(CultureInfo.InvariantCulture, $"no answer within {timeout} s"))
+            );
         }
-        catch (HttpRequestException)
+        catch (HttpRequestException ex)
         {
-            return (SiteOutcome.Network, null);
+            return new Page(SiteOutcome.Network, null, Failed(entry, ex, started, ex.HttpRequestError.ToString()));
         }
     }
+
+    /// <summary>A log record for a request about to be sent (or held back); the caller fills in how it went.</summary>
+    private SiteRequest NewEntry(Read read, string step, string url) =>
+        new(
+            Id: 0,
+            Utc: time.GetUtcNow().UtcDateTime,
+            Source: ApiCallSource.Now,
+            ResourceKey: read.ResourceKey,
+            Step: step,
+            Method: "GET",
+            Url: url,
+            UserAgent: UserAgent,
+            Outcome: SiteOutcome.Ok,
+            StatusCode: null,
+            Reason: null,
+            Error: null,
+            WaitMs: 0,
+            DurationMs: 0,
+            ResponseBytes: null,
+            ContentType: null,
+            ResponseHeaders: null,
+            BodySample: null,
+            TraceId: TraceRef.Ambient()
+        );
+
+    private SiteRequest? Answered(SiteRequest? entry, HttpResponseMessage response, string body, SiteSettings s, long started)
+    {
+        if (entry is null)
+            return null;
+        var keep = Math.Clamp(s.SiteRequestLogBodyChars, 0, SiteRequestLog.MaxBodyChars);
+        var status = (int)response.StatusCode;
+        return entry with
+        {
+            Outcome = response.IsSuccessStatusCode ? SiteOutcome.Ok : SiteOutcome.Http(status),
+            StatusCode = status,
+            Reason = response.ReasonPhrase,
+            DurationMs = Ms(time.GetElapsedTime(started)),
+            ResponseBytes = response.Content.Headers.ContentLength is { } n
+                ? (int)Math.Min(n, int.MaxValue)
+                : Encoding.UTF8.GetByteCount(body),
+            ContentType = response.Content.Headers.ContentType?.ToString(),
+            ResponseHeaders = SiteRequestLog.FormatHeaders(response),
+            BodySample =
+                keep == 0 || body.Length == 0 ? null
+                : body.Length <= keep ? body
+                : body[..keep],
+        };
+    }
+
+    private SiteRequest? Failed(SiteRequest? entry, Exception ex, long started, string reason) =>
+        entry is null
+            ? null
+            : entry with
+            {
+                Outcome = ex is HttpRequestException ? SiteOutcome.Network : SiteOutcome.Timeout,
+                Reason = reason,
+                Error = ex.GetType().Name + ": " + ex.Message + (ex.InnerException is { } inner ? " → " + inner.Message : ""),
+                DurationMs = Ms(time.GetElapsedTime(started)),
+            };
+
+    private static int Ms(TimeSpan t) => (int)Math.Clamp(t.TotalMilliseconds, 0, int.MaxValue);
 
     /// <summary>
     /// Reserves the next free slot under <see cref="SiteSettings.SiteSourcePerMinute"/> (shared by the whole site) and waits
     /// for it; false, with nothing reserved, when that slot is more than <see cref="SiteSettings.SiteSourceMaxWaitSeconds"/>
-    /// away, so a visitor's page goes to the API instead of queueing behind a burst.
+    /// away, so a visitor's page goes to the API instead of queueing behind a burst. Wait is how far off the slot was.
     /// </summary>
-    private async Task<bool> TakeTurnAsync(SiteSettings s, CancellationToken ct)
+    private async Task<(bool Ok, TimeSpan Wait)> TakeTurnAsync(SiteSettings s, CancellationToken ct)
     {
         TimeSpan wait;
         await _paceGate.WaitAsync(ct).ConfigureAwait(false);
@@ -209,7 +328,7 @@ public sealed class MightPulseSiteSource(
             var start = _nextTurn > now ? _nextTurn : now;
             wait = start - now;
             if (wait > TimeSpan.FromSeconds(Math.Clamp(s.SiteSourceMaxWaitSeconds, 0, 300)))
-                return false;
+                return (false, wait);
             _nextTurn = start + TimeSpan.FromSeconds(60.0 / Math.Clamp(s.SiteSourcePerMinute, 1, 60));
         }
         finally
@@ -219,11 +338,12 @@ public sealed class MightPulseSiteSource(
 
         if (wait > TimeSpan.Zero)
             await Task.Delay(wait, time, ct).ConfigureAwait(false);
-        return true;
+        return (true, wait);
     }
 
-    private async Task<RobotsRules> RobotsAsync(string baseUrl, SiteSettings s, CancellationToken ct)
+    private async Task<RobotsRules> RobotsAsync(Read read, CancellationToken ct)
     {
+        var (baseUrl, s) = (read.BaseUrl, read.Settings);
         await _robotsGate.WaitAsync(ct).ConfigureAwait(false);
         try
         {
@@ -232,21 +352,29 @@ public sealed class MightPulseSiteSource(
                 return cached.Rules;
 
             var rules = RobotsRules.AllowAll;
+            var url = baseUrl + "/robots.txt";
+            var entry = requestLog is not null && s.SiteRequestLogEnabled ? NewEntry(read, SiteRequestStep.Robots, url) : null;
+            var started = time.GetTimestamp();
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
             cts.CancelAfter(TimeSpan.FromSeconds(Math.Clamp(s.SiteSourceTimeoutSeconds, 1, 120)));
             try
             {
-                using var request = new HttpRequestMessage(HttpMethod.Get, baseUrl + "/robots.txt");
+                using var request = new HttpRequestMessage(HttpMethod.Get, url);
                 request.Headers.TryAddWithoutValidation("User-Agent", UserAgent);
                 using var response = await http.CreateClient(ClientName).SendAsync(request, cts.Token).ConfigureAwait(false);
+                var body = await response.Content.ReadAsStringAsync(cts.Token).ConfigureAwait(false);
                 if (response.IsSuccessStatusCode)
-                    rules = RobotsRules.Parse(await response.Content.ReadAsStringAsync(cts.Token).ConfigureAwait(false), RobotsToken);
+                    rules = RobotsRules.Parse(body, RobotsToken);
+                entry = Answered(entry, response, body, s, started);
             }
             catch (Exception ex) when (ex is HttpRequestException || ex is OperationCanceledException && !ct.IsCancellationRequested)
             {
                 logger?.LogInformation(ex, "MightPulse website robots.txt could not be read; treating it as allowing everything");
+                entry = Failed(entry, ex, started, "robots.txt could not be read; treated as allowing everything");
             }
 
+            if (entry is not null)
+                requestLog?.Record(entry);
             _robots = (baseUrl, now, rules);
             return rules;
         }
