@@ -30,7 +30,17 @@ public sealed record GiftCodeMeVm(
     bool InputInvalid,
     bool RunsPaused,
     string RedeemPageUrl
-);
+)
+{
+    /// <summary>Signed in without a linked governor ID: the page asks them to link one first.</summary>
+    public bool NeedsLink { get; init; }
+
+    /// <summary>The page is the visitor's own player (false: the owner looking at someone else's, from admin).</summary>
+    public bool Own { get; init; } = true;
+
+    /// <summary>The ID can be registered, or turned back on after registering moved behind sign-in.</summary>
+    public bool CanRegister => Own && GovernorId is not null && (Player is null || Player.PausedReason == GiftRedeemService.PlayerPausedReregister);
+}
 
 /// <summary>The public list of active gift codes, and auto-redeem: register an ID, see its results, redeem one code now.</summary>
 [Route("gift-codes")]
@@ -41,7 +51,9 @@ public sealed class GiftCodesController(
     RecaptchaValidator recaptcha,
     IAccessService access,
     SafeSiteSettings settings,
-    TimeProvider time
+    TimeProvider time,
+    Accounts.CurrentVisitor visitor,
+    Accounts.GovernorLinkStore links
 ) : Controller
 {
     private static readonly string[] Notices =
@@ -65,6 +77,7 @@ public sealed class GiftCodesController(
         "result-rejected",
         "result-retry",
         "result-manual",
+        "not-yours",
     ];
 
     [HttpGet("")]
@@ -87,23 +100,45 @@ public sealed class GiftCodesController(
         );
     }
 
-    /// <summary>The status page for one ID (or the registration form when none is given or it is not registered).</summary>
+    /// <summary>
+    /// The status page of the visitor's own player: the governor ID linked to their account. It needs sign-in and shows no
+    /// one else's ID (IDs are public on every roster). The owner may open any ID (the admin pages link here).
+    /// </summary>
     [HttpGet("me")]
     [RequireFeature(GiftCodeFeatures.Redeem)]
     public async Task<IActionResult> Me(string? id, string? done, CancellationToken ct)
     {
         var notice = Notices.FirstOrDefault(n => n == done);
-        if (string.IsNullOrWhiteSpace(id))
-            return await MePageAsync(null, notice, false, ct);
-        if (!IdParsing.TryParseGovernorId(id, out var gid))
-            return await MePageAsync(id, "invalid-id", true, ct);
-        return await MePageAsync(gid, notice, false, ct);
+        if (!visitor.IsSignedIn && !visitor.IsOwner)
+            return SignIn();
+
+        if (visitor.IsOwner && IdParsing.TryParseGovernorId(id, out var any) && any != await OwnIdAsync(ct))
+            return await MePageAsync(any, notice, ct, own: false);
+        if (await OwnIdAsync(ct) is not { } own)
+            return await MePageAsync(null, notice, ct, needsLink: true);
+        if (!string.IsNullOrWhiteSpace(id) && (!IdParsing.TryParseGovernorId(id, out var asked) || asked != own))
+            notice = "not-yours";
+        return await MePageAsync(own, notice, ct);
     }
 
-    private async Task<IActionResult> MePageAsync(string? governorId, string? notice, bool invalid, CancellationToken ct)
+    /// <summary>The governor ID linked to the signed-in account, or null.</summary>
+    private async Task<string?> OwnIdAsync(CancellationToken ct) =>
+        visitor.UserId is { } userId ? (await links.GetAsync(userId, ct))?.GovernorId : null;
+
+    /// <summary>The ID a POST may act on: the visitor's own linked ID, or (for the owner) the ID posted.</summary>
+    private async Task<string?> ActOnAsync(string? posted, CancellationToken ct)
+    {
+        if (visitor.IsOwner && IdParsing.TryParseGovernorId(posted, out var any))
+            return any;
+        return await OwnIdAsync(ct);
+    }
+
+    private RedirectResult SignIn() => Redirect("/signin?returnUrl=" + Uri.EscapeDataString("/gift-codes/me"));
+
+    private async Task<IActionResult> MePageAsync(string? governorId, string? notice, CancellationToken ct, bool needsLink = false, bool own = true)
     {
         var s = await settings.GetAsync(ct);
-        var player = governorId is not null && !invalid ? await players.GetAsync(governorId, ct) : null;
+        var player = governorId is not null ? await players.GetAsync(governorId, ct) : null;
         var rows = new List<GiftCodeMeRow>();
         if (player is not null)
         {
@@ -115,32 +150,36 @@ public sealed class GiftCodesController(
             }
         }
 
-        var siteKey = player is null ? await recaptcha.WidgetAsync(ct) : null;
+        var vm = new GiftCodeMeVm(governorId, player, rows, null, notice, false, false, s.GiftCodeRedeemPageUrl) { NeedsLink = needsLink, Own = own };
+        var siteKey = vm.CanRegister ? await recaptcha.WidgetAsync(ct) : null;
         if (siteKey is not null)
             SecurityHeaders.AllowRecaptcha(HttpContext);
         var paused = (await redeem.StateAsync(ct)).IsPaused(time.GetUtcNow().UtcDateTime);
-        if (invalid)
-            Response.StatusCode = StatusCodes.Status400BadRequest;
-        return View("Me", new GiftCodeMeVm(governorId, player, rows, siteKey, notice, invalid, paused, s.GiftCodeRedeemPageUrl));
+        return View("Me", vm with { Recaptcha = siteKey, RunsPaused = paused });
     }
 
+    /// <summary>Registers (or turns back on) the visitor's own linked ID. The form posts no ID: it is always the linked one.</summary>
     [HttpPost("me/register")]
     [ValidateAntiForgeryToken]
     [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
     [RequireFeature(GiftCodeFeatures.Redeem)]
-    public async Task<IActionResult> Register([FromForm] string? governorId, CancellationToken ct)
+    public async Task<IActionResult> Register(CancellationToken ct)
     {
+        if (!visitor.IsSignedIn)
+            return SignIn();
+        if (await OwnIdAsync(ct) is not { } own)
+            return Redirect("/gift-codes/me");
         if (!await recaptcha.PassesAsync(Request.Form[RecaptchaValidator.FormField], ClientIp.Of(HttpContext), RecaptchaValidator.ActionRegister, ct))
-            return await MePageAsync(governorId, "captcha", false, ct);
+            return await MePageAsync(own, "captcha", ct);
 
-        var outcome = await players.RegisterSelfAsync(governorId, ct);
+        var outcome = await players.RegisterSelfAsync(own, ct);
         return outcome.Result switch
         {
-            RegisterResult.Registered => Redirect(MeUrl(outcome.GovernorId!, outcome.Verified ? "registered" : "registered-unverified")),
-            RegisterResult.AlreadyRegistered => Redirect(MeUrl(outcome.GovernorId!, "already")),
-            RegisterResult.InvalidId => await MePageAsync(governorId, "invalid-id", true, ct),
-            RegisterResult.NotFound => await MePageAsync(null, "not-found", false, ct),
-            _ => await MePageAsync(null, "not-allowed", false, ct),
+            RegisterResult.Registered => Redirect(MeUrl(outcome.Verified ? "registered" : "registered-unverified")),
+            RegisterResult.AlreadyRegistered => Redirect(MeUrl("already")),
+            RegisterResult.NotFound => await MePageAsync(own, "not-found", ct),
+            RegisterResult.InvalidId => await MePageAsync(own, "invalid-id", ct),
+            _ => await MePageAsync(own, "not-allowed", ct),
         };
     }
 
@@ -149,7 +188,9 @@ public sealed class GiftCodesController(
     [RequireFeature(GiftCodeFeatures.Redeem)]
     public async Task<IActionResult> Remove([FromForm] string? governorId, CancellationToken ct)
     {
-        if (IdParsing.TryParseGovernorId(governorId, out var gid))
+        if (!visitor.IsSignedIn && !visitor.IsOwner)
+            return SignIn();
+        if (await ActOnAsync(governorId, ct) is { } gid)
             await players.RemoveAsync(gid, ct);
         return Redirect("/gift-codes/me?done=removed");
     }
@@ -160,8 +201,10 @@ public sealed class GiftCodesController(
     [RequireFeature(GiftCodeFeatures.Redeem)]
     public async Task<IActionResult> RedeemNow([FromForm] string? governorId, [FromForm] long codeId, CancellationToken ct)
     {
-        if (!IdParsing.TryParseGovernorId(governorId, out var gid))
-            return await MePageAsync(governorId, "invalid-id", true, ct);
+        if (!visitor.IsSignedIn && !visitor.IsOwner)
+            return SignIn();
+        if (await ActOnAsync(governorId, ct) is not { } gid)
+            return Redirect("/gift-codes/me");
         var (result, outcome) = await redeem.RedeemNowAsync(gid, codeId, ct);
         var notice = result switch
         {
@@ -180,8 +223,8 @@ public sealed class GiftCodesController(
                 _ => "result-retry",
             },
         };
-        return Redirect(MeUrl(gid, notice));
+        return Redirect(visitor.IsOwner && gid != await OwnIdAsync(ct) ? $"/gift-codes/me?id={gid}&done={notice}" : MeUrl(notice));
     }
 
-    private static string MeUrl(string governorId, string notice) => $"/gift-codes/me?id={governorId}&done={notice}";
+    private static string MeUrl(string notice) => $"/gift-codes/me?done={notice}";
 }

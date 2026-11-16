@@ -1263,13 +1263,13 @@
   <data name="Admin.GiftCodes.Error.SourceMarker" xml:space="preserve"><value>يمكن أن يصل العنوان إلى 120 حرفًا كحد أقصى.</value></data>
   <data name="Feature.giftcodes.redeem.Name" xml:space="preserve"><value>الاستبدال التلقائي لرموز الهدايا</value></data>
   <data name="Feature.giftcodes.redeem.Description" xml:space="preserve"><value>تسجيل معرّف حاكم لتُستبدل له الرموز الجديدة تلقائيًا، وصفحة حالته.</value></data>
-  <data name="GiftCodes.AutoRedeem" xml:space="preserve"><value>احصل على كل رمز جديد دون أي جهد: سجّل معرّف الحاكم مرة واحدة.</value></data>
+  <data name="GiftCodes.AutoRedeem" xml:space="preserve"><value>احصل على كل رمز جديد دون أن تفعل شيئًا: سجّل الدخول وسجّل معرّف الحاكم مرة واحدة.</value></data>
   <data name="GiftCodes.AutoRedeemLink" xml:space="preserve"><value>سجّل معرّفي أو تحقق منه</value></data>
   <data name="GiftCodes.Me.Title" xml:space="preserve"><value>الاستبدال التلقائي</value></data>
-  <data name="GiftCodes.Me.Lede" xml:space="preserve"><value>سجّل معرّف الحاكم وسيستبدل الموقع كل رمز هدية جديد لك. يمكنك مراجعة النتائج أو إزالة معرّفك في أي وقت.</value></data>
+  <data name="GiftCodes.Me.Lede" xml:space="preserve"><value>سجّل الدخول واربط معرّف الحاكم الخاص بك، وسيستبدل الموقع كل رمز هدية جديد نيابةً عنك. لا يرى نتائجك أحد غيرك.</value></data>
   <data name="GiftCodes.Me.BackToList" xml:space="preserve"><value>العودة إلى رموز الهدايا</value></data>
   <data name="GiftCodes.Me.RegisterTitle" xml:space="preserve"><value>سجّل معرّفك</value></data>
-  <data name="GiftCodes.Me.RegisterHelp" xml:space="preserve"><value>تجد معرّف الحاكم داخل اللعبة تحت صورتك الرمزية. تُستبدل لك الرموز الفعّالة مباشرة بعد التسجيل.</value></data>
+  <data name="GiftCodes.Me.RegisterHelp" xml:space="preserve"><value>تُستبدل الرموز النشطة لك فور تسجيلك.</value></data>
   <data name="GiftCodes.Me.GovernorId" xml:space="preserve"><value>معرّف الحاكم</value></data>
   <data name="GiftCodes.Me.GovernorIdHelp" xml:space="preserve"><value>من 5 إلى 12 رقمًا.</value></data>
   <data name="GiftCodes.Me.Register" xml:space="preserve"><value>سجّل</value></data>
@@ -2037,4 +2037,12 @@
   <data name="Admin.Claims.Set.KeepDays" xml:space="preserve"><value>حذف لقطات الشاشة بعد القرار (أيام)</value></data>
   <data name="Admin.Claims.Set.KeepDaysHelp" xml:space="preserve"><value>0 يحذف لقطة الشاشة فور البت في المطالبة.</value></data>
   <data name="Admin.Claims.Set.NoticeDays" xml:space="preserve"><value>إبلاغ المالك السابق لمدة (أيام)</value></data>
+  <data name="GiftCodes.Me.LinkFirst" xml:space="preserve"><value>اربط أولًا معرّف الحاكم بحسابك. بعدها يتبع الاستبدال التلقائي ونتائجك هذا المعرّف، ولا يراها أحد غيرك.</value></data>
+  <data name="GiftCodes.Me.LinkFirstLink" xml:space="preserve"><value>ربط معرّف الحاكم</value></data>
+  <data name="GiftCodes.Me.YourId" xml:space="preserve"><value>معرّف الحاكم الخاص بك:</value></data>
+  <data name="GiftCodes.Me.ChangeId" xml:space="preserve"><value>تغيير</value></data>
+  <data name="GiftCodes.Me.TurnOn" xml:space="preserve"><value>إعادة تشغيل الاستبدال التلقائي</value></data>
+  <data name="GiftCodes.Me.Reregister" xml:space="preserve"><value>الاستبدال التلقائي متوقف لهذا المعرّف. أصبح التسجيل يتطلب تسجيل الدخول، فأعد تشغيله لتستمر في تلقي الرموز.</value></data>
+  <data name="GiftCodes.Me.Paused.reregister" xml:space="preserve"><value>متوقف: سجّل مجددًا بعد تسجيل الدخول</value></data>
+  <data name="GiftCodes.Me.Notice.not-yours" xml:space="preserve"><value>لا يمكنك رؤية رموز الهدايا إلا لحاكمك المرتبط. هذه رموزك.</value></data>
 </root>

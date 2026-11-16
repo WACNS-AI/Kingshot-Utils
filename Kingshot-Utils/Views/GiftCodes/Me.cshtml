@@ -32,31 +32,25 @@
     </div>
 }
 
-@if (p is null)
+@if (Model.NeedsLink)
+{
+    <section aria-labelledby="me-link" data-me-needs-link>
+        <h2 class="section-head" id="me-link">@L["GiftCodes.Me.RegisterTitle"]</h2>
+        <p>@L["GiftCodes.Me.LinkFirst"]</p>
+        <p><a class="btn btn-primary" href="/account#acct-player">@L["GiftCodes.Me.LinkFirstLink"]</a></p>
+    </section>
+}
+else if (p is null)
 {
     <section aria-labelledby="me-register">
         <h2 class="section-head" id="me-register">@L["GiftCodes.Me.RegisterTitle"]</h2>
         <p>@L["GiftCodes.Me.RegisterHelp"]</p>
+        <p class="meta">@L["GiftCodes.Me.YourId"] <span dir="ltr" class="num" data-me-own-id>@Model.GovernorId</span>
+            · <a href="/account#acct-player">@L["GiftCodes.Me.ChangeId"]</a></p>
         <form class="removal-form" method="post" action="/gift-codes/me/register" novalidate data-me-register>
             @Html.AntiForgeryToken()
-            <div class="removal-field">
-                <label class="form-label" for="me-id">@L["GiftCodes.Me.GovernorId"]</label>
-                <input class="form-control@(Model.InputInvalid ? " is-invalid" : "")" id="me-id" name="governorId" type="text" inputmode="numeric"
-                       autocomplete="off" spellcheck="false" dir="ltr" maxlength="20" required value="@Model.GovernorId"
-                       aria-invalid="@(Model.InputInvalid ? "true" : null)" aria-describedby="me-id-help" />
-                <p class="meta field-help" id="me-id-help">@L["GiftCodes.Me.GovernorIdHelp"]</p>
-            </div>
             <partial name="_RecaptchaField" model="(Model.Recaptcha, Kingshot_Utils.Security.RecaptchaValidator.ActionRegister)" />
-            <button type="submit" class="btn btn-primary">@L["GiftCodes.Me.Register"]</button>
-        </form>
-
-        <h2 class="section-head">@L["GiftCodes.Me.CheckTitle"]</h2>
-        <form method="get" action="/gift-codes/me" class="removal-form" data-me-check>
-            <div class="removal-field">
-                <label class="form-label" for="me-check">@L["GiftCodes.Me.GovernorId"]</label>
-                <input class="form-control" id="me-check" name="id" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" dir="ltr" maxlength="20" required />
-            </div>
-            <button type="submit" class="btn btn-outline-primary">@L["GiftCodes.Me.Check"]</button>
+            <button type="submit" class="btn btn-primary">@L[p is null ? "GiftCodes.Me.Register" : "GiftCodes.Me.TurnOn"]</button>
         </form>
     </section>
 }
@@ -74,7 +68,18 @@ else
                 <span class="admin-state admin-state--bad" data-me-paused-id>@L[$"GiftCodes.Me.Paused.{p.PausedReason ?? "owner"}"]</span>
             }
         </p>
-        <p class="meta">@L["GiftCodes.Me.Bookmark"] <a href="/gift-codes/me?id=@p.GovernorId" dir="ltr">/gift-codes/me?id=@p.GovernorId</a></p>
+        @if (Model.CanRegister)
+        {
+            <div class="notice notice--warn" role="status" data-me-reregister>
+                <span class="notice-swatch" aria-hidden="true"></span>
+                <p class="notice-text">@L["GiftCodes.Me.Reregister"]</p>
+            </div>
+            <form class="removal-form" method="post" action="/gift-codes/me/register" novalidate data-me-register>
+                @Html.AntiForgeryToken()
+                <partial name="_RecaptchaField" model="(Model.Recaptcha, Kingshot_Utils.Security.RecaptchaValidator.ActionRegister)" />
+                <button type="submit" class="btn btn-primary">@L[p is null ? "GiftCodes.Me.Register" : "GiftCodes.Me.TurnOn"]</button>
+            </form>
+        }
 
         @if (Model.Codes.Count == 0)
         {

@@ -1263,13 +1263,13 @@
   <data name="Admin.GiftCodes.Error.SourceMarker" xml:space="preserve"><value>Headings can be at most 120 characters.</value></data>
   <data name="Feature.giftcodes.redeem.Name" xml:space="preserve"><value>Gift code auto-redeem</value></data>
   <data name="Feature.giftcodes.redeem.Description" xml:space="preserve"><value>Registering a governor ID so new codes are redeemed for it, and its status page.</value></data>
-  <data name="GiftCodes.AutoRedeem" xml:space="preserve"><value>Get every new code without doing anything: register your governor ID once.</value></data>
+  <data name="GiftCodes.AutoRedeem" xml:space="preserve"><value>Get every new code without doing anything: sign in and register your governor ID once.</value></data>
   <data name="GiftCodes.AutoRedeemLink" xml:space="preserve"><value>Register or check my ID</value></data>
   <data name="GiftCodes.Me.Title" xml:space="preserve"><value>Auto-redeem</value></data>
-  <data name="GiftCodes.Me.Lede" xml:space="preserve"><value>Register your governor ID and the site redeems each new gift code for you. You can check your results or remove your ID at any time.</value></data>
+  <data name="GiftCodes.Me.Lede" xml:space="preserve"><value>Sign in, link your governor ID, and the site redeems each new gift code for you. Only you can see your results.</value></data>
   <data name="GiftCodes.Me.BackToList" xml:space="preserve"><value>Back to the gift codes</value></data>
   <data name="GiftCodes.Me.RegisterTitle" xml:space="preserve"><value>Register your ID</value></data>
-  <data name="GiftCodes.Me.RegisterHelp" xml:space="preserve"><value>Your governor ID is in the game under your avatar. Codes still active are redeemed for you right after you register.</value></data>
+  <data name="GiftCodes.Me.RegisterHelp" xml:space="preserve"><value>Codes still active are redeemed for you right after you register.</value></data>
   <data name="GiftCodes.Me.GovernorId" xml:space="preserve"><value>Governor ID</value></data>
   <data name="GiftCodes.Me.GovernorIdHelp" xml:space="preserve"><value>5 to 12 digits.</value></data>
   <data name="GiftCodes.Me.Register" xml:space="preserve"><value>Register</value></data>
@@ -2037,4 +2037,12 @@
   <data name="Admin.Claims.Set.KeepDays" xml:space="preserve"><value>Delete screenshots after the decision (days)</value></data>
   <data name="Admin.Claims.Set.KeepDaysHelp" xml:space="preserve"><value>0 deletes a screenshot as soon as the claim is decided.</value></data>
   <data name="Admin.Claims.Set.NoticeDays" xml:space="preserve"><value>Tell the old holder for (days)</value></data>
+  <data name="GiftCodes.Me.LinkFirst" xml:space="preserve"><value>First link your governor ID to your account. Auto-redeem and your results then follow that ID, and nobody else can see them.</value></data>
+  <data name="GiftCodes.Me.LinkFirstLink" xml:space="preserve"><value>Link my governor ID</value></data>
+  <data name="GiftCodes.Me.YourId" xml:space="preserve"><value>Your governor ID:</value></data>
+  <data name="GiftCodes.Me.ChangeId" xml:space="preserve"><value>Change</value></data>
+  <data name="GiftCodes.Me.TurnOn" xml:space="preserve"><value>Turn auto-redeem back on</value></data>
+  <data name="GiftCodes.Me.Reregister" xml:space="preserve"><value>Auto-redeem is paused for this ID. Registering now needs sign-in, so turn it back on to keep getting codes.</value></data>
+  <data name="GiftCodes.Me.Paused.reregister" xml:space="preserve"><value>Paused: register again while signed in</value></data>
+  <data name="GiftCodes.Me.Notice.not-yours" xml:space="preserve"><value>You can only see the gift codes of your own linked governor. Here are yours.</value></data>
 </root>

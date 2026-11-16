@@ -72,6 +72,12 @@ public sealed class GiftRedeemService(
     public const string PlayerPausedInvalid = "invalid";
     public const string PlayerPausedOwner = "owner";
 
+    /// <summary>
+    /// Registered by an anonymous visitor before registering needed sign-in (migration 0032). Paused until the account
+    /// holding the ID registers it again.
+    /// </summary>
+    public const string PlayerPausedReregister = "reregister";
+
     private DateTime Now => time.GetUtcNow().UtcDateTime;
 
     private static DateTime? Utc(DateTime? d) => d is { } v ? DateTime.SpecifyKind(v, DateTimeKind.Utc) : null;
