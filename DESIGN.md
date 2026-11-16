@@ -23,6 +23,7 @@ colors:
   wool-teal: "#3E7E78"
   wool-indigo: "#4B5A8C"
   wool-buff: "#B8976A"
+  wool-sky: "#4890DE"
   sage-ink: "#4C6435"
   weld-ink: "#6E5410"
   tint-woad: "#DCE6F0"
@@ -157,10 +158,11 @@ A cool linen-and-indigo ground carrying a saturated dyed-wool palette that only 
 
 ### Secondary
 - **Madder** (wool-madder): loss, enemy, error. The opposing kingdom's name, score and bars; a lost prep day; the full state of a fill meter; field errors.
-- **Weld** (wool-weld): milestone, stale data, current place. The shell and tab-bar rules, the active nav and tab marker, focus on indigo, an in-progress prep day, the high state of a fill meter, the stale badge, star pips. For small text use **Weld Ink** (weld-ink); raw weld fails contrast as text.
+- **Weld** (wool-weld): milestone, stale data, current place. Never an alliance colour. The shell and tab-bar rules, the active nav and tab marker, focus on indigo, an in-progress prep day, the high state of a fill meter, the stale badge, star pips. For small text use **Weld Ink** (weld-ink); raw weld fails contrast as text.
 - **Sage** (wool-sage): win and joined. For text and filled badges use **Sage Ink** (sage-ink).
 
 ### Tertiary
+- **Sky** (wool-sky): the third alliance series only. A light woad, told apart from woad and indigo by lightness; it took the slot from weld so no alliance reads as stale.
 - **Teal** (wool-teal): the members fill and the fifth alliance series.
 - **Wool Indigo** (wool-indigo): information state, notice swatches, sixth series.
 - **Buff** (wool-buff): seventh series only.
@@ -179,7 +181,7 @@ A cool linen-and-indigo ground carrying a saturated dyed-wool palette that only 
 
 **The One Thread Per Alliance Rule.** An alliance's colour comes only from the series helper: its id maps to one of seven wool series (`ally-c1` to `ally-c7`, setting `--ally`), so it looks the same on every page. Two alliances shown side by side never share a colour; the second steps to the next series. Never assign an alliance a hex by hand.
 
-**The Fixed State Rule.** Madder is loss or enemy, sage is win or joined, weld is milestone, stale or live. These meanings do not move between pages.
+**The Fixed State Rule.** Madder is loss or enemy, sage is win or joined, weld is milestone, stale or live. These meanings do not move between pages, and weld is never an alliance's thread.
 
 ## Typography
 
