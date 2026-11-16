@@ -25,6 +25,25 @@
         </div>
     }
 
+    <section class="admin-card" aria-labelledby="access-signin" data-require-signin="@(Model.RequireSignIn ? "on" : "off")">
+    <div class="admin-card-head">
+        <h2 class="admin-card-title" id="access-signin">@L["Admin.Access.SignIn.Title"]
+            <span class="chip @(Model.RequireSignIn ? "chip--milestone" : "chip--info")">@L[Model.RequireSignIn ? "Admin.Controls.On" : "Admin.Controls.Off"]</span>
+        </h2>
+    </div>
+    <p class="meta admin-card-lede">@L["Admin.Access.SignIn.Help"]</p>
+    <p class="meta">@L["Admin.Access.SignIn.Public"]</p>
+    <div class="notice notice--warn">
+        <span class="notice-swatch" aria-hidden="true"></span>
+        <p class="notice-text">@L["Admin.Access.SignIn.Warning"]</p>
+    </div>
+    <form method="post" action="/admin/access/sign-in" class="admin-form">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="requireSignIn" value="@(Model.RequireSignIn ? "false" : "true")" />
+        <button type="submit" class="btn btn-primary admin-submit">@L[Model.RequireSignIn ? "Admin.Access.SignIn.TurnOff" : "Admin.Access.SignIn.TurnOn"]</button>
+    </form>
+    </section>
+
     <section class="admin-card" aria-labelledby="access-list">
 
     <div class="admin-card-head">

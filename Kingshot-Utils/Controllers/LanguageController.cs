@@ -1,4 +1,5 @@
 using Kingshot_Utils.Localization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -8,6 +9,7 @@ namespace Kingshot_Utils.Controllers;
 public sealed class LanguageController(SafeSiteSettings settings) : Controller
 {
     [HttpPost("set")]
+    [AllowAnonymous] // the sign-in page's language switch works while the site is behind sign-in
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Set([FromForm] string? culture, [FromForm] string? returnUrl, CancellationToken ct)
     {

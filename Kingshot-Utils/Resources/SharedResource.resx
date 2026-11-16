@@ -773,6 +773,14 @@
   <data name="Admin.Access.Audience.off" xml:space="preserve"><value>Off for everyone</value></data>
   <data name="Admin.Access.Save" xml:space="preserve"><value>Save audience</value></data>
   <data name="Admin.Access.Done.saved" xml:space="preserve"><value>Audience saved.</value></data>
+  <data name="Admin.Access.SignIn.Title" xml:space="preserve"><value>Hide the site behind sign-in</value></data>
+  <data name="Admin.Access.SignIn.Help" xml:space="preserve"><value>When this is on, only signed-in people (and you, the owner) can see the site. Anyone else who opens a page is sent to the sign-in page and comes back to that page after signing in. Searches and other in-page requests get "not signed in" instead. The feature audiences below still apply to signed-in people.</value></data>
+  <data name="Admin.Access.SignIn.Public" xml:space="preserve"><value>Still open to everyone while it is on: the sign-in page and the provider sign-in steps, sign-out, the language switch, the owner login (/admin/login) and owner claim, the privacy pages (privacy policy, data deletion, player removal requests; sign-in providers require them to be public), error and status pages, the site icons and web manifest, and the site's scripts, styles, fonts and images.</value></data>
+  <data name="Admin.Access.SignIn.Warning" xml:space="preserve"><value>Visitors, search engines and link previews (Discord, WhatsApp and so on) will only see the sign-in page. Make sure at least one sign-in provider is set up, or nobody but you can get in.</value></data>
+  <data name="Admin.Access.SignIn.TurnOn" xml:space="preserve"><value>Hide the site behind sign-in</value></data>
+  <data name="Admin.Access.SignIn.TurnOff" xml:space="preserve"><value>Open the site to everyone</value></data>
+  <data name="Admin.Access.Done.signin-on" xml:space="preserve"><value>The site is now hidden behind sign-in.</value></data>
+  <data name="Admin.Access.Done.signin-off" xml:space="preserve"><value>The site is open to everyone again.</value></data>
   <data name="Admin.Access.Error.Audience" xml:space="preserve"><value>That audience is not valid. Pick one from the list.</value></data>
   <data name="FeatureGate.Title" xml:space="preserve"><value>This feature is limited</value></data>
   <data name="FeatureGate.SignIn" xml:space="preserve"><value>Sign in to see this</value></data>

@@ -54,7 +54,8 @@ public sealed class AccountController(
 
     // -------------------------------------------------------------- sign in --
     [HttpGet("signin")]
-    public IActionResult SignInPage(string? returnUrl, string? error)
+    [AllowAnonymous] // reachable while the site is behind sign-in (SiteSettings.RequireSignIn)
+    public async Task<IActionResult> SignInPage(string? returnUrl, string? error, CancellationToken ct)
     {
         var safe = SafeReturnUrl(returnUrl);
         if (visitor.UserId is not null)
@@ -62,10 +63,17 @@ public sealed class AccountController(
             return LocalRedirect(safe);
         }
 
+        // While the whole site is behind sign-in, this is the page every crawler lands on: keep it out of search results.
+        if ((await settings.GetAsync(ct)).RequireSignIn)
+        {
+            Response.Headers["X-Robots-Tag"] = "noindex";
+        }
+
         return View("SignIn", new SignInModel(EnabledProviders(), safe, Whitelist(error, SignInErrors)));
     }
 
     [HttpPost("signin/{provider}")]
+    [AllowAnonymous] // reachable while the site is behind sign-in (SiteSettings.RequireSignIn)
     [ValidateAntiForgeryToken]
     public IActionResult StartSignIn(string provider, [FromForm] string? returnUrl)
     {
@@ -75,6 +83,7 @@ public sealed class AccountController(
     }
 
     [HttpGet("signin/callback")]
+    [AllowAnonymous] // reachable while the site is behind sign-in (SiteSettings.RequireSignIn)
     [Audit("auth.signin")]
     public async Task<IActionResult> Callback(CancellationToken ct)
     {
@@ -150,6 +159,7 @@ public sealed class AccountController(
     }
 
     [HttpPost("signout")]
+    [AllowAnonymous] // reachable while the site is behind sign-in (SiteSettings.RequireSignIn)
     [Audit("auth.signout")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SignOutUser()
