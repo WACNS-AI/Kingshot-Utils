@@ -10,6 +10,13 @@ riderModule.iml
 # Rider per-machine database mappings (R16)
 .idea/.idea.Kingshot-Utils/.idea/data_source_mapping.xml
 .idea/.idea.Kingshot-Utils/.idea/sqldialects.xml
+.idea/.idea.Kingshot-Utils/.idea/dataSources.xml
+.idea/.idea.Kingshot-Utils/.idea/db-forest-config.xml
+
+# Local analysis output (graphify, review notes)
+graphify-out/
+evaluation-*.md
+inventory-*.md
 
 # Docker compose secrets
 .env
