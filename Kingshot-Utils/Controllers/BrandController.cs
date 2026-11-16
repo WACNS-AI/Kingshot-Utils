@@ -9,10 +9,13 @@ namespace Kingshot_Utils.Controllers;
 /// code, not a static file, because the name is an owner setting (<see cref="Settings.SiteSettings.SiteName"/>).
 /// </summary>
 [AllowAnonymous]
-public sealed class BrandController(SafeSiteSettings settings) : Controller
+public sealed class BrandController(SafeSiteSettings settings, Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider versions) : Controller
 {
     public const string ThemeColor = "#1F2D45"; // shell indigo, as the <meta name="theme-color">
     public const string BackgroundColor = "#E3E5E0"; // linen
+
+    /// <summary>The file's path with its content version, so a phone fetches a changed icon instead of a cached one.</summary>
+    private string V(string path) => versions.AddFileVersionToPath(Request.PathBase, path);
 
     [HttpGet("/site.webmanifest")]
     [ResponseCache(Duration = 3600)]
@@ -33,21 +36,21 @@ public sealed class BrandController(SafeSiteSettings settings) : Controller
             {
                 new
                 {
-                    src = "/img/brand/icon-192.png",
+                    src = V("/img/brand/icon-192.png"),
                     sizes = "192x192",
                     type = "image/png",
                     purpose = "any maskable",
                 },
                 new
                 {
-                    src = "/img/brand/icon-512.png",
+                    src = V("/img/brand/icon-512.png"),
                     sizes = "512x512",
                     type = "image/png",
                     purpose = "any maskable",
                 },
                 new
                 {
-                    src = "/img/brand/favicon.svg",
+                    src = V("/img/brand/favicon.svg"),
                     sizes = "any",
                     type = "image/svg+xml",
                     purpose = "any",

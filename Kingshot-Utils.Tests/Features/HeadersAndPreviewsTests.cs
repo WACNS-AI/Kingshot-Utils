@@ -76,7 +76,7 @@ public class HeadersAndPreviewsTests
         Assert.Matches("<meta name=\"description\" content=\"[^\"]+\"", html);
         Assert.Matches("<meta property=\"og:url\" content=\"http://localhost/players\"", html);
         // No image of its own: the brand card, shown large.
-        Assert.Contains("<meta property=\"og:image\" content=\"http://localhost/img/brand/og-default.png\"", html);
+        Assert.Matches("<meta property=\"og:image\" content=\"http://localhost/img/brand/og-default.png\\?v=[A-Za-z0-9_-]+\"", html);
         Assert.Contains("<meta name=\"twitter:card\" content=\"summary_large_image\"", html);
     }
 
@@ -87,9 +87,9 @@ public class HeadersAndPreviewsTests
         var client = Client(f);
 
         var html = await (await client.GetAsync("/players")).Content.ReadAsStringAsync();
-        Assert.Contains("<img class=\"brand-mark\" src=\"/img/brand/mark-on-dark.svg\" alt=\"\"", html); // decorative: the name follows
-        Assert.Contains("<link rel=\"icon\" href=\"/img/brand/favicon.svg\" type=\"image/svg+xml\"", html);
-        Assert.Contains("<link rel=\"apple-touch-icon\" href=\"/img/brand/apple-touch-icon.png\"", html);
+        Assert.Matches("<img class=\"brand-mark\" src=\"/img/brand/mark-on-dark.svg\\?v=[A-Za-z0-9_-]+\" alt=\"\"", html); // decorative: the name follows
+        Assert.Matches("<link rel=\"icon\" href=\"/img/brand/favicon.svg\\?v=[A-Za-z0-9_-]+\" type=\"image/svg\\+xml\"", html);
+        Assert.Matches("<link rel=\"apple-touch-icon\" href=\"/img/brand/apple-touch-icon.png\\?v=[A-Za-z0-9_-]+\"", html);
         Assert.Contains("<link rel=\"manifest\" href=\"/site.webmanifest\"", html);
 
         // Every file the page and the manifest point to is served.
@@ -108,6 +108,39 @@ public class HeadersAndPreviewsTests
     }
 
     [Fact]
+    public async Task Every_local_file_a_page_links_carries_its_content_version()
+    {
+        using var f = FactoryWith(new FakeMightPulseClient());
+
+        var html = await (await Client(f).GetAsync("/players")).Content.ReadAsStringAsync();
+        var local = Regex.Matches(html, "(?:src|href)=\"(/(?:css|js|lib|img/brand|fonts|favicon)[^\"]*)\"").Select(m => m.Groups[1].Value).ToList();
+
+        Assert.NotEmpty(local);
+        Assert.All(local, url => Assert.Matches("\\?v=[A-Za-z0-9_-]+$", url));
+    }
+
+    [Fact]
+    public async Task Versioned_files_are_cached_for_a_year_and_unversioned_ones_are_not()
+    {
+        using var f = FactoryWith(new FakeMightPulseClient());
+        var client = Client(f);
+        var html = await (await client.GetAsync("/players")).Content.ReadAsStringAsync();
+        var css = Regex.Match(html, "href=\"(/css/site.css\\?v=[A-Za-z0-9_-]+)\"").Groups[1].Value;
+        Assert.NotEmpty(css);
+
+        var versioned = await client.GetAsync(css);
+        Assert.Equal(HttpStatusCode.OK, versioned.StatusCode);
+        Assert.Equal(Kingshot_Utils.Security.VersionedAssetCaching.Immutable, Header(versioned, "Cache-Control"));
+
+        var plain = await client.GetAsync("/css/site.css");
+        Assert.Equal(HttpStatusCode.OK, plain.StatusCode);
+        Assert.DoesNotContain("immutable", Header(plain, "Cache-Control"));
+
+        // A page with ?v= is not a file: it is never cached for a year.
+        Assert.DoesNotContain("immutable", Header(await client.GetAsync("/players?v=1"), "Cache-Control"));
+    }
+
+    [Fact]
     public async Task The_manifest_uses_the_owners_site_name()
     {
         using var f = FactoryWith(new FakeMightPulseClient());
@@ -121,6 +154,10 @@ public class HeadersAndPreviewsTests
         Assert.Equal("NAM Hub", json.RootElement.GetProperty("name").GetString());
         Assert.Equal("#1F2D45", json.RootElement.GetProperty("theme_color").GetString());
         Assert.Contains(json.RootElement.GetProperty("icons").EnumerateArray(), i => i.GetProperty("sizes").GetString() == "512x512");
+        Assert.All(
+            json.RootElement.GetProperty("icons").EnumerateArray(),
+            i => Assert.Matches("\\?v=[A-Za-z0-9_-]+$", i.GetProperty("src").GetString()!) // a changed icon gets a new address
+        );
     }
 
     [Fact]

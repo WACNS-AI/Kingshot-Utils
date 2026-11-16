@@ -9,6 +9,7 @@ using Kingshot_Utils.Diagnostics;
 using Kingshot_Utils.DomainEvents;
 using Kingshot_Utils.Localization;
 using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.Security;
 using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -326,6 +327,7 @@ app.Use(
 );
 app.UseMiddleware<SiteRequestLocalizationMiddleware>();
 app.UseRouting();
+app.UseVersionedAssetCaching(); // ?v= files: cached for a year (Security/VersionedAssetCaching.cs)
 
 app.UseMiddleware<ProviderCallbackGuard>(); // a disabled provider's callback path is a 404, before its handler can answer
 app.UseAuthentication();
