@@ -81,6 +81,14 @@ public sealed class ResilientMightPulseClient(
         CancellationToken ct = default
     ) => Alliance(new AllianceResource(kid, tag), priority, false, null, ct);
 
+    /// <summary>Always a live call (the answer is transient: neither cached nor stored); see <see cref="AllianceMembersResource"/>.</summary>
+    public Task<MightPulseResult<AllianceMembersDto>> GetAllianceMembersAsync(
+        int kid,
+        string tag,
+        CallPriority priority = CallPriority.Interactive,
+        CancellationToken ct = default
+    ) => AllianceMembers(new AllianceMembersResource(kid, tag), priority, false, null, ct);
+
     public Task<MightPulseResult<KingdomPage>> GetKingdomsAsync(
         int page = 1,
         int size = 24,
@@ -132,6 +140,7 @@ public sealed class ResilientMightPulseClient(
             PlayerResource x => Box(await Player(x, p, true, userId, ct).ConfigureAwait(false)),
             PlayersBatchResource x => Box(await Batch(x, p, true, userId, ct).ConfigureAwait(false)),
             AllianceResource x => Box(await Alliance(x, p, true, userId, ct).ConfigureAwait(false)),
+            AllianceMembersResource x => Box(await AllianceMembers(x, p, true, userId, ct).ConfigureAwait(false)),
             KingdomResource x => Box(await Kingdom(x, p, true, userId, ct).ConfigureAwait(false)),
             RanksResource x => Box(await Ranks(x, p, true, userId, ct).ConfigureAwait(false)),
             EventsResource x => Box(await Events(x, p, true, userId, ct).ConfigureAwait(false)),
@@ -143,7 +152,7 @@ public sealed class ResilientMightPulseClient(
         };
 
     private static MightPulseResult<object> Box<T>(MightPulseResult<T> r) =>
-        new(r.Status, r.Value, r.IsStale, r.AgeSeconds, r.RetryAfter, r.ErrorCode, r.ResourceKey, r.DataTime);
+        new(r.Status, r.Value, r.IsStale, r.AgeSeconds, r.RetryAfter, r.ErrorCode, r.ResourceKey, r.DataTime, r.UpdateQueued, r.FreeCall);
 
     // Each resource is stored in its widest form so one stored copy answers every view of it.
     private Task<MightPulseResult<PlayerDto>> Player(PlayerResource r, CallPriority p, bool refresh, long? user, CancellationToken ct) =>
@@ -164,6 +173,14 @@ public sealed class ResilientMightPulseClient(
         long? user,
         CancellationToken ct
     ) => Run(r, p, refresh, user, ct, c => c.GetAllianceAsync(r.Kid, r.Tag, AllianceIncludes.Info | AllianceIncludes.Roster, p, ct));
+
+    private Task<MightPulseResult<AllianceMembersDto>> AllianceMembers(
+        AllianceMembersResource r,
+        CallPriority p,
+        bool refresh,
+        long? user,
+        CancellationToken ct
+    ) => Run(r, p, refresh, user, ct, c => c.GetAllianceMembersAsync(r.Kid, r.Tag, p, ct));
 
     private Task<MightPulseResult<KingdomPage>> KingdomsList(
         KingdomsPageResource r,
@@ -269,11 +286,17 @@ public sealed class ResilientMightPulseClient(
             return new MightPulseResult<T>(MightPulseStatus.Unavailable, ErrorCode: "bot", ResourceKey: key);
 
         // A refresh asks MightPulse for recent data: the Refresh button for live data, background work for a copy at most
-        // BackgroundMaxAgeMinutes old (which MightPulse serves from its own cache without charging, when it has one).
+        // BackgroundMaxAgeMinutes old. An older copy makes MightPulse queue an update; every call counts the same either way
+        // (only /usage and the follow-up after an update are free).
         int? maxAge =
             !refresh ? null
             : priority == CallPriority.Interactive ? Math.Max(MightPulseHttpClient.MinMaxAgeSeconds, s.RefreshButtonMaxAgeSeconds)
             : Math.Max(MightPulseHttpClient.MinMaxAgeSeconds, s.BackgroundMaxAgeMinutes * 60);
+        // The crawler lets MightPulse finish that update within the call, so the one request it pays for brings back new data.
+        int? wait =
+            refresh && ApiCallSource.Now == ApiCallSource.Crawler && s.CrawlerWaitSeconds > 0
+                ? Math.Min(MightPulseHttpClient.MaxWaitSeconds, s.CrawlerWaitSeconds)
+                : null;
 
         MightPulseResult<T>? result = null;
         int? keyId = null;
@@ -296,7 +319,7 @@ public sealed class ResilientMightPulseClient(
             keyId = lease.KeyId;
             try
             {
-                result = await call(factory.ForLease(lease, maxAge)).ConfigureAwait(false);
+                result = await call(factory.ForLease(lease, maxAge, wait)).ConfigureAwait(false);
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested)
             {
@@ -329,6 +352,8 @@ public sealed class ResilientMightPulseClient(
         result = result! with { ResourceKey = key };
         switch (result.Status)
         {
+            case MightPulseStatus.Ok when result.Value is not null && resource.Transient:
+                return result with { IsStale = false, DataTime = time.GetUtcNow() - TimeSpan.FromSeconds(Math.Max(0, result.AgeSeconds ?? 0)) };
             case MightPulseStatus.Ok when result.Value is not null:
                 var age = Math.Max(0, result.AgeSeconds ?? 0);
                 var now = time.GetUtcNow();

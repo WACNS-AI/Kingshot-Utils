@@ -54,6 +54,7 @@ public class CrawlerJobTests
             object? value = r switch
             {
                 KingdomResource => Fixture<KingdomDetailDto>("kingdom_boards.json"),
+                AllianceMembersResource => Fixture<AllianceMembersDto>("alliance_members_full.json"),
                 AllianceResource => Fixture<AllianceDto>("alliance_full.json"),
                 RanksResource => new RanksDto { Ok = true },
                 PlayersBatchResource b => new PlayersBatchDto
@@ -82,9 +83,9 @@ public class CrawlerJobTests
         public ISiteSettingsService Settings => Site.Services.GetRequiredService<ISiteSettingsService>();
         public StoredResourceStore Store => Site.Services.GetRequiredService<StoredResourceStore>();
 
-        public Env()
+        public Env(Kingshot_Utils.MightPulse.Keys.ApiKeyPool? pool = null)
         {
-            Job = new CrawlerJob(Refresher, Store, Settings, Db, TimeProvider.System);
+            Job = new CrawlerJob(Refresher, Store, Settings, Db, TimeProvider.System, pool: pool);
         }
 
         public async Task Configure(Func<SiteSettings, SiteSettings> change) => await Settings.SaveAsync(change(await Settings.GetAsync()));
@@ -174,10 +175,165 @@ public class CrawlerJobTests
     }
 
     [Fact]
+    public async Task An_old_copy_still_updating_is_fetched_once_more_inside_the_free_window_without_spending_budget()
+    {
+        using var e = new Env();
+        await e.Configure(s => Home(s) with { CrawlerAlliancesPerKingdom = 1 });
+        var alliance = Fixture<AllianceDto>("alliance_full.json");
+        var allianceCalls = 0;
+        e.Refresher.Rule = key =>
+            !key.StartsWith("alliance:", StringComparison.Ordinal) ? null
+            : ++allianceCalls == 1
+                ? new MightPulseResult<object>(MightPulseStatus.Ok, alliance, RetryAfter: TimeSpan.FromSeconds(20), UpdateQueued: true)
+            : new MightPulseResult<object>(MightPulseStatus.Ok, alliance, FreeCall: true);
+
+        Assert.Equal(2, await e.Job.RunOnceAsync(T0, default)); // kingdom + alliance
+        var key = e.Refresher.Calls.Single(c => c.StartsWith("alliance:", StringComparison.Ordinal));
+        Assert.Equal(T0.AddSeconds(20).UtcDateTime, await e.DueOf(key));
+
+        Assert.Equal(0, await e.Job.RunOnceAsync(T0.AddSeconds(20), default)); // the follow-up is free
+        Assert.Equal(2, allianceCalls);
+        Assert.Equal(T0.AddSeconds(20).AddHours(24).UtcDateTime, await e.DueOf(key));
+        Assert.Equal(2, await e.Db.ExecuteScalarAsync<int>("SELECT calls FROM crawl_calls"));
+    }
+
+    [Fact]
+    public async Task Only_one_follow_up_and_none_when_turned_off()
+    {
+        using var e = new Env();
+        await e.Configure(s => Home(s) with { CrawlerAlliancesPerKingdom = 1 });
+        var alliance = Fixture<AllianceDto>("alliance_full.json");
+        e.Refresher.Rule = key =>
+            key.StartsWith("alliance:", StringComparison.Ordinal)
+                ? new MightPulseResult<object>(MightPulseStatus.Ok, alliance, RetryAfter: TimeSpan.FromHours(1), UpdateQueued: true)
+                : null;
+
+        await e.Job.RunOnceAsync(T0, default);
+        var key = e.Refresher.Calls.Single(c => c.StartsWith("alliance:", StringComparison.Ordinal));
+        Assert.Equal(T0.Add(CrawlerJob.MaxFollowUpDelay).UtcDateTime, await e.DueOf(key)); // kept inside the 10 minutes
+        var at = T0.Add(CrawlerJob.MaxFollowUpDelay);
+        await e.Job.RunOnceAsync(at, default);
+        Assert.Equal(at.AddHours(24).UtcDateTime, await e.DueOf(key)); // still updating: back to the normal schedule
+
+        await e.Configure(s => s with { CrawlerFollowUp = false });
+        var later = at.AddHours(24);
+        await e.Job.RunOnceAsync(later, default);
+        Assert.Equal(later.AddHours(24).UtcDateTime, await e.DueOf(key));
+    }
+
+    [Fact]
+    public async Task With_members_full_an_alliance_and_all_its_members_cost_one_call()
+    {
+        using var e = new Env();
+        await e.Configure(s =>
+            Home(s) with
+            {
+                CrawlerAlliancesPerKingdom = 1,
+                CrawlerTopPlayers = false,
+                CrawlerPlayerDetails = true,
+                CrawlerUnaffiliatedPlayers = false,
+            }
+        );
+        var allianceKey = new AllianceResource(1241, "NAM").Key;
+        await e.Job.EnqueueAsync(["player:governor:134423818"], T0.AddMinutes(5)); // already queued on its own, due soon
+
+        Assert.Equal(1 + 1, await e.Job.RunOnceAsync(T0, default)); // kingdom + the whole alliance
+        Assert.Contains("alliancefull:1241:NAM", e.Refresher.Calls);
+        Assert.DoesNotContain(e.Refresher.Calls, c => c.StartsWith("players:", StringComparison.Ordinal));
+        Assert.DoesNotContain(e.Refresher.Calls, c => c.StartsWith("alliance:", StringComparison.Ordinal));
+
+        // The alliance page reads the roster shape; each player page reads its own full copy.
+        var roster = JsonSerializer.Deserialize<AllianceDto>((await e.Store.GetAsync(allianceKey))!.Json, MightPulseJson.Options)!;
+        Assert.Equal(3, roster.Members!.Count);
+        Assert.Equal("KungfuQwerty", roster.Members[0].NickName);
+        Assert.Equal("R4", roster.Members[0].AllianceRankLabel);
+        Assert.NotNull(roster.Members[0].Power);
+        var player = JsonSerializer.Deserialize<PlayerDto>(
+            (await e.Store.GetAsync("player:governor:134423818"))!.Json,
+            MightPulseJson.Options
+        )!;
+        Assert.Equal("KungfuQwerty", player.NickName);
+        Assert.NotEmpty(player.Heroes!);
+        Assert.Equal(0, await e.Db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM stored_resources WHERE kind = 'alliancefull'"));
+
+        Assert.Equal(T0.AddHours(24).UtcDateTime, await e.DueOf(allianceKey));
+        Assert.Equal(T0.AddHours(24).UtcDateTime, await e.DueOf("player:governor:134423818")); // done with the alliance
+        Assert.Null(await e.DueOf("player:governor:1")); // members are not queued one by one
+    }
+
+    [Fact]
+    public async Task Scaling_with_the_keys_spends_what_the_keys_allow_and_stops_without_keys()
+    {
+        var keys = new FakeApiKeyStore().Add(1).Add(2);
+        using var e = new Env(new Kingshot_Utils.MightPulse.Keys.ApiKeyPool(keys, TimeProvider.System));
+        // Fixed limits that would allow only one call: scaling ignores them.
+        await e.Configure(s =>
+            Home(s) with
+            {
+                CrawlerAutoScale = true,
+                CrawlerKeySharePercent = 50,
+                CrawlerMaxCallsPerMinute = 1,
+                CrawlerMaxCallsPerDay = 1,
+                CrawlerTickSeconds = 60,
+                InteractiveDailyReserve = 0,
+            }
+        );
+
+        Assert.Equal(4, await e.Job.RunOnceAsync(T0, default)); // kingdom + 3 alliances, well within 2 × 30 a minute
+        Assert.Equal(new CrawlerCapacity(2, 60, 10_000, 12), e.Job.LastCapacity);
+
+        using var none = new Env(new Kingshot_Utils.MightPulse.Keys.ApiKeyPool(new FakeApiKeyStore(), TimeProvider.System));
+        await none.Configure(s => Home(s) with { CrawlerAutoScale = true });
+        Assert.Equal(0, await none.Job.RunOnceAsync(T0, default));
+        Assert.Equal("no_key", none.Job.LastStop);
+        Assert.Empty(none.Refresher.Calls);
+    }
+
+    [Fact]
+    public async Task Players_in_no_alliance_are_fetched_from_the_kingdom_boards()
+    {
+        using var e = new Env();
+        await e.Configure(s =>
+            Home(s) with
+            {
+                CrawlerAlliancesPerKingdom = 0,
+                CrawlerTopPlayers = false,
+                CrawlerPlayerDetails = true,
+                CrawlerUnaffiliatedPlayers = true,
+            }
+        );
+
+        Assert.Equal(1 + 1, await e.Job.RunOnceAsync(T0, default)); // kingdom + the 23 players in no alliance in one batch
+        var batch = Assert.Single(e.Refresher.Calls, c => c.StartsWith("players:", StringComparison.Ordinal));
+        Assert.Equal(23, batch["players:".Length..].Split(',').Length);
+
+        using var off = new Env();
+        await off.Configure(s =>
+            Home(s) with
+            {
+                CrawlerAlliancesPerKingdom = 0,
+                CrawlerTopPlayers = false,
+                CrawlerPlayerDetails = true,
+                CrawlerUnaffiliatedPlayers = false,
+            }
+        );
+        Assert.Equal(1, await off.Job.RunOnceAsync(T0, default));
+    }
+
+    [Fact]
     public async Task Player_details_come_50_per_call_and_are_stored_per_player()
     {
         using var e = new Env();
-        await e.Configure(s => Home(s) with { CrawlerAlliancesPerKingdom = 1, CrawlerTopPlayers = false, CrawlerPlayerDetails = true });
+        await e.Configure(s =>
+            Home(s) with
+            {
+                CrawlerAlliancesPerKingdom = 1,
+                CrawlerTopPlayers = false,
+                CrawlerPlayerDetails = true,
+                CrawlerAllianceMembersFull = false,
+                CrawlerUnaffiliatedPlayers = false,
+            }
+        );
 
         var calls = await e.Job.RunOnceAsync(T0, default);
         var batches = e.Refresher.Calls.Where(c => c.StartsWith("players:", StringComparison.Ordinal)).ToList();

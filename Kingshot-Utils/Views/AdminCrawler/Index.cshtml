@@ -1,6 +1,7 @@
 @using System.Globalization
 @using Kingshot_Utils.Controllers
 @using Kingshot_Utils.Crawler
+@using Kingshot_Utils.MightPulse
 @using Kingshot_Utils.Search
 @using Kingshot_Utils.Settings
 @model AdminCrawlerPageModel
@@ -85,6 +86,11 @@
                     <span class="admin-state admin-state--bad" dir="ltr">@err</span>
                 }
             </dd>
+            @if (s.CrawlerAutoScale && Model.Capacity is { } cap)
+            {
+                <dt>@L["Admin.Crawler.CapacityLabel"]</dt>
+                <dd data-crawler-capacity>@Fmt("Admin.Crawler.Capacity", cap.Keys, AdminCrawlerController.Num(cap.PerMinute), AdminCrawlerController.Num(cap.LeftToday), cap.Parallelism)</dd>
+            }
             @if (s.CrawlerScope == CrawlerScope.All)
             {
                 <dt>@L["Admin.Crawler.ListLabel"]</dt>
@@ -250,7 +256,7 @@
                 </div>
             </details>
 
-            <details class="admin-fold" open="@AnyBad("PerDay", "PerMinute", "Tick", "Parallelism", "Reserve", "Retry")">
+            <details class="admin-fold" open="@AnyBad("PerDay", "PerMinute", "Tick", "Parallelism", "Reserve", "Retry", "KeyShare", "PerKey")">
                 <summary>
                     <span class="admin-fold-text">
                         <span class="admin-fold-title">@L["Admin.Crawler.Fold.Budget"]</span>
@@ -259,6 +265,21 @@
                     <svg class="summary-chevron" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" /></svg>
                 </summary>
                 <div class="admin-fold-body">
+                    <div class="form-check">
+                        <input class="form-check-input" id="c-autoscale" name="autoScale" type="checkbox" value="true" checked="@f.AutoScale" aria-describedby="c-autoscale-help" />
+                        <label class="form-check-label" for="c-autoscale">@L["Admin.Crawler.Set.AutoScale"]</label>
+                    </div>
+                    <p class="meta" id="c-autoscale-help">@L["Admin.Crawler.Set.AutoScaleHelp"]</p>
+                    <div class="crawler-grid">
+                        <div>
+                            <label class="form-label" for="c-keyshare">@L["Admin.Crawler.Set.KeyShare"]</label>
+                            <input class="form-control@(Bad("KeyShare") ? " is-invalid" : "")" id="c-keyshare" name="keySharePercent" type="number" inputmode="numeric" min="1" max="100" required value="@f.KeySharePercent" />
+                        </div>
+                        <div>
+                            <label class="form-label" for="c-perkey">@L["Admin.Crawler.Set.PerKey"]</label>
+                            <input class="form-control@(Bad("PerKey") ? " is-invalid" : "")" id="c-perkey" name="parallelPerKey" type="number" inputmode="numeric" min="1" max="@CrawlerJob.MaxParallelism" required value="@f.ParallelPerKey" />
+                        </div>
+                    </div>
                     <div class="crawler-grid">
                         <div>
                             <label class="form-label" for="c-perday">@L["Admin.Crawler.Set.PerDay"]</label>
@@ -287,7 +308,7 @@
                 </div>
             </details>
 
-            <details class="admin-fold" open="@AnyBad("Alliances", "PageSize")">
+            <details class="admin-fold" open="@AnyBad("Alliances", "PageSize", "Wait")">
                 <summary>
                     <span class="admin-fold-text">
                         <span class="admin-fold-title">@L["Admin.Crawler.Fold.Fetch"]</span>
@@ -305,6 +326,15 @@
                             <label class="form-label" for="c-pagesize">@L["Admin.Crawler.Set.PageSize"]</label>
                             <input class="form-control@(Bad("PageSize") ? " is-invalid" : "")" id="c-pagesize" name="kingdomPageSize" type="number" inputmode="numeric" min="1" max="100" required value="@f.KingdomPageSize" />
                         </div>
+                        <div>
+                            <label class="form-label" for="c-wait">@L["Admin.Crawler.Set.Wait"]</label>
+                            <input class="form-control@(Bad("Wait") ? " is-invalid" : "")" id="c-wait" name="waitSeconds" type="number" inputmode="numeric" min="0" max="@MightPulseHttpClient.MaxWaitSeconds" required value="@f.WaitSeconds" aria-describedby="c-wait-help" />
+                        </div>
+                    </div>
+                    <p class="meta" id="c-wait-help">@L["Admin.Crawler.Set.WaitHelp"]</p>
+                    <div class="form-check">
+                        <input class="form-check-input" id="c-followup" name="followUp" type="checkbox" value="true" checked="@f.FollowUp" />
+                        <label class="form-check-label" for="c-followup">@L["Admin.Crawler.Set.FollowUp"]</label>
                     </div>
                     <div class="form-check">
                         <input class="form-check-input" id="c-top" name="topPlayers" type="checkbox" value="true" checked="@f.TopPlayers" />
@@ -313,6 +343,14 @@
                     <div class="form-check">
                         <input class="form-check-input" id="c-details" name="playerDetails" type="checkbox" value="true" checked="@f.PlayerDetails" />
                         <label class="form-check-label" for="c-details">@L["Admin.Crawler.Set.PlayerDetails"]</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" id="c-membersfull" name="membersFull" type="checkbox" value="true" checked="@f.MembersFull" />
+                        <label class="form-check-label" for="c-membersfull">@L["Admin.Crawler.Set.MembersFull"]</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" id="c-unaffiliated" name="unaffiliated" type="checkbox" value="true" checked="@f.Unaffiliated" />
+                        <label class="form-check-label" for="c-unaffiliated">@L["Admin.Crawler.Set.Unaffiliated"]</label>
                     </div>
                     <div class="form-check">
                         <input class="form-check-input" id="c-stored" name="refreshStored" type="checkbox" value="true" checked="@f.RefreshStored" />

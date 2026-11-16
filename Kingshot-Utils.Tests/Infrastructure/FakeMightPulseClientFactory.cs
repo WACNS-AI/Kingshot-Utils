@@ -8,10 +8,16 @@ public sealed class FakeMightPulseClientFactory(FakeMightPulseClient client) : I
 {
     public List<(int KeyId, int? MaxAgeSeconds)> Requests { get; } = [];
 
-    public IMightPulseClient ForLease(ApiKeyLease lease, int? maxAgeSeconds)
+    /// <summary>The <c>wait</c> asked for with each lease, in the same order as <see cref="Requests"/>.</summary>
+    public List<int?> Waits { get; } = [];
+
+    public IMightPulseClient ForLease(ApiKeyLease lease, int? maxAgeSeconds, int? waitSeconds = null)
     {
         lock (Requests)
+        {
             Requests.Add((lease.KeyId, maxAgeSeconds));
+            Waits.Add(waitSeconds);
+        }
         return client;
     }
 }

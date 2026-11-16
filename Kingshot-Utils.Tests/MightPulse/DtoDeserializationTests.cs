@@ -195,4 +195,22 @@ public class DtoDeserializationTests
     [Fact]
     public void AllianceIncludes_map_to_query() =>
         Assert.Equal("info,roster", (AllianceIncludes.Info | AllianceIncludes.Roster).ToQueryValue());
+
+    [Fact]
+    public void Alliance_with_members_full_has_a_full_player_answer_per_member()
+    {
+        var a = Load<AllianceMembersDto>("alliance_members_full.json");
+        Assert.Equal(1241, a.Kid);
+        Assert.Equal("NAM", a.Tag);
+        Assert.Equal("NAM", a.Info?.Abbr);
+        Assert.Equal(3, a.Members?.Count);
+        var m = a.Members![0];
+        Assert.Equal(134423818, m.GovernorId);
+        Assert.Equal("KungfuQwerty", m.Player?.NickName);
+        Assert.NotEmpty(m.Heroes!);
+        Assert.NotNull(m.Ranks);
+        Assert.Equal(4, m.AllianceRank);
+        Assert.Equal("R4", m.AllianceRankLabel);
+        Assert.Equal(0, a.MembersPending);
+    }
 }

@@ -69,6 +69,31 @@ public sealed record SiteSettings
     public bool CrawlerPlayerDetails { get; init; } = false;
 
     /// <summary>
+    /// With <see cref="CrawlerPlayerDetails"/>: fetch each alliance with every member's full details in one request
+    /// (include=members_full) instead of the roster plus one request per 50 members.
+    /// </summary>
+    public bool CrawlerAllianceMembersFull { get; init; } = true;
+
+    /// <summary>
+    /// With <see cref="CrawlerPlayerDetails"/>: also fetch players on the kingdom's player boards who are in no alliance
+    /// (an alliance's roster never reaches them), 50 to a request.
+    /// </summary>
+    public bool CrawlerUnaffiliatedPlayers { get; init; } = true;
+
+    /// <summary>
+    /// Scale with the key pool instead of the fixed limits: every usable key adds its per-minute limit (times
+    /// <see cref="CrawlerKeySharePercent"/>) and what it has left today above the visitors' reserve. Adding keys makes the
+    /// crawler faster at once. The fixed per-minute, per-day and parallel settings apply only when this is off.
+    /// </summary>
+    public bool CrawlerAutoScale { get; init; } = true;
+
+    /// <summary>Scaling with the keys: the share of each key's per-minute limit the crawler may use (the rest stays for visitors).</summary>
+    public int CrawlerKeySharePercent { get; init; } = 80;
+
+    /// <summary>Scaling with the keys: calls in flight per usable key (calls that wait for an update hold a slot meanwhile).</summary>
+    public int CrawlerParallelPerKey { get; init; } = 6;
+
+    /// <summary>
     /// Re-fetch every stored resource older than <see cref="CrawlerIntervalHours"/>, whoever first looked it up. Off by default:
     /// it spends calls on data nobody views; refresh on view covers what people actually open.
     /// </summary>
@@ -76,6 +101,18 @@ public sealed record SiteSettings
 
     /// <summary>Base back-off after a failed or pending fetch; doubles per attempt, capped at the interval.</summary>
     public int CrawlerRetryMinutes { get; init; } = 15;
+
+    /// <summary>
+    /// Seconds the crawler lets MightPulse hold a player or alliance call while it updates an old copy (<c>wait</c>, 0–60),
+    /// so the crawler stores the update instead of the old copy for the same one request. 0 turns it off.
+    /// </summary>
+    public int CrawlerWaitSeconds { get; init; } = 30;
+
+    /// <summary>
+    /// When MightPulse still answered with an old copy (the update outlasted the wait), fetch it again once after its
+    /// <c>retry_after</c>, inside MightPulse's 10-minute free window, to store the update at no cost.
+    /// </summary>
+    public bool CrawlerFollowUp { get; init; } = true;
 
     // ---------------------------------------------------------------- search --
 
@@ -156,8 +193,9 @@ public sealed record SiteSettings
     public int BackgroundMaxCallsPerDay { get; init; } = 2000;
 
     /// <summary>
-    /// Background player fetches accept a MightPulse-side copy up to this many minutes old (it costs nothing when MightPulse
-    /// already has one). The Refresh button always asks for <see cref="RefreshButtonMaxAgeSeconds"/>.
+    /// Background player and alliance fetches accept a MightPulse-side copy up to this many minutes old (an older one makes
+    /// MightPulse queue an update). Every call counts the same either way. The Refresh button always asks for
+    /// <see cref="RefreshButtonMaxAgeSeconds"/>.
     /// </summary>
     public int BackgroundMaxAgeMinutes { get; init; } = 30;
 

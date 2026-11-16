@@ -2,6 +2,8 @@ using System.Globalization;
 using Kingshot_Utils.Admin;
 using Kingshot_Utils.Crawler;
 using Kingshot_Utils.Features.Input;
+using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.MightPulse.Storage;
 using Kingshot_Utils.Search;
 using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Authorization;
@@ -25,8 +27,15 @@ public sealed class CrawlerForm
     public int? VisitorReserve { get; set; }
     public bool TopPlayers { get; set; }
     public bool PlayerDetails { get; set; }
+    public bool MembersFull { get; set; }
+    public bool Unaffiliated { get; set; }
+    public bool AutoScale { get; set; }
+    public int? KeySharePercent { get; set; }
+    public int? ParallelPerKey { get; set; }
     public bool RefreshStored { get; set; }
     public int? RetryMinutes { get; set; }
+    public int? WaitSeconds { get; set; }
+    public bool FollowUp { get; set; }
     public int? SearchMinChars { get; set; }
     public int? SearchSuggestResults { get; set; }
     public int? SearchMaxResults { get; set; }
@@ -47,8 +56,15 @@ public sealed class CrawlerForm
             VisitorReserve = s.InteractiveDailyReserve,
             TopPlayers = s.CrawlerTopPlayers,
             PlayerDetails = s.CrawlerPlayerDetails,
+            MembersFull = s.CrawlerAllianceMembersFull,
+            Unaffiliated = s.CrawlerUnaffiliatedPlayers,
+            AutoScale = s.CrawlerAutoScale,
+            KeySharePercent = s.CrawlerKeySharePercent,
+            ParallelPerKey = s.CrawlerParallelPerKey,
             RefreshStored = s.CrawlerRefreshStored,
             RetryMinutes = s.CrawlerRetryMinutes,
+            WaitSeconds = s.CrawlerWaitSeconds,
+            FollowUp = s.CrawlerFollowUp,
             SearchMinChars = s.SearchMinChars,
             SearchSuggestResults = s.SearchSuggestResults,
             SearchMaxResults = s.SearchMaxResults,
@@ -63,7 +79,8 @@ public sealed record AdminCrawlerPageModel(
     long IndexedAlliances,
     IReadOnlyList<string> Errors,
     string? Done,
-    SearchRebuildStatus Rebuild
+    SearchRebuildStatus Rebuild,
+    CrawlerCapacity? Capacity = null
 );
 
 /// <summary>Owner-only crawler: its settings (and the search settings), status and controls.</summary>
@@ -74,7 +91,8 @@ public sealed class AdminCrawlerController(
     SearchIndex search,
     SearchRebuildJob rebuild,
     ISiteSettingsService settings,
-    TimeProvider time
+    TimeProvider time,
+    MightPulse.Keys.ApiKeyPool? pool = null
 ) : Controller
 {
     private static readonly string[] DoneCodes = ["saved", "run", "reseed", "cleared", "rebuilding", "already"];
@@ -97,7 +115,24 @@ public sealed class AdminCrawlerController(
     )
     {
         var (players, alliances) = await search.CountsAsync(ct);
-        return new AdminCrawlerPageModel(form, s, await crawler.StatsAsync(ct), players, alliances, errors, done, rebuild.Status);
+        CrawlerCapacity? capacity = null;
+        if (pool is not null)
+        {
+            await pool.EnsureLoadedAsync(ct);
+            capacity = CrawlerCapacity.From(pool.Snapshot(), s, time.GetUtcNow());
+        }
+
+        return new AdminCrawlerPageModel(
+            form,
+            s,
+            await crawler.StatsAsync(ct),
+            players,
+            alliances,
+            errors,
+            done,
+            rebuild.Status,
+            capacity
+        );
     }
 
     [HttpPost("settings")]
@@ -148,6 +183,16 @@ public sealed class AdminCrawlerController(
             errors.Add("Reserve");
         if (form.RetryMinutes is not (>= 1 and <= 1440))
             errors.Add("Retry");
+        // Left out of the form (an older page): keep them.
+        form.KeySharePercent ??= current.CrawlerKeySharePercent;
+        form.ParallelPerKey ??= current.CrawlerParallelPerKey;
+        if (form.KeySharePercent is not (>= 1 and <= 100))
+            errors.Add("KeyShare");
+        if (form.ParallelPerKey is not (>= 1 and <= CrawlerJob.MaxParallelism))
+            errors.Add("PerKey");
+        form.WaitSeconds ??= current.CrawlerWaitSeconds; // left out of the form (an older page): keep it
+        if (form.WaitSeconds is not (>= 0 and <= MightPulseHttpClient.MaxWaitSeconds))
+            errors.Add("Wait");
         if (form.SearchMinChars is not (>= 1 and <= 20))
             errors.Add("MinChars");
         if (form.SearchSuggestResults is not (>= 1 and <= 20))
@@ -173,8 +218,15 @@ public sealed class AdminCrawlerController(
             InteractiveDailyReserve = form.VisitorReserve!.Value,
             CrawlerTopPlayers = form.TopPlayers,
             CrawlerPlayerDetails = form.PlayerDetails,
+            CrawlerAllianceMembersFull = form.MembersFull,
+            CrawlerUnaffiliatedPlayers = form.Unaffiliated,
+            CrawlerAutoScale = form.AutoScale,
+            CrawlerKeySharePercent = form.KeySharePercent!.Value,
+            CrawlerParallelPerKey = form.ParallelPerKey!.Value,
             CrawlerRefreshStored = form.RefreshStored,
             CrawlerRetryMinutes = form.RetryMinutes!.Value,
+            CrawlerWaitSeconds = form.WaitSeconds!.Value,
+            CrawlerFollowUp = form.FollowUp,
             SearchMinChars = form.SearchMinChars!.Value,
             SearchSuggestResults = form.SearchSuggestResults!.Value,
             SearchMaxResults = form.SearchMaxResults!.Value,

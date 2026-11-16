@@ -303,10 +303,10 @@ public class ResilientMightPulseClientTests : IClassFixture<SiteFactory>
 
     private sealed class CancelOnLeaseFactory(IMightPulseClientFactory inner, CancellationTokenSource cts) : IMightPulseClientFactory
     {
-        public IMightPulseClient ForLease(ApiKeyLease lease, int? maxAgeSeconds)
+        public IMightPulseClient ForLease(ApiKeyLease lease, int? maxAgeSeconds, int? waitSeconds = null)
         {
             cts.Cancel();
-            return inner.ForLease(lease, maxAgeSeconds);
+            return inner.ForLease(lease, maxAgeSeconds, waitSeconds);
         }
     }
 
@@ -437,6 +437,38 @@ public class ResilientMightPulseClientTests : IClassFixture<SiteFactory>
         Assert.Equal("no_key", r.ErrorCode);
         Assert.Equal(1, _inner.Player.Calls);
         Assert.NotNull(await _stored.GetAsync(PlayerKey("1")));
+    }
+
+    [Fact]
+    public async Task Alliance_members_are_handed_back_but_neither_stored_nor_kept_in_memory()
+    {
+        _inner.AllianceMembers.Result = new(MightPulseStatus.Ok, new AllianceMembersDto { Members = [] }, AgeSeconds: 5);
+        var res = new AllianceMembersResource(5, "AbC");
+
+        var r = await _client.RefreshAsync(res, CallPriority.Background, null, default);
+        Assert.Equal(MightPulseStatus.Ok, r.Status);
+        Assert.IsType<AllianceMembersDto>(r.Value);
+        Assert.Equal(0, (await _stored.StatsAsync()).Count);
+        Assert.Equal(0, _cache.Count);
+        await _client.RefreshAsync(res, CallPriority.Background, null, default);
+        Assert.Equal(2, _inner.AllianceMembers.Calls); // nothing kept, so each fetch is a call
+    }
+
+    [Fact]
+    public async Task Only_the_crawler_asks_MightPulse_to_wait_for_an_update()
+    {
+        _settings.Current = new SiteSettings { CrawlerWaitSeconds = 45 };
+        _inner.Alliance.Result = new(MightPulseStatus.Ok, new AllianceDto());
+        var res = new AllianceResource(5, "AbC");
+
+        await _client.RefreshAsync(res, CallPriority.Background, null, default);
+        using (ApiCallSource.Use(ApiCallSource.Crawler))
+            await _client.RefreshAsync(res, CallPriority.Background, null, default);
+        _settings.Current = new SiteSettings { CrawlerWaitSeconds = 0 };
+        using (ApiCallSource.Use(ApiCallSource.Crawler))
+            await _client.RefreshAsync(res, CallPriority.Background, null, default);
+
+        Assert.Equal([null, 45, null], _factory.Waits);
     }
 
     [Fact]

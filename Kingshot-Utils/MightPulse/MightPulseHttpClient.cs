@@ -19,26 +19,43 @@ public sealed class MightPulseHttpClient : IMightPulseClient
     private readonly MightPulseOptions _options;
     private readonly string? _apiKey;
     private readonly int? _maxAgeSeconds;
+    private readonly int? _waitSeconds;
 
     public event Action<RateLimitSnapshot>? RateLimitObserved;
 
     /// <param name="apiKey">The key to send, supplied per client (it is not read from the options).</param>
-    /// <param name="maxAgeSeconds">For player data: the oldest MightPulse-side copy accepted (<c>max_age</c>, raised to the API minimum of 60). Null sends none.</param>
-    public MightPulseHttpClient(HttpClient http, IOptions<MightPulseOptions> options, string? apiKey, int? maxAgeSeconds = null)
+    /// <param name="maxAgeSeconds">For player and alliance data: the oldest MightPulse-side copy accepted (<c>max_age</c>, raised to the API minimum of 60). Null sends none.</param>
+    /// <param name="waitSeconds">For player and alliance data: how long MightPulse may hold the call to finish an update it starts (<c>wait</c>, at most 60). Null or 0 sends none.</param>
+    public MightPulseHttpClient(
+        HttpClient http,
+        IOptions<MightPulseOptions> options,
+        string? apiKey,
+        int? maxAgeSeconds = null,
+        int? waitSeconds = null
+    )
     {
         _http = http;
         _options = options.Value;
         _apiKey = apiKey;
         _maxAgeSeconds = maxAgeSeconds;
+        _waitSeconds = waitSeconds;
     }
 
     /// <summary>The smallest <c>max_age</c> (seconds) MightPulse accepts; anything lower is rejected with a 422.</summary>
     public const int MinMaxAgeSeconds = 60;
 
+    /// <summary>The longest <c>wait</c> (seconds) MightPulse accepts; anything higher is rejected with a 422.</summary>
+    public const int MaxWaitSeconds = 60;
+
+    /// <summary>Response header marking the free follow-up call after an update (it does not count against the limits).</summary>
+    public const string FreeFollowupHeader = "X-Free-Followup";
+
+    // Only player and alliance endpoints take max_age and wait.
     private string FreshQuery =>
-        _maxAgeSeconds is { } m
-            ? $"&max_age={Math.Max(MinMaxAgeSeconds, m).ToString(System.Globalization.CultureInfo.InvariantCulture)}"
-            : "";
+        (_maxAgeSeconds is { } m ? $"&max_age={Inv(Math.Max(MinMaxAgeSeconds, m))}" : "")
+        + (_waitSeconds is > 0 and var w ? $"&wait={Inv(Math.Min(MaxWaitSeconds, w))}" : "");
+
+    private static string Inv(int v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
     public Task<MightPulseResult<PlayerDto>> GetPlayerAsync(
         string id,
@@ -74,7 +91,18 @@ public sealed class MightPulseHttpClient : IMightPulseClient
         AllianceIncludes include = AllianceIncludes.Info | AllianceIncludes.Roster,
         CallPriority priority = CallPriority.Interactive,
         CancellationToken ct = default
-    ) => GetAsync<AllianceDto>($"/alliances/{kid}/{Esc(tag)}?include={include.ToQueryValue()}", ct);
+    ) => GetAsync<AllianceDto>($"/alliances/{kid}/{Esc(tag)}?include={include.ToQueryValue()}{FreshQuery}", ct);
+
+    public Task<MightPulseResult<AllianceMembersDto>> GetAllianceMembersAsync(
+        int kid,
+        string tag,
+        CallPriority priority = CallPriority.Interactive,
+        CancellationToken ct = default
+    ) =>
+        GetAsync<AllianceMembersDto>(
+            $"/alliances/{kid}/{Esc(tag)}?include={(AllianceIncludes.Info | AllianceIncludes.MembersFull).ToQueryValue()}{FreshQuery}",
+            ct
+        );
 
     public Task<MightPulseResult<KingdomPage>> GetKingdomsAsync(
         int page = 1,
@@ -220,7 +248,9 @@ public sealed class MightPulseHttpClient : IMightPulseClient
                         AgeSeconds: Num(root, "age_seconds") is { } age && !double.IsNaN(age)
                             ? (int)Math.Clamp(age, 0, int.MaxValue)
                             : null,
-                        RetryAfter: retryAfter
+                        RetryAfter: retryAfter,
+                        UpdateQueued: Bool(root, "fresh") == false,
+                        FreeCall: IsFreeFollowup(resp)
                     );
                 }
 
@@ -239,6 +269,9 @@ public sealed class MightPulseHttpClient : IMightPulseClient
             }
         }
     }
+
+    private static bool IsFreeFollowup(HttpResponseMessage resp) =>
+        resp.Headers.TryGetValues(FreeFollowupHeader, out var v) && v.Any(x => x.Trim() == "1");
 
     /// <summary>Upper bound for any server-supplied Retry-After, so absurd values cannot overflow or block for years.</summary>
     public static readonly TimeSpan MaxRetryAfter = TimeSpan.FromDays(1);

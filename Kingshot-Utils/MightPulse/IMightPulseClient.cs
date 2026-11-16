@@ -28,6 +28,14 @@ public interface IMightPulseClient
         CancellationToken ct = default
     );
 
+    /// <summary>An alliance with every member's full details (include=info,members_full), one request for the whole alliance.</summary>
+    Task<MightPulseResult<AllianceMembersDto>> GetAllianceMembersAsync(
+        int kid,
+        string tag,
+        CallPriority priority = CallPriority.Interactive,
+        CancellationToken ct = default
+    );
+
     Task<MightPulseResult<KingdomPage>> GetKingdomsAsync(
         int page = 1,
         int size = 24,
