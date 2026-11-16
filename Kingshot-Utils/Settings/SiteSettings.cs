@@ -75,6 +75,25 @@ public sealed record SiteSettings
     public bool CrawlerAllianceMembersFull { get; init; } = true;
 
     /// <summary>
+    /// With <see cref="CrawlerPlayerDetails"/>: also fetch players on the kingdom's player boards who are in no alliance
+    /// (an alliance's roster never reaches them), 50 to a request.
+    /// </summary>
+    public bool CrawlerUnaffiliatedPlayers { get; init; } = true;
+
+    /// <summary>
+    /// Scale with the key pool instead of the fixed limits: every usable key adds its per-minute limit (times
+    /// <see cref="CrawlerKeySharePercent"/>) and what it has left today above the visitors' reserve. Adding keys makes the
+    /// crawler faster at once. The fixed per-minute, per-day and parallel settings apply only when this is off.
+    /// </summary>
+    public bool CrawlerAutoScale { get; init; } = true;
+
+    /// <summary>Scaling with the keys: the share of each key's per-minute limit the crawler may use (the rest stays for visitors).</summary>
+    public int CrawlerKeySharePercent { get; init; } = 80;
+
+    /// <summary>Scaling with the keys: calls in flight per usable key (calls that wait for an update hold a slot meanwhile).</summary>
+    public int CrawlerParallelPerKey { get; init; } = 6;
+
+    /// <summary>
     /// Re-fetch every stored resource older than <see cref="CrawlerIntervalHours"/>, whoever first looked it up. Off by default:
     /// it spends calls on data nobody views; refresh on view covers what people actually open.
     /// </summary>

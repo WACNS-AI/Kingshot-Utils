@@ -35,11 +35,12 @@ public sealed class CrawlerJob(
     IMySqlDb db,
     TimeProvider time,
     ILogger<CrawlerJob>? logger = null,
-    Jobs.IJobLeadership? leadership = null
+    Jobs.IJobLeadership? leadership = null,
+    Kingshot_Utils.MightPulse.Keys.ApiKeyPool? pool = null
 ) : BackgroundService
 {
     public const int PlayerBatchSize = 50;
-    public const int MaxParallelism = 16;
+    public const int MaxParallelism = 64;
     public const string AllianceBoard = "alliance_power";
     public const string PlayerBoard = "personal_power";
 
@@ -59,11 +60,15 @@ public sealed class CrawlerJob(
 
     private readonly SemaphoreSlim _wake = new(0, 1);
     private readonly SemaphoreSlim _tickGate = new(1, 1);
+    private TimeSpan? _lastTickTook;
 
     public DateTimeOffset? LastTickUtc { get; private set; }
     public int LastTickCalls { get; private set; }
     public string? LastStop { get; private set; }
     public string? LastError { get; private set; }
+
+    /// <summary>What the key pool allowed on the last tick, when the crawler scales with it.</summary>
+    public CrawlerCapacity? LastCapacity { get; private set; }
 
     /// <summary>Starts a tick now instead of waiting for the next one (the admin "Run now" button).</summary>
     public void RunNow()
@@ -76,10 +81,14 @@ public sealed class CrawlerJob(
     {
         while (!stoppingToken.IsCancellationRequested)
         {
-            var seconds = 30;
+            var seconds = 30.0;
             try
             {
-                seconds = Math.Clamp((await settings.GetAsync(stoppingToken).ConfigureAwait(false)).CrawlerTickSeconds, 5, 3600);
+                var cfg = await settings.GetAsync(stoppingToken).ConfigureAwait(false);
+                seconds = Math.Clamp(cfg.CrawlerTickSeconds, 5, 3600);
+                // Scaling with the keys, a tick's budget is sized for one tick period: wait only what the last tick left of it.
+                if (cfg.CrawlerAutoScale && _lastTickTook is { } took)
+                    seconds = Math.Max(1, seconds - took.TotalSeconds);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -92,7 +101,9 @@ public sealed class CrawlerJob(
                     .ConfigureAwait(false);
                 if (stoppingToken.IsCancellationRequested)
                     break;
+                var started = time.GetTimestamp();
                 await RunOnceAsync(time.GetUtcNow(), stoppingToken).ConfigureAwait(false);
+                _lastTickTook = time.GetElapsedTime(started);
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
@@ -121,14 +132,35 @@ public sealed class CrawlerJob(
 
             var day = DateOnly.FromDateTime(now.UtcDateTime);
             var usedToday = await CallsOnAsync(day, ct).ConfigureAwait(false);
-            var perTick = Math.Max(1, (int)Math.Ceiling(s.CrawlerMaxCallsPerMinute * Math.Clamp(s.CrawlerTickSeconds, 5, 3600) / 60.0));
-            var budget = Math.Min(perTick, s.CrawlerMaxCallsPerDay - usedToday);
-            var tick = new Tick(s, now, budget);
+            var tickSeconds = Math.Clamp(s.CrawlerTickSeconds, 5, 3600);
+            int budget, parallel;
+            CrawlerCapacity? capacity = null;
+            if (s.CrawlerAutoScale && pool is not null)
+            {
+                // As fast as the keys allow: their per-minute limits (less the visitors' share) and what they have left today.
+                await pool.EnsureLoadedAsync(ct).ConfigureAwait(false);
+                capacity = CrawlerCapacity.From(pool.Snapshot(), s, now);
+                budget = Math.Min((int)Math.Ceiling(capacity.PerMinute * tickSeconds / 60.0), capacity.LeftToday);
+                parallel = capacity.Parallelism;
+            }
+            else
+            {
+                var perTick = Math.Max(1, (int)Math.Ceiling(s.CrawlerMaxCallsPerMinute * tickSeconds / 60.0));
+                budget = Math.Min(perTick, s.CrawlerMaxCallsPerDay - usedToday);
+                parallel = Math.Clamp(s.CrawlerParallelism, 1, MaxParallelism);
+            }
+
+            var tick = new Tick(s, now, budget, parallel);
+            LastCapacity = capacity;
             LastTickUtc = now;
             LastStop = null;
             LastError = null;
 
-            if (budget > 0)
+            if (capacity is { Keys: 0 })
+            {
+                LastStop = "no_key";
+            }
+            else if (budget > 0)
             {
                 await SeedAsync(tick, ct).ConfigureAwait(false);
                 if (s.CrawlerRefreshStored)
@@ -153,8 +185,10 @@ public sealed class CrawlerJob(
     }
 
     /// <summary>One tick's budget, shared by the parallel workers. Thread-safe.</summary>
-    private sealed class Tick(SiteSettings s, DateTimeOffset now, int budget)
+    private sealed class Tick(SiteSettings s, DateTimeOffset now, int budget, int parallelism)
     {
+        public int Parallelism { get; } = parallelism;
+
         private readonly object _gate = new();
         private int _spent;
         private string? _stop;
@@ -329,7 +363,7 @@ public sealed class CrawlerJob(
     /// </summary>
     private async Task WorkAsync(Tick t, CancellationToken ct)
     {
-        var parallel = Math.Clamp(t.S.CrawlerParallelism, 1, MaxParallelism);
+        var parallel = t.Parallelism;
         while (t.CanCall)
         {
             var due = await db.QueryAsync<QueueRow>(
@@ -491,11 +525,15 @@ public sealed class CrawlerJob(
         switch (resource, value)
         {
             case (KingdomResource k, KingdomDetailDto kd):
-                var board = kd.Boards?.FirstOrDefault(b => b.Key == AllianceBoard);
-                if (board is null)
+                // The kingdom answer carries every board: alliances from each alliance board (power and kills).
+                var allianceBoards = (kd.Boards ?? []).Where(IsAllianceBoard).ToList();
+                if (allianceBoards.Count == 0)
                     await EnqueueAsync([new RanksResource(k.Kid, AllianceBoard).Key], t.Now, ct).ConfigureAwait(false);
-                else
-                    await EnqueueAlliancesAsync(t, k.Kid, board, ct).ConfigureAwait(false);
+                foreach (var allianceBoard in allianceBoards)
+                    await EnqueueAlliancesAsync(t, k.Kid, allianceBoard, ct).ConfigureAwait(false);
+                // Players in no alliance are never reached through an alliance: take them from the player boards.
+                if (t.S.CrawlerPlayerDetails && t.S.CrawlerUnaffiliatedPlayers)
+                    await EnqueueAsync(UnaffiliatedPlayers(kd.Boards ?? []), t.Now, ct).ConfigureAwait(false);
                 // The kingdom answer normally carries its top-players board already; only fetch it separately when missing.
                 if (t.S.CrawlerTopPlayers && kd.Boards?.Any(b => b.Key == PlayerBoard) != true)
                     await EnqueueAsync([new RanksResource(k.Kid, PlayerBoard).Key], t.Now, ct).ConfigureAwait(false);
@@ -553,6 +591,21 @@ public sealed class CrawlerJob(
                 .ConfigureAwait(false);
         }
     }
+
+    private static bool IsAllianceBoard(RankBoardDto b) =>
+        LeaderboardCatalog.All.FirstOrDefault(c => c.Slug == b.Key) is { } known ? known.IsAllianceBoard : b.Kind == "alliance";
+
+    /// <summary>Player keys of everyone on the player boards who is in no alliance.</summary>
+    public static IReadOnlyList<string> UnaffiliatedPlayers(IEnumerable<RankBoardDto> boards) =>
+        boards
+            .Where(b => !IsAllianceBoard(b))
+            .SelectMany(b => b.Rows ?? [])
+            .Where(r => string.IsNullOrWhiteSpace(r.AllianceAbbr) && r.Aid is null or 0 && r.GovernorId is > 0)
+            .Select(r => r.GovernorId!.Value.ToString(CultureInfo.InvariantCulture))
+            .Where(id => IdParsing.TryParseGovernorId(id, out _))
+            .Distinct(StringComparer.Ordinal)
+            .Select(id => new PlayerResource(id, PlayerIdType.GovernorId).Key)
+            .ToList();
 
     private Task EnqueueAlliancesAsync(Tick t, int kid, RankBoardDto board, CancellationToken ct) =>
         EnqueueAsync(

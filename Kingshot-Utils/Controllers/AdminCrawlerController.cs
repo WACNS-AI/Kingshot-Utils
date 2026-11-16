@@ -28,6 +28,10 @@ public sealed class CrawlerForm
     public bool TopPlayers { get; set; }
     public bool PlayerDetails { get; set; }
     public bool MembersFull { get; set; }
+    public bool Unaffiliated { get; set; }
+    public bool AutoScale { get; set; }
+    public int? KeySharePercent { get; set; }
+    public int? ParallelPerKey { get; set; }
     public bool RefreshStored { get; set; }
     public int? RetryMinutes { get; set; }
     public int? WaitSeconds { get; set; }
@@ -53,6 +57,10 @@ public sealed class CrawlerForm
             TopPlayers = s.CrawlerTopPlayers,
             PlayerDetails = s.CrawlerPlayerDetails,
             MembersFull = s.CrawlerAllianceMembersFull,
+            Unaffiliated = s.CrawlerUnaffiliatedPlayers,
+            AutoScale = s.CrawlerAutoScale,
+            KeySharePercent = s.CrawlerKeySharePercent,
+            ParallelPerKey = s.CrawlerParallelPerKey,
             RefreshStored = s.CrawlerRefreshStored,
             RetryMinutes = s.CrawlerRetryMinutes,
             WaitSeconds = s.CrawlerWaitSeconds,
@@ -70,7 +78,8 @@ public sealed record AdminCrawlerPageModel(
     long IndexedPlayers,
     long IndexedAlliances,
     IReadOnlyList<string> Errors,
-    string? Done
+    string? Done,
+    CrawlerCapacity? Capacity = null
 );
 
 /// <summary>Owner-only crawler: its settings (and the search settings), status and controls.</summary>
@@ -81,7 +90,8 @@ public sealed class AdminCrawlerController(
     SearchIndex search,
     StoredResourceStore store,
     ISiteSettingsService settings,
-    TimeProvider time
+    TimeProvider time,
+    MightPulse.Keys.ApiKeyPool? pool = null
 ) : Controller
 {
     private static readonly string[] DoneCodes = ["saved", "run", "reseed", "cleared", "rebuilt"];
@@ -104,7 +114,14 @@ public sealed class AdminCrawlerController(
     )
     {
         var (players, alliances) = await search.CountsAsync(ct);
-        return new AdminCrawlerPageModel(form, s, await crawler.StatsAsync(ct), players, alliances, errors, done);
+        CrawlerCapacity? capacity = null;
+        if (pool is not null)
+        {
+            await pool.EnsureLoadedAsync(ct);
+            capacity = CrawlerCapacity.From(pool.Snapshot(), s, time.GetUtcNow());
+        }
+
+        return new AdminCrawlerPageModel(form, s, await crawler.StatsAsync(ct), players, alliances, errors, done, capacity);
     }
 
     [HttpPost("settings")]
@@ -155,6 +172,13 @@ public sealed class AdminCrawlerController(
             errors.Add("Reserve");
         if (form.RetryMinutes is not (>= 1 and <= 1440))
             errors.Add("Retry");
+        // Left out of the form (an older page): keep them.
+        form.KeySharePercent ??= current.CrawlerKeySharePercent;
+        form.ParallelPerKey ??= current.CrawlerParallelPerKey;
+        if (form.KeySharePercent is not (>= 1 and <= 100))
+            errors.Add("KeyShare");
+        if (form.ParallelPerKey is not (>= 1 and <= CrawlerJob.MaxParallelism))
+            errors.Add("PerKey");
         form.WaitSeconds ??= current.CrawlerWaitSeconds; // left out of the form (an older page): keep it
         if (form.WaitSeconds is not (>= 0 and <= MightPulseHttpClient.MaxWaitSeconds))
             errors.Add("Wait");
@@ -184,6 +208,10 @@ public sealed class AdminCrawlerController(
             CrawlerTopPlayers = form.TopPlayers,
             CrawlerPlayerDetails = form.PlayerDetails,
             CrawlerAllianceMembersFull = form.MembersFull,
+            CrawlerUnaffiliatedPlayers = form.Unaffiliated,
+            CrawlerAutoScale = form.AutoScale,
+            CrawlerKeySharePercent = form.KeySharePercent!.Value,
+            CrawlerParallelPerKey = form.ParallelPerKey!.Value,
             CrawlerRefreshStored = form.RefreshStored,
             CrawlerRetryMinutes = form.RetryMinutes!.Value,
             CrawlerWaitSeconds = form.WaitSeconds!.Value,

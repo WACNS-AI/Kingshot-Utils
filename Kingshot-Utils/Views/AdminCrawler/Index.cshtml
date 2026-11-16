@@ -83,6 +83,11 @@
                     <span class="admin-state admin-state--bad" dir="ltr">@err</span>
                 }
             </dd>
+            @if (s.CrawlerAutoScale && Model.Capacity is { } cap)
+            {
+                <dt>@L["Admin.Crawler.CapacityLabel"]</dt>
+                <dd data-crawler-capacity>@Fmt("Admin.Crawler.Capacity", cap.Keys, AdminCrawlerController.Num(cap.PerMinute), AdminCrawlerController.Num(cap.LeftToday), cap.Parallelism)</dd>
+            }
             @if (s.CrawlerScope == CrawlerScope.All)
             {
                 <dt>@L["Admin.Crawler.ListLabel"]</dt>
@@ -219,7 +224,7 @@
                 </div>
             </details>
 
-            <details class="admin-fold" open="@AnyBad("PerDay", "PerMinute", "Tick", "Parallelism", "Reserve", "Retry")">
+            <details class="admin-fold" open="@AnyBad("PerDay", "PerMinute", "Tick", "Parallelism", "Reserve", "Retry", "KeyShare", "PerKey")">
                 <summary>
                     <span class="admin-fold-text">
                         <span class="admin-fold-title">@L["Admin.Crawler.Fold.Budget"]</span>
@@ -228,6 +233,21 @@
                     <svg class="summary-chevron" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" /></svg>
                 </summary>
                 <div class="admin-fold-body">
+                    <div class="form-check">
+                        <input class="form-check-input" id="c-autoscale" name="autoScale" type="checkbox" value="true" checked="@f.AutoScale" aria-describedby="c-autoscale-help" />
+                        <label class="form-check-label" for="c-autoscale">@L["Admin.Crawler.Set.AutoScale"]</label>
+                    </div>
+                    <p class="meta" id="c-autoscale-help">@L["Admin.Crawler.Set.AutoScaleHelp"]</p>
+                    <div class="crawler-grid">
+                        <div>
+                            <label class="form-label" for="c-keyshare">@L["Admin.Crawler.Set.KeyShare"]</label>
+                            <input class="form-control@(Bad("KeyShare") ? " is-invalid" : "")" id="c-keyshare" name="keySharePercent" type="number" inputmode="numeric" min="1" max="100" required value="@f.KeySharePercent" />
+                        </div>
+                        <div>
+                            <label class="form-label" for="c-perkey">@L["Admin.Crawler.Set.PerKey"]</label>
+                            <input class="form-control@(Bad("PerKey") ? " is-invalid" : "")" id="c-perkey" name="parallelPerKey" type="number" inputmode="numeric" min="1" max="@CrawlerJob.MaxParallelism" required value="@f.ParallelPerKey" />
+                        </div>
+                    </div>
                     <div class="crawler-grid">
                         <div>
                             <label class="form-label" for="c-perday">@L["Admin.Crawler.Set.PerDay"]</label>
@@ -295,6 +315,10 @@
                     <div class="form-check">
                         <input class="form-check-input" id="c-membersfull" name="membersFull" type="checkbox" value="true" checked="@f.MembersFull" />
                         <label class="form-check-label" for="c-membersfull">@L["Admin.Crawler.Set.MembersFull"]</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" id="c-unaffiliated" name="unaffiliated" type="checkbox" value="true" checked="@f.Unaffiliated" />
+                        <label class="form-check-label" for="c-unaffiliated">@L["Admin.Crawler.Set.Unaffiliated"]</label>
                     </div>
                     <div class="form-check">
                         <input class="form-check-input" id="c-stored" name="refreshStored" type="checkbox" value="true" checked="@f.RefreshStored" />
