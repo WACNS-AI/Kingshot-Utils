@@ -133,9 +133,9 @@ public sealed class AuditLog(IMySqlDb db, ISiteSettingsService settings, TimePro
     {
         var where = new StringBuilder("WHERE 1=1");
         if (!string.IsNullOrWhiteSpace(q.Action))
-            where.Append(" AND action LIKE CONCAT(@action, '%')");
+            where.Append($" AND action LIKE CONCAT(@action, '%') {SqlLike.EscapeClause}");
         if (!string.IsNullOrWhiteSpace(q.Actor))
-            where.Append(long.TryParse(q.Actor, out _) ? " AND actor_user_id = @actorId" : " AND actor_name LIKE CONCAT('%', @actor, '%')");
+            where.Append(long.TryParse(q.Actor, out _) ? " AND actor_user_id = @actorId" : $" AND actor_name LIKE CONCAT('%', @actor, '%') {SqlLike.EscapeClause}");
         if (!string.IsNullOrWhiteSpace(q.Ip))
             where.Append(" AND ip = @ip");
         if (q.FromUtc is not null)
@@ -146,8 +146,8 @@ public sealed class AuditLog(IMySqlDb db, ISiteSettingsService settings, TimePro
         var page = Math.Max(1, q.Page);
         var args = new
         {
-            action = q.Action?.Trim(),
-            actor = q.Actor?.Trim(),
+            action = q.Action is null ? null : SqlLike.Escape(q.Action.Trim()),
+            actor = q.Actor is null ? null : SqlLike.Escape(q.Actor.Trim()),
             actorId = long.TryParse(q.Actor, out var aid) ? aid : 0,
             ip = q.Ip?.Trim(),
             from = q.FromUtc,

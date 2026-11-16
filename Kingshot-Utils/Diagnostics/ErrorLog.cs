@@ -75,12 +75,14 @@ public sealed class ErrorLog(IMySqlDb db, ISiteSettingsService settings, TimePro
     )
     {
         var where = new List<string>();
-        var prefix = string.IsNullOrWhiteSpace(traceIdPrefix) ? null : traceIdPrefix.Trim().ToLowerInvariant() + "%";
-        var like = string.IsNullOrWhiteSpace(text) ? null : "%" + Escape(text.Trim()) + "%";
+        var prefix = string.IsNullOrWhiteSpace(traceIdPrefix) ? null : SqlLike.Escape(traceIdPrefix.Trim().ToLowerInvariant()) + "%";
+        var like = string.IsNullOrWhiteSpace(text) ? null : "%" + SqlLike.Escape(text.Trim()) + "%";
         if (prefix is not null)
-            where.Add("trace_id LIKE @prefix");
+            where.Add($"trace_id LIKE @prefix {SqlLike.EscapeClause}");
         if (like is not null)
-            where.Add("(message LIKE @like OR exception_type LIKE @like OR path LIKE @like)");
+            where.Add(
+                $"(message LIKE @like {SqlLike.EscapeClause} OR exception_type LIKE @like {SqlLike.EscapeClause} OR path LIKE @like {SqlLike.EscapeClause})"
+            );
         var clause = where.Count == 0 ? "" : " WHERE " + string.Join(" AND ", where);
         page = Math.Max(1, page);
         var args = new
@@ -101,7 +103,9 @@ public sealed class ErrorLog(IMySqlDb db, ISiteSettingsService settings, TimePro
     }
 
     public async Task<ErrorEntry?> GetAsync(long id, CancellationToken ct) =>
-        (await db.QuerySingleOrDefaultAsync<Row>($"SELECT {Columns} FROM error_log WHERE id = @id", new { id }, readOnly: true, ct: ct))?.ToEntry();
+        (
+            await db.QuerySingleOrDefaultAsync<Row>($"SELECT {Columns} FROM error_log WHERE id = @id", new { id }, readOnly: true, ct: ct)
+        )?.ToEntry();
 
     public async Task<IReadOnlyList<ErrorEntry>> ForTraceAsync(string traceId, CancellationToken ct) =>
         (
@@ -135,8 +139,6 @@ public sealed class ErrorLog(IMySqlDb db, ISiteSettingsService settings, TimePro
     private const string Columns =
         "id AS Id, utc AS Utc, trace_id AS TraceId, source AS Source, method AS Method, path AS Path, query AS Query, "
         + "user_id AS UserId, ip AS Ip, exception_type AS ExceptionType, message AS Message, detail AS Detail";
-
-    private static string Escape(string s) => s.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
 
     private static string? Cap(string? s, int max) =>
         s is null ? null

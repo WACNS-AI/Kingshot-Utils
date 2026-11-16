@@ -85,7 +85,7 @@ public sealed class TrafficStats(IMySqlDb db)
         if (!string.IsNullOrWhiteSpace(q.Ip))
             w.Append(" AND ip = @ip");
         if (!string.IsNullOrWhiteSpace(q.Path))
-            w.Append(" AND path LIKE CONCAT('%', @path, '%')");
+            w.Append($" AND path LIKE CONCAT('%', @path, '%') {SqlLike.EscapeClause}");
         int? statusExact = null,
             statusFrom = null,
             statusTo = null;
@@ -122,7 +122,7 @@ public sealed class TrafficStats(IMySqlDb db)
                 from = q.FromUtc,
                 to = q.ToUtc,
                 ip = q.Ip?.Trim(),
-                path = q.Path?.Trim(),
+                path = q.Path is null ? null : SqlLike.Escape(q.Path.Trim()),
                 statusExact,
                 statusFrom,
                 statusTo,
