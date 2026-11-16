@@ -187,6 +187,9 @@ builder.Services.AddHostedService<Kingshot_Utils.Search.SearchBackfill>();
 builder.Services.AddSingleton<Kingshot_Utils.Jobs.IJobLeadership, Kingshot_Utils.Jobs.MySqlJobLeadership>();
 builder.Services.AddSingleton<Kingshot_Utils.Crawler.CrawlerJob>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Crawler.CrawlerJob>());
+// The owner's "rebuild search index" runs here, off the request (it reads every stored copy).
+builder.Services.AddSingleton<Kingshot_Utils.Search.SearchRebuildJob>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Search.SearchRebuildJob>());
 builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Traffic.RequestLogWriter>());
 
 // Gift codes: sources read through one fetcher (robots.txt, User-Agent, limits), checked on the owner's schedule.

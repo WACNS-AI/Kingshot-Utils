@@ -167,6 +167,10 @@ public sealed class StoredResourceStore(
         return rows.Select(r => r.ToCopy()).ToList();
     }
 
+    /// <summary>How many copies are stored.</summary>
+    public async Task<long> CountAsync(CancellationToken ct = default) =>
+        await db.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM stored_resources", ct: ct);
+
     /// <summary>One page of all stored copies in key order, starting after <paramref name="afterKey"/> (for re-indexing).</summary>
     public async Task<IReadOnlyList<StoredCopy>> PageAsync(string? afterKey, int take, CancellationToken ct = default)
     {

@@ -986,7 +986,15 @@
   <data name="Admin.Crawler.Done.run" xml:space="preserve"><value>الزاحف يعمل الآن.</value></data>
   <data name="Admin.Crawler.Done.reseed" xml:space="preserve"><value>كل ما في قائمة الانتظار مستحق الآن.</value></data>
   <data name="Admin.Crawler.Done.cleared" xml:space="preserve"><value>تم إفراغ قائمة الانتظار. سيبدأ الزاحف من جديد بالممالك.</value></data>
-  <data name="Admin.Crawler.Done.rebuilt" xml:space="preserve"><value>تمت إعادة بناء فهرس البحث من البيانات المخزّنة.</value></data>
+  <data name="Admin.Crawler.Done.rebuilding" xml:space="preserve"><value>تجري إعادة بناء فهرس البحث في الخلفية. يمكنك مغادرة هذه الصفحة؛ يظهر التقدّم تحت فهرس البحث.</value></data>
+  <data name="Admin.Crawler.Done.already" xml:space="preserve"><value>إعادة البناء تعمل بالفعل. يظهر تقدّمها تحت فهرس البحث.</value></data>
+  <data name="Admin.Crawler.Rebuild.Label" xml:space="preserve"><value>آخر إعادة بناء</value></data>
+  <data name="Admin.Crawler.Rebuild.Idle" xml:space="preserve"><value>لم تُشغَّل منذ آخر تشغيل للموقع.</value></data>
+  <data name="Admin.Crawler.Rebuild.Running" xml:space="preserve"><value>قيد التشغيل</value></data>
+  <data name="Admin.Crawler.Rebuild.Progress" xml:space="preserve"><value>تمت قراءة {0} من {1} نسخة مخزّنة</value></data>
+  <data name="Admin.Crawler.Rebuild.Counting" xml:space="preserve"><value>جارٍ عدّ النسخ المخزّنة…</value></data>
+  <data name="Admin.Crawler.Rebuild.Read" xml:space="preserve"><value>تمت قراءة {0} نسخة مخزّنة</value></data>
+  <data name="Admin.Crawler.Rebuild.Failed" xml:space="preserve"><value>فشلت</value></data>
   <data name="Admin.Crawler.Error.Scope" xml:space="preserve"><value>اختر الممالك المراد الزحف إليها.</value></data>
   <data name="Admin.Crawler.Error.Kingdoms" xml:space="preserve"><value>أرقام الممالك غير صالحة (حتى 500 رقم، مفصولة بفواصل أو مسافات).</value></data>
   <data name="Admin.Crawler.Error.KingdomsEmpty" xml:space="preserve"><value>أدرج رقم مملكة واحدًا على الأقل.</value></data>
