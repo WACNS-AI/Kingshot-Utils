@@ -42,7 +42,28 @@
 - Rejected: reading the setting back from INNODB_FT_CONFIG (needs a global variable and privileges the test user lacks).
 - Rests on: 0015 being the only full-text migration today.
 
-## 2026-11-15 · Open: four product decisions from the UX review (waiting on the owner)
+## 2026-11-16 · The four UX-review decisions (owner's answers)
+- Decided by: the owner
+1. **"You" block on home: link without proof, plus claims with proof.** Any signed-in account can link a governor ID
+   (shown as "Your player", never "verified"). If another account already holds the ID, a second user can claim it by
+   opening a ticket with a screenshot of their own in-game Governor Profile showing the ID; an admin reviews it and
+   moves the ID if the proof holds.
+2. **Quiet members on every roster: snapshot every alliance the crawler reads** (not just watched ones).
+3. **Weld out of the alliance series colours**, replaced by another neutral wool; some alliances change colour once.
+4. **Gift-code status pages need sign-in**, shown only to the account that holds the governor ID.
+- Details (owner, same day):
+  - Claims: the current holder keeps the ID while a claim is open. A claimant can file a ticket on the site, or
+    contact the owner in-game; the site shows the owner's governor ID (set in admin) so they know whom to message.
+  - Proof: the screenshot must show own-profile markers (rename pencil; Skins/Squad/Settings buttons), and the site
+    issues a short code that the claimant sends in-game to the owner. The admin matches the code before approving.
+    Other admins reviewing claims waits until their role in the system is decided.
+  - Existing auto-redeem sign-ups: source 'self' must re-register while signed in; rows the owner added ('owner',
+    and 'sync', which comes from the owner's setup) keep running.
+  - Snapshots: no extra API calls. Whatever the crawler already fetches is saved as that day's snapshot when it
+    arrives; the active snapshot job stays for home and watched alliances.
+- Rejected: the suggested options for 2 and 4 (watched-only quiet lists; open status pages with a notice).
+
+## 2026-11-15 · (Closed 2026-11-16, see above) Four product decisions from the UX review
 Raised by the site-wide UX review (PR #33). Nothing is built for these yet; each becomes its own PR once decided.
 
 1. **"You" block on home.** Let a signed-in player link a governor ID to their account so home leads with them
