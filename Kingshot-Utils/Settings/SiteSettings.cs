@@ -177,6 +177,12 @@ public sealed record SiteSettings
     /// <summary>Website requests per minute, for the whole site (a player lookup is two requests).</summary>
     public int SiteSourcePerMinute { get; init; } = 30;
 
+    /// <summary>
+    /// The longest a read waits for its turn under <see cref="SiteSourcePerMinute"/>; a longer queue sends that read to the
+    /// API (logged as site_busy) so pages never hang behind a burst. The next read tries the website again.
+    /// </summary>
+    public int SiteSourceMaxWaitSeconds { get; init; } = 5;
+
     /// <summary>A Refresh (button, background or crawler) accepts a website copy at most this many minutes old; older goes to the API.</summary>
     public int SiteSourceMaxAgeMinutes { get; init; } = 60;
 

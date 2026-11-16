@@ -1097,6 +1097,7 @@
   <data name="Admin.Usage.Set.SitePerMinute" xml:space="preserve"><value>طلبات الموقع في الدقيقة</value></data>
   <data name="Admin.Usage.Set.SiteMaxAge" xml:space="preserve"><value>أقدم نسخة من الموقع يقبلها التحديث (بالدقائق)</value></data>
   <data name="Admin.Usage.Set.SiteTimeout" xml:space="preserve"><value>مهلة الموقع (بالثواني)</value></data>
+  <data name="Admin.Usage.Set.SiteMaxWait" xml:space="preserve"><value>أطول انتظار لدور الموقع (بالثواني)؛ وما زاد يذهب إلى الواجهة البرمجية</value></data>
   <data name="Admin.Usage.Set.SiteRobots" xml:space="preserve"><value>الالتزام بملف robots.txt للموقع</value></data>
   <data name="Admin.Usage.Set.SourcesHelp" xml:space="preserve"><value>يُجرَّب الموقع أولاً؛ وإن لم يجد البيانات أو فشل تُسأل الواجهة البرمجية. لا يتوقف تلقائياً أبداً: كل قراءة من الموقع، ناجحة أو فاشلة، مسجلة في سجل الطلبات أدناه (صفوف بلا مفتاح). الممالك تأتي دائماً من الواجهة البرمجية، لأن إجابة الموقع عن المملكة تنقصها معظم لوحات الترتيب.</value></data>
   <data name="Admin.Usage.Group.Bots" xml:space="preserve"><value>الروبوتات</value></data>

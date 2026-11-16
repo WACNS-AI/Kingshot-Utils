@@ -1097,6 +1097,7 @@
   <data name="Admin.Usage.Set.SitePerMinute" xml:space="preserve"><value>Website requests per minute</value></data>
   <data name="Admin.Usage.Set.SiteMaxAge" xml:space="preserve"><value>Oldest website copy a refresh accepts (minutes)</value></data>
   <data name="Admin.Usage.Set.SiteTimeout" xml:space="preserve"><value>Website timeout (seconds)</value></data>
+  <data name="Admin.Usage.Set.SiteMaxWait" xml:space="preserve"><value>Longest wait for a website turn (seconds); longer goes to the API</value></data>
   <data name="Admin.Usage.Set.SiteRobots" xml:space="preserve"><value>Obey the website's robots.txt</value></data>
   <data name="Admin.Usage.Set.SourcesHelp" xml:space="preserve"><value>The website is tried first; a miss or a failure goes to the API. It is never paused automatically: every website read, answered or failed, is in the call log below (rows without a key). Kingdoms always come from the API, because the website's kingdom answer lacks most leaderboards.</value></data>
   <data name="Admin.Usage.Group.Bots" xml:space="preserve"><value>Bots</value></data>

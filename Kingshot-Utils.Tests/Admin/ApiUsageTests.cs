@@ -120,6 +120,7 @@ public class ApiUsageTests
             ["SiteSourcePerMinute"] = "30",
             ["SiteSourceMaxAgeMinutes"] = "60",
             ["SiteSourceTimeoutSeconds"] = "20",
+            ["SiteSourceMaxWaitSeconds"] = "5",
             ["SiteSourceRespectRobots"] = "true",
         };
         var bad = await admin.PostFormAsync("/admin/usage", "/admin/usage/settings", new(form) { ["RefreshButtonMaxAgeSeconds"] = "30" });
@@ -188,6 +189,7 @@ public class ApiUsageTests
             ["SiteSourcePerMinute"] = "12",
             ["SiteSourceMaxAgeMinutes"] = "15",
             ["SiteSourceTimeoutSeconds"] = "10",
+            ["SiteSourceMaxWaitSeconds"] = "3",
         };
         var bad = await admin.PostFormAsync("/admin/usage", "/admin/usage/settings", new(form) { ["SiteSourceBaseUrl"] = "not a url" });
         Assert.Equal(HttpStatusCode.OK, bad.StatusCode);
@@ -201,6 +203,6 @@ public class ApiUsageTests
         Assert.False(s.SiteSourceRespectRobots);
         Assert.Equal("https://www.mightpulse.com", s.SiteSourceBaseUrl);
         Assert.Equal(["player"], s.SiteSourceKinds);
-        Assert.Equal((12, 15, 10), (s.SiteSourcePerMinute, s.SiteSourceMaxAgeMinutes, s.SiteSourceTimeoutSeconds));
+        Assert.Equal((12, 15, 10, 3), (s.SiteSourcePerMinute, s.SiteSourceMaxAgeMinutes, s.SiteSourceTimeoutSeconds, s.SiteSourceMaxWaitSeconds));
     }
 }

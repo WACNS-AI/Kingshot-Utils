@@ -159,7 +159,10 @@ public class MightPulseSiteSourceTests
         var source = Source();
 
         for (var i = 0; i < 8; i++)
-            Assert.Equal("site_http_403", (await source.TryGetAsync<KvkScoresDto>(new KvkScoresResource(1), CancellationToken.None)).Outcome);
+            Assert.Equal(
+                "site_http_403",
+                (await source.TryGetAsync<KvkScoresDto>(new KvkScoresResource(1), CancellationToken.None)).Outcome
+            );
 
         Assert.Equal(8, _http.CountFor(Kvk));
     }
@@ -211,6 +214,33 @@ public class MightPulseSiteSourceTests
 
         Assert.Equal(SiteOutcome.Ok, r.Outcome);
         Assert.Equal(0, _http.CountFor(Robots));
+    }
+
+    [Fact]
+    public async Task A_read_that_would_queue_longer_than_the_limit_is_busy_and_makes_no_request()
+    {
+        // A clock that stands still: 1 request a minute means the second read would wait 60 s for its turn.
+        var still = new FakeTimeProvider(new DateTimeOffset(2026, 11, 16, 16, 0, 0, TimeSpan.Zero));
+        _settings.Current = new SiteSettings
+        {
+            SiteSourcePerMinute = 1,
+            SiteSourceMaxWaitSeconds = 5,
+            SiteSourceRespectRobots = false,
+        };
+        Json(Kvk, "site_kvk_scores.json");
+        var source = new MightPulseSiteSource(new Factory(_http), _settings, still);
+
+        var first = await source.TryGetAsync<KvkScoresDto>(new KvkScoresResource(1), CancellationToken.None);
+        var second = await source.TryGetAsync<KvkScoresDto>(new KvkScoresResource(1), CancellationToken.None);
+
+        Assert.Equal(SiteOutcome.Ok, first.Outcome);
+        Assert.Equal(SiteOutcome.Busy, second.Outcome);
+        Assert.Equal(1, _http.CountFor(Kvk));
+
+        still.Advance(TimeSpan.FromSeconds(56)); // within 5 s of its turn: it waits instead
+        var third = source.TryGetAsync<KvkScoresDto>(new KvkScoresResource(1), CancellationToken.None);
+        still.Advance(TimeSpan.FromSeconds(4));
+        Assert.Equal(SiteOutcome.Ok, (await third).Outcome);
     }
 
     [Fact]

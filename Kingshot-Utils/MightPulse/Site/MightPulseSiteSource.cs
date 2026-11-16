@@ -1,5 +1,4 @@
 using System.Globalization;
-using Kingshot_Utils.GiftCodes.Redeem;
 using Kingshot_Utils.GiftCodes.Sources;
 using Kingshot_Utils.MightPulse.Dtos;
 using Kingshot_Utils.MightPulse.Storage;
@@ -22,6 +21,9 @@ public static class SiteOutcome
     public const string Unreadable = "site_unreadable";
     public const string Timeout = "site_timeout";
     public const string Network = "site_network";
+
+    /// <summary>Its turn under the per-minute limit was further off than <see cref="SiteSettings.SiteSourceMaxWaitSeconds"/>.</summary>
+    public const string Busy = "site_busy";
 
     public static string Http(int status) => "site_http_" + status.ToString(CultureInfo.InvariantCulture);
 
@@ -50,7 +52,7 @@ public interface IMightPulseSiteSource
 /// <item>KvK scores: <c>/api/kvk/scores/{kid}</c>.</item>
 /// </list>
 /// Kingdoms are not read: the website's kingdom answer has 2 of the 26 boards the stored copy keeps. Requests are spaced
-/// to <see cref="SiteSettings.SiteSourcePerMinute"/> for the whole site, robots.txt is obeyed (read at most hourly), and
+/// to <see cref="SiteSettings.SiteSourcePerMinute"/> for the whole site (a read that would queue too long is "busy"), robots.txt is obeyed (read at most hourly), and
 /// the source is never paused: a refusal is reported for that call only, and the next call tries again.
 /// </summary>
 public sealed class MightPulseSiteSource(
@@ -69,7 +71,8 @@ public sealed class MightPulseSiteSource(
     private const string RobotsToken = "KingshotUtils";
     private static readonly TimeSpan RobotsTtl = TimeSpan.FromHours(1);
 
-    private readonly RedeemPacer _pacer = new(time);
+    private readonly SemaphoreSlim _paceGate = new(1, 1);
+    private DateTimeOffset _nextTurn = DateTimeOffset.MinValue;
     private readonly SemaphoreSlim _robotsGate = new(1, 1);
     private (string Base, DateTimeOffset At, RobotsRules Rules)? _robots;
 
@@ -167,7 +170,8 @@ public sealed class MightPulseSiteSource(
         if (s.SiteSourceRespectRobots && !(await RobotsAsync(baseUrl, s, ct).ConfigureAwait(false)).IsAllowed(pathAndQuery))
             return (SiteOutcome.Robots, null);
 
-        await _pacer.WaitTurnAsync(Math.Clamp(s.SiteSourcePerMinute, 1, 60), ct).ConfigureAwait(false);
+        if (!await TakeTurnAsync(s, ct).ConfigureAwait(false))
+            return (SiteOutcome.Busy, null);
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         cts.CancelAfter(TimeSpan.FromSeconds(Math.Clamp(s.SiteSourceTimeoutSeconds, 1, 120)));
         try
@@ -188,6 +192,34 @@ public sealed class MightPulseSiteSource(
         {
             return (SiteOutcome.Network, null);
         }
+    }
+
+    /// <summary>
+    /// Reserves the next free slot under <see cref="SiteSettings.SiteSourcePerMinute"/> (shared by the whole site) and waits
+    /// for it; false, with nothing reserved, when that slot is more than <see cref="SiteSettings.SiteSourceMaxWaitSeconds"/>
+    /// away, so a visitor's page goes to the API instead of queueing behind a burst.
+    /// </summary>
+    private async Task<bool> TakeTurnAsync(SiteSettings s, CancellationToken ct)
+    {
+        TimeSpan wait;
+        await _paceGate.WaitAsync(ct).ConfigureAwait(false);
+        try
+        {
+            var now = time.GetUtcNow();
+            var start = _nextTurn > now ? _nextTurn : now;
+            wait = start - now;
+            if (wait > TimeSpan.FromSeconds(Math.Clamp(s.SiteSourceMaxWaitSeconds, 0, 300)))
+                return false;
+            _nextTurn = start + TimeSpan.FromSeconds(60.0 / Math.Clamp(s.SiteSourcePerMinute, 1, 60));
+        }
+        finally
+        {
+            _paceGate.Release();
+        }
+
+        if (wait > TimeSpan.Zero)
+            await Task.Delay(wait, time, ct).ConfigureAwait(false);
+        return true;
     }
 
     private async Task<RobotsRules> RobotsAsync(string baseUrl, SiteSettings s, CancellationToken ct)

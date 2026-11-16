@@ -38,6 +38,7 @@ public sealed class QuotaForm
     public int? SiteSourcePerMinute { get; set; }
     public int? SiteSourceMaxAgeMinutes { get; set; }
     public int? SiteSourceTimeoutSeconds { get; set; }
+    public int? SiteSourceMaxWaitSeconds { get; set; }
     public bool SiteSourceRespectRobots { get; set; }
 
     public static QuotaForm From(SiteSettings s) =>
@@ -70,6 +71,7 @@ public sealed class QuotaForm
             SiteSourcePerMinute = s.SiteSourcePerMinute,
             SiteSourceMaxAgeMinutes = s.SiteSourceMaxAgeMinutes,
             SiteSourceTimeoutSeconds = s.SiteSourceTimeoutSeconds,
+            SiteSourceMaxWaitSeconds = s.SiteSourceMaxWaitSeconds,
             SiteSourceRespectRobots = s.SiteSourceRespectRobots,
         };
 
@@ -115,6 +117,7 @@ public sealed class QuotaForm
         [nameof(SiteSourcePerMinute)] = (1, 60),
         [nameof(SiteSourceMaxAgeMinutes)] = (0, 10080),
         [nameof(SiteSourceTimeoutSeconds)] = (1, 120),
+        [nameof(SiteSourceMaxWaitSeconds)] = (0, 300),
     };
 
     public int? Value(string name) => (int?)typeof(QuotaForm).GetProperty(name)!.GetValue(this);
@@ -222,6 +225,7 @@ public sealed class AdminUsageController(ApiCallLog calls, IMightPulseClient mig
                 SiteSourcePerMinute = form.SiteSourcePerMinute!.Value,
                 SiteSourceMaxAgeMinutes = form.SiteSourceMaxAgeMinutes!.Value,
                 SiteSourceTimeoutSeconds = form.SiteSourceTimeoutSeconds!.Value,
+                SiteSourceMaxWaitSeconds = form.SiteSourceMaxWaitSeconds!.Value,
                 SiteSourceRespectRobots = form.SiteSourceRespectRobots,
             },
             ct
