@@ -1085,6 +1085,21 @@
   <data name="Admin.Usage.Set.ScoresIdle" xml:space="preserve"><value>نقاط KvK خارج KvK: كل (دقائق، 0 = أبدًا)</value></data>
   <data name="Admin.Usage.Set.KvkGrace" xml:space="preserve"><value>يُحتسب يوم KvK من (دقائق) قبله إلى بعده</value></data>
   <data name="Admin.Usage.Set.HomeData" xml:space="preserve"><value>المملكة والتحالف وKvK والفعاليات: كل (دقائق)</value></data>
+  <data name="Admin.Usage.Group.Sources" xml:space="preserve"><value>مصادر البيانات</value></data>
+  <data name="Admin.Usage.Set.ApiEnabled" xml:space="preserve"><value>استخدام واجهة MightPulse البرمجية (المفاتيح والحصة)</value></data>
+  <data name="Admin.Usage.Set.SiteEnabled" xml:space="preserve"><value>القراءة من موقع MightPulse العام أولاً (مجاناً، بلا حصة)</value></data>
+  <data name="Admin.Usage.SiteToday" xml:space="preserve"><value>الموقع اليوم: {0} إجابة، و{1} لم تُستخدم (لم يجدها أو فشل، فسُئلت الواجهة البرمجية).</value></data>
+  <data name="Admin.Usage.Set.SiteUrl" xml:space="preserve"><value>عنوان الموقع</value></data>
+  <data name="Admin.Usage.Set.SiteKinds" xml:space="preserve"><value>ما يُقرأ من الموقع</value></data>
+  <data name="Admin.Usage.Set.SitePlayers" xml:space="preserve"><value>اللاعبون</value></data>
+  <data name="Admin.Usage.Set.SiteAlliances" xml:space="preserve"><value>التحالفات</value></data>
+  <data name="Admin.Usage.Set.SiteKvk" xml:space="preserve"><value>نقاط KvK</value></data>
+  <data name="Admin.Usage.Set.SitePerMinute" xml:space="preserve"><value>طلبات الموقع في الدقيقة</value></data>
+  <data name="Admin.Usage.Set.SiteMaxAge" xml:space="preserve"><value>أقدم نسخة من الموقع يقبلها التحديث (بالدقائق)</value></data>
+  <data name="Admin.Usage.Set.SiteTimeout" xml:space="preserve"><value>مهلة الموقع (بالثواني)</value></data>
+  <data name="Admin.Usage.Set.SiteMaxWait" xml:space="preserve"><value>أطول انتظار لدور الموقع (بالثواني)؛ وما زاد يذهب إلى الواجهة البرمجية</value></data>
+  <data name="Admin.Usage.Set.SiteRobots" xml:space="preserve"><value>الالتزام بملف robots.txt للموقع</value></data>
+  <data name="Admin.Usage.Set.SourcesHelp" xml:space="preserve"><value>يُجرَّب الموقع أولاً؛ وإن لم يجد البيانات أو فشل تُسأل الواجهة البرمجية. لا يتوقف تلقائياً أبداً: كل قراءة من الموقع، ناجحة أو فاشلة، مسجلة في سجل الطلبات أدناه (صفوف بلا مفتاح). الممالك تأتي دائماً من الواجهة البرمجية، لأن إجابة الموقع عن المملكة تنقصها معظم لوحات الترتيب.</value></data>
   <data name="Admin.Usage.Group.Bots" xml:space="preserve"><value>الروبوتات</value></data>
   <data name="Admin.Usage.Set.BotsLive" xml:space="preserve"><value>السماح للروبوتات بجلب بيانات غير مخزّنة بعد (يستهلك طلبات)</value></data>
   <data name="Admin.Usage.Set.BotsRefresh" xml:space="preserve"><value>السماح لعرض الروبوتات بتشغيل التحديث واحتسابه في الرواج</value></data>

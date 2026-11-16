@@ -214,7 +214,7 @@ public sealed class RefreshService(
         var s = await settings.GetAsync(ct);
         await pool.EnsureLoadedAsync(ct);
         // AnyAvailable is false when no key is stored, every key is blocked, and when every breaker is open (the client answers circuit_open).
-        return !s.CachedOnlyMode && pool.AnyAvailable(CallPriority.Interactive, s.InteractiveDailyReserve);
+        return !s.CachedOnlyMode && s.MightPulseApiEnabled && pool.AnyAvailable(CallPriority.Interactive, s.InteractiveDailyReserve);
     }
 
     private string? ClientIp()

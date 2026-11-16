@@ -1085,6 +1085,21 @@
   <data name="Admin.Usage.Set.ScoresIdle" xml:space="preserve"><value>KvK scores outside a KvK: every (minutes, 0 = never)</value></data>
   <data name="Admin.Usage.Set.KvkGrace" xml:space="preserve"><value>A KvK day counts from (minutes) before to after</value></data>
   <data name="Admin.Usage.Set.HomeData" xml:space="preserve"><value>Kingdom, alliance, KvK and events: every (minutes)</value></data>
+  <data name="Admin.Usage.Group.Sources" xml:space="preserve"><value>Data sources</value></data>
+  <data name="Admin.Usage.Set.ApiEnabled" xml:space="preserve"><value>Use the MightPulse API (keys and quota)</value></data>
+  <data name="Admin.Usage.Set.SiteEnabled" xml:space="preserve"><value>Read MightPulse's public website first (free, no quota)</value></data>
+  <data name="Admin.Usage.SiteToday" xml:space="preserve"><value>Website today: {0} answered, {1} not used (missed or failed, then the API was asked).</value></data>
+  <data name="Admin.Usage.Set.SiteUrl" xml:space="preserve"><value>Website address</value></data>
+  <data name="Admin.Usage.Set.SiteKinds" xml:space="preserve"><value>Read from the website</value></data>
+  <data name="Admin.Usage.Set.SitePlayers" xml:space="preserve"><value>Players</value></data>
+  <data name="Admin.Usage.Set.SiteAlliances" xml:space="preserve"><value>Alliances</value></data>
+  <data name="Admin.Usage.Set.SiteKvk" xml:space="preserve"><value>KvK scores</value></data>
+  <data name="Admin.Usage.Set.SitePerMinute" xml:space="preserve"><value>Website requests per minute</value></data>
+  <data name="Admin.Usage.Set.SiteMaxAge" xml:space="preserve"><value>Oldest website copy a refresh accepts (minutes)</value></data>
+  <data name="Admin.Usage.Set.SiteTimeout" xml:space="preserve"><value>Website timeout (seconds)</value></data>
+  <data name="Admin.Usage.Set.SiteMaxWait" xml:space="preserve"><value>Longest wait for a website turn (seconds); longer goes to the API</value></data>
+  <data name="Admin.Usage.Set.SiteRobots" xml:space="preserve"><value>Obey the website's robots.txt</value></data>
+  <data name="Admin.Usage.Set.SourcesHelp" xml:space="preserve"><value>The website is tried first; a miss or a failure goes to the API. It is never paused automatically: every website read, answered or failed, is in the call log below (rows without a key). Kingdoms always come from the API, because the website's kingdom answer lacks most leaderboards.</value></data>
   <data name="Admin.Usage.Group.Bots" xml:space="preserve"><value>Bots</value></data>
   <data name="Admin.Usage.Set.BotsLive" xml:space="preserve"><value>Let bots fetch data that is not stored yet (costs calls)</value></data>
   <data name="Admin.Usage.Set.BotsRefresh" xml:space="preserve"><value>Let bot views trigger refreshes and count as popularity</value></data>

@@ -55,6 +55,9 @@ public sealed record ApiCall(
     public string Kind => ResourceKey.Split(':', 2)[0];
 }
 
+/// <summary>Website reads since the start of the UTC day: answered (served, no API call) and not used (missed or failed).</summary>
+public sealed record SiteCallsToday(int Answered, int NotUsed);
+
 public sealed record ApiUsageRow(string Name, long Calls, long Charged);
 
 public sealed record ApiUsageBucket(DateTime StartUtc, long Calls, long Charged);
@@ -185,13 +188,34 @@ public sealed class ApiCallLog(IMySqlDb db, ISiteSettingsService settings, TimeP
         }
     }
 
+    /// <summary>Website reads today: rows with no API key whose error starts with "site" (see <c>ResilientMightPulseClient</c>).</summary>
+    public async Task<SiteCallsToday> SiteCallsTodayAsync(CancellationToken ct = default)
+    {
+        await FlushAsync(ct).ConfigureAwait(false);
+        var today = time.GetUtcNow().UtcDateTime.Date;
+        var row = await db.QuerySingleOrDefaultAsync<SiteCountsRow>(
+                "SELECT COALESCE(SUM(error = 'site'), 0) AS Answered, COALESCE(SUM(error <> 'site'), 0) AS NotUsed "
+                    + "FROM api_calls WHERE utc >= @today AND key_id IS NULL AND error LIKE 'site%'",
+                new { today },
+                ct: ct
+            )
+            .ConfigureAwait(false);
+        return row is null ? new SiteCallsToday(0, 0) : new SiteCallsToday((int)row.Answered, (int)row.NotUsed);
+    }
+
+    private sealed class SiteCountsRow
+    {
+        public decimal Answered { get; set; }
+        public decimal NotUsed { get; set; }
+    }
+
     /// <summary>Calls made since the start of the current UTC day by any of <paramref name="sources"/> (queued ones included).</summary>
     public async Task<int> CallsTodayAsync(IReadOnlyList<string> sources, CancellationToken ct = default)
     {
         await FlushAsync(ct).ConfigureAwait(false);
         var today = time.GetUtcNow().UtcDateTime.Date;
         return await db.ExecuteScalarAsync<int>(
-                "SELECT COUNT(*) FROM api_calls WHERE utc >= @today AND source IN @sources",
+                "SELECT COUNT(*) FROM api_calls WHERE utc >= @today AND source IN @sources AND (error IS NULL OR error NOT LIKE 'site%')",
                 new { today, sources },
                 ct
             )

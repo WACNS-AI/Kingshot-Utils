@@ -164,6 +164,51 @@
     <form method="post" action="/admin/usage/settings" class="admin-form crawler-settings" data-quota-settings>
         @Html.AntiForgeryToken()
 
+        <details class="admin-fold" open data-data-sources>
+            <partial name="_AdminFold" model='(L["Admin.Usage.Group.Sources"].Value, (string?)null)' />
+            <div class="admin-fold-body">
+        <div class="form-check">
+            <input class="form-check-input" id="q-api" name="MightPulseApiEnabled" type="checkbox" value="true" checked="@f.MightPulseApiEnabled" />
+            <label class="form-check-label" for="q-api">@L["Admin.Usage.Set.ApiEnabled"]</label>
+        </div>
+        <div class="form-check">
+            <input class="form-check-input" id="q-site" name="SiteSourceEnabled" type="checkbox" value="true" checked="@f.SiteSourceEnabled" />
+            <label class="form-check-label" for="q-site">@L["Admin.Usage.Set.SiteEnabled"]</label>
+        </div>
+        <p class="meta" data-stat="site-today">@string.Format(inv, L["Admin.Usage.SiteToday"].Value, Model.SiteToday.Answered.ToString("N0", inv), Model.SiteToday.NotUsed.ToString("N0", inv))</p>
+        <div>
+            <label class="form-label" for="q-SiteSourceBaseUrl">@L["Admin.Usage.Set.SiteUrl"]</label>
+            <input class="form-control@(Bad(nameof(QuotaForm.SiteSourceBaseUrl)) ? " is-invalid" : "")" id="q-SiteSourceBaseUrl" name="SiteSourceBaseUrl" type="url" required dir="ltr" value="@f.SiteSourceBaseUrl" />
+        </div>
+        <fieldset class="mt-2">
+            <legend class="form-label">@L["Admin.Usage.Set.SiteKinds"]</legend>
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" id="q-site-players" name="SiteSourcePlayers" type="checkbox" value="true" checked="@f.SiteSourcePlayers" />
+                <label class="form-check-label" for="q-site-players">@L["Admin.Usage.Set.SitePlayers"]</label>
+            </div>
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" id="q-site-alliances" name="SiteSourceAlliances" type="checkbox" value="true" checked="@f.SiteSourceAlliances" />
+                <label class="form-check-label" for="q-site-alliances">@L["Admin.Usage.Set.SiteAlliances"]</label>
+            </div>
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" id="q-site-kvk" name="SiteSourceKvkScores" type="checkbox" value="true" checked="@f.SiteSourceKvkScores" />
+                <label class="form-check-label" for="q-site-kvk">@L["Admin.Usage.Set.SiteKvk"]</label>
+            </div>
+        </fieldset>
+        <div class="crawler-grid">
+            @Number(nameof(QuotaForm.SiteSourcePerMinute), "Admin.Usage.Set.SitePerMinute")
+            @Number(nameof(QuotaForm.SiteSourceMaxAgeMinutes), "Admin.Usage.Set.SiteMaxAge")
+            @Number(nameof(QuotaForm.SiteSourceTimeoutSeconds), "Admin.Usage.Set.SiteTimeout")
+            @Number(nameof(QuotaForm.SiteSourceMaxWaitSeconds), "Admin.Usage.Set.SiteMaxWait")
+        </div>
+        <div class="form-check">
+            <input class="form-check-input" id="q-site-robots" name="SiteSourceRespectRobots" type="checkbox" value="true" checked="@f.SiteSourceRespectRobots" />
+            <label class="form-check-label" for="q-site-robots">@L["Admin.Usage.Set.SiteRobots"]</label>
+        </div>
+        <p class="meta">@L["Admin.Usage.Set.SourcesHelp"]</p>
+
+            </div>
+        </details>
         <details class="admin-fold" open="@(Model.Errors.Count > 0)">
             <partial name="_AdminFold" model='(L["Admin.Usage.Group.Budget"].Value, (string?)null)' />
             <div class="admin-fold-body">
