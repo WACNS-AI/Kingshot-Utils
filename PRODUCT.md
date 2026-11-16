@@ -57,7 +57,8 @@ Success means officers stop stitching together screenshots and spreadsheets, and
 
 ## Evidence on Hand
 
-- There's no logo, testimonials or usage numbers yet. Don't invent any.
+- The logo is the stitched shield (DESIGN.md, Logo), chosen by the owner on 2026-11-16.
+- There are no testimonials or usage numbers yet. Don't invent any.
 - Real game data is available live from the API.
 
 ## Product Principles

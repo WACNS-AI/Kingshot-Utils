@@ -2876,10 +2876,44 @@ th[aria-sort="descending"] .sort-up {
 }
 
 /* ------------------------------------------------------------ brand line -- */
+/* The stitched shield on the start side, spanning the name and the kingdom line (DESIGN.md, Logo). */
 .brand {
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
+  display: inline-grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 10px;
+  align-items: center;
+  align-content: center;
+}
+
+.brand-mark {
+  grid-row: 1 / span 2;
+  inline-size: 32px;
+  block-size: 32px;
+  flex: none;
+}
+
+.brand > .brand-name,
+.brand > .brand-sub {
+  grid-column: 2;
+  justify-self: start;
+}
+
+/* Phones: the clock, language and account buttons leave no room for the name, which would cut to "Kin…". The shield
+   stands alone; the name stays in the link for screen readers. */
+@media (max-width: 480px) {
+  .brand {
+    column-gap: 0;
+  }
+
+  .brand > .brand-name,
+  .brand > .brand-sub {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 .brand-sub {

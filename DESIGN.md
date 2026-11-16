@@ -150,6 +150,23 @@ The world refuses two category defaults: the grey-white card grid with a single 
 - Readex Pro for Latin and Arabic in one family, tabular numerals throughout.
 - Fills drawn against a hard limit, revealed by a short stitch-in that respects reading direction.
 
+## Logo
+
+**The stitched shield.** A woad shield crossed by a weld band (the chronicle band from the header), with one dashed stitch running round inside it. It reads as a guild crest without a crown: crowns are what every other Kingshot tool uses, and the crown is the game's own symbol. Chosen by the owner on 2026-11-16 from three directions (shield, banner, monogram).
+
+- **Files** (`wwwroot/img/brand/`): `mark.svg` for light grounds; `mark-on-dark.svg` (a 2.5-unit linen edge) on shell indigo and any dark ground; `favicon.svg` (shield and band only, with a linen edge in dark browser themes). Rendered from those: `/favicon.ico` (16, 32, 48), `apple-touch-icon.png` (180), `icon-192.png`, `icon-512.png` (the mark at 62% on shell indigo, inside the maskable safe zone), `og-default.png` (1200 x 630 link preview: mark, name, one line, the unofficial notice).
+- **Lockup:** the mark on the start side of the name, spanning the name and the kingdom line, 10px apart; 32px in the header. Under 480px the header has no room for the name, so the shield stands alone and the name stays in the link for screen readers. The name stays set in Readex Pro as text, never baked into the mark, so it follows the owner's site name and both scripts.
+- **Sizes:** the stitch shows from 32px up and drops out below 24px; under 24px use `favicon.svg`.
+- **Clear space:** at least a quarter of the mark's width on every side.
+
+### Named Rules
+
+**The Our Own Mark Rule.** No crown, no game artwork, no publisher lettering, and no neon gamer glow. The mark is flat wool colours on linen or indigo.
+
+**The Two Grounds Rule.** On light grounds use `mark.svg`; on dark grounds use `mark-on-dark.svg`. Never recolour the mark, set it on a photo, or stretch it.
+
+**The Unofficial Card Rule.** Anything that shares the mark outside the site (link previews, posts) carries "Unofficial fan tool · not affiliated with Century Games".
+
 ## Colors
 
 A cool linen-and-indigo ground carrying a saturated dyed-wool palette that only appears when it means something.

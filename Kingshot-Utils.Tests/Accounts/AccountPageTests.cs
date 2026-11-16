@@ -65,7 +65,7 @@ public class AccountPageTests
         {
             var s = await UserSession.SignedInAsync(f, Id("Google", key, avatar: bad));
             var html = await (await s.GetAsync("/account")).Content.ReadAsStringAsync();
-            Assert.DoesNotContain("<img", html);
+            Assert.DoesNotContain("<img class=\"avatar", html); // the header logo is an <img>; no avatar picture is
             Assert.Contains("data-avatar-initials", html);
         }
     }
