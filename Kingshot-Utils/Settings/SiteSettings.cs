@@ -77,6 +77,18 @@ public sealed record SiteSettings
     /// <summary>Base back-off after a failed or pending fetch; doubles per attempt, capped at the interval.</summary>
     public int CrawlerRetryMinutes { get; init; } = 15;
 
+    /// <summary>
+    /// Seconds the crawler lets MightPulse hold a player or alliance call while it updates an old copy (<c>wait</c>, 0–60),
+    /// so the crawler stores the update instead of the old copy for the same one request. 0 turns it off.
+    /// </summary>
+    public int CrawlerWaitSeconds { get; init; } = 30;
+
+    /// <summary>
+    /// When MightPulse still answered with an old copy (the update outlasted the wait), fetch it again once after its
+    /// <c>retry_after</c>, inside MightPulse's 10-minute free window, to store the update at no cost.
+    /// </summary>
+    public bool CrawlerFollowUp { get; init; } = true;
+
     // ---------------------------------------------------------------- search --
 
     public int SearchMinChars { get; init; } = 2;
@@ -156,8 +168,9 @@ public sealed record SiteSettings
     public int BackgroundMaxCallsPerDay { get; init; } = 2000;
 
     /// <summary>
-    /// Background player fetches accept a MightPulse-side copy up to this many minutes old (it costs nothing when MightPulse
-    /// already has one). The Refresh button always asks for <see cref="RefreshButtonMaxAgeSeconds"/>.
+    /// Background player and alliance fetches accept a MightPulse-side copy up to this many minutes old (an older one makes
+    /// MightPulse queue an update). Every call counts the same either way. The Refresh button always asks for
+    /// <see cref="RefreshButtonMaxAgeSeconds"/>.
     /// </summary>
     public int BackgroundMaxAgeMinutes { get; init; } = 30;
 

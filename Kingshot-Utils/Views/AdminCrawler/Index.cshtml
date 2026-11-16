@@ -1,6 +1,7 @@
 @using System.Globalization
 @using Kingshot_Utils.Controllers
 @using Kingshot_Utils.Crawler
+@using Kingshot_Utils.MightPulse
 @using Kingshot_Utils.Settings
 @model AdminCrawlerPageModel
 @{
@@ -255,7 +256,7 @@
                 </div>
             </details>
 
-            <details class="admin-fold" open="@AnyBad("Alliances", "PageSize")">
+            <details class="admin-fold" open="@AnyBad("Alliances", "PageSize", "Wait")">
                 <summary>
                     <span class="admin-fold-text">
                         <span class="admin-fold-title">@L["Admin.Crawler.Fold.Fetch"]</span>
@@ -273,6 +274,15 @@
                             <label class="form-label" for="c-pagesize">@L["Admin.Crawler.Set.PageSize"]</label>
                             <input class="form-control@(Bad("PageSize") ? " is-invalid" : "")" id="c-pagesize" name="kingdomPageSize" type="number" inputmode="numeric" min="1" max="100" required value="@f.KingdomPageSize" />
                         </div>
+                        <div>
+                            <label class="form-label" for="c-wait">@L["Admin.Crawler.Set.Wait"]</label>
+                            <input class="form-control@(Bad("Wait") ? " is-invalid" : "")" id="c-wait" name="waitSeconds" type="number" inputmode="numeric" min="0" max="@MightPulseHttpClient.MaxWaitSeconds" required value="@f.WaitSeconds" aria-describedby="c-wait-help" />
+                        </div>
+                    </div>
+                    <p class="meta" id="c-wait-help">@L["Admin.Crawler.Set.WaitHelp"]</p>
+                    <div class="form-check">
+                        <input class="form-check-input" id="c-followup" name="followUp" type="checkbox" value="true" checked="@f.FollowUp" />
+                        <label class="form-check-label" for="c-followup">@L["Admin.Crawler.Set.FollowUp"]</label>
                     </div>
                     <div class="form-check">
                         <input class="form-check-input" id="c-top" name="topPlayers" type="checkbox" value="true" checked="@f.TopPlayers" />

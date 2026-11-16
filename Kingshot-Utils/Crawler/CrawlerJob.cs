@@ -43,6 +43,14 @@ public sealed class CrawlerJob(
     public const string AllianceBoard = "alliance_power";
     public const string PlayerBoard = "personal_power";
 
+    /// <summary>The outcome of a fetch whose free follow-up is scheduled; a row already on it is not followed up again.</summary>
+    public const string QueuedOutcome = "queued";
+
+    /// <summary>MightPulse's free follow-up must come within 10 minutes; the crawler aims inside that with some room.</summary>
+    public static readonly TimeSpan MaxFollowUpDelay = TimeSpan.FromMinutes(9);
+
+    public static readonly TimeSpan MinFollowUpDelay = TimeSpan.FromSeconds(15);
+
     private const string StateAllPage = "all.next_page";
     private const string StateAllListed = "all.listed_utc";
 
@@ -312,6 +320,7 @@ public sealed class CrawlerJob(
         public string ResourceKey { get; set; } = "";
         public string Kind { get; set; } = "";
         public int Attempts { get; set; }
+        public string? LastOutcome { get; set; }
     }
 
     /// <summary>
@@ -324,7 +333,7 @@ public sealed class CrawlerJob(
         while (t.CanCall)
         {
             var due = await db.QueryAsync<QueueRow>(
-                    "SELECT resource_key AS ResourceKey, kind AS Kind, attempts AS Attempts FROM crawl_queue WHERE due_utc <= @now ORDER BY due_utc, resource_key LIMIT @take",
+                    "SELECT resource_key AS ResourceKey, kind AS Kind, attempts AS Attempts, last_outcome AS LastOutcome FROM crawl_queue WHERE due_utc <= @now ORDER BY due_utc, resource_key LIMIT @take",
                     new { now = t.Now.UtcDateTime, take = Math.Min(2000, (t.Budget - t.Spent) * PlayerBatchSize) },
                     ct: ct
                 )
@@ -391,7 +400,7 @@ public sealed class CrawlerJob(
 
         if (result.Status == MightPulseStatus.Ok)
             await DiscoverAsync(t, resource, result.Value, ct).ConfigureAwait(false);
-        await RescheduleAsync(t, row.ResourceKey, row.Attempts, result.Status, result.ErrorCode, ct).ConfigureAwait(false);
+        await RescheduleAsync(t, row, result.Status, result.ErrorCode, ct, result.UpdateQueued, result.RetryAfter).ConfigureAwait(false);
     }
 
     /// <summary>Full details for up to 50 players in one call, split into one stored copy per player.</summary>
@@ -440,7 +449,7 @@ public sealed class CrawlerJob(
                 found.Contains(id) ? MightPulseStatus.Ok
                 : result.Status == MightPulseStatus.Ok ? MightPulseStatus.Pending
                 : result.Status;
-            await RescheduleAsync(t, row.ResourceKey, row.Attempts, status, result.ErrorCode, ct).ConfigureAwait(false);
+            await RescheduleAsync(t, row, status, result.ErrorCode, ct, result.UpdateQueued, result.RetryAfter).ConfigureAwait(false);
         }
     }
 
@@ -451,6 +460,8 @@ public sealed class CrawlerJob(
             return null;
         using var source = ApiCallSource.Use(ApiCallSource.Crawler);
         var result = await refresher.RefreshAsync(resource, CallPriority.Background, null, ct).ConfigureAwait(false);
+        if (result.FreeCall)
+            t.GiveBack(); // MightPulse's free follow-up: it did not count against the key, so not against the budget either
         if (result.ErrorCode is { } code && NoCallErrors.Contains(code))
         {
             t.GiveBack();
@@ -514,11 +525,29 @@ public sealed class CrawlerJob(
             ct
         );
 
-    private async Task RescheduleAsync(Tick t, string key, int attempts, MightPulseStatus status, string? error, CancellationToken ct)
+    /// <summary>
+    /// When the row is due next. An answer that leaves an update running at MightPulse (an old copy while it updates, or a
+    /// new player still being looked up) is fetched once more after its <c>retry_after</c>: that call is free within 10
+    /// minutes and brings back the update. A row already on its follow-up goes back to the normal schedule.
+    /// </summary>
+    private async Task RescheduleAsync(
+        Tick t,
+        QueueRow row,
+        MightPulseStatus status,
+        string? error,
+        CancellationToken ct,
+        bool updateQueued = false,
+        TimeSpan? retryAfter = null
+    )
     {
+        var (key, attempts) = (row.ResourceKey, row.Attempts);
         var retry = TimeSpan.FromMinutes(Math.Clamp(t.S.CrawlerRetryMinutes, 1, 1440));
+        var followUp = t.S.CrawlerFollowUp && row.LastOutcome != QueuedOutcome;
+        var followUpAt = t.Now + Max(MinFollowUpDelay, Min(MaxFollowUpDelay, retryAfter ?? TimeSpan.FromMinutes(1)));
         (DateTimeOffset due, int tries, string outcome) = status switch
         {
+            MightPulseStatus.Ok when updateQueued && followUp => (followUpAt, 0, QueuedOutcome),
+            MightPulseStatus.Pending when retryAfter is not null && followUp => (followUpAt, attempts + 1, QueuedOutcome),
             MightPulseStatus.Ok => (t.Now + t.Interval, 0, "ok"),
             MightPulseStatus.NotFound => (t.Now + t.Interval, 0, "notfound"),
             MightPulseStatus.Pending => (t.Now + retry, attempts + 1, "pending"),
@@ -544,6 +573,8 @@ public sealed class CrawlerJob(
     }
 
     private static TimeSpan Min(TimeSpan a, TimeSpan b) => a < b ? a : b;
+
+    private static TimeSpan Max(TimeSpan a, TimeSpan b) => a > b ? a : b;
 
     // ------------------------------------------------------------------ storage --
 
