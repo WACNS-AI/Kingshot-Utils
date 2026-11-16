@@ -5,10 +5,11 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Kingshot_Utils.ViewComponents;
 
-public sealed record WatchButtonVm(string Kind, long? GovernorId, long? Uid, int? Kid, string? Tag, long? Aid, int? WatchId, string ReturnUrl);
+/// <param name="QuietLink">Watched alliances link to their quiet-members list (off when every alliance page already does).</param>
+public sealed record WatchButtonVm(string Kind, long? GovernorId, long? Uid, int? Kid, string? Tag, long? Aid, int? WatchId, string ReturnUrl, bool QuietLink = true);
 
 /// <summary>"Add to watchlist" / "Remove from watchlist" on a profile or alliance page, for those who may manage the watchlist.</summary>
-public sealed class WatchButtonViewComponent(WatchlistStore watchlist, IAuthorizationService authorization) : ViewComponent
+public sealed class WatchButtonViewComponent(WatchlistStore watchlist, IAuthorizationService authorization, Localization.SafeSiteSettings settings) : ViewComponent
 {
     public async Task<IViewComponentResult> InvokeAsync(string kind, long? governorId = null, long? uid = null, int? kid = null, string? tag = null, long? aid = null)
     {
@@ -20,6 +21,7 @@ public sealed class WatchButtonViewComponent(WatchlistStore watchlist, IAuthoriz
             && (kind == WatchKind.Player ? e.GovernorId == governorId : e.Kid == kid && string.Equals(e.Tag, tag, StringComparison.Ordinal))
         );
         var returnUrl = HttpContext.Request.Path + HttpContext.Request.QueryString;
-        return View(new WatchButtonVm(kind, governorId, uid, kid, tag, aid, existing?.Id, returnUrl));
+        var anyQuiet = (await settings.GetAsync(HttpContext.RequestAborted)).QuietMembersAnyAlliance;
+        return View(new WatchButtonVm(kind, governorId, uid, kid, tag, aid, existing?.Id, returnUrl, !anyQuiet));
     }
 }

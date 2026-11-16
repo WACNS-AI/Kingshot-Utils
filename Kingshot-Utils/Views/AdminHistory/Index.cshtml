@@ -78,6 +78,10 @@
             <input class="form-check-input" id="h-linked" name="SnapshotLinkedPlayers" type="checkbox" value="true" checked="@f.SnapshotLinkedPlayers" />
             <label class="form-check-label" for="h-linked">@L["Admin.History.Set.Linked"]</label>
         </div>
+        <div class="form-check">
+            <input class="form-check-input" id="h-quiet-any" name="QuietMembersAnyAlliance" type="checkbox" value="true" checked="@f.QuietMembersAnyAlliance" />
+            <label class="form-check-label" for="h-quiet-any">@L["Admin.History.Set.QuietAny"]</label>
+        </div>
         <div class="crawler-grid">
             @Number(nameof(HistorySettingsForm.SnapshotHourUtc), "Admin.History.Set.Hour", "Admin.History.Set.HourHelp")
             @Number(nameof(HistorySettingsForm.DepartedTrackDays), "Admin.History.Set.Departed")

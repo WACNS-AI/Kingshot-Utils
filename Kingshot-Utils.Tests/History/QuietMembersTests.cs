@@ -23,6 +23,8 @@ public class QuietMembersTests(HistorySite env) : IClassFixture<HistorySite>, IA
                 HomeKingdomId = 1241,
                 HomeAllianceTag = "NAM",
                 EventReliabilityMinEvents = 1,
+                QuietMembersDays = new SiteSettings().QuietMembersDays, // other tests here change these; start each from the default
+                QuietMembersAnyAlliance = true,
             }
         );
     }
@@ -84,6 +86,51 @@ public class QuietMembersTests(HistorySite env) : IClassFixture<HistorySite>, IA
         var html = await (await owner.GetAsync("/history/quiet")).Content.ReadAsStringAsync();
 
         Assert.Contains("Still", Group(html, "nodata")); // only 8 days of snapshots, 30 needed
+    }
+
+    /// <summary>NAM with its home role taken away: neither the home alliance nor watched, only crawled.</summary>
+    private async Task NotHomeAsync(bool anyAlliance)
+    {
+        var settings = env.Get<ISiteSettingsService>();
+        await settings.SaveAsync((await settings.GetAsync()) with { HomeAllianceTag = null, QuietMembersAnyAlliance = anyAlliance });
+    }
+
+    [Fact]
+    public async Task Any_alliance_with_history_gets_the_list_and_a_link_from_its_page()
+    {
+        await SeedAsync();
+        await NotHomeAsync(anyAlliance: true);
+        var owner = await AdminSession.SignedInAsync(env.Site);
+
+        var html = await (await owner.GetAsync("/history/quiet?a=1241/NAM")).Content.ReadAsStringAsync();
+        Assert.Contains("Still", Group(html, "quiet"));
+        Assert.Contains("Busy", Group(html, "signals"));
+
+        var page = await (await owner.GetAsync("/alliances/1241/NAM")).Content.ReadAsStringAsync();
+        Assert.Equal(1, Regex.Count(page, "data-quiet-link")); // once, even for a manager who could watch it
+        Assert.Contains("href=\"/history/quiet?a=1241%2FNAM\"", page);
+    }
+
+    [Fact]
+    public async Task Switched_off_only_home_and_watched_alliances_get_the_list()
+    {
+        await SeedAsync();
+        await NotHomeAsync(anyAlliance: false);
+        var owner = await AdminSession.SignedInAsync(env.Site);
+
+        var html = await (await owner.GetAsync("/history/quiet?a=1241/NAM")).Content.ReadAsStringAsync();
+        Assert.Contains("data-quiet-none", html);
+        Assert.DoesNotContain("data-quiet-link", await (await owner.GetAsync("/alliances/1241/NAM")).Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task A_bad_alliance_key_falls_back_to_the_picker()
+    {
+        await SeedAsync();
+        var owner = await AdminSession.SignedInAsync(env.Site);
+
+        var html = await (await owner.GetAsync("/history/quiet?a=not-an-alliance")).Content.ReadAsStringAsync();
+        Assert.Contains("Still", Group(html, "quiet")); // the home alliance, as without ?a=
     }
 
     [Fact]

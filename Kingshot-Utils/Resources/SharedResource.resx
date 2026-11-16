@@ -1712,7 +1712,7 @@
   <data name="Quiet.Title" xml:space="preserve"><value>Quiet members</value></data>
   <data name="Quiet.Lede" xml:space="preserve"><value>Members sorted by what the daily snapshots show over the last {0} days: power, kills and town centre.</value></data>
   <data name="Quiet.SignalsNotLogins" xml:space="preserve"><value>These are signals, not login times. A quiet member may still play every day; use this list to start a conversation, not to judge.</value></data>
-  <data name="Quiet.NoAlliance" xml:space="preserve"><value>Set the home alliance in admin, or add an alliance to the watchlist.</value></data>
+  <data name="Quiet.NoAlliance" xml:space="preserve"><value>Open an alliance and follow its "See who has gone quiet" link, set the home alliance in admin, or add an alliance to the watchlist.</value></data>
   <data name="Quiet.Alliance" xml:space="preserve"><value>Alliance</value></data>
   <data name="Quiet.Show" xml:space="preserve"><value>Show</value></data>
   <data name="Quiet.NoMembers" xml:space="preserve"><value>No members recorded for this alliance yet.</value></data>
@@ -2045,4 +2045,5 @@
   <data name="GiftCodes.Me.Reregister" xml:space="preserve"><value>Auto-redeem is paused for this ID. Registering now needs sign-in, so turn it back on to keep getting codes.</value></data>
   <data name="GiftCodes.Me.Paused.reregister" xml:space="preserve"><value>Paused: register again while signed in</value></data>
   <data name="GiftCodes.Me.Notice.not-yours" xml:space="preserve"><value>You can only see the gift codes of your own linked governor. Here are yours.</value></data>
+  <data name="Admin.History.Set.QuietAny" xml:space="preserve"><value>Quiet members for every alliance (from what the crawler has read), linked from every alliance page</value></data>
 </root>
