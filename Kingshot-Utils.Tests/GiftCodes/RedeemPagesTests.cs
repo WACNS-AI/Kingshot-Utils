@@ -1,5 +1,8 @@
+using System.Globalization;
 using System.Net;
 using Kingshot_Utils.GiftCodes.Redeem;
+using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.MightPulse.Dtos;
 using Kingshot_Utils.Secrets;
 using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.Admin;
@@ -314,6 +317,65 @@ public class RedeemPagesTests
         Assert.Equal(GiftRedeemService.PauseOwner, (await env.Queue.StateAsync()).PauseReason);
         await owner.PostFormAsync("/admin/gift-redeem", "/admin/gift-redeem/resume", new());
         Assert.Null((await env.Queue.StateAsync()).PauseReason);
+    }
+
+    [Fact]
+    public async Task Owner_adds_any_player_by_id_even_outside_the_home_kingdom_and_with_no_alliance()
+    {
+        using var env = new RedeemEnv();
+        // Registration is limited to the home alliance, and this player is in another kingdom with no alliance.
+        await env.Configure(s =>
+            s with
+            {
+                HomeKingdomId = 1241,
+                HomeAllianceTag = "NAM",
+                GiftRedeemWhoMayRegister = GiftRedeemAudience.HomeAlliance,
+            }
+        );
+        env.KnowPlayer("123456789", kid: 999, tag: null, name: "Loner");
+        Assert.Equal(RegisterResult.NotAllowed, (await env.Players.RegisterSelfAsync("123456789")).Result);
+        var owner = await AdminSession.SignedInAsync(env.Site);
+
+        var page = await (await owner.GetAsync("/admin/gift-redeem")).Content.ReadAsStringAsync();
+        Assert.Contains("data-redeem-add-players", page);
+
+        var add = await owner.PostFormAsync(
+            "/admin/gift-redeem",
+            "/admin/gift-redeem/players/add",
+            new() { ["ids"] = "123456789\n123456789, not-an-id" }
+        );
+        Assert.Equal("/admin/gift-redeem?done=players-added&n=1&k=0&x=1", add.Headers.Location!.OriginalString);
+        var added = await env.Players.GetAsync("123456789");
+        Assert.NotNull(added);
+        Assert.Equal(GiftCodePlayers.SourceOwner, added.Source);
+        Assert.Equal(999, added.Kid);
+        Assert.Equal("Loner", added.Nickname);
+        Assert.Null(added.AllianceTag);
+
+        var done = await (await owner.GetAsync(add.Headers.Location!.OriginalString)).Content.ReadAsStringAsync();
+        Assert.Contains("1 new, 0 already registered, 1 skipped", done);
+
+        var again = await owner.PostFormAsync("/admin/gift-redeem", "/admin/gift-redeem/players/add", new() { ["ids"] = "123456789" });
+        Assert.Equal("/admin/gift-redeem?done=players-added&n=0&k=1&x=0", again.Headers.Location!.OriginalString);
+    }
+
+    [Fact]
+    public async Task Owner_adding_players_skips_ids_the_game_does_not_know_and_rejects_empty_or_too_many()
+    {
+        using var env = new RedeemEnv();
+        env.MightPulse.Player.Result = new MightPulseResult<PlayerDto>(MightPulseStatus.NotFound);
+        var owner = await AdminSession.SignedInAsync(env.Site);
+
+        var unknown = await owner.PostFormAsync("/admin/gift-redeem", "/admin/gift-redeem/players/add", new() { ["ids"] = "123456789" });
+        Assert.Equal("/admin/gift-redeem?done=players-added&n=0&k=0&x=1", unknown.Headers.Location!.OriginalString);
+        Assert.Null(await env.Players.GetAsync("123456789"));
+
+        var empty = await owner.PostFormAsync("/admin/gift-redeem", "/admin/gift-redeem/players/add", new() { ["ids"] = " , " });
+        Assert.Equal("/admin/gift-redeem?error=players-missing", empty.Headers.Location!.OriginalString);
+
+        var many = string.Join(',', Enumerable.Range(0, GiftCodePlayers.MaxOwnerIds + 1).Select(i => (100000000 + i).ToString(CultureInfo.InvariantCulture)));
+        var tooMany = await owner.PostFormAsync("/admin/gift-redeem", "/admin/gift-redeem/players/add", new() { ["ids"] = many });
+        Assert.Equal("/admin/gift-redeem?error=players-too-many", tooMany.Headers.Location!.OriginalString);
     }
 
     [Fact]
