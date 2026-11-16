@@ -9,13 +9,14 @@ public class AdminNavigationTests
     {
         var ids = AdminNavigation.Categories.SelectMany(c => c.Sections).Select(s => s.Id).ToList();
         Assert.Equal(ids.Count, ids.Distinct().Count());
-        Assert.Equal(23, ids.Count);
+        Assert.Equal(24, ids.Count);
     }
 
     [Theory]
     [InlineData("crawler", "data")]
     [InlineData("settings", "site")]
     [InlineData("plans", "people")]
+    [InlineData("claims", "people")]
     [InlineData("bearhunt", "tools")]
     [InlineData("logs", "safety")]
     public void A_page_opens_its_own_area(string section, string category) =>

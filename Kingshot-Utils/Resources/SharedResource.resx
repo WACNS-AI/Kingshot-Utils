@@ -1960,11 +1960,81 @@
   <data name="Account.Done.playercleared" xml:space="preserve"><value>Your player is unlinked.</value></data>
   <data name="Account.Error.playerid" xml:space="preserve"><value>That is not a governor ID. Enter the 5 to 12 digit number from your Governor Profile.</value></data>
   <data name="Account.Error.playernotfound" xml:space="preserve"><value>No governor with that ID was found. Check the number and try again.</value></data>
-  <data name="Account.Error.playerheld" xml:space="preserve"><value>Another account has already linked that ID. If it is yours, contact the site owner.</value></data>
+  <data name="Account.Error.playerheld" xml:space="preserve"><value>Another account has already linked that ID.</value></data>
   <data name="Home.You.Title" xml:space="preserve"><value>Your player</value></data>
   <data name="Home.You.Id" xml:space="preserve"><value>ID</value></data>
   <data name="Home.You.GiftCodes" xml:space="preserve"><value>Gift codes to redeem</value></data>
   <data name="Home.You.Open" xml:space="preserve"><value>Open your profile</value></data>
   <data name="Home.You.Link" xml:space="preserve"><value>Link your governor ID to see your own power and gift codes here.</value></data>
   <data name="Admin.History.Set.Linked" xml:space="preserve"><value>Snapshot every linked player daily (their 7-day change on Home)</value></data>
+  <data name="Account.Error.claimsoff" xml:space="preserve"><value>Claims are closed right now. Contact the site owner.</value></data>
+  <data name="Account.Error.claimfree" xml:space="preserve"><value>Nobody holds that ID any more. Link it directly.</value></data>
+  <data name="Account.Done.claimed" xml:space="preserve"><value>Your claim is filed. Send the code below in an in-game mail to finish it.</value></data>
+  <data name="Account.Done.withdrawn" xml:space="preserve"><value>Your claim is withdrawn.</value></data>
+  <data name="Account.Player.ClaimIt" xml:space="preserve"><value>It's my governor: claim it</value></data>
+  <data name="Account.Player.Contact" xml:space="preserve"><value>Or message this governor in-game for help:</value></data>
+  <data name="Account.Player.ClaimsClosed" xml:space="preserve"><value>If it is yours, contact the site owner.</value></data>
+  <data name="Account.Player.MovedAway" xml:space="preserve"><value>Governor {0} was moved to another account after a claim with proof was approved. If that is wrong, contact the site owner.</value></data>
+  <data name="Account.Claims.Title" xml:space="preserve"><value>Your claims</value></data>
+  <data name="Account.Claims.Status.open" xml:space="preserve"><value>Waiting for review</value></data>
+  <data name="Account.Claims.Status.approved" xml:space="preserve"><value>Approved</value></data>
+  <data name="Account.Claims.Status.rejected" xml:space="preserve"><value>Rejected</value></data>
+  <data name="Account.Claims.Status.withdrawn" xml:space="preserve"><value>Withdrawn</value></data>
+  <data name="Account.Claims.SendCode" xml:space="preserve"><value>From that governor's account in the game, send this code in a mail to governor {0}:</value></data>
+  <data name="Account.Claims.Waiting" xml:space="preserve"><value>The account that holds the ID keeps it until the site owner checks your screenshot and the code.</value></data>
+  <data name="Account.Claims.Withdraw" xml:space="preserve"><value>Withdraw claim</value></data>
+  <data name="Claim.Title" xml:space="preserve"><value>Claim a governor ID</value></data>
+  <data name="Claim.Lede" xml:space="preserve"><value>Another account has linked governor {0}. If it is yours, prove it and the site owner will move it to you.</value></data>
+  <data name="Claim.Steps" xml:space="preserve"><value>How it works</value></data>
+  <data name="Claim.Step.Screenshot" xml:space="preserve"><value>In the game, open your own Governor Profile and take a screenshot. It must show the ID, the rename pencil, and the Skins, Squad and Settings buttons, which only your own profile has.</value></data>
+  <data name="Claim.Step.Upload" xml:space="preserve"><value>Upload the screenshot below.</value></data>
+  <data name="Claim.Step.Code" xml:space="preserve"><value>You get a short code. Send it in an in-game mail from that governor to governor</value></data>
+  <data name="Claim.Step.Review" xml:space="preserve"><value>The site owner checks the screenshot and the mail, then approves or rejects the claim.</value></data>
+  <data name="Claim.Keeps" xml:space="preserve"><value>Until then, the account that holds the ID keeps it.</value></data>
+  <data name="Claim.Screenshot" xml:space="preserve"><value>Screenshot of your Governor Profile</value></data>
+  <data name="Claim.ScreenshotHelp" xml:space="preserve"><value>PNG, JPEG or WebP, up to {0} KB. Only the site owner sees it, and it is deleted after the claim is decided.</value></data>
+  <data name="Claim.Note" xml:space="preserve"><value>Anything the owner should know (optional)</value></data>
+  <data name="Claim.Submit" xml:space="preserve"><value>File claim</value></data>
+  <data name="Claim.Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Claim.Error.file" xml:space="preserve"><value>Choose a screenshot to upload.</value></data>
+  <data name="Claim.Error.type" xml:space="preserve"><value>That file is not a PNG, JPEG or WebP image.</value></data>
+  <data name="Claim.Error.size" xml:space="preserve"><value>That screenshot is too large. The limit is {0} KB.</value></data>
+  <data name="Claim.Error.limit" xml:space="preserve"><value>You already have the most open claims allowed. Wait for them to be decided, or withdraw one.</value></data>
+  <data name="Claim.Error.duplicate" xml:space="preserve"><value>You already have an open claim for this ID.</value></data>
+  <data name="Admin.Tab.Claims" xml:space="preserve"><value>Claims</value></data>
+  <data name="Admin.Claims.Title" xml:space="preserve"><value>Claims</value></data>
+  <data name="Admin.Claims.Open" xml:space="preserve"><value>Open claims</value></data>
+  <data name="Admin.Claims.Help" xml:space="preserve"><value>Someone says a governor ID another account linked is theirs. Approve only when the screenshot is their own profile and the code arrived in-game from that governor. Approving moves the ID; the old holder is told on their account page.</value></data>
+  <data name="Admin.Claims.OpenEmpty" xml:space="preserve"><value>No open claims.</value></data>
+  <data name="Admin.Claims.GovernorId" xml:space="preserve"><value>Governor ID</value></data>
+  <data name="Admin.Claims.Code" xml:space="preserve"><value>Code to match</value></data>
+  <data name="Admin.Claims.Claimant" xml:space="preserve"><value>Claimant</value></data>
+  <data name="Admin.Claims.Holder" xml:space="preserve"><value>Holds it now</value></data>
+  <data name="Admin.Claims.Filed" xml:space="preserve"><value>Filed</value></data>
+  <data name="Admin.Claims.Note" xml:space="preserve"><value>Note</value></data>
+  <data name="Admin.Claims.ScreenshotAlt" xml:space="preserve"><value>Screenshot sent as proof for governor {0}</value></data>
+  <data name="Admin.Claims.Check" xml:space="preserve"><value>Before approving, check:</value></data>
+  <data name="Admin.Claims.Check.Id" xml:space="preserve"><value>The screenshot shows ID {0}.</value></data>
+  <data name="Admin.Claims.Check.Own" xml:space="preserve"><value>It is their own profile: the rename pencil next to the name, and the Skins, Squad and Settings buttons at the bottom.</value></data>
+  <data name="Admin.Claims.Check.Code" xml:space="preserve"><value>An in-game mail with the code {0} came from governor {1}.</value></data>
+  <data name="Admin.Claims.Approve" xml:space="preserve"><value>Approve and move the ID</value></data>
+  <data name="Admin.Claims.Reject" xml:space="preserve"><value>Reject</value></data>
+  <data name="Admin.Claims.RejectNote" xml:space="preserve"><value>Reason (shown to the claimant)</value></data>
+  <data name="Admin.Claims.Decided" xml:space="preserve"><value>Recently decided</value></data>
+  <data name="Admin.Claims.DecidedEmpty" xml:space="preserve"><value>Nothing decided yet.</value></data>
+  <data name="Admin.Claims.Outcome" xml:space="preserve"><value>Outcome</value></data>
+  <data name="Admin.Claims.DecidedAt" xml:space="preserve"><value>Decided</value></data>
+  <data name="Admin.Claims.Done.approved" xml:space="preserve"><value>Claim approved. The ID now belongs to the claimant.</value></data>
+  <data name="Admin.Claims.Done.rejected" xml:space="preserve"><value>Claim rejected.</value></data>
+  <data name="Admin.Claims.Done.saved" xml:space="preserve"><value>Saved.</value></data>
+  <data name="Admin.Claims.Error.missing" xml:space="preserve"><value>That claim is no longer open.</value></data>
+  <data name="Admin.Claims.Settings" xml:space="preserve"><value>Claim settings</value></data>
+  <data name="Admin.Claims.Set.Enabled" xml:space="preserve"><value>Players can claim an ID another account linked</value></data>
+  <data name="Admin.Claims.Set.Contact" xml:space="preserve"><value>Your governor ID</value></data>
+  <data name="Admin.Claims.Set.ContactHelp" xml:space="preserve"><value>Claimants mail their code to this governor, and anyone can message it about a claim. Without it, claims are closed.</value></data>
+  <data name="Admin.Claims.Set.MaxKb" xml:space="preserve"><value>Largest screenshot (KB)</value></data>
+  <data name="Admin.Claims.Set.MaxOpen" xml:space="preserve"><value>Open claims per account</value></data>
+  <data name="Admin.Claims.Set.KeepDays" xml:space="preserve"><value>Delete screenshots after the decision (days)</value></data>
+  <data name="Admin.Claims.Set.KeepDaysHelp" xml:space="preserve"><value>0 deletes a screenshot as soon as the claim is decided.</value></data>
+  <data name="Admin.Claims.Set.NoticeDays" xml:space="preserve"><value>Tell the old holder for (days)</value></data>
 </root>

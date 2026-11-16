@@ -152,6 +152,7 @@ builder.Services.AddScoped<Kingshot_Utils.Access.IAccessService, Kingshot_Utils.
 builder.Services.AddScoped<Kingshot_Utils.MightPulse.Storage.RefreshService>();
 builder.Services.AddScoped<Kingshot_Utils.Accounts.UserHomeStore>();
 builder.Services.AddSingleton<Kingshot_Utils.Accounts.GovernorLinkStore>();
+builder.Services.AddSingleton<Kingshot_Utils.Accounts.GovernorClaimStore>();
 builder.Services.AddScoped<Kingshot_Utils.Accounts.HomeKingdomResolver>();
 builder.Services.AddScoped<Kingshot_Utils.Access.BrowseOtherGate>();
 builder.Services.AddSingleton<LoginThrottle>();

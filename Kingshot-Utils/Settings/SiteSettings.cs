@@ -312,6 +312,29 @@ public sealed record SiteSettings
     /// </summary>
     public int QuietMembersDays { get; init; } = 7;
 
+    // ---------------------------------------------------------------- claims (Admin → Claims) --
+
+    /// <summary>A player can claim a governor ID another account has linked, with a screenshot and an in-game code.</summary>
+    public bool ClaimsEnabled { get; init; } = true;
+
+    /// <summary>
+    /// The owner's governor ID. Claimants send their claim code to it in an in-game mail, and anyone can message it for
+    /// help with a claim. Null: claims cannot be filed (there is nowhere to send the code).
+    /// </summary>
+    public string? ClaimContactGovernorId { get; init; } = null;
+
+    /// <summary>A claim screenshot may be at most this many kilobytes.</summary>
+    public int ClaimScreenshotMaxKb { get; init; } = 4096;
+
+    /// <summary>One account may have at most this many open claims.</summary>
+    public int ClaimMaxOpenPerAccount { get; init; } = 2;
+
+    /// <summary>A claim's screenshot is deleted this many days after the claim is decided (0: as soon as it is decided).</summary>
+    public int ClaimScreenshotKeepDays { get; init; } = 30;
+
+    /// <summary>An account that lost its player to an approved claim is told so on its account page for this many days.</summary>
+    public int ClaimNoticeDays { get; init; } = 30;
+
     // ---------------------------------------------------------------- Bear Hunt (Admin → Bear Hunt) --
 
     /// <summary>The Bear Hunt views look at this many of the latest hunts.</summary>

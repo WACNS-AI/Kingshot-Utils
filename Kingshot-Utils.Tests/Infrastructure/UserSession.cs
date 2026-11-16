@@ -52,6 +52,29 @@ public sealed class UserSession
         return await PostAsync(postUrl, body);
     }
 
+    /// <summary>Like <see cref="PostFormAsync"/>, as multipart/form-data with one file (an upload form).</summary>
+    public async Task<HttpResponseMessage> PostFileAsync(
+        string formUrl,
+        string postUrl,
+        Dictionary<string, string> fields,
+        string fileField,
+        byte[]? file,
+        string fileName = "shot.png"
+    )
+    {
+        var html = await (await GetAsync(formUrl)).Content.ReadAsStringAsync();
+        var token = TokenPattern.Match(html).Groups[1].Value;
+        Assert.NotEmpty(token);
+
+        var body = new MultipartFormDataContent();
+        foreach (var (k, v) in fields.Append(new("__RequestVerificationToken", token)))
+            body.Add(new StringContent(v), k);
+        if (file is not null)
+            body.Add(new ByteArrayContent(file), fileField, fileName);
+        using var req = new HttpRequestMessage(HttpMethod.Post, postUrl) { Content = body };
+        return await SendAsync(req);
+    }
+
     /// <summary>Plants the external cookie for <paramref name="id"/>; follow with <c>GET /signin/callback</c>.</summary>
     public async Task ExternalAsync(ExternalIdentity id, string? returnUrl = null, long? link = null)
     {
