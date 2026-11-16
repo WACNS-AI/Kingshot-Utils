@@ -11,7 +11,7 @@
         <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
         <button type="submit" class="btn btn-outline-primary btn-sm">@L["Watch.Remove"]</button>
     </form>
-    @if (Model.Kind == Kingshot_Utils.History.WatchKind.Alliance && Model.Kid is { } qk && Model.Tag is { } qt)
+    @if (Model.QuietLink && Model.Kind == Kingshot_Utils.History.WatchKind.Alliance && Model.Kid is { } qk && Model.Tag is { } qt)
     {
         <p class="meta watch-quiet"><a href="/history/quiet?a=@Uri.EscapeDataString(qk.ToString(CultureInfo.InvariantCulture) + "/" + qt)" data-quiet-link>@L["Watch.QuietLink"]</a></p>
     }

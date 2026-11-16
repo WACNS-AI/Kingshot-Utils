@@ -186,7 +186,9 @@ public sealed class HistoryService(
     }
 
     /// <summary>
-    /// The quiet-members review list for the home alliance or a watched one (<paramref name="selected"/> is "kid/TAG").
+    /// The quiet-members review list (<paramref name="selected"/> is "kid/TAG"). The picker offers the home alliance and
+    /// watched ones; with <see cref="SiteSettings.QuietMembersAnyAlliance"/> any other alliance can be asked for too (its
+    /// history comes from whatever the crawler and visitors have read).
     /// </summary>
     public async Task<QuietMembersVm> QuietMembersAsync(string? selected, CancellationToken ct)
     {
@@ -210,6 +212,12 @@ public sealed class HistoryService(
                 options.Add(o);
                 aids[o] = e.Aid;
             }
+        }
+
+        if (s.QuietMembersAnyAlliance && Parse(selected) is { } asked && !aids.ContainsKey(asked))
+        {
+            options.Insert(0, asked);
+            aids[asked] = null;
         }
 
         var pick = options.FirstOrDefault(o => Key(o) == selected) ?? options.FirstOrDefault();
@@ -264,6 +272,14 @@ public sealed class HistoryService(
     }
 
     public static string Key(QuietAllianceOption o) => o.Kid.ToString(CultureInfo.InvariantCulture) + "/" + o.Tag;
+
+    /// <summary>"kid/TAG" back into an alliance, or null when either part is not valid.</summary>
+    public static QuietAllianceOption? Parse(string? key) =>
+        key?.Split('/', 2) is [var k, var t]
+        && Features.Input.IdParsing.TryParseKingdomId(k, out var kid)
+        && Features.Input.IdParsing.TryParseAllianceTag(t, out var tag)
+            ? new QuietAllianceOption(kid, tag)
+            : null;
 
     private async Task<IReadOnlyList<long>> CurrentMembersAsync(
         long aid,

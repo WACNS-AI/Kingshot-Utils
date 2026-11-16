@@ -1712,7 +1712,7 @@
   <data name="Quiet.Title" xml:space="preserve"><value>الأعضاء الهادئون</value></data>
   <data name="Quiet.Lede" xml:space="preserve"><value>الأعضاء مرتَّبون حسب ما تُظهره اللقطات اليومية خلال آخر {0} أيام: القوة والقتلى ومركز المدينة.</value></data>
   <data name="Quiet.SignalsNotLogins" xml:space="preserve"><value>هذه إشارات، وليست أوقات دخول. قد يلعب العضو الهادئ كل يوم؛ استخدم هذه القائمة لبدء حديث، لا للحكم.</value></data>
-  <data name="Quiet.NoAlliance" xml:space="preserve"><value>حدِّد التحالف الرئيسي في الإدارة، أو أضف تحالفًا إلى قائمة المتابعة.</value></data>
+  <data name="Quiet.NoAlliance" xml:space="preserve"><value>افتح تحالفًا واتبع رابط "اعرض من توقّف عن النشاط"، أو حدّد التحالف الرئيسي في الإدارة، أو أضف تحالفًا إلى قائمة المتابعة.</value></data>
   <data name="Quiet.Alliance" xml:space="preserve"><value>التحالف</value></data>
   <data name="Quiet.Show" xml:space="preserve"><value>اعرض</value></data>
   <data name="Quiet.NoMembers" xml:space="preserve"><value>لا أعضاء مسجَّلون لهذا التحالف بعد.</value></data>
@@ -2045,4 +2045,5 @@
   <data name="GiftCodes.Me.Reregister" xml:space="preserve"><value>الاستبدال التلقائي متوقف لهذا المعرّف. أصبح التسجيل يتطلب تسجيل الدخول، فأعد تشغيله لتستمر في تلقي الرموز.</value></data>
   <data name="GiftCodes.Me.Paused.reregister" xml:space="preserve"><value>متوقف: سجّل مجددًا بعد تسجيل الدخول</value></data>
   <data name="GiftCodes.Me.Notice.not-yours" xml:space="preserve"><value>لا يمكنك رؤية رموز الهدايا إلا لحاكمك المرتبط. هذه رموزك.</value></data>
+  <data name="Admin.History.Set.QuietAny" xml:space="preserve"><value>الأعضاء الخاملون لكل تحالف (مما قرأه الزاحف)، مع رابط من كل صفحة تحالف</value></data>
 </root>

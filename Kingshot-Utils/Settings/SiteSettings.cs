@@ -312,6 +312,12 @@ public sealed record SiteSettings
     /// </summary>
     public int QuietMembersDays { get; init; } = 7;
 
+    /// <summary>
+    /// The quiet-members list works for any alliance the site has history for (the crawler records every alliance it
+    /// reads), and every alliance page links to it. Off: only the home alliance and watched alliances.
+    /// </summary>
+    public bool QuietMembersAnyAlliance { get; init; } = true;
+
     // ---------------------------------------------------------------- claims (Admin → Claims) --
 
     /// <summary>A player can claim a governor ID another account has linked, with a screenshot and an in-game code.</summary>

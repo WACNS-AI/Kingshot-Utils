@@ -11,6 +11,7 @@ public sealed class HistorySettingsForm
 {
     public bool SnapshotJobEnabled { get; set; }
     public bool SnapshotLinkedPlayers { get; set; }
+    public bool QuietMembersAnyAlliance { get; set; }
     public int? SnapshotHourUtc { get; set; }
     public int? SnapshotRetentionDays { get; set; }
     public int? DepartedTrackDays { get; set; }
@@ -23,6 +24,7 @@ public sealed class HistorySettingsForm
         {
             SnapshotJobEnabled = s.SnapshotJobEnabled,
             SnapshotLinkedPlayers = s.SnapshotLinkedPlayers,
+            QuietMembersAnyAlliance = s.QuietMembersAnyAlliance,
             SnapshotHourUtc = s.SnapshotHourUtc,
             SnapshotRetentionDays = s.SnapshotRetentionDays,
             DepartedTrackDays = s.DepartedTrackDays,
@@ -79,6 +81,7 @@ public sealed class AdminHistoryController(HistoryStore history, ISiteSettingsSe
             {
                 SnapshotJobEnabled = form.SnapshotJobEnabled,
                 SnapshotLinkedPlayers = form.SnapshotLinkedPlayers,
+                QuietMembersAnyAlliance = form.QuietMembersAnyAlliance,
                 SnapshotHourUtc = form.SnapshotHourUtc!.Value,
                 SnapshotRetentionDays = form.SnapshotRetentionDays!.Value,
                 DepartedTrackDays = form.DepartedTrackDays!.Value,

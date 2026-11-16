@@ -2,6 +2,8 @@
 @using Kingshot_Utils.Features.Alliances
 @using Kingshot_Utils.MightPulse
 @model AllianceDetailsPageVm
+@inject Kingshot_Utils.Localization.SafeSiteSettings SiteSettings
+@inject Kingshot_Utils.Access.IAccessService Access
 @{
     var data = Model.Page;
     var a = data.Model;
@@ -75,6 +77,11 @@
     </div>
 </header>
 @await Component.InvokeAsync("WatchButton", new { kind = Kingshot_Utils.History.WatchKind.Alliance, kid = a.Kid, tag = a.Tag, aid = a.Aid })
+@if ((await SiteSettings.GetAsync(Context.RequestAborted)).QuietMembersAnyAlliance
+     && await Access.GateAsync(Kingshot_Utils.History.HistoryFeatures.Quiet, Context.RequestAborted) is not Kingshot_Utils.Access.FeatureGate.Hidden)
+{
+    <p class="meta watch-quiet"><a href="/history/quiet?a=@Uri.EscapeDataString(a.Kid.ToString(CultureInfo.InvariantCulture) + "/" + a.Tag)" data-quiet-link>@L["Watch.QuietLink"]</a></p>
+}
 <partial name="_DataStatus" model="data.DataStatus" />
 
 <dl class="stat-strip stat-strip--3" aria-label="@L["Alliances.Stats"]">
