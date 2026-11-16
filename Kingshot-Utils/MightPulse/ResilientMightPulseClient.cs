@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Kingshot_Utils.MightPulse.Dtos;
 using Kingshot_Utils.MightPulse.Keys;
+using Kingshot_Utils.MightPulse.Site;
 using Kingshot_Utils.MightPulse.Storage;
 using Kingshot_Utils.Settings;
 
@@ -34,7 +35,8 @@ public sealed class ResilientMightPulseClient(
     BackgroundRefreshQueue? refreshQueue = null,
     ApiCallLog? callLog = null,
     ResourceViews? views = null,
-    IHttpContextAccessor? http = null
+    IHttpContextAccessor? http = null,
+    IMightPulseSiteSource? siteSource = null
 ) : IMightPulseClient, IMightPulseRefresher
 {
     private const int MaxAttempts = 3;
@@ -298,9 +300,14 @@ public sealed class ResilientMightPulseClient(
                 ? Math.Min(MightPulseHttpClient.MaxWaitSeconds, s.CrawlerWaitSeconds)
                 : null;
 
-        MightPulseResult<T>? result = null;
+        // The free website first (when on); only a miss, a failure or a copy too old for a refresh spends an API call.
+        var result = await FromSiteAsync<T>(resource, key, refresh, s, ct).ConfigureAwait(false);
         int? keyId = null;
-        for (var attempt = 0; attempt < MaxAttempts; attempt++)
+        if (result is null && !s.MightPulseApiEnabled)
+            return new MightPulseResult<T>(MightPulseStatus.Unavailable, ErrorCode: "api_off", ResourceKey: key);
+
+        var fromSite = result is not null;
+        for (var attempt = 0; !fromSite && attempt < MaxAttempts; attempt++)
         {
             var lease = await pool.AcquireAsync(key, priority, s.InteractiveDailyReserve, ct).ConfigureAwait(false);
             if (lease is null)
@@ -353,7 +360,11 @@ public sealed class ResilientMightPulseClient(
         switch (result.Status)
         {
             case MightPulseStatus.Ok when result.Value is not null && resource.Transient:
-                return result with { IsStale = false, DataTime = time.GetUtcNow() - TimeSpan.FromSeconds(Math.Max(0, result.AgeSeconds ?? 0)) };
+                return result with
+                {
+                    IsStale = false,
+                    DataTime = time.GetUtcNow() - TimeSpan.FromSeconds(Math.Max(0, result.AgeSeconds ?? 0)),
+                };
             case MightPulseStatus.Ok when result.Value is not null:
                 var age = Math.Max(0, result.AgeSeconds ?? 0);
                 var now = time.GetUtcNow();
@@ -371,6 +382,58 @@ public sealed class ResilientMightPulseClient(
     }
 
     /// <summary>
+    /// The website's answer as an Ok result (free, no key), or null to use the API: switched off, nothing it can answer, a
+    /// miss or failure, or (for a refresh) a copy older than <see cref="SiteSettings.SiteSourceMaxAgeMinutes"/>. Every
+    /// request it made is in the API call log (no key, error column "site…"), failures included.
+    /// </summary>
+    private async Task<MightPulseResult<T>?> FromSiteAsync<T>(
+        MightPulseResource resource,
+        string key,
+        bool refresh,
+        SiteSettings s,
+        CancellationToken ct
+    )
+    {
+        if (siteSource is null || resource.Transient)
+            return null;
+
+        SiteFetch<T> fetch;
+        try
+        {
+            fetch = await siteSource.TryGetAsync<T>(resource, ct).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
+        {
+            logger?.LogWarning(ex, "MightPulse website read for {Resource} threw", key);
+            fetch = new SiteFetch<T>(SiteOutcome.Network);
+        }
+
+        if (fetch.Outcome == SiteOutcome.Skipped)
+            return null;
+
+        var now = time.GetUtcNow();
+        var age = fetch.DataTime is { } at ? (int)Math.Clamp((now - at).TotalSeconds, 0, int.MaxValue) : 0;
+        var tooOld = fetch.IsOk && refresh && age > Math.Max(0, s.SiteSourceMaxAgeMinutes) * 60;
+        callLog?.Record(
+            new ApiCall(
+                now.UtcDateTime,
+                ApiCallSource.Now,
+                key,
+                fetch.IsOk ? MightPulseStatus.Ok.ToString()
+                    : fetch.Outcome == SiteOutcome.NotIndexed ? MightPulseStatus.NotFound.ToString()
+                    : MightPulseStatus.Unavailable.ToString(),
+                tooOld ? "site_too_old" : fetch.Outcome,
+                null,
+                null,
+                null
+            )
+        );
+        return fetch.IsOk && !tooOld
+            ? new MightPulseResult<T>(MightPulseStatus.Ok, fetch.Value, AgeSeconds: age, ResourceKey: key, FreeCall: true)
+            : null;
+    }
+
+    /// <summary>
     /// A copy as served now: its age counts from when the data was current, not from when it was fetched. It is
     /// flagged <c>IsStale</c> only when it stands in for a live call that cannot be made (cached-only mode, no key
     /// available, every breaker open); a normal read of a stored copy is not stale.
@@ -379,7 +442,7 @@ public sealed class ResilientMightPulseClient(
     {
         var s = await settings.GetAsync(ct).ConfigureAwait(false);
         await pool.EnsureLoadedAsync(ct).ConfigureAwait(false);
-        var fallback = s.CachedOnlyMode || !pool.AnyAvailable(priority, s.InteractiveDailyReserve);
+        var fallback = s.CachedOnlyMode || !s.MightPulseApiEnabled || !pool.AnyAvailable(priority, s.InteractiveDailyReserve);
         var age = r.DataTime is { } dt ? (int)Math.Clamp((time.GetUtcNow() - dt).TotalSeconds, 0, int.MaxValue) : r.AgeSeconds;
         if (!fallback && r.DataTime is { } dataTime)
             await MaybeRefreshOnViewAsync(key, dataTime + TimeSpan.FromSeconds(r.AgeSeconds ?? 0), s, ct).ConfigureAwait(false);

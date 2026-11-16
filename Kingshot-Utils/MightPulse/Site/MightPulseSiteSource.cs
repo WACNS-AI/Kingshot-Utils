@@ -23,7 +23,10 @@ public static class SiteOutcome
     public const string Timeout = "site_timeout";
     public const string Network = "site_network";
 
-    public static string Http(int status) => "http_" + status.ToString(CultureInfo.InvariantCulture);
+    public static string Http(int status) => "site_http_" + status.ToString(CultureInfo.InvariantCulture);
+
+    /// <summary>Every website row in the API call log has an error starting with this (none of the API's codes do).</summary>
+    public const string LogPrefix = "site";
 }
 
 /// <summary>One website read: the mapped answer when <see cref="Outcome"/> is <see cref="SiteOutcome.Ok"/>.</summary>

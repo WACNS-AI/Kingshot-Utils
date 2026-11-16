@@ -1,6 +1,7 @@
 using Kingshot_Utils.Admin;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
+using Kingshot_Utils.MightPulse.Site;
 using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -28,6 +29,16 @@ public sealed class QuotaForm
     public int? HomeScoresIdleMinutes { get; set; }
     public int? KvkGraceMinutes { get; set; }
     public int? HomeDataRefreshMinutes { get; set; }
+    public bool MightPulseApiEnabled { get; set; }
+    public bool SiteSourceEnabled { get; set; }
+    public string? SiteSourceBaseUrl { get; set; }
+    public bool SiteSourcePlayers { get; set; }
+    public bool SiteSourceAlliances { get; set; }
+    public bool SiteSourceKvkScores { get; set; }
+    public int? SiteSourcePerMinute { get; set; }
+    public int? SiteSourceMaxAgeMinutes { get; set; }
+    public int? SiteSourceTimeoutSeconds { get; set; }
+    public bool SiteSourceRespectRobots { get; set; }
 
     public static QuotaForm From(SiteSettings s) =>
         new()
@@ -50,7 +61,38 @@ public sealed class QuotaForm
             HomeScoresIdleMinutes = s.HomeScoresIdleMinutes,
             KvkGraceMinutes = s.KvkGraceMinutes,
             HomeDataRefreshMinutes = s.HomeDataRefreshMinutes,
+            MightPulseApiEnabled = s.MightPulseApiEnabled,
+            SiteSourceEnabled = s.SiteSourceEnabled,
+            SiteSourceBaseUrl = s.SiteSourceBaseUrl,
+            SiteSourcePlayers = Has(s, MightPulseSiteSource.KindPlayer),
+            SiteSourceAlliances = Has(s, MightPulseSiteSource.KindAlliance),
+            SiteSourceKvkScores = Has(s, MightPulseSiteSource.KindKvkScores),
+            SiteSourcePerMinute = s.SiteSourcePerMinute,
+            SiteSourceMaxAgeMinutes = s.SiteSourceMaxAgeMinutes,
+            SiteSourceTimeoutSeconds = s.SiteSourceTimeoutSeconds,
+            SiteSourceRespectRobots = s.SiteSourceRespectRobots,
         };
+
+    private static bool Has(SiteSettings s, string kind) => s.SiteSourceKinds.Contains(kind, StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>The website kinds ticked on the form, in setting form.</summary>
+    public IReadOnlyList<string> SiteSourceKinds() =>
+        [
+            .. new[]
+            {
+                (SiteSourcePlayers, MightPulseSiteSource.KindPlayer),
+                (SiteSourceAlliances, MightPulseSiteSource.KindAlliance),
+                (SiteSourceKvkScores, MightPulseSiteSource.KindKvkScores),
+            }
+                .Where(k => k.Item1)
+                .Select(k => k.Item2),
+        ];
+
+    /// <summary>The website address, trimmed, when it is an absolute http(s) address; otherwise null.</summary>
+    public string? CleanBaseUrl() =>
+        Uri.TryCreate(SiteSourceBaseUrl?.Trim().TrimEnd('/'), UriKind.Absolute, out var u) && (u.Scheme == Uri.UriSchemeHttps || u.Scheme == Uri.UriSchemeHttp)
+            ? u.GetLeftPart(UriPartial.Path).TrimEnd('/')
+            : null;
 
     /// <summary>Field name → (min, max) for every number on the form.</summary>
     public static readonly IReadOnlyDictionary<string, (int Min, int Max)> Ranges = new Dictionary<string, (int, int)>
@@ -70,6 +112,9 @@ public sealed class QuotaForm
         [nameof(HomeScoresIdleMinutes)] = (0, 10080),
         [nameof(KvkGraceMinutes)] = (0, 1440),
         [nameof(HomeDataRefreshMinutes)] = (5, 1440),
+        [nameof(SiteSourcePerMinute)] = (1, 60),
+        [nameof(SiteSourceMaxAgeMinutes)] = (0, 10080),
+        [nameof(SiteSourceTimeoutSeconds)] = (1, 120),
     };
 
     public int? Value(string name) => (int?)typeof(QuotaForm).GetProperty(name)!.GetValue(this);
@@ -80,6 +125,7 @@ public sealed record AdminUsagePageModel(
     ApiUsageSummary Summary,
     UsageDto? Live,
     int BackgroundToday,
+    SiteCallsToday SiteToday,
     QuotaForm Form,
     SiteSettings Settings,
     IReadOnlyList<string> Errors,
@@ -126,6 +172,7 @@ public sealed class AdminUsageController(ApiCallLog calls, IMightPulseClient mig
             await calls.SummaryAsync(from, now.AddSeconds(1), ct),
             usage.Status == MightPulseStatus.Ok ? usage.Value : null,
             await calls.CallsTodayAsync(ApiCallSource.Background, ct),
+            await calls.SiteCallsTodayAsync(ct),
             form,
             s,
             errors,
@@ -142,6 +189,8 @@ public sealed class AdminUsageController(ApiCallLog calls, IMightPulseClient mig
             .Ranges.Where(r => form.Value(r.Key) is not { } v || v < r.Value.Min || v > r.Value.Max)
             .Select(r => r.Key)
             .ToList();
+        if (form.CleanBaseUrl() is null)
+            errors.Add(nameof(QuotaForm.SiteSourceBaseUrl));
         if (errors.Count > 0)
             return View("Index", await PageAsync(null, form, current, errors, null, ct));
 
@@ -166,6 +215,14 @@ public sealed class AdminUsageController(ApiCallLog calls, IMightPulseClient mig
                 HomeScoresIdleMinutes = form.HomeScoresIdleMinutes!.Value,
                 KvkGraceMinutes = form.KvkGraceMinutes!.Value,
                 HomeDataRefreshMinutes = form.HomeDataRefreshMinutes!.Value,
+                MightPulseApiEnabled = form.MightPulseApiEnabled,
+                SiteSourceEnabled = form.SiteSourceEnabled,
+                SiteSourceBaseUrl = form.CleanBaseUrl()!,
+                SiteSourceKinds = form.SiteSourceKinds(),
+                SiteSourcePerMinute = form.SiteSourcePerMinute!.Value,
+                SiteSourceMaxAgeMinutes = form.SiteSourceMaxAgeMinutes!.Value,
+                SiteSourceTimeoutSeconds = form.SiteSourceTimeoutSeconds!.Value,
+                SiteSourceRespectRobots = form.SiteSourceRespectRobots,
             },
             ct
         );

@@ -892,6 +892,7 @@ public class ResilientMightPulseClientTests : IClassFixture<SiteFactory>
             .Build();
         services.AddMightPulse(config);
         services.AddHttpClient(MightPulseClientFactory.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => handler);
+        services.AddSingleton<Kingshot_Utils.MightPulse.Site.IMightPulseSiteSource>(new SkippingSiteSource()); // never the real website
         return services.BuildServiceProvider();
     }
 
@@ -970,6 +971,7 @@ public class ResilientMightPulseClientTests : IClassFixture<SiteFactory>
                 .Build()
         );
         services.AddHttpClient(MightPulseClientFactory.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => handler);
+        services.AddSingleton<Kingshot_Utils.MightPulse.Site.IMightPulseSiteSource>(new SkippingSiteSource()); // never the real website
         using var sp = services.BuildServiceProvider();
 
         await sp.GetRequiredService<IMightPulseClient>().GetUsageAsync();

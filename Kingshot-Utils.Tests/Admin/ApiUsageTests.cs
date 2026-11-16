@@ -111,6 +111,16 @@ public class ApiUsageTests
             ["HomeScoresIdleMinutes"] = "0",
             ["KvkGraceMinutes"] = "30",
             ["HomeDataRefreshMinutes"] = "120",
+            ["MightPulseApiEnabled"] = "true",
+            ["SiteSourceEnabled"] = "true",
+            ["SiteSourceBaseUrl"] = "https://mightpulse.com",
+            ["SiteSourcePlayers"] = "true",
+            ["SiteSourceAlliances"] = "true",
+            ["SiteSourceKvkScores"] = "true",
+            ["SiteSourcePerMinute"] = "30",
+            ["SiteSourceMaxAgeMinutes"] = "60",
+            ["SiteSourceTimeoutSeconds"] = "20",
+            ["SiteSourceRespectRobots"] = "true",
         };
         var bad = await admin.PostFormAsync("/admin/usage", "/admin/usage/settings", new(form) { ["RefreshButtonMaxAgeSeconds"] = "30" });
         Assert.Equal(HttpStatusCode.OK, bad.StatusCode);
@@ -142,5 +152,55 @@ public class ApiUsageTests
                 s.BotsTriggerRefresh
             )
         );
+    }
+
+    [Fact]
+    public async Task Usage_page_switches_each_data_source_and_saves_the_website_settings()
+    {
+        using var f = new SiteFactory();
+        var admin = await AdminSession.SignedInAsync(f);
+        var html = await (await admin.GetAsync("/admin/usage")).Content.ReadAsStringAsync();
+        Assert.Contains("data-data-sources", html);
+        Assert.Contains("name=\"SiteSourceEnabled\"", html);
+        Assert.Contains("name=\"MightPulseApiEnabled\"", html);
+
+        var form = new Dictionary<string, string>
+        {
+            ["ApiCallLogRetentionDays"] = "90",
+            ["InteractiveDailyReserve"] = "500",
+            ["BackgroundMaxCallsPerDay"] = "2000",
+            ["BackgroundMaxAgeMinutes"] = "60",
+            ["RefreshButtonMaxAgeSeconds"] = "300",
+            ["RefreshHotViews"] = "3",
+            ["RefreshHotMinutes"] = "60",
+            ["RefreshWarmDays"] = "7",
+            ["RefreshWarmHours"] = "6",
+            ["AutoRefreshAgeHours"] = "0",
+            ["AutoRefreshBatchSeconds"] = "5",
+            ["HomeScoresRefreshMinutes"] = "15",
+            ["HomeScoresIdleMinutes"] = "360",
+            ["KvkGraceMinutes"] = "60",
+            ["HomeDataRefreshMinutes"] = "60",
+            // The API switched off; the website on for players only, with its own limits.
+            ["SiteSourceEnabled"] = "true",
+            ["SiteSourceBaseUrl"] = "https://www.mightpulse.com",
+            ["SiteSourcePlayers"] = "true",
+            ["SiteSourcePerMinute"] = "12",
+            ["SiteSourceMaxAgeMinutes"] = "15",
+            ["SiteSourceTimeoutSeconds"] = "10",
+        };
+        var bad = await admin.PostFormAsync("/admin/usage", "/admin/usage/settings", new(form) { ["SiteSourceBaseUrl"] = "not a url" });
+        Assert.Equal(HttpStatusCode.OK, bad.StatusCode);
+        Assert.Contains("data-admin-errors=\"SiteSourceBaseUrl\"", await bad.Content.ReadAsStringAsync());
+
+        var ok = await admin.PostFormAsync("/admin/usage", "/admin/usage/settings", form);
+        Assert.Contains("done=saved", ok.Headers.Location!.OriginalString);
+        var s = await f.Services.GetRequiredService<ISiteSettingsService>().GetAsync();
+        Assert.False(s.MightPulseApiEnabled);
+        Assert.True(s.SiteSourceEnabled);
+        Assert.False(s.SiteSourceRespectRobots);
+        Assert.Equal("https://www.mightpulse.com", s.SiteSourceBaseUrl);
+        Assert.Equal(["player"], s.SiteSourceKinds);
+        Assert.Equal((12, 15, 10), (s.SiteSourcePerMinute, s.SiteSourceMaxAgeMinutes, s.SiteSourceTimeoutSeconds));
     }
 }

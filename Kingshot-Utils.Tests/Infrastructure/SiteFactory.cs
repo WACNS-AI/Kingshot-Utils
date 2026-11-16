@@ -98,7 +98,14 @@ public sealed class SiteFactory : WebApplicationFactory<Program>
             services
                 .AddHttpClient(Kingshot_Utils.Security.RecaptchaValidator.ClientName)
                 .ConfigurePrimaryHttpMessageHandler(() => new OfflineHttpHandler());
-            services.AddHttpClient(Kingshot_Utils.Images.ImageStore.ClientName).ConfigurePrimaryHttpMessageHandler(() => new OfflineHttpHandler());
+            services
+                .AddHttpClient(Kingshot_Utils.Images.ImageStore.ClientName)
+                .ConfigurePrimaryHttpMessageHandler(() => new OfflineHttpHandler());
+            services
+                .AddHttpClient(Kingshot_Utils.MightPulse.Site.MightPulseSiteSource.ClientName)
+                .ConfigurePrimaryHttpMessageHandler(() => new OfflineHttpHandler());
+            // The MightPulse website is on by default; tests get the API path only unless a test swaps in a source.
+            services.AddSingleton<Kingshot_Utils.MightPulse.Site.IMightPulseSiteSource>(new SkippingSiteSource());
             _configureTestServices?.Invoke(services);
         });
     }

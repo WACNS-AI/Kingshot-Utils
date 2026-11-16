@@ -159,7 +159,7 @@ public class MightPulseSiteSourceTests
         var source = Source();
 
         for (var i = 0; i < 8; i++)
-            Assert.Equal("http_403", (await source.TryGetAsync<KvkScoresDto>(new KvkScoresResource(1), CancellationToken.None)).Outcome);
+            Assert.Equal("site_http_403", (await source.TryGetAsync<KvkScoresDto>(new KvkScoresResource(1), CancellationToken.None)).Outcome);
 
         Assert.Equal(8, _http.CountFor(Kvk));
     }
