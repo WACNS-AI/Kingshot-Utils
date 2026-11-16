@@ -157,6 +157,35 @@ public sealed record SiteSettings
     /// <summary>The lowest log level written to the database log: Information, Warning or Error.</summary>
     public string AppLogMinLevel { get; init; } = "Warning";
 
+    // ---------------------------------------------------------------- data sources (Admin → API usage → Data sources) --
+
+    /// <summary>Use the MightPulse API (keys and quota). Off: only stored copies and the website are used.</summary>
+    public bool MightPulseApiEnabled { get; init; } = true;
+
+    /// <summary>
+    /// Read MightPulse's public website (the JSON its own pages load) before spending an API call. Free; a miss or a
+    /// failure falls through to the API. Never paused automatically: every attempt and failure is in the API call log.
+    /// </summary>
+    public bool SiteSourceEnabled { get; init; } = true;
+
+    /// <summary>The website read by <see cref="SiteSourceEnabled"/>.</summary>
+    public string SiteSourceBaseUrl { get; init; } = "https://mightpulse.com";
+
+    /// <summary>What is read from the website: "player", "alliance", "kvk_scores".</summary>
+    public IReadOnlyList<string> SiteSourceKinds { get; init; } = ["player", "alliance", "kvk_scores"];
+
+    /// <summary>Website requests per minute, for the whole site (a player lookup is two requests).</summary>
+    public int SiteSourcePerMinute { get; init; } = 30;
+
+    /// <summary>A Refresh (button, background or crawler) accepts a website copy at most this many minutes old; older goes to the API.</summary>
+    public int SiteSourceMaxAgeMinutes { get; init; } = 60;
+
+    /// <summary>How long one website request may take, in seconds.</summary>
+    public int SiteSourceTimeoutSeconds { get; init; } = 20;
+
+    /// <summary>Obey the website's robots.txt.</summary>
+    public bool SiteSourceRespectRobots { get; init; } = true;
+
     // ---------------------------------------------------------------- quota (Admin → API usage) --
 
     /// <summary>Days API-call records are kept. 0 keeps them forever.</summary>
