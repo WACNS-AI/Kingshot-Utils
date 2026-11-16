@@ -45,7 +45,11 @@
 }
 @if (!string.IsNullOrWhiteSpace(ev.Note))
 {
-    <p class="signup-note" dir="auto" data-signup-note>@ev.Note</p>
+    @* The organiser's note, drawn as the site's info notice (DESIGN.md, Notices), like every other message. *@
+    <div class="notice notice--info signup-note" data-signup-note>
+        <span class="notice-swatch" aria-hidden="true"></span>
+        <p class="notice-text" dir="auto">@ev.Note</p>
+    </div>
 }
 @if (Model.LineupPublished)
 {
