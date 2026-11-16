@@ -79,6 +79,19 @@ public class MightPulseHttpClientTests
     }
 
     [Fact]
+    public async Task Alliance_members_ask_for_info_and_members_full_with_the_freshness_settings()
+    {
+        var h = new FakeHttpHandler();
+        var c = new MightPulseHttpClient(new HttpClient(h), Options.Create(new MightPulseOptions()), "test-key", 1800, 30);
+        h.Enqueue(HttpStatusCode.OK, Fixture("alliance_members_full.json"));
+        var r = await c.GetAllianceMembersAsync(1241, "NAM");
+        Assert.Equal(MightPulseStatus.Ok, r.Status);
+        Assert.Equal(3, r.Value?.Members?.Count);
+        var url = h.Requests.Single().RequestUri!.ToString();
+        Assert.Contains("/alliances/1241/NAM?include=info,members_full&max_age=1800&wait=30", url);
+    }
+
+    [Fact]
     public async Task A_zero_wait_sends_none()
     {
         var h = new FakeHttpHandler();

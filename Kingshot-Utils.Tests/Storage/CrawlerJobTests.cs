@@ -54,6 +54,7 @@ public class CrawlerJobTests
             object? value = r switch
             {
                 KingdomResource => Fixture<KingdomDetailDto>("kingdom_boards.json"),
+                AllianceMembersResource => Fixture<AllianceMembersDto>("alliance_members_full.json"),
                 AllianceResource => Fixture<AllianceDto>("alliance_full.json"),
                 RanksResource => new RanksDto { Ok = true },
                 PlayersBatchResource b => new PlayersBatchDto
@@ -221,10 +222,50 @@ public class CrawlerJobTests
     }
 
     [Fact]
-    public async Task Player_details_come_50_per_call_and_are_stored_per_player()
+    public async Task With_members_full_an_alliance_and_all_its_members_cost_one_call()
     {
         using var e = new Env();
         await e.Configure(s => Home(s) with { CrawlerAlliancesPerKingdom = 1, CrawlerTopPlayers = false, CrawlerPlayerDetails = true });
+        var allianceKey = new AllianceResource(1241, "NAM").Key;
+        await e.Job.EnqueueAsync(["player:governor:134423818"], T0.AddMinutes(5)); // already queued on its own, due soon
+
+        Assert.Equal(1 + 1, await e.Job.RunOnceAsync(T0, default)); // kingdom + the whole alliance
+        Assert.Contains("alliancefull:1241:NAM", e.Refresher.Calls);
+        Assert.DoesNotContain(e.Refresher.Calls, c => c.StartsWith("players:", StringComparison.Ordinal));
+        Assert.DoesNotContain(e.Refresher.Calls, c => c.StartsWith("alliance:", StringComparison.Ordinal));
+
+        // The alliance page reads the roster shape; each player page reads its own full copy.
+        var roster = JsonSerializer.Deserialize<AllianceDto>((await e.Store.GetAsync(allianceKey))!.Json, MightPulseJson.Options)!;
+        Assert.Equal(3, roster.Members!.Count);
+        Assert.Equal("KungfuQwerty", roster.Members[0].NickName);
+        Assert.Equal("R4", roster.Members[0].AllianceRankLabel);
+        Assert.NotNull(roster.Members[0].Power);
+        var player = JsonSerializer.Deserialize<PlayerDto>(
+            (await e.Store.GetAsync("player:governor:134423818"))!.Json,
+            MightPulseJson.Options
+        )!;
+        Assert.Equal("KungfuQwerty", player.NickName);
+        Assert.NotEmpty(player.Heroes!);
+        Assert.Equal(0, await e.Db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM stored_resources WHERE kind = 'alliancefull'"));
+
+        Assert.Equal(T0.AddHours(24).UtcDateTime, await e.DueOf(allianceKey));
+        Assert.Equal(T0.AddHours(24).UtcDateTime, await e.DueOf("player:governor:134423818")); // done with the alliance
+        Assert.Null(await e.DueOf("player:governor:1")); // members are not queued one by one
+    }
+
+    [Fact]
+    public async Task Player_details_come_50_per_call_and_are_stored_per_player()
+    {
+        using var e = new Env();
+        await e.Configure(s =>
+            Home(s) with
+            {
+                CrawlerAlliancesPerKingdom = 1,
+                CrawlerTopPlayers = false,
+                CrawlerPlayerDetails = true,
+                CrawlerAllianceMembersFull = false,
+            }
+        );
 
         var calls = await e.Job.RunOnceAsync(T0, default);
         var batches = e.Refresher.Calls.Where(c => c.StartsWith("players:", StringComparison.Ordinal)).ToList();

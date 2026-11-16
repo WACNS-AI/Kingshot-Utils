@@ -394,11 +394,18 @@ public sealed class CrawlerJob(
             return;
         }
 
-        var result = await CallAsync(t, resource, ct).ConfigureAwait(false);
+        // With member details on, an alliance comes with every member's full details in the same one request.
+        var fetch =
+            resource is AllianceResource a && t.S.CrawlerPlayerDetails && t.S.CrawlerAllianceMembersFull
+                ? new AllianceMembersResource(a.Kid, a.Tag)
+                : resource;
+        var result = await CallAsync(t, fetch, ct).ConfigureAwait(false);
         if (result is null)
             return; // the tick stopped; the item stays due
 
-        if (result.Status == MightPulseStatus.Ok)
+        if (result.Status == MightPulseStatus.Ok && result.Value is AllianceMembersDto full && resource is AllianceResource alliance)
+            await StoreMembersAsync(t, alliance, full, ct).ConfigureAwait(false);
+        else if (result.Status == MightPulseStatus.Ok)
             await DiscoverAsync(t, resource, result.Value, ct).ConfigureAwait(false);
         await RescheduleAsync(t, row, result.Status, result.ErrorCode, ct, result.UpdateQueued, result.RetryAfter).ConfigureAwait(false);
     }
@@ -510,6 +517,40 @@ public sealed class CrawlerJob(
                     )
                     .ConfigureAwait(false);
                 break;
+        }
+    }
+
+    /// <summary>
+    /// Stores an alliance fetched with its members' full details (the roster copy and one copy per member). Members
+    /// already queued on their own are done too, so they are not fetched again 50 to a call.
+    /// </summary>
+    private async Task StoreMembersAsync(Tick t, AllianceResource alliance, AllianceMembersDto dto, CancellationToken ct)
+    {
+        var ids = await AllianceMembers.SaveAsync(store, alliance, dto, t.Now, ct).ConfigureAwait(false);
+        if (ids.Count == 0)
+            return;
+        // One named placeholder per key (@k0, @k1, ...), every value passed as a parameter.
+        foreach (var chunk in ids.Chunk(500))
+        {
+            var args = new Dapper.DynamicParameters();
+            args.Add("due", (t.Now + t.Interval).UtcDateTime);
+            args.Add("now", t.Now.UtcDateTime);
+            var names = new List<string>(chunk.Length);
+            for (var i = 0; i < chunk.Length; i++)
+            {
+                names.Add("@k" + i.ToString(CultureInfo.InvariantCulture));
+                args.Add("k" + i.ToString(CultureInfo.InvariantCulture), new PlayerResource(chunk[i], PlayerIdType.GovernorId).Key);
+            }
+
+            await db.ExecuteAsync(
+                    "UPDATE crawl_queue SET due_utc = @due, attempts = 0, last_attempt_utc = @now, last_outcome = 'ok' "
+                        + "WHERE resource_key IN ("
+                        + string.Join(", ", names)
+                        + ")",
+                    args,
+                    ct
+                )
+                .ConfigureAwait(false);
         }
     }
 

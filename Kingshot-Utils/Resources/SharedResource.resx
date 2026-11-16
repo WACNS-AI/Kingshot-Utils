@@ -981,6 +981,7 @@
   <data name="Admin.Crawler.Set.FollowUp" xml:space="preserve"><value>If the update takes longer than the wait, fetch it again once it is ready (free within 10 minutes)</value></data>
   <data name="Admin.Crawler.Set.RefreshStored" xml:space="preserve"><value>Also re-fetch everything already stored once it is older than the interval (usually not needed: refresh on view keeps what people open fresh, at a fraction of the calls)</value></data>
   <data name="Admin.Crawler.Set.TopPlayers" xml:space="preserve"><value>Also keep each kingdom's top-players board</value></data>
+  <data name="Admin.Crawler.Set.MembersFull" xml:space="preserve"><value>Fetch those details together with the alliance: one request for the whole alliance instead of one per 50 members</value></data>
   <data name="Admin.Crawler.Set.PlayerDetails" xml:space="preserve"><value>Also fetch full details (heroes, gear) of every alliance member</value></data>
   <data name="Admin.Crawler.Set.Cost" xml:space="preserve"><value>Cost: about 1 call per kingdom, 1 per alliance (which also indexes its ~90 members by name), 1 per board, and 1 per 50 players for full details. Your key allows 10,000 calls a day and 120 a minute; more keys in the key pool raise that.</value></data>
   <data name="Admin.Crawler.Set.MinChars" xml:space="preserve"><value>Shortest name people can search for</value></data>

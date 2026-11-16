@@ -27,6 +27,7 @@ public sealed class CrawlerForm
     public int? VisitorReserve { get; set; }
     public bool TopPlayers { get; set; }
     public bool PlayerDetails { get; set; }
+    public bool MembersFull { get; set; }
     public bool RefreshStored { get; set; }
     public int? RetryMinutes { get; set; }
     public int? WaitSeconds { get; set; }
@@ -51,6 +52,7 @@ public sealed class CrawlerForm
             VisitorReserve = s.InteractiveDailyReserve,
             TopPlayers = s.CrawlerTopPlayers,
             PlayerDetails = s.CrawlerPlayerDetails,
+            MembersFull = s.CrawlerAllianceMembersFull,
             RefreshStored = s.CrawlerRefreshStored,
             RetryMinutes = s.CrawlerRetryMinutes,
             WaitSeconds = s.CrawlerWaitSeconds,
@@ -181,6 +183,7 @@ public sealed class AdminCrawlerController(
             InteractiveDailyReserve = form.VisitorReserve!.Value,
             CrawlerTopPlayers = form.TopPlayers,
             CrawlerPlayerDetails = form.PlayerDetails,
+            CrawlerAllianceMembersFull = form.MembersFull,
             CrawlerRefreshStored = form.RefreshStored,
             CrawlerRetryMinutes = form.RetryMinutes!.Value,
             CrawlerWaitSeconds = form.WaitSeconds!.Value,
