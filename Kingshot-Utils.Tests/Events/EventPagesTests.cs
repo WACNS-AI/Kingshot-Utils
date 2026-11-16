@@ -16,6 +16,21 @@ public class EventPagesTests
         WebUtility.HtmlDecode(Regex.Match(html, "data-copy=\"([^\"]+\\?edit=[^\"]+)\"").Groups[1].Value);
 
     [Fact]
+    public async Task The_organisers_note_is_drawn_as_the_sites_info_notice()
+    {
+        using var env = new EventsEnv();
+        await env.Home();
+        var ev = (await env.Events.CreateAsync(await env.TypeAsync("swordland-showdown"), env.Now.AddHours(48), "Bring shields", false))!;
+
+        var html = await (await new UserSession(env.Site).GetAsync("/sign-ups/" + ev.Code)).Content.ReadAsStringAsync();
+        var note = Regex
+            .Match(html, "<div class=\"notice notice--info signup-note\" data-signup-note>.*?</div>", RegexOptions.Singleline)
+            .Value;
+        Assert.Contains("notice-swatch", note); // the site's notice box, not a one-sided stripe
+        Assert.Contains("Bring shields", note);
+    }
+
+    [Fact]
     public async Task Member_signs_up_and_edits_from_the_cookie()
     {
         using var env = new EventsEnv();
