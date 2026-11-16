@@ -318,19 +318,30 @@ public sealed class SearchIndex(
     }
 
     /// <summary>Re-reads every stored copy into the index (after an upgrade, or from the admin page). Returns how many copies were read.</summary>
-    public async Task<int> RebuildAsync(StoredResourceStore store, CancellationToken ct = default)
+    public const int DefaultRebuildBatch = 200;
+
+    public Task<int> RebuildAsync(StoredResourceStore store, CancellationToken ct = default) =>
+        RebuildAsync(store, DefaultRebuildBatch, null, ct);
+
+    /// <summary>
+    /// Re-reads every stored copy into the index, <paramref name="batchSize"/> copies at a time in key order (keyset
+    /// paging, so memory stays flat however many copies there are). <paramref name="progress"/> gets the running total
+    /// after each batch. Returns how many copies were read.
+    /// </summary>
+    public async Task<int> RebuildAsync(StoredResourceStore store, int batchSize, Action<int>? progress, CancellationToken ct = default)
     {
         string? after = null;
         var count = 0;
         while (true)
         {
-            var page = await store.PageAsync(after, 200, ct);
+            var page = await store.PageAsync(after, batchSize, ct);
             if (page.Count == 0)
                 return count;
             foreach (var copy in page)
                 await IndexAsync(copy, ct);
             count += page.Count;
             after = page[^1].Key;
+            progress?.Invoke(count);
         }
     }
 

@@ -575,6 +575,36 @@
             fold.open = true;
         }
     }, true);
+
+    // Search index rebuild (crawler page): while it runs in the background, show its progress every few seconds and
+    // reload once it has ended, so the page shows the result and the button again.
+    var rebuild = document.querySelector('[data-rebuild-status="running"][data-rebuild-url]');
+    if (rebuild) {
+        var numbers = new Intl.NumberFormat("en-US");
+        var template = rebuild.getAttribute("data-rebuild-template") || "";
+        var poll = function () {
+            fetch(rebuild.getAttribute("data-rebuild-url"), { headers: { "Accept": "application/json" }, credentials: "same-origin" })
+                .then(function (res) { return res.ok ? res.json() : null; })
+                .then(function (s) {
+                    if (!s) {
+                        return;
+                    }
+                    if (s.state !== "running") {
+                        window.location.reload();
+                        return;
+                    }
+                    var progress = rebuild.querySelector("[data-rebuild-progress]");
+                    if (progress && s.total !== null && s.total !== undefined) {
+                        progress.textContent = template
+                            .replace("{0}", numbers.format(s.processed))
+                            .replace("{1}", numbers.format(s.total));
+                    }
+                    setTimeout(poll, 3000);
+                })
+                .catch(function () { setTimeout(poll, 10000); });
+        };
+        setTimeout(poll, 3000);
+    }
 })();
 
 // Live search: a field with data-suggest-url shows stored matches under it while the visitor types, so results

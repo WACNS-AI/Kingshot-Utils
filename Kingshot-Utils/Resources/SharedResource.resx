@@ -990,7 +990,15 @@
   <data name="Admin.Crawler.Done.run" xml:space="preserve"><value>The crawler is running now.</value></data>
   <data name="Admin.Crawler.Done.reseed" xml:space="preserve"><value>Everything in the queue is due now.</value></data>
   <data name="Admin.Crawler.Done.cleared" xml:space="preserve"><value>Queue cleared. The crawler starts over from the kingdoms.</value></data>
-  <data name="Admin.Crawler.Done.rebuilt" xml:space="preserve"><value>Search index rebuilt from the stored data.</value></data>
+  <data name="Admin.Crawler.Done.rebuilding" xml:space="preserve"><value>Rebuilding the search index in the background. You can leave this page; the progress shows under Search index.</value></data>
+  <data name="Admin.Crawler.Done.already" xml:space="preserve"><value>A rebuild is already running. Its progress shows under Search index.</value></data>
+  <data name="Admin.Crawler.Rebuild.Label" xml:space="preserve"><value>Last rebuild</value></data>
+  <data name="Admin.Crawler.Rebuild.Idle" xml:space="preserve"><value>Not run since the site last started.</value></data>
+  <data name="Admin.Crawler.Rebuild.Running" xml:space="preserve"><value>Running</value></data>
+  <data name="Admin.Crawler.Rebuild.Progress" xml:space="preserve"><value>{0} of {1} stored copies read</value></data>
+  <data name="Admin.Crawler.Rebuild.Counting" xml:space="preserve"><value>Counting the stored copies…</value></data>
+  <data name="Admin.Crawler.Rebuild.Read" xml:space="preserve"><value>{0} stored copies read</value></data>
+  <data name="Admin.Crawler.Rebuild.Failed" xml:space="preserve"><value>Failed</value></data>
   <data name="Admin.Crawler.Error.Scope" xml:space="preserve"><value>Choose which kingdoms to crawl.</value></data>
   <data name="Admin.Crawler.Error.Kingdoms" xml:space="preserve"><value>The kingdom ids are not valid (up to 500 ids, separated by commas or spaces).</value></data>
   <data name="Admin.Crawler.Error.KingdomsEmpty" xml:space="preserve"><value>List at least one kingdom id.</value></data>

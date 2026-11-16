@@ -79,6 +79,7 @@ public sealed record AdminCrawlerPageModel(
     long IndexedAlliances,
     IReadOnlyList<string> Errors,
     string? Done,
+    SearchRebuildStatus Rebuild,
     CrawlerCapacity? Capacity = null
 );
 
@@ -88,13 +89,13 @@ public sealed record AdminCrawlerPageModel(
 public sealed class AdminCrawlerController(
     CrawlerJob crawler,
     SearchIndex search,
-    StoredResourceStore store,
+    SearchRebuildJob rebuild,
     ISiteSettingsService settings,
     TimeProvider time,
     MightPulse.Keys.ApiKeyPool? pool = null
 ) : Controller
 {
-    private static readonly string[] DoneCodes = ["saved", "run", "reseed", "cleared", "rebuilt"];
+    private static readonly string[] DoneCodes = ["saved", "run", "reseed", "cleared", "rebuilding", "already"];
     private static readonly char[] Separators = [',', ';', ' ', '\n', '\r', '\t'];
     public const int MaxListedKingdoms = 500;
 
@@ -121,7 +122,17 @@ public sealed class AdminCrawlerController(
             capacity = CrawlerCapacity.From(pool.Snapshot(), s, time.GetUtcNow());
         }
 
-        return new AdminCrawlerPageModel(form, s, await crawler.StatsAsync(ct), players, alliances, errors, done, capacity);
+        return new AdminCrawlerPageModel(
+            form,
+            s,
+            await crawler.StatsAsync(ct),
+            players,
+            alliances,
+            errors,
+            done,
+            rebuild.Status,
+            capacity
+        );
     }
 
     [HttpPost("settings")]
@@ -257,10 +268,26 @@ public sealed class AdminCrawlerController(
 
     [HttpPost("rebuild-search")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> RebuildSearch(CancellationToken ct)
+    public IActionResult RebuildSearch() =>
+        // Reading every stored copy takes minutes on a full database: it runs in the background, never in the request.
+        Redirect(rebuild.TryStart() ? "/admin/crawler?done=rebuilding" : "/admin/crawler?done=already");
+
+    /// <summary>The rebuild's progress, polled by the crawler page while one runs.</summary>
+    [HttpGet("rebuild-status")]
+    public IActionResult RebuildStatus()
     {
-        await search.RebuildAsync(store, ct);
-        return Redirect("/admin/crawler?done=rebuilt");
+        var r = rebuild.Status;
+        return Json(
+            new
+            {
+                state = r.State.ToString().ToLowerInvariant(),
+                processed = r.Processed,
+                total = r.Total,
+                startedUtc = r.StartedUtc,
+                finishedUtc = r.FinishedUtc,
+                error = r.Error,
+            }
+        );
     }
 
     public static string Num(long v) => v.ToString("N0", CultureInfo.InvariantCulture);

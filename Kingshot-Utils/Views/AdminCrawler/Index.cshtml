@@ -2,6 +2,7 @@
 @using Kingshot_Utils.Controllers
 @using Kingshot_Utils.Crawler
 @using Kingshot_Utils.MightPulse
+@using Kingshot_Utils.Search
 @using Kingshot_Utils.Settings
 @model AdminCrawlerPageModel
 @{
@@ -20,6 +21,8 @@
     var limit = s.CrawlerMaxCallsPerDay;
     var pct = limit > 0 ? Math.Clamp((int)Math.Round(100.0 * st.CallsToday / limit), 0, 100) : 100;
     var tone = pct >= 95 ? " fill--full" : pct >= 80 ? " fill--high" : "";
+    var rb = Model.Rebuild;
+    var rebuilding = rb.State == SearchRebuildState.Running;
 }
 
 <div class="admin">
@@ -168,10 +171,39 @@
             <li class="stat-tile" data-stat="indexed-players"><span class="stat-label">@L["Admin.Crawler.IndexedPlayers"]</span><span class="stat-value">@AdminCrawlerController.Num(Model.IndexedPlayers)</span></li>
             <li class="stat-tile" data-stat="indexed-alliances"><span class="stat-label">@L["Admin.Crawler.IndexedAlliances"]</span><span class="stat-value">@AdminCrawlerController.Num(Model.IndexedAlliances)</span></li>
         </ul>
+        @* While a rebuild runs, site.js polls data-rebuild-url, fills [data-rebuild-progress] from the template and reloads when it ends. *@
+        <dl class="admin-kv" data-rebuild-status="@rb.State.ToString().ToLowerInvariant()" data-rebuild-url="/admin/crawler/rebuild-status"
+            data-rebuild-template="@L["Admin.Crawler.Rebuild.Progress"]">
+            <dt>@L["Admin.Crawler.Rebuild.Label"]</dt>
+            <dd>
+                @switch (rb.State)
+                {
+                    case SearchRebuildState.Running:
+                        <span class="admin-state admin-state--warn">@L["Admin.Crawler.Rebuild.Running"]</span>
+                        <span data-rebuild-progress>@(rb.Total is { } total
+                            ? Fmt("Admin.Crawler.Rebuild.Progress", AdminCrawlerController.Num(rb.Processed), AdminCrawlerController.Num(total))
+                            : L["Admin.Crawler.Rebuild.Counting"].Value)</span>
+                        break;
+                    case SearchRebuildState.Done:
+                        <time datetime="@Iso(rb.FinishedUtc!.Value)" data-local="both">@Plain(rb.FinishedUtc!.Value)</time>
+                        <span>· @Fmt("Admin.Crawler.Rebuild.Read", AdminCrawlerController.Num(rb.Processed))</span>
+                        break;
+                    case SearchRebuildState.Failed:
+                        <time datetime="@Iso(rb.FinishedUtc!.Value)" data-local="both">@Plain(rb.FinishedUtc!.Value)</time>
+                        <span>· @Fmt("Admin.Crawler.Rebuild.Read", AdminCrawlerController.Num(rb.Processed))</span>
+                        <span class="admin-state admin-state--bad">@L["Admin.Crawler.Rebuild.Failed"]</span>
+                        <span class="admin-state admin-state--bad" dir="ltr" data-rebuild-error>@rb.Error</span>
+                        break;
+                    default:
+                        @L["Admin.Crawler.Rebuild.Idle"]
+                        break;
+                }
+            </dd>
+        </dl>
         <div class="admin-actions">
             <form method="post" action="/admin/crawler/rebuild-search">
                 @Html.AntiForgeryToken()
-                <button type="submit" class="btn btn-outline-primary">@L["Admin.Crawler.Rebuild"]</button>
+                <button type="submit" class="btn btn-outline-primary" disabled="@rebuilding">@L["Admin.Crawler.Rebuild"]</button>
             </form>
         </div>
     </section>
