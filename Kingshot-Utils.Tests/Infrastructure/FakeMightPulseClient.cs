@@ -60,6 +60,7 @@ public sealed class FakeMightPulseClient : IMightPulseClient
     public Stub<PlayerDto> Player { get; } = new();
     public Stub<PlayersBatchDto> PlayersBatch { get; } = new();
     public Stub<AllianceDto> Alliance { get; } = new();
+    public Stub<AllianceMembersDto> AllianceMembers { get; } = new();
     public Stub<KingdomPage> Kingdoms { get; } = new();
     public Stub<KingdomDetailDto> Kingdom { get; } = new();
     public Stub<RanksDto> Ranks { get; } = new();
@@ -95,6 +96,7 @@ public sealed class FakeMightPulseClient : IMightPulseClient
         Player.Calls
         + PlayersBatch.Calls
         + Alliance.Calls
+        + AllianceMembers.Calls
         + Kingdoms.Calls
         + Kingdom.Calls
         + Ranks.Calls
@@ -146,6 +148,13 @@ public sealed class FakeMightPulseClient : IMightPulseClient
         AllianceRequests.Add((kid, tag, include));
         return Task.FromResult(Alliance.Next(priority));
     }
+
+    public Task<MightPulseResult<AllianceMembersDto>> GetAllianceMembersAsync(
+        int kid,
+        string tag,
+        CallPriority priority = CallPriority.Interactive,
+        CancellationToken ct = default
+    ) => Task.FromResult(AllianceMembers.Next(priority));
 
     public Task<MightPulseResult<KingdomPage>> GetKingdomsAsync(
         int page = 1,

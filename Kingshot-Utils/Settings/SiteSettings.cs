@@ -69,6 +69,12 @@ public sealed record SiteSettings
     public bool CrawlerPlayerDetails { get; init; } = false;
 
     /// <summary>
+    /// With <see cref="CrawlerPlayerDetails"/>: fetch each alliance with every member's full details in one request
+    /// (include=members_full) instead of the roster plus one request per 50 members.
+    /// </summary>
+    public bool CrawlerAllianceMembersFull { get; init; } = true;
+
+    /// <summary>
     /// Re-fetch every stored resource older than <see cref="CrawlerIntervalHours"/>, whoever first looked it up. Off by default:
     /// it spends calls on data nobody views; refresh on view covers what people actually open.
     /// </summary>

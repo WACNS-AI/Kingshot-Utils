@@ -15,6 +15,12 @@ public abstract record MightPulseResource
 
     public abstract string Key { get; }
 
+    /// <summary>
+    /// A fetch whose answer the caller splits into other stored copies right away (it is neither kept in memory nor stored
+    /// as itself, so a large answer never sits in the cache).
+    /// </summary>
+    public virtual bool Transient => false;
+
     /// <summary>The key prefix, stored in the <c>kind</c> column.</summary>
     public string Kind => Key.Split(':', 2)[0];
 
@@ -60,6 +66,11 @@ public abstract record MightPulseResource
                 var a = key.Split(':', 3);
                 return a.Length == 3 && TryKid(a[1], out var akid) && IdParsing.TryParseAllianceTag(a[2], out var tag)
                     ? new AllianceResource(akid, tag)
+                    : null;
+            case "alliancefull":
+                var f = key.Split(':', 3);
+                return f.Length == 3 && TryKid(f[1], out var fkid) && IdParsing.TryParseAllianceTag(f[2], out var ftag)
+                    ? new AllianceMembersResource(fkid, ftag)
                     : null;
             case "kingdom" when parts.Length == 2:
                 return TryKid(parts[1], out var kid) ? new KingdomResource(kid) : null;
@@ -107,6 +118,17 @@ public sealed record PlayersBatchResource(IReadOnlyList<string> Ids) : MightPuls
 public sealed record AllianceResource(int Kid, string Tag) : MightPulseResource
 {
     public override string Key => $"alliance:{Kid.ToString(CultureInfo.InvariantCulture)}:{Tag}";
+}
+
+/// <summary>
+/// An alliance with every member's full details in one request (include=info,members_full). Transient: the crawler
+/// stores it as the alliance's roster copy plus one copy per player (<see cref="AllianceMembers"/>).
+/// </summary>
+public sealed record AllianceMembersResource(int Kid, string Tag) : MightPulseResource
+{
+    public override string Key => $"alliancefull:{Kid.ToString(CultureInfo.InvariantCulture)}:{Tag}";
+
+    public override bool Transient => true;
 }
 
 /// <summary>A kingdom, always fetched with its boards.</summary>

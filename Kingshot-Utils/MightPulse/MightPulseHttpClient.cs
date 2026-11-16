@@ -93,6 +93,17 @@ public sealed class MightPulseHttpClient : IMightPulseClient
         CancellationToken ct = default
     ) => GetAsync<AllianceDto>($"/alliances/{kid}/{Esc(tag)}?include={include.ToQueryValue()}{FreshQuery}", ct);
 
+    public Task<MightPulseResult<AllianceMembersDto>> GetAllianceMembersAsync(
+        int kid,
+        string tag,
+        CallPriority priority = CallPriority.Interactive,
+        CancellationToken ct = default
+    ) =>
+        GetAsync<AllianceMembersDto>(
+            $"/alliances/{kid}/{Esc(tag)}?include={(AllianceIncludes.Info | AllianceIncludes.MembersFull).ToQueryValue()}{FreshQuery}",
+            ct
+        );
+
     public Task<MightPulseResult<KingdomPage>> GetKingdomsAsync(
         int page = 1,
         int size = 24,

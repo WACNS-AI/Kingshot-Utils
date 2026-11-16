@@ -81,6 +81,14 @@ public sealed class ResilientMightPulseClient(
         CancellationToken ct = default
     ) => Alliance(new AllianceResource(kid, tag), priority, false, null, ct);
 
+    /// <summary>Always a live call (the answer is transient: neither cached nor stored); see <see cref="AllianceMembersResource"/>.</summary>
+    public Task<MightPulseResult<AllianceMembersDto>> GetAllianceMembersAsync(
+        int kid,
+        string tag,
+        CallPriority priority = CallPriority.Interactive,
+        CancellationToken ct = default
+    ) => AllianceMembers(new AllianceMembersResource(kid, tag), priority, false, null, ct);
+
     public Task<MightPulseResult<KingdomPage>> GetKingdomsAsync(
         int page = 1,
         int size = 24,
@@ -132,6 +140,7 @@ public sealed class ResilientMightPulseClient(
             PlayerResource x => Box(await Player(x, p, true, userId, ct).ConfigureAwait(false)),
             PlayersBatchResource x => Box(await Batch(x, p, true, userId, ct).ConfigureAwait(false)),
             AllianceResource x => Box(await Alliance(x, p, true, userId, ct).ConfigureAwait(false)),
+            AllianceMembersResource x => Box(await AllianceMembers(x, p, true, userId, ct).ConfigureAwait(false)),
             KingdomResource x => Box(await Kingdom(x, p, true, userId, ct).ConfigureAwait(false)),
             RanksResource x => Box(await Ranks(x, p, true, userId, ct).ConfigureAwait(false)),
             EventsResource x => Box(await Events(x, p, true, userId, ct).ConfigureAwait(false)),
@@ -164,6 +173,14 @@ public sealed class ResilientMightPulseClient(
         long? user,
         CancellationToken ct
     ) => Run(r, p, refresh, user, ct, c => c.GetAllianceAsync(r.Kid, r.Tag, AllianceIncludes.Info | AllianceIncludes.Roster, p, ct));
+
+    private Task<MightPulseResult<AllianceMembersDto>> AllianceMembers(
+        AllianceMembersResource r,
+        CallPriority p,
+        bool refresh,
+        long? user,
+        CancellationToken ct
+    ) => Run(r, p, refresh, user, ct, c => c.GetAllianceMembersAsync(r.Kid, r.Tag, p, ct));
 
     private Task<MightPulseResult<KingdomPage>> KingdomsList(
         KingdomsPageResource r,
@@ -335,6 +352,8 @@ public sealed class ResilientMightPulseClient(
         result = result! with { ResourceKey = key };
         switch (result.Status)
         {
+            case MightPulseStatus.Ok when result.Value is not null && resource.Transient:
+                return result with { IsStale = false, DataTime = time.GetUtcNow() - TimeSpan.FromSeconds(Math.Max(0, result.AgeSeconds ?? 0)) };
             case MightPulseStatus.Ok when result.Value is not null:
                 var age = Math.Max(0, result.AgeSeconds ?? 0);
                 var now = time.GetUtcNow();

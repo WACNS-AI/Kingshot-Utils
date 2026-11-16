@@ -440,6 +440,21 @@ public class ResilientMightPulseClientTests : IClassFixture<SiteFactory>
     }
 
     [Fact]
+    public async Task Alliance_members_are_handed_back_but_neither_stored_nor_kept_in_memory()
+    {
+        _inner.AllianceMembers.Result = new(MightPulseStatus.Ok, new AllianceMembersDto { Members = [] }, AgeSeconds: 5);
+        var res = new AllianceMembersResource(5, "AbC");
+
+        var r = await _client.RefreshAsync(res, CallPriority.Background, null, default);
+        Assert.Equal(MightPulseStatus.Ok, r.Status);
+        Assert.IsType<AllianceMembersDto>(r.Value);
+        Assert.Equal(0, (await _stored.StatsAsync()).Count);
+        Assert.Equal(0, _cache.Count);
+        await _client.RefreshAsync(res, CallPriority.Background, null, default);
+        Assert.Equal(2, _inner.AllianceMembers.Calls); // nothing kept, so each fetch is a call
+    }
+
+    [Fact]
     public async Task Only_the_crawler_asks_MightPulse_to_wait_for_an_update()
     {
         _settings.Current = new SiteSettings { CrawlerWaitSeconds = 45 };

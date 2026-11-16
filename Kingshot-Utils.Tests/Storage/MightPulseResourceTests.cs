@@ -12,6 +12,7 @@ public class MightPulseResourceTests
             { new PlayerResource("12345678", PlayerIdType.Uid), "player:uid:12345678" },
             { new PlayersBatchResource(["300000", "100000", "200000"]), "players:100000,200000,300000" },
             { new AllianceResource(245, "AbC"), "alliance:245:AbC" },
+            { new AllianceMembersResource(245, "AbC"), "alliancefull:245:AbC" },
             { new KingdomResource(245), "kingdom:245" },
             { new RanksResource(245, "personal_power"), "ranks:245:personal_power" },
             { new EventsResource(245), "events:245" },
