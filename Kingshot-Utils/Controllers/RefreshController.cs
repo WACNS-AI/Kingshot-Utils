@@ -1,16 +1,15 @@
 using Kingshot_Utils.Access;
 using Kingshot_Utils.MightPulse.Storage;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
 namespace Kingshot_Utils.Controllers;
 
 /// <summary>
-/// The refresh button's endpoint. Open to guests because <see cref="RefreshService"/> makes the permission decision (the
-/// "Refresh data" feature, the plan's limits). Always answers with a 303 to a local page, with the outcome in <c>?refreshed=</c>.
+/// The refresh button's endpoint. Open to guests (unless the whole site is behind sign-in) because <see cref="RefreshService"/>
+/// makes the permission decision (the "Refresh data" feature, the plan's limits). Always answers with a 303 to a local page,
+/// with the outcome in <c>?refreshed=</c>.
 /// </summary>
-[AllowAnonymous]
 public sealed class RefreshController(RefreshService refresh) : Controller
 {
     public const string QueryKey = "refreshed";

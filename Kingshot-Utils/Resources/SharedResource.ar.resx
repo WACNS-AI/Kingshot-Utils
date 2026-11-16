@@ -773,6 +773,14 @@
   <data name="Admin.Access.Audience.off" xml:space="preserve"><value>متوقفة للجميع</value></data>
   <data name="Admin.Access.Save" xml:space="preserve"><value>حفظ الجمهور</value></data>
   <data name="Admin.Access.Done.saved" xml:space="preserve"><value>حُفظ الجمهور.</value></data>
+  <data name="Admin.Access.SignIn.Title" xml:space="preserve"><value>إخفاء الموقع خلف تسجيل الدخول</value></data>
+  <data name="Admin.Access.SignIn.Help" xml:space="preserve"><value>عند تشغيل هذا الخيار لا يرى الموقع إلا من سجّل الدخول (وأنت بصفتك المالك). أي شخص آخر يفتح صفحة يُحوَّل إلى صفحة تسجيل الدخول ثم يعود إلى تلك الصفحة بعد تسجيل الدخول. أما عمليات البحث والطلبات الأخرى داخل الصفحة فتتلقى «لم يسجّل الدخول» بدلًا من ذلك. تبقى صلاحيات الميزات أدناه سارية على من سجّل الدخول.</value></data>
+  <data name="Admin.Access.SignIn.Public" xml:space="preserve"><value>يبقى متاحًا للجميع أثناء التشغيل: صفحة تسجيل الدخول وخطوات تسجيل الدخول عبر المزوّدين، وتسجيل الخروج، ومبدّل اللغة، ودخول المالك (/admin/login) والمطالبة بالملكية، وصفحات الخصوصية (سياسة الخصوصية، وحذف البيانات، وطلبات إزالة اللاعبين؛ إذ يشترط مزوّدو تسجيل الدخول أن تكون عامة)، وصفحات الأخطاء والحالة، وأيقونات الموقع وملف البيان، وملفات الموقع من سكربتات وأنماط وخطوط وصور.</value></data>
+  <data name="Admin.Access.SignIn.Warning" xml:space="preserve"><value>لن يرى الزوّار ومحركات البحث ومعاينات الروابط (ديسكورد وواتساب وغيرها) سوى صفحة تسجيل الدخول. تأكّد من إعداد مزوّد تسجيل دخول واحد على الأقل، وإلا فلن يتمكن أحد غيرك من الدخول.</value></data>
+  <data name="Admin.Access.SignIn.TurnOn" xml:space="preserve"><value>إخفاء الموقع خلف تسجيل الدخول</value></data>
+  <data name="Admin.Access.SignIn.TurnOff" xml:space="preserve"><value>فتح الموقع للجميع</value></data>
+  <data name="Admin.Access.Done.signin-on" xml:space="preserve"><value>أصبح الموقع الآن مخفيًا خلف تسجيل الدخول.</value></data>
+  <data name="Admin.Access.Done.signin-off" xml:space="preserve"><value>أصبح الموقع مفتوحًا للجميع من جديد.</value></data>
   <data name="Admin.Access.Error.Audience" xml:space="preserve"><value>هذا الجمهور غير صالح. اختر واحدًا من القائمة.</value></data>
   <data name="FeatureGate.Title" xml:space="preserve"><value>هذه الميزة مقيّدة</value></data>
   <data name="FeatureGate.SignIn" xml:space="preserve"><value>سجّل الدخول لعرض هذا</value></data>

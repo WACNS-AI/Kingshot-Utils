@@ -65,6 +65,13 @@ public static class AdminAuth
             PolicyAuthorizationResult authorizeResult
         )
         {
+            // The site-wide sign-in switch (the fallback policy): its own challenge, which answers scripts with a 401.
+            if (authorizeResult.Challenged && policy.Requirements.Any(r => r is Access.SiteAccessRequirement))
+            {
+                Access.SiteAccessHandler.Challenge(context);
+                return;
+            }
+
             if (authorizeResult.Succeeded || !policy.AuthenticationSchemes.Contains(Scheme))
             {
                 await _default.HandleAsync(next, context, policy, authorizeResult);

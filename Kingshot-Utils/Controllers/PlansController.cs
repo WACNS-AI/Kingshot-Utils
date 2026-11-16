@@ -1,12 +1,13 @@
 using Kingshot_Utils.Access;
 using Kingshot_Utils.Accounts;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Kingshot_Utils.Controllers;
 
-/// <summary>Public Plans page. Shows names, prices, limits and the features each plan unlocks, never anything about accounts.</summary>
-[AllowAnonymous]
+/// <summary>
+/// Public Plans page (hidden with the rest of the site when it is behind sign-in). Shows names, prices, limits and the
+/// features each plan unlocks, never anything about accounts.
+/// </summary>
 public sealed class PlansController(PlanService plans, CurrentVisitor visitor, FeatureAccessStore features) : Controller
 {
     [HttpGet("plans")]

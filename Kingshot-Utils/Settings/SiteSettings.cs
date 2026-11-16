@@ -19,6 +19,12 @@ public sealed record SiteSettings
     public int PerIpPermitsPerMinute { get; init; } = DefaultPerIpPermitsPerMinute;
     public bool CachedOnlyMode { get; init; } = false;
 
+    /// <summary>
+    /// Hide the whole site behind sign-in (Admin → Feature access): visitors who are not signed in see only the sign-in
+    /// page, the owner's login, privacy and status pages and the brand files. Off by default.
+    /// </summary>
+    public bool RequireSignIn { get; init; } = false;
+
     /// <summary>Stored copies older than this many hours are due for a background refresh. 0 turns auto-refresh off.</summary>
     public int AutoRefreshAgeHours { get; init; } = 24;
 
