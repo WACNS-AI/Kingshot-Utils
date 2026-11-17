@@ -1028,6 +1028,8 @@
   <data name="Admin.Crawler.Set.Unaffiliated" xml:space="preserve"><value>Also fetch players in no alliance found on the kingdom's leaderboards</value></data>
   <data name="Admin.Crawler.CapacityLabel" xml:space="preserve"><value>Keys allow</value></data>
   <data name="Admin.Crawler.Capacity" xml:space="preserve"><value>{0} keys · {1} calls a minute · {2} left today · {3} at a time</value></data>
+  <data name="Admin.Crawler.NoCapacity" xml:space="preserve"><value>No API key capacity is available now. The crawler will wait for a reset or an available key.</value></data>
+  <data name="Admin.Crawler.StatsSnapshot" xml:space="preserve"><value>Counts are captured when this page loads. Reload the page to see progress.</value></data>
   <data name="Admin.Crawler.Set.Parallelism" xml:space="preserve"><value>Calls at the same time (1–64)</value></data>
   <data name="Admin.Crawler.Error.Parallelism" xml:space="preserve"><value>Calls at the same time must be 1 to 64.</value></data>
   <data name="Admin.Crawler.Set.Reserve" xml:space="preserve"><value>Daily calls kept for visitors (all keys together)</value></data>
@@ -1088,7 +1090,8 @@
   <data name="Admin.Usage.Set.HomeData" xml:space="preserve"><value>Kingdom, alliance, KvK and events: every (minutes)</value></data>
   <data name="Admin.Usage.Group.Sources" xml:space="preserve"><value>Data sources</value></data>
   <data name="Admin.Usage.Set.ApiEnabled" xml:space="preserve"><value>Use the MightPulse API (keys and quota)</value></data>
-  <data name="Admin.Usage.Set.SiteEnabled" xml:space="preserve"><value>Read MightPulse's public website first (free, no quota)</value></data>
+  <data name="Admin.Usage.Set.SiteEnabled" xml:space="preserve"><value>Enable website scraping (master switch)</value></data>
+  <data name="Admin.Usage.Set.SiteEnabledHelp" xml:space="preserve"><value>Off skips every website request. API lookups and the crawler still work.</value></data>
   <data name="Admin.Usage.SiteToday" xml:space="preserve"><value>Website today: {0} answered, {1} not used (missed or failed, then the API was asked).</value></data>
   <data name="Admin.Usage.Set.SiteUrl" xml:space="preserve"><value>Website address</value></data>
   <data name="Admin.Usage.Set.SiteKinds" xml:space="preserve"><value>Read from the website</value></data>

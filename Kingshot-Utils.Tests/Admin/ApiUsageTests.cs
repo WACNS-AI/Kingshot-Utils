@@ -163,6 +163,7 @@ public class ApiUsageTests
         var html = await (await admin.GetAsync("/admin/usage")).Content.ReadAsStringAsync();
         Assert.Contains("data-data-sources", html);
         Assert.Contains("name=\"SiteSourceEnabled\"", html);
+        Assert.Contains("Enable website scraping (master switch)", html);
         Assert.Contains("name=\"MightPulseApiEnabled\"", html);
 
         var form = new Dictionary<string, string>
@@ -203,6 +204,16 @@ public class ApiUsageTests
         Assert.False(s.SiteSourceRespectRobots);
         Assert.Equal("https://www.mightpulse.com", s.SiteSourceBaseUrl);
         Assert.Equal(["player"], s.SiteSourceKinds);
-        Assert.Equal((12, 15, 10, 3), (s.SiteSourcePerMinute, s.SiteSourceMaxAgeMinutes, s.SiteSourceTimeoutSeconds, s.SiteSourceMaxWaitSeconds));
+        Assert.Equal(
+            (12, 15, 10, 3),
+            (s.SiteSourcePerMinute, s.SiteSourceMaxAgeMinutes, s.SiteSourceTimeoutSeconds, s.SiteSourceMaxWaitSeconds)
+        );
+
+        form.Remove("SiteSourceEnabled");
+        var off = await admin.PostFormAsync("/admin/usage", "/admin/usage/settings", form);
+        Assert.Contains("done=saved", off.Headers.Location!.OriginalString);
+        s = await f.Services.GetRequiredService<ISiteSettingsService>().GetAsync();
+        Assert.False(s.SiteSourceEnabled);
+        Assert.Equal(["player"], s.SiteSourceKinds);
     }
 }

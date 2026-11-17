@@ -294,11 +294,13 @@ public sealed class ResilientMightPulseClient(
             !refresh ? null
             : priority == CallPriority.Interactive ? Math.Max(MightPulseHttpClient.MinMaxAgeSeconds, s.RefreshButtonMaxAgeSeconds)
             : Math.Max(MightPulseHttpClient.MinMaxAgeSeconds, s.BackgroundMaxAgeMinutes * 60);
-        // The crawler lets MightPulse finish that update within the call, so the one request it pays for brings back new data.
+        // A manual player/alliance refresh also waits for MightPulse's queued update before reporting the outcome.
         int? wait =
-            refresh && ApiCallSource.Now == ApiCallSource.Crawler && s.CrawlerWaitSeconds > 0
+            refresh && ApiCallSource.Now == ApiCallSource.RefreshButton && resource is PlayerResource or AllianceResource
+                ? MightPulseHttpClient.MaxWaitSeconds
+            : refresh && ApiCallSource.Now == ApiCallSource.Crawler && s.CrawlerWaitSeconds > 0
                 ? Math.Min(MightPulseHttpClient.MaxWaitSeconds, s.CrawlerWaitSeconds)
-                : null;
+            : null;
 
         // The free website first (when on); only a miss, a failure or a copy too old for a refresh spends an API call.
         var result = await FromSiteAsync<T>(resource, key, refresh, s, ct).ConfigureAwait(false);

@@ -22,17 +22,19 @@ public class RefreshEndpointTests
     private sealed class Env : IDisposable
     {
         public FakeMightPulseClient Fake { get; } = new();
+        public FakeMightPulseClientFactory Factory { get; }
         public FakeTimeProvider Clock { get; } = new(Start);
         public FakeApiKeyStore Keys { get; } = new FakeApiKeyStore().Add(1);
         public SiteFactory Site { get; }
 
         public Env(bool everyoneMayRefresh = false)
         {
+            Factory = new FakeMightPulseClientFactory(Fake);
             Site = TestSignInStartupFilter
                 .UseTestSignIn(new SiteFactory())
                 .ConfigureTestServices(s =>
                 {
-                    s.AddSingleton<IMightPulseClientFactory>(new FakeMightPulseClientFactory(Fake));
+                    s.AddSingleton<IMightPulseClientFactory>(Factory);
                     s.AddSingleton<IApiKeyStore>(Keys);
                     s.AddSingleton<TimeProvider>(Clock);
                 });
@@ -137,6 +139,28 @@ public class RefreshEndpointTests
         var anon = await Body(await new UserSession(e.Site).GetAsync(Page));
         Assert.Contains("New Name", anon);
         Assert.Contains($"datetime=\"{Iso(e.Clock.GetUtcNow())}\"", anon);
+    }
+
+    [Fact]
+    public async Task Queued_player_update_reports_pending_and_waits_for_fresh_data()
+    {
+        using var e = new Env();
+        var s = await e.UserAsync();
+        await s.GetAsync(Page);
+        e.Clock.Advance(TimeSpan.FromMinutes(45));
+        e.Fake.Player.Result = Named("Old Name", age: 180_000) with { UpdateQueued = true };
+
+        var res = await Refresh(s);
+
+        Assert.Equal(Page + "?refreshed=pending", Loc(res));
+        Assert.Equal(MightPulseHttpClient.MaxWaitSeconds, e.Factory.Waits.Last());
+        Assert.Equal(
+            "pending",
+            await e.Db.ExecuteScalarAsync<string>(
+                "SELECT outcome FROM refresh_log WHERE resource_key = @key ORDER BY id DESC LIMIT 1",
+                new { key = Key }
+            )
+        );
     }
 
     [Fact]

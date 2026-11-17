@@ -89,7 +89,13 @@
             @if (s.CrawlerAutoScale && Model.Capacity is { } cap)
             {
                 <dt>@L["Admin.Crawler.CapacityLabel"]</dt>
-                <dd data-crawler-capacity>@Fmt("Admin.Crawler.Capacity", cap.Keys, AdminCrawlerController.Num(cap.PerMinute), AdminCrawlerController.Num(cap.LeftToday), cap.Parallelism)</dd>
+                <dd data-crawler-capacity>
+                    @Fmt("Admin.Crawler.Capacity", cap.Keys, AdminCrawlerController.Num(cap.PerMinute), AdminCrawlerController.Num(cap.LeftToday), cap.Parallelism)
+                    @if (cap.LeftToday == 0)
+                    {
+                        <span class="admin-state admin-state--bad" data-crawler-no-capacity>@L["Admin.Crawler.NoCapacity"]</span>
+                    }
+                </dd>
             }
             @if (s.CrawlerScope == CrawlerScope.All)
             {
@@ -124,6 +130,7 @@
             <li class="stat-tile" data-stat="queued"><span class="stat-label">@L["Admin.Crawler.Queued"]</span><span class="stat-value">@AdminCrawlerController.Num(queued)</span></li>
             <li class="stat-tile" data-stat="due"><span class="stat-label">@L["Admin.Crawler.DueNow"]</span><span class="stat-value">@AdminCrawlerController.Num(dueNow)</span></li>
         </ul>
+        <p class="meta">@L["Admin.Crawler.StatsSnapshot"]</p>
 
         @if (st.Kinds.Count > 0)
         {
