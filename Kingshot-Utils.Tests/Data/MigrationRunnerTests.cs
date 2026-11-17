@@ -120,5 +120,24 @@ public class MigrationRunnerTests
         var tables = await db.QueryAsync<string>("SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE()");
         Assert.Contains("site_settings", tables, StringComparer.OrdinalIgnoreCase);
         Assert.Equal(1, await db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM schema_migrations WHERE version = 1"));
+
+        // A production run may finish ALTER TABLE before a long backfill loses its connection.
+        // Re-running the migration must skip the existing columns and complete the data step.
+        var attempted = new DateTime(2026, 11, 17, 10, 0, 0, DateTimeKind.Utc);
+        await db.ExecuteAsync(
+            "INSERT INTO crawl_queue (resource_key, kind, due_utc, discovered_utc, last_attempt_utc, last_outcome) "
+                + "VALUES ('kingdom:1', 'kingdom', @at, @at, @at, 'ok')",
+            new { at = attempted }
+        );
+        await db.ExecuteAsync("DELETE FROM schema_migrations WHERE version = 34");
+        Assert.Equal(["0034_crawl_priority"], await runner.ApplyPendingAsync(CancellationToken.None));
+        Assert.Equal(
+            1,
+            await db.ExecuteScalarAsync<int>("SELECT queue_class FROM crawl_queue WHERE resource_key = 'kingdom:1'")
+        );
+        Assert.Equal(
+            attempted,
+            await db.QuerySingleOrDefaultAsync<DateTime>("SELECT last_fetched_utc FROM crawl_queue WHERE resource_key = 'kingdom:1'")
+        );
     }
 }

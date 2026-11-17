@@ -1,3 +1,4 @@
+using System.Data;
 using System.Text.RegularExpressions;
 using Dapper;
 
@@ -9,6 +10,7 @@ public sealed partial class MigrationRunner(IMySqlDb db, ILogger<MigrationRunner
     // in parallel, a second site) never wait on it. MySQL lock names are at most 64 characters.
     private const string LockExpr = "LEFT(CONCAT('migrations:', DATABASE()), 64)";
     private const int LockTimeoutSeconds = 30;
+    private const int LargeMigrationTimeoutSeconds = 600;
 
     [GeneratedRegex(@"\.Data\.Migrations\.(?<version>\d{4})_(?<name>[^.]+)\.sql$")]
     private static partial Regex FileNamePattern();
@@ -54,7 +56,26 @@ public sealed partial class MigrationRunner(IMySqlDb db, ILogger<MigrationRunner
             {
                 log.LogInformation("Applying migration {Migration}", m.Stem);
                 // DDL is non-transactional in MySQL: run the file, then record the version only if it all succeeded.
-                await conn.ExecuteAsync(new CommandDefinition(m.Sql, cancellationToken: ct));
+                if (m.Version != 34 || !await CrawlPriorityColumnsExistAsync(conn, ct))
+                    await conn.ExecuteAsync(
+                        new CommandDefinition(
+                            m.Sql,
+                            commandTimeout: m.Version == 34 ? LargeMigrationTimeoutSeconds : null,
+                            cancellationToken: ct
+                        )
+                    );
+                // 0034 can resume after its ALTER succeeded but the large backfill timed out. Keep it separate
+                // from the DDL and give it enough time for a production queue with over a million rows.
+                if (m.Version == 34)
+                    await conn.ExecuteAsync(
+                        new CommandDefinition(
+                            "UPDATE crawl_queue SET queue_class = CASE WHEN last_outcome = 'queued' THEN 2 ELSE 1 END, "
+                                + "last_fetched_utc = CASE WHEN last_outcome = 'ok' THEN last_attempt_utc ELSE NULL END "
+                                + "WHERE last_attempt_utc IS NOT NULL AND queue_class = 0",
+                            commandTimeout: LargeMigrationTimeoutSeconds,
+                            cancellationToken: ct
+                        )
+                    );
                 await conn.ExecuteAsync(
                     new CommandDefinition(
                         "INSERT INTO schema_migrations (version, name, applied_utc) VALUES (@Version, @Name, @now)",
@@ -74,9 +95,20 @@ public sealed partial class MigrationRunner(IMySqlDb db, ILogger<MigrationRunner
         }
         finally
         {
-            await conn.ExecuteAsync(new CommandDefinition($"SELECT RELEASE_LOCK({LockExpr})"));
+            // A timed-out command can break the connection; MySQL releases its named lock automatically then.
+            if (conn.State == ConnectionState.Open)
+                await conn.ExecuteAsync(new CommandDefinition($"SELECT RELEASE_LOCK({LockExpr})"));
         }
     }
+
+    private static async Task<bool> CrawlPriorityColumnsExistAsync(IDbConnection conn, CancellationToken ct) =>
+        await conn.ExecuteScalarAsync<int>(
+            new CommandDefinition(
+                "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() "
+                    + "AND table_name = 'crawl_queue' AND column_name IN ('queue_class', 'last_fetched_utc')",
+                cancellationToken: ct
+            )
+        ) == 2;
 
     private static List<Migration> LoadEmbedded()
     {
