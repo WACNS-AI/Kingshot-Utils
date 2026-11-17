@@ -100,7 +100,7 @@ public sealed class AdminController(
         else if ((kid is null) != (tag is null))
             errors.Add("HomeAllianceIncomplete");
 
-        if (form.InteractiveDailyReserve is not (>= 0 and <= 10000))
+        if (form.InteractiveDailyReserve is not (>= 0 and <= 1_000_000))
             errors.Add("ReserveRange");
         if (form.PerIpPermitsPerMinute is not (>= SiteSettings.MinPerIpPermitsPerMinute and <= SiteSettings.MaxPerIpPermitsPerMinute))
             errors.Add("PermitsRange");

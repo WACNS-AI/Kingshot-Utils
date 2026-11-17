@@ -1092,6 +1092,9 @@
   <data name="Admin.Usage.Set.ApiEnabled" xml:space="preserve"><value>Use the MightPulse API (keys and quota)</value></data>
   <data name="Admin.Usage.Set.SiteEnabled" xml:space="preserve"><value>Enable website scraping (master switch)</value></data>
   <data name="Admin.Usage.Set.SiteEnabledHelp" xml:space="preserve"><value>Off skips every website request. API lookups and the crawler still work.</value></data>
+  <data name="Admin.Usage.KeysReported" xml:space="preserve"><value>Live quota reported by {0} of {1} enabled keys. Totals include reporting keys only.</value></data>
+  <data name="Admin.Usage.KeyBreakdown" xml:space="preserve"><value>API keys</value></data>
+  <data name="Admin.Usage.KeyUnavailable" xml:space="preserve"><value>Usage unavailable</value></data>
   <data name="Admin.Usage.SiteToday" xml:space="preserve"><value>Website today: {0} answered, {1} not used (missed or failed, then the API was asked).</value></data>
   <data name="Admin.Usage.Set.SiteUrl" xml:space="preserve"><value>Website address</value></data>
   <data name="Admin.Usage.Set.SiteKinds" xml:space="preserve"><value>Read from the website</value></data>
@@ -1420,6 +1423,14 @@
   <data name="Admin.GiftRedeem.Pause" xml:space="preserve"><value>Pause</value></data>
   <data name="Admin.GiftRedeem.Resume" xml:space="preserve"><value>Resume</value></data>
   <data name="Admin.GiftRedeem.Progress" xml:space="preserve"><value>Progress per code</value></data>
+  <data name="Admin.GiftRedeem.ClaimsTitle" xml:space="preserve"><value>Players by gift code</value></data>
+  <data name="Admin.GiftRedeem.BackToProgress" xml:space="preserve"><value>Back to redemption progress</value></data>
+  <data name="Admin.GiftRedeem.ClaimsEmpty" xml:space="preserve"><value>No players have this result for the code.</value></data>
+  <data name="Admin.GiftRedeem.ClaimsUpdated" xml:space="preserve"><value>Last updated</value></data>
+  <data name="Admin.GiftRedeem.ClaimsPages" xml:space="preserve"><value>Player list pages</value></data>
+  <data name="Admin.GiftRedeem.ClaimsPrevious" xml:space="preserve"><value>Previous</value></data>
+  <data name="Admin.GiftRedeem.ClaimsNext" xml:space="preserve"><value>Next</value></data>
+  <data name="Admin.GiftRedeem.ClaimsPage" xml:space="preserve"><value>Page {0} · {1} players</value></data>
   <data name="Admin.GiftRedeem.Rosters" xml:space="preserve"><value>Alliance rosters</value></data>
   <data name="Admin.GiftRedeem.RostersHelp" xml:space="preserve"><value>Register every member of an alliance now, or add it to the scheduled sync so new members are registered too. Players on the removal list are skipped.</value></data>
   <data name="Admin.GiftRedeem.Kingdom" xml:space="preserve"><value>Kingdom</value></data>

@@ -1,6 +1,6 @@
 using Kingshot_Utils.Admin;
 using Kingshot_Utils.MightPulse;
-using Kingshot_Utils.MightPulse.Dtos;
+using Kingshot_Utils.MightPulse.Keys;
 using Kingshot_Utils.MightPulse.Site;
 using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Authorization;
@@ -92,7 +92,8 @@ public sealed class QuotaForm
 
     /// <summary>The website address, trimmed, when it is an absolute http(s) address; otherwise null.</summary>
     public string? CleanBaseUrl() =>
-        Uri.TryCreate(SiteSourceBaseUrl?.Trim().TrimEnd('/'), UriKind.Absolute, out var u) && (u.Scheme == Uri.UriSchemeHttps || u.Scheme == Uri.UriSchemeHttp)
+        Uri.TryCreate(SiteSourceBaseUrl?.Trim().TrimEnd('/'), UriKind.Absolute, out var u)
+        && (u.Scheme == Uri.UriSchemeHttps || u.Scheme == Uri.UriSchemeHttp)
             ? u.GetLeftPart(UriPartial.Path).TrimEnd('/')
             : null;
 
@@ -126,7 +127,7 @@ public sealed class QuotaForm
 public sealed record AdminUsagePageModel(
     string Range,
     ApiUsageSummary Summary,
-    UsageDto? Live,
+    ApiKeyUsageSummary Live,
     int BackgroundToday,
     SiteCallsToday SiteToday,
     QuotaForm Form,
@@ -138,7 +139,7 @@ public sealed record AdminUsagePageModel(
 /// <summary>Owner-only: where the MightPulse quota goes, and every setting that spends it.</summary>
 [Route("admin/usage")]
 [Authorize(Policy = AdminAuth.OwnerPolicy)]
-public sealed class AdminUsageController(ApiCallLog calls, IMightPulseClient mightPulse, ISiteSettingsService settings, TimeProvider time)
+public sealed class AdminUsageController(ApiCallLog calls, ApiKeyUsageService keyUsage, ISiteSettingsService settings, TimeProvider time)
     : Controller
 {
     public static readonly string[] RangeOptions = ["24h", "7d", "30d"];
@@ -169,11 +170,10 @@ public sealed class AdminUsageController(ApiCallLog calls, IMightPulseClient mig
                 "30d" => TimeSpan.FromDays(30),
                 _ => TimeSpan.FromHours(24),
             };
-        var usage = await mightPulse.GetUsageAsync(ct); // free: /usage is never charged
         return new AdminUsagePageModel(
             range,
             await calls.SummaryAsync(from, now.AddSeconds(1), ct),
-            usage.Status == MightPulseStatus.Ok ? usage.Value : null,
+            await keyUsage.GetAsync(ct),
             await calls.CallsTodayAsync(ApiCallSource.Background, ct),
             await calls.SiteCallsTodayAsync(ct),
             form,

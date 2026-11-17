@@ -161,6 +161,9 @@ public sealed class ApiKeyPool : IDisposable
     /// <summary>A lease for the first key in the pool whatever its state, for the admin's usage view. No accounting.</summary>
     public ApiKeyLease? FirstLease() => _entries.FirstOrDefault()?.Lease;
 
+    /// <summary>All configured usable keys for free /usage reads, including keys whose paid quota is exhausted.</summary>
+    public IReadOnlyList<ApiKeyLease> UsageLeases() => _entries.Select(e => e.Lease).ToArray();
+
     /// <summary>True when every usable key has been refused this kind of resource (a 403 such as <c>mighty_required</c>).</summary>
     public bool RefusedEverywhere(string resourceKey)
     {
@@ -170,7 +173,13 @@ public sealed class ApiKeyPool : IDisposable
     }
 
     /// <summary>Records the outcome of a call made with <paramref name="lease"/> for <paramref name="resourceKey"/>.</summary>
-    public void Report(ApiKeyLease lease, MightPulseStatus status, TimeSpan? retryAfter, string? resourceKey = null, string? errorCode = null)
+    public void Report(
+        ApiKeyLease lease,
+        MightPulseStatus status,
+        TimeSpan? retryAfter,
+        string? resourceKey = null,
+        string? errorCode = null
+    )
     {
         switch (status)
         {

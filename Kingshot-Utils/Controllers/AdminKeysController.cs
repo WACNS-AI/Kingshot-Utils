@@ -8,7 +8,7 @@ namespace Kingshot_Utils.Controllers;
 
 [Route("admin/keys")]
 [Authorize(Policy = AdminAuth.OwnerPolicy)]
-public sealed class AdminKeysController(ApiKeyStore store, IApiKeyTester tester, ApiKeyPool pool) : Controller
+public sealed class AdminKeysController(ApiKeyStore store, IApiKeyTester tester, ApiKeyPool pool, ApiKeyUsageService usage) : Controller
 {
     private static readonly string[] DoneCodes = ["added", "enabled", "disabled", "deleted", "checked", "check-failed"];
 
@@ -33,7 +33,7 @@ public sealed class AdminKeysController(ApiKeyStore store, IApiKeyTester tester,
         }
 
         await pool.EnsureLoadedAsync(ct);
-        return new AdminKeysPageModel(keys, pool.Snapshot(), errors, label, done);
+        return new AdminKeysPageModel(keys, pool.Snapshot(), await usage.GetAsync(ct), errors, label, done);
     }
 
     [HttpPost("add")]
@@ -102,6 +102,7 @@ public sealed class AdminKeysController(ApiKeyStore store, IApiKeyTester tester,
 public sealed record AdminKeysPageModel(
     IReadOnlyList<ApiKeyRecord> Keys,
     IReadOnlyList<ApiKeyHealth> Health,
+    ApiKeyUsageSummary Usage,
     IReadOnlyList<string> Errors,
     string? Label,
     string? Done

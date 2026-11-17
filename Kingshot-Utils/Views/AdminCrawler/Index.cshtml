@@ -60,10 +60,13 @@
 
         <p class="meta fill-caption" id="crawler-calls-label" data-stat="calls-today">
             <span>@L["Admin.Crawler.CallsToday"]</span>
-            <span class="num">@AdminCrawlerController.Num(st.CallsToday) / @AdminCrawlerController.Num(limit)</span>
+            <span class="num">@AdminCrawlerController.Num(st.CallsToday)@if (!s.CrawlerAutoScale) { <small> / @AdminCrawlerController.Num(limit)</small> }</span>
         </p>
-        <div class="fill@(tone)" role="meter" aria-labelledby="crawler-calls-label" aria-valuemin="0" aria-valuemax="@limit"
-             aria-valuenow="@Math.Min(st.CallsToday, limit)" style="--fill: @pct.ToString(inv)%"><span class="fill-bar"></span></div>
+        @if (!s.CrawlerAutoScale)
+        {
+            <div class="fill@(tone)" role="meter" aria-labelledby="crawler-calls-label" aria-valuemin="0" aria-valuemax="@limit"
+                 aria-valuenow="@Math.Min(st.CallsToday, limit)" style="--fill: @pct.ToString(inv)%"><span class="fill-bar"></span></div>
+        }
 
         <dl class="admin-kv">
             <dt>@L["Admin.Crawler.LastRunLabel"]</dt>

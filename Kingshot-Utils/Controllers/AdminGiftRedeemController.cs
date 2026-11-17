@@ -67,6 +67,18 @@ public sealed record AdminGiftRedeemPageModel(
     string? DoneDetail3 = null
 );
 
+public sealed record CodeClaimsPageModel(
+    CodeProgress Progress,
+    string Status,
+    IReadOnlyList<CodeClaimPlayer> Players,
+    int Page,
+    int PageSize
+)
+{
+    public long Count => Status == "success" ? Progress.Success : Progress.Already;
+    public bool HasNext => (long)Page * PageSize < Count;
+}
+
 /// <summary>
 /// Owner-only auto-redeem: settings, run state, per-code progress, registered IDs, bulk registration of an alliance
 /// roster and the scheduled roster sync. Every POST is audited by the global audit filter.
@@ -83,6 +95,7 @@ public sealed class AdminGiftRedeemController(
 ) : Controller
 {
     public const int PlayersShown = 200;
+    public const int ClaimsPageSize = 100;
     public const int MaxTags = 20;
     public const int MaxSyncAlliances = 20;
 
@@ -122,6 +135,19 @@ public sealed class AdminGiftRedeemController(
                 Digits(x)
             )
         );
+    }
+
+    [HttpGet("code/{codeId:long}/claims")]
+    public async Task<IActionResult> Claims(long codeId, string? status, int page, CancellationToken ct)
+    {
+        if (codeId <= 0 || status is not ("success" or "already"))
+            return BadRequest();
+        var progress = await redeem.ProgressForCodeAsync(codeId, ct);
+        if (progress is null)
+            return NotFound();
+        page = Math.Clamp(page, 1, 100_000);
+        var playersForCode = await redeem.ClaimedPlayersAsync(codeId, status, (page - 1) * ClaimsPageSize, ClaimsPageSize, ct);
+        return View("CodeClaims", new CodeClaimsPageModel(progress, status, playersForCode, page, ClaimsPageSize));
     }
 
     private static string? Digits(string? v) => v is { Length: <= 12 } && v.All(char.IsAsciiDigit) ? v : null;

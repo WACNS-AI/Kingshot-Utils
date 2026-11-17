@@ -16,6 +16,52 @@ public class RedeemPagesTests
     private const string Gid = "123456789";
 
     [Fact]
+    public async Task Owner_can_open_successful_and_already_claimed_players_for_each_code()
+    {
+        using var env = new RedeemEnv();
+        var code = await env.PublishAsync("VIP777");
+        var other = await env.PublishAsync("OTHER7");
+        await env.Db.ExecuteAsync(
+            """
+            INSERT INTO gift_code_players (governor_id, nickname, alliance_tag, source, created_utc, updated_utc) VALUES
+            ('123456789', 'Alice', 'NAM', 'owner', UTC_TIMESTAMP(6), UTC_TIMESTAMP(6)),
+            ('234567890', 'Bob', 'NAM', 'owner', UTC_TIMESTAMP(6), UTC_TIMESTAMP(6)),
+            ('345678901', 'Carol', 'KOR', 'owner', UTC_TIMESTAMP(6), UTC_TIMESTAMP(6))
+            """
+        );
+        await env.Db.ExecuteAsync(
+            """
+            INSERT INTO gift_code_redemptions (code_id, governor_id, status, next_attempt_utc, updated_utc) VALUES
+            (@code, '123456789', 'success', UTC_TIMESTAMP(6), UTC_TIMESTAMP(6)),
+            (@code, '234567890', 'already', UTC_TIMESTAMP(6), UTC_TIMESTAMP(6)),
+            (@other, '345678901', 'success', UTC_TIMESTAMP(6), UTC_TIMESTAMP(6))
+            """,
+            new { code, other }
+        );
+        var admin = await AdminSession.SignedInAsync(env.Site);
+
+        var progress = await (await admin.GetAsync("/admin/gift-redeem")).Content.ReadAsStringAsync();
+        Assert.Contains($"/admin/gift-redeem/code/{code}/claims?status=success", progress);
+        Assert.Contains($"/admin/gift-redeem/code/{code}/claims?status=already", progress);
+
+        var success = await (await admin.GetAsync($"/admin/gift-redeem/code/{code}/claims?status=success")).Content.ReadAsStringAsync();
+        Assert.Contains("data-claim-player=\"123456789\" data-claim-status=\"success\"", success);
+        Assert.Contains("Alice", success);
+        Assert.DoesNotContain("Bob", success);
+        Assert.DoesNotContain("Carol", success);
+
+        var already = await (await admin.GetAsync($"/admin/gift-redeem/code/{code}/claims?status=already")).Content.ReadAsStringAsync();
+        Assert.Contains("data-claim-player=\"234567890\" data-claim-status=\"already\"", already);
+        Assert.Contains("Bob", already);
+        Assert.DoesNotContain("Alice", already);
+        Assert.Equal(HttpStatusCode.BadRequest, (await admin.GetAsync($"/admin/gift-redeem/code/{code}/claims?status=queued")).StatusCode);
+        Assert.NotEqual(
+            HttpStatusCode.OK,
+            (await new AdminSession(env.Site).GetAsync($"/admin/gift-redeem/code/{code}/claims?status=success")).StatusCode
+        );
+    }
+
+    [Fact]
     public async Task Player_registers_their_linked_id_and_sees_claimed_codes()
     {
         using var env = new RedeemEnv();
@@ -129,7 +175,10 @@ public class RedeemPagesTests
         var page = await (await s.GetAsync("/gift-codes/me")).Content.ReadAsStringAsync();
         Assert.Contains("data-me-needs-link", page);
         Assert.Contains("href=\"/account#acct-player\"", page);
-        Assert.Equal("/gift-codes/me", (await s.PostFormAsync("/gift-codes/me", "/gift-codes/me/register", new())).Headers.Location!.OriginalString);
+        Assert.Equal(
+            "/gift-codes/me",
+            (await s.PostFormAsync("/gift-codes/me", "/gift-codes/me/register", new())).Headers.Location!.OriginalString
+        );
     }
 
     [Fact]
@@ -169,7 +218,10 @@ public class RedeemPagesTests
         var s = await env.PlayerAsync(Gid);
         var page = await (await s.GetAsync("/gift-codes/me")).Content.ReadAsStringAsync();
         Assert.Contains("data-me-reregister", page);
-        Assert.Equal("/gift-codes/me?done=already", (await s.PostFormAsync("/gift-codes/me", "/gift-codes/me/register", new())).Headers.Location!.OriginalString);
+        Assert.Equal(
+            "/gift-codes/me?done=already",
+            (await s.PostFormAsync("/gift-codes/me", "/gift-codes/me/register", new())).Headers.Location!.OriginalString
+        );
         Assert.False((await env.Players.GetAsync(Gid))!.Paused);
     }
 
@@ -373,7 +425,10 @@ public class RedeemPagesTests
         var empty = await owner.PostFormAsync("/admin/gift-redeem", "/admin/gift-redeem/players/add", new() { ["ids"] = " , " });
         Assert.Equal("/admin/gift-redeem?error=players-missing", empty.Headers.Location!.OriginalString);
 
-        var many = string.Join(',', Enumerable.Range(0, GiftCodePlayers.MaxOwnerIds + 1).Select(i => (100000000 + i).ToString(CultureInfo.InvariantCulture)));
+        var many = string.Join(
+            ',',
+            Enumerable.Range(0, GiftCodePlayers.MaxOwnerIds + 1).Select(i => (100000000 + i).ToString(CultureInfo.InvariantCulture))
+        );
         var tooMany = await owner.PostFormAsync("/admin/gift-redeem", "/admin/gift-redeem/players/add", new() { ["ids"] = many });
         Assert.Equal("/admin/gift-redeem?error=players-too-many", tooMany.Headers.Location!.OriginalString);
     }
