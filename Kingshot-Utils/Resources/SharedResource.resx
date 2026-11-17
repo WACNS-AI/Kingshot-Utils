@@ -980,6 +980,9 @@
   <data name="Admin.Crawler.Set.Kingdoms" xml:space="preserve"><value>Kingdom ids</value></data>
   <data name="Admin.Crawler.Set.KingdomsHelp" xml:space="preserve"><value>Used when "The kingdoms listed below" is chosen. Separate ids with commas or spaces. Changing which kingdoms are crawled starts the walk over.</value></data>
   <data name="Admin.Crawler.Set.Interval" xml:space="preserve"><value>Fetch again after (hours)</value></data>
+  <data name="Admin.Crawler.Set.PriorityAfterOverdue" xml:space="preserve"><value>Prioritize revisits overdue by (hours)</value></data>
+  <data name="Admin.Crawler.Set.PriorityAfterFetch" xml:space="preserve"><value>Prioritize revisits last fetched (hours ago)</value></data>
+  <data name="Admin.Crawler.Set.PriorityHelp" xml:space="preserve"><value>Free update follow-ups go first, then never-attempted items unless a due revisit reaches either threshold. Set a threshold to 0 to disable that override. Changing these values does not reset the queue.</value></data>
   <data name="Admin.Crawler.Set.PerDay" xml:space="preserve"><value>Calls per day at most</value></data>
   <data name="Admin.Crawler.Set.PerMinute" xml:space="preserve"><value>Calls per minute at most</value></data>
   <data name="Admin.Crawler.Set.Tick" xml:space="preserve"><value>Run every (seconds)</value></data>
@@ -1013,6 +1016,8 @@
   <data name="Admin.Crawler.Error.KingdomsEmpty" xml:space="preserve"><value>List at least one kingdom id.</value></data>
   <data name="Admin.Crawler.Error.NoHome" xml:space="preserve"><value>There is no home kingdom yet. Set one in Settings, or choose listed kingdoms.</value></data>
   <data name="Admin.Crawler.Error.Interval" xml:space="preserve"><value>The interval must be 1 to 720 hours.</value></data>
+  <data name="Admin.Crawler.Error.PriorityAfterOverdue" xml:space="preserve"><value>Overdue priority must be 0 to 8,760 hours.</value></data>
+  <data name="Admin.Crawler.Error.PriorityAfterFetch" xml:space="preserve"><value>Last-fetch priority must be 0 to 8,760 hours.</value></data>
   <data name="Admin.Crawler.Error.PerDay" xml:space="preserve"><value>Calls per day must be 0 to 1,000,000.</value></data>
   <data name="Admin.Crawler.Error.PerMinute" xml:space="preserve"><value>Calls per minute must be 1 to 1000.</value></data>
   <data name="Admin.Crawler.Error.Tick" xml:space="preserve"><value>Run every 5 to 3600 seconds.</value></data>

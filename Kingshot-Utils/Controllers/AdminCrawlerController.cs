@@ -18,6 +18,8 @@ public sealed class CrawlerForm
     public string? Scope { get; set; }
     public string? Kingdoms { get; set; }
     public int? IntervalHours { get; set; }
+    public int? PriorityAfterFetchHours { get; set; }
+    public int? PriorityAfterOverdueHours { get; set; }
     public int? MaxCallsPerDay { get; set; }
     public int? MaxCallsPerMinute { get; set; }
     public int? TickSeconds { get; set; }
@@ -47,6 +49,8 @@ public sealed class CrawlerForm
             Scope = s.CrawlerScope.ToString(),
             Kingdoms = string.Join(", ", s.CrawlerKingdoms),
             IntervalHours = s.CrawlerIntervalHours,
+            PriorityAfterFetchHours = s.CrawlerPriorityAfterFetchHours,
+            PriorityAfterOverdueHours = s.CrawlerPriorityAfterOverdueHours,
             MaxCallsPerDay = s.CrawlerMaxCallsPerDay,
             MaxCallsPerMinute = s.CrawlerMaxCallsPerMinute,
             TickSeconds = s.CrawlerTickSeconds,
@@ -165,6 +169,12 @@ public sealed class AdminCrawlerController(
             errors.Add("NoHome");
         if (form.IntervalHours is not (>= 1 and <= 720))
             errors.Add("Interval");
+        form.PriorityAfterFetchHours ??= current.CrawlerPriorityAfterFetchHours;
+        form.PriorityAfterOverdueHours ??= current.CrawlerPriorityAfterOverdueHours;
+        if (form.PriorityAfterFetchHours is not (>= 0 and <= 8760))
+            errors.Add("PriorityAfterFetch");
+        if (form.PriorityAfterOverdueHours is not (>= 0 and <= 8760))
+            errors.Add("PriorityAfterOverdue");
         if (form.MaxCallsPerDay is not (>= 0 and <= 1_000_000))
             errors.Add("PerDay");
         if (form.MaxCallsPerMinute is not (>= 1 and <= 1000))
@@ -209,6 +219,8 @@ public sealed class AdminCrawlerController(
             CrawlerScope = scope,
             CrawlerKingdoms = kingdoms,
             CrawlerIntervalHours = form.IntervalHours!.Value,
+            CrawlerPriorityAfterFetchHours = form.PriorityAfterFetchHours!.Value,
+            CrawlerPriorityAfterOverdueHours = form.PriorityAfterOverdueHours!.Value,
             CrawlerMaxCallsPerDay = form.MaxCallsPerDay!.Value,
             CrawlerMaxCallsPerMinute = form.MaxCallsPerMinute!.Value,
             CrawlerTickSeconds = form.TickSeconds!.Value,

@@ -111,6 +111,7 @@ public class MigrationRunnerTests
                 "0031_governor_claims",
                 "0032_gift_redeem_reregister",
                 "0033_site_requests",
+                "0034_crawl_priority",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );

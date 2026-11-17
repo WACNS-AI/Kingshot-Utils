@@ -162,6 +162,15 @@ public sealed class CrawlerJob(
             }
             else if (budget > 0)
             {
+                // A follow-up is only free within MightPulse's 10-minute window. An old queued row is ordinary
+                // due work again; let its next paid answer earn a new free follow-up if it is still updating.
+                await db.ExecuteAsync(
+                        "UPDATE crawl_queue SET queue_class = 1, last_outcome = 'expired' "
+                            + "WHERE queue_class = 2 AND last_attempt_utc < @cutoff",
+                        new { cutoff = now.AddMinutes(-10).UtcDateTime },
+                        ct
+                    )
+                    .ConfigureAwait(false);
                 await SeedAsync(tick, ct).ConfigureAwait(false);
                 if (s.CrawlerRefreshStored)
                     await SweepStoredAsync(tick, ct).ConfigureAwait(false);
@@ -358,7 +367,8 @@ public sealed class CrawlerJob(
     }
 
     /// <summary>
-    /// Fetches what is due, oldest first, with up to <see cref="SiteSettings.CrawlerParallelism"/> calls at once. Player
+    /// Fetches free follow-ups, urgent revisits, never-attempted work, then other due work, with up to
+    /// <see cref="SiteSettings.CrawlerParallelism"/> calls at once. Player
     /// rows go out 50 to a call. Each read takes at most what the budget left can cover, so rows are not fetched twice.
     /// </summary>
     private async Task WorkAsync(Tick t, CancellationToken ct)
@@ -366,12 +376,7 @@ public sealed class CrawlerJob(
         var parallel = t.Parallelism;
         while (t.CanCall)
         {
-            var due = await db.QueryAsync<QueueRow>(
-                    "SELECT resource_key AS ResourceKey, kind AS Kind, attempts AS Attempts, last_outcome AS LastOutcome FROM crawl_queue WHERE due_utc <= @now ORDER BY due_utc, resource_key LIMIT @take",
-                    new { now = t.Now.UtcDateTime, take = Math.Min(2000, (t.Budget - t.Spent) * PlayerBatchSize) },
-                    ct: ct
-                )
-                .ConfigureAwait(false);
+            var due = await DueAsync(t, Math.Min(2000, (t.Budget - t.Spent) * PlayerBatchSize), ct).ConfigureAwait(false);
             if (due.Count == 0)
                 return;
 
@@ -417,6 +422,62 @@ public sealed class CrawlerJob(
                 .ConfigureAwait(false);
             // Every row fetched was rescheduled; rows left due (the tick stopped) are read again next tick.
         }
+    }
+
+    private async Task<List<QueueRow>> DueAsync(Tick t, int take, CancellationToken ct)
+    {
+        var rows = new List<QueueRow>(take);
+        var now = t.Now.UtcDateTime;
+        var overdueHours = Math.Clamp(t.S.CrawlerPriorityAfterOverdueHours, 0, 8760);
+        var fetchHours = Math.Clamp(t.S.CrawlerPriorityAfterFetchHours, 0, 8760);
+        var overdueCutoff = now.AddHours(-overdueHours);
+        var fetchCutoff = now.AddHours(-fetchHours);
+
+        async Task AddAsync(string predicate, string order, object args)
+        {
+            if (rows.Count == take)
+                return;
+            var found = await db.QueryAsync<QueueRow>(
+                    "SELECT resource_key AS ResourceKey, kind AS Kind, attempts AS Attempts, last_outcome AS LastOutcome "
+                        + "FROM crawl_queue WHERE " + predicate + " ORDER BY " + order + " LIMIT @take",
+                    args,
+                    ct: ct
+                )
+                .ConfigureAwait(false);
+            rows.AddRange(found);
+        }
+
+        await AddAsync(
+            "queue_class = 2 AND due_utc <= @now",
+            "due_utc, resource_key",
+            new { now, take = take - rows.Count }
+        ).ConfigureAwait(false);
+        if (overdueHours > 0)
+            await AddAsync(
+                "queue_class = 1 AND due_utc <= @overdue",
+                "due_utc, resource_key",
+                new { overdue = overdueCutoff, take = take - rows.Count }
+            ).ConfigureAwait(false);
+        if (fetchHours > 0)
+            await AddAsync(
+                "queue_class = 1 AND last_fetched_utc <= @fetched AND due_utc <= @now"
+                    + (overdueHours > 0 ? " AND due_utc > @overdue" : ""),
+                "last_fetched_utc, due_utc, resource_key",
+                new { fetched = fetchCutoff, now, overdue = overdueCutoff, take = take - rows.Count }
+            ).ConfigureAwait(false);
+        await AddAsync(
+            "queue_class = 0 AND due_utc <= @now",
+            "due_utc, resource_key",
+            new { now, take = take - rows.Count }
+        ).ConfigureAwait(false);
+        await AddAsync(
+            "queue_class = 1 AND due_utc <= @now"
+                + (overdueHours > 0 ? " AND due_utc > @overdue" : "")
+                + (fetchHours > 0 ? " AND (last_fetched_utc IS NULL OR last_fetched_utc > @fetched)" : ""),
+            "due_utc, resource_key",
+            new { now, overdue = overdueCutoff, fetched = fetchCutoff, take = take - rows.Count }
+        ).ConfigureAwait(false);
+        return rows;
     }
 
     private async Task ItemAsync(Tick t, QueueRow row, CancellationToken ct)
@@ -581,7 +642,7 @@ public sealed class CrawlerJob(
             }
 
             await db.ExecuteAsync(
-                    "UPDATE crawl_queue SET due_utc = @due, attempts = 0, last_attempt_utc = @now, last_outcome = 'ok' "
+                    "UPDATE crawl_queue SET due_utc = @due, attempts = 0, queue_class = 1, last_attempt_utc = @now, last_fetched_utc = @now, last_outcome = 'ok' "
                         + "WHERE resource_key IN ("
                         + string.Join(", ", names)
                         + ")",
@@ -652,13 +713,17 @@ public sealed class CrawlerJob(
             ),
         };
         await db.ExecuteAsync(
-                "UPDATE crawl_queue SET due_utc = @due, attempts = @tries, last_attempt_utc = @now, last_outcome = @outcome WHERE resource_key = @key",
+                "UPDATE crawl_queue SET due_utc = @due, attempts = @tries, queue_class = @class, last_attempt_utc = @now, "
+                    + "last_fetched_utc = CASE WHEN @fetched = 1 THEN @now ELSE last_fetched_utc END, last_outcome = @outcome "
+                    + "WHERE resource_key = @key",
                 new
                 {
                     due = due.UtcDateTime,
                     tries,
                     now = t.Now.UtcDateTime,
                     outcome = outcome.Length > 30 ? outcome[..30] : outcome,
+                    @class = outcome == QueuedOutcome ? 2 : 1,
+                    fetched = status == MightPulseStatus.Ok ? 1 : 0,
                     key,
                 },
                 ct
