@@ -111,8 +111,8 @@
                     <tr data-progress="@p.Code">
                         <td dir="ltr"><code>@p.Code</code></td>
                         <td class="num" data-progress-queued>@Num(p.Queued)</td>
-                        <td class="num" data-progress-success>@Num(p.Success)</td>
-                        <td class="num">@Num(p.Already)</td>
+                        <td class="num" data-progress-success><a href="/admin/gift-redeem/code/@p.CodeId/claims?status=success">@Num(p.Success)</a></td>
+                        <td class="num" data-progress-already><a href="/admin/gift-redeem/code/@p.CodeId/claims?status=already">@Num(p.Already)</a></td>
                         <td class="num">@Num(p.InvalidId)</td>
                         <td class="num">@Num(p.Rejected)</td>
                         <td class="num">@Num(p.Failed)</td>

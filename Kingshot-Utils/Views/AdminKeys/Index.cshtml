@@ -30,6 +30,17 @@
         <h2 class="admin-card-title" id="keys-list">@L["Admin.Keys.ListTitle"]</h2>
     </div>
     <p class="meta admin-card-lede">@L["Admin.Keys.Help"]</p>
+    @if (Model.Usage.ReportedKeys > 0)
+    {
+        <p class="meta" data-keys-total-quota>
+            @L["Admin.Usage.LiveDay"]: @Model.Usage.DailyUsed.ToString("N0", CultureInfo.InvariantCulture) / @Model.Usage.DailyLimit.ToString("N0", CultureInfo.InvariantCulture)
+            · @L["Admin.Usage.LiveMinute"]: @Model.Usage.MinuteUsed.ToString("N0", CultureInfo.InvariantCulture) / @Model.Usage.MinuteLimit.ToString("N0", CultureInfo.InvariantCulture)
+        </p>
+    }
+    @if (Model.Usage.ReportedKeys < Model.Usage.Keys.Count)
+    {
+        <p class="meta">@string.Format(CultureInfo.CurrentCulture, L["Admin.Usage.KeysReported"].Value, Model.Usage.ReportedKeys, Model.Usage.Keys.Count)</p>
+    }
 
     @if (Model.Keys.Count == 0)
     {

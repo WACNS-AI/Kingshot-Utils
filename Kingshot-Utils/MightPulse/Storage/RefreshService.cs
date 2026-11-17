@@ -152,6 +152,7 @@ public sealed class RefreshService(
                 var result = await refresher.RefreshAsync(r, CallPriority.Interactive, visitor.UserId, ct);
                 outcome = result.Status switch
                 {
+                    MightPulseStatus.Ok when result.UpdateQueued => ApiPending,
                     MightPulseStatus.Ok => Ok,
                     MightPulseStatus.Pending => ApiPending,
                     MightPulseStatus.NotFound => NotFound,

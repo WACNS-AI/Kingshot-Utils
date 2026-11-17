@@ -1,0 +1,58 @@
+@using System.Globalization
+@using Kingshot_Utils.Controllers
+@model CodeClaimsPageModel
+@{
+    ViewData["Title"] = L["Admin.GiftRedeem.ClaimsTitle"].Value;
+    var inv = CultureInfo.InvariantCulture;
+    string Num(long value) => value.ToString("N0", CultureInfo.CurrentCulture);
+    string Iso(DateTime value) => value.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", inv);
+}
+
+<div class="admin">
+<partial name="_AdminNav" model="@("giftredeem")" />
+<div class="admin-panes">
+    <section class="admin-card">
+        <div class="admin-card-head">
+            <h1 class="admin-card-title">@L["Admin.GiftRedeem.ClaimsTitle"] · <code dir="ltr">@Model.Progress.Code</code></h1>
+        </div>
+        <p><a href="/admin/gift-redeem">@L["Admin.GiftRedeem.BackToProgress"]</a></p>
+        <nav class="admin-actions" aria-label="@L["Admin.GiftRedeem.ClaimsTitle"]">
+            <a class="btn @(Model.Status == "success" ? "btn-primary" : "btn-outline-primary")" href="/admin/gift-redeem/code/@Model.Progress.CodeId/claims?status=success">@L["GiftCodes.Me.Status.success"] (@Num(Model.Progress.Success))</a>
+            <a class="btn @(Model.Status == "already" ? "btn-primary" : "btn-outline-primary")" href="/admin/gift-redeem/code/@Model.Progress.CodeId/claims?status=already">@L["GiftCodes.Me.Status.already"] (@Num(Model.Progress.Already))</a>
+        </nav>
+        @if (Model.Players.Count == 0)
+        {
+            <p class="meta" data-claims-empty>@L["Admin.GiftRedeem.ClaimsEmpty"]</p>
+        }
+        else
+        {
+            <div class="table-responsive panel panel--flush">
+                <table class="data-table log-table">
+                    <thead><tr><th scope="col">@L["Admin.Removals.GovernorId"]</th><th scope="col">@L["Admin.GiftRedeem.Name"]</th><th scope="col">@L["Admin.GiftRedeem.ClaimsUpdated"]</th></tr></thead>
+                    <tbody>
+                    @foreach (var player in Model.Players)
+                    {
+                        <tr data-claim-player="@player.GovernorId" data-claim-status="@Model.Status">
+                            <td dir="ltr"><a href="/players/@player.GovernorId"><code>@player.GovernorId</code></a></td>
+                            <td dir="auto">@(player.Nickname ?? "—")@if (player.AllianceTag is { } tag) { <span class="meta" dir="ltr"> [@tag]</span> }</td>
+                            <td><time datetime="@Iso(player.UpdatedUtc)" data-local="both">@player.UpdatedUtc.ToString("yyyy-MM-dd HH:mm", inv) UTC</time></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+        <nav class="admin-actions" aria-label="@L["Admin.GiftRedeem.ClaimsPages"]">
+            @if (Model.Page > 1)
+            {
+                <a class="btn btn-outline-primary" href="/admin/gift-redeem/code/@Model.Progress.CodeId/claims?status=@Model.Status&amp;page=@(Model.Page - 1)">@L["Admin.GiftRedeem.ClaimsPrevious"]</a>
+            }
+            <span class="meta">@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.ClaimsPage"].Value, Model.Page, Num(Model.Count))</span>
+            @if (Model.HasNext)
+            {
+                <a class="btn btn-outline-primary" href="/admin/gift-redeem/code/@Model.Progress.CodeId/claims?status=@Model.Status&amp;page=@(Model.Page + 1)">@L["Admin.GiftRedeem.ClaimsNext"]</a>
+            }
+        </nav>
+    </section>
+</div>
+</div>

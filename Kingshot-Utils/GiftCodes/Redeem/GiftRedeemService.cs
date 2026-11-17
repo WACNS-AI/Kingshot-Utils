@@ -38,6 +38,8 @@ public sealed record CodeProgress(
     long Manual
 );
 
+public sealed record CodeClaimPlayer(string GovernorId, string? Nickname, string? AllianceTag, DateTime UpdatedUtc);
+
 public enum RedeemNowResult
 {
     Done,
@@ -451,6 +453,72 @@ public sealed class GiftRedeemService(
             new { now = Now },
             ct: ct
         );
+
+    /// <summary>Progress for one active code without scanning every code's redemption rows.</summary>
+    public Task<CodeProgress?> ProgressForCodeAsync(long codeId, CancellationToken ct = default) =>
+        db.QuerySingleOrDefaultAsync<CodeProgress>(
+            """
+            SELECT c.id AS CodeId, c.code AS Code,
+                CAST(COALESCE(SUM(r.status = 'queued'), 0) AS SIGNED) AS Queued,
+                CAST(COALESCE(SUM(r.status = 'success'), 0) AS SIGNED) AS Success,
+                CAST(COALESCE(SUM(r.status = 'already'), 0) AS SIGNED) AS Already,
+                CAST(COALESCE(SUM(r.status = 'invalid_id'), 0) AS SIGNED) AS InvalidId,
+                CAST(COALESCE(SUM(r.status = 'rejected'), 0) AS SIGNED) AS Rejected,
+                CAST(COALESCE(SUM(r.status = 'failed'), 0) AS SIGNED) AS Failed,
+                CAST(COALESCE(SUM(r.status = 'manual'), 0) AS SIGNED) AS Manual
+            FROM gift_codes c LEFT JOIN gift_code_redemptions r ON r.code_id = c.id
+            WHERE c.id = @codeId AND c.status = 'active' AND (c.expires_utc IS NULL OR c.expires_utc > @now)
+            GROUP BY c.id, c.code
+            """,
+            new { codeId, now = Now },
+            ct: ct
+        );
+
+    /// <summary>Players with a successful or already-claimed result for one code, newest first.</summary>
+    public async Task<IReadOnlyList<CodeClaimPlayer>> ClaimedPlayersAsync(
+        long codeId,
+        string status,
+        int skip,
+        int take,
+        CancellationToken ct = default
+    )
+    {
+        if (status is not ("success" or "already"))
+            throw new ArgumentOutOfRangeException(nameof(status));
+        var rows = await db.QueryAsync<ClaimPlayerRow>(
+            """
+            SELECT r.governor_id AS GovernorId, p.nickname AS Nickname, p.alliance_tag AS AllianceTag, r.updated_utc AS UpdatedUtc
+            FROM gift_code_redemptions r
+            LEFT JOIN gift_code_players p ON p.governor_id = r.governor_id
+            WHERE r.code_id = @codeId AND r.status = @status
+            ORDER BY r.updated_utc DESC, r.governor_id
+            LIMIT @take OFFSET @skip
+            """,
+            new
+            {
+                codeId,
+                status,
+                skip,
+                take,
+            },
+            ct: ct
+        );
+        return rows.Select(r => new CodeClaimPlayer(
+                r.GovernorId,
+                r.Nickname,
+                r.AllianceTag,
+                DateTime.SpecifyKind(r.UpdatedUtc, DateTimeKind.Utc)
+            ))
+            .ToList();
+    }
+
+    private sealed class ClaimPlayerRow
+    {
+        public string GovernorId { get; set; } = "";
+        public string? Nickname { get; set; }
+        public string? AllianceTag { get; set; }
+        public DateTime UpdatedUtc { get; set; }
+    }
 
     /// <summary>Queued rows that a run would take (active codes, unpaused players), for the run-time estimate.</summary>
     public Task<long> PendingWorkAsync(CancellationToken ct = default) =>

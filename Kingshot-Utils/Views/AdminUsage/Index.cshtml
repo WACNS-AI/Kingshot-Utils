@@ -64,21 +64,44 @@
     <p class="meta admin-card-lede">@L["Admin.Usage.Help"]</p>
 
     <ul class="stat-row" aria-label="@L["Admin.Usage.Today"]">
-        @if (Model.Live?.Daily is { } daily)
+        @if (Model.Live.ReportedKeys > 0)
         {
             <li class="stat-tile" data-stat="live-day"><span class="stat-label">@L["Admin.Usage.LiveDay"]</span>
-                <span class="stat-value">@N(daily.Used ?? 0) <small>/ @N(daily.Limit ?? 0)</small></span></li>
-        }
-        @if (Model.Live?.Minute is { } minute)
-        {
+                <span class="stat-value">@N(Model.Live.DailyUsed) <small>/ @N(Model.Live.DailyLimit)</small></span></li>
             <li class="stat-tile" data-stat="live-minute"><span class="stat-label">@L["Admin.Usage.LiveMinute"]</span>
-                <span class="stat-value">@N(minute.Used ?? 0) <small>/ @N(minute.Limit ?? 0)</small></span></li>
+                <span class="stat-value">@N(Model.Live.MinuteUsed) <small>/ @N(Model.Live.MinuteLimit)</small></span></li>
         }
         <li class="stat-tile" data-stat="background-today"><span class="stat-label">@L["Admin.Usage.BackgroundToday"]</span>
             <span class="stat-value">@N(Model.BackgroundToday) <small>/ @N(s.BackgroundMaxCallsPerDay)</small></span></li>
         <li class="stat-tile" data-stat="calls"><span class="stat-label">@L["Admin.Usage.Calls"]</span><span class="stat-value">@N(sum.Calls)</span></li>
         <li class="stat-tile" data-stat="charged"><span class="stat-label">@L["Admin.Usage.Charged"]</span><span class="stat-value">@N(sum.Charged)</span></li>
     </ul>
+    @if (Model.Live.Keys.Count > 0)
+    {
+        <p class="meta" data-usage-keys-reported="@Model.Live.ReportedKeys">@string.Format(CultureInfo.CurrentCulture, L["Admin.Usage.KeysReported"].Value, Model.Live.ReportedKeys, Model.Live.Keys.Count)</p>
+        <div class="table-responsive panel panel--flush">
+            <table class="data-table log-table" aria-label="@L["Admin.Usage.KeyBreakdown"]">
+                <thead><tr><th scope="col">@L["Admin.Usage.KeyBreakdown"]</th><th scope="col" class="num">@L["Admin.Usage.LiveDay"]</th><th scope="col" class="num">@L["Admin.Usage.LiveMinute"]</th></tr></thead>
+                <tbody>
+                @foreach (var key in Model.Live.Keys)
+                {
+                    <tr data-usage-key="@key.KeyId">
+                        <th scope="row" dir="auto">@key.Label</th>
+                        @if (key.Usage is { } usage)
+                        {
+                            <td class="num">@N(usage.Daily!.Used!.Value) / @N(usage.Daily.Limit!.Value)</td>
+                            <td class="num">@N(usage.Minute!.Used!.Value) / @N(usage.Minute.Limit!.Value)</td>
+                        }
+                        else
+                        {
+                            <td colspan="2">@L["Admin.Usage.KeyUnavailable"]</td>
+                        }
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
 
     <form method="get" action="/admin/usage" class="admin-form usage-range">
         <label class="form-label" for="u-range">@L["Admin.Traffic.Range"]</label>
@@ -175,6 +198,7 @@
             <input class="form-check-input" id="q-site" name="SiteSourceEnabled" type="checkbox" value="true" checked="@f.SiteSourceEnabled" />
             <label class="form-check-label" for="q-site">@L["Admin.Usage.Set.SiteEnabled"]</label>
         </div>
+        <p class="meta">@L["Admin.Usage.Set.SiteEnabledHelp"]</p>
         <p class="meta" data-stat="site-today">@string.Format(inv, L["Admin.Usage.SiteToday"].Value, Model.SiteToday.Answered.ToString("N0", inv), Model.SiteToday.NotUsed.ToString("N0", inv)) <a href="/admin/site-log">@L["Admin.SiteLog.Open"]</a></p>
         <div>
             <label class="form-label" for="q-SiteSourceBaseUrl">@L["Admin.Usage.Set.SiteUrl"]</label>

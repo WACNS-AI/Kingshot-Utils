@@ -12,12 +12,71 @@ namespace Kingshot_Utils.Tests.Admin;
 
 public class ApiUsageTests
 {
+    private sealed class PerKeyUsageFactory(IReadOnlyDictionary<int, FakeMightPulseClient> clients) : IMightPulseClientFactory
+    {
+        public IMightPulseClient ForLease(ApiKeyLease lease, int? maxAgeSeconds, int? waitSeconds = null) => clients[lease.KeyId];
+    }
+
     private static SiteFactory Site(FakeMightPulseClient fake) =>
         new SiteFactory().ConfigureTestServices(s =>
         {
             s.AddSingleton<IMightPulseClientFactory>(new FakeMightPulseClientFactory(fake));
             s.AddSingleton<IApiKeyStore>(new FakeApiKeyStore().Add(1));
         });
+
+    [Fact]
+    public async Task Usage_page_sums_all_reporting_keys_and_marks_missing_usage()
+    {
+        var one = new FakeMightPulseClient();
+        one.Usage.Result = new(
+            MightPulseStatus.Ok,
+            new UsageDto
+            {
+                Daily = new UsageWindowDto { Used = 1_000, Limit = 10_000 },
+                Minute = new UsageWindowDto { Used = 10, Limit = 100 },
+            }
+        );
+        var two = new FakeMightPulseClient();
+        two.Usage.Result = new(
+            MightPulseStatus.Ok,
+            new UsageDto
+            {
+                Daily = new UsageWindowDto { Used = 2_000, Limit = 20_000 },
+                Minute = new UsageWindowDto { Used = 20, Limit = 200 },
+            }
+        );
+        var missing = new FakeMightPulseClient();
+        missing.Usage.Result = new(MightPulseStatus.Unavailable);
+        using var f = new SiteFactory().ConfigureTestServices(s =>
+        {
+            s.AddSingleton<IApiKeyStore>(new FakeApiKeyStore().Add(1).Add(2).Add(3));
+            s.AddSingleton<IMightPulseClientFactory>(
+                new PerKeyUsageFactory(
+                    new Dictionary<int, FakeMightPulseClient>
+                    {
+                        [1] = one,
+                        [2] = two,
+                        [3] = missing,
+                    }
+                )
+            );
+        });
+        var admin = await AdminSession.SignedInAsync(f);
+
+        var html = await (await admin.GetAsync("/admin/usage")).Content.ReadAsStringAsync();
+
+        Assert.Contains("3,000 <small>/ 30,000", html);
+        Assert.Contains("30 <small>/ 300", html);
+        Assert.Contains("data-usage-keys-reported=\"2\"", html);
+        Assert.Contains("data-usage-key=\"3\"", html);
+        Assert.Contains("Usage unavailable", html);
+        var keysHtml = await (await admin.GetAsync("/admin/keys")).Content.ReadAsStringAsync();
+        Assert.Contains("data-keys-total-quota", keysHtml);
+        Assert.Contains("3,000 / 30,000", keysHtml);
+        Assert.Equal(2, one.Usage.Calls);
+        Assert.Equal(2, two.Usage.Calls);
+        Assert.Equal(2, missing.Usage.Calls);
+    }
 
     [Fact]
     public async Task Every_live_call_is_recorded_with_its_source()
@@ -163,6 +222,7 @@ public class ApiUsageTests
         var html = await (await admin.GetAsync("/admin/usage")).Content.ReadAsStringAsync();
         Assert.Contains("data-data-sources", html);
         Assert.Contains("name=\"SiteSourceEnabled\"", html);
+        Assert.Contains("Enable website scraping (master switch)", html);
         Assert.Contains("name=\"MightPulseApiEnabled\"", html);
 
         var form = new Dictionary<string, string>
@@ -203,6 +263,16 @@ public class ApiUsageTests
         Assert.False(s.SiteSourceRespectRobots);
         Assert.Equal("https://www.mightpulse.com", s.SiteSourceBaseUrl);
         Assert.Equal(["player"], s.SiteSourceKinds);
-        Assert.Equal((12, 15, 10, 3), (s.SiteSourcePerMinute, s.SiteSourceMaxAgeMinutes, s.SiteSourceTimeoutSeconds, s.SiteSourceMaxWaitSeconds));
+        Assert.Equal(
+            (12, 15, 10, 3),
+            (s.SiteSourcePerMinute, s.SiteSourceMaxAgeMinutes, s.SiteSourceTimeoutSeconds, s.SiteSourceMaxWaitSeconds)
+        );
+
+        form.Remove("SiteSourceEnabled");
+        var off = await admin.PostFormAsync("/admin/usage", "/admin/usage/settings", form);
+        Assert.Contains("done=saved", off.Headers.Location!.OriginalString);
+        s = await f.Services.GetRequiredService<ISiteSettingsService>().GetAsync();
+        Assert.False(s.SiteSourceEnabled);
+        Assert.Equal(["player"], s.SiteSourceKinds);
     }
 }

@@ -1028,6 +1028,8 @@
   <data name="Admin.Crawler.Set.Unaffiliated" xml:space="preserve"><value>جلب اللاعبين غير المنتمين إلى تحالف الظاهرين في لوحات صدارة المملكة أيضًا</value></data>
   <data name="Admin.Crawler.CapacityLabel" xml:space="preserve"><value>ما تسمح به المفاتيح</value></data>
   <data name="Admin.Crawler.Capacity" xml:space="preserve"><value>{0} مفاتيح · {1} طلبًا في الدقيقة · {2} متبقٍّ اليوم · {3} في الوقت نفسه</value></data>
+  <data name="Admin.Crawler.NoCapacity" xml:space="preserve"><value>لا تتوفر سعة في مفاتيح API الآن. سينتظر الزاحف إعادة ضبط الحصة أو توفر مفتاح.</value></data>
+  <data name="Admin.Crawler.StatsSnapshot" xml:space="preserve"><value>تُعرض الأعداد وقت تحميل الصفحة. أعد تحميلها لرؤية التقدم.</value></data>
   <data name="Admin.Crawler.Set.Parallelism" xml:space="preserve"><value>عدد الطلبات في الوقت نفسه (1–64)</value></data>
   <data name="Admin.Crawler.Error.Parallelism" xml:space="preserve"><value>يجب أن يكون عدد الطلبات المتزامنة من 1 إلى 64.</value></data>
   <data name="Admin.Crawler.Set.Reserve" xml:space="preserve"><value>الطلبات اليومية المحجوزة للزوار (لكل المفاتيح معًا)</value></data>
@@ -1088,7 +1090,11 @@
   <data name="Admin.Usage.Set.HomeData" xml:space="preserve"><value>المملكة والتحالف وKvK والفعاليات: كل (دقائق)</value></data>
   <data name="Admin.Usage.Group.Sources" xml:space="preserve"><value>مصادر البيانات</value></data>
   <data name="Admin.Usage.Set.ApiEnabled" xml:space="preserve"><value>استخدام واجهة MightPulse البرمجية (المفاتيح والحصة)</value></data>
-  <data name="Admin.Usage.Set.SiteEnabled" xml:space="preserve"><value>القراءة من موقع MightPulse العام أولاً (مجاناً، بلا حصة)</value></data>
+  <data name="Admin.Usage.Set.SiteEnabled" xml:space="preserve"><value>تفعيل استخراج البيانات من الموقع (المفتاح الرئيسي)</value></data>
+  <data name="Admin.Usage.Set.SiteEnabledHelp" xml:space="preserve"><value>عند إيقافه، لا تُرسل أي طلبات إلى الموقع. تظل عمليات البحث عبر API والزاحف تعمل.</value></data>
+  <data name="Admin.Usage.KeysReported" xml:space="preserve"><value>أبلغ {0} من أصل {1} مفاتيح مفعّلة عن الحصة الحالية. تشمل المجاميع المفاتيح التي استجابت فقط.</value></data>
+  <data name="Admin.Usage.KeyBreakdown" xml:space="preserve"><value>مفاتيح API</value></data>
+  <data name="Admin.Usage.KeyUnavailable" xml:space="preserve"><value>بيانات الحصة غير متاحة</value></data>
   <data name="Admin.Usage.SiteToday" xml:space="preserve"><value>الموقع اليوم: {0} إجابة، و{1} لم تُستخدم (لم يجدها أو فشل، فسُئلت الواجهة البرمجية).</value></data>
   <data name="Admin.Usage.Set.SiteUrl" xml:space="preserve"><value>عنوان الموقع</value></data>
   <data name="Admin.Usage.Set.SiteKinds" xml:space="preserve"><value>ما يُقرأ من الموقع</value></data>
@@ -1417,6 +1423,14 @@
   <data name="Admin.GiftRedeem.Pause" xml:space="preserve"><value>إيقاف مؤقت</value></data>
   <data name="Admin.GiftRedeem.Resume" xml:space="preserve"><value>استئناف</value></data>
   <data name="Admin.GiftRedeem.Progress" xml:space="preserve"><value>التقدم لكل رمز</value></data>
+  <data name="Admin.GiftRedeem.ClaimsTitle" xml:space="preserve"><value>اللاعبون حسب رمز الهدية</value></data>
+  <data name="Admin.GiftRedeem.BackToProgress" xml:space="preserve"><value>العودة إلى تقدم الاسترداد</value></data>
+  <data name="Admin.GiftRedeem.ClaimsEmpty" xml:space="preserve"><value>لا يوجد لاعبون بهذه النتيجة لهذا الرمز.</value></data>
+  <data name="Admin.GiftRedeem.ClaimsUpdated" xml:space="preserve"><value>آخر تحديث</value></data>
+  <data name="Admin.GiftRedeem.ClaimsPages" xml:space="preserve"><value>صفحات قائمة اللاعبين</value></data>
+  <data name="Admin.GiftRedeem.ClaimsPrevious" xml:space="preserve"><value>السابق</value></data>
+  <data name="Admin.GiftRedeem.ClaimsNext" xml:space="preserve"><value>التالي</value></data>
+  <data name="Admin.GiftRedeem.ClaimsPage" xml:space="preserve"><value>الصفحة {0} · {1} لاعب</value></data>
   <data name="Admin.GiftRedeem.Rosters" xml:space="preserve"><value>قوائم أعضاء التحالفات</value></data>
   <data name="Admin.GiftRedeem.RostersHelp" xml:space="preserve"><value>سجّل كل أعضاء تحالف الآن، أو أضفه إلى المزامنة المجدولة ليُسجَّل الأعضاء الجدد أيضًا. يُتخطّى اللاعبون الموجودون في قائمة الحذف.</value></data>
   <data name="Admin.GiftRedeem.Kingdom" xml:space="preserve"><value>المملكة</value></data>
