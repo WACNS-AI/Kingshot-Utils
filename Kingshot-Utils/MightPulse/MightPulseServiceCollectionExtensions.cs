@@ -33,6 +33,7 @@ public static class MightPulseServiceCollectionExtensions
         services.AddSingleton<IMightPulseClientFactory, MightPulseClientFactory>();
         services.AddSingleton<History.SnapshotRecorder>();
         services.AddSingleton<Storage.StoredResourceStore>();
+        services.AddSingleton<Storage.StoredResourceSummary>();
         services.AddSingleton<Storage.BackgroundRefreshQueue>(sp => new Storage.BackgroundRefreshQueue(
             () => sp.GetRequiredService<IMightPulseRefresher>(),
             sp.GetService<ILogger<Storage.BackgroundRefreshQueue>>(),

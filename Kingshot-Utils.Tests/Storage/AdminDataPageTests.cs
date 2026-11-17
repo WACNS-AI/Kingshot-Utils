@@ -98,45 +98,57 @@ public class AdminDataPageTests
         Assert.Contains("data-kind=\"kingdom\" data-kind-count=\"1\"", html);
         Assert.Contains("datetime=\"" + Iso(Start - TimeSpan.FromHours(5)) + "\"", html); // oldest
         Assert.Contains("datetime=\"" + Iso(Start - TimeSpan.FromHours(1)) + "\"", html); // newest
-        Assert.Contains("data-resource-key=\"kingdom:7\"", html);
+        Assert.DoesNotContain("data-resource-key=", html);
+        Assert.DoesNotContain("data-browse", html);
     }
 
     [Fact]
-    public async Task Shows_who_refreshed_each_copy()
+    public async Task Summary_does_not_read_stored_payloads_even_with_an_old_search_link()
     {
         using var e = new Env();
-        var user = await UserSession.SignedInAsync(e.Site, SignInFlowTests.Id("Google", "refresher", name: "Rhea Refresher"));
-        await e.Store.SaveAsync(new StoredCopy("kingdom:7", "{}", MightPulseStatus.Ok, Start, 0, null, user.UserId));
-        await e.Seed("kingdom:8", TimeSpan.Zero);
+        await e.Seed("kingdom:7", TimeSpan.Zero);
+        await e.Seed(PlayerKey, TimeSpan.FromHours(1));
         var owner = await AdminSession.SignedInAsync(e.Site);
+        // In this disposable test database, any listing or payload-size scan now fails.
+        await e.Site.Services.GetRequiredService<IMySqlDb>().ExecuteAsync("ALTER TABLE stored_resources DROP COLUMN payload");
 
-        var html = await Body(await owner.GetAsync("/admin/data"));
+        var response = await owner.GetAsync("/admin/data?q=kingdom:");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var html = await Body(response);
 
-        var by = System
-            .Text.RegularExpressions.Regex.Matches(
-                html,
-                "<li class=\"admin-key\" data-resource-key=\"([^\"]+)\">.*?data-refreshed-by>(.*?)</p>",
-                System.Text.RegularExpressions.RegexOptions.Singleline
-            )
-            .ToDictionary(m => m.Groups[1].Value, m => m.Groups[2].Value);
-        Assert.Contains("Rhea Refresher", by["kingdom:7"]);
-        Assert.Contains("/admin/users?q=Rhea%20Refresher", by["kingdom:7"]);
-        Assert.Contains("Automatic", by["kingdom:8"]);
-        Assert.DoesNotContain("Rhea", by["kingdom:8"]);
+        Assert.Contains("data-stored-count=\"2\"", html);
+        Assert.Contains("data-kind=\"player\" data-kind-count=\"1\"", html);
+        Assert.Contains("data-kind=\"kingdom\" data-kind-count=\"1\"", html);
+        Assert.DoesNotContain("data-resource-key=", html);
     }
 
     [Fact]
-    public async Task Search_by_prefix()
+    public async Task Summary_is_reused_until_one_minute_has_elapsed()
     {
         using var e = new Env();
         await e.Seed("player:governor:1", TimeSpan.Zero);
-        await e.Seed("kingdom:7", TimeSpan.Zero);
         var owner = await AdminSession.SignedInAsync(e.Site);
 
-        var html = await Body(await owner.GetAsync("/admin/data?q=kingdom:"));
+        Assert.Contains("data-stored-count=\"1\"", await Body(await owner.GetAsync("/admin/data")));
+        await e.Seed("kingdom:7", TimeSpan.Zero);
+        e.Clock.Advance(TimeSpan.FromSeconds(59));
+        Assert.Contains("data-stored-count=\"1\"", await Body(await owner.GetAsync("/admin/data")));
 
-        Assert.Contains("data-resource-key=\"kingdom:7\"", html);
-        Assert.DoesNotContain("data-resource-key=\"player:governor:1\"", html);
+        e.Clock.Advance(TimeSpan.FromSeconds(1));
+        Assert.Contains("data-stored-count=\"2\"", await Body(await owner.GetAsync("/admin/data")));
+    }
+
+    [Fact]
+    public async Task Empty_summary_has_zero_copies_and_no_date_range()
+    {
+        using var e = new Env();
+        var owner = await AdminSession.SignedInAsync(e.Site);
+        var response = await owner.GetAsync("/admin/data");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var html = await Body(response);
+        Assert.Contains("data-stored-count=\"0\"", html);
+        Assert.DoesNotContain("admin-data-range", html);
+        Assert.DoesNotContain("data-kind=", html);
     }
 
     [Fact]

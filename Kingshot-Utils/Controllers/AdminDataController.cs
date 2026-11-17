@@ -1,5 +1,4 @@
 using Kingshot_Utils.Admin;
-using Kingshot_Utils.Data;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Storage;
 using Kingshot_Utils.Settings;
@@ -8,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Kingshot_Utils.Controllers;
 
-/// <summary>Owner page over the stored MightPulse copies: counts, search, and refresh / delete (also from memory).</summary>
+/// <summary>Owner summary of stored MightPulse data, with home refresh and image settings.</summary>
 [Route("admin/data")]
 [Authorize(Policy = AdminAuth.OwnerPolicy)]
 public sealed class AdminDataController(
@@ -16,11 +15,10 @@ public sealed class AdminDataController(
     RefreshService refresh,
     MightPulseCache cache,
     ISiteSettingsService settings,
-    IMySqlDb db,
+    StoredResourceSummary summary,
     Kingshot_Utils.Images.ImageStore images
 ) : Controller
 {
-    public const int ResultLimit = 100;
     public const string DeleteAllWord = "DELETE";
 
     private static readonly string[] DoneCodes =
@@ -39,11 +37,8 @@ public sealed class AdminDataController(
     private static readonly string[] OutcomeCodes = ["ok", "pending", "notfound", "failed", "nokey", "blocked"];
 
     [HttpGet("")]
-    public async Task<IActionResult> Index(string? q, string? done, string? error, string? r, CancellationToken ct)
+    public async Task<IActionResult> Index(string? done, string? error, string? r, CancellationToken ct)
     {
-        q = q?.Trim();
-        if (q is { Length: > 200 })
-            q = q[..200];
         var s = await settings.GetAsync(ct);
         var home = new List<(string Key, string Outcome)>();
         if (string.Equals(done, "home", StringComparison.Ordinal) && s.HomeKingdomId is { } kid && r is not null)
@@ -54,44 +49,19 @@ public sealed class AdminDataController(
                 home.Add((keys[i], outcomes[i]));
         }
 
-        var copies = await store.SearchAsync(q, ResultLimit, ct);
-        var userIds = copies.Where(c => c.RefreshedByUserId is not null).Select(c => c.RefreshedByUserId!.Value).Distinct().ToList();
-        var users = new Dictionary<long, string>();
-        if (userIds.Count > 0)
-        {
-            foreach (
-                var u in await db.QueryAsync<UserName>(
-                    "SELECT id AS Id, display_name AS DisplayName FROM users WHERE id IN @userIds",
-                    new { userIds },
-                    ct: ct
-                )
-            )
-                users[u.Id] = u.DisplayName;
-        }
-
         return View(
             new AdminDataPageModel(
-                await store.StatsAsync(ct),
-                await store.KindCountsAsync(ct),
-                copies,
-                q,
+                await summary.GetAsync(ct),
                 DoneCodes.FirstOrDefault(c => string.Equals(c, done, StringComparison.Ordinal)),
                 error is "confirm" or "images" ? error : null,
                 home,
                 s.HomeKingdomId is not null,
-                users,
                 await images.StatsAsync(ct),
                 string.Join("\n", s.ImageSourceHosts),
                 s.ImageMaxKilobytes,
                 s.ImageRefreshDays
             )
         );
-    }
-
-    private sealed class UserName
-    {
-        public long Id { get; set; }
-        public string DisplayName { get; set; } = "";
     }
 
     [HttpPost("refresh")]
@@ -193,15 +163,11 @@ public sealed class AdminDataController(
 }
 
 public sealed record AdminDataPageModel(
-    StoredStats Stats,
-    IReadOnlyList<KindCount> Kinds,
-    IReadOnlyList<StoredCopy> Copies,
-    string? Query,
+    StoredSummary Stats,
     string? Done,
     string? Error,
     IReadOnlyList<(string Key, string Outcome)> HomeResults,
     bool HasHome,
-    IReadOnlyDictionary<long, string> Users,
     Kingshot_Utils.Images.ImageStats Images,
     string ImageHosts,
     int ImageMaxKilobytes,

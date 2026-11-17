@@ -708,7 +708,8 @@
   <data name="Admin.Tab.Data" xml:space="preserve"><value>البيانات المخزّنة</value></data>
   <data name="Admin.Data.Title" xml:space="preserve"><value>البيانات المخزّنة</value></data>
   <data name="Admin.Data.Heading" xml:space="preserve"><value>البيانات المخزّنة</value></data>
-  <data name="Admin.Data.Help" xml:space="preserve"><value>تُعرض كل الصفحات من هذه النسخ المحفوظة لبيانات MightPulse. التحديث من هنا يتجاوز حدود الزوار، وحذف نسخة يزيلها من الذاكرة أيضاً.</value></data>
+  <data name="Admin.Data.Help" xml:space="preserve"><value>ملخص بيانات MightPulse المحفوظة التي يستخدمها الموقع.</value></data>
+  <data name="Admin.Data.SummaryFreshness" xml:space="preserve"><value>قد تستغرق الإحصاءات حتى دقيقة واحدة لإظهار التغييرات.</value></data>
   <data name="Admin.Data.Copies" xml:space="preserve"><value>نسخة مخزّنة</value></data>
   <data name="Admin.Data.Oldest" xml:space="preserve"><value>أقدم جلب</value></data>
   <data name="Admin.Data.Newest" xml:space="preserve"><value>أحدث جلب</value></data>

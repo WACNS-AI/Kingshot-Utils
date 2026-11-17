@@ -708,7 +708,8 @@
   <data name="Admin.Tab.Data" xml:space="preserve"><value>Stored data</value></data>
   <data name="Admin.Data.Title" xml:space="preserve"><value>Stored data</value></data>
   <data name="Admin.Data.Heading" xml:space="preserve"><value>Stored data</value></data>
-  <data name="Admin.Data.Help" xml:space="preserve"><value>Every page is served from these saved copies of MightPulse data. Refreshing here ignores the visitor limits; deleting a copy also drops it from memory.</value></data>
+  <data name="Admin.Data.Help" xml:space="preserve"><value>Summary of saved MightPulse data used by the site.</value></data>
+  <data name="Admin.Data.SummaryFreshness" xml:space="preserve"><value>Statistics may take up to one minute to reflect changes.</value></data>
   <data name="Admin.Data.Copies" xml:space="preserve"><value>copies stored</value></data>
   <data name="Admin.Data.Oldest" xml:space="preserve"><value>Oldest fetched</value></data>
   <data name="Admin.Data.Newest" xml:space="preserve"><value>newest fetched</value></data>
