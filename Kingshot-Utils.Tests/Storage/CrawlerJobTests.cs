@@ -445,6 +445,125 @@ public class CrawlerJobTests
     }
 
     [Fact]
+    public async Task Never_attempted_work_precedes_a_recently_attempted_due_revisit()
+    {
+        using var e = new Env();
+        await e.Configure(s => Home(s) with
+        {
+            CrawlerScope = CrawlerScope.List,
+            CrawlerKingdoms = [],
+            CrawlerMaxCallsPerMinute = 1,
+            CrawlerPriorityAfterOverdueHours = 24,
+            CrawlerPriorityAfterFetchHours = 336,
+        });
+        await e.Job.EnqueueAsync(["alliance:1241:NEW", "alliance:1241:OLD"], T0.AddHours(-1));
+        await e.Db.ExecuteAsync(
+            "UPDATE crawl_queue SET queue_class = 1, last_attempt_utc = @fetched, last_fetched_utc = @fetched WHERE resource_key = @key",
+            new { fetched = T0.AddHours(-2).UtcDateTime, key = "alliance:1241:OLD" }
+        );
+
+        Assert.Equal(1, await e.Job.RunOnceAsync(T0, default));
+        Assert.Equal(["alliance:1241:NEW"], e.Refresher.Calls);
+        Assert.Equal(1, await e.Job.RunOnceAsync(T0.AddMinutes(1), default));
+        Assert.Equal(["alliance:1241:NEW", "alliance:1241:OLD"], e.Refresher.Calls);
+    }
+
+    [Theory]
+    [InlineData(-25, -2)] // overdue threshold
+    [InlineData(-1, -337)] // time since the last successful fetch
+    public async Task Urgent_due_revisit_precedes_never_attempted_work(int dueHours, int fetchedHours)
+    {
+        using var e = new Env();
+        await e.Configure(s => Home(s) with
+        {
+            CrawlerScope = CrawlerScope.List,
+            CrawlerKingdoms = [],
+            CrawlerMaxCallsPerMinute = 1,
+            CrawlerPriorityAfterOverdueHours = 24,
+            CrawlerPriorityAfterFetchHours = 336,
+        });
+        await e.Job.EnqueueAsync(["alliance:1241:NEW"], T0.AddHours(-1));
+        await e.Job.EnqueueAsync(["alliance:1241:OLD"], T0.AddHours(dueHours));
+        await e.Db.ExecuteAsync(
+            "UPDATE crawl_queue SET queue_class = 1, last_attempt_utc = @attempt, last_fetched_utc = @fetched WHERE resource_key = @key",
+            new { attempt = T0.AddHours(-2).UtcDateTime, fetched = T0.AddHours(fetchedHours).UtcDateTime, key = "alliance:1241:OLD" }
+        );
+
+        Assert.Equal(1, await e.Job.RunOnceAsync(T0, default));
+        Assert.Equal(["alliance:1241:OLD"], e.Refresher.Calls);
+    }
+
+    [Fact]
+    public async Task Revisits_matching_both_thresholds_are_selected_only_once()
+    {
+        using var e = new Env();
+        await e.Configure(s => Home(s) with
+        {
+            CrawlerScope = CrawlerScope.List,
+            CrawlerKingdoms = [],
+            CrawlerMaxCallsPerMinute = 2,
+            CrawlerPriorityAfterOverdueHours = 24,
+            CrawlerPriorityAfterFetchHours = 336,
+        });
+        await e.Job.EnqueueAsync(["alliance:1241:OLD"], T0.AddHours(-25));
+        await e.Job.EnqueueAsync(["alliance:1241:NEW"], T0.AddHours(-1));
+        await e.Db.ExecuteAsync(
+            "UPDATE crawl_queue SET queue_class = 1, last_attempt_utc = @fetched, last_fetched_utc = @fetched WHERE resource_key = @key",
+            new { fetched = T0.AddHours(-337).UtcDateTime, key = "alliance:1241:OLD" }
+        );
+
+        Assert.Equal(2, await e.Job.RunOnceAsync(T0, default));
+        Assert.Equal(["alliance:1241:OLD", "alliance:1241:NEW"], e.Refresher.Calls);
+    }
+
+    [Fact]
+    public async Task Due_free_follow_up_precedes_never_attempted_work()
+    {
+        using var e = new Env();
+        await e.Configure(s => Home(s) with
+        {
+            CrawlerScope = CrawlerScope.List,
+            CrawlerKingdoms = [],
+            CrawlerMaxCallsPerMinute = 1,
+        });
+        await e.Job.EnqueueAsync(["alliance:1241:NEW", "alliance:1241:FUP"], T0.AddMinutes(-1));
+        await e.Db.ExecuteAsync(
+            "UPDATE crawl_queue SET queue_class = 2, last_attempt_utc = @attempt, last_outcome = 'queued' WHERE resource_key = @key",
+            new { attempt = T0.AddMinutes(-2).UtcDateTime, key = "alliance:1241:FUP" }
+        );
+
+        Assert.Equal(1, await e.Job.RunOnceAsync(T0, default));
+        Assert.Equal(["alliance:1241:FUP"], e.Refresher.Calls);
+    }
+
+    [Fact]
+    public async Task Expired_follow_up_yields_to_never_attempted_work()
+    {
+        using var e = new Env();
+        await e.Configure(s => Home(s) with
+        {
+            CrawlerScope = CrawlerScope.List,
+            CrawlerKingdoms = [],
+            CrawlerMaxCallsPerMinute = 1,
+        });
+        await e.Job.EnqueueAsync(["alliance:1241:NEW", "alliance:1241:FUP"], T0.AddMinutes(-1));
+        await e.Db.ExecuteAsync(
+            "UPDATE crawl_queue SET queue_class = 2, last_attempt_utc = @attempt, last_outcome = 'queued' WHERE resource_key = @key",
+            new { attempt = T0.AddMinutes(-11).UtcDateTime, key = "alliance:1241:FUP" }
+        );
+
+        Assert.Equal(1, await e.Job.RunOnceAsync(T0, default));
+        Assert.Equal(["alliance:1241:NEW"], e.Refresher.Calls);
+        Assert.Equal(
+            "expired",
+            await e.Db.QuerySingleOrDefaultAsync<string>(
+                "SELECT last_outcome FROM crawl_queue WHERE resource_key = @key",
+                new { key = "alliance:1241:FUP" }
+            )
+        );
+    }
+
+    [Fact]
     public async Task Crawler_page_saves_validates_and_clears_the_queue_when_the_scope_changes()
     {
         using var f = new SiteFactory();
@@ -460,6 +579,8 @@ public class CrawlerJobTests
                 ["scope"] = scope,
                 ["kingdoms"] = kingdoms,
                 ["intervalHours"] = "6",
+                ["priorityAfterFetchHours"] = "336",
+                ["priorityAfterOverdueHours"] = "24",
                 ["maxCallsPerDay"] = "3000",
                 ["maxCallsPerMinute"] = "30",
                 ["tickSeconds"] = "20",
@@ -477,12 +598,20 @@ public class CrawlerJobTests
         Assert.Equal(HttpStatusCode.OK, bad.StatusCode);
         Assert.Contains("data-admin-errors=\"Kingdoms\"", await bad.Content.ReadAsStringAsync());
 
+        var invalidPriority = Form("List", "2585");
+        invalidPriority["priorityAfterOverdueHours"] = "8761";
+        var invalid = await admin.PostFormAsync("/admin/crawler", "/admin/crawler/settings", invalidPriority);
+        Assert.Equal(HttpStatusCode.OK, invalid.StatusCode);
+        Assert.Contains("PriorityAfterOverdue", await invalid.Content.ReadAsStringAsync());
+
         var ok = await admin.PostFormAsync("/admin/crawler", "/admin/crawler/settings", Form("List", "2585, 1241 2585"));
         Assert.Contains("done=saved", ok.Headers.Location!.OriginalString);
         var s = await settings.GetAsync();
         Assert.Equal(CrawlerScope.List, s.CrawlerScope);
         Assert.Equal([2585, 1241], s.CrawlerKingdoms);
         Assert.Equal(6, s.CrawlerIntervalHours);
+        Assert.Equal(336, s.CrawlerPriorityAfterFetchHours);
+        Assert.Equal(24, s.CrawlerPriorityAfterOverdueHours);
         Assert.Equal(3, s.SearchMinChars);
         Assert.True(s.CrawlerRefreshStored);
         Assert.False(s.CrawlerEnabled);

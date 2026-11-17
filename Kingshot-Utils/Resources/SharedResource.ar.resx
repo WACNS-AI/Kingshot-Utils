@@ -980,6 +980,9 @@
   <data name="Admin.Crawler.Set.Kingdoms" xml:space="preserve"><value>أرقام الممالك</value></data>
   <data name="Admin.Crawler.Set.KingdomsHelp" xml:space="preserve"><value>تُستخدم عند اختيار "الممالك المدرجة أدناه". افصل الأرقام بفواصل أو مسافات. تغيير الممالك يعيد بدء الزحف من البداية.</value></data>
   <data name="Admin.Crawler.Set.Interval" xml:space="preserve"><value>إعادة الجلب بعد (ساعات)</value></data>
+  <data name="Admin.Crawler.Set.PriorityAfterOverdue" xml:space="preserve"><value>أولوية لإعادة الجلب المتأخرة (بالساعات)</value></data>
+  <data name="Admin.Crawler.Set.PriorityAfterFetch" xml:space="preserve"><value>أولوية لإعادة الجلب منذ آخر جلب ناجح (بالساعات)</value></data>
+  <data name="Admin.Crawler.Set.PriorityHelp" xml:space="preserve"><value>تُعالَج متابعات التحديث المجانية أولاً، ثم العناصر التي لم تُجرَّب، إلا إذا بلغت إعادة جلب مستحقة أحد الحدّين. اضبط الحد على 0 لتعطيله. تغيير القيم لا يعيد ضبط قائمة الانتظار.</value></data>
   <data name="Admin.Crawler.Set.PerDay" xml:space="preserve"><value>الحد الأقصى للطلبات يوميًا</value></data>
   <data name="Admin.Crawler.Set.PerMinute" xml:space="preserve"><value>الحد الأقصى للطلبات في الدقيقة</value></data>
   <data name="Admin.Crawler.Set.Tick" xml:space="preserve"><value>التشغيل كل (ثانية)</value></data>
@@ -1013,6 +1016,8 @@
   <data name="Admin.Crawler.Error.KingdomsEmpty" xml:space="preserve"><value>أدرج رقم مملكة واحدًا على الأقل.</value></data>
   <data name="Admin.Crawler.Error.NoHome" xml:space="preserve"><value>لا توجد مملكة رئيسية بعد. حدّدها في الإعدادات، أو اختر ممالك مدرجة.</value></data>
   <data name="Admin.Crawler.Error.Interval" xml:space="preserve"><value>يجب أن تكون الفترة من 1 إلى 720 ساعة.</value></data>
+  <data name="Admin.Crawler.Error.PriorityAfterOverdue" xml:space="preserve"><value>يجب أن تكون أولوية التأخر من 0 إلى 8760 ساعة.</value></data>
+  <data name="Admin.Crawler.Error.PriorityAfterFetch" xml:space="preserve"><value>يجب أن تكون أولوية آخر جلب من 0 إلى 8760 ساعة.</value></data>
   <data name="Admin.Crawler.Error.PerDay" xml:space="preserve"><value>يجب أن تكون الطلبات اليومية من 0 إلى 1,000,000.</value></data>
   <data name="Admin.Crawler.Error.PerMinute" xml:space="preserve"><value>يجب أن تكون الطلبات في الدقيقة من 1 إلى 1000.</value></data>
   <data name="Admin.Crawler.Error.Tick" xml:space="preserve"><value>التشغيل كل 5 إلى 3600 ثانية.</value></data>

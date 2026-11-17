@@ -226,7 +226,7 @@
         <form method="post" action="/admin/crawler/settings" class="admin-form crawler-settings" data-crawler-settings>
             @Html.AntiForgeryToken()
 
-            <details class="admin-fold" open="@AnyBad("Scope", "Kingdoms", "KingdomsEmpty", "NoHome", "Interval")">
+            <details class="admin-fold" open="@AnyBad("Scope", "Kingdoms", "KingdomsEmpty", "NoHome", "Interval", "PriorityAfterFetch", "PriorityAfterOverdue")">
                 <summary>
                     <span class="admin-fold-text">
                         <span class="admin-fold-title">@L["Admin.Crawler.Fold.Schedule"]</span>
@@ -262,7 +262,16 @@
                             <input class="form-control@(Bad("Interval") ? " is-invalid" : "")" id="c-interval" name="intervalHours" type="number" inputmode="numeric" min="1" max="720" required value="@f.IntervalHours" list="c-interval-presets" />
                             <datalist id="c-interval-presets"><option value="6"></option><option value="12"></option><option value="24"></option><option value="48"></option><option value="168"></option></datalist>
                         </div>
+                        <div>
+                            <label class="form-label" for="c-priority-overdue">@L["Admin.Crawler.Set.PriorityAfterOverdue"]</label>
+                            <input class="form-control@(Bad("PriorityAfterOverdue") ? " is-invalid" : "")" id="c-priority-overdue" name="priorityAfterOverdueHours" type="number" inputmode="numeric" min="0" max="8760" required value="@f.PriorityAfterOverdueHours" />
+                        </div>
+                        <div>
+                            <label class="form-label" for="c-priority-fetch">@L["Admin.Crawler.Set.PriorityAfterFetch"]</label>
+                            <input class="form-control@(Bad("PriorityAfterFetch") ? " is-invalid" : "")" id="c-priority-fetch" name="priorityAfterFetchHours" type="number" inputmode="numeric" min="0" max="8760" required value="@f.PriorityAfterFetchHours" />
+                        </div>
                     </div>
+                    <p class="meta">@L["Admin.Crawler.Set.PriorityHelp"]</p>
                 </div>
             </details>
 

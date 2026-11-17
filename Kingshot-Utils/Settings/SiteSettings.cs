@@ -53,6 +53,12 @@ public sealed record SiteSettings
     /// </summary>
     public int CrawlerIntervalHours { get; init; } = 168;
 
+    /// <summary>Due items last fetched before this many hours ago outrank never-attempted items. 0 disables this override.</summary>
+    public int CrawlerPriorityAfterFetchHours { get; init; } = 336;
+
+    /// <summary>Items due for this many hours outrank never-attempted items. 0 disables this override.</summary>
+    public int CrawlerPriorityAfterOverdueHours { get; init; } = 168;
+
     public int CrawlerMaxCallsPerDay { get; init; } = 5000;
     public int CrawlerMaxCallsPerMinute { get; init; } = 60;
     public int CrawlerTickSeconds { get; init; } = 30;
