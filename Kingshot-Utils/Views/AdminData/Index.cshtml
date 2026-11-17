@@ -6,7 +6,6 @@
 
     string Iso(DateTimeOffset t) => t.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
     string Plain(DateTimeOffset t) => t.UtcDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) + " UTC";
-    var kb = Math.Max(0, (Model.Stats.TotalBytes + 512) / 1024).ToString("N0", CultureInfo.InvariantCulture);
 }
 
 <div class="admin">
@@ -34,10 +33,11 @@
         <h2 class="admin-card-title" id="data-stored">@L["Admin.Data.Heading"]</h2>
     </div>
     <p class="meta admin-card-lede">@L["Admin.Data.Help"]</p>
+    <p class="meta">@L["Admin.Data.SummaryFreshness"]</p>
 
     <p class="admin-data-stats" data-stored-count="@Model.Stats.Count">
         <strong>@Model.Stats.Count.ToString("N0", CultureInfo.InvariantCulture)</strong>
-        <span class="meta">@L["Admin.Data.Copies"] · @kb KB</span>
+        <span class="meta">@L["Admin.Data.Copies"]</span>
     </p>
     @if (Model.Stats is { Oldest: { } oldest, Newest: { } newest })
     {
@@ -48,10 +48,10 @@
             <time datetime="@Iso(newest)" data-local="both">@Plain(newest)</time>
         </p>
     }
-    @if (Model.Kinds.Count > 0)
+    @if (Model.Stats.Kinds.Count > 0)
     {
         <ul class="admin-data-kinds" aria-label="@L["Admin.Data.ByKind"]">
-            @foreach (var k in Model.Kinds)
+            @foreach (var k in Model.Stats.Kinds)
             {
                 <li class="chip" data-kind="@k.Kind" data-kind-count="@k.Count"><code dir="ltr">@k.Kind</code> <span>@k.Count.ToString("N0", CultureInfo.InvariantCulture)</span></li>
             }
@@ -81,71 +81,6 @@
                 </li>
             }
         </ul>
-    }
-    </section>
-
-    <section class="admin-card" aria-labelledby="data-browse">
-    <div class="admin-card-head">
-        <h2 class="admin-card-title" id="data-browse">@L["Admin.Data.BrowseTitle"]</h2>
-    </div>
-    <form method="get" action="/admin/data" class="admin-form admin-data-search" role="search">
-        <label class="form-label" for="q">@L["Admin.Data.Search"]</label>
-        <div class="admin-data-search-row">
-            <input class="form-control" id="q" name="q" type="search" dir="ltr" maxlength="200" autocomplete="off" spellcheck="false" placeholder="player:governor:" value="@Model.Query" />
-            <button type="submit" class="btn btn-outline-primary">@L["Admin.Data.SearchGo"]</button>
-        </div>
-    </form>
-
-    @if (Model.Copies.Count == 0)
-    {
-        <p class="meta" data-data-empty>@L["Admin.Data.Empty"]</p>
-    }
-    else
-    {
-        <ul class="admin-keys">
-            @foreach (var c in Model.Copies)
-            {
-                <li class="admin-key" data-resource-key="@c.Key">
-                    <div class="admin-key-main">
-                        <code dir="ltr" class="admin-key-mask">@c.Key</code>
-                        <span class="admin-state @(c.Status == Kingshot_Utils.MightPulse.MightPulseStatus.Ok ? "admin-state--ok" : "admin-state--bad")">@c.Status</span>
-                    </div>
-                    <p class="meta">
-                        @L["Admin.Data.Fetched"]
-                        <time datetime="@Iso(c.FetchedUtc)" data-local="both">@Plain(c.FetchedUtc)</time>
-                        · @((c.Json.Length / 1024.0).ToString("0.#", CultureInfo.InvariantCulture)) KB
-                    </p>
-                    <p class="meta" data-refreshed-by>
-                        @L["Admin.Data.RefreshedBy"]
-                        @if (c.RefreshedByUserId is { } uid)
-                        {
-                            var name = Model.Users.TryGetValue(uid, out var n) ? n : "#" + uid.ToString(CultureInfo.InvariantCulture);
-                            <a href="/admin/users?q=@Uri.EscapeDataString(Model.Users.ContainsKey(uid) ? name : uid.ToString(CultureInfo.InvariantCulture))" dir="auto">@name</a>
-                        }
-                        else
-                        {
-                            <span>@L["Admin.Data.Automatic"]</span>
-                        }
-                    </p>
-                    <div class="admin-key-actions">
-                        <form method="post" action="/admin/data/refresh">
-                            @Html.AntiForgeryToken()
-                            <input type="hidden" name="resourceKey" value="@c.Key" />
-                            <button type="submit" class="btn btn-outline-primary">@L["Admin.Data.Refresh"]</button>
-                        </form>
-                        <form method="post" action="/admin/data/delete">
-                            @Html.AntiForgeryToken()
-                            <input type="hidden" name="resourceKey" value="@c.Key" />
-                            <button type="submit" class="btn btn-outline-primary admin-btn-danger">@L["Admin.Data.Delete"]</button>
-                        </form>
-                    </div>
-                </li>
-            }
-        </ul>
-        @if (Model.Copies.Count >= AdminDataController.ResultLimit)
-        {
-            <p class="meta">@string.Format(L["Admin.Data.Limited"].Value, AdminDataController.ResultLimit)</p>
-        }
     }
     </section>
 
