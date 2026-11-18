@@ -444,14 +444,14 @@
   <data name="Admin.Keys.Delete" xml:space="preserve"><value>حذف</value></data>
   <data name="Admin.Keys.AddTitle" xml:space="preserve"><value>إضافة مفتاح</value></data>
   <data name="Admin.Keys.AddHelp" xml:space="preserve"><value>يُختبر المفتاح مع MightPulse قبل حفظه.</value></data>
-  <data name="Admin.Keys.Label" xml:space="preserve"><value>التسمية (حتى 80 حرفًا)</value></data>
+  <data name="Admin.Keys.Label" xml:space="preserve"><value>التسمية (اختيارية؛ تُرقّم تلقائيًا عند تركها فارغة)</value></data>
   <data name="Admin.Keys.Key" xml:space="preserve"><value>مفتاح API (من 8 إلى 200 حرف)</value></data>
   <data name="Admin.Keys.Add" xml:space="preserve"><value>اختبار المفتاح وحفظه</value></data>
   <data name="Admin.Keys.Done.added" xml:space="preserve"><value>اختُبر المفتاح وحُفظ.</value></data>
   <data name="Admin.Keys.Done.enabled" xml:space="preserve"><value>فُعّل المفتاح.</value></data>
   <data name="Admin.Keys.Done.disabled" xml:space="preserve"><value>عُطّل المفتاح.</value></data>
   <data name="Admin.Keys.Done.deleted" xml:space="preserve"><value>حُذف المفتاح.</value></data>
-  <data name="Admin.Keys.Error.KeyLabel" xml:space="preserve"><value>أدخل تسمية من 1 إلى 80 حرفًا.</value></data>
+  <data name="Admin.Keys.Error.KeyLabel" xml:space="preserve"><value>يجب ألا تتجاوز التسمية 80 حرفًا.</value></data>
   <data name="Admin.Keys.Error.KeyLength" xml:space="preserve"><value>يجب أن يتراوح طول المفتاح بين 8 و200 حرف.</value></data>
   <data name="Admin.Keys.Error.KeyRejected" xml:space="preserve"><value>رفض MightPulse هذا المفتاح. لم يُحفظ شيء.</value></data>
   <data name="Admin.Keys.Error.KeyUnreachable" xml:space="preserve"><value>لم يردّ MightPulse فتعذّر فحص المفتاح. لم يُحفظ شيء. حاول بعد دقائق.</value></data>
