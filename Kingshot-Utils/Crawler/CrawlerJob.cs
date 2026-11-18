@@ -138,7 +138,7 @@ public sealed class CrawlerJob(
             CrawlerCapacity? capacity = null;
             if (s.CrawlerAutoScale && pool is not null)
             {
-                // As fast as the keys allow: their per-minute limits (less the visitors' share) and what they have left today.
+                // As fast as the account groups allow: their minute limits (less visitors' share) and remaining daily room.
                 await pool.EnsureLoadedAsync(ct).ConfigureAwait(false);
                 capacity = CrawlerCapacity.From(pool.Snapshot(), s, now);
                 budget = Math.Min((int)Math.Ceiling(capacity.PerMinute * tickSeconds / 60.0), capacity.LeftToday);

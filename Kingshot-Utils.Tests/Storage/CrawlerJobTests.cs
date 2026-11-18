@@ -280,7 +280,7 @@ public class CrawlerJobTests
         );
 
         Assert.Equal(4, await e.Job.RunOnceAsync(T0, default)); // kingdom + 3 alliances, well within 2 × 30 a minute
-        Assert.Equal(new CrawlerCapacity(2, 60, 10_000, 12), e.Job.LastCapacity);
+        Assert.Equal(new CrawlerCapacity(2, 30, 5_000, 12), e.Job.LastCapacity);
 
         using var none = new Env(new Kingshot_Utils.MightPulse.Keys.ApiKeyPool(new FakeApiKeyStore(), TimeProvider.System));
         await none.Configure(s => Home(s) with { CrawlerAutoScale = true });

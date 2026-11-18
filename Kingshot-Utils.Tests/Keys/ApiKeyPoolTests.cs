@@ -28,7 +28,7 @@ public class ApiKeyPoolTests
     }
 
     [Fact]
-    public async Task Picks_key_with_most_daily_quota_left()
+    public async Task Every_key_observes_the_same_account_quota()
     {
         _store.Add(1).Add(2);
         var pool = Pool();
@@ -36,19 +36,35 @@ public class ApiKeyPoolTests
         pool.LeaseOf(1)!.Governor.Observe(Day(100));
         pool.LeaseOf(2)!.Governor.Observe(Day(900));
 
-        Assert.Equal(2, (await Lease(pool)).KeyId);
+        Assert.Same(pool.LeaseOf(1)!.Governor, pool.LeaseOf(2)!.Governor);
+        Assert.Equal(900, pool.LeaseOf(1)!.Governor.Latest!.RemainingDay);
     }
 
     [Fact]
-    public async Task Picks_key_with_the_largest_share_of_its_quota_left()
+    public async Task Adding_a_key_does_not_reset_the_account_quota()
     {
         _store.Add(1).Add(2);
         var pool = Pool();
         await pool.ReloadAsync();
-        pool.LeaseOf(1)!.Governor.Observe(new RateLimitSnapshot(null, null, null, 10000, 6785, null)); // 68% left
-        pool.LeaseOf(2)!.Governor.Observe(new RateLimitSnapshot(null, null, null, 5000, 4999, null)); // ~100% left
+        pool.LeaseOf(1)!.Governor.Observe(Day(0));
+        _store.Add(3);
+        await pool.ReloadAsync();
+        Assert.Null(await pool.AcquireAsync("r", CallPriority.Interactive, 0, default));
+        Assert.Equal(0, pool.LeaseOf(3)!.Governor.Latest!.RemainingDay);
+    }
 
-        Assert.Equal(2, (await Lease(pool)).KeyId); // more calls left on key 1, but a smaller share
+    [Fact]
+    public async Task Keys_from_different_accounts_have_independent_quota()
+    {
+        _store.Add(1, accountGroup: "account-a").Add(2, accountGroup: "account-b");
+        using var pool = Pool();
+        await pool.ReloadAsync();
+        pool.LeaseOf(1)!.Governor.Observe(Day(0));
+        pool.LeaseOf(2)!.Governor.Observe(Day(100));
+
+        Assert.NotSame(pool.LeaseOf(1)!.Governor, pool.LeaseOf(2)!.Governor);
+        Assert.Equal(2, (await Lease(pool)).KeyId);
+        Assert.Equal(0, pool.LeaseOf(1)!.Governor.Latest!.RemainingDay);
     }
 
     [Fact]
@@ -59,22 +75,22 @@ public class ApiKeyPoolTests
         await pool.ReloadAsync();
         pool.LeaseOf(1)!.Governor.Observe(Day(500));
         pool.LeaseOf(2)!.Governor.Observe(Day(900));
-        Assert.Equal(2, (await Lease(pool, "player|1")).KeyId);
+        Assert.Equal(1, (await Lease(pool, "player|1")).KeyId);
 
-        pool.LeaseOf(1)!.Governor.Observe(Day(5000)); // would now win on quota alone
+        pool.LeaseOf(1)!.Governor.Observe(Day(5000));
         _time.Advance(TimeSpan.FromMinutes(9));
-        Assert.Equal(2, (await Lease(pool, "player|1")).KeyId);
+        Assert.Equal(1, (await Lease(pool, "player|1")).KeyId);
     }
 
     [Fact]
-    public async Task Sticky_expires_after_10_minutes()
+    public async Task Sticky_expires_after_10_minutes_without_changing_account_quota()
     {
         _store.Add(1).Add(2);
         var pool = Pool();
         await pool.ReloadAsync();
         pool.LeaseOf(1)!.Governor.Observe(Day(500));
         pool.LeaseOf(2)!.Governor.Observe(Day(900));
-        Assert.Equal(2, (await Lease(pool, "player|1")).KeyId);
+        Assert.Equal(1, (await Lease(pool, "player|1")).KeyId);
 
         pool.LeaseOf(1)!.Governor.Observe(Day(5000));
         _time.Advance(TimeSpan.FromMinutes(10) + TimeSpan.FromSeconds(1));
@@ -82,7 +98,7 @@ public class ApiKeyPoolTests
     }
 
     [Fact]
-    public async Task QuotaExhausted_blocks_key_until_retry_after_and_next_key_is_used()
+    public async Task QuotaExhausted_blocks_every_key_until_retry_after()
     {
         _store.Add(1).Add(2);
         var pool = Pool();
@@ -94,7 +110,7 @@ public class ApiKeyPoolTests
         Assert.Equal(1, first.KeyId);
         pool.Report(first, MightPulseStatus.QuotaExhausted, TimeSpan.FromSeconds(30));
 
-        Assert.Equal(2, (await Lease(pool, "a")).KeyId);
+        Assert.Null(await pool.AcquireAsync("a", CallPriority.Interactive, 0, default));
         Assert.NotNull(Assert.Single(pool.Snapshot(), h => h.KeyId == 1).BlockedUntil);
 
         _time.Advance(TimeSpan.FromSeconds(31));
@@ -219,7 +235,7 @@ public class ApiKeyPoolTests
     }
 
     [Fact]
-    public async Task Background_refused_when_combined_remaining_at_or_below_reserve()
+    public async Task Background_refused_when_account_remaining_at_or_below_reserve()
     {
         _store.Add(1).Add(2);
         var pool = Pool();
@@ -231,17 +247,18 @@ public class ApiKeyPoolTests
         Assert.False(pool.AnyAvailable(CallPriority.Background, 3000));
         Assert.NotNull(await pool.AcquireAsync("r", CallPriority.Interactive, 3000, default));
         Assert.True(pool.AnyAvailable(CallPriority.Interactive, 3000));
-        Assert.NotNull(await pool.AcquireAsync("r", CallPriority.Background, 2000, default));
+        Assert.Null(await pool.AcquireAsync("r", CallPriority.Background, 2000, default));
+        Assert.NotNull(await pool.AcquireAsync("r", CallPriority.Background, 1000, default));
     }
 
     [Fact]
-    public async Task Unknown_snapshot_counts_as_room_for_background()
+    public async Task A_new_key_does_not_make_low_account_quota_unknown()
     {
         _store.Add(1).Add(2);
         var pool = Pool();
         await pool.ReloadAsync();
         pool.LeaseOf(1)!.Governor.Observe(Day(10));
-        Assert.NotNull(await pool.AcquireAsync("r", CallPriority.Background, 3000, default));
+        Assert.Null(await pool.AcquireAsync("r", CallPriority.Background, 3000, default));
     }
 
     [Fact]

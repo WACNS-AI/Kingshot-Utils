@@ -15,7 +15,8 @@ public sealed record ApiKeyRecord(
     DateTime? LastUsedUtc,
     bool Undecryptable = false,
     bool? Mighty = null,
-    DateTime? TierCheckedUtc = null
+    DateTime? TierCheckedUtc = null,
+    string AccountGroup = "default"
 );
 
 public sealed class DuplicateApiKeyException : Exception
@@ -41,7 +42,7 @@ public sealed class ApiKeyStore(IMySqlDb db, ISecretProtector protector, ILogger
     private const string AddLockExpr = "LEFT(CONCAT('api-key-add:', DATABASE()), 64)";
     private const string Columns =
         "id AS Id, label AS Label, last4 AS Last4, enabled AS Enabled, invalid AS Invalid, created_utc AS CreatedUtc, last_used_utc AS LastUsedUtc, "
-        + "mighty AS Mighty, tier_checked_utc AS TierCheckedUtc";
+        + "mighty AS Mighty, tier_checked_utc AS TierCheckedUtc, account_group AS AccountGroup";
 
     private class Row
     {
@@ -54,8 +55,9 @@ public sealed class ApiKeyStore(IMySqlDb db, ISecretProtector protector, ILogger
         public DateTime? LastUsedUtc { get; set; }
         public bool? Mighty { get; set; }
         public DateTime? TierCheckedUtc { get; set; }
+        public string AccountGroup { get; set; } = "default";
 
-        public ApiKeyRecord ToRecord() => new(Id, Label, Last4, Enabled, Invalid, CreatedUtc, LastUsedUtc, false, Mighty, TierCheckedUtc);
+        public ApiKeyRecord ToRecord() => new(Id, Label, Last4, Enabled, Invalid, CreatedUtc, LastUsedUtc, false, Mighty, TierCheckedUtc, AccountGroup);
     }
 
     private sealed class SecretRow : Row
@@ -122,9 +124,10 @@ public sealed class ApiKeyStore(IMySqlDb db, ISecretProtector protector, ILogger
         Changed?.Invoke();
     }
 
-    public async Task<int> AddAsync(string label, string secret, CancellationToken ct = default)
+    public async Task<int> AddAsync(string label, string secret, CancellationToken ct = default, string accountGroup = "default")
     {
         label = label.Trim();
+        accountGroup = accountGroup.Trim();
         var last4 = secret.Length >= 4 ? secret[^4..] : secret.PadLeft(4, '*');
         // Protected values are randomized, so comparing ciphertext or last4 cannot identify duplicates.
         // This database-scoped lock also serializes additions made by different site instances.
@@ -144,8 +147,8 @@ public sealed class ApiKeyStore(IMySqlDb db, ISecretProtector protector, ILogger
 
             id = await db.ExecuteScalarAsync<int>(
                 """
-                INSERT INTO api_keys (label, encrypted_key, last4, enabled, invalid, created_utc)
-                VALUES (@label, @enc, @last4, 1, 0, UTC_TIMESTAMP(6));
+                INSERT INTO api_keys (label, encrypted_key, last4, enabled, invalid, created_utc, account_group)
+                VALUES (@label, @enc, @last4, 1, 0, UTC_TIMESTAMP(6), @accountGroup);
                 UPDATE api_keys SET label = CONCAT('Key ', id)
                 WHERE id = LAST_INSERT_ID() AND @label = '';
                 SELECT LAST_INSERT_ID();
@@ -155,6 +158,7 @@ public sealed class ApiKeyStore(IMySqlDb db, ISecretProtector protector, ILogger
                     label,
                     enc = protector.Protect(SecretPurposes.MightPulseKey, secret),
                     last4,
+                    accountGroup,
                 },
                 ct
             );
@@ -176,6 +180,12 @@ public sealed class ApiKeyStore(IMySqlDb db, ISecretProtector protector, ILogger
             new { id, enabled },
             ct
         );
+        Changed?.Invoke();
+    }
+
+    public async Task SetAccountGroupAsync(int id, string accountGroup, CancellationToken ct = default)
+    {
+        await db.ExecuteAsync("UPDATE api_keys SET account_group = @accountGroup WHERE id = @id", new { id, accountGroup = accountGroup.Trim() }, ct);
         Changed?.Invoke();
     }
 

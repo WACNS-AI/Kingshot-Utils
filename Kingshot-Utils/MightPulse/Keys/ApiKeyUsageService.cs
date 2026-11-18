@@ -2,7 +2,7 @@ using Kingshot_Utils.MightPulse.Dtos;
 
 namespace Kingshot_Utils.MightPulse.Keys;
 
-public sealed record ApiKeyUsageRow(int KeyId, string Label, UsageDto? Usage);
+public sealed record ApiKeyUsageRow(int KeyId, string Label, UsageDto? Usage, string AccountGroup = "default");
 
 public sealed record ApiKeyUsageSummary(
     IReadOnlyList<ApiKeyUsageRow> Keys,
@@ -13,7 +13,7 @@ public sealed record ApiKeyUsageSummary(
     int ReportedKeys
 );
 
-/// <summary>Reads the free /usage endpoint for every enabled key and sums only complete answers.</summary>
+/// <summary>Reads free /usage for each key and counts one allowance per configured account group.</summary>
 public sealed class ApiKeyUsageService(ApiKeyPool pool, IMightPulseClientFactory factory)
 {
     public async Task<ApiKeyUsageSummary> GetAsync(CancellationToken ct = default)
@@ -43,16 +43,17 @@ public sealed class ApiKeyUsageService(ApiKeyPool pool, IMightPulseClientFactory
                     // One unavailable key must not hide the other keys' usage.
                 }
 
-                return new ApiKeyUsageRow(lease.KeyId, labels.GetValueOrDefault(lease.KeyId, "#" + lease.KeyId), usage);
+                return new ApiKeyUsageRow(lease.KeyId, labels.GetValueOrDefault(lease.KeyId, "#" + lease.KeyId), usage, lease.AccountGroup);
             })
         );
         var reported = rows.Where(r => r.Usage is not null).ToArray();
+        var accounts = reported.GroupBy(r => r.AccountGroup, StringComparer.OrdinalIgnoreCase).ToArray();
         return new ApiKeyUsageSummary(
             rows,
-            reported.Sum(r => (long)r.Usage!.Daily!.Used!.Value),
-            reported.Sum(r => (long)r.Usage!.Daily!.Limit!.Value),
-            reported.Sum(r => (long)r.Usage!.Minute!.Used!.Value),
-            reported.Sum(r => (long)r.Usage!.Minute!.Limit!.Value),
+            accounts.Sum(g => (long)g.Max(r => r.Usage!.Daily!.Used!.Value)),
+            accounts.Sum(g => (long)g.Min(r => r.Usage!.Daily!.Limit!.Value)),
+            accounts.Sum(g => (long)g.Max(r => r.Usage!.Minute!.Used!.Value)),
+            accounts.Sum(g => (long)g.Min(r => r.Usage!.Minute!.Limit!.Value)),
             reported.Length
         );
     }

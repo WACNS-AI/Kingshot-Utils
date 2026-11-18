@@ -25,7 +25,7 @@ public class ApiUsageTests
         });
 
     [Fact]
-    public async Task Usage_page_sums_all_reporting_keys_and_marks_missing_usage()
+    public async Task Usage_page_shows_shared_account_quota_once_and_marks_missing_usage()
     {
         var one = new FakeMightPulseClient();
         one.Usage.Result = new(
@@ -41,8 +41,8 @@ public class ApiUsageTests
             MightPulseStatus.Ok,
             new UsageDto
             {
-                Daily = new UsageWindowDto { Used = 2_000, Limit = 20_000 },
-                Minute = new UsageWindowDto { Used = 20, Limit = 200 },
+                Daily = new UsageWindowDto { Used = 1_000, Limit = 10_000 },
+                Minute = new UsageWindowDto { Used = 10, Limit = 100 },
             }
         );
         var missing = new FakeMightPulseClient();
@@ -65,17 +65,45 @@ public class ApiUsageTests
 
         var html = await (await admin.GetAsync("/admin/usage")).Content.ReadAsStringAsync();
 
-        Assert.Contains("3,000 <small>/ 30,000", html);
-        Assert.Contains("30 <small>/ 300", html);
+        Assert.Contains("1,000 <small>/ 10,000", html);
+        Assert.Contains("10 <small>/ 100", html);
         Assert.Contains("data-usage-keys-reported=\"2\"", html);
         Assert.Contains("data-usage-key=\"3\"", html);
         Assert.Contains("Usage unavailable", html);
         var keysHtml = await (await admin.GetAsync("/admin/keys")).Content.ReadAsStringAsync();
         Assert.Contains("data-keys-total-quota", keysHtml);
-        Assert.Contains("3,000 / 30,000", keysHtml);
+        Assert.Contains("1,000 / 10,000", keysHtml);
         Assert.Equal(2, one.Usage.Calls);
         Assert.Equal(2, two.Usage.Calls);
         Assert.Equal(2, missing.Usage.Calls);
+    }
+
+    [Fact]
+    public async Task Usage_totals_add_separate_account_groups()
+    {
+        var one = new FakeMightPulseClient();
+        one.Usage.Result = new(MightPulseStatus.Ok, new UsageDto
+        {
+            Daily = new UsageWindowDto { Used = 1_000, Limit = 5_000 },
+            Minute = new UsageWindowDto { Used = 10, Limit = 60 },
+        });
+        var two = new FakeMightPulseClient();
+        two.Usage.Result = new(MightPulseStatus.Ok, new UsageDto
+        {
+            Daily = new UsageWindowDto { Used = 2_000, Limit = 10_000 },
+            Minute = new UsageWindowDto { Used = 20, Limit = 120 },
+        });
+        using var pool = new ApiKeyPool(
+            new FakeApiKeyStore().Add(1, accountGroup: "a").Add(2, accountGroup: "b"), TimeProvider.System
+        );
+        var usage = await new ApiKeyUsageService(pool, new PerKeyUsageFactory(new Dictionary<int, FakeMightPulseClient>
+        {
+            [1] = one,
+            [2] = two,
+        })).GetAsync();
+
+        Assert.Equal((3_000L, 15_000L, 30L, 180L),
+            (usage.DailyUsed, usage.DailyLimit, usage.MinuteUsed, usage.MinuteLimit));
     }
 
     [Fact]
@@ -110,7 +138,7 @@ public class ApiUsageTests
         using var f = new SiteFactory();
         var db = f.Services.GetRequiredService<IMySqlDb>();
         var t = DateTime.UtcNow.AddMinutes(-30);
-        // Key 1: 100 -> 99 (charged) -> 99 (cache, free) -> 98 (charged). Key 2 alone: first call has nothing to compare with.
+        // Key 1: 100 -> 99 (charged) -> 99 (cache, free) -> 98 (charged). Key 2 has no prior call to compare.
         foreach (
             var (i, key, remaining, source) in new[]
             {

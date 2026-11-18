@@ -422,9 +422,10 @@
   <data name="Admin.Status.TierFree" xml:space="preserve"><value>Free</value></data>
   <data name="Admin.Tab.Keys" xml:space="preserve"><value>API keys</value></data>
   <data name="Admin.Status.KeysMoved" xml:space="preserve"><value>Manage API keys</value></data>
+  <data name="Admin.Status.FirstKeyQuota" xml:space="preserve"><value>Plan and quota below are for the first configured key. See Usage for totals across account groups.</value></data>
   <data name="Admin.Keys.Title" xml:space="preserve"><value>API keys</value></data>
   <data name="Admin.Keys.ListTitle" xml:space="preserve"><value>MightPulse keys</value></data>
-  <data name="Admin.Keys.Help" xml:space="preserve"><value>Keys are stored encrypted and only their last four characters are shown.</value></data>
+  <data name="Admin.Keys.Help" xml:space="preserve"><value>Keys are stored encrypted and only their last four characters are shown. MightPulse limits are shared by all keys on the same Discord account; adding or rotating a key does not increase or reset them.</value></data>
   <data name="Admin.Keys.Empty" xml:space="preserve"><value>No keys saved yet. Add one below.</value></data>
   <data name="Admin.Keys.State.on" xml:space="preserve"><value>Active</value></data>
   <data name="Admin.Keys.State.off" xml:space="preserve"><value>Disabled</value></data>
@@ -444,6 +445,11 @@
   <data name="Admin.Keys.Delete" xml:space="preserve"><value>Delete</value></data>
   <data name="Admin.Keys.AddTitle" xml:space="preserve"><value>Add a key</value></data>
   <data name="Admin.Keys.AddHelp" xml:space="preserve"><value>The key is tested against MightPulse before it is saved.</value></data>
+  <data name="Admin.Keys.AccountGroup" xml:space="preserve"><value>Discord account group</value></data>
+  <data name="Admin.Keys.AccountGroupHelp" xml:space="preserve"><value>Use the same group name for keys from the same Discord account. Use a different name for each separate account. Existing keys start in “default”.</value></data>
+  <data name="Admin.Keys.SaveGroup" xml:space="preserve"><value>Save group</value></data>
+  <data name="Admin.Keys.Done.group-saved" xml:space="preserve"><value>Account group saved.</value></data>
+  <data name="Admin.Keys.Error.AccountGroup" xml:space="preserve"><value>Enter an account group of 1 to 80 characters.</value></data>
   <data name="Admin.Keys.Label" xml:space="preserve"><value>Label (optional; numbered automatically if blank)</value></data>
   <data name="Admin.Keys.Key" xml:space="preserve"><value>API key (8 to 200 characters)</value></data>
   <data name="Admin.Keys.Add" xml:space="preserve"><value>Test and save key</value></data>
@@ -1026,10 +1032,10 @@
   <data name="Admin.Crawler.Set.PageSize" xml:space="preserve"><value>Kingdoms per list page, "every kingdom" scope (1–100)</value></data>
   <data name="Admin.Crawler.Error.PageSize" xml:space="preserve"><value>Kingdoms per list page must be 1 to 100.</value></data>
   <data name="Admin.Crawler.Set.AutoScale" xml:space="preserve"><value>Scale with the API keys (as fast as the keys allow)</value></data>
-  <data name="Admin.Crawler.Set.AutoScaleHelp" xml:space="preserve"><value>Every usable key adds its per-minute limit and what it has left today above the visitors' reserve, so adding a key in Admin → Keys speeds the crawler up at once. The fixed limits below apply only when this is off.</value></data>
-  <data name="Admin.Crawler.Set.KeyShare" xml:space="preserve"><value>Share of each key's per-minute limit for the crawler (%)</value></data>
+  <data name="Admin.Crawler.Set.AutoScaleHelp" xml:space="preserve"><value>Scale across configured Discord account groups, reserving part of each minute and daily allowance for visitors. Extra keys in the same group do not increase capacity. The fixed limits below apply only when this is off.</value></data>
+  <data name="Admin.Crawler.Set.KeyShare" xml:space="preserve"><value>Share of each account group's per-minute limit for the crawler (%)</value></data>
   <data name="Admin.Crawler.Set.PerKey" xml:space="preserve"><value>Calls at the same time per key</value></data>
-  <data name="Admin.Crawler.Error.KeyShare" xml:space="preserve"><value>The crawler's share of a key must be 1 to 100%.</value></data>
+  <data name="Admin.Crawler.Error.KeyShare" xml:space="preserve"><value>The crawler's share of the account limit must be 1 to 100%.</value></data>
   <data name="Admin.Crawler.Error.PerKey" xml:space="preserve"><value>Calls at the same time per key must be 1 to 64.</value></data>
   <data name="Admin.Crawler.Set.Unaffiliated" xml:space="preserve"><value>Also fetch players in no alliance found on the kingdom's leaderboards</value></data>
   <data name="Admin.Crawler.CapacityLabel" xml:space="preserve"><value>Keys allow</value></data>
@@ -1098,7 +1104,7 @@
   <data name="Admin.Usage.Set.ApiEnabled" xml:space="preserve"><value>Use the MightPulse API (keys and quota)</value></data>
   <data name="Admin.Usage.Set.SiteEnabled" xml:space="preserve"><value>Enable website scraping (master switch)</value></data>
   <data name="Admin.Usage.Set.SiteEnabledHelp" xml:space="preserve"><value>Off skips every website request. API lookups and the crawler still work.</value></data>
-  <data name="Admin.Usage.KeysReported" xml:space="preserve"><value>Live quota reported by {0} of {1} enabled keys. Totals include reporting keys only.</value></data>
+  <data name="Admin.Usage.KeysReported" xml:space="preserve"><value>Live quota reported by {0} of {1} enabled keys. Totals count each configured Discord account group once.</value></data>
   <data name="Admin.Usage.KeyBreakdown" xml:space="preserve"><value>API keys</value></data>
   <data name="Admin.Usage.KeyUnavailable" xml:space="preserve"><value>Usage unavailable</value></data>
   <data name="Admin.Usage.SiteToday" xml:space="preserve"><value>Website today: {0} answered, {1} not used (missed or failed, then the API was asked).</value></data>

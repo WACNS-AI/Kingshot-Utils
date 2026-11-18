@@ -8,7 +8,7 @@ public static class MightPulseServiceCollectionExtensions
 {
     /// <summary>
     /// Registers the MightPulse stack: options, the named HttpClient with the Authorization header redacted
-    /// from logs, the singleton key pool (per-key governor and breaker) and cache, the per-lease client factory,
+    /// from logs, the singleton key pool (per-account-group governors, per-key breakers) and cache, the per-lease client factory,
     /// and IMightPulseClient as a <see cref="ResilientMightPulseClient"/>. The caller registers
     /// <see cref="IApiKeyStore"/>, which the pool reads its keys from.
     /// </summary>

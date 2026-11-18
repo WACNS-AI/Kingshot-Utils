@@ -5,13 +5,12 @@ namespace Kingshot_Utils.Crawler;
 
 /// <summary>
 /// What the crawler may spend when it scales with the key pool (<see cref="SiteSettings.CrawlerAutoScale"/>): every
-/// usable key adds its per-minute limit (times <see cref="SiteSettings.CrawlerKeySharePercent"/>, leaving the rest for
-/// visitors) and what it has left today above the visitors' reserve. Adding a key in Admin → Keys speeds the crawler up
-/// at once; a key that is blocked, tripped or out for the day adds nothing.
+/// usable key can serve calls. Keys in the same configured account group share a quota; separate groups add capacity.
+/// The crawler uses a fraction of each group's minute allowance and leaves the daily reserve for visitors.
 /// </summary>
 public sealed record CrawlerCapacity(int Keys, int PerMinute, int LeftToday, int Parallelism)
 {
-    /// <summary>Assumed for a key that has not answered yet (MightPulse's free plan: 60 a minute, 5,000 a day).</summary>
+    /// <summary>Assumed before the account has answered (MightPulse's free plan).</summary>
     public const int DefaultPerMinute = 60;
 
     public const int DefaultPerDay = 5000;
@@ -20,26 +19,24 @@ public sealed record CrawlerCapacity(int Keys, int PerMinute, int LeftToday, int
     {
         var share = Math.Clamp(s.CrawlerKeySharePercent, 1, 100) / 100.0;
         var reserve = Math.Max(0, s.InteractiveDailyReserve);
-        int count = 0,
-            perMinute = 0;
+        var usable = keys.Where(k => k.Enabled && !k.Invalid && !k.BreakerOpen && !(k.BlockedUntil is { } until && until > now)).ToArray();
+        if (usable.Length == 0)
+            return new CrawlerCapacity(0, 0, 0, 1);
         long leftToday = 0;
-        foreach (var k in keys)
+        int perMinute = 0;
+        foreach (var group in usable.GroupBy(k => k.AccountGroup, StringComparer.OrdinalIgnoreCase))
         {
-            if (!k.Enabled || k.Invalid || k.BreakerOpen || k.BlockedUntil is { } until && until > now)
-                continue;
-            var latest = k.Latest;
-            var dayReset = latest?.ResetDay is { } rd && rd <= now; // a new UTC day: the key is full again
+            var latest = group.Select(k => k.Latest).FirstOrDefault(snapshot => snapshot is not null);
+            var dayReset = latest?.ResetDay is { } rd && rd <= now;
             var left = dayReset ? latest?.LimitDay ?? DefaultPerDay : latest?.RemainingDay ?? latest?.LimitDay ?? DefaultPerDay;
-            if (left <= 0)
+            if (left <= reserve)
                 continue;
-            count++;
-            leftToday += left;
+            leftToday += left - reserve;
             perMinute += Math.Max(1, (int)Math.Floor((latest?.LimitMinute ?? DefaultPerMinute) * share));
         }
-
-        if (leftToday <= reserve)
+        if (leftToday == 0)
             return new CrawlerCapacity(0, 0, 0, 1);
-        var parallel = Math.Clamp(count * Math.Clamp(s.CrawlerParallelPerKey, 1, CrawlerJob.MaxParallelism), 1, CrawlerJob.MaxAutoParallelism);
-        return new CrawlerCapacity(count, perMinute, (int)Math.Min(int.MaxValue, Math.Max(0, leftToday - reserve)), parallel);
+        var parallel = Math.Clamp(usable.Length * Math.Clamp(s.CrawlerParallelPerKey, 1, CrawlerJob.MaxParallelism), 1, CrawlerJob.MaxAutoParallelism);
+        return new CrawlerCapacity(usable.Length, perMinute, (int)Math.Min(int.MaxValue, leftToday), parallel);
     }
 }
