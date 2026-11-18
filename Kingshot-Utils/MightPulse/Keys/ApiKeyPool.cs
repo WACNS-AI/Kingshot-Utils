@@ -5,6 +5,7 @@ namespace Kingshot_Utils.MightPulse.Keys;
 /// <summary>A key checked out for one call. Holds the secret: never log or render it.</summary>
 public sealed record ApiKeyLease(int KeyId, string Secret, QuotaGovernor Governor, CircuitBreaker Breaker)
 {
+    internal long ReservationId { get; init; }
     public override string ToString() => $"ApiKeyLease {{ KeyId = {KeyId} }}";
 }
 
@@ -120,7 +121,9 @@ public sealed class ApiKeyPool : IDisposable
         string resourceKey,
         CallPriority priority,
         int interactiveDailyReserve,
-        CancellationToken ct
+        CancellationToken ct,
+        int maxConcurrentPerKey = int.MaxValue,
+        int minuteSharePercent = 100
     )
     {
         await EnsureLoadedAsync(ct).ConfigureAwait(false);
@@ -129,7 +132,7 @@ public sealed class ApiKeyPool : IDisposable
         var candidates = Selectable(_entries).Where(e => !e.RefusedKinds.ContainsKey(kind)).ToList();
         if (candidates.Count == 0)
             return null;
-        if (priority == CallPriority.Background && CombinedRoom(candidates) <= interactiveDailyReserve)
+        if (priority == CallPriority.Background && CombinedRoom(candidates, now) <= interactiveDailyReserve)
             return null;
 
         IEnumerable<Entry> ordered = candidates
@@ -148,8 +151,14 @@ public sealed class ApiKeyPool : IDisposable
         {
             if (!e.Breaker.TryAcquire())
                 continue; // consumes the half-open trial only for the key actually used
+            var reservation = e.Governor.TryReserve(priority, maxConcurrentPerKey, minuteSharePercent);
+            if (reservation is null)
+            {
+                e.Breaker.AbortTrial();
+                continue;
+            }
             Remember(resourceKey, e.Record.Id, now);
-            return e.Lease;
+            return e.Lease with { ReservationId = reservation.Value };
         }
 
         return null;
@@ -178,9 +187,11 @@ public sealed class ApiKeyPool : IDisposable
         MightPulseStatus status,
         TimeSpan? retryAfter,
         string? resourceKey = null,
-        string? errorCode = null
+        string? errorCode = null,
+        bool freeCall = false
     )
     {
+        lease.Governor.Complete(lease.ReservationId, freeCall);
         switch (status)
         {
             case MightPulseStatus.QuotaExhausted:
@@ -212,6 +223,12 @@ public sealed class ApiKeyPool : IDisposable
         }
     }
 
+    public void Abort(ApiKeyLease lease)
+    {
+        lease.Governor.Complete(lease.ReservationId);
+        lease.Breaker.AbortTrial();
+    }
+
     public IReadOnlyList<ApiKeyHealth> Snapshot() =>
         _entries
             .Select(e => new ApiKeyHealth(
@@ -230,7 +247,7 @@ public sealed class ApiKeyPool : IDisposable
     public bool AnyAvailable(CallPriority p, int reserve)
     {
         var candidates = Selectable(_entries);
-        return candidates.Count > 0 && (p != CallPriority.Background || CombinedRoom(candidates) > reserve);
+        return candidates.Count > 0 && (p != CallPriority.Background || CombinedRoom(candidates, _time.GetUtcNow()) > reserve);
     }
 
     private List<Entry> Selectable(Entry[] entries) =>
@@ -250,12 +267,14 @@ public sealed class ApiKeyPool : IDisposable
     private static double MinuteLeft(Entry e) =>
         e.Governor.Latest is { RemainingMinute: { } r, LimitMinute: { } l } && l > 0 ? Math.Clamp((double)r / l, 0, 1) : 1;
 
-    private static long CombinedRoom(List<Entry> candidates)
+    private static long CombinedRoom(List<Entry> candidates, DateTimeOffset now)
     {
         long sum = 0;
         foreach (var e in candidates)
         {
-            if (e.Governor.Latest?.RemainingDay is not { } r)
+            var snapshot = e.Governor.Latest;
+            var remaining = snapshot?.ResetDay is { } reset && reset <= now ? snapshot.LimitDay : snapshot?.RemainingDay;
+            if (remaining is not { } r)
                 return long.MaxValue; // one unknown key means room
             sum += r;
         }

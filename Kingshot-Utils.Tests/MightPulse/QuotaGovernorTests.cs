@@ -86,4 +86,42 @@ public class QuotaGovernorTests
         _time.Advance(TimeSpan.FromSeconds(30));
         Assert.False(g.CanSpend(CallPriority.Interactive, 0));
     }
+
+    [Fact]
+    public void Reserves_only_the_configured_share_of_minute_slots()
+    {
+        var g = Gov();
+        g.Observe(new(60, 60, _time.GetUtcNow().AddMinutes(1), 5000, 5000, null));
+        for (var i = 0; i < 30; i++)
+        {
+            var reservation = g.TryReserve(CallPriority.Background, 4, 50);
+            Assert.NotNull(reservation);
+            g.Complete(reservation.Value);
+        }
+        Assert.Null(g.TryReserve(CallPriority.Background, 4, 50));
+        _time.Advance(TimeSpan.FromMinutes(1));
+        Assert.NotNull(g.TryReserve(CallPriority.Background, 4, 50));
+    }
+
+    [Fact]
+    public void Concurrent_slots_release_on_completion_and_abort()
+    {
+        var g = Gov();
+        var first = g.TryReserve(CallPriority.Background, 1, 100);
+        Assert.NotNull(first);
+        Assert.Null(g.TryReserve(CallPriority.Background, 1, 100));
+        g.Complete(first.Value);
+        Assert.NotNull(g.TryReserve(CallPriority.Background, 1, 100));
+    }
+
+    [Fact]
+    public void Confirmed_free_call_returns_its_minute_slot()
+    {
+        var g = Gov();
+        g.Observe(new(1, 1, _time.GetUtcNow().AddMinutes(1), 5000, 5000, null));
+        var first = g.TryReserve(CallPriority.Background, 1, 100);
+        Assert.NotNull(first);
+        g.Complete(first.Value, freeCall: true);
+        Assert.NotNull(g.TryReserve(CallPriority.Background, 1, 100));
+    }
 }

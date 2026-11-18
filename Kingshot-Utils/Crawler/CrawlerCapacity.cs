@@ -30,15 +30,16 @@ public sealed record CrawlerCapacity(int Keys, int PerMinute, int LeftToday, int
             var latest = k.Latest;
             var dayReset = latest?.ResetDay is { } rd && rd <= now; // a new UTC day: the key is full again
             var left = dayReset ? latest?.LimitDay ?? DefaultPerDay : latest?.RemainingDay ?? latest?.LimitDay ?? DefaultPerDay;
-            var room = left - reserve;
-            if (room <= 0)
+            if (left <= 0)
                 continue;
             count++;
-            leftToday += room;
+            leftToday += left;
             perMinute += Math.Max(1, (int)Math.Floor((latest?.LimitMinute ?? DefaultPerMinute) * share));
         }
 
-        var parallel = Math.Clamp(count * Math.Clamp(s.CrawlerParallelPerKey, 1, CrawlerJob.MaxParallelism), 1, CrawlerJob.MaxParallelism);
-        return new CrawlerCapacity(count, perMinute, (int)Math.Min(int.MaxValue, leftToday), parallel);
+        if (leftToday <= reserve)
+            return new CrawlerCapacity(0, 0, 0, 1);
+        var parallel = Math.Clamp(count * Math.Clamp(s.CrawlerParallelPerKey, 1, CrawlerJob.MaxParallelism), 1, CrawlerJob.MaxAutoParallelism);
+        return new CrawlerCapacity(count, perMinute, (int)Math.Min(int.MaxValue, Math.Max(0, leftToday - reserve)), parallel);
     }
 }

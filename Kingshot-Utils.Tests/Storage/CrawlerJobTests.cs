@@ -468,6 +468,23 @@ public class CrawlerJobTests
         Assert.Equal(["alliance:1241:NEW", "alliance:1241:OLD"], e.Refresher.Calls);
     }
 
+    [Fact]
+    public async Task Never_attempted_kingdom_precedes_older_alliance_backlog()
+    {
+        using var e = new Env();
+        await e.Configure(s => Home(s) with
+        {
+            CrawlerScope = CrawlerScope.List,
+            CrawlerKingdoms = [],
+            CrawlerMaxCallsPerMinute = 1,
+        });
+        await e.Job.EnqueueAsync(["alliance:1241:OLD"], T0.AddHours(-2));
+        await e.Job.EnqueueAsync(["kingdom:1241"], T0.AddHours(-1));
+
+        Assert.Equal(1, await e.Job.RunOnceAsync(T0, default));
+        Assert.Equal(["kingdom:1241"], e.Refresher.Calls);
+    }
+
     [Theory]
     [InlineData(-25, -2)] // overdue threshold
     [InlineData(-1, -337)] // time since the last successful fetch

@@ -41,6 +41,7 @@ public sealed class CrawlerJob(
 {
     public const int PlayerBatchSize = 50;
     public const int MaxParallelism = 64;
+    public const int MaxAutoParallelism = 128;
     public const string AllianceBoard = "alliance_power";
     public const string PlayerBoard = "personal_power";
 
@@ -466,7 +467,12 @@ public sealed class CrawlerJob(
                 new { fetched = fetchCutoff, now, overdue = overdueCutoff, take = take - rows.Count }
             ).ConfigureAwait(false);
         await AddAsync(
-            "queue_class = 0 AND due_utc <= @now",
+            "queue_class = 0 AND kind = 'kingdom' AND due_utc <= @now",
+            "due_utc, resource_key",
+            new { now, take = take - rows.Count }
+        ).ConfigureAwait(false);
+        await AddAsync(
+            "queue_class = 0 AND kind <> 'kingdom' AND due_utc <= @now",
             "due_utc, resource_key",
             new { now, take = take - rows.Count }
         ).ConfigureAwait(false);
