@@ -1,3 +1,5 @@
+using System.Data;
+using Dapper;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Secrets;
 
@@ -16,6 +18,11 @@ public sealed record ApiKeyRecord(
     DateTime? TierCheckedUtc = null
 );
 
+public sealed class DuplicateApiKeyException : Exception
+{
+    public DuplicateApiKeyException() : base("This API key is already saved.") { }
+}
+
 /// <summary>The part of the key store the key pool depends on (a seam so the pool can be tested without a database).</summary>
 public interface IApiKeyStore
 {
@@ -31,6 +38,7 @@ public interface IApiKeyStore
 /// <summary>MightPulse API keys, stored encrypted. Secrets leave this class only through <see cref="ListUsableAsync"/>.</summary>
 public sealed class ApiKeyStore(IMySqlDb db, ISecretProtector protector, ILogger<ApiKeyStore> logger) : IApiKeyStore
 {
+    private const string AddLockExpr = "LEFT(CONCAT('api-key-add:', DATABASE()), 64)";
     private const string Columns =
         "id AS Id, label AS Label, last4 AS Last4, enabled AS Enabled, invalid AS Invalid, created_utc AS CreatedUtc, last_used_utc AS LastUsedUtc, "
         + "mighty AS Mighty, tier_checked_utc AS TierCheckedUtc";
@@ -118,22 +126,44 @@ public sealed class ApiKeyStore(IMySqlDb db, ISecretProtector protector, ILogger
     {
         label = label.Trim();
         var last4 = secret.Length >= 4 ? secret[^4..] : secret.PadLeft(4, '*');
-        var id = await db.ExecuteScalarAsync<int>(
-            """
-            INSERT INTO api_keys (label, encrypted_key, last4, enabled, invalid, created_utc)
-            VALUES (@label, @enc, @last4, 1, 0, UTC_TIMESTAMP(6));
-            UPDATE api_keys SET label = CONCAT('Key ', id)
-            WHERE id = LAST_INSERT_ID() AND @label = '';
-            SELECT LAST_INSERT_ID();
-            """,
-            new
-            {
-                label,
-                enc = protector.Protect(SecretPurposes.MightPulseKey, secret),
-                last4,
-            },
-            ct
+        // Protected values are randomized, so comparing ciphertext or last4 cannot identify duplicates.
+        // This database-scoped lock also serializes additions made by different site instances.
+        await using var conn = await db.OpenAsync(false, ct);
+        var locked = await conn.ExecuteScalarAsync<int?>(
+            new CommandDefinition($"SELECT GET_LOCK({AddLockExpr}, 10)", cancellationToken: ct)
         );
+        if (locked != 1)
+            throw new InvalidOperationException("Could not acquire the API key addition lock.");
+
+        int id;
+        try
+        {
+            var stored = await conn.QueryAsync<string>(new CommandDefinition("SELECT encrypted_key FROM api_keys", cancellationToken: ct));
+            if (stored.Any(enc => string.Equals(protector.Unprotect(SecretPurposes.MightPulseKey, enc), secret, StringComparison.Ordinal)))
+                throw new DuplicateApiKeyException();
+
+            id = await db.ExecuteScalarAsync<int>(
+                """
+                INSERT INTO api_keys (label, encrypted_key, last4, enabled, invalid, created_utc)
+                VALUES (@label, @enc, @last4, 1, 0, UTC_TIMESTAMP(6));
+                UPDATE api_keys SET label = CONCAT('Key ', id)
+                WHERE id = LAST_INSERT_ID() AND @label = '';
+                SELECT LAST_INSERT_ID();
+                """,
+                new
+                {
+                    label,
+                    enc = protector.Protect(SecretPurposes.MightPulseKey, secret),
+                    last4,
+                },
+                ct
+            );
+        }
+        finally
+        {
+            if (conn.State == ConnectionState.Open)
+                await conn.ExecuteScalarAsync<int?>(new CommandDefinition($"SELECT RELEASE_LOCK({AddLockExpr})"));
+        }
         Changed?.Invoke();
         return id;
     }

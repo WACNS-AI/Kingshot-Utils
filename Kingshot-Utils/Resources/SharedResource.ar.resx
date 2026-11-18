@@ -454,6 +454,7 @@
   <data name="Admin.Keys.Error.KeyLabel" xml:space="preserve"><value>يجب ألا تتجاوز التسمية 80 حرفًا.</value></data>
   <data name="Admin.Keys.Error.KeyLength" xml:space="preserve"><value>يجب أن يتراوح طول المفتاح بين 8 و200 حرف.</value></data>
   <data name="Admin.Keys.Error.KeyRejected" xml:space="preserve"><value>رفض MightPulse هذا المفتاح. لم يُحفظ شيء.</value></data>
+  <data name="Admin.Keys.Error.KeyDuplicate" xml:space="preserve"><value>مفتاح API هذا محفوظ بالفعل. لم تُضَف نسخة أخرى.</value></data>
   <data name="Admin.Keys.Error.KeyUnreachable" xml:space="preserve"><value>لم يردّ MightPulse فتعذّر فحص المفتاح. لم يُحفظ شيء. حاول بعد دقائق.</value></data>
   <data name="Admin.Status.KeyHealth" xml:space="preserve"><value>حالة المفاتيح</value></data>
   <data name="Admin.Status.NoKeys" xml:space="preserve"><value>لا توجد مفاتيح صالحة. أضف مفتاحًا من صفحة مفاتيح API.</value></data>

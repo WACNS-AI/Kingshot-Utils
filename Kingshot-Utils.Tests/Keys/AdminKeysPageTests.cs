@@ -79,7 +79,9 @@ public class AdminKeysPageTests
         var store = f.Services.GetRequiredService<ApiKeyStore>();
 
         var first = await owner.PostFormAsync("/admin/keys", "/admin/keys/add", AddForm(label: " "));
-        var second = await owner.PostFormAsync("/admin/keys", "/admin/keys/add", AddForm(label: ""));
+        var second = await owner.PostFormAsync(
+            "/admin/keys", "/admin/keys/add", AddForm(label: "", key: "kss_different1234567890WXYZ")
+        );
 
         Assert.Equal(HttpStatusCode.Redirect, first.StatusCode);
         Assert.Equal(HttpStatusCode.Redirect, second.StatusCode);
@@ -91,6 +93,24 @@ public class AdminKeysPageTests
         Assert.Contains(keys[0].Label, html);
         Assert.Contains(keys[1].Label, html);
         Assert.DoesNotContain(Secret, html);
+        Assert.DoesNotContain("kss_different1234567890WXYZ", html);
+    }
+
+    [Fact]
+    public async Task Adding_the_same_key_again_shows_an_error_without_saving_it()
+    {
+        using var f = Factory(new FakeTester(MightPulseStatus.Ok));
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var first = await owner.PostFormAsync("/admin/keys", "/admin/keys/add", AddForm(label: "first"));
+        var duplicate = await owner.PostFormAsync("/admin/keys", "/admin/keys/add", AddForm(label: "second"));
+        var html = await duplicate.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.Redirect, first.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, duplicate.StatusCode);
+        Assert.Contains("data-admin-error=\"KeyDuplicate\"", html);
+        Assert.DoesNotContain(Secret, html);
+        Assert.Equal("first", Assert.Single(await f.Services.GetRequiredService<ApiKeyStore>().ListAsync()).Label);
     }
 
     [Fact]
