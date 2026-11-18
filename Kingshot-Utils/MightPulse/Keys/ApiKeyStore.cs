@@ -16,7 +16,9 @@ public sealed record ApiKeyRecord(
     bool Undecryptable = false,
     bool? Mighty = null,
     DateTime? TierCheckedUtc = null,
-    string AccountGroup = "default"
+    string AccountGroup = "default",
+    int? AccountId = null,
+    string? AccountName = null
 );
 
 public sealed class DuplicateApiKeyException : Exception
@@ -41,8 +43,10 @@ public sealed class ApiKeyStore(IMySqlDb db, ISecretProtector protector, ILogger
 {
     private const string AddLockExpr = "LEFT(CONCAT('api-key-add:', DATABASE()), 64)";
     private const string Columns =
-        "id AS Id, label AS Label, last4 AS Last4, enabled AS Enabled, invalid AS Invalid, created_utc AS CreatedUtc, last_used_utc AS LastUsedUtc, "
-        + "mighty AS Mighty, tier_checked_utc AS TierCheckedUtc, account_group AS AccountGroup";
+        "k.id AS Id, k.label AS Label, k.last4 AS Last4, k.enabled AS Enabled, k.invalid AS Invalid, "
+        + "k.created_utc AS CreatedUtc, k.last_used_utc AS LastUsedUtc, k.mighty AS Mighty, "
+        + "k.tier_checked_utc AS TierCheckedUtc, k.account_group AS AccountGroup, "
+        + "a.id AS AccountId, a.name AS AccountName";
 
     private class Row
     {
@@ -56,8 +60,10 @@ public sealed class ApiKeyStore(IMySqlDb db, ISecretProtector protector, ILogger
         public bool? Mighty { get; set; }
         public DateTime? TierCheckedUtc { get; set; }
         public string AccountGroup { get; set; } = "default";
+        public int? AccountId { get; set; }
+        public string? AccountName { get; set; }
 
-        public ApiKeyRecord ToRecord() => new(Id, Label, Last4, Enabled, Invalid, CreatedUtc, LastUsedUtc, false, Mighty, TierCheckedUtc, AccountGroup);
+        public ApiKeyRecord ToRecord() => new(Id, Label, Last4, Enabled, Invalid, CreatedUtc, LastUsedUtc, false, Mighty, TierCheckedUtc, AccountGroup, AccountId, AccountName);
     }
 
     private sealed class SecretRow : Row
@@ -70,7 +76,8 @@ public sealed class ApiKeyStore(IMySqlDb db, ISecretProtector protector, ILogger
 
     public async Task<IReadOnlyList<ApiKeyRecord>> ListAsync(CancellationToken ct = default)
     {
-        var rows = await db.QueryAsync<SecretRow>($"SELECT {Columns}, encrypted_key AS EncryptedKey FROM api_keys ORDER BY id", ct: ct);
+        var rows = await db.QueryAsync<SecretRow>($"SELECT {Columns}, k.encrypted_key AS EncryptedKey FROM api_keys k "
+            + "LEFT JOIN api_key_accounts a ON a.group_key = k.account_group ORDER BY k.id", ct: ct);
         // Undecryptable is computed, never stored: it usually means the wrong Secrets:MasterKey, and the right one makes it go away.
         return rows.Select(r =>
                 r.ToRecord() with
@@ -84,7 +91,9 @@ public sealed class ApiKeyStore(IMySqlDb db, ISecretProtector protector, ILogger
     public async Task<IReadOnlyList<(ApiKeyRecord Record, string Secret)>> ListUsableAsync(CancellationToken ct = default)
     {
         var rows = await db.QueryAsync<SecretRow>(
-            $"SELECT {Columns}, encrypted_key AS EncryptedKey FROM api_keys WHERE enabled = 1 AND invalid = 0 ORDER BY id",
+            $"SELECT {Columns}, k.encrypted_key AS EncryptedKey FROM api_keys k "
+                + "LEFT JOIN api_key_accounts a ON a.group_key = k.account_group "
+                + "WHERE k.enabled = 1 AND k.invalid = 0 ORDER BY k.id",
             ct: ct
         );
         var usable = new List<(ApiKeyRecord, string)>();

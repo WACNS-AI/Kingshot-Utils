@@ -8,22 +8,22 @@ namespace Kingshot_Utils.Controllers;
 
 [Route("admin/keys")]
 [Authorize(Policy = AdminAuth.OwnerPolicy)]
-public sealed class AdminKeysController(ApiKeyStore store, IApiKeyTester tester, ApiKeyPool pool, ApiKeyUsageService usage) : Controller
+public sealed class AdminKeysController(ApiKeyStore store, ApiKeyAccountStore accounts, IApiKeyTester tester, ApiKeyPool pool, ApiKeyUsageService usage) : Controller
 {
     private static readonly string[] DoneCodes = ["added", "enabled", "disabled", "deleted", "checked", "check-failed", "group-saved"];
 
     public const int LabelMaxLength = 80;
     public const int KeyMinLength = 8;
     public const int KeyMaxLength = 200;
-    public const int AccountGroupMaxLength = 80;
 
     [HttpGet("")]
     public async Task<IActionResult> Index(string? done, CancellationToken ct) =>
         View(await PageAsync([], null, DoneCodes.FirstOrDefault(c => string.Equals(c, done, StringComparison.Ordinal)), ct));
 
-    private async Task<AdminKeysPageModel> PageAsync(IReadOnlyList<string> errors, string? label, string? done, CancellationToken ct, string accountGroup = "default")
+    private async Task<AdminKeysPageModel> PageAsync(IReadOnlyList<string> errors, string? label, string? done, CancellationToken ct, int? selectedAccountId = null)
     {
         var keys = await store.ListAsync(ct);
+        var accountList = await accounts.ListAsync(ct);
         // Keys never checked (added before the plan was recorded) are checked once, here; /usage costs no quota.
         var toCheck = keys.Where(k => k.TierCheckedUtc is null && !k.Undecryptable).ToList();
         if (toCheck.Count > 0)
@@ -34,23 +34,24 @@ public sealed class AdminKeysController(ApiKeyStore store, IApiKeyTester tester,
         }
 
         await pool.EnsureLoadedAsync(ct);
-        return new AdminKeysPageModel(keys, pool.Snapshot(), await usage.GetAsync(ct), errors, label, done, accountGroup);
+        return new AdminKeysPageModel(keys, pool.Snapshot(), await usage.GetAsync(ct), errors, label, done,
+            accountList, selectedAccountId ?? accountList.FirstOrDefault(a => a.GroupKey == "default")?.Id);
     }
 
     [HttpPost("add")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Add([FromForm] string? label, [FromForm] string? key, [FromForm] string? accountGroup, CancellationToken ct)
+    public async Task<IActionResult> Add([FromForm] string? label, [FromForm] string? key, [FromForm] int? accountId, CancellationToken ct)
     {
         label = label?.Trim() ?? "";
         key = key?.Trim() ?? "";
-        accountGroup = accountGroup?.Trim() ?? "default";
+        var accountGroup = accountId is { } selected ? await accounts.GroupKeyAsync(selected, ct) : null;
         var errors = new List<string>();
         if (label.Length > LabelMaxLength)
             errors.Add("KeyLabel");
         if (key.Length is < KeyMinLength or > KeyMaxLength)
             errors.Add("KeyLength");
-        if (accountGroup.Length is < 1 or > AccountGroupMaxLength)
-            errors.Add("AccountGroup");
+        if (accountGroup is null)
+            errors.Add("AccountRequired");
 
         if (errors.Count == 0)
         {
@@ -59,7 +60,7 @@ public sealed class AdminKeysController(ApiKeyStore store, IApiKeyTester tester,
             {
                 try
                 {
-                    var id = await store.AddAsync(label, key, ct, accountGroup);
+                    var id = await store.AddAsync(label, key, ct, accountGroup!);
                     await store.SetTierAsync(id, check.Mighty, ct);
                     return Redirect("/admin/keys?done=added");
                 }
@@ -72,17 +73,17 @@ public sealed class AdminKeysController(ApiKeyStore store, IApiKeyTester tester,
                 errors.Add(check.Status == MightPulseStatus.Unauthorized ? "KeyRejected" : "KeyUnreachable");
         }
 
-        // The key is never echoed back; keep only the label and account group for the retry.
-        return View("Index", await PageAsync(errors, label, null, ct, accountGroup));
+        // The key is never echoed back; keep only the label and selected account for the retry.
+        return View("Index", await PageAsync(errors, label, null, ct, accountId));
     }
 
-    [HttpPost("{id:int}/account-group")]
+    [HttpPost("{id:int}/account")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> SetAccountGroup(int id, [FromForm] string? accountGroup, CancellationToken ct)
+    public async Task<IActionResult> SetAccount(int id, [FromForm] int? accountId, CancellationToken ct)
     {
-        accountGroup = accountGroup?.Trim() ?? "";
-        if (accountGroup.Length is < 1 or > AccountGroupMaxLength)
-            return View("Index", await PageAsync(["AccountGroup"], null, null, ct));
+        var accountGroup = accountId is { } selected ? await accounts.GroupKeyAsync(selected, ct) : null;
+        if (accountGroup is null)
+            return View("Index", await PageAsync(["AccountRequired"], null, null, ct));
         await store.SetAccountGroupAsync(id, accountGroup, ct);
         return Redirect("/admin/keys?done=group-saved");
     }
@@ -128,5 +129,6 @@ public sealed record AdminKeysPageModel(
     IReadOnlyList<string> Errors,
     string? Label,
     string? Done,
-    string AccountGroup = "default"
+    IReadOnlyList<ApiKeyAccount> Accounts,
+    int? SelectedAccountId
 );

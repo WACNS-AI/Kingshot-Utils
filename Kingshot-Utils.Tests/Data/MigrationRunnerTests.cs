@@ -61,6 +61,7 @@ public class MigrationRunnerTests
         await db.ExecuteAsync("DROP TABLE admin_credentials");
         await db.ExecuteAsync("DROP TABLE data_protection_keys");
         await db.ExecuteAsync("DROP TABLE api_keys");
+        await db.ExecuteAsync("DROP TABLE api_key_accounts");
         await db.ExecuteAsync("DROP TABLE auth_providers");
         await db.ExecuteAsync("DROP TABLE stored_resources");
         await db.ExecuteAsync("DROP TABLE refresh_log");
@@ -113,6 +114,7 @@ public class MigrationRunnerTests
                 "0033_site_requests",
                 "0034_crawl_priority",
                 "0035_api_key_account_groups",
+                "0036_api_key_accounts",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );
@@ -121,6 +123,7 @@ public class MigrationRunnerTests
         var tables = await db.QueryAsync<string>("SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE()");
         Assert.Contains("site_settings", tables, StringComparer.OrdinalIgnoreCase);
         Assert.Equal(1, await db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM schema_migrations WHERE version = 1"));
+        Assert.Equal(1, await db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM api_key_accounts WHERE group_key = 'default'"));
 
         // A production run may finish ALTER TABLE before a long backfill loses its connection.
         // Re-running the migration must skip the existing columns and complete the data step.

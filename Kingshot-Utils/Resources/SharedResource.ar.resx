@@ -421,11 +421,12 @@
   <data name="Admin.Status.TierMighty" xml:space="preserve"><value>Mighty</value></data>
   <data name="Admin.Status.TierFree" xml:space="preserve"><value>مجانية</value></data>
   <data name="Admin.Tab.Keys" xml:space="preserve"><value>مفاتيح API</value></data>
+  <data name="Admin.Tab.ApiAccounts" xml:space="preserve"><value>حسابات API</value></data>
   <data name="Admin.Status.KeysMoved" xml:space="preserve"><value>إدارة مفاتيح API</value></data>
   <data name="Admin.Status.FirstKeyQuota" xml:space="preserve"><value>الخطة والحصة أدناه تخصّ أول مفتاح محدد. راجع صفحة الاستخدام لإجمالي مجموعات الحسابات.</value></data>
   <data name="Admin.Keys.Title" xml:space="preserve"><value>مفاتيح API</value></data>
   <data name="Admin.Keys.ListTitle" xml:space="preserve"><value>مفاتيح MightPulse</value></data>
-  <data name="Admin.Keys.Help" xml:space="preserve"><value>تُخزَّن المفاتيح مشفّرة، ولا تظهر إلا آخر أربعة أحرف منها. حدود MightPulse مشتركة بين مفاتيح حساب Discord نفسه؛ إضافة مفتاح أو تدويره لا تزيد الحدود ولا تعيد ضبطها.</value></data>
+  <data name="Admin.Keys.Help" xml:space="preserve"><value>تُخزَّن المفاتيح مشفّرة، ولا تظهر إلا آخر أربعة أحرف منها. اختر حساب Discord الذي يملك كل مفتاح؛ مفاتيح الحساب نفسه تتشارك حدود MightPulse.</value></data>
   <data name="Admin.Keys.Empty" xml:space="preserve"><value>لا توجد مفاتيح محفوظة بعد. أضف مفتاحًا أدناه.</value></data>
   <data name="Admin.Keys.State.on" xml:space="preserve"><value>نشط</value></data>
   <data name="Admin.Keys.State.off" xml:space="preserve"><value>معطّل</value></data>
@@ -445,10 +446,30 @@
   <data name="Admin.Keys.Delete" xml:space="preserve"><value>حذف</value></data>
   <data name="Admin.Keys.AddTitle" xml:space="preserve"><value>إضافة مفتاح</value></data>
   <data name="Admin.Keys.AddHelp" xml:space="preserve"><value>يُختبر المفتاح مع MightPulse قبل حفظه.</value></data>
+  <data name="Admin.Keys.Account" xml:space="preserve"><value>حساب Discord</value></data>
+  <data name="Admin.Keys.AccountHelp" xml:space="preserve"><value>تحتاج إلى حساب آخر؟</value></data>
+  <data name="Admin.Keys.ManageAccounts" xml:space="preserve"><value>إدارة حسابات API</value></data>
+  <data name="Admin.Keys.SaveAccount" xml:space="preserve"><value>حفظ الحساب</value></data>
+  <data name="Admin.Keys.Error.AccountRequired" xml:space="preserve"><value>اختر حساب API.</value></data>
   <data name="Admin.Keys.AccountGroup" xml:space="preserve"><value>مجموعة حساب Discord</value></data>
   <data name="Admin.Keys.AccountGroupHelp" xml:space="preserve"><value>استخدم اسم المجموعة نفسه لمفاتيح حساب Discord نفسه، واسمًا مختلفًا لكل حساب منفصل. تبدأ المفاتيح الحالية في مجموعة «default».</value></data>
   <data name="Admin.Keys.SaveGroup" xml:space="preserve"><value>حفظ المجموعة</value></data>
-  <data name="Admin.Keys.Done.group-saved" xml:space="preserve"><value>حُفظت مجموعة الحساب.</value></data>
+  <data name="Admin.Keys.Done.group-saved" xml:space="preserve"><value>حُفظ حساب المفتاح.</value></data>
+  <data name="Admin.Accounts.Title" xml:space="preserve"><value>حسابات API</value></data>
+  <data name="Admin.Accounts.ListTitle" xml:space="preserve"><value>حسابات Discord</value></data>
+  <data name="Admin.Accounts.Help" xml:space="preserve"><value>أنشئ حسابًا لكل حساب Discord يملك مفاتيح MightPulse. عيّن المفاتيح من صفحة مفاتيح API. تغيير اسم الحساب لا يغيّر حصته.</value></data>
+  <data name="Admin.Accounts.KeyCount" xml:space="preserve"><value>{0} مفاتيح</value></data>
+  <data name="Admin.Accounts.Name" xml:space="preserve"><value>اسم الحساب</value></data>
+  <data name="Admin.Accounts.Rename" xml:space="preserve"><value>تغيير الاسم</value></data>
+  <data name="Admin.Accounts.Delete" xml:space="preserve"><value>حذف الحساب الفارغ</value></data>
+  <data name="Admin.Accounts.AddTitle" xml:space="preserve"><value>إضافة حساب</value></data>
+  <data name="Admin.Accounts.Add" xml:space="preserve"><value>إضافة حساب</value></data>
+  <data name="Admin.Accounts.Done.added" xml:space="preserve"><value>أُضيف الحساب.</value></data>
+  <data name="Admin.Accounts.Done.renamed" xml:space="preserve"><value>تغيّر اسم الحساب.</value></data>
+  <data name="Admin.Accounts.Done.deleted" xml:space="preserve"><value>حُذف الحساب.</value></data>
+  <data name="Admin.Accounts.Error.Name" xml:space="preserve"><value>أدخل اسمًا من 1 إلى 80 حرفًا.</value></data>
+  <data name="Admin.Accounts.Error.Duplicate" xml:space="preserve"><value>يوجد حساب بهذا الاسم بالفعل.</value></data>
+  <data name="Admin.Accounts.Error.InUse" xml:space="preserve"><value>انقل مفاتيح الحساب أو احذفها قبل حذفه. لا يمكن حذف الحساب الافتراضي.</value></data>
   <data name="Admin.Keys.Error.AccountGroup" xml:space="preserve"><value>أدخل اسم مجموعة حساب من 1 إلى 80 حرفًا.</value></data>
   <data name="Admin.Keys.Label" xml:space="preserve"><value>التسمية (اختيارية؛ تُرقّم تلقائيًا عند تركها فارغة)</value></data>
   <data name="Admin.Keys.Key" xml:space="preserve"><value>مفتاح API (من 8 إلى 200 حرف)</value></data>
@@ -1032,7 +1053,7 @@
   <data name="Admin.Crawler.Set.PageSize" xml:space="preserve"><value>عدد الممالك في كل صفحة من القائمة، لنطاق "كل الممالك" (1–100)</value></data>
   <data name="Admin.Crawler.Error.PageSize" xml:space="preserve"><value>يجب أن يكون عدد الممالك في الصفحة من 1 إلى 100.</value></data>
   <data name="Admin.Crawler.Set.AutoScale" xml:space="preserve"><value>التوسّع حسب مفاتيح API (بأقصى سرعة تسمح بها المفاتيح)</value></data>
-  <data name="Admin.Crawler.Set.AutoScaleHelp" xml:space="preserve"><value>يضبط سرعة الزاحف عبر مجموعات حسابات Discord المحددة، مع إبقاء جزء من حدّ كل مجموعة للزوار. المفاتيح الإضافية في المجموعة نفسها لا تزيد السعة. الحدود الثابتة أدناه لا تُطبَّق إلا عند إيقاف هذا الخيار.</value></data>
+  <data name="Admin.Crawler.Set.AutoScaleHelp" xml:space="preserve"><value>يضبط سرعة الزاحف عبر حسابات Discord المحددة، مع إبقاء جزء من حدّ كل حساب للزوار. المفاتيح الإضافية للحساب نفسه لا تزيد السعة. الحدود الثابتة أدناه لا تُطبَّق إلا عند إيقاف هذا الخيار.</value></data>
   <data name="Admin.Crawler.Set.KeyShare" xml:space="preserve"><value>حصة الزاحف من حدّ كل مجموعة حساب في الدقيقة (%)</value></data>
   <data name="Admin.Crawler.Set.PerKey" xml:space="preserve"><value>عدد الطلبات المتزامنة لكل مفتاح</value></data>
   <data name="Admin.Crawler.Error.KeyShare" xml:space="preserve"><value>يجب أن تكون حصة الزاحف من حدّ الحساب من 1 إلى 100%.</value></data>
@@ -1104,7 +1125,7 @@
   <data name="Admin.Usage.Set.ApiEnabled" xml:space="preserve"><value>استخدام واجهة MightPulse البرمجية (المفاتيح والحصة)</value></data>
   <data name="Admin.Usage.Set.SiteEnabled" xml:space="preserve"><value>تفعيل استخراج البيانات من الموقع (المفتاح الرئيسي)</value></data>
   <data name="Admin.Usage.Set.SiteEnabledHelp" xml:space="preserve"><value>عند إيقافه، لا تُرسل أي طلبات إلى الموقع. تظل عمليات البحث عبر API والزاحف تعمل.</value></data>
-  <data name="Admin.Usage.KeysReported" xml:space="preserve"><value>أبلغ {0} من أصل {1} مفاتيح مفعّلة عن الحصة الحالية. يُحتسب حدّ كل مجموعة حساب Discord محددة مرة واحدة.</value></data>
+  <data name="Admin.Usage.KeysReported" xml:space="preserve"><value>أبلغ {0} من أصل {1} مفاتيح مفعّلة عن الحصة الحالية. يُحتسب حدّ كل حساب Discord مرة واحدة.</value></data>
   <data name="Admin.Usage.KeyBreakdown" xml:space="preserve"><value>مفاتيح API</value></data>
   <data name="Admin.Usage.KeyUnavailable" xml:space="preserve"><value>بيانات الحصة غير متاحة</value></data>
   <data name="Admin.Usage.SiteToday" xml:space="preserve"><value>الموقع اليوم: {0} إجابة، و{1} لم تُستخدم (لم يجدها أو فشل، فسُئلت الواجهة البرمجية).</value></data>
