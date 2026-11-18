@@ -28,6 +28,7 @@
     <section class="admin-card" aria-labelledby="keys-list">
     <div class="admin-card-head">
         <h2 class="admin-card-title" id="keys-list">@L["Admin.Keys.ListTitle"]</h2>
+        <a href="/admin/api-accounts">@L["Admin.Keys.ManageAccounts"]</a>
     </div>
     <p class="meta admin-card-lede">@L["Admin.Keys.Help"]</p>
     @if (Model.Usage.ReportedKeys > 0)
@@ -60,7 +61,7 @@
                         <span class="admin-state @(k.Invalid || k.Undecryptable ? "admin-state--bad" : k.Enabled ? "admin-state--ok" : "")">@L[$"Admin.Keys.State.{state}"]</span>
                         @{ var tier = k.Mighty switch { true => "mighty", false => "free", null => "unknown" }; }
                         <span class="admin-state@(k.Mighty == true ? " admin-state--ok" : "")" data-key-tier="@tier">@L[$"Admin.Keys.Tier.{tier}"]</span>
-                        <span class="meta" data-key-account-group="@k.AccountGroup">@L["Admin.Keys.AccountGroup"]: @k.AccountGroup</span>
+                        <span class="meta" data-key-account="@k.AccountId">@L["Admin.Keys.Account"]: @k.AccountName</span>
                     </div>
                     @if (k.Undecryptable && !k.Invalid)
                     {
@@ -82,11 +83,16 @@
                         <partial name="_KeyHealth" model="health" />
                     }
                     <div class="admin-key-actions">
-                        <form method="post" action="/admin/keys/@k.Id/account-group">
+                        <form method="post" action="/admin/keys/@k.Id/account">
                             @Html.AntiForgeryToken()
-                            <label class="form-label" for="account-group-@k.Id">@L["Admin.Keys.AccountGroup"]</label>
-                            <input class="form-control" id="account-group-@k.Id" name="accountGroup" type="text" maxlength="@AdminKeysController.AccountGroupMaxLength" required value="@k.AccountGroup" />
-                            <button type="submit" class="btn btn-outline-primary">@L["Admin.Keys.SaveGroup"]</button>
+                            <label class="form-label" for="account-@k.Id">@L["Admin.Keys.Account"]</label>
+                            <select class="form-select" id="account-@k.Id" name="accountId" required>
+                                @foreach (var account in Model.Accounts)
+                                {
+                                    <option value="@account.Id" selected="@(account.Id == k.AccountId)">@account.Name</option>
+                                }
+                            </select>
+                            <button type="submit" class="btn btn-outline-primary">@L["Admin.Keys.SaveAccount"]</button>
                         </form>
                         @* A rejected key can be turned back on (e.g. after a 403 the old code took for a bad key); a 401 flags it again. *@
                         @if (!k.Undecryptable)
@@ -123,9 +129,14 @@
             <p class="meta">@L["Admin.Keys.AddHelp"]</p>
             <label class="form-label" for="label">@L["Admin.Keys.Label"]</label>
             <input class="form-control" id="label" name="label" type="text" maxlength="@AdminKeysController.LabelMaxLength" dir="auto" autocomplete="off" value="@Model.Label" />
-            <label class="form-label" for="accountGroup">@L["Admin.Keys.AccountGroup"]</label>
-            <input class="form-control" id="accountGroup" name="accountGroup" type="text" maxlength="@AdminKeysController.AccountGroupMaxLength" required value="@Model.AccountGroup" />
-            <p class="meta">@L["Admin.Keys.AccountGroupHelp"]</p>
+            <label class="form-label" for="accountId">@L["Admin.Keys.Account"]</label>
+            <select class="form-select" id="accountId" name="accountId" required>
+                @foreach (var account in Model.Accounts)
+                {
+                    <option value="@account.Id" selected="@(account.Id == Model.SelectedAccountId)">@account.Name</option>
+                }
+            </select>
+            <p class="meta">@L["Admin.Keys.AccountHelp"] <a href="/admin/api-accounts">@L["Admin.Keys.ManageAccounts"]</a></p>
             <label class="form-label" for="key">@L["Admin.Keys.Key"]</label>
             <input class="form-control" id="key" name="key" type="password" dir="ltr" autocomplete="off" spellcheck="false"
                    minlength="@AdminKeysController.KeyMinLength" maxlength="@AdminKeysController.KeyMaxLength" required />

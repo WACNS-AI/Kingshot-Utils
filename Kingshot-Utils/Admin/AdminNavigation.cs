@@ -28,6 +28,7 @@ public static class AdminNavigation
             "data",
             "Admin.Cat.Data",
             [
+                new("apiaccounts", "/admin/api-accounts", "Admin.Tab.ApiAccounts"),
                 new("keys", "/admin/keys", "Admin.Tab.Keys"),
                 new("usage", "/admin/usage", "Admin.Tab.Usage"),
                 new("sitelog", "/admin/site-log", "Admin.Tab.SiteLog"),

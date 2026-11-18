@@ -27,7 +27,7 @@ public class AdminKeysPageTests
         new SiteFactory().WithConfig("MightPulse:ApiKey", "").ConfigureTestServices(s => s.AddSingleton<IApiKeyTester>(tester));
 
     private static Dictionary<string, string> AddForm(string label = "main", string key = Secret) =>
-        new() { ["label"] = label, ["key"] = key };
+        new() { ["label"] = label, ["key"] = key, ["accountId"] = "1" };
 
     [Fact]
     public async Task Keys_page_requires_owner()
@@ -57,17 +57,18 @@ public class AdminKeysPageTests
     }
 
     [Fact]
-    public async Task Failed_add_keeps_the_submitted_account_group_for_retry()
+    public async Task Failed_add_keeps_the_selected_account_for_retry()
     {
         using var f = Factory(new FakeTester(MightPulseStatus.Unavailable));
         var owner = await AdminSession.SignedInAsync(f);
+        var accountId = await f.Services.GetRequiredService<ApiKeyAccountStore>().CreateAsync("second account");
         var form = AddForm();
-        form["accountGroup"] = "second-account";
+        form["accountId"] = accountId.ToString();
 
         var html = await (await owner.PostFormAsync("/admin/keys", "/admin/keys/add", form)).Content.ReadAsStringAsync();
 
-        Assert.Contains("id=\"accountGroup\" name=\"accountGroup\"", html);
-        Assert.Contains("value=\"second-account\"", html);
+        Assert.Contains("id=\"accountId\" name=\"accountId\"", html);
+        Assert.Contains($"value=\"{accountId}\" selected=\"selected\"", html);
         Assert.DoesNotContain(Secret, html);
     }
 
@@ -112,21 +113,42 @@ public class AdminKeysPageTests
     }
 
     [Fact]
-    public async Task Owner_can_assign_existing_key_to_a_different_account_group()
+    public async Task Owner_can_assign_existing_key_to_a_different_account()
     {
         using var f = Factory(new FakeTester(MightPulseStatus.Ok));
         var owner = await AdminSession.SignedInAsync(f);
         var store = f.Services.GetRequiredService<ApiKeyStore>();
+        var accounts = f.Services.GetRequiredService<ApiKeyAccountStore>();
+        var accountId = await accounts.CreateAsync("second account");
+        var groupKey = await accounts.GroupKeyAsync(accountId);
         var id = await store.AddAsync("other account", Secret);
 
-        var response = await owner.PostFormAsync("/admin/keys", $"/admin/keys/{id}/account-group",
-            new Dictionary<string, string> { ["accountGroup"] = "account-b" });
+        var response = await owner.PostFormAsync("/admin/keys", $"/admin/keys/{id}/account",
+            new Dictionary<string, string> { ["accountId"] = accountId.ToString() });
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-        Assert.Equal("account-b", Assert.Single(await store.ListAsync()).AccountGroup);
+        Assert.Equal(groupKey, Assert.Single(await store.ListAsync()).AccountGroup);
         var pool = f.Services.GetRequiredService<ApiKeyPool>();
         await pool.ReloadAsync();
-        Assert.Equal("account-b", Assert.Single(pool.Snapshot()).AccountGroup);
+        Assert.Equal(groupKey, Assert.Single(pool.Snapshot()).AccountGroup);
+    }
+
+    [Fact]
+    public async Task New_key_is_assigned_to_the_selected_account()
+    {
+        using var f = Factory(new FakeTester(MightPulseStatus.Ok));
+        var owner = await AdminSession.SignedInAsync(f);
+        var accounts = f.Services.GetRequiredService<ApiKeyAccountStore>();
+        var accountId = await accounts.CreateAsync("second account");
+        var form = AddForm();
+        form["accountId"] = accountId.ToString();
+
+        var response = await owner.PostFormAsync("/admin/keys", "/admin/keys/add", form);
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        var key = Assert.Single(await f.Services.GetRequiredService<ApiKeyStore>().ListAsync());
+        Assert.Equal(accountId, key.AccountId);
+        Assert.Equal("second account", key.AccountName);
     }
 
     [Fact]

@@ -1,0 +1,72 @@
+@using Kingshot_Utils.Controllers
+@model AdminApiAccountsPageModel
+@{
+    ViewData["Title"] = L["Admin.Accounts.Title"].Value;
+}
+
+<div class="admin">
+    <partial name="_AdminNav" model="@("apiaccounts")" />
+
+    @if (Model.Done is { } done)
+    {
+        <div class="notice notice--info admin-flash" role="status" data-admin-done="@done">
+            <span class="notice-swatch" aria-hidden="true"></span>
+            <p class="notice-text">@L[$"Admin.Accounts.Done.{done}"]</p>
+        </div>
+    }
+    @foreach (var error in Model.Errors)
+    {
+        <div class="notice notice--error admin-flash" role="alert" data-admin-error="@error">
+            <span class="notice-swatch" aria-hidden="true"></span>
+            <p class="notice-text">@L[$"Admin.Accounts.Error.{error}"]</p>
+        </div>
+    }
+
+    <div class="admin-panes">
+        <section class="admin-card">
+            <div class="admin-card-head">
+                <h2 class="admin-card-title">@L["Admin.Accounts.ListTitle"]</h2>
+                <a href="/admin/keys">@L["Admin.Tab.Keys"]</a>
+            </div>
+            <p class="meta admin-card-lede">@L["Admin.Accounts.Help"]</p>
+            <ul class="admin-keys">
+                @foreach (var account in Model.Accounts)
+                {
+                    <li class="admin-key" data-account-id="@account.Id">
+                        <div class="admin-key-main">
+                            <strong class="admin-key-label" dir="auto">@account.Name</strong>
+                            <span class="meta">@L["Admin.Accounts.KeyCount", account.KeyCount]</span>
+                        </div>
+                        <div class="admin-key-actions">
+                            <form method="post" action="/admin/api-accounts/@account.Id/rename">
+                                @Html.AntiForgeryToken()
+                                <label class="form-label" for="account-name-@account.Id">@L["Admin.Accounts.Name"]</label>
+                                <input class="form-control" id="account-name-@account.Id" name="name" type="text" maxlength="@AdminApiAccountsController.NameMaxLength" required value="@account.Name" />
+                                <button type="submit" class="btn btn-outline-primary">@L["Admin.Accounts.Rename"]</button>
+                            </form>
+                            @if (account.GroupKey != "default" && account.KeyCount == 0)
+                            {
+                                <form method="post" action="/admin/api-accounts/@account.Id/delete">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-outline-primary admin-btn-danger">@L["Admin.Accounts.Delete"]</button>
+                                </form>
+                            }
+                        </div>
+                    </li>
+                }
+            </ul>
+        </section>
+
+        <section class="admin-card">
+            <form method="post" action="/admin/api-accounts/add" class="admin-form" novalidate>
+                @Html.AntiForgeryToken()
+                <fieldset class="admin-group">
+                    <legend class="admin-group-title">@L["Admin.Accounts.AddTitle"]</legend>
+                    <label class="form-label" for="new-account-name">@L["Admin.Accounts.Name"]</label>
+                    <input class="form-control" id="new-account-name" name="name" type="text" maxlength="@AdminApiAccountsController.NameMaxLength" required value="@Model.Name" />
+                </fieldset>
+                <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Accounts.Add"]</button>
+            </form>
+        </section>
+    </div>
+</div>

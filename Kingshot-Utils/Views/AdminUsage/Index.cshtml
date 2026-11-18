@@ -86,7 +86,7 @@
                 @foreach (var key in Model.Live.Keys)
                 {
                     <tr data-usage-key="@key.KeyId">
-                        <th scope="row" dir="auto">@key.Label <small>(@key.AccountGroup)</small></th>
+                        <th scope="row" dir="auto">@key.Label <small>(@key.AccountName)</small></th>
                         @if (key.Usage is { } usage)
                         {
                             <td class="num">@N(usage.Daily!.Used!.Value) / @N(usage.Daily.Limit!.Value)</td>

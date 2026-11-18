@@ -2,7 +2,7 @@ using Kingshot_Utils.MightPulse.Dtos;
 
 namespace Kingshot_Utils.MightPulse.Keys;
 
-public sealed record ApiKeyUsageRow(int KeyId, string Label, UsageDto? Usage, string AccountGroup = "default");
+public sealed record ApiKeyUsageRow(int KeyId, string Label, UsageDto? Usage, string AccountGroup = "default", string? AccountName = null);
 
 public sealed record ApiKeyUsageSummary(
     IReadOnlyList<ApiKeyUsageRow> Keys,
@@ -19,7 +19,7 @@ public sealed class ApiKeyUsageService(ApiKeyPool pool, IMightPulseClientFactory
     public async Task<ApiKeyUsageSummary> GetAsync(CancellationToken ct = default)
     {
         await pool.EnsureLoadedAsync(ct);
-        var labels = pool.Snapshot().ToDictionary(k => k.KeyId, k => k.Label);
+        var health = pool.Snapshot().ToDictionary(k => k.KeyId);
         var leases = pool.UsageLeases();
         var rows = await Task.WhenAll(
             leases.Select(async lease =>
@@ -43,7 +43,8 @@ public sealed class ApiKeyUsageService(ApiKeyPool pool, IMightPulseClientFactory
                     // One unavailable key must not hide the other keys' usage.
                 }
 
-                return new ApiKeyUsageRow(lease.KeyId, labels.GetValueOrDefault(lease.KeyId, "#" + lease.KeyId), usage, lease.AccountGroup);
+                var key = health.GetValueOrDefault(lease.KeyId);
+                return new ApiKeyUsageRow(lease.KeyId, key?.Label ?? "#" + lease.KeyId, usage, lease.AccountGroup, key?.AccountName);
             })
         );
         var reported = rows.Where(r => r.Usage is not null).ToArray();

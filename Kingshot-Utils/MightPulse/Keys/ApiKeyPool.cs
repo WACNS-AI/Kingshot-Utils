@@ -20,7 +20,8 @@ public sealed record ApiKeyHealth(
     bool BreakerOpen,
     DateTimeOffset? BlockedUntil,
     RateLimitSnapshot? Latest,
-    string AccountGroup = "default"
+    string AccountGroup = "default",
+    string? AccountName = null
 );
 
 /// <summary>
@@ -39,7 +40,7 @@ public sealed class ApiKeyPool : IDisposable
 
     private sealed class Entry(ApiKeyRecord record, string secret, QuotaGovernor governor, CircuitBreaker breaker)
     {
-        public ApiKeyRecord Record { get; } = record;
+        public ApiKeyRecord Record { get; set; } = record;
         public QuotaGovernor Governor { get; } = governor;
         public CircuitBreaker Breaker { get; } = breaker;
         public ApiKeyLease Lease { get; } = new(record.Id, secret, governor, breaker) { AccountGroup = record.AccountGroup };
@@ -120,7 +121,10 @@ public sealed class ApiKeyPool : IDisposable
                     {
                         if (old.TryGetValue(u.Record.Id, out var e) && e.Lease.Secret == u.Secret
                             && string.Equals(e.Record.AccountGroup, u.Record.AccountGroup, StringComparison.OrdinalIgnoreCase))
+                        {
+                            e.Record = u.Record;
                             return e;
+                        }
                         if (!_accountGovernors.TryGetValue(u.Record.AccountGroup, out var governor))
                         {
                             // A whole-group rename keeps its governor, including active calls and a Retry-After block.
@@ -294,7 +298,8 @@ public sealed class ApiKeyPool : IDisposable
                 e.Breaker.IsOpen,
                 e.Governor.BlockedUntil,
                 e.Governor.Latest,
-                e.Record.AccountGroup
+                e.Record.AccountGroup,
+                e.Record.AccountName
             ))
             .ToList();
 
