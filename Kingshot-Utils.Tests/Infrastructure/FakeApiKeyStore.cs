@@ -21,6 +21,16 @@ public sealed class FakeApiKeyStore : IApiKeyStore
 
     public void Raise() => Changed?.Invoke();
 
+    public void MoveToGroup(int id, string accountGroup)
+    {
+        lock (_gate)
+        {
+            var index = _keys.FindIndex(k => k.Record.Id == id);
+            _keys[index] = (_keys[index].Record with { AccountGroup = accountGroup }, _keys[index].Secret);
+        }
+        Changed?.Invoke();
+    }
+
     public Task<IReadOnlyList<(ApiKeyRecord Record, string Secret)>> ListUsableAsync(CancellationToken ct = default)
     {
         lock (_gate)

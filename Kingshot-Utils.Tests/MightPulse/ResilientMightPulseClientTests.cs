@@ -520,7 +520,7 @@ public class ResilientMightPulseClientTests : IClassFixture<SiteFactory>
     [Fact]
     public async Task A_follow_up_for_the_same_resource_sticks_to_the_same_key()
     {
-        _store.Add(2);
+        _store.Add(2, accountGroup: "other");
         await _pool.ReloadAsync();
         Pool(1).Observe(new RateLimitSnapshot(null, null, null, 10000, 100, null));
         Pool(2).Observe(new RateLimitSnapshot(null, null, null, 10000, 900, null));
@@ -839,7 +839,7 @@ public class ResilientMightPulseClientTests : IClassFixture<SiteFactory>
     [Fact]
     public async Task A_429_on_one_key_fails_over_to_the_next_key_in_the_same_call()
     {
-        _store.Add(2);
+        _store.Add(2, accountGroup: "other");
         await _pool.ReloadAsync();
         _inner.Player.Enqueue(new(MightPulseStatus.QuotaExhausted, RetryAfter: TimeSpan.FromSeconds(30)));
         _inner.Player.Result = Ok();
@@ -850,6 +850,19 @@ public class ResilientMightPulseClientTests : IClassFixture<SiteFactory>
         Assert.Equal(2, _inner.Player.Calls);
         Assert.Equal(2, _factory.Requests.Select(x => x.KeyId).Distinct().Count());
         Assert.All(_factory.Requests, x => Assert.Null(x.MaxAgeSeconds));
+    }
+
+    [Fact]
+    public async Task A_429_does_not_retry_another_key_on_the_same_account()
+    {
+        _store.Add(2);
+        await _pool.ReloadAsync();
+        _inner.Player.Result = new(MightPulseStatus.QuotaExhausted, RetryAfter: TimeSpan.FromSeconds(30));
+
+        var result = await _client.GetPlayerAsync("1");
+
+        Assert.Equal(MightPulseStatus.QuotaExhausted, result.Status);
+        Assert.Single(_factory.Requests);
     }
 
     [Fact]

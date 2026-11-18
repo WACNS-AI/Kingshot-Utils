@@ -57,6 +57,21 @@ public class AdminKeysPageTests
     }
 
     [Fact]
+    public async Task Failed_add_keeps_the_submitted_account_group_for_retry()
+    {
+        using var f = Factory(new FakeTester(MightPulseStatus.Unavailable));
+        var owner = await AdminSession.SignedInAsync(f);
+        var form = AddForm();
+        form["accountGroup"] = "second-account";
+
+        var html = await (await owner.PostFormAsync("/admin/keys", "/admin/keys/add", form)).Content.ReadAsStringAsync();
+
+        Assert.Contains("id=\"accountGroup\" name=\"accountGroup\"", html);
+        Assert.Contains("value=\"second-account\"", html);
+        Assert.DoesNotContain(Secret, html);
+    }
+
+    [Fact]
     public async Task Add_key_validates_label_and_length()
     {
         var tester = new FakeTester(MightPulseStatus.Ok);
