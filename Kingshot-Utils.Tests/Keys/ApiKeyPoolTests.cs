@@ -412,6 +412,59 @@ public class ApiKeyPoolTests
     }
 
     [Fact]
+    public async Task Disabling_and_reenabling_the_only_key_keeps_its_quota_block()
+    {
+        _store.Add(1);
+        using var pool = Pool();
+        await pool.ReloadAsync();
+        var governor = pool.LeaseOf(1)!.Governor;
+        governor.Observe(Day(42));
+        governor.Block(TimeSpan.FromSeconds(30));
+
+        _store.SetEnabled(1, false);
+        await pool.ReloadAsync();
+        _store.SetEnabled(1, true);
+        await pool.ReloadAsync();
+
+        Assert.Same(governor, pool.LeaseOf(1)!.Governor);
+        Assert.Equal(42, governor.Latest!.RemainingDay);
+        Assert.Null(await pool.AcquireAsync("player:1", CallPriority.Interactive, 0, default));
+    }
+
+    [Fact]
+    public async Task Reusing_a_renamed_group_name_does_not_share_its_governor()
+    {
+        _store.Add(1, accountGroup: "old");
+        using var pool = Pool();
+        await pool.ReloadAsync();
+        _store.MoveToGroup(1, "new");
+        await pool.ReloadAsync();
+        _store.Add(2, accountGroup: "old");
+        await pool.ReloadAsync();
+
+        Assert.NotSame(pool.LeaseOf(1)!.Governor, pool.LeaseOf(2)!.Governor);
+    }
+
+    [Fact]
+    public async Task Splitting_and_merging_a_group_does_not_double_count_minute_reservations()
+    {
+        _store.Add(1).Add(2);
+        using var pool = Pool();
+        await pool.ReloadAsync();
+        for (var i = 0; i < 30; i++)
+            Assert.NotNull(await pool.AcquireAsync("player:" + i, CallPriority.Interactive, 0, default));
+
+        _store.MoveToGroup(1, "other");
+        await pool.ReloadAsync();
+        _store.MoveToGroup(1, "default");
+        await pool.ReloadAsync();
+
+        for (var i = 30; i < 60; i++)
+            Assert.NotNull(await pool.AcquireAsync("player:" + i, CallPriority.Interactive, 0, default));
+        Assert.Null(await pool.AcquireAsync("player:60", CallPriority.Interactive, 0, default));
+    }
+
+    [Fact]
     public async Task Unrelated_active_key_does_not_consume_an_idle_keys_concurrency_slot()
     {
         _store.Add(1).Add(2);

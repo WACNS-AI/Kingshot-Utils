@@ -9,9 +9,9 @@ public sealed class QuotaGovernor(TimeProvider time)
     private readonly object _gate = new();
     private RateLimitSnapshot? _latest;
     private DateTimeOffset _blockedUntil = DateTimeOffset.MinValue;
-    private readonly Dictionary<long, DateTimeOffset> _minuteStarts = new();
+    // Keep the original reservation identity when state moves between groups, so a split and merge cannot count it twice.
+    private readonly Dictionary<(QuotaGovernor Origin, long Reservation), DateTimeOffset> _minuteStarts = new();
     private readonly HashSet<long> _inFlight = [];
-    private readonly Dictionary<(QuotaGovernor Source, long Reservation), long> _importedMinuteStarts = new();
     private long _nextReservation;
 
     public RateLimitSnapshot? Latest
@@ -58,7 +58,7 @@ public sealed class QuotaGovernor(TimeProvider time)
             return;
         RateLimitSnapshot? latest;
         DateTimeOffset blockedUntil;
-        KeyValuePair<long, DateTimeOffset>[] minuteStarts;
+        KeyValuePair<(QuotaGovernor Origin, long Reservation), DateTimeOffset>[] minuteStarts;
         lock (source._gate)
         {
             latest = source._latest;
@@ -71,16 +71,8 @@ public sealed class QuotaGovernor(TimeProvider time)
             _latest = Stricter(_latest, latest);
             if (blockedUntil > _blockedUntil)
                 _blockedUntil = blockedUntil;
-            foreach (var (reservation, started) in minuteStarts)
-            {
-                var key = (source, reservation);
-                if (!_importedMinuteStarts.ContainsKey(key))
-                {
-                    var imported = ++_nextReservation;
-                    _importedMinuteStarts[key] = imported;
-                    _minuteStarts[imported] = started;
-                }
-            }
+            foreach (var (identity, started) in minuteStarts)
+                _minuteStarts.TryAdd(identity, started);
         }
     }
 
@@ -118,15 +110,12 @@ public sealed class QuotaGovernor(TimeProvider time)
             foreach (var (id, started) in _minuteStarts.ToArray())
                 if (now - started >= TimeSpan.FromMinutes(1))
                     _minuteStarts.Remove(id);
-            foreach (var (key, imported) in _importedMinuteStarts.ToArray())
-                if (!_minuteStarts.ContainsKey(imported))
-                    _importedMinuteStarts.Remove(key);
             var limit = _latest?.LimitMinute is > 0 ? _latest.LimitMinute.Value : 60;
             var share = priority == CallPriority.Background ? Math.Clamp(minuteSharePercent, 1, 100) : 100;
             if (_minuteStarts.Count >= Math.Max(1, limit * share / 100))
                 return null;
             var reservation = ++_nextReservation;
-            _minuteStarts[reservation] = now;
+            _minuteStarts[(this, reservation)] = now;
             _inFlight.Add(reservation);
             return reservation;
         }
@@ -141,7 +130,7 @@ public sealed class QuotaGovernor(TimeProvider time)
         {
             _inFlight.Remove(reservation);
             if (freeCall)
-                _minuteStarts.Remove(reservation);
+                _minuteStarts.Remove((this, reservation));
         }
     }
 

@@ -31,10 +31,20 @@ public sealed class FakeApiKeyStore : IApiKeyStore
         Changed?.Invoke();
     }
 
+    public void SetEnabled(int id, bool enabled)
+    {
+        lock (_gate)
+        {
+            var index = _keys.FindIndex(k => k.Record.Id == id);
+            _keys[index] = (_keys[index].Record with { Enabled = enabled }, _keys[index].Secret);
+        }
+        Changed?.Invoke();
+    }
+
     public Task<IReadOnlyList<(ApiKeyRecord Record, string Secret)>> ListUsableAsync(CancellationToken ct = default)
     {
         lock (_gate)
-            return Task.FromResult<IReadOnlyList<(ApiKeyRecord, string)>>(_keys.Where(k => !MarkedInvalid.Contains(k.Record.Id)).ToList());
+            return Task.FromResult<IReadOnlyList<(ApiKeyRecord, string)>>(_keys.Where(k => k.Record.Enabled && !MarkedInvalid.Contains(k.Record.Id)).ToList());
     }
 
     public Task MarkInvalidAsync(int id, CancellationToken ct = default)
