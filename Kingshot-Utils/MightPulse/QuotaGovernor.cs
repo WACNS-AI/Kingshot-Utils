@@ -68,7 +68,7 @@ public sealed class QuotaGovernor(TimeProvider time)
 
         lock (_gate)
         {
-            _latest = Stricter(_latest, latest);
+            _latest = Stricter(_latest, latest, time.GetUtcNow());
             if (blockedUntil > _blockedUntil)
                 _blockedUntil = blockedUntil;
             foreach (var (identity, started) in minuteStarts)
@@ -76,8 +76,26 @@ public sealed class QuotaGovernor(TimeProvider time)
         }
     }
 
-    private static RateLimitSnapshot? Stricter(RateLimitSnapshot? current, RateLimitSnapshot? incoming)
+    /// <summary>Return a confirmed free call's copied minute slot after its key moved to this group.</summary>
+    public void ReturnImportedFreeCall(QuotaGovernor origin, long reservation)
     {
+        lock (_gate)
+            _minuteStarts.Remove((origin, reservation));
+    }
+
+    private static RateLimitSnapshot? Stricter(RateLimitSnapshot? current, RateLimitSnapshot? incoming, DateTimeOffset now)
+    {
+        static RateLimitSnapshot? Normalize(RateLimitSnapshot? snapshot, DateTimeOffset now) => snapshot is null ? null : snapshot with
+        {
+            RemainingMinute = snapshot.ResetMinute is { } minuteReset && minuteReset <= now
+                ? snapshot.LimitMinute : snapshot.RemainingMinute,
+            ResetMinute = snapshot.ResetMinute is { } minuteResetForClear && minuteResetForClear <= now ? null : snapshot.ResetMinute,
+            RemainingDay = snapshot.ResetDay is { } dayReset && dayReset <= now
+                ? snapshot.LimitDay : snapshot.RemainingDay,
+            ResetDay = snapshot.ResetDay is { } dayResetForClear && dayResetForClear <= now ? null : snapshot.ResetDay,
+        };
+        current = Normalize(current, now);
+        incoming = Normalize(incoming, now);
         if (current is null) return incoming;
         if (incoming is null) return current;
         static int? Lower(int? a, int? b) => a is null ? b : b is null ? a : Math.Min(a.Value, b.Value);

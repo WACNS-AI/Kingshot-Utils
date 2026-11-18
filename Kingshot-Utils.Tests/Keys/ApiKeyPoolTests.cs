@@ -465,6 +465,42 @@ public class ApiKeyPoolTests
     }
 
     [Fact]
+    public async Task Free_inflight_followup_returns_its_minute_slot_after_group_move()
+    {
+        _store.Add(1).Add(2);
+        using var pool = Pool();
+        await pool.ReloadAsync();
+        var followup = await pool.AcquireAsync("player:1", CallPriority.Interactive, 0, default);
+        Assert.NotNull(followup);
+        _store.MoveToGroup(1, "other");
+        await pool.ReloadAsync();
+
+        pool.Report(followup, MightPulseStatus.Ok, null, freeCall: true);
+        pool.Report(pool.LeaseOf(2)!, MightPulseStatus.Forbidden, null, "player:blocked");
+
+        for (var i = 0; i < 60; i++)
+            Assert.NotNull(await pool.AcquireAsync("player:new:" + i, CallPriority.Interactive, 0, default));
+        Assert.Null(await pool.AcquireAsync("player:extra", CallPriority.Interactive, 0, default));
+    }
+
+    [Fact]
+    public async Task Merging_an_expired_snapshot_does_not_exhaust_the_destination()
+    {
+        _store.Add(1, accountGroup: "old").Add(2, accountGroup: "new");
+        using var pool = Pool();
+        await pool.ReloadAsync();
+        pool.LeaseOf(1)!.Governor.Observe(new(60, 0, _time.GetUtcNow().AddMinutes(-1), 5000, 0, _time.GetUtcNow().AddDays(-1)));
+        pool.LeaseOf(2)!.Governor.Observe(new(60, 10, _time.GetUtcNow().AddMinutes(1), 5000, 100, _time.GetUtcNow().AddDays(1)));
+
+        _store.MoveToGroup(1, "new");
+        await pool.ReloadAsync();
+
+        Assert.Equal(10, pool.LeaseOf(1)!.Governor.Latest!.RemainingMinute);
+        Assert.Equal(100, pool.LeaseOf(1)!.Governor.Latest!.RemainingDay);
+        Assert.NotNull(await pool.AcquireAsync("player:1", CallPriority.Interactive, 0, default));
+    }
+
+    [Fact]
     public async Task Unrelated_active_key_does_not_consume_an_idle_keys_concurrency_slot()
     {
         _store.Add(1).Add(2);

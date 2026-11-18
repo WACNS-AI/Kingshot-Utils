@@ -268,7 +268,11 @@ public sealed class ApiKeyPool : IDisposable
         // into the new group instead of allowing the edit to create fresh local allowance.
         if (_entries.FirstOrDefault(e => e.Record.Id == lease.KeyId) is { } current
             && !ReferenceEquals(current.Governor, lease.Governor))
+        {
             current.Governor.MergeStateFrom(lease.Governor);
+            if (freeCall)
+                current.Governor.ReturnImportedFreeCall(lease.Governor, lease.ReservationId);
+        }
     }
 
     public void Abort(ApiKeyLease lease)
