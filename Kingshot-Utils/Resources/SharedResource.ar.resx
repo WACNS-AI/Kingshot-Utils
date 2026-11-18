@@ -1253,7 +1253,7 @@
   <data name="Admin.GiftCodes.Help" xml:space="preserve"><value>تأتي الرموز من المصادر أدناه ومن الرموز التي تضيفها. تُنشر رموز المصادر الموثوقة فورًا، وتنتظر البقية في قائمة المراجعة.</value></data>
   <data name="Admin.GiftCodes.PublicPage" xml:space="preserve"><value>افتح الصفحة العامة</value></data>
   <data name="Admin.GiftCodes.Queue" xml:space="preserve"><value>قائمة المراجعة</value></data>
-  <data name="Admin.GiftCodes.QueueHelp" xml:space="preserve"><value>عثر عليها مصدر لم تضع عليه علامة موثوق. وافق للنشر، أو ارفض لإبقائها خارج القائمة نهائيًا.</value></data>
+  <data name="Admin.GiftCodes.QueueHelp" xml:space="preserve"><value>عثر عليها مصدر لم تضع عليه علامة موثوق. وافق للنشر، أو ارفض لإبقائها خارج القائمة نهائيًا. تنشر الموافقة على الكل رموز الانتظار ويختبرها الاسترداد التلقائي باستردادها للاعبين المسجلين؛ وقد تمنح اللعبة مكافآت.</value></data>
   <data name="Admin.GiftCodes.QueueEmpty" xml:space="preserve"><value>لا شيء بانتظار المراجعة.</value></data>
   <data name="Admin.GiftCodes.Code" xml:space="preserve"><value>الرمز</value></data>
   <data name="Admin.GiftCodes.FoundBy" xml:space="preserve"><value>عثر عليه</value></data>
@@ -1261,6 +1261,7 @@
   <data name="Admin.GiftCodes.Expires" xml:space="preserve"><value>ينتهي</value></data>
   <data name="Admin.GiftCodes.Decide" xml:space="preserve"><value>قرّر</value></data>
   <data name="Admin.GiftCodes.Approve" xml:space="preserve"><value>موافقة</value></data>
+  <data name="Admin.GiftCodes.ApproveAll" xml:space="preserve"><value>الموافقة على الكل واختبارها</value></data>
   <data name="Admin.GiftCodes.Reject" xml:space="preserve"><value>رفض</value></data>
   <data name="Admin.GiftCodes.Active" xml:space="preserve"><value>الرموز الفعّالة</value></data>
   <data name="Admin.GiftCodes.ExpiresUtc" xml:space="preserve"><value>ينتهي (بتوقيت UTC، اختياري)</value></data>
@@ -1337,6 +1338,7 @@
   <data name="Admin.GiftCodes.Done.added" xml:space="preserve"><value>أصبح الرمز في القائمة.</value></data>
   <data name="Admin.GiftCodes.Done.ended" xml:space="preserve"><value>أُزيل الرمز من القائمة.</value></data>
   <data name="Admin.GiftCodes.Done.approved" xml:space="preserve"><value>نُشر الرمز.</value></data>
+  <data name="Admin.GiftCodes.Done.approved-all" xml:space="preserve"><value>نُشرت جميع الرموز المؤهلة. سيختبرها الاسترداد التلقائي للاعبين المسجلين، وسيُزال الرمز إذا أكدت اللعبة أنه غير صالح. وتُزال الرموز ذات تاريخ الانتهاء عند بلوغه.</value></data>
   <data name="Admin.GiftCodes.Done.rejected" xml:space="preserve"><value>رُفض الرمز.</value></data>
   <data name="Admin.GiftCodes.Done.source-added" xml:space="preserve"><value>أُضيف المصدر. ستتم قراءته في الفحص القادم.</value></data>
   <data name="Admin.GiftCodes.Done.source-changed" xml:space="preserve"><value>حُدّث المصدر.</value></data>
@@ -1346,6 +1348,7 @@
   <data name="Admin.GiftCodes.Error.code-invalid" xml:space="preserve"><value>الرمز من 4 إلى 40 حرفًا أو رقمًا أو شرطة سفلية أو شرطة، ويجب أن يكون تاريخ انتهائه في المستقبل.</value></data>
   <data name="Admin.GiftCodes.Error.code-duplicate" xml:space="preserve"><value>هذا الرمز موجود في القائمة بالفعل.</value></data>
   <data name="Admin.GiftCodes.Error.expiry-invalid" xml:space="preserve"><value>تعذّرت قراءة تاريخ الانتهاء.</value></data>
+  <data name="Admin.GiftCodes.Error.test-unavailable" xml:space="preserve"><value>فعّل الاسترداد التلقائي واستأنفه إذا كان متوقفًا، وسجّل لاعبًا واحدًا غير موقوف على الأقل قبل الموافقة على الكل واختبارها.</value></data>
   <data name="Admin.GiftCodes.Error.Interval" xml:space="preserve"><value>الدقائق بين الفحوص: من 5 إلى 1440.</value></data>
   <data name="Admin.GiftCodes.Error.NewBadge" xml:space="preserve"><value>ساعات علامة "جديد": من 0 إلى 720.</value></data>
   <data name="Admin.GiftCodes.Error.Retry" xml:space="preserve"><value>الساعات قبل إعادة المحاولة: من 1 إلى 720.</value></data>

@@ -1,6 +1,7 @@
 using System.Globalization;
 using Kingshot_Utils.Admin;
 using Kingshot_Utils.GiftCodes;
+using Kingshot_Utils.GiftCodes.Redeem;
 using Kingshot_Utils.GiftCodes.Sources;
 using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Authorization;
@@ -70,7 +71,10 @@ public sealed class AdminGiftCodesController(
     GiftCodeCheckService checks,
     GiftCodeParsers parsers,
     GiftCodeFetcher fetcher,
-    ISiteSettingsService settings
+    ISiteSettingsService settings,
+    GiftCodePlayers players,
+    GiftRedeemService redeem,
+    TimeProvider time
 ) : Controller
 {
     public const int MaxIntro = 500;
@@ -83,6 +87,7 @@ public sealed class AdminGiftCodesController(
         "added",
         "ended",
         "approved",
+        "approved-all",
         "rejected",
         "source-added",
         "source-changed",
@@ -90,7 +95,7 @@ public sealed class AdminGiftCodesController(
         "checked",
     ];
 
-    private static readonly string[] ErrorCodes = ["missing", "code-invalid", "code-duplicate", "expiry-invalid"];
+    private static readonly string[] ErrorCodes = ["missing", "code-invalid", "code-duplicate", "expiry-invalid", "test-unavailable"];
 
     [HttpGet("")]
     public async Task<IActionResult> Index(string? done, string? error, CancellationToken ct)
@@ -204,6 +209,19 @@ public sealed class AdminGiftCodesController(
     [HttpPost("codes/{id:long}/approve")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Approve(long id, CancellationToken ct) => Done(await codes.ApproveAsync(id, ct), "approved");
+
+    [HttpPost("codes/approve-all")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ApproveAll(CancellationToken ct)
+    {
+        var s = await settings.GetAsync(ct);
+        var (total, paused) = await players.CountsAsync(ct);
+        if (!s.GiftRedeemEnabled || total <= paused || (await redeem.StateAsync(ct)).IsPaused(time.GetUtcNow().UtcDateTime))
+            return Redirect("/admin/gift-codes?error=test-unavailable#queue");
+        return Redirect(
+            await codes.ApproveAllAsync(ct) > 0 ? "/admin/gift-codes?done=approved-all#queue" : "/admin/gift-codes?error=missing#queue"
+        );
+    }
 
     [HttpPost("codes/{id:long}/reject")]
     [ValidateAntiForgeryToken]

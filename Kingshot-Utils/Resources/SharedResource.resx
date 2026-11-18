@@ -1253,7 +1253,7 @@
   <data name="Admin.GiftCodes.Help" xml:space="preserve"><value>Codes come from the sources below and from codes you add. Codes from trusted sources publish at once; the rest wait in the review queue.</value></data>
   <data name="Admin.GiftCodes.PublicPage" xml:space="preserve"><value>Open the public page</value></data>
   <data name="Admin.GiftCodes.Queue" xml:space="preserve"><value>Review queue</value></data>
-  <data name="Admin.GiftCodes.QueueHelp" xml:space="preserve"><value>Found by a source you have not marked trusted. Approve to publish, reject to keep it off the list for good.</value></data>
+  <data name="Admin.GiftCodes.QueueHelp" xml:space="preserve"><value>Found by a source you have not marked trusted. Approve to publish, reject to keep it off the list for good. Approve all publishes the queue and auto-redeem tests each code by redeeming it for registered players; the game may grant rewards.</value></data>
   <data name="Admin.GiftCodes.QueueEmpty" xml:space="preserve"><value>Nothing is waiting for review.</value></data>
   <data name="Admin.GiftCodes.Code" xml:space="preserve"><value>Code</value></data>
   <data name="Admin.GiftCodes.FoundBy" xml:space="preserve"><value>Found by</value></data>
@@ -1261,6 +1261,7 @@
   <data name="Admin.GiftCodes.Expires" xml:space="preserve"><value>Expires</value></data>
   <data name="Admin.GiftCodes.Decide" xml:space="preserve"><value>Decide</value></data>
   <data name="Admin.GiftCodes.Approve" xml:space="preserve"><value>Approve</value></data>
+  <data name="Admin.GiftCodes.ApproveAll" xml:space="preserve"><value>Approve all and test</value></data>
   <data name="Admin.GiftCodes.Reject" xml:space="preserve"><value>Reject</value></data>
   <data name="Admin.GiftCodes.Active" xml:space="preserve"><value>Active codes</value></data>
   <data name="Admin.GiftCodes.ExpiresUtc" xml:space="preserve"><value>Expires (UTC, optional)</value></data>
@@ -1337,6 +1338,7 @@
   <data name="Admin.GiftCodes.Done.added" xml:space="preserve"><value>The code is on the list.</value></data>
   <data name="Admin.GiftCodes.Done.ended" xml:space="preserve"><value>The code is off the list.</value></data>
   <data name="Admin.GiftCodes.Done.approved" xml:space="preserve"><value>The code is published.</value></data>
+  <data name="Admin.GiftCodes.Done.approved-all" xml:space="preserve"><value>All eligible codes are published. Auto-redeem will test them for registered players; a code the game reports dead is removed. Codes with a known expiry are removed when it passes.</value></data>
   <data name="Admin.GiftCodes.Done.rejected" xml:space="preserve"><value>The code was rejected.</value></data>
   <data name="Admin.GiftCodes.Done.source-added" xml:space="preserve"><value>Source added. It is read on the next check.</value></data>
   <data name="Admin.GiftCodes.Done.source-changed" xml:space="preserve"><value>Source updated.</value></data>
@@ -1346,6 +1348,7 @@
   <data name="Admin.GiftCodes.Error.code-invalid" xml:space="preserve"><value>A code is 4 to 40 letters, digits, underscores or hyphens, and its expiry must be in the future.</value></data>
   <data name="Admin.GiftCodes.Error.code-duplicate" xml:space="preserve"><value>That code is already on the list.</value></data>
   <data name="Admin.GiftCodes.Error.expiry-invalid" xml:space="preserve"><value>The expiry date could not be read.</value></data>
+  <data name="Admin.GiftCodes.Error.test-unavailable" xml:space="preserve"><value>Enable auto-redeem, resume it if paused, and register at least one unpaused player before approving all for testing.</value></data>
   <data name="Admin.GiftCodes.Error.Interval" xml:space="preserve"><value>Minutes between checks: 5 to 1440.</value></data>
   <data name="Admin.GiftCodes.Error.NewBadge" xml:space="preserve"><value>Hours for "New": 0 to 720.</value></data>
   <data name="Admin.GiftCodes.Error.Retry" xml:space="preserve"><value>Hours before trying again: 1 to 720.</value></data>

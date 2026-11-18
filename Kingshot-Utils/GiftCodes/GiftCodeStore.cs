@@ -325,7 +325,8 @@ public sealed partial class GiftCodeStore(IMySqlDb db, TimeProvider time, IDomai
         var now = Now;
         if (
             await db.ExecuteAsync(
-                "UPDATE gift_codes SET status = 'active', published_utc = @now WHERE id = @id AND status = 'pending'",
+                "UPDATE gift_codes SET status = 'active', published_utc = @now WHERE id = @id AND status = 'pending' "
+                    + "AND (expires_utc IS NULL OR expires_utc > @now)",
                 new { now, id },
                 ct
             ) == 0
@@ -334,6 +335,18 @@ public sealed partial class GiftCodeStore(IMySqlDb db, TimeProvider time, IDomai
         if (await GetAsync(id, ct) is { } code)
             await events.PublishAsync(new GiftCodePublished(code.Id, code.Code, code.ExpiresUtc, now), ct);
         return true;
+    }
+
+    /// <summary>Publishes every still-eligible queued code; each publication queues redemption for registered players.</summary>
+    public async Task<int> ApproveAllAsync(CancellationToken ct = default)
+    {
+        await ExpireDueAsync(ct).ConfigureAwait(false);
+        var pending = await PendingAsync(ct).ConfigureAwait(false);
+        var approved = 0;
+        foreach (var code in pending)
+            if (await ApproveAsync(code.Id, ct).ConfigureAwait(false))
+                approved++;
+        return approved;
     }
 
     /// <summary>Turns down a queued code for good. False when it is not in the queue.</summary>

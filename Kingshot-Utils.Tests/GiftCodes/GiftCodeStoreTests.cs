@@ -60,6 +60,21 @@ public class GiftCodeStoreTests
     }
 
     [Fact]
+    public async Task Approve_all_publishes_eligible_codes_once_and_expires_old_ones()
+    {
+        using var env = new GiftCodeEnv();
+        await env.Codes.RecordFoundAsync("VALID01", null, "source", null, publish: false);
+        await env.Codes.RecordFoundAsync("VALID02", null, "source", null, publish: false);
+        await env.Codes.RecordFoundAsync("OLD001", GiftCodeEnv.T0.UtcDateTime.AddMinutes(1), "source", null, publish: false);
+        env.Clock.Advance(TimeSpan.FromMinutes(2));
+
+        Assert.Equal(2, await env.Codes.ApproveAllAsync());
+        Assert.Equal(0, await env.Codes.ApproveAllAsync());
+        Assert.Equal(["VALID01", "VALID02"], env.Published.Select(e => e.Code).Order());
+        Assert.Equal(GiftCodeStatus.Expired, (await env.Codes.FindAsync("OLD001"))!.Status);
+    }
+
+    [Fact]
     public async Task Trusted_find_promotes_a_queued_code()
     {
         using var env = new GiftCodeEnv();
