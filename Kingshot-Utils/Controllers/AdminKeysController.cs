@@ -21,7 +21,7 @@ public sealed class AdminKeysController(ApiKeyStore store, IApiKeyTester tester,
     public async Task<IActionResult> Index(string? done, CancellationToken ct) =>
         View(await PageAsync([], null, DoneCodes.FirstOrDefault(c => string.Equals(c, done, StringComparison.Ordinal)), ct));
 
-    private async Task<AdminKeysPageModel> PageAsync(IReadOnlyList<string> errors, string? label, string? done, CancellationToken ct)
+    private async Task<AdminKeysPageModel> PageAsync(IReadOnlyList<string> errors, string? label, string? done, CancellationToken ct, string accountGroup = "default")
     {
         var keys = await store.ListAsync(ct);
         // Keys never checked (added before the plan was recorded) are checked once, here; /usage costs no quota.
@@ -34,7 +34,7 @@ public sealed class AdminKeysController(ApiKeyStore store, IApiKeyTester tester,
         }
 
         await pool.EnsureLoadedAsync(ct);
-        return new AdminKeysPageModel(keys, pool.Snapshot(), await usage.GetAsync(ct), errors, label, done);
+        return new AdminKeysPageModel(keys, pool.Snapshot(), await usage.GetAsync(ct), errors, label, done, accountGroup);
     }
 
     [HttpPost("add")]
@@ -72,8 +72,8 @@ public sealed class AdminKeysController(ApiKeyStore store, IApiKeyTester tester,
                 errors.Add(check.Status == MightPulseStatus.Unauthorized ? "KeyRejected" : "KeyUnreachable");
         }
 
-        // The key is never echoed back; only the label is kept for the retry.
-        return View("Index", await PageAsync(errors, label, null, ct));
+        // The key is never echoed back; keep only the label and account group for the retry.
+        return View("Index", await PageAsync(errors, label, null, ct, accountGroup));
     }
 
     [HttpPost("{id:int}/account-group")]
@@ -127,5 +127,6 @@ public sealed record AdminKeysPageModel(
     ApiKeyUsageSummary Usage,
     IReadOnlyList<string> Errors,
     string? Label,
-    string? Done
+    string? Done,
+    string AccountGroup = "default"
 );

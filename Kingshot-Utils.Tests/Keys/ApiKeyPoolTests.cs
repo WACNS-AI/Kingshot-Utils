@@ -338,4 +338,182 @@ public class ApiKeyPoolTests
         Assert.Equal(first.KeyId, (await pool.AcquireAsync("player:4", CallPriority.Background, 0, default, maxConcurrentPerKey: 1))?.KeyId);
         pool.Abort(second);
     }
+
+    [Fact]
+    public async Task Renaming_the_only_keys_group_preserves_governor_and_retry_block()
+    {
+        _store.Add(1, accountGroup: "old");
+        using var pool = Pool();
+        await pool.ReloadAsync();
+        var lease = await Lease(pool);
+        lease.Governor.Observe(Day(42));
+        pool.Report(lease, MightPulseStatus.QuotaExhausted, TimeSpan.FromSeconds(30));
+
+        _store.MoveToGroup(1, "new");
+        await pool.ReloadAsync();
+
+        Assert.Same(lease.Governor, pool.LeaseOf(1)!.Governor);
+        Assert.Equal(42, pool.LeaseOf(1)!.Governor.Latest!.RemainingDay);
+        Assert.Null(await pool.AcquireAsync("other", CallPriority.Interactive, 0, default));
+    }
+
+    [Fact]
+    public async Task Splitting_group_carries_quota_and_inflight_429_to_moved_key()
+    {
+        _store.Add(1).Add(2);
+        using var pool = Pool();
+        await pool.ReloadAsync();
+        var lease = await Lease(pool, "player:1");
+        lease.Governor.Observe(Day(42));
+
+        _store.MoveToGroup(1, "other");
+        await pool.ReloadAsync();
+        Assert.NotSame(lease.Governor, pool.LeaseOf(1)!.Governor);
+        Assert.Equal(42, pool.LeaseOf(1)!.Governor.Latest!.RemainingDay);
+
+        pool.Report(lease, MightPulseStatus.QuotaExhausted, TimeSpan.FromSeconds(30));
+        Assert.Null(await pool.AcquireAsync("player:2", CallPriority.Interactive, 0, default));
+        Assert.NotNull(pool.LeaseOf(1)!.Governor.BlockedUntil);
+    }
+
+    [Fact]
+    public async Task Merging_groups_keeps_stricter_quota_and_block()
+    {
+        _store.Add(1, accountGroup: "a").Add(2, accountGroup: "b");
+        using var pool = Pool();
+        await pool.ReloadAsync();
+        pool.LeaseOf(1)!.Governor.Observe(Day(20));
+        pool.LeaseOf(2)!.Governor.Observe(Day(100));
+        pool.LeaseOf(1)!.Governor.Block(TimeSpan.FromSeconds(20));
+
+        _store.MoveToGroup(1, "b");
+        await pool.ReloadAsync();
+
+        Assert.Same(pool.LeaseOf(1)!.Governor, pool.LeaseOf(2)!.Governor);
+        Assert.Equal(20, pool.LeaseOf(1)!.Governor.Latest!.RemainingDay);
+        Assert.Null(await pool.AcquireAsync("player:1", CallPriority.Interactive, 0, default));
+    }
+
+    [Fact]
+    public async Task Splitting_an_entire_group_into_two_new_groups_does_not_share_the_governor()
+    {
+        _store.Add(1).Add(2);
+        using var pool = Pool();
+        await pool.ReloadAsync();
+        pool.LeaseOf(1)!.Governor.Observe(Day(50));
+
+        _store.MoveToGroup(1, "a");
+        _store.MoveToGroup(2, "b");
+        await pool.ReloadAsync();
+
+        Assert.NotSame(pool.LeaseOf(1)!.Governor, pool.LeaseOf(2)!.Governor);
+        Assert.Equal(50, pool.LeaseOf(1)!.Governor.Latest!.RemainingDay);
+        Assert.Equal(50, pool.LeaseOf(2)!.Governor.Latest!.RemainingDay);
+    }
+
+    [Fact]
+    public async Task Disabling_and_reenabling_the_only_key_keeps_its_quota_block()
+    {
+        _store.Add(1);
+        using var pool = Pool();
+        await pool.ReloadAsync();
+        var governor = pool.LeaseOf(1)!.Governor;
+        governor.Observe(Day(42));
+        governor.Block(TimeSpan.FromSeconds(30));
+
+        _store.SetEnabled(1, false);
+        await pool.ReloadAsync();
+        _store.SetEnabled(1, true);
+        await pool.ReloadAsync();
+
+        Assert.Same(governor, pool.LeaseOf(1)!.Governor);
+        Assert.Equal(42, governor.Latest!.RemainingDay);
+        Assert.Null(await pool.AcquireAsync("player:1", CallPriority.Interactive, 0, default));
+    }
+
+    [Fact]
+    public async Task Reusing_a_renamed_group_name_does_not_share_its_governor()
+    {
+        _store.Add(1, accountGroup: "old");
+        using var pool = Pool();
+        await pool.ReloadAsync();
+        _store.MoveToGroup(1, "new");
+        await pool.ReloadAsync();
+        _store.Add(2, accountGroup: "old");
+        await pool.ReloadAsync();
+
+        Assert.NotSame(pool.LeaseOf(1)!.Governor, pool.LeaseOf(2)!.Governor);
+    }
+
+    [Fact]
+    public async Task Splitting_and_merging_a_group_does_not_double_count_minute_reservations()
+    {
+        _store.Add(1).Add(2);
+        using var pool = Pool();
+        await pool.ReloadAsync();
+        for (var i = 0; i < 30; i++)
+            Assert.NotNull(await pool.AcquireAsync("player:" + i, CallPriority.Interactive, 0, default));
+
+        _store.MoveToGroup(1, "other");
+        await pool.ReloadAsync();
+        _store.MoveToGroup(1, "default");
+        await pool.ReloadAsync();
+
+        for (var i = 30; i < 60; i++)
+            Assert.NotNull(await pool.AcquireAsync("player:" + i, CallPriority.Interactive, 0, default));
+        Assert.Null(await pool.AcquireAsync("player:60", CallPriority.Interactive, 0, default));
+    }
+
+    [Fact]
+    public async Task Free_inflight_followup_returns_its_minute_slot_after_group_move()
+    {
+        _store.Add(1).Add(2);
+        using var pool = Pool();
+        await pool.ReloadAsync();
+        var followup = await pool.AcquireAsync("player:1", CallPriority.Interactive, 0, default);
+        Assert.NotNull(followup);
+        _store.MoveToGroup(1, "other");
+        await pool.ReloadAsync();
+
+        pool.Report(followup, MightPulseStatus.Ok, null, freeCall: true);
+        pool.Report(pool.LeaseOf(2)!, MightPulseStatus.Forbidden, null, "player:blocked");
+
+        for (var i = 0; i < 60; i++)
+            Assert.NotNull(await pool.AcquireAsync("player:new:" + i, CallPriority.Interactive, 0, default));
+        Assert.Null(await pool.AcquireAsync("player:extra", CallPriority.Interactive, 0, default));
+    }
+
+    [Fact]
+    public async Task Merging_an_expired_snapshot_does_not_exhaust_the_destination()
+    {
+        _store.Add(1, accountGroup: "old").Add(2, accountGroup: "new");
+        using var pool = Pool();
+        await pool.ReloadAsync();
+        pool.LeaseOf(1)!.Governor.Observe(new(60, 0, _time.GetUtcNow().AddMinutes(-1), 5000, 0, _time.GetUtcNow().AddDays(-1)));
+        pool.LeaseOf(2)!.Governor.Observe(new(60, 10, _time.GetUtcNow().AddMinutes(1), 5000, 100, _time.GetUtcNow().AddDays(1)));
+
+        _store.MoveToGroup(1, "new");
+        await pool.ReloadAsync();
+
+        Assert.Equal(10, pool.LeaseOf(1)!.Governor.Latest!.RemainingMinute);
+        Assert.Equal(100, pool.LeaseOf(1)!.Governor.Latest!.RemainingDay);
+        Assert.NotNull(await pool.AcquireAsync("player:1", CallPriority.Interactive, 0, default));
+    }
+
+    [Fact]
+    public async Task Unrelated_active_key_does_not_consume_an_idle_keys_concurrency_slot()
+    {
+        _store.Add(1).Add(2);
+        using var pool = Pool();
+        await pool.ReloadAsync();
+        var first = await pool.AcquireAsync("player:1", CallPriority.Background, 0, default, maxConcurrentPerKey: 1);
+        Assert.NotNull(first);
+        pool.Report(pool.LeaseOf(1)!, MightPulseStatus.Forbidden, null, "kvk:1");
+
+        var second = await pool.AcquireAsync("kvk:1", CallPriority.Background, 0, default, maxConcurrentPerKey: 1);
+
+        Assert.Equal(2, second?.KeyId);
+        pool.Abort(first);
+        if (second is not null) pool.Abort(second);
+    }
 }

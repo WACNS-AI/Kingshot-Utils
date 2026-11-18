@@ -2,14 +2,15 @@ namespace Kingshot_Utils.MightPulse;
 
 /// <summary>
 /// Decides whether another MightPulse call may be spent, from the last observed rate-limit
-/// headers and any Retry-After block. Thread-safe singleton.
+/// headers and any Retry-After block. Thread-safe per-account-group state.
 /// </summary>
 public sealed class QuotaGovernor(TimeProvider time)
 {
     private readonly object _gate = new();
     private RateLimitSnapshot? _latest;
     private DateTimeOffset _blockedUntil = DateTimeOffset.MinValue;
-    private readonly Dictionary<long, DateTimeOffset> _minuteStarts = new();
+    // Keep the original reservation identity when state moves between groups, so a split and merge cannot count it twice.
+    private readonly Dictionary<(QuotaGovernor Origin, long Reservation), DateTimeOffset> _minuteStarts = new();
     private readonly HashSet<long> _inFlight = [];
     private long _nextReservation;
 
@@ -50,6 +51,65 @@ public sealed class QuotaGovernor(TimeProvider time)
         }
     }
 
+    /// <summary>Carry the stricter quota, block and minute reservations across an account-group edit.</summary>
+    public void MergeStateFrom(QuotaGovernor source)
+    {
+        if (ReferenceEquals(this, source))
+            return;
+        RateLimitSnapshot? latest;
+        DateTimeOffset blockedUntil;
+        KeyValuePair<(QuotaGovernor Origin, long Reservation), DateTimeOffset>[] minuteStarts;
+        lock (source._gate)
+        {
+            latest = source._latest;
+            blockedUntil = source._blockedUntil;
+            minuteStarts = source._minuteStarts.ToArray();
+        }
+
+        lock (_gate)
+        {
+            _latest = Stricter(_latest, latest, time.GetUtcNow());
+            if (blockedUntil > _blockedUntil)
+                _blockedUntil = blockedUntil;
+            foreach (var (identity, started) in minuteStarts)
+                _minuteStarts.TryAdd(identity, started);
+        }
+    }
+
+    /// <summary>Return a confirmed free call's copied minute slot after its key moved to this group.</summary>
+    public void ReturnImportedFreeCall(QuotaGovernor origin, long reservation)
+    {
+        lock (_gate)
+            _minuteStarts.Remove((origin, reservation));
+    }
+
+    private static RateLimitSnapshot? Stricter(RateLimitSnapshot? current, RateLimitSnapshot? incoming, DateTimeOffset now)
+    {
+        static RateLimitSnapshot? Normalize(RateLimitSnapshot? snapshot, DateTimeOffset now) => snapshot is null ? null : snapshot with
+        {
+            RemainingMinute = snapshot.ResetMinute is { } minuteReset && minuteReset <= now
+                ? snapshot.LimitMinute : snapshot.RemainingMinute,
+            ResetMinute = snapshot.ResetMinute is { } minuteResetForClear && minuteResetForClear <= now ? null : snapshot.ResetMinute,
+            RemainingDay = snapshot.ResetDay is { } dayReset && dayReset <= now
+                ? snapshot.LimitDay : snapshot.RemainingDay,
+            ResetDay = snapshot.ResetDay is { } dayResetForClear && dayResetForClear <= now ? null : snapshot.ResetDay,
+        };
+        current = Normalize(current, now);
+        incoming = Normalize(incoming, now);
+        if (current is null) return incoming;
+        if (incoming is null) return current;
+        static int? Lower(int? a, int? b) => a is null ? b : b is null ? a : Math.Min(a.Value, b.Value);
+        static DateTimeOffset? Later(DateTimeOffset? a, DateTimeOffset? b) => a is null ? b : b is null ? a : a > b ? a : b;
+        return new RateLimitSnapshot(
+            Lower(current.LimitMinute, incoming.LimitMinute),
+            Lower(current.RemainingMinute, incoming.RemainingMinute),
+            Later(current.ResetMinute, incoming.ResetMinute),
+            Lower(current.LimitDay, incoming.LimitDay),
+            Lower(current.RemainingDay, incoming.RemainingDay),
+            Later(current.ResetDay, incoming.ResetDay)
+        );
+    }
+
     public bool CanSpend(CallPriority p, int interactiveDailyReserve)
     {
         var now = time.GetUtcNow();
@@ -73,7 +133,7 @@ public sealed class QuotaGovernor(TimeProvider time)
             if (_minuteStarts.Count >= Math.Max(1, limit * share / 100))
                 return null;
             var reservation = ++_nextReservation;
-            _minuteStarts[reservation] = now;
+            _minuteStarts[(this, reservation)] = now;
             _inFlight.Add(reservation);
             return reservation;
         }
@@ -88,7 +148,7 @@ public sealed class QuotaGovernor(TimeProvider time)
         {
             _inFlight.Remove(reservation);
             if (freeCall)
-                _minuteStarts.Remove(reservation);
+                _minuteStarts.Remove((this, reservation));
         }
     }
 

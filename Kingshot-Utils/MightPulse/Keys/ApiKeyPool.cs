@@ -98,6 +98,23 @@ public sealed class ApiKeyPool : IDisposable
             lock (_gate)
             {
                 var old = _entries.ToDictionary(e => e.Record.Id);
+                var desiredGroups = usable.Select(u => u.Record.AccountGroup).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                var transferredGovernors = new HashSet<QuotaGovernor>();
+                var activeGroups = _entries.Select(e => e.Record.AccountGroup).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                foreach (var group in desiredGroups)
+                {
+                    if (activeGroups.Contains(group) || !_accountGovernors.TryGetValue(group, out var inactive))
+                        continue;
+                    // An old name can alias a renamed live group. If that name is used again, fork its state
+                    // instead of permanently coupling two configured accounts.
+                    if (activeGroups.Any(other => !other.Equals(group, StringComparison.OrdinalIgnoreCase)
+                        && _accountGovernors.TryGetValue(other, out var live) && ReferenceEquals(live, inactive)))
+                    {
+                        var fork = new QuotaGovernor(_time);
+                        fork.MergeStateFrom(inactive);
+                        _accountGovernors[group] = fork;
+                    }
+                }
                 _entries = usable
                     .Select(u =>
                     {
@@ -105,10 +122,21 @@ public sealed class ApiKeyPool : IDisposable
                             && string.Equals(e.Record.AccountGroup, u.Record.AccountGroup, StringComparison.OrdinalIgnoreCase))
                             return e;
                         if (!_accountGovernors.TryGetValue(u.Record.AccountGroup, out var governor))
-                            _accountGovernors[u.Record.AccountGroup] = governor = new QuotaGovernor(_time);
+                        {
+                            // A whole-group rename keeps its governor, including active calls and a Retry-After block.
+                            var previous = old.GetValueOrDefault(u.Record.Id);
+                            var wholeRename = previous is not null
+                                && !desiredGroups.Contains(previous.Record.AccountGroup)
+                                && transferredGovernors.Add(previous.Governor);
+                            governor = wholeRename ? previous!.Governor : new QuotaGovernor(_time);
+                            _accountGovernors[u.Record.AccountGroup] = governor;
+                        }
+                        if (old.TryGetValue(u.Record.Id, out var moved) && !ReferenceEquals(moved.Governor, governor))
+                            governor.MergeStateFrom(moved.Governor);
                         return new Entry(u.Record, u.Secret, governor, new CircuitBreaker(_time));
                     })
                     .ToArray();
+                // Keep governors for temporarily disabled groups so re-enabling a key does not reset its quota.
                 _loaded = true;
             }
         }
@@ -155,16 +183,13 @@ public sealed class ApiKeyPool : IDisposable
             if (!e.Breaker.TryAcquire())
                 continue; // consumes the half-open trial only for the key actually used
             var group = e.Record.AccountGroup;
-            var concurrency = maxConcurrentPerKey == int.MaxValue
-                ? int.MaxValue
-                : (int)Math.Min(int.MaxValue, (long)maxConcurrentPerKey * candidates.Count(x => x.Record.AccountGroup.Equals(group, StringComparison.OrdinalIgnoreCase)));
             long? reservation;
             lock (_gate)
             {
                 reservation = maxConcurrentPerKey != int.MaxValue
                     && _activeKeyByReservation.Values.Count(id => id == e.Record.Id) >= maxConcurrentPerKey
                     ? null
-                    : e.Governor.TryReserve(priority, concurrency, minuteSharePercent);
+                    : e.Governor.TryReserve(priority, int.MaxValue, minuteSharePercent);
                 if (reservation is { } id)
                     _activeKeyByReservation[(group, id)] = e.Record.Id;
             }
@@ -238,6 +263,15 @@ public sealed class ApiKeyPool : IDisposable
                 lease.Breaker.RecordSuccess();
                 Touch(lease.KeyId);
                 break;
+        }
+        // A call started before a split/merge may finish after the key moved. Carry its headers and any 429 block
+        // into the new group instead of allowing the edit to create fresh local allowance.
+        if (_entries.FirstOrDefault(e => e.Record.Id == lease.KeyId) is { } current
+            && !ReferenceEquals(current.Governor, lease.Governor))
+        {
+            current.Governor.MergeStateFrom(lease.Governor);
+            if (freeCall)
+                current.Governor.ReturnImportedFreeCall(lease.Governor, lease.ReservationId);
         }
     }
 
