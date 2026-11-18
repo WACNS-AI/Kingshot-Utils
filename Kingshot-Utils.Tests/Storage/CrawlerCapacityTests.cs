@@ -36,8 +36,16 @@ public class CrawlerCapacityTests
         var c = CrawlerCapacity.From([Key(1, Quota(120, 10_000, 9_000)), Key(2, Quota(60, 5_000, 1_000))], S, Now);
         Assert.Equal(2, c.Keys);
         Assert.Equal(60 + 30, c.PerMinute);
-        Assert.Equal(8_900 + 900, c.LeftToday);
+        Assert.Equal(9_000 + 1_000 - 100, c.LeftToday);
         Assert.Equal(8, c.Parallelism);
+    }
+
+    [Fact]
+    public void Daily_reserve_is_taken_once_from_the_combined_pool()
+    {
+        var c = CrawlerCapacity.From([Key(1, Quota(60, 5000, 80)), Key(2, Quota(60, 5000, 80))], S, Now);
+        Assert.Equal(2, c.Keys);
+        Assert.Equal(60, c.LeftToday);
     }
 
     [Fact]
@@ -78,7 +86,7 @@ public class CrawlerCapacityTests
     public void Parallelism_is_capped()
     {
         var keys = Enumerable.Range(1, 40).Select(i => Key(i)).ToList();
-        Assert.Equal(CrawlerJob.MaxParallelism, CrawlerCapacity.From(keys, S, Now).Parallelism);
+        Assert.Equal(CrawlerJob.MaxAutoParallelism, CrawlerCapacity.From(keys, S, Now).Parallelism);
     }
 
     [Fact]

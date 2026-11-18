@@ -311,7 +311,12 @@ public sealed class ResilientMightPulseClient(
         var fromSite = result is not null;
         for (var attempt = 0; !fromSite && attempt < MaxAttempts; attempt++)
         {
-            var lease = await pool.AcquireAsync(key, priority, s.InteractiveDailyReserve, ct).ConfigureAwait(false);
+            var crawler = ApiCallSource.Now == ApiCallSource.Crawler && s.CrawlerAutoScale;
+            var lease = await pool.AcquireAsync(
+                key, priority, s.InteractiveDailyReserve, ct,
+                crawler ? Math.Clamp(s.CrawlerParallelPerKey, 1, 64) : int.MaxValue,
+                crawler ? s.CrawlerKeySharePercent : 100
+            ).ConfigureAwait(false);
             if (lease is null)
             {
                 if (result is not null)
@@ -332,7 +337,7 @@ public sealed class ResilientMightPulseClient(
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested)
             {
-                lease.Breaker.AbortTrial(); // caller gave up: no verdict on the API, but release a half-open trial
+                pool.Abort(lease); // caller gave up: release both the local call slot and a half-open trial
                 throw;
             }
             catch
@@ -341,7 +346,7 @@ public sealed class ResilientMightPulseClient(
                 throw;
             }
 
-            pool.Report(lease, result.Status, result.RetryAfter, key, result.ErrorCode);
+            pool.Report(lease, result.Status, result.RetryAfter, key, result.ErrorCode, result.FreeCall);
             callLog?.Record(
                 new ApiCall(
                     time.GetUtcNow().UtcDateTime,

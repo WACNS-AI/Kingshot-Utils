@@ -245,6 +245,18 @@ public class ApiKeyPoolTests
     }
 
     [Fact]
+    public async Task Daily_room_returns_after_the_upstream_reset()
+    {
+        _store.Add(1);
+        using var pool = Pool();
+        await pool.ReloadAsync();
+        pool.LeaseOf(1)!.Governor.Observe(new(null, null, null, 5000, 0, _time.GetUtcNow().AddMinutes(1)));
+        Assert.Null(await pool.AcquireAsync("r", CallPriority.Background, 100, default));
+        _time.Advance(TimeSpan.FromMinutes(1));
+        Assert.NotNull(await pool.AcquireAsync("r", CallPriority.Background, 100, default));
+    }
+
+    [Fact]
     public async Task Reload_keeps_state_of_surviving_keys_and_picks_up_new_ones()
     {
         _store.Add(1).Add(2);
@@ -292,5 +304,21 @@ public class ApiKeyPoolTests
         for (var i = 0; i < 100 && _store.Touched.Count == 0; i++)
             await Task.Delay(20);
         Assert.Equal([1], _store.Touched);
+    }
+
+    [Fact]
+    public async Task Concurrent_calls_spread_to_new_keys_and_release_their_slots()
+    {
+        _store.Add(1).Add(2);
+        using var pool = Pool();
+        var first = await pool.AcquireAsync("player:1", CallPriority.Background, 0, default, maxConcurrentPerKey: 1);
+        var second = await pool.AcquireAsync("player:2", CallPriority.Background, 0, default, maxConcurrentPerKey: 1);
+        Assert.NotNull(first);
+        Assert.NotNull(second);
+        Assert.NotEqual(first.KeyId, second.KeyId);
+        Assert.Null(await pool.AcquireAsync("player:3", CallPriority.Background, 0, default, maxConcurrentPerKey: 1));
+        pool.Report(first, MightPulseStatus.Ok, null);
+        Assert.Equal(first.KeyId, (await pool.AcquireAsync("player:4", CallPriority.Background, 0, default, maxConcurrentPerKey: 1))?.KeyId);
+        pool.Abort(second);
     }
 }
