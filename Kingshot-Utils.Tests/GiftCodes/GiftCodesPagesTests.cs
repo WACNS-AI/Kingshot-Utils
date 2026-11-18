@@ -1,6 +1,7 @@
 using System.Net;
 using Kingshot_Utils.Access;
 using Kingshot_Utils.GiftCodes;
+using Kingshot_Utils.GiftCodes.Redeem;
 using Kingshot_Utils.Tests.Admin;
 using Microsoft.AspNetCore.Mvc.Testing;
 using static Kingshot_Utils.Tests.GiftCodes.GiftCodeEnv;
@@ -170,6 +171,37 @@ public class GiftCodesPagesTests
                 .OriginalString
         );
         Assert.Equal(["QUEUED01"], (await env.Codes.ActiveAsync()).Select(c => c.Code));
+    }
+
+    [Fact]
+    public async Task Approve_all_queues_real_redemption_tests_and_ends_dead_codes()
+    {
+        using var env = new RedeemEnv();
+        await env.Codes.RecordFoundAsync("GOOD001", RedeemEnv.T0.UtcDateTime.AddHours(1), "source", null, publish: false);
+        await env.Codes.RecordFoundAsync("DEAD001", null, "source", null, publish: false);
+        var owner = await AdminSession.SignedInAsync(env.Site);
+
+        var unavailable = await owner.PostFormAsync("/admin/gift-codes", "/admin/gift-codes/codes/approve-all", new());
+        Assert.Equal("/admin/gift-codes?error=test-unavailable#queue", unavailable.Headers.Location!.OriginalString);
+        Assert.Equal(2, (await env.Codes.PendingAsync()).Count);
+
+        env.KnowPlayer("123456789");
+        Assert.Equal(RegisterResult.Registered, (await env.Players.RegisterSelfAsync("123456789")).Result);
+        var page = await (await owner.GetAsync("/admin/gift-codes")).Content.ReadAsStringAsync();
+        Assert.Contains("data-code-approve-all", page);
+        var approved = await owner.PostFormAsync("/admin/gift-codes", "/admin/gift-codes/codes/approve-all", new());
+        Assert.Equal("/admin/gift-codes?done=approved-all#queue", approved.Headers.Location!.OriginalString);
+        Assert.Empty(await env.Codes.PendingAsync());
+        Assert.Equal(2, await env.Queue.PendingWorkAsync());
+
+        env.Game.Script.Enqueue(new RedeemAnswer(RedeemOutcome.Success, "SUCCESS"));
+        env.Game.Script.Enqueue(new RedeemAnswer(RedeemOutcome.CodeDead, "CDK NOT FOUND"));
+        Assert.Equal(2, await env.NewJob().RunBatchAsync(CancellationToken.None));
+        Assert.Equal(GiftCodeStatus.Active, (await env.Codes.FindAsync("GOOD001"))!.Status);
+        Assert.Equal(GiftCodeStatus.Ended, (await env.Codes.FindAsync("DEAD001"))!.Status);
+        env.Clock.Advance(TimeSpan.FromHours(2));
+        Assert.Equal(1, await env.Codes.ExpireDueAsync());
+        Assert.Equal(GiftCodeStatus.Expired, (await env.Codes.FindAsync("GOOD001"))!.Status);
     }
 
     [Fact]

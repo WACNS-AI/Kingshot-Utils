@@ -44,6 +44,13 @@
     <section class="admin-card">
     <div class="admin-card-head">
         <h2 class="admin-card-title" id="queue">@L["Admin.GiftCodes.Queue"]</h2>
+        @if (Model.Pending.Count > 0)
+        {
+            <form method="post" action="/admin/gift-codes/codes/approve-all">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-primary btn-sm" data-code-approve-all>@L["Admin.GiftCodes.ApproveAll"]</button>
+            </form>
+        }
     </div>
     <p class="meta admin-card-lede">@L["Admin.GiftCodes.QueueHelp"]</p>
     @if (Model.Pending.Count == 0)
