@@ -108,7 +108,7 @@ Rolling back: the same two edits in reverse, with the app started from Rider aga
 ## 10. Running more than one app node
 
 - **Shared, so safe across nodes:** the database, the background-job lock (only one node runs the crawler and refresh jobs; another takes over within a minute if it disappears), the owner-login throttle, and the keys that sign cookies.
-- **Per node:** the live-API rate limiter and the MightPulse response cache, so their limits add up with the number of nodes.
+- **Per node:** the live-API rate limiter and the MightPulse response cache. MightPulse's upstream limits remain shared by each Discord account across its keys and all nodes. Assign keys from separate accounts to separate account groups in Admin → Keys.
 - Database migrations take a lock, so several nodes can start at once.
 
 ## Costs (after the Free plan's credits)

@@ -17,8 +17,9 @@ public class CrawlerCapacityTests
         bool enabled = true,
         bool invalid = false,
         bool breaker = false,
-        DateTimeOffset? blockedUntil = null
-    ) => new(id, "k" + id, "1234", enabled, invalid, breaker, blockedUntil, latest);
+        DateTimeOffset? blockedUntil = null,
+        string accountGroup = "default"
+    ) => new(id, "k" + id, "1234", enabled, invalid, breaker, blockedUntil, latest, accountGroup);
 
     private static RateLimitSnapshot Quota(int perMinute, int perDay, int leftToday, DateTimeOffset? dayReset = null) =>
         new(perMinute, perMinute, Now.AddMinutes(1), perDay, leftToday, dayReset ?? Now.AddHours(12));
@@ -31,21 +32,32 @@ public class CrawlerCapacityTests
     };
 
     [Fact]
-    public void Every_usable_key_adds_its_share_of_the_minute_and_its_room_above_the_reserve()
+    public void Multiple_keys_share_one_minute_and_daily_allowance()
     {
-        var c = CrawlerCapacity.From([Key(1, Quota(120, 10_000, 9_000)), Key(2, Quota(60, 5_000, 1_000))], S, Now);
+        var c = CrawlerCapacity.From([Key(1, Quota(60, 5_000, 1_000)), Key(2, Quota(60, 5_000, 1_000))], S, Now);
         Assert.Equal(2, c.Keys);
-        Assert.Equal(60 + 30, c.PerMinute);
-        Assert.Equal(9_000 + 1_000 - 100, c.LeftToday);
+        Assert.Equal(30, c.PerMinute);
+        Assert.Equal(1_000 - 100, c.LeftToday);
         Assert.Equal(8, c.Parallelism);
     }
 
     [Fact]
-    public void Daily_reserve_is_taken_once_from_the_combined_pool()
+    public void Separate_account_groups_add_capacity()
+    {
+        var c = CrawlerCapacity.From(
+            [Key(1, Quota(60, 5_000, 1_000), accountGroup: "a"), Key(2, Quota(60, 5_000, 2_000), accountGroup: "b")],
+            S,
+            Now
+        );
+        Assert.Equal(60, c.PerMinute);
+        Assert.Equal(2_800, c.LeftToday);
+    }
+
+    [Fact]
+    public void Daily_reserve_is_taken_from_one_account_allowance()
     {
         var c = CrawlerCapacity.From([Key(1, Quota(60, 5000, 80)), Key(2, Quota(60, 5000, 80))], S, Now);
-        Assert.Equal(2, c.Keys);
-        Assert.Equal(60, c.LeftToday);
+        Assert.Equal(new CrawlerCapacity(0, 0, 0, 1), c);
     }
 
     [Fact]

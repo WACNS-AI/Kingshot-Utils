@@ -233,7 +233,7 @@ public sealed class ResilientMightPulseClient(
     /// <summary>
     /// Ruling R9: /v1/usage does not count against rate limits and is the admin's view of quota health, so it
     /// bypasses cached-only mode and every key's governor and breaker (no lease, no success/failure accounting)
-    /// and is never cached or stored. With a pool it answers for the first key; the per-key picture is the pool snapshot.
+    /// and is never cached or stored. With a pool it answers for the first key; key health is in the pool snapshot.
     /// </summary>
     public async Task<MightPulseResult<UsageDto>> GetUsageAsync(CancellationToken ct = default)
     {

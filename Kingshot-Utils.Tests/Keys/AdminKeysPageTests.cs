@@ -97,6 +97,24 @@ public class AdminKeysPageTests
     }
 
     [Fact]
+    public async Task Owner_can_assign_existing_key_to_a_different_account_group()
+    {
+        using var f = Factory(new FakeTester(MightPulseStatus.Ok));
+        var owner = await AdminSession.SignedInAsync(f);
+        var store = f.Services.GetRequiredService<ApiKeyStore>();
+        var id = await store.AddAsync("other account", Secret);
+
+        var response = await owner.PostFormAsync("/admin/keys", $"/admin/keys/{id}/account-group",
+            new Dictionary<string, string> { ["accountGroup"] = "account-b" });
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal("account-b", Assert.Single(await store.ListAsync()).AccountGroup);
+        var pool = f.Services.GetRequiredService<ApiKeyPool>();
+        await pool.ReloadAsync();
+        Assert.Equal("account-b", Assert.Single(pool.Snapshot()).AccountGroup);
+    }
+
+    [Fact]
     public async Task Adding_the_same_key_again_shows_an_error_without_saving_it()
     {
         using var f = Factory(new FakeTester(MightPulseStatus.Ok));

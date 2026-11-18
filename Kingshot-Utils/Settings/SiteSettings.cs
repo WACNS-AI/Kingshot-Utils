@@ -93,13 +93,12 @@ public sealed record SiteSettings
     public bool CrawlerUnaffiliatedPlayers { get; init; } = true;
 
     /// <summary>
-    /// Scale with the key pool instead of the fixed limits: every usable key adds its per-minute limit (times
-    /// <see cref="CrawlerKeySharePercent"/>) and what it has left today above the visitors' reserve. Adding keys makes the
-    /// crawler faster at once. The fixed per-minute, per-day and parallel settings apply only when this is off.
+    /// Scale with configured account groups instead of fixed limits. Each group contributes a share of its minute
+    /// allowance and its daily room above the visitors' reserve. The fixed limits apply only when this is off.
     /// </summary>
     public bool CrawlerAutoScale { get; init; } = true;
 
-    /// <summary>Scaling with the keys: the share of each key's per-minute limit the crawler may use (the rest stays for visitors).</summary>
+    /// <summary>Share of each account group's per-minute limit the crawler may use (the rest stays for visitors).</summary>
     public int CrawlerKeySharePercent { get; init; } = 80;
 
     /// <summary>Scaling with the keys: calls in flight per usable key (calls that wait for an update hold a slot meanwhile).</summary>

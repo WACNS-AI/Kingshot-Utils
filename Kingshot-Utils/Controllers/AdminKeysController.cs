@@ -10,11 +10,12 @@ namespace Kingshot_Utils.Controllers;
 [Authorize(Policy = AdminAuth.OwnerPolicy)]
 public sealed class AdminKeysController(ApiKeyStore store, IApiKeyTester tester, ApiKeyPool pool, ApiKeyUsageService usage) : Controller
 {
-    private static readonly string[] DoneCodes = ["added", "enabled", "disabled", "deleted", "checked", "check-failed"];
+    private static readonly string[] DoneCodes = ["added", "enabled", "disabled", "deleted", "checked", "check-failed", "group-saved"];
 
     public const int LabelMaxLength = 80;
     public const int KeyMinLength = 8;
     public const int KeyMaxLength = 200;
+    public const int AccountGroupMaxLength = 80;
 
     [HttpGet("")]
     public async Task<IActionResult> Index(string? done, CancellationToken ct) =>
@@ -38,15 +39,18 @@ public sealed class AdminKeysController(ApiKeyStore store, IApiKeyTester tester,
 
     [HttpPost("add")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Add([FromForm] string? label, [FromForm] string? key, CancellationToken ct)
+    public async Task<IActionResult> Add([FromForm] string? label, [FromForm] string? key, [FromForm] string? accountGroup, CancellationToken ct)
     {
         label = label?.Trim() ?? "";
         key = key?.Trim() ?? "";
+        accountGroup = accountGroup?.Trim() ?? "default";
         var errors = new List<string>();
         if (label.Length > LabelMaxLength)
             errors.Add("KeyLabel");
         if (key.Length is < KeyMinLength or > KeyMaxLength)
             errors.Add("KeyLength");
+        if (accountGroup.Length is < 1 or > AccountGroupMaxLength)
+            errors.Add("AccountGroup");
 
         if (errors.Count == 0)
         {
@@ -55,7 +59,7 @@ public sealed class AdminKeysController(ApiKeyStore store, IApiKeyTester tester,
             {
                 try
                 {
-                    var id = await store.AddAsync(label, key, ct);
+                    var id = await store.AddAsync(label, key, ct, accountGroup);
                     await store.SetTierAsync(id, check.Mighty, ct);
                     return Redirect("/admin/keys?done=added");
                 }
@@ -70,6 +74,17 @@ public sealed class AdminKeysController(ApiKeyStore store, IApiKeyTester tester,
 
         // The key is never echoed back; only the label is kept for the retry.
         return View("Index", await PageAsync(errors, label, null, ct));
+    }
+
+    [HttpPost("{id:int}/account-group")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SetAccountGroup(int id, [FromForm] string? accountGroup, CancellationToken ct)
+    {
+        accountGroup = accountGroup?.Trim() ?? "";
+        if (accountGroup.Length is < 1 or > AccountGroupMaxLength)
+            return View("Index", await PageAsync(["AccountGroup"], null, null, ct));
+        await store.SetAccountGroupAsync(id, accountGroup, ct);
+        return Redirect("/admin/keys?done=group-saved");
     }
 
     [HttpPost("{id:int}/enabled")]

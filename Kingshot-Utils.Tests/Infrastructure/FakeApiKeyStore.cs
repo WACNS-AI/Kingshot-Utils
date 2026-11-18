@@ -12,10 +12,10 @@ public sealed class FakeApiKeyStore : IApiKeyStore
     public List<int> Touched { get; } = [];
     public event Action? Changed;
 
-    public FakeApiKeyStore Add(int id, string secret = "secret")
+    public FakeApiKeyStore Add(int id, string secret = "secret", string accountGroup = "default")
     {
         lock (_gate)
-            _keys.Add((new ApiKeyRecord(id, $"key{id}", "1234", true, false, DateTime.UtcNow, null), secret + id));
+            _keys.Add((new ApiKeyRecord(id, $"key{id}", "1234", true, false, DateTime.UtcNow, null, AccountGroup: accountGroup), secret + id));
         return this;
     }
 

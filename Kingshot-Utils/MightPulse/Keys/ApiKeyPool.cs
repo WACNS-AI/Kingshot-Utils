@@ -5,6 +5,7 @@ namespace Kingshot_Utils.MightPulse.Keys;
 /// <summary>A key checked out for one call. Holds the secret: never log or render it.</summary>
 public sealed record ApiKeyLease(int KeyId, string Secret, QuotaGovernor Governor, CircuitBreaker Breaker)
 {
+    public string AccountGroup { get; init; } = "default";
     internal long ReservationId { get; init; }
     public override string ToString() => $"ApiKeyLease {{ KeyId = {KeyId} }}";
 }
@@ -18,14 +19,14 @@ public sealed record ApiKeyHealth(
     bool Invalid,
     bool BreakerOpen,
     DateTimeOffset? BlockedUntil,
-    RateLimitSnapshot? Latest
+    RateLimitSnapshot? Latest,
+    string AccountGroup = "default"
 );
 
 /// <summary>
-/// Spreads MightPulse calls over the stored keys. Every key keeps its own <see cref="QuotaGovernor"/> and
-/// <see cref="CircuitBreaker"/>. A call goes to the selectable key with the largest share of its daily quota left (so a
-/// 10,000-a-day key and a 5,000-a-day key wear down together instead of the big one being drained first), but the same
-/// resource sticks to the key that served it last for ten minutes so the upstream cache stays warm.
+/// Spreads calls over keys while enforcing one quota per configured Discord-account group. Keys retain individual circuit breakers,
+/// but adding or rotating a key within a group cannot create another allowance. A resource sticks to its key for ten minutes so
+/// MightPulse can recognize a free follow-up.
 /// Thread-safe singleton.
 /// </summary>
 public sealed class ApiKeyPool : IDisposable
@@ -41,7 +42,7 @@ public sealed class ApiKeyPool : IDisposable
         public ApiKeyRecord Record { get; } = record;
         public QuotaGovernor Governor { get; } = governor;
         public CircuitBreaker Breaker { get; } = breaker;
-        public ApiKeyLease Lease { get; } = new(record.Id, secret, governor, breaker);
+        public ApiKeyLease Lease { get; } = new(record.Id, secret, governor, breaker) { AccountGroup = record.AccountGroup };
         public DateTimeOffset LastTouch;
 
         /// <summary>Kinds of resource this key was refused (403, e.g. <c>mighty_required</c> on a free key). The key stays
@@ -55,9 +56,11 @@ public sealed class ApiKeyPool : IDisposable
     private readonly IApiKeyStore _store;
     private readonly TimeProvider _time;
     private readonly ILogger<ApiKeyPool>? _logger;
+    private readonly Dictionary<string, QuotaGovernor> _accountGovernors = new(StringComparer.OrdinalIgnoreCase);
     private readonly SemaphoreSlim _reload = new(1, 1);
     private readonly object _gate = new(); // guards _entries swaps and the sticky map pruning
     private readonly ConcurrentDictionary<string, (int KeyId, DateTimeOffset Until)> _sticky = new();
+    private readonly Dictionary<(string Group, long Reservation), int> _activeKeyByReservation = new();
     private volatile Entry[] _entries = [];
     private volatile bool _loaded;
 
@@ -98,9 +101,12 @@ public sealed class ApiKeyPool : IDisposable
                 _entries = usable
                     .Select(u =>
                     {
-                        if (old.TryGetValue(u.Record.Id, out var e) && e.Lease.Secret == u.Secret)
+                        if (old.TryGetValue(u.Record.Id, out var e) && e.Lease.Secret == u.Secret
+                            && string.Equals(e.Record.AccountGroup, u.Record.AccountGroup, StringComparison.OrdinalIgnoreCase))
                             return e;
-                        return new Entry(u.Record, u.Secret, new QuotaGovernor(_time), new CircuitBreaker(_time));
+                        if (!_accountGovernors.TryGetValue(u.Record.AccountGroup, out var governor))
+                            _accountGovernors[u.Record.AccountGroup] = governor = new QuotaGovernor(_time);
+                        return new Entry(u.Record, u.Secret, governor, new CircuitBreaker(_time));
                     })
                     .ToArray();
                 _loaded = true;
@@ -116,7 +122,7 @@ public sealed class ApiKeyPool : IDisposable
     public Task EnsureLoadedAsync(CancellationToken ct = default) => _loaded ? Task.CompletedTask : ReloadAsync(ct);
 
     /// <summary>Picks a key for a call. Null when no key can serve it (none stored, all blocked or tripped, or a
-    /// background call with the combined daily room at or below the reserve).</summary>
+    /// background call with no account group above the daily reserve).</summary>
     public async Task<ApiKeyLease?> AcquireAsync(
         string resourceKey,
         CallPriority priority,
@@ -132,13 +138,8 @@ public sealed class ApiKeyPool : IDisposable
         var candidates = Selectable(_entries).Where(e => !e.RefusedKinds.ContainsKey(kind)).ToList();
         if (candidates.Count == 0)
             return null;
-        if (priority == CallPriority.Background && CombinedRoom(candidates, now) <= interactiveDailyReserve)
-            return null;
-
         IEnumerable<Entry> ordered = candidates
-            .OrderByDescending(ShareLeft)
-            .ThenByDescending(MinuteLeft)
-            .ThenByDescending(RemainingDay)
+            .OrderByDescending(e => AccountRoom(e.Governor, now))
             .ThenBy(e => e.Record.Id);
         if (
             _sticky.TryGetValue(resourceKey, out var s)
@@ -149,9 +150,24 @@ public sealed class ApiKeyPool : IDisposable
 
         foreach (var e in ordered)
         {
+            if (priority == CallPriority.Background && AccountRoom(e.Governor, now) <= interactiveDailyReserve)
+                continue;
             if (!e.Breaker.TryAcquire())
                 continue; // consumes the half-open trial only for the key actually used
-            var reservation = e.Governor.TryReserve(priority, maxConcurrentPerKey, minuteSharePercent);
+            var group = e.Record.AccountGroup;
+            var concurrency = maxConcurrentPerKey == int.MaxValue
+                ? int.MaxValue
+                : (int)Math.Min(int.MaxValue, (long)maxConcurrentPerKey * candidates.Count(x => x.Record.AccountGroup.Equals(group, StringComparison.OrdinalIgnoreCase)));
+            long? reservation;
+            lock (_gate)
+            {
+                reservation = maxConcurrentPerKey != int.MaxValue
+                    && _activeKeyByReservation.Values.Count(id => id == e.Record.Id) >= maxConcurrentPerKey
+                    ? null
+                    : e.Governor.TryReserve(priority, concurrency, minuteSharePercent);
+                if (reservation is { } id)
+                    _activeKeyByReservation[(group, id)] = e.Record.Id;
+            }
             if (reservation is null)
             {
                 e.Breaker.AbortTrial();
@@ -191,6 +207,8 @@ public sealed class ApiKeyPool : IDisposable
         bool freeCall = false
     )
     {
+        lock (_gate)
+            _activeKeyByReservation.Remove((lease.AccountGroup, lease.ReservationId));
         lease.Governor.Complete(lease.ReservationId, freeCall);
         switch (status)
         {
@@ -225,6 +243,8 @@ public sealed class ApiKeyPool : IDisposable
 
     public void Abort(ApiKeyLease lease)
     {
+        lock (_gate)
+            _activeKeyByReservation.Remove((lease.AccountGroup, lease.ReservationId));
         lease.Governor.Complete(lease.ReservationId);
         lease.Breaker.AbortTrial();
     }
@@ -239,7 +259,8 @@ public sealed class ApiKeyPool : IDisposable
                 e.Record.Invalid,
                 e.Breaker.IsOpen,
                 e.Governor.BlockedUntil,
-                e.Governor.Latest
+                e.Governor.Latest,
+                e.Record.AccountGroup
             ))
             .ToList();
 
@@ -247,7 +268,7 @@ public sealed class ApiKeyPool : IDisposable
     public bool AnyAvailable(CallPriority p, int reserve)
     {
         var candidates = Selectable(_entries);
-        return candidates.Count > 0 && (p != CallPriority.Background || CombinedRoom(candidates, _time.GetUtcNow()) > reserve);
+        return candidates.Count > 0 && (p != CallPriority.Background || candidates.Any(e => AccountRoom(e.Governor, _time.GetUtcNow()) > reserve));
     }
 
     private List<Entry> Selectable(Entry[] entries) =>
@@ -257,29 +278,12 @@ public sealed class ApiKeyPool : IDisposable
             )
             .ToList();
 
-    private static int RemainingDay(Entry e) => e.Governor.Latest?.RemainingDay ?? int.MaxValue; // unknown counts as room
-
-    /// <summary>Share of the day's quota left, 0–1. A key not seen yet counts as full.</summary>
-    private static double ShareLeft(Entry e) =>
-        e.Governor.Latest is { RemainingDay: { } r, LimitDay: { } l } && l > 0 ? Math.Clamp((double)r / l, 0, 1) : 1;
-
-    /// <summary>Share of this minute's quota left, 0–1, so parallel calls spread over keys within a minute too.</summary>
-    private static double MinuteLeft(Entry e) =>
-        e.Governor.Latest is { RemainingMinute: { } r, LimitMinute: { } l } && l > 0 ? Math.Clamp((double)r / l, 0, 1) : 1;
-
-    private static long CombinedRoom(List<Entry> candidates, DateTimeOffset now)
+    private static long AccountRoom(QuotaGovernor governor, DateTimeOffset now)
     {
-        long sum = 0;
-        foreach (var e in candidates)
-        {
-            var snapshot = e.Governor.Latest;
-            var remaining = snapshot?.ResetDay is { } reset && reset <= now ? snapshot.LimitDay : snapshot?.RemainingDay;
-            if (remaining is not { } r)
-                return long.MaxValue; // one unknown key means room
-            sum += r;
-        }
-
-        return sum;
+        var snapshot = governor.Latest;
+        return snapshot?.ResetDay is { } reset && reset <= now
+            ? snapshot.LimitDay ?? long.MaxValue
+            : snapshot?.RemainingDay ?? long.MaxValue;
     }
 
     private void Remember(string resourceKey, int keyId, DateTimeOffset now)

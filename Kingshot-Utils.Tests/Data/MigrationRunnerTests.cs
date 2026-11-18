@@ -112,6 +112,7 @@ public class MigrationRunnerTests
                 "0032_gift_redeem_reregister",
                 "0033_site_requests",
                 "0034_crawl_priority",
+                "0035_api_key_account_groups",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );
