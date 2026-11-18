@@ -116,11 +116,14 @@ public sealed class ApiKeyStore(IMySqlDb db, ISecretProtector protector, ILogger
 
     public async Task<int> AddAsync(string label, string secret, CancellationToken ct = default)
     {
+        label = label.Trim();
         var last4 = secret.Length >= 4 ? secret[^4..] : secret.PadLeft(4, '*');
         var id = await db.ExecuteScalarAsync<int>(
             """
             INSERT INTO api_keys (label, encrypted_key, last4, enabled, invalid, created_utc)
             VALUES (@label, @enc, @last4, 1, 0, UTC_TIMESTAMP(6));
+            UPDATE api_keys SET label = CONCAT('Key ', id)
+            WHERE id = LAST_INSERT_ID() AND @label = '';
             SELECT LAST_INSERT_ID();
             """,
             new

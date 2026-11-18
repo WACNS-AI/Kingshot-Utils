@@ -63,12 +63,34 @@ public class AdminKeysPageTests
         using var f = Factory(tester);
         var owner = await AdminSession.SignedInAsync(f);
 
-        var res = await owner.PostFormAsync("/admin/keys", "/admin/keys/add", AddForm(label: " ", key: "short"));
+        var res = await owner.PostFormAsync("/admin/keys", "/admin/keys/add", AddForm(label: new string('x', 81), key: "short"));
         var html = await res.Content.ReadAsStringAsync();
 
         Assert.Contains("data-admin-error=\"KeyLabel\"", html);
         Assert.Contains("data-admin-error=\"KeyLength\"", html);
         Assert.Empty(tester.Tested);
+    }
+
+    [Fact]
+    public async Task Blank_labels_get_stable_key_numbers()
+    {
+        using var f = Factory(new FakeTester(MightPulseStatus.Ok));
+        var owner = await AdminSession.SignedInAsync(f);
+        var store = f.Services.GetRequiredService<ApiKeyStore>();
+
+        var first = await owner.PostFormAsync("/admin/keys", "/admin/keys/add", AddForm(label: " "));
+        var second = await owner.PostFormAsync("/admin/keys", "/admin/keys/add", AddForm(label: ""));
+
+        Assert.Equal(HttpStatusCode.Redirect, first.StatusCode);
+        Assert.Equal(HttpStatusCode.Redirect, second.StatusCode);
+        var keys = await store.ListAsync();
+        Assert.Equal(2, keys.Count);
+        Assert.All(keys, key => Assert.Equal($"Key {key.Id}", key.Label));
+        Assert.NotEqual(keys[0].Label, keys[1].Label);
+        var html = await (await owner.GetAsync("/admin/keys")).Content.ReadAsStringAsync();
+        Assert.Contains(keys[0].Label, html);
+        Assert.Contains(keys[1].Label, html);
+        Assert.DoesNotContain(Secret, html);
     }
 
     [Fact]
