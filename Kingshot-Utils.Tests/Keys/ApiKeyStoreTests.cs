@@ -36,6 +36,45 @@ public class ApiKeyStoreTests
     }
 
     [Fact]
+    public async Task Duplicate_secret_is_rejected_even_when_disabled_but_another_key_with_the_same_last_four_is_allowed()
+    {
+        using var f = EmptyConfigFactory();
+        var store = f.Services.GetRequiredService<ApiKeyStore>();
+        var id = await store.AddAsync("first", Secret);
+        await store.SetEnabledAsync(id, false);
+
+        await Assert.ThrowsAsync<DuplicateApiKeyException>(() => store.AddAsync("second", Secret));
+        await store.AddAsync("different", "kss_different1234567890WXYZ");
+
+        Assert.Equal(2, (await store.ListAsync()).Count);
+    }
+
+    [Fact]
+    public async Task Concurrent_adds_of_the_same_secret_save_only_one_key()
+    {
+        using var f = EmptyConfigFactory();
+        var store = f.Services.GetRequiredService<ApiKeyStore>();
+
+        async Task<Exception?> AttemptAsync()
+        {
+            try
+            {
+                await store.AddAsync("same", Secret);
+                return null;
+            }
+            catch (Exception ex)
+            {
+                return ex;
+            }
+        }
+
+        var results = await Task.WhenAll(AttemptAsync(), AttemptAsync());
+        Assert.Single(results, result => result is null);
+        Assert.Single(results, result => result is DuplicateApiKeyException);
+        Assert.Single(await store.ListAsync());
+    }
+
+    [Fact]
     public async Task ListUsable_decrypts()
     {
         using var f = EmptyConfigFactory();

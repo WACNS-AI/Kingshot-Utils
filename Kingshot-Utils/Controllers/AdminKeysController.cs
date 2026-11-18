@@ -53,12 +53,19 @@ public sealed class AdminKeysController(ApiKeyStore store, IApiKeyTester tester,
             var check = await tester.TestAsync(key, ct);
             if (check.Status == MightPulseStatus.Ok)
             {
-                var id = await store.AddAsync(label, key, ct);
-                await store.SetTierAsync(id, check.Mighty, ct);
-                return Redirect("/admin/keys?done=added");
+                try
+                {
+                    var id = await store.AddAsync(label, key, ct);
+                    await store.SetTierAsync(id, check.Mighty, ct);
+                    return Redirect("/admin/keys?done=added");
+                }
+                catch (DuplicateApiKeyException)
+                {
+                    errors.Add("KeyDuplicate");
+                }
             }
-
-            errors.Add(check.Status == MightPulseStatus.Unauthorized ? "KeyRejected" : "KeyUnreachable");
+            else
+                errors.Add(check.Status == MightPulseStatus.Unauthorized ? "KeyRejected" : "KeyUnreachable");
         }
 
         // The key is never echoed back; only the label is kept for the retry.
