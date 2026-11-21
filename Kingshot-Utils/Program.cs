@@ -210,6 +210,8 @@ builder.Services.AddHttpClient(Kingshot_Utils.Security.RecaptchaValidator.Client
 builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.IGiftCodeRedeemer, Kingshot_Utils.GiftCodes.Redeem.CenturyGamesRedeemer>();
 builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.IRedeemPacer, Kingshot_Utils.GiftCodes.Redeem.RedeemPacer>();
 builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.IRedeemExits, Kingshot_Utils.GiftCodes.Redeem.RedeemExits>();
+builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.IRedeemProxyChecker, Kingshot_Utils.GiftCodes.Redeem.RedeemProxyChecker>();
+builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.RedeemProxyList>();
 builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.GiftRedeemService>();
 builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.GiftCodePlayers>();
 builder.Services.AddSingleton<Kingshot_Utils.Security.RecaptchaValidator>();

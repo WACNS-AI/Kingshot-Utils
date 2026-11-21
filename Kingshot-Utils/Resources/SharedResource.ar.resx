@@ -1490,14 +1490,7 @@
   <data name="Admin.GiftRedeem.SecretSet" xml:space="preserve"><value>يوجد مفتاح سري محفوظ. اتركه فارغًا للإبقاء عليه.</value></data>
   <data name="Admin.GiftRedeem.SecretNone" xml:space="preserve"><value>لا يوجد مفتاح سري محفوظ.</value></data>
   <data name="Admin.GiftRedeem.Proxies" xml:space="preserve"><value>الوكلاء (بروكسي)</value></data>
-  <data name="Admin.GiftRedeem.ProxiesHelp" xml:space="preserve"><value>تتناوب طلبات الاسترداد على هذه الوكلاء، وعلى اتصال الخادم نفسه إن كان مفعّلًا. لكل اتصال حدّ الطلبات في الدقيقة الخاص به، وردّ "too frequent" يُريح الاتصال الذي تلقّاه فقط. وكيل في كل سطر: socks5://user:pass@host:port أو socks4://host:port أو http://host:port أو https://host:port أو host:port:user:pass (HTTP). تُتجاهل الأسطر التي تبدأ بـ #.</value></data>
-  <data name="Admin.GiftRedeem.ProxiesStored" xml:space="preserve"><value>{0} وكلاء محفوظون. القائمة مشفّرة ولا تُعرض مجددًا؛ الصق قائمة جديدة لاستبدالها.</value></data>
-  <data name="Admin.GiftRedeem.ProxiesNone" xml:space="preserve"><value>لا يوجد وكيل محفوظ: كل الطلبات تخرج عبر اتصال الخادم نفسه.</value></data>
-  <data name="Admin.GiftRedeem.Set.Proxies" xml:space="preserve"><value>قائمة وكلاء جديدة (اتركها فارغة للإبقاء على المحفوظة)</value></data>
   <data name="Admin.GiftRedeem.Set.UseDirect" xml:space="preserve"><value>استخدام اتصال الخادم نفسه أيضًا (يُستخدم دائمًا عند عدم وجود وكيل)</value></data>
-  <data name="Admin.GiftRedeem.Set.ClearProxies" xml:space="preserve"><value>حذف كل الوكلاء المحفوظين</value></data>
-  <data name="Admin.GiftRedeem.Error.Proxies" xml:space="preserve"><value>تعذّرت قراءة سطر وكيل. استخدم scheme://user:pass@host:port مع http أو https أو socks4 أو socks4a أو socks5، أو host:port:user:pass.</value></data>
-  <data name="Admin.GiftRedeem.Error.ProxiesTooMany" xml:space="preserve"><value>50 وكيلًا على الأكثر.</value></data>
   <data name="Admin.GiftRedeem.PauseReason.exits" xml:space="preserve"><value>كل الاتصالات في استراحة بعد ردود الإبطاء أو أعطال الوكلاء.</value></data>
   <data name="Admin.GiftRedeem.Exits" xml:space="preserve"><value>الاتصالات</value></data>
   <data name="Admin.GiftRedeem.ExitsHelp" xml:space="preserve"><value>منذ آخر تشغيل للموقع. يستريح الاتصال مدة تأخير إعادة المحاولة بعد ردّ إبطاء أو عطل في الوكيل، وتنتقل صفوفه إلى الاتصال التالي دون احتساب محاولة. الاستئناف يسمح بتجربة كل الاتصالات من جديد.</value></data>
@@ -1508,6 +1501,42 @@
   <data name="Admin.GiftRedeem.ExitCalls" xml:space="preserve"><value>الطلبات</value></data>
   <data name="Admin.GiftRedeem.ExitProblems" xml:space="preserve"><value>الإبطاء والأعطال</value></data>
   <data name="Admin.GiftRedeem.ExitLast" xml:space="preserve"><value>آخر ردّ</value></data>
+  <data name="Admin.GiftRedeem.ProxiesHelp" xml:space="preserve"><value>تتناوب طلبات الاسترداد على هذه الوكلاء، وعلى اتصال الخادم نفسه إن كان مفعّلًا. لكل اتصال حدّ الطلبات في الدقيقة الخاص به، وردّ "too frequent" يُريح الاتصال الذي تلقّاه فقط. لا يُضاف وكيل إلا بعد أن يصل فحصٌ عبره إلى عنوان الفحص.</value></data>
+  <data name="Admin.GiftRedeem.ProxiesStored" xml:space="preserve"><value>{0} من {1} وكيلًا على الأكثر. بيانات الدخول محفوظة مشفّرة ولا تُعرض أبدًا.</value></data>
+  <data name="Admin.GiftRedeem.ProxiesNone" xml:space="preserve"><value>لا يوجد وكيل بعد: كل الطلبات تخرج عبر اتصال الخادم نفسه.</value></data>
+  <data name="Admin.GiftRedeem.ProxySettings" xml:space="preserve"><value>إعدادات الوكلاء</value></data>
+  <data name="Admin.GiftRedeem.Set.CheckUrl" xml:space="preserve"><value>العنوان الذي يطلبه الفحص عبر كل وكيل</value></data>
+  <data name="Admin.GiftRedeem.Set.CheckSeconds" xml:space="preserve"><value>ثوانٍ ينتظرها فحص الوكيل</value></data>
+  <data name="Admin.GiftRedeem.Error.CheckUrl" xml:space="preserve"><value>يجب أن يكون عنوان فحص الوكلاء عنوان http أو https.</value></data>
+  <data name="Admin.GiftRedeem.Error.CheckSeconds" xml:space="preserve"><value>ينتظر فحص الوكيل من 3 إلى 60 ثانية.</value></data>
+  <data name="Admin.GiftRedeem.Error.proxies-missing" xml:space="preserve"><value>الصق وكيلًا واحدًا على الأقل.</value></data>
+  <data name="Admin.GiftRedeem.Proxy" xml:space="preserve"><value>الوكيل</value></data>
+  <data name="Admin.GiftRedeem.ProxyLogin" xml:space="preserve"><value>بيانات دخول</value></data>
+  <data name="Admin.GiftRedeem.ProxyLoginYes" xml:space="preserve"><value>نعم</value></data>
+  <data name="Admin.GiftRedeem.ProxyLoginNo" xml:space="preserve"><value>لا</value></data>
+  <data name="Admin.GiftRedeem.ProxyStatus" xml:space="preserve"><value>الحالة</value></data>
+  <data name="Admin.GiftRedeem.ProxyChecked" xml:space="preserve"><value>آخر فحص</value></data>
+  <data name="Admin.GiftRedeem.ProxyUnchecked" xml:space="preserve"><value>لم يُفحص</value></data>
+  <data name="Admin.GiftRedeem.ProxyWorking" xml:space="preserve"><value>يعمل</value></data>
+  <data name="Admin.GiftRedeem.ProxyNotWorking" xml:space="preserve"><value>لا يعمل</value></data>
+  <data name="Admin.GiftRedeem.CheckAll" xml:space="preserve"><value>فحص كل الوكلاء</value></data>
+  <data name="Admin.GiftRedeem.RemoveNotWorking" xml:space="preserve"><value>حذف الوكلاء التي لا تعمل</value></data>
+  <data name="Admin.GiftRedeem.RemoveAllProxies" xml:space="preserve"><value>حذف كل الوكلاء</value></data>
+  <data name="Admin.GiftRedeem.AddProxies" xml:space="preserve"><value>إضافة وكلاء</value></data>
+  <data name="Admin.GiftRedeem.ProxyList" xml:space="preserve"><value>الوكلاء، واحد في كل سطر (أو مفصولة بمسافات أو فواصل)</value></data>
+  <data name="Admin.GiftRedeem.ProxyFormats" xml:space="preserve"><value>أيٌّ من: scheme://user:pass@host:port · scheme://host:port · scheme://host:port:user:pass · user:pass@host:port · host:port@user:pass · host:port:user:pass · user:pass:host:port · host:port. الأنواع: http وhttps وsocks4 وsocks4a وsocks5. تُتجاهل الأسطر التي تبدأ بـ #.</value></data>
+  <data name="Admin.GiftRedeem.ProxyType" xml:space="preserve"><value>النوع للوكلاء المكتوبة بلا نوع</value></data>
+  <data name="Admin.GiftRedeem.CheckAndAdd" xml:space="preserve"><value>فحص وإضافة</value></data>
+  <data name="Admin.GiftRedeem.ImportSummary" xml:space="preserve"><value>أُضيف {0} وكلاء تعمل. {1} لم تعمل ولم تُضف؛ {2} كانت في القائمة مسبقًا؛ {3} تعذّرت قراءتها أو لم يتسع لها.</value></data>
+  <data name="Admin.GiftRedeem.Import.added" xml:space="preserve"><value>أُضيف</value></data>
+  <data name="Admin.GiftRedeem.Import.failed" xml:space="preserve"><value>لا يعمل، لم يُضف</value></data>
+  <data name="Admin.GiftRedeem.Import.known" xml:space="preserve"><value>موجود في القائمة</value></data>
+  <data name="Admin.GiftRedeem.Import.unreadable" xml:space="preserve"><value>صيغة وكيل غير مقروءة</value></data>
+  <data name="Admin.GiftRedeem.Import.too-many" xml:space="preserve"><value>يعمل، لكن القائمة ممتلئة</value></data>
+  <data name="Admin.GiftRedeem.Done.proxies-checked" xml:space="preserve"><value>فُحص كل وكيل: {0} يعمل و{1} لا يعمل.</value></data>
+  <data name="Admin.GiftRedeem.Done.proxies-pruned" xml:space="preserve"><value>فُحص كل وكيل مجددًا: حُذف {0} لا يعمل، وبقي {1}.</value></data>
+  <data name="Admin.GiftRedeem.Done.proxy-removed" xml:space="preserve"><value>حُذف الوكيل.</value></data>
+  <data name="Admin.GiftRedeem.Done.proxies-cleared" xml:space="preserve"><value>حُذفت كل الوكلاء ({0}).</value></data>
   <data name="Admin.GiftRedeem.Advanced" xml:space="preserve"><value>خدمة اللعبة</value></data>
   <data name="Admin.GiftRedeem.AdvancedHelp" xml:space="preserve"><value>غيّر هذه فقط إذا غيّرت صفحة رموز الهدايا الرسمية طريقة تواصلها مع اللعبة.</value></data>
   <data name="Admin.GiftRedeem.Set.Enabled" xml:space="preserve"><value>استبدل الرموز المنشورة تلقائيًا</value></data>

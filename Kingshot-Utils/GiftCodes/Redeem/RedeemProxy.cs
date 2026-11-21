@@ -1,12 +1,16 @@
 using System.Globalization;
 using System.Net;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace Kingshot_Utils.GiftCodes.Redeem;
 
 /// <summary>
-/// One proxy the owner listed for gift-code redemption. Accepted forms, one per line: <c>scheme://host:port</c>,
-/// <c>scheme://user:pass@host:port</c>, <c>host:port</c> and <c>host:port:user:pass</c> (the last two are HTTP). Schemes:
-/// http, https (TLS to the proxy), socks4, socks4a and socks5.
+/// One proxy for gift-code redemption. Accepted forms (the scheme may be left out; the importer's chosen type is used):
+/// <c>scheme://user:pass@host:port</c>, <c>scheme://host:port</c>, <c>scheme://host:port:user:pass</c>,
+/// <c>user:pass@host:port</c>, <c>host:port@user:pass</c>, <c>host:port</c>, <c>host:port:user:pass</c> and
+/// <c>user:pass:host:port</c>. Schemes: http, https (TLS to the proxy), socks4, socks4a and socks5 (socks5h is read as
+/// socks5).
 /// </summary>
 public sealed record RedeemProxy(string Scheme, string Host, int Port, string? User, string? Password)
 {
@@ -19,88 +23,148 @@ public sealed record RedeemProxy(string Scheme, string Host, int Port, string? U
     /// <summary>Scheme, host and port: what the admin page shows. Never the credentials.</summary>
     public string Label => Address.GetLeftPart(UriPartial.Authority);
 
+    /// <summary>The one stored form: <c>scheme://user:pass@host:port</c> with the credentials escaped.</summary>
+    public string Canonical =>
+        User is null
+            ? Label
+            : $"{Scheme}://{Uri.EscapeDataString(User)}:{Uri.EscapeDataString(Password ?? "")}@{Label[(Scheme.Length + 3)..]}";
+
+    /// <summary>A short stable id for the admin page's buttons; reveals nothing about the credentials.</summary>
+    public string Id => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(Canonical)))[..12];
+
     public IWebProxy ToWebProxy() => new FixedWebProxy(Address, User is null ? null : new NetworkCredential(User, Password ?? ""));
 
-    public static bool TryParse(string? line, out RedeemProxy proxy)
+    /// <param name="defaultScheme">Used for a line without a scheme.</param>
+    public static bool TryParse(string? line, out RedeemProxy proxy, string defaultScheme = "http")
     {
         proxy = null!;
         var text = line?.Trim();
         if (string.IsNullOrEmpty(text) || text.Length > MaxLineLength || text.Any(char.IsWhiteSpace))
             return false;
 
-        if (!text.Contains("://", StringComparison.Ordinal))
+        var scheme = NormalScheme(defaultScheme);
+        var sep = text.IndexOf("://", StringComparison.Ordinal);
+        if (sep >= 0)
         {
-            // host:port or host:port:user:pass, as proxy sellers usually hand them out.
-            var parts = text.Split(':');
-            if (parts.Length is not (2 or 4) || !TryPort(parts[1], out var bare) || !ValidHost(parts[0]))
-                return false;
-            proxy =
-                parts.Length == 4
-                    ? new RedeemProxy("http", parts[0], bare, parts[2], parts[3])
-                    : new RedeemProxy("http", parts[0], bare, null, null);
-            return parts.Length == 2 || parts[2].Length > 0;
+            scheme = NormalScheme(text[..sep]);
+            text = text[(sep + 3)..].TrimEnd('/');
         }
 
-        if (!Uri.TryCreate(text, UriKind.Absolute, out var uri))
-            return false;
-        var scheme = uri.Scheme.ToLowerInvariant();
-        if (
-            !Schemes.Contains(scheme)
-            || uri.Port <= 0
-            || !ValidHost(uri.IdnHost)
-            || uri.AbsolutePath is not ("" or "/")
-            || uri.Query.Length > 0
-        )
-            return false;
-        // An explicit port is required: the default for a socks scheme is not something the owner should have to guess.
-        var authority = text[(text.IndexOf("://", StringComparison.Ordinal) + 3)..].TrimEnd('/');
-        if (!authority[(authority.LastIndexOf('@') + 1)..].Contains(':'))
+        if (scheme is null || text.Length == 0)
             return false;
 
         string? user = null,
             password = null;
-        if (uri.UserInfo.Length > 0)
+        string host;
+        int port;
+        var at = text.LastIndexOf('@');
+        if (at >= 0)
         {
-            var colon = uri.UserInfo.IndexOf(':');
-            user = Uri.UnescapeDataString(colon < 0 ? uri.UserInfo : uri.UserInfo[..colon]);
-            password = colon < 0 ? null : Uri.UnescapeDataString(uri.UserInfo[(colon + 1)..]);
-            if (user.Length == 0)
+            // user:pass@host:port, or host:port@user:pass.
+            var left = text[..at];
+            var right = text[(at + 1)..];
+            if (TryHostPort(right, out host, out port) && TryCredentials(left, out user, out password)) { }
+            else if (TryHostPort(left, out host, out port) && TryCredentials(right, out user, out password)) { }
+            else
+                return false;
+        }
+        else if (TryHostPort(text, out host, out port)) { }
+        else
+        {
+            // host:port:user:pass, or user:pass:host:port.
+            var parts = text.Split(':');
+            if (parts.Length != 4)
+                return false;
+            if (TryPort(parts[1], out port) && ValidHost(parts[0]) && parts[2].Length > 0)
+                (host, user, password) = (parts[0], Unescape(parts[2]), Unescape(parts[3]));
+            else if (TryPort(parts[3], out port) && ValidHost(parts[2]) && parts[0].Length > 0)
+                (host, user, password) = (parts[2], Unescape(parts[0]), Unescape(parts[1]));
+            else
                 return false;
         }
 
-        proxy = new RedeemProxy(scheme, uri.IdnHost, uri.Port, user, password);
+        proxy = new RedeemProxy(scheme, host.ToLowerInvariant(), port, user, password);
         return true;
     }
 
-    /// <summary>The owner's text, one proxy per line; blank lines and lines starting with # are ignored.</summary>
-    public static (List<RedeemProxy> Proxies, List<int> BadLines) ParseList(string? text)
+    /// <summary>
+    /// The owner's text: proxies separated by new lines, spaces, commas or semicolons. Lines starting with # are ignored,
+    /// and a proxy listed twice is kept once.
+    /// </summary>
+    public static (List<RedeemProxy> Proxies, List<string> Unreadable) ParseList(string? text, string defaultScheme = "http")
     {
         var proxies = new List<RedeemProxy>();
-        var bad = new List<int>();
-        var lines = (text ?? "").Split('\n');
-        for (var i = 0; i < lines.Length; i++)
+        var bad = new List<string>();
+        foreach (var raw in (text ?? "").Split('\n'))
         {
-            var line = lines[i].Trim();
+            var line = raw.Trim();
             if (line.Length == 0 || line.StartsWith('#'))
                 continue;
-            if (TryParse(line, out var p))
+            foreach (var item in line.Split([' ', '\t', ',', ';', '\r'], StringSplitOptions.RemoveEmptyEntries))
             {
-                if (!proxies.Any(x => x.Label == p.Label && x.User == p.User))
-                    proxies.Add(p);
-            }
-            else
-            {
-                bad.Add(i + 1);
+                if (TryParse(item, out var p, defaultScheme))
+                {
+                    if (!proxies.Any(x => x.Canonical == p.Canonical))
+                        proxies.Add(p);
+                }
+                else
+                {
+                    bad.Add(item.Length > 60 ? item[..60] + "…" : item);
+                }
             }
         }
 
         return (proxies, bad);
     }
 
+    private static string? NormalScheme(string s)
+    {
+        var lower = s.Trim().ToLowerInvariant();
+        if (lower == "socks5h")
+            lower = "socks5";
+        return Schemes.Contains(lower) ? lower : null;
+    }
+
+    private static bool TryHostPort(string s, out string host, out int port)
+    {
+        host = "";
+        port = 0;
+        string portText;
+        if (s.StartsWith('['))
+        {
+            var close = s.IndexOf("]:", StringComparison.Ordinal);
+            if (close < 0)
+                return false;
+            host = s[1..close];
+            portText = s[(close + 2)..];
+        }
+        else
+        {
+            var colon = s.IndexOf(':');
+            if (colon < 0 || colon != s.LastIndexOf(':'))
+                return false;
+            host = s[..colon];
+            portText = s[(colon + 1)..];
+        }
+
+        return TryPort(portText, out port) && ValidHost(host);
+    }
+
+    private static bool TryCredentials(string s, out string? user, out string? password)
+    {
+        var colon = s.IndexOf(':');
+        user = Unescape(colon < 0 ? s : s[..colon]);
+        password = colon < 0 ? null : Unescape(s[(colon + 1)..]);
+        return user.Length > 0;
+    }
+
+    private static string Unescape(string s) => Uri.UnescapeDataString(s);
+
     private static bool TryPort(string s, out int port) =>
         int.TryParse(s, NumberStyles.None, CultureInfo.InvariantCulture, out port) && port is >= 1 and <= 65535;
 
-    private static bool ValidHost(string host) => host.Length is > 0 and <= 253 && Uri.CheckHostName(host) != UriHostNameType.Unknown;
+    private static bool ValidHost(string host) =>
+        host.Length is > 0 and <= 253 && Uri.CheckHostName(host) is UriHostNameType.Dns or UriHostNameType.IPv4 or UriHostNameType.IPv6;
 }
 
 /// <summary>Always this proxy, for every address: <see cref="WebProxy"/> would skip it for loopback hosts.</summary>
