@@ -292,6 +292,15 @@
             </div>
         </div>
 
+        <label class="form-label" for="gr-leavers">@L["Admin.GiftRedeem.Set.Leavers"]</label>
+        <select class="form-select@(Bad("Leavers") ? " is-invalid" : "")" id="gr-leavers" name="syncLeavers" aria-describedby="gr-leavers-help" data-redeem-leavers>
+            @foreach (var a in Enum.GetValues<GiftRedeemLeaverAction>())
+            {
+                <option value="@a" selected="@(f.SyncLeavers == a.ToString())">@L[$"Admin.GiftRedeem.Leavers.{a}"]</option>
+            }
+        </select>
+        <p class="meta" id="gr-leavers-help">@L["Admin.GiftRedeem.Set.LeaversHelp"]</p>
+
         <fieldset>
             <legend class="form-label">@L["Admin.GiftRedeem.Set.Audience"]</legend>
             @foreach (var a in Enum.GetValues<GiftRedeemAudience>())

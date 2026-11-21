@@ -116,22 +116,29 @@ public sealed class GiftCodeRosterSync(
         return true;
     }
 
-    /// <summary>Registers the members of every chosen alliance now. Returns the total of new IDs.</summary>
-    public async Task<int> SyncNowAsync(SiteSettings s, CallPriority priority, CancellationToken ct)
+    /// <summary>
+    /// Registers the members of every chosen alliance now, and pauses or removes those who left (the owner's
+    /// <see cref="SiteSettings.GiftRedeemSyncLeavers"/>). Returns the totals of new and departed IDs.
+    /// </summary>
+    public async Task<SyncTotals> SyncNowAsync(SiteSettings s, CallPriority priority, CancellationToken ct)
     {
         var added = 0;
+        var left = 0;
         foreach (var entry in s.GiftRedeemSyncAlliances)
         {
             if (!TryParseAlliance(entry, out var kid, out var tag))
                 continue;
-            var result = await players.RegisterRosterAsync(kid, tag, GiftCodePlayers.SourceSync, priority, ct).ConfigureAwait(false);
+            var result = await players
+                .RegisterRosterAsync(kid, tag, GiftCodePlayers.SourceSync, priority, s.GiftRedeemSyncLeavers, ct)
+                .ConfigureAwait(false);
             added += result.Added;
+            left += result.Left;
             if (result.Status != MightPulseStatus.Ok)
                 logger?.LogInformation("Roster sync of {Alliance} got {Status}", entry, result.Status);
         }
 
         await queue.MarkSyncedAsync(ct).ConfigureAwait(false);
-        return added;
+        return new SyncTotals(added, left);
     }
 
     /// <summary>"1241/NAM" → (1241, "NAM").</summary>
@@ -148,3 +155,6 @@ public sealed class GiftCodeRosterSync(
 
     public static string Format(int kid, string tag) => kid.ToString(CultureInfo.InvariantCulture) + "/" + tag;
 }
+
+/// <summary>What one roster sync did: new IDs registered, and IDs paused or removed for leaving.</summary>
+public sealed record SyncTotals(int Added, int Left);

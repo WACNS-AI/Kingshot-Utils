@@ -21,6 +21,7 @@ public sealed class GiftRedeemSettingsForm
     public string? WhoMayRegister { get; set; }
     public string? AllianceTags { get; set; }
     public int? SyncHours { get; set; }
+    public string? SyncLeavers { get; set; }
     public string? Endpoint { get; set; }
     public string? SigningKey { get; set; }
     public bool RecaptchaEnabled { get; set; }
@@ -40,6 +41,7 @@ public sealed class GiftRedeemSettingsForm
             WhoMayRegister = s.GiftRedeemWhoMayRegister.ToString(),
             AllianceTags = string.Join(", ", s.GiftRedeemAllianceTags),
             SyncHours = s.GiftRedeemSyncHours,
+            SyncLeavers = s.GiftRedeemSyncLeavers.ToString(),
             Endpoint = s.GiftRedeemEndpoint,
             SigningKey = s.GiftRedeemSigningKey,
             RecaptchaEnabled = s.RecaptchaEnabled,
@@ -202,6 +204,12 @@ public sealed class AdminGiftRedeemController(
             errors.Add("SyncHours");
         if (!Enum.TryParse<GiftRedeemAudience>(form.WhoMayRegister, ignoreCase: false, out var audience) || !Enum.IsDefined(audience))
             errors.Add("Audience");
+        var leavers = current.GiftRedeemSyncLeavers; // a form without the field keeps the stored choice
+        if (
+            !string.IsNullOrEmpty(form.SyncLeavers)
+            && (!Enum.TryParse(form.SyncLeavers, ignoreCase: false, out leavers) || !Enum.IsDefined(leavers))
+        )
+            errors.Add("Leavers");
         var tags = (form.AllianceTags ?? "")
             .Split(Separators, StringSplitOptions.RemoveEmptyEntries)
             .Distinct(StringComparer.OrdinalIgnoreCase)
@@ -248,6 +256,7 @@ public sealed class AdminGiftRedeemController(
                 GiftRedeemWhoMayRegister = audience,
                 GiftRedeemAllianceTags = tags,
                 GiftRedeemSyncHours = form.SyncHours!.Value,
+                GiftRedeemSyncLeavers = leavers,
                 GiftRedeemEndpoint = endpoint!,
                 GiftRedeemSigningKey = signingKey!,
                 RecaptchaEnabled = form.RecaptchaEnabled,
@@ -327,7 +336,7 @@ public sealed class AdminGiftRedeemController(
     {
         if (!TryAlliance(kid, tag, out var k, out var t))
             return Redirect("/admin/gift-redeem?error=alliance-invalid");
-        var result = await players.RegisterRosterAsync(k, t, GiftCodePlayers.SourceOwner, CallPriority.Interactive, ct);
+        var result = await players.RegisterRosterAsync(k, t, GiftCodePlayers.SourceOwner, CallPriority.Interactive, ct: ct);
         return Redirect(
             result.Status == MightPulseStatus.Ok
                 ? $"/admin/gift-redeem?done=roster&n={result.Added}"
@@ -367,8 +376,10 @@ public sealed class AdminGiftRedeemController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> RunSync(CancellationToken ct)
     {
-        var added = await sync.SyncNowAsync(await settings.GetAsync(ct), CallPriority.Interactive, ct);
-        return Redirect($"/admin/gift-redeem?done=synced&n={added}");
+        var totals = await sync.SyncNowAsync(await settings.GetAsync(ct), CallPriority.Interactive, ct);
+        return Redirect(
+            string.Create(CultureInfo.InvariantCulture, $"/admin/gift-redeem?done=synced&n={totals.Added}&k={totals.Left}")
+        );
     }
 
     private static bool TryAlliance(string? kid, string? tag, out int k, out string t)

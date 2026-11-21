@@ -314,6 +314,12 @@ public sealed record SiteSettings
     /// <summary>Hours between two roster syncs of <see cref="GiftRedeemSyncAlliances"/>.</summary>
     public int GiftRedeemSyncHours { get; init; } = 24;
 
+    /// <summary>
+    /// What the roster sync does with a registered ID tagged with a synced alliance that is no longer on its roster. Only
+    /// IDs the sync or the owner added are touched; self-registered IDs never are.
+    /// </summary>
+    public GiftRedeemLeaverAction GiftRedeemSyncLeavers { get; init; } = GiftRedeemLeaverAction.Pause;
+
     /// <summary>The game's gift-code redemption endpoint (the official page's backend).</summary>
     public string GiftRedeemEndpoint { get; init; } = "https://kingshot-giftcode.centurygame.com/api/gift_code";
 
@@ -488,6 +494,19 @@ public enum CrawlerScope
 
     /// <summary>Every kingdom MightPulse lists.</summary>
     All,
+}
+
+[JsonConverter(typeof(JsonStringEnumConverter<GiftRedeemLeaverAction>))]
+public enum GiftRedeemLeaverAction
+{
+    /// <summary>Keep redeeming for them.</summary>
+    Keep,
+
+    /// <summary>Pause the ID; the sync resumes it if the player is back on the roster.</summary>
+    Pause,
+
+    /// <summary>Remove the ID and its results.</summary>
+    Remove,
 }
 
 [JsonConverter(typeof(JsonStringEnumConverter<GiftRedeemAudience>))]
