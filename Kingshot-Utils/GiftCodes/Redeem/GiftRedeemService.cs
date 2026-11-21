@@ -80,6 +80,9 @@ public sealed class GiftRedeemService(
     /// </summary>
     public const string PlayerPausedReregister = "reregister";
 
+    /// <summary>No longer on the roster of the synced alliance it is tagged with; resumed if the player is back.</summary>
+    public const string PlayerPausedLeft = "left";
+
     private DateTime Now => time.GetUtcNow().UtcDateTime;
 
     private static DateTime? Utc(DateTime? d) => d is { } v ? DateTime.SpecifyKind(v, DateTimeKind.Utc) : null;

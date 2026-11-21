@@ -1531,7 +1531,7 @@
   <data name="Admin.GiftRedeem.Done.roster" xml:space="preserve"><value>Roster registered: {0} new IDs.</value></data>
   <data name="Admin.GiftRedeem.Done.sync-added" xml:space="preserve"><value>The alliance is in the scheduled sync.</value></data>
   <data name="Admin.GiftRedeem.Done.sync-removed" xml:space="preserve"><value>The alliance was taken out of the sync.</value></data>
-  <data name="Admin.GiftRedeem.Done.synced" xml:space="preserve"><value>Sync done: {0} new IDs.</value></data>
+  <data name="Admin.GiftRedeem.Done.synced" xml:space="preserve"><value>Sync done: {0} new IDs, {1} left the alliance.</value></data>
   <data name="Admin.GiftRedeem.Error.missing" xml:space="preserve"><value>That ID or alliance no longer exists.</value></data>
   <data name="Admin.GiftRedeem.Error.alliance-invalid" xml:space="preserve"><value>Enter a kingdom number and an alliance tag of up to 10 characters.</value></data>
   <data name="Admin.GiftRedeem.Error.roster-failed" xml:space="preserve"><value>The roster could not be read from MightPulse. Check the tag, or try again later.</value></data>
@@ -2184,6 +2184,13 @@
   <data name="GiftCodes.Me.ChangeId" xml:space="preserve"><value>Change</value></data>
   <data name="GiftCodes.Me.TurnOn" xml:space="preserve"><value>Turn auto-redeem back on</value></data>
   <data name="GiftCodes.Me.Reregister" xml:space="preserve"><value>Auto-redeem is paused for this ID. Registering now needs sign-in, so turn it back on to keep getting codes.</value></data>
+  <data name="GiftCodes.Me.Paused.left" xml:space="preserve"><value>Paused: no longer in the alliance</value></data>
+  <data name="Admin.GiftRedeem.Set.Leavers" xml:space="preserve"><value>When a member leaves a synced alliance</value></data>
+  <data name="Admin.GiftRedeem.Set.LeaversHelp" xml:space="preserve"><value>Checked at every roster sync, for IDs added by the sync or by you that are tagged with the synced alliance. Self-registered IDs are never touched. A paused ID resumes by itself if the player rejoins.</value></data>
+  <data name="Admin.GiftRedeem.Leavers.Keep" xml:space="preserve"><value>Keep redeeming for them</value></data>
+  <data name="Admin.GiftRedeem.Leavers.Pause" xml:space="preserve"><value>Pause their ID</value></data>
+  <data name="Admin.GiftRedeem.Leavers.Remove" xml:space="preserve"><value>Remove their ID and results</value></data>
+  <data name="Admin.GiftRedeem.Error.Leavers" xml:space="preserve"><value>Choose what happens when a member leaves.</value></data>
   <data name="GiftCodes.Me.Paused.reregister" xml:space="preserve"><value>Paused: register again while signed in</value></data>
   <data name="GiftCodes.Me.Notice.not-yours" xml:space="preserve"><value>You can only see the gift codes of your own linked governor. Here are yours.</value></data>
   <data name="Admin.History.Set.QuietAny" xml:space="preserve"><value>Quiet members for every alliance (from what the crawler has read), linked from every alliance page</value></data>

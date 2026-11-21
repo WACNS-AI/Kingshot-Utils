@@ -472,6 +472,7 @@ public class RedeemPagesTests
             )
         );
         Assert.Equal(GiftRedeemAudience.Anyone, defaults.GiftRedeemWhoMayRegister);
+        Assert.Equal(GiftRedeemLeaverAction.Pause, defaults.GiftRedeemSyncLeavers);
         Assert.False(defaults.RecaptchaEnabled);
 
         Dictionary<string, string> Form(bool recaptcha, string secret) =>
@@ -485,6 +486,7 @@ public class RedeemPagesTests
                 ["whoMayRegister"] = "HomeKingdom",
                 ["allianceTags"] = "AC2, nam",
                 ["syncHours"] = "12",
+                ["syncLeavers"] = "Remove",
                 ["endpoint"] = defaults.GiftRedeemEndpoint,
                 ["signingKey"] = defaults.GiftRedeemSigningKey,
                 ["recaptchaEnabled"] = recaptcha ? "true" : "false",
@@ -513,6 +515,7 @@ public class RedeemPagesTests
             )
         );
         Assert.Equal(["AC2", "nam"], s.GiftRedeemAllianceTags);
+        Assert.Equal(GiftRedeemLeaverAction.Remove, s.GiftRedeemSyncLeavers);
         Assert.Equal(RecaptchaKind.Score, s.RecaptchaKind);
         Assert.NotEqual("top-secret", s.RecaptchaSecretProtected);
         Assert.Equal("top-secret", env.Get<ISecretProtector>().Unprotect(SecretPurposes.RecaptchaSecret, s.RecaptchaSecretProtected!));

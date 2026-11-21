@@ -327,4 +327,107 @@ public class RedeemRunTests
         Assert.Equal("sync", (await env.Players.GetAsync("182042648"))!.Source);
         Assert.Equal(CallPriority.Background, env.MightPulse.Alliance.Priorities[0]);
     }
+
+    private static AllianceDto Nam(params string[] without)
+    {
+        var full = Infrastructure.TestFixtures.Load<AllianceDto>("alliance_full.json");
+        return full with { Members = full.Members!.Where(m => !without.Contains(m.GovernorId?.ToString(System.Globalization.CultureInfo.InvariantCulture))).ToList() };
+    }
+
+    private static async Task<(RedeemEnv Env, GiftCodeRosterSync Sync)> SyncedNamAsync(GiftRedeemLeaverAction leavers)
+    {
+        var env = new RedeemEnv();
+        env.MightPulse.Alliance.Returns(Nam());
+        await env.Players.RegisterRosterAsync(1241, "NAM", GiftCodePlayers.SourceOwner, CallPriority.Interactive);
+        await env.Configure(s => s with { GiftRedeemSyncAlliances = ["1241/NAM"], GiftRedeemSyncLeavers = leavers });
+        return (env, new GiftCodeRosterSync(env.Players, env.Queue, env.Get<ISiteSettingsService>(), env.Clock));
+    }
+
+    [Fact]
+    public async Task Sync_pauses_members_who_left_and_resumes_them_when_they_rejoin()
+    {
+        var (env, sync) = await SyncedNamAsync(GiftRedeemLeaverAction.Pause);
+        using var _ = env;
+        // Tagged NAM but registered by the player themselves: never touched.
+        env.KnowPlayer(Gid, 1241, "NAM");
+        await env.Players.RegisterSelfAsync(Gid);
+        // Added by the owner from another alliance: not this sync's business.
+        env.KnowPlayer(Gid2, 1241, "ABC");
+        await env.Players.RegisterByOwnerAsync([Gid2]);
+
+        env.MightPulse.Alliance.Returns(Nam(without: "182042648"));
+        var s = await env.Get<ISiteSettingsService>().GetAsync();
+        Assert.Equal(new SyncTotals(0, 1), await sync.SyncNowAsync(s, CallPriority.Background, CancellationToken.None));
+
+        var left = (await env.Players.GetAsync("182042648"))!;
+        Assert.True(left.Paused);
+        Assert.Equal(GiftRedeemService.PlayerPausedLeft, left.PausedReason);
+        Assert.False((await env.Players.GetAsync(Gid))!.Paused);
+        Assert.False((await env.Players.GetAsync(Gid2))!.Paused);
+
+        // A second sync while they are still gone changes nothing more.
+        Assert.Equal(new SyncTotals(0, 0), await sync.SyncNowAsync(s, CallPriority.Background, CancellationToken.None));
+
+        var code = await env.PublishAsync("VIP777");
+        env.MightPulse.Alliance.Returns(Nam());
+        await sync.SyncNowAsync(s, CallPriority.Background, CancellationToken.None);
+
+        var back = (await env.Players.GetAsync("182042648"))!;
+        Assert.False(back.Paused);
+        Assert.Null(back.PausedReason);
+        Assert.Equal("queued", await env.StatusAsync(code, "182042648"));
+    }
+
+    [Fact]
+    public async Task Sync_keeps_an_owner_pause_and_refreshes_a_moved_members_alliance()
+    {
+        var (env, sync) = await SyncedNamAsync(GiftRedeemLeaverAction.Pause);
+        using var _ = env;
+        await env.Players.SetPausedAsync("182042648", true);
+        await env.Db.ExecuteAsync("UPDATE gift_code_players SET alliance_tag = 'OLD', nickname = 'Old name' WHERE governor_id = '134423818'");
+
+        env.MightPulse.Alliance.Returns(Nam(without: "182042648"));
+        var s = await env.Get<ISiteSettingsService>().GetAsync();
+        Assert.Equal(0, (await sync.SyncNowAsync(s, CallPriority.Background, CancellationToken.None)).Left);
+
+        Assert.Equal(GiftRedeemService.PlayerPausedOwner, (await env.Players.GetAsync("182042648"))!.PausedReason);
+        var moved = (await env.Players.GetAsync("134423818"))!;
+        Assert.Equal("NAM", moved.AllianceTag);
+        Assert.NotEqual("Old name", moved.Nickname);
+    }
+
+    [Fact]
+    public async Task Sync_can_remove_leavers_or_keep_them()
+    {
+        var (env, sync) = await SyncedNamAsync(GiftRedeemLeaverAction.Remove);
+        using var _ = env;
+        var code = await env.PublishAsync("VIP777");
+        await env.Queue.EnqueuePlayerAsync("182042648");
+        env.MightPulse.Alliance.Returns(Nam(without: "182042648"));
+
+        var s = await env.Get<ISiteSettingsService>().GetAsync();
+        Assert.Equal(1, (await sync.SyncNowAsync(s, CallPriority.Background, CancellationToken.None)).Left);
+        Assert.Null(await env.Players.GetAsync("182042648"));
+        Assert.Null(await env.StatusAsync(code, "182042648"));
+
+        env.MightPulse.Alliance.Returns(Nam(without: "134423818"));
+        await env.Configure(x => x with { GiftRedeemSyncLeavers = GiftRedeemLeaverAction.Keep });
+        s = await env.Get<ISiteSettingsService>().GetAsync();
+        var kept = await sync.SyncNowAsync(s, CallPriority.Background, CancellationToken.None);
+        Assert.Equal(1, kept.Added); // 182042648 is back on the roster, as a new sync registration
+        Assert.Equal(0, kept.Left);
+        Assert.False((await env.Players.GetAsync("134423818"))!.Paused);
+    }
+
+    [Fact]
+    public async Task Sync_ignores_an_empty_roster()
+    {
+        var (env, sync) = await SyncedNamAsync(GiftRedeemLeaverAction.Remove);
+        using var _ = env;
+        env.MightPulse.Alliance.Returns(Nam() with { Members = [] });
+
+        var s = await env.Get<ISiteSettingsService>().GetAsync();
+        Assert.Equal(new SyncTotals(0, 0), await sync.SyncNowAsync(s, CallPriority.Background, CancellationToken.None));
+        Assert.NotNull(await env.Players.GetAsync("182042648"));
+    }
 }

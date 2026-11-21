@@ -47,7 +47,8 @@ public sealed record RegisterOutcome(RegisterResult Result, string? GovernorId, 
 public sealed record OwnerRegistration(int Added, int Known, int Skipped);
 
 /// <summary>Result of registering an alliance roster (the owner's bulk register, or the scheduled sync).</summary>
-public sealed record RosterRegistration(MightPulseStatus Status, int Added, int Known, int SkippedRemoved);
+/// <param name="Left">Registered IDs tagged with the alliance that are no longer on its roster and were paused or removed.</param>
+public sealed record RosterRegistration(MightPulseStatus Status, int Added, int Known, int SkippedRemoved, int Left = 0);
 
 /// <summary>
 /// The governor IDs that get codes redeemed. Players register themselves (validated through MightPulse, fail-open when
@@ -188,7 +189,9 @@ public sealed class GiftCodePlayers(
     /// </summary>
     public async Task<OwnerRegistration> RegisterByOwnerAsync(IEnumerable<string> inputs, CancellationToken ct = default)
     {
-        int added = 0, known = 0, skipped = 0;
+        int added = 0,
+            known = 0,
+            skipped = 0;
         var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var input in inputs.Take(MaxOwnerIds))
         {
@@ -216,7 +219,13 @@ public sealed class GiftCodePlayers(
             MightPulseResult<PlayerDto>? found;
             try
             {
-                found = await mightPulse.GetPlayerAsync(governorId, PlayerIncludes.Base, PlayerIdType.GovernorId, CallPriority.Interactive, ct);
+                found = await mightPulse.GetPlayerAsync(
+                    governorId,
+                    PlayerIncludes.Base,
+                    PlayerIdType.GovernorId,
+                    CallPriority.Interactive,
+                    ct
+                );
             }
             catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
             {
@@ -282,14 +291,18 @@ public sealed class GiftCodePlayers(
     }
 
     /// <summary>
-    /// Registers every member of an alliance (one MightPulse call). Members already registered are left as they are;
-    /// players on the removal list are skipped.
+    /// Registers every member of an alliance (one MightPulse call). Members already registered get their name, kingdom
+    /// and alliance refreshed, and are resumed if they had been paused for leaving; players on the removal list are
+    /// skipped. With <paramref name="leavers"/> other than Keep, registered IDs that the sync or the owner added, tagged
+    /// with this alliance, that are not on the roster any more are paused or removed. An empty roster changes nothing:
+    /// it is more likely a bad answer than an alliance everyone left.
     /// </summary>
     public async Task<RosterRegistration> RegisterRosterAsync(
         int kid,
         string tag,
         string source,
         CallPriority priority,
+        GiftRedeemLeaverAction leavers = GiftRedeemLeaverAction.Keep,
         CancellationToken ct = default
     )
     {
@@ -311,11 +324,13 @@ public sealed class GiftCodePlayers(
             known = 0,
             skipped = 0;
         var allianceTag = result.Value.Tag ?? result.Value.Info?.Abbr ?? tag;
+        var members = new HashSet<string>(StringComparer.Ordinal);
         foreach (var member in roster)
         {
             if (member.GovernorId is not { } gidValue)
                 continue;
             var governorId = gidValue.ToString(CultureInfo.InvariantCulture);
+            members.Add(governorId);
             if (await removals.IsRemovedAsync(gidValue, member.Uid, ct))
             {
                 skipped++;
@@ -330,10 +345,103 @@ public sealed class GiftCodePlayers(
             else
             {
                 known++;
+                if (await RefreshMemberAsync(governorId, kid, member.NickName, allianceTag, ct))
+                    await queue.EnqueuePlayerAsync(governorId, ct);
             }
         }
 
-        return new RosterRegistration(MightPulseStatus.Ok, added, known, skipped);
+        var left =
+            leavers == GiftRedeemLeaverAction.Keep || members.Count == 0
+                ? 0
+                : await ApplyLeaversAsync(kid, allianceTag, members, leavers, ct);
+        return new RosterRegistration(MightPulseStatus.Ok, added, known, skipped, left);
+    }
+
+    /// <summary>Stores a known member's current name, kingdom and alliance. True when it resumed an ID paused for leaving.</summary>
+    private async Task<bool> RefreshMemberAsync(string governorId, int kid, string? nickname, string tag, CancellationToken ct)
+    {
+        var wasLeft =
+            await db.ExecuteScalarAsync<long>(
+                "SELECT COUNT(*) FROM gift_code_players WHERE governor_id = @governorId AND paused = TRUE AND paused_reason = @left",
+                new { governorId, left = GiftRedeemService.PlayerPausedLeft },
+                ct
+            ) > 0;
+        // MySQL applies SET assignments left to right: paused and invalid_count read the old paused_reason before it is cleared.
+        await db.ExecuteAsync(
+            """
+            UPDATE gift_code_players SET
+                kid = @kid,
+                nickname = @nickname,
+                alliance_tag = @tag,
+                paused = IF(paused_reason <=> @left, FALSE, paused),
+                invalid_count = IF(paused_reason <=> @left, 0, invalid_count),
+                paused_reason = IF(paused_reason <=> @left, NULL, paused_reason),
+                updated_utc = @now
+            WHERE governor_id = @governorId
+            """,
+            new
+            {
+                governorId,
+                kid,
+                nickname = nickname is { Length: > 64 } ? nickname[..64] : nickname,
+                tag = tag.Length > 16 ? tag[..16] : tag,
+                left = GiftRedeemService.PlayerPausedLeft,
+                now = Now,
+            },
+            ct
+        );
+        return wasLeft;
+    }
+
+    /// <summary>
+    /// Pauses or removes the IDs the sync or the owner added that are tagged with this alliance but are not among
+    /// <paramref name="members"/>. An ID already paused (by the owner, or for invalid answers) keeps its reason.
+    /// </summary>
+    private async Task<int> ApplyLeaversAsync(
+        int kid,
+        string tag,
+        HashSet<string> members,
+        GiftRedeemLeaverAction action,
+        CancellationToken ct
+    )
+    {
+        var tagged = await db.QueryAsync<string>(
+            "SELECT governor_id FROM gift_code_players WHERE kid = @kid AND alliance_tag = @tag AND source IN (@sync, @owner)",
+            new
+            {
+                kid,
+                tag,
+                sync = SourceSync,
+                owner = SourceOwner,
+            },
+            ct: ct
+        );
+        var gone = tagged.Where(g => !members.Contains(g)).ToList();
+        if (gone.Count == 0)
+            return 0;
+
+        if (action == GiftRedeemLeaverAction.Remove)
+        {
+            var removed = 0;
+            foreach (var governorId in gone)
+                if (await RemoveAsync(governorId, ct))
+                    removed++;
+            logger?.LogInformation("Roster sync of {Kid}/{Tag} removed {Count} IDs no longer in the alliance", kid, tag, removed);
+            return removed;
+        }
+
+        var paused = await db.ExecuteAsync(
+            "UPDATE gift_code_players SET paused = TRUE, paused_reason = @left, updated_utc = @now WHERE governor_id IN @gone AND paused = FALSE",
+            new
+            {
+                gone,
+                left = GiftRedeemService.PlayerPausedLeft,
+                now = Now,
+            },
+            ct
+        );
+        logger?.LogInformation("Roster sync of {Kid}/{Tag} paused {Count} IDs no longer in the alliance", kid, tag, paused);
+        return paused;
     }
 
     /// <summary>True when a new row was written.</summary>

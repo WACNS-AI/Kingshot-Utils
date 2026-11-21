@@ -1531,7 +1531,7 @@
   <data name="Admin.GiftRedeem.Done.roster" xml:space="preserve"><value>سُجّلت القائمة: {0} معرّفات جديدة.</value></data>
   <data name="Admin.GiftRedeem.Done.sync-added" xml:space="preserve"><value>أصبح التحالف ضمن المزامنة المجدولة.</value></data>
   <data name="Admin.GiftRedeem.Done.sync-removed" xml:space="preserve"><value>أُزيل التحالف من المزامنة.</value></data>
-  <data name="Admin.GiftRedeem.Done.synced" xml:space="preserve"><value>تمت المزامنة: {0} معرّفات جديدة.</value></data>
+  <data name="Admin.GiftRedeem.Done.synced" xml:space="preserve"><value>تمت المزامنة: {0} معرّفات جديدة، و{1} غادروا التحالف.</value></data>
   <data name="Admin.GiftRedeem.Error.missing" xml:space="preserve"><value>لم يعد هذا المعرّف أو التحالف موجودًا.</value></data>
   <data name="Admin.GiftRedeem.Error.alliance-invalid" xml:space="preserve"><value>أدخل رقم مملكة ووسم تحالف حتى 10 أحرف.</value></data>
   <data name="Admin.GiftRedeem.Error.roster-failed" xml:space="preserve"><value>تعذّرت قراءة القائمة من MightPulse. تحقّق من الوسم أو حاول لاحقًا.</value></data>
@@ -2184,6 +2184,13 @@
   <data name="GiftCodes.Me.ChangeId" xml:space="preserve"><value>تغيير</value></data>
   <data name="GiftCodes.Me.TurnOn" xml:space="preserve"><value>إعادة تشغيل الاستبدال التلقائي</value></data>
   <data name="GiftCodes.Me.Reregister" xml:space="preserve"><value>الاستبدال التلقائي متوقف لهذا المعرّف. أصبح التسجيل يتطلب تسجيل الدخول، فأعد تشغيله لتستمر في تلقي الرموز.</value></data>
+  <data name="GiftCodes.Me.Paused.left" xml:space="preserve"><value>متوقف: لم يعد في التحالف</value></data>
+  <data name="Admin.GiftRedeem.Set.Leavers" xml:space="preserve"><value>عندما يغادر عضو تحالفًا تتم مزامنته</value></data>
+  <data name="Admin.GiftRedeem.Set.LeaversHelp" xml:space="preserve"><value>يُفحص عند كل مزامنة للقائمة، للمعرّفات التي أضافتها المزامنة أو أضفتها أنت والموسومة بالتحالف الذي تتم مزامنته. لا تُمس المعرّفات التي سجّلها أصحابها بأنفسهم. يُستأنف المعرّف المتوقف تلقائيًا إذا عاد اللاعب.</value></data>
+  <data name="Admin.GiftRedeem.Leavers.Keep" xml:space="preserve"><value>مواصلة الاسترداد له</value></data>
+  <data name="Admin.GiftRedeem.Leavers.Pause" xml:space="preserve"><value>إيقاف معرّفه مؤقتًا</value></data>
+  <data name="Admin.GiftRedeem.Leavers.Remove" xml:space="preserve"><value>حذف معرّفه ونتائجه</value></data>
+  <data name="Admin.GiftRedeem.Error.Leavers" xml:space="preserve"><value>اختر ما يحدث عندما يغادر عضو.</value></data>
   <data name="GiftCodes.Me.Paused.reregister" xml:space="preserve"><value>متوقف: سجّل مجددًا بعد تسجيل الدخول</value></data>
   <data name="GiftCodes.Me.Notice.not-yours" xml:space="preserve"><value>لا يمكنك رؤية رموز الهدايا إلا لحاكمك المرتبط. هذه رموزك.</value></data>
   <data name="Admin.History.Set.QuietAny" xml:space="preserve"><value>الأعضاء الخاملون لكل تحالف (مما قرأه الزاحف)، مع رابط من كل صفحة تحالف</value></data>
