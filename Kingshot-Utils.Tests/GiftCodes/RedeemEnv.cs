@@ -32,6 +32,21 @@ public sealed class FakeRedeemer : IGiftCodeRedeemer
     }
 }
 
+/// <summary>Proxy checks from a script: every proxy works unless its label is in <see cref="Dead"/>. Never touches the network.</summary>
+public sealed class FakeProxyChecker(TimeProvider time) : IRedeemProxyChecker
+{
+    public HashSet<string> Dead { get; } = [];
+    public List<string> Checked { get; } = [];
+
+    public Task<GiftProxyCheck> CheckAsync(RedeemProxy proxy, string url, TimeSpan timeout, CancellationToken ct)
+    {
+        lock (Checked)
+            Checked.Add(proxy.Label);
+        var ok = !Dead.Contains(proxy.Label);
+        return Task.FromResult(new GiftProxyCheck(proxy.Id, ok, ok ? "HTTP 200" : "Connection refused", ok ? 120 : null, time.GetUtcNow().UtcDateTime));
+    }
+}
+
 /// <summary>No waiting between calls in tests.</summary>
 public sealed class NoWaitPacer : IRedeemPacer
 {
@@ -47,10 +62,12 @@ public sealed class RedeemEnv : IDisposable
     public FakeMightPulseClient MightPulse { get; } = new();
     public FakeTimeProvider Clock { get; } = new(T0);
     public RoutingHttpHandler Web { get; } = new();
+    public FakeProxyChecker ProxyCheck { get; }
     public SiteFactory Site { get; }
 
     public RedeemEnv()
     {
+        ProxyCheck = new FakeProxyChecker(Clock);
         Site = TestSignInStartupFilter
             .UseTestSignIn(new SiteFactory())
             .WithConfig("Jobs:Enabled", "false")
@@ -59,6 +76,7 @@ public sealed class RedeemEnv : IDisposable
                 s.AddSingleton<TimeProvider>(Clock);
                 s.AddSingleton<IGiftCodeRedeemer>(Game);
                 s.AddSingleton<IRedeemPacer, NoWaitPacer>();
+                s.AddSingleton<IRedeemProxyChecker>(ProxyCheck);
                 s.AddSingleton<IMightPulseClient>(MightPulse);
                 s.AddHttpClient(Kingshot_Utils.Security.RecaptchaValidator.ClientName).ConfigurePrimaryHttpMessageHandler(() => Web);
             });

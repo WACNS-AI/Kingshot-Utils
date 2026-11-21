@@ -1490,14 +1490,7 @@
   <data name="Admin.GiftRedeem.SecretSet" xml:space="preserve"><value>A secret key is stored. Leave empty to keep it.</value></data>
   <data name="Admin.GiftRedeem.SecretNone" xml:space="preserve"><value>No secret key is stored.</value></data>
   <data name="Admin.GiftRedeem.Proxies" xml:space="preserve"><value>Proxies</value></data>
-  <data name="Admin.GiftRedeem.ProxiesHelp" xml:space="preserve"><value>Redemption calls take turns over these proxies, and over the server's own connection when that is on. Each connection gets the requests-per-minute limit on its own, and a "too frequent" answer only rests the connection that got it. One per line: socks5://user:pass@host:port, socks4://host:port, http://host:port, https://host:port, or host:port:user:pass (HTTP). Lines starting with # are ignored.</value></data>
-  <data name="Admin.GiftRedeem.ProxiesStored" xml:space="preserve"><value>{0} proxies stored. The list is encrypted and never shown again; paste a new list to replace it.</value></data>
-  <data name="Admin.GiftRedeem.ProxiesNone" xml:space="preserve"><value>No proxy stored: every call goes out over the server's own connection.</value></data>
-  <data name="Admin.GiftRedeem.Set.Proxies" xml:space="preserve"><value>New proxy list (leave blank to keep the stored one)</value></data>
   <data name="Admin.GiftRedeem.Set.UseDirect" xml:space="preserve"><value>Also use the server's own connection (always used when no proxy is stored)</value></data>
-  <data name="Admin.GiftRedeem.Set.ClearProxies" xml:space="preserve"><value>Remove every stored proxy</value></data>
-  <data name="Admin.GiftRedeem.Error.Proxies" xml:space="preserve"><value>A proxy line could not be read. Use scheme://user:pass@host:port with http, https, socks4, socks4a or socks5, or host:port:user:pass.</value></data>
-  <data name="Admin.GiftRedeem.Error.ProxiesTooMany" xml:space="preserve"><value>At most 50 proxies.</value></data>
   <data name="Admin.GiftRedeem.PauseReason.exits" xml:space="preserve"><value>Every connection is resting after slow-down answers or proxy failures.</value></data>
   <data name="Admin.GiftRedeem.Exits" xml:space="preserve"><value>Connections</value></data>
   <data name="Admin.GiftRedeem.ExitsHelp" xml:space="preserve"><value>Since the site last started. A connection rests for the retry delay after a slow-down answer or a proxy failure, and its rows move to the next connection without using up a retry. Resume lets every connection be tried again.</value></data>
@@ -1508,6 +1501,42 @@
   <data name="Admin.GiftRedeem.ExitCalls" xml:space="preserve"><value>Calls</value></data>
   <data name="Admin.GiftRedeem.ExitProblems" xml:space="preserve"><value>Slow-downs and failures</value></data>
   <data name="Admin.GiftRedeem.ExitLast" xml:space="preserve"><value>Last answer</value></data>
+  <data name="Admin.GiftRedeem.ProxiesHelp" xml:space="preserve"><value>Redemption calls take turns over these proxies, and over the server's own connection when that is on. Each connection gets the requests-per-minute limit on its own, and a "too frequent" answer only rests the connection that got it. A proxy is added only after a check through it reaches the check address.</value></data>
+  <data name="Admin.GiftRedeem.ProxiesStored" xml:space="preserve"><value>{0} of at most {1} proxies. Logins are stored encrypted and never shown.</value></data>
+  <data name="Admin.GiftRedeem.ProxiesNone" xml:space="preserve"><value>No proxy yet: every call goes out over the server's own connection.</value></data>
+  <data name="Admin.GiftRedeem.ProxySettings" xml:space="preserve"><value>Proxy settings</value></data>
+  <data name="Admin.GiftRedeem.Set.CheckUrl" xml:space="preserve"><value>Address a proxy check asks through each proxy</value></data>
+  <data name="Admin.GiftRedeem.Set.CheckSeconds" xml:space="preserve"><value>Seconds a proxy check waits</value></data>
+  <data name="Admin.GiftRedeem.Error.CheckUrl" xml:space="preserve"><value>The proxy check address must be an http or https address.</value></data>
+  <data name="Admin.GiftRedeem.Error.CheckSeconds" xml:space="preserve"><value>A proxy check waits 3 to 60 seconds.</value></data>
+  <data name="Admin.GiftRedeem.Error.proxies-missing" xml:space="preserve"><value>Paste at least one proxy.</value></data>
+  <data name="Admin.GiftRedeem.Proxy" xml:space="preserve"><value>Proxy</value></data>
+  <data name="Admin.GiftRedeem.ProxyLogin" xml:space="preserve"><value>Login</value></data>
+  <data name="Admin.GiftRedeem.ProxyLoginYes" xml:space="preserve"><value>Yes</value></data>
+  <data name="Admin.GiftRedeem.ProxyLoginNo" xml:space="preserve"><value>No</value></data>
+  <data name="Admin.GiftRedeem.ProxyStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="Admin.GiftRedeem.ProxyChecked" xml:space="preserve"><value>Checked</value></data>
+  <data name="Admin.GiftRedeem.ProxyUnchecked" xml:space="preserve"><value>Not checked</value></data>
+  <data name="Admin.GiftRedeem.ProxyWorking" xml:space="preserve"><value>Working</value></data>
+  <data name="Admin.GiftRedeem.ProxyNotWorking" xml:space="preserve"><value>Not working</value></data>
+  <data name="Admin.GiftRedeem.CheckAll" xml:space="preserve"><value>Check all proxies</value></data>
+  <data name="Admin.GiftRedeem.RemoveNotWorking" xml:space="preserve"><value>Remove proxies that don't work</value></data>
+  <data name="Admin.GiftRedeem.RemoveAllProxies" xml:space="preserve"><value>Remove all proxies</value></data>
+  <data name="Admin.GiftRedeem.AddProxies" xml:space="preserve"><value>Add proxies</value></data>
+  <data name="Admin.GiftRedeem.ProxyList" xml:space="preserve"><value>Proxies, one per line (or separated by spaces or commas)</value></data>
+  <data name="Admin.GiftRedeem.ProxyFormats" xml:space="preserve"><value>Any of: scheme://user:pass@host:port · scheme://host:port · scheme://host:port:user:pass · user:pass@host:port · host:port@user:pass · host:port:user:pass · user:pass:host:port · host:port. Schemes: http, https, socks4, socks4a, socks5. Lines starting with # are ignored.</value></data>
+  <data name="Admin.GiftRedeem.ProxyType" xml:space="preserve"><value>Type for proxies written without a scheme</value></data>
+  <data name="Admin.GiftRedeem.CheckAndAdd" xml:space="preserve"><value>Check and add</value></data>
+  <data name="Admin.GiftRedeem.ImportSummary" xml:space="preserve"><value>Added {0} working proxies. {1} did not work and were not added; {2} were already in the list; {3} could not be read or did not fit.</value></data>
+  <data name="Admin.GiftRedeem.Import.added" xml:space="preserve"><value>added</value></data>
+  <data name="Admin.GiftRedeem.Import.failed" xml:space="preserve"><value>not working, not added</value></data>
+  <data name="Admin.GiftRedeem.Import.known" xml:space="preserve"><value>already in the list</value></data>
+  <data name="Admin.GiftRedeem.Import.unreadable" xml:space="preserve"><value>not a proxy this form can read</value></data>
+  <data name="Admin.GiftRedeem.Import.too-many" xml:space="preserve"><value>works, but the list is full</value></data>
+  <data name="Admin.GiftRedeem.Done.proxies-checked" xml:space="preserve"><value>Checked every proxy: {0} working, {1} not working.</value></data>
+  <data name="Admin.GiftRedeem.Done.proxies-pruned" xml:space="preserve"><value>Checked every proxy again: removed {0} that did not work, kept {1}.</value></data>
+  <data name="Admin.GiftRedeem.Done.proxy-removed" xml:space="preserve"><value>Proxy removed.</value></data>
+  <data name="Admin.GiftRedeem.Done.proxies-cleared" xml:space="preserve"><value>Removed all {0} proxies.</value></data>
   <data name="Admin.GiftRedeem.Advanced" xml:space="preserve"><value>Game service</value></data>
   <data name="Admin.GiftRedeem.AdvancedHelp" xml:space="preserve"><value>Change these only if the official gift-code page changes how it talks to the game.</value></data>
   <data name="Admin.GiftRedeem.Set.Enabled" xml:space="preserve"><value>Redeem published codes automatically</value></data>

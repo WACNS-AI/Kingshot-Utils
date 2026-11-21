@@ -335,6 +335,15 @@ public sealed record SiteSettings
     /// <summary>Also redeem over the server's own connection besides the proxies. With no proxy it is always used.</summary>
     public bool GiftRedeemUseDirect { get; init; } = true;
 
+    /// <summary>The address a proxy check asks through each proxy; any HTTP answer means the proxy works.</summary>
+    public string GiftRedeemProxyCheckUrl { get; init; } = "https://kingshot-giftcode.centurygame.com/";
+
+    /// <summary>Seconds a proxy check waits for an answer.</summary>
+    public int GiftRedeemProxyCheckSeconds { get; init; } = 15;
+
+    /// <summary>The last check of each stored proxy (by id; no credentials).</summary>
+    public IReadOnlyList<GiftCodes.Redeem.GiftProxyCheck> GiftRedeemProxyChecks { get; init; } = [];
+
     // ---------------------------------------------------------------- reCAPTCHA (public registration form) --
 
     /// <summary>Ask for reCAPTCHA on the public ID registration form. Off until the owner adds keys.</summary>

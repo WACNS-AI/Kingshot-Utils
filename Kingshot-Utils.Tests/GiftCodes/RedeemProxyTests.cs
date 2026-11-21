@@ -19,6 +19,11 @@ public class RedeemProxyTests
     [InlineData("https://u:Zq9w@proxy.example.com:8443/", "https://proxy.example.com:8443", "u", "Zq9w")]
     [InlineData("203.0.113.9:8000", "http://203.0.113.9:8000", null, null)]
     [InlineData("203.0.113.9:8000:alice:secret", "http://203.0.113.9:8000", "alice", "secret")]
+    [InlineData("alice:secret:203.0.113.9:8000", "http://203.0.113.9:8000", "alice", "secret")]
+    [InlineData("alice:secret@203.0.113.9:8000", "http://203.0.113.9:8000", "alice", "secret")]
+    [InlineData("203.0.113.9:8000@alice:secret", "http://203.0.113.9:8000", "alice", "secret")]
+    [InlineData("socks5://203.0.113.9:8000:alice:secret", "socks5://203.0.113.9:8000", "alice", "secret")]
+    [InlineData("socks5h://alice:secret@Proxy.Example.com:1080", "socks5://proxy.example.com:1080", "alice", "secret")]
     public void Accepted_forms(string line, string label, string? user, string? password)
     {
         Assert.True(RedeemProxy.TryParse(line, out var p));
@@ -39,6 +44,39 @@ public class RedeemProxyTests
     public void Rejected_forms(string line) => Assert.False(RedeemProxy.TryParse(line, out _));
 
     [Fact]
+    public void A_proxy_without_a_scheme_takes_the_chosen_type_and_every_form_stores_the_same()
+    {
+        var (proxies, bad) = RedeemProxy.ParseList(
+            "95.164.150.182:50101:alice:M9m\nalice:M9m@95.164.150.182:50101, socks5://alice:M9m@95.164.150.182:50101;10.0.0.1:1080",
+            "socks5"
+        );
+
+        Assert.Empty(bad);
+        Assert.Equal(["socks5://alice:M9m@95.164.150.182:50101", "socks5://10.0.0.1:1080"], proxies.Select(p => p.Canonical));
+        Assert.Equal(12, proxies[0].Id.Length);
+        Assert.NotEqual(proxies[0].Id, proxies[1].Id);
+    }
+
+    [Fact]
+    public async Task The_checker_reaches_the_check_address_through_the_proxy_and_reports_dead_ones()
+    {
+        await using var socks = new FakeSocks5Proxy("alice", "s3cret");
+        var checker = new RedeemProxyChecker(TimeProvider.System);
+        Assert.True(RedeemProxy.TryParse($"socks5://alice:s3cret@127.0.0.1:{socks.Port}", out var good));
+        Assert.True(RedeemProxy.TryParse($"socks5://127.0.0.1:{ClosedPort()}", out var dead));
+
+        var ok = await checker.CheckAsync(good, "http://kingshot-giftcode.test/", TimeSpan.FromSeconds(10), CancellationToken.None);
+        var bad = await checker.CheckAsync(dead, "http://kingshot-giftcode.test/", TimeSpan.FromSeconds(10), CancellationToken.None);
+
+        Assert.True(ok.Ok, ok.Message);
+        Assert.Equal("HTTP 200", ok.Message);
+        Assert.NotNull(ok.LatencyMs);
+        Assert.StartsWith("GET / ", socks.Request, StringComparison.Ordinal);
+        Assert.False(bad.Ok);
+        Assert.Equal(good.Id, ok.Id);
+    }
+
+    [Fact]
     public void List_skips_comments_blank_lines_and_duplicates_and_reports_bad_lines()
     {
         var (proxies, bad) = RedeemProxy.ParseList(
@@ -46,7 +84,7 @@ public class RedeemProxyTests
         );
 
         Assert.Equal(["socks5://203.0.113.7:1080", "http://203.0.113.9:8000"], proxies.Select(p => p.Label));
-        Assert.Equal([5], bad);
+        Assert.Equal(["not", "a", "proxy"], bad);
     }
 
     [Fact]

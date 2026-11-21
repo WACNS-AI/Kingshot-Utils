@@ -127,6 +127,116 @@
     @* ------------------------------------------------------------ rosters *@
     </section>
 
+    @* ------------------------------------------------------------ proxies *@
+    <section class="admin-card" aria-labelledby="proxies" data-redeem-proxies>
+    <div class="admin-card-head">
+        <h2 class="admin-card-title" id="proxies">@L["Admin.GiftRedeem.Proxies"]</h2>
+    </div>
+    <p class="meta admin-card-lede">@L["Admin.GiftRedeem.ProxiesHelp"]</p>
+
+    @if (Model.ProxyImport is { } imp)
+    {
+        <div class="notice notice--info" role="status" data-proxy-import="@imp.Added">
+            <span class="notice-swatch" aria-hidden="true"></span>
+            <div class="notice-text">
+                <p>@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.ImportSummary"].Value, Num(imp.Added), Num(imp.NotWorking), Num(imp.Known), Num(imp.Unreadable + imp.TooMany))</p>
+                <ul>
+                    @foreach (var line in imp.Lines)
+                    {
+                        <li data-import-line="@line.Outcome"><code dir="ltr">@line.Label</code> · @L[$"Admin.GiftRedeem.Import.{line.Outcome}"]@if (line.Message is { } m) { <span dir="ltr"> · @m</span> }</li>
+                    }
+                </ul>
+            </div>
+        </div>
+    }
+
+    @if (Model.Proxies is not { Count: > 0 } proxyEntries)
+    {
+        <p class="meta" data-proxies-stored="0">@L["Admin.GiftRedeem.ProxiesNone"]</p>
+    }
+    else
+    {
+        <p class="meta" data-proxies-stored="@proxyEntries.Count">@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.ProxiesStored"].Value, Num(proxyEntries.Count), Num(RedeemProxyList.MaxProxies))</p>
+        <div class="table-responsive panel panel--flush">
+            <table class="data-table log-table">
+                <thead>
+                <tr>
+                    <th scope="col">@L["Admin.GiftRedeem.Proxy"]</th>
+                    <th scope="col">@L["Admin.GiftRedeem.ProxyLogin"]</th>
+                    <th scope="col">@L["Admin.GiftRedeem.ProxyStatus"]</th>
+                    <th scope="col">@L["Admin.GiftRedeem.ProxyChecked"]</th>
+                    <th scope="col"><span class="visually-hidden">@L["Admin.GiftCodes.Remove"]</span></th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var p in proxyEntries)
+                {
+                    <tr data-proxy="@p.Proxy.Label" data-proxy-ok="@(p.Check is null ? "unknown" : p.Check.Ok ? "yes" : "no")">
+                        <td dir="ltr"><code>@p.Proxy.Label</code></td>
+                        <td>@L[p.Proxy.User is null ? "Admin.GiftRedeem.ProxyLoginNo" : "Admin.GiftRedeem.ProxyLoginYes"]</td>
+                        <td>
+                            @if (p.Check is null)
+                            {
+                                <span class="meta">@L["Admin.GiftRedeem.ProxyUnchecked"]</span>
+                            }
+                            else if (p.Check.Ok)
+                            {
+                                <span class="admin-state admin-state--ok">@L["Admin.GiftRedeem.ProxyWorking"]</span>
+                                @if (p.Check.LatencyMs is { } ms) { <span class="meta" dir="ltr"> · @Num(ms) ms</span> }
+                            }
+                            else
+                            {
+                                <span class="admin-state admin-state--bad">@L["Admin.GiftRedeem.ProxyNotWorking"]</span>
+                                <span class="meta" dir="ltr"> · @p.Check.Message</span>
+                            }
+                        </td>
+                        <td>@if (p.Check is { } c) { <time datetime="@Iso(c.CheckedUtc)" data-local="both">@Plain(c.CheckedUtc)</time> } else { <span>—</span> }</td>
+                        <td>
+                            <form method="post" action="/admin/gift-redeem/proxies/@p.Proxy.Id/remove">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-link btn-sm">@L["Admin.GiftCodes.Remove"]</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        <div class="crawler-actions">
+            <form method="post" action="/admin/gift-redeem/proxies/check">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-primary" data-proxies-check>@L["Admin.GiftRedeem.CheckAll"]</button>
+            </form>
+            <form method="post" action="/admin/gift-redeem/proxies/prune">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-primary" data-proxies-prune>@L["Admin.GiftRedeem.RemoveNotWorking"]</button>
+            </form>
+            <form method="post" action="/admin/gift-redeem/proxies/clear">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-link" data-proxies-clear>@L["Admin.GiftRedeem.RemoveAllProxies"]</button>
+            </form>
+        </div>
+    }
+
+    <h3 class="admin-group-title">@L["Admin.GiftRedeem.AddProxies"]</h3>
+    <form method="post" action="/admin/gift-redeem/proxies/import" class="admin-form" data-proxies-import>
+        @Html.AntiForgeryToken()
+        <label class="form-label" for="px-list">@L["Admin.GiftRedeem.ProxyList"]</label>
+        <textarea class="form-control" id="px-list" name="proxies" dir="ltr" rows="5" spellcheck="false" autocomplete="off" required placeholder="socks5://user:pass@203.0.113.7:1080&#10;203.0.113.8:3128:user:pass&#10;user:pass@203.0.113.9:8000&#10;203.0.113.10:1080"></textarea>
+        <p class="meta">@L["Admin.GiftRedeem.ProxyFormats"]</p>
+        <label class="form-label" for="px-type">@L["Admin.GiftRedeem.ProxyType"]</label>
+        <select class="form-select" id="px-type" name="type">
+            @foreach (var scheme in RedeemProxy.Schemes)
+            {
+                <option value="@scheme" selected="@(scheme == "http")">@scheme.ToUpperInvariant()</option>
+            }
+        </select>
+        <div class="crawler-actions">
+            <button type="submit" class="btn btn-primary">@L["Admin.GiftRedeem.CheckAndAdd"]</button>
+        </div>
+    </form>
+    </section>
+
     @if (Model.Exits is { Count: > 0 } exitList)
     {
         <section class="admin-card" aria-labelledby="redeem-exits">
@@ -391,24 +501,23 @@
 
             </div>
         </details>
-        <details class="admin-fold" open="@(Bad("Proxies") || Bad("ProxiesTooMany"))" data-redeem-proxies>
-            <partial name="_AdminFold" model='(L["Admin.GiftRedeem.Proxies"].Value, (string?)null)' />
+        <details class="admin-fold" open="@(Bad("CheckUrl") || Bad("CheckSeconds"))" data-redeem-proxy-settings>
+            <partial name="_AdminFold" model='(L["Admin.GiftRedeem.ProxySettings"].Value, (string?)null)' />
             <div class="admin-fold-body">
-        <p class="meta">@L["Admin.GiftRedeem.ProxiesHelp"]</p>
-        <p class="meta" data-proxies-stored="@Model.StoredProxies">@(Model.StoredProxies > 0 ? string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.ProxiesStored"].Value, Num(Model.StoredProxies)) : L["Admin.GiftRedeem.ProxiesNone"].Value)</p>
-        <label class="form-label" for="gr-proxies">@L["Admin.GiftRedeem.Set.Proxies"]</label>
-        <textarea class="form-control@(Bad("Proxies") || Bad("ProxiesTooMany") ? " is-invalid" : "")" id="gr-proxies" name="proxies" dir="ltr" rows="4" spellcheck="false" autocomplete="off" placeholder="socks5://user:pass@203.0.113.7:1080&#10;http://203.0.113.8:3128&#10;203.0.113.9:8000:user:pass"></textarea>
         <div class="form-check">
             <input class="form-check-input" id="gr-direct" name="useDirect" type="checkbox" value="true" checked="@f.UseDirect" />
             <label class="form-check-label" for="gr-direct">@L["Admin.GiftRedeem.Set.UseDirect"]</label>
         </div>
-        @if (Model.StoredProxies > 0)
-        {
-            <div class="form-check">
-                <input class="form-check-input" id="gr-clear-proxies" name="clearProxies" type="checkbox" value="true" />
-                <label class="form-check-label" for="gr-clear-proxies">@L["Admin.GiftRedeem.Set.ClearProxies"]</label>
+        <div class="giftcode-admin-grid">
+            <div>
+                <label class="form-label" for="gr-check-url">@L["Admin.GiftRedeem.Set.CheckUrl"]</label>
+                <input class="form-control@(Bad("CheckUrl") ? " is-invalid" : "")" id="gr-check-url" name="proxyCheckUrl" type="url" dir="ltr" required value="@f.ProxyCheckUrl" />
             </div>
-        }
+            <div>
+                <label class="form-label" for="gr-check-seconds">@L["Admin.GiftRedeem.Set.CheckSeconds"]</label>
+                <input class="form-control@(Bad("CheckSeconds") ? " is-invalid" : "")" id="gr-check-seconds" name="proxyCheckSeconds" type="number" min="3" max="60" required value="@f.ProxyCheckSeconds" />
+            </div>
+        </div>
             </div>
         </details>
         <details class="admin-fold" open="@(Model.Errors.Count > 0)">
