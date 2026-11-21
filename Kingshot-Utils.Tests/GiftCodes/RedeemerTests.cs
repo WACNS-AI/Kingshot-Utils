@@ -50,7 +50,7 @@ public class RedeemerTests
             .ConfigureTestServices(s => s.AddHttpClient(CenturyGamesRedeemer.ClientName).ConfigurePrimaryHttpMessageHandler(() => web));
         var redeemer = f.Services.GetRequiredService<IGiftCodeRedeemer>();
 
-        var answer = await redeemer.RedeemAsync("123456789", 1241, "VIP777", CancellationToken.None);
+        var answer = await redeemer.RedeemAsync("123456789", 1241, "VIP777", RedeemExit.Direct, CancellationToken.None);
 
         Assert.Equal(RedeemOutcome.Success, answer.Outcome);
         var request = Assert.Single(web.Requests);
@@ -68,7 +68,7 @@ public class RedeemerTests
         using var f = new SiteFactory().WithConfig("Jobs:Enabled", "false"); // the offline handler throws
         var answer = await f
             .Services.GetRequiredService<IGiftCodeRedeemer>()
-            .RedeemAsync("123456789", 1241, "VIP777", CancellationToken.None);
+            .RedeemAsync("123456789", 1241, "VIP777", RedeemExit.Direct, CancellationToken.None);
         Assert.Equal(RedeemOutcome.Failed, answer.Outcome);
     }
 }

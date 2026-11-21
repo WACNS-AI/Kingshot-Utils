@@ -12,7 +12,7 @@
     string Plain(DateTime d) => d.ToString("yyyy-MM-dd HH:mm", inv) + " UTC";
     bool Bad(string code) => Model.Errors.Contains(code);
     string Num(long v) => v.ToString("N0", CultureInfo.CurrentCulture);
-    var minutes = (long)Math.Ceiling(Model.PendingWork / (double)Math.Clamp(s.GiftRedeemPerMinute, 1, 60));
+    var minutes = (long)Math.Ceiling(Model.PendingWork / (double)Model.CallsPerMinute);
 }
 
 <div class="admin">
@@ -126,6 +126,50 @@
 
     @* ------------------------------------------------------------ rosters *@
     </section>
+
+    @if (Model.Exits is { Count: > 0 } exitList)
+    {
+        <section class="admin-card" aria-labelledby="redeem-exits">
+        <div class="admin-card-head">
+            <h2 class="admin-card-title" id="redeem-exits">@L["Admin.GiftRedeem.Exits"]</h2>
+        </div>
+        <p class="meta admin-card-lede">@L["Admin.GiftRedeem.ExitsHelp"]</p>
+        <div class="table-responsive panel panel--flush">
+            <table class="data-table log-table">
+                <thead>
+                <tr>
+                    <th scope="col">@L["Admin.GiftRedeem.Exit"]</th>
+                    <th scope="col">@L["Admin.GiftRedeem.State"]</th>
+                    <th scope="col">@L["Admin.GiftRedeem.ExitCalls"]</th>
+                    <th scope="col">@L["Admin.GiftRedeem.ExitProblems"]</th>
+                    <th scope="col">@L["Admin.GiftRedeem.ExitLast"]</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var e in exitList)
+                {
+                    <tr data-exit="@e.Label">
+                        <td dir="ltr">@if (e.IsProxy) { <code>@e.Label</code> } else { @L["Admin.GiftRedeem.ExitDirect"] }</td>
+                        <td>
+                            @if (e.CoolingUntilUtc is { } rest)
+                            {
+                                <span class="admin-state admin-state--bad" data-exit-resting>@L["Admin.GiftRedeem.ExitResting"] <time datetime="@Iso(rest)" data-local="both">@Plain(rest)</time></span>
+                            }
+                            else
+                            {
+                                <span class="admin-state admin-state--ok">@L["Admin.GiftRedeem.ExitReady"]</span>
+                            }
+                        </td>
+                        <td class="num">@Num(e.Calls)</td>
+                        <td class="num">@Num(e.Problems)</td>
+                        <td dir="ltr">@(e.LastMessage ?? "—")</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        </section>
+    }
 
     <section class="admin-card" aria-labelledby="redeem-add-players">
     <div class="admin-card-head">
@@ -345,6 +389,26 @@
             </div>
         </div>
 
+            </div>
+        </details>
+        <details class="admin-fold" open="@(Bad("Proxies") || Bad("ProxiesTooMany"))" data-redeem-proxies>
+            <partial name="_AdminFold" model='(L["Admin.GiftRedeem.Proxies"].Value, (string?)null)' />
+            <div class="admin-fold-body">
+        <p class="meta">@L["Admin.GiftRedeem.ProxiesHelp"]</p>
+        <p class="meta" data-proxies-stored="@Model.StoredProxies">@(Model.StoredProxies > 0 ? string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.ProxiesStored"].Value, Num(Model.StoredProxies)) : L["Admin.GiftRedeem.ProxiesNone"].Value)</p>
+        <label class="form-label" for="gr-proxies">@L["Admin.GiftRedeem.Set.Proxies"]</label>
+        <textarea class="form-control@(Bad("Proxies") || Bad("ProxiesTooMany") ? " is-invalid" : "")" id="gr-proxies" name="proxies" dir="ltr" rows="4" spellcheck="false" autocomplete="off" placeholder="socks5://user:pass@203.0.113.7:1080&#10;http://203.0.113.8:3128&#10;203.0.113.9:8000:user:pass"></textarea>
+        <div class="form-check">
+            <input class="form-check-input" id="gr-direct" name="useDirect" type="checkbox" value="true" checked="@f.UseDirect" />
+            <label class="form-check-label" for="gr-direct">@L["Admin.GiftRedeem.Set.UseDirect"]</label>
+        </div>
+        @if (Model.StoredProxies > 0)
+        {
+            <div class="form-check">
+                <input class="form-check-input" id="gr-clear-proxies" name="clearProxies" type="checkbox" value="true" />
+                <label class="form-check-label" for="gr-clear-proxies">@L["Admin.GiftRedeem.Set.ClearProxies"]</label>
+            </div>
+        }
             </div>
         </details>
         <details class="admin-fold" open="@(Model.Errors.Count > 0)">

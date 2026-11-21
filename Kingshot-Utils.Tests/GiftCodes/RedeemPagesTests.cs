@@ -529,4 +529,66 @@ public class RedeemPagesTests
         );
         Assert.DoesNotContain("top-secret", await (await owner.GetAsync("/admin/gift-redeem")).Content.ReadAsStringAsync());
     }
+
+    [Fact]
+    public async Task Proxies_are_stored_encrypted_never_shown_and_can_be_cleared()
+    {
+        using var env = new RedeemEnv();
+        var owner = await AdminSession.SignedInAsync(env.Site);
+        var d = new SiteSettings();
+        Dictionary<string, string> Form(string proxies, bool direct, bool clear = false)
+        {
+            var f = new Dictionary<string, string>
+            {
+                ["enabled"] = "true",
+                ["perMinute"] = "30",
+                ["maxRetries"] = "3",
+                ["retryDelayMinutes"] = "10",
+                ["pauseAfterInvalid"] = "3",
+                ["whoMayRegister"] = "Anyone",
+                ["allianceTags"] = "",
+                ["syncHours"] = "24",
+                ["endpoint"] = d.GiftRedeemEndpoint,
+                ["signingKey"] = d.GiftRedeemSigningKey,
+                ["recaptchaMinScore"] = "0.5",
+                ["proxies"] = proxies,
+            };
+            if (direct)
+                f["useDirect"] = "true";
+            if (clear)
+                f["clearProxies"] = "true";
+            return f;
+        }
+
+        var bad = await owner.PostFormAsync("/admin/gift-redeem", "/admin/gift-redeem/settings", Form("socks5://203.0.113.7:1080\nnonsense", true));
+        Assert.Equal(HttpStatusCode.BadRequest, bad.StatusCode);
+        Assert.Contains("data-admin-errors=\"Proxies\"", await bad.Content.ReadAsStringAsync());
+        Assert.Null((await env.Get<ISiteSettingsService>().GetAsync()).GiftRedeemProxiesProtected);
+
+        var ok = await owner.PostFormAsync(
+            "/admin/gift-redeem",
+            "/admin/gift-redeem/settings",
+            Form("socks5://alice:Hunter22@203.0.113.7:1080\n203.0.113.9:8000:bob:Tr0ub4dor", false)
+        );
+        Assert.Equal("/admin/gift-redeem?done=saved", ok.Headers.Location!.OriginalString);
+        var s = await env.Get<ISiteSettingsService>().GetAsync();
+        Assert.False(s.GiftRedeemUseDirect);
+        Assert.DoesNotContain("Hunter22", s.GiftRedeemProxiesProtected!);
+        Assert.Equal(["socks5://203.0.113.7:1080", "http://203.0.113.9:8000"], env.Get<IRedeemExits>().All(s).Select(e => e.Label));
+
+        var page = await (await owner.GetAsync("/admin/gift-redeem")).Content.ReadAsStringAsync();
+        Assert.Contains("data-proxies-stored=\"2\"", page);
+        Assert.Contains("data-exit=\"socks5://203.0.113.7:1080\"", page);
+        Assert.DoesNotContain("Hunter22", page);
+        Assert.DoesNotContain("Tr0ub4dor", page);
+        Assert.DoesNotContain("alice", page);
+
+        // A blank list keeps the stored one; "remove every stored proxy" clears it.
+        await owner.PostFormAsync("/admin/gift-redeem", "/admin/gift-redeem/settings", Form("", true));
+        Assert.NotNull((await env.Get<ISiteSettingsService>().GetAsync()).GiftRedeemProxiesProtected);
+        await owner.PostFormAsync("/admin/gift-redeem", "/admin/gift-redeem/settings", Form("", true, clear: true));
+        s = await env.Get<ISiteSettingsService>().GetAsync();
+        Assert.Null(s.GiftRedeemProxiesProtected);
+        Assert.Equal(["direct"], env.Get<IRedeemExits>().All(s).Select(e => e.Label));
+    }
 }

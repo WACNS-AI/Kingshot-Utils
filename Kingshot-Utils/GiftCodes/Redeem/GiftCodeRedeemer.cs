@@ -32,12 +32,16 @@ public enum RedeemOutcome
     NeedsManual,
 }
 
-public sealed record RedeemAnswer(RedeemOutcome Outcome, string? Message);
+/// <param name="ExitProblem">
+/// The proxy, not the game, failed (could not connect, refused its credentials, timed out). The player is not charged an
+/// attempt; the exit cools down and the row is tried again over another one.
+/// </param>
+public sealed record RedeemAnswer(RedeemOutcome Outcome, string? Message, bool ExitProblem = false);
 
-/// <summary>Redeems one code for one player through the official gift-code page's backend.</summary>
+/// <summary>Redeems one code for one player through the official gift-code page's backend, over the given exit.</summary>
 public interface IGiftCodeRedeemer
 {
-    Task<RedeemAnswer> RedeemAsync(string fid, int kid, string code, CancellationToken ct);
+    Task<RedeemAnswer> RedeemAsync(string fid, int kid, string code, RedeemExit via, CancellationToken ct);
 }
 
 /// <summary>
@@ -51,7 +55,7 @@ public sealed class CenturyGamesRedeemer(IHttpClientFactory http, ISiteSettingsS
     public const string ClientName = "gift-redeem";
     public static readonly TimeSpan Timeout = TimeSpan.FromSeconds(30);
 
-    public async Task<RedeemAnswer> RedeemAsync(string fid, int kid, string code, CancellationToken ct)
+    public async Task<RedeemAnswer> RedeemAsync(string fid, int kid, string code, RedeemExit via, CancellationToken ct)
     {
         var s = await settings.GetAsync(ct).ConfigureAwait(false);
         var fields = SignedFields(fid, kid, code, time.GetUtcNow().ToUnixTimeSeconds(), s.GiftRedeemSigningKey);
@@ -66,17 +70,23 @@ public sealed class CenturyGamesRedeemer(IHttpClientFactory http, ISiteSettingsS
             };
             request.Headers.TryAddWithoutValidation("Accept", "application/json, text/plain, */*");
             request.Headers.TryAddWithoutValidation("User-Agent", "KingshotUtils/1.0 (alliance gift-code helper)");
-            using var response = await http.CreateClient(ClientName).SendAsync(request, cts.Token).ConfigureAwait(false);
+            using var response = via.Client is { } viaProxy
+                ? await viaProxy.SendAsync(request, cts.Token).ConfigureAwait(false)
+                : await http.CreateClient(ClientName).SendAsync(request, cts.Token).ConfigureAwait(false);
+            if (via.IsProxy && response.StatusCode == HttpStatusCode.ProxyAuthenticationRequired)
+                return new RedeemAnswer(RedeemOutcome.Failed, "Proxy refused the credentials (HTTP 407)", ExitProblem: true);
             var body = await response.Content.ReadAsStringAsync(cts.Token).ConfigureAwait(false);
             return Interpret((int)response.StatusCode, body);
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
-            return new RedeemAnswer(RedeemOutcome.Failed, "Timed out");
+            return new RedeemAnswer(RedeemOutcome.Failed, via.IsProxy ? "Timed out through the proxy" : "Timed out", via.IsProxy);
         }
-        catch (HttpRequestException)
+        catch (HttpRequestException ex)
         {
-            return new RedeemAnswer(RedeemOutcome.Failed, "Network error");
+            return via.IsProxy
+                ? new RedeemAnswer(RedeemOutcome.Failed, Cap("Proxy error: " + ex.Message), ExitProblem: true)
+                : new RedeemAnswer(RedeemOutcome.Failed, "Network error");
         }
     }
 

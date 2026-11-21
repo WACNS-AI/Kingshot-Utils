@@ -192,6 +192,99 @@ public class RedeemRunTests
         Assert.Equal(0, await env.Db.ExecuteScalarAsync<int>("SELECT MIN(attempts) - 1 FROM gift_code_redemptions")); // the 429 was not counted
     }
 
+    private static async Task UseProxiesAsync(RedeemEnv env, string proxies, bool direct = true)
+    {
+        var protector = env.Get<Kingshot_Utils.Secrets.ISecretProtector>();
+        await env.Configure(s =>
+            s with
+            {
+                GiftRedeemUseDirect = direct,
+                GiftRedeemProxiesProtected = protector.Protect(Kingshot_Utils.Secrets.SecretPurposes.GiftRedeemProxies, proxies),
+            }
+        );
+    }
+
+    [Fact]
+    public async Task Slow_down_rests_only_that_connection_and_the_row_moves_to_the_next()
+    {
+        using var env = await WithPlayerAsync();
+        await UseProxiesAsync(env, "socks5://203.0.113.7:1080");
+        var code = await env.PublishAsync("VIP777");
+        env.Game.Script.Enqueue(new RedeemAnswer(RedeemOutcome.RateLimited, "TOO FREQUENT"));
+
+        Assert.Equal(1, await env.NewJob().RunBatchAsync(CancellationToken.None));
+        Assert.False((await env.Queue.StateAsync()).IsPaused(env.Clock.GetUtcNow().UtcDateTime));
+        Assert.Equal("queued", await env.StatusAsync(code, Gid));
+
+        Assert.Equal(1, await env.NewJob().RunBatchAsync(CancellationToken.None)); // due again at once, over the proxy
+        Assert.Equal(["direct", "socks5://203.0.113.7:1080"], env.Game.Exits);
+        Assert.Equal("success", await env.StatusAsync(code, Gid));
+        Assert.Equal(1, await env.Db.ExecuteScalarAsync<int>("SELECT attempts FROM gift_code_redemptions")); // the slow-down was not counted
+
+        var exits = env.Get<IRedeemExits>().Status(await env.Get<ISiteSettingsService>().GetAsync());
+        Assert.NotNull(exits.Single(e => !e.IsProxy).CoolingUntilUtc);
+        Assert.Null(exits.Single(e => e.IsProxy).CoolingUntilUtc);
+    }
+
+    [Fact]
+    public async Task Runs_pause_only_when_every_connection_is_resting_and_resume_clears_them()
+    {
+        using var env = await WithPlayerAsync();
+        await UseProxiesAsync(env, "socks5://203.0.113.7:1080");
+        var code = await env.PublishAsync("VIP777");
+        env.Game.Default = new RedeemAnswer(RedeemOutcome.RateLimited, "TOO FREQUENT");
+
+        await env.NewJob().RunBatchAsync(CancellationToken.None);
+        await env.NewJob().RunBatchAsync(CancellationToken.None);
+
+        var state = await env.Queue.StateAsync();
+        Assert.Equal(GiftRedeemService.PauseRateLimit, state.PauseReason);
+        Assert.Equal(RedeemEnv.T0.UtcDateTime.AddMinutes(10), state.PausedUntilUtc);
+        Assert.Equal(0, await env.NewJob().RunBatchAsync(CancellationToken.None));
+
+        env.Game.Default = new RedeemAnswer(RedeemOutcome.Success, "SUCCESS");
+        await env.Queue.ResumeAsync();
+        await env.Db.ExecuteAsync("UPDATE gift_code_redemptions SET next_attempt_utc = @t", new { t = RedeemEnv.T0.UtcDateTime });
+        Assert.Equal(1, await env.NewJob().RunBatchAsync(CancellationToken.None));
+        Assert.Equal("success", await env.StatusAsync(code, Gid));
+    }
+
+    [Fact]
+    public async Task A_failing_proxy_does_not_use_up_the_players_retries()
+    {
+        using var env = await WithPlayerAsync();
+        await UseProxiesAsync(env, "socks5://203.0.113.7:1080", direct: false);
+        var code = await env.PublishAsync("VIP777");
+        env.Game.Script.Enqueue(new RedeemAnswer(RedeemOutcome.Failed, "Proxy error: refused", ExitProblem: true));
+
+        await env.NewJob().RunBatchAsync(CancellationToken.None);
+
+        Assert.Equal("queued", await env.StatusAsync(code, Gid));
+        Assert.Equal(0, await env.Db.ExecuteScalarAsync<int>("SELECT attempts FROM gift_code_redemptions"));
+        var state = await env.Queue.StateAsync();
+        Assert.Equal(GiftRedeemService.PauseExits, state.PauseReason); // its only connection is resting
+        env.Clock.Advance(TimeSpan.FromMinutes(10));
+        Assert.Equal(1, await env.NewJob().RunBatchAsync(CancellationToken.None));
+        Assert.Equal("success", await env.StatusAsync(code, Gid));
+    }
+
+    [Fact]
+    public async Task A_batch_holds_a_minute_of_calls_for_every_connection()
+    {
+        using var env = new RedeemEnv();
+        await env.Configure(s => s with { GiftRedeemPerMinute = 2 });
+        await UseProxiesAsync(env, "socks5://203.0.113.7:1080\nhttp://203.0.113.8:3128");
+        foreach (var gid in new[] { "100000001", "100000002", "100000003", "100000004", "100000005", "100000006", "100000007" })
+        {
+            env.KnowPlayer(gid);
+            await env.Players.RegisterSelfAsync(gid);
+        }
+
+        await env.PublishAsync("VIP777");
+        Assert.Equal(6, await env.NewJob().RunBatchAsync(CancellationToken.None)); // 2 per minute x 3 connections
+        Assert.Equal(2, env.Game.Exits.Count(e => e == "direct"));
+    }
+
     [Fact]
     public async Task Non_json_answer_is_failed_and_retried()
     {

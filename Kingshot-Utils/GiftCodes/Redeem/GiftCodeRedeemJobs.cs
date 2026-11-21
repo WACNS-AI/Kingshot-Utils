@@ -13,12 +13,13 @@ public sealed class QueueOnGiftCodePublished(GiftRedeemService queue) : IDomainE
 }
 
 /// <summary>
-/// Works through the redeem queue on the node holding the job lock, paced to the owner's per-minute limit. Stops the
-/// batch at a "slow down" or captcha answer (the service has paused runs). Isolated: a failure is logged and the next
-/// wake-up carries on; no page waits on it.
+/// Works through the redeem queue on the node holding the job lock, paced to the owner's per-minute limit on each exit.
+/// Stops the batch at a captcha answer, or when runs are paused because every exit is cooling down. Isolated: a failure
+/// is logged and the next wake-up carries on; no page waits on it.
 /// </summary>
 public sealed class GiftCodeRedeemJob(
     GiftRedeemService queue,
+    IRedeemExits exits,
     ISiteSettingsService settings,
     TimeProvider time,
     ILogger<GiftCodeRedeemJob>? logger = null,
@@ -47,7 +48,7 @@ public sealed class GiftCodeRedeemJob(
         }
     }
 
-    /// <summary>One batch (at most a minute's worth of calls). Returns how many rows were handled.</summary>
+    /// <summary>One batch (at most a minute's worth of calls over every exit). Returns how many rows were handled.</summary>
     internal async Task<int> RunBatchAsync(CancellationToken ct)
     {
         if (leadership is not null && !await leadership.IsLeaderAsync(ct).ConfigureAwait(false))
@@ -57,11 +58,17 @@ public sealed class GiftCodeRedeemJob(
             return 0;
 
         var handled = 0;
-        foreach (var due in await queue.DueAsync(Math.Clamp(s.GiftRedeemPerMinute, 1, 60), ct).ConfigureAwait(false))
+        var batch = Math.Clamp(s.GiftRedeemPerMinute, 1, 60) * exits.All(s).Count;
+        foreach (var due in await queue.DueAsync(batch, ct).ConfigureAwait(false))
         {
             var outcome = await queue.ProcessAsync(due, ct).ConfigureAwait(false);
             handled++;
-            if (outcome is RedeemOutcome.RateLimited or RedeemOutcome.NeedsManual)
+            if (outcome is RedeemOutcome.NeedsManual)
+                break;
+            if (
+                outcome is null or RedeemOutcome.RateLimited or RedeemOutcome.Failed
+                && (await queue.StateAsync(ct).ConfigureAwait(false)).IsPaused(time.GetUtcNow().UtcDateTime)
+            )
                 break;
         }
 

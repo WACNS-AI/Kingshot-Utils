@@ -24,6 +24,11 @@ public sealed class GiftRedeemSettingsForm
     public string? SyncLeavers { get; set; }
     public string? Endpoint { get; set; }
     public string? SigningKey { get; set; }
+
+    /// <summary>Replaces the stored proxy list; blank keeps it. Never filled back in: lines may carry passwords.</summary>
+    public string? Proxies { get; set; }
+    public bool ClearProxies { get; set; }
+    public bool UseDirect { get; set; }
     public bool RecaptchaEnabled { get; set; }
     public string? RecaptchaKind { get; set; }
     public string? RecaptchaSiteKey { get; set; }
@@ -44,6 +49,7 @@ public sealed class GiftRedeemSettingsForm
             SyncLeavers = s.GiftRedeemSyncLeavers.ToString(),
             Endpoint = s.GiftRedeemEndpoint,
             SigningKey = s.GiftRedeemSigningKey,
+            UseDirect = s.GiftRedeemUseDirect,
             RecaptchaEnabled = s.RecaptchaEnabled,
             RecaptchaKind = s.RecaptchaKind.ToString(),
             RecaptchaSiteKey = s.RecaptchaSiteKey,
@@ -66,8 +72,14 @@ public sealed record AdminGiftRedeemPageModel(
     string? Done,
     string? DoneDetail,
     string? DoneDetail2 = null,
-    string? DoneDetail3 = null
-);
+    string? DoneDetail3 = null,
+    IReadOnlyList<ExitStatus>? Exits = null,
+    int StoredProxies = 0
+)
+{
+    /// <summary>Calls the queue can make per minute: the owner's limit on every connection.</summary>
+    public int CallsPerMinute => Math.Clamp(Settings.GiftRedeemPerMinute, 1, 60) * Math.Max(1, Exits?.Count ?? 1);
+}
 
 public sealed record CodeClaimsPageModel(
     CodeProgress Progress,
@@ -91,6 +103,7 @@ public sealed class AdminGiftRedeemController(
     GiftRedeemService redeem,
     GiftCodePlayers players,
     GiftCodeRosterSync sync,
+    IRedeemExits exits,
     ISecretProtector protector,
     ISiteSettingsService settings,
     TimeProvider time
@@ -100,6 +113,7 @@ public sealed class AdminGiftRedeemController(
     public const int ClaimsPageSize = 100;
     public const int MaxTags = 20;
     public const int MaxSyncAlliances = 20;
+    public const int MaxProxies = 50;
 
     private static readonly char[] Separators = [',', ';', ' ', '\n', '\r', '\t'];
 
@@ -182,7 +196,9 @@ public sealed class AdminGiftRedeemController(
             done,
             detail,
             detail2,
-            detail3
+            detail3,
+            exits.Status(s),
+            RedeemExits.StoredProxies(protector, s).Count
         );
     }
 
@@ -222,6 +238,23 @@ public sealed class AdminGiftRedeemController(
         var signingKey = form.SigningKey?.Trim();
         if (string.IsNullOrEmpty(signingKey) || signingKey.Length > 100)
             errors.Add("SigningKey");
+        var proxiesProtected = current.GiftRedeemProxiesProtected;
+        var proxyText = form.Proxies?.Replace("\r", "", StringComparison.Ordinal).Trim();
+        if (form.ClearProxies)
+        {
+            proxiesProtected = null;
+        }
+        else if (!string.IsNullOrEmpty(proxyText))
+        {
+            var (proxies, bad) = RedeemProxy.ParseList(proxyText);
+            if (bad.Count > 0 || proxies.Count == 0)
+                errors.Add("Proxies");
+            else if (proxies.Count > MaxProxies)
+                errors.Add("ProxiesTooMany");
+            else
+                proxiesProtected = protector.Protect(SecretPurposes.GiftRedeemProxies, proxyText);
+        }
+
         var siteKey = string.IsNullOrWhiteSpace(form.RecaptchaSiteKey) ? null : form.RecaptchaSiteKey.Trim();
         var secret = string.IsNullOrWhiteSpace(form.RecaptchaSecret) ? null : form.RecaptchaSecret.Trim();
         if (siteKey is { Length: > 100 } || secret is { Length: > 100 })
@@ -242,6 +275,7 @@ public sealed class AdminGiftRedeemController(
         {
             Response.StatusCode = StatusCodes.Status400BadRequest;
             form.RecaptchaSecret = null; // never echoed back
+            form.Proxies = null;
             return View("Index", await PageAsync(form, current, errors, null, null, ct));
         }
 
@@ -259,6 +293,8 @@ public sealed class AdminGiftRedeemController(
                 GiftRedeemSyncLeavers = leavers,
                 GiftRedeemEndpoint = endpoint!,
                 GiftRedeemSigningKey = signingKey!,
+                GiftRedeemProxiesProtected = proxiesProtected,
+                GiftRedeemUseDirect = form.UseDirect,
                 RecaptchaEnabled = form.RecaptchaEnabled,
                 RecaptchaKind = kind,
                 RecaptchaSiteKey = siteKey,

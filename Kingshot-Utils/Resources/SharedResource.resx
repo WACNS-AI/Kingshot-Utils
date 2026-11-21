@@ -1489,10 +1489,29 @@
   <data name="Admin.GiftRedeem.Recaptcha" xml:space="preserve"><value>reCAPTCHA on the registration form</value></data>
   <data name="Admin.GiftRedeem.SecretSet" xml:space="preserve"><value>A secret key is stored. Leave empty to keep it.</value></data>
   <data name="Admin.GiftRedeem.SecretNone" xml:space="preserve"><value>No secret key is stored.</value></data>
+  <data name="Admin.GiftRedeem.Proxies" xml:space="preserve"><value>Proxies</value></data>
+  <data name="Admin.GiftRedeem.ProxiesHelp" xml:space="preserve"><value>Redemption calls take turns over these proxies, and over the server's own connection when that is on. Each connection gets the requests-per-minute limit on its own, and a "too frequent" answer only rests the connection that got it. One per line: socks5://user:pass@host:port, socks4://host:port, http://host:port, https://host:port, or host:port:user:pass (HTTP). Lines starting with # are ignored.</value></data>
+  <data name="Admin.GiftRedeem.ProxiesStored" xml:space="preserve"><value>{0} proxies stored. The list is encrypted and never shown again; paste a new list to replace it.</value></data>
+  <data name="Admin.GiftRedeem.ProxiesNone" xml:space="preserve"><value>No proxy stored: every call goes out over the server's own connection.</value></data>
+  <data name="Admin.GiftRedeem.Set.Proxies" xml:space="preserve"><value>New proxy list (leave blank to keep the stored one)</value></data>
+  <data name="Admin.GiftRedeem.Set.UseDirect" xml:space="preserve"><value>Also use the server's own connection (always used when no proxy is stored)</value></data>
+  <data name="Admin.GiftRedeem.Set.ClearProxies" xml:space="preserve"><value>Remove every stored proxy</value></data>
+  <data name="Admin.GiftRedeem.Error.Proxies" xml:space="preserve"><value>A proxy line could not be read. Use scheme://user:pass@host:port with http, https, socks4, socks4a or socks5, or host:port:user:pass.</value></data>
+  <data name="Admin.GiftRedeem.Error.ProxiesTooMany" xml:space="preserve"><value>At most 50 proxies.</value></data>
+  <data name="Admin.GiftRedeem.PauseReason.exits" xml:space="preserve"><value>Every connection is resting after slow-down answers or proxy failures.</value></data>
+  <data name="Admin.GiftRedeem.Exits" xml:space="preserve"><value>Connections</value></data>
+  <data name="Admin.GiftRedeem.ExitsHelp" xml:space="preserve"><value>Since the site last started. A connection rests for the retry delay after a slow-down answer or a proxy failure, and its rows move to the next connection without using up a retry. Resume lets every connection be tried again.</value></data>
+  <data name="Admin.GiftRedeem.Exit" xml:space="preserve"><value>Connection</value></data>
+  <data name="Admin.GiftRedeem.ExitDirect" xml:space="preserve"><value>Server's own connection</value></data>
+  <data name="Admin.GiftRedeem.ExitReady" xml:space="preserve"><value>Ready</value></data>
+  <data name="Admin.GiftRedeem.ExitResting" xml:space="preserve"><value>Resting until</value></data>
+  <data name="Admin.GiftRedeem.ExitCalls" xml:space="preserve"><value>Calls</value></data>
+  <data name="Admin.GiftRedeem.ExitProblems" xml:space="preserve"><value>Slow-downs and failures</value></data>
+  <data name="Admin.GiftRedeem.ExitLast" xml:space="preserve"><value>Last answer</value></data>
   <data name="Admin.GiftRedeem.Advanced" xml:space="preserve"><value>Game service</value></data>
   <data name="Admin.GiftRedeem.AdvancedHelp" xml:space="preserve"><value>Change these only if the official gift-code page changes how it talks to the game.</value></data>
   <data name="Admin.GiftRedeem.Set.Enabled" xml:space="preserve"><value>Redeem published codes automatically</value></data>
-  <data name="Admin.GiftRedeem.Set.PerMinute" xml:space="preserve"><value>Requests per minute</value></data>
+  <data name="Admin.GiftRedeem.Set.PerMinute" xml:space="preserve"><value>Requests per minute, per connection</value></data>
   <data name="Admin.GiftRedeem.Set.Retries" xml:space="preserve"><value>Retries after a failure</value></data>
   <data name="Admin.GiftRedeem.Set.Delay" xml:space="preserve"><value>Minutes before a retry</value></data>
   <data name="Admin.GiftRedeem.Set.Invalid" xml:space="preserve"><value>Pause an ID after this many "invalid ID" answers</value></data>
