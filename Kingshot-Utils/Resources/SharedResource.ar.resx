@@ -1489,10 +1489,29 @@
   <data name="Admin.GiftRedeem.Recaptcha" xml:space="preserve"><value>reCAPTCHA في نموذج التسجيل</value></data>
   <data name="Admin.GiftRedeem.SecretSet" xml:space="preserve"><value>يوجد مفتاح سري محفوظ. اتركه فارغًا للإبقاء عليه.</value></data>
   <data name="Admin.GiftRedeem.SecretNone" xml:space="preserve"><value>لا يوجد مفتاح سري محفوظ.</value></data>
+  <data name="Admin.GiftRedeem.Proxies" xml:space="preserve"><value>الوكلاء (بروكسي)</value></data>
+  <data name="Admin.GiftRedeem.ProxiesHelp" xml:space="preserve"><value>تتناوب طلبات الاسترداد على هذه الوكلاء، وعلى اتصال الخادم نفسه إن كان مفعّلًا. لكل اتصال حدّ الطلبات في الدقيقة الخاص به، وردّ "too frequent" يُريح الاتصال الذي تلقّاه فقط. وكيل في كل سطر: socks5://user:pass@host:port أو socks4://host:port أو http://host:port أو https://host:port أو host:port:user:pass (HTTP). تُتجاهل الأسطر التي تبدأ بـ #.</value></data>
+  <data name="Admin.GiftRedeem.ProxiesStored" xml:space="preserve"><value>{0} وكلاء محفوظون. القائمة مشفّرة ولا تُعرض مجددًا؛ الصق قائمة جديدة لاستبدالها.</value></data>
+  <data name="Admin.GiftRedeem.ProxiesNone" xml:space="preserve"><value>لا يوجد وكيل محفوظ: كل الطلبات تخرج عبر اتصال الخادم نفسه.</value></data>
+  <data name="Admin.GiftRedeem.Set.Proxies" xml:space="preserve"><value>قائمة وكلاء جديدة (اتركها فارغة للإبقاء على المحفوظة)</value></data>
+  <data name="Admin.GiftRedeem.Set.UseDirect" xml:space="preserve"><value>استخدام اتصال الخادم نفسه أيضًا (يُستخدم دائمًا عند عدم وجود وكيل)</value></data>
+  <data name="Admin.GiftRedeem.Set.ClearProxies" xml:space="preserve"><value>حذف كل الوكلاء المحفوظين</value></data>
+  <data name="Admin.GiftRedeem.Error.Proxies" xml:space="preserve"><value>تعذّرت قراءة سطر وكيل. استخدم scheme://user:pass@host:port مع http أو https أو socks4 أو socks4a أو socks5، أو host:port:user:pass.</value></data>
+  <data name="Admin.GiftRedeem.Error.ProxiesTooMany" xml:space="preserve"><value>50 وكيلًا على الأكثر.</value></data>
+  <data name="Admin.GiftRedeem.PauseReason.exits" xml:space="preserve"><value>كل الاتصالات في استراحة بعد ردود الإبطاء أو أعطال الوكلاء.</value></data>
+  <data name="Admin.GiftRedeem.Exits" xml:space="preserve"><value>الاتصالات</value></data>
+  <data name="Admin.GiftRedeem.ExitsHelp" xml:space="preserve"><value>منذ آخر تشغيل للموقع. يستريح الاتصال مدة تأخير إعادة المحاولة بعد ردّ إبطاء أو عطل في الوكيل، وتنتقل صفوفه إلى الاتصال التالي دون احتساب محاولة. الاستئناف يسمح بتجربة كل الاتصالات من جديد.</value></data>
+  <data name="Admin.GiftRedeem.Exit" xml:space="preserve"><value>الاتصال</value></data>
+  <data name="Admin.GiftRedeem.ExitDirect" xml:space="preserve"><value>اتصال الخادم نفسه</value></data>
+  <data name="Admin.GiftRedeem.ExitReady" xml:space="preserve"><value>جاهز</value></data>
+  <data name="Admin.GiftRedeem.ExitResting" xml:space="preserve"><value>في استراحة حتى</value></data>
+  <data name="Admin.GiftRedeem.ExitCalls" xml:space="preserve"><value>الطلبات</value></data>
+  <data name="Admin.GiftRedeem.ExitProblems" xml:space="preserve"><value>الإبطاء والأعطال</value></data>
+  <data name="Admin.GiftRedeem.ExitLast" xml:space="preserve"><value>آخر ردّ</value></data>
   <data name="Admin.GiftRedeem.Advanced" xml:space="preserve"><value>خدمة اللعبة</value></data>
   <data name="Admin.GiftRedeem.AdvancedHelp" xml:space="preserve"><value>غيّر هذه فقط إذا غيّرت صفحة رموز الهدايا الرسمية طريقة تواصلها مع اللعبة.</value></data>
   <data name="Admin.GiftRedeem.Set.Enabled" xml:space="preserve"><value>استبدل الرموز المنشورة تلقائيًا</value></data>
-  <data name="Admin.GiftRedeem.Set.PerMinute" xml:space="preserve"><value>الطلبات في الدقيقة</value></data>
+  <data name="Admin.GiftRedeem.Set.PerMinute" xml:space="preserve"><value>الطلبات في الدقيقة لكل اتصال</value></data>
   <data name="Admin.GiftRedeem.Set.Retries" xml:space="preserve"><value>المحاولات بعد الفشل</value></data>
   <data name="Admin.GiftRedeem.Set.Delay" xml:space="preserve"><value>الدقائق قبل إعادة المحاولة</value></data>
   <data name="Admin.GiftRedeem.Set.Invalid" xml:space="preserve"><value>أوقف المعرّف بعد هذا العدد من ردود "معرّف غير صالح"</value></data>

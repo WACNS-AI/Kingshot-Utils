@@ -290,7 +290,7 @@ public sealed record SiteSettings
     /// <summary>Redeem published codes for registered governor IDs. Nothing is sent until someone registers.</summary>
     public bool GiftRedeemEnabled { get; init; } = true;
 
-    /// <summary>Redemption requests per minute to the game's service (others report about 30 as its limit).</summary>
+    /// <summary>Redemption requests per minute to the game's service, per exit (direct connection or proxy); others report about 30 as its limit.</summary>
     public int GiftRedeemPerMinute { get; init; } = 30;
 
     /// <summary>Retries of a failed redemption (timeouts, server errors) before it counts as failed.</summary>
@@ -325,6 +325,15 @@ public sealed record SiteSettings
 
     /// <summary>The signing value the official page's script ships publicly; changes only if the game changes its page.</summary>
     public string GiftRedeemSigningKey { get; init; } = "mN4!pQs6JrYwV9";
+
+    /// <summary>
+    /// Proxies for redemption calls, one per line (see <see cref="GiftCodes.Redeem.RedeemProxy"/>), encrypted with the
+    /// site's master key (<see cref="Secrets.SecretPurposes.GiftRedeemProxies"/>) because lines may carry passwords.
+    /// </summary>
+    public string? GiftRedeemProxiesProtected { get; init; } = null;
+
+    /// <summary>Also redeem over the server's own connection besides the proxies. With no proxy it is always used.</summary>
+    public bool GiftRedeemUseDirect { get; init; } = true;
 
     // ---------------------------------------------------------------- reCAPTCHA (public registration form) --
 

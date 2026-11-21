@@ -53,13 +53,14 @@ public enum RedeemNowResult
 /// The auto-redeem queue. Every (published code, registered player) pair gets one row; queued rows are the work left, so
 /// a restart resumes. Each result is written as soon as it is known. Failures are retried after the owner's delay up to
 /// the owner's count; an ID is paused after the owner's number of "invalid ID" answers; a code the game calls dead is
-/// ended for everyone; a "slow down" answer pauses all runs for the delay; a captcha answer pauses them until the owner
+/// ended for everyone; a "slow down" answer, or a proxy that fails, cools that exit for the delay and the row goes to the
+/// next exit (all runs pause only when every exit is cooling down); a captcha answer pauses them until the owner
 /// resumes. Nothing here throws into a page: callers get an outcome.
 /// </summary>
 public sealed class GiftRedeemService(
     IMySqlDb db,
     IGiftCodeRedeemer redeemer,
-    IRedeemPacer pacer,
+    IRedeemExits exits,
     GiftCodeStore codes,
     IMightPulseClient mightPulse,
     PlayerRemovals removals,
@@ -69,6 +70,9 @@ public sealed class GiftRedeemService(
 )
 {
     public const string PauseRateLimit = "rate-limit";
+
+    /// <summary>Every exit (direct connection and proxies) is cooling down after slow-down answers or proxy failures.</summary>
+    public const string PauseExits = "exits";
     public const string PauseCaptcha = "captcha";
     public const string PauseOwner = "owner";
     public const string PlayerPausedInvalid = "invalid";
@@ -185,11 +189,18 @@ public sealed class GiftRedeemService(
             }
         }
 
-        await pacer.WaitTurnAsync(s.GiftRedeemPerMinute, ct).ConfigureAwait(false);
+        if (await exits.NextAsync(s, ct).ConfigureAwait(false) is not { } exit)
+        {
+            var ready = exits.ReadyAtUtc(s) ?? Now + delay;
+            await SetRowAsync(due, "queued", due.Attempts, ready, "Waiting for a free connection", ct).ConfigureAwait(false);
+            await PauseAsync(PauseExits, ready, ct).ConfigureAwait(false);
+            return null;
+        }
+
         RedeemAnswer answer;
         try
         {
-            answer = await redeemer.RedeemAsync(due.GovernorId, kid.Value, due.Code, ct).ConfigureAwait(false);
+            answer = await redeemer.RedeemAsync(due.GovernorId, kid.Value, due.Code, exit, ct).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
         {
@@ -197,7 +208,22 @@ public sealed class GiftRedeemService(
             answer = new RedeemAnswer(RedeemOutcome.Failed, "Unexpected error");
         }
 
+        exits.Record(exit, answer);
         var now = Now;
+        if (answer.Outcome == RedeemOutcome.RateLimited || answer.ExitProblem)
+        {
+            // Not the player's fault: no attempt counted. Only this exit waits out the delay; the row goes straight to
+            // the next exit, and every run pauses only when no exit is left.
+            exits.CoolDown(exit, now + delay);
+            if (answer.ExitProblem)
+                logger?.LogWarning("Gift-code proxy {Proxy} failed: {Message}", exit.Label, answer.Message);
+            var readyAt = exits.ReadyAtUtc(s);
+            await SetRowAsync(due, "queued", due.Attempts, readyAt ?? now, answer.Message, ct).ConfigureAwait(false);
+            if (readyAt is { } until)
+                await PauseAsync(answer.ExitProblem ? PauseExits : PauseRateLimit, until, ct).ConfigureAwait(false);
+            return answer.Outcome;
+        }
+
         switch (answer.Outcome)
         {
             case RedeemOutcome.Success:
@@ -218,11 +244,6 @@ public sealed class GiftRedeemService(
                 break;
             case RedeemOutcome.Rejected:
                 await SetRowAsync(due, "rejected", due.Attempts + 1, now, answer.Message, ct).ConfigureAwait(false);
-                break;
-            case RedeemOutcome.RateLimited:
-                // Not the player's fault: no attempt counted; every run waits out the delay.
-                await SetRowAsync(due, "queued", due.Attempts, now + delay, answer.Message, ct).ConfigureAwait(false);
-                await PauseAsync(PauseRateLimit, now + delay, ct).ConfigureAwait(false);
                 break;
             case RedeemOutcome.NeedsManual:
                 await SetRowAsync(due, "manual", due.Attempts + 1, now, answer.Message, ct).ConfigureAwait(false);
@@ -424,12 +445,16 @@ public sealed class GiftRedeemService(
             ct
         );
 
-    public Task ResumeAsync(CancellationToken ct = default) =>
-        db.ExecuteAsync(
+    /// <summary>Resumes runs, and lets every cooling exit be tried again.</summary>
+    public Task ResumeAsync(CancellationToken ct = default)
+    {
+        exits.ClearCoolDowns();
+        return db.ExecuteAsync(
             "UPDATE gift_redeem_state SET pause_reason = NULL, paused_until_utc = NULL, updated_utc = @now WHERE id = 1",
             new { now = Now },
             ct
         );
+    }
 
     public Task MarkSyncedAsync(CancellationToken ct = default) =>
         db.ExecuteAsync("UPDATE gift_redeem_state SET last_sync_utc = @now, updated_utc = @now WHERE id = 1", new { now = Now }, ct);

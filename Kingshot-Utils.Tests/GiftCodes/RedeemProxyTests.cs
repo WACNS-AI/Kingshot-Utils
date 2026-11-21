@@ -1,0 +1,321 @@
+using System.Globalization;
+using System.Net;
+using System.Net.Sockets;
+using System.Text;
+using Kingshot_Utils.GiftCodes.Redeem;
+using Kingshot_Utils.Secrets;
+using Kingshot_Utils.Settings;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Kingshot_Utils.Tests.GiftCodes;
+
+public class RedeemProxyTests
+{
+    [Theory]
+    [InlineData("socks5://user:p%40ss@203.0.113.7:1080", "socks5://203.0.113.7:1080", "user", "p@ss")]
+    [InlineData("SOCKS5://203.0.113.7:1080", "socks5://203.0.113.7:1080", null, null)]
+    [InlineData("socks4a://proxy.example.com:1080", "socks4a://proxy.example.com:1080", null, null)]
+    [InlineData("http://203.0.113.8:3128", "http://203.0.113.8:3128", null, null)]
+    [InlineData("https://u:Zq9w@proxy.example.com:8443/", "https://proxy.example.com:8443", "u", "Zq9w")]
+    [InlineData("203.0.113.9:8000", "http://203.0.113.9:8000", null, null)]
+    [InlineData("203.0.113.9:8000:alice:secret", "http://203.0.113.9:8000", "alice", "secret")]
+    public void Accepted_forms(string line, string label, string? user, string? password)
+    {
+        Assert.True(RedeemProxy.TryParse(line, out var p));
+        Assert.Equal(label, p.Label);
+        Assert.Equal((user, password), (p.User, p.Password));
+        Assert.DoesNotContain(password ?? "\0", p.Label, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("socks5://203.0.113.7")] // no port
+    [InlineData("ftp://203.0.113.7:21")]
+    [InlineData("http://203.0.113.7:3128/path")]
+    [InlineData("203.0.113.9")]
+    [InlineData("203.0.113.9:99999")]
+    [InlineData("203.0.113.9:8000:alice")]
+    [InlineData("socks5://203.0.113.7:1080 extra")]
+    public void Rejected_forms(string line) => Assert.False(RedeemProxy.TryParse(line, out _));
+
+    [Fact]
+    public void List_skips_comments_blank_lines_and_duplicates_and_reports_bad_lines()
+    {
+        var (proxies, bad) = RedeemProxy.ParseList(
+            "# mine\nsocks5://203.0.113.7:1080\n\nsocks5://203.0.113.7:1080\nnot a proxy\n203.0.113.9:8000\n"
+        );
+
+        Assert.Equal(["socks5://203.0.113.7:1080", "http://203.0.113.9:8000"], proxies.Select(p => p.Label));
+        Assert.Equal([5], bad);
+    }
+
+    [Fact]
+    public void Exits_are_the_direct_connection_and_every_stored_proxy()
+    {
+        var (exits, s) = Exits("socks5://203.0.113.7:1080\nhttp://203.0.113.8:3128");
+
+        Assert.Equal(["direct", "socks5://203.0.113.7:1080", "http://203.0.113.8:3128"], exits.All(s).Select(e => e.Label));
+        Assert.Equal(
+            ["socks5://203.0.113.7:1080", "http://203.0.113.8:3128"],
+            exits.All(s with { GiftRedeemUseDirect = false }).Select(e => e.Label)
+        );
+        Assert.Equal(["direct"], exits.All(s with { GiftRedeemProxiesProtected = null, GiftRedeemUseDirect = false }).Select(e => e.Label));
+    }
+
+    [Fact]
+    public async Task Exits_take_turns_and_a_cooling_exit_is_skipped()
+    {
+        var (exits, s) = Exits("socks5://203.0.113.7:1080");
+        var direct = (await exits.NextAsync(s, CancellationToken.None))!;
+        var proxy = (await exits.NextAsync(s, CancellationToken.None))!;
+        Assert.Equal(("direct", "socks5://203.0.113.7:1080"), (direct.Label, proxy.Label));
+
+        exits.CoolDown(proxy, DateTime.UtcNow.AddMinutes(10));
+        Assert.Equal("direct", (await exits.NextAsync(s, CancellationToken.None))!.Label);
+        Assert.Equal("direct", (await exits.NextAsync(s, CancellationToken.None))!.Label);
+        Assert.Null(exits.ReadyAtUtc(s));
+
+        exits.CoolDown(direct, DateTime.UtcNow.AddMinutes(5));
+        Assert.Null(await exits.NextAsync(s, CancellationToken.None));
+        Assert.True(exits.ReadyAtUtc(s) is { } at && at < DateTime.UtcNow.AddMinutes(6));
+
+        exits.ClearCoolDowns();
+        Assert.NotNull(await exits.NextAsync(s, CancellationToken.None));
+    }
+
+    // ------------------------------------------------------------------ real traffic --
+
+    [Fact]
+    public async Task Redeems_through_a_socks5_proxy_with_credentials()
+    {
+        await using var socks = new FakeSocks5Proxy("alice", "s3cret");
+        using var env = new RedeemEnv();
+        var s = await ProxyOnlyAsync(env, $"socks5://alice:s3cret@127.0.0.1:{socks.Port}");
+        var exit = Assert.Single(env.Get<IRedeemExits>().All(s));
+
+        var answer = await new CenturyGamesRedeemer(
+            env.Get<IHttpClientFactory>(),
+            env.Get<ISiteSettingsService>(),
+            TimeProvider.System
+        ).RedeemAsync("123456789", 1241, "VIP777", exit, CancellationToken.None);
+
+        Assert.Equal(RedeemOutcome.Success, answer.Outcome);
+        Assert.False(answer.ExitProblem);
+        Assert.Equal(("alice", "s3cret"), socks.Credentials);
+        Assert.Contains("cdk=VIP777", socks.Request);
+    }
+
+    [Fact]
+    public async Task Redeems_through_an_http_proxy()
+    {
+        await using var proxy = new FakeHttpProxy();
+        using var env = new RedeemEnv();
+        var s = await ProxyOnlyAsync(env, $"127.0.0.1:{proxy.Port}");
+        var exit = Assert.Single(env.Get<IRedeemExits>().All(s));
+
+        var answer = await new CenturyGamesRedeemer(
+            env.Get<IHttpClientFactory>(),
+            env.Get<ISiteSettingsService>(),
+            TimeProvider.System
+        ).RedeemAsync("123456789", 1241, "VIP777", exit, CancellationToken.None);
+
+        Assert.Equal(RedeemOutcome.Success, answer.Outcome);
+        // A proxied plain-HTTP request names the full target URL in its request line.
+        Assert.StartsWith($"POST {Target}", proxy.Request, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("socks5")]
+    [InlineData("http")]
+    [InlineData("https")]
+    public async Task A_dead_proxy_is_an_exit_problem_not_the_players_failure(string scheme)
+    {
+        using var env = new RedeemEnv();
+        var s = await ProxyOnlyAsync(env, $"{scheme}://127.0.0.1:{ClosedPort()}");
+        var exit = Assert.Single(env.Get<IRedeemExits>().All(s));
+
+        var answer = await new CenturyGamesRedeemer(
+            env.Get<IHttpClientFactory>(),
+            env.Get<ISiteSettingsService>(),
+            TimeProvider.System
+        ).RedeemAsync("123456789", 1241, "VIP777", exit, CancellationToken.None);
+
+        Assert.Equal(RedeemOutcome.Failed, answer.Outcome);
+        Assert.True(answer.ExitProblem, answer.Message);
+    }
+
+    // ------------------------------------------------------------------ helpers --
+
+    /// <summary>Plain HTTP so the fake proxies can answer as the game; the admin form only accepts https.</summary>
+    private const string Target = "http://kingshot-giftcode.test/api/gift_code";
+
+    private static (RedeemExits Exits, SiteSettings Settings) Exits(string proxies)
+    {
+        var protector = new SecretProtector(new Microsoft.AspNetCore.DataProtection.EphemeralDataProtectionProvider());
+        var s = new SiteSettings { GiftRedeemProxiesProtected = protector.Protect(SecretPurposes.GiftRedeemProxies, proxies) };
+        return (new RedeemExits(protector, new NoWaitPacer(), TimeProvider.System), s);
+    }
+
+    private static async Task<SiteSettings> ProxyOnlyAsync(RedeemEnv env, string proxy)
+    {
+        var protector = env.Get<ISecretProtector>();
+        await env.Configure(x =>
+            x with
+            {
+                GiftRedeemEndpoint = Target,
+                GiftRedeemUseDirect = false,
+                GiftRedeemProxiesProtected = protector.Protect(SecretPurposes.GiftRedeemProxies, proxy),
+            }
+        );
+        return await env.Get<ISiteSettingsService>().GetAsync();
+    }
+
+    private static int ClosedPort()
+    {
+        var l = new TcpListener(IPAddress.Loopback, 0);
+        l.Start();
+        var port = ((IPEndPoint)l.LocalEndpoint).Port;
+        l.Stop();
+        return port;
+    }
+
+    private const string GameAnswer = """{"code":0,"msg":"SUCCESS","err_code":20000}""";
+
+    /// <summary>Reads one HTTP request (head and Content-Length body) and answers it as the game would.</summary>
+    internal static async Task<string> AnswerHttpAsync(Stream stream, CancellationToken ct)
+    {
+        var buffer = new MemoryStream();
+        var chunk = new byte[4096];
+        string text;
+        while (true)
+        {
+            var n = await stream.ReadAsync(chunk, ct);
+            if (n == 0)
+                return Encoding.ASCII.GetString(buffer.ToArray());
+            buffer.Write(chunk, 0, n);
+            text = Encoding.ASCII.GetString(buffer.ToArray());
+            var end = text.IndexOf("\r\n\r\n", StringComparison.Ordinal);
+            if (end < 0)
+                continue;
+            var length = text[..end]
+                .Split("\r\n")
+                .Where(h => h.StartsWith("Content-Length:", StringComparison.OrdinalIgnoreCase))
+                .Select(h => int.Parse(h[15..].Trim(), CultureInfo.InvariantCulture))
+                .FirstOrDefault();
+            if (buffer.Length >= end + 4 + length)
+                break;
+        }
+
+        var body = Encoding.UTF8.GetBytes(GameAnswer);
+        var head = Encoding.ASCII.GetBytes(
+            $"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {body.Length}\r\nConnection: close\r\n\r\n"
+        );
+        await stream.WriteAsync(head, ct);
+        await stream.WriteAsync(body, ct);
+        await stream.FlushAsync(ct);
+        return text;
+    }
+}
+
+/// <summary>A one-connection SOCKS5 proxy (RFC 1928 with RFC 1929 username/password) that answers the tunnelled request itself.</summary>
+internal sealed class FakeSocks5Proxy : IAsyncDisposable
+{
+    private readonly TcpListener _listener = new(IPAddress.Loopback, 0);
+    private readonly CancellationTokenSource _stop = new();
+    private readonly Task _run;
+
+    public FakeSocks5Proxy(string user, string password)
+    {
+        _listener.Start();
+        _run = RunAsync(user, password);
+    }
+
+    public int Port => ((IPEndPoint)_listener.LocalEndpoint).Port;
+    public (string User, string Password)? Credentials { get; private set; }
+    public string Request { get; private set; } = "";
+
+    private async Task RunAsync(string user, string password)
+    {
+        var ct = _stop.Token;
+        using var client = await _listener.AcceptTcpClientAsync(ct);
+        var s = client.GetStream();
+        var methods = await ReadAsync(s, 2, ct);
+        await ReadAsync(s, methods[1], ct);
+        await s.WriteAsync(new byte[] { 5, 2 }, ct); // username/password
+        var ver = await ReadAsync(s, 2, ct);
+        var u = Encoding.UTF8.GetString(await ReadAsync(s, ver[1], ct));
+        var plen = await ReadAsync(s, 1, ct);
+        var p = Encoding.UTF8.GetString(await ReadAsync(s, plen[0], ct));
+        Credentials = (u, p);
+        var ok = u == user && p == password;
+        await s.WriteAsync(new byte[] { 1, (byte)(ok ? 0 : 1) }, ct);
+        if (!ok)
+            return;
+        var head = await ReadAsync(s, 4, ct); // ver, cmd, rsv, atyp
+        _ = head[3] switch
+        {
+            1 => await ReadAsync(s, 4, ct),
+            4 => await ReadAsync(s, 16, ct),
+            _ => await ReadAsync(s, (await ReadAsync(s, 1, ct))[0], ct),
+        };
+        await ReadAsync(s, 2, ct); // port
+        await s.WriteAsync(new byte[] { 5, 0, 0, 1, 127, 0, 0, 1, 0, 0 }, ct);
+        Request = await RedeemProxyTests.AnswerHttpAsync(s, ct);
+    }
+
+    private static async Task<byte[]> ReadAsync(Stream s, int count, CancellationToken ct)
+    {
+        var b = new byte[count];
+        await s.ReadExactlyAsync(b, ct);
+        return b;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await _stop.CancelAsync();
+        _listener.Stop();
+        try
+        {
+            await _run;
+        }
+        catch (Exception ex) when (ex is OperationCanceledException or SocketException or IOException or ObjectDisposedException) { }
+
+        _stop.Dispose();
+    }
+}
+
+/// <summary>A one-connection HTTP proxy that answers the forwarded request itself.</summary>
+internal sealed class FakeHttpProxy : IAsyncDisposable
+{
+    private readonly TcpListener _listener = new(IPAddress.Loopback, 0);
+    private readonly CancellationTokenSource _stop = new();
+    private readonly Task _run;
+
+    public FakeHttpProxy()
+    {
+        _listener.Start();
+        _run = RunAsync();
+    }
+
+    public int Port => ((IPEndPoint)_listener.LocalEndpoint).Port;
+    public string Request { get; private set; } = "";
+
+    private async Task RunAsync()
+    {
+        using var client = await _listener.AcceptTcpClientAsync(_stop.Token);
+        Request = await RedeemProxyTests.AnswerHttpAsync(client.GetStream(), _stop.Token);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await _stop.CancelAsync();
+        _listener.Stop();
+        try
+        {
+            await _run;
+        }
+        catch (Exception ex) when (ex is OperationCanceledException or SocketException or IOException or ObjectDisposedException) { }
+
+        _stop.Dispose();
+    }
+}

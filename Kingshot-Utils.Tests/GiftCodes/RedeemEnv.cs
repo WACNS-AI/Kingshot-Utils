@@ -15,14 +15,18 @@ namespace Kingshot_Utils.Tests.GiftCodes;
 public sealed class FakeRedeemer : IGiftCodeRedeemer
 {
     public List<(string Fid, int Kid, string Code)> Calls { get; } = [];
+
+    /// <summary>The exit (direct or proxy label) each call went out over, in call order.</summary>
+    public List<string> Exits { get; } = [];
     public Queue<RedeemAnswer> Script { get; } = new();
     public RedeemAnswer Default { get; set; } = new(RedeemOutcome.Success, "SUCCESS");
 
-    public Task<RedeemAnswer> RedeemAsync(string fid, int kid, string code, CancellationToken ct)
+    public Task<RedeemAnswer> RedeemAsync(string fid, int kid, string code, RedeemExit via, CancellationToken ct)
     {
         lock (Calls)
         {
             Calls.Add((fid, kid, code));
+            Exits.Add(via.Label);
             return Task.FromResult(Script.Count > 0 ? Script.Dequeue() : Default);
         }
     }
@@ -31,7 +35,7 @@ public sealed class FakeRedeemer : IGiftCodeRedeemer
 /// <summary>No waiting between calls in tests.</summary>
 public sealed class NoWaitPacer : IRedeemPacer
 {
-    public Task WaitTurnAsync(int perMinute, CancellationToken ct) => Task.CompletedTask;
+    public Task WaitTurnAsync(string exitKey, int perMinute, CancellationToken ct) => Task.CompletedTask;
 }
 
 /// <summary>A site with jobs off, a fake game service, a fake MightPulse and a controllable clock.</summary>
@@ -69,7 +73,7 @@ public sealed class RedeemEnv : IDisposable
     public GiftCodePlayers Players => Get<GiftCodePlayers>();
     public IMySqlDb Db => Get<IMySqlDb>();
 
-    public GiftCodeRedeemJob NewJob() => new(Queue, Get<ISiteSettingsService>(), Clock);
+    public GiftCodeRedeemJob NewJob() => new(Queue, Get<IRedeemExits>(), Get<ISiteSettingsService>(), Clock);
 
     public async Task Configure(Func<SiteSettings, SiteSettings> change)
     {
