@@ -134,18 +134,61 @@
     </div>
     <p class="meta admin-card-lede">@L["Admin.GiftRedeem.ProxiesHelp"]</p>
 
-    @if (Model.ProxyImport is { } imp)
+    @if (Model.ProxyTask is { Running: true } run)
     {
-        <div class="notice notice--info" role="status" data-proxy-import="@imp.Added">
+        @* While a run goes, site.js polls data-rebuild-url, fills [data-rebuild-progress] from the template and reloads when it ends. *@
+        <div class="notice notice--info" role="status" data-proxy-task="running" data-rebuild-status="running" data-rebuild-url="/admin/gift-redeem/proxies/status"
+             data-rebuild-template="@L["Admin.GiftRedeem.Task.Progress"]">
             <span class="notice-swatch" aria-hidden="true"></span>
             <div class="notice-text">
-                <p>@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.ImportSummary"].Value, Num(imp.Added), Num(imp.NotWorking), Num(imp.Known), Num(imp.Unreadable + imp.TooMany))</p>
-                <ul>
-                    @foreach (var line in imp.Lines)
+                <p><strong>@L[$"Admin.GiftRedeem.Task.{run.Kind}"]</strong> · <span data-rebuild-progress>@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.Task.Progress"].Value, Num(run.Done), Num(run.Total))</span></p>
+                <p class="meta">@L["Admin.GiftRedeem.Task.Background"]</p>
+                <form method="post" action="/admin/gift-redeem/proxies/stop">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-outline-primary btn-sm" data-proxies-stop>@L["Admin.GiftRedeem.Task.Stop"]</button>
+                </form>
+            </div>
+        </div>
+    }
+    else if (Model.ProxyTask is { } last)
+    {
+        <div class="notice notice--@(last.Error is null ? "info" : "error")" role="status" data-proxy-task="done" data-proxy-import="@(last.Import?.Added)">
+            <span class="notice-swatch" aria-hidden="true"></span>
+            <div class="notice-text">
+                @if (last.Error is { } err)
+                {
+                    <p>@L["Admin.GiftRedeem.Task.Failed"] <span dir="ltr">@err</span></p>
+                }
+                else if (last.Import is { } imp)
+                {
+                    <p>@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.ImportSummary"].Value, Num(imp.Added), Num(imp.NotWorking), Num(imp.Known), Num(imp.Unreadable), Num(imp.TooMany + imp.Skipped))</p>
+                    @if (imp.Stopped) { <p class="meta">@L["Admin.GiftRedeem.Task.WasStopped"]</p> }
+                    @if (imp.Lines.Count > 0)
                     {
-                        <li data-import-line="@line.Outcome"><code dir="ltr">@line.Label</code> · @L[$"Admin.GiftRedeem.Import.{line.Outcome}"]@if (line.Message is { } m) { <span dir="ltr"> · @m</span> }</li>
+                        <details class="admin-fold" open="@(imp.Lines.Count <= 20)">
+                            <summary>@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.ImportLines"].Value, Num(imp.Lines.Count))</summary>
+                            <ul>
+                                @foreach (var line in imp.Lines)
+                                {
+                                    <li data-import-line="@line.Outcome"><code dir="ltr">@line.Label</code> · @L[$"Admin.GiftRedeem.Import.{line.Outcome}"]@if (line.Message is { } m) { <span dir="ltr"> · @m</span> }</li>
+                                }
+                            </ul>
+                        </details>
                     }
-                </ul>
+                }
+                else if (last.Kind == RedeemProxyTasks.KindPrune)
+                {
+                    <p>@(last.Stopped ? L["Admin.GiftRedeem.Task.PruneStopped"].Value : string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.Done.proxies-pruned"].Value, Num(last.Removed), Num(last.Kept)))</p>
+                }
+                else
+                {
+                    <p>@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.Done.proxies-checked"].Value, Num(last.Working), Num(last.NotWorking))</p>
+                    @if (last.Stopped) { <p class="meta">@L["Admin.GiftRedeem.Task.WasStopped"]</p> }
+                }
+                <form method="post" action="/admin/gift-redeem/proxies/dismiss">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-link btn-sm">@L["Admin.GiftRedeem.Task.Dismiss"]</button>
+                </form>
             </div>
         </div>
     }
@@ -156,7 +199,7 @@
     }
     else
     {
-        <p class="meta" data-proxies-stored="@proxyEntries.Count">@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.ProxiesStored"].Value, Num(proxyEntries.Count), Num(RedeemProxyList.MaxProxies))</p>
+        <p class="meta" data-proxies-stored="@proxyEntries.Count">@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.ProxiesStored"].Value, Num(proxyEntries.Count), Num(RedeemProxyList.MaxProxies(Model.Settings)))</p>
         <div class="table-responsive panel panel--flush">
             <table class="data-table log-table">
                 <thead>
@@ -205,25 +248,28 @@
         <div class="crawler-actions">
             <form method="post" action="/admin/gift-redeem/proxies/check">
                 @Html.AntiForgeryToken()
-                <button type="submit" class="btn btn-outline-primary" data-proxies-check>@L["Admin.GiftRedeem.CheckAll"]</button>
+                <button type="submit" class="btn btn-outline-primary" data-proxies-check disabled="@(Model.ProxyTask is { Running: true })">@L["Admin.GiftRedeem.CheckAll"]</button>
             </form>
             <form method="post" action="/admin/gift-redeem/proxies/prune">
                 @Html.AntiForgeryToken()
-                <button type="submit" class="btn btn-outline-primary" data-proxies-prune>@L["Admin.GiftRedeem.RemoveNotWorking"]</button>
+                <button type="submit" class="btn btn-outline-primary" data-proxies-prune disabled="@(Model.ProxyTask is { Running: true })">@L["Admin.GiftRedeem.RemoveNotWorking"]</button>
             </form>
             <form method="post" action="/admin/gift-redeem/proxies/clear">
                 @Html.AntiForgeryToken()
-                <button type="submit" class="btn btn-link" data-proxies-clear>@L["Admin.GiftRedeem.RemoveAllProxies"]</button>
+                <button type="submit" class="btn btn-link" data-proxies-clear disabled="@(Model.ProxyTask is { Running: true })">@L["Admin.GiftRedeem.RemoveAllProxies"]</button>
             </form>
         </div>
     }
 
     <h3 class="admin-group-title">@L["Admin.GiftRedeem.AddProxies"]</h3>
-    <form method="post" action="/admin/gift-redeem/proxies/import" class="admin-form" data-proxies-import>
+    <form method="post" action="/admin/gift-redeem/proxies/import" class="admin-form" enctype="multipart/form-data" data-proxies-import>
         @Html.AntiForgeryToken()
         <label class="form-label" for="px-list">@L["Admin.GiftRedeem.ProxyList"]</label>
-        <textarea class="form-control" id="px-list" name="proxies" dir="ltr" rows="5" spellcheck="false" autocomplete="off" required placeholder="socks5://user:pass@203.0.113.7:1080&#10;203.0.113.8:3128:user:pass&#10;user:pass@203.0.113.9:8000&#10;203.0.113.10:1080"></textarea>
+        <textarea class="form-control" id="px-list" name="proxies" dir="ltr" rows="5" spellcheck="false" autocomplete="off" placeholder="socks5://user:pass@203.0.113.7:1080&#10;203.0.113.8:3128:user:pass&#10;user:pass@203.0.113.9:8000&#10;203.0.113.10:1080"></textarea>
         <p class="meta">@L["Admin.GiftRedeem.ProxyFormats"]</p>
+        <label class="form-label" for="px-file">@L["Admin.GiftRedeem.ProxyFile"]</label>
+        <input class="form-control" id="px-file" name="file" type="file" accept=".csv,.txt,text/csv,text/plain" />
+        <p class="meta">@L["Admin.GiftRedeem.ProxyFileHelp"]</p>
         <label class="form-label" for="px-type">@L["Admin.GiftRedeem.ProxyType"]</label>
         <select class="form-select" id="px-type" name="type">
             @foreach (var scheme in RedeemProxy.Schemes)
@@ -232,7 +278,7 @@
             }
         </select>
         <div class="crawler-actions">
-            <button type="submit" class="btn btn-primary">@L["Admin.GiftRedeem.CheckAndAdd"]</button>
+            <button type="submit" class="btn btn-primary" disabled="@(Model.ProxyTask is { Running: true })">@L["Admin.GiftRedeem.CheckAndAdd"]</button>
         </div>
     </form>
     </section>
@@ -501,7 +547,7 @@
 
             </div>
         </details>
-        <details class="admin-fold" open="@(Bad("CheckUrl") || Bad("CheckSeconds"))" data-redeem-proxy-settings>
+        <details class="admin-fold" open="@(Bad("CheckUrl") || Bad("CheckSeconds") || Bad("CheckParallel") || Bad("ProxyMax"))" data-redeem-proxy-settings>
             <partial name="_AdminFold" model='(L["Admin.GiftRedeem.ProxySettings"].Value, (string?)null)' />
             <div class="admin-fold-body">
         <div class="form-check">
@@ -516,6 +562,14 @@
             <div>
                 <label class="form-label" for="gr-check-seconds">@L["Admin.GiftRedeem.Set.CheckSeconds"]</label>
                 <input class="form-control@(Bad("CheckSeconds") ? " is-invalid" : "")" id="gr-check-seconds" name="proxyCheckSeconds" type="number" min="3" max="60" required value="@f.ProxyCheckSeconds" />
+            </div>
+            <div>
+                <label class="form-label" for="gr-check-parallel">@L["Admin.GiftRedeem.Set.CheckParallel"]</label>
+                <input class="form-control@(Bad("CheckParallel") ? " is-invalid" : "")" id="gr-check-parallel" name="proxyCheckParallel" type="number" min="1" max="@RedeemProxyList.MaxParallelLimit" required value="@f.ProxyCheckParallel" />
+            </div>
+            <div>
+                <label class="form-label" for="gr-proxy-max">@L["Admin.GiftRedeem.Set.ProxyMax"]</label>
+                <input class="form-control@(Bad("ProxyMax") ? " is-invalid" : "")" id="gr-proxy-max" name="proxyMax" type="number" min="1" max="@RedeemProxyList.MaxProxiesLimit" required value="@f.ProxyMax" />
             </div>
         </div>
             </div>

@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Net;
 using Kingshot_Utils.Secrets;
@@ -14,14 +15,35 @@ public sealed record GiftProxyEntry(RedeemProxy Proxy, GiftProxyCheck? Check);
 /// <summary>What one proxy's check said, for the import report.</summary>
 public sealed record GiftProxyReportLine(string Label, string Outcome, string? Message);
 
+/// <param name="Skipped">Read but not checked: the list filled up first, or the owner stopped the import.</param>
+/// <param name="Lines">The report, at most <see cref="RedeemProxyList.ReportLines"/> lines; the counts cover everything.</param>
 public sealed record GiftProxyImport(
     int Added,
     int Known,
     int NotWorking,
     int Unreadable,
     int TooMany,
-    IReadOnlyList<GiftProxyReportLine> Lines
+    IReadOnlyList<GiftProxyReportLine> Lines,
+    int Skipped = 0,
+    bool Stopped = false
 );
+
+/// <summary>How far a run of proxy checks has got. Read from the admin page while the checks run.</summary>
+public sealed class ProxyProgress
+{
+    private int _total;
+    private int _done;
+
+    public int Total
+    {
+        get => Volatile.Read(ref _total);
+        set => Volatile.Write(ref _total, value);
+    }
+
+    public int Done => Volatile.Read(ref _done);
+
+    public void Step() => Interlocked.Increment(ref _done);
+}
 
 public interface IRedeemProxyChecker
 {
@@ -71,14 +93,20 @@ public sealed class RedeemProxyChecker(TimeProvider time) : IRedeemProxyChecker
 /// <summary>
 /// The owner's proxy list: stored encrypted (<see cref="SiteSettings.GiftRedeemProxiesProtected"/>, one canonical
 /// proxy per line) with the last check of each (<see cref="SiteSettings.GiftRedeemProxyChecks"/>). A proxy is added
-/// only after a check through it reaches the owner's check address.
+/// only after a check through it reaches the owner's check address. The long runs (import, check all, remove not
+/// working) take a <paramref name="stop"/> token: stopping keeps what was found so far.
 /// </summary>
 public sealed class RedeemProxyList(ISiteSettingsService settings, ISecretProtector protector, IRedeemProxyChecker checker)
 {
-    public const int MaxProxies = 50;
+    /// <summary>The highest list size and check concurrency the owner may set.</summary>
+    public const int MaxProxiesLimit = 1000;
 
-    /// <summary>Proxies checked at the same time.</summary>
-    public const int Parallel = 10;
+    public const int MaxParallelLimit = 100;
+
+    /// <summary>Report lines kept for the page; a big import's report would otherwise be thousands of lines.</summary>
+    public const int ReportLines = 300;
+
+    public static int MaxProxies(SiteSettings s) => Math.Clamp(s.GiftRedeemProxyMax, 1, MaxProxiesLimit);
 
     public IReadOnlyList<GiftProxyEntry> Entries(SiteSettings s)
     {
@@ -86,68 +114,90 @@ public sealed class RedeemProxyList(ISiteSettingsService settings, ISecretProtec
         return RedeemExits.StoredProxies(protector, s).Select(p => new GiftProxyEntry(p, checks.GetValueOrDefault(p.Id))).ToList();
     }
 
-    /// <summary>Checks every new proxy in <paramref name="text"/> and adds the ones that work.</summary>
-    public async Task<GiftProxyImport> ImportAsync(string? text, string defaultScheme, CancellationToken ct)
+    /// <summary>
+    /// Checks the new proxies in <paramref name="text"/> in order and adds the ones that work, until the list is full.
+    /// </summary>
+    public async Task<GiftProxyImport> ImportAsync(
+        string? text,
+        string defaultScheme,
+        CancellationToken stop,
+        ProxyProgress? progress = null
+    )
     {
         var (parsed, unreadable) = RedeemProxy.ParseList(text, defaultScheme);
-        var s = await settings.GetAsync(ct).ConfigureAwait(false);
-        var stored = RedeemExits.StoredProxies(protector, s);
-        var lines = new List<GiftProxyReportLine>(unreadable.Select(u => new GiftProxyReportLine(u, "unreadable", null)));
-        var known = parsed.Where(p => stored.Any(x => x.Canonical == p.Canonical)).ToList();
-        lines.AddRange(known.Select(p => new GiftProxyReportLine(p.Label, "known", null)));
-        var fresh = parsed.Except(known).ToList();
+        var s = await settings.GetAsync(CancellationToken.None).ConfigureAwait(false);
+        var storedKeys = RedeemExits.StoredProxies(protector, s).Select(p => p.Canonical).ToHashSet(StringComparer.Ordinal);
+        var known = parsed.Where(p => storedKeys.Contains(p.Canonical)).ToList();
+        var fresh = parsed.Where(p => !storedKeys.Contains(p.Canonical)).ToList();
+        var room = Math.Max(0, MaxProxies(s) - storedKeys.Count);
 
-        var checks = await CheckManyAsync(fresh, s, ct).ConfigureAwait(false);
-        var working = fresh.Where(p => checks[p.Id].Ok).ToList();
-        foreach (var p in fresh.Where(p => !checks[p.Id].Ok))
-            lines.Add(new GiftProxyReportLine(p.Label, "failed", checks[p.Id].Message));
+        progress?.Total = room == 0 ? 0 : fresh.Count;
+        var (checks, stopped) = room == 0 ? (new Dictionary<string, GiftProxyCheck>(StringComparer.Ordinal), false) : await CheckManyAsync(fresh, s, progress, room, stop).ConfigureAwait(false);
+        var working = fresh.Where(p => checks.GetValueOrDefault(p.Id) is { Ok: true }).ToList();
+        var failed = fresh.Where(p => checks.GetValueOrDefault(p.Id) is { Ok: false }).ToList();
+        var skipped = fresh.Where(p => !checks.ContainsKey(p.Id)).ToList();
 
         // The checks took a while: build on the settings as they are now.
-        s = await settings.GetAsync(ct).ConfigureAwait(false);
-        stored = RedeemExits.StoredProxies(protector, s);
-        var room = Math.Max(0, MaxProxies - stored.Count);
-        var added = working.Where(p => stored.All(x => x.Canonical != p.Canonical)).Take(room).ToList();
-        foreach (var p in working)
-            lines.Add(
-                added.Contains(p)
-                    ? new GiftProxyReportLine(p.Label, "added", checks[p.Id].Message + Ms(checks[p.Id]))
-                    : new GiftProxyReportLine(p.Label, "too-many", null)
-            );
+        s = await settings.GetAsync(CancellationToken.None).ConfigureAwait(false);
+        var stored = RedeemExits.StoredProxies(protector, s);
+        storedKeys = stored.Select(p => p.Canonical).ToHashSet(StringComparer.Ordinal);
+        room = Math.Max(0, MaxProxies(s) - stored.Count);
+        var added = working.Where(p => !storedKeys.Contains(p.Canonical)).Take(room).ToList();
+        var addedIds = added.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
         if (added.Count > 0)
-            await SaveAsync(s, [.. stored, .. added], Merge(s.GiftRedeemProxyChecks, added.Select(p => checks[p.Id])), ct)
+        {
+            await SaveAsync(s, [.. stored, .. added], Merge(s.GiftRedeemProxyChecks, added.Select(p => checks[p.Id])))
                 .ConfigureAwait(false);
+        }
+
+        // Added first, then what did not work, then the rest: the lines the owner most wants to see.
+        var lines = new List<GiftProxyReportLine>();
+        lines.AddRange(added.Select(p => new GiftProxyReportLine(p.Label, "added", checks[p.Id].Message + Ms(checks[p.Id]))));
+        lines.AddRange(failed.Select(p => new GiftProxyReportLine(p.Label, "failed", checks[p.Id].Message)));
+        lines.AddRange(working.Where(p => !addedIds.Contains(p.Id)).Select(p => new GiftProxyReportLine(p.Label, "too-many", null)));
+        lines.AddRange(known.Select(p => new GiftProxyReportLine(p.Label, "known", null)));
+        lines.AddRange(unreadable.Select(u => new GiftProxyReportLine(u, "unreadable", null)));
+        lines.AddRange(skipped.Select(p => new GiftProxyReportLine(p.Label, "skipped", null)));
 
         return new GiftProxyImport(
             added.Count,
             known.Count,
-            fresh.Count - working.Count,
+            failed.Count,
             unreadable.Count,
             working.Count - added.Count,
-            lines
+            lines.Take(ReportLines).ToList(),
+            skipped.Count,
+            stopped
         );
     }
 
-    /// <summary>Checks every stored proxy and keeps the results. Returns (working, not working).</summary>
-    public async Task<(int Working, int NotWorking)> CheckAllAsync(CancellationToken ct)
+    /// <summary>Checks every stored proxy and keeps the results. Returns (working, not working, stopped).</summary>
+    public async Task<(int Working, int NotWorking, bool Stopped)> CheckAllAsync(CancellationToken stop, ProxyProgress? progress = null)
     {
-        var s = await settings.GetAsync(ct).ConfigureAwait(false);
-        var checks = await CheckManyAsync(RedeemExits.StoredProxies(protector, s), s, ct).ConfigureAwait(false);
-        s = await settings.GetAsync(ct).ConfigureAwait(false);
-        await SaveAsync(s, RedeemExits.StoredProxies(protector, s), Merge(s.GiftRedeemProxyChecks, checks.Values), ct)
-            .ConfigureAwait(false);
-        return (checks.Values.Count(c => c.Ok), checks.Values.Count(c => !c.Ok));
+        var s = await settings.GetAsync(CancellationToken.None).ConfigureAwait(false);
+        var proxies = RedeemExits.StoredProxies(protector, s);
+        progress?.Total = proxies.Count;
+        var (checks, stopped) = await CheckManyAsync(proxies, s, progress, null, stop).ConfigureAwait(false);
+        s = await settings.GetAsync(CancellationToken.None).ConfigureAwait(false);
+        await SaveAsync(s, RedeemExits.StoredProxies(protector, s), Merge(s.GiftRedeemProxyChecks, checks.Values)).ConfigureAwait(false);
+        return (checks.Values.Count(c => c.Ok), checks.Values.Count(c => !c.Ok), stopped);
     }
 
-    /// <summary>Checks every stored proxy again, then removes the ones that do not work. Returns (removed, kept).</summary>
-    public async Task<(int Removed, int Kept)> RemoveNotWorkingAsync(CancellationToken ct)
+    /// <summary>
+    /// Checks every stored proxy again, then removes the ones that do not work. Stopped part way, it removes nothing.
+    /// Returns (removed, kept, stopped).
+    /// </summary>
+    public async Task<(int Removed, int Kept, bool Stopped)> RemoveNotWorkingAsync(CancellationToken stop, ProxyProgress? progress = null)
     {
-        await CheckAllAsync(ct).ConfigureAwait(false);
-        var s = await settings.GetAsync(ct).ConfigureAwait(false);
+        var (_, _, stopped) = await CheckAllAsync(stop, progress).ConfigureAwait(false);
+        var s = await settings.GetAsync(CancellationToken.None).ConfigureAwait(false);
         var entries = Entries(s);
+        if (stopped)
+            return (0, entries.Count, true);
         var keep = entries.Where(e => e.Check is not { Ok: false }).Select(e => e.Proxy).ToList();
         if (keep.Count < entries.Count)
-            await SaveAsync(s, keep, s.GiftRedeemProxyChecks, ct).ConfigureAwait(false);
-        return (entries.Count - keep.Count, keep.Count);
+            await SaveAsync(s, keep, s.GiftRedeemProxyChecks).ConfigureAwait(false);
+        return (entries.Count - keep.Count, keep.Count, false);
     }
 
     public async Task<bool> RemoveAsync(string id, CancellationToken ct)
@@ -157,7 +207,7 @@ public sealed class RedeemProxyList(ISiteSettingsService settings, ISecretProtec
         var left = stored.Where(p => p.Id != id).ToList();
         if (left.Count == stored.Count)
             return false;
-        await SaveAsync(s, left, s.GiftRedeemProxyChecks, ct).ConfigureAwait(false);
+        await SaveAsync(s, left, s.GiftRedeemProxyChecks).ConfigureAwait(false);
         return true;
     }
 
@@ -165,27 +215,47 @@ public sealed class RedeemProxyList(ISiteSettingsService settings, ISecretProtec
     {
         var s = await settings.GetAsync(ct).ConfigureAwait(false);
         var count = RedeemExits.StoredProxies(protector, s).Count;
-        await SaveAsync(s, [], [], ct).ConfigureAwait(false);
+        await SaveAsync(s, [], []).ConfigureAwait(false);
         return count;
     }
 
-    private async Task<Dictionary<string, GiftProxyCheck>> CheckManyAsync(
+    /// <summary>
+    /// Checks the proxies, <see cref="SiteSettings.GiftRedeemProxyCheckParallel"/> at a time, in order. Ends early once
+    /// <paramref name="enough"/> work or <paramref name="stop"/> fires; a proxy whose check did not finish is left out.
+    /// </summary>
+    private async Task<(Dictionary<string, GiftProxyCheck> Checks, bool Stopped)> CheckManyAsync(
         IReadOnlyList<RedeemProxy> proxies,
         SiteSettings s,
-        CancellationToken ct
+        ProxyProgress? progress,
+        int? enough,
+        CancellationToken stop
     )
     {
         var timeout = TimeSpan.FromSeconds(Math.Clamp(s.GiftRedeemProxyCheckSeconds, 3, 60));
-        var results = new System.Collections.Concurrent.ConcurrentDictionary<string, GiftProxyCheck>(StringComparer.Ordinal);
-        await System
-            .Threading.Tasks.Parallel.ForEachAsync(
-                proxies,
-                new ParallelOptions { MaxDegreeOfParallelism = Parallel, CancellationToken = ct },
-                async (p, token) =>
-                    results[p.Id] = await checker.CheckAsync(p, s.GiftRedeemProxyCheckUrl, timeout, token).ConfigureAwait(false)
-            )
-            .ConfigureAwait(false);
-        return new Dictionary<string, GiftProxyCheck>(results, StringComparer.Ordinal);
+        var parallel = Math.Clamp(s.GiftRedeemProxyCheckParallel, 1, MaxParallelLimit);
+        var results = new ConcurrentDictionary<string, GiftProxyCheck>(StringComparer.Ordinal);
+        using var done = CancellationTokenSource.CreateLinkedTokenSource(stop);
+        var working = 0;
+        try
+        {
+            await System
+                .Threading.Tasks.Parallel.ForEachAsync(
+                    proxies,
+                    new ParallelOptions { MaxDegreeOfParallelism = parallel, CancellationToken = done.Token },
+                    async (p, token) =>
+                    {
+                        var check = await checker.CheckAsync(p, s.GiftRedeemProxyCheckUrl, timeout, token).ConfigureAwait(false);
+                        results[p.Id] = check;
+                        progress?.Step();
+                        if (check.Ok && enough is { } n && Interlocked.Increment(ref working) >= n)
+                            await done.CancelAsync().ConfigureAwait(false);
+                    }
+                )
+                .ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (done.IsCancellationRequested) { }
+
+        return (new Dictionary<string, GiftProxyCheck>(results, StringComparer.Ordinal), stop.IsCancellationRequested);
     }
 
     private static List<GiftProxyCheck> Merge(IEnumerable<GiftProxyCheck> old, IEnumerable<GiftProxyCheck> fresh)
@@ -196,7 +266,7 @@ public sealed class RedeemProxyList(ISiteSettingsService settings, ISecretProtec
         return [.. map.Values];
     }
 
-    private Task SaveAsync(SiteSettings s, List<RedeemProxy> proxies, IEnumerable<GiftProxyCheck> checks, CancellationToken ct)
+    private Task SaveAsync(SiteSettings s, List<RedeemProxy> proxies, IEnumerable<GiftProxyCheck> checks)
     {
         var ids = proxies.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
         return settings.SaveAsync(
@@ -208,7 +278,7 @@ public sealed class RedeemProxyList(ISiteSettingsService settings, ISecretProtec
                         : protector.Protect(SecretPurposes.GiftRedeemProxies, string.Join("\n", proxies.Select(p => p.Canonical))),
                 GiftRedeemProxyChecks = checks.Where(c => ids.Contains(c.Id)).ToList(),
             },
-            ct
+            CancellationToken.None
         );
     }
 

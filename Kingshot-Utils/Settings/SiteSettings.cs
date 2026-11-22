@@ -341,6 +341,12 @@ public sealed record SiteSettings
     /// <summary>Seconds a proxy check waits for an answer.</summary>
     public int GiftRedeemProxyCheckSeconds { get; init; } = 15;
 
+    /// <summary>Proxy checks run at the same time (imports, check all, remove not working).</summary>
+    public int GiftRedeemProxyCheckParallel { get; init; } = 25;
+
+    /// <summary>The most proxies the list keeps. An import stops checking once the list is full.</summary>
+    public int GiftRedeemProxyMax { get; init; } = 50;
+
     /// <summary>The last check of each stored proxy (by id; no credentials).</summary>
     public IReadOnlyList<GiftCodes.Redeem.GiftProxyCheck> GiftRedeemProxyChecks { get; init; } = [];
 

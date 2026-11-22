@@ -88,6 +88,73 @@ public class RedeemProxyTests
     }
 
     [Fact]
+    public void A_csv_table_with_a_header_is_read_by_its_column_names()
+    {
+        var (proxies, bad) = RedeemProxy.ParseList(
+            "\uFEFFProxy Address,Port,Username,Password,Type\n"
+                + "203.0.113.7,1080,alice,\"Pa,ss\",SOCKS5\n"
+                + "203.0.113.8,3128,,,\n"
+                + "203.0.113.9,not-a-port,bob,x,http\n",
+            "http"
+        );
+
+        Assert.Equal(["socks5://203.0.113.7:1080", "http://203.0.113.8:3128"], proxies.Select(p => p.Label));
+        Assert.Equal(("alice", "Pa,ss"), (proxies[0].User, proxies[0].Password));
+        Assert.Null(proxies[1].User);
+        Assert.Single(bad);
+    }
+
+    [Fact]
+    public void A_csv_header_may_name_one_proxy_column_and_separate_logins()
+    {
+        var (proxies, bad) = RedeemProxy.ParseList("proxy;user;pass\nsocks5://203.0.113.7:1080;alice;Hunter22\n203.0.113.8:8080;;\n");
+
+        Assert.Empty(bad);
+        Assert.Equal(["socks5://203.0.113.7:1080", "http://203.0.113.8:8080"], proxies.Select(p => p.Label));
+        Assert.Equal(("alice", "Hunter22"), (proxies[0].User, proxies[0].Password));
+    }
+
+    [Fact]
+    public void Csv_rows_without_a_header_are_read_by_their_shape()
+    {
+        var (proxies, bad) = RedeemProxy.ParseList(
+            "203.0.113.7,1080,alice,Hunter22\n"
+                + "socks5,203.0.113.8,1080\n"
+                + "bob,Tr0ub4dor,203.0.113.9,8000\n"
+                + "203.0.113.10\t3128\tcarol\tSecret1\tsocks4\n"
+                + "203.0.113.11:8080,203.0.113.12:8080\n"
+                + "203.0.113.13,1080,only-three\n",
+            "http"
+        );
+
+        Assert.Equal(
+            [
+                "http://203.0.113.7:1080",
+                "socks5://203.0.113.8:1080",
+                "http://203.0.113.9:8000",
+                "socks4://203.0.113.10:3128",
+                "http://203.0.113.11:8080",
+                "http://203.0.113.12:8080",
+            ],
+            proxies.Select(p => p.Label)
+        );
+        Assert.Equal(("bob", "Tr0ub4dor"), (proxies[2].User, proxies[2].Password));
+        Assert.Equal(["203.0.113.13,1080,only-three"], bad);
+    }
+
+    [Fact]
+    public void A_list_of_tens_of_thousands_of_lines_parses_quickly()
+    {
+        var text = string.Join("\n", Enumerable.Range(0, 40_000).Select(i => $"10.{i / 65536}.{i / 256 % 256}.{i % 256}:8080:u{i}:p{i}"));
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        var (proxies, bad) = RedeemProxy.ParseList(text + "\n" + text);
+
+        Assert.Equal(40_000, proxies.Count);
+        Assert.Empty(bad);
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(10), $"took {watch.Elapsed}");
+    }
+
+    [Fact]
     public void Exits_are_the_direct_connection_and_every_stored_proxy()
     {
         var (exits, s) = Exits("socks5://203.0.113.7:1080\nhttp://203.0.113.8:3128");

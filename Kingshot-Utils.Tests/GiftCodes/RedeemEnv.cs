@@ -38,12 +38,17 @@ public sealed class FakeProxyChecker(TimeProvider time) : IRedeemProxyChecker
     public HashSet<string> Dead { get; } = [];
     public List<string> Checked { get; } = [];
 
-    public Task<GiftProxyCheck> CheckAsync(RedeemProxy proxy, string url, TimeSpan timeout, CancellationToken ct)
+    /// <summary>When set, every check waits for it (or for the run to be stopped) before answering.</summary>
+    public Task? Hold { get; set; }
+
+    public async Task<GiftProxyCheck> CheckAsync(RedeemProxy proxy, string url, TimeSpan timeout, CancellationToken ct)
     {
+        if (Hold is { } hold)
+            await hold.WaitAsync(ct);
         lock (Checked)
             Checked.Add(proxy.Label);
         var ok = !Dead.Contains(proxy.Label);
-        return Task.FromResult(new GiftProxyCheck(proxy.Id, ok, ok ? "HTTP 200" : "Connection refused", ok ? 120 : null, time.GetUtcNow().UtcDateTime));
+        return new GiftProxyCheck(proxy.Id, ok, ok ? "HTTP 200" : "Connection refused", ok ? 120 : null, time.GetUtcNow().UtcDateTime);
     }
 }
 

@@ -1509,7 +1509,7 @@
   <data name="Admin.GiftRedeem.Set.CheckSeconds" xml:space="preserve"><value>Seconds a proxy check waits</value></data>
   <data name="Admin.GiftRedeem.Error.CheckUrl" xml:space="preserve"><value>The proxy check address must be an http or https address.</value></data>
   <data name="Admin.GiftRedeem.Error.CheckSeconds" xml:space="preserve"><value>A proxy check waits 3 to 60 seconds.</value></data>
-  <data name="Admin.GiftRedeem.Error.proxies-missing" xml:space="preserve"><value>Paste at least one proxy.</value></data>
+  <data name="Admin.GiftRedeem.Error.proxies-missing" xml:space="preserve"><value>Paste at least one proxy, or choose a file.</value></data>
   <data name="Admin.GiftRedeem.Proxy" xml:space="preserve"><value>Proxy</value></data>
   <data name="Admin.GiftRedeem.ProxyLogin" xml:space="preserve"><value>Login</value></data>
   <data name="Admin.GiftRedeem.ProxyLoginYes" xml:space="preserve"><value>Yes</value></data>
@@ -1523,16 +1523,36 @@
   <data name="Admin.GiftRedeem.RemoveNotWorking" xml:space="preserve"><value>Remove proxies that don't work</value></data>
   <data name="Admin.GiftRedeem.RemoveAllProxies" xml:space="preserve"><value>Remove all proxies</value></data>
   <data name="Admin.GiftRedeem.AddProxies" xml:space="preserve"><value>Add proxies</value></data>
-  <data name="Admin.GiftRedeem.ProxyList" xml:space="preserve"><value>Proxies, one per line (or separated by spaces or commas)</value></data>
+  <data name="Admin.GiftRedeem.ProxyList" xml:space="preserve"><value>Proxies, one per line (or separated by spaces or commas), or a CSV table</value></data>
   <data name="Admin.GiftRedeem.ProxyFormats" xml:space="preserve"><value>Any of: scheme://user:pass@host:port · scheme://host:port · scheme://host:port:user:pass · user:pass@host:port · host:port@user:pass · host:port:user:pass · user:pass:host:port · host:port. Schemes: http, https, socks4, socks4a, socks5. Lines starting with # are ignored.</value></data>
   <data name="Admin.GiftRedeem.ProxyType" xml:space="preserve"><value>Type for proxies written without a scheme</value></data>
   <data name="Admin.GiftRedeem.CheckAndAdd" xml:space="preserve"><value>Check and add</value></data>
-  <data name="Admin.GiftRedeem.ImportSummary" xml:space="preserve"><value>Added {0} working proxies. {1} did not work and were not added; {2} were already in the list; {3} could not be read or did not fit.</value></data>
+  <data name="Admin.GiftRedeem.ImportSummary" xml:space="preserve"><value>Added {0} working proxies. {1} did not work and were not added; {2} were already in the list; {3} could not be read; {4} were not added because the list filled up or the import was stopped.</value></data>
   <data name="Admin.GiftRedeem.Import.added" xml:space="preserve"><value>added</value></data>
   <data name="Admin.GiftRedeem.Import.failed" xml:space="preserve"><value>not working, not added</value></data>
   <data name="Admin.GiftRedeem.Import.known" xml:space="preserve"><value>already in the list</value></data>
   <data name="Admin.GiftRedeem.Import.unreadable" xml:space="preserve"><value>not a proxy this form can read</value></data>
   <data name="Admin.GiftRedeem.Import.too-many" xml:space="preserve"><value>works, but the list is full</value></data>
+  <data name="Admin.GiftRedeem.Set.ProxyMax" xml:space="preserve"><value>Most proxies in the list</value></data>
+  <data name="Admin.GiftRedeem.Set.CheckParallel" xml:space="preserve"><value>Proxy checks at the same time</value></data>
+  <data name="Admin.GiftRedeem.Task.PruneStopped" xml:space="preserve"><value>Stopped before every proxy was checked, so nothing was removed.</value></data>
+  <data name="Admin.GiftRedeem.Task.WasStopped" xml:space="preserve"><value>Stopped before the end: the results above cover the proxies checked until then.</value></data>
+  <data name="Admin.GiftRedeem.Task.Failed" xml:space="preserve"><value>The proxy run failed:</value></data>
+  <data name="Admin.GiftRedeem.Task.Dismiss" xml:space="preserve"><value>Hide this report</value></data>
+  <data name="Admin.GiftRedeem.Task.Stop" xml:space="preserve"><value>Stop</value></data>
+  <data name="Admin.GiftRedeem.Task.Background" xml:space="preserve"><value>You can leave this page; the checks go on. It updates by itself.</value></data>
+  <data name="Admin.GiftRedeem.Task.Progress" xml:space="preserve"><value>{0} of {1} checked</value></data>
+  <data name="Admin.GiftRedeem.Task.prune" xml:space="preserve"><value>Checking every proxy, then removing the ones that do not work</value></data>
+  <data name="Admin.GiftRedeem.Task.check" xml:space="preserve"><value>Checking every proxy</value></data>
+  <data name="Admin.GiftRedeem.Task.import" xml:space="preserve"><value>Importing proxies</value></data>
+  <data name="Admin.GiftRedeem.Done.proxies-started" xml:space="preserve"><value>Started. The checks run in the background; this page shows their progress.</value></data>
+  <data name="Admin.GiftRedeem.Error.proxies-busy" xml:space="preserve"><value>A proxy check is already running. Wait for it to end, or stop it.</value></data>
+  <data name="Admin.GiftRedeem.Error.proxies-file" xml:space="preserve"><value>That file is not a text or CSV file.</value></data>
+  <data name="Admin.GiftRedeem.Error.proxies-too-big" xml:space="preserve"><value>That is more than 4 MB of proxies. Split it into smaller imports.</value></data>
+  <data name="Admin.GiftRedeem.ProxyFileHelp" xml:space="preserve"><value>A CSV file may start with a header naming its columns, such as host (or ip), port, username, password and type; without one, each row is read as host,port or host,port,user,pass (or user,pass,host,port), with an optional type first or last. A .txt file is read like the box above. Up to 4 MB.</value></data>
+  <data name="Admin.GiftRedeem.ProxyFile" xml:space="preserve"><value>Or upload a file (.csv or .txt)</value></data>
+  <data name="Admin.GiftRedeem.Import.skipped" xml:space="preserve"><value>not checked: the list filled up first, or the import was stopped</value></data>
+  <data name="Admin.GiftRedeem.ImportLines" xml:space="preserve"><value>Details ({0} lines)</value></data>
   <data name="Admin.GiftRedeem.Done.proxies-checked" xml:space="preserve"><value>Checked every proxy: {0} working, {1} not working.</value></data>
   <data name="Admin.GiftRedeem.Done.proxies-pruned" xml:space="preserve"><value>Checked every proxy again: removed {0} that did not work, kept {1}.</value></data>
   <data name="Admin.GiftRedeem.Done.proxy-removed" xml:space="preserve"><value>Proxy removed.</value></data>

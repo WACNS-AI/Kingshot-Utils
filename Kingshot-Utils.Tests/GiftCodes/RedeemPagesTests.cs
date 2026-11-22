@@ -537,7 +537,7 @@ public class RedeemPagesTests
         var owner = await AdminSession.SignedInAsync(env.Site);
         env.ProxyCheck.Dead.Add("socks5://203.0.113.66:3128");
 
-        var page = await owner.PostFormAsync(
+        var started = await owner.PostFormAsync(
             "/admin/gift-redeem",
             "/admin/gift-redeem/proxies/import",
             new()
@@ -546,8 +546,10 @@ public class RedeemPagesTests
                 ["type"] = "socks5",
             }
         );
-        var html = await page.Content.ReadAsStringAsync();
-        Assert.Equal(HttpStatusCode.OK, page.StatusCode);
+        Assert.Equal("/admin/gift-redeem?done=proxies-started#proxies", started.Headers.Location!.OriginalString);
+        await env.Get<RedeemProxyTasks>().Completion;
+        var html = await (await owner.GetAsync("/admin/gift-redeem")).Content.ReadAsStringAsync();
+        Assert.Contains("data-proxy-task=\"done\"", html);
         Assert.Contains("data-proxy-import=\"2\"", html);
         Assert.Contains("data-import-line=\"failed\"", html);
         Assert.Contains("data-import-line=\"unreadable\"", html);
@@ -567,6 +569,7 @@ public class RedeemPagesTests
             "/admin/gift-redeem/proxies/import",
             new() { ["proxies"] = "socks5://alice:Hunter22@95.164.150.182:50101", ["type"] = "http" }
         );
+        await env.Get<RedeemProxyTasks>().Completion;
         Assert.Empty(env.ProxyCheck.Checked);
         Assert.Equal(2, env.Get<RedeemProxyList>().Entries(await env.Get<ISiteSettingsService>().GetAsync()).Count);
 
@@ -588,15 +591,21 @@ public class RedeemPagesTests
             "/admin/gift-redeem/proxies/import",
             new() { ["proxies"] = "socks5://203.0.113.7:1080\nsocks5://203.0.113.8:1080", ["type"] = "http" }
         );
+        var tasks = env.Get<RedeemProxyTasks>();
+        await tasks.Completion;
         env.ProxyCheck.Dead.Add("socks5://203.0.113.8:1080");
 
         var check = await owner.PostFormAsync("/admin/gift-redeem", "/admin/gift-redeem/proxies/check", new());
-        Assert.Equal("/admin/gift-redeem?done=proxies-checked&n=1&k=1#proxies", check.Headers.Location!.OriginalString);
+        Assert.Equal("/admin/gift-redeem?done=proxies-started#proxies", check.Headers.Location!.OriginalString);
+        await tasks.Completion;
+        Assert.Equal((1, 1), (tasks.Status!.Working, tasks.Status.NotWorking));
         var listing = await (await owner.GetAsync("/admin/gift-redeem")).Content.ReadAsStringAsync();
         Assert.Contains("data-proxy=\"socks5://203.0.113.8:1080\" data-proxy-ok=\"no\"", listing);
 
         var prune = await owner.PostFormAsync("/admin/gift-redeem", "/admin/gift-redeem/proxies/prune", new());
-        Assert.Equal("/admin/gift-redeem?done=proxies-pruned&n=1&k=1#proxies", prune.Headers.Location!.OriginalString);
+        Assert.Equal("/admin/gift-redeem?done=proxies-started#proxies", prune.Headers.Location!.OriginalString);
+        await tasks.Completion;
+        Assert.Equal((1, 1), (tasks.Status!.Removed, tasks.Status.Kept));
         var list = env.Get<RedeemProxyList>();
         var entry = Assert.Single(list.Entries(await env.Get<ISiteSettingsService>().GetAsync()));
         Assert.Equal("socks5://203.0.113.7:1080", entry.Proxy.Label);
@@ -612,6 +621,7 @@ public class RedeemPagesTests
             "/admin/gift-redeem/proxies/import",
             new() { ["proxies"] = "socks5://203.0.113.7:1080", ["type"] = "http" }
         );
+        await tasks.Completion;
         var clear = await owner.PostFormAsync("/admin/gift-redeem", "/admin/gift-redeem/proxies/clear", new());
         Assert.Equal("/admin/gift-redeem?done=proxies-cleared&n=1#proxies", clear.Headers.Location!.OriginalString);
         Assert.Equal(["direct"], env.Get<IRedeemExits>().All(await env.Get<ISiteSettingsService>().GetAsync()).Select(e => e.Label));
@@ -651,5 +661,102 @@ public class RedeemPagesTests
 
         var empty = await owner.PostFormAsync("/admin/gift-redeem", "/admin/gift-redeem/proxies/import", new() { ["proxies"] = " " });
         Assert.Equal("/admin/gift-redeem?error=proxies-missing#proxies", empty.Headers.Location!.OriginalString);
+
+        form["proxyCheckSeconds"] = "9";
+        form["proxyCheckParallel"] = "40";
+        form["proxyMax"] = "200";
+        await owner.PostFormAsync("/admin/gift-redeem", "/admin/gift-redeem/settings", form);
+        s = await env.Get<ISiteSettingsService>().GetAsync();
+        Assert.Equal((40, 200), (s.GiftRedeemProxyCheckParallel, s.GiftRedeemProxyMax));
+        form["proxyMax"] = "5000";
+        Assert.Equal(HttpStatusCode.BadRequest, (await owner.PostFormAsync("/admin/gift-redeem", "/admin/gift-redeem/settings", form)).StatusCode);
+    }
+
+    [Fact]
+    public async Task A_big_list_imports_in_the_background_and_stops_checking_once_the_list_is_full()
+    {
+        using var env = new RedeemEnv();
+        await env.Configure(s => s with { GiftRedeemProxyMax = 30, GiftRedeemProxyCheckParallel = 5 });
+        var owner = await AdminSession.SignedInAsync(env.Site);
+        // Far more than the old 30,000-character limit.
+        var text = string.Join("\n", Enumerable.Range(0, 5000).Select(i => $"10.0.{i / 256}.{i % 256}:8080:user{i}:password{i}"));
+        Assert.True(text.Length > 100_000);
+        for (var i = 0; i < 10; i++)
+            env.ProxyCheck.Dead.Add($"http://10.0.0.{i}:8080");
+
+        var started = await owner.PostFormAsync("/admin/gift-redeem", "/admin/gift-redeem/proxies/import", new() { ["proxies"] = text });
+        Assert.Equal("/admin/gift-redeem?done=proxies-started#proxies", started.Headers.Location!.OriginalString);
+        var tasks = env.Get<RedeemProxyTasks>();
+        await tasks.Completion;
+
+        var import = tasks.Status!.Import!;
+        Assert.Equal((30, 10), (import.Added, import.NotWorking));
+        Assert.True(import.Skipped > 4900, $"skipped {import.Skipped}");
+        Assert.True(env.ProxyCheck.Checked.Count < 100, $"checked {env.ProxyCheck.Checked.Count}");
+        Assert.True(import.Lines.Count <= RedeemProxyList.ReportLines);
+        Assert.Equal(30, env.Get<RedeemProxyList>().Entries(await env.Get<ISiteSettingsService>().GetAsync()).Count);
+
+        var status = await (await owner.GetAsync("/admin/gift-redeem/proxies/status")).Content.ReadAsStringAsync();
+        Assert.Contains("\"state\":\"done\"", status);
+        var page = await (await owner.GetAsync("/admin/gift-redeem")).Content.ReadAsStringAsync();
+        Assert.Contains("data-proxy-import=\"30\"", page);
+        Assert.DoesNotContain("password1", page);
+
+        var dismiss = await owner.PostFormAsync("/admin/gift-redeem", "/admin/gift-redeem/proxies/dismiss", new());
+        Assert.Equal("/admin/gift-redeem#proxies", dismiss.Headers.Location!.OriginalString);
+        Assert.DoesNotContain("data-proxy-task", await (await owner.GetAsync("/admin/gift-redeem")).Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task A_csv_file_upload_is_imported()
+    {
+        using var env = new RedeemEnv();
+        var owner = await AdminSession.SignedInAsync(env.Site);
+        var csv = System.Text.Encoding.UTF8.GetBytes("ip,port,username,password,protocol\r\n203.0.113.7,1080,alice,Hunter22,socks5\r\n203.0.113.8,8080,,,http\r\n");
+
+        var started = await owner.PostFileAsync(
+            "/admin/gift-redeem",
+            "/admin/gift-redeem/proxies/import",
+            new() { ["proxies"] = "socks4://203.0.113.9:1080", ["type"] = "http" },
+            "file",
+            csv,
+            "proxies.csv"
+        );
+        Assert.Equal("/admin/gift-redeem?done=proxies-started#proxies", started.Headers.Location!.OriginalString);
+        await env.Get<RedeemProxyTasks>().Completion;
+
+        var s = await env.Get<ISiteSettingsService>().GetAsync();
+        Assert.Equal(
+            ["socks5://203.0.113.7:1080", "http://203.0.113.8:8080", "socks4://203.0.113.9:1080"],
+            env.Get<RedeemProxyList>().Entries(s).Select(e => e.Proxy.Label)
+        );
+        Assert.Equal("alice", env.Get<RedeemProxyList>().Entries(s)[0].Proxy.User);
+    }
+
+    [Fact]
+    public async Task A_second_run_is_refused_while_one_is_going_and_stop_keeps_what_was_found()
+    {
+        using var env = new RedeemEnv();
+        var owner = await AdminSession.SignedInAsync(env.Site);
+        var gate = new TaskCompletionSource();
+        env.ProxyCheck.Hold = gate.Task;
+
+        await owner.PostFormAsync("/admin/gift-redeem", "/admin/gift-redeem/proxies/import", new() { ["proxies"] = "203.0.113.7:8080\n203.0.113.8:8080" });
+        var tasks = env.Get<RedeemProxyTasks>();
+        Assert.True(tasks.Running);
+        var page = await (await owner.GetAsync("/admin/gift-redeem")).Content.ReadAsStringAsync();
+        Assert.Contains("data-proxy-task=\"running\"", page);
+        Assert.Contains("\"state\":\"running\"", await (await owner.GetAsync("/admin/gift-redeem/proxies/status")).Content.ReadAsStringAsync());
+
+        var second = await owner.PostFormAsync("/admin/gift-redeem", "/admin/gift-redeem/proxies/check", new());
+        Assert.Equal("/admin/gift-redeem?error=proxies-busy#proxies", second.Headers.Location!.OriginalString);
+        var clear = await owner.PostFormAsync("/admin/gift-redeem", "/admin/gift-redeem/proxies/clear", new());
+        Assert.Equal("/admin/gift-redeem?error=proxies-busy#proxies", clear.Headers.Location!.OriginalString);
+
+        await owner.PostFormAsync("/admin/gift-redeem", "/admin/gift-redeem/proxies/stop", new());
+        await tasks.Completion;
+        Assert.True(tasks.Status!.Stopped);
+        Assert.Equal(2, tasks.Status.Import!.Skipped);
+        Assert.False(tasks.Running);
     }
 }

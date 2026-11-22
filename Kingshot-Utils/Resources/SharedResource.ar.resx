@@ -1509,7 +1509,7 @@
   <data name="Admin.GiftRedeem.Set.CheckSeconds" xml:space="preserve"><value>ثوانٍ ينتظرها فحص الوكيل</value></data>
   <data name="Admin.GiftRedeem.Error.CheckUrl" xml:space="preserve"><value>يجب أن يكون عنوان فحص الوكلاء عنوان http أو https.</value></data>
   <data name="Admin.GiftRedeem.Error.CheckSeconds" xml:space="preserve"><value>ينتظر فحص الوكيل من 3 إلى 60 ثانية.</value></data>
-  <data name="Admin.GiftRedeem.Error.proxies-missing" xml:space="preserve"><value>الصق وكيلًا واحدًا على الأقل.</value></data>
+  <data name="Admin.GiftRedeem.Error.proxies-missing" xml:space="preserve"><value>الصق وكيلًا واحدًا على الأقل، أو اختر ملفًا.</value></data>
   <data name="Admin.GiftRedeem.Proxy" xml:space="preserve"><value>الوكيل</value></data>
   <data name="Admin.GiftRedeem.ProxyLogin" xml:space="preserve"><value>بيانات دخول</value></data>
   <data name="Admin.GiftRedeem.ProxyLoginYes" xml:space="preserve"><value>نعم</value></data>
@@ -1523,16 +1523,36 @@
   <data name="Admin.GiftRedeem.RemoveNotWorking" xml:space="preserve"><value>حذف الوكلاء التي لا تعمل</value></data>
   <data name="Admin.GiftRedeem.RemoveAllProxies" xml:space="preserve"><value>حذف كل الوكلاء</value></data>
   <data name="Admin.GiftRedeem.AddProxies" xml:space="preserve"><value>إضافة وكلاء</value></data>
-  <data name="Admin.GiftRedeem.ProxyList" xml:space="preserve"><value>الوكلاء، واحد في كل سطر (أو مفصولة بمسافات أو فواصل)</value></data>
+  <data name="Admin.GiftRedeem.ProxyList" xml:space="preserve"><value>الوكلاء، واحد في كل سطر (أو مفصولة بمسافات أو فواصل)، أو جدول CSV</value></data>
   <data name="Admin.GiftRedeem.ProxyFormats" xml:space="preserve"><value>أيٌّ من: scheme://user:pass@host:port · scheme://host:port · scheme://host:port:user:pass · user:pass@host:port · host:port@user:pass · host:port:user:pass · user:pass:host:port · host:port. الأنواع: http وhttps وsocks4 وsocks4a وsocks5. تُتجاهل الأسطر التي تبدأ بـ #.</value></data>
   <data name="Admin.GiftRedeem.ProxyType" xml:space="preserve"><value>النوع للوكلاء المكتوبة بلا نوع</value></data>
   <data name="Admin.GiftRedeem.CheckAndAdd" xml:space="preserve"><value>فحص وإضافة</value></data>
-  <data name="Admin.GiftRedeem.ImportSummary" xml:space="preserve"><value>أُضيف {0} وكلاء تعمل. {1} لم تعمل ولم تُضف؛ {2} كانت في القائمة مسبقًا؛ {3} تعذّرت قراءتها أو لم يتسع لها.</value></data>
+  <data name="Admin.GiftRedeem.ImportSummary" xml:space="preserve"><value>أُضيف {0} وكلاء تعمل. {1} لم تعمل ولم تُضف؛ {2} كانت في القائمة مسبقًا؛ {3} تعذّرت قراءتها؛ {4} لم تُضف لأن القائمة امتلأت أو أُوقف الاستيراد.</value></data>
   <data name="Admin.GiftRedeem.Import.added" xml:space="preserve"><value>أُضيف</value></data>
   <data name="Admin.GiftRedeem.Import.failed" xml:space="preserve"><value>لا يعمل، لم يُضف</value></data>
   <data name="Admin.GiftRedeem.Import.known" xml:space="preserve"><value>موجود في القائمة</value></data>
   <data name="Admin.GiftRedeem.Import.unreadable" xml:space="preserve"><value>صيغة وكيل غير مقروءة</value></data>
   <data name="Admin.GiftRedeem.Import.too-many" xml:space="preserve"><value>يعمل، لكن القائمة ممتلئة</value></data>
+  <data name="Admin.GiftRedeem.Set.ProxyMax" xml:space="preserve"><value>أقصى عدد للوكلاء في القائمة</value></data>
+  <data name="Admin.GiftRedeem.Set.CheckParallel" xml:space="preserve"><value>فحوص الوكلاء في الوقت نفسه</value></data>
+  <data name="Admin.GiftRedeem.Task.PruneStopped" xml:space="preserve"><value>أُوقف قبل فحص كل الوكلاء، فلم يُزل شيء.</value></data>
+  <data name="Admin.GiftRedeem.Task.WasStopped" xml:space="preserve"><value>أُوقف قبل النهاية: النتائج أعلاه تخص الوكلاء الذين فُحصوا حتى ذلك الحين.</value></data>
+  <data name="Admin.GiftRedeem.Task.Failed" xml:space="preserve"><value>فشل فحص الوكلاء:</value></data>
+  <data name="Admin.GiftRedeem.Task.Dismiss" xml:space="preserve"><value>إخفاء هذا التقرير</value></data>
+  <data name="Admin.GiftRedeem.Task.Stop" xml:space="preserve"><value>إيقاف</value></data>
+  <data name="Admin.GiftRedeem.Task.Background" xml:space="preserve"><value>يمكنك مغادرة هذه الصفحة؛ تستمر الفحوص. تتحدّث الصفحة وحدها.</value></data>
+  <data name="Admin.GiftRedeem.Task.Progress" xml:space="preserve"><value>فُحص {0} من {1}</value></data>
+  <data name="Admin.GiftRedeem.Task.prune" xml:space="preserve"><value>فحص كل الوكلاء ثم إزالة ما لا يعمل</value></data>
+  <data name="Admin.GiftRedeem.Task.check" xml:space="preserve"><value>فحص كل الوكلاء</value></data>
+  <data name="Admin.GiftRedeem.Task.import" xml:space="preserve"><value>استيراد الوكلاء</value></data>
+  <data name="Admin.GiftRedeem.Done.proxies-started" xml:space="preserve"><value>بدأ. تجري الفحوص في الخلفية، وتعرض هذه الصفحة تقدّمها.</value></data>
+  <data name="Admin.GiftRedeem.Error.proxies-busy" xml:space="preserve"><value>يجري فحص للوكلاء الآن. انتظر حتى ينتهي، أو أوقفه.</value></data>
+  <data name="Admin.GiftRedeem.Error.proxies-file" xml:space="preserve"><value>هذا الملف ليس ملف نص أو CSV.</value></data>
+  <data name="Admin.GiftRedeem.Error.proxies-too-big" xml:space="preserve"><value>هذه أكثر من 4 ميغابايت من الوكلاء. قسّمها إلى عمليات استيراد أصغر.</value></data>
+  <data name="Admin.GiftRedeem.ProxyFileHelp" xml:space="preserve"><value>قد يبدأ ملف CSV بسطر عناوين يسمّي أعمدته، مثل host (أو ip) وport وusername وpassword وtype؛ وبدونه يُقرأ كل صف على أنه host,port أو host,port,user,pass (أو user,pass,host,port)، مع نوع اختياري في أوله أو آخره. يُقرأ ملف ‎.txt مثل المربع أعلاه. حتى 4 ميغابايت.</value></data>
+  <data name="Admin.GiftRedeem.ProxyFile" xml:space="preserve"><value>أو ارفع ملفًا (‎.csv أو ‎.txt)</value></data>
+  <data name="Admin.GiftRedeem.Import.skipped" xml:space="preserve"><value>لم يُفحص: امتلأت القائمة أولًا، أو أُوقف الاستيراد</value></data>
+  <data name="Admin.GiftRedeem.ImportLines" xml:space="preserve"><value>التفاصيل ({0} سطرًا)</value></data>
   <data name="Admin.GiftRedeem.Done.proxies-checked" xml:space="preserve"><value>فُحص كل وكيل: {0} يعمل و{1} لا يعمل.</value></data>
   <data name="Admin.GiftRedeem.Done.proxies-pruned" xml:space="preserve"><value>فُحص كل وكيل مجددًا: حُذف {0} لا يعمل، وبقي {1}.</value></data>
   <data name="Admin.GiftRedeem.Done.proxy-removed" xml:space="preserve"><value>حُذف الوكيل.</value></data>
