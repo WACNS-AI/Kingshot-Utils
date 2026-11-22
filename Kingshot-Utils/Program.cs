@@ -187,6 +187,7 @@ builder.Services.AddHostedService<Kingshot_Utils.Search.SearchBackfill>();
 builder.Services.AddSingleton<Kingshot_Utils.Jobs.IJobLeadership, Kingshot_Utils.Jobs.MySqlJobLeadership>();
 builder.Services.AddSingleton<Kingshot_Utils.Crawler.CrawlerJob>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Crawler.CrawlerJob>());
+
 // The owner's "rebuild search index" runs here, off the request (it reads every stored copy).
 builder.Services.AddSingleton<Kingshot_Utils.Search.SearchRebuildJob>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Search.SearchRebuildJob>());
@@ -215,11 +216,13 @@ builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.RedeemProxyList>()
 builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.RedeemProxyTasks>();
 builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.RedeemProxySources>();
 builder
-    .Services.AddHttpClient(Kingshot_Utils.GiftCodes.Redeem.RedeemProxySources.ClientName)
+    // The owner's download wait (up to 120 s) is the only deadline, not HttpClient's default 100 s.
+    .Services.AddHttpClient(Kingshot_Utils.GiftCodes.Redeem.RedeemProxySources.ClientName, c => c.Timeout = Timeout.InfiniteTimeSpan)
     .ConfigurePrimaryHttpMessageHandler(Kingshot_Utils.GiftCodes.Redeem.RedeemProxySources.PublicOnlyHandler);
 builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.GiftRedeemService>();
 builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.GiftCodePlayers>();
 builder.Services.AddSingleton<Kingshot_Utils.Security.RecaptchaValidator>();
+
 // Game images are stored in the database and served from /img/<hash>; browsers never load them from elsewhere.
 builder.Services.AddHttpClient(Kingshot_Utils.Images.ImageStore.ClientName);
 builder.Services.AddSingleton<Kingshot_Utils.Images.ImageStore>();
