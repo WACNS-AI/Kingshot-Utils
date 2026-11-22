@@ -1330,6 +1330,7 @@
   <data name="Admin.GiftCodes.SourceKind" xml:space="preserve"><value>طريقة القراءة</value></data>
   <data name="Admin.GiftCodes.Kind.kingshot-net" xml:space="preserve"><value>صفحة رموز الهدايا في Kingshot.net</value></data>
   <data name="Admin.GiftCodes.Kind.section-list" xml:space="preserve"><value>قائمة تحت عنوان</value></data>
+  <data name="Admin.GiftCodes.Kind.kingshot-optimizer" xml:space="preserve"><value>صفحة رموز الهدايا في Kingshot Optimizer</value></data>
   <data name="Admin.GiftCodes.StartMarker" xml:space="preserve"><value>العنوان الذي يسبق الرموز</value></data>
   <data name="Admin.GiftCodes.EndMarker" xml:space="preserve"><value>العنوان الذي يلي الرموز</value></data>
   <data name="Admin.GiftCodes.MarkersHelp" xml:space="preserve"><value>لطريقة "قائمة تحت عنوان": نص العنوان كما هو فوق الرموز الفعّالة، والعنوان التالي (مثل "Expired codes").</value></data>

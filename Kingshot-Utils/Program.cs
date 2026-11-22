@@ -197,6 +197,7 @@ builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Tra
 builder.Services.AddHttpClient(Kingshot_Utils.GiftCodes.Sources.GiftCodeFetcher.ClientName);
 builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Sources.IGiftCodeParser, Kingshot_Utils.GiftCodes.Sources.KingshotNetParser>();
 builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Sources.IGiftCodeParser, Kingshot_Utils.GiftCodes.Sources.SectionListParser>();
+builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Sources.IGiftCodeParser, Kingshot_Utils.GiftCodes.Sources.KingshotOptimizerParser>();
 builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Sources.GiftCodeParsers>();
 builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Sources.GiftCodeFetcher>();
 builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.GiftCodeStore>();

@@ -16,7 +16,7 @@ public class GiftCodeCheckTests
         // Kingshot.net is trusted by default: its two codes publish; the other sources' codes wait for review.
         Assert.Equal(["FORTHEKINGDOM", "VIP777"], (await env.Codes.ActiveAsync()).Select(c => c.Code).Order());
         Assert.Equal(2, env.Published.Count);
-        Assert.Equal(3, run.SourcesChecked);
+        Assert.Equal(4, run.SourcesChecked);
         Assert.Equal(0, run.SourcesFailed);
         var source = await env.SourceAsync(KingshotNet);
         Assert.Equal((SourceState.Ok, 2), (source.State, source.LastFound));
@@ -38,7 +38,8 @@ public class GiftCodeCheckTests
         Assert.Contains("AKeYD8gK8", pending);
         Assert.Contains("Hangul2026", pending);
         Assert.DoesNotContain("VIP777", pending); // VIP777 is published (trusted Kingshot.net), Beebom only adds its name
-        Assert.Equal("Kingshot.net, Beebom", (await env.Codes.FindAsync("VIP777"))!.FoundBy);
+        Assert.Contains("11OFFICIALSTORE08", pending); // Kingshot Optimizer is not trusted by default
+        Assert.Equal("Kingshot.net, Beebom, Kingshot Optimizer", (await env.Codes.FindAsync("VIP777"))!.FoundBy);
     }
 
     [Fact]
@@ -156,13 +157,14 @@ public class GiftCodeCheckTests
 
         var run = await env.Checks.RunAsync(GiftCodeCheckService.TriggerManual);
 
-        // kingshot.net 2 + Pocket Gamer 6 + Beebom 4 listings; FORTHEKINGDOM and VIP777 are each listed twice.
-        Assert.Equal(10, run.NewCodes);
-        Assert.Equal(2, run.DuplicateCodes);
+        // kingshot.net 2 + Pocket Gamer 6 + Beebom 4 + Kingshot Optimizer 3 listings; FORTHEKINGDOM and VIP777 are each
+        // listed three times.
+        Assert.Equal(11, run.NewCodes);
+        Assert.Equal(4, run.DuplicateCodes);
         Assert.Equal(1, run.ExpiredCodes);
         var logged = Assert.Single(await env.Checks.RecentRunsAsync(5));
-        Assert.Equal((10, 2, 1, "manual"), (logged.NewCodes, logged.DuplicateCodes, logged.ExpiredCodes, logged.Trigger));
-        Assert.Equal(3, logged.Details.Count);
+        Assert.Equal((11, 4, 1, "manual"), (logged.NewCodes, logged.DuplicateCodes, logged.ExpiredCodes, logged.Trigger));
+        Assert.Equal(4, logged.Details.Count);
         Assert.NotNull(logged.FinishedUtc);
     }
 
@@ -175,7 +177,7 @@ public class GiftCodeCheckTests
         var run = await env.Checks.RunAsync(GiftCodeCheckService.TriggerManual);
 
         Assert.Equal(0, env.Web.CountFor(Beebom));
-        Assert.Equal(2, run.SourcesChecked);
+        Assert.Equal(3, run.SourcesChecked);
     }
 
     [Fact]

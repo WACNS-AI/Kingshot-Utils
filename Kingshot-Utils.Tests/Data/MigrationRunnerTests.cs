@@ -115,6 +115,7 @@ public class MigrationRunnerTests
                 "0034_crawl_priority",
                 "0035_api_key_account_groups",
                 "0036_api_key_accounts",
+                "0037_gift_source_kingshot_optimizer",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );

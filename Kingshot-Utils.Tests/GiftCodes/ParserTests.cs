@@ -54,6 +54,40 @@ public class ParserTests
     }
 
     [Fact]
+    public void KingshotOptimizer_reads_active_codes_and_never_the_expired_list()
+    {
+        var found = new KingshotOptimizerParser().Parse(
+            RoutingHttpHandler.Fixture("giftcodes_kingshotoptimizer.html"),
+            new(null, null),
+            Now
+        );
+
+        // Rewards ("Gold Key", "1 Gems") and the Copy buttons around each code are not codes; the page gives no dates.
+        Assert.Equal(["11OFFICIALSTORE08", "FORTHEKINGDOM", "VIP777"], found.Select(f => f.Code));
+        Assert.All(found, f => Assert.Null(f.ExpiresUtc));
+        Assert.DoesNotContain(found, f => f.Code is "KS1104" or "Kingshot888" or "NOTACODE99");
+    }
+
+    [Theory]
+    [InlineData("<html><body><h1>Maintenance</h1><code>VIP777</code></body></html>")]
+    [InlineData("<html><body><h2>Expired codes</h2><code>KS1104</code></body></html>")]
+    public void KingshotOptimizer_page_without_the_active_section_finds_nothing(string body) =>
+        Assert.Empty(new KingshotOptimizerParser().Parse(body, new(null, null), Now));
+
+    [Fact]
+    public void KingshotOptimizer_active_section_runs_to_the_end_when_no_heading_follows() =>
+        Assert.Equal(
+            ["NEWCODE1", "OTHER22"],
+            new KingshotOptimizerParser()
+                .Parse(
+                    "<h3 class=\"x\"> Active Codes </h3><div><code>NEWCODE1</code> <code> OTHER22 </code><code>NEWCODE1</code><code>no</code></div>",
+                    new(null, null),
+                    Now
+                )
+                .Select(f => f.Code)
+        );
+
+    [Fact]
     public void KingshotNet_page_without_the_section_finds_nothing() =>
         Assert.Empty(new KingshotNetParser().Parse("<html><body><h1>Maintenance</h1></body></html>", new(null, null), Now));
 
