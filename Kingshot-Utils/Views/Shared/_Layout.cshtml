@@ -1,4 +1,6 @@
 @using System.Globalization
+@using Kingshot_Utils.Features
+@inject Kingshot_Utils.Accounts.HomeKingdomResolver HomeResolver
 @inject SafeSiteSettings SiteSettings
 @inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider FileVersions
 @inject Kingshot_Utils.Accounts.CurrentVisitor Visitor
@@ -28,12 +30,18 @@
     if (await Access.GateAsync(Kingshot_Utils.BearHunt.BearHuntFeatures.View, Context.RequestAborted) is Kingshot_Utils.Access.FeatureGate.Hidden) hidden.Add("bear-hunt");
     if (await Access.GateAsync(Kingshot_Utils.History.HistoryFeatures.Watchlist, Context.RequestAborted) is Kingshot_Utils.Access.FeatureGate.Hidden) hidden.Add("watchlist");
     // The five destinations; the owner's admin page sits in "More" (on phones it is behind "More" too).
-    var tabs = Kingshot_Utils.Features.SiteNavigation.Build(hidden, Visitor.IsOwner);
-    var links = tabs.SelectMany(t => t.Links).ToList();
-    var activeTab = Kingshot_Utils.Features.SiteNavigation.TabFor(section);
+    var tabs = SiteNavigation.Build(hidden, Visitor.IsOwner);
+    // Pages outside the menu (sign-in, errors) mark no tab; the empty section is the home page and marks Home.
+    var sectionInMenu = SiteNavigation.IsKnownSection(section);
+    var activeTab = sectionInMenu ? SiteNavigation.TabFor(section) : null;
     var moreTab = tabs.FirstOrDefault(t => t.Id == "more");
     var moreActive = activeTab == "more";
-    string? Current(string s) => s == section ? "page" : null;
+    string? Current(string s) => sectionInMenu && s == section ? "page" : null;
+    // The account page is for signed-in visitors; signed-out visitors use the sign-in link in the header.
+    IEnumerable<NavLink> Visible(NavTab tab) => tab.Links.Where(l => l.Section != "account" || Visitor.UserId is not null);
+    // The player's own home kingdom (or the site's); no home means no chip.
+    var home = await HomeResolver.ResolveAsync(Context.RequestAborted);
+    var homeKid = home?.Kid.ToString(CultureInfo.InvariantCulture);
     // Offer sign-in only while there is a provider to sign in with, and not on the sign-in pages themselves.
     var showSignIn = Visitor.UserId is null && section != "signin" && AuthProviders.GetAll().Any(p => p.Enabled);
 }
@@ -97,31 +105,43 @@
         <a class="brand" href="~/">
             <img class="brand-mark" src="~/img/brand/mark-on-dark.svg" alt="" width="32" height="32" asp-append-version="true"/>
             <span class="brand-name">@siteName</span>
-            @if (site.HomeKingdomId is > 0)
-            {
-                <span class="brand-sub">@L["Players.KingdomLink", site.HomeKingdomId.Value.ToString(CultureInfo.InvariantCulture)]@if (!string.IsNullOrWhiteSpace(site.HomeAllianceTag))
-                {<span aria-hidden="true"> · </span><span dir="ltr">[@site.HomeAllianceTag.Trim()]</span>}</span>
-            }
         </a>
 
-        @* Links that do not fit move into "More" (site.js, fitTopnav); without scripts the row wraps instead. *@
-        <nav class="topnav" aria-label="@L["Nav.Main"]" data-topnav>
-            @foreach (var item in links)
+        <nav class="topnav" aria-label="@L["Nav.Main"]">
+            @foreach (var tab in tabs)
             {
-                <a class="topnav-link" href="@Url.Content("~" + item.Href)" aria-current="@Current(item.Section)" data-nav="@item.Section">@L[item.LabelKey]</a>
+                var items = Visible(tab).ToList();
+                var tabCurrent = tab.Id == activeTab ? "page" : null;
+                if (items.Count == 1)
+                {
+                    <a class="topnav-link" href="@Url.Content("~" + tab.Href)" data-tab="@tab.Id" data-nav="@items[0].Section" aria-current="@tabCurrent">@L[tab.LabelKey]</a>
+                }
+                else
+                {
+                    <div class="dropdown topnav-item">
+                        <button type="button" class="topnav-link topnav-btn" data-tab="@tab.Id" data-bs-toggle="dropdown" aria-expanded="false" aria-current="@tabCurrent">@L[tab.LabelKey]<span class="topnav-caret" aria-hidden="true"></span></button>
+                        <ul class="dropdown-menu">
+                            @foreach (var item in items)
+                            {
+                                <li><a class="dropdown-item" href="@Url.Content("~" + item.Href)" data-nav="@item.Section" aria-current="@Current(item.Section)">@L[item.LabelKey]</a></li>
+                            }
+                        </ul>
+                    </div>
+                }
             }
-            <div class="dropdown topnav-more" data-topnav-more hidden>
-                <button type="button" class="topnav-link topnav-more-btn" data-bs-toggle="dropdown" aria-expanded="false">@L["Nav.More"]<span class="topnav-caret" aria-hidden="true"></span></button>
-                <ul class="dropdown-menu dropdown-menu-end">
-                    @foreach (var item in links)
-                    {
-                        <li data-nav-more="@item.Section" hidden><a class="dropdown-item" href="@Url.Content("~" + item.Href)" aria-current="@Current(item.Section)">@L[item.LabelKey]</a></li>
-                    }
-                </ul>
-            </div>
         </nav>
 
         <div class="shell-tools">
+            @if (home is not null)
+            {
+                <a class="kingdom-chip" href="@Url.Content("~/kingdoms/" + homeKid)" dir="ltr" aria-label="@L["Players.KingdomLink", homeKid!]">
+                    <span class="kingdom-chip-kid num">#@homeKid</span>
+                    @if (!string.IsNullOrWhiteSpace(home.Tag))
+                    {
+                        <span class="kingdom-chip-tag">[@home.Tag.Trim()]</span>
+                    }
+                </a>
+            }
             <div class="clock" role="group" aria-label="@L["Shell.Clock"]">
                 <span class="clock-utc"><span class="clock-zone">UTC</span> <span id="utc-clock" class="num">@nowUtc.ToString("HH:mm", CultureInfo.InvariantCulture)</span></span>
                 <span class="clock-local" hidden><span id="local-clock" class="num"></span> <span class="clock-zone">@L["Shell.YourTime"]</span></span>
@@ -242,26 +262,34 @@
 <nav class="tabbar" aria-label="@L["Nav.Main"]">
     @foreach (var tab in tabs.Where(t => t.Id != "more"))
     {
-        <a class="tab" href="@Url.Content("~" + tab.Href)" aria-current="@(tab.Id == activeTab ? "page" : null)">@L[tab.LabelKey]</a>
+        <a class="tab" href="@Url.Content("~" + tab.Href)" data-tab="@tab.Id" aria-current="@(tab.Id == activeTab ? "page" : null)">
+            <partial name="_NavIcon" model="@tab.IconId"/>
+            <span class="tab-label">@L[tab.LabelKey]</span>
+        </a>
     }
+    @* "More" is a native disclosure, so the sheet works without scripts; site.js only closes it on an outside tap or Escape. *@
     @if (moreTab is not null)
     {
-        <div class="dropup tab-more">
-            <button type="button" class="tab@(moreActive ? " is-active" : "")" data-bs-toggle="dropdown" aria-expanded="false">@L[moreTab.LabelKey]</button>
-            <ul class="dropdown-menu dropdown-menu-end">
-                @foreach (var item in moreTab.Links)
-                {
-                    <li><a class="dropdown-item" href="@Url.Content("~" + item.Href)" aria-current="@Current(item.Section)">@L[item.LabelKey]</a></li>
-                }
-            </ul>
-        </div>
+        <details class="kc-more" id="more-sheet">
+            <summary class="tab" data-tab="more" aria-current="@(moreActive ? "page" : null)">
+                <partial name="_NavIcon" model="@moreTab.IconId"/>
+                <span class="tab-label">@L[moreTab.LabelKey]</span>
+            </summary>
+            <div class="kc-more-sheet">
+                <ul class="kc-more-list">
+                    @foreach (var item in Visible(moreTab))
+                    {
+                        <li><a class="kc-more-link" href="@Url.Content("~" + item.Href)" data-nav="@item.Section" aria-current="@Current(item.Section)">@L[item.LabelKey]</a></li>
+                    }
+                </ul>
+            </div>
+        </details>
     }
 </nav>
 
 @* Spoken result of a copy button (site.js fills it from these texts). *@
 <p id="copy-status" class="visually-hidden" aria-live="polite" data-copied="@L["Copy.Done"]" data-copy-failed="@L["Copy.Failed"]"></p>
 
-<script src="~/lib/jquery/dist/jquery.min.js" asp-append-version="true"></script>
 <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js" asp-append-version="true"></script>
 <script src="~/js/site.js" asp-append-version="true"></script>
 @await RenderSectionAsync("Scripts", required: false)

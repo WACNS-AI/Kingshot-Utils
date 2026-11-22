@@ -17,12 +17,13 @@ public class SiteNavigationTests
     [Fact]
     public void Tabs_have_their_fixed_addresses_and_icons()
     {
-        var tabs = SiteNavigation.Build(None, isOwner: false).ToDictionary(t => t.Id);
+        var tabs = SiteNavigation.Build(None, isOwner: false);
+        var byId = tabs.ToDictionary(t => t.Id);
 
-        Assert.Equal("/", tabs["home"].Href);
-        Assert.Equal("/kvk", tabs["kvk"].Href);
-        Assert.Equal("/events", tabs["events"].Href);
-        Assert.Equal(["home", "scout", "kvk", "events", "more"], tabs.Values.Select(t => t.IconId).ToArray());
+        Assert.Equal("/", byId["home"].Href);
+        Assert.Equal("/kvk", byId["kvk"].Href);
+        Assert.Equal("/events", byId["events"].Href);
+        Assert.Equal(["home", "scout", "kvk", "events", "more"], tabs.Select(t => t.IconId).ToArray());
     }
 
     [Fact]

@@ -170,7 +170,7 @@
   --ks-gutter: 16px;
   --ks-content-max: 1200px;
   --ks-header-h: 56px;
-  --ks-tabbar-h: 64px;
+  --ks-tabbar-h: 72px;
   --ks-rule: 4px;
   --ks-stitch-rule: 2px dashed var(--ks-stitch);
   --ks-shadow-raised: 0 6px 18px color-mix(in srgb, var(--ks-shade) 45%, transparent);
@@ -367,15 +367,16 @@ h1, h2, h3 {
 }
 
 /* ------------------------------------------------------------------ shell -- */
+/* The header: near-black over the page glow, one gold hairline under it (mockup D). */
 .shell {
-  background: var(--ks-indigo);
+  background: color-mix(in srgb, var(--ks-bg) 92%, transparent);
   color: var(--ks-on-indigo);
-  border-block-end: var(--ks-rule) solid var(--ks-wool-weld);
+  border-block-end: 1px solid var(--ks-line-gold);
 }
 
 .shell :focus-visible,
-.tabbar > .tab:focus-visible,
-.tab-more > .tab:focus-visible {
+.tabbar .tab:focus-visible,
+.topnav :focus-visible {
   outline-color: var(--ks-focus-on-indigo);
 }
 
@@ -415,6 +416,17 @@ h1, h2, h3 {
   color: var(--ks-text);
 }
 
+/* The site name in the display face, gold, spaced capitals (Latin only; see :lang(ar)). */
+.brand-name {
+  font-family: var(--ks-font-display);
+  font-size: 1.0625rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ks-gold-bright);
+}
+
+/* The desktop menu; the phone header has none (the bottom bar does that job). */
 .topnav {
   display: none;
 }
@@ -424,6 +436,34 @@ h1, h2, h3 {
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
+}
+
+/* The player's home kingdom (or the site's): a mono chip that opens the kingdom page. */
+.kingdom-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 44px;
+  padding-inline: 10px;
+  border: 1px solid var(--ks-line-gold);
+  border-radius: var(--ks-radius);
+  background: color-mix(in srgb, var(--ks-panel) 80%, transparent);
+  color: var(--ks-text);
+  font-family: var(--ks-font-mono);
+  font-size: var(--ks-text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.kingdom-chip:hover {
+  border-color: var(--ks-gold);
+  color: var(--ks-gold-bright);
+}
+
+.kingdom-chip-tag {
+  color: var(--ks-text-mute);
+  font-weight: 400;
 }
 
 .clock {
@@ -472,7 +512,7 @@ h1, h2, h3 {
   font-weight: 500;
   cursor: pointer;
   /* SVG chevron, positioned at the inline end */
-  background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23B9C2D3' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 9px center;
+  background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23BDB4A1' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 9px center;
 }
 
 [dir="rtl"] .lang-select {
@@ -558,8 +598,8 @@ h1, h2, h3 {
 .chronicle {
   margin-block-start: 12px;
   padding-block: 8px;
-  background: var(--ks-linen-deep);
-  border-block: var(--ks-stitch-rule);
+  background: var(--ks-panel);
+  border-block: 1px solid var(--ks-line);
   /* aligns inner padding with .page on wide screens */
   --chronicle-pad: max(var(--ks-gutter), calc((100% - var(--ks-content-max)) / 2 + var(--ks-gutter)));
 }
@@ -567,7 +607,7 @@ h1, h2, h3 {
 .chronicle-title {
   margin: 0 0 6px;
   padding-inline: var(--chronicle-pad);
-  color: var(--ks-mute);
+  color: var(--ks-gold);
   font-size: var(--ks-text-xs);
   font-weight: 600;
   letter-spacing: var(--ks-tracking-label);
@@ -842,94 +882,154 @@ a.chip:hover .chip-text {
   inline-size: 100%;
   max-inline-size: var(--ks-content-max);
   margin-inline: auto;
-  padding-block: 16px 24px;
+  padding-block: 20px 28px;
   padding-inline: var(--ks-gutter);
-  border-block-start: 1px solid var(--ks-hairline);
-  color: var(--ks-mute);
+  border-block-start: 1px solid var(--ks-line);
+  color: var(--ks-text-mute);
   font-size: var(--ks-text-sm);
+  line-height: 1.6;
 }
 
 .site-footer p {
   margin: 0 0 4px;
 }
 
+.site-footer a {
+  color: var(--ks-gold);
+}
+
+.site-footer a:hover {
+  color: var(--ks-gold-bright);
+}
+
 /* -------------------------------------------------- phone bottom tab bar -- */
+/* Five destinations in a 72px bar: an outline icon over its label; the current one carries a gold tint (mockup D). */
 .tabbar {
   position: fixed;
   inset-inline: 0;
   inset-block-end: 0;
   z-index: 1030;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 2px;
   block-size: calc(var(--ks-tabbar-h) + env(safe-area-inset-bottom, 0px));
-  padding-block-end: env(safe-area-inset-bottom, 0px);
-  background: var(--ks-indigo);
-  border-block-start: 3px solid var(--ks-wool-weld);
+  padding-block: 6px calc(6px + env(safe-area-inset-bottom, 0px));
+  padding-inline: 4px;
+  background: color-mix(in srgb, var(--ks-bg) 94%, transparent);
+  border-block-start: 1px solid var(--ks-line-gold);
 }
 
 body {
   padding-block-end: calc(var(--ks-tabbar-h) + env(safe-area-inset-bottom, 0px));
 }
 
-.tab-more {
-  display: flex;
-}
-
 .tab {
   display: flex;
-  flex: 1;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 4px;
+  min-block-size: 44px;
   min-inline-size: 0;
-  padding: 0 2px;
+  margin: 0;
+  padding: 4px 2px;
   border: 0;
+  border-radius: var(--ks-radius);
   background: transparent;
-  color: var(--ks-on-indigo-muted);
+  color: var(--ks-text-mute);
   font: inherit;
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
+  font-weight: 500;
   line-height: 1.2;
   text-align: center;
   text-decoration: none;
   overflow-wrap: anywhere;
+  cursor: pointer;
 }
 
-.tab::before {
-  content: "";
-  inline-size: 22px;
-  block-size: 4px;
-  border-radius: 2px;
-  background: var(--ks-indigo-marker);
-  transition: background-color 200ms var(--ks-ease-out), inline-size 200ms var(--ks-ease-out);
+.tab-icon {
+  flex: none;
+  inline-size: 24px;
+  block-size: 24px;
 }
 
-.tab:hover,
-.tab[aria-current="page"],
-.tab.is-active,
-.tab[aria-expanded="true"] {
+.tab:hover {
   color: var(--ks-text);
 }
 
-.tab[aria-current="page"]::before,
-.tab.is-active::before {
-  inline-size: 28px;
-  background: var(--ks-wool-weld);
+.tab[aria-current="page"] {
+  color: var(--ks-gold-bright);
+  background: var(--ks-tint-weld);
 }
 
-.tab-more .dropdown-menu {
-  margin-block-end: 8px !important;
+/* "More" is a native disclosure: its summary is the tab, and the sheet rises above the bar. */
+.kc-more {
+  display: flex;
+  min-inline-size: 0;
 }
 
-.tab-more .dropdown-item {
+.kc-more > summary {
+  flex: 1 1 auto;
+  list-style: none;
+}
+
+.kc-more > summary::-webkit-details-marker {
+  display: none;
+}
+
+.kc-more[open] > summary {
+  color: var(--ks-text);
+  background: var(--ks-tint-weld);
+}
+
+.kc-more-sheet {
+  display: none;
+}
+
+.kc-more[open] > .kc-more-sheet {
+  display: block;
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 100%;
+  max-block-size: 60vh;
+  overflow-y: auto;
+  padding: 8px var(--ks-gutter) 12px;
+  background: var(--ks-panel);
+  border-block-start: 1px solid var(--ks-line-gold);
+  border-start-start-radius: var(--ks-radius-lg);
+  border-start-end-radius: var(--ks-radius-lg);
+  box-shadow: var(--ks-shadow-raised);
+}
+
+.kc-more-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kc-more-list > li + li {
+  border-block-start: 1px solid var(--ks-line);
+}
+
+.kc-more-link {
   display: flex;
   align-items: center;
   min-block-size: 44px;
+  padding-inline: 12px;
+  color: var(--ks-text);
+  font-size: var(--ks-text-md);
+  text-decoration: none;
 }
 
-.dropdown-item[aria-current="page"] {
+.kc-more-link:hover {
+  background: var(--ks-panel-raised);
+}
+
+.kc-more-link[aria-current="page"] {
+  color: var(--ks-gold-bright);
   font-weight: 600;
-  background: var(--ks-tint-woad);
+  background: var(--ks-tint-weld);
 }
 
 /* ------------------------------------------------------------- ≥ 768px -- */
@@ -951,52 +1051,75 @@ body {
     margin-inline-end: 0;
   }
 
-  /* The menu takes the room left between the brand and the tools. Without scripts it wraps onto a second row; with
-     scripts the links that do not fit move into "More" (site.js, fitTopnav). */
+  /* The five destinations in the row; a destination with several pages opens a dropdown of them. */
   .topnav {
     display: flex;
     flex: 1 1 0;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: stretch;
     min-inline-size: 0;
-    gap: 0 4px;
+    gap: 0 2px;
     margin-inline-start: 16px;
     align-self: stretch;
     margin-block: -6px;
   }
 
-  .js .topnav {
-    flex-wrap: nowrap;
+  .topnav-item {
+    display: flex;
   }
 
-  .topnav-link {
+  .topnav-link,
+  .topnav-btn {
     position: relative;
     display: flex;
     flex-shrink: 0;
     align-items: center;
+    gap: 6px;
     min-block-size: 44px;
     padding-inline: 10px;
-    color: var(--ks-on-indigo-muted);
+    border: 0;
+    background: none;
+    color: var(--ks-text-mute);
+    font: inherit;
     font-size: 0.875rem;
     font-weight: 500;
     white-space: nowrap;
     text-decoration: none;
+    cursor: pointer;
   }
 
-  .topnav-link[hidden],
-  .topnav-more[hidden] {
-    display: none;
+  .topnav-link::after,
+  .topnav-btn::after {
+    content: "";
+    position: absolute;
+    inset-inline: 10px;
+    inset-block-end: 0;
+    block-size: 2px;
+    background: transparent;
+    transition: background-color 200ms var(--ks-ease-out);
   }
 
-  .topnav-more {
-    display: flex;
-    flex-shrink: 0;
+  .topnav-link:hover,
+  .topnav-btn:hover,
+  .topnav-btn[aria-expanded="true"],
+  .topnav-link[aria-current="page"],
+  .topnav-btn[aria-current="page"] {
+    color: var(--ks-text);
   }
 
-  .topnav-more-btn {
-    gap: 6px;
-    border: 0;
-    background: none;
+  .topnav-link[aria-current="page"],
+  .topnav-btn[aria-current="page"] {
+    color: var(--ks-gold-bright);
+  }
+
+  .topnav-link:hover::after,
+  .topnav-btn:hover::after {
+    background: var(--ks-line-gold);
+  }
+
+  .topnav-link[aria-current="page"]::after,
+  .topnav-btn[aria-current="page"]::after {
+    background: var(--ks-gold);
   }
 
   .topnav-caret {
@@ -1006,42 +1129,27 @@ body {
     border-block-start: 5px solid currentColor;
   }
 
-  .topnav-more-btn.is-active {
-    color: var(--ks-text);
+  .topnav .dropdown-menu {
+    --bs-dropdown-bg: var(--ks-panel);
+    --bs-dropdown-border-color: var(--ks-line-gold);
+    --bs-dropdown-link-color: var(--ks-text);
+    --bs-dropdown-link-hover-color: var(--ks-gold-bright);
+    --bs-dropdown-link-hover-bg: var(--ks-panel-raised);
+    --bs-dropdown-link-active-color: var(--ks-gold-bright);
+    --bs-dropdown-link-active-bg: var(--ks-tint-weld);
   }
 
-  .topnav-more-btn.is-active::after {
-    background: var(--ks-wool-weld);
+  .topnav .dropdown-item {
+    display: flex;
+    align-items: center;
+    min-block-size: 44px;
   }
 
-  .topnav-more .dropdown-item[aria-current="page"] {
+  .topnav .dropdown-item[aria-current="page"] {
     font-weight: 600;
   }
 
-  .topnav-link::after {
-    content: "";
-    position: absolute;
-    inset-inline: 10px;
-    inset-block-end: 0;
-    block-size: 4px;
-    border-radius: 2px 2px 0 0;
-    background: transparent;
-    transition: background-color 200ms var(--ks-ease-out);
-  }
-
-  .topnav-link:hover,
-  .topnav-link[aria-current="page"] {
-    color: var(--ks-text);
-  }
-
-  .topnav-link:hover::after {
-    background: var(--ks-indigo-marker);
-  }
-
-  .topnav-link[aria-current="page"]::after {
-    background: var(--ks-wool-weld);
-  }
-
+  /* Between 768px and 1100px the UTC clock would push the menu off its row; the menu and the tools win. */
   .clock {
     flex-direction: row;
     align-items: center;
@@ -1050,6 +1158,28 @@ body {
 
   .page-title {
     font-size: 1.75rem;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1099.98px) {
+  .clock {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .kingdom-chip-tag {
+    display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .brand {
+    font-size: 1rem;
+  }
+
+  .shell-bar {
+    gap: 6px;
   }
 }
 
@@ -1075,14 +1205,10 @@ body {
   }
 }
 
-@media (max-width: 380px) {
-  .brand {
-    font-size: 1rem;
-  }
-
-  .shell-bar {
-    gap: 6px;
-  }
+/* Arabic joins its letters: the Latin capitals and spacing of the site name do not apply. */
+:lang(ar) .brand-name {
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 /* ------------------------------------------------------- reduced motion -- */
@@ -2966,7 +3092,7 @@ th[aria-sort="descending"] .sort-up {
 }
 
 /* ------------------------------------------------------------ brand line -- */
-/* The stitched shield on the start side, spanning the name and the kingdom line (DESIGN.md, Logo). */
+/* The stitched shield on the start side, the name beside it (DESIGN.md, Logo). */
 .brand {
   display: inline-grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -2976,27 +3102,25 @@ th[aria-sort="descending"] .sort-up {
 }
 
 .brand-mark {
-  grid-row: 1 / span 2;
+  grid-row: 1;
   inline-size: 32px;
   block-size: 32px;
   flex: none;
 }
 
-.brand > .brand-name,
-.brand > .brand-sub {
+.brand > .brand-name {
   grid-column: 2;
   justify-self: start;
 }
 
-/* Phones: the clock, language and account buttons leave no room for the name, which would cut to "Kin…". The shield
+/* Phones: the clock, kingdom and language controls leave no room for the name, which would cut to "Kin…". The shield
    stands alone; the name stays in the link for screen readers. */
 @media (max-width: 480px) {
   .brand {
     column-gap: 0;
   }
 
-  .brand > .brand-name,
-  .brand > .brand-sub {
+  .brand > .brand-name {
     position: absolute;
     inline-size: 1px;
     block-size: 1px;
@@ -3004,13 +3128,6 @@ th[aria-sort="descending"] .sort-up {
     clip-path: inset(50%);
     white-space: nowrap;
   }
-}
-
-.brand-sub {
-  color: var(--ks-on-indigo-muted);
-  font-size: var(--ks-text-xs);
-  font-weight: 400;
-  letter-spacing: 0;
 }
 
 /* ------------------------------------------------------------------ home -- */

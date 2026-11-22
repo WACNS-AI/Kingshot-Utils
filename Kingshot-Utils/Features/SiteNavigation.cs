@@ -12,7 +12,7 @@ public sealed record NavTab(string Id, string Href, string LabelKey, string Icon
 /// </summary>
 public static class SiteNavigation
 {
-    private sealed record TabSpec(string Id, string? Href, string LabelKey, string IconId, NavLink[] Links);
+    private sealed record TabSpec(string Id, string? Href, string LabelKey, string IconId, IReadOnlyList<NavLink> Links);
 
     private static readonly TabSpec[] Specs =
     [
@@ -103,6 +103,9 @@ public static class SiteNavigation
 
         return tabs;
     }
+
+    /// <summary>True when the section belongs to a page in the menu (the empty home section included).</summary>
+    public static bool IsKnownSection(string section) => TabOfSection.ContainsKey(section);
 
     /// <summary>The tab id for a request's first path segment (the section); unknown sections go to home.</summary>
     public static string TabFor(string section) => TabOfSection.TryGetValue(section, out var tab) ? tab : "home";
