@@ -136,6 +136,54 @@ public class SiteCssTests
         Assert.Equal("#1A1610", Hex(tokens, "--ks-on-gold"));
     }
 
+    private static string FontsDir => Path.Combine(RepoRoot(), "Kingshot-Utils", "wwwroot", "fonts");
+
+    private static readonly Regex FontFaceSrc = new(@"src:\s*url\(""?([^"")]+)""?\)", RegexOptions.Compiled);
+
+    [Fact]
+    public void Every_font_face_points_to_an_existing_woff2()
+    {
+        var urls = FontFaceSrc.Matches(SiteCss).Select(m => m.Groups[1].Value).ToList();
+        Assert.Equal(4, urls.Count);
+
+        var cssDir = Path.Combine(RepoRoot(), "Kingshot-Utils", "wwwroot", "css");
+        foreach (var url in urls)
+        {
+            Assert.EndsWith(".woff2", url);
+            var path = Path.GetFullPath(Path.Combine(cssDir, url));
+            Assert.True(File.Exists(path), $"font-face src missing: {url}");
+            var magic = File.ReadAllBytes(path).Take(4).ToArray();
+            Assert.Equal("wOF2", System.Text.Encoding.ASCII.GetString(magic));
+        }
+    }
+
+    [Fact]
+    public void Font_faces_use_font_display_swap()
+    {
+        var faces = Regex.Matches(SiteCss, @"@font-face\s*\{([^}]*)\}").Select(m => m.Groups[1].Value);
+        Assert.All(faces, body => Assert.Contains("font-display: swap", body));
+    }
+
+    [Fact]
+    public void Fonts_are_lighter_than_before()
+    {
+        var files = Directory.GetFiles(FontsDir, "*.woff2");
+        Assert.NotEmpty(files);
+        var total = files.Sum(f => new FileInfo(f).Length);
+        Assert.True(total < 278_544, $"woff2 fonts total {total} bytes, not below the old 278,544-byte TTF");
+    }
+
+    [Theory]
+    [InlineData("ReadexPro")]
+    [InlineData("Cinzel")]
+    [InlineData("ReemKufi")]
+    [InlineData("JetBrainsMono")]
+    public void Each_font_has_its_licence(string family)
+    {
+        Assert.True(File.Exists(Path.Combine(FontsDir, family + "-Variable.woff2")), $"{family}-Variable.woff2 missing");
+        Assert.True(File.Exists(Path.Combine(FontsDir, family + "-OFL.txt")), $"{family}-OFL.txt missing");
+    }
+
     [Fact]
     public void Document_is_dark_and_uses_the_brand_theme_colour()
     {
