@@ -123,6 +123,49 @@ public sealed class GiftCodePlayers(
             .Select(r => r.ToPlayer())
             .ToList();
 
+    /// <summary>
+    /// One page of registered players, newest first, narrowed by the admin filters: <paramref name="q"/> matches part of
+    /// the ID, the name or the alliance tag; <paramref name="paused"/> and <paramref name="source"/> when given. Also
+    /// returns how many players match in all.
+    /// </summary>
+    public async Task<(IReadOnlyList<GiftCodePlayer> Rows, long Matches)> SearchAsync(
+        string? q,
+        bool? paused,
+        string? source,
+        int page,
+        int pageSize,
+        CancellationToken ct = default
+    )
+    {
+        var where = new List<string>();
+        if (!string.IsNullOrWhiteSpace(q))
+            where.Add(
+                $"(governor_id LIKE CONCAT('%', @q, '%') {SqlLike.EscapeClause} OR nickname LIKE CONCAT('%', @q, '%') {SqlLike.EscapeClause} "
+                    + $"OR alliance_tag LIKE CONCAT('%', @q, '%') {SqlLike.EscapeClause})"
+            );
+        if (paused is not null)
+            where.Add("paused = @paused");
+        if (source is not null)
+            where.Add("source = @source");
+        var filter = where.Count == 0 ? "" : "WHERE " + string.Join(" AND ", where);
+        var args = new
+        {
+            q = q is null ? null : SqlLike.Escape(q.Trim()),
+            paused,
+            source,
+            limit = pageSize,
+            offset = (long)(Math.Max(1, page) - 1) * pageSize,
+        };
+        var matches = await db.ExecuteScalarAsync<long>($"SELECT COUNT(*) FROM gift_code_players {filter}", args, ct).ConfigureAwait(false);
+        var rows = await db.QueryAsync<Row>(
+                $"SELECT {Columns} FROM gift_code_players {filter} ORDER BY created_utc DESC, governor_id LIMIT @limit OFFSET @offset",
+                args,
+                ct: ct
+            )
+            .ConfigureAwait(false);
+        return (rows.Select(r => r.ToPlayer()).ToList(), matches);
+    }
+
     public async Task<(long Total, long Paused)> CountsAsync(CancellationToken ct = default)
     {
         var total = await db.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM gift_code_players", ct: ct);

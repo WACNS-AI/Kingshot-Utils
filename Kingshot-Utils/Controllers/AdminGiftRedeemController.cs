@@ -82,9 +82,19 @@ public sealed record AdminGiftRedeemPageModel(
     string? DoneDetail3 = null,
     IReadOnlyList<ExitStatus>? Exits = null,
     IReadOnlyList<GiftProxyEntry>? Proxies = null,
-    ProxyTaskStatus? ProxyTask = null
+    ProxyTaskStatus? ProxyTask = null,
+    PlayerListFilter? PlayerFilter = null,
+    long PlayerMatches = 0,
+    ProxyListFilter? ProxyFilter = null,
+    IReadOnlyList<GiftProxyEntry>? ProxiesShown = null
 )
 {
+    public PlayerListFilter PlayerList => PlayerFilter ?? PlayerListFilter.None;
+    public ProxyListFilter ProxyList => ProxyFilter ?? ProxyListFilter.None;
+
+    /// <summary>Pages of the filtered registered-ID list.</summary>
+    public int PlayerPages => (int)Math.Max(1, (PlayerMatches + AdminGiftRedeemController.PlayersPageSize - 1) / AdminGiftRedeemController.PlayersPageSize);
+
     /// <summary>Calls the queue can make per minute: the owner's limit on every connection.</summary>
     public int CallsPerMinute => Math.Clamp(Settings.GiftRedeemPerMinute, 1, 60) * Math.Max(1, Exits?.Count ?? 1);
 }
@@ -119,7 +129,7 @@ public sealed class AdminGiftRedeemController(
     TimeProvider time
 ) : Controller
 {
-    public const int PlayersShown = 200;
+    public const int PlayersPageSize = 100;
     public const int ClaimsPageSize = 100;
     public const int MaxTags = 20;
     public const int MaxSyncAlliances = 20;
@@ -165,7 +175,21 @@ public sealed class AdminGiftRedeemController(
     private static readonly char[] IdSeparators = [',', ';', ' ', '\n', '\r', '\t'];
 
     [HttpGet("")]
-    public async Task<IActionResult> Index(string? done, string? error, string? n, string? k, string? x, CancellationToken ct)
+    public async Task<IActionResult> Index(
+        string? done,
+        string? error,
+        string? n,
+        string? k,
+        string? x,
+        string? pq,
+        string? ps,
+        string? psrc,
+        string? pp,
+        string? xq,
+        string? xs,
+        string? xt,
+        CancellationToken ct
+    )
     {
         var s = await settings.GetAsync(ct);
         return View(
@@ -177,7 +201,9 @@ public sealed class AdminGiftRedeemController(
                 Digits(n),
                 ct,
                 Digits(k),
-                Digits(x)
+                Digits(x),
+                PlayerListFilter.From(pq, ps, psrc, pp),
+                ProxyListFilter.From(xq, xs, xt)
             )
         );
     }
@@ -205,11 +231,24 @@ public sealed class AdminGiftRedeemController(
         string? detail,
         CancellationToken ct,
         string? detail2 = null,
-        string? detail3 = null
+        string? detail3 = null,
+        PlayerListFilter? playerFilter = null,
+        ProxyListFilter? proxyFilter = null
     )
     {
         var state = await redeem.StateAsync(ct);
         var (total, paused) = await players.CountsAsync(ct);
+        playerFilter ??= PlayerListFilter.None;
+        proxyFilter ??= ProxyListFilter.None;
+        var (shown, matches) = await players.SearchAsync(
+            playerFilter.Q,
+            playerFilter.Paused,
+            playerFilter.Source,
+            playerFilter.Page,
+            PlayersPageSize,
+            ct
+        );
+        var proxies = proxyList.Entries(s);
         return new AdminGiftRedeemPageModel(
             form,
             s,
@@ -219,7 +258,7 @@ public sealed class AdminGiftRedeemController(
             await redeem.PendingWorkAsync(ct),
             total,
             paused,
-            await players.ListAsync(PlayersShown, ct),
+            shown,
             s.RecaptchaSecretProtected is not null,
             errors,
             done,
@@ -227,8 +266,12 @@ public sealed class AdminGiftRedeemController(
             detail2,
             detail3,
             exits.Status(s),
-            proxyList.Entries(s),
-            proxyTasks.Status
+            proxies,
+            proxyTasks.Status,
+            playerFilter,
+            matches,
+            proxyFilter,
+            proxyFilter.Apply(proxies)
         );
     }
 

@@ -12,6 +12,16 @@
     string Plain(DateTime d) => d.ToString("yyyy-MM-dd HH:mm", inv) + " UTC";
     bool Bad(string code) => Model.Errors.Contains(code);
     string Num(long v) => v.ToString("N0", CultureInfo.CurrentCulture);
+    var pf = Model.PlayerList;
+    var xf = Model.ProxyList;
+    // A list's link keeps the other list's filters, so filtering one does not reset the other.
+    string ListUrl(IEnumerable<(string Key, string Value)> pairs, string anchor)
+    {
+        var query = string.Join("&", pairs.Select(p => p.Key + "=" + Uri.EscapeDataString(p.Value)));
+        return "/admin/gift-redeem" + (query.Length > 0 ? "?" + query : "") + "#" + anchor;
+    }
+    string PlayerPageUrl(int page) =>
+        ListUrl(pf.Pairs().Concat(page > 1 ? [("pp", page.ToString(inv))] : []).Concat(xf.Pairs()), "players");
     var minutes = (long)Math.Ceiling(Model.PendingWork / (double)Model.CallsPerMinute);
 }
 
@@ -209,6 +219,59 @@
     else
     {
         <p class="meta" data-proxies-stored="@proxyEntries.Count">@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.ProxiesStored"].Value, Num(proxyEntries.Count), Num(RedeemProxyList.MaxProxies(Model.Settings)))</p>
+        var shownProxies = Model.ProxiesShown ?? proxyEntries;
+        var working = proxyEntries.Count(e => e.Check is { Ok: true });
+        var failing = proxyEntries.Count(e => e.Check is { Ok: false });
+        <details class="admin-fold" open="@(xf.Any || proxyEntries.Count <= 10)" data-proxies-fold>
+            <partial name="_AdminFold" model='(L["Admin.GiftRedeem.ProxyListTitle"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.ProxyListHint"].Value, Num(working), Num(failing), Num(proxyEntries.Count - working - failing)))' />
+            <div class="admin-fold-body">
+        <form method="get" action="/admin/gift-redeem#proxies" class="admin-list-filters" role="search" data-proxies-filter>
+            @foreach (var (key, value) in pf.Pairs(withPage: true))
+            {
+                <input type="hidden" name="@key" value="@value" />
+            }
+            <div class="admin-list-filter-q">
+                <label class="form-label" for="pxf-q">@L["Admin.GiftRedeem.Filter.Search"]</label>
+                <input class="form-control" id="pxf-q" name="xq" type="search" dir="ltr" maxlength="@ProxyListFilter.MaxQuery" autocomplete="off" value="@xf.Q" placeholder="@L["Admin.GiftRedeem.Filter.ProxyHint"]" />
+            </div>
+            <div>
+                <label class="form-label" for="pxf-s">@L["Admin.GiftRedeem.ProxyStatus"]</label>
+                <select class="form-select" id="pxf-s" name="xs">
+                    <option value="">@L["Admin.GiftRedeem.Filter.All"]</option>
+                    @foreach (var st in ProxyListFilter.States)
+                    {
+                        <option value="@st" selected="@(xf.State == st)">@L[$"Admin.GiftRedeem.Filter.Proxy.{st}"]</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label class="form-label" for="pxf-t">@L["Admin.GiftRedeem.ProxyType"]</label>
+                <select class="form-select" id="pxf-t" name="xt">
+                    <option value="">@L["Admin.GiftRedeem.Filter.All"]</option>
+                    @foreach (var scheme in RedeemProxy.Schemes)
+                    {
+                        <option value="@scheme" selected="@(xf.Type == scheme)">@scheme.ToUpperInvariant()</option>
+                    }
+                </select>
+            </div>
+            <div class="admin-list-filter-actions">
+                <button type="submit" class="btn btn-primary">@L["Admin.GiftRedeem.Filter.Apply"]</button>
+                @if (xf.Any)
+                {
+                    <a class="btn btn-link" href="@ListUrl(pf.Pairs(withPage: true), "proxies")" data-proxies-filter-clear>@L["Admin.GiftRedeem.Filter.Clear"]</a>
+                }
+            </div>
+        </form>
+        @if (xf.Any)
+        {
+            <p class="meta" data-proxies-matches="@shownProxies.Count">@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.Filter.Matches"].Value, Num(shownProxies.Count), Num(proxyEntries.Count))</p>
+        }
+        @if (shownProxies.Count == 0)
+        {
+            <p class="meta" data-proxies-none-match>@L["Admin.GiftRedeem.Filter.NoProxies"]</p>
+        }
+        else
+        {
         <div class="table-responsive panel panel--flush">
             <table class="data-table log-table">
                 <thead>
@@ -221,7 +284,7 @@
                 </tr>
                 </thead>
                 <tbody>
-                @foreach (var p in proxyEntries)
+                @foreach (var p in shownProxies)
                 {
                     <tr data-proxy="@p.Proxy.Label" data-proxy-ok="@(p.Check is null ? "unknown" : p.Check.Ok ? "yes" : "no")">
                         <td dir="ltr"><code>@p.Proxy.Label</code></td>
@@ -254,6 +317,9 @@
                 </tbody>
             </table>
         </div>
+        }
+            </div>
+        </details>
         <div class="crawler-actions">
             <form method="post" action="/admin/gift-redeem/proxies/check">
                 @Html.AntiForgeryToken()
@@ -410,17 +476,63 @@
     @* ------------------------------------------------------------ players *@
     </section>
 
-    <section class="admin-card">
+    <section class="admin-card" aria-labelledby="players">
     <div class="admin-card-head">
-        <h2 class="admin-card-title">@L["Admin.GiftRedeem.Registered"]</h2>
+        <h2 class="admin-card-title" id="players">@L["Admin.GiftRedeem.Registered"]</h2>
     </div>
-    <p class="meta">@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.RegisteredHelp"].Value, Num(AdminGiftRedeemController.PlayersShown))</p>
-    @if (Model.Recent.Count == 0)
+    @if (Model.Players == 0)
     {
         <p class="meta" data-players-empty>@L["Admin.GiftRedeem.NoPlayers"]</p>
     }
     else
     {
+        <details class="admin-fold" open="@(pf.Any || pf.Page > 1 || Model.Players <= 10)" data-players-fold>
+            <partial name="_AdminFold" model='(L["Admin.GiftRedeem.RegisteredList"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.RegisteredHint"].Value, Num(Model.Players), Num(Model.PausedPlayers)))' />
+            <div class="admin-fold-body">
+        <form method="get" action="/admin/gift-redeem#players" class="admin-list-filters" role="search" data-players-filter>
+            @foreach (var (key, value) in xf.Pairs())
+            {
+                <input type="hidden" name="@key" value="@value" />
+            }
+            <div class="admin-list-filter-q">
+                <label class="form-label" for="plf-q">@L["Admin.GiftRedeem.Filter.Search"]</label>
+                <input class="form-control" id="plf-q" name="pq" type="search" dir="auto" maxlength="@PlayerListFilter.MaxQuery" autocomplete="off" value="@pf.Q" placeholder="@L["Admin.GiftRedeem.Filter.PlayerHint"]" />
+            </div>
+            <div>
+                <label class="form-label" for="plf-s">@L["Admin.GiftCodes.SourceState"]</label>
+                <select class="form-select" id="plf-s" name="ps">
+                    <option value="">@L["Admin.GiftRedeem.Filter.All"]</option>
+                    @foreach (var st in PlayerListFilter.States)
+                    {
+                        <option value="@st" selected="@(pf.State == st)">@L[$"Admin.GiftRedeem.Filter.Player.{st}"]</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label class="form-label" for="plf-src">@L["Admin.GiftRedeem.Source"]</label>
+                <select class="form-select" id="plf-src" name="psrc">
+                    <option value="">@L["Admin.GiftRedeem.Filter.All"]</option>
+                    @foreach (var src in PlayerListFilter.Sources)
+                    {
+                        <option value="@src" selected="@(pf.Source == src)">@L[$"Admin.GiftRedeem.Source.{src}"]</option>
+                    }
+                </select>
+            </div>
+            <div class="admin-list-filter-actions">
+                <button type="submit" class="btn btn-primary">@L["Admin.GiftRedeem.Filter.Apply"]</button>
+                @if (pf.Any)
+                {
+                    <a class="btn btn-link" href="@ListUrl(xf.Pairs(), "players")" data-players-filter-clear>@L["Admin.GiftRedeem.Filter.Clear"]</a>
+                }
+            </div>
+        </form>
+        <p class="meta" data-players-matches="@Model.PlayerMatches">@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.Filter.Matches"].Value, Num(Model.PlayerMatches), Num(Model.Players))</p>
+        @if (Model.Recent.Count == 0)
+        {
+            <p class="meta" data-players-none-match>@L["Admin.GiftRedeem.Filter.NoPlayers"]</p>
+        }
+        else
+        {
         <div class="table-responsive panel panel--flush">
             <table class="data-table log-table">
                 <thead>
@@ -466,6 +578,23 @@
                 </tbody>
             </table>
         </div>
+        }
+        @if (Model.PlayerPages > 1)
+        {
+            <nav class="admin-user-pager" aria-label="@L["Admin.Users.Pages"]" data-players-pager>
+                @if (pf.Page > 1)
+                {
+                    <a class="btn btn-outline-primary" href="@PlayerPageUrl(pf.Page - 1)" rel="prev">@L["Admin.Users.Prev"]</a>
+                }
+                <span class="meta">@string.Format(CultureInfo.CurrentCulture, L["Admin.Users.PageOf"].Value, Num(Math.Min(pf.Page, Model.PlayerPages)), Num(Model.PlayerPages))</span>
+                @if (pf.Page < Model.PlayerPages)
+                {
+                    <a class="btn btn-outline-primary" href="@PlayerPageUrl(pf.Page + 1)" rel="next">@L["Admin.Users.Next"]</a>
+                }
+            </nav>
+        }
+            </div>
+        </details>
     }
 
     @* ------------------------------------------------------------ settings *@
