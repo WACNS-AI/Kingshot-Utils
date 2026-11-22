@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <!-- Social share card (1200 x 630). Rendered to Kingshot-Utils/wwwroot/img/brand/og-default.png by render.ps1. -->
+  <defs>
+    <radialGradient id="glow" cx="600" cy="0" r="720" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2A1F12" stop-opacity="1"/>
+      <stop offset="1" stop-color="#2A1F12" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="#0E0F14"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <!-- The crest, 190 px tall, centred -->
+  <svg x="515.5" y="64" width="169" height="190" viewBox="0 0 32 36">
+    <path d="M16 2 L29 7 V17 C29 26 23 31 16 34 C9 31 3 26 3 17 V7 Z" fill="#1A1610" stroke="#E2B95B" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M10 27 V13 H12.4 V9.5 H15 V12.5 H17 V9.5 H19.6 V13 H22 V27 Z" fill="#E2B95B"/>
+    <rect x="15.4" y="15.5" width="1.2" height="3.5" fill="#1A1610"/>
+    <path d="M14 27 V23.4 C14 21.9 14.8 21 16 21 C17.2 21 18 21.9 18 23.4 V27 Z" fill="#1A1610"/>
+  </svg>
+  <text x="600" y="368" text-anchor="middle" font-family="Cinzel" font-size="84" font-weight="600" letter-spacing="4" fill="#E2B95B">Kingdom Command</text>
+  <line x1="500" y1="402" x2="700" y2="402" stroke="#E2B95B" stroke-opacity="0.4" stroke-width="2"/>
+  <text x="600" y="468" text-anchor="middle" font-family="Readex Pro" font-size="38" fill="#F1EBDD">Alliance command centre for Kingshot</text>
+  <text x="600" y="562" text-anchor="middle" font-family="Readex Pro" font-size="26" fill="#BDB4A1">Unofficial fan tool · not affiliated with Century Games</text>
+</svg>
