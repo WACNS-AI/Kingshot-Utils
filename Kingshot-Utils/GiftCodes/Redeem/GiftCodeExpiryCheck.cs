@@ -20,6 +20,7 @@ public sealed class GiftCodeExpiryCheck(
     IMySqlDb db,
     IGiftCodeRedeemer redeemer,
     IRedeemExits exits,
+    GiftRedeemService redeem,
     ISiteSettingsService settings,
     TimeProvider time,
     ILogger<GiftCodeExpiryCheck>? logger = null
@@ -35,6 +36,7 @@ public sealed class GiftCodeExpiryCheck(
     public const string StoppedRateLimited = "rate-limited";
     public const string StoppedPlayerRefused = "player-refused";
     public const string StoppedCaptcha = "captcha";
+    public const string StoppedPaused = "paused";
 
     private DateTime Now => time.GetUtcNow().UtcDateTime;
 
@@ -124,6 +126,10 @@ public sealed class GiftCodeExpiryCheck(
         {
             if (await exits.NextAsync(s, ct).ConfigureAwait(false) is not { } exit)
                 return new ExpiryCheckRun(asked, expired, StoppedNoExit);
+            // Asked after the wait for an exit and before every request: auto-redeem (a captcha, a rate limit) or the
+            // owner may have paused redemption since this run started, and the pause covers these calls too.
+            if ((await redeem.StateAsync(ct).ConfigureAwait(false)).IsPaused(Now))
+                return new ExpiryCheckRun(asked, expired, StoppedPaused);
 
             RedeemAnswer answer;
             try

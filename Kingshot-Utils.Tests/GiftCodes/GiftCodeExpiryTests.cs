@@ -163,6 +163,27 @@ public class GiftCodeExpiryTests
     }
 
     [Fact]
+    public async Task A_pause_during_a_run_stops_the_next_request()
+    {
+        using var env = await WithPlayersAsync(Gid);
+        for (var i = 0; i < 4; i++)
+            await env.PublishAsync($"CODE{i:00}");
+        // Auto-redeem meets a captcha (or the owner pauses) while the expiry run is on its first code.
+        env.Game.OnCall = async () =>
+        {
+            env.Game.OnCall = null;
+            await env.Queue.PauseAsync(GiftRedeemService.PauseCaptcha, null);
+        };
+
+        Assert.Equal(new ExpiryCheckRun(1, 0, GiftCodeExpiryCheck.StoppedPaused), await Check(env).RunAsync());
+        Assert.Single(env.Game.Calls);
+
+        // Still paused: a new run sends nothing.
+        Assert.Equal(new ExpiryCheckRun(0, 0, GiftCodeExpiryCheck.StoppedPaused), await Check(env).RunAsync());
+        Assert.Single(env.Game.Calls);
+    }
+
+    [Fact]
     public async Task Owner_sets_the_expiry_check_and_asks_for_a_recheck()
     {
         using var env = await WithPlayersAsync(Gid);
