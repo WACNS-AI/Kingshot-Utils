@@ -419,4 +419,33 @@ public class AdminPageTests
         Assert.Contains("data-admin-error=\"LocalizedSiteName\"", await res.Content.ReadAsStringAsync());
         Assert.Equal("قيادة المملكة", (await Settings(f)).LocalizedSiteNames["ar"]);
     }
+
+    [Fact]
+    public async Task Saving_keeps_the_stored_name_of_a_language_that_was_not_submitted()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Alliance.Returns(new AllianceDto { Tag = "ABC" });
+        using var f = FactoryWith(fake);
+        await f
+            .Services.GetRequiredService<ISiteSettingsService>()
+            .SaveAsync(
+                new SiteSettings
+                {
+                    LocalizedSiteNames = new Dictionary<string, string> { ["ar"] = "X", ["fr"] = "Y" },
+                }
+            );
+        var owner = await AdminSession.SignedInAsync(f);
+
+        // Only en and ar are enabled, so French has no field on the form.
+        var res = await owner.PostFormAsync(
+            "/admin",
+            "/admin/settings",
+            Form(new() { ["DefaultCulture"] = "en", ["LocalizedSiteNames[ar]"] = "اسم" })
+        );
+
+        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
+        var names = (await Settings(f)).LocalizedSiteNames;
+        Assert.Equal("Y", names["fr"]);
+        Assert.Equal("اسم", names["ar"]);
+    }
 }

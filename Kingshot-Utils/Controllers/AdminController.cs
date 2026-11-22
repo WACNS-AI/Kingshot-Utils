@@ -130,18 +130,21 @@ public sealed class AdminController(
                 errors.Add("DefaultCultureNotEnabled");
         }
 
-        // Names for the other enabled languages; the default language shows the site name. A blank one is removed.
-        var localizedNames = new Dictionary<string, string>(StringComparer.Ordinal);
+        // Start from the stored names: a language that is not submitted (disabled, or the default) keeps its entry.
+        // A submitted field replaces its language's entry; a blank one removes it.
+        var localizedNames = current.LocalizedSiteNames is { } stored
+            ? new Dictionary<string, string>(stored, StringComparer.Ordinal)
+            : new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var culture in cultures.Where(c => c is not null).DistinctBy(c => c!.TwoLetterISOLanguageName))
         {
             var language = culture!.TwoLetterISOLanguageName;
-            if (language == defaultCulture?.TwoLetterISOLanguageName)
+            if (language == defaultCulture?.TwoLetterISOLanguageName || !form.LocalizedSiteNames.TryGetValue(language, out var posted))
                 continue;
 
-            var localizedName = form.LocalizedSiteNames.GetValueOrDefault(language)?.Trim();
+            var localizedName = posted?.Trim();
             if (string.IsNullOrEmpty(localizedName))
-                continue;
-            if (localizedName.Length > 60)
+                localizedNames.Remove(language);
+            else if (localizedName.Length > 60)
             {
                 if (!errors.Contains("LocalizedSiteName"))
                     errors.Add("LocalizedSiteName");
