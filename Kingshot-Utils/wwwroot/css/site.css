@@ -119,9 +119,9 @@
   --ks-wool-heather: var(--ks-cat-violet-top);
   --ks-series-1: var(--ks-wool-woad);
   --ks-series-2: var(--ks-wool-madder);
-  --ks-series-3: var(--ks-wool-sky); /* not weld: weld means stale and milestone */
+  --ks-series-3: var(--ks-wool-teal); /* teal, so it is not a second light blue beside woad */
   --ks-series-4: var(--ks-wool-sage);
-  --ks-series-5: var(--ks-wool-teal);
+  --ks-series-5: var(--ks-wool-sky);
   --ks-series-6: var(--ks-wool-heather); /* not indigo: it means information and matched woad */
   --ks-series-7: var(--ks-wool-buff);
 
@@ -3576,6 +3576,13 @@ a.home-vs-side:hover .home-vs-name {
 .plan-limits dd { margin: 0; font-weight: 600; }
 .plan-current { margin: 0; color: var(--ks-sage-ink); font-weight: 600; }
 .plan-soon { min-block-size: 44px; }
+/* Disabled "coming soon": readable muted text, not the faded primary blue (opacity .65 on dark failed AA) */
+.plan-soon:disabled {
+  --bs-btn-disabled-color: var(--ks-mute);
+  --bs-btn-disabled-border-color: var(--ks-hairline);
+  --bs-btn-disabled-bg: transparent;
+  --bs-btn-disabled-opacity: 1;
+}
 .plans-note { margin-block-start: 16px; }
 @media (min-width: 768px) {
   .plan-list { grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
@@ -3669,7 +3676,7 @@ a.home-vs-side:hover .home-vs-name {
   max-inline-size: 32rem;
 }
 
-.admin-state--warn { --state-tone: var(--ks-state-milestone); }
+.admin-state--warn { --state-tone: var(--ks-state-stale); }
 
 .log-check {
   align-self: center;
@@ -4117,7 +4124,7 @@ main[aria-busy="true"] .stat-strip::before {
 
 .giftcode-code {
   color: inherit;
-  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-family: var(--ks-font-mono);
   font-size: var(--ks-text-xl);
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -4641,13 +4648,27 @@ a.chip::after {
   color: var(--ks-text);
 }
 
-.kc-sheen {
+/* Hidden until the sheen animation raises it, so with animation off no static band is left */
+.kc-hero > .kc-sheen {
   position: absolute;
+  z-index: 0;
   inset-block: 0;
   inset-inline-start: 0;
   width: 80px;
+  opacity: 0;
   background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ks-gold-bright) 18%, transparent), transparent);
   pointer-events: none;
+}
+
+/* Hero content sits above the sheen and the embers */
+.kc-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+.kc-hero > .kc-ember-field {
+  position: absolute;
+  z-index: 0;
 }
 
 .kc-section-title {
@@ -4781,6 +4802,7 @@ a.chip::after {
 /* Split bar: us on the left, them on the right; --kc-split sets our share */
 .kc-split {
   display: flex;
+  direction: ltr; /* us always on the left, in both languages */
   block-size: 10px;
   overflow: hidden;
   border-radius: 5px;
@@ -5057,11 +5079,13 @@ a.chip::after {
 @keyframes kc-sheen {
   0% {
     transform: translateX(-120%);
+    opacity: 1;
   }
 
   60%,
   100% {
     transform: translateX(520%);
+    opacity: 1;
   }
 }
 
@@ -5169,5 +5193,6 @@ a.chip::after {
   block-size: 3px;
   border-radius: 50%;
   background: var(--ks-ember);
+  opacity: 0; /* the animation raises it, so with animation off the dots vanish */
   animation: kc-ember 5s linear infinite;
 }
