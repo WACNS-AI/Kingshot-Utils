@@ -116,8 +116,8 @@
   --ks-state-enemy: var(--ks-enemy);
   --ks-state-win: var(--ks-win);
   --ks-state-join: var(--ks-win);
-  --ks-state-milestone: var(--ks-gold);
-  --ks-state-stale: var(--ks-gold);
+  --ks-state-milestone: var(--ks-gold-bright);
+  --ks-state-stale: var(--ks-ember);
   --ks-state-info: var(--ks-info);
 
   /* Interactive elements and focus */
@@ -526,7 +526,7 @@ h1, h2, h3 {
 
 .notice--info { --notice-tone: var(--ks-state-info); background: var(--ks-tint-indigo); }
 .notice--wait { --notice-tone: var(--ks-state-milestone); }
-.notice--warn { --notice-tone: var(--ks-state-stale); background: var(--ks-tint-weld); border-color: color-mix(in srgb, var(--ks-gold) 45%, transparent); }
+.notice--warn { --notice-tone: var(--ks-state-stale); background: color-mix(in srgb, var(--ks-ember) 14%, var(--ks-panel)); border-color: color-mix(in srgb, var(--ks-ember) 45%, transparent); }
 .notice--error { --notice-tone: var(--ks-state-loss); background: var(--ks-tint-madder); border-color: color-mix(in srgb, var(--ks-enemy) 45%, transparent); }
 
 /* ------------------------------------------------------------- chronicle -- */
@@ -808,7 +808,7 @@ a.chip:hover .chip-text {
 
 .badge-stale {
   background: var(--ks-state-stale);
-  color: var(--ks-ink);
+  color: var(--ks-on-gold);
   font-size: var(--ks-text-xs);
 }
 
@@ -4197,6 +4197,7 @@ main[aria-busy="true"] .stat-strip::before {
 /* Arabic captions read one step larger: joined letters lose detail first in sunlight on small screens. */
 :lang(ar) {
   --ks-text-xs: 0.8125rem;
+  --ks-font-display: "Reem Kufi", sans-serif;
 }
 
 /* Links inside running text and meta lines keep their line height but get a taller hit area. */

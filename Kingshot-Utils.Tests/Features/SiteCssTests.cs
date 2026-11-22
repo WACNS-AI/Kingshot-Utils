@@ -104,11 +104,29 @@ public class SiteCssTests
     [InlineData("--ks-win", "--ks-panel")]
     [InlineData("--ks-info", "--ks-panel")]
     [InlineData("--ks-on-gold", "--ks-gold-deep")]
+    [InlineData("--ks-ember", "--ks-panel")]
+    [InlineData("--ks-on-gold", "--ks-enemy")]
+    [InlineData("--ks-on-gold", "--ks-ember")]
+    [InlineData("--ks-on-gold", "--ks-wool-woad")]
+    [InlineData("--ks-on-gold", "--ks-action")]
     public void Text_pairs_meet_AA(string foreground, string background)
     {
         var tokens = RootTokens(SiteCss);
         var ratio = Contrast(Hex(tokens, foreground), Hex(tokens, background));
         Assert.True(ratio >= 4.5, $"{foreground} on {background} is {ratio:F2}:1, below 4.5:1");
+    }
+
+    [Fact]
+    public void Arabic_display_font_is_reem_kufi()
+    {
+        var blocks = Regex.Matches(SiteCss, @":lang\(ar\)\s*\{([^}]*)\}").Select(m => m.Groups[1].Value);
+        Assert.Contains(
+            blocks,
+            body =>
+                Declaration
+                    .Matches(body)
+                    .Any(d => d.Groups[1].Value == "--ks-font-display" && d.Groups[2].Value.Trim() == "\"Reem Kufi\", sans-serif")
+        );
     }
 
     [Fact]
