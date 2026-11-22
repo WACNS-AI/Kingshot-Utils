@@ -1012,6 +1012,24 @@ body {
   border-block-start: 1px solid var(--ks-line);
 }
 
+/* Group headings in the More sheet: the tab name over that tab's pages. */
+.kc-more-heading {
+  margin: 8px 0 0;
+  padding: 8px 12px 4px;
+  color: var(--ks-gold);
+  font-family: var(--ks-font-display);
+  font-size: var(--ks-text-xs);
+  font-weight: 700;
+  letter-spacing: var(--ks-tracking-label);
+  text-transform: uppercase;
+}
+
+
+
+:lang(ar) .kc-more-heading {
+  letter-spacing: 0;
+}
+
 .kc-more-link {
   display: flex;
   align-items: center;

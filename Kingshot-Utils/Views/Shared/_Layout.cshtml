@@ -134,7 +134,8 @@
         <div class="shell-tools">
             @if (home is not null)
             {
-                <a class="kingdom-chip" href="@Url.Content("~/kingdoms/" + homeKid)" dir="ltr" aria-label="@L["Players.KingdomLink", homeKid!]">
+                <a class="kingdom-chip" href="@Url.Content("~/kingdoms/" + homeKid)" dir="ltr">
+                    <span class="visually-hidden">@L["Players.Kingdom"]</span>
                     <span class="kingdom-chip-kid num">#@homeKid</span>
                     @if (!string.IsNullOrWhiteSpace(home.Tag))
                     {
@@ -276,6 +277,19 @@
                 <span class="tab-label">@L[moreTab.LabelKey]</span>
             </summary>
             <div class="kc-more-sheet">
+                @* Pages of the other tabs that have more than one page: each gets a labelled group, so the phone can reach them. *@
+                @foreach (var group in tabs.Where(t => t.Id is not ("home" or "more") && Visible(t).Count() > 1))
+                {
+                    <section class="kc-more-group" aria-labelledby="kc-more-@group.Id">
+                        <h2 id="kc-more-@group.Id" class="kc-more-heading">@L[group.LabelKey]</h2>
+                        <ul class="kc-more-list">
+                            @foreach (var item in Visible(group))
+                            {
+                                <li><a class="kc-more-link" href="@Url.Content("~" + item.Href)" data-nav="@item.Section" aria-current="@Current(item.Section)">@L[item.LabelKey]</a></li>
+                            }
+                        </ul>
+                    </section>
+                }
                 <ul class="kc-more-list">
                     @foreach (var item in Visible(moreTab))
                     {

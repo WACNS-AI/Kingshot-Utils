@@ -151,6 +151,37 @@ public class ShellTests
 
         Assert.Contains("class=\"kingdom-chip\"", html);
         Assert.Contains("href=\"/kingdoms/1241\"", html);
+        // The accessible name starts with the visible "#1241": no aria-label overrides the chip's text.
+        var chip = Regex.Match(html, "<a class=\"kingdom-chip\"[^>]*>").Value;
+        Assert.DoesNotContain("aria-label", chip);
+        Assert.Contains("<span class=\"visually-hidden\">Kingdom</span>", html);
+    }
+
+    [Fact]
+    public async Task Phone_more_sheet_reaches_every_page_of_scout_and_events()
+    {
+        using var f = new SiteFactory();
+        var sheet = TabBar(await Page(f.CreateClient(), "/"));
+
+        foreach (var section in new[] { "players", "alliances", "kingdoms", "events", "sign-ups", "bear-hunt" })
+            Assert.Contains($"data-nav=\"{section}\"", sheet);
+        Assert.Contains("id=\"kc-more-scout\"", sheet);
+        Assert.Contains("id=\"kc-more-events\"", sheet);
+    }
+
+    [Fact]
+    public async Task Hidden_scout_pages_leave_no_scout_group_in_the_sheet()
+    {
+        using var f = new SiteFactory();
+        var access = f.Services.GetRequiredService<FeatureAccessStore>();
+        await access.SaveAsync("player.lookup", "off");
+        await access.SaveAsync("alliance.lookup", "off");
+
+        var html = await Page(f.CreateClient(), "/");
+
+        Assert.DoesNotContain("id=\"kc-more-scout\"", html);
+        Assert.DoesNotContain("data-nav=\"alliances\"", TabBar(html));
+        Assert.Contains("id=\"kc-more-events\"", html);
     }
 
     [Fact]
