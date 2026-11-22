@@ -115,13 +115,13 @@
   --ks-wool-teal: var(--ks-cat-teal-top);
   --ks-wool-indigo: var(--ks-info);
   --ks-wool-buff: var(--ks-ember);
-  --ks-wool-sky: #6FA8DC;
+  --ks-wool-rose: #D9789F; /* the fifth series: a hue no other series uses */
   --ks-wool-heather: var(--ks-cat-violet-top);
   --ks-series-1: var(--ks-wool-woad);
   --ks-series-2: var(--ks-wool-madder);
   --ks-series-3: var(--ks-wool-teal); /* teal, so it is not a second light blue beside woad */
   --ks-series-4: var(--ks-wool-sage);
-  --ks-series-5: var(--ks-wool-sky);
+  --ks-series-5: var(--ks-wool-rose);
   --ks-series-6: var(--ks-wool-heather); /* not indigo: it means information and matched woad */
   --ks-series-7: var(--ks-wool-buff);
 

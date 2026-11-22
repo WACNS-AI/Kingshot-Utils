@@ -25,7 +25,7 @@ colors:
   cat-violet-top: "#B48AD8"
   cat-teal-top: "#6FB8B0"
   cat-sage-top: "#9CC786"
-  wool-sky: "#6FA8DC"
+  wool-rose: "#D9789F"
 typography:
   display:
     fontFamily: "Cinzel, Reem Kufi, serif"
@@ -182,7 +182,7 @@ A near-black ground lit by a single warm gold, with state colours that appear on
 - **Info** (`info`, `#9FB4E8`): information and neutral notices.
 
 ### Categorical
-- The seven alliance series, in assignment order: woad (`info`), madder (`enemy`), teal (`cat-teal-top`, `#6FB8B0`), sage (`win`), sky (`wool-sky`, `#6FA8DC`), heather (`cat-violet-top`, `#B48AD8`), ember (`ember`). Series 1 and 3 are now clearly different (light blue against teal), and series 5 is a mid blue, not the light blue of series 1.
+- The seven alliance series, in assignment order: woad (`info`, `#9FB4E8`), madder (`enemy`, `#E0663A`), teal (`cat-teal-top`, `#6FB8B0`), sage (`win`, `#7FB36A`), rose (`wool-rose`, `#D9789F`), heather (`cat-violet-top`, `#B48AD8`), ember (`ember`, `#F2A54A`). Every series is a different hue, so no two alliances share a colour; rose is the fifth and is clearly pink against madder's orange-red and heather's violet. Rose reaches about 6:1 on the panel, so it also passes AA if used as text.
 - Category tiles use gradients per hue: gold, ember, sage, crimson (`enemy` to `cat-crimson-bottom`), violet and teal, each with a darker inset bottom edge.
 
 ### Text
@@ -280,7 +280,7 @@ The batch-1 components live in `site.css` under the `kc-` prefix. Use them for n
 - **Layout and surfaces:** `kc-panel` (plain panel), `kc-panel--gold` (gold-edged panel), `kc-hero` (the war-room hero: gold border, gradient, a sheen and embers behind the content), `kc-tiles` and `kc-tile` (category tile grid), `kc-tile-icon` with `--gold`, `--ember`, `--sage`, `--crimson`, `--violet`, `--teal`.
 - **Feed:** `kc-feed`, `kc-feed-row` (the whole row is a link), `kc-feed-icon` with `--gold`, `--ember`, `--enemy`, `--info`, `--win`, `kc-feed-title`, `kc-feed-meta`.
 - **Numbers:** `kc-count`, `kc-count-label`, `kc-count-value` (countdown tile), `kc-section-title`, `kc-code` (gift code).
-- **Split:** `kc-split`, `kc-split-us`, `kc-split-them` (the us-versus-them bar; LTR in both languages, us on the start side of the bar).
+- **Split:** `kc-split`, `kc-split-us`, `kc-split-them` (the us-versus-them bar; `direction: ltr`, so us is always the left segment and them the right, in both languages).
 - **Chips and status:** `kc-chip`, `kc-live` (live dot).
 - **More sheet:** `kc-more`, `kc-more-sheet`, `kc-more-heading`, `kc-more-list`, `kc-more-link`.
 - **Motion:** `kc-rise`, `kc-slide` (feed rows, mirrored in Arabic), `kc-sheen` (across the hero), `kc-ember` in `kc-ember-field` (decorative), `kc-pulse`, `kc-bob`, `kc-glint` (over `kc-btn`).
@@ -326,6 +326,7 @@ A panel-coloured row with a leading 10px tone swatch and text up to 70ch. Info u
 - Rise-in on cards (staggered by `--kc-delay`), slide-in on feed rows (mirrored in Arabic), sheen across the hero, ember particles (3 to 5, decorative), a pulse on live dots, the split bar growing on load, a glint across the primary button, and a press-down on buttons.
 - The sheen and the embers are invisible at rest (`opacity: 0`) and only the animation raises them, so with animations off nothing is left on the page as a static band or dot.
 - The hero's content sits above the sheen and the embers (`z-index`), so the sheen never paints over text.
+- `kc-sheen` sweeps from the inline-start edge and is not mirrored in Arabic; only `kc-slide` mirrors. A right-to-left sheen would need its own keyframes.
 - Use transform and opacity only for motion; never animate layout.
 
 ## Do's and Don'ts
