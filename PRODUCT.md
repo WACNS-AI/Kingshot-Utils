@@ -50,14 +50,16 @@ Success means officers stop stitching together screenshots and spreadsheets, and
 
 ## Brand Commitments
 
-- **Name:** "Kingshot Utils". It's a generic community tool, not branded to one alliance (confirmed).
+- **Name:** "Kingdom Command" (Arabic: قيادة المملكة). It's a generic community tool, not branded to one alliance. The address is unchanged (kingshot.wacns.com). The stored site name still reads "Kingshot Utils" until the owner changes it in Admin → Settings after the rebrand merges.
+- **Look:** dark and gold: a near-black ground with gold for actions and milestones (DESIGN.md, Colors). Not the grey-white card grid, and not a copy of the game's own panels.
+- **Logo:** a new gold crest on a dark shield, with no crown and no game artwork (DESIGN.md, Logo). It must not resemble the official Kingshot logo.
 - **Game art:** the site leans on Kingshot game art (confirmed), for example hero portraits, gear and item icons, and event imagery, so it feels part of the game's world.
   - Sources: the icon URLs MightPulse returns, and community asset sets (kingshotdata.com, g2384/Kingshot-Data).
   - It's an unofficial fan tool. It must say so ("not affiliated with Century Games"), and must never imitate the official game's or publisher's branding, logo or site.
 
 ## Evidence on Hand
 
-- The logo is the stitched shield (DESIGN.md, Logo), chosen by the owner on 2026-11-16.
+- The logo is the gold crest (DESIGN.md, Logo), made for the Kingdom Command rebrand. The owner should compare it with the official logo before launch.
 - There are no testimonials or usage numbers yet. Don't invent any.
 - Real game data is available live from the API.
 

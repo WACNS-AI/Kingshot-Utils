@@ -11,24 +11,6 @@
         ],
         "createdAt": "2026-11-12T17:02:42.428Z",
         "reason": "Claude: unchosen direction sketch from the decision round (spent hand, git-ignored, not shipped); its font belongs to that rejected direction"
-      },
-      {
-        "rule": "design-system-font",
-        "value": "cinzel",
-        "createdAt": "2026-11-22T22:32:39.948Z",
-        "reason": "Kingdom Command batch-1 brief sanctions Cinzel, Reem Kufi, JetBrains Mono (docs/superpowers/plans/2026-11-23-kc-batch-1-foundation.md); DESIGN.md predates the rebrand and lists only Readex Pro"
-      },
-      {
-        "rule": "design-system-font",
-        "value": "reem kufi",
-        "createdAt": "2026-11-22T22:32:40.339Z",
-        "reason": "Kingdom Command batch-1 brief sanctions Cinzel, Reem Kufi, JetBrains Mono (docs/superpowers/plans/2026-11-23-kc-batch-1-foundation.md); DESIGN.md predates the rebrand and lists only Readex Pro"
-      },
-      {
-        "rule": "design-system-font",
-        "value": "jetbrains mono",
-        "createdAt": "2026-11-22T22:32:40.753Z",
-        "reason": "Kingdom Command batch-1 brief sanctions Cinzel, Reem Kufi, JetBrains Mono (docs/superpowers/plans/2026-11-23-kc-batch-1-foundation.md); DESIGN.md predates the rebrand and lists only Readex Pro"
       }
     ]
   }
