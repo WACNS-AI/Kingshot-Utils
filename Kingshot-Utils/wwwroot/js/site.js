@@ -365,6 +365,11 @@
             }
         });
     }
+    // Back-forward cache: a page restored from history would otherwise come back with the sheet still open.
+    window.addEventListener("pageshow", function () {
+        var sheet = document.getElementById("more-sheet");
+        if (sheet) sheet.open = false;
+    });
 
     // --- reCAPTCHA v3: a token for the form's action, fetched as the form is sent -------------------------
     // Tokens expire after two minutes, so one is asked for at submit time, put in the hidden field, and the form is sent

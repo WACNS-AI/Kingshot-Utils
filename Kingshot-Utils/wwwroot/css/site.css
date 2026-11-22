@@ -4654,7 +4654,7 @@ a.chip::after {
   z-index: 0;
   inset-block: 0;
   inset-inline-start: 0;
-  width: 80px;
+  width: 30%;
   opacity: 0;
   background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ks-gold-bright) 18%, transparent), transparent);
   pointer-events: none;
@@ -5076,16 +5076,21 @@ a.chip::after {
   }
 }
 
+/* The band is 30% of the hero wide and starts and ends fully outside it, so the sweep crosses the whole hero. */
 @keyframes kc-sheen {
   0% {
-    transform: translateX(-120%);
+    transform: translateX(calc(var(--kc-sheen-dir, 1) * -110%));
+    opacity: 0;
+  }
+
+  15%,
+  85% {
     opacity: 1;
   }
 
-  60%,
   100% {
-    transform: translateX(520%);
-    opacity: 1;
+    transform: translateX(calc(var(--kc-sheen-dir, 1) * 440%));
+    opacity: 0;
   }
 }
 
@@ -5113,14 +5118,16 @@ a.chip::after {
   }
 }
 
+/* Moves by transform only (no layout per frame). The band starts at -50% of the button and ends at 130%, which is
+   600% of its own 30% width. skewX stays in the keyframes because they replace the element's transform. */
 @keyframes kc-glint {
   0% {
-    inset-inline-start: -50%;
+    transform: translateX(0) skewX(-20deg);
   }
 
   55%,
   100% {
-    inset-inline-start: 130%;
+    transform: translateX(calc(var(--kc-glint-dir, 1) * 600%)) skewX(-20deg);
   }
 }
 
@@ -5159,6 +5166,11 @@ a.chip::after {
   animation: kc-sheen 4.5s ease-in-out infinite;
 }
 
+/* Right to left the band starts at the right edge and sweeps left, as kc-slide mirrors */
+[dir="rtl"] .kc-hero {
+  --kc-sheen-dir: -1;
+}
+
 .kc-pulse {
   animation: kc-pulse 1.6s ease-in-out infinite;
 }
@@ -5177,6 +5189,10 @@ a.chip::after {
   transform: skewX(-20deg);
   pointer-events: none;
   animation: kc-glint 3.2s ease-in-out infinite;
+}
+
+[dir="rtl"] .kc-glint {
+  --kc-glint-dir: -1;
 }
 
 /* Decorative embers drift up inside .kc-ember-field, a positioned parent that ignores the pointer */

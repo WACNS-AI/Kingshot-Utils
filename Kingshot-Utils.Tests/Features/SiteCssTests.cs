@@ -109,6 +109,7 @@ public class SiteCssTests
     [InlineData("--ks-on-gold", "--ks-ember")]
     [InlineData("--ks-on-gold", "--ks-wool-woad")]
     [InlineData("--ks-on-gold", "--ks-action")]
+    [InlineData("--ks-wool-rose", "--ks-panel")]
     public void Text_pairs_meet_AA(string foreground, string background)
     {
         var tokens = RootTokens(SiteCss);
@@ -255,5 +256,29 @@ public class SiteCssTests
     public void Slide_entrance_mirrors_under_rtl()
     {
         Assert.Matches(@"\[dir=""?rtl""?\]\s+\.kc-slide\s*\{[^}]*--kc-slide-x", SiteCss);
+    }
+
+    [Fact]
+    public void Sheen_mirrors_under_rtl()
+    {
+        Assert.Matches(@"\[dir=""?rtl""?\]\s+\.kc-hero\s*\{[^}]*--kc-sheen-dir:\s*-1\s*;", SiteCss);
+    }
+
+    [Fact]
+    public void Sheen_keyframes_fade_out_by_the_end_of_the_sweep()
+    {
+        var body = Regex.Match(SiteCss, @"@keyframes kc-sheen\s*\{(.*?)\n\}", RegexOptions.Singleline).Groups[1].Value;
+        Assert.NotEmpty(body);
+        var last = Regex.Match(body, @"100%\s*\{([^}]*)\}").Groups[1].Value;
+        Assert.Matches(@"opacity:\s*0\s*;", last);
+    }
+
+    [Fact]
+    public void Glint_moves_by_transform_not_by_layout_properties()
+    {
+        var body = Regex.Match(SiteCss, @"@keyframes kc-glint\s*\{(.*?)\n\}", RegexOptions.Singleline).Groups[1].Value;
+        Assert.NotEmpty(body);
+        Assert.DoesNotContain("inset-inline-start", body);
+        Assert.Contains("transform", body);
     }
 }

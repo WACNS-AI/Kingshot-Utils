@@ -326,7 +326,7 @@ A panel-coloured row with a leading 10px tone swatch and text up to 70ch. Info u
 - Rise-in on cards (staggered by `--kc-delay`), slide-in on feed rows (mirrored in Arabic), sheen across the hero, ember particles (3 to 5, decorative), a pulse on live dots, the split bar growing on load, a glint across the primary button, and a press-down on buttons.
 - The sheen and the embers are invisible at rest (`opacity: 0`) and only the animation raises them, so with animations off nothing is left on the page as a static band or dot.
 - The hero's content sits above the sheen and the embers (`z-index`), so the sheen never paints over text.
-- `kc-sheen` sweeps from the inline-start edge and is not mirrored in Arabic; only `kc-slide` mirrors. A right-to-left sheen would need its own keyframes.
+- `kc-sheen` is a band 30% of the hero wide that sweeps fully across it and fades in and out, starting and ending outside the hero. It mirrors in Arabic: `[dir="rtl"] .kc-hero` sets `--kc-sheen-dir: -1`, which flips the direction of the keyframes (as `--kc-slide-x` does for `kc-slide`). `kc-glint` mirrors the same way with `--kc-glint-dir`.
 - Use transform and opacity only for motion; never animate layout.
 
 ## Do's and Don'ts

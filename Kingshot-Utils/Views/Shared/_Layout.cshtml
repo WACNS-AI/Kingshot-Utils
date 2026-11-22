@@ -1,6 +1,7 @@
 @using System.Globalization
 @using Kingshot_Utils.Features
 @inject Kingshot_Utils.Accounts.HomeKingdomResolver HomeResolver
+@inject Microsoft.Extensions.Logging.ILogger<Kingshot_Utils.Accounts.HomeKingdomResolver> LayoutLog
 @inject SafeSiteSettings SiteSettings
 @inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider FileVersions
 @inject Kingshot_Utils.Accounts.CurrentVisitor Visitor
@@ -40,7 +41,16 @@
     // The account page is for signed-in visitors; signed-out visitors use the sign-in link in the header.
     IEnumerable<NavLink> Visible(NavTab tab) => tab.Links.Where(l => l.Section != "account" || Visitor.UserId is not null);
     // The player's own home kingdom (or the site's); no home means no chip.
-    var home = await HomeResolver.ResolveAsync(Context.RequestAborted);
+    // A failed lookup only costs the chip: the page still renders. An aborted request is not a failure and is rethrown.
+    Kingshot_Utils.Accounts.HomeChoice? home = null;
+    try
+    {
+        home = await HomeResolver.ResolveAsync(Context.RequestAborted);
+    }
+    catch (Exception ex) when (ex is not OperationCanceledException)
+    {
+        LayoutLog.LogWarning(ex, "Home kingdom unavailable; rendering without the kingdom chip");
+    }
     var homeKid = home?.Kid.ToString(CultureInfo.InvariantCulture);
     // Offer sign-in only while there is a provider to sign in with, and not on the sign-in pages themselves.
     var showSignIn = Visitor.UserId is null && section != "signin" && AuthProviders.GetAll().Any(p => p.Enabled);
