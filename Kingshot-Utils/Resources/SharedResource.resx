@@ -1330,6 +1330,7 @@
   <data name="Admin.GiftCodes.SourceKind" xml:space="preserve"><value>How to read it</value></data>
   <data name="Admin.GiftCodes.Kind.kingshot-net" xml:space="preserve"><value>Kingshot.net gift code page</value></data>
   <data name="Admin.GiftCodes.Kind.section-list" xml:space="preserve"><value>List under a heading</value></data>
+  <data name="Admin.GiftCodes.Kind.kingshot-optimizer" xml:space="preserve"><value>Kingshot Optimizer gift code page</value></data>
   <data name="Admin.GiftCodes.StartMarker" xml:space="preserve"><value>Heading above the codes</value></data>
   <data name="Admin.GiftCodes.EndMarker" xml:space="preserve"><value>Heading after the codes</value></data>
   <data name="Admin.GiftCodes.MarkersHelp" xml:space="preserve"><value>For "List under a heading": the exact heading text above the active codes, and the next heading (for example "Expired codes").</value></data>

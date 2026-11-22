@@ -17,6 +17,7 @@ public sealed class GiftCodeEnv : IDisposable
     public const string KingshotNet = "https://kingshot.net/gift-codes";
     public const string PocketGamer = "https://www.pocketgamer.com/kingshot/codes/";
     public const string Beebom = "https://beebom.com/kingshot-codes/";
+    public const string KingshotOptimizer = "https://kingshotoptimizer.com/gift-codes/";
 
     public RoutingHttpHandler Web { get; } = new();
     public FakeTimeProvider Clock { get; } = new(T0);
@@ -60,6 +61,7 @@ public sealed class GiftCodeEnv : IDisposable
         Web.On(KingshotNet, System.Net.HttpStatusCode.OK, RoutingHttpHandler.Fixture("giftcodes_kingshotnet.html"));
         Web.On(PocketGamer, System.Net.HttpStatusCode.OK, RoutingHttpHandler.Fixture("giftcodes_pocketgamer.html"));
         Web.On(Beebom, System.Net.HttpStatusCode.OK, RoutingHttpHandler.Fixture("giftcodes_beebom.html"));
+        Web.On(KingshotOptimizer, System.Net.HttpStatusCode.OK, RoutingHttpHandler.Fixture("giftcodes_kingshotoptimizer.html"));
         return this;
     }
 

@@ -248,7 +248,7 @@ public class GiftCodesPagesTests
         var removed = await owner.PostFormAsync("/admin/gift-codes", $"/admin/gift-codes/sources/{source.Id}/remove", new());
         Assert.Equal("/admin/gift-codes?done=source-removed", removed.Headers.Location!.OriginalString);
         Assert.DoesNotContain(await env.Sources.AllAsync(), s => s.Url == "https://example.com/codes");
-        Assert.Equal(3, (await env.Sources.AllAsync()).Count); // the seeded defaults
+        Assert.Equal(4, (await env.Sources.AllAsync()).Count); // the seeded defaults
     }
 
     [Fact]

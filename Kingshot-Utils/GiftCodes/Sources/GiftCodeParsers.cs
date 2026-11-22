@@ -211,6 +211,45 @@ public sealed partial class KingshotNetParser : IGiftCodeParser
 }
 
 /// <summary>
+/// Kingshot Optimizer's gift-code page (kingshotoptimizer.com/gift-codes/): each active code is a <c>&lt;code&gt;</c>
+/// element (with a Copy button and its rewards) between the "Active codes" heading and the next heading ("How to
+/// redeem", then "Expired codes", whose codes are also <c>&lt;code&gt;</c> elements and are never read). The page gives
+/// no expiry dates.
+/// </summary>
+public sealed partial class KingshotOptimizerParser : IGiftCodeParser
+{
+    public string Kind => "kingshot-optimizer";
+    public bool UsesMarkers => false;
+
+    [GeneratedRegex("<h([1-6])\\b[^>]*>\\s*Active\\s+(?:gift\\s+)?codes\\s*</h\\1\\s*>", RegexOptions.IgnoreCase)]
+    private static partial Regex ActiveHeading();
+
+    [GeneratedRegex("<h[1-6]\\b", RegexOptions.IgnoreCase)]
+    private static partial Regex NextHeading();
+
+    [GeneratedRegex("<code\\b[^>]*>\\s*([^<]+?)\\s*</code\\s*>", RegexOptions.IgnoreCase)]
+    private static partial Regex CodeElement();
+
+    public IReadOnlyList<FoundCode> Parse(string body, SourceOptions options, DateTimeOffset now)
+    {
+        if (ActiveHeading().Match(body) is not { Success: true } heading)
+            return [];
+        var from = heading.Index + heading.Length;
+        var end = NextHeading().Match(body, from) is { Success: true } next ? next.Index : body.Length;
+
+        var found = new List<FoundCode>();
+        foreach (Match m in CodeElement().Matches(body[from..end]))
+        {
+            var code = WebUtility.HtmlDecode(m.Groups[1].Value).Trim();
+            if (CodeText.IsLoneToken(code) && found.All(f => !f.Code.Equals(code, StringComparison.OrdinalIgnoreCase)))
+                found.Add(new FoundCode(code, null));
+        }
+
+        return found;
+    }
+}
+
+/// <summary>
 /// A page with a heading above a list of codes (most code-list articles). Reads the lines after the owner's start
 /// marker up to the end marker (or at most <see cref="MaxLines"/> lines), taking each line's leading code-like word
 /// and an expiry written after it ("expires December 31, 2026"). Nothing is read without a start marker.
