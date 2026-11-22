@@ -285,6 +285,21 @@ public sealed record SiteSettings
     /// <summary>Owner text shown above the code list; null shows the built-in localized line.</summary>
     public string? GiftCodesIntro { get; init; } = null;
 
+    /// <summary>
+    /// Ask the game, every <see cref="GiftCodeExpiryCheckHours"/>, whether each listed code still works, by redeeming
+    /// it for <see cref="GiftCodeExpiryCheckPlayer"/>; a dead code is marked expired. Uses the auto-redeem connections.
+    /// </summary>
+    public bool GiftCodeExpiryCheckEnabled { get; init; } = true;
+
+    /// <summary>Hours between two expiry checks of the same code.</summary>
+    public int GiftCodeExpiryCheckHours { get; init; } = 6;
+
+    /// <summary>
+    /// The registered auto-redeem ID the expiry check redeems codes for (it gets the rewards). Null uses the earliest
+    /// registered ID that is not paused.
+    /// </summary>
+    public string? GiftCodeExpiryCheckPlayer { get; init; } = null;
+
     // ---------------------------------------------------------------- gift-code auto-redeem (Admin → Auto-redeem) --
 
     /// <summary>Redeem published codes for registered governor IDs. Nothing is sent until someone registers.</summary>

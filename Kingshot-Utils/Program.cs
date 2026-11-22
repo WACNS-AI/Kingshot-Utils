@@ -234,6 +234,9 @@ builder.Services.AddScoped<
 >();
 builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.GiftCodeRedeemJob>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.GiftCodes.Redeem.GiftCodeRedeemJob>());
+builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.GiftCodeExpiryCheck>();
+builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.GiftCodeExpiryJob>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.GiftCodes.Redeem.GiftCodeExpiryJob>());
 builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.GiftCodeRosterSync>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.GiftCodes.Redeem.GiftCodeRosterSync>());
 

@@ -116,6 +116,7 @@ public class MigrationRunnerTests
                 "0035_api_key_account_groups",
                 "0036_api_key_accounts",
                 "0037_gift_source_kingshot_optimizer",
+                "0038_gift_code_expiry_check",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );

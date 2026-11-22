@@ -20,6 +20,9 @@ public sealed class GiftCodeSettingsForm
     public int? FetchTimeoutSeconds { get; set; }
     public string? RedeemPageUrl { get; set; }
     public string? Intro { get; set; }
+    public bool ExpiryCheckEnabled { get; set; }
+    public int? ExpiryCheckHours { get; set; }
+    public string? ExpiryCheckPlayer { get; set; }
 
     public static GiftCodeSettingsForm From(SiteSettings s) =>
         new()
@@ -32,6 +35,9 @@ public sealed class GiftCodeSettingsForm
             FetchTimeoutSeconds = s.GiftCodeFetchTimeoutSeconds,
             RedeemPageUrl = s.GiftCodeRedeemPageUrl,
             Intro = s.GiftCodesIntro,
+            ExpiryCheckEnabled = s.GiftCodeExpiryCheckEnabled,
+            ExpiryCheckHours = s.GiftCodeExpiryCheckHours,
+            ExpiryCheckPlayer = s.GiftCodeExpiryCheckPlayer,
         };
 }
 
@@ -56,7 +62,8 @@ public sealed record AdminGiftCodesPageModel(
     IReadOnlyList<string> Kinds,
     IReadOnlyList<GiftCodeRun> Runs,
     IReadOnlyList<string> Errors,
-    string? Done
+    string? Done,
+    ExpiryCheckPlayer? ExpiryPlayer = null
 );
 
 /// <summary>
@@ -74,6 +81,7 @@ public sealed class AdminGiftCodesController(
     ISiteSettingsService settings,
     GiftCodePlayers players,
     GiftRedeemService redeem,
+    GiftCodeExpiryCheck expiry,
     TimeProvider time
 ) : Controller
 {
@@ -93,6 +101,7 @@ public sealed class AdminGiftCodesController(
         "source-changed",
         "source-removed",
         "checked",
+        "expiry-recheck",
     ];
 
     private static readonly string[] ErrorCodes = ["missing", "code-invalid", "code-duplicate", "expiry-invalid", "test-unavailable"];
@@ -124,7 +133,8 @@ public sealed class AdminGiftCodesController(
             parsers.Kinds,
             await checks.RecentRunsAsync(RunsShown, ct),
             errors,
-            done
+            done,
+            await expiry.PlayerAsync(await settings.GetAsync(ct), ct)
         );
 
     [HttpPost("settings")]
@@ -147,6 +157,18 @@ public sealed class AdminGiftCodesController(
         var intro = string.IsNullOrWhiteSpace(form.Intro) ? null : form.Intro.Trim();
         if (intro is { Length: > MaxIntro })
             errors.Add("Intro");
+        // A form without the expiry fields keeps the stored values; a blank ID means "the earliest registered ID".
+        var expiryHours = form.ExpiryCheckHours ?? current.GiftCodeExpiryCheckHours;
+        if (expiryHours is not (>= 1 and <= 168))
+            errors.Add("ExpiryHours");
+        string? expiryPlayer = null;
+        if (!string.IsNullOrWhiteSpace(form.ExpiryCheckPlayer))
+        {
+            if (Features.Input.IdParsing.TryParseGovernorId(form.ExpiryCheckPlayer, out var id))
+                expiryPlayer = id;
+            else
+                errors.Add("ExpiryPlayer");
+        }
 
         if (errors.Count > 0)
         {
@@ -165,6 +187,9 @@ public sealed class AdminGiftCodesController(
                 GiftCodeFetchTimeoutSeconds = form.FetchTimeoutSeconds!.Value,
                 GiftCodeRedeemPageUrl = url!,
                 GiftCodesIntro = intro,
+                GiftCodeExpiryCheckEnabled = form.ExpiryCheckEnabled,
+                GiftCodeExpiryCheckHours = expiryHours,
+                GiftCodeExpiryCheckPlayer = expiryPlayer,
             },
             ct
         );
@@ -281,6 +306,15 @@ public sealed class AdminGiftCodesController(
             default:
                 return NotFound();
         }
+    }
+
+    /// <summary>Makes every listed code due for the expiry check; the job asks the game about them over the next minutes.</summary>
+    [HttpPost("codes/recheck-expiry")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> RecheckExpiry(CancellationToken ct)
+    {
+        await expiry.RecheckAllAsync(ct);
+        return Redirect("/admin/gift-codes?done=expiry-recheck#codes");
     }
 
     /// <summary>Checks every source now, in this request (so it works on any node), and shows the run.</summary>

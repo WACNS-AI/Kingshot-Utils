@@ -21,14 +21,22 @@ public sealed class FakeRedeemer : IGiftCodeRedeemer
     public Queue<RedeemAnswer> Script { get; } = new();
     public RedeemAnswer Default { get; set; } = new(RedeemOutcome.Success, "SUCCESS");
 
-    public Task<RedeemAnswer> RedeemAsync(string fid, int kid, string code, RedeemExit via, CancellationToken ct)
+    /// <summary>Runs after each call is recorded, before it answers (to change state mid-run in a test).</summary>
+    public Func<Task>? OnCall { get; set; }
+
+    public async Task<RedeemAnswer> RedeemAsync(string fid, int kid, string code, RedeemExit via, CancellationToken ct)
     {
+        RedeemAnswer answer;
         lock (Calls)
         {
             Calls.Add((fid, kid, code));
             Exits.Add(via.Label);
-            return Task.FromResult(Script.Count > 0 ? Script.Dequeue() : Default);
+            answer = Script.Count > 0 ? Script.Dequeue() : Default;
         }
+
+        if (OnCall is { } onCall)
+            await onCall();
+        return answer;
     }
 }
 
