@@ -320,6 +320,100 @@ public class RedeemProxyTests
         await stream.FlushAsync(ct);
         return text;
     }
+
+    [Theory]
+    [InlineData("127.0.0.1", false)]
+    [InlineData("10.1.2.3", false)]
+    [InlineData("172.20.0.5", false)]
+    [InlineData("192.168.1.1", false)]
+    [InlineData("169.254.169.254", false)]
+    [InlineData("100.64.0.1", false)]
+    [InlineData("0.0.0.0", false)]
+    [InlineData("::1", false)]
+    [InlineData("fd00::1", false)]
+    [InlineData("fe80::1", false)]
+    [InlineData("::ffff:10.0.0.1", false)]
+    [InlineData("104.21.3.4", true)]
+    [InlineData("2606:4700::1111", true)]
+    public void List_downloads_reach_only_public_addresses(string ip, bool allowed) =>
+        Assert.Equal(allowed, RedeemProxySources.IsPublic(System.Net.IPAddress.Parse(ip)));
+
+    [Fact]
+    public void A_list_host_keeps_every_public_address_and_none_is_refused()
+    {
+        var mixed = new[] { "10.0.0.1", "2606:4700::1111", "127.0.0.1", "104.21.3.4" }.Select(IPAddress.Parse);
+        Assert.Equal(["2606:4700::1111", "104.21.3.4"], RedeemProxySources.PublicAddresses(mixed).Select(a => a.ToString()));
+        Assert.ThrowsAny<IOException>(() => RedeemProxySources.PublicAddresses([IPAddress.Loopback, IPAddress.Parse("192.168.1.1")]));
+    }
+
+    [Fact]
+    public void A_list_download_connects_to_the_list_host_itself_never_through_an_environment_proxy()
+    {
+        using var handler = RedeemProxySources.PublicOnlyHandler();
+        Assert.False(handler.UseProxy);
+        Assert.NotNull(handler.ConnectCallback);
+    }
+
+    [Fact]
+    public void A_list_download_waits_as_long_as_the_owner_set_not_the_default_100_seconds()
+    {
+        using var env = new RedeemEnv();
+        var client = env.Get<IHttpClientFactory>().CreateClient(RedeemProxySources.ClientName);
+        Assert.Equal(Timeout.InfiniteTimeSpan, client.Timeout);
+    }
+
+    [Fact]
+    public async Task A_list_download_tries_the_next_address_when_one_does_not_connect()
+    {
+        // Only IPv4 listens: the IPv6 address first is refused, and the download goes on to the next one.
+        var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        try
+        {
+            var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            var accept = listener.AcceptTcpClientAsync(cts.Token);
+            await using var stream = await RedeemProxySources.ConnectAnyAsync(
+                [IPAddress.IPv6Loopback, IPAddress.Loopback],
+                port,
+                cts.Token
+            );
+            using var client = await accept;
+            Assert.True(client.Connected);
+        }
+        finally
+        {
+            listener.Stop();
+        }
+    }
+
+    [Fact]
+    public void List_addresses_must_be_http_or_https_and_few()
+    {
+        Assert.True(
+            RedeemProxySources.TryParseUrls(" https://a.example/x.txt\r\nhttp://b.example/y \n https://a.example/x.txt", out var urls)
+        );
+        Assert.Equal(["https://a.example/x.txt", "http://b.example/y"], urls);
+        Assert.True(RedeemProxySources.TryParseUrls("", out var none));
+        Assert.Empty(none);
+        Assert.False(RedeemProxySources.TryParseUrls("file:///etc/passwd", out _));
+        Assert.False(RedeemProxySources.TryParseUrls("not a url", out _));
+        Assert.False(RedeemProxySources.TryParseUrls("https://user:pw@a.example/", out _));
+        Assert.False(
+            RedeemProxySources.TryParseUrls(string.Join("\n", Enumerable.Range(0, 11).Select(i => $"https://a.example/{i}")), out _)
+        );
+    }
+
+    [Fact]
+    public void A_protocol_ip_port_text_list_reads_each_type()
+    {
+        var (proxies, bad) = RedeemProxy.ParseList(
+            "http://203.0.113.1:80\nsocks5://203.0.113.2:1080\nsocks4://203.0.113.3:4145\n",
+            "https"
+        );
+        Assert.Empty(bad);
+        Assert.Equal([("http", 80), ("socks5", 1080), ("socks4", 4145)], proxies.Select(p => (p.Scheme, p.Port)));
+    }
 }
 
 /// <summary>A one-connection SOCKS5 proxy (RFC 1928 with RFC 1929 username/password) that answers the tunnelled request itself.</summary>

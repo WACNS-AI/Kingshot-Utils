@@ -84,6 +84,7 @@ public sealed class RedeemEnv : IDisposable
                 s.AddSingleton<IRedeemProxyChecker>(ProxyCheck);
                 s.AddSingleton<IMightPulseClient>(MightPulse);
                 s.AddHttpClient(Kingshot_Utils.Security.RecaptchaValidator.ClientName).ConfigurePrimaryHttpMessageHandler(() => Web);
+                s.AddHttpClient(RedeemProxySources.ClientName).ConfigurePrimaryHttpMessageHandler(() => Web);
             });
         _ = Site.Server;
     }

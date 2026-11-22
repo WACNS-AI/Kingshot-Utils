@@ -1,3 +1,5 @@
+using Kingshot_Utils.Settings;
+
 namespace Kingshot_Utils.GiftCodes.Redeem;
 
 /// <summary>
@@ -17,7 +19,8 @@ public sealed record ProxyTaskStatus(
     int NotWorking = 0,
     int Removed = 0,
     int Kept = 0,
-    string? Error = null
+    string? Error = null,
+    IReadOnlyList<ProxySourceRead>? Sources = null
 );
 
 /// <summary>
@@ -28,6 +31,8 @@ public sealed record ProxyTaskStatus(
 public sealed class RedeemProxyTasks(
     RedeemProxyList list,
     TimeProvider time,
+    RedeemProxySources? sources = null,
+    ISiteSettingsService? settings = null,
     IHostApplicationLifetime? lifetime = null,
     ILogger<RedeemProxyTasks>? logger = null
 )
@@ -73,13 +78,33 @@ public sealed class RedeemProxyTasks(
         }
     }
 
-    public bool TryStartImport(string text, string defaultScheme) =>
+    /// <param name="texts">The owner's sources (an uploaded file, the pasted text), each read on its own.</param>
+    /// <param name="urls">List addresses to download first (see <see cref="RedeemProxySources"/>); each downloaded list
+    /// is read on its own too, before <paramref name="texts"/>.</param>
+    /// <param name="maxChars">The most text the downloaded lists may add up to.</param>
+    public bool TryStartImport(
+        IReadOnlyList<string> texts,
+        string defaultScheme,
+        IReadOnlyList<string>? urls = null,
+        int maxChars = int.MaxValue
+    ) =>
         TryStart(
             KindImport,
             async (progress, stop) =>
             {
-                var import = await list.ImportAsync(text, defaultScheme, stop, progress).ConfigureAwait(false);
-                return s => s with { Import = import, Stopped = import.Stopped };
+                List<ProxySourceRead>? reads = null;
+                var all = texts;
+                if (urls is { Count: > 0 } && sources is not null)
+                {
+                    var seconds = settings is null
+                        ? 30
+                        : (await settings.GetAsync(CancellationToken.None).ConfigureAwait(false)).GiftRedeemProxySourceSeconds;
+                    (var fetched, reads) = await sources.FetchAsync(urls, seconds, maxChars, stop).ConfigureAwait(false);
+                    all = [.. fetched, .. texts];
+                }
+
+                var import = await list.ImportAsync(all, defaultScheme, stop, progress).ConfigureAwait(false);
+                return s => s with { Import = import, Stopped = import.Stopped || stop.IsCancellationRequested, Sources = reads };
             }
         );
 

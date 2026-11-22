@@ -347,6 +347,15 @@ public sealed record SiteSettings
     /// <summary>The most proxies the list keeps. An import stops checking once the list is full.</summary>
     public int GiftRedeemProxyMax { get; init; } = 50;
 
+    /// <summary>
+    /// Addresses of proxy lists the import downloads (one list per address, read like a .txt or .csv file), such as
+    /// ProxyScrape's free list. Kept from the last import so the owner can run it again.
+    /// </summary>
+    public IReadOnlyList<string> GiftRedeemProxySources { get; init; } = [];
+
+    /// <summary>Seconds the import waits for each proxy list address to answer.</summary>
+    public int GiftRedeemProxySourceSeconds { get; init; } = 30;
+
     /// <summary>The last check of each stored proxy (by id; no credentials).</summary>
     public IReadOnlyList<GiftCodes.Redeem.GiftProxyCheck> GiftRedeemProxyChecks { get; init; } = [];
 

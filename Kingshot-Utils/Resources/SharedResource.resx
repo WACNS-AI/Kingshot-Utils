@@ -1509,7 +1509,7 @@
   <data name="Admin.GiftRedeem.Set.CheckSeconds" xml:space="preserve"><value>Seconds a proxy check waits</value></data>
   <data name="Admin.GiftRedeem.Error.CheckUrl" xml:space="preserve"><value>The proxy check address must be an http or https address.</value></data>
   <data name="Admin.GiftRedeem.Error.CheckSeconds" xml:space="preserve"><value>A proxy check waits 3 to 60 seconds.</value></data>
-  <data name="Admin.GiftRedeem.Error.proxies-missing" xml:space="preserve"><value>Paste at least one proxy, or choose a file.</value></data>
+  <data name="Admin.GiftRedeem.Error.proxies-missing" xml:space="preserve"><value>Paste at least one proxy, choose a file, or give a list address.</value></data>
   <data name="Admin.GiftRedeem.Proxy" xml:space="preserve"><value>Proxy</value></data>
   <data name="Admin.GiftRedeem.ProxyLogin" xml:space="preserve"><value>Login</value></data>
   <data name="Admin.GiftRedeem.ProxyLoginYes" xml:space="preserve"><value>Yes</value></data>
@@ -2262,4 +2262,17 @@
   <data name="GiftCodes.Me.Paused.reregister" xml:space="preserve"><value>Paused: register again while signed in</value></data>
   <data name="GiftCodes.Me.Notice.not-yours" xml:space="preserve"><value>You can only see the gift codes of your own linked governor. Here are yours.</value></data>
   <data name="Admin.History.Set.QuietAny" xml:space="preserve"><value>Quiet members for every alliance (from what the crawler has read), linked from every alliance page</value></data>
+  <data name="Admin.GiftRedeem.ProxyUrls" xml:space="preserve"><value>Or download lists from addresses (one per line)</value></data>
+  <data name="Admin.GiftRedeem.ProxyUrlsHelp" xml:space="preserve"><value>Each address should answer with a plain proxy list, like a .txt or .csv file: a free list such as ProxyScrape's, or a raw file on GitHub. Lines that name their type (http://, socks5://) keep it; the rest use the type below. Up to {0} addresses; they are kept for the next import. Only public addresses are reached.</value></data>
+  <data name="Admin.GiftRedeem.Set.SourceSeconds" xml:space="preserve"><value>Seconds a list download waits</value></data>
+  <data name="Admin.GiftRedeem.Error.SourceSeconds" xml:space="preserve"><value>A list download waits 3 to 120 seconds.</value></data>
+  <data name="Admin.GiftRedeem.Error.proxies-url" xml:space="preserve"><value>Each list address must be a full http:// or https:// address, at most 10 of them.</value></data>
+  <data name="Admin.GiftRedeem.Source.Read" xml:space="preserve"><value>{0} lines downloaded</value></data>
+  <data name="Admin.GiftRedeem.Source.Failed" xml:space="preserve"><value>could not be downloaded:</value></data>
+  <data name="Admin.GiftRedeem.Source.timeout" xml:space="preserve"><value>no answer in time</value></data>
+  <data name="Admin.GiftRedeem.Source.too-big" xml:space="preserve"><value>the lists add up to more than 4 MB</value></data>
+  <data name="Admin.GiftRedeem.Source.not-text" xml:space="preserve"><value>the answer is not text</value></data>
+  <data name="Admin.GiftRedeem.Source.blocked" xml:space="preserve"><value>not a public address</value></data>
+  <data name="Admin.GiftRedeem.Source.stopped" xml:space="preserve"><value>the import was stopped</value></data>
+  <data name="Admin.GiftRedeem.Source.empty" xml:space="preserve"><value>the list is empty</value></data>
 </root>

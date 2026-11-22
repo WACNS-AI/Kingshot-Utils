@@ -1509,7 +1509,7 @@
   <data name="Admin.GiftRedeem.Set.CheckSeconds" xml:space="preserve"><value>ثوانٍ ينتظرها فحص الوكيل</value></data>
   <data name="Admin.GiftRedeem.Error.CheckUrl" xml:space="preserve"><value>يجب أن يكون عنوان فحص الوكلاء عنوان http أو https.</value></data>
   <data name="Admin.GiftRedeem.Error.CheckSeconds" xml:space="preserve"><value>ينتظر فحص الوكيل من 3 إلى 60 ثانية.</value></data>
-  <data name="Admin.GiftRedeem.Error.proxies-missing" xml:space="preserve"><value>الصق وكيلًا واحدًا على الأقل، أو اختر ملفًا.</value></data>
+  <data name="Admin.GiftRedeem.Error.proxies-missing" xml:space="preserve"><value>الصق وكيلًا واحدًا على الأقل، أو اختر ملفًا، أو أدخل عنوان قائمة.</value></data>
   <data name="Admin.GiftRedeem.Proxy" xml:space="preserve"><value>الوكيل</value></data>
   <data name="Admin.GiftRedeem.ProxyLogin" xml:space="preserve"><value>بيانات دخول</value></data>
   <data name="Admin.GiftRedeem.ProxyLoginYes" xml:space="preserve"><value>نعم</value></data>
@@ -2262,4 +2262,17 @@
   <data name="GiftCodes.Me.Paused.reregister" xml:space="preserve"><value>متوقف: سجّل مجددًا بعد تسجيل الدخول</value></data>
   <data name="GiftCodes.Me.Notice.not-yours" xml:space="preserve"><value>لا يمكنك رؤية رموز الهدايا إلا لحاكمك المرتبط. هذه رموزك.</value></data>
   <data name="Admin.History.Set.QuietAny" xml:space="preserve"><value>الأعضاء الخاملون لكل تحالف (مما قرأه الزاحف)، مع رابط من كل صفحة تحالف</value></data>
+  <data name="Admin.GiftRedeem.ProxyUrls" xml:space="preserve"><value>أو نزّل قوائم من عناوين (عنوان في كل سطر)</value></data>
+  <data name="Admin.GiftRedeem.ProxyUrlsHelp" xml:space="preserve"><value>يجب أن يرد كل عنوان بقائمة وكلاء نصية، مثل ملف ‎.txt أو ‎.csv: قائمة مجانية مثل قائمة ProxyScrape، أو ملف خام على GitHub. الأسطر التي تذكر نوعها (http://‎، socks5://‎) تحتفظ به؛ والباقي يستخدم النوع أدناه. حتى {0} عناوين؛ وتُحفظ للاستيراد التالي. لا يُتصل إلا بالعناوين العامة.</value></data>
+  <data name="Admin.GiftRedeem.Set.SourceSeconds" xml:space="preserve"><value>ثوانٍ ينتظرها تنزيل القائمة</value></data>
+  <data name="Admin.GiftRedeem.Error.SourceSeconds" xml:space="preserve"><value>ينتظر تنزيل القائمة من 3 إلى 120 ثانية.</value></data>
+  <data name="Admin.GiftRedeem.Error.proxies-url" xml:space="preserve"><value>يجب أن يكون كل عنوان قائمة عنوانًا كاملًا يبدأ بـ http://‎ أو https://‎، وبحد أقصى 10 عناوين.</value></data>
+  <data name="Admin.GiftRedeem.Source.Read" xml:space="preserve"><value>نُزّل {0} سطرًا</value></data>
+  <data name="Admin.GiftRedeem.Source.Failed" xml:space="preserve"><value>تعذّر التنزيل:</value></data>
+  <data name="Admin.GiftRedeem.Source.timeout" xml:space="preserve"><value>لم يصل رد في الوقت المحدد</value></data>
+  <data name="Admin.GiftRedeem.Source.too-big" xml:space="preserve"><value>مجموع القوائم أكبر من 4 ميغابايت</value></data>
+  <data name="Admin.GiftRedeem.Source.not-text" xml:space="preserve"><value>الرد ليس نصًا</value></data>
+  <data name="Admin.GiftRedeem.Source.blocked" xml:space="preserve"><value>ليس عنوانًا عامًا</value></data>
+  <data name="Admin.GiftRedeem.Source.stopped" xml:space="preserve"><value>أُوقف الاستيراد</value></data>
+  <data name="Admin.GiftRedeem.Source.empty" xml:space="preserve"><value>القائمة فارغة</value></data>
 </root>
