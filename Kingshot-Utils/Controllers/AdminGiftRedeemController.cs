@@ -366,7 +366,8 @@ public sealed class AdminGiftRedeemController(
     {
         if (proxyTasks.Running)
             return Redirect("/admin/gift-redeem?error=proxies-busy#proxies");
-        var text = proxies ?? "";
+        // Each source is read on its own, so a CSV header is found on the first line of the file or the pasted text.
+        var texts = new List<string>(2);
         if (file is { Length: > 0 })
         {
             if (file.Length > MaxImportBytes)
@@ -375,15 +376,19 @@ public sealed class AdminGiftRedeemController(
             var fileText = await reader.ReadToEndAsync(ct);
             if (fileText.Contains('\0', StringComparison.Ordinal))
                 return Redirect("/admin/gift-redeem?error=proxies-file#proxies");
-            // The file first, so a CSV header in it is the first line; pasted proxies after it are read on their own.
-            text = string.IsNullOrWhiteSpace(text) ? fileText : fileText + "\n" + text;
+            if (!string.IsNullOrWhiteSpace(fileText))
+                texts.Add(fileText.Replace("\r", "", StringComparison.Ordinal));
         }
+
+        if (!string.IsNullOrWhiteSpace(proxies))
+            texts.Add(proxies.Replace("\r", "", StringComparison.Ordinal));
 
         if (!RedeemProxySources.TryParseUrls(urls, out var sourceUrls))
             return Redirect("/admin/gift-redeem?error=proxies-url#proxies");
-        if (string.IsNullOrWhiteSpace(text) && sourceUrls.Count == 0)
+        if (texts.Count == 0 && sourceUrls.Count == 0)
             return Redirect("/admin/gift-redeem?error=proxies-missing#proxies");
-        if (text.Length > MaxImportBytes)
+        var length = texts.Sum(t => t.Length);
+        if (length > MaxImportBytes)
             return Redirect("/admin/gift-redeem?error=proxies-too-big#proxies");
 
         // The addresses are kept, so the next import can download the same lists again.
@@ -391,7 +396,7 @@ public sealed class AdminGiftRedeemController(
         if (!current.GiftRedeemProxySources.SequenceEqual(sourceUrls, StringComparer.Ordinal))
             await settings.SaveAsync(current with { GiftRedeemProxySources = sourceUrls }, ct);
         var scheme = RedeemProxy.Schemes.Contains(type ?? "") ? type! : "http";
-        return proxyTasks.TryStartImport(text.Replace("\r", "", StringComparison.Ordinal), scheme, sourceUrls, MaxImportBytes - text.Length)
+        return proxyTasks.TryStartImport(texts, scheme, sourceUrls, MaxImportBytes - length)
             ? Redirect("/admin/gift-redeem?done=proxies-started#proxies")
             : Redirect("/admin/gift-redeem?error=proxies-busy#proxies");
     }

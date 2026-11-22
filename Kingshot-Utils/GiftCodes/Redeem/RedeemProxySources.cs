@@ -43,17 +43,19 @@ public sealed class RedeemProxySources(IHttpClientFactory http, ILogger<RedeemPr
     }
 
     /// <summary>
-    /// Downloads every address, one after another, into one text (each list on its own lines). The whole text stops
-    /// at <paramref name="maxChars"/>: a list that would pass it is reported as too big and left out.
+    /// Downloads every address, one after another: one text per list that could be read, to be parsed on its own (each
+    /// list may be a CSV table with its own header). All lists together stop at <paramref name="maxChars"/>: a list
+    /// that would pass it is reported as too big and left out.
     /// </summary>
-    public async Task<(string Text, List<ProxySourceRead> Reads)> FetchAsync(
+    public async Task<(List<string> Texts, List<ProxySourceRead> Reads)> FetchAsync(
         IReadOnlyList<string> urls,
         int seconds,
         int maxChars,
         CancellationToken stop
     )
     {
-        var text = new StringBuilder();
+        var texts = new List<string>(urls.Count);
+        var used = 0;
         var reads = new List<ProxySourceRead>(urls.Count);
         foreach (var url in urls)
         {
@@ -63,7 +65,7 @@ public sealed class RedeemProxySources(IHttpClientFactory http, ILogger<RedeemPr
                 continue;
             }
 
-            var (body, error) = await FetchOneAsync(url, seconds, maxChars - text.Length, stop).ConfigureAwait(false);
+            var (body, error) = await FetchOneAsync(url, seconds, maxChars - used, stop).ConfigureAwait(false);
             if (body is null)
             {
                 reads.Add(new ProxySourceRead(url, 0, error));
@@ -71,11 +73,12 @@ public sealed class RedeemProxySources(IHttpClientFactory http, ILogger<RedeemPr
             }
 
             var lines = body.Split('\n').Count(l => l.Trim().Length > 0);
-            text.Append(body).Append('\n');
+            texts.Add(body);
+            used += body.Length;
             reads.Add(new ProxySourceRead(url, lines, lines == 0 ? "empty" : null));
         }
 
-        return (text.ToString(), reads);
+        return (texts, reads);
     }
 
     private async Task<(string? Body, string? Error)> FetchOneAsync(string url, int seconds, int maxChars, CancellationToken stop)

@@ -583,6 +583,42 @@ public class RedeemPagesTests
     }
 
     [Fact]
+    public async Task Each_import_source_is_read_on_its_own_so_each_csv_header_counts()
+    {
+        using var env = new RedeemEnv();
+        var owner = await AdminSession.SignedInAsync(env.Site);
+        const string plain = "https://lists.example.com/plain.txt";
+        const string table = "https://lists.example.com/table.csv";
+        env.Web.On(plain, HttpStatusCode.OK, "socks5://203.0.113.30:1080\n", "text/plain");
+        // A second download with its own column order.
+        env.Web.On(table, HttpStatusCode.OK, "ip,port\n203.0.113.31,3128\n", "text/csv");
+        var csv = System.Text.Encoding.UTF8.GetBytes("port,ip\r\n8080,203.0.113.7\r\n");
+
+        var started = await owner.PostFileAsync(
+            "/admin/gift-redeem",
+            "/admin/gift-redeem/proxies/import",
+            new()
+            {
+                ["urls"] = plain + "\n" + table,
+                ["proxies"] = "host,port\n203.0.113.32,8000",
+                ["type"] = "http",
+            },
+            "file",
+            csv,
+            "proxies.csv"
+        );
+        Assert.Equal("/admin/gift-redeem?done=proxies-started#proxies", started.Headers.Location!.OriginalString);
+        var tasks = env.Get<RedeemProxyTasks>();
+        await tasks.Completion;
+
+        Assert.Equal(0, tasks.Status!.Import!.Unreadable);
+        Assert.Equal(
+            ["direct", "socks5://203.0.113.30:1080", "http://203.0.113.31:3128", "http://203.0.113.7:8080", "http://203.0.113.32:8000"],
+            env.Get<IRedeemExits>().All(await env.Get<ISiteSettingsService>().GetAsync()).Select(e => e.Label)
+        );
+    }
+
+    [Fact]
     public async Task Proxies_import_from_list_addresses_and_the_addresses_are_kept()
     {
         using var env = new RedeemEnv();

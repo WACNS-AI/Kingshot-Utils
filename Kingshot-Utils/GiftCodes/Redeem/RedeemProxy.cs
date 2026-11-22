@@ -166,6 +166,25 @@ public sealed record RedeemProxy(string Scheme, string Host, int Port, string? U
         }
     }
 
+    /// <summary>
+    /// Several sources (a downloaded list, an uploaded file, pasted text), each read on its own by
+    /// <see cref="ParseList"/> so each can be a CSV table with its own header; a proxy found twice is kept once.
+    /// </summary>
+    public static (List<RedeemProxy> Proxies, List<string> Unreadable) ParseLists(IEnumerable<string?> texts, string defaultScheme = "http")
+    {
+        var proxies = new List<RedeemProxy>();
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var bad = new List<string>();
+        foreach (var text in texts)
+        {
+            var (read, unreadable) = ParseList(text, defaultScheme);
+            proxies.AddRange(read.Where(p => seen.Add(p.Canonical)));
+            bad.AddRange(unreadable);
+        }
+
+        return (proxies, bad);
+    }
+
     private static string Short(string s) => s.Length > 60 ? s[..60] + "…" : s;
 
     private static char? Delimiter(string line) =>

@@ -115,16 +115,17 @@ public sealed class RedeemProxyList(ISiteSettingsService settings, ISecretProtec
     }
 
     /// <summary>
-    /// Checks the new proxies in <paramref name="text"/> in order and adds the ones that work, until the list is full.
+    /// Checks the new proxies in <paramref name="texts"/> (each source read on its own) in order and adds the ones that
+    /// work, until the list is full.
     /// </summary>
     public async Task<GiftProxyImport> ImportAsync(
-        string? text,
+        IReadOnlyList<string> texts,
         string defaultScheme,
         CancellationToken stop,
         ProxyProgress? progress = null
     )
     {
-        var (parsed, unreadable) = RedeemProxy.ParseList(text, defaultScheme);
+        var (parsed, unreadable) = RedeemProxy.ParseLists(texts, defaultScheme);
         var s = await settings.GetAsync(CancellationToken.None).ConfigureAwait(false);
         var storedKeys = RedeemExits.StoredProxies(protector, s).Select(p => p.Canonical).ToHashSet(StringComparer.Ordinal);
         var known = parsed.Where(p => storedKeys.Contains(p.Canonical)).ToList();
@@ -132,7 +133,10 @@ public sealed class RedeemProxyList(ISiteSettingsService settings, ISecretProtec
         var room = Math.Max(0, MaxProxies(s) - storedKeys.Count);
 
         progress?.Total = room == 0 ? 0 : fresh.Count;
-        var (checks, stopped) = room == 0 ? (new Dictionary<string, GiftProxyCheck>(StringComparer.Ordinal), false) : await CheckManyAsync(fresh, s, progress, room, stop).ConfigureAwait(false);
+        var (checks, stopped) =
+            room == 0
+                ? (new Dictionary<string, GiftProxyCheck>(StringComparer.Ordinal), false)
+                : await CheckManyAsync(fresh, s, progress, room, stop).ConfigureAwait(false);
         var working = fresh.Where(p => checks.GetValueOrDefault(p.Id) is { Ok: true }).ToList();
         var failed = fresh.Where(p => checks.GetValueOrDefault(p.Id) is { Ok: false }).ToList();
         var skipped = fresh.Where(p => !checks.ContainsKey(p.Id)).ToList();
