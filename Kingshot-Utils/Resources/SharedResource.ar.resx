@@ -2288,4 +2288,22 @@
   <data name="Admin.GiftCodes.Set.ExpiryNoPlayer" xml:space="preserve"><value>لا يوجد معرّف مسجّل للفحص بعد، لذا ينتظر الفحص: سجّل معرّفًا في الاسترداد التلقائي.</value></data>
   <data name="Admin.GiftCodes.Error.ExpiryHours" xml:space="preserve"><value>الساعات بين فحوص الانتهاء: من 1 إلى 168.</value></data>
   <data name="Admin.GiftCodes.Error.ExpiryPlayer" xml:space="preserve"><value>يجب أن يكون لاعب الفحص معرّف حاكم (أرقام فقط) أو فارغًا.</value></data>
+  <data name="Admin.GiftRedeem.RegisteredList" xml:space="preserve"><value>قائمة المعرّفات المسجّلة</value></data>
+  <data name="Admin.GiftRedeem.RegisteredHint" xml:space="preserve"><value>{0} مسجّل، {1} موقوف</value></data>
+  <data name="Admin.GiftRedeem.ProxyListTitle" xml:space="preserve"><value>قائمة الوكلاء</value></data>
+  <data name="Admin.GiftRedeem.ProxyListHint" xml:space="preserve"><value>{0} يعمل، {1} لا يعمل، {2} لم يُفحص</value></data>
+  <data name="Admin.GiftRedeem.Filter.Search" xml:space="preserve"><value>بحث</value></data>
+  <data name="Admin.GiftRedeem.Filter.PlayerHint" xml:space="preserve"><value>المعرّف أو الاسم أو وسم التحالف</value></data>
+  <data name="Admin.GiftRedeem.Filter.ProxyHint" xml:space="preserve"><value>العنوان أو المنفذ</value></data>
+  <data name="Admin.GiftRedeem.Filter.All" xml:space="preserve"><value>الكل</value></data>
+  <data name="Admin.GiftRedeem.Filter.Apply" xml:space="preserve"><value>تصفية</value></data>
+  <data name="Admin.GiftRedeem.Filter.Clear" xml:space="preserve"><value>مسح عوامل التصفية</value></data>
+  <data name="Admin.GiftRedeem.Filter.Matches" xml:space="preserve"><value>يطابق {0} من {1}.</value></data>
+  <data name="Admin.GiftRedeem.Filter.NoPlayers" xml:space="preserve"><value>لا يوجد معرّف مسجّل يطابق عوامل التصفية هذه.</value></data>
+  <data name="Admin.GiftRedeem.Filter.NoProxies" xml:space="preserve"><value>لا يوجد وكيل يطابق عوامل التصفية هذه.</value></data>
+  <data name="Admin.GiftRedeem.Filter.Player.active" xml:space="preserve"><value>نشط</value></data>
+  <data name="Admin.GiftRedeem.Filter.Player.paused" xml:space="preserve"><value>موقوف</value></data>
+  <data name="Admin.GiftRedeem.Filter.Proxy.working" xml:space="preserve"><value>يعمل</value></data>
+  <data name="Admin.GiftRedeem.Filter.Proxy.failed" xml:space="preserve"><value>لا يعمل</value></data>
+  <data name="Admin.GiftRedeem.Filter.Proxy.unchecked" xml:space="preserve"><value>لم يُفحص بعد</value></data>
 </root>
