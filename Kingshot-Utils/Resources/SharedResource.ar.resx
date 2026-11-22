@@ -13,6 +13,8 @@
   <data name="Nav.Kvk" xml:space="preserve"><value>حرب الممالك</value></data>
   <data name="Nav.Events" xml:space="preserve"><value>الفعاليات</value></data>
   <data name="Nav.More" xml:space="preserve"><value>المزيد</value></data>
+  <data name="Nav.Scout" xml:space="preserve"><value>استطلاع</value></data>
+  <data name="Nav.Quiet" xml:space="preserve"><value>الأعضاء الهادئون</value></data>
   <data name="Shell.Clock" xml:space="preserve"><value>توقيت اللعبة وتوقيتك</value></data>
   <data name="Shell.YourTime" xml:space="preserve"><value>بتوقيتك</value></data>
   <data name="Shell.Language" xml:space="preserve"><value>اللغة</value></data>
