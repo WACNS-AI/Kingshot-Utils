@@ -448,4 +448,40 @@ public class AdminPageTests
         Assert.Equal("Y", names["fr"]);
         Assert.Equal("اسم", names["ar"]);
     }
+
+    [Fact]
+    public async Task Making_a_stored_language_the_default_drops_its_localized_name()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Alliance.Returns(new AllianceDto { Tag = "ABC" });
+        using var f = FactoryWith(fake);
+        await f
+            .Services.GetRequiredService<ISiteSettingsService>()
+            .SaveAsync(new SiteSettings { LocalizedSiteNames = new Dictionary<string, string> { ["ar"] = "X" } });
+        var owner = await AdminSession.SignedInAsync(f);
+
+        // Arabic becomes the default, so its field is not on the form and its stored name must go.
+        var res = await owner.PostFormAsync("/admin", "/admin/settings", Form(new() { ["DefaultCulture"] = "ar", ["SiteName"] = "New" }));
+
+        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
+        var settings = await Settings(f);
+        Assert.False(settings.LocalizedSiteNames.ContainsKey("ar"));
+        Assert.Equal("New", settings.NameFor("ar"));
+
+        owner.SetCookie(".AspNetCore.Culture", "c=ar|uic=ar");
+        var arHtml = await (await owner.GetAsync("/players")).Content.ReadAsStringAsync();
+        Assert.Matches("<title>[^<]*· New</title>", arHtml);
+    }
+
+    [Fact]
+    public async Task Settings_page_has_a_name_input_for_each_non_default_enabled_language()
+    {
+        using var f = FactoryWith(new FakeMightPulseClient());
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var html = await (await owner.GetAsync("/admin")).Content.ReadAsStringAsync();
+
+        Assert.Contains("name=\"LocalizedSiteNames[ar]\"", html);
+        Assert.DoesNotContain("name=\"LocalizedSiteNames[en]\"", html);
+    }
 }

@@ -153,6 +153,10 @@ public sealed class AdminController(
                 localizedNames[language] = localizedName;
         }
 
+        // The default language's name is SiteName, which has its own field; a stored entry for it would shadow that field.
+        if (defaultCulture is not null)
+            localizedNames.Remove(defaultCulture.TwoLetterISOLanguageName);
+
         // Only spend an API call when everything else is valid and the alliance actually changed.
         if (
             errors.Count == 0
