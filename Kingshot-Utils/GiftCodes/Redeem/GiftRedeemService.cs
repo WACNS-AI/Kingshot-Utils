@@ -152,10 +152,12 @@ public sealed class GiftRedeemService(
         var s = await settings.GetAsync(ct).ConfigureAwait(false);
         var delay = TimeSpan.FromMinutes(Math.Clamp(s.GiftRedeemRetryDelayMinutes, 1, 1440));
 
-        // A batch reads its rows up front: the player may have been paused, or the code ended, since then.
+        // A batch reads its rows up front: the player may have been paused, the code ended, or the row settled (the
+        // expiry check claims codes for its player) since then.
         var stillDue = await db.ExecuteScalarAsync<long>(
                 """
                 SELECT COUNT(*) FROM gift_code_players p JOIN gift_codes c ON c.id = @CodeId
+                JOIN gift_code_redemptions r ON r.code_id = @CodeId AND r.governor_id = @GovernorId AND r.status = 'queued'
                 WHERE p.governor_id = @GovernorId AND p.paused = FALSE
                   AND c.status = 'active' AND (c.expires_utc IS NULL OR c.expires_utc > @now)
                 """,
@@ -196,6 +198,11 @@ public sealed class GiftRedeemService(
             await PauseAsync(PauseExits, ready, ct).ConfigureAwait(false);
             return null;
         }
+
+        // Asked after the wait for an exit and before every request: the expiry check (a captcha) or the owner may have
+        // paused redemption while this batch ran. The row stays queued as it was.
+        if ((await StateAsync(ct).ConfigureAwait(false)).IsPaused(Now))
+            return null;
 
         RedeemAnswer answer;
         try
@@ -306,12 +313,16 @@ public sealed class GiftRedeemService(
         return outcome is null ? (RedeemNowResult.Postponed, null) : (RedeemNowResult.Done, outcome);
     }
 
+    /// <summary>
+    /// Stores a queued row's result. Only a row still queued is written: one settled meanwhile (the expiry check recorded
+    /// its player's claim) keeps its result.
+    /// </summary>
     private Task SetRowAsync(DueRedemption due, string status, int attempts, DateTime next, string? message, CancellationToken ct) =>
         db.ExecuteAsync(
             """
             UPDATE gift_code_redemptions SET status = @status, attempts = @attempts, next_attempt_utc = @next,
                 last_message = @message, updated_utc = @now
-            WHERE code_id = @CodeId AND governor_id = @GovernorId
+            WHERE code_id = @CodeId AND governor_id = @GovernorId AND status = 'queued'
             """,
             new
             {

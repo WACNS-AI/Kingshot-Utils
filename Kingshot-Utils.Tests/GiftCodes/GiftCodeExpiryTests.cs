@@ -184,6 +184,41 @@ public class GiftCodeExpiryTests
     }
 
     [Fact]
+    public async Task Auto_redeem_skips_a_row_the_expiry_check_settled_after_its_batch_was_read()
+    {
+        using var env = await WithPlayersAsync(Gid);
+        var code = await env.PublishAsync("VIP777");
+        var stale = Assert.Single(await env.Queue.DueAsync(10)); // the worker's batch, read before the check ran
+
+        await Check(env).RunAsync();
+        Assert.Equal("success", await env.StatusAsync(code, Gid));
+
+        env.Game.Default = new RedeemAnswer(RedeemOutcome.AlreadyRedeemed, "RECEIVED.");
+        Assert.Null(await env.Queue.ProcessAsync(stale));
+        Assert.Single(env.Game.Calls); // no duplicate request
+        Assert.Equal("success", await env.StatusAsync(code, Gid)); // and the claim is not overwritten
+    }
+
+    [Fact]
+    public async Task A_pause_during_an_auto_redeem_batch_stops_its_next_request()
+    {
+        using var env = await WithPlayersAsync(Gid);
+        await env.PublishAsync("VIP777");
+        var second = await env.PublishAsync("KS1104");
+        // The expiry check meets a captcha while the auto-redeem batch is on its first row.
+        env.Game.OnCall = async () =>
+        {
+            env.Game.OnCall = null;
+            await env.Queue.PauseAsync(GiftRedeemService.PauseCaptcha, null);
+        };
+
+        await env.NewJob().RunBatchAsync(CancellationToken.None);
+
+        Assert.Single(env.Game.Calls);
+        Assert.Equal("queued", await env.StatusAsync(second, Gid));
+    }
+
+    [Fact]
     public async Task Owner_sets_the_expiry_check_and_asks_for_a_recheck()
     {
         using var env = await WithPlayersAsync(Gid);
