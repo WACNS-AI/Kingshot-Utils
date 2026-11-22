@@ -42,7 +42,7 @@ services:
       ForwardedHeaders__KnownNetworks__0: 172.30.0.0/24
     networks: [kingshot]
   cloudflared:
-    image: cloudflare/cloudflared:${CLOUDFLARED_TAG:-2025.1.0}
+    image: cloudflare/cloudflared:${CLOUDFLARED_TAG:-2026.11.1}
     restart: unless-stopped
     command: tunnel --no-autoupdate run
     environment:
