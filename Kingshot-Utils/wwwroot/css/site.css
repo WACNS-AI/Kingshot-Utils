@@ -11,34 +11,87 @@
 
 /* ---------------------------------------------------------------- tokens -- */
 :root {
-  /* Header and tab bar */
-  --ks-indigo: #1F2D45;
-  --ks-indigo-raised: #2A3B58;
-  --ks-indigo-marker: #4A5A78;
-  --ks-on-indigo: #F3EFE3;
-  --ks-on-indigo-muted: #B9C2D3;
-  --ks-on-indigo-line: rgba(243, 239, 227, 0.4);
+  /* Surfaces: a near-black ground, raised panels, hairlines */
+  --ks-bg: #0E0F14;
+  --ks-bg-glow: #2A1F12;
+  --ks-panel: #171922;
+  --ks-panel-raised: #1E2130;
+  --ks-line: #2C2E3A;
+  --ks-line-gold: rgba(226, 185, 91, 0.4);
 
-  /* Page and card surfaces, lines, text */
-  --ks-linen: #E3E5E0;
-  --ks-linen-deep: #D8DBD3;
-  --ks-card: #F3F4F0;
-  --ks-hairline: #C5C9BF;
-  --ks-stitch: #8C9184;
-  --ks-track: #D3D6CD;
-  --ks-ink: #1D2433;
-  --ks-mute: #535967;
+  /* Text. --ks-on-gold is the dark ink used on gold buttons */
+  --ks-text: #F1EBDD;
+  --ks-text-mute: #BDB4A1;
+  --ks-text-faint: #8C8576;
+  --ks-on-gold: #1A1610;
+
+  /* Gold and the semantic colours */
+  --ks-gold: #E2B95B;
+  --ks-gold-bright: #F3D58C;
+  --ks-gold-deep: #C9A24A;
+  --ks-gold-edge: #8A6420;
+  --ks-gold-rgb: 226, 185, 91;
+  --ks-ember: #F2A54A;
+  --ks-enemy: #E0663A;
+  --ks-enemy-text: #F08A66;
+  --ks-enemy-rgb: 224, 102, 58;
+  --ks-win: #7FB36A;
+  --ks-win-rgb: 127, 179, 106;
+  --ks-info: #9FB4E8;
+  --ks-info-rgb: 159, 180, 232;
+  --ks-action-hover-rgb: 243, 213, 140;
+
+  /* Category tiles: top, bottom and edge of each badge */
+  --ks-cat-gold-top: #F3D58C;
+  --ks-cat-gold-bottom: #C9A24A;
+  --ks-cat-gold-edge: #8A6420;
+  --ks-cat-ember-top: #F2A54A;
+  --ks-cat-ember-bottom: #C66A22;
+  --ks-cat-ember-edge: #7E3F10;
+  --ks-cat-sage-top: #9CC786;
+  --ks-cat-sage-bottom: #5E8A49;
+  --ks-cat-sage-edge: #3B5A2C;
+  --ks-cat-crimson-top: #E0663A;
+  --ks-cat-crimson-bottom: #A23B2C;
+  --ks-cat-crimson-edge: #5E1F15;
+  --ks-cat-violet-top: #B48AD8;
+  --ks-cat-violet-bottom: #7A4FA6;
+  --ks-cat-violet-edge: #4A2C68;
+  --ks-cat-teal-top: #6FB8B0;
+  --ks-cat-teal-bottom: #3E7E78;
+  --ks-cat-teal-edge: #24504C;
+
+  /* Fixed literals that must stay literal: the shadow and mask ink, the QR paper, the shimmer highlight */
+  --ks-shade: #000000;
+  --ks-qr-paper: #FFFFFF;
+  --ks-shimmer: rgba(243, 235, 221, 0.55);
+
+  /* Old names, kept so existing rules still resolve; each points at the dark token it became */
+  --ks-indigo: var(--ks-panel);
+  --ks-indigo-raised: var(--ks-panel-raised);
+  --ks-indigo-marker: var(--ks-line);
+  --ks-on-indigo: var(--ks-text);
+  --ks-on-indigo-muted: var(--ks-text-mute);
+  --ks-on-indigo-line: var(--ks-line-gold);
+  --ks-linen: var(--ks-bg);
+  --ks-linen-deep: var(--ks-panel-raised);
+  --ks-card: var(--ks-panel);
+  --ks-hairline: var(--ks-line);
+  --ks-stitch: var(--ks-text-faint);
+  --ks-track: var(--ks-line);
+  --ks-ink: var(--ks-text);
+  --ks-mute: var(--ks-text-mute);
 
   /* Categorical palette; --ks-series-N gives the assignment order */
-  --ks-wool-woad: #2E5C8A;
-  --ks-wool-madder: #A23B2C;
-  --ks-wool-weld: #D1A72A;
-  --ks-wool-sage: #6E8B4E;
-  --ks-wool-teal: #3E7E78;
-  --ks-wool-indigo: #4B5A8C;
-  --ks-wool-buff: #B8976A;
-  --ks-wool-sky: #4890DE;
-  --ks-wool-heather: #B466AE;
+  --ks-wool-woad: var(--ks-info);
+  --ks-wool-madder: var(--ks-enemy);
+  --ks-wool-weld: var(--ks-gold);
+  --ks-wool-sage: var(--ks-win);
+  --ks-wool-teal: var(--ks-cat-teal-top);
+  --ks-wool-indigo: var(--ks-info);
+  --ks-wool-buff: var(--ks-ember);
+  --ks-wool-sky: #6FA8DC;
+  --ks-wool-heather: var(--ks-cat-violet-top);
   --ks-series-1: var(--ks-wool-woad);
   --ks-series-2: var(--ks-wool-madder);
   --ks-series-3: var(--ks-wool-sky); /* not weld: weld means stale and milestone */
@@ -47,35 +100,37 @@
   --ks-series-6: var(--ks-wool-heather); /* not indigo: it means information and matched woad */
   --ks-series-7: var(--ks-wool-buff);
 
-  /* Darker variants with AA contrast for small text */
-  --ks-sage-ink: #4C6435;
-  --ks-weld-ink: #6E5410;
+  /* Text tones for small type on the dark panels */
+  --ks-sage-ink: var(--ks-win);
+  --ks-weld-ink: var(--ks-gold-bright);
 
-  /* Light background tints */
-  --ks-tint-woad: #DCE6F0;
-  --ks-tint-madder: #F1DEDA;
-  --ks-tint-weld: #F3E8C6;
-  --ks-tint-sage: #E1E8D8;
-  --ks-tint-indigo: #E0E3EE;
+  /* Tints: a 14 percent wash of the hue over the panel */
+  --ks-tint-woad: color-mix(in srgb, var(--ks-info) 14%, var(--ks-panel));
+  --ks-tint-madder: color-mix(in srgb, var(--ks-enemy) 14%, var(--ks-panel));
+  --ks-tint-weld: color-mix(in srgb, var(--ks-gold) 14%, var(--ks-panel));
+  --ks-tint-sage: color-mix(in srgb, var(--ks-win) 14%, var(--ks-panel));
+  --ks-tint-indigo: color-mix(in srgb, var(--ks-info) 14%, var(--ks-panel));
 
   /* Semantic state colours */
-  --ks-state-loss: var(--ks-wool-madder);
-  --ks-state-enemy: var(--ks-wool-madder);
-  --ks-state-win: var(--ks-wool-sage);
-  --ks-state-join: var(--ks-wool-sage);
-  --ks-state-milestone: var(--ks-wool-weld);
-  --ks-state-stale: var(--ks-wool-weld);
-  --ks-state-info: var(--ks-wool-indigo);
+  --ks-state-loss: var(--ks-enemy);
+  --ks-state-enemy: var(--ks-enemy);
+  --ks-state-win: var(--ks-win);
+  --ks-state-join: var(--ks-win);
+  --ks-state-milestone: var(--ks-gold);
+  --ks-state-stale: var(--ks-gold);
+  --ks-state-info: var(--ks-info);
 
   /* Interactive elements and focus */
-  --ks-action: var(--ks-wool-woad);
-  --ks-action-hover: #244A70;
-  --ks-action-rgb: 46, 92, 138;
-  --ks-focus: var(--ks-wool-woad);
-  --ks-focus-on-indigo: var(--ks-wool-weld);
+  --ks-action: var(--ks-gold);
+  --ks-action-hover: var(--ks-gold-bright);
+  --ks-action-rgb: var(--ks-gold-rgb);
+  --ks-focus: var(--ks-gold-bright);
+  --ks-focus-on-indigo: var(--ks-gold-bright);
 
   /* Type */
   --ks-font: "Readex Pro", system-ui, "Segoe UI", Tahoma, sans-serif;
+  --ks-font-display: "Cinzel", "Reem Kufi", serif;
+  --ks-font-mono: "JetBrains Mono", ui-monospace, monospace;
   --ks-text-xs: 0.75rem;    /* 12px: the caption floor */
   --ks-text-sm: 0.75rem;    /* 12px */
   --ks-text-md: 0.9375rem;  /* 15px body */
@@ -84,7 +139,8 @@
   --ks-tracking-label: 0.1em;
 
   /* Sizing */
-  --ks-radius: 8px;
+  --ks-radius: 12px;
+  --ks-radius-lg: 16px;
   --ks-radius-sm: 4px;
   --ks-gutter: 16px;
   --ks-content-max: 1200px;
@@ -92,7 +148,7 @@
   --ks-tabbar-h: 64px;
   --ks-rule: 4px;
   --ks-stitch-rule: 2px dashed var(--ks-stitch);
-  --ks-shadow-raised: 0 6px 18px rgba(31, 45, 69, 0.18);
+  --ks-shadow-raised: 0 6px 18px color-mix(in srgb, var(--ks-shade) 45%, transparent);
 
   /* Motion */
   --ks-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -100,44 +156,49 @@
 
 /* --------------------------------------------------- Bootstrap overrides -- */
 :root,
-[data-bs-theme="light"] {
+[data-bs-theme="light"],
+[data-bs-theme="dark"] {
   --bs-body-font-family: var(--ks-font);
   --bs-body-font-size: var(--ks-text-md);
   --bs-body-line-height: 1.55;
-  --bs-body-bg: var(--ks-linen);
-  --bs-body-color: var(--ks-ink);
-  --bs-emphasis-color: var(--ks-ink);
-  --bs-heading-color: var(--ks-ink);
-  --bs-secondary-color: var(--ks-mute);
-  --bs-tertiary-bg: var(--ks-linen-deep);
-  --bs-primary: var(--ks-wool-woad);
-  --bs-primary-rgb: var(--ks-action-rgb);
-  --bs-danger: var(--ks-wool-madder);
-  --bs-danger-rgb: 162, 59, 44;
-  --bs-success: var(--ks-wool-sage);
-  --bs-success-rgb: 110, 139, 78;
-  --bs-warning: var(--ks-wool-weld);
-  --bs-warning-rgb: 209, 167, 42;
+  --bs-body-bg: var(--ks-bg);
+  --bs-body-color: var(--ks-text);
+  --bs-emphasis-color: var(--ks-text);
+  --bs-heading-color: var(--ks-text);
+  --bs-secondary-color: var(--ks-text-mute);
+  --bs-tertiary-bg: var(--ks-panel-raised);
+  --bs-primary: var(--ks-gold);
+  --bs-primary-rgb: var(--ks-gold-rgb);
+  --bs-danger: var(--ks-enemy);
+  --bs-danger-rgb: var(--ks-enemy-rgb);
+  --bs-success: var(--ks-win);
+  --bs-success-rgb: var(--ks-win-rgb);
+  --bs-warning: var(--ks-gold);
+  --bs-warning-rgb: var(--ks-gold-rgb);
   --bs-link-color: var(--ks-action);
   --bs-link-color-rgb: var(--ks-action-rgb);
   --bs-link-hover-color: var(--ks-action-hover);
-  --bs-link-hover-color-rgb: 36, 74, 112;
-  --bs-border-color: var(--ks-hairline);
-  --bs-border-color-translucent: var(--ks-hairline);
+  --bs-link-hover-color-rgb: var(--ks-action-hover-rgb);
+  --bs-border-color: var(--ks-line);
+  --bs-border-color-translucent: var(--ks-line);
   --bs-border-radius: var(--ks-radius);
   --bs-border-radius-sm: var(--ks-radius-sm);
-  --bs-border-radius-lg: var(--ks-radius);
-  --bs-focus-ring-color: rgba(var(--ks-action-rgb), 0.35);
-  --bs-code-color: var(--ks-wool-madder);
+  --bs-border-radius-lg: var(--ks-radius-lg);
+  --bs-focus-ring-color: color-mix(in srgb, var(--ks-action) 35%, transparent);
+  --bs-code-color: var(--ks-enemy-text);
 }
 
 .btn-primary {
+  --bs-btn-color: var(--ks-on-gold);
   --bs-btn-bg: var(--ks-action);
   --bs-btn-border-color: var(--ks-action);
+  --bs-btn-hover-color: var(--ks-on-gold);
   --bs-btn-hover-bg: var(--ks-action-hover);
   --bs-btn-hover-border-color: var(--ks-action-hover);
+  --bs-btn-active-color: var(--ks-on-gold);
   --bs-btn-active-bg: var(--ks-action-hover);
   --bs-btn-active-border-color: var(--ks-action-hover);
+  --bs-btn-disabled-color: var(--ks-on-gold);
   --bs-btn-disabled-bg: var(--ks-stitch);
   --bs-btn-disabled-border-color: var(--ks-stitch);
   --bs-btn-focus-shadow-rgb: var(--ks-action-rgb);
@@ -146,8 +207,10 @@
 .btn-outline-primary {
   --bs-btn-color: var(--ks-action);
   --bs-btn-border-color: var(--ks-action);
+  --bs-btn-hover-color: var(--ks-on-gold);
   --bs-btn-hover-bg: var(--ks-action);
   --bs-btn-hover-border-color: var(--ks-action);
+  --bs-btn-active-color: var(--ks-on-gold);
   --bs-btn-active-bg: var(--ks-action-hover);
   --bs-btn-focus-shadow-rgb: var(--ks-action-rgb);
 }
@@ -168,16 +231,17 @@
 
 .table {
   --bs-table-bg: transparent;
-  --bs-table-color: var(--ks-ink);
+  --bs-table-color: var(--ks-text);
   --bs-table-border-color: var(--ks-hairline);
-  --bs-table-striped-bg: rgba(31, 45, 69, 0.03);
-  --bs-table-hover-bg: rgba(31, 45, 69, 0.05);
+  --bs-table-striped-bg: color-mix(in srgb, var(--ks-text) 3%, transparent);
+  --bs-table-hover-bg: color-mix(in srgb, var(--ks-text) 5%, transparent);
   font-variant-numeric: tabular-nums;
 }
 
 .form-control,
 .form-select {
   background-color: var(--ks-card);
+  color: var(--ks-text);
   border-color: var(--ks-hairline);
   min-block-size: 44px;
 }
@@ -185,17 +249,17 @@
 .form-control:focus,
 .form-select:focus {
   border-color: var(--ks-action);
-  box-shadow: 0 0 0 0.2rem rgba(var(--ks-action-rgb), 0.25);
+  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--ks-action) 25%, transparent);
 }
 
 .dropdown-menu {
   --bs-dropdown-bg: var(--ks-card);
   --bs-dropdown-border-color: var(--ks-hairline);
   --bs-dropdown-border-radius: var(--ks-radius);
-  --bs-dropdown-link-color: var(--ks-ink);
-  --bs-dropdown-link-hover-bg: var(--ks-linen-deep);
+  --bs-dropdown-link-color: var(--ks-text);
+  --bs-dropdown-link-hover-bg: var(--ks-panel-raised);
   --bs-dropdown-link-active-bg: var(--ks-tint-woad);
-  --bs-dropdown-link-active-color: var(--ks-ink);
+  --bs-dropdown-link-active-color: var(--ks-text);
   --bs-dropdown-box-shadow: var(--ks-shadow-raised);
   --bs-dropdown-item-padding-y: 0.6rem;
   box-shadow: var(--bs-dropdown-box-shadow);
@@ -223,8 +287,9 @@ body {
   background-color: var(--ks-linen);
   /* subtle 3px grid texture */
   background-image:
-    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.025) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.02) 0 1px, transparent 1px 3px);
+    radial-gradient(ellipse 80% 50% at 50% -10%, var(--ks-bg-glow), transparent 70%),
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--ks-text) 2.5%, transparent) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--ks-text) 2%, transparent) 0 1px, transparent 1px 3px);
   caret-color: var(--ks-action);
   accent-color: var(--ks-action);
   overflow-x: clip;
@@ -322,7 +387,7 @@ h1, h2, h3 {
 }
 
 .brand:hover {
-  color: #fff;
+  color: var(--ks-text);
 }
 
 .topnav {
@@ -461,8 +526,8 @@ h1, h2, h3 {
 
 .notice--info { --notice-tone: var(--ks-state-info); background: var(--ks-tint-indigo); }
 .notice--wait { --notice-tone: var(--ks-state-milestone); }
-.notice--warn { --notice-tone: var(--ks-state-stale); background: var(--ks-tint-weld); border-color: #D9C78E; }
-.notice--error { --notice-tone: var(--ks-state-loss); background: var(--ks-tint-madder); border-color: #D9B3AC; }
+.notice--warn { --notice-tone: var(--ks-state-stale); background: var(--ks-tint-weld); border-color: color-mix(in srgb, var(--ks-gold) 45%, transparent); }
+.notice--error { --notice-tone: var(--ks-state-loss); background: var(--ks-tint-madder); border-color: color-mix(in srgb, var(--ks-enemy) 45%, transparent); }
 
 /* ------------------------------------------------------------- chronicle -- */
 .chronicle {
@@ -499,8 +564,8 @@ h1, h2, h3 {
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
   --chronicle-fade: min(40px, var(--chronicle-pad));
-  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--chronicle-fade)), transparent);
-  mask-image: linear-gradient(to right, #000 calc(100% - var(--chronicle-fade)), transparent);
+  -webkit-mask-image: linear-gradient(to right, var(--ks-shade) calc(100% - var(--chronicle-fade)), transparent);
+  mask-image: linear-gradient(to right, var(--ks-shade) calc(100% - var(--chronicle-fade)), transparent);
 }
 
 .chronicle-strip::-webkit-scrollbar {
@@ -508,8 +573,8 @@ h1, h2, h3 {
 }
 
 .chronicle-strip:dir(rtl) {
-  -webkit-mask-image: linear-gradient(to left, #000 calc(100% - var(--chronicle-fade)), transparent);
-  mask-image: linear-gradient(to left, #000 calc(100% - var(--chronicle-fade)), transparent);
+  -webkit-mask-image: linear-gradient(to left, var(--ks-shade) calc(100% - var(--chronicle-fade)), transparent);
+  mask-image: linear-gradient(to left, var(--ks-shade) calc(100% - var(--chronicle-fade)), transparent);
 }
 
 .chronicle-strip:focus-visible {
@@ -548,7 +613,7 @@ a.chip::before {
 }
 
 a.chip:hover {
-  background: #fff;
+  background: var(--ks-panel-raised);
   color: var(--ks-ink);
 }
 
@@ -818,7 +883,7 @@ body {
 .tab[aria-current="page"],
 .tab.is-active,
 .tab[aria-expanded="true"] {
-  color: #fff;
+  color: var(--ks-text);
 }
 
 .tab[aria-current="page"]::before,
@@ -917,7 +982,7 @@ body {
   }
 
   .topnav-more-btn.is-active {
-    color: #fff;
+    color: var(--ks-text);
   }
 
   .topnav-more-btn.is-active::after {
@@ -941,7 +1006,7 @@ body {
 
   .topnav-link:hover,
   .topnav-link[aria-current="page"] {
-    color: #fff;
+    color: var(--ks-text);
   }
 
   .topnav-link:hover::after {
@@ -1323,8 +1388,8 @@ body {
 .btn.admin-btn-danger:hover,
 .btn.admin-btn-danger:active {
   border-color: var(--ks-wool-madder);
-  background: var(--ks-wool-madder);
-  color: #fff;
+  background: var(--ks-enemy);
+  color: var(--ks-on-gold);
 }
 
 /* A label and a value per line, for small status facts inside a card. */
@@ -1707,15 +1772,15 @@ body {
    cover scrolls with the content and hides the shadow once the last column is in view. */
 .panel.table-responsive {
   background:
-    linear-gradient(to left, var(--ks-card) 30%, rgb(243 244 240 / 0)) right center / 40px 100% no-repeat local,
-    linear-gradient(to left, rgb(31 45 69 / 0.16), rgb(31 45 69 / 0)) right center / 14px 100% no-repeat scroll,
+    linear-gradient(to left, var(--ks-card) 30%, transparent) right center / 40px 100% no-repeat local,
+    linear-gradient(to left, color-mix(in srgb, var(--ks-shade) 16%, transparent), transparent) right center / 14px 100% no-repeat scroll,
     var(--ks-card);
 }
 
 .panel.table-responsive:dir(rtl) {
   background:
-    linear-gradient(to right, var(--ks-card) 30%, rgb(243 244 240 / 0)) left center / 40px 100% no-repeat local,
-    linear-gradient(to right, rgb(31 45 69 / 0.16), rgb(31 45 69 / 0)) left center / 14px 100% no-repeat scroll,
+    linear-gradient(to right, var(--ks-card) 30%, transparent) left center / 40px 100% no-repeat local,
+    linear-gradient(to right, color-mix(in srgb, var(--ks-shade) 16%, transparent), transparent) left center / 14px 100% no-repeat scroll,
     var(--ks-card);
 }
 
@@ -3263,7 +3328,7 @@ a.home-vs-side:hover .home-vs-name {
   display: flex; align-items: center; justify-content: center; gap: 12px;
   inline-size: 100%; min-block-size: 48px; padding: 8px 16px;
   border: 1px solid var(--ks-stitch); border-radius: var(--ks-radius);
-  background: #fff; color: var(--ks-ink);
+  background: var(--ks-card); color: var(--ks-text);
   font: inherit; font-weight: 500; line-height: 1.3; cursor: pointer;
 }
 .provider-btn:hover { border-color: var(--ks-action); background: var(--ks-tint-woad); }
@@ -3274,7 +3339,7 @@ a.home-vs-side:hover .home-vs-name {
 .avatar { flex: none; border-radius: 50%; object-fit: cover; background: var(--ks-linen-deep); }
 .avatar--sm { inline-size: 36px; block-size: 36px; }
 .avatar--lg { inline-size: 56px; block-size: 56px; }
-.avatar--initial { display: inline-grid; place-items: center; background: var(--ks-wool-woad); color: #fff; font-weight: 600; line-height: 1; user-select: none; }
+.avatar--initial { display: inline-grid; place-items: center; background: var(--ks-wool-woad); color: var(--ks-on-gold); font-weight: 600; line-height: 1; user-select: none; }
 .avatar--sm.avatar--initial { font-size: var(--ks-text-md); }
 .avatar--lg.avatar--initial { font-size: var(--ks-text-xl); }
 
@@ -3299,8 +3364,8 @@ a.home-vs-side:hover .home-vs-name {
 .acct-danger summary:focus-visible { outline: 2px solid var(--ks-focus); outline-offset: 2px; }
 .acct-danger p { max-inline-size: 65ch; }
 .acct-danger form { margin-block-end: 14px; }
-.acct-delete-btn { --bs-btn-color: #fff; --bs-btn-bg: var(--ks-wool-madder); --bs-btn-border-color: var(--ks-wool-madder);
-  --bs-btn-hover-color: #fff; --bs-btn-hover-bg: #86301F; --bs-btn-hover-border-color: #86301F; --bs-btn-active-bg: #86301F; --bs-btn-active-border-color: #86301F; }
+.acct-delete-btn { --bs-btn-color: var(--ks-on-gold); --bs-btn-bg: var(--ks-enemy); --bs-btn-border-color: var(--ks-enemy);
+  --bs-btn-hover-color: var(--ks-on-gold); --bs-btn-hover-bg: var(--ks-ember); --bs-btn-hover-border-color: var(--ks-ember); --bs-btn-active-bg: var(--ks-ember); --bs-btn-active-border-color: var(--ks-ember); }
 
 .acct-menu { position: relative; }
 .acct-btn { display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
@@ -3312,7 +3377,7 @@ a.home-vs-side:hover .home-vs-name {
   border: 1px solid var(--ks-on-indigo-line); border-radius: 6px;
   color: var(--ks-on-indigo); font-size: var(--ks-text-sm); font-weight: 500; text-decoration: none;
 }
-.acct-signin:hover { border-color: var(--ks-on-indigo-muted); color: #fff; }
+.acct-signin:hover { border-color: var(--ks-on-indigo-muted); color: var(--ks-text); }
 .acct-signin-text { display: none; }
 .acct-dropdown { min-inline-size: 12rem; max-inline-size: 18rem; }
 .acct-dropdown-name { padding: 8px 16px; color: var(--ks-mute); font-size: var(--ks-text-sm); font-weight: 600; overflow-wrap: anywhere; }
@@ -3829,7 +3894,7 @@ main[aria-busy="true"] .stat-strip::before {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent) var(--ks-track);
+  background: linear-gradient(90deg, transparent, var(--ks-shimmer), transparent) var(--ks-track);
   background-size: 200% 100%;
   opacity: 0.7;
   animation: skeleton 1.2s linear infinite;
@@ -3990,7 +4055,7 @@ main[aria-busy="true"] .stat-strip::before {
 .signup-mine { margin-block: 16px; }
 .signup-withdraw { margin-block: 8px 24px; }
 .signup-share { margin-block: 24px; }
-.signup-qr { display: block; inline-size: 180px; block-size: 180px; padding: 8px; background: #fff; border: 1px solid var(--ks-hairline); border-radius: var(--ks-radius-sm); }
+.signup-qr { display: block; inline-size: 180px; block-size: 180px; padding: 8px; background: var(--ks-qr-paper); border: 1px solid var(--ks-hairline); border-radius: var(--ks-radius-sm); }
 
 .signup-hours { margin: 0; padding: 0; border: 0; }
 .hour-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
@@ -4005,7 +4070,7 @@ main[aria-busy="true"] .stat-strip::before {
   background: var(--ks-card);
   font-variant-numeric: tabular-nums;
 }
-.hour-chip input:checked + span { background: var(--ks-action); border-color: var(--ks-action); color: #fff; font-weight: 600; }
+.hour-chip input:checked + span { background: var(--ks-action); border-color: var(--ks-action); color: var(--ks-on-gold); font-weight: 600; }
 .hour-chip input:focus-visible + span { outline: 2px solid var(--ks-focus); outline-offset: 2px; }
 
 .attendance-form { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -4239,12 +4304,12 @@ a.chip::after {
 /* A nav row cut off at its end edge fades there, so it reads as "scroll for more". */
 .admin-cats.is-cut,
 .admin-subnav.is-cut {
-  mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+  mask-image: linear-gradient(to right, var(--ks-shade) calc(100% - 40px), transparent);
 }
 
 .admin-cats.is-cut:dir(rtl),
 .admin-subnav.is-cut:dir(rtl) {
-  mask-image: linear-gradient(to left, #000 calc(100% - 40px), transparent);
+  mask-image: linear-gradient(to left, var(--ks-shade) calc(100% - 40px), transparent);
 }
 
 /* A card that opens straight onto its folds needs no rule above the first one. */

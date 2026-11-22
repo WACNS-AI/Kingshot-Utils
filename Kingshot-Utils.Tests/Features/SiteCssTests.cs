@@ -1,0 +1,129 @@
+using System.Text.RegularExpressions;
+
+namespace Kingshot_Utils.Tests.Features;
+
+/// <summary>
+/// The dark-and-gold theme lives in site.css custom properties. These checks keep the tokens defined, the text pairs
+/// readable (WCAG AA), and the raw colours confined to the <c>:root</c> token block.
+/// </summary>
+public class SiteCssTests
+{
+    private static string RepoRoot()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Kingshot-Utils.slnx")))
+            dir = dir.Parent;
+        Assert.NotNull(dir);
+        return dir!.FullName;
+    }
+
+    private static string SiteCss => File.ReadAllText(Path.Combine(RepoRoot(), "Kingshot-Utils", "wwwroot", "css", "site.css"));
+
+    private static string Layout => File.ReadAllText(Path.Combine(RepoRoot(), "Kingshot-Utils", "Views", "Shared", "_Layout.cshtml"));
+
+    private static readonly Regex RootBlock = new(@":root\s*\{([^}]*)\}", RegexOptions.Compiled);
+    private static readonly Regex Declaration = new(@"(--ks-[\w-]+)\s*:\s*([^;]+);", RegexOptions.Compiled);
+
+    /// <summary>The first <c>:root { … }</c> block: the token definitions.</summary>
+    private static Dictionary<string, string> RootTokens(string css)
+    {
+        var block = RootBlock.Match(css);
+        Assert.True(block.Success, "site.css has no :root token block");
+        return Declaration.Matches(block.Groups[1].Value).ToDictionary(m => m.Groups[1].Value, m => m.Groups[2].Value.Trim());
+    }
+
+    /// <summary>Resolves a token to its six-digit hex, following <c>var(--ks-…)</c> references.</summary>
+    private static string Hex(Dictionary<string, string> tokens, string name)
+    {
+        for (var depth = 0; depth < 10; depth++)
+        {
+            Assert.True(tokens.TryGetValue(name, out var value), $"token {name} is not defined in :root");
+            var hex = Regex.Match(value!, @"^#([0-9A-Fa-f]{6})$");
+            if (hex.Success)
+                return "#" + hex.Groups[1].Value.ToUpperInvariant();
+            var reference = Regex.Match(value!, @"^var\((--ks-[\w-]+)\)$");
+            Assert.True(reference.Success, $"{name} must be a hex colour or a token reference, was '{value}'");
+            name = reference.Groups[1].Value;
+        }
+        throw new InvalidOperationException($"token reference chain too deep for {name}");
+    }
+
+    private static double Luminance(string hex)
+    {
+        double Channel(int offset)
+        {
+            var c = Convert.ToInt32(hex.Substring(offset, 2), 16) / 255.0;
+            return c <= 0.03928 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
+        }
+        return 0.2126 * Channel(1) + 0.7152 * Channel(3) + 0.0722 * Channel(5);
+    }
+
+    private static double Contrast(string a, string b)
+    {
+        var la = Luminance(a);
+        var lb = Luminance(b);
+        return (Math.Max(la, lb) + 0.05) / (Math.Min(la, lb) + 0.05);
+    }
+
+    [Fact]
+    public void Every_custom_property_used_is_defined()
+    {
+        var css = SiteCss;
+        var used = Regex.Matches(css, @"var\((--ks-[\w-]+)").Select(m => m.Groups[1].Value).ToHashSet();
+        var defined = Declaration.Matches(css).Select(m => m.Groups[1].Value).ToHashSet();
+        Assert.NotEmpty(used);
+        var missing = used.Where(name => !defined.Contains(name)).ToList();
+        Assert.True(missing.Count == 0, "undefined: " + string.Join(", ", missing));
+    }
+
+    [Fact]
+    public void No_raw_colours_outside_tokens()
+    {
+        var css = SiteCss;
+        var rootEnd = RootBlock.Match(css).Index + RootBlock.Match(css).Length;
+        var afterRoot = css[rootEnd..];
+
+        var offenders = afterRoot
+            .Split('\n')
+            .Where(line => !line.Contains("/* raw-ok */"))
+            .Select(line => Regex.Replace(line, @"var\([^)]*\)", "")) // a var() fallback may carry a literal
+            .Where(line => Regex.IsMatch(line, @"#[0-9A-Fa-f]{3,8}\b|\brgba?\(|\bhsla?\("))
+            .ToList();
+
+        Assert.Empty(offenders);
+    }
+
+    [Theory]
+    [InlineData("--ks-text", "--ks-bg")]
+    [InlineData("--ks-text", "--ks-panel")]
+    [InlineData("--ks-text-mute", "--ks-panel")]
+    [InlineData("--ks-text-faint", "--ks-bg")]
+    [InlineData("--ks-gold", "--ks-panel")]
+    [InlineData("--ks-gold-bright", "--ks-panel")]
+    [InlineData("--ks-enemy-text", "--ks-panel")]
+    [InlineData("--ks-win", "--ks-panel")]
+    [InlineData("--ks-info", "--ks-panel")]
+    [InlineData("--ks-on-gold", "--ks-gold-deep")]
+    public void Text_pairs_meet_AA(string foreground, string background)
+    {
+        var tokens = RootTokens(SiteCss);
+        var ratio = Contrast(Hex(tokens, foreground), Hex(tokens, background));
+        Assert.True(ratio >= 4.5, $"{foreground} on {background} is {ratio:F2}:1, below 4.5:1");
+    }
+
+    [Fact]
+    public void Dark_ink_on_gold_deep_is_the_brief_value()
+    {
+        var tokens = RootTokens(SiteCss);
+        Assert.Equal("#1A1610", Hex(tokens, "--ks-on-gold"));
+    }
+
+    [Fact]
+    public void Document_is_dark_and_uses_the_brand_theme_colour()
+    {
+        var layout = Layout;
+        Assert.Contains("data-bs-theme=\"dark\"", layout);
+        Assert.Contains("<meta name=\"theme-color\" content=\"@Kingshot_Utils.Controllers.BrandController.ThemeColor\"", layout);
+        Assert.DoesNotContain("#1F2D45", layout);
+    }
+}

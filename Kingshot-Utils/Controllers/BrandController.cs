@@ -12,8 +12,8 @@ namespace Kingshot_Utils.Controllers;
 public sealed class BrandController(SafeSiteSettings settings, Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider versions)
     : Controller
 {
-    public const string ThemeColor = "#1F2D45"; // shell indigo, as the <meta name="theme-color">
-    public const string BackgroundColor = "#E3E5E0"; // linen
+    public const string ThemeColor = "#0E0F14"; // the dark ground, as the <meta name="theme-color">
+    public const string BackgroundColor = "#0E0F14"; // the dark ground
 
     /// <summary>The file's path with its content version, so a phone fetches a changed icon instead of a cached one.</summary>
     private string V(string path) => versions.AddFileVersionToPath(Request.PathBase, path);
