@@ -71,7 +71,7 @@ services:
       Jobs__Enabled: ${JOBS_ENABLED:-true}
     networks: [kingshot]
   cloudflared:
-    image: cloudflare/cloudflared:${CLOUDFLARED_TAG:-2026.11.1}
+    image: cloudflare/cloudflared:${CLOUDFLARED_TAG:-latest}
     restart: unless-stopped
     command: tunnel --no-autoupdate run
     environment:

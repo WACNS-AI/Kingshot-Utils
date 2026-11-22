@@ -42,7 +42,8 @@ services:
       ForwardedHeaders__KnownNetworks__0: 172.30.0.0/24
     networks: [kingshot]
   cloudflared:
-    image: cloudflare/cloudflared:${CLOUDFLARED_TAG:-2026.11.1}
+    # The newest release, pulled on every deploy; set CLOUDFLARED_TAG in .env to pin one if a release misbehaves.
+    image: cloudflare/cloudflared:${CLOUDFLARED_TAG:-latest}
     restart: unless-stopped
     command: tunnel --no-autoupdate run
     environment:

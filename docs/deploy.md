@@ -34,7 +34,7 @@ Your PC's own tunnel and its other hostnames are not touched; only the Kingshot 
 | `/kingshot/IMAGE_TAG` | `latest` (or `sha-xxxxxxx` to pin or roll back) |
 | `/kingshot/R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | Cloudflare → R2 → create a bucket and an API token with Object Read & Write on it |
 
-Optional: `/kingshot/JOBS_ENABLED` = `false` makes app nodes serve pages only; `/kingshot/CLOUDFLARED_TAG` pins a newer `cloudflared` release.
+Optional: `/kingshot/JOBS_ENABLED` = `false` makes app nodes serve pages only; `/kingshot/CLOUDFLARED_TAG` pins one `cloudflared` release instead of the default `latest`.
 
 ## 3. One IAM role for both kinds of server
 
