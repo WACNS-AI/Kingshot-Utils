@@ -88,39 +88,234 @@ public sealed record RedeemProxy(string Scheme, string Host, int Port, string? U
     }
 
     /// <summary>
-    /// The owner's text: proxies separated by new lines, spaces, commas or semicolons. Lines starting with # are ignored,
-    /// and a proxy listed twice is kept once.
+    /// The owner's text or file: proxies separated by new lines, spaces, commas or semicolons, or a CSV table. A CSV
+    /// table may start with a header naming its columns (host or ip, port, username, password, type), or have none:
+    /// a row is then read as <c>host,port</c>, <c>host,port,user,pass</c> or <c>user,pass,host,port</c>, with an optional
+    /// type first or last. Lines starting with # are ignored, and a proxy listed twice is kept once.
     /// </summary>
     public static (List<RedeemProxy> Proxies, List<string> Unreadable) ParseList(string? text, string defaultScheme = "http")
     {
         var proxies = new List<RedeemProxy>();
+        var seen = new HashSet<string>(StringComparer.Ordinal);
         var bad = new List<string>();
+        CsvColumns? columns = null;
+        var first = true;
         foreach (var raw in (text ?? "").Split('\n'))
         {
-            var line = raw.Trim();
+            var line = raw.Trim().TrimStart('﻿');
             if (line.Length == 0 || line.StartsWith('#'))
                 continue;
-            foreach (var item in line.Split([' ', '\t', ',', ';', '\r'], StringSplitOptions.RemoveEmptyEntries))
+            if (first)
             {
-                if (TryParse(item, out var p, defaultScheme))
-                {
-                    if (!proxies.Any(x => x.Canonical == p.Canonical))
-                        proxies.Add(p);
-                }
+                first = false;
+                columns = CsvColumns.FromHeader(line);
+                if (columns is not null)
+                    continue;
+            }
+
+            if (columns is not null)
+            {
+                // A line that is not a row of the table may still be a proxy on its own (pasted text after a file).
+                if (columns.TryRead(SplitCsv(line, columns.Delimiter), defaultScheme, out var p) || TryParse(line, out p, defaultScheme))
+                    Add(p);
                 else
+                    bad.Add(Short(line));
+                continue;
+            }
+
+            // A plain list first: every piece a proxy on its own. Otherwise the line is one CSV row.
+            var items = line.Split([' ', '\t', ',', ';'], StringSplitOptions.RemoveEmptyEntries);
+            var read = new List<RedeemProxy>(items.Length);
+            foreach (var item in items)
+            {
+                if (!TryParse(item, out var p, defaultScheme))
+                    break;
+                read.Add(p);
+            }
+
+            if (read.Count == items.Length)
+            {
+                read.ForEach(Add);
+                continue;
+            }
+
+            var delimiter = Delimiter(line);
+            if (delimiter is { } d && TryReadRow(SplitCsv(line, d), defaultScheme, out var row))
+                Add(row);
+            else if (delimiter is not null || items.Length == 1)
+                bad.Add(Short(line));
+            else
+            {
+                // Proxies separated by spaces, some of them unreadable.
+                foreach (var item in items)
                 {
-                    bad.Add(item.Length > 60 ? item[..60] + "…" : item);
+                    if (TryParse(item, out var p, defaultScheme))
+                        Add(p);
+                    else
+                        bad.Add(Short(item));
                 }
             }
         }
 
         return (proxies, bad);
+
+        void Add(RedeemProxy p)
+        {
+            if (seen.Add(p.Canonical))
+                proxies.Add(p);
+        }
+    }
+
+    private static string Short(string s) => s.Length > 60 ? s[..60] + "…" : s;
+
+    private static char? Delimiter(string line) =>
+        line.Contains('\t') ? '\t'
+        : line.Contains(';') ? ';'
+        : line.Contains(',') ? ','
+        : null;
+
+    /// <summary>One CSV line into its cells; a cell may be quoted, with "" for a quote inside it.</summary>
+    private static List<string> SplitCsv(string line, char delimiter)
+    {
+        var cells = new List<string>();
+        var cell = new StringBuilder();
+        var quoted = false;
+        for (var i = 0; i < line.Length; i++)
+        {
+            var c = line[i];
+            if (quoted)
+            {
+                if (c == '"' && i + 1 < line.Length && line[i + 1] == '"')
+                {
+                    cell.Append('"');
+                    i++;
+                }
+                else if (c == '"')
+                    quoted = false;
+                else
+                    cell.Append(c);
+            }
+            else if (c == '"')
+                quoted = true;
+            else if (c == delimiter)
+            {
+                cells.Add(cell.ToString().Trim());
+                cell.Clear();
+            }
+            else
+                cell.Append(c);
+        }
+
+        cells.Add(cell.ToString().Trim());
+        return cells;
+    }
+
+    /// <summary>A CSV row without a header: <c>[type,]host,port[,user,pass][,type]</c> or <c>[type,]user,pass,host,port</c>.</summary>
+    private static bool TryReadRow(List<string> cells, string defaultScheme, out RedeemProxy proxy)
+    {
+        proxy = null!;
+        var scheme = defaultScheme;
+        if (cells.Count > 1 && NormalScheme(cells[0]) is { } lead)
+        {
+            scheme = lead;
+            cells = cells[1..];
+        }
+        else if (cells.Count > 2 && NormalScheme(cells[^1]) is { } last)
+        {
+            scheme = last;
+            cells = cells[..^1];
+        }
+
+        return cells.Count switch
+        {
+            1 => TryParse(cells[0], out proxy, scheme),
+            2 => Build(scheme, cells[0], cells[1], null, null, out proxy),
+            4 => Build(scheme, cells[0], cells[1], cells[2], cells[3], out proxy)
+                || Build(scheme, cells[2], cells[3], cells[0], cells[1], out proxy),
+            _ => false,
+        };
+    }
+
+    private static bool Build(string scheme, string host, string portText, string? user, string? password, out RedeemProxy proxy)
+    {
+        proxy = null!;
+        host = host.Trim().Trim('[', ']');
+        if (!TryPort(portText.Trim(), out var port) || !ValidHost(host))
+            return false;
+        user = string.IsNullOrEmpty(user) ? null : user;
+        proxy = new RedeemProxy(scheme, host.ToLowerInvariant(), port, user, user is null ? null : password ?? "");
+        return true;
+    }
+
+    /// <summary>The columns a CSV header names.</summary>
+    private sealed class CsvColumns
+    {
+        private static readonly string[] HostNames =
+        [
+            "host",
+            "ip",
+            "ipaddress",
+            "address",
+            "proxyaddress",
+            "proxyhost",
+            "proxyip",
+            "server",
+            "hostname",
+        ];
+        private static readonly string[] PortNames = ["port", "proxyport"];
+        private static readonly string[] UserNames = ["user", "username", "login", "proxyuser", "proxyusername", "proxylogin"];
+        private static readonly string[] PasswordNames = ["pass", "password", "proxypass", "proxypassword", "pwd"];
+        private static readonly string[] TypeNames = ["type", "scheme", "protocol", "proxytype", "proxyprotocol"];
+        private static readonly string[] ProxyNames = ["proxy", "url", "proxyurl", "line"];
+
+        public char Delimiter { get; private init; }
+        private int Host { get; init; } = -1;
+        private int Port { get; init; } = -1;
+        private int User { get; init; } = -1;
+        private int Password { get; init; } = -1;
+        private int Type { get; init; } = -1;
+        private int Proxy { get; init; } = -1;
+
+        public static CsvColumns? FromHeader(string line)
+        {
+            var delimiter = RedeemProxy.Delimiter(line) ?? ',';
+            var names = SplitCsv(line, delimiter)
+                .Select(n => new string(n.ToLowerInvariant().Where(char.IsAsciiLetterOrDigit).ToArray()))
+                .ToList();
+            var c = new CsvColumns
+            {
+                Delimiter = delimiter,
+                Host = names.FindIndex(HostNames.Contains),
+                Port = names.FindIndex(PortNames.Contains),
+                User = names.FindIndex(UserNames.Contains),
+                Password = names.FindIndex(PasswordNames.Contains),
+                Type = names.FindIndex(TypeNames.Contains),
+                Proxy = names.FindIndex(ProxyNames.Contains),
+            };
+            return (c.Host >= 0 && c.Port >= 0) || c.Proxy >= 0 ? c : null;
+        }
+
+        public bool TryRead(List<string> cells, string defaultScheme, out RedeemProxy proxy)
+        {
+            proxy = null!;
+            string? Cell(int i) => i >= 0 && i < cells.Count && cells[i].Length > 0 ? cells[i] : null;
+            var scheme = Cell(Type) is { } t ? NormalScheme(t) ?? defaultScheme : defaultScheme;
+            var user = Cell(User);
+            var password = Cell(Password);
+            if (Cell(Host) is { } host && Cell(Port) is { } port)
+                return Build(scheme, host, port, user, password, out proxy);
+            if (Cell(Proxy) is not { } line || !TryParse(line, out proxy, scheme))
+                return false;
+            if (proxy.User is null && user is not null)
+                proxy = proxy with { User = user, Password = password ?? "" };
+            return true;
+        }
     }
 
     private static string? NormalScheme(string s)
     {
         var lower = s.Trim().ToLowerInvariant();
-        if (lower == "socks5h")
+        if (lower is "socks5h" or "socks")
             lower = "socks5";
         return Schemes.Contains(lower) ? lower : null;
     }

@@ -45,6 +45,28 @@ public sealed class AdminSession
         return await SendAsync(req);
     }
 
+    /// <summary>Like <see cref="PostFormAsync"/>, as multipart form data with one file.</summary>
+    public async Task<HttpResponseMessage> PostFileAsync(
+        string formUrl,
+        string postUrl,
+        Dictionary<string, string> fields,
+        string fileField,
+        byte[] file,
+        string fileName
+    )
+    {
+        var html = await (await GetAsync(formUrl)).Content.ReadAsStringAsync();
+        var token = TokenPattern.Match(html).Groups[1].Value;
+        Assert.NotEmpty(token);
+
+        using var body = new MultipartFormDataContent();
+        foreach (var (k, v) in fields.Append(new("__RequestVerificationToken", token)))
+            body.Add(new StringContent(v), k);
+        body.Add(new ByteArrayContent(file), fileField, fileName);
+        using var req = new HttpRequestMessage(HttpMethod.Post, postUrl) { Content = body };
+        return await SendAsync(req);
+    }
+
     public Task<HttpResponseMessage> LoginAsync(string password) =>
         PostFormAsync("/admin/login", "/admin/login", new() { ["password"] = password });
 
