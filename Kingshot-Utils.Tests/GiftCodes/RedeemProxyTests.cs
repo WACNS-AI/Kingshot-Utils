@@ -347,6 +347,14 @@ public class RedeemProxyTests
     }
 
     [Fact]
+    public void A_list_download_connects_to_the_list_host_itself_never_through_an_environment_proxy()
+    {
+        using var handler = RedeemProxySources.PublicOnlyHandler();
+        Assert.False(handler.UseProxy);
+        Assert.NotNull(handler.ConnectCallback);
+    }
+
+    [Fact]
     public async Task A_list_download_tries_the_next_address_when_one_does_not_connect()
     {
         // Only IPv4 listens: the IPv6 address first is refused, and the download goes on to the next one.

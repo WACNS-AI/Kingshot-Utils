@@ -140,6 +140,8 @@ public sealed class RedeemProxySources(IHttpClientFactory http, ILogger<RedeemPr
     public static SocketsHttpHandler PublicOnlyHandler() =>
         new()
         {
+            // No HTTP_PROXY/HTTPS_PROXY: the check below must see the list host itself (and each redirect's), not a proxy.
+            UseProxy = false,
             AllowAutoRedirect = true,
             MaxAutomaticRedirections = 5,
             AutomaticDecompression = DecompressionMethods.All,
