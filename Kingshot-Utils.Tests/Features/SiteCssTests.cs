@@ -192,4 +192,49 @@ public class SiteCssTests
         Assert.Contains("<meta name=\"theme-color\" content=\"@Kingshot_Utils.Controllers.BrandController.ThemeColor\"", layout);
         Assert.DoesNotContain("#1F2D45", layout);
     }
+
+    [Fact]
+    public void Every_kc_keyframe_is_used_and_reduced_motion_stops_all()
+    {
+        var css = SiteCss;
+        var keyframes = Regex.Matches(css, @"@keyframes (kc-[\w-]+)").Select(m => m.Groups[1].Value).ToList();
+        Assert.Equal(7, keyframes.Count);
+
+        foreach (var name in keyframes)
+            Assert.Matches($@"animation(-name)?:[^;}}]*\b{name}\b", css);
+
+        var block =
+            "@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: 0s !important; } }";
+        Assert.Contains(block, Regex.Replace(css, @"\s+", " "));
+    }
+
+    [Theory]
+    [InlineData("kc-rise")]
+    [InlineData("kc-slide")]
+    public void Entrance_keyframes_never_start_invisible(string name)
+    {
+        var css = SiteCss;
+        var from = Regex.Match(css, $@"@keyframes {name}\s*\{{\s*from\s*\{{([^}}]*)\}}").Groups[1].Value;
+        Assert.NotEmpty(from);
+        Assert.Matches(@"opacity:\s*0?\.35\s*;", from);
+        Assert.DoesNotMatch(@"opacity:\s*0(\.0+)?\s*;", from);
+    }
+
+    [Theory]
+    [InlineData("kc-rise")]
+    [InlineData("kc-slide")]
+    public void Entrances_last_at_most_400_milliseconds(string name)
+    {
+        var match = Regex.Match(SiteCss, $@"animation:\s*{name}\s+([\d.]+)(ms|s)\b");
+        Assert.True(match.Success, $"no animation rule with a duration for {name}");
+        var value = double.Parse(match.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
+        var milliseconds = match.Groups[2].Value == "s" ? value * 1000 : value;
+        Assert.True(milliseconds <= 400, $"{name} lasts {milliseconds}ms");
+    }
+
+    [Fact]
+    public void Slide_entrance_mirrors_under_rtl()
+    {
+        Assert.Matches(@"\[dir=""?rtl""?\]\s+\.kc-slide\s*\{[^}]*--kc-slide-x", SiteCss);
+    }
 }
