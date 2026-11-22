@@ -103,6 +103,13 @@
     <section class="admin-card">
     <div class="admin-card-head">
         <h2 class="admin-card-title" id="codes">@L["Admin.GiftCodes.Active"]</h2>
+        @if (Model.Active.Count > 0 && Model.Form.ExpiryCheckEnabled)
+        {
+            <form method="post" action="/admin/gift-codes/codes/recheck-expiry">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-primary btn-sm" data-expiry-recheck>@L["Admin.GiftCodes.RecheckExpiry"]</button>
+            </form>
+        }
     </div>
     @if (Model.Active.Count == 0)
     {
@@ -118,6 +125,7 @@
                     <th scope="col">@L["Admin.GiftCodes.Origin"]</th>
                     <th scope="col">@L["Admin.GiftCodes.Published"]</th>
                     <th scope="col">@L["Admin.GiftCodes.Expires"]</th>
+                    <th scope="col">@L["Admin.GiftCodes.ExpiryChecked"]</th>
                     <th scope="col"><span class="visually-hidden">@L["Admin.GiftCodes.End"]</span></th>
                 </tr>
                 </thead>
@@ -129,6 +137,17 @@
                         <td dir="auto">@(c.Origin == "owner" ? L["Admin.GiftCodes.Origin.owner"].Value : c.FoundBy ?? "—")</td>
                         <td class="cell-mute">@if (c.PublishedUtc is { } p) { <time datetime="@Iso(p)" data-local="both">@Plain(p)</time> } else { <span>—</span> }</td>
                         <td class="cell-mute">@if (c.ExpiresUtc is { } e) { <time datetime="@Iso(e)" data-local="both">@Plain(e)</time> } else { <span>—</span> }</td>
+                        <td class="cell-mute" data-expiry-checked="@(c.ExpiryCheckedUtc is null ? "no" : "yes")">
+                            @if (c.ExpiryCheckedUtc is { } x)
+                            {
+                                <time datetime="@Iso(x)" data-local="both">@Plain(x)</time>
+                                @if (c.ExpiryCheckNote is { } note) { <div dir="ltr">@note</div> }
+                            }
+                            else
+                            {
+                                <span>@L["Admin.GiftCodes.ExpiryNever"]</span>
+                            }
+                        </td>
                         <td>
                             <form method="post" action="/admin/gift-codes/codes/@c.Id.ToString(inv)/end">
                                 @Html.AntiForgeryToken()
@@ -350,6 +369,10 @@
             <input class="form-check-input" id="gs-all" name="autoPublishAll" type="checkbox" value="true" checked="@f.AutoPublishAll" />
             <label class="form-check-label" for="gs-all">@L["Admin.GiftCodes.Set.AutoPublishAll"]</label>
         </div>
+        <div class="form-check">
+            <input class="form-check-input" id="gs-expiry" name="expiryCheckEnabled" type="checkbox" value="true" checked="@f.ExpiryCheckEnabled" />
+            <label class="form-check-label" for="gs-expiry">@L["Admin.GiftCodes.Set.ExpiryEnabled"]</label>
+        </div>
         <div class="giftcode-admin-grid">
             <div>
                 <label class="form-label" for="gs-interval">@L["Admin.GiftCodes.Set.Interval"]</label>
@@ -368,7 +391,26 @@
                 <label class="form-label" for="gs-timeout">@L["Admin.GiftCodes.Set.Timeout"]</label>
                 <input class="form-control@(Bad("Timeout") ? " is-invalid" : "")" id="gs-timeout" name="fetchTimeoutSeconds" type="number" min="5" max="120" required value="@f.FetchTimeoutSeconds" />
             </div>
+            <div>
+                <label class="form-label" for="gs-expiry-hours">@L["Admin.GiftCodes.Set.ExpiryHours"]</label>
+                <input class="form-control@(Bad("ExpiryHours") ? " is-invalid" : "")" id="gs-expiry-hours" name="expiryCheckHours" type="number" min="1" max="168" required value="@f.ExpiryCheckHours" />
+            </div>
+            <div>
+                <label class="form-label" for="gs-expiry-player">@L["Admin.GiftCodes.Set.ExpiryPlayer"]</label>
+                <input class="form-control@(Bad("ExpiryPlayer") ? " is-invalid" : "")" id="gs-expiry-player" name="expiryCheckPlayer" type="text" inputmode="numeric" dir="ltr" autocomplete="off" value="@f.ExpiryCheckPlayer" />
+            </div>
         </div>
+        <p class="meta" data-expiry-player="@(Model.ExpiryPlayer?.GovernorId ?? "none")">
+            @L["Admin.GiftCodes.Set.ExpiryPlayerHelp"]
+            @if (Model.ExpiryPlayer is { } ep)
+            {
+                <span>@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftCodes.Set.ExpiryUsing"].Value, ep.GovernorId)</span>
+            }
+            else
+            {
+                <span>@L["Admin.GiftCodes.Set.ExpiryNoPlayer"]</span>
+            }
+        </p>
         <label class="form-label" for="gs-url">@L["Admin.GiftCodes.Set.RedeemUrl"]</label>
         <input class="form-control@(Bad("RedeemUrl") ? " is-invalid" : "")" id="gs-url" name="redeemPageUrl" type="url" dir="ltr" required value="@f.RedeemPageUrl" />
         <label class="form-label" for="gs-intro">@L["Admin.GiftCodes.Set.Intro"]</label>

@@ -2276,4 +2276,16 @@
   <data name="Admin.GiftRedeem.Source.blocked" xml:space="preserve"><value>ليس عنوانًا عامًا</value></data>
   <data name="Admin.GiftRedeem.Source.stopped" xml:space="preserve"><value>أُوقف الاستيراد</value></data>
   <data name="Admin.GiftRedeem.Source.empty" xml:space="preserve"><value>القائمة فارغة</value></data>
+  <data name="Admin.GiftCodes.ExpiryChecked" xml:space="preserve"><value>فحص الانتهاء</value></data>
+  <data name="Admin.GiftCodes.ExpiryNever" xml:space="preserve"><value>لم يُفحص بعد</value></data>
+  <data name="Admin.GiftCodes.RecheckExpiry" xml:space="preserve"><value>افحص الانتهاء الآن</value></data>
+  <data name="Admin.GiftCodes.Done.expiry-recheck" xml:space="preserve"><value>سيُفحص كل رمز معروض مع اللعبة خلال الدقائق القادمة. تنتقل الرموز المنتهية إلى السجل.</value></data>
+  <data name="Admin.GiftCodes.Set.ExpiryEnabled" xml:space="preserve"><value>افحص الرموز المعروضة مع اللعبة وعلّم المنتهية منها كمنتهية</value></data>
+  <data name="Admin.GiftCodes.Set.ExpiryHours" xml:space="preserve"><value>الساعات بين فحصين لانتهاء الرمز</value></data>
+  <data name="Admin.GiftCodes.Set.ExpiryPlayer" xml:space="preserve"><value>معرّف لاعب الفحص (يحصل على المكافآت)</value></data>
+  <data name="Admin.GiftCodes.Set.ExpiryPlayerHelp" xml:space="preserve"><value>يسترد فحص الانتهاء كل رمز معروض لهذا المعرّف المسجّل في الاسترداد التلقائي، عبر اتصالات الاسترداد التلقائي. إذا قالت اللعبة إن الرمز منتهٍ أو غير معروف أو نفدت مرّات استخدامه، يُعلَّم كمنتهٍ. اتركه فارغًا لاستخدام أقدم معرّف مسجّل غير موقوف.</value></data>
+  <data name="Admin.GiftCodes.Set.ExpiryUsing" xml:space="preserve"><value>تجري الفحوص الآن باسم {0}.</value></data>
+  <data name="Admin.GiftCodes.Set.ExpiryNoPlayer" xml:space="preserve"><value>لا يوجد معرّف مسجّل للفحص بعد، لذا ينتظر الفحص: سجّل معرّفًا في الاسترداد التلقائي.</value></data>
+  <data name="Admin.GiftCodes.Error.ExpiryHours" xml:space="preserve"><value>الساعات بين فحوص الانتهاء: من 1 إلى 168.</value></data>
+  <data name="Admin.GiftCodes.Error.ExpiryPlayer" xml:space="preserve"><value>يجب أن يكون لاعب الفحص معرّف حاكم (أرقام فقط) أو فارغًا.</value></data>
 </root>

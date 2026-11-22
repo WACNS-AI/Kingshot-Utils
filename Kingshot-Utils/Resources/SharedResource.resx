@@ -2276,4 +2276,16 @@
   <data name="Admin.GiftRedeem.Source.blocked" xml:space="preserve"><value>not a public address</value></data>
   <data name="Admin.GiftRedeem.Source.stopped" xml:space="preserve"><value>the import was stopped</value></data>
   <data name="Admin.GiftRedeem.Source.empty" xml:space="preserve"><value>the list is empty</value></data>
+  <data name="Admin.GiftCodes.ExpiryChecked" xml:space="preserve"><value>Expiry check</value></data>
+  <data name="Admin.GiftCodes.ExpiryNever" xml:space="preserve"><value>not yet</value></data>
+  <data name="Admin.GiftCodes.RecheckExpiry" xml:space="preserve"><value>Check expiry now</value></data>
+  <data name="Admin.GiftCodes.Done.expiry-recheck" xml:space="preserve"><value>Every listed code will be checked against the game over the next few minutes. Dead codes move to the history.</value></data>
+  <data name="Admin.GiftCodes.Set.ExpiryEnabled" xml:space="preserve"><value>Check listed codes against the game and mark dead ones expired</value></data>
+  <data name="Admin.GiftCodes.Set.ExpiryHours" xml:space="preserve"><value>Hours between expiry checks of a code</value></data>
+  <data name="Admin.GiftCodes.Set.ExpiryPlayer" xml:space="preserve"><value>Check player ID (gets the rewards)</value></data>
+  <data name="Admin.GiftCodes.Set.ExpiryPlayerHelp" xml:space="preserve"><value>The expiry check redeems each listed code for this registered auto-redeem ID, over the auto-redeem connections. If the game says a code is expired, unknown or out of claims, the code is marked expired. Leave blank to use the earliest registered ID that is not paused.</value></data>
+  <data name="Admin.GiftCodes.Set.ExpiryUsing" xml:space="preserve"><value>Checks now run as {0}.</value></data>
+  <data name="Admin.GiftCodes.Set.ExpiryNoPlayer" xml:space="preserve"><value>There is no registered ID to check with yet, so the check waits: register one in Auto-redeem.</value></data>
+  <data name="Admin.GiftCodes.Error.ExpiryHours" xml:space="preserve"><value>Hours between expiry checks: 1 to 168.</value></data>
+  <data name="Admin.GiftCodes.Error.ExpiryPlayer" xml:space="preserve"><value>The check player must be a governor ID (digits only), or blank.</value></data>
 </root>

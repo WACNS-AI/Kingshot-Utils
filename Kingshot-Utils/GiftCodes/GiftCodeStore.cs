@@ -32,7 +32,9 @@ public sealed record GiftCode(
     DateTime? PublishedUtc,
     DateTime? EndedUtc,
     string Origin,
-    string? FoundBy
+    string? FoundBy,
+    DateTime? ExpiryCheckedUtc = null,
+    string? ExpiryCheckNote = null
 );
 
 public enum AddResult
@@ -69,7 +71,8 @@ public sealed partial class GiftCodeStore(IMySqlDb db, TimeProvider time, IDomai
 
     private const string Columns =
         "id AS Id, code AS Code, status AS Status, expires_utc AS ExpiresUtc, first_seen_utc AS FirstSeenUtc, "
-        + "published_utc AS PublishedUtc, ended_utc AS EndedUtc, origin AS Origin, found_by AS FoundBy";
+        + "published_utc AS PublishedUtc, ended_utc AS EndedUtc, origin AS Origin, found_by AS FoundBy, "
+        + "expiry_checked_utc AS ExpiryCheckedUtc, expiry_check_note AS ExpiryCheckNote";
 
     private sealed class Row
     {
@@ -82,6 +85,8 @@ public sealed partial class GiftCodeStore(IMySqlDb db, TimeProvider time, IDomai
         public DateTime? EndedUtc { get; set; }
         public string Origin { get; set; } = "";
         public string? FoundBy { get; set; }
+        public DateTime? ExpiryCheckedUtc { get; set; }
+        public string? ExpiryCheckNote { get; set; }
 
         public GiftCode ToCode() =>
             new(
@@ -93,7 +98,9 @@ public sealed partial class GiftCodeStore(IMySqlDb db, TimeProvider time, IDomai
                 Utc(PublishedUtc),
                 Utc(EndedUtc),
                 Origin,
-                FoundBy
+                FoundBy,
+                Utc(ExpiryCheckedUtc),
+                ExpiryCheckNote
             );
     }
 
