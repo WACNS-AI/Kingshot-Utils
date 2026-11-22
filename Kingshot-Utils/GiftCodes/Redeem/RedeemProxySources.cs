@@ -146,20 +146,47 @@ public sealed class RedeemProxySources(IHttpClientFactory http, ILogger<RedeemPr
             ConnectCallback = async (context, ct) =>
             {
                 var addresses = await Dns.GetHostAddressesAsync(context.DnsEndPoint.Host, ct).ConfigureAwait(false);
-                var address = addresses.FirstOrDefault(IsPublic) ?? throw new BlockedAddressException();
-                var socket = new Socket(address.AddressFamily, SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
-                try
-                {
-                    await socket.ConnectAsync(new IPEndPoint(address, context.DnsEndPoint.Port), ct).ConfigureAwait(false);
-                    return new NetworkStream(socket, ownsSocket: true);
-                }
-                catch
-                {
-                    socket.Dispose();
-                    throw;
-                }
+                return await ConnectAnyAsync(PublicAddresses(addresses), context.DnsEndPoint.Port, ct).ConfigureAwait(false);
             },
         };
+
+    /// <summary>The public addresses among <paramref name="addresses"/>, in DNS order; none means the host is refused.</summary>
+    public static IReadOnlyList<IPAddress> PublicAddresses(IEnumerable<IPAddress> addresses)
+    {
+        var allowed = addresses.Where(IsPublic).ToList();
+        return allowed.Count > 0 ? allowed : throw new BlockedAddressException();
+    }
+
+    /// <summary>
+    /// Tries each address in turn until one connects (an unreachable IPv6 address should not hide a working IPv4 one),
+    /// within the caller's deadline; throws the last failure when none does.
+    /// </summary>
+    public static async Task<Stream> ConnectAnyAsync(IReadOnlyList<IPAddress> addresses, int port, CancellationToken ct)
+    {
+        Exception? last = null;
+        foreach (var address in addresses)
+        {
+            ct.ThrowIfCancellationRequested();
+            var socket = new Socket(address.AddressFamily, SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
+            try
+            {
+                await socket.ConnectAsync(new IPEndPoint(address, port), ct).ConfigureAwait(false);
+                return new NetworkStream(socket, ownsSocket: true);
+            }
+            catch (Exception ex) when (ex is SocketException or IOException)
+            {
+                socket.Dispose();
+                last = ex;
+            }
+            catch
+            {
+                socket.Dispose();
+                throw;
+            }
+        }
+
+        throw last ?? new BlockedAddressException();
+    }
 
     /// <summary>False for loopback, private, link-local, carrier-grade NAT, multicast and unspecified addresses.</summary>
     public static bool IsPublic(IPAddress address)

@@ -339,6 +339,39 @@ public class RedeemProxyTests
         Assert.Equal(allowed, RedeemProxySources.IsPublic(System.Net.IPAddress.Parse(ip)));
 
     [Fact]
+    public void A_list_host_keeps_every_public_address_and_none_is_refused()
+    {
+        var mixed = new[] { "10.0.0.1", "2606:4700::1111", "127.0.0.1", "104.21.3.4" }.Select(IPAddress.Parse);
+        Assert.Equal(["2606:4700::1111", "104.21.3.4"], RedeemProxySources.PublicAddresses(mixed).Select(a => a.ToString()));
+        Assert.ThrowsAny<IOException>(() => RedeemProxySources.PublicAddresses([IPAddress.Loopback, IPAddress.Parse("192.168.1.1")]));
+    }
+
+    [Fact]
+    public async Task A_list_download_tries_the_next_address_when_one_does_not_connect()
+    {
+        // Only IPv4 listens: the IPv6 address first is refused, and the download goes on to the next one.
+        var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        try
+        {
+            var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            var accept = listener.AcceptTcpClientAsync(cts.Token);
+            await using var stream = await RedeemProxySources.ConnectAnyAsync(
+                [IPAddress.IPv6Loopback, IPAddress.Loopback],
+                port,
+                cts.Token
+            );
+            using var client = await accept;
+            Assert.True(client.Connected);
+        }
+        finally
+        {
+            listener.Stop();
+        }
+    }
+
+    [Fact]
     public void List_addresses_must_be_http_or_https_and_few()
     {
         Assert.True(
