@@ -163,6 +163,15 @@
                 {
                     <p>@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.ImportSummary"].Value, Num(imp.Added), Num(imp.NotWorking), Num(imp.Known), Num(imp.Unreadable), Num(imp.TooMany + imp.Skipped))</p>
                     @if (imp.Stopped) { <p class="meta">@L["Admin.GiftRedeem.Task.WasStopped"]</p> }
+                    @if (last.Sources is { Count: > 0 } reads)
+                    {
+                        <ul class="meta">
+                            @foreach (var read in reads)
+                            {
+                                <li data-proxy-source="@(read.Error is null ? "ok" : "failed")"><code dir="ltr">@read.Url</code> · @if (read.Error is null) { @string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.Source.Read"].Value, Num(read.Lines)) } else { @L["Admin.GiftRedeem.Source.Failed"] <span dir="ltr">@(L[$"Admin.GiftRedeem.Source.{read.Error}"].ResourceNotFound ? read.Error : L[$"Admin.GiftRedeem.Source.{read.Error}"].Value)</span> }</li>
+                            }
+                        </ul>
+                    }
                     @if (imp.Lines.Count > 0)
                     {
                         <details class="admin-fold" open="@(imp.Lines.Count <= 20)">
@@ -270,6 +279,9 @@
         <label class="form-label" for="px-file">@L["Admin.GiftRedeem.ProxyFile"]</label>
         <input class="form-control" id="px-file" name="file" type="file" accept=".csv,.txt,text/csv,text/plain" />
         <p class="meta">@L["Admin.GiftRedeem.ProxyFileHelp"]</p>
+        <label class="form-label" for="px-urls">@L["Admin.GiftRedeem.ProxyUrls"]</label>
+        <textarea class="form-control" id="px-urls" name="urls" dir="ltr" rows="2" spellcheck="false" autocomplete="off" placeholder="https://api.proxyscrape.com/v4/free-proxy-list/get?request=display_proxies&amp;proxy_format=protocolipport&amp;format=text&amp;protocol=http,socks5">@string.Join("\n", Model.Settings.GiftRedeemProxySources)</textarea>
+        <p class="meta">@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.ProxyUrlsHelp"].Value, Num(RedeemProxySources.MaxSources))</p>
         <label class="form-label" for="px-type">@L["Admin.GiftRedeem.ProxyType"]</label>
         <select class="form-select" id="px-type" name="type">
             @foreach (var scheme in RedeemProxy.Schemes)
@@ -570,6 +582,10 @@
             <div>
                 <label class="form-label" for="gr-proxy-max">@L["Admin.GiftRedeem.Set.ProxyMax"]</label>
                 <input class="form-control@(Bad("ProxyMax") ? " is-invalid" : "")" id="gr-proxy-max" name="proxyMax" type="number" min="1" max="@RedeemProxyList.MaxProxiesLimit" required value="@f.ProxyMax" />
+            </div>
+            <div>
+                <label class="form-label" for="gr-source-seconds">@L["Admin.GiftRedeem.Set.SourceSeconds"]</label>
+                <input class="form-control@(Bad("SourceSeconds") ? " is-invalid" : "")" id="gr-source-seconds" name="proxySourceSeconds" type="number" min="3" max="120" required value="@f.ProxySourceSeconds" />
             </div>
         </div>
             </div>

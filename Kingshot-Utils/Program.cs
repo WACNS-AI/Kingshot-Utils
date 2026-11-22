@@ -213,6 +213,10 @@ builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.IRedeemExits, King
 builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.IRedeemProxyChecker, Kingshot_Utils.GiftCodes.Redeem.RedeemProxyChecker>();
 builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.RedeemProxyList>();
 builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.RedeemProxyTasks>();
+builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.RedeemProxySources>();
+builder
+    .Services.AddHttpClient(Kingshot_Utils.GiftCodes.Redeem.RedeemProxySources.ClientName)
+    .ConfigurePrimaryHttpMessageHandler(Kingshot_Utils.GiftCodes.Redeem.RedeemProxySources.PublicOnlyHandler);
 builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.GiftRedeemService>();
 builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.GiftCodePlayers>();
 builder.Services.AddSingleton<Kingshot_Utils.Security.RecaptchaValidator>();

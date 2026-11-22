@@ -30,6 +30,7 @@ public sealed class GiftRedeemSettingsForm
     public int? ProxyCheckSeconds { get; set; }
     public int? ProxyCheckParallel { get; set; }
     public int? ProxyMax { get; set; }
+    public int? ProxySourceSeconds { get; set; }
     public bool RecaptchaEnabled { get; set; }
     public string? RecaptchaKind { get; set; }
     public string? RecaptchaSiteKey { get; set; }
@@ -55,6 +56,7 @@ public sealed class GiftRedeemSettingsForm
             ProxyCheckSeconds = s.GiftRedeemProxyCheckSeconds,
             ProxyCheckParallel = s.GiftRedeemProxyCheckParallel,
             ProxyMax = s.GiftRedeemProxyMax,
+            ProxySourceSeconds = s.GiftRedeemProxySourceSeconds,
             RecaptchaEnabled = s.RecaptchaEnabled,
             RecaptchaKind = s.RecaptchaKind.ToString(),
             RecaptchaSiteKey = s.RecaptchaSiteKey,
@@ -121,6 +123,7 @@ public sealed class AdminGiftRedeemController(
     public const int ClaimsPageSize = 100;
     public const int MaxTags = 20;
     public const int MaxSyncAlliances = 20;
+
     /// <summary>The most text (pasted plus uploaded) one import may carry: tens of thousands of proxies.</summary>
     public const int MaxImportBytes = 4 * 1024 * 1024;
 
@@ -157,6 +160,7 @@ public sealed class AdminGiftRedeemController(
         "proxies-too-big",
         "proxies-file",
         "proxies-busy",
+        "proxies-url",
     ];
     private static readonly char[] IdSeparators = [',', ';', ' ', '\n', '\r', '\t'];
 
@@ -266,7 +270,11 @@ public sealed class AdminGiftRedeemController(
             errors.Add("SigningKey");
         // Forms without the proxy-check fields keep the stored values.
         var checkUrl = string.IsNullOrWhiteSpace(form.ProxyCheckUrl) ? current.GiftRedeemProxyCheckUrl : form.ProxyCheckUrl.Trim();
-        if (!Uri.TryCreate(checkUrl, UriKind.Absolute, out var checkUri) || checkUri.Scheme is not ("https" or "http") || checkUrl.Length > 300)
+        if (
+            !Uri.TryCreate(checkUrl, UriKind.Absolute, out var checkUri)
+            || checkUri.Scheme is not ("https" or "http")
+            || checkUrl.Length > 300
+        )
             errors.Add("CheckUrl");
         var checkSeconds = form.ProxyCheckSeconds ?? current.GiftRedeemProxyCheckSeconds;
         if (checkSeconds is not (>= 3 and <= 60))
@@ -277,6 +285,9 @@ public sealed class AdminGiftRedeemController(
         var proxyMax = form.ProxyMax ?? current.GiftRedeemProxyMax;
         if (proxyMax is not (>= 1 and <= RedeemProxyList.MaxProxiesLimit))
             errors.Add("ProxyMax");
+        var sourceSeconds = form.ProxySourceSeconds ?? current.GiftRedeemProxySourceSeconds;
+        if (sourceSeconds is not (>= 3 and <= 120))
+            errors.Add("SourceSeconds");
 
         var siteKey = string.IsNullOrWhiteSpace(form.RecaptchaSiteKey) ? null : form.RecaptchaSiteKey.Trim();
         var secret = string.IsNullOrWhiteSpace(form.RecaptchaSecret) ? null : form.RecaptchaSecret.Trim();
@@ -320,6 +331,7 @@ public sealed class AdminGiftRedeemController(
                 GiftRedeemProxyCheckSeconds = checkSeconds,
                 GiftRedeemProxyCheckParallel = checkParallel,
                 GiftRedeemProxyMax = proxyMax,
+                GiftRedeemProxySourceSeconds = sourceSeconds,
                 RecaptchaEnabled = form.RecaptchaEnabled,
                 RecaptchaKind = kind,
                 RecaptchaSiteKey = siteKey,
@@ -336,8 +348,9 @@ public sealed class AdminGiftRedeemController(
     // ------------------------------------------------------------------ proxies --
 
     /// <summary>
-    /// Starts checking every new proxy in the pasted text and the uploaded file (a list or a CSV table) and adding the
-    /// ones that work. The checks run in the background; the page shows their progress and then the report.
+    /// Starts checking every new proxy in the pasted text, the uploaded file (a list or a CSV table) and the lists at the
+    /// given addresses, and adding the ones that work. The downloads and checks run in the background; the page shows
+    /// their progress and then the report. The addresses are kept for the next import.
     /// </summary>
     [HttpPost("proxies/import")]
     [ValidateAntiForgeryToken]
@@ -346,6 +359,7 @@ public sealed class AdminGiftRedeemController(
     public async Task<IActionResult> ImportProxies(
         [FromForm] string? proxies,
         [FromForm] string? type,
+        [FromForm] string? urls,
         IFormFile? file,
         CancellationToken ct
     )
@@ -365,12 +379,19 @@ public sealed class AdminGiftRedeemController(
             text = string.IsNullOrWhiteSpace(text) ? fileText : fileText + "\n" + text;
         }
 
-        if (string.IsNullOrWhiteSpace(text))
+        if (!RedeemProxySources.TryParseUrls(urls, out var sourceUrls))
+            return Redirect("/admin/gift-redeem?error=proxies-url#proxies");
+        if (string.IsNullOrWhiteSpace(text) && sourceUrls.Count == 0)
             return Redirect("/admin/gift-redeem?error=proxies-missing#proxies");
         if (text.Length > MaxImportBytes)
             return Redirect("/admin/gift-redeem?error=proxies-too-big#proxies");
+
+        // The addresses are kept, so the next import can download the same lists again.
+        var current = await settings.GetAsync(ct);
+        if (!current.GiftRedeemProxySources.SequenceEqual(sourceUrls, StringComparer.Ordinal))
+            await settings.SaveAsync(current with { GiftRedeemProxySources = sourceUrls }, ct);
         var scheme = RedeemProxy.Schemes.Contains(type ?? "") ? type! : "http";
-        return proxyTasks.TryStartImport(text.Replace("\r", "", StringComparison.Ordinal), scheme)
+        return proxyTasks.TryStartImport(text.Replace("\r", "", StringComparison.Ordinal), scheme, sourceUrls, MaxImportBytes - text.Length)
             ? Redirect("/admin/gift-redeem?done=proxies-started#proxies")
             : Redirect("/admin/gift-redeem?error=proxies-busy#proxies");
     }
@@ -418,8 +439,8 @@ public sealed class AdminGiftRedeemController(
             new
             {
                 state = t is null ? "idle"
-                    : t.Running ? "running"
-                    : "done",
+                : t.Running ? "running"
+                : "done",
                 kind = t?.Kind,
                 processed = t?.Done ?? 0,
                 total = t?.Total ?? 0,
@@ -553,9 +574,7 @@ public sealed class AdminGiftRedeemController(
     public async Task<IActionResult> RunSync(CancellationToken ct)
     {
         var totals = await sync.SyncNowAsync(await settings.GetAsync(ct), CallPriority.Interactive, ct);
-        return Redirect(
-            string.Create(CultureInfo.InvariantCulture, $"/admin/gift-redeem?done=synced&n={totals.Added}&k={totals.Left}")
-        );
+        return Redirect(string.Create(CultureInfo.InvariantCulture, $"/admin/gift-redeem?done=synced&n={totals.Added}&k={totals.Left}"));
     }
 
     private static bool TryAlliance(string? kid, string? tag, out int k, out string t)

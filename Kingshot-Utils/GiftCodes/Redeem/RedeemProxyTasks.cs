@@ -1,3 +1,5 @@
+using Kingshot_Utils.Settings;
+
 namespace Kingshot_Utils.GiftCodes.Redeem;
 
 /// <summary>
@@ -17,7 +19,8 @@ public sealed record ProxyTaskStatus(
     int NotWorking = 0,
     int Removed = 0,
     int Kept = 0,
-    string? Error = null
+    string? Error = null,
+    IReadOnlyList<ProxySourceRead>? Sources = null
 );
 
 /// <summary>
@@ -28,6 +31,8 @@ public sealed record ProxyTaskStatus(
 public sealed class RedeemProxyTasks(
     RedeemProxyList list,
     TimeProvider time,
+    RedeemProxySources? sources = null,
+    ISiteSettingsService? settings = null,
     IHostApplicationLifetime? lifetime = null,
     ILogger<RedeemProxyTasks>? logger = null
 )
@@ -73,13 +78,25 @@ public sealed class RedeemProxyTasks(
         }
     }
 
-    public bool TryStartImport(string text, string defaultScheme) =>
+    /// <param name="urls">List addresses to download first (see <see cref="RedeemProxySources"/>); their lists come
+    /// before <paramref name="text"/>.</param>
+    /// <param name="maxChars">The most text the downloaded lists may add up to.</param>
+    public bool TryStartImport(string text, string defaultScheme, IReadOnlyList<string>? urls = null, int maxChars = int.MaxValue) =>
         TryStart(
             KindImport,
             async (progress, stop) =>
             {
+                List<ProxySourceRead>? reads = null;
+                if (urls is { Count: > 0 } && sources is not null)
+                {
+                    var seconds = settings is null ? 30 : (await settings.GetAsync(CancellationToken.None).ConfigureAwait(false)).GiftRedeemProxySourceSeconds;
+                    (var fetched, reads) = await sources.FetchAsync(urls, seconds, maxChars, stop).ConfigureAwait(false);
+                    // Each list on its own: a CSV header in the pasted text would otherwise not be its first line.
+                    text = string.IsNullOrWhiteSpace(text) ? fetched : fetched + "\n" + text;
+                }
+
                 var import = await list.ImportAsync(text, defaultScheme, stop, progress).ConfigureAwait(false);
-                return s => s with { Import = import, Stopped = import.Stopped };
+                return s => s with { Import = import, Stopped = import.Stopped || stop.IsCancellationRequested, Sources = reads };
             }
         );
 
