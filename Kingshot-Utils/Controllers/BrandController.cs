@@ -9,7 +9,8 @@ namespace Kingshot_Utils.Controllers;
 /// code, not a static file, because the name is an owner setting (<see cref="Settings.SiteSettings.SiteName"/>).
 /// </summary>
 [AllowAnonymous]
-public sealed class BrandController(SafeSiteSettings settings, Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider versions) : Controller
+public sealed class BrandController(SafeSiteSettings settings, Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider versions)
+    : Controller
 {
     public const string ThemeColor = "#1F2D45"; // shell indigo, as the <meta name="theme-color">
     public const string BackgroundColor = "#E3E5E0"; // linen
@@ -22,7 +23,9 @@ public sealed class BrandController(SafeSiteSettings settings, Microsoft.AspNetC
     public async Task<IActionResult> Manifest(CancellationToken ct)
     {
         var s = await settings.GetAsync(ct);
-        var name = string.IsNullOrWhiteSpace(s.SiteName) ? "Kingshot Utils" : s.SiteName.Trim();
+        var name = s.NameFor(s.DefaultCulture).Trim();
+        if (name.Length == 0)
+            name = "Kingdom Command";
         var manifest = new
         {
             name,

@@ -78,6 +78,15 @@
                         <legend class="visually-hidden">@L["Admin.Settings.SiteTitle"]</legend>
                         <label class="form-label" for="SiteName">@L["Admin.Settings.SiteName"]</label>
                         <input class="form-control" id="SiteName" name="SiteName" type="text" maxlength="60" required value="@form.SiteName" />
+                        @{
+                            var nameCultures = SiteCultures.Enabled(settings);
+                            var defaultNameLanguage = SiteCultures.Default(settings, nameCultures).TwoLetterISOLanguageName;
+                        }
+                        @foreach (var c in nameCultures.DistinctBy(c => c.TwoLetterISOLanguageName).Where(c => c.TwoLetterISOLanguageName != defaultNameLanguage))
+                        {
+                            <label class="form-label" for="LocalizedSiteNames-@c.TwoLetterISOLanguageName">@L["Admin.Settings.SiteNameIn", c.NativeName]</label>
+                            <input class="form-control" id="LocalizedSiteNames-@c.TwoLetterISOLanguageName" name="LocalizedSiteNames[@c.TwoLetterISOLanguageName]" type="text" maxlength="60" dir="auto" value="@(form.LocalizedSiteNames.GetValueOrDefault(c.TwoLetterISOLanguageName))" />
+                        }
                         <label class="form-label" for="Banner">@L["Admin.Settings.Banner"]</label>
                         <textarea class="form-control" id="Banner" name="Banner" rows="2" maxlength="280" dir="auto" aria-describedby="banner-help">@form.Banner</textarea>
                         <p class="meta" id="banner-help">@L["Admin.Settings.BannerHelp"]</p>

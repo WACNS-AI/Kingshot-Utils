@@ -71,7 +71,7 @@ public class HeadersAndPreviewsTests
 
         var html = await (await Client(f).GetAsync("/players")).Content.ReadAsStringAsync();
 
-        Assert.Contains("<meta property=\"og:site_name\" content=\"Kingshot Utils\"", html);
+        Assert.Contains("<meta property=\"og:site_name\" content=\"Kingdom Command\"", html);
         Assert.Contains("<meta property=\"og:title\" content=\"Players\"", html);
         Assert.Matches("<meta name=\"description\" content=\"[^\"]+\"", html);
         Assert.Matches("<meta property=\"og:url\" content=\"http://localhost/players\"", html);

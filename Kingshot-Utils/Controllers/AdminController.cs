@@ -130,6 +130,26 @@ public sealed class AdminController(
                 errors.Add("DefaultCultureNotEnabled");
         }
 
+        // Names for the other enabled languages; the default language shows the site name. A blank one is removed.
+        var localizedNames = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var culture in cultures.Where(c => c is not null).DistinctBy(c => c!.TwoLetterISOLanguageName))
+        {
+            var language = culture!.TwoLetterISOLanguageName;
+            if (language == defaultCulture?.TwoLetterISOLanguageName)
+                continue;
+
+            var localizedName = form.LocalizedSiteNames.GetValueOrDefault(language)?.Trim();
+            if (string.IsNullOrEmpty(localizedName))
+                continue;
+            if (localizedName.Length > 60)
+            {
+                if (!errors.Contains("LocalizedSiteName"))
+                    errors.Add("LocalizedSiteName");
+            }
+            else
+                localizedNames[language] = localizedName;
+        }
+
         // Only spend an API call when everything else is valid and the alliance actually changed.
         if (
             errors.Count == 0
@@ -155,6 +175,7 @@ public sealed class AdminController(
                 HomeKingdomId = kid,
                 HomeAllianceTag = tag,
                 SiteName = siteName!,
+                LocalizedSiteNames = localizedNames,
                 Banner = banner,
                 EnabledCultures = enabledNames,
                 DefaultCulture = defaultCulture!.Name,

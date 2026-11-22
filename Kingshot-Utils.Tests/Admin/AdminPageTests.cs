@@ -96,7 +96,7 @@ public class AdminPageTests
 
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
         Assert.Contains($"data-admin-error=\"{code}\"", await res.Content.ReadAsStringAsync());
-        Assert.Equal("Kingshot Utils", (await Settings(f)).SiteName);
+        Assert.Equal("Kingdom Command", (await Settings(f)).SiteName);
     }
 
     [Theory]
@@ -134,7 +134,7 @@ public class AdminPageTests
 
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
         Assert.Contains("data-admin-error=\"DefaultCultureNotEnabled\"", await res.Content.ReadAsStringAsync());
-        Assert.Equal("Kingshot Utils", (await Settings(f)).SiteName);
+        Assert.Equal("Kingdom Command", (await Settings(f)).SiteName);
     }
 
     [Fact]
@@ -152,7 +152,7 @@ public class AdminPageTests
         );
 
         Assert.Contains("data-admin-error=\"InvalidCulture\"", await res.Content.ReadAsStringAsync());
-        Assert.Equal("Kingshot Utils", (await Settings(f)).SiteName);
+        Assert.Equal("Kingdom Command", (await Settings(f)).SiteName);
     }
 
     [Theory]
@@ -368,5 +368,55 @@ public class AdminPageTests
         Assert.Equal(HttpStatusCode.TooManyRequests, third.StatusCode);
         Assert.Contains("data-problem=\"QuotaExhausted\"", await third.Content.ReadAsStringAsync());
         Assert.True(third.Headers.Contains("Retry-After"));
+    }
+
+    [Fact]
+    public async Task Saving_a_localized_site_name_persists_for_that_language()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Alliance.Returns(new AllianceDto { Tag = "ABC" });
+        using var f = FactoryWith(fake);
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var res = await owner.PostFormAsync(
+            "/admin",
+            "/admin/settings",
+            Form(new() { ["DefaultCulture"] = "en", ["LocalizedSiteNames[ar]"] = "اسم" })
+        );
+
+        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
+        Assert.Equal("اسم", (await Settings(f)).LocalizedSiteNames["ar"]);
+    }
+
+    [Fact]
+    public async Task Blank_localized_site_name_removes_the_entry()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Alliance.Returns(new AllianceDto { Tag = "ABC" });
+        using var f = FactoryWith(fake);
+        var owner = await AdminSession.SignedInAsync(f);
+
+        await owner.PostFormAsync("/admin", "/admin/settings", Form(new() { ["DefaultCulture"] = "en", ["LocalizedSiteNames[ar]"] = " " }));
+
+        Assert.False((await Settings(f)).LocalizedSiteNames.ContainsKey("ar"));
+    }
+
+    [Fact]
+    public async Task Localized_site_name_over_60_characters_shows_error_and_does_not_persist()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Alliance.Returns(new AllianceDto { Tag = "ABC" });
+        using var f = FactoryWith(fake);
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var res = await owner.PostFormAsync(
+            "/admin",
+            "/admin/settings",
+            Form(new() { ["DefaultCulture"] = "en", ["LocalizedSiteNames[ar]"] = new string('ا', 61) })
+        );
+
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Contains("data-admin-error=\"LocalizedSiteName\"", await res.Content.ReadAsStringAsync());
+        Assert.Equal("قيادة المملكة", (await Settings(f)).LocalizedSiteNames["ar"]);
     }
 }

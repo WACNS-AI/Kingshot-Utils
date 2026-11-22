@@ -72,6 +72,7 @@
   <data name="Admin.Done.cached-off" xml:space="preserve"><value>تم إيقاف وضع البيانات المحفوظة فقط. عادت الطلبات المباشرة.</value></data>
   <data name="Admin.Done.password" xml:space="preserve"><value>تم تغيير كلمة المرور. استخدم الجديدة عند الدخول في المرة القادمة.</value></data>
   <data name="Admin.Error.SiteName" xml:space="preserve"><value>أدخل اسمًا للموقع لا يزيد على 60 حرفًا.</value></data>
+  <data name="Admin.Error.LocalizedSiteName" xml:space="preserve"><value>أدخل اسمًا لكل لغة لا يزيد على 60 حرفًا.</value></data>
   <data name="Admin.Error.BannerTooLong" xml:space="preserve"><value>نص الشريط طويل جدًا. اجعله أقل من 280 حرفًا.</value></data>
   <data name="Admin.Error.HomeAllianceIncomplete" xml:space="preserve"><value>أدخل رقم المملكة ووسم التحالف معًا، أو اتركهما فارغين.</value></data>
   <data name="Admin.Error.HomeKingdomRange" xml:space="preserve"><value>يجب أن يكون رقم المملكة عددًا صحيحًا من 1 إلى 999999.</value></data>
@@ -88,6 +89,7 @@
   <data name="Admin.Settings.HomeTag" xml:space="preserve"><value>وسم التحالف</value></data>
   <data name="Admin.Settings.SiteTitle" xml:space="preserve"><value>الموقع</value></data>
   <data name="Admin.Settings.SiteName" xml:space="preserve"><value>اسم الموقع</value></data>
+  <data name="Admin.Settings.SiteNameIn" xml:space="preserve"><value>اسم الموقع ({0})</value></data>
   <data name="Admin.Settings.Banner" xml:space="preserve"><value>رسالة الشريط</value></data>
   <data name="Admin.Settings.BannerHelp" xml:space="preserve"><value>تظهر تحت الترويسة في كل الصفحات. اتركها فارغة إن لم تحتج إليها.</value></data>
   <data name="Admin.Settings.LanguagesTitle" xml:space="preserve"><value>اللغات</value></data>
@@ -662,7 +664,7 @@
   <data name="Admin.Plans.Error.PlanMissing" xml:space="preserve"><value>هذه الخطة لم تعد موجودة.</value></data>
   <data name="Admin.Plans.Error.InUse" xml:space="preserve"><value>لا يمكن حذف الخطة الافتراضية أو خطة يستخدمها حسابات حاليًا.</value></data>
   <data name="Plans.Title" xml:space="preserve"><value>الخطط</value></data>
-  <data name="Plans.Intro" xml:space="preserve"><value>كل ما في Kingshot Utils مجاني للقراءة. تحدد الخطط عدد مرات تحديث بيانات اللاعبين من المصدر.</value></data>
+  <data name="Plans.Intro" xml:space="preserve"><value>كل ما في {0} مجاني للقراءة. تحدد الخطط عدد مرات تحديث بيانات اللاعبين من المصدر.</value></data>
   <data name="Plans.Free" xml:space="preserve"><value>مجاني</value></data>
   <data name="Plans.RefreshWait" xml:space="preserve"><value>الانتظار بين تحديثات البيانات نفسها</value></data>
   <data name="Plans.RefreshAllowance" xml:space="preserve"><value>التحديثات المسموحة</value></data>
@@ -673,7 +675,7 @@
   <data name="Plans.Unlocks" xml:space="preserve"><value>ما تحصل عليه</value></data>
   <data name="Plans.Note" xml:space="preserve"><value>الخطط المدفوعة غير متاحة بعد. لن يُحصَّل أي مبلغ.</value></data>
   <data name="Privacy.Title" xml:space="preserve"><value>الخصوصية</value></data>
-  <data name="Privacy.Intro" xml:space="preserve"><value>Kingshot Utils أداة معجبين غير رسمية. يمكنك قراءة كل شيء دون حساب. إذا سجّلت الدخول فهذا ما نحتفظ به.</value></data>
+  <data name="Privacy.Intro" xml:space="preserve"><value>{0} أداة معجبين غير رسمية. يمكنك قراءة كل شيء دون حساب. إذا سجّلت الدخول فهذا ما نحتفظ به.</value></data>
   <data name="Privacy.Stored.Title" xml:space="preserve"><value>ما الذي نخزّنه</value></data>
   <data name="Privacy.Stored.Lead" xml:space="preserve"><value>عند تسجيل الدخول عبر Google أو Discord أو Facebook، نخزّن:</value></data>
   <data name="Privacy.Stored.Name" xml:space="preserve"><value>اسمك الظاهر كما يعطيه المزوّد</value></data>
@@ -702,7 +704,7 @@
   <data name="DeleteData.Removed.Title" xml:space="preserve"><value>ما الذي يُحذف</value></data>
   <data name="DeleteData.Removed.Body" xml:space="preserve"><value>تُحذف أسماؤك الظاهرة وعنوان صورتك وبريدك ومعرّفاتك لدى المزوّدين وخطتك وطرق الدخول المرتبطة. تبقى التحديثات السابقة أعدادًا مجهولة فقط، دون أي رابط بك.</value></data>
   <data name="DeleteData.Provider.Title" xml:space="preserve"><value>لدى المزوّد</value></data>
-  <data name="DeleteData.Provider.Body" xml:space="preserve"><value>الحذف هنا لا يمس حسابك في Google أو Discord أو Facebook. ولمنع هذا الموقع من استخدام دخولك يمكنك أيضًا إزالة Kingshot Utils من التطبيقات المتصلة في إعدادات المزوّد.</value></data>
+  <data name="DeleteData.Provider.Body" xml:space="preserve"><value>الحذف هنا لا يمس حسابك في Google أو Discord أو Facebook. ولمنع هذا الموقع من استخدام دخولك يمكنك أيضًا إزالة {0} من التطبيقات المتصلة في إعدادات المزوّد.</value></data>
   <data name="DeleteData.BackToPrivacy" xml:space="preserve"><value>العودة إلى الخصوصية</value></data>
   <data name="Data.LastUpdate" xml:space="preserve"><value>آخر تحديث</value></data>
   <data name="Data.Refresh" xml:space="preserve"><value>تحديث</value></data>

@@ -36,7 +36,7 @@ public class ShellResilienceTests
         var html = await res.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
-        Assert.Contains("Kingshot Utils", html);
+        Assert.Contains("Kingdom Command", html);
         Assert.Contains("value=\"en\"", html);
         Assert.Contains("value=\"ar\"", html);
     }

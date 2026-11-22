@@ -72,6 +72,7 @@
   <data name="Admin.Done.cached-off" xml:space="preserve"><value>Cached-only mode is off. Live calls are allowed again.</value></data>
   <data name="Admin.Done.password" xml:space="preserve"><value>Password changed. Use the new one next time you sign in.</value></data>
   <data name="Admin.Error.SiteName" xml:space="preserve"><value>Enter a site name of up to 60 characters.</value></data>
+  <data name="Admin.Error.LocalizedSiteName" xml:space="preserve"><value>Enter a name of up to 60 characters for each language.</value></data>
   <data name="Admin.Error.BannerTooLong" xml:space="preserve"><value>The banner is too long. Keep it under 280 characters.</value></data>
   <data name="Admin.Error.HomeAllianceIncomplete" xml:space="preserve"><value>Enter both the kingdom number and the alliance tag, or leave both empty.</value></data>
   <data name="Admin.Error.HomeKingdomRange" xml:space="preserve"><value>The kingdom number must be a whole number from 1 to 999999.</value></data>
@@ -88,6 +89,7 @@
   <data name="Admin.Settings.HomeTag" xml:space="preserve"><value>Alliance tag</value></data>
   <data name="Admin.Settings.SiteTitle" xml:space="preserve"><value>Site</value></data>
   <data name="Admin.Settings.SiteName" xml:space="preserve"><value>Site name</value></data>
+  <data name="Admin.Settings.SiteNameIn" xml:space="preserve"><value>Site name in {0}</value></data>
   <data name="Admin.Settings.Banner" xml:space="preserve"><value>Banner message</value></data>
   <data name="Admin.Settings.BannerHelp" xml:space="preserve"><value>Shown under the header on every page. Leave empty for none.</value></data>
   <data name="Admin.Settings.LanguagesTitle" xml:space="preserve"><value>Languages</value></data>
@@ -662,7 +664,7 @@
   <data name="Admin.Plans.Error.PlanMissing" xml:space="preserve"><value>That plan no longer exists.</value></data>
   <data name="Admin.Plans.Error.InUse" xml:space="preserve"><value>The default plan, or a plan that accounts are using right now, cannot be deleted.</value></data>
   <data name="Plans.Title" xml:space="preserve"><value>Plans</value></data>
-  <data name="Plans.Intro" xml:space="preserve"><value>Everything on Kingshot Utils is free to read. Plans decide how often you can refresh player data from the source.</value></data>
+  <data name="Plans.Intro" xml:space="preserve"><value>Everything on {0} is free to read. Plans decide how often you can refresh player data from the source.</value></data>
   <data name="Plans.Free" xml:space="preserve"><value>Free</value></data>
   <data name="Plans.RefreshWait" xml:space="preserve"><value>Wait between refreshes of the same data</value></data>
   <data name="Plans.RefreshAllowance" xml:space="preserve"><value>Refreshes allowed</value></data>
@@ -673,7 +675,7 @@
   <data name="Plans.Unlocks" xml:space="preserve"><value>What you get</value></data>
   <data name="Plans.Note" xml:space="preserve"><value>Paid plans are not open yet. Nothing is charged.</value></data>
   <data name="Privacy.Title" xml:space="preserve"><value>Privacy</value></data>
-  <data name="Privacy.Intro" xml:space="preserve"><value>Kingshot Utils is an unofficial fan tool. You can read everything without an account. If you sign in, this is what we keep.</value></data>
+  <data name="Privacy.Intro" xml:space="preserve"><value>{0} is an unofficial fan tool. You can read everything without an account. If you sign in, this is what we keep.</value></data>
   <data name="Privacy.Stored.Title" xml:space="preserve"><value>What we store</value></data>
   <data name="Privacy.Stored.Lead" xml:space="preserve"><value>When you sign in with Google, Discord or Facebook, we store:</value></data>
   <data name="Privacy.Stored.Name" xml:space="preserve"><value>your display name, as the provider gives it</value></data>
@@ -702,7 +704,7 @@
   <data name="DeleteData.Removed.Title" xml:space="preserve"><value>What is removed</value></data>
   <data name="DeleteData.Removed.Body" xml:space="preserve"><value>Your display name, avatar address, email, provider IDs, plan and linked logins are deleted. Past refreshes stay only as anonymous counts, with no link back to you.</value></data>
   <data name="DeleteData.Provider.Title" xml:space="preserve"><value>At the provider</value></data>
-  <data name="DeleteData.Provider.Body" xml:space="preserve"><value>Deleting here does not touch your Google, Discord or Facebook account. To stop this site from using your login, you can also remove Kingshot Utils from the connected apps in that provider's settings.</value></data>
+  <data name="DeleteData.Provider.Body" xml:space="preserve"><value>Deleting here does not touch your Google, Discord or Facebook account. To stop this site from using your login, you can also remove {0} from the connected apps in that provider's settings.</value></data>
   <data name="DeleteData.BackToPrivacy" xml:space="preserve"><value>Back to Privacy</value></data>
   <data name="Data.LastUpdate" xml:space="preserve"><value>Last update</value></data>
   <data name="Data.Refresh" xml:space="preserve"><value>Refresh</value></data>

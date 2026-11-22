@@ -1,6 +1,9 @@
+@using System.Globalization
 @inject Kingshot_Utils.Accounts.CurrentVisitor Visitor
+@inject Kingshot_Utils.Localization.SafeSiteSettings SafeSettings
 @{
     ViewData["Title"] = L["DeleteData.Title"].Value;
+    var siteName = (await SafeSettings.GetAsync(Context.RequestAborted)).NameFor(CultureInfo.CurrentUICulture.Name);
 }
 
 <article class="legal" aria-labelledby="delete-title">
@@ -19,7 +22,7 @@
     <p>@L["DeleteData.Removed.Body"]</p>
 
     <h2 class="section-head">@L["DeleteData.Provider.Title"]</h2>
-    <p>@L["DeleteData.Provider.Body"]</p>
+    <p>@L["DeleteData.Provider.Body", siteName]</p>
 
     <h2 class="section-head">@L["DeleteData.Tracked.Title"]</h2>
     <p>@L["DeleteData.Tracked.Body"]</p>

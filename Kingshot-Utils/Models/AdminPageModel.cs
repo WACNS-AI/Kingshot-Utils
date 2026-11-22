@@ -10,6 +10,9 @@ public sealed class SettingsForm
     public int? HomeKingdomId { get; set; }
     public string? HomeAllianceTag { get; set; }
     public string? SiteName { get; set; }
+
+    /// <summary>Site names for the enabled languages other than the default, keyed by two-letter code (blank = use the site name).</summary>
+    public Dictionary<string, string> LocalizedSiteNames { get; set; } = new();
     public string? Banner { get; set; }
     public string? EnabledCultures { get; set; }
     public string? DefaultCulture { get; set; }
@@ -26,6 +29,7 @@ public sealed class SettingsForm
             HomeKingdomId = s.HomeKingdomId,
             HomeAllianceTag = s.HomeAllianceTag,
             SiteName = s.SiteName,
+            LocalizedSiteNames = new Dictionary<string, string>(s.LocalizedSiteNames),
             Banner = s.Banner,
             EnabledCultures = string.Join(", ", s.EnabledCultures),
             DefaultCulture = s.DefaultCulture,
