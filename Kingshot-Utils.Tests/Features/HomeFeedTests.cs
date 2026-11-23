@@ -23,7 +23,7 @@ public sealed class HomeFeedTests : IDisposable
 
     private DateOnly Today => DateOnly.FromDateTime(env.Clock.GetUtcNow().UtcDateTime);
 
-    private DateTime Midnight(DateOnly day) => day.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+    private static DateTime Midnight(DateOnly day) => day.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
 
     private HomeFeedService Service() =>
         new(
@@ -102,6 +102,7 @@ public sealed class HomeFeedTests : IDisposable
     {
         await WatchPlayerAsync(1001, 11, "Alpha", 1_000_000, 1_120_000); // +12%: kept
         await WatchPlayerAsync(1002, 12, "Beta", 1_000_000, 1_010_000); // +1%: dropped
+        await WatchPlayerAsync(1005, 15, "Epsilon", 1_000_000, 1_041_000); // +4.1%: kept, one decimal
         await WatchPlayerAsync(1003, 13, "Gamma", 1_000_000, 920_000); // -8%: kept, signed
         await HistoryStoreTests.SeedPlayer(env.Db, 14, Today, 500_000, gid: 1004, name: "Delta"); // no 7-day baseline: dropped
         await env.Get<WatchlistStore>().AddPlayerAsync(1004, 14, null);
@@ -112,7 +113,7 @@ public sealed class HomeFeedTests : IDisposable
             .OrderBy(x => x.Name)
             .ToList();
 
-        Assert.Equal(new[] { ("Alpha", "+12%"), ("Gamma", "-8%") }, watch);
+        Assert.Equal(new[] { ("Alpha", "+12%"), ("Epsilon", "+4.1%"), ("Gamma", "-8%") }, watch);
     }
 
     [Fact]
@@ -141,7 +142,7 @@ public sealed class HomeFeedTests : IDisposable
         Assert.Equal(FeedKind.Quiet, row.Kind);
         Assert.Equal(FeedTone.Info, row.Tone);
         Assert.Equal("HomeKc.Feed.Quiet", row.TitleKey);
-        Assert.Equal(["1", new SiteSettings().QuietMembersDays.ToString()], row.TitleArgs);
+        Assert.Equal(["1", new SiteSettings().QuietMembersDays.ToString(System.Globalization.CultureInfo.InvariantCulture)], row.TitleArgs);
         Assert.Equal("/history/quiet?a=1241%2FNAM", row.Href);
         Assert.Equal(Midnight(Today), row.WhenUtc);
     }
@@ -196,17 +197,17 @@ public sealed class HomeFeedTests : IDisposable
     public async Task Slow_rows_are_cached_for_the_configured_minutes_and_gift_rows_are_not()
     {
         await WatchPlayerAsync(1001, 11, "Alpha", 1_000_000, 1_120_000);
-        Assert.Single((await FeedAsync()).Where(r => r.Kind == FeedKind.Watch));
+        Assert.Single(await FeedAsync(), r => r.Kind == FeedKind.Watch);
 
         await AddCodeAsync("NEW001");
         var afterCode = await FeedAsync();
-        Assert.Single(afterCode.Where(r => r.Kind == FeedKind.GiftCode));
-        Assert.Single(afterCode.Where(r => r.Kind == FeedKind.Watch));
+        Assert.Single(afterCode, r => r.Kind == FeedKind.GiftCode);
+        Assert.Single(afterCode, r => r.Kind == FeedKind.Watch);
 
         // The slow rows were read at T0 and the code add moved the clock on one minute: 8 more is T0+9, still inside 10.
         await WatchPlayerAsync(1002, 12, "Beta", 1_000_000, 1_120_000);
         env.Clock.Advance(TimeSpan.FromMinutes(8));
-        Assert.Single((await FeedAsync()).Where(r => r.Kind == FeedKind.Watch));
+        Assert.Single(await FeedAsync(), r => r.Kind == FeedKind.Watch);
 
         env.Clock.Advance(TimeSpan.FromMinutes(1));
         Assert.Equal(2, (await FeedAsync()).Count(r => r.Kind == FeedKind.Watch));
@@ -217,7 +218,7 @@ public sealed class HomeFeedTests : IDisposable
     {
         await env.Configure(s => s with { HomeFeedCacheMinutes = 0 });
         await WatchPlayerAsync(1001, 11, "Alpha", 1_000_000, 1_120_000);
-        Assert.Single((await FeedAsync()).Where(r => r.Kind == FeedKind.Watch));
+        Assert.Single(await FeedAsync(), r => r.Kind == FeedKind.Watch);
 
         await WatchPlayerAsync(1002, 12, "Beta", 1_000_000, 1_120_000);
 
