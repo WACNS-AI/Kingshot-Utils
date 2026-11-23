@@ -2407,5 +2407,10 @@
   <data name="Admin.Overview.Database.Title" xml:space="preserve"><value>قاعدة البيانات</value></data>
   <data name="Admin.Overview.Database.Ok" xml:space="preserve"><value>متاحة</value></data>
   <data name="Admin.Overview.Database.Down" xml:space="preserve"><value>غير متاحة</value></data>
+  <data name="Admin.Header.HomeSet" xml:space="preserve"><value>الرئيسية: {0}</value></data>
+  <data name="Admin.Header.HomeUnset" xml:space="preserve"><value>لم تُحدَّد مملكة رئيسية</value></data>
+  <data name="Admin.Header.CachedOnly" xml:space="preserve"><value>وضع المخزّن فقط: {0}</value></data>
+  <data name="Admin.Keys.Breaker.Closed" xml:space="preserve"><value>تعمل</value></data>
+  <data name="Admin.Keys.Breaker.Open" xml:space="preserve"><value>متوقفة</value></data>
 <!-- end kc batch 8 -->
 </root>

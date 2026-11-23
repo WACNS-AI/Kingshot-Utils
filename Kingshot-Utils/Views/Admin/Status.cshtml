@@ -1,11 +1,16 @@
 @using System.Globalization
+@using Kingshot_Utils.Features.Admin
 @using Kingshot_Utils.Features.Input
 @using Kingshot_Utils.MightPulse
 @using Kingshot_Utils.Models
+@using Kingshot_Utils.Paging
 @model AdminPageModel
 @{
     ViewData["Title"] = L["Admin.Title"].Value;
     var status = Model.Status!;
+    ViewData[AdminHeadStatus.ViewDataKey] = status.DbReachable
+        ? new AdminHeadStatus(L["Admin.Status.DbReachable"].Value!, "ok")
+        : new AdminHeadStatus(L["Admin.Status.DbUnreachable"].Value!, "bad");
 }
 
 <div class="admin">
@@ -94,17 +99,26 @@
                         else
                         {
                             <ul class="admin-keys">
-                                @foreach (var h in status.Keys)
+                                @foreach (var h in Model.KeyPage!.Items)
                                 {
                                     <li class="admin-key" data-key-id="@h.KeyId">
-                                        <div class="admin-key-main">
-                                            <strong class="admin-key-label" dir="auto">@h.Label</strong>
-                                            <code dir="ltr" class="admin-key-mask">kss_••••@h.Last4</code>
-                                        </div>
-                                        <partial name="_KeyHealth" model="h" />
+                                        <details class="kc-panel kc-fold admin-key-fold">
+                                            <summary class="kc-fold-head">
+                                                <span class="kc-fold-title admin-key-main">
+                                                    <strong class="admin-key-label" dir="auto">@h.Label</strong>
+                                                    <code dir="ltr" class="admin-key-mask">kss_••••@h.Last4</code>
+                                                </span>
+                                                <span class="kc-chip kc-fold-count">@L[h.BreakerOpen ? "Admin.Keys.Breaker.Open" : "Admin.Keys.Breaker.Closed"]</span>
+                                                <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
+                                            </summary>
+                                            <div class="kc-fold-body">
+                                                <partial name="_KeyHealth" model="h" />
+                                            </div>
+                                        </details>
                                     </li>
                                 }
                             </ul>
+                            <partial name="_Pager" model='PagerVm.For(Model.KeyPage, "keys")' />
                         }
                     </dd>
                 </div>

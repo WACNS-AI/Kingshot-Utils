@@ -1,5 +1,7 @@
 using Kingshot_Utils.Features.Admin;
 using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.MightPulse.Keys;
+using Kingshot_Utils.Paging;
 using Kingshot_Utils.Settings;
 
 namespace Kingshot_Utils.Models;
@@ -65,6 +67,7 @@ public enum AdminTab
 /// <param name="Errors">Codes that map to <c>Admin.Error.{code}</c> resources.</param>
 /// <param name="Done">Whitelisted code of the action that just succeeded (<c>Admin.Done.{code}</c>).</param>
 /// <param name="Connection">Result of the last connection test, shown on the Controls tab.</param>
+/// <param name="KeyPage">One page of the Status tab's key list (null on every other tab).</param>
 public sealed record AdminPageModel(
     AdminTab Tab,
     SiteSettings Settings,
@@ -72,5 +75,6 @@ public sealed record AdminPageModel(
     AdminStatus? Status,
     IReadOnlyList<string> Errors,
     string? Done,
-    MightPulseStatus? Connection
+    MightPulseStatus? Connection,
+    Paged<ApiKeyHealth>? KeyPage = null
 );

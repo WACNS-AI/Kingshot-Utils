@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using Kingshot_Utils.Admin;
 using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -122,5 +123,67 @@ public class AdminShellTests : IClassFixture<AdminShellFixture>
 
         Assert.True(DetailsKcFold.Matches(html).Count >= 5, "settings folds should carry kc-fold");
         Assert.DoesNotMatch("<details class=\"admin-fold\"", html);
+    }
+
+    [Fact]
+    public async Task Settings_header_says_when_no_home_is_set()
+    {
+        using var f = new SiteFactory();
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var html = await (await owner.GetAsync("/admin/settings")).Content.ReadAsStringAsync();
+
+        Assert.Contains("data-admin-status=\"warn\"", html);
+        Assert.Contains("No home kingdom set", html);
+
+        var settings = f.Services.GetRequiredService<ISiteSettingsService>();
+        await settings.SaveAsync((await settings.GetAsync()) with { HomeKingdomId = 42, HomeAllianceTag = "ABC" });
+
+        html = await (await owner.GetAsync("/admin/settings")).Content.ReadAsStringAsync();
+
+        Assert.Contains("data-admin-status=\"ok\"", html);
+        Assert.Contains("#42 · ABC", html);
+    }
+
+    [Theory]
+    [InlineData(true, "warn", "Cached-only: On")]
+    [InlineData(false, "info", "Cached-only: Off")]
+    public async Task Controls_header_follows_cached_only(bool enabled, string tone, string text)
+    {
+        using var f = new SiteFactory();
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var posted = await owner.PostFormAsync("/admin/controls", "/admin/cached-only", new() { ["enabled"] = enabled ? "true" : "false" });
+        Assert.Equal(System.Net.HttpStatusCode.Redirect, posted.StatusCode);
+
+        var html = await (await owner.GetAsync("/admin/controls")).Content.ReadAsStringAsync();
+
+        Assert.Contains($"data-admin-status=\"{tone}\"", html);
+        Assert.Contains(text, html);
+    }
+
+    [Theory]
+    [InlineData("/admin/settings")]
+    [InlineData("/admin/password")]
+    public async Task Settings_and_password_have_a_sticky_action_bar(string url)
+    {
+        using var f = new SiteFactory();
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var html = await (await owner.GetAsync(url)).Content.ReadAsStringAsync();
+        var bar = Between(html, "<div class=\"admin-actionbar\">", "</div>");
+
+        Assert.Contains("type=\"submit\"", bar);
+    }
+
+    [Fact]
+    public async Task Login_keeps_its_hooks_inside_the_panel()
+    {
+        using var f = new SiteFactory();
+
+        var html = await (await new AdminSession(f).GetAsync("/admin/login")).Content.ReadAsStringAsync();
+
+        Assert.Contains("kc-panel", html);
+        Assert.True(html.Contains("data-login-unconfigured") || html.Contains("name=\"password\""));
     }
 }

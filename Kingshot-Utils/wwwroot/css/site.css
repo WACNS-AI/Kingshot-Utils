@@ -5662,4 +5662,16 @@ details[open] > .kc-fold-body {
   }
 }
 
+/* Sign-in and claim: the gold panel is the card, so the section drops its own frame. */
+.signin:has(> .signin-panel) {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.signin .kc-btn {
+  inline-size: 100%;
+  margin-block-start: 16px;
+}
+
 /* ==== end kc batch 8 ==== */

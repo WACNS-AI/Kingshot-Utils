@@ -1,4 +1,5 @@
 @using System.Globalization
+@using Kingshot_Utils.Features.Admin
 @using Kingshot_Utils.Features.Input
 @using Kingshot_Utils.MightPulse
 @using Kingshot_Utils.Models
@@ -6,6 +7,10 @@
 @{
     ViewData["Title"] = L["Admin.Title"].Value;
     var settings = Model.Settings;
+    ViewData[AdminHeadStatus.ViewDataKey] = new AdminHeadStatus(
+        L["Admin.Header.CachedOnly", L[settings.CachedOnlyMode ? "Admin.Controls.On" : "Admin.Controls.Off"].Value!].Value!,
+        settings.CachedOnlyMode ? "warn" : "info"
+    );
 }
 
 <div class="admin">

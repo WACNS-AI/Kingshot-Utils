@@ -7,7 +7,9 @@ using Kingshot_Utils.Features.Admin;
 using Kingshot_Utils.Features.Input;
 using Kingshot_Utils.Localization;
 using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.MightPulse.Keys;
 using Kingshot_Utils.Models;
+using Kingshot_Utils.Paging;
 using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
@@ -88,13 +90,16 @@ public sealed class AdminController(
     }
 
     [HttpGet("status")]
-    public async Task<IActionResult> Status(string? done, CancellationToken ct)
+    public async Task<IActionResult> Status(string? done, [FromQuery(Name = "keys")] int? keysPage, CancellationToken ct)
     {
         var settings = await settingsService.GetAsync(ct);
-        return View(
-            "Status",
-            await PageAsync(AdminTab.Status, settings, SettingsForm.From(settings), [], Whitelist(done, DoneCodes), null, ct)
-        );
+        var model = await PageAsync(AdminTab.Status, settings, SettingsForm.From(settings), [], Whitelist(done, DoneCodes), null, ct);
+
+        // The key list is paged like every other long list: a stale or out-of-range page clamps to the last one.
+        var all = model.Status!.Keys;
+        var req = PageRequest.From(keysPage, settings.AdminListPageSize).ClampTo(all.Count);
+        var keyPage = Paged<ApiKeyHealth>.Of(all.Skip(req.Offset).Take(req.Size).ToList(), all.Count, req);
+        return View("Status", model with { KeyPage = keyPage });
     }
 
     [HttpGet("password")]

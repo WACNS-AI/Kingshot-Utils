@@ -2407,5 +2407,10 @@
   <data name="Admin.Overview.Database.Title" xml:space="preserve"><value>Database</value></data>
   <data name="Admin.Overview.Database.Ok" xml:space="preserve"><value>Reachable</value></data>
   <data name="Admin.Overview.Database.Down" xml:space="preserve"><value>Not reachable</value></data>
+  <data name="Admin.Header.HomeSet" xml:space="preserve"><value>Home: {0}</value></data>
+  <data name="Admin.Header.HomeUnset" xml:space="preserve"><value>No home kingdom set</value></data>
+  <data name="Admin.Header.CachedOnly" xml:space="preserve"><value>Cached-only: {0}</value></data>
+  <data name="Admin.Keys.Breaker.Closed" xml:space="preserve"><value>Flowing</value></data>
+  <data name="Admin.Keys.Breaker.Open" xml:space="preserve"><value>Paused</value></data>
 <!-- end kc batch 8 -->
 </root>

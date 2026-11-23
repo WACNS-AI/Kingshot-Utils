@@ -1,6 +1,8 @@
 using System.Net;
+using System.Text.RegularExpressions;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
+using Kingshot_Utils.MightPulse.Keys;
 using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
@@ -656,5 +658,51 @@ public class AdminPageTests
 
         Assert.Equal(HttpStatusCode.OK, (await owner.GetAsync("/admin/status")).StatusCode);
         Assert.Equal(before + 1, fake.Usage.Calls);
+    }
+
+    [Fact]
+    public async Task Status_key_list_is_paged_by_the_admin_page_size()
+    {
+        var keys = new FakeApiKeyStore();
+        for (var id = 1; id <= 7; id++)
+            keys.Add(id);
+        using var f = new SiteFactory().ConfigureTestServices(s =>
+        {
+            s.AddSingleton<IMightPulseClient>(new FakeMightPulseClient());
+            s.AddSingleton<IApiKeyStore>(keys);
+        });
+        var settings = f.Services.GetRequiredService<ISiteSettingsService>();
+        await settings.SaveAsync((await settings.GetAsync()) with { AdminListPageSize = 5 });
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var first = await (await owner.GetAsync("/admin/status")).Content.ReadAsStringAsync();
+        Assert.Equal(5, Regex.Matches(first, "data-key-id=").Count);
+        Assert.Contains("href=\"/admin/status?keys=2\"", first);
+
+        var second = await (await owner.GetAsync("/admin/status?keys=2")).Content.ReadAsStringAsync();
+        Assert.Equal(2, Regex.Matches(second, "data-key-id=").Count);
+
+        var res = await owner.GetAsync("/admin/status?keys=99");
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Equal(2, Regex.Matches(await res.Content.ReadAsStringAsync(), "data-key-id=").Count);
+    }
+
+    [Fact]
+    public async Task Status_key_rows_start_closed()
+    {
+        var keys = new FakeApiKeyStore().Add(1).Add(2);
+        using var f = new SiteFactory().ConfigureTestServices(s =>
+        {
+            s.AddSingleton<IMightPulseClient>(new FakeMightPulseClient());
+            s.AddSingleton<IApiKeyStore>(keys);
+        });
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var html = await (await owner.GetAsync("/admin/status")).Content.ReadAsStringAsync();
+        var folds = Regex.Matches(html, "<details[^>]*kc-fold[^>]*>");
+
+        Assert.Equal(2, folds.Count);
+        foreach (Match fold in folds)
+            Assert.DoesNotMatch("\\sopen[\\s>=]", fold.Value);
     }
 }

@@ -1,4 +1,5 @@
 @using System.Globalization
+@using Kingshot_Utils.Features.Admin
 @using Kingshot_Utils.Features.Input
 @using Kingshot_Utils.MightPulse
 @using Kingshot_Utils.Models
@@ -7,6 +8,9 @@
     ViewData["Title"] = L["Admin.Title"].Value;
     var form = Model.Form;
     var settings = Model.Settings;
+    ViewData[AdminHeadStatus.ViewDataKey] = form.HomeKingdomId is { } headKingdom
+        ? new AdminHeadStatus(L["Admin.Header.HomeSet", "#" + headKingdom.ToString(CultureInfo.InvariantCulture) + (string.IsNullOrWhiteSpace(form.HomeAllianceTag) ? "" : " · " + form.HomeAllianceTag)].Value!, "ok")
+        : new AdminHeadStatus(L["Admin.Header.HomeUnset"].Value!, "warn");
     string ErrorText(string code) => code == "HomeAllianceNotFound" ? L["Admin.HomeAllianceNotFound"].Value : L[$"Admin.Error.{code}"].Value;
     string N(int? v) => v is { } x ? x.ToString("N0", NumberHtmlExtensions.DisplayFormat()) : "";
     // A settings group opens when the form came back with errors, so the bad field is in view.
@@ -167,7 +171,9 @@
                     </fieldset>
                 </details>
 
-                <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Settings.Save"]</button>
+                <div class="admin-actionbar">
+                    <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Settings.Save"]</button>
+                </div>
             </form>
         </div>
 
