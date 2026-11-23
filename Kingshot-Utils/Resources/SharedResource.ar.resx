@@ -1457,6 +1457,7 @@
   <data name="Admin.GiftRedeem.Pending" xml:space="preserve"><value>استبدالات بالانتظار</value></data>
   <data name="Admin.GiftRedeem.Estimate" xml:space="preserve"><value>الوقت المقدّر للتشغيل</value></data>
   <data name="Admin.GiftRedeem.Minutes" xml:space="preserve"><value>{0} دقيقة</value></data>
+  <data name="Admin.GiftRedeem.EstimateRate" xml:space="preserve"><value>بمعدل يقارب {0} طلبًا في الدقيقة</value></data>
   <data name="Admin.GiftRedeem.PauseReason.rate-limit" xml:space="preserve"><value>طلبت خدمة اللعبة الإبطاء.</value></data>
   <data name="Admin.GiftRedeem.PauseReason.captcha" xml:space="preserve"><value>طلبت خدمة اللعبة اختبار تحقق. تبقى العمليات موقوفة حتى تستأنفها، ويستبدل اللاعبون عبر الصفحة الرسمية في الأثناء.</value></data>
   <data name="Admin.GiftRedeem.PauseReason.owner" xml:space="preserve"><value>أوقفته أنت.</value></data>

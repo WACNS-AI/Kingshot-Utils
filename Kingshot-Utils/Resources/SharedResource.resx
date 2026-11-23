@@ -1457,6 +1457,7 @@
   <data name="Admin.GiftRedeem.Pending" xml:space="preserve"><value>Redemptions waiting</value></data>
   <data name="Admin.GiftRedeem.Estimate" xml:space="preserve"><value>Estimated run time</value></data>
   <data name="Admin.GiftRedeem.Minutes" xml:space="preserve"><value>{0} min</value></data>
+  <data name="Admin.GiftRedeem.EstimateRate" xml:space="preserve"><value>at about {0} calls a minute</value></data>
   <data name="Admin.GiftRedeem.PauseReason.rate-limit" xml:space="preserve"><value>The game's service asked to slow down.</value></data>
   <data name="Admin.GiftRedeem.PauseReason.captcha" xml:space="preserve"><value>The game's service asked for a captcha. Runs stay paused until you resume them; players redeem on the official page meanwhile.</value></data>
   <data name="Admin.GiftRedeem.PauseReason.owner" xml:space="preserve"><value>Paused by you.</value></data>

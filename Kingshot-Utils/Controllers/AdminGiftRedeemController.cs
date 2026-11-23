@@ -90,17 +90,16 @@ public sealed record AdminGiftRedeemPageModel(
     PlayerListFilter? PlayerFilter = null,
     long PlayerMatches = 0,
     ProxyListFilter? ProxyFilter = null,
-    IReadOnlyList<GiftProxyEntry>? ProxiesShown = null
+    IReadOnlyList<GiftProxyEntry>? ProxiesShown = null,
+    int CallsPerMinute = 1
 )
 {
     public PlayerListFilter PlayerList => PlayerFilter ?? PlayerListFilter.None;
     public ProxyListFilter ProxyList => ProxyFilter ?? ProxyListFilter.None;
 
     /// <summary>Pages of the filtered registered-ID list.</summary>
-    public int PlayerPages => (int)Math.Max(1, (PlayerMatches + AdminGiftRedeemController.PlayersPageSize - 1) / AdminGiftRedeemController.PlayersPageSize);
-
-    /// <summary>Calls the queue can make per minute: the owner's limit on every connection.</summary>
-    public int CallsPerMinute => Math.Clamp(Settings.GiftRedeemPerMinute, 1, 60) * Math.Max(1, Exits?.Count ?? 1);
+    public int PlayerPages =>
+        (int)Math.Max(1, (PlayerMatches + AdminGiftRedeemController.PlayersPageSize - 1) / AdminGiftRedeemController.PlayersPageSize);
 }
 
 public sealed record CodeClaimsPageModel(
@@ -275,7 +274,8 @@ public sealed class AdminGiftRedeemController(
             playerFilter,
             matches,
             proxyFilter,
-            proxyFilter.Apply(proxies)
+            proxyFilter.Apply(proxies),
+            RedeemEstimate.CallsPerMinute(exits.ReadyCount(s), s.GiftRedeemPerMinute, RedeemLimits.Parallel(s), exits.AverageCallSeconds())
         );
     }
 

@@ -587,6 +587,39 @@ public class RedeemPagesTests
     }
 
     [Fact]
+    public async Task The_estimate_tile_shows_minutes_from_what_the_connections_can_do()
+    {
+        using var env = new RedeemEnv();
+        var protector = env.Get<ISecretProtector>();
+        await env.Configure(s =>
+            s with
+            {
+                GiftRedeemProxiesProtected = protector.Protect(
+                    SecretPurposes.GiftRedeemProxies,
+                    "socks5://203.0.113.7:1080\nsocks5://203.0.113.8:1080\nsocks5://203.0.113.9:1080"
+                ),
+            }
+        );
+        var s = await env.Get<ISiteSettingsService>().GetAsync();
+        var exits = env.Get<IRedeemExits>();
+        var calls = RedeemEstimate.CallsPerMinute(
+            exits.ReadyCount(s),
+            s.GiftRedeemPerMinute,
+            RedeemLimits.Parallel(s),
+            exits.AverageCallSeconds()
+        );
+        var minutes = RedeemEstimate.Minutes(await env.Queue.PendingWorkAsync(), calls);
+        var owner = await AdminSession.SignedInAsync(env.Site);
+
+        var html = await (await owner.GetAsync("/admin/gift-redeem")).Content.ReadAsStringAsync();
+
+        var tile = html[html.IndexOf("data-stat=\"estimate\"", StringComparison.Ordinal)..];
+        tile = tile[..tile.IndexOf("</li>", StringComparison.Ordinal)];
+        Assert.Contains($"{minutes} min", tile);
+        Assert.Contains($"at about {calls} calls a minute", tile);
+    }
+
+    [Fact]
     public async Task Each_import_source_is_read_on_its_own_so_each_csv_header_counts()
     {
         using var env = new RedeemEnv();

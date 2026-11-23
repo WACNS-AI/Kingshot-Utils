@@ -22,7 +22,7 @@
     }
     string PlayerPageUrl(int page) =>
         ListUrl(pf.Pairs().Concat(page > 1 ? [("pp", page.ToString(inv))] : []).Concat(xf.Pairs()), "players");
-    var minutes = (long)Math.Ceiling(Model.PendingWork / (double)Model.CallsPerMinute);
+    var minutes = RedeemEstimate.Minutes(Model.PendingWork, Model.CallsPerMinute);
 }
 
 <div class="admin">
@@ -59,7 +59,7 @@
         </li>
         <li class="stat-tile" data-stat="players"><span class="stat-label">@L["Admin.GiftRedeem.Players"]</span><span class="stat-value">@Num(Model.Players) <small>(@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.PausedCount"].Value, Num(Model.PausedPlayers)))</small></span></li>
         <li class="stat-tile" data-stat="pending"><span class="stat-label">@L["Admin.GiftRedeem.Pending"]</span><span class="stat-value">@Num(Model.PendingWork)</span></li>
-        <li class="stat-tile" data-stat="estimate"><span class="stat-label">@L["Admin.GiftRedeem.Estimate"]</span><span class="stat-value">@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.Minutes"].Value, Num(minutes))</span></li>
+        <li class="stat-tile" data-stat="estimate"><span class="stat-label">@L["Admin.GiftRedeem.Estimate"]</span><span class="stat-value">@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.Minutes"].Value, Num(minutes)) <small>@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.EstimateRate"].Value, Num(Model.CallsPerMinute))</small></span></li>
     </ul>
 
     @if (Model.Paused)

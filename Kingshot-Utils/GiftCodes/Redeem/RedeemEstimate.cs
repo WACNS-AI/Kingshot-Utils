@@ -1,0 +1,24 @@
+namespace Kingshot_Utils.GiftCodes.Redeem;
+
+/// <summary>The admin page's run-time estimate: what the connections can really do, not what they could do all at once.</summary>
+public static class RedeemEstimate
+{
+    /// <summary>Seconds a call is assumed to take until some have been measured.</summary>
+    public const double DefaultCallSeconds = 5;
+
+    /// <summary>
+    /// Calls a minute: the lower of what the ready exits allow (each at the owner's per-minute pace) and what the parallel
+    /// calls allow at the measured call length. Never below 1.
+    /// </summary>
+    public static int CallsPerMinute(int readyExits, int perMinute, int parallelCalls, double? averageCallSeconds)
+    {
+        var seconds = averageCallSeconds is > 0 ? averageCallSeconds.Value : DefaultCallSeconds;
+        var byExits = (double)Math.Max(1, readyExits) * Math.Clamp(perMinute, 1, 60);
+        var byParallel = Math.Clamp(parallelCalls, RedeemLimits.ParallelMin, RedeemLimits.ParallelMax) * 60 / seconds;
+        return (int)Math.Max(1, Math.Floor(Math.Min(byExits, byParallel)));
+    }
+
+    /// <summary>Whole minutes (rounded up) to do <paramref name="pendingWork"/> calls; 0 when there is none.</summary>
+    public static long Minutes(long pendingWork, int callsPerMinute) =>
+        pendingWork <= 0 ? 0 : (pendingWork + Math.Max(1, callsPerMinute) - 1) / Math.Max(1, callsPerMinute);
+}
