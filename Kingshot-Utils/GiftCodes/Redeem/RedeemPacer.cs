@@ -9,23 +9,26 @@ public interface IRedeemPacer
 /// <summary>One call every 60/<c>perMinute</c> seconds per exit, shared by the background run and the "redeem now" button.</summary>
 public sealed class RedeemPacer(TimeProvider time) : IRedeemPacer
 {
-    private readonly SemaphoreSlim _gate = new(1, 1);
+    private readonly Lock _lock = new();
     private readonly Dictionary<string, DateTimeOffset> _next = new(StringComparer.Ordinal);
 
     public async Task WaitTurnAsync(string exitKey, int perMinute, CancellationToken ct)
     {
         var spacing = TimeSpan.FromSeconds(60.0 / Math.Clamp(perMinute, 1, 60));
-        await _gate.WaitAsync(ct).ConfigureAwait(false);
-        try
+        DateTimeOffset slot;
+        lock (_lock)
         {
-            var wait = (_next.TryGetValue(exitKey, out var next) ? next : DateTimeOffset.MinValue) - time.GetUtcNow();
-            if (wait > TimeSpan.Zero)
-                await Task.Delay(wait, time, ct).ConfigureAwait(false);
-            _next[exitKey] = time.GetUtcNow() + spacing;
+            // Book the slot under the lock, then wait outside it, so one exit's wait never holds up other exits.
+            // A caller that is cancelled while waiting keeps its booked slot: later callers on that exit are not moved
+            // earlier, so the spacing the game's limit needs still holds.
+            var now = time.GetUtcNow();
+            var booked = _next.TryGetValue(exitKey, out var next) ? next : now;
+            slot = booked > now ? booked : now;
+            _next[exitKey] = slot + spacing;
         }
-        finally
-        {
-            _gate.Release();
-        }
+
+        var wait = slot - time.GetUtcNow();
+        if (wait > TimeSpan.Zero)
+            await Task.Delay(wait, time, ct).ConfigureAwait(false);
     }
 }

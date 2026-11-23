@@ -424,7 +424,11 @@ public class RedeemRunTests
     private static AllianceDto Nam(params string[] without)
     {
         var full = Infrastructure.TestFixtures.Load<AllianceDto>("alliance_full.json");
-        return full with { Members = full.Members!.Where(m => !without.Contains(m.GovernorId?.ToString(System.Globalization.CultureInfo.InvariantCulture))).ToList() };
+        return full with
+        {
+            Members = full.Members!.Where(m => !without.Contains(m.GovernorId?.ToString(System.Globalization.CultureInfo.InvariantCulture)))
+                .ToList(),
+        };
     }
 
     private static async Task<(RedeemEnv Env, GiftCodeRosterSync Sync)> SyncedNamAsync(GiftRedeemLeaverAction leavers)
@@ -477,7 +481,9 @@ public class RedeemRunTests
         var (env, sync) = await SyncedNamAsync(GiftRedeemLeaverAction.Pause);
         using var _ = env;
         await env.Players.SetPausedAsync("182042648", true);
-        await env.Db.ExecuteAsync("UPDATE gift_code_players SET alliance_tag = 'OLD', nickname = 'Old name' WHERE governor_id = '134423818'");
+        await env.Db.ExecuteAsync(
+            "UPDATE gift_code_players SET alliance_tag = 'OLD', nickname = 'Old name' WHERE governor_id = '134423818'"
+        );
 
         env.MightPulse.Alliance.Returns(Nam(without: "182042648"));
         var s = await env.Get<ISiteSettingsService>().GetAsync();
@@ -522,5 +528,146 @@ public class RedeemRunTests
         var s = await env.Get<ISiteSettingsService>().GetAsync();
         Assert.Equal(new SyncTotals(0, 0), await sync.SyncNowAsync(s, CallPriority.Background, CancellationToken.None));
         Assert.NotNull(await env.Players.GetAsync("182042648"));
+    }
+
+    // ------------------------------------------------------------------ parallel batches --
+
+    private static readonly TimeSpan Bound = TimeSpan.FromSeconds(10);
+
+    private static async Task<List<string>> RegisterManyAsync(RedeemEnv env, int count)
+    {
+        var ids = new List<string>();
+        for (var i = 1; i <= count; i++)
+        {
+            var gid = (300000000 + i).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            env.KnowPlayer(gid);
+            await env.Players.RegisterSelfAsync(gid);
+            ids.Add(gid);
+        }
+
+        return ids;
+    }
+
+    private static string Proxies(int n) => string.Join('\n', Enumerable.Range(0, n).Select(i => $"socks5://203.0.113.{10 + i}:1080"));
+
+    private static async Task UntilAsync(Func<bool> condition)
+    {
+        using var cts = new CancellationTokenSource(Bound);
+        while (!condition())
+            await Task.Delay(10, cts.Token);
+    }
+
+    [Fact]
+    public async Task Calls_run_in_parallel_up_to_the_setting()
+    {
+        using var env = new RedeemEnv();
+        await UseProxiesAsync(env, Proxies(4), direct: false);
+        await env.Configure(s => s with { GiftRedeemParallelCalls = 3 });
+        await RegisterManyAsync(env, 6);
+        await env.PublishAsync("VIP777");
+        var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        env.Game.Hold = _ => gate.Task;
+
+        var run = env.NewJob().RunBatchAsync(CancellationToken.None);
+        await UntilAsync(() => env.Game.Calls.Count == 3);
+        await Task.Delay(150);
+        Assert.Equal(3, env.Game.Calls.Count);
+
+        gate.SetResult();
+        Assert.Equal(6, await run.WaitAsync(Bound));
+        Assert.Equal(3, env.Game.MaxConcurrent);
+    }
+
+    [Fact]
+    public async Task One_connection_serialises_without_pausing()
+    {
+        using var env = new RedeemEnv();
+        await env.Configure(s => s with { GiftRedeemParallelCalls = 16 });
+        await RegisterManyAsync(env, 5);
+        await env.PublishAsync("VIP777");
+
+        Assert.Equal(5, await env.NewJob().RunBatchAsync(CancellationToken.None));
+        Assert.Equal(1, env.Game.MaxConcurrent);
+        Assert.False((await env.Queue.StateAsync()).IsPaused(env.Clock.GetUtcNow().UtcDateTime));
+    }
+
+    [Fact]
+    public async Task The_same_governor_is_never_in_flight_twice()
+    {
+        using var env = await WithPlayerAsync();
+        await UseProxiesAsync(env, Proxies(4), direct: false);
+        await env.Configure(s => s with { GiftRedeemParallelCalls = 8 });
+        var one = await env.PublishAsync("VIP777");
+        var two = await env.PublishAsync("VIP888");
+        env.Game.Hold = _ => Task.Delay(50);
+
+        Assert.Equal(2, await env.NewJob().RunBatchAsync(CancellationToken.None));
+        Assert.Equal(1, env.Game.MaxConcurrentPerGovernor);
+        Assert.Equal("success", await env.StatusAsync(one, Gid));
+        Assert.Equal("success", await env.StatusAsync(two, Gid));
+    }
+
+    [Fact]
+    public async Task NeedsManual_stops_new_rows_but_lets_in_flight_finish()
+    {
+        using var env = new RedeemEnv();
+        await UseProxiesAsync(env, Proxies(4), direct: false);
+        await env.Configure(s => s with { GiftRedeemParallelCalls = 2 });
+        await RegisterManyAsync(env, 6);
+        var code = await env.PublishAsync("VIP777");
+        var first = (await env.Queue.DueAsync(10))[0].GovernorId;
+        var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        env.Game.AnswerFor = gid => gid == first ? new RedeemAnswer(RedeemOutcome.NeedsManual, "captcha") : null;
+        var bothIn = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        env.Game.OnCall = () =>
+        {
+            lock (env.Game.Calls)
+            {
+                if (env.Game.Calls.Count == 2)
+                    bothIn.TrySetResult();
+            }
+            return Task.CompletedTask;
+        };
+        env.Game.Hold = gid => gid == first ? bothIn.Task : gate.Task;
+
+        var run = env.NewJob().RunBatchAsync(CancellationToken.None);
+        await UntilAsync(() => env.Game.Calls.Count == 2);
+        await UntilAsync(() => env.Queue.StateAsync().GetAwaiter().GetResult().PauseReason == GiftRedeemService.PauseCaptcha);
+        gate.SetResult();
+
+        var handled = await run.WaitAsync(Bound);
+        Assert.Equal(env.Game.Calls.Count, handled);
+        Assert.Equal(2, handled);
+        Assert.Equal("manual", await env.StatusAsync(code, first));
+        var other = env.Game.Calls.Single(c => c.Fid != first).Fid;
+        Assert.Equal("success", await env.StatusAsync(code, other));
+        Assert.Equal(GiftRedeemService.PauseCaptcha, (await env.Queue.StateAsync()).PauseReason);
+    }
+
+    [Fact]
+    public async Task A_timed_pause_never_replaces_an_open_ended_one()
+    {
+        using var env = new RedeemEnv();
+        await env.Queue.PauseAsync(GiftRedeemService.PauseCaptcha, null);
+
+        await env.Queue.PauseAsync(GiftRedeemService.PauseExits, env.Clock.GetUtcNow().UtcDateTime.AddMinutes(10));
+
+        var state = await env.Queue.StateAsync();
+        Assert.Equal(GiftRedeemService.PauseCaptcha, state.PauseReason);
+        Assert.Null(state.PausedUntilUtc);
+        await env.Queue.PauseAsync(GiftRedeemService.PauseOwner, null); // open-ended pauses still apply
+        Assert.Equal(GiftRedeemService.PauseOwner, (await env.Queue.StateAsync()).PauseReason);
+    }
+
+    [Fact]
+    public async Task Paused_queue_after_a_rate_limit_starts_no_new_rows()
+    {
+        using var env = new RedeemEnv();
+        await RegisterManyAsync(env, 3);
+        await env.PublishAsync("VIP777");
+        env.Game.Script.Enqueue(new RedeemAnswer(RedeemOutcome.RateLimited, "TOO FREQUENT"));
+
+        Assert.Equal(1, await env.NewJob().RunBatchAsync(CancellationToken.None));
+        Assert.Single(env.Game.Calls);
     }
 }

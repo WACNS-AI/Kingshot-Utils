@@ -17,6 +17,8 @@ public sealed class GiftRedeemSettingsForm
     public int? PerMinute { get; set; }
     public int? MaxRetries { get; set; }
     public int? RetryDelayMinutes { get; set; }
+    public int? ParallelCalls { get; set; }
+    public int? ProxyMaxRestMinutes { get; set; }
     public int? PauseAfterInvalid { get; set; }
     public string? WhoMayRegister { get; set; }
     public string? AllianceTags { get; set; }
@@ -44,6 +46,8 @@ public sealed class GiftRedeemSettingsForm
             PerMinute = s.GiftRedeemPerMinute,
             MaxRetries = s.GiftRedeemMaxRetries,
             RetryDelayMinutes = s.GiftRedeemRetryDelayMinutes,
+            ParallelCalls = s.GiftRedeemParallelCalls,
+            ProxyMaxRestMinutes = s.GiftRedeemProxyMaxRestMinutes,
             PauseAfterInvalid = s.GiftRedeemPauseAfterInvalid,
             WhoMayRegister = s.GiftRedeemWhoMayRegister.ToString(),
             AllianceTags = string.Join(", ", s.GiftRedeemAllianceTags),
@@ -86,17 +90,16 @@ public sealed record AdminGiftRedeemPageModel(
     PlayerListFilter? PlayerFilter = null,
     long PlayerMatches = 0,
     ProxyListFilter? ProxyFilter = null,
-    IReadOnlyList<GiftProxyEntry>? ProxiesShown = null
+    IReadOnlyList<GiftProxyEntry>? ProxiesShown = null,
+    int CallsPerMinute = 1
 )
 {
     public PlayerListFilter PlayerList => PlayerFilter ?? PlayerListFilter.None;
     public ProxyListFilter ProxyList => ProxyFilter ?? ProxyListFilter.None;
 
     /// <summary>Pages of the filtered registered-ID list.</summary>
-    public int PlayerPages => (int)Math.Max(1, (PlayerMatches + AdminGiftRedeemController.PlayersPageSize - 1) / AdminGiftRedeemController.PlayersPageSize);
-
-    /// <summary>Calls the queue can make per minute: the owner's limit on every connection.</summary>
-    public int CallsPerMinute => Math.Clamp(Settings.GiftRedeemPerMinute, 1, 60) * Math.Max(1, Exits?.Count ?? 1);
+    public int PlayerPages =>
+        (int)Math.Max(1, (PlayerMatches + AdminGiftRedeemController.PlayersPageSize - 1) / AdminGiftRedeemController.PlayersPageSize);
 }
 
 public sealed record CodeClaimsPageModel(
@@ -271,7 +274,8 @@ public sealed class AdminGiftRedeemController(
             playerFilter,
             matches,
             proxyFilter,
-            proxyFilter.Apply(proxies)
+            proxyFilter.Apply(proxies),
+            RedeemEstimate.CallsPerMinute(exits.ReadyCount(s), s.GiftRedeemPerMinute, RedeemLimits.Parallel(s), exits.AverageCallSeconds())
         );
     }
 
@@ -287,6 +291,13 @@ public sealed class AdminGiftRedeemController(
             errors.Add("Retries");
         if (form.RetryDelayMinutes is not (>= 1 and <= 1440))
             errors.Add("Delay");
+        // Forms without the two concurrency fields keep the stored values.
+        var parallelCalls = form.ParallelCalls ?? current.GiftRedeemParallelCalls;
+        if (parallelCalls is not (>= RedeemLimits.ParallelMin and <= RedeemLimits.ParallelMax))
+            errors.Add("ParallelCalls");
+        var proxyMaxRest = form.ProxyMaxRestMinutes ?? current.GiftRedeemProxyMaxRestMinutes;
+        if (proxyMaxRest is not (>= RedeemLimits.MaxRestMin and <= RedeemLimits.MaxRestMax))
+            errors.Add("MaxRest");
         if (form.PauseAfterInvalid is not (>= 1 and <= 20))
             errors.Add("Invalid");
         if (form.SyncHours is not (>= 1 and <= 720))
@@ -362,6 +373,8 @@ public sealed class AdminGiftRedeemController(
                 GiftRedeemPerMinute = form.PerMinute!.Value,
                 GiftRedeemMaxRetries = form.MaxRetries!.Value,
                 GiftRedeemRetryDelayMinutes = form.RetryDelayMinutes!.Value,
+                GiftRedeemParallelCalls = parallelCalls,
+                GiftRedeemProxyMaxRestMinutes = proxyMaxRest,
                 GiftRedeemPauseAfterInvalid = form.PauseAfterInvalid!.Value,
                 GiftRedeemWhoMayRegister = audience,
                 GiftRedeemAllianceTags = tags,

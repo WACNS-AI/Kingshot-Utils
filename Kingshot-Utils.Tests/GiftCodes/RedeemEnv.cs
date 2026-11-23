@@ -24,6 +24,21 @@ public sealed class FakeRedeemer : IGiftCodeRedeemer
     /// <summary>Runs after each call is recorded, before it answers (to change state mid-run in a test).</summary>
     public Func<Task>? OnCall { get; set; }
 
+    /// <summary>Highest number of calls in flight at once.</summary>
+    public int MaxConcurrent { get; private set; }
+
+    /// <summary>Highest number of calls in flight at once for one governor.</summary>
+    public int MaxConcurrentPerGovernor { get; private set; }
+
+    /// <summary>Called with the governor id after the call is recorded, before it answers (a gate to hold calls in flight).</summary>
+    public Func<string, Task>? Hold { get; set; }
+
+    /// <summary>When it returns an answer for a governor id, that answer is used instead of the script.</summary>
+    public Func<string, RedeemAnswer?>? AnswerFor { get; set; }
+
+    private int _inFlight;
+    private readonly Dictionary<string, int> _perGovernor = [];
+
     public async Task<RedeemAnswer> RedeemAsync(string fid, int kid, string code, RedeemExit via, CancellationToken ct)
     {
         RedeemAnswer answer;
@@ -31,11 +46,30 @@ public sealed class FakeRedeemer : IGiftCodeRedeemer
         {
             Calls.Add((fid, kid, code));
             Exits.Add(via.Label);
-            answer = Script.Count > 0 ? Script.Dequeue() : Default;
+            answer = AnswerFor?.Invoke(fid) ?? (Script.Count > 0 ? Script.Dequeue() : Default);
+            _inFlight++;
+            MaxConcurrent = Math.Max(MaxConcurrent, _inFlight);
+            var n = _perGovernor.GetValueOrDefault(fid) + 1;
+            _perGovernor[fid] = n;
+            MaxConcurrentPerGovernor = Math.Max(MaxConcurrentPerGovernor, n);
         }
 
-        if (OnCall is { } onCall)
-            await onCall();
+        try
+        {
+            if (OnCall is { } onCall)
+                await onCall();
+            if (Hold is { } hold)
+                await hold(fid);
+        }
+        finally
+        {
+            lock (Calls)
+            {
+                _inFlight--;
+                _perGovernor[fid]--;
+            }
+        }
+
         return answer;
     }
 }

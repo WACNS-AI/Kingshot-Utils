@@ -22,7 +22,7 @@
     }
     string PlayerPageUrl(int page) =>
         ListUrl(pf.Pairs().Concat(page > 1 ? [("pp", page.ToString(inv))] : []).Concat(xf.Pairs()), "players");
-    var minutes = (long)Math.Ceiling(Model.PendingWork / (double)Model.CallsPerMinute);
+    var minutes = RedeemEstimate.Minutes(Model.PendingWork, Model.CallsPerMinute);
 }
 
 <div class="admin">
@@ -59,7 +59,7 @@
         </li>
         <li class="stat-tile" data-stat="players"><span class="stat-label">@L["Admin.GiftRedeem.Players"]</span><span class="stat-value">@Num(Model.Players) <small>(@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.PausedCount"].Value, Num(Model.PausedPlayers)))</small></span></li>
         <li class="stat-tile" data-stat="pending"><span class="stat-label">@L["Admin.GiftRedeem.Pending"]</span><span class="stat-value">@Num(Model.PendingWork)</span></li>
-        <li class="stat-tile" data-stat="estimate"><span class="stat-label">@L["Admin.GiftRedeem.Estimate"]</span><span class="stat-value">@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.Minutes"].Value, Num(minutes))</span></li>
+        <li class="stat-tile" data-stat="estimate"><span class="stat-label">@L["Admin.GiftRedeem.Estimate"]</span><span class="stat-value">@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.Minutes"].Value, Num(minutes)) <small>@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.EstimateRate"].Value, Num(Model.CallsPerMinute))</small></span></li>
     </ul>
 
     @if (Model.Paused)
@@ -622,6 +622,16 @@
             <div>
                 <label class="form-label" for="gr-delay">@L["Admin.GiftRedeem.Set.Delay"]</label>
                 <input class="form-control@(Bad("Delay") ? " is-invalid" : "")" id="gr-delay" name="retryDelayMinutes" type="number" min="1" max="1440" required value="@f.RetryDelayMinutes" />
+            </div>
+            <div>
+                <label class="form-label" for="gr-parallel">@L["Admin.GiftRedeem.Set.ParallelCalls"]</label>
+                <input class="form-control@(Bad("ParallelCalls") ? " is-invalid" : "")" id="gr-parallel" name="parallelCalls" type="number" min="@RedeemLimits.ParallelMin" max="@RedeemLimits.ParallelMax" required value="@f.ParallelCalls" aria-describedby="gr-parallel-help" />
+                <p class="meta" id="gr-parallel-help">@L["Admin.GiftRedeem.Set.ParallelCallsHelp"]</p>
+            </div>
+            <div>
+                <label class="form-label" for="gr-maxrest">@L["Admin.GiftRedeem.Set.MaxRest"]</label>
+                <input class="form-control@(Bad("MaxRest") ? " is-invalid" : "")" id="gr-maxrest" name="proxyMaxRestMinutes" type="number" min="@RedeemLimits.MaxRestMin" max="@RedeemLimits.MaxRestMax" required value="@f.ProxyMaxRestMinutes" aria-describedby="gr-maxrest-help" />
+                <p class="meta" id="gr-maxrest-help">@L["Admin.GiftRedeem.Set.MaxRestHelp"]</p>
             </div>
             <div>
                 <label class="form-label" for="gr-invalid">@L["Admin.GiftRedeem.Set.Invalid"]</label>

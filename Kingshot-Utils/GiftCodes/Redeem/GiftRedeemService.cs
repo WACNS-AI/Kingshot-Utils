@@ -199,72 +199,80 @@ public sealed class GiftRedeemService(
             return null;
         }
 
-        // Asked after the wait for an exit and before every request: the expiry check (a captcha) or the owner may have
-        // paused redemption while this batch ran. The row stays queued as it was.
-        if ((await StateAsync(ct).ConfigureAwait(false)).IsPaused(Now))
-            return null;
-
-        RedeemAnswer answer;
         try
         {
-            answer = await redeemer.RedeemAsync(due.GovernorId, kid.Value, due.Code, exit, ct).ConfigureAwait(false);
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
-        {
-            logger?.LogWarning(ex, "Redeeming a gift code failed unexpectedly");
-            answer = new RedeemAnswer(RedeemOutcome.Failed, "Unexpected error");
-        }
+            // Asked after the wait for an exit and before every request: the expiry check (a captcha) or the owner may have
+            // paused redemption while this batch ran. The row stays queued as it was.
+            if ((await StateAsync(ct).ConfigureAwait(false)).IsPaused(Now))
+                return null;
 
-        exits.Record(exit, answer);
-        var now = Now;
-        if (answer.Outcome == RedeemOutcome.RateLimited || answer.ExitProblem)
-        {
-            // Not the player's fault: no attempt counted. Only this exit waits out the delay; the row goes straight to
-            // the next exit, and every run pauses only when no exit is left.
-            exits.CoolDown(exit, now + delay);
-            if (answer.ExitProblem)
-                logger?.LogWarning("Gift-code proxy {Proxy} failed: {Message}", exit.Label, answer.Message);
-            var readyAt = exits.ReadyAtUtc(s);
-            await SetRowAsync(due, "queued", due.Attempts, readyAt ?? now, answer.Message, ct).ConfigureAwait(false);
-            if (readyAt is { } until)
-                await PauseAsync(answer.ExitProblem ? PauseExits : PauseRateLimit, until, ct).ConfigureAwait(false);
+            RedeemAnswer answer;
+            var started = time.GetTimestamp();
+            try
+            {
+                answer = await redeemer.RedeemAsync(due.GovernorId, kid.Value, due.Code, exit, ct).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
+            {
+                logger?.LogWarning(ex, "Redeeming a gift code failed unexpectedly");
+                answer = new RedeemAnswer(RedeemOutcome.Failed, "Unexpected error");
+            }
+
+            exits.Record(exit, answer, time.GetElapsedTime(started));
+            var now = Now;
+            if (answer.Outcome == RedeemOutcome.RateLimited || answer.ExitProblem)
+            {
+                // Not the player's fault: no attempt counted. Only this exit waits out the delay; the row goes straight to
+                // the next exit, and every run pauses only when no exit is left.
+                exits.CoolDown(exit, s);
+                if (answer.ExitProblem)
+                    logger?.LogWarning("Gift-code proxy {Proxy} failed: {Message}", exit.Label, answer.Message);
+                var readyAt = exits.ReadyAtUtc(s);
+                await SetRowAsync(due, "queued", due.Attempts, readyAt ?? now, answer.Message, ct).ConfigureAwait(false);
+                if (readyAt is { } until)
+                    await PauseAsync(answer.ExitProblem ? PauseExits : PauseRateLimit, until, ct).ConfigureAwait(false);
+                return answer.Outcome;
+            }
+
+            switch (answer.Outcome)
+            {
+                case RedeemOutcome.Success:
+                    await SetRowAsync(due, "success", due.Attempts + 1, now, answer.Message, ct).ConfigureAwait(false);
+                    await ResetInvalidAsync(due.GovernorId, ct).ConfigureAwait(false);
+                    break;
+                case RedeemOutcome.AlreadyRedeemed:
+                    await SetRowAsync(due, "already", due.Attempts + 1, now, answer.Message, ct).ConfigureAwait(false);
+                    await ResetInvalidAsync(due.GovernorId, ct).ConfigureAwait(false);
+                    break;
+                case RedeemOutcome.InvalidId:
+                    await RecordInvalidAsync(due, answer.Message, s, ct).ConfigureAwait(false);
+                    break;
+                case RedeemOutcome.CodeDead:
+                    await SetRowAsync(due, "rejected", due.Attempts + 1, now, answer.Message, ct).ConfigureAwait(false);
+                    if (await codes.EndAsync(due.CodeId, ct).ConfigureAwait(false))
+                        logger?.LogInformation("Gift code {Code} ended: the game answered {Answer}", due.Code, answer.Message);
+                    break;
+                case RedeemOutcome.Rejected:
+                    await SetRowAsync(due, "rejected", due.Attempts + 1, now, answer.Message, ct).ConfigureAwait(false);
+                    break;
+                case RedeemOutcome.NeedsManual:
+                    await SetRowAsync(due, "manual", due.Attempts + 1, now, answer.Message, ct).ConfigureAwait(false);
+                    await PauseAsync(PauseCaptcha, null, ct).ConfigureAwait(false);
+                    logger?.LogWarning("The gift-code service asked for a captcha; auto-redeem is paused until the owner resumes it");
+                    break;
+                default:
+                    var attempts = due.Attempts + 1;
+                    var final = attempts > Math.Clamp(s.GiftRedeemMaxRetries, 0, 10);
+                    await SetRowAsync(due, final ? "failed" : "queued", attempts, now + delay, answer.Message, ct).ConfigureAwait(false);
+                    break;
+            }
+
             return answer.Outcome;
         }
-
-        switch (answer.Outcome)
+        finally
         {
-            case RedeemOutcome.Success:
-                await SetRowAsync(due, "success", due.Attempts + 1, now, answer.Message, ct).ConfigureAwait(false);
-                await ResetInvalidAsync(due.GovernorId, ct).ConfigureAwait(false);
-                break;
-            case RedeemOutcome.AlreadyRedeemed:
-                await SetRowAsync(due, "already", due.Attempts + 1, now, answer.Message, ct).ConfigureAwait(false);
-                await ResetInvalidAsync(due.GovernorId, ct).ConfigureAwait(false);
-                break;
-            case RedeemOutcome.InvalidId:
-                await RecordInvalidAsync(due, answer.Message, s, ct).ConfigureAwait(false);
-                break;
-            case RedeemOutcome.CodeDead:
-                await SetRowAsync(due, "rejected", due.Attempts + 1, now, answer.Message, ct).ConfigureAwait(false);
-                if (await codes.EndAsync(due.CodeId, ct).ConfigureAwait(false))
-                    logger?.LogInformation("Gift code {Code} ended: the game answered {Answer}", due.Code, answer.Message);
-                break;
-            case RedeemOutcome.Rejected:
-                await SetRowAsync(due, "rejected", due.Attempts + 1, now, answer.Message, ct).ConfigureAwait(false);
-                break;
-            case RedeemOutcome.NeedsManual:
-                await SetRowAsync(due, "manual", due.Attempts + 1, now, answer.Message, ct).ConfigureAwait(false);
-                await PauseAsync(PauseCaptcha, null, ct).ConfigureAwait(false);
-                logger?.LogWarning("The gift-code service asked for a captcha; auto-redeem is paused until the owner resumes it");
-                break;
-            default:
-                var attempts = due.Attempts + 1;
-                var final = attempts > Math.Clamp(s.GiftRedeemMaxRetries, 0, 10);
-                await SetRowAsync(due, final ? "failed" : "queued", attempts, now + delay, answer.Message, ct).ConfigureAwait(false);
-                break;
+            exits.Release(exit);
         }
-
-        return answer.Outcome;
     }
 
     /// <summary>The "redeem this code now" button: one code for one registered ID, right away (still paced).</summary>
@@ -443,10 +451,16 @@ public sealed class GiftRedeemService(
             : new RedeemState(row.PauseReason, Utc(row.PausedUntilUtc), Utc(row.LastSyncUtc));
     }
 
-    /// <summary>Pauses every run until <paramref name="untilUtc"/> (null: until resumed).</summary>
+    /// <summary>
+    /// Pauses every run until <paramref name="untilUtc"/> (null: until resumed). A timed pause never replaces an open-ended one
+    /// (the owner's or a captcha pause), so it can't quietly expire.
+    /// </summary>
     public Task PauseAsync(string reason, DateTime? untilUtc, CancellationToken ct = default) =>
         db.ExecuteAsync(
-            "UPDATE gift_redeem_state SET pause_reason = @reason, paused_until_utc = @untilUtc, updated_utc = @now WHERE id = 1",
+            """
+            UPDATE gift_redeem_state SET pause_reason = @reason, paused_until_utc = @untilUtc, updated_utc = @now
+            WHERE id = 1 AND (@untilUtc IS NULL OR NOT (pause_reason IS NOT NULL AND paused_until_utc IS NULL))
+            """,
             new
             {
                 reason,

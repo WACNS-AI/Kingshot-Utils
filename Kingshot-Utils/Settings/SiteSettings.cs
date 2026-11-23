@@ -322,6 +322,15 @@ public sealed record SiteSettings
     /// <summary>Redemption requests per minute to the game's service, per exit (direct connection or proxy); others report about 30 as its limit.</summary>
     public int GiftRedeemPerMinute { get; init; } = 30;
 
+    /// <summary>Redemption calls in flight at the same time, across all exits (direct connection and proxies).</summary>
+    public int GiftRedeemParallelCalls { get; init; } = 16;
+
+    /// <summary>
+    /// The longest rest, in minutes, for a connection that keeps failing. A failing connection rests the retry delay,
+    /// doubling on each failure, up to this.
+    /// </summary>
+    public int GiftRedeemProxyMaxRestMinutes { get; init; } = 60;
+
     /// <summary>Retries of a failed redemption (timeouts, server errors) before it counts as failed.</summary>
     public int GiftRedeemMaxRetries { get; init; } = 3;
 

@@ -57,23 +57,105 @@ public sealed class GiftCodeRedeemJob(
         if (!s.GiftRedeemEnabled || (await queue.StateAsync(ct).ConfigureAwait(false)).IsPaused(time.GetUtcNow().UtcDateTime))
             return 0;
 
-        var handled = 0;
         var batch = Math.Clamp(s.GiftRedeemPerMinute, 1, 60) * exits.All(s).Count;
-        foreach (var due in await queue.DueAsync(batch, ct).ConfigureAwait(false))
+        var pending = (await queue.DueAsync(batch, ct).ConfigureAwait(false)).ToList();
+        // A call needs an exit of its own, so more workers than exits would only wait for one.
+        var workers = Math.Min(RedeemLimits.Parallel(s), Math.Max(1, exits.All(s).Count));
+
+        var gate = new Lock();
+        var inFlight = new HashSet<string>(StringComparer.Ordinal);
+        var signal = NewSignal();
+        var stop = false;
+        var handled = 0;
+        Exception? failure = null;
+
+        void Finished(string governorId)
         {
-            var outcome = await queue.ProcessAsync(due, ct).ConfigureAwait(false);
-            handled++;
-            if (outcome is RedeemOutcome.NeedsManual)
-                break;
-            if (
-                outcome is null or RedeemOutcome.RateLimited or RedeemOutcome.Failed
-                && (await queue.StateAsync(ct).ConfigureAwait(false)).IsPaused(time.GetUtcNow().UtcDateTime)
-            )
-                break;
+            lock (gate)
+            {
+                inFlight.Remove(governorId);
+                var old = signal;
+                signal = NewSignal();
+                old.TrySetResult();
+            }
         }
 
+        async Task WorkerAsync()
+        {
+            while (true)
+            {
+                DueRedemption? row = null;
+                Task? wait = null;
+                lock (gate)
+                {
+                    if (stop || pending.Count == 0)
+                        return;
+                    // Never two rows of one governor at once: a row whose governor is in flight is taken later.
+                    var i = pending.FindIndex(r => !inFlight.Contains(r.GovernorId));
+                    if (i >= 0)
+                    {
+                        row = pending[i];
+                        pending.RemoveAt(i);
+                        inFlight.Add(row.GovernorId);
+                    }
+                    else
+                        wait = signal.Task;
+                }
+
+                if (row is null)
+                {
+                    await wait!.WaitAsync(ct).ConfigureAwait(false);
+                    continue;
+                }
+
+                try
+                {
+                    var outcome = await queue.ProcessAsync(row, ct).ConfigureAwait(false);
+                    Interlocked.Increment(ref handled);
+                    var halt =
+                        outcome is RedeemOutcome.NeedsManual
+                        || (
+                            outcome is null or RedeemOutcome.RateLimited or RedeemOutcome.Failed
+                            && (await queue.StateAsync(ct).ConfigureAwait(false)).IsPaused(time.GetUtcNow().UtcDateTime)
+                        );
+                    if (halt)
+                        lock (gate)
+                            stop = true;
+                }
+                finally
+                {
+                    Finished(row.GovernorId);
+                }
+            }
+        }
+
+        // A worker that fails stops the others from taking new rows; rows already in flight finish, then it is rethrown.
+        async Task GuardedAsync()
+        {
+            try
+            {
+                await WorkerAsync().ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                lock (gate)
+                {
+                    failure ??= ex;
+                    stop = true;
+                    var old = signal;
+                    signal = NewSignal();
+                    old.TrySetResult();
+                }
+            }
+        }
+
+        await Task.WhenAll(Enumerable.Range(0, workers).Select(_ => GuardedAsync())).ConfigureAwait(false);
+        if (failure is not null)
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
         return handled;
     }
+
+    private static TaskCompletionSource NewSignal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
 }
 
 /// <summary>Registers new members of the owner's chosen alliances every <see cref="SiteSettings.GiftRedeemSyncHours"/>.</summary>

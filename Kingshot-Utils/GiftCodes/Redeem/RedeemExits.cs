@@ -23,7 +23,8 @@ public sealed record ExitStatus(
     string? LastMessage,
     DateTime? LastUtc,
     long Calls,
-    long Problems
+    long Problems,
+    int ConsecutiveProblems
 );
 
 public interface IRedeemExits
@@ -31,20 +32,34 @@ public interface IRedeemExits
     /// <summary>The exits the owner's settings give: every proxy, and the server's own connection when it is on (or when there is no proxy).</summary>
     IReadOnlyList<RedeemExit> All(SiteSettings s);
 
-    /// <summary>Waits for the next exit's turn (round robin over the exits not cooling down). Null when every exit is cooling down.</summary>
+    /// <summary>
+    /// Waits for a free exit and its pace turn: among exits neither cooling nor in use, the one with the fewest consecutive
+    /// problems (round robin among equals). Null at once when every exit is cooling down; waits when the only ones left
+    /// are in use. The caller must <see cref="Release"/> the exit when its call is done.
+    /// </summary>
     Task<RedeemExit?> NextAsync(SiteSettings s, CancellationToken ct);
+
+    /// <summary>The call on this exit is done: it may be handed out again. Releasing an exit not in use does nothing.</summary>
+    void Release(RedeemExit via);
 
     /// <summary>When the first cooling exit is ready again; null when one is ready now.</summary>
     DateTime? ReadyAtUtc(SiteSettings s);
 
-    void CoolDown(RedeemExit via, DateTime untilUtc);
+    /// <summary>Rests the exit: the retry delay doubled for each consecutive problem, up to the owner's longest rest.</summary>
+    void CoolDown(RedeemExit via, SiteSettings s);
 
-    void Record(RedeemExit via, RedeemAnswer answer);
+    void Record(RedeemExit via, RedeemAnswer answer, TimeSpan duration);
 
     /// <summary>The owner resumed runs: every exit may be tried again.</summary>
     void ClearCoolDowns();
 
     IReadOnlyList<ExitStatus> Status(SiteSettings s);
+
+    /// <summary>Exits not cooling down now (ones in use count as ready).</summary>
+    int ReadyCount(SiteSettings s);
+
+    /// <summary>Moving average of the seconds a call took, over all exits; null until the first call is recorded.</summary>
+    double? AverageCallSeconds();
 }
 
 /// <summary>
@@ -65,6 +80,8 @@ public sealed class RedeemExits(ISecretProtector protector, IRedeemPacer pacer, 
         public DateTime? LastUtc;
         public long Calls;
         public long Problems;
+        public int ConsecutiveProblems;
+        public bool Busy;
     }
 
     private readonly Lock _gate = new();
@@ -73,6 +90,10 @@ public sealed class RedeemExits(ISecretProtector protector, IRedeemPacer pacer, 
     private (string? Protected, bool UseDirect) _builtFor = ("\0", false);
     private IReadOnlyList<RedeemExit> _exits = [RedeemExit.Direct];
     private int _next;
+    private double? _avgSeconds;
+    private TaskCompletionSource _freed = NewSignal();
+
+    private static TaskCompletionSource NewSignal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     private DateTime Now => time.GetUtcNow().UtcDateTime;
 
@@ -121,26 +142,85 @@ public sealed class RedeemExits(ISecretProtector protector, IRedeemPacer pacer, 
 
     public async Task<RedeemExit?> NextAsync(SiteSettings s, CancellationToken ct)
     {
-        var all = All(s);
-        RedeemExit? exit = null;
-        lock (_gate)
+        RedeemExit exit;
+        while (true)
         {
-            var now = Now;
-            for (var i = 0; i < all.Count && exit is null; i++)
+            ct.ThrowIfCancellationRequested();
+            Task freed;
+            var all = All(s);
+            lock (_gate)
             {
-                var candidate = all[(_next + i) % all.Count];
-                if (!_state.TryGetValue(candidate.Key, out var st) || st.CoolingUntil is not { } until || until <= now)
+                var now = Now;
+                var best = -1;
+                var bestProblems = int.MaxValue;
+                var someBusy = false;
+                for (var i = 0; i < all.Count; i++)
                 {
-                    exit = candidate;
-                    _next = (_next + i + 1) % all.Count;
+                    var idx = (_next + i) % all.Count;
+                    _state.TryGetValue(all[idx].Key, out var st);
+                    if (st?.CoolingUntil is { } until && until > now)
+                        continue;
+                    if (st is { Busy: true })
+                    {
+                        someBusy = true;
+                        continue;
+                    }
+
+                    var problems = st?.ConsecutiveProblems ?? 0;
+                    if (problems < bestProblems)
+                    {
+                        best = idx;
+                        bestProblems = problems;
+                    }
                 }
+
+                if (best >= 0)
+                {
+                    exit = all[best];
+                    StateOf(exit).Busy = true;
+                    _next = (best + 1) % all.Count;
+                    break;
+                }
+
+                if (!someBusy)
+                    return null;
+                freed = _freed.Task;
             }
+
+            await freed.WaitAsync(ct).ConfigureAwait(false);
         }
 
-        if (exit is null)
-            return null;
-        await pacer.WaitTurnAsync(exit.Key, s.GiftRedeemPerMinute, ct).ConfigureAwait(false);
+        try
+        {
+            await pacer.WaitTurnAsync(exit.Key, s.GiftRedeemPerMinute, ct).ConfigureAwait(false);
+        }
+        catch
+        {
+            Release(exit);
+            throw;
+        }
+
         return exit;
+    }
+
+    public void Release(RedeemExit via)
+    {
+        lock (_gate)
+        {
+            if (_state.TryGetValue(via.Key, out var st) && st.Busy)
+            {
+                st.Busy = false;
+                WakeWaiters();
+            }
+        }
+    }
+
+    /// <summary>Callers hold <c>_gate</c>.</summary>
+    private void WakeWaiters()
+    {
+        var old = _freed;
+        _freed = NewSignal();
+        old.TrySetResult();
     }
 
     public DateTime? ReadyAtUtc(SiteSettings s)
@@ -162,30 +242,67 @@ public sealed class RedeemExits(ISecretProtector protector, IRedeemPacer pacer, 
         }
     }
 
-    public void CoolDown(RedeemExit via, DateTime untilUtc)
+    public void CoolDown(RedeemExit via, SiteSettings s)
     {
         lock (_gate)
-            StateOf(via).CoolingUntil = untilUtc;
+        {
+            var st = StateOf(via);
+            var exponent = Math.Min(Math.Max(st.ConsecutiveProblems, 1) - 1, 20);
+            var baseMinutes = Math.Clamp(s.GiftRedeemRetryDelayMinutes, 1, 1440);
+            var rest = Math.Min(baseMinutes * (1L << exponent), RedeemLimits.MaxRest(s).TotalMinutes);
+            st.CoolingUntil = Now + TimeSpan.FromMinutes(rest);
+            WakeWaiters();
+        }
     }
 
-    public void Record(RedeemExit via, RedeemAnswer answer)
+    public void Record(RedeemExit via, RedeemAnswer answer, TimeSpan duration)
     {
         lock (_gate)
         {
             var st = StateOf(via);
             st.Calls++;
             if (answer.Outcome is RedeemOutcome.RateLimited || answer.ExitProblem)
+            {
                 st.Problems++;
+                st.ConsecutiveProblems++;
+            }
+            else
+                st.ConsecutiveProblems = 0;
             st.LastMessage = answer.Message;
             st.LastUtc = Now;
+            const double Alpha = 0.2;
+            _avgSeconds = _avgSeconds is { } avg ? avg + Alpha * (duration.TotalSeconds - avg) : duration.TotalSeconds;
         }
     }
 
     public void ClearCoolDowns()
     {
         lock (_gate)
+        {
             foreach (var st in _state.Values)
+            {
                 st.CoolingUntil = null;
+                st.ConsecutiveProblems = 0;
+            }
+
+            WakeWaiters();
+        }
+    }
+
+    public int ReadyCount(SiteSettings s)
+    {
+        var all = All(s);
+        lock (_gate)
+        {
+            var now = Now;
+            return all.Count(e => !_state.TryGetValue(e.Key, out var st) || st.CoolingUntil is not { } until || until <= now);
+        }
+    }
+
+    public double? AverageCallSeconds()
+    {
+        lock (_gate)
+            return _avgSeconds;
     }
 
     public IReadOnlyList<ExitStatus> Status(SiteSettings s)
@@ -204,7 +321,8 @@ public sealed class RedeemExits(ISecretProtector protector, IRedeemPacer pacer, 
                         st?.LastMessage,
                         st?.LastUtc,
                         st?.Calls ?? 0,
-                        st?.Problems ?? 0
+                        st?.Problems ?? 0,
+                        st?.ConsecutiveProblems ?? 0
                     );
                 })
                 .ToList();
