@@ -3136,21 +3136,11 @@ th[aria-sort="descending"] .sort-up {
 .avatar--lg.avatar--initial { font-size: var(--ks-text-xl); }
 
 .acct { inline-size: 100%; max-inline-size: 40rem; margin-inline: auto; display: grid; gap: 16px; }
-.acct-head { display: flex; align-items: center; gap: 14px; min-inline-size: 0; }
-.acct-id { min-inline-size: 0; }
-.acct-id .page-title { margin: 0; overflow-wrap: anywhere; }
 .acct-email { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 2px 0 0; overflow-wrap: anywhere; }
 .acct-tag { padding: 1px 8px; border-radius: var(--ks-radius-sm); background: var(--ks-tint-indigo); color: var(--ks-ink); font-size: var(--ks-text-sm); font-weight: 600; }
 .acct-section .section-head { margin-block-start: 8px; }
 .acct-section .meta { margin-block: 8px 0; }
 .acct-logins { margin: 0; padding: 0; list-style: none; border-block-start: 1px solid var(--ks-hairline); }
-.acct-login { display: grid; gap: 10px; padding-block: 14px; border-block-end: 1px solid var(--ks-hairline); }
-.acct-login-main { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-inline-size: 0; }
-.acct-login-email { flex-basis: 100%; margin: 0 !important; overflow-wrap: anywhere; }
-.acct-login-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 8px; }
-.acct-login-actions:empty { display: none; }
-.acct-login-actions form { margin: 0; }
-.acct-login-actions .btn { inline-size: 100%; }
 .acct-danger { padding-inline: 14px; border: 1px solid var(--ks-hairline); border-radius: var(--ks-radius); background: var(--ks-card); }
 .acct-danger summary { display: flex; align-items: center; min-block-size: 44px; color: var(--ks-wool-madder); font-weight: 500; cursor: pointer; }
 .acct-danger summary:focus-visible { outline: 2px solid var(--ks-focus); outline-offset: 2px; }
@@ -3236,7 +3226,6 @@ th[aria-sort="descending"] .sort-up {
 .admin-row-actions form { margin: 0; }
 
 .footer-links a { display: inline-flex; align-items: center; min-block-size: 44px; }
-.acct-plan { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0; }
 .acct-home-form { display: grid; gap: 8px; max-inline-size: 32rem; margin-block-end: 8px; }
 .acct-home-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
 .acct-home-form .btn { justify-self: start; }
@@ -6168,11 +6157,150 @@ ol.kc-feed {
   .sc-member-stat {
     display: inline-flex;
     align-items: baseline;
+/* ==== kc batch 7: account and system ==== */
+/* Account page. Tokens only; every class here is kc7-. */
+
+.kc7-acct {
+  display: grid;
+  gap: 16px;
+  max-inline-size: 44rem;
+  margin-inline: auto;
+}
+
+.kc7-acct-hero {
+  display: grid;
+  gap: 12px;
+}
+
+.kc7-acct-id {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.kc7-acct-id > div {
+  min-inline-size: 0;
+}
+
+.kc7-eyebrow {
+  margin: 0 0 4px;
+  font-size: var(--ks-text-sm);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--ks-gold-bright);
+}
+
+.kc7-email {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+/* Three facts under the hero; one column under 480px */
+.kc7-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.kc7-summary > div {
+  min-inline-size: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--ks-line);
+  border-radius: var(--ks-radius);
+  background: var(--ks-panel);
+}
+
+.kc7-summary dt {
+  font-size: var(--ks-text-sm);
+  font-weight: 600;
+  color: var(--ks-gold-bright);
+}
+
+.kc7-summary dd {
+  margin: 2px 0 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 479.98px) {
+  .kc7-summary {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Danger folds: enemy border, enemy summary text, the danger button inside */
+.kc7-fold-danger {
+  border: 1px solid var(--ks-enemy);
+  border-radius: var(--ks-radius-lg);
+}
+
+.kc7-fold-danger > .kc-fold-head {
+  color: var(--ks-enemy-text);
+}
+
+/* Sign-in methods: provider and email on the left, actions on the right; stacks under 480px */
+.kc7-login {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding-block: 12px;
+  border-block-end: 1px solid var(--ks-line);
+}
+
+.kc7-login:last-child {
+  border-block-end: 0;
+}
+
+.kc7-login-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: 0;
+}
+
+.kc7-login-email {
+  overflow-wrap: anywhere;
+}
+
+.kc7-login-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+.kc7-login-actions > form {
+  margin: 0;
+}
+
+.kc7-login-actions > .kc7-fold-danger {
+  flex: 1 1 100%;
+}
+
+@media (max-width: 479.98px) {
+  .kc7-login {
+    flex-direction: column;
+  }
+
+  .kc7-login-actions {
+    margin-inline-start: 0;
+    inline-size: 100%;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .sc-sort-list .kc-chip {
+  .kc7-acct .kc-btn,
+  .kc7-acct .kc-fold-chevron {
     transition: none;
   }
 }
@@ -6307,3 +6435,4 @@ ol.kc-feed {
 }
 
 /* ==== end kc batch 3 ==== */
+/* ==== end kc batch 7 ==== */
