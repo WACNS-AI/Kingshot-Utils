@@ -953,6 +953,7 @@ public class RedeemPagesTests
         Assert.Equal(2, tasks.Status.Import!.Skipped);
         Assert.False(tasks.Running);
     }
+
     [Fact]
     public async Task Progress_counts_queued_rows_of_paused_ids_in_their_own_column()
     {
@@ -962,6 +963,7 @@ public class RedeemPagesTests
             """
             INSERT INTO gift_code_players (governor_id, nickname, alliance_tag, source, paused, paused_reason, created_utc, updated_utc) VALUES
             ('123456789', 'Alice', 'NAM', 'owner', TRUE, 'owner', UTC_TIMESTAMP(6), UTC_TIMESTAMP(6)),
+            ('345678901', 'Cara', 'NAM', 'owner', TRUE, 'owner', UTC_TIMESTAMP(6), UTC_TIMESTAMP(6)),
             ('234567890', 'Bob', 'NAM', 'owner', FALSE, NULL, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6))
             """
         );
@@ -969,6 +971,7 @@ public class RedeemPagesTests
             """
             INSERT INTO gift_code_redemptions (code_id, governor_id, status, next_attempt_utc, updated_utc) VALUES
             (@code, '123456789', 'queued', UTC_TIMESTAMP(6), UTC_TIMESTAMP(6)),
+            (@code, '345678901', 'queued', UTC_TIMESTAMP(6), UTC_TIMESTAMP(6)),
             (@code, '234567890', 'queued', UTC_TIMESTAMP(6), UTC_TIMESTAMP(6))
             """,
             new { code }
@@ -979,6 +982,6 @@ public class RedeemPagesTests
 
         Assert.Contains("title=\"Waiting for IDs you paused; they run again when you resume the ID.\"", html);
         Assert.Contains("data-progress-queued>1</td>", html);
-        Assert.Contains("data-progress-paused>1</td>", html);
+        Assert.Contains("data-progress-paused>2</td>", html);
     }
 }
