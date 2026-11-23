@@ -2344,6 +2344,7 @@
   <data name="Admin.Cat.Members" xml:space="preserve"><value>الأعضاء والصلاحيات</value></data>
   <data name="Admin.Cat.DataSources" xml:space="preserve"><value>مصادر البيانات</value></data>
   <data name="Admin.Cat.SiteSecurity" xml:space="preserve"><value>الموقع والأمان</value></data>
+  <data name="Admin.Menu.Open" xml:space="preserve"><value>قائمة المالك</value></data>
   <data name="Admin.Tab.Overview" xml:space="preserve"><value>نظرة عامة</value></data>
   <data name="Admin.Tab.EventTypes" xml:space="preserve"><value>أنواع الفعاليات</value></data>
   <data name="Admin.Settings.OverviewTitle" xml:space="preserve"><value>نظرة المالك العامة</value></data>

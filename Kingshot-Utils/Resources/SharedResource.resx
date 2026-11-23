@@ -2344,6 +2344,7 @@
   <data name="Admin.Cat.Members" xml:space="preserve"><value>Members &amp; access</value></data>
   <data name="Admin.Cat.DataSources" xml:space="preserve"><value>Data sources</value></data>
   <data name="Admin.Cat.SiteSecurity" xml:space="preserve"><value>Site &amp; security</value></data>
+  <data name="Admin.Menu.Open" xml:space="preserve"><value>Owner menu</value></data>
   <data name="Admin.Tab.Overview" xml:space="preserve"><value>Overview</value></data>
   <data name="Admin.Tab.EventTypes" xml:space="preserve"><value>Event types</value></data>
   <data name="Admin.Settings.OverviewTitle" xml:space="preserve"><value>Owner overview</value></data>

@@ -36,7 +36,7 @@
             <form method="post" action="/admin/settings" class="admin-form" novalidate>
                 @Html.AntiForgeryToken()
 
-                <details class="admin-fold" open="@(openSettings || form.HomeKingdomId is null)">
+                <details class="kc-panel kc-fold admin-fold" open="@(openSettings || form.HomeKingdomId is null)">
                     <partial name="_AdminFold" model='(L["Admin.Settings.HomeTitle"].Value, form.HomeKingdomId is { } hk ? string.Join(" · ", new[] { "#" + hk.ToString(CultureInfo.InvariantCulture), form.HomeAllianceTag }.Where(x => !string.IsNullOrWhiteSpace(x))) : null)' />
                     <fieldset class="admin-group admin-fold-body">
                         <legend class="visually-hidden">@L["Admin.Settings.HomeTitle"]</legend>
@@ -56,7 +56,7 @@
                     </fieldset>
                 </details>
 
-                <details class="admin-fold" open="@openSettings">
+                <details class="kc-panel kc-fold admin-fold" open="@openSettings">
                     <partial name="_AdminFold" model='(L["Admin.Settings.SiteTitle"].Value, form.SiteName)' />
                     <fieldset class="admin-group admin-fold-body">
                         <legend class="visually-hidden">@L["Admin.Settings.SiteTitle"]</legend>
@@ -77,7 +77,7 @@
                     </fieldset>
                 </details>
 
-                <details class="admin-fold" open="@openSettings">
+                <details class="kc-panel kc-fold admin-fold" open="@openSettings">
                     <partial name="_AdminFold" model='(L["Admin.Settings.LanguagesTitle"].Value, form.EnabledCultures)' />
                     <fieldset class="admin-group admin-fold-body">
                         <legend class="visually-hidden">@L["Admin.Settings.LanguagesTitle"]</legend>
@@ -91,7 +91,7 @@
                     </fieldset>
                 </details>
 
-                <details class="admin-fold" open="@openSettings">
+                <details class="kc-panel kc-fold admin-fold" open="@openSettings">
                     <partial name="_AdminFold" model='(L["Admin.Settings.LimitsTitle"].Value, form.InteractiveDailyReserve is null ? null : L["Admin.Settings.LimitsHint", N(form.InteractiveDailyReserve), N(form.PerIpPermitsPerMinute)].Value)' />
                     <fieldset class="admin-group admin-fold-body">
                         <legend class="visually-hidden">@L["Admin.Settings.LimitsTitle"]</legend>
@@ -106,7 +106,7 @@
                     </fieldset>
                 </details>
 
-                <details class="admin-fold" open="@openSettings">
+                <details class="kc-panel kc-fold admin-fold" open="@openSettings">
                     <partial name="_AdminFold" model='(L["Admin.Settings.PagesTitle"].Value, form.ListPageSize is null ? null : L["Admin.Settings.PagesHint", N(form.ListPageSize), N(form.AdminListPageSize)].Value)' />
                     <fieldset class="admin-group admin-fold-body">
                         <legend class="visually-hidden">@L["Admin.Settings.PagesTitle"]</legend>
@@ -133,7 +133,7 @@
                     </fieldset>
                 </details>
 
-                <details class="admin-fold" open="@openSettings">
+                <details class="kc-panel kc-fold admin-fold" open="@openSettings">
                     <partial name="_AdminFold" model='(L["Admin.Settings.RefreshTitle"].Value, form.AutoRefreshAgeHours is null ? null : L["Admin.Settings.RefreshHint", N(form.AutoRefreshAgeHours), N(form.HomeScoresRefreshMinutes)].Value)' />
                     <fieldset class="admin-group admin-fold-body">
                         <legend class="visually-hidden">@L["Admin.Settings.RefreshTitle"]</legend>
@@ -156,7 +156,7 @@
                     </fieldset>
                 </details>
 
-                <details class="admin-fold" open="@openSettings">
+                <details class="kc-panel kc-fold admin-fold" open="@openSettings">
                     <partial name="_AdminFold" model='(L["Admin.Settings.OverviewTitle"].Value, form.OverviewWindowHours is null ? null : L["Admin.Settings.OverviewHint", N(form.OverviewWindowHours)].Value)' />
                     <fieldset class="admin-group admin-fold-body">
                         <legend class="visually-hidden">@L["Admin.Settings.OverviewTitle"]</legend>
