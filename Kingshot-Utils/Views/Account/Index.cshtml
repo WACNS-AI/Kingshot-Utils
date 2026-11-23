@@ -1,5 +1,6 @@
 @using Kingshot_Utils.Accounts
 @using Kingshot_Utils.Controllers
+@using Kingshot_Utils.Paging
 @model AccountModel
 @{
     ViewData["Title"] = L["Account.Title"].Value;
@@ -145,6 +146,7 @@
                     </li>
                 }
             </ul>
+            <partial name="_Pager" model='PagerVm.For(Model.ClaimsPage, "claims")' />
         </section>
     }
 
