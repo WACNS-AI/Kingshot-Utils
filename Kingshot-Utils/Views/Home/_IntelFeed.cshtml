@@ -24,7 +24,7 @@
             case FeedKind.Watch:
                 return string.Format(CultureInfo.CurrentCulture, L[row.TitleKey].Value, Bdi(row.TitleArgs[0]), Bdi(row.TitleArgs[1]));
             default:
-                var count = int.Parse(row.TitleArgs[0], CultureInfo.InvariantCulture);
+                var count = int.TryParse(row.TitleArgs[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed) ? parsed : 0;
                 return string.Format(
                     CultureInfo.CurrentCulture,
                     L[Plural.Key(row.TitleKey, count)].Value,

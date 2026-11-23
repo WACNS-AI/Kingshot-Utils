@@ -106,6 +106,7 @@ public class HomeDPageTests
         Assert.Matches("class=\"[^\"]*kvk-split[^\"]*\" role=\"img\"", html);
         Assert.Contains("#1241 ·", html);
         Assert.Contains("#1305 ·", html);
+        Assert.Contains("<p class=\"kc-split-totals\" dir=\"ltr\">", html);
         // The daily reset countdown sits inside the reset hook so the shared script rolls it over.
         Assert.Matches("data-calendar-reset[\\s\\S]*?<time [^>]*data-countdown", html);
     }
@@ -199,7 +200,7 @@ public class HomeDPageTests
 
         Assert.Contains("action=\"/home/claim\"", html);
         Assert.Contains("name=\"__RequestVerificationToken\"", html);
-        Assert.Contains("Claim for Hero", html);
+        Assert.Contains("Claim for <bdi>Hero</bdi>", html);
     }
 
     [Fact]

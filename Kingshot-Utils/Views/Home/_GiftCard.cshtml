@@ -1,4 +1,5 @@
 @using System.Globalization
+@using System.Net
 @using Kingshot_Utils.Access
 @using Kingshot_Utils.Features.Home
 @using Kingshot_Utils.GiftCodes
@@ -38,7 +39,7 @@
             {
                 <form method="post" action="/home/claim">
                     @Html.AntiForgeryToken()
-                    <button type="submit" class="kc-btn kc-glint">@L["HomeKc.Gift.ClaimFor", Model.Label]</button>
+                    <button type="submit" class="kc-btn kc-glint">@Html.Raw(string.Format(CultureInfo.CurrentCulture, L["HomeKc.Gift.ClaimFor"].Value, $"<bdi>{WebUtility.HtmlEncode(Model.Label)}</bdi>"))</button>
                 </form>
             }
         }
