@@ -4,16 +4,16 @@
 @model KvkMatchupsViewVm
 @{
     ViewData["Title"] = L["Kvk.MatchupsTitle"].Value;
-    var data = Model.Data;
-    var m = data.Model;
-    var slice = Model.Slice;
+    var seasonPage = Model.Data.Season;
+    var m = seasonPage.Model;
+    var rows = Model.Data.Rows;
     string Pg(int n) => n.ToString(CultureInfo.InvariantCulture);
-    string Href(int n) => "/kvk/matchups?page=" + Pg(n) + (slice?.FilterKid is { } f ? "&kid=" + Pg(f) : "");
+    string Href(int n) => "/kvk/matchups?page=" + Pg(n) + (Model.FilterKid is { } f ? "&kid=" + Pg(f) : "");
 }
 @section Head {
-    @if (data.Status == MightPulseStatus.Pending)
+    @if (seasonPage.Status == MightPulseStatus.Pending)
     {
-        <meta name="retry-after" content="@data.RetryAfterSeconds.ToString(CultureInfo.InvariantCulture)" />
+        <meta name="retry-after" content="@seasonPage.RetryAfterSeconds.ToString(CultureInfo.InvariantCulture)" />
     }
 }
 
@@ -22,10 +22,10 @@
 {
     <p class="lede">@L["Kvk.MatchupsLede", season.ToString(CultureInfo.CurrentCulture)]</p>
 }
-<partial name="_DataStatus" model="data.DataStatus" />
-<partial name="_ApiProblem" model="data.Status" />
+<partial name="_DataStatus" model="seasonPage.DataStatus" />
+<partial name="_ApiProblem" model="seasonPage.Status" />
 
-@if (slice is not null)
+@if (m is not null)
 {
     <form class="board-picker" method="get" action="/kvk/matchups" role="search" novalidate>
         <label class="form-label" for="matchup-kid">@L["Kvk.FilterLabel"]</label>
@@ -40,13 +40,13 @@
         <p class="field-error" id="filter-error" data-validation="KingdomGo">@L["Validation.KingdomGo"]</p>
     }
 
-    @if (slice.Rows.Count == 0)
+    @if (rows.IsEmpty)
     {
         <p class="meta">@L["Kvk.NoMatchups"]</p>
     }
     else
     {
-        <p class="meta" id="matchups-count">@L["Kvk.PairingCount", slice.Count.ToString("N0", NumberHtmlExtensions.DisplayFormat())]</p>
+        <p class="meta" id="matchups-count">@L["Kvk.PairingCount", rows.Total.ToString("N0", NumberHtmlExtensions.DisplayFormat())]</p>
         <div class="table-responsive panel panel--flush">
             <table class="data-table" aria-describedby="matchups-count">
                 <thead>
@@ -56,7 +56,7 @@
                 </tr>
                 </thead>
                 <tbody>
-                @foreach (var r in slice.Rows)
+                @foreach (var r in rows.Items)
                 {
                     <tr>
                         <th scope="row">
@@ -87,18 +87,18 @@
         </div>
 
         <nav class="pager" aria-label="@L["Kingdoms.Pager"]">
-            @if (slice.Page > 1)
+            @if (rows.HasPrev)
             {
-                <a class="pager-link" rel="prev" href="@Href(slice.Page - 1)">@L["Kingdoms.Prev"]</a>
+                <a class="pager-link" rel="prev" href="@Href(rows.Page - 1)">@L["Kingdoms.Prev"]</a>
             }
             else
             {
                 <span class="pager-link pager-link--off" aria-hidden="true">@L["Kingdoms.Prev"]</span>
             }
-            <span class="pager-where num">@L["Kingdoms.PageOf", slice.Page.ToString("N0", NumberHtmlExtensions.DisplayFormat()), slice.Pages.ToString("N0", NumberHtmlExtensions.DisplayFormat())]</span>
-            @if (slice.Page < slice.Pages)
+            <span class="pager-where num">@L["Kingdoms.PageOf", rows.Page.ToString("N0", NumberHtmlExtensions.DisplayFormat()), rows.Pages.ToString("N0", NumberHtmlExtensions.DisplayFormat())]</span>
+            @if (rows.HasNext)
             {
-                <a class="pager-link" rel="next" href="@Href(slice.Page + 1)">@L["Kingdoms.Next"]</a>
+                <a class="pager-link" rel="next" href="@Href(rows.Page + 1)">@L["Kingdoms.Next"]</a>
             }
             else
             {

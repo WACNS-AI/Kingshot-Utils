@@ -5,6 +5,7 @@ using Kingshot_Utils.Features.Input;
 using Kingshot_Utils.Features.Kvk;
 using Kingshot_Utils.Localization;
 using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.Paging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
@@ -59,8 +60,9 @@ public sealed class KvkController(KvkService kvk, Kingshot_Utils.Accounts.HomeKi
                 invalid = true;
         }
 
-        var data = await kvk.GetMatchupsAsync(ct);
-        return View(new KvkMatchupsViewVm(data, data.Model?.Slice(page, filter), kid, invalid));
+        // Stopgap until the matchup page is rewritten: one SQL-bounded page of 50.
+        var data = await kvk.GetMatchupsPageAsync(PageRequest.From(page, 50), filter, ct);
+        return View(new KvkMatchupsViewVm(data, kid, invalid, filter, null));
     }
 
     private static bool ValidKid(int kid) => IdParsing.TryParseKingdomId(kid.ToString(CultureInfo.InvariantCulture), out _);
