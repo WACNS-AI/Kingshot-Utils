@@ -156,6 +156,17 @@
                     </fieldset>
                 </details>
 
+                <details class="admin-fold" open="@openSettings">
+                    <partial name="_AdminFold" model='(L["Admin.Settings.OverviewTitle"].Value, form.OverviewWindowHours is null ? null : L["Admin.Settings.OverviewHint", N(form.OverviewWindowHours)].Value)' />
+                    <fieldset class="admin-group admin-fold-body">
+                        <legend class="visually-hidden">@L["Admin.Settings.OverviewTitle"]</legend>
+                        <label class="form-label" for="OverviewWindowHours">@L["Admin.Settings.OverviewWindow"]</label>
+                        <input class="form-control num" id="OverviewWindowHours" name="OverviewWindowHours" type="number" inputmode="numeric"
+                               min="1" max="720" step="1" required aria-describedby="overviewwindow-help" value="@form.OverviewWindowHours" />
+                        <p class="meta" id="overviewwindow-help">@L["Admin.Settings.OverviewWindowHelp"]</p>
+                    </fieldset>
+                </details>
+
                 <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Settings.Save"]</button>
             </form>
         </div>

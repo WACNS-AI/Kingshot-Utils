@@ -51,6 +51,14 @@ public sealed record SiteSettings
     /// <summary>How many days refresh_log rows are kept. 0 keeps them forever.</summary>
     public int RefreshLogRetentionDays { get; init; } = 30;
 
+    // ---------------------------------------------------------------- owner overview (Admin → Settings) --
+
+    public const int MinOverviewWindowHours = 1;
+    public const int MaxOverviewWindowHours = 720;
+
+    /// <summary>How far back the owner Overview counts recent errors, in hours.</summary>
+    public int OverviewWindowHours { get; init; } = 24;
+
     // ---------------------------------------------------------------- lists and page weight (Admin → Settings) --
 
     public const int MinListPageSize = 5;

@@ -35,6 +35,7 @@ public class AdminPageTests
             ["SummaryCacheSeconds"] = "30",
             ["SummaryTimeoutSeconds"] = "5",
             ["TrafficMaxWindowDays"] = "45",
+            ["OverviewWindowHours"] = "24",
         };
         foreach (var (k, v) in overrides ?? new())
             form[k] = v;
@@ -126,6 +127,52 @@ public class AdminPageTests
         var res = await owner.PostFormAsync("/admin/settings", "/admin/settings", Form(new() { [field] = value }));
 
         Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("721")]
+    [InlineData("")]
+    public async Task Overview_window_out_of_range_is_rejected(string value)
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Alliance.Returns(new AllianceDto());
+        using var f = FactoryWith(fake);
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var res = await owner.PostFormAsync("/admin/settings", "/admin/settings", Form(new() { ["OverviewWindowHours"] = value }));
+
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Contains("data-admin-error=\"OverviewWindowRange\"", await res.Content.ReadAsStringAsync());
+        Assert.Equal(24, (await Settings(f)).OverviewWindowHours);
+    }
+
+    [Fact]
+    public async Task Overview_window_valid_value_persists()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Alliance.Returns(new AllianceDto());
+        using var f = FactoryWith(fake);
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var res = await owner.PostFormAsync("/admin/settings", "/admin/settings", Form(new() { ["OverviewWindowHours"] = "48" }));
+
+        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
+        Assert.Equal(48, (await Settings(f)).OverviewWindowHours);
+    }
+
+    [Fact]
+    public async Task Settings_page_shows_overview_window_field()
+    {
+        using var f = FactoryWith(new FakeMightPulseClient());
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var res = await owner.GetAsync("/admin/settings");
+        var html = await res.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Contains("name=\"OverviewWindowHours\"", html);
+        Assert.Contains("value=\"24\"", html);
     }
 
     [Fact]

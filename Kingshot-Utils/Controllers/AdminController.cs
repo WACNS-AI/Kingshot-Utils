@@ -144,6 +144,8 @@ public sealed class AdminController(
             errors.Add("DataRefreshRange");
         if (form.RefreshLogRetentionDays is not (>= 0 and <= 3650))
             errors.Add("RetentionRange");
+        if (form.OverviewWindowHours is not (>= SiteSettings.MinOverviewWindowHours and <= SiteSettings.MaxOverviewWindowHours))
+            errors.Add("OverviewWindowRange");
 
         // A field that was not posted keeps its stored value; a posted value must be inside its range.
         if (form.ListPageSize is { } listPageSize && !InRange(listPageSize, SiteSettings.MinListPageSize, SiteSettings.MaxListPageSize))
@@ -248,6 +250,7 @@ public sealed class AdminController(
                 HomeScoresRefreshMinutes = form.HomeScoresRefreshMinutes!.Value,
                 HomeDataRefreshMinutes = form.HomeDataRefreshMinutes!.Value,
                 RefreshLogRetentionDays = form.RefreshLogRetentionDays!.Value,
+                OverviewWindowHours = form.OverviewWindowHours!.Value,
                 ListPageSize = form.ListPageSize ?? current.ListPageSize,
                 AdminListPageSize = form.AdminListPageSize ?? current.AdminListPageSize,
                 SummaryCacheSeconds = form.SummaryCacheSeconds ?? current.SummaryCacheSeconds,

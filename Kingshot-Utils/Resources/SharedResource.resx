@@ -2346,5 +2346,10 @@
   <data name="Admin.Cat.SiteSecurity" xml:space="preserve"><value>Site &amp; security</value></data>
   <data name="Admin.Tab.Overview" xml:space="preserve"><value>Overview</value></data>
   <data name="Admin.Tab.EventTypes" xml:space="preserve"><value>Event types</value></data>
+  <data name="Admin.Settings.OverviewTitle" xml:space="preserve"><value>Owner overview</value></data>
+  <data name="Admin.Settings.OverviewHint" xml:space="preserve"><value>Counts errors from the last {0} hours</value></data>
+  <data name="Admin.Settings.OverviewWindow" xml:space="preserve"><value>Error window (hours)</value></data>
+  <data name="Admin.Settings.OverviewWindowHelp" xml:space="preserve"><value>How far back the Overview counts recent errors. 1 to 720.</value></data>
+  <data name="Admin.Error.OverviewWindowRange" xml:space="preserve"><value>The error window must be between 1 and 720 hours.</value></data>
 <!-- end kc batch 8 -->
 </root>

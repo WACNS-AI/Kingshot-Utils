@@ -22,6 +22,7 @@ public sealed class SettingsForm
     public int? HomeScoresRefreshMinutes { get; set; }
     public int? HomeDataRefreshMinutes { get; set; }
     public int? RefreshLogRetentionDays { get; set; }
+    public int? OverviewWindowHours { get; set; }
     public int? ListPageSize { get; set; }
     public int? AdminListPageSize { get; set; }
     public int? SummaryCacheSeconds { get; set; }
@@ -44,6 +45,7 @@ public sealed class SettingsForm
             HomeScoresRefreshMinutes = s.HomeScoresRefreshMinutes,
             HomeDataRefreshMinutes = s.HomeDataRefreshMinutes,
             RefreshLogRetentionDays = s.RefreshLogRetentionDays,
+            OverviewWindowHours = s.OverviewWindowHours,
             ListPageSize = s.ListPageSize,
             AdminListPageSize = s.AdminListPageSize,
             SummaryCacheSeconds = s.SummaryCacheSeconds,

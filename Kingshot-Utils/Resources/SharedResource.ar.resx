@@ -2346,5 +2346,10 @@
   <data name="Admin.Cat.SiteSecurity" xml:space="preserve"><value>الموقع والأمان</value></data>
   <data name="Admin.Tab.Overview" xml:space="preserve"><value>نظرة عامة</value></data>
   <data name="Admin.Tab.EventTypes" xml:space="preserve"><value>أنواع الفعاليات</value></data>
+  <data name="Admin.Settings.OverviewTitle" xml:space="preserve"><value>نظرة المالك العامة</value></data>
+  <data name="Admin.Settings.OverviewHint" xml:space="preserve"><value>يعدّ الأخطاء خلال آخر {0} ساعة</value></data>
+  <data name="Admin.Settings.OverviewWindow" xml:space="preserve"><value>نافذة الأخطاء (بالساعات)</value></data>
+  <data name="Admin.Settings.OverviewWindowHelp" xml:space="preserve"><value>إلى أي مدة سابقة تحسب النظرة العامة الأخطاء الحديثة. من 1 إلى 720.</value></data>
+  <data name="Admin.Error.OverviewWindowRange" xml:space="preserve"><value>يجب أن تكون نافذة الأخطاء بين 1 و720 ساعة.</value></data>
 <!-- end kc batch 8 -->
 </root>

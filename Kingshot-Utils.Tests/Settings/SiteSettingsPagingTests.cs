@@ -38,6 +38,7 @@ public class SiteSettingsPagingTests
             ["SummaryCacheSeconds"] = "60",
             ["SummaryTimeoutSeconds"] = "8",
             ["TrafficMaxWindowDays"] = "90",
+            ["OverviewWindowHours"] = "24",
         };
         foreach (var (k, v) in overrides ?? new())
             form[k] = v;
