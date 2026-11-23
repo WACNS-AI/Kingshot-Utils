@@ -30,6 +30,7 @@ public sealed record CodeProgress(
     long CodeId,
     string Code,
     long Queued,
+    long Paused,
     long Success,
     long Already,
     long InvalidId,
@@ -491,7 +492,8 @@ public sealed class GiftRedeemService(
         db.QueryAsync<CodeProgress>(
             """
             SELECT c.id AS CodeId, c.code AS Code,
-                CAST(COALESCE(SUM(r.status = 'queued'), 0) AS SIGNED) AS Queued,
+                CAST(COALESCE(SUM(r.status = 'queued' AND p.paused = FALSE), 0) AS SIGNED) AS Queued,
+                CAST(COALESCE(SUM(r.status = 'queued' AND p.paused = TRUE), 0) AS SIGNED) AS Paused,
                 CAST(COALESCE(SUM(r.status = 'success'), 0) AS SIGNED) AS Success,
                 CAST(COALESCE(SUM(r.status = 'already'), 0) AS SIGNED) AS Already,
                 CAST(COALESCE(SUM(r.status = 'invalid_id'), 0) AS SIGNED) AS InvalidId,
@@ -499,6 +501,7 @@ public sealed class GiftRedeemService(
                 CAST(COALESCE(SUM(r.status = 'failed'), 0) AS SIGNED) AS Failed,
                 CAST(COALESCE(SUM(r.status = 'manual'), 0) AS SIGNED) AS Manual
             FROM gift_codes c LEFT JOIN gift_code_redemptions r ON r.code_id = c.id
+            LEFT JOIN gift_code_players p ON p.governor_id = r.governor_id
             WHERE c.status = 'active' AND (c.expires_utc IS NULL OR c.expires_utc > @now)
             GROUP BY c.id, c.code, c.published_utc
             ORDER BY c.published_utc DESC, c.id DESC
@@ -512,7 +515,8 @@ public sealed class GiftRedeemService(
         db.QuerySingleOrDefaultAsync<CodeProgress>(
             """
             SELECT c.id AS CodeId, c.code AS Code,
-                CAST(COALESCE(SUM(r.status = 'queued'), 0) AS SIGNED) AS Queued,
+                CAST(COALESCE(SUM(r.status = 'queued' AND p.paused = FALSE), 0) AS SIGNED) AS Queued,
+                CAST(COALESCE(SUM(r.status = 'queued' AND p.paused = TRUE), 0) AS SIGNED) AS Paused,
                 CAST(COALESCE(SUM(r.status = 'success'), 0) AS SIGNED) AS Success,
                 CAST(COALESCE(SUM(r.status = 'already'), 0) AS SIGNED) AS Already,
                 CAST(COALESCE(SUM(r.status = 'invalid_id'), 0) AS SIGNED) AS InvalidId,
@@ -520,6 +524,7 @@ public sealed class GiftRedeemService(
                 CAST(COALESCE(SUM(r.status = 'failed'), 0) AS SIGNED) AS Failed,
                 CAST(COALESCE(SUM(r.status = 'manual'), 0) AS SIGNED) AS Manual
             FROM gift_codes c LEFT JOIN gift_code_redemptions r ON r.code_id = c.id
+            LEFT JOIN gift_code_players p ON p.governor_id = r.governor_id
             WHERE c.id = @codeId AND c.status = 'active' AND (c.expires_utc IS NULL OR c.expires_utc > @now)
             GROUP BY c.id, c.code
             """,

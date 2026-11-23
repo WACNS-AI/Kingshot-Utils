@@ -107,6 +107,7 @@
                 <tr>
                     <th scope="col">@L["Admin.GiftCodes.Code"]</th>
                     <th scope="col">@L["GiftCodes.Me.Status.queued"]</th>
+                    <th scope="col" title="@L["Admin.GiftRedeem.ProgressPausedHint"]">@L["Admin.GiftRedeem.ProgressPaused"]</th>
                     <th scope="col">@L["GiftCodes.Me.Status.success"]</th>
                     <th scope="col">@L["GiftCodes.Me.Status.already"]</th>
                     <th scope="col">@L["GiftCodes.Me.Status.invalid_id"]</th>
@@ -121,6 +122,7 @@
                     <tr data-progress="@p.Code">
                         <td dir="ltr"><code>@p.Code</code></td>
                         <td class="num" data-progress-queued>@Num(p.Queued)</td>
+                        <td class="num" data-progress-paused>@Num(p.Paused)</td>
                         <td class="num" data-progress-success><a href="/admin/gift-redeem/code/@p.CodeId/claims?status=success">@Num(p.Success)</a></td>
                         <td class="num" data-progress-already><a href="/admin/gift-redeem/code/@p.CodeId/claims?status=already">@Num(p.Already)</a></td>
                         <td class="num">@Num(p.InvalidId)</td>
