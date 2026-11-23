@@ -43,7 +43,7 @@ public static class AttentionRules
     public static AttentionItem Codes(long pending) =>
         pending == 0
             ? new AttentionItem("codes", AttentionLevel.Ok, "Admin.Overview.Codes.None", [], "/admin/gift-codes")
-            : new AttentionItem("codes", AttentionLevel.Warn, "Admin.Overview.Codes.Waiting", [], "/admin/gift-codes", pending);
+            : new AttentionItem("codes", AttentionLevel.Warn, "Admin.Overview.Codes.Waiting", [Num(pending)], "/admin/gift-codes", pending);
 
     public static AttentionItem Keys(IReadOnlyList<ApiKeyHealth> keys, DateTimeOffset now)
     {

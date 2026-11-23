@@ -199,6 +199,7 @@ public class AttentionRulesTests
 
         Assert.Equal(AttentionLevel.Warn, item.Level);
         Assert.Equal("Admin.Overview.Codes.Waiting", item.SummaryKey);
+        Assert.Equal(["2"], item.SummaryArgs);
         Assert.Equal(2, item.Count);
     }
 

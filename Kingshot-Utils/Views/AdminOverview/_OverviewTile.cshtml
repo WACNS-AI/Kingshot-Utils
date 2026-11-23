@@ -1,0 +1,27 @@
+@using Kingshot_Utils.Features.Admin
+@model AttentionItem
+@{
+    var level = Model.Level.ToString();
+    var titleKey = $"Admin.Overview.{char.ToUpperInvariant(Model.Id[0])}{Model.Id[1..]}.Title";
+    var args = Model.SummaryArgs.Cast<object>().ToArray();
+    if (Model.SummaryKey == "Admin.Overview.Redeem.Paused" && args.Length == 1)
+    {
+        // The pause reason is a code; translate it when a Pause.<reason> string exists, else show it as it is.
+        var reason = args[0].ToString() ?? "";
+        var pause = L[$"Admin.Overview.Pause.{reason}"];
+        args[0] = pause.ResourceNotFound ? reason : pause.Value;
+    }
+    var summary = string.Format(L[Model.SummaryKey].Value, args);
+}
+<li>
+    <a class="admin-item admin-item--@level" href="@Model.Href" data-overview-item="@Model.Id" data-level="@level">
+        <span class="admin-item-title">@L[titleKey]</span>
+        @if (Model.Count is { } count)
+        {
+            <span class="admin-item-count num" dir="ltr">@count</span>
+        }
+        <span class="admin-item-summary">@summary</span>
+        <span class="admin-item-chip chip">@L[$"Admin.Overview.Level.{level}"]</span>
+        <span class="admin-item-go">@L["Admin.Overview.Open"]</span>
+    </a>
+</li>
