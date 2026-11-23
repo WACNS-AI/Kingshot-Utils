@@ -135,7 +135,7 @@ public static class UpcomingEvents
             ))
             .ToList();
 
-    internal static DateTimeOffset? Parse(string? iso) =>
+    public static DateTimeOffset? Parse(string? iso) =>
         DateTimeOffset.TryParse(
             iso,
             CultureInfo.InvariantCulture,
