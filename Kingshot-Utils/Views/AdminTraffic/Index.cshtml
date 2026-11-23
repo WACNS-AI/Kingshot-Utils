@@ -1,5 +1,6 @@
 @using System.Globalization
 @using Kingshot_Utils.Controllers
+@using Kingshot_Utils.Paging
 @using Kingshot_Utils.Traffic
 @model AdminTrafficPageModel
 @{
@@ -22,18 +23,21 @@
     string StatusClass(int st) => st >= 500 ? "admin-state--bad" : st >= 400 ? "admin-state--warn" : st >= 300 ? "" : "admin-state--ok";
     var maxBucket = Math.Max(1, sum.Series.Count == 0 ? 1 : sum.Series.Max(b => b.Count));
 
-    // Each ranked list: title, rows, how a row's name shows, and the filter a click applies (null: not filterable).
-    var tops = new (string Title, IReadOnlyList<TrafficTop> Rows, Func<string, string> Label, string? FilterKey)[]
+    // Each ranked list: its kind, title, how a row's name shows, and the filter a click applies (null: not filterable).
+    // A list that was not requested is absent from sum.Tops; its fold stays closed and links to open it.
+    var tops = new (TrafficTopKind Kind, string Title, Func<string, string> Label, string? FilterKey)[]
     {
-        ("Admin.Traffic.TopPages", sum.Tops[TrafficTopKind.Paths], n => n, "path"),
-        ("Admin.Traffic.Countries", sum.Tops[TrafficTopKind.Countries], CountryName, "country"),
-        ("Admin.Traffic.Devices", sum.Tops[TrafficTopKind.Devices], n => L[$"Admin.Traffic.Device.{n}"].ResourceNotFound ? n : L[$"Admin.Traffic.Device.{n}"].Value, null),
-        ("Admin.Traffic.Browsers", sum.Tops[TrafficTopKind.Browsers], n => n == "-" ? L["Admin.Traffic.Unknown"].Value : n, null),
-        ("Admin.Traffic.Systems", sum.Tops[TrafficTopKind.Systems], n => n == "-" ? L["Admin.Traffic.Unknown"].Value : n, null),
-        ("Admin.Traffic.Statuses", sum.Tops[TrafficTopKind.Statuses], n => n, "status"),
-        ("Admin.Traffic.TopIps", sum.Tops[TrafficTopKind.Ips], n => n, "ip"),
-        ("Admin.Traffic.Referers", sum.Tops[TrafficTopKind.Referers], n => n, null),
+        (TrafficTopKind.Paths, "Admin.Traffic.TopPages", n => n, "path"),
+        (TrafficTopKind.Countries, "Admin.Traffic.Countries", CountryName, "country"),
+        (TrafficTopKind.Devices, "Admin.Traffic.Devices", n => L[$"Admin.Traffic.Device.{n}"].ResourceNotFound ? n : L[$"Admin.Traffic.Device.{n}"].Value, null),
+        (TrafficTopKind.Browsers, "Admin.Traffic.Browsers", n => n == "-" ? L["Admin.Traffic.Unknown"].Value : n, null),
+        (TrafficTopKind.Systems, "Admin.Traffic.Systems", n => n == "-" ? L["Admin.Traffic.Unknown"].Value : n, null),
+        (TrafficTopKind.Statuses, "Admin.Traffic.Statuses", n => n, "status"),
+        (TrafficTopKind.Ips, "Admin.Traffic.TopIps", n => n, "ip"),
+        (TrafficTopKind.Referers, "Admin.Traffic.Referers", n => n, null),
     };
+    var openLists = AdminTrafficController.OpenKinds(f.Open);
+    var pagerVm = PagerVm.For(new Paged<TrafficRow>(Model.Rows.Rows, Model.Rows.Page, Model.Rows.Size, Model.Rows.Total));
 }
 
 <div class="admin">
@@ -53,6 +57,20 @@
         <div class="notice notice--error admin-flash" role="alert" data-admin-error="range">
             <span class="notice-swatch" aria-hidden="true"></span>
             <p class="notice-text">@L["Admin.Audit.RetentionRange"]</p>
+        </div>
+    }
+    @if (Model.Clamped)
+    {
+        <div class="notice notice--info admin-flash" role="status" data-traffic-clamped>
+            <span class="notice-swatch" aria-hidden="true"></span>
+            <p class="notice-text">@string.Format(CultureInfo.InvariantCulture, L["Admin.Traffic.Clamped"].Value, s.TrafficMaxWindowDays)</p>
+        </div>
+    }
+    @if (Model.TooSlow)
+    {
+        <div class="notice notice--error admin-flash" role="alert" data-traffic-too-slow>
+            <span class="notice-swatch" aria-hidden="true"></span>
+            <p class="notice-text">@L["Admin.Traffic.TooSlow"]</p>
         </div>
     }
     @if (!s.RequestLogEnabled)
@@ -189,39 +207,65 @@
     <div class="rank-grid">
         @foreach (var top in tops)
         {
-            var max = Math.Max(1, top.Rows.Count == 0 ? 1 : top.Rows.Max(r => r.Count));
-            <section class="panel rank-list" aria-label="@L[top.Title]">
-                <h3 class="rank-title">@L[top.Title]</h3>
-                @if (top.Rows.Count == 0)
-                {
-                    <p class="meta">@L["Admin.Traffic.None"]</p>
-                }
-                else
-                {
-                    <ol class="rank-rows">
-                        @foreach (var r in top.Rows)
-                        {
-                            var label = top.Label(r.Name);
-                            <li class="rank-row">
-                                <span class="rank-name" dir="auto" title="@r.Name">
-                                    @if (top.FilterKey is { } key)
-                                    {
-                                        <a href="@AdminTrafficController.Url(f, (key, r.Name), ("page", null))">@label</a>
-                                    }
-                                    else
-                                    {
-                                        @label
-                                    }
-                                </span>
-                                <span class="rank-figure">@N(r.Count)</span>
-                                <span class="rank-track" aria-hidden="true"><span class="rank-bar" style="inline-size: @((r.Count * 100.0 / max).ToString("0.##", inv))%"></span></span>
-                            </li>
-                        }
-                    </ol>
-                }
-            </section>
+            // Closed by default: its rows are not queried until the list is opened (?open=<kind>).
+            var isOpen = sum.Tops.ContainsKey(top.Kind);
+            IReadOnlyList<TrafficTop> rowsOfTop = sum.Tops.TryGetValue(top.Kind, out var loaded) ? loaded : Array.Empty<TrafficTop>();
+            var max = Math.Max(1, rowsOfTop.Count == 0 ? 1 : rowsOfTop.Max(r => r.Count));
+            var lazyHref = AdminTrafficController.Url(
+                f,
+                ("open", AdminTrafficController.OpenParam(new HashSet<TrafficTopKind>(openLists) { top.Kind })),
+                ("page", null)
+            );
+            <details class="kc-panel kc-fold" open="@isOpen" data-traffic-list="@top.Kind.ToString().ToLowerInvariant()">
+                <summary class="kc-fold-head">
+                    <span class="kc-fold-title">@L[top.Title]</span>
+                    @if (isOpen)
+                    {
+                        <span class="kc-chip kc-fold-count">@N(rowsOfTop.Count)</span>
+                    }
+                    <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
+                </summary>
+                <div class="kc-fold-body">
+                    @if (!isOpen)
+                    {
+                        <p class="meta">@L["Admin.Traffic.LoadListHint"]</p>
+                        <a class="kc-btn kc-btn--ghost" href="@lazyHref">@L["Admin.Traffic.LoadList"]</a>
+                    }
+                    else if (rowsOfTop.Count == 0)
+                    {
+                        <p class="meta">@L["Admin.Traffic.None"]</p>
+                    }
+                    else
+                    {
+                        <ol class="rank-rows">
+                            @foreach (var r in rowsOfTop)
+                            {
+                                var label = top.Label(r.Name);
+                                <li class="rank-row">
+                                    <span class="rank-name" dir="auto" title="@r.Name">
+                                        @if (top.FilterKey is { } key)
+                                        {
+                                            <a href="@AdminTrafficController.Url(f, (key, r.Name), ("page", null))">@label</a>
+                                        }
+                                        else
+                                        {
+                                            @label
+                                        }
+                                    </span>
+                                    <span class="rank-figure">@N(r.Count)</span>
+                                    <span class="rank-track" aria-hidden="true"><span class="rank-bar" style="inline-size: @((r.Count * 100.0 / max).ToString("0.##", inv))%"></span></span>
+                                </li>
+                            }
+                        </ol>
+                    }
+                </div>
+            </details>
         }
     </div>
+    @if (!Model.TooSlow)
+    {
+        <p class="meta" data-traffic-asof>@string.Format(CultureInfo.CurrentCulture, L["Admin.Traffic.AsOf"].Value, sum.AsOfUtc.ToString("yyyy-MM-dd HH:mm:ss", inv))</p>
+    }
 
     </section>
 
@@ -237,6 +281,7 @@
     }
     else
     {
+        <partial name="_Pager" model="@pagerVm" />
         <div class="table-responsive panel panel--flush">
             <table class="data-table log-table">
                 <thead>
@@ -252,7 +297,7 @@
                 <tbody>
                 @foreach (var r in Model.Rows.Rows)
                 {
-                    <tr data-request-path="@r.Path">
+                    <tr data-traffic-row data-request-path="@r.Path">
                         <td class="cell-mute"><time datetime="@Iso(r.Utc)" data-local="both">@Plain(r.Utc)</time><span class="cell-sub">@r.DurationMs.ToString(inv) ms</span>@if (r.TraceId is { } trace)
                             {<a class="cell-sub" href="/admin/trace/@trace" dir="ltr"><code>@trace[..8]</code></a>}</td>
                         <td dir="ltr"><span class="cell-mute">@r.Method</span> @r.Path<span class="cell-mute">@r.Query</span>
@@ -309,20 +354,7 @@
             </table>
         </div>
 
-        @if (Model.Rows.Pages > 1)
-        {
-            <nav class="admin-user-pager" aria-label="@L["Admin.Users.Pages"]">
-                @if (Model.Rows.Page > 1)
-                {
-                    <a class="btn btn-outline-primary" href="@AdminTrafficController.Url(f, ("page", (Model.Rows.Page - 1).ToString(inv)))" rel="prev">@L["Admin.Users.Prev"]</a>
-                }
-                <span class="meta">@string.Format(L["Admin.Users.PageOf"].Value, Model.Rows.Page, Model.Rows.Pages)</span>
-                @if (Model.Rows.Page < Model.Rows.Pages)
-                {
-                    <a class="btn btn-outline-primary" href="@AdminTrafficController.Url(f, ("page", (Model.Rows.Page + 1).ToString(inv)))" rel="next">@L["Admin.Users.Next"]</a>
-                }
-            </nav>
-        }
+        <partial name="_Pager" model="@pagerVm" />
     }
 
     </section>

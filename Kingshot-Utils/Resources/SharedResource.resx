@@ -2336,5 +2336,10 @@
   <data name="Pager.First" xml:space="preserve"><value>First page</value></data>
   <data name="Pager.Last" xml:space="preserve"><value>Last page</value></data>
   <data name="Pager.GoTo" xml:space="preserve"><value>Page {0}</value></data>
+  <data name="Admin.Traffic.Clamped" xml:space="preserve"><value>The range was cut to the last {0} days. Change the limit in Admin → Settings → Lists and page weight.</value></data>
+  <data name="Admin.Traffic.TooSlow" xml:space="preserve"><value>That summary took too long and was stopped to protect the server. Pick a shorter range or add a filter.</value></data>
+  <data name="Admin.Traffic.AsOf" xml:space="preserve"><value>Summary as of {0} UTC</value></data>
+  <data name="Admin.Traffic.LoadList" xml:space="preserve"><value>Show this list</value></data>
+  <data name="Admin.Traffic.LoadListHint" xml:space="preserve"><value>Closed lists are not counted until you open them.</value></data>
 <!-- end kc batch 1b -->
 </root>

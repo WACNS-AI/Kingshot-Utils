@@ -1,0 +1,226 @@
+using System.Net;
+using System.Text.RegularExpressions;
+using Kingshot_Utils.Controllers;
+using Kingshot_Utils.Data;
+using Kingshot_Utils.Settings;
+using Kingshot_Utils.Tests.Infrastructure;
+using Kingshot_Utils.Traffic;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Kingshot_Utils.Tests.Admin;
+
+/// <summary>The Admin → Traffic page: windowed, lazy folds, paged rows, too-slow notice.</summary>
+public class TrafficPageTests
+{
+    private static readonly Regex RowMarker = new(@"\sdata-traffic-row(\s|>)");
+
+    /// <summary>
+    /// Writes <paramref name="count"/> rows of <c>/page/N</c>. The writer is flushed first so requests already made
+    /// (the owner's sign-in, say) are not counted with them.
+    /// </summary>
+    private static async Task Seed(SiteFactory f, int count, DateTime now)
+    {
+        var writer = f.Services.GetRequiredService<RequestLogWriter>();
+        await writer.FlushAsync();
+        for (var i = 0; i < count; i++)
+            writer.TryWrite(
+                new RequestLogEntry(
+                    now.AddSeconds(-i - 1),
+                    "GET",
+                    $"/page/{i % 7}",
+                    null,
+                    200,
+                    5,
+                    $"203.0.113.{i % 250}",
+                    null,
+                    null,
+                    null,
+                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0 Safari/537.36",
+                    "desktop",
+                    "Windows",
+                    "Chrome",
+                    false,
+                    false,
+                    null,
+                    false,
+                    null
+                )
+            );
+        await writer.FlushAsync();
+    }
+
+    private static async Task SaveSettings(SiteFactory f, Func<SiteSettings, SiteSettings> change)
+    {
+        var settings = f.Services.GetRequiredService<ISiteSettingsService>();
+        await settings.SaveAsync(change(await settings.GetAsync()));
+    }
+
+    [Fact]
+    public async Task Default_view_runs_two_summary_queries_and_shows_one_page()
+    {
+        using var f = new SiteFactory().ConfigureTestServices(s =>
+            s.AddSingleton<IMySqlDb>(sp => new CountingDb(new MySqlDb(sp.GetRequiredService<DbOptions>())))
+        );
+        await SaveSettings(f, s => s with { AdminListPageSize = 25 });
+        var admin = await AdminSession.SignedInAsync(f);
+        await Seed(f, 120, DateTime.UtcNow);
+        var counting = (CountingDb)f.Services.GetRequiredService<IMySqlDb>();
+
+        // Anonymous sign-in requests are logged asynchronously, after their responses, so a few can land after the seed
+        // flush and inflate an unfiltered total. The path filter keeps only the seeded /page/N rows; it is still the
+        // default view otherwise (same queries, same paging, same folds).
+        var before = counting.TrafficQueries;
+        var res = await admin.GetAsync("/admin/traffic?path=%2Fpage%2F");
+        var html = await res.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Equal(25, RowMarker.Matches(html).Count);
+        Assert.Contains("data-traffic-total=\"120\"", html);
+        Assert.Contains("kc-pager", html);
+        Assert.Contains("Rows 1–25 of 120", html);
+        Assert.Equal(8, Regex.Matches(html, "class=\"kc-panel kc-fold\"").Count);
+        Assert.DoesNotContain("kc-fold\" open", html);
+        Assert.DoesNotContain("class=\"rank-row\"", html);
+        Assert.Contains("Show this list", html);
+        Assert.Contains("Summary as of ", html);
+        // totals + series (2), count + ids + rows (3): no top list is queried while every fold is closed.
+        Assert.Equal(5, counting.TrafficQueries - before);
+    }
+
+    [Fact]
+    public async Task Open_param_loads_only_that_list()
+    {
+        using var f = new SiteFactory();
+        await Seed(f, 120, DateTime.UtcNow);
+        var admin = await AdminSession.SignedInAsync(f);
+
+        var html = await (await admin.GetAsync("/admin/traffic?open=paths")).Content.ReadAsStringAsync();
+
+        var folds = html.Split("<details class=\"kc-panel kc-fold\"");
+        Assert.Equal(9, folds.Length); // the text before the first fold, then the eight folds
+        // Split consumes the opening tag, so each block starts with the attributes after the class.
+        var paths = folds[1];
+        var countries = folds[2];
+        Assert.StartsWith(" open=", paths);
+        Assert.Contains("class=\"rank-row\"", paths);
+        Assert.False(countries.StartsWith(" open", StringComparison.Ordinal));
+        Assert.DoesNotContain("class=\"rank-row\"", countries);
+        Assert.Contains("open=paths%2Ccountries", countries);
+    }
+
+    [Fact]
+    public async Task Page_two_keeps_filters()
+    {
+        using var f = new SiteFactory();
+        await SaveSettings(f, s => s with { AdminListPageSize = 25 });
+        var admin = await AdminSession.SignedInAsync(f);
+        await Seed(f, 120, DateTime.UtcNow);
+
+        // The path filter keeps this test's own requests (each GET is logged too) out of the counts.
+        var page2 = await (await admin.GetAsync("/admin/traffic?path=%2Fpage%2F&status=200&page=2")).Content.ReadAsStringAsync();
+        var prev = Regex.Match(page2, "<a [^>]*rel=\"prev\"[^>]*>").Value;
+        Assert.Contains("status=200", prev);
+        Assert.DoesNotContain("page=", prev);
+
+        var last = await (await admin.GetAsync("/admin/traffic?path=%2Fpage%2F&page=99")).Content.ReadAsStringAsync();
+        Assert.Equal(20, RowMarker.Matches(last).Count);
+        Assert.Contains("Rows 101–120 of 120", last);
+    }
+
+    [Fact]
+    public async Task Wide_custom_range_is_clamped()
+    {
+        using var f = new SiteFactory();
+        await SaveSettings(f, s => s with { TrafficMaxWindowDays = 30 });
+        var admin = await AdminSession.SignedInAsync(f);
+
+        var html = await (await admin.GetAsync("/admin/traffic?range=custom&from=2020-01-01&to=2026-11-23")).Content.ReadAsStringAsync();
+
+        Assert.Contains("The range was cut to the last 30 days.", html);
+        Assert.DoesNotContain("value=\"2020-01-01\"", html);
+    }
+
+    [Fact]
+    public void Ninety_days_with_a_thirty_day_limit_is_clamped()
+    {
+        var now = new DateTime(2026, 11, 23, 12, 0, 0, DateTimeKind.Utc);
+
+        var q = AdminTrafficController.ToQuery(new TrafficFilterForm { Range = "90d" }, now, 30, 25, out var clamped);
+
+        Assert.True(clamped);
+        Assert.Equal(TimeSpan.FromDays(30), q.ToUtc - q.FromUtc);
+        Assert.Equal(25, q.Size);
+    }
+
+    [Fact]
+    public void A_day_within_a_thirty_day_limit_is_not_clamped()
+    {
+        var now = new DateTime(2026, 11, 23, 12, 0, 0, DateTimeKind.Utc);
+
+        AdminTrafficController.ToQuery(new TrafficFilterForm { Range = "24h" }, now, 30, 25, out var clamped);
+
+        Assert.False(clamped);
+    }
+
+    [Fact]
+    public void Wide_custom_dates_are_clamped_and_the_form_shows_the_clamped_start()
+    {
+        var now = new DateTime(2026, 11, 23, 12, 0, 0, DateTimeKind.Utc);
+        var form = new TrafficFilterForm
+        {
+            Range = "custom",
+            From = "2020-01-01",
+            To = "2026-11-23",
+        };
+
+        var q = AdminTrafficController.ToQuery(form, now, 30, 25, out var clamped);
+
+        Assert.True(clamped);
+        Assert.Equal(TimeSpan.FromDays(30), q.ToUtc - q.FromUtc);
+        Assert.Equal("2026-10-25", form.From);
+    }
+
+    [Fact]
+    public async Task Too_slow_shows_a_notice_not_a_500()
+    {
+        using var f = new SiteFactory();
+        await SaveSettings(f, s => s with { SummaryTimeoutSeconds = 1, SummaryCacheSeconds = 0 });
+        // TrafficStats is sealed, so the slow read is injected through its test seam on the shared singleton.
+        f.Services.GetRequiredService<TrafficStats>().SqlTransform = s =>
+            s.Contains("AS Requests", StringComparison.Ordinal)
+                ? "SELECT SLEEP(3) AS Requests, 0 AS UniqueIps, 0 AS Users, 0 AS ClientErrors, 0 AS ServerErrors, 0 AS AvgMs"
+                : s;
+        var admin = await AdminSession.SignedInAsync(f);
+
+        var res = await admin.GetAsync("/admin/traffic");
+        var html = await res.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Contains("That summary took too long and was stopped to protect the server.", html);
+        Assert.Contains("id=\"f-range\"", html);
+        Assert.Contains("data-traffic-settings", html);
+    }
+
+    [Fact]
+    public void OpenKinds_parses()
+    {
+        var set = AdminTrafficController.OpenKinds("paths, IPS,nope");
+
+        Assert.True(set.SetEquals(new[] { TrafficTopKind.Paths, TrafficTopKind.Ips }), "expected exactly Paths and Ips");
+    }
+
+    [Fact]
+    public async Task Arabic_page_shows_the_pager_in_arabic_and_rtl()
+    {
+        using var f = new SiteFactory();
+        await SaveSettings(f, s => s with { AdminListPageSize = 25 });
+        var admin = await AdminSession.SignedInAsync(f);
+        await Seed(f, 120, DateTime.UtcNow);
+        admin.SetCookie(".AspNetCore.Culture", "c%3Dar%7Cuic%3Dar");
+
+        var html = await (await admin.GetAsync("/admin/traffic?path=%2Fpage%2F")).Content.ReadAsStringAsync();
+
+        Assert.Contains("الصفوف 1–25 من 120", html);
+        Assert.Contains("dir=\"rtl\"", html);
+    }
+}

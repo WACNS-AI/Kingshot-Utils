@@ -2336,5 +2336,10 @@
   <data name="Pager.First" xml:space="preserve"><value>الصفحة الأولى</value></data>
   <data name="Pager.Last" xml:space="preserve"><value>الصفحة الأخيرة</value></data>
   <data name="Pager.GoTo" xml:space="preserve"><value>الصفحة {0}</value></data>
+  <data name="Admin.Traffic.Clamped" xml:space="preserve"><value>تم اقتصار المدى على آخر {0} يومًا. غيّر الحد من الإدارة ← الإعدادات ← القوائم وثقل الصفحات.</value></data>
+  <data name="Admin.Traffic.TooSlow" xml:space="preserve"><value>استغرق هذا الملخص وقتًا طويلًا فتم إيقافه لحماية الخادم. اختر مدى أقصر أو أضف مرشّحًا.</value></data>
+  <data name="Admin.Traffic.AsOf" xml:space="preserve"><value>الملخص حتى {0} بالتوقيت العالمي</value></data>
+  <data name="Admin.Traffic.LoadList" xml:space="preserve"><value>إظهار هذه القائمة</value></data>
+  <data name="Admin.Traffic.LoadListHint" xml:space="preserve"><value>لا تُحسب القوائم المغلقة إلا عند فتحها.</value></data>
 <!-- end kc batch 1b -->
 </root>

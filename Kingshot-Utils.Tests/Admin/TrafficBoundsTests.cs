@@ -13,23 +13,33 @@ internal sealed class CountingDb(IMySqlDb inner) : IMySqlDb
 {
     public int Queries { get; private set; }
 
+    /// <summary>Statements that read or count <c>request_log</c>: what a traffic page runs, without settings reads.</summary>
+    public int TrafficQueries { get; private set; }
+
+    private void Count(string sql)
+    {
+        Queries++;
+        if (sql.Contains("request_log", StringComparison.Ordinal))
+            TrafficQueries++;
+    }
+
     public Task<int> ExecuteAsync(string sql, object? param = null, CancellationToken ct = default) => inner.ExecuteAsync(sql, param, ct);
 
     public Task<T?> ExecuteScalarAsync<T>(string sql, object? param = null, CancellationToken ct = default)
     {
-        Queries++;
+        Count(sql);
         return inner.ExecuteScalarAsync<T>(sql, param, ct);
     }
 
     public Task<IReadOnlyList<T>> QueryAsync<T>(string sql, object? param = null, bool readOnly = false, CancellationToken ct = default)
     {
-        Queries++;
+        Count(sql);
         return inner.QueryAsync<T>(sql, param, readOnly, ct);
     }
 
     public Task<T?> QuerySingleOrDefaultAsync<T>(string sql, object? param = null, bool readOnly = false, CancellationToken ct = default)
     {
-        Queries++;
+        Count(sql);
         return inner.QuerySingleOrDefaultAsync<T>(sql, param, readOnly, ct);
     }
 
