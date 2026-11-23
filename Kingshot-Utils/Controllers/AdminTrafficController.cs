@@ -134,8 +134,12 @@ public sealed class AdminTrafficController(TrafficStats stats, RequestLogWriter 
     {
         var range = Ranges.Contains(f.Range) ? f.Range! : "24h";
         f.Range = range;
+        // Presets start from the beginning of the current minute, so every view in that minute asks for the same window
+        // and shares its summary cache entries. The window ends one minute after that start, so rows logged during the
+        // current minute stay inside it.
+        var minute = nowUtc.AddTicks(-(nowUtc.Ticks % TimeSpan.TicksPerMinute));
         DateTime from,
-            to = nowUtc.AddSeconds(1);
+            to = minute.AddMinutes(1);
         if (range == "custom" && AdminAuditController.Date(f.From) is { } d1)
         {
             from = d1;
@@ -148,7 +152,7 @@ public sealed class AdminTrafficController(TrafficStats stats, RequestLogWriter 
             if (range == "custom")
                 f.Range = range = "24h";
             from =
-                nowUtc
+                minute
                 - range switch
                 {
                     "7d" => TimeSpan.FromDays(7),
@@ -158,8 +162,9 @@ public sealed class AdminTrafficController(TrafficStats stats, RequestLogWriter 
                 };
         }
 
-        // A preset is measured to now (the one-second pad is not part of the range); a custom range to its end date.
-        var span = range == "custom" ? to - from : nowUtc - from;
+        // A preset is measured to the start of this minute (the one-minute pad is not part of the range); a custom range
+        // to its end date.
+        var span = range == "custom" ? to - from : minute - from;
         var max = TimeSpan.FromDays(maxWindowDays);
         clamped = span > max;
         if (clamped)
@@ -168,7 +173,7 @@ public sealed class AdminTrafficController(TrafficStats stats, RequestLogWriter 
             f.Range = "custom";
             f.From = from.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
             if (range != "custom")
-                f.To = nowUtc.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+                f.To = minute.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         }
 
         bool? bot = f.Bot switch

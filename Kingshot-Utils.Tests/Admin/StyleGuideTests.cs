@@ -100,6 +100,17 @@ public class StyleGuideTests
         var arabic = await (await owner.GetAsync("/admin/style?sgpage=3&keep=1")).Content.ReadAsStringAsync();
         Assert.Contains("الصفوف 51–75 من 312", arabic);
         Assert.Contains("class=\"kc-pager-link kc-pager-edge kc-pager-flip\"", arabic);
+
+        // The arrows are glyphs that the browser would mirror in RTL text; dir="ltr" keeps the CSS flip the only mirroring.
+        AssertEdgesAreLtr(arabic, 8); // two pagers on this page
+        AssertEdgesAreLtr(first, 8);
+    }
+
+    private static void AssertEdgesAreLtr(string html, int expected)
+    {
+        var tags = Regex.Matches(html, "<(?:a|span) class=\"kc-pager-link kc-pager-edge[^>]*>").Select(m => m.Value).ToList();
+        Assert.Equal(expected, tags.Count);
+        Assert.All(tags, t => Assert.Contains("dir=\"ltr\"", t));
     }
 
     [Fact]

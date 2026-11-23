@@ -25,21 +25,21 @@
             <li>
                 @if (atStart)
                 {
-                    <span class="kc-pager-link kc-pager-edge kc-pager-flip is-disabled" aria-disabled="true" aria-label="@L["Pager.First"]">«</span>
+                    <span class="kc-pager-link kc-pager-edge kc-pager-flip is-disabled" aria-disabled="true" dir="ltr" aria-label="@L["Pager.First"]">«</span>
                 }
                 else
                 {
-                    <a class="kc-pager-link kc-pager-edge kc-pager-flip" href="@Href(1)" aria-label="@L["Pager.First"]">«</a>
+                    <a class="kc-pager-link kc-pager-edge kc-pager-flip" dir="ltr" href="@Href(1)" aria-label="@L["Pager.First"]">«</a>
                 }
             </li>
             <li>
                 @if (atStart)
                 {
-                    <span class="kc-pager-link kc-pager-edge kc-pager-flip is-disabled" aria-disabled="true" aria-label="@L["Pager.Prev"]">‹</span>
+                    <span class="kc-pager-link kc-pager-edge kc-pager-flip is-disabled" aria-disabled="true" dir="ltr" aria-label="@L["Pager.Prev"]">‹</span>
                 }
                 else
                 {
-                    <a class="kc-pager-link kc-pager-edge kc-pager-flip" rel="prev" href="@Href(Model.Page - 1)" aria-label="@L["Pager.Prev"]">‹</a>
+                    <a class="kc-pager-link kc-pager-edge kc-pager-flip" dir="ltr" rel="prev" href="@Href(Model.Page - 1)" aria-label="@L["Pager.Prev"]">‹</a>
                 }
             </li>
             @if (Model.ShowFirst)
@@ -68,21 +68,21 @@
             <li>
                 @if (atEnd)
                 {
-                    <span class="kc-pager-link kc-pager-edge kc-pager-flip is-disabled" aria-disabled="true" aria-label="@L["Pager.Next"]">›</span>
+                    <span class="kc-pager-link kc-pager-edge kc-pager-flip is-disabled" aria-disabled="true" dir="ltr" aria-label="@L["Pager.Next"]">›</span>
                 }
                 else
                 {
-                    <a class="kc-pager-link kc-pager-edge kc-pager-flip" rel="next" href="@Href(Model.Page + 1)" aria-label="@L["Pager.Next"]">›</a>
+                    <a class="kc-pager-link kc-pager-edge kc-pager-flip" dir="ltr" rel="next" href="@Href(Model.Page + 1)" aria-label="@L["Pager.Next"]">›</a>
                 }
             </li>
             <li>
                 @if (atEnd)
                 {
-                    <span class="kc-pager-link kc-pager-edge kc-pager-flip is-disabled" aria-disabled="true" aria-label="@L["Pager.Last"]">»</span>
+                    <span class="kc-pager-link kc-pager-edge kc-pager-flip is-disabled" aria-disabled="true" dir="ltr" aria-label="@L["Pager.Last"]">»</span>
                 }
                 else
                 {
-                    <a class="kc-pager-link kc-pager-edge kc-pager-flip" href="@Href(Model.Pages)" aria-label="@L["Pager.Last"]">»</a>
+                    <a class="kc-pager-link kc-pager-edge kc-pager-flip" dir="ltr" href="@Href(Model.Pages)" aria-label="@L["Pager.Last"]">»</a>
                 }
             </li>
         </ul>

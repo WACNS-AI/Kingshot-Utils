@@ -6,6 +6,7 @@ using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.Infrastructure;
 using Kingshot_Utils.Traffic;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
 
 namespace Kingshot_Utils.Tests.Admin;
 
@@ -85,6 +86,51 @@ public class TrafficPageTests
         Assert.Contains("Summary as of ", html);
         // totals + series (2), count + ids + rows (3): no top list is queried while every fold is closed.
         Assert.Equal(5, counting.TrafficQueries - before);
+    }
+
+    [Fact]
+    public async Task Repeat_view_in_the_same_minute_runs_no_summary_queries()
+    {
+        var clock = new FakeTimeProvider(new DateTimeOffset(2026, 11, 23, 12, 0, 5, TimeSpan.Zero));
+        using var f = new SiteFactory().ConfigureTestServices(s =>
+        {
+            s.AddSingleton<TimeProvider>(clock);
+            s.AddSingleton<IMySqlDb>(sp => new CountingDb(new MySqlDb(sp.GetRequiredService<DbOptions>())));
+        });
+        await SaveSettings(f, s => s with { AdminListPageSize = 25, SummaryCacheSeconds = 60 });
+        var admin = await AdminSession.SignedInAsync(f);
+        await Seed(f, 120, clock.GetUtcNow().UtcDateTime);
+        var counting = (CountingDb)f.Services.GetRequiredService<IMySqlDb>();
+
+        // The same preset, twenty seconds apart but inside one minute: the summary (totals, series) is cached and runs
+        // no queries the second time; the rows (count, ids, rows) still run.
+        var before = counting.TrafficQueries;
+        await admin.GetAsync("/admin/traffic?range=24h&path=%2Fpage%2F");
+        Assert.Equal(5, counting.TrafficQueries - before);
+
+        clock.Advance(TimeSpan.FromSeconds(20));
+        before = counting.TrafficQueries;
+        var res = await admin.GetAsync("/admin/traffic?range=24h&path=%2Fpage%2F");
+        var html = await res.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Contains("data-traffic-total=\"120\"", html);
+        Assert.Equal(3, counting.TrafficQueries - before);
+    }
+
+    [Fact]
+    public void Preset_window_is_the_same_for_every_second_of_a_minute()
+    {
+        var first = new DateTime(2026, 11, 23, 12, 0, 0, DateTimeKind.Utc);
+        var last = new DateTime(2026, 11, 23, 12, 0, 59, DateTimeKind.Utc);
+
+        var a = AdminTrafficController.ToQuery(new TrafficFilterForm { Range = "24h" }, first, 30, 25, out _);
+        var b = AdminTrafficController.ToQuery(new TrafficFilterForm { Range = "24h" }, last, 30, 25, out _);
+
+        Assert.Equal(a.FromUtc, b.FromUtc);
+        Assert.Equal(a.ToUtc, b.ToUtc);
+        // A row logged at 12:00:59 is inside the window.
+        Assert.True(b.ToUtc > last);
     }
 
     [Fact]

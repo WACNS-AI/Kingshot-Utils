@@ -5345,6 +5345,11 @@ details[open] > .kc-fold-head .kc-fold-chevron {
   padding: 0 14px 14px;
 }
 
+/* .kc-panel already pads 14px; the fold head and body add their own, so the panel itself must not pad twice. */
+.kc-panel.kc-fold {
+  padding: 0;
+}
+
 details[open] > .kc-fold-body {
   animation: kc-fold-in 220ms var(--ks-ease-out) both;
 }

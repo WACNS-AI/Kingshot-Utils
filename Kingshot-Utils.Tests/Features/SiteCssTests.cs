@@ -329,6 +329,16 @@ public class SiteCssTests
     {
         var block = BatchBlock;
         Assert.Contains("kc-fold-in", block);
-        Assert.Matches(@"@media \(prefers-reduced-motion: reduce\)\s*\{[^@]*details\[open\] > \.kc-fold-body\s*\{[^}]*animation:\s*none", block);
+        Assert.Matches(
+            @"@media \(prefers-reduced-motion: reduce\)\s*\{[^@]*details\[open\] > \.kc-fold-body\s*\{[^}]*animation:\s*none",
+            block
+        );
+    }
+
+    [Fact]
+    public void Fold_panel_has_no_padding_of_its_own()
+    {
+        // .kc-panel pads 14px and the fold head and body pad again; the folded panel must not add a third layer.
+        Assert.Matches(@"\.kc-panel\.kc-fold\s*\{\s*padding:\s*0\s*;?\s*\}", BatchBlock);
     }
 }
