@@ -271,6 +271,8 @@ builder.Services.AddScoped<Kingshot_Utils.Features.Kingdoms.KingdomService>();
 builder.Services.AddScoped<Kingshot_Utils.Features.Kvk.KvkService>();
 builder.Services.AddScoped<Kingshot_Utils.Features.Events.EventsService>();
 builder.Services.AddScoped<Kingshot_Utils.Features.Home.HomeService>();
+builder.Services.AddMemoryCache();
+builder.Services.AddScoped<Kingshot_Utils.Features.Home.HomeFeedService>();
 builder.Services.AddLiveApiRateLimiting();
 builder.Services.AddSiteForwardedHeaders(builder.Configuration);
 
