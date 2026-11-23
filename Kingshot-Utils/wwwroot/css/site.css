@@ -5212,3 +5212,89 @@ a.chip::after {
   opacity: 0; /* the animation raises it, so with animation off the dots vanish */
   animation: kc-ember 5s linear infinite;
 }
+
+/* ==== kc batch 1b: lists and page weight ==== */
+
+/* The pager: a row summary above a list of links. Every control is at least 44px square. */
+.kc-pager {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (min-width: 576px) {
+  .kc-pager {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+}
+
+.kc-pager-rows {
+  margin: 0;
+  color: var(--ks-text-mute);
+}
+
+.kc-pager-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.kc-pager-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding-inline: 8px;
+  border: 1px solid var(--ks-line);
+  border-radius: var(--ks-radius);
+  background: var(--ks-panel);
+  color: var(--ks-text);
+  font-family: var(--ks-font-mono);
+  text-decoration: none;
+}
+
+.kc-pager-link:hover {
+  border-color: var(--ks-line-gold);
+}
+
+.kc-pager-link:focus-visible {
+  outline: 2px solid var(--ks-gold);
+  outline-offset: 2px;
+}
+
+/* Dark ink on the gold-deep fill is the AA-tested pair from batch 1 */
+.kc-pager-link.is-current {
+  background: var(--ks-gold-deep);
+  color: var(--ks-on-gold);
+  border-color: var(--ks-gold-edge);
+}
+
+.kc-pager-link.is-disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.kc-pager-gap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 44px;
+  min-inline-size: 24px;
+  color: var(--ks-text-mute);
+}
+
+[dir="rtl"] .kc-pager-flip,
+:lang(ar) .kc-pager-flip {
+  transform: scaleX(-1);
+}
+
+/* ==== end kc batch 1b ==== */

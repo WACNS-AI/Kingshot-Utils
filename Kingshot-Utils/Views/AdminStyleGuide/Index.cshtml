@@ -1,4 +1,6 @@
 @using System.Globalization
+@using Kingshot_Utils.Paging
+@model Kingshot_Utils.Controllers.StyleGuideSamples
 @{
     // Countdown samples sit two and fourteen hours ahead, in the whole-second UTC form the countdown script reads.
     string Ahead(int hours) => DateTime.UtcNow.AddHours(hours).ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
@@ -124,6 +126,11 @@
     <span class="notice-swatch" aria-hidden="true"></span>
     <p class="notice-text">Sample warning notice.</p>
 </div>
+
+<h2 class="kc-section-title">Pager</h2>
+<p class="kc-feed-meta">Two pagers on one page, each with its own parameter. The other query values survive every link.</p>
+<partial name="_Pager" model='PagerVm.For(Model.SamplePager, "sgpage")' />
+<partial name="_Pager" model='PagerVm.For(Model.OtherPager, "sgother")' />
 
 <h2 class="kc-section-title">Arabic</h2>
 <div lang="ar" dir="rtl">

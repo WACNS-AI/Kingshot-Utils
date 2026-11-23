@@ -1,0 +1,90 @@
+@model Kingshot_Utils.Paging.PagerVm
+@using System.Globalization
+@if (Model.Visible)
+{
+    // Numbers are formatted invariantly so the digits stay Latin in every culture; the words come from the resources.
+    var path = (Context.Request.PathBase + Context.Request.Path).Value ?? "/";
+    var query = Context.Request.Query;
+    var param = Model.Param;
+    var atStart = Model.Page <= 1;
+    var atEnd = Model.Page >= Model.Pages;
+    string Href(int n) => Kingshot_Utils.Paging.PagerVm.Href(path, query, param, n);
+    string Num(long n) => n.ToString("N0", CultureInfo.InvariantCulture);
+    string GoTo(int n) => string.Format(CultureInfo.InvariantCulture, L["Pager.GoTo"].Value!, n);
+
+    <nav class="kc-pager" aria-label="@L["Pager.Label"]" data-pager="@param">
+        @if (Model.Size > 0)
+        {
+            <p class="kc-pager-rows">@string.Format(CultureInfo.InvariantCulture, L["Pager.Rows"].Value!, Num(Model.FirstRow), Num(Model.LastRow), Num(Model.Total))</p>
+        }
+        else
+        {
+            <p class="kc-pager-rows">@string.Format(CultureInfo.InvariantCulture, L["Pager.PageOf"].Value!, Num(Model.Page), Num(Model.Pages))</p>
+        }
+        <ul class="kc-pager-list">
+            <li>
+                @if (atStart)
+                {
+                    <span class="kc-pager-link kc-pager-edge kc-pager-flip is-disabled" aria-disabled="true" aria-label="@L["Pager.First"]">«</span>
+                }
+                else
+                {
+                    <a class="kc-pager-link kc-pager-edge kc-pager-flip" href="@Href(1)" aria-label="@L["Pager.First"]">«</a>
+                }
+            </li>
+            <li>
+                @if (atStart)
+                {
+                    <span class="kc-pager-link kc-pager-edge kc-pager-flip is-disabled" aria-disabled="true" aria-label="@L["Pager.Prev"]">‹</span>
+                }
+                else
+                {
+                    <a class="kc-pager-link kc-pager-edge kc-pager-flip" rel="prev" href="@Href(Model.Page - 1)" aria-label="@L["Pager.Prev"]">‹</a>
+                }
+            </li>
+            @if (Model.ShowFirst)
+            {
+                <li><a class="kc-pager-link" href="@Href(1)" aria-label="@GoTo(1)" dir="ltr">@Num(1)</a></li>
+                <li><span class="kc-pager-gap" aria-hidden="true">…</span></li>
+            }
+            @foreach (var n in Model.Window)
+            {
+                <li>
+                    @if (n == Model.Page)
+                    {
+                        <span class="kc-pager-link is-current" aria-current="page" dir="ltr">@Num(n)</span>
+                    }
+                    else
+                    {
+                        <a class="kc-pager-link" href="@Href(n)" aria-label="@GoTo(n)" dir="ltr">@Num(n)</a>
+                    }
+                </li>
+            }
+            @if (Model.ShowLast)
+            {
+                <li><span class="kc-pager-gap" aria-hidden="true">…</span></li>
+                <li><a class="kc-pager-link" href="@Href(Model.Pages)" aria-label="@GoTo(Model.Pages)" dir="ltr">@Num(Model.Pages)</a></li>
+            }
+            <li>
+                @if (atEnd)
+                {
+                    <span class="kc-pager-link kc-pager-edge kc-pager-flip is-disabled" aria-disabled="true" aria-label="@L["Pager.Next"]">›</span>
+                }
+                else
+                {
+                    <a class="kc-pager-link kc-pager-edge kc-pager-flip" rel="next" href="@Href(Model.Page + 1)" aria-label="@L["Pager.Next"]">›</a>
+                }
+            </li>
+            <li>
+                @if (atEnd)
+                {
+                    <span class="kc-pager-link kc-pager-edge kc-pager-flip is-disabled" aria-disabled="true" aria-label="@L["Pager.Last"]">»</span>
+                }
+                else
+                {
+                    <a class="kc-pager-link kc-pager-edge kc-pager-flip" href="@Href(Model.Pages)" aria-label="@L["Pager.Last"]">»</a>
+                }
+            </li>
+        </ul>
+    </nav>
+}

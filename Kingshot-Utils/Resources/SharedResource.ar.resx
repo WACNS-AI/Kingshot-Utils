@@ -2328,5 +2328,13 @@
   <data name="Admin.Error.SummaryCacheRange" xml:space="preserve"><value>يجب أن تكون مدة الحفظ عددًا صحيحًا من 0 إلى 3600 ثانية.</value></data>
   <data name="Admin.Error.SummaryTimeoutRange" xml:space="preserve"><value>يجب أن يكون الحد الزمني للملخص عددًا صحيحًا من 1 إلى 120 ثانية.</value></data>
   <data name="Admin.Error.TrafficWindowRange" xml:space="preserve"><value>يجب أن يكون أوسع مدى للزيارات عددًا صحيحًا من الأيام من 1 إلى 3650.</value></data>
+  <data name="Pager.Label" xml:space="preserve"><value>الصفحات</value></data>
+  <data name="Pager.Rows" xml:space="preserve"><value>الصفوف {0}–{1} من {2}</value></data>
+  <data name="Pager.PageOf" xml:space="preserve"><value>الصفحة {0} من {1}</value></data>
+  <data name="Pager.Prev" xml:space="preserve"><value>الصفحة السابقة</value></data>
+  <data name="Pager.Next" xml:space="preserve"><value>الصفحة التالية</value></data>
+  <data name="Pager.First" xml:space="preserve"><value>الصفحة الأولى</value></data>
+  <data name="Pager.Last" xml:space="preserve"><value>الصفحة الأخيرة</value></data>
+  <data name="Pager.GoTo" xml:space="preserve"><value>الصفحة {0}</value></data>
 <!-- end kc batch 1b -->
 </root>

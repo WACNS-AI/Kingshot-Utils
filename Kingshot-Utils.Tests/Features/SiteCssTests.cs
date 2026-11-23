@@ -281,4 +281,46 @@ public class SiteCssTests
         Assert.DoesNotContain("inset-inline-start", body);
         Assert.Contains("transform", body);
     }
+
+    private const string BatchOpen = "/* ==== kc batch 1b: lists and page weight ==== */";
+    private const string BatchClose = "/* ==== end kc batch 1b ==== */";
+
+    private static string BatchBlock
+    {
+        get
+        {
+            var css = SiteCss;
+            var start = css.IndexOf(BatchOpen, StringComparison.Ordinal);
+            var end = css.IndexOf(BatchClose, StringComparison.Ordinal);
+            Assert.True(start >= 0 && end > start, "batch 1b block markers missing or out of order");
+            return css[start..(end + BatchClose.Length)];
+        }
+    }
+
+    [Fact]
+    public void Batch_1b_block_is_marked_once_and_is_the_last_block()
+    {
+        var css = SiteCss;
+        Assert.Equal(1, Regex.Matches(css, Regex.Escape(BatchOpen)).Count);
+        Assert.Equal(1, Regex.Matches(css, Regex.Escape(BatchClose)).Count);
+        var after = css[(css.IndexOf(BatchClose, StringComparison.Ordinal) + BatchClose.Length)..];
+        Assert.DoesNotContain("/* ====", after);
+        Assert.Empty(after.Trim());
+    }
+
+    [Fact]
+    public void Pager_links_are_44_pixels_and_show_a_focus_ring()
+    {
+        var block = BatchBlock;
+        var link = Regex.Match(block, @"\.kc-pager-link\s*\{([^}]*)\}").Groups[1].Value;
+        Assert.Matches(@"min-block-size:\s*44px\s*;", link);
+        Assert.Matches(@"\.kc-pager-link:focus-visible\s*\{[^}]*outline", block);
+    }
+
+    [Fact]
+    public void Pager_block_uses_tokens_only()
+    {
+        var block = BatchBlock;
+        Assert.DoesNotMatch(@"#[0-9A-Fa-f]{3,8}\b|\brgba?\(", Regex.Replace(block, @"var\([^)]*\)", ""));
+    }
 }
