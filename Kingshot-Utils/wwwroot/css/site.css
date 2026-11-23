@@ -1,81 +1,161 @@
 /* Site stylesheet: custom properties, Bootstrap overrides, layout shell.
    Colours are defined once as custom properties below; other rules reference them. */
 
+/* Self-hosted woff2 subsets (SIL OFL 1.1; licence files beside them). Rebuild: scripts/fonts/subset.ps1 */
 @font-face {
   font-family: "Readex Pro";
-  src: url("../fonts/ReadexPro-Variable.ttf") format("truetype");
+  src: url("../fonts/ReadexPro-Variable.woff2") format("woff2");
   font-weight: 160 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cinzel";
+  src: url("../fonts/Cinzel-Variable.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Reem Kufi";
+  src: url("../fonts/ReemKufi-Variable.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../fonts/JetBrainsMono-Variable.woff2") format("woff2");
+  font-weight: 100 800;
   font-style: normal;
   font-display: swap;
 }
 
 /* ---------------------------------------------------------------- tokens -- */
 :root {
-  /* Header and tab bar */
-  --ks-indigo: #1F2D45;
-  --ks-indigo-raised: #2A3B58;
-  --ks-indigo-marker: #4A5A78;
-  --ks-on-indigo: #F3EFE3;
-  --ks-on-indigo-muted: #B9C2D3;
-  --ks-on-indigo-line: rgba(243, 239, 227, 0.4);
+  /* Surfaces: a near-black ground, raised panels, hairlines */
+  --ks-bg: #0E0F14;
+  --ks-bg-glow: #2A1F12;
+  --ks-panel: #171922;
+  --ks-panel-raised: #1E2130;
+  --ks-line: #2C2E3A;
+  --ks-line-gold: rgba(226, 185, 91, 0.4);
 
-  /* Page and card surfaces, lines, text */
-  --ks-linen: #E3E5E0;
-  --ks-linen-deep: #D8DBD3;
-  --ks-card: #F3F4F0;
-  --ks-hairline: #C5C9BF;
-  --ks-stitch: #8C9184;
-  --ks-track: #D3D6CD;
-  --ks-ink: #1D2433;
-  --ks-mute: #535967;
+  /* Text. --ks-on-gold is the dark ink used on gold buttons */
+  --ks-text: #F1EBDD;
+  --ks-text-mute: #BDB4A1;
+  --ks-text-faint: #8C8576;
+  --ks-on-gold: #1A1610;
+
+  /* Gold and the semantic colours */
+  --ks-gold: #E2B95B;
+  --ks-gold-bright: #F3D58C;
+  --ks-gold-deep: #C9A24A;
+  --ks-gold-edge: #8A6420;
+  --ks-gold-rgb: 226, 185, 91;
+  --ks-ember: #F2A54A;
+  --ks-enemy: #E0663A;
+  --ks-enemy-text: #F08A66;
+  --ks-enemy-rgb: 224, 102, 58;
+  --ks-win: #7FB36A;
+  --ks-win-rgb: 127, 179, 106;
+  --ks-info: #9FB4E8;
+  --ks-info-rgb: 159, 180, 232;
+  --ks-action-hover-rgb: 243, 213, 140;
+
+  /* Category tiles: top, bottom and edge of each badge */
+  --ks-cat-gold-top: #F3D58C;
+  --ks-cat-gold-bottom: #C9A24A;
+  --ks-cat-gold-edge: #8A6420;
+  --ks-cat-ember-top: #F2A54A;
+  --ks-cat-ember-bottom: #C66A22;
+  --ks-cat-ember-edge: #7E3F10;
+  --ks-cat-sage-top: #9CC786;
+  --ks-cat-sage-bottom: #5E8A49;
+  --ks-cat-sage-edge: #3B5A2C;
+  --ks-cat-crimson-top: #E0663A;
+  --ks-cat-crimson-bottom: #A23B2C;
+  --ks-cat-crimson-edge: #5E1F15;
+  --ks-cat-violet-top: #B48AD8;
+  --ks-cat-violet-bottom: #7A4FA6;
+  --ks-cat-violet-edge: #4A2C68;
+  --ks-cat-teal-top: #6FB8B0;
+  --ks-cat-teal-bottom: #3E7E78;
+  --ks-cat-teal-edge: #24504C;
+
+  /* Fixed literals that must stay literal: the shadow and mask ink, the QR paper, the shimmer highlight */
+  --ks-shade: #000000;
+  --ks-qr-paper: #FFFFFF;
+  --ks-shimmer: rgba(243, 235, 221, 0.55);
+
+  /* Old names, kept so existing rules still resolve; each points at the dark token it became */
+  --ks-indigo: var(--ks-panel);
+  --ks-indigo-raised: var(--ks-panel-raised);
+  --ks-indigo-marker: var(--ks-line);
+  --ks-on-indigo: var(--ks-text);
+  --ks-on-indigo-muted: var(--ks-text-mute);
+  --ks-on-indigo-line: var(--ks-line-gold);
+  --ks-linen: var(--ks-bg);
+  --ks-linen-deep: var(--ks-panel-raised);
+  --ks-card: var(--ks-panel);
+  --ks-hairline: var(--ks-line);
+  --ks-stitch: var(--ks-text-faint);
+  --ks-track: var(--ks-line);
+  --ks-ink: var(--ks-text);
+  --ks-mute: var(--ks-text-mute);
 
   /* Categorical palette; --ks-series-N gives the assignment order */
-  --ks-wool-woad: #2E5C8A;
-  --ks-wool-madder: #A23B2C;
-  --ks-wool-weld: #D1A72A;
-  --ks-wool-sage: #6E8B4E;
-  --ks-wool-teal: #3E7E78;
-  --ks-wool-indigo: #4B5A8C;
-  --ks-wool-buff: #B8976A;
-  --ks-wool-sky: #4890DE;
-  --ks-wool-heather: #B466AE;
+  --ks-wool-woad: var(--ks-info);
+  --ks-wool-madder: var(--ks-enemy);
+  --ks-wool-weld: var(--ks-gold);
+  --ks-wool-sage: var(--ks-win);
+  --ks-wool-teal: var(--ks-cat-teal-top);
+  --ks-wool-indigo: var(--ks-info);
+  --ks-wool-buff: var(--ks-ember);
+  --ks-wool-rose: #D9789F; /* the fifth series: a hue no other series uses */
+  --ks-wool-heather: var(--ks-cat-violet-top);
   --ks-series-1: var(--ks-wool-woad);
   --ks-series-2: var(--ks-wool-madder);
-  --ks-series-3: var(--ks-wool-sky); /* not weld: weld means stale and milestone */
+  --ks-series-3: var(--ks-wool-teal); /* teal, so it is not a second light blue beside woad */
   --ks-series-4: var(--ks-wool-sage);
-  --ks-series-5: var(--ks-wool-teal);
+  --ks-series-5: var(--ks-wool-rose);
   --ks-series-6: var(--ks-wool-heather); /* not indigo: it means information and matched woad */
   --ks-series-7: var(--ks-wool-buff);
 
-  /* Darker variants with AA contrast for small text */
-  --ks-sage-ink: #4C6435;
-  --ks-weld-ink: #6E5410;
+  /* Text tones for small type on the dark panels */
+  --ks-sage-ink: var(--ks-win);
+  --ks-weld-ink: var(--ks-gold-bright);
 
-  /* Light background tints */
-  --ks-tint-woad: #DCE6F0;
-  --ks-tint-madder: #F1DEDA;
-  --ks-tint-weld: #F3E8C6;
-  --ks-tint-sage: #E1E8D8;
-  --ks-tint-indigo: #E0E3EE;
+  /* Tints: a 14 percent wash of the hue over the panel */
+  --ks-tint-woad: color-mix(in srgb, var(--ks-info) 14%, var(--ks-panel));
+  --ks-tint-madder: color-mix(in srgb, var(--ks-enemy) 14%, var(--ks-panel));
+  --ks-tint-weld: color-mix(in srgb, var(--ks-gold) 14%, var(--ks-panel));
+  --ks-tint-sage: color-mix(in srgb, var(--ks-win) 14%, var(--ks-panel));
+  --ks-tint-indigo: color-mix(in srgb, var(--ks-info) 14%, var(--ks-panel));
 
   /* Semantic state colours */
-  --ks-state-loss: var(--ks-wool-madder);
-  --ks-state-enemy: var(--ks-wool-madder);
-  --ks-state-win: var(--ks-wool-sage);
-  --ks-state-join: var(--ks-wool-sage);
-  --ks-state-milestone: var(--ks-wool-weld);
-  --ks-state-stale: var(--ks-wool-weld);
-  --ks-state-info: var(--ks-wool-indigo);
+  --ks-state-loss: var(--ks-enemy);
+  --ks-state-enemy: var(--ks-enemy);
+  --ks-state-win: var(--ks-win);
+  --ks-state-join: var(--ks-win);
+  --ks-state-milestone: var(--ks-gold-bright);
+  --ks-state-stale: var(--ks-ember);
+  --ks-state-info: var(--ks-info);
 
   /* Interactive elements and focus */
-  --ks-action: var(--ks-wool-woad);
-  --ks-action-hover: #244A70;
-  --ks-action-rgb: 46, 92, 138;
-  --ks-focus: var(--ks-wool-woad);
-  --ks-focus-on-indigo: var(--ks-wool-weld);
+  --ks-action: var(--ks-gold);
+  --ks-action-hover: var(--ks-gold-bright);
+  --ks-action-rgb: var(--ks-gold-rgb);
+  --ks-focus: var(--ks-gold-bright);
+  --ks-focus-on-indigo: var(--ks-gold-bright);
 
   /* Type */
   --ks-font: "Readex Pro", system-ui, "Segoe UI", Tahoma, sans-serif;
+  --ks-font-display: "Cinzel", "Reem Kufi", serif;
+  --ks-font-mono: "JetBrains Mono", ui-monospace, monospace;
   --ks-text-xs: 0.75rem;    /* 12px: the caption floor */
   --ks-text-sm: 0.75rem;    /* 12px */
   --ks-text-md: 0.9375rem;  /* 15px body */
@@ -84,15 +164,16 @@
   --ks-tracking-label: 0.1em;
 
   /* Sizing */
-  --ks-radius: 8px;
+  --ks-radius: 12px;
+  --ks-radius-lg: 16px;
   --ks-radius-sm: 4px;
   --ks-gutter: 16px;
   --ks-content-max: 1200px;
   --ks-header-h: 56px;
-  --ks-tabbar-h: 64px;
+  --ks-tabbar-h: 72px;
   --ks-rule: 4px;
   --ks-stitch-rule: 2px dashed var(--ks-stitch);
-  --ks-shadow-raised: 0 6px 18px rgba(31, 45, 69, 0.18);
+  --ks-shadow-raised: 0 6px 18px color-mix(in srgb, var(--ks-shade) 45%, transparent);
 
   /* Motion */
   --ks-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -100,44 +181,49 @@
 
 /* --------------------------------------------------- Bootstrap overrides -- */
 :root,
-[data-bs-theme="light"] {
+[data-bs-theme="light"],
+[data-bs-theme="dark"] {
   --bs-body-font-family: var(--ks-font);
   --bs-body-font-size: var(--ks-text-md);
   --bs-body-line-height: 1.55;
-  --bs-body-bg: var(--ks-linen);
-  --bs-body-color: var(--ks-ink);
-  --bs-emphasis-color: var(--ks-ink);
-  --bs-heading-color: var(--ks-ink);
-  --bs-secondary-color: var(--ks-mute);
-  --bs-tertiary-bg: var(--ks-linen-deep);
-  --bs-primary: var(--ks-wool-woad);
-  --bs-primary-rgb: var(--ks-action-rgb);
-  --bs-danger: var(--ks-wool-madder);
-  --bs-danger-rgb: 162, 59, 44;
-  --bs-success: var(--ks-wool-sage);
-  --bs-success-rgb: 110, 139, 78;
-  --bs-warning: var(--ks-wool-weld);
-  --bs-warning-rgb: 209, 167, 42;
+  --bs-body-bg: var(--ks-bg);
+  --bs-body-color: var(--ks-text);
+  --bs-emphasis-color: var(--ks-text);
+  --bs-heading-color: var(--ks-text);
+  --bs-secondary-color: var(--ks-text-mute);
+  --bs-tertiary-bg: var(--ks-panel-raised);
+  --bs-primary: var(--ks-gold);
+  --bs-primary-rgb: var(--ks-gold-rgb);
+  --bs-danger: var(--ks-enemy);
+  --bs-danger-rgb: var(--ks-enemy-rgb);
+  --bs-success: var(--ks-win);
+  --bs-success-rgb: var(--ks-win-rgb);
+  --bs-warning: var(--ks-gold);
+  --bs-warning-rgb: var(--ks-gold-rgb);
   --bs-link-color: var(--ks-action);
   --bs-link-color-rgb: var(--ks-action-rgb);
   --bs-link-hover-color: var(--ks-action-hover);
-  --bs-link-hover-color-rgb: 36, 74, 112;
-  --bs-border-color: var(--ks-hairline);
-  --bs-border-color-translucent: var(--ks-hairline);
+  --bs-link-hover-color-rgb: var(--ks-action-hover-rgb);
+  --bs-border-color: var(--ks-line);
+  --bs-border-color-translucent: var(--ks-line);
   --bs-border-radius: var(--ks-radius);
   --bs-border-radius-sm: var(--ks-radius-sm);
-  --bs-border-radius-lg: var(--ks-radius);
-  --bs-focus-ring-color: rgba(var(--ks-action-rgb), 0.35);
-  --bs-code-color: var(--ks-wool-madder);
+  --bs-border-radius-lg: var(--ks-radius-lg);
+  --bs-focus-ring-color: color-mix(in srgb, var(--ks-action) 35%, transparent);
+  --bs-code-color: var(--ks-enemy-text);
 }
 
 .btn-primary {
+  --bs-btn-color: var(--ks-on-gold);
   --bs-btn-bg: var(--ks-action);
   --bs-btn-border-color: var(--ks-action);
+  --bs-btn-hover-color: var(--ks-on-gold);
   --bs-btn-hover-bg: var(--ks-action-hover);
   --bs-btn-hover-border-color: var(--ks-action-hover);
+  --bs-btn-active-color: var(--ks-on-gold);
   --bs-btn-active-bg: var(--ks-action-hover);
   --bs-btn-active-border-color: var(--ks-action-hover);
+  --bs-btn-disabled-color: var(--ks-on-gold);
   --bs-btn-disabled-bg: var(--ks-stitch);
   --bs-btn-disabled-border-color: var(--ks-stitch);
   --bs-btn-focus-shadow-rgb: var(--ks-action-rgb);
@@ -146,8 +232,10 @@
 .btn-outline-primary {
   --bs-btn-color: var(--ks-action);
   --bs-btn-border-color: var(--ks-action);
+  --bs-btn-hover-color: var(--ks-on-gold);
   --bs-btn-hover-bg: var(--ks-action);
   --bs-btn-hover-border-color: var(--ks-action);
+  --bs-btn-active-color: var(--ks-on-gold);
   --bs-btn-active-bg: var(--ks-action-hover);
   --bs-btn-focus-shadow-rgb: var(--ks-action-rgb);
 }
@@ -168,16 +256,17 @@
 
 .table {
   --bs-table-bg: transparent;
-  --bs-table-color: var(--ks-ink);
+  --bs-table-color: var(--ks-text);
   --bs-table-border-color: var(--ks-hairline);
-  --bs-table-striped-bg: rgba(31, 45, 69, 0.03);
-  --bs-table-hover-bg: rgba(31, 45, 69, 0.05);
+  --bs-table-striped-bg: color-mix(in srgb, var(--ks-text) 3%, transparent);
+  --bs-table-hover-bg: color-mix(in srgb, var(--ks-text) 5%, transparent);
   font-variant-numeric: tabular-nums;
 }
 
 .form-control,
 .form-select {
   background-color: var(--ks-card);
+  color: var(--ks-text);
   border-color: var(--ks-hairline);
   min-block-size: 44px;
 }
@@ -185,17 +274,17 @@
 .form-control:focus,
 .form-select:focus {
   border-color: var(--ks-action);
-  box-shadow: 0 0 0 0.2rem rgba(var(--ks-action-rgb), 0.25);
+  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--ks-action) 25%, transparent);
 }
 
 .dropdown-menu {
   --bs-dropdown-bg: var(--ks-card);
   --bs-dropdown-border-color: var(--ks-hairline);
   --bs-dropdown-border-radius: var(--ks-radius);
-  --bs-dropdown-link-color: var(--ks-ink);
-  --bs-dropdown-link-hover-bg: var(--ks-linen-deep);
+  --bs-dropdown-link-color: var(--ks-text);
+  --bs-dropdown-link-hover-bg: var(--ks-panel-raised);
   --bs-dropdown-link-active-bg: var(--ks-tint-woad);
-  --bs-dropdown-link-active-color: var(--ks-ink);
+  --bs-dropdown-link-active-color: var(--ks-text);
   --bs-dropdown-box-shadow: var(--ks-shadow-raised);
   --bs-dropdown-item-padding-y: 0.6rem;
   box-shadow: var(--bs-dropdown-box-shadow);
@@ -223,8 +312,9 @@ body {
   background-color: var(--ks-linen);
   /* subtle 3px grid texture */
   background-image:
-    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.025) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.02) 0 1px, transparent 1px 3px);
+    radial-gradient(ellipse 80% 50% at 50% -10%, var(--ks-bg-glow), transparent 70%),
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--ks-text) 2.5%, transparent) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--ks-text) 2%, transparent) 0 1px, transparent 1px 3px);
   caret-color: var(--ks-action);
   accent-color: var(--ks-action);
   overflow-x: clip;
@@ -277,15 +367,16 @@ h1, h2, h3 {
 }
 
 /* ------------------------------------------------------------------ shell -- */
+/* The header: near-black over the page glow, one gold hairline under it (mockup D). */
 .shell {
-  background: var(--ks-indigo);
+  background: color-mix(in srgb, var(--ks-bg) 92%, transparent);
   color: var(--ks-on-indigo);
-  border-block-end: var(--ks-rule) solid var(--ks-wool-weld);
+  border-block-end: 1px solid var(--ks-line-gold);
 }
 
 .shell :focus-visible,
-.tabbar > .tab:focus-visible,
-.tab-more > .tab:focus-visible {
+.tabbar .tab:focus-visible,
+.topnav :focus-visible {
   outline-color: var(--ks-focus-on-indigo);
 }
 
@@ -322,9 +413,20 @@ h1, h2, h3 {
 }
 
 .brand:hover {
-  color: #fff;
+  color: var(--ks-text);
 }
 
+/* The site name in the display face, gold, spaced capitals (Latin only; see :lang(ar)). */
+.brand-name {
+  font-family: var(--ks-font-display);
+  font-size: 1.0625rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ks-gold-bright);
+}
+
+/* The desktop menu; the phone header has none (the bottom bar does that job). */
 .topnav {
   display: none;
 }
@@ -334,6 +436,34 @@ h1, h2, h3 {
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
+}
+
+/* The player's home kingdom (or the site's): a mono chip that opens the kingdom page. */
+.kingdom-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 44px;
+  padding-inline: 10px;
+  border: 1px solid var(--ks-line-gold);
+  border-radius: var(--ks-radius);
+  background: color-mix(in srgb, var(--ks-panel) 80%, transparent);
+  color: var(--ks-text);
+  font-family: var(--ks-font-mono);
+  font-size: var(--ks-text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.kingdom-chip:hover {
+  border-color: var(--ks-gold);
+  color: var(--ks-gold-bright);
+}
+
+.kingdom-chip-tag {
+  color: var(--ks-text-mute);
+  font-weight: 400;
 }
 
 .clock {
@@ -382,7 +512,7 @@ h1, h2, h3 {
   font-weight: 500;
   cursor: pointer;
   /* SVG chevron, positioned at the inline end */
-  background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23B9C2D3' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 9px center;
+  background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23BDB4A1' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 9px center;
 }
 
 [dir="rtl"] .lang-select {
@@ -461,15 +591,15 @@ h1, h2, h3 {
 
 .notice--info { --notice-tone: var(--ks-state-info); background: var(--ks-tint-indigo); }
 .notice--wait { --notice-tone: var(--ks-state-milestone); }
-.notice--warn { --notice-tone: var(--ks-state-stale); background: var(--ks-tint-weld); border-color: #D9C78E; }
-.notice--error { --notice-tone: var(--ks-state-loss); background: var(--ks-tint-madder); border-color: #D9B3AC; }
+.notice--warn { --notice-tone: var(--ks-state-stale); background: color-mix(in srgb, var(--ks-ember) 14%, var(--ks-panel)); border-color: color-mix(in srgb, var(--ks-ember) 45%, transparent); }
+.notice--error { --notice-tone: var(--ks-state-loss); background: var(--ks-tint-madder); border-color: color-mix(in srgb, var(--ks-enemy) 45%, transparent); }
 
 /* ------------------------------------------------------------- chronicle -- */
 .chronicle {
   margin-block-start: 12px;
   padding-block: 8px;
-  background: var(--ks-linen-deep);
-  border-block: var(--ks-stitch-rule);
+  background: var(--ks-panel);
+  border-block: 1px solid var(--ks-line);
   /* aligns inner padding with .page on wide screens */
   --chronicle-pad: max(var(--ks-gutter), calc((100% - var(--ks-content-max)) / 2 + var(--ks-gutter)));
 }
@@ -477,7 +607,7 @@ h1, h2, h3 {
 .chronicle-title {
   margin: 0 0 6px;
   padding-inline: var(--chronicle-pad);
-  color: var(--ks-mute);
+  color: var(--ks-gold);
   font-size: var(--ks-text-xs);
   font-weight: 600;
   letter-spacing: var(--ks-tracking-label);
@@ -499,8 +629,8 @@ h1, h2, h3 {
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
   --chronicle-fade: min(40px, var(--chronicle-pad));
-  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--chronicle-fade)), transparent);
-  mask-image: linear-gradient(to right, #000 calc(100% - var(--chronicle-fade)), transparent);
+  -webkit-mask-image: linear-gradient(to right, var(--ks-shade) calc(100% - var(--chronicle-fade)), transparent);
+  mask-image: linear-gradient(to right, var(--ks-shade) calc(100% - var(--chronicle-fade)), transparent);
 }
 
 .chronicle-strip::-webkit-scrollbar {
@@ -508,8 +638,8 @@ h1, h2, h3 {
 }
 
 .chronicle-strip:dir(rtl) {
-  -webkit-mask-image: linear-gradient(to left, #000 calc(100% - var(--chronicle-fade)), transparent);
-  mask-image: linear-gradient(to left, #000 calc(100% - var(--chronicle-fade)), transparent);
+  -webkit-mask-image: linear-gradient(to left, var(--ks-shade) calc(100% - var(--chronicle-fade)), transparent);
+  mask-image: linear-gradient(to left, var(--ks-shade) calc(100% - var(--chronicle-fade)), transparent);
 }
 
 .chronicle-strip:focus-visible {
@@ -548,7 +678,7 @@ a.chip::before {
 }
 
 a.chip:hover {
-  background: #fff;
+  background: var(--ks-panel-raised);
   color: var(--ks-ink);
 }
 
@@ -743,7 +873,7 @@ a.chip:hover .chip-text {
 
 .badge-stale {
   background: var(--ks-state-stale);
-  color: var(--ks-ink);
+  color: var(--ks-on-gold);
   font-size: var(--ks-text-xs);
 }
 
@@ -752,94 +882,172 @@ a.chip:hover .chip-text {
   inline-size: 100%;
   max-inline-size: var(--ks-content-max);
   margin-inline: auto;
-  padding-block: 16px 24px;
+  padding-block: 20px 28px;
   padding-inline: var(--ks-gutter);
-  border-block-start: 1px solid var(--ks-hairline);
-  color: var(--ks-mute);
+  border-block-start: 1px solid var(--ks-line);
+  color: var(--ks-text-mute);
   font-size: var(--ks-text-sm);
+  line-height: 1.6;
 }
 
 .site-footer p {
   margin: 0 0 4px;
 }
 
+.site-footer a {
+  color: var(--ks-gold);
+}
+
+.site-footer a:hover {
+  color: var(--ks-gold-bright);
+}
+
 /* -------------------------------------------------- phone bottom tab bar -- */
+/* Five destinations in a 72px bar: an outline icon over its label; the current one carries a gold tint (mockup D). */
 .tabbar {
   position: fixed;
   inset-inline: 0;
   inset-block-end: 0;
   z-index: 1030;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 2px;
   block-size: calc(var(--ks-tabbar-h) + env(safe-area-inset-bottom, 0px));
-  padding-block-end: env(safe-area-inset-bottom, 0px);
-  background: var(--ks-indigo);
-  border-block-start: 3px solid var(--ks-wool-weld);
+  padding-block: 6px calc(6px + env(safe-area-inset-bottom, 0px));
+  padding-inline: 4px;
+  background: color-mix(in srgb, var(--ks-bg) 94%, transparent);
+  border-block-start: 1px solid var(--ks-line-gold);
 }
 
 body {
   padding-block-end: calc(var(--ks-tabbar-h) + env(safe-area-inset-bottom, 0px));
 }
 
-.tab-more {
-  display: flex;
-}
-
 .tab {
   display: flex;
-  flex: 1;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 4px;
+  min-block-size: 44px;
   min-inline-size: 0;
-  padding: 0 2px;
+  margin: 0;
+  padding: 4px 2px;
   border: 0;
+  border-radius: var(--ks-radius);
   background: transparent;
-  color: var(--ks-on-indigo-muted);
+  color: var(--ks-text-mute);
   font: inherit;
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
+  font-weight: 500;
   line-height: 1.2;
   text-align: center;
   text-decoration: none;
   overflow-wrap: anywhere;
+  cursor: pointer;
 }
 
-.tab::before {
-  content: "";
-  inline-size: 22px;
-  block-size: 4px;
-  border-radius: 2px;
-  background: var(--ks-indigo-marker);
-  transition: background-color 200ms var(--ks-ease-out), inline-size 200ms var(--ks-ease-out);
+.tab-icon {
+  flex: none;
+  inline-size: 24px;
+  block-size: 24px;
 }
 
-.tab:hover,
-.tab[aria-current="page"],
-.tab.is-active,
-.tab[aria-expanded="true"] {
-  color: #fff;
+.tab:hover {
+  color: var(--ks-text);
 }
 
-.tab[aria-current="page"]::before,
-.tab.is-active::before {
-  inline-size: 28px;
-  background: var(--ks-wool-weld);
+.tab[aria-current="page"] {
+  color: var(--ks-gold-bright);
+  background: var(--ks-tint-weld);
 }
 
-.tab-more .dropdown-menu {
-  margin-block-end: 8px !important;
+/* "More" is a native disclosure: its summary is the tab, and the sheet rises above the bar. */
+.kc-more {
+  display: flex;
+  min-inline-size: 0;
 }
 
-.tab-more .dropdown-item {
+.kc-more > summary {
+  flex: 1 1 auto;
+  list-style: none;
+}
+
+.kc-more > summary::-webkit-details-marker {
+  display: none;
+}
+
+.kc-more[open] > summary {
+  color: var(--ks-text);
+  background: var(--ks-tint-weld);
+}
+
+.kc-more-sheet {
+  display: none;
+}
+
+.kc-more[open] > .kc-more-sheet {
+  display: block;
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 100%;
+  max-block-size: 60vh;
+  overflow-y: auto;
+  padding: 8px var(--ks-gutter) 12px;
+  background: var(--ks-panel);
+  border-block-start: 1px solid var(--ks-line-gold);
+  border-start-start-radius: var(--ks-radius-lg);
+  border-start-end-radius: var(--ks-radius-lg);
+  box-shadow: var(--ks-shadow-raised);
+}
+
+.kc-more-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kc-more-list > li + li {
+  border-block-start: 1px solid var(--ks-line);
+}
+
+/* Group headings in the More sheet: the tab name over that tab's pages. */
+.kc-more-heading {
+  margin: 8px 0 0;
+  padding: 8px 12px 4px;
+  color: var(--ks-gold);
+  font-family: var(--ks-font-display);
+  font-size: var(--ks-text-xs);
+  font-weight: 700;
+  letter-spacing: var(--ks-tracking-label);
+  text-transform: uppercase;
+}
+
+
+
+:lang(ar) .kc-more-heading {
+  letter-spacing: 0;
+}
+
+.kc-more-link {
   display: flex;
   align-items: center;
   min-block-size: 44px;
+  padding-inline: 12px;
+  color: var(--ks-text);
+  font-size: var(--ks-text-md);
+  text-decoration: none;
 }
 
-.dropdown-item[aria-current="page"] {
+.kc-more-link:hover {
+  background: var(--ks-panel-raised);
+}
+
+.kc-more-link[aria-current="page"] {
+  color: var(--ks-gold-bright);
   font-weight: 600;
-  background: var(--ks-tint-woad);
+  background: var(--ks-tint-weld);
 }
 
 /* ------------------------------------------------------------- ≥ 768px -- */
@@ -861,52 +1069,75 @@ body {
     margin-inline-end: 0;
   }
 
-  /* The menu takes the room left between the brand and the tools. Without scripts it wraps onto a second row; with
-     scripts the links that do not fit move into "More" (site.js, fitTopnav). */
+  /* The five destinations in the row; a destination with several pages opens a dropdown of them. */
   .topnav {
     display: flex;
     flex: 1 1 0;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: stretch;
     min-inline-size: 0;
-    gap: 0 4px;
+    gap: 0 2px;
     margin-inline-start: 16px;
     align-self: stretch;
     margin-block: -6px;
   }
 
-  .js .topnav {
-    flex-wrap: nowrap;
+  .topnav-item {
+    display: flex;
   }
 
-  .topnav-link {
+  .topnav-link,
+  .topnav-btn {
     position: relative;
     display: flex;
     flex-shrink: 0;
     align-items: center;
+    gap: 6px;
     min-block-size: 44px;
     padding-inline: 10px;
-    color: var(--ks-on-indigo-muted);
+    border: 0;
+    background: none;
+    color: var(--ks-text-mute);
+    font: inherit;
     font-size: 0.875rem;
     font-weight: 500;
     white-space: nowrap;
     text-decoration: none;
+    cursor: pointer;
   }
 
-  .topnav-link[hidden],
-  .topnav-more[hidden] {
-    display: none;
+  .topnav-link::after,
+  .topnav-btn::after {
+    content: "";
+    position: absolute;
+    inset-inline: 10px;
+    inset-block-end: 0;
+    block-size: 2px;
+    background: transparent;
+    transition: background-color 200ms var(--ks-ease-out);
   }
 
-  .topnav-more {
-    display: flex;
-    flex-shrink: 0;
+  .topnav-link:hover,
+  .topnav-btn:hover,
+  .topnav-btn[aria-expanded="true"],
+  .topnav-link[aria-current="page"],
+  .topnav-btn[aria-current="page"] {
+    color: var(--ks-text);
   }
 
-  .topnav-more-btn {
-    gap: 6px;
-    border: 0;
-    background: none;
+  .topnav-link[aria-current="page"],
+  .topnav-btn[aria-current="page"] {
+    color: var(--ks-gold-bright);
+  }
+
+  .topnav-link:hover::after,
+  .topnav-btn:hover::after {
+    background: var(--ks-line-gold);
+  }
+
+  .topnav-link[aria-current="page"]::after,
+  .topnav-btn[aria-current="page"]::after {
+    background: var(--ks-gold);
   }
 
   .topnav-caret {
@@ -916,42 +1147,27 @@ body {
     border-block-start: 5px solid currentColor;
   }
 
-  .topnav-more-btn.is-active {
-    color: #fff;
+  .topnav .dropdown-menu {
+    --bs-dropdown-bg: var(--ks-panel);
+    --bs-dropdown-border-color: var(--ks-line-gold);
+    --bs-dropdown-link-color: var(--ks-text);
+    --bs-dropdown-link-hover-color: var(--ks-gold-bright);
+    --bs-dropdown-link-hover-bg: var(--ks-panel-raised);
+    --bs-dropdown-link-active-color: var(--ks-gold-bright);
+    --bs-dropdown-link-active-bg: var(--ks-tint-weld);
   }
 
-  .topnav-more-btn.is-active::after {
-    background: var(--ks-wool-weld);
+  .topnav .dropdown-item {
+    display: flex;
+    align-items: center;
+    min-block-size: 44px;
   }
 
-  .topnav-more .dropdown-item[aria-current="page"] {
+  .topnav .dropdown-item[aria-current="page"] {
     font-weight: 600;
   }
 
-  .topnav-link::after {
-    content: "";
-    position: absolute;
-    inset-inline: 10px;
-    inset-block-end: 0;
-    block-size: 4px;
-    border-radius: 2px 2px 0 0;
-    background: transparent;
-    transition: background-color 200ms var(--ks-ease-out);
-  }
-
-  .topnav-link:hover,
-  .topnav-link[aria-current="page"] {
-    color: #fff;
-  }
-
-  .topnav-link:hover::after {
-    background: var(--ks-indigo-marker);
-  }
-
-  .topnav-link[aria-current="page"]::after {
-    background: var(--ks-wool-weld);
-  }
-
+  /* Between 768px and 1100px the UTC clock would push the menu off its row; the menu and the tools win. */
   .clock {
     flex-direction: row;
     align-items: center;
@@ -960,6 +1176,28 @@ body {
 
   .page-title {
     font-size: 1.75rem;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1099.98px) {
+  .clock {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .kingdom-chip-tag {
+    display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .brand {
+    font-size: 1rem;
+  }
+
+  .shell-bar {
+    gap: 6px;
   }
 }
 
@@ -985,14 +1223,10 @@ body {
   }
 }
 
-@media (max-width: 380px) {
-  .brand {
-    font-size: 1rem;
-  }
-
-  .shell-bar {
-    gap: 6px;
-  }
+/* Arabic joins its letters: the Latin capitals and spacing of the site name do not apply. */
+:lang(ar) .brand-name {
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 /* ------------------------------------------------------- reduced motion -- */
@@ -1000,14 +1234,8 @@ body {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-
-  .chip--new::after {
-    animation: none;
+    animation: none !important;
+    transition-duration: 0s !important;
   }
 }
 
@@ -1323,8 +1551,8 @@ body {
 .btn.admin-btn-danger:hover,
 .btn.admin-btn-danger:active {
   border-color: var(--ks-wool-madder);
-  background: var(--ks-wool-madder);
-  color: #fff;
+  background: var(--ks-enemy);
+  color: var(--ks-on-gold);
 }
 
 /* A label and a value per line, for small status facts inside a card. */
@@ -1707,15 +1935,15 @@ body {
    cover scrolls with the content and hides the shadow once the last column is in view. */
 .panel.table-responsive {
   background:
-    linear-gradient(to left, var(--ks-card) 30%, rgb(243 244 240 / 0)) right center / 40px 100% no-repeat local,
-    linear-gradient(to left, rgb(31 45 69 / 0.16), rgb(31 45 69 / 0)) right center / 14px 100% no-repeat scroll,
+    linear-gradient(to left, var(--ks-card) 30%, transparent) right center / 40px 100% no-repeat local,
+    linear-gradient(to left, color-mix(in srgb, var(--ks-shade) 16%, transparent), transparent) right center / 14px 100% no-repeat scroll,
     var(--ks-card);
 }
 
 .panel.table-responsive:dir(rtl) {
   background:
-    linear-gradient(to right, var(--ks-card) 30%, rgb(243 244 240 / 0)) left center / 40px 100% no-repeat local,
-    linear-gradient(to right, rgb(31 45 69 / 0.16), rgb(31 45 69 / 0)) left center / 14px 100% no-repeat scroll,
+    linear-gradient(to right, var(--ks-card) 30%, transparent) left center / 40px 100% no-repeat local,
+    linear-gradient(to right, color-mix(in srgb, var(--ks-shade) 16%, transparent), transparent) left center / 14px 100% no-repeat scroll,
     var(--ks-card);
 }
 
@@ -2876,7 +3104,7 @@ th[aria-sort="descending"] .sort-up {
 }
 
 /* ------------------------------------------------------------ brand line -- */
-/* The stitched shield on the start side, spanning the name and the kingdom line (DESIGN.md, Logo). */
+/* The stitched shield on the start side, the name beside it (DESIGN.md, Logo). */
 .brand {
   display: inline-grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -2886,27 +3114,25 @@ th[aria-sort="descending"] .sort-up {
 }
 
 .brand-mark {
-  grid-row: 1 / span 2;
+  grid-row: 1;
   inline-size: 32px;
   block-size: 32px;
   flex: none;
 }
 
-.brand > .brand-name,
-.brand > .brand-sub {
+.brand > .brand-name {
   grid-column: 2;
   justify-self: start;
 }
 
-/* Phones: the clock, language and account buttons leave no room for the name, which would cut to "Kin…". The shield
+/* Phones: the clock, kingdom and language controls leave no room for the name, which would cut to "Kin…". The shield
    stands alone; the name stays in the link for screen readers. */
 @media (max-width: 480px) {
   .brand {
     column-gap: 0;
   }
 
-  .brand > .brand-name,
-  .brand > .brand-sub {
+  .brand > .brand-name {
     position: absolute;
     inline-size: 1px;
     block-size: 1px;
@@ -2914,13 +3140,6 @@ th[aria-sort="descending"] .sort-up {
     clip-path: inset(50%);
     white-space: nowrap;
   }
-}
-
-.brand-sub {
-  color: var(--ks-on-indigo-muted);
-  font-size: var(--ks-text-xs);
-  font-weight: 400;
-  letter-spacing: 0;
 }
 
 /* ------------------------------------------------------------------ home -- */
@@ -3263,7 +3482,7 @@ a.home-vs-side:hover .home-vs-name {
   display: flex; align-items: center; justify-content: center; gap: 12px;
   inline-size: 100%; min-block-size: 48px; padding: 8px 16px;
   border: 1px solid var(--ks-stitch); border-radius: var(--ks-radius);
-  background: #fff; color: var(--ks-ink);
+  background: var(--ks-card); color: var(--ks-text);
   font: inherit; font-weight: 500; line-height: 1.3; cursor: pointer;
 }
 .provider-btn:hover { border-color: var(--ks-action); background: var(--ks-tint-woad); }
@@ -3274,7 +3493,7 @@ a.home-vs-side:hover .home-vs-name {
 .avatar { flex: none; border-radius: 50%; object-fit: cover; background: var(--ks-linen-deep); }
 .avatar--sm { inline-size: 36px; block-size: 36px; }
 .avatar--lg { inline-size: 56px; block-size: 56px; }
-.avatar--initial { display: inline-grid; place-items: center; background: var(--ks-wool-woad); color: #fff; font-weight: 600; line-height: 1; user-select: none; }
+.avatar--initial { display: inline-grid; place-items: center; background: var(--ks-wool-woad); color: var(--ks-on-gold); font-weight: 600; line-height: 1; user-select: none; }
 .avatar--sm.avatar--initial { font-size: var(--ks-text-md); }
 .avatar--lg.avatar--initial { font-size: var(--ks-text-xl); }
 
@@ -3299,8 +3518,8 @@ a.home-vs-side:hover .home-vs-name {
 .acct-danger summary:focus-visible { outline: 2px solid var(--ks-focus); outline-offset: 2px; }
 .acct-danger p { max-inline-size: 65ch; }
 .acct-danger form { margin-block-end: 14px; }
-.acct-delete-btn { --bs-btn-color: #fff; --bs-btn-bg: var(--ks-wool-madder); --bs-btn-border-color: var(--ks-wool-madder);
-  --bs-btn-hover-color: #fff; --bs-btn-hover-bg: #86301F; --bs-btn-hover-border-color: #86301F; --bs-btn-active-bg: #86301F; --bs-btn-active-border-color: #86301F; }
+.acct-delete-btn { --bs-btn-color: var(--ks-on-gold); --bs-btn-bg: var(--ks-enemy); --bs-btn-border-color: var(--ks-enemy);
+  --bs-btn-hover-color: var(--ks-on-gold); --bs-btn-hover-bg: var(--ks-ember); --bs-btn-hover-border-color: var(--ks-ember); --bs-btn-active-bg: var(--ks-ember); --bs-btn-active-border-color: var(--ks-ember); }
 
 .acct-menu { position: relative; }
 .acct-btn { display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
@@ -3312,7 +3531,7 @@ a.home-vs-side:hover .home-vs-name {
   border: 1px solid var(--ks-on-indigo-line); border-radius: 6px;
   color: var(--ks-on-indigo); font-size: var(--ks-text-sm); font-weight: 500; text-decoration: none;
 }
-.acct-signin:hover { border-color: var(--ks-on-indigo-muted); color: #fff; }
+.acct-signin:hover { border-color: var(--ks-on-indigo-muted); color: var(--ks-text); }
 .acct-signin-text { display: none; }
 .acct-dropdown { min-inline-size: 12rem; max-inline-size: 18rem; }
 .acct-dropdown-name { padding: 8px 16px; color: var(--ks-mute); font-size: var(--ks-text-sm); font-weight: 600; overflow-wrap: anywhere; }
@@ -3357,6 +3576,13 @@ a.home-vs-side:hover .home-vs-name {
 .plan-limits dd { margin: 0; font-weight: 600; }
 .plan-current { margin: 0; color: var(--ks-sage-ink); font-weight: 600; }
 .plan-soon { min-block-size: 44px; }
+/* Disabled "coming soon": readable muted text, not the faded primary blue (opacity .65 on dark failed AA) */
+.plan-soon:disabled {
+  --bs-btn-disabled-color: var(--ks-mute);
+  --bs-btn-disabled-border-color: var(--ks-hairline);
+  --bs-btn-disabled-bg: transparent;
+  --bs-btn-disabled-opacity: 1;
+}
 .plans-note { margin-block-start: 16px; }
 @media (min-width: 768px) {
   .plan-list { grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
@@ -3450,7 +3676,7 @@ a.home-vs-side:hover .home-vs-name {
   max-inline-size: 32rem;
 }
 
-.admin-state--warn { --state-tone: var(--ks-state-milestone); }
+.admin-state--warn { --state-tone: var(--ks-state-stale); }
 
 .log-check {
   align-self: center;
@@ -3829,7 +4055,7 @@ main[aria-busy="true"] .stat-strip::before {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent) var(--ks-track);
+  background: linear-gradient(90deg, transparent, var(--ks-shimmer), transparent) var(--ks-track);
   background-size: 200% 100%;
   opacity: 0.7;
   animation: skeleton 1.2s linear infinite;
@@ -3898,7 +4124,7 @@ main[aria-busy="true"] .stat-strip::before {
 
 .giftcode-code {
   color: inherit;
-  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-family: var(--ks-font-mono);
   font-size: var(--ks-text-xl);
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -3990,7 +4216,7 @@ main[aria-busy="true"] .stat-strip::before {
 .signup-mine { margin-block: 16px; }
 .signup-withdraw { margin-block: 8px 24px; }
 .signup-share { margin-block: 24px; }
-.signup-qr { display: block; inline-size: 180px; block-size: 180px; padding: 8px; background: #fff; border: 1px solid var(--ks-hairline); border-radius: var(--ks-radius-sm); }
+.signup-qr { display: block; inline-size: 180px; block-size: 180px; padding: 8px; background: var(--ks-qr-paper); border: 1px solid var(--ks-hairline); border-radius: var(--ks-radius-sm); }
 
 .signup-hours { margin: 0; padding: 0; border: 0; }
 .hour-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
@@ -4005,7 +4231,7 @@ main[aria-busy="true"] .stat-strip::before {
   background: var(--ks-card);
   font-variant-numeric: tabular-nums;
 }
-.hour-chip input:checked + span { background: var(--ks-action); border-color: var(--ks-action); color: #fff; font-weight: 600; }
+.hour-chip input:checked + span { background: var(--ks-action); border-color: var(--ks-action); color: var(--ks-on-gold); font-weight: 600; }
 .hour-chip input:focus-visible + span { outline: 2px solid var(--ks-focus); outline-offset: 2px; }
 
 .attendance-form { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -4132,6 +4358,7 @@ main[aria-busy="true"] .stat-strip::before {
 /* Arabic captions read one step larger: joined letters lose detail first in sunlight on small screens. */
 :lang(ar) {
   --ks-text-xs: 0.8125rem;
+  --ks-font-display: "Reem Kufi", sans-serif;
 }
 
 /* Links inside running text and meta lines keep their line height but get a taller hit area. */
@@ -4239,12 +4466,12 @@ a.chip::after {
 /* A nav row cut off at its end edge fades there, so it reads as "scroll for more". */
 .admin-cats.is-cut,
 .admin-subnav.is-cut {
-  mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+  mask-image: linear-gradient(to right, var(--ks-shade) calc(100% - 40px), transparent);
 }
 
 .admin-cats.is-cut:dir(rtl),
 .admin-subnav.is-cut:dir(rtl) {
-  mask-image: linear-gradient(to left, #000 calc(100% - 40px), transparent);
+  mask-image: linear-gradient(to left, var(--ks-shade) calc(100% - 40px), transparent);
 }
 
 /* A card that opens straight onto its folds needs no rule above the first one. */
@@ -4386,4 +4613,602 @@ a.chip::after {
   padding: 10px 12px;
   color: var(--ks-mute);
   font-size: var(--ks-text-sm);
+}
+
+/* --- kc components --- */
+/* The Kingdom Command vocabulary. Later page redesigns build from these classes; colours come from the tokens. */
+
+/* Containers */
+.kc-panel {
+  position: relative;
+  padding: 14px;
+  border: 1px solid var(--ks-line);
+  border-radius: var(--ks-radius-lg);
+  background: var(--ks-panel);
+  color: var(--ks-text);
+}
+
+.kc-panel--gold {
+  border-color: color-mix(in srgb, var(--ks-gold) 50%, transparent);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--ks-gold) 10%, var(--ks-panel)),
+    color-mix(in srgb, var(--ks-gold-edge) 12%, var(--ks-bg))
+  );
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--ks-gold-edge) 40%, var(--ks-bg));
+}
+
+.kc-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 18px;
+  border: 1px solid color-mix(in srgb, var(--ks-gold) 45%, transparent);
+  border-radius: var(--ks-radius-lg);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--ks-gold-edge) 22%, var(--ks-bg)), var(--ks-panel) 70%);
+  color: var(--ks-text);
+}
+
+/* Hidden until the sheen animation raises it, so with animation off no static band is left */
+.kc-hero > .kc-sheen {
+  position: absolute;
+  z-index: 0;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 30%;
+  opacity: 0;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ks-gold-bright) 18%, transparent), transparent);
+  pointer-events: none;
+}
+
+/* Hero content sits above the sheen and the embers */
+.kc-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+.kc-hero > .kc-ember-field {
+  position: absolute;
+  z-index: 0;
+}
+
+.kc-section-title {
+  margin: 22px 2px 10px;
+  font-family: var(--ks-font-display);
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ks-gold-bright);
+}
+
+/* Actions: a pressable gold button with a 4px bottom edge that collapses when pressed */
+.kc-btn {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--ks-radius);
+  background: linear-gradient(180deg, var(--ks-gold-bright), var(--ks-gold-deep));
+  color: var(--ks-on-gold);
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: none;
+  box-shadow: 0 4px 0 var(--ks-gold-edge);
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+
+.kc-btn:hover {
+  color: var(--ks-on-gold);
+  filter: brightness(1.06);
+}
+
+.kc-btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--ks-gold-edge);
+}
+
+.kc-btn:focus-visible {
+  outline: 2px solid var(--ks-focus);
+  outline-offset: 3px;
+}
+
+.kc-btn--ghost {
+  border: 1px solid color-mix(in srgb, var(--ks-gold) 45%, transparent);
+  background: transparent;
+  color: var(--ks-gold-bright);
+  box-shadow: none;
+}
+
+.kc-btn--ghost:hover {
+  color: var(--ks-gold-bright);
+  background: color-mix(in srgb, var(--ks-gold) 10%, transparent);
+}
+
+.kc-btn--ghost:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+/* A flat fill, so dark ink on it holds 4.5:1 at every point behind the label */
+.kc-btn--danger {
+  background: var(--ks-enemy);
+  color: var(--ks-on-gold);
+  box-shadow: 0 4px 0 var(--ks-cat-crimson-edge);
+}
+
+.kc-btn--danger:active {
+  box-shadow: 0 0 0 var(--ks-cat-crimson-edge);
+}
+
+/* Bootstrap's primary and outline buttons take the same gold and the same pressed edge.
+   The gold gradient and the edge apply only to enabled buttons; a disabled one lies flat and muted. */
+.btn-primary:not(:disabled):not(.disabled) {
+  background-image: linear-gradient(180deg, var(--ks-gold-bright), var(--ks-gold-deep));
+  box-shadow: 0 4px 0 var(--ks-gold-edge);
+  transition: transform 0.08s, box-shadow 0.08s, filter 0.08s;
+}
+
+.btn-primary:not(:disabled):not(.disabled):hover {
+  filter: brightness(1.06);
+}
+
+.btn-primary:not(:disabled):not(.disabled):active {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--ks-gold-edge);
+}
+
+.btn-primary:disabled,
+.btn-primary.disabled {
+  background-color: var(--ks-panel-raised);
+  background-image: none;
+  border-color: var(--ks-line);
+  color: var(--ks-text-faint);
+  box-shadow: none;
+}
+
+.btn-outline-primary:not(:disabled):not(.disabled):active {
+  transform: translateY(2px);
+}
+
+/* Countdowns: a <time data-countdown> inside .kc-count-value ticks once a second */
+.kc-count {
+  display: grid;
+  gap: 2px;
+  padding: 10px;
+  border: 1px solid color-mix(in srgb, var(--ks-gold) 20%, transparent);
+  border-radius: var(--ks-radius);
+  background: color-mix(in srgb, var(--ks-shade) 35%, transparent);
+}
+
+.kc-count-label {
+  font-size: var(--ks-text-sm);
+  letter-spacing: 0.06em;
+  color: var(--ks-text-mute);
+}
+
+.kc-count-value {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-family: var(--ks-font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ks-gold-bright);
+}
+
+/* Split bar: us on the left, them on the right; --kc-split sets our share */
+.kc-split {
+  display: flex;
+  direction: ltr; /* us always on the left, in both languages */
+  block-size: 10px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: var(--ks-line);
+}
+
+.kc-split-us {
+  width: var(--kc-split, 50%);
+  background: linear-gradient(90deg, var(--ks-gold-deep), var(--ks-gold-bright));
+  transition: width 0.4s var(--ks-ease-out);
+}
+
+.kc-split-them {
+  flex: 1;
+  background: linear-gradient(90deg, var(--ks-cat-crimson-bottom), var(--ks-enemy));
+}
+
+/* Feed: rows with a tinted icon square; the tint is the tone at 16 percent over the page */
+.kc-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kc-feed-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--ks-line);
+  border-radius: var(--ks-radius);
+  background: var(--ks-panel);
+  color: var(--ks-text);
+  text-decoration: none;
+}
+
+.kc-feed-row:hover {
+  color: var(--ks-text);
+  border-color: var(--ks-line-gold);
+}
+
+.kc-feed-row:focus-visible {
+  outline: 2px solid var(--ks-focus);
+  outline-offset: 2px;
+}
+
+.kc-feed-icon {
+  --kc-tone: var(--ks-gold);
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--kc-tone) 16%, transparent);
+  color: var(--kc-tone);
+}
+
+.kc-feed-icon--gold {
+  --kc-tone: var(--ks-gold);
+}
+
+.kc-feed-icon--ember {
+  --kc-tone: var(--ks-ember);
+}
+
+.kc-feed-icon--win {
+  --kc-tone: var(--ks-win);
+}
+
+.kc-feed-icon--enemy {
+  --kc-tone: var(--ks-enemy-text);
+}
+
+.kc-feed-icon--info {
+  --kc-tone: var(--ks-info);
+}
+
+.kc-feed-title {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.kc-feed-meta {
+  display: block;
+  font-size: var(--ks-text-sm);
+  color: var(--ks-text-mute);
+}
+
+/* Tiles: a gradient icon square with an inset bottom edge, lifting on hover */
+.kc-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.kc-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 6px;
+  border: 1px solid var(--ks-line);
+  border-radius: var(--ks-radius-lg);
+  background: var(--ks-panel);
+  color: var(--ks-text);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.kc-tile:hover {
+  color: var(--ks-text);
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--ks-gold) 55%, transparent);
+}
+
+.kc-tile:focus-visible {
+  outline: 2px solid var(--ks-focus);
+  outline-offset: 2px;
+}
+
+.kc-tile-icon {
+  --kc-cat-top: var(--ks-cat-gold-top);
+  --kc-cat-bottom: var(--ks-cat-gold-bottom);
+  --kc-cat-edge: var(--ks-cat-gold-edge);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 46px;
+  block-size: 46px;
+  border-radius: 13px;
+  background: linear-gradient(180deg, var(--kc-cat-top), var(--kc-cat-bottom));
+  box-shadow: inset 0 -4px 0 var(--kc-cat-edge);
+  color: var(--ks-on-gold);
+}
+
+.kc-tile-icon--gold {
+  --kc-cat-top: var(--ks-cat-gold-top);
+  --kc-cat-bottom: var(--ks-cat-gold-bottom);
+  --kc-cat-edge: var(--ks-cat-gold-edge);
+}
+
+.kc-tile-icon--ember {
+  --kc-cat-top: var(--ks-cat-ember-top);
+  --kc-cat-bottom: var(--ks-cat-ember-bottom);
+  --kc-cat-edge: var(--ks-cat-ember-edge);
+}
+
+.kc-tile-icon--sage {
+  --kc-cat-top: var(--ks-cat-sage-top);
+  --kc-cat-bottom: var(--ks-cat-sage-bottom);
+  --kc-cat-edge: var(--ks-cat-sage-edge);
+}
+
+.kc-tile-icon--crimson {
+  --kc-cat-top: var(--ks-cat-crimson-top);
+  --kc-cat-bottom: var(--ks-cat-crimson-bottom);
+  --kc-cat-edge: var(--ks-cat-crimson-edge);
+}
+
+.kc-tile-icon--violet {
+  --kc-cat-top: var(--ks-cat-violet-top);
+  --kc-cat-bottom: var(--ks-cat-violet-bottom);
+  --kc-cat-edge: var(--ks-cat-violet-edge);
+}
+
+.kc-tile-icon--teal {
+  --kc-cat-top: var(--ks-cat-teal-top);
+  --kc-cat-bottom: var(--ks-cat-teal-bottom);
+  --kc-cat-edge: var(--ks-cat-teal-edge);
+}
+
+/* Chips, the live dot, and code */
+.kc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid color-mix(in srgb, var(--ks-gold) 40%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ks-gold) 14%, transparent);
+  color: var(--ks-gold-bright);
+  font-size: var(--ks-text-sm);
+  font-weight: 600;
+}
+
+.kc-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--ks-gold);
+}
+
+.kc-live::before {
+  content: "";
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: kc-pulse 1.6s ease-in-out infinite;
+}
+
+.kc-code {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: var(--ks-radius-sm);
+  background: color-mix(in srgb, var(--ks-gold) 10%, var(--ks-panel));
+  font-family: var(--ks-font-mono);
+  font-size: 0.92em;
+  color: var(--ks-gold-bright);
+}
+
+/* Tables, form controls and notices pick up the same tokens */
+.table thead th {
+  font-size: var(--ks-text-sm);
+  letter-spacing: var(--ks-tracking-label);
+  color: var(--ks-gold-bright);
+  border-bottom-color: var(--ks-line-gold);
+}
+
+.form-label {
+  color: var(--ks-text-mute);
+  font-size: 13px;
+}
+
+.form-control::placeholder {
+  color: var(--ks-text-faint);
+}
+
+.form-control:focus-visible,
+.form-select:focus-visible {
+  outline: 2px solid var(--ks-focus);
+  outline-offset: 2px;
+}
+
+/* --- kc motion --- */
+/* Entrances start at .35 opacity, never 0, and last 400ms or less. Stagger with style="--kc-delay: 120ms". */
+/* Utilities fill backwards only, so a finished entrance never overrides a hover transform. */
+
+@keyframes kc-rise {
+  from {
+    opacity: 0.35;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes kc-slide {
+  from {
+    opacity: 0.35;
+    transform: translateX(var(--kc-slide-x, -14px));
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The band is 30% of the hero wide and starts and ends fully outside it, so the sweep crosses the whole hero. */
+@keyframes kc-sheen {
+  0% {
+    transform: translateX(calc(var(--kc-sheen-dir, 1) * -110%));
+    opacity: 0;
+  }
+
+  15%,
+  85% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateX(calc(var(--kc-sheen-dir, 1) * 440%));
+    opacity: 0;
+  }
+}
+
+@keyframes kc-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 60%, transparent);
+  }
+
+  50% {
+    opacity: 0.6;
+    box-shadow: 0 0 0 6px color-mix(in srgb, currentColor 0%, transparent);
+  }
+}
+
+@keyframes kc-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+
+  50% {
+    transform: translateY(-4px) rotate(-3deg);
+  }
+}
+
+/* Moves by transform only (no layout per frame). The band starts at -50% of the button and ends at 130%, which is
+   600% of its own 30% width. skewX stays in the keyframes because they replace the element's transform. */
+@keyframes kc-glint {
+  0% {
+    transform: translateX(0) skewX(-20deg);
+  }
+
+  55%,
+  100% {
+    transform: translateX(calc(var(--kc-glint-dir, 1) * 600%)) skewX(-20deg);
+  }
+}
+
+@keyframes kc-ember {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+
+  20% {
+    opacity: 0.9;
+  }
+
+  100% {
+    transform: translateY(-140px);
+    opacity: 0;
+  }
+}
+
+.kc-rise {
+  animation: kc-rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: var(--kc-delay, 0ms);
+}
+
+.kc-slide {
+  --kc-slide-x: -14px;
+  animation: kc-slide 0.4s ease-out backwards;
+  animation-delay: var(--kc-delay, 0ms);
+}
+
+[dir="rtl"] .kc-slide {
+  --kc-slide-x: 14px;
+}
+
+.kc-sheen {
+  animation: kc-sheen 4.5s ease-in-out infinite;
+}
+
+/* Right to left the band starts at the right edge and sweeps left, as kc-slide mirrors */
+[dir="rtl"] .kc-hero {
+  --kc-sheen-dir: -1;
+}
+
+.kc-pulse {
+  animation: kc-pulse 1.6s ease-in-out infinite;
+}
+
+.kc-bob {
+  animation: kc-bob 2.4s ease-in-out infinite;
+}
+
+/* The glint sweeps across a .kc-btn, which clips it */
+.kc-glint {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: -50%;
+  width: 30%;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ks-text) 60%, transparent), transparent);
+  transform: skewX(-20deg);
+  pointer-events: none;
+  animation: kc-glint 3.2s ease-in-out infinite;
+}
+
+[dir="rtl"] .kc-glint {
+  --kc-glint-dir: -1;
+}
+
+/* Decorative embers drift up inside .kc-ember-field, a positioned parent that ignores the pointer */
+.kc-ember-field {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.kc-ember {
+  position: absolute;
+  inline-size: 3px;
+  block-size: 3px;
+  border-radius: 50%;
+  background: var(--ks-ember);
+  opacity: 0; /* the animation raises it, so with animation off the dots vanish */
+  animation: kc-ember 5s linear infinite;
 }

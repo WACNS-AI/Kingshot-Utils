@@ -1,0 +1,52 @@
+# Rebuilds the Kingdom Command brand rasters from their SVG sources.
+#
+# Sources (edit these, then run this script):
+#   Kingshot-Utils/wwwroot/img/brand/mark.svg, mark-on-dark.svg, favicon.svg  (crest)
+#   scripts/brand/og-default.svg                                             (1200x630 share card)
+# Outputs:
+#   Kingshot-Utils/wwwroot/img/brand/apple-touch-icon.png (180), icon-192.png, icon-512.png, og-default.png
+#   Kingshot-Utils/wwwroot/favicon.ico (16, 32, 48)
+#
+# Tools (installed into %TEMP%\kc-brand-build, nothing is added to the repo):
+#   Node 18+ with npm:  @resvg/resvg-js@2 renders SVG to PNG.
+#   Python 3.11+:       pillow builds the ICO; fonttools + brotli convert the OFL woff2 fonts to TTF,
+#                       because the rasteriser reads TTF/OTF only. The text in og-default.svg uses
+#                       Cinzel and Readex Pro from wwwroot/fonts.
+#
+# Usage (from the repo root):  powershell -ExecutionPolicy Bypass -File scripts/brand/render.ps1
+$ErrorActionPreference = 'Stop'
+$repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+$work = Join-Path $env:TEMP 'kc-brand-build'
+$fonts = Join-Path $repo 'Kingshot-Utils\wwwroot\fonts'
+New-Item -ItemType Directory -Force -Path $work | Out-Null
+Push-Location $work
+try {
+    if (-not (Test-Path (Join-Path $work 'node_modules\@resvg\resvg-js'))) {
+        npm init -y | Out-Null
+        npm install '@resvg/resvg-js@2'
+    }
+    python -m pip install --quiet pillow fonttools brotli
+    python -m fontTools.ttLib.woff2 decompress -o (Join-Path $work 'cinzel.ttf') (Join-Path $fonts 'Cinzel-Variable.woff2')
+    python -m fontTools.ttLib.woff2 decompress -o (Join-Path $work 'readex.ttf') (Join-Path $fonts 'ReadexPro-Variable.woff2')
+
+    # PNGs (crest at 62% of the canvas on #0E0F14) and the OG card; ICO frames go to $work\png.
+    $env:NODE_PATH = Join-Path $work 'node_modules'
+    $env:KC_SCRATCH = $work
+    node (Join-Path $PSScriptRoot 'render.cjs') $repo $work
+    if ($LASTEXITCODE -ne 0) { throw "render.cjs failed" }
+
+    # Multi-size ICO from the 16/32/48 frames.
+    $py = @'
+import sys
+from PIL import Image
+work, out = sys.argv[1], sys.argv[2]
+imgs = [Image.open(f"{work}/png/ico-{s}.png").convert("RGBA") for s in (16, 32, 48)]
+imgs[-1].save(out, format="ICO", sizes=[(16, 16), (32, 32), (48, 48)], append_images=imgs[:-1])
+print("favicon.ico written")
+'@
+    $py | python - $work (Join-Path $repo 'Kingshot-Utils\wwwroot\favicon.ico')
+    if ($LASTEXITCODE -ne 0) { throw "ICO step failed" }
+}
+finally {
+    Pop-Location
+}

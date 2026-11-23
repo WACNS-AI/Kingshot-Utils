@@ -14,7 +14,7 @@ public class SiteSettingsServiceTests
         using var f = new SiteFactory();
         var s = await f.Services.GetRequiredService<ISiteSettingsService>().GetAsync();
 
-        Assert.Equal("Kingshot Utils", s.SiteName);
+        Assert.Equal("Kingdom Command", s.SiteName);
         Assert.Equal(["en", "ar"], s.EnabledCultures);
         Assert.Equal(3000, s.InteractiveDailyReserve);
         Assert.False(s.CachedOnlyMode);

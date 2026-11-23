@@ -13,7 +13,7 @@ namespace Kingshot_Utils.Tests.Accounts;
 /// <summary>A signed-in player's own home kingdom: saved on the account, used by home, KvK, events and the browse rule.</summary>
 public class PersonalHomeTests
 {
-    private static SiteFactory NewSite(FakeMightPulseClient fake)
+    internal static SiteFactory NewSite(FakeMightPulseClient fake)
     {
         fake.Kingdom.Returns(TestFixtures.Load<KingdomDetailDto>("kingdom_boards.json"));
         fake.Alliance.Returns(TestFixtures.Load<AllianceDto>("alliance_full.json"));
@@ -28,16 +28,16 @@ public class PersonalHomeTests
             });
     }
 
-    private static Task SiteHome(SiteFactory f, int kid) =>
+    internal static Task SiteHome(SiteFactory f, int kid) =>
         f.Services.GetRequiredService<ISiteSettingsService>().SaveAsync(new SiteSettings { HomeKingdomId = kid });
 
-    private static Task<UserSession> PlayerAsync(SiteFactory f) =>
+    internal static Task<UserSession> PlayerAsync(SiteFactory f) =>
         UserSession.SignedInAsync(f, SignInFlowTests.Id("Google", "home-user", name: "Home User"));
 
     private static Task<(int Kid, string? Tag)?> StoredAsync(SiteFactory f, long id) =>
         f.Services.CreateScope().ServiceProvider.GetRequiredService<UserHomeStore>().GetAsync(id);
 
-    private static Task<HttpResponseMessage> SaveAsync(UserSession s, string kingdom, string tag = "") =>
+    internal static Task<HttpResponseMessage> SaveAsync(UserSession s, string kingdom, string tag = "") =>
         s.PostFormAsync("/account", "/account/home", new() { ["kingdom"] = kingdom, ["tag"] = tag });
 
     [Fact]

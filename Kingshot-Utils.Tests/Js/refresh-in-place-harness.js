@@ -24,7 +24,7 @@ async function run(fetchImpl, answer) {
     querySelector: () => button, submit: () => { log.plainSubmit = true; } };
   const win = { location: { pathname: '/players/1', search: '', reload() {}, assign: u => { log.assigned = u; } },
     sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} }, scrollX: 0, scrollY: 640,
-    scrollTo: (x, y) => { log.scrolledTo = y; } };
+    scrollTo: (x, y) => { log.scrolledTo = y; }, addEventListener() {} };
   win.fetch = fetchImpl;
   win.DOMParser = function () { this.parseFromString = () => ({
     title: 'New', getElementById: id => id === 'main' && answer.main ? { innerHTML: answer.main } : null,

@@ -71,7 +71,7 @@ public class HeadersAndPreviewsTests
 
         var html = await (await Client(f).GetAsync("/players")).Content.ReadAsStringAsync();
 
-        Assert.Contains("<meta property=\"og:site_name\" content=\"Kingshot Utils\"", html);
+        Assert.Contains("<meta property=\"og:site_name\" content=\"Kingdom Command\"", html);
         Assert.Contains("<meta property=\"og:title\" content=\"Players\"", html);
         Assert.Matches("<meta name=\"description\" content=\"[^\"]+\"", html);
         Assert.Matches("<meta property=\"og:url\" content=\"http://localhost/players\"", html);
@@ -152,7 +152,7 @@ public class HeadersAndPreviewsTests
         Assert.Equal("application/manifest+json", res.Content.Headers.ContentType?.MediaType);
         using var json = System.Text.Json.JsonDocument.Parse(await res.Content.ReadAsStringAsync());
         Assert.Equal("NAM Hub", json.RootElement.GetProperty("name").GetString());
-        Assert.Equal("#1F2D45", json.RootElement.GetProperty("theme_color").GetString());
+        Assert.Equal("#0E0F14", json.RootElement.GetProperty("theme_color").GetString());
         Assert.Contains(json.RootElement.GetProperty("icons").EnumerateArray(), i => i.GetProperty("sizes").GetString() == "512x512");
         Assert.All(
             json.RootElement.GetProperty("icons").EnumerateArray(),

@@ -220,7 +220,7 @@ public sealed class IpBlockMiddleware(RequestDelegate next, IpBlockList blocks, 
         context.Response.Headers.CacheControl = "no-store";
         await context.Response.WriteAsync(
             "<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
-                + "<title>403</title><style>body{font-family:system-ui,sans-serif;margin:15vh auto;max-width:32rem;padding:0 16px;color:#1D2433;background:#E3E5E0}</style>"
+                + "<title>403</title><style>body{font-family:system-ui,sans-serif;margin:15vh auto;max-width:32rem;padding:0 16px;color:#F1EBDD;background:#0E0F14;color-scheme:dark}</style>"
                 + $"</head><body data-ip-blocked>{body}</body></html>",
             context.RequestAborted
         );

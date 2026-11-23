@@ -26,7 +26,7 @@ async function run({ clipboard, execResult }) {
   const nav = { language: 'en' };
   if (clipboard === 'ok') nav.clipboard = { writeText: t => { log.written = t; return Promise.resolve(); } };
   if (clipboard === 'rejects') nav.clipboard = { writeText: () => Promise.reject(new Error('denied')) };
-  const win = { location: { pathname: '/', search: '' }, sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} }, navigator: nav };
+  const win = { location: { pathname: '/', search: '' }, sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} }, navigator: nav, addEventListener() {} };
   const ctx = { window: win, document: doc, navigator: nav, setTimeout: () => 0, setInterval: () => 0, clearTimeout() {},
     Intl, Date, Math, parseInt, isNaN, String, Promise, console };
   vm.runInNewContext(src, ctx);

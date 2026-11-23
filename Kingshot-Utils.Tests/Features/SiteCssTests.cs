@@ -1,0 +1,284 @@
+using System.Text.RegularExpressions;
+
+namespace Kingshot_Utils.Tests.Features;
+
+/// <summary>
+/// The dark-and-gold theme lives in site.css custom properties. These checks keep the tokens defined, the text pairs
+/// readable (WCAG AA), and the raw colours confined to the <c>:root</c> token block.
+/// </summary>
+public class SiteCssTests
+{
+    private static string RepoRoot()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Kingshot-Utils.slnx")))
+            dir = dir.Parent;
+        Assert.NotNull(dir);
+        return dir!.FullName;
+    }
+
+    private static string SiteCss => File.ReadAllText(Path.Combine(RepoRoot(), "Kingshot-Utils", "wwwroot", "css", "site.css"));
+
+    private static string Layout => File.ReadAllText(Path.Combine(RepoRoot(), "Kingshot-Utils", "Views", "Shared", "_Layout.cshtml"));
+
+    private static readonly Regex RootBlock = new(@":root\s*\{([^}]*)\}", RegexOptions.Compiled);
+    private static readonly Regex Declaration = new(@"(--ks-[\w-]+)\s*:\s*([^;]+);", RegexOptions.Compiled);
+
+    /// <summary>The first <c>:root { … }</c> block: the token definitions.</summary>
+    private static Dictionary<string, string> RootTokens(string css)
+    {
+        var block = RootBlock.Match(css);
+        Assert.True(block.Success, "site.css has no :root token block");
+        return Declaration.Matches(block.Groups[1].Value).ToDictionary(m => m.Groups[1].Value, m => m.Groups[2].Value.Trim());
+    }
+
+    /// <summary>Resolves a token to its six-digit hex, following <c>var(--ks-…)</c> references.</summary>
+    private static string Hex(Dictionary<string, string> tokens, string name)
+    {
+        for (var depth = 0; depth < 10; depth++)
+        {
+            Assert.True(tokens.TryGetValue(name, out var value), $"token {name} is not defined in :root");
+            var hex = Regex.Match(value!, @"^#([0-9A-Fa-f]{6})$");
+            if (hex.Success)
+                return "#" + hex.Groups[1].Value.ToUpperInvariant();
+            var reference = Regex.Match(value!, @"^var\((--ks-[\w-]+)\)$");
+            Assert.True(reference.Success, $"{name} must be a hex colour or a token reference, was '{value}'");
+            name = reference.Groups[1].Value;
+        }
+        throw new InvalidOperationException($"token reference chain too deep for {name}");
+    }
+
+    private static double Luminance(string hex)
+    {
+        double Channel(int offset)
+        {
+            var c = Convert.ToInt32(hex.Substring(offset, 2), 16) / 255.0;
+            return c <= 0.03928 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
+        }
+        return 0.2126 * Channel(1) + 0.7152 * Channel(3) + 0.0722 * Channel(5);
+    }
+
+    private static double Contrast(string a, string b)
+    {
+        var la = Luminance(a);
+        var lb = Luminance(b);
+        return (Math.Max(la, lb) + 0.05) / (Math.Min(la, lb) + 0.05);
+    }
+
+    [Fact]
+    public void Every_custom_property_used_is_defined()
+    {
+        var css = SiteCss;
+        var used = Regex.Matches(css, @"var\((--ks-[\w-]+)").Select(m => m.Groups[1].Value).ToHashSet();
+        var defined = Declaration.Matches(css).Select(m => m.Groups[1].Value).ToHashSet();
+        Assert.NotEmpty(used);
+        var missing = used.Where(name => !defined.Contains(name)).ToList();
+        Assert.True(missing.Count == 0, "undefined: " + string.Join(", ", missing));
+    }
+
+    [Fact]
+    public void No_raw_colours_outside_tokens()
+    {
+        var css = SiteCss;
+        var rootEnd = RootBlock.Match(css).Index + RootBlock.Match(css).Length;
+        var afterRoot = css[rootEnd..];
+
+        var offenders = afterRoot
+            .Split('\n')
+            .Where(line => !line.Contains("/* raw-ok */"))
+            .Select(line => Regex.Replace(line, @"var\([^)]*\)", "")) // a var() fallback may carry a literal
+            .Where(line => Regex.IsMatch(line, @"#[0-9A-Fa-f]{3,8}\b|\brgba?\(|\bhsla?\("))
+            .ToList();
+
+        Assert.Empty(offenders);
+    }
+
+    [Theory]
+    [InlineData("--ks-text", "--ks-bg")]
+    [InlineData("--ks-text", "--ks-panel")]
+    [InlineData("--ks-text-mute", "--ks-panel")]
+    [InlineData("--ks-text-faint", "--ks-bg")]
+    [InlineData("--ks-gold", "--ks-panel")]
+    [InlineData("--ks-gold-bright", "--ks-panel")]
+    [InlineData("--ks-enemy-text", "--ks-panel")]
+    [InlineData("--ks-win", "--ks-panel")]
+    [InlineData("--ks-info", "--ks-panel")]
+    [InlineData("--ks-on-gold", "--ks-gold-deep")]
+    [InlineData("--ks-ember", "--ks-panel")]
+    [InlineData("--ks-on-gold", "--ks-enemy")]
+    [InlineData("--ks-on-gold", "--ks-ember")]
+    [InlineData("--ks-on-gold", "--ks-wool-woad")]
+    [InlineData("--ks-on-gold", "--ks-action")]
+    [InlineData("--ks-wool-rose", "--ks-panel")]
+    public void Text_pairs_meet_AA(string foreground, string background)
+    {
+        var tokens = RootTokens(SiteCss);
+        var ratio = Contrast(Hex(tokens, foreground), Hex(tokens, background));
+        Assert.True(ratio >= 4.5, $"{foreground} on {background} is {ratio:F2}:1, below 4.5:1");
+    }
+
+    [Fact]
+    public void Arabic_display_font_is_reem_kufi()
+    {
+        var blocks = Regex.Matches(SiteCss, @":lang\(ar\)\s*\{([^}]*)\}").Select(m => m.Groups[1].Value);
+        Assert.Contains(
+            blocks,
+            body =>
+                Declaration
+                    .Matches(body)
+                    .Any(d => d.Groups[1].Value == "--ks-font-display" && d.Groups[2].Value.Trim() == "\"Reem Kufi\", sans-serif")
+        );
+    }
+
+    [Fact]
+    public void Dark_ink_on_gold_deep_is_the_brief_value()
+    {
+        var tokens = RootTokens(SiteCss);
+        Assert.Equal("#1A1610", Hex(tokens, "--ks-on-gold"));
+    }
+
+    private static string FontsDir => Path.Combine(RepoRoot(), "Kingshot-Utils", "wwwroot", "fonts");
+
+    private static readonly Regex FontFaceSrc = new(@"src:\s*url\(""?([^"")]+)""?\)", RegexOptions.Compiled);
+
+    [Fact]
+    public void Every_font_face_points_to_an_existing_woff2()
+    {
+        var urls = FontFaceSrc.Matches(SiteCss).Select(m => m.Groups[1].Value).ToList();
+        Assert.Equal(4, urls.Count);
+
+        var cssDir = Path.Combine(RepoRoot(), "Kingshot-Utils", "wwwroot", "css");
+        foreach (var url in urls)
+        {
+            Assert.EndsWith(".woff2", url);
+            var path = Path.GetFullPath(Path.Combine(cssDir, url));
+            Assert.True(File.Exists(path), $"font-face src missing: {url}");
+            var magic = File.ReadAllBytes(path).Take(4).ToArray();
+            Assert.Equal("wOF2", System.Text.Encoding.ASCII.GetString(magic));
+        }
+    }
+
+    [Fact]
+    public void Font_faces_use_font_display_swap()
+    {
+        var faces = Regex.Matches(SiteCss, @"@font-face\s*\{([^}]*)\}").Select(m => m.Groups[1].Value);
+        Assert.All(faces, body => Assert.Contains("font-display: swap", body));
+    }
+
+    [Fact]
+    public void Fonts_are_lighter_than_before()
+    {
+        var files = Directory.GetFiles(FontsDir, "*.woff2");
+        Assert.NotEmpty(files);
+        var total = files.Sum(f => new FileInfo(f).Length);
+        Assert.True(total < 278_544, $"woff2 fonts total {total} bytes, not below the old 278,544-byte TTF");
+    }
+
+    [Theory]
+    [InlineData("ReadexPro")]
+    [InlineData("Cinzel")]
+    [InlineData("ReemKufi")]
+    [InlineData("JetBrainsMono")]
+    public void Each_font_has_its_licence(string family)
+    {
+        Assert.True(File.Exists(Path.Combine(FontsDir, family + "-Variable.woff2")), $"{family}-Variable.woff2 missing");
+        Assert.True(File.Exists(Path.Combine(FontsDir, family + "-OFL.txt")), $"{family}-OFL.txt missing");
+    }
+
+    [Fact]
+    public void Document_is_dark_and_uses_the_brand_theme_colour()
+    {
+        var layout = Layout;
+        Assert.Contains("data-bs-theme=\"dark\"", layout);
+        Assert.Contains("<meta name=\"theme-color\" content=\"@Kingshot_Utils.Controllers.BrandController.ThemeColor\"", layout);
+        Assert.DoesNotContain("#1F2D45", layout);
+    }
+
+    [Fact]
+    public void Every_kc_keyframe_is_used_and_reduced_motion_stops_all()
+    {
+        var css = SiteCss;
+        var keyframes = Regex.Matches(css, @"@keyframes (kc-[\w-]+)").Select(m => m.Groups[1].Value).ToList();
+        Assert.Equal(7, keyframes.Count);
+
+        foreach (var name in keyframes)
+            Assert.Matches($@"animation(-name)?:[^;}}]*\b{name}\b", css);
+
+        var block =
+            "@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: 0s !important; } }";
+        Assert.Contains(block, Regex.Replace(css, @"\s+", " "));
+    }
+
+    [Theory]
+    [InlineData("kc-rise")]
+    [InlineData("kc-slide")]
+    public void Entrance_keyframes_never_start_invisible(string name)
+    {
+        var css = SiteCss;
+        var from = Regex.Match(css, $@"@keyframes {name}\s*\{{\s*from\s*\{{([^}}]*)\}}").Groups[1].Value;
+        Assert.NotEmpty(from);
+        Assert.Matches(@"opacity:\s*0?\.35\s*;", from);
+        Assert.DoesNotMatch(@"opacity:\s*0(\.0+)?\s*;", from);
+    }
+
+    [Theory]
+    [InlineData("kc-rise")]
+    [InlineData("kc-slide")]
+    public void Entrances_last_at_most_400_milliseconds(string name)
+    {
+        var match = Regex.Match(SiteCss, $@"animation:\s*{name}\s+([\d.]+)(ms|s)\b");
+        Assert.True(match.Success, $"no animation rule with a duration for {name}");
+        var value = double.Parse(match.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
+        var milliseconds = match.Groups[2].Value == "s" ? value * 1000 : value;
+        Assert.True(milliseconds <= 400, $"{name} lasts {milliseconds}ms");
+    }
+
+    [Fact]
+    public void Disabled_primary_button_lies_flat_without_the_gold_gradient()
+    {
+        var css = SiteCss;
+        var disabled = Regex.Match(css, @"\.btn-primary:disabled,\s*\.btn-primary\.disabled\s*\{([^}]*)\}").Groups[1].Value;
+        Assert.NotEmpty(disabled);
+        Assert.DoesNotContain("gradient", disabled);
+        Assert.Matches(@"background-image:\s*none", disabled);
+        Assert.DoesNotMatch(@"\.btn-primary\s*\{[^}]*background-image:\s*linear-gradient", css);
+    }
+
+    [Fact]
+    public void Danger_button_fill_is_flat_so_dark_ink_keeps_contrast()
+    {
+        var body = Regex.Match(SiteCss, @"\.kc-btn--danger\s*\{([^}]*)\}").Groups[1].Value;
+        Assert.NotEmpty(body);
+        Assert.DoesNotContain("gradient", body);
+    }
+
+    [Fact]
+    public void Slide_entrance_mirrors_under_rtl()
+    {
+        Assert.Matches(@"\[dir=""?rtl""?\]\s+\.kc-slide\s*\{[^}]*--kc-slide-x", SiteCss);
+    }
+
+    [Fact]
+    public void Sheen_mirrors_under_rtl()
+    {
+        Assert.Matches(@"\[dir=""?rtl""?\]\s+\.kc-hero\s*\{[^}]*--kc-sheen-dir:\s*-1\s*;", SiteCss);
+    }
+
+    [Fact]
+    public void Sheen_keyframes_fade_out_by_the_end_of_the_sweep()
+    {
+        var body = Regex.Match(SiteCss, @"@keyframes kc-sheen\s*\{(.*?)\n\}", RegexOptions.Singleline).Groups[1].Value;
+        Assert.NotEmpty(body);
+        var last = Regex.Match(body, @"100%\s*\{([^}]*)\}").Groups[1].Value;
+        Assert.Matches(@"opacity:\s*0\s*;", last);
+    }
+
+    [Fact]
+    public void Glint_moves_by_transform_not_by_layout_properties()
+    {
+        var body = Regex.Match(SiteCss, @"@keyframes kc-glint\s*\{(.*?)\n\}", RegexOptions.Singleline).Groups[1].Value;
+        Assert.NotEmpty(body);
+        Assert.DoesNotContain("inset-inline-start", body);
+        Assert.Contains("transform", body);
+    }
+}

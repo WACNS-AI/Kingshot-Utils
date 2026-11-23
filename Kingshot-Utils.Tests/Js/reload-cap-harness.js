@@ -23,7 +23,7 @@ function load(pending) {
     querySelectorAll: () => ({ forEach() {} }), getElementById: () => null, addEventListener: () => {},
   };
   const win = { location: { pathname: '/players/1', search: '', reload: () => { reloaded = true; } },
-    sessionStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } } };
+    sessionStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } }, addEventListener() {} };
   const ctx = { window: win, document: doc, setTimeout: f => timers.push(f), setInterval: () => 0, Intl, Date, Math, parseInt, isNaN, String, navigator: { language: 'en' }, console };
   ctx.window.document = doc; ctx.self = win;
   try { vm.runInNewContext(src, ctx); } catch (e) { console.error('script error', e.message); }

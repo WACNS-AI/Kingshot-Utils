@@ -16,7 +16,7 @@ function load() {
     querySelectorAll: s => (s.includes('select[data-autosubmit]') ? [select] : []),
     getElementById: () => null, addEventListener: () => {},
   };
-  const win = { location: { pathname: '/', search: '' }, sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} } };
+  const win = { location: { pathname: '/', search: '' }, sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} }, addEventListener() {} };
   const ctx = { window: win, document: doc, setTimeout: () => 0, setInterval: () => 0, Intl, Date, Math, parseInt, isNaN, String, Object, Array, navigator: { language: 'en' }, console };
   vm.runInNewContext(src, ctx);
   const fire = (type, ev) => (listeners[type] || []).forEach(f => f(Object.assign({ type, preventDefault() { this.prevented = true; } }, ev || {})));

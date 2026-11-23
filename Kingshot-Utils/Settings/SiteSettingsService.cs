@@ -23,9 +23,22 @@ public sealed class SiteSettingsService(IMySqlDb db, IDomainEventPublisher event
         }
 
         var json = await db.QuerySingleOrDefaultAsync<string>("SELECT json FROM site_settings WHERE id = 1", ct: ct);
-        var loaded = json is null ? new SiteSettings() : JsonSerializer.Deserialize<SiteSettings>(json, Json) ?? new SiteSettings();
+        var loaded = json is null ? new SiteSettings() : Load(json);
         _cached = loaded;
         return loaded;
+    }
+
+    /// <summary>
+    /// A stored row written before per-language names existed has no <c>localizedSiteNames</c> key. It keeps its own name
+    /// and gets no language names: the record's default ({ar}) is only for a fresh install with no stored row.
+    /// </summary>
+    private static SiteSettings Load(string json)
+    {
+        var settings = JsonSerializer.Deserialize<SiteSettings>(json, Json) ?? new SiteSettings();
+        using var doc = JsonDocument.Parse(json);
+        var hasLocalizedNames =
+            doc.RootElement.ValueKind == JsonValueKind.Object && doc.RootElement.TryGetProperty("localizedSiteNames", out _);
+        return hasLocalizedNames ? settings : settings with { LocalizedSiteNames = new Dictionary<string, string>() };
     }
 
     public async Task SaveAsync(SiteSettings settings, CancellationToken ct = default)

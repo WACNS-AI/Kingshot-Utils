@@ -11,7 +11,21 @@ public sealed record SiteSettings
 
     public int? HomeKingdomId { get; init; } = null;
     public string? HomeAllianceTag { get; init; } = null;
-    public string SiteName { get; init; } = "Kingshot Utils";
+    public string SiteName { get; init; } = "Kingdom Command";
+
+    /// <summary>Site name per language, keyed by two-letter code. A language with no non-blank entry shows <see cref="SiteName"/>.</summary>
+    public IReadOnlyDictionary<string, string> LocalizedSiteNames { get; init; } =
+        new Dictionary<string, string> { ["ar"] = "قيادة المملكة" };
+
+    /// <summary>The site name for a culture: its language's localized name if set and not blank, otherwise <see cref="SiteName"/>.</summary>
+    public string NameFor(string cultureName)
+    {
+        var language = cultureName.Split('-')[0];
+        return LocalizedSiteNames is { } names && names.TryGetValue(language, out var localized) && !string.IsNullOrWhiteSpace(localized)
+            ? localized
+            : SiteName;
+    }
+
     public string? Banner { get; init; } = null;
     public IReadOnlyList<string> EnabledCultures { get; init; } = ["en", "ar"];
     public string DefaultCulture { get; init; } = "en";

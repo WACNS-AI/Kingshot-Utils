@@ -96,7 +96,7 @@ public class AdminPageTests
 
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
         Assert.Contains($"data-admin-error=\"{code}\"", await res.Content.ReadAsStringAsync());
-        Assert.Equal("Kingshot Utils", (await Settings(f)).SiteName);
+        Assert.Equal("Kingdom Command", (await Settings(f)).SiteName);
     }
 
     [Theory]
@@ -134,7 +134,7 @@ public class AdminPageTests
 
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
         Assert.Contains("data-admin-error=\"DefaultCultureNotEnabled\"", await res.Content.ReadAsStringAsync());
-        Assert.Equal("Kingshot Utils", (await Settings(f)).SiteName);
+        Assert.Equal("Kingdom Command", (await Settings(f)).SiteName);
     }
 
     [Fact]
@@ -152,7 +152,7 @@ public class AdminPageTests
         );
 
         Assert.Contains("data-admin-error=\"InvalidCulture\"", await res.Content.ReadAsStringAsync());
-        Assert.Equal("Kingshot Utils", (await Settings(f)).SiteName);
+        Assert.Equal("Kingdom Command", (await Settings(f)).SiteName);
     }
 
     [Theory]
@@ -368,5 +368,120 @@ public class AdminPageTests
         Assert.Equal(HttpStatusCode.TooManyRequests, third.StatusCode);
         Assert.Contains("data-problem=\"QuotaExhausted\"", await third.Content.ReadAsStringAsync());
         Assert.True(third.Headers.Contains("Retry-After"));
+    }
+
+    [Fact]
+    public async Task Saving_a_localized_site_name_persists_for_that_language()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Alliance.Returns(new AllianceDto { Tag = "ABC" });
+        using var f = FactoryWith(fake);
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var res = await owner.PostFormAsync(
+            "/admin",
+            "/admin/settings",
+            Form(new() { ["DefaultCulture"] = "en", ["LocalizedSiteNames[ar]"] = "اسم" })
+        );
+
+        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
+        Assert.Equal("اسم", (await Settings(f)).LocalizedSiteNames["ar"]);
+    }
+
+    [Fact]
+    public async Task Blank_localized_site_name_removes_the_entry()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Alliance.Returns(new AllianceDto { Tag = "ABC" });
+        using var f = FactoryWith(fake);
+        var owner = await AdminSession.SignedInAsync(f);
+
+        await owner.PostFormAsync("/admin", "/admin/settings", Form(new() { ["DefaultCulture"] = "en", ["LocalizedSiteNames[ar]"] = " " }));
+
+        Assert.False((await Settings(f)).LocalizedSiteNames.ContainsKey("ar"));
+    }
+
+    [Fact]
+    public async Task Localized_site_name_over_60_characters_shows_error_and_does_not_persist()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Alliance.Returns(new AllianceDto { Tag = "ABC" });
+        using var f = FactoryWith(fake);
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var res = await owner.PostFormAsync(
+            "/admin",
+            "/admin/settings",
+            Form(new() { ["DefaultCulture"] = "en", ["LocalizedSiteNames[ar]"] = new string('ا', 61) })
+        );
+
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Contains("data-admin-error=\"LocalizedSiteName\"", await res.Content.ReadAsStringAsync());
+        Assert.Equal("قيادة المملكة", (await Settings(f)).LocalizedSiteNames["ar"]);
+    }
+
+    [Fact]
+    public async Task Saving_keeps_the_stored_name_of_a_language_that_was_not_submitted()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Alliance.Returns(new AllianceDto { Tag = "ABC" });
+        using var f = FactoryWith(fake);
+        await f
+            .Services.GetRequiredService<ISiteSettingsService>()
+            .SaveAsync(
+                new SiteSettings
+                {
+                    LocalizedSiteNames = new Dictionary<string, string> { ["ar"] = "X", ["fr"] = "Y" },
+                }
+            );
+        var owner = await AdminSession.SignedInAsync(f);
+
+        // Only en and ar are enabled, so French has no field on the form.
+        var res = await owner.PostFormAsync(
+            "/admin",
+            "/admin/settings",
+            Form(new() { ["DefaultCulture"] = "en", ["LocalizedSiteNames[ar]"] = "اسم" })
+        );
+
+        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
+        var names = (await Settings(f)).LocalizedSiteNames;
+        Assert.Equal("Y", names["fr"]);
+        Assert.Equal("اسم", names["ar"]);
+    }
+
+    [Fact]
+    public async Task Making_a_stored_language_the_default_drops_its_localized_name()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Alliance.Returns(new AllianceDto { Tag = "ABC" });
+        using var f = FactoryWith(fake);
+        await f
+            .Services.GetRequiredService<ISiteSettingsService>()
+            .SaveAsync(new SiteSettings { LocalizedSiteNames = new Dictionary<string, string> { ["ar"] = "X" } });
+        var owner = await AdminSession.SignedInAsync(f);
+
+        // Arabic becomes the default, so its field is not on the form and its stored name must go.
+        var res = await owner.PostFormAsync("/admin", "/admin/settings", Form(new() { ["DefaultCulture"] = "ar", ["SiteName"] = "New" }));
+
+        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
+        var settings = await Settings(f);
+        Assert.False(settings.LocalizedSiteNames.ContainsKey("ar"));
+        Assert.Equal("New", settings.NameFor("ar"));
+
+        owner.SetCookie(".AspNetCore.Culture", "c=ar|uic=ar");
+        var arHtml = await (await owner.GetAsync("/players")).Content.ReadAsStringAsync();
+        Assert.Matches("<title>[^<]*· New</title>", arHtml);
+    }
+
+    [Fact]
+    public async Task Settings_page_has_a_name_input_for_each_non_default_enabled_language()
+    {
+        using var f = FactoryWith(new FakeMightPulseClient());
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var html = await (await owner.GetAsync("/admin")).Content.ReadAsStringAsync();
+
+        Assert.Contains("name=\"LocalizedSiteNames[ar]\"", html);
+        Assert.DoesNotContain("name=\"LocalizedSiteNames[en]\"", html);
     }
 }

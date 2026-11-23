@@ -1,0 +1,64 @@
+// Renders the Kingdom Command brand PNGs and favicon.ico from the SVG sources.
+// Called by scripts/brand/render.ps1, which installs @resvg/resvg-js and Pillow first.
+// Usage: node render.cjs <repoRoot> <fontDir>
+const fs = require('fs');
+const path = require('path');
+const { Resvg } = require('@resvg/resvg-js');
+
+const [, , repo, fontDir] = process.argv;
+const brand = path.join(repo, 'Kingshot-Utils', 'wwwroot', 'img', 'brand');
+const scratch = path.join(process.env.KC_SCRATCH || process.cwd(), 'png');
+fs.mkdirSync(scratch, { recursive: true });
+
+const fontFiles = [path.join(fontDir, 'cinzel.ttf'), path.join(fontDir, 'readex.ttf')];
+const fontOpts = { fontFiles, loadSystemFonts: false, defaultFontFamily: 'Readex Pro' };
+
+// Inner markup of a crest file, without comments, for nesting in a square canvas.
+function crestInner(file) {
+  const src = fs.readFileSync(path.join(brand, file), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+  return src.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+}
+
+// Square icon: solid #0E0F14, crest 62% of the canvas height, centred.
+function squareIcon(size, file) {
+  const h = size * 0.62;
+  const w = h * 32 / 36;
+  const x = (size - w) / 2;
+  const y = (size - h) / 2;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+  <rect width="${size}" height="${size}" fill="#0E0F14"/>
+  <svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 32 36">${crestInner(file)}</svg>
+</svg>`;
+}
+
+// Square tab icon on transparency for the .ico: crest 92% of the canvas height.
+function icoFrame(size) {
+  const h = size * 0.92;
+  const w = h * 32 / 36;
+  const x = (size - w) / 2;
+  const y = (size - h) / 2;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+  <svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 32 36">${crestInner('favicon.svg')}</svg>
+</svg>`;
+}
+
+function render(svg, width, out) {
+  const r = new Resvg(svg, { fitTo: { mode: 'width', value: width }, font: fontOpts, background: 'rgba(0,0,0,0)' });
+  const png = r.render().asPng();
+  fs.writeFileSync(out, png);
+  console.log(`${path.relative(repo, out)} ${width}px ${png.length} bytes`);
+  return out;
+}
+
+const pngs = [
+  ['apple-touch-icon.png', squareIcon(180, 'mark.svg'), 180],
+  ['icon-192.png', squareIcon(192, 'mark.svg'), 192],
+  ['icon-512.png', squareIcon(512, 'mark.svg'), 512],
+];
+for (const [name, svg, w] of pngs) render(svg, w, path.join(brand, name));
+
+const og = fs.readFileSync(path.join(repo, 'scripts', 'brand', 'og-default.svg'), 'utf8');
+render(og, 1200, path.join(brand, 'og-default.png'));
+
+for (const s of [16, 32, 48]) render(icoFrame(s), s, path.join(scratch, `ico-${s}.png`));
+console.log(`ico frames in ${scratch}`);
