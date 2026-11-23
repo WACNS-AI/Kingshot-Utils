@@ -83,21 +83,57 @@ public class AdminOverviewServiceTests
         Assert.Equal(0, fake.Usage.Calls);
     }
 
+    /// <summary>Names the Overview statement a recorded SQL text belongs to.</summary>
+    private static string Kind(string sql) =>
+        sql switch
+        {
+            _ when sql.Contains("governor_claims", StringComparison.Ordinal) => "claims",
+            _ when sql.Contains("gift_codes", StringComparison.Ordinal) => "codes",
+            _ when sql.Contains("gift_redeem_state", StringComparison.Ordinal) => "redeem",
+            _ when sql.Contains("error_log", StringComparison.Ordinal) => "errors",
+            "SELECT 1" => "database",
+            _ => "unexpected: " + sql,
+        };
+
     [Fact]
     public async Task Statement_budget_is_four_store_queries_and_one_redeem_state_read()
     {
-        using var f = new SiteFactory().ConfigureTestServices(s =>
-            s.AddSingleton<IMySqlDb>(sp => new RecordingMySqlDb(new MySqlDb(sp.GetRequiredService<DbOptions>())))
-        );
-        var db = (RecordingMySqlDb)f.Services.GetRequiredService<IMySqlDb>();
-        // The key pool loads its keys once, on first use; that first load is not part of the Overview's own budget.
-        await f.Services.GetRequiredService<ApiKeyPool>().EnsureLoadedAsync();
-        db.Statements.Clear();
+        using var f = new SiteFactory();
         using var scope = f.Services.CreateScope();
+        var sp = scope.ServiceProvider;
+        var settings = sp.GetRequiredService<ISiteSettingsService>();
+        var pool = sp.GetRequiredService<ApiKeyPool>();
+        // Caches that fill on first use are warmed outside the recording window.
+        await settings.GetAsync();
+        await pool.EnsureLoadedAsync();
 
-        var overview = await scope.ServiceProvider.GetRequiredService<AdminOverviewService>().GetAsync();
+        // Only the Overview's own store and redeem state talk to this recorder; hosted services keep the real DB.
+        var db = new RecordingMySqlDb(sp.GetRequiredService<IMySqlDb>());
+        var exits = sp.GetRequiredService<IRedeemExits>();
+        var service = new AdminOverviewService(
+            new AdminOverviewStore(db, TimeProvider.System),
+            pool,
+            new GiftRedeemService(
+                db,
+                sp.GetRequiredService<IGiftCodeRedeemer>(),
+                exits,
+                sp.GetRequiredService<Kingshot_Utils.GiftCodes.GiftCodeStore>(),
+                sp.GetRequiredService<IMightPulseClient>(),
+                sp.GetRequiredService<Kingshot_Utils.Privacy.PlayerRemovals>(),
+                settings,
+                TimeProvider.System,
+                NullLogger<GiftRedeemService>.Instance
+            ),
+            exits,
+            sp.GetRequiredService<CrawlerJob>(),
+            settings,
+            TimeProvider.System,
+            NullLogger<AdminOverviewService>.Instance
+        );
 
-        Assert.True(db.Statements.Count <= 5, $"GetAsync issued {db.Statements.Count} statements");
+        var overview = await service.GetAsync();
+
+        Assert.Equal(["claims", "codes", "redeem", "errors", "database"], db.Statements.Select(Kind));
         Assert.DoesNotContain(overview.Items, i => i.Level == AttentionLevel.Unknown);
     }
 }

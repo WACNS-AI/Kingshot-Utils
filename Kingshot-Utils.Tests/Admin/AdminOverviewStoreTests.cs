@@ -34,7 +34,7 @@ public class AdminOverviewStoreTests
 
     private static async Task SeedErrorsAsync(IMySqlDb db, int count, TimeSpan age)
     {
-        var at = DateTime.UtcNow - age;
+        var at = TimeProvider.System.GetUtcNow().UtcDateTime - age;
         for (var i = 0; i < count; i++)
             await db.ExecuteAsync(
                 "INSERT INTO error_log (utc, trace_id, source, exception_type, message, detail) VALUES (@at, @trace, 'test', 'Test', 'm', '')",
