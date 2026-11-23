@@ -170,6 +170,33 @@ public sealed class WarRoomTests
     }
 
     [Fact]
+    public void Lead_is_null_when_ended_days_have_no_outcome()
+    {
+        var kvk = Kvk(Day(1, KvkDayStatus.Ended), Day(2, KvkDayStatus.Soon));
+
+        var vm = WarRoomBuilder.Build(1241, kvk, Calendar(), [], Now);
+
+        Assert.Null(vm.LeadKey);
+        Assert.Empty(vm.LeadArgs);
+    }
+
+    [Fact]
+    public void Tile_two_is_the_soonest_event_across_calendar_and_api()
+    {
+        var calendar = Calendar(null, Item("Later", new DateTime(2026, 11, 13, 10, 0, 0, DateTimeKind.Utc)));
+        var apiEvents = new[] { Api("Early", "2026-11-13T08:00:00Z") };
+
+        var vm = WarRoomBuilder.Build(1241, null, calendar, apiEvents, Now);
+
+        Assert.Equal("Early", vm.NextName);
+        Assert.Equal("Early", vm.Tiles[1].Name);
+        Assert.Equal(new DateTime(2026, 11, 13, 8, 0, 0, DateTimeKind.Utc), vm.Tiles[1].UntilUtc);
+        Assert.Equal("HomeKc.Tile.Then", vm.Tiles[2].LabelKey);
+        Assert.Equal("Later", vm.Tiles[2].Name);
+        Assert.Equal(new DateTime(2026, 11, 13, 10, 0, 0, DateTimeKind.Utc), vm.Tiles[2].UntilUtc);
+    }
+
+    [Fact]
     public void Matchup_subtitle_names_both_kingdoms()
     {
         var vm = WarRoomBuilder.Build(1241, Kvk(Day(1, KvkDayStatus.Soon)), Calendar(), [], Now);

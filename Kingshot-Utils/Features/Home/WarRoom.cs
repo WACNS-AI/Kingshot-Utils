@@ -49,7 +49,7 @@ public static class WarRoomBuilder
 
         var allFuture = calendarFuture.Concat(apiFuture).OrderBy(u => u.Utc).ToList();
         var soonest = allFuture.FirstOrDefault();
-        var tileTwoEvent = calendarFuture.FirstOrDefault() ?? apiFuture.FirstOrDefault();
+        var tileTwoEvent = soonest;
 
         var inProgress = kvk?.Days.FirstOrDefault(d => d.Status == KvkDayStatus.InProgress);
         var mode =
@@ -78,10 +78,10 @@ public static class WarRoomBuilder
 
         string? leadKey = null;
         IReadOnlyList<string> leadArgs = [];
-        if (hasMatchup && kvk!.DaysEnded > 0)
+        var wins = hasMatchup ? kvk!.DaysWon : 0;
+        var losses = hasMatchup ? kvk!.Days.Count(d => d.Outcome == KvkDayOutcome.Loss) : 0;
+        if (wins + losses > 0)
         {
-            var wins = kvk.DaysWon;
-            var losses = kvk.Days.Count(d => d.Outcome == KvkDayOutcome.Loss);
             var winsText = wins.ToString(CultureInfo.InvariantCulture);
             var lossesText = losses.ToString(CultureInfo.InvariantCulture);
             if (wins > losses)
