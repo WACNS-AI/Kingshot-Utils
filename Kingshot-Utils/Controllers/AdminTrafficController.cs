@@ -43,12 +43,15 @@ public sealed class AdminTrafficController(TrafficStats stats, RequestLogWriter 
     public const int MaxRetentionDays = 3650;
     public static readonly string[] Ranges = ["24h", "7d", "30d", "90d", "custom"];
 
+    // Until the page loads its lists on demand, every top list is requested.
+    private static readonly IReadOnlySet<TrafficTopKind> AllTops = new HashSet<TrafficTopKind>(Enum.GetValues<TrafficTopKind>());
+
     [HttpGet("")]
     public async Task<IActionResult> Index([FromQuery] TrafficFilterForm form, string? done, string? error, CancellationToken ct)
     {
         await writer.FlushAsync(ct); // include the requests of the last couple of seconds
         var query = ToQuery(form, time.GetUtcNow().UtcDateTime);
-        var summary = await stats.SummaryAsync(query, ct);
+        var summary = await stats.SummaryAsync(query, AllTops, ct);
         var rows = await stats.RowsAsync(query, ct);
         return View(
             new AdminTrafficPageModel(

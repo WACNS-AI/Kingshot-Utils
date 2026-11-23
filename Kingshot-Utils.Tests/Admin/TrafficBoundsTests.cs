@@ -1,0 +1,189 @@
+using Kingshot_Utils.Data;
+using Kingshot_Utils.Settings;
+using Kingshot_Utils.Tests.Infrastructure;
+using Kingshot_Utils.Traffic;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
+using MySqlConnector;
+
+namespace Kingshot_Utils.Tests.Admin;
+
+/// <summary>Forwards to the real database and counts the queries a summary runs.</summary>
+internal sealed class CountingDb(IMySqlDb inner) : IMySqlDb
+{
+    public int Queries { get; private set; }
+
+    public Task<int> ExecuteAsync(string sql, object? param = null, CancellationToken ct = default) => inner.ExecuteAsync(sql, param, ct);
+
+    public Task<T?> ExecuteScalarAsync<T>(string sql, object? param = null, CancellationToken ct = default)
+    {
+        Queries++;
+        return inner.ExecuteScalarAsync<T>(sql, param, ct);
+    }
+
+    public Task<IReadOnlyList<T>> QueryAsync<T>(string sql, object? param = null, bool readOnly = false, CancellationToken ct = default)
+    {
+        Queries++;
+        return inner.QueryAsync<T>(sql, param, readOnly, ct);
+    }
+
+    public Task<T?> QuerySingleOrDefaultAsync<T>(string sql, object? param = null, bool readOnly = false, CancellationToken ct = default)
+    {
+        Queries++;
+        return inner.QuerySingleOrDefaultAsync<T>(sql, param, readOnly, ct);
+    }
+
+    public Task InTransactionAsync(Func<MySqlConnection, MySqlTransaction, Task> work, CancellationToken ct = default) =>
+        inner.InTransactionAsync(work, ct);
+
+    public Task<MySqlConnection> OpenAsync(bool readOnly = false, CancellationToken ct = default) => inner.OpenAsync(readOnly, ct);
+}
+
+public class TrafficBoundsTests
+{
+    private static readonly IReadOnlySet<TrafficTopKind> NoTops = new HashSet<TrafficTopKind>();
+
+    private static TrafficQuery Window(DateTime now) => new(now.AddHours(-1), now.AddHours(1));
+
+    private static async Task Seed(SiteFactory f, int count, DateTime now)
+    {
+        var writer = f.Services.GetRequiredService<RequestLogWriter>();
+        for (var i = 0; i < count; i++)
+            writer.TryWrite(
+                new RequestLogEntry(
+                    now.AddSeconds(-i - 1),
+                    "GET",
+                    $"/page/{i % 7}",
+                    null,
+                    200,
+                    5,
+                    $"203.0.113.{i % 250}",
+                    null,
+                    null,
+                    null,
+                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0 Safari/537.36",
+                    "desktop",
+                    "Windows",
+                    "Chrome",
+                    false,
+                    false,
+                    null,
+                    false,
+                    null
+                )
+            );
+        await writer.FlushAsync();
+    }
+
+    [Fact]
+    public void Every_query_is_windowed_and_the_list_is_limited()
+    {
+        var q = new TrafficQuery(DateTime.UtcNow.AddHours(-1), DateTime.UtcNow.AddHours(1), Ip: "203.0.113.5", Status: "4xx", Path: "x");
+
+        var sql = TrafficStats.BuildSql(q);
+
+        Assert.Equal(13, sql.Count); // count, totals, series, 8 top-N lists, ids, rows
+        Assert.All(sql, s => Assert.Contains("utc >= @from AND utc < @to", s));
+        Assert.All(sql, s => Assert.Contains("FROM request_log WHERE", s));
+        var tops = sql.Where(s => s.Contains("GROUP BY Name", StringComparison.Ordinal)).ToList();
+        Assert.Equal(8, tops.Count);
+        Assert.All(tops, s => Assert.Contains("LIMIT 10", s));
+        Assert.Single(sql, s => s.Contains("LIMIT @take OFFSET @skip", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Timeout_hint_goes_right_after_the_first_select()
+    {
+        Assert.Equal("SELECT /*+ MAX_EXECUTION_TIME(8000) */ a FROM t", TrafficStats.WithTimeout("SELECT a FROM t", 8));
+    }
+
+    [Fact]
+    public async Task Rows_are_paged_in_sql()
+    {
+        using var f = new SiteFactory();
+        var now = DateTime.UtcNow;
+        await Seed(f, 120, now);
+        var stats = f.Services.GetRequiredService<TrafficStats>();
+        var q = Window(now) with { Size = 50 };
+
+        var p1 = await stats.RowsAsync(q with { Page = 1 });
+        Assert.Equal(50, p1.Rows.Count);
+        Assert.Equal(120, p1.Total);
+        Assert.Equal(3, p1.Pages);
+        Assert.True(p1.Rows.Zip(p1.Rows.Skip(1)).All(pair => pair.First.Utc >= pair.Second.Utc), "newest first");
+
+        var p3 = await stats.RowsAsync(q with { Page = 3 });
+        Assert.Equal(20, p3.Rows.Count);
+        Assert.Equal(3, p3.Page);
+
+        var stale = await stats.RowsAsync(q with { Page = 99 });
+        Assert.Equal(3, stale.Page);
+        Assert.Equal(20, stale.Rows.Count);
+
+        var ids = new[] { p1, await stats.RowsAsync(q with { Page = 2 }), p3 }.SelectMany(r => r.Rows).Select(r => r.Id).ToList();
+        Assert.Equal(120, ids.Distinct().Count());
+    }
+
+    [Fact]
+    public async Task Summary_runs_only_the_requested_queries()
+    {
+        using var f = new SiteFactory();
+        var settings = f.Services.GetRequiredService<ISiteSettingsService>();
+        await settings.SaveAsync((await settings.GetAsync()) with { SummaryCacheSeconds = 0 });
+        var db = new CountingDb(f.Services.GetRequiredService<IMySqlDb>());
+        var stats = new TrafficStats(db, settings, new SummaryCache(TimeProvider.System), TimeProvider.System);
+        var q = Window(DateTime.UtcNow);
+
+        await stats.SummaryAsync(q, NoTops);
+        Assert.Equal(2, db.Queries);
+
+        var before = db.Queries;
+        await stats.SummaryAsync(q, new HashSet<TrafficTopKind> { TrafficTopKind.Paths, TrafficTopKind.Ips });
+        Assert.Equal(4, db.Queries - before);
+    }
+
+    [Fact]
+    public async Task Summary_is_cached_for_the_configured_seconds()
+    {
+        using var f = new SiteFactory();
+        var settings = f.Services.GetRequiredService<ISiteSettingsService>();
+        await settings.SaveAsync((await settings.GetAsync()) with { SummaryCacheSeconds = 60 });
+        var clock = new FakeTimeProvider(DateTimeOffset.UtcNow);
+        var db = new CountingDb(f.Services.GetRequiredService<IMySqlDb>());
+        var stats = new TrafficStats(db, settings, new SummaryCache(clock), clock);
+        var q = Window(clock.GetUtcNow().UtcDateTime);
+        var open = new HashSet<TrafficTopKind> { TrafficTopKind.Paths };
+
+        await stats.SummaryAsync(q, open);
+        var first = db.Queries;
+        Assert.Equal(3, first);
+
+        await stats.SummaryAsync(q, open);
+        Assert.Equal(first, db.Queries);
+
+        clock.Advance(TimeSpan.FromSeconds(61));
+        await stats.SummaryAsync(q, open);
+        Assert.Equal(first * 2, db.Queries);
+
+        await settings.SaveAsync((await settings.GetAsync()) with { SummaryCacheSeconds = 0 });
+        var uncachedFrom = db.Queries;
+        await stats.SummaryAsync(q, open);
+        await stats.SummaryAsync(q, open);
+        Assert.Equal(6, db.Queries - uncachedFrom);
+    }
+
+    [Fact]
+    public async Task Slow_summary_is_reported()
+    {
+        using var f = new SiteFactory();
+        var settings = f.Services.GetRequiredService<ISiteSettingsService>();
+        await settings.SaveAsync((await settings.GetAsync()) with { SummaryTimeoutSeconds = 1, SummaryCacheSeconds = 0 });
+        var stats = f.Services.GetRequiredService<TrafficStats>();
+        stats.SqlTransform = s =>
+            s.Contains("AS Requests", StringComparison.Ordinal)
+                ? "SELECT SLEEP(3) AS Requests, 0 AS UniqueIps, 0 AS Users, 0 AS ClientErrors, 0 AS ServerErrors, 0 AS AvgMs"
+                : s;
+
+        await Assert.ThrowsAsync<TrafficTooSlowException>(() => stats.SummaryAsync(Window(DateTime.UtcNow), NoTops));
+    }
+}

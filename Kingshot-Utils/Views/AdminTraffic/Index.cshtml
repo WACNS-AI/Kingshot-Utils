@@ -25,14 +25,14 @@
     // Each ranked list: title, rows, how a row's name shows, and the filter a click applies (null: not filterable).
     var tops = new (string Title, IReadOnlyList<TrafficTop> Rows, Func<string, string> Label, string? FilterKey)[]
     {
-        ("Admin.Traffic.TopPages", sum.Paths, n => n, "path"),
-        ("Admin.Traffic.Countries", sum.Countries, CountryName, "country"),
-        ("Admin.Traffic.Devices", sum.Devices, n => L[$"Admin.Traffic.Device.{n}"].ResourceNotFound ? n : L[$"Admin.Traffic.Device.{n}"].Value, null),
-        ("Admin.Traffic.Browsers", sum.Browsers, n => n == "-" ? L["Admin.Traffic.Unknown"].Value : n, null),
-        ("Admin.Traffic.Systems", sum.Systems, n => n == "-" ? L["Admin.Traffic.Unknown"].Value : n, null),
-        ("Admin.Traffic.Statuses", sum.Statuses, n => n, "status"),
-        ("Admin.Traffic.TopIps", sum.Ips, n => n, "ip"),
-        ("Admin.Traffic.Referers", sum.Referers, n => n, null),
+        ("Admin.Traffic.TopPages", sum.Tops[TrafficTopKind.Paths], n => n, "path"),
+        ("Admin.Traffic.Countries", sum.Tops[TrafficTopKind.Countries], CountryName, "country"),
+        ("Admin.Traffic.Devices", sum.Tops[TrafficTopKind.Devices], n => L[$"Admin.Traffic.Device.{n}"].ResourceNotFound ? n : L[$"Admin.Traffic.Device.{n}"].Value, null),
+        ("Admin.Traffic.Browsers", sum.Tops[TrafficTopKind.Browsers], n => n == "-" ? L["Admin.Traffic.Unknown"].Value : n, null),
+        ("Admin.Traffic.Systems", sum.Tops[TrafficTopKind.Systems], n => n == "-" ? L["Admin.Traffic.Unknown"].Value : n, null),
+        ("Admin.Traffic.Statuses", sum.Tops[TrafficTopKind.Statuses], n => n, "status"),
+        ("Admin.Traffic.TopIps", sum.Tops[TrafficTopKind.Ips], n => n, "ip"),
+        ("Admin.Traffic.Referers", sum.Tops[TrafficTopKind.Referers], n => n, null),
     };
 }
 
