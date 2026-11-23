@@ -6,7 +6,7 @@
     var inv = CultureInfo.InvariantCulture;
 }
 <div class="admin">
-<partial name="_AdminHead" model='("events", Model.Done is { } d ? $"Admin.EventTypes.Done.{d}" : (string?)null)' />
+<partial name="_AdminHead" model='("eventtypes", Model.Done is { } d ? $"Admin.EventTypes.Done.{d}" : (string?)null)' />
 <div class="admin-panes">
     @if (Model.Error is { } error)
     {

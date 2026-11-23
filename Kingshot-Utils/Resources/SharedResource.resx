@@ -2119,11 +2119,6 @@
   <data name="Kvk.Behind" xml:space="preserve"><value>Behind by</value></data>
   <data name="Kvk.Level" xml:space="preserve"><value>Level on total score</value></data>
   <data name="Watch.QuietLink" xml:space="preserve"><value>See who has gone quiet</value></data>
-  <data name="Admin.Cat.Site" xml:space="preserve"><value>Site</value></data>
-  <data name="Admin.Cat.Data" xml:space="preserve"><value>Data</value></data>
-  <data name="Admin.Cat.People" xml:space="preserve"><value>People</value></data>
-  <data name="Admin.Cat.Tools" xml:space="preserve"><value>Tools</value></data>
-  <data name="Admin.Cat.Safety" xml:space="preserve"><value>Safety</value></data>
   <data name="Admin.Crawler.Card.Status" xml:space="preserve"><value>Status</value></data>
   <data name="Admin.Crawler.Card.Queue" xml:space="preserve"><value>Queue</value></data>
   <data name="Admin.Crawler.Card.Search" xml:space="preserve"><value>Search index</value></data>
@@ -2342,4 +2337,14 @@
   <data name="Admin.Traffic.LoadList" xml:space="preserve"><value>Show this list</value></data>
   <data name="Admin.Traffic.LoadListHint" xml:space="preserve"><value>Closed lists are not counted until you open them.</value></data>
 <!-- end kc batch 1b -->
+<!-- kc batch 8 -->
+  <data name="Admin.Cat.Overview" xml:space="preserve"><value>Overview</value></data>
+  <data name="Admin.Cat.Community" xml:space="preserve"><value>Community</value></data>
+  <data name="Admin.Cat.GiftCodes" xml:space="preserve"><value>Gift codes</value></data>
+  <data name="Admin.Cat.Members" xml:space="preserve"><value>Members &amp; access</value></data>
+  <data name="Admin.Cat.DataSources" xml:space="preserve"><value>Data sources</value></data>
+  <data name="Admin.Cat.SiteSecurity" xml:space="preserve"><value>Site &amp; security</value></data>
+  <data name="Admin.Tab.Overview" xml:space="preserve"><value>Overview</value></data>
+  <data name="Admin.Tab.EventTypes" xml:space="preserve"><value>Event types</value></data>
+<!-- end kc batch 8 -->
 </root>
