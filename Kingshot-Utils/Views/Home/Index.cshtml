@@ -85,6 +85,7 @@
     return;
 }
 
+<div class="kc-home">
 <h1 class="visually-hidden">@L["Home.Title"]</h1>
 
 @if (Visitor.IsSignedIn && Visitor.UserId is not null)
@@ -199,3 +200,4 @@ else if (Visitor.IsSignedIn && Model.You is null)
 <partial name="_IntelFeed" model="Model" />
 <partial name="_AllianceTools" model="Model" />
 <partial name="_KingdomFold" model="Model" />
+</div>

@@ -166,7 +166,8 @@ public class HomePageTests
 
         Assert.Equal(HttpStatusCode.OK, status);
         Assert.Contains("NewAgeMonarchs", html);
-        Assert.Single(Regex.Matches(html, "data-problem=\"Unavailable\""));
+        // Tiles 2 and 3 both carry the events call, so both show its problem.
+        Assert.Equal(2, Regex.Matches(html, "data-problem=\"Unavailable\"").Count);
         Assert.Contains("data-section=\"kvk\"", html);
     }
 
