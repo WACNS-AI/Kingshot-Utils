@@ -427,6 +427,19 @@ public class SiteCssTests
     }
 
     [Fact]
+    public void Admin_base_rail_and_sheet_rules_come_before_the_breakpoint_query()
+    {
+        // Same specificity: a base rule after the query would override the query at every width.
+        var block = AdminBlock;
+        var query = block.IndexOf("@media (min-width: 992px)", StringComparison.Ordinal);
+        Assert.True(query > 0, "no 992px query");
+        var railBase = Regex.Match(block, @"\.admin-rail\s*\{\s*display:\s*none").Index;
+        var sheetBase = Regex.Match(block, @"\.admin-sheet\s*\{\s*display:\s*block").Index;
+        Assert.True(railBase > 0 && railBase < query, "base .admin-rail { display: none } must precede the 992px query");
+        Assert.True(sheetBase > 0 && sheetBase < query, "base .admin-sheet { display: block } must precede the 992px query");
+    }
+
+    [Fact]
     public void Actionbar_sits_above_the_tab_bar_only_where_the_tab_bar_shows()
     {
         var block = AdminBlock;

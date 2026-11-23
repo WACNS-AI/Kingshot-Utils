@@ -5253,6 +5253,17 @@ details[open] > .kc-fold-body {
   min-inline-size: 0;
 }
 
+/* Base: the rail is hidden and the sheet shows (narrow screens). The 992px query below swaps them.
+   These must stay above that query: a later base rule of the same specificity would win at every width. */
+.admin-rail {
+  display: none;
+}
+
+.admin-sheet {
+  display: block;
+  margin-block-end: 16px;
+}
+
 @media (min-width: 992px) {
   .admin {
     display: grid;
@@ -5354,15 +5365,6 @@ details[open] > .kc-fold-body {
   outline-offset: 2px;
 }
 
-/* Wide screens: the rail (in the 992px query above). Narrow screens: a full-width bar that opens the same menu as a sheet. */
-.admin-rail {
-  display: none;
-}
-
-.admin-sheet {
-  display: block;
-  margin-block-end: 16px;
-}
 
 .admin-sheet-toggle {
   display: flex;
@@ -5407,13 +5409,11 @@ details[open] > .kc-fold-body {
   transform: rotate(90deg);
 }
 
-[dir="rtl"] .admin-sheet .summary-chevron,
-:lang(ar) .admin-sheet .summary-chevron {
+[dir="rtl"] .admin-sheet .summary-chevron {
   transform: scaleX(-1);
 }
 
-[dir="rtl"] .admin-sheet[open] > .admin-sheet-toggle .summary-chevron,
-:lang(ar) .admin-sheet[open] > .admin-sheet-toggle .summary-chevron {
+[dir="rtl"] .admin-sheet[open] > .admin-sheet-toggle .summary-chevron {
   transform: scaleX(-1) rotate(90deg);
 }
 
