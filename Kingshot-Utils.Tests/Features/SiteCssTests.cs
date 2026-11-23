@@ -199,7 +199,7 @@ public class SiteCssTests
     {
         var css = SiteCss;
         var keyframes = Regex.Matches(css, @"@keyframes (kc-[\w-]+)").Select(m => m.Groups[1].Value).ToList();
-        Assert.Equal(7, keyframes.Count);
+        Assert.Equal(8, keyframes.Count);
 
         foreach (var name in keyframes)
             Assert.Matches($@"animation(-name)?:[^;}}]*\b{name}\b", css);
@@ -322,5 +322,13 @@ public class SiteCssTests
     {
         var block = BatchBlock;
         Assert.DoesNotMatch(@"#[0-9A-Fa-f]{3,8}\b|\brgba?\(", Regex.Replace(block, @"var\([^)]*\)", ""));
+    }
+
+    [Fact]
+    public void Fold_has_reduced_motion_guard()
+    {
+        var block = BatchBlock;
+        Assert.Contains("kc-fold-in", block);
+        Assert.Matches(@"@media \(prefers-reduced-motion: reduce\)\s*\{[^@]*details\[open\] > \.kc-fold-body\s*\{[^}]*animation:\s*none", block);
     }
 }

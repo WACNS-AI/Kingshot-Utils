@@ -57,6 +57,7 @@ public class StyleGuideTests
         "kc-ember",
         "kc-pager",
         "kc-pager-link",
+        "kc-fold",
     ];
 
     [Fact]
@@ -99,6 +100,20 @@ public class StyleGuideTests
         var arabic = await (await owner.GetAsync("/admin/style?sgpage=3&keep=1")).Content.ReadAsStringAsync();
         Assert.Contains("الصفوف 51–75 من 312", arabic);
         Assert.Contains("class=\"kc-pager-link kc-pager-edge kc-pager-flip\"", arabic);
+    }
+
+    [Fact]
+    public async Task Fold_sample_shows_open_closed_and_lazy_folds()
+    {
+        using var factory = new SiteFactory();
+        var owner = await AdminSession.SignedInAsync(factory);
+
+        var html = await (await owner.GetAsync("/admin/style")).Content.ReadAsStringAsync();
+        Assert.Contains("<details class=\"kc-panel kc-fold\"", html);
+        Assert.Contains("class=\"kc-fold-head\"", html);
+        Assert.Contains("class=\"kc-fold-body\"", html);
+        Assert.Matches("<details class=\"kc-panel kc-fold\" open", html);
+        Assert.Contains("href=\"?open=", html);
     }
 
     [Fact]
