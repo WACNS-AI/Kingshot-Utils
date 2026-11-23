@@ -1,16 +1,22 @@
+using System.Globalization;
+using Kingshot_Utils.Access;
 using Kingshot_Utils.Accounts;
+using Kingshot_Utils.Events;
 using Kingshot_Utils.Features.Alliances;
 using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.Kingdoms;
 using Kingshot_Utils.Features.Kvk;
+using Kingshot_Utils.GiftCodes;
 using Kingshot_Utils.Localization;
 using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.Settings;
 
 namespace Kingshot_Utils.Features.Home;
 
 /// <summary>
-/// The home dashboard for the configured kingdom and alliance. The four sections load in parallel and each keeps
-/// its own status: a failing (or throwing) section becomes that section's problem, never the page's.
+/// The home dashboard for the configured kingdom and alliance. The sections load in parallel and each keeps its own
+/// status: a failing (or throwing) section becomes that section's problem, never the page's. The War Room, the intel feed
+/// and the gift card are optional sections: each is nothing when its service is not wired or it fails.
 /// </summary>
 public sealed class HomeService(
     Accounts.HomeKingdomResolver homes,
@@ -25,7 +31,12 @@ public sealed class HomeService(
     Accounts.GovernorLinkStore? links = null,
     Players.PlayerService? players = null,
     GiftCodes.GiftCodeStore? giftCodes = null,
-    GiftCodes.Redeem.GiftRedeemService? redeem = null
+    GiftCodes.Redeem.GiftRedeemService? redeem = null,
+    GameCalendarService? calendar = null,
+    HomeFeedService? feed = null,
+    HomeClaimService? claim = null,
+    ISiteSettingsService? settings = null,
+    IAccessService? access = null
 )
 {
     public async Task<HomeVm> GetAsync(CancellationToken ct)
@@ -44,8 +55,12 @@ public sealed class HomeService(
         var now = time.GetUtcNow();
         var eventsTask = Guard("events", async () => Map(await events.GetAsync(kid, ct), e => UpcomingEvents.Select(e, now)));
         var youTask = YouAsync(ct);
+        var calendarTask = CalendarAsync(ct);
+        var feedTask = feed is null ? Task.FromResult<IReadOnlyList<FeedItemVm>?>(null) : Optional("feed", () => feed.GetAsync(home, ct));
+        var giftTask = GiftAsync(ct);
+        var siteTask = settings is null ? Task.FromResult<SiteSettings?>(null) : Optional("settings", () => settings.GetAsync(ct));
 
-        await Task.WhenAll(allianceTask, kingdomTask, kvkTask, eventsTask, youTask);
+        await Task.WhenAll(allianceTask, kingdomTask, kvkTask, eventsTask, youTask, calendarTask, feedTask, giftTask, siteTask);
 
         var alliance = await allianceTask;
         var kingdom = await kingdomTask;
@@ -56,7 +71,10 @@ public sealed class HomeService(
                 // The API has no alliance growth: it comes from the site's own history. The kingdom's comes from the API,
                 // and from history only when the API has none.
                 if (alliance?.Model is { } a)
-                    alliance = alliance with { Model = a with { PowerGain7d = await history.AllianceChange7dAsync(a.Kid, a.Tag, a.Aid, ct) } };
+                    alliance = alliance with
+                    {
+                        Model = a with { PowerGain7d = await history.AllianceChange7dAsync(a.Kid, a.Tag, a.Aid, ct) },
+                    };
                 if (kingdom.Model is { PowerGain7d: null } k)
                     kingdom = kingdom with { Model = k with { PowerGain7d = await history.KingdomChange7dAsync(k.Kid, ct) } };
             }
@@ -66,7 +84,80 @@ public sealed class HomeService(
             }
         }
 
-        return new HomeVm(true, kid, tag, alliance, kingdom, await kvkTask, await eventsTask, home.Personal) { You = await youTask };
+        var you = await youTask;
+        var (calendarVisible, calendarVm) = await calendarTask;
+        var site = await siteTask;
+        var gift = await giftTask;
+        if (gift is not null)
+            gift = gift with
+            {
+                GovernorName = you?.Model?.Name,
+                ToRedeem = gift.Case == ClaimCase.Ready ? you?.Model?.GiftCodesToRedeem : null,
+            };
+
+        var kvkResult = await kvkTask;
+        var page = new HomeVm(true, kid, tag, alliance, kingdom, kvkResult, await eventsTask, home.Personal)
+        {
+            You = you,
+            Feed = await feedTask ?? [],
+            Gift = gift,
+            CalendarVisible = calendarVisible,
+        };
+
+        // Tile 2 needs the calendar; without it (hidden or failed) the War Room still counts down to the daily reset.
+        var fallback = new GameCalendarVm(now.UtcDateTime, GameCalendarService.NextReset(now.UtcDateTime, site?.GameDailyResetUtc), []);
+        return page with
+        {
+            WarRoom = WarRoomBuilder.Build(kid, kvkResult?.Model, calendarVm ?? fallback, page.UpcomingEvents, now.UtcDateTime),
+        };
+    }
+
+    /// <summary>The game calendar, when the visitor may see it: (visible, the calendar or null when it failed).</summary>
+    private async Task<(bool Visible, GameCalendarVm? Vm)> CalendarAsync(CancellationToken ct)
+    {
+        if (calendar is null || access is null)
+            return (false, null);
+        var visible = await Optional("calendar access", () => access.CanAsync(EventFeatures.Calendar, ct));
+        if (!visible)
+            return (false, null);
+        return (true, await Optional("calendar", () => calendar.GetAsync(CultureInfo.CurrentUICulture, ct)));
+    }
+
+    /// <summary>
+    /// The gift card, or null when the gift code list is hidden or the section failed. The "you" fields are filled in
+    /// once the "you" section has loaded.
+    /// </summary>
+    private async Task<GiftCardVm?> GiftAsync(CancellationToken ct)
+    {
+        if (giftCodes is null || claim is null || settings is null || access is null)
+            return null;
+        if (!(await Optional("gift access", () => access.CanAsync(GiftCodeFeatures.List, ct))))
+            return null;
+
+        return await Optional(
+            "gift",
+            async () =>
+            {
+                var (total, newest) = await giftCodes.ActiveHeadAsync(1, ct);
+                var eligibility = await claim.EligibilityAsync(visitor?.UserId, ct);
+                var cap = Math.Max(0, (await settings.GetAsync(ct)).HomeClaimMaxCodes);
+                return new GiftCardVm(total, newest is [{ } first, ..] ? first.Code : null, eligibility.Case, null, null, cap);
+            }
+        );
+    }
+
+    /// <summary>Runs one optional section: its value, or null when it throws (logged). Cancellation still propagates.</summary>
+    private async Task<T?> Optional<T>(string section, Func<Task<T>> load)
+    {
+        try
+        {
+            return await load();
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(ex, "Home section {Section} failed", section);
+            return default;
+        }
     }
 
     /// <summary>
@@ -97,7 +188,10 @@ public sealed class HomeService(
         var you = page.Model ?? new YouVm(gid);
         try
         {
-            if (history is not null && long.TryParse(gid, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var g))
+            if (
+                history is not null
+                && long.TryParse(gid, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var g)
+            )
                 you = you with { PowerChange7d = (await history.WatchedPlayerAsync(g, page.Model?.Uid, ct)).Change7d };
             if (giftCodes is not null && redeem is not null)
             {
@@ -113,7 +207,10 @@ public sealed class HomeService(
             logger.LogWarning(ex, "Home: the linked player's change or gift codes failed");
         }
 
-        return page with { Model = you };
+        return page with
+        {
+            Model = you,
+        };
     }
 
     private static async Task<PageResult<T>?> Nullable<T>(Task<PageResult<T>> task) => await task;

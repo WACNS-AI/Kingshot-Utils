@@ -390,10 +390,6 @@
   <data name="Home.Players" xml:space="preserve"><value>اللاعبون</value></data>
   <data name="Home.PowerGain7d" xml:space="preserve"><value>القوة المكتسبة خلال 7 أيام</value></data>
   <data name="Home.OpenKingdom" xml:space="preserve"><value>صفحة المملكة</value></data>
-  <data name="Home.Chronicle.DayWon" xml:space="preserve"><value>فزنا في يوم التحضير {0}</value></data>
-  <data name="Home.Chronicle.DayLost" xml:space="preserve"><value>خسرنا يوم التحضير {0}</value></data>
-  <data name="Home.Chronicle.DayTied" xml:space="preserve"><value>تعادلنا في يوم التحضير {0}</value></data>
-  <data name="Home.Chronicle.Matchup" xml:space="preserve"><value>حرب الممالك ضد المملكة {0}</value></data>
   <data name="Event.alliance-brawl" xml:space="preserve"><value>مواجهة التحالفات</value></data>
   <data name="Event.alliance-championship" xml:space="preserve"><value>بطولة التحالفات</value></data>
   <data name="Event.armament-competition" xml:space="preserve"><value>مسابقة التسليح</value></data>

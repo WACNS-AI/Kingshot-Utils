@@ -390,10 +390,6 @@
   <data name="Home.Players" xml:space="preserve"><value>Players</value></data>
   <data name="Home.PowerGain7d" xml:space="preserve"><value>Power gain, 7 days</value></data>
   <data name="Home.OpenKingdom" xml:space="preserve"><value>Kingdom page</value></data>
-  <data name="Home.Chronicle.DayWon" xml:space="preserve"><value>Prep day {0} won</value></data>
-  <data name="Home.Chronicle.DayLost" xml:space="preserve"><value>Prep day {0} lost</value></data>
-  <data name="Home.Chronicle.DayTied" xml:space="preserve"><value>Prep day {0} tied</value></data>
-  <data name="Home.Chronicle.Matchup" xml:space="preserve"><value>KvK vs K{0}</value></data>
   <data name="Event.alliance-brawl" xml:space="preserve"><value>Alliance Brawl</value></data>
   <data name="Event.alliance-championship" xml:space="preserve"><value>Alliance Championship</value></data>
   <data name="Event.armament-competition" xml:space="preserve"><value>Armament Competition</value></data>

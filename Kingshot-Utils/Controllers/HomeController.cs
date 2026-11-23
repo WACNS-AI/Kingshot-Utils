@@ -7,22 +7,15 @@ using Kingshot_Utils.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using Microsoft.Extensions.Localization;
 
 namespace Kingshot_Utils.Controllers;
 
-public class HomeController(HomeService home, HomeClaimService claim, CurrentVisitor visitor, IStringLocalizer<SharedResource> localizer)
-    : Controller
+public class HomeController(HomeService home, HomeClaimService claim, CurrentVisitor visitor) : Controller
 {
     [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
     public async Task<IActionResult> Index(CancellationToken ct)
     {
         var vm = await home.GetAsync(ct);
-        if (vm is { Configured: true, Kid: { } kid })
-        {
-            ViewData[ChronicleItem.ViewDataKey] = HomeChronicle.Build(kid, vm.Kvk?.Model, localizer);
-        }
-
         return View(vm);
     }
 

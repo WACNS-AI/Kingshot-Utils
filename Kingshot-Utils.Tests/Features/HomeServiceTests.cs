@@ -1,15 +1,28 @@
+using System.Globalization;
+using System.Security.Claims;
+using Kingshot_Utils.Access;
+using Kingshot_Utils.Accounts;
+using Kingshot_Utils.Events;
 using Kingshot_Utils.Features;
 using Kingshot_Utils.Features.Alliances;
 using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.Home;
 using Kingshot_Utils.Features.Kingdoms;
 using Kingshot_Utils.Features.Kvk;
+using Kingshot_Utils.Features.Players;
+using Kingshot_Utils.GiftCodes;
+using Kingshot_Utils.GiftCodes.Redeem;
+using Kingshot_Utils.History;
 using Kingshot_Utils.Localization;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
 using Kingshot_Utils.Models;
 using Kingshot_Utils.Settings;
+using Kingshot_Utils.Tests.Accounts;
+using Kingshot_Utils.Tests.GiftCodes;
 using Kingshot_Utils.Tests.Infrastructure;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -99,9 +112,11 @@ public class HomeServiceTests
             ],
         };
 
-    private static FakeMightPulseClient ConfiguredFake()
+    private static FakeMightPulseClient ConfiguredFake() => Populate(new FakeMightPulseClient());
+
+    /// <summary>The kingdom 1241 / NAM fixtures, as MightPulse answers them at <see cref="Now"/>.</summary>
+    private static FakeMightPulseClient Populate(FakeMightPulseClient fake)
     {
-        var fake = new FakeMightPulseClient();
         fake.Alliance.Returns(TestFixtures.Load<AllianceDto>("alliance_full.json"));
         fake.Kingdom.Returns(TestFixtures.Load<KingdomDetailDto>("kingdom_boards.json"));
         fake.Kvk.Returns(TestFixtures.Load<KvkDto>("kvk.json"));
@@ -228,55 +243,176 @@ public class HomeServiceTests
         Assert.Null(vm.RetryAfterSeconds);
     }
 
-    private static KvkVm Kvk(params KvkDayVm[] days) =>
-        new()
-        {
-            Kid = 1241,
-            OpponentKid = 1305,
-            ScoresAvailable = true,
-            Days = days,
-        };
+    private const string Gid = "123456789";
+    private static readonly byte[] Png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, .. new byte[64]];
 
-    private static KvkDayVm Day(int n, KvkDayStatus status, KvkDayOutcome outcome, string? end = null) =>
-        new(n, RomanNumeral.Of(n), status, 1, 2, 0.5, outcome, null, end);
-
-    [Fact]
-    public void Chronicle_lists_latest_ended_results_then_matchup_and_nothing_upcoming()
+    /// <summary>Allows every feature except the listed keys.</summary>
+    private sealed class Access(params string[] hidden) : IAccessService
     {
-        var kvk = Kvk(
-            Day(1, KvkDayStatus.Ended, KvkDayOutcome.Win, "2026-11-03T00:00:00Z"),
-            Day(2, KvkDayStatus.Ended, KvkDayOutcome.Loss, "2026-11-04T00:00:00Z"),
-            Day(3, KvkDayStatus.Ended, KvkDayOutcome.Win, "2026-11-05T00:00:00Z"),
-            Day(4, KvkDayStatus.InProgress, KvkDayOutcome.None),
-            Day(5, KvkDayStatus.Soon, KvkDayOutcome.None)
+        public Task<FeatureGate> GateAsync(string featureKey, CancellationToken ct = default) =>
+            Task.FromResult<FeatureGate>(hidden.Contains(featureKey) ? new FeatureGate.Hidden() : new FeatureGate.Allowed());
+
+        public Task<bool> CanAsync(string featureKey, CancellationToken ct = default) => Task.FromResult(!hidden.Contains(featureKey));
+    }
+
+    /// <summary>Every read fails, as a broken settings store would.</summary>
+    private sealed class BrokenSettings : ISiteSettingsService
+    {
+        public Task<SiteSettings> GetAsync(CancellationToken ct = default) => throw new InvalidOperationException("settings store is down");
+
+        public Task SaveAsync(SiteSettings settings, CancellationToken ct = default) => throw new InvalidOperationException("settings store is down");
+    }
+
+    /// <summary>A full site (real stores and services, fake MightPulse) with home 1241 / NAM on the site clock.</summary>
+    private static async Task<RedeemEnv> FullSiteAsync()
+    {
+        var env = new RedeemEnv();
+        Populate(env.MightPulse);
+        await env.Configure(s => s with { HomeKingdomId = 1241, HomeAllianceTag = "NAM" });
+        return env;
+    }
+
+    /// <summary>
+    /// The home service as the page gets it, built from the site's own stores. <paramref name="userId"/> is the signed-in
+    /// visitor; <paramref name="breakFeedAndCalendar"/> gives the feed and the calendar a settings store that throws.
+    /// </summary>
+    private static HomeService FullService(RedeemEnv env, IAccessService? access = null, long? userId = null, bool breakFeedAndCalendar = false)
+    {
+        var sp = env.Site.Services.CreateScope().ServiceProvider;
+        var acc = access ?? new Access();
+        var settings = sp.GetRequiredService<ISiteSettingsService>();
+        var sideSettings = breakFeedAndCalendar ? new BrokenSettings() : settings;
+        var links = sp.GetRequiredService<GovernorLinkStore>();
+        var codes = sp.GetRequiredService<GiftCodeStore>();
+        var redeem = sp.GetRequiredService<GiftRedeemService>();
+        var visitor = new CurrentVisitor(
+            userId is { } uid
+                ? new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, uid.ToString(CultureInfo.InvariantCulture))], "test"))
+                : null
         );
 
-        var items = HomeChronicle.Build(1241, kvk, new KeyLocalizer());
+        return new HomeService(
+            new HomeKingdomResolver(sp.GetRequiredService<SafeSiteSettings>(), new CurrentVisitor(null), sp.GetRequiredService<UserHomeStore>()),
+            sp.GetRequiredService<AllianceService>(),
+            sp.GetRequiredService<KingdomService>(),
+            sp.GetRequiredService<KvkService>(),
+            sp.GetRequiredService<EventsService>(),
+            env.Clock,
+            NullLogger<HomeService>.Instance,
+            sp.GetRequiredService<HistoryService>(),
+            visitor,
+            links,
+            sp.GetRequiredService<PlayerService>(),
+            codes,
+            redeem,
+            new GameCalendarService(sp.GetRequiredService<EventTypeStore>(), sp.GetRequiredService<EventStore>(), sideSettings, env.Clock),
+            new HomeFeedService(
+                codes,
+                sp.GetRequiredService<WatchlistStore>(),
+                sp.GetRequiredService<HistoryService>(),
+                acc,
+                sideSettings,
+                sp.GetRequiredService<IMemoryCache>(),
+                env.Clock,
+                NullLogger<HomeFeedService>.Instance
+            ),
+            new HomeClaimService(
+                links,
+                sp.GetRequiredService<GovernorClaimStore>(),
+                sp.GetRequiredService<GiftCodePlayers>(),
+                codes,
+                redeem,
+                settings,
+                acc
+            ),
+            settings,
+            acc
+        );
+    }
 
-        Assert.Equal(["Home.Chronicle.DayWon|III", "Home.Chronicle.DayLost|II", "Home.Chronicle.Matchup|1305"], items.Select(i => i.Text));
-        Assert.Equal([ChronicleKind.Win, ChronicleKind.Loss, ChronicleKind.Info], items.Select(i => i.Kind));
-        Assert.Equal(["/kvk/1241", "/kvk/1241", "/kvk/1241"], items.Select(i => i.Href));
-        Assert.Equal(new DateTime(2026, 11, 5, 0, 0, 0, DateTimeKind.Utc), items[0].WhenUtc);
-        Assert.Null(items[2].WhenUtc);
-        // Every dated item is in the past or present: nothing scheduled ahead.
-        Assert.DoesNotContain(items, i => i.Href is { } h && h.StartsWith("/events/", StringComparison.Ordinal));
+    /// <summary>A signed-in claimant whose claim on <see cref="Gid"/> is approved, so the claimant's account is linked to it.</summary>
+    private static async Task<UserSession> ApprovedClaimantAsync(RedeemEnv env, UserSession holder)
+    {
+        var claimant = await UserSession.SignedInAsync(env.Site, SignInFlowTests.Id("Google", "claimant", name: "Claimant"));
+        var claims = env.Get<GovernorClaimStore>();
+        var claim = await claims.CreateAsync(Gid, claimant.UserId!.Value, holder.UserId!.Value, null, Png, "image/png");
+        Assert.Equal(ClaimDecisionResult.Done, await claims.ApproveAsync(claim.Id, null));
+        return claimant;
     }
 
     [Fact]
-    public void Chronicle_never_reports_an_in_progress_day_and_marks_ties_as_info()
+    public async Task Configured_home_includes_war_room_feed_and_gift_card()
     {
-        var kvk = Kvk(Day(1, KvkDayStatus.Ended, KvkDayOutcome.Tie), Day(2, KvkDayStatus.InProgress, KvkDayOutcome.Win));
+        using var env = await FullSiteAsync();
+        await env.Get<GiftCodeStore>().AddByOwnerAsync("GIFT01", null);
+        var type = await env.Get<EventTypeStore>().FindBySlugAsync("swordland-showdown");
+        await env.Get<EventStore>().CreateAsync(type!, env.Clock.GetUtcNow().AddHours(48).UtcDateTime, null, false);
 
-        var items = HomeChronicle.Build(1241, kvk, new KeyLocalizer());
+        var vm = await FullService(env).GetAsync(default);
 
-        Assert.Equal(["Home.Chronicle.DayTied|I", "Home.Chronicle.Matchup|1305"], items.Select(i => i.Text));
-        Assert.Equal(ChronicleKind.Info, items[0].Kind);
+        Assert.Equal(3, vm.WarRoom!.Tiles.Count);
+        Assert.Contains(vm.Feed, f => f.Kind == FeedKind.GiftCode && f.TitleArgs[0] == "GIFT01");
+        Assert.Equal(1, vm.Gift!.ActiveCount);
+        Assert.Equal("GIFT01", vm.Gift.NewestCode);
+        Assert.True(vm.CalendarVisible);
     }
 
     [Fact]
-    public void Chronicle_skips_matchup_on_a_bye_and_is_empty_without_data()
+    public async Task Calendar_hidden_still_gives_the_daily_reset_tile()
     {
-        Assert.Empty(HomeChronicle.Build(1241, null, new KeyLocalizer()));
-        Assert.Empty(HomeChronicle.Build(1241, new KvkVm { Kid = 1241, Bye = true }, new KeyLocalizer()));
+        using var env = await FullSiteAsync();
+
+        var vm = await FullService(env, new Access(EventFeatures.Calendar)).GetAsync(default);
+
+        Assert.False(vm.CalendarVisible);
+        Assert.Equal(3, vm.WarRoom!.Tiles.Count);
+        // Next reset after 10:00 UTC on the 15th at the default 00:00.
+        Assert.Equal(new DateTime(2026, 11, 16, 0, 0, 0, DateTimeKind.Utc), vm.WarRoom.Tiles.Single(t => t.IsDailyReset).UntilUtc);
+    }
+
+    [Fact]
+    public async Task Gift_card_is_null_when_gift_codes_list_is_hidden()
+    {
+        using var env = await FullSiteAsync();
+        await env.Get<GiftCodeStore>().AddByOwnerAsync("GIFT01", null);
+
+        var vm = await FullService(env, new Access(GiftCodeFeatures.List)).GetAsync(default);
+
+        Assert.Null(vm.Gift);
+        Assert.DoesNotContain(vm.Feed, f => f.Kind == FeedKind.GiftCode);
+    }
+
+    [Fact]
+    public async Task A_throwing_feed_or_calendar_does_not_break_the_other_sections()
+    {
+        using var env = await FullSiteAsync();
+        await env.Get<GiftCodeStore>().AddByOwnerAsync("GIFT01", null);
+
+        var vm = await FullService(env, breakFeedAndCalendar: true).GetAsync(default);
+
+        Assert.Empty(vm.Feed);
+        Assert.Equal(3, vm.WarRoom!.Tiles.Count);
+        Assert.Equal(MightPulseStatus.Ok, vm.Kvk!.Status);
+        Assert.Equal(MightPulseStatus.Ok, vm.Alliance!.Status);
+        Assert.Equal(MightPulseStatus.Ok, vm.Kingdom!.Status);
+        Assert.Equal(1, vm.Gift!.ActiveCount);
+    }
+
+    [Fact]
+    public async Task Gift_card_case_follows_claim_eligibility_and_names_the_governor()
+    {
+        using var env = await FullSiteAsync();
+        env.KnowPlayer(Gid, name: "Hero");
+        var holder = await env.PlayerAsync(Gid, "holder");
+        var claimant = await ApprovedClaimantAsync(env, holder);
+        Assert.Equal(RegisterResult.Registered, (await env.Get<GiftCodePlayers>().RegisterSelfAsync(Gid)).Result);
+        await env.PublishAsync("GIFT01");
+
+        var vm = await FullService(env, userId: claimant.UserId).GetAsync(default);
+
+        Assert.Equal(ClaimCase.Ready, vm.Gift!.Case);
+        Assert.Equal("Hero", vm.Gift.GovernorName);
+        Assert.Equal(1, vm.Gift.ToRedeem);
+        Assert.Equal(10, vm.Gift.ClaimCap);
     }
 }
