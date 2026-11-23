@@ -298,14 +298,15 @@ public class SiteCssTests
     }
 
     [Fact]
-    public void Batch_1b_block_is_marked_once_and_is_the_last_block()
+    public void Batch_1b_block_is_marked_once_and_later_blocks_are_marked()
     {
         var css = SiteCss;
         Assert.Equal(1, Regex.Matches(css, Regex.Escape(BatchOpen)).Count);
         Assert.Equal(1, Regex.Matches(css, Regex.Escape(BatchClose)).Count);
+        // Later batches add their own marked blocks after this one; nothing unmarked may follow it.
         var after = css[(css.IndexOf(BatchClose, StringComparison.Ordinal) + BatchClose.Length)..];
-        Assert.DoesNotContain("/* ====", after);
-        Assert.Empty(after.Trim());
+        var unmarked = Regex.Replace(after, @"/\* ==== kc batch [^*]*==== \*/.*?/\* ==== end kc batch [^*]*==== \*/", "", RegexOptions.Singleline);
+        Assert.Empty(unmarked.Trim());
     }
 
     [Fact]
@@ -340,5 +341,106 @@ public class SiteCssTests
     {
         // .kc-panel pads 14px and the fold head and body pad again; the folded panel must not add a third layer.
         Assert.Matches(@"\.kc-panel\.kc-fold\s*\{\s*padding:\s*0\s*;?\s*\}", BatchBlock);
+    }
+
+    private const string AdminOpen = "/* ==== kc batch 8: admin shell ==== */";
+    private const string AdminClose = "/* ==== end kc batch 8 ==== */";
+
+    private static string AdminBlock
+    {
+        get
+        {
+            var css = SiteCss;
+            var start = css.IndexOf(AdminOpen, StringComparison.Ordinal);
+            var end = css.IndexOf(AdminClose, StringComparison.Ordinal);
+            Assert.True(start >= 0 && end > start, "batch 8 block markers missing or out of order");
+            return css[start..(end + AdminClose.Length)];
+        }
+    }
+
+    /// <summary>The body of the first top-level rule whose selector is exactly <paramref name="selector"/>.</summary>
+    private static string RuleBody(string css, string selector)
+    {
+        var match = Regex.Match(css, $@"(?m)^{Regex.Escape(selector)}\s*\{{([^}}]*)\}}");
+        Assert.True(match.Success, $"no rule for {selector}");
+        return match.Groups[1].Value;
+    }
+
+    /// <summary>The body of the <c>@media</c> block whose query starts with <paramref name="query"/>, brace-counted.</summary>
+    private static string MediaBody(string css, string query)
+    {
+        var start = css.IndexOf("@media " + query, StringComparison.Ordinal);
+        Assert.True(start >= 0, $"no @media {query} block");
+        var open = css.IndexOf('{', start);
+        var depth = 0;
+        for (var i = open; i < css.Length; i++)
+        {
+            if (css[i] == '{') depth++;
+            else if (css[i] == '}' && --depth == 0) return css[(open + 1)..i];
+        }
+        throw new InvalidOperationException("unclosed @media block");
+    }
+
+    [Fact]
+    public void Fill_bars_are_not_pale_blue()
+    {
+        var css = SiteCss;
+        foreach (var selector in new[] { ".fill-bar", ".col-chart-bar", ".rank-bar" })
+        {
+            var body = RuleBody(css, selector);
+            Assert.Contains("var(--ks-gold)", body);
+            Assert.DoesNotContain("--ks-wool-woad", body);
+            Assert.DoesNotContain("--ks-info", body);
+            Assert.DoesNotContain("--ks-series-1", body);
+        }
+        Assert.Contains("var(--ks-ember)", RuleBody(css, ".fill--high .fill-bar"));
+        Assert.Contains("var(--ks-enemy)", RuleBody(css, ".fill--full .fill-bar"));
+    }
+
+    [Fact]
+    public void Admin_batch_block_is_delimited()
+    {
+        var css = SiteCss;
+        Assert.Equal(1, Regex.Matches(css, Regex.Escape(AdminOpen)).Count);
+        Assert.Equal(1, Regex.Matches(css, Regex.Escape(AdminClose)).Count);
+        Assert.Empty(css[(css.IndexOf(AdminClose, StringComparison.Ordinal) + AdminClose.Length)..].Trim());
+    }
+
+    [Fact]
+    public void Old_admin_tab_rules_are_gone()
+    {
+        var css = SiteCss;
+        Assert.DoesNotContain(".admin-cats", css);
+        Assert.DoesNotContain(".admin-pane-stack", css);
+        Assert.DoesNotContain(".tab-pane", css);
+    }
+
+    [Fact]
+    public void Admin_shell_is_hidden_and_shown_by_breakpoint()
+    {
+        var block = AdminBlock;
+        var wide = MediaBody(block, "(min-width: 992px)");
+        Assert.Matches(@"\.admin-rail\s*\{[^}]*display:\s*none", block.Replace(wide, ""));
+        Assert.Matches(@"\.admin-rail\s*\{[^}]*display:\s*(block|flex|grid)", wide);
+        Assert.Matches(@"\.admin-sheet\s*\{[^}]*display:\s*none", wide);
+        Assert.Matches(@"grid-template-columns:\s*15rem minmax\(0, 1fr\)", block);
+    }
+
+    [Fact]
+    public void Actionbar_sits_above_the_tab_bar_only_where_the_tab_bar_shows()
+    {
+        var block = AdminBlock;
+        var phone = Regex.Match(block, @"\.admin-actionbar\s*\{[^}]*inset-block-end:\s*calc\(var\(--ks-tabbar-h\)")
+            .Success;
+        Assert.True(phone, "phone offset must clear the tab bar");
+        var wide = MediaBody(block, "(min-width: 768px)");
+        Assert.Matches(@"\.admin-actionbar\s*\{[^}]*inset-block-end:\s*12px", wide);
+    }
+
+    [Fact]
+    public void Admin_block_uses_tokens_only()
+    {
+        var block = AdminBlock;
+        Assert.DoesNotMatch(@"#[0-9A-Fa-f]{3,8}\b|\brgba?\(", Regex.Replace(block, @"var\([^)]*\)", ""));
     }
 }
