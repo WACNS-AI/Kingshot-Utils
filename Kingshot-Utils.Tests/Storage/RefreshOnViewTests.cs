@@ -204,7 +204,7 @@ public class RefreshOnViewTests : IClassFixture<SiteFactory>
     {
         var refresher = new RecordingRefresher();
         var settings = new FakeSettings { Current = _settings.Current with { AutoRefreshBatchSeconds = 1 } };
-        var queue = new BackgroundRefreshQueue(() => refresher, null, _time, settings, _stored, new ApiCallLog(_db, settings, _time));
+        var queue = new BackgroundRefreshQueue(() => refresher, null, _time, settings, _stored, new ApiCallLog(_db, settings, _time, new SummaryCache(_time)));
         for (var i = 0; i < 3; i++)
             Assert.True(queue.TryEnqueue(new PlayerResource($"9000000{i}", PlayerIdType.GovernorId)));
         Assert.True(queue.TryEnqueue(new KingdomResource(7)));
@@ -238,7 +238,7 @@ public class RefreshOnViewTests : IClassFixture<SiteFactory>
             _time,
             settings,
             _stored,
-            new ApiCallLog(_db, settings, TimeProvider.System)
+            new ApiCallLog(_db, settings, TimeProvider.System, new SummaryCache(TimeProvider.System))
         );
         Assert.True(queue.TryEnqueue(new KingdomResource(8)));
 

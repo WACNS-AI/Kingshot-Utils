@@ -85,7 +85,7 @@ public class CrawlerJobTests
 
         public Env(Kingshot_Utils.MightPulse.Keys.ApiKeyPool? pool = null)
         {
-            Job = new CrawlerJob(Refresher, Store, Settings, Db, TimeProvider.System, pool: pool);
+            Job = new CrawlerJob(Refresher, Store, Settings, Db, TimeProvider.System, new SummaryCache(TimeProvider.System), pool: pool);
         }
 
         public async Task Configure(Func<SiteSettings, SiteSettings> change) => await Settings.SaveAsync(change(await Settings.GetAsync()));

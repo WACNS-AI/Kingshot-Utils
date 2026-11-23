@@ -70,7 +70,7 @@ public class SnapshotJobTests : IClassFixture<SiteFactory>
             new WatchlistStore(_db, TimeProvider.System),
             _settings,
             new FakeTimeProvider(Nov14At3),
-            callLog: new ApiCallLog(_db, _settings, TimeProvider.System)
+            callLog: new ApiCallLog(_db, _settings, TimeProvider.System, new SummaryCache(TimeProvider.System))
         );
 
     private IEnumerable<string> AllianceKeys => _refresher.Asked.OfType<AllianceResource>().Select(r => r.Key);
@@ -146,7 +146,7 @@ public class SnapshotJobTests : IClassFixture<SiteFactory>
                 new WatchlistStore(_db, TimeProvider.System),
                 _settings,
                 new FakeTimeProvider(Nov14At3),
-                callLog: new ApiCallLog(_db, _settings, TimeProvider.System),
+                callLog: new ApiCallLog(_db, _settings, TimeProvider.System, new SummaryCache(TimeProvider.System)),
                 links: links
             );
 
