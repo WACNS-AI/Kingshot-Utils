@@ -2551,4 +2551,8 @@
   <data name="HomeKc.Age.Days.Other" xml:space="preserve"><value>قبل {0} يوماً</value></data>
   <!-- end kc batch 2 -->
   <data name="Advisor.Title" xml:space="preserve"><value>مستشار كينغشوت</value></data>
+<!-- kc batch 6 -->
+  <data name="Admin.GiftCodes.Set.ShowPast" xml:space="preserve"><value>عرض الأكواد المنتهية في الصفحة العامة</value></data>
+  <data name="Admin.GiftCodes.Set.ShowPastHelp" xml:space="preserve"><value>تظهر الأكواد المنتهية والمنتهية الصلاحية تحت الأكواد الفعالة. أوقف هذا الخيار لإخفائها.</value></data>
+<!-- end kc batch 6 -->
 </root>

@@ -664,4 +664,61 @@ public sealed class GiftRedeemService(
                 ct: ct
             )
         ).Select(r => new RedemptionRow(r.CodeId, r.Code, r.GovernorId, r.Status, r.Attempts, r.LastMessage, DateTime.SpecifyKind(r.UpdatedUtc, DateTimeKind.Utc))).ToList();
+
+    /// <summary>One player's result for the given codes only (a page of the list). Empty ids read nothing.</summary>
+    public async Task<IReadOnlyList<RedemptionRow>> ResultsForAsync(
+        string governorId,
+        IReadOnlyCollection<long> codeIds,
+        CancellationToken ct = default
+    )
+    {
+        if (codeIds.Count == 0)
+            return [];
+        var rows = await db.QueryAsync<ResultRow>(
+            """
+            SELECT r.code_id AS CodeId, c.code AS Code, r.governor_id AS GovernorId, r.status AS Status, r.attempts AS Attempts,
+                r.last_message AS LastMessage, r.updated_utc AS UpdatedUtc
+            FROM gift_code_redemptions r JOIN gift_codes c ON c.id = r.code_id
+            WHERE r.governor_id = @governorId AND r.code_id IN @codeIds
+            """,
+            new { governorId, codeIds = codeIds.ToArray() },
+            ct: ct
+        );
+        return rows.Select(r => new RedemptionRow(
+                r.CodeId,
+                r.Code,
+                r.GovernorId,
+                r.Status,
+                r.Attempts,
+                r.LastMessage,
+                DateTime.SpecifyKind(r.UpdatedUtc, DateTimeKind.Utc)
+            ))
+            .ToList();
+    }
+
+    private sealed class ClaimRow
+    {
+        public long Claimed { get; set; }
+        public long Total { get; set; }
+    }
+
+    /// <summary>
+    /// How many active codes this player has claimed (a success or "already redeemed" answer), out of all active codes.
+    /// "Active" is the public list's definition: status active and not past its expiry.
+    /// </summary>
+    public async Task<(long Claimed, long Total)> ClaimProgressAsync(string governorId, CancellationToken ct = default)
+    {
+        var row = await db.QuerySingleOrDefaultAsync<ClaimRow>(
+            """
+            SELECT
+                (SELECT COUNT(*) FROM gift_code_redemptions r JOIN gift_codes c ON c.id = r.code_id
+                    WHERE r.governor_id = @governorId AND r.status IN ('success','already')
+                    AND c.status = 'active' AND (c.expires_utc IS NULL OR c.expires_utc > @now)) AS Claimed,
+                (SELECT COUNT(*) FROM gift_codes WHERE status = 'active' AND (expires_utc IS NULL OR expires_utc > @now)) AS Total
+            """,
+            new { governorId, now = time.GetUtcNow().UtcDateTime },
+            ct: ct
+        );
+        return (row?.Claimed ?? 0, row?.Total ?? 0);
+    }
 }

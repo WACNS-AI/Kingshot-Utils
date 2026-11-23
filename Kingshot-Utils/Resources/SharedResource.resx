@@ -2551,4 +2551,8 @@
   <data name="HomeKc.Age.Days.Other" xml:space="preserve"><value>{0} days ago</value></data>
   <!-- end kc batch 2 -->
   <data name="Advisor.Title" xml:space="preserve"><value>Kingshot Advisor</value></data>
+<!-- kc batch 6 -->
+  <data name="Admin.GiftCodes.Set.ShowPast" xml:space="preserve"><value>Show past codes on the public page</value></data>
+  <data name="Admin.GiftCodes.Set.ShowPastHelp" xml:space="preserve"><value>Ended and expired codes are listed under the active ones. Turn this off to hide them.</value></data>
+<!-- end kc batch 6 -->
 </root>

@@ -383,6 +383,11 @@
                 <label class="form-label" for="gs-new">@L["Admin.GiftCodes.Set.NewBadge"]</label>
                 <input class="form-control@(Bad("NewBadge") ? " is-invalid" : "")" id="gs-new" name="newBadgeHours" type="number" min="0" max="720" required value="@f.NewBadgeHours" />
             </div>
+            <div class="form-check align-self-end">
+                <input class="form-check-input" id="gs-showpast" name="ShowPast" type="checkbox" value="true" checked="@f.ShowPast" />
+                <label class="form-check-label" for="gs-showpast">@L["Admin.GiftCodes.Set.ShowPast"]</label>
+                <div class="form-text">@L["Admin.GiftCodes.Set.ShowPastHelp"]</div>
+            </div>
             <div>
                 <label class="form-label" for="gs-retry">@L["Admin.GiftCodes.Set.Retry"]</label>
                 <input class="form-control@(Bad("Retry") ? " is-invalid" : "")" id="gs-retry" name="unavailableRetryHours" type="number" min="1" max="720" required value="@f.UnavailableRetryHours" />
