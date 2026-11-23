@@ -180,18 +180,51 @@ New categories (*Claude's call*, replacing today's Site / Data / People / Tools 
 - The current `/admin` tabbed page (`settings`, `controls`, `status`, `password` as in-page tabs) splits into real
   pages under their new categories. *Claude's call*.
 
+### 6.7 Lists and page weight (owner decision, 2026-11-23)
+The owner: "use pagination and collapse and expand cards when needed because when it has much records server is
+down". The live server is a small free Oracle box; on 2026-11-23 it fell over (app and tunnel) seconds after
+Admin → Traffic was opened. So every batch obeys these rules:
+
+- **No unbounded list.** Any list that can grow with data (members, players, alliances, kingdoms, codes, events,
+  sign-ups, hunts, users, claims, keys, logs, traffic rows, feed items…) is paged **in the database query**
+  (`LIMIT`/`OFFSET`, or keyset where a list is very large) — never loaded whole and cut in C#. A short fixed list
+  (five tabs, a handful of settings) needs no pager.
+- **One pager for the whole site.** Batch 1b builds it; every batch uses it, none writes its own:
+  - `Kingshot_Utils.Paging.PageRequest` — `record PageRequest(int Page, int Size)` with `int Offset`,
+    `static PageRequest From(int? page, int size)` (page clamps to ≥ 1, size clamps to 1…`PageRequest.MaxSize` = 100).
+  - `Kingshot_Utils.Paging.Paged<T>` — `record Paged<T>(IReadOnlyList<T> Items, int Page, int Size, long Total)` with
+    `int Pages`, `bool HasPrev`, `bool HasNext`, `bool IsEmpty`, `int FirstRow`, `int LastRow`.
+  - `Views/Shared/_Pager.cshtml`, model `Kingshot_Utils.Paging.PagerVm(int Page, int Pages, long Total, string Param = "page")`
+    (`PagerVm.For(paged, param)`): plain links that keep the current query string and change only `Param`, so it
+    works without JavaScript, can be used twice on one page with different params, and hides itself when `Pages <= 1`.
+    Shows "Rows 26–50 of 312", previous / next, first / last and a window of page numbers; 44px targets; RTL-correct.
+  - **Rows per page is an admin setting** (`SiteSettings.ListPageSize`, default 25, 5…100; `SiteSettings.AdminListPageSize`,
+    default 50, 5…100) on Admin → Settings (the owner's rule: everything is configurable in admin). Lists read it; nothing hard-codes a size.
+- **Collapse and expand cards.** `kc-fold`: `<details class="kc-panel kc-fold">` + `<summary class="kc-fold-head">`
+  (title, optional count chip, chevron) + `<div class="kc-fold-body">`. No JS; keyboard and screen-reader native;
+  chevron turns and the body slides in with `kc-` motion (none under reduced motion); RTL-mirrored. Use it for
+  secondary sections, per-row detail (e.g. an API key's stats, a log entry's full text), and long forms' advanced
+  options. The page's top task stays open; secondary sections may start closed. **A closed fold still costs the
+  query**, so a heavy section that starts closed loads its rows only when opened (link to the page with
+  `?open=<section>`, or a fragment endpoint), or is paged anyway.
+- **Heavy summaries are bounded.** Totals, "top N" and charts over big tables (traffic, request logs, history)
+  must filter by a time window the owner picks with a default no wider than today's, and must not run a whole-table
+  scan per page view where an index or a cached value would do. Batch 1b fixes Admin → Traffic as the first case.
+- Each batch's PR lists every list on its pages and how it is bounded (pager, fixed size, or window).
+
 ## 7. Batches (one PR each)
 
 | # | Batch | Depends on |
 |---|---|---|
 | 1 | Foundation: tokens, fonts (woff2), logo and icons, manifest/theme colour, rename (setting default + resx), layout shell (header, 5-tab bottom bar, desktop nav, More sheet, footer), base components and motion utilities, `DESIGN.md` and `PRODUCT.md` updated | — |
-| 2 | Home (D), including the intel feed query | 1 |
-| 3 | Scout: `/scout` landing, player / alliance / kingdom search, profiles, rosters, compare, leaderboard | 1 |
-| 4 | KvK pages | 1 |
-| 5 | Events: calendar, events, sign-ups, lineup, Bear Hunt | 1 |
-| 6 | Gift codes, watchlist, quiet members | 1 |
-| 7 | Account, sign-in, claim, plans, privacy, status, error and gate pages | 1 |
-| 8 | Admin shell: new categories in `AdminNavigation`, admin layout, Overview "needs attention" board, `/admin` tabs split into pages | 1 |
+| 1b | Lists and page weight (6.7): `PageRequest`/`Paged<T>`, `_Pager`, `kc-fold`, the two page-size settings, Admin → Traffic made light | 1 |
+| 2 | Home (D), including the intel feed query | 1b |
+| 3 | Scout: `/scout` landing, player / alliance / kingdom search, profiles, rosters, compare, leaderboard | 1b |
+| 4 | KvK pages | 1b |
+| 5 | Events: calendar, events, sign-ups, lineup, Bear Hunt | 1b |
+| 6 | Gift codes, watchlist, quiet members | 1b |
+| 7 | Account, sign-in, claim, plans, privacy, status, error and gate pages | 1b |
+| 8 | Admin shell: new categories in `AdminNavigation`, admin layout, Overview "needs attention" board, `/admin` tabs split into pages | 1b |
 | 9 | Admin · Community and Gift codes pages | 8 |
 | 10 | Admin · Members & access pages | 8 |
 | 11 | Admin · Data sources pages | 8 |
