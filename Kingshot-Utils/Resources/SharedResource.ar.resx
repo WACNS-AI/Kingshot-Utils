@@ -1465,6 +1465,8 @@
   <data name="Admin.GiftRedeem.Pause" xml:space="preserve"><value>إيقاف مؤقت</value></data>
   <data name="Admin.GiftRedeem.Resume" xml:space="preserve"><value>استئناف</value></data>
   <data name="Admin.GiftRedeem.Progress" xml:space="preserve"><value>التقدم لكل رمز</value></data>
+  <data name="Admin.GiftRedeem.ProgressPaused" xml:space="preserve"><value>متوقفة</value></data>
+  <data name="Admin.GiftRedeem.ProgressPausedHint" xml:space="preserve"><value>بانتظار معرّفات أوقفتها؛ تُستكمل عند استئناف المعرّف.</value></data>
   <data name="Admin.GiftRedeem.ClaimsTitle" xml:space="preserve"><value>اللاعبون حسب رمز الهدية</value></data>
   <data name="Admin.GiftRedeem.BackToProgress" xml:space="preserve"><value>العودة إلى تقدم الاسترداد</value></data>
   <data name="Admin.GiftRedeem.ClaimsEmpty" xml:space="preserve"><value>لا يوجد لاعبون بهذه النتيجة لهذا الرمز.</value></data>

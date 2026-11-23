@@ -1465,6 +1465,8 @@
   <data name="Admin.GiftRedeem.Pause" xml:space="preserve"><value>Pause</value></data>
   <data name="Admin.GiftRedeem.Resume" xml:space="preserve"><value>Resume</value></data>
   <data name="Admin.GiftRedeem.Progress" xml:space="preserve"><value>Progress per code</value></data>
+  <data name="Admin.GiftRedeem.ProgressPaused" xml:space="preserve"><value>Paused</value></data>
+  <data name="Admin.GiftRedeem.ProgressPausedHint" xml:space="preserve"><value>Waiting for IDs you paused; they run again when you resume the ID.</value></data>
   <data name="Admin.GiftRedeem.ClaimsTitle" xml:space="preserve"><value>Players by gift code</value></data>
   <data name="Admin.GiftRedeem.BackToProgress" xml:space="preserve"><value>Back to redemption progress</value></data>
   <data name="Admin.GiftRedeem.ClaimsEmpty" xml:space="preserve"><value>No players have this result for the code.</value></data>
