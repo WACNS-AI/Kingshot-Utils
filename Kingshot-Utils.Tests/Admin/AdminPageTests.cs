@@ -49,7 +49,7 @@ public class AdminPageTests
         using var f = FactoryWith(fake);
         var owner = await AdminSession.SignedInAsync(f);
 
-        var res = await owner.PostFormAsync("/admin", "/admin/settings", Form());
+        var res = await owner.PostFormAsync("/admin/settings", "/admin/settings", Form());
 
         Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
         var s = await Settings(f);
@@ -77,7 +77,7 @@ public class AdminPageTests
         using var f = FactoryWith(fake);
         var owner = await AdminSession.SignedInAsync(f);
 
-        var res = await owner.PostFormAsync("/admin", "/admin/settings", Form());
+        var res = await owner.PostFormAsync("/admin/settings", "/admin/settings", Form());
         var html = await res.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
@@ -102,7 +102,7 @@ public class AdminPageTests
         using var f = FactoryWith(fake);
         var owner = await AdminSession.SignedInAsync(f);
 
-        var res = await owner.PostFormAsync("/admin", "/admin/settings", Form(new() { [field] = value }));
+        var res = await owner.PostFormAsync("/admin/settings", "/admin/settings", Form(new() { [field] = value }));
 
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
         Assert.Contains($"data-admin-error=\"{code}\"", await res.Content.ReadAsStringAsync());
@@ -123,7 +123,7 @@ public class AdminPageTests
         using var f = FactoryWith(fake);
         var owner = await AdminSession.SignedInAsync(f);
 
-        var res = await owner.PostFormAsync("/admin", "/admin/settings", Form(new() { [field] = value }));
+        var res = await owner.PostFormAsync("/admin/settings", "/admin/settings", Form(new() { [field] = value }));
 
         Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
     }
@@ -137,7 +137,7 @@ public class AdminPageTests
         var owner = await AdminSession.SignedInAsync(f);
 
         var res = await owner.PostFormAsync(
-            "/admin",
+            "/admin/settings",
             "/admin/settings",
             Form(new() { ["EnabledCultures"] = "en", ["DefaultCulture"] = "ar" })
         );
@@ -156,7 +156,7 @@ public class AdminPageTests
         var owner = await AdminSession.SignedInAsync(f);
 
         var res = await owner.PostFormAsync(
-            "/admin",
+            "/admin/settings",
             "/admin/settings",
             Form(new() { ["EnabledCultures"] = "en, not_a_culture!!", ["DefaultCulture"] = "en" })
         );
@@ -176,7 +176,7 @@ public class AdminPageTests
         using var f = FactoryWith(fake);
         var owner = await AdminSession.SignedInAsync(f);
 
-        var html = await (await owner.GetAsync("/admin?tab=status")).Content.ReadAsStringAsync();
+        var html = await (await owner.GetAsync("/admin/status")).Content.ReadAsStringAsync();
 
         Assert.Matches($"data-key-tier=\"{tier}\"[^>]*>{text}<", html);
     }
@@ -193,7 +193,7 @@ public class AdminPageTests
         var owner = await AdminSession.SignedInAsync(f);
 
         var res = await owner.PostFormAsync(
-            "/admin",
+            "/admin/settings",
             "/admin/settings",
             Form(new() { ["HomeKingdomId"] = kid, ["HomeAllianceTag"] = tag })
         );
@@ -212,7 +212,7 @@ public class AdminPageTests
         var owner = await AdminSession.SignedInAsync(f);
 
         var res = await owner.PostFormAsync(
-            "/admin",
+            "/admin/settings",
             "/admin/settings",
             Form(new() { ["HomeKingdomId"] = "999999", ["HomeAllianceTag"] = "ABCDEFGHIJ" })
         );
@@ -228,7 +228,7 @@ public class AdminPageTests
         using var f = FactoryWith(new FakeMightPulseClient());
         var owner = await AdminSession.SignedInAsync(f);
 
-        var html = await (await owner.GetAsync("/admin")).Content.ReadAsStringAsync();
+        var html = await (await owner.GetAsync("/admin/settings")).Content.ReadAsStringAsync();
 
         Assert.Matches("id=\"HomeAllianceTag\"[^>]*maxlength=\"10\"", html);
         Assert.Matches("id=\"HomeKingdomId\"[^>]*max=\"999999\"", html);
@@ -240,7 +240,7 @@ public class AdminPageTests
         using var f = FactoryWith(new FakeMightPulseClient());
         var owner = await AdminSession.SignedInAsync(f);
 
-        var res = await owner.GetAsync("/admin");
+        var res = await owner.GetAsync("/admin/status");
         var html = await res.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
@@ -255,11 +255,11 @@ public class AdminPageTests
         using var f = FactoryWith(new FakeMightPulseClient());
         var owner = await AdminSession.SignedInAsync(f);
 
-        var on = await owner.PostFormAsync("/admin", "/admin/cached-only", new() { ["enabled"] = "true" });
+        var on = await owner.PostFormAsync("/admin/controls", "/admin/cached-only", new() { ["enabled"] = "true" });
         Assert.Equal(HttpStatusCode.Redirect, on.StatusCode);
         Assert.True((await Settings(f)).CachedOnlyMode);
 
-        await owner.PostFormAsync("/admin", "/admin/cached-only", new() { ["enabled"] = "false" });
+        await owner.PostFormAsync("/admin/controls", "/admin/cached-only", new() { ["enabled"] = "false" });
         Assert.False((await Settings(f)).CachedOnlyMode);
     }
 
@@ -271,7 +271,7 @@ public class AdminPageTests
         cache.Set("k", new MightPulseResult<UsageDto>(MightPulseStatus.Ok, new UsageDto()));
         var owner = await AdminSession.SignedInAsync(f);
 
-        var res = await owner.PostFormAsync("/admin", "/admin/cache/clear", new());
+        var res = await owner.PostFormAsync("/admin/controls", "/admin/cache/clear", new());
 
         Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
         Assert.Equal(0, cache.Count);
@@ -285,7 +285,7 @@ public class AdminPageTests
         using var f = FactoryWith(fake);
         var owner = await AdminSession.SignedInAsync(f);
 
-        var res = await owner.PostFormAsync("/admin", "/admin/test-connection", new());
+        var res = await owner.PostFormAsync("/admin/controls", "/admin/test-connection", new());
         var follow = await owner.GetAsync(res.Headers.Location!.OriginalString);
 
         Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
@@ -298,7 +298,7 @@ public class AdminPageTests
         using var f = FactoryWith(new FakeMightPulseClient());
         var owner = await AdminSession.SignedInAsync(f);
 
-        var res = await owner.PostFormAsync("/admin", "/admin/password", new() { ["current"] = "nope", ["next"] = "a-much-longer-secret" });
+        var res = await owner.PostFormAsync("/admin/password", "/admin/password", new() { ["current"] = "nope", ["next"] = "a-much-longer-secret" });
 
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
         Assert.Contains("data-admin-error=\"PasswordChangeFailed\"", await res.Content.ReadAsStringAsync());
@@ -311,7 +311,7 @@ public class AdminPageTests
         var owner = await AdminSession.SignedInAsync(f);
 
         var res = await owner.PostFormAsync(
-            "/admin",
+            "/admin/password",
             "/admin/password",
             new() { ["current"] = AdminSession.OwnerPassword, ["next"] = "a-much-longer-secret" }
         );
@@ -389,7 +389,7 @@ public class AdminPageTests
         var owner = await AdminSession.SignedInAsync(f);
 
         var res = await owner.PostFormAsync(
-            "/admin",
+            "/admin/settings",
             "/admin/settings",
             Form(new() { ["DefaultCulture"] = "en", ["LocalizedSiteNames[ar]"] = "اسم" })
         );
@@ -406,7 +406,7 @@ public class AdminPageTests
         using var f = FactoryWith(fake);
         var owner = await AdminSession.SignedInAsync(f);
 
-        await owner.PostFormAsync("/admin", "/admin/settings", Form(new() { ["DefaultCulture"] = "en", ["LocalizedSiteNames[ar]"] = " " }));
+        await owner.PostFormAsync("/admin/settings", "/admin/settings", Form(new() { ["DefaultCulture"] = "en", ["LocalizedSiteNames[ar]"] = " " }));
 
         Assert.False((await Settings(f)).LocalizedSiteNames.ContainsKey("ar"));
     }
@@ -420,7 +420,7 @@ public class AdminPageTests
         var owner = await AdminSession.SignedInAsync(f);
 
         var res = await owner.PostFormAsync(
-            "/admin",
+            "/admin/settings",
             "/admin/settings",
             Form(new() { ["DefaultCulture"] = "en", ["LocalizedSiteNames[ar]"] = new string('ا', 61) })
         );
@@ -448,7 +448,7 @@ public class AdminPageTests
 
         // Only en and ar are enabled, so French has no field on the form.
         var res = await owner.PostFormAsync(
-            "/admin",
+            "/admin/settings",
             "/admin/settings",
             Form(new() { ["DefaultCulture"] = "en", ["LocalizedSiteNames[ar]"] = "اسم" })
         );
@@ -471,7 +471,7 @@ public class AdminPageTests
         var owner = await AdminSession.SignedInAsync(f);
 
         // Arabic becomes the default, so its field is not on the form and its stored name must go.
-        var res = await owner.PostFormAsync("/admin", "/admin/settings", Form(new() { ["DefaultCulture"] = "ar", ["SiteName"] = "New" }));
+        var res = await owner.PostFormAsync("/admin/settings", "/admin/settings", Form(new() { ["DefaultCulture"] = "ar", ["SiteName"] = "New" }));
 
         Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
         var settings = await Settings(f);
@@ -489,9 +489,125 @@ public class AdminPageTests
         using var f = FactoryWith(new FakeMightPulseClient());
         var owner = await AdminSession.SignedInAsync(f);
 
-        var html = await (await owner.GetAsync("/admin")).Content.ReadAsStringAsync();
+        var html = await (await owner.GetAsync("/admin/settings")).Content.ReadAsStringAsync();
 
         Assert.Contains("name=\"LocalizedSiteNames[ar]\"", html);
         Assert.DoesNotContain("name=\"LocalizedSiteNames[en]\"", html);
+    }
+
+    [Fact]
+    public async Task Old_tab_urls_redirect_permanently()
+    {
+        using var f = FactoryWith(new FakeMightPulseClient());
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var status = await owner.GetAsync("/admin?tab=status");
+        Assert.Equal(HttpStatusCode.MovedPermanently, status.StatusCode);
+        Assert.Equal("/admin/status", status.Headers.Location!.OriginalString);
+
+        var controls = await owner.GetAsync("/admin?tab=controls&conn=Ok&done=cache");
+        Assert.Equal(HttpStatusCode.MovedPermanently, controls.StatusCode);
+        Assert.Equal("/admin/controls?done=cache&conn=Ok", controls.Headers.Location!.OriginalString);
+    }
+
+    [Fact]
+    public async Task Anonymous_old_tab_urls_do_not_redirect_to_the_new_pages()
+    {
+        using var f = FactoryWith(new FakeMightPulseClient());
+
+        var res = await new AdminSession(f).GetAsync("/admin?tab=status");
+
+        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
+        Assert.Equal("/signin", res.Headers.Location!.OriginalString.Split('?')[0]);
+    }
+
+    [Theory]
+    [InlineData("/admin/settings")]
+    [InlineData("/admin/controls")]
+    [InlineData("/admin/status")]
+    [InlineData("/admin/password")]
+    public async Task New_admin_pages_require_the_owner(string url)
+    {
+        using var f = FactoryWith(new FakeMightPulseClient());
+
+        var res = await new AdminSession(f).GetAsync(url);
+
+        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
+        Assert.Equal("/signin", res.Headers.Location!.OriginalString.Split('?')[0]);
+    }
+
+    [Fact]
+    public async Task Overview_is_the_admin_home()
+    {
+        using var f = FactoryWith(new FakeMightPulseClient());
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var res = await owner.GetAsync("/admin");
+        var html = await res.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Contains("class=\"admin\"", html);
+        Assert.Contains("data-admin-cat=\"overview\" aria-current=true", html);
+    }
+
+    [Fact]
+    public async Task Each_old_function_exists_on_its_new_page()
+    {
+        using var f = FactoryWith(new FakeMightPulseClient());
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var settings = await (await owner.GetAsync("/admin/settings")).Content.ReadAsStringAsync();
+        Assert.Contains("action=\"/admin/settings\"", settings);
+        foreach (
+            var name in new[]
+            {
+                "HomeKingdomId",
+                "HomeAllianceTag",
+                "SiteName",
+                "Banner",
+                "EnabledCultures",
+                "DefaultCulture",
+                "InteractiveDailyReserve",
+                "PerIpPermitsPerMinute",
+                "AutoRefreshAgeHours",
+                "HomeScoresRefreshMinutes",
+                "HomeDataRefreshMinutes",
+                "RefreshLogRetentionDays",
+            }
+        )
+            Assert.Contains($"name=\"{name}\"", settings);
+
+        var controls = await (await owner.GetAsync("/admin/controls")).Content.ReadAsStringAsync();
+        Assert.Contains("action=\"/admin/cached-only\"", controls);
+        Assert.Contains("action=\"/admin/test-connection\"", controls);
+        Assert.Contains("action=\"/admin/cache/clear\"", controls);
+        Assert.Contains("href=\"/admin/backup\"", controls);
+        Assert.Contains("data-cached-only=", controls);
+
+        var status = await (await owner.GetAsync("/admin/status")).Content.ReadAsStringAsync();
+        Assert.Contains("data-key-tier=", status);
+        Assert.Contains("href=\"/admin/keys\"", status);
+        Assert.Contains(">Reachable</span>", status);
+
+        var password = await (await owner.GetAsync("/admin/password")).Content.ReadAsStringAsync();
+        Assert.Contains("action=\"/admin/password\"", password);
+        Assert.Contains("name=\"current\"", password);
+        Assert.Contains("name=\"next\"", password);
+    }
+
+    [Fact]
+    public async Task Pages_other_than_status_do_not_call_the_usage_endpoint()
+    {
+        var fake = new FakeMightPulseClient();
+        using var f = FactoryWith(fake);
+        var owner = await AdminSession.SignedInAsync(f);
+        var before = fake.Usage.Calls;
+
+        foreach (var url in new[] { "/admin/settings", "/admin/controls", "/admin/password" })
+            Assert.Equal(HttpStatusCode.OK, (await owner.GetAsync(url)).StatusCode);
+        Assert.Equal(before, fake.Usage.Calls);
+
+        Assert.Equal(HttpStatusCode.OK, (await owner.GetAsync("/admin/status")).StatusCode);
+        Assert.Equal(before + 1, fake.Usage.Calls);
     }
 }

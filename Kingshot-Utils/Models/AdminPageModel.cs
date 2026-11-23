@@ -67,7 +67,7 @@ public sealed record AdminPageModel(
     AdminTab Tab,
     SiteSettings Settings,
     SettingsForm Form,
-    AdminStatus Status,
+    AdminStatus? Status,
     IReadOnlyList<string> Errors,
     string? Done,
     MightPulseStatus? Connection

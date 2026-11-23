@@ -1,0 +1,15 @@
+@{
+    ViewData["Title"] = L["Admin.Title"].Value;
+}
+
+<div class="admin">
+<partial name="_AdminNav" model='"overview"' />
+
+@if (ViewData["ClaimPrompt"] is true)
+{
+    <div class="notice notice--warn admin-flash" role="status" data-claim-prompt>
+        <span class="notice-swatch" aria-hidden="true"></span>
+        <p class="notice-text">@L["Admin.Claim.Prompt"] <a href="/admin/claim">@L["Admin.Claim.Title"]</a></p>
+    </div>
+}
+</div>

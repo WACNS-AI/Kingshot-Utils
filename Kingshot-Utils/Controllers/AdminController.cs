@@ -36,30 +36,16 @@ public sealed class AdminController(
 
     private string ClientKey => HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
 
-    // ---------------------------------------------------------------- page --
-    [HttpGet("")]
-    public async Task<IActionResult> Index(string? tab, string? done, string? conn, CancellationToken ct)
-    {
-        // A signed-in account that is not the owner, while no owner exists (e.g. someone upgrading with an old break-glass cookie): offer the claim.
-        ViewData["ClaimPrompt"] =
-            visitor.UserId is { } uid && !await accounts.IsOwnerAsync(uid, ct) && !await accounts.OwnerExistsAsync(ct);
-        var settings = await settingsService.GetAsync(ct);
-        return View(
-            await PageAsync(ParseTab(tab), settings, SettingsForm.From(settings), [], Whitelist(done, DoneCodes), ParseConnection(conn), ct)
-        );
-    }
-
+    // ---------------------------------------------------------------- helpers --
     private static string? Whitelist(string? value, string[] allowed) =>
         allowed.FirstOrDefault(a => string.Equals(a, value, StringComparison.Ordinal));
-
-    private static AdminTab ParseTab(string? tab) =>
-        Enum.TryParse<AdminTab>(tab, ignoreCase: true, out var t) && Enum.IsDefined(t) ? t : AdminTab.Settings;
 
     private static MightPulseStatus? ParseConnection(string? conn) =>
         Enum.TryParse<MightPulseStatus>(conn, out var s) && Enum.IsDefined(s) ? s : null;
 
     private static bool InRange(int value, int min, int max) => value >= min && value <= max;
 
+    // Only the Status page calls the usage endpoint; the other pages render without a MightPulse call.
     private async Task<AdminPageModel> PageAsync(
         AdminTab tab,
         SiteSettings settings,
@@ -68,14 +54,58 @@ public sealed class AdminController(
         string? done,
         MightPulseStatus? connection,
         CancellationToken ct
-    ) => new(tab, settings, form, await statusService.GetAsync(ct), errors, done, connection);
+    ) => new(tab, settings, form, tab == AdminTab.Status ? await statusService.GetAsync(ct) : null, errors, done, connection);
 
-    private static RedirectResult RedirectToTab(AdminTab tab, string? done = null, MightPulseStatus? conn = null) =>
-        new(
-            $"/admin?tab={tab.ToString().ToLowerInvariant()}"
-                + (done is null ? "" : $"&done={done}")
-                + (conn is null ? "" : $"&conn={conn}")
+    private static RedirectResult RedirectToTab(AdminTab tab, string? done = null, MightPulseStatus? conn = null)
+    {
+        var query = new List<string>();
+        if (done is not null)
+            query.Add("done=" + done);
+        if (conn is { } c)
+            query.Add("conn=" + c);
+        return new($"/admin/{tab.ToString().ToLowerInvariant()}" + (query.Count == 0 ? "" : "?" + string.Join('&', query)));
+    }
+
+    // ---------------------------------------------------------------- pages --
+    [HttpGet("settings")]
+    public async Task<IActionResult> Settings(string? done, CancellationToken ct)
+    {
+        var settings = await settingsService.GetAsync(ct);
+        return View(
+            "Settings",
+            await PageAsync(AdminTab.Settings, settings, SettingsForm.From(settings), [], Whitelist(done, DoneCodes), null, ct)
         );
+    }
+
+    [HttpGet("controls")]
+    public async Task<IActionResult> Controls(string? done, string? conn, CancellationToken ct)
+    {
+        var settings = await settingsService.GetAsync(ct);
+        return View(
+            "Controls",
+            await PageAsync(AdminTab.Controls, settings, SettingsForm.From(settings), [], Whitelist(done, DoneCodes), ParseConnection(conn), ct)
+        );
+    }
+
+    [HttpGet("status")]
+    public async Task<IActionResult> Status(string? done, CancellationToken ct)
+    {
+        var settings = await settingsService.GetAsync(ct);
+        return View(
+            "Status",
+            await PageAsync(AdminTab.Status, settings, SettingsForm.From(settings), [], Whitelist(done, DoneCodes), null, ct)
+        );
+    }
+
+    [HttpGet("password")]
+    public async Task<IActionResult> Password(string? done, CancellationToken ct)
+    {
+        var settings = await settingsService.GetAsync(ct);
+        return View(
+            "Password",
+            await PageAsync(AdminTab.Password, settings, SettingsForm.From(settings), [], Whitelist(done, DoneCodes), null, ct)
+        );
+    }
 
     // ------------------------------------------------------------ settings --
     [HttpPost("settings")]
@@ -199,7 +229,7 @@ public sealed class AdminController(
 
         if (errors.Count > 0)
         {
-            return View("Index", await PageAsync(AdminTab.Settings, current, form, errors, null, null, ct));
+            return View("Settings", await PageAsync(AdminTab.Settings, current, form, errors, null, null, ct));
         }
 
         await settingsService.SaveAsync(
@@ -292,7 +322,7 @@ public sealed class AdminController(
         if (error is not null)
         {
             var settings = await settingsService.GetAsync(ct);
-            return View("Index", await PageAsync(AdminTab.Password, settings, SettingsForm.From(settings), [error], null, null, ct));
+            return View("Password", await PageAsync(AdminTab.Password, settings, SettingsForm.From(settings), [error], null, null, ct));
         }
 
         return RedirectToTab(AdminTab.Password, "password");

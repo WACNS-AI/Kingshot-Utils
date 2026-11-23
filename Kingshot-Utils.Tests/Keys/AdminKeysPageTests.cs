@@ -258,7 +258,7 @@ public class AdminKeysPageTests
         await pool.ReloadAsync();
         pool.LeaseOf(id)!.Governor.Observe(new RateLimitSnapshot(120, 100, null, 10000, 777, null));
 
-        var html = await (await owner.GetAsync("/admin?tab=status")).Content.ReadAsStringAsync();
+        var html = await (await owner.GetAsync("/admin/status")).Content.ReadAsStringAsync();
 
         Assert.Contains("data-remaining-day=\"777\"", html);
         Assert.DoesNotContain(Secret, html);

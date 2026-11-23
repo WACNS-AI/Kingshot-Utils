@@ -1,0 +1,86 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.Input
+@using Kingshot_Utils.MightPulse
+@using Kingshot_Utils.Models
+@model AdminPageModel
+@{
+    ViewData["Title"] = L["Admin.Title"].Value;
+    var settings = Model.Settings;
+}
+
+<div class="admin">
+<partial name="_AdminNav" model='"controls"' />
+
+@if (Model.Done is { } done)
+{
+    <div class="notice notice--info admin-flash" role="status" data-admin-done="@done">
+        <span class="notice-swatch" aria-hidden="true"></span>
+        <p class="notice-text">@L[$"Admin.Done.{done}"]</p>
+    </div>
+}
+
+        <div class="admin-card">
+            <div class="admin-card-head">
+                <h2 class="admin-card-title">@L["Admin.Controls.ApiCard"]</h2>
+            </div>
+            <div class="admin-row">
+                <div class="admin-row-text">
+                    <h3 class="admin-group-title">@L["Admin.Controls.CachedOnlyTitle"]
+                        <span class="chip @(settings.CachedOnlyMode ? "chip--milestone" : "chip--info")" data-cached-only="@(settings.CachedOnlyMode ? "on" : "off")">@L[settings.CachedOnlyMode ? "Admin.Controls.On" : "Admin.Controls.Off"]</span>
+                    </h3>
+                    <p class="meta">@L["Admin.Controls.CachedOnlyHelp"]</p>
+                </div>
+                <form method="post" action="/admin/cached-only">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="enabled" value="@(settings.CachedOnlyMode ? "false" : "true")" />
+                    <button type="submit" class="btn btn-primary">@L[settings.CachedOnlyMode ? "Admin.Controls.TurnOff" : "Admin.Controls.TurnOn"]</button>
+                </form>
+            </div>
+
+            <div class="admin-row">
+                <div class="admin-row-text">
+                    <h3 class="admin-group-title">@L["Admin.Controls.TestTitle"]</h3>
+                    <p class="meta">@L["Admin.Controls.TestHelp"]</p>
+                    @if (Model.Connection is { } conn)
+                    {
+                        var tone = conn == MightPulseStatus.Ok ? "info" : conn == MightPulseStatus.Unauthorized ? "error" : "warn";
+                        var textKey = conn switch
+                        {
+                            MightPulseStatus.Ok => "Admin.Connection.Ok",
+                            MightPulseStatus.Unauthorized => "Admin.Connection.Unauthorized",
+                            _ => "Admin.Connection.Unavailable",
+                        };
+                        <div class="notice notice--@tone" role="status" data-connection="@conn">
+                            <span class="notice-swatch" aria-hidden="true"></span>
+                            <p class="notice-text">@L[textKey]</p>
+                        </div>
+                    }
+                </div>
+                <form method="post" action="/admin/test-connection">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-outline-primary">@L["Admin.Controls.TestRun"]</button>
+                </form>
+            </div>
+
+            <div class="admin-row">
+                <div class="admin-row-text">
+                    <h3 class="admin-group-title">@L["Admin.Controls.CacheTitle"]</h3>
+                    <p class="meta">@L["Admin.Controls.CacheHelp"]</p>
+                </div>
+                <form method="post" action="/admin/cache/clear">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-outline-primary">@L["Admin.Controls.CacheClear"]</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="admin-card">
+            <div class="admin-row">
+                <div class="admin-row-text">
+                    <h2 class="admin-group-title">@L["Admin.Controls.BackupTitle"]</h2>
+                    <p class="meta">@L["Admin.Controls.BackupHelp"]</p>
+                </div>
+                <a class="btn btn-outline-primary" href="/admin/backup" download>@L["Admin.Controls.BackupDownload"]</a>
+            </div>
+        </div>
+</div>

@@ -1,0 +1,135 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.Input
+@using Kingshot_Utils.MightPulse
+@using Kingshot_Utils.Models
+@model AdminPageModel
+@{
+    ViewData["Title"] = L["Admin.Title"].Value;
+    var status = Model.Status!;
+}
+
+<div class="admin">
+<partial name="_AdminNav" model='"status"' />
+
+@if (Model.Done is { } done)
+{
+    <div class="notice notice--info admin-flash" role="status" data-admin-done="@done">
+        <span class="notice-swatch" aria-hidden="true"></span>
+        <p class="notice-text">@L[$"Admin.Done.{done}"]</p>
+    </div>
+}
+
+        @{
+            // Daily and per-minute capacity of the first key, drawn as fill against the hard limit (the usage endpoint).
+            // The per-key picture (last seen quota, breaker, blocks) is the key health list below.
+            (int Used, int Limit, DateTimeOffset? Resets)? Capacity(int? limit, int? used, int? remaining, DateTimeOffset? resets)
+            {
+                if (limit is not > 0) return null;
+                var u = used ?? (remaining is { } r ? limit.Value - r : (int?)null);
+                return u is { } x ? (Math.Clamp(x, 0, limit.Value), limit.Value, resets) : null;
+            }
+            var daily = Capacity(status.Usage?.Daily?.Limit, status.Usage?.Daily?.Used, status.Usage?.Daily?.Remaining, status.Usage?.Daily?.ResetsAt);
+            var minute = Capacity(status.Usage?.Minute?.Limit, status.Usage?.Minute?.Used, status.Usage?.Minute?.Remaining, status.Usage?.Minute?.ResetsAt);
+        }
+
+        <div class="admin-card">
+            <div class="admin-card-head">
+                <h2 class="admin-card-title">@L["Admin.Status.ApiCard"]</h2>
+                <a href="/admin/keys">@L["Admin.Status.KeysMoved"]</a>
+            </div>
+            <p class="meta">@L["Admin.Status.FirstKeyQuota"]</p>
+            <dl class="admin-status">
+                <div class="admin-status-item">
+                    <dt>@L["Admin.Status.KeyTier"]</dt>
+                    <dd>
+                        @switch (status.Usage?.Mighty)
+                        {
+                            case true:
+                                <span class="admin-state admin-state--ok" data-key-tier="mighty">@L["Admin.Status.TierMighty"]</span>
+                                break;
+                            case false:
+                                <span class="admin-state" data-key-tier="free">@L["Admin.Status.TierFree"]</span>
+                                break;
+                            default:
+                                <span class="meta" data-key-tier="unknown">@L["NotAvailable"]</span>
+                                break;
+                        }
+                    </dd>
+                </div>
+
+                @foreach (var (label, cap, kind) in new[] { (L["Admin.Status.DailyQuota"].Value, daily, "daily"), (L["Admin.Status.MinuteQuota"].Value, minute, "minute") })
+                {
+                    <div class="admin-status-item">
+                        <dt>@label</dt>
+                        <dd>
+                            @if (cap is { } c)
+                            {
+                                var pct = (int)Math.Round(100.0 * c.Used / c.Limit);
+                                var tone = pct >= 95 ? " fill--full" : pct >= 80 ? " fill--high" : "";
+                                <div class="fill@(tone)" role="meter" aria-label="@label" aria-valuemin="0" aria-valuemax="@c.Limit"
+                                     aria-valuenow="@c.Used" data-quota="@kind" style="--fill: @pct%"><span class="fill-bar"></span></div>
+                                <p class="meta fill-caption">
+                                    <span class="num">@L["Admin.Status.QuotaUsed", c.Used.ToString("N0", NumberHtmlExtensions.DisplayFormat()), c.Limit.ToString("N0", NumberHtmlExtensions.DisplayFormat())]</span>
+                                    @if (c.Resets is { } resets)
+                                    {
+                                        <span class="num">@L["Admin.Status.QuotaResets", resets.UtcDateTime.ToString("HH:mm", CultureInfo.InvariantCulture)]</span>
+                                    }
+                                </p>
+                            }
+                            else
+                            {
+                                <p class="meta">@L["Admin.Status.QuotaUnknown"]</p>
+                            }
+                        </dd>
+                    </div>
+                }
+
+                <div class="admin-status-item">
+                    <dt>@L["Admin.Status.KeyHealth"]</dt>
+                    <dd>
+                        @if (status.Keys.Count == 0)
+                        {
+                            <p class="meta" data-keys-empty>@L["Admin.Status.NoKeys"]</p>
+                        }
+                        else
+                        {
+                            <ul class="admin-keys">
+                                @foreach (var h in status.Keys)
+                                {
+                                    <li class="admin-key" data-key-id="@h.KeyId">
+                                        <div class="admin-key-main">
+                                            <strong class="admin-key-label" dir="auto">@h.Label</strong>
+                                            <code dir="ltr" class="admin-key-mask">kss_••••@h.Last4</code>
+                                        </div>
+                                        <partial name="_KeyHealth" model="h" />
+                                    </li>
+                                }
+                            </ul>
+                        }
+                    </dd>
+                </div>
+            </dl>
+        </div>
+
+        <div class="admin-card">
+            <dl class="admin-status">
+                <div class="admin-status-item">
+                    <dt>@L["Admin.Status.Database"]</dt>
+                    <dd>
+                        @if (status.DbReachable)
+                        {
+                            <span class="admin-state admin-state--ok">@L["Admin.Status.DbReachable"]</span>
+                            @if (status.DbSizeBytes is { } bytes)
+                            {
+                                <span class="meta num">@L["Admin.Status.DbSize", (bytes >= 1048576 ? (bytes / 1048576.0).ToString("0.0", NumberHtmlExtensions.DisplayFormat()) + " MB" : Math.Max(1, bytes / 1024).ToString("N0", NumberHtmlExtensions.DisplayFormat()) + " KB")]</span>
+                            }
+                        }
+                        else
+                        {
+                            <span class="admin-state admin-state--bad">@L["Admin.Status.DbUnreachable"]</span>
+                        }
+                    </dd>
+                </div>
+            </dl>
+        </div>
+</div>
