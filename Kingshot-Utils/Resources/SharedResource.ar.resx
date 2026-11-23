@@ -1568,6 +1568,10 @@
   <data name="Admin.GiftRedeem.Set.PerMinute" xml:space="preserve"><value>الطلبات في الدقيقة لكل اتصال</value></data>
   <data name="Admin.GiftRedeem.Set.Retries" xml:space="preserve"><value>المحاولات بعد الفشل</value></data>
   <data name="Admin.GiftRedeem.Set.Delay" xml:space="preserve"><value>الدقائق قبل إعادة المحاولة</value></data>
+  <data name="Admin.GiftRedeem.Set.ParallelCalls" xml:space="preserve"><value>الطلبات التي تعمل في الوقت نفسه</value></data>
+  <data name="Admin.GiftRedeem.Set.ParallelCallsHelp" xml:space="preserve"><value>طلبات الاستبدال التي تجري في الوقت نفسه عبر كل الاتصالات: اتصال الخادم وكل وكيل. يبقى كل اتصال ملتزمًا بحد الطلبات في الدقيقة.</value></data>
+  <data name="Admin.GiftRedeem.Set.MaxRest" xml:space="preserve"><value>أطول راحة لاتصال يفشل باستمرار (بالدقائق)</value></data>
+  <data name="Admin.GiftRedeem.Set.MaxRestHelp" xml:space="preserve"><value>الاتصال الذي يفشل باستمرار يستريح مدة تأخير إعادة المحاولة قبل طلبه التالي. تتضاعف الراحة مع كل فشل، حتى هذا العدد من الدقائق.</value></data>
   <data name="Admin.GiftRedeem.Set.Invalid" xml:space="preserve"><value>أوقف المعرّف بعد هذا العدد من ردود "معرّف غير صالح"</value></data>
   <data name="Admin.GiftRedeem.Set.SyncHours" xml:space="preserve"><value>الساعات بين مزامنات القوائم</value></data>
   <data name="Admin.GiftRedeem.Set.Audience" xml:space="preserve"><value>من يمكنه التسجيل</value></data>
@@ -1611,6 +1615,8 @@
   <data name="Admin.GiftRedeem.Error.PerMinute" xml:space="preserve"><value>الطلبات في الدقيقة: من 1 إلى 60.</value></data>
   <data name="Admin.GiftRedeem.Error.Retries" xml:space="preserve"><value>المحاولات: من 0 إلى 10.</value></data>
   <data name="Admin.GiftRedeem.Error.Delay" xml:space="preserve"><value>الدقائق قبل إعادة المحاولة: من 1 إلى 1440.</value></data>
+  <data name="Admin.GiftRedeem.Error.ParallelCalls" xml:space="preserve"><value>الطلبات المتزامنة: من 1 إلى 64.</value></data>
+  <data name="Admin.GiftRedeem.Error.MaxRest" xml:space="preserve"><value>أطول راحة لاتصال يفشل: من 1 إلى 1440 دقيقة.</value></data>
   <data name="Admin.GiftRedeem.Error.Invalid" xml:space="preserve"><value>الإيقاف بعد: من 1 إلى 20 ردًا.</value></data>
   <data name="Admin.GiftRedeem.Error.SyncHours" xml:space="preserve"><value>الساعات بين المزامنات: من 1 إلى 720.</value></data>
   <data name="Admin.GiftRedeem.Error.Audience" xml:space="preserve"><value>اختر من يمكنه التسجيل.</value></data>

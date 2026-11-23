@@ -1568,6 +1568,10 @@
   <data name="Admin.GiftRedeem.Set.PerMinute" xml:space="preserve"><value>Requests per minute, per connection</value></data>
   <data name="Admin.GiftRedeem.Set.Retries" xml:space="preserve"><value>Retries after a failure</value></data>
   <data name="Admin.GiftRedeem.Set.Delay" xml:space="preserve"><value>Minutes before a retry</value></data>
+  <data name="Admin.GiftRedeem.Set.ParallelCalls" xml:space="preserve"><value>Calls in flight at once</value></data>
+  <data name="Admin.GiftRedeem.Set.ParallelCallsHelp" xml:space="preserve"><value>Redemption calls running at the same time across all connections, the server's own and each proxy. Each connection still keeps to the requests-per-minute limit.</value></data>
+  <data name="Admin.GiftRedeem.Set.MaxRest" xml:space="preserve"><value>Longest rest for a failing connection (minutes)</value></data>
+  <data name="Admin.GiftRedeem.Set.MaxRestHelp" xml:space="preserve"><value>A connection that keeps failing rests the retry delay before its next call. The rest doubles on each failure, up to this many minutes.</value></data>
   <data name="Admin.GiftRedeem.Set.Invalid" xml:space="preserve"><value>Pause an ID after this many "invalid ID" answers</value></data>
   <data name="Admin.GiftRedeem.Set.SyncHours" xml:space="preserve"><value>Hours between roster syncs</value></data>
   <data name="Admin.GiftRedeem.Set.Audience" xml:space="preserve"><value>Who may register</value></data>
@@ -1611,6 +1615,8 @@
   <data name="Admin.GiftRedeem.Error.PerMinute" xml:space="preserve"><value>Requests per minute: 1 to 60.</value></data>
   <data name="Admin.GiftRedeem.Error.Retries" xml:space="preserve"><value>Retries: 0 to 10.</value></data>
   <data name="Admin.GiftRedeem.Error.Delay" xml:space="preserve"><value>Minutes before a retry: 1 to 1440.</value></data>
+  <data name="Admin.GiftRedeem.Error.ParallelCalls" xml:space="preserve"><value>Parallel calls: 1 to 64.</value></data>
+  <data name="Admin.GiftRedeem.Error.MaxRest" xml:space="preserve"><value>Longest rest for a failing connection: 1 to 1440 minutes.</value></data>
   <data name="Admin.GiftRedeem.Error.Invalid" xml:space="preserve"><value>Pause after: 1 to 20 answers.</value></data>
   <data name="Admin.GiftRedeem.Error.SyncHours" xml:space="preserve"><value>Hours between syncs: 1 to 720.</value></data>
   <data name="Admin.GiftRedeem.Error.Audience" xml:space="preserve"><value>Choose who may register.</value></data>

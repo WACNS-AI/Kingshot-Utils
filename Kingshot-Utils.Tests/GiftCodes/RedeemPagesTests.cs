@@ -473,6 +473,7 @@ public class RedeemPagesTests
         );
         Assert.Equal(GiftRedeemAudience.Anyone, defaults.GiftRedeemWhoMayRegister);
         Assert.Equal(GiftRedeemLeaverAction.Pause, defaults.GiftRedeemSyncLeavers);
+        Assert.Equal((16, 60), (defaults.GiftRedeemParallelCalls, defaults.GiftRedeemProxyMaxRestMinutes));
         Assert.False(defaults.RecaptchaEnabled);
 
         Dictionary<string, string> Form(bool recaptcha, string secret) =>
@@ -494,6 +495,8 @@ public class RedeemPagesTests
                 ["recaptchaSecret"] = secret,
                 ["recaptchaMinScore"] = "0.5",
                 ["recaptchaKind"] = "Score",
+                ["parallelCalls"] = "8",
+                ["proxyMaxRestMinutes"] = "30",
             };
 
         var noKeys = await owner.PostFormAsync("/admin/gift-redeem", "/admin/gift-redeem/settings", Form(true, ""));
@@ -515,6 +518,7 @@ public class RedeemPagesTests
             )
         );
         Assert.Equal(["AC2", "nam"], s.GiftRedeemAllianceTags);
+        Assert.Equal((8, 30), (s.GiftRedeemParallelCalls, s.GiftRedeemProxyMaxRestMinutes));
         Assert.Equal(GiftRedeemLeaverAction.Remove, s.GiftRedeemSyncLeavers);
         Assert.Equal(RecaptchaKind.Score, s.RecaptchaKind);
         Assert.NotEqual("top-secret", s.RecaptchaSecretProtected);
@@ -717,6 +721,56 @@ public class RedeemPagesTests
         var clear = await owner.PostFormAsync("/admin/gift-redeem", "/admin/gift-redeem/proxies/clear", new());
         Assert.Equal("/admin/gift-redeem?done=proxies-cleared&n=1#proxies", clear.Headers.Location!.OriginalString);
         Assert.Equal(["direct"], env.Get<IRedeemExits>().All(await env.Get<ISiteSettingsService>().GetAsync()).Select(e => e.Label));
+    }
+
+    [Fact]
+    public async Task Parallel_calls_and_max_rest_are_validated_and_forms_without_them_keep_stored_values()
+    {
+        using var env = new RedeemEnv();
+        var owner = await AdminSession.SignedInAsync(env.Site);
+        var d = new SiteSettings();
+        Dictionary<string, string> Base() =>
+            new()
+            {
+                ["enabled"] = "true",
+                ["perMinute"] = "30",
+                ["maxRetries"] = "3",
+                ["retryDelayMinutes"] = "10",
+                ["pauseAfterInvalid"] = "3",
+                ["whoMayRegister"] = "Anyone",
+                ["syncHours"] = "24",
+                ["endpoint"] = d.GiftRedeemEndpoint,
+                ["signingKey"] = d.GiftRedeemSigningKey,
+                ["recaptchaMinScore"] = "0.5",
+            };
+
+        foreach (
+            var (key, value, code) in new[]
+            {
+                ("parallelCalls", "0", "ParallelCalls"),
+                ("parallelCalls", "65", "ParallelCalls"),
+                ("proxyMaxRestMinutes", "0", "MaxRest"),
+                ("proxyMaxRestMinutes", "1441", "MaxRest"),
+            }
+        )
+        {
+            var form = Base();
+            form[key] = value;
+            var bad = await owner.PostFormAsync("/admin/gift-redeem", "/admin/gift-redeem/settings", form);
+            Assert.Equal(HttpStatusCode.BadRequest, bad.StatusCode);
+            Assert.Contains(code, await bad.Content.ReadAsStringAsync());
+        }
+
+        await env.Configure(s => s with { GiftRedeemParallelCalls = 20, GiftRedeemProxyMaxRestMinutes = 90 });
+        var kept = await owner.PostFormAsync("/admin/gift-redeem", "/admin/gift-redeem/settings", Base());
+        Assert.Equal("/admin/gift-redeem?done=saved", kept.Headers.Location!.OriginalString);
+        var s = await env.Get<ISiteSettingsService>().GetAsync();
+        Assert.Equal((20, 90), (s.GiftRedeemParallelCalls, s.GiftRedeemProxyMaxRestMinutes));
+
+        Assert.Equal(1, RedeemLimits.Parallel(new SiteSettings { GiftRedeemParallelCalls = 0 }));
+        Assert.Equal(64, RedeemLimits.Parallel(new SiteSettings { GiftRedeemParallelCalls = 1000 }));
+        Assert.Equal(TimeSpan.FromMinutes(1), RedeemLimits.MaxRest(new SiteSettings { GiftRedeemProxyMaxRestMinutes = 0 }));
+        Assert.Equal(TimeSpan.FromMinutes(1440), RedeemLimits.MaxRest(new SiteSettings { GiftRedeemProxyMaxRestMinutes = 99999 }));
     }
 
     [Fact]

@@ -17,6 +17,8 @@ public sealed class GiftRedeemSettingsForm
     public int? PerMinute { get; set; }
     public int? MaxRetries { get; set; }
     public int? RetryDelayMinutes { get; set; }
+    public int? ParallelCalls { get; set; }
+    public int? ProxyMaxRestMinutes { get; set; }
     public int? PauseAfterInvalid { get; set; }
     public string? WhoMayRegister { get; set; }
     public string? AllianceTags { get; set; }
@@ -44,6 +46,8 @@ public sealed class GiftRedeemSettingsForm
             PerMinute = s.GiftRedeemPerMinute,
             MaxRetries = s.GiftRedeemMaxRetries,
             RetryDelayMinutes = s.GiftRedeemRetryDelayMinutes,
+            ParallelCalls = s.GiftRedeemParallelCalls,
+            ProxyMaxRestMinutes = s.GiftRedeemProxyMaxRestMinutes,
             PauseAfterInvalid = s.GiftRedeemPauseAfterInvalid,
             WhoMayRegister = s.GiftRedeemWhoMayRegister.ToString(),
             AllianceTags = string.Join(", ", s.GiftRedeemAllianceTags),
@@ -287,6 +291,13 @@ public sealed class AdminGiftRedeemController(
             errors.Add("Retries");
         if (form.RetryDelayMinutes is not (>= 1 and <= 1440))
             errors.Add("Delay");
+        // Forms without the two concurrency fields keep the stored values.
+        var parallelCalls = form.ParallelCalls ?? current.GiftRedeemParallelCalls;
+        if (parallelCalls is not (>= RedeemLimits.ParallelMin and <= RedeemLimits.ParallelMax))
+            errors.Add("ParallelCalls");
+        var proxyMaxRest = form.ProxyMaxRestMinutes ?? current.GiftRedeemProxyMaxRestMinutes;
+        if (proxyMaxRest is not (>= RedeemLimits.MaxRestMin and <= RedeemLimits.MaxRestMax))
+            errors.Add("MaxRest");
         if (form.PauseAfterInvalid is not (>= 1 and <= 20))
             errors.Add("Invalid");
         if (form.SyncHours is not (>= 1 and <= 720))
@@ -362,6 +373,8 @@ public sealed class AdminGiftRedeemController(
                 GiftRedeemPerMinute = form.PerMinute!.Value,
                 GiftRedeemMaxRetries = form.MaxRetries!.Value,
                 GiftRedeemRetryDelayMinutes = form.RetryDelayMinutes!.Value,
+                GiftRedeemParallelCalls = parallelCalls,
+                GiftRedeemProxyMaxRestMinutes = proxyMaxRest,
                 GiftRedeemPauseAfterInvalid = form.PauseAfterInvalid!.Value,
                 GiftRedeemWhoMayRegister = audience,
                 GiftRedeemAllianceTags = tags,

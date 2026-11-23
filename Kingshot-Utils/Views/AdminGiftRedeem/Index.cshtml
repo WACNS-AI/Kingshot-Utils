@@ -624,6 +624,16 @@
                 <input class="form-control@(Bad("Delay") ? " is-invalid" : "")" id="gr-delay" name="retryDelayMinutes" type="number" min="1" max="1440" required value="@f.RetryDelayMinutes" />
             </div>
             <div>
+                <label class="form-label" for="gr-parallel">@L["Admin.GiftRedeem.Set.ParallelCalls"]</label>
+                <input class="form-control@(Bad("ParallelCalls") ? " is-invalid" : "")" id="gr-parallel" name="parallelCalls" type="number" min="@RedeemLimits.ParallelMin" max="@RedeemLimits.ParallelMax" required value="@f.ParallelCalls" aria-describedby="gr-parallel-help" />
+                <p class="meta" id="gr-parallel-help">@L["Admin.GiftRedeem.Set.ParallelCallsHelp"]</p>
+            </div>
+            <div>
+                <label class="form-label" for="gr-maxrest">@L["Admin.GiftRedeem.Set.MaxRest"]</label>
+                <input class="form-control@(Bad("MaxRest") ? " is-invalid" : "")" id="gr-maxrest" name="proxyMaxRestMinutes" type="number" min="@RedeemLimits.MaxRestMin" max="@RedeemLimits.MaxRestMax" required value="@f.ProxyMaxRestMinutes" aria-describedby="gr-maxrest-help" />
+                <p class="meta" id="gr-maxrest-help">@L["Admin.GiftRedeem.Set.MaxRestHelp"]</p>
+            </div>
+            <div>
                 <label class="form-label" for="gr-invalid">@L["Admin.GiftRedeem.Set.Invalid"]</label>
                 <input class="form-control@(Bad("Invalid") ? " is-invalid" : "")" id="gr-invalid" name="pauseAfterInvalid" type="number" min="1" max="20" required value="@f.PauseAfterInvalid" />
             </div>
