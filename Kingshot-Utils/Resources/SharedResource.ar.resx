@@ -2431,5 +2431,71 @@
   <data name="HomeKc.Admin.ClaimMax" xml:space="preserve"><value>عدد الرموز لكل ضغطة استلام</value></data>
   <data name="HomeKc.Admin.ClaimMaxHelp" xml:space="preserve"><value>يسترد زر الاستلام في الرئيسية هذا العدد من الرموز كحد أقصى في كل مرة. من 1 إلى 30.</value></data>
   <data name="Admin.Error.HomeFeedRange" xml:space="preserve"><value>تحقق من الأرقام: يجب أن يقع كل رقم ضمن النطاق المعروض.</value></data>
+  <data name="HomeKc.WarRoom" xml:space="preserve"><value>غرفة العمليات</value></data>
+  <data name="HomeKc.Status.KvkPrep" xml:space="preserve"><value>تحضيرات حرب الممالك · اليوم {0} من {1}</value></data>
+  <data name="HomeKc.Status.Next" xml:space="preserve"><value>التالي · {0}</value></data>
+  <data name="HomeKc.Status.Quiet" xml:space="preserve"><value>لا شيء مجدول الآن</value></data>
+  <data name="HomeKc.Sub.Matchup" xml:space="preserve"><value>المملكة #{0} ضد #{1}</value></data>
+  <data name="HomeKc.Sub.Bye" xml:space="preserve"><value>المملكة #{0} · بلا خصم في هذه الجولة</value></data>
+  <data name="HomeKc.Sub.Kingdom" xml:space="preserve"><value>المملكة #{0}</value></data>
+  <data name="HomeKc.Sub.Leading" xml:space="preserve"><value>متقدمة {0} أيام مقابل {1}</value></data>
+  <data name="HomeKc.Sub.Behind" xml:space="preserve"><value>متأخرة {0} أيام مقابل {1}</value></data>
+  <data name="HomeKc.Sub.Level" xml:space="preserve"><value>متعادلتان، {0} أيام لكل منهما</value></data>
+  <data name="HomeKc.Tile.Reset" xml:space="preserve"><value>إعادة التعيين اليومية</value></data>
+  <data name="HomeKc.Tile.NextEvent" xml:space="preserve"><value>الحدث التالي</value></data>
+  <data name="HomeKc.Tile.KvkDay" xml:space="preserve"><value>يوم {0} من حرب الممالك</value></data>
+  <data name="HomeKc.Tile.Then" xml:space="preserve"><value>ثم</value></data>
+  <data name="HomeKc.Tile.None" xml:space="preserve"><value>لا شيء مجدول</value></data>
+  <data name="HomeKc.Gift.Count.None" xml:space="preserve"><value>لا توجد رموز هدايا فعّالة</value></data>
+  <data name="HomeKc.Gift.Newest" xml:space="preserve"><value>الأحدث:</value></data>
+  <data name="HomeKc.Gift.ClaimFor" xml:space="preserve"><value>استلام لـ {0}</value></data>
+  <data name="HomeKc.Gift.Get" xml:space="preserve"><value>احصل على الرموز</value></data>
+  <data name="HomeKc.Gift.AllDone" xml:space="preserve"><value>تم استلام الكل</value></data>
+  <data name="HomeKc.Gift.Result" xml:space="preserve"><value>تم استرداد {0}، ولديك {1} مسبقاً.</value></data>
+  <data name="HomeKc.Gift.Attention" xml:space="preserve"><value>{0} تحتاج إلى انتباه.</value></data>
+  <data name="HomeKc.Gift.AttentionLink" xml:space="preserve"><value>عرض التفاصيل</value></data>
+  <data name="HomeKc.Gift.None" xml:space="preserve"><value>لا شيء للاستلام الآن.</value></data>
+  <data name="HomeKc.Gift.Stopped.Paused" xml:space="preserve"><value>الاسترداد متوقف مؤقتاً الآن. حاول لاحقاً.</value></data>
+  <data name="HomeKc.Gift.Stopped.Postponed" xml:space="preserve"><value>طلبت اللعبة التمهّل. سيتأخر الباقي؛ حاول بعد قليل.</value></data>
+  <data name="HomeKc.Gift.Stopped.Cap" xml:space="preserve"><value>توقفنا بعد {0} رموز. اضغط استلام مرة أخرى للباقي.</value></data>
+  <data name="HomeKc.Gift.Stopped.NotEligible" xml:space="preserve"><value>الاستلام من الرئيسية غير متاح لحسابك. استخدم صفحة رموز الهدايا.</value></data>
+  <data name="HomeKc.Feed.Title" xml:space="preserve"><value>موجز المعلومات</value></data>
+  <data name="HomeKc.Feed.Empty" xml:space="preserve"><value>لا جديد الآن.</value></data>
+  <data name="HomeKc.Feed.Code" xml:space="preserve"><value>رمز هدية جديد: {0}</value></data>
+  <data name="HomeKc.Feed.Watch" xml:space="preserve"><value>{0} {1} هذا الأسبوع</value></data>
+  <data name="HomeKc.Feed.Source.Codes" xml:space="preserve"><value>رموز الهدايا</value></data>
+  <data name="HomeKc.Feed.Source.Watchlist" xml:space="preserve"><value>قائمة المراقبة</value></data>
+  <data name="HomeKc.Feed.Source.Roster" xml:space="preserve"><value>القائمة · إشارات نشاط لا أوقات دخول</value></data>
+  <data name="HomeKc.Age.Now" xml:space="preserve"><value>الآن</value></data>
+  <data name="HomeKc.Tools.Title" xml:space="preserve"><value>أدوات التحالف</value></data>
+  <data name="HomeKc.Tool.Roster" xml:space="preserve"><value>القائمة</value></data>
+  <data name="HomeKc.Tool.History" xml:space="preserve"><value>السجل</value></data>
+  <data name="HomeKc.Fold.Title" xml:space="preserve"><value>مملكتك وتحالفك</value></data>
+  <data name="HomeKc.CalendarLink" xml:space="preserve"><value>التقويم الكامل</value></data>
+  <data name="HomeKc.Gift.Count.One" xml:space="preserve"><value>رمز هدية مجاني واحد</value></data>
+  <data name="HomeKc.Gift.Count.Two" xml:space="preserve"><value>رمزا هدية مجانيان</value></data>
+  <data name="HomeKc.Gift.Count.Few" xml:space="preserve"><value>{0} رموز هدايا مجانية</value></data>
+  <data name="HomeKc.Gift.Count.Many" xml:space="preserve"><value>{0} رمز هدية مجاني</value></data>
+  <data name="HomeKc.Gift.Count.Other" xml:space="preserve"><value>{0} رمز هدية مجاني</value></data>
+  <data name="HomeKc.Feed.Quiet.One" xml:space="preserve"><value>عضو واحد هادئ منذ {1}+ أيام</value></data>
+  <data name="HomeKc.Feed.Quiet.Two" xml:space="preserve"><value>عضوان هادئان منذ {1}+ أيام</value></data>
+  <data name="HomeKc.Feed.Quiet.Few" xml:space="preserve"><value>{0} أعضاء هادئون منذ {1}+ أيام</value></data>
+  <data name="HomeKc.Feed.Quiet.Many" xml:space="preserve"><value>{0} عضواً هادئاً منذ {1}+ أيام</value></data>
+  <data name="HomeKc.Feed.Quiet.Other" xml:space="preserve"><value>{0} عضواً هادئاً منذ {1}+ أيام</value></data>
+  <data name="HomeKc.Age.Minutes.One" xml:space="preserve"><value>قبل دقيقة</value></data>
+  <data name="HomeKc.Age.Minutes.Two" xml:space="preserve"><value>قبل دقيقتين</value></data>
+  <data name="HomeKc.Age.Minutes.Few" xml:space="preserve"><value>قبل {0} دقائق</value></data>
+  <data name="HomeKc.Age.Minutes.Many" xml:space="preserve"><value>قبل {0} دقيقة</value></data>
+  <data name="HomeKc.Age.Minutes.Other" xml:space="preserve"><value>قبل {0} دقيقة</value></data>
+  <data name="HomeKc.Age.Hours.One" xml:space="preserve"><value>قبل ساعة</value></data>
+  <data name="HomeKc.Age.Hours.Two" xml:space="preserve"><value>قبل ساعتين</value></data>
+  <data name="HomeKc.Age.Hours.Few" xml:space="preserve"><value>قبل {0} ساعات</value></data>
+  <data name="HomeKc.Age.Hours.Many" xml:space="preserve"><value>قبل {0} ساعة</value></data>
+  <data name="HomeKc.Age.Hours.Other" xml:space="preserve"><value>قبل {0} ساعة</value></data>
+  <data name="HomeKc.Age.Days.One" xml:space="preserve"><value>قبل يوم</value></data>
+  <data name="HomeKc.Age.Days.Two" xml:space="preserve"><value>قبل يومين</value></data>
+  <data name="HomeKc.Age.Days.Few" xml:space="preserve"><value>قبل {0} أيام</value></data>
+  <data name="HomeKc.Age.Days.Many" xml:space="preserve"><value>قبل {0} يوماً</value></data>
+  <data name="HomeKc.Age.Days.Other" xml:space="preserve"><value>قبل {0} يوماً</value></data>
   <!-- end kc batch 2 -->
 </root>

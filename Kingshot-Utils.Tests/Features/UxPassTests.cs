@@ -59,7 +59,7 @@ public class UxPassTests
         using var f = await SiteAsync();
         await f.Services.GetRequiredService<FeatureAccessStore>().SaveAsync(Kingshot_Utils.GiftCodes.GiftCodeFeatures.List, "off");
         var html = await GetAsync(f, "/");
-        Assert.DoesNotContain("<a class=\"chip\" href=\"/gift-codes\"", html);
+        Assert.DoesNotContain("id=\"gift-card\"", html);
     }
 
     [Fact]

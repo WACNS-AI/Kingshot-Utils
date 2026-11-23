@@ -109,8 +109,9 @@ public class HomePageTests
         Assert.Contains("href=\"/alliances/1241/NAM\"", html);
         Assert.Contains("aria-valuemax=\"100\"", html);
         Assert.Contains("aria-valuenow=\"97\"", html);
-        // Next events: upcoming only, in start order.
-        Assert.Contains("data-section=\"events\"", html);
+        // Next events live in the War Room tiles: upcoming only, in start order.
+        Assert.Contains("data-section=\"war-room\"", html);
+        Assert.DoesNotContain("data-section=\"events\"", html);
         Assert.DoesNotContain("Already started", html);
         Assert.True(html.IndexOf("Bear Hunt", StringComparison.Ordinal) < html.IndexOf("Arena reset", StringComparison.Ordinal));
         Assert.DoesNotContain("class=\"chronicle\"", html);

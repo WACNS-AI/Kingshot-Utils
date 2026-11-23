@@ -1,0 +1,76 @@
+@using System.Globalization
+@using Kingshot_Utils.Access
+@using Kingshot_Utils.Features.Home
+@using Kingshot_Utils.GiftCodes
+@using Kingshot_Utils.Localization
+@model (GiftCardVm Gift, string Label)
+@inject IAccessService Access
+@*
+    The gift card: how many codes are active, the newest one, and the claim. A claim form only for an approved, registered
+    governor with redeeming on; every other visitor gets a link to the gift codes page. The result of the last claim
+    comes back in TempData as "redeemed,already,attention,stop" (see HomeClaimText).
+*@
+@{
+    var gift = Model.Gift;
+    var canRedeem = await Access.GateAsync(GiftCodeFeatures.Redeem, Context.RequestAborted) is not FeatureGate.Hidden;
+    var claim = HomeClaimText.Parse(TempData["HomeClaim"] as string);
+    var countText = gift.ActiveCount == 0
+        ? L["HomeKc.Gift.Count.None"].Value
+        : L[Plural.Key("HomeKc.Gift.Count", (int)Math.Min(gift.ActiveCount, int.MaxValue)), gift.ActiveCount.ToString(CultureInfo.CurrentCulture)].Value;
+}
+<section class="kc-panel kc-panel--gold" id="gift-card" aria-labelledby="gift-card-title">
+    <h2 id="gift-card-title" class="section-head">@L["Nav.GiftCodes"]</h2>
+    <p class="kc-gift-count"><span class="kc-bob" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="24" height="24" focusable="false"><path d="M3 10h18v10H3zM3 10l2-5h14l2 5M12 5v15M9 14h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    </span> <span>@countText</span></p>
+    @if (gift.NewestCode is { } newest)
+    {
+        <p class="meta">@L["HomeKc.Gift.Newest"] <span class="kc-code" dir="ltr">@newest</span></p>
+    }
+    <div class="kc-gift-action">
+        @if (gift.Case == ClaimCase.Ready && canRedeem)
+        {
+            @if (gift.ToRedeem is 0)
+            {
+                <p class="meta">@L["HomeKc.Gift.AllDone"] <a class="kc-ghost" href="/gift-codes/me">@L["HomeKc.Gift.AttentionLink"]</a></p>
+            }
+            else
+            {
+                <form method="post" action="/home/claim">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="kc-btn kc-glint">@L["HomeKc.Gift.ClaimFor", Model.Label]</button>
+                </form>
+            }
+        }
+        else
+        {
+            <a class="kc-btn" href="/gift-codes">@L["HomeKc.Gift.Get"]</a>
+        }
+    </div>
+    @if (claim is { } r)
+    {
+        var stopText = r.Stop switch
+        {
+            ClaimStop.Paused => L["HomeKc.Gift.Stopped.Paused"].Value,
+            ClaimStop.Postponed => L["HomeKc.Gift.Stopped.Postponed"].Value,
+            ClaimStop.CapReached => L["HomeKc.Gift.Stopped.Cap", gift.ClaimCap.ToString(CultureInfo.CurrentCulture)].Value,
+            ClaimStop.NotEligible => L["HomeKc.Gift.Stopped.NotEligible"].Value,
+            _ => null,
+        };
+        <div class="kc-claim-result" role="status">
+            <p>@L["HomeKc.Gift.Result", r.Redeemed.ToString(CultureInfo.CurrentCulture), r.Already.ToString(CultureInfo.CurrentCulture)]</p>
+            @if (r.Attention > 0)
+            {
+                <p>@L["HomeKc.Gift.Attention", r.Attention.ToString(CultureInfo.CurrentCulture)] <a href="/gift-codes/me">@L["HomeKc.Gift.AttentionLink"]</a></p>
+            }
+            @if (stopText is not null)
+            {
+                <p>@stopText</p>
+            }
+            else if (r.Redeemed == 0 && r.Already == 0)
+            {
+                <p>@L["HomeKc.Gift.None"]</p>
+            }
+        </div>
+    }
+</section>
