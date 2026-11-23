@@ -5,65 +5,161 @@
 @{
     var inv = CultureInfo.InvariantCulture;
     var signups = ViewData["SignupsAllowed"] as bool? == true;
+    var hero = ViewData["Hero"] as bool? == true;
     string Left(DateTime until)
     {
         var left = until - Model.NowUtc;
         return ((int)left.TotalHours).ToString("00", inv) + ":" + left.Minutes.ToString("00", inv) + ":" + left.Seconds.ToString("00", inv);
     }
     var today = Model.NowUtc.Date;
+    var first = hero ? Model.Items.FirstOrDefault() : null;
+    var rest = hero ? Model.Items.Skip(1).ToList() : Model.Items;
 }
-<section class="panel game-calendar" aria-labelledby="game-calendar-title" data-game-calendar>
-    <h2 class="panel-title" id="game-calendar-title">@L["Calendar.Title"]</h2>
-    <p class="calendar-reset" data-calendar-reset>
-        <span>@L["Calendar.ResetIn"]</span>
-        <time class="num calendar-countdown" dir="ltr" datetime="@UtcTime.Iso(Model.NextResetUtc)" data-countdown>@Left(Model.NextResetUtc)</time>
-        <span class="meta">(@Model.NextResetUtc.ToString("HH:mm", inv) UTC)</span>
-    </p>
-    @if (Model.Items.Count == 0)
-    {
-        <p class="meta" data-calendar-empty>@L["Calendar.Empty"]</p>
-    }
-    else
-    {
-        <ul class="event-list" aria-label="@L["Calendar.ListLabel"]">
-            @foreach (var i in Model.Items)
+@if (hero)
+{
+    <section class="kc-hero kc-rise" data-game-calendar aria-labelledby="game-calendar-title">
+        <span class="kc-sheen" aria-hidden="true"></span>
+        <span class="kc-live">@L["KcEv.NextUp"]</span>
+        @if (first is null)
+        {
+            <h2 id="game-calendar-title" class="kc-section-title" data-calendar-empty>@L["KcEv.NextUpNone"]</h2>
+        }
+        else
+        {
+            <h2 id="game-calendar-title" class="kc-section-title" dir="auto">@first.Name</h2>
+        }
+        <div class="kc-ev-counts">
+            <div class="kc-count" data-calendar-reset>
+                <span class="kc-count-label">@L["Calendar.ResetIn"]</span>
+                <span class="kc-count-value"><time class="num" dir="ltr" datetime="@UtcTime.Iso(Model.NextResetUtc)" data-countdown>@Left(Model.NextResetUtc)</time></span>
+                <span class="kc-feed-meta">(@Model.NextResetUtc.ToString("HH:mm", inv) UTC)</span>
+            </div>
+            @if (first is not null)
             {
-                <li class="event-item" data-calendar-item="@i.TypeSlug" data-calendar-code="@i.Code">
-                    <span class="event-name">
-                        @if (signups && i.Code is { } code)
-                        {
-                            <a href="/sign-ups/@code" dir="auto">@i.Name</a>
-                        }
-                        else
-                        {
-                            <span dir="auto">@i.Name</span>
-                        }
-                        @if (i.StartsUtc.Date == today)
-                        {
-                            <span class="chip chip--info"><span class="chip-swatch" aria-hidden="true"></span>@L["Calendar.Today"]</span>
-                        }
-                    </span>
-                    <span class="event-when">
-                        <span class="event-time">@Html.LocalTime(UtcTime.Iso(i.StartsUtc))</span>
-                        @if (i.StartsUtc > Model.NowUtc)
-                        {
-                            <time class="num calendar-countdown" dir="ltr" datetime="@UtcTime.Iso(i.StartsUtc)" data-countdown>@Left(i.StartsUtc)</time>
-                        }
-                        else
-                        {
-                            <span class="chip chip--win"><span class="chip-swatch" aria-hidden="true"></span>@L["Calendar.Running"]</span>
-                        }
-                        @if (signups && i.Open)
-                        {
-                            <span class="chip chip--join"><span class="chip-swatch" aria-hidden="true"></span>@L["Signups.Open"]</span>
-                        }
-                    </span>
-                </li>
+                if (first.StartsUtc > Model.NowUtc)
+                {
+                    <div class="kc-count">
+                        <span class="kc-count-label">@L["KcEv.StartsIn"]</span>
+                        <span class="kc-count-value"><time class="num" dir="ltr" datetime="@UtcTime.Iso(first.StartsUtc)" data-countdown>@Left(first.StartsUtc)</time></span>
+                    </div>
+                }
+                else
+                {
+                    <span class="kc-chip kc-chip--win">@L["Calendar.Running"]</span>
+                }
             }
-        </ul>
-    }
-    @if (signups)
-    {
-        <p class="meta"><a href="/sign-ups">@L["Calendar.AllSignups"]</a></p>
-    }
-</section>
+        </div>
+        @if (first is not null)
+        {
+            <p class="kc-ev-meta">
+                <span>@Html.LocalTime(UtcTime.Iso(first.StartsUtc))</span>
+                @if (first.StartsUtc.Date == today)
+                {
+                    <span class="kc-chip kc-chip--info">@L["Calendar.Today"]</span>
+                }
+            </p>
+            @if (signups && first.Open)
+            {
+                <p>
+                    @if (first.Code is { } heroCode)
+                    {
+                        <a class="kc-btn" href="/sign-ups/@heroCode">@L["KcEv.SignUp"] <span class="kc-glint" aria-hidden="true"></span></a>
+                    }
+                    else
+                    {
+                        <a class="kc-btn" href="/sign-ups/next/@first.TypeSlug">@L["KcEv.SignUp"] <span class="kc-glint" aria-hidden="true"></span></a>
+                    }
+                </p>
+            }
+        }
+        @if (rest.Count > 0)
+        {
+            <h3 class="kc-feed-meta">@L["KcEv.Upcoming"]</h3>
+        }
+        @if (rest.Count > 0)
+        {
+            <div class="kc-feed" aria-label="@L["Calendar.ListLabel"]">
+                @foreach (var i in rest)
+                {
+                    var started = i.StartsUtc <= Model.NowUtc;
+                    if (signups && i.Code is { } code)
+                    {
+                        <a class="kc-feed-row" href="/sign-ups/@code" data-calendar-item="@i.TypeSlug" data-calendar-code="@code">
+                            <span class="kc-feed-icon kc-feed-icon--ember" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16"/></svg></span>
+                            <span><span class="kc-feed-title" dir="auto">@i.Name</span><span class="kc-feed-meta">@Html.LocalTime(UtcTime.Iso(i.StartsUtc))@if (i.StartsUtc.Date == today) {<span class="kc-chip kc-chip--info">@L["Calendar.Today"]</span>}@if (started) {<span class="kc-chip kc-chip--win">@L["Calendar.Running"]</span>}@if (signups && i.Open) {<span class="kc-chip kc-chip--win">@L["Signups.Open"]</span>}</span></span>
+                            @if (!started)
+                            {
+                                <time class="num kc-ev-left" dir="ltr" datetime="@UtcTime.Iso(i.StartsUtc)" data-countdown>@Left(i.StartsUtc)</time>
+                            }
+                        </a>
+                    }
+                    else
+                    {
+                        <div class="kc-feed-row kc-ev-row--plain" data-calendar-item="@i.TypeSlug" data-calendar-code="@i.Code">
+                            <span class="kc-feed-icon kc-feed-icon--ember" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16"/></svg></span>
+                            <span><span class="kc-feed-title" dir="auto">@i.Name</span><span class="kc-feed-meta">@Html.LocalTime(UtcTime.Iso(i.StartsUtc))@if (i.StartsUtc.Date == today) {<span class="kc-chip kc-chip--info">@L["Calendar.Today"]</span>}@if (started) {<span class="kc-chip kc-chip--win">@L["Calendar.Running"]</span>}@if (signups && i.Open) {<span class="kc-chip kc-chip--win">@L["Signups.Open"]</span>}</span></span>
+                            @if (!started)
+                            {
+                                <time class="num kc-ev-left" dir="ltr" datetime="@UtcTime.Iso(i.StartsUtc)" data-countdown>@Left(i.StartsUtc)</time>
+                            }
+                        </div>
+                    }
+                }
+            </div>
+        }
+        @if (signups)
+        {
+            <p><a class="kc-btn kc-btn--ghost" href="/sign-ups">@L["Calendar.AllSignups"]</a></p>
+        }
+    </section>
+}
+else
+{
+    <section class="kc-panel" data-game-calendar aria-labelledby="game-calendar-title">
+        <h2 id="game-calendar-title" class="kc-section-title">@L["Calendar.Title"]</h2>
+        <p class="kc-feed-meta" data-calendar-reset>
+            <span>@L["Calendar.ResetIn"]</span>
+            <time class="num" dir="ltr" datetime="@UtcTime.Iso(Model.NextResetUtc)" data-countdown>@Left(Model.NextResetUtc)</time>
+            <span>(@Model.NextResetUtc.ToString("HH:mm", inv) UTC)</span>
+        </p>
+        @if (Model.Items.Count == 0)
+        {
+            <p class="kc-feed-meta" data-calendar-empty>@L["Calendar.Empty"]</p>
+        }
+        else
+        {
+            <div class="kc-feed" aria-label="@L["Calendar.ListLabel"]">
+                @foreach (var i in rest)
+                {
+                    var started = i.StartsUtc <= Model.NowUtc;
+                    if (signups && i.Code is { } code)
+                    {
+                        <a class="kc-feed-row" href="/sign-ups/@code" data-calendar-item="@i.TypeSlug" data-calendar-code="@code">
+                            <span class="kc-feed-icon kc-feed-icon--ember" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16"/></svg></span>
+                            <span><span class="kc-feed-title" dir="auto">@i.Name</span><span class="kc-feed-meta">@Html.LocalTime(UtcTime.Iso(i.StartsUtc))@if (i.StartsUtc.Date == today) {<span class="kc-chip kc-chip--info">@L["Calendar.Today"]</span>}@if (started) {<span class="kc-chip kc-chip--win">@L["Calendar.Running"]</span>}@if (signups && i.Open) {<span class="kc-chip kc-chip--win">@L["Signups.Open"]</span>}</span></span>
+                            @if (!started)
+                            {
+                                <time class="num kc-ev-left" dir="ltr" datetime="@UtcTime.Iso(i.StartsUtc)" data-countdown>@Left(i.StartsUtc)</time>
+                            }
+                        </a>
+                    }
+                    else
+                    {
+                        <div class="kc-feed-row kc-ev-row--plain" data-calendar-item="@i.TypeSlug" data-calendar-code="@i.Code">
+                            <span class="kc-feed-icon kc-feed-icon--ember" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16"/></svg></span>
+                            <span><span class="kc-feed-title" dir="auto">@i.Name</span><span class="kc-feed-meta">@Html.LocalTime(UtcTime.Iso(i.StartsUtc))@if (i.StartsUtc.Date == today) {<span class="kc-chip kc-chip--info">@L["Calendar.Today"]</span>}@if (started) {<span class="kc-chip kc-chip--win">@L["Calendar.Running"]</span>}@if (signups && i.Open) {<span class="kc-chip kc-chip--win">@L["Signups.Open"]</span>}</span></span>
+                            @if (!started)
+                            {
+                                <time class="num kc-ev-left" dir="ltr" datetime="@UtcTime.Iso(i.StartsUtc)" data-countdown>@Left(i.StartsUtc)</time>
+                            }
+                        </div>
+                    }
+                }
+            </div>
+        }
+        @if (signups)
+        {
+            <p><a class="kc-btn kc-btn--ghost" href="/sign-ups">@L["Calendar.AllSignups"]</a></p>
+        }
+    </section>
+}

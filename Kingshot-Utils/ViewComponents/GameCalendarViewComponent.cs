@@ -12,7 +12,8 @@ public sealed class GameCalendarViewComponent(
     ILogger<GameCalendarViewComponent> logger
 ) : ViewComponent
 {
-    public async Task<IViewComponentResult> InvokeAsync()
+    /// <param name="hero">The events hub's big block: the next event as the hero, the rest as a list.</param>
+    public async Task<IViewComponentResult> InvokeAsync(bool hero = false)
     {
         var ct = HttpContext.RequestAborted;
         try
@@ -20,6 +21,7 @@ public sealed class GameCalendarViewComponent(
             if (!await access.CanAsync(EventFeatures.Calendar, ct))
                 return Content("");
             var vm = await calendar.GetAsync(CultureInfo.CurrentUICulture, ct);
+            ViewData["Hero"] = hero;
             ViewData["SignupsAllowed"] = await access.CanAsync(EventFeatures.Signups, ct);
             return View(vm);
         }

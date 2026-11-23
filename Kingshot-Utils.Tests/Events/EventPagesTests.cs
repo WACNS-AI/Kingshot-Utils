@@ -151,16 +151,31 @@ public class EventPagesTests
     public async Task Home_and_events_show_the_calendar()
     {
         using var env = new EventsEnv();
-        var ev = await env.EventAsync(inHours: 30);
+        var first = await env.EventAsync(inHours: 30);
+        var second = await env.EventAsync(inHours: 50);
         var s = new UserSession(env.Site);
 
-        var home = await (await s.GetAsync("/")).Content.ReadAsStringAsync();
-        Assert.Contains("data-game-calendar", home);
-        Assert.Contains("data-countdown", home);
-        Assert.Contains($"data-calendar-code=\"{ev.Code}\"", home);
-
+        // The hub only: Home no longer carries the calendar.
         var events = await (await s.GetAsync("/events")).Content.ReadAsStringAsync();
         Assert.Contains("data-game-calendar", events);
+        Assert.Contains("data-countdown", events);
+        Assert.Contains($"data-calendar-code=\"{second.Code}\"", events);
+        Assert.DoesNotContain($"data-calendar-code=\"{first.Code}\"", events); // the soonest is the hero
+    }
+
+    [Fact]
+    public async Task Hero_links_to_signup_when_open()
+    {
+        using var env = new EventsEnv();
+        var ev = await env.EventAsync(inHours: 48);
+        var s = new UserSession(env.Site);
+
+        var html = await (await s.GetAsync("/events")).Content.ReadAsStringAsync();
+        Assert.Contains($"class=\"kc-btn\" href=\"/sign-ups/{ev.Code}\"", html);
+
+        await env.Get<FeatureAccessStore>().SaveAsync(EventFeatures.Signups, Audiences.Off);
+        var off = await (await s.GetAsync("/events")).Content.ReadAsStringAsync();
+        Assert.DoesNotContain($"/sign-ups/{ev.Code}", off);
     }
 
     [Fact]
@@ -173,7 +188,7 @@ public class EventPagesTests
         await access.SaveAsync(EventFeatures.Signups, Audiences.Off);
         var s = new UserSession(env.Site);
 
-        Assert.DoesNotContain("data-game-calendar", await (await s.GetAsync("/")).Content.ReadAsStringAsync());
+        Assert.DoesNotContain("data-game-calendar", await (await s.GetAsync("/events")).Content.ReadAsStringAsync());
         Assert.Equal(HttpStatusCode.NotFound, (await s.GetAsync("/sign-ups/" + ev.Code)).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await s.GetAsync("/sign-ups")).StatusCode);
     }
