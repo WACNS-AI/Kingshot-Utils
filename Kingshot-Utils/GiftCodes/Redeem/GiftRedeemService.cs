@@ -451,10 +451,16 @@ public sealed class GiftRedeemService(
             : new RedeemState(row.PauseReason, Utc(row.PausedUntilUtc), Utc(row.LastSyncUtc));
     }
 
-    /// <summary>Pauses every run until <paramref name="untilUtc"/> (null: until resumed).</summary>
+    /// <summary>
+    /// Pauses every run until <paramref name="untilUtc"/> (null: until resumed). A timed pause never replaces an open-ended one
+    /// (the owner's or a captcha pause), so it can't quietly expire.
+    /// </summary>
     public Task PauseAsync(string reason, DateTime? untilUtc, CancellationToken ct = default) =>
         db.ExecuteAsync(
-            "UPDATE gift_redeem_state SET pause_reason = @reason, paused_until_utc = @untilUtc, updated_utc = @now WHERE id = 1",
+            """
+            UPDATE gift_redeem_state SET pause_reason = @reason, paused_until_utc = @untilUtc, updated_utc = @now
+            WHERE id = 1 AND (@untilUtc IS NULL OR NOT (pause_reason IS NOT NULL AND paused_until_utc IS NULL))
+            """,
             new
             {
                 reason,

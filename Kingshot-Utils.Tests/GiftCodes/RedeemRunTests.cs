@@ -618,7 +618,17 @@ public class RedeemRunTests
         var first = (await env.Queue.DueAsync(10))[0].GovernorId;
         var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         env.Game.AnswerFor = gid => gid == first ? new RedeemAnswer(RedeemOutcome.NeedsManual, "captcha") : null;
-        env.Game.Hold = gid => gid == first ? Task.CompletedTask : gate.Task;
+        var bothIn = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        env.Game.OnCall = () =>
+        {
+            lock (env.Game.Calls)
+            {
+                if (env.Game.Calls.Count == 2)
+                    bothIn.TrySetResult();
+            }
+            return Task.CompletedTask;
+        };
+        env.Game.Hold = gid => gid == first ? bothIn.Task : gate.Task;
 
         var run = env.NewJob().RunBatchAsync(CancellationToken.None);
         await UntilAsync(() => env.Game.Calls.Count == 2);
@@ -632,6 +642,21 @@ public class RedeemRunTests
         var other = env.Game.Calls.Single(c => c.Fid != first).Fid;
         Assert.Equal("success", await env.StatusAsync(code, other));
         Assert.Equal(GiftRedeemService.PauseCaptcha, (await env.Queue.StateAsync()).PauseReason);
+    }
+
+    [Fact]
+    public async Task A_timed_pause_never_replaces_an_open_ended_one()
+    {
+        using var env = new RedeemEnv();
+        await env.Queue.PauseAsync(GiftRedeemService.PauseCaptcha, null);
+
+        await env.Queue.PauseAsync(GiftRedeemService.PauseExits, env.Clock.GetUtcNow().UtcDateTime.AddMinutes(10));
+
+        var state = await env.Queue.StateAsync();
+        Assert.Equal(GiftRedeemService.PauseCaptcha, state.PauseReason);
+        Assert.Null(state.PausedUntilUtc);
+        await env.Queue.PauseAsync(GiftRedeemService.PauseOwner, null); // open-ended pauses still apply
+        Assert.Equal(GiftRedeemService.PauseOwner, (await env.Queue.StateAsync()).PauseReason);
     }
 
     [Fact]

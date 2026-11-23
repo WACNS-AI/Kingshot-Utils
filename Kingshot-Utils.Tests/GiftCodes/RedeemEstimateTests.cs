@@ -9,9 +9,9 @@ public class RedeemEstimateTests
     {
         Assert.Equal(192, RedeemEstimate.CallsPerMinute(598, 30, 16, null));
         Assert.Equal(480, RedeemEstimate.CallsPerMinute(598, 30, 16, 2.0));
-        Assert.Equal(60, RedeemEstimate.CallsPerMinute(2, 30, 16, 5)); // exits are the limit
-        Assert.Equal(30, RedeemEstimate.CallsPerMinute(0, 30, 16, 5)); // ready exits floored at 1
-        Assert.Equal(600, RedeemEstimate.CallsPerMinute(10, 60, 200, 5)); // parallel clamps to 64: min(600, 768)
+        Assert.Equal(24, RedeemEstimate.CallsPerMinute(2, 30, 16, 5)); // exits are the limit: 2 x 60/5
+        Assert.Equal(12, RedeemEstimate.CallsPerMinute(0, 30, 16, 5)); // ready exits floored at 1
+        Assert.Equal(120, RedeemEstimate.CallsPerMinute(10, 60, 200, 5)); // 10 x 60/5; parallel clamps to 64: 768
         Assert.Equal(192, RedeemEstimate.CallsPerMinute(598, 30, 16, 0)); // zero average falls back to 5
     }
 
