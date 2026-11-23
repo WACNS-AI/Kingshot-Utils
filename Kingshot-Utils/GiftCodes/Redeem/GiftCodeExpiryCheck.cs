@@ -119,64 +119,71 @@ public sealed class GiftCodeExpiryCheck(
         if (await PlayerAsync(s, ct).ConfigureAwait(false) is not { } player)
             return new ExpiryCheckRun(0, 0, StoppedNoPlayer);
 
-        var delay = TimeSpan.FromMinutes(Math.Clamp(s.GiftRedeemRetryDelayMinutes, 1, 1440));
         int asked = 0,
             expired = 0;
         foreach (var (id, code) in due)
         {
             if (await exits.NextAsync(s, ct).ConfigureAwait(false) is not { } exit)
                 return new ExpiryCheckRun(asked, expired, StoppedNoExit);
-            // Asked after the wait for an exit and before every request: auto-redeem (a captcha, a rate limit) or the
-            // owner may have paused redemption since this run started, and the pause covers these calls too.
-            if ((await redeem.StateAsync(ct).ConfigureAwait(false)).IsPaused(Now))
-                return new ExpiryCheckRun(asked, expired, StoppedPaused);
-
-            RedeemAnswer answer;
             try
             {
-                answer = await redeemer.RedeemAsync(player.GovernorId, player.Kid, code, exit, ct).ConfigureAwait(false);
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
-            {
-                logger?.LogWarning(ex, "The expiry check of a gift code failed unexpectedly");
-                answer = new RedeemAnswer(RedeemOutcome.Failed, "Unexpected error");
-            }
+                // Asked after the wait for an exit and before every request: auto-redeem (a captcha, a rate limit) or the
+                // owner may have paused redemption since this run started, and the pause covers these calls too.
+                if ((await redeem.StateAsync(ct).ConfigureAwait(false)).IsPaused(Now))
+                    return new ExpiryCheckRun(asked, expired, StoppedPaused);
 
-            exits.Record(exit, answer);
-            if (answer.Outcome == RedeemOutcome.RateLimited || answer.ExitProblem)
-            {
-                // Not an answer about the code: this exit waits, and the code stays due for the next run.
-                exits.CoolDown(exit, Now + delay);
-                return new ExpiryCheckRun(asked, expired, StoppedRateLimited);
+                RedeemAnswer answer;
+                var started = time.GetTimestamp();
+                try
+                {
+                    answer = await redeemer.RedeemAsync(player.GovernorId, player.Kid, code, exit, ct).ConfigureAwait(false);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
+                {
+                    logger?.LogWarning(ex, "The expiry check of a gift code failed unexpectedly");
+                    answer = new RedeemAnswer(RedeemOutcome.Failed, "Unexpected error");
+                }
+
+                exits.Record(exit, answer, time.GetElapsedTime(started));
+                if (answer.Outcome == RedeemOutcome.RateLimited || answer.ExitProblem)
+                {
+                    // Not an answer about the code: this exit waits, and the code stays due for the next run.
+                    exits.CoolDown(exit, s);
+                    return new ExpiryCheckRun(asked, expired, StoppedRateLimited);
+                }
+
+                asked++;
+                var note = Note(answer);
+                switch (answer.Outcome)
+                {
+                    case RedeemOutcome.CodeDead:
+                        if (await MarkExpiredAsync(id, note, ct).ConfigureAwait(false))
+                        {
+                            expired++;
+                            logger?.LogInformation("Gift code {Code} expired: the game answered {Answer}", code, answer.Message);
+                        }
+
+                        break;
+                    case RedeemOutcome.Success or RedeemOutcome.AlreadyRedeemed:
+                        await MarkCheckedAsync(id, note, ct).ConfigureAwait(false);
+                        await RecordClaimAsync(id, player.GovernorId, answer, ct).ConfigureAwait(false);
+                        break;
+                    case RedeemOutcome.InvalidId:
+                        // Every code would be refused the same way: the owner needs to choose another ID.
+                        await MarkCheckedAsync(id, note, ct).ConfigureAwait(false);
+                        return new ExpiryCheckRun(asked, expired, StoppedPlayerRefused);
+                    case RedeemOutcome.NeedsManual:
+                        await MarkCheckedAsync(id, note, ct).ConfigureAwait(false);
+                        return new ExpiryCheckRun(asked, expired, StoppedCaptcha);
+                    default:
+                        // Refused for this player only, or no usable answer: the code stays listed and is asked again next interval.
+                        await MarkCheckedAsync(id, note, ct).ConfigureAwait(false);
+                        break;
+                }
             }
-
-            asked++;
-            var note = Note(answer);
-            switch (answer.Outcome)
+            finally
             {
-                case RedeemOutcome.CodeDead:
-                    if (await MarkExpiredAsync(id, note, ct).ConfigureAwait(false))
-                    {
-                        expired++;
-                        logger?.LogInformation("Gift code {Code} expired: the game answered {Answer}", code, answer.Message);
-                    }
-
-                    break;
-                case RedeemOutcome.Success or RedeemOutcome.AlreadyRedeemed:
-                    await MarkCheckedAsync(id, note, ct).ConfigureAwait(false);
-                    await RecordClaimAsync(id, player.GovernorId, answer, ct).ConfigureAwait(false);
-                    break;
-                case RedeemOutcome.InvalidId:
-                    // Every code would be refused the same way: the owner needs to choose another ID.
-                    await MarkCheckedAsync(id, note, ct).ConfigureAwait(false);
-                    return new ExpiryCheckRun(asked, expired, StoppedPlayerRefused);
-                case RedeemOutcome.NeedsManual:
-                    await MarkCheckedAsync(id, note, ct).ConfigureAwait(false);
-                    return new ExpiryCheckRun(asked, expired, StoppedCaptcha);
-                default:
-                    // Refused for this player only, or no usable answer: the code stays listed and is asked again next interval.
-                    await MarkCheckedAsync(id, note, ct).ConfigureAwait(false);
-                    break;
+                exits.Release(exit);
             }
         }
 

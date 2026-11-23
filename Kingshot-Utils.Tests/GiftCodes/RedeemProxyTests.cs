@@ -175,14 +175,18 @@ public class RedeemProxyTests
         var proxy = (await exits.NextAsync(s, CancellationToken.None))!;
         Assert.Equal(("direct", "socks5://203.0.113.7:1080"), (direct.Label, proxy.Label));
 
-        exits.CoolDown(proxy, DateTime.UtcNow.AddMinutes(10));
+        exits.Release(direct);
+        exits.Release(proxy);
+        exits.CoolDown(proxy, s);
         Assert.Equal("direct", (await exits.NextAsync(s, CancellationToken.None))!.Label);
+        exits.Release(direct);
         Assert.Equal("direct", (await exits.NextAsync(s, CancellationToken.None))!.Label);
+        exits.Release(direct);
         Assert.Null(exits.ReadyAtUtc(s));
 
-        exits.CoolDown(direct, DateTime.UtcNow.AddMinutes(5));
+        exits.CoolDown(direct, s);
         Assert.Null(await exits.NextAsync(s, CancellationToken.None));
-        Assert.True(exits.ReadyAtUtc(s) is { } at && at < DateTime.UtcNow.AddMinutes(6));
+        Assert.True(exits.ReadyAtUtc(s) is { } at && at < DateTime.UtcNow.AddMinutes(11));
 
         exits.ClearCoolDowns();
         Assert.NotNull(await exits.NextAsync(s, CancellationToken.None));
