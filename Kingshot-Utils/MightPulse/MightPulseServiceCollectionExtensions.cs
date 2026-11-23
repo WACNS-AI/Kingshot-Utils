@@ -30,6 +30,7 @@ public static class MightPulseServiceCollectionExtensions
         services.AddSingleton<ApiKeyAccountStore>();
         services.AddSingleton<ApiKeyUsageService>();
         services.AddSingleton<MightPulseCache>();
+        services.TryAddSingleton<Data.SummaryCache>();
         services.AddSingleton<ApiCallLog>();
         services.AddHostedService(sp => sp.GetRequiredService<ApiCallLog>());
         services.AddSingleton<IMightPulseClientFactory, MightPulseClientFactory>();
