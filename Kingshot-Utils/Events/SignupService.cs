@@ -95,7 +95,7 @@ public sealed class SignupService(
 
     private DateTime Now => time.GetUtcNow().UtcDateTime;
 
-    private sealed class Row
+    internal class Row
     {
         public long Id { get; set; }
         public long EventId { get; set; }
@@ -137,7 +137,7 @@ public sealed class SignupService(
             );
     }
 
-    private const string Columns =
+    internal const string Columns =
         "id AS Id, event_id AS EventId, governor_id AS GovernorId, nickname AS Nickname, kid AS Kid, alliance_tag AS AllianceTag, "
         + "power AS Power, verified AS Verified, availability AS Availability, troop_type AS TroopType, troop_tier AS TroopTier, "
         + "truegold AS Truegold, note AS Note, source AS Source, attendance AS Attendance, created_utc AS CreatedUtc, updated_utc AS UpdatedUtc";

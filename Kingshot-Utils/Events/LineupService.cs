@@ -1,6 +1,7 @@
 using Dapper;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.DomainEvents;
+using Kingshot_Utils.Paging;
 
 namespace Kingshot_Utils.Events;
 
@@ -22,6 +23,75 @@ public sealed class LineupService(IMySqlDb db, SignupService signups, IDomainEve
         public int RowNo { get; set; }
         public bool Captain { get; set; }
         public string? Reason { get; set; }
+    }
+
+    /// <summary>A bench slot joined to its sign-up: the slot columns here, the sign-up columns from <see cref="SignupService.Row"/>.</summary>
+    private sealed class BenchRow : SignupService.Row
+    {
+        public int Team { get; set; }
+        public int RowNo { get; set; }
+        public bool Captain { get; set; }
+        public string? Reason { get; set; }
+    }
+
+    /// <summary>The slots placed on a team: a captain, or a row within the type's rows. Bench slots are left out.</summary>
+    public async Task<IReadOnlyList<LineupSlot>> PlacedAsync(long eventId, EventType type, CancellationToken ct = default) => (
+            await db.QueryAsync<Row>(
+                "SELECT governor_id AS GovernorId, team AS Team, row_no AS RowNo, captain AS Captain, reason AS Reason "
+                    + "FROM event_lineup_slots WHERE event_id = @eventId AND team BETWEEN 1 AND @teams AND (captain = TRUE OR row_no BETWEEN 1 AND @rows)",
+                new
+                {
+                    eventId,
+                    teams = type.Teams,
+                    rows = type.RowsPerTeam,
+                },
+                ct: ct
+            )
+        ).Select(r => new LineupSlot(r.GovernorId, r.Team, r.RowNo, r.Captain, r.Reason ?? LineupBuilder.ReasonOwner)).ToList();
+
+    /// <summary>One page of the bench: signed-up players without a place, strongest first, with the total.</summary>
+    public async Task<Paged<LineupMember>> BenchPageAsync(long eventId, EventType type, PageRequest page, CancellationToken ct = default)
+    {
+        const string onBench = "NOT (l.team BETWEEN 1 AND @teams AND (l.captain = TRUE OR l.row_no BETWEEN 1 AND @rows))";
+        var args = new
+        {
+            eventId,
+            teams = type.Teams,
+            rows = type.RowsPerTeam,
+        };
+        var total = await db.ExecuteScalarAsync<long>(
+            "SELECT COUNT(*) FROM event_lineup_slots l JOIN event_signups s ON s.event_id = l.event_id AND s.governor_id = l.governor_id "
+                + $"WHERE l.event_id = @eventId AND {onBench}",
+            args,
+            ct
+        );
+        page = page.ClampTo(total);
+        // The sign-up columns come from a derived table, so the unqualified names in SignupService.Columns stay unambiguous.
+        var rows = await db.QueryAsync<BenchRow>(
+            $"SELECT l.team AS Team, l.row_no AS RowNo, l.captain AS Captain, l.reason AS Reason, s.* "
+                + $"FROM event_lineup_slots l JOIN (SELECT {SignupService.Columns} FROM event_signups WHERE event_id = @eventId) s "
+                + "ON s.GovernorId = l.governor_id "
+                + $"WHERE l.event_id = @eventId AND {onBench} "
+                + "ORDER BY s.Power IS NULL, s.Power DESC, s.CreatedUtc, s.Id LIMIT @Size OFFSET @Offset",
+            new
+            {
+                eventId,
+                teams = type.Teams,
+                rows = type.RowsPerTeam,
+                page.Size,
+                page.Offset,
+            },
+            ct: ct
+        );
+        return Paged<LineupMember>.Of(
+            rows.Select(r => new LineupMember(
+                    r.ToSignup(),
+                    new LineupSlot(r.GovernorId, r.Team, r.RowNo, r.Captain, r.Reason ?? LineupBuilder.ReasonOwner)
+                ))
+                .ToList(),
+            total,
+            page
+        );
     }
 
     public async Task<IReadOnlyList<LineupSlot>> GetAsync(long eventId, CancellationToken ct = default) =>
