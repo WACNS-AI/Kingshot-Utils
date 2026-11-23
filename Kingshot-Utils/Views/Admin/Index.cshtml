@@ -123,6 +123,33 @@
                 </details>
 
                 <details class="admin-fold" open="@openSettings">
+                    <partial name="_AdminFold" model='(L["Admin.Settings.PagesTitle"].Value, form.ListPageSize is null ? null : L["Admin.Settings.PagesHint", N(form.ListPageSize), N(form.AdminListPageSize)].Value)' />
+                    <fieldset class="admin-group admin-fold-body">
+                        <legend class="visually-hidden">@L["Admin.Settings.PagesTitle"]</legend>
+                        <label class="form-label" for="ListPageSize">@L["Admin.Settings.ListPageSize"]</label>
+                        <input class="form-control num" id="ListPageSize" name="ListPageSize" type="number" inputmode="numeric"
+                               min="5" max="100" step="1" required aria-describedby="listpagesize-help" value="@form.ListPageSize" />
+                        <p class="meta" id="listpagesize-help">@L["Admin.Settings.ListPageSizeHelp"]</p>
+                        <label class="form-label" for="AdminListPageSize">@L["Admin.Settings.AdminListPageSize"]</label>
+                        <input class="form-control num" id="AdminListPageSize" name="AdminListPageSize" type="number" inputmode="numeric"
+                               min="5" max="100" step="1" required aria-describedby="adminlistpagesize-help" value="@form.AdminListPageSize" />
+                        <p class="meta" id="adminlistpagesize-help">@L["Admin.Settings.AdminListPageSizeHelp"]</p>
+                        <label class="form-label" for="SummaryCacheSeconds">@L["Admin.Settings.SummaryCacheSeconds"]</label>
+                        <input class="form-control num" id="SummaryCacheSeconds" name="SummaryCacheSeconds" type="number" inputmode="numeric"
+                               min="0" max="3600" step="1" required aria-describedby="summarycache-help" value="@form.SummaryCacheSeconds" />
+                        <p class="meta" id="summarycache-help">@L["Admin.Settings.SummaryCacheSecondsHelp"]</p>
+                        <label class="form-label" for="SummaryTimeoutSeconds">@L["Admin.Settings.SummaryTimeoutSeconds"]</label>
+                        <input class="form-control num" id="SummaryTimeoutSeconds" name="SummaryTimeoutSeconds" type="number" inputmode="numeric"
+                               min="1" max="120" step="1" required aria-describedby="summarytimeout-help" value="@form.SummaryTimeoutSeconds" />
+                        <p class="meta" id="summarytimeout-help">@L["Admin.Settings.SummaryTimeoutSecondsHelp"]</p>
+                        <label class="form-label" for="TrafficMaxWindowDays">@L["Admin.Settings.TrafficMaxWindowDays"]</label>
+                        <input class="form-control num" id="TrafficMaxWindowDays" name="TrafficMaxWindowDays" type="number" inputmode="numeric"
+                               min="1" max="3650" step="1" required aria-describedby="trafficwindow-help" value="@form.TrafficMaxWindowDays" />
+                        <p class="meta" id="trafficwindow-help">@L["Admin.Settings.TrafficMaxWindowDaysHelp"]</p>
+                    </fieldset>
+                </details>
+
+                <details class="admin-fold" open="@openSettings">
                     <partial name="_AdminFold" model='(L["Admin.Settings.RefreshTitle"].Value, form.AutoRefreshAgeHours is null ? null : L["Admin.Settings.RefreshHint", N(form.AutoRefreshAgeHours), N(form.HomeScoresRefreshMinutes)].Value)' />
                     <fieldset class="admin-group admin-fold-body">
                         <legend class="visually-hidden">@L["Admin.Settings.RefreshTitle"]</legend>

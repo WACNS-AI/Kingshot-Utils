@@ -2310,4 +2310,23 @@
   <data name="Admin.GiftRedeem.Filter.Proxy.working" xml:space="preserve"><value>يعمل</value></data>
   <data name="Admin.GiftRedeem.Filter.Proxy.failed" xml:space="preserve"><value>لا يعمل</value></data>
   <data name="Admin.GiftRedeem.Filter.Proxy.unchecked" xml:space="preserve"><value>لم يُفحص بعد</value></data>
+<!-- kc batch 1b -->
+  <data name="Admin.Settings.PagesTitle" xml:space="preserve"><value>القوائم وثقل الصفحات</value></data>
+  <data name="Admin.Settings.PagesHint" xml:space="preserve"><value>{0} صفًا في الصفحة، و{1} في الإدارة</value></data>
+  <data name="Admin.Settings.ListPageSize" xml:space="preserve"><value>عدد الصفوف في الصفحة (القوائم العامة)</value></data>
+  <data name="Admin.Settings.ListPageSizeHelp" xml:space="preserve"><value>عدد الصفوف التي تعرضها القائمة العامة قبل أن تنقسم إلى صفحات. من 5 إلى 100.</value></data>
+  <data name="Admin.Settings.AdminListPageSize" xml:space="preserve"><value>عدد الصفوف في الصفحة (قوائم الإدارة)</value></data>
+  <data name="Admin.Settings.AdminListPageSizeHelp" xml:space="preserve"><value>الأمر نفسه لصفحات الإدارة. من 5 إلى 100.</value></data>
+  <data name="Admin.Settings.SummaryCacheSeconds" xml:space="preserve"><value>مدة حفظ الملخصات الكبيرة (بالثواني)</value></data>
+  <data name="Admin.Settings.SummaryCacheSecondsHelp" xml:space="preserve"><value>يُعاد استخدام إجماليات الزيارات والاستخدام والزاحف طوال هذه المدة بدل إعادة العدّ في كل عرض. صفر يوقفها. حتى 3600.</value></data>
+  <data name="Admin.Settings.SummaryTimeoutSeconds" xml:space="preserve"><value>إيقاف أي ملخص يستغرق أكثر من (بالثواني)</value></data>
+  <data name="Admin.Settings.SummaryTimeoutSecondsHelp" xml:space="preserve"><value>حماية للخادم: يُلغى ملخص الزيارات البطيء وتخبرك الصفحة بذلك. من 1 إلى 120.</value></data>
+  <data name="Admin.Settings.TrafficMaxWindowDays" xml:space="preserve"><value>أوسع مدى للزيارات (بالأيام)</value></data>
+  <data name="Admin.Settings.TrafficMaxWindowDaysHelp" xml:space="preserve"><value>لا تلخّص صفحة الزيارات أكثر من هذا العدد من الأيام دفعة واحدة. من 1 إلى 3650.</value></data>
+  <data name="Admin.Error.ListPageSizeRange" xml:space="preserve"><value>يجب أن يكون عدد الصفوف في الصفحة (العامة) عددًا صحيحًا من 5 إلى 100.</value></data>
+  <data name="Admin.Error.AdminListPageSizeRange" xml:space="preserve"><value>يجب أن يكون عدد الصفوف في الصفحة (الإدارة) عددًا صحيحًا من 5 إلى 100.</value></data>
+  <data name="Admin.Error.SummaryCacheRange" xml:space="preserve"><value>يجب أن تكون مدة الحفظ عددًا صحيحًا من 0 إلى 3600 ثانية.</value></data>
+  <data name="Admin.Error.SummaryTimeoutRange" xml:space="preserve"><value>يجب أن يكون الحد الزمني للملخص عددًا صحيحًا من 1 إلى 120 ثانية.</value></data>
+  <data name="Admin.Error.TrafficWindowRange" xml:space="preserve"><value>يجب أن يكون أوسع مدى للزيارات عددًا صحيحًا من الأيام من 1 إلى 3650.</value></data>
+<!-- end kc batch 1b -->
 </root>

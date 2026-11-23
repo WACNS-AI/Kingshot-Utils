@@ -51,6 +51,32 @@ public sealed record SiteSettings
     /// <summary>How many days refresh_log rows are kept. 0 keeps them forever.</summary>
     public int RefreshLogRetentionDays { get; init; } = 30;
 
+    // ---------------------------------------------------------------- lists and page weight (Admin → Settings) --
+
+    public const int MinListPageSize = 5;
+    public const int MaxListPageSize = 100;
+    public const int MinSummaryCacheSeconds = 0;
+    public const int MaxSummaryCacheSeconds = 3600;
+    public const int MinSummaryTimeoutSeconds = 1;
+    public const int MaxSummaryTimeoutSeconds = 120;
+    public const int MinTrafficMaxWindowDays = 1;
+    public const int MaxTrafficMaxWindowDays = 3650;
+
+    /// <summary>Rows per page on public lists before they split into pages.</summary>
+    public int ListPageSize { get; init; } = 25;
+
+    /// <summary>Rows per page on admin lists.</summary>
+    public int AdminListPageSize { get; init; } = 50;
+
+    /// <summary>Traffic, usage and crawler totals are reused for this many seconds instead of being recounted. 0 turns it off.</summary>
+    public int SummaryCacheSeconds { get; init; } = 60;
+
+    /// <summary>A heavy summary that runs longer than this many seconds is cancelled.</summary>
+    public int SummaryTimeoutSeconds { get; init; } = 8;
+
+    /// <summary>The widest date range the traffic summary will cover, in days.</summary>
+    public int TrafficMaxWindowDays { get; init; } = 90;
+
     // ---------------------------------------------------------------- crawler (Admin → Crawler) --
 
     /// <summary>The crawler walks kingdoms → alliances → players and re-fetches stored data. Off until the owner turns it on.</summary>
