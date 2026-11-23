@@ -98,7 +98,10 @@
 }
 
 @* ---------------------------------------------------------------- the War Room: status, countdowns, KvK *@
+<div class="kc-home-main">
 <partial name="_WarRoom" model="Model" />
+</div>
+<div class="kc-home-side">
 
 @* ---------------------------------------------------------------- find a player (suggestions while typing) *@
 @{
@@ -199,5 +202,7 @@ else if (Visitor.IsSignedIn && Model.You is null)
 @* ---------------------------------------------------------------- intel, tools, kingdom *@
 <partial name="_IntelFeed" model="Model" />
 <partial name="_AllianceTools" model="Model" />
+
+</div>
 <partial name="_KingdomFold" model="Model" />
 </div>

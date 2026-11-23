@@ -5542,25 +5542,23 @@ details[open] > .kc-fold-body {
   min-inline-size: 0;
 }
 
+/* The two columns: the War Room on one side, everything else on the other. Each column stacks its own blocks. */
+.kc-home-main,
+.kc-home-side {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  min-inline-size: 0;
+}
+
 @media (min-width: 900px) {
   .kc-home {
     grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
     align-items: start;
   }
 
-  #war-room {
-    grid-column: 1;
-    grid-row: 1 / span 4;
-  }
-
-  #gift-card,
-  .kc-home > .home-find,
-  .kc-home > [data-section="you"],
-  .kc-home > [data-section="feed"],
-  .kc-home > section[aria-labelledby="tools-title"] {
-    grid-column: 2;
-  }
-
+  /* The whose-line and the kingdom fold run across both columns */
+  .kc-home > .home-whose,
   .kc-home > .kc-fold {
     grid-column: 1 / -1;
   }
@@ -5654,8 +5652,21 @@ details[open] > .kc-fold-body {
   color: var(--ks-gold-bright);
 }
 
-.kc-kvk .kvk-split {
+/* The KvK bar is batch 1's split bar: the old stitched rules (padding and dashed rules) would shrink it to about 5px,
+   so the bar takes its own 10px height and the fills fill it. */
+.kc-kvk .kvk-split.kc-split {
+  block-size: auto;
   margin-block: 0 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: var(--ks-line);
+  overflow: hidden;
+}
+
+.kc-kvk .kvk-split.kc-split > .kvk-split-home,
+.kc-kvk .kvk-split.kc-split > .kvk-split-opp {
+  block-size: 10px;
 }
 
 /* The totals stay left to right in both languages, so the home total always sits over the home share */
@@ -5758,6 +5769,29 @@ details[open] > .kc-fold-body {
 
 .kc-fold-summary::-webkit-details-marker {
   display: none;
+}
+
+/* A chevron the summary draws itself (list-style is removed): it points down when closed and up when open */
+.kc-fold-summary::after {
+  content: "";
+  flex: none;
+  inline-size: 8px;
+  block-size: 8px;
+  margin-inline-start: auto;
+  border-inline-end: 2px solid currentColor;
+  border-block-end: 2px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 200ms var(--ks-ease-out);
+}
+
+details[open] > .kc-fold-summary::after {
+  transform: rotate(-135deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kc-fold-summary::after {
+    transition: none;
+  }
 }
 
 .kc-fold-block {
