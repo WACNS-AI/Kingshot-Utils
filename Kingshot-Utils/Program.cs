@@ -263,6 +263,8 @@ builder.Services.AddSingleton<Kingshot_Utils.MightPulse.Keys.IApiKeyStore>(sp =>
 builder.Services.AddSingleton<Kingshot_Utils.MightPulse.Keys.ApiKeyImporter>();
 builder.Services.AddSingleton<Kingshot_Utils.MightPulse.Keys.IApiKeyTester, Kingshot_Utils.MightPulse.Keys.ApiKeyTester>();
 builder.Services.AddScoped<Kingshot_Utils.Features.Admin.AdminStatusService>();
+builder.Services.AddScoped<Kingshot_Utils.Features.Admin.AdminOverviewStore>();
+builder.Services.AddScoped<Kingshot_Utils.Features.Admin.AdminOverviewService>();
 builder.Services.AddScoped<Kingshot_Utils.Features.Players.PlayerService>();
 builder.Services.AddScoped<Kingshot_Utils.Features.Alliances.AllianceService>();
 builder.Services.AddScoped<Kingshot_Utils.Features.Kingdoms.KingdomService>();
