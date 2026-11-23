@@ -1,0 +1,62 @@
+using Microsoft.AspNetCore.Http;
+
+namespace Kingshot_Utils.Paging;
+
+/// <summary>
+/// What the shared <c>_Pager</c> partial needs: where we are, how many pages there are, and the page-number window.
+/// <see cref="Size"/> is optional; with it the pager can say "Rows 26–50 of 312", without it "Page 2 of 13".
+/// </summary>
+public sealed record PagerVm(int Page, int Pages, long Total, string Param = "page", int Size = 0)
+{
+    public const int WindowSize = 5;
+
+    public static PagerVm For<T>(Paged<T> paged, string param = "page") =>
+        new(paged.Page, paged.Pages, paged.Total, param, paged.Size);
+
+    public bool Visible => Pages > 1;
+
+    /// <summary>1-based first row on this page, or 0 without a size.</summary>
+    public int FirstRow => Size > 0 ? (Page - 1) * Size + 1 : 0;
+
+    /// <summary>1-based last row on this page, or 0 without a size.</summary>
+    public int LastRow => Size > 0 ? (int)Math.Min(Total, (long)Page * Size) : 0;
+
+    /// <summary>Up to <see cref="WindowSize"/> consecutive page numbers around <see cref="Page"/>, kept inside 1…Pages.</summary>
+    public IReadOnlyList<int> Window
+    {
+        get
+        {
+            var pages = Math.Max(1, Pages);
+            var count = Math.Min(WindowSize, pages);
+            var start = Math.Clamp(Page - WindowSize / 2, 1, pages - count + 1);
+            return Enumerable.Range(start, count).ToArray();
+        }
+    }
+
+    /// <summary>True when the window starts after page 1, so a "1" link and a gap go before it.</summary>
+    public bool ShowFirst => Window[0] > 1;
+
+    /// <summary>True when the window ends before the last page, so a gap and a last-page link go after it.</summary>
+    public bool ShowLast => Window[^1] < Pages;
+
+    /// <summary>
+    /// The URL for <paramref name="page"/>: every query parameter except <paramref name="param"/> is kept, then the
+    /// parameter is appended. Page 1 (or less) drops the parameter so the first page has the clean URL.
+    /// </summary>
+    public static string Href(string path, IQueryCollection query, string param, int page)
+    {
+        var parts = new List<string>();
+        foreach (var (key, values) in query)
+        {
+            if (string.Equals(key, param, StringComparison.Ordinal))
+                continue;
+            foreach (var value in values)
+                parts.Add($"{Uri.EscapeDataString(key)}={Uri.EscapeDataString(value ?? string.Empty)}");
+        }
+
+        if (page > 1)
+            parts.Add($"{Uri.EscapeDataString(param)}={page}");
+
+        return parts.Count == 0 ? path : path + "?" + string.Join("&", parts);
+    }
+}

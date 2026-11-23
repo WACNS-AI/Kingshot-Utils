@@ -30,6 +30,11 @@ public class AdminPageTests
             ["HomeScoresRefreshMinutes"] = "5",
             ["HomeDataRefreshMinutes"] = "60",
             ["RefreshLogRetentionDays"] = "30",
+            ["ListPageSize"] = "10",
+            ["AdminListPageSize"] = "20",
+            ["SummaryCacheSeconds"] = "30",
+            ["SummaryTimeoutSeconds"] = "5",
+            ["TrafficMaxWindowDays"] = "45",
         };
         foreach (var (k, v) in overrides ?? new())
             form[k] = v;
@@ -57,6 +62,11 @@ public class AdminPageTests
         Assert.Equal(12, s.PerIpPermitsPerMinute);
         Assert.Equal(24, s.AutoRefreshAgeHours);
         Assert.Equal(1, fake.Alliance.Calls);
+        Assert.Equal(10, s.ListPageSize);
+        Assert.Equal(20, s.AdminListPageSize);
+        Assert.Equal(30, s.SummaryCacheSeconds);
+        Assert.Equal(5, s.SummaryTimeoutSeconds);
+        Assert.Equal(45, s.TrafficMaxWindowDays);
     }
 
     [Fact]

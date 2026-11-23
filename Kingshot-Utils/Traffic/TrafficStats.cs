@@ -1,6 +1,10 @@
 using System.Globalization;
 using System.Text;
+using Dapper;
 using Kingshot_Utils.Data;
+using Kingshot_Utils.Paging;
+using Kingshot_Utils.Settings;
+using MySqlConnector;
 
 namespace Kingshot_Utils.Traffic;
 
@@ -19,7 +23,23 @@ public sealed record TrafficQuery(
     int Page = 1
 )
 {
-    public const int PageSize = 50;
+    /// <summary>Only the fallback; the admin page passes its configured page size.</summary>
+    public const int DefaultSize = 50;
+
+    /// <summary>Rows per page of the request-log table.</summary>
+    public int Size { get; init; } = DefaultSize;
+}
+
+public enum TrafficTopKind
+{
+    Paths,
+    Countries,
+    Devices,
+    Browsers,
+    Systems,
+    Statuses,
+    Ips,
+    Referers,
 }
 
 public sealed record TrafficTotals(long Requests, long UniqueIps, long Users, long ClientErrors, long ServerErrors, double AvgMs);
@@ -52,32 +72,41 @@ public sealed record TrafficRow(
     string? TraceId = null
 );
 
+/// <summary>
+/// The summary. A top list that was not requested is absent from <see cref="Tops"/> (not empty), so the view can
+/// tell "not loaded" from "no data".
+/// </summary>
 public sealed record TrafficSummary(
     TrafficTotals Totals,
     IReadOnlyList<TrafficBucket> Series,
     bool Hourly,
-    IReadOnlyList<TrafficTop> Paths,
-    IReadOnlyList<TrafficTop> Countries,
-    IReadOnlyList<TrafficTop> Devices,
-    IReadOnlyList<TrafficTop> Browsers,
-    IReadOnlyList<TrafficTop> Systems,
-    IReadOnlyList<TrafficTop> Statuses,
-    IReadOnlyList<TrafficTop> Ips,
-    IReadOnlyList<TrafficTop> Referers
+    IReadOnlyDictionary<TrafficTopKind, IReadOnlyList<TrafficTop>> Tops,
+    DateTime AsOfUtc
 );
 
-public sealed record TrafficRows(IReadOnlyList<TrafficRow> Rows, long Total, int Page)
+public sealed record TrafficRows(IReadOnlyList<TrafficRow> Rows, long Total, int Page, int Size)
 {
-    public int Pages => (int)Math.Max(1, (Total + TrafficQuery.PageSize - 1) / TrafficQuery.PageSize);
+    public int Pages => (int)Math.Max(1L, (Total + Size - 1) / Size);
 }
 
+/// <summary>A traffic read ran past <c>SummaryTimeoutSeconds</c> and was cancelled.</summary>
+public sealed class TrafficTooSlowException(string message, Exception? inner = null) : Exception(message, inner);
+
 /// <summary>Read side of <c>request_log</c> for the Traffic admin page.</summary>
-public sealed class TrafficStats(IMySqlDb db)
+public sealed class TrafficStats(IMySqlDb db, ISiteSettingsService settings, SummaryCache cache, TimeProvider time)
 {
     public const int TopCount = 10;
 
     /// <summary>Hourly buckets up to this span, daily beyond.</summary>
     public static readonly TimeSpan HourlyUpTo = TimeSpan.FromDays(3);
+
+    private const string RowColumns =
+        "id AS Id, utc AS Utc, method AS Method, path AS Path, query AS Query, status AS Status, duration_ms AS DurationMs, ip AS Ip, "
+        + "country AS Country, region AS Region, city AS City, user_agent AS UserAgent, device AS Device, os AS Os, browser AS Browser, "
+        + "is_bot AS IsBot, is_static AS IsStatic, user_id AS UserId, is_owner AS IsOwner, referer AS Referer, trace_id AS TraceId";
+
+    /// <summary>Test seam: rewrites a query before its timeout hint is added.</summary>
+    internal Func<string, string>? SqlTransform { get; set; }
 
     private static (string Where, object Args) Filter(TrafficQuery q)
     {
@@ -129,32 +158,171 @@ public sealed class TrafficStats(IMySqlDb db)
                 country = q.Country?.Trim().ToUpperInvariant(),
                 userId = q.UserId,
                 method = q.Method?.Trim().ToUpperInvariant(),
-                skip = (Math.Max(1, q.Page) - 1) * TrafficQuery.PageSize,
-                take = TrafficQuery.PageSize,
             }
         );
     }
 
-    public async Task<TrafficSummary> SummaryAsync(TrafficQuery q, CancellationToken ct = default)
-    {
-        var (where, args) = Filter(q);
-        var totals =
-            await db.QuerySingleOrDefaultAsync<TotalsRow>(
-                "SELECT COUNT(*) AS Requests, COUNT(DISTINCT ip) AS UniqueIps, COUNT(DISTINCT user_id) AS Users, "
-                    + "COALESCE(SUM(status BETWEEN 400 AND 499), 0) AS ClientErrors, COALESCE(SUM(status >= 500), 0) AS ServerErrors, "
-                    + $"COALESCE(AVG(duration_ms), 0) AS AvgMs FROM request_log {where}",
-                args,
-                readOnly: true,
-                ct: ct
-            ) ?? new TotalsRow();
+    // ------------------------------------------------------------------ SQL (the one source for runs and tests)
 
+    private static string TotalsSql(string where) =>
+        "SELECT COUNT(*) AS Requests, COUNT(DISTINCT ip) AS UniqueIps, COUNT(DISTINCT user_id) AS Users, "
+        + "COALESCE(SUM(status BETWEEN 400 AND 499), 0) AS ClientErrors, COALESCE(SUM(status >= 500), 0) AS ServerErrors, "
+        + $"COALESCE(AVG(duration_ms), 0) AS AvgMs FROM request_log {where}";
+
+    private static string SeriesSql(string where, bool hourly)
+    {
+        var bucket = hourly ? "DATE_FORMAT(utc, '%Y-%m-%d %H:00:00')" : "DATE_FORMAT(utc, '%Y-%m-%d 00:00:00')";
+        return $"SELECT {bucket} AS Bucket, COUNT(*) AS Count FROM request_log {where} GROUP BY Bucket";
+    }
+
+    private static string TopExpr(TrafficTopKind kind) =>
+        kind switch
+        {
+            TrafficTopKind.Paths => "path",
+            TrafficTopKind.Countries => "COALESCE(country, '-')",
+            TrafficTopKind.Devices => "device",
+            TrafficTopKind.Browsers => "COALESCE(browser, '-')",
+            TrafficTopKind.Systems => "COALESCE(os, '-')",
+            TrafficTopKind.Statuses => "CONCAT(FLOOR(status / 100), 'xx')",
+            TrafficTopKind.Ips => "COALESCE(ip, '-')",
+            TrafficTopKind.Referers => "referer",
+            _ => throw new ArgumentOutOfRangeException(nameof(kind)),
+        };
+
+    private static string TopSql(TrafficTopKind kind, string where)
+    {
+        var expr = TopExpr(kind);
+        return $"SELECT {expr} AS Name, COUNT(*) AS Count FROM request_log {where} AND {expr} IS NOT NULL GROUP BY Name ORDER BY Count DESC, Name LIMIT {TopCount}";
+    }
+
+    private static string CountSql(string where) => $"SELECT COUNT(*) FROM request_log {where}";
+
+    private static string IdsSql(string where) =>
+        $"SELECT id AS Id FROM request_log {where} ORDER BY utc DESC, id DESC LIMIT @take OFFSET @skip";
+
+    private static string RowsSql(string where) =>
+        $"SELECT {RowColumns} FROM request_log {where} AND id IN @ids ORDER BY utc DESC, id DESC";
+
+    /// <summary>Every statement a summary with all kinds open plus a rows page runs, before any timeout hint.</summary>
+    internal static IReadOnlyList<string> BuildSql(TrafficQuery q)
+    {
+        var (where, _) = Filter(q);
         var hourly = q.ToUtc - q.FromUtc <= HourlyUpTo;
-        var bucketSql = hourly ? "DATE_FORMAT(utc, '%Y-%m-%d %H:00:00')" : "DATE_FORMAT(utc, '%Y-%m-%d 00:00:00')";
-        var counted = await db.QueryAsync<BucketRow>(
-            $"SELECT {bucketSql} AS Bucket, COUNT(*) AS Count FROM request_log {where} GROUP BY Bucket",
-            args,
-            readOnly: true,
-            ct: ct
+        var sql = new List<string> { TotalsSql(where), SeriesSql(where, hourly) };
+        sql.AddRange(Enum.GetValues<TrafficTopKind>().Select(kind => TopSql(kind, where)));
+        sql.Add(CountSql(where));
+        sql.Add(IdsSql(where));
+        sql.Add(RowsSql(where));
+        return sql;
+    }
+
+    /// <summary>Inserts <c>/*+ MAX_EXECUTION_TIME(ms) */</c> right after the first SELECT.</summary>
+    public static string WithTimeout(string selectSql, int seconds)
+    {
+        var at = selectSql.IndexOf("SELECT", StringComparison.Ordinal);
+        if (at < 0)
+            return selectSql;
+        var end = at + "SELECT".Length;
+        return selectSql[..end] + $" /*+ MAX_EXECUTION_TIME({seconds * 1000}) */" + selectSql[end..];
+    }
+
+    private string Hinted(string sql, int seconds) => WithTimeout(SqlTransform?.Invoke(sql) ?? sql, seconds);
+
+    /// <summary>
+    /// The per-query time limit: every <see cref="RunAsync{T}"/> gets its own <c>SummaryTimeoutSeconds</c>, measured
+    /// from when that query starts, on top of the caller's own cancellation (which is never remapped). The server hint
+    /// usually ends a slow SELECT with error 3024; the limit also catches a query that the server ends without an error.
+    /// </summary>
+    private sealed class QueryLimit(CancellationToken caller, int seconds)
+    {
+        public int Seconds { get; } = seconds;
+
+        public async Task<T> RunAsync<T>(Func<CancellationToken, Task<T>> query)
+        {
+            using var cts = CancellationTokenSource.CreateLinkedTokenSource(caller);
+            cts.CancelAfter(TimeSpan.FromSeconds(seconds));
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            try
+            {
+                var result = await query(cts.Token);
+                // The server hint can end a slow query quietly (no error, partial result). A query that ran to the
+                // full limit was cut short, so it is reported rather than returned as if complete.
+                if (watch.Elapsed >= TimeSpan.FromSeconds(seconds))
+                    throw new TrafficTooSlowException("The traffic query ran past its time limit.");
+                return result;
+            }
+            catch (MySqlException ex) when (ex.Number == 3024 || ex.ErrorCode == MySqlErrorCode.CommandTimeoutExpired)
+            {
+                throw new TrafficTooSlowException("The traffic query ran past its time limit.", ex);
+            }
+            catch (OperationCanceledException ex) when (cts.IsCancellationRequested && !caller.IsCancellationRequested)
+            {
+                throw new TrafficTooSlowException("The traffic query ran past its time limit.", ex);
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ summary
+
+    /// <summary>
+    /// Runs the totals, the series and one query per kind in <paramref name="open"/>, each cached for
+    /// <c>SummaryCacheSeconds</c> under a key that holds the part and every filter.
+    /// </summary>
+    public async Task<TrafficSummary> SummaryAsync(TrafficQuery q, IReadOnlySet<TrafficTopKind> open, CancellationToken ct = default)
+    {
+        var s = await settings.GetAsync(ct);
+        var ttl = TimeSpan.FromSeconds(s.SummaryCacheSeconds);
+        var (where, args) = Filter(q);
+        var hourly = q.ToUtc - q.FromUtc <= HourlyUpTo;
+        var deadline = new QueryLimit(ct, s.SummaryTimeoutSeconds);
+
+        var totals = await cache.GetOrAddAsync(CacheKey(q, "totals"), ttl, () => LoadTotals(deadline, where, args));
+        var series = await cache.GetOrAddAsync(CacheKey(q, "series"), ttl, () => LoadSeries(deadline, q, where, args, hourly));
+        var tops = new Dictionary<TrafficTopKind, IReadOnlyList<TrafficTop>>();
+        foreach (var kind in Enum.GetValues<TrafficTopKind>())
+            if (open.Contains(kind))
+                tops[kind] = await cache.GetOrAddAsync(CacheKey(q, kind.ToString()), ttl, () => LoadTop(deadline, kind, where, args));
+
+        return new TrafficSummary(totals, series, hourly, tops, time.GetUtcNow().UtcDateTime);
+    }
+
+    private static string CacheKey(TrafficQuery q, string part)
+    {
+        static string Field(string? v) => v is null ? "" : "=" + Uri.EscapeDataString(v);
+        return "traffic|"
+            + string.Join(
+                '|',
+                part,
+                q.FromUtc.ToString("o", CultureInfo.InvariantCulture),
+                q.ToUtc.ToString("o", CultureInfo.InvariantCulture),
+                Field(q.Ip?.Trim()),
+                Field(q.Path?.Trim()),
+                Field(q.Status),
+                Field(q.Country?.Trim().ToUpperInvariant()),
+                Field(q.UserId?.ToString(CultureInfo.InvariantCulture)),
+                Field(
+                    q.Bot is null ? null
+                    : q.Bot.Value ? "bot"
+                    : "human"
+                ),
+                Field(q.IncludeStatic ? "static" : null),
+                Field(q.Method?.Trim().ToUpperInvariant())
+            );
+    }
+
+    private async Task<TrafficTotals> LoadTotals(QueryLimit d, string where, object args)
+    {
+        var row =
+            await d.RunAsync(ct =>
+                db.QuerySingleOrDefaultAsync<TotalsRow>(Hinted(TotalsSql(where), d.Seconds), args, readOnly: true, ct: ct)
+            ) ?? new TotalsRow();
+        return new TrafficTotals(row.Requests, row.UniqueIps, row.Users, (long)row.ClientErrors, (long)row.ServerErrors, (double)row.AvgMs);
+    }
+
+    private async Task<IReadOnlyList<TrafficBucket>> LoadSeries(QueryLimit d, TrafficQuery q, string where, object args, bool hourly)
+    {
+        var counted = await d.RunAsync(ct =>
+            db.QueryAsync<BucketRow>(Hinted(SeriesSql(where, hourly), d.Seconds), args, readOnly: true, ct: ct)
         );
         var byBucket = counted.ToDictionary(b => b.Bucket, b => b.Count, StringComparer.Ordinal);
         var series = new List<TrafficBucket>();
@@ -168,38 +336,12 @@ public sealed class TrafficStats(IMySqlDb db)
             series.Add(new TrafficBucket(t, byBucket.TryGetValue(key, out var c) ? c : 0));
         }
 
-        Task<IReadOnlyList<TrafficTop>> Top(string expr) => TopAsync(expr, where, args, ct);
-
-        return new TrafficSummary(
-            new TrafficTotals(
-                totals.Requests,
-                totals.UniqueIps,
-                totals.Users,
-                (long)totals.ClientErrors,
-                (long)totals.ServerErrors,
-                (double)totals.AvgMs
-            ),
-            series,
-            hourly,
-            await Top("path"),
-            await Top("COALESCE(country, '-')"),
-            await Top("device"),
-            await Top("COALESCE(browser, '-')"),
-            await Top("COALESCE(os, '-')"),
-            await Top("CONCAT(FLOOR(status / 100), 'xx')"),
-            await Top("COALESCE(ip, '-')"),
-            await Top("referer")
-        );
+        return series;
     }
 
-    private async Task<IReadOnlyList<TrafficTop>> TopAsync(string expr, string where, object args, CancellationToken ct)
+    private async Task<IReadOnlyList<TrafficTop>> LoadTop(QueryLimit d, TrafficTopKind kind, string where, object args)
     {
-        var rows = await db.QueryAsync<TopRow>(
-            $"SELECT {expr} AS Name, COUNT(*) AS Count FROM request_log {where} AND {expr} IS NOT NULL GROUP BY Name ORDER BY Count DESC, Name LIMIT {TopCount}",
-            args,
-            readOnly: true,
-            ct: ct
-        );
+        var rows = await d.RunAsync(ct => db.QueryAsync<TopRow>(Hinted(TopSql(kind, where), d.Seconds), args, readOnly: true, ct: ct));
         return rows.Select(r => new TrafficTop(r.Name, r.Count)).ToList();
     }
 
@@ -207,10 +349,7 @@ public sealed class TrafficStats(IMySqlDb db)
     public async Task<IReadOnlyList<TrafficRow>> ForTraceAsync(string traceId, CancellationToken ct = default) =>
         (
             await db.QueryAsync<Row>(
-                "SELECT id AS Id, utc AS Utc, method AS Method, path AS Path, query AS Query, status AS Status, duration_ms AS DurationMs, ip AS Ip, "
-                    + "country AS Country, region AS Region, city AS City, user_agent AS UserAgent, device AS Device, os AS Os, browser AS Browser, "
-                    + "is_bot AS IsBot, is_static AS IsStatic, user_id AS UserId, is_owner AS IsOwner, referer AS Referer, trace_id AS TraceId "
-                    + "FROM request_log WHERE trace_id = @traceId ORDER BY id",
+                $"SELECT {RowColumns} FROM request_log WHERE trace_id = @traceId ORDER BY id",
                 new { traceId },
                 readOnly: true,
                 ct: ct
@@ -219,20 +358,33 @@ public sealed class TrafficStats(IMySqlDb db)
             .Select(r => r.ToRow())
             .ToList();
 
+    // ------------------------------------------------------------------ rows
+
+    /// <summary>
+    /// One page of the request log, newest first. Counts first and clamps a stale page, then selects only the ids of the
+    /// page and fetches those rows, so the wide columns are never sorted.
+    /// </summary>
     public async Task<TrafficRows> RowsAsync(TrafficQuery q, CancellationToken ct = default)
     {
         var (where, args) = Filter(q);
-        var total = await db.ExecuteScalarAsync<long>($"SELECT COUNT(*) FROM request_log {where}", args, ct);
-        var rows = await db.QueryAsync<Row>(
-            "SELECT id AS Id, utc AS Utc, method AS Method, path AS Path, query AS Query, status AS Status, duration_ms AS DurationMs, ip AS Ip, "
-                + "country AS Country, region AS Region, city AS City, user_agent AS UserAgent, device AS Device, os AS Os, browser AS Browser, "
-                + $"is_bot AS IsBot, is_static AS IsStatic, user_id AS UserId, is_owner AS IsOwner, referer AS Referer, trace_id AS TraceId FROM request_log {where} "
-                + "ORDER BY id DESC LIMIT @skip, @take",
-            args,
-            readOnly: true,
-            ct: ct
-        );
-        return new TrafficRows(rows.Select(r => r.ToRow()).ToList(), total, Math.Max(1, q.Page));
+        var d = new QueryLimit(ct, (await settings.GetAsync(ct)).SummaryTimeoutSeconds);
+
+        var total = await d.RunAsync(t => db.ExecuteScalarAsync<long>(Hinted(CountSql(where), d.Seconds), args, t));
+        var request = PageRequest.From(q.Page, q.Size).ClampTo(total);
+        if (total == 0)
+            return new TrafficRows([], 0, request.Page, request.Size);
+
+        var pageArgs = new DynamicParameters(args);
+        pageArgs.Add("skip", request.Offset);
+        pageArgs.Add("take", request.Size);
+        var ids = await d.RunAsync(t => db.QueryAsync<IdRow>(Hinted(IdsSql(where), d.Seconds), pageArgs, readOnly: true, ct: t));
+        if (ids.Count == 0)
+            return new TrafficRows([], total, request.Page, request.Size);
+
+        var rowArgs = new DynamicParameters(args);
+        rowArgs.Add("ids", ids.Select(i => i.Id).ToList());
+        var rows = await d.RunAsync(t => db.QueryAsync<Row>(Hinted(RowsSql(where), d.Seconds), rowArgs, readOnly: true, ct: t));
+        return new TrafficRows(rows.Select(r => r.ToRow()).ToList(), total, request.Page, request.Size);
     }
 
     private sealed class TotalsRow
@@ -255,6 +407,11 @@ public sealed class TrafficStats(IMySqlDb db)
     {
         public string Name { get; set; } = "";
         public long Count { get; set; }
+    }
+
+    private sealed class IdRow
+    {
+        public long Id { get; set; }
     }
 
     private sealed class Row

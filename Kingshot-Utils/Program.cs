@@ -173,6 +173,7 @@ builder.Services.AddSingleton<Kingshot_Utils.Diagnostics.AppLogStore>();
 builder.Services.AddSiteTelemetry(builder.Configuration);
 builder.Services.AddSingleton<Kingshot_Utils.Traffic.RequestLogWriter>();
 builder.Services.AddSingleton<Kingshot_Utils.Traffic.TrafficStats>();
+builder.Services.AddSingleton<Kingshot_Utils.Data.SummaryCache>();
 builder.Services.AddSingleton<Kingshot_Utils.Access.IpBlockList>();
 builder.Services.AddSingleton<Kingshot_Utils.Search.SearchIndex>();
 builder.Services.AddSingleton<Kingshot_Utils.Privacy.PlayerRemovals>();

@@ -34,6 +34,7 @@ public sealed class CrawlerJob(
     ISiteSettingsService settings,
     IMySqlDb db,
     TimeProvider time,
+    SummaryCache cache,
     ILogger<CrawlerJob>? logger = null,
     Jobs.IJobLeadership? leadership = null,
     Kingshot_Utils.MightPulse.Keys.ApiKeyPool? pool = null
@@ -809,10 +810,17 @@ public sealed class CrawlerJob(
     public async Task<CrawlerStats> StatsAsync(CancellationToken ct = default)
     {
         var now = time.GetUtcNow();
-        var kinds = await db.QueryAsync<KindRow>(
-            "SELECT kind AS Kind, COUNT(*) AS Total, COALESCE(SUM(due_utc <= @now), 0) AS Due FROM crawl_queue GROUP BY kind ORDER BY COUNT(*) DESC",
-            new { now = now.UtcDateTime },
-            ct: ct
+        // Only the GROUP BY over the whole queue is cached; the state reads below stay live.
+        var ttl = TimeSpan.FromSeconds((await settings.GetAsync(ct)).SummaryCacheSeconds);
+        var kinds = await cache.GetOrAddAsync(
+            "crawler|kinds",
+            ttl,
+            async () =>
+                await db.QueryAsync<KindRow>(
+                    "SELECT kind AS Kind, COUNT(*) AS Total, COALESCE(SUM(due_utc <= @now), 0) AS Due FROM crawl_queue GROUP BY kind ORDER BY COUNT(*) DESC",
+                    new { now = now.UtcDateTime },
+                    ct: ct
+                )
         );
         var page = int.TryParse(await StateAsync(StateAllPage, ct), NumberStyles.None, CultureInfo.InvariantCulture, out var p)
             ? p

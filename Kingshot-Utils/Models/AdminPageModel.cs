@@ -22,6 +22,11 @@ public sealed class SettingsForm
     public int? HomeScoresRefreshMinutes { get; set; }
     public int? HomeDataRefreshMinutes { get; set; }
     public int? RefreshLogRetentionDays { get; set; }
+    public int? ListPageSize { get; set; }
+    public int? AdminListPageSize { get; set; }
+    public int? SummaryCacheSeconds { get; set; }
+    public int? SummaryTimeoutSeconds { get; set; }
+    public int? TrafficMaxWindowDays { get; set; }
 
     public static SettingsForm From(SiteSettings s) =>
         new()
@@ -39,6 +44,11 @@ public sealed class SettingsForm
             HomeScoresRefreshMinutes = s.HomeScoresRefreshMinutes,
             HomeDataRefreshMinutes = s.HomeDataRefreshMinutes,
             RefreshLogRetentionDays = s.RefreshLogRetentionDays,
+            ListPageSize = s.ListPageSize,
+            AdminListPageSize = s.AdminListPageSize,
+            SummaryCacheSeconds = s.SummaryCacheSeconds,
+            SummaryTimeoutSeconds = s.SummaryTimeoutSeconds,
+            TrafficMaxWindowDays = s.TrafficMaxWindowDays,
         };
 }
 

@@ -22,6 +22,9 @@ public sealed class TrafficFilterForm
     public bool Static { get; set; }
     public string? Method { get; set; }
     public int Page { get; set; }
+
+    /// <summary>Comma list of the ranked lists that are open (kind names, case-insensitive). Unknown names are ignored.</summary>
+    public string? Open { get; set; }
 }
 
 public sealed record AdminTrafficPageModel(
@@ -31,7 +34,9 @@ public sealed record AdminTrafficPageModel(
     TrafficRows Rows,
     SiteSettings Settings,
     string? Done,
-    string? Error
+    string? Error,
+    bool Clamped,
+    bool TooSlow
 );
 
 /// <summary>Owner-only traffic: totals, charts and the request log table, plus the request-log settings.</summary>
@@ -43,22 +48,50 @@ public sealed class AdminTrafficController(TrafficStats stats, RequestLogWriter 
     public const int MaxRetentionDays = 3650;
     public static readonly string[] Ranges = ["24h", "7d", "30d", "90d", "custom"];
 
+    /// <summary>At most this many list names are read from <c>open</c>.</summary>
+    private const int MaxOpen = 8;
+
     [HttpGet("")]
     public async Task<IActionResult> Index([FromQuery] TrafficFilterForm form, string? done, string? error, CancellationToken ct)
     {
         await writer.FlushAsync(ct); // include the requests of the last couple of seconds
-        var query = ToQuery(form, time.GetUtcNow().UtcDateTime);
-        var summary = await stats.SummaryAsync(query, ct);
-        var rows = await stats.RowsAsync(query, ct);
+        var s = await settings.GetAsync(ct);
+        var now = time.GetUtcNow().UtcDateTime;
+        var query = ToQuery(form, now, s.TrafficMaxWindowDays, s.AdminListPageSize, out var clamped);
+        var open = OpenKinds(form.Open);
+
+        TrafficSummary summary;
+        TrafficRows rows;
+        var tooSlow = false;
+        try
+        {
+            summary = await stats.SummaryAsync(query, open, ct);
+            rows = await stats.RowsAsync(query, ct);
+        }
+        catch (TrafficTooSlowException)
+        {
+            tooSlow = true;
+            summary = new TrafficSummary(
+                new TrafficTotals(0, 0, 0, 0, 0, 0),
+                [],
+                query.ToUtc - query.FromUtc <= TrafficStats.HourlyUpTo,
+                new Dictionary<TrafficTopKind, IReadOnlyList<TrafficTop>>(),
+                now
+            );
+            rows = new TrafficRows([], 0, query.Page, query.Size);
+        }
+
         return View(
             new AdminTrafficPageModel(
                 form,
                 query,
                 summary,
                 rows,
-                await settings.GetAsync(ct),
+                s,
                 done == "saved" ? done : null,
-                error == "range" ? error : null
+                error == "range" ? error : null,
+                clamped,
+                tooSlow
             )
         );
     }
@@ -93,12 +126,20 @@ public sealed class AdminTrafficController(TrafficStats stats, RequestLogWriter 
         return Redirect("/admin/traffic?done=saved");
     }
 
-    internal static TrafficQuery ToQuery(TrafficFilterForm f, DateTime nowUtc)
+    /// <summary>
+    /// The query for the filters. A range wider than <paramref name="maxWindowDays"/> is cut to that many days ending at
+    /// the range's end; <paramref name="clamped"/> says so, and the form then shows the custom range that was actually run.
+    /// </summary>
+    internal static TrafficQuery ToQuery(TrafficFilterForm f, DateTime nowUtc, int maxWindowDays, int pageSize, out bool clamped)
     {
         var range = Ranges.Contains(f.Range) ? f.Range! : "24h";
         f.Range = range;
+        // Presets start from the beginning of the current minute, so every view in that minute asks for the same window
+        // and shares its summary cache entries. The window ends one minute after that start, so rows logged during the
+        // current minute stay inside it.
+        var minute = nowUtc.AddTicks(-(nowUtc.Ticks % TimeSpan.TicksPerMinute));
         DateTime from,
-            to = nowUtc.AddSeconds(1);
+            to = minute.AddMinutes(1);
         if (range == "custom" && AdminAuditController.Date(f.From) is { } d1)
         {
             from = d1;
@@ -111,7 +152,7 @@ public sealed class AdminTrafficController(TrafficStats stats, RequestLogWriter 
             if (range == "custom")
                 f.Range = range = "24h";
             from =
-                nowUtc
+                minute
                 - range switch
                 {
                     "7d" => TimeSpan.FromDays(7),
@@ -119,6 +160,20 @@ public sealed class AdminTrafficController(TrafficStats stats, RequestLogWriter 
                     "90d" => TimeSpan.FromDays(90),
                     _ => TimeSpan.FromHours(24),
                 };
+        }
+
+        // A preset is measured to the start of this minute (the one-minute pad is not part of the range); a custom range
+        // to its end date.
+        var span = range == "custom" ? to - from : minute - from;
+        var max = TimeSpan.FromDays(maxWindowDays);
+        clamped = span > max;
+        if (clamped)
+        {
+            from = to - max;
+            f.Range = "custom";
+            f.From = from.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+            if (range != "custom")
+                f.To = minute.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         }
 
         bool? bot = f.Bot switch
@@ -139,8 +194,29 @@ public sealed class AdminTrafficController(TrafficStats stats, RequestLogWriter 
             f.Static,
             Clean(f.Method, 10),
             Math.Max(1, f.Page)
-        );
+        )
+        {
+            Size = pageSize,
+        };
     }
+
+    /// <summary>The ranked lists named in <paramref name="open"/> (comma list, case-insensitive; unknown names ignored; at most eight names read).</summary>
+    public static IReadOnlySet<TrafficTopKind> OpenKinds(string? open)
+    {
+        var set = new HashSet<TrafficTopKind>();
+        if (string.IsNullOrWhiteSpace(open))
+            return set;
+        var kinds = Enum.GetValues<TrafficTopKind>();
+        foreach (var part in open.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).Take(MaxOpen))
+        foreach (var kind in kinds)
+            if (kind.ToString().Equals(part, StringComparison.OrdinalIgnoreCase))
+                set.Add(kind);
+        return set;
+    }
+
+    /// <summary>The <c>open</c> value for a set of lists: lower-case names in enum order (<c>paths,countries</c>).</summary>
+    public static string OpenParam(IReadOnlySet<TrafficTopKind> kinds) =>
+        string.Join(',', Enum.GetValues<TrafficTopKind>().Where(kinds.Contains).Select(k => k.ToString().ToLowerInvariant()));
 
     private static string? Clean(string? s, int max)
     {
@@ -166,6 +242,7 @@ public sealed class AdminTrafficController(TrafficStats stats, RequestLogWriter 
             ["bot"] = f.Bot,
             ["static"] = f.Static ? "true" : null,
             ["method"] = f.Method,
+            ["open"] = f.Open,
         };
         foreach (var (k, v) in overrides)
             map[k] = v;

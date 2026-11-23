@@ -58,6 +58,8 @@ public sealed class AdminController(
     private static MightPulseStatus? ParseConnection(string? conn) =>
         Enum.TryParse<MightPulseStatus>(conn, out var s) && Enum.IsDefined(s) ? s : null;
 
+    private static bool InRange(int value, int min, int max) => value >= min && value <= max;
+
     private async Task<AdminPageModel> PageAsync(
         AdminTab tab,
         SiteSettings settings,
@@ -112,6 +114,30 @@ public sealed class AdminController(
             errors.Add("DataRefreshRange");
         if (form.RefreshLogRetentionDays is not (>= 0 and <= 3650))
             errors.Add("RetentionRange");
+
+        // A field that was not posted keeps its stored value; a posted value must be inside its range.
+        if (form.ListPageSize is { } listPageSize && !InRange(listPageSize, SiteSettings.MinListPageSize, SiteSettings.MaxListPageSize))
+            errors.Add("ListPageSizeRange");
+        if (
+            form.AdminListPageSize is { } adminListPageSize
+            && !InRange(adminListPageSize, SiteSettings.MinListPageSize, SiteSettings.MaxListPageSize)
+        )
+            errors.Add("AdminListPageSizeRange");
+        if (
+            form.SummaryCacheSeconds is { } cacheSeconds
+            && !InRange(cacheSeconds, SiteSettings.MinSummaryCacheSeconds, SiteSettings.MaxSummaryCacheSeconds)
+        )
+            errors.Add("SummaryCacheRange");
+        if (
+            form.SummaryTimeoutSeconds is { } timeoutSeconds
+            && !InRange(timeoutSeconds, SiteSettings.MinSummaryTimeoutSeconds, SiteSettings.MaxSummaryTimeoutSeconds)
+        )
+            errors.Add("SummaryTimeoutRange");
+        if (
+            form.TrafficMaxWindowDays is { } windowDays
+            && !InRange(windowDays, SiteSettings.MinTrafficMaxWindowDays, SiteSettings.MaxTrafficMaxWindowDays)
+        )
+            errors.Add("TrafficWindowRange");
 
         var cultures = (form.EnabledCultures ?? "")
             .Split(CultureSeparators, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
@@ -192,6 +218,11 @@ public sealed class AdminController(
                 HomeScoresRefreshMinutes = form.HomeScoresRefreshMinutes!.Value,
                 HomeDataRefreshMinutes = form.HomeDataRefreshMinutes!.Value,
                 RefreshLogRetentionDays = form.RefreshLogRetentionDays!.Value,
+                ListPageSize = form.ListPageSize ?? current.ListPageSize,
+                AdminListPageSize = form.AdminListPageSize ?? current.AdminListPageSize,
+                SummaryCacheSeconds = form.SummaryCacheSeconds ?? current.SummaryCacheSeconds,
+                SummaryTimeoutSeconds = form.SummaryTimeoutSeconds ?? current.SummaryTimeoutSeconds,
+                TrafficMaxWindowDays = form.TrafficMaxWindowDays ?? current.TrafficMaxWindowDays,
             },
             ct
         );

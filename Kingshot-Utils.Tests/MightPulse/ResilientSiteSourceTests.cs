@@ -45,7 +45,7 @@ public class ResilientSiteSourceTests : IClassFixture<SiteFactory>
         _db.ExecuteAsync("DELETE FROM stored_resources").GetAwaiter().GetResult();
         _db.ExecuteAsync("DELETE FROM api_calls").GetAwaiter().GetResult();
         _stored = new StoredResourceStore(_db);
-        _log = new ApiCallLog(_db, _settings, _time);
+        _log = new ApiCallLog(_db, _settings, _time, new SummaryCache(_time));
         var pool = new ApiKeyPool(new FakeApiKeyStore().Add(1), _time);
         pool.ReloadAsync().GetAwaiter().GetResult();
         _client = new ResilientMightPulseClient(

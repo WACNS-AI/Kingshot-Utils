@@ -2319,4 +2319,36 @@
   <data name="Admin.GiftRedeem.Filter.Proxy.working" xml:space="preserve"><value>Working</value></data>
   <data name="Admin.GiftRedeem.Filter.Proxy.failed" xml:space="preserve"><value>Not working</value></data>
   <data name="Admin.GiftRedeem.Filter.Proxy.unchecked" xml:space="preserve"><value>Not checked yet</value></data>
+<!-- kc batch 1b -->
+  <data name="Admin.Settings.PagesTitle" xml:space="preserve"><value>Lists and page weight</value></data>
+  <data name="Admin.Settings.PagesHint" xml:space="preserve"><value>{0} rows per page, {1} in admin</value></data>
+  <data name="Admin.Settings.ListPageSize" xml:space="preserve"><value>Rows per page (public lists)</value></data>
+  <data name="Admin.Settings.ListPageSizeHelp" xml:space="preserve"><value>How many rows a public list shows before it splits into pages. 5 to 100.</value></data>
+  <data name="Admin.Settings.AdminListPageSize" xml:space="preserve"><value>Rows per page (admin lists)</value></data>
+  <data name="Admin.Settings.AdminListPageSizeHelp" xml:space="preserve"><value>The same for the admin pages. 5 to 100.</value></data>
+  <data name="Admin.Settings.SummaryCacheSeconds" xml:space="preserve"><value>Keep big summaries for (seconds)</value></data>
+  <data name="Admin.Settings.SummaryCacheSecondsHelp" xml:space="preserve"><value>Traffic, usage and crawler totals are reused for this long instead of being recounted on every view. 0 turns it off. Up to 3600.</value></data>
+  <data name="Admin.Settings.SummaryTimeoutSeconds" xml:space="preserve"><value>Stop a summary that runs longer than (seconds)</value></data>
+  <data name="Admin.Settings.SummaryTimeoutSecondsHelp" xml:space="preserve"><value>Protects the server: a slow traffic summary is cancelled and the page says so. 1 to 120.</value></data>
+  <data name="Admin.Settings.TrafficMaxWindowDays" xml:space="preserve"><value>Widest traffic range (days)</value></data>
+  <data name="Admin.Settings.TrafficMaxWindowDaysHelp" xml:space="preserve"><value>Admin → Traffic never summarises more than this many days at once. 1 to 3650.</value></data>
+  <data name="Admin.Error.ListPageSizeRange" xml:space="preserve"><value>Rows per page (public) must be a whole number from 5 to 100.</value></data>
+  <data name="Admin.Error.AdminListPageSizeRange" xml:space="preserve"><value>Rows per page (admin) must be a whole number from 5 to 100.</value></data>
+  <data name="Admin.Error.SummaryCacheRange" xml:space="preserve"><value>Keep-for seconds must be a whole number from 0 to 3600.</value></data>
+  <data name="Admin.Error.SummaryTimeoutRange" xml:space="preserve"><value>The summary time limit must be a whole number from 1 to 120 seconds.</value></data>
+  <data name="Admin.Error.TrafficWindowRange" xml:space="preserve"><value>The widest traffic range must be a whole number of days from 1 to 3650.</value></data>
+  <data name="Pager.Label" xml:space="preserve"><value>Pages</value></data>
+  <data name="Pager.Rows" xml:space="preserve"><value>Rows {0}–{1} of {2}</value></data>
+  <data name="Pager.PageOf" xml:space="preserve"><value>Page {0} of {1}</value></data>
+  <data name="Pager.Prev" xml:space="preserve"><value>Previous page</value></data>
+  <data name="Pager.Next" xml:space="preserve"><value>Next page</value></data>
+  <data name="Pager.First" xml:space="preserve"><value>First page</value></data>
+  <data name="Pager.Last" xml:space="preserve"><value>Last page</value></data>
+  <data name="Pager.GoTo" xml:space="preserve"><value>Page {0}</value></data>
+  <data name="Admin.Traffic.Clamped" xml:space="preserve"><value>The range was cut to the last {0} days. Change the limit in Admin → Settings → Lists and page weight.</value></data>
+  <data name="Admin.Traffic.TooSlow" xml:space="preserve"><value>That summary took too long and was stopped to protect the server. Pick a shorter range or add a filter.</value></data>
+  <data name="Admin.Traffic.AsOf" xml:space="preserve"><value>Summary as of {0} UTC</value></data>
+  <data name="Admin.Traffic.LoadList" xml:space="preserve"><value>Show this list</value></data>
+  <data name="Admin.Traffic.LoadListHint" xml:space="preserve"><value>Closed lists are not counted until you open them.</value></data>
+<!-- end kc batch 1b -->
 </root>

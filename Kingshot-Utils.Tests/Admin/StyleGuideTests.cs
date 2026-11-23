@@ -55,6 +55,9 @@ public class StyleGuideTests
         "kc-bob",
         "kc-glint",
         "kc-ember",
+        "kc-pager",
+        "kc-pager-link",
+        "kc-fold",
     ];
 
     [Fact]
@@ -73,6 +76,55 @@ public class StyleGuideTests
         Assert.True(missing.Count == 0, "missing: " + string.Join(", ", missing));
         Assert.Contains("lang=\"ar\"", html);
         Assert.Contains("--kc-delay:", html);
+    }
+
+    [Fact]
+    public async Task Pager_sample_keeps_other_parameters_and_works_twice()
+    {
+        using var factory = new SiteFactory();
+        var owner = await AdminSession.SignedInAsync(factory);
+
+        var html = await (await owner.GetAsync("/admin/style?sgpage=3&keep=1")).Content.ReadAsStringAsync();
+        Assert.Contains("Rows 51–75 of 312", html);
+        var prev = Regex.Match(html, "<a [^>]*rel=\"prev\"[^>]*>").Value;
+        Assert.Contains("href=\"/admin/style?keep=1&amp;sgpage=2\"", prev);
+        Assert.Matches("aria-current=\"page\"[^>]*>3<", html);
+        Assert.Contains("/admin/style?keep=1&amp;sgpage=4", html);
+        Assert.Contains("/admin/style?sgpage=3&amp;keep=1&amp;sgother=2", html);
+
+        var first = await (await owner.GetAsync("/admin/style")).Content.ReadAsStringAsync();
+        Assert.DoesNotContain("rel=\"prev\"", first);
+        Assert.Matches("kc-pager-link kc-pager-edge kc-pager-flip is-disabled\" aria-disabled=\"true\"", first);
+
+        owner.SetCookie(".AspNetCore.Culture", "c=ar|uic=ar");
+        var arabic = await (await owner.GetAsync("/admin/style?sgpage=3&keep=1")).Content.ReadAsStringAsync();
+        Assert.Contains("الصفوف 51–75 من 312", arabic);
+        Assert.Contains("class=\"kc-pager-link kc-pager-edge kc-pager-flip\"", arabic);
+
+        // The arrows are glyphs that the browser would mirror in RTL text; dir="ltr" keeps the CSS flip the only mirroring.
+        AssertEdgesAreLtr(arabic, 8); // two pagers on this page
+        AssertEdgesAreLtr(first, 8);
+    }
+
+    private static void AssertEdgesAreLtr(string html, int expected)
+    {
+        var tags = Regex.Matches(html, "<(?:a|span) class=\"kc-pager-link kc-pager-edge[^>]*>").Select(m => m.Value).ToList();
+        Assert.Equal(expected, tags.Count);
+        Assert.All(tags, t => Assert.Contains("dir=\"ltr\"", t));
+    }
+
+    [Fact]
+    public async Task Fold_sample_shows_open_closed_and_lazy_folds()
+    {
+        using var factory = new SiteFactory();
+        var owner = await AdminSession.SignedInAsync(factory);
+
+        var html = await (await owner.GetAsync("/admin/style")).Content.ReadAsStringAsync();
+        Assert.Contains("<details class=\"kc-panel kc-fold\"", html);
+        Assert.Contains("class=\"kc-fold-head\"", html);
+        Assert.Contains("class=\"kc-fold-body\"", html);
+        Assert.Matches("<details class=\"kc-panel kc-fold\" open", html);
+        Assert.Contains("href=\"?open=", html);
     }
 
     [Fact]

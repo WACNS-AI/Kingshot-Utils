@@ -237,7 +237,7 @@ public class HomeRefreshJobTests : IClassFixture<SiteFactory>
             _db,
             _time,
             null,
-            new ApiCallLog(_db, _settings, TimeProvider.System)
+            new ApiCallLog(_db, _settings, TimeProvider.System, new SummaryCache(TimeProvider.System))
         );
         await job.RunOnceAsync(T0, default);
         Assert.Empty(_refresher.Keys);

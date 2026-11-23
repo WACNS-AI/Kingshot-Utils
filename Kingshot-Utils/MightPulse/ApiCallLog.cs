@@ -77,7 +77,13 @@ public sealed record ApiUsageSummary(
 /// API usage page and by the background budget. "Charged" is estimated per key from the drop in the remaining daily
 /// quota between consecutive calls (MightPulse does not charge /usage or the follow-up call after an update).
 /// </summary>
-public sealed class ApiCallLog(IMySqlDb db, ISiteSettingsService settings, TimeProvider time, ILogger<ApiCallLog>? logger = null)
+public sealed class ApiCallLog(
+    IMySqlDb db,
+    ISiteSettingsService settings,
+    TimeProvider time,
+    SummaryCache cache,
+    ILogger<ApiCallLog>? logger = null
+)
     : BackgroundService
 {
     private static readonly TimeSpan FlushEvery = TimeSpan.FromSeconds(2);
@@ -233,7 +239,24 @@ public sealed class ApiCallLog(IMySqlDb db, ISiteSettingsService settings, TimeP
         )
         """;
 
+    /// <summary>
+    /// The usage summary for a window, cached for <c>SummaryCacheSeconds</c>. The bounds are rounded down to the minute
+    /// for the key, so repeat views (each asking for "now + 1 s") share one cached result.
+    /// </summary>
     public async Task<ApiUsageSummary> SummaryAsync(DateTime fromUtc, DateTime toUtc, CancellationToken ct = default)
+    {
+        var ttl = TimeSpan.FromSeconds((await settings.GetAsync(ct).ConfigureAwait(false)).SummaryCacheSeconds);
+        var key =
+            "usage|"
+            + RoundToMinute(fromUtc).ToString("o", System.Globalization.CultureInfo.InvariantCulture)
+            + "|"
+            + RoundToMinute(toUtc).ToString("o", System.Globalization.CultureInfo.InvariantCulture);
+        return await cache.GetOrAddAsync(key, ttl, () => LoadSummaryAsync(fromUtc, toUtc, ct)).ConfigureAwait(false);
+    }
+
+    private static DateTime RoundToMinute(DateTime t) => new(t.Ticks - t.Ticks % TimeSpan.TicksPerMinute, t.Kind);
+
+    private async Task<ApiUsageSummary> LoadSummaryAsync(DateTime fromUtc, DateTime toUtc, CancellationToken ct)
     {
         await FlushAsync(ct).ConfigureAwait(false);
         // The previous call of the day sits before the window; widen the scan by a day so LAG sees it, then filter.

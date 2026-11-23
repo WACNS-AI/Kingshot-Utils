@@ -117,10 +117,17 @@ public class MigrationRunnerTests
                 "0036_api_key_accounts",
                 "0037_gift_source_kingshot_optimizer",
                 "0038_gift_code_expiry_check",
+                "0039_request_log_static_utc_index",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );
         Assert.Empty(await runner.ApplyPendingAsync(CancellationToken.None));
+
+        var requestLogIndexes = await db.QueryAsync<string>(
+            "SELECT index_name FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = 'request_log'"
+        );
+        Assert.Contains("ix_request_log_static_utc", requestLogIndexes, StringComparer.OrdinalIgnoreCase);
+        Assert.Contains("ix_request_log_utc", requestLogIndexes, StringComparer.OrdinalIgnoreCase);
 
         var tables = await db.QueryAsync<string>("SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE()");
         Assert.Contains("site_settings", tables, StringComparer.OrdinalIgnoreCase);
