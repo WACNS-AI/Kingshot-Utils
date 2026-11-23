@@ -60,6 +60,7 @@ public sealed partial class GiftCodeStore(IMySqlDb db, TimeProvider time, IDomai
 {
     public const int MaxCodeLength = 40;
     private const int MaxFoundBy = 400;
+    private const int MaxBoundedLimit = 100;
 
     [GeneratedRegex("^[A-Za-z0-9_-]{4,40}$")]
     private static partial Regex CodePattern();
@@ -118,6 +119,47 @@ public sealed partial class GiftCodeStore(IMySqlDb db, TimeProvider time, IDomai
         )
             .Select(r => r.ToCode())
             .ToList();
+
+    /// <summary>
+    /// The size of the public list and its newest codes (Home). <paramref name="limit"/> is clamped to 0..100; the count is
+    /// not limited.
+    /// </summary>
+    public async Task<(long Total, IReadOnlyList<GiftCode> Newest)> ActiveHeadAsync(int limit, CancellationToken ct = default)
+    {
+        var now = Now;
+        var total = await db.QuerySingleOrDefaultAsync<long>(
+            "SELECT COUNT(*) FROM gift_codes WHERE status = 'active' AND (expires_utc IS NULL OR expires_utc > @now)",
+            new { now },
+            ct: ct
+        );
+        var rows = await db.QueryAsync<Row>(
+            $"SELECT {Columns} FROM gift_codes WHERE status = 'active' AND (expires_utc IS NULL OR expires_utc > @now) "
+                + "ORDER BY first_seen_utc DESC, id DESC LIMIT @limit",
+            new { now, limit = Math.Clamp(limit, 0, MaxBoundedLimit) },
+            ct: ct
+        );
+        return (total, rows.Select(r => r.ToCode()).ToList());
+    }
+
+    /// <summary>
+    /// Listed codes that <paramref name="governorId"/> has not redeemed (no success or already result yet), oldest first.
+    /// <paramref name="limit"/> is clamped to 1..100.
+    /// </summary>
+    public async Task<IReadOnlyList<GiftCode>> ActiveUnredeemedAsync(string governorId, int limit, CancellationToken ct = default) => (
+            await db.QueryAsync<Row>(
+                $"SELECT {Columns} FROM gift_codes WHERE status = 'active' AND (expires_utc IS NULL OR expires_utc > @now) "
+                    + "AND NOT EXISTS (SELECT 1 FROM gift_code_redemptions r WHERE r.code_id = gift_codes.id "
+                    + "AND r.governor_id = @governorId AND r.status IN ('success','already')) "
+                    + "ORDER BY first_seen_utc, id LIMIT @limit",
+                new
+                {
+                    now = Now,
+                    governorId,
+                    limit = Math.Clamp(limit, 1, MaxBoundedLimit),
+                },
+                ct: ct
+            )
+        ).Select(r => r.ToCode()).ToList();
 
     /// <summary>The review queue, oldest first.</summary>
     public async Task<IReadOnlyList<GiftCode>> PendingAsync(CancellationToken ct = default) =>

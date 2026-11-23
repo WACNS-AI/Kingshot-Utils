@@ -49,4 +49,11 @@ public sealed record QuietMembersVm(
     IReadOnlyList<QuietMemberVm> Members,
     int Days,
     bool HasRoster
-);
+)
+{
+    /// <summary>The newest roster day the list is built from; null without rosters.</summary>
+    public DateOnly? LatestDay { get; init; }
+}
+
+/// <summary>A watched player or alliance: latest name and power, 7-day change and the day of its latest snapshot.</summary>
+public sealed record WatchedChange(string? Name, long? Power, long? Change7d, DateOnly? LatestDay);

@@ -50,6 +50,28 @@ public sealed class WatchlistStore(IMySqlDb db, TimeProvider time, Privacy.Playe
             .ToList();
     }
 
+    /// <summary>The most recently added entries first, up to <paramref name="limit"/> (clamped to 1..100).</summary>
+    public async Task<IReadOnlyList<WatchEntry>> RecentAsync(int limit, CancellationToken ct = default)
+    {
+        var rows = await db.QueryAsync<Row>(
+            "SELECT id AS Id, kind AS Kind, kid AS Kid, governor_id AS GovernorId, tag AS Tag, uid AS Uid, aid AS Aid, added_utc AS AddedUtc "
+                + "FROM watchlist ORDER BY added_utc DESC, id DESC LIMIT @limit",
+            new { limit = Math.Clamp(limit, 1, 100) },
+            ct: ct
+        );
+        return rows.Select(r => new WatchEntry(
+                r.Id,
+                r.Kind,
+                r.Kid,
+                r.GovernorId,
+                r.Tag,
+                r.Uid,
+                r.Aid,
+                DateTime.SpecifyKind(r.AddedUtc, DateTimeKind.Utc)
+            ))
+            .ToList();
+    }
+
     /// <returns>False when the player is on the removal list (nothing is added).</returns>
     public async Task<bool> AddPlayerAsync(long governorId, long? uid, long? userId, CancellationToken ct = default)
     {

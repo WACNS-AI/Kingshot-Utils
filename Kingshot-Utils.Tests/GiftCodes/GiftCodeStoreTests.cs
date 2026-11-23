@@ -140,4 +140,68 @@ public class GiftCodeStoreTests
         Assert.Single(await env.Codes.ActiveAsync());
         Assert.Equal(2, env.Published.Count);
     }
+
+    [Fact]
+    public async Task ActiveHead_counts_all_but_returns_only_limit()
+    {
+        using var env = new GiftCodeEnv();
+        for (var i = 1; i <= 12; i++)
+        {
+            await env.Codes.AddByOwnerAsync($"ACT{i:D2}", null);
+            env.Clock.Advance(TimeSpan.FromMinutes(1));
+        }
+        await env.Codes.AddByOwnerAsync("SOONGO", GiftCodeEnv.T0.UtcDateTime.AddHours(1));
+        env.Clock.Advance(TimeSpan.FromHours(2)); // SOONGO is now past its expiry
+        await env.Codes.RecordFoundAsync("PENDING1", null, "Beebom", null, publish: false);
+
+        var (total, newest) = await env.Codes.ActiveHeadAsync(3);
+
+        Assert.Equal(12, total);
+        Assert.Equal(["ACT12", "ACT11", "ACT10"], newest.Select(c => c.Code));
+    }
+
+    [Fact]
+    public async Task ActiveHead_limit_zero_returns_no_rows_but_the_count()
+    {
+        using var env = new GiftCodeEnv();
+        await env.Codes.AddByOwnerAsync("ZERO01", null);
+        await env.Codes.AddByOwnerAsync("ZERO02", null);
+
+        var (total, newest) = await env.Codes.ActiveHeadAsync(0);
+
+        Assert.Equal(2, total);
+        Assert.Empty(newest);
+    }
+
+    [Fact]
+    public async Task ActiveUnredeemed_skips_success_and_already_and_respects_limit()
+    {
+        using var env = new GiftCodeEnv();
+        for (var i = 1; i <= 5; i++)
+        {
+            await env.Codes.AddByOwnerAsync($"UNR0{i}", null);
+            env.Clock.Advance(TimeSpan.FromMinutes(1));
+        }
+        var idOf = async (string code) => (await env.Codes.FindAsync(code))!.Id;
+        const string gid = "555001";
+        await RedemptionAsync(env, await idOf("UNR01"), gid, "success");
+        await RedemptionAsync(env, await idOf("UNR02"), gid, "already");
+        await RedemptionAsync(env, await idOf("UNR03"), gid, "queued");
+        await RedemptionAsync(env, await idOf("UNR04"), "555002", "success"); // another player's result does not count
+
+        Assert.Equal(["UNR03", "UNR04", "UNR05"], (await env.Codes.ActiveUnredeemedAsync(gid, 10)).Select(c => c.Code));
+        Assert.Equal(["UNR03", "UNR04"], (await env.Codes.ActiveUnredeemedAsync(gid, 2)).Select(c => c.Code));
+    }
+
+    private static Task RedemptionAsync(GiftCodeEnv env, long codeId, string governorId, string status) =>
+        env.Db.ExecuteAsync(
+            "INSERT INTO gift_code_redemptions (code_id, governor_id, status, attempts, next_attempt_utc, updated_utc) "
+                + "VALUES (@codeId, @governorId, @status, 0, UTC_TIMESTAMP(6), UTC_TIMESTAMP(6))",
+            new
+            {
+                codeId,
+                governorId,
+                status,
+            }
+        );
 }
