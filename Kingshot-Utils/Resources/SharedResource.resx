@@ -2422,4 +2422,18 @@
   <data name="Admin.Keys.Breaker.Closed" xml:space="preserve"><value>Flowing</value></data>
   <data name="Admin.Keys.Breaker.Open" xml:space="preserve"><value>Paused</value></data>
 <!-- end kc batch 8 -->
+  <!-- kc batch 2 -->
+  <data name="HomeKc.Admin.Title" xml:space="preserve"><value>Home feed and claim</value></data>
+  <data name="HomeKc.Admin.Items" xml:space="preserve"><value>Feed rows on Home</value></data>
+  <data name="HomeKc.Admin.ItemsHelp" xml:space="preserve"><value>3 to 15.</value></data>
+  <data name="HomeKc.Admin.WatchScan" xml:space="preserve"><value>Watchlist entries checked for the feed</value></data>
+  <data name="HomeKc.Admin.WatchScanHelp" xml:space="preserve"><value>The newest N entries are checked for a notable weekly change. 1 to 30.</value></data>
+  <data name="HomeKc.Admin.MinChange" xml:space="preserve"><value>Notable weekly change (percent)</value></data>
+  <data name="HomeKc.Admin.MinChangeHelp" xml:space="preserve"><value>A watched player or alliance appears in the feed when its 7-day power change is at least this much, up or down. 0.5 to 50.</value></data>
+  <data name="HomeKc.Admin.CacheMinutes" xml:space="preserve"><value>Feed cache (minutes)</value></data>
+  <data name="HomeKc.Admin.CacheMinutesHelp" xml:space="preserve"><value>How long the watchlist and quiet-member rows are reused. 0 turns the cache off. 0 to 120.</value></data>
+  <data name="HomeKc.Admin.ClaimMax" xml:space="preserve"><value>Codes per Claim click</value></data>
+  <data name="HomeKc.Admin.ClaimMaxHelp" xml:space="preserve"><value>Claim on Home redeems at most this many codes at a time. 1 to 30.</value></data>
+  <data name="Admin.Error.HomeFeedRange" xml:space="preserve"><value>Check the numbers: each must be inside the range shown.</value></data>
+  <!-- end kc batch 2 -->
 </root>

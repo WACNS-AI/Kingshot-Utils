@@ -2422,4 +2422,18 @@
   <data name="Admin.Keys.Breaker.Closed" xml:space="preserve"><value>تعمل</value></data>
   <data name="Admin.Keys.Breaker.Open" xml:space="preserve"><value>متوقفة</value></data>
 <!-- end kc batch 8 -->
+  <!-- kc batch 2 -->
+  <data name="HomeKc.Admin.Title" xml:space="preserve"><value>موجز الرئيسية والاستلام</value></data>
+  <data name="HomeKc.Admin.Items" xml:space="preserve"><value>عدد صفوف الموجز في الرئيسية</value></data>
+  <data name="HomeKc.Admin.ItemsHelp" xml:space="preserve"><value>من 3 إلى 15.</value></data>
+  <data name="HomeKc.Admin.WatchScan" xml:space="preserve"><value>عدد عناصر قائمة المراقبة المفحوصة للموجز</value></data>
+  <data name="HomeKc.Admin.WatchScanHelp" xml:space="preserve"><value>يُفحص أحدث N عنصراً بحثاً عن تغيّر أسبوعي ملحوظ. من 1 إلى 30.</value></data>
+  <data name="HomeKc.Admin.MinChange" xml:space="preserve"><value>التغيّر الأسبوعي الملحوظ (نسبة مئوية)</value></data>
+  <data name="HomeKc.Admin.MinChangeHelp" xml:space="preserve"><value>يظهر اللاعب أو التحالف المراقَب في الموجز عندما يبلغ تغيّر قوته خلال 7 أيام هذه النسبة على الأقل، صعوداً أو هبوطاً. من 0.5 إلى 50.</value></data>
+  <data name="HomeKc.Admin.CacheMinutes" xml:space="preserve"><value>مدة تخزين الموجز مؤقتاً (دقائق)</value></data>
+  <data name="HomeKc.Admin.CacheMinutesHelp" xml:space="preserve"><value>المدة التي تُعاد فيها صفوف المراقبة والأعضاء الهادئين. 0 يوقف التخزين المؤقت. من 0 إلى 120.</value></data>
+  <data name="HomeKc.Admin.ClaimMax" xml:space="preserve"><value>عدد الرموز لكل ضغطة استلام</value></data>
+  <data name="HomeKc.Admin.ClaimMaxHelp" xml:space="preserve"><value>يسترد زر الاستلام في الرئيسية هذا العدد من الرموز كحد أقصى في كل مرة. من 1 إلى 30.</value></data>
+  <data name="Admin.Error.HomeFeedRange" xml:space="preserve"><value>تحقق من الأرقام: يجب أن يقع كل رقم ضمن النطاق المعروض.</value></data>
+  <!-- end kc batch 2 -->
 </root>

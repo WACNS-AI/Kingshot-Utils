@@ -524,6 +524,23 @@ public sealed record SiteSettings
     /// </summary>
     public bool QuietMembersAnyAlliance { get; init; } = true;
 
+    // ---------------------------------------------------------------- home (Admin → Settings → Home feed and claim) --
+
+    /// <summary>Rows in the Home intel feed.</summary>
+    public int HomeFeedItems { get; init; } = 6;
+
+    /// <summary>The newest this many watchlist entries are checked for a notable weekly change.</summary>
+    public int HomeFeedWatchScan { get; init; } = 10;
+
+    /// <summary>A watched player or alliance appears in the feed when its 7-day power change is at least this many percent, up or down.</summary>
+    public double HomeFeedMinChangePercent { get; init; } = 3;
+
+    /// <summary>How long the watchlist and quiet-member feed rows are reused. 0 turns the cache off.</summary>
+    public int HomeFeedCacheMinutes { get; init; } = 10;
+
+    /// <summary>Claim on Home redeems at most this many codes per click.</summary>
+    public int HomeClaimMaxCodes { get; init; } = 10;
+
     // ---------------------------------------------------------------- claims (Admin → Claims) --
 
     /// <summary>A player can claim a governor ID another account has linked, with a screenshot and an in-game code.</summary>
