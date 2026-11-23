@@ -186,4 +186,41 @@ public class TrafficBoundsTests
 
         await Assert.ThrowsAsync<TrafficTooSlowException>(() => stats.SummaryAsync(Window(DateTime.UtcNow), NoTops));
     }
+
+    [Fact]
+    public async Task Time_limit_applies_per_query_not_to_the_whole_summary()
+    {
+        using var f = new SiteFactory();
+        var settings = f.Services.GetRequiredService<ISiteSettingsService>();
+        await settings.SaveAsync((await settings.GetAsync()) with { SummaryTimeoutSeconds = 1, SummaryCacheSeconds = 0 });
+        var stats = f.Services.GetRequiredService<TrafficStats>();
+        // Each query sleeps half the limit: five of them take about 2.5 s together, yet none is over its own 1 s limit.
+        stats.SqlTransform = s =>
+            s.Contains("AS Requests", StringComparison.Ordinal)
+            || s.Contains("AS Bucket", StringComparison.Ordinal)
+            || s.Contains("AS Name", StringComparison.Ordinal)
+                ? "SELECT SLEEP(0.5) AS Requests, 0 AS UniqueIps, 0 AS Users, 0 AS ClientErrors, 0 AS ServerErrors, 0 AS AvgMs"
+                : s;
+        var open = new HashSet<TrafficTopKind> { TrafficTopKind.Paths, TrafficTopKind.Ips, TrafficTopKind.Devices };
+
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        var summary = await stats.SummaryAsync(Window(DateTime.UtcNow), open);
+
+        Assert.True(watch.Elapsed > TimeSpan.FromSeconds(2), $"expected the queries to add up past the limit, took {watch.Elapsed}");
+        Assert.Equal(3, summary.Tops.Count);
+    }
+
+    [Fact]
+    public async Task Caller_cancellation_is_not_reported_as_too_slow()
+    {
+        using var f = new SiteFactory();
+        var stats = f.Services.GetRequiredService<TrafficStats>();
+        using var cancelled = new CancellationTokenSource();
+        await cancelled.CancelAsync();
+
+        var ex = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            stats.SummaryAsync(Window(DateTime.UtcNow), NoTops, cancelled.Token)
+        );
+        Assert.IsNotType<TrafficTooSlowException>(ex);
+    }
 }

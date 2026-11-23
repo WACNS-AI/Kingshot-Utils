@@ -90,7 +90,7 @@ public sealed record TrafficRows(IReadOnlyList<TrafficRow> Rows, long Total, int
 }
 
 /// <summary>A traffic read ran past <c>SummaryTimeoutSeconds</c> and was cancelled.</summary>
-public sealed class TrafficTooSlowException(string message, Exception inner) : Exception(message, inner);
+public sealed class TrafficTooSlowException(string message, Exception? inner = null) : Exception(message, inner);
 
 /// <summary>Read side of <c>request_log</c> for the Traffic admin page.</summary>
 public sealed class TrafficStats(IMySqlDb db, ISiteSettingsService settings, SummaryCache cache, TimeProvider time)
@@ -229,42 +229,37 @@ public sealed class TrafficStats(IMySqlDb db, ISiteSettingsService settings, Sum
     private string Hinted(string sql, int seconds) => WithTimeout(SqlTransform?.Invoke(sql) ?? sql, seconds);
 
     /// <summary>
-    /// One read's time budget: <c>SummaryTimeoutSeconds</c> from when it starts, on top of the caller's own cancellation.
-    /// The server hint usually ends a slow SELECT with error 3024; the deadline also catches a query that the server
-    /// ends without an error.
+    /// The per-query time limit: every <see cref="RunAsync{T}"/> gets its own <c>SummaryTimeoutSeconds</c>, measured
+    /// from when that query starts, on top of the caller's own cancellation (which is never remapped). The server hint
+    /// usually ends a slow SELECT with error 3024; the limit also catches a query that the server ends without an error.
     /// </summary>
-    private sealed class Deadline : IDisposable
+    private sealed class QueryLimit(CancellationToken caller, int seconds)
     {
-        private readonly CancellationToken _caller;
-        private readonly CancellationTokenSource _cts;
-
-        public Deadline(CancellationToken caller, int seconds)
-        {
-            _caller = caller;
-            Seconds = seconds;
-            _cts = CancellationTokenSource.CreateLinkedTokenSource(caller);
-            _cts.CancelAfter(TimeSpan.FromSeconds(seconds));
-        }
-
-        public int Seconds { get; }
+        public int Seconds { get; } = seconds;
 
         public async Task<T> RunAsync<T>(Func<CancellationToken, Task<T>> query)
         {
+            using var cts = CancellationTokenSource.CreateLinkedTokenSource(caller);
+            cts.CancelAfter(TimeSpan.FromSeconds(seconds));
+            var watch = System.Diagnostics.Stopwatch.StartNew();
             try
             {
-                return await query(_cts.Token);
+                var result = await query(cts.Token);
+                // The server hint can end a slow query quietly (no error, partial result). A query that ran to the
+                // full limit was cut short, so it is reported rather than returned as if complete.
+                if (watch.Elapsed >= TimeSpan.FromSeconds(seconds))
+                    throw new TrafficTooSlowException("The traffic query ran past its time limit.");
+                return result;
             }
             catch (MySqlException ex) when (ex.Number == 3024 || ex.ErrorCode == MySqlErrorCode.CommandTimeoutExpired)
             {
                 throw new TrafficTooSlowException("The traffic query ran past its time limit.", ex);
             }
-            catch (OperationCanceledException ex) when (_cts.IsCancellationRequested && !_caller.IsCancellationRequested)
+            catch (OperationCanceledException ex) when (cts.IsCancellationRequested && !caller.IsCancellationRequested)
             {
                 throw new TrafficTooSlowException("The traffic query ran past its time limit.", ex);
             }
         }
-
-        public void Dispose() => _cts.Dispose();
     }
 
     // ------------------------------------------------------------------ summary
@@ -279,7 +274,7 @@ public sealed class TrafficStats(IMySqlDb db, ISiteSettingsService settings, Sum
         var ttl = TimeSpan.FromSeconds(s.SummaryCacheSeconds);
         var (where, args) = Filter(q);
         var hourly = q.ToUtc - q.FromUtc <= HourlyUpTo;
-        using var deadline = new Deadline(ct, s.SummaryTimeoutSeconds);
+        var deadline = new QueryLimit(ct, s.SummaryTimeoutSeconds);
 
         var totals = await cache.GetOrAddAsync(CacheKey(q, "totals"), ttl, () => LoadTotals(deadline, where, args));
         var series = await cache.GetOrAddAsync(CacheKey(q, "series"), ttl, () => LoadSeries(deadline, q, where, args, hourly));
@@ -315,7 +310,7 @@ public sealed class TrafficStats(IMySqlDb db, ISiteSettingsService settings, Sum
             );
     }
 
-    private async Task<TrafficTotals> LoadTotals(Deadline d, string where, object args)
+    private async Task<TrafficTotals> LoadTotals(QueryLimit d, string where, object args)
     {
         var row =
             await d.RunAsync(ct =>
@@ -324,7 +319,7 @@ public sealed class TrafficStats(IMySqlDb db, ISiteSettingsService settings, Sum
         return new TrafficTotals(row.Requests, row.UniqueIps, row.Users, (long)row.ClientErrors, (long)row.ServerErrors, (double)row.AvgMs);
     }
 
-    private async Task<IReadOnlyList<TrafficBucket>> LoadSeries(Deadline d, TrafficQuery q, string where, object args, bool hourly)
+    private async Task<IReadOnlyList<TrafficBucket>> LoadSeries(QueryLimit d, TrafficQuery q, string where, object args, bool hourly)
     {
         var counted = await d.RunAsync(ct =>
             db.QueryAsync<BucketRow>(Hinted(SeriesSql(where, hourly), d.Seconds), args, readOnly: true, ct: ct)
@@ -344,7 +339,7 @@ public sealed class TrafficStats(IMySqlDb db, ISiteSettingsService settings, Sum
         return series;
     }
 
-    private async Task<IReadOnlyList<TrafficTop>> LoadTop(Deadline d, TrafficTopKind kind, string where, object args)
+    private async Task<IReadOnlyList<TrafficTop>> LoadTop(QueryLimit d, TrafficTopKind kind, string where, object args)
     {
         var rows = await d.RunAsync(ct => db.QueryAsync<TopRow>(Hinted(TopSql(kind, where), d.Seconds), args, readOnly: true, ct: ct));
         return rows.Select(r => new TrafficTop(r.Name, r.Count)).ToList();
@@ -372,7 +367,7 @@ public sealed class TrafficStats(IMySqlDb db, ISiteSettingsService settings, Sum
     public async Task<TrafficRows> RowsAsync(TrafficQuery q, CancellationToken ct = default)
     {
         var (where, args) = Filter(q);
-        using var d = new Deadline(ct, (await settings.GetAsync(ct)).SummaryTimeoutSeconds);
+        var d = new QueryLimit(ct, (await settings.GetAsync(ct)).SummaryTimeoutSeconds);
 
         var total = await d.RunAsync(t => db.ExecuteScalarAsync<long>(Hinted(CountSql(where), d.Seconds), args, t));
         var request = PageRequest.From(q.Page, q.Size).ClampTo(total);
