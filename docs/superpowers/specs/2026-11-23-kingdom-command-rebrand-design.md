@@ -163,6 +163,8 @@ working. Workflows may be improved: fewer steps, bulk actions where the page alr
 clearer status, confirmations for destructive actions, consistent tables with search/filter. Each batch lists, in
 its PR, every function on the old pages and where it now lives, so nothing is lost.
 
+- Auto-redeem progress per code keeps **Waiting** (unpaused IDs) and **Paused** (queued for paused IDs) as separate counts (owner, 2026-11-23); batch 9's redesign must keep both.
+
 New categories (*Claude's call*, replacing today's Site / Data / People / Tools / Safety in `AdminNavigation`):
 
 | Category | Pages (today's section ids) |
