@@ -180,6 +180,62 @@ public sealed class HomeFeedTests : IDisposable
     }
 
     [Fact]
+    public async Task Anonymous_visitor_gets_no_rows_from_sign_in_only_sources()
+    {
+        await ConfigureHomeAsync();
+        await SeedQuietAllianceAsync();
+        await AddCodeAsync("ANON01");
+        await WatchPlayerAsync(1001, 11, "Alpha", 1_000_000, 1_120_000);
+        access.Gates[GiftCodeFeatures.List] = new FeatureGate.NeedsSignIn();
+        access.Gates[HistoryFeatures.Watchlist] = new FeatureGate.NeedsSignIn();
+        access.Gates[HistoryFeatures.Quiet] = new FeatureGate.NeedsSignIn();
+
+        Assert.Empty(await FeedAsync());
+    }
+
+    [Fact]
+    public async Task Visitor_lacking_the_required_plan_gets_no_rows_from_plan_sources()
+    {
+        await ConfigureHomeAsync();
+        await SeedQuietAllianceAsync();
+        await AddCodeAsync("PLAN01");
+        await WatchPlayerAsync(1001, 11, "Alpha", 1_000_000, 1_120_000);
+        access.Gates[GiftCodeFeatures.List] = new FeatureGate.NeedsPlan("Pro");
+        access.Gates[HistoryFeatures.Watchlist] = new FeatureGate.NeedsPlan("Pro");
+        access.Gates[HistoryFeatures.Quiet] = new FeatureGate.NeedsPlan("Pro");
+
+        Assert.Empty(await FeedAsync());
+    }
+
+    [Fact]
+    public async Task Allowed_visitor_sees_rows_from_every_source()
+    {
+        await ConfigureHomeAsync();
+        await SeedQuietAllianceAsync();
+        await AddCodeAsync("ALLOW1");
+        await WatchPlayerAsync(1001, 11, "Alpha", 1_000_000, 1_120_000);
+        access.Gates[GiftCodeFeatures.List] = new FeatureGate.Allowed();
+        access.Gates[HistoryFeatures.Watchlist] = new FeatureGate.Allowed();
+        access.Gates[HistoryFeatures.Quiet] = new FeatureGate.Allowed();
+
+        Assert.Equal(new[] { FeedKind.GiftCode, FeedKind.Watch, FeedKind.Quiet }, (await FeedAsync()).Select(r => r.Kind));
+    }
+
+    [Fact]
+    public async Task Anonymous_visitor_is_not_served_rows_cached_for_an_allowed_visitor()
+    {
+        await ConfigureHomeAsync();
+        await SeedQuietAllianceAsync();
+        await WatchPlayerAsync(1001, 11, "Alpha", 1_000_000, 1_120_000);
+        Assert.Equal(new[] { FeedKind.Watch, FeedKind.Quiet }, (await FeedAsync()).Select(r => r.Kind));
+
+        access.Gates[HistoryFeatures.Watchlist] = new FeatureGate.NeedsSignIn();
+        access.Gates[HistoryFeatures.Quiet] = new FeatureGate.NeedsSignIn();
+
+        Assert.Empty(await FeedAsync());
+    }
+
+    [Fact]
     public async Task Order_is_newest_first_and_never_longer_than_the_limit()
     {
         await ConfigureHomeAsync();
@@ -245,14 +301,24 @@ public sealed class HomeFeedTests : IDisposable
         }
     }
 
-    /// <summary>Access that hides the features named in <see cref="Hidden"/>; everything else is allowed.</summary>
+    /// <summary>
+    /// Access per feature: <see cref="Hidden"/> features are hidden, <see cref="Gates"/> sets any other gate (sign-in or plan),
+    /// and everything else is allowed.
+    /// </summary>
     private sealed class FeedAccess : IAccessService
     {
         public HashSet<string> Hidden { get; } = [];
 
-        public Task<FeatureGate> GateAsync(string featureKey, CancellationToken ct = default) =>
-            Task.FromResult<FeatureGate>(Hidden.Contains(featureKey) ? new FeatureGate.Hidden() : new FeatureGate.Allowed());
+        public Dictionary<string, FeatureGate> Gates { get; } = [];
 
-        public Task<bool> CanAsync(string featureKey, CancellationToken ct = default) => Task.FromResult(!Hidden.Contains(featureKey));
+        public Task<FeatureGate> GateAsync(string featureKey, CancellationToken ct = default)
+        {
+            if (Hidden.Contains(featureKey))
+                return Task.FromResult<FeatureGate>(new FeatureGate.Hidden());
+            return Task.FromResult(Gates.TryGetValue(featureKey, out var gate) ? gate : new FeatureGate.Allowed());
+        }
+
+        public async Task<bool> CanAsync(string featureKey, CancellationToken ct = default) =>
+            await GateAsync(featureKey, ct) is FeatureGate.Allowed;
     }
 }

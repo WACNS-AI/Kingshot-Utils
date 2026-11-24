@@ -51,11 +51,15 @@ public sealed class HomeFeedService(
             .ToList();
     }
 
+    /// <summary>
+    /// Whether this visitor may see the source right now. Only an allowed gate counts: a visitor who would be asked to sign
+    /// in or to hold a plan gets no rows from it, the same as a hidden feature.
+    /// </summary>
     private async Task<bool> AllowedAsync(string feature, CancellationToken ct)
     {
         try
         {
-            return await access.GateAsync(feature, ct) is not FeatureGate.Hidden;
+            return await access.CanAsync(feature, ct);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
