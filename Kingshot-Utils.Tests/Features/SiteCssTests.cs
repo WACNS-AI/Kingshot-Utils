@@ -442,7 +442,9 @@ public class SiteCssTests
         var css = SiteCss;
         Assert.Equal(1, Regex.Matches(css, Regex.Escape(AdminOpen)).Count);
         Assert.Equal(1, Regex.Matches(css, Regex.Escape(AdminClose)).Count);
-        Assert.Empty(css[(css.IndexOf(AdminClose, StringComparison.Ordinal) + AdminClose.Length)..].Trim());
+        // Later batches append their own fully delimited blocks after this one; nothing else may follow.
+        var tail = css[(css.IndexOf(AdminClose, StringComparison.Ordinal) + AdminClose.Length)..];
+        Assert.Empty(Regex.Replace(tail, @"/\* ==== kc batch [^*]*==== \*/.*?/\* ==== end kc batch [^*]*==== \*/", "", RegexOptions.Singleline).Trim());
     }
 
     [Fact]
