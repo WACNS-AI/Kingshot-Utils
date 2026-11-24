@@ -1,17 +1,39 @@
 @using System.Globalization
 @using Kingshot_Utils.History
+@using Kingshot_Utils.Paging
 @model QuietMembersVm
 @{
     ViewData["Title"] = L["Quiet.Title"].Value;
     var inv = CultureInfo.InvariantCulture;
     string D(DateOnly? d) => d is { } v ? v.ToString("yyyy-MM-dd", inv) : "—";
     var days = Model.Days.ToString(inv);
-    var groups = new (QuietStatus Status, string Id, string TitleKey, string HelpKey)[]
+    // Same order as Model.Groups: Quiet (always open), recent signals and not enough data (folds).
+    var groupDefs = new (string Id, string TitleKey, string HelpKey, string Param)[]
     {
-        (QuietStatus.Quiet, "quiet", "Quiet.Group.Quiet", "Quiet.Group.QuietHelp"),
-        (QuietStatus.RecentSignals, "signals", "Quiet.Group.Signals", "Quiet.Group.SignalsHelp"),
-        (QuietStatus.NotEnoughData, "nodata", "Quiet.Group.NoData", "Quiet.Group.NoDataHelp"),
+        ("quiet", "Quiet.Group.Quiet", "Quiet.Group.QuietHelp", "qp"),
+        ("signals", "Quiet.Group.Signals", "Quiet.Group.SignalsHelp", "sp"),
+        ("nodata", "Quiet.Group.NoData", "Quiet.Group.NoDataHelp", "np"),
     };
+    // A closed fold's link: this URL with the fold added to open=, every other parameter (a, the page numbers) kept.
+    string LoadHref(string name)
+    {
+        var parts = new List<string>();
+        foreach (var (key, values) in Context.Request.Query)
+        {
+            if (key == "open")
+                continue;
+            foreach (var value in values)
+                parts.Add(Uri.EscapeDataString(key) + "=" + Uri.EscapeDataString(value ?? string.Empty));
+        }
+
+        var names = Context.Request.Query["open"].ToString()
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Append(name)
+            .Distinct(StringComparer.Ordinal);
+        parts.Add("open=" + string.Join(",", names.Select(Uri.EscapeDataString)));
+        return "/history/quiet?" + string.Join("&", parts);
+    }
+    var total = Model.Groups.Sum(g => g.Total);
 }
 
 <h1 class="page-title">@L["Quiet.Title"]</h1>
@@ -45,9 +67,13 @@
 
 @if (Model.Selected is { } sel)
 {
-    <h2 class="section-head"><a href="/alliances/@sel.Kid.ToString(inv)/@Uri.EscapeDataString(sel.Tag)"><bdi dir="auto">[@sel.Tag]</bdi></a></h2>
+    <section class="kc-hero kc-rise" aria-labelledby="quiet-hero">
+        <span class="kc-sheen" aria-hidden="true"></span>
+        <h2 id="quiet-hero" class="section-head"><a href="/alliances/@sel.Kid.ToString(inv)/@Uri.EscapeDataString(sel.Tag)"><bdi dir="auto">[@sel.Tag]</bdi></a></h2>
+        <p class="kc-feed-meta" data-quiet-summary>@string.Format(inv, L["Quiet.Hero.Summary"].Value!, Model.Groups[0].Total, Model.Groups[1].Total, Model.Groups[2].Total)</p>
+    </section>
 }
-@if (Model.Members.Count == 0)
+@if (total == 0)
 {
     <p class="meta" data-quiet-empty>@L["Quiet.NoMembers"]</p>
 }
@@ -56,41 +82,39 @@ else if (!Model.HasRoster)
     <p class="meta">@L["Quiet.NoRoster"]</p>
 }
 
-@foreach (var g in groups)
+@foreach (var (g, def) in Model.Groups.Zip(groupDefs))
 {
-    var members = Model.Members.Where(m => m.Result.Status == g.Status).ToList();
-    <section class="panel" aria-labelledby="quiet-@g.Id" data-quiet-group="@g.Id">
-        <h3 id="quiet-@g.Id" class="panel-title">@L[g.TitleKey] <span class="cell-mute">(@members.Count.ToString(inv))</span></h3>
-        <p class="meta">@L[g.HelpKey, days]</p>
-        @if (members.Count > 0)
-        {
-            <div class="table-responsive">
-                <table class="data-table">
-                    <thead>
-                        <tr>
-                            <th scope="col">@L["Quiet.Member"]</th>
-                            <th scope="col" class="cell-num">@L["Watchlist.Power"]</th>
-                            <th scope="col">@L["Quiet.LastSignal"]</th>
-                            <th scope="col">@L["Quiet.Reliability"]</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                    @foreach (var m in members)
+    <details class="kc-panel kc-fold" data-quiet-group="@def.Id" @(g.Page is not null ? "open" : "")>
+        <summary class="kc-fold-head">
+            <span class="kc-fold-title">@L[def.TitleKey]</span>
+            <span class="kc-chip kc-fold-count">(@g.Total.ToString(inv))</span>
+            <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
+        </summary>
+        <div class="kc-fold-body">
+            <p class="kc-feed-meta">@L[def.HelpKey, days]</p>
+            @if (g.Page is not { } page)
+            {
+                <a class="kc-fold-link" href="@LoadHref(def.Id)">@L["Quiet.Fold.Load", g.Total.ToString(inv)]</a>
+            }
+            else if (!page.IsEmpty)
+            {
+                <div class="kc-feed">
+                    @foreach (var m in page.Items)
                     {
-                        <tr>
-                            <td>
-                                @if (m.Member.GovernorId is { } gid)
-                                {
-                                    <a href="/players/@gid.ToString(inv)">@Html.GameName(m.Member.Name ?? gid.ToString(inv))</a>
-                                }
-                                else
-                                {
-                                    @Html.GameName(m.Member.Name ?? m.Member.Uid.ToString(inv))
-                                }
-                            </td>
-                            <td class="cell-num">@Html.CompactNumber(m.Power, nullMark: true)</td>
-                            <td dir="ltr">@D(m.Result.LastSignalDay)</td>
-                            <td>
+                        <div class="kc-feed-row kc-quiet-row">
+                            @if (m.Member.GovernorId is { } gid)
+                            {
+                                <a href="/players/@gid.ToString(inv)">@Html.GameName(m.Member.Name ?? gid.ToString(inv))</a>
+                            }
+                            else
+                            {
+                                @Html.GameName(m.Member.Name ?? m.Member.Uid.ToString(inv))
+                            }
+                            <span class="kc-quiet-meta">
+                                @Html.CompactNumber(m.Power, nullMark: true)
+                                <span aria-hidden="true"> · </span>
+                                <span dir="ltr">@D(m.Result.LastSignalDay)</span>
+                                <span aria-hidden="true"> · </span>
                                 @if (m.Reliability is { } r)
                                 {
                                     @L["Admin.Events.ReliabilityValue", r.Joined.ToString(inv), r.Marked.ToString(inv)]
@@ -99,12 +123,12 @@ else if (!Model.HasRoster)
                                 {
                                     @Html.NotAvailable(mark: true)
                                 }
-                            </td>
-                        </tr>
+                            </span>
+                        </div>
                     }
-                    </tbody>
-                </table>
-            </div>
-        }
-    </section>
+                </div>
+                <partial name="_Pager" model='PagerVm.For(page, def.Param)' />
+            }
+        </div>
+    </details>
 }
