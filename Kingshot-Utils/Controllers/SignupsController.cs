@@ -2,6 +2,7 @@ using System.Globalization;
 using Kingshot_Utils.Access;
 using Kingshot_Utils.Events;
 using Kingshot_Utils.Localization;
+using Kingshot_Utils.Paging;
 using Kingshot_Utils.Security;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -17,11 +18,15 @@ public sealed record SignupNextLink(string Slug, string Name);
 /// <summary>The published lineup page.</summary>
 public sealed record LineupPageVm(EventInstance Event, EventType Type, LineupVm Lineup, string PageUrl);
 
+/// <param name="Events">The upcoming and open events, one page.</param>
+/// <param name="Past">The past events, one page; null unless <paramref name="PastOpen"/>.</param>
 public sealed record SignupsIndexVm(
-    IReadOnlyList<SignupListItem> Events,
+    Paged<SignupListItem> Events,
     IReadOnlyList<SignupNextLink> Next,
     string? Intro,
-    string? Notice
+    string? Notice,
+    bool PastOpen,
+    Paged<SignupListItem>? Past
 );
 
 /// <param name="Mine">The visitor's own entry (from the edit cookie or edit link), or null.</param>
@@ -81,33 +86,67 @@ public sealed class SignupsController(
     private DateTime Now => time.GetUtcNow().UtcDateTime;
 
     [HttpGet("")]
-    public async Task<IActionResult> Index(string? done, CancellationToken ct)
+    public async Task<IActionResult> Index(string? done, int? page, int? past, string? open, CancellationToken ct)
     {
         var s = await settings.GetAsync(ct);
+        var size = s.ListPageSize;
         var now = Now;
         var all = (await types.AllAsync(ct)).ToDictionary(t => t.Id);
-        var list = (await events.UpcomingAsync(now, now.AddDays(60), ct)).Where(e => all.ContainsKey(e.TypeId)).ToList();
-        var counts = await signups.CountsAsync(list.Select(e => e.Id), ct);
         var culture = CultureInfo.CurrentUICulture;
-        var next = all
-            .Values.Where(t => t.Enabled && (t.Repeat is not null || list.Any(e => e.TypeId == t.Id)))
-            .Select(t => new SignupNextLink(t.Slug, t.Name(culture)))
-            .ToList();
+
+        var upcoming = await events.UpcomingPageAsync(now, now.AddDays(60), PageRequest.From(page, size), ct);
+        var upcomingItems = await ItemsAsync(upcoming.Items, all, now, ct);
+
+        var pastOpen = open == "past";
+        Paged<SignupListItem>? pastPage = null;
+        if (pastOpen)
+        {
+            var closed = await events.PastPageAsync(now, PageRequest.From(past, size), ct);
+            pastPage = new Paged<SignupListItem>(await ItemsAsync(closed.Items, all, now, ct), closed.Page, closed.Size, closed.Total);
+        }
+
+        var next = new List<SignupNextLink>();
+        foreach (var t in all.Values.Where(t => t.Enabled))
+        {
+            // A type is listed when it repeats or has an event that has not ended and starts within the next 60 days.
+            if (t.Repeat is null && !await HasUpcomingAsync(t.Id, now, ct))
+                continue;
+            next.Add(new SignupNextLink(t.Slug, t.Name(culture)));
+        }
+
         return View(
             new SignupsIndexVm(
-                list.Select(e => new SignupListItem(
-                        e,
-                        all[e.TypeId],
-                        counts.GetValueOrDefault(e.Id),
-                        e.IsOpen(now) && all[e.TypeId].Enabled
-                    ))
-                    .ToList(),
+                new Paged<SignupListItem>(upcomingItems, upcoming.Page, upcoming.Size, upcoming.Total),
                 next,
                 string.IsNullOrWhiteSpace(s.EventSignupsIntro) ? null : s.EventSignupsIntro,
-                Notices.FirstOrDefault(n => n == done)
+                Notices.FirstOrDefault(n => n == done),
+                pastOpen,
+                pastPage
             )
         );
     }
+
+    /// <summary>One list row per event of a known type, with its sign-up count and whether it is open.</summary>
+    private async Task<List<SignupListItem>> ItemsAsync(
+        IEnumerable<EventInstance> page,
+        IReadOnlyDictionary<long, EventType> all,
+        DateTime now,
+        CancellationToken ct
+    )
+    {
+        var rows = page.Where(e => all.ContainsKey(e.TypeId)).ToList();
+        var counts = await signups.CountsAsync(rows.Select(e => e.Id), ct);
+        return rows.Select(e => new SignupListItem(
+                e,
+                all[e.TypeId],
+                counts.GetValueOrDefault(e.Id),
+                e.IsOpen(now) && all[e.TypeId].Enabled
+            ))
+            .ToList();
+    }
+
+    private async Task<bool> HasUpcomingAsync(long typeId, DateTime now, CancellationToken ct) =>
+        await events.NextForTypeAsync(typeId, now, ct) is { } next && next.StartsUtc < now.AddDays(60);
 
     /// <summary>The stable link: always opens the type's next event that has not ended.</summary>
     [HttpGet("next/{slug}")]

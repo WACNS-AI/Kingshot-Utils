@@ -1,12 +1,16 @@
 @using System.Globalization
 @using Kingshot_Utils.Controllers
 @using Kingshot_Utils.Features
+@using Kingshot_Utils.Paging
 @model SignupsIndexVm
 @{
     ViewData["Title"] = L["Signups.Title"].Value;
     ViewData[PreviewKeys.Description] = L["Signups.Preview"].Value;
     var culture = CultureInfo.CurrentUICulture;
     var inv = CultureInfo.InvariantCulture;
+    var pastLoadHref = Model.Notice is { } shown
+        ? "?done=" + Uri.EscapeDataString(shown) + "&open=past#past"
+        : "?open=past#past";
 }
 
 <h1 class="page-title">@L["Signups.Title"]</h1>
@@ -27,45 +31,96 @@ else
     </div>
 }
 
-@if (Model.Events.Count == 0)
+<h2 class="kc-section-title">@L["KcEv.Upcoming"]</h2>
+@if (Model.Events.Items.Count == 0)
 {
-    <div class="notice notice--info" role="status" data-signups-empty>
+    <div class="notice notice--info" role="status" data-signup-empty>
         <span class="notice-swatch" aria-hidden="true"></span>
         <p class="notice-text">@L["Signups.Empty"]</p>
     </div>
 }
 else
 {
-    <ul class="event-list panel panel--flush" aria-label="@L["Signups.ListLabel"]">
-        @foreach (var item in Model.Events)
+    <div class="kc-feed">
+        @foreach (var item in Model.Events.Items)
         {
-            <li class="event-item" data-signup-event="@item.Event.Code">
-                <span class="event-name"><a href="/sign-ups/@item.Event.Code" dir="auto">@item.Type.Name(culture)</a></span>
-                <span class="event-when">
-                    <span class="event-time"><span class="event-time-label">@L["Events.Starts"]</span> @Html.LocalTime(UtcTime.Iso(item.Event.StartsUtc))</span>
-                    <span>@L["Signups.Count", item.Count.ToString("N0", NumberHtmlExtensions.DisplayFormat())]</span>
-                    @if (item.Open)
-                    {
-                        <span class="chip chip--win"><span class="chip-swatch" aria-hidden="true"></span>@L["Signups.Open"]</span>
-                    }
-                    else
-                    {
-                        <span class="chip chip--info"><span class="chip-swatch" aria-hidden="true"></span>@L["Signups.Closed"]</span>
-                    }
+            <a class="kc-feed-row" href="/sign-ups/@item.Event.Code" data-signup-event="@item.Event.Code">
+                <span class="kc-feed-icon kc-feed-icon--sage" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16"/></svg></span>
+                <span>
+                    <span class="kc-feed-title" dir="auto">@item.Type.Name(culture)</span>
+                    <span class="kc-feed-meta">
+                        <span class="event-time"><span class="event-time-label">@L["Events.Starts"]</span> @Html.LocalTime(UtcTime.Iso(item.Event.StartsUtc))</span>
+                        <span>@L["Signups.Count", item.Count.ToString("N0", NumberHtmlExtensions.DisplayFormat())]</span>
+                        @if (item.Open)
+                        {
+                            <span class="kc-chip kc-chip--win"><span class="chip-swatch" aria-hidden="true"></span>@L["Signups.Open"]</span>
+                        }
+                        else
+                        {
+                            <span class="kc-chip kc-chip--info"><span class="chip-swatch" aria-hidden="true"></span>@L["Signups.Closed"]</span>
+                        }
+                    </span>
                 </span>
-            </li>
+            </a>
         }
-    </ul>
+    </div>
+    <partial name="_Pager" model='PagerVm.For(Model.Events, "page")' />
 }
 
 @if (Model.Next.Count > 0)
 {
     <h2 class="section-head">@L["Signups.NextTitle"]</h2>
     <p class="meta">@L["Signups.NextHelp"]</p>
-    <ul class="signup-next-list">
+    <div class="kc-tiles">
         @foreach (var n in Model.Next)
         {
-            <li data-signup-next="@n.Slug"><a href="/sign-ups/next/@n.Slug" dir="auto">@L["Signups.NextLink", n.Name]</a></li>
+            <a class="kc-tile" data-signup-next="@n.Slug" href="/sign-ups/next/@n.Slug">
+                <span class="kc-tile-icon kc-tile-icon--sage" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16"/></svg></span>
+                <span class="kc-feed-title" dir="auto">@L["Signups.NextLink", n.Name]</span>
+            </a>
         }
-    </ul>
+    </div>
 }
+
+<details class="kc-panel kc-fold" id="past" data-past-fold@(Model.PastOpen ? " open" : "")>
+    <summary class="kc-fold-head">
+        <span class="kc-fold-title">@L["KcEv.Past"]</span>
+        <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
+    </summary>
+    <div class="kc-fold-body">
+        @if (Model.PastOpen && Model.Past is { } past)
+        {
+            if (past.Items.Count == 0)
+            {
+                <p class="meta">@L["KcEv.PastNone"]</p>
+            }
+            else
+            {
+                <div class="kc-feed">
+                    @foreach (var item in past.Items)
+                    {
+                        <div class="kc-feed-row kc-ev-row--plain" data-past-row="@item.Event.Code">
+                            <span class="kc-feed-icon kc-feed-icon--sage" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16"/></svg></span>
+                            <span>
+                                <a class="kc-feed-title" href="/sign-ups/@item.Event.Code" dir="auto">@item.Type.Name(culture)</a>
+                                <span class="kc-feed-meta">
+                                    <span class="event-time"><span class="event-time-label">@L["Events.Starts"]</span> @Html.LocalTime(UtcTime.Iso(item.Event.StartsUtc))</span>
+                                    <span>@L["Signups.Count", item.Count.ToString("N0", NumberHtmlExtensions.DisplayFormat())]</span>
+                                    @if (item.Event.LineupPublishedUtc is not null)
+                                    {
+                                        <a href="/sign-ups/@item.Event.Code/lineup">@L["Signups.SeeLineup"]</a>
+                                    }
+                                </span>
+                            </span>
+                        </div>
+                    }
+                </div>
+                <partial name="_Pager" model='PagerVm.For(past, "past")' />
+            }
+        }
+        else
+        {
+            <a class="kc-btn kc-btn--ghost" href="@pastLoadHref" data-past-load>@L["KcEv.LoadPast"]</a>
+        }
+    </div>
+</details>
