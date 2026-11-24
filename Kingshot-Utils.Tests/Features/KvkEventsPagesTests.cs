@@ -274,6 +274,60 @@ public class KvkEventsPagesTests
     }
 
     [Fact]
+    public async Task Kingdom_events_are_folds_with_the_first_open()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Events.Returns(
+            new KingdomEventsDto
+            {
+                Kid = 1241,
+                Categories =
+                [
+                    new EventCategoryDto
+                    {
+                        Name = "Deals",
+                        Events =
+                        [
+                            new KingdomEventDto
+                            {
+                                Name = "Mystic Divination",
+                                BeginTs = 1793000000,
+                                EndTs = 1793086400,
+                            },
+                        ],
+                    },
+                    new EventCategoryDto
+                    {
+                        Name = "Wars",
+                        Events =
+                        [
+                            new KingdomEventDto
+                            {
+                                Name = "Bear Hunt",
+                                BeginTs = 1793000000,
+                                EndTs = 1793086400,
+                            },
+                        ],
+                    },
+                ],
+            }
+        );
+        using var f = FactoryWith(fake);
+
+        var (_, html) = await GetAsync(f, "/events/1241");
+
+        var folds = Regex.Matches(html, "<details[^>]*data-category[^>]*>").Select(m => m.Value).ToList();
+        Assert.Equal(2, folds.Count);
+        Assert.Matches("<details class=\"kc-panel kc-fold\" data-category\\s+open>", folds[0]);
+        Assert.DoesNotMatch("\\sopen[\\s>]", folds[1]);
+        Assert.Contains("kc-fold-head", html);
+        Assert.Contains("kc-fold-body", html);
+        Assert.Contains("class=\"kc-feed\"", html);
+        Assert.Equal(2, Regex.Matches(html, "data-event").Count);
+        Assert.Contains("<time data-local=", html);
+    }
+
+    [Fact]
     public async Task Forbidden_shows_mighty_required_message()
     {
         var fake = new FakeMightPulseClient();
