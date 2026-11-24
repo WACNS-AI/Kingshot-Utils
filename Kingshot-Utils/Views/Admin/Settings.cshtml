@@ -182,7 +182,7 @@
             <form method="post" action="/admin/home-feed" class="admin-form" novalidate>
                 @Html.AntiForgeryToken()
 
-                <details class="admin-fold" open="@(Model.Errors.Contains("HomeFeedRange"))">
+                <details class="kc-panel kc-fold admin-fold" open="@(Model.Errors.Contains("HomeFeedRange"))">
                     <partial name="_AdminFold" model='(L["HomeKc.Admin.Title"].Value, (string?)null)' />
                     <fieldset class="admin-group admin-fold-body">
                         <legend class="visually-hidden">@L["HomeKc.Admin.Title"]</legend>

@@ -285,7 +285,7 @@ public sealed class AdminController(
         )
         {
             return View(
-                "Index",
+                "Settings",
                 await PageAsync(AdminTab.Settings, current, SettingsForm.From(current), ["HomeFeedRange"], null, null, ct, form)
             );
         }
