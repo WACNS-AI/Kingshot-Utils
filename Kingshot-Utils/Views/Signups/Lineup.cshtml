@@ -34,7 +34,7 @@
 <div class="kc-ev-teams">
     @foreach (var team in Model.Lineup.Teams)
     {
-        <section class="kc-panel" data-lineup-team="@team.Number.ToString(inv)">
+        <section class="kc-panel lineup-team" aria-labelledby="team-@team.Number.ToString(inv)" data-lineup-team="@team.Number.ToString(inv)">
             <h2 class="panel-title" id="team-@team.Number.ToString(inv)">@L["Lineup.Team", team.Number.ToString(inv)] <span class="meta">@Html.CompactNumber(team.TotalPower)</span></h2>
             <p class="meta">@L["Lineup.Captain"]</p>
             <ul class="lineup-list">
