@@ -5951,6 +5951,46 @@ ol.kc-feed {
   border-inline-start: 7px solid currentColor;
 }
 
+/* Watchlist rows: the name is the row's link (its ::after covers the row); the remove form sits above that cover. */
+.kc-watch-row {
+  position: relative;
+}
+
+.kc-watch-row:hover {
+  border-color: var(--ks-line-gold);
+}
+
+.kc-watch-row:focus-within {
+  outline: 2px solid var(--ks-focus);
+  outline-offset: 2px;
+}
+
+.kc-watch-who {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.kc-watch-name {
+  color: var(--ks-text);
+  text-decoration: none;
+}
+
+.kc-watch-name:focus-visible {
+  outline: none;
+}
+
+.kc-watch-name::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.kc-watch-remove {
+  position: relative;
+  z-index: 1;
+}
+
 /* Watchlist rows: the .kc-feed-row look with power and remove columns. */
 .kc-watch-row {
   display: grid;
