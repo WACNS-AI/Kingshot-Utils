@@ -2128,11 +2128,6 @@
   <data name="Kvk.Behind" xml:space="preserve"><value>متأخّرون بفارق</value></data>
   <data name="Kvk.Level" xml:space="preserve"><value>تعادل في مجموع النقاط</value></data>
   <data name="Watch.QuietLink" xml:space="preserve"><value>اعرض من توقّف عن النشاط</value></data>
-  <data name="Admin.Cat.Site" xml:space="preserve"><value>الموقع</value></data>
-  <data name="Admin.Cat.Data" xml:space="preserve"><value>البيانات</value></data>
-  <data name="Admin.Cat.People" xml:space="preserve"><value>الأشخاص</value></data>
-  <data name="Admin.Cat.Tools" xml:space="preserve"><value>الأدوات</value></data>
-  <data name="Admin.Cat.Safety" xml:space="preserve"><value>الأمان</value></data>
   <data name="Admin.Crawler.Card.Status" xml:space="preserve"><value>الحالة</value></data>
   <data name="Admin.Crawler.Card.Queue" xml:space="preserve"><value>قائمة الانتظار</value></data>
   <data name="Admin.Crawler.Card.Search" xml:space="preserve"><value>فهرس البحث</value></data>
@@ -2351,4 +2346,80 @@
   <data name="Admin.Traffic.LoadList" xml:space="preserve"><value>إظهار هذه القائمة</value></data>
   <data name="Admin.Traffic.LoadListHint" xml:space="preserve"><value>لا تُحسب القوائم المغلقة إلا عند فتحها.</value></data>
 <!-- end kc batch 1b -->
+<!-- kc batch 8 -->
+  <data name="Admin.Cat.Overview" xml:space="preserve"><value>نظرة عامة</value></data>
+  <data name="Admin.Cat.Community" xml:space="preserve"><value>المجتمع</value></data>
+  <data name="Admin.Cat.GiftCodes" xml:space="preserve"><value>رموز الهدايا</value></data>
+  <data name="Admin.Cat.Members" xml:space="preserve"><value>الأعضاء والصلاحيات</value></data>
+  <data name="Admin.Cat.DataSources" xml:space="preserve"><value>مصادر البيانات</value></data>
+  <data name="Admin.Cat.SiteSecurity" xml:space="preserve"><value>الموقع والأمان</value></data>
+  <data name="Admin.Menu.Open" xml:space="preserve"><value>قائمة المالك</value></data>
+  <data name="Admin.Tab.Overview" xml:space="preserve"><value>نظرة عامة</value></data>
+  <data name="Admin.Tab.EventTypes" xml:space="preserve"><value>أنواع الفعاليات</value></data>
+  <data name="Admin.Settings.OverviewTitle" xml:space="preserve"><value>نظرة المالك العامة</value></data>
+  <data name="Admin.Settings.OverviewHint" xml:space="preserve"><value>يعدّ الأخطاء خلال آخر {0} ساعة</value></data>
+  <data name="Admin.Settings.OverviewWindow" xml:space="preserve"><value>نافذة الأخطاء (بالساعات)</value></data>
+  <data name="Admin.Settings.OverviewWindowHelp" xml:space="preserve"><value>إلى أي مدة سابقة تحسب النظرة العامة الأخطاء الحديثة. من 1 إلى 720.</value></data>
+  <data name="Admin.Error.OverviewWindowRange" xml:space="preserve"><value>يجب أن تكون نافذة الأخطاء بين 1 و720 ساعة.</value></data>
+  <data name="Admin.Overview.Lede" xml:space="preserve"><value>ما يحتاج إليك الآن. كل ما هنا من بيانات الموقع المخزّنة، ولا شيء في هذه الصفحة يتصل باللعبة أو MightPulse.</value></data>
+  <data name="Admin.Overview.NeedsHeading" xml:space="preserve"><value>يحتاج انتباهك</value></data>
+  <data name="Admin.Overview.ClearHeading" xml:space="preserve"><value>كل شيء سليم</value></data>
+  <data name="Admin.Overview.Nothing" xml:space="preserve"><value>لا شيء يحتاج إليك الآن.</value></data>
+  <data name="Admin.Overview.HeaderClear" xml:space="preserve"><value>كل شيء سليم</value></data>
+  <data name="Admin.Overview.HeaderNeeds" xml:space="preserve"><value>{0} تحتاج انتباهك</value></data>
+  <data name="Admin.Overview.Open" xml:space="preserve"><value>فتح</value></data>
+  <data name="Admin.Overview.SiteStatus" xml:space="preserve"><value>حالة الموقع وحصة API</value></data>
+  <data name="Admin.Overview.Unknown" xml:space="preserve"><value>تعذّر الفحص الآن</value></data>
+  <data name="Admin.Overview.Level.Bad" xml:space="preserve"><value>مشكلة</value></data>
+  <data name="Admin.Overview.Level.Warn" xml:space="preserve"><value>راجِع</value></data>
+  <data name="Admin.Overview.Level.Ok" xml:space="preserve"><value>سليم</value></data>
+  <data name="Admin.Overview.Level.Off" xml:space="preserve"><value>متوقف</value></data>
+  <data name="Admin.Overview.Level.Unknown" xml:space="preserve"><value>غير معروف</value></data>
+  <data name="Admin.Overview.Claims.Title" xml:space="preserve"><value>طلبات ملكية المعرّف</value></data>
+  <data name="Admin.Overview.Claims.None" xml:space="preserve"><value>لا طلبات معلّقة</value></data>
+  <data name="Admin.Overview.Claims.Waiting" xml:space="preserve"><value>{0} بانتظار قرارك</value></data>
+  <data name="Admin.Overview.Codes.Title" xml:space="preserve"><value>رموز هدايا للمراجعة</value></data>
+  <data name="Admin.Overview.Codes.None" xml:space="preserve"><value>قائمة المراجعة فارغة</value></data>
+  <data name="Admin.Overview.Codes.Waiting" xml:space="preserve"><value>{0} بانتظار الموافقة أو الرفض</value></data>
+  <data name="Admin.Overview.Keys.Title" xml:space="preserve"><value>مفاتيح API</value></data>
+  <data name="Admin.Overview.Keys.None" xml:space="preserve"><value>لم تُضف مفاتيح API بعد</value></data>
+  <data name="Admin.Overview.Keys.NoneUsable" xml:space="preserve"><value>لا يقبل أي من المفاتيح الـ {0} الطلبات</value></data>
+  <data name="Admin.Overview.Keys.Some" xml:space="preserve"><value>{0} من {1} مفاتيح تقبل الطلبات</value></data>
+  <data name="Admin.Overview.Keys.All" xml:space="preserve"><value>كل المفاتيح الـ {0} تقبل الطلبات</value></data>
+  <data name="Admin.Overview.Accounts.Title" xml:space="preserve"><value>حسابات MightPulse</value></data>
+  <data name="Admin.Overview.Accounts.None" xml:space="preserve"><value>لا حسابات لها مفاتيح بعد</value></data>
+  <data name="Admin.Overview.Accounts.AllDown" xml:space="preserve"><value>لا يملك أي من الحسابات الـ {0} مفتاحاً يقبل الطلبات</value></data>
+  <data name="Admin.Overview.Accounts.SomeDown" xml:space="preserve"><value>{0} من {1} حسابات بلا مفتاح يقبل الطلبات</value></data>
+  <data name="Admin.Overview.Accounts.AllUp" xml:space="preserve"><value>لكل حسابات الـ {0} مفتاح يعمل</value></data>
+  <data name="Admin.Overview.Redeem.Title" xml:space="preserve"><value>الاستلام التلقائي</value></data>
+  <data name="Admin.Overview.Redeem.Off" xml:space="preserve"><value>الاستلام التلقائي متوقف</value></data>
+  <data name="Admin.Overview.Redeem.Running" xml:space="preserve"><value>يعمل</value></data>
+  <data name="Admin.Overview.Redeem.Paused" xml:space="preserve"><value>متوقف مؤقتاً: {0}</value></data>
+  <data name="Admin.Overview.Pause.rate-limit" xml:space="preserve"><value>طلبت اللعبة التمهّل</value></data>
+  <data name="Admin.Overview.Pause.exits" xml:space="preserve"><value>كل الاتصالات في فترة تهدئة</value></data>
+  <data name="Admin.Overview.Pause.captcha" xml:space="preserve"><value>كابتشا تعيق العملية</value></data>
+  <data name="Admin.Overview.Pause.owner" xml:space="preserve"><value>أوقفتَه أنت</value></data>
+  <data name="Admin.Overview.Proxies.Title" xml:space="preserve"><value>الوكلاء (Proxy)</value></data>
+  <data name="Admin.Overview.Proxies.Off" xml:space="preserve"><value>الاستلام التلقائي متوقف، فلا يُستخدم وكيل</value></data>
+  <data name="Admin.Overview.Proxies.DirectOnly" xml:space="preserve"><value>يُستخدم الاتصال المباشر فقط</value></data>
+  <data name="Admin.Overview.Proxies.Ready" xml:space="preserve"><value>{0} من {1} اتصالات جاهزة</value></data>
+  <data name="Admin.Overview.Proxies.Some" xml:space="preserve"><value>{0} من {1} اتصالات جاهزة والبقية في فترة تهدئة</value></data>
+  <data name="Admin.Overview.Proxies.AllCooling" xml:space="preserve"><value>كل الاتصالات في فترة تهدئة</value></data>
+  <data name="Admin.Overview.Errors.Title" xml:space="preserve"><value>أخطاء حديثة</value></data>
+  <data name="Admin.Overview.Errors.None" xml:space="preserve"><value>لا أخطاء في آخر {0} ساعة</value></data>
+  <data name="Admin.Overview.Errors.Some" xml:space="preserve"><value>{0} في آخر {1} ساعة</value></data>
+  <data name="Admin.Overview.Crawler.Title" xml:space="preserve"><value>الزاحف</value></data>
+  <data name="Admin.Overview.Crawler.Off" xml:space="preserve"><value>الزاحف متوقف</value></data>
+  <data name="Admin.Overview.Crawler.Waiting" xml:space="preserve"><value>يعمل، بانتظار أول تشغيل منذ بدء الموقع</value></data>
+  <data name="Admin.Overview.Crawler.Running" xml:space="preserve"><value>يعمل</value></data>
+  <data name="Admin.Overview.Crawler.Error" xml:space="preserve"><value>آخر تشغيل أبلغ عن خطأ</value></data>
+  <data name="Admin.Overview.Database.Title" xml:space="preserve"><value>قاعدة البيانات</value></data>
+  <data name="Admin.Overview.Database.Ok" xml:space="preserve"><value>متاحة</value></data>
+  <data name="Admin.Overview.Database.Down" xml:space="preserve"><value>غير متاحة</value></data>
+  <data name="Admin.Header.HomeSet" xml:space="preserve"><value>الرئيسية: {0}</value></data>
+  <data name="Admin.Header.HomeUnset" xml:space="preserve"><value>لم تُحدَّد مملكة رئيسية</value></data>
+  <data name="Admin.Header.CachedOnly" xml:space="preserve"><value>وضع المخزّن فقط: {0}</value></data>
+  <data name="Admin.Keys.Breaker.Closed" xml:space="preserve"><value>تعمل</value></data>
+  <data name="Admin.Keys.Breaker.Open" xml:space="preserve"><value>متوقفة</value></data>
+<!-- end kc batch 8 -->
 </root>

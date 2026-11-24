@@ -18,7 +18,7 @@ public class AuditLogTests
         using var f = new SiteFactory();
         var admin = await AdminSession.SignedInAsync(f);
 
-        var res = await admin.PostFormAsync("/admin?tab=controls", "/admin/cached-only", new() { ["enabled"] = "true" });
+        var res = await admin.PostFormAsync("/admin/controls", "/admin/cached-only", new() { ["enabled"] = "true" });
         Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
 
         var row = Assert.Single(await Rows(f, "admin.cached-only"));
@@ -62,7 +62,7 @@ public class AuditLogTests
         Assert.NotEqual(HttpStatusCode.OK, (await new AdminSession(f).GetAsync("/admin/audit")).StatusCode);
 
         var admin = await AdminSession.SignedInAsync(f);
-        await admin.PostFormAsync("/admin?tab=controls", "/admin/cache/clear", new());
+        await admin.PostFormAsync("/admin/controls", "/admin/cache/clear", new());
 
         var all = await (await admin.GetAsync("/admin/audit")).Content.ReadAsStringAsync();
         Assert.Contains("data-audit-action=\"admin.clear-cache\"", all);

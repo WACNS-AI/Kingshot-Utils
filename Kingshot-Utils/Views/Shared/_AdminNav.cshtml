@@ -1,53 +1,45 @@
-@* Owner page top: where you are (owner area, then the page name), sign-out, and the two-level owner navigation.
-   Row one picks an area (Site, Data, People, Tools, Safety); row two lists that area's pages.
-   Model: the active section id (see AdminNavigation).
-   ViewData["AdminNavToggle"] = true turns the Site pages into in-page Bootstrap tabs (the /admin page). *@
+@* Owner page top: the owner side rail (wide screens) or a top sheet (narrow screens), then the page header with where you are, the page name, a status chip and sign-out.
+   Both menus are in the DOM; CSS shows one per breakpoint. The sheet is a <details>, so it needs no script.
+   Model: the active section id (see AdminNavigation). *@
 @using Kingshot_Utils.Admin
+@using Kingshot_Utils.Features.Admin
 @model string
 @{
-    var toggle = ViewData["AdminNavToggle"] as bool? == true;
     var current = AdminNavigation.CategoryOf(Model);
     var section = AdminNavigation.Find(Model);
+    var pageName = section is null ? L["Admin.Title"] : L[section.LabelKey];
+    var status = ViewData[AdminHeadStatus.ViewDataKey] as AdminHeadStatus;
 }
+<aside class="admin-side">
+    <details class="admin-sheet">
+        <summary class="admin-sheet-toggle">
+            <span class="admin-sheet-label">@L["Admin.Menu.Open"]</span>
+            <span class="admin-sheet-where" dir="auto">@L[current.LabelKey]</span>
+            <svg class="summary-chevron" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" /></svg>
+        </summary>
+        <nav class="admin-sheet-body" aria-label="@L["Admin.Tabs"]">
+            <partial name="_AdminMenu" model="@Model" />
+        </nav>
+    </details>
+    <nav class="admin-rail" aria-label="@L["Admin.Tabs"]">
+        <partial name="_AdminMenu" model="@Model" />
+    </nav>
+</aside>
 <header class="admin-top">
     <div class="admin-head">
         <div class="admin-where">
             <p class="admin-eyebrow">@L["Admin.Title"] <span aria-hidden="true">·</span> @L[current.LabelKey]</p>
-            <h1 class="page-title" data-admin-title>@(section is null ? L["Admin.Title"] : L[section.LabelKey])</h1>
+            <h1 class="page-title" data-admin-title>@pageName</h1>
         </div>
-        <form method="post" action="/admin/logout">
-            @Html.AntiForgeryToken()
-            <button type="submit" class="btn btn-outline-primary">@L["Admin.SignOut"]</button>
-        </form>
+        <div class="admin-head-tools">
+            @if (status is not null)
+            {
+                <span class="admin-status-chip admin-status-chip--@status.Tone" data-admin-status="@status.Tone" role="status">@status.Text</span>
+            }
+            <form method="post" action="/admin/logout">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-primary">@L["Admin.SignOut"]</button>
+            </form>
+        </div>
     </div>
-
-    <nav class="admin-nav" aria-label="@L["Admin.Tabs"]">
-        <ul class="admin-cats">
-            @foreach (var c in AdminNavigation.Categories)
-            {
-                var here = c == current;
-                <li>
-                    <a class="admin-cat@(here ? " active" : "")" href="@c.Sections[0].Href" data-admin-cat="@c.Id" @(here ? "aria-current=true" : "")>@L[c.LabelKey]</a>
-                </li>
-            }
-        </ul>
-        <ul class="admin-subnav" @(toggle ? "role=tablist" : "") aria-label="@L[current.LabelKey]">
-            @foreach (var s in current.Sections)
-            {
-                var active = s.Id == Model;
-                <li @(toggle ? "role=presentation" : "")>
-                    @if (toggle)
-                    {
-                        <a class="admin-sub@(active ? " active" : "")" id="tab-@s.Id" href="@s.Href#pane-@s.Id" role="tab"
-                           data-bs-toggle="tab" data-bs-target="#pane-@s.Id" aria-controls="pane-@s.Id"
-                           data-admin-label="@L[s.LabelKey]" aria-selected="@(active ? "true" : "false")">@L[s.LabelKey]</a>
-                    }
-                    else
-                    {
-                        <a class="admin-sub@(active ? " active" : "")" href="@s.Href" @(active ? "aria-current=page" : "")>@L[s.LabelKey]</a>
-                    }
-                </li>
-            }
-        </ul>
-    </nav>
 </header>

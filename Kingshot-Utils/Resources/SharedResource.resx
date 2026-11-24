@@ -2128,11 +2128,6 @@
   <data name="Kvk.Behind" xml:space="preserve"><value>Behind by</value></data>
   <data name="Kvk.Level" xml:space="preserve"><value>Level on total score</value></data>
   <data name="Watch.QuietLink" xml:space="preserve"><value>See who has gone quiet</value></data>
-  <data name="Admin.Cat.Site" xml:space="preserve"><value>Site</value></data>
-  <data name="Admin.Cat.Data" xml:space="preserve"><value>Data</value></data>
-  <data name="Admin.Cat.People" xml:space="preserve"><value>People</value></data>
-  <data name="Admin.Cat.Tools" xml:space="preserve"><value>Tools</value></data>
-  <data name="Admin.Cat.Safety" xml:space="preserve"><value>Safety</value></data>
   <data name="Admin.Crawler.Card.Status" xml:space="preserve"><value>Status</value></data>
   <data name="Admin.Crawler.Card.Queue" xml:space="preserve"><value>Queue</value></data>
   <data name="Admin.Crawler.Card.Search" xml:space="preserve"><value>Search index</value></data>
@@ -2351,4 +2346,80 @@
   <data name="Admin.Traffic.LoadList" xml:space="preserve"><value>Show this list</value></data>
   <data name="Admin.Traffic.LoadListHint" xml:space="preserve"><value>Closed lists are not counted until you open them.</value></data>
 <!-- end kc batch 1b -->
+<!-- kc batch 8 -->
+  <data name="Admin.Cat.Overview" xml:space="preserve"><value>Overview</value></data>
+  <data name="Admin.Cat.Community" xml:space="preserve"><value>Community</value></data>
+  <data name="Admin.Cat.GiftCodes" xml:space="preserve"><value>Gift codes</value></data>
+  <data name="Admin.Cat.Members" xml:space="preserve"><value>Members &amp; access</value></data>
+  <data name="Admin.Cat.DataSources" xml:space="preserve"><value>Data sources</value></data>
+  <data name="Admin.Cat.SiteSecurity" xml:space="preserve"><value>Site &amp; security</value></data>
+  <data name="Admin.Menu.Open" xml:space="preserve"><value>Owner menu</value></data>
+  <data name="Admin.Tab.Overview" xml:space="preserve"><value>Overview</value></data>
+  <data name="Admin.Tab.EventTypes" xml:space="preserve"><value>Event types</value></data>
+  <data name="Admin.Settings.OverviewTitle" xml:space="preserve"><value>Owner overview</value></data>
+  <data name="Admin.Settings.OverviewHint" xml:space="preserve"><value>Counts errors from the last {0} hours</value></data>
+  <data name="Admin.Settings.OverviewWindow" xml:space="preserve"><value>Error window (hours)</value></data>
+  <data name="Admin.Settings.OverviewWindowHelp" xml:space="preserve"><value>How far back the Overview counts recent errors. 1 to 720.</value></data>
+  <data name="Admin.Error.OverviewWindowRange" xml:space="preserve"><value>The error window must be between 1 and 720 hours.</value></data>
+  <data name="Admin.Overview.Lede" xml:space="preserve"><value>What needs you right now. Everything here comes from what the site already stores; nothing on this page calls the game or MightPulse.</value></data>
+  <data name="Admin.Overview.NeedsHeading" xml:space="preserve"><value>Needs attention</value></data>
+  <data name="Admin.Overview.ClearHeading" xml:space="preserve"><value>All clear</value></data>
+  <data name="Admin.Overview.Nothing" xml:space="preserve"><value>Nothing needs you right now.</value></data>
+  <data name="Admin.Overview.HeaderClear" xml:space="preserve"><value>All clear</value></data>
+  <data name="Admin.Overview.HeaderNeeds" xml:space="preserve"><value>{0} need attention</value></data>
+  <data name="Admin.Overview.Open" xml:space="preserve"><value>Open</value></data>
+  <data name="Admin.Overview.SiteStatus" xml:space="preserve"><value>Site status and API quota</value></data>
+  <data name="Admin.Overview.Unknown" xml:space="preserve"><value>Could not be checked just now</value></data>
+  <data name="Admin.Overview.Level.Bad" xml:space="preserve"><value>Problem</value></data>
+  <data name="Admin.Overview.Level.Warn" xml:space="preserve"><value>Check</value></data>
+  <data name="Admin.Overview.Level.Ok" xml:space="preserve"><value>OK</value></data>
+  <data name="Admin.Overview.Level.Off" xml:space="preserve"><value>Off</value></data>
+  <data name="Admin.Overview.Level.Unknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="Admin.Overview.Claims.Title" xml:space="preserve"><value>Governor claims</value></data>
+  <data name="Admin.Overview.Claims.None" xml:space="preserve"><value>No claims waiting</value></data>
+  <data name="Admin.Overview.Claims.Waiting" xml:space="preserve"><value>{0} waiting for your decision</value></data>
+  <data name="Admin.Overview.Codes.Title" xml:space="preserve"><value>Gift codes to review</value></data>
+  <data name="Admin.Overview.Codes.None" xml:space="preserve"><value>The review queue is empty</value></data>
+  <data name="Admin.Overview.Codes.Waiting" xml:space="preserve"><value>{0} waiting to be approved or rejected</value></data>
+  <data name="Admin.Overview.Keys.Title" xml:space="preserve"><value>API keys</value></data>
+  <data name="Admin.Overview.Keys.None" xml:space="preserve"><value>No API keys added yet</value></data>
+  <data name="Admin.Overview.Keys.NoneUsable" xml:space="preserve"><value>None of the {0} keys can take calls</value></data>
+  <data name="Admin.Overview.Keys.Some" xml:space="preserve"><value>{0} of {1} keys can take calls</value></data>
+  <data name="Admin.Overview.Keys.All" xml:space="preserve"><value>All {0} keys can take calls</value></data>
+  <data name="Admin.Overview.Accounts.Title" xml:space="preserve"><value>MightPulse accounts</value></data>
+  <data name="Admin.Overview.Accounts.None" xml:space="preserve"><value>No accounts have keys yet</value></data>
+  <data name="Admin.Overview.Accounts.AllDown" xml:space="preserve"><value>None of the {0} accounts has a key that can take calls</value></data>
+  <data name="Admin.Overview.Accounts.SomeDown" xml:space="preserve"><value>{0} of {1} accounts have no key that can take calls</value></data>
+  <data name="Admin.Overview.Accounts.AllUp" xml:space="preserve"><value>All {0} accounts have a working key</value></data>
+  <data name="Admin.Overview.Redeem.Title" xml:space="preserve"><value>Auto-redeem</value></data>
+  <data name="Admin.Overview.Redeem.Off" xml:space="preserve"><value>Auto-redeem is switched off</value></data>
+  <data name="Admin.Overview.Redeem.Running" xml:space="preserve"><value>Running</value></data>
+  <data name="Admin.Overview.Redeem.Paused" xml:space="preserve"><value>Paused: {0}</value></data>
+  <data name="Admin.Overview.Pause.rate-limit" xml:space="preserve"><value>the game asked us to slow down</value></data>
+  <data name="Admin.Overview.Pause.exits" xml:space="preserve"><value>every connection is cooling down</value></data>
+  <data name="Admin.Overview.Pause.captcha" xml:space="preserve"><value>a captcha is blocking it</value></data>
+  <data name="Admin.Overview.Pause.owner" xml:space="preserve"><value>paused by you</value></data>
+  <data name="Admin.Overview.Proxies.Title" xml:space="preserve"><value>Proxies</value></data>
+  <data name="Admin.Overview.Proxies.Off" xml:space="preserve"><value>Auto-redeem is off, so no proxy is used</value></data>
+  <data name="Admin.Overview.Proxies.DirectOnly" xml:space="preserve"><value>Using the direct connection only</value></data>
+  <data name="Admin.Overview.Proxies.Ready" xml:space="preserve"><value>{0} of {1} connections ready</value></data>
+  <data name="Admin.Overview.Proxies.Some" xml:space="preserve"><value>{0} of {1} connections ready, the rest are cooling down</value></data>
+  <data name="Admin.Overview.Proxies.AllCooling" xml:space="preserve"><value>Every connection is cooling down</value></data>
+  <data name="Admin.Overview.Errors.Title" xml:space="preserve"><value>Recent errors</value></data>
+  <data name="Admin.Overview.Errors.None" xml:space="preserve"><value>None in the last {0} hours</value></data>
+  <data name="Admin.Overview.Errors.Some" xml:space="preserve"><value>{0} in the last {1} hours</value></data>
+  <data name="Admin.Overview.Crawler.Title" xml:space="preserve"><value>Crawler</value></data>
+  <data name="Admin.Overview.Crawler.Off" xml:space="preserve"><value>The crawler is switched off</value></data>
+  <data name="Admin.Overview.Crawler.Waiting" xml:space="preserve"><value>On, waiting for its first run since the site started</value></data>
+  <data name="Admin.Overview.Crawler.Running" xml:space="preserve"><value>Running</value></data>
+  <data name="Admin.Overview.Crawler.Error" xml:space="preserve"><value>Its last run reported an error</value></data>
+  <data name="Admin.Overview.Database.Title" xml:space="preserve"><value>Database</value></data>
+  <data name="Admin.Overview.Database.Ok" xml:space="preserve"><value>Reachable</value></data>
+  <data name="Admin.Overview.Database.Down" xml:space="preserve"><value>Not reachable</value></data>
+  <data name="Admin.Header.HomeSet" xml:space="preserve"><value>Home: {0}</value></data>
+  <data name="Admin.Header.HomeUnset" xml:space="preserve"><value>No home kingdom set</value></data>
+  <data name="Admin.Header.CachedOnly" xml:space="preserve"><value>Cached-only: {0}</value></data>
+  <data name="Admin.Keys.Breaker.Closed" xml:space="preserve"><value>Flowing</value></data>
+  <data name="Admin.Keys.Breaker.Open" xml:space="preserve"><value>Paused</value></data>
+<!-- end kc batch 8 -->
 </root>

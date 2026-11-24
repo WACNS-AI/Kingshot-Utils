@@ -41,7 +41,7 @@ public class TracingTests
         using var f = new SiteFactory();
         var admin = await AdminSession.SignedInAsync(f);
 
-        await admin.PostFormAsync("/admin?tab=controls", "/admin/cached-only", new() { ["enabled"] = "true" });
+        await admin.PostFormAsync("/admin/controls", "/admin/cached-only", new() { ["enabled"] = "true" });
         await f.Services.GetRequiredService<RequestLogWriter>().FlushAsync();
 
         var db = f.Services.GetRequiredService<IMySqlDb>();

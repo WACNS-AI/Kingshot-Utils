@@ -10,7 +10,7 @@
     var action = Model.Id is { } id ? $"/admin/event-types/{id.ToString(inv)}" : "/admin/event-types/new";
 }
 <div class="admin">
-<partial name="_AdminHead" model='("events", (string?)null)' />
+<partial name="_AdminHead" model='("eventtypes", (string?)null)' />
 <div class="admin-panes">
     @if (Model.Errors.Count > 0)
     {

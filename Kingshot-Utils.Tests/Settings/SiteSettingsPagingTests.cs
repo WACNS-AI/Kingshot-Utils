@@ -38,6 +38,7 @@ public class SiteSettingsPagingTests
             ["SummaryCacheSeconds"] = "60",
             ["SummaryTimeoutSeconds"] = "8",
             ["TrafficMaxWindowDays"] = "90",
+            ["OverviewWindowHours"] = "24",
         };
         foreach (var (k, v) in overrides ?? new())
             form[k] = v;
@@ -115,7 +116,7 @@ public class SiteSettingsPagingTests
         var owner = await AdminSession.SignedInAsync(f);
 
         var res = await owner.PostFormAsync(
-            "/admin",
+            "/admin/settings",
             "/admin/settings",
             Form(
                 new()
@@ -156,7 +157,7 @@ public class SiteSettingsPagingTests
         using var f = FactoryWith(fake);
         var owner = await AdminSession.SignedInAsync(f);
 
-        var res = await owner.PostFormAsync("/admin", "/admin/settings", Form(new() { [field] = value }));
+        var res = await owner.PostFormAsync("/admin/settings", "/admin/settings", Form(new() { [field] = value }));
 
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
         Assert.Contains($"data-admin-error=\"{code}\"", await res.Content.ReadAsStringAsync());
@@ -189,7 +190,7 @@ public class SiteSettingsPagingTests
             var key in new[] { "ListPageSize", "AdminListPageSize", "SummaryCacheSeconds", "SummaryTimeoutSeconds", "TrafficMaxWindowDays" }
         )
             form.Remove(key);
-        var res = await owner.PostFormAsync("/admin", "/admin/settings", form);
+        var res = await owner.PostFormAsync("/admin/settings", "/admin/settings", form);
 
         Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
         var s = await Settings(f);
@@ -207,7 +208,7 @@ public class SiteSettingsPagingTests
         using var f = FactoryWith(fake);
         var owner = await AdminSession.SignedInAsync(f);
 
-        var res = await owner.GetAsync("/admin?tab=settings");
+        var res = await owner.GetAsync("/admin/settings");
         var html = await res.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);

@@ -1,5 +1,7 @@
 using Kingshot_Utils.Features.Admin;
 using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.MightPulse.Keys;
+using Kingshot_Utils.Paging;
 using Kingshot_Utils.Settings;
 
 namespace Kingshot_Utils.Models;
@@ -22,6 +24,7 @@ public sealed class SettingsForm
     public int? HomeScoresRefreshMinutes { get; set; }
     public int? HomeDataRefreshMinutes { get; set; }
     public int? RefreshLogRetentionDays { get; set; }
+    public int? OverviewWindowHours { get; set; }
     public int? ListPageSize { get; set; }
     public int? AdminListPageSize { get; set; }
     public int? SummaryCacheSeconds { get; set; }
@@ -44,6 +47,7 @@ public sealed class SettingsForm
             HomeScoresRefreshMinutes = s.HomeScoresRefreshMinutes,
             HomeDataRefreshMinutes = s.HomeDataRefreshMinutes,
             RefreshLogRetentionDays = s.RefreshLogRetentionDays,
+            OverviewWindowHours = s.OverviewWindowHours,
             ListPageSize = s.ListPageSize,
             AdminListPageSize = s.AdminListPageSize,
             SummaryCacheSeconds = s.SummaryCacheSeconds,
@@ -63,12 +67,14 @@ public enum AdminTab
 /// <param name="Errors">Codes that map to <c>Admin.Error.{code}</c> resources.</param>
 /// <param name="Done">Whitelisted code of the action that just succeeded (<c>Admin.Done.{code}</c>).</param>
 /// <param name="Connection">Result of the last connection test, shown on the Controls tab.</param>
+/// <param name="KeyPage">One page of the Status tab's key list (null on every other tab).</param>
 public sealed record AdminPageModel(
     AdminTab Tab,
     SiteSettings Settings,
     SettingsForm Form,
-    AdminStatus Status,
+    AdminStatus? Status,
     IReadOnlyList<string> Errors,
     string? Done,
-    MightPulseStatus? Connection
+    MightPulseStatus? Connection,
+    Paged<ApiKeyHealth>? KeyPage = null
 );

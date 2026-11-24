@@ -500,36 +500,13 @@
     });
 })();
 
-// Owner pages: keep the page heading in step with the in-page tab, and open a folded settings group
-// when one of its fields fails validation, so the browser can show the field.
+// Owner pages: open a folded settings group when one of its fields fails validation, so the browser can show
+// the field. Both fold kinds carry the attribute: the owner settings (admin-fold) and the kc-fold cards.
 (function () {
     "use strict";
 
-    var title = document.querySelector("[data-admin-title]");
-
-    // Rows that scroll sideways on phones: bring the current item into view and fade the cut-off edge.
-    Array.prototype.forEach.call(document.querySelectorAll(".admin-cats, .admin-subnav"), function (row) {
-        var current = row.querySelector(".active");
-        if (current && row.scrollWidth > row.clientWidth) {
-            current.scrollIntoView({ block: "nearest", inline: "center" });
-        }
-        function edge() {
-            var max = row.scrollWidth - row.clientWidth;
-            row.classList.toggle("is-cut", max > 1 && Math.abs(row.scrollLeft) < max - 1);
-        }
-        edge();
-        row.addEventListener("scroll", edge, { passive: true });
-        window.addEventListener("resize", edge);
-    });
-    document.addEventListener("shown.bs.tab", function (e) {
-        var label = e.target && e.target.getAttribute("data-admin-label");
-        if (title && label) {
-            title.textContent = label;
-        }
-    });
-
     document.addEventListener("invalid", function (e) {
-        var fold = e.target && e.target.closest && e.target.closest("details.admin-fold");
+        var fold = e.target && e.target.closest && e.target.closest("details.admin-fold, details.kc-fold");
         if (fold && !fold.open) {
             fold.open = true;
         }

@@ -5,40 +5,42 @@
 }
 
 <section class="signin" aria-labelledby="signin-title">
-    <h1 id="signin-title" class="page-title">@L["Admin.Login.Title"]</h1>
+    <div class="kc-panel kc-panel--gold signin-panel">
+        <h1 id="signin-title" class="kc-section-title page-title">@L["Admin.Login.Title"]</h1>
 
-    @if (!Model.IsConfigured)
-    {
-        <div class="notice notice--warn" role="alert" data-login-unconfigured>
-            <span class="notice-swatch" aria-hidden="true"></span>
-            <p class="notice-text">@L["Admin.NotConfigured"]</p>
-        </div>
-    }
-    else
-    {
-        if (Model.Outcome == LoginOutcome.LockedOut)
+        @if (!Model.IsConfigured)
         {
-            <div class="notice notice--error" role="alert" data-login-locked>
+            <div class="notice notice--warn" role="alert" data-login-unconfigured>
                 <span class="notice-swatch" aria-hidden="true"></span>
-                <p class="notice-text">@L["Admin.Login.LockedOut"]</p>
+                <p class="notice-text">@L["Admin.NotConfigured"]</p>
             </div>
         }
-        else if (Model.Outcome == LoginOutcome.WrongPassword)
+        else
         {
-            <div class="notice notice--error" role="alert" data-login-error>
-                <span class="notice-swatch" aria-hidden="true"></span>
-                <p class="notice-text">@L["Admin.Login.Wrong"]</p>
-            </div>
-        }
+            if (Model.Outcome == LoginOutcome.LockedOut)
+            {
+                <div class="notice notice--error" role="alert" data-login-locked>
+                    <span class="notice-swatch" aria-hidden="true"></span>
+                    <p class="notice-text">@L["Admin.Login.LockedOut"]</p>
+                </div>
+            }
+            else if (Model.Outcome == LoginOutcome.WrongPassword)
+            {
+                <div class="notice notice--error" role="alert" data-login-error>
+                    <span class="notice-swatch" aria-hidden="true"></span>
+                    <p class="notice-text">@L["Admin.Login.Wrong"]</p>
+                </div>
+            }
 
-        <form method="post" action="/admin/login">
-            @Html.AntiForgeryToken()
-            <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
-            <label class="form-label" for="password">@L["Admin.Login.Password"]</label>
-            <input class="form-control" id="password" name="password" type="password"
-                   autocomplete="current-password" required autofocus />
-            <button type="submit" class="btn btn-primary">@L["Admin.Login.Submit"]</button>
-        </form>
-        <p class="signin-alt"><a href="/signin" data-site-signin-link>@L["Admin.Login.SiteSignIn"]</a></p>
-    }
+            <form method="post" action="/admin/login">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+                <label class="form-label" for="password">@L["Admin.Login.Password"]</label>
+                <input class="form-control" id="password" name="password" type="password"
+                       autocomplete="current-password" required autofocus />
+                <button type="submit" class="kc-btn">@L["Admin.Login.Submit"]</button>
+            </form>
+            <p class="signin-alt"><a href="/signin" data-site-signin-link>@L["Admin.Login.SiteSignIn"]</a></p>
+        }
+    </div>
 </section>

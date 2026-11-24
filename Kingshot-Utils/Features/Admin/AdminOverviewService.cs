@@ -1,0 +1,90 @@
+using Kingshot_Utils.Crawler;
+using Kingshot_Utils.GiftCodes.Redeem;
+using Kingshot_Utils.MightPulse.Keys;
+using Kingshot_Utils.Settings;
+
+namespace Kingshot_Utils.Features.Admin;
+
+/// <summary>
+/// Gathers the nine Overview checks, one after another, from in-memory state and cheap counts only. A check that fails
+/// becomes "Could not be checked" and the rest still run. Never calls the MightPulse usage endpoint, and never
+/// CrawlerJob.StatsAsync (which groups the whole crawl queue).
+/// </summary>
+public sealed class AdminOverviewService(
+    AdminOverviewStore store,
+    ApiKeyPool pool,
+    GiftRedeemService redeem,
+    IRedeemExits exits,
+    CrawlerJob crawler,
+    ISiteSettingsService settings,
+    TimeProvider time,
+    ILogger<AdminOverviewService> logger
+)
+{
+    public async Task<AdminOverview> GetAsync(CancellationToken ct = default)
+    {
+        var s = await settings.GetAsync(ct);
+        var now = time.GetUtcNow();
+        var nowUtc = now.UtcDateTime;
+        var items = new List<AttentionItem>();
+
+        items.Add(await RunAsync("claims", "/admin/claims", async () => AttentionRules.Claims(await store.OpenClaimCountAsync(ct))));
+        items.Add(await RunAsync("codes", "/admin/gift-codes", async () => AttentionRules.Codes(await store.PendingCodeCountAsync(ct))));
+        items.Add(await RunAsync("keys", "/admin/keys", async () => AttentionRules.Keys(await KeysAsync(ct), now)));
+        items.Add(await RunAsync("accounts", "/admin/api-accounts", async () => AttentionRules.Accounts(await KeysAsync(ct), now)));
+        items.Add(
+            await RunAsync(
+                "redeem",
+                "/admin/gift-redeem",
+                async () => AttentionRules.Redeem(s.GiftRedeemEnabled, await redeem.StateAsync(ct), nowUtc)
+            )
+        );
+        items.Add(
+            await RunAsync(
+                "proxies",
+                "/admin/gift-redeem#redeem-exits",
+                () => Task.FromResult(AttentionRules.Proxies(s.GiftRedeemEnabled, exits.Status(s), nowUtc))
+            )
+        );
+        items.Add(
+            await RunAsync(
+                "errors",
+                "/admin/errors",
+                async () =>
+                {
+                    var (count, capped) = await store.RecentErrorCountAsync(s.OverviewWindowHours, ct);
+                    return AttentionRules.Errors(count, capped, s.OverviewWindowHours);
+                }
+            )
+        );
+        items.Add(
+            await RunAsync(
+                "crawler",
+                "/admin/crawler",
+                () => Task.FromResult(AttentionRules.Crawler(s.CrawlerEnabled, crawler.LastTickUtc, crawler.LastError))
+            )
+        );
+        items.Add(await RunAsync("database", "/admin/status", async () => AttentionRules.Database(await store.PingAsync(ct))));
+
+        return new AdminOverview(items);
+
+        async Task<IReadOnlyList<ApiKeyHealth>> KeysAsync(CancellationToken token)
+        {
+            await pool.EnsureLoadedAsync(token);
+            return pool.Snapshot();
+        }
+
+        async Task<AttentionItem> RunAsync(string id, string href, Func<Task<AttentionItem>> check)
+        {
+            try
+            {
+                return await check();
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                logger.LogWarning(ex, "Overview check {Id} failed", id);
+                return AttentionRules.Unknown(id, href);
+            }
+        }
+    }
+}

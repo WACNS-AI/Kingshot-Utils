@@ -1,0 +1,27 @@
+@* The owner menu: one link per area, and the pages of the current area under it.
+   Shared by the rail and the top sheet in _AdminNav, so the links exist twice in the DOM and CSS shows one.
+   Model: the active section id (see AdminNavigation). *@
+@using Kingshot_Utils.Admin
+@model string
+@{
+    var current = AdminNavigation.CategoryOf(Model);
+}
+<ul class="admin-menu">
+    @foreach (var c in AdminNavigation.Categories)
+    {
+        var here = c == current;
+        <li>
+            <a class="admin-cat@(here ? " active" : "")" href="@c.Sections[0].Href" data-admin-cat="@c.Id" @(here ? "aria-current=true" : "")>@L[c.LabelKey]</a>
+            @if (here)
+            {
+                <ul class="admin-subnav">
+                    @foreach (var s in c.Sections)
+                    {
+                        var active = s.Id == Model;
+                        <li><a class="admin-sub@(active ? " active" : "")" href="@s.Href" @(active ? "aria-current=page" : "")>@L[s.LabelKey]</a></li>
+                    }
+                </ul>
+            }
+        </li>
+    }
+</ul>
