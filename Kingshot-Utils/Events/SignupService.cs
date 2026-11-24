@@ -159,6 +159,27 @@ public sealed class SignupService(
             .Select(r => r.ToSignup())
             .ToList();
 
+    /// <summary>The sign-ups of the given governor IDs in one event, in the order of <see cref="ListAsync"/>. No query for no IDs.</summary>
+    public async Task<IReadOnlyList<Signup>> ListByGovernorsAsync(
+        long eventId,
+        IEnumerable<string> governorIds,
+        CancellationToken ct = default
+    )
+    {
+        var ids = governorIds.Distinct().ToArray();
+        if (ids.Length == 0)
+            return [];
+        return (
+            await db.QueryAsync<Row>(
+                $"SELECT {Columns} FROM event_signups WHERE event_id = @eventId AND governor_id IN @ids ORDER BY power IS NULL, power DESC, created_utc, id",
+                new { eventId, ids },
+                ct: ct
+            )
+        )
+            .Select(r => r.ToSignup())
+            .ToList();
+    }
+
     public async Task<long> CountAsync(long eventId, CancellationToken ct = default) =>
         await db.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM event_signups WHERE event_id = @eventId", new { eventId }, ct);
 

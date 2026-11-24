@@ -16,7 +16,8 @@ public sealed record SignupListItem(EventInstance Event, EventType Type, long Co
 public sealed record SignupNextLink(string Slug, string Name);
 
 /// <summary>The published lineup page.</summary>
-public sealed record LineupPageVm(EventInstance Event, EventType Type, LineupVm Lineup, string PageUrl);
+/// <param name="Bench">One page of the bench (the players without a place), from the database.</param>
+public sealed record LineupPageVm(EventInstance Event, EventType Type, LineupVm Lineup, Paged<LineupMember> Bench, string PageUrl);
 
 /// <param name="Events">The upcoming and open events, one page.</param>
 /// <param name="Past">The past events, one page; null unless <paramref name="PastOpen"/>.</param>
@@ -273,12 +274,17 @@ public sealed class SignupsController(
 
     /// <summary>The published lineup; 404 until the owner publishes it.</summary>
     [HttpGet("{code}/lineup")]
-    public async Task<IActionResult> Lineup(string code, CancellationToken ct)
+    public async Task<IActionResult> Lineup(string code, int? bench, CancellationToken ct)
     {
         if (await LoadAsync(code, ct) is not ({ } ev, { } type) || ev.LineupPublishedUtc is null || !type.HasTeams)
             return NotFound();
-        var lineup = LineupVm.Arrange(type, await signups.ListAsync(ev.Id, ct), await lineups.GetAsync(ev.Id, ct));
-        return View(new LineupPageVm(ev, type, lineup, AbsoluteUrl($"/sign-ups/{ev.Code}/lineup")));
+        var size = (await settings.GetAsync(ct)).ListPageSize;
+        // The teams are bounded by the type (teams x rows x row size); the bench is paged in SQL.
+        var placed = await lineups.PlacedAsync(ev.Id, type, ct);
+        var placedSignups = await signups.ListByGovernorsAsync(ev.Id, placed.Select(p => p.GovernorId), ct);
+        var lineup = LineupVm.Arrange(type, placedSignups, placed);
+        var benchPage = await lineups.BenchPageAsync(ev.Id, type, PageRequest.From(bench, size), ct);
+        return View(new LineupPageVm(ev, type, lineup, benchPage, AbsoluteUrl($"/sign-ups/{ev.Code}/lineup")));
     }
 
     [HttpGet("{code}/lineup/qr.svg")]
