@@ -1,0 +1,16 @@
+@using Kingshot_Utils.Features
+@model KingdomGoFormVm
+<form class="kvk-go" method="get" action="@Model.Action" role="search" novalidate>
+    <label class="form-label" for="kvk-go-kid">@L["Kingdoms.GoLabel"]</label>
+    <div class="kvk-go-row">
+        <input class="form-control num@(Model.Invalid ? " is-invalid" : "")" id="kvk-go-kid" name="kid" type="text"
+               inputmode="numeric" autocomplete="off" spellcheck="false" dir="ltr" maxlength="12"
+               value="@Model.Value" aria-describedby="@(Model.Invalid ? "kvk-go-error" : null)"
+               aria-invalid="@(Model.Invalid ? "true" : null)" />
+        <button type="submit" class="kc-btn">@L["Kingdoms.GoSubmit"]</button>
+    </div>
+    @if (Model.Invalid)
+    {
+        <p class="field-error" id="kvk-go-error" data-validation="KingdomGo">@L["Validation.KingdomGo"]</p>
+    }
+</form>

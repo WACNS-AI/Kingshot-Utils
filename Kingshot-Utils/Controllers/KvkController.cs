@@ -41,6 +41,8 @@ public sealed class KvkController(KvkService kvk, Kingshot_Utils.Accounts.HomeKi
         if (page.Status == MightPulseStatus.NotFound)
         {
             Response.StatusCode = StatusCodes.Status404NotFound;
+            var empty = await kvk.EmptyFactsAsync(kid, ct);
+            return View(nameof(Index), new KvkPageVm(kid, page, null, false, empty));
         }
 
         return View(nameof(Index), new KvkPageVm(kid, page, null, false));

@@ -2,11 +2,14 @@
 @using Kingshot_Utils.Features
 @using Kingshot_Utils.Features.Kvk
 @using Kingshot_Utils.MightPulse
+@inject Kingshot_Utils.Access.IAccessService Access
 @model KvkPageVm
 @{
     ViewData["Title"] = L["Kvk.Title"].Value;
     var data = Model.Page;
     var k = data?.Model;
+    var pairingsOpen = await Access.GateAsync("kvk.matchups", Context.RequestAborted) is not Kingshot_Utils.Access.FeatureGate.Hidden;
+    var kidText = Model.Kid?.ToString(CultureInfo.InvariantCulture) ?? "";
 }
 @section Head {
     @if (KvkRefresh.Seconds(data) is { } retry)
@@ -18,58 +21,78 @@
 @if (data is null)
 {
     <h1 class="page-title">@L["Kvk.Title"]</h1>
-    <p class="lede">@L["Kvk.Lede"]</p>
-    <partial name="_KingdomGoForm" model='new KingdomGoFormVm("/kvk/go", "Kvk.GoTitle", Model.GoValue, Model.GoInvalid)' />
-    <p class="meta"><a href="/kvk/matchups">@L["Kvk.AllMatchups"]</a></p>
+    <section class="kc-hero kvk-hero kc-rise" aria-labelledby="kvk-pick-title">
+        <span class="kc-sheen" aria-hidden="true"></span>
+        <span class="kc-chip">@L["Kvk.Title"]</span>
+        <h2 id="kvk-pick-title" class="kvk-hero-title">@L["Kvk.Pick.Title"]</h2>
+        <p class="kc-feed-meta">@L["Kvk.Lede"]</p>
+        <partial name="_KvkGo" model='new KingdomGoFormVm("/kvk/go", "Kvk.GoTitle", Model.GoValue, Model.GoInvalid)' />
+    </section>
+    @if (pairingsOpen)
+    {
+        <div class="kc-feed">
+            <a class="kc-feed-row" href="/kvk/matchups">
+                <span class="kc-feed-icon kc-feed-icon--info" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span>
+                <span><span class="kc-feed-title">@L["Kvk.AllMatchups"]</span></span>
+            </a>
+        </div>
+    }
     return;
 }
 
-@functions {
-    private string StageLabel(string? stage)
-    {
-        if (string.IsNullOrWhiteSpace(stage)) return "";
-        var text = L[$"Kvk.Stage.{stage.Trim().ToLowerInvariant()}"];
-        return text.ResourceNotFound ? stage.Trim() : text.Value;
-    }
-}
-
-<h1 class="page-title">@L["Kvk.Title"]</h1>
-
 @if (k is null)
 {
-    @if (data.Status == MightPulseStatus.NotFound && Model.Kid is { } noKid)
+    <h1 class="page-title">@L["Kvk.Title"]</h1>
+    @if (data.Status == MightPulseStatus.NotFound && Model.Kid is not null)
     {
         @* MightPulse says not found both for a kingdom with no KvK this season and for a wrong number. *@
-        <div class="notice notice--info" role="status" data-kvk-none>
-            <span class="notice-swatch" aria-hidden="true"></span>
-            <p class="notice-text">@L["Kvk.NoMatchup", noKid.ToString(CultureInfo.InvariantCulture)]</p>
+
+        <section class="kc-panel kvk-empty kc-rise" data-kvk-none role="status" aria-labelledby="kvk-empty-title">
+            <span class="kc-feed-icon kc-feed-icon--info kvk-empty-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><line x1="19" x2="21" y1="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" x2="9" y1="14" y2="18"/><line x1="7" x2="4" y1="17" y2="20"/><line x1="3" x2="5" y1="19" y2="21"/></svg></span>
+            <h2 id="kvk-empty-title" class="kvk-empty-title">@L["Kvk.Empty.Title", kidText]</h2>
+            <p class="kvk-empty-body">@L["Kvk.Empty.Body"]</p>
+            @if (Model.Empty is { } e && e.Season is { } s && !e.KingdomInDraw)
+            {
+                <p class="kvk-empty-fact" data-kvk-draw>@L["Kvk.Empty.NotDrawn", s.ToString(CultureInfo.CurrentCulture), e.Pairings.ToString("N0", NumberHtmlExtensions.DisplayFormat()), kidText]</p>
+            }
+            <partial name="_KvkGo" model='new KingdomGoFormVm("/kvk/go", "Kvk.GoTitle", null, false)' />
+        </section>
+        <div class="kc-tiles kvk-empty-tiles">
+            <a class="kc-tile kc-rise" href="/kingdoms/@kidText" style="--kc-delay: 0ms"><span class="kc-tile-icon kc-tile-icon--gold" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/></svg></span>@L["Kvk.Empty.TileKingdom", kidText]</a>
+            @if (pairingsOpen)
+            {
+                <a class="kc-tile kc-rise" href="/kvk/matchups" style="--kc-delay: 60ms"><span class="kc-tile-icon kc-tile-icon--crimson" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m4 20 8-8M14 4l6 6-8 8-6-6Z"/></svg></span>@L["Kvk.Empty.TileAll"]</a>
+            }
+            <a class="kc-tile kc-rise" href="/events" style="--kc-delay: 120ms"><span class="kc-tile-icon kc-tile-icon--sage" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16"/></svg></span>@L["Nav.Events"]</a>
         </div>
     }
     else
     {
         <partial name="_ApiProblem" model="data.Status" />
+        <p class="meta">
+            <a href="/kvk">@L["Kvk.TryAnother"]</a>
+            @if (pairingsOpen)
+            {
+                <span aria-hidden="true">·</span>
+                <a href="/kvk/matchups">@L["Kvk.AllMatchups"]</a>
+            }
+        </p>
     }
-    <p class="meta">
-        <a href="/kvk">@L["Kvk.TryAnother"]</a>
-        <span aria-hidden="true">·</span>
-        <a href="/kvk/matchups">@L["Kvk.AllMatchups"]</a>
-    </p>
     return;
 }
 
-<p class="kvk-season meta">
-    @if (k.Season is { } season)
-    {
-        <span>@L["Kvk.Season", season.ToString(CultureInfo.CurrentCulture)]</span>
-    }
-    @if (!string.IsNullOrEmpty(k.Stage))
-    {
-        <span>@StageLabel(k.Stage)</span>
-    }
-</p>
+<h1 class="page-title">@L["Kvk.Title"]</h1>
 <partial name="_DataStatus" model="data.DataStatus" />
 
 <partial name="_Matchup" model="k" />
 <partial name="_HeadToHead" model="k" />
 
-<p class="kvk-more"><a href="/kvk/matchups">@L["Kvk.AllMatchups"]</a></p>
+@if (pairingsOpen)
+{
+    <div class="kc-feed">
+        <a class="kc-feed-row" href="/kvk/matchups">
+            <span class="kc-feed-icon kc-feed-icon--info" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span>
+            <span><span class="kc-feed-title">@L["Kvk.AllMatchups"]</span></span>
+        </a>
+    </div>
+}
