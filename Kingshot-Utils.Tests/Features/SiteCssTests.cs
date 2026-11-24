@@ -436,7 +436,10 @@ public class SiteCssTests
         var css = SiteCss;
         Assert.Equal(1, Regex.Matches(css, Regex.Escape(AdminOpen)).Count);
         Assert.Equal(1, Regex.Matches(css, Regex.Escape(AdminClose)).Count);
-        Assert.Empty(css[(css.IndexOf(AdminClose, StringComparison.Ordinal) + AdminClose.Length)..].Trim());
+        // Later batches add their own marked blocks after this one; nothing unmarked may follow it.
+        var after = css[(css.IndexOf(AdminClose, StringComparison.Ordinal) + AdminClose.Length)..];
+        var unmarked = Regex.Replace(after, @"/\* ==== kc batch [^*]*==== \*/.*?/\* ==== end kc batch [^*]*==== \*/", "", RegexOptions.Singleline);
+        Assert.Empty(unmarked.Trim());
     }
 
     [Fact]
@@ -488,5 +491,65 @@ public class SiteCssTests
     {
         var block = AdminBlock;
         Assert.DoesNotMatch(@"#[0-9A-Fa-f]{3,8}\b|\brgba?\(", Regex.Replace(block, @"var\([^)]*\)", ""));
+    }
+
+    private const string Batch3Open = "/* ==== kc batch 3: scout ==== */";
+    private const string Batch3Close = "/* ==== end kc batch 3 ==== */";
+
+    private static string Batch3Block
+    {
+        get
+        {
+            var css = SiteCss;
+            var start = css.IndexOf(Batch3Open, StringComparison.Ordinal);
+            var end = css.IndexOf(Batch3Close, StringComparison.Ordinal);
+            Assert.True(start >= 0 && end > start, "batch 3 block markers missing or out of order");
+            return css[start..(end + Batch3Close.Length)];
+        }
+    }
+
+    [Fact]
+    public void Batch3_block_is_delimited_and_at_the_end()
+    {
+        var css = SiteCss;
+        Assert.Equal(1, Regex.Matches(css, Regex.Escape(Batch3Open)).Count);
+        Assert.Equal(1, Regex.Matches(css, Regex.Escape(Batch3Close)).Count);
+        Assert.True(css.IndexOf(Batch3Open, StringComparison.Ordinal) < css.IndexOf(Batch3Close, StringComparison.Ordinal));
+        var after = css[(css.IndexOf(Batch3Close, StringComparison.Ordinal) + Batch3Close.Length)..];
+        // Only other batch blocks may follow the scout block.
+        Assert.DoesNotMatch(@"/\* ==== (?!kc batch |end kc batch )", after);
+    }
+
+    [Fact]
+    public void Batch3_block_has_no_raw_colours()
+    {
+        Assert.DoesNotMatch(@"#[0-9A-Fa-f]{3,8}\b|\brgba?\(|\bhsla?\(", Regex.Replace(Batch3Block, @"var\([^)]*\)", ""));
+    }
+
+    [Fact]
+    public void Batch3_motion_stops_under_reduced_motion()
+    {
+        var names = Regex.Matches(Batch3Block, @"@keyframes ([\w-]+)").Select(m => m.Groups[1].Value).ToList();
+        Assert.All(names, name => Assert.Matches(@"^(kc|sc)-", name));
+
+        var global =
+            "@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: 0s !important; } }";
+        var normalized = Regex.Replace(SiteCss, @"\s+", " ");
+        var rule = normalized.IndexOf(global, StringComparison.Ordinal);
+        Assert.True(rule >= 0, "the global reduced-motion rule is missing");
+        Assert.True(
+            rule < normalized.IndexOf(Batch3Close, StringComparison.Ordinal),
+            "the global reduced-motion rule must precede the end of the file"
+        );
+    }
+
+    [Fact]
+    public void Scout_row_name_is_a_44px_flex_target()
+    {
+        var body = Regex.Match(Batch3Block, @"\.sc-row-name\s*\{([^}]*)\}").Groups[1].Value;
+        Assert.NotEmpty(body);
+        Assert.Matches(@"display:\s*flex\s*;", body);
+        Assert.Matches(@"align-items:\s*center\s*;", body);
+        Assert.Matches(@"min-block-size:\s*44px\s*;", body);
     }
 }

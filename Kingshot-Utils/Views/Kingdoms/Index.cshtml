@@ -1,13 +1,13 @@
 @using System.Globalization
 @using Kingshot_Utils.Features.Kingdoms
 @using Kingshot_Utils.MightPulse
+@using Kingshot_Utils.Paging
 @model KingdomsIndexVm
 @{
     ViewData["Title"] = L["Kingdoms.Title"].Value;
     var data = Model.Page;
     var list = data.Model;
-    string Inv(long? v) => v?.ToString(CultureInfo.InvariantCulture) ?? "";
-    string Pg(int n) => n.ToString(CultureInfo.InvariantCulture);
+    var inv = CultureInfo.InvariantCulture;
 }
 @section Head {
     @if (data.Status == MightPulseStatus.Pending)
@@ -16,11 +16,18 @@
     }
 }
 
-<h1 class="page-title">@L["Kingdoms.Title"]</h1>
-<p class="lede">@L["Kingdoms.Lede"]</p>
-
-<section class="panel panel--narrow" aria-labelledby="go-title">
-    <h2 id="go-title" class="panel-title">@L["Kingdoms.GoTitle"]</h2>
+<section class="kc-hero kc-rise" aria-labelledby="kingdoms-title-hero">
+    <span class="kc-sheen" aria-hidden="true"></span>
+    <h1 id="kingdoms-title-hero" class="page-title">@L["Kingdoms.Title"]</h1>
+    <p class="lede">@L["Kingdoms.Lede"]</p>
+    @if (Model.Home is { } home)
+    {
+        <p class="sc-home">
+            <a class="kc-chip" href="/kingdoms/@home.Kid.ToString(inv)">
+                @L["Scout.Kingdom.YourKingdom"] <span class="num" dir="ltr">@home.Kid.ToString(inv)</span>
+            </a>
+        </p>
+    }
     <form class="id-form" method="get" action="/kingdoms/go" role="search" novalidate>
         <div class="id-form-row">
             <label class="form-label" for="kingdom-kid">@L["Kingdoms.GoLabel"]</label>
@@ -37,69 +44,51 @@
     </form>
 </section>
 
-<h2 id="kingdoms-title" class="section-head">@L["Kingdoms.ListTitle"]</h2>
+<h2 id="kingdoms-title" class="kc-section-title">@L["Kingdoms.ListTitle"]</h2>
 <partial name="_DataStatus" model="data.DataStatus" />
 <partial name="_ApiProblem" model="data.Status" />
 
 @if (list is not null)
 {
-    @if (list.Items.Count == 0)
+    @if (list.IsEmpty)
     {
         <p class="meta">@L["Kingdoms.NoRows"]</p>
     }
     else
     {
-        <p class="meta sort-hint" id="kingdoms-hint">@L["Players.SortHint"]</p>
-        <div class="table-responsive panel panel--flush">
-            <table class="data-table" data-sortable aria-labelledby="kingdoms-title" aria-describedby="kingdoms-hint">
-                <thead>
-                <tr>
-                    <partial name="_SortHead" model='("Kingdoms.Kingdom", "num", false, true)' />
-                    <partial name="_SortHead" model='("Players.Power", "num", true, false)' />
-                    <partial name="_SortHead" model='("Players.PowerRank", "num", true, true)' />
-                    <partial name="_SortHead" model='("Kingdoms.Players", "num", true, false)' />
-                    <partial name="_SortHead" model='("Kingdoms.Alliances", "num", true, false)' />
-                </tr>
-                </thead>
-                <tbody>
-                @foreach (var k in list.Items)
-                {
-                    <tr>
-                        <th scope="row" data-value="@Pg(k.Kid)">
-                            <a href="/kingdoms/@Pg(k.Kid)">@L["Players.KingdomLink", Pg(k.Kid)]</a>
-                            @if (!string.IsNullOrWhiteSpace(k.Name))
-                            {
-                                <span class="cell-sub">@Html.GameName(k.Name)</span>
-                            }
-                        </th>
-                        <td class="cell-num" data-value="@Inv(k.Power)">@Html.CompactNumber(k.Power, nullMark: true)</td>
-                        <td class="cell-num" data-value="@Inv(k.PowerRank)">@Html.Rank(k.PowerRank, nullMark: true)</td>
-                        <td class="cell-num" data-value="@Inv(k.PlayerCount)">@Html.CompactNumber(k.PlayerCount, nullMark: true)</td>
-                        <td class="cell-num" data-value="@Inv(k.AllianceCount)">@Html.CompactNumber(k.AllianceCount, nullMark: true)</td>
-                    </tr>
-                }
-                </tbody>
-            </table>
-        </div>
-
-        <nav class="pager" aria-label="@L["Kingdoms.Pager"]">
-            @if (list.Page > 1)
+        <ul class="kc-feed sc-results" aria-labelledby="kingdoms-title">
+            @foreach (var k in list.Items)
             {
-                <a class="pager-link" rel="prev" href="/kingdoms?page=@Pg(list.Page - 1)">@L["Kingdoms.Prev"]</a>
+                <li class="sc-row" data-kingdom-row="@k.Kid.ToString(inv)">
+                    <span class="sc-row-tile" aria-hidden="true">
+                        @if (!string.IsNullOrWhiteSpace(k.BannerUrl))
+                        {
+                            <img class="sc-row-banner" src="@k.BannerUrl" alt="" width="44" height="44" loading="lazy" />
+                        }
+                        else
+                        {
+                            <span class="kc-feed-icon kc-feed-icon--gold sc-row-icon"></span>
+                        }
+                    </span>
+                    <div class="sc-row-body">
+                        <a class="sc-row-name" href="/kingdoms/@k.Kid.ToString(inv)">@L["Players.KingdomLink", k.Kid.ToString(inv)]</a>
+                        @if (!string.IsNullOrWhiteSpace(k.Name))
+                        {
+                            <div class="sc-row-sub" dir="auto">@Html.GameName(k.Name)</div>
+                        }
+                        <div class="kc-feed-meta sc-row-meta">
+                            <span>@L["Kingdoms.Players"] <span class="num" dir="ltr">@Html.CompactNumber(k.PlayerCount, nullMark: true)</span></span>
+                            <span>@L["Kingdoms.Alliances"] <span class="num" dir="ltr">@Html.CompactNumber(k.AllianceCount, nullMark: true)</span></span>
+                            <span class="kc-chip">@L["Players.PowerRank"] <span class="num" dir="ltr">@Html.Rank(k.PowerRank, nullMark: true)</span></span>
+                        </div>
+                    </div>
+                    <span class="sc-row-aside num">
+                        <span class="visually-hidden">@L["Players.Power"]</span>
+                        @Html.CompactNumber(k.Power, nullMark: true)
+                    </span>
+                </li>
             }
-            else
-            {
-                <span class="pager-link pager-link--off" aria-hidden="true">@L["Kingdoms.Prev"]</span>
-            }
-            <span class="pager-where num">@L["Kingdoms.PageOf", list.Page.ToString("N0", NumberHtmlExtensions.DisplayFormat()), list.Pages.ToString("N0", NumberHtmlExtensions.DisplayFormat())]</span>
-            @if (list.Page < list.Pages)
-            {
-                <a class="pager-link" rel="next" href="/kingdoms?page=@Pg(list.Page + 1)">@L["Kingdoms.Next"]</a>
-            }
-            else
-            {
-                <span class="pager-link pager-link--off" aria-hidden="true">@L["Kingdoms.Next"]</span>
-            }
-        </nav>
+        </ul>
+        <partial name="_Pager" model="PagerVm.For(list)" />
     }
 }

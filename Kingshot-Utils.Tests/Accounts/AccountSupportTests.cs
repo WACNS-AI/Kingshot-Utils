@@ -29,6 +29,7 @@ public class AccountSupportTests
     [Theory]
     [InlineData("ada", "A")]
     [InlineData("  سارة", "س")]
+    [InlineData("\U0001F600 ada", "\U0001F600")]
     [InlineData("", "?")]
     [InlineData(null, "?")]
     public void Initial_takes_the_first_text_element(string? name, string expected) => Assert.Equal(expected, AvatarUrl.Initial(name));

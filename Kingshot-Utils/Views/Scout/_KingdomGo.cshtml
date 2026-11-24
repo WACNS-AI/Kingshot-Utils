@@ -1,0 +1,16 @@
+@using Kingshot_Utils.Features.Scout
+@model ScoutHubVm
+<form class="id-form" method="get" action="/kingdoms/go" role="search" novalidate>
+    <div class="id-form-row">
+        <label class="form-label" for="kingdom-kid">@L["Kingdoms.GoLabel"]</label>
+        <input class="form-control num@(Model.GoInvalid ? " is-invalid" : "")" id="kingdom-kid" name="kid" type="text"
+               inputmode="numeric" autocomplete="off" spellcheck="false" dir="ltr" maxlength="12"
+               value="@Model.GoValue" aria-describedby="@(Model.GoInvalid ? "go-error" : null)"
+               aria-invalid="@(Model.GoInvalid ? "true" : null)" />
+    </div>
+    @if (Model.GoInvalid)
+    {
+        <p class="field-error" id="go-error" data-validation="KingdomGo">@L["Validation.KingdomGo"]</p>
+    }
+    <button type="submit" class="btn btn-primary id-form-submit">@L["Kingdoms.GoSubmit"]</button>
+</form>

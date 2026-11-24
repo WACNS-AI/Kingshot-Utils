@@ -89,7 +89,7 @@ public class HistoryPagesTests(HistorySite env) : IClassFixture<HistorySite>, IA
     {
         await SeedPlayerDays(8, 1_000_000_000, 1_000_000);
 
-        var (status, html) = await env.GetAsync("/players/183828662");
+        var (status, html) = await env.GetAsync("/players/183828662?open=history");
 
         Assert.Equal(HttpStatusCode.OK, status);
         var section = Section(html, "player");
@@ -106,7 +106,7 @@ public class HistoryPagesTests(HistorySite env) : IClassFixture<HistorySite>, IA
         await HistoryStoreTests.SeedPlayer(env.Db, Uid, T.AddDays(-5), 1, aid: 1, tag: "OLD", gid: 183828662, name: "Clark");
         await HistoryStoreTests.SeedPlayer(env.Db, Uid, T.AddDays(-1), 2, aid: 125000018, tag: "ULU", gid: 183828662, name: "ManOfSteel");
 
-        var section = Section((await env.GetAsync("/players/183828662")).Html, "player");
+        var section = Section((await env.GetAsync("/players/183828662?open=history")).Html, "player");
 
         Assert.Contains("data-move", section);
         Assert.Contains("OLD", section);
@@ -155,7 +155,7 @@ public class HistoryPagesTests(HistorySite env) : IClassFixture<HistorySite>, IA
         await HistoryStoreTests.SeedPlayer(env.Db, left, T.AddDays(-10), 5, aid: Aid, tag: "NAM", gid: 11, name: "Gone");
         await HistoryStoreTests.SeedPlayer(env.Db, joined, T, 7, aid: Aid, tag: "NAM", gid: 22, name: "Newbie"); // no baseline
 
-        var (status, html) = await env.GetAsync("/alliances/1241/NAM");
+        var (status, html) = await env.GetAsync("/alliances/1241/NAM?open=history");
 
         Assert.Equal(HttpStatusCode.OK, status);
         var section = Section(html, "alliance");
@@ -180,7 +180,7 @@ public class HistoryPagesTests(HistorySite env) : IClassFixture<HistorySite>, IA
         await HistoryStoreTests.SeedAlliance(env.Db, Aid, T.AddDays(-5), "OLDT", 1);
         await HistoryStoreTests.SeedAlliance(env.Db, Aid, T.AddDays(-1), "NAM", 2);
 
-        var section = Section((await env.GetAsync("/alliances/1241/NAM")).Html, "alliance");
+        var section = Section((await env.GetAsync("/alliances/1241/NAM?open=history")).Html, "alliance");
 
         Assert.Contains("data-renamed-from=\"OLDT\"", section);
     }
@@ -194,10 +194,33 @@ public class HistoryPagesTests(HistorySite env) : IClassFixture<HistorySite>, IA
                 new { d = T.AddDays(-i).ToDateTime(TimeOnly.MinValue), p = 100_000_000_000L + (8 - i) * 1_000_000_000L }
             );
 
-        var section = Section((await env.GetAsync("/kingdoms/1241")).Html, "kingdom");
+        var section = Section((await env.GetAsync("/kingdoms/1241?open=history")).Html, "kingdom");
 
         Assert.Contains("<svg", section);
         Assert.Contains("value=\"7000000000\"", section);
+    }
+
+    [Fact]
+    public async Task Kingdom_history_is_not_loaded_until_asked()
+    {
+        for (var i = 8; i >= 0; i--)
+            await env.Db.ExecuteAsync(
+                "INSERT INTO kingdom_snapshots (kid, day, power, player_count, data_utc) VALUES (1241, @d, @p, 2000, @d)",
+                new { d = T.AddDays(-i).ToDateTime(TimeOnly.MinValue), p = 100_000_000_000L + (8 - i) * 1_000_000_000L }
+            );
+
+        var closed = (await env.GetAsync("/kingdoms/1241")).Html;
+
+        var fold = Regex.Match(closed, "<details[^>]*id=\"history\"[^>]*>").Value;
+        Assert.NotEmpty(fold);
+        Assert.DoesNotMatch("\\sopen[\\s>]", fold);
+        Assert.DoesNotContain("data-history=\"kingdom\"", closed);
+        Assert.Contains("href=\"/kingdoms/1241?open=history#history\"", closed);
+
+        var opened = (await env.GetAsync("/kingdoms/1241?open=history")).Html;
+
+        Assert.Matches("<details[^>]*id=\"history\"[^>]*\\sopen[\\s>]", opened);
+        Assert.Contains("data-history=\"kingdom\"", opened);
     }
 
     [Fact]
@@ -206,7 +229,7 @@ public class HistoryPagesTests(HistorySite env) : IClassFixture<HistorySite>, IA
         await SeedPlayerDays(8, 1_000_000_000, 1_000_000);
         await env.Get<FeatureAccessStore>().SaveAsync(HistoryFeatures.View, Audiences.Off);
 
-        var (status, html) = await env.GetAsync("/players/183828662");
+        var (status, html) = await env.GetAsync("/players/183828662?open=history");
 
         Assert.Equal(HttpStatusCode.OK, status);
         Assert.DoesNotContain("data-history=", html);
@@ -217,7 +240,7 @@ public class HistoryPagesTests(HistorySite env) : IClassFixture<HistorySite>, IA
     {
         await SeedPlayerDays(8, 1_000_000_000, 1_000_000);
 
-        var section = Section((await env.GetAsync("/players/183828662", "ar")).Html, "player");
+        var section = Section((await env.GetAsync("/players/183828662?open=history", "ar")).Html, "player");
 
         Assert.Contains("السجل", section);
         Assert.DoesNotContain("Power over", section);

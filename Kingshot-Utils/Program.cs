@@ -155,6 +155,7 @@ builder.Services.AddScoped<Kingshot_Utils.Accounts.UserHomeStore>();
 builder.Services.AddSingleton<Kingshot_Utils.Accounts.GovernorLinkStore>();
 builder.Services.AddSingleton<Kingshot_Utils.Accounts.GovernorClaimStore>();
 builder.Services.AddScoped<Kingshot_Utils.Accounts.HomeKingdomResolver>();
+builder.Services.AddScoped<Kingshot_Utils.Features.Scout.ScoutHubBuilder>();
 builder.Services.AddScoped<Kingshot_Utils.Access.BrowseOtherGate>();
 builder.Services.AddSingleton<LoginThrottle>();
 builder.Services.AddSingleton<Kingshot_Utils.Accounts.AccountService>();

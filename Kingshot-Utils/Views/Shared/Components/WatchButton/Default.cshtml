@@ -9,7 +9,7 @@
         @Html.AntiForgeryToken()
         <input type="hidden" name="id" value="@id.ToString(CultureInfo.InvariantCulture)" />
         <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
-        <button type="submit" class="btn btn-outline-primary btn-sm">@L["Watch.Remove"]</button>
+        <button type="submit" class="kc-btn kc-btn--ghost sc-watch">@L["Watch.Remove"]</button>
     </form>
     @if (Model.QuietLink && Model.Kind == Kingshot_Utils.History.WatchKind.Alliance && Model.Kid is { } qk && Model.Tag is { } qt)
     {
@@ -27,6 +27,6 @@ else
         @if (Model.Tag is not null) { <input type="hidden" name="tag" value="@Model.Tag" /> }
         @if (Model.Aid is not null) { <input type="hidden" name="aid" value="@Inv(Model.Aid)" /> }
         <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
-        <button type="submit" class="btn btn-outline-primary btn-sm">@L["Watch.Add"]</button>
+        <button type="submit" class="kc-btn kc-btn--ghost sc-watch">@L["Watch.Add"]</button>
     </form>
 }

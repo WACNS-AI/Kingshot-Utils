@@ -1,7 +1,9 @@
 using Kingshot_Utils.Access;
 using Kingshot_Utils.Features.Alliances;
 using Kingshot_Utils.Features.Input;
+using Kingshot_Utils.Features.Scout;
 using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.Paging;
 using Kingshot_Utils.Search;
 using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Mvc;
@@ -14,30 +16,32 @@ namespace Kingshot_Utils.Controllers;
 public sealed class AlliancesController(
     AllianceService alliances,
     IAccessService access,
+    ScoutHubBuilder hub,
     SearchIndex search,
     ISiteSettingsService settings,
     Kingshot_Utils.Privacy.PlayerRemovals removals
 ) : Controller
 {
     [HttpGet(""), RequireFeature("alliance.lookup")]
-    public IActionResult Index() => View(new AlliancesIndexVm());
+    public async Task<IActionResult> Index(CancellationToken ct) =>
+        View("~/Views/Scout/Index.cshtml", await hub.BuildAsync("alliances", ct: ct));
 
     [HttpGet("lookup"), RequireFeature("alliance.lookup")]
-    public IActionResult Lookup(string? kid, string? tag) =>
+    public async Task<IActionResult> Lookup(string? kid, string? tag, CancellationToken ct) =>
         IdParsing.TryParseKingdomId(kid, out var kingdom) && IdParsing.TryParseAllianceTag(tag, out var parsedTag)
             ? RedirectToAction(nameof(Details), new { kid = kingdom, tag = parsedTag })
-            : View(
-                nameof(Index),
+            : await InvalidAsync(
                 new AlliancesIndexVm
                 {
                     Kid = kid,
                     Tag = tag,
                     LookupInvalid = true,
-                }
+                },
+                ct
             );
 
     [HttpGet("search"), RequireFeature("alliance.lookup")]
-    public async Task<IActionResult> Search(string? q, CancellationToken ct)
+    public async Task<IActionResult> Search(string? q, int? page, CancellationToken ct)
     {
         var s = await settings.GetAsync(ct);
         var text = (q ?? "").Trim();
@@ -45,7 +49,13 @@ public sealed class AlliancesController(
             text = text[..100];
         // A tag can be a single character, so the minimum applies to names only when the text is longer than a tag.
         var tooShort = text.Length == 0;
-        IReadOnlyList<AllianceHit> hits = tooShort ? [] : await search.SearchAlliancesAsync(text, s.SearchMaxResults, ct);
+        var request = PageRequest.From(page, s.ListPageSize);
+        var hits = tooShort
+            ? Paged<AllianceHit>.Of([], 0, request)
+            : await search.SearchAlliancesPagedAsync(text, request, s.SearchMaxResults, ct);
+        // A page past the last one goes to the last page, so a stale link still lands on results.
+        if (hits.IsEmpty && hits.Total > 0 && hits.Page > 1)
+            return RedirectToAction(nameof(Search), new { q = text, page = hits.Pages });
         return View(new AllianceSearchVm(text, hits, tooShort, s.SearchMaxResults));
     }
 
@@ -63,19 +73,20 @@ public sealed class AlliancesController(
             new SearchSuggestVm("alliances", text, null, [], hits, tooShort, 1, "/alliances/search?q=" + Uri.EscapeDataString(text))
         );
     }
+
     [HttpGet("compare"), RequireFeature("alliance.compare")]
     public async Task<IActionResult> Compare(string? a, string? b, CancellationToken ct)
     {
         if (!TryParseSide(a, out var sideA) || !TryParseSide(b, out var sideB))
         {
-            return View(
-                nameof(Index),
+            return await InvalidAsync(
                 new AlliancesIndexVm
                 {
                     CompareA = a,
                     CompareB = b,
                     CompareInvalid = true,
-                }
+                },
+                ct
             );
         }
 
@@ -84,37 +95,66 @@ public sealed class AlliancesController(
     }
 
     [HttpGet("{kid:int}/{tag}"), RequireFeature("alliance.lookup")]
-    public async Task<IActionResult> Details(int kid, string tag, CancellationToken ct)
+    public async Task<IActionResult> Details(int kid, string tag, string? sort, string? dir, int? page, string? open, CancellationToken ct)
     {
         if (
             !IdParsing.TryParseKingdomId(kid.ToString(System.Globalization.CultureInfo.InvariantCulture), out var kingdom)
             || !IdParsing.TryParseAllianceTag(tag, out var parsedTag)
         )
         {
-            return View(
-                nameof(Index),
+            return await InvalidAsync(
                 new AlliancesIndexVm
                 {
                     Kid = kid.ToString(System.Globalization.CultureInfo.InvariantCulture),
                     Tag = tag,
                     LookupInvalid = true,
-                }
+                },
+                ct
             );
         }
 
-        var page = await alliances.GetAsync(kingdom, parsedTag, ct);
-        if (page.Status == MightPulseStatus.NotFound)
+        var data = await alliances.GetAsync(kingdom, parsedTag, ct);
+        if (data.Status == MightPulseStatus.NotFound)
         {
             Response.StatusCode = StatusCodes.Status404NotFound;
+        }
+
+        var rosterSort = RosterPaging.ParseSort(sort);
+        var descending = RosterPaging.ParseDescending(dir, rosterSort);
+        var removed = await removals.RemovedGovernorIdsAsync(ct);
+        Paged<AllianceMemberVm>? members = null;
+        if (data.Model is { } alliance)
+        {
+            var request = PageRequest.From(page, (await settings.GetAsync(ct)).ListPageSize);
+            // A removed member keeps its place in the order, but its name must not decide where it sits.
+            var roster = alliance.Roster.Select(m => removed.Contains(m.GovernorId) ? m with { NickName = null } : m).ToList();
+            members = RosterPaging.Page(roster, rosterSort, descending, request);
+            // A page past the last one goes to the last page, keeping the sort, so a stale link still lands on rows.
+            if (members.IsEmpty && members.Total > 0 && members.Page > 1)
+                return RedirectToAction(
+                    nameof(Details),
+                    new
+                    {
+                        kid = kingdom,
+                        tag = parsedTag,
+                        sort,
+                        dir,
+                        page = members.Pages,
+                    }
+                );
         }
 
         return View(
             new AllianceDetailsPageVm(
                 kingdom,
                 parsedTag,
-                page,
+                data,
                 await access.CanAsync("player.full-image", ct),
-                await removals.RemovedGovernorIdsAsync(ct)
+                removed,
+                members,
+                rosterSort,
+                descending,
+                string.Equals(open, "history", StringComparison.Ordinal)
             )
         );
     }
@@ -136,4 +176,8 @@ public sealed class AlliancesController(
         side = (kid, tag);
         return true;
     }
+
+    /// <summary>The scout hub with the failed form echoed back and its validation shown.</summary>
+    private async Task<IActionResult> InvalidAsync(AlliancesIndexVm vm, CancellationToken ct) =>
+        View("~/Views/Scout/Index.cshtml", await hub.BuildAsync("alliances", alliances: vm, ct: ct));
 }

@@ -176,7 +176,9 @@ public sealed record SiteSettings
     // ---------------------------------------------------------------- search --
 
     public int SearchMinChars { get; init; } = 2;
-    public int SearchMaxResults { get; init; } = 25;
+
+    /// <summary>Most matches one search can reach, across all its pages.</summary>
+    public int SearchMaxResults { get; init; } = 100;
 
     /// <summary>Suggestions shown under a search field while the visitor types (from the stored search index, no API calls).</summary>
     public int SearchSuggestResults { get; init; } = 8;

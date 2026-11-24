@@ -6,6 +6,7 @@ using Kingshot_Utils.Data;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
 using Kingshot_Utils.MightPulse.Storage;
+using Kingshot_Utils.Paging;
 
 namespace Kingshot_Utils.Search;
 
@@ -237,23 +238,12 @@ public sealed class SearchIndex(
         if (q.Length == 0)
             return [];
         var phrase = FullTextPhrase(q);
-        var id = long.TryParse(q, NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : -1;
-        const string cols =
-            "governor_id AS GovernorId, uid AS Uid, nick_name AS NickName, kid AS Kid, alliance_tag AS AllianceTag, power AS Power, updated_utc AS UpdatedUtc";
-        var sql = $"""
-            SELECT * FROM (
-                SELECT {cols} FROM search_players WHERE governor_id = @id OR uid = @id
-                UNION SELECT {cols} FROM search_players WHERE nick_name LIKE CONCAT(@like, '%')
-                {(phrase is null ? "" : $"UNION SELECT {cols} FROM search_players WHERE MATCH(nick_name) AGAINST(@phrase IN BOOLEAN MODE)")}
-            ) hits
-            ORDER BY (GovernorId = @id OR Uid = @id) DESC, (NickName = @q) DESC, (NickName LIKE CONCAT(@like, '%')) DESC, Power IS NULL, Power DESC
-            LIMIT @limit
-            """;
+        var sql = $"SELECT * FROM ({PlayerMatches(PlayerCols, phrase)}) hits {PlayerOrder} LIMIT @limit";
         var rows = await db.QueryAsync<PlayerHitRow>(
             sql,
             new
             {
-                id,
+                id = QueryId(q),
                 q,
                 like = EscapeLike(q),
                 phrase,
@@ -262,16 +252,50 @@ public sealed class SearchIndex(
             readOnly: true,
             ct: ct
         );
-        return rows.Select(r => new PlayerHit(
-                r.GovernorId,
-                r.Uid,
-                r.NickName,
-                r.Kid,
-                r.AllianceTag,
-                r.Power,
-                DateTime.SpecifyKind(r.UpdatedUtc, DateTimeKind.Utc)
-            ))
-            .ToList();
+        return rows.Select(ToHit).ToList();
+    }
+
+    /// <summary>
+    /// One page of <see cref="SearchPlayersAsync"/>'s matches, in the same order. The whole result is capped at
+    /// <paramref name="reachCap"/> rows, so <c>Total</c> is <c>min(matches, reachCap)</c> and no page reaches past it.
+    /// </summary>
+    public async Task<Paged<PlayerHit>> SearchPlayersPagedAsync(string q, PageRequest request, int reachCap, CancellationToken ct = default)
+    {
+        q = q.Trim();
+        if (q.Length == 0)
+            return Paged<PlayerHit>.Of([], 0, request);
+        var phrase = FullTextPhrase(q);
+        var cap = Math.Max(0, reachCap);
+        var take = Math.Clamp(cap - request.Offset, 0, request.Size);
+        var args = new
+        {
+            id = QueryId(q),
+            q,
+            like = EscapeLike(q),
+            phrase,
+            reachCap = cap,
+            take,
+            offset = request.Offset,
+        };
+        var total = await db.QuerySingleOrDefaultAsync<long>(
+            $"SELECT COUNT(*) FROM ({PlayerMatches("governor_id AS GovernorId", phrase)} LIMIT @reachCap) c",
+            args,
+            readOnly: true,
+            ct: ct
+        );
+        IReadOnlyList<PlayerHit> items = [];
+        if (take > 0)
+        {
+            var rows = await db.QueryAsync<PlayerHitRow>(
+                $"SELECT * FROM ({PlayerMatches(PlayerCols, phrase)}) hits {PlayerOrder} LIMIT @take OFFSET @offset",
+                args,
+                readOnly: true,
+                ct: ct
+            );
+            items = rows.Select(ToHit).ToList();
+        }
+
+        return Paged<PlayerHit>.Of(items, total, request);
     }
 
     /// <summary>Alliances whose tag or name matches <paramref name="q"/>: exact tag first, then tag/name prefixes, then names containing it.</summary>
@@ -281,18 +305,7 @@ public sealed class SearchIndex(
         if (q.Length == 0)
             return [];
         var phrase = FullTextPhrase(q);
-        const string cols =
-            "kid AS Kid, tag AS Tag, aid AS Aid, name AS Name, power AS Power, member_count AS MemberCount, updated_utc AS UpdatedUtc";
-        var sql = $"""
-            SELECT * FROM (
-                SELECT {cols} FROM search_alliances WHERE tag COLLATE utf8mb4_0900_ai_ci LIKE CONCAT(@like, '%')
-                UNION SELECT {cols} FROM search_alliances WHERE name LIKE CONCAT(@like, '%')
-                {(phrase is null ? "" : $"UNION SELECT {cols} FROM search_alliances WHERE MATCH(name) AGAINST(@phrase IN BOOLEAN MODE)")}
-            ) hits
-            ORDER BY (Tag COLLATE utf8mb4_0900_ai_ci = @q) DESC, (Tag COLLATE utf8mb4_0900_ai_ci LIKE CONCAT(@like, '%')) DESC,
-                (Name LIKE CONCAT(@like, '%')) DESC, Power IS NULL, Power DESC
-            LIMIT @limit
-            """;
+        var sql = $"SELECT * FROM ({AllianceMatches(AllianceCols, phrase)}) hits {AllianceOrder} LIMIT @limit";
         var rows = await db.QueryAsync<AllianceHitRow>(
             sql,
             new
@@ -305,17 +318,93 @@ public sealed class SearchIndex(
             readOnly: true,
             ct: ct
         );
-        return rows.Select(r => new AllianceHit(
-                r.Kid,
-                r.Tag,
-                r.Aid,
-                r.Name,
-                r.Power,
-                r.MemberCount,
-                DateTime.SpecifyKind(r.UpdatedUtc, DateTimeKind.Utc)
-            ))
-            .ToList();
+        return rows.Select(ToHit).ToList();
     }
+
+    /// <summary>
+    /// One page of <see cref="SearchAlliancesAsync"/>'s matches, in the same order, with the whole result capped at
+    /// <paramref name="reachCap"/> rows (see <see cref="SearchPlayersPagedAsync"/>).
+    /// </summary>
+    public async Task<Paged<AllianceHit>> SearchAlliancesPagedAsync(
+        string q,
+        PageRequest request,
+        int reachCap,
+        CancellationToken ct = default
+    )
+    {
+        q = q.Trim();
+        if (q.Length == 0)
+            return Paged<AllianceHit>.Of([], 0, request);
+        var phrase = FullTextPhrase(q);
+        var cap = Math.Max(0, reachCap);
+        var take = Math.Clamp(cap - request.Offset, 0, request.Size);
+        var args = new
+        {
+            q,
+            like = EscapeLike(q),
+            phrase,
+            reachCap = cap,
+            take,
+            offset = request.Offset,
+        };
+        var total = await db.QuerySingleOrDefaultAsync<long>(
+            $"SELECT COUNT(*) FROM ({AllianceMatches("kid AS Kid, tag AS Tag", phrase)} LIMIT @reachCap) c",
+            args,
+            readOnly: true,
+            ct: ct
+        );
+        IReadOnlyList<AllianceHit> items = [];
+        if (take > 0)
+        {
+            var rows = await db.QueryAsync<AllianceHitRow>(
+                $"SELECT * FROM ({AllianceMatches(AllianceCols, phrase)}) hits {AllianceOrder} LIMIT @take OFFSET @offset",
+                args,
+                readOnly: true,
+                ct: ct
+            );
+            items = rows.Select(ToHit).ToList();
+        }
+
+        return Paged<AllianceHit>.Of(items, total, request);
+    }
+
+    private const string PlayerCols =
+        "governor_id AS GovernorId, uid AS Uid, nick_name AS NickName, kid AS Kid, alliance_tag AS AllianceTag, power AS Power, updated_utc AS UpdatedUtc";
+
+    // The ranking shared by the suggestions and the paged results, so the two cannot drift apart.
+    private const string PlayerOrder =
+        "ORDER BY (GovernorId = @id OR Uid = @id) DESC, (NickName = @q) DESC, (NickName LIKE CONCAT(@like, '%')) DESC, Power IS NULL, Power DESC";
+
+    private const string AllianceCols =
+        "kid AS Kid, tag AS Tag, aid AS Aid, name AS Name, power AS Power, member_count AS MemberCount, updated_utc AS UpdatedUtc";
+
+    private const string AllianceOrder =
+        "ORDER BY (Tag COLLATE utf8mb4_0900_ai_ci = @q) DESC, (Tag COLLATE utf8mb4_0900_ai_ci LIKE CONCAT(@like, '%')) DESC, "
+        + "(Name LIKE CONCAT(@like, '%')) DESC, Power IS NULL, Power DESC";
+
+    /// <summary>The player rows matching <c>@id</c>, <c>@like</c> and (when there is one) <c>@phrase</c>, as a UNION that selects <paramref name="cols"/>.</summary>
+    private static string PlayerMatches(string cols, string? phrase) =>
+        $"""
+            SELECT {cols} FROM search_players WHERE governor_id = @id OR uid = @id
+            UNION SELECT {cols} FROM search_players WHERE nick_name LIKE CONCAT(@like, '%')
+            {(phrase is null ? "" : $"UNION SELECT {cols} FROM search_players WHERE MATCH(nick_name) AGAINST(@phrase IN BOOLEAN MODE)")}
+            """;
+
+    /// <summary>The alliance rows matching <c>@like</c> and (when there is one) <c>@phrase</c>, as a UNION that selects <paramref name="cols"/>.</summary>
+    private static string AllianceMatches(string cols, string? phrase) =>
+        $"""
+            SELECT {cols} FROM search_alliances WHERE tag COLLATE utf8mb4_0900_ai_ci LIKE CONCAT(@like, '%')
+            UNION SELECT {cols} FROM search_alliances WHERE name LIKE CONCAT(@like, '%')
+            {(phrase is null ? "" : $"UNION SELECT {cols} FROM search_alliances WHERE MATCH(name) AGAINST(@phrase IN BOOLEAN MODE)")}
+            """;
+
+    private static long QueryId(string q) => long.TryParse(q, NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : -1;
+
+    private static PlayerHit ToHit(PlayerHitRow r) =>
+        new(r.GovernorId, r.Uid, r.NickName, r.Kid, r.AllianceTag, r.Power, DateTime.SpecifyKind(r.UpdatedUtc, DateTimeKind.Utc));
+
+    private static AllianceHit ToHit(AllianceHitRow r) =>
+        new(r.Kid, r.Tag, r.Aid, r.Name, r.Power, r.MemberCount, DateTime.SpecifyKind(r.UpdatedUtc, DateTimeKind.Utc));
 
     /// <summary>Re-reads every stored copy into the index (after an upgrade, or from the admin page). Returns how many copies were read.</summary>
     public const int DefaultRebuildBatch = 200;

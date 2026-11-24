@@ -1,7 +1,9 @@
 using Kingshot_Utils.Access;
 using Kingshot_Utils.Features.Input;
 using Kingshot_Utils.Features.Players;
+using Kingshot_Utils.Features.Scout;
 using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.Paging;
 using Kingshot_Utils.Search;
 using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Mvc;
@@ -14,13 +16,15 @@ namespace Kingshot_Utils.Controllers;
 public sealed class PlayersController(
     PlayerService players,
     IAccessService access,
+    ScoutHubBuilder hub,
     SearchIndex search,
     ISiteSettingsService settings,
     Kingshot_Utils.Privacy.PlayerRemovals removals
 ) : Controller
 {
     [HttpGet(""), RequireFeature("player.lookup")]
-    public IActionResult Index() => View(new PlayersIndexVm());
+    public async Task<IActionResult> Index(CancellationToken ct) =>
+        View("~/Views/Scout/Index.cshtml", await hub.BuildAsync("players", ct: ct));
 
     /// <summary>A governor id opens the profile; anything with letters is a name and goes to the search results.</summary>
     [HttpGet("lookup"), RequireFeature("player.lookup")]
@@ -32,18 +36,24 @@ public sealed class PlayersController(
         var min = (await settings.GetAsync(ct)).SearchMinChars;
         if (text.Any(char.IsLetter) && text.Length >= min)
             return RedirectToAction(nameof(Search), new { q = text });
-        return View(nameof(Index), new PlayersIndexVm { LookupInput = id, LookupInvalid = true });
+        return await InvalidAsync(new PlayersIndexVm { LookupInput = id, LookupInvalid = true }, ct);
     }
 
     [HttpGet("search"), RequireFeature("player.lookup")]
-    public async Task<IActionResult> Search(string? q, CancellationToken ct)
+    public async Task<IActionResult> Search(string? q, int? page, CancellationToken ct)
     {
         var s = await settings.GetAsync(ct);
         var text = (q ?? "").Trim();
         if (text.Length > 100)
             text = text[..100];
         var tooShort = text.Length < s.SearchMinChars;
-        IReadOnlyList<PlayerHit> hits = tooShort ? [] : await search.SearchPlayersAsync(text, s.SearchMaxResults, ct);
+        var request = PageRequest.From(page, s.ListPageSize);
+        var hits = tooShort
+            ? Paged<PlayerHit>.Of([], 0, request)
+            : await search.SearchPlayersPagedAsync(text, request, s.SearchMaxResults, ct);
+        // A page past the last one goes to the last page, so a stale link still lands on results.
+        if (hits.IsEmpty && hits.Total > 0 && hits.Page > 1)
+            return RedirectToAction(nameof(Search), new { q = text, page = hits.Pages });
         return View(new PlayerSearchVm(text, hits, tooShort, s.SearchMinChars, s.SearchMaxResults));
     }
 
@@ -58,12 +68,23 @@ public sealed class PlayersController(
             ? new SuggestShortcut("/players/" + gid, "Search.Suggest.OpenPlayer", gid)
             : null;
         var tooShort = shortcut is null && (text.Length < s.SearchMinChars || !text.Any(char.IsLetter));
-        IReadOnlyList<PlayerHit> hits = shortcut is not null || tooShort ? [] : await search.SearchPlayersAsync(text, s.SearchSuggestResults, ct);
+        IReadOnlyList<PlayerHit> hits =
+            shortcut is not null || tooShort ? [] : await search.SearchPlayersAsync(text, s.SearchSuggestResults, ct);
         return PartialView(
             "_SearchSuggest",
-            new SearchSuggestVm("players", text, shortcut, hits, [], tooShort, s.SearchMinChars, "/players/search?q=" + Uri.EscapeDataString(text))
+            new SearchSuggestVm(
+                "players",
+                text,
+                shortcut,
+                hits,
+                [],
+                tooShort,
+                s.SearchMinChars,
+                "/players/search?q=" + Uri.EscapeDataString(text)
+            )
         );
     }
+
     [HttpGet("compare"), RequireFeature("player.compare")]
     public async Task<IActionResult> Compare(string? ids, CancellationToken ct)
     {
@@ -77,7 +98,7 @@ public sealed class PlayersController(
 
         if (list.Count == 0)
         {
-            return View(nameof(Index), new PlayersIndexVm { CompareInput = ids, CompareInvalid = true });
+            return await InvalidAsync(new PlayersIndexVm { CompareInput = ids, CompareInvalid = true }, ct);
         }
 
         var page = await players.CompareAsync(list, ct);
@@ -85,11 +106,11 @@ public sealed class PlayersController(
     }
 
     [HttpGet("{id}"), RequireFeature("player.lookup")]
-    public async Task<IActionResult> Profile(string id, CancellationToken ct)
+    public async Task<IActionResult> Profile(string id, string? open, CancellationToken ct)
     {
         if (!IdParsing.TryParseGovernorId(id, out var governorId))
         {
-            return View(nameof(Index), new PlayersIndexVm { LookupInput = id, LookupInvalid = true });
+            return await InvalidAsync(new PlayersIndexVm { LookupInput = id, LookupInvalid = true }, ct);
         }
 
         if (governorId != id)
@@ -129,7 +150,13 @@ public sealed class PlayersController(
                 LocationGate = location is FeatureGate.Allowed ? null : location,
                 HeroesGate = heroes is FeatureGate.Allowed ? null : heroes,
                 FullImageAllowed = await access.CanAsync("player.full-image", ct),
+                // The history query runs only when the fold is asked for (?open=history).
+                OpenHistory = string.Equals(open, "history", StringComparison.Ordinal),
             }
         );
     }
+
+    /// <summary>The scout hub with the failed form echoed back and its validation shown.</summary>
+    private async Task<IActionResult> InvalidAsync(PlayersIndexVm vm, CancellationToken ct) =>
+        View("~/Views/Scout/Index.cshtml", await hub.BuildAsync("players", vm, ct: ct));
 }

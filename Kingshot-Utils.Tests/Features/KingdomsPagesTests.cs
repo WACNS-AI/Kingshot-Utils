@@ -44,8 +44,9 @@ public class KingdomsPagesTests
 
         Assert.Equal(HttpStatusCode.OK, status);
         Assert.Equal(2, Assert.Single(fake.KingdomsRequests).Page);
-        Assert.Contains("href=\"/kingdoms?page=1\"", html);
-        Assert.Contains("href=\"/kingdoms?page=3\"", html);
+        // The shared pager drops the parameter for page 1, so the first page has the clean URL.
+        Assert.Matches("href=\"/kingdoms\"", html);
+        Assert.Matches("href=\"[^\"]*page=3\"", html);
         Assert.Contains("href=\"/kingdoms/1\"", html);
     }
 

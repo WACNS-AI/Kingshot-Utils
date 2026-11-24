@@ -2,6 +2,7 @@ using System.Globalization;
 using Kingshot_Utils.Features.Alliances;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
+using Kingshot_Utils.Paging;
 using Microsoft.Extensions.Options;
 
 namespace Kingshot_Utils.Features.Kingdoms;
@@ -13,26 +14,24 @@ public sealed class KingdomService(
     Kingshot_Utils.Images.ImageStore? images = null
 )
 {
-    public const int PageSize = 24;
     public const int BoardLimit = 100;
     private const string ConcentrationBoard = "personal_power";
 
     private readonly Uri _assetOrigin = ApiAssetUrl.Origin(options.Value);
 
     /// <summary>Our own /img/ link for a game image (stored in the database), never the source URL.</summary>
-    private string? Img(string? url) => images is null ? ApiAssetUrl.Resolve(url, _assetOrigin) : images.Local(ApiAssetUrl.Resolve(url, _assetOrigin));
+    private string? Img(string? url) =>
+        images is null ? ApiAssetUrl.Resolve(url, _assetOrigin) : images.Local(ApiAssetUrl.Resolve(url, _assetOrigin));
 
-    public async Task<PageResult<KingdomListVm>> ListAsync(int page, CancellationToken ct)
+    /// <summary>One API page of kingdoms. The API orders them; the total comes from the API count, or from its page count.</summary>
+    public async Task<PageResult<Paged<KingdomListItemVm>>> ListAsync(PageRequest request, CancellationToken ct)
     {
-        page = Math.Max(1, page);
-        var result = await client.GetKingdomsAsync(page, PageSize, ct: ct);
+        var result = await client.GetKingdomsAsync(request.Page, request.Size, ct: ct);
         return PageResult.From(
             result,
-            dto => new KingdomListVm(
-                page,
-                dto.Pages ?? 1,
-                dto.Count ?? dto.Kingdoms?.Count ?? 0,
-                (dto.Kingdoms ?? [])
+            dto =>
+            {
+                var items = (dto.Kingdoms ?? [])
                     .Where(k => k.Kid is > 0)
                     .Select(k => new KingdomListItemVm(
                         (int)k.Kid!.Value,
@@ -43,8 +42,10 @@ public sealed class KingdomService(
                         k.AllianceCount,
                         k.PowerRank
                     ))
-                    .ToList()
-            )
+                    .ToList();
+                var total = dto.Count ?? (long)(dto.Pages ?? 1) * request.Size;
+                return Paged<KingdomListItemVm>.Of(items, total, request);
+            }
         );
     }
 

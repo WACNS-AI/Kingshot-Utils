@@ -21,6 +21,7 @@ public class SiteNavigationTests
         var byId = tabs.ToDictionary(t => t.Id);
 
         Assert.Equal("/", byId["home"].Href);
+        Assert.Equal("/scout", byId["scout"].Href);
         Assert.Equal("/kvk", byId["kvk"].Href);
         Assert.Equal("/events", byId["events"].Href);
         Assert.Equal(["home", "scout", "kvk", "events", "more"], tabs.Select(t => t.IconId).ToArray());
@@ -32,17 +33,24 @@ public class SiteNavigationTests
         var scout = SiteNavigation.Build(None, isOwner: false).Single(t => t.Id == "scout");
 
         Assert.Equal(["players", "alliances", "kingdoms"], scout.Links.Select(l => l.Section).ToArray());
-        Assert.Equal("/players", scout.Href);
+        Assert.Equal("/scout", scout.Href);
     }
 
     [Fact]
-    public void Hiding_two_scout_sections_leaves_scout_pointing_at_the_visible_one()
+    public void Scout_keeps_its_hub_address_when_sections_are_hidden()
     {
         var tabs = SiteNavigation.Build(new HashSet<string> { "players", "alliances" }, isOwner: false);
         var scout = tabs.Single(t => t.Id == "scout");
 
-        Assert.Equal("/kingdoms", scout.Href);
+        Assert.Equal("/scout", scout.Href);
         Assert.Equal(["kingdoms"], scout.Links.Select(l => l.Section).ToArray());
+    }
+
+    [Fact]
+    public void Scout_section_marks_the_scout_tab()
+    {
+        Assert.True(SiteNavigation.IsKnownSection("scout"));
+        Assert.Equal("scout", SiteNavigation.TabFor("scout"));
     }
 
     [Fact]
