@@ -5529,8 +5529,8 @@ details[open] > .kc-fold-body {
   gap: 6px 12px;
   min-block-size: 44px;
   padding: 12px 14px;
-  border: 1px solid var(--ks-line);
-  border-inline-start: 4px solid var(--item-tone);
+  /* The state already shows in the count and the chip; the card's whole hairline takes a faint tint of it. */
+  border: 1px solid color-mix(in srgb, var(--item-tone) 35%, var(--ks-line));
   border-radius: var(--ks-radius);
   background: var(--ks-panel);
   color: var(--ks-text);
@@ -5540,7 +5540,6 @@ details[open] > .kc-fold-body {
 
 .admin-item:hover {
   border-color: var(--ks-gold);
-  border-inline-start-color: var(--item-tone);
 }
 
 .admin-item:active {
