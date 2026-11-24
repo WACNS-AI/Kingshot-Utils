@@ -371,16 +371,17 @@ public sealed class SearchIndex(
     private const string PlayerCols =
         "governor_id AS GovernorId, uid AS Uid, nick_name AS NickName, kid AS Kid, alliance_tag AS AllianceTag, power AS Power, updated_utc AS UpdatedUtc";
 
-    // The ranking shared by the suggestions and the paged results, so the two cannot drift apart.
+    // The ranking shared by the suggestions and the paged results, so the two cannot drift apart. Each ends on the
+    // table's primary key, so ties (same relevance and power, or no power) keep one order across LIMIT/OFFSET pages.
     private const string PlayerOrder =
-        "ORDER BY (GovernorId = @id OR Uid = @id) DESC, (NickName = @q) DESC, (NickName LIKE CONCAT(@like, '%')) DESC, Power IS NULL, Power DESC";
+        "ORDER BY (GovernorId = @id OR Uid = @id) DESC, (NickName = @q) DESC, (NickName LIKE CONCAT(@like, '%')) DESC, Power IS NULL, Power DESC, GovernorId";
 
     private const string AllianceCols =
         "kid AS Kid, tag AS Tag, aid AS Aid, name AS Name, power AS Power, member_count AS MemberCount, updated_utc AS UpdatedUtc";
 
     private const string AllianceOrder =
         "ORDER BY (Tag COLLATE utf8mb4_0900_ai_ci = @q) DESC, (Tag COLLATE utf8mb4_0900_ai_ci LIKE CONCAT(@like, '%')) DESC, "
-        + "(Name LIKE CONCAT(@like, '%')) DESC, Power IS NULL, Power DESC";
+        + "(Name LIKE CONCAT(@like, '%')) DESC, Power IS NULL, Power DESC, Kid, Tag";
 
     /// <summary>The player rows matching <c>@id</c>, <c>@like</c> and (when there is one) <c>@phrase</c>, as a UNION that selects <paramref name="cols"/>.</summary>
     private static string PlayerMatches(string cols, string? phrase) =>

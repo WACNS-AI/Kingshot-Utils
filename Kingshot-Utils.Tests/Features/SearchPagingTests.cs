@@ -23,8 +23,8 @@ public class SearchPagingTests
 
     private static SearchIndex Index(SiteFactory f) => f.Services.GetRequiredService<SearchIndex>();
 
-    /// <summary>"Zedd 1" … "Zedd {count}", power equal to the number, so the order is the reverse of the number.</summary>
-    private static async Task SeedZedd(SiteFactory f, int count = 60)
+    /// <summary>"Zedd 1" … "Zedd {count}", power equal to the number (or all <paramref name="samePower"/>).</summary>
+    private static async Task SeedZedd(SiteFactory f, int count = 60, long? samePower = null)
     {
         for (var i = 1; i <= count; i++)
         {
@@ -41,7 +41,7 @@ public class SearchPagingTests
                             GovernorId = gid,
                             NickName = $"Zedd {i}",
                             Kid = 9,
-                            Power = i,
+                            Power = samePower ?? i,
                         },
                     },
                     MightPulseJson.Options
@@ -74,6 +74,21 @@ public class SearchPagingTests
         Assert.Equal(60, page2.Total);
         Assert.Equal(3, page2.Pages);
         Assert.Empty(page1.Items.Select(h => h.GovernorId).Intersect(page2.Items.Select(h => h.GovernorId)));
+    }
+
+    [Fact]
+    public async Task Tied_matches_page_without_repeats_or_gaps()
+    {
+        using var f = new SiteFactory();
+        await SeedZedd(f, 30, samePower: 1000);
+
+        var pages = new List<long>();
+        for (var p = 1; p <= 3; p++)
+            pages.AddRange((await Index(f).SearchPlayersPagedAsync("Zedd", new PageRequest(p, 10), 200)).Items.Select(h => h.GovernorId));
+
+        Assert.Equal(30, pages.Count);
+        Assert.Equal(30, pages.Distinct().Count());
+        Assert.Equal(pages.OrderBy(g => g), pages);
     }
 
     [Fact]
