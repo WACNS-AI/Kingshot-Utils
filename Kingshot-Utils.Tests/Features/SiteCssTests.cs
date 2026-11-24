@@ -117,6 +117,39 @@ public class SiteCssTests
         Assert.True(ratio >= 4.5, $"{foreground} on {background} is {ratio:F2}:1, below 4.5:1");
     }
 
+    /// <summary>
+    /// The batch 8 status chip is <c>color-mix(in srgb, tone 14%, panel)</c>, so the tone text sits on that tint.
+    /// Mixing in sRGB is a straight per-channel blend of the gamma-encoded values.
+    /// </summary>
+    private static string MixSrgb(string tone, string panel, double toneShare)
+    {
+        var parts = new[] { 1, 3, 5 }.Select(offset =>
+        {
+            var t = Convert.ToInt32(tone.Substring(offset, 2), 16);
+            var p = Convert.ToInt32(panel.Substring(offset, 2), 16);
+            return ((int)Math.Round(toneShare * t + (1 - toneShare) * p)).ToString("X2");
+        });
+        return "#" + string.Concat(parts);
+    }
+
+    [Theory]
+    [InlineData("--ks-win")]
+    [InlineData("--ks-ember")]
+    [InlineData("--ks-enemy-text")]
+    [InlineData("--ks-info")]
+    public void Status_chip_tones_meet_AA_on_panel_and_on_their_tint(string tone)
+    {
+        var tokens = RootTokens(SiteCss);
+        var toneHex = Hex(tokens, tone);
+        var panel = Hex(tokens, "--ks-panel");
+        var tint = MixSrgb(toneHex, panel, 0.14);
+
+        var onPanel = Contrast(toneHex, panel);
+        var onTint = Contrast(toneHex, tint);
+        Assert.True(onPanel >= 4.5, $"{tone} on --ks-panel is {onPanel:F2}:1, below 4.5:1");
+        Assert.True(onTint >= 4.5, $"{tone} on its 14% tint {tint} is {onTint:F2}:1, below 4.5:1");
+    }
+
     [Fact]
     public void Arabic_display_font_is_reem_kufi()
     {
