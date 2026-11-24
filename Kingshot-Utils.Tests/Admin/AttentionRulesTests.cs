@@ -24,7 +24,7 @@ public class AttentionRulesTests
 
     private static ApiKeyHealth Broken(int id = 1, string group = "default") => Key(id, group, breaker: true);
 
-    private static ExitStatus Exit(bool proxy, DateTime? coolingUntil = null) => new("label", proxy, coolingUntil, null, null, 0, 0);
+    private static ExitStatus Exit(bool proxy, DateTime? coolingUntil = null) => new("label", proxy, coolingUntil, null, null, 0, 0, 0);
 
     // ------------------------------------------------------------ usable keys --
 
