@@ -102,6 +102,6 @@ public class EventHubTests
         var html = await (await s.Client.SendAsync(req)).Content.ReadAsStringAsync();
 
         Assert.Contains("dir=\"rtl\"", html);
-        Assert.Contains("الفعاليات", html);
+        Assert.Contains("فعاليات مملكة أخرى", html);
     }
 }

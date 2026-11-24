@@ -34,7 +34,7 @@ else
 <h2 class="kc-section-title">@L["KcEv.Upcoming"]</h2>
 @if (Model.Events.Items.Count == 0)
 {
-    <div class="notice notice--info" role="status" data-signup-empty>
+    <div class="notice notice--info" role="status" data-signups-empty data-signup-empty>
         <span class="notice-swatch" aria-hidden="true"></span>
         <p class="notice-text">@L["Signups.Empty"]</p>
     </div>
@@ -53,11 +53,11 @@ else
                         <span>@L["Signups.Count", item.Count.ToString("N0", NumberHtmlExtensions.DisplayFormat())]</span>
                         @if (item.Open)
                         {
-                            <span class="kc-chip kc-chip--win"><span class="chip-swatch" aria-hidden="true"></span>@L["Signups.Open"]</span>
+                            <span class="kc-chip kc-chip--win">@L["Signups.Open"]</span>
                         }
                         else
                         {
-                            <span class="kc-chip kc-chip--info"><span class="chip-swatch" aria-hidden="true"></span>@L["Signups.Closed"]</span>
+                            <span class="kc-chip kc-chip--info">@L["Signups.Closed"]</span>
                         }
                     </span>
                 </span>

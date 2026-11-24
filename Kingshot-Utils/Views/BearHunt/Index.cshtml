@@ -74,7 +74,7 @@ else
     <details class="kc-panel kc-fold" open data-bearhunt-unreliable>
         <summary class="kc-fold-head">
             <span class="kc-fold-title" id="bh-unreliable">@L["BearHunt.Unreliable"]</span>
-            <span class="kc-chip kc-fold-count">@N(Model.Unreliable.Total)</span>
+            <span class="kc-chip kc-fold-count" aria-label="@L["KcEv.Players"]: @N(Model.Unreliable.Total)">@N(Model.Unreliable.Total)</span>
             <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
         </summary>
         <div class="kc-fold-body">
@@ -93,7 +93,7 @@ else
     <details class="kc-panel kc-fold" open data-bearhunt-promotion>
         <summary class="kc-fold-head">
             <span class="kc-fold-title" id="bh-promo">@L["BearHunt.Promotion"]</span>
-            <span class="kc-chip kc-fold-count">@N(Model.Promotion.Total)</span>
+            <span class="kc-chip kc-fold-count" aria-label="@L["KcEv.Players"]: @N(Model.Promotion.Total)">@N(Model.Promotion.Total)</span>
             <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
         </summary>
         <div class="kc-fold-body">
@@ -109,10 +109,10 @@ else
         </div>
     </details>
 
-    <details class="kc-panel kc-fold" data-bearhunt-attendance>
+    <details class="kc-panel kc-fold"@(Model.Attendance.Page > 1 ? " open" : "") data-bearhunt-attendance>
         <summary class="kc-fold-head">
             <span class="kc-fold-title" id="attendance">@L["BearHunt.Attendance"]</span>
-            <span class="kc-chip kc-fold-count">@N(Model.Attendance.Total)</span>
+            <span class="kc-chip kc-fold-count" aria-label="@L["KcEv.Players"]: @N(Model.Attendance.Total)">@N(Model.Attendance.Total)</span>
             <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
         </summary>
         <div class="kc-fold-body">

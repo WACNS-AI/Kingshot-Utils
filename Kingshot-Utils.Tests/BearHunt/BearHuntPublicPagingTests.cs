@@ -106,6 +106,11 @@ public class BearHuntPublicPagingTests
         Assert.Contains("href=\"/bear-hunt?attendance=2\"", page1);
         Assert.Equal(2, Count(page2, "data-attendance=\""));
         Assert.Contains("data-bearhunt-attendance", page1);
+        // paging the fold must keep it open; page 1 keeps it closed
+        var foldTag1 = Regex.Match(page1, "<details[^>]*data-bearhunt-attendance[^>]*>").Value;
+        var foldTag2 = Regex.Match(page2, "<details[^>]*data-bearhunt-attendance[^>]*>").Value;
+        Assert.DoesNotContain(" open", foldTag1);
+        Assert.Contains(" open", foldTag2);
     }
 
     [Fact]

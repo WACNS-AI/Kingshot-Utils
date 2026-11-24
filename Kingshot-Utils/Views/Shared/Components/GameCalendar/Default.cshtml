@@ -32,7 +32,7 @@
             <div class="kc-count" data-calendar-reset>
                 <span class="kc-count-label">@L["Calendar.ResetIn"]</span>
                 <span class="kc-count-value"><time class="num" dir="ltr" datetime="@UtcTime.Iso(Model.NextResetUtc)" data-countdown>@Left(Model.NextResetUtc)</time></span>
-                <span class="kc-feed-meta">(@Model.NextResetUtc.ToString("HH:mm", inv) UTC)</span>
+                <span class="kc-feed-meta"><span dir="ltr">(@Model.NextResetUtc.ToString("HH:mm", inv) UTC)</span></span>
             </div>
             @if (first is not null)
             {
@@ -120,7 +120,7 @@ else
         <p class="kc-feed-meta" data-calendar-reset>
             <span>@L["Calendar.ResetIn"]</span>
             <time class="num" dir="ltr" datetime="@UtcTime.Iso(Model.NextResetUtc)" data-countdown>@Left(Model.NextResetUtc)</time>
-            <span>(@Model.NextResetUtc.ToString("HH:mm", inv) UTC)</span>
+            <span><span dir="ltr">(@Model.NextResetUtc.ToString("HH:mm", inv) UTC)</span></span>
         </p>
         @if (Model.Items.Count == 0)
         {

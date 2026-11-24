@@ -16,7 +16,7 @@
     }
 }
 
-<p class="kc-ev-meta"><a href="/events">← @L["Nav.Events"]</a></p>
+<p class="kc-ev-meta"><a href="/events"><span aria-hidden="true" class="kc-ev-arrow">←</span> @L["Nav.Events"]</a></p>
 <h1 class="page-title">@L["Events.ForKingdom", Model.Kid!.Value.ToString(inv)]</h1>
 
 @if (e is null)
@@ -38,7 +38,7 @@
 {
     <details class="kc-panel kc-fold" data-category @(i == 0 ? "open" : "")>
         <summary class="kc-fold-head">
-            <span>@EventNames.Display(L, cat.Name)</span>
+            <span class="kc-fold-title">@EventNames.Display(L, cat.Name)</span>
             <span class="kc-chip">@cat.Events.Count.ToString(inv)</span>
             <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
         </summary>

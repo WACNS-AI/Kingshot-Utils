@@ -59,9 +59,9 @@ else
             <thead>
             <tr>
                 <th scope="col">@L["BearHunt.Player"]</th>
-                <th scope="col">@L["BearHunt.Damage"]</th>
-                <th scope="col">@L["BearHunt.Rank"]</th>
-                <th scope="col">@L["BearHunt.Row"]</th>
+                <th scope="col"@(sort == "damage" ? " aria-sort=\"descending\"" : "")>@L["BearHunt.Damage"]</th>
+                <th scope="col"@(sort == "rank" ? " aria-sort=\"ascending\"" : "")>@L["BearHunt.Rank"]</th>
+                <th scope="col"@(sort == "row" ? " aria-sort=\"ascending\"" : "")>@L["BearHunt.Row"]</th>
                 <th scope="col">@L["BearHunt.Joined"]</th>
             </tr>
             </thead>

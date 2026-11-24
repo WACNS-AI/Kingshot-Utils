@@ -58,9 +58,9 @@ public class EventsTabTests
         var past = await GetAsync(env, "/sign-ups?open=past");
         var bearHunt = await GetAsync(env, "/bear-hunt");
 
-        Assert.InRange(Count(signups, "data-signup-event="), 1, 5);
-        Assert.InRange(Count(past, "data-past-row="), 1, 5);
-        Assert.InRange(Count(bearHunt, "data-hunt=\""), 1, 5);
+        Assert.Equal(5, Count(signups, "data-signup-event="));
+        Assert.Equal(5, Count(past, "data-past-row="));
+        Assert.Equal(5, Count(bearHunt, "data-hunt=\""));
     }
 
     [Fact]
@@ -111,7 +111,10 @@ public class EventsTabTests
 
         Assert.Equal(HttpStatusCode.NotFound, (await s.GetAsync("/sign-ups")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await s.GetAsync("/bear-hunt")).StatusCode);
-        var hub = await (await s.GetAsync("/events")).Content.ReadAsStringAsync();
+        var hubResponse = await s.GetAsync("/events");
+        Assert.Equal(HttpStatusCode.OK, hubResponse.StatusCode);
+        var hub = await hubResponse.Content.ReadAsStringAsync();
         Assert.DoesNotContain("data-hub-tile=\"bear-hunt\"", hub);
+        Assert.Contains("data-hub-tile=\"kingdom\"", hub);
     }
 }

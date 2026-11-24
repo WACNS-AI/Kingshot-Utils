@@ -2427,7 +2427,6 @@
   <data name="KcEv.NextUpNone" xml:space="preserve"><value>لا توجد فعالية مجدولة. عد قريبًا.</value></data>
   <data name="KcEv.StartsIn" xml:space="preserve"><value>تبدأ بعد</value></data>
   <data name="KcEv.SignUp" xml:space="preserve"><value>سجّل الآن</value></data>
-  <data name="KcEv.Later" xml:space="preserve"><value>لاحقًا خلال الأيام الـ {0} القادمة</value></data>
   <data name="KcEv.OpenCount" xml:space="preserve"><value>{0} مفتوحة الآن</value></data>
   <data name="KcEv.NoneOpen" xml:space="preserve"><value>لا شيء مفتوح الآن</value></data>
   <data name="KcEv.HuntCount" xml:space="preserve"><value>{0} مطاردات مسجلة</value></data>

@@ -2427,7 +2427,6 @@
   <data name="KcEv.NextUpNone" xml:space="preserve"><value>No event is scheduled. Check back soon.</value></data>
   <data name="KcEv.StartsIn" xml:space="preserve"><value>Starts in</value></data>
   <data name="KcEv.SignUp" xml:space="preserve"><value>Sign up</value></data>
-  <data name="KcEv.Later" xml:space="preserve"><value>Later in the next {0} days</value></data>
   <data name="KcEv.OpenCount" xml:space="preserve"><value>{0} open now</value></data>
   <data name="KcEv.NoneOpen" xml:space="preserve"><value>None open right now</value></data>
   <data name="KcEv.HuntCount" xml:space="preserve"><value>{0} hunts recorded</value></data>
