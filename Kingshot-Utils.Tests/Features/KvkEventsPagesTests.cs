@@ -85,7 +85,7 @@ public class KvkEventsPagesTests
     }
 
     [Fact]
-    public async Task Events_redirects_to_home_kingdom_or_shows_form()
+    public async Task Events_hub_has_the_kingdom_form_and_go_redirects()
     {
         using var f = FactoryWith(new FakeMightPulseClient());
 
@@ -94,8 +94,8 @@ public class KvkEventsPagesTests
 
         await SetHome(f, 1241);
         var res = await Client(f).GetAsync("/events");
-        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
-        Assert.Equal("/events/1241", res.Headers.Location!.OriginalString);
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Contains("href=\"/events/1241\"", await res.Content.ReadAsStringAsync());
 
         var go = await Client(f).GetAsync("/events/go?kid=7");
         Assert.Equal("/events/7", go.Headers.Location!.OriginalString);
