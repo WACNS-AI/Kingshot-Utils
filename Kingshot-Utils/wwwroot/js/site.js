@@ -680,23 +680,26 @@
         return form.querySelector('button[type="submit"]');
     }
 
-    document.addEventListener("submit", function (event) {
-        var form = event.target;
-        if (!form || !form.matches || !form.matches('form[action="/home/claim"]')) {
-            return;
-        }
-        var button = claimButton(form);
-        if (!button) {
-            return;
-        }
-        if (form.dataset.kcSubmitted === "1") {
-            event.preventDefault();
-            return;
-        }
-        form.dataset.kcSubmitted = "1";
-        button.setAttribute("aria-busy", "true");
-        button.disabled = true;
-    });
+    function guard(form) {
+        form.addEventListener("submit", function (event) {
+            var button = claimButton(form);
+            if (!button) {
+                return;
+            }
+            if (form.dataset.kcSubmitted === "1") {
+                event.preventDefault();
+                return;
+            }
+            form.dataset.kcSubmitted = "1";
+            button.setAttribute("aria-busy", "true");
+            button.disabled = true;
+        });
+    }
+
+    // Bound on the form itself (not on document), so it does not compete with the page-wide submit handlers above.
+    if (document.querySelectorAll) {
+        Array.prototype.forEach.call(document.querySelectorAll('form[action="/home/claim"]'), guard);
+    }
 
     window.addEventListener("pageshow", function (event) {
         if (!event.persisted) {
