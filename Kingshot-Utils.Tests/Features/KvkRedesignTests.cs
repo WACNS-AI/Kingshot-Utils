@@ -261,4 +261,122 @@ public class KvkRedesignTests
 
         Assert.Contains("لا توجد حرب ممالك مسجلة", html);
     }
+
+    private static FakeMightPulseClient MatchupsFake()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.KvkMatchups.Returns(TestFixtures.Load<KvkMatchupsDto>("kvk_matchups.json"));
+        return fake;
+    }
+
+    private static async Task SetListPageSize(SiteFactory f, int size)
+    {
+        var settings = f.Services.GetRequiredService<Kingshot_Utils.Settings.ISiteSettingsService>();
+        var current = await settings.GetAsync();
+        await settings.SaveAsync(current with { ListPageSize = size });
+    }
+
+    private static async Task SetHome(SiteFactory f, int kid)
+    {
+        var settings = f.Services.GetRequiredService<Kingshot_Utils.Settings.ISiteSettingsService>();
+        var current = await settings.GetAsync();
+        await settings.SaveAsync(current with { HomeKingdomId = kid });
+    }
+
+    [Fact]
+    public async Task Pairings_page_shows_only_one_page_of_the_setting_size()
+    {
+        using var f = FactoryWith(MatchupsFake());
+        await SetListPageSize(f, 10);
+
+        var (status, html) = await GetAsync(f, "/kvk/matchups");
+
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.Equal(10, Regex.Matches(html, "data-pair=\"").Count);
+        Assert.Contains("kvk-pairs", html);
+        Assert.Contains("kc-pager", html);
+        Assert.Matches("<nav[^>]*aria-label=", html);
+        Assert.Matches("href=\"[^\"]*[?&]page=2\"", html);
+    }
+
+    [Fact]
+    public async Task Pairings_page_two_continues_and_page_past_the_end_shows_the_last()
+    {
+        using var f = FactoryWith(MatchupsFake());
+        await SetListPageSize(f, 10);
+
+        var (_, page2) = await GetAsync(f, "/kvk/matchups?page=2");
+        var firstOnPage2 = Regex.Match(page2, "data-pair=\"(\\d+)\"").Groups[1].Value;
+        var (status, last) = await GetAsync(f, "/kvk/matchups?page=99999");
+
+        Assert.Equal("11", firstOnPage2);
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.Contains("data-pair=\"", last);
+    }
+
+    [Fact]
+    public async Task Pairings_filter_keeps_only_that_kingdom_and_offers_to_clear_it()
+    {
+        using var f = FactoryWith(MatchupsFake());
+
+        var (_, html) = await GetAsync(f, "/kvk/matchups?kid=118");
+
+        Assert.Contains("data-pair=\"1\"", html);
+        Assert.DoesNotContain("data-pair=\"2\"", html);
+        Assert.Contains("href=\"/kvk/matchups\"", html);
+    }
+
+    [Fact]
+    public async Task Unknown_kingdom_filter_says_so()
+    {
+        using var f = FactoryWith(MatchupsFake());
+        var kid = AbsentKid();
+
+        var (status, html) = await GetAsync(f, $"/kvk/matchups?kid={kid}");
+
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.Contains("data-kvk-nopair", html);
+    }
+
+    [Fact]
+    public async Task Home_kingdom_pairing_is_highlighted()
+    {
+        using var f = FactoryWith(MatchupsFake());
+        await SetHome(f, 1);
+
+        var (_, html) = await GetAsync(f, "/kvk/matchups");
+
+        var row = Regex.Match(html, "<li class=\"[^\"]*\" data-pair=\"1\"[\\s\\S]*?</li>").Value;
+        Assert.Contains("kvk-pair--home", row);
+        Assert.Contains("Your kingdom", row);
+    }
+
+    [Fact]
+    public async Task Pairings_page_makes_one_matchups_call_per_view_and_stays_bounded()
+    {
+        var fake = MatchupsFake();
+        using var f = FactoryWith(fake);
+        await SetListPageSize(f, 25);
+
+        await GetAsync(f, "/kvk/matchups");
+        var afterFirst = fake.KvkMatchups.Calls;
+        var (_, html) = await GetAsync(f, "/kvk/matchups");
+
+        // The page reads the SQL table; the API is asked once per view here (caching lives in the resilient client,
+        // which this fake replaces). The point of the bound is that the page never lists the whole season.
+        Assert.Equal(afterFirst + 1, fake.KvkMatchups.Calls);
+        Assert.True(html.Length < 60_000, $"page is {html.Length} characters");
+    }
+
+    [Fact]
+    public async Task Pairings_page_in_arabic_is_rtl_with_arabic_title()
+    {
+        using var f = FactoryWith(MatchupsFake());
+
+        var (status, html) = await GetAsync(f, "/kvk/matchups", "ar");
+
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.Contains("dir=\"rtl\"", html);
+        Assert.Contains("مواجهات", html);
+    }
 }
