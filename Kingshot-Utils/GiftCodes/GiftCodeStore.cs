@@ -142,14 +142,16 @@ public sealed partial class GiftCodeStore(IMySqlDb db, TimeProvider time, IDomai
     }
 
     /// <summary>
-    /// Listed codes that <paramref name="governorId"/> has not redeemed (no success or already result yet), oldest first.
+    /// Listed codes that <paramref name="governorId"/> has not settled yet, oldest first. A code is settled for the player
+    /// once the redeem service has a final answer for that player (success, already, rejected, manual or failed); a queued
+    /// row is still open, so the code stays claimable. Settled codes are left out, so they cannot fill the limit.
     /// <paramref name="limit"/> is clamped to 1..100.
     /// </summary>
     public async Task<IReadOnlyList<GiftCode>> ActiveUnredeemedAsync(string governorId, int limit, CancellationToken ct = default) => (
             await db.QueryAsync<Row>(
                 $"SELECT {Columns} FROM gift_codes WHERE status = 'active' AND (expires_utc IS NULL OR expires_utc > @now) "
                     + "AND NOT EXISTS (SELECT 1 FROM gift_code_redemptions r WHERE r.code_id = gift_codes.id "
-                    + "AND r.governor_id = @governorId AND r.status IN ('success','already')) "
+                    + "AND r.governor_id = @governorId AND r.status IN ('success','already','rejected','manual','failed')) "
                     + "ORDER BY first_seen_utc, id LIMIT @limit",
                 new
                 {

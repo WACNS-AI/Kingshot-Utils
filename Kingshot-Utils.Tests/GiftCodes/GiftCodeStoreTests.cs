@@ -193,6 +193,28 @@ public class GiftCodeStoreTests
         Assert.Equal(["UNR03", "UNR04"], (await env.Codes.ActiveUnredeemedAsync(gid, 2)).Select(c => c.Code));
     }
 
+    [Fact]
+    public async Task ActiveUnredeemed_leaves_out_codes_the_game_settled_against_the_player_so_newer_ones_are_not_starved()
+    {
+        using var env = new GiftCodeEnv();
+        foreach (var code in new[] { "OLD1", "OLD2", "OLD3", "MAN1", "FAIL1", "QUE1", "NEW1" })
+        {
+            await env.Codes.AddByOwnerAsync(code, null);
+            env.Clock.Advance(TimeSpan.FromMinutes(1));
+        }
+        var idOf = async (string code) => (await env.Codes.FindAsync(code))!.Id;
+        const string gid = "555001";
+        await RedemptionAsync(env, await idOf("OLD1"), gid, "rejected");
+        await RedemptionAsync(env, await idOf("OLD2"), gid, "rejected");
+        await RedemptionAsync(env, await idOf("OLD3"), gid, "rejected");
+        await RedemptionAsync(env, await idOf("MAN1"), gid, "manual");
+        await RedemptionAsync(env, await idOf("FAIL1"), gid, "failed");
+        await RedemptionAsync(env, await idOf("QUE1"), gid, "queued");
+
+        Assert.Equal(["QUE1", "NEW1"], (await env.Codes.ActiveUnredeemedAsync(gid, 2)).Select(c => c.Code));
+        Assert.Equal(["QUE1"], (await env.Codes.ActiveUnredeemedAsync(gid, 1)).Select(c => c.Code));
+    }
+
     private static Task RedemptionAsync(GiftCodeEnv env, long codeId, string governorId, string status) =>
         env.Db.ExecuteAsync(
             "INSERT INTO gift_code_redemptions (code_id, governor_id, status, attempts, next_attempt_utc, updated_utc) "
