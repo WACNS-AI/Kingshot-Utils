@@ -220,7 +220,7 @@ public class HomeClaimTests
         var second = await service.ClaimAllAsync(claimant.UserId, default);
         release.SetResult();
 
-        Assert.Equal(new ClaimAllResult(0, 0, 0, ClaimStop.NotEligible), second);
+        Assert.Equal(new ClaimAllResult(0, 0, 0, ClaimStop.Busy), second);
         Assert.Equal(new ClaimAllResult(2, 0, 0, ClaimStop.None), await first);
         Assert.Equal(2, env.Game.Calls.Count);
         Assert.Equal(2, env.Game.Calls.Select(x => x.Code).Distinct().Count());

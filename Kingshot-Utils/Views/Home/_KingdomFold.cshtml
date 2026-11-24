@@ -17,10 +17,14 @@
     var kd = kingdomPage?.Model;
 }
 <details class="kc-panel kc-fold" open>
-    <summary class="kc-fold-summary"><span>@L["HomeKc.Fold.Title"]</span></summary>
+    <summary class="kc-fold-head">
+        <span class="kc-fold-title">@L["HomeKc.Fold.Title"]</span>
+        <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
+    </summary>
+    <div class="kc-fold-body">
     @if (alliancePage is not null)
     {
-        <section class="kc-fold-block" data-section="alliance" aria-labelledby="home-alliance">
+        <section data-section="alliance" aria-labelledby="home-alliance">
             <h2 id="home-alliance" class="section-head home-ally-head">
                 @if (a is not null)
                 {
@@ -83,7 +87,7 @@
         </section>
     }
 
-    <section class="kc-fold-block" data-section="kingdom" aria-labelledby="home-kingdom">
+    <section data-section="kingdom" aria-labelledby="home-kingdom">
         <h2 id="home-kingdom" class="section-head">
             @L["Players.KingdomLink", kid]
             @if (!string.IsNullOrWhiteSpace(kd?.Name))
@@ -123,4 +127,5 @@
             </div>
         }
     </section>
+    </div>
 </details>

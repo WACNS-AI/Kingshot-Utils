@@ -5551,16 +5551,41 @@ details[open] > .kc-fold-body {
   min-inline-size: 0;
 }
 
+/* From 900px: the War Room with the kingdom fold under it on the left, the search, gift, you, feed and tools on the
+   right. Row 3 takes the spare height so the fold fills the left column down to the right column's end. */
+.kc-fold {
+  padding: 0;
+}
+
 @media (min-width: 900px) {
   .kc-home {
     grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    row-gap: 0;
     align-items: start;
   }
 
-  /* The whose-line and the kingdom fold run across both columns */
-  .kc-home > .home-whose,
-  .kc-home > .kc-fold {
+  .kc-home > .home-whose {
     grid-column: 1 / -1;
+    grid-row: 1;
+    margin-block-end: 16px;
+  }
+
+  .kc-home-main {
+    grid-column: 1;
+    grid-row: 2;
+    margin-block-end: 16px;
+  }
+
+  .kc-home-side {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+  }
+
+  .kc-home > .kc-fold {
+    grid-column: 1;
+    grid-row: 3;
+    align-self: stretch;
   }
 }
 
@@ -5606,6 +5631,15 @@ details[open] > .kc-fold-body {
 }
 
 /* Three countdowns side by side; one column under 340px */
+/* "None scheduled" is words, not a countdown: the body font and the reading direction, not the mono numbers */
+.kc-count-none {
+  font-family: inherit;
+  font-size: var(--ks-text-sm);
+  font-weight: 600;
+  direction: inherit;
+  unicode-bidi: normal;
+}
+
 .kc-counts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -5749,56 +5783,6 @@ details[open] > .kc-fold-body {
   color: var(--ks-text);
 }
 
-/* The kingdom fold: a card with its summary and its blocks */
-.kc-fold {
-  padding: 0;
-}
-
-.kc-fold-summary {
-  display: flex;
-  align-items: center;
-  min-block-size: 44px;
-  padding: 12px 14px;
-  cursor: pointer;
-  list-style: none;
-  font-family: var(--ks-font-display);
-  font-size: 16px;
-  font-weight: 800;
-  color: var(--ks-gold-bright);
-}
-
-.kc-fold-summary::-webkit-details-marker {
-  display: none;
-}
-
-/* A chevron the summary draws itself (list-style is removed): it points down when closed and up when open */
-.kc-fold-summary::after {
-  content: "";
-  flex: none;
-  inline-size: 8px;
-  block-size: 8px;
-  margin-inline-start: auto;
-  border-inline-end: 2px solid currentColor;
-  border-block-end: 2px solid currentColor;
-  transform: rotate(45deg);
-  transition: transform 200ms var(--ks-ease-out);
-}
-
-details[open] > .kc-fold-summary::after {
-  transform: rotate(-135deg);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .kc-fold-summary::after {
-    transition: none;
-  }
-}
-
-.kc-fold-block {
-  padding: 12px 14px;
-  border-block-start: 1px solid var(--ks-line);
-}
-
 /* Gift card: the count, the newest code, the claim */
 .kc-gift-count {
   display: flex;
@@ -5831,7 +5815,7 @@ details[open] > .kc-fold-summary::after {
 .kc-claim-result {
   margin-block-start: 12px;
   padding: 10px 12px;
-  border-inline-start: 3px solid var(--ks-win);
+  border: 1px solid color-mix(in srgb, var(--ks-win) 45%, transparent);
   border-radius: var(--ks-radius);
   background: color-mix(in srgb, var(--ks-win) 12%, var(--ks-panel));
   color: var(--ks-text);
@@ -5856,7 +5840,7 @@ details[open] > .kc-fold-summary::after {
   text-underline-offset: 3px;
 }
 
-:is(.kc-ghost, .kc-hero-link a, .kc-kvk a, .kc-split-totals a, .kc-fold-summary):focus-visible {
+:is(.kc-ghost, .kc-hero-link a, .kc-kvk a, .kc-split-totals a):focus-visible {
   outline: 2px solid var(--ks-focus);
   outline-offset: 2px;
 }

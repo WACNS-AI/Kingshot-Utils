@@ -4,7 +4,7 @@
 @using Kingshot_Utils.Features.Home
 @using Kingshot_Utils.GiftCodes
 @using Kingshot_Utils.Localization
-@model (GiftCardVm Gift, string Label)
+@model (GiftCardVm Gift, string Label, ClaimAllResult? Claim)
 @inject IAccessService Access
 @*
     The gift card: how many codes are active, the newest one, and the claim. A claim form only for an approved, registered
@@ -14,7 +14,7 @@
 @{
     var gift = Model.Gift;
     var canRedeem = await Access.GateAsync(GiftCodeFeatures.Redeem, Context.RequestAborted) is not FeatureGate.Hidden;
-    var claim = HomeClaimText.Parse(TempData["HomeClaim"] as string);
+    var claim = Model.Claim;
     var countText = gift.ActiveCount == 0
         ? L["HomeKc.Gift.Count.None"].Value
         : L[Plural.Key("HomeKc.Gift.Count", (int)Math.Min(gift.ActiveCount, int.MaxValue)), gift.ActiveCount.ToString(CultureInfo.CurrentCulture)].Value;
@@ -56,6 +56,7 @@
             ClaimStop.Postponed => L["HomeKc.Gift.Stopped.Postponed"].Value,
             ClaimStop.CapReached => L["HomeKc.Gift.Stopped.Cap", gift.ClaimCap.ToString(CultureInfo.CurrentCulture)].Value,
             ClaimStop.NotEligible => L["HomeKc.Gift.Stopped.NotEligible"].Value,
+            ClaimStop.Busy => L["HomeKc.Gift.Stopped.Busy"].Value,
             _ => null,
         };
         <div class="kc-claim-result" role="status">

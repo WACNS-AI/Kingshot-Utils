@@ -122,10 +122,14 @@
 }
 
 @* ---------------------------------------------------------------- gift card *@
+@{
+    // The last claim's result. Read here, once, so the message is consumed on every render.
+    var claim = HomeClaimText.Parse(TempData["HomeClaim"] as string);
+}
 @if (Model.Gift is { } gift)
 {
     var giftLabel = gift.GovernorName ?? Model.You?.Model?.GovernorId ?? string.Empty;
-    <partial name="_GiftCard" model="(gift, giftLabel)" />
+    <partial name="_GiftCard" model="(gift, giftLabel, claim)" />
 }
 
 @* ---------------------------------------------------------------- you: the signed-in player's own governor (never "verified") *@

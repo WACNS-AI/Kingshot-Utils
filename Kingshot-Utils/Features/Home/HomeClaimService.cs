@@ -29,6 +29,7 @@ public enum ClaimStop
     Postponed,
     CapReached,
     NotEligible,
+    Busy,
 }
 
 /// <param name="Redeemed">Codes the game accepted now.</param>
@@ -54,6 +55,7 @@ public sealed class HomeClaimService(
     private static readonly ConcurrentDictionary<long, SemaphoreSlim> Runs = new();
 
     private static readonly ClaimAllResult NotEligible = new(0, 0, 0, ClaimStop.NotEligible);
+    private static readonly ClaimAllResult Busy = new(0, 0, 0, ClaimStop.Busy);
 
     public async Task<ClaimEligibility> EligibilityAsync(long? userId, CancellationToken ct)
     {
@@ -77,7 +79,7 @@ public sealed class HomeClaimService(
 
         var run = Runs.GetOrAdd(uid, _ => new SemaphoreSlim(1, 1));
         if (!await run.WaitAsync(0).ConfigureAwait(false))
-            return NotEligible;
+            return Busy;
         try
         {
             return await ClaimLockedAsync(uid, ct).ConfigureAwait(false);

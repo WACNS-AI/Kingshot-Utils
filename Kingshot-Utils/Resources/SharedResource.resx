@@ -384,9 +384,6 @@
   <data name="Home.Kills" xml:space="preserve"><value>Kills</value></data>
   <data name="Home.MembersOf" xml:space="preserve"><value>{0} of {1}</value></data>
   <data name="Home.OpenAlliance" xml:space="preserve"><value>Roster and details</value></data>
-  <data name="Home.NextEvents" xml:space="preserve"><value>Next events (your time)</value></data>
-  <data name="Home.NoUpcoming" xml:space="preserve"><value>No upcoming events on the schedule.</value></data>
-  <data name="Home.AllEvents" xml:space="preserve"><value>All events</value></data>
   <data name="Home.Players" xml:space="preserve"><value>Players</value></data>
   <data name="Home.PowerGain7d" xml:space="preserve"><value>Power gain, 7 days</value></data>
   <data name="Home.OpenKingdom" xml:space="preserve"><value>Kingdom page</value></data>
@@ -2118,7 +2115,6 @@
   <data name="Home.Whose.Set" xml:space="preserve"><value>Set your own</value></data>
   <data name="Home.FindTitle" xml:space="preserve"><value>Find a player</value></data>
   <data name="Home.FindPlaceholder" xml:space="preserve"><value>Name or ID</value></data>
-  <data name="Home.QuickLinks" xml:space="preserve"><value>Member tools</value></data>
   <data name="Kvk.Tally" xml:space="preserve"><value>Won {0} of {1} prep days</value></data>
   <data name="Kvk.Ahead" xml:space="preserve"><value>Ahead by</value></data>
   <data name="Kvk.Behind" xml:space="preserve"><value>Behind by</value></data>
@@ -2459,6 +2455,7 @@
   <data name="HomeKc.Gift.Stopped.Postponed" xml:space="preserve"><value>The game asked us to slow down. The rest will wait; try again soon.</value></data>
   <data name="HomeKc.Gift.Stopped.Cap" xml:space="preserve"><value>Stopped after {0} codes. Claim again for the rest.</value></data>
   <data name="HomeKc.Gift.Stopped.NotEligible" xml:space="preserve"><value>Claiming from Home is not available for your account. Use the gift codes page.</value></data>
+  <data name="HomeKc.Gift.Stopped.Busy" xml:space="preserve"><value>A claim is already running. Wait a moment and check again.</value></data>
   <data name="HomeKc.Feed.Title" xml:space="preserve"><value>Intel feed</value></data>
   <data name="HomeKc.Feed.Empty" xml:space="preserve"><value>Nothing new right now.</value></data>
   <data name="HomeKc.Feed.Code" xml:space="preserve"><value>New gift code: {0}</value></data>

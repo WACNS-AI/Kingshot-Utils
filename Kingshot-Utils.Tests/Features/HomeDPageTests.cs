@@ -243,6 +243,7 @@ public class HomeDPageTests
     public void Claim_result_text_accepts_only_the_four_known_fields()
     {
         Assert.Equal(new ClaimAllResult(1, 2, 3, ClaimStop.Paused), HomeClaimText.Parse("1,2,3,Paused"));
+        Assert.Equal(new ClaimAllResult(0, 0, 0, ClaimStop.Busy), HomeClaimText.Parse("0,0,0,Busy"));
         Assert.Null(HomeClaimText.Parse(null));
         Assert.Null(HomeClaimText.Parse("1,2,3"));
         Assert.Null(HomeClaimText.Parse("1,2,3,Bogus"));

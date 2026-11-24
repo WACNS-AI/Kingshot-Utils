@@ -384,9 +384,6 @@
   <data name="Home.Kills" xml:space="preserve"><value>القتلى</value></data>
   <data name="Home.MembersOf" xml:space="preserve"><value>{0} من {1}</value></data>
   <data name="Home.OpenAlliance" xml:space="preserve"><value>الأعضاء والتفاصيل</value></data>
-  <data name="Home.NextEvents" xml:space="preserve"><value>الفعاليات القادمة (بتوقيتك)</value></data>
-  <data name="Home.NoUpcoming" xml:space="preserve"><value>لا توجد فعاليات قادمة في الجدول.</value></data>
-  <data name="Home.AllEvents" xml:space="preserve"><value>كل الفعاليات</value></data>
   <data name="Home.Players" xml:space="preserve"><value>اللاعبون</value></data>
   <data name="Home.PowerGain7d" xml:space="preserve"><value>القوة المكتسبة خلال 7 أيام</value></data>
   <data name="Home.OpenKingdom" xml:space="preserve"><value>صفحة المملكة</value></data>
@@ -2118,7 +2115,6 @@
   <data name="Home.Whose.Set" xml:space="preserve"><value>حدّد مملكتك</value></data>
   <data name="Home.FindTitle" xml:space="preserve"><value>ابحث عن لاعب</value></data>
   <data name="Home.FindPlaceholder" xml:space="preserve"><value>الاسم أو المعرّف</value></data>
-  <data name="Home.QuickLinks" xml:space="preserve"><value>أدوات الأعضاء</value></data>
   <data name="Kvk.Tally" xml:space="preserve"><value>الفوز في {0} من {1} أيام تحضير</value></data>
   <data name="Kvk.Ahead" xml:space="preserve"><value>متقدّمون بفارق</value></data>
   <data name="Kvk.Behind" xml:space="preserve"><value>متأخّرون بفارق</value></data>
@@ -2459,6 +2455,7 @@
   <data name="HomeKc.Gift.Stopped.Postponed" xml:space="preserve"><value>طلبت اللعبة التمهّل. سيتأخر الباقي؛ حاول بعد قليل.</value></data>
   <data name="HomeKc.Gift.Stopped.Cap" xml:space="preserve"><value>توقفنا بعد {0} رموز. اضغط استلام مرة أخرى للباقي.</value></data>
   <data name="HomeKc.Gift.Stopped.NotEligible" xml:space="preserve"><value>الاستلام من الرئيسية غير متاح لحسابك. استخدم صفحة رموز الهدايا.</value></data>
+  <data name="HomeKc.Gift.Stopped.Busy" xml:space="preserve"><value>هناك عملية استلام قيد التنفيذ. انتظر قليلاً ثم تحقق.</value></data>
   <data name="HomeKc.Feed.Title" xml:space="preserve"><value>موجز المعلومات</value></data>
   <data name="HomeKc.Feed.Empty" xml:space="preserve"><value>لا جديد الآن.</value></data>
   <data name="HomeKc.Feed.Code" xml:space="preserve"><value>رمز هدية جديد: {0}</value></data>
