@@ -2563,6 +2563,7 @@
   <data name="Kvk.H2h.Count" xml:space="preserve"><value>{0} stats</value></data>
   <data name="Kvk.Empty.Title" xml:space="preserve"><value>No KvK on record for Kingdom {0} this season</value></data>
   <data name="Kvk.Empty.Body" xml:space="preserve"><value>It may not be in a KvK yet, or the kingdom number may be wrong. Try another kingdom, or look through this season's pairings.</value></data>
+  <data name="Kvk.Empty.BodyNoPairings" xml:space="preserve"><value>It may not be in a KvK yet, or the kingdom number may be wrong. Try another kingdom.</value></data>
   <data name="Kvk.Empty.NotDrawn" xml:space="preserve"><value>Season {0} has {1} pairings, and Kingdom {2} is not in any of them.</value></data>
   <data name="Kvk.Empty.TileKingdom" xml:space="preserve"><value>Open Kingdom {0}</value></data>
   <data name="Kvk.Empty.TileAll" xml:space="preserve"><value>All matchups</value></data>

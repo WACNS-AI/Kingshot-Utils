@@ -2563,6 +2563,7 @@
   <data name="Kvk.H2h.Count" xml:space="preserve"><value>{0} إحصاءات</value></data>
   <data name="Kvk.Empty.Title" xml:space="preserve"><value>لا توجد حرب ممالك مسجلة للمملكة {0} هذا الموسم</value></data>
   <data name="Kvk.Empty.Body" xml:space="preserve"><value>ربما لم تدخل المملكة حرب ممالك بعد، أو أن رقمها غير صحيح. جرّب مملكة أخرى أو تصفّح مواجهات هذا الموسم.</value></data>
+  <data name="Kvk.Empty.BodyNoPairings" xml:space="preserve"><value>ربما لم تدخل المملكة حرب ممالك بعد، أو أن رقمها غير صحيح. جرّب مملكة أخرى.</value></data>
   <data name="Kvk.Empty.NotDrawn" xml:space="preserve"><value>في الموسم {0} توجد {1} مواجهة، والمملكة {2} ليست في أي منها.</value></data>
   <data name="Kvk.Empty.TileKingdom" xml:space="preserve"><value>افتح المملكة {0}</value></data>
   <data name="Kvk.Empty.TileAll" xml:space="preserve"><value>كل المواجهات</value></data>

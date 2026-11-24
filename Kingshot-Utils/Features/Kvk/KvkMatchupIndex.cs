@@ -27,6 +27,7 @@ public sealed class KvkMatchupIndex(IMySqlDb db)
         + "VALUES (@Kid, @Name, @OpponentKid, @OpponentName, @Season, @Stage, @DataTime)";
 
     private readonly SemaphoreSlim _gate = new(1, 1);
+    // Assumes this instance is the only writer of kvk_matchups; this in-memory marker is not shared across instances.
     private DateTimeOffset? _syncedFor;
 
     /// <summary>Replaces the table with the document's rows when <paramref name="dataTime"/> differs from what the table holds. True when it did.</summary>

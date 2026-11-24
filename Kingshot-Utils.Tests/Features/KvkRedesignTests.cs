@@ -209,6 +209,22 @@ public class KvkRedesignTests
         Assert.Contains("data-kvk-none", empty.Html);
         Assert.DoesNotContain("href=\"/kvk/matchups\"", empty.Html);
         Assert.DoesNotContain("href=\"/kvk/matchups\"", form.Html);
+        Assert.DoesNotContain("look through this season", empty.Html);
+        Assert.Contains("It may not be in a KvK yet", empty.Html);
+    }
+
+    [Fact]
+    public async Task Empty_state_points_to_pairings_only_while_the_gate_is_open()
+    {
+        var fake = KvkFake();
+        fake.Kvk.Returns(MightPulseStatus.NotFound);
+        using var f = FactoryWith(fake);
+        await GetAsync(f, "/kvk/matchups");
+
+        var (_, html) = await GetAsync(f, $"/kvk/{AbsentKid()}");
+
+        Assert.Contains("data-kvk-none", html);
+        Assert.Contains("look through this season", html);
     }
 
     [Fact]
@@ -378,5 +394,19 @@ public class KvkRedesignTests
         Assert.Equal(HttpStatusCode.OK, status);
         Assert.Contains("dir=\"rtl\"", html);
         Assert.Contains("مواجهات", html);
+    }
+
+    [Fact]
+    public async Task Pairings_count_chip_is_hidden_when_the_matchups_call_is_unavailable()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.KvkMatchups.Returns(MightPulseStatus.Unavailable);
+        using var f = FactoryWith(fake);
+
+        var (status, html) = await GetAsync(f, "/kvk/matchups");
+
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.DoesNotContain("id=\"matchups-count\"", html);
+        Assert.DoesNotContain("aria-describedby=\"matchups-count\"", html);
     }
 }

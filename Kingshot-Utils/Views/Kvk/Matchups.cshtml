@@ -42,7 +42,10 @@
         {
             <span class="kc-chip">@StageLabel(stage)</span>
         }
-        <span class="kc-chip" id="matchups-count">@L["Kvk.PairingCount", total]</span>
+        @if (isOk)
+        {
+            <span class="kc-chip" id="matchups-count">@L["Kvk.PairingCount", total]</span>
+        }
     </div>
     @if (season is { } ls)
     {
