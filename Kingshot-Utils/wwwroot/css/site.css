@@ -3192,7 +3192,6 @@ th[aria-sort="descending"] .sort-up {
 .admin-plan { gap: 12px; }
 .admin-plan .admin-form { display: grid; gap: 4px; }
 
-.legal-lead { max-inline-size: 65ch; color: var(--ks-mute); }
 .plan-limits { display: grid; gap: 8px; margin: 0; }
 .plan-limits > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; }
 .plan-limits dt { color: var(--ks-mute); font-weight: 400; }
@@ -3207,10 +3206,6 @@ th[aria-sort="descending"] .sort-up {
 }
 .plans-note { margin-block-start: 16px; }
 
-.legal { max-inline-size: 65ch; }
-.legal p, .legal-list { line-height: 1.55; }
-.legal-list { padding-inline-start: 1.25rem; }
-.legal .section-head { margin-block-start: 24px; }
 .removal-form { display: grid; gap: 16px; margin-block: 16px; max-inline-size: 36rem; }
 .removal-form .btn { justify-self: start; }
 .admin-row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -6518,6 +6513,23 @@ ol.kc-feed {
 
 .kc7-limit dd {
   font-family: var(--ks-font-mono);
+}
+
+/* Privacy, delete-data and remove-player pages */
+.kc7-legal {
+  display: grid;
+  gap: 16px;
+  max-inline-size: 46rem;
+  line-height: 1.6;
+}
+
+.kc7-legal-list {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+}
+
+.kc7-submit {
+  justify-self: start;
 }
 
 /* ==== end kc batch 7 ==== */
