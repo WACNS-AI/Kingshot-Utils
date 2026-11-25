@@ -256,7 +256,7 @@ public class FeatureGatingTests
         using var f = NewSite(new FakeMightPulseClient());
         await Set(f, "player.heroes-gear", "plan:supporter");
         var html = await Body(await new UserSession(f).GetAsync("/plans"));
-        var cards = html.Split("<li class=\"plan\"", StringSplitOptions.None).Skip(1).ToList();
+        var cards = html.Split("<li class=\"kc-panel", StringSplitOptions.None).Skip(1).ToList();
         var free = cards.Single(c => c.Contains("data-plan=\"free\""));
         var supporter = cards.Single(c => c.Contains("data-plan=\"supporter\""));
         Assert.Contains("Heroes and gear", supporter);

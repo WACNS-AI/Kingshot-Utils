@@ -3192,17 +3192,11 @@ th[aria-sort="descending"] .sort-up {
 .admin-plan { gap: 12px; }
 .admin-plan .admin-form { display: grid; gap: 4px; }
 
-.plans-intro, .legal-lead { max-inline-size: 65ch; color: var(--ks-mute); }
-.plan-list { display: grid; gap: 16px; margin: 16px 0 0; padding: 0; list-style: none; }
-.plan { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--ks-hairline); border-radius: var(--ks-radius); background: var(--ks-card); }
-.plan-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
-.plan-name { margin: 0; font-size: var(--ks-text-lg); font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
-.plan-price { margin: 0; font-weight: 600; }
+.legal-lead { max-inline-size: 65ch; color: var(--ks-mute); }
 .plan-limits { display: grid; gap: 8px; margin: 0; }
 .plan-limits > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; }
 .plan-limits dt { color: var(--ks-mute); font-weight: 400; }
 .plan-limits dd { margin: 0; font-weight: 600; }
-.plan-current { margin: 0; color: var(--ks-sage-ink); font-weight: 600; }
 .plan-soon { min-block-size: 44px; }
 /* Disabled "coming soon": readable muted text, not the faded primary blue (opacity .65 on dark failed AA) */
 .plan-soon:disabled {
@@ -3212,9 +3206,6 @@ th[aria-sort="descending"] .sort-up {
   --bs-btn-disabled-opacity: 1;
 }
 .plans-note { margin-block-start: 16px; }
-@media (min-width: 768px) {
-  .plan-list { grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
-}
 
 .legal { max-inline-size: 65ch; }
 .legal p, .legal-list { line-height: 1.55; }
@@ -3254,11 +3245,6 @@ th[aria-sort="descending"] .sort-up {
 .profile-avatar-link { flex: none; display: block; line-height: 0; border-radius: var(--ks-radius); }
 .stat[data-stat="coordinates"][data-gated="true"] { grid-column: 1 / -1; }
 .stat[data-gated="true"] dd { font-size: var(--ks-text-md); font-weight: 400; }
-.plan-perks { display: grid; gap: 6px; }
-.plan-perks-title { margin: 0; font-size: var(--ks-text-md); font-weight: 600; }
-.plan-perks [role="list"] { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.plan-perks [role="listitem"] { padding-inline-start: 14px; position: relative; overflow-wrap: anywhere; }
-.plan-perks [role="listitem"]::before { content: ""; position: absolute; inset-inline-start: 0; inset-block-start: 0.6em; inline-size: 6px; block-size: 6px; border-radius: 50%; background: var(--ks-sage-ink); }
 
 /* ---- Admin logs (audit, traffic): filter grid, dense table, long details wrap ---- */
 .log-filters {
@@ -6394,6 +6380,11 @@ ol.kc-feed {
   display: grid;
   gap: 10px;
   margin: 0;
+/* Plans page: one card per plan, one column, two or more from 768px */
+.kc7-plans {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -6488,4 +6479,45 @@ ol.kc-feed {
 }
 
 /* ==== end kc batch 3 ==== */
+.kc7-plans > li {
+  display: grid;
+  gap: 12px;
+}
+
+@media (min-width: 768px) {
+  .kc7-plans {
+    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  }
+}
+
+.kc7-plan-name {
+  margin: 0;
+  font-size: var(--ks-text-lg);
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+/* The price reads in the display face, gold */
+.kc7-plan-price {
+  margin: 0;
+  font-family: var(--ks-font-display);
+  font-size: var(--ks-text-xl);
+  font-weight: 700;
+  color: var(--ks-gold-bright);
+  overflow-wrap: anywhere;
+}
+
+/* One limit per row: label on the start side, value on the end side in mono */
+.kc7-limit {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+}
+
+.kc7-limit dd {
+  font-family: var(--ks-font-mono);
+}
+
 /* ==== end kc batch 7 ==== */
