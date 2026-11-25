@@ -81,7 +81,7 @@
                         <form method="post" action="/watchlist/remove" class="kc-watch-remove">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="id" value="@e.Id.ToString(inv)" />
-                            <input type="hidden" name="returnUrl" value="/watchlist" />
+                            <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
                             <button type="submit" class="kc-btn kc-btn--ghost">@L["Watch.Remove"]</button>
                         </form>
                     }

@@ -142,6 +142,7 @@ public class GiftCodesPagesTests
         Assert.Contains("data-giftcodes-past", closed);
         Assert.DoesNotContain("data-giftcode-past=\"OLD0001\"", closed);
         Assert.Contains("href=\"/gift-codes?open=past\"", closed);
+        Assert.Contains("href=\"/gift-codes?page=2&amp;open=past\"", await GetHtml(env, "/gift-codes?page=2"));
 
         var open = await GetHtml(env, "/gift-codes?open=past");
         Assert.Contains("data-giftcode-past=\"OLD0001\"", open);
@@ -170,6 +171,30 @@ public class GiftCodesPagesTests
 
         Assert.Contains("<time data-countdown datetime=\"2026-12-01T00:00:00Z\"", html);
         Assert.Contains("<span class=\"kc-count-value\">2</span>", html);
+    }
+
+    [Fact]
+    public async Task Hero_says_none_expire_when_no_active_code_has_an_expiry()
+    {
+        using var env = new GiftCodeEnv();
+        await env.Codes.AddByOwnerAsync("NOEXP02", null);
+
+        var html = await GetHtml(env, "/gift-codes");
+
+        Assert.Matches("kc-count-value\">\\s*No expiry announced\\s*</span>", html);
+        Assert.DoesNotContain("data-countdown", html);
+    }
+
+    [Fact]
+    public async Task Past_fold_opened_with_no_ended_codes_says_so()
+    {
+        using var env = new GiftCodeEnv();
+        await env.Codes.AddByOwnerAsync("LIVE0001", null);
+
+        var html = await GetHtml(env, "/gift-codes?open=past");
+
+        Assert.Contains("No past codes yet.", html);
+        Assert.DoesNotContain("data-giftcode-past=", html);
     }
 
     // ------------------------------------------------------------------ admin --

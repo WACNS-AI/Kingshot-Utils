@@ -7,6 +7,12 @@
     ViewData[PreviewKeys.Description] = L["GiftCodes.Preview"].Value;
     var inv = CultureInfo.InvariantCulture;
     const string ExpiryFormat = "yyyy-MM-dd'T'HH:mm:ss'Z'";
+    // The past fold's link: this page with open=past added, every other query parameter (the page number) kept.
+    var pastParts = Context.Request.Query
+        .Where(q => q.Key != "open")
+        .SelectMany(q => q.Value.Select(v => Uri.EscapeDataString(q.Key) + "=" + Uri.EscapeDataString(v ?? string.Empty)))
+        .Append("open=past");
+    var pastHref = (Context.Request.PathBase + Context.Request.Path).Value + "?" + string.Join("&", pastParts);
 }
 
 <section class="kc-hero kc-rise" aria-labelledby="gc-title">
@@ -30,7 +36,7 @@
             <span class="kc-count-value">
                 @if (Model.Summary.SoonestExpiryUtc is { } soonest)
                 {
-                    <time data-countdown datetime="@soonest.ToString(ExpiryFormat, inv)">--:--:--</time>
+                    <time data-countdown datetime="@soonest.ToString(ExpiryFormat, inv)" class="num" dir="ltr">--:--:--</time>
                 }
                 else
                 {
@@ -113,7 +119,7 @@ else
         <div class="kc-fold-body">
             @if (Model.Past is not { } past)
             {
-                <a class="kc-fold-link" href="/gift-codes?open=past">@L["GiftCodes.Past.Show"]</a>
+                <a class="kc-fold-link" href="@pastHref">@L["GiftCodes.Past.Show"]</a>
             }
             else if (past.IsEmpty)
             {

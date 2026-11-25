@@ -47,17 +47,24 @@ public class Batch6AccessibilityTests(HistorySite env) : IClassFixture<HistorySi
         else
         {
             await env.Get<WatchlistStore>().AddPlayerAsync(183828662, 45100435, null);
-            await HistoryStoreTests.SeedPlayer(env.Db, 45100435, T, 1_000_000, gid: 183828662, name: "ManOfSteel");
+            await HistoryStoreTests.SeedPlayer(env.Db, 45100435, T, 1_000_000, gid: 183828662); // no name: the ID is what shows
             var (status, page) = await env.GetAsync(url, "ar");
             Assert.Equal(HttpStatusCode.OK, status);
             html = page;
         }
 
         Assert.Contains("dir=\"rtl\"", html);
-        var codes = Regex.Matches(html, "<code class=\"kc-code-text\"[^>]*>").Select(m => m.Value).ToList();
-        Assert.All(codes, code => Assert.Contains("dir=\"ltr\"", code));
         if (url == "/gift-codes")
+        {
+            var codes = Regex.Matches(html, "<code class=\"kc-code-text\"[^>]*>").Select(m => m.Value).ToList();
             Assert.Single(codes);
+            Assert.All(codes, code => Assert.Contains("dir=\"ltr\"", code));
+        }
+        else
+        {
+            Assert.Contains("data-watchlist=\"player\"", html);
+            Assert.Contains("<span class=\"num\" dir=\"ltr\">183828662</span>", html);
+        }
     }
 
     [Fact]
