@@ -86,6 +86,25 @@ public class BearHuntPublicPagingTests
     }
 
     [Fact]
+    public async Task Hunt_sort_column_carries_a_real_aria_sort_attribute()
+    {
+        using var env = new EventsEnv();
+        var store = env.Get<BearHuntStore>();
+        var s = await env.Get<ISiteSettingsService>().GetAsync();
+        var hunt = await store.CreateAsync(env.Now, null, null, null);
+        await store.AddAsync(hunt.Id, "Ann", null, s);
+        var url = $"/bear-hunt/{hunt.Id}";
+
+        var byDamage = await GetAsync(env, url);
+        var byRank = await GetAsync(env, url + "?sort=rank");
+
+        Assert.Equal(1, Count(byDamage, "aria-sort=\"descending\""));
+        Assert.Equal(1, Count(byRank, "aria-sort=\"ascending\""));
+        Assert.DoesNotContain("aria-sort=&quot;", byDamage);
+        Assert.DoesNotContain("aria-sort=&quot;", byRank);
+    }
+
+    [Fact]
     public async Task Attendance_unreliable_and_promotion_are_sliced()
     {
         using var env = new EventsEnv();
