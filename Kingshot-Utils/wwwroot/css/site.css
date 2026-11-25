@@ -6297,10 +6297,63 @@ ol.kc-feed {
   }
 }
 
+/* Sign-in and e-mail-in-use: one centred hero card in place of the old .signin box */
+.kc7-signin {
+  inline-size: min(100%, 28rem);
+  margin-inline: auto;
+  margin-block: 8vh 0;
+}
+
+/* Provider buttons: taller than the 44px target, raised panel, gold hairline on hover and focus */
+.kc7-provider-btn {
+  min-block-size: 52px;
+  background: var(--ks-panel-raised);
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.kc7-provider-btn:hover,
+.kc7-provider-btn:focus-visible {
+  border-color: var(--ks-gold);
+}
+
+/* Claim steps: numbered tiles, two across and one across under 480px */
+.kc7-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kc7-steps > li {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  min-inline-size: 0;
+  padding: 12px;
+  border: 1px solid var(--ks-line);
+  border-radius: var(--ks-radius);
+  background: var(--ks-panel);
+}
+
+.kc7-claim-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (max-width: 479.98px) {
+  .kc7-steps {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sc-sort-list .kc-chip {
   .kc7-acct .kc-btn,
-  .kc7-acct .kc-fold-chevron {
+  .kc7-acct .kc-fold-chevron,
+  .kc7-provider-btn {
     transition: none;
   }
 }
