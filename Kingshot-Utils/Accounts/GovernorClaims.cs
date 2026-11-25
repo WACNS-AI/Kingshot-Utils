@@ -147,6 +147,14 @@ public sealed class GovernorClaimStore(IMySqlDb db, TimeProvider time)
             ct
         );
 
+    /// <summary>True when the account has an approved claim on the governor ID (it holds the ID by the owner's decision).</summary>
+    public Task<bool> HasApprovedAsync(long userId, string governorId, CancellationToken ct = default) =>
+        db.QuerySingleOrDefaultAsync<bool>(
+            "SELECT EXISTS (SELECT 1 FROM governor_claims WHERE claimant_user_id = @userId AND governor_id = @governorId AND status = 'approved')",
+            new { userId, governorId },
+            ct: ct
+        );
+
     public Task<int> OpenCountForAsync(long userId, CancellationToken ct = default) =>
         db.QuerySingleOrDefaultAsync<int>(
             "SELECT COUNT(*) FROM governor_claims WHERE claimant_user_id = @userId AND status = 'open'",
@@ -166,7 +174,8 @@ public sealed class GovernorClaimStore(IMySqlDb db, TimeProvider time)
             "SELECT screenshot AS Bytes, screenshot_type AS Type FROM governor_claims WHERE id = @id AND screenshot IS NOT NULL",
             new { id },
             ct: ct
-        ) is { Bytes: { } bytes } row
+        )
+            is { Bytes: { } bytes } row
             ? (bytes, row.Type)
             : null;
 

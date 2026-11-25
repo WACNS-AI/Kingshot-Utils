@@ -134,6 +134,28 @@ public class QuietMembersTests(HistorySite env) : IClassFixture<HistorySite>, IA
     }
 
     [Fact]
+    public async Task The_view_carries_the_latest_roster_day()
+    {
+        await SeedAsync();
+        await HistoryStoreTests.SeedRoster(env.Db, Aid, T.AddDays(-1), true, 1, 2);
+
+        var vm = await env.Get<HistoryService>().QuietMembersAsync("1241/NAM", CancellationToken.None);
+
+        Assert.Equal(T, vm.LatestDay);
+    }
+
+    [Fact]
+    public async Task Without_rosters_the_latest_roster_day_is_null()
+    {
+        await SeedAsync();
+        await env.Db.ExecuteAsync("DELETE FROM alliance_roster_days");
+
+        var vm = await env.Get<HistoryService>().QuietMembersAsync("1241/NAM", CancellationToken.None);
+
+        Assert.Null(vm.LatestDay);
+    }
+
+    [Fact]
     public async Task Visitors_do_not_see_the_list_by_default()
     {
         await SeedAsync();

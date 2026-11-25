@@ -97,7 +97,7 @@ public class HomePageTests
         // KvK card: both kingdoms, five day cells, the scores' age.
         Assert.Contains("data-section=\"kvk\"", html);
         Assert.Contains("href=\"/kingdoms/1305\"", html);
-        Assert.Equal(5, Regex.Matches(html, "data-day-cell=\"").Count);
+        Assert.Equal(5, Regex.Count(html, "data-day-cell=\""));
         Assert.Contains("data-outcome=\"win\"", html);
         Assert.Contains("data-outcome=\"loss\"", html);
         // An ended day's result is a visible mark too, not only its colour (WCAG 1.4.1).
@@ -109,14 +109,12 @@ public class HomePageTests
         Assert.Contains("href=\"/alliances/1241/NAM\"", html);
         Assert.Contains("aria-valuemax=\"100\"", html);
         Assert.Contains("aria-valuenow=\"97\"", html);
-        // Next events: upcoming only, in start order.
-        Assert.Contains("data-section=\"events\"", html);
+        // Next events live in the War Room tiles: upcoming only, in start order.
+        Assert.Contains("data-section=\"war-room\"", html);
+        Assert.DoesNotContain("data-section=\"events\"", html);
         Assert.DoesNotContain("Already started", html);
         Assert.True(html.IndexOf("Bear Hunt", StringComparison.Ordinal) < html.IndexOf("Arena reset", StringComparison.Ordinal));
-        // Chronicle band from the dashboard's own data.
-        Assert.Contains("class=\"chronicle\"", html);
-        Assert.Contains("chip--win", html);
-        Assert.DoesNotContain("Next: ", html);
+        Assert.DoesNotContain("class=\"chronicle\"", html);
         // Alliance card: the 7-day growth stat is held for snapshots and says so.
         Assert.Matches(@"data-stat=""power-gain""[\s\S]*?<span class=""na"">Not available</span>", html);
         Assert.DoesNotContain("data-problem", html);
@@ -130,7 +128,13 @@ public class HomePageTests
         var db = f.Services.GetRequiredService<Kingshot_Utils.Data.IMySqlDb>();
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
         for (var i = 8; i >= 0; i--)
-            await Kingshot_Utils.Tests.History.HistoryStoreTests.SeedAlliance(db, 125000066, today.AddDays(-i), "NAM", 30_000_000_000 + (8 - i) * 100_000_000L);
+            await Kingshot_Utils.Tests.History.HistoryStoreTests.SeedAlliance(
+                db,
+                125000066,
+                today.AddDays(-i),
+                "NAM",
+                30_000_000_000 + (8 - i) * 100_000_000L
+            );
 
         var (_, html) = await GetAsync(f, "/");
 
@@ -162,7 +166,8 @@ public class HomePageTests
 
         Assert.Equal(HttpStatusCode.OK, status);
         Assert.Contains("NewAgeMonarchs", html);
-        Assert.Single(Regex.Matches(html, "data-problem=\"Unavailable\""));
+        // Tiles 2 and 3 both carry the events call, so both show its problem.
+        Assert.Equal(2, Regex.Matches(html, "data-problem=\"Unavailable\"").Count);
         Assert.Contains("data-section=\"kvk\"", html);
     }
 

@@ -3027,22 +3027,12 @@ th[aria-sort="descending"] .sort-up {
 }
 
 /* ------------------------------------------------------------------ home -- */
-.home-grid {
-  display: grid;
-  gap: 0 24px;
-  align-items: start;
-}
-
 .home-block {
   min-inline-size: 0;
 }
 
 .home-block > .section-head {
   margin-block: 16px 8px;
-}
-
-.home-grid > .home-block:first-child > .section-head {
-  margin-block-start: 0;
 }
 
 .home-card {
@@ -3067,84 +3057,6 @@ th[aria-sort="descending"] .sort-up {
   inline-size: 10px;
   block-size: 10px;
 }
-
-/* KvK: the two kingdoms, their totals, the split bar and the five prep days. */
-.home-vs {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: start;
-  gap: 8px;
-}
-
-.home-vs-side {
-  display: grid;
-  gap: 2px;
-  min-inline-size: 0;
-  color: inherit;
-  text-decoration: none;
-}
-
-.home-vs-side--opp {
-  text-align: end;
-}
-
-.home-vs-name {
-  font-weight: 700;
-  font-size: var(--ks-text-md);
-  overflow-wrap: anywhere;
-}
-
-a.home-vs-side:hover .home-vs-name {
-  text-decoration: underline;
-}
-
-.home-vs-side--home .home-vs-name { color: var(--ks-wool-woad); }
-.home-vs-side--opp .home-vs-name { color: var(--ks-state-enemy); }
-
-.home-vs-score {
-  color: var(--ks-ink);
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1.2;
-  font-variant-numeric: tabular-nums;
-}
-
-.home-vs-mid {
-  align-self: center;
-  color: var(--ks-mute);
-  font-size: var(--ks-text-sm);
-}
-
-.home-split {
-  margin-block: 8px 0;
-}
-
-.home-days {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 4px;
-  margin: 10px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.home-day {
-  padding-block: 5px;
-  border: 1px solid transparent;
-  border-radius: 3px;
-  background: var(--ks-linen);
-  color: var(--ks-mute);
-  font-size: var(--ks-text-sm);
-  font-weight: 600;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Only an ended day carries a result colour: the side that took it. */
-.home-day--ended.home-day--win { background: var(--ks-tint-sage); color: var(--ks-sage-ink); }
-.home-day--ended.home-day--loss { background: var(--ks-tint-madder); color: var(--ks-wool-madder); }
-.home-day--ended.home-day--tie { background: var(--ks-track); color: var(--ks-ink); }
-.home-day--inprogress { border: 1.5px dashed var(--ks-wool-weld); background: var(--ks-card); color: var(--ks-weld-ink); }
 
 /* The result's shape beside the numeral, in the cell's own colour. */
 .home-day-mark {
@@ -3245,38 +3157,6 @@ a.home-vs-side:hover .home-vs-name {
   background: var(--ks-wool-teal);
 }
 
-/* Next events: every row the same, name over its local start time on phones. */
-.home-events {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.home-event {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 2px;
-  padding-block: 8px;
-  border-block-start: 1px solid var(--ks-hairline);
-}
-
-.home-event:first-child {
-  padding-block-start: 0;
-  border-block-start: 0;
-}
-
-.home-event-name {
-  min-inline-size: 0;
-  font-weight: 500;
-  overflow-wrap: anywhere;
-}
-
-.home-event-when {
-  color: var(--ks-mute);
-  font-size: var(--ks-text-sm);
-  font-variant-numeric: tabular-nums;
-}
-
 /* Not configured: setup note and three searches. */
 .home-setup {
   margin-block: 0 16px;
@@ -3292,30 +3172,12 @@ a.home-vs-side:hover .home-vs-name {
     padding: 16px;
   }
 
-  .home-vs-score {
-    font-size: 1.5rem;
-  }
-
-  .home-event {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: baseline;
-    column-gap: 12px;
-  }
-
   .home-search {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (min-width: 992px) {
-  .home-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .home-grid > .home-block:nth-child(2) > .section-head {
-    margin-block-start: 0;
-  }
-
   .home-search {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -4093,7 +3955,6 @@ main[aria-busy="true"] .stat-strip::before {
 .game-calendar .event-item { padding-inline: 0; }
 .calendar-reset { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 0; }
 .calendar-countdown { font-variant-numeric: tabular-nums; font-weight: 600; }
-.home-block--calendar .game-calendar { margin-block: 0; }
 
 .signup-next-list { display: grid; gap: 8px; padding: 0; list-style: none; }
 .signup-note { margin-block: 12px; }
@@ -4331,12 +4192,6 @@ a.chip::after {
 
 .home-find .id-form {
   margin: 0;
-}
-
-.home-quick {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
 }
 
 .notice + .meta {
@@ -5674,3 +5529,410 @@ details[open] > .kc-fold-body {
 }
 
 /* ==== end kc batch 8 ==== */
+
+/* ==== kc batch 2: home ==== */
+/* The War Room, the gift card, the intel feed and the tool tiles on Home. Colours come from the tokens only. */
+
+/* One column on phones. From 900px the War Room sits on the left and the gift card on the right; the find and you
+   blocks, the feed and the tools stack in the right column, and the kingdom fold spans both. */
+.kc-home {
+  display: grid;
+  gap: 16px;
+  min-inline-size: 0;
+}
+
+/* The two columns: the War Room on one side, everything else on the other. Each column stacks its own blocks. */
+.kc-home-main,
+.kc-home-side {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  min-inline-size: 0;
+}
+
+/* From 900px: the War Room with the kingdom fold under it on the left, the search, gift, you, feed and tools on the
+   right. Row 3 takes the spare height so the fold fills the left column down to the right column's end. */
+.kc-fold {
+  padding: 0;
+}
+
+@media (min-width: 900px) {
+  .kc-home {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    row-gap: 0;
+    align-items: start;
+  }
+
+  .kc-home > .home-whose {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    margin-block-end: 16px;
+  }
+
+  .kc-home-main {
+    grid-column: 1;
+    grid-row: 2;
+    margin-block-end: 16px;
+  }
+
+  .kc-home-side {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+  }
+
+  .kc-home > .kc-fold {
+    grid-column: 1;
+    grid-row: 3;
+    align-self: stretch;
+  }
+}
+
+/* War Room: the status line, the title, the countdown tiles */
+.kc-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ks-gold-bright);
+}
+
+.kc-hero-title {
+  margin: 0 0 6px;
+  font-family: var(--ks-font-display);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--ks-text);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 640px) {
+  .kc-hero-title {
+    font-size: 30px;
+  }
+}
+
+.kc-sub {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 14px;
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-sm);
+}
+
+.kc-lead {
+  display: block;
+  color: var(--ks-text);
+  font-weight: 600;
+}
+
+/* Three countdowns side by side; one column under 340px */
+/* "None scheduled" is words, not a countdown: the body font and the reading direction, not the mono numbers */
+.kc-count-none {
+  font-family: inherit;
+  font-size: var(--ks-text-sm);
+  font-weight: 600;
+  direction: inherit;
+  unicode-bidi: normal;
+}
+
+.kc-counts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 339.98px) {
+  .kc-counts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.kc-count-name {
+  display: block;
+  font-size: var(--ks-text-xs);
+  color: var(--ks-text-mute);
+  overflow-wrap: anywhere;
+}
+
+.kc-hero-link {
+  margin: 10px 0 0;
+}
+
+.kc-hero-link a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  color: var(--ks-gold-bright);
+  font-weight: 600;
+}
+
+/* KvK inside the War Room: its own heading, the totals, the split bar and the prep days */
+.kc-kvk {
+  margin-block-start: 16px;
+  padding-block-start: 12px;
+  border-block-start: 1px dashed color-mix(in srgb, var(--ks-gold) 40%, transparent);
+}
+
+.kc-kvk-title {
+  margin: 0 0 8px;
+  font-family: var(--ks-font-display);
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ks-gold-bright);
+}
+
+/* The KvK bar is batch 1's split bar: the old stitched rules (padding and dashed rules) would shrink it to about 5px,
+   so the bar takes its own 10px height and the fills fill it. */
+.kc-kvk .kvk-split.kc-split {
+  block-size: auto;
+  margin-block: 0 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: var(--ks-line);
+  overflow: hidden;
+}
+
+.kc-kvk .kvk-split.kc-split > .kvk-split-home,
+.kc-kvk .kvk-split.kc-split > .kvk-split-opp {
+  block-size: 10px;
+}
+
+/* The totals stay left to right in both languages, so the home total always sits over the home share */
+.kc-split-totals {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 0 0 8px;
+  font-family: var(--ks-font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.kc-split-totals a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  color: var(--ks-text);
+  text-decoration: none;
+}
+
+.kc-split-totals a:hover {
+  text-decoration: underline;
+}
+
+.kc-days {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kc-day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-block-size: 36px;
+  padding-block: 5px;
+  border: 1px solid var(--ks-line);
+  border-radius: 4px;
+  background: var(--ks-track);
+  color: var(--ks-text-mute);
+  font-family: var(--ks-font-mono);
+  font-size: var(--ks-text-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.kc-day--soon {
+  border-color: var(--ks-line);
+  color: var(--ks-text-mute);
+}
+
+.kc-day--inprogress {
+  border: 1.5px dashed var(--ks-info);
+  background: var(--ks-panel);
+  color: var(--ks-text);
+}
+
+/* Only an ended day carries a result colour: the side that took it. The shape mark says it too. */
+.kc-day--ended.kc-day--win {
+  border-color: color-mix(in srgb, var(--ks-win) 60%, transparent);
+  background: color-mix(in srgb, var(--ks-win) 18%, var(--ks-panel));
+  color: var(--ks-text);
+}
+
+.kc-day--ended.kc-day--loss {
+  border-color: color-mix(in srgb, var(--ks-enemy-text) 60%, transparent);
+  background: color-mix(in srgb, var(--ks-enemy) 18%, var(--ks-panel));
+  color: var(--ks-text);
+}
+
+.kc-day--ended.kc-day--tie {
+  border-color: color-mix(in srgb, var(--ks-info) 60%, transparent);
+  color: var(--ks-text);
+}
+
+/* Gift card: the count, the newest code, the claim */
+.kc-gift-count {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ks-gold-bright);
+}
+
+.kc-gift-action {
+  margin-block-start: 12px;
+}
+
+.kc-gift-action form {
+  margin: 0;
+}
+
+.kc-gift-action .kc-btn {
+  inline-size: 100%;
+}
+
+@media (min-width: 640px) {
+  .kc-gift-action .kc-btn {
+    inline-size: auto;
+  }
+}
+
+.kc-claim-result {
+  margin-block-start: 12px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--ks-win) 45%, transparent);
+  border-radius: var(--ks-radius);
+  background: color-mix(in srgb, var(--ks-win) 12%, var(--ks-panel));
+  color: var(--ks-text);
+  font-size: var(--ks-text-sm);
+}
+
+.kc-claim-result p {
+  margin: 0 0 4px;
+}
+
+.kc-claim-result p:last-child {
+  margin-block-end: 0;
+}
+
+.kc-ghost {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  color: var(--ks-gold-bright);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+:is(.kc-ghost, .kc-hero-link a, .kc-kvk a, .kc-split-totals a):focus-visible {
+  outline: 2px solid var(--ks-focus);
+  outline-offset: 2px;
+}
+
+/* Intel feed: one list of links, each with an icon, a title and a meta line */
+ol.kc-feed {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kc-feed-body {
+  display: grid;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.kc-feed-title,
+.kc-feed-meta {
+  overflow-wrap: anywhere;
+}
+
+/* Alliance tools: six tiles, each tinted by its tone on the icon square */
+.kc-tile-label {
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+
+.kc-tile--gold .kc-tile-icon {
+  --kc-cat-top: var(--ks-cat-gold-top);
+  --kc-cat-bottom: var(--ks-cat-gold-bottom);
+  --kc-cat-edge: var(--ks-cat-gold-edge);
+}
+
+.kc-tile--ember .kc-tile-icon {
+  --kc-cat-top: var(--ks-cat-ember-top);
+  --kc-cat-bottom: var(--ks-cat-ember-bottom);
+  --kc-cat-edge: var(--ks-cat-ember-edge);
+}
+
+.kc-tile--sage .kc-tile-icon {
+  --kc-cat-top: var(--ks-cat-sage-top);
+  --kc-cat-bottom: var(--ks-cat-sage-bottom);
+  --kc-cat-edge: var(--ks-cat-sage-edge);
+}
+
+.kc-tile--crimson .kc-tile-icon {
+  --kc-cat-top: var(--ks-cat-crimson-top);
+  --kc-cat-bottom: var(--ks-cat-crimson-bottom);
+  --kc-cat-edge: var(--ks-cat-crimson-edge);
+}
+
+.kc-tile--violet .kc-tile-icon {
+  --kc-cat-top: var(--ks-cat-violet-top);
+  --kc-cat-bottom: var(--ks-cat-violet-bottom);
+  --kc-cat-edge: var(--ks-cat-violet-edge);
+}
+
+.kc-tile--teal .kc-tile-icon {
+  --kc-cat-top: var(--ks-cat-teal-top);
+  --kc-cat-bottom: var(--ks-cat-teal-bottom);
+  --kc-cat-edge: var(--ks-cat-teal-edge);
+}
+
+/* Entrances: the War Room at 0ms, the gift card at 100ms, the tools tiles 300-600ms in 60ms steps */
+#war-room {
+  --kc-delay: 0ms;
+  animation: kc-rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) var(--kc-delay) backwards;
+}
+
+#gift-card {
+  --kc-delay: 100ms;
+  animation: kc-rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) var(--kc-delay) backwards;
+}
+
+.kc-tiles > .kc-tile {
+  animation: kc-rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) var(--kc-delay, 300ms) backwards;
+}
+
+.kc-tiles > .kc-tile:nth-child(1) { --kc-delay: 300ms; }
+.kc-tiles > .kc-tile:nth-child(2) { --kc-delay: 360ms; }
+.kc-tiles > .kc-tile:nth-child(3) { --kc-delay: 420ms; }
+.kc-tiles > .kc-tile:nth-child(4) { --kc-delay: 480ms; }
+.kc-tiles > .kc-tile:nth-child(5) { --kc-delay: 540ms; }
+.kc-tiles > .kc-tile:nth-child(6) { --kc-delay: 600ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  #war-room,
+  #gift-card,
+  .kc-tiles > .kc-tile {
+    animation: none;
+  }
+}
+
+/* ==== end kc batch 2 ==== */

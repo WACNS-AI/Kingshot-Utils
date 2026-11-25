@@ -436,7 +436,9 @@ public class SiteCssTests
         var css = SiteCss;
         Assert.Equal(1, Regex.Matches(css, Regex.Escape(AdminOpen)).Count);
         Assert.Equal(1, Regex.Matches(css, Regex.Escape(AdminClose)).Count);
-        Assert.Empty(css[(css.IndexOf(AdminClose, StringComparison.Ordinal) + AdminClose.Length)..].Trim());
+        // Later batches append their own marked blocks after this one; nothing unmarked may follow it.
+        var after = css[(css.IndexOf(AdminClose, StringComparison.Ordinal) + AdminClose.Length)..];
+        Assert.Empty(Regex.Replace(after, @"/\* ==== kc batch [^*]*==== \*/.*?/\* ==== end kc batch [^*]*==== \*/", "", RegexOptions.Singleline).Trim());
     }
 
     [Fact]
@@ -488,5 +490,108 @@ public class SiteCssTests
     {
         var block = AdminBlock;
         Assert.DoesNotMatch(@"#[0-9A-Fa-f]{3,8}\b|\brgba?\(", Regex.Replace(block, @"var\([^)]*\)", ""));
+    }
+
+    private const string Batch2Open = "/* ==== kc batch 2: home ==== */";
+    private const string Batch2Close = "/* ==== end kc batch 2 ==== */";
+
+    private static string Batch2Block
+    {
+        get
+        {
+            var css = SiteCss;
+            var start = css.IndexOf(Batch2Open, StringComparison.Ordinal);
+            var end = css.IndexOf(Batch2Close, StringComparison.Ordinal);
+            Assert.True(start >= 0 && end > start, "site.css has no kc batch 2 block");
+            return css[start..(end + Batch2Close.Length)];
+        }
+    }
+
+    /// <summary>Every Razor view in Views/Home, as one string.</summary>
+    private static string HomeViews =>
+        string.Concat(Directory.GetFiles(Path.Combine(RepoRoot(), "Kingshot-Utils", "Views", "Home"), "*.cshtml").Select(File.ReadAllText));
+
+    /// <summary>Every Razor view, as one string.</summary>
+    private static string AllViews =>
+        string.Concat(
+            Directory.GetFiles(Path.Combine(RepoRoot(), "Kingshot-Utils", "Views"), "*.cshtml", SearchOption.AllDirectories).Select(File.ReadAllText)
+        );
+
+    private static bool HasSelector(string css, string className) => Regex.IsMatch(css, Regex.Escape("." + className) + @"(?![\w-])");
+
+    [Fact]
+    public void Batch_2_block_exists_once_at_the_end()
+    {
+        var css = SiteCss;
+        Assert.Equal(1, Regex.Matches(css, Regex.Escape(Batch2Open)).Count);
+        Assert.Equal(1, Regex.Matches(css, Regex.Escape(Batch2Close)).Count);
+        var after = css[(css.IndexOf(Batch2Close, StringComparison.Ordinal) + Batch2Close.Length)..];
+        Assert.Empty(after.Trim());
+    }
+
+    [Fact]
+    public void No_selector_for_removed_home_markup()
+    {
+        var css = SiteCss;
+        // .home-day is matched without its -mark suffix: the KvK result shape keeps .home-day-mark.
+        string[] removed =
+        [
+            @"\.home-vs", @"\.home-days", @"\.home-day(?!-mark)", @"\.home-events?", @"\.home-quick", @"\.home-grid",
+            @"\.home-split", @"\.home-block--calendar",
+        ];
+        foreach (var pattern in removed)
+            Assert.DoesNotMatch(pattern, css);
+    }
+
+    [Fact]
+    public void Every_home_selector_in_site_css_is_used_by_a_view()
+    {
+        var views = AllViews;
+        var unused = Regex.Matches(SiteCss, @"\.(home-[\w-]+)")
+            .Select(m => m.Groups[1].Value)
+            .Distinct()
+            .Where(name => !Regex.IsMatch(views, @"(?<![\w-])" + Regex.Escape(name) + @"(?![\w-])"))
+            .ToList();
+        Assert.Empty(unused);
+    }
+
+    [Fact]
+    public void Every_kc_class_used_in_home_views_has_a_rule()
+    {
+        var css = SiteCss;
+        var tokens = Regex.Matches(HomeViews, "class=\"([^\"]*)\"")
+            .SelectMany(m => m.Groups[1].Value.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            .Where(t => t.StartsWith("kc-", StringComparison.Ordinal) && !t.Contains('@'))
+            .Distinct()
+            .ToList();
+        Assert.NotEmpty(tokens);
+        Assert.Empty(tokens.Where(t => !HasSelector(css, t)));
+    }
+
+    [Fact]
+    public void Dynamic_home_class_variants_have_rules()
+    {
+        var css = SiteCss;
+        string[] names =
+        [
+            "kc-tile--gold", "kc-tile--ember", "kc-tile--sage", "kc-tile--crimson", "kc-tile--violet", "kc-tile--teal",
+            "kc-feed-icon--win", "kc-feed-icon--ember", "kc-feed-icon--info",
+            "kc-day--soon", "kc-day--inprogress", "kc-day--ended", "kc-day--win", "kc-day--loss", "kc-day--tie",
+        ];
+        Assert.Empty(names.Where(n => !HasSelector(css, n)));
+    }
+
+    [Fact]
+    public void Batch_2_block_uses_tokens_and_logical_properties_only()
+    {
+        var code = Regex.Replace(Batch2Block, @"/\*.*?\*/", "", RegexOptions.Singleline);
+        Assert.DoesNotMatch(@"#[0-9A-Fa-f]{3,8}\b|\brgba?\(|\bhsla?\(", Regex.Replace(code, @"var\([^)]*\)", ""));
+        Assert.DoesNotMatch(@"\b(margin|padding|border|inset)-(left|right)\b|\b(left|right)\s*:", code);
+    }
+
+    [Fact]
+    public void Batch_2_block_stops_motion_under_reduced_motion()
+    {
+        Assert.Matches(@"@media \(prefers-reduced-motion: reduce\)\s*\{[\s\S]*?animation:\s*none", Batch2Block);
     }
 }

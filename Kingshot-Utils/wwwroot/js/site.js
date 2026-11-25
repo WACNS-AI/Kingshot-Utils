@@ -669,3 +669,51 @@
 
     Array.prototype.forEach.call(document.querySelectorAll("input[data-suggest-url]"), setup);
 })();
+
+/* ==== kc batch 2: home ==== */
+// The gift claim: the first submit disables its button and marks it busy, so a double tap cannot send the claim twice.
+// A page restored from the back-forward cache gets its button back.
+(function () {
+    "use strict";
+
+    function claimButton(form) {
+        return form.querySelector('button[type="submit"]');
+    }
+
+    function guard(form) {
+        form.addEventListener("submit", function (event) {
+            var button = claimButton(form);
+            if (!button) {
+                return;
+            }
+            if (form.dataset.kcSubmitted === "1") {
+                event.preventDefault();
+                return;
+            }
+            form.dataset.kcSubmitted = "1";
+            button.setAttribute("aria-busy", "true");
+            button.disabled = true;
+        });
+    }
+
+    // Bound on the form itself (not on document), so it does not compete with the page-wide submit handlers above.
+    if (document.querySelectorAll) {
+        Array.prototype.forEach.call(document.querySelectorAll('form[action="/home/claim"]'), guard);
+    }
+
+    window.addEventListener("pageshow", function (event) {
+        if (!event.persisted) {
+            return;
+        }
+        var forms = document.querySelectorAll('form[action="/home/claim"][data-kc-submitted="1"]');
+        Array.prototype.forEach.call(forms, function (form) {
+            var button = claimButton(form);
+            delete form.dataset.kcSubmitted;
+            if (button) {
+                button.removeAttribute("aria-busy");
+                button.disabled = false;
+            }
+        });
+    });
+})();
+/* ==== end kc batch 2 ==== */
