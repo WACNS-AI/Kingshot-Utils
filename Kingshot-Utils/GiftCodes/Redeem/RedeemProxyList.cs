@@ -99,7 +99,7 @@ public sealed class RedeemProxyChecker(TimeProvider time) : IRedeemProxyChecker
 public sealed class RedeemProxyList(ISiteSettingsService settings, ISecretProtector protector, IRedeemProxyChecker checker)
 {
     /// <summary>The highest list size and check concurrency the owner may set.</summary>
-    public const int MaxProxiesLimit = 1000;
+    public const int MaxProxiesLimit = 3000;
 
     public const int MaxParallelLimit = 100;
 
