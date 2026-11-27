@@ -1,0 +1,251 @@
+@using Kingshot_Utils.Features.Advisor
+@model Kingshot_Utils.Controllers.AdvisorPage
+@{
+    ViewData["Title"] = "Kingshot Advisor";
+    var start = AdvisorPlan.AsUtc(Model.Account.EventStartUtc);
+    var calendarUrl = Model.Account.Kingdom is { } kingdom
+        ? $"https://kingshotoptimizer.com/kingdom-calendar/{kingdom}/"
+        : "https://kingshotoptimizer.com/kingdom-calendar/";
+    var troopCounts = Model.Account.Troops.SelectMany(tier => new[] { tier.Infantry, tier.Cavalry, tier.Archers }).ToArray();
+}
+
+<h1 class="page-title">Kingshot Advisor</h1>
+<nav aria-label="Advisor sections">
+    <a href="#plan">My Plan</a> · <a href="#events">Upcoming Events</a> · <a href="#account">My Account</a>
+</nav>
+
+<section id="plan" aria-labelledby="advisor-plan-title">
+    <h2 id="advisor-plan-title" class="section-head">My Plan</h2>
+    <div class="panel">
+        <p><strong>Next step</strong> @Model.Plan.NextAction</p>
+        @if (troopCounts.Any(count => count.HasValue))
+        {
+            <p>Recorded troops <strong class="num">@troopCounts.Sum(count => count ?? 0).ToString("N0")</strong></p>
+        }
+        @if (Model.Plan.Steps.Length > 0)
+        {
+            <ul>
+                @foreach (var step in Model.Plan.Steps)
+                {
+                    <li>@step.Label <strong>@(step.Done ? "Complete" : "Pending")</strong></li>
+                }
+            </ul>
+        }
+        @if (Model.Plan.Shortfalls.Length > 0)
+        {
+            <h3>TC26 resource shortfall</h3>
+            <p>Based on your recorded stock. Embassy and Range costs are separate.</p>
+            <ul>
+                @foreach (var gap in Model.Plan.Shortfalls)
+                {
+                    <li>@gap.Resource <span class="num">@(gap.Amount?.ToString("N0") ?? "Enter stock")</span></li>
+                }
+            </ul>
+        }
+    </div>
+</section>
+
+<section id="events" aria-labelledby="advisor-events-title">
+    <h2 id="advisor-events-title" class="section-head">Upcoming Events</h2>
+    <div class="panel">
+        @if (Model.AllianceEvent is { } alliance)
+        {
+            <p>Next event on the alliance calendar <strong>@alliance.Name</strong> · @alliance.StartsUtc.ToString("yyyy-MM-dd HH:mm") UTC</p>
+        }
+        @if (start is { } utc && Model.Plan.EventAction is { } action)
+        {
+            <p><strong>@(Model.Account.EventName ?? "Kingdom event")</strong> · @utc.ToString("yyyy-MM-dd HH:mm") UTC · @(Model.Account.EventConfirmed ? "Confirmed in game" : "Provisional")</p>
+            <p>@action</p>
+        }
+        else
+        {
+            <p>Enter your next kingdom event below to generate event guidance.</p>
+        }
+        <p><a href="@calendarUrl">Check your kingdom on Kingshot Optimizer</a></p>
+    </div>
+</section>
+
+<section id="account" aria-labelledby="advisor-account-title">
+    <h2 id="advisor-account-title" class="section-head">My Account</h2>
+    <form method="post" asp-controller="Advisor" asp-action="Save">
+        <div asp-validation-summary="All" role="alert"></div>
+        <fieldset class="panel">
+            <legend class="section-head">Governor</legend>
+            <div class="row g-3">
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Kingdom" class="form-label">Kingdom</label>
+                    <input asp-for="Account.Kingdom" type="number" min="0" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.GovernorId" class="form-label">Governor ID</label>
+                    <input asp-for="Account.GovernorId"  class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.GovernorName" class="form-label">Governor name</label>
+                    <input asp-for="Account.GovernorName"  class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Power" class="form-label">Power</label>
+                    <input asp-for="Account.Power" type="number" min="0" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Goal" class="form-label">Current goal</label>
+                    <textarea asp-for="Account.Goal" class="form-control" rows="2"></textarea>
+                </div>
+            </div>
+        </fieldset>
+        <fieldset class="panel">
+            <legend class="section-head">Buildings</legend>
+            <div class="row g-3">
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.TownCenter" class="form-label">Town Center</label>
+                    <input asp-for="Account.TownCenter" type="number" min="0" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Embassy" class="form-label">Embassy</label>
+                    <input asp-for="Account.Embassy" type="number" min="0" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Range" class="form-label">Range</label>
+                    <input asp-for="Account.Range" type="number" min="0" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Barracks" class="form-label">Barracks</label>
+                    <input asp-for="Account.Barracks" type="number" min="0" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Stable" class="form-label">Stable</label>
+                    <input asp-for="Account.Stable" type="number" min="0" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Academy" class="form-label">Academy</label>
+                    <input asp-for="Account.Academy" type="number" min="0" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.CommandCenter" class="form-label">Command Center</label>
+                    <input asp-for="Account.CommandCenter" type="number" min="0" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.UpgradeTarget" class="form-label">Town Center upgrade target</label>
+                    <input asp-for="Account.UpgradeTarget" type="number" min="0" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.UpgradeEndsUtc" class="form-label">Upgrade finish (UTC)</label>
+                    <input asp-for="Account.UpgradeEndsUtc" type="datetime-local" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.BuilderAvailable" class="form-label">Free builder available</label>
+                    <input asp-for="Account.BuilderAvailable"  class="form-check-input" />
+                </div>
+            </div>
+        </fieldset>
+        <fieldset class="panel">
+            <legend class="section-head">Resources and speedups</legend>
+            <div class="row g-3">
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Bread" class="form-label">Bread</label>
+                    <input asp-for="Account.Bread" type="number" min="0" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Wood" class="form-label">Wood</label>
+                    <input asp-for="Account.Wood" type="number" min="0" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Stone" class="form-label">Stone</label>
+                    <input asp-for="Account.Stone" type="number" min="0" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Iron" class="form-label">Iron</label>
+                    <input asp-for="Account.Iron" type="number" min="0" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Gems" class="form-label">Gems</label>
+                    <input asp-for="Account.Gems" type="number" min="0" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Chests" class="form-label">Custom Resource Chests</label>
+                    <textarea asp-for="Account.Chests" class="form-control" rows="2"></textarea>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.GeneralMinutes" class="form-label">General speedups (minutes)</label>
+                    <input asp-for="Account.GeneralMinutes" type="number" min="0" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.ConstructionMinutes" class="form-label">Construction speedups (minutes)</label>
+                    <input asp-for="Account.ConstructionMinutes" type="number" min="0" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.ResearchMinutes" class="form-label">Research speedups (minutes)</label>
+                    <input asp-for="Account.ResearchMinutes" type="number" min="0" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.TrainingMinutes" class="form-label">Training speedups (minutes)</label>
+                    <input asp-for="Account.TrainingMinutes" type="number" min="0" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.HealingMinutes" class="form-label">Healing speedups (minutes)</label>
+                    <input asp-for="Account.HealingMinutes" type="number" min="0" class="form-control" />
+                </div>
+            </div>
+        </fieldset>
+        <fieldset class="panel">
+            <legend class="section-head">Heroes and equipment</legend>
+            <div class="row g-3">
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Heroes" class="form-label">Heroes, levels, and stars</label>
+                    <textarea asp-for="Account.Heroes" class="form-control" rows="2"></textarea>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Gear" class="form-label">Gear, charms, and upgrade materials</label>
+                    <textarea asp-for="Account.Gear" class="form-control" rows="2"></textarea>
+                </div>
+            </div>
+        </fieldset>
+        <fieldset class="panel">
+            <legend class="section-head">Kingdom event</legend>
+            <div class="row g-3">
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.EventName" class="form-label">Event name</label>
+                    <input asp-for="Account.EventName"  class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.EventStartUtc" class="form-label">Event start (UTC)</label>
+                    <input asp-for="Account.EventStartUtc" type="datetime-local" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.EventEndUtc" class="form-label">Event end (UTC)</label>
+                    <input asp-for="Account.EventEndUtc" type="datetime-local" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.EventConfirmed" class="form-label">Confirmed in game</label>
+                    <input asp-for="Account.EventConfirmed"  class="form-check-input" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.IsKvkPrep" class="form-label">Use five-day KvK Prep guidance</label>
+                    <input asp-for="Account.IsKvkPrep"  class="form-check-input" />
+                </div>
+            </div>
+        </fieldset>
+        <fieldset class="panel panel--flush">
+            <legend class="section-head">Troops</legend>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead><tr><th scope="col">Tier</th><th scope="col">Infantry</th><th scope="col">Cavalry</th><th scope="col">Archers</th></tr></thead>
+                    <tbody>
+                        @for (var i = 0; i < Model.Account.Troops.Length; i++)
+                        {
+                            var tier = i + 1;
+                            <tr>
+                                <th scope="row">T@tier</th>
+                                <td><input asp-for="Account.Troops[i].Infantry" class="form-control" min="0" aria-label="Tier @tier infantry" /></td>
+                                <td><input asp-for="Account.Troops[i].Cavalry" class="form-control" min="0" aria-label="Tier @tier cavalry" /></td>
+                                <td><input asp-for="Account.Troops[i].Archers" class="form-control" min="0" aria-label="Tier @tier archers" /></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </fieldset>
+        <button type="submit" class="btn btn-primary">Save and update plan</button>
+    </form>
+</section>
