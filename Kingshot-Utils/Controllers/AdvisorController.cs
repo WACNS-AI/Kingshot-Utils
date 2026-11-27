@@ -21,7 +21,7 @@ public sealed record AdvisorPage(AdvisorAccount Account, AdvisorPlan Plan, Calen
 [Route("advisor")]
 public sealed class AdvisorController(
     IMySqlDb db, CurrentVisitor visitor, UserHomeStore home, GameCalendarService calendar, TimeProvider time,
-    GovernorLinkStore links, IMightPulseClient mightPulse, RefreshService refresh
+    GovernorLinkStore links, IMightPulseClient mightPulse, RefreshService refresh, IAccessService access, BrowseOtherGate browse
 ) : Controller
 {
     [HttpGet]
@@ -114,10 +114,14 @@ public sealed class AdvisorController(
     private async Task<IActionResult> Render(AdvisorAccount account, CancellationToken ct)
     {
         var now = time.GetUtcNow();
-        var events = await calendar.GetAsync(CultureInfo.CurrentUICulture, ct);
-        var next = events.Items.FirstOrDefault(item => item.StartsUtc >= now.UtcDateTime);
+        CalendarItem? next = null;
+        if (await access.CanAsync(EventFeatures.Calendar, ct))
+        {
+            var events = await calendar.GetAsync(CultureInfo.CurrentUICulture, ct);
+            next = events.Items.FirstOrDefault(item => item.StartsUtc >= now.UtcDateTime);
+        }
         AdvisorKingdomEvent? kingdomEvent = null;
-        if (account.Kingdom is > 0 and <= 100_000 and var kingdom)
+        if (account.Kingdom is > 0 and <= 100_000 and var kingdom && await browse.BlockedAsync(kingdom, ct) is null)
         {
             var feed = await mightPulse.GetEventsAsync(kingdom, ct: ct);
             if (feed.IsOk && feed.Value is { } value)

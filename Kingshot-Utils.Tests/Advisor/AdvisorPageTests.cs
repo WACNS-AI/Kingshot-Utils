@@ -1,5 +1,8 @@
 using System.Net;
 using System.Text.RegularExpressions;
+using Kingshot_Utils.Access;
+using Kingshot_Utils.Events;
+using Kingshot_Utils.Settings;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
 using Kingshot_Utils.MightPulse.Keys;
@@ -72,6 +75,20 @@ public sealed class AdvisorPageTests
         Assert.Contains("Private advisor note", html);
         Assert.Contains("95,000,000", html);
         Assert.Matches(new Regex("name=\"Account.Troops\\[7\\]\\.Infantry\"[^>]*value=\"21899\""), html);
+
+        var types = site.Services.GetRequiredService<EventTypeStore>();
+        var type = (await types.FindBySlugAsync("swordland-showdown"))!;
+        await site.Services.GetRequiredService<EventStore>().CreateAsync(type, DateTime.UtcNow.AddDays(2), null, false);
+        var shown = await (await player.GetAsync("/advisor")).Content.ReadAsStringAsync();
+        Assert.Contains("Next event on the alliance calendar", shown);
+
+        var access = site.Services.GetRequiredService<FeatureAccessStore>();
+        await access.SaveAsync(EventFeatures.Calendar, Audiences.Off);
+        await site.Services.GetRequiredService<ISiteSettingsService>().SaveAsync(new SiteSettings { HomeKingdomId = 1241 });
+        await access.SaveAsync(BrowseOtherGate.Feature, Audiences.Off);
+        var blocked = await (await player.GetAsync("/advisor")).Content.ReadAsStringAsync();
+        Assert.DoesNotContain("Next event on the alliance calendar", blocked);
+        Assert.DoesNotContain("Upcoming Officer Project", blocked);
 
         var otherHtml = await (await other.GetAsync("/advisor")).Content.ReadAsStringAsync();
         Assert.DoesNotContain("Test Governor", otherHtml);

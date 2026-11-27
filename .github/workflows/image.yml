@@ -90,19 +90,25 @@ jobs:
       - name: SSH key
         env:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_SSH_HOST_KEY: ${{ secrets.DEPLOY_SSH_HOST_KEY }}
           DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
         run: |
           install -d -m 700 ~/.ssh
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
-          ssh-keyscan -t ed25519 "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+          if [[ ! "$DEPLOY_HOST" =~ ^[[:alnum:].-]+$ || ! "$DEPLOY_SSH_HOST_KEY" =~ ^ssh-ed25519[[:blank:]]+[A-Za-z0-9+/=]+$ ]]; then
+            echo "::error::Set DEPLOY_SSH_HOST_KEY to the independently verified server host public key (type and key only)"
+            exit 1
+          fi
+          printf '%s %s\n' "$DEPLOY_HOST" "$DEPLOY_SSH_HOST_KEY" > ~/.ssh/kingshot_known_hosts
+          chmod 600 ~/.ssh/kingshot_known_hosts
 
       - name: Deploy
         env:
           DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          ssh "ubuntu@$DEPLOY_HOST" "rm -rf /tmp/kingshot-deploy"
-          scp -r deploy/oracle "ubuntu@$DEPLOY_HOST:/tmp/kingshot-deploy"
+          ssh -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$HOME/.ssh/kingshot_known_hosts" -o GlobalKnownHostsFile=/dev/null "ubuntu@$DEPLOY_HOST" "rm -rf /tmp/kingshot-deploy"
+          scp -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$HOME/.ssh/kingshot_known_hosts" -o GlobalKnownHostsFile=/dev/null -r deploy/oracle "ubuntu@$DEPLOY_HOST:/tmp/kingshot-deploy"
           printf '%s\n%s\n' "${{ github.actor }}" "$TOKEN" \
-            | ssh "ubuntu@$DEPLOY_HOST" 'sudo bash /tmp/kingshot-deploy/setup.sh'
+            | ssh -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$HOME/.ssh/kingshot_known_hosts" -o GlobalKnownHostsFile=/dev/null "ubuntu@$DEPLOY_HOST" 'sudo bash /tmp/kingshot-deploy/setup.sh'

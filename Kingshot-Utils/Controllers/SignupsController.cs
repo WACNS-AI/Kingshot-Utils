@@ -125,22 +125,20 @@ public sealed class SignupsController(
         if (await LoadAsync(code, ct) is not ({ } ev, { } type))
             return NotFound();
         var notice = Notices.FirstOrDefault(n => n == done);
-        string? token = null;
         if (!string.IsNullOrEmpty(edit))
         {
+            Response.Headers["Referrer-Policy"] = "no-referrer";
+            Response.Headers.CacheControl = "no-store";
             if (await signups.FindByTokenAsync(ev.Id, edit, ct) is not null)
             {
-                // The edit link opened on another phone: remember it here too.
-                token = edit;
+                // Remember the edit token in the cookie and remove it from the URL.
                 SetCookie(ev, edit);
+                return LocalRedirect(CookiePath(ev));
             }
-            else
-            {
-                notice = "bad-link";
-            }
+            return LocalRedirect(CookiePath(ev) + "?done=bad-link");
         }
 
-        return await PageAsync(ev, type, token ?? Request.Cookies[CookieName(ev)], notice, null, ct);
+        return await PageAsync(ev, type, Request.Cookies[CookieName(ev)], notice, null, ct);
     }
 
     [HttpPost("{code}")]
