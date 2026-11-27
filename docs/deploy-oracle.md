@@ -21,7 +21,7 @@ visitors ─► Cloudflare ─► tunnel ─► Oracle server: cloudflared ─�
 | `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | secret | R2 token with Object Read & Write on the backup bucket |
 | `DEPLOY_SSH_KEY` | secret | private half of the server's SSH key |
 | `R2_ACCOUNT_ID`, `R2_BUCKET` | variable | Cloudflare account id, `kingshot-backups` |
-| `DEPLOY_SSH_HOST_KEY` | variable | verified SSH server host public key, in `ssh-ed25519 BASE64` format |
+| `DEPLOY_SSH_HOST_KEY` | secret | verified SSH server host public key, in `ssh-ed25519 BASE64` format |
 | `DEPLOY_HOST` | variable | the server's public IP; the deploy job is skipped while it is unset |
 
 ## Creating the server (once)
