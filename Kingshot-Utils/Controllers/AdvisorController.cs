@@ -124,6 +124,6 @@ public sealed class AdvisorController(
                 kingdomEvent = AdvisorKingdomEvent.Next(value, now, feed.IsStale);
         }
 
-        return View("Index", new AdvisorPage(account, AdvisorPlan.Build(account, now), next, kingdomEvent));
+        return View("Index", new AdvisorPage(account, AdvisorPlan.Build(account, now, kingdomEvent), next, kingdomEvent));
     }
 }

@@ -150,6 +150,13 @@ public sealed class AdvisorAccount
     public DateTime? EventEndUtc { get; set; }
     public bool EventConfirmed { get; set; }
     public bool IsKvkPrep { get; set; }
+    [EnumDataType(typeof(AdvisorPriority))] public AdvisorPriority Priority { get; set; }
+    [EnumDataType(typeof(AdvisorActivity))] public AdvisorActivity ScoringActivity { get; set; }
+    [Range(0, 168)] public int EventPlanningHours { get; set; } = 48;
+    [Range(0, 10_000_000)] public int GeneralReserveMinutes { get; set; }
+    [Range(0, 10_000_000)] public int ConstructionReserveMinutes { get; set; }
+    [Range(0, 10_000_000)] public int ResearchReserveMinutes { get; set; }
+    [Range(0, 10_000_000)] public int TrainingReserveMinutes { get; set; }
 }
 
 public sealed class TroopTier

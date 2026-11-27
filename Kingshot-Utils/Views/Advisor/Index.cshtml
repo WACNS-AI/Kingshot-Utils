@@ -18,6 +18,11 @@
     <h2 id="advisor-plan-title" class="section-head">My Plan</h2>
     <div class="panel">
         <p><strong>Next step</strong> @Model.Plan.NextAction</p>
+        @if (Model.Plan.FollowUp is { } followUp)
+        {
+            <p><strong>Then</strong> @followUp</p>
+        }
+        <p><a href="#advisor-preferences">Change planning preferences</a></p>
         @if (troopCounts.Any(count => count.HasValue))
         {
             <p>Recorded troops <strong class="num">@troopCounts.Sum(count => count ?? 0).ToString("N0")</strong></p>
@@ -82,6 +87,40 @@
             <button type="submit" name="refreshProfile" value="true" class="btn btn-outline-primary">Save and refresh from MightPulse</button>
             <p>Enter your in-game Governor ID or link your governor in Account. Refresh updates the fields MightPulse reports and saves the rest of your form.</p>
         </div>
+        <fieldset id="advisor-preferences" class="panel">
+            <legend class="section-head">Planning preferences</legend>
+            <div class="row g-3">
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Priority" class="form-label">Main priority</label>
+                    <select asp-for="Account.Priority" asp-items="Html.GetEnumSelectList<AdvisorPriority>()" class="form-select"></select>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.ScoringActivity" class="form-label">Preferred event scoring activity</label>
+                    <select asp-for="Account.ScoringActivity" asp-items="Html.GetEnumSelectList<AdvisorActivity>()" class="form-select"></select>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.EventPlanningHours" class="form-label">Start event preparation this many hours early</label>
+                    <input asp-for="Account.EventPlanningHours" class="form-control" type="number" min="0" max="168" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.GeneralReserveMinutes" class="form-label">Keep general speedups (minutes)</label>
+                    <input asp-for="Account.GeneralReserveMinutes" class="form-control" type="number" min="0" max="10000000" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.ConstructionReserveMinutes" class="form-label">Keep construction speedups (minutes)</label>
+                    <input asp-for="Account.ConstructionReserveMinutes" class="form-control" type="number" min="0" max="10000000" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.ResearchReserveMinutes" class="form-label">Keep research speedups (minutes)</label>
+                    <input asp-for="Account.ResearchReserveMinutes" class="form-control" type="number" min="0" max="10000000" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.TrainingReserveMinutes" class="form-label">Keep training speedups (minutes)</label>
+                    <input asp-for="Account.TrainingReserveMinutes" class="form-control" type="number" min="0" max="10000000" />
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Save and update plan</button>
+        </fieldset>
         <fieldset class="panel">
             <legend class="section-head">Governor</legend>
             <div class="row g-3">
