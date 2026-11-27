@@ -34,7 +34,7 @@
         @if (Model.Plan.Shortfalls.Length > 0)
         {
             <h3>TC26 resource shortfall</h3>
-            <p>Based on your recorded stock. Embassy and Range costs are separate.</p>
+            <p>Based on your recorded stock and separate chest quantities. Embassy and Range costs are separate.</p>
             <ul>
                 @foreach (var gap in Model.Plan.Shortfalls)
                 {
@@ -51,6 +51,11 @@
         @if (Model.AllianceEvent is { } alliance)
         {
             <p>Next event on the alliance calendar <strong>@alliance.Name</strong> · @alliance.StartsUtc.ToString("yyyy-MM-dd HH:mm") UTC</p>
+        }
+        @if (Model.KingdomEvent is { } kingdomEvent)
+        {
+            <p>Next kingdom event from MightPulse <strong>@kingdomEvent.Name</strong> · @kingdomEvent.Starts.ToString("yyyy-MM-dd HH:mm") UTC</p>
+            <p>@(kingdomEvent.IsStale ? "Cached schedule. Verify in game." : "Check the in-game stages and save eligible items until they score.")</p>
         }
         @if (start is { } utc && Model.Plan.EventAction is { } action)
         {
@@ -69,6 +74,14 @@
     <h2 id="advisor-account-title" class="section-head">My Account</h2>
     <form method="post" asp-controller="Advisor" asp-action="Save">
         <div asp-validation-summary="All" role="alert"></div>
+        @if (TempData["AdvisorRefresh"] is string refreshStatus)
+        {
+            <p role="status">@refreshStatus</p>
+        }
+        <div class="panel">
+            <button type="submit" name="refreshProfile" value="true" class="btn btn-outline-primary">Save and refresh from MightPulse</button>
+            <p>Enter your in-game Governor ID or link your governor in Account. Refresh updates the fields MightPulse reports and saves the rest of your form.</p>
+        </div>
         <fieldset class="panel">
             <legend class="section-head">Governor</legend>
             <div class="row g-3">
@@ -244,6 +257,479 @@
                         }
                     </tbody>
                 </table>
+            </div>
+        </fieldset>
+        <fieldset class="panel">
+            <legend class="section-head">Profile and battle record</legend>
+            <div class="row g-3">
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.AllianceTag" class="form-label">Alliance Tag</label>
+                    <input asp-for="Account.AllianceTag" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.AllianceName" class="form-label">Alliance Name</label>
+                    <input asp-for="Account.AllianceName" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.PreferredLanguage" class="form-label">Preferred Language</label>
+                    <input asp-for="Account.PreferredLanguage" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.GovernorOffice" class="form-label">Governor Office</label>
+                    <input asp-for="Account.GovernorOffice" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.GovernorSkins" class="form-label">Governor Skins</label>
+                    <input asp-for="Account.GovernorSkins" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Kills" class="form-label">Kills</label>
+                    <input asp-for="Account.Kills" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.TroopLosses" class="form-label">Troop Losses</label>
+                    <input asp-for="Account.TroopLosses" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.TroopPower" class="form-label">Troop Power</label>
+                    <input asp-for="Account.TroopPower" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.BuildingPower" class="form-label">Building Power</label>
+                    <input asp-for="Account.BuildingPower" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.ResearchPower" class="form-label">Research Power</label>
+                    <input asp-for="Account.ResearchPower" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.GovernorGearPower" class="form-label">Governor Gear Power</label>
+                    <input asp-for="Account.GovernorGearPower" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.HeroPower" class="form-label">Hero Power</label>
+                    <input asp-for="Account.HeroPower" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Vip" class="form-label">Vip</label>
+                    <input asp-for="Account.Vip" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.TruegoldLevel" class="form-label">Truegold Level</label>
+                    <input asp-for="Account.TruegoldLevel" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.AllianceRank" class="form-label">Alliance Rank</label>
+                    <input asp-for="Account.AllianceRank" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.PowerRank" class="form-label">Power Rank</label>
+                    <input asp-for="Account.PowerRank" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.KillsRank" class="form-label">Kills Rank</label>
+                    <input asp-for="Account.KillsRank" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.TownCenterRank" class="form-label">Town Center Rank</label>
+                    <input asp-for="Account.TownCenterRank" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.MysticTrialsStage" class="form-label">Mystic Trials Stage</label>
+                    <input asp-for="Account.MysticTrialsStage" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.MigrantScore" class="form-label">Migrant Score</label>
+                    <input asp-for="Account.MigrantScore" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.BattleVictories" class="form-label">Battle Victories</label>
+                    <input asp-for="Account.BattleVictories" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.BattleDefeats" class="form-label">Battle Defeats</label>
+                    <input asp-for="Account.BattleDefeats" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.AttackerVictories" class="form-label">Attacker Victories</label>
+                    <input asp-for="Account.AttackerVictories" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.AttackerDefeats" class="form-label">Attacker Defeats</label>
+                    <input asp-for="Account.AttackerDefeats" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.DefenderVictories" class="form-label">Defender Victories</label>
+                    <input asp-for="Account.DefenderVictories" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.DefenderDefeats" class="form-label">Defender Defeats</label>
+                    <input asp-for="Account.DefenderDefeats" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.SuccessfulScouts" class="form-label">Successful Scouts</label>
+                    <input asp-for="Account.SuccessfulScouts" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.MapX" class="form-label">Map X</label>
+                    <input asp-for="Account.MapX" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.MapY" class="form-label">Map Y</label>
+                    <input asp-for="Account.MapY" class="form-control" />
+                </div>
+            </div>
+        </fieldset>
+        <fieldset class="panel">
+            <legend class="section-head">City buildings</legend>
+            <div class="row g-3">
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Mill" class="form-label">Mill</label>
+                    <input asp-for="Account.Mill" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Sawmill" class="form-label">Sawmill</label>
+                    <input asp-for="Account.Sawmill" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Quarry" class="form-label">Quarry</label>
+                    <input asp-for="Account.Quarry" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.IronMine" class="form-label">Iron Mine</label>
+                    <input asp-for="Account.IronMine" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Infirmary" class="form-label">Infirmary</label>
+                    <input asp-for="Account.Infirmary" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Storehouse" class="form-label">Storehouse</label>
+                    <input asp-for="Account.Storehouse" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Arena" class="form-label">Arena</label>
+                    <input asp-for="Account.Arena" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Watchtower" class="form-label">Watchtower</label>
+                    <input asp-for="Account.Watchtower" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Monument" class="form-label">Monument</label>
+                    <input asp-for="Account.Monument" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.GuardStation" class="form-label">Guard Station</label>
+                    <input asp-for="Account.GuardStation" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.DrillCamp" class="form-label">Drill Camp</label>
+                    <input asp-for="Account.DrillCamp" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.EnlistmentOffice" class="form-label">Enlistment Office</label>
+                    <input asp-for="Account.EnlistmentOffice" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.HeroHall" class="form-label">Hero Hall</label>
+                    <input asp-for="Account.HeroHall" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.CourtOfJustice" class="form-label">Court Of Justice</label>
+                    <input asp-for="Account.CourtOfJustice" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.WarAcademy" class="form-label">War Academy</label>
+                    <input asp-for="Account.WarAcademy" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Barrier" class="form-label">Barrier</label>
+                    <input asp-for="Account.Barrier" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.DefenseTower" class="form-label">Defense Tower</label>
+                    <input asp-for="Account.DefenseTower" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.House" class="form-label">House</label>
+                    <input asp-for="Account.House" class="form-control" />
+                </div>
+            </div>
+        </fieldset>
+        <fieldset class="panel">
+            <legend class="section-head">Inventory</legend>
+            <div class="row g-3">
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Gold" class="form-label">Gold</label>
+                    <input asp-for="Account.Gold" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.GovernorStamina" class="form-label">Governor Stamina</label>
+                    <input asp-for="Account.GovernorStamina" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.BreadInChests" class="form-label">Bread In Chests</label>
+                    <input asp-for="Account.BreadInChests" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.WoodInChests" class="form-label">Wood In Chests</label>
+                    <input asp-for="Account.WoodInChests" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.StoneInChests" class="form-label">Stone In Chests</label>
+                    <input asp-for="Account.StoneInChests" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.IronInChests" class="form-label">Iron In Chests</label>
+                    <input asp-for="Account.IronInChests" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Truegold" class="form-label">Truegold</label>
+                    <input asp-for="Account.Truegold" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.TemperedTruegold" class="form-label">Tempered Truegold</label>
+                    <input asp-for="Account.TemperedTruegold" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.UniversalHeroShards" class="form-label">Universal Hero Shards</label>
+                    <input asp-for="Account.UniversalHeroShards" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.HeroXp" class="form-label">Hero Xp</label>
+                    <input asp-for="Account.HeroXp" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.HeroGearXp" class="form-label">Hero Gear Xp</label>
+                    <input asp-for="Account.HeroGearXp" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Forgehammers" class="form-label">Forgehammers</label>
+                    <input asp-for="Account.Forgehammers" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Mithril" class="form-label">Mithril</label>
+                    <input asp-for="Account.Mithril" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Satin" class="form-label">Satin</label>
+                    <input asp-for="Account.Satin" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.GildedThreads" class="form-label">Gilded Threads</label>
+                    <input asp-for="Account.GildedThreads" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.ArtisansVision" class="form-label">Artisans Vision</label>
+                    <input asp-for="Account.ArtisansVision" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.CharmGuides" class="form-label">Charm Guides</label>
+                    <input asp-for="Account.CharmGuides" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.CharmDesigns" class="form-label">Charm Designs</label>
+                    <input asp-for="Account.CharmDesigns" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.PetFood" class="form-label">Pet Food</label>
+                    <input asp-for="Account.PetFood" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.PetMarks" class="form-label">Pet Marks</label>
+                    <input asp-for="Account.PetMarks" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.PetSerum" class="form-label">Pet Serum</label>
+                    <input asp-for="Account.PetSerum" class="form-control" />
+                </div>
+            </div>
+        </fieldset>
+        <fieldset class="panel">
+            <legend class="section-head">Military and growth</legend>
+            <div class="row g-3">
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.MarchQueue" class="form-label">March Queue</label>
+                    <input asp-for="Account.MarchQueue" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.DeploymentCapacity" class="form-label">Deployment Capacity</label>
+                    <input asp-for="Account.DeploymentCapacity" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.TrainingCapacity" class="form-label">Training Capacity</label>
+                    <input asp-for="Account.TrainingCapacity" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.TroopCapacity" class="form-label">Troop Capacity</label>
+                    <input asp-for="Account.TroopCapacity" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.InjuredTroops" class="form-label">Injured Troops</label>
+                    <input asp-for="Account.InjuredTroops" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.InfirmaryCapacity" class="form-label">Infirmary Capacity</label>
+                    <input asp-for="Account.InfirmaryCapacity" class="form-control" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.MarchSpeed" class="form-label">March Speed (%)</label>
+                    <input asp-for="Account.MarchSpeed" class="form-control" type="number" min="0" step="0.01" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.TrainingSpeed" class="form-label">Training Speed (%)</label>
+                    <input asp-for="Account.TrainingSpeed" class="form-control" type="number" min="0" step="0.01" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.HealingSpeed" class="form-label">Healing Speed (%)</label>
+                    <input asp-for="Account.HealingSpeed" class="form-control" type="number" min="0" step="0.01" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.SquadAttack" class="form-label">Squad Attack (%)</label>
+                    <input asp-for="Account.SquadAttack" class="form-control" type="number" min="0" step="0.01" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.SquadDefense" class="form-label">Squad Defense (%)</label>
+                    <input asp-for="Account.SquadDefense" class="form-control" type="number" min="0" step="0.01" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.SquadLethality" class="form-label">Squad Lethality (%)</label>
+                    <input asp-for="Account.SquadLethality" class="form-control" type="number" min="0" step="0.01" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.SquadHealth" class="form-label">Squad Health (%)</label>
+                    <input asp-for="Account.SquadHealth" class="form-control" type="number" min="0" step="0.01" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.InfantryAttack" class="form-label">Infantry Attack (%)</label>
+                    <input asp-for="Account.InfantryAttack" class="form-control" type="number" min="0" step="0.01" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.InfantryDefense" class="form-label">Infantry Defense (%)</label>
+                    <input asp-for="Account.InfantryDefense" class="form-control" type="number" min="0" step="0.01" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.InfantryHealth" class="form-label">Infantry Health (%)</label>
+                    <input asp-for="Account.InfantryHealth" class="form-control" type="number" min="0" step="0.01" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.InfantryLethality" class="form-label">Infantry Lethality (%)</label>
+                    <input asp-for="Account.InfantryLethality" class="form-control" type="number" min="0" step="0.01" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.CavalryAttack" class="form-label">Cavalry Attack (%)</label>
+                    <input asp-for="Account.CavalryAttack" class="form-control" type="number" min="0" step="0.01" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.CavalryDefense" class="form-label">Cavalry Defense (%)</label>
+                    <input asp-for="Account.CavalryDefense" class="form-control" type="number" min="0" step="0.01" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.CavalryHealth" class="form-label">Cavalry Health (%)</label>
+                    <input asp-for="Account.CavalryHealth" class="form-control" type="number" min="0" step="0.01" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.CavalryLethality" class="form-label">Cavalry Lethality (%)</label>
+                    <input asp-for="Account.CavalryLethality" class="form-control" type="number" min="0" step="0.01" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.ArcherAttack" class="form-label">Archer Attack (%)</label>
+                    <input asp-for="Account.ArcherAttack" class="form-control" type="number" min="0" step="0.01" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.ArcherDefense" class="form-label">Archer Defense (%)</label>
+                    <input asp-for="Account.ArcherDefense" class="form-control" type="number" min="0" step="0.01" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.ArcherHealth" class="form-label">Archer Health (%)</label>
+                    <input asp-for="Account.ArcherHealth" class="form-control" type="number" min="0" step="0.01" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.ArcherLethality" class="form-label">Archer Lethality (%)</label>
+                    <input asp-for="Account.ArcherLethality" class="form-control" type="number" min="0" step="0.01" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.DefenderAttack" class="form-label">Defender Attack (%)</label>
+                    <input asp-for="Account.DefenderAttack" class="form-control" type="number" min="0" step="0.01" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.DefenderDefense" class="form-label">Defender Defense (%)</label>
+                    <input asp-for="Account.DefenderDefense" class="form-control" type="number" min="0" step="0.01" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.TerritoryDefenderAttack" class="form-label">Territory Defender Attack (%)</label>
+                    <input asp-for="Account.TerritoryDefenderAttack" class="form-control" type="number" min="0" step="0.01" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.TerritoryDefenderDefense" class="form-label">Territory Defender Defense (%)</label>
+                    <input asp-for="Account.TerritoryDefenderDefense" class="form-control" type="number" min="0" step="0.01" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.BreadGatheringSpeed" class="form-label">Bread Gathering Speed (%)</label>
+                    <input asp-for="Account.BreadGatheringSpeed" class="form-control" type="number" min="0" step="0.01" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.WoodGatheringSpeed" class="form-label">Wood Gathering Speed (%)</label>
+                    <input asp-for="Account.WoodGatheringSpeed" class="form-control" type="number" min="0" step="0.01" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.StoneGatheringSpeed" class="form-label">Stone Gathering Speed (%)</label>
+                    <input asp-for="Account.StoneGatheringSpeed" class="form-control" type="number" min="0" step="0.01" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.IronGatheringSpeed" class="form-label">Iron Gathering Speed (%)</label>
+                    <input asp-for="Account.IronGatheringSpeed" class="form-control" type="number" min="0" step="0.01" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.ConstructionSpeed" class="form-label">Construction Speed (%)</label>
+                    <input asp-for="Account.ConstructionSpeed" class="form-control" type="number" min="0" step="0.01" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.ResearchSpeed" class="form-label">Research Speed (%)</label>
+                    <input asp-for="Account.ResearchSpeed" class="form-control" type="number" min="0" step="0.01" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.HuntingMarchSpeed" class="form-label">Hunting March Speed (%)</label>
+                    <input asp-for="Account.HuntingMarchSpeed" class="form-control" type="number" min="0" step="0.01" />
+                </div>
+            </div>
+        </fieldset>
+        <fieldset class="panel">
+            <legend class="section-head">Roster and upgrades</legend>
+            <div class="row g-3">
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.TrackedHeroes" class="form-label">MightPulse heroes</label>
+                    <textarea asp-for="Account.TrackedHeroes" class="form-control" rows="3"></textarea>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.TrackedGovernorGear" class="form-label">MightPulse governor gear</label>
+                    <textarea asp-for="Account.TrackedGovernorGear" class="form-control" rows="3"></textarea>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.HeroSkills" class="form-label">Hero Skills</label>
+                    <textarea asp-for="Account.HeroSkills" class="form-control" rows="3"></textarea>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.HeroEquipment" class="form-label">Hero Equipment</label>
+                    <textarea asp-for="Account.HeroEquipment" class="form-control" rows="3"></textarea>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.GovernorCharms" class="form-label">Governor Charms</label>
+                    <textarea asp-for="Account.GovernorCharms" class="form-control" rows="3"></textarea>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Pets" class="form-label">Pets</label>
+                    <textarea asp-for="Account.Pets" class="form-control" rows="3"></textarea>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Research" class="form-label">Research</label>
+                    <textarea asp-for="Account.Research" class="form-control" rows="3"></textarea>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.AdditionalAccountDetails" class="form-label">Additional Account Details</label>
+                    <textarea asp-for="Account.AdditionalAccountDetails" class="form-control" rows="3"></textarea>
+                </div>
             </div>
         </fieldset>
         <button type="submit" class="btn btn-primary">Save and update plan</button>

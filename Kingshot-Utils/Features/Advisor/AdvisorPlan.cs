@@ -1,7 +1,28 @@
+using Kingshot_Utils.MightPulse.Dtos;
+
 namespace Kingshot_Utils.Features.Advisor;
 
 public sealed record AdvisorStep(string Label, bool Done);
 public sealed record AdvisorShortfall(string Resource, long? Amount);
+public sealed record AdvisorKingdomEvent(string Name, DateTimeOffset Starts, DateTimeOffset Ends, bool IsStale)
+{
+    public static AdvisorKingdomEvent? Next(KingdomEventsDto feed, DateTimeOffset now, bool stale)
+    {
+        return (feed.Categories ?? [])
+            .Where(category => !string.Equals(category.Name, "Deals", StringComparison.OrdinalIgnoreCase))
+            .SelectMany(category => category.Events ?? [])
+            .Where(item => !string.IsNullOrWhiteSpace(item.Name)
+                && item.BeginTs is >= 0 and <= 253402300799L
+                && item.EndTs is >= 0 and <= 253402300799L
+                && item.EndTs > item.BeginTs)
+            .Select(item => new AdvisorKingdomEvent(
+                item.Name!, DateTimeOffset.FromUnixTimeSeconds(item.BeginTs!.Value),
+                DateTimeOffset.FromUnixTimeSeconds(item.EndTs!.Value), stale))
+            .Where(item => item.Starts >= now)
+            .OrderBy(item => item.Starts)
+            .FirstOrDefault();
+    }
+}
 
 public sealed record AdvisorPlan(string NextAction, AdvisorStep[] Steps, AdvisorShortfall[] Shortfalls, string? EventAction)
 {
@@ -32,10 +53,10 @@ public sealed record AdvisorPlan(string NextAction, AdvisorStep[] Steps, Advisor
         ];
         AdvisorShortfall[] shortfalls =
         [
-            new("Bread", Gap(100_000_000, account.Bread)),
-            new("Wood", Gap(100_000_000, account.Wood)),
-            new("Stone", Gap(21_000_000, account.Stone)),
-            new("Iron", Gap(5_200_000, account.Iron)),
+            new("Bread", Gap(100_000_000, account.Bread, account.BreadInChests)),
+            new("Wood", Gap(100_000_000, account.Wood, account.WoodInChests)),
+            new("Stone", Gap(21_000_000, account.Stone, account.StoneInChests)),
+            new("Iron", Gap(5_200_000, account.Iron, account.IronInChests)),
         ];
 
         string next;
@@ -67,7 +88,8 @@ public sealed record AdvisorPlan(string NextAction, AdvisorStep[] Steps, Advisor
     public static DateTimeOffset? AsUtc(DateTime? value) =>
         value is { } date ? new DateTimeOffset(DateTime.SpecifyKind(date, DateTimeKind.Utc)) : null;
 
-    private static long? Gap(long cost, long? stock) => stock is { } amount ? Math.Max(0, cost - amount) : null;
+    private static long? Gap(long cost, long? stock, long? chests) =>
+        stock is { } amount ? Math.Max(0, cost - amount - (chests ?? 0)) : null;
 
     private static string? EventAdvice(AdvisorAccount account, DateTimeOffset now)
     {

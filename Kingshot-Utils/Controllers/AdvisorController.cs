@@ -5,19 +5,23 @@ using Kingshot_Utils.Data;
 using Kingshot_Utils.Events;
 using Kingshot_Utils.Features.Advisor;
 using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.MightPulse.Storage;
+using Kingshot_Utils.Features.Input;
+using Kingshot_Utils.Access;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Kingshot_Utils.Controllers;
 
-public sealed record AdvisorPage(AdvisorAccount Account, AdvisorPlan Plan, CalendarItem? AllianceEvent, DateTimeOffset Now);
+public sealed record AdvisorPage(AdvisorAccount Account, AdvisorPlan Plan, CalendarItem? AllianceEvent, AdvisorKingdomEvent? KingdomEvent);
 
 [Authorize(AuthenticationSchemes = AuthSchemes.User)]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 [Route("advisor")]
 public sealed class AdvisorController(
     IMySqlDb db, CurrentVisitor visitor, UserHomeStore home, GameCalendarService calendar, TimeProvider time,
-    GovernorLinkStore links, IMightPulseClient mightPulse
+    GovernorLinkStore links, IMightPulseClient mightPulse, RefreshService refresh
 ) : Controller
 {
     [HttpGet]
@@ -36,8 +40,8 @@ public sealed class AdvisorController(
         return await Render(account, ct);
     }
 
-    [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Save([Bind(Prefix = "Account")] AdvisorAccount account, CancellationToken ct)
+    [HttpPost, ValidateAntiForgeryToken, EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
+    public async Task<IActionResult> Save([Bind(Prefix = "Account")] AdvisorAccount account, bool refreshProfile, CancellationToken ct)
     {
         if (visitor.UserId is not { } userId)
             return Forbid(AuthSchemes.User);
@@ -53,6 +57,33 @@ public sealed class AdvisorController(
 
         if (!ModelState.IsValid)
             return await Render(account, ct);
+
+        if (refreshProfile)
+        {
+            var requestedId = account.GovernorId;
+            if (string.IsNullOrWhiteSpace(requestedId))
+                requestedId = (await links.GetAsync(userId, ct))?.GovernorId;
+            if (!IdParsing.TryParseGovernorId(requestedId, out var governorId))
+            {
+                ModelState.AddModelError("Account.GovernorId", "Enter a valid in-game Governor ID to refresh.");
+                return await Render(account, ct);
+            }
+
+            account.GovernorId = governorId;
+            var outcome = await refresh.RefreshWithOutcomeAsync(new PlayerResource(governorId, PlayerIdType.GovernorId), ct);
+            var result = await mightPulse.GetPlayerAsync(governorId, PlayerIncludes.All, ct: ct);
+            if (result.IsOk && !result.IsStale && result.Value is { Player: not null } profile)
+            {
+                AdvisorImport.Apply(account, profile);
+                TempData["AdvisorRefresh"] = "Saved your entries and filled the available MightPulse fields.";
+            }
+            else
+            {
+                TempData["AdvisorRefresh"] = outcome.Outcome == RefreshService.ApiPending || result.UpdateQueued
+                    ? "Saved your entries. MightPulse is still updating this governor. Try again shortly."
+                    : "Saved your entries. MightPulse did not return a current profile.";
+            }
+        }
 
         var json = JsonSerializer.Serialize(account);
         await db.ExecuteAsync(
@@ -73,15 +104,9 @@ public sealed class AdvisorController(
             return account;
 
         account.GovernorId = linked.GovernorId;
-        var result = await mightPulse.GetPlayerAsync(linked.GovernorId, PlayerIncludes.Base, ct: ct);
-        if (result.Value is { } profile)
-        {
-            account.GovernorName = profile.NickName;
-            account.Power = profile.Power;
-            account.TownCenter = profile.TownCenterLevel;
-            if (profile.Kid is > 0 and <= 100_000 and var kingdom)
-                account.Kingdom = (int)kingdom;
-        }
+        var result = await mightPulse.GetPlayerAsync(linked.GovernorId, PlayerIncludes.All, ct: ct);
+        if (result.IsOk && result.Value is { } profile)
+            AdvisorImport.Apply(account, profile);
 
         return account;
     }
@@ -91,6 +116,14 @@ public sealed class AdvisorController(
         var now = time.GetUtcNow();
         var events = await calendar.GetAsync(CultureInfo.CurrentUICulture, ct);
         var next = events.Items.FirstOrDefault(item => item.StartsUtc >= now.UtcDateTime);
-        return View("Index", new AdvisorPage(account, AdvisorPlan.Build(account, now), next, now));
+        AdvisorKingdomEvent? kingdomEvent = null;
+        if (account.Kingdom is > 0 and <= 100_000 and var kingdom)
+        {
+            var feed = await mightPulse.GetEventsAsync(kingdom, ct: ct);
+            if (feed.IsOk && feed.Value is { } value)
+                kingdomEvent = AdvisorKingdomEvent.Next(value, now, feed.IsStale);
+        }
+
+        return View("Index", new AdvisorPage(account, AdvisorPlan.Build(account, now), next, kingdomEvent));
     }
 }
