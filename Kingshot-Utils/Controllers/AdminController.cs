@@ -55,8 +55,9 @@ public sealed class AdminController(
         IReadOnlyList<string> errors,
         string? done,
         MightPulseStatus? connection,
-        CancellationToken ct
-    ) => new(tab, settings, form, tab == AdminTab.Status ? await statusService.GetAsync(ct) : null, errors, done, connection);
+        CancellationToken ct,
+        HomeFeedForm? homeFeed = null
+    ) => new(tab, settings, form, tab == AdminTab.Status ? await statusService.GetAsync(ct) : null, errors, done, connection, HomeFeed: homeFeed ?? HomeFeedForm.From(settings));
 
     private static RedirectResult RedirectToTab(AdminTab tab, string? done = null, MightPulseStatus? conn = null)
     {
@@ -261,6 +262,42 @@ public sealed class AdminController(
                 SummaryCacheSeconds = form.SummaryCacheSeconds ?? current.SummaryCacheSeconds,
                 SummaryTimeoutSeconds = form.SummaryTimeoutSeconds ?? current.SummaryTimeoutSeconds,
                 TrafficMaxWindowDays = form.TrafficMaxWindowDays ?? current.TrafficMaxWindowDays,
+            },
+            ct
+        );
+        return RedirectToTab(AdminTab.Settings, "saved");
+    }
+
+    // ------------------------------------------------------ home feed and claim --
+    [HttpPost("home-feed")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SaveHomeFeed([FromForm] HomeFeedForm form, CancellationToken ct)
+    {
+        var current = await settingsService.GetAsync(ct);
+
+        // Every field is required and must be inside its range; nothing is saved unless all five pass.
+        if (
+            form.Items is not (>= 3 and <= 15)
+            || form.WatchScan is not (>= 1 and <= 30)
+            || form.MinChangePercent is not (>= 0.5 and <= 50)
+            || form.CacheMinutes is not (>= 0 and <= 120)
+            || form.ClaimMaxCodes is not (>= 1 and <= 30)
+        )
+        {
+            return View(
+                "Settings",
+                await PageAsync(AdminTab.Settings, current, SettingsForm.From(current), ["HomeFeedRange"], null, null, ct, form)
+            );
+        }
+
+        await settingsService.SaveAsync(
+            current with
+            {
+                HomeFeedItems = form.Items!.Value,
+                HomeFeedWatchScan = form.WatchScan!.Value,
+                HomeFeedMinChangePercent = form.MinChangePercent!.Value,
+                HomeFeedCacheMinutes = form.CacheMinutes!.Value,
+                HomeClaimMaxCodes = form.ClaimMaxCodes!.Value,
             },
             ct
         );

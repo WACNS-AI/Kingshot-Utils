@@ -66,7 +66,7 @@ public static class SecurityHeaders
                     var h = context.Response.Headers;
                     h["X-Content-Type-Options"] = "nosniff";
                     h["X-Frame-Options"] = "DENY";
-                    h["Referrer-Policy"] = "strict-origin-when-cross-origin";
+                    h.TryAdd("Referrer-Policy", "strict-origin-when-cross-origin");
                     h["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=(), usb=()";
                     h["Content-Security-Policy"] = csp;
                     return Task.CompletedTask;

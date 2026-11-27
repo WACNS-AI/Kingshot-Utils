@@ -1,0 +1,131 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.Alliances
+@using Kingshot_Utils.Features.Home
+@using Kingshot_Utils.MightPulse
+@model HomeVm
+@*
+    The kingdom and alliance, folded so the War Room stays first. Open by default. The data-age line stays on each block.
+*@
+@functions {
+    private static string Inv(int n) => n.ToString(CultureInfo.InvariantCulture);
+}
+@{
+    var kid = Inv(Model.Kid!.Value);
+    var alliancePage = Model.Alliance;
+    var a = alliancePage?.Model;
+    var kingdomPage = Model.Kingdom;
+    var kd = kingdomPage?.Model;
+}
+<details class="kc-panel kc-fold" open>
+    <summary class="kc-fold-head">
+        <span class="kc-fold-title">@L["HomeKc.Fold.Title"]</span>
+        <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
+    </summary>
+    <div class="kc-fold-body">
+    @if (alliancePage is not null)
+    {
+        <section data-section="alliance" aria-labelledby="home-alliance">
+            <h2 id="home-alliance" class="section-head home-ally-head">
+                @if (a is not null)
+                {
+                    <span class="ally-swatch @AllianceColour.CssClass(a.ColourIndex)" aria-hidden="true"></span>
+                    <span dir="ltr">[@a.Tag]</span>
+                    @if (!string.IsNullOrWhiteSpace(a.Name))
+                    {
+                        @Html.GameName(a.Name)
+                    }
+                }
+                else
+                {
+                    <span dir="ltr">[@Model.Tag]</span>
+                }
+            </h2>
+            @if (a is null)
+            {
+                <partial name="_ApiProblem" model="alliancePage.Status" />
+            }
+            else
+            {
+                var members = a.MemberCount;
+                var cap = AllianceSummaryVm.MemberCap;
+                <dl class="home-stats home-stats--3">
+                    <div class="home-stat">
+                        <dt>@L["Home.Power"]</dt>
+                        <dd><span class="home-stat-value">@Html.CompactNumber(a.Power)</span>
+                            @if (a.PowerRank is > 0)
+                            {
+                                <span class="home-stat-rank"><span class="visually-hidden">@L["Home.RankInKingdom"]</span> @Html.Rank(a.PowerRank)</span>
+                            }
+                        </dd>
+                    </div>
+                    <div class="home-stat">
+                        <dt>@L["Home.Kills"]</dt>
+                        <dd><span class="home-stat-value">@Html.CompactNumber(a.Kills)</span></dd>
+                    </div>
+                    <div class="home-stat" data-stat="power-gain">
+                        <dt>@L["Home.PowerGain7d"]</dt>
+                        <dd><span class="home-stat-value">@Html.CompactNumber(a.PowerGain7d)</span></dd>
+                    </div>
+                </dl>
+                <div class="home-members">
+                    <p class="meta fill-caption" id="home-members-label">
+                        <span>@L["Alliances.Members"]</span>
+                        <span class="num">@(members is { } m ? L["Home.MembersOf", m.ToString(CultureInfo.CurrentCulture), cap.ToString(CultureInfo.CurrentCulture)].Value : L["NotAvailable"].Value)</span>
+                    </p>
+                    @if (members is { } count)
+                    {
+                        var pct = Math.Clamp(count * 100.0 / cap, 0, 100).ToString("0.##", CultureInfo.InvariantCulture);
+                        <div class="fill fill--members" role="meter" aria-labelledby="home-members-label" aria-valuemin="0"
+                             aria-valuemax="@Inv(cap)" aria-valuenow="@Inv(count)" style="--fill: @pct%"><span class="fill-bar"></span></div>
+                    }
+                </div>
+                <div class="home-foot">
+                    <partial name="_DataStatus" model="alliancePage.DataStatus" />
+                    <a class="home-more" href="/alliances/@Inv(a.Kid)/@Uri.EscapeDataString(a.Tag)">@L["Home.OpenAlliance"]</a>
+                </div>
+            }
+        </section>
+    }
+
+    <section data-section="kingdom" aria-labelledby="home-kingdom">
+        <h2 id="home-kingdom" class="section-head">
+            @L["Players.KingdomLink", kid]
+            @if (!string.IsNullOrWhiteSpace(kd?.Name))
+            {
+                <span aria-hidden="true">·</span>
+                @Html.GameName(kd.Name)
+            }
+        </h2>
+        @if (kd is null)
+        {
+            <partial name="_ApiProblem" model="kingdomPage?.Status ?? MightPulseStatus.Unavailable" />
+        }
+        else
+        {
+            <dl class="home-stats home-stats--3">
+                <div class="home-stat">
+                    <dt>@L["Home.Power"]</dt>
+                    <dd><span class="home-stat-value">@Html.CompactNumber(kd.Power)</span>
+                        @if (kd.PowerRank is > 0)
+                        {
+                            <span class="home-stat-rank"><span class="visually-hidden">@L["Home.RankOverall"]</span> @Html.Rank(kd.PowerRank)</span>
+                        }
+                    </dd>
+                </div>
+                <div class="home-stat">
+                    <dt>@L["Home.Players"]</dt>
+                    <dd><span class="home-stat-value">@Html.Number(kd.PlayerCount)</span></dd>
+                </div>
+                <div class="home-stat">
+                    <dt>@L["Home.PowerGain7d"]</dt>
+                    <dd><span class="home-stat-value">@Html.CompactNumber(kd.PowerGain7d)</span></dd>
+                </div>
+            </dl>
+            <div class="home-foot">
+                <partial name="_DataStatus" model="kingdomPage!.DataStatus" />
+                <a class="home-more" href="/kingdoms/@kid">@L["Home.OpenKingdom"]</a>
+            </div>
+        }
+    </section>
+    </div>
+</details>

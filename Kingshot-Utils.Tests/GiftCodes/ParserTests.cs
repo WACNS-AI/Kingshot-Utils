@@ -19,6 +19,39 @@ public class ParserTests
     }
 
     [Fact]
+    public void KingshotNet_reads_codes_with_a_badge_and_today_or_tomorrow_expiry()
+    {
+        // The page's layout as of 2026-11-25: a "New"/"Hot" badge sits on the code's line, and the last day reads
+        // "Expires today" (and "Expires tomorrow" the day before).
+        var found = new KingshotNetParser().Parse(RoutingHttpHandler.Fixture("giftcodes_kingshotnet_badges.html"), new(null, null), Now);
+
+        Assert.Equal(["VIP777", "THANKS4WORK", "SAYHIHI", "KS27TGS", "NEWYEAR27"], found.Select(f => f.Code));
+        var endOfToday = Now.UtcDateTime.Date.AddDays(1).AddSeconds(-1);
+        Assert.Equal(endOfToday, found[2].ExpiresUtc);
+        Assert.Equal(endOfToday.AddDays(1), found[4].ExpiresUtc);
+        Assert.Equal(endOfToday.AddDays(1), found[1].ExpiresUtc); // "Expires in 1 day"
+        Assert.Null(found[3].ExpiresUtc);
+        Assert.DoesNotContain(found, f => f.Code == "1T1G2D2");
+    }
+
+    [Theory]
+    [InlineData("SAYHI New")]
+    [InlineData("SAYHI new")]
+    [InlineData("SAYHI Hot")]
+    public void KingshotNet_badge_word_after_a_code_is_dropped(string line)
+    {
+        var page = $"<h2>Active Gift Codes</h2><div>{line}</div><div>No expiry announced</div><h2>How to Redeem</h2>";
+        Assert.Equal(["SAYHI"], new KingshotNetParser().Parse(page, new(null, null), Now).Select(f => f.Code));
+    }
+
+    [Fact]
+    public void KingshotNet_two_words_that_are_not_a_badge_are_not_a_code()
+    {
+        var page = "<h2>Active Gift Codes</h2><div>Remove ads</div><div>No expiry announced</div><h2>How to Redeem</h2>";
+        Assert.Empty(new KingshotNetParser().Parse(page, new(null, null), Now));
+    }
+
+    [Fact]
     public void PocketGamer_reads_active_section()
     {
         var found = new SectionListParser().Parse(

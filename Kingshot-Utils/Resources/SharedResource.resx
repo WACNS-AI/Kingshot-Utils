@@ -384,16 +384,9 @@
   <data name="Home.Kills" xml:space="preserve"><value>Kills</value></data>
   <data name="Home.MembersOf" xml:space="preserve"><value>{0} of {1}</value></data>
   <data name="Home.OpenAlliance" xml:space="preserve"><value>Roster and details</value></data>
-  <data name="Home.NextEvents" xml:space="preserve"><value>Next events (your time)</value></data>
-  <data name="Home.NoUpcoming" xml:space="preserve"><value>No upcoming events on the schedule.</value></data>
-  <data name="Home.AllEvents" xml:space="preserve"><value>All events</value></data>
   <data name="Home.Players" xml:space="preserve"><value>Players</value></data>
   <data name="Home.PowerGain7d" xml:space="preserve"><value>Power gain, 7 days</value></data>
   <data name="Home.OpenKingdom" xml:space="preserve"><value>Kingdom page</value></data>
-  <data name="Home.Chronicle.DayWon" xml:space="preserve"><value>Prep day {0} won</value></data>
-  <data name="Home.Chronicle.DayLost" xml:space="preserve"><value>Prep day {0} lost</value></data>
-  <data name="Home.Chronicle.DayTied" xml:space="preserve"><value>Prep day {0} tied</value></data>
-  <data name="Home.Chronicle.Matchup" xml:space="preserve"><value>KvK vs K{0}</value></data>
   <data name="Event.alliance-brawl" xml:space="preserve"><value>Alliance Brawl</value></data>
   <data name="Event.alliance-championship" xml:space="preserve"><value>Alliance Championship</value></data>
   <data name="Event.armament-competition" xml:space="preserve"><value>Armament Competition</value></data>
@@ -2122,7 +2115,6 @@
   <data name="Home.Whose.Set" xml:space="preserve"><value>Set your own</value></data>
   <data name="Home.FindTitle" xml:space="preserve"><value>Find a player</value></data>
   <data name="Home.FindPlaceholder" xml:space="preserve"><value>Name or ID</value></data>
-  <data name="Home.QuickLinks" xml:space="preserve"><value>Member tools</value></data>
   <data name="Kvk.Tally" xml:space="preserve"><value>Won {0} of {1} prep days</value></data>
   <data name="Kvk.Ahead" xml:space="preserve"><value>Ahead by</value></data>
   <data name="Kvk.Behind" xml:space="preserve"><value>Behind by</value></data>
@@ -2456,4 +2448,86 @@
   <data name="Scout.Compare.TotalPower" xml:space="preserve"><value>Total power</value></data>
   <data name="Scout.Compare.TotalKills" xml:space="preserve"><value>Total kills</value></data>
 <!-- end kc batch 3 -->
+  <!-- kc batch 2 -->
+  <data name="HomeKc.Admin.Title" xml:space="preserve"><value>Home feed and claim</value></data>
+  <data name="HomeKc.Admin.Items" xml:space="preserve"><value>Feed rows on Home</value></data>
+  <data name="HomeKc.Admin.ItemsHelp" xml:space="preserve"><value>3 to 15.</value></data>
+  <data name="HomeKc.Admin.WatchScan" xml:space="preserve"><value>Watchlist entries checked for the feed</value></data>
+  <data name="HomeKc.Admin.WatchScanHelp" xml:space="preserve"><value>The newest N entries are checked for a notable weekly change. 1 to 30.</value></data>
+  <data name="HomeKc.Admin.MinChange" xml:space="preserve"><value>Notable weekly change (percent)</value></data>
+  <data name="HomeKc.Admin.MinChangeHelp" xml:space="preserve"><value>A watched player or alliance appears in the feed when its 7-day power change is at least this much, up or down. 0.5 to 50.</value></data>
+  <data name="HomeKc.Admin.CacheMinutes" xml:space="preserve"><value>Feed cache (minutes)</value></data>
+  <data name="HomeKc.Admin.CacheMinutesHelp" xml:space="preserve"><value>How long the watchlist and quiet-member rows are reused. 0 turns the cache off. 0 to 120.</value></data>
+  <data name="HomeKc.Admin.ClaimMax" xml:space="preserve"><value>Codes per Claim click</value></data>
+  <data name="HomeKc.Admin.ClaimMaxHelp" xml:space="preserve"><value>Claim on Home redeems at most this many codes at a time. 1 to 30.</value></data>
+  <data name="Admin.Error.HomeFeedRange" xml:space="preserve"><value>Check the numbers: each must be inside the range shown.</value></data>
+  <data name="HomeKc.WarRoom" xml:space="preserve"><value>War Room</value></data>
+  <data name="HomeKc.Status.KvkPrep" xml:space="preserve"><value>KvK prep · day {0} of {1}</value></data>
+  <data name="HomeKc.Status.Next" xml:space="preserve"><value>Next up · {0}</value></data>
+  <data name="HomeKc.Status.Quiet" xml:space="preserve"><value>Nothing scheduled right now</value></data>
+  <data name="HomeKc.Sub.Matchup" xml:space="preserve"><value>Kingdom #{0} vs #{1}</value></data>
+  <data name="HomeKc.Sub.Bye" xml:space="preserve"><value>Kingdom #{0} · no opponent this round</value></data>
+  <data name="HomeKc.Sub.Kingdom" xml:space="preserve"><value>Kingdom #{0}</value></data>
+  <data name="HomeKc.Sub.Leading" xml:space="preserve"><value>leading {0} days to {1}</value></data>
+  <data name="HomeKc.Sub.Behind" xml:space="preserve"><value>behind {0} days to {1}</value></data>
+  <data name="HomeKc.Sub.Level" xml:space="preserve"><value>level, {0} days each</value></data>
+  <data name="HomeKc.Tile.Reset" xml:space="preserve"><value>Daily reset</value></data>
+  <data name="HomeKc.Tile.NextEvent" xml:space="preserve"><value>Next event</value></data>
+  <data name="HomeKc.Tile.KvkDay" xml:space="preserve"><value>KvK day {0}</value></data>
+  <data name="HomeKc.Tile.Then" xml:space="preserve"><value>Then</value></data>
+  <data name="HomeKc.Tile.None" xml:space="preserve"><value>None scheduled</value></data>
+  <data name="HomeKc.Gift.Count.None" xml:space="preserve"><value>No active gift codes</value></data>
+  <data name="HomeKc.Gift.Newest" xml:space="preserve"><value>Newest:</value></data>
+  <data name="HomeKc.Gift.ClaimFor" xml:space="preserve"><value>Claim for {0}</value></data>
+  <data name="HomeKc.Gift.Get" xml:space="preserve"><value>Get codes</value></data>
+  <data name="HomeKc.Gift.AllDone" xml:space="preserve"><value>All claimed</value></data>
+  <data name="HomeKc.Gift.Result" xml:space="preserve"><value>Redeemed {0}, already had {1}.</value></data>
+  <data name="HomeKc.Gift.Attention" xml:space="preserve"><value>{0} need attention.</value></data>
+  <data name="HomeKc.Gift.AttentionLink" xml:space="preserve"><value>See details</value></data>
+  <data name="HomeKc.Gift.None" xml:space="preserve"><value>Nothing to claim right now.</value></data>
+  <data name="HomeKc.Gift.Stopped.Paused" xml:space="preserve"><value>Redeeming is paused right now. Try again later.</value></data>
+  <data name="HomeKc.Gift.Stopped.Postponed" xml:space="preserve"><value>The game asked us to slow down. The rest will wait; try again soon.</value></data>
+  <data name="HomeKc.Gift.Stopped.Cap" xml:space="preserve"><value>Stopped after {0} codes. Claim again for the rest.</value></data>
+  <data name="HomeKc.Gift.Stopped.NotEligible" xml:space="preserve"><value>Claiming from Home is not available for your account. Use the gift codes page.</value></data>
+  <data name="HomeKc.Gift.Stopped.Busy" xml:space="preserve"><value>A claim is already running. Wait a moment and check again.</value></data>
+  <data name="HomeKc.Feed.Title" xml:space="preserve"><value>Intel feed</value></data>
+  <data name="HomeKc.Feed.Empty" xml:space="preserve"><value>Nothing new right now.</value></data>
+  <data name="HomeKc.Feed.Code" xml:space="preserve"><value>New gift code: {0}</value></data>
+  <data name="HomeKc.Feed.Watch" xml:space="preserve"><value>{0} {1} this week</value></data>
+  <data name="HomeKc.Feed.Source.Codes" xml:space="preserve"><value>gift codes</value></data>
+  <data name="HomeKc.Feed.Source.Watchlist" xml:space="preserve"><value>watchlist</value></data>
+  <data name="HomeKc.Feed.Source.Roster" xml:space="preserve"><value>roster · signals, not login times</value></data>
+  <data name="HomeKc.Age.Now" xml:space="preserve"><value>just now</value></data>
+  <data name="HomeKc.Tools.Title" xml:space="preserve"><value>Alliance tools</value></data>
+  <data name="HomeKc.Tool.Roster" xml:space="preserve"><value>Roster</value></data>
+  <data name="HomeKc.Tool.History" xml:space="preserve"><value>History</value></data>
+  <data name="HomeKc.Fold.Title" xml:space="preserve"><value>Your kingdom and alliance</value></data>
+  <data name="HomeKc.CalendarLink" xml:space="preserve"><value>Full calendar</value></data>
+  <data name="HomeKc.Gift.Count.One" xml:space="preserve"><value>1 free gift code</value></data>
+  <data name="HomeKc.Gift.Count.Two" xml:space="preserve"><value>{0} free gift codes</value></data>
+  <data name="HomeKc.Gift.Count.Few" xml:space="preserve"><value>{0} free gift codes</value></data>
+  <data name="HomeKc.Gift.Count.Many" xml:space="preserve"><value>{0} free gift codes</value></data>
+  <data name="HomeKc.Gift.Count.Other" xml:space="preserve"><value>{0} free gift codes</value></data>
+  <data name="HomeKc.Feed.Quiet.One" xml:space="preserve"><value>1 member quiet for {1}+ days</value></data>
+  <data name="HomeKc.Feed.Quiet.Two" xml:space="preserve"><value>{0} members quiet for {1}+ days</value></data>
+  <data name="HomeKc.Feed.Quiet.Few" xml:space="preserve"><value>{0} members quiet for {1}+ days</value></data>
+  <data name="HomeKc.Feed.Quiet.Many" xml:space="preserve"><value>{0} members quiet for {1}+ days</value></data>
+  <data name="HomeKc.Feed.Quiet.Other" xml:space="preserve"><value>{0} members quiet for {1}+ days</value></data>
+  <data name="HomeKc.Age.Minutes.One" xml:space="preserve"><value>1 min ago</value></data>
+  <data name="HomeKc.Age.Minutes.Two" xml:space="preserve"><value>{0} min ago</value></data>
+  <data name="HomeKc.Age.Minutes.Few" xml:space="preserve"><value>{0} min ago</value></data>
+  <data name="HomeKc.Age.Minutes.Many" xml:space="preserve"><value>{0} min ago</value></data>
+  <data name="HomeKc.Age.Minutes.Other" xml:space="preserve"><value>{0} min ago</value></data>
+  <data name="HomeKc.Age.Hours.One" xml:space="preserve"><value>1 h ago</value></data>
+  <data name="HomeKc.Age.Hours.Two" xml:space="preserve"><value>{0} h ago</value></data>
+  <data name="HomeKc.Age.Hours.Few" xml:space="preserve"><value>{0} h ago</value></data>
+  <data name="HomeKc.Age.Hours.Many" xml:space="preserve"><value>{0} h ago</value></data>
+  <data name="HomeKc.Age.Hours.Other" xml:space="preserve"><value>{0} h ago</value></data>
+  <data name="HomeKc.Age.Days.One" xml:space="preserve"><value>1 day ago</value></data>
+  <data name="HomeKc.Age.Days.Two" xml:space="preserve"><value>{0} days ago</value></data>
+  <data name="HomeKc.Age.Days.Few" xml:space="preserve"><value>{0} days ago</value></data>
+  <data name="HomeKc.Age.Days.Many" xml:space="preserve"><value>{0} days ago</value></data>
+  <data name="HomeKc.Age.Days.Other" xml:space="preserve"><value>{0} days ago</value></data>
+  <!-- end kc batch 2 -->
+  <data name="Advisor.Title" xml:space="preserve"><value>Kingshot Advisor</value></data>
 </root>
