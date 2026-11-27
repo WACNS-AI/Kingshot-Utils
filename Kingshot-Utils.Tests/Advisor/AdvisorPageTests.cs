@@ -34,6 +34,13 @@ public sealed class AdvisorPageTests
         var other = await UserSession.SignedInAsync(site, SignInFlowTests.Id("Google", "advisor-other"));
         var form = new Dictionary<string, string>
         {
+            ["Account.Promotion.SourceTier"] = "7",
+            ["Account.Promotion.TargetTier"] = "8",
+            ["Account.Promotion.Count"] = "100",
+            ["Account.Promotion.DurationMinutes"] = "75",
+            ["Account.Promotion.PointsPerTroop"] = "9",
+            ["Account.Promotion.CurrentPoints"] = "1200",
+            ["Account.Promotion.TargetPoints"] = "2000",
             ["Account.Priority"] = "EventRewards",
             ["Account.EventPlanningHours"] = "72",
             ["Account.TrainingReserveMinutes"] = "30",
@@ -58,6 +65,8 @@ public sealed class AdvisorPageTests
         var html = await (await player.GetAsync("/advisor")).Content.ReadAsStringAsync();
         Assert.Contains("Test Governor", html);
         Assert.Contains("Upcoming Officer Project", html);
+        Assert.Contains("Estimated batch points 900", html);
+        Assert.Contains("Minimum troops needed at this scoring rate 89", html);
         Assert.Contains("Confirm the dates and scoring for Upcoming Officer Project", html);
         Assert.Contains("""<option selected="selected" value="2">Event rewards</option>""", html);
         Assert.Contains("Private advisor note", html);

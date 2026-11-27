@@ -23,6 +23,39 @@
             <p><strong>Then</strong> @followUp</p>
         }
         <p><a href="#advisor-preferences">Change planning preferences</a></p>
+        @if (Model.Plan.Promotion is { } promotion)
+        {
+            <h3>Promotion comparison</h3>
+            <p>@promotion.Advice</p>
+            @if (promotion.Points is { } points)
+            {
+                <ul>
+                    <li>Estimated batch points @points.ToString("N0")</li>
+                    <li>Points still needed after the batch @promotion.PointsRemaining?.ToString("N0")</li>
+                    @if (promotion.MinimumTroops is > 0 and var minimum)
+                    {
+                        <li>Minimum troops needed at this scoring rate @minimum.ToString("N0")</li>
+                    }
+                    @if (promotion.SpeedupMinutes is { } minutes)
+                    {
+                        <li>Speedups needed @minutes.ToString("N0") minutes</li>
+                        <li>Speedups above reserves @promotion.MinutesAboveReserves?.ToString("N0") minutes</li>
+                    }
+                </ul>
+            }
+            @if (Model.Account.Promotion?.TargetTier is < 9)
+            {
+                var (building, level) = Model.Account.Promotion.TroopType switch
+                {
+                    AdvisorTroopType.Infantry => ("Barracks", Model.Account.Barracks),
+                    AdvisorTroopType.Cavalry => ("Stable", Model.Account.Stable),
+                    _ => ("Range", Model.Account.Range),
+                };
+                <p>Saving keeps these troops available for T9. T9 needs Town Center 26 and @building 26.
+                    Recorded levels are TC @(Model.Account.TownCenter?.ToString() ?? "unknown") and @building @(level?.ToString() ?? "unknown").</p>
+            }
+        }
+        <p><a href="#advisor-promotion">Compare a troop promotion</a></p>
         @if (troopCounts.Any(count => count.HasValue))
         {
             <p>Recorded troops <strong class="num">@troopCounts.Sum(count => count ?? 0).ToString("N0")</strong></p>
@@ -87,6 +120,73 @@
             <button type="submit" name="refreshProfile" value="true" class="btn btn-outline-primary">Save and refresh from MightPulse</button>
             <p>Enter your in-game Governor ID or link your governor in Account. Refresh updates the fields MightPulse reports and saves the rest of your form.</p>
         </div>
+        <fieldset id="advisor-promotion" class="panel">
+            <legend class="section-head">Troop promotion quote</legend>
+            <p>Copy the batch cost and timer from your training building. Use the scoring stage’s exact UTC window and points per promotion from the event screen.</p>
+            <div class="row g-3">
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Promotion!.TroopType" class="form-label">Troop type</label>
+                    <select asp-for="Account.Promotion!.TroopType" asp-items="Html.GetEnumSelectList<AdvisorTroopType>()" class="form-select"></select>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Promotion!.SourceTier" class="form-label">Source tier</label>
+                    <input asp-for="Account.Promotion!.SourceTier" class="form-control" type="number" min="0" step="1" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Promotion!.TargetTier" class="form-label">Target tier</label>
+                    <input asp-for="Account.Promotion!.TargetTier" class="form-control" type="number" min="0" step="1" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Promotion!.Count" class="form-label">Troops in the batch</label>
+                    <input asp-for="Account.Promotion!.Count" class="form-control" type="number" min="0" step="1" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Promotion!.Bread" class="form-label">Quoted bread</label>
+                    <input asp-for="Account.Promotion!.Bread" class="form-control" type="number" min="0" step="1" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Promotion!.Wood" class="form-label">Quoted wood</label>
+                    <input asp-for="Account.Promotion!.Wood" class="form-control" type="number" min="0" step="1" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Promotion!.Stone" class="form-label">Quoted stone</label>
+                    <input asp-for="Account.Promotion!.Stone" class="form-control" type="number" min="0" step="1" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Promotion!.Iron" class="form-label">Quoted iron</label>
+                    <input asp-for="Account.Promotion!.Iron" class="form-control" type="number" min="0" step="1" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Promotion!.DurationMinutes" class="form-label">Quoted duration in minutes, rounded up</label>
+                    <input asp-for="Account.Promotion!.DurationMinutes" class="form-control" type="number" min="0" step="1" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Promotion!.PointsPerTroop" class="form-label">Event points per promotion</label>
+                    <input asp-for="Account.Promotion!.PointsPerTroop" class="form-control" type="number" min="0" step="1" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Promotion!.CurrentPoints" class="form-label">Current event points</label>
+                    <input asp-for="Account.Promotion!.CurrentPoints" class="form-control" type="number" min="0" step="1" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Promotion!.TargetPoints" class="form-label">Reward threshold</label>
+                    <input asp-for="Account.Promotion!.TargetPoints" class="form-control" type="number" min="0" step="1" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Promotion!.StartsUtc" class="form-label">Scoring stage starts (UTC)</label>
+                    <input asp-for="Account.Promotion!.StartsUtc" class="form-control" type="datetime-local" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.Promotion!.EndsUtc" class="form-label">Scoring stage ends (UTC)</label>
+                    <input asp-for="Account.Promotion!.EndsUtc" class="form-control" type="datetime-local" />
+                </div>
+                <div class="col-12">
+                    <input asp-for="Account.Promotion!.ScoringConfirmed" class="form-check-input" />
+                    <label asp-for="Account.Promotion!.ScoringConfirmed" class="form-label">The game confirms these promotions score on completion</label>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Save and compare promotion</button>
+        </fieldset>
         <fieldset id="advisor-preferences" class="panel">
             <legend class="section-head">Planning preferences</legend>
             <div class="row g-3">

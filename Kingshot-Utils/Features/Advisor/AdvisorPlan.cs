@@ -27,10 +27,15 @@ public sealed record AdvisorKingdomEvent(string Name, DateTimeOffset Starts, Dat
 public sealed record AdvisorPlan(string NextAction, AdvisorStep[] Steps, AdvisorShortfall[] Shortfalls, string? EventAction)
 {
     public string? FollowUp { get; init; }
+    public AdvisorPromotionPlan? Promotion { get; init; }
 
     public static AdvisorPlan Build(AdvisorAccount account, DateTimeOffset now, AdvisorKingdomEvent? nextKingdomEvent = null)
     {
-        var plan = BuildProgression(account, now);
+        var promotion = AdvisorPromotionPlan.Calculate(account, now);
+        var plan = BuildProgression(account, now) with { Promotion = promotion };
+        if (account.Priority == AdvisorPriority.EventRewards && promotion is { CanReachTarget: true, StartAt: { } start } && start <= now)
+            return plan with { NextAction = promotion.Advice, FollowUp = plan.NextAction };
+
         var recommendation = AdvisorStrategy.Recommend(account, now, nextKingdomEvent);
         if (recommendation is null)
             return plan;
