@@ -66,7 +66,7 @@ public sealed record AdvisorGoalPlan(
         if (jobs.Count == 0)
             return new("Your recorded building levels already meet this goal.", [], [], now);
 
-        if (active is { } running && jobs.ContainsKey(running) && (activeEnd is null || activeEnd <= now))
+        if (active is not null && (activeEnd is null || activeEnd <= now))
             return new("Update the active Town Center finish time or record its completed level to estimate the route.",
                 jobs.Keys.Select(job => new AdvisorGoalStage(job.Label, null, null, job == active)).ToArray(), []);
 

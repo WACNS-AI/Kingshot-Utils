@@ -65,6 +65,24 @@ public sealed class AdvisorGoalTests
         Assert.Equal("Range 30", plan.Stages.Last().Label);
     }
 
+    [Fact]
+    public void OccupiedBuilderWithoutAUsableTimerBlocksAnUnrelatedGoalEstimate()
+    {
+        var account = Account();
+        account.TownCenter = 26;
+        account.Barracks = 25;
+        account.UpgradeTarget = 27;
+        account.UpgradeGoal!.TroopType = AdvisorTroopType.Infantry;
+
+        var plan = AdvisorGoalPlan.Build(account, Now)!;
+        Assert.Null(plan.Finish);
+        Assert.Null(Assert.Single(plan.Stages).Starts);
+
+        account.UpgradeEndsUtc = Now.AddHours(4).UtcDateTime;
+        plan = AdvisorGoalPlan.Build(account, Now)!;
+        Assert.Equal(Now.AddHours(4), Assert.Single(plan.Stages).Starts);
+    }
+
     private static AdvisorAccount Account() => new()
     {
         TownCenter = 25,
