@@ -16,7 +16,17 @@ public static class AllianceCompare
     public static AllianceCompareVm Build(AllianceDetailsVm a, AllianceDetailsVm b)
     {
         var (ca, cb) = AllianceColour.Pair((a.Aid, a.Tag), (b.Aid, b.Tag));
-        return new AllianceCompareVm(Summarize(a, ca), Summarize(b, cb));
+        var sideA = Summarize(a, ca);
+        var sideB = Summarize(b, cb);
+        return new AllianceCompareVm(sideA, sideB, SplitFor(sideA.TotalPower, sideB.TotalPower));
+    }
+
+    /// <summary>A's share of the combined power, in percent. Null unless both totals are known and above 0.</summary>
+    public static double? SplitFor(long? totalA, long? totalB)
+    {
+        if (totalA is not > 0 || totalB is not > 0)
+            return null;
+        return totalA!.Value * 100.0 / (totalA.Value + totalB!.Value);
     }
 
     public static AllianceSideVm Summarize(AllianceDetailsVm d, int colourIndex)

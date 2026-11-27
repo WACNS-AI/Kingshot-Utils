@@ -2414,6 +2414,40 @@
   <data name="Admin.Keys.Breaker.Closed" xml:space="preserve"><value>Flowing</value></data>
   <data name="Admin.Keys.Breaker.Open" xml:space="preserve"><value>Paused</value></data>
 <!-- end kc batch 8 -->
+<!-- kc batch 3 -->
+  <data name="Scout.Title" xml:space="preserve"><value>Scout</value></data>
+  <data name="Scout.Lede" xml:space="preserve"><value>Find any player, alliance or kingdom this site knows about.</value></data>
+  <data name="Scout.Type.Label" xml:space="preserve"><value>What are you looking for?</value></data>
+  <data name="Scout.Type.players" xml:space="preserve"><value>Players</value></data>
+  <data name="Scout.Type.alliances" xml:space="preserve"><value>Alliances</value></data>
+  <data name="Scout.Type.kingdoms" xml:space="preserve"><value>Kingdoms</value></data>
+  <data name="Scout.Fold.ExactLookup" xml:space="preserve"><value>Know the kingdom and tag?</value></data>
+  <data name="Scout.Jump.Title" xml:space="preserve"><value>Quick links</value></data>
+  <data name="Scout.Jump.YourKingdom" xml:space="preserve"><value>Your kingdom {0}</value></data>
+  <data name="Scout.Jump.YourBoard" xml:space="preserve"><value>Strongest governors in kingdom {0}</value></data>
+  <data name="Scout.Jump.Browse" xml:space="preserve"><value>Browse all kingdoms</value></data>
+  <data name="Scout.Jump.ComparePlayers" xml:space="preserve"><value>Compare players</value></data>
+  <data name="Scout.Jump.CompareAlliances" xml:space="preserve"><value>Compare alliances</value></data>
+  <data name="Scout.Results.CrossAlliances" xml:space="preserve"><value>Search alliances for “{0}”</value></data>
+  <data name="Scout.Results.CrossPlayers" xml:space="preserve"><value>Search players for “{0}”</value></data>
+  <data name="Scout.Kingdom.Group.Alliances" xml:space="preserve"><value>Alliance boards</value></data>
+  <data name="Scout.Kingdom.Group.Governors" xml:space="preserve"><value>Governor power</value></data>
+  <data name="Scout.Kingdom.Group.Heroes" xml:space="preserve"><value>Heroes and gear</value></data>
+  <data name="Scout.Kingdom.Group.Trials" xml:space="preserve"><value>Progress and trials</value></data>
+  <data name="Scout.Kingdom.YourKingdom" xml:space="preserve"><value>Your kingdom</value></data>
+  <data name="Scout.Roster.Open" xml:space="preserve"><value>Open profile</value></data>
+  <data name="Scout.Fold.History" xml:space="preserve"><value>History</value></data>
+  <data name="Scout.History.Load" xml:space="preserve"><value>Load history</value></data>
+  <data name="Scout.History.Hint" xml:space="preserve"><value>History loads only when you ask for it, to keep this page light.</value></data>
+  <data name="Scout.Roster.SortLabel" xml:space="preserve"><value>Sort members by</value></data>
+  <data name="Scout.Roster.Name" xml:space="preserve"><value>Name</value></data>
+  <data name="Scout.Compare.ShareLabel" xml:space="preserve"><value>Share of combined power: {0}% to {1}, {2}% to {3}</value></data>
+  <data name="Scout.Compare.Versus" xml:space="preserve"><value>versus</value></data>
+  <data name="Scout.Profile.HeroesFold" xml:space="preserve"><value>Heroes</value></data>
+  <data name="Scout.Profile.GearFold" xml:space="preserve"><value>Governor gear</value></data>
+  <data name="Scout.Compare.TotalPower" xml:space="preserve"><value>Total power</value></data>
+  <data name="Scout.Compare.TotalKills" xml:space="preserve"><value>Total kills</value></data>
+<!-- end kc batch 3 -->
   <!-- kc batch 2 -->
   <data name="HomeKc.Admin.Title" xml:space="preserve"><value>Home feed and claim</value></data>
   <data name="HomeKc.Admin.Items" xml:space="preserve"><value>Feed rows on Home</value></data>

@@ -1,6 +1,8 @@
 @using System.Globalization
 @using Kingshot_Utils.Features.Alliances
+@using Kingshot_Utils.Features.Scout
 @using Kingshot_Utils.MightPulse
+@using Kingshot_Utils.Paging
 @model AllianceDetailsPageVm
 @inject Kingshot_Utils.Localization.SafeSiteSettings SiteSettings
 @inject Kingshot_Utils.Access.IAccessService Access
@@ -8,7 +10,6 @@
     var data = Model.Page;
     var a = data.Model;
     ViewData["Title"] = a is null ? $"[{Model.Tag}]" : $"[{a.Tag}] {a.Name}".TrimEnd();
-    string Inv(long? v) => v?.ToString(CultureInfo.InvariantCulture) ?? "";
 }
 @section Head {
     @if (data.Status == MightPulseStatus.Pending)
@@ -37,158 +38,212 @@
         a.MemberCount is { } previewMembers ? L["Preview.Members", previewMembers.ToString(CultureInfo.CurrentCulture)].Value : null,
         L["Players.KingdomLink", a.Kid.ToString(CultureInfo.InvariantCulture)].Value,
     ], a.FlagUrl);
-}
 
-<header class="profile-head @AllianceColour.CssClass(a.ColourIndex)">
-    @if (a.FlagUrl is { } flag)
+    var kidText = a.Kid.ToString(CultureInfo.InvariantCulture);
+    var compareAllowed = await Access.GateAsync("alliance.compare", Context.RequestAborted) is not Kingshot_Utils.Access.FeatureGate.Hidden;
+    var compareHref = "/scout?type=alliances&a=" + kidText + ":" + Uri.EscapeDataString(a.Tag) + "#compare";
+    var sortChips = new (string Key, string Label, RosterSort Sort)[]
     {
-        <partial name="_ProfileImage" model="@((flag, "profile-avatar alliance-flag", Model.FullImageAllowed))" />
-    }
-    <div class="profile-who">
-        <h1 class="page-title">
-            <span class="ally-swatch" aria-hidden="true"></span>
-            <bdi dir="auto">[@a.Tag]</bdi>
-            @if (!string.IsNullOrWhiteSpace(a.Name))
-            {
-                @Html.GameName(a.Name)
-            }
-        </h1>
-        <p class="profile-sub">
-            <a href="/kingdoms/@a.Kid.ToString(CultureInfo.InvariantCulture)">@L["Players.KingdomLink", a.Kid.ToString(CultureInfo.InvariantCulture)]</a>
-            @if (!string.IsNullOrWhiteSpace(a.LeaderName))
-            {
-                <span>
-                    @L["Alliances.Leader"]
-                    @if (Model.IsRemoved(a.LeaderGovernorId))
-                    {
-                        <span data-removed-player>@L["Players.RemovedName"]</span>
-                    }
-                    else if (a.LeaderGovernorId is { } leaderId)
-                    {
-                        <a href="/players/@leaderId">@Html.GameName(a.LeaderName)</a>
-                    }
-                    else
-                    {
-                        @Html.GameName(a.LeaderName)
-                    }
-                </span>
-            }
-        </p>
-    </div>
-</header>
-@await Component.InvokeAsync("WatchButton", new { kind = Kingshot_Utils.History.WatchKind.Alliance, kid = a.Kid, tag = a.Tag, aid = a.Aid })
-@if ((await SiteSettings.GetAsync(Context.RequestAborted)).QuietMembersAnyAlliance
-     && await Access.GateAsync(Kingshot_Utils.History.HistoryFeatures.Quiet, Context.RequestAborted) is not Kingshot_Utils.Access.FeatureGate.Hidden)
-{
-    <p class="meta watch-quiet"><a href="/history/quiet?a=@Uri.EscapeDataString(a.Kid.ToString(CultureInfo.InvariantCulture) + "/" + a.Tag)" data-quiet-link>@L["Watch.QuietLink"]</a></p>
+        ("power", "Players.Power", RosterSort.Power),
+        ("kills", "Players.Kills", RosterSort.Kills),
+        ("tc", "Players.TownCenter", RosterSort.TownCenter),
+        ("rank", "Alliances.Rank", RosterSort.Rank),
+        ("name", "Scout.Roster.Name", RosterSort.Name),
+    };
 }
-<partial name="_DataStatus" model="data.DataStatus" />
 
-<dl class="stat-strip stat-strip--3" aria-label="@L["Alliances.Stats"]">
-    <div class="stat" data-stat="power">
-        <dt>@L["Players.Power"]</dt>
-        <dd>@Html.CompactNumber(a.Power)</dd>
-    </div>
-    <div class="stat" data-stat="power-rank">
-        <dt>@L["Players.PowerRank"]</dt>
-        <dd>@Html.Rank(a.PowerRank)</dd>
-    </div>
-    <div class="stat" data-stat="members">
-        <dt>@L["Alliances.Members"]</dt>
-        <dd>@Html.Number(a.MemberCount)</dd>
-    </div>
-</dl>
-
-<p class="meta compare-link">
-    <a href="/alliances">@L["Alliances.CompareWith"]</a>
-</p>
-
-<h2 id="roster-title" class="section-head">@L["Alliances.Roster"]</h2>
-@if (a.Roster.Count == 0)
-{
-    <p class="meta">@L["Alliances.NoRoster"]</p>
-}
-else
-{
-    <p class="meta sort-hint" id="roster-hint">@L["Players.SortHint"]</p>
-    @* On phones Kills and Town Center fold under Power; these buttons keep sorting by them. *@
-    <div class="roster-sort" role="group" aria-labelledby="roster-sort-label">
-        <span class="meta" id="roster-sort-label">@L["Alliances.SortBy"]</span>
-        @foreach (var (key, col) in new[] { ("Players.Kills", 3), ("Players.TownCenter", 4) })
+<section class="kc-hero kc-rise" aria-labelledby="alliance-title">
+    <span class="kc-sheen" aria-hidden="true"></span>
+    <header class="profile-head @AllianceColour.CssClass(a.ColourIndex)">
+        @if (a.FlagUrl is { } flag)
         {
-            <button type="button" class="sort-btn roster-sort-btn" data-sort-proxy="@col" aria-controls="roster-table" aria-pressed="false">
-                <span>@L[key]</span>
-                <svg class="sort-icon" viewBox="0 0 10 14" width="10" height="14" aria-hidden="true" focusable="false">
-                    <path class="sort-up" d="M1.5 5.5 5 2l3.5 3.5"/>
-                    <path class="sort-down" d="M1.5 8.5 5 12l3.5-3.5"/>
-                </svg>
-            </button>
+            <partial name="_ProfileImage" model="@((flag, "profile-avatar alliance-flag", Model.FullImageAllowed))" />
         }
-    </div>
-    <div class="table-responsive panel panel--flush compare-wrap">
-        <table class="data-table compare-table roster-table" id="roster-table" data-sortable aria-labelledby="roster-title" aria-describedby="roster-hint">
-            <thead>
-            <tr>
-                @foreach (var (key, kind, num, sticky, wide) in new (string, string, bool, bool, bool)[]
-                          {
-                              ("Players.Player", "text", false, true, false), ("Alliances.Rank", "num", false, false, false),
-                              ("Players.Power", "num", true, false, false), ("Players.Kills", "num", true, false, true),
-                              ("Players.TownCenter", "num", true, false, true),
-                          })
+        <div class="profile-who">
+            <h1 id="alliance-title" class="page-title">
+                <span class="ally-swatch" aria-hidden="true"></span>
+                <bdi dir="auto">[@a.Tag]</bdi>
+                @if (!string.IsNullOrWhiteSpace(a.Name))
                 {
-                    <th scope="col" class="@(num ? "cell-num" : null)@(sticky ? " cell-sticky" : null)@(wide ? " cell-wide" : null)" data-sort="@kind" aria-sort="none">
-                        <button type="button" class="sort-btn">
-                            <span>@L[key]</span>
-                            <svg class="sort-icon" viewBox="0 0 10 14" width="10" height="14" aria-hidden="true" focusable="false">
-                                <path class="sort-up" d="M1.5 5.5 5 2l3.5 3.5"/>
-                                <path class="sort-down" d="M1.5 8.5 5 12l3.5-3.5"/>
-                            </svg>
-                        </button>
-                    </th>
+                    @Html.GameName(a.Name)
                 }
-            </tr>
-            </thead>
-            <tbody>
-            @foreach (var m in a.Roster)
-            {
-                <tr>
-                    @if (Model.IsRemoved(m.GovernorId))
-                    {
-                        <th scope="row" class="cell-sticky" data-value="@L["Players.RemovedName"]" data-removed-player>
-                            <span class="cell-mute">@L["Players.RemovedName"]</span>
-                        </th>
-                    }
-                    else
-                    {
-                        <th scope="row" class="cell-sticky" data-value="@(m.NickName ?? m.GovernorId)">
-                            <a href="/players/@m.GovernorId">@Html.GameName(m.NickName ?? m.GovernorId)</a>
-                            <span class="cell-sub num" dir="ltr">@m.GovernorId<partial name="_CopyButton" model="@m.GovernorId.ToString()" /></span>
-                        </th>
-                    }
-                    <td data-value="@Inv(m.AllianceRank)">
-                        @if (!string.IsNullOrEmpty(m.AllianceRankLabel))
+            </h1>
+            <p class="profile-sub">
+                <a class="kc-chip" href="/kingdoms/@kidText">@L["Players.KingdomLink", kidText]</a>
+                @if (!string.IsNullOrWhiteSpace(a.LeaderName))
+                {
+                    <span>
+                        @L["Alliances.Leader"]
+                        @if (Model.IsRemoved(a.LeaderGovernorId))
                         {
-                            <span class="rank-tag" dir="ltr">@m.AllianceRankLabel</span>
+                            <span data-removed-player>@L["Players.RemovedName"]</span>
+                        }
+                        else if (a.LeaderGovernorId is { } leaderId)
+                        {
+                            <a href="/players/@leaderId">@Html.GameName(a.LeaderName)</a>
                         }
                         else
                         {
-                            @Html.NotAvailable(mark: true)
+                            @Html.GameName(a.LeaderName)
                         }
-                    </td>
-                    <td class="cell-num" data-value="@Inv(m.Power)">
-                        @Html.CompactNumber(m.Power, nullMark: true)
-                        <span class="cell-sub roster-sub" data-roster-sub>
-                            <span class="roster-sub-item">@L["Players.Kills"] @Html.CompactNumber(m.Kills, nullMark: true)</span>
-                            <span class="roster-sub-item">@L["Players.TownCenter"] @Html.Number(m.TownCenterLevel, nullMark: true)</span>
-                        </span>
-                    </td>
-                    <td class="cell-num cell-wide" data-value="@Inv(m.Kills)">@Html.CompactNumber(m.Kills, nullMark: true)</td>
-                    <td class="cell-num cell-wide" data-value="@Inv(m.TownCenterLevel)">@Html.Number(m.TownCenterLevel, nullMark: true)</td>
-                </tr>
-            }
-            </tbody>
-        </table>
-    </div>
-}
+                    </span>
+                }
+            </p>
+        </div>
+    </header>
 
-@await Component.InvokeAsync("History", new { kind = "alliance", kid = a.Kid, tag = a.Tag, aid = a.Aid })
+    <div class="sc-hero-actions">
+        @await Component.InvokeAsync("WatchButton", new { kind = Kingshot_Utils.History.WatchKind.Alliance, kid = a.Kid, tag = a.Tag, aid = a.Aid })
+        @if (compareAllowed)
+        {
+            <a class="kc-btn kc-btn--ghost sc-compare" href="@compareHref">@L["Alliances.CompareWith"]</a>
+        }
+    </div>
+    @if ((await SiteSettings.GetAsync(Context.RequestAborted)).QuietMembersAnyAlliance
+         && await Access.GateAsync(Kingshot_Utils.History.HistoryFeatures.Quiet, Context.RequestAborted) is not Kingshot_Utils.Access.FeatureGate.Hidden)
+    {
+        <p class="meta watch-quiet"><a href="/history/quiet?a=@Uri.EscapeDataString(kidText + "/" + a.Tag)" data-quiet-link>@L["Watch.QuietLink"]</a></p>
+    }
+    <partial name="_DataStatus" model="data.DataStatus" />
+
+    <dl class="stat-strip stat-strip--3" aria-label="@L["Alliances.Stats"]">
+        <div class="stat" data-stat="power">
+            <dt>@L["Players.Power"]</dt>
+            <dd>@Html.CompactNumber(a.Power)</dd>
+        </div>
+        <div class="stat" data-stat="power-rank">
+            <dt>@L["Players.PowerRank"]</dt>
+            <dd>@Html.Rank(a.PowerRank)</dd>
+        </div>
+        <div class="stat" data-stat="members">
+            <dt>@L["Alliances.Members"]</dt>
+            <dd>@Html.Number(a.MemberCount)</dd>
+        </div>
+    </dl>
+</section>
+
+<section aria-labelledby="roster-title" class="sc-roster-section">
+    <h2 id="roster-title" class="kc-section-title">@L["Alliances.Roster"]</h2>
+    @if (a.Roster.Count == 0)
+    {
+        <p class="meta">@L["Alliances.NoRoster"]</p>
+    }
+    else if (Model.Members is { } members)
+    {
+        <nav class="sc-sort" aria-labelledby="roster-sort-label">
+            <p id="roster-sort-label" class="sc-sort-label">@L["Scout.Roster.SortLabel"]</p>
+            <ul class="sc-sort-list">
+                @foreach (var (key, label, chip) in sortChips)
+                {
+                    var active = chip == Model.Sort;
+                    // The active column flips direction; any other column starts in its default direction.
+                    var nextDescending = active ? !Model.Descending : RosterPaging.DefaultDescending(chip);
+                    <li>
+                        <a class="kc-chip" href="?sort=@key&dir=@(nextDescending ? "desc" : "asc")" aria-current="@(active ? "true" : null)">
+                            @L[label]
+                            @if (active)
+                            {
+                                <span class="sc-sort-dir" aria-hidden="true">@(Model.Descending ? "↓" : "↑")</span>
+                            }
+                        </a>
+                    </li>
+                }
+            </ul>
+        </nav>
+
+        <ul class="sc-roster" aria-labelledby="roster-title">
+            @foreach (var m in members.Items)
+            {
+                var removedRow = Model.IsRemoved(m.GovernorId);
+                var shown = m.NickName ?? m.GovernorId;
+                <li>
+                    @if (removedRow)
+                    {
+                        <div class="kc-panel sc-member sc-member--removed" data-removed-player>
+                            <div class="sc-member-head">
+                                <span class="sc-member-avatar sc-member-avatar--empty" aria-hidden="true"></span>
+                                <span class="sc-member-name cell-mute">@L["Players.RemovedName"]</span>
+                                <span class="sc-member-rank">
+                                    @if (!string.IsNullOrEmpty(m.AllianceRankLabel))
+                                    {
+                                        <span class="rank-tag" dir="ltr">@m.AllianceRankLabel</span>
+                                    }
+                                    else
+                                    {
+                                        @Html.NotAvailable(mark: true)
+                                    }
+                                </span>
+                                <span class="sc-member-power num">@Html.CompactNumber(m.Power, nullMark: true)</span>
+                                <span class="sc-member-stat num"><span class="sc-member-label">@L["Players.Kills"]</span> @Html.CompactNumber(m.Kills, nullMark: true)</span>
+                                <span class="sc-member-stat num"><span class="sc-member-label">@L["Players.TownCenter"]</span> @Html.Number(m.TownCenterLevel, nullMark: true)</span>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <details class="kc-panel kc-fold sc-member">
+                            <summary class="kc-fold-head sc-member-head">
+                                @if (!string.IsNullOrEmpty(m.AvatarUrl))
+                                {
+                                    <img class="sc-member-avatar" src="@m.AvatarUrl" alt="" width="44" height="44" loading="lazy" decoding="async" />
+                                }
+                                else
+                                {
+                                    <span class="sc-member-avatar sc-member-initial" aria-hidden="true">@Kingshot_Utils.Accounts.AvatarUrl.Initial(shown)</span>
+                                }
+                                <span class="sc-member-name">@Html.GameName(shown)</span>
+                                <span class="sc-member-rank">
+                                    @if (!string.IsNullOrEmpty(m.AllianceRankLabel))
+                                    {
+                                        <span class="rank-tag" dir="ltr">@m.AllianceRankLabel</span>
+                                    }
+                                    else
+                                    {
+                                        @Html.NotAvailable(mark: true)
+                                    }
+                                </span>
+                                <span class="sc-member-power num">@Html.CompactNumber(m.Power, nullMark: true)</span>
+                                <span class="sc-member-stat num"><span class="sc-member-label">@L["Players.Kills"]</span> @Html.CompactNumber(m.Kills, nullMark: true)</span>
+                                <span class="sc-member-stat num"><span class="sc-member-label">@L["Players.TownCenter"]</span> @Html.Number(m.TownCenterLevel, nullMark: true)</span>
+                                <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
+                            </summary>
+                            <div class="kc-fold-body">
+                                <dl class="fact-list sc-member-facts">
+                                    <div class="fact">
+                                        <dt>@L["Players.Kills"]</dt>
+                                        <dd>@Html.CompactNumber(m.Kills, nullMark: true)</dd>
+                                    </div>
+                                    <div class="fact">
+                                        <dt>@L["Players.TownCenter"]</dt>
+                                        <dd>@Html.Number(m.TownCenterLevel, nullMark: true)</dd>
+                                    </div>
+                                    <div class="fact">
+                                        <dt>@L["Alliances.Rank"]</dt>
+                                        <dd>
+                                            @if (!string.IsNullOrEmpty(m.AllianceRankLabel))
+                                            {
+                                                <span class="rank-tag" dir="ltr">@m.AllianceRankLabel</span>
+                                            }
+                                            else
+                                            {
+                                                @Html.NotAvailable(mark: true)
+                                            }
+                                        </dd>
+                                    </div>
+                                    <div class="fact">
+                                        <dt>@L["Players.GovernorId"]</dt>
+                                        <dd><span class="num" dir="ltr">@m.GovernorId</span><partial name="_CopyButton" model="@m.GovernorId" /></dd>
+                                    </div>
+                                </dl>
+                                <a class="kc-btn kc-btn--ghost sc-member-open" href="/players/@m.GovernorId">@L["Scout.Roster.Open"]</a>
+                            </div>
+                        </details>
+                    }
+                </li>
+            }
+        </ul>
+        <partial name="_Pager" model="PagerVm.For(members)" />
+    }
+</section>
+
+<partial name="~/Views/Scout/_HistoryFold.cshtml" model='new HistoryFoldVm(Model.OpenHistory, "alliance", Kid: a.Kid, Tag: a.Tag, Aid: a.Aid)' />

@@ -88,6 +88,9 @@ public sealed record PlayerProfilePageVm(string GovernorId, PageResult<PlayerPro
 
     /// <summary>Whether the avatar links to its original image (the thumbnail itself is always shown).</summary>
     public bool FullImageAllowed { get; init; }
+
+    /// <summary>True when the history fold was asked for (?open=history); its query runs only then.</summary>
+    public bool OpenHistory { get; init; }
 }
 
 public sealed record PlayerCompareRequestVm(IReadOnlyList<string> Ids, string? RawInput, PageResult<PlayerCompareVm> Page);
@@ -98,7 +101,7 @@ public sealed record LookupFormVm(string? Input = null, bool Invalid = false);
 /// <summary>The player name search page: the text, its matches (best first) and whether the text was too short to search.</summary>
 public sealed record PlayerSearchVm(
     string Query,
-    IReadOnlyList<Kingshot_Utils.Search.PlayerHit> Hits,
+    Kingshot_Utils.Paging.Paged<Kingshot_Utils.Search.PlayerHit> Hits,
     bool TooShort,
     int MinChars,
     int MaxResults

@@ -59,7 +59,8 @@ public sealed record AllianceSideVm
     public IReadOnlyList<int> PowerBands { get; init; } = [];
 }
 
-public sealed record AllianceCompareVm(AllianceSideVm A, AllianceSideVm B);
+/// <param name="SplitPercentForA">A's share of the two combined powers (0 to 100); null unless both totals are known and above 0.</param>
+public sealed record AllianceCompareVm(AllianceSideVm A, AllianceSideVm B, double? SplitPercentForA = null);
 
 /// <summary>The route parameters of a details page.</summary>
 /// <param name="RemovedIds">Governor IDs on the removal list: their roster rows stay (totals) but show no name or link.</param>
@@ -68,7 +69,13 @@ public sealed record AllianceDetailsPageVm(
     string Tag,
     PageResult<AllianceDetailsVm> Page,
     bool FullImageAllowed = false,
-    IReadOnlySet<string>? RemovedIds = null
+    IReadOnlySet<string>? RemovedIds = null,
+    /// <summary>The one page of the roster shown, sorted; null when there is no alliance to show.</summary>
+    Kingshot_Utils.Paging.Paged<AllianceMemberVm>? Members = null,
+    RosterSort Sort = RosterSort.Power,
+    bool Descending = true,
+    /// <summary>True when the history fold was asked for (?open=history); its query runs only then.</summary>
+    bool OpenHistory = false
 )
 {
     public bool IsRemoved(string? governorId) => governorId is not null && RemovedIds?.Contains(governorId) == true;
@@ -89,4 +96,9 @@ public sealed record AlliancesIndexVm
 }
 
 /// <summary>The alliance name/tag search page.</summary>
-public sealed record AllianceSearchVm(string Query, IReadOnlyList<Kingshot_Utils.Search.AllianceHit> Hits, bool Empty, int MaxResults);
+public sealed record AllianceSearchVm(
+    string Query,
+    Kingshot_Utils.Paging.Paged<Kingshot_Utils.Search.AllianceHit> Hits,
+    bool Empty,
+    int MaxResults
+);

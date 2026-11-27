@@ -215,10 +215,8 @@ public class RemovalPagesTests
         Assert.Contains("href=\"/players/183828662\"", html); // rank 1 keeps its link
         Assert.Contains("href=\"/players/145329158\"", html); // rank 3 keeps its link
         // The removed player's row stays at rank 2, so the positions below it do not move.
-        Assert.Matches(
-            new Regex("""data-value="2">[^#]{0,200}#2[\s\S]{0,100}?</th>\s*<td data-value="Removed player" data-removed-player>"""),
-            html
-        );
+        // Scoped to one row (no closing li in between): the rank #2 and the removed marker share the row.
+        Assert.Matches(new Regex("""<li class="sc-row">(?:(?!</li>)[\s\S])*?#2(?:(?!</li>)[\s\S])*?data-removed-player"""), html);
     }
 
     [Fact]
