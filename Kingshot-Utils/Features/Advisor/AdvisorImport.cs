@@ -1,11 +1,19 @@
 using System.Globalization;
 using System.Text.Json;
+using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
+using Kingshot_Utils.MightPulse.Storage;
 
 namespace Kingshot_Utils.Features.Advisor;
 
 internal static class AdvisorImport
 {
+    internal static PlayerDto? CurrentProfile(MightPulseResult<PlayerDto> result, string outcome) =>
+        outcome is not (RefreshService.ApiPending or RefreshService.NotFound)
+            && result is { IsOk: true, IsStale: false, UpdateQueued: false, Value: { Fresh: not false, Player: not null } profile }
+            ? profile
+            : null;
+
     internal static void Apply(AdvisorAccount account, PlayerDto profile)
     {
         if (profile.Player is not { } player)

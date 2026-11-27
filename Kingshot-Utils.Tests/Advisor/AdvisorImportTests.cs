@@ -1,6 +1,8 @@
 using System.Text.Json;
 using Kingshot_Utils.Features.Advisor;
+using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
+using Kingshot_Utils.MightPulse.Storage;
 
 namespace Kingshot_Utils.Tests.Advisor;
 
@@ -31,6 +33,17 @@ public sealed class AdvisorImportTests
         Assert.Equal(21_899, account.Troops[7].Infantry);
         Assert.Equal("Manual roster", account.Heroes);
         Assert.Equal("Private gear", account.Gear);
+    }
+
+    [Theory]
+    [InlineData(RefreshService.ApiPending, false, null)]
+    [InlineData(RefreshService.Ok, true, null)]
+    [InlineData(RefreshService.Ok, false, false)]
+    public void DoesNotImportSnapshotsThatAreStillUpdating(string outcome, bool queued, bool? fresh)
+    {
+        var profile = new PlayerDto { Fresh = fresh, Player = new() { TownCenterLevel = 24 } };
+        var result = new MightPulseResult<PlayerDto>(MightPulseStatus.Ok, profile, UpdateQueued: queued);
+        Assert.Null(AdvisorImport.CurrentProfile(result, outcome));
     }
 
     [Fact]

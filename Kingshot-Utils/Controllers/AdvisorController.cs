@@ -72,14 +72,14 @@ public sealed class AdvisorController(
             account.GovernorId = governorId;
             var outcome = await refresh.RefreshWithOutcomeAsync(new PlayerResource(governorId, PlayerIdType.GovernorId), ct);
             var result = await mightPulse.GetPlayerAsync(governorId, PlayerIncludes.All, ct: ct);
-            if (result.IsOk && !result.IsStale && result.Value is { Player: not null } profile)
+            if (AdvisorImport.CurrentProfile(result, outcome.Outcome) is { } profile)
             {
                 AdvisorImport.Apply(account, profile);
                 TempData["AdvisorRefresh"] = "Saved your entries and filled the available MightPulse fields.";
             }
             else
             {
-                TempData["AdvisorRefresh"] = outcome.Outcome == RefreshService.ApiPending || result.UpdateQueued
+                TempData["AdvisorRefresh"] = outcome.Outcome == RefreshService.ApiPending || result.UpdateQueued || result.Value?.Fresh == false
                     ? "Saved your entries. MightPulse is still updating this governor. Try again shortly."
                     : "Saved your entries. MightPulse did not return a current profile.";
             }
