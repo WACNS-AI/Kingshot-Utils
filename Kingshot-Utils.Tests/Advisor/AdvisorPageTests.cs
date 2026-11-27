@@ -34,6 +34,9 @@ public sealed class AdvisorPageTests
         var other = await UserSession.SignedInAsync(site, SignInFlowTests.Id("Google", "advisor-other"));
         var form = new Dictionary<string, string>
         {
+            ["Account.Priority"] = "EventRewards",
+            ["Account.EventPlanningHours"] = "72",
+            ["Account.TrainingReserveMinutes"] = "30",
             ["Account.GovernorId"] = "183828662",
             ["Account.TownCenter"] = "24",
             ["Account.Range"] = "24",
@@ -55,6 +58,8 @@ public sealed class AdvisorPageTests
         var html = await (await player.GetAsync("/advisor")).Content.ReadAsStringAsync();
         Assert.Contains("Test Governor", html);
         Assert.Contains("Upcoming Officer Project", html);
+        Assert.Contains("Confirm the dates and scoring for Upcoming Officer Project", html);
+        Assert.Contains("""<option selected="selected" value="2">Event rewards</option>""", html);
         Assert.Contains("Private advisor note", html);
         Assert.Contains("95,000,000", html);
         Assert.Matches(new Regex("name=\"Account.Troops\\[7\\]\\.Infantry\"[^>]*value=\"21899\""), html);

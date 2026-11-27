@@ -26,6 +26,20 @@ public sealed record AdvisorKingdomEvent(string Name, DateTimeOffset Starts, Dat
 
 public sealed record AdvisorPlan(string NextAction, AdvisorStep[] Steps, AdvisorShortfall[] Shortfalls, string? EventAction)
 {
+    public string? FollowUp { get; init; }
+
+    public static AdvisorPlan Build(AdvisorAccount account, DateTimeOffset now, AdvisorKingdomEvent? nextKingdomEvent = null)
+    {
+        var plan = BuildProgression(account, now);
+        var recommendation = AdvisorStrategy.Recommend(account, now, nextKingdomEvent);
+        if (recommendation is null)
+            return plan;
+
+        return recommendation.Prioritize
+            ? plan with { NextAction = recommendation.Action, FollowUp = plan.NextAction }
+            : plan with { FollowUp = recommendation.Action };
+    }
+
     private static readonly string[] KvkStages =
     [
         "Construction — compare build speedups and eligible upgrades with your in-game scoring.",
@@ -35,7 +49,7 @@ public sealed record AdvisorPlan(string NextAction, AdvisorStep[] Steps, Advisor
         "Gear and final points — compare eligible upgrades with the next reward milestone.",
     ];
 
-    public static AdvisorPlan Build(AdvisorAccount account, DateTimeOffset now)
+    private static AdvisorPlan BuildProgression(AdvisorAccount account, DateTimeOffset now)
     {
         if (account.TownCenter is null)
             return new("Enter your Town Center level to see your next building step.", [], [], EventAdvice(account, now));
