@@ -21,6 +21,7 @@ visitors ─► Cloudflare ─► tunnel ─► Oracle server: cloudflared ─�
 | `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | secret | R2 token with Object Read & Write on the backup bucket |
 | `DEPLOY_SSH_KEY` | secret | private half of the server's SSH key |
 | `R2_ACCOUNT_ID`, `R2_BUCKET` | variable | Cloudflare account id, `kingshot-backups` |
+| `DEPLOY_SSH_HOST_KEY` | secret | verified SSH server host public key, in `ssh-ed25519 BASE64` format |
 | `DEPLOY_HOST` | variable | the server's public IP; the deploy job is skipped while it is unset |
 
 ## Creating the server (once)
@@ -29,7 +30,9 @@ visitors ─► Cloudflare ─► tunnel ─► Oracle server: cloudflared ─�
 2. In the Oracle console open **Cloud Shell** (the `>_` icon) and run [`deploy/oracle/launch.sh`](../deploy/oracle/launch.sh)
    with the SSH public key: `bash launch.sh 'ssh-ed25519 AAAA… kingshot-deploy'`. It creates the network and the
    server, retrying while the region reports no free Arm capacity, and prints the public IP.
-3. Set `DEPLOY_HOST` to that IP and run the **image** workflow on `main` (Actions → image → Run workflow).
+3. Use the Oracle instance console or another independently authenticated server connection to read
+   `/etc/ssh/ssh_host_ed25519_key.pub`. Set `DEPLOY_HOST` to the server IP and `DEPLOY_SSH_HOST_KEY` to the
+   first two fields of that public key. Run the **image** workflow on `main` (Actions → image → Run workflow).
 4. Restore the data: dump the current database and load it with
    `docker compose -f /opt/kingshot/compose.yml exec -T db sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" kingshot' < dump.sql`.
 5. In the tunnel's public hostnames, point the site's hostname at **HTTP `app:8080`**.

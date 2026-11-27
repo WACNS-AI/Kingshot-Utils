@@ -56,6 +56,26 @@ public sealed class SettingsForm
         };
 }
 
+/// <summary>Home feed and claim limits as the owner types them (Admin → Settings → Home feed and claim). Every field is required.</summary>
+public sealed class HomeFeedForm
+{
+    public int? Items { get; set; }
+    public int? WatchScan { get; set; }
+    public double? MinChangePercent { get; set; }
+    public int? CacheMinutes { get; set; }
+    public int? ClaimMaxCodes { get; set; }
+
+    public static HomeFeedForm From(SiteSettings s) =>
+        new()
+        {
+            Items = s.HomeFeedItems,
+            WatchScan = s.HomeFeedWatchScan,
+            MinChangePercent = s.HomeFeedMinChangePercent,
+            CacheMinutes = s.HomeFeedCacheMinutes,
+            ClaimMaxCodes = s.HomeClaimMaxCodes,
+        };
+}
+
 public enum AdminTab
 {
     Settings,
@@ -68,6 +88,7 @@ public enum AdminTab
 /// <param name="Done">Whitelisted code of the action that just succeeded (<c>Admin.Done.{code}</c>).</param>
 /// <param name="Connection">Result of the last connection test, shown on the Controls tab.</param>
 /// <param name="KeyPage">One page of the Status tab's key list (null on every other tab).</param>
+/// <param name="HomeFeed">The Home feed and claim fields: what the owner last sent, or the stored values.</param>
 public sealed record AdminPageModel(
     AdminTab Tab,
     SiteSettings Settings,
@@ -76,5 +97,6 @@ public sealed record AdminPageModel(
     IReadOnlyList<string> Errors,
     string? Done,
     MightPulseStatus? Connection,
-    Paged<ApiKeyHealth>? KeyPage = null
+    Paged<ApiKeyHealth>? KeyPage = null,
+    HomeFeedForm? HomeFeed = null
 );

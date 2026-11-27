@@ -1,0 +1,76 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.Home
+@using Kingshot_Utils.Localization
+@using Kingshot_Utils.MightPulse
+@model HomeVm
+@*
+    The War Room: what the home kingdom is doing now (a KvK prep line, the next event, or quiet), three countdowns and,
+    inside, the KvK panel. Countdowns are real times from the calendar or the events API; "None scheduled" when there is none.
+*@
+@functions {
+    private static string Iso(DateTime utc) =>
+        DateTime.SpecifyKind(utc, DateTimeKind.Utc).ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
+
+    private static string Left(DateTime until, DateTime now)
+    {
+        var span = until - now;
+        if (span < TimeSpan.Zero)
+            span = TimeSpan.Zero;
+        return $"{(int)span.TotalHours:00}:{span.Minutes:00}:{span.Seconds:00}";
+    }
+}
+@if (Model.WarRoom is { } wr)
+{
+    var now = DateTime.UtcNow;
+    var statusText = wr.Mode switch
+    {
+        WarRoomMode.KvkPrep => L["HomeKc.Status.KvkPrep", wr.Day!.Value.ToString(CultureInfo.InvariantCulture), wr.DayCount!.Value.ToString(CultureInfo.InvariantCulture)].Value,
+        WarRoomMode.NextEvent => L["HomeKc.Status.Next", EventNames.Display(L, wr.NextName)].Value,
+        _ => L["HomeKc.Status.Quiet"].Value,
+    };
+    var subArgs = wr.SubArgs.Cast<object>().ToArray();
+    var leadArgs = wr.LeadArgs.Cast<object>().ToArray();
+    <section class="kc-hero kc-sheen" id="war-room" data-section="war-room" aria-labelledby="war-room-title">
+        <div class="kc-ember-field" aria-hidden="true"><span class="kc-ember"></span><span class="kc-ember"></span><span class="kc-ember"></span></div>
+        <p class="kc-status"><span class="kc-live" aria-hidden="true"></span> <span>@statusText</span></p>
+        <h2 id="war-room-title" class="kc-hero-title">@L["HomeKc.WarRoom"]</h2>
+        <p class="kc-sub">
+            <span>@L[wr.SubKey, subArgs]</span>
+            @if (wr.LeadKey is { } leadKey)
+            {
+                <span class="kc-lead">@L[leadKey, leadArgs]</span>
+            }
+        </p>
+        <div class="kc-counts">
+            @for (var i = 0; i < wr.Tiles.Count; i++)
+            {
+                var tile = wr.Tiles[i];
+                var label = tile.LabelArg is null ? L[tile.LabelKey].Value : L[tile.LabelKey, tile.LabelArg].Value;
+                <div class="kc-count"@(tile.IsDailyReset ? " data-calendar-reset" : "")>
+                    <span class="kc-count-label">@label</span>
+                    @if (tile.UntilUtc is { } until)
+                    {
+                        <time class="kc-count-value" dir="ltr" data-countdown datetime="@Iso(until)">@Left(until, now)</time>
+                    }
+                    else if ((i == 1 || i == 2) && Model.Events is not { Model: not null })
+                    {
+                        <partial name="_ApiProblem" model="Model.Events?.Status ?? MightPulseStatus.Unavailable" />
+                    }
+                    else
+                    {
+                        <span class="kc-count-value kc-count-none">@L["HomeKc.Tile.None"]</span>
+                    }
+                    @if (tile.Name is { } name)
+                    {
+                        <span class="kc-count-name" dir="auto">@EventNames.Display(L, name)</span>
+                    }
+                </div>
+            }
+        </div>
+        @if (Model.CalendarVisible)
+        {
+            <p class="kc-hero-link"><a href="/events">@L["HomeKc.CalendarLink"]</a></p>
+        }
+        <partial name="_WarRoomKvk" model="Model" />
+    </section>
+}

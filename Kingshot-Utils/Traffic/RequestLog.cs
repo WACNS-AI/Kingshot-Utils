@@ -62,7 +62,7 @@ public sealed partial class RequestLogMiddleware(
         "assets",
     };
 
-    [GeneratedRegex("(?i)code|state|token|pass|secret|key|signature|sig$")]
+    [GeneratedRegex("(?i)code|state|token|pass|secret|key|signature|sig$|^edit$|^returnurl$")]
     private static partial Regex SecretParam();
 
     public async Task InvokeAsync(HttpContext context)
@@ -133,9 +133,16 @@ public sealed partial class RequestLogMiddleware(
             isStatic,
             userId,
             isOwner,
-            Cap(request.Headers.Referer.ToString() is { Length: > 0 } r ? r : null, 500),
+            Cap(RefererWithoutQuery(request.Headers.Referer.ToString()), 500),
             Diagnostics.TraceRef.Current(context)
         );
+    }
+
+    internal static string? RefererWithoutQuery(string referer)
+    {
+        var boundary = referer.AsSpan().IndexOfAny('?', '#');
+        var path = boundary < 0 ? referer : referer[..boundary];
+        return path.Length == 0 ? null : path;
     }
 
     internal static bool IsStatic(string path)

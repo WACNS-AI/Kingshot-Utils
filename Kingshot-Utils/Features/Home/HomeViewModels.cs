@@ -60,6 +60,13 @@ public sealed record YouVm(string GovernorId)
 /// <summary>The home kingdom at a glance.</summary>
 public sealed record KingdomSummaryVm(int Kid, string? Name, long? Power, int? PowerRank, long? PlayerCount, long? PowerGain7d);
 
+/// <summary>
+/// The gift card on Home: how many codes are active and the newest one, plus what the signed-in visitor can do about it.
+/// <see cref="GovernorName"/> and <see cref="ToRedeem"/> come from the "you" section (<see cref="ToRedeem"/> only when
+/// <see cref="Case"/> is <see cref="ClaimCase.Ready"/>). <see cref="ClaimCap"/> is the most codes one claim run sends.
+/// </summary>
+public sealed record GiftCardVm(long ActiveCount, string? NewestCode, ClaimCase Case, string? GovernorName, int? ToRedeem, int ClaimCap);
+
 /// <summary>One upcoming event. Times are UTC ISO-8601 with Z.</summary>
 public sealed record EventItemVm(string Name, string? Category, string BeginIso, string? EndIso);
 
@@ -82,6 +89,18 @@ public sealed record HomeVm(
 
     /// <summary>The signed-in player's own governor; null when they are signed out or have not linked one.</summary>
     public PageResult<YouVm>? You { get; init; }
+
+    /// <summary>The War Room card; null when the home is not configured.</summary>
+    public WarRoomVm? WarRoom { get; init; }
+
+    /// <summary>The intel feed rows, newest first; empty when the feed is off or failed.</summary>
+    public IReadOnlyList<FeedItemVm> Feed { get; init; } = [];
+
+    /// <summary>The gift card; null when the gift code list is hidden or the gift section failed.</summary>
+    public GiftCardVm? Gift { get; init; }
+
+    /// <summary>Whether the visitor may see the game calendar. When false, the War Room keeps only the daily reset.</summary>
+    public bool CalendarVisible { get; init; }
 
     /// <summary>The next events (at most <see cref="UpcomingEvents.Take"/>), empty when the events call failed.</summary>
     public IReadOnlyList<EventItemVm> UpcomingEvents => Events?.Model ?? [];
@@ -135,7 +154,7 @@ public static class UpcomingEvents
             ))
             .ToList();
 
-    internal static DateTimeOffset? Parse(string? iso) =>
+    public static DateTimeOffset? Parse(string? iso) =>
         DateTimeOffset.TryParse(
             iso,
             CultureInfo.InvariantCulture,

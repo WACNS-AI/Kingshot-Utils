@@ -43,6 +43,34 @@ public class WatchlistTests(WatchlistSite site) : IClassFixture<WatchlistSite>, 
     }
 
     [Fact]
+    public async Task Watched_change_carries_the_latest_snapshot_day()
+    {
+        await HistoryStoreTests.SeedPlayer(Env.Db, 45100435, T.AddDays(-7), 1_000_000, gid: 183828662, name: "ManOfSteel");
+        await HistoryStoreTests.SeedPlayer(Env.Db, 45100435, T, 1_200_000, gid: 183828662, name: "ManOfSteel");
+        await HistoryStoreTests.SeedAlliance(Env.Db, 125000066, T.AddDays(-7), "NAM", 10, name: "Nam");
+        await HistoryStoreTests.SeedAlliance(Env.Db, 125000066, T, "NAM", 30, name: "Nam");
+        var history = Env.Get<HistoryService>();
+
+        var player = await history.WatchedPlayerChangeAsync(183828662, 45100435, CancellationToken.None);
+        var alliance = await history.WatchedAllianceChangeAsync(1241, "NAM", 125000066, CancellationToken.None);
+
+        Assert.Equal(new WatchedChange("ManOfSteel", 1_200_000, 200_000, T), player);
+        Assert.Equal(new WatchedChange("Nam", 30, 20, T), alliance);
+    }
+
+    [Fact]
+    public async Task Watched_change_without_a_snapshot_is_all_null()
+    {
+        var history = Env.Get<HistoryService>();
+
+        Assert.Equal(new WatchedChange(null, null, null, null), await history.WatchedPlayerChangeAsync(999, 999, CancellationToken.None));
+        Assert.Equal(
+            new WatchedChange(null, null, null, null),
+            await history.WatchedAllianceChangeAsync(1241, "NOP", 777, CancellationToken.None)
+        );
+    }
+
+    [Fact]
     public async Task Only_the_owner_sees_watch_buttons()
     {
         var owner = await AdminSession.SignedInAsync(Env.Site);

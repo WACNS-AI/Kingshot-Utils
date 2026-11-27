@@ -106,6 +106,39 @@ public class GovernorClaimTests
     }
 
     [Fact]
+    public async Task HasApproved_is_true_only_for_an_approved_claim_of_that_user_and_governor()
+    {
+        using var f = NewSite();
+        await SettingsAsync(f);
+        var (holder, claimant) = await HeldAsync(f);
+        var other = await SignInAsync(f, "other");
+        var store = Claims(f);
+
+        Assert.False(await store.HasApprovedAsync(claimant.UserId!.Value, Gid)); // nothing filed
+
+        await store.CreateAsync(Gid, claimant.UserId!.Value, holder.UserId!.Value, "open", Png, "image/png");
+        Assert.False(await store.HasApprovedAsync(claimant.UserId!.Value, Gid));
+
+        var rejected = await store.CreateAsync(Gid, claimant.UserId!.Value, holder.UserId!.Value, "rejected", Png, "image/png");
+        Assert.Equal(ClaimDecisionResult.Done, await store.RejectAsync(rejected.Id, "no"));
+        Assert.False(await store.HasApprovedAsync(claimant.UserId!.Value, Gid));
+
+        var withdrawn = await store.CreateAsync(Gid, claimant.UserId!.Value, holder.UserId!.Value, "withdrawn", Png, "image/png");
+        Assert.True(await store.WithdrawAsync(withdrawn.Id, claimant.UserId!.Value));
+        Assert.False(await store.HasApprovedAsync(claimant.UserId!.Value, Gid));
+
+        var othersApproved = await store.CreateAsync(Gid, other.UserId!.Value, holder.UserId!.Value, "theirs", Png, "image/png");
+        Assert.Equal(ClaimDecisionResult.Done, await store.ApproveAsync(othersApproved.Id, null));
+        Assert.True(await store.HasApprovedAsync(other.UserId!.Value, Gid));
+        Assert.False(await store.HasApprovedAsync(claimant.UserId!.Value, Gid)); // another user's approval is not theirs
+
+        var approved = await store.CreateAsync(Gid, claimant.UserId!.Value, other.UserId!.Value, "mine", Png, "image/png");
+        Assert.Equal(ClaimDecisionResult.Done, await store.ApproveAsync(approved.Id, null));
+        Assert.True(await store.HasApprovedAsync(claimant.UserId!.Value, Gid));
+        Assert.False(await store.HasApprovedAsync(claimant.UserId!.Value, "999999999")); // another governor
+    }
+
+    [Fact]
     public async Task A_rejected_claim_leaves_the_id_with_the_holder_and_tells_the_claimant_why()
     {
         using var f = NewSite();

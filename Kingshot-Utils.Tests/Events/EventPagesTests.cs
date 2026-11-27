@@ -76,14 +76,22 @@ public class EventPagesTests
         Assert.Contains("?edit=", link);
 
         var phone2 = new UserSession(env.Site);
-        var opened = await (await phone2.GetAsync(new Uri(link).PathAndQuery)).Content.ReadAsStringAsync();
+        var redeemed = await phone2.GetAsync(new Uri(link).PathAndQuery);
+        Assert.Equal(HttpStatusCode.Redirect, redeemed.StatusCode);
+        Assert.Equal(url, redeemed.Headers.Location!.OriginalString);
+        Assert.True(redeemed.Headers.CacheControl!.NoStore);
+        Assert.Equal("no-referrer", Assert.Single(redeemed.Headers.GetValues("Referrer-Policy")));
+        var opened = await (await phone2.GetAsync(url)).Content.ReadAsStringAsync();
         Assert.Contains($"data-signup-mine=\"{Gid}\"", opened);
 
         var withdraw = await phone2.PostFormAsync(url, url + "/withdraw");
         Assert.Equal(url + "?done=withdrawn", withdraw.Headers.Location!.OriginalString);
         Assert.Empty(await env.Signups.ListAsync(ev.Id));
 
-        var bad = await (await new UserSession(env.Site).GetAsync(url + "?edit=nope")).Content.ReadAsStringAsync();
+        var phone3 = new UserSession(env.Site);
+        var invalid = await phone3.GetAsync(url + "?edit=nope");
+        Assert.Equal(url + "?done=bad-link", invalid.Headers.Location!.OriginalString);
+        var bad = await (await phone3.GetAsync(invalid.Headers.Location.OriginalString)).Content.ReadAsStringAsync();
         Assert.Contains("data-signup-notice=\"bad-link\"", bad);
     }
 

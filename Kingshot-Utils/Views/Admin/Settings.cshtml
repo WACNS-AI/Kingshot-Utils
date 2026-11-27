@@ -177,6 +177,43 @@
             </form>
         </div>
 
+        @{ var homeFeed = Model.HomeFeed ?? HomeFeedForm.From(Model.Settings); }
+        <div class="admin-card">
+            <form method="post" action="/admin/home-feed" class="admin-form" novalidate>
+                @Html.AntiForgeryToken()
+
+                <details class="kc-panel kc-fold admin-fold" open="@(Model.Errors.Contains("HomeFeedRange"))">
+                    <partial name="_AdminFold" model='(L["HomeKc.Admin.Title"].Value, (string?)null)' />
+                    <fieldset class="admin-group admin-fold-body">
+                        <legend class="visually-hidden">@L["HomeKc.Admin.Title"]</legend>
+                        <label class="form-label" for="HomeFeedItems">@L["HomeKc.Admin.Items"]</label>
+                        <input class="form-control num" id="HomeFeedItems" name="Items" type="number" inputmode="numeric"
+                               min="3" max="15" step="1" required aria-describedby="homefeeditems-help" value="@homeFeed.Items" />
+                        <p class="meta" id="homefeeditems-help">@L["HomeKc.Admin.ItemsHelp"]</p>
+                        <label class="form-label" for="HomeFeedWatchScan">@L["HomeKc.Admin.WatchScan"]</label>
+                        <input class="form-control num" id="HomeFeedWatchScan" name="WatchScan" type="number" inputmode="numeric"
+                               min="1" max="30" step="1" required aria-describedby="homefeedwatchscan-help" value="@homeFeed.WatchScan" />
+                        <p class="meta" id="homefeedwatchscan-help">@L["HomeKc.Admin.WatchScanHelp"]</p>
+                        <label class="form-label" for="HomeFeedMinChangePercent">@L["HomeKc.Admin.MinChange"]</label>
+                        <input class="form-control num" id="HomeFeedMinChangePercent" name="MinChangePercent" type="number" inputmode="decimal"
+                               min="0.5" max="50" step="0.1" required aria-describedby="homefeedminchange-help"
+                               value="@(homeFeed.MinChangePercent is { } mc ? mc.ToString(CultureInfo.InvariantCulture) : "")" />
+                        <p class="meta" id="homefeedminchange-help">@L["HomeKc.Admin.MinChangeHelp"]</p>
+                        <label class="form-label" for="HomeFeedCacheMinutes">@L["HomeKc.Admin.CacheMinutes"]</label>
+                        <input class="form-control num" id="HomeFeedCacheMinutes" name="CacheMinutes" type="number" inputmode="numeric"
+                               min="0" max="120" step="1" required aria-describedby="homefeedcache-help" value="@homeFeed.CacheMinutes" />
+                        <p class="meta" id="homefeedcache-help">@L["HomeKc.Admin.CacheMinutesHelp"]</p>
+                        <label class="form-label" for="HomeClaimMaxCodes">@L["HomeKc.Admin.ClaimMax"]</label>
+                        <input class="form-control num" id="HomeClaimMaxCodes" name="ClaimMaxCodes" type="number" inputmode="numeric"
+                               min="1" max="30" step="1" required aria-describedby="homeclaimmax-help" value="@homeFeed.ClaimMaxCodes" />
+                        <p class="meta" id="homeclaimmax-help">@L["HomeKc.Admin.ClaimMaxHelp"]</p>
+                    </fieldset>
+                </details>
+
+                <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Settings.Save"]</button>
+            </form>
+        </div>
+
         <div class="admin-card">
             <fieldset class="admin-group admin-access" disabled>
                 <legend class="admin-group-title">@L["Admin.Access.Title"]</legend>

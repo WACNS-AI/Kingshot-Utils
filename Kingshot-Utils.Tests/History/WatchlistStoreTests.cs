@@ -2,6 +2,7 @@ using Kingshot_Utils.Data;
 using Kingshot_Utils.History;
 using Kingshot_Utils.Tests.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
 
 namespace Kingshot_Utils.Tests.History;
 
@@ -63,6 +64,23 @@ public class WatchlistStoreTests : IClassFixture<SiteFactory>
         {
             await _db.ExecuteAsync("DELETE FROM player_removals WHERE governor_id = '71'");
         }
+    }
+
+    [Fact]
+    public async Task Recent_returns_the_newest_entries_up_to_the_limit()
+    {
+        var clock = new FakeTimeProvider(new DateTimeOffset(2026, 11, 20, 0, 0, 0, TimeSpan.Zero));
+        var store = new WatchlistStore(_db, clock);
+        for (var g = 1; g <= 5; g++)
+        {
+            await store.AddPlayerAsync(900 + g, null, null);
+            clock.Advance(TimeSpan.FromMinutes(1));
+        }
+
+        var recent = await store.RecentAsync(2);
+
+        Assert.Equal([904L, 905L], recent.Select(e => e.GovernorId!.Value).Order());
+        Assert.True(recent[0].AddedUtc > recent[1].AddedUtc);
     }
 
     private sealed class NoEvents : Kingshot_Utils.DomainEvents.IDomainEventPublisher

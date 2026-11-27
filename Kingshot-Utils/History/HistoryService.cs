@@ -153,15 +153,8 @@ public sealed class HistoryService(
         uid ??= await store.UidOfGovernorAsync(governorId, ct);
         if (uid is not { } u)
             return (null, null, null);
-        var s = await settings.GetAsync(ct);
-        var days = await store.PlayerAsync(u, Today.AddDays(-7 - s.HistoryBaselineToleranceDays), ct);
-        var power = days.Select(d => new Point(d.Day, d.Power)).ToList();
-        var last = days.LastOrDefault();
-        return (
-            new MemberRef(u, last?.GovernorId ?? governorId, last?.Name),
-            last?.Power,
-            HistoryMath.Change(power, Today, 7, s.HistoryBaselineToleranceDays)
-        );
+        var change = await WatchedPlayerChangeAsync(governorId, u, ct);
+        return (new MemberRef(u, governorId, change.Name), change.Power, change.Change7d);
     }
 
     /// <summary>The latest name, power and 7-day change of a watched alliance, for the watchlist.</summary>
@@ -172,16 +165,37 @@ public sealed class HistoryService(
         CancellationToken ct
     )
     {
+        var change = await WatchedAllianceChangeAsync(kid, tag, aid, ct);
+        return (change.Name, change.Power, change.Change7d);
+    }
+
+    /// <summary>A watched player's latest name and power, 7-day change and latest snapshot day (Home and the watchlist).</summary>
+    public async Task<WatchedChange> WatchedPlayerChangeAsync(long governorId, long? uid, CancellationToken ct)
+    {
+        uid ??= await store.UidOfGovernorAsync(governorId, ct);
+        if (uid is not { } u)
+            return new WatchedChange(null, null, null, null);
+        var s = await settings.GetAsync(ct);
+        var days = await store.PlayerAsync(u, Today.AddDays(-7 - s.HistoryBaselineToleranceDays), ct);
+        var power = days.Select(d => new Point(d.Day, d.Power)).ToList();
+        var last = days.LastOrDefault();
+        return new WatchedChange(last?.Name, last?.Power, HistoryMath.Change(power, Today, 7, s.HistoryBaselineToleranceDays), last?.Day);
+    }
+
+    /// <summary>A watched alliance's latest name and power, 7-day change and latest snapshot day (Home and the watchlist).</summary>
+    public async Task<WatchedChange> WatchedAllianceChangeAsync(int kid, string tag, long? aid, CancellationToken ct)
+    {
         aid ??= await store.AidOfAsync(kid, tag, ct);
         if (aid is not { } a)
-            return (null, null, null);
+            return new WatchedChange(null, null, null, null);
         var s = await settings.GetAsync(ct);
         var days = await store.AllianceAsync(a, Today.AddDays(-7 - s.HistoryBaselineToleranceDays), ct);
         var last = days.LastOrDefault();
-        return (
+        return new WatchedChange(
             last?.Name,
             last?.Power,
-            HistoryMath.Change(days.Select(d => new Point(d.Day, d.Power)).ToList(), Today, 7, s.HistoryBaselineToleranceDays)
+            HistoryMath.Change(days.Select(d => new Point(d.Day, d.Power)).ToList(), Today, 7, s.HistoryBaselineToleranceDays),
+            last?.Day
         );
     }
 
@@ -268,7 +282,10 @@ public sealed class HistoryService(
             .ThenBy(m => m.Result.LastSignalDay ?? DateOnly.MinValue)
             .ThenBy(m => m.Member.Name, StringComparer.CurrentCulture)
             .ToList();
-        return new QuietMembersVm(options, pick, list, s.QuietMembersDays, rosters.Count > 0);
+        return new QuietMembersVm(options, pick, list, s.QuietMembersDays, rosters.Count > 0)
+        {
+            LatestDay = rosters.Count > 0 ? rosters[^1].Day : null,
+        };
     }
 
     public static string Key(QuietAllianceOption o) => o.Kid.ToString(CultureInfo.InvariantCulture) + "/" + o.Tag;

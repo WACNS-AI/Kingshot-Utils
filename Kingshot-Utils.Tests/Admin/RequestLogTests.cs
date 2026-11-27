@@ -76,11 +76,17 @@ public class UserAgentInfoTests
 
     [Theory]
     [InlineData("?q=abc&page=2", "?q=abc&page=2")]
-    [InlineData("?code=SECRET&state=XYZ&returnUrl=%2F", "?code=***&state=***&returnUrl=/")]
+    [InlineData("?code=SECRET&state=XYZ&returnUrl=%2F", "?code=***&state=***&returnUrl=***")]
     [InlineData("?token=a&apikey=b&x=1", "?token=***&apikey=***&x=1")]
+    [InlineData("?%65dit=example&EDIT=second&page=2", "?edit=***&edit=***&page=2")]
     [InlineData("", null)]
     public void Query_strings_hide_secret_looking_values(string query, string? expected) =>
         Assert.Equal(expected, RequestLogMiddleware.RedactQuery(query));
+
+    [Fact]
+    public void ReferrersKeepOnlyTheUrlBeforeQueryAndFragment() =>
+        Assert.Equal("https://example.com/sign-ups/event",
+            RequestLogMiddleware.RefererWithoutQuery("https://example.com/sign-ups/event?edit=example#form"));
 
     [Theory]
     [InlineData("/css/site.css", true)]

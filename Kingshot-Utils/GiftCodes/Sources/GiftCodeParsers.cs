@@ -141,16 +141,36 @@ internal static partial class CodeText
 }
 
 /// <summary>
-/// Kingshot.net's gift-code page: the "Active Gift Codes" section lists each code on its own line followed by
-/// "Expires in N days", "Expires in N hours", "Expires: M/D/YYYY" or "No expiry announced". Stops at "Expired codes".
+/// Kingshot.net's gift-code page: the "Active Gift Codes" section lists each code on its own line (sometimes with a
+/// "New" or "Hot" badge after it) followed by "Expires in N days", "Expires in N hours", "Expires today", "Expires
+/// tomorrow", "Expires: M/D/YYYY" or "No expiry announced". Stops at "Expired codes".
 /// </summary>
+/// <remarks>
+/// The site also has a JSON API (/api/gift-codes), but its robots.txt disallows /api/ and the fetcher never works
+/// around robots.txt, so the page is read instead.
+/// </remarks>
 public sealed partial class KingshotNetParser : IGiftCodeParser
 {
     public string Kind => "kingshot-net";
     public bool UsesMarkers => false;
 
+    /// <summary>Badges the page shows after a code on the same line.</summary>
+    private static readonly HashSet<string> Badges = new(StringComparer.OrdinalIgnoreCase) { "New", "Hot" };
+
     [GeneratedRegex("^Expires in (\\d+) (day|days|hour|hours|minute|minutes)\\b", RegexOptions.IgnoreCase)]
     private static partial Regex ExpiresIn();
+
+    [GeneratedRegex("^Expires (today|tomorrow)\\b", RegexOptions.IgnoreCase)]
+    private static partial Regex ExpiresSoon();
+
+    /// <summary>The code on a line: the line itself, or its first word when the rest is one badge ("KS27TGS New").</summary>
+    private static string? CodeOn(string line)
+    {
+        if (CodeText.IsLoneToken(line))
+            return line;
+        var parts = line.Split(' ');
+        return parts.Length == 2 && Badges.Contains(parts[1]) && CodeText.IsLoneToken(parts[0]) ? parts[0] : null;
+    }
 
     [GeneratedRegex("^Expires:?\\s+(.+)$", RegexOptions.IgnoreCase)]
     private static partial Regex ExpiresOn();
@@ -174,7 +194,7 @@ public sealed partial class KingshotNetParser : IGiftCodeParser
         var found = new List<FoundCode>();
         for (var i = start + 1; i < end - 1; i++)
         {
-            if (!CodeText.IsLoneToken(lines[i]))
+            if (CodeOn(lines[i]) is not { } code)
                 continue;
             var next = lines[i + 1];
             DateTime? expires;
@@ -189,13 +209,18 @@ public sealed partial class KingshotNetParser : IGiftCodeParser
                     : unit.StartsWith("hour", StringComparison.Ordinal) ? now.UtcDateTime.AddHours(n)
                     : now.UtcDateTime.AddMinutes(n);
             }
+            else if (ExpiresSoon().Match(next) is { Success: true } soon)
+            {
+                var days = soon.Groups[1].Value.Equals("tomorrow", StringComparison.OrdinalIgnoreCase) ? 2 : 1;
+                expires = now.UtcDateTime.Date.AddDays(days).AddSeconds(-1);
+            }
             else if (ExpiresOn().Match(next) is { Success: true } on && CodeText.EndOfDay(on.Groups[1].Value) is { } day)
                 expires = day;
             else
                 continue; // a lone word that is not followed by an expiry line is not a code entry ("Advertisement")
 
-            if (found.All(f => !f.Code.Equals(lines[i], StringComparison.OrdinalIgnoreCase)))
-                found.Add(new FoundCode(lines[i], expires is { } e ? DateTime.SpecifyKind(e, DateTimeKind.Utc) : null));
+            if (found.All(f => !f.Code.Equals(code, StringComparison.OrdinalIgnoreCase)))
+                found.Add(new FoundCode(code, expires is { } e ? DateTime.SpecifyKind(e, DateTimeKind.Utc) : null));
         }
 
         return found;
