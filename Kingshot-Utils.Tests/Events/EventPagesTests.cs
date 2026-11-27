@@ -81,7 +81,10 @@ public class EventPagesTests
         Assert.Equal(url, redeemed.Headers.Location!.OriginalString);
         Assert.True(redeemed.Headers.CacheControl!.NoStore);
         Assert.Equal("no-referrer", Assert.Single(redeemed.Headers.GetValues("Referrer-Policy")));
-        var opened = await (await phone2.GetAsync(url)).Content.ReadAsStringAsync();
+        var personalized = await phone2.GetAsync(url);
+        Assert.True(personalized.Headers.CacheControl!.Private);
+        Assert.True(personalized.Headers.CacheControl.NoStore);
+        var opened = await personalized.Content.ReadAsStringAsync();
         Assert.Contains($"data-signup-mine=\"{Gid}\"", opened);
 
         var withdraw = await phone2.PostFormAsync(url, url + "/withdraw");

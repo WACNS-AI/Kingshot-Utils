@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Kingshot_Utils.Access;
 using Kingshot_Utils.Events;
 using Kingshot_Utils.Settings;
+using Kingshot_Utils.Privacy;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
 using Kingshot_Utils.MightPulse.Keys;
@@ -18,7 +19,11 @@ public sealed class AdvisorPageTests
     public async Task SavesAndRefreshesAccountWithoutLosingManualFieldsOrExposingThemToAnotherUser()
     {
         var fake = new FakeMightPulseClient();
-        fake.Player.Returns(new PlayerDto { Player = new() { NickName = "Test Governor", Kid = 2585, TownCenterLevel = 25 } });
+        fake.Player.Returns(new PlayerDto
+        {
+            Player = new() { NickName = "Test Governor", Kid = 2585, TownCenterLevel = 25, X = 912 },
+            Heroes = [new() { Name = "Test Tracked Hero" }],
+        });
         var next = DateTimeOffset.UtcNow.AddDays(1).ToUnixTimeSeconds();
         fake.Events.Returns(new KingdomEventsDto
         {
@@ -67,6 +72,7 @@ public sealed class AdvisorPageTests
 
         var html = await (await player.GetAsync("/advisor")).Content.ReadAsStringAsync();
         Assert.Contains("Test Governor", html);
+        Assert.Contains("Test Tracked Hero", html);
         Assert.Contains("Upcoming Officer Project", html);
         Assert.Contains("Estimated batch points 900", html);
         Assert.Contains("Minimum troops needed at this scoring rate 89", html);
@@ -90,8 +96,34 @@ public sealed class AdvisorPageTests
         Assert.DoesNotContain("Next event on the alliance calendar", blocked);
         Assert.DoesNotContain("Upcoming Officer Project", blocked);
 
+        await access.SaveAsync("player.location", Audiences.Off);
+        await access.SaveAsync("player.heroes-gear", Audiences.Off);
+        var restricted = await (await player.GetAsync("/advisor")).Content.ReadAsStringAsync();
+        Assert.DoesNotContain("Test Tracked Hero", restricted);
+        Assert.DoesNotMatch("""name="Account.MapX"[^>]*value="912" """.TrimEnd(), restricted);
+
+        var removals = site.Services.GetRequiredService<PlayerRemovals>();
+        var removal = await removals.RequestAsync("183828662", null, "Remove the test governor", null);
+        Assert.True(await removals.AcceptAsync(removal, null));
+        var removed = await (await player.GetAsync("/advisor")).Content.ReadAsStringAsync();
+        Assert.DoesNotContain("Test Governor", removed);
+        Assert.Contains("Private advisor note", removed);
+        var calls = fake.Player.Calls;
+        Assert.Equal(HttpStatusCode.Redirect, (await player.PostFormAsync("/advisor", "/advisor", form)).StatusCode);
+        Assert.Equal(calls, fake.Player.Calls);
+
         var otherHtml = await (await other.GetAsync("/advisor")).Content.ReadAsStringAsync();
         Assert.DoesNotContain("Test Governor", otherHtml);
         Assert.DoesNotContain("Private advisor note", otherHtml);
+    }
+    [Fact]
+    public async Task AdvisorReadsUseTheLiveApiRateLimit()
+    {
+        using var site = TestSignInStartupFilter.UseTestSignIn(new SiteFactory());
+        await site.Services.GetRequiredService<ISiteSettingsService>().SaveAsync(new SiteSettings { PerIpPermitsPerMinute = 1 });
+        var player = await UserSession.SignedInAsync(site, SignInFlowTests.Id("Google", "advisor-limited"));
+
+        Assert.Equal(HttpStatusCode.OK, (await player.GetAsync("/advisor")).StatusCode);
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await player.GetAsync("/advisor")).StatusCode);
     }
 }

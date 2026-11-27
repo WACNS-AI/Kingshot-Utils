@@ -6,6 +6,8 @@ using Kingshot_Utils.Events;
 using Kingshot_Utils.Features.Advisor;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Storage;
+using Kingshot_Utils.MightPulse.Dtos;
+using Kingshot_Utils.Privacy;
 using Kingshot_Utils.Features.Input;
 using Kingshot_Utils.Access;
 using Microsoft.AspNetCore.RateLimiting;
@@ -19,9 +21,10 @@ public sealed record AdvisorPage(AdvisorAccount Account, AdvisorPlan Plan, Calen
 [Authorize(AuthenticationSchemes = AuthSchemes.User)]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 [Route("advisor")]
+[EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
 public sealed class AdvisorController(
     IMySqlDb db, CurrentVisitor visitor, UserHomeStore home, GameCalendarService calendar, TimeProvider time,
-    GovernorLinkStore links, IMightPulseClient mightPulse, RefreshService refresh, IAccessService access, BrowseOtherGate browse
+    GovernorLinkStore links, IMightPulseClient mightPulse, RefreshService refresh, IAccessService access, BrowseOtherGate browse, PlayerRemovals removals
 ) : Controller
 {
     [HttpGet]
@@ -40,7 +43,7 @@ public sealed class AdvisorController(
         return await Render(account, ct);
     }
 
-    [HttpPost, ValidateAntiForgeryToken, EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
+    [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Save([Bind(Prefix = "Account")] AdvisorAccount account, bool refreshProfile, CancellationToken ct)
     {
         if (visitor.UserId is not { } userId)
@@ -70,18 +73,25 @@ public sealed class AdvisorController(
             }
 
             account.GovernorId = governorId;
-            var outcome = await refresh.RefreshWithOutcomeAsync(new PlayerResource(governorId, PlayerIdType.GovernorId), ct);
-            var result = await mightPulse.GetPlayerAsync(governorId, PlayerIncludes.All, ct: ct);
-            if (AdvisorImport.CurrentProfile(result, outcome.Outcome) is { } profile)
+            if (await MayImportAsync(governorId, ct))
             {
-                AdvisorImport.Apply(account, profile);
-                TempData["AdvisorRefresh"] = "Saved your entries and filled the available MightPulse fields.";
+                var outcome = await refresh.RefreshWithOutcomeAsync(new PlayerResource(governorId, PlayerIdType.GovernorId), ct);
+                var result = await mightPulse.GetPlayerAsync(governorId, PlayerIncludes.All, ct: ct);
+                if (AdvisorImport.CurrentProfile(result, outcome.Outcome) is { } profile)
+                {
+                    await ApplyVisibleProfileAsync(account, profile, ct);
+                    TempData["AdvisorRefresh"] = "Saved your entries and filled the available MightPulse fields.";
+                }
+                else
+                {
+                    TempData["AdvisorRefresh"] = outcome.Outcome == RefreshService.ApiPending || result.UpdateQueued || result.Value?.Fresh == false
+                        ? "Saved your entries. MightPulse is still updating this governor. Try again shortly."
+                        : "Saved your entries. MightPulse did not return a current profile.";
+                }
             }
             else
             {
-                TempData["AdvisorRefresh"] = outcome.Outcome == RefreshService.ApiPending || result.UpdateQueued || result.Value?.Fresh == false
-                    ? "Saved your entries. MightPulse is still updating this governor. Try again shortly."
-                    : "Saved your entries. MightPulse did not return a current profile.";
+                TempData["AdvisorRefresh"] = "Saved your entries. This governor profile is unavailable for import.";
             }
         }
 
@@ -104,15 +114,86 @@ public sealed class AdvisorController(
             return account;
 
         account.GovernorId = linked.GovernorId;
+        if (!await MayImportAsync(linked.GovernorId, ct))
+            return account;
+
         var result = await mightPulse.GetPlayerAsync(linked.GovernorId, PlayerIncludes.All, ct: ct);
         if (result.IsOk && result.Value is { } profile)
-            AdvisorImport.Apply(account, profile);
+            await ApplyVisibleProfileAsync(account, profile, ct);
 
         return account;
     }
 
+    private async Task<bool> MayImportAsync(string governorId, CancellationToken ct) =>
+        await access.CanAsync("player.lookup", ct) && !await removals.IsRemovedAsync(governorId, governorId, ct);
+
+    private async Task ApplyVisibleProfileAsync(AdvisorAccount account, PlayerDto profile, CancellationToken ct)
+    {
+        if (!await access.CanAsync("player.location", ct) && profile.Player is { } player)
+            profile = profile with { Player = player with { X = null, Y = null } };
+
+        if (!await access.CanAsync("player.heroes-gear", ct))
+            profile = profile with { Heroes = null, GovGear = null };
+
+        AdvisorImport.Apply(account, profile);
+    }
+
+    private async Task RestrictProfileAsync(AdvisorAccount account, CancellationToken ct)
+    {
+        var hidden = IdParsing.TryParseGovernorId(account.GovernorId, out var governorId) && !await MayImportAsync(governorId, ct);
+        if (hidden)
+        {
+            // Legacy advisor snapshots mix imported fields with editable inputs. Suppress all fields the import could fill.
+            account.GovernorName = null;
+            account.Power = null;
+            account.Kills = null;
+            account.Vip = null;
+            account.TownCenter = null;
+            account.Kingdom = null;
+            account.PreferredLanguage = null;
+            account.GovernorOffice = null;
+            account.AllianceTag = null;
+            account.AllianceName = null;
+            account.AllianceRank = null;
+            account.PowerRank = null;
+            account.KillsRank = null;
+            account.TownCenterRank = null;
+            account.MysticTrialsStage = null;
+            account.MigrantScore = null;
+            RemoveAttemptedValues(
+                nameof(account.GovernorName), nameof(account.Power), nameof(account.Kills),
+                nameof(account.Vip), nameof(account.TownCenter), nameof(account.Kingdom),
+                nameof(account.PreferredLanguage), nameof(account.GovernorOffice), nameof(account.AllianceTag),
+                nameof(account.AllianceName), nameof(account.AllianceRank), nameof(account.PowerRank),
+                nameof(account.KillsRank), nameof(account.TownCenterRank), nameof(account.MysticTrialsStage),
+                nameof(account.MigrantScore)
+            );
+        }
+
+        if (hidden || !await access.CanAsync("player.location", ct))
+        {
+            account.MapX = null;
+            account.MapY = null;
+            RemoveAttemptedValues(nameof(account.MapX), nameof(account.MapY));
+        }
+
+        if (hidden || !await access.CanAsync("player.heroes-gear", ct))
+        {
+            account.TrackedHeroes = null;
+            account.TrackedGovernorGear = null;
+            RemoveAttemptedValues(nameof(account.TrackedHeroes), nameof(account.TrackedGovernorGear));
+        }
+    }
+
+    private void RemoveAttemptedValues(params string[] fields)
+    {
+        foreach (var field in fields)
+            ModelState.Remove("Account." + field);
+    }
+
     private async Task<IActionResult> Render(AdvisorAccount account, CancellationToken ct)
     {
+        await RestrictProfileAsync(account, ct);
         var now = time.GetUtcNow();
         CalendarItem? next = null;
         if (await access.CanAsync(EventFeatures.Calendar, ct))

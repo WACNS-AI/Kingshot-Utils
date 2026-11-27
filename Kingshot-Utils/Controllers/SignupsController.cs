@@ -313,6 +313,15 @@ public sealed class SignupsController(
     )
     {
         var mine = await signups.FindByTokenAsync(ev.Id, token, ct);
+        if (mine is not null)
+        {
+            // Razor antiforgery helpers can replace cache headers while rendering the form.
+            Response.OnStarting(() =>
+            {
+                Response.Headers.CacheControl = "private, no-store";
+                return Task.CompletedTask;
+            });
+        }
         var open = ev.IsOpen(Now) && type.Enabled;
         var siteKey = open && mine is null && (await settings.GetAsync(ct)).EventSignupRecaptcha ? await recaptcha.WidgetAsync(ct) : null;
         if (siteKey is not null)
