@@ -72,7 +72,7 @@ public class HeadersAndPreviewsTests
         var html = await (await Client(f).GetAsync("/players")).Content.ReadAsStringAsync();
 
         Assert.Contains("<meta property=\"og:site_name\" content=\"Kingdom Command\"", html);
-        Assert.Contains("<meta property=\"og:title\" content=\"Players\"", html);
+        Assert.Contains("<meta property=\"og:title\" content=\"Scout\"", html);
         Assert.Matches("<meta name=\"description\" content=\"[^\"]+\"", html);
         Assert.Matches("<meta property=\"og:url\" content=\"http://localhost/players\"", html);
         // No image of its own: the brand card, shown large.
@@ -93,17 +93,19 @@ public class HeadersAndPreviewsTests
         Assert.Contains("<link rel=\"manifest\" href=\"/site.webmanifest\"", html);
 
         // Every file the page and the manifest point to is served.
-        foreach (var url in new[]
-        {
-            "/favicon.ico",
-            "/img/brand/favicon.svg",
-            "/img/brand/mark.svg",
-            "/img/brand/mark-on-dark.svg",
-            "/img/brand/apple-touch-icon.png",
-            "/img/brand/icon-192.png",
-            "/img/brand/icon-512.png",
-            "/img/brand/og-default.png",
-        })
+        foreach (
+            var url in new[]
+            {
+                "/favicon.ico",
+                "/img/brand/favicon.svg",
+                "/img/brand/mark.svg",
+                "/img/brand/mark-on-dark.svg",
+                "/img/brand/apple-touch-icon.png",
+                "/img/brand/icon-192.png",
+                "/img/brand/icon-512.png",
+                "/img/brand/og-default.png",
+            }
+        )
             Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(url)).StatusCode);
     }
 
@@ -113,7 +115,10 @@ public class HeadersAndPreviewsTests
         using var f = FactoryWith(new FakeMightPulseClient());
 
         var html = await (await Client(f).GetAsync("/players")).Content.ReadAsStringAsync();
-        var local = Regex.Matches(html, "(?:src|href)=\"(/(?:css|js|lib|img/brand|fonts|favicon)[^\"]*)\"").Select(m => m.Groups[1].Value).ToList();
+        var local = Regex
+            .Matches(html, "(?:src|href)=\"(/(?:css|js|lib|img/brand|fonts|favicon)[^\"]*)\"")
+            .Select(m => m.Groups[1].Value)
+            .ToList();
 
         Assert.NotEmpty(local);
         Assert.All(local, url => Assert.Matches("\\?v=[A-Za-z0-9_-]+$", url));
@@ -144,7 +149,8 @@ public class HeadersAndPreviewsTests
     public async Task The_manifest_uses_the_owners_site_name()
     {
         using var f = FactoryWith(new FakeMightPulseClient());
-        await f.Services.GetRequiredService<Kingshot_Utils.Settings.ISiteSettingsService>()
+        await f
+            .Services.GetRequiredService<Kingshot_Utils.Settings.ISiteSettingsService>()
             .SaveAsync(new Kingshot_Utils.Settings.SiteSettings { SiteName = "NAM Hub" });
 
         var res = await Client(f).GetAsync("/site.webmanifest");

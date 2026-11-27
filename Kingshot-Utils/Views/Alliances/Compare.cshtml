@@ -8,6 +8,7 @@
     var vm = data.Model;
     var reload = data.Status == MightPulseStatus.Pending;
     string Pct(int value, int max) => (max <= 0 ? 0 : value * 100.0 / max).ToString("0.##", CultureInfo.InvariantCulture) + "%";
+    string SharePct(double share) => share.ToString("0.#", CultureInfo.InvariantCulture);
 }
 @section Head {
     @if (reload)
@@ -16,19 +17,57 @@
     }
 }
 
-<h1 class="page-title">@L["Alliances.CompareTitle"]</h1>
+<section class="kc-hero kc-rise" aria-labelledby="compare-title">
+    <span class="kc-sheen" aria-hidden="true"></span>
+    <h1 id="compare-title" class="page-title">@L["Alliances.CompareTitle"]</h1>
 
-@if (vm is null)
-{
-    <partial name="_ApiProblem" model="data.Status" />
-}
-else
+    @if (vm is null)
+    {
+        <partial name="_ApiProblem" model="data.Status" />
+    }
+    else
+    {
+        var sides = new[] { vm.A, vm.B };
+        <partial name="_DataStatus" model="data.DataStatus" />
+
+        <div class="sc-versus">
+            @for (var i = 0; i < sides.Length; i++)
+            {
+                var s = sides[i];
+                if (i == 1)
+                {
+                    <span class="sc-versus-mid">@L["Scout.Compare.Versus"]</span>
+                }
+                <a class="sc-versus-side @AllianceColour.CssClass(s.ColourIndex)" href="/alliances/@s.Kid.ToString(CultureInfo.InvariantCulture)/@Uri.EscapeDataString(s.Tag)">
+                    <span class="ally-swatch" aria-hidden="true"></span>
+                    <span class="sc-versus-tag"><bdi dir="auto">[@s.Tag]</bdi></span>
+                    @if (!string.IsNullOrWhiteSpace(s.Name))
+                    {
+                        <span class="sc-versus-name">@Html.GameName(s.Name)</span>
+                    }
+                </a>
+            }
+        </div>
+
+        @if (vm.SplitPercentForA is { } share)
+        {
+            // A is rounded first and B takes the rest, so the two shown shares always add up to 100.
+            var roundedA = Math.Round(share, 1, MidpointRounding.AwayFromZero);
+            var sharePctA = SharePct(roundedA);
+            var sharePctB = SharePct(Math.Round(100 - roundedA, 1, MidpointRounding.AwayFromZero));
+            <div class="kc-split sc-split" role="img" aria-label="@L["Scout.Compare.ShareLabel", sharePctA, vm.A.Tag, sharePctB, vm.B.Tag]" style="--kc-split: @(sharePctA)%">
+                <span class="kc-split-us" aria-hidden="true"></span>
+                <span class="kc-split-them" aria-hidden="true"></span>
+            </div>
+        }
+    }
+</section>
+
+@if (vm is not null)
 {
     var sides = new[] { vm.A, vm.B };
     var maxBucket = sides.SelectMany(s => s.TcBuckets.Values).DefaultIfEmpty(0).Max();
     var maxBand = sides.SelectMany(s => s.PowerBands).DefaultIfEmpty(0).Max();
-
-    <partial name="_DataStatus" model="data.DataStatus" />
 
     <h2 id="overview-title" class="section-head">@L["Alliances.Overview"]</h2>
     <div class="table-responsive panel panel--flush compare-wrap">
@@ -84,76 +123,92 @@ else
         </table>
     </div>
 
-    <h2 id="tc-title" class="section-head">@L["Alliances.TcLevels"]</h2>
-    <div class="table-responsive panel panel--flush compare-wrap">
-        <table class="data-table alliance-compare" aria-labelledby="tc-title">
-            <thead>
-            <tr>
-                <th scope="col"><span class="visually-hidden">@L["Players.TownCenter"]</span></th>
-                @foreach (var s in sides)
-                {
-                    <th scope="col" class="@AllianceColour.CssClass(s.ColourIndex)"><span class="ally-swatch" aria-hidden="true"></span> <bdi dir="auto">[@s.Tag]</bdi></th>
-                }
-            </tr>
-            </thead>
-            <tbody>
-            @foreach (var label in AllianceCompare.TcBucketLabels)
-            {
-                <tr>
-                    <th scope="row"><span dir="ltr" class="num">@label</span></th>
-                    @foreach (var s in sides)
+    <details class="kc-panel kc-fold sc-compare-fold" open data-section="tc-levels">
+        <summary class="kc-fold-head">
+            <h2 id="tc-title" class="kc-fold-title sc-fold-heading">@L["Alliances.TcLevels"]</h2>
+            <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
+        </summary>
+        <div class="kc-fold-body">
+            <div class="table-responsive compare-wrap">
+                <table class="data-table alliance-compare" aria-labelledby="tc-title">
+                    <thead>
+                    <tr>
+                        <th scope="col"><span class="visually-hidden">@L["Players.TownCenter"]</span></th>
+                        @foreach (var s in sides)
+                        {
+                            <th scope="col" class="@AllianceColour.CssClass(s.ColourIndex)"><span class="ally-swatch" aria-hidden="true"></span> <bdi dir="auto">[@s.Tag]</bdi></th>
+                        }
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var label in AllianceCompare.TcBucketLabels)
                     {
-                        var count = s.TcBuckets.GetValueOrDefault(label);
-                        <td class="bar-cell @AllianceColour.CssClass(s.ColourIndex)">
-                            <span class="ally-bar-count">@Html.Number(count)</span>
-                            <span class="ally-bar" aria-hidden="true"><span class="ally-bar-fill" style="--fill:@Pct(count, maxBucket)"></span></span>
-                        </td>
+                        <tr>
+                            <th scope="row"><span dir="ltr" class="num">@label</span></th>
+                            @foreach (var s in sides)
+                            {
+                                var count = s.TcBuckets.GetValueOrDefault(label);
+                                <td class="bar-cell @AllianceColour.CssClass(s.ColourIndex)">
+                                    <span class="ally-bar-count">@Html.Number(count)</span>
+                                    <span class="ally-bar" aria-hidden="true"><span class="ally-bar-fill" style="--fill:@Pct(count, maxBucket)"></span></span>
+                                </td>
+                            }
+                        </tr>
                     }
-                </tr>
-            }
-            </tbody>
-        </table>
-    </div>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </details>
 
-    <h2 id="spread-title" class="section-head">@L["Alliances.PowerSpread"]</h2>
-    <p class="meta sort-hint">@L["Alliances.PowerSpreadHelp"]</p>
-    <div class="table-responsive panel panel--flush compare-wrap">
-        <table class="data-table alliance-compare" aria-labelledby="spread-title">
-            <thead>
-            <tr>
-                <th scope="col"><span class="visually-hidden">@L["Alliances.Band"]</span></th>
-                @foreach (var s in sides)
-                {
-                    <th scope="col" class="@AllianceColour.CssClass(s.ColourIndex)"><span class="ally-swatch" aria-hidden="true"></span> <bdi dir="auto">[@s.Tag]</bdi></th>
-                }
-            </tr>
-            </thead>
-            <tbody>
-            @for (var i = 0; i < AllianceCompare.PowerBandCount; i++)
-            {
-                var from = i * 100 / AllianceCompare.PowerBandCount;
-                var to = (i + 1) * 100 / AllianceCompare.PowerBandCount;
-                <tr>
-                    <th scope="row"><span dir="ltr" class="num">@from–@to%</span></th>
-                    @foreach (var s in sides)
+    <details class="kc-panel kc-fold sc-compare-fold" data-section="power-spread">
+        <summary class="kc-fold-head">
+            <h2 id="spread-title" class="kc-fold-title sc-fold-heading">@L["Alliances.PowerSpread"]</h2>
+            <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
+        </summary>
+        <div class="kc-fold-body">
+            <p class="meta sort-hint">@L["Alliances.PowerSpreadHelp"]</p>
+            <div class="table-responsive compare-wrap">
+                <table class="data-table alliance-compare" aria-labelledby="spread-title">
+                    <thead>
+                    <tr>
+                        <th scope="col"><span class="visually-hidden">@L["Alliances.Band"]</span></th>
+                        @foreach (var s in sides)
+                        {
+                            <th scope="col" class="@AllianceColour.CssClass(s.ColourIndex)"><span class="ally-swatch" aria-hidden="true"></span> <bdi dir="auto">[@s.Tag]</bdi></th>
+                        }
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @for (var i = 0; i < AllianceCompare.PowerBandCount; i++)
                     {
-                        var count = s.PowerBands.Count > i ? s.PowerBands[i] : 0;
-                        <td class="bar-cell @AllianceColour.CssClass(s.ColourIndex)">
-                            <span class="ally-bar-count">@Html.Number(count)</span>
-                            <span class="ally-bar" aria-hidden="true"><span class="ally-bar-fill" style="--fill:@Pct(count, maxBand)"></span></span>
-                        </td>
+                        var from = i * 100 / AllianceCompare.PowerBandCount;
+                        var to = (i + 1) * 100 / AllianceCompare.PowerBandCount;
+                        <tr>
+                            <th scope="row"><span dir="ltr" class="num">@from–@to%</span></th>
+                            @foreach (var s in sides)
+                            {
+                                var count = s.PowerBands.Count > i ? s.PowerBands[i] : 0;
+                                <td class="bar-cell @AllianceColour.CssClass(s.ColourIndex)">
+                                    <span class="ally-bar-count">@Html.Number(count)</span>
+                                    <span class="ally-bar" aria-hidden="true"><span class="ally-bar-fill" style="--fill:@Pct(count, maxBand)"></span></span>
+                                </td>
+                            }
+                        </tr>
                     }
-                </tr>
-            }
-            </tbody>
-        </table>
-    </div>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </details>
 }
 
-<details class="panel compare-edit" open="@(vm is null ? "open" : null)">
-    <summary class="panel-title">
-        <svg class="summary-chevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg>
-        <span>@L["Alliances.CompareAgain"]</span>
+<details class="kc-panel kc-fold compare-edit" open="@(vm is null ? "open" : null)">
+    <summary class="kc-fold-head">
+        <span class="kc-fold-title">@L["Alliances.CompareAgain"]</span>
+        <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
     </summary>
-    <partial name="_CompareForm" model="new AlliancesIndexVm { CompareA = Model.A, CompareB = Model.B }" />
+    <div class="kc-fold-body">
+        <partial name="_CompareForm" model="new AlliancesIndexVm { CompareA = Model.A, CompareB = Model.B }" />
+    </div>
 </details>

@@ -2435,6 +2435,40 @@
   <data name="KcEv.SortBy" xml:space="preserve"><value>الترتيب حسب</value></data>
   <data name="KcEv.Players" xml:space="preserve"><value>اللاعبون</value></data>
 <!-- end kc batch 5 -->
+<!-- kc batch 3 -->
+  <data name="Scout.Title" xml:space="preserve"><value>الاستكشاف</value></data>
+  <data name="Scout.Lede" xml:space="preserve"><value>ابحث عن أي لاعب أو تحالف أو مملكة يعرفها هذا الموقع.</value></data>
+  <data name="Scout.Type.Label" xml:space="preserve"><value>عمّ تبحث؟</value></data>
+  <data name="Scout.Type.players" xml:space="preserve"><value>اللاعبون</value></data>
+  <data name="Scout.Type.alliances" xml:space="preserve"><value>التحالفات</value></data>
+  <data name="Scout.Type.kingdoms" xml:space="preserve"><value>الممالك</value></data>
+  <data name="Scout.Fold.ExactLookup" xml:space="preserve"><value>تعرف المملكة والوسم؟</value></data>
+  <data name="Scout.Jump.Title" xml:space="preserve"><value>روابط سريعة</value></data>
+  <data name="Scout.Jump.YourKingdom" xml:space="preserve"><value>مملكتك {0}</value></data>
+  <data name="Scout.Jump.YourBoard" xml:space="preserve"><value>أقوى الحكام في المملكة {0}</value></data>
+  <data name="Scout.Jump.Browse" xml:space="preserve"><value>تصفح كل الممالك</value></data>
+  <data name="Scout.Jump.ComparePlayers" xml:space="preserve"><value>قارن اللاعبين</value></data>
+  <data name="Scout.Jump.CompareAlliances" xml:space="preserve"><value>قارن التحالفات</value></data>
+  <data name="Scout.Results.CrossAlliances" xml:space="preserve"><value>ابحث عن تحالفات باسم «{0}»</value></data>
+  <data name="Scout.Results.CrossPlayers" xml:space="preserve"><value>ابحث عن لاعبين باسم «{0}»</value></data>
+  <data name="Scout.Kingdom.Group.Alliances" xml:space="preserve"><value>لوحات التحالفات</value></data>
+  <data name="Scout.Kingdom.Group.Governors" xml:space="preserve"><value>قوة الحكام</value></data>
+  <data name="Scout.Kingdom.Group.Heroes" xml:space="preserve"><value>الأبطال والعتاد</value></data>
+  <data name="Scout.Kingdom.Group.Trials" xml:space="preserve"><value>التقدم والتحديات</value></data>
+  <data name="Scout.Kingdom.YourKingdom" xml:space="preserve"><value>مملكتك</value></data>
+  <data name="Scout.Roster.Open" xml:space="preserve"><value>افتح الملف</value></data>
+  <data name="Scout.Fold.History" xml:space="preserve"><value>السجل</value></data>
+  <data name="Scout.History.Load" xml:space="preserve"><value>عرض السجل</value></data>
+  <data name="Scout.History.Hint" xml:space="preserve"><value>لا يُحمَّل السجل إلا عند طلبه لتبقى هذه الصفحة خفيفة.</value></data>
+  <data name="Scout.Roster.SortLabel" xml:space="preserve"><value>رتّب الأعضاء حسب</value></data>
+  <data name="Scout.Roster.Name" xml:space="preserve"><value>الاسم</value></data>
+  <data name="Scout.Compare.ShareLabel" xml:space="preserve"><value>حصة القوة المشتركة: {0}% لـ {1}، و{2}% لـ {3}</value></data>
+  <data name="Scout.Compare.Versus" xml:space="preserve"><value>مقابل</value></data>
+  <data name="Scout.Profile.HeroesFold" xml:space="preserve"><value>الأبطال</value></data>
+  <data name="Scout.Profile.GearFold" xml:space="preserve"><value>عتاد الحاكم</value></data>
+  <data name="Scout.Compare.TotalPower" xml:space="preserve"><value>إجمالي القوة</value></data>
+  <data name="Scout.Compare.TotalKills" xml:space="preserve"><value>إجمالي الإبادات</value></data>
+<!-- end kc batch 3 -->
   <!-- kc batch 2 -->
   <data name="HomeKc.Admin.Title" xml:space="preserve"><value>موجز الرئيسية والاستلام</value></data>
   <data name="HomeKc.Admin.Items" xml:space="preserve"><value>عدد صفوف الموجز في الرئيسية</value></data>

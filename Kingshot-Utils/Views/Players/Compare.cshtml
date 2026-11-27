@@ -18,17 +18,34 @@
     }
 }
 
-<h1 class="page-title">@L["Players.CompareTitle"]</h1>
+<section class="kc-hero kc-rise" aria-labelledby="compare-title">
+    <span class="kc-sheen" aria-hidden="true"></span>
+    <h1 id="compare-title" class="page-title">@L["Players.CompareTitle"]</h1>
 
-@if (vm is null)
-{
-    <partial name="_ApiProblem" model="data.Status" />
-}
-else
-{
-    <p class="meta compare-count">@L["Players.CompareFound", vm.Rows.Count.ToString(CultureInfo.CurrentCulture), Model.Ids.Count.ToString(CultureInfo.CurrentCulture)]</p>
-    <partial name="_DataStatus" model="data.DataStatus" />
+    @if (vm is null)
+    {
+        <partial name="_ApiProblem" model="data.Status" />
+    }
+    else
+    {
+        <p class="meta compare-count">@L["Players.CompareFound", vm.Rows.Count.ToString(CultureInfo.CurrentCulture), Model.Ids.Count.ToString(CultureInfo.CurrentCulture)]</p>
+        <partial name="_DataStatus" model="data.DataStatus" />
 
+        <dl class="stat-strip" aria-label="@L["Players.CompareTitle"]">
+            <div class="stat sc-stat--lead" data-stat="total-power">
+                <dt>@L["Scout.Compare.TotalPower"]</dt>
+                <dd>@Html.CompactNumber(vm.TotalPower, nullMark: true)</dd>
+            </div>
+            <div class="stat sc-stat--lead" data-stat="total-kills">
+                <dt>@L["Scout.Compare.TotalKills"]</dt>
+                <dd>@Html.CompactNumber(vm.TotalKills, nullMark: true)</dd>
+            </div>
+        </dl>
+    }
+</section>
+
+@if (vm is not null)
+{
     @if (vm.Pending.Count > 0)
     {
         <div class="notice notice--wait" role="status" data-problem="Pending">
@@ -54,7 +71,7 @@ else
     @if (vm.Rows.Count > 0)
     {
         <p class="meta sort-hint" id="compare-hint">@L["Players.SortHint"]</p>
-        <div class="table-responsive panel panel--flush compare-wrap">
+        <div class="table-responsive kc-panel compare-wrap">
             <table class="data-table compare-table" data-sortable aria-describedby="compare-hint">
                 <caption class="visually-hidden">@L["Players.CompareTitle"]</caption>
                 <thead>
@@ -119,10 +136,12 @@ else
     }
 }
 
-<details class="panel compare-edit" open="@(vm is null || vm.Rows.Count == 0 ? "open" : null)">
-    <summary class="panel-title">
-        <svg class="summary-chevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg>
-        <span>@L["Players.CompareAgain"]</span>
+<details class="kc-panel kc-fold compare-edit" open="@(vm is null || vm.Rows.Count == 0 ? "open" : null)">
+    <summary class="kc-fold-head">
+        <span class="kc-fold-title">@L["Players.CompareAgain"]</span>
+        <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
     </summary>
-    <partial name="_CompareForm" model="new LookupFormVm(listText)" />
+    <div class="kc-fold-body">
+        <partial name="_CompareForm" model="new LookupFormVm(listText)" />
+    </div>
 </details>

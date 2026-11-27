@@ -1,9 +1,13 @@
 using System.Globalization;
 using Kingshot_Utils.Access;
+using Kingshot_Utils.Accounts;
 using Kingshot_Utils.Features;
 using Kingshot_Utils.Features.Input;
 using Kingshot_Utils.Features.Kingdoms;
+using Kingshot_Utils.Features.Scout;
 using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.Paging;
+using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
@@ -15,27 +19,40 @@ public sealed class KingdomsController(
     KingdomService kingdoms,
     BrowseOtherGate browse,
     IAccessService access,
-    Kingshot_Utils.Privacy.PlayerRemovals removals
+    ScoutHubBuilder hub,
+    Kingshot_Utils.Privacy.PlayerRemovals removals,
+    ISiteSettingsService settings,
+    HomeKingdomResolver homes
 ) : Controller
 {
     [HttpGet("")]
-    public Task<IActionResult> Index(int page, CancellationToken ct) => IndexView(page, null, false, ct);
+    public async Task<IActionResult> Index(int? page, CancellationToken ct)
+    {
+        var request = PageRequest.From(page, (await settings.GetAsync(ct)).ListPageSize);
+        var list = await kingdoms.ListAsync(request, ct);
+        // A page past the last one goes to the last page, so a stale link still lands on rows.
+        if (list.Model is { } rows && rows.IsEmpty && rows.Total > 0 && rows.Page > 1)
+            return Redirect($"/kingdoms?page={rows.Pages}");
+        var home = await homes.ResolveAsync(ct);
+        return IndexView(list, home is null ? null : new KingdomHome(home.Kid));
+    }
 
     [HttpGet("go")]
-    public Task<IActionResult> Go(string? kid, CancellationToken ct) =>
+    public async Task<IActionResult> Go(string? kid, CancellationToken ct) =>
         IdParsing.TryParseKingdomId(kid, out var id)
-            ? Task.FromResult<IActionResult>(Redirect($"/kingdoms/{id.ToString(CultureInfo.InvariantCulture)}"))
-            : IndexView(1, kid, true, ct);
+            ? Redirect($"/kingdoms/{id.ToString(CultureInfo.InvariantCulture)}")
+            : View("~/Views/Scout/Index.cshtml", await hub.BuildAsync("kingdoms", goValue: kid, goInvalid: true, ct: ct));
 
     [HttpGet("{kid:int}")]
-    public async Task<IActionResult> Details(int kid, CancellationToken ct)
+    public async Task<IActionResult> Details(int kid, string? open, CancellationToken ct)
     {
         if (ValidKid(kid) && await browse.BlockedAsync(kid, ct) is { } gate)
             return this.GatePage(gate);
 
+        var openHistory = string.Equals(open, "history", StringComparison.Ordinal);
         if (!ValidKid(kid))
         {
-            return View(new KingdomDetailsPageVm(kid, PageResult.Invalid<KingdomDetailsVm>()));
+            return View(new KingdomDetailsPageVm(kid, PageResult.Invalid<KingdomDetailsVm>(), OpenHistory: openHistory));
         }
 
         var page = await kingdoms.GetAsync(kid, ct);
@@ -44,7 +61,7 @@ public sealed class KingdomsController(
             Response.StatusCode = StatusCodes.Status404NotFound;
         }
 
-        return View(new KingdomDetailsPageVm(kid, page, await access.CanAsync("player.full-image", ct)));
+        return View(new KingdomDetailsPageVm(kid, page, await access.CanAsync("player.full-image", ct), openHistory));
     }
 
     /// <summary>The board picker submits here; the chosen board has its own address.</summary>
@@ -53,22 +70,34 @@ public sealed class KingdomsController(
         Redirect($"/kingdoms/{kid.ToString(CultureInfo.InvariantCulture)}/boards/{Uri.EscapeDataString(slug ?? string.Empty)}");
 
     [HttpGet("{kid:int}/boards/{slug}")]
-    public async Task<IActionResult> Board(int kid, string slug, CancellationToken ct)
+    public async Task<IActionResult> Board(int kid, string slug, int? page, CancellationToken ct)
     {
         if (ValidKid(kid) && await browse.BlockedAsync(kid, ct) is { } gate)
             return this.GatePage(gate);
 
-        var page = ValidKid(kid) ? await kingdoms.GetBoardAsync(kid, slug, ct) : PageResult.Invalid<BoardVm>();
-        if (page.Status == MightPulseStatus.NotFound)
+        var board = ValidKid(kid) ? await kingdoms.GetBoardAsync(kid, slug, ct) : PageResult.Invalid<BoardVm>();
+        if (board.Status == MightPulseStatus.NotFound)
         {
             Response.StatusCode = StatusCodes.Status404NotFound;
         }
 
-        return View("Leaderboard", new KingdomBoardPageVm(kid, slug, page, await removals.RemovedGovernorIdsAsync(ct)));
+        var request = PageRequest.From(page, (await settings.GetAsync(ct)).ListPageSize);
+        Paged<BoardRowVm>? rows = null;
+        if (board.Model is { } b)
+        {
+            rows = ListSlice.Page(b.Rows, request);
+            // A page past the last one goes to the last page, so a stale link still lands on rows.
+            if (rows.IsEmpty && rows.Total > 0 && rows.Page > 1)
+                return Redirect(
+                    $"/kingdoms/{kid.ToString(CultureInfo.InvariantCulture)}/boards/{Uri.EscapeDataString(slug)}?page={rows.Pages}"
+                );
+        }
+
+        return View("Leaderboard", new KingdomBoardPageVm(kid, slug, board, await removals.RemovedGovernorIdsAsync(ct), rows));
     }
 
-    private async Task<IActionResult> IndexView(int page, string? goValue, bool goInvalid, CancellationToken ct) =>
-        View(nameof(Index), new KingdomsIndexVm(await kingdoms.ListAsync(page, ct), goValue, goInvalid));
+    private IActionResult IndexView(PageResult<Paged<KingdomListItemVm>> page, KingdomHome? home) =>
+        View(nameof(Index), new KingdomsIndexVm(page, Home: home));
 
     private static bool ValidKid(int kid) => IdParsing.TryParseKingdomId(kid.ToString(CultureInfo.InvariantCulture), out _);
 }

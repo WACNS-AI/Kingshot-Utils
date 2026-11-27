@@ -19,7 +19,7 @@ public static class SiteNavigation
         new("home", "/", "Nav.Home", "home", [new("", "/", "Nav.Home")]),
         new(
             "scout",
-            null,
+            "/scout",
             "Nav.Scout",
             "scout",
             [
@@ -62,6 +62,7 @@ public static class SiteNavigation
     private static readonly Dictionary<string, string> TabOfSection = new(StringComparer.Ordinal)
     {
         [""] = "home",
+        ["scout"] = "scout",
         ["players"] = "scout",
         ["alliances"] = "scout",
         ["kingdoms"] = "scout",

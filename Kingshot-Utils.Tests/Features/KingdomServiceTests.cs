@@ -2,6 +2,7 @@ using Kingshot_Utils.Features;
 using Kingshot_Utils.Features.Kingdoms;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
+using Kingshot_Utils.Paging;
 using Kingshot_Utils.Tests.Infrastructure;
 using Microsoft.Extensions.Options;
 
@@ -55,12 +56,12 @@ public class KingdomServiceTests
         var fake = new FakeMightPulseClient();
         fake.Kingdoms.Returns(TestFixtures.Load<KingdomPage>("kingdoms_page.json"));
 
-        var r = await Make(fake).ListAsync(2, default);
+        var r = await Make(fake).ListAsync(new PageRequest(2, 24), default);
 
         Assert.Equal(MightPulseStatus.Ok, r.Status);
-        Assert.Equal((2, KingdomService.PageSize), Assert.Single(fake.KingdomsRequests));
+        Assert.Equal((2, 24), Assert.Single(fake.KingdomsRequests));
         Assert.Equal(109, r.Model!.Pages);
-        Assert.Equal(2614, r.Model.Count);
+        Assert.Equal(2614, r.Model.Total);
         Assert.Equal(1, r.Model.Items[0].Kid);
         Assert.Null(r.Model.Items[0].Name);
     }
@@ -73,7 +74,7 @@ public class KingdomServiceTests
         var fake = new FakeMightPulseClient();
         fake.Kingdoms.Returns(TestFixtures.Load<KingdomPage>("kingdoms_page.json"));
 
-        await Make(fake).ListAsync(page, default);
+        await Make(fake).ListAsync(PageRequest.From(page, 24), default);
 
         Assert.Equal(1, fake.KingdomsRequests.Single().Page);
     }

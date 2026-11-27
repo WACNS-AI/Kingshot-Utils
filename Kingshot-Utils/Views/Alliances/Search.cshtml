@@ -1,14 +1,16 @@
 @using System.Globalization
+@using Kingshot_Utils.Accounts
 @using Kingshot_Utils.Features.Alliances
 @model AllianceSearchVm
 @{
     ViewData["Title"] = L["Search.AlliancesTitle"].Value;
     var inv = CultureInfo.InvariantCulture;
+    var capped = Model.Hits.Total >= Model.MaxResults;
 }
 
 <h1 class="page-title">@L["Search.AlliancesTitle"]</h1>
 
-<section class="panel search-box">
+<section class="kc-panel search-box">
     <partial name="_SearchForm" model="@Model.Query" />
 </section>
 
@@ -16,7 +18,7 @@
 {
     <p class="meta" data-search-short>@L["Search.EnterAlliance"]</p>
 }
-else if (Model.Hits.Count == 0)
+else if (Model.Hits.IsEmpty)
 {
     <div class="notice notice--info" role="status" data-search-empty>
         <span class="notice-swatch" aria-hidden="true"></span>
@@ -25,31 +27,59 @@ else if (Model.Hits.Count == 0)
 }
 else
 {
-    <p class="meta" data-search-count="@Model.Hits.Count">@string.Format(CultureInfo.CurrentCulture, L[Model.Hits.Count >= Model.MaxResults ? "Search.ShowingFirst" : "Search.Found"].Value, Model.Hits.Count)</p>
-    <div class="table-responsive panel panel--flush">
-        <table class="data-table search-results">
-            <thead>
-            <tr>
-                <th scope="col">@L["Search.Alliance"]</th>
-                <th scope="col">@L["Search.Kingdom"]</th>
-                <th scope="col" class="cell-num">@L["Search.Members"]</th>
-                <th scope="col" class="cell-num">@L["Search.Power"]</th>
-            </tr>
-            </thead>
-            <tbody>
-            @foreach (var h in Model.Hits)
-            {
-                <tr data-search-alliance="@h.Kid.ToString(inv):@h.Tag">
-                    <th scope="row">
-                        <a href="/alliances/@h.Kid.ToString(inv)/@Uri.EscapeDataString(h.Tag)"><span dir="ltr">[@h.Tag]</span> <span dir="auto">@h.Name</span></a>
-                    </th>
-                    <td><a href="/kingdoms/@h.Kid.ToString(inv)" class="num">@h.Kid.ToString(inv)</a></td>
-                    <td class="cell-num">@(h.MemberCount is { } m ? m.ToString(inv) : "—")</td>
-                    <td class="cell-num">@(h.Power is { } p ? p.ToString("N0", inv) : "—")</td>
-                </tr>
-            }
-            </tbody>
-        </table>
-    </div>
+    <p class="meta sc-count" data-search-count="@Model.Hits.Total.ToString(inv)">
+        @if (capped)
+        {
+            @string.Format(CultureInfo.CurrentCulture, L["Search.ShowingFirst"].Value, Model.Hits.Total.ToString(inv))
+        }
+        else
+        {
+            @string.Format(CultureInfo.CurrentCulture, L["Search.Found"].Value, Model.Hits.Total.ToString(inv))
+        }
+    </p>
+    <ul class="kc-feed sc-results" aria-label="@L["Search.AlliancesTitle"]">
+        @foreach (var h in Model.Hits.Items)
+        {
+            var kid = h.Kid.ToString(inv);
+            var href = "/alliances/" + kid + "/" + Uri.EscapeDataString(h.Tag);
+            <li class="sc-row" data-search-alliance="@kid:@h.Tag">
+                <span class="kc-feed-icon kc-feed-icon--ember sc-row-icon" aria-hidden="true">@AvatarUrl.Initial(string.IsNullOrWhiteSpace(h.Name) ? h.Tag : h.Name)</span>
+                <div class="sc-row-body">
+                    <a class="sc-row-name" href="@href" dir="auto">@(string.IsNullOrWhiteSpace(h.Name) ? h.Tag : h.Name)</a>
+                    <div class="kc-feed-meta sc-row-meta">
+                        <span class="sc-row-kingdom">
+                            @L["Search.Kingdom"]
+                            <a href="/kingdoms/@kid" class="num" dir="ltr">@kid</a>
+                        </span>
+                        @* The name is the link when there is one; without a name the tag stays the link. *@
+                        @if (string.IsNullOrWhiteSpace(h.Name))
+                        {
+                            <a href="@href" dir="ltr">[@h.Tag]</a>
+                        }
+                        else
+                        {
+                            <span dir="ltr">[@h.Tag]</span>
+                        }
+                        @if (h.MemberCount is { } m)
+                        {
+                            <span class="sc-row-members">@L["Search.Members"] <span class="num" dir="ltr">@m.ToString(inv)</span></span>
+                        }
+                    </div>
+                </div>
+                <span class="sc-row-aside num">
+                    <span class="visually-hidden">@L["Search.Power"]</span>
+                    @Html.CompactNumber(h.Power, nullMark: true)
+                </span>
+            </li>
+        }
+    </ul>
+    <partial name="_Pager" model='Kingshot_Utils.Paging.PagerVm.For(Model.Hits, "page")' />
     <p class="meta search-note">@L["Search.StoredOnly"]</p>
+}
+
+@if (!Model.Empty)
+{
+    <p class="sc-cross">
+        <a href="/players/search?q=@Uri.EscapeDataString(Model.Query)">@string.Format(CultureInfo.CurrentCulture, L["Scout.Results.CrossPlayers"].Value, Model.Query)</a>
+    </p>
 }

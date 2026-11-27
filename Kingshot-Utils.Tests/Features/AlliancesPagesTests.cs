@@ -1,6 +1,12 @@
+using System.Globalization;
 using System.Net;
+using System.Text.RegularExpressions;
+using Kingshot_Utils.Data;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
+using Kingshot_Utils.Privacy;
+using Kingshot_Utils.Settings;
+using Kingshot_Utils.Tests.History;
 using Kingshot_Utils.Tests.Infrastructure;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
@@ -88,26 +94,131 @@ public class AlliancesPagesTests
         var (_, html) = await GetAsync(f, "/alliances/1241/NAM");
 
         Assert.Contains("NewAgeMonarchs", html);
-        Assert.Contains("data-sortable", html);
-        Assert.Contains("data-sort=\"num\"", html);
         Assert.Contains("ally-c", html);
         Assert.Contains("KungfuQwerty", html);
         Assert.DoesNotContain("last_active", html);
-        // Unknown kills in the roster are a short dash that still reads "Not available".
-        Assert.Matches(
-            "<td class=\"cell-num cell-wide\" data-value=\"\"><span class=\"na na--mark\" title=\"Not available\"><span aria-hidden=\"true\">(—|&#x2014;)</span><span class=\"visually-hidden\">Not available</span></span></td>",
-            html
-        );
-        // On phones Kills and Town Center ride as a second line under Power in the same row.
-        Assert.Matches(
-            @"<td class=""cell-num"" data-value=""948555769"">\s*<data[^>]*>949M</data>\s*<span class=""cell-sub roster-sub"" data-roster-sub>\s*<span class=""roster-sub-item"">Kills <data class=""num"" title=""110,591,010"" value=""110591010"">111M</data></span>\s*<span class=""roster-sub-item"">Town Center <data class=""num"" value=""70"">70</data></span>",
-            html
-        );
-        Assert.Matches(@"<th scope=""col"" class=""cell-num cell-wide"" data-sort=""num""", html);
-        Assert.Contains("data-sort-proxy=\"3\" aria-controls=\"roster-table\"", html);
-        Assert.Contains("data-sort-proxy=\"4\" aria-controls=\"roster-table\"", html);
-        // The stat cards above keep the words.
-        Assert.DoesNotMatch("<td[^>]*><span class=\"na\">", html);
+        Assert.DoesNotContain("data-sortable", html);
+        // Sort chips: the active one says so and its link flips the direction; Power is the default.
+        Assert.Contains("<a class=\"kc-chip\" href=\"?sort=power&dir=asc\" aria-current=\"true\"", html);
+        Assert.Contains("href=\"?sort=kills&dir=desc\"", html);
+        Assert.Contains("href=\"?sort=tc&dir=desc\"", html);
+        Assert.Contains("href=\"?sort=rank&dir=asc\"", html);
+        Assert.Contains("href=\"?sort=name&dir=asc\"", html);
+        // Kills and Town Center are in the member summary too (shown from 768px), with the exact value in a title.
+        Assert.Contains("title=\"110,591,010\" value=\"110591010\"", html);
+        // Unknown numbers read "Not available", never 0. Null kills sort last in both directions, so they sit on the last page.
+        var (_, lastPage) = await GetAsync(f, "/alliances/1241/NAM?sort=kills&dir=desc&page=4");
+        Assert.Contains("class=\"na na--mark\"", lastPage);
+        var (_, ascLast) = await GetAsync(f, "/alliances/1241/NAM?sort=kills&dir=asc&page=4");
+        Assert.Contains("class=\"na na--mark\"", ascLast);
+    }
+
+    [Fact]
+    public async Task Details_shows_a_member_fold_per_row()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Alliance.Returns(Full());
+        using var f = FactoryWith(fake);
+
+        var (_, html) = await GetAsync(f, "/alliances/1241/NAM");
+
+        // The default page size is 25, so the first 25 of the 97 fixture rows are folds.
+        Assert.Equal(25, Regex.Matches(html, "class=\"kc-panel kc-fold sc-member\"").Count);
+        Assert.Contains("href=\"/players/134423818\"", html);
+        Assert.Contains("KungfuQwerty", html);
+        Assert.Contains("title=\"110,591,010\"", html);
+    }
+
+    [Fact]
+    public async Task Details_roster_pages_by_list_page_size()
+    {
+        var fake = new FakeMightPulseClient();
+        var full = Full();
+        fake.Alliance.Returns(full with { Members = full.Members!.Take(12).ToList() });
+        using var f = FactoryWith(fake);
+        await f.Services.GetRequiredService<ISiteSettingsService>().SaveAsync(new SiteSettings { ListPageSize = 5 });
+
+        var (_, first) = await GetAsync(f, "/alliances/1241/NAM");
+        Assert.Equal(5, Regex.Matches(first, "class=\"kc-panel kc-fold sc-member\"").Count);
+
+        var (_, third) = await GetAsync(f, "/alliances/1241/NAM?page=3");
+        Assert.Equal(2, Regex.Matches(third, "class=\"kc-panel kc-fold sc-member\"").Count);
+
+        var past = await Client(f).GetAsync("/alliances/1241/NAM?page=9");
+        Assert.Equal(HttpStatusCode.Redirect, past.StatusCode);
+        Assert.Equal("/alliances/1241/NAM?page=3", past.Headers.Location!.OriginalString);
+    }
+
+    [Fact]
+    public async Task Details_sort_param_orders_rows()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Alliance.Returns(Full());
+        using var f = FactoryWith(fake);
+        await f.Services.GetRequiredService<ISiteSettingsService>().SaveAsync(new SiteSettings { ListPageSize = 100 });
+
+        var (_, html) = await GetAsync(f, "/alliances/1241/NAM?sort=name&dir=asc");
+
+        var roster = html[html.IndexOf("class=\"sc-roster\"", StringComparison.Ordinal)..];
+        var names = new[] { "Artshort~THAi", "Eukato", "goldenbass", "KungfuQwerty", "MooTato" };
+        var positions = names.Select(n => roster.IndexOf(n, StringComparison.Ordinal)).ToList();
+        Assert.All(positions, p => Assert.True(p >= 0));
+        Assert.Equal(positions.OrderBy(p => p).ToList(), positions);
+    }
+
+    [Fact]
+    public async Task Details_history_is_not_loaded_until_asked()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Alliance.Returns(Full());
+        using var f = FactoryWith(fake);
+        var db = f.Services.GetRequiredService<IMySqlDb>();
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        await HistoryStoreTests.SeedAlliance(db, 125000066, today.AddDays(-1), "NAM", 2_000_000_000);
+        await HistoryStoreTests.SeedAlliance(db, 125000066, today, "NAM", 2_100_000_000);
+
+        var (_, closed) = await GetAsync(f, "/alliances/1241/NAM");
+
+        var fold = Regex.Match(closed, "<details[^>]*id=\"history\"[^>]*>").Value;
+        Assert.NotEmpty(fold);
+        Assert.DoesNotMatch("\\sopen[\\s>]", fold);
+        Assert.DoesNotContain("data-history=\"alliance\"", closed);
+        Assert.Contains("href=\"/alliances/1241/NAM?open=history#history\"", closed);
+
+        var (_, opened) = await GetAsync(f, "/alliances/1241/NAM?open=history");
+
+        Assert.Matches("<details[^>]*id=\"history\"[^>]*\\sopen[\\s>]", opened);
+        Assert.Contains("data-history=\"alliance\"", opened);
+    }
+
+    [Fact]
+    public async Task History_link_keeps_an_encoded_tag()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Alliance.Returns(Full());
+        using var f = FactoryWith(fake);
+
+        var (_, closed) = await GetAsync(f, "/alliances/1241/A%23B");
+
+        Assert.Contains("href=\"/alliances/1241/A%23B?open=history#history\"", closed);
+    }
+
+    [Fact]
+    public async Task Removed_member_row_has_hook_and_no_link()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Alliance.Returns(Full());
+        using var f = FactoryWith(fake);
+        var removals = f.Services.GetRequiredService<PlayerRemovals>();
+        var id = await removals.RequestAsync("134423818", null, "please", null, CancellationToken.None);
+        Assert.True(await removals.AcceptAsync(id, null, CancellationToken.None));
+
+        var (status, html) = await GetAsync(f, "/alliances/1241/NAM");
+
+        Assert.Equal(HttpStatusCode.OK, status);
+        Assert.Single(Regex.Matches(html, "data-removed-player"));
+        Assert.DoesNotContain("href=\"/players/134423818\"", html);
+        Assert.DoesNotContain("KungfuQwerty", html);
     }
 
     [Fact]
@@ -205,5 +316,30 @@ public class AlliancesPagesTests
         Assert.Equal(HttpStatusCode.OK, status);
         Assert.Contains("dir=\"rtl\"", html);
         Assert.Contains("href=\"/players/134423818\"", html);
+        // The roster controls and the history fold carry their Arabic words.
+        Assert.Contains("رتّب الأعضاء حسب", html);
+        Assert.Contains("السجل", html);
+    }
+
+    [Fact]
+    public async Task Compare_shows_split_bar_only_when_both_totals_known()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Alliance.Returns(Full());
+        using var both = FactoryWith(fake);
+
+        var (_, html) = await GetAsync(both, "/alliances/compare?a=1241:NAM&b=1250:XyZ");
+
+        var m = Regex.Match(html, "--kc-split: ?([0-9.]+)%");
+        Assert.True(m.Success, "no split bar when both totals are known");
+        Assert.InRange(double.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture), 0, 100);
+
+        var emptyFake = new FakeMightPulseClient();
+        emptyFake.Alliance.Returns(Full() with { Members = [] });
+        using var none = FactoryWith(emptyFake);
+
+        var (_, noSplit) = await GetAsync(none, "/alliances/compare?a=1241:NAM&b=1250:XyZ");
+
+        Assert.DoesNotContain("--kc-split:", noSplit);
     }
 }

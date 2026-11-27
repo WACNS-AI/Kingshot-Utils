@@ -1,3 +1,5 @@
+using Kingshot_Utils.Paging;
+
 namespace Kingshot_Utils.Features.Kingdoms;
 
 /// <summary>One row of the kingdoms browser. Name is null for kingdoms without one.</summary>
@@ -10,8 +12,6 @@ public sealed record KingdomListItemVm(
     long? AllianceCount,
     int? PowerRank
 );
-
-public sealed record KingdomListVm(int Page, int Pages, int Count, IReadOnlyList<KingdomListItemVm> Items);
 
 /// <summary>Shares of the kingdom governor power held by its strongest 1, 10 and 20 governors (0..1 each).</summary>
 public sealed record PowerConcentration(double Top1, double Top10, double Top20)
@@ -99,12 +99,33 @@ public sealed record BoardVm
     public IReadOnlyList<BoardRowVm> Rows { get; init; } = [];
 }
 
-public sealed record KingdomsIndexVm(PageResult<KingdomListVm> Page, string? GoValue = null, bool GoInvalid = false);
+public sealed record KingdomsIndexVm(
+    PageResult<Paged<KingdomListItemVm>> Page,
+    string? GoValue = null,
+    bool GoInvalid = false,
+    KingdomHome? Home = null
+);
 
-public sealed record KingdomDetailsPageVm(int Kid, PageResult<KingdomDetailsVm> Page, bool FullImageAllowed = false);
+/// <summary>The viewer's home kingdom, shown as a chip on the kingdoms list.</summary>
+public sealed record KingdomHome(int Kid);
+
+/// <param name="OpenHistory">True when the URL asks for the history (<c>?open=history</c>); the history query runs only then.</param>
+public sealed record KingdomDetailsPageVm(
+    int Kid,
+    PageResult<KingdomDetailsVm> Page,
+    bool FullImageAllowed = false,
+    bool OpenHistory = false
+);
 
 /// <param name="RemovedIds">Governor IDs on the removal list: their board rows keep the rank but show no name or link.</param>
-public sealed record KingdomBoardPageVm(int Kid, string Slug, PageResult<BoardVm> Page, IReadOnlySet<string>? RemovedIds = null)
+/// <param name="Rows">The one page of rows shown, sliced from <c>Page.Model.Rows</c>; null when there is no board.</param>
+public sealed record KingdomBoardPageVm(
+    int Kid,
+    string Slug,
+    PageResult<BoardVm> Page,
+    IReadOnlySet<string>? RemovedIds = null,
+    Paged<BoardRowVm>? Rows = null
+)
 {
     public bool IsRemoved(string? governorId) => governorId is not null && RemovedIds?.Contains(governorId) == true;
 }

@@ -1,14 +1,16 @@
 @using System.Globalization
+@using Kingshot_Utils.Accounts
 @using Kingshot_Utils.Features.Players
 @model PlayerSearchVm
 @{
     ViewData["Title"] = L["Search.PlayersTitle"].Value;
     var inv = CultureInfo.InvariantCulture;
+    var capped = Model.Hits.Total >= Model.MaxResults;
 }
 
 <h1 class="page-title">@L["Search.PlayersTitle"]</h1>
 
-<section class="panel search-box" aria-labelledby="lookup-title">
+<section class="kc-panel search-box" aria-labelledby="lookup-title">
     <h2 id="lookup-title" class="visually-hidden">@L["Players.LookupTitle"]</h2>
     <partial name="_LookupForm" model="new LookupFormVm(Model.Query)" />
 </section>
@@ -17,7 +19,7 @@
 {
     <p class="meta" data-search-short>@string.Format(CultureInfo.CurrentCulture, L["Search.TooShort"].Value, Model.MinChars)</p>
 }
-else if (Model.Hits.Count == 0)
+else if (Model.Hits.IsEmpty)
 {
     <div class="notice notice--info" role="status" data-search-empty>
         <span class="notice-swatch" aria-hidden="true"></span>
@@ -26,50 +28,53 @@ else if (Model.Hits.Count == 0)
 }
 else
 {
-    <p class="meta" data-search-count="@Model.Hits.Count">@string.Format(CultureInfo.CurrentCulture, L[Model.Hits.Count >= Model.MaxResults ? "Search.ShowingFirst" : "Search.Found"].Value, Model.Hits.Count)</p>
-    <div class="table-responsive panel panel--flush">
-        <table class="data-table search-results">
-            <thead>
-            <tr>
-                <th scope="col">@L["Search.Name"]</th>
-                <th scope="col">@L["Search.Kingdom"]</th>
-                <th scope="col">@L["Search.Alliance"]</th>
-                <th scope="col" class="cell-num">@L["Search.Power"]</th>
-            </tr>
-            </thead>
-            <tbody>
-            @foreach (var h in Model.Hits)
-            {
-                <tr data-search-player="@h.GovernorId.ToString(inv)">
-                    <th scope="row">
-                        <a href="/players/@h.GovernorId.ToString(inv)" dir="auto">@h.NickName</a>
-                        <span class="cell-sub cell-mute num" dir="ltr">@h.GovernorId.ToString(inv)<partial name="_CopyButton" model="@h.GovernorId.ToString(inv)" /></span>
-                    </th>
-                    <td>
+    <p class="meta sc-count" data-search-count="@Model.Hits.Total.ToString(inv)">
+        @if (capped)
+        {
+            @string.Format(CultureInfo.CurrentCulture, L["Search.ShowingFirst"].Value, Model.Hits.Total.ToString(inv))
+        }
+        else
+        {
+            @string.Format(CultureInfo.CurrentCulture, L["Search.Found"].Value, Model.Hits.Total.ToString(inv))
+        }
+    </p>
+    <ul class="kc-feed sc-results" aria-label="@L["Search.PlayersTitle"]">
+        @foreach (var h in Model.Hits.Items)
+        {
+            var gid = h.GovernorId.ToString(inv);
+            <li class="sc-row" data-search-player="@gid">
+                <span class="kc-feed-icon kc-feed-icon--gold sc-row-icon" aria-hidden="true">@AvatarUrl.Initial(h.NickName)</span>
+                <div class="sc-row-body">
+                    <a class="sc-row-name" href="/players/@gid" dir="auto">@h.NickName</a>
+                    <div class="kc-feed-meta sc-row-meta">
                         @if (h.Kid is { } kid)
                         {
-                            <a href="/kingdoms/@kid.ToString(inv)" class="num">@kid.ToString(inv)</a>
+                            <span class="sc-row-kingdom">
+                                @L["Search.Kingdom"]
+                                <a href="/kingdoms/@kid.ToString(inv)" class="num" dir="ltr">@kid.ToString(inv)</a>
+                            </span>
                         }
-                        else
-                        {
-                            <span class="cell-mute">—</span>
-                        }
-                    </td>
-                    <td dir="ltr">
                         @if (h.AllianceTag is { } tag && h.Kid is { } akid)
                         {
-                            <a href="/alliances/@akid.ToString(inv)/@Uri.EscapeDataString(tag)">[@tag]</a>
+                            <a href="/alliances/@akid.ToString(inv)/@Uri.EscapeDataString(tag)" dir="ltr">[@tag]</a>
                         }
-                        else
-                        {
-                            <span class="cell-mute">—</span>
-                        }
-                    </td>
-                    <td class="cell-num">@Html.CompactNumber(h.Power, nullMark: true)</td>
-                </tr>
-            }
-            </tbody>
-        </table>
-    </div>
+                        <span class="sc-row-id num" dir="ltr">@gid<partial name="_CopyButton" model="gid" /></span>
+                    </div>
+                </div>
+                <span class="sc-row-aside num">
+                    <span class="visually-hidden">@L["Search.Power"]</span>
+                    @Html.CompactNumber(h.Power, nullMark: true)
+                </span>
+            </li>
+        }
+    </ul>
+    <partial name="_Pager" model='Kingshot_Utils.Paging.PagerVm.For(Model.Hits, "page")' />
     <p class="meta search-note">@L["Search.StoredOnly"]</p>
+}
+
+@if (!Model.TooShort)
+{
+    <p class="sc-cross">
+        <a href="/alliances/search?q=@Uri.EscapeDataString(Model.Query)">@string.Format(CultureInfo.CurrentCulture, L["Scout.Results.CrossAlliances"].Value, Model.Query)</a>
+    </p>
 }
