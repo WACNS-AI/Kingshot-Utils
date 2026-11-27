@@ -520,13 +520,13 @@ public class SiteCssTests
     private static bool HasSelector(string css, string className) => Regex.IsMatch(css, Regex.Escape("." + className) + @"(?![\w-])");
 
     [Fact]
-    public void Batch_2_block_exists_once_at_the_end()
+    public void Batch_2_block_exists_once_and_is_followed_only_by_delimited_batches()
     {
         var css = SiteCss;
         Assert.Equal(1, Regex.Matches(css, Regex.Escape(Batch2Open)).Count);
         Assert.Equal(1, Regex.Matches(css, Regex.Escape(Batch2Close)).Count);
         var after = css[(css.IndexOf(Batch2Close, StringComparison.Ordinal) + Batch2Close.Length)..];
-        Assert.Empty(after.Trim());
+        Assert.Empty(Regex.Replace(after, @"/\* ==== kc batch [^*]*==== \*/.*?/\* ==== end kc batch [^*]*==== \*/", "", RegexOptions.Singleline).Trim());
     }
 
     [Fact]
