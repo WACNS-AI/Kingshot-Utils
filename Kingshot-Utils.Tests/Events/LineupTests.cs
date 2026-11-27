@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.RegularExpressions;
 using Kingshot_Utils.Controllers;
 using Kingshot_Utils.Events;
 using Kingshot_Utils.Tests.Admin;
@@ -103,6 +104,69 @@ public class LineupTests
 
         await owner.PostFormAsync(url, url + "/lineup/unpublish", new());
         Assert.Equal(HttpStatusCode.NotFound, (await s.GetAsync($"/sign-ups/{ev.Code}/lineup")).StatusCode);
+    }
+
+    /// <summary>The governor IDs listed in the bench fold of a published lineup page.</summary>
+    private static List<string> BenchIds(string html)
+    {
+        var fold = Regex.Match(html, "<details[^>]*data-lineup-bench[^>]*>.*?</details>", RegexOptions.Singleline).Value;
+        return Regex.Matches(fold, "data-lineup-member=\"([^\"]+)\"").Select(m => m.Groups[1].Value).ToList();
+    }
+
+    [Fact]
+    public async Task Public_lineup_pages_the_bench()
+    {
+        using var env = new EventsEnv();
+        await env.Configure(s => s with { ListPageSize = 3 });
+        var typeId = await env.Types.AddAsync(
+            new EventType(
+                0,
+                "bench-teams",
+                new Dictionary<string, string> { ["en"] = "Bench teams" },
+                new Dictionary<string, string>(),
+                true,
+                97,
+                HasTeams: true,
+                Teams: 2,
+                RowsPerTeam: 2,
+                RowSize: 2,
+                MaxSignups: 0,
+                DeadlineMinutes: 0,
+                DurationMinutes: 60,
+                AskAvailability: false,
+                AskTroopType: false,
+                AskTroopTier: false,
+                TroopTierMax: 0,
+                AskTruegold: false,
+                TruegoldMax: 0,
+                AskNote: false,
+                Repeat: null
+            )
+        );
+        var type = (await env.Types.GetAsync(typeId!.Value))!;
+        var ev = (await env.Events.CreateAsync(type, env.Now.AddHours(48), null, false))!;
+        for (var i = 0; i < 14; i++)
+        {
+            var id = (100000 + i).ToString();
+            env.KnowPlayer(id, name: "P" + i, power: (i + 1) * 1_000_000);
+            await env.Signups.AddByOwnerAsync(ev, type, new SignupInput(id, null, null, null, null, null));
+        }
+        var lineup = env.Get<LineupService>();
+        Assert.True(await lineup.SuggestAsync(ev, type));
+        await lineup.SetPublishedAsync(ev, true);
+
+        var s = new UserSession(env.Site);
+        var page1 = await (await s.GetAsync($"/sign-ups/{ev.Code}/lineup")).Content.ReadAsStringAsync();
+        Assert.Contains("data-lineup-team=\"1\"", page1);
+        var bench1 = BenchIds(page1);
+        Assert.Equal(3, bench1.Count);
+        Assert.Contains("bench=2", page1);
+
+        var page2 = await (await s.GetAsync($"/sign-ups/{ev.Code}/lineup?bench=2")).Content.ReadAsStringAsync();
+        var bench2 = BenchIds(page2);
+        Assert.Single(bench2);
+        Assert.Empty(bench1.Intersect(bench2));
+        Assert.Equal(4, bench1.Concat(bench2).Distinct().Count());
     }
 
     [Fact]

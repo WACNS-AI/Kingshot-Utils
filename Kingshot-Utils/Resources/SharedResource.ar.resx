@@ -2414,6 +2414,27 @@
   <data name="Admin.Keys.Breaker.Closed" xml:space="preserve"><value>تعمل</value></data>
   <data name="Admin.Keys.Breaker.Open" xml:space="preserve"><value>متوقفة</value></data>
 <!-- end kc batch 8 -->
+<!-- kc batch 5 -->
+  <data name="KcEv.NextUp" xml:space="preserve"><value>التالي</value></data>
+  <data name="KcEv.NextUpNone" xml:space="preserve"><value>لا توجد فعالية مجدولة. عد قريبًا.</value></data>
+  <data name="KcEv.StartsIn" xml:space="preserve"><value>تبدأ بعد</value></data>
+  <data name="KcEv.SignUp" xml:space="preserve"><value>سجّل الآن</value></data>
+  <data name="KcEv.OpenCount" xml:space="preserve"><value>{0} مفتوحة الآن</value></data>
+  <data name="KcEv.NoneOpen" xml:space="preserve"><value>لا شيء مفتوح الآن</value></data>
+  <data name="KcEv.HuntCount" xml:space="preserve"><value>{0} مطاردات مسجلة</value></data>
+  <data name="KcEv.HuntNone" xml:space="preserve"><value>لا توجد مطاردات مسجلة بعد</value></data>
+  <data name="KcEv.TileKingdom" xml:space="preserve"><value>فعاليات المملكة</value></data>
+  <data name="KcEv.KingdomN" xml:space="preserve"><value>المملكة {0}</value></data>
+  <data name="KcEv.PickKingdom" xml:space="preserve"><value>اختر مملكة</value></data>
+  <data name="KcEv.OtherKingdom" xml:space="preserve"><value>فعاليات مملكة أخرى</value></data>
+  <data name="KcEv.Upcoming" xml:space="preserve"><value>القادمة والمفتوحة</value></data>
+  <data name="KcEv.Past" xml:space="preserve"><value>الفعاليات السابقة</value></data>
+  <data name="KcEv.LoadPast" xml:space="preserve"><value>عرض الفعاليات السابقة</value></data>
+  <data name="KcEv.PastNone" xml:space="preserve"><value>لا توجد فعاليات سابقة بعد.</value></data>
+  <data name="KcEv.CloseIn" xml:space="preserve"><value>يُغلق التسجيل بعد</value></data>
+  <data name="KcEv.SortBy" xml:space="preserve"><value>الترتيب حسب</value></data>
+  <data name="KcEv.Players" xml:space="preserve"><value>اللاعبون</value></data>
+<!-- end kc batch 5 -->
 <!-- kc batch 3 -->
   <data name="Scout.Title" xml:space="preserve"><value>الاستكشاف</value></data>
   <data name="Scout.Lede" xml:space="preserve"><value>ابحث عن أي لاعب أو تحالف أو مملكة يعرفها هذا الموقع.</value></data>

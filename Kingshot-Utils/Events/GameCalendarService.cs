@@ -26,7 +26,7 @@ public sealed class GameCalendarService(EventTypeStore types, EventStore events,
 
         var items = new List<CalendarItem>();
         var known = new HashSet<(long, DateTime)>();
-        foreach (var e in await events.UpcomingAsync(now, until, ct))
+        foreach (var e in await events.UpcomingAsync(now, until, MaxItems, ct))
         {
             if (!byId.TryGetValue(e.TypeId, out var t))
                 continue;

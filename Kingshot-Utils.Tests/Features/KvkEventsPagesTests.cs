@@ -85,7 +85,7 @@ public class KvkEventsPagesTests
     }
 
     [Fact]
-    public async Task Events_redirects_to_home_kingdom_or_shows_form()
+    public async Task Events_hub_has_the_kingdom_form_and_go_redirects()
     {
         using var f = FactoryWith(new FakeMightPulseClient());
 
@@ -94,8 +94,8 @@ public class KvkEventsPagesTests
 
         await SetHome(f, 1241);
         var res = await Client(f).GetAsync("/events");
-        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
-        Assert.Equal("/events/1241", res.Headers.Location!.OriginalString);
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Contains("href=\"/events/1241\"", await res.Content.ReadAsStringAsync());
 
         var go = await Client(f).GetAsync("/events/go?kid=7");
         Assert.Equal("/events/7", go.Headers.Location!.OriginalString);
@@ -271,6 +271,60 @@ public class KvkEventsPagesTests
         Assert.Contains("datetime=\"2026-10-27T07:33:20Z\"", html);
         Assert.Contains("Mystic Divination", html);
         Assert.Contains("Deals", html);
+    }
+
+    [Fact]
+    public async Task Kingdom_events_are_folds_with_the_first_open()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Events.Returns(
+            new KingdomEventsDto
+            {
+                Kid = 1241,
+                Categories =
+                [
+                    new EventCategoryDto
+                    {
+                        Name = "Deals",
+                        Events =
+                        [
+                            new KingdomEventDto
+                            {
+                                Name = "Mystic Divination",
+                                BeginTs = 1793000000,
+                                EndTs = 1793086400,
+                            },
+                        ],
+                    },
+                    new EventCategoryDto
+                    {
+                        Name = "Wars",
+                        Events =
+                        [
+                            new KingdomEventDto
+                            {
+                                Name = "Bear Hunt",
+                                BeginTs = 1793000000,
+                                EndTs = 1793086400,
+                            },
+                        ],
+                    },
+                ],
+            }
+        );
+        using var f = FactoryWith(fake);
+
+        var (_, html) = await GetAsync(f, "/events/1241");
+
+        var folds = Regex.Matches(html, "<details[^>]*data-category[^>]*>").Select(m => m.Value).ToList();
+        Assert.Equal(2, folds.Count);
+        Assert.Matches("<details class=\"kc-panel kc-fold\" data-category\\s+open>", folds[0]);
+        Assert.DoesNotMatch("\\sopen[\\s>]", folds[1]);
+        Assert.Contains("kc-fold-head", html);
+        Assert.Contains("kc-fold-body", html);
+        Assert.Contains("class=\"kc-feed\"", html);
+        Assert.Equal(2, Regex.Matches(html, "data-event").Count);
+        Assert.Contains("<time data-local=", html);
     }
 
     [Fact]

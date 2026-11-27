@@ -2414,6 +2414,27 @@
   <data name="Admin.Keys.Breaker.Closed" xml:space="preserve"><value>Flowing</value></data>
   <data name="Admin.Keys.Breaker.Open" xml:space="preserve"><value>Paused</value></data>
 <!-- end kc batch 8 -->
+<!-- kc batch 5 -->
+  <data name="KcEv.NextUp" xml:space="preserve"><value>Next up</value></data>
+  <data name="KcEv.NextUpNone" xml:space="preserve"><value>No event is scheduled. Check back soon.</value></data>
+  <data name="KcEv.StartsIn" xml:space="preserve"><value>Starts in</value></data>
+  <data name="KcEv.SignUp" xml:space="preserve"><value>Sign up</value></data>
+  <data name="KcEv.OpenCount" xml:space="preserve"><value>{0} open now</value></data>
+  <data name="KcEv.NoneOpen" xml:space="preserve"><value>None open right now</value></data>
+  <data name="KcEv.HuntCount" xml:space="preserve"><value>{0} hunts recorded</value></data>
+  <data name="KcEv.HuntNone" xml:space="preserve"><value>No hunts recorded yet</value></data>
+  <data name="KcEv.TileKingdom" xml:space="preserve"><value>Kingdom events</value></data>
+  <data name="KcEv.KingdomN" xml:space="preserve"><value>Kingdom {0}</value></data>
+  <data name="KcEv.PickKingdom" xml:space="preserve"><value>Pick a kingdom</value></data>
+  <data name="KcEv.OtherKingdom" xml:space="preserve"><value>Another kingdom's events</value></data>
+  <data name="KcEv.Upcoming" xml:space="preserve"><value>Upcoming and open</value></data>
+  <data name="KcEv.Past" xml:space="preserve"><value>Past events</value></data>
+  <data name="KcEv.LoadPast" xml:space="preserve"><value>Show past events</value></data>
+  <data name="KcEv.PastNone" xml:space="preserve"><value>No past events yet.</value></data>
+  <data name="KcEv.CloseIn" xml:space="preserve"><value>Sign-ups close in</value></data>
+  <data name="KcEv.SortBy" xml:space="preserve"><value>Sort by</value></data>
+  <data name="KcEv.Players" xml:space="preserve"><value>Players</value></data>
+<!-- end kc batch 5 -->
 <!-- kc batch 3 -->
   <data name="Scout.Title" xml:space="preserve"><value>Scout</value></data>
   <data name="Scout.Lede" xml:space="preserve"><value>Find any player, alliance or kingdom this site knows about.</value></data>

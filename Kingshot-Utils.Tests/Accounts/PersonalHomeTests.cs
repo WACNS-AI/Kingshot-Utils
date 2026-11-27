@@ -53,7 +53,10 @@ public class PersonalHomeTests
         Assert.Equal((1241, (string?)null), await StoredAsync(f, player.UserId!.Value));
 
         Assert.Equal("/kvk/1241", SignInFlowTests.Loc(await player.GetAsync("/kvk")));
-        Assert.Equal("/events/1241", SignInFlowTests.Loc(await player.GetAsync("/events")));
+        // /events is now the Events hub (batch 5): no redirect, and its kingdom tile links the player's home kingdom.
+        var hub = await player.GetAsync("/events");
+        Assert.Equal(HttpStatusCode.OK, hub.StatusCode);
+        Assert.Contains("href=\"/events/1241\"", await hub.Content.ReadAsStringAsync());
         // Visitors who are not signed in keep the site's home.
         Assert.Equal("/kvk/2585", SignInFlowTests.Loc(await new UserSession(f).GetAsync("/kvk")));
     }

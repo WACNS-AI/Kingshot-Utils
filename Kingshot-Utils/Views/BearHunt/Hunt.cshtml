@@ -1,13 +1,16 @@
 @using System.Globalization
 @using Kingshot_Utils.Controllers
 @using Kingshot_Utils.Features
+@using Kingshot_Utils.Paging
 @model BearHuntHuntVm
 @{
     ViewData["Title"] = L["BearHunt.HuntTitle"].Value;
     var inv = CultureInfo.InvariantCulture;
     var h = Model.Hunt;
     var s = Model.Summary;
+    var sort = Model.Sort;
     string N(long n) => n.ToString("N0", NumberHtmlExtensions.DisplayFormat());
+    string SortHref(string key) => key == "damage" ? "/bear-hunt/" + h.Id.ToString(inv) : "/bear-hunt/" + h.Id.ToString(inv) + "?sort=" + key;
 }
 <p class="meta"><a href="/bear-hunt">@L["BearHunt.BackToReport"]</a></p>
 <h1 class="page-title">@L["BearHunt.HuntTitle"]</h1>
@@ -23,31 +26,47 @@
 {
     <p class="meta"><a href="/admin/bear-hunt/@h.Id.ToString(inv)" data-bearhunt-manage>@L["BearHunt.ManageHunt"]</a></p>
 }
-<ul class="stat-row">
-    <li class="stat-tile"><span class="stat-label">@L["BearHunt.Expected"]</span><span class="stat-value">@N(s.Expected)</span></li>
-    <li class="stat-tile"><span class="stat-label">@L["BearHunt.JoinedOfMarked"]</span><span class="stat-value">@(s.Marked == 0 ? "—" : $"{N(s.Joined)} / {N(s.Marked)}")</span></li>
-    <li class="stat-tile" data-hunt-total><span class="stat-label">@L["BearHunt.TotalDamage"]</span><span class="stat-value">@Html.CompactNumber(s.TotalDamage)</span></li>
-</ul>
 
-@if (Model.Entries.Count == 0)
+<div class="kc-ev-stats">
+    <div class="kc-count">
+        <span class="kc-count-label">@L["BearHunt.Expected"]</span>
+        <span class="kc-count-value">@N(s.Expected)</span>
+    </div>
+    <div class="kc-count">
+        <span class="kc-count-label">@L["BearHunt.JoinedOfMarked"]</span>
+        <span class="kc-count-value">@(s.Marked == 0 ? "—" : $"{N(s.Joined)} / {N(s.Marked)}")</span>
+    </div>
+    <div class="kc-count" data-hunt-total>
+        <span class="kc-count-label">@L["BearHunt.TotalDamage"]</span>
+        <span class="kc-count-value">@Html.CompactNumber(s.TotalDamage)</span>
+    </div>
+</div>
+
+<nav class="kc-ev-sortbar" aria-label="@L["KcEv.SortBy"]">
+    <a href="@SortHref("damage")" aria-current="@(sort == "damage" ? "true" : null)">@L["BearHunt.Damage"]</a>
+    <a href="@SortHref("rank")" aria-current="@(sort == "rank" ? "true" : null)">@L["BearHunt.Rank"]</a>
+    <a href="@SortHref("row")" aria-current="@(sort == "row" ? "true" : null)">@L["BearHunt.Row"]</a>
+</nav>
+
+@if (Model.Entries.Total == 0)
 {
     <p class="meta" data-entries-empty>@L["BearHunt.NoResults"]</p>
 }
 else
 {
-    <div class="table-responsive panel panel--flush">
-        <table class="data-table log-table" data-sortable data-hunt-results>
+    <div class="table-responsive kc-panel">
+        <table class="data-table log-table" data-hunt-results>
             <thead>
             <tr>
                 <th scope="col">@L["BearHunt.Player"]</th>
-                <th scope="col" data-sort="num"><button type="button">@L["BearHunt.Damage"]</button></th>
-                <th scope="col" data-sort="num"><button type="button">@L["BearHunt.Rank"]</button></th>
-                <th scope="col" data-sort="num"><button type="button">@L["BearHunt.Row"]</button></th>
+                <th scope="col" aria-sort="@(sort == "damage" ? "descending" : null)">@L["BearHunt.Damage"]</th>
+                <th scope="col" aria-sort="@(sort == "rank" ? "ascending" : null)">@L["BearHunt.Rank"]</th>
+                <th scope="col" aria-sort="@(sort == "row" ? "ascending" : null)">@L["BearHunt.Row"]</th>
                 <th scope="col">@L["BearHunt.Joined"]</th>
             </tr>
             </thead>
             <tbody>
-            @foreach (var e in Model.Entries)
+            @foreach (var e in Model.Entries.Items)
             {
                 <tr data-hunt-entry="@e.PlayerKey">
                     <td>
@@ -70,4 +89,5 @@ else
             </tbody>
         </table>
     </div>
+    <partial name="_Pager" model='PagerVm.For(Model.Entries, "page")' />
 }

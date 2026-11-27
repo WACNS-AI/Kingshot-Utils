@@ -371,6 +371,18 @@ public class EventServiceTests
     }
 
     [Fact]
+    public async Task Calendar_is_capped_in_sql()
+    {
+        using var env = new EventsEnv();
+        for (var i = 0; i < 40; i++)
+            await env.EventAsync(inHours: 1 + i); // all inside the 7-day window
+
+        var cal = await env.Get<GameCalendarService>().GetAsync(CultureInfo.GetCultureInfo("en"));
+
+        Assert.Equal(GameCalendarService.MaxItems, cal.Items.Count);
+    }
+
+    [Fact]
     public async Task Projected_occurrences_fill_the_window()
     {
         using var env = new EventsEnv();

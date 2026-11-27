@@ -1,3 +1,4 @@
+using Kingshot_Utils.Paging;
 using Kingshot_Utils.Settings;
 
 namespace Kingshot_Utils.BearHunt;
@@ -24,5 +25,29 @@ public sealed class BearHuntService(BearHuntStore store, ISiteSettingsService se
             return null;
         var entries = await store.EntriesAsync(id, ct);
         return (hunt, BearHuntStats.Summarize(hunt, entries), entries);
+    }
+
+    /// <summary>One hunt with its headline numbers and one page of its lines, sorted by <paramref name="sort"/>, or null when it does not exist.</summary>
+    public async Task<(Hunt Hunt, HuntSummary Summary, Paged<HuntEntry> Entries)?> HuntPageAsync(
+        long id,
+        string sort,
+        PageRequest page,
+        CancellationToken ct = default
+    )
+    {
+        if (await store.GetAsync(id, ct) is not { } hunt)
+            return null;
+        var summary = await store.SummaryAsync(hunt, ct);
+        var entries = await store.EntriesPageAsync(id, sort, page, ct);
+        return (hunt, summary, entries);
+    }
+
+    /// <summary>One page of hunts, newest first, each with its headline numbers. Only this page's lines are loaded.</summary>
+    public async Task<Paged<HuntSummary>> HuntsPageAsync(PageRequest page, CancellationToken ct = default)
+    {
+        var hunts = await store.HuntsPageAsync(page, ct);
+        var entries = await store.EntriesForAsync(hunts.Items.Select(h => h.Id), ct);
+        var summaries = hunts.Items.Select(h => BearHuntStats.Summarize(h, entries)).ToList();
+        return new Paged<HuntSummary>(summaries, hunts.Page, hunts.Size, hunts.Total);
     }
 }

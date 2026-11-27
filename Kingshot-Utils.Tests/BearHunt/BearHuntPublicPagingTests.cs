@@ -1,0 +1,188 @@
+using System.Net;
+using System.Text.RegularExpressions;
+using Kingshot_Utils.BearHunt;
+using Kingshot_Utils.Settings;
+using Kingshot_Utils.Tests.Events;
+using Kingshot_Utils.Tests.Infrastructure;
+
+namespace Kingshot_Utils.Tests.BearHunt;
+
+public class BearHuntPublicPagingTests
+{
+    private static async Task<string> GetAsync(EventsEnv env, string path)
+    {
+        var response = await new UserSession(env.Site).GetAsync(path);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return await response.Content.ReadAsStringAsync();
+    }
+
+    private static int Count(string html, string needle) => Regex.Matches(html, Regex.Escape(needle)).Count;
+
+    private static List<string> EntryKeys(string html) =>
+        Regex.Matches(html, "data-hunt-entry=\"([^\"]+)\"").Select(m => m.Groups[1].Value).ToList();
+
+    [Fact]
+    public async Task Hunts_table_is_paged_over_all_hunts_not_just_the_window()
+    {
+        using var env = new EventsEnv();
+        await env.Configure(s => s with { ListPageSize = 5, BearHuntRecentHunts = 3 });
+        var store = env.Get<BearHuntStore>();
+        for (var i = 0; i < 12; i++)
+            await store.CreateAsync(env.Now.AddDays(-i), null, null, null);
+
+        var page1 = await GetAsync(env, "/bear-hunt");
+        var page2 = await GetAsync(env, "/bear-hunt?hunts=3");
+
+        Assert.Contains("data-bearhunt-window=\"3\"", page1);
+        Assert.Equal(5, Count(page1, "data-hunt=\""));
+        Assert.Contains("href=\"/bear-hunt?hunts=2\"", page1);
+        Assert.Equal(2, Count(page2, "data-hunt=\""));
+    }
+
+    [Fact]
+    public async Task Hunt_results_are_paged_and_sorted_on_the_server()
+    {
+        using var env = new EventsEnv();
+        await env.Configure(s => s with { ListPageSize = 5 });
+        var store = env.Get<BearHuntStore>();
+        var s = await env.Get<ISiteSettingsService>().GetAsync();
+        var hunt = await store.CreateAsync(env.Now, null, null, null);
+        string[] names = ["Ann", "Bo", "Cy", "Dee", "Eve", "Fay", "Gus", "Hal"];
+        foreach (var name in names)
+            await store.AddAsync(hunt.Id, name, null, s);
+        var lines = (await store.EntriesAsync(hunt.Id)).ToDictionary(e => e.Name!);
+        // damage 1M..8M in name order; ranks are shuffled so rank order differs from damage order
+        var ranks = new Dictionary<string, int>
+        {
+            ["Ann"] = 5,
+            ["Bo"] = 2,
+            ["Cy"] = 8,
+            ["Dee"] = 1,
+            ["Eve"] = 7,
+            ["Fay"] = 3,
+            ["Gus"] = 6,
+            ["Hal"] = 4,
+        };
+        await store.SaveEntriesAsync(
+            hunt,
+            names.Select((n, i) => new EntryEdit(lines[n].Id, true, true, (i + 1) * 1_000_000L, ranks[n], i + 1)).ToList()
+        );
+        var url = $"/bear-hunt/{hunt.Id}";
+
+        var byDamage = await GetAsync(env, url);
+        var byRank = await GetAsync(env, url + "?sort=rank");
+        var bogus = await GetAsync(env, url + "?sort=bogus");
+        var page2 = await GetAsync(env, url + "?page=2");
+
+        Assert.Equal(5, EntryKeys(byDamage).Count);
+        Assert.Equal("name:dee", EntryKeys(byRank)[0]);
+        Assert.Equal(EntryKeys(byDamage), EntryKeys(bogus));
+        Assert.Equal(3, EntryKeys(page2).Count);
+        Assert.DoesNotContain("data-sortable", byRank);
+        Assert.Contains("href=\"/bear-hunt/" + hunt.Id + "?sort=rank\"", byDamage);
+        // the total is over every line, not just the page on screen (1M + 2M + ... + 8M)
+        var tile = Regex.Match(byDamage, "data-hunt-total>(.*?)</div>", RegexOptions.Singleline).Groups[1].Value;
+        Assert.Contains("value=\"36000000\"", tile);
+    }
+
+    [Fact]
+    public async Task Hunt_sort_column_carries_a_real_aria_sort_attribute()
+    {
+        using var env = new EventsEnv();
+        var store = env.Get<BearHuntStore>();
+        var s = await env.Get<ISiteSettingsService>().GetAsync();
+        var hunt = await store.CreateAsync(env.Now, null, null, null);
+        await store.AddAsync(hunt.Id, "Ann", null, s);
+        var url = $"/bear-hunt/{hunt.Id}";
+
+        var byDamage = await GetAsync(env, url);
+        var byRank = await GetAsync(env, url + "?sort=rank");
+
+        Assert.Equal(1, Count(byDamage, "aria-sort=\"descending\""));
+        Assert.Equal(1, Count(byRank, "aria-sort=\"ascending\""));
+        Assert.DoesNotContain("aria-sort=&quot;", byDamage);
+        Assert.DoesNotContain("aria-sort=&quot;", byRank);
+    }
+
+    [Fact]
+    public async Task Attendance_unreliable_and_promotion_are_sliced()
+    {
+        using var env = new EventsEnv();
+        await env.Configure(s => s with { ListPageSize = 5 });
+        var store = env.Get<BearHuntStore>();
+        var s = await env.Get<ISiteSettingsService>().GetAsync();
+        var hunt = await store.CreateAsync(env.Now, null, null, null);
+        string[] names = ["Ann", "Bo", "Cy", "Dee", "Eve", "Fay", "Gus"];
+        foreach (var name in names)
+            await store.AddAsync(hunt.Id, name, null, s);
+        var lines = (await store.EntriesAsync(hunt.Id)).ToDictionary(e => e.Name!);
+        await store.SaveEntriesAsync(hunt, names.Select(n => new EntryEdit(lines[n].Id, true, true, 1_000_000L, null, null)).ToList());
+
+        var page1 = await GetAsync(env, "/bear-hunt");
+        var page2 = await GetAsync(env, "/bear-hunt?attendance=2");
+
+        Assert.Equal(5, Count(page1, "data-attendance=\""));
+        Assert.Contains("href=\"/bear-hunt?attendance=2\"", page1);
+        Assert.Equal(2, Count(page2, "data-attendance=\""));
+        Assert.Contains("data-bearhunt-attendance", page1);
+        // paging the fold must keep it open; page 1 keeps it closed
+        var foldTag1 = Regex.Match(page1, "<details[^>]*data-bearhunt-attendance[^>]*>").Value;
+        var foldTag2 = Regex.Match(page2, "<details[^>]*data-bearhunt-attendance[^>]*>").Value;
+        Assert.DoesNotContain(" open", foldTag1);
+        Assert.Contains(" open", foldTag2);
+    }
+
+    [Fact]
+    public async Task Public_page_keeps_every_hook()
+    {
+        using var env = new EventsEnv();
+        var store = env.Get<BearHuntStore>();
+        var s = await env.Get<ISiteSettingsService>().GetAsync();
+        var hunt = await store.CreateAsync(env.Now, 1, "Good run", null);
+        await store.AddAsync(hunt.Id, "Ann", "123456789", s);
+        await store.AddAsync(hunt.Id, "Bo", null, s);
+
+        var html = await GetAsync(env, "/bear-hunt");
+
+        foreach (
+            var hook in new[]
+            {
+                "data-bearhunt-window",
+                "data-bearhunt-trend",
+                "data-bearhunt-top",
+                "data-bearhunt-unreliable",
+                "data-bearhunt-promotion",
+                "data-bearhunt-attendance",
+                "data-hunt-table",
+                "data-hunt=",
+            }
+        )
+            Assert.Contains(hook, html);
+        Assert.DoesNotContain("data-bearhunt-empty", html);
+        Assert.DoesNotContain("data-sortable", html);
+    }
+
+    [Fact]
+    public async Task Empty_report_still_shows_the_notice()
+    {
+        using var env = new EventsEnv();
+
+        var html = await GetAsync(env, "/bear-hunt");
+
+        Assert.Contains("data-bearhunt-empty", html);
+        Assert.DoesNotContain("data-bearhunt-trend", html);
+        Assert.DoesNotContain("data-hunt-table", html);
+    }
+
+    [Fact]
+    public async Task Local_time_on_the_hunt_page()
+    {
+        using var env = new EventsEnv();
+        var store = env.Get<BearHuntStore>();
+        var hunt = await store.CreateAsync(env.Now, 1, null, null);
+
+        var html = await GetAsync(env, $"/bear-hunt/{hunt.Id}");
+
+        Assert.Matches("<time[^>]*data-local", html);
+    }
+}

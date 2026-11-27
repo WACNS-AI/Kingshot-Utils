@@ -7,6 +7,7 @@
     ViewData["Title"] = L["Events.Title"].Value;
     var data = Model.Page;
     var e = data?.Model;
+    var inv = CultureInfo.InvariantCulture;
 }
 @section Head {
     @if (data?.Status == MightPulseStatus.Pending)
@@ -15,16 +16,8 @@
     }
 }
 
-<h1 class="page-title">@L["Events.Title"]</h1>
-
-@await Component.InvokeAsync("GameCalendar")
-
-@if (data is null)
-{
-    <p class="lede">@L["Events.Lede"]</p>
-    <partial name="_KingdomGoForm" model='new KingdomGoFormVm("/events/go", "Events.GoTitle", Model.GoValue, Model.GoInvalid)' />
-    return;
-}
+<p class="kc-ev-meta"><a href="/events"><span aria-hidden="true" class="kc-ev-arrow">←</span> @L["Nav.Events"]</a></p>
+<h1 class="page-title">@L["Events.ForKingdom", Model.Kid!.Value.ToString(inv)]</h1>
 
 @if (e is null)
 {
@@ -33,10 +26,7 @@
     return;
 }
 
-<p class="lede">
-    @L["Events.ForKingdom", Model.Kid!.Value.ToString(CultureInfo.InvariantCulture)]
-    @L["Events.LocalTimes"]
-</p>
+<p class="kc-feed-meta">@L["Events.LocalTimes"]</p>
 <partial name="_DataStatus" model="data.DataStatus" />
 
 @if (e.Categories.Count == 0)
@@ -46,27 +36,36 @@
 
 @foreach (var (cat, i) in e.Categories.Select((c, i) => (c, i)))
 {
-    <section aria-labelledby="cat-@i" data-category>
-        <h2 id="cat-@i" class="section-head">@EventNames.Display(L, cat.Name)</h2>
-        <ul class="event-list panel panel--flush">
-            @foreach (var ev in cat.Events)
-            {
-                <li class="event-item" data-event>
-                    <span class="event-name">@EventNames.Display(L, ev.Name)</span>
-                    <span class="event-when">
-                        @if (ev.BeginIso is null && ev.EndIso is null)
-                        {
-                            if (!string.IsNullOrWhiteSpace(ev.When)) { <span class="num" dir="ltr">@ev.When</span> }
-                            else { @Html.NotAvailable() }
-                        }
-                        else
-                        {
-                            <span class="event-time"><span class="event-time-label">@L["Events.Starts"]</span> @Html.LocalTime(ev.BeginIso)</span>
-                            <span class="event-time"><span class="event-time-label">@L["Events.Ends"]</span> @Html.LocalTime(ev.EndIso)</span>
-                        }
-                    </span>
-                </li>
-            }
-        </ul>
-    </section>
+    <details class="kc-panel kc-fold" data-category @(i == 0 ? "open" : "")>
+        <summary class="kc-fold-head">
+            <span class="kc-fold-title">@EventNames.Display(L, cat.Name)</span>
+            <span class="kc-chip">@cat.Events.Count.ToString(inv)</span>
+            <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
+        </summary>
+        <div class="kc-fold-body">
+            <div class="kc-feed">
+                @foreach (var ev in cat.Events)
+                {
+                    <div class="kc-feed-row kc-ev-row--plain" data-event>
+                        <span class="kc-feed-icon kc-feed-icon--ember" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16"/></svg></span>
+                        <span>
+                            <span class="kc-feed-title" dir="auto">@EventNames.Display(L, ev.Name)</span>
+                            <span class="kc-feed-meta">
+                                @if (ev.BeginIso is null && ev.EndIso is null)
+                                {
+                                    if (!string.IsNullOrWhiteSpace(ev.When)) { <span class="num" dir="ltr">@ev.When</span> }
+                                    else { @Html.NotAvailable() }
+                                }
+                                else
+                                {
+                                    <span class="event-time"><span class="event-time-label">@L["Events.Starts"]</span> @Html.LocalTime(ev.BeginIso)</span>
+                                    <span class="event-time"><span class="event-time-label">@L["Events.Ends"]</span> @Html.LocalTime(ev.EndIso)</span>
+                                }
+                            </span>
+                        </span>
+                    </div>
+                }
+            </div>
+        </div>
+    </details>
 }

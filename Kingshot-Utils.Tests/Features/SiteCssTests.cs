@@ -330,6 +330,12 @@ public class SiteCssTests
         }
     }
 
+    /// <summary>A later batch's own marked block (batch 5 is appended after 1b).</summary>
+    private static readonly Regex LaterBatch = new(
+        @"/\* ==== kc batch \d[^*]*\*/.*?/\* ==== end kc batch [^*]*\*/",
+        RegexOptions.Singleline | RegexOptions.Compiled
+    );
+
     [Fact]
     public void Batch_1b_block_is_marked_once_and_later_blocks_are_marked()
     {

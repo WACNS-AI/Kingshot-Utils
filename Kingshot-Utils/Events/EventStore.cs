@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.DomainEvents;
+using Kingshot_Utils.Paging;
 using MySqlConnector;
 
 namespace Kingshot_Utils.Events;
@@ -162,6 +163,78 @@ public sealed class EventStore(IMySqlDb db, IDomainEventPublisher events, TimePr
         )
             .Select(r => r.ToEvent())
             .ToList();
+
+    /// <summary>Like <see cref="UpcomingAsync(DateTime, DateTime, CancellationToken)"/>, at most <paramref name="limit"/> events.</summary>
+    public async Task<IReadOnlyList<EventInstance>> UpcomingAsync(
+        DateTime fromUtc,
+        DateTime toUtc,
+        int limit,
+        CancellationToken ct = default
+    ) => (
+            await db.QueryAsync<Row>(
+                $"SELECT {Columns} FROM events WHERE cancelled = FALSE AND ends_utc > @fromUtc AND starts_utc < @toUtc ORDER BY starts_utc, id LIMIT @limit",
+                new
+                {
+                    fromUtc,
+                    toUtc,
+                    limit,
+                },
+                ct: ct
+            )
+        ).Select(r => r.ToEvent()).ToList();
+
+    /// <summary>One page of <see cref="UpcomingAsync(DateTime, DateTime, CancellationToken)"/>, soonest first, with the total.</summary>
+    public async Task<Paged<EventInstance>> UpcomingPageAsync(
+        DateTime fromUtc,
+        DateTime toUtc,
+        PageRequest page,
+        CancellationToken ct = default
+    )
+    {
+        const string where = "cancelled = FALSE AND ends_utc > @fromUtc AND starts_utc < @toUtc";
+        var total = await db.ExecuteScalarAsync<long>($"SELECT COUNT(*) FROM events WHERE {where}", new { fromUtc, toUtc }, ct);
+        page = page.ClampTo(total);
+        var rows = await db.QueryAsync<Row>(
+            $"SELECT {Columns} FROM events WHERE {where} ORDER BY starts_utc, id LIMIT @Size OFFSET @Offset",
+            new
+            {
+                fromUtc,
+                toUtc,
+                page.Size,
+                page.Offset,
+            },
+            ct: ct
+        );
+        return Paged<EventInstance>.Of(rows.Select(r => r.ToEvent()).ToList(), total, page);
+    }
+
+    /// <summary>One page of the events that have ended (cancelled ones left out), newest first, with the total.</summary>
+    public async Task<Paged<EventInstance>> PastPageAsync(DateTime nowUtc, PageRequest page, CancellationToken ct = default)
+    {
+        const string where = "cancelled = FALSE AND ends_utc <= @nowUtc";
+        var total = await db.ExecuteScalarAsync<long>($"SELECT COUNT(*) FROM events WHERE {where}", new { nowUtc }, ct);
+        page = page.ClampTo(total);
+        var rows = await db.QueryAsync<Row>(
+            $"SELECT {Columns} FROM events WHERE {where} ORDER BY starts_utc DESC, id DESC LIMIT @Size OFFSET @Offset",
+            new
+            {
+                nowUtc,
+                page.Size,
+                page.Offset,
+            },
+            ct: ct
+        );
+        return Paged<EventInstance>.Of(rows.Select(r => r.ToEvent()).ToList(), total, page);
+    }
+
+    /// <summary>How many events still take sign-ups: not cancelled or closed, before the deadline, of an enabled type.</summary>
+    public async Task<long> CountOpenAsync(DateTime nowUtc, CancellationToken ct = default) =>
+        await db.ExecuteScalarAsync<long>(
+            "SELECT COUNT(*) FROM events e JOIN event_types t ON t.id = e.type_id "
+                + "WHERE e.cancelled = FALSE AND e.closed = FALSE AND e.deadline_utc > @nowUtc AND t.enabled = TRUE",
+            new { nowUtc },
+            ct
+        );
 
     /// <summary>The type's next event that has not ended and is not cancelled: what the stable "next" link opens.</summary>
     public async Task<EventInstance?> NextForTypeAsync(long typeId, DateTime now, CancellationToken ct = default) =>

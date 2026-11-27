@@ -1,6 +1,7 @@
 using Kingshot_Utils.Data;
 using Kingshot_Utils.DomainEvents;
 using Kingshot_Utils.Events;
+using Kingshot_Utils.Paging;
 using Kingshot_Utils.Privacy;
 using Kingshot_Utils.Settings;
 
@@ -54,6 +55,15 @@ public sealed class BearHuntStore(IMySqlDb db, IDomainEventPublisher events, Tim
         public HuntEntry ToEntry() => new(Id, HuntId, PlayerKey, GovernorId, Name, Expected, Joined, Damage, RankNo, RowNo);
     }
 
+    private sealed class SummaryRow
+    {
+        public long Expected { get; set; }
+        public long Joined { get; set; }
+        public long Marked { get; set; }
+        public long DamageCount { get; set; }
+        public long? TotalDamage { get; set; }
+    }
+
     private const string HuntColumns =
         "id AS Id, hunt_utc AS HuntUtc, event_id AS EventId, trap AS Trap, note AS Note, updated_utc AS UpdatedUtc";
 
@@ -100,6 +110,22 @@ public sealed class BearHuntStore(IMySqlDb db, IDomainEventPublisher events, Tim
             .Select(r => r.ToHunt())
             .ToList();
 
+    public async Task<long> CountAsync(CancellationToken ct = default) =>
+        await db.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM bear_hunts", null, ct);
+
+    /// <summary>One page of hunts, newest first, with the total.</summary>
+    public async Task<Paged<Hunt>> HuntsPageAsync(PageRequest page, CancellationToken ct = default)
+    {
+        var total = await CountAsync(ct);
+        page = page.ClampTo(total);
+        var rows = await db.QueryAsync<HuntRow>(
+            $"SELECT {HuntColumns} FROM bear_hunts ORDER BY hunt_utc DESC, id DESC LIMIT @Size OFFSET @Offset",
+            new { page.Size, page.Offset },
+            ct: ct
+        );
+        return Paged<Hunt>.Of(rows.Select(r => r.ToHunt()).ToList(), total, page);
+    }
+
     public async Task<bool> UpdateAsync(long id, DateTime huntUtc, int? trap, string? note, CancellationToken ct = default) =>
         await db.ExecuteAsync(
             "UPDATE bear_hunts SET hunt_utc = @huntUtc, trap = @trap, note = @note, updated_utc = @now WHERE id = @id",
@@ -137,6 +163,47 @@ public sealed class BearHuntStore(IMySqlDb db, IDomainEventPublisher events, Tim
         )
             .Select(r => r.ToEntry())
             .ToList();
+    }
+
+    /// <summary>
+    /// One page of a hunt's lines in the order of <paramref name="sort"/>: "rank" or "row"; anything else is "damage".
+    /// The ORDER BY text comes from this switch only, never from the input.
+    /// </summary>
+    public async Task<Paged<HuntEntry>> EntriesPageAsync(long huntId, string sort, PageRequest page, CancellationToken ct = default)
+    {
+        var order = sort switch
+        {
+            "rank" => "rank_no IS NULL, rank_no, damage IS NULL, damage DESC, name, id",
+            "row" => "row_no IS NULL, row_no, damage IS NULL, damage DESC, name, id",
+            _ => "damage IS NULL, damage DESC, rank_no IS NULL, rank_no, name, id",
+        };
+        var total = await db.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM bear_hunt_entries WHERE hunt_id = @huntId", new { huntId }, ct);
+        page = page.ClampTo(total);
+        var rows = await db.QueryAsync<EntryRow>(
+            $"SELECT {EntryColumns} FROM bear_hunt_entries WHERE hunt_id = @huntId ORDER BY {order} LIMIT @Size OFFSET @Offset",
+            new
+            {
+                huntId,
+                page.Size,
+                page.Offset,
+            },
+            ct: ct
+        );
+        return Paged<HuntEntry>.Of(rows.Select(r => r.ToEntry()).ToList(), total, page);
+    }
+
+    /// <summary>A hunt's headline numbers in one query; the same figures as <see cref="BearHuntStats.Summarize"/>.</summary>
+    public async Task<HuntSummary> SummaryAsync(Hunt hunt, CancellationToken ct = default)
+    {
+        var row = (
+            await db.QuerySingleOrDefaultAsync<SummaryRow>(
+                "SELECT COALESCE(SUM(expected),0) AS Expected, COALESCE(SUM(joined = TRUE),0) AS Joined, COUNT(joined) AS Marked, "
+                    + "COUNT(damage) AS DamageCount, SUM(damage) AS TotalDamage FROM bear_hunt_entries WHERE hunt_id = @id",
+                new { id = hunt.Id },
+                ct: ct
+            )
+        )!;
+        return new HuntSummary(hunt, (int)row.Expected, (int)row.Joined, (int)row.Marked, row.DamageCount == 0 ? null : row.TotalDamage);
     }
 
     public async Task<HuntEntry?> GetEntryAsync(long id, CancellationToken ct = default) =>
