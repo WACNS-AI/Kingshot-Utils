@@ -17,6 +17,7 @@ public class MigrationRunnerTests
         foreach (
             var table in new[]
             {
+                "advisor_accounts",
                 "site_requests",
                 "governor_claims",
                 "governor_links",
@@ -118,6 +119,7 @@ public class MigrationRunnerTests
                 "0037_gift_source_kingshot_optimizer",
                 "0038_gift_code_expiry_check",
                 "0039_request_log_static_utc_index",
+                "0040_advisor_accounts",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );
@@ -131,6 +133,7 @@ public class MigrationRunnerTests
 
         var tables = await db.QueryAsync<string>("SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE()");
         Assert.Contains("site_settings", tables, StringComparer.OrdinalIgnoreCase);
+        Assert.Contains("advisor_accounts", tables, StringComparer.OrdinalIgnoreCase);
         Assert.Equal(1, await db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM schema_migrations WHERE version = 1"));
         Assert.Equal(1, await db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM api_key_accounts WHERE group_key = 'default'"));
 

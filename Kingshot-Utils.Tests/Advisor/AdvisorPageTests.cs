@@ -1,0 +1,66 @@
+using System.Net;
+using System.Text.RegularExpressions;
+using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.MightPulse.Dtos;
+using Kingshot_Utils.MightPulse.Keys;
+using Kingshot_Utils.Tests.Accounts;
+using Kingshot_Utils.Tests.Infrastructure;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Kingshot_Utils.Tests.Advisor;
+
+public sealed class AdvisorPageTests
+{
+    [Fact]
+    public async Task SavesAndRefreshesAccountWithoutLosingManualFieldsOrExposingThemToAnotherUser()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Player.Returns(new PlayerDto { Player = new() { NickName = "Test Governor", Kid = 2585, TownCenterLevel = 25 } });
+        var next = DateTimeOffset.UtcNow.AddDays(1).ToUnixTimeSeconds();
+        fake.Events.Returns(new KingdomEventsDto
+        {
+            Categories = [new() { Name = "Events", Events = [new() { Name = "Upcoming Officer Project", BeginTs = next, EndTs = next + 86400 }] }],
+        });
+
+        using var site = TestSignInStartupFilter
+            .UseTestSignIn(new SiteFactory())
+            .ConfigureTestServices(services =>
+            {
+                services.AddSingleton<IMightPulseClientFactory>(new FakeMightPulseClientFactory(fake));
+                services.AddSingleton<IApiKeyStore>(new FakeApiKeyStore().Add(1));
+            });
+
+        var player = await UserSession.SignedInAsync(site, SignInFlowTests.Id("Google", "advisor-primary"));
+        var other = await UserSession.SignedInAsync(site, SignInFlowTests.Id("Google", "advisor-other"));
+        var form = new Dictionary<string, string>
+        {
+            ["Account.GovernorId"] = "183828662",
+            ["Account.TownCenter"] = "24",
+            ["Account.Range"] = "24",
+            ["Account.Bread"] = "2000000",
+            ["Account.BreadInChests"] = "3000000",
+            ["Account.AdditionalAccountDetails"] = "Private advisor note",
+        };
+
+        for (var i = 0; i < 11; i++)
+            form[$"Account.Troops[{i}].Infantry"] = i == 7 ? "21899" : "";
+
+        var saved = await player.PostFormAsync("/advisor", "/advisor", form);
+        Assert.Equal(HttpStatusCode.Redirect, saved.StatusCode);
+
+        form["refreshProfile"] = "true";
+        var refreshed = await player.PostFormAsync("/advisor", "/advisor", form);
+        Assert.Equal(HttpStatusCode.Redirect, refreshed.StatusCode);
+
+        var html = await (await player.GetAsync("/advisor")).Content.ReadAsStringAsync();
+        Assert.Contains("Test Governor", html);
+        Assert.Contains("Upcoming Officer Project", html);
+        Assert.Contains("Private advisor note", html);
+        Assert.Contains("95,000,000", html);
+        Assert.Matches(new Regex("name=\"Account.Troops\\[7\\]\\.Infantry\"[^>]*value=\"21899\""), html);
+
+        var otherHtml = await (await other.GetAsync("/advisor")).Content.ReadAsStringAsync();
+        Assert.DoesNotContain("Test Governor", otherHtml);
+        Assert.DoesNotContain("Private advisor note", otherHtml);
+    }
+}
