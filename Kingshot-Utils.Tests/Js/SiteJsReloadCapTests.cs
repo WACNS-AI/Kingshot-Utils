@@ -164,6 +164,29 @@ public class SiteJsReloadCapTests
         Assert.True(p.ExitCode == 0, output);
     }
 
+    /// <summary>A countdown added after load (an in-place refresh swaps content in) is still ticked by the one interval.</summary>
+    [Fact]
+    public void Site_js_ticks_countdowns_added_after_load()
+    {
+        var node = FindNode();
+        if (node is null)
+            return; // Node is optional on build machines.
+
+        var harness = Path.Combine(RepoRoot(), "Kingshot-Utils.Tests", "Js", "countdown-harness.js");
+        var psi = new ProcessStartInfo(node)
+        {
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+        };
+        psi.ArgumentList.Add(harness);
+        psi.ArgumentList.Add(SiteJs);
+        using var p = Process.Start(psi)!;
+        var output = p.StandardOutput.ReadToEnd() + p.StandardError.ReadToEnd();
+        Assert.True(p.WaitForExit(30_000));
+        Assert.True(p.ExitCode == 0, output);
+    }
+
     private static string? FindNode()
     {
         var names = OperatingSystem.IsWindows() ? new[] { "node.exe" } : new[] { "node" };
