@@ -1248,11 +1248,6 @@ body {
   font-weight: 500;
 }
 
-.signin .btn {
-  inline-size: 100%;
-  margin-block-start: 16px;
-}
-
 .signin .notice {
   margin-block-end: 16px;
 }
@@ -3128,7 +3123,6 @@ th[aria-sort="descending"] .sort-up {
 .avatar--lg.avatar--initial { font-size: var(--ks-text-xl); }
 
 .acct { inline-size: 100%; max-inline-size: 40rem; margin-inline: auto; display: grid; gap: 16px; }
-.acct-email { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 2px 0 0; overflow-wrap: anywhere; }
 .acct-tag { padding: 1px 8px; border-radius: var(--ks-radius-sm); background: var(--ks-tint-indigo); color: var(--ks-ink); font-size: var(--ks-text-sm); font-weight: 600; }
 .acct-section .section-head { margin-block-start: 8px; }
 .acct-section .meta { margin-block: 8px 0; }

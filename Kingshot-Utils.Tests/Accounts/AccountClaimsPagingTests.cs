@@ -113,6 +113,31 @@ public class AccountClaimsPagingTests
     }
 
     [Fact]
+    public async Task Open_claim_is_on_page_one_even_when_older_than_many_decided_claims()
+    {
+        using var f = NewSite();
+        var user = await SignInAsync(f, "claimant");
+        var holder = await SignInAsync(f, "holder");
+        var open = (await SeedAsync(f, user, 1))[0];
+        var db = f.Services.GetRequiredService<IMySqlDb>();
+        for (var i = 0; i < 6; i++)
+        {
+            await db.ExecuteAsync(
+                """
+                INSERT INTO governor_claims (governor_id, claimant_user_id, holder_user_id, code, screenshot_type, status, created_utc, decided_utc)
+                VALUES (@gid, @user, @holder, 'ABCDEF', 'image/png', 'rejected', DATE_ADD(UTC_TIMESTAMP(6), INTERVAL 1 DAY), UTC_TIMESTAMP(6))
+                """,
+                new { gid = $"80000{i}", user, holder }
+            );
+        }
+
+        var page = await Claims(f).ForClaimantPagedAsync(user, PageRequest.From(1, 3));
+
+        Assert.Equal(7, page.Total);
+        Assert.Equal(open, page.Items[0].Id);
+    }
+
+    [Fact]
     public async Task Account_page_shows_one_page_of_claims_and_the_pager()
     {
         using var f = NewSite();

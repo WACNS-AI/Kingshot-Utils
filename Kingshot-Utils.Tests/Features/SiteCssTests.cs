@@ -8,7 +8,7 @@ namespace Kingshot_Utils.Tests.Features;
 /// </summary>
 public class SiteCssTests
 {
-    private static string RepoRoot()
+    internal static string RepoRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Kingshot-Utils.slnx")))
@@ -17,7 +17,7 @@ public class SiteCssTests
         return dir!.FullName;
     }
 
-    private static string SiteCss => File.ReadAllText(Path.Combine(RepoRoot(), "Kingshot-Utils", "wwwroot", "css", "site.css"));
+    internal static string SiteCss => File.ReadAllText(Path.Combine(RepoRoot(), "Kingshot-Utils", "wwwroot", "css", "site.css"));
 
     private static string Layout => File.ReadAllText(Path.Combine(RepoRoot(), "Kingshot-Utils", "Views", "Shared", "_Layout.cshtml"));
 
@@ -25,7 +25,7 @@ public class SiteCssTests
     private static readonly Regex Declaration = new(@"(--ks-[\w-]+)\s*:\s*([^;]+);", RegexOptions.Compiled);
 
     /// <summary>The first <c>:root { … }</c> block: the token definitions.</summary>
-    private static Dictionary<string, string> RootTokens(string css)
+    internal static Dictionary<string, string> RootTokens(string css)
     {
         var block = RootBlock.Match(css);
         Assert.True(block.Success, "site.css has no :root token block");
@@ -33,7 +33,7 @@ public class SiteCssTests
     }
 
     /// <summary>Resolves a token to its six-digit hex, following <c>var(--ks-…)</c> references.</summary>
-    private static string Hex(Dictionary<string, string> tokens, string name)
+    internal static string Hex(Dictionary<string, string> tokens, string name)
     {
         for (var depth = 0; depth < 10; depth++)
         {
@@ -58,7 +58,7 @@ public class SiteCssTests
         return 0.2126 * Channel(1) + 0.7152 * Channel(3) + 0.0722 * Channel(5);
     }
 
-    private static double Contrast(string a, string b)
+    internal static double Contrast(string a, string b)
     {
         var la = Luminance(a);
         var lb = Luminance(b);
