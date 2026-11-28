@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using Dapper;
 using Kingshot_Utils.Data;
+using Kingshot_Utils.Paging;
 
 namespace Kingshot_Utils.Accounts;
 
@@ -167,31 +168,37 @@ public sealed class GovernorClaimStore(IMySqlDb db, TimeProvider time)
     public Task<IReadOnlyList<GovernorClaim>> RecentDecidedAsync(int take, CancellationToken ct = default) =>
         QueryAsync($"{Select} WHERE c.status <> 'open' ORDER BY c.decided_utc DESC, c.id DESC LIMIT @take", new { take }, ct);
 
-    /// <summary>All open claims and the account's most recent decided claims, newest first.</summary>
-    public Task<IReadOnlyList<GovernorClaim>> ForClaimantAsync(long userId, int take, CancellationToken ct = default) =>
-        QueryAsync(
-            $"""
-            {Select}
-            WHERE c.claimant_user_id = @userId AND (
-                c.status = 'open' OR c.id IN (
-                    SELECT recent.id FROM (
-                        SELECT id FROM governor_claims
-                        WHERE claimant_user_id = @userId AND status <> 'open'
-                        ORDER BY created_utc DESC, id DESC LIMIT @take
-                    ) recent
-                )
-            )
-            ORDER BY c.created_utc DESC, c.id DESC
-            """,
-            new { userId, take },
+    /// <summary>One page of the account's own claims, newest first, counted in SQL.</summary>
+    public async Task<Paged<GovernorClaim>> ForClaimantPagedAsync(long userId, PageRequest page, CancellationToken ct = default)
+    {
+        var total = await db.QuerySingleOrDefaultAsync<long>(
+            "SELECT COUNT(*) FROM governor_claims WHERE claimant_user_id = @userId",
+            new { userId },
+            ct: ct
+        );
+        var rows = await QueryAsync(
+            $"{Select} WHERE c.claimant_user_id = @userId ORDER BY (c.status = 'open') DESC, c.created_utc DESC, c.id DESC LIMIT @Size OFFSET @Offset",
+            new
+            {
+                userId,
+                Size = page.Size,
+                Offset = page.Offset,
+            },
             ct
         );
+        return Paged<GovernorClaim>.Of(rows, total, page);
+    }
 
-    /// <summary>Approved claims that took an ID from this account since <paramref name="since"/>, newest first.</summary>
-    public Task<IReadOnlyList<GovernorClaim>> MovedAwayFromAsync(long userId, DateTime since, CancellationToken ct = default) =>
+    /// <summary>Approved claims that took an ID from this account since <paramref name="since"/>, newest first, at most <paramref name="take"/>.</summary>
+    public Task<IReadOnlyList<GovernorClaim>> MovedAwayFromAsync(long userId, DateTime since, int take, CancellationToken ct = default) =>
         QueryAsync(
-            $"{Select} WHERE c.holder_user_id = @userId AND c.status = 'approved' AND c.decided_utc >= @since ORDER BY c.decided_utc DESC",
-            new { userId, since },
+            $"{Select} WHERE c.holder_user_id = @userId AND c.status = 'approved' AND c.decided_utc >= @since ORDER BY c.decided_utc DESC LIMIT @take",
+            new
+            {
+                userId,
+                since,
+                take,
+            },
             ct
         );
 

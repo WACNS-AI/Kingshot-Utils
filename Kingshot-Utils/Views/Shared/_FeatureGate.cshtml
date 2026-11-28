@@ -15,7 +15,7 @@
             <p class="notice-text">@L["FeatureGate.SignIn"]</p>
             @if (canSignIn)
             {
-                <a class="btn btn-primary" href="/signin?returnUrl=@Uri.EscapeDataString(returnUrl)">@L["FeatureGate.SignInAction"]</a>
+                <a class="kc-btn" href="/signin?returnUrl=@Uri.EscapeDataString(returnUrl)">@L["FeatureGate.SignInAction"]</a>
             }
         </div>
     </div>
@@ -26,7 +26,7 @@ else if (Model is FeatureGate.NeedsPlan needsPlan)
         <span class="notice-swatch" aria-hidden="true"></span>
         <div class="feature-gate-body">
             <p class="notice-text" dir="auto">@string.Format(L["FeatureGate.Plan"].Value, needsPlan.PlanName)</p>
-            <a class="btn btn-primary" href="/plans">@L["FeatureGate.PlanAction"]</a>
+            <a class="kc-btn" href="/plans">@L["FeatureGate.PlanAction"]</a>
         </div>
     </div>
 }

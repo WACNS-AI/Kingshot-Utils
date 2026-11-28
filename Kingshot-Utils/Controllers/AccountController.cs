@@ -4,6 +4,7 @@ using Kingshot_Utils.Audit;
 using Kingshot_Utils.Features.Input;
 using Kingshot_Utils.Localization;
 using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.Paging;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -31,7 +32,20 @@ public sealed class AccountController(
     private const string CallbackPath = "/signin/callback";
 
     private static readonly string[] SignInErrors = ["denied", "failed", "banned"];
-    private static readonly string[] AccountDone = ["linked", "unlinked", "primary", "already", "transferred", "home", "homecleared", "player", "playercleared", "claimed", "withdrawn"];
+    private static readonly string[] AccountDone =
+    [
+        "linked",
+        "unlinked",
+        "primary",
+        "already",
+        "transferred",
+        "home",
+        "homecleared",
+        "player",
+        "playercleared",
+        "claimed",
+        "withdrawn",
+    ];
     private static readonly string[] AccountErrors =
     [
         "lastlogin",
@@ -173,7 +187,7 @@ public sealed class AccountController(
     // -------------------------------------------------------------- account --
     [HttpGet("account")]
     [Authorize(AuthenticationSchemes = AuthSchemes.User)]
-    public async Task<IActionResult> Index(string? r, string? id, CancellationToken ct)
+    public async Task<IActionResult> Index(string? r, string? id, [FromQuery(Name = "claims")] int? claimsPage, CancellationToken ct)
     {
         var user = await accounts.GetAsync(visitor.UserId!.Value, ct);
         if (user is null)
@@ -203,8 +217,13 @@ public sealed class AccountController(
                 HeldId = r == "playerheld" && IdParsing.TryParseGovernorId(id, out var held) ? held : null,
                 ClaimsOpen = ClaimsOpen(s),
                 ContactGovernorId = s.ClaimContactGovernorId,
-                Claims = await claims.ForClaimantAsync(user.Id, 10, ct),
-                MovedAway = await claims.MovedAwayFromAsync(user.Id, time.GetUtcNow().UtcDateTime.AddDays(-s.ClaimNoticeDays), ct),
+                ClaimsPage = await claims.ForClaimantPagedAsync(user.Id, PageRequest.From(claimsPage, s.ListPageSize), ct),
+                MovedAway = await claims.MovedAwayFromAsync(
+                    user.Id,
+                    time.GetUtcNow().UtcDateTime.AddDays(-s.ClaimNoticeDays),
+                    s.ListPageSize,
+                    ct
+                ),
             }
         );
     }
@@ -377,7 +396,9 @@ public sealed class AccountController(
                 return Redirect("/account?r=playernotfound#acct-player");
 
             return Redirect(
-                await links.LinkAsync(userId, gid, ct) == GovernorLinkResult.Linked ? "/account?r=player#acct-player" : $"/account/claim?id={gid}"
+                await links.LinkAsync(userId, gid, ct) == GovernorLinkResult.Linked
+                    ? "/account?r=player#acct-player"
+                    : $"/account/claim?id={gid}"
             );
         }
 
@@ -486,7 +507,10 @@ public sealed record AccountModel(
     /// <summary>The owner's governor ID, to message in-game about a claim.</summary>
     public string? ContactGovernorId { get; init; }
 
-    public IReadOnlyList<GovernorClaim> Claims { get; init; } = [];
+    /// <summary>The page of the account's own claims shown on the account page.</summary>
+    public Paged<GovernorClaim> ClaimsPage { get; init; } = new([], 1, 1, 0);
+
+    public IReadOnlyList<GovernorClaim> Claims => ClaimsPage.Items;
 
     /// <summary>Approved claims that recently took this account's player.</summary>
     public IReadOnlyList<GovernorClaim> MovedAway { get; init; } = [];

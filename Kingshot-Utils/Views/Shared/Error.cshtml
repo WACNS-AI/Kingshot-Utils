@@ -3,18 +3,26 @@
     ViewData["Title"] = L["Error.Title"].Value;
 }
 
-<h1 class="page-title">@L["Error.Title"]</h1>
-<p class="lede">@L["Error.Body"]</p>
+<div class="kc7-status kc-hero" data-status-page="error">
+    <p class="kc7-status-code" aria-hidden="true">@Context.Response.StatusCode</p>
+    <p class="meta">@L["Kc7.Status.Code", Context.Response.StatusCode]</p>
+    <h1 class="page-title">@L["Error.Title"]</h1>
+    <p class="lede">@L["Error.Body"]</p>
 
-@if (Model.ShowRequestId)
-{
-    <p class="meta">@L["Error.RequestId"] <code dir="ltr">@Model.RequestId</code></p>
-}
-
-<p class="error-actions">
-    <a class="btn btn-primary" href="/">@L["Error.Home"]</a>
-    @if (Model.RetryPath is { } retry)
+    @if (Model.ShowRequestId)
     {
-        <a class="btn btn-outline-primary" data-error-retry href="@retry">@L["Error.Retry"]</a>
+        <p class="meta">
+            @L["Error.RequestId"]
+            <code class="kc-code" dir="ltr">@Model.RequestId</code>
+            <partial name="_CopyButton" model="Model.RequestId" />
+        </p>
     }
-</p>
+
+    <p class="kc7-status-actions">
+        <a class="kc-btn" href="/">@L["Error.Home"]</a>
+        @if (Model.RetryPath is { } retry)
+        {
+            <a class="kc-btn kc-btn--ghost" data-error-retry href="@retry">@L["Error.Retry"]</a>
+        }
+    </p>
+</div>

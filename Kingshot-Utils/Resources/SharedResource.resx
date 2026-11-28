@@ -2551,6 +2551,29 @@
   <data name="HomeKc.Age.Days.Other" xml:space="preserve"><value>{0} days ago</value></data>
   <!-- end kc batch 2 -->
   <data name="Advisor.Title" xml:space="preserve"><value>Kingshot Advisor</value></data>
+<!-- kc batch 7 -->
+  <data name="Kc7.Account.Eyebrow" xml:space="preserve"><value>Your account</value></data>
+  <data name="Kc7.Account.Summary.Player" xml:space="preserve"><value>Player</value></data>
+  <data name="Kc7.Account.Summary.Home" xml:space="preserve"><value>Home kingdom</value></data>
+  <data name="Kc7.Account.Summary.Plan" xml:space="preserve"><value>Plan</value></data>
+  <data name="Kc7.Account.Summary.NotSet" xml:space="preserve"><value>Not set</value></data>
+  <data name="Kc7.Account.Danger.Title" xml:space="preserve"><value>Danger zone</value></data>
+  <data name="Kc7.Account.Unlink.Ask" xml:space="preserve"><value>Remove {0}?</value></data>
+  <data name="Kc7.Account.Unlink.Body" xml:space="preserve"><value>You will no longer be able to sign in with it. You can add it again later.</value></data>
+  <data name="Kc7.Account.Unlink.Confirm" xml:space="preserve"><value>Yes, remove {0}</value></data>
+  <data name="Kc7.SignIn.Tagline" xml:space="preserve"><value>Sign in to keep your player, home kingdom and plan on every device.</value></data>
+  <data name="Kc7.SignIn.NoPassword" xml:space="preserve"><value>No password to make up. We never see your provider's password.</value></data>
+  <data name="Kc7.Claim.Step" xml:space="preserve"><value>Step {0}</value></data>
+  <data name="Kc7.Plans.YourPlan" xml:space="preserve"><value>Your plan</value></data>
+  <data name="Kc7.Plans.SignInHint" xml:space="preserve"><value>Sign in to see which plan you are on.</value></data>
+  <data name="Kc7.Plans.UnlocksCount" xml:space="preserve"><value>Unlocks {0}</value></data>
+  <data name="Kc7.Privacy.Summary.Title" xml:space="preserve"><value>The short version</value></data>
+  <data name="Kc7.Privacy.Summary.Body" xml:space="preserve"><value>We store only what sign-in needs, and you can delete all of it yourself, any time.</value></data>
+  <data name="Kc7.Delete.Irreversible" xml:space="preserve"><value>This cannot be undone.</value></data>
+  <data name="Kc7.Status.Code" xml:space="preserve"><value>Error {0}</value></data>
+  <data name="Kc7.Status.NotFound.Players" xml:space="preserve"><value>Search players</value></data>
+  <data name="Kc7.Gate.Locked" xml:space="preserve"><value>Limited</value></data>
+<!-- end kc batch 7 -->
 <!-- kc batch 6 -->
   <data name="GiftCodes.Hero.Active" xml:space="preserve"><value>Active codes</value></data>
   <data name="GiftCodes.Hero.Soonest" xml:space="preserve"><value>Next to expire</value></data>

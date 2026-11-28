@@ -2,56 +2,69 @@
 @using Kingshot_Utils.Controllers
 @model PlansPageModel
 @inject Kingshot_Utils.Localization.SafeSiteSettings SafeSettings
+@inject Kingshot_Utils.Accounts.CurrentVisitor Visitor
 @{
     ViewData["Title"] = L["Plans.Title"].Value;
     var siteName = (await SafeSettings.GetAsync(Context.RequestAborted)).NameFor(CultureInfo.CurrentUICulture.Name);
+    var currentName = Model.Plans.FirstOrDefault(p => p.Id == Model.CurrentPlanId)?.Name;
 }
 
-<section class="plans" aria-labelledby="plans-title">
+<section class="kc-hero plans" aria-labelledby="plans-title">
     <h1 id="plans-title" class="page-title">@L["Plans.Title"]</h1>
-    <p class="plans-intro">@L["Plans.Intro", siteName]</p>
+    <p>@L["Plans.Intro", siteName]</p>
+    @if (Visitor.UserId is null)
+    {
+        <p class="meta">@L["Kc7.Plans.SignInHint"]</p>
+    }
+    else if (currentName is not null)
+    {
+        <p><span>@L["Kc7.Plans.YourPlan"]</span> <strong dir="auto">@currentName</strong></p>
+    }
+</section>
 
-    <ul class="plan-list">
-        @foreach (var plan in Model.Plans)
-        {
-            var current = Model.CurrentPlanId == plan.Id;
-            <li class="plan" data-plan="@plan.Key" aria-labelledby="plan-name-@plan.Id">
-                <div class="plan-head">
-                    <h2 id="plan-name-@plan.Id" class="plan-name" dir="auto">@plan.Name</h2>
-                    <p class="plan-price" dir="auto">@(plan.DisplayPrice ?? L["Plans.Free"].Value)</p>
+<ul class="kc7-plans">
+    @foreach (var plan in Model.Plans)
+    {
+        var current = Model.CurrentPlanId == plan.Id;
+        <li class="@(current ? "kc-panel kc-panel--gold" : "kc-panel")" data-plan="@plan.Key" aria-labelledby="plan-name-@plan.Id">
+            <h2 id="plan-name-@plan.Id" class="kc7-plan-name" dir="auto">@plan.Name</h2>
+            @if (current)
+            {
+                <p class="kc-chip" data-plan-current>@L["Plans.Current"]</p>
+            }
+            <p class="kc7-plan-price" dir="auto">@(plan.DisplayPrice ?? L["Plans.Free"].Value)</p>
+            <dl class="plan-limits">
+                <div class="kc7-limit">
+                    <dt>@L["Plans.RefreshWait"]</dt>
+                    <dd class="num" data-plan-wait>@string.Format(L["Plans.Minutes"].Value, plan.RefreshMinAgeMinutes.ToString("N0", CultureInfo.CurrentCulture))</dd>
                 </div>
-                <dl class="plan-limits">
-                    <div>
-                        <dt>@L["Plans.RefreshWait"]</dt>
-                        <dd class="num" data-plan-wait>@string.Format(L["Plans.Minutes"].Value, plan.RefreshMinAgeMinutes.ToString("N0", CultureInfo.CurrentCulture))</dd>
-                    </div>
-                    <div>
-                        <dt>@L["Plans.RefreshAllowance"]</dt>
-                        <dd class="num" data-plan-allowance>@string.Format(L["Plans.PerHour"].Value, plan.RefreshesPerHour.ToString("N0", CultureInfo.CurrentCulture))</dd>
-                    </div>
-                </dl>
-                @if (Model.PerkKeys.TryGetValue(plan.Id, out var perks) && perks.Count > 0)
-                {
-                    <div class="plan-perks" data-plan-perks>
-                        <h3 class="plan-perks-title">@L["Plans.Unlocks"]</h3>
-                        <div role="list">
+                <div class="kc7-limit">
+                    <dt>@L["Plans.RefreshAllowance"]</dt>
+                    <dd class="num" data-plan-allowance>@string.Format(L["Plans.PerHour"].Value, plan.RefreshesPerHour.ToString("N0", CultureInfo.CurrentCulture))</dd>
+                </div>
+            </dl>
+            @if (Model.PerkKeys.TryGetValue(plan.Id, out var perks) && perks.Count > 0)
+            {
+                <details class="kc-fold" data-plan-perks open="@(current ? "open" : null)">
+                    <summary class="kc-fold-head">
+                        <span class="kc-fold-title">@string.Format(L["Kc7.Plans.UnlocksCount"].Value, perks.Count.ToString("N0", CultureInfo.CurrentCulture))</span>
+                        <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
+                    </summary>
+                    <div class="kc-fold-body">
+                        <div role="list" class="kc7-perks">
                             @foreach (var perk in perks)
                             {
                                 <span role="listitem" data-perk="@perk">@L[$"Feature.{perk}.Name"]</span>
                             }
                         </div>
                     </div>
-                }
-                @if (current)
-                {
-                    <p class="plan-current" data-plan-current>@L["Plans.Current"]</p>
-                }
-                @if (!plan.IsDefault)
-                {
-                    <button type="button" class="btn btn-outline-primary plan-soon" disabled data-plan-soon>@L["Plans.ComingSoon"]</button>
-                }
-            </li>
-        }
-    </ul>
-    <p class="meta plans-note">@L["Plans.Note"]</p>
-</section>
+                </details>
+            }
+            @if (!plan.IsDefault)
+            {
+                <button type="button" class="btn btn-outline-primary plan-soon" disabled data-plan-soon>@L["Plans.ComingSoon"]</button>
+            }
+        </li>
+    }
+</ul>
+<p class="meta plans-note">@L["Plans.Note"]</p>

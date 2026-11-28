@@ -6,27 +6,54 @@
     var siteName = (await SafeSettings.GetAsync(Context.RequestAborted)).NameFor(CultureInfo.CurrentUICulture.Name);
 }
 
-<article class="legal" aria-labelledby="delete-title">
-    <h1 id="delete-title" class="page-title">@L["DeleteData.Title"]</h1>
-    <p class="legal-lead">@L["DeleteData.Intro"]</p>
+<article class="kc7-legal" aria-labelledby="delete-title">
+    <section class="kc-hero" aria-labelledby="delete-title">
+        <h1 id="delete-title" class="page-title">@L["DeleteData.Title"]</h1>
+        <p>@L["DeleteData.Intro"]</p>
 
-    <h2 class="section-head">@L["DeleteData.Steps.Title"]</h2>
-    <ol class="legal-list" data-delete-steps>
-        <li>@L["DeleteData.Step1"]</li>
-        <li>@L["DeleteData.Step2"]</li>
-        <li>@L["DeleteData.Step3"]</li>
-    </ol>
-    <p><a class="btn btn-primary" href="~/account" data-delete-account-link>@L[Visitor.UserId is null ? "DeleteData.SignInLink" : "DeleteData.AccountLink"]</a></p>
+        <h2 class="section-head">@L["DeleteData.Steps.Title"]</h2>
+        <ol class="kc7-steps" data-delete-steps>
+            <li>@L["DeleteData.Step1"]</li>
+            <li>@L["DeleteData.Step2"]</li>
+            <li>@L["DeleteData.Step3"]</li>
+        </ol>
+        <div class="notice notice--warn" role="note">
+            <span class="notice-swatch" aria-hidden="true"></span>
+            <p class="notice-text">@L["Kc7.Delete.Irreversible"]</p>
+        </div>
+        <p><a class="kc-btn" href="~/account" data-delete-account-link>@L[Visitor.UserId is null ? "DeleteData.SignInLink" : "DeleteData.AccountLink"]</a></p>
+    </section>
 
-    <h2 class="section-head">@L["DeleteData.Removed.Title"]</h2>
-    <p>@L["DeleteData.Removed.Body"]</p>
+    <details class="kc-panel kc-fold">
+        <summary class="kc-fold-head">
+            <span class="kc-fold-title">@L["DeleteData.Removed.Title"]</span>
+            <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
+        </summary>
+        <div class="kc-fold-body">
+            <p>@L["DeleteData.Removed.Body"]</p>
+        </div>
+    </details>
 
-    <h2 class="section-head">@L["DeleteData.Provider.Title"]</h2>
-    <p>@L["DeleteData.Provider.Body", siteName]</p>
+    <details class="kc-panel kc-fold">
+        <summary class="kc-fold-head">
+            <span class="kc-fold-title">@L["DeleteData.Provider.Title"]</span>
+            <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
+        </summary>
+        <div class="kc-fold-body">
+            <p>@L["DeleteData.Provider.Body", siteName]</p>
+        </div>
+    </details>
 
-    <h2 class="section-head">@L["DeleteData.Tracked.Title"]</h2>
-    <p>@L["DeleteData.Tracked.Body"]</p>
-    <p><a class="btn btn-outline-primary" href="~/privacy/remove-player" data-remove-player-link>@L["DeleteData.Tracked.Link"]</a></p>
+    <details class="kc-panel kc-fold">
+        <summary class="kc-fold-head">
+            <span class="kc-fold-title">@L["DeleteData.Tracked.Title"]</span>
+            <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
+        </summary>
+        <div class="kc-fold-body">
+            <p>@L["DeleteData.Tracked.Body"]</p>
+            <p><a class="kc-btn kc-btn--ghost" href="~/privacy/remove-player" data-remove-player-link>@L["DeleteData.Tracked.Link"]</a></p>
+        </div>
+    </details>
 
     <p class="meta"><a href="~/privacy">@L["DeleteData.BackToPrivacy"]</a></p>
 </article>

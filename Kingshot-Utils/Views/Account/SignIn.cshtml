@@ -4,8 +4,9 @@
     ViewData["Title"] = L["Auth.SignIn.Title"].Value;
 }
 
-<section class="signin" aria-labelledby="signin-title">
+<section class="kc7-signin kc-hero" aria-labelledby="signin-title">
     <h1 id="signin-title" class="page-title">@L["Auth.SignIn.Title"]</h1>
+    <p class="signin-intro">@L["Kc7.SignIn.Tagline"]</p>
 
     @if (Model.Error is { } error)
     {
@@ -31,6 +32,7 @@
                 <partial name="_ProviderButton" model="@(provider, $"/signin/{provider}", "Auth.SignIn.Continue", Model.ReturnUrl)"/>
             }
         </div>
+        <p class="meta">@L["Kc7.SignIn.NoPassword"]</p>
     }
 
 </section>

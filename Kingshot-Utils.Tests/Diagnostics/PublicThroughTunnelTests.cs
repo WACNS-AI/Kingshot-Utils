@@ -61,7 +61,7 @@ public class PublicThroughTunnelTests
         Assert.Equal(HttpStatusCode.InternalServerError, res.StatusCode);
         Assert.DoesNotContain("tunnel-boom", html); // no exception message
         Assert.DoesNotContain("FailingPagesStartupFilter", html); // no stack trace
-        Assert.Matches("<code dir=\"ltr\">[0-9a-f]{32}</code>", html); // the normal page with its reference
+        Assert.Matches("<code[^>]* dir=\"ltr\"[^>]*>[0-9a-f]{32}</code>", html); // the normal page with its reference
         var (rows, _) = await f.Services.GetRequiredService<ErrorLog>().SearchAsync(null, "tunnel-boom", 1, CancellationToken.None);
         Assert.Single(rows); // still recorded for the owner
     }

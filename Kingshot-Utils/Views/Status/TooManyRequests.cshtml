@@ -8,7 +8,8 @@
     <meta name="retry-after" content="@retry.ToString(CultureInfo.InvariantCulture)" />
 }
 
-<div data-status-page="429">
+<div class="kc7-status kc-hero" data-status-page="429">
+    <p class="kc7-status-code" aria-hidden="true">429</p>
     <h1 class="page-title">@L["Status.TooMany.Title"]</h1>
     <partial name="_ApiProblem" model="MightPulseStatus.QuotaExhausted" />
     <p class="meta">@L["Status.TooMany.Reload"]</p>

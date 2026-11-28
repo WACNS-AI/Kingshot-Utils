@@ -5,9 +5,11 @@
     ViewData["Title"] = L["RemovePlayer.Title"].Value;
 }
 
-<article class="legal" aria-labelledby="remove-title">
-    <h1 id="remove-title" class="page-title">@L["RemovePlayer.Title"]</h1>
-    <p class="legal-lead">@L["RemovePlayer.Intro"]</p>
+<article class="kc7-legal" aria-labelledby="remove-title">
+    <section class="kc-hero" aria-labelledby="remove-title">
+        <h1 id="remove-title" class="page-title">@L["RemovePlayer.Title"]</h1>
+        <p>@L["RemovePlayer.Intro"]</p>
+    </section>
 
     @if (Model.Sent)
     {
@@ -18,9 +20,12 @@
     }
     else
     {
-        <h2 class="section-head">@L["RemovePlayer.What.Title"]</h2>
-        <p>@L["RemovePlayer.What.Body"]</p>
+        <section class="kc-panel" aria-labelledby="remove-what-title">
+            <h2 id="remove-what-title" class="section-head">@L["RemovePlayer.What.Title"]</h2>
+            <p>@L["RemovePlayer.What.Body"]</p>
+        </section>
 
+        <section class="kc-panel" aria-label="@L["RemovePlayer.Title"]">
         <form class="removal-form" method="post" action="/privacy/remove-player" novalidate data-removal-form>
             @Html.AntiForgeryToken()
             <div class="removal-field">
@@ -57,8 +62,9 @@
                     <p class="field-error" id="rm-contact-error" data-validation="Contact">@L["RemovePlayer.Error.Contact"]</p>
                 }
             </div>
-            <button type="submit" class="btn btn-primary">@L["RemovePlayer.Submit"]</button>
+            <button type="submit" class="kc-btn kc7-submit">@L["RemovePlayer.Submit"]</button>
         </form>
+        </section>
     }
 
     <p class="meta"><a href="~/privacy">@L["DeleteData.BackToPrivacy"]</a></p>

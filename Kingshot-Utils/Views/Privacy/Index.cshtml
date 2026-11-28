@@ -5,31 +5,67 @@
     var siteName = (await SafeSettings.GetAsync(Context.RequestAborted)).NameFor(CultureInfo.CurrentUICulture.Name);
 }
 
-<article class="legal" aria-labelledby="privacy-title">
-    <h1 id="privacy-title" class="page-title">@L["Privacy.Title"]</h1>
-    <p class="legal-lead">@L["Privacy.Intro", siteName]</p>
+<article class="kc7-legal" aria-labelledby="privacy-title">
+    <section class="kc-hero" aria-labelledby="privacy-title">
+        <h1 id="privacy-title" class="page-title">@L["Privacy.Title"]</h1>
+        <p>@L["Privacy.Intro", siteName]</p>
+        <div class="kc-panel">
+            <h2 class="section-head">@L["Kc7.Privacy.Summary.Title"]</h2>
+            <p>@L["Kc7.Privacy.Summary.Body"]</p>
+        </div>
+    </section>
 
-    <h2 class="section-head">@L["Privacy.Stored.Title"]</h2>
-    <p>@L["Privacy.Stored.Lead"]</p>
-    <ul class="legal-list" data-privacy-stored>
-        <li>@L["Privacy.Stored.Name"]</li>
-        <li>@L["Privacy.Stored.Avatar"]</li>
-        <li>@L["Privacy.Stored.Email"]</li>
-        <li>@L["Privacy.Stored.ProviderId"]</li>
-        <li>@L["Privacy.Stored.Times"]</li>
-        <li>@L["Privacy.Stored.Refreshes"]</li>
-    </ul>
+    <section class="kc-panel" aria-labelledby="privacy-stored-title">
+        <h2 id="privacy-stored-title" class="section-head">@L["Privacy.Stored.Title"]</h2>
+        <p>@L["Privacy.Stored.Lead"]</p>
+        <ul class="kc7-legal-list" data-privacy-stored>
+            <li>@L["Privacy.Stored.Name"]</li>
+            <li>@L["Privacy.Stored.Avatar"]</li>
+            <li>@L["Privacy.Stored.Email"]</li>
+            <li>@L["Privacy.Stored.ProviderId"]</li>
+            <li>@L["Privacy.Stored.Times"]</li>
+            <li>@L["Privacy.Stored.Refreshes"]</li>
+        </ul>
+    </section>
 
-    <h2 class="section-head">@L["Privacy.NotStored.Title"]</h2>
-    <p>@L["Privacy.NotStored.Body"]</p>
+    <details class="kc-panel kc-fold">
+        <summary class="kc-fold-head">
+            <span class="kc-fold-title">@L["Privacy.NotStored.Title"]</span>
+            <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
+        </summary>
+        <div class="kc-fold-body">
+            <p>@L["Privacy.NotStored.Body"]</p>
+        </div>
+    </details>
 
-    <h2 class="section-head">@L["Privacy.Use.Title"]</h2>
-    <p>@L["Privacy.Use.Body"]</p>
+    <details class="kc-panel kc-fold">
+        <summary class="kc-fold-head">
+            <span class="kc-fold-title">@L["Privacy.Use.Title"]</span>
+            <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
+        </summary>
+        <div class="kc-fold-body">
+            <p>@L["Privacy.Use.Body"]</p>
+        </div>
+    </details>
 
-    <h2 class="section-head">@L["Privacy.Cookies.Title"]</h2>
-    <p>@L["Privacy.Cookies.Body"]</p>
+    <details class="kc-panel kc-fold">
+        <summary class="kc-fold-head">
+            <span class="kc-fold-title">@L["Privacy.Cookies.Title"]</span>
+            <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
+        </summary>
+        <div class="kc-fold-body">
+            <p>@L["Privacy.Cookies.Body"]</p>
+        </div>
+    </details>
 
-    <h2 class="section-head">@L["Privacy.Delete.Title"]</h2>
-    <p>@L["Privacy.Delete.Body"]</p>
-    <p><a class="btn btn-outline-primary" href="~/privacy/delete-data">@L["Privacy.Delete.Link"]</a></p>
+    <details class="kc-panel kc-fold">
+        <summary class="kc-fold-head">
+            <span class="kc-fold-title">@L["Privacy.Delete.Title"]</span>
+            <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
+        </summary>
+        <div class="kc-fold-body">
+            <p>@L["Privacy.Delete.Body"]</p>
+            <p><a class="kc-btn kc-btn--ghost" href="~/privacy/delete-data">@L["Privacy.Delete.Link"]</a></p>
+        </div>
+    </details>
 </article>

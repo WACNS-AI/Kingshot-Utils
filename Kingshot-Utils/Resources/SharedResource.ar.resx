@@ -2551,6 +2551,29 @@
   <data name="HomeKc.Age.Days.Other" xml:space="preserve"><value>قبل {0} يوماً</value></data>
   <!-- end kc batch 2 -->
   <data name="Advisor.Title" xml:space="preserve"><value>مستشار كينغشوت</value></data>
+<!-- kc batch 7 -->
+  <data name="Kc7.Account.Eyebrow" xml:space="preserve"><value>حسابك</value></data>
+  <data name="Kc7.Account.Summary.Player" xml:space="preserve"><value>اللاعب</value></data>
+  <data name="Kc7.Account.Summary.Home" xml:space="preserve"><value>المملكة الرئيسية</value></data>
+  <data name="Kc7.Account.Summary.Plan" xml:space="preserve"><value>الخطة</value></data>
+  <data name="Kc7.Account.Summary.NotSet" xml:space="preserve"><value>غير محدد</value></data>
+  <data name="Kc7.Account.Danger.Title" xml:space="preserve"><value>منطقة الخطر</value></data>
+  <data name="Kc7.Account.Unlink.Ask" xml:space="preserve"><value>إزالة {0}؟</value></data>
+  <data name="Kc7.Account.Unlink.Body" xml:space="preserve"><value>لن تتمكن من تسجيل الدخول بها بعد الآن. يمكنك إضافتها مجددًا لاحقًا.</value></data>
+  <data name="Kc7.Account.Unlink.Confirm" xml:space="preserve"><value>نعم، أزل {0}</value></data>
+  <data name="Kc7.SignIn.Tagline" xml:space="preserve"><value>سجّل الدخول لتحتفظ بلاعبك ومملكتك الرئيسية وخطتك على كل أجهزتك.</value></data>
+  <data name="Kc7.SignIn.NoPassword" xml:space="preserve"><value>لا كلمة مرور لتبتكرها. لا نطّلع أبدًا على كلمة مرور مزوّدك.</value></data>
+  <data name="Kc7.Claim.Step" xml:space="preserve"><value>الخطوة {0}</value></data>
+  <data name="Kc7.Plans.YourPlan" xml:space="preserve"><value>خطتك</value></data>
+  <data name="Kc7.Plans.SignInHint" xml:space="preserve"><value>سجّل الدخول لمعرفة خطتك الحالية.</value></data>
+  <data name="Kc7.Plans.UnlocksCount" xml:space="preserve"><value>تتيح {0}</value></data>
+  <data name="Kc7.Privacy.Summary.Title" xml:space="preserve"><value>باختصار</value></data>
+  <data name="Kc7.Privacy.Summary.Body" xml:space="preserve"><value>نخزّن فقط ما يحتاجه تسجيل الدخول، ويمكنك حذفه كله بنفسك في أي وقت.</value></data>
+  <data name="Kc7.Delete.Irreversible" xml:space="preserve"><value>لا يمكن التراجع عن هذا.</value></data>
+  <data name="Kc7.Status.Code" xml:space="preserve"><value>خطأ {0}</value></data>
+  <data name="Kc7.Status.NotFound.Players" xml:space="preserve"><value>ابحث عن لاعب</value></data>
+  <data name="Kc7.Gate.Locked" xml:space="preserve"><value>محدود</value></data>
+<!-- end kc batch 7 -->
 <!-- kc batch 6 -->
   <data name="GiftCodes.Hero.Active" xml:space="preserve"><value>الرموز النشطة</value></data>
   <data name="GiftCodes.Hero.Soonest" xml:space="preserve"><value>أقرب انتهاء</value></data>
