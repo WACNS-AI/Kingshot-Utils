@@ -36,6 +36,7 @@ public class RobotsRulesTests
         var rules = RobotsRules.Parse("User-agent: *\nDisallow: /*?s=\nDisallow: /*.pdf$\n", Token);
         Assert.False(rules.IsAllowed("/search?s=codes"));
         Assert.False(rules.IsAllowed("/files/a.pdf"));
+        Assert.False(rules.IsAllowed("/files/a.pdf/b.pdf"));
         Assert.True(rules.IsAllowed("/files/a.pdf.html"));
     }
 

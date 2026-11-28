@@ -26,7 +26,16 @@ public sealed class ApiKeyImporter(ApiKeyStore store, IConfiguration config, IMy
         if (string.IsNullOrEmpty(key))
             return false;
 
-        await store.AddAsync(ImportedLabel, key, ct);
+        try
+        {
+            await store.AddAsync(ImportedLabel, key, ct);
+        }
+        catch (DuplicateApiKeyException)
+        {
+            // Another instance finished inserting the configured key during startup.
+            await SetFlagAsync(ct);
+            return false;
+        }
         await SetFlagAsync(ct);
         return true;
     }

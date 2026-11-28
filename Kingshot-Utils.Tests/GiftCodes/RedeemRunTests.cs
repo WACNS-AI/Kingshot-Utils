@@ -67,6 +67,27 @@ public class RedeemRunTests
     }
 
     [Fact]
+    public async Task Deferred_lookup_blocks_a_self_registered_outsider_until_eligible()
+    {
+        using var env = new RedeemEnv();
+        await env.Configure(s => s with { HomeKingdomId = 1241, GiftRedeemWhoMayRegister = GiftRedeemAudience.HomeKingdom });
+        env.MightPulse.Player.Returns(MightPulseStatus.Unavailable);
+        Assert.Equal(RegisterResult.Registered, (await env.Players.RegisterSelfAsync(Gid)).Result);
+        var code = await env.PublishAsync("VIP777");
+
+        env.KnowPlayer(Gid, kid: 999);
+        await env.NewJob().RunBatchAsync(CancellationToken.None);
+        Assert.Empty(env.Game.Calls);
+        Assert.Null((await env.Players.GetAsync(Gid))!.Kid);
+        Assert.Equal("queued", await env.StatusAsync(code, Gid));
+
+        env.KnowPlayer(Gid, kid: 1241);
+        env.Clock.Advance(TimeSpan.FromMinutes(11));
+        await env.NewJob().RunBatchAsync(CancellationToken.None);
+        Assert.Equal((Gid, 1241, "VIP777"), Assert.Single(env.Game.Calls));
+    }
+
+    [Fact]
     public async Task Home_kingdom_setting_turns_away_outsiders()
     {
         using var env = new RedeemEnv();
@@ -406,6 +427,38 @@ public class RedeemRunTests
     }
 
     [Fact]
+    public async Task Redeem_now_does_not_send_a_second_request_for_an_in_flight_background_row()
+    {
+        using var env = new RedeemEnv();
+        env.KnowPlayer(Gid);
+        await env.Players.RegisterSelfAsync(Gid);
+        var code = await env.PublishAsync("VIP777");
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        env.Game.Hold = _ =>
+        {
+            started.TrySetResult();
+            return release.Task;
+        };
+
+        var background = env.NewJob().RunBatchAsync(CancellationToken.None);
+        try
+        {
+            await started.Task.WaitAsync(Bound);
+            var manual = await env.Queue.RedeemNowAsync(Gid, code).WaitAsync(Bound);
+            Assert.Equal(RedeemNowResult.Postponed, manual.Result);
+            Assert.Single(env.Game.Calls);
+        }
+        finally
+        {
+            release.TrySetResult();
+            await background.WaitAsync(Bound);
+        }
+
+        Assert.Equal("success", await env.StatusAsync(code, Gid));
+    }
+
+    [Fact]
     public async Task Roster_sync_runs_when_due()
     {
         using var env = new RedeemEnv();
@@ -516,6 +569,44 @@ public class RedeemRunTests
         Assert.Equal(1, kept.Added); // 182042648 is back on the roster, as a new sync registration
         Assert.Equal(0, kept.Left);
         Assert.False((await env.Players.GetAsync("134423818"))!.Paused);
+    }
+
+    [Fact]
+    public async Task Remove_mode_keeps_an_owner_paused_registration_and_its_results()
+    {
+        const string moving = "182042648";
+        var (env, sync) = await SyncedNamAsync(GiftRedeemLeaverAction.Remove);
+        using var _ = env;
+        var code = await env.PublishAsync("VIP777");
+        await env.Queue.EnqueuePlayerAsync(moving);
+        await env.Players.SetPausedAsync(moving, true);
+        env.MightPulse.Alliance.Returns(Nam(moving));
+
+        var s = await env.Get<ISiteSettingsService>().GetAsync();
+        Assert.Equal(0, (await sync.SyncNowAsync(s, CallPriority.Background, CancellationToken.None)).Left);
+        Assert.Equal(GiftRedeemService.PlayerPausedOwner, (await env.Players.GetAsync(moving))!.PausedReason);
+        Assert.NotNull(await env.StatusAsync(code, moving));
+    }
+
+    [Fact]
+    public async Task Remove_mode_preserves_results_for_a_move_between_synced_alliances()
+    {
+        const string moving = "182042648";
+        var (env, sync) = await SyncedNamAsync(GiftRedeemLeaverAction.Remove);
+        using var _ = env;
+        var code = await env.PublishAsync("VIP777");
+        await env.Queue.EnqueuePlayerAsync(moving);
+        var before = await env.StatusAsync(code, moving);
+        Assert.NotNull(before);
+        var destination = Nam() with { Tag = "NEW", Members = Nam().Members!.Where(m => m.GovernorId == 182042648).ToList() };
+        env.MightPulse.Alliance
+            .Enqueue(new MightPulseResult<AllianceDto>(MightPulseStatus.Ok, Nam(moving)))
+            .Enqueue(new MightPulseResult<AllianceDto>(MightPulseStatus.Ok, destination));
+
+        var s = (await env.Get<ISiteSettingsService>().GetAsync()) with { GiftRedeemSyncAlliances = ["1241/NAM", "1241/NEW"] };
+        Assert.Equal(new SyncTotals(0, 0), await sync.SyncNowAsync(s, CallPriority.Background, CancellationToken.None));
+        Assert.Equal("NEW", (await env.Players.GetAsync(moving))!.AllianceTag);
+        Assert.Equal(before, await env.StatusAsync(code, moving));
     }
 
     [Fact]

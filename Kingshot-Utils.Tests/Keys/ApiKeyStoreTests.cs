@@ -16,6 +16,38 @@ public class ApiKeyStoreTests
         new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["MightPulse:ApiKey"] = key }).Build();
 
     [Fact]
+    public async Task Add_works_with_a_single_connection_available()
+    {
+        using var f = EmptyConfigFactory();
+        var connection = new MySqlConnector.MySqlConnectionStringBuilder(f.DefaultConnectionString) { MaximumPoolSize = 1 };
+        var services = f.Services;
+        var db = new MySqlDb(new DbOptions { ConnectionString = connection.ConnectionString });
+        var store = new ApiKeyStore(db,
+            services.GetRequiredService<Kingshot_Utils.Secrets.ISecretProtector>(),
+            services.GetRequiredService<Microsoft.Extensions.Logging.ILogger<ApiKeyStore>>());
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+
+        await store.AddAsync("single connection", Secret, deadline.Token);
+
+        Assert.Single(await store.ListAsync());
+    }
+
+    [Fact]
+    public async Task Concurrent_startup_imports_of_the_same_key_complete_successfully()
+    {
+        using var f = EmptyConfigFactory();
+        var store = f.Services.GetRequiredService<ApiKeyStore>();
+        var db = f.Services.GetRequiredService<IMySqlDb>();
+        var importer = new ApiKeyImporter(store, ConfigWith(Secret), db);
+
+        var results = await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => importer.ImportIfEmptyAsync()));
+
+        Assert.Single(results, imported => imported);
+        Assert.Single(await store.ListAsync());
+        Assert.False(await importer.ImportIfEmptyAsync());
+    }
+
+    [Fact]
     public async Task Add_stores_ciphertext_not_plaintext()
     {
         using var f = EmptyConfigFactory();

@@ -33,7 +33,7 @@ public static class AttentionRules
     private static string Num(long n) => n.ToString(CultureInfo.InvariantCulture);
 
     public static bool IsUsable(ApiKeyHealth h, DateTimeOffset now) =>
-        h.Enabled && !h.Invalid && !h.BreakerOpen && !(h.BlockedUntil is { } b && b > now) && h.Latest?.RemainingDay != 0;
+        h.Enabled && !h.Invalid && !h.BreakerOpen && !(h.BlockedUntil is { } b && b > now) && h.Latest?.RemainingDailyAt(now) is not <= 0;
 
     public static AttentionItem Claims(long open) =>
         open == 0

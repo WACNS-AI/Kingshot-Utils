@@ -64,6 +64,19 @@ public class StatusPagesTests
     }
 
     [Fact]
+    public async Task Suggestion_requests_do_not_spend_the_live_api_allowance()
+    {
+        using var f = new SiteFactory();
+        await SavePermits(f, 1);
+        using var client = f.CreateClient();
+
+        Assert.Equal(HttpStatusCode.OK, (await GetAsync(client, "/players/suggest?q=ab")).Res.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await GetAsync(client, "/alliances/suggest?q=ab")).Res.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await GetAsync(client, "/players/lookup?id=1")).Res.StatusCode);
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await GetAsync(client, "/players/lookup?id=1")).Res.StatusCode);
+    }
+
+    [Fact]
     public async Task Unconfigured_home_is_never_rate_limited()
     {
         using var f = new SiteFactory();

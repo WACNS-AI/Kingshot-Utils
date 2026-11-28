@@ -37,7 +37,9 @@ public sealed class QuotaGovernor(TimeProvider time)
     public void Observe(RateLimitSnapshot s)
     {
         lock (_gate)
-            _latest = s;
+            _latest = s is { RemainingMinute: <= 0, ResetMinute: null }
+                ? s with { ResetMinute = time.GetUtcNow().AddMinutes(1) }
+                : s;
     }
 
     /// <summary>Refuse all calls for <paramref name="retryAfter"/>. Never shortens an existing block.</summary>
@@ -117,13 +119,16 @@ public sealed class QuotaGovernor(TimeProvider time)
             return CanSpendLocked(p, interactiveDailyReserve, now);
     }
 
-    /// <summary>Atomically reserves a local minute slot and a concurrent call slot for one key.</summary>
-    public long? TryReserve(CallPriority priority, int maxConcurrent, int minuteSharePercent)
+    /// <summary>Atomically reserves local minute and concurrent slots while protecting the account’s daily reserve.</summary>
+    public long? TryReserve(CallPriority priority, int maxConcurrent, int minuteSharePercent, int interactiveDailyReserve = 0)
     {
         var now = time.GetUtcNow();
         lock (_gate)
         {
-            if (!CanSpendLocked(priority, 0, now) || _inFlight.Count >= Math.Max(1, maxConcurrent))
+            if (!CanSpendLocked(priority, interactiveDailyReserve, now) || _inFlight.Count >= Math.Max(1, maxConcurrent))
+                return null;
+            if (priority == CallPriority.Background && _latest?.RemainingDailyAt(now) is { } remaining
+                && (long)remaining - _inFlight.Count <= interactiveDailyReserve)
                 return null;
             foreach (var (id, started) in _minuteStarts.ToArray())
                 if (now - started >= TimeSpan.FromMinutes(1))
@@ -159,9 +164,9 @@ public sealed class QuotaGovernor(TimeProvider time)
         var s = _latest;
         if (s is null)
             return true;
-        if (s.RemainingMinute is <= 0 && (s.ResetMinute is null || now < s.ResetMinute))
+        if (s.RemainingMinute is <= 0 && s.ResetMinute > now)
             return false;
-        var remainingDay = s.ResetDay is { } reset && now >= reset ? s.LimitDay : s.RemainingDay;
+        var remainingDay = s.RemainingDailyAt(now);
         if (remainingDay is <= 0)
             return false;
         return p != CallPriority.Background || remainingDay > interactiveDailyReserve || remainingDay is null;

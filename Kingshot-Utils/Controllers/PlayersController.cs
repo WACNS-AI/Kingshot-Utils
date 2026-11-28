@@ -59,6 +59,7 @@ public sealed class PlayersController(
 
     /// <summary>Suggestions while the visitor types in a player search field: an id shortcut and stored name matches.</summary>
     [HttpGet("suggest"), RequireFeature("player.lookup")]
+    [EnableRateLimiting(LiveApiRateLimiting.SuggestionsPolicyName)]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public async Task<IActionResult> Suggest(string? q, CancellationToken ct)
     {

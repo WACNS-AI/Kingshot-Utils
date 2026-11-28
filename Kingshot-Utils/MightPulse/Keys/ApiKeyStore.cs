@@ -154,23 +154,28 @@ public sealed class ApiKeyStore(IMySqlDb db, ISecretProtector protector, ILogger
             if (stored.Any(enc => string.Equals(protector.Unprotect(SecretPurposes.MightPulseKey, enc), secret, StringComparison.Ordinal)))
                 throw new DuplicateApiKeyException();
 
-            id = await db.ExecuteScalarAsync<int>(
-                """
-                INSERT INTO api_keys (label, encrypted_key, last4, enabled, invalid, created_utc, account_group)
-                VALUES (@label, @enc, @last4, 1, 0, UTC_TIMESTAMP(6), @accountGroup);
-                UPDATE api_keys SET label = CONCAT('Key ', id)
-                WHERE id = LAST_INSERT_ID() AND @label = '';
-                SELECT LAST_INSERT_ID();
-                """,
-                new
-                {
-                    label,
-                    enc = protector.Protect(SecretPurposes.MightPulseKey, secret),
-                    last4,
-                    accountGroup,
-                },
-                ct
+            await using var transaction = await conn.BeginTransactionAsync(ct);
+            id = await conn.ExecuteScalarAsync<int>(
+                new CommandDefinition(
+                    """
+                    INSERT INTO api_keys (label, encrypted_key, last4, enabled, invalid, created_utc, account_group)
+                    VALUES (@label, @enc, @last4, 1, 0, UTC_TIMESTAMP(6), @accountGroup);
+                    UPDATE api_keys SET label = CONCAT('Key ', id)
+                    WHERE id = LAST_INSERT_ID() AND @label = '';
+                    SELECT LAST_INSERT_ID();
+                    """,
+                    new
+                    {
+                        label,
+                        enc = protector.Protect(SecretPurposes.MightPulseKey, secret),
+                        last4,
+                        accountGroup,
+                    },
+                    transaction,
+                    cancellationToken: ct
+                )
             );
+            await transaction.CommitAsync(ct);
         }
         finally
         {

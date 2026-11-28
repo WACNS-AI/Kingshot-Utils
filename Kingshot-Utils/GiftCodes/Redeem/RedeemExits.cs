@@ -100,7 +100,7 @@ public sealed class RedeemExits(ISecretProtector protector, IRedeemPacer pacer, 
     /// <summary>The owner's proxy list as stored; empty when none or when it cannot be decrypted.</summary>
     public static List<RedeemProxy> StoredProxies(ISecretProtector protector, SiteSettings s) =>
         s.GiftRedeemProxiesProtected is { } p && protector.Unprotect(SecretPurposes.GiftRedeemProxies, p) is { } text
-            ? RedeemProxy.ParseList(text).Proxies
+            ? RedeemProxy.ParseStoredList(text)
             : [];
 
     public IReadOnlyList<RedeemExit> All(SiteSettings s)

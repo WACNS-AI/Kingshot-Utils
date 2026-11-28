@@ -248,14 +248,19 @@ public class MightPulseHttpClientTests
         Assert.Equal(TimeSpan.FromSeconds(30), (await c.GetPlayerAsync("1")).RetryAfter);
     }
 
-    [Fact]
-    public async Task Body_pending_true_on_200_is_Pending()
+    [Theory]
+    [InlineData(HttpStatusCode.OK)]
+    [InlineData(HttpStatusCode.Accepted)]
+    public async Task Pending_response_preserves_the_free_followup_flag(HttpStatusCode status)
     {
         var (c, h) = Create();
-        h.Enqueue(HttpStatusCode.OK, Fixture("player_pending.json"));
+        var response = new HttpResponseMessage(status) { Content = new StringContent(Fixture("player_pending.json")) };
+        response.Headers.Add(MightPulseHttpClient.FreeFollowupHeader, "1");
+        h.Enqueue(response);
         var r = await c.GetPlayerAsync("1");
         Assert.Equal(MightPulseStatus.Pending, r.Status);
         Assert.Equal(TimeSpan.FromSeconds(5), r.RetryAfter);
+        Assert.True(r.FreeCall);
     }
 
     [Fact]

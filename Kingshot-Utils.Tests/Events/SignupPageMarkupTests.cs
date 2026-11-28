@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.RegularExpressions;
 using Kingshot_Utils.Events;
+using Kingshot_Utils.Features;
 using Kingshot_Utils.Tests.Infrastructure;
 
 namespace Kingshot_Utils.Tests.Events;
@@ -60,7 +61,8 @@ public class SignupPageMarkupTests
         var locals = Regex.Matches(html, "<time[^>]*data-local[^>]*datetime=\"[^\"]+Z\"");
         Assert.True(locals.Count >= 2, $"expected start and deadline as local times, found {locals.Count}");
         Assert.Contains("UTC)", html);
-        Assert.Equal(24, Regex.Matches(html, "data-utc-hour=\"").Count);
+        var hours = Regex.Matches(html, "data-utc-instant=\"([^\"]+)\"").Select(match => match.Groups[1].Value);
+        Assert.Equal(Enumerable.Range(0, 24).Select(hour => UtcTime.Iso(ev.StartsUtc.Date.AddHours(hour))), hours);
         Assert.Contains("class=\"hour-local\"", html);
     }
 

@@ -127,8 +127,8 @@ public sealed class AdminTrafficController(TrafficStats stats, RequestLogWriter 
     }
 
     /// <summary>
-    /// The query for the filters. A range wider than <paramref name="maxWindowDays"/> is cut to that many days ending at
-    /// the range's end; <paramref name="clamped"/> says so, and the form then shows the custom range that was actually run.
+    /// The query for the filters. A range wider than <paramref name="maxWindowDays"/> is cut to that many calendar days
+    /// ending on the range's last day. <paramref name="clamped"/> says so, and the form shows the resulting custom range.
     /// </summary>
     internal static TrafficQuery ToQuery(TrafficFilterForm f, DateTime nowUtc, int maxWindowDays, int pageSize, out bool clamped)
     {
@@ -169,11 +169,13 @@ public sealed class AdminTrafficController(TrafficStats stats, RequestLogWriter 
         clamped = span > max;
         if (clamped)
         {
+            // Align both bounds with the date-only custom form so follow-up links run the same query.
+            var lastDay = to.AddTicks(-1).Date;
+            to = lastDay.AddDays(1);
             from = to - max;
             f.Range = "custom";
             f.From = from.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-            if (range != "custom")
-                f.To = minute.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+            f.To = lastDay.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         }
 
         bool? bot = f.Bot switch

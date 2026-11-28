@@ -61,6 +61,7 @@ public sealed class AlliancesController(
 
     /// <summary>Suggestions while the visitor types in an alliance search field: stored name and tag matches.</summary>
     [HttpGet("suggest"), RequireFeature("alliance.lookup")]
+    [EnableRateLimiting(LiveApiRateLimiting.SuggestionsPolicyName)]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public async Task<IActionResult> Suggest(string? q, CancellationToken ct)
     {

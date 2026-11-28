@@ -48,7 +48,7 @@ public sealed record PagerVm(int Page, int Pages, long Total, string Param = "pa
         var parts = new List<string>();
         foreach (var (key, values) in query)
         {
-            if (string.Equals(key, param, StringComparison.Ordinal))
+            if (string.Equals(key, param, StringComparison.OrdinalIgnoreCase))
                 continue;
             foreach (var value in values)
                 parts.Add($"{Uri.EscapeDataString(key)}={Uri.EscapeDataString(value ?? string.Empty)}");

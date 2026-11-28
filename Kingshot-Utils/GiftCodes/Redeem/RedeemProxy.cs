@@ -18,16 +18,18 @@ public sealed record RedeemProxy(string Scheme, string Host, int Port, string? U
 
     public const int MaxLineLength = 300;
 
-    public Uri Address => new($"{Scheme}://{(Host.Contains(':') ? "[" + Host + "]" : Host)}:{Port.ToString(CultureInfo.InvariantCulture)}");
+    private string HostAndPort => $"{(Host.Contains(':') ? "[" + Host + "]" : Host)}:{Port.ToString(CultureInfo.InvariantCulture)}";
+
+    public Uri Address => new(Label);
 
     /// <summary>Scheme, host and port: what the admin page shows. Never the credentials.</summary>
-    public string Label => Address.GetLeftPart(UriPartial.Authority);
+    public string Label => $"{Scheme}://{HostAndPort}";
 
     /// <summary>The one stored form: <c>scheme://user:pass@host:port</c> with the credentials escaped.</summary>
     public string Canonical =>
         User is null
             ? Label
-            : $"{Scheme}://{Uri.EscapeDataString(User)}:{Uri.EscapeDataString(Password ?? "")}@{Label[(Scheme.Length + 3)..]}";
+            : $"{Scheme}://{Uri.EscapeDataString(User)}:{Uri.EscapeDataString(Password ?? "")}@{HostAndPort}";
 
     /// <summary>A short stable id for the admin page's buttons; reveals nothing about the credentials.</summary>
     public string Id => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(Canonical)))[..12];
@@ -83,8 +85,7 @@ public sealed record RedeemProxy(string Scheme, string Host, int Port, string? U
                 return false;
         }
 
-        proxy = new RedeemProxy(scheme, host.ToLowerInvariant(), port, user, password);
-        return true;
+        return Create(scheme, host, port, user, password, out proxy);
     }
 
     /// <summary>
@@ -123,37 +124,27 @@ public sealed record RedeemProxy(string Scheme, string Host, int Port, string? U
                 continue;
             }
 
-            // A plain list first: every piece a proxy on its own. Otherwise the line is one CSV row.
+            // Try a plain list first, then a CSV row, then keep any valid pieces of a malformed list.
+            var delimiter = Delimiter(line);
             var items = line.Split([' ', '\t', ',', ';'], StringSplitOptions.RemoveEmptyEntries);
             var read = new List<RedeemProxy>(items.Length);
+            var unreadable = new List<string>();
             foreach (var item in items)
             {
-                if (!TryParse(item, out var p, defaultScheme))
-                    break;
-                read.Add(p);
+                if (TryParse(item, out var p, defaultScheme))
+                    read.Add(p);
+                else
+                    unreadable.Add(item);
             }
 
-            if (read.Count == items.Length)
-            {
-                read.ForEach(Add);
-                continue;
-            }
-
-            var delimiter = Delimiter(line);
-            if (delimiter is { } d && TryReadRow(SplitCsv(line, d), defaultScheme, out var row))
+            if (unreadable.Count > 0 && delimiter is { } d && TryReadRow(SplitCsv(line, d), defaultScheme, out var row))
                 Add(row);
-            else if (delimiter is not null || items.Length == 1)
+            else if (read.Count == 0 && delimiter is not null)
                 bad.Add(Short(line));
             else
             {
-                // Proxies separated by spaces, some of them unreadable.
-                foreach (var item in items)
-                {
-                    if (TryParse(item, out var p, defaultScheme))
-                        Add(p);
-                    else
-                        bad.Add(Short(item));
-                }
+                read.ForEach(Add);
+                bad.AddRange(unreadable.Select(Short));
             }
         }
 
@@ -164,6 +155,21 @@ public sealed record RedeemProxy(string Scheme, string Host, int Port, string? U
             if (seen.Add(p.Canonical))
                 proxies.Add(p);
         }
+    }
+
+    /// <summary>Read the saved format, which has one proxy per line and may contain legacy unescaped credentials.</summary>
+    internal static List<RedeemProxy> ParseStoredList(string text)
+    {
+        var proxies = new List<RedeemProxy>();
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var raw in text.Split('\n'))
+        {
+            var line = raw.Trim().TrimStart('\uFEFF');
+            if (!line.StartsWith('#') && TryParse(line, out var proxy) && seen.Add(proxy.Canonical))
+                proxies.Add(proxy);
+        }
+
+        return proxies;
     }
 
     /// <summary>
@@ -262,7 +268,18 @@ public sealed record RedeemProxy(string Scheme, string Host, int Port, string? U
         if (!TryPort(portText.Trim(), out var port) || !ValidHost(host))
             return false;
         user = string.IsNullOrEmpty(user) ? null : user;
-        proxy = new RedeemProxy(scheme, host.ToLowerInvariant(), port, user, user is null ? null : password ?? "");
+        return Create(scheme, host, port, user, user is null ? null : password ?? "", out proxy);
+    }
+
+    private static bool Create(string scheme, string host, int port, string? user, string? password, out RedeemProxy proxy)
+    {
+        proxy = null!;
+        if (NormalScheme(scheme) is not { } normalized)
+            return false;
+        var candidate = new RedeemProxy(normalized, host.ToLowerInvariant(), port, user, password);
+        if (candidate.Canonical.Length > MaxLineLength)
+            return false;
+        proxy = candidate;
         return true;
     }
 
@@ -326,7 +343,7 @@ public sealed record RedeemProxy(string Scheme, string Host, int Port, string? U
             if (Cell(Proxy) is not { } line || !TryParse(line, out proxy, scheme))
                 return false;
             if (proxy.User is null && user is not null)
-                proxy = proxy with { User = user, Password = password ?? "" };
+                return Create(proxy.Scheme, proxy.Host, proxy.Port, user, password ?? "", out proxy);
             return true;
         }
     }

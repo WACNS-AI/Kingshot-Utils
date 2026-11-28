@@ -43,6 +43,55 @@ public class RedeemProxyTests
     [InlineData("socks5://203.0.113.7:1080 extra")]
     public void Rejected_forms(string line) => Assert.False(RedeemProxy.TryParse(line, out _));
 
+    [Theory]
+    [InlineData("http://proxy.example:80")]
+    [InlineData("https://alice:secret@[2001:db8::1]:443")]
+    public void Explicit_default_ports_survive_canonical_storage(string line)
+    {
+        Assert.True(RedeemProxy.TryParse(line, out var proxy));
+        Assert.Equal(line, proxy.Canonical);
+        Assert.Equal(proxy, Assert.Single(RedeemProxy.ParseList(proxy.Canonical).Proxies));
+    }
+
+    [Theory]
+    [InlineData("abc,def")]
+    [InlineData("abc;def")]
+    [InlineData("123,def")]
+    public void Stored_proxy_urls_keep_literal_credential_delimiters(string password)
+    {
+        var protector = new SecretProtector(new Microsoft.AspNetCore.DataProtection.EphemeralDataProtectionProvider());
+        var settings = new SiteSettings
+        {
+            GiftRedeemProxiesProtected = protector.Protect(SecretPurposes.GiftRedeemProxies, $"http://alice:{password}@proxy.example:8080"),
+        };
+        var proxy = Assert.Single(RedeemExits.StoredProxies(protector, settings));
+        Assert.Equal(("alice", password), (proxy.User, proxy.Password));
+    }
+
+    [Theory]
+    [InlineData(',')]
+    [InlineData(';')]
+    [InlineData('\t')]
+    public void Partially_malformed_lists_keep_valid_proxies(char delimiter)
+    {
+        var (proxies, bad) = RedeemProxy.ParseList($"203.0.113.7:8080{delimiter}invalid{delimiter}203.0.113.8:8080");
+
+        Assert.Equal(["http://203.0.113.7:8080", "http://203.0.113.8:8080"], proxies.Select(p => p.Canonical));
+        Assert.Equal(["invalid"], bad);
+    }
+
+    [Theory]
+    [InlineData("host,port,user,pass\nproxy.example,8080,alice,")]
+    [InlineData("proxy,user,pass\nproxy.example:8080,alice,")]
+    [InlineData("proxy.example,8080,alice,")]
+    public void Csv_rejects_credentials_that_cannot_be_reloaded(string prefix)
+    {
+        var (proxies, bad) = RedeemProxy.ParseList(prefix + new string('a', 300));
+
+        Assert.Empty(proxies);
+        Assert.Single(bad);
+    }
+
     [Fact]
     public void A_proxy_without_a_scheme_takes_the_chosen_type_and_every_form_stores_the_same()
     {

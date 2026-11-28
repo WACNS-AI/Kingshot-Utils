@@ -99,13 +99,30 @@ public sealed class GovernorClaimStore(IMySqlDb db, TimeProvider time)
         CancellationToken ct = default
     )
     {
+        var (id, _) = await CreateCoreAsync(governorId, claimantUserId, holderUserId, note, screenshot, screenshotType, null, ct);
+        return (await GetAsync(id, ct))!;
+    }
+
+    public async Task<string?> TryCreateAsync(
+        string governorId, long claimantUserId, long? holderUserId, string? note,
+        byte[] screenshot, string screenshotType, int maxOpen, CancellationToken ct)
+    {
+        var (_, error) = await CreateCoreAsync(governorId, claimantUserId, holderUserId, note, screenshot, screenshotType, maxOpen, ct);
+        return error;
+    }
+
+    private async Task<(long Id, string? Error)> CreateCoreAsync(
+        string governorId, long claimantUserId, long? holderUserId, string? note,
+        byte[] screenshot, string screenshotType, int? maxOpen, CancellationToken ct)
+    {
         var code = NewCode();
-        var id = await db.ExecuteScalarAsync<long>(
+        const string insert =
             """
             INSERT INTO governor_claims (governor_id, claimant_user_id, holder_user_id, code, note, screenshot, screenshot_type, created_utc)
             VALUES (@governorId, @claimantUserId, @holderUserId, @code, @note, @screenshot, @screenshotType, @now);
             SELECT LAST_INSERT_ID();
-            """,
+            """;
+        var args =
             new
             {
                 governorId,
@@ -116,10 +133,29 @@ public sealed class GovernorClaimStore(IMySqlDb db, TimeProvider time)
                 screenshot,
                 screenshotType,
                 now = time.GetUtcNow().UtcDateTime,
-            },
-            ct
-        );
-        return (await GetAsync(id, ct))!;
+            };
+
+        long id = 0;
+        string? error = null;
+        await db.InTransactionAsync(async (conn, tx) =>
+        {
+            error = null;
+            if (maxOpen is { } limit)
+            {
+                // Serialize submissions made by the same account, including requests from other app nodes.
+                await conn.ExecuteScalarAsync<long>(new CommandDefinition(
+                    "SELECT id FROM users WHERE id = @claimantUserId FOR UPDATE", args, tx, cancellationToken: ct));
+                var open = (await conn.QueryAsync<string>(new CommandDefinition(
+                    "SELECT governor_id FROM governor_claims WHERE claimant_user_id = @claimantUserId AND status = 'open'",
+                    args, tx, cancellationToken: ct))).AsList();
+                error = open.Contains(governorId, StringComparer.Ordinal) ? "duplicate" : open.Count >= limit ? "limit" : null;
+                if (error is not null)
+                    return;
+            }
+
+            id = await conn.ExecuteScalarAsync<long>(new CommandDefinition(insert, args, tx, cancellationToken: ct));
+        }, ct);
+        return (id, error);
     }
 
     public async Task<GovernorClaim?> GetAsync(long id, CancellationToken ct = default) =>
@@ -131,10 +167,22 @@ public sealed class GovernorClaimStore(IMySqlDb db, TimeProvider time)
     public Task<IReadOnlyList<GovernorClaim>> RecentDecidedAsync(int take, CancellationToken ct = default) =>
         QueryAsync($"{Select} WHERE c.status <> 'open' ORDER BY c.decided_utc DESC, c.id DESC LIMIT @take", new { take }, ct);
 
-    /// <summary>The account's own claims, newest first.</summary>
+    /// <summary>All open claims and the account's most recent decided claims, newest first.</summary>
     public Task<IReadOnlyList<GovernorClaim>> ForClaimantAsync(long userId, int take, CancellationToken ct = default) =>
         QueryAsync(
-            $"{Select} WHERE c.claimant_user_id = @userId ORDER BY c.created_utc DESC, c.id DESC LIMIT @take",
+            $"""
+            {Select}
+            WHERE c.claimant_user_id = @userId AND (
+                c.status = 'open' OR c.id IN (
+                    SELECT recent.id FROM (
+                        SELECT id FROM governor_claims
+                        WHERE claimant_user_id = @userId AND status <> 'open'
+                        ORDER BY created_utc DESC, id DESC LIMIT @take
+                    ) recent
+                )
+            )
+            ORDER BY c.created_utc DESC, c.id DESC
+            """,
             new { userId, take },
             ct
         );

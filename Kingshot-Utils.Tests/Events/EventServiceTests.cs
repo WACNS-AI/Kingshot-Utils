@@ -273,6 +273,22 @@ public class EventServiceTests
     }
 
     [Fact]
+    public async Task ConcurrentSignupsCannotExceedOneAvailableSlot()
+    {
+        using var env = new EventsEnv();
+        env.KnowPlayer(Gid);
+        env.KnowPlayer("987654321");
+        var ev = await env.EventAsync();
+        var type = (await env.TypeAsync()) with { MaxSignups = 1 };
+        var outcomes = await Task.WhenAll(
+            env.Signups.SubmitAsync(ev, type, Input(), null),
+            env.Signups.SubmitAsync(ev, type, Input("987654321"), null));
+        Assert.Single(outcomes, result => result.Result == SignupResult.Saved);
+        Assert.Single(outcomes, result => result.Result == SignupResult.Full);
+        Assert.Single(await env.Signups.ListAsync(ev.Id));
+    }
+
+    [Fact]
     public async Task Unasked_answers_are_dropped()
     {
         using var env = new EventsEnv();

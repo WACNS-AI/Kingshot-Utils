@@ -54,6 +54,7 @@ public sealed class PlayerRemovals(IMySqlDb db, TimeProvider time, IDomainEventP
     /// </summary>
     public async Task<long> RequestAsync(string governorId, string? contact, string reason, string? ip, CancellationToken ct = default)
     {
+        governorId = CanonicalId(governorId);
         contact = string.IsNullOrWhiteSpace(contact) ? null : Cap(contact.Trim(), MaxContact);
         var now = Now;
         var id = await db.ExecuteScalarAsync<long>(
@@ -113,6 +114,7 @@ public sealed class PlayerRemovals(IMySqlDb db, TimeProvider time, IDomainEventP
                 if (governorId is null)
                     return;
 
+                governorId = CanonicalId(governorId);
                 var gid = long.Parse(governorId, CultureInfo.InvariantCulture);
                 var uidValue =
                     await conn.ExecuteScalarAsync<long?>(
@@ -146,7 +148,7 @@ public sealed class PlayerRemovals(IMySqlDb db, TimeProvider time, IDomainEventP
                 );
                 await Exec(
                     "UPDATE player_removal_requests SET status = 'accepted', decided_utc = @now, decided_by = @decidedBy "
-                        + "WHERE governor_id = @governorId AND status = 'pending'",
+                        + "WHERE TRIM(LEADING '0' FROM governor_id) = TRIM(LEADING '0' FROM @governorId) AND status = 'pending'",
                     new
                     {
                         now,
@@ -166,7 +168,14 @@ public sealed class PlayerRemovals(IMySqlDb db, TimeProvider time, IDomainEventP
                     "DELETE FROM player_snapshots WHERE governor_id = @gid OR (@uid IS NOT NULL AND uid = @uid)",
                     new { gid, uid = uidValue }
                 );
-                await Exec("DELETE FROM bear_hunt_entries WHERE governor_id = @governorId", new { governorId });
+                await Exec(
+                    "DELETE FROM bear_hunt_entries WHERE TRIM(LEADING '0' FROM governor_id) = @governorId",
+                    new { governorId }
+                );
+                await Exec(
+                    "UPDATE gift_code_players SET nickname = NULL, alliance_tag = NULL WHERE TRIM(LEADING '0' FROM governor_id) = TRIM(LEADING '0' FROM @governorId)",
+                    new { governorId }
+                );
                 if (uidValue is not null)
                 {
                     await Exec("DELETE FROM alliance_roster_days WHERE uid = @uid", new { uid = uidValue });
@@ -210,7 +219,7 @@ public sealed class PlayerRemovals(IMySqlDb db, TimeProvider time, IDomainEventP
     /// <summary>Takes a player off the list, so the site may save them again. Copies deleted on accept stay deleted.</summary>
     public async Task<bool> UndoAsync(string governorId, CancellationToken ct = default)
     {
-        var removed = await db.ExecuteAsync("DELETE FROM player_removals WHERE governor_id = @governorId", new { governorId }, ct) > 0;
+        var removed = await db.ExecuteAsync("DELETE FROM player_removals WHERE TRIM(LEADING '0' FROM governor_id) = TRIM(LEADING '0' FROM @governorId)", new { governorId }, ct) > 0;
         _cache = null;
         return removed;
     }
@@ -224,8 +233,8 @@ public sealed class PlayerRemovals(IMySqlDb db, TimeProvider time, IDomainEventP
         if (string.IsNullOrEmpty(governorId) && string.IsNullOrEmpty(uid))
             return false;
         var set = await SnapshotAsync(ct);
-        return (!string.IsNullOrEmpty(governorId) && set.GovernorIds.Contains(governorId))
-            || (!string.IsNullOrEmpty(uid) && set.Uids.Contains(uid));
+        return (!string.IsNullOrEmpty(governorId) && set.GovernorIds.Contains(CanonicalId(governorId)))
+            || (!string.IsNullOrEmpty(uid) && set.Uids.Contains(CanonicalId(uid)));
     }
 
     /// <summary>The same check for numeric IDs (search rows, MightPulse DTOs).</summary>
@@ -243,13 +252,18 @@ public sealed class PlayerRemovals(IMySqlDb db, TimeProvider time, IDomainEventP
             return cached;
         var rows = await db.QueryAsync<RemovalRow>("SELECT governor_id AS GovernorId, uid AS Uid FROM player_removals", ct: ct);
         var snapshot = new Snapshot(
-            rows.Select(r => r.GovernorId).ToHashSet(StringComparer.Ordinal),
-            rows.Where(r => !string.IsNullOrEmpty(r.Uid)).Select(r => r.Uid!).ToHashSet(StringComparer.Ordinal),
+            rows.Select(r => CanonicalId(r.GovernorId)).ToHashSet(StringComparer.Ordinal),
+            rows.Where(r => !string.IsNullOrEmpty(r.Uid)).Select(r => CanonicalId(r.Uid!)).ToHashSet(StringComparer.Ordinal),
             now + CacheLifetime
         );
         _cache = snapshot;
         return snapshot;
     }
+
+    private static string CanonicalId(string id) =>
+        long.TryParse(id, NumberStyles.None, CultureInfo.InvariantCulture, out var number)
+            ? number.ToString(CultureInfo.InvariantCulture)
+            : id;
 
     private static RemovalRequest ToRequest(RequestRow r) =>
         new(r.Id, r.GovernorId, r.Contact, r.Reason, DateTime.SpecifyKind(r.CreatedUtc, DateTimeKind.Utc));

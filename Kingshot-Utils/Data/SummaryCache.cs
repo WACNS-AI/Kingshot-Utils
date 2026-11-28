@@ -17,10 +17,11 @@ public sealed class SummaryCache(TimeProvider time)
     private readonly Lock _gate = new();
     private long _seq;
 
-    public async Task<T> GetOrAddAsync<T>(string key, TimeSpan ttl, Func<Task<T>> factory)
+    public async Task<T> GetOrAddAsync<T>(string key, TimeSpan ttl, Func<Task<T>> factory, CancellationToken waitCancellation = default)
     {
+        waitCancellation.ThrowIfCancellationRequested();
         if (ttl <= TimeSpan.Zero)
-            return await factory();
+            return await factory().WaitAsync(waitCancellation);
 
         Entry entry;
         lock (_gate)
@@ -29,14 +30,24 @@ public sealed class SummaryCache(TimeProvider time)
             if (!_entries.TryGetValue(key, out entry!) || entry.Expires <= now)
             {
                 Evict(now);
-                entry = new Entry(now + ttl, ++_seq, new Lazy<Task<object?>>(() => Box(factory), LazyThreadSafetyMode.ExecutionAndPublication));
+                entry = new Entry(
+                    now + ttl,
+                    ++_seq,
+                    new Lazy<Task<object?>>(() => LoadAsync(factory, key, entry), LazyThreadSafetyMode.ExecutionAndPublication)
+                );
                 _entries[key] = entry;
             }
         }
 
+        return (T)(await entry.Task.Value.WaitAsync(waitCancellation))!;
+    }
+
+    // Failed loads remove themselves even if all callers have stopped waiting.
+    private async Task<object?> LoadAsync<T>(Func<Task<T>> factory, string key, Entry entry)
+    {
         try
         {
-            return (T)(await entry.Task.Value)!;
+            return await factory();
         }
         catch
         {
@@ -58,6 +69,4 @@ public sealed class SummaryCache(TimeProvider time)
             _entries.TryRemove(oldest);
         }
     }
-
-    private static async Task<object?> Box<T>(Func<Task<T>> factory) => await factory();
 }

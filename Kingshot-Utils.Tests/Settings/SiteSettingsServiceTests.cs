@@ -3,11 +3,30 @@ using Kingshot_Utils.DomainEvents;
 using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
 
 namespace Kingshot_Utils.Tests.Settings;
 
 public class SiteSettingsServiceTests
 {
+    [Fact]
+    public async Task ASecondNodeSeesSettingsAfterTheCacheExpires()
+    {
+        using var factory = new SiteFactory();
+        var db = factory.Services.GetRequiredService<IMySqlDb>();
+        var events = factory.Services.GetRequiredService<IDomainEventPublisher>();
+        var clock = new FakeTimeProvider();
+        var first = new SiteSettingsService(db, events, clock);
+        var second = new SiteSettingsService(db, events, clock);
+
+        Assert.False((await second.GetAsync()).RequireSignIn);
+        await first.SaveAsync(new SiteSettings { RequireSignIn = true, CrawlerEnabled = false });
+        Assert.False((await second.GetAsync()).RequireSignIn);
+
+        clock.Advance(SiteSettingsService.CacheLifetime);
+        Assert.True((await second.GetAsync()).RequireSignIn);
+    }
+
     [Fact]
     public async Task Get_returns_defaults_when_nothing_saved()
     {

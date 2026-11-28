@@ -156,7 +156,7 @@ public sealed class RefreshService(
                     MightPulseStatus.Ok => Ok,
                     MightPulseStatus.Pending => ApiPending,
                     MightPulseStatus.NotFound => NotFound,
-                    _ when result.ErrorCode is "no_key" or "circuit_open" or "cached_only" => "nokey",
+                    _ when result.ErrorCode is "no_key" or "circuit_open" or "cached_only" or "locally_refused" => "nokey",
                     _ => Failed,
                 };
             }

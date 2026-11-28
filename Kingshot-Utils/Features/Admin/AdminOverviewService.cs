@@ -13,6 +13,7 @@ namespace Kingshot_Utils.Features.Admin;
 public sealed class AdminOverviewService(
     AdminOverviewStore store,
     ApiKeyPool pool,
+    ApiKeyStore keyStore,
     GiftRedeemService redeem,
     IRedeemExits exits,
     CrawlerJob crawler,
@@ -27,11 +28,12 @@ public sealed class AdminOverviewService(
         var now = time.GetUtcNow();
         var nowUtc = now.UtcDateTime;
         var items = new List<AttentionItem>();
+        Task<IReadOnlyList<ApiKeyHealth>>? keys = null;
 
         items.Add(await RunAsync("claims", "/admin/claims", async () => AttentionRules.Claims(await store.OpenClaimCountAsync(ct))));
         items.Add(await RunAsync("codes", "/admin/gift-codes", async () => AttentionRules.Codes(await store.PendingCodeCountAsync(ct))));
-        items.Add(await RunAsync("keys", "/admin/keys", async () => AttentionRules.Keys(await KeysAsync(ct), now)));
-        items.Add(await RunAsync("accounts", "/admin/api-accounts", async () => AttentionRules.Accounts(await KeysAsync(ct), now)));
+        items.Add(await RunAsync("keys", "/admin/keys", async () => AttentionRules.Keys(await (keys ??= KeysAsync(ct)), now)));
+        items.Add(await RunAsync("accounts", "/admin/api-accounts", async () => AttentionRules.Accounts(await (keys ??= KeysAsync(ct)), now)));
         items.Add(
             await RunAsync(
                 "redeem",
@@ -71,7 +73,24 @@ public sealed class AdminOverviewService(
         async Task<IReadOnlyList<ApiKeyHealth>> KeysAsync(CancellationToken token)
         {
             await pool.EnsureLoadedAsync(token);
-            return pool.Snapshot();
+            var inventory = await keyStore.ListAsync(token);
+            var runtime = pool.Snapshot().ToDictionary(key => key.KeyId);
+            return inventory.Select(key =>
+            {
+                var health = runtime.GetValueOrDefault(key.Id);
+                return new ApiKeyHealth(
+                    key.Id,
+                    key.Label,
+                    key.Last4,
+                    key.Enabled && !key.Undecryptable && health is not null,
+                    key.Invalid || health?.Invalid == true,
+                    health?.BreakerOpen == true,
+                    health?.BlockedUntil,
+                    health?.Latest,
+                    key.AccountGroup,
+                    key.AccountName
+                );
+            }).ToList();
         }
 
         async Task<AttentionItem> RunAsync(string id, string href, Func<Task<AttentionItem>> check)

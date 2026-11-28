@@ -68,6 +68,17 @@ public class QuotaGovernorTests
     }
 
     [Fact]
+    public void Minute_exhausted_without_reset_recovers_after_one_minute()
+    {
+        var g = Gov();
+        g.Observe(new(120, 0, null, 10000, 9000, null));
+        _time.Advance(TimeSpan.FromSeconds(59));
+        Assert.False(g.CanSpend(CallPriority.Interactive, 0));
+        _time.Advance(TimeSpan.FromSeconds(1));
+        Assert.True(g.CanSpend(CallPriority.Interactive, 0));
+    }
+
+    [Fact]
     public void Block_honours_retry_after()
     {
         var g = Gov();

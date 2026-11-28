@@ -9,7 +9,7 @@ using MySqlConnector;
 namespace Kingshot_Utils.Tests.Admin;
 
 /// <summary>Forwards to the real database and counts the queries a summary runs.</summary>
-internal sealed class CountingDb(IMySqlDb inner) : IMySqlDb
+internal sealed class CountingDb(IMySqlDb inner, Func<CancellationToken, Task>? beforeSingleQuery = null) : IMySqlDb
 {
     public int Queries { get; private set; }
 
@@ -37,10 +37,12 @@ internal sealed class CountingDb(IMySqlDb inner) : IMySqlDb
         return inner.QueryAsync<T>(sql, param, readOnly, ct);
     }
 
-    public Task<T?> QuerySingleOrDefaultAsync<T>(string sql, object? param = null, bool readOnly = false, CancellationToken ct = default)
+    public async Task<T?> QuerySingleOrDefaultAsync<T>(string sql, object? param = null, bool readOnly = false, CancellationToken ct = default)
     {
         Count(sql);
-        return inner.QuerySingleOrDefaultAsync<T>(sql, param, readOnly, ct);
+        if (beforeSingleQuery is not null)
+            await beforeSingleQuery(ct);
+        return await inner.QuerySingleOrDefaultAsync<T>(sql, param, readOnly, ct);
     }
 
     public Task InTransactionAsync(Func<MySqlConnection, MySqlTransaction, Task> work, CancellationToken ct = default) =>
@@ -218,6 +220,40 @@ public class TrafficBoundsTests
 
         Assert.True(watch.Elapsed > TimeSpan.FromSeconds(2), $"expected the queries to add up past the limit, took {watch.Elapsed}");
         Assert.Equal(3, summary.Tops.Count);
+    }
+
+    [Fact]
+    public async Task Cancelling_the_first_caller_leaves_the_shared_summary_running()
+    {
+        using var f = new SiteFactory();
+        var settings = f.Services.GetRequiredService<ISiteSettingsService>();
+        await settings.SaveAsync((await settings.GetAsync()) with { SummaryCacheSeconds = 60, SummaryTimeoutSeconds = 10 });
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var db = new CountingDb(f.Services.GetRequiredService<IMySqlDb>(), async ct =>
+        {
+            started.TrySetResult();
+            await release.Task.WaitAsync(ct);
+        });
+        var stats = new TrafficStats(db, settings, new SummaryCache(TimeProvider.System), TimeProvider.System);
+        var q = Window(DateTime.UtcNow);
+        using var cancelled = new CancellationTokenSource();
+
+        var first = stats.SummaryAsync(q, NoTops, cancelled.Token);
+        await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        var second = stats.SummaryAsync(q, NoTops);
+        try
+        {
+            await cancelled.CancelAsync();
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => first.WaitAsync(TimeSpan.FromSeconds(5)));
+        }
+        finally
+        {
+            release.TrySetResult();
+        }
+
+        await second;
+        Assert.Equal(2, db.Queries);
     }
 
     [Fact]

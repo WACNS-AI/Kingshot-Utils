@@ -134,7 +134,7 @@ public sealed class AdminCrawlerController(
             alliances,
             errors,
             done,
-            rebuild.Status,
+            await rebuild.StatusAsync(ct),
             capacity
         );
     }
@@ -280,15 +280,15 @@ public sealed class AdminCrawlerController(
 
     [HttpPost("rebuild-search")]
     [ValidateAntiForgeryToken]
-    public IActionResult RebuildSearch() =>
+    public async Task<IActionResult> RebuildSearch(CancellationToken ct) =>
         // Reading every stored copy takes minutes on a full database: it runs in the background, never in the request.
-        Redirect(rebuild.TryStart() ? "/admin/crawler?done=rebuilding" : "/admin/crawler?done=already");
+        Redirect(await rebuild.TryStartAsync(ct) ? "/admin/crawler?done=rebuilding" : "/admin/crawler?done=already");
 
     /// <summary>The rebuild's progress, polled by the crawler page while one runs.</summary>
     [HttpGet("rebuild-status")]
-    public IActionResult RebuildStatus()
+    public async Task<IActionResult> RebuildStatus(CancellationToken ct)
     {
-        var r = rebuild.Status;
+        var r = await rebuild.StatusAsync(ct);
         return Json(
             new
             {

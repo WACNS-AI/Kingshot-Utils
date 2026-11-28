@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Kingshot_Utils.Access;
 using Kingshot_Utils.BearHunt;
 using Kingshot_Utils.Events;
+using Kingshot_Utils.Privacy;
 using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.Admin;
 using Kingshot_Utils.Tests.Events;
@@ -84,6 +85,44 @@ public class BearHuntPagesTests
 
         var bad = await owner.PostFormAsync("/admin/bear-hunt", "/admin/bear-hunt", new() { ["source"] = "empty", ["huntUtc"] = "soon" });
         Assert.Equal("/admin/bear-hunt?error=time", bad.Headers.Location!.OriginalString);
+    }
+
+    [Fact]
+    public async Task Accepting_removal_deletes_padded_and_canonical_bear_hunt_entries()
+    {
+        using var env = new EventsEnv();
+        var store = Store(env);
+        var hunt = await store.CreateAsync(env.Now, null, null, null);
+        var settings = await env.Get<ISiteSettingsService>().GetAsync();
+        await store.AddAsync(hunt.Id, "Padded", "0012345", settings);
+        await store.AddAsync(hunt.Id, "Canonical", "12345", settings);
+        await store.AddAsync(hunt.Id, "Unrelated", "12346", settings);
+        Assert.Equal(3, (await store.EntriesAsync(hunt.Id)).Count);
+
+        var removals = env.Get<PlayerRemovals>();
+        var request = await removals.RequestAsync("0012345", null, "please", null);
+        Assert.True(await removals.AcceptAsync(request, null));
+
+        Assert.Equal("12346", Assert.Single(await store.EntriesAsync(hunt.Id)).GovernorId);
+    }
+
+    [Fact]
+    public async Task Import_does_not_attach_a_removed_identity_to_an_existing_name()
+    {
+        using var env = new EventsEnv();
+        var store = Store(env);
+        var hunt = await store.CreateAsync(env.Now, null, null, null);
+        var settings = await env.Get<ISiteSettingsService>().GetAsync();
+        await store.AddAsync(hunt.Id, "Ann", null, settings);
+        var removals = env.Get<PlayerRemovals>();
+        Assert.True(await removals.AcceptAsync(await removals.RequestAsync(Gid, null, "please", null), null));
+
+        var changes = await store.ApplyImportAsync(hunt, [new ImportRow(1, "Ann", Gid, 5_000, null, null, true, false)], settings);
+
+        Assert.Equal((0, 0), changes);
+        var entry = Assert.Single(await store.EntriesAsync(hunt.Id));
+        Assert.Null(entry.GovernorId);
+        Assert.Null(entry.Damage);
     }
 
     [Fact]

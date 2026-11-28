@@ -7,6 +7,7 @@ using Kingshot_Utils.MightPulse;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Kingshot_Utils.Controllers;
 
@@ -259,6 +260,7 @@ public sealed class AccountController(
 
     /// <summary>Saves the player's own home kingdom (and optional alliance tag), or clears it to follow the site's home.</summary>
     [HttpPost("account/home")]
+    [EnableRateLimiting(Kingshot_Utils.Access.LiveApiRateLimiting.PolicyName)]
     [Audit("account.home")]
     [Authorize(AuthenticationSchemes = AuthSchemes.User)]
     [ValidateAntiForgeryToken]
@@ -371,6 +373,9 @@ public sealed class AccountController(
             return Redirect("/account?r=player#acct-player");
         if (holder is null)
         {
+            if ((await mightPulse.GetPlayerAsync(gid, PlayerIncludes.Base, ct: ct)).Status == MightPulseStatus.NotFound)
+                return Redirect("/account?r=playernotfound#acct-player");
+
             return Redirect(
                 await links.LinkAsync(userId, gid, ct) == GovernorLinkResult.Linked ? "/account?r=player#acct-player" : $"/account/claim?id={gid}"
             );
@@ -397,8 +402,8 @@ public sealed class AccountController(
         if (ClaimScreenshot.ContentTypeOf(bytes) is not { } type)
             return Redirect(Back("type"));
 
-        await claims.CreateAsync(gid, userId, holder, note, bytes, type, ct);
-        return Redirect("/account?r=claimed#acct-claims");
+        var error = await claims.TryCreateAsync(gid, userId, holder, note, bytes, type, s.ClaimMaxOpenPerAccount, ct);
+        return Redirect(error is null ? "/account?r=claimed#acct-claims" : Back(error));
     }
 
     [HttpPost("account/claim/{id:long}/withdraw")]

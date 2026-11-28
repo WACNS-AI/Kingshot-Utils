@@ -24,17 +24,25 @@ public sealed class AdminKeysController(ApiKeyStore store, ApiKeyAccountStore ac
     {
         var keys = await store.ListAsync(ct);
         var accountList = await accounts.ListAsync(ct);
-        // Keys never checked (added before the plan was recorded) are checked once, here; /usage costs no quota.
-        var toCheck = keys.Where(k => k.TierCheckedUtc is null && !k.Undecryptable).ToList();
-        if (toCheck.Count > 0)
+        ApiKeyUsageSummary summary = new([], 0, 0, 0, 0, 0);
+        using (var budget = CancellationTokenSource.CreateLinkedTokenSource(ct))
         {
-            foreach (var k in toCheck)
-                await CheckAsync(k.Id, ct);
-            keys = await store.ListAsync(ct);
+            budget.CancelAfter(TimeSpan.FromSeconds(2));
+            try
+            {
+                foreach (var key in keys.Where(k => k.TierCheckedUtc is null && !k.Undecryptable))
+                    await CheckAsync(key.Id, budget.Token);
+                summary = await usage.GetAsync(budget.Token);
+            }
+            catch (OperationCanceledException) when (!ct.IsCancellationRequested && budget.IsCancellationRequested)
+            {
+                // Management controls remain available while the provider is unavailable.
+            }
         }
 
+        keys = await store.ListAsync(ct);
         await pool.EnsureLoadedAsync(ct);
-        return new AdminKeysPageModel(keys, pool.Snapshot(), await usage.GetAsync(ct), errors, label, done,
+        return new AdminKeysPageModel(keys, pool.Snapshot(), summary, errors, label, done,
             accountList, selectedAccountId ?? accountList.FirstOrDefault(a => a.GroupKey == "default")?.Id);
     }
 

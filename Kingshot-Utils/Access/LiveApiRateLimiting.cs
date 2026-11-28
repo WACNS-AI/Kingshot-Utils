@@ -14,6 +14,7 @@ namespace Kingshot_Utils.Access;
 public static class LiveApiRateLimiting
 {
     public const string PolicyName = "live-api";
+    public const string SuggestionsPolicyName = "stored-suggestions";
 
     public static IServiceCollection AddLiveApiRateLimiting(this IServiceCollection services) =>
         services.AddRateLimiter(o =>
@@ -30,8 +31,11 @@ public static class LiveApiRateLimiting
                         .GetAwaiter()
                         .GetResult();
 
-                    // The unconfigured Home landing makes no API calls, so it is never limited.
-                    if (settings.HomeKingdomId is not > 0 && IsHomeIndex(http))
+                    // Unconfigured Home makes no API calls for anonymous visitors.
+                    if (settings.HomeKingdomId is not > 0 && IsHomeIndex(http)
+                        && http.User.Identity?.IsAuthenticated != true
+                        && http.RequestServices.GetRequiredService<Kingshot_Utils.Accounts.HomeKingdomResolver>()
+                            .PersonalAsync(http.RequestAborted).GetAwaiter().GetResult() is null)
                         return RateLimitPartition.GetNoLimiter("home-unconfigured");
 
                     var ip = http.Connection.RemoteIpAddress?.ToString() ?? "unknown";
@@ -48,6 +52,16 @@ public static class LiveApiRateLimiting
                     );
                 }
             );
+            o.AddPolicy(SuggestionsPolicyName, http =>
+                RateLimitPartition.GetFixedWindowLimiter(
+                    http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                    _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = 120,
+                        Window = TimeSpan.FromMinutes(1),
+                        QueueLimit = 0,
+                        AutoReplenishment = true,
+                    }));
             o.OnRejected = (context, _) =>
             {
                 var http = context.HttpContext;

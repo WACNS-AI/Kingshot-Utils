@@ -101,6 +101,9 @@ public sealed class RobotsRules
                 continue;
             }
 
+            if (anchored && i == parts.Length - 1)
+                return path.Length - part.Length >= pos && path.EndsWith(part, StringComparison.Ordinal);
+
             var at = path.IndexOf(part, pos, StringComparison.Ordinal);
             if (at < 0)
                 return false;

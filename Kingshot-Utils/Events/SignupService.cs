@@ -1,3 +1,4 @@
+using Dapper;
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
@@ -306,8 +307,9 @@ public sealed class SignupService(
             return new SignupOutcome(SignupResult.NotAllowed, governorId);
 
         var token = NewToken();
-        if (!await InsertAsync(ev.Id, governorId, player, answers, SourceSelf, HashToken(token), ct))
-            return new SignupOutcome(SignupResult.AlreadySignedUp, governorId);
+        var inserted = await InsertAsync(ev.Id, governorId, player, answers, SourceSelf, HashToken(token), type.MaxSignups, ct);
+        if (inserted != SignupResult.Saved)
+            return new SignupOutcome(inserted, governorId);
         return new SignupOutcome(SignupResult.Saved, governorId, token, player is not null);
     }
 
@@ -334,8 +336,9 @@ public sealed class SignupService(
         var (lookup, player) = await LookUpAsync(governorId, ct);
         if (lookup == MightPulseStatus.NotFound)
             return new SignupOutcome(SignupResult.NotFound, governorId);
-        if (!await InsertAsync(ev.Id, governorId, player, answers, SourceOwner, null, ct))
-            return new SignupOutcome(SignupResult.AlreadySignedUp, governorId);
+        var inserted = await InsertAsync(ev.Id, governorId, player, answers, SourceOwner, null, 0, ct);
+        if (inserted != SignupResult.Saved)
+            return new SignupOutcome(inserted, governorId);
         return new SignupOutcome(SignupResult.Saved, governorId, null, player is not null);
     }
 
@@ -437,13 +440,14 @@ public sealed class SignupService(
             ct
         );
 
-    private async Task<bool> InsertAsync(
+    private async Task<SignupResult> InsertAsync(
         long eventId,
         string governorId,
         PlayerDto? player,
         Answers a,
         string source,
         string? tokenHash,
+        int maxSignups,
         CancellationToken ct
     )
     {
@@ -451,7 +455,25 @@ public sealed class SignupService(
         var name = removed ? null : player?.NickName;
         var tag = removed ? null : player?.Alliance?.Abbr;
         var now = Now;
-        return await db.ExecuteAsync(
+        var outcome = SignupResult.AlreadySignedUp;
+        await db.InTransactionAsync(async (conn, tx) =>
+        {
+            var args = new { eventId };
+            if (await conn.ExecuteScalarAsync<long?>(new CommandDefinition(
+                "SELECT id FROM events WHERE id = @eventId FOR UPDATE", args, tx, cancellationToken: ct)) is null)
+            {
+                outcome = SignupResult.Closed;
+                return;
+            }
+
+            if (maxSignups > 0 && await conn.ExecuteScalarAsync<long>(new CommandDefinition(
+                "SELECT COUNT(*) FROM event_signups WHERE event_id = @eventId", args, tx, cancellationToken: ct)) >= maxSignups)
+            {
+                outcome = SignupResult.Full;
+                return;
+            }
+
+            var inserted = await conn.ExecuteAsync(new CommandDefinition(
                 """
                 INSERT IGNORE INTO event_signups (event_id, governor_id, nickname, kid, alliance_tag, power, verified, availability,
                   troop_type, troop_tier, truegold, note, edit_token_hash, source, created_utc, updated_utc)
@@ -476,8 +498,12 @@ public sealed class SignupService(
                     source,
                     now,
                 },
-                ct
-            ) > 0;
+                tx,
+                cancellationToken: ct
+            ));
+            outcome = inserted > 0 ? SignupResult.Saved : SignupResult.AlreadySignedUp;
+        }, ct);
+        return outcome;
     }
 
     private async Task<(MightPulseStatus Status, PlayerDto? Player)> LookUpAsync(string governorId, CancellationToken ct)

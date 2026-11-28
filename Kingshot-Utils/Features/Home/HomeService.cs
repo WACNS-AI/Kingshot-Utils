@@ -36,13 +36,14 @@ public sealed class HomeService(
     HomeFeedService? feed = null,
     HomeClaimService? claim = null,
     ISiteSettingsService? settings = null,
-    IAccessService? access = null
+    IAccessService? access = null,
+    Privacy.PlayerRemovals? removals = null
 )
 {
     public async Task<HomeVm> GetAsync(CancellationToken ct)
     {
         if (await homes.ResolveAsync(ct) is not { } home)
-            return HomeVm.NotConfigured;
+            return HomeVm.NotConfigured with { You = await YouAsync(ct) };
 
         var kid = home.Kid;
         var tag = home.Tag;
@@ -184,6 +185,9 @@ public sealed class HomeService(
             return null;
 
         var gid = link.GovernorId;
+        if (removals is not null && await removals.IsRemovedAsync(gid, gid, ct))
+            return null;
+
         var page = await Guard("you", async () => Map(await players.GetProfileAsync(gid, ct), p => YouVm.From(gid, p)));
         var you = page.Model ?? new YouVm(gid);
         try

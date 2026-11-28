@@ -365,14 +365,19 @@ public sealed class BearHuntStore(IMySqlDb db, IDomainEventPublisher events, Tim
             var gid = r.GovernorId ?? (name is null ? null : lookup.GetValueOrDefault(name.ToLowerInvariant()));
             var match =
                 (gid is null ? null : existing.FirstOrDefault(e => e.GovernorId == gid))
-                ?? (name is null ? null : existing.FirstOrDefault(e => string.Equals(e.Name, name, StringComparison.OrdinalIgnoreCase)));
+                ?? (name is null ? null : existing.FirstOrDefault(e =>
+                    (gid is null || e.GovernorId is null) && string.Equals(e.Name, name, StringComparison.OrdinalIgnoreCase)));
             var joinedFromDamage = r.Damage > 0 ? true : (bool?)null;
             if (match is not null)
             {
+                var resolvedId = match.GovernorId ?? gid;
+                if (resolvedId is not null && await removals.IsRemovedAsync(resolvedId, null, ct))
+                    continue;
                 var joined = r.Joined ?? joinedFromDamage ?? match.Joined;
                 var next = match with
                 {
-                    GovernorId = match.GovernorId ?? gid,
+                    GovernorId = resolvedId,
+                    PlayerKey = resolvedId is not null ? HuntEntry.KeyFor(resolvedId, null) : match.PlayerKey,
                     Name = name ?? match.Name,
                     Joined = joined,
                     Damage = r.Damage ?? match.Damage,
@@ -381,13 +386,15 @@ public sealed class BearHuntStore(IMySqlDb db, IDomainEventPublisher events, Tim
                 };
                 await db.ExecuteAsync(
                     """
-                    UPDATE bear_hunt_entries SET governor_id = @GovernorId, name = @Name, joined = @Joined, damage = @Damage, rank_no = @Rank,
+                    UPDATE bear_hunt_entries SET governor_id = @GovernorId, player_key = @PlayerKey, name = @Name,
+                        joined = @Joined, damage = @Damage, rank_no = @Rank,
                         row_no = @Row, updated_utc = @now
                     WHERE id = @Id
                     """,
                     new
                     {
                         next.GovernorId,
+                        next.PlayerKey,
                         next.Name,
                         next.Joined,
                         next.Damage,
@@ -403,9 +410,16 @@ public sealed class BearHuntStore(IMySqlDb db, IDomainEventPublisher events, Tim
             }
             else if (await InsertAsync(hunt.Id, gid, name, false, r.Joined ?? joinedFromDamage, r.Damage, r.Rank, r.Row, ct))
             {
+                var key = HuntEntry.KeyFor(gid, name);
+                var insertedId = await db.ExecuteScalarAsync<long?>(
+                    "SELECT id FROM bear_hunt_entries WHERE hunt_id = @huntId AND player_key = @key",
+                    new { huntId = hunt.Id, key },
+                    ct);
+                if (insertedId is null)
+                    continue;
                 existing.Add(
                     new HuntEntry(
-                        0,
+                        insertedId.Value,
                         hunt.Id,
                         HuntEntry.KeyFor(gid, name),
                         gid,

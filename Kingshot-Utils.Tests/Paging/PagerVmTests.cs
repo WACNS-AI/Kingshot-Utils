@@ -81,7 +81,7 @@ public class PagerVmTests
     [Fact]
     public void Href_keeps_other_parameters_and_puts_the_page_last()
     {
-        Assert.Equal("/x?a=1&a=2&p=5", PagerVm.Href("/x", Query("a=1&p=4&a=2"), "p", 5));
+        Assert.Equal("/x?a=1&a=2&p=5", PagerVm.Href("/x", Query("a=1&P=4&a=2"), "p", 5));
     }
 
     [Fact]

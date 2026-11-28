@@ -37,7 +37,8 @@ public sealed class CrawlerJob(
     SummaryCache cache,
     ILogger<CrawlerJob>? logger = null,
     Jobs.IJobLeadership? leadership = null,
-    Kingshot_Utils.MightPulse.Keys.ApiKeyPool? pool = null
+    Kingshot_Utils.MightPulse.Keys.ApiKeyPool? pool = null,
+    MightPulseCache? mightPulseCache = null
 ) : BackgroundService
 {
     public const int PlayerBatchSize = 50;
@@ -55,6 +56,7 @@ public sealed class CrawlerJob(
     public static readonly TimeSpan MinFollowUpDelay = TimeSpan.FromSeconds(15);
 
     private const string StateAllPage = "all.next_page";
+    private const string StateAllPageSize = "all.page_size";
     private const string StateAllListed = "all.listed_utc";
 
     // Errors that mean "no call was made and none can be made right now": the tick stops without spending budget.
@@ -62,7 +64,6 @@ public sealed class CrawlerJob(
 
     private readonly SemaphoreSlim _wake = new(0, 1);
     private readonly SemaphoreSlim _tickGate = new(1, 1);
-    private TimeSpan? _lastTickTook;
 
     public DateTimeOffset? LastTickUtc { get; private set; }
     public int LastTickCalls { get; private set; }
@@ -81,6 +82,7 @@ public sealed class CrawlerJob(
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        DateTimeOffset? regularAt = null;
         while (!stoppingToken.IsCancellationRequested)
         {
             var seconds = 30.0;
@@ -88,24 +90,25 @@ public sealed class CrawlerJob(
             {
                 var cfg = await settings.GetAsync(stoppingToken).ConfigureAwait(false);
                 seconds = Math.Clamp(cfg.CrawlerTickSeconds, 5, 3600);
-                // Scaling with the keys, a tick's budget is sized for one tick period: wait only what the last tick left of it.
-                if (cfg.CrawlerAutoScale && _lastTickTook is { } took)
-                    seconds = Math.Max(1, seconds - took.TotalSeconds);
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                logger?.LogWarning(ex, "Reading crawler settings failed");
-            }
+                var now = time.GetUtcNow();
+                regularAt ??= now.AddSeconds(seconds);
+                var queuedAt = cfg.CrawlerEnabled && cfg.CrawlerFollowUp
+                    ? await NextFollowUpAsync(stoppingToken).ConfigureAwait(false)
+                    : null;
+                var wakeAt = queuedAt is { } queued && queued < regularAt ? queued : regularAt.Value;
+                var delay = wakeAt <= now && queuedAt == wakeAt ? TimeSpan.FromSeconds(5) : Max(TimeSpan.FromSeconds(1), wakeAt - now);
+                using var wake = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken);
+                var signaled = _wake.WaitAsync(wake.Token);
+                var elapsed = Task.Delay(delay, time, wake.Token);
+                var ready = await Task.WhenAny(elapsed, signaled).ConfigureAwait(false);
+                await wake.CancelAsync().ConfigureAwait(false);
+                stoppingToken.ThrowIfCancellationRequested();
 
-            try
-            {
-                await Task.WhenAny(Task.Delay(TimeSpan.FromSeconds(seconds), time, stoppingToken), _wake.WaitAsync(stoppingToken))
-                    .ConfigureAwait(false);
-                if (stoppingToken.IsCancellationRequested)
-                    break;
-                var started = time.GetTimestamp();
-                await RunOnceAsync(time.GetUtcNow(), stoppingToken).ConfigureAwait(false);
-                _lastTickTook = time.GetElapsedTime(started);
+                now = time.GetUtcNow();
+                var regular = ready == signaled || now >= regularAt;
+                await RunTickAsync(now, !regular, stoppingToken).ConfigureAwait(false);
+                if (regular)
+                    regularAt = (cfg.CrawlerAutoScale ? now : time.GetUtcNow()).AddSeconds(seconds);
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
@@ -115,12 +118,33 @@ public sealed class CrawlerJob(
             {
                 LastError = ex.Message;
                 logger?.LogWarning(ex, "The crawler tick failed");
+                await Task.Delay(TimeSpan.FromSeconds(5), time, stoppingToken).ConfigureAwait(false);
             }
         }
     }
 
+    private async Task<DateTimeOffset?> NextFollowUpAsync(CancellationToken ct)
+    {
+        if (leadership is not null && !await leadership.IsLeaderAsync(ct).ConfigureAwait(false))
+            return null;
+        var next = await db.QuerySingleOrDefaultAsync<DateTime?>(
+            """
+            SELECT MIN(followups.ready_utc)
+            FROM (
+                SELECT MAX(due_utc) AS ready_utc FROM crawl_queue
+                WHERE queue_class = 2 AND followup_resource IS NOT NULL
+                    AND followup_until_utc > @now
+                GROUP BY followup_resource
+            ) followups
+            """,
+            new { now = time.GetUtcNow().UtcDateTime }, ct: ct).ConfigureAwait(false);
+        return next is { } value ? new DateTimeOffset(DateTime.SpecifyKind(value, DateTimeKind.Utc)) : null;
+    }
+
     /// <summary>One tick. Returns the number of API calls made.</summary>
-    internal async Task<int> RunOnceAsync(DateTimeOffset now, CancellationToken ct)
+    internal Task<int> RunOnceAsync(DateTimeOffset now, CancellationToken ct) => RunTickAsync(now, false, ct);
+
+    private async Task<int> RunTickAsync(DateTimeOffset now, bool followUpsOnly, CancellationToken ct)
     {
         using var activity = Diagnostics.Telemetry.StartRoot("CrawlerJob tick");
         if (leadership is not null && !await leadership.IsLeaderAsync(ct).ConfigureAwait(false))
@@ -152,7 +176,7 @@ public sealed class CrawlerJob(
                 parallel = Math.Clamp(s.CrawlerParallelism, 1, MaxParallelism);
             }
 
-            var tick = new Tick(s, now, budget, parallel);
+            var tick = new Tick(s, now, followUpsOnly ? 0 : budget, parallel);
             LastCapacity = capacity;
             LastTickUtc = now;
             LastStop = null;
@@ -162,25 +186,26 @@ public sealed class CrawlerJob(
             {
                 LastStop = "no_key";
             }
-            else if (budget > 0)
-            {
-                // A follow-up is only free within MightPulse's 10-minute window. An old queued row is ordinary
-                // due work again; let its next paid answer earn a new free follow-up if it is still updating.
-                await db.ExecuteAsync(
-                        "UPDATE crawl_queue SET queue_class = 1, last_outcome = 'expired' "
-                            + "WHERE queue_class = 2 AND last_attempt_utc < @cutoff",
-                        new { cutoff = now.AddMinutes(-10).UtcDateTime },
-                        ct
-                    )
-                    .ConfigureAwait(false);
-                await SeedAsync(tick, ct).ConfigureAwait(false);
-                if (s.CrawlerRefreshStored)
-                    await SweepStoredAsync(tick, ct).ConfigureAwait(false);
-                await WorkAsync(tick, ct).ConfigureAwait(false);
-            }
             else
             {
-                LastStop = "budget";
+                await db.ExecuteAsync(
+                    """
+                    UPDATE crawl_queue SET queue_class = 1, last_outcome = 'expired',
+                        followup_resource = NULL, followup_until_utc = NULL
+                    WHERE queue_class = 2 AND (followup_until_utc IS NULL OR followup_until_utc <= @now OR @disabled)
+                    """,
+                    new { now = now.UtcDateTime, disabled = !s.CrawlerFollowUp }, ct).ConfigureAwait(false);
+                await WorkFollowUpsAsync(tick, ct).ConfigureAwait(false);
+
+                if (!followUpsOnly && tick.CanCall)
+                {
+                    await SeedAsync(tick, ct).ConfigureAwait(false);
+                    if (s.CrawlerRefreshStored)
+                        await SweepStoredAsync(tick, ct).ConfigureAwait(false);
+                    await WorkAsync(tick, ct).ConfigureAwait(false);
+                }
+                if (budget <= 0)
+                    LastStop = "budget";
             }
 
             if (tick.Spent > 0)
@@ -244,11 +269,11 @@ public sealed class CrawlerJob(
         }
 
         /// <summary>Takes one call from the budget, or false when it is spent or the tick stopped.</summary>
-        public bool TryTake()
+        public bool TryTake(bool followUp = false)
         {
             lock (_gate)
             {
-                if (_stop is not null || _spent >= Budget)
+                if (_stop is not null || (!followUp && _spent >= Budget))
                     return false;
                 _spent++;
                 return true;
@@ -292,6 +317,19 @@ public sealed class CrawlerJob(
     /// <summary>Reads one page of the kingdom list per tick until the whole list is read, then again after the interval.</summary>
     private async Task ListAllKingdomsAsync(Tick t, CancellationToken ct)
     {
+        var size = Math.Clamp(t.S.CrawlerKingdomPageSize, 1, 100);
+        var sizeText = size.ToString(CultureInfo.InvariantCulture);
+        if (await StateAsync(StateAllPageSize, ct).ConfigureAwait(false) != sizeText)
+        {
+            // A page number only locates the same kingdoms at the page size that produced it.
+            await db.ExecuteAsync(
+                "DELETE FROM crawl_state WHERE name IN (@page, @listed)",
+                new { page = StateAllPage, listed = StateAllListed },
+                ct
+            ).ConfigureAwait(false);
+            await SetStateAsync(StateAllPageSize, sizeText, t.Now, ct).ConfigureAwait(false);
+        }
+
         var listed = await StateAsync(StateAllListed, ct).ConfigureAwait(false);
         if (
             listed is not null
@@ -310,7 +348,6 @@ public sealed class CrawlerJob(
         )
             ? p
             : 1;
-        var size = Math.Clamp(t.S.CrawlerKingdomPageSize, 1, 100);
         var result = await CallAsync(t, new KingdomsPageResource(page, size), ct).ConfigureAwait(false);
         if (result is null)
             return; // the tick stopped (no key, quota, budget); it says why
@@ -366,10 +403,51 @@ public sealed class CrawlerJob(
         public string Kind { get; set; } = "";
         public int Attempts { get; set; }
         public string? LastOutcome { get; set; }
+        public string? FollowUpResource { get; set; }
+        public DateTime? FollowUpUntilUtc { get; set; }
+    }
+
+    private async Task WorkFollowUpsAsync(Tick t, CancellationToken ct)
+    {
+        var rows = await db.QueryAsync<QueueRow>(
+            """
+            SELECT q.resource_key AS ResourceKey, q.kind AS Kind, q.attempts AS Attempts,
+                   q.last_outcome AS LastOutcome, q.followup_resource AS FollowUpResource,
+                   q.followup_until_utc AS FollowUpUntilUtc
+            FROM crawl_queue q
+            JOIN (
+                SELECT followup_resource, MIN(followup_until_utc) AS expires_utc
+                FROM crawl_queue WHERE queue_class = 2 AND followup_resource IS NOT NULL
+                GROUP BY followup_resource HAVING MAX(due_utc) <= @now
+                ORDER BY expires_utc, followup_resource LIMIT 2000
+            ) ready ON q.followup_resource = ready.followup_resource
+            WHERE q.queue_class = 2
+            ORDER BY ready.expires_utc, q.followup_resource, q.resource_key
+            """,
+            new { now = t.Now.UtcDateTime }, ct: ct).ConfigureAwait(false);
+
+        foreach (var group in rows.GroupBy(row => row.FollowUpResource!))
+        {
+            if (t.Stop is not null)
+                break;
+            if (group.Any(row => row.FollowUpUntilUtc <= AtOrAfterTick(t).UtcDateTime))
+                continue;
+            if (!MightPulseResource.TryParse(group.Key, out var resource) || resource is null)
+                continue;
+
+            if (resource is PlayersBatchResource batch)
+                await PlayersAsync(t, group.ToList(), ct, batch).ConfigureAwait(false);
+            else
+                await ItemAsync(t, group.First(), ct, resource).ConfigureAwait(false);
+
+            // A request that unexpectedly costs quota is recorded. Stop speculating once the paid budget is spent.
+            if (t.Spent > 0 && t.Spent >= t.Budget)
+                break;
+        }
     }
 
     /// <summary>
-    /// Fetches free follow-ups, urgent revisits, never-attempted work, then other due work, with up to
+    /// Fetches urgent revisits, never-attempted work, then other due work, with up to
     /// <see cref="SiteSettings.CrawlerParallelism"/> calls at once. Player
     /// rows go out 50 to a call. Each read takes at most what the budget left can cover, so rows are not fetched twice.
     /// </summary>
@@ -384,25 +462,23 @@ public sealed class CrawlerJob(
 
             // Work units: one item per call, players grouped 50 to a call; no more units than calls left.
             var units = new List<List<QueueRow>>();
-            var players = new List<QueueRow>();
+            List<QueueRow>? players = null;
             foreach (var row in due)
             {
                 if (row.Kind == "player" && row.ResourceKey.StartsWith("player:governor:", StringComparison.Ordinal))
                 {
-                    players.Add(row);
-                    if (players.Count == PlayerBatchSize)
+                    if (players is null || players.Count == PlayerBatchSize)
                     {
-                        units.Add(players);
                         players = [];
+                        units.Add(players);
                     }
+                    players.Add(row);
                 }
                 else
                 {
                     units.Add([row]);
                 }
             }
-            if (players.Count > 0)
-                units.Add(players);
             units = units.Take(Math.Max(0, t.Budget - t.Spent)).ToList();
             if (units.Count == 0)
                 return;
@@ -449,11 +525,6 @@ public sealed class CrawlerJob(
             rows.AddRange(found);
         }
 
-        await AddAsync(
-            "queue_class = 2 AND due_utc <= @now",
-            "due_utc, resource_key",
-            new { now, take = take - rows.Count }
-        ).ConfigureAwait(false);
         if (overdueHours > 0)
             await AddAsync(
                 "queue_class = 1 AND due_utc <= @overdue",
@@ -487,7 +558,7 @@ public sealed class CrawlerJob(
         return rows;
     }
 
-    private async Task ItemAsync(Tick t, QueueRow row, CancellationToken ct)
+    private async Task ItemAsync(Tick t, QueueRow row, CancellationToken ct, MightPulseResource? followUp = null)
     {
         if (!MightPulseResource.TryParse(row.ResourceKey, out var resource) || resource is null)
         {
@@ -497,11 +568,13 @@ public sealed class CrawlerJob(
         }
 
         // With member details on, an alliance comes with every member's full details in the same one request.
-        var fetch =
+        var fetch = followUp ?? (
             resource is AllianceResource a && t.S.CrawlerPlayerDetails && t.S.CrawlerAllianceMembersFull
                 ? new AllianceMembersResource(a.Kid, a.Tag)
-                : resource;
-        var result = await CallAsync(t, fetch, ct).ConfigureAwait(false);
+                : resource);
+        var sentAt = AtOrAfterTick(t);
+        var result = await CallAsync(t, fetch, ct, followUp is not null).ConfigureAwait(false);
+        var receivedAt = AtOrAfterTick(t);
         if (result is null)
             return; // the tick stopped; the item stays due
 
@@ -509,19 +582,21 @@ public sealed class CrawlerJob(
             await StoreMembersAsync(t, alliance, full, ct).ConfigureAwait(false);
         else if (result.Status == MightPulseStatus.Ok)
             await DiscoverAsync(t, resource, result.Value, ct).ConfigureAwait(false);
-        await RescheduleAsync(t, row, result.Status, result.ErrorCode, ct, result.UpdateQueued, result.RetryAfter).ConfigureAwait(false);
+        await RescheduleAsync(t, row, result.Status, result.ErrorCode, sentAt, receivedAt, fetch.Key, ct, result.UpdateQueued, result.RetryAfter).ConfigureAwait(false);
     }
 
     /// <summary>Full details for up to 50 players in one call, split into one stored copy per player.</summary>
-    private async Task PlayersAsync(Tick t, List<QueueRow> rows, CancellationToken ct)
+    private async Task PlayersAsync(Tick t, List<QueueRow> rows, CancellationToken ct, PlayersBatchResource? followUp = null)
     {
         var ids = rows.Select(r => r.ResourceKey["player:governor:".Length..]).ToList();
-        var batch = new PlayersBatchResource(ids);
-        var result = await CallAsync(t, batch, ct).ConfigureAwait(false);
+        var batch = followUp ?? new PlayersBatchResource(ids);
+        var sentAt = AtOrAfterTick(t);
+        var result = await CallAsync(t, batch, ct, followUp is not null).ConfigureAwait(false);
+        var receivedAt = AtOrAfterTick(t);
         if (result is null)
             return;
 
-        var found = new HashSet<string>(StringComparer.Ordinal);
+        var found = new Dictionary<string, PlayerDto>(StringComparer.Ordinal);
         if (result.Status == MightPulseStatus.Ok && result.Value is PlayersBatchDto dto)
         {
             foreach (var p in dto.Players ?? [])
@@ -531,15 +606,15 @@ public sealed class CrawlerJob(
                 var id = gid.ToString(CultureInfo.InvariantCulture);
                 if (!ids.Contains(id))
                     continue;
-                found.Add(id);
+                found[id] = p;
                 await store
                     .SaveAsync(
                         new StoredCopy(
                             new PlayerResource(id, PlayerIdType.GovernorId).Key,
                             JsonSerializer.Serialize(p, MightPulseJson.Options),
                             MightPulseStatus.Ok,
-                            t.Now,
-                            0,
+                            receivedAt,
+                            Math.Max(0, p.AgeSeconds ?? result.AgeSeconds ?? 0),
                             null,
                             null
                         ),
@@ -554,23 +629,32 @@ public sealed class CrawlerJob(
         foreach (var row in rows)
         {
             var id = row.ResourceKey["player:governor:".Length..];
-            var status =
-                found.Contains(id) ? MightPulseStatus.Ok
-                : result.Status == MightPulseStatus.Ok ? MightPulseStatus.Pending
-                : result.Status;
-            await RescheduleAsync(t, row, status, result.ErrorCode, ct, result.UpdateQueued, result.RetryAfter).ConfigureAwait(false);
+            found.TryGetValue(id, out var player);
+            var status = player is not null ? MightPulseStatus.Ok
+                : result.Status == MightPulseStatus.Ok ? MightPulseStatus.Pending : result.Status;
+            var queued = player?.Fresh is { } fresh ? !fresh : result.UpdateQueued;
+            var delay = player?.RetryAfter is >= 0 and var seconds
+                ? TimeSpan.FromSeconds(seconds)
+                : (result.Value as PlayersBatchDto)?.RetryAfter is >= 0 and var batchSeconds
+                    ? TimeSpan.FromSeconds(batchSeconds)
+                    : result.RetryAfter;
+            await RescheduleAsync(t, row, status, result.ErrorCode, sentAt, receivedAt, batch.Key, ct, queued, delay).ConfigureAwait(false);
         }
     }
 
-    /// <summary>One API call through the refresher, or null when the tick must stop (no key, breaker open, quota, budget).</summary>
-    private async Task<MightPulseResult<object>?> CallAsync(Tick t, MightPulseResource resource, CancellationToken ct)
+    private DateTimeOffset AtOrAfterTick(Tick tick)
     {
-        if (!t.TryTake())
+        var now = time.GetUtcNow();
+        return now > tick.Now ? now : tick.Now;
+    }
+
+    /// <summary>One API call through the refresher, or null when the tick must stop (no key, breaker open, quota, budget).</summary>
+    private async Task<MightPulseResult<object>?> CallAsync(Tick t, MightPulseResource resource, CancellationToken ct, bool followUp = false)
+    {
+        if (!t.TryTake(followUp))
             return null;
         using var source = ApiCallSource.Use(ApiCallSource.Crawler);
         var result = await refresher.RefreshAsync(resource, CallPriority.Background, null, ct).ConfigureAwait(false);
-        if (result.FreeCall)
-            t.GiveBack(); // MightPulse's free follow-up: it did not count against the key, so not against the budget either
         if (result.ErrorCode is { } code && NoCallErrors.Contains(code))
         {
             t.GiveBack();
@@ -578,6 +662,8 @@ public sealed class CrawlerJob(
             return null;
         }
 
+        if (result.FreeCall)
+            t.GiveBack(); // A confirmed free response does not count against the crawler budget.
         if (result.Status == MightPulseStatus.QuotaExhausted)
         {
             t.Stop = "quota";
@@ -633,6 +719,7 @@ public sealed class CrawlerJob(
     private async Task StoreMembersAsync(Tick t, AllianceResource alliance, AllianceMembersDto dto, CancellationToken ct)
     {
         var ids = await AllianceMembers.SaveAsync(store, alliance, dto, t.Now, ct).ConfigureAwait(false);
+        mightPulseCache?.Remove(alliance.Key);
         if (ids.Count == 0)
             return;
         // One named placeholder per key (@k0, @k1, ...), every value passed as a parameter.
@@ -697,6 +784,9 @@ public sealed class CrawlerJob(
         QueueRow row,
         MightPulseStatus status,
         string? error,
+        DateTimeOffset sentAt,
+        DateTimeOffset receivedAt,
+        string fetchedResource,
         CancellationToken ct,
         bool updateQueued = false,
         TimeSpan? retryAfter = null
@@ -704,8 +794,9 @@ public sealed class CrawlerJob(
     {
         var (key, attempts) = (row.ResourceKey, row.Attempts);
         var retry = TimeSpan.FromMinutes(Math.Clamp(t.S.CrawlerRetryMinutes, 1, 1440));
-        var followUp = t.S.CrawlerFollowUp && row.LastOutcome != QueuedOutcome;
-        var followUpAt = t.Now + Max(MinFollowUpDelay, Min(MaxFollowUpDelay, retryAfter ?? TimeSpan.FromMinutes(1)));
+        var followUpAt = receivedAt + Max(MinFollowUpDelay, retryAfter ?? TimeSpan.FromMinutes(1));
+        var expiresAt = sentAt.AddMinutes(10);
+        var followUp = t.S.CrawlerFollowUp && row.LastOutcome != QueuedOutcome && followUpAt <= sentAt + MaxFollowUpDelay;
         (DateTimeOffset due, int tries, string outcome) = status switch
         {
             MightPulseStatus.Ok when updateQueued && followUp => (followUpAt, 0, QueuedOutcome),
@@ -721,16 +812,19 @@ public sealed class CrawlerJob(
         };
         await db.ExecuteAsync(
                 "UPDATE crawl_queue SET due_utc = @due, attempts = @tries, queue_class = @class, last_attempt_utc = @now, "
+                    + "followup_resource = @followupResource, followup_until_utc = @followupUntil, "
                     + "last_fetched_utc = CASE WHEN @fetched = 1 THEN @now ELSE last_fetched_utc END, last_outcome = @outcome "
                     + "WHERE resource_key = @key",
                 new
                 {
                     due = due.UtcDateTime,
                     tries,
-                    now = t.Now.UtcDateTime,
+                    now = receivedAt.UtcDateTime,
                     outcome = outcome.Length > 30 ? outcome[..30] : outcome,
                     @class = outcome == QueuedOutcome ? 2 : 1,
                     fetched = status == MightPulseStatus.Ok ? 1 : 0,
+                    followupResource = outcome == QueuedOutcome ? fetchedResource : null,
+                    followupUntil = outcome == QueuedOutcome ? expiresAt.UtcDateTime : (DateTime?)null,
                     key,
                 },
                 ct

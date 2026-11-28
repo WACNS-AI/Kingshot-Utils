@@ -213,18 +213,27 @@ public sealed class GiftCodeRosterSync(
     {
         var added = 0;
         var left = 0;
+        var rosters = new List<SyncedRoster>();
+        var complete = true;
         foreach (var entry in s.GiftRedeemSyncAlliances)
         {
             if (!TryParseAlliance(entry, out var kid, out var tag))
                 continue;
-            var result = await players
-                .RegisterRosterAsync(kid, tag, GiftCodePlayers.SourceSync, priority, s.GiftRedeemSyncLeavers, ct)
+            var (result, roster) = await players
+                .RefreshRosterAsync(kid, tag, GiftCodePlayers.SourceSync, priority, ct)
                 .ConfigureAwait(false);
             added += result.Added;
-            left += result.Left;
+            if (roster is not null)
+                rosters.Add(roster);
+            else
+                complete = false;
             if (result.Status != MightPulseStatus.Ok)
                 logger?.LogInformation("Roster sync of {Alliance} got {Status}", entry, result.Status);
         }
+
+        if (complete && s.GiftRedeemSyncLeavers != GiftRedeemLeaverAction.Keep)
+            foreach (var roster in rosters)
+                left += await players.ApplyLeaversAsync(roster, s.GiftRedeemSyncLeavers, ct).ConfigureAwait(false);
 
         await queue.MarkSyncedAsync(ct).ConfigureAwait(false);
         return new SyncTotals(added, left);

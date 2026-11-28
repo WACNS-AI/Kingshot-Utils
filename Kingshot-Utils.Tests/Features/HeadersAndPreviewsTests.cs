@@ -125,6 +125,20 @@ public class HeadersAndPreviewsTests
     }
 
     [Fact]
+    public async Task Font_preloads_match_the_stylesheet_urls()
+    {
+        using var f = FactoryWith(new FakeMightPulseClient());
+        using var client = Client(f);
+        var html = await client.GetStringAsync("/players");
+        var css = await client.GetStringAsync("/css/site.css");
+        var preloads = Regex.Matches(html, "<link rel=\"preload\" href=\"(/fonts/[^\"]+)\"")
+            .Select(match => match.Groups[1].Value).ToList();
+
+        Assert.NotEmpty(preloads);
+        Assert.All(preloads, url => Assert.Contains(".." + url, css));
+    }
+
+    [Fact]
     public async Task Versioned_files_are_cached_for_a_year_and_unversioned_ones_are_not()
     {
         using var f = FactoryWith(new FakeMightPulseClient());

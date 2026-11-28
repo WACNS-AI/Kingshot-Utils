@@ -199,6 +199,8 @@ public class PublicPagesTests
         Assert.Equal(HttpStatusCode.OK, bad.StatusCode);
         Assert.Contains("data-admin-error=\"MinAge\"", html);
         Assert.Contains("Typed Name", html);
+        Assert.Matches("""<details[^>]*\bdata-plan="supporter"[^>]*\bopen="open"[^>]*>""", html);
+        Assert.DoesNotMatch("""<details[^>]*\bdata-plan="free"[^>]*\bopen="open"[^>]*>""", html);
         Assert.Equal("Patron", (await plans.ListAsync())[1].Name);
     }
 

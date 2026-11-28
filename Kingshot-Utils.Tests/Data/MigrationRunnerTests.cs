@@ -50,6 +50,7 @@ public class MigrationRunnerTests
                 "crawl_state",
                 "crawl_calls",
                 "crawl_queue",
+                "search_rebuild_state",
                 "search_alliances",
                 "search_players",
                 "ip_blocks",
@@ -120,6 +121,9 @@ public class MigrationRunnerTests
                 "0038_gift_code_expiry_check",
                 "0039_request_log_static_utc_index",
                 "0040_advisor_accounts",
+                "0041_gift_redemption_processing",
+                "0042_search_rebuild_state",
+                "0043_crawler_followup_window",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );
