@@ -2632,216 +2632,8 @@ th[aria-sort="descending"] .sort-up {
   animation-name: ks-stitch-in-rtl;
 }
 
-.kvk-split--day {
-  margin-block: 6px 2px;
-  padding-block: 2px;
-}
-
-.kvk-split--day .kvk-split-home,
-.kvk-split--day .kvk-split-opp {
-  block-size: 6px;
-}
-
-.prep-days {
-  display: grid;
-  gap: 8px;
-/* Events: name with its start and end, per category. */
-.event-list {
-  display: grid;
-  gap: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.prep-day {
-  display: grid;
-  grid-template-columns: 40px minmax(0, 1fr);
-  gap: 12px;
-  align-items: start;
-  padding: 10px 12px;
-  border: 1px solid var(--ks-hairline);
-  border-radius: var(--ks-radius);
-  background: var(--ks-linen);
-}
-
-.prep-day--win { background: var(--ks-tint-sage); }
-.prep-day--loss { background: var(--ks-tint-madder); }
-.prep-day--live { border-color: var(--ks-wool-weld); box-shadow: 0 0 0 1px var(--ks-wool-weld); }
-
-.prep-badge {
-  display: grid;
-  place-items: center;
-  inline-size: 40px;
-  block-size: 40px;
-  border-radius: var(--ks-radius-sm);
-  background: var(--ks-tint-indigo);
-  color: var(--ks-ink);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-}
-
-.prep-day--win .prep-badge { background: var(--ks-sage-ink); color: var(--ks-card); }
-.prep-day--loss .prep-badge { background: var(--ks-wool-madder); color: var(--ks-card); }
-
-.prep-scores {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: baseline;
-  gap: 8px;
-}
-
-.prep-score {
-  font-variant-numeric: tabular-nums;
-}
-
-.prep-score--opp {
-  text-align: end;
-}
-
-.prep-score--lead {
-  font-weight: 700;
-}
-
-.prep-day--loss .prep-score--opp {
-  font-weight: 700;
-}
-
-.prep-status {
-  color: var(--ks-mute);
-  font-size: var(--ks-text-sm);
-  text-align: center;
-}
-
-.prep-day--live .prep-status {
-  color: var(--ks-weld-ink);
-  font-weight: 600;
-}
-
-.prep-when {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 6px;
-  margin: 4px 0 0;
-}
-
-/* Head to head: label centred over a pair of bars that grow outward from the middle. */
-.h2h {
-  display: grid;
-  gap: 14px;
-}
-
-.h2h-names {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  font-weight: 600;
-}
-
-.h2h-name--home { color: var(--ks-wool-woad); }
-.h2h-name--opp { color: var(--ks-state-enemy); }
-
-.h2h-row {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto;
-  grid-template-areas:
-    ". label label ."
-    "hval hbar obar oval";
-  align-items: center;
-  column-gap: 6px;
-  row-gap: 4px;
-}
-
-.h2h-label {
-  grid-area: label;
-  text-align: center;
-  color: var(--ks-mute);
-  font-size: var(--ks-text-sm);
-}
-
-.h2h-value {
-  min-inline-size: 3.6em;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.h2h-value--home { grid-area: hval; text-align: start; }
-.h2h-value--opp { grid-area: oval; text-align: end; }
-
-.h2h-track {
-  display: flex;
-  block-size: 14px;
-  background: var(--ks-track);
-}
-
-.h2h-track--home { grid-area: hbar; justify-content: flex-end; border-start-start-radius: 3px; border-end-start-radius: 3px; }
-.h2h-track--opp { grid-area: obar; justify-content: flex-start; border-start-end-radius: 3px; border-end-end-radius: 3px; }
-
-.h2h-bar {
-  display: block;
-  block-size: 100%;
-}
-
-.h2h-track--home .h2h-bar { background: var(--ks-wool-woad); border-start-start-radius: 3px; border-end-start-radius: 3px; }
-.h2h-track--opp .h2h-bar { background: var(--ks-state-enemy); border-start-end-radius: 3px; border-end-end-radius: 3px; }
-
-.kvk-more {
-  margin-block: 20px 0;
-}
-
-.kvk-more a {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 44px;
-}
-
-.event-item {
-  display: grid;
-  gap: 2px 16px;
-  padding: 12px 16px;
-  border-block-end: 1px solid var(--ks-hairline);
-}
-
-.event-item:last-child {
-  border-block-end: 0;
-}
-
-.event-name {
-  font-weight: 600;
-}
-
-.event-when {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 18px;
-  color: var(--ks-mute);
-  font-variant-numeric: tabular-nums;
-}
-
 .event-time-label {
   margin-inline-end: 4px;
-}
-
-@media (min-width: 768px) {
-  .kvk-board {
-    padding: 20px;
-  }
-
-  .kvk-side-score {
-    font-size: 1.5rem;
-  }
-
-  .prep-days {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .h2h-row {
-    grid-template-columns: 5.5rem minmax(0, 1fr) minmax(0, 1fr) 5.5rem;
-  .event-item {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-    align-items: baseline;
-  }
 }
 
 /* ------------------------------------------------------------ brand line -- */
@@ -4782,7 +4574,7 @@ a.chip::after {
 .kvk-hero-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-block-end: 12px; }
 .kvk-hero-title { margin: 10px 0 4px; font-family: var(--ks-font-display); font-size: 1.35rem; color: var(--ks-gold-bright); }
 
-.kvk-sides { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: 8px 10px; direction: ltr; }
+.kvk-sides { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: 8px 10px; }
 .kvk-side { display: grid; gap: 6px; min-inline-size: 0; }
 .kvk-side--opp { text-align: end; }
 .kvk-side-name { display: grid; align-content: start; gap: 2px; min-block-size: 44px; font-weight: 700; overflow-wrap: anywhere; text-decoration: none; }
@@ -4826,11 +4618,11 @@ a.chip::after {
 
 .h2h { display: grid; gap: 10px; }
 .h2h-help { margin: 0 0 8px; }
-.h2h-names { display: flex; justify-content: space-between; gap: 8px; direction: ltr; }
+.h2h-names { display: flex; justify-content: space-between; gap: 8px; }
 .h2h-name { font-weight: 700; text-decoration: none; min-block-size: 44px; display: inline-flex; align-items: center; }
 .h2h-name--home { color: var(--ks-gold-bright); }
 .h2h-name--opp { color: var(--ks-enemy-text); }
-.h2h-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "label label" "hval oval" "hbar obar"; gap: 2px 6px; direction: ltr; }
+.h2h-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "label label" "hval oval" "hbar obar"; gap: 2px 6px; }
 .h2h-label { grid-area: label; font-size: var(--ks-text-sm); color: var(--ks-text-mute); }
 .h2h-value { font-family: var(--ks-font-mono); font-variant-numeric: tabular-nums; direction: ltr; }
 .h2h-value--home { grid-area: hval; text-align: start; }
