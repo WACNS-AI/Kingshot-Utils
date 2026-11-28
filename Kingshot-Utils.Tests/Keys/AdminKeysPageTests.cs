@@ -23,11 +23,34 @@ public class AdminKeysPageTests
         }
     }
 
+    private sealed class SlowTester : IApiKeyTester
+    {
+        public async Task<ApiKeyCheck> TestAsync(string key, CancellationToken ct = default)
+        {
+            await Task.Delay(Timeout.InfiniteTimeSpan, ct);
+            throw new InvalidOperationException("The automatic check should be cancelled.");
+        }
+    }
+
     private static SiteFactory Factory(FakeTester tester) =>
         new SiteFactory().WithConfig("MightPulse:ApiKey", "").ConfigureTestServices(s => s.AddSingleton<IApiKeyTester>(tester));
 
     private static Dictionary<string, string> AddForm(string label = "main", string key = Secret) =>
         new() { ["label"] = label, ["key"] = key, ["accountId"] = "1" };
+
+    [Fact]
+    public async Task Key_controls_render_when_an_automatic_plan_check_stalls()
+    {
+        using var f = new SiteFactory().WithConfig("MightPulse:ApiKey", "")
+            .ConfigureTestServices(s => s.AddSingleton<IApiKeyTester, SlowTester>());
+        var owner = await AdminSession.SignedInAsync(f);
+        var id = await f.Services.GetRequiredService<ApiKeyStore>().AddAsync("unchecked", Secret);
+
+        var response = await owner.GetAsync("/admin/keys").WaitAsync(TimeSpan.FromSeconds(10));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains($"/admin/keys/{id}/delete", await response.Content.ReadAsStringAsync());
+    }
 
     [Fact]
     public async Task Keys_page_requires_owner()

@@ -49,6 +49,7 @@ public sealed record OwnerRegistration(int Added, int Known, int Skipped);
 /// <summary>Result of registering an alliance roster (the owner's bulk register, or the scheduled sync).</summary>
 /// <param name="Left">Registered IDs tagged with the alliance that are no longer on its roster and were paused or removed.</param>
 public sealed record RosterRegistration(MightPulseStatus Status, int Added, int Known, int SkippedRemoved, int Left = 0);
+internal sealed record SyncedRoster(int Kid, string Tag, HashSet<string> Members);
 
 /// <summary>
 /// The governor IDs that get codes redeemed. Players register themselves (validated through MightPulse, fail-open when
@@ -349,6 +350,16 @@ public sealed class GiftCodePlayers(
         CancellationToken ct = default
     )
     {
+        var (result, roster) = await RefreshRosterAsync(kid, tag, source, priority, ct);
+        if (roster is null || leavers == GiftRedeemLeaverAction.Keep)
+            return result;
+        return result with { Left = await ApplyLeaversAsync(roster, leavers, ct) };
+    }
+
+    internal async Task<(RosterRegistration Result, SyncedRoster? Roster)> RefreshRosterAsync(
+        int kid, string tag, string source, CallPriority priority, CancellationToken ct
+    )
+    {
         MightPulseResult<AllianceDto> result;
         try
         {
@@ -357,11 +368,11 @@ public sealed class GiftCodePlayers(
         catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
         {
             logger?.LogWarning(ex, "Reading alliance {Kid}/{Tag} for gift-code registration failed", kid, tag);
-            return new RosterRegistration(MightPulseStatus.Unavailable, 0, 0, 0);
+            return (new RosterRegistration(MightPulseStatus.Unavailable, 0, 0, 0), null);
         }
 
         if (!result.IsOk || result.Value!.Roster is not { } roster)
-            return new RosterRegistration(result.Status == MightPulseStatus.Ok ? MightPulseStatus.NotFound : result.Status, 0, 0, 0);
+            return (new RosterRegistration(result.Status == MightPulseStatus.Ok ? MightPulseStatus.NotFound : result.Status, 0, 0, 0), null);
 
         int added = 0,
             known = 0,
@@ -393,11 +404,8 @@ public sealed class GiftCodePlayers(
             }
         }
 
-        var left =
-            leavers == GiftRedeemLeaverAction.Keep || members.Count == 0
-                ? 0
-                : await ApplyLeaversAsync(kid, allianceTag, members, leavers, ct);
-        return new RosterRegistration(MightPulseStatus.Ok, added, known, skipped, left);
+        return (new RosterRegistration(MightPulseStatus.Ok, added, known, skipped),
+            members.Count == 0 ? null : new SyncedRoster(kid, allianceTag, members));
     }
 
     /// <summary>Stores a known member's current name, kingdom and alliance. True when it resumed an ID paused for leaving.</summary>
@@ -440,14 +448,13 @@ public sealed class GiftCodePlayers(
     /// Pauses or removes the IDs the sync or the owner added that are tagged with this alliance but are not among
     /// <paramref name="members"/>. An ID already paused (by the owner, or for invalid answers) keeps its reason.
     /// </summary>
-    private async Task<int> ApplyLeaversAsync(
-        int kid,
-        string tag,
-        HashSet<string> members,
+    internal async Task<int> ApplyLeaversAsync(
+        SyncedRoster roster,
         GiftRedeemLeaverAction action,
         CancellationToken ct
     )
     {
+        var (kid, tag, members) = roster;
         var tagged = await db.QueryAsync<string>(
             "SELECT governor_id FROM gift_code_players WHERE kid = @kid AND alliance_tag = @tag AND source IN (@sync, @owner)",
             new
@@ -467,7 +474,7 @@ public sealed class GiftCodePlayers(
         {
             var removed = 0;
             foreach (var governorId in gone)
-                if (await RemoveAsync(governorId, ct))
+                if (await RemoveAsync(governorId, roster, ct))
                     removed++;
             logger?.LogInformation("Roster sync of {Kid}/{Tag} removed {Count} IDs no longer in the alliance", kid, tag, removed);
             return removed;
@@ -525,12 +532,36 @@ public sealed class GiftCodePlayers(
         ) > 0;
 
     /// <summary>Removes an ID and its results.</summary>
-    public async Task<bool> RemoveAsync(string governorId, CancellationToken ct = default)
+    public Task<bool> RemoveAsync(string governorId, CancellationToken ct = default) =>
+        RemoveAsync(governorId, null, ct);
+
+    private async Task<bool> RemoveAsync(string governorId, SyncedRoster? roster, CancellationToken ct)
     {
         var removed = false;
         await db.InTransactionAsync(
             async (conn, tx) =>
             {
+                if (roster is not null)
+                {
+                    var eligible = await Dapper.SqlMapper.ExecuteScalarAsync<int?>(
+                        conn,
+                        new Dapper.CommandDefinition(
+                            """
+                            SELECT 1 FROM gift_code_players
+                            WHERE governor_id = @governorId AND kid = @Kid AND alliance_tag = @Tag
+                                AND source IN (@sync, @owner) AND NOT (paused_reason <=> @ownerPause)
+                            FOR UPDATE
+                            """,
+                            new { governorId, roster.Kid, roster.Tag, sync = SourceSync, owner = SourceOwner,
+                                ownerPause = GiftRedeemService.PlayerPausedOwner },
+                            tx,
+                            cancellationToken: ct
+                        )
+                    );
+                    if (eligible != 1)
+                        return;
+                }
+
                 await Dapper.SqlMapper.ExecuteAsync(
                     conn,
                     new Dapper.CommandDefinition(

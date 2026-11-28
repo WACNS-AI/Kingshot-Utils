@@ -519,6 +519,44 @@ public class RedeemRunTests
     }
 
     [Fact]
+    public async Task Remove_mode_keeps_an_owner_paused_registration_and_its_results()
+    {
+        const string moving = "182042648";
+        var (env, sync) = await SyncedNamAsync(GiftRedeemLeaverAction.Remove);
+        using var _ = env;
+        var code = await env.PublishAsync("VIP777");
+        await env.Queue.EnqueuePlayerAsync(moving);
+        await env.Players.SetPausedAsync(moving, true);
+        env.MightPulse.Alliance.Returns(Nam(moving));
+
+        var s = await env.Get<ISiteSettingsService>().GetAsync();
+        Assert.Equal(0, (await sync.SyncNowAsync(s, CallPriority.Background, CancellationToken.None)).Left);
+        Assert.Equal(GiftRedeemService.PlayerPausedOwner, (await env.Players.GetAsync(moving))!.PausedReason);
+        Assert.NotNull(await env.StatusAsync(code, moving));
+    }
+
+    [Fact]
+    public async Task Remove_mode_preserves_results_for_a_move_between_synced_alliances()
+    {
+        const string moving = "182042648";
+        var (env, sync) = await SyncedNamAsync(GiftRedeemLeaverAction.Remove);
+        using var _ = env;
+        var code = await env.PublishAsync("VIP777");
+        await env.Queue.EnqueuePlayerAsync(moving);
+        var before = await env.StatusAsync(code, moving);
+        Assert.NotNull(before);
+        var destination = Nam() with { Tag = "NEW", Members = Nam().Members!.Where(m => m.GovernorId == 182042648).ToList() };
+        env.MightPulse.Alliance
+            .Enqueue(new MightPulseResult<AllianceDto>(MightPulseStatus.Ok, Nam(moving)))
+            .Enqueue(new MightPulseResult<AllianceDto>(MightPulseStatus.Ok, destination));
+
+        var s = (await env.Get<ISiteSettingsService>().GetAsync()) with { GiftRedeemSyncAlliances = ["1241/NAM", "1241/NEW"] };
+        Assert.Equal(new SyncTotals(0, 0), await sync.SyncNowAsync(s, CallPriority.Background, CancellationToken.None));
+        Assert.Equal("NEW", (await env.Players.GetAsync(moving))!.AllianceTag);
+        Assert.Equal(before, await env.StatusAsync(code, moving));
+    }
+
+    [Fact]
     public async Task Sync_ignores_an_empty_roster()
     {
         var (env, sync) = await SyncedNamAsync(GiftRedeemLeaverAction.Remove);
