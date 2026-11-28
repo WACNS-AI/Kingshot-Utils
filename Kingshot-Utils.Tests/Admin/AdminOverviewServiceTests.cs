@@ -4,6 +4,7 @@ using Kingshot_Utils.Features.Admin;
 using Kingshot_Utils.GiftCodes.Redeem;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Keys;
+using Kingshot_Utils.Secrets;
 using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
@@ -56,6 +57,7 @@ public class AdminOverviewServiceTests
         var service = new AdminOverviewService(
             store,
             f.Services.GetRequiredService<ApiKeyPool>(),
+            f.Services.GetRequiredService<ApiKeyStore>(),
             f.Services.GetRequiredService<GiftRedeemService>(),
             f.Services.GetRequiredService<IRedeemExits>(),
             f.Services.GetRequiredService<CrawlerJob>(),
@@ -83,12 +85,36 @@ public class AdminOverviewServiceTests
         Assert.Equal(0, fake.Usage.Calls);
     }
 
+    [Fact]
+    public async Task Rejected_key_and_its_account_appear_in_overview()
+    {
+        using var f = new SiteFactory();
+        using var scope = f.Services.CreateScope();
+        var sp = scope.ServiceProvider;
+        var store = sp.GetRequiredService<ApiKeyStore>();
+        var accounts = sp.GetRequiredService<ApiKeyAccountStore>();
+        var rejectedAccount = await accounts.CreateAsync("Rejected account");
+        var rejectedGroup = await accounts.GroupKeyAsync(rejectedAccount);
+        Assert.NotNull(rejectedGroup);
+        var rejectedId = await store.AddAsync("rejected", "overview-rejected-key", accountGroup: rejectedGroup);
+        await store.MarkInvalidAsync(rejectedId);
+        var pool = sp.GetRequiredService<ApiKeyPool>();
+        await pool.ReloadAsync();
+
+        Assert.DoesNotContain(pool.Snapshot(), key => key.KeyId == rejectedId);
+        var overview = await sp.GetRequiredService<AdminOverviewService>().GetAsync();
+
+        Assert.Equal("Admin.Overview.Keys.Some", overview.Items.Single(item => item.Id == "keys").SummaryKey);
+        Assert.Equal("Admin.Overview.Accounts.SomeDown", overview.Items.Single(item => item.Id == "accounts").SummaryKey);
+    }
+
     /// <summary>Names the Overview statement a recorded SQL text belongs to.</summary>
     private static string Kind(string sql) =>
         sql switch
         {
             _ when sql.Contains("governor_claims", StringComparison.Ordinal) => "claims",
             _ when sql.Contains("gift_codes", StringComparison.Ordinal) => "codes",
+            _ when sql.Contains("FROM api_keys", StringComparison.Ordinal) => "keys",
             _ when sql.Contains("gift_redeem_state", StringComparison.Ordinal) => "redeem",
             _ when sql.Contains("error_log", StringComparison.Ordinal) => "errors",
             "SELECT 1" => "database",
@@ -96,7 +122,7 @@ public class AdminOverviewServiceTests
         };
 
     [Fact]
-    public async Task Statement_budget_is_four_store_queries_and_one_redeem_state_read()
+    public async Task Statement_budget_is_four_store_queries_one_key_inventory_and_one_redeem_state_read()
     {
         using var f = new SiteFactory();
         using var scope = f.Services.CreateScope();
@@ -107,12 +133,13 @@ public class AdminOverviewServiceTests
         await settings.GetAsync();
         await pool.EnsureLoadedAsync();
 
-        // Only the Overview's own store and redeem state talk to this recorder; hosted services keep the real DB.
+        // Only the Overview dependencies use this recorder; hosted services keep the real DB.
         var db = new RecordingMySqlDb(sp.GetRequiredService<IMySqlDb>());
         var exits = sp.GetRequiredService<IRedeemExits>();
         var service = new AdminOverviewService(
             new AdminOverviewStore(db, TimeProvider.System),
             pool,
+            new ApiKeyStore(db, sp.GetRequiredService<ISecretProtector>(), NullLogger<ApiKeyStore>.Instance),
             new GiftRedeemService(
                 db,
                 sp.GetRequiredService<IGiftCodeRedeemer>(),
@@ -133,7 +160,7 @@ public class AdminOverviewServiceTests
 
         var overview = await service.GetAsync();
 
-        Assert.Equal(["claims", "codes", "redeem", "errors", "database"], db.Statements.Select(Kind));
+        Assert.Equal(["claims", "codes", "keys", "redeem", "errors", "database"], db.Statements.Select(Kind));
         Assert.DoesNotContain(overview.Items, i => i.Level == AttentionLevel.Unknown);
     }
 }

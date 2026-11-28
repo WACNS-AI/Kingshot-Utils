@@ -1,3 +1,4 @@
+@using Microsoft.AspNetCore.Http
 @using System.Globalization
 @using Kingshot_Utils.Features
 @inject Kingshot_Utils.Accounts.HomeKingdomResolver HomeResolver
@@ -21,6 +22,15 @@
     // Link preview (og: tags): pages set a one-line summary and an image; others get the site's own line.
     var description = ViewData[PreviewKeys.Description] as string ?? L["Preview.Site"].Value;
     var pageUrl = $"{Context.Request.Scheme}://{Context.Request.Host}{Context.Request.PathBase}{Context.Request.Path}";
+
+    var previewKeys = Context.Request.Path.Value?.TrimEnd('/').ToLowerInvariant() switch
+    {
+        "/players/compare" => new[] { "ids" },
+        "/alliances/compare" => new[] { "a", "b" },
+        _ => Array.Empty<string>(),
+    };
+    pageUrl += QueryString.Create(previewKeys.Where(Context.Request.Query.ContainsKey)
+        .SelectMany(key => Context.Request.Query[key].Select(value => new KeyValuePair<string, string?>(key, value))));
 
     // A lookup the owner switched off is not worth a nav slot (a hidden gate means nobody gets in, not even with a sign-in or plan).
     var hidden = new HashSet<string>(StringComparer.Ordinal);

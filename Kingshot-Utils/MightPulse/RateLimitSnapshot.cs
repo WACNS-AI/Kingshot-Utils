@@ -12,6 +12,8 @@ public sealed record RateLimitSnapshot(
     DateTimeOffset? ResetDay
 )
 {
+    public int? RemainingDailyAt(DateTimeOffset now) => ResetDay <= now ? LimitDay : RemainingDay;
+
     /// <summary>Returns null when the response carries none of the X-RateLimit-* headers.</summary>
     public static RateLimitSnapshot? FromHeaders(HttpResponseHeaders h)
     {

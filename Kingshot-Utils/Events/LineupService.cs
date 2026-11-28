@@ -121,6 +121,9 @@ public sealed class LineupService(IMySqlDb db, SignupService signups, IDomainEve
         await db.InTransactionAsync(
             async (conn, tx) =>
             {
+                await conn.QuerySingleOrDefaultAsync<long?>(
+                    new CommandDefinition("SELECT id FROM events WHERE id = @id FOR UPDATE", new { id = ev.Id }, tx, cancellationToken: ct)
+                );
                 await conn.ExecuteAsync(
                     new CommandDefinition(
                         "DELETE FROM event_lineup_slots WHERE event_id = @id",
@@ -162,8 +165,8 @@ public sealed class LineupService(IMySqlDb db, SignupService signups, IDomainEve
     }
 
     /// <summary>
-    /// Puts a signed-up player at a team and row (team 0: bench). Making someone captain moves that team's captain to
-    /// row 1. False when the place does not exist or the player has not signed up.
+    /// Puts a signed-up player at a team and row (team 0: bench). A displaced captain goes to the first row with room
+    /// or to the bench. Returns false if the destination is unavailable or the player has not signed up.
     /// </summary>
     public async Task<bool> MoveAsync(
         EventInstance ev,
@@ -186,25 +189,53 @@ public sealed class LineupService(IMySqlDb db, SignupService signups, IDomainEve
         if (!(await signups.ListAsync(ev.Id, ct)).Any(s => s.GovernorId == governorId))
             return false;
 
+        var moved = false;
         await db.InTransactionAsync(
             async (conn, tx) =>
             {
-                if (captain)
-                    await conn.ExecuteAsync(
+                // Use the event row to serialize lineup changes before counting its slots.
+                var eventId = await conn.QuerySingleOrDefaultAsync<long?>(
+                    new CommandDefinition("SELECT id FROM events WHERE id = @id FOR UPDATE", new { id = ev.Id }, tx, cancellationToken: ct)
+                );
+                if (eventId is null)
+                    return;
+
+                if (team > 0)
+                {
+                    var occupiedRows = await conn.QueryAsync<int>(
                         new CommandDefinition(
-                            "UPDATE event_lineup_slots SET captain = FALSE, row_no = 1, reason = @reason "
-                                + "WHERE event_id = @id AND team = @team AND captain = TRUE AND governor_id <> @governorId",
-                            new
-                            {
-                                id = ev.Id,
-                                team,
-                                governorId,
-                                reason = LineupBuilder.ReasonOwner,
-                            },
+                            "SELECT row_no FROM event_lineup_slots WHERE event_id = @id AND team = @team AND captain = FALSE AND governor_id <> @governorId",
+                            new { id = ev.Id, team, governorId },
                             tx,
                             cancellationToken: ct
                         )
                     );
+                    var occupancy = occupiedRows.ToLookup(r => r);
+                    if (!captain && occupancy[row].Count() >= type.RowSize)
+                        return;
+
+                    if (captain)
+                    {
+                        var demotedRow = Enumerable.Range(1, type.RowsPerTeam).FirstOrDefault(r => occupancy[r].Count() < type.RowSize);
+                        await conn.ExecuteAsync(
+                            new CommandDefinition(
+                                "UPDATE event_lineup_slots SET captain = FALSE, team = @demotedTeam, row_no = @demotedRow, reason = @reason "
+                                    + "WHERE event_id = @id AND team = @team AND captain = TRUE AND governor_id <> @governorId",
+                                new
+                                {
+                                    id = ev.Id,
+                                    team,
+                                    governorId,
+                                    demotedTeam = demotedRow == 0 ? 0 : team,
+                                    demotedRow,
+                                    reason = LineupBuilder.ReasonOwner,
+                                },
+                                tx,
+                                cancellationToken: ct
+                            )
+                        );
+                    }
+                }
                 await conn.ExecuteAsync(
                     new CommandDefinition(
                         """
@@ -233,10 +264,11 @@ public sealed class LineupService(IMySqlDb db, SignupService signups, IDomainEve
                         cancellationToken: ct
                     )
                 );
+                moved = true;
             },
             ct
         );
-        return true;
+        return moved;
     }
 
     /// <summary>Publishes or hides the lineup page. Publishing raises <see cref="LineupPublished"/>.</summary>

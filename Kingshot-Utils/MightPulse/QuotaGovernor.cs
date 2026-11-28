@@ -37,7 +37,9 @@ public sealed class QuotaGovernor(TimeProvider time)
     public void Observe(RateLimitSnapshot s)
     {
         lock (_gate)
-            _latest = s;
+            _latest = s is { RemainingMinute: <= 0, ResetMinute: null }
+                ? s with { ResetMinute = time.GetUtcNow().AddMinutes(1) }
+                : s;
     }
 
     /// <summary>Refuse all calls for <paramref name="retryAfter"/>. Never shortens an existing block.</summary>
@@ -159,9 +161,9 @@ public sealed class QuotaGovernor(TimeProvider time)
         var s = _latest;
         if (s is null)
             return true;
-        if (s.RemainingMinute is <= 0 && (s.ResetMinute is null || now < s.ResetMinute))
+        if (s.RemainingMinute is <= 0 && s.ResetMinute > now)
             return false;
-        var remainingDay = s.ResetDay is { } reset && now >= reset ? s.LimitDay : s.RemainingDay;
+        var remainingDay = s.RemainingDailyAt(now);
         if (remainingDay is <= 0)
             return false;
         return p != CallPriority.Background || remainingDay > interactiveDailyReserve || remainingDay is null;

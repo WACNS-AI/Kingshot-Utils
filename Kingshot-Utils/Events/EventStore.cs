@@ -183,6 +183,13 @@ public sealed class EventStore(IMySqlDb db, IDomainEventPublisher events, TimePr
             )
         ).Select(r => r.ToEvent()).ToList();
 
+    public Task<IReadOnlyList<(long TypeId, DateTime StartsUtc)>> CancelledStartsAsync(DateTime fromUtc, DateTime toUtc, CancellationToken ct) =>
+        db.QueryAsync<(long TypeId, DateTime StartsUtc)>(
+            "SELECT type_id, starts_utc FROM events WHERE cancelled = TRUE AND starts_utc >= @fromUtc AND starts_utc < @toUtc",
+            new { fromUtc, toUtc },
+            ct: ct
+        );
+
     /// <summary>One page of <see cref="UpcomingAsync(DateTime, DateTime, CancellationToken)"/>, soonest first, with the total.</summary>
     public async Task<Paged<EventInstance>> UpcomingPageAsync(
         DateTime fromUtc,

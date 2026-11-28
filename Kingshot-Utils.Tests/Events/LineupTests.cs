@@ -102,8 +102,37 @@ public class LineupTests
         Assert.Contains("data-signup-lineup-link", await (await s.GetAsync("/sign-ups/" + ev.Code)).Content.ReadAsStringAsync());
         Assert.Equal("image/svg+xml", (await s.GetAsync($"/sign-ups/{ev.Code}/lineup/qr.svg")).Content.Headers.ContentType!.MediaType);
 
+        foreach (var signup in await env.Signups.ListAsync(ev.Id))
+            await env.Signups.RemoveAsync(signup.Id);
+        var empty = await (await owner.GetAsync(url)).Content.ReadAsStringAsync();
+        Assert.Contains($"action=\"{url}/lineup/unpublish\"", empty);
         await owner.PostFormAsync(url, url + "/lineup/unpublish", new());
         Assert.Equal(HttpStatusCode.NotFound, (await s.GetAsync($"/sign-ups/{ev.Code}/lineup")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Full_rows_reject_moves_and_send_a_displaced_captain_to_the_bench()
+    {
+        using var env = new EventsEnv();
+        var ev = await env.EventAsync();
+        var type = (await env.TypeAsync()) with { Teams = 1, RowsPerTeam = 1, RowSize = 1 };
+        var ids = new[] { "111111", "222222", "333333" };
+        foreach (var id in ids)
+        {
+            env.KnowPlayer(id);
+            await env.Signups.AddByOwnerAsync(ev, type, new SignupInput(id, null, null, null, null, null));
+        }
+
+        var lineups = env.Get<LineupService>();
+        Assert.True(await lineups.MoveAsync(ev, type, ids[0], 1, 0, true));
+        Assert.True(await lineups.MoveAsync(ev, type, ids[1], 1, 1, false));
+        Assert.False(await lineups.MoveAsync(ev, type, ids[2], 1, 1, false));
+        Assert.True(await lineups.MoveAsync(ev, type, ids[2], 1, 0, true));
+
+        var slots = await lineups.GetAsync(ev.Id);
+        Assert.Equal(ids[2], slots.Single(s => s.Captain).GovernorId);
+        Assert.Equal(ids[1], slots.Single(s => s.Team == 1 && s.Row == 1).GovernorId);
+        Assert.Equal(ids[0], slots.Single(s => s.Team == 0).GovernorId);
     }
 
     /// <summary>The governor IDs listed in the bench fold of a published lineup page.</summary>

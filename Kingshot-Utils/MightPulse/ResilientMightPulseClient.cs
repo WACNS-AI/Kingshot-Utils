@@ -420,6 +420,7 @@ public sealed class ResilientMightPulseClient(
 
         var now = time.GetUtcNow();
         var age = fetch.DataTime is { } at ? (int)Math.Clamp((now - at).TotalSeconds, 0, int.MaxValue) : 0;
+        var undated = fetch.IsOk && refresh && fetch.DataTime is null;
         var tooOld = fetch.IsOk && refresh && age > Math.Max(0, s.SiteSourceMaxAgeMinutes) * 60;
         callLog?.Record(
             new ApiCall(
@@ -429,13 +430,13 @@ public sealed class ResilientMightPulseClient(
                 fetch.IsOk ? MightPulseStatus.Ok.ToString()
                     : fetch.Outcome == SiteOutcome.NotIndexed ? MightPulseStatus.NotFound.ToString()
                     : MightPulseStatus.Unavailable.ToString(),
-                tooOld ? "site_too_old" : fetch.Outcome,
+                undated ? "site_undated" : tooOld ? "site_too_old" : fetch.Outcome,
                 null,
                 null,
                 null
             )
         );
-        return fetch.IsOk && !tooOld
+        return fetch.IsOk && !undated && !tooOld
             ? new MightPulseResult<T>(MightPulseStatus.Ok, fetch.Value, AgeSeconds: age, ResourceKey: key, FreeCall: true)
             : null;
     }

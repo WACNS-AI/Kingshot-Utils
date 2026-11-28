@@ -19,7 +19,7 @@ $name = 'kingshot-{0}.sql.gz' -f (Get-Date).ToUniversalTime().ToString('yyyyMMdd
 $remote = "/tmp/$name"
 
 # Dump inside the MySQL container to a file on the server, copy it here, then delete the server copy.
-$dump = "sudo docker exec kingshot-db-1 sh -c 'exec mysqldump --single-transaction --routines --no-tablespaces -uroot -p""`$MYSQL_ROOT_PASSWORD"" kingshot 2>/dev/null' | gzip > $remote && test -s $remote"
+$dump = "set -o pipefail; umask 077; sudo docker exec kingshot-db-1 sh -c 'exec mysqldump --single-transaction --routines --no-tablespaces -uroot -p""`$MYSQL_ROOT_PASSWORD"" kingshot 2>/dev/null' | gzip > $remote && test -s $remote || { rm -f $remote; exit 1; }"
 ssh -i $key "ubuntu@$server" $dump
 if ($LASTEXITCODE -ne 0) { throw 'The dump on the server failed.' }
 scp -q -i $key "ubuntu@${server}:$remote" (Join-Path $Destination $name)

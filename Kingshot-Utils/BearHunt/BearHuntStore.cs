@@ -369,10 +369,13 @@ public sealed class BearHuntStore(IMySqlDb db, IDomainEventPublisher events, Tim
             var joinedFromDamage = r.Damage > 0 ? true : (bool?)null;
             if (match is not null)
             {
+                var resolvedId = match.GovernorId ?? gid;
+                if (resolvedId is not null && await removals.IsRemovedAsync(resolvedId, null, ct))
+                    continue;
                 var joined = r.Joined ?? joinedFromDamage ?? match.Joined;
                 var next = match with
                 {
-                    GovernorId = match.GovernorId ?? gid,
+                    GovernorId = resolvedId,
                     Name = name ?? match.Name,
                     Joined = joined,
                     Damage = r.Damage ?? match.Damage,

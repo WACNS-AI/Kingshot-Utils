@@ -13,12 +13,11 @@ permissions:
   contents: read
   packages: write
 
-concurrency:
-  group: image-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   build:
+    concurrency:
+      group: image-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

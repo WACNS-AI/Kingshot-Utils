@@ -383,12 +383,18 @@ public sealed class SearchIndex(
         "ORDER BY (Tag COLLATE utf8mb4_0900_ai_ci = @q) DESC, (Tag COLLATE utf8mb4_0900_ai_ci LIKE CONCAT(@like, '%')) DESC, "
         + "(Name LIKE CONCAT(@like, '%')) DESC, Power IS NULL, Power DESC, Kid, Tag";
 
+    // Check the database at read time so a concurrent re-index on another node cannot resurrect a removed player.
+    private const string VisiblePlayer =
+        "NOT EXISTS (SELECT 1 FROM player_removals r WHERE "
+        + "TRIM(LEADING '0' FROM r.governor_id) = CAST(search_players.governor_id AS CHAR) "
+        + "OR TRIM(LEADING '0' FROM r.uid) = CAST(search_players.uid AS CHAR))";
+
     /// <summary>The player rows matching <c>@id</c>, <c>@like</c> and (when there is one) <c>@phrase</c>, as a UNION that selects <paramref name="cols"/>.</summary>
     private static string PlayerMatches(string cols, string? phrase) =>
         $"""
-            SELECT {cols} FROM search_players WHERE governor_id = @id OR uid = @id
-            UNION SELECT {cols} FROM search_players WHERE nick_name LIKE CONCAT(@like, '%')
-            {(phrase is null ? "" : $"UNION SELECT {cols} FROM search_players WHERE MATCH(nick_name) AGAINST(@phrase IN BOOLEAN MODE)")}
+            SELECT {cols} FROM search_players WHERE (governor_id = @id OR uid = @id) AND {VisiblePlayer}
+            UNION SELECT {cols} FROM search_players WHERE nick_name LIKE CONCAT(@like, '%') AND {VisiblePlayer}
+            {(phrase is null ? "" : $"UNION SELECT {cols} FROM search_players WHERE MATCH(nick_name) AGAINST(@phrase IN BOOLEAN MODE) AND {VisiblePlayer}")}
             """;
 
     /// <summary>The alliance rows matching <c>@like</c> and (when there is one) <c>@phrase</c>, as a UNION that selects <paramref name="cols"/>.</summary>

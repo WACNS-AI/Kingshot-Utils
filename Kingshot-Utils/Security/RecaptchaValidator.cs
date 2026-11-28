@@ -84,7 +84,7 @@ public sealed class RecaptchaValidator(
             // v3: a score is required (a checkbox token carries none), and the action must match when the form names one.
             return answer.Score is { } score
                 && score >= s.RecaptchaMinScore
-                && (action is null || answer.Action is null || string.Equals(answer.Action, action, StringComparison.Ordinal));
+                && (action is null || string.Equals(answer.Action, action, StringComparison.Ordinal));
         }
         catch (Exception ex) when (ex is HttpRequestException or JsonException or OperationCanceledException && !ct.IsCancellationRequested)
         {

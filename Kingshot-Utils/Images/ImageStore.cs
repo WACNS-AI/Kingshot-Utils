@@ -137,6 +137,8 @@ public sealed class ImageStore(
             row = await ReadAsync(hash, ct).ConfigureAwait(false) ?? row;
             if (Usable(row) is { } fresh && !Due(fresh, s, now))
                 return fresh;
+            if (row?.FailedUtc is { } lastFailure && time.GetUtcNow() - Utc(lastFailure) < RetryFailedAfter)
+                return Usable(row);
 
             if (await FetchAsync(source, s, ct).ConfigureAwait(false) is { } f)
             {
@@ -227,7 +229,7 @@ public sealed class ImageStore(
                 !resp.IsSuccessStatusCode
                 || type is null
                 || !type.StartsWith("image/", StringComparison.OrdinalIgnoreCase)
-                || type.Contains("svg")
+                || type.Contains("svg", StringComparison.OrdinalIgnoreCase)
             )
                 return null;
             if (resp.Content.Headers.ContentLength > max)

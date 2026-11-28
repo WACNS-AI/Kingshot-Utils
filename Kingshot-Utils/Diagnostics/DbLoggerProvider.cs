@@ -93,6 +93,9 @@ public sealed class DbLoggerProvider(DbLogQueue queue) : ILoggerProvider
             if (!IsEnabled(logLevel))
                 return;
             var activity = Activity.Current;
+            var traceId = activity is null || activity.TraceId == default
+                ? exception is null ? null : ActivityTraceId.CreateRandom().ToHexString()
+                : activity.TraceId.ToHexString();
             queue.TryWrite(
                 new AppLogWrite(
                     DateTime.UtcNow,
@@ -101,7 +104,7 @@ public sealed class DbLoggerProvider(DbLogQueue queue) : ILoggerProvider
                     eventId.Id == 0 ? null : eventId.Id,
                     formatter(state, exception),
                     exception?.ToString(),
-                    activity is null || activity.TraceId == default ? null : activity.TraceId.ToHexString(),
+                    traceId,
                     activity is null || activity.SpanId == default ? null : activity.SpanId.ToHexString(),
                     exception
                 )

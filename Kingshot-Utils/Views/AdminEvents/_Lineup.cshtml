@@ -57,7 +57,7 @@
             @Html.AntiForgeryToken()
             <button type="submit" class="btn btn-primary btn-sm" data-lineup-suggest>@L["Lineup.Suggest"]</button>
         </form>
-        @if (!lineup.IsEmpty)
+        @if (!lineup.IsEmpty || ev.LineupPublishedUtc is not null)
         {
             <form method="post" action="/admin/events/@id/lineup/@(ev.LineupPublishedUtc is null ? "publish" : "unpublish")">
                 @Html.AntiForgeryToken()

@@ -408,6 +408,24 @@ public class CrawlerJobTests
     }
 
     [Fact]
+    public async Task All_scope_restarts_the_list_after_a_page_size_change()
+    {
+        using var e = new Env();
+        await e.Configure(s => Home(s) with { CrawlerScope = CrawlerScope.All, CrawlerKingdomPageSize = 24 });
+        e.Refresher.Rule = key => key == "kingdoms:1:24"
+            ? new(MightPulseStatus.Ok, new KingdomPage { Ok = true, Page = 1, Pages = 2, Kingdoms = [new KingdomDto { Kid = 5 }] })
+            : null;
+        await e.Job.RunOnceAsync(T0, default);
+
+        e.Refresher.Calls.Clear();
+        await e.Configure(s => s with { CrawlerKingdomPageSize = 48 });
+        await e.Job.RunOnceAsync(T0.AddMinutes(1), default);
+
+        Assert.Contains("kingdoms:1:48", e.Refresher.Calls);
+        Assert.DoesNotContain("kingdoms:2:48", e.Refresher.Calls);
+    }
+
+    [Fact]
     public async Task All_scope_uses_the_page_size_setting_and_reports_a_refused_list()
     {
         using var e = new Env();

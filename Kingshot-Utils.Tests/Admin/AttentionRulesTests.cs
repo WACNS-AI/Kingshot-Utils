@@ -51,6 +51,15 @@ public class AttentionRulesTests
     }
 
     [Fact]
+    public void Key_with_zero_remaining_day_is_usable_after_reset()
+    {
+        var key = Key(latest: new RateLimitSnapshot(null, null, null, 5000, 0, Now));
+
+        Assert.False(AttentionRules.IsUsable(key, Now.AddSeconds(-1)));
+        Assert.True(AttentionRules.IsUsable(key, Now));
+    }
+
+    [Fact]
     public void Key_with_unknown_remaining_day_is_usable()
     {
         var key = Key(latest: new RateLimitSnapshot(null, null, null, null, null, null));

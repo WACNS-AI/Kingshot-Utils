@@ -246,6 +246,7 @@ public sealed class ApiKeyPool : IDisposable
                 lease.Governor.Block(retryAfter is { } ra ? (ra < MinBlock ? MinBlock : ra) : DefaultBlock);
                 break;
             case MightPulseStatus.Forbidden:
+                lease.Breaker.RecordSuccess();
                 // The key works but may not use this endpoint (a free key on a Mighty-only one): skip it for this kind
                 // only. Only a 401 means the key itself is bad.
                 if (_entries.FirstOrDefault(e => e.Record.Id == lease.KeyId) is { } refused)

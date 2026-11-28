@@ -36,7 +36,7 @@
         <div class="admin-fold-list">
             @foreach (var p in Model.Plans)
             {
-                <details class="admin-fold admin-plan" data-plan="@p.Key" data-plan-default="@(p.IsDefault ? "true" : "false")">
+                <details class="admin-fold admin-plan" data-plan="@p.Key" data-plan-default="@(p.IsDefault ? "true" : "false")" open="@(Model.ErrorPlanId == p.Id)">
                     <summary>
                         <span class="admin-fold-text">
                             <span class="admin-fold-title" dir="auto">@p.Name</span>

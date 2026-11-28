@@ -7,6 +7,7 @@ using Kingshot_Utils.MightPulse;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Kingshot_Utils.Controllers;
 
@@ -259,6 +260,7 @@ public sealed class AccountController(
 
     /// <summary>Saves the player's own home kingdom (and optional alliance tag), or clears it to follow the site's home.</summary>
     [HttpPost("account/home")]
+    [EnableRateLimiting(Kingshot_Utils.Access.LiveApiRateLimiting.PolicyName)]
     [Audit("account.home")]
     [Authorize(AuthenticationSchemes = AuthSchemes.User)]
     [ValidateAntiForgeryToken]

@@ -55,6 +55,7 @@ public sealed class CrawlerJob(
     public static readonly TimeSpan MinFollowUpDelay = TimeSpan.FromSeconds(15);
 
     private const string StateAllPage = "all.next_page";
+    private const string StateAllPageSize = "all.page_size";
     private const string StateAllListed = "all.listed_utc";
 
     // Errors that mean "no call was made and none can be made right now": the tick stops without spending budget.
@@ -292,6 +293,19 @@ public sealed class CrawlerJob(
     /// <summary>Reads one page of the kingdom list per tick until the whole list is read, then again after the interval.</summary>
     private async Task ListAllKingdomsAsync(Tick t, CancellationToken ct)
     {
+        var size = Math.Clamp(t.S.CrawlerKingdomPageSize, 1, 100);
+        var sizeText = size.ToString(CultureInfo.InvariantCulture);
+        if (await StateAsync(StateAllPageSize, ct).ConfigureAwait(false) != sizeText)
+        {
+            // A page number only locates the same kingdoms at the page size that produced it.
+            await db.ExecuteAsync(
+                "DELETE FROM crawl_state WHERE name IN (@page, @listed)",
+                new { page = StateAllPage, listed = StateAllListed },
+                ct
+            ).ConfigureAwait(false);
+            await SetStateAsync(StateAllPageSize, sizeText, t.Now, ct).ConfigureAwait(false);
+        }
+
         var listed = await StateAsync(StateAllListed, ct).ConfigureAwait(false);
         if (
             listed is not null
@@ -310,7 +324,6 @@ public sealed class CrawlerJob(
         )
             ? p
             : 1;
-        var size = Math.Clamp(t.S.CrawlerKingdomPageSize, 1, 100);
         var result = await CallAsync(t, new KingdomsPageResource(page, size), ct).ConfigureAwait(false);
         if (result is null)
             return; // the tick stopped (no key, quota, budget); it says why

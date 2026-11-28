@@ -139,6 +139,19 @@ public class ResilientSiteSourceTests : IClassFixture<SiteFactory>
     }
 
     [Fact]
+    public async Task A_refresh_rejects_an_undated_website_copy()
+    {
+        _site.Answer(Player("7"), new SiteFetch<PlayerDto>(SiteOutcome.Ok, SitePlayer("undated site")));
+        _api.Player.Returns(SitePlayer("from api"));
+
+        var result = await _client.RefreshAsync(Player("7"), CallPriority.Interactive, null, CancellationToken.None);
+
+        Assert.Equal("from api", ((PlayerDto)result.Value!).NickName);
+        Assert.Equal(1, _api.Player.Calls);
+        Assert.Equal("site_undated", (await LogAsync())[0].Error);
+    }
+
+    [Fact]
     public async Task A_refresh_accepts_a_fresh_website_copy()
     {
         _settings.Current = new SiteSettings { SiteSourceMaxAgeMinutes = 30 };

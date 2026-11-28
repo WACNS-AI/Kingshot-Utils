@@ -327,6 +327,8 @@ public class RedeemPagesTests
         var verify = Kingshot_Utils.Security.RecaptchaValidator.VerifyUrl;
         env.Web.On(verify, HttpStatusCode.OK, """{"success":true}""", "application/json"); // a checkbox token: no score
         Assert.Contains("data-me-notice=\"captcha\"", await Post());
+        env.Web.On(verify, HttpStatusCode.OK, """{"success":true,"score":0.9}""", "application/json");
+        Assert.Contains("data-me-notice=\"captcha\"", await Post());
         env.Web.On(verify, HttpStatusCode.OK, """{"success":true,"score":0.2,"action":"register"}""", "application/json");
         Assert.Contains("data-me-notice=\"captcha\"", await Post());
         env.Web.On(verify, HttpStatusCode.OK, """{"success":true,"score":0.9,"action":"signup"}""", "application/json"); // another form's token

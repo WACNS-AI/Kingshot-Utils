@@ -69,7 +69,7 @@ public sealed class HistoryService(
             );
 
         var current = await CurrentMembersAsync(a, rosters, ct);
-        var series = await store.PowerOfAsync(current, today.AddDays(-30 - tol), ct);
+        var series = await store.PowerOfAsync(current, today.AddDays(-Math.Max(Windows.Max(), s.InactiveDays) - tol), ct);
         var refs = await RefsAsync(current.Concat(rosterChanges.Select(c => c.Uid)).Distinct().ToList(), ct);
 
         var rankings = Windows

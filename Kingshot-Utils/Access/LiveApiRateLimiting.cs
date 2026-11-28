@@ -31,7 +31,9 @@ public static class LiveApiRateLimiting
                         .GetResult();
 
                     // The unconfigured Home landing makes no API calls, so it is never limited.
-                    if (settings.HomeKingdomId is not > 0 && IsHomeIndex(http))
+                    if (settings.HomeKingdomId is not > 0 && IsHomeIndex(http)
+                        && http.RequestServices.GetRequiredService<Kingshot_Utils.Accounts.HomeKingdomResolver>()
+                            .PersonalAsync(http.RequestAborted).GetAwaiter().GetResult() is null)
                         return RateLimitPartition.GetNoLimiter("home-unconfigured");
 
                     var ip = http.Connection.RemoteIpAddress?.ToString() ?? "unknown";

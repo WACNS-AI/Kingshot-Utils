@@ -5,7 +5,7 @@ using Kingshot_Utils.DomainEvents;
 
 namespace Kingshot_Utils.Settings;
 
-public sealed class SiteSettingsService(IMySqlDb db, IDomainEventPublisher events) : ISiteSettingsService
+public sealed class SiteSettingsService(IMySqlDb db, IDomainEventPublisher events, TimeProvider? time = null) : ISiteSettingsService
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
@@ -13,19 +13,35 @@ public sealed class SiteSettingsService(IMySqlDb db, IDomainEventPublisher event
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
 
-    private volatile SiteSettings? _cached;
+    internal static readonly TimeSpan CacheLifetime = TimeSpan.FromSeconds(15);
+
+    private readonly TimeProvider _clock = time ?? TimeProvider.System;
+    private readonly SemaphoreSlim _cacheGate = new(1, 1);
+    private volatile CacheEntry? _cached;
+
+    private sealed record CacheEntry(SiteSettings Settings, DateTimeOffset ExpiresAt);
 
     public async Task<SiteSettings> GetAsync(CancellationToken ct = default)
     {
-        if (_cached is { } cached)
-        {
-            return cached;
-        }
+        if (_cached is { } cached && cached.ExpiresAt > _clock.GetUtcNow())
+            return cached.Settings;
 
-        var json = await db.QuerySingleOrDefaultAsync<string>("SELECT json FROM site_settings WHERE id = 1", ct: ct);
-        var loaded = json is null ? new SiteSettings() : Load(json);
-        _cached = loaded;
-        return loaded;
+        await _cacheGate.WaitAsync(ct);
+        try
+        {
+            var now = _clock.GetUtcNow();
+            if (_cached is { } current && current.ExpiresAt > now)
+                return current.Settings;
+
+            var json = await db.QuerySingleOrDefaultAsync<string>("SELECT json FROM site_settings WHERE id = 1", ct: ct);
+            var loaded = json is null ? new SiteSettings() : Load(json);
+            _cached = new(loaded, now + CacheLifetime);
+            return loaded;
+        }
+        finally
+        {
+            _cacheGate.Release();
+        }
     }
 
     /// <summary>
@@ -43,15 +59,24 @@ public sealed class SiteSettingsService(IMySqlDb db, IDomainEventPublisher event
 
     public async Task SaveAsync(SiteSettings settings, CancellationToken ct = default)
     {
-        await db.ExecuteAsync(
-            """
-            INSERT INTO site_settings (id, json, updated_utc) VALUES (1, @json, @now) AS new
-            ON DUPLICATE KEY UPDATE json = new.json, updated_utc = new.updated_utc
-            """,
-            new { json = JsonSerializer.Serialize(settings, Json), now = DateTime.UtcNow },
-            ct
-        );
-        _cached = settings;
+        await _cacheGate.WaitAsync(ct);
+        try
+        {
+            await db.ExecuteAsync(
+                """
+                INSERT INTO site_settings (id, json, updated_utc) VALUES (1, @json, @now) AS new
+                ON DUPLICATE KEY UPDATE json = new.json, updated_utc = new.updated_utc
+                """,
+                new { json = JsonSerializer.Serialize(settings, Json), now = DateTime.UtcNow },
+                ct
+            );
+            _cached = new(settings, _clock.GetUtcNow() + CacheLifetime);
+        }
+        finally
+        {
+            _cacheGate.Release();
+        }
+
         await events.PublishAsync(new SiteSettingsChanged(settings, DateTime.UtcNow), ct);
     }
 }

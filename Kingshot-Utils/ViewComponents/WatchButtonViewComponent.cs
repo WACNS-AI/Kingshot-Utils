@@ -16,10 +16,12 @@ public sealed class WatchButtonViewComponent(WatchlistStore watchlist, IAuthoriz
         if (!(await authorization.AuthorizeAsync(HttpContext.User, AdminAuth.HistoryManagerPolicy)).Succeeded)
             return Content("");
         var entries = await watchlist.ListAsync(HttpContext.RequestAborted);
-        var existing = entries.FirstOrDefault(e =>
-            e.Kind == kind
-            && (kind == WatchKind.Player ? e.GovernorId == governorId : e.Kid == kid && string.Equals(e.Tag, tag, StringComparison.Ordinal))
-        );
+        var existing = kind == WatchKind.Player
+            ? entries.FirstOrDefault(e => e.Kind == kind && e.GovernorId == governorId)
+            : entries.FirstOrDefault(e => e.Kind == kind && aid is not null && e.Aid == aid)
+                ?? entries.FirstOrDefault(e =>
+                    e.Kind == kind && (aid is null || e.Aid is null) && e.Kid == kid && string.Equals(e.Tag, tag, StringComparison.Ordinal)
+                );
         var returnUrl = HttpContext.Request.Path + HttpContext.Request.QueryString;
         var anyQuiet = (await settings.GetAsync(HttpContext.RequestAborted)).QuietMembersAnyAlliance;
         return View(new WatchButtonVm(kind, governorId, uid, kid, tag, aid, existing?.Id, returnUrl, !anyQuiet));
