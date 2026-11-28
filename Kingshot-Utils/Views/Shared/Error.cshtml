@@ -4,7 +4,8 @@
 }
 
 <div class="kc7-status kc-hero" data-status-page="error">
-    <p class="kc7-status-code" aria-hidden="true">@L["Kc7.Status.Code", Context.Response.StatusCode]</p>
+    <p class="kc7-status-code" aria-hidden="true">@Context.Response.StatusCode</p>
+    <p class="meta">@L["Kc7.Status.Code", Context.Response.StatusCode]</p>
     <h1 class="page-title">@L["Error.Title"]</h1>
     <p class="lede">@L["Error.Body"]</p>
 

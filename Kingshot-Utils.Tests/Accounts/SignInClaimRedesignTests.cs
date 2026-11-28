@@ -117,8 +117,20 @@ public class SignInClaimRedesignTests
         var claimant = await ClaimantAsync(f);
         var html = await (await claimant.GetAsync($"/account/claim?id={Gid}")).Content.ReadAsStringAsync();
 
+        var steps = html[html.IndexOf("kc7-steps", StringComparison.Ordinal)..];
+        steps = steps[..steps.IndexOf("</ol>", StringComparison.Ordinal)];
         for (var n = 1; n <= 4; n++)
-            Assert.Contains($"Step {n}", html);
-        Assert.Contains("kc-chip", html);
+            Assert.Contains($"<span class=\"kc-chip\">Step {n}</span>", steps);
+    }
+
+    [Fact]
+    public async Task Claim_lede_renders_governor_id_in_a_real_ltr_span()
+    {
+        using var f = NewClaimableFactory();
+        var claimant = await ClaimantAsync(f);
+        var html = await (await claimant.GetAsync($"/account/claim?id={Gid}")).Content.ReadAsStringAsync();
+
+        Assert.Contains($"<span dir=\"ltr\" class=\"num\">{Gid}</span>", html);
+        Assert.DoesNotContain("&lt;span", html);
     }
 }

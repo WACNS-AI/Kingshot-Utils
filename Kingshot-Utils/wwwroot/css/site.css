@@ -6569,4 +6569,9 @@ ol.kc-feed {
   justify-self: start;
 }
 
+.kc7-perks {
+  display: grid;
+  gap: 4px;
+}
+
 /* ==== end kc batch 7 ==== */

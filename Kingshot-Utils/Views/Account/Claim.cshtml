@@ -3,13 +3,14 @@
 @model ClaimPageModel
 @{
     ViewData["Title"] = L["Claim.Title"].Value;
-    var governorHtml = new HtmlString($"<span dir=\"ltr\" class=\"num\">{System.Net.WebUtility.HtmlEncode(Model.GovernorId)}</span>");
+    var governorSpan = $"<span dir=\"ltr\" class=\"num\">{System.Net.WebUtility.HtmlEncode(Model.GovernorId)}</span>";
+    var ledeHtml = string.Format(System.Net.WebUtility.HtmlEncode(L["Claim.Lede"].Value), governorSpan);
 }
 
 <div class="acct">
     <section class="kc-hero" aria-labelledby="claim-title">
         <h1 id="claim-title" class="page-title">@L["Claim.Title"]</h1>
-        <p class="signin-intro">@L["Claim.Lede", governorHtml]</p>
+        <p class="signin-intro">@Html.Raw(ledeHtml)</p>
     </section>
 
     @if (Model.Error is { } error)
