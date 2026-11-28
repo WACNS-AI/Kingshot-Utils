@@ -9,6 +9,7 @@ using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.Admin;
 using Kingshot_Utils.Tests.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
 
 namespace Kingshot_Utils.Tests.Storage;
 
@@ -84,9 +85,9 @@ public class CrawlerJobTests
         public ISiteSettingsService Settings => Site.Services.GetRequiredService<ISiteSettingsService>();
         public StoredResourceStore Store => Site.Services.GetRequiredService<StoredResourceStore>();
 
-        public Env(Kingshot_Utils.MightPulse.Keys.ApiKeyPool? pool = null)
+        public Env(Kingshot_Utils.MightPulse.Keys.ApiKeyPool? pool = null, TimeProvider? clock = null)
         {
-            Job = new CrawlerJob(Refresher, Store, Settings, Db, new FixedTimeProvider(), new SummaryCache(TimeProvider.System), pool: pool, mightPulseCache: Cache);
+            Job = new CrawlerJob(Refresher, Store, Settings, Db, clock ?? new FixedTimeProvider(), new SummaryCache(TimeProvider.System), pool: pool, mightPulseCache: Cache);
         }
 
         public async Task Configure(Func<SiteSettings, SiteSettings> change) => await Settings.SaveAsync(change(await Settings.GetAsync()));
@@ -175,8 +176,10 @@ public class CrawlerJobTests
         Assert.Equal(T0.AddMinutes(30).UtcDateTime, await e.DueOf("kingdom:1241")); // doubled
     }
 
-    [Fact]
-    public async Task An_old_copy_still_updating_is_fetched_once_more_inside_the_free_window_without_spending_budget()
+    [Theory]
+    [InlineData(true, 0)]
+    [InlineData(false, 1)]
+    public async Task Follow_up_runs_after_the_daily_cap_and_records_only_an_unexpected_charge(bool free, int charge)
     {
         using var e = new Env();
         await e.Configure(s => Home(s) with { CrawlerAlliancesPerKingdom = 1 });
@@ -186,16 +189,68 @@ public class CrawlerJobTests
             !key.StartsWith("alliance:", StringComparison.Ordinal) ? null
             : ++allianceCalls == 1
                 ? new MightPulseResult<object>(MightPulseStatus.Ok, alliance, RetryAfter: TimeSpan.FromSeconds(20), UpdateQueued: true)
-            : new MightPulseResult<object>(MightPulseStatus.Ok, alliance, FreeCall: true);
+            : new MightPulseResult<object>(MightPulseStatus.Ok, alliance, FreeCall: free);
 
-        Assert.Equal(2, await e.Job.RunOnceAsync(T0, default)); // kingdom + alliance
+        await e.Configure(s => s with { CrawlerMaxCallsPerDay = 2 });
+        Assert.Equal(2, await e.Job.RunOnceAsync(T0, default)); // kingdom + alliance exhaust the daily crawler cap
         var key = e.Refresher.Calls.Single(c => c.StartsWith("alliance:", StringComparison.Ordinal));
         Assert.Equal(T0.AddSeconds(20).UtcDateTime, await e.DueOf(key));
 
-        Assert.Equal(0, await e.Job.RunOnceAsync(T0.AddSeconds(20), default)); // the follow-up is free
+        Assert.Equal(charge, await e.Job.RunOnceAsync(T0.AddSeconds(20), default));
         Assert.Equal(2, allianceCalls);
         Assert.Equal(T0.AddSeconds(20).AddHours(24).UtcDateTime, await e.DueOf(key));
-        Assert.Equal(2, await e.Db.ExecuteScalarAsync<int>("SELECT calls FROM crawl_calls"));
+        Assert.Equal(2 + charge, await e.Db.ExecuteScalarAsync<int>("SELECT calls FROM crawl_calls"));
+    }
+
+    private sealed class ObservingClock : TimeProvider
+    {
+        public FakeTimeProvider Clock { get; } = new(T0);
+        public TaskCompletionSource FollowUpArmed { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public override DateTimeOffset GetUtcNow() => Clock.GetUtcNow();
+
+        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
+        {
+            var timer = Clock.CreateTimer(callback, state, dueTime, period);
+            if (dueTime == TimeSpan.FromSeconds(20))
+                FollowUpArmed.TrySetResult();
+            return timer;
+        }
+    }
+
+    [Fact]
+    public async Task Worker_wakes_for_a_free_follow_up_before_an_hourly_tick()
+    {
+        var clock = new ObservingClock();
+        using var e = new Env(clock: clock);
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        await e.Configure(s => Home(s) with { CrawlerAlliancesPerKingdom = 1, CrawlerTickSeconds = 3600 });
+        var alliance = Fixture<AllianceDto>("alliance_full.json");
+        var fetched = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var calls = 0;
+        e.Refresher.Rule = key =>
+        {
+            if (!key.StartsWith("alliance:", StringComparison.Ordinal))
+                return null;
+            if (++calls == 1)
+                return new MightPulseResult<object>(MightPulseStatus.Ok, alliance, RetryAfter: TimeSpan.FromSeconds(20), UpdateQueued: true);
+            fetched.TrySetResult();
+            return new MightPulseResult<object>(MightPulseStatus.Ok, alliance, FreeCall: true);
+        };
+
+        await e.Job.StartAsync(deadline.Token);
+        try
+        {
+            e.Job.RunNow();
+            await clock.FollowUpArmed.Task.WaitAsync(deadline.Token);
+            clock.Clock.Advance(TimeSpan.FromSeconds(20));
+            await fetched.Task.WaitAsync(deadline.Token);
+            Assert.Equal(2, calls);
+        }
+        finally
+        {
+            await e.Job.StopAsync(CancellationToken.None);
+        }
     }
 
     private sealed class FixedTimeProvider : TimeProvider
@@ -569,6 +624,36 @@ public class CrawlerJobTests
     }
 
     [Fact]
+    public async Task Player_follow_up_reuses_the_original_batch_ahead_of_new_queue_rows()
+    {
+        using var e = new Env();
+        await e.Configure(s => Home(s) with
+        {
+            CrawlerScope = CrawlerScope.List,
+            CrawlerKingdoms = [],
+            CrawlerMaxCallsPerMinute = 1,
+        });
+        const string batchKey = "players:10001,10002";
+        var calls = 0;
+        e.Refresher.Rule = key => key != batchKey ? null :
+            new MightPulseResult<object>(MightPulseStatus.Ok, new PlayersBatchDto
+            {
+                Players =
+                [
+                    new PlayerDto { GovernorId = 10001, Fresh = calls > 0, RetryAfter = 20 },
+                    new PlayerDto { GovernorId = 10002, Fresh = true },
+                ],
+            }, FreeCall: ++calls > 1);
+
+        await e.Job.EnqueueAsync(["player:governor:10001", "player:governor:10002"], T0);
+        Assert.Equal(1, await e.Job.RunOnceAsync(T0, default));
+        await e.Job.EnqueueAsync(["player:governor:10003"], T0.AddSeconds(1));
+
+        Assert.Equal(1, await e.Job.RunOnceAsync(T0.AddSeconds(20), default));
+        Assert.Equal([batchKey, batchKey, "players:10003"], e.Refresher.Calls);
+    }
+
+    [Fact]
     public async Task Due_free_follow_up_precedes_never_attempted_work()
     {
         using var e = new Env();
@@ -580,8 +665,8 @@ public class CrawlerJobTests
         });
         await e.Job.EnqueueAsync(["alliance:1241:NEW", "alliance:1241:FUP"], T0.AddMinutes(-1));
         await e.Db.ExecuteAsync(
-            "UPDATE crawl_queue SET queue_class = 2, last_attempt_utc = @attempt, last_outcome = 'queued' WHERE resource_key = @key",
-            new { attempt = T0.AddMinutes(-2).UtcDateTime, key = "alliance:1241:FUP" }
+            "UPDATE crawl_queue SET queue_class = 2, last_attempt_utc = @attempt, last_outcome = 'queued', followup_resource = @key, followup_until_utc = @expires WHERE resource_key = @key",
+            new { attempt = T0.AddMinutes(-2).UtcDateTime, expires = T0.AddMinutes(8).UtcDateTime, key = "alliance:1241:FUP" }
         );
 
         Assert.Equal(1, await e.Job.RunOnceAsync(T0, default));
@@ -600,8 +685,8 @@ public class CrawlerJobTests
         });
         await e.Job.EnqueueAsync(["alliance:1241:NEW", "alliance:1241:FUP"], T0.AddMinutes(-1));
         await e.Db.ExecuteAsync(
-            "UPDATE crawl_queue SET queue_class = 2, last_attempt_utc = @attempt, last_outcome = 'queued' WHERE resource_key = @key",
-            new { attempt = T0.AddMinutes(-11).UtcDateTime, key = "alliance:1241:FUP" }
+            "UPDATE crawl_queue SET queue_class = 2, last_attempt_utc = @attempt, last_outcome = 'queued', followup_resource = @key, followup_until_utc = @expires WHERE resource_key = @key",
+            new { attempt = T0.AddMinutes(-11).UtcDateTime, expires = T0.AddMinutes(-1).UtcDateTime, key = "alliance:1241:FUP" }
         );
 
         Assert.Equal(1, await e.Job.RunOnceAsync(T0, default));

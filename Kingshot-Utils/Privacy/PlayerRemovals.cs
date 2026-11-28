@@ -168,7 +168,10 @@ public sealed class PlayerRemovals(IMySqlDb db, TimeProvider time, IDomainEventP
                     "DELETE FROM player_snapshots WHERE governor_id = @gid OR (@uid IS NOT NULL AND uid = @uid)",
                     new { gid, uid = uidValue }
                 );
-                await Exec("DELETE FROM bear_hunt_entries WHERE governor_id = @governorId", new { governorId });
+                await Exec(
+                    "DELETE FROM bear_hunt_entries WHERE TRIM(LEADING '0' FROM governor_id) = @governorId",
+                    new { governorId }
+                );
                 await Exec(
                     "UPDATE gift_code_players SET nickname = NULL, alliance_tag = NULL WHERE TRIM(LEADING '0' FROM governor_id) = TRIM(LEADING '0' FROM @governorId)",
                     new { governorId }

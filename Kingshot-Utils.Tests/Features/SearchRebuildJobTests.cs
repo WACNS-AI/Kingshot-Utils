@@ -67,7 +67,12 @@ public class SearchRebuildJobTests
     /// <summary>Stores <paramref name="count"/> alliance copies without indexing them (copies saved before search existed).</summary>
     private static async Task StoreUnindexed(SiteFactory f, int count)
     {
-        var plain = new StoredResourceStore(f.Services.GetRequiredService<IMySqlDb>());
+        var services = f.Services;
+        // Wait for the independent one-time startup backfill before inserting unindexed copies.
+        var backfill = services.GetServices<Microsoft.Extensions.Hosting.IHostedService>().OfType<SearchBackfill>().SingleOrDefault();
+        if (backfill?.ExecuteTask is { } pending)
+            await pending.WaitAsync(Patience);
+        var plain = new StoredResourceStore(services.GetRequiredService<IMySqlDb>());
         var json = Fixture("alliance_full.json");
         for (var i = 0; i < count; i++)
             await plain.SaveAsync(new StoredCopy($"alliance:1241:A{i}", json, MightPulseStatus.Ok, DateTimeOffset.UtcNow, 0, null, null));
@@ -76,7 +81,7 @@ public class SearchRebuildJobTests
     private static (SearchRebuildJob Job, GatedDb Db) Job(SiteFactory f, int batchSize)
     {
         var db = new GatedDb(f.Services.GetRequiredService<IMySqlDb>());
-        var job = new SearchRebuildJob(f.Services.GetRequiredService<SearchIndex>(), new StoredResourceStore(db), TimeProvider.System)
+        var job = new SearchRebuildJob(f.Services.GetRequiredService<SearchIndex>(), new StoredResourceStore(db), db, TimeProvider.System)
         {
             BatchSize = batchSize,
         };
@@ -92,12 +97,12 @@ public class SearchRebuildJobTests
         Assert.Empty(await index.SearchAlliancesAsync("NAM", 25));
 
         var (job, db) = Job(f, batchSize: 2);
-        Assert.Equal(SearchRebuildState.Idle, job.Status.State);
+        Assert.Equal(SearchRebuildState.Idle, (await job.StatusAsync()).State);
         db.Gate.SetResult();
-        Assert.True(job.TryStart());
+        Assert.True(await job.TryStartAsync());
         await job.Completion.WaitAsync(Patience);
 
-        var s = job.Status;
+        var s = await job.StatusAsync();
         Assert.Equal(SearchRebuildState.Done, s.State);
         Assert.Equal(5, s.Processed);
         Assert.Equal(5, s.Total);
@@ -115,19 +120,21 @@ public class SearchRebuildJobTests
         await StoreUnindexed(f, 3);
         var (job, db) = Job(f, batchSize: 2);
 
-        Assert.True(job.TryStart());
-        Assert.Equal(SearchRebuildState.Running, job.Status.State);
-        Assert.False(job.TryStart()); // held at its first page
+        Assert.True(await job.TryStartAsync());
+        Assert.Equal(SearchRebuildState.Running, (await job.StatusAsync()).State);
+        var (otherNode, _) = Job(f, batchSize: 2);
+        Assert.Equal(SearchRebuildState.Running, (await otherNode.StatusAsync()).State);
+        Assert.False(await otherNode.TryStartAsync()); // the first node is held at its first page
         Assert.False(job.Completion.IsCompleted);
 
         db.Gate.SetResult();
         await job.Completion.WaitAsync(Patience);
-        Assert.Equal(SearchRebuildState.Done, job.Status.State);
-        Assert.Equal(3, job.Status.Processed);
+        Assert.Equal(SearchRebuildState.Done, (await job.StatusAsync()).State);
+        Assert.Equal(3, (await job.StatusAsync()).Processed);
 
-        Assert.True(job.TryStart()); // finished: it can run again
+        Assert.True(await job.TryStartAsync()); // finished: it can run again
         await job.Completion.WaitAsync(Patience);
-        Assert.Equal(SearchRebuildState.Done, job.Status.State);
+        Assert.Equal(SearchRebuildState.Done, (await job.StatusAsync()).State);
     }
 
     [Fact]
@@ -139,14 +146,14 @@ public class SearchRebuildJobTests
         db.Fail = new InvalidOperationException("the database went away");
         db.Gate.SetResult();
 
-        Assert.True(job.TryStart());
+        Assert.True(await job.TryStartAsync());
         await job.Completion.WaitAsync(Patience); // completes without throwing
 
-        var s = job.Status;
+        var s = await job.StatusAsync();
         Assert.Equal(SearchRebuildState.Failed, s.State);
         Assert.Equal("the database went away", s.Error);
         Assert.NotNull(s.FinishedUtc);
-        Assert.True(job.TryStart()); // a failure does not block the next try
+        Assert.True(await job.TryStartAsync()); // a failure does not block the next try
         await job.Completion.WaitAsync(Patience);
     }
 
@@ -159,7 +166,7 @@ public class SearchRebuildJobTests
             services.AddSingleton(sp =>
             {
                 gated = new GatedDb(sp.GetRequiredService<IMySqlDb>());
-                return new SearchRebuildJob(sp.GetRequiredService<SearchIndex>(), new StoredResourceStore(gated), TimeProvider.System)
+                return new SearchRebuildJob(sp.GetRequiredService<SearchIndex>(), new StoredResourceStore(gated), gated, TimeProvider.System)
                 {
                     BatchSize = 2,
                 };

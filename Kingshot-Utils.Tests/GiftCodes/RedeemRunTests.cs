@@ -67,6 +67,27 @@ public class RedeemRunTests
     }
 
     [Fact]
+    public async Task Deferred_lookup_blocks_a_self_registered_outsider_until_eligible()
+    {
+        using var env = new RedeemEnv();
+        await env.Configure(s => s with { HomeKingdomId = 1241, GiftRedeemWhoMayRegister = GiftRedeemAudience.HomeKingdom });
+        env.MightPulse.Player.Returns(MightPulseStatus.Unavailable);
+        Assert.Equal(RegisterResult.Registered, (await env.Players.RegisterSelfAsync(Gid)).Result);
+        var code = await env.PublishAsync("VIP777");
+
+        env.KnowPlayer(Gid, kid: 999);
+        await env.NewJob().RunBatchAsync(CancellationToken.None);
+        Assert.Empty(env.Game.Calls);
+        Assert.Null((await env.Players.GetAsync(Gid))!.Kid);
+        Assert.Equal("queued", await env.StatusAsync(code, Gid));
+
+        env.KnowPlayer(Gid, kid: 1241);
+        env.Clock.Advance(TimeSpan.FromMinutes(11));
+        await env.NewJob().RunBatchAsync(CancellationToken.None);
+        Assert.Equal((Gid, 1241, "VIP777"), Assert.Single(env.Game.Calls));
+    }
+
+    [Fact]
     public async Task Home_kingdom_setting_turns_away_outsiders()
     {
         using var env = new RedeemEnv();
@@ -403,6 +424,38 @@ public class RedeemRunTests
         Assert.Equal(RedeemNowResult.NotRegistered, (await env.Queue.RedeemNowAsync(Gid2, code)).Result);
         await env.Codes.EndAsync(code);
         Assert.Equal(RedeemNowResult.CodeNotActive, (await env.Queue.RedeemNowAsync(Gid, code)).Result);
+    }
+
+    [Fact]
+    public async Task Redeem_now_does_not_send_a_second_request_for_an_in_flight_background_row()
+    {
+        using var env = new RedeemEnv();
+        env.KnowPlayer(Gid);
+        await env.Players.RegisterSelfAsync(Gid);
+        var code = await env.PublishAsync("VIP777");
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        env.Game.Hold = _ =>
+        {
+            started.TrySetResult();
+            return release.Task;
+        };
+
+        var background = env.NewJob().RunBatchAsync(CancellationToken.None);
+        try
+        {
+            await started.Task.WaitAsync(Bound);
+            var manual = await env.Queue.RedeemNowAsync(Gid, code).WaitAsync(Bound);
+            Assert.Equal(RedeemNowResult.Postponed, manual.Result);
+            Assert.Single(env.Game.Calls);
+        }
+        finally
+        {
+            release.TrySetResult();
+            await background.WaitAsync(Bound);
+        }
+
+        Assert.Equal("success", await env.StatusAsync(code, Gid));
     }
 
     [Fact]

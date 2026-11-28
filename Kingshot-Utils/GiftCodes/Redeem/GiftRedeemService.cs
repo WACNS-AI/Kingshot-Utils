@@ -135,6 +135,7 @@ public sealed class GiftRedeemService(
                 JOIN gift_codes c ON c.id = r.code_id
                 JOIN gift_code_players p ON p.governor_id = r.governor_id
                 WHERE r.status = 'queued' AND r.next_attempt_utc <= @now AND p.paused = FALSE
+                  AND (r.processing_until_utc IS NULL OR r.processing_until_utc <= UTC_TIMESTAMP(6))
                   AND c.status = 'active' AND (c.expires_utc IS NULL OR c.expires_utc > @now)
                 ORDER BY r.next_attempt_utc, r.code_id, r.governor_id
                 LIMIT @limit
@@ -148,45 +149,82 @@ public sealed class GiftRedeemService(
     /// Redeems one due row and stores the result. Returns the game's outcome, or null when the row was put off without
     /// asking the game (the player's kingdom is still unknown because MightPulse is down).
     /// </summary>
-    public async Task<RedeemOutcome?> ProcessAsync(DueRedemption due, CancellationToken ct = default)
+    public Task<RedeemOutcome?> ProcessAsync(DueRedemption due, CancellationToken ct = default) =>
+        ProcessAsync(due, runNow: false, ct);
+
+    private async Task<RedeemOutcome?> ProcessAsync(DueRedemption due, bool runNow, CancellationToken ct)
     {
         var s = await settings.GetAsync(ct).ConfigureAwait(false);
-        var delay = TimeSpan.FromMinutes(Math.Clamp(s.GiftRedeemRetryDelayMinutes, 1, 1440));
-
-        // A batch reads its rows up front: the player may have been paused, the code ended, or the row settled (the
-        // expiry check claims codes for its player) since then.
-        var stillDue = await db.ExecuteScalarAsync<long>(
-                """
-                SELECT COUNT(*) FROM gift_code_players p JOIN gift_codes c ON c.id = @CodeId
-                JOIN gift_code_redemptions r ON r.code_id = @CodeId AND r.governor_id = @GovernorId AND r.status = 'queued'
-                WHERE p.governor_id = @GovernorId AND p.paused = FALSE
-                  AND c.status = 'active' AND (c.expires_utc IS NULL OR c.expires_utc > @now)
-                """,
-                new
-                {
-                    due.CodeId,
-                    due.GovernorId,
-                    now = Now,
-                },
-                ct
-            )
-            .ConfigureAwait(false);
-        if (stillDue == 0)
+        var token = Guid.NewGuid().ToString("N");
+        var claim = new { due.CodeId, due.GovernorId, due.Attempts, token, runNow, now = Now };
+        var acquired = await db.ExecuteAsync(
+            """
+            UPDATE gift_code_redemptions r
+            JOIN gift_code_players p ON p.governor_id = r.governor_id
+            JOIN gift_codes c ON c.id = r.code_id
+            SET r.processing_token = @token, r.processing_until_utc = UTC_TIMESTAMP(6) + INTERVAL 5 MINUTE
+            WHERE r.code_id = @CodeId AND r.governor_id = @GovernorId AND r.status = 'queued' AND r.attempts = @Attempts
+                AND (@runNow OR r.next_attempt_utc <= @now)
+                AND (r.processing_until_utc IS NULL OR r.processing_until_utc <= UTC_TIMESTAMP(6))
+                AND p.paused = FALSE AND c.status = 'active' AND (c.expires_utc IS NULL OR c.expires_utc > @now)
+            """,
+            claim,
+            ct
+        ).ConfigureAwait(false);
+        if (acquired == 0)
             return null;
 
+        // The work deadline leaves time to persist the result before another node can recover an abandoned claim.
+        using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(4), time);
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, deadline.Token);
+        try
+        {
+            return await ProcessClaimedAsync(due, token, s, linked.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (deadline.IsCancellationRequested && !ct.IsCancellationRequested)
+        {
+            return null;
+        }
+        finally
+        {
+            try
+            {
+                await db.ExecuteAsync(
+                    """
+                    UPDATE gift_code_redemptions SET processing_token = NULL, processing_until_utc = NULL
+                    WHERE code_id = @CodeId AND governor_id = @GovernorId AND processing_token = @token
+                    """,
+                    claim,
+                    CancellationToken.None
+                ).ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                logger?.LogWarning(ex, "Could not release redemption claim for code {CodeId}", due.CodeId);
+            }
+        }
+    }
+
+    private async Task<RedeemOutcome?> ProcessClaimedAsync(DueRedemption due, string token, SiteSettings s, CancellationToken ct)
+    {
+        var delay = TimeSpan.FromMinutes(Math.Clamp(s.GiftRedeemRetryDelayMinutes, 1, 1440));
         var kid = due.Kid;
         if (kid is null)
         {
-            switch (await LookUpAsync(due.GovernorId, ct).ConfigureAwait(false))
+            switch (await LookUpAsync(due.GovernorId, s, ct).ConfigureAwait(false))
             {
                 case LookupResult.Found found:
                     kid = found.Kid;
                     break;
                 case LookupResult.NotFound:
-                    await RecordInvalidAsync(due, "Not found by MightPulse", s, ct).ConfigureAwait(false);
+                    await RecordInvalidAsync(due, token, "Not found by MightPulse", s, ct).ConfigureAwait(false);
                     return RedeemOutcome.InvalidId;
+                case LookupResult.Ineligible:
+                    await SetRowAsync(due, token, "queued", due.Attempts, Now + delay, "Player is outside the registration audience", ct)
+                        .ConfigureAwait(false);
+                    return null;
                 default:
-                    await SetRowAsync(due, "queued", due.Attempts, Now + delay, "Waiting for the player's kingdom", ct)
+                    await SetRowAsync(due, token, "queued", due.Attempts, Now + delay, "Waiting for the player's kingdom", ct)
                         .ConfigureAwait(false);
                     return null;
             }
@@ -195,7 +233,7 @@ public sealed class GiftRedeemService(
         if (await exits.NextAsync(s, ct).ConfigureAwait(false) is not { } exit)
         {
             var ready = exits.ReadyAtUtc(s) ?? Now + delay;
-            await SetRowAsync(due, "queued", due.Attempts, ready, "Waiting for a free connection", ct).ConfigureAwait(false);
+            await SetRowAsync(due, token, "queued", due.Attempts, ready, "Waiting for a free connection", ct).ConfigureAwait(false);
             await PauseAsync(PauseExits, ready, ct).ConfigureAwait(false);
             return null;
         }
@@ -229,7 +267,7 @@ public sealed class GiftRedeemService(
                 if (answer.ExitProblem)
                     logger?.LogWarning("Gift-code proxy {Proxy} failed: {Message}", exit.Label, answer.Message);
                 var readyAt = exits.ReadyAtUtc(s);
-                await SetRowAsync(due, "queued", due.Attempts, readyAt ?? now, answer.Message, ct).ConfigureAwait(false);
+                await SetRowAsync(due, token, "queued", due.Attempts, readyAt ?? now, answer.Message, ct).ConfigureAwait(false);
                 if (readyAt is { } until)
                     await PauseAsync(answer.ExitProblem ? PauseExits : PauseRateLimit, until, ct).ConfigureAwait(false);
                 return answer.Outcome;
@@ -238,33 +276,33 @@ public sealed class GiftRedeemService(
             switch (answer.Outcome)
             {
                 case RedeemOutcome.Success:
-                    await SetRowAsync(due, "success", due.Attempts + 1, now, answer.Message, ct).ConfigureAwait(false);
+                    await SetRowAsync(due, token, "success", due.Attempts + 1, now, answer.Message, ct).ConfigureAwait(false);
                     await ResetInvalidAsync(due.GovernorId, ct).ConfigureAwait(false);
                     break;
                 case RedeemOutcome.AlreadyRedeemed:
-                    await SetRowAsync(due, "already", due.Attempts + 1, now, answer.Message, ct).ConfigureAwait(false);
+                    await SetRowAsync(due, token, "already", due.Attempts + 1, now, answer.Message, ct).ConfigureAwait(false);
                     await ResetInvalidAsync(due.GovernorId, ct).ConfigureAwait(false);
                     break;
                 case RedeemOutcome.InvalidId:
-                    await RecordInvalidAsync(due, answer.Message, s, ct).ConfigureAwait(false);
+                    await RecordInvalidAsync(due, token, answer.Message, s, ct).ConfigureAwait(false);
                     break;
                 case RedeemOutcome.CodeDead:
-                    await SetRowAsync(due, "rejected", due.Attempts + 1, now, answer.Message, ct).ConfigureAwait(false);
+                    await SetRowAsync(due, token, "rejected", due.Attempts + 1, now, answer.Message, ct).ConfigureAwait(false);
                     if (await codes.EndAsync(due.CodeId, ct).ConfigureAwait(false))
                         logger?.LogInformation("Gift code {Code} ended: the game answered {Answer}", due.Code, answer.Message);
                     break;
                 case RedeemOutcome.Rejected:
-                    await SetRowAsync(due, "rejected", due.Attempts + 1, now, answer.Message, ct).ConfigureAwait(false);
+                    await SetRowAsync(due, token, "rejected", due.Attempts + 1, now, answer.Message, ct).ConfigureAwait(false);
                     break;
                 case RedeemOutcome.NeedsManual:
-                    await SetRowAsync(due, "manual", due.Attempts + 1, now, answer.Message, ct).ConfigureAwait(false);
+                    await SetRowAsync(due, token, "manual", due.Attempts + 1, now, answer.Message, ct).ConfigureAwait(false);
                     await PauseAsync(PauseCaptcha, null, ct).ConfigureAwait(false);
                     logger?.LogWarning("The gift-code service asked for a captcha; auto-redeem is paused until the owner resumes it");
                     break;
                 default:
                     var attempts = due.Attempts + 1;
                     var final = attempts > Math.Clamp(s.GiftRedeemMaxRetries, 0, 10);
-                    await SetRowAsync(due, final ? "failed" : "queued", attempts, now + delay, answer.Message, ct).ConfigureAwait(false);
+                    await SetRowAsync(due, token, final ? "failed" : "queued", attempts, now + delay, answer.Message, ct).ConfigureAwait(false);
                     break;
             }
 
@@ -318,7 +356,7 @@ public sealed class GiftRedeemService(
                 ct
             )
             .ConfigureAwait(false);
-        var outcome = await ProcessAsync(new DueRedemption(codeId, code.Code, governorId, player.Kid, attempts), ct).ConfigureAwait(false);
+        var outcome = await ProcessAsync(new DueRedemption(codeId, code.Code, governorId, player.Kid, attempts), runNow: true, ct).ConfigureAwait(false);
         return outcome is null ? (RedeemNowResult.Postponed, null) : (RedeemNowResult.Done, outcome);
     }
 
@@ -326,12 +364,12 @@ public sealed class GiftRedeemService(
     /// Stores a queued row's result. Only a row still queued is written: one settled meanwhile (the expiry check recorded
     /// its player's claim) keeps its result.
     /// </summary>
-    private Task SetRowAsync(DueRedemption due, string status, int attempts, DateTime next, string? message, CancellationToken ct) =>
+    private Task<int> SetRowAsync(DueRedemption due, string token, string status, int attempts, DateTime next, string? message, CancellationToken ct) =>
         db.ExecuteAsync(
             """
             UPDATE gift_code_redemptions SET status = @status, attempts = @attempts, next_attempt_utc = @next,
                 last_message = @message, updated_utc = @now
-            WHERE code_id = @CodeId AND governor_id = @GovernorId AND status = 'queued'
+            WHERE code_id = @CodeId AND governor_id = @GovernorId AND status = 'queued' AND processing_token = @token
             """,
             new
             {
@@ -342,13 +380,15 @@ public sealed class GiftRedeemService(
                 now = Now,
                 due.CodeId,
                 due.GovernorId,
+                token,
             },
             ct
         );
 
-    private async Task RecordInvalidAsync(DueRedemption due, string? message, SiteSettings s, CancellationToken ct)
+    private async Task RecordInvalidAsync(DueRedemption due, string token, string? message, SiteSettings s, CancellationToken ct)
     {
-        await SetRowAsync(due, "invalid_id", due.Attempts + 1, Now, message, ct).ConfigureAwait(false);
+        if (await SetRowAsync(due, token, "invalid_id", due.Attempts + 1, Now, message, ct).ConfigureAwait(false) == 0)
+            return;
         await db.ExecuteAsync(
                 """
                 UPDATE gift_code_players SET
@@ -385,10 +425,12 @@ public sealed class GiftRedeemService(
         public sealed record NotFound : LookupResult;
 
         public sealed record Unknown : LookupResult;
+
+        public sealed record Ineligible : LookupResult;
     }
 
     /// <summary>Fills in a player's kingdom (and name, unless the player is on the removal list) from MightPulse.</summary>
-    private async Task<LookupResult> LookUpAsync(string governorId, CancellationToken ct)
+    private async Task<LookupResult> LookUpAsync(string governorId, SiteSettings s, CancellationToken ct)
     {
         MightPulseResult<MightPulse.Dtos.PlayerDto> result;
         try
@@ -407,6 +449,14 @@ public sealed class GiftRedeemService(
             return new LookupResult.NotFound();
         if (!result.IsOk || result.Value!.Kid is not { } kid)
             return new LookupResult.Unknown();
+        if (!GiftCodePlayers.MayRegister(result.Value, s))
+        {
+            var source = await db.QuerySingleOrDefaultAsync<string>(
+                "SELECT source FROM gift_code_players WHERE governor_id = @governorId", new { governorId }, ct: ct);
+            if (source == GiftCodePlayers.SourceSelf)
+                return new LookupResult.Ineligible();
+        }
+
         var removed = await removals
             .IsRemovedAsync(governorId, result.Value.Uid?.ToString(System.Globalization.CultureInfo.InvariantCulture), ct)
             .ConfigureAwait(false);

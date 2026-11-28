@@ -424,7 +424,7 @@ public sealed class SearchIndex(
     /// paging, so memory stays flat however many copies there are). <paramref name="progress"/> gets the running total
     /// after each batch. Returns how many copies were read.
     /// </summary>
-    public async Task<int> RebuildAsync(StoredResourceStore store, int batchSize, Action<int>? progress, CancellationToken ct = default)
+    public async Task<int> RebuildAsync(StoredResourceStore store, int batchSize, Func<int, CancellationToken, Task>? progress, CancellationToken ct = default)
     {
         string? after = null;
         var count = 0;
@@ -437,7 +437,8 @@ public sealed class SearchIndex(
                 await IndexAsync(copy, ct);
             count += page.Count;
             after = page[^1].Key;
-            progress?.Invoke(count);
+            if (progress is not null)
+                await progress(count, ct);
         }
     }
 

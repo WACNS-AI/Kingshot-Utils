@@ -206,7 +206,7 @@ public sealed class GiftCodePlayers(
             return new RegisterOutcome(RegisterResult.NotFound, governorId, true);
 
         var player = found is { IsOk: true } ? found.Value : null;
-        if (player is not null && !await MayRegisterAsync(player, ct))
+        if (player is not null && !MayRegister(player, await settings.GetAsync(ct)))
             return new RegisterOutcome(RegisterResult.NotAllowed, governorId, true);
 
         var removed = await removals.IsRemovedAsync(governorId, player?.Uid?.ToString(CultureInfo.InvariantCulture), ct);
@@ -309,9 +309,8 @@ public sealed class GiftCodePlayers(
     }
 
     /// <summary>Whether the owner's "who may register" setting lets this player in. No home set: everyone.</summary>
-    private async Task<bool> MayRegisterAsync(PlayerDto player, CancellationToken ct)
+    internal static bool MayRegister(PlayerDto player, SiteSettings s)
     {
-        var s = await settings.GetAsync(ct);
         if (s.GiftRedeemWhoMayRegister == GiftRedeemAudience.Anyone || s.HomeKingdomId is not { } home)
             return true;
         if (player.Kid != home)
