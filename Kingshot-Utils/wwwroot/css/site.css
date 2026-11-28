@@ -784,13 +784,6 @@ a.chip:hover .chip-text {
   font-size: var(--ks-text-sm);
 }
 
-/* Ways forward on the error page: home, and back to the page that failed. */
-.error-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
 /* Bidi isolation for user-supplied names. */
 .game-name {
   unicode-bidi: isolate;
@@ -3103,7 +3096,6 @@ th[aria-sort="descending"] .sort-up {
 .admin-data-search-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .admin-access .admin-form { display: grid; gap: 8px; max-inline-size: 28rem; }
 .admin-access .admin-submit { justify-self: start; }
-.feature-gate-page { display: grid; gap: 16px; max-inline-size: 40rem; }
 .feature-gate-body { display: grid; gap: 12px; justify-items: start; min-inline-size: 0; }
 .admin-provider { gap: 12px; }
 .admin-provider-url { display: block; margin-block-start: 4px; overflow-wrap: anywhere; user-select: all; }
@@ -6529,6 +6521,44 @@ ol.kc-feed {
 }
 
 .kc7-submit {
+  justify-self: start;
+}
+
+/* Status, error and gate pages */
+.kc7-status {
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+  max-inline-size: 34rem;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.kc7-status-code {
+  margin: 0;
+  font-family: var(--ks-font-mono);
+  font-size: clamp(4rem, 18vw, 7rem);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ks-gold-bright);
+  direction: ltr;
+}
+
+.kc7-status-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.kc7-gate {
+  display: grid;
+  gap: 16px;
+  max-inline-size: 40rem;
+}
+
+.kc7-gate-chip {
   justify-self: start;
 }
 

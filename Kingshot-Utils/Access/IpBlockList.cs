@@ -1,5 +1,4 @@
 using System.Net;
-using System.Text.Encodings.Web;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Settings;
 
@@ -212,17 +211,9 @@ public sealed class IpBlockMiddleware(RequestDelegate next, IpBlockList blocks, 
         }
 
         var custom = (await settings.GetAsync(context.RequestAborted)).IpBlockMessage;
-        var body = custom is { Length: > 0 }
-            ? $"<p dir=\"auto\">{HtmlEncoder.Default.Encode(custom)}</p>"
-            : $"<p>{DefaultMessage}</p><p dir=\"rtl\" lang=\"ar\">{DefaultMessageAr}</p>";
         context.Response.StatusCode = StatusCodes.Status403Forbidden;
         context.Response.ContentType = "text/html; charset=utf-8";
         context.Response.Headers.CacheControl = "no-store";
-        await context.Response.WriteAsync(
-            "<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
-                + "<title>403</title><style>body{font-family:system-ui,sans-serif;margin:15vh auto;max-width:32rem;padding:0 16px;color:#F1EBDD;background:#0E0F14;color-scheme:dark}</style>"
-                + $"</head><body data-ip-blocked>{body}</body></html>",
-            context.RequestAborted
-        );
+        await context.Response.WriteAsync(BlockedPage.Render(custom), context.RequestAborted);
     }
 }

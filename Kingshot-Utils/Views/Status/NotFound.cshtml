@@ -2,8 +2,12 @@
     ViewData["Title"] = L["Status.NotFound.Title"].Value;
 }
 
-<div data-status-page="404">
+<div class="kc7-status kc-hero" data-status-page="404">
+    <p class="kc7-status-code" aria-hidden="true">404</p>
     <h1 class="page-title">@L["Status.NotFound.Title"]</h1>
     <p class="lede">@L["Status.NotFound.Body"]</p>
-    <p><a class="btn btn-outline-primary" href="~/">@L["Status.NotFound.Home"]</a></p>
+    <p class="kc7-status-actions">
+        <a class="kc-btn" href="~/">@L["Status.NotFound.Home"]</a>
+        <a class="kc-btn kc-btn--ghost" href="~/players">@L["Kc7.Status.NotFound.Players"]</a>
+    </p>
 </div>
