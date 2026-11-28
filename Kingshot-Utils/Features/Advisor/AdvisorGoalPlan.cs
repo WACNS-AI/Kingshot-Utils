@@ -1,0 +1,189 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace Kingshot_Utils.Features.Advisor;
+
+public enum AdvisorGoalTarget
+{
+    [Display(Name = "No upgrade goal")]
+    None,
+    [Display(Name = "Tier 9 troops")]
+    T9,
+    [Display(Name = "Tier 10 troops")]
+    T10,
+    [Display(Name = "Town Center 26")]
+    TownCenter26,
+    [Display(Name = "Town Center 30")]
+    TownCenter30,
+}
+
+public sealed class AdvisorGoalInput
+{
+    [EnumDataType(typeof(AdvisorGoalTarget))] public AdvisorGoalTarget Target { get; set; }
+    [EnumDataType(typeof(AdvisorTroopType))] public AdvisorTroopType TroopType { get; set; }
+    [Range(1, 2)] public int Builders { get; set; } = 1;
+    public DateTime? BuilderReadyUtc { get; set; }
+    public DateTime? SecondBuilderReadyUtc { get; set; }
+    public DateTime? DeadlineUtc { get; set; }
+}
+
+public sealed record AdvisorGoalStage(string Label, DateTimeOffset? Starts, DateTimeOffset? Ends, bool InProgress);
+
+public sealed record AdvisorGoalPlan(
+    string Advice, AdvisorGoalStage[] Stages, AdvisorShortfall[] Shortfalls, DateTimeOffset? Finish = null, string? DeadlineStatus = null)
+{
+    private readonly record struct Upgrade(AdvisorBuilding Building, int Level)
+    {
+        public string Label => $"{AdvisorUpgradeCatalog.Label(Building)} {Level}";
+    }
+
+    public static AdvisorGoalPlan? Build(AdvisorAccount account, DateTimeOffset now)
+    {
+        if (account.UpgradeGoal is not { Target: not AdvisorGoalTarget.None } goal)
+            return null;
+
+        if (account.TownCenter is not (>= 24 and <= 30))
+            return new("Enter a Town Center level from 24 to 30 to plan this goal.", [], []);
+
+        var targetLevel = goal.Target is AdvisorGoalTarget.T9 or AdvisorGoalTarget.TownCenter26 ? 26 : 30;
+        var finalBuilding = goal.Target is AdvisorGoalTarget.TownCenter26 or AdvisorGoalTarget.TownCenter30
+            ? AdvisorBuilding.TownCenter
+            : goal.TroopType switch
+            {
+                AdvisorTroopType.Infantry => AdvisorBuilding.Barracks,
+                AdvisorTroopType.Cavalry => AdvisorBuilding.Stable,
+                _ => AdvisorBuilding.Range,
+            };
+
+        var active = account.UpgradeTarget == account.TownCenter + 1
+            ? new Upgrade(AdvisorBuilding.TownCenter, account.UpgradeTarget.Value)
+            : (Upgrade?)null;
+        var activeEnd = AdvisorPlan.AsUtc(account.UpgradeEndsUtc);
+        var jobs = new Dictionary<Upgrade, List<Upgrade>>();
+        var missing = new HashSet<AdvisorBuilding>();
+        Add(new Upgrade(finalBuilding, targetLevel));
+        if (missing.Count > 0)
+            return new($"Enter the current levels for {string.Join(", ", missing.Select(AdvisorUpgradeCatalog.Label))} to calculate this route.", [], []);
+        if (jobs.Count == 0)
+            return new("Your recorded building levels already meet this goal.", [], [], now);
+
+        if (active is not null && (activeEnd is null || activeEnd <= now))
+            return new("Update the active Town Center finish time or record its completed level to estimate the route.",
+                jobs.Keys.Select(job => new AdvisorGoalStage(job.Label, null, null, job == active)).ToArray(), []);
+
+        var lanes = new[] { Ready(goal.BuilderReadyUtc), Ready(goal.SecondBuilderReadyUtc) };
+        var laneCount = Math.Clamp(goal.Builders, 1, 2);
+        var stages = new List<AdvisorGoalStage>();
+        var ends = new Dictionary<Upgrade, DateTimeOffset>();
+        if (active is { } underway)
+        {
+            if (jobs.ContainsKey(underway))
+            {
+                ends.Add(underway, activeEnd!.Value);
+                stages.Add(new(underway.Label, null, activeEnd, true));
+            }
+
+            if (activeEnd is { } knownEnd && knownEnd > lanes[0])
+                lanes[0] = knownEnd;
+        }
+
+        Upgrade? firstBuild = null;
+        while (ends.Count < jobs.Count)
+        {
+            var lane = laneCount == 2 && lanes[1] < lanes[0] ? 1 : 0;
+            var next = jobs.Where(job => !ends.ContainsKey(job.Key) && job.Value.All(ends.ContainsKey))
+                .Select(job => (Job: job.Key, Starts: job.Value.Aggregate(lanes[lane], (start, dep) => ends[dep] > start ? ends[dep] : start)))
+                .OrderBy(job => job.Starts)
+                .ThenByDescending(job => AdvisorUpgradeCatalog.Get(job.Job.Building, job.Job.Level).BaseSeconds)
+                .First();
+            var rule = AdvisorUpgradeCatalog.Get(next.Job.Building, next.Job.Level);
+            var multiplier = 1 + Math.Max(0m, account.ConstructionSpeed ?? 0m) / 100;
+            var duration = TimeSpan.FromSeconds((double)decimal.Ceiling(rule.BaseSeconds / multiplier));
+            if (DateTimeOffset.MaxValue - next.Starts < duration)
+                return new("Enter a realistic builder availability date to estimate this route.", [], []);
+
+            var finish = next.Starts + duration;
+            lanes[lane] = finish;
+            ends.Add(next.Job, finish);
+            stages.Add(new(next.Job.Label, next.Starts, finish, false));
+            firstBuild ??= next.Job;
+        }
+
+        var finishAt = ends.Values.Max();
+        var deadline = AdvisorPlan.AsUtc(goal.DeadlineUtc)
+            ?? (account.Promotion is { ScoringConfirmed: true } quote ? AdvisorPlan.AsUtc(quote.StartsUtc) : null);
+        var deadlineStatus = deadline is { } end
+            ? $"Estimated unlock is {(finishAt <= end ? "by" : "after")} the deadline, {end:MMM d, HH:mm} UTC."
+            : null;
+        var nextStage = stages.FirstOrDefault(stage => !stage.InProgress);
+        var advice = nextStage is null
+            ? "Let the recorded upgrade finish, then confirm the new building level."
+            : nextStage.Starts == now
+                ? $"Check the in-game quote and prepare to start {nextStage.Label}."
+                : $"Prepare for {nextStage.Label}, estimated to start {nextStage.Starts:MMM d, HH:mm} UTC.";
+        return new(advice, stages.ToArray(), firstBuild is { } first ? Gaps(first) : [], finishAt, deadlineStatus);
+
+        DateTimeOffset Ready(DateTime? value) => AdvisorPlan.AsUtc(value) is { } at && at > now ? at : now;
+
+        bool Add(Upgrade job)
+        {
+            if (jobs.ContainsKey(job))
+                return true;
+
+            var current = job.Building switch
+            {
+                AdvisorBuilding.TownCenter => account.TownCenter,
+                AdvisorBuilding.Embassy => account.Embassy,
+                AdvisorBuilding.Barracks => account.Barracks,
+                AdvisorBuilding.Range => account.Range,
+                AdvisorBuilding.Stable => account.Stable,
+                _ => account.Academy,
+            };
+            if (current is null)
+            {
+                missing.Add(job.Building);
+                return false;
+            }
+
+            if (current >= job.Level)
+                return false;
+
+            var deps = new List<Upgrade>();
+            if (job != active)
+            {
+                Require(job.Building, job.Level - 1);
+                if (job.Building == AdvisorBuilding.TownCenter)
+                {
+                    Require(AdvisorBuilding.Embassy, job.Level - 1);
+                    Require(AdvisorUpgradeCatalog.TownCenterPrerequisite(job.Level), job.Level - 1);
+                }
+                else if (job.Level > account.TownCenter)
+                    Require(AdvisorBuilding.TownCenter, job.Level);
+            }
+
+            jobs.Add(job, deps);
+            return true;
+
+            void Require(AdvisorBuilding building, int level)
+            {
+                var dependency = new Upgrade(building, level);
+                if (Add(dependency))
+                    deps.Add(dependency);
+            }
+        }
+
+        AdvisorShortfall[] Gaps(Upgrade job)
+        {
+            var cost = AdvisorUpgradeCatalog.Get(job.Building, job.Level);
+            return
+            [
+                new("Bread", Gap(cost.Bread, account.Bread, account.BreadInChests)),
+                new("Wood", Gap(cost.Wood, account.Wood, account.WoodInChests)),
+                new("Stone", Gap(cost.Stone, account.Stone, account.StoneInChests)),
+                new("Iron", Gap(cost.Iron, account.Iron, account.IronInChests)),
+            ];
+        }
+    }
+
+    private static long? Gap(long cost, long? stock, long? chests) =>
+        cost == 0 ? 0 : stock is { } amount ? Math.Max(0, cost - amount - (chests ?? 0)) : null;
+}

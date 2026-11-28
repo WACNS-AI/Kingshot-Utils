@@ -23,6 +23,61 @@
             <p><strong>Then</strong> @followUp</p>
         }
         <p><a href="#advisor-preferences">Change planning preferences</a></p>
+        <p><a href="#advisor-upgrade-goal">Set an upgrade goal</a></p>
+        @if (Model.Plan.UpgradeGoal is { } goal)
+        {
+            <h3>Upgrade route</h3>
+            @if (Model.Plan.NextAction != goal.Advice)
+            {
+                <p>@goal.Advice</p>
+            }
+            @if (goal.Finish is { } finish && goal.Stages.Length > 0)
+            {
+                <p><strong>Estimated unlock</strong> @finish.ToString("MMM d, HH:mm") UTC</p>
+                <p>Assumes resources are ready, entered builder times are accurate, and your current construction speed stays the same.</p>
+            }
+            @if (goal.DeadlineStatus is { } deadlineStatus)
+            {
+                <p>@deadlineStatus</p>
+            }
+            @if (goal.Stages.Length > 0)
+            {
+                <details class="kc-panel kc-fold">
+                    <summary>Show @goal.Stages.Length upgrade steps</summary>
+                    <ol>
+                        @foreach (var stage in goal.Stages)
+                        {
+                            <li>
+                                <strong>@stage.Label</strong>
+                                @if (stage.InProgress)
+                                {
+                                    <span>In progress.</span>
+                                }
+                                @if (stage.Starts is { } starts)
+                                {
+                                    <span>Start @starts.ToString("MMM d, HH:mm") UTC.</span>
+                                }
+                                @if (stage.Ends is { } ends)
+                                {
+                                    <span>Finish @ends.ToString("MMM d, HH:mm") UTC.</span>
+                                }
+                            </li>
+                        }
+                    </ol>
+                </details>
+            }
+            @if (goal.Shortfalls.Length > 0)
+            {
+                <h4>Next upgrade resource shortfall</h4>
+                <ul>
+                    @foreach (var gap in goal.Shortfalls)
+                    {
+                        <li>@gap.Resource @(gap.Amount?.ToString("N0") ?? "Enter stock")</li>
+                    }
+                </ul>
+            }
+            <p>Compare the estimate with your in-game quote. <a href="https://kingshotdata.com/buildings/town-center/">Building requirements and base times</a></p>
+        }
         @if (Model.Plan.Promotion is { } promotion)
         {
             <h3>Promotion comparison</h3>
@@ -60,7 +115,7 @@
         {
             <p>Recorded troops <strong class="num">@troopCounts.Sum(count => count ?? 0).ToString("N0")</strong></p>
         }
-        @if (Model.Plan.Steps.Length > 0)
+        @if (Model.Plan.UpgradeGoal is null && Model.Plan.Steps.Length > 0)
         {
             <ul>
                 @foreach (var step in Model.Plan.Steps)
@@ -69,7 +124,7 @@
                 }
             </ul>
         }
-        @if (Model.Plan.Shortfalls.Length > 0)
+        @if (Model.Plan.UpgradeGoal is null && Model.Plan.Shortfalls.Length > 0)
         {
             <h3>TC26 resource shortfall</h3>
             <p>Based on your recorded stock and separate chest quantities. Embassy and Range costs are separate.</p>
@@ -120,6 +175,37 @@
             <button type="submit" name="refreshProfile" value="true" class="btn btn-outline-primary">Save and refresh from MightPulse</button>
             <p>Enter your in-game Governor ID or link your governor in Account. Refresh updates the fields MightPulse reports and saves the rest of your form.</p>
         </div>
+        <fieldset id="advisor-upgrade-goal" class="panel">
+            <legend class="section-head">Upgrade goal</legend>
+            <div class="row g-3">
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.UpgradeGoal!.Target" class="form-label">Target</label>
+                    <select asp-for="Account.UpgradeGoal!.Target" asp-items="Html.GetEnumSelectList<AdvisorGoalTarget>()" class="form-select"></select>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.UpgradeGoal!.TroopType" class="form-label">Troop type for tier goals</label>
+                    <select asp-for="Account.UpgradeGoal!.TroopType" asp-items="Html.GetEnumSelectList<AdvisorTroopType>()" class="form-select"></select>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.UpgradeGoal!.Builders" class="form-label">Builder queues</label>
+                    <input asp-for="Account.UpgradeGoal!.Builders" class="form-control" type="number" min="1" max="2" value="@(Model.Account.UpgradeGoal?.Builders ?? 1)" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.UpgradeGoal!.BuilderReadyUtc" class="form-label">Builder 1 becomes free (UTC)</label>
+                    <input asp-for="Account.UpgradeGoal!.BuilderReadyUtc" class="form-control" type="datetime-local" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.UpgradeGoal!.SecondBuilderReadyUtc" class="form-label">Builder 2 becomes free (UTC)</label>
+                    <input asp-for="Account.UpgradeGoal!.SecondBuilderReadyUtc" class="form-control" type="datetime-local" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <label asp-for="Account.UpgradeGoal!.DeadlineUtc" class="form-label">Goal or event deadline (UTC)</label>
+                    <input asp-for="Account.UpgradeGoal!.DeadlineUtc" class="form-control" type="datetime-local" />
+                </div>
+            </div>
+            <p>Leave a builder time blank if the queue is free. An active Town Center upgrade uses builder 1. Without a deadline, the planner uses a confirmed promotion stage’s start when available.</p>
+            <button type="submit" class="btn btn-primary">Save and calculate route</button>
+        </fieldset>
         <fieldset id="advisor-promotion" class="panel">
             <legend class="section-head">Troop promotion quote</legend>
             <p>Copy the batch cost and timer from your training building. Use the scoring stage’s exact UTC window and points per promotion from the event screen.</p>

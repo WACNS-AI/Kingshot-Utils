@@ -151,6 +151,7 @@ public sealed class AdvisorAccount
     public bool EventConfirmed { get; set; }
     public bool IsKvkPrep { get; set; }
     public AdvisorPromotionInput? Promotion { get; set; }
+    public AdvisorGoalInput? UpgradeGoal { get; set; }
     [EnumDataType(typeof(AdvisorPriority))] public AdvisorPriority Priority { get; set; }
     [EnumDataType(typeof(AdvisorActivity))] public AdvisorActivity ScoringActivity { get; set; }
     [Range(0, 168)] public int EventPlanningHours { get; set; } = 48;

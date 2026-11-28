@@ -53,6 +53,10 @@ public sealed class AdvisorPageTests
             ["Account.EventPlanningHours"] = "72",
             ["Account.TrainingReserveMinutes"] = "30",
             ["Account.GovernorId"] = "183828662",
+            ["Account.UpgradeGoal.Target"] = "T9",
+            ["Account.UpgradeGoal.TroopType"] = "Archers",
+            ["Account.UpgradeGoal.Builders"] = "2",
+            ["Account.Embassy"] = "24",
             ["Account.TownCenter"] = "24",
             ["Account.Range"] = "24",
             ["Account.Bread"] = "2000000",
@@ -79,7 +83,9 @@ public sealed class AdvisorPageTests
         Assert.Contains("Confirm the dates and scoring for Upcoming Officer Project", html);
         Assert.Contains("""<option selected="selected" value="2">Event rewards</option>""", html);
         Assert.Contains("Private advisor note", html);
-        Assert.Contains("95,000,000", html);
+        Assert.Contains("Upgrade route", html);
+        Assert.Contains("Range 26", html);
+        Assert.Contains("11,000,000", html);
         Assert.Matches(new Regex("name=\"Account.Troops\\[7\\]\\.Infantry\"[^>]*value=\"21899\""), html);
 
         var types = site.Services.GetRequiredService<EventTypeStore>();
