@@ -5427,7 +5427,7 @@ details[open] > .kc-fold-body {
 .kc-ev-sortbar a:focus-visible { outline: 2px solid var(--ks-gold); outline-offset: 2px; }
 .kc-ev-form { display: grid; gap: 14px; }
 .kc-ev-form .form-control, .kc-ev-form .form-select { min-block-size: 44px; }
-.kc-ev-note { border-inline-start: 3px solid var(--ks-info); padding-inline-start: 12px; }
+.kc-ev-note { border: 1px solid color-mix(in srgb, var(--ks-info) 40%, var(--ks-line)); background: color-mix(in srgb, var(--ks-info) 8%, var(--ks-panel)); }
 [dir="rtl"] .kc-ev-arrow { display: inline-block; transform: scaleX(-1); }
 /* ==== end kc batch 5 ==== */
 
