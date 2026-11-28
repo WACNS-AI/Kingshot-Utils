@@ -4574,7 +4574,7 @@ a.chip::after {
 .kvk-hero-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-block-end: 12px; }
 .kvk-hero-title { margin: 10px 0 4px; font-family: var(--ks-font-display); font-size: 1.35rem; color: var(--ks-gold-bright); }
 
-.kvk-sides { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: 8px 10px; }
+.kvk-sides { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: 8px 10px; direction: ltr; }
 .kvk-side { display: grid; gap: 6px; min-inline-size: 0; }
 .kvk-side--opp { text-align: end; }
 .kvk-side-name { display: grid; align-content: start; gap: 2px; min-block-size: 44px; font-weight: 700; overflow-wrap: anywhere; text-decoration: none; }
@@ -4618,11 +4618,11 @@ a.chip::after {
 
 .h2h { display: grid; gap: 10px; }
 .h2h-help { margin: 0 0 8px; }
-.h2h-names { display: flex; justify-content: space-between; gap: 8px; }
+.h2h-names { display: flex; justify-content: space-between; gap: 8px; direction: ltr; }
 .h2h-name { font-weight: 700; text-decoration: none; min-block-size: 44px; display: inline-flex; align-items: center; }
 .h2h-name--home { color: var(--ks-gold-bright); }
 .h2h-name--opp { color: var(--ks-enemy-text); }
-.h2h-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "label label" "hval oval" "hbar obar"; gap: 2px 6px; }
+.h2h-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "label label" "hval oval" "hbar obar"; gap: 2px 6px; direction: ltr; }
 .h2h-label { grid-area: label; font-size: var(--ks-text-sm); color: var(--ks-text-mute); }
 .h2h-value { font-family: var(--ks-font-mono); font-variant-numeric: tabular-nums; direction: ltr; }
 .h2h-value--home { grid-area: hval; text-align: start; }
