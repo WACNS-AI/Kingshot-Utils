@@ -33,6 +33,9 @@ $licences = @(
 
 New-Item -ItemType Directory -Force -Path $Work, $out | Out-Null
 
+$cssPath = Join-Path $repo 'Kingshot-Utils\wwwroot\css\site.css'
+$css = [IO.File]::ReadAllText($cssPath)
+
 foreach ($font in $fonts) {
     $src = Join-Path $Work ($font.Folder + '-' + [IO.Path]::GetFileName($font.File.Replace('%5B', '[').Replace('%5D', ']')))
     if (-not (Test-Path $src)) {
@@ -45,8 +48,15 @@ foreach ($font in $fonts) {
         '--layout-features=*' `
         "--output-file=$dst"
     if ($LASTEXITCODE -ne 0) { throw "pyftsubset failed for $($font.Out)" }
+    # Match ASP.NET's asp-append-version SHA-256 base64url format so the preloaded URL is reused by CSS.
+    $digest = [Security.Cryptography.SHA256]::HashData([IO.File]::ReadAllBytes($dst))
+    $version = [Convert]::ToBase64String($digest).TrimEnd('=').Replace('+', '-').Replace('/', '_')
+    $fontUrl = '../fonts/' + $font.Out
+    $css = [regex]::Replace($css, [regex]::Escape($fontUrl) + '(?:\?v=[A-Za-z0-9_-]+)?', $fontUrl + '?v=' + $version)
     Write-Host ("{0}: {1:N0} bytes" -f $font.Out, (Get-Item $dst).Length)
 }
+
+[IO.File]::WriteAllText($cssPath, $css)
 
 foreach ($licence in $licences) {
     Invoke-WebRequest -Uri "$raw/$($licence.Folder)/OFL.txt" -OutFile (Join-Path $out $licence.Out)

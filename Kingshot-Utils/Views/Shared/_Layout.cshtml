@@ -98,14 +98,14 @@
     <meta name="twitter:card" content="@(ownImage is null ? "summary_large_image" : "summary")"/>
     <title>@(ViewData["Title"] is { } title ? $"{title} · {siteName}" : siteName)</title>
     @await RenderSectionAsync("Head", required: false)
-    <link rel="preload" href="~/fonts/ReadexPro-Variable.woff2" as="font" type="font/woff2" crossorigin/>
+    <link rel="preload" href="~/fonts/ReadexPro-Variable.woff2" as="font" type="font/woff2" crossorigin asp-append-version="true"/>
     @if (rtl)
     {
-        <link rel="preload" href="~/fonts/ReemKufi-Variable.woff2" as="font" type="font/woff2" crossorigin/>
+        <link rel="preload" href="~/fonts/ReemKufi-Variable.woff2" as="font" type="font/woff2" crossorigin asp-append-version="true"/>
     }
     else
     {
-        <link rel="preload" href="~/fonts/Cinzel-Variable.woff2" as="font" type="font/woff2" crossorigin/>
+        <link rel="preload" href="~/fonts/Cinzel-Variable.woff2" as="font" type="font/woff2" crossorigin asp-append-version="true"/>
     }
     @if (rtl)
     {

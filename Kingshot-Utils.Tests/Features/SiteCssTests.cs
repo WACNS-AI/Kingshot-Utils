@@ -183,8 +183,9 @@ public class SiteCssTests
         var cssDir = Path.Combine(RepoRoot(), "Kingshot-Utils", "wwwroot", "css");
         foreach (var url in urls)
         {
-            Assert.EndsWith(".woff2", url);
-            var path = Path.GetFullPath(Path.Combine(cssDir, url));
+            var file = url.Split('?', 2)[0];
+            Assert.EndsWith(".woff2", file);
+            var path = Path.GetFullPath(Path.Combine(cssDir, file));
             Assert.True(File.Exists(path), $"font-face src missing: {url}");
             var magic = File.ReadAllBytes(path).Take(4).ToArray();
             Assert.Equal("wOF2", System.Text.Encoding.ASCII.GetString(magic));
@@ -487,7 +488,9 @@ public class SiteCssTests
         var phone = Regex.Match(block, @"\.admin-actionbar\s*\{[^}]*inset-block-end:\s*calc\(var\(--ks-tabbar-h\)")
             .Success;
         Assert.True(phone, "phone offset must clear the tab bar");
-        var wide = MediaBody(block, "(min-width: 768px)");
+        var desktop = "(min-width: 1200px)";
+        Assert.Matches(@"\.tabbar\s*\{[^}]*display:\s*none", MediaBody(SiteCss, desktop));
+        var wide = MediaBody(block, desktop);
         Assert.Matches(@"\.admin-actionbar\s*\{[^}]*inset-block-end:\s*12px", wide);
     }
 
