@@ -2574,4 +2574,43 @@
   <data name="Kc7.Status.NotFound.Players" xml:space="preserve"><value>ابحث عن لاعب</value></data>
   <data name="Kc7.Gate.Locked" xml:space="preserve"><value>محدود</value></data>
 <!-- end kc batch 7 -->
+<!-- kc batch 6 -->
+  <data name="GiftCodes.Hero.Active" xml:space="preserve"><value>الرموز النشطة</value></data>
+  <data name="GiftCodes.Hero.Soonest" xml:space="preserve"><value>أقرب انتهاء</value></data>
+  <data name="GiftCodes.Hero.NoneExpire" xml:space="preserve"><value>لا يوجد موعد انتهاء معلن</value></data>
+  <data name="GiftCodes.Past.Title" xml:space="preserve"><value>الرموز السابقة</value></data>
+  <data name="GiftCodes.Past.Help" xml:space="preserve"><value>رموز منتهية أو منقضية، ولم تعد صالحة.</value></data>
+  <data name="GiftCodes.Past.Empty" xml:space="preserve"><value>لا توجد رموز سابقة بعد.</value></data>
+  <data name="GiftCodes.Past.Ended" xml:space="preserve"><value>انتهى</value></data>
+  <data name="GiftCodes.Past.Show" xml:space="preserve"><value>عرض الرموز السابقة</value></data>
+  <data name="GiftCodes.Past.ListLabel" xml:space="preserve"><value>رموز الهدايا السابقة</value></data>
+  <data name="GiftCodes.Me.CodesTitle" xml:space="preserve"><value>رموزك</value></data>
+  <data name="GiftCodes.Me.Progress" xml:space="preserve"><value>تمت المطالبة بـ {0} من {1} رمزًا</value></data>
+  <data name="Watchlist.Hero.Summary" xml:space="preserve"><value>تتم متابعة {0} تحالفًا و{1} لاعبًا</value></data>
+  <data name="Watchlist.Rank" xml:space="preserve"><value>القوة {0}</value></data>
+  <data name="Quiet.Hero.Summary" xml:space="preserve"><value>{0} صامتون · {1} بإشارات حديثة · {2} بلا بيانات كافية</value></data>
+  <data name="Quiet.Fold.Load" xml:space="preserve"><value>عرض هؤلاء الأعضاء ({0})</value></data>
+  <data name="Admin.GiftCodes.Set.ShowPast" xml:space="preserve"><value>عرض الرموز السابقة في الصفحة العامة</value></data>
+  <data name="Admin.GiftCodes.Set.ShowPastHelp" xml:space="preserve"><value>يضيف قسمًا مطويًا بعنوان «الرموز السابقة» أسفل القائمة.</value></data>
+<!-- end kc batch 6 -->
+<!-- kc batch 4 -->
+  <data name="Kvk.Pick.Title" xml:space="preserve"><value>حرب الممالك لأي مملكة؟</value></data>
+  <data name="Kvk.Live" xml:space="preserve"><value>مباشر الآن</value></data>
+  <data name="Kvk.HomeChip" xml:space="preserve"><value>مملكتك</value></data>
+  <data name="Kvk.Countdown.EndsIn" xml:space="preserve"><value>ينتهي اليوم {0} بعد</value></data>
+  <data name="Kvk.Countdown.StartsIn" xml:space="preserve"><value>يبدأ اليوم {0} بعد</value></data>
+  <data name="Kvk.Result.win" xml:space="preserve"><value>فوز</value></data>
+  <data name="Kvk.Result.loss" xml:space="preserve"><value>خسارة</value></data>
+  <data name="Kvk.Result.tie" xml:space="preserve"><value>تعادل</value></data>
+  <data name="Kvk.H2h.Count" xml:space="preserve"><value>{0} إحصاءات</value></data>
+  <data name="Kvk.Empty.Title" xml:space="preserve"><value>لا توجد حرب ممالك مسجلة للمملكة {0} هذا الموسم</value></data>
+  <data name="Kvk.Empty.Body" xml:space="preserve"><value>ربما لم تدخل المملكة حرب ممالك بعد، أو أن رقمها غير صحيح. جرّب مملكة أخرى أو تصفّح مواجهات هذا الموسم.</value></data>
+  <data name="Kvk.Empty.BodyNoPairings" xml:space="preserve"><value>ربما لم تدخل المملكة حرب ممالك بعد، أو أن رقمها غير صحيح. جرّب مملكة أخرى.</value></data>
+  <data name="Kvk.Empty.NotDrawn" xml:space="preserve"><value>في الموسم {0} توجد {1} مواجهة، والمملكة {2} ليست في أي منها.</value></data>
+  <data name="Kvk.Empty.TileKingdom" xml:space="preserve"><value>افتح المملكة {0}</value></data>
+  <data name="Kvk.Empty.TileAll" xml:space="preserve"><value>كل المواجهات</value></data>
+  <data name="Kvk.FilterClear" xml:space="preserve"><value>عرض كل المواجهات</value></data>
+  <data name="Kvk.NoMatchupsFor" xml:space="preserve"><value>المملكة {0} ليست في أي مواجهة هذا الموسم.</value></data>
+  <data name="Kvk.Pair.Open" xml:space="preserve"><value>افتح حرب الممالك للمملكة {0}</value></data>
+<!-- end kc batch 4 -->
 </root>

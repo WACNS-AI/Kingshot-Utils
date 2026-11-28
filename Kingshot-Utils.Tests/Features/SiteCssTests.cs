@@ -19,6 +19,8 @@ public class SiteCssTests
 
     internal static string SiteCss => File.ReadAllText(Path.Combine(RepoRoot(), "Kingshot-Utils", "wwwroot", "css", "site.css"));
 
+    private static string CssPath => Path.Combine(RepoRoot(), "Kingshot-Utils", "wwwroot", "css", "site.css");
+
     private static string Layout => File.ReadAllText(Path.Combine(RepoRoot(), "Kingshot-Utils", "Views", "Shared", "_Layout.cshtml"));
 
     private static readonly Regex RootBlock = new(@":root\s*\{([^}]*)\}", RegexOptions.Compiled);
@@ -345,7 +347,12 @@ public class SiteCssTests
         Assert.Equal(1, Regex.Matches(css, Regex.Escape(BatchClose)).Count);
         // Later batches add their own marked blocks after this one; nothing unmarked may follow it.
         var after = css[(css.IndexOf(BatchClose, StringComparison.Ordinal) + BatchClose.Length)..];
-        var unmarked = Regex.Replace(after, @"/\* ==== kc batch [^*]*==== \*/.*?/\* ==== end kc batch [^*]*==== \*/", "", RegexOptions.Singleline);
+        var unmarked = Regex.Replace(
+            after,
+            @"/\* ==== kc batch [^*]*==== \*/.*?/\* ==== end kc batch [^*]*==== \*/",
+            "",
+            RegexOptions.Singleline
+        );
         Assert.Empty(unmarked.Trim());
     }
 
@@ -363,6 +370,34 @@ public class SiteCssTests
     {
         var block = BatchBlock;
         Assert.DoesNotMatch(@"#[0-9A-Fa-f]{3,8}\b|\brgba?\(", Regex.Replace(block, @"var\([^)]*\)", ""));
+    }
+
+    [Fact]
+    public void Batch6_block_is_delimited_and_last()
+    {
+        var css = File.ReadAllText(CssPath);
+        var start = css.IndexOf("/* ==== kc batch 6: gifts, watchlist, quiet ==== */", StringComparison.Ordinal);
+        var end = css.IndexOf("/* ==== end kc batch 6 ==== */", StringComparison.Ordinal);
+        Assert.True(start > 0 && end > start);
+    }
+
+    [Fact]
+    public void Gift_code_text_never_wraps_and_cards_share_a_height()
+    {
+        var css = File.ReadAllText(CssPath);
+        var text = Regex.Match(css, @"\.kc-code-text\s*\{[^}]*\}").Value;
+        Assert.Contains("white-space: nowrap", text);
+        Assert.Contains("var(--kc-len", text);
+        Assert.DoesNotContain("overflow-wrap", text);
+        Assert.Contains("grid-auto-rows: 1fr", Regex.Match(css, @"\.kc-codes\s*\{[^}]*\}").Value);
+    }
+
+    [Fact]
+    public void Old_gift_card_rules_are_gone()
+    {
+        var css = File.ReadAllText(CssPath);
+        Assert.DoesNotContain(".giftcode-list", css);
+        Assert.DoesNotContain(".giftcode-copy", css);
     }
 
     [Fact]
@@ -415,8 +450,10 @@ public class SiteCssTests
         var depth = 0;
         for (var i = open; i < css.Length; i++)
         {
-            if (css[i] == '{') depth++;
-            else if (css[i] == '}' && --depth == 0) return css[(open + 1)..i];
+            if (css[i] == '{')
+                depth++;
+            else if (css[i] == '}' && --depth == 0)
+                return css[(open + 1)..i];
         }
         throw new InvalidOperationException("unclosed @media block");
     }
@@ -485,13 +522,43 @@ public class SiteCssTests
     public void Actionbar_sits_above_the_tab_bar_only_where_the_tab_bar_shows()
     {
         var block = AdminBlock;
-        var phone = Regex.Match(block, @"\.admin-actionbar\s*\{[^}]*inset-block-end:\s*calc\(var\(--ks-tabbar-h\)")
-            .Success;
+        var phone = Regex.Match(block, @"\.admin-actionbar\s*\{[^}]*inset-block-end:\s*calc\(var\(--ks-tabbar-h\)").Success;
         Assert.True(phone, "phone offset must clear the tab bar");
         var desktop = "(min-width: 1200px)";
         Assert.Matches(@"\.tabbar\s*\{[^}]*display:\s*none", MediaBody(SiteCss, desktop));
         var wide = MediaBody(block, desktop);
         Assert.Matches(@"\.admin-actionbar\s*\{[^}]*inset-block-end:\s*12px", wide);
+    }
+
+    private const string KvkOpen = "/* ==== kc batch 4: kvk ==== */";
+    private const string KvkClose = "/* ==== end kc batch 4 ==== */";
+
+    private static string KvkBlock
+    {
+        get
+        {
+            var css = SiteCss;
+            var start = css.IndexOf(KvkOpen, StringComparison.Ordinal);
+            var end = css.IndexOf(KvkClose, StringComparison.Ordinal);
+            Assert.True(start >= 0 && end > start, "batch 4 block markers missing or out of order");
+            return css[start..(end + KvkClose.Length)];
+        }
+    }
+
+    [Theory]
+    [InlineData(".kvk-sides")]
+    [InlineData(".h2h-names")]
+    [InlineData(".h2h-row")]
+    public void Kvk_side_rows_are_ltr_so_home_sits_left_in_both_languages(string selector)
+    {
+        // The split bar and the prep scores are LTR; these rows must match, or home flips to the right under Arabic.
+        Assert.Contains("direction: ltr;", RuleBody(KvkBlock, selector));
+    }
+
+    [Fact]
+    public void Kvk_block_uses_tokens_only()
+    {
+        Assert.DoesNotMatch(@"#[0-9A-Fa-f]{3,8}\b|\brgba?\(", Regex.Replace(KvkBlock, @"var\([^)]*\)", ""));
     }
 
     [Fact]

@@ -3,6 +3,7 @@ using Kingshot_Utils.Features.Input;
 using Kingshot_Utils.GiftCodes;
 using Kingshot_Utils.GiftCodes.Redeem;
 using Kingshot_Utils.Localization;
+using Kingshot_Utils.Paging;
 using Kingshot_Utils.Security;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -12,9 +13,25 @@ namespace Kingshot_Utils.Controllers;
 /// <summary>One code on the public list. <see cref="IsNew"/>: published within the owner's "new" window.</summary>
 public sealed record GiftCodeCard(string Code, DateTime? ExpiresUtc, bool IsNew);
 
+/// <param name="Codes">The active codes, one page.</param>
+/// <param name="Summary">The hero numbers: how many are active and when the first expires.</param>
+/// <param name="Past">Ended and expired codes, one page; null when the fold is closed and not loaded, or ShowPast is off.</param>
+/// <param name="ShowPast">The past fold exists at all (the owner's setting).</param>
+/// <param name="PastOpen">The visitor asked for the fold open (<c>?open=past</c> or <c>?past</c>).</param>
+/// <param name="PastTotal">How many past codes there are; only known when <paramref name="Past"/> was loaded.</param>
 /// <param name="Intro">The owner's text above the list, or null for the built-in line.</param>
 /// <param name="AutoRedeem">Whether the visitor may use auto-redeem (the page links to it).</param>
-public sealed record GiftCodesPageVm(IReadOnlyList<GiftCodeCard> Codes, string RedeemPageUrl, string? Intro, bool AutoRedeem);
+public sealed record GiftCodesPageVm(
+    Paged<GiftCodeCard> Codes,
+    ActiveSummary Summary,
+    Paged<GiftCodeCard>? Past,
+    bool ShowPast,
+    bool PastOpen,
+    long? PastTotal,
+    string RedeemPageUrl,
+    string? Intro,
+    bool AutoRedeem
+);
 
 /// <summary>One active code on a player's status page, with that player's result. Status: none, or a redemption status.</summary>
 public sealed record GiftCodeMeRow(long CodeId, string Code, DateTime? ExpiresUtc, string Status, string? Message);
@@ -24,7 +41,7 @@ public sealed record GiftCodeMeRow(long CodeId, string Code, DateTime? ExpiresUt
 public sealed record GiftCodeMeVm(
     string? GovernorId,
     GiftCodePlayer? Player,
-    IReadOnlyList<GiftCodeMeRow> Codes,
+    Paged<GiftCodeMeRow> Codes,
     Kingshot_Utils.Security.RecaptchaWidget? Recaptcha,
     string? Notice,
     bool InputInvalid,
@@ -37,6 +54,12 @@ public sealed record GiftCodeMeVm(
 
     /// <summary>The page is the visitor's own player (false: the owner looking at someone else's, from admin).</summary>
     public bool Own { get; init; } = true;
+
+    /// <summary>Active codes this player has claimed (success or already redeemed), out of all active codes.</summary>
+    public long Claimed { get; init; }
+
+    /// <summary>All active codes, claimed or not: the denominator of the progress line.</summary>
+    public long TotalActive { get; init; }
 
     /// <summary>The ID can be registered, or turned back on after registering moved behind sign-in.</summary>
     public bool CanRegister => Own && GovernorId is not null && (Player is null || Player.PausedReason == GiftRedeemService.PlayerPausedReregister);
@@ -82,17 +105,44 @@ public sealed class GiftCodesController(
 
     [HttpGet("")]
     [RequireFeature(GiftCodeFeatures.List)]
-    public async Task<IActionResult> Index(CancellationToken ct)
+    public async Task<IActionResult> Index(int? page, int? past, string? open, CancellationToken ct)
     {
         var s = await settings.GetAsync(ct);
         var now = time.GetUtcNow().UtcDateTime;
         var window = TimeSpan.FromHours(Math.Clamp(s.GiftCodeNewBadgeHours, 0, 720));
-        var cards = (await codes.ActiveAsync(ct))
-            .Select(c => new GiftCodeCard(c.Code, c.ExpiresUtc, window > TimeSpan.Zero && c.PublishedUtc is { } p && now - p < window))
-            .ToList();
+        bool IsNew(GiftCode c) => window > TimeSpan.Zero && c.PublishedUtc is { } p && now - p < window;
+        var size = s.ListPageSize;
+
+        var active = await codes.ActivePagedAsync(PageRequest.From(page, size), ct);
+        var cards = new Paged<GiftCodeCard>(
+            active.Items.Select(c => new GiftCodeCard(c.Code, c.ExpiresUtc, IsNew(c))).ToList(),
+            active.Page,
+            active.Size,
+            active.Total
+        );
+        var summary = await codes.ActiveSummaryAsync(ct);
+
+        var pastOpen = open == "past" || past is not null;
+        Paged<GiftCodeCard>? pastCards = null;
+        if (s.GiftCodesShowPast && pastOpen)
+        {
+            var ended = await codes.PastPagedAsync(PageRequest.From(past, size), ct);
+            pastCards = new Paged<GiftCodeCard>(
+                ended.Items.Select(c => new GiftCodeCard(c.Code, c.ExpiresUtc, false)).ToList(),
+                ended.Page,
+                ended.Size,
+                ended.Total
+            );
+        }
+
         return View(
             new GiftCodesPageVm(
                 cards,
+                summary,
+                pastCards,
+                s.GiftCodesShowPast,
+                pastOpen,
+                pastCards?.Total,
                 s.GiftCodeRedeemPageUrl,
                 string.IsNullOrWhiteSpace(s.GiftCodesIntro) ? null : s.GiftCodesIntro,
                 await access.CanAsync(GiftCodeFeatures.Redeem, ct)
@@ -106,19 +156,19 @@ public sealed class GiftCodesController(
     /// </summary>
     [HttpGet("me")]
     [RequireFeature(GiftCodeFeatures.Redeem)]
-    public async Task<IActionResult> Me(string? id, string? done, CancellationToken ct)
+    public async Task<IActionResult> Me(string? id, string? done, int? page, CancellationToken ct)
     {
         var notice = Notices.FirstOrDefault(n => n == done);
         if (!visitor.IsSignedIn && !visitor.IsOwner)
             return SignIn();
 
         if (visitor.IsOwner && IdParsing.TryParseGovernorId(id, out var any) && any != await OwnIdAsync(ct))
-            return await MePageAsync(any, notice, ct, own: false);
+            return await MePageAsync(any, notice, ct, own: false, page: page);
         if (await OwnIdAsync(ct) is not { } own)
-            return await MePageAsync(null, notice, ct, needsLink: true);
+            return await MePageAsync(null, notice, ct, needsLink: true, page: page);
         if (!string.IsNullOrWhiteSpace(id) && (!IdParsing.TryParseGovernorId(id, out var asked) || asked != own))
             notice = "not-yours";
-        return await MePageAsync(own, notice, ct);
+        return await MePageAsync(own, notice, ct, page: page);
     }
 
     /// <summary>The governor ID linked to the signed-in account, or null.</summary>
@@ -135,22 +185,43 @@ public sealed class GiftCodesController(
 
     private RedirectResult SignIn() => Redirect("/signin?returnUrl=" + Uri.EscapeDataString("/gift-codes/me"));
 
-    private async Task<IActionResult> MePageAsync(string? governorId, string? notice, CancellationToken ct, bool needsLink = false, bool own = true)
+    private async Task<IActionResult> MePageAsync(
+        string? governorId,
+        string? notice,
+        CancellationToken ct,
+        bool needsLink = false,
+        bool own = true,
+        int? page = null
+    )
     {
         var s = await settings.GetAsync(ct);
         var player = governorId is not null ? await players.GetAsync(governorId, ct) : null;
-        var rows = new List<GiftCodeMeRow>();
+        var codesPage = new Paged<GiftCodeMeRow>([], 1, s.ListPageSize, 0);
+        var claimed = 0L;
+        var totalActive = 0L;
         if (player is not null)
         {
-            var results = (await redeem.ResultsForAsync(player.GovernorId, ct)).ToDictionary(r => r.CodeId);
-            foreach (var c in await codes.ActiveAsync(ct))
-            {
-                var r = results.GetValueOrDefault(c.Id);
-                rows.Add(new GiftCodeMeRow(c.Id, c.Code, c.ExpiresUtc, r?.Status ?? "none", r?.LastMessage));
-            }
+            var active = await codes.ActivePagedAsync(PageRequest.From(page, s.ListPageSize), ct);
+            var ids = active.Items.Select(c => c.Id).ToList();
+            var results = (await redeem.ResultsForAsync(player.GovernorId, ids, ct)).ToDictionary(r => r.CodeId);
+            var rows = active
+                .Items.Select(c =>
+                {
+                    var r = results.GetValueOrDefault(c.Id);
+                    return new GiftCodeMeRow(c.Id, c.Code, c.ExpiresUtc, r?.Status ?? "none", r?.LastMessage);
+                })
+                .ToList();
+            codesPage = new Paged<GiftCodeMeRow>(rows, active.Page, active.Size, active.Total);
+            (claimed, totalActive) = await redeem.ClaimProgressAsync(player.GovernorId, ct);
         }
 
-        var vm = new GiftCodeMeVm(governorId, player, rows, null, notice, false, false, s.GiftCodeRedeemPageUrl) { NeedsLink = needsLink, Own = own };
+        var vm = new GiftCodeMeVm(governorId, player, codesPage, null, notice, false, false, s.GiftCodeRedeemPageUrl)
+        {
+            NeedsLink = needsLink,
+            Own = own,
+            Claimed = claimed,
+            TotalActive = totalActive,
+        };
         var siteKey = vm.CanRegister ? await recaptcha.WidgetAsync(ct) : null;
         if (siteKey is not null)
             SecurityHeaders.AllowRecaptcha(HttpContext);

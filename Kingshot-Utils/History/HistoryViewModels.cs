@@ -1,3 +1,5 @@
+using Kingshot_Utils.Paging;
+
 namespace Kingshot_Utils.History;
 
 /// <summary>A line for the server-drawn trend: points oldest first, nulls break the line.</summary>
@@ -43,10 +45,13 @@ public sealed record QuietMemberVm(MemberRef Member, long? Power, QuietResult Re
 /// <summary>An alliance the quiet list can show: the home alliance and watched ones.</summary>
 public sealed record QuietAllianceOption(int Kid, string Tag);
 
+/// <summary>One quiet-list group: its total, and its page of members when it was loaded (null = a closed fold that was not asked for).</summary>
+public sealed record QuietGroupVm(QuietStatus Status, long Total, Paged<QuietMemberVm>? Page);
+
 public sealed record QuietMembersVm(
     IReadOnlyList<QuietAllianceOption> Options,
     QuietAllianceOption? Selected,
-    IReadOnlyList<QuietMemberVm> Members,
+    IReadOnlyList<QuietGroupVm> Groups, // always three: Quiet, RecentSignals, NotEnoughData
     int Days,
     bool HasRoster
 )

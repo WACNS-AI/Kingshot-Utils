@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.RegularExpressions;
 using Kingshot_Utils.Access;
 using Kingshot_Utils.GiftCodes;
 using Kingshot_Utils.GiftCodes.Redeem;
@@ -92,7 +93,108 @@ public class GiftCodesPagesTests
 
         Assert.Contains("dir=\"rtl\"", html);
         Assert.Contains("رموز الهدايا", html);
-        Assert.Contains("<code class=\"giftcode-code\" dir=\"ltr\">VIP777</code>", html);
+        Assert.Contains("الرموز النشطة", html); // hero label
+        Assert.Contains("<code class=\"kc-code-text\" dir=\"ltr\" style=\"--kc-len:6\">VIP777</code>", html);
+    }
+
+    [Fact]
+    public async Task Long_codes_are_sized_by_length_and_stay_on_one_line()
+    {
+        using var env = new GiftCodeEnv();
+        await env.Codes.AddByOwnerAsync("FORTHEKINGDOM", null);
+        await env.Codes.AddByOwnerAsync("A" + new string('B', 39), null);
+
+        var html = await GetHtml(env, "/gift-codes");
+
+        Assert.Contains("style=\"--kc-len:13\"", html);
+        Assert.Contains("style=\"--kc-len:40\"", html);
+        Assert.DoesNotContain("giftcode-copy", html); // old markup gone
+    }
+
+    [Fact]
+    public async Task Active_codes_are_paged_by_the_list_page_size()
+    {
+        using var env = new GiftCodeEnv();
+        await env.Configure(s => s with { ListPageSize = 5 });
+        for (var i = 1; i <= 12; i++)
+        {
+            env.Clock.Advance(TimeSpan.FromMinutes(1));
+            await env.Codes.AddByOwnerAsync($"CODE{i:000}", null);
+        }
+
+        var p1 = await GetHtml(env, "/gift-codes");
+        Assert.Equal(5, Regex.Matches(p1, "data-giftcode=\"").Count);
+        var p3 = await GetHtml(env, "/gift-codes?page=3");
+        Assert.Equal(2, Regex.Matches(p3, "data-giftcode=\"").Count);
+        var p9 = await GetHtml(env, "/gift-codes?page=9"); // clamps to the last page, 3
+        Assert.Equal(2, Regex.Matches(p9, "data-giftcode=\"").Count);
+    }
+
+    [Fact]
+    public async Task Closed_past_fold_does_not_load_past_codes()
+    {
+        using var env = new GiftCodeEnv();
+        await env.Codes.AddByOwnerAsync("OLD0001", null);
+        var old = await env.Codes.FindAsync("OLD0001");
+        await env.Codes.EndAsync(old!.Id);
+
+        var closed = await GetHtml(env, "/gift-codes");
+        Assert.Contains("data-giftcodes-past", closed);
+        Assert.DoesNotContain("data-giftcode-past=\"OLD0001\"", closed);
+        Assert.Contains("href=\"/gift-codes?open=past\"", closed);
+        Assert.Contains("href=\"/gift-codes?page=2&amp;open=past\"", await GetHtml(env, "/gift-codes?page=2"));
+
+        var open = await GetHtml(env, "/gift-codes?open=past");
+        Assert.Contains("data-giftcode-past=\"OLD0001\"", open);
+        Assert.DoesNotContain("data-giftcode=\"OLD0001\"", open);
+    }
+
+    [Fact]
+    public async Task Past_fold_is_hidden_when_the_owner_turns_it_off()
+    {
+        using var env = new GiftCodeEnv();
+        await env.Configure(s => s with { GiftCodesShowPast = false });
+
+        var html = await GetHtml(env, "/gift-codes?open=past");
+
+        Assert.DoesNotContain("data-giftcodes-past", html);
+    }
+
+    [Fact]
+    public async Task Hero_shows_the_active_count_and_the_soonest_expiry()
+    {
+        using var env = new GiftCodeEnv();
+        await env.Codes.AddByOwnerAsync("LATER01", new DateTime(2026, 12, 31, 0, 0, 0, DateTimeKind.Utc));
+        await env.Codes.AddByOwnerAsync("SOONER1", new DateTime(2026, 12, 1, 0, 0, 0, DateTimeKind.Utc));
+
+        var html = await GetHtml(env, "/gift-codes");
+
+        Assert.Contains("<time data-countdown datetime=\"2026-12-01T00:00:00Z\"", html);
+        Assert.Contains("<span class=\"kc-count-value\">2</span>", html);
+    }
+
+    [Fact]
+    public async Task Hero_says_none_expire_when_no_active_code_has_an_expiry()
+    {
+        using var env = new GiftCodeEnv();
+        await env.Codes.AddByOwnerAsync("NOEXP02", null);
+
+        var html = await GetHtml(env, "/gift-codes");
+
+        Assert.Matches("kc-count-value\">\\s*No expiry announced\\s*</span>", html);
+        Assert.DoesNotContain("data-countdown", html);
+    }
+
+    [Fact]
+    public async Task Past_fold_opened_with_no_ended_codes_says_so()
+    {
+        using var env = new GiftCodeEnv();
+        await env.Codes.AddByOwnerAsync("LIVE0001", null);
+
+        var html = await GetHtml(env, "/gift-codes?open=past");
+
+        Assert.Contains("No past codes yet.", html);
+        Assert.DoesNotContain("data-giftcode-past=", html);
     }
 
     // ------------------------------------------------------------------ admin --

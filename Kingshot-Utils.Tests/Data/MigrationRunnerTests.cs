@@ -56,6 +56,7 @@ public class MigrationRunnerTests
                 "ip_blocks",
                 "request_log",
                 "audit_log",
+                "kvk_matchups",
             }
         )
             await db.ExecuteAsync($"DROP TABLE {table}");
@@ -124,6 +125,7 @@ public class MigrationRunnerTests
                 "0041_gift_redemption_processing",
                 "0042_search_rebuild_state",
                 "0043_crawler_followup_window",
+                "0044_kvk_matchups",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );
