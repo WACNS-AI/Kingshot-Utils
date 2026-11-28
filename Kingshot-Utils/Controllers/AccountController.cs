@@ -402,8 +402,8 @@ public sealed class AccountController(
         if (ClaimScreenshot.ContentTypeOf(bytes) is not { } type)
             return Redirect(Back("type"));
 
-        await claims.CreateAsync(gid, userId, holder, note, bytes, type, ct);
-        return Redirect("/account?r=claimed#acct-claims");
+        var error = await claims.TryCreateAsync(gid, userId, holder, note, bytes, type, s.ClaimMaxOpenPerAccount, ct);
+        return Redirect(error is null ? "/account?r=claimed#acct-claims" : Back(error));
     }
 
     [HttpPost("account/claim/{id:long}/withdraw")]

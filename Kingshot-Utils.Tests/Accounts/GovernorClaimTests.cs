@@ -62,6 +62,24 @@ public class GovernorClaimTests
 
     private static Task<long?> HolderAsync(SiteFactory f) => f.Services.GetRequiredService<GovernorLinkStore>().HolderOfAsync(Gid);
 
+    [Theory]
+    [InlineData(false, "limit")]
+    [InlineData(true, "duplicate")]
+    public async Task Simultaneous_claims_respect_the_account_limit_and_duplicate_check(bool sameId, string expected)
+    {
+        using var f = NewSite();
+        var claimant = await SignInAsync(f, "concurrent");
+        var store = Claims(f);
+        Task<string?> Attempt(string id) =>
+            store.TryCreateAsync(id, claimant.UserId!.Value, null, null, Png, "image/png", 1, default);
+
+        var results = await Task.WhenAll(Attempt(Gid), Attempt(sameId ? Gid : OwnerGovernor));
+
+        Assert.Single(results, result => result is null);
+        Assert.Single(results, result => result == expected);
+        Assert.Single(await store.OpenAsync());
+    }
+
     [Fact]
     public async Task A_claim_with_proof_moves_the_id_once_the_owner_approves()
     {

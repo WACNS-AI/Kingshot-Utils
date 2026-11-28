@@ -1056,6 +1056,13 @@ body {
     --ks-gutter: 24px;
   }
 
+  .page-title {
+    font-size: 1.75rem;
+  }
+}
+
+/* Keep the bottom navigation available until there is room for the full header. */
+@media (min-width: 1200px) {
   .tabbar {
     display: none;
   }
@@ -1066,14 +1073,15 @@ body {
 
   .brand {
     flex-shrink: 0;
+    max-inline-size: min(20%, 16rem);
     margin-inline-end: 0;
   }
 
-  /* The five destinations in the row; a destination with several pages opens a dropdown of them. */
+  /* A destination with several pages opens a dropdown of them. */
   .topnav {
     display: flex;
     flex: 1 1 0;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     align-items: stretch;
     min-inline-size: 0;
     gap: 0 2px;
@@ -1167,21 +1175,10 @@ body {
     font-weight: 600;
   }
 
-  /* Between 768px and 1100px the UTC clock would push the menu off its row; the menu and the tools win. */
   .clock {
     flex-direction: row;
     align-items: center;
     gap: 10px;
-  }
-
-  .page-title {
-    font-size: 1.75rem;
-  }
-}
-
-@media (min-width: 768px) and (max-width: 1099.98px) {
-  .clock {
-    display: none;
   }
 }
 
@@ -5370,7 +5367,7 @@ details[open] > .kc-fold-body {
   margin: 0;
 }
 
-/* Action bar: the page's save and cancel, kept in reach. Above the phone tab bar; 12px from the edge once the tab bar is hidden (768px). */
+/* Action bar: the page's save and cancel, kept in reach. Above the phone tab bar; 12px from the edge once the tab bar is hidden (1200px). */
 .admin-actionbar {
   position: sticky;
   inset-block-end: calc(var(--ks-tabbar-h) + env(safe-area-inset-bottom, 0px) + 8px);
@@ -5391,7 +5388,7 @@ details[open] > .kc-fold-body {
   min-block-size: 44px;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1200px) {
   .admin-actionbar {
     inset-block-end: 12px;
   }

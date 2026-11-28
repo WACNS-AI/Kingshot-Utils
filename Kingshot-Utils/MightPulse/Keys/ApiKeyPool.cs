@@ -193,7 +193,7 @@ public sealed class ApiKeyPool : IDisposable
                 reservation = maxConcurrentPerKey != int.MaxValue
                     && _activeKeyByReservation.Values.Count(id => id == e.Record.Id) >= maxConcurrentPerKey
                     ? null
-                    : e.Governor.TryReserve(priority, int.MaxValue, minuteSharePercent);
+                    : e.Governor.TryReserve(priority, int.MaxValue, minuteSharePercent, interactiveDailyReserve);
                 if (reservation is { } id)
                     _activeKeyByReservation[(group, id)] = e.Record.Id;
             }

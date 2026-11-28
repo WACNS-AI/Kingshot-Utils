@@ -119,13 +119,16 @@ public sealed class QuotaGovernor(TimeProvider time)
             return CanSpendLocked(p, interactiveDailyReserve, now);
     }
 
-    /// <summary>Atomically reserves a local minute slot and a concurrent call slot for one key.</summary>
-    public long? TryReserve(CallPriority priority, int maxConcurrent, int minuteSharePercent)
+    /// <summary>Atomically reserves local minute and concurrent slots while protecting the account’s daily reserve.</summary>
+    public long? TryReserve(CallPriority priority, int maxConcurrent, int minuteSharePercent, int interactiveDailyReserve = 0)
     {
         var now = time.GetUtcNow();
         lock (_gate)
         {
-            if (!CanSpendLocked(priority, 0, now) || _inFlight.Count >= Math.Max(1, maxConcurrent))
+            if (!CanSpendLocked(priority, interactiveDailyReserve, now) || _inFlight.Count >= Math.Max(1, maxConcurrent))
+                return null;
+            if (priority == CallPriority.Background && _latest?.RemainingDailyAt(now) is { } remaining
+                && (long)remaining - _inFlight.Count <= interactiveDailyReserve)
                 return null;
             foreach (var (id, started) in _minuteStarts.ToArray())
                 if (now - started >= TimeSpan.FromMinutes(1))

@@ -252,6 +252,22 @@ public class ApiKeyPoolTests
     }
 
     [Fact]
+    public async Task In_flight_background_calls_cannot_use_the_interactive_account_reserve()
+    {
+        _store.Add(1).Add(2);
+        var pool = Pool();
+        await pool.ReloadAsync();
+        pool.LeaseOf(1)!.Governor.Observe(Day(101));
+
+        var leases = await Task.WhenAll(Enumerable.Range(0, 4).Select(i =>
+            pool.AcquireAsync("resource:" + i, CallPriority.Background, 100, default)));
+
+        var reserved = Assert.Single(leases.OfType<ApiKeyLease>());
+        Assert.NotNull(await pool.AcquireAsync("interactive", CallPriority.Interactive, 100, default));
+        pool.Abort(reserved);
+    }
+
+    [Fact]
     public async Task A_new_key_does_not_make_low_account_quota_unknown()
     {
         _store.Add(1).Add(2);
