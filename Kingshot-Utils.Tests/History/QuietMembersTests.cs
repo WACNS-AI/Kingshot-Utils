@@ -170,7 +170,7 @@ public class QuietMembersTests(HistorySite env) : IClassFixture<HistorySite>, IA
         await SeedAsync();
         await HistoryStoreTests.SeedRoster(env.Db, Aid, T.AddDays(-1), true, 1, 2);
 
-        var vm = await env.Get<HistoryService>().QuietMembersAsync("1241/NAM", CancellationToken.None);
+        var vm = await env.Get<HistoryService>().QuietMembersAsync("1241/NAM", new QuietPaging(null, null, null, new HashSet<string>(), 25), CancellationToken.None);
 
         Assert.Equal(T, vm.LatestDay);
     }
@@ -181,7 +181,7 @@ public class QuietMembersTests(HistorySite env) : IClassFixture<HistorySite>, IA
         await SeedAsync();
         await env.Db.ExecuteAsync("DELETE FROM alliance_roster_days");
 
-        var vm = await env.Get<HistoryService>().QuietMembersAsync("1241/NAM", CancellationToken.None);
+        var vm = await env.Get<HistoryService>().QuietMembersAsync("1241/NAM", new QuietPaging(null, null, null, new HashSet<string>(), 25), CancellationToken.None);
 
         Assert.Null(vm.LatestDay);
     }
