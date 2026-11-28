@@ -2570,4 +2570,24 @@
   <data name="Admin.GiftCodes.Set.ShowPast" xml:space="preserve"><value>Show past codes on the public page</value></data>
   <data name="Admin.GiftCodes.Set.ShowPastHelp" xml:space="preserve"><value>Adds a closed "Past codes" section below the list.</value></data>
 <!-- end kc batch 6 -->
+<!-- kc batch 4 -->
+  <data name="Kvk.Pick.Title" xml:space="preserve"><value>Which kingdom's KvK?</value></data>
+  <data name="Kvk.Live" xml:space="preserve"><value>Live now</value></data>
+  <data name="Kvk.HomeChip" xml:space="preserve"><value>Your kingdom</value></data>
+  <data name="Kvk.Countdown.EndsIn" xml:space="preserve"><value>Day {0} ends in</value></data>
+  <data name="Kvk.Countdown.StartsIn" xml:space="preserve"><value>Day {0} starts in</value></data>
+  <data name="Kvk.Result.win" xml:space="preserve"><value>Won</value></data>
+  <data name="Kvk.Result.loss" xml:space="preserve"><value>Lost</value></data>
+  <data name="Kvk.Result.tie" xml:space="preserve"><value>Tied</value></data>
+  <data name="Kvk.H2h.Count" xml:space="preserve"><value>{0} stats</value></data>
+  <data name="Kvk.Empty.Title" xml:space="preserve"><value>No KvK on record for Kingdom {0} this season</value></data>
+  <data name="Kvk.Empty.Body" xml:space="preserve"><value>It may not be in a KvK yet, or the kingdom number may be wrong. Try another kingdom, or look through this season's pairings.</value></data>
+  <data name="Kvk.Empty.BodyNoPairings" xml:space="preserve"><value>It may not be in a KvK yet, or the kingdom number may be wrong. Try another kingdom.</value></data>
+  <data name="Kvk.Empty.NotDrawn" xml:space="preserve"><value>Season {0} has {1} pairings, and Kingdom {2} is not in any of them.</value></data>
+  <data name="Kvk.Empty.TileKingdom" xml:space="preserve"><value>Open Kingdom {0}</value></data>
+  <data name="Kvk.Empty.TileAll" xml:space="preserve"><value>All matchups</value></data>
+  <data name="Kvk.FilterClear" xml:space="preserve"><value>Show all pairings</value></data>
+  <data name="Kvk.NoMatchupsFor" xml:space="preserve"><value>Kingdom {0} is not in any pairing this season.</value></data>
+  <data name="Kvk.Pair.Open" xml:space="preserve"><value>Open the KvK of Kingdom {0}</value></data>
+<!-- end kc batch 4 -->
 </root>

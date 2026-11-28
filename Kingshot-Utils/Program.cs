@@ -272,6 +272,7 @@ builder.Services.AddScoped<Kingshot_Utils.Features.Players.PlayerService>();
 builder.Services.AddScoped<Kingshot_Utils.Features.Alliances.AllianceService>();
 builder.Services.AddScoped<Kingshot_Utils.Features.Kingdoms.KingdomService>();
 builder.Services.AddScoped<Kingshot_Utils.Features.Kvk.KvkService>();
+builder.Services.AddSingleton<Kingshot_Utils.Features.Kvk.KvkMatchupIndex>();
 builder.Services.AddScoped<Kingshot_Utils.Features.Events.EventsService>();
 builder.Services.AddScoped<Kingshot_Utils.Features.Home.HomeService>();
 builder.Services.AddScoped<Kingshot_Utils.Features.Home.HomeClaimService>();

@@ -1,9 +1,12 @@
+using Kingshot_Utils.Data;
 using Kingshot_Utils.Features;
 using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.Kvk;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
+using Kingshot_Utils.Paging;
 using Kingshot_Utils.Tests.Infrastructure;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Kingshot_Utils.Tests.Features;
 
@@ -295,29 +298,117 @@ public class KvkServiceTests
     }
 
     [Fact]
-    public async Task Matchups_are_mapped_sorted_and_paged_with_a_kingdom_filter()
+    public void Countdown_points_at_the_live_days_end()
+    {
+        var days = PrepDays.Build([
+            new KvkDayScoreDto { Day = 1, Status = "Ended", KingdomScore = 1, OpponentScore = 2, BeginTs = 1793577600, EndTs = 1793664000 },
+            new KvkDayScoreDto { Day = 2, Status = "In Progress", KingdomScore = 1, OpponentScore = 1, BeginTs = 1793664000, EndTs = 1793750400 },
+            new KvkDayScoreDto { Day = 3, Status = "Upcoming", BeginTs = 1793836800, EndTs = 1793923200 },
+        ]);
+
+        var countdown = new KvkVm { Kid = 1241, Days = days }.Countdown;
+
+        Assert.NotNull(countdown);
+        Assert.True(countdown.Live);
+        Assert.Equal(2, countdown.Day);
+        Assert.Equal(UtcTime.Iso(1793750400), countdown.Iso);
+    }
+
+    [Fact]
+    public void Countdown_points_at_the_next_days_start_when_none_is_live()
+    {
+        var days = PrepDays.Build([
+            new KvkDayScoreDto { Day = 1, Status = "Ended", KingdomScore = 1, OpponentScore = 2, BeginTs = 1793577600, EndTs = 1793664000 },
+            new KvkDayScoreDto { Day = 2, Status = "Upcoming", BeginTs = 1793664000, EndTs = 1793750400 },
+            new KvkDayScoreDto { Day = 3, Status = "Upcoming", BeginTs = 1793836800, EndTs = 1793923200 },
+        ]);
+
+        var countdown = new KvkVm { Kid = 1241, Days = days }.Countdown;
+
+        Assert.NotNull(countdown);
+        Assert.False(countdown.Live);
+        Assert.Equal(2, countdown.Day);
+        Assert.Equal(UtcTime.Iso(1793664000), countdown.Iso);
+    }
+
+    [Fact]
+    public void Countdown_is_null_when_every_day_ended()
+    {
+        var days = PrepDays.Build([
+            new KvkDayScoreDto { Day = 1, Status = "Ended", KingdomScore = 1, OpponentScore = 2, BeginTs = 1793577600, EndTs = 1793664000 },
+        ]);
+
+        Assert.Null(new KvkVm { Kid = 1241, Days = days }.Countdown);
+    }
+
+    [Fact]
+    public void Countdown_is_null_when_days_have_no_times()
+    {
+        var days = PrepDays.Build([
+            new KvkDayScoreDto { Day = 1, Status = "In Progress", KingdomScore = 1, OpponentScore = 2 },
+            new KvkDayScoreDto { Day = 2, Status = "Upcoming" },
+        ]);
+
+        Assert.Null(new KvkVm { Kid = 1241, Days = days }.Countdown);
+    }
+
+    [Fact]
+    public async Task Matchups_page_is_bounded_and_filtered()
     {
         var fake = new FakeMightPulseClient();
         fake.KvkMatchups.Returns(TestFixtures.Load<KvkMatchupsDto>("kvk_matchups.json"));
-        var svc = new KvkService(fake);
+        using var f = new SiteFactory();
+        var svc = new KvkService(fake, f.Services.GetRequiredService<KvkMatchupIndex>());
 
-        var page = await svc.GetMatchupsAsync(default);
+        var all = await svc.GetMatchupsPageAsync(PageRequest.From(1, 10), null, default);
 
-        Assert.Equal(MightPulseStatus.Ok, page.Status);
-        var vm = page.Model!;
-        Assert.Equal(23, vm.Season);
-        Assert.Equal(1, vm.Rows[0].Kid);
-        Assert.Equal(118, vm.Rows[0].OpponentKid);
-        Assert.Null(vm.Rows.First(r => r.Kid == 10).OpponentKid);
+        Assert.Equal(10, all.Rows.Items.Count);
+        Assert.True(all.Rows.Total > 10);
+        Assert.Equal(23, all.Season.Model!.Season);
 
-        var first = vm.Slice(1, null);
-        Assert.Equal(KvkMatchupsVm.PageSize, first.Rows.Count);
-        Assert.True(first.Pages > 1);
-        Assert.Equal(first.Pages, vm.Slice(9999, null).Page);
+        var filtered = await svc.GetMatchupsPageAsync(PageRequest.From(1, 10), 118, default);
 
-        var filtered = vm.Slice(1, 118);
-        Assert.Contains(filtered.Rows, r => r.Kid == 1 && r.OpponentKid == 118);
-        Assert.All(filtered.Rows, r => Assert.True(r.Kid == 118 || r.OpponentKid == 118));
+        Assert.NotEmpty(filtered.Rows.Items);
+        Assert.All(filtered.Rows.Items, r => Assert.True(r.Kid == 118 || r.OpponentKid == 118));
+    }
+
+    [Fact]
+    public async Task Matchups_page_with_a_failing_call_has_no_rows_and_keeps_the_status()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.KvkMatchups.Returns(MightPulseStatus.Unavailable);
+        using var f = new SiteFactory();
+        var svc = new KvkService(fake, f.Services.GetRequiredService<KvkMatchupIndex>());
+
+        var page = await svc.GetMatchupsPageAsync(PageRequest.From(1, 10), null, default);
+
+        Assert.Equal(MightPulseStatus.Unavailable, page.Season.Status);
+        Assert.Null(page.Season.Model);
+        Assert.Empty(page.Rows.Items);
+        Assert.Equal(0, page.Rows.Total);
+    }
+
+    [Fact]
+    public async Task Empty_facts_know_whether_the_kingdom_is_in_the_draw()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.KvkMatchups.Returns(TestFixtures.Load<KvkMatchupsDto>("kvk_matchups.json"));
+        using var f = new SiteFactory();
+        await f.Services.GetRequiredService<IMySqlDb>().ExecuteAsync("DELETE FROM kvk_matchups");
+        var svc = new KvkService(fake, f.Services.GetRequiredService<KvkMatchupIndex>());
+
+        Assert.Null(await svc.EmptyFactsAsync(1, default));
+
+        await svc.GetMatchupsPageAsync(PageRequest.From(1, 10), null, default);
+
+        var inDraw = await svc.EmptyFactsAsync(1, default);
+        Assert.NotNull(inDraw);
+        Assert.True(inDraw.KingdomInDraw);
+        Assert.Equal(23, inDraw.Season);
+
+        var absent = await svc.EmptyFactsAsync(99999, default);
+        Assert.NotNull(absent);
+        Assert.False(absent.KingdomInDraw);
     }
 
     [Fact]

@@ -1,4 +1,7 @@
+using System.Data.Common;
 using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.Paging;
+using Microsoft.Extensions.Logging;
 
 namespace Kingshot_Utils.Features.Kvk;
 
@@ -6,7 +9,7 @@ namespace Kingshot_Utils.Features.Kvk;
 /// The KvK matchup, prep-day scores and head-to-head snapshot. The calls run one after another; the resilient
 /// client caches, so repeated page views cost little. Task 14 (home) reuses <see cref="GetAsync"/>.
 /// </summary>
-public sealed class KvkService(IMightPulseClient client)
+public sealed class KvkService(IMightPulseClient client, KvkMatchupIndex? index = null, ILogger<KvkService>? log = null)
 {
     /// <summary>
     /// The matchup for <paramref name="kid"/>. Unpublished scores (NotFound) are not an error: ScoresAvailable is false.
@@ -80,28 +83,49 @@ public sealed class KvkService(IMightPulseClient client)
         );
     }
 
-    /// <summary>All matchups of the current season, sorted by kingdom. Use <see cref="KvkMatchupsVm.Slice"/> to page and filter.</summary>
-    public async Task<PageResult<KvkMatchupsVm>> GetMatchupsAsync(CancellationToken ct)
+    /// <summary>
+    /// One page of the season's matchups, bounded in SQL. A successful call syncs the table when its data time changes,
+    /// then pages it; <paramref name="filterKid"/> keeps the pairings where that kingdom is either side. A failing call
+    /// keeps its status and shows no rows.
+    /// </summary>
+    public async Task<KvkMatchupsPageResult> GetMatchupsPageAsync(PageRequest request, int? filterKid, CancellationToken ct)
     {
+        var matchupIndex = RequireIndex();
         var result = await client.GetKvkMatchupsAsync(ct: ct);
-        return PageResult.From(
-            result,
-            dto => new KvkMatchupsVm(
-                dto.Season,
-                dto.Stage,
-                (dto.Matchups ?? [])
-                    .Where(x => x.Kingdom is > 0)
-                    .OrderBy(x => x.Kingdom)
-                    .Select(x => new KvkMatchupRowVm(
-                        (int)x.Kingdom!.Value,
-                        x.KingdomName,
-                        x.Opponent is > 0 ? (int)x.Opponent.Value : null,
-                        x.OpponentName
-                    ))
-                    .ToList()
-            )
-        );
+        var season = PageResult.From(result, d => new KvkSeasonVm(d.Season, d.Stage));
+        if (result.Status != MightPulseStatus.Ok || result.Value is null)
+            return new KvkMatchupsPageResult(season, new Paged<KvkMatchupRowVm>([], 1, request.Size, 0));
+
+        await matchupIndex.SyncAsync(result.Value, result.DataTime ?? DateTimeOffset.UtcNow, ct);
+        var rows = await matchupIndex.PageAsync(request, filterKid, ct);
+        return new KvkMatchupsPageResult(season, rows);
     }
+
+    /// <summary>
+    /// What the empty state may say about the kingdom's season. Reads the table only, never the API, so the empty state
+    /// spends no call. Null when the table is empty or cannot be read (a database failure is logged as a warning).
+    /// </summary>
+    public async Task<KvkEmptyFacts?> EmptyFactsAsync(int kid, CancellationToken ct)
+    {
+        var matchupIndex = RequireIndex();
+        try
+        {
+            var facts = await matchupIndex.FactsAsync(ct);
+            if (facts is null)
+                return null;
+
+            var inDraw = await matchupIndex.FindAsync(kid, ct) is not null;
+            return new KvkEmptyFacts(facts.Season, facts.Stage, facts.Pairings, inDraw);
+        }
+        catch (DbException ex)
+        {
+            log?.LogWarning(ex, "KvK season facts could not be read from the matchup table");
+            return null;
+        }
+    }
+
+    private KvkMatchupIndex RequireIndex() =>
+        index ?? throw new InvalidOperationException("KvkService needs the matchup index to read the season matchups.");
 
     private static long? Total(IEnumerable<long?> values)
     {

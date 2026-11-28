@@ -359,7 +359,7 @@ public class KvkEventsPagesTests
         Assert.Equal(HttpStatusCode.OK, status);
         Assert.Contains("href=\"/kvk/1\"", html);
         Assert.Contains("href=\"/kvk/118\"", html);
-        Assert.Contains("href=\"/kvk/matchups?page=2\"", html);
+        Assert.Matches("href=\"[^\"]*[?&]page=2\"", html);
 
         var (_, filtered) = await GetAsync(f, "/kvk/matchups?kid=118");
         Assert.Contains("href=\"/kvk/1\"", filtered);

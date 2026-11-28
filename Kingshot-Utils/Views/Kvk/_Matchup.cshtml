@@ -11,6 +11,13 @@
         KvkDayStatus.Ended => "Kvk.Day.Ended",
         _ => "Kvk.Day.Soon",
     };
+
+    private string StageLabel(string? stage)
+    {
+        if (string.IsNullOrWhiteSpace(stage)) return "";
+        var text = L[$"Kvk.Stage.{stage.Trim().ToLowerInvariant()}"];
+        return text.ResourceNotFound ? stage.Trim() : text.Value;
+    }
 }
 @{
     var kid = Model.Kid.ToString(CultureInfo.InvariantCulture);
@@ -19,7 +26,22 @@
     var oppLabel = oppKid is null ? "" : L["Players.KingdomLink", oppKid].Value;
 }
 
-<section class="kvk-board" data-block="scores" aria-labelledby="matchup-title">
+<section class="kc-hero kvk-hero kc-rise" data-block="scores" aria-labelledby="matchup-title">
+    <span class="kc-sheen" aria-hidden="true"></span>
+    <div class="kvk-hero-top">
+        @if (Model.Season is { } season)
+        {
+            <span class="kc-chip">@L["Kvk.Season", season.ToString(CultureInfo.CurrentCulture)]</span>
+        }
+        @if (!string.IsNullOrEmpty(Model.Stage))
+        {
+            <span class="kc-chip">@StageLabel(Model.Stage)</span>
+        }
+        @if (Model.HasInProgressDay)
+        {
+            <span class="kc-live">@L["Kvk.Live"]</span>
+        }
+    </div>
     <h2 id="matchup-title" class="visually-hidden">@L["Kvk.Matchup"]</h2>
     <div class="kvk-sides">
         <div class="kvk-side kvk-side--home" data-side="home">
@@ -62,7 +84,7 @@
 
     @if (Model.Bye)
     {
-        <p class="meta kvk-note">@L["Kvk.ByeNote"]</p>
+        <p class="kvk-note">@L["Kvk.ByeNote"]</p>
     }
     else if (Model.ScoresAvailable)
     {
@@ -91,71 +113,85 @@
         }
         @if (Model.HomeShare is { } share)
         {
-            <div class="kvk-split" role="img"
+            <div class="kc-split" style="--kc-split: @(W(share))%" role="img"
                  aria-label="@L["Kvk.SplitLabel", homeLabel, Pct(share), oppLabel, Pct(1 - share)]">
-                <span class="kvk-split-home" style="inline-size: @(W(share))%"></span>
-                <span class="kvk-split-opp"></span>
+                <span class="kc-split-us"></span>
+                <span class="kc-split-them"></span>
+            </div>
+        }
+        @if (Model.Countdown is { } c)
+        {
+            <div class="kc-count kvk-countdown">
+                <span class="kc-count-label">@L[c.Live ? "Kvk.Countdown.EndsIn" : "Kvk.Countdown.StartsIn", c.Numeral]</span>
+                <span class="kc-count-value"><time data-countdown datetime="@c.Iso">--:--:--</time></span>
             </div>
         }
         @if (Model.UpdatedAt is { } updated)
         {
             <p class="meta kvk-updated">@L["Kvk.ScoresUpdated"] @Html.LocalTime(updated.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture))</p>
         }
-
-        @if (Model.Days.Count > 0)
-        {
-            <h3 id="prep-title" class="section-head">@L["Kvk.PrepDays"]</h3>
-            <ol class="prep-days" aria-labelledby="prep-title">
-                @foreach (var d in Model.Days)
-                {
-                    var outcome = d.Outcome.ToString().ToLowerInvariant();
-                    var live = d.Status == KvkDayStatus.InProgress;
-                    <li class="prep-day prep-day--@outcome@(live ? " prep-day--live" : "")" data-prep-day="@d.Day.ToString(CultureInfo.InvariantCulture)"
-                        data-outcome="@outcome" data-status="@d.Status.ToString().ToLowerInvariant()">
-                        <span class="prep-badge" role="img" aria-label="@L["Kvk.DayN", d.Day.ToString(CultureInfo.CurrentCulture)]">@d.Numeral</span>
-                        <div class="prep-body">
-                            <div class="prep-scores">
-                                <span class="prep-score prep-score--home@(d.Outcome == KvkDayOutcome.Win ? " prep-score--lead" : "")">
-                                    @if (d.HomeScore is not null) { @Html.CompactNumber(d.HomeScore) }
-                                </span>
-                                <span class="prep-status">
-                                    @L[StatusKey(d.Status)]
-                                    @if (d.Outcome != KvkDayOutcome.None)
-                                    {
-                                        <span class="visually-hidden">: @L[$"Kvk.Outcome.{outcome}"]</span>
-                                    }
-                                </span>
-                                <span class="prep-score prep-score--opp@(d.Outcome == KvkDayOutcome.Loss ? " prep-score--lead" : "")">
-                                    @if (d.OpponentScore is not null) { @Html.CompactNumber(d.OpponentScore) }
-                                </span>
-                            </div>
-                            @if (d.HomeShare is { } dayShare)
-                            {
-                                <div class="kvk-split kvk-split--day" aria-hidden="true">
-                                    <span class="kvk-split-home" style="inline-size: @(W(dayShare))%"></span>
-                                    <span class="kvk-split-opp"></span>
-                                </div>
-                            }
-                            @if (d.BeginIso is not null || d.EndIso is not null)
-                            {
-                                <p class="prep-when meta">
-                                    @Html.LocalTime(d.BeginIso)
-                                    <span aria-hidden="true">&ndash;</span>
-                                    @Html.LocalTime(d.EndIso)
-                                </p>
-                            }
-                        </div>
-                    </li>
-                }
-            </ol>
-        }
     }
     else if (Model.ScoresStatus == MightPulseStatus.NotFound)
     {
-        <p class="meta kvk-note" data-state="scores-not-published">@L["Kvk.ScoresNotPublished"]</p>
+        <p class="kvk-note" data-state="scores-not-published">@L["Kvk.ScoresNotPublished"]</p>
     }
     else
     {
         <partial name="_ApiProblem" model="Model.ScoresStatus" />
     }
 </section>
+
+@if (Model.ScoresAvailable && Model.Days.Count > 0)
+{
+    <section class="kvk-prep" aria-labelledby="prep-title">
+        <h3 id="prep-title" class="kc-section-title">@L["Kvk.PrepDays"]</h3>
+        <ol class="kvk-days">
+            @for (var i = 0; i < Model.Days.Count; i++)
+            {
+                var d = Model.Days[i];
+                var outcome = d.Outcome.ToString().ToLowerInvariant();
+                var live = d.Status == KvkDayStatus.InProgress;
+                <li class="prep-day prep-day--@outcome@(live ? " prep-day--live" : "") kc-rise" data-prep-day="@d.Day.ToString(CultureInfo.InvariantCulture)"
+                    data-outcome="@outcome" data-status="@d.Status.ToString().ToLowerInvariant()" style="--kc-delay: @((i % 5) * 60)ms">
+                    <span class="prep-badge" role="img" aria-label="@L["Kvk.DayN", d.Day.ToString(CultureInfo.CurrentCulture)]">@d.Numeral</span>
+                    <div class="prep-body">
+                        <div class="prep-head">
+                            <span class="prep-status">@L[StatusKey(d.Status)]</span>
+                            @if (d.Status == KvkDayStatus.Ended && d.Outcome != KvkDayOutcome.None)
+                            {
+                                <span class="prep-result prep-result--@outcome">@L["Kvk.Result." + outcome]</span>
+                            }
+                            @if (live)
+                            {
+                                <span class="kc-live" aria-hidden="true"></span>
+                            }
+                        </div>
+                        <div class="prep-scores">
+                            <span class="prep-score prep-score--home@(d.Outcome == KvkDayOutcome.Win ? " prep-score--lead" : "")">
+                                @if (d.HomeScore is not null) { @Html.CompactNumber(d.HomeScore) }
+                            </span>
+                            <span class="prep-score prep-score--opp@(d.Outcome == KvkDayOutcome.Loss ? " prep-score--lead" : "")">
+                                @if (d.OpponentScore is not null) { @Html.CompactNumber(d.OpponentScore) }
+                            </span>
+                        </div>
+                        @if (d.HomeShare is { } dayShare)
+                        {
+                            <div class="kc-split kvk-day-split" style="--kc-split: @(W(dayShare))%" aria-hidden="true">
+                                <span class="kc-split-us"></span>
+                                <span class="kc-split-them"></span>
+                            </div>
+                        }
+                        @if (d.BeginIso is not null || d.EndIso is not null)
+                        {
+                            <p class="prep-when meta">
+                                @Html.LocalTime(d.BeginIso)
+                                <span aria-hidden="true">&ndash;</span>
+                                @Html.LocalTime(d.EndIso)
+                            </p>
+                        }
+                    </div>
+                </li>
+            }
+        </ol>
+    </section>
+}
