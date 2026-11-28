@@ -79,13 +79,14 @@ public class CrawlerJobTests
         public SiteFactory Site { get; } = new();
         public FakeRefresher Refresher { get; } = new();
         public CrawlerJob Job { get; }
+        public MightPulseCache Cache { get; } = new(new FixedTimeProvider());
         public IMySqlDb Db => Site.Services.GetRequiredService<IMySqlDb>();
         public ISiteSettingsService Settings => Site.Services.GetRequiredService<ISiteSettingsService>();
         public StoredResourceStore Store => Site.Services.GetRequiredService<StoredResourceStore>();
 
         public Env(Kingshot_Utils.MightPulse.Keys.ApiKeyPool? pool = null)
         {
-            Job = new CrawlerJob(Refresher, Store, Settings, Db, new FixedTimeProvider(), new SummaryCache(TimeProvider.System), pool: pool);
+            Job = new CrawlerJob(Refresher, Store, Settings, Db, new FixedTimeProvider(), new SummaryCache(TimeProvider.System), pool: pool, mightPulseCache: Cache);
         }
 
         public async Task Configure(Func<SiteSettings, SiteSettings> change) => await Settings.SaveAsync(change(await Settings.GetAsync()));
@@ -248,12 +249,15 @@ public class CrawlerJobTests
             }
         );
         var allianceKey = new AllianceResource(1241, "NAM").Key;
+        e.Cache.Set(allianceKey, new MightPulseResult<AllianceDto>(MightPulseStatus.Ok, Fixture<AllianceDto>("alliance_full.json")));
         await e.Job.EnqueueAsync(["player:governor:134423818"], T0.AddMinutes(5)); // already queued on its own, due soon
 
         Assert.Equal(1 + 1, await e.Job.RunOnceAsync(T0, default)); // kingdom + the whole alliance
         Assert.Contains("alliancefull:1241:NAM", e.Refresher.Calls);
         Assert.DoesNotContain(e.Refresher.Calls, c => c.StartsWith("players:", StringComparison.Ordinal));
         Assert.DoesNotContain(e.Refresher.Calls, c => c.StartsWith("alliance:", StringComparison.Ordinal));
+
+        Assert.Null(e.Cache.Get<AllianceDto>(allianceKey));
 
         // The alliance page reads the roster shape; each player page reads its own full copy.
         var roster = JsonSerializer.Deserialize<AllianceDto>((await e.Store.GetAsync(allianceKey))!.Json, MightPulseJson.Options)!;

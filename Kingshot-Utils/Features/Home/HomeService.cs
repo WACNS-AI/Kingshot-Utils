@@ -43,7 +43,7 @@ public sealed class HomeService(
     public async Task<HomeVm> GetAsync(CancellationToken ct)
     {
         if (await homes.ResolveAsync(ct) is not { } home)
-            return HomeVm.NotConfigured;
+            return HomeVm.NotConfigured with { You = await YouAsync(ct) };
 
         var kid = home.Kid;
         var tag = home.Tag;

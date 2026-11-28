@@ -41,6 +41,24 @@ public class PersonalHomeTests
         s.PostFormAsync("/account", "/account/home", new() { ["kingdom"] = kingdom, ["tag"] = tag });
 
     [Fact]
+    public async Task Linked_governor_is_visible_when_no_home_kingdom_is_configured()
+    {
+        var fake = new FakeMightPulseClient();
+        using var f = NewSite(fake);
+        var player = await PlayerAsync(f);
+        using var scope = f.Services.CreateScope();
+        var links = scope.ServiceProvider.GetRequiredService<GovernorLinkStore>();
+        Assert.Equal(GovernorLinkResult.Linked, await links.LinkAsync(player.UserId!.Value, "134423818"));
+
+        var html = await (await player.GetAsync("/")).Content.ReadAsStringAsync();
+
+        Assert.Contains("data-state=\"not-configured\"", html);
+        Assert.Contains("data-section=\"you\"", html);
+        Assert.Contains("href=\"/players/134423818\"", html);
+        Assert.Empty(fake.KingdomRequests);
+    }
+
+    [Fact]
     public async Task Saving_a_home_kingdom_stores_it_and_kvk_and_events_open_on_it()
     {
         using var f = NewSite(new FakeMightPulseClient());

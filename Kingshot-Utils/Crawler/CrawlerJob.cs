@@ -37,7 +37,8 @@ public sealed class CrawlerJob(
     SummaryCache cache,
     ILogger<CrawlerJob>? logger = null,
     Jobs.IJobLeadership? leadership = null,
-    Kingshot_Utils.MightPulse.Keys.ApiKeyPool? pool = null
+    Kingshot_Utils.MightPulse.Keys.ApiKeyPool? pool = null,
+    MightPulseCache? mightPulseCache = null
 ) : BackgroundService
 {
     public const int PlayerBatchSize = 50;
@@ -659,6 +660,7 @@ public sealed class CrawlerJob(
     private async Task StoreMembersAsync(Tick t, AllianceResource alliance, AllianceMembersDto dto, CancellationToken ct)
     {
         var ids = await AllianceMembers.SaveAsync(store, alliance, dto, t.Now, ct).ConfigureAwait(false);
+        mightPulseCache?.Remove(alliance.Key);
         if (ids.Count == 0)
             return;
         // One named placeholder per key (@k0, @k1, ...), every value passed as a parameter.
