@@ -174,7 +174,7 @@ public sealed class HomeFeedService(
     {
         var option = new QuietAllianceOption(home.Kid, home.Tag ?? string.Empty);
         var key = HistoryService.Key(option);
-        var vm = await history.QuietMembersAsync(key, ct);
+        var vm = await history.QuietMembersAsync(key, new QuietPaging(null, null, null, new HashSet<string>(), 1), ct);
         if (
             vm.Selected is not { } selected
             || selected.Kid != home.Kid
@@ -183,7 +183,7 @@ public sealed class HomeFeedService(
         )
             return [];
 
-        var quiet = vm.Members.Count(m => m.Result.Status == QuietStatus.Quiet);
+        var quiet = vm.Groups.Where(g => g.Status == QuietStatus.Quiet).Sum(g => g.Total);
         if (quiet == 0)
             return [];
         return

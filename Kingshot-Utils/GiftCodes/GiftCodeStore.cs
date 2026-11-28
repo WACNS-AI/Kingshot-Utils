@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using Dapper;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.DomainEvents;
+using Kingshot_Utils.Paging;
 
 namespace Kingshot_Utils.GiftCodes;
 
@@ -36,6 +37,9 @@ public sealed record GiftCode(
     DateTime? ExpiryCheckedUtc = null,
     string? ExpiryCheckNote = null
 );
+
+/// <summary>How many codes are on the public list, and the earliest expiry among them (null when none expires).</summary>
+public sealed record ActiveSummary(long Total, DateTime? SoonestExpiryUtc);
 
 public enum AddResult
 {
@@ -162,6 +166,55 @@ public sealed partial class GiftCodeStore(IMySqlDb db, TimeProvider time, IDomai
                 ct: ct
             )
         ).Select(r => r.ToCode()).ToList();
+    private const string ActiveWhere = "status = 'active' AND (expires_utc IS NULL OR expires_utc > @now)";
+    private const string PastWhere = "status IN ('ended','expired')";
+
+    /// <summary>One page of the public list (same rows and order as <see cref="ActiveAsync"/>).</summary>
+    public Task<Paged<GiftCode>> ActivePagedAsync(PageRequest page, CancellationToken ct = default) =>
+        PagedAsync(ActiveWhere, "published_utc DESC, id DESC", page, ct);
+
+    /// <summary>One page of ended and expired codes, most recent first.</summary>
+    public Task<Paged<GiftCode>> PastPagedAsync(PageRequest page, CancellationToken ct = default) =>
+        PagedAsync(PastWhere, "COALESCE(ended_utc, expires_utc, first_seen_utc) DESC, id DESC", page, ct);
+
+    private sealed class SummaryRow
+    {
+        public long Total { get; set; }
+        public DateTime? SoonestExpiry { get; set; }
+    }
+
+    /// <summary>How many codes are on the public list, and when the first of them expires.</summary>
+    public async Task<ActiveSummary> ActiveSummaryAsync(CancellationToken ct = default)
+    {
+        var row = await db.QuerySingleOrDefaultAsync<SummaryRow>(
+            $"SELECT COUNT(*) AS Total, MIN(expires_utc) AS SoonestExpiry FROM gift_codes WHERE {ActiveWhere}",
+            new { now = Now },
+            ct: ct
+        );
+        return new ActiveSummary(row?.Total ?? 0, Utc(row?.SoonestExpiry));
+    }
+
+    /// <summary>
+    /// Counts the matching rows, pulls a page number past the end back to the last page, then reads that page.
+    /// <paramref name="where"/> and <paramref name="order"/> are fixed SQL fragments from this class, never input.
+    /// </summary>
+    private async Task<Paged<GiftCode>> PagedAsync(string where, string order, PageRequest page, CancellationToken ct)
+    {
+        var now = Now;
+        var total = await db.ExecuteScalarAsync<long>($"SELECT COUNT(*) FROM gift_codes WHERE {where}", new { now }, ct);
+        var request = page.ClampTo(total);
+        var rows = await db.QueryAsync<Row>(
+            $"SELECT {Columns} FROM gift_codes WHERE {where} ORDER BY {order} LIMIT @Size OFFSET @Offset",
+            new
+            {
+                now,
+                Size = request.Size,
+                Offset = request.Offset,
+            },
+            ct: ct
+        );
+        return Paged<GiftCode>.Of(rows.Select(r => r.ToCode()).ToList(), total, request);
+    }
 
     /// <summary>The review queue, oldest first.</summary>
     public async Task<IReadOnlyList<GiftCode>> PendingAsync(CancellationToken ct = default) =>

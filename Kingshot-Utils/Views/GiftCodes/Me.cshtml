@@ -1,5 +1,6 @@
 @using System.Globalization
 @using Kingshot_Utils.Controllers
+@using Kingshot_Utils.Paging
 @model GiftCodeMeVm
 @{
     ViewData["Title"] = L["GiftCodes.Me.Title"].Value;
@@ -7,6 +8,7 @@
     var p = Model.Player;
     var bad = Model.Notice is "invalid-id" or "not-found" or "not-allowed" or "captcha" or "not-registered" or "code-not-active" or "result-invalid" or "result-rejected" or "result-dead";
     var claimed = new HashSet<string> { "success", "already" };
+    const string ExpiryFormat = "yyyy-MM-dd'T'HH:mm:ss'Z'";
 }
 @section Scripts {
     <partial name="_RecaptchaScript" model="Model.Recaptcha" />
@@ -34,42 +36,51 @@
 
 @if (Model.NeedsLink)
 {
-    <section aria-labelledby="me-link" data-me-needs-link>
-        <h2 class="section-head" id="me-link">@L["GiftCodes.Me.RegisterTitle"]</h2>
+    <section class="kc-panel kc-panel--gold" aria-labelledby="me-link" data-me-needs-link>
+        <h2 class="kc-section-title" id="me-link">@L["GiftCodes.Me.RegisterTitle"]</h2>
         <p>@L["GiftCodes.Me.LinkFirst"]</p>
-        <p><a class="btn btn-primary" href="/account#acct-player">@L["GiftCodes.Me.LinkFirstLink"]</a></p>
+        <p><a class="kc-btn" href="/account#acct-player">@L["GiftCodes.Me.LinkFirstLink"]</a></p>
     </section>
 }
 else if (p is null)
 {
-    <section aria-labelledby="me-register">
-        <h2 class="section-head" id="me-register">@L["GiftCodes.Me.RegisterTitle"]</h2>
+    <section class="kc-panel kc-panel--gold" aria-labelledby="me-register">
+        <h2 class="kc-section-title" id="me-register">@L["GiftCodes.Me.RegisterTitle"]</h2>
         <p>@L["GiftCodes.Me.RegisterHelp"]</p>
         <p class="meta">@L["GiftCodes.Me.YourId"] <span dir="ltr" class="num" data-me-own-id>@Model.GovernorId</span>
             · <a href="/account#acct-player">@L["GiftCodes.Me.ChangeId"]</a></p>
         <form class="removal-form" method="post" action="/gift-codes/me/register" novalidate data-me-register>
             @Html.AntiForgeryToken()
             <partial name="_RecaptchaField" model="(Model.Recaptcha, Kingshot_Utils.Security.RecaptchaValidator.ActionRegister)" />
-            <button type="submit" class="btn btn-primary">@L[p is null ? "GiftCodes.Me.Register" : "GiftCodes.Me.TurnOn"]</button>
+            <button type="submit" class="kc-btn">@L["GiftCodes.Me.Register"]</button>
         </form>
     </section>
 }
 else
 {
-    <section aria-labelledby="me-status" data-me-player="@p.GovernorId">
-        <h2 class="section-head" id="me-status">
+    <section class="kc-hero kc-rise" aria-labelledby="me-status" data-me-player="@p.GovernorId">
+        <span class="kc-sheen" aria-hidden="true"></span>
+        <h2 class="page-title" id="me-status">
             <span dir="auto">@(p.Nickname ?? L["GiftCodes.Me.NoName"].Value)</span>
-            <span class="meta" dir="ltr">· @p.GovernorId@if (p.Kid is { } kid) { <text> · #@kid.ToString(inv)</text> }</span>
+            <span class="meta num" dir="ltr">· @p.GovernorId@if (p.Kid is { } kid) { <text> · #@kid.ToString(inv)</text> }</span>
         </h2>
         <p class="meta">
             @L["GiftCodes.Me.Since"] <time datetime="@p.CreatedUtc.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", inv)" data-local="date">@p.CreatedUtc.ToString("yyyy-MM-dd", inv)</time>
             @if (p.Paused)
             {
-                <span class="admin-state admin-state--bad" data-me-paused-id>@L[$"GiftCodes.Me.Paused.{p.PausedReason ?? "owner"}"]</span>
+                <span class="kc-chip" data-me-paused-id>@L[$"GiftCodes.Me.Paused.{p.PausedReason ?? "owner"}"]</span>
             }
         </p>
-        @if (Model.CanRegister)
-        {
+        <div class="kc-hero-stats">
+            <div class="kc-count">
+                <span class="kc-count-value" data-me-progress>@string.Format(inv, L["GiftCodes.Me.Progress"].Value!, Model.Claimed.ToString(inv), Model.TotalActive.ToString(inv))</span>
+            </div>
+        </div>
+    </section>
+
+    if (Model.CanRegister)
+    {
+        <section class="kc-panel kc-panel--gold" aria-label="@L["GiftCodes.Me.RegisterTitle"]">
             <div class="notice notice--warn" role="status" data-me-reregister>
                 <span class="notice-swatch" aria-hidden="true"></span>
                 <p class="notice-text">@L["GiftCodes.Me.Reregister"]</p>
@@ -77,58 +88,79 @@ else
             <form class="removal-form" method="post" action="/gift-codes/me/register" novalidate data-me-register>
                 @Html.AntiForgeryToken()
                 <partial name="_RecaptchaField" model="(Model.Recaptcha, Kingshot_Utils.Security.RecaptchaValidator.ActionRegister)" />
-                <button type="submit" class="btn btn-primary">@L[p is null ? "GiftCodes.Me.Register" : "GiftCodes.Me.TurnOn"]</button>
+                <button type="submit" class="kc-btn">@L["GiftCodes.Me.TurnOn"]</button>
             </form>
-        }
+        </section>
+    }
 
-        @if (Model.Codes.Count == 0)
-        {
-            <p class="meta" data-me-no-codes>@L["GiftCodes.Empty"]</p>
-        }
-        else
-        {
-            <ul class="giftcode-list" aria-label="@L["GiftCodes.ListLabel"]">
-                @foreach (var c in Model.Codes)
-                {
-                    var isClaimed = claimed.Contains(c.Status);
-                    <li class="giftcode@(isClaimed ? " giftcode--claimed" : "")" data-me-code="@c.Code" data-me-status="@c.Status">
-                        <button type="button" class="giftcode-copy" data-copy="@c.Code" aria-label="@L["Copy.Label", c.Code]">
-                            <code class="giftcode-code" dir="ltr">@c.Code</code>
-                            <span class="giftcode-copy-hint" aria-hidden="true">
-                                <svg class="copy-icon" viewBox="0 0 16 16" width="16" height="16" focusable="false"><rect x="5" y="5" width="8.5" height="9" rx="1.5"/><path d="M3 10.5V3.5A1.5 1.5 0 0 1 4.5 2H10"/></svg>
-                                <svg class="copy-done" viewBox="0 0 16 16" width="16" height="16" focusable="false"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>
-                                <span>@L["GiftCodes.TapToCopy"]</span>
-                            </span>
-                        </button>
-                        <p class="giftcode-meta">
-                            <span class="chip @(isClaimed ? "chip--win" : c.Status is "invalid_id" or "rejected" or "failed" or "manual" ? "chip--loss" : "chip--info")">
-                                <span class="chip-swatch" aria-hidden="true"></span>@L[$"GiftCodes.Me.Status.{c.Status}"]
-                            </span>
-                            @if (c.Status == "manual")
+    <h2 class="kc-section-title" id="me-codes">@L["GiftCodes.Me.CodesTitle"]</h2>
+    @if (Model.Codes.Total == 0)
+    {
+        <p class="meta" data-me-no-codes>@L["GiftCodes.Empty"]</p>
+    }
+    else
+    {
+        <ul class="kc-codes" aria-labelledby="me-codes">
+            @foreach (var (c, i) in Model.Codes.Items.Select((item, n) => (item, n)))
+            {
+                var isClaimed = claimed.Contains(c.Status);
+                <li class="kc-code-card kc-rise@(isClaimed ? " kc-code-card--claimed" : "")" data-me-code="@c.Code" data-me-status="@c.Status" style="--kc-delay:@(Math.Min(i * 40, 400))ms">
+                    <button type="button" class="kc-code-copy" data-copy="@c.Code" aria-label="@L["Copy.Label", c.Code]">
+                        <code class="kc-code-text" dir="ltr" style="--kc-len:@c.Code.Length">@c.Code</code>
+                        <span class="kc-code-hint" aria-hidden="true">
+                            <svg class="copy-icon" viewBox="0 0 16 16" width="16" height="16" focusable="false"><rect x="5" y="5" width="8.5" height="9" rx="1.5"/><path d="M3 10.5V3.5A1.5 1.5 0 0 1 4.5 2H10"/></svg>
+                            <svg class="copy-done" viewBox="0 0 16 16" width="16" height="16" focusable="false"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>
+                            <span>@L["GiftCodes.TapToCopy"]</span>
+                        </span>
+                    </button>
+                    <div class="kc-code-meta">
+                        <span class="chip @(isClaimed ? "chip--win" : c.Status is "invalid_id" or "rejected" or "failed" or "manual" ? "chip--loss" : "chip--info")">
+                            <span class="chip-swatch" aria-hidden="true"></span>@L[$"GiftCodes.Me.Status.{c.Status}"]
+                        </span>
+                        <span class="giftcode-expiry">
+                            <span class="meta">@L["GiftCodes.Expires"]</span>
+                            @if (c.ExpiresUtc is { } exp)
                             {
-                                <a href="@Model.RedeemPageUrl" rel="noopener noreferrer" target="_blank">@L["GiftCodes.RedeemLink"]</a>
+                                <time class="num" datetime="@exp.ToString(ExpiryFormat, inv)" data-local="both">@exp.ToString("yyyy-MM-dd HH:mm", inv) UTC</time>
                             }
-                        </p>
+                            else
+                            {
+                                <span data-giftcode-no-expiry title="@L["GiftCodes.NoExpiry"]">—</span>
+                                <span class="visually-hidden">@L["GiftCodes.NoExpiry"]</span>
+                            }
+                        </span>
+                        @if (c.Status == "manual")
+                        {
+                            <a href="@Model.RedeemPageUrl" rel="noopener noreferrer" target="_blank">@L["GiftCodes.RedeemLink"]</a>
+                        }
                         @if (!isClaimed && c.Status != "manual" && !p.Paused)
                         {
                             <form method="post" action="/gift-codes/me/redeem">
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="governorId" value="@p.GovernorId" />
                                 <input type="hidden" name="codeId" value="@c.CodeId.ToString(inv)" />
-                                <button type="submit" class="btn btn-outline-primary btn-sm" data-me-redeem>@L["GiftCodes.Me.RedeemNow"]</button>
+                                <button type="submit" class="kc-btn kc-btn--ghost" data-me-redeem>@L["GiftCodes.Me.RedeemNow"]</button>
                             </form>
                         }
-                    </li>
-                }
-            </ul>
-        }
+                    </div>
+                </li>
+            }
+        </ul>
+        <partial name="_Pager" model='PagerVm.For(Model.Codes, "page")' />
+    }
 
-        <h2 class="section-head">@L["GiftCodes.Me.RemoveTitle"]</h2>
-        <p>@L["GiftCodes.Me.RemoveHelp"]</p>
-        <form method="post" action="/gift-codes/me/remove">
-            @Html.AntiForgeryToken()
-            <input type="hidden" name="governorId" value="@p.GovernorId" />
-            <button type="submit" class="btn btn-outline-danger" data-me-remove>@L["GiftCodes.Me.Remove"]</button>
-        </form>
-    </section>
+    <details class="kc-panel kc-fold" data-me-remove-fold>
+        <summary class="kc-fold-head">
+            <span class="kc-fold-title">@L["GiftCodes.Me.RemoveTitle"]</span>
+            <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
+        </summary>
+        <div class="kc-fold-body">
+            <p>@L["GiftCodes.Me.RemoveHelp"]</p>
+            <form method="post" action="/gift-codes/me/remove">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="governorId" value="@p.GovernorId" />
+                <button type="submit" class="kc-btn kc-btn--danger" data-me-remove>@L["GiftCodes.Me.Remove"]</button>
+            </form>
+        </div>
+    </details>
 }

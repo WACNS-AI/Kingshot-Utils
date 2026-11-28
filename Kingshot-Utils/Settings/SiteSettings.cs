@@ -335,6 +335,9 @@ public sealed record SiteSettings
     /// <summary>Owner text shown above the code list; null shows the built-in localized line.</summary>
     public string? GiftCodesIntro { get; init; } = null;
 
+    /// <summary>Show the past (ended and expired) codes on the public page. On by default.</summary>
+    public bool GiftCodesShowPast { get; init; } = true;
+
     /// <summary>
     /// Ask the game, every <see cref="GiftCodeExpiryCheckHours"/>, whether each listed code still works, by redeeming
     /// it for <see cref="GiftCodeExpiryCheckPlayer"/>; a dead code is marked expired. Uses the auto-redeem connections.

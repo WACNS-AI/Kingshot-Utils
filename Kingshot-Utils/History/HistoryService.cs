@@ -1,7 +1,14 @@
 using System.Globalization;
+using Kingshot_Utils.Paging;
 using Kingshot_Utils.Settings;
 
 namespace Kingshot_Utils.History;
+
+/// <summary>
+/// The quiet list's paging: one page number per group (null = the group's page was not asked for), the alliance-page
+/// groups that are open (<c>"signals"</c>, <c>"nodata"</c>), and the rows per page.
+/// </summary>
+public sealed record QuietPaging(int? QuietPage, int? SignalsPage, int? NoDataPage, IReadOnlySet<string> Open, int Size);
 
 /// <summary>
 /// Builds the history views from <see cref="HistoryStore"/> and <see cref="HistoryMath"/>: growth, roster changes,
@@ -204,7 +211,7 @@ public sealed class HistoryService(
     /// watched ones; with <see cref="SiteSettings.QuietMembersAnyAlliance"/> any other alliance can be asked for too (its
     /// history comes from whatever the crawler and visitors have read).
     /// </summary>
-    public async Task<QuietMembersVm> QuietMembersAsync(string? selected, CancellationToken ct)
+    public async Task<QuietMembersVm> QuietMembersAsync(string? selected, QuietPaging paging, CancellationToken ct)
     {
         var s = await settings.GetAsync(ct);
         var options = new List<QuietAllianceOption>();
@@ -236,10 +243,10 @@ public sealed class HistoryService(
 
         var pick = options.FirstOrDefault(o => Key(o) == selected) ?? options.FirstOrDefault();
         if (pick is null)
-            return new QuietMembersVm(options, null, [], s.QuietMembersDays, false);
+            return new QuietMembersVm(options, null, EmptyGroups(paging.Size), s.QuietMembersDays, false);
         var aid = aids[pick] ?? await store.AidOfAsync(pick.Kid, pick.Tag, ct);
         if (aid is not { } a)
-            return new QuietMembersVm(options, pick, [], s.QuietMembersDays, false);
+            return new QuietMembersVm(options, pick, EmptyGroups(paging.Size), s.QuietMembersDays, false);
 
         var today = Today;
         var tol = s.HistoryBaselineToleranceDays;
@@ -250,11 +257,48 @@ public sealed class HistoryService(
         var signals = await store.SignalsOfAsync(members, from, ct);
         var latest = await store.LatestAsync(members, ct);
 
-        IReadOnlyDictionary<string, Events.Reliability> reliability = new Dictionary<string, Events.Reliability>();
-        var gids = latest
-            .Values.Where(l => l.GovernorId is not null)
-            .Select(l => l.GovernorId!.Value.ToString(CultureInfo.InvariantCulture))
+        var list = members
+            .Select(u =>
+            {
+                latest.TryGetValue(u, out var l);
+                var p = power.TryGetValue(u, out var ps) ? ps : [];
+                var (kills, tc) = signals.TryGetValue(u, out var sg) ? sg : ([], []);
+                var result = HistoryMath.Quietness([p, kills, tc], today, s.QuietMembersDays, tol);
+                return new QuietMemberVm(new MemberRef(u, l.GovernorId, l.Name), l.Power, result, null);
+            })
+            .OrderBy(m => m.Result.Status)
+            .ThenBy(m => m.Result.LastSignalDay ?? DateOnly.MinValue)
+            .ThenBy(m => m.Member.Name, StringComparer.CurrentCulture)
             .ToList();
+
+        // Each group is paged in memory. Only the rows that are shown get a reliability lookup, below.
+        var groups = new List<QuietGroupVm>();
+        foreach (
+            var (status, name, page) in new (QuietStatus Status, string Name, int? Page)[]
+            {
+                (QuietStatus.Quiet, "quiet", paging.QuietPage),
+                (QuietStatus.RecentSignals, "signals", paging.SignalsPage),
+                (QuietStatus.NotEnoughData, "nodata", paging.NoDataPage),
+            }
+        )
+        {
+            var rows = list.Where(m => m.Result.Status == status).ToList();
+            Paged<QuietMemberVm>? shown = null;
+            if (status == QuietStatus.Quiet || paging.Open.Contains(name) || page is not null)
+            {
+                var req = PageRequest.From(page, paging.Size).ClampTo(rows.Count);
+                shown = new Paged<QuietMemberVm>(rows.Skip(req.Offset).Take(req.Size).ToList(), req.Page, req.Size, rows.Count);
+            }
+
+            groups.Add(new QuietGroupVm(status, rows.Count, shown));
+        }
+
+        var shownRows = groups.Where(g => g.Page is not null).SelectMany(g => g.Page!.Items).ToList();
+        var gids = shownRows
+            .Where(m => m.Member.GovernorId is not null)
+            .Select(m => m.Member.GovernorId!.Value.ToString(CultureInfo.InvariantCulture))
+            .ToList();
+        IReadOnlyDictionary<string, Events.Reliability> reliability = new Dictionary<string, Events.Reliability>();
         if (signups is not null && gids.Count > 0)
         {
             var min = Math.Max(1, s.EventReliabilityMinEvents);
@@ -263,30 +307,28 @@ public sealed class HistoryService(
                 .ToDictionary(kv => kv.Key, kv => kv.Value);
         }
 
-        var list = members
-            .Select(u =>
-            {
-                latest.TryGetValue(u, out var l);
-                var p = power.TryGetValue(u, out var ps) ? ps : [];
-                var (kills, tc) = signals.TryGetValue(u, out var sg) ? sg : ([], []);
-                var result = HistoryMath.Quietness([p, kills, tc], today, s.QuietMembersDays, tol);
-                var gid = l.GovernorId?.ToString(CultureInfo.InvariantCulture);
-                return new QuietMemberVm(
-                    new MemberRef(u, l.GovernorId, l.Name),
-                    l.Power,
-                    result,
-                    gid is not null && reliability.TryGetValue(gid, out var r) ? r : null
-                );
-            })
-            .OrderBy(m => m.Result.Status)
-            .ThenBy(m => m.Result.LastSignalDay ?? DateOnly.MinValue)
-            .ThenBy(m => m.Member.Name, StringComparer.CurrentCulture)
+        QuietMemberVm WithReliability(QuietMemberVm m) =>
+            m.Member.GovernorId is { } g && reliability.TryGetValue(g.ToString(CultureInfo.InvariantCulture), out var r)
+                ? m with
+                {
+                    Reliability = r,
+                }
+                : m;
+
+        var withReliability = groups
+            .Select(g => g.Page is null ? g : g with { Page = g.Page with { Items = g.Page.Items.Select(WithReliability).ToList() } })
             .ToList();
-        return new QuietMembersVm(options, pick, list, s.QuietMembersDays, rosters.Count > 0)
+        return new QuietMembersVm(options, pick, withReliability, s.QuietMembersDays, rosters.Count > 0)
         {
             LatestDay = rosters.Count > 0 ? rosters[^1].Day : null,
         };
     }
+
+    /// <summary>The three groups with nothing in them (no alliance, or no members to show).</summary>
+    private static IReadOnlyList<QuietGroupVm> EmptyGroups(int size) =>
+        new[] { QuietStatus.Quiet, QuietStatus.RecentSignals, QuietStatus.NotEnoughData }
+            .Select(status => new QuietGroupVm(status, 0, new Paged<QuietMemberVm>([], 1, size, 0)))
+            .ToList();
 
     public static string Key(QuietAllianceOption o) => o.Kid.ToString(CultureInfo.InvariantCulture) + "/" + o.Tag;
 

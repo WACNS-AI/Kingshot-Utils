@@ -1,5 +1,6 @@
 using Kingshot_Utils.Data;
 using Kingshot_Utils.History;
+using Kingshot_Utils.Paging;
 using Kingshot_Utils.Tests.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
@@ -81,6 +82,35 @@ public class WatchlistStoreTests : IClassFixture<SiteFactory>
 
         Assert.Equal([904L, 905L], recent.Select(e => e.GovernorId!.Value).Order());
         Assert.True(recent[0].AddedUtc > recent[1].AddedUtc);
+    }
+
+    [Fact]
+    public async Task Paged_list_is_bounded_per_kind_and_ordered_by_added()
+    {
+        for (var i = 1; i <= 7; i++)
+            await _store.AddPlayerAsync(200 + i, null, null);
+        await _store.AddAllianceAsync(1241, "NAM", null, null);
+        await _store.AddAllianceAsync(1242, "ABC", null, null);
+        var players = (await _store.ListAsync()).Where(e => e.Kind == WatchKind.Player).Select(e => e.Id).ToList();
+
+        var page = await _store.ListPagedAsync(WatchKind.Player, PageRequest.From(2, 3));
+
+        Assert.Equal(3, page.Items.Count);
+        Assert.Equal(7, page.Total);
+        Assert.Equal(players.Skip(3).Take(3), page.Items.Select(e => e.Id));
+        Assert.Equal(2, (await _store.ListPagedAsync(WatchKind.Alliance, PageRequest.From(1, 3))).Total);
+    }
+
+    [Fact]
+    public async Task Paged_list_past_the_end_returns_last_page()
+    {
+        for (var i = 1; i <= 7; i++)
+            await _store.AddPlayerAsync(200 + i, null, null);
+
+        var page = await _store.ListPagedAsync(WatchKind.Player, PageRequest.From(9, 3));
+
+        Assert.Equal(3, page.Page);
+        Assert.Single(page.Items);
     }
 
     private sealed class NoEvents : Kingshot_Utils.DomainEvents.IDomainEventPublisher

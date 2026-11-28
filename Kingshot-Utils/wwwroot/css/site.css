@@ -3475,105 +3475,6 @@ main[aria-busy="true"] .stat-strip::before {
   }
 }
 
-/* ------------------------------------------------------------- gift codes -- */
-/* One card per code; the whole code is the copy button (a 44px+ target on phones). */
-.giftcode-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
-  gap: 12px;
-  margin: 0 0 24px;
-  padding: 0;
-  list-style: none;
-}
-
-.giftcode {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px;
-  border: 1px solid var(--ks-hairline);
-  border-radius: var(--ks-radius);
-  background: var(--ks-card);
-}
-
-.giftcode-copy {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-block-size: 52px;
-  padding: 8px 12px;
-  border: 1.5px dashed var(--ks-stitch);
-  border-radius: var(--ks-radius-sm);
-  background: var(--ks-card);
-  color: var(--ks-ink);
-  text-align: start;
-  cursor: pointer;
-}
-
-.giftcode-copy:hover,
-.giftcode-copy:focus-visible {
-  border-style: solid;
-  border-color: var(--ks-ink);
-}
-
-.giftcode-code {
-  color: inherit;
-  font-family: var(--ks-font-mono);
-  font-size: var(--ks-text-xl);
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  overflow-wrap: anywhere;
-}
-
-.giftcode-copy-hint {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 4px;
-  color: var(--ks-mute);
-  font-size: var(--ks-text-sm);
-}
-
-.giftcode-copy svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.giftcode-copy .copy-done,
-.giftcode-copy[data-copied] .copy-icon {
-  display: none;
-}
-
-.giftcode-copy[data-copied] .copy-done {
-  display: inline;
-}
-
-.giftcode-copy[data-copied] .giftcode-copy-hint {
-  color: var(--ks-sage-ink);
-}
-
-.giftcode-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-  margin: 0;
-}
-
-.giftcode-expiry {
-  display: inline-flex;
-  gap: 6px;
-  align-items: baseline;
-}
-
-.giftcode-redeem {
-  margin-block-start: 8px;
-}
-
 /* Admin: review queue and source tables wrap their action buttons. */
 .giftcode-admin-actions {
   display: flex;
@@ -3585,17 +3486,6 @@ main[aria-busy="true"] .stat-strip::before {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
   gap: 12px;
-}
-
-/* A code the viewer's ID already claimed: quieter, with the claim chip doing the talking. */
-.giftcode--claimed .giftcode-copy {
-  border-style: solid;
-  border-color: var(--ks-hairline);
-  opacity: 0.75;
-}
-
-.giftcode-auto {
-  margin-block: 8px 16px;
 }
 
 /* ---------------------------------------------------------------- event sign-ups and the game calendar */
@@ -6147,3 +6037,237 @@ ol.kc-feed {
 }
 
 /* ==== end kc batch 3 ==== */
+
+/* ==== kc batch 6: gifts, watchlist, quiet ==== */
+
+/* Gift codes: a grid of equal-height cards, each code the whole copy button. */
+.kc-codes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  grid-auto-rows: 1fr;
+  gap: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.kc-code-card {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--ks-line);
+  border-radius: var(--ks-radius-lg);
+  background: var(--ks-panel);
+  min-block-size: 8.5rem;
+}
+
+.kc-code-card--new {
+  border-color: var(--ks-line-gold);
+}
+
+.kc-code-card--claimed {
+  opacity: .8;
+}
+
+.kc-code-card--past {
+  opacity: .7;
+}
+
+.kc-code-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 10px;
+  min-block-size: 52px;
+  padding: 8px 12px;
+  border: 1.5px dashed var(--ks-gold-deep);
+  border-radius: var(--ks-radius);
+  background: transparent;
+  color: var(--ks-text);
+  text-align: start;
+  cursor: pointer;
+}
+
+.kc-code-copy:hover,
+.kc-code-copy:focus-visible {
+  border-style: solid;
+  border-color: var(--ks-gold);
+}
+
+.kc-code-copy:focus-visible {
+  outline: 2px solid var(--ks-gold-bright);
+  outline-offset: 2px;
+}
+
+/* The wrap fix: a mono glyph is about .6em wide plus .02em spacing, so the code fits the card's inner width on one line. */
+.kc-code-text {
+  font-family: var(--ks-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: .02em;
+  white-space: nowrap;
+  overflow: hidden;
+  font-size: clamp(.45rem, calc((100cqi - 3rem) / (var(--kc-len, 12) * .64)), 1.375rem);
+}
+
+.kc-code-hint {
+  display: inline-flex;
+  flex: none;
+  align-self: flex-end;
+  gap: 4px;
+  align-items: center;
+  font-size: .8125rem;
+  color: var(--ks-text-mute);
+}
+
+.kc-code-copy svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.kc-code-copy .copy-done,
+.kc-code-copy[data-copied] .copy-icon {
+  display: none;
+}
+
+.kc-code-copy[data-copied] .copy-done {
+  display: inline;
+}
+
+.kc-code-copy[data-copied] .kc-code-hint {
+  color: var(--ks-win);
+}
+
+/* Two lines reserved, so a card with a "New" chip is no taller than one without. */
+.kc-code-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 0;
+  min-block-size: 2.75rem;
+}
+
+.giftcode-redeem {
+  margin-block-start: 8px;
+}
+
+/* Hero facts: a responsive row of stat cells inside .kc-hero. */
+.kc-hero-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 12px;
+}
+
+/* Fold head that is a link: a closed fold with nothing loaded yet. */
+.kc-fold-link {
+  display: flex;
+  justify-content: space-between;
+  min-block-size: 44px;
+  align-items: center;
+  padding: 12px 16px;
+  color: var(--ks-text);
+  text-decoration: none;
+}
+
+.kc-fold-link::after {
+  content: "";
+  flex: none;
+  inline-size: 0;
+  block-size: 0;
+  margin-inline-start: 10px;
+  border-block: 6px solid transparent;
+  border-inline-start: 7px solid currentColor;
+}
+
+.kc-fold-link:focus-visible {
+  outline: 2px solid var(--ks-focus);
+  outline-offset: 2px;
+}
+
+/* Watchlist rows: the .kc-feed-row look with power and remove columns; the name is the row's link (its ::after covers the row) and the remove form sits above that cover. */
+.kc-watch-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+}
+
+.kc-watch-row:hover {
+  border-color: var(--ks-line-gold);
+}
+
+.kc-watch-row:focus-within {
+  outline: 2px solid var(--ks-focus);
+  outline-offset: 2px;
+}
+
+.kc-watch-who {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.kc-watch-name {
+  color: var(--ks-text);
+  text-decoration: none;
+}
+
+.kc-watch-name:focus-visible {
+  outline: none;
+}
+
+.kc-watch-name::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.kc-watch-power {
+  font-family: var(--ks-font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ks-text-mute);
+}
+
+.kc-watch-remove {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  margin: 0;
+}
+
+@media (max-width: 30rem) {
+  .kc-watch-row {
+    grid-template-columns: auto 1fr;
+  }
+
+  .kc-watch-power,
+  .kc-watch-remove {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
+/* Quiet members: a feed-style row, name first, then a meta line. */
+.kc-quiet-row {
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-block-size: 56px;
+}
+
+.kc-quiet-meta {
+  font-size: var(--ks-text-sm);
+  color: var(--ks-text-mute);
+}
+
+/* ==== end kc batch 6 ==== */

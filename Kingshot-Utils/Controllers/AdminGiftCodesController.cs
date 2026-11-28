@@ -20,6 +20,7 @@ public sealed class GiftCodeSettingsForm
     public int? FetchTimeoutSeconds { get; set; }
     public string? RedeemPageUrl { get; set; }
     public string? Intro { get; set; }
+    public bool ShowPast { get; set; }
     public bool ExpiryCheckEnabled { get; set; }
     public int? ExpiryCheckHours { get; set; }
     public string? ExpiryCheckPlayer { get; set; }
@@ -35,6 +36,7 @@ public sealed class GiftCodeSettingsForm
             FetchTimeoutSeconds = s.GiftCodeFetchTimeoutSeconds,
             RedeemPageUrl = s.GiftCodeRedeemPageUrl,
             Intro = s.GiftCodesIntro,
+            ShowPast = s.GiftCodesShowPast,
             ExpiryCheckEnabled = s.GiftCodeExpiryCheckEnabled,
             ExpiryCheckHours = s.GiftCodeExpiryCheckHours,
             ExpiryCheckPlayer = s.GiftCodeExpiryCheckPlayer,
@@ -187,6 +189,7 @@ public sealed class AdminGiftCodesController(
                 GiftCodeFetchTimeoutSeconds = form.FetchTimeoutSeconds!.Value,
                 GiftCodeRedeemPageUrl = url!,
                 GiftCodesIntro = intro,
+                GiftCodesShowPast = form.ShowPast,
                 GiftCodeExpiryCheckEnabled = form.ExpiryCheckEnabled,
                 GiftCodeExpiryCheckHours = expiryHours,
                 GiftCodeExpiryCheckPlayer = expiryPlayer,

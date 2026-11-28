@@ -2551,6 +2551,25 @@
   <data name="HomeKc.Age.Days.Other" xml:space="preserve"><value>قبل {0} يوماً</value></data>
   <!-- end kc batch 2 -->
   <data name="Advisor.Title" xml:space="preserve"><value>مستشار كينغشوت</value></data>
+<!-- kc batch 6 -->
+  <data name="GiftCodes.Hero.Active" xml:space="preserve"><value>الرموز النشطة</value></data>
+  <data name="GiftCodes.Hero.Soonest" xml:space="preserve"><value>أقرب انتهاء</value></data>
+  <data name="GiftCodes.Hero.NoneExpire" xml:space="preserve"><value>لا يوجد موعد انتهاء معلن</value></data>
+  <data name="GiftCodes.Past.Title" xml:space="preserve"><value>الرموز السابقة</value></data>
+  <data name="GiftCodes.Past.Help" xml:space="preserve"><value>رموز منتهية أو منقضية، ولم تعد صالحة.</value></data>
+  <data name="GiftCodes.Past.Empty" xml:space="preserve"><value>لا توجد رموز سابقة بعد.</value></data>
+  <data name="GiftCodes.Past.Ended" xml:space="preserve"><value>انتهى</value></data>
+  <data name="GiftCodes.Past.Show" xml:space="preserve"><value>عرض الرموز السابقة</value></data>
+  <data name="GiftCodes.Past.ListLabel" xml:space="preserve"><value>رموز الهدايا السابقة</value></data>
+  <data name="GiftCodes.Me.CodesTitle" xml:space="preserve"><value>رموزك</value></data>
+  <data name="GiftCodes.Me.Progress" xml:space="preserve"><value>تمت المطالبة بـ {0} من {1} رمزًا</value></data>
+  <data name="Watchlist.Hero.Summary" xml:space="preserve"><value>تتم متابعة {0} تحالفًا و{1} لاعبًا</value></data>
+  <data name="Watchlist.Rank" xml:space="preserve"><value>القوة {0}</value></data>
+  <data name="Quiet.Hero.Summary" xml:space="preserve"><value>{0} صامتون · {1} بإشارات حديثة · {2} بلا بيانات كافية</value></data>
+  <data name="Quiet.Fold.Load" xml:space="preserve"><value>عرض هؤلاء الأعضاء ({0})</value></data>
+  <data name="Admin.GiftCodes.Set.ShowPast" xml:space="preserve"><value>عرض الرموز السابقة في الصفحة العامة</value></data>
+  <data name="Admin.GiftCodes.Set.ShowPastHelp" xml:space="preserve"><value>يضيف قسمًا مطويًا بعنوان «الرموز السابقة» أسفل القائمة.</value></data>
+<!-- end kc batch 6 -->
 <!-- kc batch 4 -->
   <data name="Kvk.Pick.Title" xml:space="preserve"><value>حرب الممالك لأي مملكة؟</value></data>
   <data name="Kvk.Live" xml:space="preserve"><value>مباشر الآن</value></data>

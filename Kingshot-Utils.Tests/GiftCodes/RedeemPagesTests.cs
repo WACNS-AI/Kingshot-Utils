@@ -89,7 +89,7 @@ public class RedeemPagesTests
         var page = await (await s.GetAsync("/gift-codes/me")).Content.ReadAsStringAsync();
         Assert.Contains($"data-me-player=\"{Gid}\"", page);
         Assert.Contains("data-me-code=\"KS1025\" data-me-status=\"queued\"", page);
-        Assert.Contains("giftcode giftcode--claimed\" data-me-code=\"VIP777\" data-me-status=\"success\"", page);
+        Assert.Contains("kc-code-card--claimed\" data-me-code=\"VIP777\" data-me-status=\"success\"", page);
         Assert.Equal(1, page.Split("data-me-redeem").Length - 1); // only the unclaimed code offers "redeem now"
         Assert.Equal("success", await env.StatusAsync(code, Gid));
     }
@@ -164,6 +164,108 @@ public class RedeemPagesTests
         await s.PostFormAsync("/gift-codes/me", "/gift-codes/me/remove", new() { ["governorId"] = Other });
         Assert.NotNull(await env.Players.GetAsync(Other));
         Assert.Null(await env.Players.GetAsync(Gid));
+    }
+
+    [Fact]
+    public async Task Me_page_codes_are_paged_and_results_cover_only_the_page()
+    {
+        using var env = new RedeemEnv();
+        await env.Configure(s => s with { ListPageSize = 5 });
+        long first = 0;
+        for (var i = 1; i <= 12; i++)
+        {
+            var id = await env.PublishAsync($"CODE{i:000}");
+            first = first == 0 ? id : first;
+        }
+        env.KnowPlayer(Gid);
+        await env.Players.RegisterSelfAsync(Gid);
+        await env.Db.ExecuteAsync(
+            "INSERT INTO gift_code_redemptions (code_id, governor_id, status, next_attempt_utc, updated_utc) VALUES (@first, @gid, 'success', UTC_TIMESTAMP(6), UTC_TIMESTAMP(6)) ON DUPLICATE KEY UPDATE status = VALUES(status)",
+            new { first, gid = Gid }
+        );
+        var s = await env.PlayerAsync(Gid);
+
+        var p1 = await (await s.GetAsync("/gift-codes/me")).Content.ReadAsStringAsync();
+        Assert.Equal(5, p1.Split("data-me-code=").Length - 1);
+        Assert.Contains("1 of 12 codes claimed", p1);
+
+        var p3 = await (await s.GetAsync("/gift-codes/me?page=3")).Content.ReadAsStringAsync();
+        Assert.Equal(2, p3.Split("data-me-code=").Length - 1);
+        Assert.Contains("1 of 12 codes claimed", p3);
+        Assert.Contains("data-pager=\"page\"", p3);
+    }
+
+    [Fact]
+    public async Task Me_page_progress_counts_claimed_active_codes()
+    {
+        using var env = new RedeemEnv();
+        var a = await env.PublishAsync("ACT001");
+        var b = await env.PublishAsync("ACT002");
+        var c = await env.PublishAsync("ACT003");
+        await env.PublishAsync("ACT004");
+        var ended = await env.PublishAsync("OLD001");
+        await env.Codes.EndAsync(ended);
+        env.KnowPlayer(Gid);
+        await env.Players.RegisterSelfAsync(Gid);
+        await env.Db.ExecuteAsync(
+            """
+            INSERT INTO gift_code_redemptions (code_id, governor_id, status, next_attempt_utc, updated_utc) VALUES
+            (@a, @gid, 'success', UTC_TIMESTAMP(6), UTC_TIMESTAMP(6)),
+            (@b, @gid, 'success', UTC_TIMESTAMP(6), UTC_TIMESTAMP(6)),
+            (@c, @gid, 'already', UTC_TIMESTAMP(6), UTC_TIMESTAMP(6)),
+            (@ended, @gid, 'success', UTC_TIMESTAMP(6), UTC_TIMESTAMP(6))
+            ON DUPLICATE KEY UPDATE status = VALUES(status)
+            """,
+            new
+            {
+                a,
+                b,
+                c,
+                ended,
+                gid = Gid,
+            }
+        );
+        var s = await env.PlayerAsync(Gid);
+
+        var page = await (await s.GetAsync("/gift-codes/me")).Content.ReadAsStringAsync();
+        Assert.Contains("3 of 4 codes claimed", page);
+    }
+
+    [Fact]
+    public async Task Anonymous_visitor_is_sent_to_sign_in_and_sees_no_ids()
+    {
+        using var env = new RedeemEnv();
+        await env.PublishAsync("VIP777");
+        env.KnowPlayer(Gid);
+        await env.Players.RegisterSelfAsync(Gid);
+        var anonymous = new UserSession(env.Site);
+
+        var me = await anonymous.GetAsync("/gift-codes/me");
+        Assert.Equal(HttpStatusCode.Redirect, me.StatusCode);
+        Assert.StartsWith("/signin?returnUrl=", me.Headers.Location!.OriginalString);
+
+        var list = await (await anonymous.GetAsync("/gift-codes")).Content.ReadAsStringAsync();
+        Assert.DoesNotContain(Gid, list);
+    }
+
+    [Fact]
+    public async Task Remove_form_lives_in_a_closed_fold()
+    {
+        using var env = new RedeemEnv();
+        await env.PublishAsync("VIP777");
+        env.KnowPlayer(Gid);
+        await env.Players.RegisterSelfAsync(Gid);
+        var s = await env.PlayerAsync(Gid);
+
+        var page = await (await s.GetAsync("/gift-codes/me")).Content.ReadAsStringAsync();
+        var removeAt = page.IndexOf("data-me-remove", StringComparison.Ordinal);
+        Assert.True(removeAt > 0);
+        var start = page.LastIndexOf("<details", removeAt, StringComparison.Ordinal);
+        Assert.True(start >= 0);
+        var tag = page[start..page.IndexOf('>', start)];
+        Assert.StartsWith("<details class=\"kc-panel kc-fold\"", tag);
+        Assert.DoesNotContain(" open", tag);
+        Assert.True(page.IndexOf("</details>", removeAt, StringComparison.Ordinal) > removeAt);
     }
 
     [Fact]

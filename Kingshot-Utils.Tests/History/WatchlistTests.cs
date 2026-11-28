@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.RegularExpressions;
 using Kingshot_Utils.Accounts;
 using Kingshot_Utils.History;
 using Kingshot_Utils.Tests.Admin;
@@ -136,5 +137,45 @@ public class WatchlistTests(WatchlistSite site) : IClassFixture<WatchlistSite>, 
 
         Assert.Contains("value=\"500000\"", html);
         Assert.Matches("OnlyToday.*?class=\"na", html.Replace("\n", " "));
+    }
+
+    [Fact]
+    public async Task Watchlist_pages_players_and_alliances_separately()
+    {
+        var settings = Env.Get<Kingshot_Utils.Settings.ISiteSettingsService>();
+        await settings.SaveAsync((await settings.GetAsync()) with { ListPageSize = 2 });
+        try
+        {
+            for (var i = 1; i <= 5; i++)
+                await Store.AddPlayerAsync(100 + i, null, null);
+            for (var i = 1; i <= 3; i++)
+                await Store.AddAllianceAsync(2000 + i, "A" + i, null, null);
+
+            var first = (await Env.GetAsync("/watchlist")).Html;
+            Assert.Equal(2, WatchRows(first, "player"));
+            Assert.Equal(2, WatchRows(first, "alliance"));
+
+            var pp3 = (await Env.GetAsync("/watchlist?pp=3")).Html;
+            Assert.Equal(1, WatchRows(pp3, "player"));
+            Assert.Equal(2, WatchRows(pp3, "alliance"));
+
+            var ap2 = (await Env.GetAsync("/watchlist?ap=2")).Html;
+            Assert.Equal(2, WatchRows(ap2, "player"));
+            Assert.Equal(1, WatchRows(ap2, "alliance"));
+        }
+        finally
+        {
+            await settings.SaveAsync((await settings.GetAsync()) with { ListPageSize = 25 });
+        }
+    }
+
+    /// <summary>The feed rows inside one kind's section.</summary>
+    private static int WatchRows(string html, string kind)
+    {
+        var start = html.IndexOf($"data-watchlist=\"{kind}\"", StringComparison.Ordinal);
+        if (start < 0)
+            return 0;
+        var end = html.IndexOf("</section>", start, StringComparison.Ordinal);
+        return Regex.Matches(html[start..end], "<div class=\"kc-feed-row kc-watch-row").Count;
     }
 }

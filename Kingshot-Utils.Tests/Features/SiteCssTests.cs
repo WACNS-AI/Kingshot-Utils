@@ -19,6 +19,8 @@ public class SiteCssTests
 
     private static string SiteCss => File.ReadAllText(Path.Combine(RepoRoot(), "Kingshot-Utils", "wwwroot", "css", "site.css"));
 
+    private static string CssPath => Path.Combine(RepoRoot(), "Kingshot-Utils", "wwwroot", "css", "site.css");
+
     private static string Layout => File.ReadAllText(Path.Combine(RepoRoot(), "Kingshot-Utils", "Views", "Shared", "_Layout.cshtml"));
 
     private static readonly Regex RootBlock = new(@":root\s*\{([^}]*)\}", RegexOptions.Compiled);
@@ -368,6 +370,34 @@ public class SiteCssTests
     {
         var block = BatchBlock;
         Assert.DoesNotMatch(@"#[0-9A-Fa-f]{3,8}\b|\brgba?\(", Regex.Replace(block, @"var\([^)]*\)", ""));
+    }
+
+    [Fact]
+    public void Batch6_block_is_delimited_and_last()
+    {
+        var css = File.ReadAllText(CssPath);
+        var start = css.IndexOf("/* ==== kc batch 6: gifts, watchlist, quiet ==== */", StringComparison.Ordinal);
+        var end = css.IndexOf("/* ==== end kc batch 6 ==== */", StringComparison.Ordinal);
+        Assert.True(start > 0 && end > start);
+    }
+
+    [Fact]
+    public void Gift_code_text_never_wraps_and_cards_share_a_height()
+    {
+        var css = File.ReadAllText(CssPath);
+        var text = Regex.Match(css, @"\.kc-code-text\s*\{[^}]*\}").Value;
+        Assert.Contains("white-space: nowrap", text);
+        Assert.Contains("var(--kc-len", text);
+        Assert.DoesNotContain("overflow-wrap", text);
+        Assert.Contains("grid-auto-rows: 1fr", Regex.Match(css, @"\.kc-codes\s*\{[^}]*\}").Value);
+    }
+
+    [Fact]
+    public void Old_gift_card_rules_are_gone()
+    {
+        var css = File.ReadAllText(CssPath);
+        Assert.DoesNotContain(".giftcode-list", css);
+        Assert.DoesNotContain(".giftcode-copy", css);
     }
 
     [Fact]
