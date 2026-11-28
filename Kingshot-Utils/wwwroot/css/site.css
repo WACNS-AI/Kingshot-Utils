@@ -6130,6 +6130,146 @@ ol.kc-feed {
   .sc-member-stat {
     display: inline-flex;
     align-items: baseline;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-sort-list .kc-chip {
+    transition: none;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .sc-row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .sc-row-aside {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-switch-item {
+    transition: none;
+  }
+}
+
+/* Player profile, player compare and alliance compare (Task 6) */
+.sc-stat--lead dd {
+  font-family: var(--ks-font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--ks-gold-bright);
+}
+
+.sc-section-fold,
+.sc-compare-fold,
+.sc-hero-row,
+.compare-edit {
+  padding: 0;
+}
+
+.sc-hero-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sc-hero-head {
+  align-items: center;
+}
+
+.sc-hero-head .hero-icon {
+  flex: none;
+}
+
+.sc-hero-title {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.sc-hero-head .hero-name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.sc-hero-head .hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: var(--ks-text-sm);
+  color: var(--ks-text-mute);
+}
+
+.sc-versus {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 10px 14px;
+  margin-block: 14px 10px;
+}
+
+.sc-versus-side {
+  display: flex;
+  flex: 1 1 12rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-block-size: 44px;
+  min-inline-size: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--ks-hairline);
+  border-radius: var(--ks-radius);
+  color: var(--ks-text);
+  text-decoration: none;
+}
+
+.sc-versus-side:hover {
+  border-color: var(--ally, var(--ks-gold));
+}
+
+.sc-versus-side:focus-visible {
+  outline: 2px solid var(--ks-focus);
+  outline-offset: 2px;
+}
+
+.sc-versus-tag {
+  font-family: var(--ks-font-mono);
+  font-weight: 700;
+  direction: ltr;
+}
+
+.sc-versus-name {
+  color: var(--ks-text-mute);
+  overflow-wrap: anywhere;
+}
+
+.sc-versus-mid {
+  align-self: center;
+  font-family: var(--ks-font-display);
+  color: var(--ks-text-mute);
+}
+
+.sc-split {
+  margin-block: 0 4px;
+}
+
+.sc-fold-heading {
+  margin: 0;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+/* ==== end kc batch 3 ==== */
+
 /* ==== kc batch 7: account and system ==== */
 /* Account page. Tokens only; every class here is kc7-. */
 
@@ -6323,7 +6463,6 @@ ol.kc-feed {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sc-sort-list .kc-chip {
   .kc7-acct .kc-btn,
   .kc7-acct .kc-fold-chevron,
   .kc7-provider-btn {
@@ -6331,42 +6470,6 @@ ol.kc-feed {
   }
 }
 
-@media (max-width: 575.98px) {
-  .sc-row {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-
-  .sc-row-aside {
-    grid-column: 2;
-    justify-self: start;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sc-switch-item {
-    transition: none;
-  }
-}
-
-/* Player profile, player compare and alliance compare (Task 6) */
-.sc-stat--lead dd {
-  font-family: var(--ks-font-display);
-  font-size: 1.35rem;
-  font-weight: 700;
-  color: var(--ks-gold-bright);
-}
-
-.sc-section-fold,
-.sc-compare-fold,
-.sc-hero-row,
-.compare-edit {
-  padding: 0;
-}
-
-.sc-hero-list {
-  display: grid;
-  gap: 10px;
-  margin: 0;
 /* Plans page: one card per plan, one column, two or more from 768px */
 .kc7-plans {
   display: grid;
@@ -6376,96 +6479,6 @@ ol.kc-feed {
   list-style: none;
 }
 
-.sc-hero-head {
-  align-items: center;
-}
-
-.sc-hero-head .hero-icon {
-  flex: none;
-}
-
-.sc-hero-title {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 2px;
-  min-inline-size: 0;
-}
-
-.sc-hero-head .hero-name {
-  font-weight: 700;
-  overflow-wrap: anywhere;
-}
-
-.sc-hero-head .hero-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 10px;
-  font-size: var(--ks-text-sm);
-  color: var(--ks-text-mute);
-}
-
-.sc-versus {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
-  gap: 10px 14px;
-  margin-block: 14px 10px;
-}
-
-.sc-versus-side {
-  display: flex;
-  flex: 1 1 12rem;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 8px;
-  min-block-size: 44px;
-  min-inline-size: 0;
-  padding: 8px 12px;
-  border: 1px solid var(--ks-hairline);
-  border-radius: var(--ks-radius);
-  color: var(--ks-text);
-  text-decoration: none;
-}
-
-.sc-versus-side:hover {
-  border-color: var(--ally, var(--ks-gold));
-}
-
-.sc-versus-side:focus-visible {
-  outline: 2px solid var(--ks-focus);
-  outline-offset: 2px;
-}
-
-.sc-versus-tag {
-  font-family: var(--ks-font-mono);
-  font-weight: 700;
-  direction: ltr;
-}
-
-.sc-versus-name {
-  color: var(--ks-text-mute);
-  overflow-wrap: anywhere;
-}
-
-.sc-versus-mid {
-  align-self: center;
-  font-family: var(--ks-font-display);
-  color: var(--ks-text-mute);
-}
-
-.sc-split {
-  margin-block: 0 4px;
-}
-
-.sc-fold-heading {
-  margin: 0;
-  font-size: inherit;
-  line-height: inherit;
-}
-
-/* ==== end kc batch 3 ==== */
 .kc7-plans > li {
   display: grid;
   gap: 12px;
