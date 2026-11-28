@@ -44,7 +44,9 @@ public static class PlayerBatch
                         JsonSerializer.Serialize(p, MightPulseJson.Options),
                         MightPulseStatus.Ok,
                         now,
-                        0,
+                        Math.Max(0, p.AgeSeconds ?? (result.DataTime is { } at
+                            ? (int)Math.Clamp((now - at).TotalSeconds, 0, int.MaxValue)
+                            : result.AgeSeconds ?? 0)),
                         null,
                         null
                     ),

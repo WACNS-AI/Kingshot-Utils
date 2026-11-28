@@ -85,7 +85,7 @@ public class CrawlerJobTests
 
         public Env(Kingshot_Utils.MightPulse.Keys.ApiKeyPool? pool = null)
         {
-            Job = new CrawlerJob(Refresher, Store, Settings, Db, TimeProvider.System, new SummaryCache(TimeProvider.System), pool: pool);
+            Job = new CrawlerJob(Refresher, Store, Settings, Db, new FixedTimeProvider(), new SummaryCache(TimeProvider.System), pool: pool);
         }
 
         public async Task Configure(Func<SiteSettings, SiteSettings> change) => await Settings.SaveAsync(change(await Settings.GetAsync()));
@@ -197,21 +197,34 @@ public class CrawlerJobTests
         Assert.Equal(2, await e.Db.ExecuteScalarAsync<int>("SELECT calls FROM crawl_calls"));
     }
 
-    [Fact]
-    public async Task Only_one_follow_up_and_none_when_turned_off()
+    private sealed class FixedTimeProvider : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => T0;
+    }
+
+    [Theory]
+    [InlineData(20)]
+    [InlineData(3600)]
+    public async Task Only_one_follow_up_and_none_when_turned_off(int retrySeconds)
     {
         using var e = new Env();
         await e.Configure(s => Home(s) with { CrawlerAlliancesPerKingdom = 1 });
         var alliance = Fixture<AllianceDto>("alliance_full.json");
         e.Refresher.Rule = key =>
             key.StartsWith("alliance:", StringComparison.Ordinal)
-                ? new MightPulseResult<object>(MightPulseStatus.Ok, alliance, RetryAfter: TimeSpan.FromHours(1), UpdateQueued: true)
+                ? new MightPulseResult<object>(MightPulseStatus.Ok, alliance, RetryAfter: TimeSpan.FromSeconds(retrySeconds), UpdateQueued: true)
                 : null;
 
         await e.Job.RunOnceAsync(T0, default);
         var key = e.Refresher.Calls.Single(c => c.StartsWith("alliance:", StringComparison.Ordinal));
-        Assert.Equal(T0.Add(CrawlerJob.MaxFollowUpDelay).UtcDateTime, await e.DueOf(key)); // kept inside the 10 minutes
-        var at = T0.Add(CrawlerJob.MaxFollowUpDelay);
+        var delay = TimeSpan.FromSeconds(retrySeconds);
+        var at = T0 + delay;
+        if (delay > CrawlerJob.MaxFollowUpDelay)
+        {
+            Assert.Equal(T0.AddHours(24).UtcDateTime, await e.DueOf(key));
+            return;
+        }
+        Assert.Equal(at.UtcDateTime, await e.DueOf(key));
         await e.Job.RunOnceAsync(at, default);
         Assert.Equal(at.AddHours(24).UtcDateTime, await e.DueOf(key)); // still updating: back to the normal schedule
 

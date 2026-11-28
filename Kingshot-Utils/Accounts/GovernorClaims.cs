@@ -131,10 +131,22 @@ public sealed class GovernorClaimStore(IMySqlDb db, TimeProvider time)
     public Task<IReadOnlyList<GovernorClaim>> RecentDecidedAsync(int take, CancellationToken ct = default) =>
         QueryAsync($"{Select} WHERE c.status <> 'open' ORDER BY c.decided_utc DESC, c.id DESC LIMIT @take", new { take }, ct);
 
-    /// <summary>The account's own claims, newest first.</summary>
+    /// <summary>All open claims and the account's most recent decided claims, newest first.</summary>
     public Task<IReadOnlyList<GovernorClaim>> ForClaimantAsync(long userId, int take, CancellationToken ct = default) =>
         QueryAsync(
-            $"{Select} WHERE c.claimant_user_id = @userId ORDER BY c.created_utc DESC, c.id DESC LIMIT @take",
+            $"""
+            {Select}
+            WHERE c.claimant_user_id = @userId AND (
+                c.status = 'open' OR c.id IN (
+                    SELECT recent.id FROM (
+                        SELECT id FROM governor_claims
+                        WHERE claimant_user_id = @userId AND status <> 'open'
+                        ORDER BY created_utc DESC, id DESC LIMIT @take
+                    ) recent
+                )
+            )
+            ORDER BY c.created_utc DESC, c.id DESC
+            """,
             new { userId, take },
             ct
         );

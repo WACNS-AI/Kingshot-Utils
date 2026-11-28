@@ -322,7 +322,7 @@ public sealed class ResilientMightPulseClient(
                 if (result is not null)
                     break; // the previous key's verdict is the answer
                 if (pool.RefusedEverywhere(key))
-                    return new MightPulseResult<T>(MightPulseStatus.Forbidden, ErrorCode: "mighty_required", ResourceKey: key);
+                    return new MightPulseResult<T>(MightPulseStatus.Forbidden, ErrorCode: "locally_refused", ResourceKey: key);
                 var snap = pool.Snapshot();
                 var tripped = snap.Count > 0 && snap.All(h => h.BreakerOpen);
                 return tripped

@@ -5,6 +5,7 @@ using Kingshot_Utils.Data;
 using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.Infrastructure;
 using Kingshot_Utils.Traffic;
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 
@@ -196,6 +197,31 @@ public class TrafficPageTests
         Assert.True(clamped);
         Assert.Equal(TimeSpan.FromDays(30), q.ToUtc - q.FromUtc);
         Assert.Equal(25, q.Size);
+    }
+
+    [Theory]
+    [InlineData("90d", null)]
+    [InlineData("custom", "2020-01-01")]
+    public void Follow_up_links_preserve_the_clamped_window(string range, string? from)
+    {
+        var now = new DateTime(2026, 11, 23, 17, 20, 0, DateTimeKind.Utc);
+        var form = new TrafficFilterForm { Range = range, From = from };
+        var initial = AdminTrafficController.ToQuery(form, now, 30, 25, out var clamped);
+        var url = AdminTrafficController.Url(form, ("open", "paths"));
+        var values = QueryHelpers.ParseQuery(new Uri("https://example.test" + url).Query);
+        var followUp = new TrafficFilterForm
+        {
+            Range = values["range"].ToString(),
+            From = values["from"].ToString(),
+            To = values["to"].ToString(),
+        };
+
+        var linked = AdminTrafficController.ToQuery(followUp, now.AddDays(1), 30, 25, out _);
+
+        Assert.True(clamped);
+        Assert.Equal(initial.FromUtc, linked.FromUtc);
+        Assert.Equal(initial.ToUtc, linked.ToUtc);
+        Assert.InRange(now, initial.FromUtc, initial.ToUtc.AddTicks(-1));
     }
 
     [Fact]

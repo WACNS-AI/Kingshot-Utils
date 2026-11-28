@@ -373,6 +373,9 @@ public sealed class AccountController(
             return Redirect("/account?r=player#acct-player");
         if (holder is null)
         {
+            if ((await mightPulse.GetPlayerAsync(gid, PlayerIncludes.Base, ct: ct)).Status == MightPulseStatus.NotFound)
+                return Redirect("/account?r=playernotfound#acct-player");
+
             return Redirect(
                 await links.LinkAsync(userId, gid, ct) == GovernorLinkResult.Linked ? "/account?r=player#acct-player" : $"/account/claim?id={gid}"
             );

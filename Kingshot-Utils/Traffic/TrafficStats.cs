@@ -274,14 +274,15 @@ public sealed class TrafficStats(IMySqlDb db, ISiteSettingsService settings, Sum
         var ttl = TimeSpan.FromSeconds(s.SummaryCacheSeconds);
         var (where, args) = Filter(q);
         var hourly = q.ToUtc - q.FromUtc <= HourlyUpTo;
-        var deadline = new QueryLimit(ct, s.SummaryTimeoutSeconds);
+        // Cached queries can outlive a disconnected caller and are still bounded by the per-query time limit.
+        var deadline = new QueryLimit(ttl > TimeSpan.Zero ? CancellationToken.None : ct, s.SummaryTimeoutSeconds);
 
-        var totals = await cache.GetOrAddAsync(CacheKey(q, "totals"), ttl, () => LoadTotals(deadline, where, args));
-        var series = await cache.GetOrAddAsync(CacheKey(q, "series"), ttl, () => LoadSeries(deadline, q, where, args, hourly));
+        var totals = await cache.GetOrAddAsync(CacheKey(q, "totals"), ttl, () => LoadTotals(deadline, where, args), ct);
+        var series = await cache.GetOrAddAsync(CacheKey(q, "series"), ttl, () => LoadSeries(deadline, q, where, args, hourly), ct);
         var tops = new Dictionary<TrafficTopKind, IReadOnlyList<TrafficTop>>();
         foreach (var kind in Enum.GetValues<TrafficTopKind>())
             if (open.Contains(kind))
-                tops[kind] = await cache.GetOrAddAsync(CacheKey(q, kind.ToString()), ttl, () => LoadTop(deadline, kind, where, args));
+                tops[kind] = await cache.GetOrAddAsync(CacheKey(q, kind.ToString()), ttl, () => LoadTop(deadline, kind, where, args), ct);
 
         return new TrafficSummary(totals, series, hourly, tops, time.GetUtcNow().UtcDateTime);
     }

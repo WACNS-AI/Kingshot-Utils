@@ -140,7 +140,8 @@ public sealed class SnapshotRecorder(IMySqlDb db, ILogger<SnapshotRecorder>? log
         );
 
         // A short roster page would report the missing members as "left": only a complete roster is a membership set.
-        if (members.Count == 0 || (memberCount is { } expected && members.Count < expected))
+        var identifiable = members.Where(member => member.Uid is > 0).Select(member => member.Uid).Distinct().Count();
+        if (identifiable == 0 || identifiable != members.Count || (memberCount is { } expected && identifiable < expected))
             return;
         await RosterAsync(aid.Value, day, dataUtc, players.Select(p => p.Uid).Distinct().ToList(), ct);
     }

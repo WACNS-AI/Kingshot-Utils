@@ -211,6 +211,7 @@ public sealed class MightPulseHttpClient : IMightPulseClient
 
             using (doc)
             {
+                var freeCall = IsFreeFollowup(resp);
                 var code = (int)resp.StatusCode;
                 var errorCode = Str(root, "error") ?? Str(root, "code");
                 TimeSpan? retryAfter = HeaderRetryAfter(resp);
@@ -231,7 +232,7 @@ public sealed class MightPulseHttpClient : IMightPulseClient
                     if (root is null)
                         return new MightPulseResult<T>(MightPulseStatus.Unavailable, ErrorCode: "invalid_body");
                     if (Bool(root, "pending") == true)
-                        return new MightPulseResult<T>(MightPulseStatus.Pending, RetryAfter: retryAfter);
+                        return new MightPulseResult<T>(MightPulseStatus.Pending, RetryAfter: retryAfter, FreeCall: freeCall);
                     T? value;
                     try
                     {
@@ -250,7 +251,7 @@ public sealed class MightPulseHttpClient : IMightPulseClient
                             : null,
                         RetryAfter: retryAfter,
                         UpdateQueued: Bool(root, "fresh") == false,
-                        FreeCall: IsFreeFollowup(resp)
+                        FreeCall: freeCall
                     );
                 }
 
@@ -265,7 +266,7 @@ public sealed class MightPulseHttpClient : IMightPulseClient
                     503 when errorCode == "lookup_failed" => MightPulseStatus.LookupFailed,
                     _ => MightPulseStatus.Unavailable,
                 };
-                return new MightPulseResult<T>(status, RetryAfter: retryAfter, ErrorCode: errorCode);
+                return new MightPulseResult<T>(status, RetryAfter: retryAfter, ErrorCode: errorCode, FreeCall: freeCall);
             }
         }
     }
