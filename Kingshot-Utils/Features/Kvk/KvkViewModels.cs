@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
+using Kingshot_Utils.Paging;
 
 namespace Kingshot_Utils.Features.Kvk;
 
@@ -188,6 +189,19 @@ public sealed record KvkVm
 
     public bool HasInProgressDay => Days.Any(d => d.Status == KvkDayStatus.InProgress);
 
+    /// <summary>The prep day a countdown points at: the live day's end, else the next day's start; null when neither has a time.</summary>
+    public KvkCountdownVm? Countdown
+    {
+        get
+        {
+            var live = Days.FirstOrDefault(d => d.Status == KvkDayStatus.InProgress && d.EndIso is not null);
+            if (live is not null)
+                return new KvkCountdownVm(live.Day, live.Numeral, true, live.EndIso!);
+            var next = Days.FirstOrDefault(d => d.Status == KvkDayStatus.Soon && d.BeginIso is not null);
+            return next is null ? null : new KvkCountdownVm(next.Day, next.Numeral, false, next.BeginIso!);
+        }
+    }
+
     /// <summary>Prep days that have finished, and how many of them the home kingdom won.</summary>
     public int DaysEnded => Days.Count(d => d.Status == KvkDayStatus.Ended);
 
@@ -222,25 +236,21 @@ public static class KvkRefresh
     }
 }
 
+/// <summary>The prep day a countdown points at: the live day's end, else the next day's start.</summary>
+public sealed record KvkCountdownVm(int Day, string Numeral, bool Live, string Iso);
+
 public sealed record KvkMatchupRowVm(int Kid, string? Name, int? OpponentKid, string? OpponentName);
 
-public sealed record KvkMatchupsPageVm(int Page, int Pages, int Count, int? FilterKid, IReadOnlyList<KvkMatchupRowVm> Rows);
+/// <summary>The season and stage of the matchup list, with the call's status and freshness.</summary>
+public sealed record KvkSeasonVm(int? Season, string? Stage);
 
-public sealed record KvkMatchupsVm(int? Season, string? Stage, IReadOnlyList<KvkMatchupRowVm> Rows)
-{
-    public const int PageSize = 50;
+/// <summary>The matchup list page: the season (status and freshness) and one SQL-bounded page of pairings.</summary>
+public sealed record KvkMatchupsPageResult(PageResult<KvkSeasonVm> Season, Paged<KvkMatchupRowVm> Rows);
 
-    /// <summary>One page of the rows, optionally only those where <paramref name="filterKid"/> is either side. The page is clamped.</summary>
-    public KvkMatchupsPageVm Slice(int page, int? filterKid)
-    {
-        var rows = filterKid is { } f ? Rows.Where(r => r.Kid == f || r.OpponentKid == f).ToList() : Rows;
-        var pages = Math.Max(1, (int)Math.Ceiling(rows.Count / (double)PageSize));
-        page = Math.Clamp(page, 1, pages);
-        return new KvkMatchupsPageVm(page, pages, rows.Count, filterKid, rows.Skip((page - 1) * PageSize).Take(PageSize).ToList());
-    }
-}
+/// <summary>What the empty state may say: the season's size and whether the kingdom is in the draw.</summary>
+public sealed record KvkEmptyFacts(int? Season, string? Stage, long Pairings, bool KingdomInDraw);
 
 /// <summary>View model for /kvk and /kvk/{kid}: <c>Page</c> is null on the kingdom form.</summary>
-public sealed record KvkPageVm(int? Kid, PageResult<KvkVm>? Page, string? GoValue, bool GoInvalid);
+public sealed record KvkPageVm(int? Kid, PageResult<KvkVm>? Page, string? GoValue, bool GoInvalid, KvkEmptyFacts? Empty = null);
 
-public sealed record KvkMatchupsViewVm(PageResult<KvkMatchupsVm> Data, KvkMatchupsPageVm? Slice, string? FilterValue, bool FilterInvalid);
+public sealed record KvkMatchupsViewVm(KvkMatchupsPageResult Data, string? FilterValue, bool FilterInvalid, int? FilterKid, int? HomeKid);

@@ -1,109 +1,129 @@
 @using System.Globalization
 @using Kingshot_Utils.Features.Kvk
 @using Kingshot_Utils.MightPulse
+@using Kingshot_Utils.Paging
 @model KvkMatchupsViewVm
+@functions {
+    private string StageLabel(string? stage)
+    {
+        if (string.IsNullOrWhiteSpace(stage)) return "";
+        var text = L[$"Kvk.Stage.{stage.Trim().ToLowerInvariant()}"];
+        return text.ResourceNotFound ? stage.Trim() : text.Value;
+    }
+}
 @{
     ViewData["Title"] = L["Kvk.MatchupsTitle"].Value;
-    var data = Model.Data;
-    var m = data.Model;
-    var slice = Model.Slice;
+    var seasonPage = Model.Data.Season;
+    var m = seasonPage.Model;
+    var season = m?.Season;
+    var stage = m?.Stage;
+    var rows = Model.Data.Rows;
+    var isOk = seasonPage.Status == MightPulseStatus.Ok;
     string Pg(int n) => n.ToString(CultureInfo.InvariantCulture);
-    string Href(int n) => "/kvk/matchups?page=" + Pg(n) + (slice?.FilterKid is { } f ? "&kid=" + Pg(f) : "");
+    var total = rows.Total.ToString("N0", NumberHtmlExtensions.DisplayFormat());
 }
 @section Head {
-    @if (data.Status == MightPulseStatus.Pending)
+    @if (seasonPage.Status == MightPulseStatus.Pending)
     {
-        <meta name="retry-after" content="@data.RetryAfterSeconds.ToString(CultureInfo.InvariantCulture)" />
+        <meta name="retry-after" content="@seasonPage.RetryAfterSeconds.ToString(CultureInfo.InvariantCulture)" />
     }
 }
 
 <h1 class="page-title">@L["Kvk.MatchupsTitle"]</h1>
-@if (m?.Season is { } season)
-{
-    <p class="lede">@L["Kvk.MatchupsLede", season.ToString(CultureInfo.CurrentCulture)]</p>
-}
-<partial name="_DataStatus" model="data.DataStatus" />
-<partial name="_ApiProblem" model="data.Status" />
 
-@if (slice is not null)
-{
-    <form class="board-picker" method="get" action="/kvk/matchups" role="search" novalidate>
-        <label class="form-label" for="matchup-kid">@L["Kvk.FilterLabel"]</label>
-        <input class="form-control num@(Model.FilterInvalid ? " is-invalid" : "")" id="matchup-kid" name="kid" type="text"
-               inputmode="numeric" autocomplete="off" spellcheck="false" dir="ltr" maxlength="12"
-               value="@Model.FilterValue" aria-describedby="@(Model.FilterInvalid ? "filter-error" : null)"
-               aria-invalid="@(Model.FilterInvalid ? "true" : null)" />
-        <button type="submit" class="btn btn-primary">@L["Kvk.FilterSubmit"]</button>
-    </form>
-    @if (Model.FilterInvalid)
+<section class="kc-hero kvk-hero kvk-hero--slim kc-rise" aria-labelledby="matchups-title">
+    <span class="kc-sheen" aria-hidden="true"></span>
+    <div class="kvk-hero-top">
+        @if (season is { } s)
+        {
+            <span class="kc-chip">@L["Kvk.Season", s.ToString(CultureInfo.CurrentCulture)]</span>
+        }
+        @if (!string.IsNullOrWhiteSpace(stage))
+        {
+            <span class="kc-chip">@StageLabel(stage)</span>
+        }
+        @if (isOk)
+        {
+            <span class="kc-chip" id="matchups-count">@L["Kvk.PairingCount", total]</span>
+        }
+    </div>
+    @if (season is { } ls)
     {
-        <p class="field-error" id="filter-error" data-validation="KingdomGo">@L["Validation.KingdomGo"]</p>
+        <p class="kc-feed-meta">@L["Kvk.MatchupsLede", ls.ToString(CultureInfo.CurrentCulture)]</p>
     }
+</section>
 
-    @if (slice.Rows.Count == 0)
+<partial name="_DataStatus" model="seasonPage.DataStatus" />
+<partial name="_ApiProblem" model="seasonPage.Status" />
+
+@if (isOk)
+{
+    <section class="kc-panel">
+        <form class="board-picker" method="get" action="/kvk/matchups" role="search" novalidate>
+            <label class="form-label" for="matchup-kid">@L["Kvk.FilterLabel"]</label>
+            <input class="form-control num@(Model.FilterInvalid ? " is-invalid" : "")" id="matchup-kid" name="kid" type="text"
+                   inputmode="numeric" autocomplete="off" spellcheck="false" dir="ltr" maxlength="12"
+                   value="@Model.FilterValue" aria-describedby="@(Model.FilterInvalid ? "filter-error" : null)"
+                   aria-invalid="@(Model.FilterInvalid ? "true" : null)" />
+            <button type="submit" class="kc-btn">@L["Kvk.FilterSubmit"]</button>
+            @if (Model.FilterKid is not null)
+            {
+                <a class="kc-btn kc-btn--ghost" href="/kvk/matchups">@L["Kvk.FilterClear"]</a>
+            }
+        </form>
+        @if (Model.FilterInvalid)
+        {
+            <p class="field-error" id="filter-error" data-validation="KingdomGo">@L["Validation.KingdomGo"]</p>
+        }
+    </section>
+
+    @if (rows.IsEmpty)
     {
-        <p class="meta">@L["Kvk.NoMatchups"]</p>
+        @if (Model.FilterKid is { } fk)
+        {
+            <p class="meta" data-kvk-nopair>@L["Kvk.NoMatchupsFor", Pg(fk)]</p>
+        }
+        else
+        {
+            <p class="meta">@L["Kvk.NoMatchups"]</p>
+        }
     }
     else
     {
-        <p class="meta" id="matchups-count">@L["Kvk.PairingCount", slice.Count.ToString("N0", NumberHtmlExtensions.DisplayFormat())]</p>
-        <div class="table-responsive panel panel--flush">
-            <table class="data-table" aria-describedby="matchups-count">
-                <thead>
-                <tr>
-                    <th scope="col">@L["Kingdoms.Kingdom"]</th>
-                    <th scope="col">@L["Kvk.Opponent"]</th>
-                </tr>
-                </thead>
-                <tbody>
-                @foreach (var r in slice.Rows)
+        <ul class="kvk-pairs" aria-describedby="matchups-count">
+        @foreach (var r in rows.Items)
+        {
+            var isHome = Model.HomeKid is { } h && (r.Kid == h || r.OpponentKid == h);
+            <li class="kvk-pair@(isHome ? " kvk-pair--home" : "")" data-pair="@Pg(r.Kid)">
+                <a class="kvk-pair-side" href="/kvk/@Pg(r.Kid)" aria-label="@L["Kvk.Pair.Open", Pg(r.Kid)]">
+                    <span class="kvk-pair-kid">@L["Players.KingdomLink", Pg(r.Kid)]</span>
+                    @if (!string.IsNullOrWhiteSpace(r.Name))
+                    {
+                        <span class="cell-sub">@Html.GameName(r.Name)</span>
+                    }
+                </a>
+                <span class="kvk-vs" aria-hidden="true">@L["Kvk.Versus"]</span>
+                @if (r.OpponentKid is { } opp)
                 {
-                    <tr>
-                        <th scope="row">
-                            <a href="/kvk/@Pg(r.Kid)">@L["Players.KingdomLink", Pg(r.Kid)]</a>
-                            @if (!string.IsNullOrWhiteSpace(r.Name))
-                            {
-                                <span class="cell-sub">@Html.GameName(r.Name)</span>
-                            }
-                        </th>
-                        <td>
-                            @if (r.OpponentKid is { } opp)
-                            {
-                                <a href="/kvk/@Pg(opp)">@L["Players.KingdomLink", Pg(opp)]</a>
-                                @if (!string.IsNullOrWhiteSpace(r.OpponentName))
-                                {
-                                    <span class="cell-sub">@Html.GameName(r.OpponentName)</span>
-                                }
-                            }
-                            else
-                            {
-                                <span class="cell-mute">@L["Kvk.Bye"]</span>
-                            }
-                        </td>
-                    </tr>
+                    <a class="kvk-pair-side" href="/kvk/@Pg(opp)" aria-label="@L["Kvk.Pair.Open", Pg(opp)]">
+                        <span class="kvk-pair-kid">@L["Players.KingdomLink", Pg(opp)]</span>
+                        @if (!string.IsNullOrWhiteSpace(r.OpponentName))
+                        {
+                            <span class="cell-sub">@Html.GameName(r.OpponentName)</span>
+                        }
+                    </a>
                 }
-                </tbody>
-            </table>
-        </div>
-
-        <nav class="pager" aria-label="@L["Kingdoms.Pager"]">
-            @if (slice.Page > 1)
-            {
-                <a class="pager-link" rel="prev" href="@Href(slice.Page - 1)">@L["Kingdoms.Prev"]</a>
-            }
-            else
-            {
-                <span class="pager-link pager-link--off" aria-hidden="true">@L["Kingdoms.Prev"]</span>
-            }
-            <span class="pager-where num">@L["Kingdoms.PageOf", slice.Page.ToString("N0", NumberHtmlExtensions.DisplayFormat()), slice.Pages.ToString("N0", NumberHtmlExtensions.DisplayFormat())]</span>
-            @if (slice.Page < slice.Pages)
-            {
-                <a class="pager-link" rel="next" href="@Href(slice.Page + 1)">@L["Kingdoms.Next"]</a>
-            }
-            else
-            {
-                <span class="pager-link pager-link--off" aria-hidden="true">@L["Kingdoms.Next"]</span>
-            }
-        </nav>
+                else
+                {
+                    <span class="kvk-pair-side kvk-pair-bye">@L["Kvk.Bye"]</span>
+                }
+                @if (isHome)
+                {
+                    <span class="kc-chip kvk-pair-home">@L["Kvk.HomeChip"]</span>
+                }
+            </li>
+        }
+        </ul>
+        <partial name="_Pager" model='PagerVm.For(rows, "page")' />
     }
 }

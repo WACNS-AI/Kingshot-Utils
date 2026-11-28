@@ -5,6 +5,7 @@ using Kingshot_Utils.Features.Input;
 using Kingshot_Utils.Features.Kvk;
 using Kingshot_Utils.Localization;
 using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.Paging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
@@ -12,7 +13,12 @@ namespace Kingshot_Utils.Controllers;
 
 [Route("kvk")]
 [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
-public sealed class KvkController(KvkService kvk, Kingshot_Utils.Accounts.HomeKingdomResolver homes, BrowseOtherGate browse) : Controller
+public sealed class KvkController(
+    KvkService kvk,
+    Kingshot_Utils.Accounts.HomeKingdomResolver homes,
+    BrowseOtherGate browse,
+    Kingshot_Utils.Settings.ISiteSettingsService settings
+) : Controller
 {
     /// <summary>The home kingdom's KvK when one is configured, otherwise a kingdom form.</summary>
     [HttpGet("")]
@@ -40,14 +46,16 @@ public sealed class KvkController(KvkService kvk, Kingshot_Utils.Accounts.HomeKi
         if (page.Status == MightPulseStatus.NotFound)
         {
             Response.StatusCode = StatusCodes.Status404NotFound;
+            var empty = await kvk.EmptyFactsAsync(kid, ct);
+            return View(nameof(Index), new KvkPageVm(kid, page, null, false, empty));
         }
 
         return View(nameof(Index), new KvkPageVm(kid, page, null, false));
     }
 
-    /// <summary>Every pairing of the season, 50 a page; <c>kid</c> narrows to the pairings of one kingdom.</summary>
+    /// <summary>Every pairing of the season, one SQL-bounded page at a time; <c>kid</c> narrows to the pairings of one kingdom.</summary>
     [HttpGet("matchups"), RequireFeature("kvk.matchups")]
-    public async Task<IActionResult> Matchups(int page, string? kid, CancellationToken ct)
+    public async Task<IActionResult> Matchups(int? page, string? kid, CancellationToken ct)
     {
         int? filter = null;
         var invalid = false;
@@ -59,8 +67,10 @@ public sealed class KvkController(KvkService kvk, Kingshot_Utils.Accounts.HomeKi
                 invalid = true;
         }
 
-        var data = await kvk.GetMatchupsAsync(ct);
-        return View(new KvkMatchupsViewVm(data, data.Model?.Slice(page, filter), kid, invalid));
+        var size = (await settings.GetAsync(ct)).ListPageSize;
+        var data = await kvk.GetMatchupsPageAsync(PageRequest.From(page, size), filter, ct);
+        var home = (await homes.ResolveAsync(ct))?.Kid;
+        return View(new KvkMatchupsViewVm(data, kid, invalid, filter, home));
     }
 
     private static bool ValidKid(int kid) => IdParsing.TryParseKingdomId(kid.ToString(CultureInfo.InvariantCulture), out _);

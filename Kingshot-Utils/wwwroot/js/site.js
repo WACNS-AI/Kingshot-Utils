@@ -315,13 +315,10 @@
     }
 
     function countdowns() {
-        var els = document.querySelectorAll("time[data-countdown][datetime]");
-        if (!els.length) {
-            return;
-        }
         function update() {
             var now = Date.now();
-            els.forEach(function (el) {
+            // Looked up on every tick so a countdown swapped in by an in-place refresh is picked up too.
+            document.querySelectorAll("time[data-countdown][datetime]").forEach(function (el) {
                 var until = new Date(el.getAttribute("datetime")).getTime();
                 if (isNaN(until)) {
                     return;

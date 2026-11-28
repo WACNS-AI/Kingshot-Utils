@@ -2551,4 +2551,24 @@
   <data name="HomeKc.Age.Days.Other" xml:space="preserve"><value>قبل {0} يوماً</value></data>
   <!-- end kc batch 2 -->
   <data name="Advisor.Title" xml:space="preserve"><value>مستشار كينغشوت</value></data>
+<!-- kc batch 4 -->
+  <data name="Kvk.Pick.Title" xml:space="preserve"><value>حرب الممالك لأي مملكة؟</value></data>
+  <data name="Kvk.Live" xml:space="preserve"><value>مباشر الآن</value></data>
+  <data name="Kvk.HomeChip" xml:space="preserve"><value>مملكتك</value></data>
+  <data name="Kvk.Countdown.EndsIn" xml:space="preserve"><value>ينتهي اليوم {0} بعد</value></data>
+  <data name="Kvk.Countdown.StartsIn" xml:space="preserve"><value>يبدأ اليوم {0} بعد</value></data>
+  <data name="Kvk.Result.win" xml:space="preserve"><value>فوز</value></data>
+  <data name="Kvk.Result.loss" xml:space="preserve"><value>خسارة</value></data>
+  <data name="Kvk.Result.tie" xml:space="preserve"><value>تعادل</value></data>
+  <data name="Kvk.H2h.Count" xml:space="preserve"><value>{0} إحصاءات</value></data>
+  <data name="Kvk.Empty.Title" xml:space="preserve"><value>لا توجد حرب ممالك مسجلة للمملكة {0} هذا الموسم</value></data>
+  <data name="Kvk.Empty.Body" xml:space="preserve"><value>ربما لم تدخل المملكة حرب ممالك بعد، أو أن رقمها غير صحيح. جرّب مملكة أخرى أو تصفّح مواجهات هذا الموسم.</value></data>
+  <data name="Kvk.Empty.BodyNoPairings" xml:space="preserve"><value>ربما لم تدخل المملكة حرب ممالك بعد، أو أن رقمها غير صحيح. جرّب مملكة أخرى.</value></data>
+  <data name="Kvk.Empty.NotDrawn" xml:space="preserve"><value>في الموسم {0} توجد {1} مواجهة، والمملكة {2} ليست في أي منها.</value></data>
+  <data name="Kvk.Empty.TileKingdom" xml:space="preserve"><value>افتح المملكة {0}</value></data>
+  <data name="Kvk.Empty.TileAll" xml:space="preserve"><value>كل المواجهات</value></data>
+  <data name="Kvk.FilterClear" xml:space="preserve"><value>عرض كل المواجهات</value></data>
+  <data name="Kvk.NoMatchupsFor" xml:space="preserve"><value>المملكة {0} ليست في أي مواجهة هذا الموسم.</value></data>
+  <data name="Kvk.Pair.Open" xml:space="preserve"><value>افتح حرب الممالك للمملكة {0}</value></data>
+<!-- end kc batch 4 -->
 </root>
