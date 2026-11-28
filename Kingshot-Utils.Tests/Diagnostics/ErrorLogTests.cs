@@ -66,7 +66,7 @@ internal sealed class FailingDb : IMySqlDb
 public class ErrorLogTests
 {
     private const string StrongPassword = "a-long-enough-owner-password-for-tests";
-    private static readonly Regex Reference = new("<code dir=\"ltr\">([0-9a-f]{32})</code>");
+    private static readonly Regex Reference = new("<code[^>]* dir=\"ltr\"[^>]*>([0-9a-f]{32})</code>");
 
     private static SiteFactory Factory(string message = "kaboom", string? environment = null)
     {

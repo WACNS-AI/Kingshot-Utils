@@ -18,7 +18,7 @@ namespace Kingshot_Utils.Tests.Diagnostics;
 
 public class TracingTests
 {
-    private static readonly Regex Reference = new("<code dir=\"ltr\">([0-9a-f]{32})</code>");
+    private static readonly Regex Reference = new("<code[^>]* dir=\"ltr\"[^>]*>([0-9a-f]{32})</code>");
 
     [Fact]
     public async Task Request_log_rows_carry_the_trace_id()
