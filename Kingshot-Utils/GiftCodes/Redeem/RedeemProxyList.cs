@@ -248,6 +248,10 @@ public sealed class RedeemProxyList(ISiteSettingsService settings, ISecretProtec
                     new ParallelOptions { MaxDegreeOfParallelism = parallel, CancellationToken = done.Token },
                     async (p, token) =>
                     {
+                        // Cancelling the loop is not instant: workers already running keep taking items until they
+                        // notice. The working count is the earliest signal, so a full list stops new checks at once.
+                        if (token.IsCancellationRequested || (enough is { } full && Volatile.Read(ref working) >= full))
+                            return;
                         var check = await checker.CheckAsync(p, s.GiftRedeemProxyCheckUrl, timeout, token).ConfigureAwait(false);
                         results[p.Id] = check;
                         progress?.Step();
