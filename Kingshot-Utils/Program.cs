@@ -300,6 +300,12 @@ AdminPasswordGuard.Check(
 // Fail fast, before migrations: no master key (any environment) means no way to read or write stored secrets.
 _ = app.Services.GetRequiredService<Kingshot_Utils.Secrets.MasterKey>();
 
+// A factory reset cut off halfway (marker row left in schema_migrations) is finished first, so the runner sees a clean slate.
+await Kingshot_Utils.Data.Reset.FactoryReset.FinishPendingAsync(
+    app.Services.GetRequiredService<IMySqlDb>(),
+    app.Services.GetRequiredService<ILoggerFactory>().CreateLogger<Kingshot_Utils.Data.Reset.FactoryReset>(),
+    app.Lifetime.ApplicationStopping
+);
 await app.Services.GetRequiredService<MigrationRunner>().ApplyPendingAsync(app.Lifetime.ApplicationStopping);
 await app.Services.GetRequiredService<Kingshot_Utils.MightPulse.Keys.ApiKeyImporter>().ImportIfEmptyAsync(app.Lifetime.ApplicationStopping);
 await app.Services.GetRequiredService<Kingshot_Utils.MightPulse.Keys.ApiKeyPool>().ReloadAsync(app.Lifetime.ApplicationStopping);
