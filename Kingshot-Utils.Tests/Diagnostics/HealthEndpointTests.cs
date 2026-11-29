@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Net;
 using System.Text.Json;
 using Kingshot_Utils.Data;
+using Kingshot_Utils.DomainEvents;
 using Kingshot_Utils.Diagnostics;
 using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.Infrastructure;
@@ -32,27 +33,63 @@ internal sealed class SwitchableDb : IMySqlDb
 
     public DbMode Mode { get; set; }
 
-    public async Task<T?> ExecuteScalarAsync<T>(string sql, object? param = null, CancellationToken ct = default)
+    // Fail and Hang apply to every call, as a real outage would.
+    private async Task Gate(CancellationToken ct)
     {
         if (Mode == DbMode.Fail)
             throw new InvalidOperationException("database is down");
         if (Mode == DbMode.Hang)
             await Task.Delay(TimeSpan.FromSeconds(30), ct);
+    }
+
+    public async Task<T?> ExecuteScalarAsync<T>(string sql, object? param = null, CancellationToken ct = default)
+    {
+        await Gate(ct);
         return await Inner.ExecuteScalarAsync<T>(sql, param, ct);
     }
 
-    public Task<int> ExecuteAsync(string sql, object? param = null, CancellationToken ct = default) => Inner.ExecuteAsync(sql, param, ct);
+    public async Task<int> ExecuteAsync(string sql, object? param = null, CancellationToken ct = default)
+    {
+        await Gate(ct);
+        return await Inner.ExecuteAsync(sql, param, ct);
+    }
 
-    public Task<IReadOnlyList<T>> QueryAsync<T>(string sql, object? param = null, bool readOnly = false, CancellationToken ct = default) =>
-        Inner.QueryAsync<T>(sql, param, readOnly, ct);
+    public async Task<IReadOnlyList<T>> QueryAsync<T>(string sql, object? param = null, bool readOnly = false, CancellationToken ct = default)
+    {
+        await Gate(ct);
+        return await Inner.QueryAsync<T>(sql, param, readOnly, ct);
+    }
 
-    public Task<T?> QuerySingleOrDefaultAsync<T>(string sql, object? param = null, bool readOnly = false, CancellationToken ct = default) =>
-        Inner.QuerySingleOrDefaultAsync<T>(sql, param, readOnly, ct);
+    public async Task<T?> QuerySingleOrDefaultAsync<T>(string sql, object? param = null, bool readOnly = false, CancellationToken ct = default)
+    {
+        await Gate(ct);
+        return await Inner.QuerySingleOrDefaultAsync<T>(sql, param, readOnly, ct);
+    }
 
-    public Task InTransactionAsync(Func<MySqlConnection, MySqlTransaction, Task> work, CancellationToken ct = default) =>
-        Inner.InTransactionAsync(work, ct);
+    public async Task InTransactionAsync(Func<MySqlConnection, MySqlTransaction, Task> work, CancellationToken ct = default)
+    {
+        await Gate(ct);
+        await Inner.InTransactionAsync(work, ct);
+    }
 
-    public Task<MySqlConnection> OpenAsync(bool readOnly = false, CancellationToken ct = default) => Inner.OpenAsync(readOnly, ct);
+    public async Task<MySqlConnection> OpenAsync(bool readOnly = false, CancellationToken ct = default)
+    {
+        await Gate(ct);
+        return await Inner.OpenAsync(readOnly, ct);
+    }
+}
+
+/// <summary>Settings whose cache has expired while the database hangs: every read waits, like the real service would.</summary>
+internal sealed class HangingSettings(ISiteSettingsService inner, SwitchableDb db) : ISiteSettingsService
+{
+    public async Task<SiteSettings> GetAsync(CancellationToken ct = default)
+    {
+        if (db.Mode == SwitchableDb.DbMode.Hang)
+            await Task.Delay(TimeSpan.FromSeconds(30), ct);
+        return await inner.GetAsync(ct);
+    }
+
+    public Task SaveAsync(SiteSettings settings, CancellationToken ct = default) => inner.SaveAsync(settings, ct);
 }
 
 public class HealthEndpointTests
@@ -120,6 +157,34 @@ public class HealthEndpointTests
         Assert.Equal("down", JsonDocument.Parse(text).RootElement.GetProperty("db").GetString());
         Assert.DoesNotContain("database is down", text);
         Assert.DoesNotContain("InvalidOperation", text);
+    }
+
+    [Fact]
+    public async Task Hanging_database_and_settings_still_answer_down_within_the_limit()
+    {
+        var holder = new SwitchableDb();
+        using var f = new SiteFactory().ConfigureTestServices(s =>
+        {
+            s.AddSingleton<IMySqlDb>(sp =>
+            {
+                holder.Inner = new MySqlDb(sp.GetRequiredService<DbOptions>());
+                return holder;
+            });
+            s.AddSingleton<ISiteSettingsService>(sp => new HangingSettings(
+                new SiteSettingsService(sp.GetRequiredService<IMySqlDb>(), sp.GetRequiredService<IDomainEventPublisher>()),
+                holder
+            ));
+        });
+        var client = Anonymous(f);
+        await client.GetAsync("/healthz"); // boots the host while the database still answers
+        holder.Mode = SwitchableDb.DbMode.Hang;
+
+        var watch = Stopwatch.StartNew();
+        var res = await client.GetAsync("/healthz");
+        watch.Stop();
+
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, res.StatusCode);
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(6), $"took {watch.Elapsed}");
     }
 
     [Fact]

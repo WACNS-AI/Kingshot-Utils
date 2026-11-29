@@ -30,32 +30,42 @@ public static class HealthEndpoint
         return span.Equals(Path, StringComparison.OrdinalIgnoreCase);
     }
 
-    public static IEndpointConventionBuilder MapHealthz(this IEndpointRouteBuilder app) =>
-        app.MapGet(
-                Path,
-                async (HttpContext context, IMySqlDb db, IConfiguration config) =>
-                {
-                    context.Response.Headers.CacheControl = "no-store";
-                    var commit = Commit(config);
-                    var ok = false;
-                    using var limit = CancellationTokenSource.CreateLinkedTokenSource(context.RequestAborted);
-                    limit.CancelAfter(DbLimit);
-                    try
-                    {
-                        ok = await db.ExecuteScalarAsync<int>("SELECT 1", ct: limit.Token) == 1;
-                    }
-                    catch
-                    {
-                        if (context.RequestAborted.IsCancellationRequested)
-                            return Results.Empty; // the caller went away; nobody reads an answer
-                    }
+    /// <summary>
+    /// Answers health requests at the very front of the pipeline, right after the real client IP is known: before the
+    /// request log, the IP block list, localization and authorization, which all read settings from the database. A
+    /// hanging database would otherwise hold the probe in those reads (120 s command timeout) before its own 3 s check.
+    /// </summary>
+    public static IApplicationBuilder UseHealthz(this IApplicationBuilder app) =>
+        app.MapWhen(context => IsHealthPath(context.Request.Path.Value), branch => branch.Run(AnswerAsync));
 
-                    return Results.Json(
-                        new { commit, db = ok ? "ok" : "down" },
-                        statusCode: ok ? StatusCodes.Status200OK : StatusCodes.Status503ServiceUnavailable
-                    );
-                }
-            )
-            .AllowAnonymous()
-            .DisableRateLimiting();
+    private static async Task AnswerAsync(HttpContext context)
+    {
+        var response = context.Response;
+        response.Headers.CacheControl = "no-store";
+        response.Headers.XContentTypeOptions = "nosniff";
+        if (!HttpMethods.IsGet(context.Request.Method))
+        {
+            response.Headers.Allow = "GET";
+            response.StatusCode = StatusCodes.Status405MethodNotAllowed;
+            return;
+        }
+
+        var commit = Commit(context.RequestServices.GetRequiredService<IConfiguration>());
+        var db = context.RequestServices.GetRequiredService<IMySqlDb>();
+        var ok = false;
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(context.RequestAborted);
+        limit.CancelAfter(DbLimit);
+        try
+        {
+            ok = await db.ExecuteScalarAsync<int>("SELECT 1", ct: limit.Token) == 1;
+        }
+        catch
+        {
+            if (context.RequestAborted.IsCancellationRequested)
+                return; // the caller went away; nobody reads an answer
+        }
+
+        response.StatusCode = ok ? StatusCodes.Status200OK : StatusCodes.Status503ServiceUnavailable;
+        await response.WriteAsJsonAsync(new { commit, db = ok ? "ok" : "down" }, context.RequestAborted);
+    }
 }
