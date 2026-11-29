@@ -105,6 +105,19 @@ Rolling back: the same two edits in reverse, with the app started from Rider aga
 - **Roll back:** set `/kingshot/IMAGE_TAG` to an earlier `sha-xxxxxxx` tag (GitHub → Packages → kingshot-utils lists them) → start an instance refresh.
 - **Change a secret:** edit the parameter → instance refresh.
 
+## Roll back (Oracle server)
+
+The site on the Oracle server redeploys on every merge to `main`; a rollback is a manual run of the same workflow with an older image. (The AWS steps above are the Auto Scaling Group route and are unchanged.)
+
+1. **Find the last good tag.** GitHub, Actions, **image** workflow history: the commit of the last green run, as `sha-` plus its first 7 characters. Or GitHub, Packages, `kingshot-utils`, which lists every `sha-xxxxxxx` tag.
+2. **Run it.** Actions, **image**, **Run workflow** on `main`, and fill **image_tag** with that tag (for example `sha-1a2b3c4`). Build and test are skipped; the deploy job writes that tag to the server and starts it. A tag that does not exist fails at the image pull step.
+3. **Readiness confirms it.** The last deploy step polls the public `/healthz` every 10 seconds (up to `READY_TIMEOUT_SECONDS`, default 300) until it reports that tag's commit and a working database. Green means the old image is serving. Red means it is not, whatever the earlier steps said.
+4. **Migrations only move forward.** The older image then runs against the newer database. That is safe when the release's migrations only added things (tables, columns, indexes). If a migration renamed, dropped or reshaped something the old image uses, restore the backup taken before the release first (Cloudflare R2, `backups/`), then redeploy the older tag.
+
+### Restore drill
+
+To prove a backup restores, run `sudo /opt/kingshot/restore-drill.sh` on the server. It loads the newest R2 dump into a throwaway `kingshot_restore_drill` database, counts rows, reads the newest migration, drops the database and appends the result to `/var/log/kingshot-restore-drill.log`. It never touches the live `kingshot` database. Paste the printed block into [docs/ops/recovery-drills.md](ops/recovery-drills.md).
+
 ## 10. Running more than one app node
 
 - **Shared, so safe across nodes:** the database, the background-job lock (only one node runs the crawler and refresh jobs; another takes over within a minute if it disappears), the owner-login throttle, and the keys that sign cookies.
