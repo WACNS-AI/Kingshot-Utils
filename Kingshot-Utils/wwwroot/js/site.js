@@ -553,6 +553,51 @@
         };
         setTimeout(poll, 3000);
     }
+
+    // Start from zero (owner): "All" ticks and unticks the four group boxes, and a group box untick clears "All".
+    var resetForm = document.querySelector("[data-reset-form]");
+    if (resetForm) {
+        var allBox = resetForm.querySelector("[data-reset-all]");
+        var groupBoxes = resetForm.querySelectorAll("[data-reset-group-box]");
+        if (allBox) {
+            allBox.addEventListener("change", function () {
+                groupBoxes.forEach(function (b) { b.checked = allBox.checked; });
+            });
+            groupBoxes.forEach(function (b) {
+                b.addEventListener("change", function () {
+                    allBox.checked = Array.prototype.every.call(groupBoxes, function (x) { return x.checked; });
+                });
+            });
+        }
+    }
+
+    // The data wipe (start from zero page): while it runs, show its progress every two seconds and reload when it ends.
+    var wipe = document.querySelector('[data-reset-status="running"][data-reset-url]');
+    if (wipe) {
+        var wipeTemplate = wipe.getAttribute("data-reset-template") || "";
+        var wipePoll = function () {
+            fetch(wipe.getAttribute("data-reset-url"), { headers: { "Accept": "application/json" }, credentials: "same-origin" })
+                .then(function (res) { return res.ok ? res.json() : null; })
+                .then(function (s) {
+                    if (!s) {
+                        return;
+                    }
+                    if (s.state !== "running") {
+                        window.location.reload();
+                        return;
+                    }
+                    var progress = wipe.querySelector("[data-reset-progress]");
+                    if (progress) {
+                        progress.textContent = wipeTemplate
+                            .replace("{0}", String(s.tablesDone))
+                            .replace("{1}", String(s.tablesTotal));
+                    }
+                    setTimeout(wipePoll, 2000);
+                })
+                .catch(function () { setTimeout(wipePoll, 10000); });
+        };
+        setTimeout(wipePoll, 2000);
+    }
 })();
 
 // Live search: a field with data-suggest-url shows stored matches under it while the visitor types, so results

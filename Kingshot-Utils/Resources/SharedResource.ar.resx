@@ -731,6 +731,36 @@
   <data name="Admin.Settings.Retention" xml:space="preserve"><value>مدة حفظ سجل التحديث (بالأيام)</value></data>
   <data name="Admin.Settings.RetentionHelp" xml:space="preserve"><value>تُحذف سجلات التحديث الأقدم من هذه المدة مرة يوميًا. 0 يحفظها للأبد.</value></data>
   <data name="Admin.Tab.Data" xml:space="preserve"><value>البيانات المخزّنة</value></data>
+  <data name="Admin.Tab.DataReset" xml:space="preserve"><value>البدء من الصفر</value></data>
+  <data name="Admin.Reset.Title" xml:space="preserve"><value>البدء من الصفر</value></data>
+  <data name="Admin.Reset.Heading" xml:space="preserve"><value>مسح البيانات المجمّعة</value></data>
+  <data name="Admin.Reset.Help" xml:space="preserve"><value>اختر مجموعات البيانات المجمّعة التي تريد مسحها لتحرير المساحة التي تشغلها. لا تمسّ هذه المجموعات الأعضاء ولا اشتراكاتهم ولا إعدادات الموقع ولا طلبات إزالة اللاعبين. يستمر الموقع في العمل أثناء المسح، وتمتلئ صفحات البحث والممالك واللاعبين من جديد مع عودة البيانات عبر الزاحف والزوار.</value></data>
+  <data name="Admin.Reset.Backup" xml:space="preserve"><value>لا يمكن التراجع عن المسح. تعمل نسخة احتياطية على الخادم كل ليلة، ويوضح الملف docs/ops/recovery-drills.md متى جرى آخر اختبار للاستعادة.</value></data>
+  <data name="Admin.Reset.All" xml:space="preserve"><value>كل المجموعات (مع الإبقاء على الأعضاء والاشتراكات والإعدادات)</value></data>
+  <data name="Admin.Reset.Group.GameData" xml:space="preserve"><value>بيانات اللعبة: النسخ المخزّنة والسجل التاريخي وفهرس البحث وقائمة الزاحف والصور المخزّنة</value></data>
+  <data name="Admin.Reset.Group.Logs" xml:space="preserve"><value>السجلات: الزيارات والأخطاء وسجل الموقع وسجل التدقيق واستدعاءات الواجهة ومحاولات الدخول الفاشلة</value></data>
+  <data name="Admin.Reset.Group.GiftCodes" xml:space="preserve"><value>رموز الهدايا: الرموز وعمليات الفحص ونتائج الاستبدال</value></data>
+  <data name="Admin.Reset.Group.Events" xml:space="preserve"><value>الفعاليات: الفعاليات والتسجيلات وتشكيلات الفرق وصيد الدب</value></data>
+  <data name="Admin.Reset.Size" xml:space="preserve"><value>نحو {0} صف، {1} ميغابايت</value></data>
+  <data name="Admin.Reset.ConfirmLabel" xml:space="preserve"><value>اكتب {0} للتأكيد</value></data>
+  <data name="Admin.Reset.Start" xml:space="preserve"><value>مسح البيانات المحددة</value></data>
+  <data name="Admin.Reset.RebuildRunning" xml:space="preserve"><value>إعادة بناء فهرس البحث قيد التشغيل. أوقفها أو انتظر انتهاءها قبل مسح البيانات.</value></data>
+  <data name="Admin.Reset.Status.Label" xml:space="preserve"><value>التقدّم</value></data>
+  <data name="Admin.Reset.Status.Last" xml:space="preserve"><value>آخر مسح</value></data>
+  <data name="Admin.Reset.Status.Idle" xml:space="preserve"><value>لم يُمسح شيء بعد.</value></data>
+  <data name="Admin.Reset.Status.Running" xml:space="preserve"><value>قيد التشغيل</value></data>
+  <data name="Admin.Reset.Status.Progress" xml:space="preserve"><value>تم مسح {0} من {1} جدولًا</value></data>
+  <data name="Admin.Reset.Status.Done" xml:space="preserve"><value>انتهى</value></data>
+  <data name="Admin.Reset.Status.Failed" xml:space="preserve"><value>فشل</value></data>
+  <data name="Admin.Reset.Done.started" xml:space="preserve"><value>بدأ المسح. يعمل في الخلفية وتعرض هذه الصفحة تقدّمه.</value></data>
+  <data name="Admin.Reset.Done.already" xml:space="preserve"><value>لم يبدأ شيء: هناك عملية مسح أو إعادة بناء لفهرس البحث قيد التشغيل بالفعل.</value></data>
+  <data name="Admin.Reset.Done.factory" xml:space="preserve"><value>تمت إعادة ضبط المصنع. يُعاد تشغيل الموقع الآن وسيبني قاعدة بياناته من جديد.</value></data>
+  <data name="Admin.Reset.Kept.Heading" xml:space="preserve"><value>ما يبقى دائمًا</value></data>
+  <data name="Admin.Reset.Kept.Help" xml:space="preserve"><value>تحتوي هذه الجداول على الأعضاء واشتراكاتهم (بما فيها التسجيل في الاستبدال التلقائي) وإعدادات الموقع وقائمة إزالة اللاعبين. لا تمسحها أي من المجموعات أعلاه.</value></data>
+  <data name="Admin.Reset.Factory.Title" xml:space="preserve"><value>خطر: إعادة ضبط المصنع</value></data>
+  <data name="Admin.Reset.Factory.Help" xml:space="preserve"><value>تحذف إعادة ضبط المصنع كل شيء، بما في ذلك الأعضاء واشتراكاتهم والإعدادات والمفاتيح. لا يبقى إلا قائمة إزالة اللاعبين حتى لا يعود اللاعبون المُزالون.</value></data>
+  <data name="Admin.Reset.Factory.Restart" xml:space="preserve"><value>بعد ذلك يوقف الموقع نفسه ثم يبدأ من جديد تلقائيًا ويبني قاعدة بيانات فارغة. سيتم تسجيل خروجك؛ سجّل الدخول بكلمة مرور المالك الأولية من إعدادات الخادم.</value></data>
+  <data name="Admin.Reset.Factory.Button" xml:space="preserve"><value>إعادة ضبط الموقع بالكامل</value></data>
   <data name="Admin.Data.Title" xml:space="preserve"><value>البيانات المخزّنة</value></data>
   <data name="Admin.Data.Heading" xml:space="preserve"><value>البيانات المخزّنة</value></data>
   <data name="Admin.Data.Help" xml:space="preserve"><value>ملخص بيانات MightPulse المحفوظة التي يستخدمها الموقع.</value></data>

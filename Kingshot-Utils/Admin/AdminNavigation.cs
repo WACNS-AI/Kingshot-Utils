@@ -41,6 +41,7 @@ public static class AdminNavigation
             new("usage", "/admin/usage", "Admin.Tab.Usage"),
             new("crawler", "/admin/crawler", "Admin.Tab.Crawler"),
             new("data", "/admin/data", "Admin.Tab.Data"),
+            new("datareset", "/admin/data/reset", "Admin.Tab.DataReset"),
             new("history", "/admin/history", "Admin.Tab.History"),
         ]),
         new("site", "Admin.Cat.SiteSecurity", [

@@ -731,6 +731,36 @@
   <data name="Admin.Settings.Retention" xml:space="preserve"><value>Refresh log retention (days)</value></data>
   <data name="Admin.Settings.RetentionHelp" xml:space="preserve"><value>Refresh log entries older than this are deleted once a day. 0 keeps them forever.</value></data>
   <data name="Admin.Tab.Data" xml:space="preserve"><value>Stored data</value></data>
+  <data name="Admin.Tab.DataReset" xml:space="preserve"><value>Start from zero</value></data>
+  <data name="Admin.Reset.Title" xml:space="preserve"><value>Start from zero</value></data>
+  <data name="Admin.Reset.Heading" xml:space="preserve"><value>Clear collected data</value></data>
+  <data name="Admin.Reset.Help" xml:space="preserve"><value>Choose which groups of collected data to clear and free the space they use. Members, their subscriptions, site setup and player removals are never touched by these groups. The site keeps running while data is cleared; search, kingdoms and player pages fill in again as the crawler and visitors bring data back.</value></data>
+  <data name="Admin.Reset.Backup" xml:space="preserve"><value>Clearing cannot be undone. A backup runs on the host every night; docs/ops/recovery-drills.md says when the restore drill was last run.</value></data>
+  <data name="Admin.Reset.All" xml:space="preserve"><value>All groups (keeps members, subscriptions and setup)</value></data>
+  <data name="Admin.Reset.Group.GameData" xml:space="preserve"><value>Game data: stored copies, history, search index, crawler queue, cached images</value></data>
+  <data name="Admin.Reset.Group.Logs" xml:space="preserve"><value>Logs: traffic, errors, site log, audit log, API calls, failed sign-ins</value></data>
+  <data name="Admin.Reset.Group.GiftCodes" xml:space="preserve"><value>Gift codes: codes, checks and redemption results</value></data>
+  <data name="Admin.Reset.Group.Events" xml:space="preserve"><value>Events: events, sign-ups, line-ups and bear hunts</value></data>
+  <data name="Admin.Reset.Size" xml:space="preserve"><value>about {0} rows, {1} MB</value></data>
+  <data name="Admin.Reset.ConfirmLabel" xml:space="preserve"><value>Type {0} to confirm</value></data>
+  <data name="Admin.Reset.Start" xml:space="preserve"><value>Clear the selected data</value></data>
+  <data name="Admin.Reset.RebuildRunning" xml:space="preserve"><value>A search index rebuild is running. Stop it or wait for it to end before clearing data.</value></data>
+  <data name="Admin.Reset.Status.Label" xml:space="preserve"><value>Progress</value></data>
+  <data name="Admin.Reset.Status.Last" xml:space="preserve"><value>Last clearing</value></data>
+  <data name="Admin.Reset.Status.Idle" xml:space="preserve"><value>Nothing has been cleared yet.</value></data>
+  <data name="Admin.Reset.Status.Running" xml:space="preserve"><value>Running</value></data>
+  <data name="Admin.Reset.Status.Progress" xml:space="preserve"><value>{0} of {1} tables cleared</value></data>
+  <data name="Admin.Reset.Status.Done" xml:space="preserve"><value>Finished</value></data>
+  <data name="Admin.Reset.Status.Failed" xml:space="preserve"><value>Failed</value></data>
+  <data name="Admin.Reset.Done.started" xml:space="preserve"><value>Clearing started. It runs in the background; this page shows its progress.</value></data>
+  <data name="Admin.Reset.Done.already" xml:space="preserve"><value>Nothing was started: a clearing or a search index rebuild is already running.</value></data>
+  <data name="Admin.Reset.Done.factory" xml:space="preserve"><value>Factory reset done. The site is restarting and will rebuild its database.</value></data>
+  <data name="Admin.Reset.Kept.Heading" xml:space="preserve"><value>Always kept</value></data>
+  <data name="Admin.Reset.Kept.Help" xml:space="preserve"><value>These tables hold members and their subscriptions (including auto-redeem sign-ups), site setup and the player removal list. No group above clears them.</value></data>
+  <data name="Admin.Reset.Factory.Title" xml:space="preserve"><value>Danger: factory reset</value></data>
+  <data name="Admin.Reset.Factory.Help" xml:space="preserve"><value>A factory reset deletes everything, including members, their subscriptions, settings and keys. Only the player removal list is kept, so removed players do not come back.</value></data>
+  <data name="Admin.Reset.Factory.Restart" xml:space="preserve"><value>The site then stops itself and starts again by itself, rebuilding an empty database. You will be signed out; sign in with the initial owner password from the server settings.</value></data>
+  <data name="Admin.Reset.Factory.Button" xml:space="preserve"><value>Reset the whole site</value></data>
   <data name="Admin.Data.Title" xml:space="preserve"><value>Stored data</value></data>
   <data name="Admin.Data.Heading" xml:space="preserve"><value>Stored data</value></data>
   <data name="Admin.Data.Help" xml:space="preserve"><value>Summary of saved MightPulse data used by the site.</value></data>

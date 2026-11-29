@@ -195,6 +195,7 @@ builder.Services.AddSingleton<Kingshot_Utils.Search.SearchRebuildJob>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Search.SearchRebuildJob>());
 
 // The owner's "start from zero": clears chosen data groups in the background.
+builder.Services.AddSingleton<Kingshot_Utils.Data.Reset.IFactoryReset, Kingshot_Utils.Data.Reset.FactoryReset>();
 builder.Services.AddSingleton<Kingshot_Utils.Data.Reset.DataReset>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Data.Reset.DataReset>());
 builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Traffic.RequestLogWriter>());
