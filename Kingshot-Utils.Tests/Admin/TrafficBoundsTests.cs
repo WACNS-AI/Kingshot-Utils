@@ -51,6 +51,7 @@ internal sealed class CountingDb(IMySqlDb inner, Func<CancellationToken, Task>? 
     public Task<MySqlConnection> OpenAsync(bool readOnly = false, CancellationToken ct = default) => inner.OpenAsync(readOnly, ct);
 }
 
+[Collection(TimingSensitive.Name)]
 public class TrafficBoundsTests
 {
     private static readonly IReadOnlySet<TrafficTopKind> NoTops = new HashSet<TrafficTopKind>();
@@ -204,21 +205,22 @@ public class TrafficBoundsTests
     {
         using var f = new SiteFactory();
         var settings = f.Services.GetRequiredService<ISiteSettingsService>();
-        await settings.SaveAsync((await settings.GetAsync()) with { SummaryTimeoutSeconds = 1, SummaryCacheSeconds = 0 });
+        await settings.SaveAsync((await settings.GetAsync()) with { SummaryTimeoutSeconds = 3, SummaryCacheSeconds = 0 });
         var stats = f.Services.GetRequiredService<TrafficStats>();
-        // Each query sleeps half the limit: five of them take about 2.5 s together, yet none is over its own 1 s limit.
+        // Each query sleeps 0.8 s: five of them take about 4 s together, past the 3 s limit, yet each one keeps 2.2 s of
+        // headroom under its own limit (a busy CI runner adds delay per query; half a second of headroom was not enough).
         stats.SqlTransform = s =>
             s.Contains("AS Requests", StringComparison.Ordinal)
             || s.Contains("AS Bucket", StringComparison.Ordinal)
             || s.Contains("AS Name", StringComparison.Ordinal)
-                ? "SELECT SLEEP(0.5) AS Requests, 0 AS UniqueIps, 0 AS Users, 0 AS ClientErrors, 0 AS ServerErrors, 0 AS AvgMs"
+                ? "SELECT SLEEP(0.8) AS Requests, 0 AS UniqueIps, 0 AS Users, 0 AS ClientErrors, 0 AS ServerErrors, 0 AS AvgMs"
                 : s;
         var open = new HashSet<TrafficTopKind> { TrafficTopKind.Paths, TrafficTopKind.Ips, TrafficTopKind.Devices };
 
         var watch = System.Diagnostics.Stopwatch.StartNew();
         var summary = await stats.SummaryAsync(Window(DateTime.UtcNow), open);
 
-        Assert.True(watch.Elapsed > TimeSpan.FromSeconds(2), $"expected the queries to add up past the limit, took {watch.Elapsed}");
+        Assert.True(watch.Elapsed > TimeSpan.FromSeconds(3), $"expected the queries to add up past the limit, took {watch.Elapsed}");
         Assert.Equal(3, summary.Tops.Count);
     }
 
