@@ -1,0 +1,225 @@
+using System.Net;
+using Kingshot_Utils.GiftCodes.Redeem;
+using Kingshot_Utils.Jobs;
+using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.MightPulse.Dtos;
+using Kingshot_Utils.Settings;
+using Kingshot_Utils.Tests.GiftCodes;
+using Kingshot_Utils.Tests.Infrastructure;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Kingshot_Utils.Tests.Jobs;
+
+/// <summary>
+/// What each background job writes to <c>job_status</c> after a normal run, a failing run and when switched off or paused.
+/// The crawler's and the search rebuild's tests sit with their other tests.
+/// </summary>
+public class JobsReportStatusTests
+{
+    private static async Task<JobStatusRow> RowAsync(JobStatus status, string job) => (await status.AllAsync()).Single(r => r.Job == job);
+
+    // ------------------------------------------------------------------ gift-codes --
+
+    [Fact]
+    public async Task Gift_code_check_reports_success_and_when_the_next_one_is_due()
+    {
+        using var env = new GiftCodeEnv().ServeDefaults();
+        var status = env.Get<JobStatus>();
+
+        Assert.True(await env.NewJob(status).TickAsync(env.Clock.GetUtcNow(), CancellationToken.None));
+
+        var row = await RowAsync(status, JobNames.GiftCodes);
+        Assert.Equal(JobState.Idle, row.State);
+        Assert.Equal(GiftCodeEnv.T0, row.LastSuccessUtc);
+        Assert.Equal(GiftCodeEnv.T0.AddMinutes(60), row.NextRunUtc); // the default interval is 60 minutes
+        Assert.Null(row.LastError);
+    }
+
+    [Fact]
+    public async Task Gift_code_check_reports_failed_when_every_source_fails_and_a_quiet_tick_keeps_that()
+    {
+        using var env = new GiftCodeEnv(); // nothing is served: every source fails
+        foreach (var url in new[] { GiftCodeEnv.KingshotNet, GiftCodeEnv.PocketGamer, GiftCodeEnv.Beebom, GiftCodeEnv.KingshotOptimizer })
+            env.Web.On(url, HttpStatusCode.InternalServerError, "<html>Oops</html>");
+        var status = env.Get<JobStatus>();
+        var job = env.NewJob(status);
+
+        Assert.True(await job.TickAsync(env.Clock.GetUtcNow(), CancellationToken.None));
+
+        var row = await RowAsync(status, JobNames.GiftCodes);
+        Assert.Equal(JobState.Failed, row.State);
+        Assert.False(string.IsNullOrWhiteSpace(row.LastError));
+        Assert.Null(row.LastSuccessUtc);
+    }
+
+    [Fact]
+    public async Task Gift_code_check_reports_off_when_switched_off()
+    {
+        using var env = new GiftCodeEnv().ServeDefaults();
+        await env.Configure(s => s with { GiftCodeCheckEnabled = false });
+        var status = env.Get<JobStatus>();
+
+        await env.NewJob(status).TickAsync(env.Clock.GetUtcNow(), CancellationToken.None);
+
+        Assert.Equal(JobState.Off, (await RowAsync(status, JobNames.GiftCodes)).State);
+    }
+
+    // ------------------------------------------------------------------ gift-redeem --
+
+    private const string Gid = "123456789";
+
+    private static async Task<RedeemEnv> WithQueuedCodeAsync()
+    {
+        var env = new RedeemEnv();
+        env.KnowPlayer(Gid);
+        await env.Players.RegisterSelfAsync(Gid);
+        await env.PublishAsync("VIP777");
+        return env;
+    }
+
+    [Fact]
+    public async Task Redemption_reports_idle_after_a_batch_with_the_queue_left()
+    {
+        using var env = await WithQueuedCodeAsync();
+        await env.PublishAsync("VIP888");
+        var status = env.Get<JobStatus>();
+
+        Assert.Equal(2, await env.NewJob(status).RunBatchAsync(CancellationToken.None));
+
+        var row = await RowAsync(status, JobNames.GiftRedeem);
+        Assert.Equal(JobState.Idle, row.State);
+        Assert.Equal(RedeemEnv.T0, row.LastSuccessUtc);
+        Assert.Equal(RedeemEnv.T0 + GiftCodeRedeemJob.Tick, row.NextRunUtc);
+        Assert.Equal(0, row.Backlog);
+    }
+
+    [Fact]
+    public async Task Redemption_reports_the_backlog_of_queued_redemptions_while_paused_by_the_owner()
+    {
+        using var env = await WithQueuedCodeAsync();
+        await env.Queue.PauseAsync(GiftRedeemService.PauseOwner, null);
+        var status = env.Get<JobStatus>();
+
+        Assert.Equal(0, await env.NewJob(status).RunBatchAsync(CancellationToken.None));
+
+        var row = await RowAsync(status, JobNames.GiftRedeem);
+        Assert.Equal(JobState.Paused, row.State);
+        Assert.Equal(1, row.Backlog);
+        Assert.Empty(env.Game.Calls);
+    }
+
+    [Fact]
+    public async Task Redemption_reports_paused_when_a_captcha_stops_the_batch()
+    {
+        using var env = await WithQueuedCodeAsync();
+        env.Game.Default = new RedeemAnswer(RedeemOutcome.NeedsManual, "CAPTCHA_CHECK_TOO_FREQUENT");
+        var status = env.Get<JobStatus>();
+
+        await env.NewJob(status).RunBatchAsync(CancellationToken.None);
+
+        var row = await RowAsync(status, JobNames.GiftRedeem);
+        Assert.Equal(JobState.Paused, row.State);
+        Assert.Equal(RedeemEnv.T0, row.LastSuccessUtc); // the batch itself ran fine
+    }
+
+    [Fact]
+    public async Task Redemption_reports_off_when_switched_off_and_idle_when_nothing_is_queued()
+    {
+        using var env = new RedeemEnv();
+        var status = env.Get<JobStatus>();
+
+        await env.NewJob(status).RunBatchAsync(CancellationToken.None);
+        Assert.Equal(JobState.Idle, (await RowAsync(status, JobNames.GiftRedeem)).State);
+
+        await env.Configure(s => s with { GiftRedeemEnabled = false });
+        await env.NewJob(status).RunBatchAsync(CancellationToken.None);
+        Assert.Equal(JobState.Off, (await RowAsync(status, JobNames.GiftRedeem)).State);
+    }
+
+    [Fact]
+    public async Task Redemption_reports_failed_and_rethrows_when_a_batch_breaks()
+    {
+        using var env = await WithQueuedCodeAsync();
+        env.Game.OnCall = () => throw new InvalidOperationException("the game service blew up");
+        var status = env.Get<JobStatus>();
+
+        var outcome = await Record.ExceptionAsync(() => env.NewJob(status).RunBatchAsync(CancellationToken.None));
+
+        Assert.NotNull(outcome);
+        var row = await RowAsync(status, JobNames.GiftRedeem);
+        Assert.Equal(JobState.Failed, row.State);
+        Assert.Contains("blew up", row.LastError);
+    }
+
+    [Fact]
+    public async Task Two_workers_never_process_the_same_queued_redemption()
+    {
+        using var env = await WithQueuedCodeAsync();
+        var due = Assert.Single(await env.Queue.DueAsync(10));
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        env.Game.Hold = _ =>
+        {
+            started.TrySetResult();
+            return release.Task;
+        };
+
+        // The first worker (one node) claims the row and is held inside the game call; a second one (a restart, a retry
+        // or another node) that was handed the same due row meanwhile must find the claim taken.
+        var first = env.Queue.ProcessAsync(due);
+        await started.Task.WaitAsync(TimeSpan.FromSeconds(30));
+        var second = await env.Queue.ProcessAsync(due);
+        Assert.Null(second);
+        Assert.Empty(await env.Queue.DueAsync(10)); // and it is not due again while claimed
+
+        release.SetResult();
+        Assert.Equal(RedeemOutcome.Success, await first);
+        Assert.Single(env.Game.Calls);
+        Assert.Equal("success", await env.StatusAsync(due.CodeId, Gid));
+    }
+
+    // ------------------------------------------------------------------ roster-sync --
+
+    [Fact]
+    public async Task Roster_sync_reports_success_then_idle_with_the_next_due_time()
+    {
+        using var env = new RedeemEnv();
+        env.MightPulse.Alliance.Returns(TestFixtures.Load<AllianceDto>("alliance_full.json"));
+        await env.Configure(s => s with { GiftRedeemSyncAlliances = ["1241/NAM"], GiftRedeemSyncHours = 24 });
+        var status = env.Get<JobStatus>();
+        var sync = env.NewRosterSync(status);
+
+        Assert.True(await sync.SyncIfDueAsync(CancellationToken.None));
+        var done = await RowAsync(status, JobNames.RosterSync);
+        Assert.Equal(JobState.Idle, done.State);
+        Assert.Equal(RedeemEnv.T0, done.LastSuccessUtc);
+        Assert.Equal(RedeemEnv.T0.AddHours(24), done.NextRunUtc);
+
+        env.Clock.Advance(TimeSpan.FromHours(1));
+        Assert.False(await sync.SyncIfDueAsync(CancellationToken.None));
+        var quiet = await RowAsync(status, JobNames.RosterSync);
+        Assert.Equal(JobState.Idle, quiet.State);
+        Assert.Equal(RedeemEnv.T0, quiet.LastSuccessUtc); // a quiet tick only refreshes the heartbeat
+        Assert.Equal(env.Clock.GetUtcNow(), quiet.UpdatedUtc);
+    }
+
+    [Fact]
+    public async Task Roster_sync_reports_failed_when_a_roster_cannot_be_read_and_off_when_no_alliance_is_chosen()
+    {
+        using var env = new RedeemEnv();
+        env.MightPulse.Alliance.Returns(MightPulseStatus.Unavailable);
+        await env.Configure(s => s with { GiftRedeemSyncAlliances = ["1241/NAM"], GiftRedeemSyncHours = 24 });
+        var status = env.Get<JobStatus>();
+        var sync = env.NewRosterSync(status);
+
+        await sync.SyncIfDueAsync(CancellationToken.None);
+
+        var failed = await RowAsync(status, JobNames.RosterSync);
+        Assert.Equal(JobState.Failed, failed.State);
+        Assert.Contains("1241/NAM", failed.LastError);
+
+        await env.Configure(s => s with { GiftRedeemSyncAlliances = [] });
+        await sync.SyncIfDueAsync(CancellationToken.None);
+        Assert.Equal(JobState.Off, (await RowAsync(status, JobNames.RosterSync)).State);
+    }
+}

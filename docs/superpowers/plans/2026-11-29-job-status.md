@@ -120,3 +120,61 @@ visibility"). The owner approved starting it on 2026-11-29 ("yes start it").
     items; it renders in Arabic.
   - Review Focus 4: find or add the redemption claim test.
   - Commit `Admin overview: background jobs panel`.
+
+### Task 4: Owner pause and resume (added by the owner on 2026-11-29)
+
+**Files:** the overview controller and view, `SiteSettings` (new pause flags only where a job has no switch), each affected job, resx EN/AR; tests next to the overview tests.
+
+- [ ] **Steps:**
+  - **The button.** Each job row gets an owner-only **Pause** / **Resume** button.
+    - It is a POST with antiforgery, under the owner policy.
+    - Every click writes an audit-log line naming the job and the action.
+    - A small confirm step stops a stray click from pausing the crawler.
+  - **Manual only.** Owner control only; nothing ever pauses itself (project rule).
+  - **Jobs that already have an on/off switch** (crawler `CrawlerEnabled`, auto-redeem `GiftRedeemEnabled`, gift-code
+    fetching): the button flips that same setting, with no second flag, so the settings pages and the panel always
+    agree.
+  - **Jobs without a switch** (roster sync, and any other covered job that lacks one): add a `SiteSettings` bool
+    (e.g. `RosterSyncPaused`, default false). The job checks it before each run, and the job's own admin settings form
+    shows it too.
+  - **Search rebuild:** no pause. Show the existing Stop button while it is Running.
+  - **The row afterwards:** shows "Paused (owner)" until the owner resumes. The recorder state follows: `Paused` while
+    the switch is off.
+  - **Tests:**
+    - pause, then resume, for one job with a switch and for roster sync: the setting is saved, the job skips its run
+      while paused, and an audit row is written;
+    - a non-owner gets the owner-only response;
+    - a request without antiforgery is rejected.
+  - Commit `Admin overview: pause and resume jobs`.
+
+## Progress
+
+Paused by the owner on 2026-11-29. To resume, pick up from the first unticked item; the branch `feature/job-status`
+holds everything.
+
+- [x] Plan (commit cf5ed73)
+- [x] Task 1: `JobStatus` recorder, migration 0046, setting (commit 67afa34)
+- [ ] Task 2: jobs report their status. **Partly done, in a WIP commit.**
+  - Crawler, gift-code fetch, gift-code redemption and search rebuild have changes, plus new tests in
+    `Kingshot-Utils.Tests/Jobs/JobsReportStatusTests.cs`, a `FaultyMySqlDb` test double, and a started
+    `Features/Admin/JobsPanel.cs`.
+  - Roster sync (`History/SnapshotJob.cs`) is not started.
+  - The WIP commit has not been compiled or tested as a whole: build it and run the filtered tests first.
+- [ ] Task 3: overview panel and the redemption retry check
+- [ ] Task 4: owner pause and resume
+- [ ] Final whole-branch review on the most capable model, then PR. The owner said "merge when all green".
+
+## After this plan (the owner's order, 2026-11-29)
+
+1. Platform spec (`docs/superpowers/specs/2026-11-28-system-improvements.md`):
+   - Section 4: the mobile alliance-to-event-signup check, in English and Arabic.
+   - Section 5: per-route p95 latency and table-growth measurements, then the optimization they point to.
+   - Section 2's source labels were dropped on 2026-11-29. Stored copies already keep their original time, and
+     "May be outdated" shows when a refresh is impossible.
+   - Section 2's refresh measurements are still to do.
+2. Advisor roadmap (`docs/advisor-roadmap.md`), phase 1 "Today" panel. One open decision: the Advisor stores one
+   account per user today, and the roadmap wants several.
+3. Kingdom Command admin redesign, batches 9–12 (inner admin pages). Batch 9 must keep the auto-redeem Waiting and
+   Paused counts separate.
+4. Optional, needs the owner's yes: a smoke-test key for post-deploy sign-in and Advisor checks. A hashed key in
+   Admin signs in a no-rights smoke user only; it is off by default.

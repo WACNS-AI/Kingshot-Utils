@@ -139,7 +139,11 @@ public sealed class RedeemEnv : IDisposable
     public GiftCodePlayers Players => Get<GiftCodePlayers>();
     public IMySqlDb Db => Get<IMySqlDb>();
 
-    public GiftCodeRedeemJob NewJob() => new(Queue, Get<IRedeemExits>(), Get<ISiteSettingsService>(), Clock);
+    public GiftCodeRedeemJob NewJob(Kingshot_Utils.Jobs.JobStatus? status = null) =>
+        new(Queue, Get<IRedeemExits>(), Get<ISiteSettingsService>(), Clock, jobStatus: status);
+
+    public GiftCodeRosterSync NewRosterSync(Kingshot_Utils.Jobs.JobStatus? status = null) =>
+        new(Players, Queue, Get<ISiteSettingsService>(), Clock, jobStatus: status);
 
     public async Task Configure(Func<SiteSettings, SiteSettings> change)
     {

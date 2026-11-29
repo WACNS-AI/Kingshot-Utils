@@ -144,6 +144,36 @@ public sealed partial class JobStatus(IMySqlDb db, TimeProvider time, ILogger<Jo
             ct
         );
 
+    /// <summary>Idle (or another state) with a short note kept as the last message, for example "Stopped by the owner". A later success clears it.</summary>
+    public Task SetStateAsync(
+        string job,
+        JobState state,
+        DateTimeOffset? next,
+        long? backlog,
+        string note,
+        CancellationToken ct = default
+    ) =>
+        WriteAsync(
+            job,
+            """
+            INSERT INTO job_status (job, state, last_error, last_error_utc, next_run_utc, backlog, node, updated_utc)
+            VALUES (@job, @state, @error, @now, @next, @backlog, @node, @now)
+            ON DUPLICATE KEY UPDATE state = @state, last_error = @error, last_error_utc = @now,
+                next_run_utc = @next, backlog = @backlog, node = @node, updated_utc = @now
+            """,
+            new
+            {
+                job,
+                now = Now,
+                node = Node,
+                state = state.ToString(),
+                error = Clean(note),
+                next = next?.UtcDateTime,
+                backlog,
+            },
+            ct
+        );
+
     /// <summary>Every job that has ever reported. Throws when the database does, so the Overview can say it could not check.</summary>
     public async Task<IReadOnlyList<JobStatusRow>> AllAsync(CancellationToken ct = default) => (
             await db.QueryAsync<Row>(

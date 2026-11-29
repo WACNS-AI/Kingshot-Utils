@@ -38,7 +38,8 @@ public sealed class CrawlerJob(
     ILogger<CrawlerJob>? logger = null,
     Jobs.IJobLeadership? leadership = null,
     Kingshot_Utils.MightPulse.Keys.ApiKeyPool? pool = null,
-    MightPulseCache? mightPulseCache = null
+    MightPulseCache? mightPulseCache = null,
+    Jobs.JobStatus? jobStatus = null
 ) : BackgroundService
 {
     public const int PlayerBatchSize = 50;
@@ -154,8 +155,14 @@ public sealed class CrawlerJob(
         {
             var s = await settings.GetAsync(ct).ConfigureAwait(false);
             if (!s.CrawlerEnabled)
+            {
+                if (jobStatus is not null)
+                    await jobStatus.SetStateAsync(Jobs.JobNames.Crawler, Jobs.JobState.Off, null, null, ct).ConfigureAwait(false);
                 return 0;
+            }
 
+            if (jobStatus is not null)
+                await jobStatus.StartedAsync(Jobs.JobNames.Crawler, ct).ConfigureAwait(false);
             var day = DateOnly.FromDateTime(now.UtcDateTime);
             var usedToday = await CallsOnAsync(day, ct).ConfigureAwait(false);
             var tickSeconds = Math.Clamp(s.CrawlerTickSeconds, 5, 3600);
@@ -212,11 +219,47 @@ public sealed class CrawlerJob(
                 await AddCallsAsync(day, tick.Spent, ct).ConfigureAwait(false);
             LastTickCalls = tick.Spent;
             LastStop ??= tick.Stop ?? tick.ListProblem;
+            if (jobStatus is not null)
+            {
+                await jobStatus
+                    .SucceededAsync(
+                        Jobs.JobNames.Crawler,
+                        now.AddSeconds(Math.Clamp(s.CrawlerTickSeconds, 5, 3600)),
+                        await DueBacklogAsync(now, ct).ConfigureAwait(false),
+                        ct
+                    )
+                    .ConfigureAwait(false);
+            }
+
             return tick.Spent;
+        }
+        catch (Exception ex) when (jobStatus is not null && ex is not OperationCanceledException)
+        {
+            await jobStatus.FailedAsync(Jobs.JobNames.Crawler, ex, null, CancellationToken.None).ConfigureAwait(false);
+            throw;
         }
         finally
         {
             _tickGate.Release();
+        }
+    }
+
+    /// <summary>Queued resources whose time has come (counted up to a cap), for the Overview. Null when it cannot be counted.</summary>
+    private async Task<long?> DueBacklogAsync(DateTimeOffset now, CancellationToken ct)
+    {
+        try
+        {
+            return await db.ExecuteScalarAsync<long>(
+                    "SELECT COUNT(*) FROM (SELECT 1 FROM crawl_queue WHERE due_utc <= @now LIMIT 100000) due",
+                    new { now = now.UtcDateTime },
+                    ct
+                )
+                .ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger?.LogWarning(ex, "Counting the crawler backlog failed");
+            return null;
         }
     }
 

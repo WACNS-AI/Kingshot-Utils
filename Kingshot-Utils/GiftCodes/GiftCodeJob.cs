@@ -12,7 +12,8 @@ public sealed class GiftCodeJob(
     ISiteSettingsService settings,
     TimeProvider time,
     ILogger<GiftCodeJob>? logger = null,
-    Jobs.IJobLeadership? leadership = null
+    Jobs.IJobLeadership? leadership = null,
+    Jobs.JobStatus? jobStatus = null
 ) : BackgroundService
 {
     public static readonly TimeSpan Tick = TimeSpan.FromMinutes(1);
@@ -46,12 +47,55 @@ public sealed class GiftCodeJob(
             return false;
         var s = await settings.GetAsync(ct).ConfigureAwait(false);
         if (!s.GiftCodeCheckEnabled)
+        {
+            if (jobStatus is not null)
+                await jobStatus.SetStateAsync(Jobs.JobNames.GiftCodes, Jobs.JobState.Off, null, null, ct).ConfigureAwait(false);
             return false;
+        }
+
         var interval = TimeSpan.FromMinutes(Math.Clamp(s.GiftCodeCheckIntervalMinutes, 5, 1440));
         if (await checks.LastStartedAsync(ct).ConfigureAwait(false) is { } last && now.UtcDateTime - last < interval)
-            return false;
+        {
+            // Nothing to do yet: a heartbeat, so a quiet job is told apart from a stalled one.
+            if (jobStatus is not null)
+            {
+                var due = new DateTimeOffset(DateTime.SpecifyKind(last, DateTimeKind.Utc)) + interval;
+                await jobStatus.SetStateAsync(Jobs.JobNames.GiftCodes, Jobs.JobState.Idle, due, null, ct).ConfigureAwait(false);
+            }
 
-        await checks.RunAsync(GiftCodeCheckService.TriggerSchedule, ct).ConfigureAwait(false);
+            return false;
+        }
+
+        if (jobStatus is not null)
+            await jobStatus.StartedAsync(Jobs.JobNames.GiftCodes, ct).ConfigureAwait(false);
+        try
+        {
+            var run = await checks.RunAsync(GiftCodeCheckService.TriggerSchedule, ct).ConfigureAwait(false);
+            if (jobStatus is not null)
+            {
+                var next = now + interval;
+                if (run.SourcesChecked > 0 && run.SourcesFailed >= run.SourcesChecked)
+                {
+                    var why = run.Details.FirstOrDefault(d => d.Outcome is "failed" or "unavailable");
+                    await jobStatus
+                        .FailedAsync(
+                            Jobs.JobNames.GiftCodes,
+                            why is null ? "Every source failed." : $"{why.Name}: {why.Error ?? why.Outcome}",
+                            next,
+                            ct
+                        )
+                        .ConfigureAwait(false);
+                }
+                else
+                    await jobStatus.SucceededAsync(Jobs.JobNames.GiftCodes, next, null, ct).ConfigureAwait(false);
+            }
+        }
+        catch (Exception ex) when (jobStatus is not null && ex is not OperationCanceledException)
+        {
+            await jobStatus.FailedAsync(Jobs.JobNames.GiftCodes, ex, now + interval, CancellationToken.None).ConfigureAwait(false);
+            throw;
+        }
+
         return true;
     }
 }

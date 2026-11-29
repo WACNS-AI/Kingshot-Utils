@@ -81,10 +81,16 @@ public class SearchRebuildJobTests
             await plain.SaveAsync(new StoredCopy($"alliance:1241:A{i}", json, MightPulseStatus.Ok, DateTimeOffset.UtcNow, 0, null, null));
     }
 
-    private static (SearchRebuildJob Job, GatedDb Db) Job(SiteFactory f, int batchSize)
+    private static (SearchRebuildJob Job, GatedDb Db) Job(SiteFactory f, int batchSize, Kingshot_Utils.Jobs.JobStatus? status = null)
     {
         var db = new GatedDb(f.Services.GetRequiredService<IMySqlDb>());
-        var job = new SearchRebuildJob(f.Services.GetRequiredService<SearchIndex>(), new StoredResourceStore(db), db, TimeProvider.System)
+        var job = new SearchRebuildJob(
+            f.Services.GetRequiredService<SearchIndex>(),
+            new StoredResourceStore(db),
+            db,
+            TimeProvider.System,
+            jobStatus: status
+        )
         {
             BatchSize = batchSize,
         };
@@ -334,6 +340,72 @@ public class SearchRebuildJobTests
             $"SELECT CONCAT_WS('|', nick_name, power, alliance_tag) FROM search_players WHERE governor_id = {gid}"
         );
         Assert.Equal("PlayerName|999|NEW", row);
+    }
+
+    private static Kingshot_Utils.Jobs.JobStatus Status(SiteFactory f) =>
+        new(f.Services.GetRequiredService<IMySqlDb>(), TimeProvider.System);
+
+    [Fact]
+    public async Task Job_status_shows_running_while_it_works_then_idle_with_a_success_and_no_next_run()
+    {
+        using var f = new SiteFactory();
+        await StoreUnindexed(f, 3);
+        var status = Status(f);
+        var (job, db) = Job(f, batchSize: 2, status);
+
+        Assert.True(await job.TryStartAsync());
+        var running = Assert.Single(await status.AllAsync());
+        Assert.Equal("search-rebuild", running.Job);
+        Assert.Equal(Kingshot_Utils.Jobs.JobState.Running, running.State);
+
+        db.Gate.SetResult();
+        await job.Completion.WaitAsync(Patience);
+
+        var done = Assert.Single(await status.AllAsync());
+        Assert.Equal(Kingshot_Utils.Jobs.JobState.Idle, done.State);
+        Assert.NotNull(done.LastSuccessUtc);
+        Assert.Null(done.NextRunUtc); // on demand
+        Assert.Null(done.LastError);
+    }
+
+    [Fact]
+    public async Task Job_status_shows_failed_with_the_error_when_the_rebuild_fails()
+    {
+        using var f = new SiteFactory();
+        await StoreUnindexed(f, 1);
+        var status = Status(f);
+        var (job, db) = Job(f, batchSize: 2, status);
+        db.Fail = new InvalidOperationException("the database went away");
+        db.Gate.SetResult();
+
+        Assert.True(await job.TryStartAsync());
+        await job.Completion.WaitAsync(Patience);
+
+        var row = Assert.Single(await status.AllAsync());
+        Assert.Equal(Kingshot_Utils.Jobs.JobState.Failed, row.State);
+        Assert.Equal("the database went away", row.LastError);
+    }
+
+    [Fact]
+    public async Task Job_status_shows_a_stopped_rebuild_as_idle_with_a_note()
+    {
+        using var f = new SiteFactory();
+        await StoreUnindexed(f, 40);
+        var status = Status(f);
+        var (job, db) = Job(f, batchSize: 2, status);
+        job.Workers = 2;
+        db.PageHook = () => Task.Delay(300);
+        db.Gate.SetResult();
+
+        Assert.True(await job.TryStartAsync());
+        Assert.True(await WaitForAsync(async () => (await job.StatusAsync()).Processed > 0));
+        Assert.True(await job.RequestStopAsync());
+        await job.Completion.WaitAsync(Patience);
+
+        var row = Assert.Single(await status.AllAsync());
+        Assert.Equal(Kingshot_Utils.Jobs.JobState.Idle, row.State);
+        Assert.Equal("Stopped by the owner.", row.LastError);
+        Assert.Null(row.LastSuccessUtc);
     }
 
     [Fact]
