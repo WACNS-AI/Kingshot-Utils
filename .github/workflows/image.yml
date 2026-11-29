@@ -3,6 +3,8 @@
 # Pull requests build the same image without pushing it, so a broken Dockerfile shows up before merge.
 # The test job runs the xUnit suite against a throwaway MySQL; deploy waits for it, then polls /healthz until the new
 # commit answers. A manual run with image_tag redeploys an earlier image (skips build and test).
+# A pull request or push that changes only docs (docs/** or *.md) skips build, test and deploy to save Actions minutes;
+# a skipped job still counts as passing for the required checks.
 name: image
 
 on:
@@ -21,8 +23,40 @@ permissions:
   packages: write
 
 jobs:
+  # code=true unless every changed file is under docs/ or ends in .md. Anything it cannot work out (a manual run, a
+  # new branch, a failed diff) counts as code, so a doubt never skips the checks.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          case "$EVENT" in
+            pull_request) base="$PR_BASE" ;;
+            push) base="$PUSH_BEFORE" ;;
+            *) base="" ;;
+          esac
+          code=true
+          if [ -n "$base" ] && [ "$base" != "0000000000000000000000000000000000000000" ]              && files=$(git diff --name-only "$base" "$GITHUB_SHA" 2>/dev/null) && [ -n "$files" ]; then
+            if ! grep -vqE '^docs/|\.md$' <<< "$files"; then
+              code=false
+            fi
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "Code changed: $code" >> "$GITHUB_STEP_SUMMARY"
+
   build:
-    if: inputs.image_tag == ''
+    needs: changes
+    if: "!cancelled() && inputs.image_tag == '' && needs.changes.outputs.code != 'false'"
     concurrency:
       group: image-${{ github.ref }}
       cancel-in-progress: true
@@ -62,20 +96,21 @@ jobs:
   # Runs the whole suite on a MySQL 8.0 of the same major version as production. Its own throwaway server: never the
   # live or kingshot_test databases.
   test:
-    if: inputs.image_tag == ''
+    needs: changes
+    if: "!cancelled() && inputs.image_tag == '' && needs.changes.outputs.code != 'false'"
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
-      # Started here, not as a service container: services cannot pass server flags (their options go to docker
-      # create). Same character set and collation as deploy/oracle/compose.yml. No routine/trigger creates exist in
-      # the migrations, so --log-bin-trust-function-creators is not needed.
       # Every test boots its own copy of the site, and each copy watches its config files; the runner's default limit
       # of 128 inotify instances runs out a few hundred tests in.
       - name: Raise the file-watcher limit
         run: sudo sysctl -w fs.inotify.max_user_instances=8192 fs.inotify.max_user_watches=524288
 
+      # Started here, not as a service container: services cannot pass server flags (their options go to docker
+      # create). Same character set and collation as deploy/oracle/compose.yml. No routine/trigger creates exist in
+      # the migrations, so --log-bin-trust-function-creators is not needed.
       - name: Start MySQL
         run: |
           docker run -d --name mysql -p 3306:3306 -e MYSQL_ROOT_PASSWORD=test mysql:8.0 \
@@ -96,6 +131,13 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
+
+      # NuGet packages from the last run with the same project files (restore then downloads nothing).
+      - uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', '**/Directory.*.props', '**/Directory.*.targets') }}
+          restore-keys: nuget-${{ runner.os }}-
 
       - name: Test
         env:
@@ -128,12 +170,14 @@ jobs:
   # Deploys the image just pushed to the Oracle Cloud server named by the DEPLOY_HOST repository variable (skipped
   # while it is unset). Writes the server's settings from repository secrets, copies deploy/oracle/ and runs setup.sh.
   deploy:
-    needs: [build, test]
+    needs: [changes, build, test]
     # !cancelled(): build and test are skipped on a manual rollback, which must still deploy (a plain needs would skip it
-    # too). Otherwise both must be green. Not always(), so cancelling the run still stops a deploy.
+    # too). Otherwise code must have changed and both must be green (a docs-only push has no new image to deploy).
+    # Not always(), so cancelling the run still stops a deploy.
     if: >-
       !cancelled() && vars.DEPLOY_HOST != '' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-      && (inputs.image_tag != '' || (needs.build.result == 'success' && needs.test.result == 'success'))
+      && (inputs.image_tag != ''
+          || (needs.changes.outputs.code != 'false' && needs.build.result == 'success' && needs.test.result == 'success'))
     runs-on: ubuntu-latest
     concurrency:
       group: deploy
