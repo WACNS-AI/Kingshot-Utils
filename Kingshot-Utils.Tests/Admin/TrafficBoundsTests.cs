@@ -51,6 +51,7 @@ internal sealed class CountingDb(IMySqlDb inner, Func<CancellationToken, Task>? 
     public Task<MySqlConnection> OpenAsync(bool readOnly = false, CancellationToken ct = default) => inner.OpenAsync(readOnly, ct);
 }
 
+[Collection(TimingSensitive.Name)]
 public class TrafficBoundsTests
 {
     private static readonly IReadOnlySet<TrafficTopKind> NoTops = new HashSet<TrafficTopKind>();
