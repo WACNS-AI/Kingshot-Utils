@@ -23,7 +23,8 @@ permissions:
   packages: write
 
 jobs:
-  # code=true unless every changed file is under docs/ or ends in .md. Anything it cannot work out (a manual run, a
+  # code=true unless every changed file is under docs/ or ends in .md (--no-renames: a file moved into docs/ counts
+  # by its old path too). Anything it cannot work out (a manual run, a
   # new branch, a failed diff) counts as code, so a doubt never skips the checks.
   changes:
     runs-on: ubuntu-latest
@@ -46,7 +47,7 @@ jobs:
             *) base="" ;;
           esac
           code=true
-          if [ -n "$base" ] && [ "$base" != "0000000000000000000000000000000000000000" ]              && files=$(git diff --name-only "$base" "$GITHUB_SHA" 2>/dev/null) && [ -n "$files" ]; then
+          if [ -n "$base" ] && [ "$base" != "0000000000000000000000000000000000000000" ]              && files=$(git diff --name-only --no-renames "$base" "$GITHUB_SHA" 2>/dev/null) && [ -n "$files" ]; then
             if ! grep -vqE '^docs/|\.md$' <<< "$files"; then
               code=false
             fi
