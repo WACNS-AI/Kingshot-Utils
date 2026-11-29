@@ -2392,6 +2392,9 @@
   <data name="Admin.Settings.OverviewWindow" xml:space="preserve"><value>Error window (hours)</value></data>
   <data name="Admin.Settings.OverviewWindowHelp" xml:space="preserve"><value>How far back the Overview counts recent errors. 1 to 720.</value></data>
   <data name="Admin.Error.OverviewWindowRange" xml:space="preserve"><value>The error window must be between 1 and 720 hours.</value></data>
+  <data name="Admin.Settings.JobStall" xml:space="preserve"><value>Job stall time (minutes)</value></data>
+  <data name="Admin.Settings.JobStallHelp" xml:space="preserve"><value>A background job that has not reported for this long shows as Stalled on the Overview. 5 to 1440.</value></data>
+  <data name="Admin.Error.JobStallRange" xml:space="preserve"><value>The job stall time must be a whole number from 5 to 1440 minutes.</value></data>
   <data name="Admin.Overview.Lede" xml:space="preserve"><value>What needs you right now. Everything here comes from what the site already stores; nothing on this page calls the game or MightPulse.</value></data>
   <data name="Admin.Overview.NeedsHeading" xml:space="preserve"><value>Needs attention</value></data>
   <data name="Admin.Overview.ClearHeading" xml:space="preserve"><value>All clear</value></data>

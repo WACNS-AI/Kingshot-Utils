@@ -59,6 +59,12 @@ public sealed record SiteSettings
     /// <summary>How far back the owner Overview counts recent errors, in hours.</summary>
     public int OverviewWindowHours { get; init; } = 24;
 
+    public const int MinJobStallMinutes = 5;
+    public const int MaxJobStallMinutes = 1440;
+
+    /// <summary>A background job that says it is running or idle but has not reported for this long shows as Stalled on the Overview.</summary>
+    public int JobStallMinutes { get; init; } = 30;
+
     // ---------------------------------------------------------------- lists and page weight (Admin → Settings) --
 
     public const int MinListPageSize = 5;

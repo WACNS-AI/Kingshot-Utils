@@ -163,6 +163,38 @@ public class AdminPageTests
         Assert.Equal(48, (await Settings(f)).OverviewWindowHours);
     }
 
+    [Theory]
+    [InlineData("4")]
+    [InlineData("1441")]
+    public async Task Job_stall_time_out_of_range_is_rejected(string value)
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Alliance.Returns(new AllianceDto());
+        using var f = FactoryWith(fake);
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var res = await owner.PostFormAsync("/admin/settings", "/admin/settings", Form(new() { ["JobStallMinutes"] = value }));
+
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Contains("data-admin-error=\"JobStallRange\"", await res.Content.ReadAsStringAsync());
+        Assert.Equal(30, (await Settings(f)).JobStallMinutes);
+    }
+
+    [Fact]
+    public async Task Job_stall_time_valid_value_persists_and_the_page_shows_the_field()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Alliance.Returns(new AllianceDto());
+        using var f = FactoryWith(fake);
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var res = await owner.PostFormAsync("/admin/settings", "/admin/settings", Form(new() { ["JobStallMinutes"] = "90" }));
+
+        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
+        Assert.Equal(90, (await Settings(f)).JobStallMinutes);
+        Assert.Contains("name=\"JobStallMinutes\"", await (await owner.GetAsync("/admin/settings")).Content.ReadAsStringAsync());
+    }
+
     [Fact]
     public async Task Settings_page_shows_overview_window_field()
     {

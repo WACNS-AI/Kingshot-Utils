@@ -2392,6 +2392,9 @@
   <data name="Admin.Settings.OverviewWindow" xml:space="preserve"><value>نافذة الأخطاء (بالساعات)</value></data>
   <data name="Admin.Settings.OverviewWindowHelp" xml:space="preserve"><value>إلى أي مدة سابقة تحسب النظرة العامة الأخطاء الحديثة. من 1 إلى 720.</value></data>
   <data name="Admin.Error.OverviewWindowRange" xml:space="preserve"><value>يجب أن تكون نافذة الأخطاء بين 1 و720 ساعة.</value></data>
+  <data name="Admin.Settings.JobStall" xml:space="preserve"><value>مدة تعثّر المهمة (بالدقائق)</value></data>
+  <data name="Admin.Settings.JobStallHelp" xml:space="preserve"><value>المهمة الخلفية التي لا تُبلغ عن حالتها خلال هذه المدة تظهر في النظرة العامة على أنها متعثّرة. من 5 إلى 1440.</value></data>
+  <data name="Admin.Error.JobStallRange" xml:space="preserve"><value>يجب أن تكون مدة تعثّر المهمة عددًا صحيحًا من 5 إلى 1440 دقيقة.</value></data>
   <data name="Admin.Overview.Lede" xml:space="preserve"><value>ما يحتاج إليك الآن. كل ما هنا من بيانات الموقع المخزّنة، ولا شيء في هذه الصفحة يتصل باللعبة أو MightPulse.</value></data>
   <data name="Admin.Overview.NeedsHeading" xml:space="preserve"><value>يحتاج انتباهك</value></data>
   <data name="Admin.Overview.ClearHeading" xml:space="preserve"><value>كل شيء سليم</value></data>

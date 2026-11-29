@@ -1,0 +1,210 @@
+using Kingshot_Utils.Data;
+using Kingshot_Utils.Jobs;
+using Kingshot_Utils.Settings;
+using Kingshot_Utils.Tests.Infrastructure;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Time.Testing;
+using MySqlConnector;
+
+namespace Kingshot_Utils.Tests.Jobs;
+
+public class JobStatusTests
+{
+    private static readonly DateTimeOffset T0 = new(2026, 11, 29, 12, 0, 0, TimeSpan.Zero);
+
+    private sealed class ThrowingDb : IMySqlDb
+    {
+        private static InvalidOperationException Down() => new("the database is down");
+
+        public Task<int> ExecuteAsync(string sql, object? param = null, CancellationToken ct = default) => throw Down();
+
+        public Task<T?> ExecuteScalarAsync<T>(string sql, object? param = null, CancellationToken ct = default) => throw Down();
+
+        public Task<IReadOnlyList<T>> QueryAsync<T>(
+            string sql,
+            object? param = null,
+            bool readOnly = false,
+            CancellationToken ct = default
+        ) => throw Down();
+
+        public Task<T?> QuerySingleOrDefaultAsync<T>(
+            string sql,
+            object? param = null,
+            bool readOnly = false,
+            CancellationToken ct = default
+        ) => throw Down();
+
+        public Task InTransactionAsync(Func<MySqlConnection, MySqlTransaction, Task> work, CancellationToken ct = default) => throw Down();
+
+        public Task<MySqlConnection> OpenAsync(bool readOnly = false, CancellationToken ct = default) => throw Down();
+    }
+
+    private static JobStatus Recorder(IMySqlDb db, FakeTimeProvider time) => new(db, time, NullLogger<JobStatus>.Instance);
+
+    [Fact]
+    public async Task Start_success_fail_success_keeps_the_last_success_and_clears_the_error()
+    {
+        using var f = new SiteFactory();
+        var time = new FakeTimeProvider(T0);
+        var status = Recorder(f.Services.GetRequiredService<IMySqlDb>(), time);
+
+        await status.StartedAsync("crawler");
+        var running = Assert.Single(await status.AllAsync());
+        Assert.Equal(JobState.Running, running.State);
+        Assert.Equal(T0, running.StartedUtc);
+        Assert.Null(running.LastSuccessUtc);
+
+        time.Advance(TimeSpan.FromMinutes(1));
+        await status.SucceededAsync("crawler", T0.AddMinutes(2), 7);
+        var done = Assert.Single(await status.AllAsync());
+        Assert.Equal(JobState.Idle, done.State);
+        Assert.Equal(T0.AddMinutes(1), done.LastSuccessUtc);
+        Assert.Equal(T0.AddMinutes(2), done.NextRunUtc);
+        Assert.Equal(7, done.Backlog);
+
+        time.Advance(TimeSpan.FromMinutes(1));
+        await status.FailedAsync("crawler", new InvalidOperationException("upstream said no"), T0.AddMinutes(3));
+        var failed = Assert.Single(await status.AllAsync());
+        Assert.Equal(JobState.Failed, failed.State);
+        Assert.Equal("upstream said no", failed.LastError);
+        Assert.Equal(T0.AddMinutes(2), failed.LastErrorUtc);
+        Assert.Equal(T0.AddMinutes(1), failed.LastSuccessUtc);
+
+        time.Advance(TimeSpan.FromMinutes(1));
+        await status.SucceededAsync("crawler", null, null);
+        var recovered = Assert.Single(await status.AllAsync());
+        Assert.Equal(JobState.Idle, recovered.State);
+        Assert.Null(recovered.LastError);
+        Assert.Null(recovered.LastErrorUtc);
+        Assert.Equal(T0.AddMinutes(3), recovered.LastSuccessUtc);
+    }
+
+    [Fact]
+    public async Task Paused_and_off_keep_what_the_job_reported_before()
+    {
+        using var f = new SiteFactory();
+        var time = new FakeTimeProvider(T0);
+        var status = Recorder(f.Services.GetRequiredService<IMySqlDb>(), time);
+        await status.SucceededAsync("gift-redeem", null, 3);
+
+        time.Advance(TimeSpan.FromMinutes(1));
+        await status.SetStateAsync("gift-redeem", JobState.Paused, null, 3);
+        var paused = Assert.Single(await status.AllAsync());
+        Assert.Equal(JobState.Paused, paused.State);
+        Assert.Equal(T0, paused.LastSuccessUtc);
+
+        await status.SetStateAsync("gift-redeem", JobState.Off, null, null);
+        Assert.Equal(JobState.Off, Assert.Single(await status.AllAsync()).State);
+    }
+
+    [Fact]
+    public void A_row_that_has_not_reported_for_longer_than_the_stall_time_is_stalled()
+    {
+        var stall = TimeSpan.FromMinutes(30);
+        JobStatusRow Row(JobState state) => new("crawler", state, T0, null, null, null, null, null, T0);
+
+        Assert.False(Row(JobState.Running).IsStalled(T0.AddMinutes(29), stall));
+        Assert.True(Row(JobState.Running).IsStalled(T0.AddMinutes(31), stall));
+        Assert.True(Row(JobState.Idle).IsStalled(T0.AddMinutes(31), stall));
+        // Paused, off and failed say so on their own; a quiet row there is not a stall.
+        Assert.False(Row(JobState.Paused).IsStalled(T0.AddMinutes(600), stall));
+        Assert.False(Row(JobState.Off).IsStalled(T0.AddMinutes(600), stall));
+        Assert.False(Row(JobState.Failed).IsStalled(T0.AddMinutes(600), stall));
+    }
+
+    [Fact]
+    public async Task A_run_that_crashed_stays_running_until_it_is_stalled_and_the_next_start_overwrites_it()
+    {
+        using var f = new SiteFactory();
+        var time = new FakeTimeProvider(T0);
+        var status = Recorder(f.Services.GetRequiredService<IMySqlDb>(), time);
+
+        await status.StartedAsync("crawler"); // ... and the process dies here
+        time.Advance(TimeSpan.FromMinutes(45));
+        var crashed = Assert.Single(await status.AllAsync());
+        Assert.Equal(JobState.Running, crashed.State);
+        Assert.True(crashed.IsStalled(time.GetUtcNow(), TimeSpan.FromMinutes(30)));
+
+        await status.StartedAsync("crawler"); // the next node to lead starts again
+        var restarted = Assert.Single(await status.AllAsync());
+        Assert.Equal(time.GetUtcNow(), restarted.StartedUtc);
+        Assert.False(restarted.IsStalled(time.GetUtcNow(), TimeSpan.FromMinutes(30)));
+    }
+
+    [Fact]
+    public async Task Another_recorder_on_the_same_database_sees_the_status()
+    {
+        using var f = new SiteFactory();
+        var db = f.Services.GetRequiredService<IMySqlDb>();
+        var time = new FakeTimeProvider(T0);
+
+        await Recorder(db, time).FailedAsync("gift-codes", "source down", null);
+
+        var seen = Assert.Single(await Recorder(db, time).AllAsync());
+        Assert.Equal("gift-codes", seen.Job);
+        Assert.Equal(JobState.Failed, seen.State);
+        Assert.Equal("source down", seen.LastError);
+    }
+
+    [Fact]
+    public async Task A_database_that_is_down_never_throws_into_the_job()
+    {
+        var status = Recorder(new ThrowingDb(), new FakeTimeProvider(T0));
+
+        await status.StartedAsync("crawler");
+        await status.SucceededAsync("crawler", null, null);
+        await status.FailedAsync("crawler", new Exception("x"), null);
+        await status.SetStateAsync("crawler", JobState.Paused, null, null);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => status.AllAsync()); // reads say so; the Overview handles it
+    }
+
+    [Fact]
+    public async Task A_long_error_is_cut_to_500_characters()
+    {
+        using var f = new SiteFactory();
+        var status = Recorder(f.Services.GetRequiredService<IMySqlDb>(), new FakeTimeProvider(T0));
+
+        await status.FailedAsync("crawler", new string('x', 5000), null);
+
+        Assert.Equal(500, Assert.Single(await status.AllAsync()).LastError!.Length);
+    }
+
+    [Theory]
+    [InlineData("GET https://api.example.com/p?key=SECRET123&page=2 failed", "SECRET123")]
+    [InlineData("call failed: Bearer abc.def.ghi", "abc.def.ghi")]
+    [InlineData("Unable to connect: Server=db.internal;Port=3306;User ID=root;Password=hunter2", "hunter2")]
+    [InlineData("Unable to connect: Server=db.internal;Port=3306;User ID=root;Password=hunter2", "db.internal")]
+    public async Task Secrets_are_removed_from_the_error(string error, string secret)
+    {
+        using var f = new SiteFactory();
+        var status = Recorder(f.Services.GetRequiredService<IMySqlDb>(), new FakeTimeProvider(T0));
+
+        await status.FailedAsync("crawler", new InvalidOperationException(error), null);
+
+        var stored = Assert.Single(await status.AllAsync()).LastError!;
+        Assert.DoesNotContain(secret, stored);
+        Assert.False(string.IsNullOrWhiteSpace(stored));
+    }
+
+    [Fact]
+    public async Task A_redacted_error_is_cut_after_redaction_so_a_secret_cannot_straddle_the_cut()
+    {
+        var error = new string('x', 490) + " key=SECRETSECRETSECRET";
+
+        var stored = JobStatus.Clean(error)!;
+
+        Assert.DoesNotContain("SECRET", stored);
+        Assert.True(stored.Length <= 500);
+        await Task.CompletedTask;
+    }
+
+    [Fact]
+    public void Stall_setting_defaults_to_30_minutes_within_5_to_1440()
+    {
+        Assert.Equal(30, new SiteSettings().JobStallMinutes);
+        Assert.Equal(5, SiteSettings.MinJobStallMinutes);
+        Assert.Equal(1440, SiteSettings.MaxJobStallMinutes);
+    }
+}
