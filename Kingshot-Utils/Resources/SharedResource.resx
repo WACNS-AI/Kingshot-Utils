@@ -754,6 +754,7 @@
   <data name="Admin.Reset.Status.Failed" xml:space="preserve"><value>Failed</value></data>
   <data name="Admin.Reset.Done.started" xml:space="preserve"><value>Clearing started. It runs in the background; this page shows its progress.</value></data>
   <data name="Admin.Reset.Done.already" xml:space="preserve"><value>Nothing was started: a clearing or a search index rebuild is already running.</value></data>
+  <data name="Admin.Reset.Done.nopassword" xml:space="preserve"><value>Nothing was reset: the server has no initial owner password (Admin__InitialPassword), so after a factory reset nobody could sign in as the owner. Set it on the server, restart the site, then try again.</value></data>
   <data name="Admin.Reset.Done.factory" xml:space="preserve"><value>Factory reset done. The site is restarting and will rebuild its database.</value></data>
   <data name="Admin.Reset.Kept.Heading" xml:space="preserve"><value>Always kept</value></data>
   <data name="Admin.Reset.Kept.Help" xml:space="preserve"><value>These tables hold members and their subscriptions (including auto-redeem sign-ups), site setup and the player removal list. No group above clears them.</value></data>

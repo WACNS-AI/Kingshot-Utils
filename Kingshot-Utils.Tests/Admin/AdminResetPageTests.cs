@@ -231,6 +231,27 @@ public class AdminResetPageTests
     }
 
     [Fact]
+    public async Task Factory_reset_is_refused_without_an_initial_owner_password()
+    {
+        // Signed in through a stored hash: once the reset drops it, nobody could sign in as the owner again.
+        var recorder = new RecordingFactoryReset();
+        using var f = new SiteFactory().WithConfig("Admin:InitialPassword", null);
+        f.ConfigureTestServices(services => services.AddSingleton<IFactoryReset>(recorder));
+        await f
+            .Services.GetRequiredService<IMySqlDb>()
+            .ExecuteAsync(
+                "INSERT INTO admin_credentials (id, password_hash, updated_utc) VALUES (1, @hash, UTC_TIMESTAMP(6))",
+                new { hash = new Microsoft.AspNetCore.Identity.PasswordHasher<object>().HashPassword(null!, AdminSession.OwnerPassword) }
+            );
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var res = await owner.PostFormAsync("/admin/data/reset", "/admin/data/reset/factory", new() { ["confirm"] = "FACTORY RESET" });
+
+        Assert.Equal("/admin/data/reset?done=nopassword", res.Headers.Location!.OriginalString);
+        Assert.Empty(recorder.Actors);
+    }
+
+    [Fact]
     public async Task The_page_renders_in_arabic()
     {
         using var f = new SiteFactory();

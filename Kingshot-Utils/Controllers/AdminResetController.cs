@@ -20,7 +20,8 @@ public sealed record AdminResetPageModel(
 /// <summary>Owner-only "start from zero": clear chosen data groups in the background, or reset the whole site.</summary>
 [Route("admin/data/reset")]
 [Authorize(Policy = AdminAuth.OwnerPolicy)]
-public sealed class AdminResetController(DataReset reset, IFactoryReset factory, SearchRebuildJob rebuild) : Controller
+public sealed class AdminResetController(DataReset reset, IFactoryReset factory, SearchRebuildJob rebuild, IConfiguration config)
+    : Controller
 {
     /// <summary>Typed to clear groups (the same word as deleting the stored data).</summary>
     public const string ConfirmWord = AdminDataController.DeleteAllWord;
@@ -28,7 +29,7 @@ public sealed class AdminResetController(DataReset reset, IFactoryReset factory,
     /// <summary>Typed to reset the whole site.</summary>
     public const string FactoryWord = "FACTORY RESET";
 
-    private static readonly string[] DoneCodes = ["started", "already", "factory"];
+    private static readonly string[] DoneCodes = ["started", "already", "factory", "nopassword"];
 
     [HttpGet("")]
     public async Task<IActionResult> Index(string? done, CancellationToken ct)
@@ -106,6 +107,9 @@ public sealed class AdminResetController(DataReset reset, IFactoryReset factory,
             return BadRequest();
         if (await reset.IsRunningAsync(ct) || (await rebuild.StatusAsync(ct)).State == SearchRebuildState.Running)
             return Redirect("/admin/data/reset?done=already");
+        // The reset drops admin_credentials, so afterwards the initial password is the only way back in as the owner.
+        if (config["Admin:InitialPassword"] is not { Length: > 0 })
+            return Redirect("/admin/data/reset?done=nopassword");
 
         // Not tied to the request: a dropped connection must not leave the schema half dropped.
         await factory.RunAsync(Actor(), CancellationToken.None);

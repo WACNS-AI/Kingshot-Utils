@@ -754,6 +754,7 @@
   <data name="Admin.Reset.Status.Failed" xml:space="preserve"><value>فشل</value></data>
   <data name="Admin.Reset.Done.started" xml:space="preserve"><value>بدأ المسح. يعمل في الخلفية وتعرض هذه الصفحة تقدّمه.</value></data>
   <data name="Admin.Reset.Done.already" xml:space="preserve"><value>لم يبدأ شيء: هناك عملية مسح أو إعادة بناء لفهرس البحث قيد التشغيل بالفعل.</value></data>
+  <data name="Admin.Reset.Done.nopassword" xml:space="preserve"><value>لم تتم إعادة الضبط: لا توجد على الخادم كلمة مرور أولية للمالك (Admin__InitialPassword)، فبعد إعادة ضبط المصنع لن يستطيع أحد تسجيل الدخول كمالك. عيّنها على الخادم، وأعد تشغيل الموقع، ثم حاول مرة أخرى.</value></data>
   <data name="Admin.Reset.Done.factory" xml:space="preserve"><value>تمت إعادة ضبط المصنع. يُعاد تشغيل الموقع الآن وسيبني قاعدة بياناته من جديد.</value></data>
   <data name="Admin.Reset.Kept.Heading" xml:space="preserve"><value>ما يبقى دائمًا</value></data>
   <data name="Admin.Reset.Kept.Help" xml:space="preserve"><value>تحتوي هذه الجداول على الأعضاء واشتراكاتهم (بما فيها التسجيل في الاستبدال التلقائي) وإعدادات الموقع وقائمة إزالة اللاعبين. لا تمسحها أي من المجموعات أعلاه.</value></data>
