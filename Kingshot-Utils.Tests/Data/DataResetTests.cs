@@ -175,6 +175,23 @@ public class DataResetTests
     }
 
     [Fact]
+    public async Task Startup_puts_back_a_seed_row_a_stopped_wipe_left_out()
+    {
+        using var f = new SiteFactory();
+        var db = f.Services.GetRequiredService<IMySqlDb>();
+        var reset = f.Services.GetRequiredService<DataReset>();
+        await db.ExecuteAsync("DELETE FROM search_rebuild_state");
+        await db.ExecuteAsync("DELETE FROM gift_redeem_state");
+
+        await reset.StartAsync(CancellationToken.None);
+        await reset.StartAsync(CancellationToken.None); // a row already there stays as it is
+
+        Assert.Equal("Idle", await db.ExecuteScalarAsync<string>("SELECT state FROM search_rebuild_state WHERE id = 1"));
+        Assert.Equal(1, await Count(db, "gift_redeem_state"));
+        Assert.True(await f.Services.GetRequiredService<SearchRebuildJob>().TryStartAsync());
+    }
+
+    [Fact]
     public async Task Nothing_chosen_does_nothing()
     {
         using var f = new SiteFactory();

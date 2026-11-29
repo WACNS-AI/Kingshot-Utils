@@ -387,7 +387,24 @@ public sealed class DataReset(IMySqlDb db, SearchRebuildJob rebuild, AuditLog au
         }
     }
 
-    public Task StartAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+    /// <summary>
+    /// Puts back a seed row a wipe emptied when the site stopped between its TRUNCATE and its INSERT (without the
+    /// <c>search_rebuild_state</c> row a rebuild could never start again).
+    /// </summary>
+    public async Task StartAsync(CancellationToken cancellationToken)
+    {
+        foreach (var (table, seed) in DataGroups.Seeds)
+        {
+            try
+            {
+                await db.ExecuteAsync(seed.Replace("INSERT INTO", "INSERT IGNORE INTO", StringComparison.Ordinal), ct: cancellationToken);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                logger?.LogWarning(ex, "Restoring the seed row of {Table} failed", table);
+            }
+        }
+    }
 
     public async Task StopAsync(CancellationToken cancellationToken)
     {
