@@ -71,6 +71,11 @@ jobs:
       # Started here, not as a service container: services cannot pass server flags (their options go to docker
       # create). Same character set and collation as deploy/oracle/compose.yml. No routine/trigger creates exist in
       # the migrations, so --log-bin-trust-function-creators is not needed.
+      # Every test boots its own copy of the site, and each copy watches its config files; the runner's default limit
+      # of 128 inotify instances runs out a few hundred tests in.
+      - name: Raise the file-watcher limit
+        run: sudo sysctl -w fs.inotify.max_user_instances=8192 fs.inotify.max_user_watches=524288
+
       - name: Start MySQL
         run: |
           docker run -d --name mysql -p 3306:3306 -e MYSQL_ROOT_PASSWORD=test mysql:8.0 \
