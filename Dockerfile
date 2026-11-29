@@ -10,10 +10,12 @@ COPY Kingshot-Utils/ Kingshot-Utils/
 RUN dotnet publish Kingshot-Utils/Kingshot-Utils.csproj -c Release -a $TARGETARCH -o /app --no-restore
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
+ARG GIT_SHA=unknown
 WORKDIR /app
 COPY --from=build /app .
 ENV ASPNETCORE_ENVIRONMENT=Production \
-    ASPNETCORE_HTTP_PORTS=8080
+    ASPNETCORE_HTTP_PORTS=8080 \
+    APP_COMMIT=$GIT_SHA
 EXPOSE 8080
 # The aspnet image ships a non-root "app" user.
 USER $APP_UID

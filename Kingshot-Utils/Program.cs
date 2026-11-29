@@ -382,6 +382,7 @@ app.UseAuthorization();
 app.UseRateLimiter();
 
 app.MapStaticAssets().AllowAnonymous();
+app.MapHealthz();
 
 app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}").WithStaticAssets();
 
