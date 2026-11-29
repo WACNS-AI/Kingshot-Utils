@@ -38,6 +38,15 @@ public enum ClaimStop
 public sealed record ClaimAllResult(int Redeemed, int Already, int Attention, ClaimStop Stop);
 
 /// <summary>
+/// The per-user run locks of "Claim from Home". One per site (a singleton), not a static: user ids repeat across
+/// databases, so a static would make two sites in one process (parallel tests) refuse each other's claims as busy.
+/// </summary>
+public sealed class HomeClaimRuns
+{
+    internal ConcurrentDictionary<long, SemaphoreSlim> Locks { get; } = new();
+}
+
+/// <summary>
 /// "Claim from Home": redeems the active codes an approved governor has not redeemed yet, one after another. The
 /// server re-checks eligibility on every run, so a forged form redeems nothing. One run per user at a time; a second
 /// click while a run is going is refused.
@@ -49,11 +58,10 @@ public sealed class HomeClaimService(
     GiftCodeStore codes,
     GiftRedeemService redeem,
     ISiteSettingsService settings,
-    IAccessService access
+    IAccessService access,
+    HomeClaimRuns runs
 )
 {
-    private static readonly ConcurrentDictionary<long, SemaphoreSlim> Runs = new();
-
     private static readonly ClaimAllResult NotEligible = new(0, 0, 0, ClaimStop.NotEligible);
     private static readonly ClaimAllResult Busy = new(0, 0, 0, ClaimStop.Busy);
 
@@ -77,7 +85,7 @@ public sealed class HomeClaimService(
         if (userId is not { } uid)
             return NotEligible;
 
-        var run = Runs.GetOrAdd(uid, _ => new SemaphoreSlim(1, 1));
+        var run = runs.Locks.GetOrAdd(uid, _ => new SemaphoreSlim(1, 1));
         if (!await run.WaitAsync(0).ConfigureAwait(false))
             return Busy;
         try
