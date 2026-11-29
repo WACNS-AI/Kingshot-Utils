@@ -26,6 +26,7 @@ public class SearchRebuildJobTests
         public TaskCompletionSource Gate { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public Exception? Fail { get; set; }
         public int Pages;
+        public Func<Task>? PageHook { get; set; }
 
         public async Task<IReadOnlyList<T>> QueryAsync<T>(
             string sql,
@@ -38,6 +39,8 @@ public class SearchRebuildJobTests
             {
                 await Gate.Task.WaitAsync(ct);
                 Interlocked.Increment(ref Pages);
+                if (PageHook is { } hook)
+                    await hook();
                 if (Fail is { } ex)
                     throw ex;
             }
@@ -205,5 +208,234 @@ public class SearchRebuildJobTests
         var after = await (await admin.GetAsync("/admin/crawler")).Content.ReadAsStringAsync();
         Assert.Contains("data-rebuild-status=\"done\"", after);
         Assert.DoesNotContain("disabled=\"disabled\">Rebuild search index", after);
+    }
+
+    /// <summary>Stores alliance copies and player copies without indexing them.</summary>
+    private static async Task StoreMixedUnindexed(SiteFactory f, int alliances, int players)
+    {
+        await StoreUnindexed(f, alliances);
+        var plain = new StoredResourceStore(f.Services.GetRequiredService<IMySqlDb>());
+        var json = Fixture("player_full.json");
+        for (var i = 0; i < players; i++)
+            await plain.SaveAsync(new StoredCopy($"player:{1000 + i}", json, MightPulseStatus.Ok, DateTimeOffset.UtcNow, 0, null, null));
+    }
+
+    private static async Task<bool> WaitForAsync(Func<Task<bool>> condition)
+    {
+        var until = DateTime.UtcNow + Patience;
+        while (DateTime.UtcNow < until)
+        {
+            if (await condition())
+                return true;
+            await Task.Delay(50);
+        }
+
+        return false;
+    }
+
+    [Fact]
+    public async Task Parallel_rebuild_indexes_the_same_as_one_worker()
+    {
+        using var f = new SiteFactory();
+        await StoreMixedUnindexed(f, 25, 25);
+        var index = f.Services.GetRequiredService<SearchIndex>();
+        var sql = f.Services.GetRequiredService<IMySqlDb>();
+
+        var (job, db) = Job(f, batchSize: 4);
+        db.Gate.SetResult();
+        job.Workers = 1;
+        Assert.True(await job.TryStartAsync());
+        await job.Completion.WaitAsync(Patience);
+        var single = await index.CountsAsync();
+        Assert.Equal(SearchRebuildState.Done, (await job.StatusAsync()).State);
+        Assert.Equal(50, (await job.StatusAsync()).Processed);
+        Assert.True(single.Players > 0);
+        Assert.True(single.Alliances > 0);
+
+        await sql.ExecuteAsync("DELETE FROM search_players");
+        await sql.ExecuteAsync("DELETE FROM search_alliances");
+        job.Workers = 4;
+        Assert.True(await job.TryStartAsync());
+        await job.Completion.WaitAsync(Patience);
+
+        var s = await job.StatusAsync();
+        Assert.Equal(SearchRebuildState.Done, s.State);
+        Assert.Equal(50, s.Processed);
+        Assert.Equal(50, s.Total);
+        Assert.Equal(single, await index.CountsAsync());
+    }
+
+    [Fact]
+    public async Task Stop_ends_a_running_rebuild_as_stopped()
+    {
+        using var f = new SiteFactory();
+        await StoreUnindexed(f, 40);
+        var (job, db) = Job(f, batchSize: 2);
+        job.Workers = 2;
+        db.PageHook = () => Task.Delay(300); // a slow store: about six seconds for the whole run
+        db.Gate.SetResult();
+
+        Assert.True(await job.TryStartAsync());
+        Assert.True(await WaitForAsync(async () => (await job.StatusAsync()).Processed > 0));
+        Assert.True(await job.RequestStopAsync());
+        await job.Completion.WaitAsync(Patience);
+
+        var s = await job.StatusAsync();
+        Assert.Equal(SearchRebuildState.Stopped, s.State);
+        Assert.True(s.Processed < s.Total, $"{s.Processed} of {s.Total}");
+        Assert.Null(s.Error);
+        Assert.NotNull(s.FinishedUtc);
+        Assert.False(await job.RequestStopAsync()); // nothing left to stop
+
+        db.PageHook = null; // the lease is released: a new Start is accepted, and the stop flag does not carry over
+        Assert.True(await job.TryStartAsync());
+        await job.Completion.WaitAsync(Patience);
+        var again = await job.StatusAsync();
+        Assert.Equal(SearchRebuildState.Done, again.State);
+        Assert.Equal(40, again.Processed);
+    }
+
+    [Fact]
+    public async Task More_workers_than_copies_and_an_empty_store_finish()
+    {
+        using var f = new SiteFactory();
+        var (job, db) = Job(f, batchSize: 5);
+        db.Gate.SetResult();
+        job.Workers = 4;
+
+        Assert.True(await job.TryStartAsync());
+        await job.Completion.WaitAsync(TimeSpan.FromSeconds(10));
+        var empty = await job.StatusAsync();
+        Assert.Equal(SearchRebuildState.Done, empty.State);
+        Assert.Equal(0, empty.Processed);
+        Assert.Equal(0, empty.Total);
+
+        await StoreUnindexed(f, 2);
+        Assert.True(await job.TryStartAsync());
+        await job.Completion.WaitAsync(TimeSpan.FromSeconds(10));
+        var few = await job.StatusAsync();
+        Assert.Equal(SearchRebuildState.Done, few.State);
+        Assert.Equal(2, few.Processed);
+        Assert.Equal(2, few.Total);
+    }
+
+    [Fact]
+    public async Task Refuses_while_a_data_reset_runs()
+    {
+        using var f = new SiteFactory();
+        var sql = f.Services.GetRequiredService<IMySqlDb>();
+        var (job, db) = Job(f, batchSize: 5);
+        db.Gate.SetResult();
+        await sql.ExecuteAsync(
+            "UPDATE data_reset_state SET state = 'Running', lease_token = 'abc', lease_until_utc = UTC_TIMESTAMP(6) + INTERVAL 1 HOUR WHERE id = 1");
+
+        Assert.False(await job.TryStartAsync());
+        Assert.Equal(SearchRebuildState.Idle, (await job.StatusAsync()).State);
+
+        await sql.ExecuteAsync("UPDATE data_reset_state SET state = 'Done', lease_token = NULL, lease_until_utc = NULL WHERE id = 1");
+        Assert.True(await job.TryStartAsync());
+        await job.Completion.WaitAsync(Patience);
+    }
+
+    [Fact]
+    public async Task Workers_setting_is_saved_and_validated()
+    {
+        using var f = new SiteFactory();
+        var admin = await AdminSession.SignedInAsync(f);
+        var settings = f.Services.GetRequiredService<Kingshot_Utils.Settings.ISiteSettingsService>();
+        Assert.Equal(4, (await settings.GetAsync()).SearchRebuildWorkers);
+
+        Dictionary<string, string> Form(string workers) =>
+            new()
+            {
+                ["scope"] = "All",
+                ["kingdoms"] = "",
+                ["intervalHours"] = "6",
+                ["priorityAfterFetchHours"] = "336",
+                ["priorityAfterOverdueHours"] = "24",
+                ["maxCallsPerDay"] = "3000",
+                ["maxCallsPerMinute"] = "30",
+                ["tickSeconds"] = "20",
+                ["alliancesPerKingdom"] = "50",
+                ["kingdomPageSize"] = "24",
+                ["parallelism"] = "4",
+                ["retryMinutes"] = "5",
+                ["searchMinChars"] = "3",
+                ["searchMaxResults"] = "40",
+                ["searchSuggestResults"] = "8",
+                ["searchRebuildWorkers"] = workers,
+            };
+
+        foreach (var bad in new[] { "0", "17" })
+        {
+            var res = await admin.PostFormAsync("/admin/crawler", "/admin/crawler/settings", Form(bad));
+            // The page's usual answer to a bad value: the form again with the error named, nothing saved.
+            Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+            Assert.Contains("data-admin-errors=\"Workers\"", await res.Content.ReadAsStringAsync());
+            Assert.Equal(4, (await settings.GetAsync()).SearchRebuildWorkers);
+        }
+
+        var ok = await admin.PostFormAsync("/admin/crawler", "/admin/crawler/settings", Form("8"));
+        Assert.Contains("done=saved", ok.Headers.Location!.OriginalString);
+        Assert.Equal(8, (await settings.GetAsync()).SearchRebuildWorkers);
+        Assert.Contains("name=\"searchRebuildWorkers\"", await (await admin.GetAsync("/admin/crawler")).Content.ReadAsStringAsync());
+
+        // The job reads the setting when it starts.
+        var job = new SearchRebuildJob(
+            f.Services.GetRequiredService<SearchIndex>(),
+            f.Services.GetRequiredService<StoredResourceStore>(),
+            f.Services.GetRequiredService<IMySqlDb>(),
+            TimeProvider.System,
+            settings: settings
+        );
+        Assert.True(await job.TryStartAsync());
+        await job.Completion.WaitAsync(Patience);
+        Assert.Equal(SearchRebuildState.Done, (await job.StatusAsync()).State);
+    }
+
+    [Fact]
+    public async Task Status_reports_rate_and_eta_while_running()
+    {
+        using var f = new SiteFactory();
+        var sql = f.Services.GetRequiredService<IMySqlDb>();
+        var admin = await AdminSession.SignedInAsync(f);
+        var job = f.Services.GetRequiredService<SearchRebuildJob>();
+
+        // Nothing read yet: no rate and no estimate.
+        await sql.ExecuteAsync(
+            """
+            UPDATE search_rebuild_state SET state = 'Running', processed = 0, total = 100, started_utc = UTC_TIMESTAMP(6) - INTERVAL 10 MINUTE,
+                lease_token = 'abc', lease_until_utc = UTC_TIMESTAMP(6) + INTERVAL 1 HOUR WHERE id = 1
+            """);
+        var none = await job.StatusAsync();
+        Assert.Null(none.RatePerMinute);
+        Assert.Null(none.EtaUtc);
+
+        // 50 of 100 in ten minutes: five a minute, ten minutes to go.
+        await sql.ExecuteAsync("UPDATE search_rebuild_state SET processed = 50 WHERE id = 1");
+        var s = await job.StatusAsync();
+        Assert.InRange(s.RatePerMinute!.Value, 4.8, 5.2);
+        Assert.InRange((s.EtaUtc!.Value - DateTimeOffset.UtcNow).TotalMinutes, 9.0, 11.0);
+
+        using (var json = JsonDocument.Parse(await (await admin.GetAsync("/admin/crawler/rebuild-status")).Content.ReadAsStringAsync()))
+        {
+            Assert.Equal("running", json.RootElement.GetProperty("state").GetString());
+            Assert.InRange(json.RootElement.GetProperty("ratePerMinute").GetDouble(), 4.8, 5.2);
+            Assert.NotEqual(JsonValueKind.Null, json.RootElement.GetProperty("etaUtc").ValueKind);
+        }
+
+        var page = await (await admin.GetAsync("/admin/crawler")).Content.ReadAsStringAsync();
+        Assert.Contains("data-rebuild-rate", page);
+        Assert.Contains("data-rebuild-stop", page); // the Stop button shows while running
+
+        // Stopping through the page when it is running, and when it is not.
+        var stop = await admin.PostFormAsync("/admin/crawler", "/admin/crawler/rebuild-search/stop", []);
+        Assert.Equal("/admin/crawler?done=stopping", stop.Headers.Location!.OriginalString);
+        Assert.Equal(1, await sql.ExecuteScalarAsync<int>("SELECT stop_requested FROM search_rebuild_state WHERE id = 1"));
+
+        await sql.ExecuteAsync("UPDATE search_rebuild_state SET state = 'Idle', lease_token = NULL, lease_until_utc = NULL, stop_requested = 0 WHERE id = 1");
+        var idle = await admin.PostFormAsync("/admin/crawler", "/admin/crawler/rebuild-search/stop", []);
+        Assert.Equal("/admin/crawler?done=notrunning", idle.Headers.Location!.OriginalString);
+        Assert.DoesNotContain("data-rebuild-stop", await (await admin.GetAsync("/admin/crawler")).Content.ReadAsStringAsync());
     }
 }

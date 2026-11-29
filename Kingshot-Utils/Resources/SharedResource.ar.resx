@@ -1058,7 +1058,15 @@
   <data name="Admin.Crawler.Done.reseed" xml:space="preserve"><value>كل ما في قائمة الانتظار مستحق الآن.</value></data>
   <data name="Admin.Crawler.Done.cleared" xml:space="preserve"><value>تم إفراغ قائمة الانتظار. سيبدأ الزاحف من جديد بالممالك.</value></data>
   <data name="Admin.Crawler.Done.rebuilding" xml:space="preserve"><value>تجري إعادة بناء فهرس البحث في الخلفية. يمكنك مغادرة هذه الصفحة؛ يظهر التقدّم تحت فهرس البحث.</value></data>
-  <data name="Admin.Crawler.Done.already" xml:space="preserve"><value>إعادة البناء تعمل بالفعل. يظهر تقدّمها تحت فهرس البحث.</value></data>
+  <data name="Admin.Crawler.Done.already" xml:space="preserve"><value>لم يبدأ شيء: هناك إعادة بناء أو عملية مسح للبيانات قيد التشغيل بالفعل. يظهر تقدّم إعادة البناء تحت فهرس البحث.</value></data>
+  <data name="Admin.Crawler.Done.stopping" xml:space="preserve"><value>جارٍ إيقاف إعادة البناء. يُنهي كل عامل النسخة التي يعمل عليها ثم تنتهي العملية بحالة متوقفة.</value></data>
+  <data name="Admin.Crawler.Done.notrunning" xml:space="preserve"><value>لا توجد إعادة بناء قيد التشغيل.</value></data>
+  <data name="Admin.Crawler.Rebuild.Stop" xml:space="preserve"><value>إيقاف إعادة البناء</value></data>
+  <data name="Admin.Crawler.Rebuild.Stopped" xml:space="preserve"><value>متوقفة</value></data>
+  <data name="Admin.Crawler.Rebuild.Rate" xml:space="preserve"><value>{0} نسخة في الدقيقة</value></data>
+  <data name="Admin.Crawler.Rebuild.Eta" xml:space="preserve"><value>يُتوقع أن تنتهي نحو</value></data>
+  <data name="Admin.Crawler.Set.Workers" xml:space="preserve"><value>عدد عمال إعادة بناء البحث في وقت واحد (1–16)</value></data>
+  <data name="Admin.Crawler.Error.Workers" xml:space="preserve"><value>يجب أن يكون عدد عمال إعادة بناء البحث من 1 إلى 16.</value></data>
   <data name="Admin.Crawler.Rebuild.Label" xml:space="preserve"><value>آخر إعادة بناء</value></data>
   <data name="Admin.Crawler.Rebuild.Idle" xml:space="preserve"><value>لم تُشغَّل منذ آخر تشغيل للموقع.</value></data>
   <data name="Admin.Crawler.Rebuild.Running" xml:space="preserve"><value>قيد التشغيل</value></data>

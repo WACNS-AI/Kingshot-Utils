@@ -180,6 +180,9 @@ public sealed record SiteSettings
     /// <summary>Most matches one search can reach, across all its pages.</summary>
     public int SearchMaxResults { get; init; } = 100;
 
+    /// <summary>How many workers index stored copies at once when the owner rebuilds the search index (1–16).</summary>
+    public int SearchRebuildWorkers { get; init; } = 4;
+
     /// <summary>Suggestions shown under a search field while the visitor types (from the stored search index, no API calls).</summary>
     public int SearchSuggestResults { get; init; } = 8;
 

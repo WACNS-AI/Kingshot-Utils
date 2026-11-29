@@ -547,6 +547,20 @@
                             .replace("{0}", numbers.format(s.processed))
                             .replace("{1}", numbers.format(s.total));
                     }
+                    var rate = rebuild.querySelector("[data-rebuild-rate]");
+                    if (rate && s.ratePerMinute) {
+                        rate.textContent = "· " + (rebuild.getAttribute("data-rebuild-rate-template") || "{0}")
+                            .replace("{0}", numbers.format(Math.round(s.ratePerMinute)));
+                        rate.hidden = false;
+                    }
+                    var etaWrap = rebuild.querySelector("[data-rebuild-eta-wrap]");
+                    var etaTime = rebuild.querySelector("[data-rebuild-eta]");
+                    if (etaWrap && etaTime && s.etaUtc) {
+                        var eta = new Date(s.etaUtc);
+                        etaTime.setAttribute("datetime", eta.toISOString());
+                        etaTime.textContent = eta.toLocaleString();
+                        etaWrap.hidden = false;
+                    }
                     setTimeout(poll, 3000);
                 })
                 .catch(function () { setTimeout(poll, 10000); });

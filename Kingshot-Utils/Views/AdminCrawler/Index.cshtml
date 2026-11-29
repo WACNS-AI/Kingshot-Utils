@@ -183,7 +183,7 @@
         </ul>
         @* While a rebuild runs, site.js polls data-rebuild-url, fills [data-rebuild-progress] from the template and reloads when it ends. *@
         <dl class="admin-kv" data-rebuild-status="@rb.State.ToString().ToLowerInvariant()" data-rebuild-url="/admin/crawler/rebuild-status"
-            data-rebuild-template="@L["Admin.Crawler.Rebuild.Progress"]">
+            data-rebuild-template="@L["Admin.Crawler.Rebuild.Progress"]" data-rebuild-rate-template="@L["Admin.Crawler.Rebuild.Rate"]">
             <dt>@L["Admin.Crawler.Rebuild.Label"]</dt>
             <dd>
                 @switch (rb.State)
@@ -193,6 +193,13 @@
                         <span data-rebuild-progress>@(rb.Total is { } total
                             ? Fmt("Admin.Crawler.Rebuild.Progress", AdminCrawlerController.Num(rb.Processed), AdminCrawlerController.Num(total))
                             : L["Admin.Crawler.Rebuild.Counting"].Value)</span>
+                        <span data-rebuild-rate hidden="@(rb.RatePerMinute is null)">· @(rb.RatePerMinute is { } rate ? Fmt("Admin.Crawler.Rebuild.Rate", AdminCrawlerController.Num((long)Math.Round(rate))) : "")</span>
+                        <span data-rebuild-eta-wrap hidden="@(rb.EtaUtc is null)">· @L["Admin.Crawler.Rebuild.Eta"] <time data-rebuild-eta datetime="@(rb.EtaUtc is { } eta ? Iso(eta) : "")" data-local="both">@(rb.EtaUtc is { } eta2 ? Plain(eta2) : "")</time></span>
+                        break;
+                    case SearchRebuildState.Stopped:
+                        <time datetime="@Iso(rb.FinishedUtc!.Value)" data-local="both">@Plain(rb.FinishedUtc!.Value)</time>
+                        <span>· @Fmt("Admin.Crawler.Rebuild.Read", AdminCrawlerController.Num(rb.Processed))</span>
+                        <span class="admin-state admin-state--warn" data-rebuild-stopped>@L["Admin.Crawler.Rebuild.Stopped"]</span>
                         break;
                     case SearchRebuildState.Done:
                         <time datetime="@Iso(rb.FinishedUtc!.Value)" data-local="both">@Plain(rb.FinishedUtc!.Value)</time>
@@ -215,6 +222,13 @@
                 @Html.AntiForgeryToken()
                 <button type="submit" class="btn btn-outline-primary" disabled="@rebuilding">@L["Admin.Crawler.Rebuild"]</button>
             </form>
+            @if (rebuilding)
+            {
+                <form method="post" action="/admin/crawler/rebuild-search/stop" data-rebuild-stop>
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-outline-primary admin-btn-danger">@L["Admin.Crawler.Rebuild.Stop"]</button>
+                </form>
+            }
         </div>
     </section>
 
@@ -379,7 +393,7 @@
                 </div>
             </details>
 
-            <details class="admin-fold" open="@AnyBad("MinChars", "MaxResults", "SuggestResults")">
+            <details class="admin-fold" open="@AnyBad("MinChars", "MaxResults", "SuggestResults", "Workers")">
                 <summary>
                     <span class="admin-fold-text">
                         <span class="admin-fold-title">@L["Admin.Crawler.SearchSettings"]</span>
@@ -400,6 +414,10 @@
                         <div>
                             <label class="form-label" for="c-suggest">@L["Admin.Crawler.Set.SuggestResults"]</label>
                             <input class="form-control@(Bad("SuggestResults") ? " is-invalid" : "")" id="c-suggest" name="searchSuggestResults" type="number" inputmode="numeric" min="1" max="20" required value="@f.SearchSuggestResults" />
+                        </div>
+                        <div>
+                            <label class="form-label" for="c-workers">@L["Admin.Crawler.Set.Workers"]</label>
+                            <input class="form-control@(Bad("Workers") ? " is-invalid" : "")" id="c-workers" name="searchRebuildWorkers" type="number" inputmode="numeric" min="1" max="16" required value="@f.SearchRebuildWorkers" />
                         </div>
                     </div>
                 </div>
