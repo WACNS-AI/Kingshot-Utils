@@ -19,6 +19,21 @@ result: ok | failed
 
 Notes (what looked wrong, what changed afterwards):
 
+### 2026-11-29
+
+```
+== restore drill 2026-11-29T07:40:48Z
+backup: kingshot-20261129-0330.sql.gz (5475702 bytes, 4 h old)
+load seconds: 12
+row counts: users=1 search_players=9077 search_alliances=247 gift_codes=27 schema_migrations=44
+newest migration: 44 kvk_matchups
+result: ok
+```
+
+Notes: the first drill. The data is small because the owner wiped the live database and started from zero in late
+November 2026 (the old data was 16 GB and more). Rerun monthly: the load time grows with the data. The mysql "password
+on the command line" warnings are expected (the password is passed inside the container, as backup.sh does).
+
 ## Rollback rehearsal
 
 - Date:
