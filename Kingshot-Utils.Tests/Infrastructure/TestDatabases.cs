@@ -92,6 +92,13 @@ internal static partial class TestDatabases
         return name ?? CreateCopy(serverConnectionString, template);
     }
 
+    /// <summary>
+    /// A new copy of the template that never enters the pool: for a test that drops or rebuilds the whole schema. The caller
+    /// must <see cref="Drop"/> it when done.
+    /// </summary>
+    public static string CreateDedicated(string serverConnectionString) =>
+        CreateCopy(serverConnectionString, GetTemplate(serverConnectionString));
+
     /// <summary>Resets a database a test is done with and pools it, or drops it when the test changed its schema.</summary>
     public static void Return(string serverConnectionString, string name)
     {
