@@ -111,7 +111,7 @@ The site on the Oracle server redeploys on every merge to `main`; a rollback is 
 
 1. **Find the last good tag.** GitHub, Actions, **image** workflow history: the commit of the last green run, as `sha-` plus its first 7 characters. Or GitHub, Packages, `kingshot-utils`, which lists every `sha-xxxxxxx` tag.
 2. **Run it.** Actions, **image**, **Run workflow** on `main`, and fill **image_tag** with that tag (for example `sha-1a2b3c4`). Build and test are skipped; the deploy job writes that tag to the server and starts it. A tag that does not exist fails at the image pull step.
-3. **Readiness confirms it.** The last deploy step polls the public `/healthz` every 10 seconds (up to `READY_TIMEOUT_SECONDS`, default 300) until it reports that tag's commit and a working database. Green means the old image is serving. Red means it is not, whatever the earlier steps said.
+3. **Readiness confirms it.** The last deploy step polls the public `/healthz` every 10 seconds (up to `READY_TIMEOUT_SECONDS`, default 300) until it reports that tag's commit and a working database. Green means the old image is serving. Red means it is not, whatever the earlier steps said. Images built before `/healthz` existed (before the release-checks change) have no such page, so a rollback to one of them always ends red: check the site by hand instead.
 4. **Migrations only move forward.** The older image then runs against the newer database. That is safe when the release's migrations only added things (tables, columns, indexes). If a migration renamed, dropped or reshaped something the old image uses, restore the backup taken before the release first (Cloudflare R2, `backups/`), then redeploy the older tag.
 
 ### Restore drill

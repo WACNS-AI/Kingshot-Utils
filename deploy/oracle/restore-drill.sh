@@ -3,6 +3,8 @@
 # MySQL container, checks it, drops it, and records the result in /var/log/kingshot-restore-drill.log. Run by hand:
 #   sudo /opt/kingshot/restore-drill.sh
 # Never touches the live `kingshot` database: every statement names kingshot_restore_drill.
+# backup.sh dumps without --databases, so the dump has no USE or CREATE DATABASE; --one-database on the load below also
+# skips anything that would switch to another database, should that ever change.
 set -euo pipefail
 export PATH=/snap/bin:/usr/local/bin:/usr/bin:/bin
 set -a; . /opt/kingshot/.env; set +a
@@ -46,7 +48,7 @@ db_sql "CREATE DATABASE ${DRILL_DB} CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_a
 
 started=$(date +%s)
 aws s3 cp "s3://${R2_BUCKET}/backups/${backup}" - --endpoint-url "$endpoint" | gunzip \
-  | "${compose[@]}" exec -T db sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" kingshot_restore_drill'
+  | "${compose[@]}" exec -T db sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" --one-database kingshot_restore_drill'
 seconds=$(( $(date +%s) - started ))
 
 for t in users players alliances search_players search_alliances gift_codes schema_migrations; do

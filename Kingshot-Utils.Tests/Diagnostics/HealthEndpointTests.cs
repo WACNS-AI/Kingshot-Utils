@@ -7,6 +7,7 @@ using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.Infrastructure;
 using Kingshot_Utils.Traffic;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using MySqlConnector;
@@ -45,12 +46,8 @@ internal sealed class SwitchableDb : IMySqlDb
     public Task<IReadOnlyList<T>> QueryAsync<T>(string sql, object? param = null, bool readOnly = false, CancellationToken ct = default) =>
         Inner.QueryAsync<T>(sql, param, readOnly, ct);
 
-    public Task<T?> QuerySingleOrDefaultAsync<T>(
-        string sql,
-        object? param = null,
-        bool readOnly = false,
-        CancellationToken ct = default
-    ) => Inner.QuerySingleOrDefaultAsync<T>(sql, param, readOnly, ct);
+    public Task<T?> QuerySingleOrDefaultAsync<T>(string sql, object? param = null, bool readOnly = false, CancellationToken ct = default) =>
+        Inner.QuerySingleOrDefaultAsync<T>(sql, param, readOnly, ct);
 
     public Task InTransactionAsync(Func<MySqlConnection, MySqlTransaction, Task> work, CancellationToken ct = default) =>
         Inner.InTransactionAsync(work, ct);
@@ -60,6 +57,17 @@ internal sealed class SwitchableDb : IMySqlDb
 
 public class HealthEndpointTests
 {
+    // No redirects: a sign-in redirect would otherwise end on the 200 sign-in page and look like a healthy answer.
+    private static HttpClient Anonymous(SiteFactory f) =>
+        f.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+
+    private static async Task AssertHealthyAnswer(HttpResponseMessage res)
+    {
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        var body = JsonDocument.Parse(await res.Content.ReadAsStringAsync()).RootElement;
+        Assert.Equal("ok", body.GetProperty("db").GetString());
+    }
+
     private static SiteFactory SwitchableFactory(out SwitchableDb db)
     {
         var holder = db = new SwitchableDb();
@@ -136,9 +144,9 @@ public class HealthEndpointTests
         var settings = f.Services.GetRequiredService<ISiteSettingsService>();
         await settings.SaveAsync((await settings.GetAsync()) with { RequireSignIn = true });
 
-        var res = await f.CreateClient().GetAsync("/healthz");
+        var res = await Anonymous(f).GetAsync("/healthz");
 
-        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        await AssertHealthyAnswer(res);
     }
 
     [Theory]
@@ -149,9 +157,9 @@ public class HealthEndpointTests
     {
         using var f = new SiteFactory();
 
-        var res = await f.CreateClient().GetAsync(path);
+        var res = await Anonymous(f).GetAsync(path);
 
-        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        await AssertHealthyAnswer(res);
     }
 
     [Fact]
