@@ -1,5 +1,7 @@
 using Kingshot_Utils.Data;
+using Kingshot_Utils.Data.Reset;
 using Kingshot_Utils.MightPulse.Storage;
+using Kingshot_Utils.Settings;
 
 namespace Kingshot_Utils.Search;
 
@@ -9,16 +11,23 @@ public enum SearchRebuildState
     Running,
     Done,
     Failed,
+    Stopped,
 }
 
-/// <summary>Where the last (or current) rebuild stands. <see cref="Total"/> is null until the copies have been counted.</summary>
+/// <summary>
+/// Where the last (or current) rebuild stands. <see cref="Total"/> is null until the copies have been counted.
+/// <see cref="RatePerMinute"/> and <see cref="EtaUtc"/> come from the copies read so far and the time since the start;
+/// both are null until at least one copy has been read (the estimate only while running).
+/// </summary>
 public sealed record SearchRebuildStatus(
     SearchRebuildState State,
     long Processed,
     long? Total,
     DateTimeOffset? StartedUtc,
     DateTimeOffset? FinishedUtc,
-    string? Error
+    string? Error,
+    double? RatePerMinute = null,
+    DateTimeOffset? EtaUtc = null
 );
 
 /// <summary>Runs an owner's search rebuild in the background with progress shared by all app nodes.</summary>
@@ -27,15 +36,22 @@ public sealed class SearchRebuildJob(
     StoredResourceStore store,
     IMySqlDb db,
     TimeProvider time,
-    ILogger<SearchRebuildJob>? logger = null
+    ILogger<SearchRebuildJob>? logger = null,
+    ISiteSettingsService? settings = null
 ) : IHostedService, IDisposable
 {
+    public const int MinWorkers = 1;
+    public const int MaxWorkers = 16;
+
     private readonly Lock _gate = new();
     private readonly CancellationTokenSource _stopping = new();
     private Task _running = Task.CompletedTask;
     private bool _disposed;
 
     public int BatchSize { get; set; } = SearchIndex.DefaultRebuildBatch;
+
+    /// <summary>Workers indexing at once. Null takes the owner's setting (<c>SearchRebuildWorkers</c>); a test sets it directly.</summary>
+    public int? Workers { get; set; }
 
     private sealed class StatusRow
     {
@@ -57,10 +73,37 @@ public sealed class SearchRebuildJob(
                    IF(state = 'Running' AND lease_until_utc <= UTC_TIMESTAMP(6), 'Stopped: the rebuild lease expired.', error) AS Error
             FROM search_rebuild_state WHERE id = 1
             """,
-            ct: ct);
+            ct: ct
+        );
         if (row is null)
             return new SearchRebuildStatus(SearchRebuildState.Idle, 0, null, null, null, null);
-        return new SearchRebuildStatus(Enum.Parse<SearchRebuildState>(row.State), row.Processed, row.Total, Utc(row.StartedUtc), Utc(row.FinishedUtc), row.Error);
+        var state = Enum.Parse<SearchRebuildState>(row.State);
+        var started = Utc(row.StartedUtc);
+        var finished = Utc(row.FinishedUtc);
+        var (rate, eta) = Estimate(state, row.Processed, row.Total, started, finished, time.GetUtcNow());
+        return new SearchRebuildStatus(state, row.Processed, row.Total, started, finished, row.Error, rate, eta);
+    }
+
+    /// <summary>Copies per minute and the expected finish time, from the copies read and the time spent. Null until a copy has been read.</summary>
+    internal static (double? RatePerMinute, DateTimeOffset? EtaUtc) Estimate(
+        SearchRebuildState state,
+        long processed,
+        long? total,
+        DateTimeOffset? started,
+        DateTimeOffset? finished,
+        DateTimeOffset now
+    )
+    {
+        if (processed <= 0 || started is not { } begin)
+            return (null, null);
+        var elapsed = (state == SearchRebuildState.Running ? now : finished ?? now) - begin;
+        if (elapsed <= TimeSpan.Zero)
+            return (null, null);
+        var rate = processed / elapsed.TotalMinutes;
+        if (state != SearchRebuildState.Running || total is not { } all)
+            return (rate, null);
+        var left = Math.Max(0, all - processed);
+        return (rate, now + TimeSpan.FromMinutes(left / rate));
     }
 
     private static DateTimeOffset? Utc(DateTime? value) =>
@@ -76,6 +119,7 @@ public sealed class SearchRebuildJob(
         }
     }
 
+    /// <summary>Starts a rebuild. False when one is already running, a data wipe is running, or the site is stopping.</summary>
     public async Task<bool> TryStartAsync(CancellationToken ct = default)
     {
         CancellationToken stopping;
@@ -85,23 +129,57 @@ public sealed class SearchRebuildJob(
                 return false;
             stopping = _stopping.Token;
         }
+
+        if (await DataReset.IsRunningAsync(db, ct))
+            return false;
         var token = Guid.NewGuid().ToString("N");
         var started = time.GetUtcNow().UtcDateTime;
         var acquired = await db.ExecuteAsync(
             """
             UPDATE search_rebuild_state SET state = 'Running', processed = 0, total = NULL,
-                started_utc = @started, finished_utc = NULL, error = NULL,
+                started_utc = @started, finished_utc = NULL, error = NULL, stop_requested = 0,
                 lease_token = @token, lease_until_utc = UTC_TIMESTAMP(6) + INTERVAL 2 MINUTE
             WHERE id = 1 AND (state <> 'Running' OR lease_until_utc <= UTC_TIMESTAMP(6))
             """,
             new { token, started },
-            ct);
+            ct
+        );
         if (acquired == 0)
             return false;
+
+        // The wipe takes its own lease first and then looks here, so one of two racing starts sees the other.
+        if (await DataReset.IsRunningAsync(db, ct))
+        {
+            await db.ExecuteAsync(
+                "UPDATE search_rebuild_state SET state = 'Idle', lease_token = NULL, lease_until_utc = NULL WHERE id = 1 AND lease_token = @token",
+                new { token },
+                CancellationToken.None
+            );
+            return false;
+        }
 
         lock (_gate)
             _running = Task.Run(() => RunAsync(token, stopping), CancellationToken.None);
         return true;
+    }
+
+    /// <summary>
+    /// Asks the running rebuild (on any node) to stop. The workers finish the copy each is indexing, then it ends as
+    /// <see cref="SearchRebuildState.Stopped"/>. False when none is running.
+    /// </summary>
+    public async Task<bool> RequestStopAsync(CancellationToken ct = default)
+    {
+        await db.ExecuteAsync(
+            "UPDATE search_rebuild_state SET stop_requested = 1 WHERE id = 1 AND state = 'Running' AND lease_until_utc > UTC_TIMESTAMP(6)",
+            ct: ct
+        );
+        return (await StatusAsync(ct)).State == SearchRebuildState.Running;
+    }
+
+    private async Task<int> WorkerCountAsync(CancellationToken ct)
+    {
+        var workers = Workers ?? (settings is null ? 4 : (await settings.GetAsync(ct)).SearchRebuildWorkers);
+        return Math.Clamp(workers, MinWorkers, MaxWorkers);
     }
 
     private async Task RunAsync(string token, CancellationToken ct)
@@ -109,22 +187,48 @@ public sealed class SearchRebuildJob(
         using var work = CancellationTokenSource.CreateLinkedTokenSource(ct);
         var heartbeat = KeepLeaseAsync(token, work);
         string? error = null;
+        var wasStopped = false;
         try
         {
+            var workers = await WorkerCountAsync(work.Token);
             var total = await store.CountAsync(work.Token);
             await db.ExecuteAsync(
                 "UPDATE search_rebuild_state SET total = @total WHERE id = 1 AND lease_token = @token",
-                new { token, total }, work.Token);
-            var read = await index.RebuildAsync(store, BatchSize, (processed, cancellation) => db.ExecuteAsync(
-                "UPDATE search_rebuild_state SET processed = @processed WHERE id = 1 AND lease_token = @token",
-                new { token, processed }, cancellation), work.Token);
-            logger?.LogInformation("Search index rebuilt from {Count} stored copies", read);
+                new { token, total },
+                work.Token
+            );
+            var result = await index.RebuildAsync(
+                store,
+                BatchSize,
+                workers,
+                // Workers report out of order; keep the largest count.
+                (processed, cancellation) =>
+                    db.ExecuteAsync(
+                        "UPDATE search_rebuild_state SET processed = GREATEST(processed, @processed) WHERE id = 1 AND lease_token = @token",
+                        new { token, processed },
+                        cancellation
+                    ),
+                async cancellation =>
+                    await db.ExecuteScalarAsync<long>(
+                        "SELECT stop_requested FROM search_rebuild_state WHERE id = 1 AND lease_token = @token",
+                        new { token },
+                        cancellation
+                    ) == 1,
+                work.Token
+            );
+            wasStopped = result.Stopped;
+            logger?.LogInformation(
+                "Search index rebuild {Outcome} after {Count} stored copies with {Workers} workers",
+                wasStopped ? "stopped" : "finished",
+                result.Read,
+                workers
+            );
         }
         catch (Exception ex)
         {
-            var stopped = ex is OperationCanceledException && ct.IsCancellationRequested;
-            error = stopped ? "Stopped: the site shut down." : ex.Message;
-            if (!stopped)
+            var shutdown = ex is OperationCanceledException && ct.IsCancellationRequested;
+            error = shutdown ? "Stopped: the site shut down." : ex.Message;
+            if (!shutdown)
                 logger?.LogWarning(ex, "Rebuilding the search index failed");
         }
         finally
@@ -138,11 +242,20 @@ public sealed class SearchRebuildJob(
             var finished = time.GetUtcNow().UtcDateTime;
             await db.ExecuteAsync(
                 """
-                UPDATE search_rebuild_state SET state = @state, error = @error,
+                UPDATE search_rebuild_state SET state = @state, error = @error, stop_requested = 0,
                     finished_utc = @finished, lease_token = NULL, lease_until_utc = NULL
                 WHERE id = 1 AND lease_token = @token
                 """,
-                new { token, state = error is null ? "Done" : "Failed", error, finished });
+                new
+                {
+                    token,
+                    state = error is not null ? "Failed"
+                    : wasStopped ? "Stopped"
+                    : "Done",
+                    error,
+                    finished,
+                }
+            );
         }
         catch (Exception ex)
         {
@@ -162,7 +275,9 @@ public sealed class SearchRebuildJob(
                     UPDATE search_rebuild_state SET lease_until_utc = UTC_TIMESTAMP(6) + INTERVAL 2 MINUTE
                     WHERE id = 1 AND lease_token = @token AND lease_until_utc > UTC_TIMESTAMP(6)
                     """,
-                    new { token }, work.Token);
+                    new { token },
+                    work.Token
+                );
                 if (renewed == 0)
                 {
                     await work.CancelAsync();

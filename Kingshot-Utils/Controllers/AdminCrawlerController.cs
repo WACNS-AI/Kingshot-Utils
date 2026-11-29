@@ -41,6 +41,7 @@ public sealed class CrawlerForm
     public int? SearchMinChars { get; set; }
     public int? SearchSuggestResults { get; set; }
     public int? SearchMaxResults { get; set; }
+    public int? SearchRebuildWorkers { get; set; }
 
     public static CrawlerForm From(SiteSettings s) =>
         new()
@@ -72,6 +73,7 @@ public sealed class CrawlerForm
             SearchMinChars = s.SearchMinChars,
             SearchSuggestResults = s.SearchSuggestResults,
             SearchMaxResults = s.SearchMaxResults,
+            SearchRebuildWorkers = s.SearchRebuildWorkers,
         };
 }
 
@@ -99,7 +101,7 @@ public sealed class AdminCrawlerController(
     MightPulse.Keys.ApiKeyPool? pool = null
 ) : Controller
 {
-    private static readonly string[] DoneCodes = ["saved", "run", "reseed", "cleared", "rebuilding", "already"];
+    private static readonly string[] DoneCodes = ["saved", "run", "reseed", "cleared", "rebuilding", "already", "stopping", "notrunning"];
     private static readonly char[] Separators = [',', ';', ' ', '\n', '\r', '\t'];
     public const int MaxListedKingdoms = 500;
 
@@ -207,6 +209,9 @@ public sealed class AdminCrawlerController(
             errors.Add("MinChars");
         if (form.SearchSuggestResults is not (>= 1 and <= 20))
             errors.Add("SuggestResults");
+        form.SearchRebuildWorkers ??= current.SearchRebuildWorkers; // left out of the form (an older page): keep it
+        if (form.SearchRebuildWorkers is not (>= SearchRebuildJob.MinWorkers and <= SearchRebuildJob.MaxWorkers))
+            errors.Add("Workers");
         if (form.SearchMaxResults is not (>= 5 and <= 200))
             errors.Add("MaxResults");
 
@@ -242,6 +247,7 @@ public sealed class AdminCrawlerController(
             SearchMinChars = form.SearchMinChars!.Value,
             SearchSuggestResults = form.SearchSuggestResults!.Value,
             SearchMaxResults = form.SearchMaxResults!.Value,
+            SearchRebuildWorkers = form.SearchRebuildWorkers!.Value,
         };
         await settings.SaveAsync(next, ct);
 
@@ -284,6 +290,12 @@ public sealed class AdminCrawlerController(
         // Reading every stored copy takes minutes on a full database: it runs in the background, never in the request.
         Redirect(await rebuild.TryStartAsync(ct) ? "/admin/crawler?done=rebuilding" : "/admin/crawler?done=already");
 
+    /// <summary>Asks the running rebuild to stop; the workers end after the copy each is indexing.</summary>
+    [HttpPost("rebuild-search/stop")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> StopRebuild(CancellationToken ct) =>
+        Redirect(await rebuild.RequestStopAsync(ct) ? "/admin/crawler?done=stopping" : "/admin/crawler?done=notrunning");
+
     /// <summary>The rebuild's progress, polled by the crawler page while one runs.</summary>
     [HttpGet("rebuild-status")]
     public async Task<IActionResult> RebuildStatus(CancellationToken ct)
@@ -298,6 +310,8 @@ public sealed class AdminCrawlerController(
                 startedUtc = r.StartedUtc,
                 finishedUtc = r.FinishedUtc,
                 error = r.Error,
+                ratePerMinute = r.RatePerMinute,
+                etaUtc = r.EtaUtc,
             }
         );
     }

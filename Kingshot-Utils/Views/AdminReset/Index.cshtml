@@ -1,0 +1,125 @@
+@using System.Globalization
+@using Kingshot_Utils.Controllers
+@using Kingshot_Utils.Data.Reset
+@model AdminResetPageModel
+@{
+    ViewData["Title"] = L["Admin.Reset.Title"].Value;
+    var st = Model.Status;
+    var running = st.State == "Running";
+    string Fmt(string key, params object[] args) => string.Format(CultureInfo.CurrentCulture, L[key].Value, args);
+    string Mb(long bytes) => (bytes / 1048576.0).ToString("N1", CultureInfo.CurrentCulture);
+    string Iso(DateTimeOffset d) => d.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
+    string Plain(DateTimeOffset d) => d.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + " UTC";
+}
+
+<div class="admin">
+<partial name="_AdminNav" model="@("datareset")" />
+
+@if (Model.Done is { } done)
+{
+    <div class="notice notice--info admin-flash" role="status" data-admin-done="@done">
+        <span class="notice-swatch" aria-hidden="true"></span>
+        <p class="notice-text">@L[$"Admin.Reset.Done.{done}"]</p>
+    </div>
+}
+
+<div class="admin-panes">
+    <section class="admin-card" aria-labelledby="reset-status-title">
+        <div class="admin-card-head">
+            <h2 class="admin-card-title" id="reset-status-title">@L["Admin.Reset.Status.Label"]</h2>
+        </div>
+        @* While a wipe runs, site.js polls data-reset-url, fills [data-reset-progress] from the template and reloads when it ends. *@
+        <dl class="admin-kv" data-reset-status="@st.State.ToLowerInvariant()" data-reset-url="/admin/data/reset/status"
+            data-reset-template="@L["Admin.Reset.Status.Progress"]">
+            <dt>@L["Admin.Reset.Status.Last"]</dt>
+            <dd>
+                @switch (st.State)
+                {
+                    case "Running":
+                        <span class="admin-state admin-state--warn">@L["Admin.Reset.Status.Running"]</span>
+                        <span data-reset-progress>@Fmt("Admin.Reset.Status.Progress", st.TablesDone, st.TablesTotal)</span>
+                        break;
+                    case "Done":
+                        <span class="admin-state admin-state--ok">@L["Admin.Reset.Status.Done"]</span>
+                        if (st.FinishedUtc is { } finished)
+                        {
+                            <time datetime="@Iso(finished)" data-local="both">@Plain(finished)</time>
+                        }
+                        <span dir="ltr">· @string.Join(", ", st.Groups)</span>
+                        break;
+                    case "Failed":
+                        <span class="admin-state admin-state--bad">@L["Admin.Reset.Status.Failed"]</span>
+                        <span class="admin-state admin-state--bad" dir="ltr" data-reset-error>@st.Error</span>
+                        break;
+                    default:
+                        @L["Admin.Reset.Status.Idle"]
+                        break;
+                }
+            </dd>
+        </dl>
+        @if (Model.RebuildRunning)
+        {
+            <p class="notice notice--warn" role="status" data-reset-blocked="rebuild"><span class="notice-text">@L["Admin.Reset.RebuildRunning"]</span></p>
+        }
+    </section>
+
+    <section class="admin-card" aria-labelledby="reset-groups-title">
+        <div class="admin-card-head">
+            <h2 class="admin-card-title" id="reset-groups-title">@L["Admin.Reset.Heading"]</h2>
+        </div>
+        <p class="meta admin-card-lede">@L["Admin.Reset.Help"]</p>
+        <p class="meta">@L["Admin.Reset.Backup"]</p>
+
+        <form method="post" action="/admin/data/reset" class="admin-form" novalidate data-reset-form>
+            @Html.AntiForgeryToken()
+            <fieldset class="admin-group">
+                <legend class="visually-hidden">@L["Admin.Reset.Heading"]</legend>
+                <div class="form-check">
+                    <input class="form-check-input" id="reset-all" name="all" type="checkbox" value="on" data-reset-all />
+                    <label class="form-check-label" for="reset-all">@L["Admin.Reset.All"]</label>
+                </div>
+                @foreach (var g in Model.Groups)
+                {
+                    <div class="form-check" data-reset-group="@g.Group">
+                        <input class="form-check-input" id="reset-@g.Group" name="groups" type="checkbox" value="@g.Group" data-reset-group-box />
+                        <label class="form-check-label" for="reset-@g.Group">@L[$"Admin.Reset.Group.{g.Group}"]</label>
+                        <span class="meta" data-reset-size="@g.Group">· @Fmt("Admin.Reset.Size", g.Rows.ToString("N0", CultureInfo.CurrentCulture), Mb(g.Bytes))</span>
+                        <p class="meta"><code dir="ltr">@string.Join(", ", g.Tables)</code></p>
+                    </div>
+                }
+            </fieldset>
+
+            <label class="form-label" for="reset-confirm">@string.Format(L["Admin.Reset.ConfirmLabel"].Value, AdminResetController.ConfirmWord)</label>
+            <input class="form-control" id="reset-confirm" name="confirm" type="text" dir="ltr" autocomplete="off" spellcheck="false" required />
+            <button type="submit" class="btn btn-outline-primary admin-btn-danger admin-submit" disabled="@running">@L["Admin.Reset.Start"]</button>
+        </form>
+    </section>
+
+    <section class="admin-card" aria-labelledby="reset-kept-title">
+        <div class="admin-card-head">
+            <h2 class="admin-card-title" id="reset-kept-title">@L["Admin.Reset.Kept.Heading"]</h2>
+        </div>
+        <p class="meta admin-card-lede">@L["Admin.Reset.Kept.Help"]</p>
+        <ul class="admin-data-kinds" data-reset-kept>
+            @foreach (var table in Model.Kept)
+            {
+                <li class="chip"><code dir="ltr">@table</code></li>
+            }
+        </ul>
+    </section>
+
+    <section class="admin-card">
+        <details class="kc-panel kc-fold admin-fold" data-reset-factory>
+            <partial name="_AdminFold" model='(L["Admin.Reset.Factory.Title"].Value, (string?)null)' />
+            <form method="post" action="/admin/data/reset/factory" class="admin-form admin-fold-body" novalidate>
+                @Html.AntiForgeryToken()
+                <p class="meta">@L["Admin.Reset.Factory.Help"]</p>
+                <p class="meta">@L["Admin.Reset.Factory.Restart"]</p>
+                <label class="form-label" for="factory-confirm">@string.Format(L["Admin.Reset.ConfirmLabel"].Value, AdminResetController.FactoryWord)</label>
+                <input class="form-control" id="factory-confirm" name="confirm" type="text" dir="ltr" autocomplete="off" spellcheck="false" required />
+                <button type="submit" class="btn btn-outline-primary admin-btn-danger admin-submit">@L["Admin.Reset.Factory.Button"]</button>
+            </form>
+        </details>
+    </section>
+</div>
+</div>

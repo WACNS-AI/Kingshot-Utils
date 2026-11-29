@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
+using System.Runtime.ExceptionServices;
+using System.Threading.Channels;
 using Dapper;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.MightPulse;
@@ -160,7 +162,8 @@ public sealed class SearchIndex(
     {
         // The last row for a governor wins inside one copy. A full player record is authoritative about the alliance
         // (null means "in none"); a board row only adds a tag it shows and never clears a known one.
-        var distinct = rows.GroupBy(r => r.GovernorId).Select(g => g.Last()).ToList();
+        // Ascending key order: workers indexing copies at the same time then lock shared rows in one order, which avoids deadlocks.
+        var distinct = rows.GroupBy(r => r.GovernorId).Select(g => g.Last()).OrderBy(r => r.GovernorId).ToList();
         await UpsertPlayersAsync(distinct.Where(r => r.TagKnown).ToList(), "new.alliance_tag", ct);
         await UpsertPlayersAsync(distinct.Where(r => !r.TagKnown).ToList(), "COALESCE(new.alliance_tag, search_players.alliance_tag)", ct);
     }
@@ -199,7 +202,11 @@ public sealed class SearchIndex(
 
     private async Task UpsertAlliancesAsync(List<AllianceRow> rows, CancellationToken ct)
     {
-        var distinct = rows.GroupBy(r => (r.Kid, r.Tag)).Select(g => g.Last()).ToList();
+        var distinct = rows.GroupBy(r => (r.Kid, r.Tag))
+            .Select(g => g.Last())
+            .OrderBy(r => r.Kid)
+            .ThenBy(r => r.Tag, StringComparer.Ordinal)
+            .ToList();
         foreach (var chunk in distinct.Chunk(200))
         {
             var sql = new StringBuilder("INSERT INTO search_alliances (kid, tag, aid, name, power, member_count, updated_utc) VALUES ");
@@ -394,7 +401,11 @@ public sealed class SearchIndex(
         $"""
             SELECT {cols} FROM search_players WHERE (governor_id = @id OR uid = @id) AND {VisiblePlayer}
             UNION SELECT {cols} FROM search_players WHERE nick_name LIKE CONCAT(@like, '%') AND {VisiblePlayer}
-            {(phrase is null ? "" : $"UNION SELECT {cols} FROM search_players WHERE MATCH(nick_name) AGAINST(@phrase IN BOOLEAN MODE) AND {VisiblePlayer}")}
+            {(
+                phrase is null
+                    ? ""
+                    : $"UNION SELECT {cols} FROM search_players WHERE MATCH(nick_name) AGAINST(@phrase IN BOOLEAN MODE) AND {VisiblePlayer}"
+            )}
             """;
 
     /// <summary>The alliance rows matching <c>@like</c> and (when there is one) <c>@phrase</c>, as a UNION that selects <paramref name="cols"/>.</summary>
@@ -424,7 +435,12 @@ public sealed class SearchIndex(
     /// paging, so memory stays flat however many copies there are). <paramref name="progress"/> gets the running total
     /// after each batch. Returns how many copies were read.
     /// </summary>
-    public async Task<int> RebuildAsync(StoredResourceStore store, int batchSize, Func<int, CancellationToken, Task>? progress, CancellationToken ct = default)
+    public async Task<int> RebuildAsync(
+        StoredResourceStore store,
+        int batchSize,
+        Func<int, CancellationToken, Task>? progress,
+        CancellationToken ct = default
+    )
     {
         string? after = null;
         var count = 0;
@@ -440,6 +456,158 @@ public sealed class SearchIndex(
             if (progress is not null)
                 await progress(count, ct);
         }
+    }
+
+    /// <summary>The kind of a stored copy's key (the part before the first ':'): copies of one kind are indexed side by side, kinds one after another.</summary>
+    private static string KeyGroup(string key)
+    {
+        var i = key.IndexOf(':');
+        return i < 0 ? key : key[..i];
+    }
+
+    /// <summary>How a parallel rebuild ended: how many copies were indexed, and whether it was stopped before reading them all.</summary>
+    public sealed record RebuildResult(int Read, bool Stopped);
+
+    /// <summary>
+    /// <see cref="RebuildAsync(StoredResourceStore, int, Func{int, CancellationToken, Task}?, CancellationToken)"/> with
+    /// <paramref name="workers"/> indexing at once: one reader pages the stored copies in key order into a bounded channel and
+    /// the workers take copies from it. Copies of different kinds can hold the same player (an <c>alliance:</c> roster and a
+    /// <c>player:</c> record), and the later kind in key order must win as it does in a one-at-a-time rebuild, so the
+    /// reader waits for every worker to finish one kind (the key's prefix before the first ':') before it hands out the
+    /// next; only copies of the same kind are indexed in parallel.
+    /// <paramref name="progress"/> gets the running total about every <paramref name="batchSize"/> copies and once at the end
+    /// (the totals can arrive out of order, so a writer should keep the largest). <paramref name="stop"/> is asked at most once
+    /// a second; when it says yes the reader and the workers end after the copy each is indexing, and the result says
+    /// <see cref="RebuildResult.Stopped"/>.
+    /// </summary>
+    public async Task<RebuildResult> RebuildAsync(
+        StoredResourceStore store,
+        int batchSize,
+        int workers,
+        Func<int, CancellationToken, Task>? progress,
+        Func<CancellationToken, Task<bool>>? stop,
+        CancellationToken ct = default
+    )
+    {
+        batchSize = Math.Max(1, batchSize);
+        workers = Math.Max(1, workers);
+        var channel = Channel.CreateBounded<StoredCopy>(
+            new BoundedChannelOptions(batchSize * 2) { SingleWriter = true, SingleReader = workers == 1 }
+        );
+        // Cancelled when a stop is seen or a task fails, to free a reader waiting for room and workers waiting for copies.
+        // Copies already being indexed use ct, so they finish.
+        using var halt = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        var count = 0;
+        var stopped = 0;
+        var lastCheck = Environment.TickCount64;
+        ExceptionDispatchInfo? failure = null;
+        var inFlight = 0; // copies handed to the channel and not yet indexed: the precedence barrier waits for zero
+
+        async Task<bool> StopRequestedAsync()
+        {
+            if (Volatile.Read(ref stopped) == 1)
+                return true;
+            if (stop is null)
+                return false;
+            var now = Environment.TickCount64;
+            var last = Volatile.Read(ref lastCheck);
+            if (now - last < 1000 || Interlocked.CompareExchange(ref lastCheck, now, last) != last)
+                return false;
+            if (!await stop(ct))
+                return false;
+            Volatile.Write(ref stopped, 1);
+            await halt.CancelAsync();
+            return true;
+        }
+
+        void Fail(Exception ex)
+        {
+            Interlocked.CompareExchange(ref failure, ExceptionDispatchInfo.Capture(ex), null);
+            halt.Cancel();
+        }
+
+        async Task ReadAsync()
+        {
+            try
+            {
+                string? after = null;
+                string? group = null;
+                while (!await StopRequestedAsync())
+                {
+                    var page = await store.PageAsync(after, batchSize, ct);
+                    if (page.Count == 0)
+                        break;
+                    foreach (var copy in page)
+                    {
+                        // Barrier: a group's copies are indexed only after every copy of the group before it is done.
+                        var g = KeyGroup(copy.Key);
+                        if (group is not null && g != group)
+                        {
+                            while (Volatile.Read(ref inFlight) > 0)
+                                await Task.Delay(5, halt.Token);
+                        }
+
+                        group = g;
+                        Interlocked.Increment(ref inFlight);
+                        await channel.Writer.WriteAsync(copy, halt.Token);
+                    }
+
+                    after = page[^1].Key;
+                }
+
+                channel.Writer.TryComplete();
+            }
+            catch (OperationCanceledException) when (halt.IsCancellationRequested && !ct.IsCancellationRequested)
+            {
+                channel.Writer.TryComplete(); // stopped, or another task failed (its error is rethrown below)
+            }
+            catch (Exception ex)
+            {
+                Fail(ex);
+                channel.Writer.TryComplete();
+            }
+        }
+
+        async Task WorkAsync()
+        {
+            try
+            {
+                await foreach (var copy in channel.Reader.ReadAllAsync(halt.Token))
+                {
+                    if (await StopRequestedAsync())
+                        return;
+                    try
+                    {
+                        await IndexAsync(copy, ct);
+                    }
+                    finally
+                    {
+                        Interlocked.Decrement(ref inFlight);
+                    }
+
+                    var n = Interlocked.Increment(ref count);
+                    if (progress is not null && n % batchSize == 0)
+                        await progress(n, ct);
+                }
+            }
+            catch (OperationCanceledException) when (halt.IsCancellationRequested && !ct.IsCancellationRequested) { }
+            catch (Exception ex)
+            {
+                Fail(ex);
+            }
+        }
+
+        var tasks = new List<Task> { Task.Run(ReadAsync, CancellationToken.None) };
+        for (var i = 0; i < workers; i++)
+            tasks.Add(Task.Run(WorkAsync, CancellationToken.None));
+        await Task.WhenAll(tasks);
+
+        ct.ThrowIfCancellationRequested();
+        failure?.Throw();
+        var read = Volatile.Read(ref count);
+        if (progress is not null)
+            await progress(read, ct);
+        return new RebuildResult(read, Volatile.Read(ref stopped) == 1);
     }
 
     public async Task<(long Players, long Alliances)> CountsAsync(CancellationToken ct = default) =>

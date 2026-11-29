@@ -193,10 +193,16 @@ builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Cra
 // The owner's "rebuild search index" runs here, off the request (it reads every stored copy).
 builder.Services.AddSingleton<Kingshot_Utils.Search.SearchRebuildJob>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Search.SearchRebuildJob>());
+
+// The owner's "start from zero": clears chosen data groups in the background.
+builder.Services.AddSingleton<Kingshot_Utils.Data.Reset.IFactoryReset, Kingshot_Utils.Data.Reset.FactoryReset>();
+builder.Services.AddSingleton<Kingshot_Utils.Data.Reset.DataReset>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Data.Reset.DataReset>());
 builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Traffic.RequestLogWriter>());
 
 // Gift codes: sources read through one fetcher (robots.txt, User-Agent, limits), checked on the owner's schedule.
-builder.Services.AddHttpClient(Kingshot_Utils.GiftCodes.Sources.GiftCodeFetcher.ClientName)
+builder
+    .Services.AddHttpClient(Kingshot_Utils.GiftCodes.Sources.GiftCodeFetcher.ClientName)
     .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Sources.IGiftCodeParser, Kingshot_Utils.GiftCodes.Sources.KingshotNetParser>();
 builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Sources.IGiftCodeParser, Kingshot_Utils.GiftCodes.Sources.SectionListParser>();
@@ -228,7 +234,8 @@ builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.GiftCodePlayers>()
 builder.Services.AddSingleton<Kingshot_Utils.Security.RecaptchaValidator>();
 
 // Game images are stored in the database and served from /img/<hash>; browsers never load them from elsewhere.
-builder.Services.AddHttpClient(Kingshot_Utils.Images.ImageStore.ClientName)
+builder
+    .Services.AddHttpClient(Kingshot_Utils.Images.ImageStore.ClientName)
     .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 builder.Services.AddSingleton<Kingshot_Utils.Images.ImageStore>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Images.ImageStore>());
@@ -294,6 +301,12 @@ AdminPasswordGuard.Check(
 // Fail fast, before migrations: no master key (any environment) means no way to read or write stored secrets.
 _ = app.Services.GetRequiredService<Kingshot_Utils.Secrets.MasterKey>();
 
+// A factory reset cut off halfway (marker row left in schema_migrations) is finished first, so the runner sees a clean slate.
+await Kingshot_Utils.Data.Reset.FactoryReset.FinishPendingAsync(
+    app.Services.GetRequiredService<IMySqlDb>(),
+    app.Services.GetRequiredService<ILoggerFactory>().CreateLogger<Kingshot_Utils.Data.Reset.FactoryReset>(),
+    app.Lifetime.ApplicationStopping
+);
 await app.Services.GetRequiredService<MigrationRunner>().ApplyPendingAsync(app.Lifetime.ApplicationStopping);
 await app.Services.GetRequiredService<Kingshot_Utils.MightPulse.Keys.ApiKeyImporter>().ImportIfEmptyAsync(app.Lifetime.ApplicationStopping);
 await app.Services.GetRequiredService<Kingshot_Utils.MightPulse.Keys.ApiKeyPool>().ReloadAsync(app.Lifetime.ApplicationStopping);
