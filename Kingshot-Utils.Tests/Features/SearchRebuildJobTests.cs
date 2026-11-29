@@ -247,6 +247,7 @@ public class SearchRebuildJobTests
         Assert.True(await job.TryStartAsync());
         await job.Completion.WaitAsync(Patience);
         var single = await index.CountsAsync();
+        var singleRows = await Rows(sql);
         Assert.Equal(SearchRebuildState.Done, (await job.StatusAsync()).State);
         Assert.Equal(50, (await job.StatusAsync()).Processed);
         Assert.True(single.Players > 0);
@@ -263,6 +264,76 @@ public class SearchRebuildJobTests
         Assert.Equal(50, s.Processed);
         Assert.Equal(50, s.Total);
         Assert.Equal(single, await index.CountsAsync());
+        Assert.Equal(singleRows, await Rows(sql));
+    }
+
+    private static async Task<IReadOnlyList<string>> Rows(IMySqlDb sql)
+    {
+        var players = await sql.QueryAsync<string>(
+            "SELECT CONCAT_WS('|', governor_id, uid, nick_name, kid, alliance_tag, power) FROM search_players ORDER BY governor_id"
+        );
+        var alliances = await sql.QueryAsync<string>(
+            "SELECT CONCAT_WS('|', kid, tag, aid, name, power, member_count) FROM search_alliances ORDER BY kid, tag"
+        );
+        return players.Concat(alliances).ToList();
+    }
+
+    /// <summary>The real database, except that writing a player named "RosterName" (from an alliance roster) takes a while.</summary>
+    private sealed class SlowRosterDb(IMySqlDb inner) : IMySqlDb
+    {
+        public async Task<int> ExecuteAsync(string sql, object? param = null, CancellationToken ct = default)
+        {
+            if (sql.StartsWith("INSERT INTO search_players", StringComparison.Ordinal)
+                && param is Dapper.DynamicParameters p
+                && p.Get<string>("n0") == "RosterName")
+                await Task.Delay(400, ct);
+            return await inner.ExecuteAsync(sql, param, ct);
+        }
+
+        public Task<IReadOnlyList<T>> QueryAsync<T>(string sql, object? param = null, bool readOnly = false, CancellationToken ct = default) =>
+            inner.QueryAsync<T>(sql, param, readOnly, ct);
+
+        public Task<T?> ExecuteScalarAsync<T>(string sql, object? param = null, CancellationToken ct = default) =>
+            inner.ExecuteScalarAsync<T>(sql, param, ct);
+
+        public Task<T?> QuerySingleOrDefaultAsync<T>(string sql, object? param = null, bool readOnly = false, CancellationToken ct = default) =>
+            inner.QuerySingleOrDefaultAsync<T>(sql, param, readOnly, ct);
+
+        public Task InTransactionAsync(Func<MySqlConnection, MySqlTransaction, Task> work, CancellationToken ct = default) =>
+            inner.InTransactionAsync(work, ct);
+
+        public Task<MySqlConnection> OpenAsync(bool readOnly = false, CancellationToken ct = default) => inner.OpenAsync(readOnly, ct);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(8)]
+    public async Task Parallel_rebuild_keeps_the_player_record_over_an_alliance_roster(int workers)
+    {
+        using var f = new SiteFactory();
+        var plain = new StoredResourceStore(f.Services.GetRequiredService<IMySqlDb>());
+        await StoreUnindexed(f, 0); // waits for the startup backfill
+        const long gid = 777001;
+        var roster =
+            $$"""{"ok":true,"aid":1,"kid":1241,"tag":"OLD","alliance":{"aid":1,"name":"Old","abbr":"OLD","kid":1241,"power":5,"count":1},"members":[{"uid":9001,"governor_id":{{gid}},"nick_name":"RosterName","power":111,"kid":1241}]}""";
+        var player =
+            $$$$"""{"ok":true,"uid":9001,"governor_id":{{{{gid}}}},"player":{"uid":9001,"governor_id":{{{{gid}}}},"nick_name":"PlayerName","kid":1241,"power":999,"alliance":{"aid":2,"abbr":"NEW","name":"New"}}}""";
+        await plain.SaveAsync(new StoredCopy("alliance:1241:OLD", roster, MightPulseStatus.Ok, DateTimeOffset.UtcNow, 0, null, null));
+        await plain.SaveAsync(new StoredCopy($"player:{gid}", player, MightPulseStatus.Ok, DateTimeOffset.UtcNow, 0, null, null));
+
+        var sql = f.Services.GetRequiredService<IMySqlDb>();
+        var slowIndex = new SearchIndex(new SlowRosterDb(sql), TimeProvider.System);
+        var gated = new GatedDb(sql);
+        gated.Gate.SetResult();
+        var job = new SearchRebuildJob(slowIndex, new StoredResourceStore(gated), gated, TimeProvider.System) { BatchSize = 4, Workers = workers };
+        Assert.True(await job.TryStartAsync());
+        await job.Completion.WaitAsync(Patience);
+
+        Assert.Equal(SearchRebuildState.Done, (await job.StatusAsync()).State);
+        var row = await sql.QuerySingleOrDefaultAsync<string>(
+            $"SELECT CONCAT_WS('|', nick_name, power, alliance_tag) FROM search_players WHERE governor_id = {gid}"
+        );
+        Assert.Equal("PlayerName|999|NEW", row);
     }
 
     [Fact]

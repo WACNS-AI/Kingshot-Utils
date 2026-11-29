@@ -458,13 +458,23 @@ public sealed class SearchIndex(
         }
     }
 
+    /// <summary>The kind of a stored copy's key (the part before the first ':'): copies of one kind are indexed side by side, kinds one after another.</summary>
+    private static string KeyGroup(string key)
+    {
+        var i = key.IndexOf(':');
+        return i < 0 ? key : key[..i];
+    }
+
     /// <summary>How a parallel rebuild ended: how many copies were indexed, and whether it was stopped before reading them all.</summary>
     public sealed record RebuildResult(int Read, bool Stopped);
 
     /// <summary>
     /// <see cref="RebuildAsync(StoredResourceStore, int, Func{int, CancellationToken, Task}?, CancellationToken)"/> with
     /// <paramref name="workers"/> indexing at once: one reader pages the stored copies in key order into a bounded channel and
-    /// the workers take copies from it, so the order of indexing does not matter (each copy upserts its own rows).
+    /// the workers take copies from it. Copies of different kinds can hold the same player (an <c>alliance:</c> roster and a
+    /// <c>player:</c> record), and the later kind in key order must win as it does in a one-at-a-time rebuild, so the
+    /// reader waits for every worker to finish one kind (the key's prefix before the first ':') before it hands out the
+    /// next; only copies of the same kind are indexed in parallel.
     /// <paramref name="progress"/> gets the running total about every <paramref name="batchSize"/> copies and once at the end
     /// (the totals can arrive out of order, so a writer should keep the largest). <paramref name="stop"/> is asked at most once
     /// a second; when it says yes the reader and the workers end after the copy each is indexing, and the result says
@@ -491,6 +501,7 @@ public sealed class SearchIndex(
         var stopped = 0;
         var lastCheck = Environment.TickCount64;
         ExceptionDispatchInfo? failure = null;
+        var inFlight = 0; // copies handed to the channel and not yet indexed: the precedence barrier waits for zero
 
         async Task<bool> StopRequestedAsync()
         {
@@ -520,13 +531,27 @@ public sealed class SearchIndex(
             try
             {
                 string? after = null;
+                string? group = null;
                 while (!await StopRequestedAsync())
                 {
                     var page = await store.PageAsync(after, batchSize, ct);
                     if (page.Count == 0)
                         break;
                     foreach (var copy in page)
+                    {
+                        // Barrier: a group's copies are indexed only after every copy of the group before it is done.
+                        var g = KeyGroup(copy.Key);
+                        if (group is not null && g != group)
+                        {
+                            while (Volatile.Read(ref inFlight) > 0)
+                                await Task.Delay(5, halt.Token);
+                        }
+
+                        group = g;
+                        Interlocked.Increment(ref inFlight);
                         await channel.Writer.WriteAsync(copy, halt.Token);
+                    }
+
                     after = page[^1].Key;
                 }
 
@@ -551,7 +576,15 @@ public sealed class SearchIndex(
                 {
                     if (await StopRequestedAsync())
                         return;
-                    await IndexAsync(copy, ct);
+                    try
+                    {
+                        await IndexAsync(copy, ct);
+                    }
+                    finally
+                    {
+                        Interlocked.Decrement(ref inFlight);
+                    }
+
                     var n = Interlocked.Increment(ref count);
                     if (progress is not null && n % batchSize == 0)
                         await progress(n, ct);
