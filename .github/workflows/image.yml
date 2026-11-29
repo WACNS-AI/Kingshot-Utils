@@ -1,6 +1,8 @@
 # Builds the app image for arm64 (AWS t4g servers) and amd64 on every push to main, and pushes it to the GitHub
 # Container Registry as :latest and :sha-<short commit>. Servers pull the tag named in /kingshot/IMAGE_TAG.
 # Pull requests build the same image without pushing it, so a broken Dockerfile shows up before merge.
+# The test job runs the xUnit suite against a throwaway MySQL; deploy waits for it, then polls /healthz until the new
+# commit answers. A manual run with image_tag redeploys an earlier image (skips build and test).
 name: image
 
 on:
@@ -8,6 +10,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Redeploy an earlier image, e.g. sha-1a2b3c4 (skips build and test)"
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -15,6 +22,7 @@ permissions:
 
 jobs:
   build:
+    if: inputs.image_tag == ''
     concurrency:
       group: image-${{ github.ref }}
       cancel-in-progress: true
@@ -44,23 +52,106 @@ jobs:
           context: .
           platforms: linux/arm64,linux/amd64
           push: ${{ github.event_name != 'pull_request' }}
+          build-args: GIT_SHA=${{ github.sha }}
           tags: |
             ${{ steps.name.outputs.image }}:${{ github.ref == 'refs/heads/main' && 'latest' || 'unpublished' }}
             ${{ steps.name.outputs.image }}:sha-${{ steps.sha.outputs.short }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+  # Runs the whole suite on a MySQL 8.0 of the same major version as production. Its own throwaway server: never the
+  # live or kingshot_test databases.
+  test:
+    if: inputs.image_tag == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      # Started here, not as a service container: services cannot pass server flags (their options go to docker
+      # create). Same character set and collation as deploy/oracle/compose.yml. No routine/trigger creates exist in
+      # the migrations, so --log-bin-trust-function-creators is not needed.
+      # Every test boots its own copy of the site, and each copy watches its config files; the runner's default limit
+      # of 128 inotify instances runs out a few hundred tests in.
+      - name: Raise the file-watcher limit
+        run: sudo sysctl -w fs.inotify.max_user_instances=8192 fs.inotify.max_user_watches=524288
+
+      - name: Start MySQL
+        run: |
+          docker run -d --name mysql -p 3306:3306 -e MYSQL_ROOT_PASSWORD=test mysql:8.0 \
+            --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci
+          # A real query over TCP: the image's first-start init server has networking off, so this only passes once
+          # the final server is up with the root password set.
+          for _ in $(seq 1 60); do
+            if docker exec mysql mysql -h 127.0.0.1 -uroot -ptest -e 'SELECT 1' >/dev/null 2>&1; then
+              echo "MySQL is up"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::MySQL did not start within 2 minutes"
+          docker logs mysql | tail -n 50
+          exit 1
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Test
+        env:
+          ConnectionStrings__TestServer: Server=127.0.0.1;Port=3306;User ID=root;Password=test
+        run: >-
+          dotnet test Kingshot-Utils.Tests -c Release
+          --logger "trx;LogFileName=results.trx" --results-directory TestResults
+          -- xUnit.MaxParallelThreads=2
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: TestResults/
+          if-no-files-found: ignore
+
+      - name: Summary
+        if: always()
+        run: |
+          trx=$(find TestResults -name '*.trx' 2>/dev/null | head -n 1)
+          if [ -z "$trx" ]; then
+            echo "No test results (build failed?)" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          counters=$(grep -o '<Counters [^>]*>' "$trx" | head -n 1)
+          num() { grep -o "$1=\"[0-9]*\"" <<< "$counters" | grep -o '[0-9]*' | head -n 1; }
+          echo "Passed $(num passed), failed $(num failed), total $(num total)" >> "$GITHUB_STEP_SUMMARY"
+
   # Deploys the image just pushed to the Oracle Cloud server named by the DEPLOY_HOST repository variable (skipped
   # while it is unset). Writes the server's settings from repository secrets, copies deploy/oracle/ and runs setup.sh.
   deploy:
-    needs: build
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DEPLOY_HOST != ''
+    needs: [build, test]
+    # !cancelled(): build and test are skipped on a manual rollback, which must still deploy (a plain needs would skip it
+    # too). Otherwise both must be green. Not always(), so cancelling the run still stops a deploy.
+    if: >-
+      !cancelled() && vars.DEPLOY_HOST != '' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+      && (inputs.image_tag != '' || (needs.build.result == 'success' && needs.test.result == 'success'))
     runs-on: ubuntu-latest
     concurrency:
       group: deploy
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
+
+      - name: Image to deploy
+        env:
+          INPUT_TAG: ${{ inputs.image_tag }}
+        run: |
+          tag="${INPUT_TAG:-sha-${GITHUB_SHA::7}}"
+          if [[ ! "$tag" =~ ^sha-[0-9a-f]{7}$ ]]; then
+            echo "::error::image_tag must look like sha-1a2b3c4"
+            exit 1
+          fi
+          echo "IMAGE_TAG=$tag" >> "$GITHUB_ENV"
+          echo "EXPECTED_COMMIT=${tag#sha-}" >> "$GITHUB_ENV"
 
       - name: Server settings
         env:
@@ -84,7 +175,7 @@ jobs:
             case "${!name}" in *"'"*) echo "::error::$name contains a single quote"; exit 1 ;; esac
             printf "%s='%s'\n" "$name" "${!name}"
           done > deploy/oracle/.env
-          echo "IMAGE_TAG='sha-${GITHUB_SHA::7}'" >> deploy/oracle/.env
+          echo "IMAGE_TAG='$IMAGE_TAG'" >> deploy/oracle/.env
 
       - name: SSH key
         env:
@@ -111,3 +202,27 @@ jobs:
           scp -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$HOME/.ssh/kingshot_known_hosts" -o GlobalKnownHostsFile=/dev/null -r deploy/oracle "ubuntu@$DEPLOY_HOST:/tmp/kingshot-deploy"
           printf '%s\n%s\n' "${{ github.actor }}" "$TOKEN" \
             | ssh -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$HOME/.ssh/kingshot_known_hosts" -o GlobalKnownHostsFile=/dev/null "ubuntu@$DEPLOY_HOST" 'sudo bash /tmp/kingshot-deploy/setup.sh'
+
+      # The public address answers 502 or the old commit while the new container starts, so every failure here
+      # (curl error, non-JSON, wrong commit) just means "not yet" until the deadline.
+      - name: Wait until the site serves this commit
+        env:
+          PUBLIC_URL: ${{ vars.PUBLIC_URL || 'https://kingshot.wacns.com' }}
+          READY_TIMEOUT_SECONDS: ${{ vars.READY_TIMEOUT_SECONDS || '300' }}
+        run: |
+          start=$SECONDS
+          status=000
+          while :; do
+            rm -f body # curl leaves the file alone when it gets no answer; never judge a stale body
+            status=$(curl -s -o body -w '%{http_code}' --max-time 10 "$PUBLIC_URL/healthz" || true)
+            commit=$(jq -r '.commit // empty' body 2>/dev/null || true)
+            db=$(jq -r '.db // empty' body 2>/dev/null || true)
+            if [ "$status" = 200 ] && [ "$db" = ok ] && [ "$commit" = "$EXPECTED_COMMIT" ]; then
+              echo "ready: commit $commit after $((SECONDS - start)) s"
+              exit 0
+            fi
+            [ $((SECONDS - start)) -ge "$READY_TIMEOUT_SECONDS" ] && break
+            sleep 10
+          done
+          echo "::error::not ready after $((SECONDS - start)) s: last status $status, body $(head -c 200 body 2>/dev/null)"
+          exit 1

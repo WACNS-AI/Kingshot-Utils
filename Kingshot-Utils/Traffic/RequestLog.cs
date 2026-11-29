@@ -100,6 +100,8 @@ public sealed partial class RequestLogMiddleware(
     {
         var request = context.Request;
         var path = request.PathBase.Add(request.Path).Value ?? "/";
+        if (Diagnostics.HealthEndpoint.IsHealthPath(request.Path.Value))
+            return null; // the deploy check and uptime pings stay out of the traffic log
         var isStatic = IsStatic(path);
         if (isStatic && !s.RequestLogStaticFiles)
             return null;

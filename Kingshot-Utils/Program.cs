@@ -315,6 +315,9 @@ app.Use(
 // First, so everything after (HSTS, HTTPS redirect, rate limiter, login throttle) sees the real client IP and scheme.
 app.UseForwardedHeaders();
 
+// /healthz answers here, before anything that reads settings from the database (Diagnostics/HealthEndpoint.cs).
+app.UseHealthz();
+
 // Right after the real client IP is known, so every request (redirects, static files, errors) is timed and logged.
 app.UseMiddleware<Kingshot_Utils.Traffic.RequestLogMiddleware>();
 

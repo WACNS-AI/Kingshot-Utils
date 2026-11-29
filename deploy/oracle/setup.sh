@@ -36,6 +36,7 @@ install -d -m 700 /opt/kingshot /var/lib/kingshot-mysql
 install -m 600 "$SRC/.env" /opt/kingshot/.env
 install -m 644 "$SRC/compose.yml" /opt/kingshot/compose.yml
 install -m 700 "$SRC/backup.sh" /opt/kingshot/backup.sh
+install -m 700 "$SRC/restore-drill.sh" /opt/kingshot/restore-drill.sh
 echo '30 3 * * * root /opt/kingshot/backup.sh >> /var/log/kingshot-backup.log 2>&1' > /etc/cron.d/kingshot-backup
 rm -rf "$SRC"
 
