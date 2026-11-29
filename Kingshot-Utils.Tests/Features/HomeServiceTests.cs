@@ -323,7 +323,8 @@ public class HomeServiceTests
                 codes,
                 redeem,
                 settings,
-                acc
+                acc,
+                new HomeClaimRuns()
             ),
             settings,
             acc
