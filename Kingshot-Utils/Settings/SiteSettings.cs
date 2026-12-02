@@ -401,6 +401,12 @@ public sealed record SiteSettings
     public int GiftRedeemSyncHours { get; init; } = 24;
 
     /// <summary>
+    /// The owner has paused the scheduled roster sync (a switch for the one job that had none). Only the owner sets it, on the
+    /// Auto-redeem settings or the Overview's Background jobs panel; the "Sync now" button still works while it is on.
+    /// </summary>
+    public bool RosterSyncPaused { get; init; } = false;
+
+    /// <summary>
     /// What the roster sync does with a registered ID tagged with a synced alliance that is no longer on its roster. Only
     /// IDs the sync or the owner added are touched; self-registered IDs never are.
     /// </summary>

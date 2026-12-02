@@ -23,6 +23,10 @@ public sealed class GiftRedeemSettingsForm
     public string? WhoMayRegister { get; set; }
     public string? AllianceTags { get; set; }
     public int? SyncHours { get; set; }
+
+    /// <summary>Null when the form does not carry the field (an older page): the stored choice stays.</summary>
+    public bool? RosterSyncPaused { get; set; }
+
     public string? SyncLeavers { get; set; }
     public string? Endpoint { get; set; }
     public string? SigningKey { get; set; }
@@ -52,6 +56,7 @@ public sealed class GiftRedeemSettingsForm
             WhoMayRegister = s.GiftRedeemWhoMayRegister.ToString(),
             AllianceTags = string.Join(", ", s.GiftRedeemAllianceTags),
             SyncHours = s.GiftRedeemSyncHours,
+            RosterSyncPaused = s.RosterSyncPaused,
             SyncLeavers = s.GiftRedeemSyncLeavers.ToString(),
             Endpoint = s.GiftRedeemEndpoint,
             SigningKey = s.GiftRedeemSigningKey,
@@ -379,6 +384,7 @@ public sealed class AdminGiftRedeemController(
                 GiftRedeemWhoMayRegister = audience,
                 GiftRedeemAllianceTags = tags,
                 GiftRedeemSyncHours = form.SyncHours!.Value,
+                RosterSyncPaused = form.RosterSyncPaused ?? current.RosterSyncPaused,
                 GiftRedeemSyncLeavers = leavers,
                 GiftRedeemEndpoint = endpoint!,
                 GiftRedeemSigningKey = signingKey!,

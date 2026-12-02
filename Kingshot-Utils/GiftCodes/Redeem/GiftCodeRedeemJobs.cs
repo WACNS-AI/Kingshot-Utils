@@ -270,6 +270,14 @@ public sealed class GiftCodeRosterSync(
     internal async Task<bool> SyncIfDueAsync(CancellationToken ct)
     {
         var s = await settings.GetAsync(ct).ConfigureAwait(false);
+        // The owner's pause (scheduled runs only: the explicit "Sync now" button does not come through here).
+        if (s.RosterSyncPaused)
+        {
+            if (jobStatus is not null)
+                await jobStatus.SetStateAsync(Jobs.JobNames.RosterSync, Jobs.JobState.Paused, null, null, ct).ConfigureAwait(false);
+            return false;
+        }
+
         if (s.GiftRedeemSyncAlliances.Count == 0)
         {
             if (jobStatus is not null)

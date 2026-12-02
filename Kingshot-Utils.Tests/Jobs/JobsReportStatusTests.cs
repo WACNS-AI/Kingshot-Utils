@@ -64,7 +64,7 @@ public class JobsReportStatusTests
     }
 
     [Fact]
-    public async Task Gift_code_check_reports_off_when_switched_off()
+    public async Task Gift_code_check_reports_paused_when_switched_off()
     {
         using var env = new GiftCodeEnv().ServeDefaults();
         await env.Configure(s => s with { GiftCodeCheckEnabled = false });
@@ -72,7 +72,7 @@ public class JobsReportStatusTests
 
         await env.NewJob(status).TickAsync(env.Clock.GetUtcNow(), CancellationToken.None);
 
-        Assert.Equal(JobState.Off, (await RowAsync(status, JobNames.GiftCodes)).State);
+        Assert.Equal(JobState.Paused, (await RowAsync(status, JobNames.GiftCodes)).State);
     }
 
     // ------------------------------------------------------------------ gift-redeem --

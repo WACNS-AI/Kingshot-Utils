@@ -2417,6 +2417,19 @@
   <data name="Admin.Jobs.LastError" xml:space="preserve"><value>آخر خطأ</value></data>
   <data name="Admin.Jobs.Note" xml:space="preserve"><value>ملاحظة</value></data>
   <data name="Admin.Jobs.Open" xml:space="preserve"><value>فتح الصفحة</value></data>
+  <data name="Admin.Jobs.State.PausedOwner" xml:space="preserve"><value>متوقف مؤقتًا (بقرار المالك)</value></data>
+  <data name="Admin.Jobs.Pause" xml:space="preserve"><value>إيقاف مؤقت</value></data>
+  <data name="Admin.Jobs.PauseLabel" xml:space="preserve"><value>إيقاف {0} مؤقتًا</value></data>
+  <data name="Admin.Jobs.PauseConfirm" xml:space="preserve"><value>هل تريد إيقاف {0} مؤقتًا؟ سيبقى متوقفًا حتى تستأنفه.</value></data>
+  <data name="Admin.Jobs.PauseConfirmButton" xml:space="preserve"><value>نعم، أوقفه مؤقتًا</value></data>
+  <data name="Admin.Jobs.Resume" xml:space="preserve"><value>استئناف</value></data>
+  <data name="Admin.Jobs.ResumeLabel" xml:space="preserve"><value>استئناف {0}</value></data>
+  <data name="Admin.Jobs.Stop" xml:space="preserve"><value>إيقاف</value></data>
+  <data name="Admin.Jobs.StopLabel" xml:space="preserve"><value>إيقاف {0}</value></data>
+  <data name="Admin.Jobs.Done.job-paused" xml:space="preserve"><value>تم إيقاف المهمة مؤقتًا. ستبقى متوقفة حتى تستأنفها.</value></data>
+  <data name="Admin.Jobs.Done.job-resumed" xml:space="preserve"><value>تم استئناف المهمة.</value></data>
+  <data name="Admin.GiftRedeem.Set.RosterSyncPaused" xml:space="preserve"><value>إيقاف مزامنة القوائم المجدولة مؤقتًا</value></data>
+  <data name="Admin.GiftRedeem.Set.RosterSyncPausedHelp" xml:space="preserve"><value>أثناء تفعيل هذا الخيار لا تعمل أي مزامنة مجدولة. يبقى زر «زامن الآن» يعمل.</value></data>
   <data name="Admin.Overview.Job.Failed" xml:space="preserve"><value>فشلت آخر مرة عملت فيها.</value></data>
   <data name="Admin.Overview.Job.Stalled" xml:space="preserve"><value>لم تُبلغ عن حالتها لمدة أطول من مدة التعثّر.</value></data>
   <data name="Admin.Overview.Lede" xml:space="preserve"><value>ما يحتاج إليك الآن. كل ما هنا من بيانات الموقع المخزّنة، ولا شيء في هذه الصفحة يتصل باللعبة أو MightPulse.</value></data>

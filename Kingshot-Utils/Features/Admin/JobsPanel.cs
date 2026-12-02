@@ -37,9 +37,24 @@ public sealed record JobRowView(
     DateTimeOffset? NextRunUtc,
     long? Backlog,
     string? LastError,
-    string Href
+    string Href,
+    string? PausedBy = null
 )
 {
+    /// <summary>The owner may pause this job from the panel (the search rebuild has no pause).</summary>
+    public bool CanPause => JobControl.IsPausable(Job);
+
+    /// <summary>Pause is offered while the job could be running: not paused, and not switched off on its own page.</summary>
+    public bool ShowPause => CanPause && State is not (JobDisplay.Paused or JobDisplay.Off);
+
+    public bool ShowResume => CanPause && State == JobDisplay.Paused;
+
+    /// <summary>The rebuild can be stopped only while it runs.</summary>
+    public bool ShowStop => Job == JobNames.SearchRebuild && State == JobDisplay.Running;
+
+    /// <summary>True when the owner's own pause is what holds the job (a captcha or cooling-down exits hold auto-redeem otherwise).</summary>
+    public bool PausedByOwner => State == JobDisplay.Paused && PausedBy is null or "owner";
+
     public bool NeedsAttention => State is JobDisplay.Failed or JobDisplay.Stalled;
 
     /// <summary>The stored text is a failure only while the job is failed, stalled or running; for a stopped, paused or off job it is a note.</summary>
@@ -60,7 +75,12 @@ public static class JobRows
         };
 
     /// <summary>One row for each covered job, in the panel's order. A job that has never reported shows as not run yet.</summary>
-    public static IReadOnlyList<JobRowView> Build(IReadOnlyList<JobStatusRow> stored, DateTimeOffset now, TimeSpan stall) =>
+    public static IReadOnlyList<JobRowView> Build(
+        IReadOnlyList<JobStatusRow> stored,
+        DateTimeOffset now,
+        TimeSpan stall,
+        string? redeemPauseReason = null
+    ) =>
         JobNames
             .All.Select(job =>
             {
@@ -79,7 +99,8 @@ public static class JobRows
                     row.NextRunUtc,
                     row.Backlog,
                     row.LastError,
-                    HrefOf(job)
+                    HrefOf(job),
+                    display == JobDisplay.Paused && job == JobNames.GiftRedeem ? redeemPauseReason : null
                 );
             })
             .ToList();

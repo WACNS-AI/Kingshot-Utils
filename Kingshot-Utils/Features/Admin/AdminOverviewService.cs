@@ -31,6 +31,7 @@ public sealed class AdminOverviewService(
         var nowUtc = now.UtcDateTime;
         var items = new List<AttentionItem>();
         Task<IReadOnlyList<ApiKeyHealth>>? keys = null;
+        Task<RedeemState>? redeemState = null; // read once: the redeem tile and the jobs panel both need it
 
         items.Add(await RunAsync("claims", "/admin/claims", async () => AttentionRules.Claims(await store.OpenClaimCountAsync(ct))));
         items.Add(await RunAsync("codes", "/admin/gift-codes", async () => AttentionRules.Codes(await store.PendingCodeCountAsync(ct))));
@@ -40,7 +41,7 @@ public sealed class AdminOverviewService(
             await RunAsync(
                 "redeem",
                 "/admin/gift-redeem",
-                async () => AttentionRules.Redeem(s.GiftRedeemEnabled, await redeem.StateAsync(ct), nowUtc)
+                async () => AttentionRules.Redeem(s.GiftRedeemEnabled, await (redeemState ??= redeem.StateAsync(ct)), nowUtc)
             )
         );
         items.Add(
@@ -84,7 +85,17 @@ public sealed class AdminOverviewService(
             try
             {
                 var stored = await jobStatus.AllAsync(ct);
-                return new JobsPanel(JobRows.Build(stored, now, TimeSpan.FromMinutes(s.JobStallMinutes)));
+                string? redeemPause = null;
+                try
+                {
+                    redeemPause = (await (redeemState ??= redeem.StateAsync(ct))).PauseReason;
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    logger.LogWarning(ex, "Overview could not read why auto-redeem is paused");
+                }
+
+                return new JobsPanel(JobRows.Build(stored, now, TimeSpan.FromMinutes(s.JobStallMinutes), redeemPause));
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {

@@ -6558,5 +6558,11 @@ ol.kc-feed {
 .kc-job-error-text { margin: 0; color: var(--ks-text-mute); font-size: var(--ks-text-sm); overflow-wrap: anywhere; white-space: pre-wrap; }
 .kc-job-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
 .kc-job-link { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--ks-gold-bright); }
+.kc-job-confirm { position: relative; }
+.kc-job-confirm > summary { list-style: none; cursor: pointer; }
+.kc-job-confirm > summary::-webkit-details-marker { display: none; }
+.kc-job-confirm[open] > summary { margin-block-end: 8px; }
+.kc-job-confirm-body { display: grid; gap: 8px; max-inline-size: 22rem; padding: 10px 12px; border: 1px solid var(--ks-line); border-radius: var(--ks-radius); background: var(--ks-panel); }
+.kc-job-confirm-body p { margin: 0; }
 .kc-jobs-unknown { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
 /* ==== end kc batch 9 ==== */

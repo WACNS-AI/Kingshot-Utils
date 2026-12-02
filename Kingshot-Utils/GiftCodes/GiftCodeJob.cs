@@ -49,7 +49,7 @@ public sealed class GiftCodeJob(
         if (!s.GiftCodeCheckEnabled)
         {
             if (jobStatus is not null)
-                await jobStatus.SetStateAsync(Jobs.JobNames.GiftCodes, Jobs.JobState.Off, null, null, ct).ConfigureAwait(false);
+                await jobStatus.SetStateAsync(Jobs.JobNames.GiftCodes, Jobs.JobState.Paused, null, null, ct).ConfigureAwait(false);
             return false;
         }
 

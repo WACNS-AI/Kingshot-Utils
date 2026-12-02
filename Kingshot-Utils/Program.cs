@@ -276,6 +276,7 @@ builder.Services.AddSingleton<Kingshot_Utils.MightPulse.Keys.IApiKeyTester, King
 builder.Services.AddScoped<Kingshot_Utils.Features.Admin.AdminStatusService>();
 builder.Services.AddScoped<Kingshot_Utils.Features.Admin.AdminOverviewStore>();
 builder.Services.AddScoped<Kingshot_Utils.Features.Admin.AdminOverviewService>();
+builder.Services.AddScoped<Kingshot_Utils.Features.Admin.JobControl>();
 builder.Services.AddScoped<Kingshot_Utils.Features.Players.PlayerService>();
 builder.Services.AddScoped<Kingshot_Utils.Features.Alliances.AllianceService>();
 builder.Services.AddScoped<Kingshot_Utils.Features.Kingdoms.KingdomService>();

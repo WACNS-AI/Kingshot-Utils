@@ -45,6 +45,13 @@ public sealed class AdminSession
         return await SendAsync(req);
     }
 
+    /// <summary>Posts <paramref name="fields"/> as they are: no antiforgery token, as a forged cross-site request would.</summary>
+    public async Task<HttpResponseMessage> PostWithoutTokenAsync(string postUrl, Dictionary<string, string>? fields = null)
+    {
+        using var req = new HttpRequestMessage(HttpMethod.Post, postUrl) { Content = new FormUrlEncodedContent(fields ?? []) };
+        return await SendAsync(req);
+    }
+
     /// <summary>Like <see cref="PostFormAsync"/>, as multipart form data with one file.</summary>
     public async Task<HttpResponseMessage> PostFileAsync(
         string formUrl,
