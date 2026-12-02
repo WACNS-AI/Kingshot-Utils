@@ -74,13 +74,17 @@ public sealed class GiftCodeJob(
             if (jobStatus is not null)
             {
                 var next = now + interval;
-                if (run.SourcesChecked > 0 && run.SourcesFailed >= run.SourcesChecked)
+                // Every source held back as unavailable is not a recovery: nothing was fetched, so the failure stays.
+                var onlySkipped = run.SourcesChecked == 0 && run.SourcesSkipped > 0;
+                if (onlySkipped || (run.SourcesChecked > 0 && run.SourcesFailed >= run.SourcesChecked))
                 {
-                    var why = run.Details.FirstOrDefault(d => d.Outcome is "failed" or "unavailable");
+                    var why = run.Details.FirstOrDefault(d => d.Outcome is "failed" or "unavailable" or "skipped");
                     await jobStatus
                         .FailedAsync(
                             Jobs.JobNames.GiftCodes,
-                            why is null ? "Every source failed." : $"{why.Name}: {why.Error ?? why.Outcome}",
+                            why is null ? "Every source failed."
+                            : onlySkipped ? $"{why.Name}: {why.Error ?? "unavailable"} (every source is unavailable; not retried yet)"
+                            : $"{why.Name}: {why.Error ?? why.Outcome}",
                             next,
                             ct
                         )

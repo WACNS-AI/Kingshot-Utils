@@ -64,6 +64,28 @@ public class JobsReportStatusTests
     }
 
     [Fact]
+    public async Task Gift_code_check_stays_failed_while_every_source_is_unavailable_and_held_back()
+    {
+        using var env = new GiftCodeEnv(); // every source refuses automated fetching, so each becomes unavailable
+        foreach (var url in new[] { GiftCodeEnv.KingshotNet, GiftCodeEnv.PocketGamer, GiftCodeEnv.Beebom, GiftCodeEnv.KingshotOptimizer })
+            env.Web.On(url, HttpStatusCode.Forbidden, "<html>Forbidden</html>");
+        var status = env.Get<JobStatus>();
+        var job = env.NewJob(status);
+
+        Assert.True(await job.TickAsync(env.Clock.GetUtcNow(), CancellationToken.None));
+        Assert.Equal(JobState.Failed, (await RowAsync(status, JobNames.GiftCodes)).State);
+
+        // The next scheduled run fetches nothing (retries are held back): that is not a recovery.
+        env.Clock.Advance(TimeSpan.FromMinutes(61));
+        Assert.True(await job.TickAsync(env.Clock.GetUtcNow(), CancellationToken.None));
+
+        var row = await RowAsync(status, JobNames.GiftCodes);
+        Assert.Equal(JobState.Failed, row.State);
+        Assert.Null(row.LastSuccessUtc);
+        Assert.False(string.IsNullOrWhiteSpace(row.LastError));
+    }
+
+    [Fact]
     public async Task Gift_code_check_reports_off_when_switched_off()
     {
         using var env = new GiftCodeEnv().ServeDefaults();
