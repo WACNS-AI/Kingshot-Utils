@@ -177,14 +177,14 @@ public class CrawlerJobTests
     }
 
     [Fact]
-    public async Task Reports_paused_while_the_switch_is_off()
+    public async Task Reports_off_while_the_switch_is_off()
     {
         using var e = new Env(track: true);
         await e.Configure(s => Home(s) with { CrawlerEnabled = false });
 
         await e.Job.RunOnceAsync(T0, default);
 
-        Assert.Equal(Kingshot_Utils.Jobs.JobState.Paused, Assert.Single(await e.Status!.AllAsync()).State);
+        Assert.Equal(Kingshot_Utils.Jobs.JobState.Off, Assert.Single(await e.Status!.AllAsync()).State);
     }
 
     [Fact]

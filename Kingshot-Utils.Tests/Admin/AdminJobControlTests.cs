@@ -154,19 +154,125 @@ public class AdminJobControlTests
         Assert.Single(await Audit(env.Site, "admin.overview.resume-job"));
     }
 
+    private static List<KeyValuePair<string, string>> RedeemForm(SiteSettings defaults, params (string Key, string Value)[] extra)
+    {
+        var fields = new Dictionary<string, string>
+        {
+            ["enabled"] = "true",
+            ["perMinute"] = "20",
+            ["maxRetries"] = "2",
+            ["retryDelayMinutes"] = "5",
+            ["pauseAfterInvalid"] = "4",
+            ["whoMayRegister"] = "HomeKingdom",
+            ["allianceTags"] = "AC2, nam",
+            ["syncHours"] = "12",
+            ["endpoint"] = defaults.GiftRedeemEndpoint,
+            ["signingKey"] = defaults.GiftRedeemSigningKey,
+            ["recaptchaMinScore"] = "0.5",
+        };
+        return fields.Concat(extra.Select(e => new KeyValuePair<string, string>(e.Key, e.Value))).ToList();
+    }
+
     [Fact]
-    public async Task Roster_sync_pause_can_be_set_from_the_auto_redeem_settings_form_and_an_older_form_keeps_it()
+    public async Task The_settings_form_checkbox_and_its_hidden_twin_save_the_roster_pause_and_unticking_clears_it()
     {
         using var env = new RedeemEnv();
         var owner = await AdminSession.SignedInAsync(env.Site);
         var settings = env.Get<ISiteSettingsService>();
+        var defaults = await settings.GetAsync();
         var html = await (await owner.GetAsync("/admin/gift-redeem")).Content.ReadAsStringAsync();
         Assert.Contains("data-roster-sync-paused", html);
 
-        await settings.SaveAsync((await settings.GetAsync()) with { RosterSyncPaused = true });
+        // Ticked: the browser sends the checkbox (true) and then the hidden field (false).
+        var res = await owner.PostFormPairsAsync(
+            "/admin/gift-redeem",
+            "/admin/gift-redeem/settings",
+            RedeemForm(defaults, ("rosterSyncPaused", "true"), ("rosterSyncPaused", "false"))
+        );
+        Assert.Equal("/admin/gift-redeem?done=saved", res.Headers.Location!.OriginalString);
+        Assert.True((await settings.GetAsync()).RosterSyncPaused);
+
         html = await (await owner.GetAsync("/admin/gift-redeem")).Content.ReadAsStringAsync();
         var box = html[html.IndexOf("id=\"gr-sync-paused\"", StringComparison.Ordinal)..];
         Assert.Contains("checked", box[..box.IndexOf('>', StringComparison.Ordinal)]);
+
+        // Unticked: only the hidden field arrives.
+        await owner.PostFormPairsAsync(
+            "/admin/gift-redeem",
+            "/admin/gift-redeem/settings",
+            RedeemForm(defaults, ("rosterSyncPaused", "false"))
+        );
+        Assert.False((await settings.GetAsync()).RosterSyncPaused);
+    }
+
+    [Fact]
+    public async Task A_settings_form_without_the_roster_pause_field_keeps_the_stored_value()
+    {
+        using var env = new RedeemEnv();
+        var owner = await AdminSession.SignedInAsync(env.Site);
+        var settings = env.Get<ISiteSettingsService>();
+        await settings.SaveAsync((await settings.GetAsync()) with { RosterSyncPaused = true });
+
+        var res = await owner.PostFormPairsAsync("/admin/gift-redeem", "/admin/gift-redeem/settings", RedeemForm(await settings.GetAsync()));
+
+        Assert.Equal("/admin/gift-redeem?done=saved", res.Headers.Location!.OriginalString);
+        Assert.True((await settings.GetAsync()).RosterSyncPaused);
+    }
+
+    // ------------------------------------------------- Off is honest, Paused is the owner's --
+
+    [Fact]
+    public async Task A_fresh_install_shows_the_crawler_off_not_paused_by_the_owner_and_offers_to_turn_it_on()
+    {
+        using var f = await FactoryAsync();
+        var owner = await AdminSession.SignedInAsync(f);
+        Assert.False((await f.Services.GetRequiredService<ISiteSettingsService>().GetAsync()).CrawlerEnabled);
+
+        await f.Services.GetRequiredService<CrawlerJob>().RunOnceAsync(DateTimeOffset.UtcNow, default);
+
+        var row = Row(await (await owner.GetAsync("/admin")).Content.ReadAsStringAsync(), "crawler");
+        Assert.Contains("data-state=\"Off\"", row);
+        Assert.DoesNotContain("Paused (owner)", row);
+        Assert.Contains("data-job-turn-on=\"crawler\"", row);
+        Assert.Contains("aria-label=\"Turn on Crawler\"", row);
+        Assert.DoesNotContain("data-job-pause=", row);
+    }
+
+    [Fact]
+    public async Task A_panel_pause_survives_the_jobs_next_tick_with_the_switch_off_and_resume_replaces_it()
+    {
+        using var f = await FactoryAsync();
+        var settings = f.Services.GetRequiredService<ISiteSettingsService>();
+        await settings.SaveAsync((await settings.GetAsync()) with { CrawlerEnabled = true });
+        var owner = await AdminSession.SignedInAsync(f);
+        var crawler = f.Services.GetRequiredService<CrawlerJob>();
+
+        await owner.PostFormAsync("/admin", "/admin/jobs/crawler/pause", []);
+        await crawler.RunOnceAsync(DateTimeOffset.UtcNow, default); // the tick sees the switch off
+
+        Assert.Equal(JobState.Paused, (await RowAsync(f, JobNames.Crawler))!.State);
+        Assert.Contains("Paused (owner)", Row(await (await owner.GetAsync("/admin")).Content.ReadAsStringAsync(), "crawler"));
+
+        await owner.PostFormAsync("/admin", "/admin/jobs/crawler/resume", []);
+        Assert.NotEqual(JobState.Paused, (await RowAsync(f, JobNames.Crawler))!.State);
+
+        // Switched off on the crawler's own page afterwards: the tick reports Off, not Paused.
+        await settings.SaveAsync((await settings.GetAsync()) with { CrawlerEnabled = false });
+        await crawler.RunOnceAsync(DateTimeOffset.UtcNow, default);
+        Assert.Equal(JobState.Off, (await RowAsync(f, JobNames.Crawler))!.State);
+    }
+
+    [Fact]
+    public async Task A_paused_auto_redeem_row_with_no_known_reason_reads_plain_paused()
+    {
+        using var f = await FactoryAsync();
+        await f.Services.GetRequiredService<JobStatus>().SetStateAsync(JobNames.GiftRedeem, JobState.Paused, null, null);
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var row = Row(await (await owner.GetAsync("/admin")).Content.ReadAsStringAsync(), "gift-redeem");
+
+        Assert.Contains("data-state=\"Paused\"", row);
+        Assert.DoesNotContain("Paused (owner)", row);
     }
 
     // ------------------------------------------------------------- the rebuild --

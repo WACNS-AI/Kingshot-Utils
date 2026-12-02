@@ -248,6 +248,31 @@ public class JobStatusTests
     }
 
     [Fact]
+    public async Task Off_unless_paused_records_off_but_keeps_an_owner_pause_in_one_statement()
+    {
+        using var f = new SiteFactory();
+        var time = new FakeTimeProvider(T0);
+        var status = Recorder(f.Services.GetRequiredService<IMySqlDb>(), time);
+
+        await status.SetOffUnlessPausedAsync("crawler"); // creates a missing row
+        Assert.Equal(JobState.Off, Assert.Single(await status.AllAsync()).State);
+
+        await status.SetStateAsync("crawler", JobState.Paused, null, null);
+        time.Advance(TimeSpan.FromMinutes(1));
+        await status.SetOffUnlessPausedAsync("crawler");
+        var kept = Assert.Single(await status.AllAsync());
+        Assert.Equal(JobState.Paused, kept.State);
+        Assert.Equal(time.GetUtcNow(), kept.UpdatedUtc); // still a heartbeat
+
+        foreach (var before in new[] { JobState.Idle, JobState.Running, JobState.Failed })
+        {
+            await status.SetStateAsync("crawler", before, null, null);
+            await status.SetOffUnlessPausedAsync("crawler");
+            Assert.Equal(JobState.Off, Assert.Single(await status.AllAsync()).State);
+        }
+    }
+
+    [Fact]
     public void Stall_setting_defaults_to_30_minutes_within_5_to_1440()
     {
         Assert.Equal(30, new SiteSettings().JobStallMinutes);

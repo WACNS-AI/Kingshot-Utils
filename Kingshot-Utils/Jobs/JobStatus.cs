@@ -168,6 +168,28 @@ public sealed partial class JobStatus(IMySqlDb db, TimeProvider time, ILogger<Jo
             ct
         );
 
+    /// <summary>
+    /// A job whose switch is off: records Off, but keeps Paused when the owner paused it from the panel (that is the only thing
+    /// that writes Paused for these jobs), so "Paused (owner)" never shows for a job the owner did not pause. One statement.
+    /// </summary>
+    public Task SetOffUnlessPausedAsync(string job, CancellationToken ct = default) =>
+        WriteAsync(
+            job,
+            """
+            INSERT INTO job_status (job, state, node, updated_utc)
+            VALUES (@job, 'Off', @node, @now)
+            ON DUPLICATE KEY UPDATE state = IF(state = 'Paused', 'Paused', 'Off'), next_run_utc = NULL, backlog = NULL,
+                node = @node, updated_utc = @now
+            """,
+            new
+            {
+                job,
+                now = Now,
+                node = Node,
+            },
+            ct
+        );
+
     /// <summary>Idle (or another state) with a short note kept as the last message, for example "Stopped by the owner". A later success clears it.</summary>
     public Task SetStateAsync(
         string job,

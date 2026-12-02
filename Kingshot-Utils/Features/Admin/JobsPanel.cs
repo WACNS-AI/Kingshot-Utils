@@ -53,7 +53,10 @@ public sealed record JobRowView(
     public bool ShowStop => Job == JobNames.SearchRebuild && State == JobDisplay.Running;
 
     /// <summary>True when the owner's own pause is what holds the job (a captcha or cooling-down exits hold auto-redeem otherwise).</summary>
-    public bool PausedByOwner => State == JobDisplay.Paused && PausedBy is null or "owner";
+    public bool PausedByOwner => State == JobDisplay.Paused && (Job != JobNames.GiftRedeem || PausedBy == "owner");
+
+    /// <summary>A crawler or gift-code fetch whose own switch is off: the panel offers the button that turns it on.</summary>
+    public bool ShowTurnOn => State == JobDisplay.Off && Job is JobNames.Crawler or JobNames.GiftCodes;
 
     public bool NeedsAttention => State is JobDisplay.Failed or JobDisplay.Stalled;
 

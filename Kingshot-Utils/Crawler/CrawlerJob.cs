@@ -157,7 +157,7 @@ public sealed class CrawlerJob(
             if (!s.CrawlerEnabled)
             {
                 if (jobStatus is not null)
-                    await jobStatus.SetStateAsync(Jobs.JobNames.Crawler, Jobs.JobState.Paused, null, null, ct).ConfigureAwait(false);
+                    await jobStatus.SetOffUnlessPausedAsync(Jobs.JobNames.Crawler, ct).ConfigureAwait(false);
                 return 0;
             }
 

@@ -2422,6 +2422,8 @@
   <data name="Admin.Jobs.PauseLabel" xml:space="preserve"><value>إيقاف {0} مؤقتًا</value></data>
   <data name="Admin.Jobs.PauseConfirm" xml:space="preserve"><value>هل تريد إيقاف {0} مؤقتًا؟ سيبقى متوقفًا حتى تستأنفه.</value></data>
   <data name="Admin.Jobs.PauseConfirmButton" xml:space="preserve"><value>نعم، أوقفه مؤقتًا</value></data>
+  <data name="Admin.Jobs.TurnOn" xml:space="preserve"><value>تشغيل</value></data>
+  <data name="Admin.Jobs.TurnOnLabel" xml:space="preserve"><value>تشغيل {0}</value></data>
   <data name="Admin.Jobs.Resume" xml:space="preserve"><value>استئناف</value></data>
   <data name="Admin.Jobs.ResumeLabel" xml:space="preserve"><value>استئناف {0}</value></data>
   <data name="Admin.Jobs.Stop" xml:space="preserve"><value>إيقاف</value></data>
