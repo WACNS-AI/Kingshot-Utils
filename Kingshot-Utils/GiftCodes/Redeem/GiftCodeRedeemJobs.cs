@@ -58,7 +58,7 @@ public sealed class GiftCodeRedeemJob(
         {
             return await RunLeadBatchAsync(ct).ConfigureAwait(false);
         }
-        catch (Exception ex) when (jobStatus is not null && ex is not OperationCanceledException)
+        catch (Exception ex) when (jobStatus is not null && !ct.IsCancellationRequested)
         {
             // Any break in the batch (reading the queue, a worker) is shown, then handled as before by the caller.
             await jobStatus
@@ -353,7 +353,7 @@ public sealed class GiftCodeRosterSync(
 
             return new SyncTotals(added, left);
         }
-        catch (Exception ex) when (jobStatus is not null && ex is not OperationCanceledException)
+        catch (Exception ex) when (jobStatus is not null && !ct.IsCancellationRequested)
         {
             await jobStatus.FailedAsync(Jobs.JobNames.RosterSync, ex, time.GetUtcNow() + every, CancellationToken.None).ConfigureAwait(false);
             throw;

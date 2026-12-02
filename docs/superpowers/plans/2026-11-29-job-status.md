@@ -149,20 +149,23 @@ visibility"). The owner approved starting it on 2026-11-29 ("yes start it").
 
 ## Progress
 
-Paused by the owner on 2026-11-29. To resume, pick up from the first unticked item; the branch `feature/job-status`
-holds everything.
+All four tasks are built and the final whole-branch review is done; the review fixes are in the last commit. The branch
+`feature/job-status` is ready for the PR.
 
 - [x] Plan (commit cf5ed73)
 - [x] Task 1: `JobStatus` recorder, migration 0046, setting (commit 67afa34)
-- [ ] Task 2: jobs report their status. **Partly done, in a WIP commit.**
-  - Crawler, gift-code fetch, gift-code redemption and search rebuild have changes, plus new tests in
-    `Kingshot-Utils.Tests/Jobs/JobsReportStatusTests.cs`, a `FaultyMySqlDb` test double, and a started
-    `Features/Admin/JobsPanel.cs`.
-  - Roster sync (`History/SnapshotJob.cs`) is not started.
-  - The WIP commit has not been compiled or tested as a whole: build it and run the filtered tests first.
-- [ ] Task 3: overview panel and the redemption retry check
-- [ ] Task 4: owner pause and resume
-- [ ] Final whole-branch review on the most capable model, then PR. The owner said "merge when all green".
+- [x] Task 2: jobs report their status: crawler, roster sync, gift-code redemption, gift-code fetch, search rebuild (commit 0a5c2f9)
+- [x] Task 3: overview panel and the redemption retry check (commit d9f2705)
+- [x] Task 4: owner pause and resume (commits f6ab30d and 618c437)
+- [x] Final whole-branch review on the most capable model (`.superpowers/sdd/2026-11-29-job-status/final-review.md`);
+  its fixes are in `.superpowers/sdd/2026-11-29-job-status/final-fix-report.md`. The owner said "merge when all green".
+
+### Decisions
+
+- The roster-sync job is `GiftCodeRosterSync` (in `GiftCodes/Redeem/GiftCodeRedeemJobs.cs`), not `History/SnapshotJob.cs`.
+- Off vs Paused: a job whose switch is off reads "Off", unless the owner paused it from the panel, which reads "Paused (owner)".
+- The auto-redeem Pause and Resume buttons drive the existing owner pause on the auto-redeem page.
+- "Sync now" still works while the roster sync is paused; the pause stops scheduled runs only.
 
 ## After this plan (the owner's order, 2026-11-29)
 

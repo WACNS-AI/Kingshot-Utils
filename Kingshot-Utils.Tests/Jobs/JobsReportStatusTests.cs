@@ -204,7 +204,7 @@ public class JobsReportStatusTests
         Assert.Empty(await env.Queue.DueAsync(10)); // and it is not due again while claimed
 
         release.SetResult();
-        Assert.Equal(RedeemOutcome.Success, await first);
+        Assert.Equal(RedeemOutcome.Success, await first.WaitAsync(TimeSpan.FromSeconds(30)));
         Assert.Single(env.Game.Calls);
         Assert.Equal("success", await env.StatusAsync(due.CodeId, Gid));
     }

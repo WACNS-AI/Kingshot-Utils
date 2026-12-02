@@ -1,6 +1,7 @@
 @using System.Globalization
 @using Kingshot_Utils.Features.Admin
 @using Kingshot_Utils.Features.Home
+@using Kingshot_Utils.Jobs
 @using Kingshot_Utils.Localization
 @model JobsPanel
 @inject TimeProvider Clock
@@ -105,7 +106,7 @@
                                 <form method="post" action="/admin/jobs/@row.Job/pause" class="kc-job-confirm-body">
                                     @Html.AntiForgeryToken()
                                     <p class="meta">@string.Format(L["Admin.Jobs.PauseConfirm"].Value, jobName)</p>
-                                    <button type="submit" class="kc-btn kc-btn--danger" aria-label="@string.Format(L["Admin.Jobs.PauseLabel"].Value, jobName)">@L["Admin.Jobs.PauseConfirmButton"]</button>
+                                    <button type="submit" class="kc-btn kc-btn--danger" aria-label="@L["Admin.Jobs.PauseConfirmButton"].Value @jobName">@L["Admin.Jobs.PauseConfirmButton"]</button>
                                 </form>
                             </details>
                         }
@@ -116,7 +117,19 @@
                                 <button type="submit" class="kc-btn" aria-label="@string.Format(L["Admin.Jobs.ResumeLabel"].Value, jobName)">@L["Admin.Jobs.Resume"]</button>
                             </form>
                         }
-                        @if (row.ShowTurnOn)
+                        @if (row.ShowTurnOn && row.Job == JobNames.Crawler)
+                        {
+                            @* Turning the crawler on starts spending API quota at the next tick, so it asks first; the other jobs turn on in one click. *@
+                            <details class="kc-job-confirm" data-job-turn-on="@row.Job">
+                                <summary class="kc-btn" aria-label="@string.Format(L["Admin.Jobs.TurnOnLabel"].Value, jobName)">@L["Admin.Jobs.TurnOn"]</summary>
+                                <form method="post" action="/admin/jobs/@row.Job/resume" class="kc-job-confirm-body">
+                                    @Html.AntiForgeryToken()
+                                    <p class="meta">@string.Format(L["Admin.Jobs.TurnOnConfirm"].Value, jobName)</p>
+                                    <button type="submit" class="kc-btn" aria-label="@L["Admin.Jobs.TurnOnConfirmButton"].Value @jobName">@L["Admin.Jobs.TurnOnConfirmButton"]</button>
+                                </form>
+                            </details>
+                        }
+                        else if (row.ShowTurnOn)
                         {
                             <form method="post" action="/admin/jobs/@row.Job/resume" data-job-turn-on="@row.Job">
                                 @Html.AntiForgeryToken()
@@ -131,7 +144,7 @@
                                 <button type="submit" class="kc-btn kc-btn--ghost" aria-label="@string.Format(L["Admin.Jobs.StopLabel"].Value, jobName)">@L["Admin.Jobs.Stop"]</button>
                             </form>
                         }
-                        <a class="kc-job-link" href="@row.Href">@L["Admin.Jobs.Open"]</a>
+                        <a class="kc-job-link" href="@row.Href" aria-label="@L["Admin.Jobs.Open"].Value (@jobName)">@L["Admin.Jobs.Open"]</a>
                     </div>
                 </li>
             }

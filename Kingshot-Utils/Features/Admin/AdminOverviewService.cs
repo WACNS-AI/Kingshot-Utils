@@ -95,7 +95,9 @@ public sealed class AdminOverviewService(
                     logger.LogWarning(ex, "Overview could not read why auto-redeem is paused");
                 }
 
-                return new JobsPanel(JobRows.Build(stored, now, TimeSpan.FromMinutes(s.JobStallMinutes), redeemPause));
+                return new JobsPanel(
+                    JobRows.Build(stored, now, TimeSpan.FromMinutes(s.JobStallMinutes), redeemPause, s.CrawlerTickSeconds)
+                );
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {

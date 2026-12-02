@@ -2424,6 +2424,8 @@
   <data name="Admin.Jobs.PauseConfirmButton" xml:space="preserve"><value>نعم، أوقفه مؤقتًا</value></data>
   <data name="Admin.Jobs.TurnOn" xml:space="preserve"><value>تشغيل</value></data>
   <data name="Admin.Jobs.TurnOnLabel" xml:space="preserve"><value>تشغيل {0}</value></data>
+  <data name="Admin.Jobs.TurnOnConfirm" xml:space="preserve"><value>هل تريد تشغيل {0}؟ سيبدأ باستهلاك حصة واجهة MightPulse البرمجية عند الدورة التالية.</value></data>
+  <data name="Admin.Jobs.TurnOnConfirmButton" xml:space="preserve"><value>نعم، شغّله</value></data>
   <data name="Admin.Jobs.Resume" xml:space="preserve"><value>استئناف</value></data>
   <data name="Admin.Jobs.ResumeLabel" xml:space="preserve"><value>استئناف {0}</value></data>
   <data name="Admin.Jobs.Stop" xml:space="preserve"><value>إيقاف</value></data>

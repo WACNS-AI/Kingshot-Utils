@@ -60,6 +60,31 @@ public class AdminJobsPanelTests
     }
 
     [Fact]
+    public void A_slow_crawler_tick_is_not_stalled_until_two_ticks_have_passed()
+    {
+        var idle = Row(JobNames.Crawler, JobState.Idle, Now.AddMinutes(-40));
+
+        // An hourly tick: a report 40 minutes old is normal, one older than two ticks is not.
+        Assert.Equal(JobDisplay.Idle, JobRows.Build([idle], Now, Stall, crawlerTickSeconds: 3600)[0].State);
+        var old = Row(JobNames.Crawler, JobState.Idle, Now.AddHours(-2).AddSeconds(-1));
+        Assert.Equal(JobDisplay.Stalled, JobRows.Build([old], Now, Stall, crawlerTickSeconds: 3600)[0].State);
+        // The default 30 s tick keeps the owner's 30 minutes.
+        Assert.Equal(JobDisplay.Stalled, JobRows.Build([idle], Now, Stall)[0].State);
+    }
+
+    [Fact]
+    public void The_stall_time_is_never_shorter_than_two_wake_ups_of_the_job_and_the_rebuild_keeps_the_plain_time()
+    {
+        var five = TimeSpan.FromMinutes(5);
+
+        Assert.Equal(TimeSpan.FromMinutes(10), JobRows.EffectiveStall(JobNames.RosterSync, five, 30));
+        Assert.Equal(five, JobRows.EffectiveStall(JobNames.GiftCodes, five, 30));
+        Assert.Equal(five, JobRows.EffectiveStall(JobNames.GiftRedeem, five, 30));
+        Assert.Equal(five, JobRows.EffectiveStall(JobNames.SearchRebuild, five, 3600));
+        Assert.Equal(TimeSpan.FromSeconds(7200), JobRows.EffectiveStall(JobNames.Crawler, five, 3600));
+    }
+
+    [Fact]
     public void Failed_and_stalled_raise_an_attention_item_and_the_rest_do_not()
     {
         var rows = JobRows.Build(
@@ -114,7 +139,7 @@ public class AdminJobsPanelTests
     [Fact]
     public async Task Service_shows_the_stored_reports_and_raises_items_for_failed_and_stalled()
     {
-        using var f = new SiteFactory();
+        using var f = new SiteFactory().WithConfig("Jobs:Enabled", "false");
         using var scope = f.Services.CreateScope();
         var sp = scope.ServiceProvider;
         var db = sp.GetRequiredService<IMySqlDb>();
@@ -145,7 +170,7 @@ public class AdminJobsPanelTests
     [Fact]
     public async Task Service_shows_Unknown_when_the_reports_cannot_be_read_and_still_returns_the_tiles()
     {
-        using var f = new SiteFactory();
+        using var f = new SiteFactory().WithConfig("Jobs:Enabled", "false");
         using var scope = f.Services.CreateScope();
         var sp = scope.ServiceProvider;
 
@@ -176,7 +201,7 @@ public class AdminJobsPanelTests
     [Fact]
     public async Task Page_lists_all_five_rows_with_states_times_and_an_encoded_folded_error()
     {
-        using var f = new SiteFactory();
+        using var f = new SiteFactory().WithConfig("Jobs:Enabled", "false");
         var db = f.Services.GetRequiredService<IMySqlDb>();
         await db.ExecuteAsync("DELETE FROM job_status");
         var jobs = new JobStatus(db, TimeProvider.System);
@@ -193,7 +218,7 @@ public class AdminJobsPanelTests
         var crawler = Row(panel, "crawler");
         Assert.Contains("data-state=\"Idle\"", crawler);
         Assert.Contains("data-local=\"both\"", crawler);
-        Assert.Contains("12", crawler);
+        Assert.Contains("data-job-backlog>12<", crawler);
         Assert.Contains("data-state=\"NotRun\"", Row(panel, "roster-sync"));
         var codes = Row(panel, "gift-codes");
         Assert.Contains("data-state=\"Failed\"", codes);

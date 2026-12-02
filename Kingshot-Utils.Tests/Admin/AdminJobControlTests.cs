@@ -235,6 +235,9 @@ public class AdminJobControlTests
         Assert.DoesNotContain("Paused (owner)", row);
         Assert.Contains("data-job-turn-on=\"crawler\"", row);
         Assert.Contains("aria-label=\"Turn on Crawler\"", row);
+        // Turning the crawler on spends API quota, so it asks first; the confirm button names the job and holds its visible text.
+        Assert.Contains("<details", row);
+        Assert.Contains("aria-label=\"Yes, turn on Crawler\"", row);
         Assert.DoesNotContain("data-job-pause=", row);
     }
 
@@ -320,7 +323,8 @@ public class AdminJobControlTests
         Assert.Equal(HttpStatusCode.NotFound, (await owner.PostFormAsync("/admin", $"/admin/jobs/{job}/resume", [])).StatusCode);
 
         Assert.Equal(before, await settings.GetAsync());
-        Assert.Empty(await f.Services.GetRequiredService<JobStatus>().AllAsync());
+        // The hosted jobs may report their own rows; the rejected name must not have one.
+        Assert.DoesNotContain(await f.Services.GetRequiredService<JobStatus>().AllAsync(), r => r.Job.Equals(job, StringComparison.OrdinalIgnoreCase));
         Assert.Null((await f.Services.GetRequiredService<GiftRedeemService>().StateAsync()).PauseReason);
     }
 
@@ -336,7 +340,7 @@ public class AdminJobControlTests
 
         Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
         Assert.True((await settings.GetAsync()).CrawlerEnabled);
-        Assert.Empty(await f.Services.GetRequiredService<JobStatus>().AllAsync());
+        Assert.NotEqual(JobState.Paused, (await RowAsync(f, JobNames.Crawler))?.State);
     }
 
     [Fact]
@@ -383,6 +387,11 @@ public class AdminJobControlTests
 
         Assert.Contains("aria-label=\"Pause Crawler\"", Row(html, "crawler"));
         Assert.Contains("aria-label=\"Resume Gift code sources\"", Row(html, "gift-codes"));
+        Assert.DoesNotContain("<details", Row(html, "gift-codes")); // Resume stays one click
+        // The confirm button's accessible name contains its visible text, and every "Open page" link says which job.
+        Assert.Contains("aria-label=\"Yes, pause Crawler\"", Row(html, "crawler"));
+        Assert.Contains("aria-label=\"Open page (Crawler)\"", Row(html, "crawler"));
+        Assert.Contains("aria-label=\"Open page (Gift code sources)\"", Row(html, "gift-codes"));
         // The confirm step is plain markup: the form is inside a details element and carries a token.
         var crawler = Row(html, "crawler");
         Assert.Contains("<details", crawler);

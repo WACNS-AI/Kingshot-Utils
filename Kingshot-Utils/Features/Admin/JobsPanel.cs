@@ -1,3 +1,5 @@
+using Kingshot_Utils.GiftCodes;
+using Kingshot_Utils.GiftCodes.Redeem;
 using Kingshot_Utils.Jobs;
 
 namespace Kingshot_Utils.Features.Admin;
@@ -82,7 +84,8 @@ public static class JobRows
         IReadOnlyList<JobStatusRow> stored,
         DateTimeOffset now,
         TimeSpan stall,
-        string? redeemPauseReason = null
+        string? redeemPauseReason = null,
+        int crawlerTickSeconds = 30
     ) =>
         JobNames
             .All.Select(job =>
@@ -92,7 +95,9 @@ public static class JobRows
                     return new JobRowView(job, JobDisplay.NotRun, null, NextFor(job, null), null, null, null, HrefOf(job));
 
                 // A job that only runs on demand is idle most of the time; only a running one can stall.
-                var stalled = row.IsStalled(now, stall) && (!JobNames.IsOnDemand(job) || row.State == JobState.Running);
+                var stalled =
+                    row.IsStalled(now, EffectiveStall(job, stall, crawlerTickSeconds))
+                    && (!JobNames.IsOnDemand(job) || row.State == JobState.Running);
                 var display = stalled ? JobDisplay.Stalled : Enum.Parse<JobDisplay>(row.State.ToString());
                 return new JobRowView(
                     job,
@@ -107,6 +112,24 @@ public static class JobRows
                 );
             })
             .ToList();
+
+    /// <summary>
+    /// The owner's stall time, but never shorter than two wake-ups of the job itself, so a job that only reports once per
+    /// wake-up (an hourly crawler tick, say) is not called stalled between two reports. The rebuild has no wake-up.
+    /// </summary>
+    public static TimeSpan EffectiveStall(string job, TimeSpan stall, int crawlerTickSeconds)
+    {
+        var wake = job switch
+        {
+            JobNames.Crawler => TimeSpan.FromSeconds(Math.Clamp(crawlerTickSeconds, 5, 3600)),
+            JobNames.RosterSync => GiftCodeRosterSync.Tick,
+            JobNames.GiftCodes => GiftCodeJob.Tick,
+            JobNames.GiftRedeem => GiftCodeRedeemJob.Tick,
+            _ => TimeSpan.Zero,
+        };
+        var twice = wake * 2;
+        return twice > stall ? twice : stall;
+    }
 
     private static NextRunKind NextFor(string job, DateTimeOffset? next) =>
         next is not null ? NextRunKind.At

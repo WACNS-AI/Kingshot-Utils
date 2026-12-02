@@ -81,6 +81,7 @@ public class CrawlerJobTests
         public Kingshot_Utils.Jobs.JobStatus? Status { get; }
         public FakeRefresher Refresher { get; } = new();
         public CrawlerJob Job { get; }
+        public FaultyMySqlDb? Faulty { get; }
         public MightPulseCache Cache { get; } = new(new FixedTimeProvider());
         public IMySqlDb Db => Site.Services.GetRequiredService<IMySqlDb>();
         public ISiteSettingsService Settings => Site.Services.GetRequiredService<ISiteSettingsService>();
@@ -92,12 +93,16 @@ public class CrawlerJobTests
             Kingshot_Utils.MightPulse.Keys.ApiKeyPool? pool = null,
             TimeProvider? clock = null,
             bool track = false,
-            Func<string, bool>? failWhen = null
+            Func<string, bool>? failWhen = null,
+            Exception? fault = null
         )
         {
             Site = track ? new SiteFactory().WithConfig("Jobs:Enabled", "false") : new SiteFactory();
             Status = track ? new Kingshot_Utils.Jobs.JobStatus(Db, new FixedTimeProvider()) : null;
-            var jobDb = failWhen is null ? Db : new FaultyMySqlDb(Db, failWhen);
+            Faulty = failWhen is null ? null : new FaultyMySqlDb(Db, failWhen);
+            if (Faulty is not null && fault is not null)
+                Faulty.Fault = fault;
+            var jobDb = Faulty ?? Db;
             Job = new CrawlerJob(Refresher, Store, Settings, jobDb, clock ?? new FixedTimeProvider(), new SummaryCache(TimeProvider.System), pool: pool, mightPulseCache: Cache, jobStatus: Status);
         }
 
@@ -155,6 +160,32 @@ public class CrawlerJobTests
         Assert.Equal(Kingshot_Utils.Jobs.JobState.Failed, failed.State);
         Assert.Equal("the database went away", failed.LastError);
         Assert.Null(failed.LastSuccessUtc);
+        Assert.Equal(T0.AddSeconds(60), failed.NextRunUtc); // the retry time is shown, not "unknown"
+
+        e.Faulty!.Broken = false;
+        await e.Job.RunOnceAsync(T0.AddSeconds(60), default);
+
+        var recovered = Assert.Single(await e.Status!.AllAsync());
+        Assert.Equal(Kingshot_Utils.Jobs.JobState.Idle, recovered.State);
+        Assert.NotNull(recovered.LastSuccessUtc);
+        Assert.Null(recovered.LastError);
+    }
+
+    [Fact]
+    public async Task A_timeout_that_surfaces_as_a_cancellation_while_the_site_is_running_is_reported_failed_and_rethrown()
+    {
+        using var e = new Env(
+            track: true,
+            failWhen: sql => sql.Contains("queue_class = 1, last_outcome = 'expired'", StringComparison.Ordinal),
+            fault: new TaskCanceledException("the request timed out")
+        );
+        await e.Configure(Home);
+
+        await Assert.ThrowsAsync<TaskCanceledException>(() => e.Job.RunOnceAsync(T0, CancellationToken.None));
+
+        var failed = Assert.Single(await e.Status!.AllAsync());
+        Assert.Equal(Kingshot_Utils.Jobs.JobState.Failed, failed.State);
+        Assert.Equal("the request timed out", failed.LastError);
     }
 
     [Theory]

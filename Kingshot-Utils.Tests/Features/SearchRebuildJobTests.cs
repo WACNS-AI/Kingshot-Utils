@@ -348,7 +348,7 @@ public class SearchRebuildJobTests
     [Fact]
     public async Task Job_status_shows_running_while_it_works_then_idle_with_a_success_and_no_next_run()
     {
-        using var f = new SiteFactory();
+        using var f = new SiteFactory().WithConfig("Jobs:Enabled", "false");
         await StoreUnindexed(f, 3);
         var status = Status(f);
         var (job, db) = Job(f, batchSize: 2, status);
@@ -371,7 +371,7 @@ public class SearchRebuildJobTests
     [Fact]
     public async Task Job_status_shows_failed_with_the_error_when_the_rebuild_fails()
     {
-        using var f = new SiteFactory();
+        using var f = new SiteFactory().WithConfig("Jobs:Enabled", "false");
         await StoreUnindexed(f, 1);
         var status = Status(f);
         var (job, db) = Job(f, batchSize: 2, status);
@@ -389,7 +389,7 @@ public class SearchRebuildJobTests
     [Fact]
     public async Task Job_status_shows_a_stopped_rebuild_as_idle_with_a_note()
     {
-        using var f = new SiteFactory();
+        using var f = new SiteFactory().WithConfig("Jobs:Enabled", "false");
         await StoreUnindexed(f, 40);
         var status = Status(f);
         var (job, db) = Job(f, batchSize: 2, status);

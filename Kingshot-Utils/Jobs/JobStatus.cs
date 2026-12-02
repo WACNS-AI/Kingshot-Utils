@@ -55,7 +55,7 @@ public sealed partial class JobStatus(IMySqlDb db, TimeProvider time, ILogger<Jo
 
     private static readonly string Node = Truncate(Environment.MachineName, 100);
 
-    [GeneratedRegex(@"(?i)\b(server|data source|host|user id|uid|pwd|database|initial catalog)\s*=\s*[^;\r\n]*;?")]
+    [GeneratedRegex(@"(?i)\b(server|data source|host|user id|username|user|uid|pwd|database|initial catalog)\s*=\s*[^;\r\n]*;?")]
     private static partial Regex ConnectionPart();
 
     private DateTime Now => time.GetUtcNow().UtcDateTime;
@@ -78,14 +78,17 @@ public sealed partial class JobStatus(IMySqlDb db, TimeProvider time, ILogger<Jo
             ct
         );
 
-    /// <summary>The run finished well: Idle, last success now, any earlier error cleared.</summary>
+    /// <summary>
+    /// The run finished well: Idle, last success now, any earlier error cleared. A pause the owner made while the run was in
+    /// flight stays Paused (a run that really starts again replaces it through <see cref="StartedAsync"/>).
+    /// </summary>
     public Task SucceededAsync(string job, DateTimeOffset? next, long? backlog, CancellationToken ct = default) =>
         WriteAsync(
             job,
             """
             INSERT INTO job_status (job, state, last_success_utc, next_run_utc, backlog, node, updated_utc)
             VALUES (@job, 'Idle', @now, @next, @backlog, @node, @now)
-            ON DUPLICATE KEY UPDATE state = 'Idle', last_success_utc = @now, last_error = NULL, last_error_utc = NULL,
+            ON DUPLICATE KEY UPDATE state = IF(state = 'Paused', 'Paused', 'Idle'), last_success_utc = @now, last_error = NULL, last_error_utc = NULL,
                 next_run_utc = @next, backlog = @backlog, node = @node, updated_utc = @now
             """,
             new
@@ -99,7 +102,7 @@ public sealed partial class JobStatus(IMySqlDb db, TimeProvider time, ILogger<Jo
             ct
         );
 
-    /// <summary>The run failed. The text is redacted and capped; the last success stays as it was.</summary>
+    /// <summary>The run failed. The text is redacted and capped; the last success stays as it was. An owner pause made mid-run stays Paused.</summary>
     public Task FailedAsync(string job, Exception error, DateTimeOffset? next, CancellationToken ct = default) =>
         FailedAsync(job, error.Message, next, ct);
 
@@ -109,7 +112,7 @@ public sealed partial class JobStatus(IMySqlDb db, TimeProvider time, ILogger<Jo
             """
             INSERT INTO job_status (job, state, last_error, last_error_utc, next_run_utc, node, updated_utc)
             VALUES (@job, 'Failed', @error, @now, @next, @node, @now)
-            ON DUPLICATE KEY UPDATE state = 'Failed', last_error = @error, last_error_utc = @now,
+            ON DUPLICATE KEY UPDATE state = IF(state = 'Paused', 'Paused', 'Failed'), last_error = @error, last_error_utc = @now,
                 next_run_utc = @next, node = @node, updated_utc = @now
             """,
             new
@@ -231,7 +234,19 @@ public sealed partial class JobStatus(IMySqlDb db, TimeProvider time, ILogger<Jo
                 """,
                 ct: ct
             )
-        ).Select(r => new JobStatusRow(r.Job, Enum.TryParse<JobState>(r.State, out var state) ? state : JobState.Idle, AsUtc(r.StartedUtc), AsUtc(r.LastSuccessUtc), r.LastError, AsUtc(r.LastErrorUtc), AsUtc(r.NextRunUtc), r.Backlog, AsUtc(r.UpdatedUtc) ?? DateTimeOffset.MinValue)).ToList();
+        )
+            .Select(r => new JobStatusRow(
+                r.Job,
+                Enum.TryParse<JobState>(r.State, out var state) ? state : JobState.Idle,
+                AsUtc(r.StartedUtc),
+                AsUtc(r.LastSuccessUtc),
+                r.LastError,
+                AsUtc(r.LastErrorUtc),
+                AsUtc(r.NextRunUtc),
+                r.Backlog,
+                AsUtc(r.UpdatedUtc) ?? DateTimeOffset.MinValue
+            ))
+            .ToList();
 
     /// <summary>Redacted (keys, tokens, connection strings) and cut to <see cref="MaxErrorLength"/> characters.</summary>
     public static string? Clean(string? error)

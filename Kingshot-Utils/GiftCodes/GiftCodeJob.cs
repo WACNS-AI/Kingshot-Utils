@@ -90,7 +90,7 @@ public sealed class GiftCodeJob(
                     await jobStatus.SucceededAsync(Jobs.JobNames.GiftCodes, next, null, ct).ConfigureAwait(false);
             }
         }
-        catch (Exception ex) when (jobStatus is not null && ex is not OperationCanceledException)
+        catch (Exception ex) when (jobStatus is not null && !ct.IsCancellationRequested)
         {
             await jobStatus.FailedAsync(Jobs.JobNames.GiftCodes, ex, now + interval, CancellationToken.None).ConfigureAwait(false);
             throw;

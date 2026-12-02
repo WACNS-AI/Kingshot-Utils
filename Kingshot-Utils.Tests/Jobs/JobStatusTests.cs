@@ -45,7 +45,7 @@ public class JobStatusTests
     [Fact]
     public async Task Start_success_fail_success_keeps_the_last_success_and_clears_the_error()
     {
-        using var f = new SiteFactory();
+        using var f = new SiteFactory().WithConfig("Jobs:Enabled", "false");
         var time = new FakeTimeProvider(T0);
         var status = Recorder(f.Services.GetRequiredService<IMySqlDb>(), time);
 
@@ -83,7 +83,7 @@ public class JobStatusTests
     [Fact]
     public async Task Paused_and_off_keep_what_the_job_reported_before()
     {
-        using var f = new SiteFactory();
+        using var f = new SiteFactory().WithConfig("Jobs:Enabled", "false");
         var time = new FakeTimeProvider(T0);
         var status = Recorder(f.Services.GetRequiredService<IMySqlDb>(), time);
         await status.SucceededAsync("gift-redeem", null, 3);
@@ -116,7 +116,7 @@ public class JobStatusTests
     [Fact]
     public async Task A_run_that_crashed_stays_running_until_it_is_stalled_and_the_next_start_overwrites_it()
     {
-        using var f = new SiteFactory();
+        using var f = new SiteFactory().WithConfig("Jobs:Enabled", "false");
         var time = new FakeTimeProvider(T0);
         var status = Recorder(f.Services.GetRequiredService<IMySqlDb>(), time);
 
@@ -135,7 +135,7 @@ public class JobStatusTests
     [Fact]
     public async Task Another_recorder_on_the_same_database_sees_the_status()
     {
-        using var f = new SiteFactory();
+        using var f = new SiteFactory().WithConfig("Jobs:Enabled", "false");
         var db = f.Services.GetRequiredService<IMySqlDb>();
         var time = new FakeTimeProvider(T0);
 
@@ -163,7 +163,7 @@ public class JobStatusTests
     [Fact]
     public async Task A_long_error_is_cut_to_500_characters()
     {
-        using var f = new SiteFactory();
+        using var f = new SiteFactory().WithConfig("Jobs:Enabled", "false");
         var status = Recorder(f.Services.GetRequiredService<IMySqlDb>(), new FakeTimeProvider(T0));
 
         await status.FailedAsync("crawler", new string('x', 5000), null);
@@ -176,9 +176,17 @@ public class JobStatusTests
     [InlineData("call failed: Bearer abc.def.ghi", "abc.def.ghi")]
     [InlineData("Unable to connect: Server=db.internal;Port=3306;User ID=root;Password=hunter2", "hunter2")]
     [InlineData("Unable to connect: Server=db.internal;Port=3306;User ID=root;Password=hunter2", "db.internal")]
+    [InlineData("Unable to connect: Server=db.internal;Port=3306;User=appuser;Password=hunter2", "appuser")]
+    [InlineData("Unable to connect: Server=db.internal;Username=appuser;Password=hunter2", "appuser")]
+    [InlineData("proxy http://gate-user:p4ssw0rd@proxy.internal:8080 refused the connection", "p4ssw0rd")]
+    [InlineData("proxy http://gate-user:p4ssw0rd@proxy.internal:8080 refused the connection", "gate-user")]
+    [InlineData("request failed: Authorization: Basic dXNlcjpwYXNz", "dXNlcjpwYXNz")]
+    [InlineData("sent Basic dXNlcjEyMzpwYXNz and got 401", "dXNlcjEyMzpwYXNz")]
+    [InlineData("""response {"apiKey":"SECRETVALUE","page":2}""", "SECRETVALUE")]
+    [InlineData("headers: X-Api-Key: SECRETVALUE", "SECRETVALUE")]
     public async Task Secrets_are_removed_from_the_error(string error, string secret)
     {
-        using var f = new SiteFactory();
+        using var f = new SiteFactory().WithConfig("Jobs:Enabled", "false");
         var status = Recorder(f.Services.GetRequiredService<IMySqlDb>(), new FakeTimeProvider(T0));
 
         await status.FailedAsync("crawler", new InvalidOperationException(error), null);
@@ -186,6 +194,13 @@ public class JobStatusTests
         var stored = Assert.Single(await status.AllAsync()).LastError!;
         Assert.DoesNotContain(secret, stored);
         Assert.False(string.IsNullOrWhiteSpace(stored));
+    }
+
+    [Fact]
+    public void Redaction_leaves_ordinary_text_alone()
+    {
+        Assert.Equal("Basic authentication failed for the source", JobStatus.Clean("Basic authentication failed for the source"));
+        Assert.Equal("MightPulse said: rate limited (429)", JobStatus.Clean("MightPulse said: rate limited (429)"));
     }
 
     [Fact]
@@ -201,9 +216,41 @@ public class JobStatusTests
     }
 
     [Fact]
+    public async Task A_pause_made_while_a_run_is_in_flight_stays_paused_after_it_succeeds_or_fails()
+    {
+        using var f = new SiteFactory().WithConfig("Jobs:Enabled", "false");
+        var time = new FakeTimeProvider(T0);
+        var status = Recorder(f.Services.GetRequiredService<IMySqlDb>(), time);
+
+        await status.StartedAsync("crawler");
+        await status.SetStateAsync("crawler", JobState.Paused, null, null); // the owner clicks Pause mid-run
+        time.Advance(TimeSpan.FromSeconds(10));
+        await status.SucceededAsync("crawler", T0.AddMinutes(1), 4);
+        var afterSuccess = Assert.Single(await status.AllAsync());
+        Assert.Equal(JobState.Paused, afterSuccess.State);
+        Assert.Equal(T0.AddSeconds(10), afterSuccess.LastSuccessUtc); // the run's result is still recorded
+        Assert.Equal(4, afterSuccess.Backlog);
+
+        await status.FailedAsync("crawler", "boom", null);
+        var afterFailure = Assert.Single(await status.AllAsync());
+        Assert.Equal(JobState.Paused, afterFailure.State);
+        Assert.Equal("boom", afterFailure.LastError);
+        Assert.Equal(T0.AddSeconds(10), afterFailure.LastErrorUtc);
+
+        // A run that really starts again replaces the pause, and then reports normally.
+        await status.StartedAsync("crawler");
+        Assert.Equal(JobState.Running, Assert.Single(await status.AllAsync()).State);
+        await status.SucceededAsync("crawler", null, null);
+        Assert.Equal(JobState.Idle, Assert.Single(await status.AllAsync()).State);
+        await status.StartedAsync("crawler");
+        await status.FailedAsync("crawler", "boom again", null);
+        Assert.Equal(JobState.Failed, Assert.Single(await status.AllAsync()).State);
+    }
+
+    [Fact]
     public async Task A_heartbeat_refreshes_the_time_and_next_run_but_never_replaces_a_failed_run()
     {
-        using var f = new SiteFactory();
+        using var f = new SiteFactory().WithConfig("Jobs:Enabled", "false");
         var time = new FakeTimeProvider(T0);
         var status = Recorder(f.Services.GetRequiredService<IMySqlDb>(), time);
         await status.SucceededAsync("gift-codes", T0.AddHours(1), null);
@@ -228,7 +275,7 @@ public class JobStatusTests
     [Fact]
     public async Task A_heartbeat_turns_running_paused_and_off_into_idle_and_creates_a_missing_row()
     {
-        using var f = new SiteFactory();
+        using var f = new SiteFactory().WithConfig("Jobs:Enabled", "false");
         var time = new FakeTimeProvider(T0);
         var status = Recorder(f.Services.GetRequiredService<IMySqlDb>(), time);
 
@@ -250,7 +297,7 @@ public class JobStatusTests
     [Fact]
     public async Task Off_unless_paused_records_off_but_keeps_an_owner_pause_in_one_statement()
     {
-        using var f = new SiteFactory();
+        using var f = new SiteFactory().WithConfig("Jobs:Enabled", "false");
         var time = new FakeTimeProvider(T0);
         var status = Recorder(f.Services.GetRequiredService<IMySqlDb>(), time);
 

@@ -151,9 +151,11 @@ public sealed class CrawlerJob(
         if (leadership is not null && !await leadership.IsLeaderAsync(ct).ConfigureAwait(false))
             return 0; // another node runs the jobs
         await _tickGate.WaitAsync(ct).ConfigureAwait(false);
+        var retrySeconds = 30; // for the "next run" shown if the tick breaks before the settings are read
         try
         {
             var s = await settings.GetAsync(ct).ConfigureAwait(false);
+            retrySeconds = Math.Clamp(s.CrawlerTickSeconds, 5, 3600);
             if (!s.CrawlerEnabled)
             {
                 if (jobStatus is not null)
@@ -233,9 +235,11 @@ public sealed class CrawlerJob(
 
             return tick.Spent;
         }
-        catch (Exception ex) when (jobStatus is not null && ex is not OperationCanceledException)
+        catch (Exception ex) when (jobStatus is not null && !ct.IsCancellationRequested)
         {
-            await jobStatus.FailedAsync(Jobs.JobNames.Crawler, ex, null, CancellationToken.None).ConfigureAwait(false);
+            await jobStatus
+                .FailedAsync(Jobs.JobNames.Crawler, ex, now.AddSeconds(retrySeconds), CancellationToken.None)
+                .ConfigureAwait(false);
             throw;
         }
         finally
