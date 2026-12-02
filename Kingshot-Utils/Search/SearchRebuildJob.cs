@@ -37,7 +37,8 @@ public sealed class SearchRebuildJob(
     IMySqlDb db,
     TimeProvider time,
     ILogger<SearchRebuildJob>? logger = null,
-    ISiteSettingsService? settings = null
+    ISiteSettingsService? settings = null,
+    Jobs.JobStatus? jobStatus = null
 ) : IHostedService, IDisposable
 {
     public const int MinWorkers = 1;
@@ -47,6 +48,8 @@ public sealed class SearchRebuildJob(
     private readonly CancellationTokenSource _stopping = new();
     private Task _running = Task.CompletedTask;
     private bool _disposed;
+    private long _processed;
+    private long _total;
 
     public int BatchSize { get; set; } = SearchIndex.DefaultRebuildBatch;
 
@@ -158,6 +161,10 @@ public sealed class SearchRebuildJob(
             return false;
         }
 
+        _processed = 0;
+        _total = 0;
+        if (jobStatus is not null)
+            await jobStatus.StartedAsync(Jobs.JobNames.SearchRebuild, CancellationToken.None);
         lock (_gate)
             _running = Task.Run(() => RunAsync(token, stopping), CancellationToken.None);
         return true;
@@ -192,6 +199,7 @@ public sealed class SearchRebuildJob(
         {
             var workers = await WorkerCountAsync(work.Token);
             var total = await store.CountAsync(work.Token);
+            Volatile.Write(ref _total, total);
             await db.ExecuteAsync(
                 "UPDATE search_rebuild_state SET total = @total WHERE id = 1 AND lease_token = @token",
                 new { token, total },
@@ -203,11 +211,14 @@ public sealed class SearchRebuildJob(
                 workers,
                 // Workers report out of order; keep the largest count.
                 (processed, cancellation) =>
-                    db.ExecuteAsync(
+                {
+                    Volatile.Write(ref _processed, Math.Max(Volatile.Read(ref _processed), processed));
+                    return db.ExecuteAsync(
                         "UPDATE search_rebuild_state SET processed = GREATEST(processed, @processed) WHERE id = 1 AND lease_token = @token",
                         new { token, processed },
                         cancellation
-                    ),
+                    );
+                },
                 async cancellation =>
                     await db.ExecuteScalarAsync<long>(
                         "SELECT stop_requested FROM search_rebuild_state WHERE id = 1 AND lease_token = @token",
@@ -261,6 +272,24 @@ public sealed class SearchRebuildJob(
         {
             logger?.LogWarning(ex, "Saving search rebuild status failed");
         }
+
+        if (jobStatus is not null)
+        {
+            // On demand: no next run. A stop by the owner or by a shutdown is Idle with a note, not a failure.
+            if (error is null && !wasStopped)
+                await jobStatus.SucceededAsync(Jobs.JobNames.SearchRebuild, null, null, CancellationToken.None);
+            else if (error is not null && !error.StartsWith("Stopped:", StringComparison.Ordinal))
+                await jobStatus.FailedAsync(Jobs.JobNames.SearchRebuild, error, null, CancellationToken.None);
+            else
+                await jobStatus.SetStateAsync(
+                    Jobs.JobNames.SearchRebuild,
+                    Jobs.JobState.Idle,
+                    null,
+                    null,
+                    error ?? "Stopped by the owner.",
+                    CancellationToken.None
+                );
+        }
     }
 
     private async Task KeepLeaseAsync(string token, CancellationTokenSource work)
@@ -282,6 +311,13 @@ public sealed class SearchRebuildJob(
                 {
                     await work.CancelAsync();
                     return;
+                }
+
+                // The rebuild is still alive: a heartbeat with what is left, so it never shows as stalled while it works.
+                if (jobStatus is not null)
+                {
+                    var left = Math.Max(0, Volatile.Read(ref _total) - Volatile.Read(ref _processed));
+                    await jobStatus.SetStateAsync(Jobs.JobNames.SearchRebuild, Jobs.JobState.Running, null, left, work.Token);
                 }
             }
         }

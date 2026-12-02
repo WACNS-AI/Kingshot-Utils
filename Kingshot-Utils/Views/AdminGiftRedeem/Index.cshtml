@@ -645,6 +645,13 @@
             </div>
         </div>
 
+        <div class="form-check">
+            <input class="form-check-input" id="gr-sync-paused" name="rosterSyncPaused" type="checkbox" value="true" checked="@(f.RosterSyncPaused == true)" aria-describedby="gr-sync-paused-help" data-roster-sync-paused />
+            <input name="rosterSyncPaused" type="hidden" value="false" />
+            <label class="form-check-label" for="gr-sync-paused">@L["Admin.GiftRedeem.Set.RosterSyncPaused"]</label>
+        </div>
+        <p class="meta" id="gr-sync-paused-help">@L["Admin.GiftRedeem.Set.RosterSyncPausedHelp"]</p>
+
         <label class="form-label" for="gr-leavers">@L["Admin.GiftRedeem.Set.Leavers"]</label>
         <select class="form-select@(Bad("Leavers") ? " is-invalid" : "")" id="gr-leavers" name="syncLeavers" aria-describedby="gr-leavers-help" data-redeem-leavers>
             @foreach (var a in Enum.GetValues<GiftRedeemLeaverAction>())

@@ -2392,6 +2392,50 @@
   <data name="Admin.Settings.OverviewWindow" xml:space="preserve"><value>Error window (hours)</value></data>
   <data name="Admin.Settings.OverviewWindowHelp" xml:space="preserve"><value>How far back the Overview counts recent errors. 1 to 720.</value></data>
   <data name="Admin.Error.OverviewWindowRange" xml:space="preserve"><value>The error window must be between 1 and 720 hours.</value></data>
+  <data name="Admin.Settings.JobStall" xml:space="preserve"><value>Job stall time (minutes)</value></data>
+  <data name="Admin.Settings.JobStallHelp" xml:space="preserve"><value>A background job that has not reported for this long shows as Stalled on the Overview. 5 to 1440.</value></data>
+  <data name="Admin.Error.JobStallRange" xml:space="preserve"><value>The job stall time must be a whole number from 5 to 1440 minutes.</value></data>
+  <data name="Admin.Jobs.Title" xml:space="preserve"><value>Background jobs</value></data>
+  <data name="Admin.Jobs.Name.crawler" xml:space="preserve"><value>Crawler</value></data>
+  <data name="Admin.Jobs.Name.roster-sync" xml:space="preserve"><value>Roster sync</value></data>
+  <data name="Admin.Jobs.Name.gift-redeem" xml:space="preserve"><value>Gift code redemption</value></data>
+  <data name="Admin.Jobs.Name.gift-codes" xml:space="preserve"><value>Gift code sources</value></data>
+  <data name="Admin.Jobs.Name.search-rebuild" xml:space="preserve"><value>Search rebuild</value></data>
+  <data name="Admin.Jobs.State.Running" xml:space="preserve"><value>Running</value></data>
+  <data name="Admin.Jobs.State.Idle" xml:space="preserve"><value>Idle</value></data>
+  <data name="Admin.Jobs.State.Paused" xml:space="preserve"><value>Paused</value></data>
+  <data name="Admin.Jobs.State.Off" xml:space="preserve"><value>Off</value></data>
+  <data name="Admin.Jobs.State.Failed" xml:space="preserve"><value>Failed</value></data>
+  <data name="Admin.Jobs.State.Stalled" xml:space="preserve"><value>Stalled</value></data>
+  <data name="Admin.Jobs.State.NotRun" xml:space="preserve"><value>Not run yet</value></data>
+  <data name="Admin.Jobs.LastSuccess" xml:space="preserve"><value>Last success</value></data>
+  <data name="Admin.Jobs.NextRun" xml:space="preserve"><value>Next run</value></data>
+  <data name="Admin.Jobs.Backlog" xml:space="preserve"><value>Backlog</value></data>
+  <data name="Admin.Jobs.Never" xml:space="preserve"><value>Not yet</value></data>
+  <data name="Admin.Jobs.Next.OnDemand" xml:space="preserve"><value>On demand</value></data>
+  <data name="Admin.Jobs.Next.Unknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="Admin.Jobs.LastError" xml:space="preserve"><value>Last error</value></data>
+  <data name="Admin.Jobs.Note" xml:space="preserve"><value>Note</value></data>
+  <data name="Admin.Jobs.Open" xml:space="preserve"><value>Open page</value></data>
+  <data name="Admin.Jobs.State.PausedOwner" xml:space="preserve"><value>Paused (owner)</value></data>
+  <data name="Admin.Jobs.Pause" xml:space="preserve"><value>Pause</value></data>
+  <data name="Admin.Jobs.PauseLabel" xml:space="preserve"><value>Pause {0}</value></data>
+  <data name="Admin.Jobs.PauseConfirm" xml:space="preserve"><value>Pause {0}? It stays paused until you resume it.</value></data>
+  <data name="Admin.Jobs.PauseConfirmButton" xml:space="preserve"><value>Yes, pause</value></data>
+  <data name="Admin.Jobs.TurnOn" xml:space="preserve"><value>Turn on</value></data>
+  <data name="Admin.Jobs.TurnOnLabel" xml:space="preserve"><value>Turn on {0}</value></data>
+  <data name="Admin.Jobs.TurnOnConfirm" xml:space="preserve"><value>Turn on {0}? It starts spending MightPulse API quota at the next tick.</value></data>
+  <data name="Admin.Jobs.TurnOnConfirmButton" xml:space="preserve"><value>Yes, turn on</value></data>
+  <data name="Admin.Jobs.Resume" xml:space="preserve"><value>Resume</value></data>
+  <data name="Admin.Jobs.ResumeLabel" xml:space="preserve"><value>Resume {0}</value></data>
+  <data name="Admin.Jobs.Stop" xml:space="preserve"><value>Stop</value></data>
+  <data name="Admin.Jobs.StopLabel" xml:space="preserve"><value>Stop {0}</value></data>
+  <data name="Admin.Jobs.Done.job-paused" xml:space="preserve"><value>The job is paused. It stays paused until you resume it.</value></data>
+  <data name="Admin.Jobs.Done.job-resumed" xml:space="preserve"><value>The job is resumed.</value></data>
+  <data name="Admin.GiftRedeem.Set.RosterSyncPaused" xml:space="preserve"><value>Pause the scheduled roster sync</value></data>
+  <data name="Admin.GiftRedeem.Set.RosterSyncPausedHelp" xml:space="preserve"><value>While this is on, no scheduled sync runs. The Sync now button still works.</value></data>
+  <data name="Admin.Overview.Job.Failed" xml:space="preserve"><value>Its last run failed.</value></data>
+  <data name="Admin.Overview.Job.Stalled" xml:space="preserve"><value>It has not reported for longer than the stall time.</value></data>
   <data name="Admin.Overview.Lede" xml:space="preserve"><value>What needs you right now. Everything here comes from what the site already stores; nothing on this page calls the game or MightPulse.</value></data>
   <data name="Admin.Overview.NeedsHeading" xml:space="preserve"><value>Needs attention</value></data>
   <data name="Admin.Overview.ClearHeading" xml:space="preserve"><value>All clear</value></data>

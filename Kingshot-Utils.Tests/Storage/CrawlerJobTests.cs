@@ -77,17 +77,33 @@ public class CrawlerJobTests
 
     private sealed class Env : IDisposable
     {
-        public SiteFactory Site { get; } = new();
+        public SiteFactory Site { get; }
+        public Kingshot_Utils.Jobs.JobStatus? Status { get; }
         public FakeRefresher Refresher { get; } = new();
         public CrawlerJob Job { get; }
+        public FaultyMySqlDb? Faulty { get; }
         public MightPulseCache Cache { get; } = new(new FixedTimeProvider());
         public IMySqlDb Db => Site.Services.GetRequiredService<IMySqlDb>();
         public ISiteSettingsService Settings => Site.Services.GetRequiredService<ISiteSettingsService>();
         public StoredResourceStore Store => Site.Services.GetRequiredService<StoredResourceStore>();
 
-        public Env(Kingshot_Utils.MightPulse.Keys.ApiKeyPool? pool = null, TimeProvider? clock = null)
+        /// <param name="track">Reports to a job-status recorder, on a site whose own jobs are off so nothing else writes the row.</param>
+        /// <param name="failWhen">Makes the crawler's queries that match throw.</param>
+        public Env(
+            Kingshot_Utils.MightPulse.Keys.ApiKeyPool? pool = null,
+            TimeProvider? clock = null,
+            bool track = false,
+            Func<string, bool>? failWhen = null,
+            Exception? fault = null
+        )
         {
-            Job = new CrawlerJob(Refresher, Store, Settings, Db, clock ?? new FixedTimeProvider(), new SummaryCache(TimeProvider.System), pool: pool, mightPulseCache: Cache);
+            Site = track ? new SiteFactory().WithConfig("Jobs:Enabled", "false") : new SiteFactory();
+            Status = track ? new Kingshot_Utils.Jobs.JobStatus(Db, new FixedTimeProvider()) : null;
+            Faulty = failWhen is null ? null : new FaultyMySqlDb(Db, failWhen);
+            if (Faulty is not null && fault is not null)
+                Faulty.Fault = fault;
+            var jobDb = Faulty ?? Db;
+            Job = new CrawlerJob(Refresher, Store, Settings, jobDb, clock ?? new FixedTimeProvider(), new SummaryCache(TimeProvider.System), pool: pool, mightPulseCache: Cache, jobStatus: Status);
         }
 
         public async Task Configure(Func<SiteSettings, SiteSettings> change) => await Settings.SaveAsync(change(await Settings.GetAsync()));
@@ -114,6 +130,93 @@ public class CrawlerJobTests
             CrawlerPlayerDetails = false,
             CrawlerRefreshStored = false,
         };
+
+    [Fact]
+    public async Task Reports_idle_with_its_success_next_run_and_backlog_after_a_normal_tick()
+    {
+        using var e = new Env(track: true);
+        await e.Configure(Home);
+
+        await e.Job.RunOnceAsync(T0, default);
+
+        var row = Assert.Single(await e.Status!.AllAsync());
+        Assert.Equal("crawler", row.Job);
+        Assert.Equal(Kingshot_Utils.Jobs.JobState.Idle, row.State);
+        Assert.Equal(T0, row.LastSuccessUtc);
+        Assert.Equal(T0.AddSeconds(60), row.NextRunUtc);
+        Assert.NotNull(row.Backlog);
+        Assert.Null(row.LastError);
+    }
+
+    [Fact]
+    public async Task Reports_failed_and_rethrows_when_a_tick_breaks_then_recovers_on_the_next_one()
+    {
+        using var e = new Env(track: true, failWhen: sql => sql.Contains("queue_class = 1, last_outcome = 'expired'", StringComparison.Ordinal));
+        await e.Configure(Home);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => e.Job.RunOnceAsync(T0, default));
+
+        var failed = Assert.Single(await e.Status!.AllAsync());
+        Assert.Equal(Kingshot_Utils.Jobs.JobState.Failed, failed.State);
+        Assert.Equal("the database went away", failed.LastError);
+        Assert.Null(failed.LastSuccessUtc);
+        Assert.Equal(T0.AddSeconds(60), failed.NextRunUtc); // the retry time is shown, not "unknown"
+
+        e.Faulty!.Broken = false;
+        await e.Job.RunOnceAsync(T0.AddSeconds(60), default);
+
+        var recovered = Assert.Single(await e.Status!.AllAsync());
+        Assert.Equal(Kingshot_Utils.Jobs.JobState.Idle, recovered.State);
+        Assert.NotNull(recovered.LastSuccessUtc);
+        Assert.Null(recovered.LastError);
+    }
+
+    [Fact]
+    public async Task A_timeout_that_surfaces_as_a_cancellation_while_the_site_is_running_is_reported_failed_and_rethrown()
+    {
+        using var e = new Env(
+            track: true,
+            failWhen: sql => sql.Contains("queue_class = 1, last_outcome = 'expired'", StringComparison.Ordinal),
+            fault: new TaskCanceledException("the request timed out")
+        );
+        await e.Configure(Home);
+
+        await Assert.ThrowsAsync<TaskCanceledException>(() => e.Job.RunOnceAsync(T0, CancellationToken.None));
+
+        var failed = Assert.Single(await e.Status!.AllAsync());
+        Assert.Equal(Kingshot_Utils.Jobs.JobState.Failed, failed.State);
+        Assert.Equal("the request timed out", failed.LastError);
+    }
+
+    [Theory]
+    [InlineData(MightPulseStatus.InvalidRequest, "list_rejected")]
+    [InlineData(MightPulseStatus.Unavailable, "list_failed")]
+    public async Task Reports_failed_with_an_actionable_error_when_the_kingdom_list_cannot_be_read(MightPulseStatus answer, string problem)
+    {
+        using var e = new Env(track: true);
+        await e.Configure(s => Home(s) with { CrawlerScope = CrawlerScope.All, CrawlerKingdomPageSize = 100 });
+        e.Refresher.Rule = key => key == "kingdoms:1:100" ? new(answer, null) : null;
+
+        await e.Job.RunOnceAsync(T0, default);
+
+        var row = Assert.Single(await e.Status!.AllAsync());
+        Assert.Equal(Kingshot_Utils.Jobs.JobState.Failed, row.State);
+        Assert.Contains(problem, row.LastError);
+        Assert.Contains("Check the", row.LastError);
+        Assert.Null(row.LastSuccessUtc); // the tick did not succeed
+        Assert.Equal(T0.AddSeconds(60), row.NextRunUtc);
+    }
+
+    [Fact]
+    public async Task Reports_off_while_the_switch_is_off()
+    {
+        using var e = new Env(track: true);
+        await e.Configure(s => Home(s) with { CrawlerEnabled = false });
+
+        await e.Job.RunOnceAsync(T0, default);
+
+        Assert.Equal(Kingshot_Utils.Jobs.JobState.Off, Assert.Single(await e.Status!.AllAsync()).State);
+    }
 
     [Fact]
     public async Task Does_nothing_while_disabled()

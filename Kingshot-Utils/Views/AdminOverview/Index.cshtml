@@ -16,6 +16,14 @@
     </div>
 }
 
+@if (ViewData["JobDone"] is string jobDone)
+{
+    <div class="notice notice--info admin-flash" role="status" data-admin-done="@jobDone">
+        <span class="notice-swatch" aria-hidden="true"></span>
+        <p class="notice-text">@L[$"Admin.Jobs.Done.{jobDone}"]</p>
+    </div>
+}
+
 <p class="meta admin-card-lede">@L["Admin.Overview.Lede"]</p>
 
 @if (Model.Attention.Count == 0)
@@ -48,6 +56,11 @@ else
         </ul>
     </div>
 </details>
+
+@if (Model.Jobs is { } jobs)
+{
+    <partial name="_JobsPanel" model="jobs" />
+}
 
 <p class="meta"><a href="/admin/status">@L["Admin.Overview.SiteStatus"]</a></p>
 </div>

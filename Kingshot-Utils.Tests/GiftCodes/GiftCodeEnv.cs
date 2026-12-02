@@ -47,7 +47,7 @@ public sealed class GiftCodeEnv : IDisposable
     public IMySqlDb Db => Get<IMySqlDb>();
 
     /// <summary>A job on this site's services that always leads (the hosted one is off).</summary>
-    public GiftCodeJob NewJob() => new(Checks, Get<ISiteSettingsService>(), Clock);
+    public GiftCodeJob NewJob(Kingshot_Utils.Jobs.JobStatus? status = null) => new(Checks, Get<ISiteSettingsService>(), Clock, jobStatus: status);
 
     public async Task Configure(Func<SiteSettings, SiteSettings> change)
     {

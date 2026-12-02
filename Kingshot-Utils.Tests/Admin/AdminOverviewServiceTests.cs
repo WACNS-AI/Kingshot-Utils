@@ -2,6 +2,7 @@ using Kingshot_Utils.Crawler;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Features.Admin;
 using Kingshot_Utils.GiftCodes.Redeem;
+using Kingshot_Utils.Jobs;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Keys;
 using Kingshot_Utils.Secrets;
@@ -61,6 +62,7 @@ public class AdminOverviewServiceTests
             f.Services.GetRequiredService<GiftRedeemService>(),
             f.Services.GetRequiredService<IRedeemExits>(),
             f.Services.GetRequiredService<CrawlerJob>(),
+            f.Services.GetRequiredService<JobStatus>(),
             f.Services.GetRequiredService<ISiteSettingsService>(),
             TimeProvider.System,
             NullLogger<AdminOverviewService>.Instance
@@ -117,12 +119,13 @@ public class AdminOverviewServiceTests
             _ when sql.Contains("FROM api_keys", StringComparison.Ordinal) => "keys",
             _ when sql.Contains("gift_redeem_state", StringComparison.Ordinal) => "redeem",
             _ when sql.Contains("error_log", StringComparison.Ordinal) => "errors",
+            _ when sql.Contains("job_status", StringComparison.Ordinal) => "jobs",
             "SELECT 1" => "database",
             _ => "unexpected: " + sql,
         };
 
     [Fact]
-    public async Task Statement_budget_is_four_store_queries_one_key_inventory_and_one_redeem_state_read()
+    public async Task Statement_budget_is_four_store_queries_one_key_inventory_one_redeem_state_read_and_one_job_report_read()
     {
         using var f = new SiteFactory();
         using var scope = f.Services.CreateScope();
@@ -153,6 +156,7 @@ public class AdminOverviewServiceTests
             ),
             exits,
             sp.GetRequiredService<CrawlerJob>(),
+            new JobStatus(db, TimeProvider.System),
             settings,
             TimeProvider.System,
             NullLogger<AdminOverviewService>.Instance
@@ -160,7 +164,7 @@ public class AdminOverviewServiceTests
 
         var overview = await service.GetAsync();
 
-        Assert.Equal(["claims", "codes", "keys", "redeem", "errors", "database"], db.Statements.Select(Kind));
+        Assert.Equal(["claims", "codes", "keys", "redeem", "errors", "database", "jobs"], db.Statements.Select(Kind));
         Assert.DoesNotContain(overview.Items, i => i.Level == AttentionLevel.Unknown);
     }
 }

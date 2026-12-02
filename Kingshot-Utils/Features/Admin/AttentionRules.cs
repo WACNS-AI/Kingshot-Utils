@@ -134,6 +134,18 @@ public static class AttentionRules
         return new AttentionItem("crawler", AttentionLevel.Ok, "Admin.Overview.Crawler.Running", [], href);
     }
 
+    /// <summary>
+    /// A background job that failed or went quiet. The id is <c>job-&lt;name&gt;</c>. The error text is never passed on (it can
+    /// hold a URL); the panel and the job's page show it. Null when the job needs no attention.
+    /// </summary>
+    public static AttentionItem? Job(JobRowView row) =>
+        row.State switch
+        {
+            JobDisplay.Failed => new AttentionItem("job-" + row.Job, AttentionLevel.Bad, "Admin.Overview.Job.Failed", [], row.Href),
+            JobDisplay.Stalled => new AttentionItem("job-" + row.Job, AttentionLevel.Bad, "Admin.Overview.Job.Stalled", [], row.Href),
+            _ => null,
+        };
+
     public static AttentionItem Database(bool reachable) =>
         reachable
             ? new AttentionItem("database", AttentionLevel.Ok, "Admin.Overview.Database.Ok", [], "/admin/status")
@@ -142,7 +154,8 @@ public static class AttentionRules
     public static AttentionItem Unknown(string id, string href) => new(id, AttentionLevel.Unknown, "Admin.Overview.Unknown", [], href);
 }
 
-public sealed record AdminOverview(IReadOnlyList<AttentionItem> Items)
+/// <summary>The tiles, plus the Background jobs panel (null where a caller has none to show).</summary>
+public sealed record AdminOverview(IReadOnlyList<AttentionItem> Items, JobsPanel? Jobs = null)
 {
     public IReadOnlyList<AttentionItem> Attention => Items.Where(i => i.NeedsAttention).OrderBy(i => i.Level).ToList();
 

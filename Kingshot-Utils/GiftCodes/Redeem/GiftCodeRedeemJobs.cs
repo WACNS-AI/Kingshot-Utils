@@ -23,7 +23,8 @@ public sealed class GiftCodeRedeemJob(
     ISiteSettingsService settings,
     TimeProvider time,
     ILogger<GiftCodeRedeemJob>? logger = null,
-    Jobs.IJobLeadership? leadership = null
+    Jobs.IJobLeadership? leadership = null,
+    Jobs.JobStatus? jobStatus = null
 ) : BackgroundService
 {
     public static readonly TimeSpan Tick = TimeSpan.FromSeconds(15);
@@ -53,12 +54,45 @@ public sealed class GiftCodeRedeemJob(
     {
         if (leadership is not null && !await leadership.IsLeaderAsync(ct).ConfigureAwait(false))
             return 0;
+        try
+        {
+            return await RunLeadBatchAsync(ct).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (jobStatus is not null && !ct.IsCancellationRequested)
+        {
+            // Any break in the batch (reading the queue, a worker) is shown, then handled as before by the caller.
+            await jobStatus
+                .FailedAsync(Jobs.JobNames.GiftRedeem, ex, time.GetUtcNow() + Tick, CancellationToken.None)
+                .ConfigureAwait(false);
+            throw;
+        }
+    }
+
+    private async Task<int> RunLeadBatchAsync(CancellationToken ct)
+    {
         var s = await settings.GetAsync(ct).ConfigureAwait(false);
-        if (!s.GiftRedeemEnabled || (await queue.StateAsync(ct).ConfigureAwait(false)).IsPaused(time.GetUtcNow().UtcDateTime))
+        if (!s.GiftRedeemEnabled)
+        {
+            await ReportStateAsync(Jobs.JobState.Off, ct).ConfigureAwait(false);
             return 0;
+        }
+
+        if ((await queue.StateAsync(ct).ConfigureAwait(false)).IsPaused(time.GetUtcNow().UtcDateTime))
+        {
+            await ReportStateAsync(Jobs.JobState.Paused, ct).ConfigureAwait(false);
+            return 0;
+        }
 
         var batch = Math.Clamp(s.GiftRedeemPerMinute, 1, 60) * exits.All(s).Count;
         var pending = (await queue.DueAsync(batch, ct).ConfigureAwait(false)).ToList();
+        if (pending.Count == 0)
+        {
+            await ReportStateAsync(Jobs.JobState.Idle, ct).ConfigureAwait(false);
+            return 0;
+        }
+
+        if (jobStatus is not null)
+            await jobStatus.StartedAsync(Jobs.JobNames.GiftRedeem, ct).ConfigureAwait(false);
         // A call needs an exit of its own, so more workers than exits would only wait for one.
         var workers = Math.Min(RedeemLimits.Parallel(s), Math.Max(1, exits.All(s).Count));
 
@@ -152,7 +186,46 @@ public sealed class GiftCodeRedeemJob(
         await Task.WhenAll(Enumerable.Range(0, workers).Select(_ => GuardedAsync())).ConfigureAwait(false);
         if (failure is not null)
             System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
+
+        if (jobStatus is not null)
+        {
+            await jobStatus
+                .SucceededAsync(Jobs.JobNames.GiftRedeem, time.GetUtcNow() + Tick, await BacklogAsync(ct).ConfigureAwait(false), ct)
+                .ConfigureAwait(false);
+            // A captcha or a cooling-down exit can pause the run in the middle of the batch.
+            if ((await queue.StateAsync(ct).ConfigureAwait(false)).IsPaused(time.GetUtcNow().UtcDateTime))
+                await ReportStateAsync(Jobs.JobState.Paused, ct).ConfigureAwait(false);
+        }
+
         return handled;
+    }
+
+    /// <summary>Queued redemptions a run would take, or null when they cannot be counted.</summary>
+    private async Task<long?> BacklogAsync(CancellationToken ct)
+    {
+        try
+        {
+            return await queue.PendingWorkAsync(ct).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger?.LogWarning(ex, "Counting the queued redemptions failed");
+            return null;
+        }
+    }
+
+    /// <summary>Records Off, Paused or Idle (also the heartbeat of a quiet job). Never throws.</summary>
+    private async Task ReportStateAsync(Jobs.JobState state, CancellationToken ct)
+    {
+        if (jobStatus is null)
+            return;
+        var backlog = state == Jobs.JobState.Off ? null : await BacklogAsync(ct).ConfigureAwait(false);
+        var next = state == Jobs.JobState.Idle ? time.GetUtcNow() + Tick : (DateTimeOffset?)null;
+        // A quiet Idle tick is a heartbeat: it must not wipe the Failed of an earlier batch.
+        if (state == Jobs.JobState.Idle)
+            await jobStatus.HeartbeatAsync(Jobs.JobNames.GiftRedeem, next, backlog, ct).ConfigureAwait(false);
+        else
+            await jobStatus.SetStateAsync(Jobs.JobNames.GiftRedeem, state, next, backlog, ct).ConfigureAwait(false);
     }
 
     private static TaskCompletionSource NewSignal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -165,7 +238,8 @@ public sealed class GiftCodeRosterSync(
     ISiteSettingsService settings,
     TimeProvider time,
     ILogger<GiftCodeRosterSync>? logger = null,
-    Jobs.IJobLeadership? leadership = null
+    Jobs.IJobLeadership? leadership = null,
+    Jobs.JobStatus? jobStatus = null
 ) : BackgroundService
 {
     public static readonly TimeSpan Tick = TimeSpan.FromMinutes(5);
@@ -196,11 +270,33 @@ public sealed class GiftCodeRosterSync(
     internal async Task<bool> SyncIfDueAsync(CancellationToken ct)
     {
         var s = await settings.GetAsync(ct).ConfigureAwait(false);
+        // The owner's pause (scheduled runs only: the explicit "Sync now" button does not come through here).
+        if (s.RosterSyncPaused)
+        {
+            if (jobStatus is not null)
+                await jobStatus.SetStateAsync(Jobs.JobNames.RosterSync, Jobs.JobState.Paused, null, null, ct).ConfigureAwait(false);
+            return false;
+        }
+
         if (s.GiftRedeemSyncAlliances.Count == 0)
+        {
+            if (jobStatus is not null)
+                await jobStatus.SetStateAsync(Jobs.JobNames.RosterSync, Jobs.JobState.Off, null, null, ct).ConfigureAwait(false);
             return false;
+        }
+
         var last = (await queue.StateAsync(ct).ConfigureAwait(false)).LastSyncUtc;
-        if (last is { } l && time.GetUtcNow().UtcDateTime - l < TimeSpan.FromHours(Math.Clamp(s.GiftRedeemSyncHours, 1, 720)))
+        var every = TimeSpan.FromHours(Math.Clamp(s.GiftRedeemSyncHours, 1, 720));
+        if (last is { } l && time.GetUtcNow().UtcDateTime - l < every)
+        {
+            if (jobStatus is not null)
+            {
+                var due = new DateTimeOffset(DateTime.SpecifyKind(l, DateTimeKind.Utc)) + every;
+                await jobStatus.HeartbeatAsync(Jobs.JobNames.RosterSync, due, null, ct).ConfigureAwait(false);
+            }
+
             return false;
+        }
         await SyncNowAsync(s, CallPriority.Background, ct).ConfigureAwait(false);
         return true;
     }
@@ -211,32 +307,57 @@ public sealed class GiftCodeRosterSync(
     /// </summary>
     public async Task<SyncTotals> SyncNowAsync(SiteSettings s, CallPriority priority, CancellationToken ct)
     {
-        var added = 0;
-        var left = 0;
-        var rosters = new List<SyncedRoster>();
-        var complete = true;
-        foreach (var entry in s.GiftRedeemSyncAlliances)
+        var every = TimeSpan.FromHours(Math.Clamp(s.GiftRedeemSyncHours, 1, 720));
+        if (jobStatus is not null)
+            await jobStatus.StartedAsync(Jobs.JobNames.RosterSync, ct).ConfigureAwait(false);
+        try
         {
-            if (!TryParseAlliance(entry, out var kid, out var tag))
-                continue;
-            var (result, roster) = await players
-                .RefreshRosterAsync(kid, tag, GiftCodePlayers.SourceSync, priority, ct)
-                .ConfigureAwait(false);
-            added += result.Added;
-            if (roster is not null)
-                rosters.Add(roster);
-            else
-                complete = false;
-            if (result.Status != MightPulseStatus.Ok)
-                logger?.LogInformation("Roster sync of {Alliance} got {Status}", entry, result.Status);
+            var added = 0;
+            var left = 0;
+            var rosters = new List<SyncedRoster>();
+            var complete = true;
+            string? problem = null;
+            foreach (var entry in s.GiftRedeemSyncAlliances)
+            {
+                if (!TryParseAlliance(entry, out var kid, out var tag))
+                    continue;
+                var (result, roster) = await players
+                    .RefreshRosterAsync(kid, tag, GiftCodePlayers.SourceSync, priority, ct)
+                    .ConfigureAwait(false);
+                added += result.Added;
+                if (roster is not null)
+                    rosters.Add(roster);
+                else
+                {
+                    complete = false;
+                    problem ??= $"The roster of {entry} could not be read ({result.Status}).";
+                }
+
+                if (result.Status != MightPulseStatus.Ok)
+                    logger?.LogInformation("Roster sync of {Alliance} got {Status}", entry, result.Status);
+            }
+
+            if (complete && s.GiftRedeemSyncLeavers != GiftRedeemLeaverAction.Keep)
+                foreach (var roster in rosters)
+                    left += await players.ApplyLeaversAsync(roster, s.GiftRedeemSyncLeavers, ct).ConfigureAwait(false);
+
+            await queue.MarkSyncedAsync(ct).ConfigureAwait(false);
+            if (jobStatus is not null)
+            {
+                var next = time.GetUtcNow() + every;
+                if (problem is null)
+                    await jobStatus.SucceededAsync(Jobs.JobNames.RosterSync, next, null, ct).ConfigureAwait(false);
+                else
+                    await jobStatus.FailedAsync(Jobs.JobNames.RosterSync, problem, next, ct).ConfigureAwait(false);
+            }
+
+            return new SyncTotals(added, left);
         }
-
-        if (complete && s.GiftRedeemSyncLeavers != GiftRedeemLeaverAction.Keep)
-            foreach (var roster in rosters)
-                left += await players.ApplyLeaversAsync(roster, s.GiftRedeemSyncLeavers, ct).ConfigureAwait(false);
-
-        await queue.MarkSyncedAsync(ct).ConfigureAwait(false);
-        return new SyncTotals(added, left);
+        catch (Exception ex) when (jobStatus is not null && !ct.IsCancellationRequested)
+        {
+            await jobStatus.FailedAsync(Jobs.JobNames.RosterSync, ex, time.GetUtcNow() + every, CancellationToken.None).ConfigureAwait(false);
+            throw;
+        }
     }
 
     /// <summary>"1241/NAM" → (1241, "NAM").</summary>

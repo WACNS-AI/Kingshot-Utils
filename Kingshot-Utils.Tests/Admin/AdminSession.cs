@@ -45,6 +45,24 @@ public sealed class AdminSession
         return await SendAsync(req);
     }
 
+    /// <summary>Like <see cref="PostFormAsync"/>, with a field that may repeat (a checkbox and its hidden twin).</summary>
+    public async Task<HttpResponseMessage> PostFormPairsAsync(string formUrl, string postUrl, IEnumerable<KeyValuePair<string, string>> fields)
+    {
+        var html = await (await GetAsync(formUrl)).Content.ReadAsStringAsync();
+        var token = TokenPattern.Match(html).Groups[1].Value;
+        Assert.NotEmpty(token);
+        var body = fields.Append(new("__RequestVerificationToken", token));
+        using var req = new HttpRequestMessage(HttpMethod.Post, postUrl) { Content = new FormUrlEncodedContent(body) };
+        return await SendAsync(req);
+    }
+
+    /// <summary>Posts <paramref name="fields"/> as they are: no antiforgery token, as a forged cross-site request would.</summary>
+    public async Task<HttpResponseMessage> PostWithoutTokenAsync(string postUrl, Dictionary<string, string>? fields = null)
+    {
+        using var req = new HttpRequestMessage(HttpMethod.Post, postUrl) { Content = new FormUrlEncodedContent(fields ?? []) };
+        return await SendAsync(req);
+    }
+
     /// <summary>Like <see cref="PostFormAsync"/>, as multipart form data with one file.</summary>
     public async Task<HttpResponseMessage> PostFileAsync(
         string formUrl,

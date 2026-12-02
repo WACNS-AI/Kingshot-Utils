@@ -187,6 +187,7 @@ builder.Services.AddHostedService<Kingshot_Utils.Search.SearchBackfill>();
 
 // Several nodes may share the database: background jobs run only on the node holding the job lock.
 builder.Services.AddSingleton<Kingshot_Utils.Jobs.IJobLeadership, Kingshot_Utils.Jobs.MySqlJobLeadership>();
+builder.Services.AddSingleton<Kingshot_Utils.Jobs.JobStatus>();
 builder.Services.AddSingleton<Kingshot_Utils.Crawler.CrawlerJob>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Crawler.CrawlerJob>());
 
@@ -275,6 +276,7 @@ builder.Services.AddSingleton<Kingshot_Utils.MightPulse.Keys.IApiKeyTester, King
 builder.Services.AddScoped<Kingshot_Utils.Features.Admin.AdminStatusService>();
 builder.Services.AddScoped<Kingshot_Utils.Features.Admin.AdminOverviewStore>();
 builder.Services.AddScoped<Kingshot_Utils.Features.Admin.AdminOverviewService>();
+builder.Services.AddScoped<Kingshot_Utils.Features.Admin.JobControl>();
 builder.Services.AddScoped<Kingshot_Utils.Features.Players.PlayerService>();
 builder.Services.AddScoped<Kingshot_Utils.Features.Alliances.AllianceService>();
 builder.Services.AddScoped<Kingshot_Utils.Features.Kingdoms.KingdomService>();

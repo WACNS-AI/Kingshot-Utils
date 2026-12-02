@@ -59,6 +59,12 @@ public sealed record SiteSettings
     /// <summary>How far back the owner Overview counts recent errors, in hours.</summary>
     public int OverviewWindowHours { get; init; } = 24;
 
+    public const int MinJobStallMinutes = 5;
+    public const int MaxJobStallMinutes = 1440;
+
+    /// <summary>A background job that says it is running or idle but has not reported for this long shows as Stalled on the Overview.</summary>
+    public int JobStallMinutes { get; init; } = 30;
+
     // ---------------------------------------------------------------- lists and page weight (Admin → Settings) --
 
     public const int MinListPageSize = 5;
@@ -393,6 +399,12 @@ public sealed record SiteSettings
 
     /// <summary>Hours between two roster syncs of <see cref="GiftRedeemSyncAlliances"/>.</summary>
     public int GiftRedeemSyncHours { get; init; } = 24;
+
+    /// <summary>
+    /// The owner has paused the scheduled roster sync (a switch for the one job that had none). Only the owner sets it, on the
+    /// Auto-redeem settings or the Overview's Background jobs panel; the "Sync now" button still works while it is on.
+    /// </summary>
+    public bool RosterSyncPaused { get; init; } = false;
 
     /// <summary>
     /// What the roster sync does with a registered ID tagged with a synced alliance that is no longer on its roster. Only

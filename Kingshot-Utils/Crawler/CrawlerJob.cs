@@ -38,7 +38,8 @@ public sealed class CrawlerJob(
     ILogger<CrawlerJob>? logger = null,
     Jobs.IJobLeadership? leadership = null,
     Kingshot_Utils.MightPulse.Keys.ApiKeyPool? pool = null,
-    MightPulseCache? mightPulseCache = null
+    MightPulseCache? mightPulseCache = null,
+    Jobs.JobStatus? jobStatus = null
 ) : BackgroundService
 {
     public const int PlayerBatchSize = 50;
@@ -150,12 +151,20 @@ public sealed class CrawlerJob(
         if (leadership is not null && !await leadership.IsLeaderAsync(ct).ConfigureAwait(false))
             return 0; // another node runs the jobs
         await _tickGate.WaitAsync(ct).ConfigureAwait(false);
+        var retrySeconds = 30; // for the "next run" shown if the tick breaks before the settings are read
         try
         {
             var s = await settings.GetAsync(ct).ConfigureAwait(false);
+            retrySeconds = Math.Clamp(s.CrawlerTickSeconds, 5, 3600);
             if (!s.CrawlerEnabled)
+            {
+                if (jobStatus is not null)
+                    await jobStatus.SetOffUnlessPausedAsync(Jobs.JobNames.Crawler, ct).ConfigureAwait(false);
                 return 0;
+            }
 
+            if (jobStatus is not null)
+                await jobStatus.StartedAsync(Jobs.JobNames.Crawler, ct).ConfigureAwait(false);
             var day = DateOnly.FromDateTime(now.UtcDateTime);
             var usedToday = await CallsOnAsync(day, ct).ConfigureAwait(false);
             var tickSeconds = Math.Clamp(s.CrawlerTickSeconds, 5, 3600);
@@ -212,11 +221,54 @@ public sealed class CrawlerJob(
                 await AddCallsAsync(day, tick.Spent, ct).ConfigureAwait(false);
             LastTickCalls = tick.Spent;
             LastStop ??= tick.Stop ?? tick.ListProblem;
+            if (jobStatus is not null)
+            {
+                var next = now.AddSeconds(Math.Clamp(s.CrawlerTickSeconds, 5, 3600));
+                // A kingdom list that could not be read is not a good tick: say so instead of advancing the last success.
+                if (tick.ListProblem is { } problem)
+                    await jobStatus.FailedAsync(Jobs.JobNames.Crawler, ListProblemText(problem), next, ct).ConfigureAwait(false);
+                else
+                    await jobStatus
+                        .SucceededAsync(Jobs.JobNames.Crawler, next, await DueBacklogAsync(now, ct).ConfigureAwait(false), ct)
+                        .ConfigureAwait(false);
+            }
+
             return tick.Spent;
+        }
+        catch (Exception ex) when (jobStatus is not null && !ct.IsCancellationRequested)
+        {
+            await jobStatus
+                .FailedAsync(Jobs.JobNames.Crawler, ex, now.AddSeconds(retrySeconds), CancellationToken.None)
+                .ConfigureAwait(false);
+            throw;
         }
         finally
         {
             _tickGate.Release();
+        }
+    }
+
+    private static string ListProblemText(string problem) =>
+        problem == "list_rejected"
+            ? "MightPulse rejected the kingdom-list request (list_rejected), so no new kingdoms were queued. Check the API keys and the crawler settings."
+            : "The kingdom list could not be fetched from MightPulse (list_failed), so no new kingdoms were queued. Check the API keys and whether MightPulse is reachable.";
+
+    /// <summary>Queued resources whose time has come (counted up to a cap), for the Overview. Null when it cannot be counted.</summary>
+    private async Task<long?> DueBacklogAsync(DateTimeOffset now, CancellationToken ct)
+    {
+        try
+        {
+            return await db.ExecuteScalarAsync<long>(
+                    "SELECT COUNT(*) FROM (SELECT 1 FROM crawl_queue WHERE due_utc <= @now LIMIT 100000) due",
+                    new { now = now.UtcDateTime },
+                    ct
+                )
+                .ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger?.LogWarning(ex, "Counting the crawler backlog failed");
+            return null;
         }
     }
 

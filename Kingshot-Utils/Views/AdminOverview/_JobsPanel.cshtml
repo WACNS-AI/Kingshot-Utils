@@ -1,0 +1,153 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.Admin
+@using Kingshot_Utils.Features.Home
+@using Kingshot_Utils.Jobs
+@using Kingshot_Utils.Localization
+@model JobsPanel
+@inject TimeProvider Clock
+@*
+    The Background jobs panel: one row per job, always all five. A job that has not reported yet says so; if the stored
+    reports cannot be read the panel says "could not be checked" (the page's Unknown treatment) instead of guessing.
+    Each row ends in an actions cell that holds the link to the job's page (the owner's Pause and Resume go here too).
+    The job's error text is data: it is printed encoded, never as markup.
+*@
+@functions {
+    private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+
+    private static string Iso(DateTimeOffset d) => d.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", Inv);
+
+    private static string Plain(DateTimeOffset d) => d.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss", Inv) + " UTC";
+}
+@{
+    var now = Clock.GetUtcNow();
+}
+<section class="kc-panel kc-jobs" data-overview-jobs aria-labelledby="overview-jobs-title">
+    <h2 class="kc-section-title" id="overview-jobs-title">@L["Admin.Jobs.Title"]</h2>
+    @if (Model.Unknown)
+    {
+        <p class="kc-jobs-unknown" data-jobs-unknown>
+            <span class="admin-item-chip chip">@L["Admin.Overview.Level.Unknown"]</span>
+            <span class="meta">@L["Admin.Overview.Unknown"]</span>
+        </p>
+    }
+    else
+    {
+        <ul class="kc-job-list" data-overview="jobs">
+            @foreach (var row in Model.Rows)
+            {
+                var state = row.State.ToString();
+                <li class="kc-job" data-job="@row.Job" data-state="@state">
+                    <div class="kc-job-head">
+                        <span class="kc-job-name">@L[$"Admin.Jobs.Name.{row.Job}"]</span>
+                        <span class="kc-chip kc-job-state kc-job-state--@state">@L[row.PausedByOwner ? "Admin.Jobs.State.PausedOwner" : $"Admin.Jobs.State.{state}"]</span>
+                    </div>
+                    <dl class="kc-job-facts">
+                        <div>
+                            <dt>@L["Admin.Jobs.LastSuccess"]</dt>
+                            <dd data-job-last-success>
+                                @if (row.LastSuccessUtc is { } ok)
+                                {
+                                    var (ageKey, n) = FeedAge.For(now - ok);
+                                    @(ageKey == "HomeKc.Age.Now" ? L[ageKey].Value : L[Plural.Key(ageKey, n), n.ToString(CultureInfo.CurrentCulture)].Value)
+                                    <span class="meta">· <time datetime="@Iso(ok)" data-local="both">@Plain(ok)</time></span>
+                                }
+                                else
+                                {
+                                    @L["Admin.Jobs.Never"]
+                                }
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>@L["Admin.Jobs.NextRun"]</dt>
+                            <dd data-job-next>
+                                @if (row.Next == NextRunKind.At && row.NextRunUtc is { } next)
+                                {
+                                    <time datetime="@Iso(next)" data-local="both">@Plain(next)</time>
+                                }
+                                else if (row.Next == NextRunKind.OnDemand)
+                                {
+                                    @L["Admin.Jobs.Next.OnDemand"]
+                                }
+                                else
+                                {
+                                    @L["Admin.Jobs.Next.Unknown"]
+                                }
+                            </dd>
+                        </div>
+                        @if (row.Backlog is { } backlog)
+                        {
+                            <div>
+                                <dt>@L["Admin.Jobs.Backlog"]</dt>
+                                <dd class="num" dir="ltr" data-job-backlog>@backlog.ToString("N0", CultureInfo.CurrentCulture)</dd>
+                            </div>
+                        }
+                    </dl>
+                    @if (!string.IsNullOrWhiteSpace(row.LastError))
+                    {
+                        <details class="kc-fold kc-job-error" data-job-error>
+                            <summary class="kc-fold-head">
+                                <span class="kc-fold-title">@L[row.TextIsNote ? "Admin.Jobs.Note" : "Admin.Jobs.LastError"]</span>
+                                <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
+                            </summary>
+                            <div class="kc-fold-body">
+                                <p class="kc-job-error-text" dir="auto">@row.LastError</p>
+                            </div>
+                        </details>
+                    }
+                    <div class="kc-job-actions" data-job-actions>
+                        @{
+                            var jobName = L[$"Admin.Jobs.Name.{row.Job}"].Value;
+                        }
+                        @if (row.ShowPause)
+                        {
+                            @* The confirm step is a details element: it works without script, and the server check is the owner policy plus the antiforgery token. *@
+                            <details class="kc-job-confirm" data-job-pause="@row.Job">
+                                <summary class="kc-btn kc-btn--ghost" aria-label="@string.Format(L["Admin.Jobs.PauseLabel"].Value, jobName)">@L["Admin.Jobs.Pause"]</summary>
+                                <form method="post" action="/admin/jobs/@row.Job/pause" class="kc-job-confirm-body">
+                                    @Html.AntiForgeryToken()
+                                    <p class="meta">@string.Format(L["Admin.Jobs.PauseConfirm"].Value, jobName)</p>
+                                    <button type="submit" class="kc-btn kc-btn--danger" aria-label="@L["Admin.Jobs.PauseConfirmButton"].Value @jobName">@L["Admin.Jobs.PauseConfirmButton"]</button>
+                                </form>
+                            </details>
+                        }
+                        @if (row.ShowResume)
+                        {
+                            <form method="post" action="/admin/jobs/@row.Job/resume" data-job-resume="@row.Job">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="kc-btn" aria-label="@string.Format(L["Admin.Jobs.ResumeLabel"].Value, jobName)">@L["Admin.Jobs.Resume"]</button>
+                            </form>
+                        }
+                        @if (row.ShowTurnOn && row.Job == JobNames.Crawler)
+                        {
+                            @* Turning the crawler on starts spending API quota at the next tick, so it asks first; the other jobs turn on in one click. *@
+                            <details class="kc-job-confirm" data-job-turn-on="@row.Job">
+                                <summary class="kc-btn" aria-label="@string.Format(L["Admin.Jobs.TurnOnLabel"].Value, jobName)">@L["Admin.Jobs.TurnOn"]</summary>
+                                <form method="post" action="/admin/jobs/@row.Job/resume" class="kc-job-confirm-body">
+                                    @Html.AntiForgeryToken()
+                                    <p class="meta">@string.Format(L["Admin.Jobs.TurnOnConfirm"].Value, jobName)</p>
+                                    <button type="submit" class="kc-btn" aria-label="@L["Admin.Jobs.TurnOnConfirmButton"].Value @jobName">@L["Admin.Jobs.TurnOnConfirmButton"]</button>
+                                </form>
+                            </details>
+                        }
+                        else if (row.ShowTurnOn)
+                        {
+                            <form method="post" action="/admin/jobs/@row.Job/resume" data-job-turn-on="@row.Job">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="kc-btn" aria-label="@string.Format(L["Admin.Jobs.TurnOnLabel"].Value, jobName)">@L["Admin.Jobs.TurnOn"]</button>
+                            </form>
+                        }
+                        @if (row.ShowStop)
+                        {
+                            @* The search rebuild's existing Stop action (the crawler page's own button posts to the same address). *@
+                            <form method="post" action="/admin/crawler/rebuild-search/stop" data-job-stop="@row.Job">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="kc-btn kc-btn--ghost" aria-label="@string.Format(L["Admin.Jobs.StopLabel"].Value, jobName)">@L["Admin.Jobs.Stop"]</button>
+                            </form>
+                        }
+                        <a class="kc-job-link" href="@row.Href" aria-label="@L["Admin.Jobs.Open"].Value (@jobName)">@L["Admin.Jobs.Open"]</a>
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+</section>

@@ -168,6 +168,10 @@
                         <input class="form-control num" id="OverviewWindowHours" name="OverviewWindowHours" type="number" inputmode="numeric"
                                min="1" max="720" step="1" required aria-describedby="overviewwindow-help" value="@form.OverviewWindowHours" />
                         <p class="meta" id="overviewwindow-help">@L["Admin.Settings.OverviewWindowHelp"]</p>
+                        <label class="form-label" for="JobStallMinutes">@L["Admin.Settings.JobStall"]</label>
+                        <input class="form-control num" id="JobStallMinutes" name="JobStallMinutes" type="number" inputmode="numeric"
+                               min="5" max="1440" step="1" required aria-describedby="jobstall-help" value="@form.JobStallMinutes" />
+                        <p class="meta" id="jobstall-help">@L["Admin.Settings.JobStallHelp"]</p>
                     </fieldset>
                 </details>
 
