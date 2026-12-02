@@ -2,7 +2,10 @@
 @model AttentionItem
 @{
     var level = Model.Level.ToString();
-    var titleKey = $"Admin.Overview.{char.ToUpperInvariant(Model.Id[0])}{Model.Id[1..]}.Title";
+    // A background job's tile (job-<name>) is titled with the job's own name.
+    var titleKey = Model.Id.StartsWith("job-", StringComparison.Ordinal)
+        ? $"Admin.Jobs.Name.{Model.Id[4..]}"
+        : $"Admin.Overview.{char.ToUpperInvariant(Model.Id[0])}{Model.Id[1..]}.Title";
     var args = Model.SummaryArgs.Cast<object>().ToArray();
     if (Model.SummaryKey == "Admin.Overview.Redeem.Paused" && args.Length == 1)
     {

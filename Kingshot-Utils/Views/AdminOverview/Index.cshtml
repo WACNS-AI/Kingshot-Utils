@@ -49,5 +49,10 @@ else
     </div>
 </details>
 
+@if (Model.Jobs is { } jobs)
+{
+    <partial name="_JobsPanel" model="jobs" />
+}
+
 <p class="meta"><a href="/admin/status">@L["Admin.Overview.SiteStatus"]</a></p>
 </div>

@@ -699,6 +699,30 @@ public class RedeemRunTests
     }
 
     [Fact]
+    public async Task Two_workers_never_process_the_same_queued_redemption()
+    {
+        using var env = await WithPlayerAsync();
+        var code = await env.PublishAsync("VIP777");
+        // Both workers read the same due row (a restart or a second node), then each tries to process it.
+        var due = Assert.Single(await env.Queue.DueAsync(10));
+        var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        env.Game.Hold = _ => gate.Task;
+
+        var first = env.Queue.ProcessAsync(due);
+        while (env.Game.Calls.Count == 0)
+            await Task.Delay(10);
+
+        // The first worker is in the middle of the game call: the claim is held, so the second gets nothing.
+        Assert.Null(await env.Queue.ProcessAsync(due).WaitAsync(TimeSpan.FromSeconds(30)));
+        Assert.Empty(await env.Queue.DueAsync(10));
+
+        gate.SetResult();
+        Assert.Equal(RedeemOutcome.Success, await first.WaitAsync(TimeSpan.FromSeconds(30)));
+        Assert.Single(env.Game.Calls);
+        Assert.Equal("success", await env.StatusAsync(code, Gid));
+    }
+
+    [Fact]
     public async Task NeedsManual_stops_new_rows_but_lets_in_flight_finish()
     {
         using var env = new RedeemEnv();

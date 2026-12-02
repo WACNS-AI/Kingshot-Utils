@@ -2395,6 +2395,30 @@
   <data name="Admin.Settings.JobStall" xml:space="preserve"><value>Job stall time (minutes)</value></data>
   <data name="Admin.Settings.JobStallHelp" xml:space="preserve"><value>A background job that has not reported for this long shows as Stalled on the Overview. 5 to 1440.</value></data>
   <data name="Admin.Error.JobStallRange" xml:space="preserve"><value>The job stall time must be a whole number from 5 to 1440 minutes.</value></data>
+  <data name="Admin.Jobs.Title" xml:space="preserve"><value>Background jobs</value></data>
+  <data name="Admin.Jobs.Name.crawler" xml:space="preserve"><value>Crawler</value></data>
+  <data name="Admin.Jobs.Name.roster-sync" xml:space="preserve"><value>Roster sync</value></data>
+  <data name="Admin.Jobs.Name.gift-redeem" xml:space="preserve"><value>Gift code redemption</value></data>
+  <data name="Admin.Jobs.Name.gift-codes" xml:space="preserve"><value>Gift code sources</value></data>
+  <data name="Admin.Jobs.Name.search-rebuild" xml:space="preserve"><value>Search rebuild</value></data>
+  <data name="Admin.Jobs.State.Running" xml:space="preserve"><value>Running</value></data>
+  <data name="Admin.Jobs.State.Idle" xml:space="preserve"><value>Idle</value></data>
+  <data name="Admin.Jobs.State.Paused" xml:space="preserve"><value>Paused</value></data>
+  <data name="Admin.Jobs.State.Off" xml:space="preserve"><value>Off</value></data>
+  <data name="Admin.Jobs.State.Failed" xml:space="preserve"><value>Failed</value></data>
+  <data name="Admin.Jobs.State.Stalled" xml:space="preserve"><value>Stalled</value></data>
+  <data name="Admin.Jobs.State.NotRun" xml:space="preserve"><value>Not run yet</value></data>
+  <data name="Admin.Jobs.LastSuccess" xml:space="preserve"><value>Last success</value></data>
+  <data name="Admin.Jobs.NextRun" xml:space="preserve"><value>Next run</value></data>
+  <data name="Admin.Jobs.Backlog" xml:space="preserve"><value>Backlog</value></data>
+  <data name="Admin.Jobs.Never" xml:space="preserve"><value>Not yet</value></data>
+  <data name="Admin.Jobs.Next.OnDemand" xml:space="preserve"><value>On demand</value></data>
+  <data name="Admin.Jobs.Next.Unknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="Admin.Jobs.LastError" xml:space="preserve"><value>Last error</value></data>
+  <data name="Admin.Jobs.Note" xml:space="preserve"><value>Note</value></data>
+  <data name="Admin.Jobs.Open" xml:space="preserve"><value>Open page</value></data>
+  <data name="Admin.Overview.Job.Failed" xml:space="preserve"><value>Its last run failed.</value></data>
+  <data name="Admin.Overview.Job.Stalled" xml:space="preserve"><value>It has not reported for longer than the stall time.</value></data>
   <data name="Admin.Overview.Lede" xml:space="preserve"><value>What needs you right now. Everything here comes from what the site already stores; nothing on this page calls the game or MightPulse.</value></data>
   <data name="Admin.Overview.NeedsHeading" xml:space="preserve"><value>Needs attention</value></data>
   <data name="Admin.Overview.ClearHeading" xml:space="preserve"><value>All clear</value></data>

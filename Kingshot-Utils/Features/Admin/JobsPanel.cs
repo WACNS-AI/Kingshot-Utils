@@ -11,6 +11,9 @@ public enum JobDisplay
     Off,
     Failed,
     Stalled,
+
+    /// <summary>The job has never reported on this install, so nothing is known about it.</summary>
+    NotRun,
 }
 
 public enum NextRunKind
@@ -38,6 +41,9 @@ public sealed record JobRowView(
 )
 {
     public bool NeedsAttention => State is JobDisplay.Failed or JobDisplay.Stalled;
+
+    /// <summary>The stored text is a failure only while the job is failed, stalled or running; for a stopped, paused or off job it is a note.</summary>
+    public bool TextIsNote => State is JobDisplay.Idle or JobDisplay.Paused or JobDisplay.Off;
 }
 
 /// <summary>The panel: one row per covered job, or <see cref="Unknown"/> when the stored reports could not be read.</summary>
@@ -53,14 +59,14 @@ public static class JobRows
             _ => "/admin/gift-redeem",
         };
 
-    /// <summary>One row for each covered job, in the panel's order. A job that has never reported shows as idle with no success.</summary>
+    /// <summary>One row for each covered job, in the panel's order. A job that has never reported shows as not run yet.</summary>
     public static IReadOnlyList<JobRowView> Build(IReadOnlyList<JobStatusRow> stored, DateTimeOffset now, TimeSpan stall) =>
         JobNames
             .All.Select(job =>
             {
                 var row = stored.FirstOrDefault(r => r.Job == job);
                 if (row is null)
-                    return new JobRowView(job, JobDisplay.Idle, null, NextFor(job, null), null, null, null, HrefOf(job));
+                    return new JobRowView(job, JobDisplay.NotRun, null, NextFor(job, null), null, null, null, HrefOf(job));
 
                 // A job that only runs on demand is idle most of the time; only a running one can stall.
                 var stalled = row.IsStalled(now, stall) && (!JobNames.IsOnDemand(job) || row.State == JobState.Running);

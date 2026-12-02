@@ -2395,6 +2395,30 @@
   <data name="Admin.Settings.JobStall" xml:space="preserve"><value>مدة تعثّر المهمة (بالدقائق)</value></data>
   <data name="Admin.Settings.JobStallHelp" xml:space="preserve"><value>المهمة الخلفية التي لا تُبلغ عن حالتها خلال هذه المدة تظهر في النظرة العامة على أنها متعثّرة. من 5 إلى 1440.</value></data>
   <data name="Admin.Error.JobStallRange" xml:space="preserve"><value>يجب أن تكون مدة تعثّر المهمة عددًا صحيحًا من 5 إلى 1440 دقيقة.</value></data>
+  <data name="Admin.Jobs.Title" xml:space="preserve"><value>المهام الخلفية</value></data>
+  <data name="Admin.Jobs.Name.crawler" xml:space="preserve"><value>الزاحف</value></data>
+  <data name="Admin.Jobs.Name.roster-sync" xml:space="preserve"><value>مزامنة قوائم الأعضاء</value></data>
+  <data name="Admin.Jobs.Name.gift-redeem" xml:space="preserve"><value>استبدال رموز الهدايا</value></data>
+  <data name="Admin.Jobs.Name.gift-codes" xml:space="preserve"><value>مصادر رموز الهدايا</value></data>
+  <data name="Admin.Jobs.Name.search-rebuild" xml:space="preserve"><value>إعادة بناء البحث</value></data>
+  <data name="Admin.Jobs.State.Running" xml:space="preserve"><value>قيد التشغيل</value></data>
+  <data name="Admin.Jobs.State.Idle" xml:space="preserve"><value>خامل</value></data>
+  <data name="Admin.Jobs.State.Paused" xml:space="preserve"><value>متوقف مؤقتًا</value></data>
+  <data name="Admin.Jobs.State.Off" xml:space="preserve"><value>مطفأ</value></data>
+  <data name="Admin.Jobs.State.Failed" xml:space="preserve"><value>فشل</value></data>
+  <data name="Admin.Jobs.State.Stalled" xml:space="preserve"><value>متعثّر</value></data>
+  <data name="Admin.Jobs.State.NotRun" xml:space="preserve"><value>لم يعمل بعد</value></data>
+  <data name="Admin.Jobs.LastSuccess" xml:space="preserve"><value>آخر نجاح</value></data>
+  <data name="Admin.Jobs.NextRun" xml:space="preserve"><value>التشغيل التالي</value></data>
+  <data name="Admin.Jobs.Backlog" xml:space="preserve"><value>المتراكم</value></data>
+  <data name="Admin.Jobs.Never" xml:space="preserve"><value>لم يحدث بعد</value></data>
+  <data name="Admin.Jobs.Next.OnDemand" xml:space="preserve"><value>عند الطلب</value></data>
+  <data name="Admin.Jobs.Next.Unknown" xml:space="preserve"><value>غير معروف</value></data>
+  <data name="Admin.Jobs.LastError" xml:space="preserve"><value>آخر خطأ</value></data>
+  <data name="Admin.Jobs.Note" xml:space="preserve"><value>ملاحظة</value></data>
+  <data name="Admin.Jobs.Open" xml:space="preserve"><value>فتح الصفحة</value></data>
+  <data name="Admin.Overview.Job.Failed" xml:space="preserve"><value>فشلت آخر مرة عملت فيها.</value></data>
+  <data name="Admin.Overview.Job.Stalled" xml:space="preserve"><value>لم تُبلغ عن حالتها لمدة أطول من مدة التعثّر.</value></data>
   <data name="Admin.Overview.Lede" xml:space="preserve"><value>ما يحتاج إليك الآن. كل ما هنا من بيانات الموقع المخزّنة، ولا شيء في هذه الصفحة يتصل باللعبة أو MightPulse.</value></data>
   <data name="Admin.Overview.NeedsHeading" xml:space="preserve"><value>يحتاج انتباهك</value></data>
   <data name="Admin.Overview.ClearHeading" xml:space="preserve"><value>كل شيء سليم</value></data>
