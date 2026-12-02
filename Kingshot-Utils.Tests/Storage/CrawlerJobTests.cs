@@ -157,6 +157,25 @@ public class CrawlerJobTests
         Assert.Null(failed.LastSuccessUtc);
     }
 
+    [Theory]
+    [InlineData(MightPulseStatus.InvalidRequest, "list_rejected")]
+    [InlineData(MightPulseStatus.Unavailable, "list_failed")]
+    public async Task Reports_failed_with_an_actionable_error_when_the_kingdom_list_cannot_be_read(MightPulseStatus answer, string problem)
+    {
+        using var e = new Env(track: true);
+        await e.Configure(s => Home(s) with { CrawlerScope = CrawlerScope.All, CrawlerKingdomPageSize = 100 });
+        e.Refresher.Rule = key => key == "kingdoms:1:100" ? new(answer, null) : null;
+
+        await e.Job.RunOnceAsync(T0, default);
+
+        var row = Assert.Single(await e.Status!.AllAsync());
+        Assert.Equal(Kingshot_Utils.Jobs.JobState.Failed, row.State);
+        Assert.Contains(problem, row.LastError);
+        Assert.Contains("Check the", row.LastError);
+        Assert.Null(row.LastSuccessUtc); // the tick did not succeed
+        Assert.Equal(T0.AddSeconds(60), row.NextRunUtc);
+    }
+
     [Fact]
     public async Task Reports_off_while_disabled()
     {

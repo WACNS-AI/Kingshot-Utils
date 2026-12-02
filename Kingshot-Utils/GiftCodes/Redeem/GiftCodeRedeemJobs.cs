@@ -54,6 +54,22 @@ public sealed class GiftCodeRedeemJob(
     {
         if (leadership is not null && !await leadership.IsLeaderAsync(ct).ConfigureAwait(false))
             return 0;
+        try
+        {
+            return await RunLeadBatchAsync(ct).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (jobStatus is not null && ex is not OperationCanceledException)
+        {
+            // Any break in the batch (reading the queue, a worker) is shown, then handled as before by the caller.
+            await jobStatus
+                .FailedAsync(Jobs.JobNames.GiftRedeem, ex, time.GetUtcNow() + Tick, CancellationToken.None)
+                .ConfigureAwait(false);
+            throw;
+        }
+    }
+
+    private async Task<int> RunLeadBatchAsync(CancellationToken ct)
+    {
         var s = await settings.GetAsync(ct).ConfigureAwait(false);
         if (!s.GiftRedeemEnabled)
         {
@@ -167,19 +183,9 @@ public sealed class GiftCodeRedeemJob(
             }
         }
 
-        try
-        {
-            await Task.WhenAll(Enumerable.Range(0, workers).Select(_ => GuardedAsync())).ConfigureAwait(false);
-            if (failure is not null)
-                System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
-        }
-        catch (Exception ex) when (jobStatus is not null && ex is not OperationCanceledException)
-        {
-            await jobStatus
-                .FailedAsync(Jobs.JobNames.GiftRedeem, ex, time.GetUtcNow() + Tick, CancellationToken.None)
-                .ConfigureAwait(false);
-            throw;
-        }
+        await Task.WhenAll(Enumerable.Range(0, workers).Select(_ => GuardedAsync())).ConfigureAwait(false);
+        if (failure is not null)
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
 
         if (jobStatus is not null)
         {
@@ -215,7 +221,11 @@ public sealed class GiftCodeRedeemJob(
             return;
         var backlog = state == Jobs.JobState.Off ? null : await BacklogAsync(ct).ConfigureAwait(false);
         var next = state == Jobs.JobState.Idle ? time.GetUtcNow() + Tick : (DateTimeOffset?)null;
-        await jobStatus.SetStateAsync(Jobs.JobNames.GiftRedeem, state, next, backlog, ct).ConfigureAwait(false);
+        // A quiet Idle tick is a heartbeat: it must not wipe the Failed of an earlier batch.
+        if (state == Jobs.JobState.Idle)
+            await jobStatus.HeartbeatAsync(Jobs.JobNames.GiftRedeem, next, backlog, ct).ConfigureAwait(false);
+        else
+            await jobStatus.SetStateAsync(Jobs.JobNames.GiftRedeem, state, next, backlog, ct).ConfigureAwait(false);
     }
 
     private static TaskCompletionSource NewSignal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -274,7 +284,7 @@ public sealed class GiftCodeRosterSync(
             if (jobStatus is not null)
             {
                 var due = new DateTimeOffset(DateTime.SpecifyKind(l, DateTimeKind.Utc)) + every;
-                await jobStatus.SetStateAsync(Jobs.JobNames.RosterSync, Jobs.JobState.Idle, due, null, ct).ConfigureAwait(false);
+                await jobStatus.HeartbeatAsync(Jobs.JobNames.RosterSync, due, null, ct).ConfigureAwait(false);
             }
 
             return false;

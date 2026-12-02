@@ -1,5 +1,7 @@
 using System.Net;
+using Kingshot_Utils.GiftCodes;
 using Kingshot_Utils.GiftCodes.Redeem;
+using Kingshot_Utils.Privacy;
 using Kingshot_Utils.Jobs;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
@@ -50,6 +52,15 @@ public class JobsReportStatusTests
         Assert.Equal(JobState.Failed, row.State);
         Assert.False(string.IsNullOrWhiteSpace(row.LastError));
         Assert.Null(row.LastSuccessUtc);
+
+        // The next one-minute tick has nothing to check yet: it must not hide the failure.
+        env.Clock.Advance(TimeSpan.FromMinutes(1));
+        Assert.False(await job.TickAsync(env.Clock.GetUtcNow(), CancellationToken.None));
+        var quiet = await RowAsync(status, JobNames.GiftCodes);
+        Assert.Equal(JobState.Failed, quiet.State);
+        Assert.Equal(row.LastError, quiet.LastError);
+        Assert.Equal(env.Clock.GetUtcNow(), quiet.UpdatedUtc);
+        Assert.Equal(GiftCodeEnv.T0.AddMinutes(60), quiet.NextRunUtc);
     }
 
     [Fact]
@@ -137,18 +148,38 @@ public class JobsReportStatusTests
     }
 
     [Fact]
-    public async Task Redemption_reports_failed_and_rethrows_when_a_batch_breaks()
+    public async Task Redemption_reports_failed_and_rethrows_when_the_queue_cannot_be_read_and_a_quiet_tick_keeps_that()
     {
+        // The game service's own errors are answered as a failed attempt by the queue (the job is unchanged), so the
+        // failure here is the queue breaking: reading the due rows.
         using var env = await WithQueuedCodeAsync();
-        env.Game.OnCall = () => throw new InvalidOperationException("the game service blew up");
+        var broken = new FaultyMySqlDb(env.Db, sql => sql.Contains("ORDER BY r.next_attempt_utc", StringComparison.Ordinal));
+        var queue = new GiftRedeemService(
+            broken,
+            env.Get<IGiftCodeRedeemer>(),
+            env.Get<IRedeemExits>(),
+            env.Get<GiftCodeStore>(),
+            env.Get<IMightPulseClient>(),
+            env.Get<PlayerRemovals>(),
+            env.Get<ISiteSettingsService>(),
+            env.Clock
+        );
         var status = env.Get<JobStatus>();
+        var job = new GiftCodeRedeemJob(queue, env.Get<IRedeemExits>(), env.Get<ISiteSettingsService>(), env.Clock, jobStatus: status);
 
-        var outcome = await Record.ExceptionAsync(() => env.NewJob(status).RunBatchAsync(CancellationToken.None));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => job.RunBatchAsync(CancellationToken.None));
 
-        Assert.NotNull(outcome);
         var row = await RowAsync(status, JobNames.GiftRedeem);
         Assert.Equal(JobState.Failed, row.State);
-        Assert.Contains("blew up", row.LastError);
+        Assert.Contains("the database went away", row.LastError);
+        Assert.Null(row.LastSuccessUtc);
+
+        // Nothing due on the next tick: the failure stays until a batch succeeds.
+        broken.Broken = false;
+        await env.Db.ExecuteAsync("UPDATE gift_code_redemptions SET next_attempt_utc = next_attempt_utc + INTERVAL 1 DAY");
+        env.Clock.Advance(GiftCodeRedeemJob.Tick);
+        Assert.Equal(0, await job.RunBatchAsync(CancellationToken.None));
+        Assert.Equal(JobState.Failed, (await RowAsync(status, JobNames.GiftRedeem)).State);
     }
 
     [Fact]
@@ -217,6 +248,14 @@ public class JobsReportStatusTests
         var failed = await RowAsync(status, JobNames.RosterSync);
         Assert.Equal(JobState.Failed, failed.State);
         Assert.Contains("1241/NAM", failed.LastError);
+
+        // A quiet tick before the next sync is due keeps the failure shown.
+        env.Clock.Advance(TimeSpan.FromHours(1));
+        Assert.False(await sync.SyncIfDueAsync(CancellationToken.None));
+        var quiet = await RowAsync(status, JobNames.RosterSync);
+        Assert.Equal(JobState.Failed, quiet.State);
+        Assert.Equal(failed.LastError, quiet.LastError);
+        Assert.Equal(env.Clock.GetUtcNow(), quiet.UpdatedUtc);
 
         await env.Configure(s => s with { GiftRedeemSyncAlliances = [] });
         await sync.SyncIfDueAsync(CancellationToken.None);

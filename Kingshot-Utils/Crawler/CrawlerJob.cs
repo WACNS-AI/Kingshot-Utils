@@ -221,14 +221,14 @@ public sealed class CrawlerJob(
             LastStop ??= tick.Stop ?? tick.ListProblem;
             if (jobStatus is not null)
             {
-                await jobStatus
-                    .SucceededAsync(
-                        Jobs.JobNames.Crawler,
-                        now.AddSeconds(Math.Clamp(s.CrawlerTickSeconds, 5, 3600)),
-                        await DueBacklogAsync(now, ct).ConfigureAwait(false),
-                        ct
-                    )
-                    .ConfigureAwait(false);
+                var next = now.AddSeconds(Math.Clamp(s.CrawlerTickSeconds, 5, 3600));
+                // A kingdom list that could not be read is not a good tick: say so instead of advancing the last success.
+                if (tick.ListProblem is { } problem)
+                    await jobStatus.FailedAsync(Jobs.JobNames.Crawler, ListProblemText(problem), next, ct).ConfigureAwait(false);
+                else
+                    await jobStatus
+                        .SucceededAsync(Jobs.JobNames.Crawler, next, await DueBacklogAsync(now, ct).ConfigureAwait(false), ct)
+                        .ConfigureAwait(false);
             }
 
             return tick.Spent;
@@ -243,6 +243,11 @@ public sealed class CrawlerJob(
             _tickGate.Release();
         }
     }
+
+    private static string ListProblemText(string problem) =>
+        problem == "list_rejected"
+            ? "MightPulse rejected the kingdom-list request (list_rejected), so no new kingdoms were queued. Check the API keys and the crawler settings."
+            : "The kingdom list could not be fetched from MightPulse (list_failed), so no new kingdoms were queued. Check the API keys and whether MightPulse is reachable.";
 
     /// <summary>Queued resources whose time has come (counted up to a cap), for the Overview. Null when it cannot be counted.</summary>
     private async Task<long?> DueBacklogAsync(DateTimeOffset now, CancellationToken ct)

@@ -144,6 +144,30 @@ public sealed partial class JobStatus(IMySqlDb db, TimeProvider time, ILogger<Jo
             ct
         );
 
+    /// <summary>
+    /// A quiet wake-up with nothing to run: refreshes the updated time, next run and backlog, and turns the state to Idle
+    /// (from Running, Paused or Off) but never replaces Failed, which stays until a run succeeds. Last success and error are kept.
+    /// </summary>
+    public Task HeartbeatAsync(string job, DateTimeOffset? next, long? backlog, CancellationToken ct = default) =>
+        WriteAsync(
+            job,
+            """
+            INSERT INTO job_status (job, state, next_run_utc, backlog, node, updated_utc)
+            VALUES (@job, 'Idle', @next, @backlog, @node, @now)
+            ON DUPLICATE KEY UPDATE state = IF(state = 'Failed', 'Failed', 'Idle'),
+                next_run_utc = @next, backlog = @backlog, node = @node, updated_utc = @now
+            """,
+            new
+            {
+                job,
+                now = Now,
+                node = Node,
+                next = next?.UtcDateTime,
+                backlog,
+            },
+            ct
+        );
+
     /// <summary>Idle (or another state) with a short note kept as the last message, for example "Stopped by the owner". A later success clears it.</summary>
     public Task SetStateAsync(
         string job,

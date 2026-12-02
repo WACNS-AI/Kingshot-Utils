@@ -201,6 +201,53 @@ public class JobStatusTests
     }
 
     [Fact]
+    public async Task A_heartbeat_refreshes_the_time_and_next_run_but_never_replaces_a_failed_run()
+    {
+        using var f = new SiteFactory();
+        var time = new FakeTimeProvider(T0);
+        var status = Recorder(f.Services.GetRequiredService<IMySqlDb>(), time);
+        await status.SucceededAsync("gift-codes", T0.AddHours(1), null);
+        time.Advance(TimeSpan.FromMinutes(5));
+        await status.FailedAsync("gift-codes", "every source failed", T0.AddHours(1));
+
+        time.Advance(TimeSpan.FromMinutes(1));
+        await status.HeartbeatAsync("gift-codes", T0.AddHours(2), 3);
+
+        var row = Assert.Single(await status.AllAsync());
+        Assert.Equal(JobState.Failed, row.State);
+        Assert.Equal("every source failed", row.LastError);
+        Assert.Equal(T0, row.LastSuccessUtc);
+        Assert.Equal(T0.AddHours(2), row.NextRunUtc);
+        Assert.Equal(3, row.Backlog);
+        Assert.Equal(time.GetUtcNow(), row.UpdatedUtc);
+
+        await status.SucceededAsync("gift-codes", T0.AddHours(3), null);
+        Assert.Equal(JobState.Idle, Assert.Single(await status.AllAsync()).State);
+    }
+
+    [Fact]
+    public async Task A_heartbeat_turns_running_paused_and_off_into_idle_and_creates_a_missing_row()
+    {
+        using var f = new SiteFactory();
+        var time = new FakeTimeProvider(T0);
+        var status = Recorder(f.Services.GetRequiredService<IMySqlDb>(), time);
+
+        await status.HeartbeatAsync("roster-sync", T0.AddHours(1), null);
+        Assert.Equal(JobState.Idle, Assert.Single(await status.AllAsync()).State);
+
+        foreach (var before in new[] { JobState.Paused, JobState.Off })
+        {
+            await status.SetStateAsync("roster-sync", before, null, null);
+            await status.HeartbeatAsync("roster-sync", T0.AddHours(1), null);
+            Assert.Equal(JobState.Idle, Assert.Single(await status.AllAsync()).State);
+        }
+
+        await status.StartedAsync("roster-sync");
+        await status.HeartbeatAsync("roster-sync", T0.AddHours(1), null);
+        Assert.Equal(JobState.Idle, Assert.Single(await status.AllAsync()).State);
+    }
+
+    [Fact]
     public void Stall_setting_defaults_to_30_minutes_within_5_to_1440()
     {
         Assert.Equal(30, new SiteSettings().JobStallMinutes);

@@ -56,11 +56,11 @@ public sealed class GiftCodeJob(
         var interval = TimeSpan.FromMinutes(Math.Clamp(s.GiftCodeCheckIntervalMinutes, 5, 1440));
         if (await checks.LastStartedAsync(ct).ConfigureAwait(false) is { } last && now.UtcDateTime - last < interval)
         {
-            // Nothing to do yet: a heartbeat, so a quiet job is told apart from a stalled one.
+            // Nothing to do yet: a heartbeat, so a quiet job is told apart from a stalled one. A failed run stays shown as failed.
             if (jobStatus is not null)
             {
                 var due = new DateTimeOffset(DateTime.SpecifyKind(last, DateTimeKind.Utc)) + interval;
-                await jobStatus.SetStateAsync(Jobs.JobNames.GiftCodes, Jobs.JobState.Idle, due, null, ct).ConfigureAwait(false);
+                await jobStatus.HeartbeatAsync(Jobs.JobNames.GiftCodes, due, null, ct).ConfigureAwait(false);
             }
 
             return false;
