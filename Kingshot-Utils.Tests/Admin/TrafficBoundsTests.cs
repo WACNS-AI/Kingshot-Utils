@@ -242,12 +242,12 @@ public class TrafficBoundsTests
         using var cancelled = new CancellationTokenSource();
 
         var first = stats.SummaryAsync(q, NoTops, cancelled.Token);
-        await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        await started.Task.WaitAsync(TimeSpan.FromSeconds(30));
         var second = stats.SummaryAsync(q, NoTops);
         try
         {
             await cancelled.CancelAsync();
-            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => first.WaitAsync(TimeSpan.FromSeconds(5)));
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => first.WaitAsync(TimeSpan.FromSeconds(30)));
         }
         finally
         {

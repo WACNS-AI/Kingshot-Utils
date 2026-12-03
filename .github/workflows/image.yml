@@ -114,8 +114,12 @@ jobs:
       # the migrations, so --log-bin-trust-function-creators is not needed.
       - name: Start MySQL
         run: |
+          # --skip-name-resolve and the higher connection limit are for the suite, not production: every test site opens
+          # its own pools (pages and background work), so connections are made and dropped constantly, and a reverse
+          # name lookup or a full connection table during that churn showed up as a connect timeout in a random test.
           docker run -d --name mysql -p 3306:3306 -e MYSQL_ROOT_PASSWORD=test mysql:8.0 \
-            --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci
+            --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci \
+            --skip-name-resolve --max-connections=500
           # A real query over TCP: the image's first-start init server has networking off, so this only passes once
           # the final server is up with the root password set.
           for _ in $(seq 1 60); do
@@ -147,6 +151,14 @@ jobs:
           dotnet test Kingshot-Utils.Tests -c Release
           --logger "trx;LogFileName=results.trx" --results-directory TestResults
           -- xUnit.MaxParallelThreads=2
+
+      # Evidence for the next connect timeout, if there is one: how close the server came to its connection limit and
+      # how many connections it refused or dropped.
+      - name: MySQL connection statistics (on failure)
+        if: failure()
+        run: |
+          docker exec mysql mysql -h 127.0.0.1 -uroot -ptest -e "SHOW GLOBAL STATUS WHERE Variable_name IN ('Max_used_connections','Threads_connected','Aborted_connects','Aborted_clients','Connection_errors_max_connections','Connection_errors_internal','Connections'); SHOW GLOBAL VARIABLES LIKE 'max_connections';" || true
+          docker logs mysql 2>&1 | tail -n 30 || true
 
       - name: Upload results
         if: always()

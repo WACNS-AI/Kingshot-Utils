@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Net;
 using System.Text.Json;
 using Kingshot_Utils.Data;
@@ -10,6 +9,7 @@ using Kingshot_Utils.Traffic;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.Time.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using MySqlConnector;
 
@@ -19,7 +19,7 @@ namespace Kingshot_Utils.Tests.Diagnostics;
 /// Passes everything to the real database until a test flips <see cref="Mode"/>, so the site starts normally and only the
 /// health query then fails or hangs.
 /// </summary>
-internal sealed class SwitchableDb : IMySqlDb
+internal sealed class SwitchableDb : IMySqlDb, IDisposable
 {
     /// <summary>The real database, set when the host builds its services.</summary>
     public IMySqlDb Inner { get; set; } = null!;
@@ -33,18 +33,50 @@ internal sealed class SwitchableDb : IMySqlDb
 
     public DbMode Mode { get; set; }
 
-    // Fail and Hang apply to every call, as a real outage would.
-    private async Task Gate(CancellationToken ct)
+    private readonly CancellationTokenSource _release = new();
+
+    /// <summary>The health probe's <c>SELECT 1</c> is now waiting inside a hanging database.</summary>
+    public TaskCompletionSource HealthProbeHanging { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    /// <summary>The hanging health probe ended because its own limit cancelled it, not because the hang was released.</summary>
+    public bool HealthProbeCancelledByItsLimit { get; private set; }
+
+    /// <summary>Ends every hang (cancelling the waiting calls) so the site can shut down at once when a test is done.</summary>
+    public void ReleaseHangs() => _release.Cancel();
+
+    public void Dispose() => _release.Dispose();
+
+    // Fail and Hang apply to every call, as a real outage would. A hang never returns on its own: only the caller's
+    // cancellation (or ReleaseHangs) ends it, so a test never depends on how long the machine takes.
+    private async Task Gate(CancellationToken ct, string? sql = null)
     {
         if (Mode == DbMode.Fail)
             throw new InvalidOperationException("database is down");
         if (Mode == DbMode.Hang)
-            await Task.Delay(TimeSpan.FromSeconds(30), ct);
+            await HangAsync(ct, sql);
+    }
+
+    /// <summary>Waits until <paramref name="ct"/> (or <see cref="ReleaseHangs"/>) cancels, then throws.</summary>
+    public async Task HangAsync(CancellationToken ct, string? sql = null)
+    {
+        var isProbe = sql == "SELECT 1";
+        if (isProbe)
+            HealthProbeHanging.TrySetResult();
+        using var either = CancellationTokenSource.CreateLinkedTokenSource(ct, _release.Token);
+        try
+        {
+            await Task.Delay(Timeout.Infinite, either.Token);
+        }
+        catch (OperationCanceledException) when (isProbe && ct.IsCancellationRequested)
+        {
+            HealthProbeCancelledByItsLimit = true;
+            throw;
+        }
     }
 
     public async Task<T?> ExecuteScalarAsync<T>(string sql, object? param = null, CancellationToken ct = default)
     {
-        await Gate(ct);
+        await Gate(ct, sql);
         return await Inner.ExecuteScalarAsync<T>(sql, param, ct);
     }
 
@@ -85,7 +117,7 @@ internal sealed class HangingSettings(ISiteSettingsService inner, SwitchableDb d
     public async Task<SiteSettings> GetAsync(CancellationToken ct = default)
     {
         if (db.Mode == SwitchableDb.DbMode.Hang)
-            await Task.Delay(TimeSpan.FromSeconds(30), ct);
+            await db.HangAsync(ct);
         return await inner.GetAsync(ct);
     }
 
@@ -159,12 +191,48 @@ public class HealthEndpointTests
         Assert.DoesNotContain("InvalidOperation", text);
     }
 
+    /// <summary>
+    /// Drives a /healthz request against a database that never answers, on a fake clock. The answer must come only when
+    /// the endpoint's own limit passes: not before it, and without waiting for the hung call. No real time is measured,
+    /// so a slow machine cannot fail it.
+    /// </summary>
+    private static async Task AssertHangingDatabaseAnswersDownAtItsLimit(SiteFactory f, SwitchableDb db, FakeTimeProvider clock)
+    {
+        Assert.True(HealthEndpoint.DbLimit <= TimeSpan.FromSeconds(5), "the probe's own limit must stay short enough for a deploy check");
+        var client = Anonymous(f);
+        await AssertHealthyAnswer(await client.GetAsync("/healthz")); // boots the host while the database still answers
+        db.Mode = SwitchableDb.DbMode.Hang;
+        var patience = TimeSpan.FromSeconds(60); // only so a broken run fails instead of hanging; never part of the proof
+
+        try
+        {
+            var pending = client.GetAsync("/healthz");
+            await db.HealthProbeHanging.Task.WaitAsync(patience);
+
+            clock.Advance(HealthEndpoint.DbLimit - TimeSpan.FromSeconds(1));
+            Assert.False(pending.IsCompleted, "answered before its limit");
+
+            clock.Advance(TimeSpan.FromSeconds(1));
+            var res = await pending.WaitAsync(patience);
+
+            Assert.Equal(HttpStatusCode.ServiceUnavailable, res.StatusCode);
+            Assert.Equal("down", JsonDocument.Parse(await res.Content.ReadAsStringAsync()).RootElement.GetProperty("db").GetString());
+            Assert.True(db.HealthProbeCancelledByItsLimit, "the answer did not come from the endpoint's own limit");
+        }
+        finally
+        {
+            db.ReleaseHangs();
+        }
+    }
+
     [Fact]
     public async Task Hanging_database_and_settings_still_answer_down_within_the_limit()
     {
         var holder = new SwitchableDb();
+        var clock = new FakeTimeProvider(DateTimeOffset.UtcNow);
         using var f = new SiteFactory().ConfigureTestServices(s =>
         {
+            s.AddSingleton<TimeProvider>(clock);
             s.AddSingleton<IMySqlDb>(sp =>
             {
                 holder.Inner = new MySqlDb(sp.GetRequiredService<DbOptions>());
@@ -175,31 +243,17 @@ public class HealthEndpointTests
                 holder
             ));
         });
-        var client = Anonymous(f);
-        await client.GetAsync("/healthz"); // boots the host while the database still answers
-        holder.Mode = SwitchableDb.DbMode.Hang;
 
-        var watch = Stopwatch.StartNew();
-        var res = await client.GetAsync("/healthz");
-        watch.Stop();
-
-        Assert.Equal(HttpStatusCode.ServiceUnavailable, res.StatusCode);
-        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(6), $"took {watch.Elapsed}");
+        await AssertHangingDatabaseAnswersDownAtItsLimit(f, holder, clock);
     }
 
     [Fact]
     public async Task Hanging_database_answers_down_within_the_limit()
     {
-        using var f = SwitchableFactory(out var db);
-        var client = f.CreateClient();
-        db.Mode = SwitchableDb.DbMode.Hang;
+        var clock = new FakeTimeProvider(DateTimeOffset.UtcNow);
+        using var f = SwitchableFactory(out var db).ConfigureTestServices(s => s.AddSingleton<TimeProvider>(clock));
 
-        var watch = Stopwatch.StartNew();
-        var res = await client.GetAsync("/healthz");
-        watch.Stop();
-
-        Assert.Equal(HttpStatusCode.ServiceUnavailable, res.StatusCode);
-        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(6), $"took {watch.Elapsed}");
+        await AssertHangingDatabaseAnswersDownAtItsLimit(f, db, clock);
     }
 
     [Fact]

@@ -212,8 +212,7 @@ public class RefreshOnViewTests : IClassFixture<SiteFactory>
         await queue.StartAsync(CancellationToken.None);
         try
         {
-            for (var i = 0; i < 200 && queue.PendingCount > 0; i++)
-                await Task.Delay(25);
+            await Eventually.UntilAsync(() => queue.PendingCount == 0);
         }
         finally
         {
@@ -245,8 +244,7 @@ public class RefreshOnViewTests : IClassFixture<SiteFactory>
         await queue.StartAsync(CancellationToken.None);
         try
         {
-            for (var i = 0; i < 200 && queue.PendingCount > 0; i++)
-                await Task.Delay(25);
+            await Eventually.UntilAsync(() => queue.PendingCount == 0);
         }
         finally
         {

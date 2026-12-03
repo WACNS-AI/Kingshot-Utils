@@ -27,7 +27,7 @@ public class RedeemPacerTests
         Assert.False(secondA.IsCompleted);
 
         var b = pacer.WaitTurnAsync("b", PerMinute, CancellationToken.None);
-        await b.WaitAsync(TimeSpan.FromSeconds(5));
+        await b.WaitAsync(TimeSpan.FromSeconds(30));
         Assert.Equal(RedeemEnv.T0, clock.GetUtcNow());
         Assert.False(secondA.IsCompleted);
     }
@@ -45,7 +45,7 @@ public class RedeemPacerTests
         Assert.False(second.IsCompleted);
 
         clock.Advance(TimeSpan.FromSeconds(0.1));
-        await second.WaitAsync(TimeSpan.FromSeconds(5));
+        await second.WaitAsync(TimeSpan.FromSeconds(30));
     }
 
     [Fact]
@@ -56,15 +56,15 @@ public class RedeemPacerTests
         var first = pacer.WaitTurnAsync("a", PerMinute, CancellationToken.None);
         var second = pacer.WaitTurnAsync("a", PerMinute, CancellationToken.None);
         var third = pacer.WaitTurnAsync("a", PerMinute, CancellationToken.None);
-        await first.WaitAsync(TimeSpan.FromSeconds(5));
+        await first.WaitAsync(TimeSpan.FromSeconds(30));
 
         clock.Advance(TimeSpan.FromSeconds(2));
-        await second.WaitAsync(TimeSpan.FromSeconds(5));
+        await second.WaitAsync(TimeSpan.FromSeconds(30));
         await SettleAsync();
         Assert.False(third.IsCompleted);
 
         clock.Advance(TimeSpan.FromSeconds(2));
-        await third.WaitAsync(TimeSpan.FromSeconds(5));
+        await third.WaitAsync(TimeSpan.FromSeconds(30));
     }
 
     [Fact]
@@ -81,7 +81,7 @@ public class RedeemPacerTests
         Assert.True(cancelled.IsCanceled);
 
         var b = pacer.WaitTurnAsync("b", PerMinute, CancellationToken.None);
-        await b.WaitAsync(TimeSpan.FromSeconds(5));
+        await b.WaitAsync(TimeSpan.FromSeconds(30));
         Assert.Equal(RedeemEnv.T0, clock.GetUtcNow());
     }
 }
