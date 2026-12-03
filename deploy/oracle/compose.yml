@@ -5,6 +5,8 @@ services:
   db:
     image: mysql:8.0
     restart: unless-stopped
+    # The buffer pool below is 2G; the rest is MySQL's own overhead. The limit keeps one service from starving the others.
+    mem_limit: 5g
     command:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_0900_ai_ci
@@ -33,6 +35,18 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    # /healthz answers 200 or 503 while the site is running, so a database outage is not a failed check. A hung app does
+    # not answer and turns unhealthy; Compose does not restart it, so deploy/oracle/setup.sh installs a minute-by-minute
+    # job that restarts only this container when it is unhealthy.
+    healthcheck:
+      test: ["CMD", "dotnet", "Kingshot-Utils.dll", "--healthcheck"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 180s
+    mem_limit: 3g
+    # Time for a restart to finish before a SIGKILL (a frozen app never acts on the SIGTERM).
+    stop_grace_period: 30s
     environment:
       ConnectionStrings__Default: "Server=db;Port=3306;Database=kingshot;User ID=kingshot;Password=${MYSQL_PASSWORD};CharSet=utf8mb4"
       MightPulse__ApiKey: ${MIGHTPULSE_API_KEY:-}
@@ -45,6 +59,7 @@ services:
     # The newest release, pulled on every deploy; set CLOUDFLARED_TAG in .env to pin one if a release misbehaves.
     image: cloudflare/cloudflared:${CLOUDFLARED_TAG:-latest}
     restart: unless-stopped
+    mem_limit: 256m
     command: tunnel --no-autoupdate run
     environment:
       TUNNEL_TOKEN: ${TUNNEL_TOKEN}

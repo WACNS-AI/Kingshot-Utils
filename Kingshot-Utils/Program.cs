@@ -21,6 +21,10 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.WebEncoders;
 
+// The container's health check: ask the running site for /healthz and exit, before any start-up work (no database, no web host).
+if (args.Contains(SelfCheck.Flag))
+    return await SelfCheck.RunAsync();
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -405,5 +409,6 @@ app.MapStaticAssets().AllowAnonymous();
 app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}").WithStaticAssets();
 
 app.Run();
+return 0;
 
 public partial class Program;
