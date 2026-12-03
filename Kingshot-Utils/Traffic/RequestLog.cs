@@ -7,10 +7,9 @@ using System.Threading.Channels;
 using Kingshot_Utils.Access;
 using Kingshot_Utils.Accounts;
 using Kingshot_Utils.Admin;
-using Kingshot_Utils.Controllers;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Settings;
-using Microsoft.AspNetCore.Mvc.Controllers;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.WebUtilities;
 
@@ -145,16 +144,28 @@ public sealed partial class RequestLogMiddleware(
         );
     }
 
+    private const string OriginalEndpointKey = "RequestLog.OriginalEndpoint";
+
     /// <summary>
-    /// The route template the request matched. Read after the request ran, so the endpoint is the one that answered it.
-    /// A bodiless error is re-run through <c>/status/{code}</c>, which replaces the endpoint; that page is not the route
-    /// asked for, so such a request has no route (null), as does one that matched nothing.
+    /// Called in the re-run of a bodiless error, right after the status-page middleware. The re-run replaces the endpoint
+    /// with <c>/status/{code}</c>, and the status-page feature that names the original endpoint is no longer on the
+    /// context when the request is logged, so the original one (null when none matched) is kept in <c>Items</c> here.
+    /// </summary>
+    internal static void KeepOriginalEndpoint(HttpContext context)
+    {
+        if (context.Features.Get<IStatusCodeReExecuteFeature>() is { } reExecuted)
+            context.Items[OriginalEndpointKey] = reExecuted.Endpoint;
+    }
+
+    /// <summary>
+    /// The route template the request matched, read after the request ran. A bodiless error was re-run through the status
+    /// page, so the endpoint the original request matched is taken from <see cref="KeepOriginalEndpoint"/>.
     /// </summary>
     internal static string? RouteOf(HttpContext context)
     {
-        var endpoint = context.GetEndpoint();
-        if (endpoint?.Metadata.GetMetadata<ControllerActionDescriptor>()?.ControllerTypeInfo?.AsType() == typeof(StatusController))
-            return null;
+        var endpoint = context.Items.ContainsKey(OriginalEndpointKey)
+            ? context.Items[OriginalEndpointKey] as Endpoint
+            : context.GetEndpoint();
         return Cap((endpoint as RouteEndpoint)?.RoutePattern.RawText, 200);
     }
 

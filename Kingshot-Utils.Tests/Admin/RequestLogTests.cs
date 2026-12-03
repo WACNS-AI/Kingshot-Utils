@@ -208,6 +208,23 @@ public class RequestLogTests
     }
 
     [Fact]
+    public async Task A_matched_route_that_answers_a_bodiless_error_keeps_its_route_template()
+    {
+        using var f = new SiteFactory();
+        // A hidden feature answers the matched profile route with a bodiless 404, which the status-page re-run replaces.
+        await f.Services.GetRequiredService<Kingshot_Utils.Access.FeatureAccessStore>().SaveAsync("player.lookup", "off");
+
+        Assert.Equal(HttpStatusCode.NotFound, (await Get(f, "/players/183828662")).StatusCode);
+        await f.Services.GetRequiredService<RequestLogWriter>().FlushAsync();
+
+        var db = f.Services.GetRequiredService<IMySqlDb>();
+        Assert.Equal(
+            "players/{id}",
+            await db.ExecuteScalarAsync<string>("SELECT route FROM request_log WHERE path = '/players/183828662'")
+        );
+    }
+
+    [Fact]
     public async Task Retention_prunes_old_rows()
     {
         using var f = new SiteFactory();
