@@ -2332,6 +2332,8 @@
   <data name="Admin.GiftRedeem.Error.Leavers" xml:space="preserve"><value>Choose what happens when a member leaves.</value></data>
   <data name="GiftCodes.Me.Paused.reregister" xml:space="preserve"><value>Paused: register again while signed in</value></data>
   <data name="GiftCodes.Me.Notice.not-yours" xml:space="preserve"><value>You can only see the gift codes of your own linked governor. Here are yours.</value></data>
+  <data name="GiftCodes.Me.Notice.busy" xml:space="preserve"><value>A claim is already running. Wait a moment and check again.</value></data>
+  <data name="GiftCodes.Me.Notice.interrupted" xml:space="preserve"><value>The claim was interrupted. Start it again to finish.</value></data>
   <data name="Admin.History.Set.QuietAny" xml:space="preserve"><value>Quiet members for every alliance (from what the crawler has read), linked from every alliance page</value></data>
   <data name="Admin.GiftRedeem.ProxyUrls" xml:space="preserve"><value>Or download lists from addresses (one per line)</value></data>
   <data name="Admin.GiftRedeem.ProxyUrlsHelp" xml:space="preserve"><value>Each address should answer with a plain proxy list, like a .txt or .csv file: a free list such as ProxyScrape's, or a raw file on GitHub. Lines that name their type (http://, socks5://) keep it; the rest use the type below. Up to {0} addresses; they are kept for the next import. Only public addresses are reached.</value></data>
@@ -2758,4 +2760,18 @@
   <data name="Admin.Settings.ImageQueueLimit" xml:space="preserve"><value>Image queue limit</value></data>
   <data name="Admin.Settings.ImageQueueLimitHelp" xml:space="preserve"><value>Images waiting to be saved. When the queue is full, new ones are skipped and fetched again later. 100 to 20000.</value></data>
   <data name="Admin.Error.ImageQueueLimitRange" xml:space="preserve"><value>The image queue limit must be a whole number from 100 to 20000.</value></data>
+  <data name="Admin.Settings.ClaimRunWorkers" xml:space="preserve"><value>Claim runs at once</value></data>
+  <data name="Admin.Settings.ClaimRunWorkersHelp" xml:space="preserve"><value>How many claim runs redeem codes side by side. Others wait their turn. 1 to 8.</value></data>
+  <data name="Admin.Settings.ClaimRunKeepDays" xml:space="preserve"><value>Days to keep finished claim runs</value></data>
+  <data name="Admin.Settings.ClaimRunKeepDaysHelp" xml:space="preserve"><value>Finished claim runs and their per-code results are deleted after this many days. 1 to 90.</value></data>
+  <data name="Admin.Error.ClaimRunWorkersRange" xml:space="preserve"><value>The number of claim runs at once must be a whole number from 1 to 8.</value></data>
+  <data name="Admin.Error.ClaimRunKeepDaysRange" xml:space="preserve"><value>The days to keep claim runs must be a whole number from 1 to 90.</value></data>
+  <data name="Admin.Settings.ClaimPollSeconds" xml:space="preserve"><value>Seconds between claim progress checks</value></data>
+  <data name="Admin.Settings.ClaimPollSecondsHelp" xml:space="preserve"><value>How often the Home page asks how a running claim is doing. 1 to 30.</value></data>
+  <data name="Admin.Error.ClaimPollSecondsRange" xml:space="preserve"><value>The seconds between claim progress checks must be a whole number from 1 to 30.</value></data>
+  <data name="Home.Claim.Progress" xml:space="preserve"><value>Claiming… {0} of {1}</value></data>
+  <data name="Home.Claim.Interrupted" xml:space="preserve"><value>The claim was interrupted. Start it again to finish.</value></data>
+  <data name="Admin.Settings.ClaimResultShownMinutes" xml:space="preserve"><value>Show a finished claim for (minutes)</value></data>
+  <data name="Admin.Settings.ClaimResultShownMinutesHelp" xml:space="preserve"><value>How long the Home card keeps showing the result of a finished claim. 1 to 120.</value></data>
+  <data name="Admin.Error.ClaimResultShownMinutesRange" xml:space="preserve"><value>The minutes to show a finished claim must be a whole number from 1 to 120.</value></data>
 </root>

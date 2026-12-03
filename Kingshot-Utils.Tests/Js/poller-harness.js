@@ -8,8 +8,9 @@ const src = fs.readFileSync(process.argv[2], 'utf8').replace(/^﻿/, '');
 const none = { forEach() {} };
 const flush = async () => { for (let i = 0; i < 6; i++) await new Promise(r => setImmediate(r)); };
 
-function build(kind, href, script) {
-  const log = { fetched: [], replaced: [], swapEvents: 0, timers: [], intervals: 0 };
+function build(kind, href, script, opts = {}) {
+  const log = { fetched: [], replaced: [], swapEvents: 0, timers: [], intervals: 0, reloaded: false };
+  let nextTimer = 0;
   const state = { gone: false, statusCalls: 0 };
   // The notice: a fetching notice (data-problem="Pending") or the result of a Refresh press that is still updating.
   const attrs = kind === 'updating'
@@ -26,22 +27,29 @@ function build(kind, href, script) {
   };
   if (kind === 'updating') notice.textContent = 'Updating'; // the message is the text itself
   const waiting = () => !state.gone && (attrs['data-problem'] === 'Pending' || ('data-refresh-result' in attrs));
+  const cardAttrs = { 'data-claim-run': '5', 'data-claim-status': 'running', 'data-poll-seconds': '3', 'data-claim-done': 'card' };
+  const card = { id: 'gift-card', getAttribute: n => (n in cardAttrs ? cardAttrs[n] : null), querySelector: () => null };
   const listeners = {};
   const main = { _html: '<old>', removeAttribute() {}, setAttribute() {}, querySelectorAll: () => none, querySelector: () => null };
   Object.defineProperty(main, 'innerHTML', { get() { return this._html; }, set(v) { this._html = v; state.gone = true; } });
   const doc = {
     readyState: 'complete', documentElement: { lang: 'en' }, title: 'Old', body: { contains: n => n === notice && !state.gone },
     getElementById: id => (id === 'main' ? main : null),
-    querySelector: s => (s.includes('data-fetching-key') && waiting() ? notice : null),
+    querySelector: s => {
+      if (s.includes('retry-after')) return opts.retryMeta ? { getAttribute: n => (n === 'content' ? opts.retryMeta : null) } : null;
+      if (s.includes('data-claim-run')) return opts.claim ? card : null;
+      return s.includes('data-fetching-key') && waiting() ? notice : null;
+    },
     querySelectorAll: s => (s.includes('data-problem="Pending"') && waiting() ? [notice] : none),
     addEventListener: (type, f) => { (listeners[type] = listeners[type] || []).push(f); },
     dispatchEvent: ev => { for (const f of listeners[ev.type] || []) { try { f(ev); } catch (e) { /* ignored, as a browser does */ } } return true; },
   };
-  const win = { location: { href, pathname: '/players/1', search: href.includes('?') ? href.slice(href.indexOf('?')) : '', reload() {}, assign: u => { log.assigned = u; } },
+  const win = { location: { href, pathname: '/players/1', search: href.includes('?') ? href.slice(href.indexOf('?')) : '', reload() { log.reloaded = true; }, assign: u => { log.assigned = u; } },
     history: { state: null, replaceState: (st, t, u) => { log.replaced.push(u); } },
     sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} }, scrollX: 0, scrollY: 0, scrollTo() {}, addEventListener() {} };
   win.fetch = (url) => {
     log.fetched.push(url);
+    if (url.startsWith('/claims/run/')) return Promise.resolve({ ok: true, json: () => Promise.resolve({ status: 'running', codes: [] }) });
     if (url.startsWith('/refresh/status')) {
       const s = script.status(++state.statusCalls);
       return s === 'error' ? Promise.reject(new Error('offline')) : Promise.resolve({ ok: true, json: () => Promise.resolve({ state: s }) });
@@ -50,8 +58,10 @@ function build(kind, href, script) {
   };
   win.DOMParser = function () { this.parseFromString = () => ({ title: 'New', getElementById: id => (id === 'main' ? { innerHTML: '<fresh>' } : null), querySelector: () => null }); };
   const ctx = { window: win, document: doc, fetch: win.fetch, DOMParser: win.DOMParser, FormData: function () {}, URL, CustomEvent: function (type, init) { this.type = type; this.detail = init && init.detail; },
-    setTimeout: (f, ms) => { log.timers.push({ f, ms }); return log.timers.length; }, clearTimeout: () => {}, setInterval: () => { log.intervals++; return 0; },
+    setTimeout: (f, ms) => { const id = ++nextTimer; log.timers.push({ f, ms, id }); return id; },
+    clearTimeout: id => { const i = log.timers.findIndex(t => t.id === id); if (i >= 0) log.timers.splice(i, 1); }, setInterval: () => { log.intervals++; return 0; },
     Intl, Date, Math, parseInt, isNaN, String, Promise, console };
+  win.setTimeout = ctx.setTimeout; win.clearTimeout = ctx.clearTimeout;
   vm.runInNewContext(src, ctx);
   doc.addEventListener('ks:swapped', ev => { if (ev.detail === main) log.swapEvents++; });
   return { log, state, text, button, attrs, classes, main, doc, notice };
@@ -110,7 +120,16 @@ const pending = h => h.log.timers.some(t => t.ms === 2000);
   for (let i = 0; i < 40 && await tick(long); i++) { /* until no timer is left */ }
   const r6 = { checks: long.state.statusCalls, stalledText: long.notice.textContent, noMoreTimers: !pending(long) };
 
-  const out = { r1, r2, r2b, r3, r4, r5, r6 };
+  // 7. Home with a claim run AND a section being fetched (the page also carries a retry-after meta): neither poller reloads the
+  //    page, both run, and after the fetching poller swaps #main in the claim poller is wired up again (one timer, not two).
+  const both = build('fetching', 'https://x.test/', { status: () => 'ready', page: pageOk }, { claim: true, retryMeta: '20' });
+  const bothStart = { fetchTimer: both.log.timers.some(t => t.ms === 2000), claimTimer: both.log.timers.some(t => t.ms === 3000),
+    reloadTimer: both.log.timers.some(t => t.ms === 20000), reloaded: both.log.reloaded };
+  await tick(both);
+  const r7 = { ...bothStart, swapped: both.main.innerHTML === '<fresh>', claimTimers: both.log.timers.filter(t => t.ms === 3000).length,
+    fetchTimers: both.log.timers.filter(t => t.ms === 2000).length, reloadedAfter: both.log.reloaded, reloadTimerAfter: both.log.timers.some(t => t.ms === 20000) };
+
+  const out = { r1, r2, r2b, r3, r4, r5, r6, r7 };
   console.log(JSON.stringify(out));
   const pass = r1.started && r1.stillPollingWhenPending && r1.swapped && r1.title === 'New' && r1.swapEvents === 1 && r1.pageUrl === 'https://x.test/players/1' && r1.noMoreTimers && r1.replaced === 0
     && r2.started && r2.swapped && r2.pageUrl === 'https://x.test/players/1?tab=a' && r2.replaced === 'https://x.test/players/1?tab=a' && r2.swapEvents === 1 && r2.noMoreTimers
@@ -118,6 +137,7 @@ const pending = h => h.log.timers.some(t => t.ms === 2000);
     && r3.pageFetches === 3 && r3.text === 'Still waiting' && r3.buttonShown && !r3.swapped && r3.noMoreTimers
     && r4.text === 'Not found' && r4.problem === 'NotFound' && r4.buttonShown && r4.errorTone && r4.noMoreTimers && r4.pageFetches === 0
     && r5.statusCalls === 3 && r5.text === 'Still waiting' && r5.buttonShown
+    && r7.fetchTimer && r7.claimTimer && !r7.reloadTimer && !r7.reloaded && r7.swapped && r7.claimTimers === 1 && r7.fetchTimers === 0 && !r7.reloadedAfter && !r7.reloadTimerAfter
     && r6.checks === 30 && r6.stalledText === 'Reload later' && r6.noMoreTimers;
   process.exit(pass ? 0 : 1);
 })();

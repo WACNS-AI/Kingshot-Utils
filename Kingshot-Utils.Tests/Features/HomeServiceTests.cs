@@ -12,6 +12,7 @@ using Kingshot_Utils.Features.Kvk;
 using Kingshot_Utils.Features.Players;
 using Kingshot_Utils.GiftCodes;
 using Kingshot_Utils.GiftCodes.Redeem;
+using Kingshot_Utils.GiftCodes.Runs;
 using Kingshot_Utils.History;
 using Kingshot_Utils.Localization;
 using Kingshot_Utils.MightPulse;
@@ -333,10 +334,10 @@ public class HomeServiceTests
                 sp.GetRequiredService<GovernorClaimStore>(),
                 sp.GetRequiredService<GiftCodePlayers>(),
                 codes,
-                redeem,
                 settings,
                 acc,
-                new HomeClaimRuns()
+                sp.GetRequiredService<ClaimRunStore>(),
+                sp.GetRequiredService<ClaimRunWorker>()
             ),
             settings,
             acc

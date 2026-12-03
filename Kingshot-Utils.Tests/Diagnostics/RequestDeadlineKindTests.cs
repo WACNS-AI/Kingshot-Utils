@@ -12,7 +12,6 @@ public class RequestDeadlineKindTests
 {
     [Theory]
     [InlineData(typeof(GiftCodesController), nameof(GiftCodesController.RedeemNow))]
-    [InlineData(typeof(HomeController), nameof(HomeController.Claim))]
     [InlineData(typeof(AdminController), nameof(AdminController.Backup))]
     [InlineData(typeof(AdvisorController), nameof(AdvisorController.Save))]
     [InlineData(typeof(AccountController), nameof(AccountController.FileClaim))]
@@ -33,6 +32,15 @@ public class RequestDeadlineKindTests
     {
         // It hands the refresh to the visitor lane and waits only within the page's budget, so it keeps the ordinary public deadline.
         Assert.Null(typeof(RefreshController).GetMethod(nameof(RefreshController.Refresh))!.GetCustomAttribute<RequestDeadlineAttribute>());
+    }
+
+    [Fact]
+    public void The_home_claim_is_fast_and_has_the_ordinary_deadline()
+    {
+        // It starts a background run and answers at once, so it must not be given the long deadline.
+        var attribute = typeof(HomeController).GetMethod(nameof(HomeController.Claim))!.GetCustomAttribute<RequestDeadlineAttribute>();
+
+        Assert.True(attribute is null || attribute.Kind == DeadlineKind.Public);
     }
 
     [Fact]

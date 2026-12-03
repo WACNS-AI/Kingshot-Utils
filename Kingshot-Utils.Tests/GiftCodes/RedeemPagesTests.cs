@@ -104,10 +104,15 @@ public class RedeemPagesTests
         var s = await env.PlayerAsync(Gid);
 
         var now = await s.PostFormAsync("/gift-codes/me", "/gift-codes/me/redeem", new() { ["codeId"] = code.ToString() });
-        Assert.Equal("/gift-codes/me?done=result-success", now.Headers.Location!.OriginalString);
-        Assert.Contains(
-            "data-me-notice=\"result-success\"",
-            await (await s.GetAsync(now.Headers.Location.OriginalString)).Content.ReadAsStringAsync()
+        Assert.StartsWith("/gift-codes/me?run=", now.Headers.Location!.OriginalString);
+        Assert.True(await Eventually.UntilAsync(async () => await env.StatusAsync(code, Gid) == "success"));
+        Assert.True(
+            await Eventually.UntilAsync(
+                async () =>
+                    (await (await s.GetAsync(now.Headers.Location.OriginalString)).Content.ReadAsStringAsync()).Contains(
+                        "data-me-notice=\"result-success\""
+                    )
+            )
         );
 
         var remove = await s.PostFormAsync("/gift-codes/me", "/gift-codes/me/remove", new());
@@ -159,7 +164,7 @@ public class RedeemPagesTests
 
         // Posting someone else's ID acts on the player's own.
         await s.PostFormAsync("/gift-codes/me", "/gift-codes/me/redeem", new() { ["governorId"] = Other, ["codeId"] = code.ToString() });
-        Assert.Equal("success", await env.StatusAsync(code, Gid));
+        Assert.True(await Eventually.UntilAsync(async () => await env.StatusAsync(code, Gid) == "success"));
         Assert.NotEqual("success", await env.StatusAsync(code, Other));
         await s.PostFormAsync("/gift-codes/me", "/gift-codes/me/remove", new() { ["governorId"] = Other });
         Assert.NotNull(await env.Players.GetAsync(Other));

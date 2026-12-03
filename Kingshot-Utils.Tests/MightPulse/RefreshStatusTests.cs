@@ -217,6 +217,16 @@ public class RefreshStatusTests
     }
 
     [Fact]
+    public void The_claim_run_status_poll_uses_the_same_policy_and_not_the_search_suggestions_allowance()
+    {
+        var action = typeof(ClaimRunsController).GetMethod(nameof(ClaimRunsController.Status))!;
+        var policy = (EnableRateLimitingAttribute)Attribute.GetCustomAttribute(action, typeof(EnableRateLimitingAttribute))!;
+
+        Assert.Equal(LiveApiRateLimiting.StatusPolicyName, policy.PolicyName);
+        Assert.NotEqual(LiveApiRateLimiting.SuggestionsPolicyName, policy.PolicyName);
+    }
+
+    [Fact]
     public async Task A_fetching_page_carries_the_key_and_poll_settings()
     {
         using var e = new Env();
