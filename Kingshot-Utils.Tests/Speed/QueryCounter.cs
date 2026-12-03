@@ -5,8 +5,8 @@ namespace Kingshot_Utils.Tests.Speed;
 
 /// <summary>
 /// Counts the SQL commands the site runs against one database. Every site has its own throwaway database, so the count
-/// includes what the request runs and what background lanes and queues run for it, and no other test's commands. A command
-/// is an "Execute" activity of the MySqlConnector source, tagged <c>db.name</c> with the database's name.
+/// includes what the request runs and what background lanes run for it, and no other test's commands. A command is an
+/// "Execute" activity of the MySqlConnector source, tagged <c>db.name</c> with the database's name.
 /// </summary>
 internal sealed class QueryCounter : IDisposable
 {
@@ -62,14 +62,16 @@ internal sealed class QueryCounter : IDisposable
     }
 
     /// <summary>
-    /// The number of commands the site runs for <paramref name="request"/>: it waits for quiet first, runs the request, then
-    /// waits for quiet again, so follow-up work the request started is counted too.
+    /// The commands <paramref name="request"/> causes. The writers are flushed and the site waited out before the count is
+    /// read, so the rows of earlier requests are not counted here; the same again after the request writes its own rows.
     /// </summary>
-    public async Task<int> CountedAsync(Func<Task> request)
+    public async Task<int> CountedAsync(Func<Task> flush, Func<Task> request)
     {
+        await flush();
         await WaitForQuietAsync();
         var before = Count;
         await request();
+        await flush();
         await WaitForQuietAsync();
         return Count - before;
     }

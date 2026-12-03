@@ -9,9 +9,6 @@ namespace Kingshot_Utils.Tests.Speed;
 /// </summary>
 public sealed class SpeedTests(SpeedSite env, ITestOutputHelper output) : IClassFixture<SpeedSite>
 {
-    public static IEnumerable<object[]> HtmlTemplates() =>
-        RouteCatalog.All.Where(s => s.Kind == PageKind.Html).Select(s => new object[] { s.Template });
-
     [Fact]
     public void Every_html_route_has_a_ceiling()
     {
@@ -29,7 +26,7 @@ public sealed class SpeedTests(SpeedSite env, ITestOutputHelper output) : IClass
     }
 
     [Theory]
-    [MemberData(nameof(HtmlTemplates))]
+    [MemberData(nameof(HtmlPages.Templates), MemberType = typeof(HtmlPages))]
     public async Task Page_stays_under_its_query_ceiling(string template)
     {
         var sample = RouteCatalog.All.Single(s => s.Template == template);

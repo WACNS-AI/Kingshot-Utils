@@ -11,11 +11,8 @@ namespace Kingshot_Utils.Tests.Speed;
 [Collection(TimingSensitive.Name)]
 public sealed class SpeedTimeTests(SpeedSite env, ITestOutputHelper output) : IClassFixture<SpeedSite>
 {
-    public static IEnumerable<object[]> HtmlTemplates() =>
-        RouteCatalog.All.Where(s => s.Kind == PageKind.Html).Select(s => new object[] { s.Template });
-
     [Theory]
-    [MemberData(nameof(HtmlTemplates))]
+    [MemberData(nameof(HtmlPages.Templates), MemberType = typeof(HtmlPages))]
     public async Task Page_stays_under_its_time_ceiling(string template)
     {
         var sample = RouteCatalog.All.Single(s => s.Template == template);

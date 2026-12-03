@@ -65,32 +65,35 @@ internal static class PageProbe
         );
     }
 
-    /// <summary>The commands one request runs, after a warm-up request whose follow-up work has finished.</summary>
+    /// <summary>The commands one request causes, after a warm-up request whose writes and follow-up work are done.</summary>
     public static async Task<int> QueriesAsync(SpeedSite env, RouteSample sample, QueryCounter counter) =>
         (await RepeatedQueriesAsync(env, sample, counter, 1))[0];
 
-    /// <summary>The commands each of <paramref name="runs"/> measured requests runs, after one warm-up request.</summary>
+    /// <summary>The commands each of <paramref name="runs"/> measured requests causes, after one warm-up request.</summary>
     public static async Task<int[]> RepeatedQueriesAsync(SpeedSite env, RouteSample sample, QueryCounter counter, int runs)
     {
-        await counter.CountedAsync(() => OpenAsync(env, sample));
+        await CountAsync(env, sample, counter);
         var counts = new int[runs];
         for (var i = 0; i < runs; i++)
-            counts[i] = await counter.CountedAsync(() => OpenAsync(env, sample));
+            counts[i] = await CountAsync(env, sample, counter);
         return counts;
     }
 
     /// <summary>
-    /// The median of five timed requests. The warm-up's follow-up work is waited out before the timing starts; the timed
-    /// section itself does not wait, and times the request as the client sees it, reading the whole body.
+    /// The median of five timed requests, after one warm-up. Before each timed request the writers are flushed and the site
+    /// waited out; that happens outside the stopwatch, because the writers' timers would otherwise add SQL inside the
+    /// measured request. The stopwatch covers the request as the client sees it, reading the whole body.
     /// </summary>
     public static async Task<int> MedianMsAsync(SpeedSite env, RouteSample sample, QueryCounter counter)
     {
-        await counter.CountedAsync(() => OpenAsync(env, sample));
-        await counter.WaitForQuietAsync();
+        await CountAsync(env, sample, counter);
 
         var times = new List<double>(5);
         for (var i = 0; i < 5; i++)
         {
+            await SiteWriters.FlushAsync(env);
+            await counter.WaitForQuietAsync();
+
             var clock = Stopwatch.StartNew();
             await OpenAsync(env, sample);
             clock.Stop();
@@ -100,4 +103,7 @@ internal static class PageProbe
         times.Sort();
         return (int)Math.Round(times[2]);
     }
+
+    private static Task<int> CountAsync(SpeedSite env, RouteSample sample, QueryCounter counter) =>
+        counter.CountedAsync(() => SiteWriters.FlushAsync(env), () => OpenAsync(env, sample));
 }

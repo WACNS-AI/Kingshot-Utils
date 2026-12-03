@@ -12,7 +12,7 @@ public sealed class QueryCounterTests(SpeedSite env, ITestOutputHelper output) :
     {
         using var counter = QueryCounter.Start(env.DatabaseName);
 
-        var queries = await counter.CountedAsync(() => PageProbe.OpenAsync(env, Events));
+        var queries = await counter.CountedAsync(() => SiteWriters.FlushAsync(env), () => PageProbe.OpenAsync(env, Events));
 
         output.WriteLine($"QUERIES|events|{queries}");
         Assert.True(queries > 0, "the page ran no SQL command against the site's database");
