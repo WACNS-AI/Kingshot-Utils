@@ -11,9 +11,10 @@ public static class FetchingViewData
     public const string Key = "FetchingKey";
 
     /// <summary>
-    /// <c>HttpContext.Items</c> entries a page's body leaves for the layout's head when a Refresh-button result is still updating
-    /// (the body renders before the layout): the address to reload to (the page without its <c>refreshed</c> flag), and the seconds to wait.
-    /// The layout turns them into the no-script meta refresh.
+    /// <c>HttpContext.Items</c> entries a page's body leaves for the layout's head (the body renders before the layout): the seconds
+    /// to wait, left by a notice that polls (the lane's fetching state) or a Refresh result that is still updating, and for the
+    /// latter the address to reload to (the page without its <c>refreshed</c> flag). The layout turns them into the no-script meta
+    /// refresh; without the seconds there is none.
     /// </summary>
     public const string ReloadUrlItem = "ks-refresh-reload-url";
 

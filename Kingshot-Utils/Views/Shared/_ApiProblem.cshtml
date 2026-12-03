@@ -25,6 +25,13 @@
         ? ""
         : $"data-fetching-key=\"{WebUtility.HtmlEncode(fetchingKey)}\" data-poll-seconds=\"{polling.LivePollSeconds}\" data-poll-max=\"{polling.LivePollMaxTries}\" "
             + $"data-unavailable-text=\"{WebUtility.HtmlEncode(L["Problem.FetchUnavailable"].Value)}\" data-notfound-text=\"{WebUtility.HtmlEncode(L["Problem.FetchNotFound"].Value)}\"";
+    if (polling is not null)
+    {
+        // The layout writes the no-script reload for this page into the head (the body renders first): only the lane's own
+        // fetching state gets one, never a Pending the game API itself reported.
+        Context.Items[FetchingViewData.ReloadSecondsItem] = polling.LivePollSeconds;
+    }
+
     <div class="notice notice--@tone" role="@(pending ? "status" : "alert")" data-problem="@Model"
          data-stalled-text="@(pending ? L["Problem.PendingStalled"].Value : null)"
          @Html.Raw(pollingAttributes)>
