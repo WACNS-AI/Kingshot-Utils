@@ -14,12 +14,28 @@ public class RequestDeadlineKindTests
     [InlineData(typeof(GiftCodesController), nameof(GiftCodesController.RedeemNow))]
     [InlineData(typeof(HomeController), nameof(HomeController.Claim))]
     [InlineData(typeof(AdminController), nameof(AdminController.Backup))]
+    [InlineData(typeof(RefreshController), nameof(RefreshController.Refresh))]
+    [InlineData(typeof(AdvisorController), nameof(AdvisorController.Save))]
+    [InlineData(typeof(AccountController), nameof(AccountController.FileClaim))]
+    [InlineData(typeof(AdminDataController), nameof(AdminDataController.Refresh))]
+    [InlineData(typeof(AdminDataController), nameof(AdminDataController.RefreshHome))]
+    [InlineData(typeof(AdminKeysController), nameof(AdminKeysController.Add))]
+    [InlineData(typeof(AdminKeysController), nameof(AdminKeysController.Check))]
     public void Slow_actions_have_the_long_deadline(Type controller, string action)
     {
         var attribute = controller.GetMethod(action)!.GetCustomAttribute<RequestDeadlineAttribute>();
 
         Assert.NotNull(attribute);
         Assert.Equal(DeadlineKind.Long, attribute.Kind);
+    }
+
+    [Fact]
+    public void The_factory_reset_has_no_deadline()
+    {
+        var attribute = typeof(AdminResetController).GetMethod(nameof(AdminResetController.Factory))!.GetCustomAttribute<RequestDeadlineAttribute>();
+
+        Assert.NotNull(attribute);
+        Assert.Equal(DeadlineKind.None, attribute.Kind);
     }
 
     [Fact]

@@ -379,6 +379,7 @@ public sealed class AccountController(
     [Authorize(AuthenticationSchemes = AuthSchemes.User)]
     [ValidateAntiForgeryToken]
     [RequestSizeLimit(12 * 1024 * 1024)]
+    [Diagnostics.RequestDeadline(Diagnostics.DeadlineKind.Long)] // a 12 MB upload over a slow link counts against the deadline
     public async Task<IActionResult> FileClaim(string? governorId, string? note, IFormFile? screenshot, CancellationToken ct)
     {
         var s = await settings.GetAsync(ct);

@@ -13,7 +13,7 @@ namespace Kingshot_Utils.Tests.Settings;
 public class SiteSettingsDeadlineTests
 {
     private static SiteFactory FactoryWith(FakeMightPulseClient fake) =>
-        new SiteFactory().ConfigureTestServices(s => s.AddSingleton<IMightPulseClient>(fake));
+        new SiteFactory().WithRealDeadlines().ConfigureTestServices(s => s.AddSingleton<IMightPulseClient>(fake));
 
     private static Task<SiteSettings> Settings(SiteFactory f) => f.Services.GetRequiredService<ISiteSettingsService>().GetAsync();
 
@@ -60,7 +60,7 @@ public class SiteSettingsDeadlineTests
     [Fact]
     public async Task Legacy_stored_row_loads_with_defaults()
     {
-        using var f = new SiteFactory();
+        using var f = new SiteFactory().WithRealDeadlines();
         var db = f.Services.GetRequiredService<IMySqlDb>();
         await db.ExecuteAsync(
             "INSERT INTO site_settings (id, json, updated_utc) VALUES (1, @json, UTC_TIMESTAMP(6))",
@@ -77,7 +77,7 @@ public class SiteSettingsDeadlineTests
     [Fact]
     public async Task Round_trips()
     {
-        using var f = new SiteFactory();
+        using var f = new SiteFactory().WithRealDeadlines();
         var svc = f.Services.GetRequiredService<ISiteSettingsService>();
         await svc.SaveAsync(
             new SiteSettings
