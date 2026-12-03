@@ -6,6 +6,7 @@ using Kingshot_Utils.MightPulse.Storage;
 using Kingshot_Utils.Settings;
 using Kingshot_Utils.Traffic;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Time.Testing;
 using MySqlConnector;
 
@@ -187,6 +188,42 @@ public class BackgroundWriterSurvivalTests
         finally
         {
             await store.StopAsync(CancellationToken.None);
+        }
+    }
+
+    private sealed class FailsOnceSettings : ISiteSettingsService
+    {
+        private int _calls;
+
+        public Task<SiteSettings> GetAsync(CancellationToken ct = default) =>
+            Interlocked.Increment(ref _calls) == 1
+                ? Task.FromException<SiteSettings>(new TaskCanceledException("timed out"))
+                : Task.FromResult(new SiteSettings());
+
+        public Task SaveAsync(SiteSettings settings, CancellationToken ct = default) => Task.CompletedTask;
+    }
+
+    [Fact]
+    public async Task DbLogWriter_keeps_writing_after_a_timed_out_settings_read()
+    {
+        // The first flush reads the settings and gets a TaskCanceledException that is not shutdown: that used to end the writer.
+        var db = new StubDb(_ => false);
+        var clock = new FakeTimeProvider(Start);
+        var settings = new FailsOnceSettings();
+        var queue = new Kingshot_Utils.Diagnostics.DbLogQueue();
+        queue.MinLevel = LogLevel.Information;
+        var writer = new Kingshot_Utils.Diagnostics.DbLogWriter(queue, db, settings, clock, new Kingshot_Utils.Diagnostics.ErrorLog(db, settings, clock));
+        await writer.StartAsync(CancellationToken.None);
+        try
+        {
+            Assert.True(queue.TryWrite(new Kingshot_Utils.Diagnostics.AppLogWrite(Start.UtcDateTime, "Warning", "test", null, "first", null, null, null)));
+            await PumpAsync(clock, TimeSpan.FromSeconds(2), () => db.Count("INSERT INTO app_log") >= 1);
+            Assert.True(queue.TryWrite(new Kingshot_Utils.Diagnostics.AppLogWrite(Start.UtcDateTime, "Warning", "test", null, "second", null, null, null)));
+            await PumpAsync(clock, TimeSpan.FromSeconds(2), () => db.Count("INSERT INTO app_log") >= 2);
+        }
+        finally
+        {
+            await writer.StopAsync(CancellationToken.None);
         }
     }
 
