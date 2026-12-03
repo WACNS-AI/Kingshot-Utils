@@ -31,7 +31,9 @@ async function run(fetchImpl, answer, opts = {}) {
   win.fetch = fetchImpl;
   win.DOMParser = function () { this.parseFromString = () => ({
     title: 'New', getElementById: id => id === 'main' && answer.main ? { innerHTML: answer.main } : null,
-    querySelector: s => s.includes('retry-after') && answer.retry ? {} : null }); };
+    querySelector: s => s.includes('retry-after') && answer.retry ? {} : null,
+    // the notices waiting in the answer: one that carries a fetching key is one the poller handles
+    querySelectorAll: () => (answer.keyed ? [{ getAttribute: n => (n === 'data-fetching-key' ? 'player:governor:1' : null) }] : []) }); };
   const ctx = { CustomEvent: opts.noEvents ? undefined : function (type, init) { this.type = type; this.detail = init && init.detail; }, window: win, document: doc, fetch: win.fetch, DOMParser: win.DOMParser, FormData: function () {},
     setTimeout: () => 0, setInterval: () => 0, Intl, Date, Math, parseInt, isNaN, String, Promise, console };
   vm.runInNewContext(src, ctx);
@@ -50,13 +52,16 @@ const ok = html => () => Promise.resolve({ ok: true, redirected: true, url: '/pl
   const retry = await run(ok('x'), { main: '<fresh>', retry: true });
   const failed = await run(() => Promise.reject(new Error('offline')), {});
   // A browser without event support still gets the swap, the scroll and the focus.
+  // A response that wants to reload itself but whose waiting notice the poller handles is swapped in, not navigated to.
+  const keyedRetry = await run(ok('x'), { main: '<fresh>', retry: true, keyed: true });
   const quiet = await run(ok('x'), { main: '<fresh>' }, { noEvents: true });
-  console.log(JSON.stringify({ swapped, retry, failed, quiet }));
+  console.log(JSON.stringify({ swapped, retry, failed, quiet, keyedRetry }));
   const pass = swapped.prevented && swapped.busyLabelShown && swapped.main === '<fresh>' && swapped.title === 'New'
     && swapped.assigned === null && !swapped.plainSubmit && swapped.focused && swapped.scrolledTo === 640
     && retry.main === '<old>' && retry.assigned === '/players/1?refreshed=1'
     && failed.plainSubmit && failed.assigned === null
     && swapped.swapEvents === 1 && swapped.swapRootIsMain && retry.swapEvents === 0 && failed.swapEvents === 0
+    && keyedRetry.main === '<fresh>' && keyedRetry.assigned === null && !keyedRetry.plainSubmit && keyedRetry.focused && keyedRetry.swapEvents === 1
     && quiet.main === '<fresh>' && quiet.focused && quiet.scrolledTo === 640 && !quiet.plainSubmit && quiet.swapEvents === 0
     && swapped.busyDuring === 'true' && swapped.busyAfter === null && failed.busyDuring === 'true' && failed.busyAfter === null;
   process.exit(pass ? 0 : 1);

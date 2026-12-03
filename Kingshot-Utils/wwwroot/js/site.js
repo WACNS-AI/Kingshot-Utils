@@ -70,6 +70,11 @@
     // swaps its "refreshes by itself" sentence for its data-stalled-text and shows its [data-reload] button, which
     // clears the count and reloads. A page without the meta (data arrived) resets the count for its URL.
     var MAX_AUTO_RELOADS = 12;
+
+    // The notices that wait for data: a Pending notice, and the result of a Refresh press that is still updating (it carries the
+    // same data-fetching-key attributes). The first is on a page whose data is being fetched, the second on a page that has it.
+    var UPDATING = '[data-refresh-result="pending"][data-fetching-key]';
+
     var reloadKey = "ks-auto-reload:" + window.location.pathname + window.location.search;
     // A page whose pending notices all carry data-fetching-key is not reloaded: the poller further down asks /refresh/status and
     // swaps the content in. (Without scripts, a <noscript> refresh in the page head does the reloading.)
@@ -414,10 +419,6 @@
     var pollTimer = null;
     var currentRun = null; // the one poller that may act; a reply that comes back for an older one is ignored
 
-    // The notices that wait for data: a Pending notice, and the result of a Refresh press that is still updating (it carries the
-    // same data-fetching-key attributes). The first is on a page whose data is being fetched, the second on a page that has it.
-    var UPDATING = '[data-refresh-result="pending"][data-fetching-key]';
-
     function pendingNotices(root) {
         return root.querySelectorAll('[data-problem="Pending"], ' + UPDATING);
     }
@@ -756,8 +757,14 @@
                 return null;
             }
             return response.text().then(function (html) {
-                // A page that wants to reload itself later (MightPulse still fetching) keeps its retry logic: swapMain navigates.
-                if (swapMain(html, response.url) !== true) {
+                // A page that wants to reload itself later (a retry-after meta) is navigated to, unless every notice that waits on it
+                // is one the poller handles: this answer is the only one that still carries the "still updating" marker (a second GET
+                // would not), so it is swapped in and the poller takes over. A page that cannot be swapped is navigated to as well.
+                var swapped = swapMain(html, response.url, true);
+                if (swapped === false) {
+                    window.location.assign(response.url);
+                }
+                if (swapped !== true) {
                     return;
                 }
                 // The answer may say the refresh is still updating: its result message then carries the poller's attributes, and the
