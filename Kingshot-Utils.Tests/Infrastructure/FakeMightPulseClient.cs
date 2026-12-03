@@ -198,7 +198,7 @@ public sealed class FakeMightPulseClient : IMightPulseClient
     )
     {
         RanksRequests.Add((kid, board, limit));
-        return Task.FromResult(Ranks.Next(priority));
+        return Ranks.NextAsync(priority, ct);
     }
 
     public Task<MightPulseResult<KingdomEventsDto>> GetEventsAsync(

@@ -137,7 +137,7 @@
     }
     else
     {
-        <partial name="_ApiProblem" model="Model.ScoresStatus" />
+        <partial name="_ApiProblem" model="Model.ScoresStatus" view-data="@FetchingViewData.For(ViewData, Model.ScoresFetching?.Key)" />
     }
 </section>
 

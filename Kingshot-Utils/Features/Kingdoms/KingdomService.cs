@@ -63,6 +63,7 @@ public sealed class KingdomService(
 
         var k = result.Value.Kingdom;
         PowerConcentration? concentration = null;
+        SecondaryFetching? concentrationFetching = null;
         if (k.Power is > 0)
         {
             var ranks = await client.GetRanksAsync(kid, ConcentrationBoard, BoardLimit, ct: ct);
@@ -70,6 +71,11 @@ public sealed class KingdomService(
             {
                 var board = ranks.Value?.Board ?? ranks.Value?.Boards?.FirstOrDefault();
                 concentration = PowerConcentration.Compute(k.Power, board?.Rows?.Select(r => r.Score).ToList());
+            }
+            else
+            {
+                // Still being fetched: the page says so and fills in. Any other failure keeps hiding the block.
+                concentrationFetching = SecondaryFetching.From(ranks);
             }
         }
 
@@ -99,6 +105,7 @@ public sealed class KingdomService(
                 OpenedOn = k.OpenedOn,
                 Health = k.Health,
                 Concentration = concentration,
+                ConcentrationFetching = concentrationFetching,
                 BoardTotals = (k.BoardTotals ?? [])
                     .Where(t => !string.IsNullOrEmpty(t.Key))
                     .Select(t => new BoardTotalVm(t.Key!, t.Total))

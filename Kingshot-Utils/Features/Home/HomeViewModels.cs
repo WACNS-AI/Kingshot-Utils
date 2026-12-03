@@ -124,7 +124,7 @@ public sealed record HomeVm(
                 .ToList();
             if (pending.Count > 0)
                 return pending.Min();
-            return KvkRefresh.Seconds(Kvk);
+            return KvkRefresh.Seconds(Kvk, headToHeadShown: false); // the home page has no head-to-head
         }
     }
 

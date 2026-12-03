@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
 using Kingshot_Utils.MightPulse.Keys;
@@ -248,6 +249,196 @@ public class PageWaitTests
         Assert.Equal(1, e.Fake.KvkScores.Calls);
         Assert.Equal(2, e.Fake.Kingdom.Calls);
         Assert.True(await Eventually.UntilAsync(() => e.Lane.PendingCount == 0));
+    }
+
+    // ------------------------------------------------- a secondary resource that is still being fetched says so --
+
+    private static Task StoreAsync(Env e, MightPulseResource resource, object dto) =>
+        e.Site.Services.GetRequiredService<StoredResourceStore>()
+            .SaveAsync(
+                new StoredCopy(
+                    resource.Key,
+                    JsonSerializer.Serialize(dto, MightPulseJson.Options),
+                    MightPulseStatus.Ok,
+                    e.Clock.GetUtcNow(),
+                    0,
+                    null,
+                    null
+                )
+            );
+
+    private static string Noticed(string key) => $"data-fetching-key=\"{key}\"";
+
+    private static void AssertReloadFallbacks(string body)
+    {
+        Assert.Contains("<meta name=\"retry-after\"", body);
+        Assert.Contains("<noscript><meta http-equiv=\"refresh\"", body);
+    }
+
+    private static readonly string RanksKey = new RanksResource(1241, "personal_power").Key;
+
+    private async Task<Env> KingdomEnvAsync()
+    {
+        var e = new Env();
+        e.Fake.Ranks.Returns(TestFixtures.Load<RanksDto>("ranks_personal_power.json"));
+        await StoreAsync(e, new KingdomResource(1241), TestFixtures.Load<KingdomDetailDto>("kingdom_boards.json")!);
+        return e;
+    }
+
+    [Fact]
+    public async Task A_kingdom_page_whose_ranks_are_still_fetching_shows_the_page_and_the_ranks_notice()
+    {
+        using var e = await KingdomEnvAsync();
+        var held = Gate();
+        e.Fake.Ranks.Gate = held.Task;
+
+        var page = e.GetAsync("/kingdoms/1241");
+        await e.RunOutTheBudgetAsync(() => e.Fake.Ranks.Calls > 0, page);
+        var res = await page;
+        var body = await res.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Contains("data-stat=\"power\"", body); // the page itself is there
+        Assert.DoesNotContain("data-block=\"concentration\"", body);
+        Assert.Contains("data-block=\"concentration-fetching\"", body);
+        Assert.Contains(Noticed(RanksKey), body); // the secondary resource's key, not the kingdom's
+        Assert.DoesNotContain(Noticed(new KingdomResource(1241).Key), body);
+        AssertReloadFallbacks(body);
+        Assert.False(held.Task.IsCompleted);
+
+        // When the ranks arrive, the next view has the section and no notice.
+        held.SetResult();
+        Assert.True(await Eventually.UntilAsync(() => !e.Lane.InFlight(RanksKey)));
+        var filled = await BodyAsync(e.GetAsync("/kingdoms/1241"));
+        Assert.Contains("data-block=\"concentration\"", filled);
+        Assert.DoesNotContain("data-fetching-key", filled);
+        Assert.DoesNotContain("data-problem", filled);
+        Assert.DoesNotContain("<meta name=\"retry-after\"", filled);
+    }
+
+    [Fact]
+    public async Task A_kingdom_page_with_everything_ready_has_no_fetching_notice()
+    {
+        using var e = await KingdomEnvAsync();
+
+        var body = await BodyAsync(e.GetAsync("/kingdoms/1241"));
+
+        Assert.Contains("data-block=\"concentration\"", body);
+        Assert.DoesNotContain("data-fetching-key", body);
+        Assert.DoesNotContain("data-problem", body);
+        Assert.DoesNotContain("<meta name=\"retry-after\"", body);
+    }
+
+    [Fact]
+    public async Task A_kingdom_page_whose_ranks_failed_for_good_just_leaves_the_section_out()
+    {
+        using var e = await KingdomEnvAsync();
+        e.Fake.Ranks.Returns(MightPulseStatus.Unavailable);
+
+        var body = await BodyAsync(e.GetAsync("/kingdoms/1241"));
+
+        Assert.Contains("data-stat=\"power\"", body);
+        Assert.DoesNotContain("data-block=\"concentration", body);
+        Assert.DoesNotContain("data-fetching-key", body);
+        Assert.DoesNotContain("data-problem", body);
+    }
+
+    private async Task<Env> KvkEnvAsync(bool storeScores, bool storeOpponent)
+    {
+        var e = new Env();
+        e.Fake.Kingdom.Returns(TestFixtures.Load<KingdomDetailDto>("kingdom_boards.json"));
+        e.Fake.KvkScores.Returns(TestFixtures.Load<KvkScoresDto>("kvk_scores.json"));
+        await StoreAsync(e, new KvkResource(1241), TestFixtures.Load<KvkDto>("kvk.json")!);
+        await StoreAsync(e, new KingdomResource(1241), TestFixtures.Load<KingdomDetailDto>("kingdom_boards.json")!);
+        if (storeScores)
+            await StoreAsync(e, new KvkScoresResource(1241), TestFixtures.Load<KvkScoresDto>("kvk_scores.json")!);
+        if (storeOpponent)
+            await StoreAsync(e, new KingdomResource(1305), TestFixtures.Load<KingdomDetailDto>("kingdom_boards.json")!);
+        return e;
+    }
+
+    [Fact]
+    public async Task A_kvk_page_whose_kingdom_is_still_fetching_shows_the_scores_and_the_head_to_head_notice()
+    {
+        using var e = await KvkEnvAsync(storeScores: true, storeOpponent: false);
+        var held = Gate();
+        e.Fake.Kingdom.Gate = held.Task;
+        var opponentKey = new KingdomResource(1305).Key;
+
+        var page = e.GetAsync("/kvk/1241");
+        await e.RunOutTheBudgetAsync(() => e.Fake.Kingdom.Calls > 0, page);
+        var res = await page;
+        var body = await res.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Contains("kvk-side-score", body); // the matchup and its scores are there
+        Assert.DoesNotContain("data-block=\"head-to-head\"", body);
+        Assert.Contains("data-block=\"head-to-head-fetching\"", body);
+        Assert.Contains(Noticed(opponentKey), body);
+        Assert.Equal(1, Regex.Count(body, "data-fetching-key"));
+        AssertReloadFallbacks(body);
+        Assert.False(held.Task.IsCompleted);
+
+        held.SetResult();
+        Assert.True(await Eventually.UntilAsync(() => !e.Lane.InFlight(opponentKey)));
+        var filled = await BodyAsync(e.GetAsync("/kvk/1241"));
+        Assert.Contains("data-block=\"head-to-head\"", filled);
+        Assert.DoesNotContain("data-fetching-key", filled);
+        Assert.DoesNotContain("data-problem", filled);
+    }
+
+    [Fact]
+    public async Task A_kvk_page_whose_scores_are_still_fetching_shows_the_matchup_and_the_scores_notice()
+    {
+        using var e = await KvkEnvAsync(storeScores: false, storeOpponent: true);
+        var held = Gate();
+        e.Fake.KvkScores.Gate = held.Task;
+        var scoresKey = new KvkScoresResource(1241).Key;
+
+        var page = e.GetAsync("/kvk/1241");
+        await e.RunOutTheBudgetAsync(() => e.Fake.KvkScores.Calls > 0, page);
+        var res = await page;
+        var body = await res.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Contains("data-side=\"opponent\"", body);
+        Assert.Contains(Noticed(scoresKey), body);
+        Assert.Equal(1, Regex.Count(body, "data-fetching-key"));
+        AssertReloadFallbacks(body);
+
+        held.SetResult();
+        Assert.True(await Eventually.UntilAsync(() => !e.Lane.InFlight(scoresKey)));
+        var filled = await BodyAsync(e.GetAsync("/kvk/1241"));
+        Assert.Contains("kvk-side-score", filled);
+        Assert.DoesNotContain("data-fetching-key", filled);
+        Assert.DoesNotContain("data-problem", filled);
+    }
+
+    [Fact]
+    public async Task A_kvk_page_with_everything_ready_has_no_fetching_notice()
+    {
+        using var e = await KvkEnvAsync(storeScores: true, storeOpponent: true);
+
+        var body = await BodyAsync(e.GetAsync("/kvk/1241"));
+
+        Assert.Contains("data-block=\"head-to-head\"", body);
+        Assert.DoesNotContain("data-fetching-key", body);
+        Assert.DoesNotContain("data-problem", body);
+        Assert.DoesNotContain("data-block=\"head-to-head-fetching\"", body);
+    }
+
+    [Fact]
+    public async Task A_kvk_page_whose_kingdom_failed_for_good_just_leaves_the_comparison_out()
+    {
+        using var e = await KvkEnvAsync(storeScores: true, storeOpponent: false);
+        e.Fake.Kingdom.Returns(MightPulseStatus.NotFound);
+
+        var body = await BodyAsync(e.GetAsync("/kvk/1241"));
+
+        Assert.Contains("kvk-side-score", body);
+        Assert.DoesNotContain("data-block=\"head-to-head", body);
+        Assert.DoesNotContain("data-fetching-key", body);
+        Assert.DoesNotContain("data-problem", body);
     }
 
     [Fact]

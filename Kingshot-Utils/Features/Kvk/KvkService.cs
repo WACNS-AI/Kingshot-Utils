@@ -57,6 +57,9 @@ public sealed class KvkService(IMightPulseClient client, KvkMatchupIndex? index 
         var homeStats = home.Status == MightPulseStatus.Ok ? home.Value?.Kingdom : null;
         var oppStats = opp.Status == MightPulseStatus.Ok ? opp.Value?.Kingdom : null;
 
+        // A resource the lane is still fetching is said so on the page; a failed one just leaves its part out.
+        var scoresFetching = SecondaryFetching.From(scores);
+
         var days = PrepDays.Build(s?.Days);
         var vm = new KvkVm
         {
@@ -75,6 +78,8 @@ public sealed class KvkService(IMightPulseClient client, KvkMatchupIndex? index 
             UpdatedAt = s?.UpdatedAt,
             Days = days,
             HeadToHead = HeadToHead.Build(homeStats, oppStats),
+            ScoresFetching = scoresFetching,
+            HeadToHeadFetching = scoresFetching is null ? SecondaryFetching.From(home) ?? SecondaryFetching.From(opp) : null,
         };
 
         // Freshness of the page is that of the scores when we have them: they are what changes during a KvK day.
