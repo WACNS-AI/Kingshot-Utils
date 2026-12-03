@@ -27,6 +27,8 @@ internal sealed class DeadlineGenerousSettings(ISiteSettingsService inner) : ISi
 
     public async Task<SiteSettings> GetAsync(CancellationToken ct = default) => Raise(await inner.GetAsync(ct));
 
+    public SiteSettings? Peek() => inner.Peek() is { } s ? Raise(s) : null;
+
     public Task SaveAsync(SiteSettings settings, CancellationToken ct = default) => inner.SaveAsync(settings, ct);
 
     private static SiteSettings Raise(SiteSettings s)
