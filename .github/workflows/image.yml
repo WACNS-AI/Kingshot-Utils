@@ -184,13 +184,18 @@ jobs:
                 echo "dump at rss=${rss}KB" > "$RUNNER_TEMP/heap.txt"
                 timeout 300 "$dd" collect -p "$pid" --type Heap -o "$RUNNER_TEMP/core" >> "$RUNNER_TEMP/heap.txt" 2>&1 || true
                 timeout 400 "$dd" analyze "$RUNNER_TEMP/core" -c "dumpheap -stat" -c exit 2>&1 | tail -n 45 >> "$RUNNER_TEMP/heap.txt" || true
-                timeout 300 "$dd" analyze "$RUNNER_TEMP/core" -c "dumpheap -short -type Microsoft.AspNetCore.TestHost.TestServer" -c exit 2>&1 | grep -E '^[0-9a-fA-F]{8,}$' > "$RUNNER_TEMP/servers.txt" || true
-                echo "TestServer-ish objects on the heap: $(wc -l < "$RUNNER_TEMP/servers.txt")" >> "$RUNNER_TEMP/heap.txt"
+                # One DfaState[] exists per site (its route table), so each one left is a site still reachable.
+                mt=$(grep -E ' Microsoft\.AspNetCore\.Routing\.Matching\.DfaState\[\]$' "$RUNNER_TEMP/heap.txt" | awk '{print $1; exit}')
+                timeout 300 "$dd" analyze "$RUNNER_TEMP/core" -c "dumpheap -short -mt $mt" -c exit 2>&1 | grep -E '^[0-9a-fA-F]{8,}$' > "$RUNNER_TEMP/servers.txt" || true
+                echo "route tables (sites) on the heap: $(wc -l < "$RUNNER_TEMP/servers.txt")" >> "$RUNNER_TEMP/heap.txt"
                 for n in 3 40; do
                   addr=$(sed -n "${n}p" "$RUNNER_TEMP/servers.txt")
                   [ -n "$addr" ] || continue
                   echo "=== gcroot $addr" >> "$RUNNER_TEMP/heap.txt"
-                  timeout 500 "$dd" analyze "$RUNNER_TEMP/core" -c "dumpobj $addr" -c "gcroot $addr" -c exit 2>&1 | grep -vE '^\s*$' | head -n 140 >> "$RUNNER_TEMP/heap.txt" || true
+                  timeout 900 "$dd" analyze "$RUNNER_TEMP/core" -c "gcroot $addr" -c exit > "$RUNNER_TEMP/root-$n.txt" 2>&1 || true
+                  grep -vE '^\s*$' "$RUNNER_TEMP/root-$n.txt" | head -n 90 >> "$RUNNER_TEMP/heap.txt"
+                  echo "   ... (end of that output)" >> "$RUNNER_TEMP/heap.txt"
+                  grep -vE '^\s*$' "$RUNNER_TEMP/root-$n.txt" | tail -n 25 >> "$RUNNER_TEMP/heap.txt"
                 done
                 rm -f "$RUNNER_TEMP/core"
               fi
