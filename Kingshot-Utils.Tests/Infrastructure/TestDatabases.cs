@@ -514,9 +514,25 @@ internal static partial class TestDatabases
         }
     }
 
+    /// <summary>
+    /// Seconds a test connection waits for the server's handshake. A shared CI runner's MySQL can stall a connect for longer than the
+    /// driver's default 15, which failed a random test with "Got timeout reading communication packets"; waiting it out costs nothing
+    /// when the server answers at once. Tests only: production connection strings are not touched.
+    /// </summary>
+    public const int ConnectTimeoutSeconds = 60;
+
+    /// <summary>The connection string with the test connect timeout (a longer one already in it is kept).</summary>
+    public static string WithConnectTimeout(string connectionString)
+    {
+        var builder = new MySqlConnectionStringBuilder(connectionString);
+        if (builder.ConnectionTimeout < ConnectTimeoutSeconds)
+            builder.ConnectionTimeout = ConnectTimeoutSeconds;
+        return builder.ConnectionString;
+    }
+
     private static MySqlConnection Open(string serverConnectionString)
     {
-        var conn = new MySqlConnection(serverConnectionString);
+        var conn = new MySqlConnection(WithConnectTimeout(serverConnectionString));
         conn.Open();
         return conn;
     }
