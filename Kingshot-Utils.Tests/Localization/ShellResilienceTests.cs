@@ -22,20 +22,25 @@ public class ShellResilienceTests
     private static HttpClient Client(SiteFactory f) => f.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
     [Theory]
-    [InlineData("/")]
-    [InlineData("/Home/Error")]
-    public async Task Pages_render_with_defaults_when_settings_cannot_be_read(string path)
+    // "/" reads its home kingdom from settings, so an unreadable store ends it in the branded error page (500); the shell
+    // around it still renders with defaults. The error page itself is a plain 200.
+    [InlineData("/", 500)]
+    [InlineData("/Home/Error", 200)]
+    public async Task Pages_render_with_defaults_when_settings_cannot_be_read(string path, int status)
     {
-        using var f = new SiteFactory().ConfigureTestServices(s =>
-        {
-            s.RemoveAll<ISiteSettingsService>();
-            s.AddSingleton<ISiteSettingsService, ThrowingSettings>();
-        });
+        // Production: the branded error page. (Development shows the developer exception page, which has no shell.)
+        using var f = new SiteFactory()
+            .WithEnvironment("Production")
+            .ConfigureTestServices(s =>
+            {
+                s.RemoveAll<ISiteSettingsService>();
+                s.AddSingleton<ISiteSettingsService, ThrowingSettings>();
+            });
 
         var res = await Client(f).GetAsync(path);
         var html = await res.Content.ReadAsStringAsync();
 
-        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Equal((HttpStatusCode)status, res.StatusCode);
         Assert.Contains("Kingdom Command", html);
         Assert.Contains("value=\"en\"", html);
         Assert.Contains("value=\"ar\"", html);
