@@ -13,7 +13,11 @@ public sealed class FeatureAccessException(string code) : ArgumentException(code
 /// <summary>Per-feature audience settings, cached in memory (single instance) and dropped on every save.</summary>
 public sealed class FeatureAccessStore(IMySqlDb db, PlanService plans, TimeProvider time)
 {
+    /// <summary>After a failed load, reads rethrow the same failure for this long without asking the database again.</summary>
+    public static readonly TimeSpan FailureLifetime = TimeSpan.FromSeconds(5);
+
     private readonly SemaphoreSlim _gate = new(1, 1);
+    private readonly FailureMemory _failures = new(time, FailureLifetime);
     private volatile IReadOnlyDictionary<string, string>? _cache;
     private int _version;
 
@@ -23,6 +27,7 @@ public sealed class FeatureAccessStore(IMySqlDb db, PlanService plans, TimeProvi
         {
             return cached;
         }
+        _failures.ThrowIfRecent();
 
         await _gate.WaitAsync(ct);
         try
@@ -31,9 +36,21 @@ public sealed class FeatureAccessStore(IMySqlDb db, PlanService plans, TimeProvi
             {
                 return again;
             }
+            _failures.ThrowIfRecent();
 
             var version = Volatile.Read(ref _version);
-            var rows = await db.QueryAsync<Row>("SELECT feature_key AS FeatureKey, audience AS Audience FROM feature_access", null, ct: ct);
+            IReadOnlyList<Row> rows;
+            try
+            {
+                rows = await db.QueryAsync<Row>("SELECT feature_key AS FeatureKey, audience AS Audience FROM feature_access", null, ct: ct);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _failures.Remember(ex);
+                throw;
+            }
+
+            _failures.Clear();
             var stored = rows.ToDictionary(r => r.FeatureKey, r => r.Audience, StringComparer.Ordinal);
             var all = FeatureCatalog
                 .All.ToDictionary(f => f.Key, f => stored.GetValueOrDefault(f.Key) ?? f.Audience, StringComparer.Ordinal)
@@ -78,6 +95,7 @@ public sealed class FeatureAccessStore(IMySqlDb db, PlanService plans, TimeProvi
         {
             Interlocked.Increment(ref _version);
             _cache = null;
+            _failures.Clear();
         }
         finally
         {

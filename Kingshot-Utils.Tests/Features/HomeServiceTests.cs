@@ -56,7 +56,7 @@ public class HomeServiceTests
         var options = Options.Create(new MightPulseOptions());
         return new HomeService(
             new Kingshot_Utils.Accounts.HomeKingdomResolver(
-                new SafeSiteSettings(new MemorySettings(settings), NullLogger<SafeSiteSettings>.Instance),
+                new MemorySettings(settings),
                 new Kingshot_Utils.Accounts.CurrentVisitor(null),
                 new Kingshot_Utils.Accounts.UserHomeStore(null!)
             ),
@@ -260,7 +260,8 @@ public class HomeServiceTests
     {
         public Task<SiteSettings> GetAsync(CancellationToken ct = default) => throw new InvalidOperationException("settings store is down");
 
-        public Task SaveAsync(SiteSettings settings, CancellationToken ct = default) => throw new InvalidOperationException("settings store is down");
+        public Task SaveAsync(SiteSettings settings, CancellationToken ct = default) =>
+            throw new InvalidOperationException("settings store is down");
     }
 
     /// <summary>A full site (real stores and services, fake MightPulse) with home 1241 / NAM on the site clock.</summary>
@@ -276,7 +277,12 @@ public class HomeServiceTests
     /// The home service as the page gets it, built from the site's own stores. <paramref name="userId"/> is the signed-in
     /// visitor; <paramref name="breakFeedAndCalendar"/> gives the feed and the calendar a settings store that throws.
     /// </summary>
-    private static HomeService FullService(RedeemEnv env, IAccessService? access = null, long? userId = null, bool breakFeedAndCalendar = false)
+    private static HomeService FullService(
+        RedeemEnv env,
+        IAccessService? access = null,
+        long? userId = null,
+        bool breakFeedAndCalendar = false
+    )
     {
         var sp = env.Site.Services.CreateScope().ServiceProvider;
         var acc = access ?? new Access();
@@ -287,12 +293,18 @@ public class HomeServiceTests
         var redeem = sp.GetRequiredService<GiftRedeemService>();
         var visitor = new CurrentVisitor(
             userId is { } uid
-                ? new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, uid.ToString(CultureInfo.InvariantCulture))], "test"))
+                ? new ClaimsPrincipal(
+                    new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, uid.ToString(CultureInfo.InvariantCulture))], "test")
+                )
                 : null
         );
 
         return new HomeService(
-            new HomeKingdomResolver(sp.GetRequiredService<SafeSiteSettings>(), new CurrentVisitor(null), sp.GetRequiredService<UserHomeStore>()),
+            new HomeKingdomResolver(
+                sp.GetRequiredService<ISiteSettingsService>(),
+                new CurrentVisitor(null),
+                sp.GetRequiredService<UserHomeStore>()
+            ),
             sp.GetRequiredService<AllianceService>(),
             sp.GetRequiredService<KingdomService>(),
             sp.GetRequiredService<KvkService>(),

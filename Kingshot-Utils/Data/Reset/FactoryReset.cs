@@ -56,6 +56,7 @@ public sealed class FactoryReset(IMySqlDb db, IHostApplicationLifetime lifetime,
     /// <returns>True when a pending reset was finished.</returns>
     public static async Task<bool> FinishPendingAsync(IMySqlDb db, ILogger? logger = null, CancellationToken ct = default)
     {
+        using var lane = DbLane.UseBackground(); // the finish can drop many tables: background pool and timeout
         await using var conn = await db.OpenAsync(false, ct);
         var hasTable = await conn.ExecuteScalarAsync<int>(
             new CommandDefinition(
