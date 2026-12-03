@@ -134,6 +134,17 @@ public sealed record SiteSettings
     /// <summary>Images waiting to be saved. When the queue is full, new ones are skipped and fetched again later.</summary>
     public int ImageQueueLimit { get; init; } = 2000;
 
+    public const int MinClaimRunWorkers = 1;
+    public const int MaxClaimRunWorkers = 8;
+    public const int MinClaimRunKeepDays = 1;
+    public const int MaxClaimRunKeepDays = 90;
+
+    /// <summary>Claim runs ("Claim all", "Redeem now") that may redeem codes side by side. The rest wait their turn.</summary>
+    public int ClaimRunWorkers { get; init; } = 2;
+
+    /// <summary>Finished claim runs are kept this many days, then deleted.</summary>
+    public int ClaimRunKeepDays { get; init; } = 7;
+
     // ---------------------------------------------------------------- crawler (Admin → Crawler) --
 
     /// <summary>The crawler walks kingdoms → alliances → players and re-fetches stored data. Off until the owner turns it on.</summary>
