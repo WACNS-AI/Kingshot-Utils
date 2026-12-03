@@ -176,10 +176,29 @@ jobs:
                 timeout 300 "$HOME/.dotnet/tools/dotnet-stack" report -p "$pid" > "$RUNNER_TEMP/stacks-full.txt" 2>&1 || true
                 awk '/^Thread \(/ { if (k != "") c[k]++; k = ""; n = 0; next } NF && n < 7 { gsub(/^ +/, ""); k = k " <- " $0; n++ } END { if (k != "") c[k]++; for (x in c) print c[x] " threads" x }' "$RUNNER_TEMP/stacks-full.txt" | sort -rn > "$RUNNER_TEMP/stacks.txt" || true
               fi
+              # Once, when the test process passes 1.5 GB: a heap dump, the largest types in it, and what keeps two old
+              # (long since disposed) test servers reachable.
+              rss=$(ps -o rss= -p "$pid" 2>/dev/null | tr -d ' ')
+              if [ "${rss:-0}" -gt 1500000 ] && [ ! -e "$RUNNER_TEMP/heap.txt" ]; then
+                dd="$HOME/.dotnet/tools/dotnet-dump"
+                echo "dump at rss=${rss}KB" > "$RUNNER_TEMP/heap.txt"
+                timeout 300 "$dd" collect -p "$pid" --type Heap -o "$RUNNER_TEMP/core" >> "$RUNNER_TEMP/heap.txt" 2>&1 || true
+                timeout 400 "$dd" analyze "$RUNNER_TEMP/core" -c "dumpheap -stat" -c exit 2>&1 | tail -n 45 >> "$RUNNER_TEMP/heap.txt" || true
+                timeout 300 "$dd" analyze "$RUNNER_TEMP/core" -c "dumpheap -short -type Microsoft.AspNetCore.TestHost.TestServer" -c exit 2>&1 | grep -E '^[0-9a-fA-F]{8,}$' > "$RUNNER_TEMP/servers.txt" || true
+                echo "TestServer-ish objects on the heap: $(wc -l < "$RUNNER_TEMP/servers.txt")" >> "$RUNNER_TEMP/heap.txt"
+                for n in 3 40; do
+                  addr=$(sed -n "${n}p" "$RUNNER_TEMP/servers.txt")
+                  [ -n "$addr" ] || continue
+                  echo "=== gcroot $addr" >> "$RUNNER_TEMP/heap.txt"
+                  timeout 500 "$dd" analyze "$RUNNER_TEMP/core" -c "dumpobj $addr" -c "gcroot $addr" -c exit 2>&1 | grep -vE '^\s*$' | head -n 140 >> "$RUNNER_TEMP/heap.txt" || true
+                done
+                rm -f "$RUNNER_TEMP/core"
+              fi
               sleep 4
             done
           ) &
           dotnet tool install -g dotnet-stack > /dev/null 2>&1 || true
+          dotnet tool install -g dotnet-dump > /dev/null 2>&1 || true
           dotnet test Kingshot-Utils.Tests -c Release \
             --logger "trx;LogFileName=results.trx" --results-directory TestResults \
             -- xUnit.MaxParallelThreads=2
@@ -189,6 +208,7 @@ jobs:
         run: |
           nproc; free -m | head -n 2
           echo "--- test sites never disposed, by creator"; head -n 80 "$RUNNER_TEMP/site-leaks.txt" || true
+          echo "--- heap"; cut -c1-400 "$RUNNER_TEMP/heap.txt" || true
           echo "--- thread names in the test process"; cat "$RUNNER_TEMP/threads.txt" || true
           echo "--- call stacks, grouped"; head -n 25 "$RUNNER_TEMP/stacks.txt" | cut -c1-1500 || true
           echo "--- raw stack dump (start)"; head -n 60 "$RUNNER_TEMP/stacks-full.txt" || true
