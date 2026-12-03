@@ -81,7 +81,7 @@ public sealed class RequestDeadlineMiddleware(RequestDelegate next, SafeSiteSett
             && !original.IsCancellationRequested
         )
         {
-            await GiveUpAsync(context, seconds);
+            await GiveUpAsync(context, kind, seconds);
         }
         finally
         {
@@ -93,7 +93,7 @@ public sealed class RequestDeadlineMiddleware(RequestDelegate next, SafeSiteSett
         endpoint.Metadata.GetMetadata<RequestDeadlineAttribute>()?.Kind
         ?? (context.Request.Path.StartsWithSegments("/admin") ? DeadlineKind.Admin : DeadlineKind.Public);
 
-    private static async Task GiveUpAsync(HttpContext context, int seconds)
+    private static async Task GiveUpAsync(HttpContext context, DeadlineKind kind, int seconds)
     {
         var logger = context.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger<RequestDeadlineMiddleware>();
         var response = context.Response;
@@ -101,20 +101,22 @@ public sealed class RequestDeadlineMiddleware(RequestDelegate next, SafeSiteSett
         {
             // Too late for a clean answer; cutting the connection tells the browser the page is incomplete.
             logger.LogInformation(
-                "{Method} {Path} passed its {Seconds}s deadline after the response had started; connection aborted",
+                "{Method} {Path} passed its {Seconds}s {Kind} deadline after the response had started; connection aborted",
                 context.Request.Method,
                 context.Request.Path.Value,
-                seconds
+                seconds,
+                kind
             );
             context.Abort();
             return;
         }
 
-        logger.LogInformation(
-            "{Method} {Path} passed its {Seconds}s deadline; answered 503",
+        logger.LogWarning(
+            "{Method} {Path} passed its {Seconds}s {Kind} deadline; answered 503",
             context.Request.Method,
             context.Request.Path.Value,
-            seconds
+            seconds,
+            kind
         );
         foreach (var header in new[]
         {
