@@ -32,7 +32,8 @@ public sealed class AdminController(
     AccountService accounts,
     CurrentVisitor visitor,
     TimeProvider time,
-    BackupGate backupGate
+    BackupGate backupGate,
+    IBackupExport backupExport
 ) : Controller
 {
     private static readonly string[] DoneCodes = ["saved", "cache", "cached-on", "cached-off", "password", "backup-busy"];
@@ -361,14 +362,15 @@ public sealed class AdminController(
         if (!backupGate.TryEnter())
             return RedirectToTab(AdminTab.Controls, "backup-busy");
 
-        // The dump goes to a temp file, not memory. DeleteOnClose removes it when the framework disposes the stream after
-        // sending, or as soon as this method disposes it on a failure.
+        // The dump goes to a temp file, not memory. The gate covers the whole backup, the download included: it is released
+        // when the response has finished (or was aborted), which is after the framework has disposed the file (DeleteOnClose).
+        // Every other path releases it here, once the file is gone.
         FileStream? file = null;
         var handedOff = false;
         try
         {
-            var path = Path.Combine(Path.GetTempPath(), "kingshot-backup-" + Guid.NewGuid().ToString("N") + ".sql");
-            var stream = new FileStream(
+            var path = Path.Combine(backupGate.TempDirectory, "kingshot-backup-" + Guid.NewGuid().ToString("N") + ".sql");
+            file = new FileStream(
                 path,
                 FileMode.CreateNew,
                 FileAccess.ReadWrite,
@@ -376,30 +378,32 @@ public sealed class AdminController(
                 81920,
                 FileOptions.DeleteOnClose | FileOptions.Asynchronous
             );
-            file = stream;
 
             await using (var conn = await db.OpenAsync(readOnly: false, ct))
             {
-                // The library is synchronous; keep it off the request thread. It is not given the request's token: once the
-                // export starts it cannot be stopped, and the gate must not be released while it still writes.
-                await Task.Run(() =>
-                {
-                    using var cmd = conn.CreateCommand();
-                    using var backup = new MySqlBackup(cmd);
-                    backup.ExportToStream(stream);
-                });
+                // Awaited to its end, whatever it did, before this method can delete the file. A cancelled request stops the
+                // export at its next write, and the cancellation then reaches the deadline middleware.
+                await backupExport.RunAsync(conn, file, ct);
             }
 
-            stream.Position = 0;
+            ct.ThrowIfCancellationRequested();
+            file.Position = 0;
             Response.Headers.CacheControl = "no-store";
+            Response.OnCompleted(() =>
+            {
+                backupGate.Exit();
+                return Task.CompletedTask;
+            });
             handedOff = true;
-            return File(stream, "application/sql", $"kingshot-{DateTime.UtcNow:yyyyMMdd}.sql");
+            return File(file, "application/sql", $"kingshot-{DateTime.UtcNow:yyyyMMdd}.sql");
         }
         finally
         {
-            backupGate.Exit();
             if (!handedOff)
+            {
                 file?.Dispose();
+                backupGate.Exit();
+            }
         }
     }
 
