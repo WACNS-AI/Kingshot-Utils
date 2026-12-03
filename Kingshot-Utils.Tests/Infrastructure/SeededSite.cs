@@ -91,7 +91,7 @@ public sealed class SeededSite : IAsyncDisposable
     public Task<UserSession> UserAsync() => UserSession.SignedInAsync(Factory, UserIdentity);
 
     /// <summary>A client with no cookies that does not follow redirects.</summary>
-    public HttpClient Guest() => Factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+    public HttpClient Guest() => Factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, BaseAddress = Factory.ClientOptions.BaseAddress });
 
     public static async Task<SeededSite> CreateAsync(Action<SiteFactory>? configure = null)
     {
@@ -110,7 +110,7 @@ public sealed class SeededSite : IAsyncDisposable
         var site = new SeededSite(factory, fake);
         try
         {
-            _ = factory.Server; // boot
+            factory.StartServer(); // boot; unlike the Server property, this also works when the site was set up with UseKestrel
             await site.SeedAsync();
         }
         catch
