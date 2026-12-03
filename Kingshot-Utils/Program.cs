@@ -170,6 +170,7 @@ builder.Services.AddScoped<Kingshot_Utils.Accounts.HomeKingdomResolver>();
 builder.Services.AddScoped<Kingshot_Utils.Features.Scout.ScoutHubBuilder>();
 builder.Services.AddScoped<Kingshot_Utils.Access.BrowseOtherGate>();
 builder.Services.AddSingleton<LoginThrottle>();
+builder.Services.AddSingleton<Kingshot_Utils.Admin.BackupGate>();
 builder.Services.AddSingleton<Kingshot_Utils.Accounts.AccountService>();
 builder.Services.AddScoped<AdminCredentialService>();
 builder.Services.AddSingleton<ISiteSettingsService, SiteSettingsService>();

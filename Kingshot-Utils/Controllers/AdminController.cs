@@ -31,10 +31,11 @@ public sealed class AdminController(
     IMySqlDb db,
     AccountService accounts,
     CurrentVisitor visitor,
-    TimeProvider time
+    TimeProvider time,
+    BackupGate backupGate
 ) : Controller
 {
-    private static readonly string[] DoneCodes = ["saved", "cache", "cached-on", "cached-off", "password"];
+    private static readonly string[] DoneCodes = ["saved", "cache", "cached-on", "cached-off", "password", "backup-busy"];
     private static readonly char[] CultureSeparators = [',', ';', ' ', '\n', '\r', '\t'];
 
     private string ClientKey => HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
@@ -357,24 +358,49 @@ public sealed class AdminController(
     [RequestDeadline(DeadlineKind.Long)]
     public async Task<IActionResult> Backup(CancellationToken ct)
     {
-        var dump = new MemoryStream();
-        await using (var conn = await db.OpenAsync(readOnly: false, ct))
+        if (!backupGate.TryEnter())
+            return RedirectToTab(AdminTab.Controls, "backup-busy");
+
+        // The dump goes to a temp file, not memory. DeleteOnClose removes it when the framework disposes the stream after
+        // sending, or as soon as this method disposes it on a failure.
+        FileStream? file = null;
+        var handedOff = false;
+        try
         {
-            // The library is synchronous; keep it off the request thread.
-            await Task.Run(
-                () =>
+            var path = Path.Combine(Path.GetTempPath(), "kingshot-backup-" + Guid.NewGuid().ToString("N") + ".sql");
+            var stream = new FileStream(
+                path,
+                FileMode.CreateNew,
+                FileAccess.ReadWrite,
+                FileShare.None,
+                81920,
+                FileOptions.DeleteOnClose | FileOptions.Asynchronous
+            );
+            file = stream;
+
+            await using (var conn = await db.OpenAsync(readOnly: false, ct))
+            {
+                // The library is synchronous; keep it off the request thread. It is not given the request's token: once the
+                // export starts it cannot be stopped, and the gate must not be released while it still writes.
+                await Task.Run(() =>
                 {
                     using var cmd = conn.CreateCommand();
                     using var backup = new MySqlBackup(cmd);
-                    backup.ExportToStream(dump);
-                },
-                ct
-            );
-        }
+                    backup.ExportToStream(stream);
+                });
+            }
 
-        dump.Position = 0;
-        Response.Headers.CacheControl = "no-store";
-        return File(dump, "application/sql", $"kingshot-{DateTime.UtcNow:yyyyMMdd}.sql");
+            stream.Position = 0;
+            Response.Headers.CacheControl = "no-store";
+            handedOff = true;
+            return File(stream, "application/sql", $"kingshot-{DateTime.UtcNow:yyyyMMdd}.sql");
+        }
+        finally
+        {
+            backupGate.Exit();
+            if (!handedOff)
+                file?.Dispose();
+        }
     }
 
     // ------------------------------------------------------------ password --
