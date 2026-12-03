@@ -38,10 +38,10 @@ public sealed class DbOptions
             );
         }
 
-        var webPool = configuration.GetValue("Db:WebPoolSize", DefaultWebPoolSize);
-        var backgroundPool = configuration.GetValue("Db:BackgroundPoolSize", DefaultBackgroundPoolSize);
-        var webTimeout = configuration.GetValue("Db:WebCommandTimeoutSeconds", DefaultWebCommandTimeoutSeconds);
-        var backgroundTimeout = configuration.GetValue("Db:BackgroundCommandTimeoutSeconds", DefaultBackgroundCommandTimeoutSeconds);
+        var webPool = ReadPositive(configuration, "Db:WebPoolSize", DefaultWebPoolSize);
+        var backgroundPool = ReadPositive(configuration, "Db:BackgroundPoolSize", DefaultBackgroundPoolSize);
+        var webTimeout = ReadPositive(configuration, "Db:WebCommandTimeoutSeconds", DefaultWebCommandTimeoutSeconds);
+        var backgroundTimeout = ReadPositive(configuration, "Db:BackgroundCommandTimeoutSeconds", DefaultBackgroundCommandTimeoutSeconds);
 
         var ro = configuration["ConnectionStrings:ReadOnly"];
         return new DbOptions
@@ -51,6 +51,13 @@ public sealed class DbOptions
             BackgroundConnectionString = Normalize(def, backgroundPool, backgroundTimeout),
             BackgroundPoolSize = backgroundPool,
         };
+    }
+
+    /// <summary>A pool size or timeout must be at least 1: zero or a negative value would become an unlimited or wrapped setting.</summary>
+    private static int ReadPositive(IConfiguration configuration, string key, int fallback)
+    {
+        var value = configuration.GetValue(key, fallback);
+        return value >= 1 ? value : throw new InvalidOperationException($"{key} must be at least 1 (it is {value}).");
     }
 
     private static string Normalize(string connectionString, int poolSize, int commandTimeoutSeconds)

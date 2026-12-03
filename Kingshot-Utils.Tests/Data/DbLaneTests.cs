@@ -1,7 +1,9 @@
 using Kingshot_Utils.Data;
+using Kingshot_Utils.Data.Reset;
 using Kingshot_Utils.Jobs;
 using Kingshot_Utils.Tests.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 using MySqlConnector;
 
 namespace Kingshot_Utils.Tests.Data;
@@ -96,5 +98,62 @@ public class DbLaneTests
 
         Assert.Equal(DbLaneKind.Background, inside);
         Assert.Equal(DbLaneKind.Web, DbLane.Now);
+    }
+
+    [Fact]
+    public async Task Start_up_migrations_run_in_the_background_lane()
+    {
+        var db = new LaneRecordingDb();
+        var runner = new MigrationRunner(db, NullLogger<MigrationRunner>.Instance);
+
+        // The recording db stops the run at its first connection, so no database is needed.
+        await Assert.ThrowsAsync<InvalidOperationException>(() => runner.ApplyPendingAsync(CancellationToken.None));
+
+        Assert.Equal(DbLaneKind.Background, db.LaneAtOpen);
+    }
+
+    [Fact]
+    public async Task Factory_reset_finish_runs_in_the_background_lane()
+    {
+        var db = new LaneRecordingDb();
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => FactoryReset.FinishPendingAsync(db, NullLogger.Instance));
+
+        Assert.Equal(DbLaneKind.Background, db.LaneAtOpen);
+    }
+
+    /// <summary>Records the lane when a connection is requested, then fails the call. Every other member is unused by these tests.</summary>
+    private sealed class LaneRecordingDb : IMySqlDb
+    {
+        public DbLaneKind? LaneAtOpen { get; private set; }
+
+        public Task<MySqlConnection> OpenAsync(bool readOnly = false, CancellationToken ct = default)
+        {
+            LaneAtOpen = DbLane.Now;
+            throw new InvalidOperationException("stop after recording the lane");
+        }
+
+        public Task<int> ExecuteAsync(string sql, object? param = null, CancellationToken ct = default) =>
+            throw new NotSupportedException();
+
+        public Task<T?> ExecuteScalarAsync<T>(string sql, object? param = null, CancellationToken ct = default) =>
+            throw new NotSupportedException();
+
+        public Task<IReadOnlyList<T>> QueryAsync<T>(
+            string sql,
+            object? param = null,
+            bool readOnly = false,
+            CancellationToken ct = default
+        ) => throw new NotSupportedException();
+
+        public Task<T?> QuerySingleOrDefaultAsync<T>(
+            string sql,
+            object? param = null,
+            bool readOnly = false,
+            CancellationToken ct = default
+        ) => throw new NotSupportedException();
+
+        public Task InTransactionAsync(Func<MySqlConnection, MySqlTransaction, Task> work, CancellationToken ct = default) =>
+            throw new NotSupportedException();
     }
 }

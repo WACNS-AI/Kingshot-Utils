@@ -25,9 +25,10 @@ public static class DbLane
     }
 
     /// <summary>
-    /// Runs <paramref name="work"/> on its own execution flow in the background lane. A long-running background loop
-    /// must start this way: the synchronous part of an async method runs on the caller's flow, so a scope opened
-    /// directly inside it would stay set for the caller (host start-up, request handling) after the first await.
+    /// Runs <paramref name="work"/> on its own execution flow in the background lane. The non-async starters need it
+    /// (DataReset.StartAsync, BackgroundRefreshQueue.StartAsync): a scope opened in them would be set on the host's
+    /// start-up flow. Loops use the same wrapper, so every background entry point follows one pattern and only the
+    /// loop's own flow carries the lane.
     /// </summary>
     internal static Task RunInBackgroundAsync(Func<Task> work) =>
         Task.Run(async () =>
