@@ -28,11 +28,14 @@ public class ShellResilienceTests
     [InlineData("/Home/Error", 200)]
     public async Task Pages_render_with_defaults_when_settings_cannot_be_read(string path, int status)
     {
-        using var f = new SiteFactory().ConfigureTestServices(s =>
-        {
-            s.RemoveAll<ISiteSettingsService>();
-            s.AddSingleton<ISiteSettingsService, ThrowingSettings>();
-        });
+        // Production: the branded error page. (Development shows the developer exception page, which has no shell.)
+        using var f = new SiteFactory()
+            .WithEnvironment("Production")
+            .ConfigureTestServices(s =>
+            {
+                s.RemoveAll<ISiteSettingsService>();
+                s.AddSingleton<ISiteSettingsService, ThrowingSettings>();
+            });
 
         var res = await Client(f).GetAsync(path);
         var html = await res.Content.ReadAsStringAsync();

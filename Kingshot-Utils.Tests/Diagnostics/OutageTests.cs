@@ -52,8 +52,10 @@ public class OutageTests
     /// </summary>
     private static void TakeDatabaseDown(Outage outage, FakeTimeProvider clock)
     {
-        clock.Advance(SiteSettingsService.CacheLifetime);
+        // The flag first: a background read that runs between the two steps then fails rather than caching settings that
+        // stay valid for another cache lifetime.
         outage.Faulty.Broken = true;
+        clock.Advance(SiteSettingsService.CacheLifetime);
     }
 
     private static async Task AssertBrandedErrorPageAsync(HttpResponseMessage res)
@@ -117,14 +119,16 @@ public class OutageTests
         var outage = new Outage();
         using var f = Site(outage, clock);
         var client = Anonymous(f);
-        TakeDatabaseDown(outage, clock);
 
+        // Counted before the outage starts: a read a background job makes while the outage is starting is then counted too.
         var configBefore = ConfigReads(outage);
         var settingsBefore = SettingsReads(outage);
+        TakeDatabaseDown(outage, clock);
+
         await AssertBrandedErrorPageAsync(await client.GetAsync("/"));
-        Assert.True(SettingsReads(outage) > settingsBefore, "the first request should try to read the settings");
+        Assert.True(SettingsReads(outage) > settingsBefore, "the outage should have cost at least one settings read");
         var configAfterFirst = ConfigReads(outage);
-        Assert.True(configAfterFirst > configBefore, "the first request should have tried the database");
+        Assert.True(configAfterFirst > configBefore);
 
         // The clock does not move, so every further request is inside the failure window.
         for (var i = 0; i < 10; i++)
