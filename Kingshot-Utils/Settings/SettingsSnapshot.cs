@@ -1,15 +1,14 @@
 using Kingshot_Utils.DomainEvents;
-using Kingshot_Utils.Settings;
 
-namespace Kingshot_Utils.Access;
+namespace Kingshot_Utils.Settings;
 
 /// <summary>
-/// The site settings the rate limiters read on every request, kept in memory so a limiter never waits for the database.
+/// The site settings that request paths read synchronously (rate limits, the image queue), kept in memory so they never wait for the database.
 /// A saved change arrives through <see cref="SiteSettingsChanged"/>. A copy older than <see cref="RefreshAfter"/> (at
 /// start-up, or after a failed read) is reloaded in the background, one read at a time. Until the first read the built-in
 /// defaults apply.
 /// </summary>
-public sealed class RateLimitSettings(ISiteSettingsService settings, TimeProvider time, ILogger<RateLimitSettings> logger)
+public sealed class SettingsSnapshot(ISiteSettingsService settings, TimeProvider time, ILogger<SettingsSnapshot> logger)
     : IDomainEventHandler<SiteSettingsChanged>
 {
     public static readonly TimeSpan RefreshAfter = TimeSpan.FromSeconds(30);

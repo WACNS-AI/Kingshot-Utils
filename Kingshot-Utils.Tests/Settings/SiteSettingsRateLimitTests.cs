@@ -47,6 +47,7 @@ public class SiteSettingsRateLimitTests
 
         Assert.Equal(600, s.GlobalPerIpPermitsPerMinute);
         Assert.Equal(240, s.ImagePerIpPermitsPerMinute);
+        Assert.Equal(2000, s.ImageQueueLimit);
     }
 
     [Fact]
@@ -55,7 +56,14 @@ public class SiteSettingsRateLimitTests
         using var f = new SiteFactory();
         await f
             .Services.GetRequiredService<ISiteSettingsService>()
-            .SaveAsync(new SiteSettings { GlobalPerIpPermitsPerMinute = 1200, ImagePerIpPermitsPerMinute = 90 });
+            .SaveAsync(
+                new SiteSettings
+                {
+                    GlobalPerIpPermitsPerMinute = 1200,
+                    ImagePerIpPermitsPerMinute = 90,
+                    ImageQueueLimit = 500,
+                }
+            );
 
         var fresh = new SiteSettingsService(
             f.Services.GetRequiredService<IMySqlDb>(),
@@ -65,6 +73,7 @@ public class SiteSettingsRateLimitTests
 
         Assert.Equal(1200, s.GlobalPerIpPermitsPerMinute);
         Assert.Equal(90, s.ImagePerIpPermitsPerMinute);
+        Assert.Equal(500, s.ImageQueueLimit);
     }
 
     [Fact]
@@ -78,13 +87,21 @@ public class SiteSettingsRateLimitTests
         var res = await owner.PostFormAsync(
             "/admin/settings",
             "/admin/settings",
-            Form(new() { ["GlobalPerIpPermitsPerMinute"] = "900", ["ImagePerIpPermitsPerMinute"] = "300" })
+            Form(
+                new()
+                {
+                    ["GlobalPerIpPermitsPerMinute"] = "900",
+                    ["ImagePerIpPermitsPerMinute"] = "300",
+                    ["ImageQueueLimit"] = "5000",
+                }
+            )
         );
 
         Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
         var s = await Settings(f);
         Assert.Equal(900, s.GlobalPerIpPermitsPerMinute);
         Assert.Equal(300, s.ImagePerIpPermitsPerMinute);
+        Assert.Equal(5000, s.ImageQueueLimit);
     }
 
     [Theory]
@@ -92,6 +109,8 @@ public class SiteSettingsRateLimitTests
     [InlineData("GlobalPerIpPermitsPerMinute", "6001")]
     [InlineData("ImagePerIpPermitsPerMinute", "29")]
     [InlineData("ImagePerIpPermitsPerMinute", "2001")]
+    [InlineData("ImageQueueLimit", "99")]
+    [InlineData("ImageQueueLimit", "20001")]
     public async Task Out_of_range_values_are_rejected_and_not_persisted(string field, string value)
     {
         var fake = new FakeMightPulseClient();
@@ -117,7 +136,14 @@ public class SiteSettingsRateLimitTests
         using var f = FactoryWith(fake);
         await f
             .Services.GetRequiredService<ISiteSettingsService>()
-            .SaveAsync(new SiteSettings { GlobalPerIpPermitsPerMinute = 700, ImagePerIpPermitsPerMinute = 500 });
+            .SaveAsync(
+                new SiteSettings
+                {
+                    GlobalPerIpPermitsPerMinute = 700,
+                    ImagePerIpPermitsPerMinute = 500,
+                    ImageQueueLimit = 800,
+                }
+            );
         var owner = await AdminSession.SignedInAsync(f);
 
         var res = await owner.PostFormAsync("/admin/settings", "/admin/settings", Form());
@@ -126,6 +152,7 @@ public class SiteSettingsRateLimitTests
         var s = await Settings(f);
         Assert.Equal(700, s.GlobalPerIpPermitsPerMinute);
         Assert.Equal(500, s.ImagePerIpPermitsPerMinute);
+        Assert.Equal(800, s.ImageQueueLimit);
     }
 
     [Fact]
@@ -140,8 +167,10 @@ public class SiteSettingsRateLimitTests
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
         Assert.Contains("name=\"GlobalPerIpPermitsPerMinute\"", html);
         Assert.Contains("name=\"ImagePerIpPermitsPerMinute\"", html);
+        Assert.Contains("name=\"ImageQueueLimit\"", html);
         AssertInputBounds(html, "GlobalPerIpPermitsPerMinute", 60, 6000);
         AssertInputBounds(html, "ImagePerIpPermitsPerMinute", 30, 2000);
+        AssertInputBounds(html, "ImageQueueLimit", 100, 20000);
     }
 
     private static void AssertInputBounds(string html, string name, int min, int max)

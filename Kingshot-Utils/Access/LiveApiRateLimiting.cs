@@ -27,17 +27,17 @@ public static class LiveApiRateLimiting
 
     public static IServiceCollection AddLiveApiRateLimiting(this IServiceCollection services)
     {
-        services.AddSingleton<RateLimitSettings>();
-        services.AddSingleton<IDomainEventHandler<SiteSettingsChanged>>(sp => sp.GetRequiredService<RateLimitSettings>());
+        services.AddSingleton<SettingsSnapshot>();
+        services.AddSingleton<IDomainEventHandler<SiteSettingsChanged>>(sp => sp.GetRequiredService<SettingsSnapshot>());
         return services.AddRateLimiter(o =>
         {
             o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-            // Never reads the database: the limits come from RateLimitSettings, which is kept in memory.
+            // Never reads the database: the limits come from SettingsSnapshot, which is kept in memory.
             o.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(http =>
             {
                 if (Path.HasExtension(http.Request.Path.Value) || http.User.IsInRole(Roles.Owner))
                     return RateLimitPartition.GetNoLimiter("exempt");
-                var permits = http.RequestServices.GetRequiredService<RateLimitSettings>().Current.GlobalPerIpPermitsPerMinute;
+                var permits = http.RequestServices.GetRequiredService<SettingsSnapshot>().Current.GlobalPerIpPermitsPerMinute;
                 return RateLimitPartition.GetFixedWindowLimiter(
                     http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
                     _ => new FixedWindowRateLimiterOptions
@@ -53,7 +53,7 @@ public static class LiveApiRateLimiting
                 ImagesPolicyName,
                 http =>
                 {
-                    var permits = http.RequestServices.GetRequiredService<RateLimitSettings>().Current.ImagePerIpPermitsPerMinute;
+                    var permits = http.RequestServices.GetRequiredService<SettingsSnapshot>().Current.ImagePerIpPermitsPerMinute;
                     return RateLimitPartition.GetFixedWindowLimiter(
                         http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
                         _ => new FixedWindowRateLimiterOptions

@@ -36,6 +36,7 @@ public sealed class SettingsForm
     public int? RequestDeadlineLongSeconds { get; set; }
     public int? GlobalPerIpPermitsPerMinute { get; set; }
     public int? ImagePerIpPermitsPerMinute { get; set; }
+    public int? ImageQueueLimit { get; set; }
 
     public static SettingsForm From(SiteSettings s) =>
         new()
@@ -65,6 +66,7 @@ public sealed class SettingsForm
             RequestDeadlineLongSeconds = s.RequestDeadlineLongSeconds,
             GlobalPerIpPermitsPerMinute = s.GlobalPerIpPermitsPerMinute,
             ImagePerIpPermitsPerMinute = s.ImagePerIpPermitsPerMinute,
+            ImageQueueLimit = s.ImageQueueLimit,
         };
 }
 

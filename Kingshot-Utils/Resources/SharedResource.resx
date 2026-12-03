@@ -2714,4 +2714,7 @@
   <data name="Admin.Settings.ImagePerIpPermitsPerMinuteHelp" xml:space="preserve"><value>Image requests (/img/) one address may make in a minute. 30 to 2000.</value></data>
   <data name="Admin.Error.GlobalPerIpPermitsPerMinuteRange" xml:space="preserve"><value>Page and call requests per minute must be a whole number from 60 to 6000.</value></data>
   <data name="Admin.Error.ImagePerIpPermitsPerMinuteRange" xml:space="preserve"><value>Image requests per minute must be a whole number from 30 to 2000.</value></data>
+  <data name="Admin.Settings.ImageQueueLimit" xml:space="preserve"><value>Image queue limit</value></data>
+  <data name="Admin.Settings.ImageQueueLimitHelp" xml:space="preserve"><value>Images waiting to be saved. When the queue is full, new ones are skipped and fetched again later. 100 to 20000.</value></data>
+  <data name="Admin.Error.ImageQueueLimitRange" xml:space="preserve"><value>The image queue limit must be a whole number from 100 to 20000.</value></data>
 </root>

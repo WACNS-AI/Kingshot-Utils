@@ -127,6 +127,10 @@
                         <input class="form-control num" id="ImagePerIpPermitsPerMinute" name="ImagePerIpPermitsPerMinute" type="number" inputmode="numeric"
                                min="30" max="2000" step="1" required aria-describedby="imagepermits-help" value="@form.ImagePerIpPermitsPerMinute" />
                         <p class="meta" id="imagepermits-help">@L["Admin.Settings.ImagePerIpPermitsPerMinuteHelp"]</p>
+                        <label class="form-label" for="ImageQueueLimit">@L["Admin.Settings.ImageQueueLimit"]</label>
+                        <input class="form-control num" id="ImageQueueLimit" name="ImageQueueLimit" type="number" inputmode="numeric"
+                               min="100" max="20000" step="1" required aria-describedby="imagequeue-help" value="@form.ImageQueueLimit" />
+                        <p class="meta" id="imagequeue-help">@L["Admin.Settings.ImageQueueLimitHelp"]</p>
                     </fieldset>
                 </details>
 

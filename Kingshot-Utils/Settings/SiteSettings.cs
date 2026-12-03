@@ -115,6 +115,8 @@ public sealed record SiteSettings
     public const int MaxGlobalPerIpPermitsPerMinute = 6000;
     public const int MinImagePerIpPermitsPerMinute = 30;
     public const int MaxImagePerIpPermitsPerMinute = 2000;
+    public const int MinImageQueueLimit = 100;
+    public const int MaxImageQueueLimit = 20000;
 
     /// <summary>
     /// Pages and calls one address may make in a minute across the whole site. Static files, the health check and a
@@ -124,6 +126,9 @@ public sealed record SiteSettings
 
     /// <summary>Image requests (<c>/img/…</c>) one address may make in a minute.</summary>
     public int ImagePerIpPermitsPerMinute { get; init; } = 240;
+
+    /// <summary>Images waiting to be saved. When the queue is full, new ones are skipped and fetched again later.</summary>
+    public int ImageQueueLimit { get; init; } = 2000;
 
     // ---------------------------------------------------------------- crawler (Admin → Crawler) --
 

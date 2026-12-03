@@ -204,6 +204,8 @@ public sealed class AdminController(
             && !InRange(imagePermits, SiteSettings.MinImagePerIpPermitsPerMinute, SiteSettings.MaxImagePerIpPermitsPerMinute)
         )
             errors.Add("ImagePerIpPermitsPerMinuteRange");
+        if (form.ImageQueueLimit is { } imageQueue && !InRange(imageQueue, SiteSettings.MinImageQueueLimit, SiteSettings.MaxImageQueueLimit))
+            errors.Add("ImageQueueLimitRange");
 
         var cultures = (form.EnabledCultures ?? "")
             .Split(CultureSeparators, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
@@ -296,6 +298,7 @@ public sealed class AdminController(
                 RequestDeadlineLongSeconds = form.RequestDeadlineLongSeconds ?? current.RequestDeadlineLongSeconds,
                 GlobalPerIpPermitsPerMinute = form.GlobalPerIpPermitsPerMinute ?? current.GlobalPerIpPermitsPerMinute,
                 ImagePerIpPermitsPerMinute = form.ImagePerIpPermitsPerMinute ?? current.ImagePerIpPermitsPerMinute,
+                ImageQueueLimit = form.ImageQueueLimit ?? current.ImageQueueLimit,
             },
             ct
         );

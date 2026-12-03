@@ -21,6 +21,7 @@ public sealed class ImageStore(
     IHttpClientFactory http,
     ISiteSettingsService settings,
     TimeProvider time,
+    SettingsSnapshot snapshot,
     ILogger<ImageStore>? logger = null
 ) : BackgroundService
 {
@@ -36,11 +37,12 @@ public sealed class ImageStore(
 
     private readonly ConcurrentDictionary<string, string> _known = new(StringComparer.Ordinal);
 
-    /// <summary>Links waiting to be recorded. When it is full the new link is dropped (its page still works; the next view queues it again).</summary>
-    private const int PendingLimit = 2000;
-
+    /// <summary>
+    /// Links waiting to be recorded. The queue is capped by <see cref="SiteSettings.ImageQueueLimit"/>, checked by
+    /// <see cref="TryQueue"/>; the channel itself is sized for the largest value the owner may set.
+    /// </summary>
     private readonly Channel<(string Hash, string Source)> _pending = Channel.CreateBounded<(string, string)>(
-        new BoundedChannelOptions(PendingLimit) { SingleReader = true, FullMode = BoundedChannelFullMode.DropWrite }
+        new BoundedChannelOptions(SiteSettings.MaxImageQueueLimit) { SingleReader = true, FullMode = BoundedChannelFullMode.DropWrite }
     );
     private readonly Lock _queueGate = new();
     private readonly ConcurrentDictionary<string, SemaphoreSlim> _fetching = new(StringComparer.Ordinal);
@@ -76,7 +78,7 @@ public sealed class ImageStore(
     private bool TryQueue((string Hash, string Source) item)
     {
         lock (_queueGate)
-            return _pending.Reader.Count < PendingLimit && _pending.Writer.TryWrite(item);
+            return _pending.Reader.Count < snapshot.Current.ImageQueueLimit && _pending.Writer.TryWrite(item);
     }
 
     /// <summary>Links queued and not yet recorded (for tests).</summary>
