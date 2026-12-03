@@ -381,11 +381,25 @@
         if (next.title) {
             document.title = next.title;
         }
-        enhance(main);
-        // The blocks below that wire up page content once at load listen for this, so what was swapped in works like the original.
-        document.dispatchEvent(new CustomEvent("ks:swapped", { detail: main }));
-        window.scrollTo(x, y);
+        try {
+            enhance(main);
+        } finally {
+            // Whatever the enhancements did, the reader keeps their place and the other blocks are told (in that order). The caller
+            // moves focus once this returns.
+            window.scrollTo(x, y);
+            announceSwapped(main);
+        }
         return true;
+    }
+
+    // Tells the blocks that wire up page content once at load that new content is in (they listen for ks:swapped on the document),
+    // so what was swapped in works like the original. It can never break a swap: no event support, or a listener that throws, is ignored.
+    function announceSwapped(main) {
+        try {
+            if (typeof CustomEvent === "function" && typeof document.dispatchEvent === "function") {
+                document.dispatchEvent(new CustomEvent("ks:swapped", { detail: main }));
+            }
+        } catch (e) { /* the swap itself is done */ }
     }
 
     // --- Fetching notice: ask /refresh/status until the data is ready, then swap the page content in -------
