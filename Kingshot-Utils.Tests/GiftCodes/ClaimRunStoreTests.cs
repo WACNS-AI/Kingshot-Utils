@@ -108,6 +108,21 @@ public class ClaimRunStoreTests
     }
 
     [Fact]
+    public async Task A_capped_run_that_is_interrupted_does_not_report_the_cap()
+    {
+        using var env = new RedeemEnv();
+        var store = env.Get<ClaimRunStore>();
+        var run = (await store.TryStartAsync(await UserAsync(env, "a"), Gid, Codes, capped: true, CancellationToken.None))!.Value;
+
+        env.Clock.Advance(ClaimRunStore.LeaseFor + TimeSpan.FromSeconds(1));
+        await store.InterruptExpiredAsync(CancellationToken.None);
+
+        var after = (await store.GetAsync(run, CancellationToken.None))!;
+        Assert.Equal("interrupted", after.Status);
+        Assert.Equal(ClaimStop.None, after.Totals.Stop);
+    }
+
+    [Fact]
     public async Task Recovery_leaves_a_run_with_a_current_lease_alone()
     {
         using var env = new RedeemEnv();
