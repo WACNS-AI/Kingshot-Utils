@@ -41,10 +41,14 @@ Logs on the server: `/var/log/kingshot-deploy.log`, `/var/log/kingshot-backup.lo
 
 ## Guard rails: health check, self-heal, memory limits
 
-- **Health check.** The app container runs `dotnet Kingshot-Utils.dll --healthcheck` every 30 seconds. That asks the site
-  for `/healthz` on port 8080 and exits 0 for any answer, including 503 when the database is down. It exits 1 when
-  nothing answers within 4 seconds. Three failures in a row mark the container `unhealthy`. Failures during its first
-  180 seconds (`start_period`) do not count. The check never starts the site: it returns before any start-up work.
+- **Health check.** The check is defined in the image (`HEALTHCHECK` in the `Dockerfile`), not in the compose files. The
+  app container runs `dotnet Kingshot-Utils.dll --healthcheck` every 30 seconds. That asks the site for `/healthz` on
+  port 8080 and exits 0 for any answer, including 503 when the database is down. It exits 1 when nothing answers within
+  4 seconds. Three failures in a row mark the container `unhealthy`. Failures during its first 180 seconds
+  (`start_period`) do not count. The check never starts the site: it returns before any start-up work.
+- **Rollbacks.** A rollback runs the current compose file against an older image. An image built before this change has
+  no health check, so it is never marked unhealthy and the self-heal job leaves it alone. See
+  [deploy.md](deploy.md#roll-back-oracle-server).
 - **Self-heal.** Compose does not restart an unhealthy container, so `setup.sh` installs `/etc/cron.d/kingshot-heal`,
   which runs every minute and restarts only the `app` container when it is unhealthy. It never touches the database.
   `/var/log/kingshot-heal.log` gets a line only when it restarts something.

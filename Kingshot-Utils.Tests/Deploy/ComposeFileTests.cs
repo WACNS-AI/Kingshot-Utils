@@ -30,11 +30,39 @@ public class ComposeFileTests
     }
 
     [Fact]
-    public void The_app_has_a_healthcheck_and_every_service_a_memory_limit()
+    public void The_image_carries_the_health_check()
+    {
+        // In the image, not in compose: a rollback runs the current compose file against an older image, and an older
+        // image has no check, so the self-heal job leaves it alone.
+        var line = Read("Dockerfile").Split('\n').Select(l => l.TrimEnd('\r')).Single(l => l.StartsWith("HEALTHCHECK "));
+
+        foreach (
+            var part in new[]
+            {
+                "--interval=30s",
+                "--timeout=10s",
+                "--retries=3",
+                "--start-period=180s",
+                "\"dotnet\", \"Kingshot-Utils.dll\", \"--healthcheck\"",
+            }
+        )
+            Assert.Contains(part, line);
+    }
+
+    [Fact]
+    public void Compose_files_do_not_define_the_app_health_check()
+    {
+        // Same reason as above: the health check comes from the image, so a rollback to an image without it is not
+        // judged by a check from the current compose file.
+        Assert.DoesNotContain("healthcheck:", ServiceBlock(Read("deploy", "oracle", "compose.yml"), "app"));
+        Assert.DoesNotContain("healthcheck:", ServiceBlock(Read("docker-compose.yml"), "app"));
+    }
+
+    [Fact]
+    public void Every_service_has_a_memory_limit()
     {
         var compose = Read("deploy", "oracle", "compose.yml");
 
-        Assert.Contains("--healthcheck", ServiceBlock(compose, "app"));
         foreach (var service in new[] { "db", "app", "cloudflared" })
             Assert.Contains("mem_limit:", ServiceBlock(compose, service));
     }

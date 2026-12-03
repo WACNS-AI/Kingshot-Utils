@@ -35,15 +35,9 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    # /healthz answers 200 or 503 while the site is running, so a database outage is not a failed check. A hung app does
-    # not answer and turns unhealthy; Compose does not restart it, so deploy/oracle/setup.sh installs a minute-by-minute
-    # job that restarts only this container when it is unhealthy.
-    healthcheck:
-      test: ["CMD", "dotnet", "Kingshot-Utils.dll", "--healthcheck"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 180s
+    # The health check is defined in the image (HEALTHCHECK in the Dockerfile), not here: this file is also used to roll
+    # back to older images, and those have no check. Compose uses the image's check and does not restart an unhealthy
+    # container; deploy/oracle/setup.sh restarts it.
     mem_limit: 3g
     # Time for a restart to finish before a SIGKILL (a frozen app never acts on the SIGTERM).
     stop_grace_period: 30s

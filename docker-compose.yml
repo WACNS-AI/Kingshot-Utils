@@ -21,12 +21,6 @@ services:
     build: .
     image: kingshot-utils
     restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "dotnet", "Kingshot-Utils.dll", "--healthcheck"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 180s
     depends_on:
       db:
         condition: service_healthy
