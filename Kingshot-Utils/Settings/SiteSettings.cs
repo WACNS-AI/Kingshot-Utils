@@ -75,6 +75,8 @@ public sealed record SiteSettings
     public const int MaxSummaryTimeoutSeconds = 120;
     public const int MinTrafficMaxWindowDays = 1;
     public const int MaxTrafficMaxWindowDays = 3650;
+    public const int MinUsageCheckSeconds = 5;
+    public const int MaxUsageCheckSeconds = 120;
 
     /// <summary>Rows per page on public lists before they split into pages.</summary>
     public int ListPageSize { get; init; } = 25;
@@ -91,6 +93,8 @@ public sealed record SiteSettings
     /// <summary>The widest date range the traffic summary will cover, in days.</summary>
     public int TrafficMaxWindowDays { get; init; } = 90;
 
+    /// <summary>A background API key usage check that runs longer than this many seconds is cancelled and shown as failed.</summary>
+    public int UsageCheckSeconds { get; init; } = 30;
     // ---------------------------------------------------------------- request deadlines (Admin → Settings) --
 
     public const int MinRequestDeadlinePublicSeconds = 3;
@@ -108,6 +112,27 @@ public sealed record SiteSettings
 
     /// <summary>The same for slow owner actions: backup, imports, data reset.</summary>
     public int RequestDeadlineLongSeconds { get; init; } = 120;
+
+    // ---------------------------------------------------------------- site-wide limits (Admin → Settings) --
+
+    public const int MinGlobalPerIpPermitsPerMinute = 60;
+    public const int MaxGlobalPerIpPermitsPerMinute = 6000;
+    public const int MinImagePerIpPermitsPerMinute = 30;
+    public const int MaxImagePerIpPermitsPerMinute = 2000;
+    public const int MinImageQueueLimit = 100;
+    public const int MaxImageQueueLimit = 20000;
+
+    /// <summary>
+    /// Pages and calls one address may make in a minute across the whole site. Static files, the health check and a
+    /// signed-in owner are not counted. A refused request gets the 429 page.
+    /// </summary>
+    public int GlobalPerIpPermitsPerMinute { get; init; } = 600;
+
+    /// <summary>Image requests (<c>/img/…</c>) one address may make in a minute.</summary>
+    public int ImagePerIpPermitsPerMinute { get; init; } = 240;
+
+    /// <summary>Images waiting to be saved. When the queue is full, new ones are skipped and fetched again later.</summary>
+    public int ImageQueueLimit { get; init; } = 2000;
 
     // ---------------------------------------------------------------- crawler (Admin → Crawler) --
 

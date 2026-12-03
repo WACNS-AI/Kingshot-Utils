@@ -10,39 +10,36 @@ namespace Kingshot_Utils.Controllers;
 [Authorize(Policy = AdminAuth.OwnerPolicy)]
 public sealed class AdminKeysController(ApiKeyStore store, ApiKeyAccountStore accounts, IApiKeyTester tester, ApiKeyPool pool, ApiKeyUsageService usage) : Controller
 {
-    private static readonly string[] DoneCodes = ["added", "enabled", "disabled", "deleted", "checked", "check-failed", "group-saved"];
+    private static readonly string[] DoneCodes = ["added", "enabled", "disabled", "deleted", "checked", "check-failed", "group-saved", "checking"];
 
     public const int LabelMaxLength = 80;
     public const int KeyMinLength = 8;
     public const int KeyMaxLength = 200;
 
     [HttpGet("")]
-    public async Task<IActionResult> Index(string? done, CancellationToken ct) =>
-        View(await PageAsync([], null, DoneCodes.FirstOrDefault(c => string.Equals(c, done, StringComparison.Ordinal)), ct));
+    public async Task<IActionResult> Index(string? done, CancellationToken ct)
+    {
+        // The page shows the last finished check only; the first visit (no check yet) starts one in the background.
+        usage.StartFirstCheckIfNeeded();
+        return View(await PageAsync([], null, DoneCodes.FirstOrDefault(c => string.Equals(c, done, StringComparison.Ordinal)), ct));
+    }
+
+    /// <summary>Starts a usage check in the background (a second press while one runs starts nothing).</summary>
+    [HttpPost("check")]
+    [ValidateAntiForgeryToken]
+    public IActionResult CheckUsage()
+    {
+        usage.StartCheck();
+        return Redirect("/admin/keys?done=checking");
+    }
 
     private async Task<AdminKeysPageModel> PageAsync(IReadOnlyList<string> errors, string? label, string? done, CancellationToken ct, int? selectedAccountId = null)
     {
         var keys = await store.ListAsync(ct);
         var accountList = await accounts.ListAsync(ct);
-        ApiKeyUsageSummary summary = new([], 0, 0, 0, 0, 0);
-        using (var budget = CancellationTokenSource.CreateLinkedTokenSource(ct))
-        {
-            budget.CancelAfter(TimeSpan.FromSeconds(2));
-            try
-            {
-                foreach (var key in keys.Where(k => k.TierCheckedUtc is null && !k.Undecryptable))
-                    await CheckAsync(key.Id, budget.Token);
-                summary = await usage.GetAsync(budget.Token);
-            }
-            catch (OperationCanceledException) when (!ct.IsCancellationRequested && budget.IsCancellationRequested)
-            {
-                // Management controls remain available while the provider is unavailable.
-            }
-        }
-
-        keys = await store.ListAsync(ct);
         await pool.EnsureLoadedAsync(ct);
-        return new AdminKeysPageModel(keys, pool.Snapshot(), summary, errors, label, done,
+        var summary = usage.Last?.Summary ?? new ApiKeyUsageSummary([], 0, 0, 0, 0, 0);
+        return new AdminKeysPageModel(keys, pool.Snapshot(), summary, usage.Status(), errors, label, done,
             accountList, selectedAccountId ?? accountList.FirstOrDefault(a => a.GroupKey == "default")?.Id);
     }
 
@@ -136,6 +133,7 @@ public sealed record AdminKeysPageModel(
     IReadOnlyList<ApiKeyRecord> Keys,
     IReadOnlyList<ApiKeyHealth> Health,
     ApiKeyUsageSummary Usage,
+    UsageCheckStatus Check,
     IReadOnlyList<string> Errors,
     string? Label,
     string? Done,

@@ -31,9 +31,13 @@ public sealed class SettingsForm
     public int? SummaryCacheSeconds { get; set; }
     public int? SummaryTimeoutSeconds { get; set; }
     public int? TrafficMaxWindowDays { get; set; }
+    public int? UsageCheckSeconds { get; set; }
     public int? RequestDeadlinePublicSeconds { get; set; }
     public int? RequestDeadlineAdminSeconds { get; set; }
     public int? RequestDeadlineLongSeconds { get; set; }
+    public int? GlobalPerIpPermitsPerMinute { get; set; }
+    public int? ImagePerIpPermitsPerMinute { get; set; }
+    public int? ImageQueueLimit { get; set; }
 
     public static SettingsForm From(SiteSettings s) =>
         new()
@@ -58,9 +62,13 @@ public sealed class SettingsForm
             SummaryCacheSeconds = s.SummaryCacheSeconds,
             SummaryTimeoutSeconds = s.SummaryTimeoutSeconds,
             TrafficMaxWindowDays = s.TrafficMaxWindowDays,
+            UsageCheckSeconds = s.UsageCheckSeconds,
             RequestDeadlinePublicSeconds = s.RequestDeadlinePublicSeconds,
             RequestDeadlineAdminSeconds = s.RequestDeadlineAdminSeconds,
             RequestDeadlineLongSeconds = s.RequestDeadlineLongSeconds,
+            GlobalPerIpPermitsPerMinute = s.GlobalPerIpPermitsPerMinute,
+            ImagePerIpPermitsPerMinute = s.ImagePerIpPermitsPerMinute,
+            ImageQueueLimit = s.ImageQueueLimit,
         };
 }
 

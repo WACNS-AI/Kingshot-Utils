@@ -128,6 +128,7 @@ public sealed record AdminUsagePageModel(
     string Range,
     ApiUsageSummary Summary,
     ApiKeyUsageSummary Live,
+    UsageCheckStatus Check,
     int BackgroundToday,
     SiteCallsToday SiteToday,
     QuotaForm Form,
@@ -147,8 +148,19 @@ public sealed class AdminUsageController(ApiCallLog calls, ApiKeyUsageService ke
     [HttpGet("")]
     public async Task<IActionResult> Index(string? range, string? done, CancellationToken ct)
     {
+        // The page shows the last finished check only; the first visit (no check yet) starts one in the background.
+        keyUsage.StartFirstCheckIfNeeded();
         var s = await settings.GetAsync(ct);
-        return View(await PageAsync(range, QuotaForm.From(s), s, [], done == "saved" ? done : null, ct));
+        return View(await PageAsync(range, QuotaForm.From(s), s, [], done is "saved" or "checking" ? done : null, ct));
+    }
+
+    /// <summary>Starts a usage check in the background. Returns to the Status tab when asked to (the only other place with the button).</summary>
+    [HttpPost("check")]
+    [ValidateAntiForgeryToken]
+    public IActionResult CheckUsage([FromForm] string? returnUrl)
+    {
+        keyUsage.StartCheck();
+        return Redirect((returnUrl == "/admin/status" ? "/admin/status" : "/admin/usage") + "?done=checking");
     }
 
     private async Task<AdminUsagePageModel> PageAsync(
@@ -173,7 +185,8 @@ public sealed class AdminUsageController(ApiCallLog calls, ApiKeyUsageService ke
         return new AdminUsagePageModel(
             range,
             await calls.SummaryAsync(from, now.AddSeconds(1), ct),
-            await keyUsage.GetAsync(ct),
+            keyUsage.Last?.Summary ?? new ApiKeyUsageSummary([], 0, 0, 0, 0, 0),
+            keyUsage.Status(),
             await calls.CallsTodayAsync(ApiCallSource.Background, ct),
             await calls.SiteCallsTodayAsync(ct),
             form,

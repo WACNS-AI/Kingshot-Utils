@@ -43,6 +43,7 @@
                 <a href="/admin/keys">@L["Admin.Status.KeysMoved"]</a>
             </div>
             <p class="meta">@L["Admin.Status.FirstKeyQuota"]</p>
+            <partial name="_UsageCheck" model='(status.Check, "/admin/usage/check", "/admin/status")' />
             <dl class="admin-status">
                 <div class="admin-status-item">
                     <dt>@L["Admin.Status.KeyTier"]</dt>

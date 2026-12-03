@@ -34,6 +34,33 @@ public class RedeemExitsTests
         return (new RedeemExits(protector, new NoWaitPacer(), clock), s, clock);
     }
 
+    /// <summary>A disposed client fails at once with ObjectDisposedException; a live one fails only on the cancelled token.</summary>
+    private static async Task<Exception?> SendCancelledAsync(HttpMessageInvoker client)
+    {
+        using var cts = new CancellationTokenSource();
+        await cts.CancelAsync();
+        return await Record.ExceptionAsync(() =>
+            client.SendAsync(new HttpRequestMessage(HttpMethod.Get, "http://203.0.113.1/"), cts.Token)
+        );
+    }
+
+    [Fact]
+    public async Task Retired_exits_are_disposed_after_five_minutes()
+    {
+        var (exits, s, clock) = Make(proxies: 1, direct: false);
+        var retired = exits.All(s).Single().Client!;
+
+        // The owner turns the direct connection on: the proxy exit is rebuilt and retired.
+        exits.All(s with { GiftRedeemUseDirect = true });
+        clock.Advance(TimeSpan.FromMinutes(4));
+        exits.All(s with { GiftRedeemUseDirect = false }); // a rebuild before five minutes: still in use
+        Assert.IsNotType<ObjectDisposedException>(await SendCancelledAsync(retired));
+
+        clock.Advance(TimeSpan.FromMinutes(1));
+        exits.All(s with { GiftRedeemUseDirect = true }); // a rebuild after five minutes disposes it
+        Assert.IsType<ObjectDisposedException>(await SendCancelledAsync(retired));
+    }
+
     [Fact]
     public async Task A_busy_exit_is_not_handed_out_again_until_released()
     {

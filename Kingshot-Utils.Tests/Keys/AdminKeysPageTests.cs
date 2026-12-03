@@ -33,7 +33,11 @@ public class AdminKeysPageTests
     }
 
     private static SiteFactory Factory(FakeTester tester) =>
-        new SiteFactory().WithConfig("MightPulse:ApiKey", "").ConfigureTestServices(s => s.AddSingleton<IApiKeyTester>(tester));
+        new SiteFactory().WithConfig("MightPulse:ApiKey", "").ConfigureTestServices(s =>
+        {
+            s.AddSingleton<IApiKeyTester>(tester);
+            s.AddSingleton<IMightPulseClientFactory>(new FakeMightPulseClientFactory(new FakeMightPulseClient()));
+        });
 
     private static Dictionary<string, string> AddForm(string label = "main", string key = Secret) =>
         new() { ["label"] = label, ["key"] = key, ["accountId"] = "1" };
@@ -220,9 +224,10 @@ public class AdminKeysPageTests
         Assert.True(paid.Mighty);
         Assert.Contains("data-key-tier=\"mighty\"", await (await owner.GetAsync("/admin/keys")).Content.ReadAsStringAsync());
 
-        // A key stored before plans were recorded is checked once when the page opens.
+        // A key stored before plans were recorded is checked by the background usage check.
         tester.Mighty = false;
         var old = await store.AddAsync("old", "kss_zzzzzzzzzzzzzzzz9999");
+        await UsageCheckTestSupport.CheckedAsync(f);
         var html = await (await owner.GetAsync("/admin/keys")).Content.ReadAsStringAsync();
         Assert.Matches($"data-key-id=\"{old}\"[\\s\\S]*?data-key-tier=\"free\"", html);
         Assert.DoesNotContain("kss_zzzzzzzzzzzzzzzz9999", html);

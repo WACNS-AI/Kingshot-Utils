@@ -3,6 +3,7 @@ using Kingshot_Utils.Data.Reset;
 using Kingshot_Utils.Search;
 using Kingshot_Utils.Tests.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
+using MySqlConnector;
 
 namespace Kingshot_Utils.Tests.Data;
 
@@ -207,5 +208,32 @@ public class DataResetTests
         var sizes = await f.Services.GetRequiredService<DataReset>().SizesAsync();
         Assert.Equal(4, sizes.Count);
         Assert.All(sizes.Values, s => Assert.True(s.Bytes >= 0 && s.Rows >= 0));
+    }
+
+    [Fact]
+    public async Task Reset_reports_a_lock_wait_instead_of_hanging()
+    {
+        using var f = new SiteFactory();
+        var reset = f.Services.GetRequiredService<DataReset>();
+
+        // Another session holds a read lock on the first table of the group: the wipe must give up on it, not wait forever.
+        await using var holder = new MySqlConnection(f.DefaultConnectionString);
+        await holder.OpenAsync();
+        await using (var locking = new MySqlCommand("LOCK TABLES stored_resources READ", holder))
+            await locking.ExecuteNonQueryAsync();
+        try
+        {
+            Assert.True(await reset.TryStartAsync([DataGroup.GameData], "owner"));
+            await reset.Completion.WaitAsync(TimeSpan.FromSeconds(15));
+
+            var status = await reset.StatusAsync();
+            Assert.Equal("Failed", status.State);
+            Assert.Contains("stored_resources", status.Error);
+        }
+        finally
+        {
+            await using var unlock = new MySqlCommand("UNLOCK TABLES", holder);
+            await unlock.ExecuteNonQueryAsync();
+        }
     }
 }

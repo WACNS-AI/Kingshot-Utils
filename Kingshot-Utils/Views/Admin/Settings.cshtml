@@ -107,6 +107,10 @@
                         <input class="form-control num" id="PerIpPermitsPerMinute" name="PerIpPermitsPerMinute" type="number" inputmode="numeric"
                                min="1" max="600" step="1" required aria-describedby="permits-help" value="@form.PerIpPermitsPerMinute" />
                         <p class="meta" id="permits-help">@L["Admin.Settings.PermitsHelp"]</p>
+                        <label class="form-label" for="UsageCheckSeconds">@L["Admin.Settings.UsageCheckSeconds"]</label>
+                        <input class="form-control num" id="UsageCheckSeconds" name="UsageCheckSeconds" type="number" inputmode="numeric"
+                               min="5" max="120" step="1" required aria-describedby="usagecheck-seconds-help" value="@form.UsageCheckSeconds" />
+                        <p class="meta" id="usagecheck-seconds-help">@L["Admin.Settings.UsageCheckSecondsHelp"]</p>
                         <label class="form-label" for="RequestDeadlinePublicSeconds">@L["Admin.Settings.RequestDeadlinePublicSeconds"]</label>
                         <input class="form-control num" id="RequestDeadlinePublicSeconds" name="RequestDeadlinePublicSeconds" type="number" inputmode="numeric"
                                min="3" max="60" step="1" required aria-describedby="deadlinepublic-help" value="@form.RequestDeadlinePublicSeconds" />
@@ -119,6 +123,18 @@
                         <input class="form-control num" id="RequestDeadlineLongSeconds" name="RequestDeadlineLongSeconds" type="number" inputmode="numeric"
                                min="30" max="600" step="1" required aria-describedby="deadlinelong-help" value="@form.RequestDeadlineLongSeconds" />
                         <p class="meta" id="deadlinelong-help">@L["Admin.Settings.RequestDeadlineLongSecondsHelp"]</p>
+                        <label class="form-label" for="GlobalPerIpPermitsPerMinute">@L["Admin.Settings.GlobalPerIpPermitsPerMinute"]</label>
+                        <input class="form-control num" id="GlobalPerIpPermitsPerMinute" name="GlobalPerIpPermitsPerMinute" type="number" inputmode="numeric"
+                               min="60" max="6000" step="1" required aria-describedby="globalpermits-help" value="@form.GlobalPerIpPermitsPerMinute" />
+                        <p class="meta" id="globalpermits-help">@L["Admin.Settings.GlobalPerIpPermitsPerMinuteHelp"]</p>
+                        <label class="form-label" for="ImagePerIpPermitsPerMinute">@L["Admin.Settings.ImagePerIpPermitsPerMinute"]</label>
+                        <input class="form-control num" id="ImagePerIpPermitsPerMinute" name="ImagePerIpPermitsPerMinute" type="number" inputmode="numeric"
+                               min="30" max="2000" step="1" required aria-describedby="imagepermits-help" value="@form.ImagePerIpPermitsPerMinute" />
+                        <p class="meta" id="imagepermits-help">@L["Admin.Settings.ImagePerIpPermitsPerMinuteHelp"]</p>
+                        <label class="form-label" for="ImageQueueLimit">@L["Admin.Settings.ImageQueueLimit"]</label>
+                        <input class="form-control num" id="ImageQueueLimit" name="ImageQueueLimit" type="number" inputmode="numeric"
+                               min="100" max="20000" step="1" required aria-describedby="imagequeue-help" value="@form.ImageQueueLimit" />
+                        <p class="meta" id="imagequeue-help">@L["Admin.Settings.ImageQueueLimitHelp"]</p>
                     </fieldset>
                 </details>
 

@@ -36,7 +36,7 @@ public sealed class AdminController(
     IBackupExport backupExport
 ) : Controller
 {
-    private static readonly string[] DoneCodes = ["saved", "cache", "cached-on", "cached-off", "password", "backup-busy"];
+    private static readonly string[] DoneCodes = ["saved", "cache", "cached-on", "cached-off", "password", "backup-busy", "checking"];
     private static readonly char[] CultureSeparators = [',', ';', ' ', '\n', '\r', '\t'];
 
     private string ClientKey => HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
@@ -50,7 +50,7 @@ public sealed class AdminController(
 
     private static bool InRange(int value, int min, int max) => value >= min && value <= max;
 
-    // Only the Status page calls the usage endpoint; the other pages render without a MightPulse call.
+    // No page calls the usage endpoint while it renders: usage shown is the last finished check (see ApiKeyUsageService).
     private async Task<AdminPageModel> PageAsync(
         AdminTab tab,
         SiteSettings settings,
@@ -177,6 +177,11 @@ public sealed class AdminController(
         )
             errors.Add("SummaryTimeoutRange");
         if (
+            form.UsageCheckSeconds is { } usageCheckSeconds
+            && !InRange(usageCheckSeconds, SiteSettings.MinUsageCheckSeconds, SiteSettings.MaxUsageCheckSeconds)
+        )
+            errors.Add("UsageCheckSecondsRange");
+        if (
             form.TrafficMaxWindowDays is { } windowDays
             && !InRange(windowDays, SiteSettings.MinTrafficMaxWindowDays, SiteSettings.MaxTrafficMaxWindowDays)
         )
@@ -196,6 +201,18 @@ public sealed class AdminController(
             && !InRange(longDeadline, SiteSettings.MinRequestDeadlineLongSeconds, SiteSettings.MaxRequestDeadlineLongSeconds)
         )
             errors.Add("RequestDeadlineLongSecondsRange");
+        if (
+            form.GlobalPerIpPermitsPerMinute is { } globalPermits
+            && !InRange(globalPermits, SiteSettings.MinGlobalPerIpPermitsPerMinute, SiteSettings.MaxGlobalPerIpPermitsPerMinute)
+        )
+            errors.Add("GlobalPerIpPermitsPerMinuteRange");
+        if (
+            form.ImagePerIpPermitsPerMinute is { } imagePermits
+            && !InRange(imagePermits, SiteSettings.MinImagePerIpPermitsPerMinute, SiteSettings.MaxImagePerIpPermitsPerMinute)
+        )
+            errors.Add("ImagePerIpPermitsPerMinuteRange");
+        if (form.ImageQueueLimit is { } imageQueue && !InRange(imageQueue, SiteSettings.MinImageQueueLimit, SiteSettings.MaxImageQueueLimit))
+            errors.Add("ImageQueueLimitRange");
 
         var cultures = (form.EnabledCultures ?? "")
             .Split(CultureSeparators, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
@@ -282,10 +299,14 @@ public sealed class AdminController(
                 AdminListPageSize = form.AdminListPageSize ?? current.AdminListPageSize,
                 SummaryCacheSeconds = form.SummaryCacheSeconds ?? current.SummaryCacheSeconds,
                 SummaryTimeoutSeconds = form.SummaryTimeoutSeconds ?? current.SummaryTimeoutSeconds,
+                UsageCheckSeconds = form.UsageCheckSeconds ?? current.UsageCheckSeconds,
                 TrafficMaxWindowDays = form.TrafficMaxWindowDays ?? current.TrafficMaxWindowDays,
                 RequestDeadlinePublicSeconds = form.RequestDeadlinePublicSeconds ?? current.RequestDeadlinePublicSeconds,
                 RequestDeadlineAdminSeconds = form.RequestDeadlineAdminSeconds ?? current.RequestDeadlineAdminSeconds,
                 RequestDeadlineLongSeconds = form.RequestDeadlineLongSeconds ?? current.RequestDeadlineLongSeconds,
+                GlobalPerIpPermitsPerMinute = form.GlobalPerIpPermitsPerMinute ?? current.GlobalPerIpPermitsPerMinute,
+                ImagePerIpPermitsPerMinute = form.ImagePerIpPermitsPerMinute ?? current.ImagePerIpPermitsPerMinute,
+                ImageQueueLimit = form.ImageQueueLimit ?? current.ImageQueueLimit,
             },
             ct
         );

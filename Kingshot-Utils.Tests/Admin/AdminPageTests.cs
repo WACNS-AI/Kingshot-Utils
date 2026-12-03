@@ -253,9 +253,21 @@ public class AdminPageTests
     public async Task Status_shows_the_key_tier(bool? mighty, string tier, string text)
     {
         var fake = new FakeMightPulseClient();
-        fake.Usage.Returns(new UsageDto { Ok = true, Mighty = mighty });
-        using var f = FactoryWith(fake);
+        fake.Usage.Returns(new UsageDto
+        {
+            Ok = true,
+            Mighty = mighty,
+            Daily = new UsageWindowDto { Used = 1, Limit = 10 },
+            Minute = new UsageWindowDto { Used = 1, Limit = 10 },
+        });
+        using var f = new SiteFactory().ConfigureTestServices(s =>
+        {
+            s.AddSingleton<IMightPulseClientFactory>(new FakeMightPulseClientFactory(fake));
+            s.AddSingleton<IApiKeyTester>(new UsageCheckTestSupport.FixedApiKeyTester(MightPulseStatus.Ok, false));
+        });
+        await f.Services.GetRequiredService<ApiKeyStore>().AddAsync("main", "kss_abcdef1234567890WXYZ");
         var owner = await AdminSession.SignedInAsync(f);
+        await UsageCheckTestSupport.CheckedAsync(f);
 
         var html = await (await owner.GetAsync("/admin/status")).Content.ReadAsStringAsync();
 
@@ -676,20 +688,70 @@ public class AdminPageTests
         Assert.Contains("name=\"next\"", password);
     }
 
-    [Fact]
-    public async Task Pages_other_than_status_do_not_call_the_usage_endpoint()
+    /// <summary>Counts plan checks; answers at once so a check that does run never stalls a test.</summary>
+    private sealed class CountingTester : IApiKeyTester
     {
-        var fake = new FakeMightPulseClient();
-        using var f = FactoryWith(fake);
+        public int Calls;
+
+        public Task<ApiKeyCheck> TestAsync(string key, CancellationToken ct = default)
+        {
+            Interlocked.Increment(ref Calls);
+            return Task.FromResult(new ApiKeyCheck(MightPulseStatus.Ok, false));
+        }
+    }
+
+    [Fact]
+    public async Task No_admin_page_starts_an_outside_call_while_it_renders()
+    {
+        // Any outside call made by a page would be recorded by the factory or the tester, and its answer never comes.
+        var factory = new FakeMightPulseClientFactory(new FakeMightPulseClient { UsageGate = new TaskCompletionSource().Task });
+        var tester = new CountingTester();
+        using var f = new SiteFactory().WithConfig("MightPulse:ApiKey", "").ConfigureTestServices(s =>
+        {
+            s.AddSingleton<IMightPulseClientFactory>(factory);
+            s.AddSingleton<IApiKeyTester>(tester);
+        });
+        await f.Services.GetRequiredService<ApiKeyStore>().AddAsync("main", "kss_abcdef1234567890WXYZ");
         var owner = await AdminSession.SignedInAsync(f);
-        var before = fake.Usage.Calls;
 
-        foreach (var url in new[] { "/admin/settings", "/admin/controls", "/admin/password" })
-            Assert.Equal(HttpStatusCode.OK, (await owner.GetAsync(url)).StatusCode);
-        Assert.Equal(before, fake.Usage.Calls);
+        // Pages that show no provider data: they return at once and start nothing.
+        foreach (
+            var url in new[]
+            {
+                "/admin",
+                "/admin/settings",
+                "/admin/controls",
+                "/admin/password",
+                "/admin/api-accounts",
+                "/admin/users",
+                "/admin/access",
+                "/admin/plans",
+                "/admin/traffic",
+                "/admin/audit",
+                "/admin/site-log",
+                "/admin/events",
+                "/admin/history",
+                "/admin/style",
+                "/admin/crawler",
+                "/admin/providers",
+                "/admin/blocking",
+                "/admin/claims",
+                "/admin/gift-codes",
+                "/admin/gift-redeem",
+                "/admin/bear-hunt",
+            }
+        )
+            Assert.Equal(HttpStatusCode.OK, (await owner.GetAsync(url).WaitAsync(TimeSpan.FromSeconds(10))).StatusCode);
+        Assert.Empty(factory.Requests);
+        Assert.Equal(0, tester.Calls);
 
-        Assert.Equal(HttpStatusCode.OK, (await owner.GetAsync("/admin/status")).StatusCode);
-        Assert.Equal(before + 1, fake.Usage.Calls);
+        // Pages that show the usage: each returns at once. Only the first visit starts the one background check.
+        foreach (var url in new[] { "/admin/keys", "/admin/usage", "/admin/status", "/admin/keys", "/admin/usage", "/admin/status" })
+            Assert.Equal(HttpStatusCode.OK, (await owner.GetAsync(url).WaitAsync(TimeSpan.FromSeconds(10))).StatusCode);
+        for (var i = 0; i < 500 && factory.Requests.Count == 0; i++)
+            await Task.Delay(10);
+        Assert.Single(factory.Requests);
+        Assert.Equal(1, tester.Calls);
     }
 
     [Fact]
@@ -701,6 +763,7 @@ public class AdminPageTests
         using var f = new SiteFactory().ConfigureTestServices(s =>
         {
             s.AddSingleton<IMightPulseClient>(new FakeMightPulseClient());
+            s.AddSingleton<IMightPulseClientFactory>(new FakeMightPulseClientFactory(new FakeMightPulseClient()));
             s.AddSingleton<IApiKeyStore>(keys);
         });
         var settings = f.Services.GetRequiredService<ISiteSettingsService>();
@@ -726,6 +789,7 @@ public class AdminPageTests
         using var f = new SiteFactory().ConfigureTestServices(s =>
         {
             s.AddSingleton<IMightPulseClient>(new FakeMightPulseClient());
+            s.AddSingleton<IMightPulseClientFactory>(new FakeMightPulseClientFactory(new FakeMightPulseClient()));
             s.AddSingleton<IApiKeyStore>(keys);
         });
         var owner = await AdminSession.SignedInAsync(f);
