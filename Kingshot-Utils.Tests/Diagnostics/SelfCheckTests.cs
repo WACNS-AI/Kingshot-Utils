@@ -41,6 +41,15 @@ public class SelfCheckTests
     }
 
     [Fact]
+    public void Default_timeout_outlasts_the_database_limit_and_fits_the_health_check()
+    {
+        // Above the 6 s bound the suite allows a hung database to answer in (healthz gives the query 3 s, then cancels it),
+        // and below the Dockerfile's HEALTHCHECK --timeout=10s, so a slow answer is not mistaken for a hang.
+        Assert.True(SelfCheck.DefaultTimeout > TimeSpan.FromSeconds(6));
+        Assert.True(SelfCheck.DefaultTimeout < TimeSpan.FromSeconds(10));
+    }
+
+    [Fact]
     public async Task A_hung_answer_is_not_alive_after_the_timeout()
     {
         Assert.Equal(1, await SelfCheck.RunAsync(new HangingHandler(), timeout: TimeSpan.FromMilliseconds(50)));

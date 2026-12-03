@@ -9,6 +9,13 @@ public static class SelfCheck
 {
     public const string Flag = "--healthcheck";
 
+    /// <summary>
+    /// Longer than the database limit inside <c>/healthz</c> (3 s, then the query is cancelled, which can take a little
+    /// longer against a hung MySQL), so a hung database is answered with 503 before the probe gives up. Shorter than the
+    /// HEALTHCHECK's 10 s <c>--timeout</c> in the Dockerfile.
+    /// </summary>
+    public static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(8);
+
     /// <summary>Exit code 0 when the site answers over HTTP at all, 1 otherwise.</summary>
     public static async Task<int> RunAsync(
         HttpMessageHandler? handler = null,
@@ -16,7 +23,7 @@ public static class SelfCheck
         TimeSpan? timeout = null
     )
     {
-        var limit = timeout ?? TimeSpan.FromSeconds(4);
+        var limit = timeout ?? DefaultTimeout;
         using var client = handler is null ? new HttpClient() : new HttpClient(handler, disposeHandler: false);
         using var cancel = new CancellationTokenSource(limit);
         try

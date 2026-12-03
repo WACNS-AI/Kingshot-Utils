@@ -42,7 +42,7 @@ public class ComposeFileTests
                 "--interval=30s",
                 "--timeout=10s",
                 "--retries=3",
-                "--start-period=180s",
+                "--start-period=900s",
                 "\"dotnet\", \"Kingshot-Utils.dll\", \"--healthcheck\"",
             }
         )
