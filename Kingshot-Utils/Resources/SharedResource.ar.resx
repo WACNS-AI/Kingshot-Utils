@@ -969,6 +969,17 @@
   <data name="Admin.Traffic.Set.Bots" xml:space="preserve"><value>تسجيل الروبوتات والسكربتات</value></data>
   <data name="Admin.Traffic.Set.Owner" xml:space="preserve"><value>تسجيل طلبات المالك نفسه</value></data>
   <data name="Admin.Traffic.Set.Query" xml:space="preserve"><value>تسجيل سلاسل الاستعلام (تُخفى الرموز والمفاتيح دائمًا)</value></data>
+  <data name="Admin.Traffic.Routes.Title" xml:space="preserve"><value>أبطأ المسارات</value></data>
+  <data name="Admin.Traffic.Routes.Hint" xml:space="preserve"><value>المسارات التي لها {0} طلبًا على الأقل من {1} إلى {2}، مرتبة بالشريحة 95 الأبطأ أولًا. لا تُحسب الطلبات التي سُجّلت قبل تسجيل المسارات.</value></data>
+  <data name="Admin.Traffic.Routes.Empty" xml:space="preserve"><value>لا يوجد مسار له عدد كافٍ من الطلبات في هذه الفترة بعد.</value></data>
+  <data name="Admin.Traffic.Routes.Route" xml:space="preserve"><value>المسار</value></data>
+  <data name="Admin.Traffic.Routes.Samples" xml:space="preserve"><value>العينات</value></data>
+  <data name="Admin.Traffic.Routes.P50" xml:space="preserve"><value>الوسيط (p50، ms)</value></data>
+  <data name="Admin.Traffic.Routes.P95" xml:space="preserve"><value>p95 (ms)</value></data>
+  <data name="Admin.Traffic.Routes.Max" xml:space="preserve"><value>الأقصى (ms)</value></data>
+  <data name="Admin.Traffic.RouteRange" xml:space="preserve"><value>يجب أن يكون عدد المسارات المعروضة عددًا صحيحًا من 5 إلى 200، وأن يكون عدد الطلبات المطلوبة عددًا صحيحًا من 1 إلى 100000.</value></data>
+  <data name="Admin.Traffic.Set.RouteRows" xml:space="preserve"><value>عدد المسارات المعروضة في أبطأ المسارات</value></data>
+  <data name="Admin.Traffic.Set.RouteMinSamples" xml:space="preserve"><value>عدد الطلبات التي يحتاجها المسار قبل أن يُعرض</value></data>
   <data name="Admin.Traffic.LocationHelp" xml:space="preserve"><value>تأتي الدولة من Cloudflare. لإظهار المنطقة والمدينة، فعّل في Cloudflare: Rules ← Managed Transforms ← "Add visitor location headers".</value></data>
   <data name="Admin.Tab.Blocking" xml:space="preserve"><value>الحظر</value></data>
   <data name="Admin.Users.Requests" xml:space="preserve"><value>الطلبات</value></data>

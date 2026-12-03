@@ -135,6 +135,7 @@ public sealed record SiteSettings
 
     /// <summary>How many visitor fetches one visitor may have waiting or running at once; beyond it the visitor is told the data is not available right now, and other visitors are not affected.</summary>
     public int VisitorLanePerVisitor { get; init; } = 10;
+
     // ---------------------------------------------------------------- request deadlines (Admin → Settings) --
 
     public const int MinRequestDeadlinePublicSeconds = 3;
@@ -307,6 +308,18 @@ public sealed record SiteSettings
     public bool RequestLogBots { get; init; } = true;
     public bool RequestLogOwner { get; init; } = true;
     public bool RequestLogQueryStrings { get; init; } = true;
+
+    public const int MinRouteLatencyRows = 5;
+    public const int MaxRouteLatencyRows = 200;
+
+    /// <summary>Most routes the "Slowest routes" fold on Admin → Traffic lists, slowest 95th percentile first.</summary>
+    public int RouteLatencyRows { get; init; } = 25;
+
+    public const int MinRouteLatencyMinSamples = 1;
+    public const int MaxRouteLatencyMinSamples = 100000;
+
+    /// <summary>Requests a route needs in the window before the "Slowest routes" fold lists it.</summary>
+    public int RouteLatencyMinSamples { get; init; } = 20;
 
     // ---------------------------------------------------------------- blocking & audit --
 

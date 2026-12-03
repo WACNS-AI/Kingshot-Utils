@@ -85,8 +85,10 @@ public class UserAgentInfoTests
 
     [Fact]
     public void ReferrersKeepOnlyTheUrlBeforeQueryAndFragment() =>
-        Assert.Equal("https://example.com/sign-ups/event",
-            RequestLogMiddleware.RefererWithoutQuery("https://example.com/sign-ups/event?edit=example#form"));
+        Assert.Equal(
+            "https://example.com/sign-ups/event",
+            RequestLogMiddleware.RefererWithoutQuery("https://example.com/sign-ups/event?edit=example#form")
+        );
 
     [Theory]
     [InlineData("/css/site.css", true)]
@@ -193,6 +195,19 @@ public class RequestLogTests
     }
 
     [Fact]
+    public async Task Requests_store_the_route_template_they_matched_and_null_when_none_matched()
+    {
+        using var f = new SiteFactory();
+        await Get(f, "/players/1241");
+        await Get(f, "/no-such-page");
+        await f.Services.GetRequiredService<RequestLogWriter>().FlushAsync();
+
+        var db = f.Services.GetRequiredService<IMySqlDb>();
+        Assert.Equal("players/{id}", await db.ExecuteScalarAsync<string>("SELECT route FROM request_log WHERE path = '/players/1241'"));
+        Assert.Null(await db.ExecuteScalarAsync<string>("SELECT route FROM request_log WHERE path = '/no-such-page'"));
+    }
+
+    [Fact]
     public async Task Retention_prunes_old_rows()
     {
         using var f = new SiteFactory();
@@ -251,6 +266,8 @@ public class RequestLogTests
                 ["enabled"] = "true",
                 ["retentionDays"] = "0",
                 ["bots"] = "true",
+                ["routeLatencyRows"] = "10",
+                ["routeLatencyMinSamples"] = "5",
             }
         );
         Assert.Contains("done=saved", ok.Headers.Location!.OriginalString);
@@ -260,5 +277,7 @@ public class RequestLogTests
         Assert.True(s.RequestLogBots);
         Assert.False(s.RequestLogStaticFiles);
         Assert.False(s.RequestLogOwner);
+        Assert.Equal(10, s.RouteLatencyRows);
+        Assert.Equal(5, s.RouteLatencyMinSamples);
     }
 }

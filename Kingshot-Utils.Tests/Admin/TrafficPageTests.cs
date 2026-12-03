@@ -80,13 +80,13 @@ public class TrafficPageTests
         Assert.Contains("data-traffic-total=\"120\"", html);
         Assert.Contains("kc-pager", html);
         Assert.Contains("Rows 1–25 of 120", html);
-        Assert.Equal(8, Regex.Matches(html, "class=\"kc-panel kc-fold\"").Count);
+        Assert.Equal(9, Regex.Matches(html, "class=\"kc-panel kc-fold\"").Count); // the eight ranked lists and Slowest routes
         Assert.DoesNotContain("kc-fold\" open", html);
         Assert.DoesNotContain("class=\"rank-row\"", html);
         Assert.Contains("Show this list", html);
         Assert.Contains("Summary as of ", html);
-        // totals + series (2), count + ids + rows (3): no top list is queried while every fold is closed.
-        Assert.Equal(5, counting.TrafficQueries - before);
+        // totals + series (2), route report (1), count + ids + rows (3): no top list is queried while every fold is closed.
+        Assert.Equal(6, counting.TrafficQueries - before);
     }
 
     [Fact]
@@ -103,11 +103,11 @@ public class TrafficPageTests
         await Seed(f, 120, clock.GetUtcNow().UtcDateTime);
         var counting = (CountingDb)f.Services.GetRequiredService<IMySqlDb>();
 
-        // The same preset, twenty seconds apart but inside one minute: the summary (totals, series) is cached and runs
-        // no queries the second time; the rows (count, ids, rows) still run.
+        // The same preset, twenty seconds apart but inside one minute: the summary (totals, series) and the route report
+        // are cached and run no queries the second time; the rows (count, ids, rows) still run.
         var before = counting.TrafficQueries;
         await admin.GetAsync("/admin/traffic?range=24h&path=%2Fpage%2F");
-        Assert.Equal(5, counting.TrafficQueries - before);
+        Assert.Equal(6, counting.TrafficQueries - before);
 
         clock.Advance(TimeSpan.FromSeconds(20));
         before = counting.TrafficQueries;
@@ -144,10 +144,10 @@ public class TrafficPageTests
         var html = await (await admin.GetAsync("/admin/traffic?open=paths")).Content.ReadAsStringAsync();
 
         var folds = html.Split("<details class=\"kc-panel kc-fold\"");
-        Assert.Equal(9, folds.Length); // the text before the first fold, then the eight folds
+        Assert.Equal(10, folds.Length); // the text before the first fold, Slowest routes, then the eight ranked lists
         // Split consumes the opening tag, so each block starts with the attributes after the class.
-        var paths = folds[1];
-        var countries = folds[2];
+        var paths = folds[2];
+        var countries = folds[3];
         Assert.StartsWith(" open=", paths);
         Assert.Contains("class=\"rank-row\"", paths);
         Assert.False(countries.StartsWith(" open", StringComparison.Ordinal));
@@ -294,5 +294,106 @@ public class TrafficPageTests
 
         Assert.Contains("الصفوف 1–25 من 120", html);
         Assert.Contains("dir=\"rtl\"", html);
+    }
+
+    /// <summary>Inserts one request-log row per duration for <paramref name="route"/>, logged now.</summary>
+    private static async Task InsertRouteRows(SiteFactory f, string route, IEnumerable<int> durationsMs)
+    {
+        var db = f.Services.GetRequiredService<IMySqlDb>();
+        foreach (var ms in durationsMs)
+            await db.ExecuteAsync(
+                "INSERT INTO request_log (utc, method, path, status, duration_ms, device, route) "
+                    + "VALUES (@utc, 'GET', '/players/1', 200, @ms, 'desktop', @route)",
+                new
+                {
+                    utc = DateTime.UtcNow,
+                    ms,
+                    route,
+                }
+            );
+    }
+
+    [Fact]
+    public async Task Slowest_routes_fold_shows_route_samples_and_p95_in_english_and_arabic()
+    {
+        using var f = new SiteFactory();
+        await SaveSettings(f, s => s with { RouteLatencyMinSamples = 20 });
+        await InsertRouteRows(f, "players/{id}", Enumerable.Range(1, 40));
+        var admin = await AdminSession.SignedInAsync(f);
+
+        var html = await (await admin.GetAsync("/admin/traffic")).Content.ReadAsStringAsync();
+
+        Assert.Contains("Slowest routes", html);
+        // 40 samples: p50 is the 20th, p95 the 38th (nearest rank).
+        var row = Regex.Match(html, @"<tr data-route-row>(.*?)</tr>", RegexOptions.Singleline).Groups[1].Value;
+        Assert.Contains("players/{id}", row);
+        Assert.Contains(">40<", row);
+        Assert.Contains(">38<", row);
+        Assert.DoesNotContain("<h1", html.Substring(html.IndexOf("Slowest routes", StringComparison.Ordinal)));
+
+        admin.SetCookie(".AspNetCore.Culture", "c%3Dar%7Cuic%3Dar");
+        var arabic = await (await admin.GetAsync("/admin/traffic")).Content.ReadAsStringAsync();
+
+        Assert.Contains("أبطأ المسارات", arabic);
+        Assert.Contains("players/{id}", arabic);
+    }
+
+    [Fact]
+    public async Task Slowest_routes_shows_an_empty_state_when_no_route_has_enough_samples()
+    {
+        using var f = new SiteFactory();
+        await SaveSettings(f, s => s with { RouteLatencyMinSamples = 20 });
+        await InsertRouteRows(f, "players/{id}", Enumerable.Range(1, 19));
+        var admin = await AdminSession.SignedInAsync(f);
+
+        var html = await (await admin.GetAsync("/admin/traffic")).Content.ReadAsStringAsync();
+
+        Assert.Contains("data-traffic-routes-empty", html);
+        Assert.DoesNotContain("data-route-row", html);
+    }
+
+    [Fact]
+    public async Task Route_latency_settings_save_reload_and_reject_out_of_range_values()
+    {
+        using var f = new SiteFactory();
+        var admin = await AdminSession.SignedInAsync(f);
+        var settings = f.Services.GetRequiredService<ISiteSettingsService>();
+
+        var bad = await admin.PostFormAsync(
+            "/admin/traffic",
+            "/admin/traffic/settings",
+            new()
+            {
+                ["enabled"] = "true",
+                ["retentionDays"] = "30",
+                ["routeLatencyRows"] = "4",
+                ["routeLatencyMinSamples"] = "5",
+            }
+        );
+        Assert.Contains("error=routeRange", bad.Headers.Location!.OriginalString);
+        Assert.Equal(25, (await settings.GetAsync()).RouteLatencyRows);
+
+        var notice = await (await admin.GetAsync("/admin/traffic?error=routeRange")).Content.ReadAsStringAsync();
+        Assert.Contains("data-admin-error=\"routeRange\"", notice);
+
+        var ok = await admin.PostFormAsync(
+            "/admin/traffic",
+            "/admin/traffic/settings",
+            new()
+            {
+                ["enabled"] = "true",
+                ["retentionDays"] = "30",
+                ["routeLatencyRows"] = "10",
+                ["routeLatencyMinSamples"] = "5",
+            }
+        );
+        Assert.Contains("done=saved", ok.Headers.Location!.OriginalString);
+        var saved = await settings.GetAsync();
+        Assert.Equal(10, saved.RouteLatencyRows);
+        Assert.Equal(5, saved.RouteLatencyMinSamples);
+
+        var html = await (await admin.GetAsync("/admin/traffic")).Content.ReadAsStringAsync();
+        Assert.Contains("name=\"routeLatencyRows\" type=\"number\" min=\"5\" max=\"200\" required value=\"10\"", html);
+        Assert.Contains("name=\"routeLatencyMinSamples\" type=\"number\" min=\"1\" max=\"100000\" required value=\"5\"", html);
     }
 }

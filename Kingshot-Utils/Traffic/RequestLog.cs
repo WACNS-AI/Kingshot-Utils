@@ -7,8 +7,11 @@ using System.Threading.Channels;
 using Kingshot_Utils.Access;
 using Kingshot_Utils.Accounts;
 using Kingshot_Utils.Admin;
+using Kingshot_Utils.Controllers;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Settings;
+using Microsoft.AspNetCore.Mvc.Controllers;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.WebUtilities;
 
 namespace Kingshot_Utils.Traffic;
@@ -33,7 +36,8 @@ public sealed record RequestLogEntry(
     long? UserId,
     bool IsOwner,
     string? Referer,
-    string? TraceId = null
+    string? TraceId = null,
+    string? Route = null
 );
 
 /// <summary>
@@ -136,8 +140,22 @@ public sealed partial class RequestLogMiddleware(
             userId,
             isOwner,
             Cap(RefererWithoutQuery(request.Headers.Referer.ToString()), 500),
-            Diagnostics.TraceRef.Current(context)
+            Diagnostics.TraceRef.Current(context),
+            RouteOf(context)
         );
+    }
+
+    /// <summary>
+    /// The route template the request matched. Read after the request ran, so the endpoint is the one that answered it.
+    /// A bodiless error is re-run through <c>/status/{code}</c>, which replaces the endpoint; that page is not the route
+    /// asked for, so such a request has no route (null), as does one that matched nothing.
+    /// </summary>
+    internal static string? RouteOf(HttpContext context)
+    {
+        var endpoint = context.GetEndpoint();
+        if (endpoint?.Metadata.GetMetadata<ControllerActionDescriptor>()?.ControllerTypeInfo?.AsType() == typeof(StatusController))
+            return null;
+        return Cap((endpoint as RouteEndpoint)?.RoutePattern.RawText, 200);
     }
 
     internal static string? RefererWithoutQuery(string referer)
@@ -246,7 +264,8 @@ public sealed class RequestLogWriter(
 
     public bool TryWrite(RequestLogEntry entry) => _queue.Writer.TryWrite(entry);
 
-    protected override Task ExecuteAsync(CancellationToken stoppingToken) => DbLane.RunInBackgroundAsync(() => WriteLoopAsync(stoppingToken));
+    protected override Task ExecuteAsync(CancellationToken stoppingToken) =>
+        DbLane.RunInBackgroundAsync(() => WriteLoopAsync(stoppingToken));
 
     private async Task WriteLoopAsync(CancellationToken stoppingToken)
     {
@@ -304,7 +323,7 @@ public sealed class RequestLogWriter(
             // One multi-row INSERT per batch.
             var sql = new StringBuilder(
                 "INSERT INTO request_log (utc, method, path, query, status, duration_ms, ip, country, region, city, user_agent, device, os, browser, "
-                    + "is_bot, is_static, user_id, is_owner, referer, trace_id) VALUES "
+                    + "is_bot, is_static, user_id, is_owner, referer, trace_id, route) VALUES "
             );
             var args = new Dapper.DynamicParameters();
             for (var i = 0; i < batch.Count; i++)
@@ -313,7 +332,7 @@ public sealed class RequestLogWriter(
                 if (i > 0)
                     sql.Append(',');
                 sql.Append(
-                    $"(@u{i},@m{i},@p{i},@q{i},@s{i},@d{i},@ip{i},@c{i},@r{i},@ci{i},@ua{i},@dv{i},@o{i},@b{i},@bt{i},@st{i},@us{i},@ow{i},@rf{i},@tr{i})"
+                    $"(@u{i},@m{i},@p{i},@q{i},@s{i},@d{i},@ip{i},@c{i},@r{i},@ci{i},@ua{i},@dv{i},@o{i},@b{i},@bt{i},@st{i},@us{i},@ow{i},@rf{i},@tr{i},@rt{i})"
                 );
                 args.Add($"u{i}", e.Utc);
                 args.Add($"m{i}", e.Method);
@@ -335,6 +354,7 @@ public sealed class RequestLogWriter(
                 args.Add($"ow{i}", e.IsOwner);
                 args.Add($"rf{i}", e.Referer);
                 args.Add($"tr{i}", e.TraceId);
+                args.Add($"rt{i}", e.Route);
             }
 
             await db.ExecuteAsync(sql.ToString(), args, CancellationToken.None).ConfigureAwait(false);

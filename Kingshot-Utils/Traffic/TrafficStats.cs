@@ -89,6 +89,9 @@ public sealed record TrafficRows(IReadOnlyList<TrafficRow> Rows, long Total, int
     public int Pages => (int)Math.Max(1L, (Total + Size - 1) / Size);
 }
 
+/// <summary>One route template's durations in the window: nearest-rank p50 and p95, and the slowest request.</summary>
+public sealed record RouteLatency(string Route, long Samples, int P50Ms, int P95Ms, int MaxMs);
+
 /// <summary>A traffic read ran past <c>SummaryTimeoutSeconds</c> and was cancelled.</summary>
 public sealed class TrafficTooSlowException(string message, Exception? inner = null) : Exception(message, inner);
 
@@ -194,6 +197,22 @@ public sealed class TrafficStats(IMySqlDb db, ISiteSettingsService settings, Sum
         var expr = TopExpr(kind);
         return $"SELECT {expr} AS Name, COUNT(*) AS Count FROM request_log {where} AND {expr} IS NOT NULL GROUP BY Name ORDER BY Count DESC, Name LIMIT {TopCount}";
     }
+
+    /// <summary>
+    /// One row per route template with enough samples. The inner query ranks each route's durations (ROW_NUMBER) and counts
+    /// them (COUNT OVER); the outer query takes the row at CEIL(p × n), the nearest-rank percentile. Requests without a
+    /// route (old rows, unmatched paths) are left out.
+    /// </summary>
+    private static string RouteLatencySql(string where) =>
+        "SELECT route AS Route, COUNT(*) AS Samples, "
+        + "MAX(CASE WHEN rn = CEIL(0.50 * n) THEN duration_ms END) AS P50Ms, "
+        + "MAX(CASE WHEN rn = CEIL(0.95 * n) THEN duration_ms END) AS P95Ms, "
+        + "MAX(duration_ms) AS MaxMs "
+        + "FROM (SELECT route, duration_ms, "
+        + "ROW_NUMBER() OVER (PARTITION BY route ORDER BY duration_ms) AS rn, "
+        + "COUNT(*) OVER (PARTITION BY route) AS n "
+        + $"FROM request_log {where} AND route IS NOT NULL) AS ranked "
+        + "GROUP BY route HAVING COUNT(*) >= @minSamples ORDER BY P95Ms DESC, route LIMIT @rows";
 
     private static string CountSql(string where) => $"SELECT COUNT(*) FROM request_log {where}";
 
@@ -346,6 +365,34 @@ public sealed class TrafficStats(IMySqlDb db, ISiteSettingsService settings, Sum
         return rows.Select(r => new TrafficTop(r.Name, r.Count)).ToList();
     }
 
+    /// <summary>
+    /// The "Slowest routes" report for the same filter and window as the summary. Cached like the summary parts; the two
+    /// settings that shape the list are part of the key, so a saved change is not hidden by an earlier cached list.
+    /// </summary>
+    public async Task<IReadOnlyList<RouteLatency>> RouteLatencyAsync(TrafficQuery q, CancellationToken ct = default)
+    {
+        var s = await settings.GetAsync(ct);
+        var ttl = TimeSpan.FromSeconds(s.SummaryCacheSeconds);
+        var deadline = new QueryLimit(ttl > TimeSpan.Zero ? CancellationToken.None : ct, s.SummaryTimeoutSeconds);
+        var (where, args) = Filter(q);
+        var part = $"routes:{s.RouteLatencyMinSamples}:{s.RouteLatencyRows}";
+        return await cache.GetOrAddAsync(
+            CacheKey(q, part),
+            ttl,
+            () => LoadRoutes(deadline, where, args, s.RouteLatencyMinSamples, s.RouteLatencyRows),
+            ct
+        );
+    }
+
+    private async Task<IReadOnlyList<RouteLatency>> LoadRoutes(QueryLimit d, string where, object args, int minSamples, int rows)
+    {
+        var p = new DynamicParameters(args);
+        p.Add("minSamples", minSamples);
+        p.Add("rows", rows);
+        var found = await d.RunAsync(ct => db.QueryAsync<RouteRow>(Hinted(RouteLatencySql(where), d.Seconds), p, readOnly: true, ct: ct));
+        return found.Select(r => new RouteLatency(r.Route, r.Samples, r.P50Ms, r.P95Ms, r.MaxMs)).ToList();
+    }
+
     /// <summary>Every request row logged under <paramref name="traceId"/>, oldest first.</summary>
     public async Task<IReadOnlyList<TrafficRow>> ForTraceAsync(string traceId, CancellationToken ct = default) =>
         (
@@ -408,6 +455,15 @@ public sealed class TrafficStats(IMySqlDb db, ISiteSettingsService settings, Sum
     {
         public string Name { get; set; } = "";
         public long Count { get; set; }
+    }
+
+    private sealed class RouteRow
+    {
+        public string Route { get; set; } = "";
+        public long Samples { get; set; }
+        public int P50Ms { get; set; }
+        public int P95Ms { get; set; }
+        public int MaxMs { get; set; }
     }
 
     private sealed class IdRow

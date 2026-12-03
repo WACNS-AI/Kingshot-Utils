@@ -32,6 +32,7 @@ public sealed record AdminTrafficPageModel(
     TrafficQuery Query,
     TrafficSummary Summary,
     TrafficRows Rows,
+    IReadOnlyList<RouteLatency> Routes,
     SiteSettings Settings,
     string? Done,
     string? Error,
@@ -62,11 +63,13 @@ public sealed class AdminTrafficController(TrafficStats stats, RequestLogWriter 
 
         TrafficSummary summary;
         TrafficRows rows;
+        IReadOnlyList<RouteLatency> routes;
         var tooSlow = false;
         try
         {
             summary = await stats.SummaryAsync(query, open, ct);
             rows = await stats.RowsAsync(query, ct);
+            routes = await stats.RouteLatencyAsync(query, ct);
         }
         catch (TrafficTooSlowException)
         {
@@ -79,6 +82,7 @@ public sealed class AdminTrafficController(TrafficStats stats, RequestLogWriter 
                 now
             );
             rows = new TrafficRows([], 0, query.Page, query.Size);
+            routes = [];
         }
 
         return View(
@@ -87,9 +91,10 @@ public sealed class AdminTrafficController(TrafficStats stats, RequestLogWriter 
                 query,
                 summary,
                 rows,
+                routes,
                 s,
                 done == "saved" ? done : null,
-                error == "range" ? error : null,
+                error is "range" or "routeRange" ? error : null,
                 clamped,
                 tooSlow
             )
@@ -105,11 +110,18 @@ public sealed class AdminTrafficController(TrafficStats stats, RequestLogWriter 
         [FromForm] bool bots,
         [FromForm] bool owner,
         [FromForm] bool queryStrings,
+        [FromForm] int? routeLatencyRows,
+        [FromForm] int? routeLatencyMinSamples,
         CancellationToken ct
     )
     {
         if (retentionDays is not (>= 0 and <= MaxRetentionDays))
             return Redirect("/admin/traffic?error=range");
+        if (
+            routeLatencyRows is not (>= SiteSettings.MinRouteLatencyRows and <= SiteSettings.MaxRouteLatencyRows)
+            || routeLatencyMinSamples is not (>= SiteSettings.MinRouteLatencyMinSamples and <= SiteSettings.MaxRouteLatencyMinSamples)
+        )
+            return Redirect("/admin/traffic?error=routeRange");
         var s = await settings.GetAsync(ct);
         await settings.SaveAsync(
             s with
@@ -120,6 +132,8 @@ public sealed class AdminTrafficController(TrafficStats stats, RequestLogWriter 
                 RequestLogBots = bots,
                 RequestLogOwner = owner,
                 RequestLogQueryStrings = queryStrings,
+                RouteLatencyRows = routeLatencyRows.Value,
+                RouteLatencyMinSamples = routeLatencyMinSamples.Value,
             },
             ct
         );
