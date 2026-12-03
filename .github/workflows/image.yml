@@ -150,73 +150,10 @@ jobs:
       - name: Test
         env:
           ConnectionStrings__TestServer: Server=127.0.0.1;Port=3306;User ID=root;Password=test
-          SITE_LEAK_REPORT: ${{ runner.temp }}/site-leaks.txt
-          # 3 GB heap limit (hex bytes) for each .NET process in this step. Without one the collector lets the test
-          # process fill the runner's 8 GB before it cleans up, and MySQL and the tests then fight over swap.
-          DOTNET_GCHeapHardLimit: "0xC0000000"
-        run: |
-          # Probe for the suite's freezes (every few minutes both running tests stall together, longer each time): one
-          # line every 5 seconds with how long a new connection plus a trivial query takes, memory, swap, load, I/O wait
-          # and the largest processes. Printed by the next step.
-          (
-            while true; do
-              s=$(date +%s%N)
-              conns=$(timeout 120 docker exec mysql mysql -h 127.0.0.1 -uroot -ptest -N -e 'SELECT COUNT(*) FROM information_schema.processlist' 2>/dev/null || echo fail)
-              ms=$(( ($(date +%s%N) - s) / 1000000 ))
-              mem=$(free -m | awk '/Mem:/{printf "used=%s avail=%s", $3, $7} /Swap:/{printf " swap=%s", $3}')
-              cpu=$(vmstat 1 2 | tail -n 1 | awk '{printf "us=%s sy=%s id=%s wa=%s", $13, $14, $15, $16}')
-              top3=$(ps -eo rss,nlwp,pcpu,comm --sort=-rss | sed -n 2,4p | awk '{printf "%s:%dMB/%sthr/%s%% ", $4, $1/1024, $2, $3}')
-              echo "$(date -u +%T) sql=${ms}ms conns=$conns load=$(cut -d' ' -f1 /proc/loadavg) $mem $cpu | $top3" >> "$RUNNER_TEMP/probe.log"
-              # Once, when the test process has piled up threads: their names, and their call stacks grouped by the
-              # innermost frames, to see what every leaked thread is doing.
-              pid=$(ps -eo pid,nlwp,comm --sort=-nlwp | awk '$3 == "dotnet" {print $1; exit}')
-              thr=$(ps -o nlwp= -p "$pid" 2>/dev/null | tr -d ' ')
-              if [ "${thr:-0}" -gt 500 ] && [ ! -e "$RUNNER_TEMP/threads.txt" ]; then
-                ps -T -p "$pid" -o comm= | sort | uniq -c | sort -rn | head -n 15 > "$RUNNER_TEMP/threads.txt"
-                timeout 300 "$HOME/.dotnet/tools/dotnet-stack" report -p "$pid" > "$RUNNER_TEMP/stacks-full.txt" 2>&1 || true
-                awk '/^Thread \(/ { if (k != "") c[k]++; k = ""; n = 0; next } NF && n < 7 { gsub(/^ +/, ""); k = k " <- " $0; n++ } END { if (k != "") c[k]++; for (x in c) print c[x] " threads" x }' "$RUNNER_TEMP/stacks-full.txt" | sort -rn > "$RUNNER_TEMP/stacks.txt" || true
-              fi
-              # Once, when the test process passes 1.5 GB: a heap dump, the largest types in it, and what keeps two old
-              # (long since disposed) test servers reachable.
-              rss=$(ps -o rss= -p "$pid" 2>/dev/null | tr -d ' ')
-              if [ "${thr:-0}" -gt 20 ] && [ "$SECONDS" -gt 330 ] && [ ! -e "$RUNNER_TEMP/heap.txt" ]; then
-                dd="$HOME/.dotnet/tools/dotnet-dump"
-                echo "dump at rss=${rss}KB" > "$RUNNER_TEMP/heap.txt"
-                timeout 300 "$dd" collect -p "$pid" --type Heap -o "$RUNNER_TEMP/core" >> "$RUNNER_TEMP/heap.txt" 2>&1 || true
-                timeout 400 "$dd" analyze "$RUNNER_TEMP/core" -c "dumpheap -stat" -c exit 2>&1 | tail -n 45 >> "$RUNNER_TEMP/heap.txt" || true
-                # One DfaState[] exists per site (its route table), so each one left is a site still reachable.
-                mt=$(grep -E ' Microsoft\.AspNetCore\.Routing\.Matching\.DfaState\[\]$' "$RUNNER_TEMP/heap.txt" | awk '{print $1; exit}')
-                timeout 300 "$dd" analyze "$RUNNER_TEMP/core" -c "dumpheap -short -mt $mt" -c exit 2>&1 | grep -E '^[0-9a-fA-F]{8,}$' > "$RUNNER_TEMP/servers.txt" || true
-                echo "route tables (sites) on the heap: $(wc -l < "$RUNNER_TEMP/servers.txt")" >> "$RUNNER_TEMP/heap.txt"
-                for n in 3 30 60; do
-                  addr=$(sed -n "${n}p" "$RUNNER_TEMP/servers.txt")
-                  [ -n "$addr" ] || continue
-                  echo "=== gcroot $addr" >> "$RUNNER_TEMP/heap.txt"
-                  timeout 900 "$dd" analyze "$RUNNER_TEMP/core" -c "gcroot $addr" -c exit > "$RUNNER_TEMP/root-$n.txt" 2>&1 || true
-                  grep -vE '^\s*$|TimerQueueTimer $|CallbackNode $|RequestDelegate $' "$RUNNER_TEMP/root-$n.txt" | awk '{print $2, $3, $4}' | head -n 150 >> "$RUNNER_TEMP/heap.txt"
-                done
-                rm -f "$RUNNER_TEMP/core"
-              fi
-              sleep 4
-            done
-          ) &
-          dotnet tool install -g dotnet-stack > /dev/null 2>&1 || true
-          dotnet tool install -g dotnet-dump > /dev/null 2>&1 || true
-          dotnet test Kingshot-Utils.Tests -c Release \
-            --logger "trx;LogFileName=results.trx" --results-directory TestResults \
-            -- xUnit.MaxParallelThreads=2
-
-      - name: Freeze probe log
-        if: always()
-        run: |
-          nproc; free -m | head -n 2
-          echo "--- test sites never disposed, by creator"; head -n 80 "$RUNNER_TEMP/site-leaks.txt" || true
-          echo "--- heap"; cut -c1-400 "$RUNNER_TEMP/heap.txt" || true
-          echo "--- thread names in the test process"; cat "$RUNNER_TEMP/threads.txt" || true
-          echo "--- call stacks, grouped"; head -n 25 "$RUNNER_TEMP/stacks.txt" | cut -c1-1500 || true
-          echo "--- raw stack dump (start)"; head -n 60 "$RUNNER_TEMP/stacks-full.txt" || true
-          echo "--- probe (one line a minute)"; awk 'NR % 12 == 0' "$RUNNER_TEMP/probe.log" || true
-          docker logs mysql 2>&1 | tail -n 40 || true
+        run: >-
+          dotnet test Kingshot-Utils.Tests -c Release
+          --logger "trx;LogFileName=results.trx" --results-directory TestResults
+          -- xUnit.MaxParallelThreads=2
 
       # Evidence for the next connect timeout, if there is one: how close the server came to its connection limit and
       # how many connections it refused or dropped.

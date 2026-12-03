@@ -9,8 +9,7 @@ namespace Kingshot_Utils.Tests.Infrastructure;
 
 /// <summary>
 /// Tracks every test site from creation to disposal. A site a test creates and never disposes keeps its whole host (services,
-/// background loops, threads) alive for the rest of the run; over a full run that grew the test process to 7 GB and about 1,000
-/// threads on an 8 GB CI runner, which then swapped, froze both running tests for minutes at a time and failed a random one.
+/// background loops) and its rented database for the rest of the run; about 20 tests in a full run did that.
 /// <see cref="DisposeLeftoverSitesAttribute"/> closes a test class's leftovers after each of its tests. When the environment
 /// variable SITE_LEAK_REPORT names a file, what is still open is written there, grouped by the code that created it.
 /// </summary>
