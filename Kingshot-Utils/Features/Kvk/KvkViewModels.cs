@@ -187,6 +187,15 @@ public sealed record KvkVm
     public IReadOnlyList<KvkDayVm> Days { get; init; } = [];
     public IReadOnlyList<HeadToHeadRowVm> HeadToHead { get; init; } = [];
 
+    /// <summary>Set while the scores are still being fetched in the background: the page says so where the scores belong.</summary>
+    public SecondaryFetching? ScoresFetching { get; init; }
+
+    /// <summary>
+    /// Set while a kingdom behind the head-to-head is still being fetched and the scores are not (one notice is enough; the
+    /// page that fills in shows the next one).
+    /// </summary>
+    public SecondaryFetching? HeadToHeadFetching { get; init; }
+
     public bool HasInProgressDay => Days.Any(d => d.Status == KvkDayStatus.InProgress);
 
     /// <summary>The prep day a countdown points at: the live day's end, else the next day's start; null when neither has a time.</summary>
@@ -224,14 +233,17 @@ public static class KvkRefresh
     public const int LiveSeconds = 300;
 
     /// <summary>
-    /// The Retry-After seconds when the matchup or its scores are Pending, five minutes during a live day, otherwise null.
+    /// The Retry-After seconds when the matchup or its scores are Pending, or (on a page that shows the head-to-head) a kingdom
+    /// behind it is still being fetched; five minutes during a live day, otherwise null.
     /// </summary>
-    public static int? Seconds(PageResult<KvkVm>? page)
+    public static int? Seconds(PageResult<KvkVm>? page, bool headToHeadShown = true)
     {
         if (page is null)
             return null;
         if (page.Status == MightPulseStatus.Pending || page.Model is { ScoresPending: true })
             return page.RetryAfterSeconds;
+        if (headToHeadShown && page.Model is { HeadToHeadFetching: { } fetching })
+            return fetching.RetryAfterSeconds;
         return page.Model is { HasInProgressDay: true } ? LiveSeconds : null;
     }
 }

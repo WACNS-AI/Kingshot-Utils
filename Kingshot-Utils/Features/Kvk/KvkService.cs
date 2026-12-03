@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 namespace Kingshot_Utils.Features.Kvk;
 
 /// <summary>
-/// The KvK matchup, prep-day scores and head-to-head snapshot. The calls run one after another; the resilient
+/// The KvK matchup, prep-day scores and head-to-head snapshot. The matchup comes first, then the scores and both kingdoms together; the resilient
 /// client caches, so repeated page views cost little. Task 14 (home) reuses <see cref="GetAsync"/>.
 /// </summary>
 public sealed class KvkService(IMightPulseClient client, KvkMatchupIndex? index = null, ILogger<KvkService>? log = null)
@@ -42,14 +42,23 @@ public sealed class KvkService(IMightPulseClient client, KvkMatchupIndex? index 
             );
         }
 
-        var scores = await client.GetKvkScoresAsync(kid, ct: ct);
+        // The three follow-up calls do not depend on each other, so they are started together and awaited together. They still
+        // share the page's one wait budget. WhenAll waits for all three before it rethrows, so a failure in one is never left
+        // unobserved and none of the others is abandoned half-way.
+        var scoresCall = client.GetKvkScoresAsync(kid, ct: ct);
+        var homeCall = client.GetKingdomAsync(kid, ct: ct);
+        var oppCall = client.GetKingdomAsync(opponentKid.Value, ct: ct);
+        await Task.WhenAll(scoresCall, homeCall, oppCall).ConfigureAwait(false);
+        var scores = await scoresCall.ConfigureAwait(false);
+        var home = await homeCall.ConfigureAwait(false);
+        var opp = await oppCall.ConfigureAwait(false);
         var scoresOk = scores.Status == MightPulseStatus.Ok && scores.Value is not null;
         var s = scoresOk ? scores.Value : null;
-
-        var home = await client.GetKingdomAsync(kid, ct: ct);
-        var opp = await client.GetKingdomAsync(opponentKid.Value, ct: ct);
         var homeStats = home.Status == MightPulseStatus.Ok ? home.Value?.Kingdom : null;
         var oppStats = opp.Status == MightPulseStatus.Ok ? opp.Value?.Kingdom : null;
+
+        // A resource the lane is still fetching is said so on the page; a failed one just leaves its part out.
+        var scoresFetching = SecondaryFetching.From(scores);
 
         var days = PrepDays.Build(s?.Days);
         var vm = new KvkVm
@@ -69,6 +78,8 @@ public sealed class KvkService(IMightPulseClient client, KvkMatchupIndex? index 
             UpdatedAt = s?.UpdatedAt,
             Days = days,
             HeadToHead = HeadToHead.Build(homeStats, oppStats),
+            ScoresFetching = scoresFetching,
+            HeadToHeadFetching = scoresFetching is null ? SecondaryFetching.From(home) ?? SecondaryFetching.From(opp) : null,
         };
 
         // Freshness of the page is that of the scores when we have them: they are what changes during a KvK day.

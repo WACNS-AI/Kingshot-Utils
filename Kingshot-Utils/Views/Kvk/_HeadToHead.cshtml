@@ -4,7 +4,15 @@
 @functions {
     private static string W(double fill) => Math.Round(fill * 100, 2).ToString("0.##", CultureInfo.InvariantCulture);
 }
-@if (Model.HeadToHead.Count > 0 && Model.OpponentKid is not null)
+@if (Model.HeadToHeadFetching is { } fetching && Model.HeadToHead.Count == 0 && Model.OpponentKid is not null)
+{
+    @* A kingdom behind the comparison is still being fetched: the section says so and fills in. *@
+    <section class="kc-panel" data-block="head-to-head-fetching" aria-labelledby="h2h-fetching-title">
+        <h3 id="h2h-fetching-title" class="kc-section-title">@L["Kvk.HeadToHead"]</h3>
+        <partial name="_ApiProblem" model="Kingshot_Utils.MightPulse.MightPulseStatus.Pending" view-data="@FetchingViewData.For(ViewData, fetching.Key)" />
+    </section>
+}
+else if (Model.HeadToHead.Count > 0 && Model.OpponentKid is not null)
 {
     var kid = Model.Kid.ToString(CultureInfo.InvariantCulture);
     var oppKid = Model.OpponentKid.Value.ToString(CultureInfo.InvariantCulture);

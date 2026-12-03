@@ -65,6 +65,9 @@ public sealed record KingdomDetailsVm
     /// <summary>Null when either the total or the personal_power board is missing.</summary>
     public PowerConcentration? Concentration { get; init; }
 
+    /// <summary>Set while the ranks behind <see cref="Concentration"/> are still being fetched in the background: the page says so where the section belongs.</summary>
+    public SecondaryFetching? ConcentrationFetching { get; init; }
+
     public IReadOnlyList<BoardTotalVm> BoardTotals { get; init; } = [];
 }
 
