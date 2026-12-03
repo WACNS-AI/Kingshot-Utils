@@ -66,7 +66,7 @@ public sealed record ClaimRun(
 /// The stored claim runs. One run per user at a time is enforced by the unique <c>active_user_id</c> column, which is the
 /// user's id while the run is queued or running and NULL afterwards, so two racing presses cannot both start a run.
 /// </summary>
-public sealed class ClaimRunStore(IMySqlDb db, TimeProvider time)
+public class ClaimRunStore(IMySqlDb db, TimeProvider time)
 {
     /// <summary>Finished runs deleted per <see cref="PruneAsync"/> call, so a big clean-up never holds locks for long.</summary>
     public const int PruneBatch = 500;
@@ -213,7 +213,7 @@ public sealed class ClaimRunStore(IMySqlDb db, TimeProvider time)
     public Task MarkRunningAsync(long runId, CancellationToken ct) =>
         db.ExecuteAsync("UPDATE claim_runs SET status = 'running' WHERE id = @runId AND status = 'queued'", new { runId }, ct);
 
-    public Task SetResultAsync(long runId, int position, string result, CancellationToken ct) =>
+    public virtual Task SetResultAsync(long runId, int position, string result, CancellationToken ct) =>
         db.ExecuteAsync(
             "UPDATE claim_run_codes SET result = @result, updated_utc = @now WHERE run_id = @runId AND position = @position",
             new
@@ -227,7 +227,7 @@ public sealed class ClaimRunStore(IMySqlDb db, TimeProvider time)
         );
 
     /// <summary>Ends the run as done: still-waiting codes become <c>Skipped</c> and the user may start another run.</summary>
-    public Task FinishAsync(long runId, ClaimStop stop, CancellationToken ct) =>
+    public virtual Task FinishAsync(long runId, ClaimStop stop, CancellationToken ct) =>
         db.InTransactionAsync(
             async (conn, tx) =>
             {

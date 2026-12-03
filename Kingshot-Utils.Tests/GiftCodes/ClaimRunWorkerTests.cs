@@ -237,4 +237,93 @@ public class ClaimRunWorkerTests
         Assert.Equal("done", (await FinishedAsync(env, first)).Status);
         Assert.Equal("done", (await FinishedAsync(env, second)).Status);
     }
+
+    /// <summary>A store whose finish and result writes fail the first N times they are tried.</summary>
+    private sealed class FlakyStore(Kingshot_Utils.Data.IMySqlDb db, TimeProvider time) : ClaimRunStore(db, time)
+    {
+        public int FinishFailures;
+        public int ResultFailures;
+        public int FinishCalls;
+
+        public override Task FinishAsync(long runId, ClaimStop stop, CancellationToken ct)
+        {
+            Interlocked.Increment(ref FinishCalls);
+            if (Interlocked.Decrement(ref FinishFailures) >= 0)
+                throw new InvalidOperationException("finish failed");
+            return base.FinishAsync(runId, stop, ct);
+        }
+
+        public override Task SetResultAsync(long runId, int position, string result, CancellationToken ct)
+        {
+            if (Interlocked.Decrement(ref ResultFailures) >= 0)
+                throw new InvalidOperationException("result failed");
+            return base.SetResultAsync(runId, position, result, ct);
+        }
+    }
+
+    /// <summary>Starts a worker over a flaky store, runs one code through it, and moves the fake clock until the run is done.</summary>
+    private static async Task<(ClaimRun Run, FlakyStore Store, long User)> RunWithFlakyStoreAsync(
+        RedeemEnv env,
+        int finishFailures,
+        int resultFailures,
+        TimeSpan step
+    )
+    {
+        var a = await env.PublishAsync("AAA111");
+        var store = new FlakyStore(env.Get<Kingshot_Utils.Data.IMySqlDb>(), env.Clock) { FinishFailures = finishFailures, ResultFailures = resultFailures };
+        var worker = new ClaimRunWorker(store, env.Get<IServiceScopeFactory>(), env.Get<Kingshot_Utils.Settings.ISiteSettingsService>(), env.Clock, NullLogger<ClaimRunWorker>.Instance);
+        await worker.StartAsync(CancellationToken.None);
+        try
+        {
+            var user = await UserAsync(env, "a");
+            var runId = (await store.TryStartAsync(user, Gid, [(a, "AAA111")], false, CancellationToken.None))!.Value;
+            worker.Enqueue(runId);
+            Assert.True(
+                await Eventually.UntilAsync(async () =>
+                {
+                    env.Clock.Advance(step); // retry waits and the periodic tick both run on this clock
+                    return !(await store.GetAsync(runId, CancellationToken.None))!.Active;
+                })
+            );
+            return ((await store.GetAsync(runId, CancellationToken.None))!, store, user);
+        }
+        finally
+        {
+            await worker.StopAsync(CancellationToken.None);
+        }
+    }
+
+    [Fact]
+    public async Task A_finish_that_fails_twice_is_retried_and_the_user_is_free_again()
+    {
+        using var env = await WithPlayerAsync();
+
+        var (run, store, user) = await RunWithFlakyStoreAsync(env, finishFailures: 2, resultFailures: 0, TimeSpan.FromSeconds(1));
+
+        Assert.Equal("done", run.Status);
+        Assert.Equal(3, store.FinishCalls);
+        Assert.NotNull(await store.TryStartAsync(user, Gid, [(run.Codes[0].CodeId, "AAA111")], false, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task A_finish_that_keeps_failing_is_tried_again_at_the_next_tick()
+    {
+        using var env = await WithPlayerAsync();
+
+        var (run, store, _) = await RunWithFlakyStoreAsync(env, finishFailures: 5, resultFailures: 0, ClaimRunWorker.PruneEvery);
+
+        Assert.Equal("done", run.Status);
+        Assert.True(store.FinishCalls >= 6); // five tries with waits in between, then the tick
+    }
+
+    [Fact]
+    public async Task A_failing_result_write_does_not_stop_the_run()
+    {
+        using var env = await WithPlayerAsync();
+
+        var (run, _, _) = await RunWithFlakyStoreAsync(env, finishFailures: 0, resultFailures: 2, TimeSpan.FromSeconds(1));
+
+        Assert.Equal("done", run.Status);
+        Assert.Single(env.Game.Calls);
+    }
 }

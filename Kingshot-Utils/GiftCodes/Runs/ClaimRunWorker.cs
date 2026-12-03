@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Threading.Channels;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Features.Home;
@@ -25,6 +26,13 @@ public sealed class ClaimRunWorker(
 {
     public static readonly TimeSpan PruneEvery = TimeSpan.FromHours(1);
     private static readonly TimeSpan RetryAfter = TimeSpan.FromSeconds(5);
+
+    // Internal retries of one database write, not a limit an owner tunes: this many tries, waiting 1 s, 2 s, 3 s... between them.
+    private const int WriteAttempts = 5;
+
+    // Runs whose finish could not be written even after the retries, with the stop to write. Retried at every periodic tick.
+    // Not kept across a restart: start-up marks every active run interrupted and frees its user.
+    private readonly ConcurrentDictionary<long, ClaimStop> _finishOwed = new();
 
     private readonly Channel<long> _queue = Channel.CreateUnbounded<long>(new UnboundedChannelOptions { SingleReader = true });
     private volatile bool _interrupted;
@@ -71,8 +79,64 @@ public sealed class ClaimRunWorker(
 
     private async Task PruneAsync(CancellationToken ct)
     {
+        await RetryOwedFinishesAsync(ct).ConfigureAwait(false);
         var keep = (await settings.GetAsync(ct).ConfigureAwait(false)).ClaimRunKeepDays;
         await store.PruneAsync(Math.Max(SiteSettings.MinClaimRunKeepDays, keep), ct).ConfigureAwait(false);
+    }
+
+    private async Task RetryOwedFinishesAsync(CancellationToken ct)
+    {
+        foreach (var (runId, stop) in _finishOwed)
+        {
+            try
+            {
+                await store.FinishAsync(runId, stop, ct).ConfigureAwait(false);
+                _finishOwed.TryRemove(runId, out _);
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                return;
+            }
+            catch (Exception ex)
+            {
+                logger?.LogWarning(ex, "Claim run {RunId} still could not be finished; it will be tried at the next tick", runId);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Runs one write up to <see cref="WriteAttempts"/> times, waiting a little longer after each failure. False when it never
+    /// worked or the host is stopping (logged); never throws.
+    /// </summary>
+    private async Task<bool> WriteAsync(Func<Task> write, string what, long runId, CancellationToken ct)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                await write().ConfigureAwait(false);
+                return true;
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                return false;
+            }
+            catch (Exception ex)
+            {
+                logger?.LogWarning(ex, "Claim run {RunId}: {What} failed (attempt {Attempt} of {Max})", runId, what, attempt, WriteAttempts);
+                if (attempt >= WriteAttempts)
+                    return false;
+            }
+
+            try
+            {
+                await Task.Delay(TimeSpan.FromSeconds(attempt), time, ct).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                return false;
+            }
+        }
     }
 
     private async Task ProcessAsync(CancellationToken ct)
@@ -168,7 +232,8 @@ public sealed class ClaimRunWorker(
 
                     var written =
                         result == RedeemNowResult.CodeNotActive ? ClaimRun.Skipped : outcome?.ToString() ?? nameof(RedeemOutcome.Failed);
-                    await store.SetResultAsync(runId, code.Position, written, ct).ConfigureAwait(false);
+                    await WriteAsync(() => store.SetResultAsync(runId, code.Position, written, ct), "writing a code's result", runId, ct)
+                        .ConfigureAwait(false);
                 }
                 catch (OperationCanceledException) when (ct.IsCancellationRequested)
                 {
@@ -177,7 +242,13 @@ public sealed class ClaimRunWorker(
                 catch (Exception ex)
                 {
                     logger?.LogWarning(ex, "Claim run {RunId}: code at position {Position} failed", runId, code.Position);
-                    await store.SetResultAsync(runId, code.Position, nameof(RedeemOutcome.Failed), ct).ConfigureAwait(false);
+                    await WriteAsync(
+                            () => store.SetResultAsync(runId, code.Position, nameof(RedeemOutcome.Failed), ct),
+                            "writing a code's result",
+                            runId,
+                            ct
+                        )
+                        .ConfigureAwait(false);
                 }
             }
         }
@@ -190,14 +261,7 @@ public sealed class ClaimRunWorker(
             logger?.LogWarning(ex, "Claim run {RunId} failed; finishing it with what it has", runId);
         }
 
-        try
-        {
-            await store.FinishAsync(runId, stop, ct).ConfigureAwait(false);
-        }
-        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
-        catch (Exception ex)
-        {
-            logger?.LogWarning(ex, "Claim run {RunId} could not be finished; the next start marks it interrupted", runId);
-        }
+        if (!await WriteAsync(() => store.FinishAsync(runId, stop, ct), "finishing", runId, ct).ConfigureAwait(false) && !ct.IsCancellationRequested)
+            _finishOwed[runId] = stop; // the next tick tries again, so the user is not locked out until a restart
     }
 }
