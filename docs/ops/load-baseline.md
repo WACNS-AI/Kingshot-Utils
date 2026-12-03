@@ -18,7 +18,7 @@ It sends ordinary page requests (GET) to the public pages listed in `scripts/loa
 | Max ms | The slowest single request. |
 | 2xx, 3xx, 4xx, 5xx, No answer | How many replies fell into each group. 2xx is a normal page. 3xx is a redirect, for example to sign-in; the script does not follow it, so it counts as 3xx. 4xx is "not found" or similar. |
 
-Times are in milliseconds and include reading the whole page. The script stops starting new requests when the time is up and waits for the ones already sent, so a run can end a few seconds after the time you set.
+Times are in milliseconds and include reading the whole page. The script stops starting new requests when the time is up and waits for the ones already sent, so a run can go over the time you set by up to about 30 seconds when a page hangs.
 
 Pages behind sign-in show up as 3xx, or as a normal 2xx page that is the sign-in form. To test them as a signed-in user, pass a cookie with `--cookie name=value`. The cookie is sent with each request and is never printed or written to a file.
 

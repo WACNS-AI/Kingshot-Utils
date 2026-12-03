@@ -35,15 +35,15 @@ static class Load
         }
 
         Options options;
-        List<string> paths;
+        List<PageStats> pages;
         try
         {
             options = Options.Parse(args);
-            paths = ReadPaths(options.PathsFile);
+            pages = ReadPaths(options.PathsFile).Select(p => new PageStats(p, new Uri(options.Base.ToString().TrimEnd('/') + p))).ToList();
         }
-        catch (UsageException ex)
+        catch (Exception ex) when (ex is UsageException or UriFormatException)
         {
-            Console.Error.WriteLine(ex.Message);
+            Console.Error.WriteLine(ex is UsageException ? ex.Message : "--base must be an http or https address.");
             Console.Error.WriteLine(Usage);
             return 2;
         }
@@ -53,7 +53,6 @@ static class Load
             Console.WriteLine($"WARNING: this run sends real traffic to the live site ({Options.LiveHost}).");
         }
 
-        var pages = paths.Select(p => new PageStats(p, new Uri(options.Base.ToString().TrimEnd('/') + p))).ToList();
         var seconds = await RunAsync(options, pages);
         var rows = pages.Select(p => Summarize(p.Path, p.Snapshot(), seconds)).ToList();
         var total = Summarize("All pages", pages.SelectMany(p => p.Snapshot()).ToList(), seconds);
@@ -98,8 +97,41 @@ static class Load
             Console.WriteLine($"{(ok ? "ok  " : "FAIL")} {name}: expected {F(expected)}, got {F(actual)}");
         }
 
+        var liveCases = new (string Url, bool Live)[]
+        {
+            ("https://kingshot.wacns.com", true),
+            ("http://KINGSHOT.wacns.com:8080/x", true),
+            ("https://www.kingshot.wacns.com/", true),
+            ("http://kingshot.wacns.com./", true),
+            ("https://kingshot。wacns。com/", true),
+            ("http://localhost:5199", false),
+            ("http://127.0.0.1:5199/", false),
+            ("https://kingshot.wacns.com.example.org/", false),
+            ("https://notkingshot.wacns.com/", false),
+        };
+        foreach (var (url, live) in liveCases)
+        {
+            bool got = IsLiveHost(new Uri(url));
+            bool ok = got == live;
+            if (!ok)
+            {
+                failed++;
+            }
+
+            Console.WriteLine($"{(ok ? "ok  " : "FAIL")} live check {url}: expected {live}, got {got}");
+        }
+
         Console.WriteLine(failed == 0 ? "Self-test passed." : $"Self-test failed: {failed} check(s).");
         return failed == 0 ? 0 : 1;
+    }
+
+    // True when the address points at the live site or any subdomain of it, on any
+    // scheme, port or path. Compares the ASCII form of the host, so a trailing dot
+    // ("kingshot.wacns.com.") or full-width dots are not a way around the check.
+    public static bool IsLiveHost(Uri baseUri)
+    {
+        string host = baseUri.IdnHost.TrimEnd('.').ToLowerInvariant();
+        return host == Options.LiveHost || host.EndsWith("." + Options.LiveHost, StringComparison.Ordinal);
     }
 
     static List<string> ReadPaths(string file)
@@ -306,9 +338,7 @@ static class Load
     {
         public const string LiveHost = "kingshot.wacns.com";
 
-        public bool IsLive =>
-            Base.Host.Equals(LiveHost, StringComparison.OrdinalIgnoreCase)
-            || Base.Host.EndsWith("." + LiveHost, StringComparison.OrdinalIgnoreCase);
+        public bool IsLive => IsLiveHost(Base);
 
         public static Options Parse(string[] args)
         {
