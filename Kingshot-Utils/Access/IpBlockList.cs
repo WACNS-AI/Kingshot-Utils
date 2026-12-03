@@ -210,7 +210,7 @@ public sealed class IpBlockMiddleware(
     /// <summary>While the list cannot load, requests get through and it is not retried for this long (one warning per interval).</summary>
     internal static readonly TimeSpan RetryAfterFailure = TimeSpan.FromSeconds(5);
 
-    private long _retryAtTicks;
+    private readonly FailureMemory _loadFailures = new(time, RetryAfterFailure);
 
     public async Task InvokeAsync(HttpContext context)
     {
@@ -236,18 +236,18 @@ public sealed class IpBlockMiddleware(
     /// <summary>False when the list could not be loaded: the request is let through, and the load is retried after a while.</summary>
     private async Task<bool> TryEnsureLoadedAsync(CancellationToken ct)
     {
-        var now = time.GetUtcNow();
-        if (now.UtcTicks < Volatile.Read(ref _retryAtTicks))
+        if (_loadFailures.IsRecent)
             return false;
 
         try
         {
             await blocks.EnsureLoadedAsync(ct);
+            _loadFailures.Clear();
             return true;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            Volatile.Write(ref _retryAtTicks, (now + RetryAfterFailure).UtcTicks);
+            _loadFailures.Remember(ex);
             logger.LogWarning(ex, "IP block list unavailable; letting requests through until it loads");
             return false;
         }

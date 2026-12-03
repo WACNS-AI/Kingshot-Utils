@@ -1,4 +1,3 @@
-using System.Runtime.ExceptionServices;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using Kingshot_Utils.Data;
@@ -21,12 +20,10 @@ public sealed class SiteSettingsService(IMySqlDb db, IDomainEventPublisher event
 
     private readonly TimeProvider _clock = time ?? TimeProvider.System;
     private readonly SemaphoreSlim _cacheGate = new(1, 1);
+    private readonly FailureMemory _failures = new(time ?? TimeProvider.System, FailureLifetime);
     private volatile CacheEntry? _cached;
-    private volatile FailedLoad? _failed;
 
     private sealed record CacheEntry(SiteSettings Settings, DateTimeOffset ExpiresAt);
-
-    private sealed record FailedLoad(ExceptionDispatchInfo Error, DateTimeOffset RetryAt);
 
     /// <summary>The last settings loaded, even when expired; null when none has been loaded. Never reads the database.</summary>
     public SiteSettings? Peek() => _cached?.Settings;
@@ -35,15 +32,14 @@ public sealed class SiteSettingsService(IMySqlDb db, IDomainEventPublisher event
     {
         if (_cached is { } cached && cached.ExpiresAt > _clock.GetUtcNow())
             return cached.Settings;
-        ThrowIfFailedRecently();
+        _failures.ThrowIfRecent();
 
         await _cacheGate.WaitAsync(ct);
         try
         {
-            var now = _clock.GetUtcNow();
-            if (_cached is { } current && current.ExpiresAt > now)
+            if (_cached is { } current && current.ExpiresAt > _clock.GetUtcNow())
                 return current.Settings;
-            ThrowIfFailedRecently();
+            _failures.ThrowIfRecent();
 
             string? json;
             try
@@ -52,25 +48,19 @@ public sealed class SiteSettingsService(IMySqlDb db, IDomainEventPublisher event
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                _failed = new(ExceptionDispatchInfo.Capture(ex), now + FailureLifetime);
+                _failures.Remember(ex);
                 throw;
             }
 
             var loaded = json is null ? new SiteSettings() : Load(json);
-            _failed = null;
-            _cached = new(loaded, now + CacheLifetime);
+            _failures.Clear();
+            _cached = new(loaded, _clock.GetUtcNow() + CacheLifetime);
             return loaded;
         }
         finally
         {
             _cacheGate.Release();
         }
-    }
-
-    private void ThrowIfFailedRecently()
-    {
-        if (_failed is { } failed && _clock.GetUtcNow() < failed.RetryAt)
-            failed.Error.Throw();
     }
 
     /// <summary>
@@ -99,6 +89,7 @@ public sealed class SiteSettingsService(IMySqlDb db, IDomainEventPublisher event
                 new { json = JsonSerializer.Serialize(settings, Json), now = DateTime.UtcNow },
                 ct
             );
+            _failures.Clear();
             _cached = new(settings, _clock.GetUtcNow() + CacheLifetime);
         }
         finally

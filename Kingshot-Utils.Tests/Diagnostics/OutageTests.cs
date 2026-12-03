@@ -6,13 +6,13 @@ using Kingshot_Utils.Tests.Infrastructure;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
-using MySqlConnector;
 
 namespace Kingshot_Utils.Tests.Diagnostics;
 
 /// <summary>
-/// The database goes away while the site runs: every page answers with the branded error page, the health probe says
-/// "down", a blocked-address list that cannot load lets visitors through, and an outage is not a query per request.
+/// The database goes away while the site runs: a page whose own data cannot be read ends in the branded error page, the
+/// health probe says "down", a blocked-address list that cannot load lets visitors through, and an outage is not a query
+/// per request.
 /// </summary>
 public class OutageTests
 {
@@ -24,7 +24,7 @@ public class OutageTests
         public RecordingMySqlDb Recording { get; set; } = null!;
     }
 
-    // Starts with the database answering (so the site boots), and goes down only when the test sets Broken.
+    // Starts with the database answering (so the site boots), and goes down only when the test takes it down.
     private static SiteFactory Site(Outage outage, FakeTimeProvider clock, Func<string, bool>? fails = null) =>
         new SiteFactory()
             .WithEnvironment("Production")
@@ -46,15 +46,18 @@ public class OutageTests
     private static HttpClient Anonymous(SiteFactory f) =>
         f.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
-    [Fact]
-    public async Task Database_down_from_the_first_request_gives_the_branded_error_page()
+    /// <summary>
+    /// Takes the database down. The fake clock never moves on its own, so a settings cache warmed at start-up would
+    /// otherwise answer every request: it is expired first, through the clock, not through the site's code.
+    /// </summary>
+    private static void TakeDatabaseDown(Outage outage, FakeTimeProvider clock)
     {
-        var outage = new Outage();
-        using var f = Site(outage, new FakeTimeProvider(DateTimeOffset.UtcNow));
-        var client = Anonymous(f);
+        clock.Advance(SiteSettingsService.CacheLifetime);
         outage.Faulty.Broken = true;
+    }
 
-        var res = await client.GetAsync("/");
+    private static async Task AssertBrandedErrorPageAsync(HttpResponseMessage res)
+    {
         var html = await res.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.InternalServerError, res.StatusCode);
@@ -62,13 +65,43 @@ public class OutageTests
         Assert.Contains("data-status-page=\"error\"", html);
     }
 
+    /// <summary>Statements the site sent for its configuration, access rules and blocked list (the reads an outage must not repeat).</summary>
+    private static int ConfigReads(Outage outage) =>
+        outage.Recording.Statements.Count(sql =>
+            sql.Contains("site_settings", StringComparison.Ordinal)
+            || sql.Contains("feature_access", StringComparison.Ordinal)
+            || sql.Contains("ip_blocks", StringComparison.Ordinal)
+        );
+
+    private static int SettingsReads(Outage outage) =>
+        outage.Recording.Statements.Count(sql => sql.Contains("SELECT json FROM site_settings", StringComparison.Ordinal));
+
+    [Fact]
+    public async Task Database_down_from_the_first_request_gives_the_branded_error_page()
+    {
+        var clock = new FakeTimeProvider(DateTimeOffset.UtcNow);
+        var outage = new Outage();
+        using var f = Site(outage, clock);
+        var client = Anonymous(f);
+        TakeDatabaseDown(outage, clock);
+
+        var res = await client.GetAsync("/");
+
+        await AssertBrandedErrorPageAsync(res);
+        Assert.True(
+            res.Headers.TryGetValues("X-Frame-Options", out var frame) && frame.Contains("DENY"),
+            "security headers on the error page"
+        );
+    }
+
     [Fact]
     public async Task Database_down_does_not_block_healthz()
     {
+        var clock = new FakeTimeProvider(DateTimeOffset.UtcNow);
         var outage = new Outage();
-        using var f = Site(outage, new FakeTimeProvider(DateTimeOffset.UtcNow));
+        using var f = Site(outage, clock);
         var client = Anonymous(f);
-        outage.Faulty.Broken = true;
+        TakeDatabaseDown(outage, clock);
 
         var res = await client.GetAsync("/healthz");
         var body = JsonDocument.Parse(await res.Content.ReadAsStringAsync()).RootElement;
@@ -80,19 +113,24 @@ public class OutageTests
     [Fact]
     public async Task An_outage_is_not_a_query_per_request()
     {
+        var clock = new FakeTimeProvider(DateTimeOffset.UtcNow);
         var outage = new Outage();
-        using var f = Site(outage, new FakeTimeProvider(DateTimeOffset.UtcNow));
+        using var f = Site(outage, clock);
         var client = Anonymous(f);
-        outage.Faulty.Broken = true;
-        outage.Recording.Statements.Clear();
+        TakeDatabaseDown(outage, clock);
 
+        var configBefore = ConfigReads(outage);
+        var settingsBefore = SettingsReads(outage);
+        await AssertBrandedErrorPageAsync(await client.GetAsync("/"));
+        Assert.True(SettingsReads(outage) > settingsBefore, "the first request should try to read the settings");
+        var configAfterFirst = ConfigReads(outage);
+        Assert.True(configAfterFirst > configBefore, "the first request should have tried the database");
+
+        // The clock does not move, so every further request is inside the failure window.
         for (var i = 0; i < 10; i++)
-            await client.GetAsync("/");
+            await AssertBrandedErrorPageAsync(await client.GetAsync("/"));
 
-        var settingsQueries = outage.Recording.Statements.Count(sql =>
-            sql.Contains("SELECT json FROM site_settings", StringComparison.Ordinal)
-        );
-        Assert.True(settingsQueries <= 1, $"{settingsQueries} settings queries during one outage");
+        Assert.Equal(configAfterFirst, ConfigReads(outage));
     }
 
     [Fact]
@@ -102,8 +140,8 @@ public class OutageTests
         var outage = new Outage();
         using var f = Site(outage, clock);
         var client = Anonymous(f);
-        outage.Faulty.Broken = true;
-        Assert.Equal(HttpStatusCode.InternalServerError, (await client.GetAsync("/")).StatusCode);
+        TakeDatabaseDown(outage, clock);
+        await AssertBrandedErrorPageAsync(await client.GetAsync("/"));
 
         outage.Faulty.Broken = false;
         clock.Advance(SiteSettingsService.FailureLifetime);
@@ -114,10 +152,11 @@ public class OutageTests
     [Fact]
     public async Task A_blocked_list_that_cannot_load_lets_visitors_through()
     {
+        var clock = new FakeTimeProvider(DateTimeOffset.UtcNow);
         var outage = new Outage();
-        using var f = Site(outage, new FakeTimeProvider(DateTimeOffset.UtcNow), sql => sql.Contains("ip_blocks", StringComparison.Ordinal));
+        using var f = Site(outage, clock, sql => sql.Contains("ip_blocks", StringComparison.Ordinal));
         var client = Anonymous(f);
-        outage.Faulty.Broken = true;
+        TakeDatabaseDown(outage, clock);
 
         var res = await client.GetAsync("/privacy");
 

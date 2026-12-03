@@ -1,5 +1,4 @@
 using System.Collections.Frozen;
-using System.Runtime.ExceptionServices;
 using Kingshot_Utils.Accounts;
 using Kingshot_Utils.Data;
 
@@ -18,11 +17,9 @@ public sealed class FeatureAccessStore(IMySqlDb db, PlanService plans, TimeProvi
     public static readonly TimeSpan FailureLifetime = TimeSpan.FromSeconds(5);
 
     private readonly SemaphoreSlim _gate = new(1, 1);
+    private readonly FailureMemory _failures = new(time, FailureLifetime);
     private volatile IReadOnlyDictionary<string, string>? _cache;
-    private volatile FailedLoad? _failed;
     private int _version;
-
-    private sealed record FailedLoad(ExceptionDispatchInfo Error, DateTimeOffset RetryAt);
 
     public async Task<IReadOnlyDictionary<string, string>> GetAllAsync(CancellationToken ct = default)
     {
@@ -30,7 +27,7 @@ public sealed class FeatureAccessStore(IMySqlDb db, PlanService plans, TimeProvi
         {
             return cached;
         }
-        ThrowIfFailedRecently();
+        _failures.ThrowIfRecent();
 
         await _gate.WaitAsync(ct);
         try
@@ -39,7 +36,7 @@ public sealed class FeatureAccessStore(IMySqlDb db, PlanService plans, TimeProvi
             {
                 return again;
             }
-            ThrowIfFailedRecently();
+            _failures.ThrowIfRecent();
 
             var version = Volatile.Read(ref _version);
             IReadOnlyList<Row> rows;
@@ -49,11 +46,11 @@ public sealed class FeatureAccessStore(IMySqlDb db, PlanService plans, TimeProvi
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                _failed = new(ExceptionDispatchInfo.Capture(ex), time.GetUtcNow() + FailureLifetime);
+                _failures.Remember(ex);
                 throw;
             }
 
-            _failed = null;
+            _failures.Clear();
             var stored = rows.ToDictionary(r => r.FeatureKey, r => r.Audience, StringComparer.Ordinal);
             var all = FeatureCatalog
                 .All.ToDictionary(f => f.Key, f => stored.GetValueOrDefault(f.Key) ?? f.Audience, StringComparer.Ordinal)
@@ -98,18 +95,11 @@ public sealed class FeatureAccessStore(IMySqlDb db, PlanService plans, TimeProvi
         {
             Interlocked.Increment(ref _version);
             _cache = null;
+            _failures.Clear();
         }
         finally
         {
             _gate.Release();
-        }
-    }
-
-    private void ThrowIfFailedRecently()
-    {
-        if (_failed is { } failed && time.GetUtcNow() < failed.RetryAt)
-        {
-            failed.Error.Throw();
         }
     }
 

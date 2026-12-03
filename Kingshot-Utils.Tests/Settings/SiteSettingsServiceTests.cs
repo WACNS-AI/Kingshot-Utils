@@ -102,6 +102,34 @@ public class SiteSettingsServiceTests
     }
 
     [Fact]
+    public async Task A_failure_is_remembered_from_when_it_happened_not_when_the_read_began()
+    {
+        var clock = new FakeTimeProvider(DateTimeOffset.UtcNow);
+        var stored = new StoredSettingsDb
+        {
+            Json = """{"siteName":"Stored"}""",
+            Broken = true,
+            // A database that hangs for its connect timeout before it fails.
+            WhileFailing = () => clock.Advance(TimeSpan.FromSeconds(15)),
+        };
+        var db = new RecordingMySqlDb(stored);
+        var service = new SiteSettingsService(db, new NoEvents(), clock);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.GetAsync());
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.GetAsync());
+        Assert.Single(db.Statements);
+
+        clock.Advance(SiteSettingsService.FailureLifetime - TimeSpan.FromSeconds(1));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.GetAsync());
+        Assert.Single(db.Statements);
+
+        clock.Advance(TimeSpan.FromSeconds(1));
+        stored.Broken = false;
+        Assert.Equal("Stored", (await service.GetAsync()).SiteName);
+        Assert.Equal(2, db.Statements.Count);
+    }
+
+    [Fact]
     public async Task Peek_returns_the_last_loaded_settings_after_expiry()
     {
         var clock = new FakeTimeProvider(DateTimeOffset.UtcNow);
@@ -119,12 +147,23 @@ public class SiteSettingsServiceTests
     {
         public string? Json { get; set; }
 
+        /// <summary>When true, every read fails (after <see cref="WhileFailing"/> runs, to model a slow failure).</summary>
+        public bool Broken { get; set; }
+
+        public Action? WhileFailing { get; set; }
+
         public Task<T?> QuerySingleOrDefaultAsync<T>(
             string sql,
             object? param = null,
             bool readOnly = false,
             CancellationToken ct = default
-        ) => Task.FromResult((T?)(object?)Json);
+        )
+        {
+            if (!Broken)
+                return Task.FromResult((T?)(object?)Json);
+            WhileFailing?.Invoke();
+            return Task.FromException<T?>(new InvalidOperationException("the database went away"));
+        }
 
         public Task<int> ExecuteAsync(string sql, object? param = null, CancellationToken ct = default) =>
             throw new NotSupportedException();

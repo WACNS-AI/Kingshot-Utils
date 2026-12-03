@@ -24,8 +24,8 @@ public static class LiveApiRateLimiting
                 PolicyName,
                 http =>
                 {
-                    // Never waits on the database: the last settings loaded (this request's limit middleware loaded them just
-                    // before), or the defaults before any load. A Settings change applies to new partitions.
+                    // Never waits on the database: the last settings loaded, or the defaults before any load in this process.
+                    // Home loads them for its own request first (HomeLimitExemptionMiddleware); other live-API pages use the last load.
                     var settings = http.RequestServices.GetRequiredService<ISiteSettingsService>().Peek() ?? new SiteSettings();
 
                     // Unconfigured Home makes no API calls for anonymous visitors (marked by HomeLimitExemptionMiddleware).
@@ -46,20 +46,16 @@ public static class LiveApiRateLimiting
                     );
                 }
             );
-            o.AddPolicy(
-                SuggestionsPolicyName,
-                http =>
-                    RateLimitPartition.GetFixedWindowLimiter(
-                        http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-                        _ => new FixedWindowRateLimiterOptions
-                        {
-                            PermitLimit = 120,
-                            Window = TimeSpan.FromMinutes(1),
-                            QueueLimit = 0,
-                            AutoReplenishment = true,
-                        }
-                    )
-            );
+            o.AddPolicy(SuggestionsPolicyName, http =>
+                RateLimitPartition.GetFixedWindowLimiter(
+                    http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                    _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = 120,
+                        Window = TimeSpan.FromMinutes(1),
+                        QueueLimit = 0,
+                        AutoReplenishment = true,
+                    }));
             o.OnRejected = (context, _) =>
             {
                 var http = context.HttpContext;
