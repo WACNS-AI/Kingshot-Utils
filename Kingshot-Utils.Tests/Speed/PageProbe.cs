@@ -31,6 +31,14 @@ public sealed class SpeedSite : IAsyncLifetime
             {
                 GlobalPerIpPermitsPerMinute = SiteSettings.MaxGlobalPerIpPermitsPerMinute,
                 PerIpPermitsPerMinute = SiteSettings.MaxPerIpPermitsPerMinute,
+                // The log writers prune their old rows on their first timer tick after start (then hourly), and that
+                // DELETE can land in whichever page is being measured. Zero keeps the rows instead, which is what the
+                // setting itself says it does, so no prune runs during measurement.
+                RequestLogRetentionDays = 0,
+                SiteRequestLogRetentionDays = 0,
+                ApiCallLogRetentionDays = 0,
+                ErrorLogRetentionDays = 0,
+                AppLogRetentionDays = 0,
             }
         );
         Guest = Site.Guest();

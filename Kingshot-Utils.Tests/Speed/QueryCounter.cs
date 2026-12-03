@@ -15,6 +15,18 @@ internal sealed class QueryCounter : IDisposable
 
     private static readonly TimeSpan QuietCap = TimeSpan.FromSeconds(20);
 
+    /// <summary>
+    /// Statements the site runs on its own clock that no page causes, and that cannot be turned off by a setting. Each is
+    /// excluded by its exact start, and nothing else is.
+    /// </summary>
+    private static readonly string[] ExcludedStatements =
+    [
+        // ResourceViews deletes view counts older than its fixed 91-day window on its first timer tick after start, then
+        // hourly. The window is a constant in the code, not an admin setting, so there is no switch: a page whose window
+        // catches that one delete would count one more command.
+        "DELETE FROM resource_views WHERE hour_utc < ",
+    ];
+
     private readonly string _databaseName;
     private readonly ActivityListener _listener;
     private int _count;
@@ -28,8 +40,12 @@ internal sealed class QueryCounter : IDisposable
             Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded,
             ActivityStopped = a =>
             {
-                if (a.DisplayName == "Execute" && a.GetTagItem("db.name") as string == _databaseName)
-                    Interlocked.Increment(ref _count);
+                if (a.DisplayName != "Execute" || a.GetTagItem("db.name") as string != _databaseName)
+                    return;
+                var sql = a.GetTagItem("db.statement") as string ?? "";
+                if (ExcludedStatements.Any(prefix => sql.StartsWith(prefix, StringComparison.Ordinal)))
+                    return;
+                Interlocked.Increment(ref _count);
             },
         };
         ActivitySource.AddActivityListener(_listener);

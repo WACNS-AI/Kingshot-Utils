@@ -24,7 +24,7 @@
     "ms": 250
   },
   "admin/api-accounts": {
-    "queries": 4,
+    "queries": 5,
     "ms": 250
   },
   "admin/audit": {
@@ -60,7 +60,7 @@
     "ms": 250
   },
   "admin/data": {
-    "queries": 4,
+    "queries": 5,
     "ms": 250
   },
   "admin/data/reset": {
@@ -92,7 +92,7 @@
     "ms": 250
   },
   "admin/events/{id:long}": {
-    "queries": 11,
+    "queries": 9,
     "ms": 250
   },
   "admin/events/{id:long}/signups/{signupId:long}": {
@@ -112,7 +112,7 @@
     "ms": 250
   },
   "admin/history": {
-    "queries": 5,
+    "queries": 6,
     "ms": 250
   },
   "admin/keys": {
@@ -124,7 +124,7 @@
     "ms": 250
   },
   "admin/logs": {
-    "queries": 6,
+    "queries": 5,
     "ms": 250
   },
   "admin/password": {
@@ -144,11 +144,11 @@
     "ms": 250
   },
   "admin/settings": {
-    "queries": 3,
+    "queries": 4,
     "ms": 250
   },
   "admin/site-log": {
-    "queries": 6,
+    "queries": 8,
     "ms": 250
   },
   "admin/site-log/{id:long}": {
@@ -160,7 +160,7 @@
     "ms": 250
   },
   "admin/style": {
-    "queries": 4,
+    "queries": 3,
     "ms": 250
   },
   "admin/trace/{traceId}": {
@@ -241,7 +241,7 @@
   },
   "kvk/matchups": {
     "queries": 1848,
-    "ms": 549
+    "ms": 471
   },
   "kvk/{kid:int}": {
     "queries": 3,
@@ -296,7 +296,7 @@
     "ms": 250
   },
   "signin": {
-    "queries": 4,
+    "queries": 3,
     "ms": 250
   },
   "status/{code:int}": {
