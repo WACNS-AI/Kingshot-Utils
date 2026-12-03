@@ -1,3 +1,4 @@
+using Kingshot_Utils.Data;
 using Kingshot_Utils.Settings;
 
 namespace Kingshot_Utils.GiftCodes;
@@ -18,7 +19,9 @@ public sealed class GiftCodeJob(
 {
     public static readonly TimeSpan Tick = TimeSpan.FromMinutes(1);
 
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    protected override Task ExecuteAsync(CancellationToken stoppingToken) => DbLane.RunInBackgroundAsync(() => RunLoopAsync(stoppingToken));
+
+    private async Task RunLoopAsync(CancellationToken stoppingToken)
     {
         while (!stoppingToken.IsCancellationRequested)
         {

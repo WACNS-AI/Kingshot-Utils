@@ -94,7 +94,9 @@ public sealed class SiteRequestLog(IMySqlDb db, ISiteSettingsService settings, T
         return sb.Length == 0 ? null : Cut(sb.ToString().TrimEnd('\n'), MaxHeaderChars);
     }
 
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    protected override Task ExecuteAsync(CancellationToken stoppingToken) => DbLane.RunInBackgroundAsync(() => WriteLoopAsync(stoppingToken));
+
+    private async Task WriteLoopAsync(CancellationToken stoppingToken)
     {
         using var timer = new PeriodicTimer(FlushEvery, time);
         try

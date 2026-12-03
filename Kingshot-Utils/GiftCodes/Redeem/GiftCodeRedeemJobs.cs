@@ -1,4 +1,5 @@
 using System.Globalization;
+using Kingshot_Utils.Data;
 using Kingshot_Utils.DomainEvents;
 using Kingshot_Utils.Features.Input;
 using Kingshot_Utils.MightPulse;
@@ -29,7 +30,9 @@ public sealed class GiftCodeRedeemJob(
 {
     public static readonly TimeSpan Tick = TimeSpan.FromSeconds(15);
 
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    protected override Task ExecuteAsync(CancellationToken stoppingToken) => DbLane.RunInBackgroundAsync(() => RunLoopAsync(stoppingToken));
+
+    private async Task RunLoopAsync(CancellationToken stoppingToken)
     {
         while (!stoppingToken.IsCancellationRequested)
         {
@@ -244,7 +247,9 @@ public sealed class GiftCodeRosterSync(
 {
     public static readonly TimeSpan Tick = TimeSpan.FromMinutes(5);
 
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    protected override Task ExecuteAsync(CancellationToken stoppingToken) => DbLane.RunInBackgroundAsync(() => RunLoopAsync(stoppingToken));
+
+    private async Task RunLoopAsync(CancellationToken stoppingToken)
     {
         while (!stoppingToken.IsCancellationRequested)
         {

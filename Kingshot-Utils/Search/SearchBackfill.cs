@@ -15,7 +15,9 @@ public sealed class SearchBackfill(
 {
     public const string FlagName = "search-index-built";
 
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    protected override Task ExecuteAsync(CancellationToken stoppingToken) => DbLane.RunInBackgroundAsync(() => BuildAsync(stoppingToken));
+
+    private async Task BuildAsync(CancellationToken stoppingToken)
     {
         try
         {

@@ -1,4 +1,5 @@
 using System.Threading.Channels;
+using Kingshot_Utils.Data;
 
 namespace Kingshot_Utils.MightPulse.Storage;
 
@@ -73,7 +74,7 @@ public sealed class BackgroundRefreshQueue(
     public Task StartAsync(CancellationToken cancellationToken)
     {
         _stop = new CancellationTokenSource();
-        _consumer = Task.Run(() => ConsumeAsync(_stop.Token), CancellationToken.None);
+        _consumer = DbLane.RunInBackgroundAsync(() => ConsumeAsync(_stop.Token));
         return Task.CompletedTask;
     }
 
