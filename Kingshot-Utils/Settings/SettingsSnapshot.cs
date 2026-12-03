@@ -4,8 +4,9 @@ namespace Kingshot_Utils.Settings;
 
 /// <summary>
 /// The site settings that request paths read synchronously (rate limits, the image queue), kept in memory so they never wait for the database.
-/// A saved change arrives through <see cref="SiteSettingsChanged"/>. A copy older than <see cref="RefreshAfter"/> (at
-/// start-up, or after a failed read) is reloaded in the background, one read at a time. Until the first read the built-in
+/// A saved change arrives through <see cref="SiteSettingsChanged"/>. A request that finds a copy older than
+/// <see cref="RefreshAfter"/> (at start-up, or after a failed read) starts one reload in the background; there is no timer,
+/// and no request waits for the reload. Until the first read the built-in
 /// defaults apply.
 /// </summary>
 public sealed class SettingsSnapshot(ISiteSettingsService settings, TimeProvider time, ILogger<SettingsSnapshot> logger)

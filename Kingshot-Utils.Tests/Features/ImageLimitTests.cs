@@ -29,7 +29,9 @@ public class ImageLimitTests
         for (var i = 0; i < 30; i++)
             Assert.NotEqual(HttpStatusCode.TooManyRequests, (await client.GetAsync(link)).StatusCode);
 
-        Assert.Equal(HttpStatusCode.TooManyRequests, (await client.GetAsync(link)).StatusCode);
+        var refused = await client.GetAsync(link);
+        Assert.Equal(HttpStatusCode.TooManyRequests, refused.StatusCode);
+        Assert.Contains("data-status-page=\"429\"", await refused.Content.ReadAsStringAsync());
     }
 
     [Fact]

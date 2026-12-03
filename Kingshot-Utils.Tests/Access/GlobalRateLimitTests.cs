@@ -29,6 +29,50 @@ public class GlobalRateLimitTests
         Assert.Equal(60, statuses.Count(s => s == HttpStatusCode.OK));
         Assert.Equal(HttpStatusCode.TooManyRequests, last!.StatusCode);
         Assert.True(last.Headers.Contains("Retry-After"));
+        // The refused visitor gets the site's 429 page, not a bodiless response.
+        Assert.Contains("data-status-page=\"429\"", await last.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task A_404_costs_one_permit()
+    {
+        using var f = new SiteFactory();
+        await SetGlobalLimitAsync(f, 60);
+        var client = f.CreateClient();
+
+        // 30 misses and 30 pages make 60 permits. If a miss cost two (the status page re-running the limiter), the pages would be refused.
+        for (var i = 0; i < 30; i++)
+            Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"/no-such-page-{i}")).StatusCode);
+        for (var i = 0; i < 30; i++)
+            Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/privacy")).StatusCode);
+    }
+
+    [Fact]
+    public async Task An_extension_on_a_page_address_is_still_counted()
+    {
+        using var f = new SiteFactory();
+        await SetGlobalLimitAsync(f, 60);
+        var client = f.CreateClient();
+
+        // The extension exemption covers static files only: this address is a page route, so it is counted.
+        for (var i = 0; i < 60; i++)
+            await client.GetAsync("/Home/Index/photo.png");
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await client.GetAsync("/Home/Index/photo.png")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Typing_the_429_page_address_is_still_counted()
+    {
+        using var f = new SiteFactory();
+        await SetGlobalLimitAsync(f, 60);
+        var client = f.CreateClient();
+
+        // The status page itself is exempt only when the pipeline re-runs it; a visitor who types the address is counted.
+        for (var i = 0; i < 60; i++)
+            await client.GetAsync("/status/429");
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await client.GetAsync("/privacy")).StatusCode);
     }
 
     [Fact]

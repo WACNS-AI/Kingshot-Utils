@@ -4,6 +4,9 @@ using Kingshot_Utils.Accounts;
 using Kingshot_Utils.DomainEvents;
 using Kingshot_Utils.Localization;
 using Kingshot_Utils.Settings;
+using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Http.Features;
+using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.RateLimiting;
 
 namespace Kingshot_Utils.Access;
@@ -35,36 +38,14 @@ public static class LiveApiRateLimiting
             // Never reads the database: the limits come from SettingsSnapshot, which is kept in memory.
             o.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(http =>
             {
-                if (Path.HasExtension(http.Request.Path.Value) || http.User.IsInRole(Roles.Owner))
+                if (IsExempt(http))
                     return RateLimitPartition.GetNoLimiter("exempt");
                 var permits = http.RequestServices.GetRequiredService<SettingsSnapshot>().Current.GlobalPerIpPermitsPerMinute;
-                return RateLimitPartition.GetFixedWindowLimiter(
-                    http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-                    _ => new FixedWindowRateLimiterOptions
-                    {
-                        PermitLimit = Math.Max(1, permits),
-                        Window = TimeSpan.FromMinutes(1),
-                        QueueLimit = 0,
-                        AutoReplenishment = true,
-                    }
-                );
+                return MinuteLimiter(http, permits);
             });
             o.AddPolicy(
                 ImagesPolicyName,
-                http =>
-                {
-                    var permits = http.RequestServices.GetRequiredService<SettingsSnapshot>().Current.ImagePerIpPermitsPerMinute;
-                    return RateLimitPartition.GetFixedWindowLimiter(
-                        http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-                        _ => new FixedWindowRateLimiterOptions
-                        {
-                            PermitLimit = Math.Max(1, permits),
-                            Window = TimeSpan.FromMinutes(1),
-                            QueueLimit = 0,
-                            AutoReplenishment = true,
-                        }
-                    );
-                }
+                http => MinuteLimiter(http, http.RequestServices.GetRequiredService<SettingsSnapshot>().Current.ImagePerIpPermitsPerMinute)
             );
             o.AddPolicy(
                 PolicyName,
@@ -119,6 +100,29 @@ public static class LiveApiRateLimiting
             };
         });
     }
+
+    /// <summary>
+    /// Requests the global limit does not count: a signed-in owner, a static file (a path with an extension that no page
+    /// route serves), and the status and error pages the pipeline runs again for a request that was already counted or
+    /// refused (checked by the re-execute features, so a visitor who types <c>/status/429</c> is still counted).
+    /// </summary>
+    private static bool IsExempt(HttpContext http) =>
+        http.User.IsInRole(Roles.Owner)
+        || http.Features.Get<IStatusCodeReExecuteFeature>() is not null
+        || http.Features.Get<IExceptionHandlerFeature>() is not null
+        || (Path.HasExtension(http.Request.Path.Value) && http.GetEndpoint()?.Metadata.GetMetadata<ControllerActionDescriptor>() is null);
+
+    private static RateLimitPartition<string> MinuteLimiter(HttpContext http, int permits) =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = Math.Max(1, permits),
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+                AutoReplenishment = true,
+            }
+        );
 
     private static bool IsHomeIndex(HttpContext http) =>
         string.Equals(http.GetRouteValue("controller") as string, "Home", StringComparison.OrdinalIgnoreCase)
