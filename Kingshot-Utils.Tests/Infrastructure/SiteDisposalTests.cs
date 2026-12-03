@@ -10,7 +10,6 @@ namespace Kingshot_Utils.Tests.Infrastructure;
 /// </summary>
 public class SiteDisposalTests
 {
-
     [Fact]
     public async Task A_disposed_site_is_freed()
     {
