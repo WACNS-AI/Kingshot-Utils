@@ -515,11 +515,11 @@ internal static partial class TestDatabases
     }
 
     /// <summary>
-    /// Seconds a test connection waits for the server's handshake. A shared CI runner's MySQL can stall a connect for longer than the
-    /// driver's default 15, which failed a random test with "Got timeout reading communication packets"; waiting it out costs nothing
-    /// when the server answers at once. Tests only: production connection strings are not touched.
+    /// Seconds a test connection waits for the server's handshake: the driver's default. It was 60 for a while, on the theory that a
+    /// stalled connect on a shared CI runner would finish if given longer; it never did, and the longer wait only outlasted the tests'
+    /// own limits (the stall was in Docker's port forwarding, see the workflow). Tests only: production strings are not touched.
     /// </summary>
-    public const int ConnectTimeoutSeconds = 60;
+    public const int ConnectTimeoutSeconds = 15;
 
     /// <summary>The connection string with the test connect timeout (a longer one already in it is kept).</summary>
     public static string WithConnectTimeout(string connectionString)
