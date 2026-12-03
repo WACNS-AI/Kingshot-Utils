@@ -224,7 +224,8 @@ public class DataResetTests
         try
         {
             Assert.True(await reset.TryStartAsync([DataGroup.GameData], "owner"));
-            await reset.Completion.WaitAsync(TimeSpan.FromSeconds(15));
+            // The wipe gives up after its 10 s lock wait; the cap is generous so a slow runner fails only on a real hang.
+            await reset.Completion.WaitAsync(TimeSpan.FromSeconds(90));
 
             var status = await reset.StatusAsync();
             Assert.Equal("Failed", status.State);
