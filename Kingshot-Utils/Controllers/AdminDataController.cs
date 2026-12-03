@@ -66,6 +66,7 @@ public sealed class AdminDataController(
 
     [HttpPost("refresh")]
     [ValidateAntiForgeryToken]
+    [Diagnostics.RequestDeadline(Diagnostics.DeadlineKind.Long)] // waits up to 60 s for the game API
     public async Task<IActionResult> Refresh([FromForm] string? resourceKey, CancellationToken ct)
     {
         if (!MightPulseResource.TryParse(resourceKey, out var resource) || resource is null)
@@ -145,6 +146,7 @@ public sealed class AdminDataController(
 
     [HttpPost("refresh-home")]
     [ValidateAntiForgeryToken]
+    [Diagnostics.RequestDeadline(Diagnostics.DeadlineKind.Long)] // refreshes several resources in a row
     public async Task<IActionResult> RefreshHome(CancellationToken ct)
     {
         var s = await settings.GetAsync(ct);

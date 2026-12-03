@@ -1,0 +1,21 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = L["Status.TakingTooLong.Title"].Value;
+}
+
+<div class="kc7-status kc-hero" data-status-page="503">
+    <p class="kc7-status-code" aria-hidden="true">503</p>
+    <h1 class="page-title">@L["Status.TakingTooLong.Title"]</h1>
+    <p class="lede">@L["Status.TakingTooLong.Body"]</p>
+    <p class="kc7-status-actions">
+        @if (Model.RetryPath is { } retry)
+        {
+            <a class="kc-btn" data-error-retry href="@retry">@L["Status.TakingTooLong.Retry"]</a>
+            <a class="kc-btn kc-btn--ghost" href="~/">@L["Error.Home"]</a>
+        }
+        else
+        {
+            <a class="kc-btn" href="~/">@L["Error.Home"]</a>
+        }
+    </p>
+</div>

@@ -98,7 +98,7 @@
   <data name="Admin.Settings.EnabledCultures" xml:space="preserve"><value>اللغات المفعّلة</value></data>
   <data name="Admin.Settings.EnabledCulturesHelp" xml:space="preserve"><value>رموز اللغات مفصولة بفواصل، مثل en, ar.</value></data>
   <data name="Admin.Settings.DefaultCulture" xml:space="preserve"><value>اللغة الافتراضية</value></data>
-  <data name="Admin.Settings.LimitsTitle" xml:space="preserve"><value>حصة البيانات</value></data>
+  <data name="Admin.Settings.LimitsTitle" xml:space="preserve"><value>الحدود والمهل</value></data>
   <data name="Admin.Settings.Reserve" xml:space="preserve"><value>احتياطي الزوار اليومي</value></data>
   <data name="Admin.Settings.ReserveHelp" xml:space="preserve"><value>عدد الطلبات المحجوزة يوميًا لمستخدمي الموقع. تتوقف المهام الخلفية عند بقاء هذا العدد.</value></data>
   <data name="Admin.Settings.Permits" xml:space="preserve"><value>الطلبات لكل زائر في الدقيقة</value></data>
@@ -2696,4 +2696,16 @@
   <data name="Kvk.NoMatchupsFor" xml:space="preserve"><value>المملكة {0} ليست في أي مواجهة هذا الموسم.</value></data>
   <data name="Kvk.Pair.Open" xml:space="preserve"><value>افتح حرب الممالك للمملكة {0}</value></data>
 <!-- end kc batch 4 -->
+  <data name="Status.TakingTooLong.Title" xml:space="preserve"><value>الأمر يستغرق وقتًا طويلًا</value></data>
+  <data name="Status.TakingTooLong.Body" xml:space="preserve"><value>لم تكتمل الصفحة في الوقت المحدد فتوقف الموقع عن الانتظار. لم يضِع شيء مما فعلته.</value></data>
+  <data name="Status.TakingTooLong.Retry" xml:space="preserve"><value>حاول مرة أخرى</value></data>
+  <data name="Admin.Settings.RequestDeadlinePublicSeconds" xml:space="preserve"><value>مهلة الصفحة (الزوار، بالثواني)</value></data>
+  <data name="Admin.Settings.RequestDeadlinePublicSecondsHelp" xml:space="preserve"><value>أي صفحة أو طلب للزوار يستغرق أكثر من هذه المدة يُوقَف ويُعرض له صفحة «الأمر يستغرق وقتًا طويلًا». من 3 إلى 60.</value></data>
+  <data name="Admin.Settings.RequestDeadlineAdminSeconds" xml:space="preserve"><value>مهلة الصفحة (الإدارة، بالثواني)</value></data>
+  <data name="Admin.Settings.RequestDeadlineAdminSecondsHelp" xml:space="preserve"><value>الأمر نفسه لصفحات الإدارة. من 5 إلى 120.</value></data>
+  <data name="Admin.Settings.RequestDeadlineLongSeconds" xml:space="preserve"><value>مهلة إجراءات الإدارة البطيئة (بالثواني)</value></data>
+  <data name="Admin.Settings.RequestDeadlineLongSecondsHelp" xml:space="preserve"><value>يُسمح للنسخ الاحتياطي والاستيراد ومسح البيانات بالعمل طوال هذه المدة. من 30 إلى 600.</value></data>
+  <data name="Admin.Error.RequestDeadlinePublicSecondsRange" xml:space="preserve"><value>يجب أن تكون مهلة صفحة الزوار عددًا صحيحًا من الثواني من 3 إلى 60.</value></data>
+  <data name="Admin.Error.RequestDeadlineAdminSecondsRange" xml:space="preserve"><value>يجب أن تكون مهلة صفحة الإدارة عددًا صحيحًا من الثواني من 5 إلى 120.</value></data>
+  <data name="Admin.Error.RequestDeadlineLongSecondsRange" xml:space="preserve"><value>يجب أن تكون مهلة الإجراءات البطيئة عددًا صحيحًا من الثواني من 30 إلى 600.</value></data>
 </root>

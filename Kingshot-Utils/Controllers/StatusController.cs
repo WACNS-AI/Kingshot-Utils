@@ -22,6 +22,7 @@ public sealed class StatusController : Controller
         {
             StatusCodes.Status404NotFound => View("NotFound"),
             StatusCodes.Status429TooManyRequests => View("TooManyRequests"),
+            StatusCodes.Status503ServiceUnavailable => View("TakingTooLong", Models.ErrorViewModel.For(HttpContext)),
             _ => View("~/Views/Shared/Error.cshtml", Models.ErrorViewModel.For(HttpContext)),
         };
     }

@@ -44,6 +44,7 @@ public sealed class AdvisorController(
     }
 
     [HttpPost, ValidateAntiForgeryToken]
+    [Diagnostics.RequestDeadline(Diagnostics.DeadlineKind.Long)] // "refresh my profile" waits for the game API; the attribute goes away when refresh moves off the request (a later stage)
     public async Task<IActionResult> Save([Bind(Prefix = "Account")] AdvisorAccount account, bool refreshProfile, CancellationToken ct)
     {
         if (visitor.UserId is not { } userId)

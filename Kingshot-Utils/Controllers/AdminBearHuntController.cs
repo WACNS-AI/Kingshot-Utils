@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using Kingshot_Utils.Admin;
 using Kingshot_Utils.BearHunt;
+using Kingshot_Utils.Diagnostics;
 using Kingshot_Utils.Events;
 using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Authorization;
@@ -398,6 +399,7 @@ public sealed class AdminBearHuntController(
     /// <summary>Reads an uploaded file (.csv, .tsv, .txt, .xlsx) or pasted cells and shows the column mapping and a preview.</summary>
     [HttpPost("{id:long}/import")]
     [ValidateAntiForgeryToken]
+    [RequestDeadline(DeadlineKind.Long)]
     [RequestSizeLimit(12 * 1024 * 1024)]
     public async Task<IActionResult> Upload(long id, IFormFile? file, [FromForm] string? text, CancellationToken ct)
     {
@@ -469,6 +471,7 @@ public sealed class AdminBearHuntController(
 
     [HttpPost("{id:long}/import/save")]
     [ValidateAntiForgeryToken]
+    [RequestDeadline(DeadlineKind.Long)]
     public async Task<IActionResult> SaveImport(long id, [FromForm] string? data, [FromForm] ImportMappingForm map, CancellationToken ct)
     {
         if (await hunts.GetAsync(id, ct) is not { } hunt)

@@ -107,6 +107,18 @@
                         <input class="form-control num" id="PerIpPermitsPerMinute" name="PerIpPermitsPerMinute" type="number" inputmode="numeric"
                                min="1" max="600" step="1" required aria-describedby="permits-help" value="@form.PerIpPermitsPerMinute" />
                         <p class="meta" id="permits-help">@L["Admin.Settings.PermitsHelp"]</p>
+                        <label class="form-label" for="RequestDeadlinePublicSeconds">@L["Admin.Settings.RequestDeadlinePublicSeconds"]</label>
+                        <input class="form-control num" id="RequestDeadlinePublicSeconds" name="RequestDeadlinePublicSeconds" type="number" inputmode="numeric"
+                               min="3" max="60" step="1" required aria-describedby="deadlinepublic-help" value="@form.RequestDeadlinePublicSeconds" />
+                        <p class="meta" id="deadlinepublic-help">@L["Admin.Settings.RequestDeadlinePublicSecondsHelp"]</p>
+                        <label class="form-label" for="RequestDeadlineAdminSeconds">@L["Admin.Settings.RequestDeadlineAdminSeconds"]</label>
+                        <input class="form-control num" id="RequestDeadlineAdminSeconds" name="RequestDeadlineAdminSeconds" type="number" inputmode="numeric"
+                               min="5" max="120" step="1" required aria-describedby="deadlineadmin-help" value="@form.RequestDeadlineAdminSeconds" />
+                        <p class="meta" id="deadlineadmin-help">@L["Admin.Settings.RequestDeadlineAdminSecondsHelp"]</p>
+                        <label class="form-label" for="RequestDeadlineLongSeconds">@L["Admin.Settings.RequestDeadlineLongSeconds"]</label>
+                        <input class="form-control num" id="RequestDeadlineLongSeconds" name="RequestDeadlineLongSeconds" type="number" inputmode="numeric"
+                               min="30" max="600" step="1" required aria-describedby="deadlinelong-help" value="@form.RequestDeadlineLongSeconds" />
+                        <p class="meta" id="deadlinelong-help">@L["Admin.Settings.RequestDeadlineLongSecondsHelp"]</p>
                     </fieldset>
                 </details>
 

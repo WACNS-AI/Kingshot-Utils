@@ -270,6 +270,7 @@ public sealed class GiftCodesController(
     [ValidateAntiForgeryToken]
     [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
     [RequireFeature(GiftCodeFeatures.Redeem)]
+    [Diagnostics.RequestDeadline(Diagnostics.DeadlineKind.Long)] // redeeming runs up to 4 minutes; the attribute goes away when it moves off the request
     public async Task<IActionResult> RedeemNow([FromForm] string? governorId, [FromForm] long codeId, CancellationToken ct)
     {
         if (!visitor.IsSignedIn && !visitor.IsOwner)

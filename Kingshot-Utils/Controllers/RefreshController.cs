@@ -17,6 +17,7 @@ public sealed class RefreshController(RefreshService refresh) : Controller
     [HttpPost("refresh")]
     [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
     [ValidateAntiForgeryToken]
+    [Diagnostics.RequestDeadline(Diagnostics.DeadlineKind.Long)] // waits up to 60 s for the game API; the attribute goes away when refresh moves off the request (a later stage)
     public async Task<IActionResult> Refresh([FromForm] string? resourceKey, [FromForm] string? returnUrl, CancellationToken ct)
     {
         if (!MightPulseResource.TryParse(resourceKey, out var resource) || resource is null)
