@@ -31,10 +31,12 @@ public sealed class AdminController(
     IMySqlDb db,
     AccountService accounts,
     CurrentVisitor visitor,
-    TimeProvider time
+    TimeProvider time,
+    BackupGate backupGate,
+    IBackupExport backupExport
 ) : Controller
 {
-    private static readonly string[] DoneCodes = ["saved", "cache", "cached-on", "cached-off", "password"];
+    private static readonly string[] DoneCodes = ["saved", "cache", "cached-on", "cached-off", "password", "backup-busy"];
     private static readonly char[] CultureSeparators = [',', ';', ' ', '\n', '\r', '\t'];
 
     private string ClientKey => HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
@@ -357,26 +359,45 @@ public sealed class AdminController(
     [RequestDeadline(DeadlineKind.Long)]
     public async Task<IActionResult> Backup(CancellationToken ct)
     {
-        var dump = new MemoryStream();
-        // The dump is long database work: background pool and its 120 s command timeout, not a page's 30 s.
-        using var lane = DbLane.UseBackground();
-        await using (var conn = await db.OpenAsync(readOnly: false, ct))
-        {
-            // The library is synchronous; keep it off the request thread.
-            await Task.Run(
-                () =>
-                {
-                    using var cmd = conn.CreateCommand();
-                    using var backup = new MySqlBackup(cmd);
-                    backup.ExportToStream(dump);
-                },
-                ct
-            );
-        }
+        if (!backupGate.TryEnter())
+            return RedirectToTab(AdminTab.Controls, "backup-busy");
 
-        dump.Position = 0;
-        Response.Headers.CacheControl = "no-store";
-        return File(dump, "application/sql", $"kingshot-{DateTime.UtcNow:yyyyMMdd}.sql");
+        // The dump goes to a temp file, not memory. The gate covers the whole backup, the download included: on success it is
+        // released by a BackupLease that the response disposes when the request has finished. Every other path releases it
+        // here, after the file is closed.
+        FileStream? file = null;
+        var handedOff = false;
+        try
+        {
+            var path = Path.Combine(backupGate.TempDirectory, "kingshot-backup-" + Guid.NewGuid().ToString("N") + ".sql");
+            file = BackupGate.CreateDumpFile(path);
+
+            // The dump is long database work: background pool and its 120 s command timeout, not a page's 30 s. The scope
+            // opens before the connection and closes right after the export, so it covers the pool the connection is taken
+            // from and does not outlive the database work (the file download below is not database work).
+            using (DbLane.UseBackground())
+            await using (var conn = await db.OpenAsync(readOnly: false, ct))
+            {
+                // Awaited to its end, whatever it did, before this method can delete the file. A cancelled request stops the
+                // export at its next write, and the cancellation then reaches the deadline middleware.
+                await backupExport.RunAsync(conn, file, ct);
+            }
+
+            ct.ThrowIfCancellationRequested();
+            file.Position = 0;
+            Response.Headers.CacheControl = "no-store";
+            Response.RegisterForDispose(new BackupLease(file, backupGate));
+            handedOff = true;
+            return File(file, "application/sql", $"kingshot-{DateTime.UtcNow:yyyyMMdd}.sql");
+        }
+        finally
+        {
+            if (!handedOff)
+            {
+                file?.Dispose();
+                backupGate.Exit();
+            }
+        }
     }
 
     // ------------------------------------------------------------ password --

@@ -97,14 +97,25 @@ public sealed class AdminSession
         return session;
     }
 
-    private async Task<HttpResponseMessage> SendAsync(HttpRequestMessage req)
+    /// <summary>A GET with control over when it completes (headers only) and over cancellation.</summary>
+    public async Task<HttpResponseMessage> GetAsync(string url, HttpCompletionOption completion, CancellationToken ct = default)
+    {
+        using var req = new HttpRequestMessage(HttpMethod.Get, url);
+        return await SendAsync(req, completion, ct);
+    }
+
+    private async Task<HttpResponseMessage> SendAsync(
+        HttpRequestMessage req,
+        HttpCompletionOption completion = HttpCompletionOption.ResponseContentRead,
+        CancellationToken ct = default
+    )
     {
         if (_cookies.Count > 0)
         {
             req.Headers.Add("Cookie", string.Join("; ", _cookies.Select(c => $"{c.Key}={c.Value}")));
         }
 
-        var res = await Client.SendAsync(req);
+        var res = await Client.SendAsync(req, completion, ct);
         if (res.Headers.TryGetValues("Set-Cookie", out var set))
         {
             foreach (var line in set)
