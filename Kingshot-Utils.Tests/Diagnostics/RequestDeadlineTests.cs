@@ -58,7 +58,7 @@ public class RequestDeadlineTests
     {
         var clock = new FakeTimeProvider(DateTimeOffset.UtcNow);
         var gate = new DeadlineProbeGate();
-        var factory = new SiteFactory().ConfigureTestServices(s =>
+        var factory = new SiteFactory().WithRealDeadlines().ConfigureTestServices(s =>
         {
             s.AddSingleton<TimeProvider>(clock);
             s.AddSingleton(gate);

@@ -125,6 +125,37 @@ public class RequestDeadlineMiddlewareTests
     }
 
     [Fact]
+    public async Task Work_that_ignores_cancellation_finishes_with_its_own_response()
+    {
+        var clock = new FakeTimeProvider(DateTimeOffset.UtcNow);
+        var context = NewContext("/players");
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var run = Build(
+                async ctx =>
+                {
+                    entered.TrySetResult();
+                    await release.Task; // never looks at the token
+                    ctx.Response.StatusCode = StatusCodes.Status200OK;
+                    await ctx.Response.WriteAsync("done");
+                },
+                clock
+            )
+            .InvokeAsync(context);
+        await entered.Task.WaitAsync(TimeSpan.FromSeconds(10));
+
+        clock.Advance(TimeSpan.FromSeconds(10));
+        await Task.Delay(100); // a real pause: the middleware must not answer while the work is still running
+        Assert.False(run.IsCompleted);
+        release.SetResult();
+        await run.WaitAsync(TimeSpan.FromSeconds(10)); // no exception
+
+        Assert.Equal(StatusCodes.Status200OK, context.Response.StatusCode);
+        context.Response.Body.Position = 0;
+        Assert.Equal("done", await new StreamReader(context.Response.Body).ReadToEndAsync());
+    }
+
+    [Fact]
     public async Task The_original_token_comes_back_after_the_request()
     {
         var clock = new FakeTimeProvider(DateTimeOffset.UtcNow);

@@ -269,7 +269,7 @@ public sealed class GiftRedeemService(
                 var readyAt = exits.ReadyAtUtc(s);
                 await SetRowAsync(due, token, "queued", due.Attempts, readyAt ?? now, answer.Message, CancellationToken.None).ConfigureAwait(false);
                 if (readyAt is { } until)
-                    await PauseAsync(answer.ExitProblem ? PauseExits : PauseRateLimit, until, ct).ConfigureAwait(false);
+                    await PauseAsync(answer.ExitProblem ? PauseExits : PauseRateLimit, until, CancellationToken.None).ConfigureAwait(false);
                 return answer.Outcome;
             }
 
@@ -288,7 +288,7 @@ public sealed class GiftRedeemService(
                     break;
                 case RedeemOutcome.CodeDead:
                     await SetRowAsync(due, token, "rejected", due.Attempts + 1, now, answer.Message, CancellationToken.None).ConfigureAwait(false);
-                    if (await codes.EndAsync(due.CodeId, ct).ConfigureAwait(false))
+                    if (await codes.EndAsync(due.CodeId, CancellationToken.None).ConfigureAwait(false))
                         logger?.LogInformation("Gift code {Code} ended: the game answered {Answer}", due.Code, answer.Message);
                     break;
                 case RedeemOutcome.Rejected:
@@ -296,7 +296,7 @@ public sealed class GiftRedeemService(
                     break;
                 case RedeemOutcome.NeedsManual:
                     await SetRowAsync(due, token, "manual", due.Attempts + 1, now, answer.Message, CancellationToken.None).ConfigureAwait(false);
-                    await PauseAsync(PauseCaptcha, null, ct).ConfigureAwait(false);
+                    await PauseAsync(PauseCaptcha, null, CancellationToken.None).ConfigureAwait(false);
                     logger?.LogWarning("The gift-code service asked for a captcha; auto-redeem is paused until the owner resumes it");
                     break;
                 default:
