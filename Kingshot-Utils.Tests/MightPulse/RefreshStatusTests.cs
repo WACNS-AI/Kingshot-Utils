@@ -8,6 +8,7 @@ using Kingshot_Utils.MightPulse.Dtos;
 using Kingshot_Utils.MightPulse.Keys;
 using Kingshot_Utils.MightPulse.Storage;
 using Kingshot_Utils.Settings;
+using Kingshot_Utils.Tests.Accounts;
 using Kingshot_Utils.Tests.Infrastructure;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.DependencyInjection;
@@ -60,6 +61,9 @@ public class RefreshStatusTests
             Site.Dispose();
         }
     }
+
+    /// <summary>The longest page wait the setting allows: for the tests whose point is the notice, so no slow runner can end the wait first.</summary>
+    private const int LongBudget = SiteSettings.MaxLiveWaitSeconds;
 
     private static TaskCompletionSource Gate() => new(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -208,7 +212,7 @@ public class RefreshStatusTests
     [Fact]
     public async Task A_ready_page_has_no_fetching_notice_and_no_noscript_refresh()
     {
-        using var e = new Env();
+        using var e = new Env(liveWaitSeconds: LongBudget);
 
         var body = await (await e.Http.GetAsync(Page)).Content.ReadAsStringAsync();
 
@@ -220,7 +224,7 @@ public class RefreshStatusTests
     [Fact]
     public async Task A_pending_answer_from_the_game_api_is_not_a_fetching_notice()
     {
-        using var e = new Env();
+        using var e = new Env(liveWaitSeconds: LongBudget);
         e.Fake.Player.Result = new(MightPulseStatus.Pending, RetryAfter: TimeSpan.FromSeconds(7));
 
         var body = await (await e.Http.GetAsync(Page)).Content.ReadAsStringAsync();
@@ -229,5 +233,110 @@ public class RefreshStatusTests
         Assert.DoesNotContain("data-fetching-key", body);
         Assert.Contains("name=\"retry-after\"", body);
         Assert.Contains("http-equiv=\"refresh\"", body);
+    }
+
+    // ------------------------------------------------------------------------------------- access rules by key kind --
+
+    private static async Task SetFeatureAsync(Env e, string feature, string audience) =>
+        await e.Site.Services.GetRequiredService<FeatureAccessStore>().SaveAsync(feature, audience);
+
+    [Fact]
+    public async Task A_removed_player_answers_like_a_key_the_caller_may_not_view()
+    {
+        using var e = new Env();
+        var removals = e.Site.Services.GetRequiredService<Kingshot_Utils.Privacy.PlayerRemovals>();
+        var request = await removals.RequestAsync(Id, null, "please", null);
+        Assert.True(await removals.AcceptAsync(request, null));
+
+        var (res, state) = await e.StatusAsync(PlayerKey);
+
+        Assert.Equal(HttpStatusCode.NotFound, res.StatusCode);
+        Assert.Null(state);
+    }
+
+    [Theory]
+    [InlineData("player:uid:183828662")] // no page fetches a player by uid
+    [InlineData("alliancefull:1241:abc")] // the crawler's roster copy, never a page's fetch
+    public async Task A_kind_of_key_no_page_fetches_is_not_allowed(string key)
+    {
+        using var e = new Env();
+
+        var (res, _) = await e.StatusAsync(key);
+
+        Assert.Equal(HttpStatusCode.NotFound, res.StatusCode);
+    }
+
+    [Fact]
+    public async Task A_player_key_needs_the_profile_feature_and_a_compare_only_visitor_gets_the_batch_key()
+    {
+        using var e = new Env();
+        await SetFeatureAsync(e, "player.lookup", "off");
+        var batchKey = new PlayersBatchResource([Id, "134423818"]).Key;
+
+        // The compare page polls its one batch key, never a player key, so compare alone is not enough for a player key.
+        Assert.Equal(HttpStatusCode.NotFound, (await e.StatusAsync(PlayerKey)).Response.StatusCode);
+        var (res, state) = await e.StatusAsync(batchKey);
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Equal("unavailable", state);
+    }
+
+    [Fact]
+    public async Task A_batch_key_needs_the_compare_feature_and_holds_no_removed_player()
+    {
+        using var e = new Env();
+        var batchKey = new PlayersBatchResource([Id, "134423818"]).Key;
+        Assert.Equal(HttpStatusCode.OK, (await e.StatusAsync(batchKey)).Response.StatusCode);
+
+        var removals = e.Site.Services.GetRequiredService<Kingshot_Utils.Privacy.PlayerRemovals>();
+        Assert.True(await removals.AcceptAsync(await removals.RequestAsync("134423818", null, "please", null), null));
+        Assert.Equal(HttpStatusCode.NotFound, (await e.StatusAsync(batchKey)).Response.StatusCode);
+
+        await removals.UndoAsync("134423818");
+        await SetFeatureAsync(e, "player.compare", "off");
+        Assert.Equal(HttpStatusCode.NotFound, (await e.StatusAsync(batchKey)).Response.StatusCode);
+    }
+
+    [Fact]
+    public async Task The_kvk_scores_key_follows_the_browse_rule_not_the_matchups_feature()
+    {
+        using var e = new Env();
+        var settings = e.Site.Services.GetRequiredService<ISiteSettingsService>();
+        await settings.SaveAsync((await settings.GetAsync()) with { HomeKingdomId = 1241 });
+        await SetFeatureAsync(e, BrowseOtherGate.Feature, "off");
+
+        // Another kingdom's scores are out of reach even though the matchups list is open to this visitor.
+        Assert.Equal(HttpStatusCode.NotFound, (await e.StatusAsync(new KvkScoresResource(1250).Key)).Response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await e.StatusAsync(new KvkScoresResource(1241).Key)).Response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await e.StatusAsync(new KvkMatchupsResource().Key)).Response.StatusCode);
+    }
+
+    [Fact]
+    public async Task A_signed_in_visitor_may_poll_their_own_linked_player_without_the_profile_feature()
+    {
+        var fake = new FakeMightPulseClient();
+        using var site = TestSignInStartupFilter
+            .UseTestSignIn(new SiteFactory())
+            .ConfigureTestServices(s => s.AddSingleton<IMightPulseClientFactory>(new FakeMightPulseClientFactory(fake)));
+        var access = site.Services.GetRequiredService<FeatureAccessStore>();
+        await access.SaveAsync("player.lookup", "off");
+        var me = await UserSession.SignedInAsync(site, SignInFlowTests.Id("Google", "status-own-player"));
+        await site.Services.GetRequiredService<Kingshot_Utils.Accounts.GovernorLinkStore>().LinkAsync(me.UserId!.Value, Id);
+        var url = "/refresh/status?resourceKey=";
+
+        Assert.Equal(HttpStatusCode.OK, (await me.GetAsync(url + Uri.EscapeDataString(PlayerKey))).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await me.GetAsync(url + Uri.EscapeDataString("player:governor:134423818"))).StatusCode);
+    }
+
+    [Fact]
+    public async Task Status_checks_are_limited_per_visitor_by_the_setting()
+    {
+        using var e = new Env();
+        var settings = e.Site.Services.GetRequiredService<ISiteSettingsService>();
+        await settings.SaveAsync((await settings.GetAsync()) with { StatusPollPermitsPerMinute = SiteSettings.MinStatusPollPermitsPerMinute });
+
+        for (var i = 0; i < SiteSettings.MinStatusPollPermitsPerMinute; i++)
+            Assert.NotEqual(HttpStatusCode.TooManyRequests, (await e.StatusAsync(PlayerKey)).Response.StatusCode);
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await e.StatusAsync(PlayerKey)).Response.StatusCode);
     }
 }

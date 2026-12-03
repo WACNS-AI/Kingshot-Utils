@@ -528,7 +528,7 @@ public sealed class ResilientMightPulseClient(
         }
         catch (TimeoutException)
         {
-            return new MightPulseResult<T>(MightPulseStatus.Pending, RetryAfter: poll, ErrorCode: "fetching", ResourceKey: key);
+            return new MightPulseResult<T>(MightPulseStatus.Pending, RetryAfter: poll, ErrorCode: LaneOutcome.FetchingCode, ResourceKey: key);
         }
 
         if (outcome.Status == MightPulseStatus.Ok)

@@ -121,6 +121,8 @@
   <data name="Admin.Settings.LivePollSecondsHelp" xml:space="preserve"><value>كم مرة تعيد الصفحة التي ما زالت تنتظر بياناتها الفحص.</value></data>
   <data name="Admin.Settings.LivePollMaxTries" xml:space="preserve"><value>عدد الفحوص قبل أن تتوقف الصفحة عن الانتظار</value></data>
   <data name="Admin.Settings.LivePollMaxTriesHelp" xml:space="preserve"><value>كم مرة تعيد الصفحة التي ما زالت تنتظر بياناتها الفحص قبل أن تعرض زر «حاول مرة أخرى».</value></data>
+  <data name="Admin.Settings.StatusPollPermitsPerMinute" xml:space="preserve"><value>فحوص الحالة لكل زائر في الدقيقة</value></data>
+  <data name="Admin.Settings.StatusPollPermitsPerMinuteHelp" xml:space="preserve"><value>عدد المرات التي يمكن لصفحات الزائر الواحد أن تسأل فيها عن جاهزية بياناتها. ارفعه إذا توقفت رسالة الجلب عن المتابعة لدى زوار يفتحون عدة تبويبات.</value></data>
   <data name="Admin.Settings.Save" xml:space="preserve"><value>حفظ الإعدادات</value></data>
   <data name="Admin.Access.Title" xml:space="preserve"><value>من يمكنه استخدام الموقع</value></data>
   <data name="Admin.Access.Public" xml:space="preserve"><value>عام</value></data>
@@ -2394,6 +2396,7 @@
   <data name="Admin.Error.VisitorLaneCapacityRange" xml:space="preserve"><value>يجب أن يكون عدد عمليات الجلب المنتظرة أو الجارية عددًا صحيحًا من 10 إلى 1000.</value></data>
   <data name="Admin.Error.LivePollSecondsRange" xml:space="preserve"><value>يجب أن تكون الثواني بين الفحوص عددًا صحيحًا من 1 إلى 30.</value></data>
   <data name="Admin.Error.LivePollMaxTriesRange" xml:space="preserve"><value>يجب أن يكون عدد الفحوص عددًا صحيحًا من 1 إلى 120.</value></data>
+  <data name="Admin.Error.StatusPollPermitsPerMinuteRange" xml:space="preserve"><value>يجب أن يكون عدد فحوص الحالة لكل زائر في الدقيقة عددًا صحيحًا من 30 إلى 1200.</value></data>
   <data name="Admin.Error.TrafficWindowRange" xml:space="preserve"><value>يجب أن يكون أوسع مدى للزيارات عددًا صحيحًا من الأيام من 1 إلى 3650.</value></data>
   <data name="Pager.Label" xml:space="preserve"><value>الصفحات</value></data>
   <data name="Pager.Rows" xml:space="preserve"><value>الصفوف {0}–{1} من {2}</value></data>

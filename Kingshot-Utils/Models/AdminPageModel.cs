@@ -38,6 +38,7 @@ public sealed class SettingsForm
     public int? VisitorLaneCapacity { get; set; }
     public int? LivePollSeconds { get; set; }
     public int? LivePollMaxTries { get; set; }
+    public int? StatusPollPermitsPerMinute { get; set; }
     public int? RequestDeadlinePublicSeconds { get; set; }
     public int? RequestDeadlineAdminSeconds { get; set; }
     public int? RequestDeadlineLongSeconds { get; set; }
@@ -75,6 +76,7 @@ public sealed class SettingsForm
             VisitorLaneCapacity = s.VisitorLaneCapacity,
             LivePollSeconds = s.LivePollSeconds,
             LivePollMaxTries = s.LivePollMaxTries,
+            StatusPollPermitsPerMinute = s.StatusPollPermitsPerMinute,
             RequestDeadlinePublicSeconds = s.RequestDeadlinePublicSeconds,
             RequestDeadlineAdminSeconds = s.RequestDeadlineAdminSeconds,
             RequestDeadlineLongSeconds = s.RequestDeadlineLongSeconds,

@@ -1,6 +1,8 @@
 using Kingshot_Utils.Access;
+using Kingshot_Utils.Accounts;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Storage;
+using Kingshot_Utils.Privacy;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
@@ -11,8 +13,15 @@ namespace Kingshot_Utils.Controllers;
 /// makes the permission decision (the "Refresh data" feature, the plan's limits). Always answers with a 303 to a local page,
 /// with the outcome in <c>?refreshed=</c>.
 /// </summary>
-public sealed class RefreshController(RefreshService refresh, ResilientMightPulseClient fetches, IAccessService access, BrowseOtherGate browse)
-    : Controller
+public sealed class RefreshController(
+    RefreshService refresh,
+    ResilientMightPulseClient fetches,
+    IAccessService access,
+    BrowseOtherGate browse,
+    PlayerRemovals removals,
+    CurrentVisitor visitor,
+    GovernorLinkStore links
+) : Controller
 {
     public const string QueryKey = "refreshed";
 
@@ -54,7 +63,11 @@ public sealed class RefreshController(RefreshService refresh, ResilientMightPuls
         return Json(new { state = state.ToString().ToLowerInvariant() });
     }
 
-    /// <summary>The gates the pages showing <paramref name="resource"/> apply, so the status of a resource is not a way round them.</summary>
+    /// <summary>
+    /// Whether a page the caller may open can be waiting on <paramref name="resource"/>, with the gates that page applies, so the
+    /// status of a key is not a way round them and not a way to probe stored keys. Only the kinds of key a page fetches through
+    /// the visitor lane are accepted; every other kind, and any key the caller may not view, answers the same (not allowed).
+    /// </summary>
     private async Task<bool> MayViewAsync(MightPulseResource resource, CancellationToken ct)
     {
         async Task<bool> AnyAsync(params string[] features)
@@ -72,17 +85,37 @@ public sealed class RefreshController(RefreshService refresh, ResilientMightPuls
 
         return resource switch
         {
-            PlayerResource or PlayersBatchResource => await AnyAsync("player.lookup", "player.compare"),
+            // The profile page (players/{id}, governor ids only) needs player.lookup and refuses a removed player; the Home page
+            // also shows the signed-in visitor's own linked player without that feature.
+            PlayerResource { IdType: PlayerIdType.GovernorId } p => !await removals.IsRemovedAsync(p.Id, p.Id, ct)
+                && (await access.CanAsync("player.lookup", ct) || await IsOwnLinkedPlayerAsync(p.Id, ct)),
+            // The compare page needs player.compare and never fetches a batch that holds a removed player (it filters them out).
+            PlayersBatchResource b => await access.CanAsync("player.compare", ct) && !await AnyRemovedAsync(b.Ids, ct),
             AllianceResource => await AnyAsync("alliance.lookup", "alliance.compare"),
-            AllianceMembersResource => await AnyAsync("alliance.lookup"),
             KingdomResource k => await BrowseAsync(k.Kid),
             RanksResource r => await BrowseAsync(r.Kid),
             EventsResource e => await BrowseAsync(e.Kid),
             KvkResource k => await BrowseAsync(k.Kid),
-            KvkScoresResource k => await BrowseAsync(k.Kid) || await AnyAsync("kvk.matchups"),
-            KvkMatchupsResource => await AnyAsync("kvk.matchups"),
-            _ => true, // the kingdom list pages have no gate of their own
+            // The scores are shown only on the kingdom's KvK page (the browse rule); the matchups list has no scores.
+            KvkScoresResource k => await BrowseAsync(k.Kid),
+            KvkMatchupsResource => await access.CanAsync("kvk.matchups", ct),
+            KingdomsPageResource => true, // the kingdom list pages have no gate of their own
+            _ => false, // a key no page fetches through the lane (a uid player, the crawler's roster copy, anything new)
         };
+    }
+
+    private async Task<bool> IsOwnLinkedPlayerAsync(string governorId, CancellationToken ct) =>
+        visitor.UserId is { } userId && await links.GetAsync(userId, ct) is { } link && link.GovernorId == governorId;
+
+    private async Task<bool> AnyRemovedAsync(IReadOnlyList<string> ids, CancellationToken ct)
+    {
+        foreach (var id in ids)
+        {
+            if (await removals.IsRemovedAsync(id, id, ct))
+                return true;
+        }
+
+        return false;
     }
 
     public static string Flag(RefreshResult r) =>

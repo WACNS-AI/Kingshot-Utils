@@ -4,7 +4,11 @@ using Kingshot_Utils.Settings;
 namespace Kingshot_Utils.MightPulse.Storage;
 
 /// <summary>How a lane fetch ended: its status, error code and retry delay, without the payload (that reaches waiters through the memory cache).</summary>
-public sealed record LaneOutcome(MightPulseStatus Status, string? ErrorCode = null, TimeSpan? RetryAfter = null);
+public sealed record LaneOutcome(MightPulseStatus Status, string? ErrorCode = null, TimeSpan? RetryAfter = null)
+{
+    /// <summary>The error code of a waiter's "still fetching" result (the fetch has not finished within the page's budget).</summary>
+    public const string FetchingCode = "fetching";
+}
 
 /// <summary>
 /// The small in-process lane a visitor's page hands a missing resource to, so the page never performs the outside fetch

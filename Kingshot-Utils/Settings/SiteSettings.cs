@@ -89,6 +89,8 @@ public sealed record SiteSettings
     public const int MaxLivePollSeconds = 30;
     public const int MinLivePollMaxTries = 1;
     public const int MaxLivePollMaxTries = 120;
+    public const int MinStatusPollPermitsPerMinute = 30;
+    public const int MaxStatusPollPermitsPerMinute = 1200;
 
     /// <summary>Rows per page on public lists before they split into pages.</summary>
     public int ListPageSize { get; init; } = 25;
@@ -125,6 +127,9 @@ public sealed record SiteSettings
 
     /// <summary>How many checks a waiting page makes before it stops and offers "try again".</summary>
     public int LivePollMaxTries { get; init; } = 30;
+
+    /// <summary>How many status checks one visitor's pages may make per minute (the fetching notice's polling).</summary>
+    public int StatusPollPermitsPerMinute { get; init; } = 120;
     // ---------------------------------------------------------------- request deadlines (Admin → Settings) --
 
     public const int MinRequestDeadlinePublicSeconds = 3;

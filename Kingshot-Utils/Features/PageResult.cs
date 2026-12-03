@@ -1,4 +1,5 @@
 using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.MightPulse.Storage;
 
 namespace Kingshot_Utils.Features;
 
@@ -24,7 +25,7 @@ public sealed record PageResult<T>(
     /// The resource key a visitor's page can poll <c>/refresh/status</c> for: set only while the fetch runs in the background
     /// (the <c>"fetching"</c> result of the visitor lane), not for any other Pending answer.
     /// </summary>
-    public string? FetchingKey => Status == MightPulseStatus.Pending && ErrorCode == "fetching" ? ResourceKey : null;
+    public string? FetchingKey => Status == MightPulseStatus.Pending && ErrorCode == LaneOutcome.FetchingCode ? ResourceKey : null;
 
     /// <summary>Whole seconds for <c>&lt;meta name="retry-after"&gt;</c>: RetryAfter rounded up, clamped to 1–300, default 5.</summary>
     public int RetryAfterSeconds => RetryAfter is { } r ? (int)Math.Clamp(Math.Ceiling(r.TotalSeconds), 1, 300) : DefaultRetrySeconds;

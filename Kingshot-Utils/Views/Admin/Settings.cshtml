@@ -135,6 +135,10 @@
                         <input class="form-control num" id="LivePollMaxTries" name="LivePollMaxTries" type="number" inputmode="numeric"
                                min="1" max="120" step="1" required aria-describedby="livepollmaxtries-help" value="@form.LivePollMaxTries" />
                         <p class="meta" id="livepollmaxtries-help">@L["Admin.Settings.LivePollMaxTriesHelp"]</p>
+                        <label class="form-label" for="StatusPollPermitsPerMinute">@L["Admin.Settings.StatusPollPermitsPerMinute"]</label>
+                        <input class="form-control num" id="StatusPollPermitsPerMinute" name="StatusPollPermitsPerMinute" type="number" inputmode="numeric"
+                               min="30" max="1200" step="1" required aria-describedby="statuspollpermitsperminute-help" value="@form.StatusPollPermitsPerMinute" />
+                        <p class="meta" id="statuspollpermitsperminute-help">@L["Admin.Settings.StatusPollPermitsPerMinuteHelp"]</p>
                         <label class="form-label" for="RequestDeadlinePublicSeconds">@L["Admin.Settings.RequestDeadlinePublicSeconds"]</label>
                         <input class="form-control num" id="RequestDeadlinePublicSeconds" name="RequestDeadlinePublicSeconds" type="number" inputmode="numeric"
                                min="3" max="60" step="1" required aria-describedby="deadlinepublic-help" value="@form.RequestDeadlinePublicSeconds" />
