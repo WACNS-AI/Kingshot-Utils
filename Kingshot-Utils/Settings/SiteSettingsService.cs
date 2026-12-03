@@ -1,3 +1,4 @@
+using System.Runtime.ExceptionServices;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using Kingshot_Utils.Data;
@@ -15,16 +16,26 @@ public sealed class SiteSettingsService(IMySqlDb db, IDomainEventPublisher event
 
     internal static readonly TimeSpan CacheLifetime = TimeSpan.FromSeconds(15);
 
+    /// <summary>After a failed load, reads rethrow the same failure for this long without asking the database again.</summary>
+    internal static readonly TimeSpan FailureLifetime = TimeSpan.FromSeconds(5);
+
     private readonly TimeProvider _clock = time ?? TimeProvider.System;
     private readonly SemaphoreSlim _cacheGate = new(1, 1);
     private volatile CacheEntry? _cached;
+    private volatile FailedLoad? _failed;
 
     private sealed record CacheEntry(SiteSettings Settings, DateTimeOffset ExpiresAt);
+
+    private sealed record FailedLoad(ExceptionDispatchInfo Error, DateTimeOffset RetryAt);
+
+    /// <summary>The last settings loaded, even when expired; null when none has been loaded. Never reads the database.</summary>
+    public SiteSettings? Peek() => _cached?.Settings;
 
     public async Task<SiteSettings> GetAsync(CancellationToken ct = default)
     {
         if (_cached is { } cached && cached.ExpiresAt > _clock.GetUtcNow())
             return cached.Settings;
+        ThrowIfFailedRecently();
 
         await _cacheGate.WaitAsync(ct);
         try
@@ -32,9 +43,21 @@ public sealed class SiteSettingsService(IMySqlDb db, IDomainEventPublisher event
             var now = _clock.GetUtcNow();
             if (_cached is { } current && current.ExpiresAt > now)
                 return current.Settings;
+            ThrowIfFailedRecently();
 
-            var json = await db.QuerySingleOrDefaultAsync<string>("SELECT json FROM site_settings WHERE id = 1", ct: ct);
+            string? json;
+            try
+            {
+                json = await db.QuerySingleOrDefaultAsync<string>("SELECT json FROM site_settings WHERE id = 1", ct: ct);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _failed = new(ExceptionDispatchInfo.Capture(ex), now + FailureLifetime);
+                throw;
+            }
+
             var loaded = json is null ? new SiteSettings() : Load(json);
+            _failed = null;
             _cached = new(loaded, now + CacheLifetime);
             return loaded;
         }
@@ -42,6 +65,12 @@ public sealed class SiteSettingsService(IMySqlDb db, IDomainEventPublisher event
         {
             _cacheGate.Release();
         }
+    }
+
+    private void ThrowIfFailedRecently()
+    {
+        if (_failed is { } failed && _clock.GetUtcNow() < failed.RetryAt)
+            failed.Error.Throw();
     }
 
     /// <summary>

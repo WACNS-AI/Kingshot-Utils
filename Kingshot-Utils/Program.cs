@@ -334,14 +334,7 @@ app.UseForwardedHeaders();
 // /healthz answers here, before anything that reads settings from the database (Diagnostics/HealthEndpoint.cs).
 app.UseHealthz();
 
-// Right after the real client IP is known, so every request (redirects, static files, errors) is timed and logged.
-app.UseMiddleware<Kingshot_Utils.Traffic.RequestLogMiddleware>();
-
-// Blocked addresses get a bare 403 before anything else runs (still recorded by the request log above).
-app.UseMiddleware<Kingshot_Utils.Access.IpBlockMiddleware>();
-
-// Security headers on every response from here on: pages, static files, error and status pages.
-Kingshot_Utils.Security.SecurityHeaders.UseSecurityHeaders(app, app.Environment.IsDevelopment());
+// Before the request log and the IP block: an outage in a later middleware still answers with the branded error page.
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -354,6 +347,15 @@ else
     // its reference, never the developer exception page (stack traces, source lines, headers). Localhost keeps it.
     app.UseWhen(Kingshot_Utils.Security.ProxiedRequest.Is, branch => branch.UseExceptionHandler("/Home/Error"));
 }
+
+// Right after the real client IP is known, so every request (redirects, static files, errors) is timed and logged.
+app.UseMiddleware<Kingshot_Utils.Traffic.RequestLogMiddleware>();
+
+// Blocked addresses get a bare 403 before anything else runs (still recorded by the request log above).
+app.UseMiddleware<Kingshot_Utils.Access.IpBlockMiddleware>();
+
+// Security headers on every response from here on: pages, static files, error and status pages.
+Kingshot_Utils.Security.SecurityHeaders.UseSecurityHeaders(app, app.Environment.IsDevelopment());
 
 // Just inside the exception handler (the developer page in Development): records an unhandled exception under the
 // trace id the error page shows, then rethrows so the page still renders.
@@ -398,6 +400,7 @@ app.Use(
     }
 );
 app.UseAuthorization();
+app.UseMiddleware<Kingshot_Utils.Access.HomeLimitExemptionMiddleware>(); // before the limiter: it awaits the reads the live-API partitioner must not block on
 app.UseRateLimiter();
 
 app.MapStaticAssets().AllowAnonymous();

@@ -1,4 +1,5 @@
 using System.Collections.Frozen;
+using System.Runtime.ExceptionServices;
 using Kingshot_Utils.Accounts;
 using Kingshot_Utils.Data;
 
@@ -13,9 +14,15 @@ public sealed class FeatureAccessException(string code) : ArgumentException(code
 /// <summary>Per-feature audience settings, cached in memory (single instance) and dropped on every save.</summary>
 public sealed class FeatureAccessStore(IMySqlDb db, PlanService plans, TimeProvider time)
 {
+    /// <summary>After a failed load, reads rethrow the same failure for this long without asking the database again.</summary>
+    public static readonly TimeSpan FailureLifetime = TimeSpan.FromSeconds(5);
+
     private readonly SemaphoreSlim _gate = new(1, 1);
     private volatile IReadOnlyDictionary<string, string>? _cache;
+    private volatile FailedLoad? _failed;
     private int _version;
+
+    private sealed record FailedLoad(ExceptionDispatchInfo Error, DateTimeOffset RetryAt);
 
     public async Task<IReadOnlyDictionary<string, string>> GetAllAsync(CancellationToken ct = default)
     {
@@ -23,6 +30,7 @@ public sealed class FeatureAccessStore(IMySqlDb db, PlanService plans, TimeProvi
         {
             return cached;
         }
+        ThrowIfFailedRecently();
 
         await _gate.WaitAsync(ct);
         try
@@ -31,9 +39,21 @@ public sealed class FeatureAccessStore(IMySqlDb db, PlanService plans, TimeProvi
             {
                 return again;
             }
+            ThrowIfFailedRecently();
 
             var version = Volatile.Read(ref _version);
-            var rows = await db.QueryAsync<Row>("SELECT feature_key AS FeatureKey, audience AS Audience FROM feature_access", null, ct: ct);
+            IReadOnlyList<Row> rows;
+            try
+            {
+                rows = await db.QueryAsync<Row>("SELECT feature_key AS FeatureKey, audience AS Audience FROM feature_access", null, ct: ct);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _failed = new(ExceptionDispatchInfo.Capture(ex), time.GetUtcNow() + FailureLifetime);
+                throw;
+            }
+
+            _failed = null;
             var stored = rows.ToDictionary(r => r.FeatureKey, r => r.Audience, StringComparer.Ordinal);
             var all = FeatureCatalog
                 .All.ToDictionary(f => f.Key, f => stored.GetValueOrDefault(f.Key) ?? f.Audience, StringComparer.Ordinal)
@@ -82,6 +102,14 @@ public sealed class FeatureAccessStore(IMySqlDb db, PlanService plans, TimeProvi
         finally
         {
             _gate.Release();
+        }
+    }
+
+    private void ThrowIfFailedRecently()
+    {
+        if (_failed is { } failed && time.GetUtcNow() < failed.RetryAt)
+        {
+            failed.Error.Throw();
         }
     }
 

@@ -196,14 +196,30 @@ public sealed class IpBlockList(IMySqlDb db, TimeProvider time)
 }
 
 /// <summary>Answers a blocked client with a bare 403 page (in English and Arabic, or the owner's own message).</summary>
-public sealed class IpBlockMiddleware(RequestDelegate next, IpBlockList blocks, ISiteSettingsService settings)
+public sealed class IpBlockMiddleware(
+    RequestDelegate next,
+    IpBlockList blocks,
+    ISiteSettingsService settings,
+    TimeProvider time,
+    ILogger<IpBlockMiddleware> logger
+)
 {
     public const string DefaultMessage = "Access from your network has been blocked.";
     public const string DefaultMessageAr = "تم حظر الوصول من شبكتك.";
 
+    /// <summary>While the list cannot load, requests get through and it is not retried for this long (one warning per interval).</summary>
+    internal static readonly TimeSpan RetryAfterFailure = TimeSpan.FromSeconds(5);
+
+    private long _retryAtTicks;
+
     public async Task InvokeAsync(HttpContext context)
     {
-        await blocks.EnsureLoadedAsync(context.RequestAborted);
+        if (!await TryEnsureLoadedAsync(context.RequestAborted))
+        {
+            await next(context);
+            return;
+        }
+
         if (!blocks.IsBlocked(ClientIp.Address(context)))
         {
             await next(context);
@@ -215,5 +231,25 @@ public sealed class IpBlockMiddleware(RequestDelegate next, IpBlockList blocks, 
         context.Response.ContentType = "text/html; charset=utf-8";
         context.Response.Headers.CacheControl = "no-store";
         await context.Response.WriteAsync(BlockedPage.Render(custom), context.RequestAborted);
+    }
+
+    /// <summary>False when the list could not be loaded: the request is let through, and the load is retried after a while.</summary>
+    private async Task<bool> TryEnsureLoadedAsync(CancellationToken ct)
+    {
+        var now = time.GetUtcNow();
+        if (now.UtcTicks < Volatile.Read(ref _retryAtTicks))
+            return false;
+
+        try
+        {
+            await blocks.EnsureLoadedAsync(ct);
+            return true;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            Volatile.Write(ref _retryAtTicks, (now + RetryAfterFailure).UtcTicks);
+            logger.LogWarning(ex, "IP block list unavailable; letting requests through until it loads");
+            return false;
+        }
     }
 }
