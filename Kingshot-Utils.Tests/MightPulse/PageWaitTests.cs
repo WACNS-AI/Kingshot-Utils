@@ -375,15 +375,33 @@ public class PageWaitTests
     public async Task Two_waiters_on_one_transient_fetch_both_get_the_answer()
     {
         using var e = new Env();
-        InARequest(e);
         var held = Gate();
         e.Fake.AllianceMembers.Gate = held.Task;
         e.Fake.AllianceMembers.Result = new(MightPulseStatus.Ok, new AllianceMembersDto { Members = [] }, AgeSeconds: 5);
         var client = e.Site.Services.GetRequiredService<IMightPulseClient>();
+        var accessor = e.Site.Services.GetRequiredService<IHttpContextAccessor>();
 
-        var one = client.GetAllianceMembersAsync(1241, "ABC");
-        var two = client.GetAllianceMembersAsync(1241, "ABC");
+        // Each waiter is its own request on its own async flow. A waiter takes its wait budget (stored on its request) right after it
+        // has been given the shared fetch, so that mark is the signal that it has joined; the answer is held back until both have.
+        var requestOne = new DefaultHttpContext();
+        var requestTwo = new DefaultHttpContext();
+        Task<MightPulseResult<AllianceMembersDto>> Waiter(HttpContext request) =>
+            Task.Run(() =>
+            {
+                accessor.HttpContext = request;
+                return client.GetAllianceMembersAsync(1241, "ABC");
+            });
+        static bool HasJoined(HttpContext request)
+        {
+            lock (request.Items)
+                return request.Items.Count > 0;
+        }
+
+        var one = Waiter(requestOne);
+        var two = Waiter(requestTwo);
+        Assert.True(await Eventually.UntilAsync(() => HasJoined(requestOne) && HasJoined(requestTwo)), "both waiters joined the fetch");
         Assert.True(await Eventually.UntilAsync(() => e.Fake.AllianceMembers.Calls > 0));
+        Assert.False(one.IsCompleted || two.IsCompleted); // the answer is still held while both wait
         held.SetResult();
 
         Assert.Equal(MightPulseStatus.Ok, (await one).Status);
