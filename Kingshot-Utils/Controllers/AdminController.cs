@@ -362,9 +362,9 @@ public sealed class AdminController(
         if (!backupGate.TryEnter())
             return RedirectToTab(AdminTab.Controls, "backup-busy");
 
-        // The dump goes to a temp file, not memory. The gate covers the whole backup, the download included: it is released
-        // when the response has finished (or was aborted), which is after the framework has disposed the file (DeleteOnClose).
-        // Every other path releases it here, once the file is gone.
+        // The dump goes to a temp file, not memory. The gate covers the whole backup, the download included: on success it is
+        // released by a BackupLease that the response disposes when the request has finished. Every other path releases it
+        // here, after the file is closed.
         FileStream? file = null;
         var handedOff = false;
         try
@@ -389,11 +389,7 @@ public sealed class AdminController(
             ct.ThrowIfCancellationRequested();
             file.Position = 0;
             Response.Headers.CacheControl = "no-store";
-            Response.OnCompleted(() =>
-            {
-                backupGate.Exit();
-                return Task.CompletedTask;
-            });
+            Response.RegisterForDispose(new BackupLease(file, backupGate));
             handedOff = true;
             return File(file, "application/sql", $"kingshot-{DateTime.UtcNow:yyyyMMdd}.sql");
         }

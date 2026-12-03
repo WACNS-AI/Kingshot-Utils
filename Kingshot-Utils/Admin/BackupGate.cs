@@ -17,3 +17,27 @@ public sealed class BackupGate
     /// <summary>Call only after a successful <see cref="TryEnter"/>, and exactly once.</summary>
     public void Exit() => _gate.Release();
 }
+
+/// <summary>
+/// The gate and the dump file of one download, handed to the response with <c>Response.RegisterForDispose</c>: the host disposes
+/// it once the request has finished, after the body has been sent or the connection has gone. Disposing it closes the file
+/// (its DeleteOnClose removes it) and then releases the gate. Disposing it again does nothing.
+/// </summary>
+internal sealed class BackupLease(FileStream file, BackupGate gate) : IDisposable
+{
+    private int _released;
+
+    public void Dispose()
+    {
+        if (Interlocked.Exchange(ref _released, 1) != 0)
+            return;
+        try
+        {
+            file.Dispose();
+        }
+        finally
+        {
+            gate.Exit();
+        }
+    }
+}

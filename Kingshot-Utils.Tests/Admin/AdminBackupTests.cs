@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text;
 using Kingshot_Utils.Admin;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Tests.Infrastructure;
@@ -29,11 +30,12 @@ public class AdminBackupTests
     public async Task The_dump_is_on_disk_while_it_streams_and_the_gate_covers_the_download()
     {
         using var scratch = new ScratchFolder();
-        using var f = new SiteFactory();
+        using var f = new SiteFactory().ConfigureTestServices(s => s.AddSingleton<IBackupExport>(new BigExport()));
         var owner = await AdminSession.SignedInAsync(f);
         var gate = f.Services.GetRequiredService<BackupGate>();
         gate.TempDirectory = scratch.Dir;
 
+        // The dump is several MB, well past the response pipe buffer, so the server cannot finish sending until the body is read.
         // Headers only: the body is not read, so the download is still in progress.
         using var first = await owner.GetAsync("/admin/backup", HttpCompletionOption.ResponseHeadersRead);
         Assert.Equal(HttpStatusCode.OK, first.StatusCode);
@@ -124,9 +126,78 @@ public class AdminBackupTests
         await export.Started.Task.WaitAsync(TimeSpan.FromSeconds(30));
         cts.Cancel();
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pending);
+        // What the client sees is not asserted: the server ends the request either way. What matters is that the export stopped
+        // because of the cancellation, and that the gate and the file are released afterwards.
+        _ = await Record.ExceptionAsync(() => pending);
+        await Eventually(() => export.Ended is not null);
+        Assert.IsAssignableFrom<OperationCanceledException>(export.Ended);
         await Eventually(() => GateFree(gate));
         Assert.Equal(0, scratch.DumpFiles);
+    }
+
+    /// <summary>Runs the real MySqlBackup export into a sink that cancels on its first write: the library must stop there.</summary>
+    [Fact]
+    public async Task The_real_export_stops_at_the_next_write_once_cancelled()
+    {
+        using var f = new SiteFactory();
+        await using var conn = await f.Services.GetRequiredService<IMySqlDb>().OpenAsync();
+        using var cts = new CancellationTokenSource();
+        var sink = new CancelOnFirstWrite(cts);
+
+        var error = await Record.ExceptionAsync(() => new MySqlBackupExport().RunAsync(conn, sink, cts.Token));
+
+        Assert.NotNull(error);
+        Assert.Equal(1, sink.Writes);
+        Assert.True(error is OperationCanceledException || error.InnerException is OperationCanceledException, error.GetType().FullName);
+    }
+
+    /// <summary>Counts the writes that reach it and cancels on the first. Discards the bytes (a MemoryStream would count a
+    /// single write twice, because its array overload forwards to the span overload).</summary>
+    private sealed class CancelOnFirstWrite(CancellationTokenSource cts) : Stream
+    {
+        public int Writes { get; private set; }
+
+        public override bool CanRead => false;
+        public override bool CanSeek => false;
+        public override bool CanWrite => true;
+        public override long Length => throw new NotSupportedException();
+
+        public override long Position
+        {
+            get => throw new NotSupportedException();
+            set => throw new NotSupportedException();
+        }
+
+        public override void Flush() { }
+
+        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+
+        public override void SetLength(long value) => throw new NotSupportedException();
+
+        public override void Write(byte[] buffer, int offset, int count) => Hit();
+
+        public override void Write(ReadOnlySpan<byte> buffer) => Hit();
+
+        private void Hit()
+        {
+            Writes++;
+            cts.Cancel();
+        }
+    }
+
+    /// <summary>Writes a little over 4 MB, so a download of it cannot finish until the client reads it.</summary>
+    private sealed class BigExport : IBackupExport
+    {
+        public async Task RunAsync(MySqlConnection conn, Stream destination, CancellationToken ct)
+        {
+            await destination.WriteAsync(Encoding.UTF8.GetBytes("-- fake dump\nCREATE TABLE fake (id INT);\n"), ct);
+            var filler = new byte[64 * 1024];
+            Array.Fill(filler, (byte)'-');
+            for (var i = 0; i < 64; i++)
+                await destination.WriteAsync(filler, ct);
+        }
     }
 
     /// <summary>Writes slowly until the request is cancelled. Fails the test (rather than hanging) if it never is.</summary>
@@ -134,17 +205,28 @@ public class AdminBackupTests
     {
         public TaskCompletionSource Started { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
+        /// <summary>How the export ended, once it has (null while it runs).</summary>
+        public Exception? Ended { get; private set; }
+
         public async Task RunAsync(MySqlConnection conn, Stream destination, CancellationToken ct)
         {
-            Started.TrySetResult();
-            var chunk = new byte[4096];
-            for (var i = 0; i < 400; i++)
+            try
             {
-                await destination.WriteAsync(chunk, ct);
-                await Task.Delay(10, ct);
-            }
+                Started.TrySetResult();
+                var chunk = new byte[4096];
+                for (var i = 0; i < 400; i++)
+                {
+                    await destination.WriteAsync(chunk, ct);
+                    await Task.Delay(10, ct);
+                }
 
-            throw new InvalidOperationException("the export was never cancelled");
+                throw new InvalidOperationException("the export was never cancelled");
+            }
+            catch (Exception ex)
+            {
+                Ended = ex;
+                throw;
+            }
         }
     }
 
