@@ -10,8 +10,7 @@ namespace Kingshot_Utils.Tests.Infrastructure;
 /// </summary>
 public class SiteDisposalTests
 {
-
-    [LinuxFact]
+    [Fact]
     public async Task A_disposed_site_is_freed()
     {
         var site = ServeOnePageAndDispose();
@@ -55,18 +54,4 @@ public class SiteDisposalTests
             })
             .GetAwaiter()
             .GetResult();
-}
-
-/// <summary>
-/// A fact that runs on Linux only, where CI runs the suite and where the leak this guards did its damage. On Windows a disposed
-/// site is still held by something not yet identified (not the file watchers or rate limiters fixed here), so the test would
-/// fail there for a reason it cannot name.
-/// </summary>
-public sealed class LinuxFactAttribute : FactAttribute
-{
-    public LinuxFactAttribute()
-    {
-        if (!OperatingSystem.IsLinux())
-            Skip = "Linux only: on Windows a disposed site is held by something not yet identified.";
-    }
 }

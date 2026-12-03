@@ -147,6 +147,12 @@ jobs:
           key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', '**/Directory.*.props', '**/Directory.*.targets') }}
           restore-keys: nuget-${{ runner.os }}-
 
+      # The script tests in Kingshot-Utils.Tests/Js run Node.js; their [NodeFact] tests fail, rather than pass unrun, if
+      # Node is missing, so the version is pinned here.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
       - name: Test
         env:
           ConnectionStrings__TestServer: Server=127.0.0.1;Port=3306;User ID=root;Password=test
