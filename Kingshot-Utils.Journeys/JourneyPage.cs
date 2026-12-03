@@ -18,6 +18,9 @@ public sealed class JourneyPage
     private readonly IBrowserContext _context;
     private readonly List<string> _problems = [];
     private readonly int _width;
+
+    /// <summary>The width this visit runs at (<see cref="PhoneWidth"/> or <see cref="DesktopWidth"/>).</summary>
+    public int Width => _width;
     private string? _checkedUrl;
 
     private JourneyPage(IBrowserContext context, IPage page, string baseUrl, int width, string language)

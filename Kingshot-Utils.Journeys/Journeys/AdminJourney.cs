@@ -43,13 +43,16 @@ public sealed class AdminJourney(JourneySite site, Browser browser)
         });
 
     /// <summary>
-    /// The page's title is the section's name, and the owner's menu is on the page. On a phone the menu is inside a closed sheet,
-    /// which the accessibility tree leaves out, so the menu is found by its label and checked as attached rather than shown.
+    /// The page's title is the section's name, and the owner's menu is visible. On a phone the menu sits in a closed sheet, so
+    /// the sheet is opened first, as a visitor would open it.
     /// </summary>
     private static async Task ExpectOwnerPageAsync(JourneyPage journey, string title)
     {
-        await Expect(journey.Page.Locator("[data-admin-title]")).ToHaveTextAsync(title);
+        var page = journey.Page;
+        await Expect(page.Locator("[data-admin-title]")).ToHaveTextAsync(title);
+        if (journey.Width == JourneyPage.PhoneWidth)
+            await page.GetByText(journey.Pick("Owner menu", "قائمة المالك"), new() { Exact = true }).Filter(new LocatorFilterOptions { Visible = true }).First.ClickAsync();
         var menuLabel = journey.Pick("Owner sections", "أقسام المالك");
-        await Expect(journey.Page.Locator($"nav[aria-label='{menuLabel}']")).ToHaveCountAsync(2);
+        await Expect(page.Locator($"nav[aria-label='{menuLabel}']").Filter(new LocatorFilterOptions { Visible = true }).First).ToBeVisibleAsync();
     }
 }
