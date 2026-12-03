@@ -48,20 +48,13 @@
 .alliance-compare th,
 .alliance-compare td {
   white-space: normal;
-}
-
-.alliance-compare tbody th {
-  font-weight: 500;
-  color: var(--ks-text-mute);
-}
-
-.alliance-compare th,
-.alliance-compare td {
   padding-inline: 8px;
   overflow-wrap: anywhere;
 }
 
 .alliance-compare tbody th {
+  font-weight: 500;
+  color: var(--ks-text-mute);
   inline-size: 6rem;
 }
 

@@ -1,13 +1,5 @@
 /* ------------------------------------------------------------ brand line -- */
 /* The stitched shield on the start side, the name beside it (DESIGN.md, Logo). */
-.brand {
-  display: inline-grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  column-gap: 10px;
-  align-items: center;
-  align-content: center;
-}
-
 .brand-mark {
   grid-row: 1;
   inline-size: 32px;

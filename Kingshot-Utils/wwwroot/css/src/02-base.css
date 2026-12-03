@@ -18,6 +18,8 @@ body {
   accent-color: var(--ks-action);
   overflow-x: clip;
   scrollbar-color: var(--ks-text-faint) var(--ks-bg);
+  /* room for the fixed tab bar on phones; the wide layout drops it again */
+  padding-block-end: calc(var(--ks-tabbar-h) + env(safe-area-inset-bottom, 0px));
 }
 
 ::selection {

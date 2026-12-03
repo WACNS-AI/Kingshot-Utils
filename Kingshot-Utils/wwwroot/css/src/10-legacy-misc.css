@@ -310,11 +310,6 @@ a.chip::after {
   inset: -4px 0;
 }
 
-/* A phone header with the account button: the brand keeps its own name and drops the second clock line. */
-.brand-name {
-  direction: ltr;
-  unicode-bidi: isolate;
-}
 
 @media (max-width: 400px) {
   .shell-tools:has(.avatar) .clock-local {
@@ -390,13 +385,6 @@ a.chip::after {
 
 .admin-fold ~ .admin-submit {
   margin-block-start: 16px;
-}
-
-.admin-fold-hint {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px 10px;
 }
 
 .admin-fold-list > .notice {

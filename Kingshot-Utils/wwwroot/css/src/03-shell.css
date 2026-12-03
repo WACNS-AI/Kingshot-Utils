@@ -24,8 +24,11 @@
 }
 
 .brand {
-  display: inline-flex;
+  display: inline-grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 10px;
   align-items: center;
+  align-content: center;
   min-block-size: 44px;
   min-inline-size: 0;
   margin-inline-end: auto;
@@ -56,6 +59,8 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ks-gold-bright);
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 
 /* The desktop menu; the phone header has none (the bottom bar does that job). */
@@ -543,10 +548,6 @@ a.chip:hover .chip-text {
   padding-inline: 4px;
   background: color-mix(in srgb, var(--ks-bg) 94%, transparent);
   border-block-start: 1px solid var(--ks-line-gold);
-}
-
-body {
-  padding-block-end: calc(var(--ks-tabbar-h) + env(safe-area-inset-bottom, 0px));
 }
 
 .tab {

@@ -91,12 +91,6 @@
   overflow-wrap: anywhere;
 }
 
-.stat-value small {
-  color: var(--ks-text-mute);
-  font-size: var(--ks-text-xs);
-  font-weight: 500;
-}
-
 @media (min-width: 768px) {
   .stat-row {
     grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));

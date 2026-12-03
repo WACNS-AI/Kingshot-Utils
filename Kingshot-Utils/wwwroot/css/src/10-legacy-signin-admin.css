@@ -22,17 +22,7 @@
 }
 
 /* -------------------------------------------------------------- owner page -- */
-.admin {
-  inline-size: 100%;
-  max-inline-size: 46rem;
-  margin-inline: auto;
-}
-
 /* Page top: where you are, then the two-level owner nav. */
-.admin-top {
-  margin-block-end: 16px;
-}
-
 .admin-head {
   display: flex;
   flex-wrap: wrap;
@@ -53,10 +43,6 @@
   font-weight: 600;
   letter-spacing: var(--ks-tracking-label);
   text-transform: uppercase;
-}
-
-.admin-head .page-title {
-  margin-block: 0;
 }
 
 .admin-head form {
@@ -143,6 +129,10 @@
 }
 
 .admin-fold-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
   color: var(--ks-text-mute);
   font-size: var(--ks-text-xs);
 }

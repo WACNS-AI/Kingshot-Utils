@@ -4,7 +4,9 @@
 /* Shell placement: one column below 992px; a rail beside the page from 992px. */
 .admin {
   display: block;
+  inline-size: 100%;
   max-inline-size: 46rem;
+  margin-inline: auto;
 }
 
 .admin > .admin-side,
@@ -188,6 +190,7 @@
 
 /* Page header: a panel with where you are, the page name, a status chip and sign-out. */
 .admin-top {
+  margin-block-end: 16px;
   padding: 12px 16px;
   border: 1px solid var(--ks-line-gold);
   border-radius: var(--ks-radius-lg);
@@ -199,6 +202,7 @@
 }
 
 .admin-head .page-title {
+  margin-block: 0;
   font-family: var(--ks-font-display);
 }
 
