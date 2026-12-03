@@ -169,46 +169,32 @@ jobs:
           docker exec mysql mysql -h 127.0.0.1 -uroot -ptest -e "SHOW GLOBAL STATUS WHERE Variable_name IN ('Max_used_connections','Threads_connected','Aborted_connects','Aborted_clients','Connection_errors_max_connections','Connection_errors_internal','Connections'); SHOW GLOBAL VARIABLES LIKE 'max_connections';" || true
           docker logs mysql 2>&1 | tail -n 30 || true
 
-      - name: Upload results
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: test-results
-          path: TestResults/
-          if-no-files-found: ignore
-
-      - name: Summary
-        if: always()
-        run: |
-          trx=$(find TestResults -name '*.trx' 2>/dev/null | head -n 1)
-          if [ -z "$trx" ]; then
-            echo "No test results (build failed?)" >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          counters=$(grep -o '<Counters [^>]*>' "$trx" | head -n 1)
-          num() { grep -o "$1=\"[0-9]*\"" <<< "$counters" | grep -o '[0-9]*' | head -n 1; }
-          echo "Passed $(num passed), failed $(num failed), total $(num total)" >> "$GITHUB_STEP_SUMMARY"
-
       # The browser journeys drive the seeded site through a real Chromium at a phone and a desktop width, in English and
-      # Arabic, on the same MySQL as the suite. A failed journey fails this job, so the deploy waits for it.
+      # Arabic, on the same MySQL as the suite. They run after the main suite even when it failed (!cancelled()), so the run
+      # shows both results; the job still fails, so the deploy waits for it.
       - name: Build the journeys
+        if: ${{ !cancelled() }}
         run: dotnet build Kingshot-Utils.Journeys -c Release
 
       - name: Playwright version
         id: playwright
+        if: ${{ !cancelled() }}
         run: echo "version=$(grep -oP 'Microsoft\.Playwright" Version="\K[^"]+' Kingshot-Utils.Journeys/Kingshot-Utils.Journeys.csproj)" >> "$GITHUB_OUTPUT"
 
       # Keyed on the Playwright version: a new version brings a new Chromium build.
       - name: Cache the Playwright browsers
+        if: ${{ !cancelled() }}
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
 
       - name: Install Chromium
+        if: ${{ !cancelled() }}
         run: pwsh Kingshot-Utils.Journeys/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
 
       - name: Browser journeys
+        if: ${{ !cancelled() }}
         env:
           ConnectionStrings__TestServer: Server=127.0.0.1;Port=3306;User ID=root;Password=test
         run: >-
@@ -223,6 +209,33 @@ jobs:
           name: journey-traces
           path: TestResults/journey-traces/
           if-no-files-found: ignore
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: TestResults/
+          if-no-files-found: ignore
+
+      # Both suites' counters: the main suite's results.trx and the journeys' journeys.trx, one line each.
+      - name: Summary
+        if: always()
+        run: |
+          summarize() {
+            local label="$1" name="$2" trx
+            trx=$(find TestResults -name "$name" 2>/dev/null | head -n 1)
+            if [ -z "$trx" ]; then
+              echo "$label: no test results (did it build?)" >> "$GITHUB_STEP_SUMMARY"
+              return
+            fi
+            local counters num
+            counters=$(grep -o '<Counters [^>]*>' "$trx" | head -n 1)
+            num() { grep -o "$1=\"[0-9]*\"" <<< "$counters" | grep -o '[0-9]*' | head -n 1; }
+            echo "$label: passed $(num passed), failed $(num failed), total $(num total)" >> "$GITHUB_STEP_SUMMARY"
+          }
+          summarize "Main suite" results.trx
+          summarize "Browser journeys" journeys.trx
 
   # Deploys the image just pushed to the Oracle Cloud server named by the DEPLOY_HOST repository variable (skipped
   # while it is unset). Writes the server's settings from repository secrets, copies deploy/oracle/ and runs setup.sh.
