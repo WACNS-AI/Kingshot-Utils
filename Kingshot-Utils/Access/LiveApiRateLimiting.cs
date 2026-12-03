@@ -65,18 +65,7 @@ public static class LiveApiRateLimiting
                             .PersonalAsync(http.RequestAborted).GetAwaiter().GetResult() is null)
                         return RateLimitPartition.GetNoLimiter("home-unconfigured");
 
-                    var ip = http.Connection.RemoteIpAddress?.ToString() ?? "unknown";
-                    // The limit is fixed when the partition is created (the first request from an IP in a window).
-                    return RateLimitPartition.GetFixedWindowLimiter(
-                        ip,
-                        _ => new FixedWindowRateLimiterOptions
-                        {
-                            PermitLimit = Math.Max(1, settings.PerIpPermitsPerMinute),
-                            Window = TimeSpan.FromMinutes(1),
-                            QueueLimit = 0,
-                            AutoReplenishment = true,
-                        }
-                    );
+                    return MinuteLimiter(http, settings.PerIpPermitsPerMinute);
                 }
             );
             o.AddPolicy(SuggestionsPolicyName, http =>
@@ -112,17 +101,25 @@ public static class LiveApiRateLimiting
         || http.Features.Get<IExceptionHandlerFeature>() is not null
         || (Path.HasExtension(http.Request.Path.Value) && http.GetEndpoint()?.Metadata.GetMetadata<ControllerActionDescriptor>() is null);
 
-    private static RateLimitPartition<string> MinuteLimiter(HttpContext http, int permits) =>
-        RateLimitPartition.GetFixedWindowLimiter(
-            http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+    /// <summary>
+    /// One visitor's one-minute window at one limit. The limit is part of the partition key, so a saved change gives every
+    /// visitor a new limiter at once; the limiter for the old limit is no longer used and expires with its window.
+    /// </summary>
+    private static RateLimitPartition<string> MinuteLimiter(HttpContext http, int permits)
+    {
+        var limit = Math.Max(1, permits);
+        var ip = http.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+        return RateLimitPartition.GetFixedWindowLimiter(
+            ip + "|" + limit.ToString(CultureInfo.InvariantCulture),
             _ => new FixedWindowRateLimiterOptions
             {
-                PermitLimit = Math.Max(1, permits),
+                PermitLimit = limit,
                 Window = TimeSpan.FromMinutes(1),
                 QueueLimit = 0,
                 AutoReplenishment = true,
             }
         );
+    }
 
     private static bool IsHomeIndex(HttpContext http) =>
         string.Equals(http.GetRouteValue("controller") as string, "Home", StringComparison.OrdinalIgnoreCase)

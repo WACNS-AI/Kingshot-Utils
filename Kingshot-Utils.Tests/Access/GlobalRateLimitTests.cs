@@ -34,6 +34,22 @@ public class GlobalRateLimitTests
     }
 
     [Fact]
+    public async Task A_lowered_limit_applies_to_the_same_visitor_at_once()
+    {
+        using var f = new SiteFactory();
+        await SetGlobalLimitAsync(f, 600);
+        var client = f.CreateClient();
+        for (var i = 0; i < 10; i++)
+            Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/privacy")).StatusCode);
+
+        // The owner lowers the limit. The same visitor is now held to 60 a minute at once, not to the old 600 for the rest of the window.
+        await SetGlobalLimitAsync(f, 60);
+        for (var i = 0; i < 60; i++)
+            Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/privacy")).StatusCode);
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await client.GetAsync("/privacy")).StatusCode);
+    }
+
+    [Fact]
     public async Task A_404_costs_one_permit()
     {
         using var f = new SiteFactory();

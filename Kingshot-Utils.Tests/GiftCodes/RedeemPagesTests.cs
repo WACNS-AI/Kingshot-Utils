@@ -972,6 +972,16 @@ public class RedeemPagesTests
         Assert.True(text.Length > 100_000);
         for (var i = 0; i < 10; i++)
             env.ProxyCheck.Dead.Add($"http://10.0.0.{i}:8080");
+        // The ten dead proxies come first. Checks run several at a time and the import stops checking once the list is full,
+        // so a working proxy waits until the ten dead ones have answered; otherwise a dead check a worker had already taken
+        // could be cancelled by the stop and counted as skipped instead of not working.
+        env.ProxyCheck.BeforeAnswer = async (label, ct) =>
+        {
+            if (env.ProxyCheck.Dead.Contains(label))
+                return;
+            while (env.ProxyCheck.Answered < 10)
+                await Task.Delay(5, ct);
+        };
 
         var started = await owner.PostFormAsync("/admin/gift-redeem", "/admin/gift-redeem/proxies/import", new() { ["proxies"] = text });
         Assert.Equal("/admin/gift-redeem?done=proxies-started#proxies", started.Headers.Location!.OriginalString);
