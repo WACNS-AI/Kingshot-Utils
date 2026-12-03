@@ -363,6 +363,10 @@ public sealed class ResilientMightPulseClient(
             }
         }
 
+        // A page that must never cause a fetch (see StoredOnly) stops at the look-up: no lane, no outside call.
+        if (!refresh && !miss && StoredOnly.Now)
+            return new MightPulseResult<T>(MightPulseStatus.Unavailable, ErrorCode: StoredOnly.Code, ResourceKey: key);
+
         var s = await settings.GetAsync(ct).ConfigureAwait(false);
         if (s.CachedOnlyMode)
             return new MightPulseResult<T>(MightPulseStatus.QuotaExhausted, ErrorCode: "cached_only", ResourceKey: key);
@@ -669,7 +673,7 @@ public sealed class ResilientMightPulseClient(
     /// </summary>
     private async Task MaybeRefreshOnViewAsync(string key, DateTimeOffset fetchedAt, SiteSettings s, CancellationToken ct)
     {
-        if (refreshQueue is null || !s.RefreshOnView || ApiCallSource.Now != ApiCallSource.Visitor)
+        if (refreshQueue is null || !s.RefreshOnView || ApiCallSource.Now != ApiCallSource.Visitor || StoredOnly.Now)
             return;
         if (!s.BotsTriggerRefresh && IsBotVisitor())
             return;

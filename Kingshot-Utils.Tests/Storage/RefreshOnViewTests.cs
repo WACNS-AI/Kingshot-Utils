@@ -131,6 +131,24 @@ public class RefreshOnViewTests : IClassFixture<SiteFactory>
     }
 
     [Fact]
+    public async Task A_stored_only_view_never_queues_a_refresh()
+    {
+        await Store("88888888", TimeSpan.FromDays(10));
+        using (StoredOnly.Use())
+        {
+            for (var view = 0; view < 5; view++)
+                Assert.Equal(MightPulseStatus.Ok, (await _client.GetPlayerAsync("88888888")).Status);
+        }
+
+        Assert.Equal(0, _queue.PendingCount);
+
+        // The same views outside the scope do queue it, so the check above is not passing for another reason.
+        for (var view = 0; view < 5; view++)
+            await _client.GetPlayerAsync("88888888");
+        Assert.Equal(1, _queue.PendingCount);
+    }
+
+    [Fact]
     public async Task Views_are_saved_and_count_after_a_restart()
     {
         await _views.FlushAsync();

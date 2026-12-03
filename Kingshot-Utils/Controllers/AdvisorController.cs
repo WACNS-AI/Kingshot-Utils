@@ -118,7 +118,10 @@ public sealed class AdvisorController(
         if (!await MayImportAsync(linked.GovernorId, ct))
             return account;
 
-        var result = await mightPulse.GetPlayerAsync(linked.GovernorId, PlayerIncludes.All, ct: ct);
+        // Opening the page uses what is stored: it never waits on, or starts, a fetch. "Refresh my profile" is the way to ask for one.
+        MightPulseResult<PlayerDto> result;
+        using (StoredOnly.Use())
+            result = await mightPulse.GetPlayerAsync(linked.GovernorId, PlayerIncludes.All, ct: ct);
         if (result.IsOk && result.Value is { } profile)
             await ApplyVisibleProfileAsync(account, profile, ct);
 
@@ -205,7 +208,9 @@ public sealed class AdvisorController(
         AdvisorKingdomEvent? kingdomEvent = null;
         if (account.Kingdom is > 0 and <= 100_000 and var kingdom && await browse.BlockedAsync(kingdom, ct) is null)
         {
-            var feed = await mightPulse.GetEventsAsync(kingdom, ct: ct);
+            MightPulseResult<KingdomEventsDto> feed;
+            using (StoredOnly.Use())
+                feed = await mightPulse.GetEventsAsync(kingdom, ct: ct);
             if (feed.IsOk && feed.Value is { } value)
                 kingdomEvent = AdvisorKingdomEvent.Next(value, now, feed.IsStale);
         }

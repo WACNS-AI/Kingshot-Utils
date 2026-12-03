@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using Kingshot_Utils.Access;
 using Kingshot_Utils.Events;
@@ -7,6 +8,7 @@ using Kingshot_Utils.Privacy;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
 using Kingshot_Utils.MightPulse.Keys;
+using Kingshot_Utils.MightPulse.Storage;
 using Kingshot_Utils.Tests.Accounts;
 using Kingshot_Utils.Tests.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
@@ -73,6 +75,20 @@ public sealed class AdvisorPageTests
         form["refreshProfile"] = "true";
         var refreshed = await player.PostFormAsync("/advisor", "/advisor", form);
         Assert.Equal(HttpStatusCode.Redirect, refreshed.StatusCode);
+
+        // Opening the page reads stored data only, so the kingdom's events must be stored for the page to show them.
+        await site.Services.GetRequiredService<StoredResourceStore>()
+            .SaveAsync(
+                new StoredCopy(
+                    new EventsResource(2585).Key,
+                    JsonSerializer.Serialize(fake.Events.Result.Value, MightPulseJson.Options),
+                    MightPulseStatus.Ok,
+                    DateTimeOffset.UtcNow,
+                    0,
+                    null,
+                    null
+                )
+            );
 
         var html = await (await player.GetAsync("/advisor")).Content.ReadAsStringAsync();
         Assert.Contains("Test Governor", html);
