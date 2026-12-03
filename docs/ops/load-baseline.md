@@ -10,17 +10,30 @@ It sends ordinary page requests (GET) to the public pages listed in `scripts/loa
 
 | Column | What it means |
 |---|---|
-| Requests | How many requests were sent and got an answer, or failed. |
+| Requests | How many requests were sent, including refused ones. |
 | Errors | Requests that came back as a server error (5xx), or got no answer at all (timeout, refused connection). |
-| Req/s | Requests per second over the run. Higher is more load handled. |
-| p50 ms | The typical wait: half the requests were this fast or faster. |
-| p95 ms | The slow end: 95 out of 100 requests were this fast or faster. |
-| Max ms | The slowest single request. |
-| 2xx, 3xx, 4xx, 5xx, No answer | How many replies fell into each group. 2xx is a normal page. 3xx is a redirect, for example to sign-in; the script does not follow it, so it counts as 3xx. 4xx is "not found" or similar. |
+| Refused (429) | Requests the site turned away because this address sent too many (HTTP 429, the site's rate limit). These are not counted in Req/s or the speed columns, because they say nothing about how fast a page is. |
+| Req/s | Requests per second over the run, counting only answers that were not refused. Higher is more load handled. |
+| p50 ms | The typical wait: half the requests were this fast or faster. Counts only answers that were not refused. |
+| p95 ms | The slow end: 95 out of 100 requests were this fast or faster. Counts only answers that were not refused. |
+| Max ms | The slowest single request that was not refused. |
+| 2xx, 3xx, 4xx, 5xx, No answer | How many replies fell into each group. 2xx is a normal page. 3xx is a redirect, for example to sign-in; the script does not follow it, so it counts as 3xx. 4xx is "not found" or similar, not counting 429. |
 
 Times are in milliseconds and include reading the whole page. The script stops starting new requests when the time is up and waits for the ones already sent, so a run can go over the time you set by up to about 30 seconds when a page hangs.
 
 Pages behind sign-in show up as 3xx, or as a normal 2xx page that is the sign-in form. To test them as a signed-in user, pass a cookie with `--cookie name=value`. The cookie is sent with each request and is never printed or written to a file.
+
+## Before the command: raise the rate limits (test site only)
+
+The site limits how many requests one address may make. A load run comes from one address, so without this change most answers are refused with 429 after the first few seconds, and the numbers measure the limit rather than the pages. Do this on the **test site only**, never the live site.
+
+1. Sign in as the owner on the test site and open **Admin → Settings**, section **Limits and deadlines**.
+2. Write down the current values of the two fields below, so you can put them back.
+3. Set **Requests per visitor per minute** to **600** (its maximum; the default is 60).
+4. Set **Page and call requests per minute, per address (whole site)** to **6000** (its maximum; the default is 600).
+5. Save, run the test, and then put both values back to what you wrote down.
+
+Before you record a baseline, check that the **Refused (429)** column is **0** on the **All pages** row. If it is not, the script prints a warning: the numbers measure the site's rate limit, not page speed. Fix the limits and run again. Do not record a baseline with refused answers in it.
 
 ## The command
 
@@ -60,6 +73,6 @@ dotnet run --project Kingshot-Utils --no-launch-profile --urls http://localhost:
 
 The numbers below come from the app running locally on test data (the `kingshot_test` database, through the owner's tunnel). They do not come from the live site. Add a row each time you run the test, so changes over time can be seen.
 
-| Date | App commit | Seconds | Concurrency | Requests | Errors | Req/s | p50 ms | p95 ms | Max ms | Notes |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| 2026-12-04 | | | | | | | | | | Not run yet: the tunnel was closed when this page was written. |
+| Date | App commit | Seconds | Concurrency | Requests | Errors | Refused (429) | Req/s | p50 ms | p95 ms | Max ms | Notes |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 2026-12-04 | | | | | | | | | | | Not run yet: the tunnel was closed when this page was written. |

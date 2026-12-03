@@ -77,12 +77,41 @@ static class Load
     static int SelfTest()
     {
         double[] hundred = Enumerable.Range(1, 100).Select(i => (double)i).ToArray();
+
+        // Six answers 200, one 404, one 503, two refused with 429. Two seconds long.
+        var mixed = new List<Sample>
+        {
+            new Sample(200, 1),
+            new Sample(200, 2),
+            new Sample(200, 3),
+            new Sample(200, 4),
+            new Sample(200, 5),
+            new Sample(200, 6),
+            new Sample(404, 7),
+            new Sample(503, 8),
+            new Sample(429, 1000),
+            new Sample(429, 1000),
+        };
+        var summary = Summarize("mixed", mixed, 2);
         var checks = new (string Name, double Expected, double Actual)[]
         {
             ("p50 of 1..100", 50, Percentile(hundred, 50)),
             ("p95 of 1..100", 95, Percentile(hundred, 95)),
             ("p100 of 1..100", 100, Percentile(hundred, 100)),
             ("p50 of a single value", 7, Percentile(new double[] { 7 }, 50)),
+            ("requests include refusals", 10, summary.Requests),
+            ("refused (429) counted", 2, summary.Refused),
+            ("200s counted", 6, summary.Ok),
+            ("4xx excludes 429", 1, summary.ClientErrors),
+            ("5xx counted", 1, summary.ServerErrors),
+            ("errors = 5xx + no answer", 1, summary.Errors),
+            ("req/s counts served answers only (8 in 2 s)", 4, summary.PerSecond),
+            ("p50 of served answers (1..8)", 4, summary.P50),
+            ("p95 of served answers (1..8)", 8, summary.P95),
+            ("max excludes the 429s (1000 ms)", 8, summary.Max),
+            ("warns when 2 of 100 refused", 1, MostlyRefused(2, 100) ? 1 : 0),
+            ("no warning at exactly 1 of 100", 0, MostlyRefused(1, 100) ? 1 : 0),
+            ("no warning with no answers", 0, MostlyRefused(0, 0) ? 1 : 0),
         };
 
         int failed = 0;
@@ -230,23 +259,30 @@ static class Load
         page.Record(new Sample(status, Stopwatch.GetElapsedTime(started).TotalMilliseconds));
     }
 
+    // Pure: the same samples always give the same summary. Refused (429) answers are
+    // counted on their own and left out of the speed figures.
     static Summary Summarize(string label, IReadOnlyList<Sample> samples, double seconds)
     {
-        var ms = samples.Select(s => s.Milliseconds).ToList();
+        var served = samples.Where(s => s.Status != 429).ToList();
+        var ms = served.Select(s => s.Milliseconds).ToList();
         return new Summary(
             label,
             samples.Count,
-            samples.Count(s => s.Status / 100 == 2),
-            samples.Count(s => s.Status / 100 == 3),
-            samples.Count(s => s.Status / 100 == 4),
-            samples.Count(s => s.Status / 100 == 5),
-            samples.Count(s => s.Status is null),
-            samples.Count / seconds,
+            served.Count(s => s.Status / 100 == 2),
+            served.Count(s => s.Status / 100 == 3),
+            served.Count(s => s.Status / 100 == 4),
+            served.Count(s => s.Status / 100 == 5),
+            served.Count(s => s.Status is null),
+            samples.Count(s => s.Status == 429),
+            served.Count / seconds,
             Percentile(ms, 50),
             Percentile(ms, 95),
             ms.Count == 0 ? double.NaN : ms.Max()
         );
     }
+
+    // True when more than 1% of the answers were refused by the site's rate limit.
+    static bool MostlyRefused(int refused, int requests) => requests > 0 && refused * 100 > requests;
 
     static void PrintReport(Options o, IReadOnlyList<Summary> rows, Summary total, double seconds)
     {
@@ -256,21 +292,36 @@ static class Load
         {
             Console.WriteLine(
                 $"{row.Label}: {row.Requests} requests, {row.Errors} errors "
-                    + $"({row.ServerErrors} 5xx, {row.NoAnswer} no answer), {F(row.PerSecond)} req/s, "
-                    + $"p50 {F(row.P50)} ms, p95 {F(row.P95)} ms, max {F(row.Max)} ms. "
+                    + $"({row.ServerErrors} 5xx, {row.NoAnswer} no answer), {row.Refused} refused (429), "
+                    + $"{F(row.PerSecond)} req/s, p50 {F(row.P50)} ms, p95 {F(row.P95)} ms, max {F(row.Max)} ms. "
                     + $"Status: 2xx {row.Ok}, 3xx {row.Redirects}, 4xx {row.ClientErrors}."
             );
         }
 
         Console.WriteLine();
-        Console.WriteLine("| Page | Requests | Errors | Req/s | p50 ms | p95 ms | Max ms | 2xx | 3xx | 4xx | 5xx | No answer |");
-        Console.WriteLine("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|");
+        Console.WriteLine(
+            "| Page | Requests | Errors | Refused (429) | Req/s | p50 ms | p95 ms | Max ms | 2xx | 3xx | 4xx | 5xx | No answer |"
+        );
+        Console.WriteLine("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|");
         foreach (var row in rows.Append(total))
         {
             Console.WriteLine(
-                $"| {row.Label} | {row.Requests} | {row.Errors} | {F(row.PerSecond)} | {F(row.P50)} | "
+                $"| {row.Label} | {row.Requests} | {row.Errors} | {row.Refused} | {F(row.PerSecond)} | {F(row.P50)} | "
                     + $"{F(row.P95)} | {F(row.Max)} | {row.Ok} | {row.Redirects} | {row.ClientErrors} | "
                     + $"{row.ServerErrors} | {row.NoAnswer} |"
+            );
+        }
+
+        if (MostlyRefused(total.Refused, total.Requests))
+        {
+            Console.WriteLine();
+            Console.WriteLine(
+                $"WARNING: {total.Refused} of {total.Requests} answers ({F(100.0 * total.Refused / total.Requests)}%) "
+                    + "were 429 Too Many Requests. These numbers measure the site's rate limit, not page speed."
+            );
+            Console.WriteLine(
+                "On the TEST site only, raise the two rate limits in Admin > Settings for the run, then put them back "
+                    + "(see docs/ops/load-baseline.md), and run again."
             );
         }
     }
@@ -287,6 +338,7 @@ static class Load
         int ClientErrors,
         int ServerErrors,
         int NoAnswer,
+        int Refused,
         double PerSecond,
         double P50,
         double P95,
