@@ -241,7 +241,7 @@
   },
   "kvk/matchups": {
     "queries": 1848,
-    "ms": 471
+    "ms": 250
   },
   "kvk/{kid:int}": {
     "queries": 3,
