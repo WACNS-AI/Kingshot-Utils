@@ -1,0 +1,119 @@
+using Kingshot_Utils.Localization;
+using Microsoft.Net.Http.Headers;
+
+namespace Kingshot_Utils.Diagnostics;
+
+/// <summary>How long a request may run before the site gives up on it. The seconds come from Admin → Settings.</summary>
+public enum DeadlineKind
+{
+    /// <summary>A visitor page or call (the default outside <c>/admin</c>).</summary>
+    Public,
+
+    /// <summary>An owner page (the default under <c>/admin</c>).</summary>
+    Admin,
+
+    /// <summary>A known slow owner action: a backup, an import, a data reset.</summary>
+    Long,
+
+    /// <summary>No deadline.</summary>
+    None,
+}
+
+/// <summary>Puts an action or controller on a deadline other than the one its path would give it.</summary>
+[AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
+public sealed class RequestDeadlineAttribute(DeadlineKind kind) : Attribute
+{
+    public DeadlineKind Kind { get; } = kind;
+}
+
+/// <summary>
+/// Gives every routed request a deadline. <see cref="HttpContext.RequestAborted"/> is replaced for the rest of the
+/// pipeline by a token that also fires at the deadline, so database calls, API calls and anything else that honours the
+/// token stop. A request that is still unanswered at that point gets a 503 (the branded page for a browser, a small JSON
+/// body for a fetch call); one that has already started its response is cut. A visitor who simply went away is not a
+/// deadline and is left alone. Sits right after routing, so <c>/healthz</c> (answered earlier) has none.
+/// </summary>
+public sealed class RequestDeadlineMiddleware(RequestDelegate next, SafeSiteSettings settings, TimeProvider time)
+{
+    public const int RetryAfterSeconds = 5;
+
+    private const string TimeoutJson = """{"error":"timeout"}""";
+
+    public async Task InvokeAsync(HttpContext context)
+    {
+        var kind = context.GetEndpoint() is { } endpoint ? KindFor(context, endpoint) : DeadlineKind.None;
+        if (kind == DeadlineKind.None)
+        {
+            await next(context);
+            return;
+        }
+
+        var original = context.RequestAborted;
+        var s = await settings.GetAsync(original);
+        var seconds = kind switch
+        {
+            DeadlineKind.Admin => s.RequestDeadlineAdminSeconds,
+            DeadlineKind.Long => s.RequestDeadlineLongSeconds,
+            _ => s.RequestDeadlinePublicSeconds,
+        };
+
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(seconds), time);
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(original, deadline.Token);
+        context.RequestAborted = linked.Token;
+        try
+        {
+            await next(context);
+        }
+        catch (OperationCanceledException) when (deadline.IsCancellationRequested && !original.IsCancellationRequested)
+        {
+            await GiveUpAsync(context, seconds);
+        }
+        finally
+        {
+            context.RequestAborted = original;
+        }
+    }
+
+    private static DeadlineKind KindFor(HttpContext context, Endpoint endpoint) =>
+        endpoint.Metadata.GetMetadata<RequestDeadlineAttribute>()?.Kind
+        ?? (context.Request.Path.StartsWithSegments("/admin") ? DeadlineKind.Admin : DeadlineKind.Public);
+
+    private static async Task GiveUpAsync(HttpContext context, int seconds)
+    {
+        var logger = context.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger<RequestDeadlineMiddleware>();
+        var response = context.Response;
+        if (response.HasStarted)
+        {
+            // Too late for a clean answer; cutting the connection tells the browser the page is incomplete.
+            logger.LogInformation(
+                "{Method} {Path} passed its {Seconds}s deadline after the response had started; connection aborted",
+                context.Request.Method,
+                context.Request.Path.Value,
+                seconds
+            );
+            context.Abort();
+            return;
+        }
+
+        logger.LogInformation(
+            "{Method} {Path} passed its {Seconds}s deadline; answered 503",
+            context.Request.Method,
+            context.Request.Path.Value,
+            seconds
+        );
+        foreach (var header in new[] { HeaderNames.SetCookie, HeaderNames.Location, HeaderNames.ETag, HeaderNames.LastModified })
+            response.Headers.Remove(header);
+        response.ContentType = null;
+        response.ContentLength = null;
+        response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+        response.Headers.RetryAfter = RetryAfterSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        response.Headers.CacheControl = "no-store";
+
+        // A page leaves the body empty so the status-code pages render /status/503 in the site layout.
+        if (!context.Request.Headers.Accept.ToString().Contains("text/html", StringComparison.OrdinalIgnoreCase))
+        {
+            response.ContentType = "application/json; charset=utf-8";
+            await response.WriteAsync(TimeoutJson, CancellationToken.None);
+        }
+    }
+}

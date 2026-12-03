@@ -52,6 +52,19 @@ address never changes when the container is recreated.
 - Passwords: `ssh -i ~/.ssh/kingshot_oracle ubuntu@<server> sudo docker compose -f /opt/kingshot/compose.yml exec -T db printenv MYSQL_ROOT_PASSWORD`
   (or `MYSQL_PASSWORD` for `kingshot`). Take a backup before changing live data.
 
+## Connection limits (start-up configuration)
+
+These Kestrel limits are read once when the app starts, so they are configuration keys, not admin settings (the
+per-request deadlines are admin settings: Admin → Settings → Limits and deadlines). Set them as environment variables
+(`Kestrel__Limits__RequestHeadersTimeout`) or in `appsettings.json`; the value is a time span (`hh:mm:ss`).
+
+| Key | Default | Meaning |
+|---|---|---|
+| `Kestrel:Limits:RequestHeadersTimeout` | `00:00:15` | how long a client may take to send the request headers |
+| `Kestrel:Limits:KeepAliveTimeout` | `00:02:00` | how long an idle connection is kept open |
+
+The request body size limit keeps the framework default.
+
 ## Backups
 
 - **Nightly, off-site:** 03:30 UTC to the R2 bucket, newest 14 kept. Run one now with `ssh ubuntu@<server> sudo /opt/kingshot/backup.sh`.

@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Kingshot_Utils.Diagnostics;
 using Kingshot_Utils.Accounts;
 using Kingshot_Utils.Admin;
 using Kingshot_Utils.Audit;
@@ -178,6 +179,21 @@ public sealed class AdminController(
             && !InRange(windowDays, SiteSettings.MinTrafficMaxWindowDays, SiteSettings.MaxTrafficMaxWindowDays)
         )
             errors.Add("TrafficWindowRange");
+        if (
+            form.RequestDeadlinePublicSeconds is { } publicDeadline
+            && !InRange(publicDeadline, SiteSettings.MinRequestDeadlinePublicSeconds, SiteSettings.MaxRequestDeadlinePublicSeconds)
+        )
+            errors.Add("RequestDeadlinePublicSecondsRange");
+        if (
+            form.RequestDeadlineAdminSeconds is { } adminDeadline
+            && !InRange(adminDeadline, SiteSettings.MinRequestDeadlineAdminSeconds, SiteSettings.MaxRequestDeadlineAdminSeconds)
+        )
+            errors.Add("RequestDeadlineAdminSecondsRange");
+        if (
+            form.RequestDeadlineLongSeconds is { } longDeadline
+            && !InRange(longDeadline, SiteSettings.MinRequestDeadlineLongSeconds, SiteSettings.MaxRequestDeadlineLongSeconds)
+        )
+            errors.Add("RequestDeadlineLongSecondsRange");
 
         var cultures = (form.EnabledCultures ?? "")
             .Split(CultureSeparators, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
@@ -265,6 +281,9 @@ public sealed class AdminController(
                 SummaryCacheSeconds = form.SummaryCacheSeconds ?? current.SummaryCacheSeconds,
                 SummaryTimeoutSeconds = form.SummaryTimeoutSeconds ?? current.SummaryTimeoutSeconds,
                 TrafficMaxWindowDays = form.TrafficMaxWindowDays ?? current.TrafficMaxWindowDays,
+                RequestDeadlinePublicSeconds = form.RequestDeadlinePublicSeconds ?? current.RequestDeadlinePublicSeconds,
+                RequestDeadlineAdminSeconds = form.RequestDeadlineAdminSeconds ?? current.RequestDeadlineAdminSeconds,
+                RequestDeadlineLongSeconds = form.RequestDeadlineLongSeconds ?? current.RequestDeadlineLongSeconds,
             },
             ct
         );
@@ -327,6 +346,7 @@ public sealed class AdminController(
 
     [HttpPost("test-connection")]
     [ValidateAntiForgeryToken]
+    [RequestDeadline(DeadlineKind.Long)]
     public async Task<IActionResult> TestConnection(CancellationToken ct)
     {
         var result = await mightPulse.GetUsageAsync(ct);
@@ -334,6 +354,7 @@ public sealed class AdminController(
     }
 
     [HttpGet("backup")]
+    [RequestDeadline(DeadlineKind.Long)]
     public async Task<IActionResult> Backup(CancellationToken ct)
     {
         var dump = new MemoryStream();

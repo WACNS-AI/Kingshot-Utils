@@ -1,3 +1,4 @@
+using Kingshot_Utils.Diagnostics;
 using Kingshot_Utils.Admin;
 using Kingshot_Utils.Data.Reset;
 using Kingshot_Utils.Search;
@@ -72,6 +73,7 @@ public sealed class AdminResetController(DataReset reset, IFactoryReset factory,
 
     [HttpPost("")]
     [ValidateAntiForgeryToken]
+    [RequestDeadline(DeadlineKind.Long)]
     public async Task<IActionResult> Start(
         [FromForm] string[]? groups,
         [FromForm] string? all,
@@ -101,6 +103,7 @@ public sealed class AdminResetController(DataReset reset, IFactoryReset factory,
 
     [HttpPost("factory")]
     [ValidateAntiForgeryToken]
+    [RequestDeadline(DeadlineKind.Long)]
     public async Task<IActionResult> Factory([FromForm] string? confirm, CancellationToken ct)
     {
         if (!string.Equals(confirm?.Trim(), FactoryWord, StringComparison.Ordinal))

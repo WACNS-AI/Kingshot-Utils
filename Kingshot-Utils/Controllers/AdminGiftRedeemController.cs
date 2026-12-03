@@ -1,4 +1,5 @@
 using System.Globalization;
+using Kingshot_Utils.Diagnostics;
 using Kingshot_Utils.Admin;
 using Kingshot_Utils.Features.Input;
 using Kingshot_Utils.GiftCodes.Redeem;
@@ -416,6 +417,7 @@ public sealed class AdminGiftRedeemController(
     /// </summary>
     [HttpPost("proxies/import")]
     [ValidateAntiForgeryToken]
+    [RequestDeadline(DeadlineKind.Long)]
     [RequestSizeLimit(MaxImportBytes + 1024 * 1024)]
     [RequestFormLimits(ValueLengthLimit = MaxImportBytes, MultipartBodyLengthLimit = MaxImportBytes + 1024 * 1024)]
     public async Task<IActionResult> ImportProxies(
