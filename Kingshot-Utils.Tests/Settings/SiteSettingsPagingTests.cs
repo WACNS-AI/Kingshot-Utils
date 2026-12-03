@@ -40,7 +40,7 @@ public class SiteSettingsPagingTests
             ["TrafficMaxWindowDays"] = "90",
             ["OverviewWindowHours"] = "24",
             ["UsageCheckSeconds"] = "30",
-            ["VisitorFetchSeconds"] = "8",
+            ["VisitorFetchSeconds"] = "20",
         };
         foreach (var (k, v) in overrides ?? new())
             form[k] = v;
@@ -58,7 +58,7 @@ public class SiteSettingsPagingTests
         Assert.Equal(8, s.SummaryTimeoutSeconds);
         Assert.Equal(90, s.TrafficMaxWindowDays);
         Assert.Equal(30, s.UsageCheckSeconds);
-        Assert.Equal(8, s.VisitorFetchSeconds);
+        Assert.Equal(20, s.VisitorFetchSeconds);
     }
 
     [Fact]
@@ -70,7 +70,7 @@ public class SiteSettingsPagingTests
         var html = await (await owner.GetAsync("/admin/settings")).Content.ReadAsStringAsync();
 
         Assert.Matches("id=\"UsageCheckSeconds\"[^>]*min=\"5\"[^>]*max=\"120\"", html);
-        Assert.Matches("id=\"VisitorFetchSeconds\"[^>]*min=\"2\"[^>]*max=\"60\"", html);
+        Assert.Matches("id=\"VisitorFetchSeconds\"[^>]*min=\"5\"[^>]*max=\"75\"", html);
     }
 
     [Fact]
@@ -93,7 +93,7 @@ public class SiteSettingsPagingTests
         Assert.Equal(8, s.SummaryTimeoutSeconds);
         Assert.Equal(90, s.TrafficMaxWindowDays);
         Assert.Equal(30, s.UsageCheckSeconds);
-        Assert.Equal(8, s.VisitorFetchSeconds);
+        Assert.Equal(20, s.VisitorFetchSeconds);
     }
 
     [Fact]
@@ -176,8 +176,8 @@ public class SiteSettingsPagingTests
     [InlineData("SummaryTimeoutSeconds", "121", "SummaryTimeoutRange")]
     [InlineData("UsageCheckSeconds", "4", "UsageCheckSecondsRange")]
     [InlineData("UsageCheckSeconds", "121", "UsageCheckSecondsRange")]
-    [InlineData("VisitorFetchSeconds", "1", "VisitorFetchSecondsRange")]
-    [InlineData("VisitorFetchSeconds", "61", "VisitorFetchSecondsRange")]
+    [InlineData("VisitorFetchSeconds", "4", "VisitorFetchSecondsRange")]
+    [InlineData("VisitorFetchSeconds", "76", "VisitorFetchSecondsRange")]
     [InlineData("TrafficMaxWindowDays", "0", "TrafficWindowRange")]
     [InlineData("TrafficMaxWindowDays", "3651", "TrafficWindowRange")]
     public async Task Out_of_range_values_are_rejected_and_not_persisted(string field, string value, string code)
@@ -212,7 +212,7 @@ public class SiteSettingsPagingTests
                     SummaryTimeoutSeconds = 9,
                     TrafficMaxWindowDays = 14,
                     UsageCheckSeconds = 60,
-                    VisitorFetchSeconds = 20,
+                    VisitorFetchSeconds = 30,
                 }
             );
         var owner = await AdminSession.SignedInAsync(f);
@@ -232,7 +232,7 @@ public class SiteSettingsPagingTests
         Assert.Equal(9, s.SummaryTimeoutSeconds);
         Assert.Equal(14, s.TrafficMaxWindowDays);
         Assert.Equal(60, s.UsageCheckSeconds);
-        Assert.Equal(20, s.VisitorFetchSeconds);
+        Assert.Equal(30, s.VisitorFetchSeconds);
     }
 
     [Fact]

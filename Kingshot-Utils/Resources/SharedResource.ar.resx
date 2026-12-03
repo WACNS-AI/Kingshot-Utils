@@ -2375,7 +2375,7 @@
   <data name="Admin.Error.SummaryCacheRange" xml:space="preserve"><value>يجب أن تكون مدة الحفظ عددًا صحيحًا من 0 إلى 3600 ثانية.</value></data>
   <data name="Admin.Error.SummaryTimeoutRange" xml:space="preserve"><value>يجب أن يكون الحد الزمني للملخص عددًا صحيحًا من 1 إلى 120 ثانية.</value></data>
   <data name="Admin.Error.UsageCheckSecondsRange" xml:space="preserve"><value>يجب أن تكون مهلة فحص الاستخدام عددًا صحيحًا من 5 إلى 120 ثانية.</value></data>
-  <data name="Admin.Error.VisitorFetchSecondsRange" xml:space="preserve"><value>يجب أن تكون مهلة جلب البيانات الحية عددًا صحيحًا من 2 إلى 60 ثانية.</value></data>
+  <data name="Admin.Error.VisitorFetchSecondsRange" xml:space="preserve"><value>يجب أن تكون مهلة جلب البيانات الحية عددًا صحيحًا من 5 إلى 75 ثانية.</value></data>
   <data name="Admin.Error.TrafficWindowRange" xml:space="preserve"><value>يجب أن يكون أوسع مدى للزيارات عددًا صحيحًا من الأيام من 1 إلى 3650.</value></data>
   <data name="Pager.Label" xml:space="preserve"><value>الصفحات</value></data>
   <data name="Pager.Rows" xml:space="preserve"><value>الصفوف {0}–{1} من {2}</value></data>

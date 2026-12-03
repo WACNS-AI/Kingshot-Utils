@@ -77,8 +77,8 @@ public sealed record SiteSettings
     public const int MaxTrafficMaxWindowDays = 3650;
     public const int MinUsageCheckSeconds = 5;
     public const int MaxUsageCheckSeconds = 120;
-    public const int MinVisitorFetchSeconds = 2;
-    public const int MaxVisitorFetchSeconds = 60;
+    public const int MinVisitorFetchSeconds = 5;
+    public const int MaxVisitorFetchSeconds = 75;
 
     /// <summary>Rows per page on public lists before they split into pages.</summary>
     public int ListPageSize { get; init; } = 25;
@@ -99,7 +99,7 @@ public sealed record SiteSettings
     public int UsageCheckSeconds { get; init; } = 30;
 
     /// <summary>The most a visitor's page may spend fetching live data (the website read and every API attempt together) before it shows what it has.</summary>
-    public int VisitorFetchSeconds { get; init; } = 8;
+    public int VisitorFetchSeconds { get; init; } = 20;
     // ---------------------------------------------------------------- request deadlines (Admin → Settings) --
 
     public const int MinRequestDeadlinePublicSeconds = 3;
