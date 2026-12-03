@@ -1,3 +1,4 @@
+using Microsoft.Extensions.FileProviders;
 using Kingshot_Utils.Data;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -41,6 +42,7 @@ public sealed class SiteFactory : WebApplicationFactory<Program>
         _serverConnectionString = server;
         _databaseName = TestDatabases.Rent(server);
         _defaultConnectionString = new MySqlConnectionStringBuilder(server) { Database = _databaseName }.ConnectionString;
+        SiteLeakReport.Created(this);
     }
 
     /// <summary>Connection string of this factory's throwaway database (lets a second factory share it).</summary>
@@ -143,12 +145,49 @@ public sealed class SiteFactory : WebApplicationFactory<Program>
             );
         }
 
+        // The site's file providers are not the container's to dispose, so ASP.NET leaves them (and any file watcher they
+        // started) behind when the site shuts down. Remembered here, disposed with the factory.
+        var env = host.Services.GetRequiredService<IWebHostEnvironment>();
+        _fileProvidersToDispose?.Add(env.ContentRootFileProvider);
+        _fileProvidersToDispose?.Add(env.WebRootFileProvider);
+        _host = host;
         return host;
+    }
+
+    private IHost? _host;
+    private List<IFileProvider>? _fileProvidersToDispose = [];
+
+    /// <summary>
+    /// Stops the file watchers a disposed site left running. On Linux each one is a thread of its own that also keeps the
+    /// site's services reachable; a full run ended with about 1,000 such threads and 7 GB, which starved the CI runner.
+    /// </summary>
+    private static void DisposeProvider(IFileProvider? provider)
+    {
+        switch (provider)
+        {
+            case CompositeFileProvider composite:
+                foreach (var inner in composite.FileProviders)
+                    DisposeProvider(inner);
+                break;
+            case IDisposable disposable:
+                disposable.Dispose();
+                break;
+        }
     }
 
     protected override void Dispose(bool disposing)
     {
+        // Found before the site shuts down (the pipeline is still whole), disposed after it.
+        var limiters = disposing && Interlocked.Exchange(ref _host, null) is { } host ? SiteRateLimiters.Find(host) : [];
         base.Dispose(disposing);
+        SiteLeakReport.Disposed(this);
+        foreach (var limiter in limiters)
+            limiter.Dispose();
+        if (disposing)
+        {
+            foreach (var provider in Interlocked.Exchange(ref _fileProvidersToDispose, null) ?? [])
+                DisposeProvider(provider);
+        }
         // Dispose can run more than once (Dispose and DisposeAsync); the database goes back to the pool only once, or two
         // tests would share it.
         if (!disposing || Interlocked.Exchange(ref _databaseReturned, 1) == 1)
