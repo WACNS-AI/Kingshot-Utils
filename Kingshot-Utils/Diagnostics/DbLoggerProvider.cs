@@ -140,7 +140,16 @@ public sealed class DbLogWriter(DbLogQueue queue, IMySqlDb db, ISiteSettingsServ
         try
         {
             while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false))
-                await FlushAsync(stoppingToken).ConfigureAwait(false);
+            {
+                try
+                {
+                    await FlushAsync(stoppingToken).ConfigureAwait(false);
+                }
+                catch (Exception) when (!stoppingToken.IsCancellationRequested)
+                {
+                    // Nowhere to report it (this is the logger's own writer); the next tick tries again.
+                }
+            }
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { }
 
