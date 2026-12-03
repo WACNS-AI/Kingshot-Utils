@@ -93,7 +93,12 @@ public sealed class MySqlDb : IMySqlDb
 
     public async Task<MySqlConnection> OpenAsync(bool readOnly = false, CancellationToken ct = default)
     {
-        var cs = readOnly ? _options.ReadOnlyConnectionString ?? _options.ConnectionString : _options.ConnectionString;
+        var cs = (DbLane.Now, readOnly) switch
+        {
+            (DbLaneKind.Background, _) => _options.BackgroundConnectionString ?? _options.ConnectionString,
+            (_, true) => _options.ReadOnlyConnectionString ?? _options.ConnectionString,
+            _ => _options.ConnectionString,
+        };
         var conn = new MySqlConnection(cs);
         try
         {

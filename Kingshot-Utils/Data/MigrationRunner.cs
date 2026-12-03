@@ -20,6 +20,8 @@ public sealed partial class MigrationRunner(IMySqlDb db, ILogger<MigrationRunner
     /// <summary>Applies pending embedded migrations in version order and returns the stems applied (e.g. "0001_initial").</summary>
     public async Task<IReadOnlyList<string>> ApplyPendingAsync(CancellationToken ct)
     {
+        // Migrations can run long ALTERs and backfills: they take the background pool and its command timeout.
+        using var lane = DbLane.UseBackground();
         var migrations = LoadEmbedded();
 
         // GET_LOCK is per connection, so the whole run uses one connection.

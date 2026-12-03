@@ -166,7 +166,7 @@ public sealed class SearchRebuildJob(
         if (jobStatus is not null)
             await jobStatus.StartedAsync(Jobs.JobNames.SearchRebuild, CancellationToken.None);
         lock (_gate)
-            _running = Task.Run(() => RunAsync(token, stopping), CancellationToken.None);
+            _running = DbLane.RunInBackgroundAsync(() => RunAsync(token, stopping));
         return true;
     }
 

@@ -42,6 +42,25 @@ Logs on the server: `/var/log/kingshot-deploy.log`, `/var/log/kingshot-backup.lo
 Upgrading the Oracle account to Pay As You Go keeps Always Free resources free and stops Oracle from reclaiming an
 idle free server.
 
+## Database connection pools
+
+Visitor pages (and admin, read-only queries) and background work (crawler, jobs, log writers) use separate connection
+pools to the same MySQL server, so heavy background work cannot use up the connections pages need. The four keys below
+are read once at start-up; leave them unset for the defaults. As environment variables use `__` in place of `:`
+(for example `Db__BackgroundPoolSize`).
+
+| Key | Default | Meaning |
+|---|---|---|
+| `Db:WebPoolSize` | 40 | Most connections pages use at once |
+| `Db:BackgroundPoolSize` | 30 | Most connections background work uses at once (the job leader's lock connection is one of them). The crawler makes at most this minus 6 calls at once |
+| `Db:WebCommandTimeoutSeconds` | 30 | Seconds a page query may run before it fails |
+| `Db:BackgroundCommandTimeoutSeconds` | 120 | Seconds a background query may run before it fails |
+
+The MySQL server's `max_connections` must be above `Db:WebPoolSize` + `Db:BackgroundPoolSize` for each app instance,
+plus a few for maintenance sessions. The default is 151, which covers the defaults (40 + 30) with room to spare. The
+compose file does not change it; if a pool size is raised, raise `max_connections` in `deploy/oracle/compose.yml`
+(`command:`) to match.
+
 ## Database client (Rider, DataGrip)
 
 MySQL is published on the server's loopback only (`127.0.0.1:3306`), so a client reaches it through SSH and the

@@ -51,18 +51,11 @@ public static class LiveApiRateLimiting
                 PolicyName,
                 http =>
                 {
-                    // Read per request (cached after the first load), so a Settings change applies to new partitions.
-                    var settings = http
-                        .RequestServices.GetRequiredService<SafeSiteSettings>()
-                        .GetAsync(http.RequestAborted)
-                        .GetAwaiter()
-                        .GetResult();
+                    // Never waits on the database: the in-memory snapshot, like the other two policies.
+                    var settings = http.RequestServices.GetRequiredService<SettingsSnapshot>().Current;
 
-                    // Unconfigured Home makes no API calls for anonymous visitors.
-                    if (settings.HomeKingdomId is not > 0 && IsHomeIndex(http)
-                        && http.User.Identity?.IsAuthenticated != true
-                        && http.RequestServices.GetRequiredService<Kingshot_Utils.Accounts.HomeKingdomResolver>()
-                            .PersonalAsync(http.RequestAborted).GetAwaiter().GetResult() is null)
+                    // Unconfigured Home makes no API calls for anonymous visitors (marked by HomeLimitExemptionMiddleware).
+                    if (http.Items.TryGetValue(HomeLimitExemptionMiddleware.Key, out var exempt) && exempt is true)
                         return RateLimitPartition.GetNoLimiter("home-unconfigured");
 
                     return MinuteLimiter(http, settings.PerIpPermitsPerMinute);
@@ -120,8 +113,4 @@ public static class LiveApiRateLimiting
             }
         );
     }
-
-    private static bool IsHomeIndex(HttpContext http) =>
-        string.Equals(http.GetRouteValue("controller") as string, "Home", StringComparison.OrdinalIgnoreCase)
-        && string.Equals(http.GetRouteValue("action") as string, "Index", StringComparison.OrdinalIgnoreCase);
 }
