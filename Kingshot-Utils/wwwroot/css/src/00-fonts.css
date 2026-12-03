@@ -1,0 +1,36 @@
+/* Site stylesheet: custom properties, Bootstrap overrides, layout shell.
+   Colours are defined once as custom properties below; other rules reference them. */
+
+/* Self-hosted woff2 subsets (SIL OFL 1.1; licence files beside them). Rebuild: scripts/fonts/subset.ps1 */
+@font-face {
+  font-family: "Readex Pro";
+  src: url("../fonts/ReadexPro-Variable.woff2?v=ZO5mIOnVrMP7qBxl_eUEQXNfBdtByRgWWG3c8NADffY") format("woff2");
+  font-weight: 160 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cinzel";
+  src: url("../fonts/Cinzel-Variable.woff2?v=FopIQjXYXZ7TZ7ZOxUDI_iGWJB5cpVW7b1I0hX0darY") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Reem Kufi";
+  src: url("../fonts/ReemKufi-Variable.woff2?v=qOhRt3JmqUgPThak_c5BFc06amcAt0EWWMmniul_SRc") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../fonts/JetBrainsMono-Variable.woff2?v=9rwLK5bV6gpPrumLFwP9zkMRWahsD1pPGSX6dZjgdT4") format("woff2");
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+

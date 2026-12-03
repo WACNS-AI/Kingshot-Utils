@@ -1,0 +1,863 @@
+/* ------------------------------------------------------------------ shell -- */
+/* The header: near-black over the page glow, one gold hairline under it (mockup D). */
+.shell {
+  background: color-mix(in srgb, var(--ks-bg) 92%, transparent);
+  color: var(--ks-on-indigo);
+  border-block-end: 1px solid var(--ks-line-gold);
+}
+
+.shell :focus-visible,
+.tabbar .tab:focus-visible,
+.topnav :focus-visible {
+  outline-color: var(--ks-focus-on-indigo);
+}
+
+.shell-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: var(--ks-header-h);
+  max-inline-size: var(--ks-content-max);
+  margin-inline: auto;
+  padding-block: 6px;
+  padding-inline: var(--ks-gutter);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  min-inline-size: 0;
+  margin-inline-end: auto;
+  color: var(--ks-on-indigo);
+  font-size: var(--ks-text-lg);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.brand > span {
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brand:hover {
+  color: var(--ks-text);
+}
+
+/* The site name in the display face, gold, spaced capitals (Latin only; see :lang(ar)). */
+.brand-name {
+  font-family: var(--ks-font-display);
+  font-size: 1.0625rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ks-gold-bright);
+}
+
+/* The desktop menu; the phone header has none (the bottom bar does that job). */
+.topnav {
+  display: none;
+}
+
+.shell-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* The player's home kingdom (or the site's): a mono chip that opens the kingdom page. */
+.kingdom-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 44px;
+  padding-inline: 10px;
+  border: 1px solid var(--ks-line-gold);
+  border-radius: var(--ks-radius);
+  background: color-mix(in srgb, var(--ks-panel) 80%, transparent);
+  color: var(--ks-text);
+  font-family: var(--ks-font-mono);
+  font-size: var(--ks-text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.kingdom-chip:hover {
+  border-color: var(--ks-gold);
+  color: var(--ks-gold-bright);
+}
+
+.kingdom-chip-tag {
+  color: var(--ks-text-mute);
+  font-weight: 400;
+}
+
+.clock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  min-block-size: 44px;
+  padding-inline: 8px;
+  border: 1px solid var(--ks-on-indigo-line);
+  border-radius: 6px;
+  font-size: var(--ks-text-sm);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.clock-utc {
+  font-weight: 600;
+}
+
+.clock-zone {
+  font-weight: 400;
+  color: var(--ks-on-indigo-muted);
+}
+
+.clock-local {
+  font-size: var(--ks-text-xs);
+  color: var(--ks-on-indigo-muted);
+}
+
+.lang {
+  display: flex;
+  margin: 0;
+}
+
+.lang-select {
+  appearance: none;
+  min-block-size: 44px;
+  padding-block: 0;
+  padding-inline: 10px 26px;
+  border: 1px solid var(--ks-on-indigo-line);
+  border-radius: 6px;
+  color: var(--ks-on-indigo);
+  font: inherit;
+  font-size: var(--ks-text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  /* SVG chevron, positioned at the inline end */
+  background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23BDB4A1' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 9px center;
+}
+
+[dir="rtl"] .lang-select {
+  background-position: left 9px center;
+}
+
+.lang-select:hover {
+  border-color: var(--ks-on-indigo-muted);
+}
+
+.lang-select option {
+  color: var(--ks-ink);
+  background: var(--ks-card);
+}
+
+.lang-go {
+  margin-inline-start: 4px;
+  min-block-size: 44px;
+  padding-inline: 10px;
+  border: 1px solid var(--ks-on-indigo-line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ks-on-indigo);
+  font: inherit;
+  font-size: var(--ks-text-sm);
+}
+
+/* With scripts, a pointer choice switches at once; the button appears only after a keyboard change. */
+.js .lang-go:not([data-shown]) {
+  display: none;
+}
+
+/* --------------------------------------------------------------- banner -- */
+.site-banner {
+  max-inline-size: var(--ks-content-max);
+  margin-inline: auto;
+  padding-inline: var(--ks-gutter);
+  padding-block-start: 12px;
+}
+
+.site-banner .alert {
+  margin: 0;
+}
+
+/* -------------------------------------------- notices (banner, problems) -- */
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--ks-hairline);
+  border-radius: var(--ks-radius);
+  background: var(--ks-card);
+  color: var(--ks-ink);
+}
+
+.notice-swatch {
+  flex: none;
+  inline-size: 10px;
+  block-size: 10px;
+  margin-block-start: 0.45em;
+  border-radius: 2px;
+  background: var(--notice-tone, var(--ks-state-info));
+}
+
+.notice-text {
+  margin: 0;
+  max-inline-size: 70ch;
+}
+
+/* A control inside a notice (the stalled Pending notice's Reload): after the text, end-aligned. */
+.notice-action {
+  flex: none;
+  margin-inline-start: auto;
+}
+
+.notice--info { --notice-tone: var(--ks-state-info); background: var(--ks-tint-indigo); }
+.notice--wait { --notice-tone: var(--ks-state-milestone); }
+.notice--warn { --notice-tone: var(--ks-state-stale); background: color-mix(in srgb, var(--ks-ember) 14%, var(--ks-panel)); border-color: color-mix(in srgb, var(--ks-ember) 45%, transparent); }
+.notice--error { --notice-tone: var(--ks-state-loss); background: var(--ks-tint-madder); border-color: color-mix(in srgb, var(--ks-enemy) 45%, transparent); }
+
+/* ------------------------------------------------------------- chronicle -- */
+.chronicle {
+  margin-block-start: 12px;
+  padding-block: 8px;
+  background: var(--ks-panel);
+  border-block: 1px solid var(--ks-line);
+  /* aligns inner padding with .page on wide screens */
+  --chronicle-pad: max(var(--ks-gutter), calc((100% - var(--ks-content-max)) / 2 + var(--ks-gutter)));
+}
+
+.chronicle-title {
+  margin: 0 0 6px;
+  padding-inline: var(--chronicle-pad);
+  color: var(--ks-gold);
+  font-size: var(--ks-text-xs);
+  font-weight: 600;
+  letter-spacing: var(--ks-tracking-label);
+  text-transform: uppercase;
+}
+
+.chronicle-strip {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding-block: 6px;
+  padding-inline: var(--chronicle-pad);
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: inline proximity;
+  scroll-padding-inline: var(--chronicle-pad);
+  /* No bar under the stitch rule; the fade at the end edge says the row keeps going. */
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  --chronicle-fade: min(40px, var(--chronicle-pad));
+  -webkit-mask-image: linear-gradient(to right, var(--ks-shade) calc(100% - var(--chronicle-fade)), transparent);
+  mask-image: linear-gradient(to right, var(--ks-shade) calc(100% - var(--chronicle-fade)), transparent);
+}
+
+.chronicle-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.chronicle-strip:dir(rtl) {
+  -webkit-mask-image: linear-gradient(to left, var(--ks-shade) calc(100% - var(--chronicle-fade)), transparent);
+  mask-image: linear-gradient(to left, var(--ks-shade) calc(100% - var(--chronicle-fade)), transparent);
+}
+
+.chronicle-strip:focus-visible {
+  outline-offset: -2px;
+}
+
+.chronicle-item {
+  flex: none;
+  scroll-snap-align: start;
+}
+
+.chip {
+  --chip-tone: var(--ks-state-info);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 36px;
+  padding: 6px 10px;
+  border: 1.5px solid var(--chip-tone);
+  border-radius: var(--ks-radius-sm);
+  background: var(--ks-card);
+  color: var(--ks-ink);
+  font-size: var(--ks-text-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+/* Extends the link's hit area to 44px tall without changing its drawn size. */
+a.chip::before {
+  content: "";
+  position: absolute;
+  inset-block: -6px;
+  inset-inline: 0;
+}
+
+a.chip:hover {
+  background: var(--ks-panel-raised);
+  color: var(--ks-ink);
+}
+
+a.chip:hover .chip-text {
+  text-decoration: underline;
+}
+
+.chip-swatch {
+  flex: none;
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 2px;
+  background: var(--chip-tone);
+}
+
+.chip-when {
+  color: var(--ks-mute);
+}
+
+.chip--loss { --chip-tone: var(--ks-state-loss); }
+.chip--win { --chip-tone: var(--ks-state-win); }
+.chip--join { --chip-tone: var(--ks-state-join); }
+.chip--milestone { --chip-tone: var(--ks-state-milestone); }
+.chip--info { --chip-tone: var(--ks-state-info); }
+
+/* .chip--new: dashed outline revealed by clip-path, start edge to end edge. */
+.chip--new::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border: 1.5px dashed var(--chip-tone);
+  border-radius: 6px;
+  pointer-events: none;
+  animation: ks-stitch-in 900ms var(--ks-ease-out) both;
+}
+
+[dir="rtl"] .chip--new::after {
+  animation-name: ks-stitch-in-rtl;
+}
+
+@keyframes ks-stitch-in {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes ks-stitch-in-rtl {
+  from { clip-path: inset(0 0 0 100%); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+/* ------------------------------------------------------------------ page -- */
+.page {
+  flex: 1 0 auto;
+  inline-size: 100%;
+  max-inline-size: var(--ks-content-max);
+  margin-inline: auto;
+  padding-block: 16px 32px;
+  padding-inline: var(--ks-gutter);
+}
+
+.page:focus {
+  outline: none;
+}
+
+.page-title {
+  margin-block: 4px 8px;
+  font-size: var(--ks-text-xl);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+/* Running text directly in a page or section keeps a readable line length on wide screens. */
+.page > p,
+.page > section > p {
+  max-inline-size: 75ch;
+}
+
+.lede {
+  max-inline-size: 65ch;
+  color: var(--ks-mute);
+}
+
+/* .section-head: h2 style for content sections. */
+.section-head {
+  margin-block: 20px 8px;
+  color: var(--ks-mute);
+  font-size: var(--ks-text-sm);
+  font-weight: 600;
+  letter-spacing: var(--ks-tracking-label);
+  text-transform: uppercase;
+}
+
+/* Letter-spacing and text-transform break Arabic joining; disable for lang=ar. */
+:lang(ar) .chronicle-title,
+:lang(ar) .section-head,
+:lang(ar) .admin-eyebrow {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.meta {
+  color: var(--ks-mute);
+  font-size: var(--ks-text-sm);
+}
+
+/* Bidi isolation for user-supplied names. */
+.game-name {
+  unicode-bidi: isolate;
+}
+
+/* ---------------------------------------------------------- data status -- */
+.data-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-block: 8px 0;
+  color: var(--ks-mute);
+  font-size: var(--ks-text-xs);
+}
+
+.data-status-last time {
+  color: var(--ks-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.data-status-form {
+  margin: 0;
+}
+
+/* Small outline control that still meets the 44px touch target (.btn). Wraps on 360px rather than overflowing. */
+.data-status-refresh {
+  --bs-btn-padding-x: 0.75rem;
+  --bs-btn-padding-y: 0.25rem;
+  --bs-btn-font-size: var(--ks-text-xs);
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: center;
+}
+
+.data-status-refresh:disabled {
+  --bs-btn-disabled-color: var(--ks-mute);
+  --bs-btn-disabled-border-color: var(--ks-hairline);
+  --bs-btn-disabled-bg: transparent;
+  --bs-btn-disabled-opacity: 1;
+}
+
+/* Why a refresh isn't possible right now: plain readable text, not a disabled control. */
+.data-status-limit {
+  color: var(--ks-ink);
+}
+
+.data-status-result {
+  flex-basis: 100%;
+  color: var(--ks-ink);
+}
+
+.data-status-result:focus {
+  outline: none;
+}
+
+/* In-place refresh running (site.js): a small spinner before the busy label. */
+.data-status-refresh.is-busy::before {
+  content: "";
+  display: inline-block;
+  inline-size: 0.8em;
+  block-size: 0.8em;
+  margin-inline-end: 0.4em;
+  vertical-align: -0.1em;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: ks-spin 0.7s linear infinite;
+}
+
+@keyframes ks-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .data-status-refresh.is-busy::before {
+    animation-duration: 2s;
+  }
+}
+
+.badge-stale {
+  background: var(--ks-state-stale);
+  color: var(--ks-on-gold);
+  font-size: var(--ks-text-xs);
+}
+
+/* ---------------------------------------------------------------- footer -- */
+.site-footer {
+  inline-size: 100%;
+  max-inline-size: var(--ks-content-max);
+  margin-inline: auto;
+  padding-block: 20px 28px;
+  padding-inline: var(--ks-gutter);
+  border-block-start: 1px solid var(--ks-line);
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-sm);
+  line-height: 1.6;
+}
+
+.site-footer p {
+  margin: 0 0 4px;
+}
+
+.site-footer a {
+  color: var(--ks-gold);
+}
+
+.site-footer a:hover {
+  color: var(--ks-gold-bright);
+}
+
+/* -------------------------------------------------- phone bottom tab bar -- */
+/* Five destinations in a 72px bar: an outline icon over its label; the current one carries a gold tint (mockup D). */
+.tabbar {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 1030;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 2px;
+  block-size: calc(var(--ks-tabbar-h) + env(safe-area-inset-bottom, 0px));
+  padding-block: 6px calc(6px + env(safe-area-inset-bottom, 0px));
+  padding-inline: 4px;
+  background: color-mix(in srgb, var(--ks-bg) 94%, transparent);
+  border-block-start: 1px solid var(--ks-line-gold);
+}
+
+body {
+  padding-block-end: calc(var(--ks-tabbar-h) + env(safe-area-inset-bottom, 0px));
+}
+
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-block-size: 44px;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: var(--ks-radius);
+  background: transparent;
+  color: var(--ks-text-mute);
+  font: inherit;
+  font-size: var(--ks-text-xs);
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.tab-icon {
+  flex: none;
+  inline-size: 24px;
+  block-size: 24px;
+}
+
+.tab:hover {
+  color: var(--ks-text);
+}
+
+.tab[aria-current="page"] {
+  color: var(--ks-gold-bright);
+  background: var(--ks-tint-weld);
+}
+
+/* "More" is a native disclosure: its summary is the tab, and the sheet rises above the bar. */
+.kc-more {
+  display: flex;
+  min-inline-size: 0;
+}
+
+.kc-more > summary {
+  flex: 1 1 auto;
+  list-style: none;
+}
+
+.kc-more > summary::-webkit-details-marker {
+  display: none;
+}
+
+.kc-more[open] > summary {
+  color: var(--ks-text);
+  background: var(--ks-tint-weld);
+}
+
+.kc-more-sheet {
+  display: none;
+}
+
+.kc-more[open] > .kc-more-sheet {
+  display: block;
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 100%;
+  max-block-size: 60vh;
+  overflow-y: auto;
+  padding: 8px var(--ks-gutter) 12px;
+  background: var(--ks-panel);
+  border-block-start: 1px solid var(--ks-line-gold);
+  border-start-start-radius: var(--ks-radius-lg);
+  border-start-end-radius: var(--ks-radius-lg);
+  box-shadow: var(--ks-shadow-raised);
+}
+
+.kc-more-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kc-more-list > li + li {
+  border-block-start: 1px solid var(--ks-line);
+}
+
+/* Group headings in the More sheet: the tab name over that tab's pages. */
+.kc-more-heading {
+  margin: 8px 0 0;
+  padding: 8px 12px 4px;
+  color: var(--ks-gold);
+  font-family: var(--ks-font-display);
+  font-size: var(--ks-text-xs);
+  font-weight: 700;
+  letter-spacing: var(--ks-tracking-label);
+  text-transform: uppercase;
+}
+
+
+
+:lang(ar) .kc-more-heading {
+  letter-spacing: 0;
+}
+
+.kc-more-link {
+  display: flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding-inline: 12px;
+  color: var(--ks-text);
+  font-size: var(--ks-text-md);
+  text-decoration: none;
+}
+
+.kc-more-link:hover {
+  background: var(--ks-panel-raised);
+}
+
+.kc-more-link[aria-current="page"] {
+  color: var(--ks-gold-bright);
+  font-weight: 600;
+  background: var(--ks-tint-weld);
+}
+
+/* ------------------------------------------------------------- ≥ 768px -- */
+@media (min-width: 768px) {
+  :root {
+    --ks-gutter: 24px;
+  }
+
+  .page-title {
+    font-size: 1.75rem;
+  }
+}
+
+/* Keep the bottom navigation available until there is room for the full header. */
+@media (min-width: 1200px) {
+  .tabbar {
+    display: none;
+  }
+
+  body {
+    padding-block-end: 0;
+  }
+
+  .brand {
+    flex-shrink: 0;
+    max-inline-size: min(20%, 16rem);
+    margin-inline-end: 0;
+  }
+
+  /* A destination with several pages opens a dropdown of them. */
+  .topnav {
+    display: flex;
+    flex: 1 1 0;
+    flex-wrap: wrap;
+    align-items: stretch;
+    min-inline-size: 0;
+    gap: 0 2px;
+    margin-inline-start: 16px;
+    align-self: stretch;
+    margin-block: -6px;
+  }
+
+  .topnav-item {
+    display: flex;
+  }
+
+  .topnav-link,
+  .topnav-btn {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 6px;
+    min-block-size: 44px;
+    padding-inline: 10px;
+    border: 0;
+    background: none;
+    color: var(--ks-text-mute);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .topnav-link::after,
+  .topnav-btn::after {
+    content: "";
+    position: absolute;
+    inset-inline: 10px;
+    inset-block-end: 0;
+    block-size: 2px;
+    background: transparent;
+    transition: background-color 200ms var(--ks-ease-out);
+  }
+
+  .topnav-link:hover,
+  .topnav-btn:hover,
+  .topnav-btn[aria-expanded="true"],
+  .topnav-link[aria-current="page"],
+  .topnav-btn[aria-current="page"] {
+    color: var(--ks-text);
+  }
+
+  .topnav-link[aria-current="page"],
+  .topnav-btn[aria-current="page"] {
+    color: var(--ks-gold-bright);
+  }
+
+  .topnav-link:hover::after,
+  .topnav-btn:hover::after {
+    background: var(--ks-line-gold);
+  }
+
+  .topnav-link[aria-current="page"]::after,
+  .topnav-btn[aria-current="page"]::after {
+    background: var(--ks-gold);
+  }
+
+  .topnav-caret {
+    inline-size: 0;
+    block-size: 0;
+    border-inline: 4px solid transparent;
+    border-block-start: 5px solid currentColor;
+  }
+
+  .topnav .dropdown-menu {
+    --bs-dropdown-bg: var(--ks-panel);
+    --bs-dropdown-border-color: var(--ks-line-gold);
+    --bs-dropdown-link-color: var(--ks-text);
+    --bs-dropdown-link-hover-color: var(--ks-gold-bright);
+    --bs-dropdown-link-hover-bg: var(--ks-panel-raised);
+    --bs-dropdown-link-active-color: var(--ks-gold-bright);
+    --bs-dropdown-link-active-bg: var(--ks-tint-weld);
+  }
+
+  .topnav .dropdown-item {
+    display: flex;
+    align-items: center;
+    min-block-size: 44px;
+  }
+
+  .topnav .dropdown-item[aria-current="page"] {
+    font-weight: 600;
+  }
+
+  .clock {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .kingdom-chip-tag {
+    display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .brand {
+    font-size: 1rem;
+  }
+
+  .shell-bar {
+    gap: 6px;
+  }
+}
+
+/* Wide monitors: the page grows with the screen instead of sitting in a 1200px column. Running text keeps its own
+   measure (65ch and similar), so only tables, grids and cards get the extra room. */
+@media (min-width: 1600px) {
+  :root {
+    --ks-content-max: 1520px;
+    --ks-gutter: 32px;
+  }
+}
+
+@media (min-width: 1920px) {
+  :root {
+    --ks-content-max: 1800px;
+    --ks-gutter: 40px;
+  }
+}
+
+@media (min-width: 2400px) {
+  :root {
+    --ks-content-max: 2200px;
+  }
+}
+
+/* Arabic joins its letters: the Latin capitals and spacing of the site name do not apply. */
+:lang(ar) .brand-name {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* ------------------------------------------------------- reduced motion -- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0s !important;
+  }
+}
+

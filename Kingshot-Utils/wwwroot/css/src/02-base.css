@@ -1,0 +1,67 @@
+/* ------------------------------------------------------ base and browser -- */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-block-size: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--ks-linen);
+  /* subtle 3px grid texture */
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -10%, var(--ks-bg-glow), transparent 70%),
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--ks-text) 2.5%, transparent) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--ks-text) 2%, transparent) 0 1px, transparent 1px 3px);
+  caret-color: var(--ks-action);
+  accent-color: var(--ks-action);
+  overflow-x: clip;
+  scrollbar-color: var(--ks-stitch) var(--ks-linen);
+}
+
+::selection {
+  background: var(--ks-tint-woad);
+  color: var(--ks-ink);
+}
+
+a {
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ks-focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.num,
+time,
+table {
+  font-variant-numeric: tabular-nums;
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+.skip-link {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  inset-inline-start: var(--ks-gutter);
+  inset-block-start: -100px;
+  z-index: 1100;
+  padding: 0.6rem 1rem;
+  background: var(--ks-card);
+  color: var(--ks-ink);
+  border-radius: var(--ks-radius);
+  box-shadow: var(--ks-shadow-raised);
+}
+
+.skip-link:focus {
+  inset-block-start: 8px;
+}
+

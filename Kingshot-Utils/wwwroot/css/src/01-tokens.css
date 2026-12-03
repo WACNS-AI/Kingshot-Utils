@@ -1,0 +1,145 @@
+/* ---------------------------------------------------------------- tokens -- */
+:root {
+  /* Surfaces: a near-black ground, raised panels, hairlines */
+  --ks-bg: #0E0F14;
+  --ks-bg-glow: #2A1F12;
+  --ks-panel: #171922;
+  --ks-panel-raised: #1E2130;
+  --ks-line: #2C2E3A;
+  --ks-line-gold: rgba(226, 185, 91, 0.4);
+
+  /* Text. --ks-on-gold is the dark ink used on gold buttons */
+  --ks-text: #F1EBDD;
+  --ks-text-mute: #BDB4A1;
+  --ks-text-faint: #8C8576;
+  --ks-on-gold: #1A1610;
+
+  /* Gold and the semantic colours */
+  --ks-gold: #E2B95B;
+  --ks-gold-bright: #F3D58C;
+  --ks-gold-deep: #C9A24A;
+  --ks-gold-edge: #8A6420;
+  --ks-gold-rgb: 226, 185, 91;
+  --ks-ember: #F2A54A;
+  --ks-enemy: #E0663A;
+  --ks-enemy-text: #F08A66;
+  --ks-enemy-rgb: 224, 102, 58;
+  --ks-win: #7FB36A;
+  --ks-win-rgb: 127, 179, 106;
+  --ks-info: #9FB4E8;
+  --ks-info-rgb: 159, 180, 232;
+  --ks-action-hover-rgb: 243, 213, 140;
+
+  /* Category tiles: top, bottom and edge of each badge */
+  --ks-cat-gold-top: #F3D58C;
+  --ks-cat-gold-bottom: #C9A24A;
+  --ks-cat-gold-edge: #8A6420;
+  --ks-cat-ember-top: #F2A54A;
+  --ks-cat-ember-bottom: #C66A22;
+  --ks-cat-ember-edge: #7E3F10;
+  --ks-cat-sage-top: #9CC786;
+  --ks-cat-sage-bottom: #5E8A49;
+  --ks-cat-sage-edge: #3B5A2C;
+  --ks-cat-crimson-top: #E0663A;
+  --ks-cat-crimson-bottom: #A23B2C;
+  --ks-cat-crimson-edge: #5E1F15;
+  --ks-cat-violet-top: #B48AD8;
+  --ks-cat-violet-bottom: #7A4FA6;
+  --ks-cat-violet-edge: #4A2C68;
+  --ks-cat-teal-top: #6FB8B0;
+  --ks-cat-teal-bottom: #3E7E78;
+  --ks-cat-teal-edge: #24504C;
+
+  /* Fixed literals that must stay literal: the shadow and mask ink, the QR paper, the shimmer highlight */
+  --ks-shade: #000000;
+  --ks-qr-paper: #FFFFFF;
+  --ks-shimmer: rgba(243, 235, 221, 0.55);
+
+  /* Old names, kept so existing rules still resolve; each points at the dark token it became */
+  --ks-indigo: var(--ks-panel);
+  --ks-indigo-raised: var(--ks-panel-raised);
+  --ks-indigo-marker: var(--ks-line);
+  --ks-on-indigo: var(--ks-text);
+  --ks-on-indigo-muted: var(--ks-text-mute);
+  --ks-on-indigo-line: var(--ks-line-gold);
+  --ks-linen: var(--ks-bg);
+  --ks-linen-deep: var(--ks-panel-raised);
+  --ks-card: var(--ks-panel);
+  --ks-hairline: var(--ks-line);
+  --ks-stitch: var(--ks-text-faint);
+  --ks-track: var(--ks-line);
+  --ks-ink: var(--ks-text);
+  --ks-mute: var(--ks-text-mute);
+
+  /* Categorical palette; --ks-series-N gives the assignment order */
+  --ks-wool-woad: var(--ks-info);
+  --ks-wool-madder: var(--ks-enemy);
+  --ks-wool-weld: var(--ks-gold);
+  --ks-wool-sage: var(--ks-win);
+  --ks-wool-teal: var(--ks-cat-teal-top);
+  --ks-wool-indigo: var(--ks-info);
+  --ks-wool-buff: var(--ks-ember);
+  --ks-wool-rose: #D9789F; /* the fifth series: a hue no other series uses */
+  --ks-wool-heather: var(--ks-cat-violet-top);
+  --ks-series-1: var(--ks-wool-woad);
+  --ks-series-2: var(--ks-wool-madder);
+  --ks-series-3: var(--ks-wool-teal); /* teal, so it is not a second light blue beside woad */
+  --ks-series-4: var(--ks-wool-sage);
+  --ks-series-5: var(--ks-wool-rose);
+  --ks-series-6: var(--ks-wool-heather); /* not indigo: it means information and matched woad */
+  --ks-series-7: var(--ks-wool-buff);
+
+  /* Text tones for small type on the dark panels */
+  --ks-sage-ink: var(--ks-win);
+  --ks-weld-ink: var(--ks-gold-bright);
+
+  /* Tints: a 14 percent wash of the hue over the panel */
+  --ks-tint-woad: color-mix(in srgb, var(--ks-info) 14%, var(--ks-panel));
+  --ks-tint-madder: color-mix(in srgb, var(--ks-enemy) 14%, var(--ks-panel));
+  --ks-tint-weld: color-mix(in srgb, var(--ks-gold) 14%, var(--ks-panel));
+  --ks-tint-sage: color-mix(in srgb, var(--ks-win) 14%, var(--ks-panel));
+  --ks-tint-indigo: color-mix(in srgb, var(--ks-info) 14%, var(--ks-panel));
+
+  /* Semantic state colours */
+  --ks-state-loss: var(--ks-enemy);
+  --ks-state-enemy: var(--ks-enemy);
+  --ks-state-win: var(--ks-win);
+  --ks-state-join: var(--ks-win);
+  --ks-state-milestone: var(--ks-gold-bright);
+  --ks-state-stale: var(--ks-ember);
+  --ks-state-info: var(--ks-info);
+
+  /* Interactive elements and focus */
+  --ks-action: var(--ks-gold);
+  --ks-action-hover: var(--ks-gold-bright);
+  --ks-action-rgb: var(--ks-gold-rgb);
+  --ks-focus: var(--ks-gold-bright);
+  --ks-focus-on-indigo: var(--ks-gold-bright);
+
+  /* Type */
+  --ks-font: "Readex Pro", system-ui, "Segoe UI", Tahoma, sans-serif;
+  --ks-font-display: "Cinzel", "Reem Kufi", serif;
+  --ks-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --ks-text-xs: 0.75rem;    /* 12px: the caption floor */
+  --ks-text-sm: 0.75rem;    /* 12px */
+  --ks-text-md: 0.9375rem;  /* 15px body */
+  --ks-text-lg: 1.125rem;   /* 18px */
+  --ks-text-xl: 1.5rem;     /* 24px */
+  --ks-tracking-label: 0.1em;
+
+  /* Sizing */
+  --ks-radius: 12px;
+  --ks-radius-lg: 16px;
+  --ks-radius-sm: 4px;
+  --ks-gutter: 16px;
+  --ks-content-max: 1200px;
+  --ks-header-h: 56px;
+  --ks-tabbar-h: 72px;
+  --ks-rule: 4px;
+  --ks-stitch-rule: 2px dashed var(--ks-stitch);
+  --ks-shadow-raised: 0 6px 18px color-mix(in srgb, var(--ks-shade) 45%, transparent);
+
+  /* Motion */
+  --ks-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+

@@ -1,0 +1,169 @@
+/* --------------------------------------------------- panels and id forms -- */
+/* .panel: one surface for a form or a table. Never nest panels. */
+.panel {
+  min-inline-size: 0;
+  padding: 16px;
+  border: 1px solid var(--ks-hairline);
+  border-radius: var(--ks-radius);
+  background: var(--ks-card);
+}
+
+.panel--flush {
+  padding: 0;
+}
+
+.panel--narrow {
+  max-inline-size: 34rem;
+  margin-block-start: 16px;
+}
+
+.panel-title {
+  margin: 0 0 12px;
+  font-size: var(--ks-text-lg);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.id-form .form-label {
+  margin-block-end: 6px;
+  font-weight: 500;
+}
+
+.id-form-row {
+  display: flex;
+  gap: 8px;
+}
+
+.id-form-row .form-control {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.id-form-row .btn {
+  flex: none;
+  padding-inline: 18px;
+}
+
+.id-form-submit {
+  inline-size: 100%;
+  margin-block-start: 12px;
+}
+
+.id-form textarea {
+  resize: vertical;
+}
+
+.form-control.is-invalid,
+.form-control.is-invalid:focus {
+  border-color: var(--ks-state-loss);
+  background-image: none;
+  padding-inline-end: 0.75rem;
+}
+
+.form-control.is-invalid:focus {
+  box-shadow: 0 0 0 0.2rem var(--ks-tint-madder);
+}
+
+.field-error {
+  margin: 6px 0 0;
+  color: var(--ks-state-loss);
+  font-size: var(--ks-text-sm);
+  font-weight: 500;
+}
+
+.field-help {
+  margin: 6px 0 0;
+}
+
+/* -------------------------------------------------------------- data -- */
+/* Not-available values: never a fake zero. */
+.na {
+  color: var(--ks-mute);
+  font-weight: 400;
+}
+
+/* In table cells a dash keeps the column narrow; the words stay for screen readers. */
+.na--mark {
+  cursor: help;
+}
+
+/* Wide tables: a soft shadow at the end edge while columns are cut off. The card-coloured
+   cover scrolls with the content and hides the shadow once the last column is in view. */
+.panel.table-responsive {
+  background:
+    linear-gradient(to left, var(--ks-card) 30%, transparent) right center / 40px 100% no-repeat local,
+    linear-gradient(to left, color-mix(in srgb, var(--ks-shade) 16%, transparent), transparent) right center / 14px 100% no-repeat scroll,
+    var(--ks-card);
+}
+
+.panel.table-responsive:dir(rtl) {
+  background:
+    linear-gradient(to right, var(--ks-card) 30%, transparent) left center / 40px 100% no-repeat local,
+    linear-gradient(to right, color-mix(in srgb, var(--ks-shade) 16%, transparent), transparent) left center / 14px 100% no-repeat scroll,
+    var(--ks-card);
+}
+
+/* .data-table: tables at one type size; hierarchy comes from weight and colour. */
+.data-table {
+  inline-size: 100%;
+  margin: 0;
+  border-collapse: collapse;
+  font-size: var(--ks-text-md);
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.data-table th,
+.data-table td {
+  padding: 9px 12px;
+  border-block-end: 1px solid var(--ks-hairline);
+  text-align: start;
+  vertical-align: middle;
+}
+
+.data-table thead th {
+  color: var(--ks-mute);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.data-table tbody th {
+  font-weight: 500;
+}
+
+.data-table tbody tr:last-child > * {
+  border-block-end: 0;
+}
+
+.data-table tfoot th,
+.data-table tfoot td {
+  border-block-start: 1px solid var(--ks-ink);
+  border-block-end: 0;
+  font-weight: 700;
+}
+
+.data-table .cell-num {
+  text-align: end;
+  white-space: nowrap;
+}
+
+.data-table .cell-mute,
+.cell-mute {
+  color: var(--ks-mute);
+  font-weight: 400;
+}
+
+.cell-rank {
+  font-weight: 500;
+}
+
+.cell-rank--top {
+  font-weight: 700;
+}
+
+.cell-sub {
+  display: block;
+  color: var(--ks-mute);
+  font-weight: 400;
+}
+

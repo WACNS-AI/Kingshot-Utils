@@ -1,0 +1,522 @@
+/* ---------------------------------------------------------- diagnostics -- */
+/* Error details: label/value pairs, then the stack trace, which always reads left to right. */
+.admin-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  margin: 0 0 16px;
+}
+
+.admin-facts > div {
+  display: contents;
+}
+
+.admin-facts dt {
+  color: var(--ks-mute);
+  font-weight: 600;
+}
+
+.admin-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.admin-stack {
+  max-block-size: 60vh;
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid var(--ks-hairline);
+  border-radius: 8px;
+  background: var(--ks-card);
+  color: var(--ks-ink);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------ copy button -- */
+/* A small inline button beside an id; the invisible ::after widens the tap target to 44px. */
+.copy-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  margin-inline-start: 4px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ks-mute);
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+.copy-btn::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: 44px;
+  block-size: 44px;
+  transform: translate(-50%, -50%);
+}
+
+[dir="rtl"] .copy-btn::after {
+  transform: translate(50%, -50%);
+}
+
+.copy-btn:hover,
+.copy-btn:focus-visible {
+  border-color: var(--ks-hairline);
+  color: var(--ks-ink);
+}
+
+.copy-btn svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.copy-btn .copy-done,
+.copy-btn[data-copied] .copy-icon {
+  display: none;
+}
+
+.copy-btn[data-copied] .copy-done {
+  display: inline;
+}
+
+.copy-btn[data-copied] {
+  color: var(--ks-sage-ink);
+}
+
+/* ------------------------------------------------------- busy placeholders -- */
+/* While a refresh runs, data blocks show as placeholders instead of stale numbers. */
+main[aria-busy="true"] .panel,
+main[aria-busy="true"] .home-card,
+main[aria-busy="true"] .stat-strip {
+  position: relative;
+}
+
+main[aria-busy="true"] .panel::before,
+main[aria-busy="true"] .home-card::before,
+main[aria-busy="true"] .stat-strip::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent, var(--ks-shimmer), transparent) var(--ks-track);
+  background-size: 200% 100%;
+  opacity: 0.7;
+  animation: skeleton 1.2s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes skeleton {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main[aria-busy="true"] .panel::before,
+  main[aria-busy="true"] .home-card::before,
+  main[aria-busy="true"] .stat-strip::before {
+    animation: none;
+  }
+}
+
+/* Admin: review queue and source tables wrap their action buttons. */
+.giftcode-admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.giftcode-admin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: 12px;
+}
+
+/* ---------------------------------------------------------------- event sign-ups and the game calendar */
+.signup-withdraw { margin-block: 8px 24px; }
+.signup-qr { display: block; inline-size: 180px; block-size: 180px; padding: 8px; background: var(--ks-qr-paper); border: 1px solid var(--ks-hairline); border-radius: var(--ks-radius-sm); }
+
+.signup-hours { margin: 0; padding: 0; border: 0; }
+.hour-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.hour-chip { position: relative; display: block; }
+.hour-chip input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.hour-chip span {
+  display: block;
+  padding-block: 10px;
+  text-align: center;
+  border: 1px solid var(--ks-hairline);
+  border-radius: var(--ks-radius-sm);
+  background: var(--ks-card);
+  font-variant-numeric: tabular-nums;
+}
+.hour-chip input:checked + span { background: var(--ks-action); border-color: var(--ks-action); color: var(--ks-on-gold); font-weight: 600; }
+.hour-chip input:focus-visible + span { outline: 2px solid var(--ks-focus); outline-offset: 2px; }
+
+.attendance-form { display: flex; flex-wrap: wrap; gap: 4px; }
+.admin-inline-form .id-form-row { max-inline-size: 28rem; }
+
+@media (min-width: 768px) {
+  .hour-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+}
+
+/* ---------------------------------------------------------------- lineups */
+.lineup-teams { display: grid; gap: 16px; margin-block: 16px; }
+.lineup-team .panel-title { display: flex; justify-content: space-between; gap: 8px; }
+.lineup-list { display: grid; gap: 6px; margin: 0 0 12px; padding: 0; list-style: none; }
+.lineup-member { display: grid; gap: 2px 12px; padding-block: 6px; border-block-end: 1px solid var(--ks-hairline); }
+.lineup-member:last-child { border-block-end: 0; }
+.lineup-name { font-weight: 600; }
+.lineup-move { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.lineup-move .form-select { inline-size: auto; max-inline-size: 14rem; }
+
+@media (min-width: 768px) {
+  .lineup-teams { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ---------------------------------------------------------- history -- */
+/* Trend lines are drawn on the server; time runs left to right in both languages (the SVG is dir="ltr"). */
+.history {
+  margin-block: 24px;
+}
+
+.history > .panel + .rank-grid,
+.history > .rank-grid + .panel {
+  margin-block-start: 16px;
+}
+
+.history-changes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 8px 0 12px;
+}
+
+.history-changes > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.history-changes dt {
+  color: var(--ks-mute);
+  font-size: var(--ks-text-sm);
+  font-weight: 600;
+}
+
+.history-changes dd {
+  margin: 0;
+  font-size: var(--ks-text-md);
+}
+
+.trend {
+  margin: 0;
+}
+
+.trend-svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 96px;
+}
+
+.trend-svg polyline {
+  fill: none;
+  stroke: var(--ks-action);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.trend-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-block-start: 4px;
+}
+
+.history-sub {
+  margin-block: 16px 6px;
+  font-size: var(--ks-text-md);
+}
+
+.history-list {
+  margin: 0;
+  padding-inline-start: 1.25em;
+}
+
+.history-list > li + li {
+  margin-block-start: 4px;
+}
+
+.history-renamed {
+  font-weight: 600;
+}
+
+.change--up {
+  color: var(--ks-ink);
+}
+
+.change--down {
+  color: var(--ks-mute);
+}
+
+.watch-form {
+  margin-block: 0 12px;
+}
+
+/* -------------------------------------------------------------- reCAPTCHA -- */
+/* v3 keys: Google's floating badge would cover the phone tab bar. Google allows hiding it when the form shows its
+   notice with links to the privacy policy and terms (Views/Shared/_RecaptchaField.cshtml). */
+.grecaptcha-badge {
+  visibility: hidden;
+}
+
+.recaptcha-note {
+  margin: 0;
+}
+
+/* ---------------------------------------------------------- reach and read -- */
+/* Arabic captions read one step larger: joined letters lose detail first in sunlight on small screens. */
+:lang(ar) {
+  --ks-text-xs: 0.8125rem;
+  --ks-font-display: "Reem Kufi", sans-serif;
+}
+
+/* Links inside running text and meta lines keep their line height but get a taller hit area. */
+.meta a,
+.lede a,
+.notice-text a {
+  padding-block: 12px;
+  margin-block: -12px;
+}
+
+/* Chips draw at 36px; their hit area reaches 44px. */
+a.chip::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
+
+/* A phone header with the account button: the brand keeps its own name and drops the second clock line. */
+.brand-name {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+@media (max-width: 400px) {
+  .shell-tools:has(.avatar) .clock-local {
+    display: none !important;
+  }
+}
+.hour-local {
+  display: block;
+  color: var(--ks-mute);
+  font-size: var(--ks-text-xs);
+  font-weight: 400;
+}
+
+.hour-local:empty {
+  display: none;
+}
+
+.hour-chip input:checked + span .hour-local {
+  color: var(--ks-on-indigo);
+}
+
+/* Hero gear folds under each hero card: the profile reads as heroes first, gear on demand. */
+.hero-gear > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: 44px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.hero-gear > summary::-webkit-details-marker {
+  display: none;
+}
+
+.hero-gear > summary:focus-visible {
+  outline: 2px solid var(--ks-focus);
+  outline-offset: 2px;
+}
+
+.hero-gear[open] > summary .summary-chevron {
+  transform: rotate(90deg);
+}
+
+/* Home fast paths: one search field and the member tools, above the kingdom story. */
+.home-find {
+  display: grid;
+  gap: 10px;
+  margin-block-end: 16px;
+}
+
+.home-find .id-form {
+  margin: 0;
+}
+
+.notice + .meta {
+  margin-block-start: 12px;
+}
+
+.admin-fold-body.admin-group {
+  margin: 0;
+}
+
+/* A card that opens straight onto its folds needs no rule above the first one. */
+.admin-card > .admin-form:first-child > .admin-fold:first-of-type {
+  border-block-start: 0;
+}
+
+.admin-card > .admin-form:first-child > .admin-fold:first-of-type > summary {
+  padding-block-start: 0;
+}
+
+.admin-fold ~ .admin-submit {
+  margin-block-start: 16px;
+}
+
+.admin-fold-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+}
+
+.admin-fold-list > .notice {
+  margin-block: 0 12px;
+}
+
+.admin-card > .admin-fold:first-child {
+  border-block-start: 0;
+}
+
+.admin-card > .admin-fold:first-child > summary {
+  padding-block-start: 0;
+}
+
+.admin-card .admin-fold:last-child,
+.admin-card > form:last-child > .admin-fold:last-of-type:nth-last-child(1) {
+  border-block-end: 0;
+}
+
+.admin-card > .admin-fold:last-child > .admin-fold-body,
+.admin-card > form:last-child > .admin-fold:last-child > .admin-fold-body {
+  padding-block-end: 0;
+}
+
+/* Feature access: the audience picker and its save button share a row. */
+.admin-access-form {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  column-gap: 8px;
+  max-inline-size: 32rem;
+}
+
+.admin-access-form > .form-label {
+  grid-column: 1 / -1;
+}
+
+.admin-access-form > .admin-submit {
+  inline-size: auto;
+}
+
+/* Traffic: the less-used filters fold away under the period picker. */
+.log-filters > .log-more {
+  grid-column: 1 / -1;
+}
+
+.log-more > .admin-fold-body.log-filters {
+  margin-block: 0;
+}
+
+/* Live search: stored matches listed under a search field while the visitor types. */
+.suggest {
+  margin-block-start: 6px;
+  overflow: hidden;
+  border: 1px solid var(--ks-hairline);
+  border-radius: var(--ks-radius);
+  background: var(--ks-card);
+}
+
+.suggest-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.suggest-list li + li {
+  border-block-start: 1px solid var(--ks-hairline);
+}
+
+.suggest-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  min-block-size: 48px;
+  padding: 8px 12px;
+  color: var(--ks-ink);
+  text-decoration: none;
+}
+
+.suggest-item:hover,
+.suggest-item.is-active {
+  background: var(--ks-tint-woad);
+}
+
+.suggest-item:focus-visible {
+  outline: 2px solid var(--ks-focus);
+  outline-offset: -2px;
+}
+
+.suggest-name {
+  min-inline-size: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.suggest-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  color: var(--ks-mute);
+  font-size: var(--ks-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.suggest-item--shortcut .suggest-name,
+.suggest-item--more {
+  color: var(--ks-action);
+}
+
+.suggest-item--more {
+  justify-content: center;
+  font-weight: 500;
+  text-decoration: underline;
+}
+
+.suggest-hint {
+  margin: 0;
+  padding: 10px 12px;
+  color: var(--ks-mute);
+  font-size: var(--ks-text-sm);
+}
+

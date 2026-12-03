@@ -1,0 +1,360 @@
+/* ------------------------------------------------------------ brand line -- */
+/* The stitched shield on the start side, the name beside it (DESIGN.md, Logo). */
+.brand {
+  display: inline-grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 10px;
+  align-items: center;
+  align-content: center;
+}
+
+.brand-mark {
+  grid-row: 1;
+  inline-size: 32px;
+  block-size: 32px;
+  flex: none;
+}
+
+.brand > .brand-name {
+  grid-column: 2;
+  justify-self: start;
+}
+
+/* Phones: the clock, kingdom and language controls leave no room for the name, which would cut to "Kin…". The shield
+   stands alone; the name stays in the link for screen readers. */
+@media (max-width: 480px) {
+  .brand {
+    column-gap: 0;
+  }
+
+  .brand > .brand-name {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* ------------------------------------------------------------------ home -- */
+.home-block {
+  min-inline-size: 0;
+}
+
+.home-block > .section-head {
+  margin-block: 16px 8px;
+}
+
+.home-card {
+  padding: 12px;
+  border: 1px solid var(--ks-hairline);
+  border-radius: var(--ks-radius);
+  background: var(--ks-card);
+}
+
+.home-card > .notice {
+  margin: 0;
+}
+
+.home-ally-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+}
+
+.home-ally-head .ally-swatch {
+  inline-size: 10px;
+  block-size: 10px;
+}
+
+/* The result's shape beside the numeral, in the cell's own colour. */
+.home-day-mark {
+  margin-inline-start: 3px;
+  vertical-align: -1px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.home-note {
+  margin: 10px 0 0;
+}
+
+.home-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
+  margin-block-start: 6px;
+}
+
+.home-foot .data-status {
+  margin: 0;
+}
+
+.home-more {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  margin-inline-start: auto;
+  font-size: var(--ks-text-sm);
+  font-weight: 500;
+}
+
+/* Stats: one row of numbers, labels under them. */
+.home-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.home-stats--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.home-stat {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  min-inline-size: 0;
+}
+
+.home-stat dt {
+  color: var(--ks-mute);
+  font-size: var(--ks-text-xs);
+  font-weight: 400;
+}
+
+.home-stat dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+  margin: 0;
+}
+
+.home-stat-value {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+.home-stat-rank {
+  color: var(--ks-mute);
+  font-size: var(--ks-text-sm);
+  font-weight: 600;
+}
+
+.home-members {
+  margin-block-start: 10px;
+}
+
+.home-members .fill-caption {
+  margin-block-end: 4px;
+}
+
+.fill--members {
+  block-size: 10px;
+}
+
+.fill--members .fill-bar {
+  background: var(--ks-wool-teal);
+}
+
+/* Not configured: setup note and three searches. */
+.home-setup {
+  margin-block: 0 16px;
+}
+
+.home-search {
+  display: grid;
+  gap: 16px;
+}
+
+@media (min-width: 768px) {
+  .home-card {
+    padding: 16px;
+  }
+
+  .home-search {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 992px) {
+  .home-search {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.home-stat-value .na {
+  color: var(--ks-mute);
+  font-size: var(--ks-text-sm);
+  font-weight: 500;
+}
+
+/* Owner API keys page */
+.admin-keys { margin: 16px 0 0; padding: 0; list-style: none; }
+.admin-key { display: grid; gap: 8px; padding-block: 16px; border-block-end: 1px solid var(--ks-hairline); }
+.admin-key-main { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-inline-size: 0; }
+.admin-key-label { overflow-wrap: anywhere; }
+.admin-key .meta { margin: 0; }
+.admin-key-health { display: grid; gap: 4px; min-inline-size: 0; }
+.admin-key-health .meta { margin: 0; }
+.admin-key-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 8px; }
+.admin-key-actions form { margin: 0; }
+.admin-key-actions .btn { inline-size: 100%; }
+.admin-keys-help { max-inline-size: 65ch; }
+.admin-keys-add { margin-block-start: 28px; }
+.admin-data-stats { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 12px 0 0; font-variant-numeric: tabular-nums; }
+.admin-data-stats strong { font-size: 1.25rem; }
+.admin-data-stats .meta, .admin-data-range { margin: 0; }
+.admin-data-range { margin-block-start: 4px; }
+.admin-data-kinds { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 20px; padding: 0; list-style: none; }
+.admin-data-search { margin-block: 20px 8px; }
+.admin-data-search-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.admin-access .admin-form { display: grid; gap: 8px; max-inline-size: 28rem; }
+.admin-access .admin-submit { justify-self: start; }
+.feature-gate-body { display: grid; gap: 12px; justify-items: start; min-inline-size: 0; }
+.admin-provider { gap: 12px; }
+.admin-provider-url { display: block; margin-block-start: 4px; overflow-wrap: anywhere; user-select: all; }
+.admin-provider .admin-form { display: grid; gap: 4px; }
+.admin-provider .admin-flash { margin: 0; }
+
+/* Accounts: sign-in buttons, account page, header account control */
+.signin-alt { margin-block: 24px 0; font-size: var(--ks-text-sm); }
+.signin-alt a { display: inline-flex; align-items: center; min-block-size: 44px; }
+.signin-intro { margin-block: 0 16px; color: var(--ks-mute); max-inline-size: 65ch; }
+.provider-list { display: grid; gap: 12px; }
+.provider-form { margin: 0; }
+.provider-btn {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  inline-size: 100%; min-block-size: 48px; padding: 8px 16px;
+  border: 1px solid var(--ks-stitch); border-radius: var(--ks-radius);
+  background: var(--ks-card); color: var(--ks-text);
+  font: inherit; font-weight: 500; line-height: 1.3; cursor: pointer;
+}
+.provider-btn:hover { border-color: var(--ks-action); background: var(--ks-tint-woad); }
+.provider-btn:focus-visible { outline: 2px solid var(--ks-focus); outline-offset: 2px; }
+.provider-mark { flex: none; }
+.provider-btn-text { min-inline-size: 0; overflow-wrap: anywhere; }
+
+.avatar { flex: none; border-radius: 50%; object-fit: cover; background: var(--ks-linen-deep); }
+.avatar--sm { inline-size: 36px; block-size: 36px; }
+.avatar--lg { inline-size: 56px; block-size: 56px; }
+.avatar--initial { display: inline-grid; place-items: center; background: var(--ks-wool-woad); color: var(--ks-on-gold); font-weight: 600; line-height: 1; user-select: none; }
+.avatar--sm.avatar--initial { font-size: var(--ks-text-md); }
+.avatar--lg.avatar--initial { font-size: var(--ks-text-xl); }
+
+.acct { inline-size: 100%; max-inline-size: 40rem; margin-inline: auto; display: grid; gap: 16px; }
+.acct-tag { padding: 1px 8px; border-radius: var(--ks-radius-sm); background: var(--ks-tint-indigo); color: var(--ks-ink); font-size: var(--ks-text-sm); font-weight: 600; }
+.acct-section .section-head { margin-block-start: 8px; }
+.acct-section .meta { margin-block: 8px 0; }
+.acct-logins { margin: 0; padding: 0; list-style: none; border-block-start: 1px solid var(--ks-hairline); }
+.acct-danger { padding-inline: 14px; border: 1px solid var(--ks-hairline); border-radius: var(--ks-radius); background: var(--ks-card); }
+.acct-danger summary { display: flex; align-items: center; min-block-size: 44px; color: var(--ks-wool-madder); font-weight: 500; cursor: pointer; }
+.acct-danger summary:focus-visible { outline: 2px solid var(--ks-focus); outline-offset: 2px; }
+.acct-danger p { max-inline-size: 65ch; }
+.acct-danger form { margin-block-end: 14px; }
+.acct-delete-btn { --bs-btn-color: var(--ks-on-gold); --bs-btn-bg: var(--ks-enemy); --bs-btn-border-color: var(--ks-enemy);
+  --bs-btn-hover-color: var(--ks-on-gold); --bs-btn-hover-bg: var(--ks-ember); --bs-btn-hover-border-color: var(--ks-ember); --bs-btn-active-bg: var(--ks-ember); --bs-btn-active-border-color: var(--ks-ember); }
+
+.acct-menu { position: relative; }
+.acct-btn { display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+.acct-btn .avatar { box-shadow: 0 0 0 1px var(--ks-on-indigo-line); }
+.acct-btn:hover .avatar { box-shadow: 0 0 0 2px var(--ks-on-indigo-muted); }
+.acct-signin {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-inline-size: 44px; min-block-size: 44px; padding-inline: 10px;
+  border: 1px solid var(--ks-on-indigo-line); border-radius: 6px;
+  color: var(--ks-on-indigo); font-size: var(--ks-text-sm); font-weight: 500; text-decoration: none;
+}
+.acct-signin:hover { border-color: var(--ks-on-indigo-muted); color: var(--ks-text); }
+.acct-signin-text { display: none; }
+.acct-dropdown { min-inline-size: 12rem; max-inline-size: 18rem; }
+.acct-dropdown-name { padding: 8px 16px; color: var(--ks-mute); font-size: var(--ks-text-sm); font-weight: 600; overflow-wrap: anywhere; }
+.acct-dropdown form { margin: 0; }
+.acct-dropdown .dropdown-item { display: flex; align-items: center; min-block-size: 44px; text-align: start; }
+@media (min-width: 576px) {
+  .acct-signin-text { display: inline; }
+}
+
+/* Owner Users and Plans pages, public Plans page, privacy pages */
+.admin-user-search { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-block: 12px 0; max-inline-size: 36rem; }
+.admin-user-search .btn { min-block-size: 44px; }
+.admin-user-head { display: flex; align-items: center; gap: 12px; min-inline-size: 0; }
+.admin-user-id { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-inline-size: 0; }
+.admin-user-tags { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.admin-user-email { overflow-wrap: anywhere; }
+.admin-disclosure { padding-inline: 14px; border: 1px solid var(--ks-hairline); border-radius: var(--ks-radius); background: var(--ks-card); }
+.admin-disclosure > summary { display: flex; align-items: center; min-block-size: 44px; font-weight: 500; cursor: pointer; }
+.admin-disclosure > summary:focus-visible { outline: 2px solid var(--ks-focus); outline-offset: 2px; }
+.admin-disclosure .admin-form { display: grid; gap: 4px; margin-block-end: 14px; }
+.admin-disclosure .meta { margin: 0; }
+.admin-disclosure .btn { min-block-size: 44px; }
+/* Filters above a long admin list (Auto-redeem: registered IDs, proxies): search, then a few selects, then the buttons. */
+.admin-list-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 8px 12px; align-items: end; margin-block: 4px 12px; }
+.admin-list-filters .admin-list-filter-q { grid-column: span 2; }
+.admin-list-filters .admin-list-filter-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-list-filters .btn { min-block-size: 44px; }
+@media (max-width: 520px) { .admin-list-filters .admin-list-filter-q { grid-column: auto; } }
+.admin-user-pager { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-block-start: 20px; }
+.admin-plan { gap: 12px; }
+.admin-plan .admin-form { display: grid; gap: 4px; }
+
+.plan-limits { display: grid; gap: 8px; margin: 0; }
+.plan-limits > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; }
+.plan-limits dt { color: var(--ks-mute); font-weight: 400; }
+.plan-limits dd { margin: 0; font-weight: 600; }
+.plan-soon { min-block-size: 44px; }
+/* Disabled "coming soon": readable muted text, not the faded primary blue (opacity .65 on dark failed AA) */
+.plan-soon:disabled {
+  --bs-btn-disabled-color: var(--ks-mute);
+  --bs-btn-disabled-border-color: var(--ks-hairline);
+  --bs-btn-disabled-bg: transparent;
+  --bs-btn-disabled-opacity: 1;
+}
+.plans-note { margin-block-start: 16px; }
+
+.removal-form { display: grid; gap: 16px; margin-block: 16px; max-inline-size: 36rem; }
+.removal-form .btn { justify-self: start; }
+.admin-row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-row-actions form { margin: 0; }
+
+.footer-links a { display: inline-flex; align-items: center; min-block-size: 44px; }
+.acct-home-form { display: grid; gap: 8px; max-inline-size: 32rem; margin-block-end: 8px; }
+.acct-home-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
+.acct-home-form .btn { justify-self: start; }
+.home-whose { margin: 0 0 12px; }
+.home-you { margin-block-end: 8px; }
+.home-you > .section-head { margin-block-start: 0; }
+.home-you-id { display: flex; align-items: center; gap: 12px; margin-block-end: 12px; }
+.home-you-name { margin: 0; font-size: var(--ks-text-lg); font-weight: 600; overflow-wrap: anywhere; }
+.home-you-id .meta { margin: 0; }
+.home-you-invite { margin: 0 0 12px; }
+.acct-claims { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.acct-claim { padding: 12px; border: 1px solid var(--ks-hairline); border-radius: var(--ks-radius); background: var(--ks-card); }
+.acct-claim p { margin: 0 0 6px; }
+.acct-claim-code { font-size: var(--ks-text-xl); font-weight: 700; letter-spacing: 0.15em; font-variant-numeric: tabular-nums; }
+.claim-steps { padding-inline-start: 1.25rem; }
+.claim-steps li { margin-block-end: 4px; }
+.claim-form { display: grid; gap: 12px; justify-items: start; }
+.claim-form > div { inline-size: 100%; max-inline-size: 32rem; }
+.admin-claim { display: grid; gap: 10px; padding-block: 12px; border-block-start: 1px solid var(--ks-hairline); }
+.admin-claim:first-of-type { border-block-start: 0; }
+.admin-claim-reject { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.admin-claim-reject .form-control { inline-size: auto; min-inline-size: 12rem; flex: 1 1 12rem; }
+.claim-shot { max-inline-size: 100%; max-block-size: 480px; border: 1px solid var(--ks-hairline); border-radius: var(--ks-radius); }
+
+/* Feature gates: the tap-to-enlarge link around a profile picture, the notice standing in for gated coordinates, plan perks. */
+.profile-avatar-link { flex: none; display: block; line-height: 0; border-radius: var(--ks-radius); }
+.stat[data-stat="coordinates"][data-gated="true"] { grid-column: 1 / -1; }
+.stat[data-gated="true"] dd { font-size: var(--ks-text-md); font-weight: 400; }
+
