@@ -75,6 +75,8 @@ public sealed record SiteSettings
     public const int MaxSummaryTimeoutSeconds = 120;
     public const int MinTrafficMaxWindowDays = 1;
     public const int MaxTrafficMaxWindowDays = 3650;
+    public const int MinUsageCheckSeconds = 5;
+    public const int MaxUsageCheckSeconds = 120;
 
     /// <summary>Rows per page on public lists before they split into pages.</summary>
     public int ListPageSize { get; init; } = 25;
@@ -91,6 +93,8 @@ public sealed record SiteSettings
     /// <summary>The widest date range the traffic summary will cover, in days.</summary>
     public int TrafficMaxWindowDays { get; init; } = 90;
 
+    /// <summary>A background API key usage check that runs longer than this many seconds is cancelled and shown as failed.</summary>
+    public int UsageCheckSeconds { get; init; } = 30;
     // ---------------------------------------------------------------- request deadlines (Admin → Settings) --
 
     public const int MinRequestDeadlinePublicSeconds = 3;

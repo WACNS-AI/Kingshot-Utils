@@ -31,6 +31,7 @@
         <a href="/admin/api-accounts">@L["Admin.Keys.ManageAccounts"]</a>
     </div>
     <p class="meta admin-card-lede">@L["Admin.Keys.Help"]</p>
+    <partial name="_UsageCheck" model='(Model.Check, "/admin/keys/check", (string?)null)' />
     @if (Model.Usage.ReportedKeys > 0)
     {
         <p class="meta" data-keys-total-quota>

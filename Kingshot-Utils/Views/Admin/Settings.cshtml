@@ -107,6 +107,10 @@
                         <input class="form-control num" id="PerIpPermitsPerMinute" name="PerIpPermitsPerMinute" type="number" inputmode="numeric"
                                min="1" max="600" step="1" required aria-describedby="permits-help" value="@form.PerIpPermitsPerMinute" />
                         <p class="meta" id="permits-help">@L["Admin.Settings.PermitsHelp"]</p>
+                        <label class="form-label" for="UsageCheckSeconds">@L["Admin.Settings.UsageCheckSeconds"]</label>
+                        <input class="form-control num" id="UsageCheckSeconds" name="UsageCheckSeconds" type="number" inputmode="numeric"
+                               min="5" max="120" step="1" required aria-describedby="usagecheck-seconds-help" value="@form.UsageCheckSeconds" />
+                        <p class="meta" id="usagecheck-seconds-help">@L["Admin.Settings.UsageCheckSecondsHelp"]</p>
                         <label class="form-label" for="RequestDeadlinePublicSeconds">@L["Admin.Settings.RequestDeadlinePublicSeconds"]</label>
                         <input class="form-control num" id="RequestDeadlinePublicSeconds" name="RequestDeadlinePublicSeconds" type="number" inputmode="numeric"
                                min="3" max="60" step="1" required aria-describedby="deadlinepublic-help" value="@form.RequestDeadlinePublicSeconds" />

@@ -73,6 +73,7 @@
   <data name="Admin.Done.cached-on" xml:space="preserve"><value>وضع البيانات المحفوظة فقط مفعّل. يعرض الموقع الآن البيانات المخزّنة دون أي طلبات مباشرة.</value></data>
   <data name="Admin.Done.cached-off" xml:space="preserve"><value>تم إيقاف وضع البيانات المحفوظة فقط. عادت الطلبات المباشرة.</value></data>
   <data name="Admin.Done.password" xml:space="preserve"><value>تم تغيير كلمة المرور. استخدم الجديدة عند الدخول في المرة القادمة.</value></data>
+  <data name="Admin.Done.checking" xml:space="preserve"><value>بدأ الفحص. أعد تحميل الصفحة بعد لحظة لرؤية النتيجة.</value></data>
   <data name="Admin.Error.SiteName" xml:space="preserve"><value>أدخل اسمًا للموقع لا يزيد على 60 حرفًا.</value></data>
   <data name="Admin.Error.LocalizedSiteName" xml:space="preserve"><value>أدخل اسمًا لكل لغة لا يزيد على 60 حرفًا.</value></data>
   <data name="Admin.Error.BannerTooLong" xml:space="preserve"><value>نص الشريط طويل جدًا. اجعله أقل من 280 حرفًا.</value></data>
@@ -103,6 +104,8 @@
   <data name="Admin.Settings.ReserveHelp" xml:space="preserve"><value>عدد الطلبات المحجوزة يوميًا لمستخدمي الموقع. تتوقف المهام الخلفية عند بقاء هذا العدد.</value></data>
   <data name="Admin.Settings.Permits" xml:space="preserve"><value>الطلبات لكل زائر في الدقيقة</value></data>
   <data name="Admin.Settings.PermitsHelp" xml:space="preserve"><value>تنطبق على صفحات البيانات المباشرة، وتُحسب لكل عنوان IP.</value></data>
+  <data name="Admin.Settings.UsageCheckSeconds" xml:space="preserve"><value>مهلة فحص الاستخدام (بالثواني)</value></data>
+  <data name="Admin.Settings.UsageCheckSecondsHelp" xml:space="preserve"><value>المدة التي يُسمح بها لفحص الاستخدام في الخلفية قبل اعتباره فاشلًا.</value></data>
   <data name="Admin.Settings.Save" xml:space="preserve"><value>حفظ الإعدادات</value></data>
   <data name="Admin.Access.Title" xml:space="preserve"><value>من يمكنه استخدام الموقع</value></data>
   <data name="Admin.Access.Public" xml:space="preserve"><value>عام</value></data>
@@ -434,6 +437,7 @@
   <data name="Admin.Keys.Tier.unknown" xml:space="preserve"><value>لم تُفحص الخطة</value></data>
   <data name="Admin.Keys.CheckTier" xml:space="preserve"><value>افحص الخطة</value></data>
   <data name="Admin.Keys.Done.checked" xml:space="preserve"><value>فُحصت الخطة.</value></data>
+  <data name="Admin.Keys.Done.checking" xml:space="preserve"><value>بدأ الفحص. أعد تحميل الصفحة بعد لحظة لرؤية النتيجة.</value></data>
   <data name="Admin.Keys.Done.check-failed" xml:space="preserve"><value>تعذّر فحص الخطة. حاول بعد قليل.</value></data>
   <data name="Admin.Keys.State.undecryptable" xml:space="preserve"><value>تعذّر فك التشفير</value></data>
   <data name="Admin.Keys.UndecryptableNote" xml:space="preserve"><value>حُفظ هذا المفتاح بمفتاح رئيسي مختلف (Secrets:MasterKey)، لذا لا يمكن قراءته ولا يُستخدم حاليًا. لم يتم تعطيله. أعد المفتاح الرئيسي الأصلي ليعمل من جديد.</value></data>
@@ -1165,6 +1169,11 @@
   <data name="Admin.Usage.KeysReported" xml:space="preserve"><value>أبلغ {0} من أصل {1} مفاتيح مفعّلة عن الحصة الحالية. يُحتسب حدّ كل حساب Discord مرة واحدة.</value></data>
   <data name="Admin.Usage.KeyBreakdown" xml:space="preserve"><value>مفاتيح API</value></data>
   <data name="Admin.Usage.KeyUnavailable" xml:space="preserve"><value>بيانات الحصة غير متاحة</value></data>
+  <data name="Admin.Usage.NeverChecked" xml:space="preserve"><value>لم يُفحص الاستخدام بعد.</value></data>
+  <data name="Admin.Usage.CheckedAt" xml:space="preserve"><value>آخر فحص</value></data>
+  <data name="Admin.Usage.Checking" xml:space="preserve"><value>جارٍ الفحص الآن…</value></data>
+  <data name="Admin.Usage.CheckFailed" xml:space="preserve"><value>فشل آخر فحص</value></data>
+  <data name="Admin.Usage.CheckNow" xml:space="preserve"><value>افحص الآن</value></data>
   <data name="Admin.Usage.SiteToday" xml:space="preserve"><value>الموقع اليوم: {0} إجابة، و{1} لم تُستخدم (لم يجدها أو فشل، فسُئلت الواجهة البرمجية).</value></data>
   <data name="Admin.Usage.Set.SiteUrl" xml:space="preserve"><value>عنوان الموقع</value></data>
   <data name="Admin.Usage.Set.SiteKinds" xml:space="preserve"><value>ما يُقرأ من الموقع</value></data>
@@ -2363,6 +2372,7 @@
   <data name="Admin.Error.AdminListPageSizeRange" xml:space="preserve"><value>يجب أن يكون عدد الصفوف في الصفحة (الإدارة) عددًا صحيحًا من 5 إلى 100.</value></data>
   <data name="Admin.Error.SummaryCacheRange" xml:space="preserve"><value>يجب أن تكون مدة الحفظ عددًا صحيحًا من 0 إلى 3600 ثانية.</value></data>
   <data name="Admin.Error.SummaryTimeoutRange" xml:space="preserve"><value>يجب أن يكون الحد الزمني للملخص عددًا صحيحًا من 1 إلى 120 ثانية.</value></data>
+  <data name="Admin.Error.UsageCheckSecondsRange" xml:space="preserve"><value>يجب أن تكون مهلة فحص الاستخدام عددًا صحيحًا من 5 إلى 120 ثانية.</value></data>
   <data name="Admin.Error.TrafficWindowRange" xml:space="preserve"><value>يجب أن يكون أوسع مدى للزيارات عددًا صحيحًا من الأيام من 1 إلى 3650.</value></data>
   <data name="Pager.Label" xml:space="preserve"><value>الصفحات</value></data>
   <data name="Pager.Rows" xml:space="preserve"><value>الصفوف {0}–{1} من {2}</value></data>
