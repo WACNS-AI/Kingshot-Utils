@@ -69,7 +69,7 @@ this change, with a recent backup at hand.
 4. Within about 2 minutes, the check should report `unhealthy`: `sudo docker inspect --format '{{.State.Health.Status}}' kingshot-app-1`.
 5. Within 3 minutes of the freeze, the job should restart the app. Expect it to take about 30 seconds longer than usual,
    because a frozen app ignores the stop signal until Docker kills it. Confirm with `sudo cat /var/log/kingshot-heal.log`
-   (a new line naming the container), and with `sudo docker ps --format '{{.Names}} {{.Status}}'` (`kingshot-app-1`
+   (a new line with the container's ID), and with `sudo docker ps --format '{{.Names}} {{.Status}}'` (`kingshot-app-1`
    shows `Up` with a few seconds).
 6. Check the site: `curl -s https://<your site>/healthz` should return the commit and `"db":"ok"`.
 7. Record the result in [docs/ops/recovery-drills.md](ops/recovery-drills.md).
