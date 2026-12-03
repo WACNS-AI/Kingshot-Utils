@@ -40,6 +40,7 @@ public class SiteSettingsPagingTests
             ["TrafficMaxWindowDays"] = "90",
             ["OverviewWindowHours"] = "24",
             ["UsageCheckSeconds"] = "30",
+            ["VisitorFetchSeconds"] = "8",
         };
         foreach (var (k, v) in overrides ?? new())
             form[k] = v;
@@ -57,6 +58,7 @@ public class SiteSettingsPagingTests
         Assert.Equal(8, s.SummaryTimeoutSeconds);
         Assert.Equal(90, s.TrafficMaxWindowDays);
         Assert.Equal(30, s.UsageCheckSeconds);
+        Assert.Equal(8, s.VisitorFetchSeconds);
     }
 
     [Fact]
@@ -68,6 +70,7 @@ public class SiteSettingsPagingTests
         var html = await (await owner.GetAsync("/admin/settings")).Content.ReadAsStringAsync();
 
         Assert.Matches("id=\"UsageCheckSeconds\"[^>]*min=\"5\"[^>]*max=\"120\"", html);
+        Assert.Matches("id=\"VisitorFetchSeconds\"[^>]*min=\"2\"[^>]*max=\"60\"", html);
     }
 
     [Fact]
@@ -90,6 +93,7 @@ public class SiteSettingsPagingTests
         Assert.Equal(8, s.SummaryTimeoutSeconds);
         Assert.Equal(90, s.TrafficMaxWindowDays);
         Assert.Equal(30, s.UsageCheckSeconds);
+        Assert.Equal(8, s.VisitorFetchSeconds);
     }
 
     [Fact]
@@ -106,6 +110,7 @@ public class SiteSettingsPagingTests
                 SummaryTimeoutSeconds = 3,
                 TrafficMaxWindowDays = 7,
                 UsageCheckSeconds = 45,
+                VisitorFetchSeconds = 12,
             }
         );
 
@@ -121,6 +126,7 @@ public class SiteSettingsPagingTests
         Assert.Equal(3, s.SummaryTimeoutSeconds);
         Assert.Equal(7, s.TrafficMaxWindowDays);
         Assert.Equal(45, s.UsageCheckSeconds);
+        Assert.Equal(12, s.VisitorFetchSeconds);
     }
 
     [Fact]
@@ -143,6 +149,7 @@ public class SiteSettingsPagingTests
                     ["SummaryTimeoutSeconds"] = "5",
                     ["TrafficMaxWindowDays"] = "45",
                     ["UsageCheckSeconds"] = "45",
+                    ["VisitorFetchSeconds"] = "12",
                 }
             )
         );
@@ -155,6 +162,7 @@ public class SiteSettingsPagingTests
         Assert.Equal(5, s.SummaryTimeoutSeconds);
         Assert.Equal(45, s.TrafficMaxWindowDays);
         Assert.Equal(45, s.UsageCheckSeconds);
+        Assert.Equal(12, s.VisitorFetchSeconds);
     }
 
     [Theory]
@@ -168,6 +176,8 @@ public class SiteSettingsPagingTests
     [InlineData("SummaryTimeoutSeconds", "121", "SummaryTimeoutRange")]
     [InlineData("UsageCheckSeconds", "4", "UsageCheckSecondsRange")]
     [InlineData("UsageCheckSeconds", "121", "UsageCheckSecondsRange")]
+    [InlineData("VisitorFetchSeconds", "1", "VisitorFetchSecondsRange")]
+    [InlineData("VisitorFetchSeconds", "61", "VisitorFetchSecondsRange")]
     [InlineData("TrafficMaxWindowDays", "0", "TrafficWindowRange")]
     [InlineData("TrafficMaxWindowDays", "3651", "TrafficWindowRange")]
     public async Task Out_of_range_values_are_rejected_and_not_persisted(string field, string value, string code)
@@ -202,13 +212,14 @@ public class SiteSettingsPagingTests
                     SummaryTimeoutSeconds = 9,
                     TrafficMaxWindowDays = 14,
                     UsageCheckSeconds = 60,
+                    VisitorFetchSeconds = 20,
                 }
             );
         var owner = await AdminSession.SignedInAsync(f);
 
         var form = Form();
         foreach (
-            var key in new[] { "ListPageSize", "AdminListPageSize", "SummaryCacheSeconds", "SummaryTimeoutSeconds", "TrafficMaxWindowDays", "UsageCheckSeconds" }
+            var key in new[] { "ListPageSize", "AdminListPageSize", "SummaryCacheSeconds", "SummaryTimeoutSeconds", "TrafficMaxWindowDays", "UsageCheckSeconds", "VisitorFetchSeconds" }
         )
             form.Remove(key);
         var res = await owner.PostFormAsync("/admin/settings", "/admin/settings", form);
@@ -221,6 +232,7 @@ public class SiteSettingsPagingTests
         Assert.Equal(9, s.SummaryTimeoutSeconds);
         Assert.Equal(14, s.TrafficMaxWindowDays);
         Assert.Equal(60, s.UsageCheckSeconds);
+        Assert.Equal(20, s.VisitorFetchSeconds);
     }
 
     [Fact]

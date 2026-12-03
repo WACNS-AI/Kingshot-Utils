@@ -158,7 +158,7 @@ public sealed class ResilientMightPulseClient(
 
     // Each resource is stored in its widest form so one stored copy answers every view of it.
     private Task<MightPulseResult<PlayerDto>> Player(PlayerResource r, CallPriority p, bool refresh, long? user, CancellationToken ct) =>
-        Run(r, p, refresh, user, ct, c => c.GetPlayerAsync(r.Id, PlayerIncludes.All, r.IdType, p, ct));
+        Run(r, p, refresh, user, ct, (c, t) => c.GetPlayerAsync(r.Id, PlayerIncludes.All, r.IdType, p, t));
 
     private Task<MightPulseResult<PlayersBatchDto>> Batch(
         PlayersBatchResource r,
@@ -166,7 +166,7 @@ public sealed class ResilientMightPulseClient(
         bool refresh,
         long? user,
         CancellationToken ct
-    ) => Run(r, p, refresh, user, ct, c => c.GetPlayersAsync(r.Ids, PlayerIncludes.All, p, ct));
+    ) => Run(r, p, refresh, user, ct, (c, t) => c.GetPlayersAsync(r.Ids, PlayerIncludes.All, p, t));
 
     private Task<MightPulseResult<AllianceDto>> Alliance(
         AllianceResource r,
@@ -174,7 +174,7 @@ public sealed class ResilientMightPulseClient(
         bool refresh,
         long? user,
         CancellationToken ct
-    ) => Run(r, p, refresh, user, ct, c => c.GetAllianceAsync(r.Kid, r.Tag, AllianceIncludes.Info | AllianceIncludes.Roster, p, ct));
+    ) => Run(r, p, refresh, user, ct, (c, t) => c.GetAllianceAsync(r.Kid, r.Tag, AllianceIncludes.Info | AllianceIncludes.Roster, p, t));
 
     private Task<MightPulseResult<AllianceMembersDto>> AllianceMembers(
         AllianceMembersResource r,
@@ -182,7 +182,7 @@ public sealed class ResilientMightPulseClient(
         bool refresh,
         long? user,
         CancellationToken ct
-    ) => Run(r, p, refresh, user, ct, c => c.GetAllianceMembersAsync(r.Kid, r.Tag, p, ct));
+    ) => Run(r, p, refresh, user, ct, (c, t) => c.GetAllianceMembersAsync(r.Kid, r.Tag, p, t));
 
     private Task<MightPulseResult<KingdomPage>> KingdomsList(
         KingdomsPageResource r,
@@ -190,7 +190,7 @@ public sealed class ResilientMightPulseClient(
         bool refresh,
         long? user,
         CancellationToken ct
-    ) => Run(r, p, refresh, user, ct, c => c.GetKingdomsAsync(r.Page, r.Size, p, ct));
+    ) => Run(r, p, refresh, user, ct, (c, t) => c.GetKingdomsAsync(r.Page, r.Size, p, t));
 
     private Task<MightPulseResult<KingdomDetailDto>> Kingdom(
         KingdomResource r,
@@ -198,10 +198,10 @@ public sealed class ResilientMightPulseClient(
         bool refresh,
         long? user,
         CancellationToken ct
-    ) => Run(r, p, refresh, user, ct, c => c.GetKingdomAsync(r.Kid, true, p, ct));
+    ) => Run(r, p, refresh, user, ct, (c, t) => c.GetKingdomAsync(r.Kid, true, p, t));
 
     private Task<MightPulseResult<RanksDto>> Ranks(RanksResource r, CallPriority p, bool refresh, long? user, CancellationToken ct) =>
-        Run(r, p, refresh, user, ct, c => c.GetRanksAsync(r.Kid, r.Board, RanksLimit, p, ct));
+        Run(r, p, refresh, user, ct, (c, t) => c.GetRanksAsync(r.Kid, r.Board, RanksLimit, p, t));
 
     private Task<MightPulseResult<KingdomEventsDto>> Events(
         EventsResource r,
@@ -209,10 +209,10 @@ public sealed class ResilientMightPulseClient(
         bool refresh,
         long? user,
         CancellationToken ct
-    ) => Run(r, p, refresh, user, ct, c => c.GetEventsAsync(r.Kid, p, ct));
+    ) => Run(r, p, refresh, user, ct, (c, t) => c.GetEventsAsync(r.Kid, p, t));
 
     private Task<MightPulseResult<KvkDto>> Kvk(KvkResource r, CallPriority p, bool refresh, long? user, CancellationToken ct) =>
-        Run(r, p, refresh, user, ct, c => c.GetKvkAsync(r.Kid, p, ct));
+        Run(r, p, refresh, user, ct, (c, t) => c.GetKvkAsync(r.Kid, p, t));
 
     private Task<MightPulseResult<KvkScoresDto>> KvkScores(
         KvkScoresResource r,
@@ -220,7 +220,7 @@ public sealed class ResilientMightPulseClient(
         bool refresh,
         long? user,
         CancellationToken ct
-    ) => Run(r, p, refresh, user, ct, c => c.GetKvkScoresAsync(r.Kid, p, ct));
+    ) => Run(r, p, refresh, user, ct, (c, t) => c.GetKvkScoresAsync(r.Kid, p, t));
 
     private Task<MightPulseResult<KvkMatchupsDto>> KvkMatchups(
         KvkMatchupsResource r,
@@ -228,7 +228,7 @@ public sealed class ResilientMightPulseClient(
         bool refresh,
         long? user,
         CancellationToken ct
-    ) => Run(r, p, refresh, user, ct, c => c.GetKvkMatchupsAsync(p, ct));
+    ) => Run(r, p, refresh, user, ct, (c, t) => c.GetKvkMatchupsAsync(p, t));
 
     /// <summary>
     /// Ruling R9: /v1/usage does not count against rate limits and is the admin's view of quota health, so it
@@ -249,7 +249,7 @@ public sealed class ResilientMightPulseClient(
         bool refresh,
         long? userId,
         CancellationToken ct,
-        Func<IMightPulseClient, Task<MightPulseResult<T>>> call
+        Func<IMightPulseClient, CancellationToken, Task<MightPulseResult<T>>> call
     )
     {
         // The pool's stickiness is keyed on this too, so a resource's follow-up lands on the same API key.
@@ -302,68 +302,106 @@ public sealed class ResilientMightPulseClient(
                 ? Math.Min(MightPulseHttpClient.MaxWaitSeconds, s.CrawlerWaitSeconds)
             : null;
 
-        // The free website first (when on); only a miss, a failure or a copy too old for a refresh spends an API call.
-        var result = await FromSiteAsync<T>(resource, key, refresh, s, ct).ConfigureAwait(false);
-        int? keyId = null;
-        if (result is null && !s.MightPulseApiEnabled)
-            return new MightPulseResult<T>(MightPulseStatus.Unavailable, ErrorCode: "api_off", ResourceKey: key);
-
-        var fromSite = result is not null;
-        for (var attempt = 0; !fromSite && attempt < MaxAttempts; attempt++)
+        // A visitor's fetch has one deadline: nothing is started past it, nothing waits for MightPulse's queued update, and the
+        // website read and every API attempt are cut off when it passes. Background work has none and keeps its own limits.
+        var remaining = LiveDeadline.Remaining(time);
+        if (remaining is { } left)
         {
-            var crawler = ApiCallSource.Now == ApiCallSource.Crawler && s.CrawlerAutoScale;
-            var lease = await pool.AcquireAsync(
-                key, priority, s.InteractiveDailyReserve, ct,
-                crawler ? Math.Clamp(s.CrawlerParallelPerKey, 1, 64) : int.MaxValue,
-                crawler ? s.CrawlerKeySharePercent : 100
-            ).ConfigureAwait(false);
-            if (lease is null)
-            {
-                if (result is not null)
-                    break; // the previous key's verdict is the answer
-                if (pool.RefusedEverywhere(key))
-                    return new MightPulseResult<T>(MightPulseStatus.Forbidden, ErrorCode: "locally_refused", ResourceKey: key);
-                var snap = pool.Snapshot();
-                var tripped = snap.Count > 0 && snap.All(h => h.BreakerOpen);
-                return tripped
-                    ? new MightPulseResult<T>(MightPulseStatus.Unavailable, ErrorCode: "circuit_open", ResourceKey: key)
-                    : new MightPulseResult<T>(MightPulseStatus.QuotaExhausted, ErrorCode: "no_key", ResourceKey: key);
-            }
-
-            keyId = lease.KeyId;
-            try
-            {
-                result = await call(factory.ForLease(lease, maxAge, wait)).ConfigureAwait(false);
-            }
-            catch (OperationCanceledException) when (ct.IsCancellationRequested)
-            {
-                pool.Abort(lease); // caller gave up: release both the local call slot and a half-open trial
-                throw;
-            }
-            catch
-            {
-                pool.Report(lease, MightPulseStatus.Unavailable, null);
-                throw;
-            }
-
-            pool.Report(lease, result.Status, result.RetryAfter, key, result.ErrorCode, result.FreeCall);
-            callLog?.Record(
-                new ApiCall(
-                    time.GetUtcNow().UtcDateTime,
-                    ApiCallSource.Now,
-                    key,
-                    result.Status.ToString(),
-                    result.ErrorCode,
-                    lease.KeyId,
-                    lease.Governor.Latest?.RemainingDay,
-                    maxAge
-                )
-            );
-            if (result.Status is not (MightPulseStatus.QuotaExhausted or MightPulseStatus.Unauthorized or MightPulseStatus.Forbidden))
-                break;
+            wait = null;
+            if (left <= TimeSpan.Zero)
+                return TimedOut<T>(key);
         }
 
-        result = result! with { ResourceKey = key };
+        using var deadline = remaining is { } span ? new CancellationTokenSource(span, time) : null;
+        using var linked = deadline is null ? null : CancellationTokenSource.CreateLinkedTokenSource(ct, deadline.Token);
+        var token = linked?.Token ?? ct;
+
+        try
+        {
+            // The free website first (when on); only a miss, a failure or a copy too old for a refresh spends an API call.
+            var result = await FromSiteAsync<T>(resource, key, refresh, s, token).ConfigureAwait(false);
+            int? keyId = null;
+            if (result is null && !s.MightPulseApiEnabled)
+                return new MightPulseResult<T>(MightPulseStatus.Unavailable, ErrorCode: "api_off", ResourceKey: key);
+
+            var fromSite = result is not null;
+            for (var attempt = 0; !fromSite && attempt < MaxAttempts; attempt++)
+            {
+                var crawler = ApiCallSource.Now == ApiCallSource.Crawler && s.CrawlerAutoScale;
+                var lease = await pool.AcquireAsync(
+                    key, priority, s.InteractiveDailyReserve, token,
+                    crawler ? Math.Clamp(s.CrawlerParallelPerKey, 1, 64) : int.MaxValue,
+                    crawler ? s.CrawlerKeySharePercent : 100
+                ).ConfigureAwait(false);
+                if (lease is null)
+                {
+                    if (result is not null)
+                        break; // the previous key's verdict is the answer
+                    if (pool.RefusedEverywhere(key))
+                        return new MightPulseResult<T>(MightPulseStatus.Forbidden, ErrorCode: "locally_refused", ResourceKey: key);
+                    var snap = pool.Snapshot();
+                    var tripped = snap.Count > 0 && snap.All(h => h.BreakerOpen);
+                    return tripped
+                        ? new MightPulseResult<T>(MightPulseStatus.Unavailable, ErrorCode: "circuit_open", ResourceKey: key)
+                        : new MightPulseResult<T>(MightPulseStatus.QuotaExhausted, ErrorCode: "no_key", ResourceKey: key);
+                }
+
+                keyId = lease.KeyId;
+                try
+                {
+                    result = await call(factory.ForLease(lease, maxAge, wait), token).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException) when (token.IsCancellationRequested)
+                {
+                    // The caller gave up, or the deadline passed: release both the local call slot and a half-open trial. Neither
+                    // says anything about the key, so it is not reported as failed.
+                    pool.Abort(lease);
+                    throw;
+                }
+                catch
+                {
+                    pool.Report(lease, MightPulseStatus.Unavailable, null);
+                    throw;
+                }
+
+                pool.Report(lease, result.Status, result.RetryAfter, key, result.ErrorCode, result.FreeCall);
+                callLog?.Record(
+                    new ApiCall(
+                        time.GetUtcNow().UtcDateTime,
+                        ApiCallSource.Now,
+                        key,
+                        result.Status.ToString(),
+                        result.ErrorCode,
+                        lease.KeyId,
+                        lease.Governor.Latest?.RemainingDay,
+                        maxAge
+                    )
+                );
+                if (result.Status is not (MightPulseStatus.QuotaExhausted or MightPulseStatus.Unauthorized or MightPulseStatus.Forbidden))
+                    break;
+            }
+
+            return await FinishAsync(result!, resource, key, refresh, userId, keyId).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested && deadline is { IsCancellationRequested: true })
+        {
+            return TimedOut<T>(key); // the deadline passed, not the caller: nothing is saved or remembered
+        }
+    }
+
+    private static MightPulseResult<T> TimedOut<T>(string key) =>
+        new(MightPulseStatus.Unavailable, ErrorCode: "timeout", ResourceKey: key);
+
+    private async Task<MightPulseResult<T>> FinishAsync<T>(
+        MightPulseResult<T> result,
+        MightPulseResource resource,
+        string key,
+        bool refresh,
+        long? userId,
+        int? keyId
+    )
+    {
+        result = result with { ResourceKey = key };
         switch (result.Status)
         {
             case MightPulseStatus.Ok when result.Value is not null && resource.Transient:

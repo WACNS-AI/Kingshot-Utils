@@ -224,7 +224,14 @@ public sealed class MightPulseSiteSource(
 
         var entry = logging ? NewEntry(read, step, url) with { WaitMs = Ms(wait) } : null;
         var timeout = Math.Clamp(s.SiteSourceTimeoutSeconds, 1, 120);
-        using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        // A visitor's fetch has one deadline for the whole fetch: this request gets no more than what is left of it.
+        var left = LiveDeadline.Remaining(time);
+        var capped = left is { } span && span < TimeSpan.FromSeconds(timeout);
+        using var deadline = capped ? new CancellationTokenSource(left!.Value, time) : null;
+        var allowed = capped ? Math.Round(left!.Value.TotalSeconds, 1) : timeout;
+        using var cts = deadline is null
+            ? CancellationTokenSource.CreateLinkedTokenSource(ct)
+            : CancellationTokenSource.CreateLinkedTokenSource(ct, deadline.Token);
         cts.CancelAfter(TimeSpan.FromSeconds(timeout));
         var started = time.GetTimestamp();
         try
@@ -243,7 +250,7 @@ public sealed class MightPulseSiteSource(
             return new Page(
                 SiteOutcome.Timeout,
                 null,
-                Failed(entry, ex, started, string.Create(CultureInfo.InvariantCulture, $"no answer within {timeout} s"))
+                Failed(entry, ex, started, string.Create(CultureInfo.InvariantCulture, $"no answer within {allowed} s"))
             );
         }
         catch (HttpRequestException ex)
@@ -327,7 +334,10 @@ public sealed class MightPulseSiteSource(
             var now = time.GetUtcNow();
             var start = _nextTurn > now ? _nextTurn : now;
             wait = start - now;
-            if (wait > TimeSpan.FromSeconds(Math.Clamp(s.SiteSourceMaxWaitSeconds, 0, 300)))
+            var limit = TimeSpan.FromSeconds(Math.Clamp(s.SiteSourceMaxWaitSeconds, 0, 300));
+            if (LiveDeadline.Remaining(time) is { } left && left < limit)
+                limit = left; // a visitor's fetch cannot wait past its deadline
+            if (wait > limit)
                 return (false, wait);
             _nextTurn = start + TimeSpan.FromSeconds(60.0 / Math.Clamp(s.SiteSourcePerMinute, 1, 60));
         }

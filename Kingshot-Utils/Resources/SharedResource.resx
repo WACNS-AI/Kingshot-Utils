@@ -106,6 +106,8 @@
   <data name="Admin.Settings.PermitsHelp" xml:space="preserve"><value>Applies to live data pages, counted per IP address.</value></data>
   <data name="Admin.Settings.UsageCheckSeconds" xml:space="preserve"><value>Usage check time limit (seconds)</value></data>
   <data name="Admin.Settings.UsageCheckSecondsHelp" xml:space="preserve"><value>How long a background usage check may run before it is marked as failed.</value></data>
+  <data name="Admin.Settings.VisitorFetchSeconds" xml:space="preserve"><value>Live data time limit for a page (seconds)</value></data>
+  <data name="Admin.Settings.VisitorFetchSecondsHelp" xml:space="preserve"><value>The most a visitor's page spends fetching live data, from the website and the API together, before it shows what it already has.</value></data>
   <data name="Admin.Settings.Save" xml:space="preserve"><value>Save settings</value></data>
   <data name="Admin.Access.Title" xml:space="preserve"><value>Who can use the site</value></data>
   <data name="Admin.Access.Public" xml:space="preserve"><value>Public</value></data>
@@ -2373,6 +2375,7 @@
   <data name="Admin.Error.SummaryCacheRange" xml:space="preserve"><value>Keep-for seconds must be a whole number from 0 to 3600.</value></data>
   <data name="Admin.Error.SummaryTimeoutRange" xml:space="preserve"><value>The summary time limit must be a whole number from 1 to 120 seconds.</value></data>
   <data name="Admin.Error.UsageCheckSecondsRange" xml:space="preserve"><value>The usage check time limit must be a whole number from 5 to 120 seconds.</value></data>
+  <data name="Admin.Error.VisitorFetchSecondsRange" xml:space="preserve"><value>The live data time limit must be a whole number from 2 to 60 seconds.</value></data>
   <data name="Admin.Error.TrafficWindowRange" xml:space="preserve"><value>The widest traffic range must be a whole number of days from 1 to 3650.</value></data>
   <data name="Pager.Label" xml:space="preserve"><value>Pages</value></data>
   <data name="Pager.Rows" xml:space="preserve"><value>Rows {0}–{1} of {2}</value></data>

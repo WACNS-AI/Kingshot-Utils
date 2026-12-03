@@ -32,6 +32,7 @@ public sealed class SettingsForm
     public int? SummaryTimeoutSeconds { get; set; }
     public int? TrafficMaxWindowDays { get; set; }
     public int? UsageCheckSeconds { get; set; }
+    public int? VisitorFetchSeconds { get; set; }
     public int? RequestDeadlinePublicSeconds { get; set; }
     public int? RequestDeadlineAdminSeconds { get; set; }
     public int? RequestDeadlineLongSeconds { get; set; }
@@ -63,6 +64,7 @@ public sealed class SettingsForm
             SummaryTimeoutSeconds = s.SummaryTimeoutSeconds,
             TrafficMaxWindowDays = s.TrafficMaxWindowDays,
             UsageCheckSeconds = s.UsageCheckSeconds,
+            VisitorFetchSeconds = s.VisitorFetchSeconds,
             RequestDeadlinePublicSeconds = s.RequestDeadlinePublicSeconds,
             RequestDeadlineAdminSeconds = s.RequestDeadlineAdminSeconds,
             RequestDeadlineLongSeconds = s.RequestDeadlineLongSeconds,

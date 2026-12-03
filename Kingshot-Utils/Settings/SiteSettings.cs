@@ -77,6 +77,8 @@ public sealed record SiteSettings
     public const int MaxTrafficMaxWindowDays = 3650;
     public const int MinUsageCheckSeconds = 5;
     public const int MaxUsageCheckSeconds = 120;
+    public const int MinVisitorFetchSeconds = 2;
+    public const int MaxVisitorFetchSeconds = 60;
 
     /// <summary>Rows per page on public lists before they split into pages.</summary>
     public int ListPageSize { get; init; } = 25;
@@ -95,6 +97,9 @@ public sealed record SiteSettings
 
     /// <summary>A background API key usage check that runs longer than this many seconds is cancelled and shown as failed.</summary>
     public int UsageCheckSeconds { get; init; } = 30;
+
+    /// <summary>The most a visitor's page may spend fetching live data (the website read and every API attempt together) before it shows what it has.</summary>
+    public int VisitorFetchSeconds { get; init; } = 8;
     // ---------------------------------------------------------------- request deadlines (Admin → Settings) --
 
     public const int MinRequestDeadlinePublicSeconds = 3;

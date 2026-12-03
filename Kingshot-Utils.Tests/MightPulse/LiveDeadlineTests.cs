@@ -1,0 +1,189 @@
+using System.Net;
+using Kingshot_Utils.Data;
+using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.MightPulse.Dtos;
+using Kingshot_Utils.MightPulse.Keys;
+using Kingshot_Utils.MightPulse.Site;
+using Kingshot_Utils.MightPulse.Storage;
+using Kingshot_Utils.Settings;
+using Kingshot_Utils.Tests.Infrastructure;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
+
+namespace Kingshot_Utils.Tests.MightPulse;
+
+/// <summary>One visitor fetch has one deadline: the website wait, the request timeout and every API attempt respect it.</summary>
+public class LiveDeadlineTests : IClassFixture<SiteFactory>
+{
+    private sealed class FakeSettings : ISiteSettingsService
+    {
+        public SiteSettings Current { get; set; } = new();
+
+        public Task<SiteSettings> GetAsync(CancellationToken ct = default) => Task.FromResult(Current);
+
+        public Task SaveAsync(SiteSettings settings, CancellationToken ct = default)
+        {
+            Current = settings;
+            return Task.CompletedTask;
+        }
+    }
+
+    /// <summary>A website that never answers (until the request is cancelled).</summary>
+    private sealed class HangingHandler : HttpMessageHandler
+    {
+        public int Requests;
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            Interlocked.Increment(ref Requests);
+            await Task.Delay(Timeout.Infinite, cancellationToken);
+            return new HttpResponseMessage(HttpStatusCode.OK);
+        }
+    }
+
+    private sealed class Factory(HttpMessageHandler handler) : IHttpClientFactory
+    {
+        public HttpClient CreateClient(string name) => new(handler, disposeHandler: false);
+    }
+
+    private static readonly DateTimeOffset Start = new(2026, 12, 3, 12, 0, 0, TimeSpan.Zero);
+    private readonly FakeTimeProvider _time = new(Start);
+    private readonly FakeMightPulseClient _api = new();
+    private readonly FakeMightPulseClientFactory _factory;
+    private readonly FakeSettings _settings = new();
+    private readonly ScriptedSiteSource _site = new();
+    private readonly ApiKeyPool _pool;
+    private readonly StoredResourceStore _stored;
+    private readonly ResilientMightPulseClient _client;
+
+    public LiveDeadlineTests(SiteFactory site)
+    {
+        var db = site.Services.GetRequiredService<IMySqlDb>();
+        db.ExecuteAsync("DELETE FROM stored_resources").GetAwaiter().GetResult();
+        _stored = new StoredResourceStore(db);
+        _factory = new FakeMightPulseClientFactory(_api);
+        _pool = new ApiKeyPool(new FakeApiKeyStore().Add(1), _time);
+        _pool.ReloadAsync().GetAwaiter().GetResult();
+        _client = new ResilientMightPulseClient(_factory, _pool, new MightPulseCache(_time), _stored, _settings, _time, siteSource: _site);
+    }
+
+    private static PlayerResource Player(string id) => new(id, PlayerIdType.GovernorId);
+
+    private Task<MightPulseResult<object>> Refresh(string id, CancellationToken ct = default) =>
+        _client.RefreshAsync(Player(id), CallPriority.Interactive, null, ct);
+
+    [Fact]
+    public async Task No_deadline_keeps_todays_limits()
+    {
+        _api.Player.Returns(new PlayerDto());
+        using var _ = ApiCallSource.Use(ApiCallSource.RefreshButton);
+
+        var r = await Refresh("1");
+
+        Assert.True(r.IsOk);
+        Assert.Equal(60, Assert.Single(_factory.Waits));
+    }
+
+    [Fact]
+    public async Task A_deadline_drops_the_wait_parameter()
+    {
+        _api.Player.Returns(new PlayerDto());
+        using var source = ApiCallSource.Use(ApiCallSource.RefreshButton);
+        using var deadline = LiveDeadline.Use(_time.GetUtcNow().AddSeconds(20));
+
+        var r = await Refresh("1");
+
+        Assert.True(r.IsOk);
+        Assert.Null(Assert.Single(_factory.Waits));
+    }
+
+    [Fact]
+    public async Task An_api_call_past_the_deadline_ends_as_timeout_and_is_not_held_against_the_key()
+    {
+        _api.PlayerGate = new TaskCompletionSource().Task; // the call never completes
+
+        // More cut-off calls than the breaker tolerates: a key blamed for them would be open by the end.
+        for (var i = 1; i <= 6; i++)
+        {
+            var id = i.ToString();
+            using var deadline = LiveDeadline.Use(_time.GetUtcNow().AddSeconds(20));
+            var calls = _api.Player.Calls;
+            var pending = Refresh(id);
+            Assert.True(await Eventually.UntilAsync(() => _api.Player.Calls > calls));
+
+            _time.Advance(TimeSpan.FromSeconds(20));
+            var r = await pending;
+
+            Assert.Equal(MightPulseStatus.Unavailable, r.Status);
+            Assert.Equal("timeout", r.ErrorCode);
+            Assert.Null(await _stored.GetAsync(Player(id).Key));
+            Assert.False(Assert.Single(_pool.Snapshot()).BreakerOpen);
+        }
+    }
+
+    [Fact]
+    public async Task A_passed_deadline_makes_no_call()
+    {
+        using var deadline = LiveDeadline.Use(_time.GetUtcNow().AddSeconds(-1));
+
+        var r = await Refresh("1");
+
+        Assert.Equal(MightPulseStatus.Unavailable, r.Status);
+        Assert.Equal("timeout", r.ErrorCode);
+        Assert.Empty(_site.Asked);
+        Assert.Empty(_factory.Requests);
+        Assert.Equal(0, _api.TotalCalls);
+    }
+
+    [Fact]
+    public async Task A_callers_own_cancellation_is_not_reported_as_the_deadline()
+    {
+        _api.PlayerGate = new TaskCompletionSource().Task;
+        using var cts = new CancellationTokenSource();
+        using var deadline = LiveDeadline.Use(_time.GetUtcNow().AddSeconds(20));
+
+        var pending = Refresh("1", cts.Token);
+        Assert.True(await Eventually.UntilAsync(() => _api.Player.Calls > 0));
+        cts.Cancel();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => pending);
+    }
+
+    private static readonly string KvkUrl = "https://mightpulse.com/api/kvk/scores/1";
+
+    private MightPulseSiteSource Source(HttpMessageHandler handler, SiteSettings s) =>
+        new(new Factory(handler), new FakeSettings { Current = s }, _time);
+
+    [Fact]
+    public async Task The_site_source_wait_is_capped_by_the_deadline()
+    {
+        var http = new RoutingHttpHandler().On(KvkUrl, HttpStatusCode.OK, TestFixtures.Read("site_kvk_scores.json"), "application/json");
+        var source = Source(http, new SiteSettings { SiteSourcePerMinute = 2, SiteSourceMaxWaitSeconds = 60, SiteSourceRespectRobots = false });
+
+        var first = await source.TryGetAsync<KvkScoresDto>(new KvkScoresResource(1), CancellationToken.None);
+        Assert.Equal(SiteOutcome.Ok, first.Outcome);
+
+        // The next turn is 30 s away; without a deadline it would wait (the limit is 60 s).
+        using var deadline = LiveDeadline.Use(_time.GetUtcNow().AddSeconds(5));
+        var second = await source.TryGetAsync<KvkScoresDto>(new KvkScoresResource(1), CancellationToken.None);
+
+        Assert.Equal(SiteOutcome.Busy, second.Outcome);
+        Assert.Equal(1, http.CountFor(KvkUrl));
+    }
+
+    [Fact]
+    public async Task The_site_source_timeout_is_capped_by_the_deadline()
+    {
+        var hang = new HangingHandler();
+        var source = Source(hang, new SiteSettings { SiteSourceTimeoutSeconds = 60, SiteSourceRespectRobots = false });
+        using var deadline = LiveDeadline.Use(_time.GetUtcNow().AddSeconds(5));
+
+        var pending = source.TryGetAsync<KvkScoresDto>(new KvkScoresResource(1), CancellationToken.None);
+        Assert.True(await Eventually.UntilAsync(() => Volatile.Read(ref hang.Requests) > 0));
+        Assert.False(pending.IsCompleted);
+
+        _time.Advance(TimeSpan.FromSeconds(5));
+
+        Assert.Equal(SiteOutcome.Timeout, (await pending).Outcome);
+    }
+}

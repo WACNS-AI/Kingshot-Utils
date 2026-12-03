@@ -182,6 +182,11 @@ public sealed class AdminController(
         )
             errors.Add("UsageCheckSecondsRange");
         if (
+            form.VisitorFetchSeconds is { } visitorFetchSeconds
+            && !InRange(visitorFetchSeconds, SiteSettings.MinVisitorFetchSeconds, SiteSettings.MaxVisitorFetchSeconds)
+        )
+            errors.Add("VisitorFetchSecondsRange");
+        if (
             form.TrafficMaxWindowDays is { } windowDays
             && !InRange(windowDays, SiteSettings.MinTrafficMaxWindowDays, SiteSettings.MaxTrafficMaxWindowDays)
         )
@@ -300,6 +305,7 @@ public sealed class AdminController(
                 SummaryCacheSeconds = form.SummaryCacheSeconds ?? current.SummaryCacheSeconds,
                 SummaryTimeoutSeconds = form.SummaryTimeoutSeconds ?? current.SummaryTimeoutSeconds,
                 UsageCheckSeconds = form.UsageCheckSeconds ?? current.UsageCheckSeconds,
+                VisitorFetchSeconds = form.VisitorFetchSeconds ?? current.VisitorFetchSeconds,
                 TrafficMaxWindowDays = form.TrafficMaxWindowDays ?? current.TrafficMaxWindowDays,
                 RequestDeadlinePublicSeconds = form.RequestDeadlinePublicSeconds ?? current.RequestDeadlinePublicSeconds,
                 RequestDeadlineAdminSeconds = form.RequestDeadlineAdminSeconds ?? current.RequestDeadlineAdminSeconds,

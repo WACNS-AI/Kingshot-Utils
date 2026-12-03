@@ -120,7 +120,7 @@ public sealed class FakeMightPulseClient : IMightPulseClient
         LastPlayerRequest = (id, include);
         var r = Player.Next(priority);
         if (PlayerGate is { } gate)
-            await gate;
+            await gate.WaitAsync(ct);
         return Players.TryGetValue(id, out var byId) ? byId : r;
     }
 
