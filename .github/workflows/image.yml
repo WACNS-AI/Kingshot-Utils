@@ -179,7 +179,7 @@ jobs:
               # Once, when the test process passes 1.5 GB: a heap dump, the largest types in it, and what keeps two old
               # (long since disposed) test servers reachable.
               rss=$(ps -o rss= -p "$pid" 2>/dev/null | tr -d ' ')
-              if [ "${rss:-0}" -gt 1500000 ] && [ ! -e "$RUNNER_TEMP/heap.txt" ]; then
+              if [ "${thr:-0}" -gt 20 ] && [ "$SECONDS" -gt 330 ] && [ ! -e "$RUNNER_TEMP/heap.txt" ]; then
                 dd="$HOME/.dotnet/tools/dotnet-dump"
                 echo "dump at rss=${rss}KB" > "$RUNNER_TEMP/heap.txt"
                 timeout 300 "$dd" collect -p "$pid" --type Heap -o "$RUNNER_TEMP/core" >> "$RUNNER_TEMP/heap.txt" 2>&1 || true
@@ -188,7 +188,7 @@ jobs:
                 mt=$(grep -E ' Microsoft\.AspNetCore\.Routing\.Matching\.DfaState\[\]$' "$RUNNER_TEMP/heap.txt" | awk '{print $1; exit}')
                 timeout 300 "$dd" analyze "$RUNNER_TEMP/core" -c "dumpheap -short -mt $mt" -c exit 2>&1 | grep -E '^[0-9a-fA-F]{8,}$' > "$RUNNER_TEMP/servers.txt" || true
                 echo "route tables (sites) on the heap: $(wc -l < "$RUNNER_TEMP/servers.txt")" >> "$RUNNER_TEMP/heap.txt"
-                for n in 3 40 90; do
+                for n in 3 30 60; do
                   addr=$(sed -n "${n}p" "$RUNNER_TEMP/servers.txt")
                   [ -n "$addr" ] || continue
                   echo "=== gcroot $addr" >> "$RUNNER_TEMP/heap.txt"

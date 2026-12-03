@@ -150,9 +150,11 @@ public sealed class SiteFactory : WebApplicationFactory<Program>
         var env = host.Services.GetRequiredService<IWebHostEnvironment>();
         _fileProvidersToDispose?.Add(env.ContentRootFileProvider);
         _fileProvidersToDispose?.Add(env.WebRootFileProvider);
+        _host = host;
         return host;
     }
 
+    private IHost? _host;
     private List<IFileProvider>? _fileProvidersToDispose = [];
 
     /// <summary>
@@ -175,8 +177,12 @@ public sealed class SiteFactory : WebApplicationFactory<Program>
 
     protected override void Dispose(bool disposing)
     {
+        // Found before the site shuts down (the pipeline is still whole), disposed after it.
+        var limiters = disposing && Interlocked.Exchange(ref _host, null) is { } host ? SiteRateLimiters.Find(host) : [];
         base.Dispose(disposing);
         SiteLeakReport.Disposed(this);
+        foreach (var limiter in limiters)
+            limiter.Dispose();
         if (disposing)
         {
             foreach (var provider in Interlocked.Exchange(ref _fileProvidersToDispose, null) ?? [])
