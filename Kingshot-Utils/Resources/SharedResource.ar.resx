@@ -972,6 +972,7 @@
   <data name="Admin.Traffic.Routes.Title" xml:space="preserve"><value>أبطأ المسارات</value></data>
   <data name="Admin.Traffic.Routes.Hint" xml:space="preserve"><value>المسارات التي لها {0} طلبًا على الأقل من {1} إلى {2}، مرتبة بالشريحة 95 الأبطأ أولًا. لا تُحسب الطلبات التي سُجّلت قبل تسجيل المسارات.</value></data>
   <data name="Admin.Traffic.Routes.Empty" xml:space="preserve"><value>لا يوجد مسار له عدد كافٍ من الطلبات في هذه الفترة بعد.</value></data>
+  <data name="Admin.Traffic.Routes.TooSlow" xml:space="preserve"><value>استغرق هذا وقتًا طويلًا للفترة المختارة. جرّب فترة أقصر.</value></data>
   <data name="Admin.Traffic.Routes.Route" xml:space="preserve"><value>المسار</value></data>
   <data name="Admin.Traffic.Routes.Samples" xml:space="preserve"><value>العينات</value></data>
   <data name="Admin.Traffic.Routes.P50" xml:space="preserve"><value>الوسيط (p50، ms)</value></data>

@@ -1,6 +1,7 @@
 using System.Net;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Settings;
+using Kingshot_Utils.Tests.Diagnostics;
 using Kingshot_Utils.Tests.Infrastructure;
 using Kingshot_Utils.Traffic;
 using Microsoft.AspNetCore.Http;
@@ -85,10 +86,8 @@ public class UserAgentInfoTests
 
     [Fact]
     public void ReferrersKeepOnlyTheUrlBeforeQueryAndFragment() =>
-        Assert.Equal(
-            "https://example.com/sign-ups/event",
-            RequestLogMiddleware.RefererWithoutQuery("https://example.com/sign-ups/event?edit=example#form")
-        );
+        Assert.Equal("https://example.com/sign-ups/event",
+            RequestLogMiddleware.RefererWithoutQuery("https://example.com/sign-ups/event?edit=example#form"));
 
     [Theory]
     [InlineData("/css/site.css", true)]
@@ -205,6 +204,38 @@ public class RequestLogTests
         var db = f.Services.GetRequiredService<IMySqlDb>();
         Assert.Equal("players/{id}", await db.ExecuteScalarAsync<string>("SELECT route FROM request_log WHERE path = '/players/1241'"));
         Assert.Null(await db.ExecuteScalarAsync<string>("SELECT route FROM request_log WHERE path = '/no-such-page'"));
+    }
+
+    [Fact]
+    public async Task A_matched_action_that_throws_keeps_its_own_route_when_the_error_page_is_shown()
+    {
+        using var f = new SiteFactory()
+            .WithEnvironment("Production")
+            .ConfigureTestServices(s => s.AddControllersWithViews().AddApplicationPart(typeof(ThrowingPostController).Assembly));
+        using var req = new HttpRequestMessage(HttpMethod.Post, "/__test/post-boom");
+        req.Headers.Add("X-Forwarded-For", "203.0.113.9"); // through the tunnel: the exception handler shows the error page
+        req.Headers.Add("X-Forwarded-Proto", "https");
+
+        var res = await f.CreateClient().SendAsync(req);
+        Assert.Equal(HttpStatusCode.InternalServerError, res.StatusCode);
+        Assert.Contains("kc-code", await res.Content.ReadAsStringAsync());
+
+        await f.Services.GetRequiredService<RequestLogWriter>().FlushAsync();
+        var db = f.Services.GetRequiredService<IMySqlDb>();
+        Assert.Equal("__test/post-boom", await db.ExecuteScalarAsync<string>("SELECT route FROM request_log ORDER BY id DESC LIMIT 1"));
+    }
+
+    [Fact]
+    public async Task Static_files_are_stored_without_a_route()
+    {
+        using var f = new SiteFactory();
+        Assert.Equal(HttpStatusCode.OK, (await Get(f, "/css/site.css")).StatusCode);
+        await f.Services.GetRequiredService<RequestLogWriter>().FlushAsync();
+
+        // The asset is a route endpoint of its own; it must not become a row of the route report.
+        var db = f.Services.GetRequiredService<IMySqlDb>();
+        Assert.Equal(1, await db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM request_log WHERE path = '/css/site.css'"));
+        Assert.Null(await db.ExecuteScalarAsync<string>("SELECT route FROM request_log WHERE path = '/css/site.css'"));
     }
 
     [Fact]

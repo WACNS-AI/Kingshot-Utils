@@ -140,32 +140,32 @@ public sealed partial class RequestLogMiddleware(
             isOwner,
             Cap(RefererWithoutQuery(request.Headers.Referer.ToString()), 500),
             Diagnostics.TraceRef.Current(context),
-            RouteOf(context)
+            isStatic ? null : RouteOf(context) // static files are endpoints of their own; they are not routes to report
         );
     }
 
     private const string OriginalEndpointKey = "RequestLog.OriginalEndpoint";
 
     /// <summary>
-    /// Called in the re-run of a bodiless error, right after the status-page middleware. The re-run replaces the endpoint
-    /// with <c>/status/{code}</c>, and the status-page feature that names the original endpoint is no longer on the
-    /// context when the request is logged, so the original one (null when none matched) is kept in <c>Items</c> here.
+    /// Called in a re-run of the request: a bodiless error re-run as the status page, or an exception re-run as the error
+    /// page. The re-run replaces the endpoint, and the feature that names the original endpoint is no longer on the context
+    /// when the request is logged, so the original one (null when none matched) is kept in <c>Items</c> here.
     /// </summary>
     internal static void KeepOriginalEndpoint(HttpContext context)
     {
         if (context.Features.Get<IStatusCodeReExecuteFeature>() is { } reExecuted)
             context.Items[OriginalEndpointKey] = reExecuted.Endpoint;
+        else if (context.Features.Get<IExceptionHandlerFeature>() is { } handled)
+            context.Items[OriginalEndpointKey] = handled.Endpoint;
     }
 
     /// <summary>
-    /// The route template the request matched, read after the request ran. A bodiless error was re-run through the status
-    /// page, so the endpoint the original request matched is taken from <see cref="KeepOriginalEndpoint"/>.
+    /// The route template the request matched, read after the request ran. A request that was re-run (see
+    /// <see cref="KeepOriginalEndpoint"/>) has the endpoint the original request matched, not the page that answered it.
     /// </summary>
     internal static string? RouteOf(HttpContext context)
     {
-        var endpoint = context.Items.ContainsKey(OriginalEndpointKey)
-            ? context.Items[OriginalEndpointKey] as Endpoint
-            : context.GetEndpoint();
+        var endpoint = context.Items.TryGetValue(OriginalEndpointKey, out var original) ? original as Endpoint : context.GetEndpoint();
         return Cap((endpoint as RouteEndpoint)?.RoutePattern.RawText, 200);
     }
 
@@ -275,8 +275,7 @@ public sealed class RequestLogWriter(
 
     public bool TryWrite(RequestLogEntry entry) => _queue.Writer.TryWrite(entry);
 
-    protected override Task ExecuteAsync(CancellationToken stoppingToken) =>
-        DbLane.RunInBackgroundAsync(() => WriteLoopAsync(stoppingToken));
+    protected override Task ExecuteAsync(CancellationToken stoppingToken) => DbLane.RunInBackgroundAsync(() => WriteLoopAsync(stoppingToken));
 
     private async Task WriteLoopAsync(CancellationToken stoppingToken)
     {

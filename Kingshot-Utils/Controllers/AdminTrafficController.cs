@@ -37,7 +37,8 @@ public sealed record AdminTrafficPageModel(
     string? Done,
     string? Error,
     bool Clamped,
-    bool TooSlow
+    bool TooSlow,
+    bool RoutesTooSlow
 );
 
 /// <summary>Owner-only traffic: totals, charts and the request log table, plus the request-log settings.</summary>
@@ -63,13 +64,11 @@ public sealed class AdminTrafficController(TrafficStats stats, RequestLogWriter 
 
         TrafficSummary summary;
         TrafficRows rows;
-        IReadOnlyList<RouteLatency> routes;
         var tooSlow = false;
         try
         {
             summary = await stats.SummaryAsync(query, open, ct);
             rows = await stats.RowsAsync(query, ct);
-            routes = await stats.RouteLatencyAsync(query, ct);
         }
         catch (TrafficTooSlowException)
         {
@@ -82,7 +81,21 @@ public sealed class AdminTrafficController(TrafficStats stats, RequestLogWriter 
                 now
             );
             rows = new TrafficRows([], 0, query.Page, query.Size);
-            routes = [];
+        }
+
+        // The route report has its own limit: when it runs too long, the rest of the page still shows and its fold says so.
+        IReadOnlyList<RouteLatency> routes = [];
+        var routesTooSlow = false;
+        if (!tooSlow)
+        {
+            try
+            {
+                routes = await stats.RouteLatencyAsync(query, ct);
+            }
+            catch (TrafficTooSlowException)
+            {
+                routesTooSlow = true;
+            }
         }
 
         return View(
@@ -96,7 +109,8 @@ public sealed class AdminTrafficController(TrafficStats stats, RequestLogWriter 
                 done == "saved" ? done : null,
                 error is "range" or "routeRange" ? error : null,
                 clamped,
-                tooSlow
+                tooSlow,
+                routesTooSlow
             )
         );
     }

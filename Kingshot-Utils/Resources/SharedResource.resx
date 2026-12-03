@@ -972,6 +972,7 @@
   <data name="Admin.Traffic.Routes.Title" xml:space="preserve"><value>Slowest routes</value></data>
   <data name="Admin.Traffic.Routes.Hint" xml:space="preserve"><value>Routes with at least {0} requests from {1} to {2}, slowest 95th percentile first. Requests logged before routes were recorded are not counted.</value></data>
   <data name="Admin.Traffic.Routes.Empty" xml:space="preserve"><value>No route has enough requests in this window yet.</value></data>
+  <data name="Admin.Traffic.Routes.TooSlow" xml:space="preserve"><value>This took too long for the chosen window. Try a shorter one.</value></data>
   <data name="Admin.Traffic.Routes.Route" xml:space="preserve"><value>Route</value></data>
   <data name="Admin.Traffic.Routes.Samples" xml:space="preserve"><value>Samples</value></data>
   <data name="Admin.Traffic.Routes.P50" xml:space="preserve"><value>p50 (ms)</value></data>

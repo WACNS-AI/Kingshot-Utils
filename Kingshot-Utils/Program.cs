@@ -44,7 +44,6 @@ builder.Services.AddLocalization(o => o.ResourcesPath = "Resources");
 
 // Emit Arabic (and any other script) as-is instead of &#x...; entities.
 builder.Services.Configure<WebEncoderOptions>(o => o.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
-
 // A failing background job is logged by its loop; it must never stop the whole site.
 builder.Services.Configure<HostOptions>(o => o.BackgroundServiceExceptionBehavior = BackgroundServiceExceptionBehavior.Ignore);
 builder.Services.AddControllersWithViews(o => o.Filters.Add<Kingshot_Utils.Audit.AuditFilter>()); // every admin POST and [Audit] action lands in audit_log
@@ -327,7 +326,6 @@ AdminPasswordGuard.Check(
 _ = app.Services.GetRequiredService<Kingshot_Utils.Secrets.MasterKey>();
 
 var providerStore = app.Services.GetRequiredService<AuthProviderStore>();
-
 // Start-up database work (migrations, seeding, the caches the first request reads) takes the background pool and its
 // 120 s command timeout, not a page's 30 s. The lane ends with this block.
 {
@@ -339,9 +337,7 @@ var providerStore = app.Services.GetRequiredService<AuthProviderStore>();
         app.Lifetime.ApplicationStopping
     );
     await app.Services.GetRequiredService<MigrationRunner>().ApplyPendingAsync(app.Lifetime.ApplicationStopping);
-    await app
-        .Services.GetRequiredService<Kingshot_Utils.MightPulse.Keys.ApiKeyImporter>()
-        .ImportIfEmptyAsync(app.Lifetime.ApplicationStopping);
+    await app.Services.GetRequiredService<Kingshot_Utils.MightPulse.Keys.ApiKeyImporter>().ImportIfEmptyAsync(app.Lifetime.ApplicationStopping);
     await app.Services.GetRequiredService<Kingshot_Utils.MightPulse.Keys.ApiKeyPool>().ReloadAsync(app.Lifetime.ApplicationStopping);
     await providerStore.ImportFromConfigurationAsync(app.Lifetime.ApplicationStopping);
     await providerStore.LoadAsync(app.Lifetime.ApplicationStopping); // the sync reads (GetAll, IsEnabled, GetCredentials) need the cache filled before the first request
@@ -378,6 +374,15 @@ else
     // its reference, never the developer exception page (stack traces, source lines, headers). Localhost keeps it.
     app.UseWhen(Kingshot_Utils.Security.ProxiedRequest.Is, branch => branch.UseExceptionHandler("/Home/Error"));
 }
+
+// An error page is a re-run of the request too and replaces the endpoint; keep the one the request matched for the request log.
+app.Use(
+    (context, next) =>
+    {
+        Kingshot_Utils.Traffic.RequestLogMiddleware.KeepOriginalEndpoint(context);
+        return next(context);
+    }
+);
 
 // Right after the real client IP is known, so every request (redirects, static files, errors) is timed and logged.
 app.UseMiddleware<Kingshot_Utils.Traffic.RequestLogMiddleware>();
@@ -445,9 +450,7 @@ app.UseMiddleware<Kingshot_Utils.Access.HomeLimitExemptionMiddleware>(); // befo
 app.UseRateLimiter();
 
 // Files are served at the client's pace, so a slow link must not be cut off by the page deadline.
-app.MapStaticAssets()
-    .AllowAnonymous()
-    .WithMetadata(new Kingshot_Utils.Diagnostics.RequestDeadlineAttribute(Kingshot_Utils.Diagnostics.DeadlineKind.None));
+app.MapStaticAssets().AllowAnonymous().WithMetadata(new Kingshot_Utils.Diagnostics.RequestDeadlineAttribute(Kingshot_Utils.Diagnostics.DeadlineKind.None));
 
 app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}").WithStaticAssets();
 

@@ -396,4 +396,26 @@ public class TrafficPageTests
         Assert.Contains("name=\"routeLatencyRows\" type=\"number\" min=\"5\" max=\"200\" required value=\"10\"", html);
         Assert.Contains("name=\"routeLatencyMinSamples\" type=\"number\" min=\"1\" max=\"100000\" required value=\"5\"", html);
     }
+
+    [Fact]
+    public async Task A_slow_route_report_leaves_the_totals_and_says_so_in_its_fold()
+    {
+        using var f = new SiteFactory();
+        await SaveSettings(f, s => s with { SummaryTimeoutSeconds = 1, SummaryCacheSeconds = 0 });
+        await InsertRouteRows(f, "players/{id}", Enumerable.Range(1, 40));
+        // Only the route report is made too slow; the totals, rows and ranked lists run as usual.
+        f.Services.GetRequiredService<TrafficStats>().SqlTransform = s =>
+            s.Contains("AS P95Ms", StringComparison.Ordinal)
+                ? "SELECT SLEEP(3) AS Route, 0 AS Samples, 0 AS P50Ms, 0 AS P95Ms, 0 AS MaxMs"
+                : s;
+        var admin = await AdminSession.SignedInAsync(f);
+
+        var html = await (await admin.GetAsync("/admin/traffic")).Content.ReadAsStringAsync();
+
+        Assert.DoesNotContain("data-traffic-too-slow", html); // the page-level notice is for the summary only
+        Assert.Matches("data-stat=\"requests\"[^>]*><span class=\"stat-label\">[^<]*</span><span class=\"stat-value\">\\d", html);
+        Assert.Contains("data-traffic-routes-too-slow", html);
+        Assert.Contains("This took too long for the chosen window", html);
+        Assert.DoesNotContain("data-traffic-routes-empty", html); // not "no route has enough requests"
+    }
 }

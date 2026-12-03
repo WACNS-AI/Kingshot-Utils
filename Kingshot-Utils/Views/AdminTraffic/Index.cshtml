@@ -175,7 +175,11 @@
         </summary>
         <div class="kc-fold-body">
             <p class="meta">@string.Format(CultureInfo.CurrentCulture, L["Admin.Traffic.Routes.Hint"].Value, s.RouteLatencyMinSamples, Plain(Model.Query.FromUtc), Plain(Model.Query.ToUtc))</p>
-            @if (Model.Routes.Count == 0)
+            @if (Model.RoutesTooSlow || Model.TooSlow)
+            {
+                <p class="meta" data-traffic-routes-too-slow>@L["Admin.Traffic.Routes.TooSlow"]</p>
+            }
+            else if (Model.Routes.Count == 0)
             {
                 <p class="meta" data-traffic-routes-empty>@L["Admin.Traffic.Routes.Empty"]</p>
             }
