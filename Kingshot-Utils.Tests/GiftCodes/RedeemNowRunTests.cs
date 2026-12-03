@@ -351,7 +351,7 @@ public class RedeemNowRunTests
     }
 
     [Fact]
-    public async Task The_owners_admin_cookie_alone_has_no_account_to_own_a_run()
+    public async Task The_owner_with_only_the_admin_cookie_still_redeems_inline()
     {
         using var env = await RegisteredAsync();
         var code = await env.PublishAsync("VIP777");
@@ -359,7 +359,24 @@ public class RedeemNowRunTests
 
         var res = await admin.PostFormAsync("/gift-codes/me", "/gift-codes/me/redeem", new() { ["governorId"] = Gid, ["codeId"] = code.ToString() });
 
-        Assert.StartsWith("/signin?returnUrl=", res.Headers.Location!.OriginalString);
+        // Done on the request, with the notice of old; no run is written.
+        Assert.Equal($"/gift-codes/me?id={Gid}&done=result-success", res.Headers.Location!.OriginalString);
+        Assert.Equal("success", await env.StatusAsync(code, Gid));
+        Assert.Equal(0, await env.Db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM claim_runs"));
+    }
+
+    [Fact]
+    public async Task The_owner_with_only_the_admin_cookie_gets_the_early_stop_notices_inline()
+    {
+        using var env = await RegisteredAsync();
+        var code = await env.PublishAsync("VIP777");
+        var admin = await AdminSession.SignedInAsync(env.Site);
+        await env.Queue.PauseAsync(GiftRedeemService.PauseOwner, null);
+
+        var res = await admin.PostFormAsync("/gift-codes/me", "/gift-codes/me/redeem", new() { ["governorId"] = Gid, ["codeId"] = code.ToString() });
+
+        Assert.Equal($"/gift-codes/me?id={Gid}&done=paused", res.Headers.Location!.OriginalString);
+        Assert.Empty(env.Game.Calls);
         Assert.Equal(0, await env.Db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM claim_runs"));
     }
 }

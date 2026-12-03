@@ -292,15 +292,16 @@ public sealed class GiftCodesController(
     [ValidateAntiForgeryToken]
     [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
     [RequireFeature(GiftCodeFeatures.Redeem)]
+    [Diagnostics.RequestDeadline(Diagnostics.DeadlineKind.Long)] // only the owner without a site account redeems on the request (up to 4 minutes); everyone else gets a run
     public async Task<IActionResult> RedeemNow([FromForm] string? governorId, [FromForm] long codeId, CancellationToken ct)
     {
         if (!visitor.IsSignedIn && !visitor.IsOwner)
             return SignIn();
         if (await ActOnAsync(governorId, ct) is not { } gid)
             return Redirect("/gift-codes/me");
-        if (visitor.UserId is not { } userId)
-            return SignIn(); // the owner's Admin cookie alone has no account to own a run
         var url = visitor.IsOwner && gid != await OwnIdAsync(ct) ? $"/gift-codes/me?id={gid}&" : "/gift-codes/me?";
+        if (visitor.UserId is not { } userId)
+            return await RedeemInlineAsync(gid, codeId, url, ct); // the owner's Admin cookie alone has no account to own a run
 
         var now = time.GetUtcNow().UtcDateTime;
         if (await codes.GetAsync(codeId, ct) is not { Status: GiftCodeStatus.Active } code || code.ExpiresUtc is { } expires && expires <= now)
@@ -310,6 +311,30 @@ public sealed class GiftCodesController(
             return Redirect(url + "done=busy");
         runWorker.Enqueue(runId);
         return Redirect(url + $"run={runId}");
+    }
+
+    /// <summary>The old way, kept for the owner signed in with only the Admin cookie: redeems on the request and ends on the notice.</summary>
+    private async Task<IActionResult> RedeemInlineAsync(string gid, long codeId, string url, CancellationToken ct)
+    {
+        var (result, outcome) = await redeem.RedeemNowAsync(gid, codeId, ct);
+        var notice = result switch
+        {
+            RedeemNowResult.NotRegistered => "not-registered",
+            RedeemNowResult.CodeNotActive => "code-not-active",
+            RedeemNowResult.Paused => "paused",
+            RedeemNowResult.Postponed => "postponed",
+            _ => outcome switch
+            {
+                RedeemOutcome.Success => "result-success",
+                RedeemOutcome.AlreadyRedeemed => "result-already",
+                RedeemOutcome.InvalidId => "result-invalid",
+                RedeemOutcome.CodeDead => "result-dead",
+                RedeemOutcome.Rejected => "result-rejected",
+                RedeemOutcome.NeedsManual => "result-manual",
+                _ => "result-retry",
+            },
+        };
+        return Redirect(url + $"done={notice}");
     }
 
     /// <summary>
