@@ -12,6 +12,7 @@ using Kingshot_Utils.Tests.Accounts;
 using Kingshot_Utils.Tests.Infrastructure;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
 
 namespace Kingshot_Utils.Tests.MightPulse;
 
@@ -28,6 +29,7 @@ public class RefreshStatusTests
     private sealed class Env : IDisposable
     {
         public FakeMightPulseClient Fake { get; } = new();
+        public FakeTimeProvider Clock { get; } = new(new DateTimeOffset(2026, 12, 3, 12, 0, 0, TimeSpan.Zero));
         public SiteFactory Site { get; }
         public HttpClient Http { get; }
 
@@ -37,6 +39,7 @@ public class RefreshStatusTests
             {
                 s.AddSingleton<IMightPulseClientFactory>(new FakeMightPulseClientFactory(Fake));
                 s.AddSingleton<IApiKeyStore>(new FakeApiKeyStore().Add(1));
+                s.AddSingleton<TimeProvider>(Clock); // a page's wait only runs out when a test moves this clock
             });
             var service = Site.Services.GetRequiredService<ISiteSettingsService>();
             service.SaveAsync(service.GetAsync().GetAwaiter().GetResult() with { LiveWaitSeconds = liveWaitSeconds }).GetAwaiter().GetResult();
@@ -55,15 +58,40 @@ public class RefreshStatusTests
             return (res, json.RootElement.GetProperty("state").GetString());
         }
 
+        /// <summary>
+        /// Lets the page's wait run out: once <paramref name="started"/> holds (the outside call is in flight, so nothing has spent any of
+        /// the budget yet) the fake clock moves on until the request has answered. A request that reaches its budget later (a slow runner)
+        /// gets another move, at most once every two real seconds, so the clock never runs on past the fetch's own deadline.
+        /// </summary>
+        public async Task RunOutTheBudgetAsync(Func<bool> started, Task request)
+        {
+            Assert.True(await Eventually.UntilAsync(started));
+            var lastMove = System.Diagnostics.Stopwatch.StartNew();
+            var moved = false;
+            Assert.True(
+                await Eventually.UntilAsync(() =>
+                {
+                    if (request.IsCompleted)
+                        return true;
+                    if (!moved || lastMove.Elapsed > TimeSpan.FromSeconds(2))
+                    {
+                        Clock.Advance(TimeSpan.FromMilliseconds(1250));
+                        moved = true;
+                        lastMove.Restart();
+                    }
+
+                    return false;
+                }),
+                "the page never gave up waiting"
+            );
+        }
+
         public void Dispose()
         {
             Http.Dispose();
             Site.Dispose();
         }
     }
-
-    /// <summary>The longest page wait the setting allows: for the tests whose point is the notice, so no slow runner can end the wait first.</summary>
-    private const int LongBudget = SiteSettings.MaxLiveWaitSeconds;
 
     private static TaskCompletionSource Gate() => new(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -99,7 +127,7 @@ public class RefreshStatusTests
     {
         using var e = new Env();
         var store = e.Site.Services.GetRequiredService<StoredResourceStore>();
-        await store.SaveAsync(new StoredCopy(PlayerKey, "{}", MightPulseStatus.Ok, DateTimeOffset.UtcNow, 0, null, null));
+        await store.SaveAsync(new StoredCopy(PlayerKey, "{}", MightPulseStatus.Ok, e.Clock.GetUtcNow(), 0, null, null));
 
         Assert.Equal("ready", (await e.StatusAsync(PlayerKey)).State);
     }
@@ -195,7 +223,9 @@ public class RefreshStatusTests
         var held = Gate();
         e.Fake.PlayerGate = held.Task;
 
-        var body = await (await e.Http.GetAsync(Page)).Content.ReadAsStringAsync();
+        var request = e.Http.GetAsync(Page);
+        await e.RunOutTheBudgetAsync(() => e.Fake.Player.Calls > 0, request);
+        var body = await (await request).Content.ReadAsStringAsync();
 
         Assert.Contains($"data-fetching-key=\"{PlayerKey}\"", body);
         Assert.Contains("data-poll-seconds=\"2\"", body);
@@ -212,7 +242,7 @@ public class RefreshStatusTests
     [Fact]
     public async Task A_ready_page_has_no_fetching_notice_and_no_noscript_refresh()
     {
-        using var e = new Env(liveWaitSeconds: LongBudget);
+        using var e = new Env();
 
         var body = await (await e.Http.GetAsync(Page)).Content.ReadAsStringAsync();
 
@@ -224,7 +254,7 @@ public class RefreshStatusTests
     [Fact]
     public async Task A_pending_answer_from_the_game_api_is_not_a_fetching_notice()
     {
-        using var e = new Env(liveWaitSeconds: LongBudget);
+        using var e = new Env();
         e.Fake.Player.Result = new(MightPulseStatus.Pending, RetryAfter: TimeSpan.FromSeconds(7));
 
         var body = await (await e.Http.GetAsync(Page)).Content.ReadAsStringAsync();
@@ -325,6 +355,81 @@ public class RefreshStatusTests
 
         Assert.Equal(HttpStatusCode.OK, (await me.GetAsync(url + Uri.EscapeDataString(PlayerKey))).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await me.GetAsync(url + Uri.EscapeDataString("player:governor:134423818"))).StatusCode);
+    }
+
+    // -------------------------------------------------------------------------- the cards the Home page shows for a home --
+
+    private static async Task SetSiteHomeAsync(Env e, int kid, string? tag)
+    {
+        var settings = e.Site.Services.GetRequiredService<ISiteSettingsService>();
+        await settings.SaveAsync((await settings.GetAsync()) with { HomeKingdomId = kid, HomeAllianceTag = tag });
+    }
+
+    private static string StatusUrl(string key) => "/refresh/status?resourceKey=" + Uri.EscapeDataString(key);
+
+    [Fact]
+    public async Task Homes_alliance_card_can_be_polled_without_the_alliance_features_and_only_that_alliance()
+    {
+        using var e = new Env();
+        await SetSiteHomeAsync(e, 1241, "ABC");
+        await SetFeatureAsync(e, "alliance.lookup", "off");
+        await SetFeatureAsync(e, "alliance.compare", "off");
+
+        Assert.Equal(HttpStatusCode.OK, (await e.StatusAsync(new AllianceResource(1241, "ABC").Key)).Response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await e.StatusAsync(new AllianceResource(1241, "abc").Key)).Response.StatusCode);
+        // Any other alliance is as out of reach as its own page.
+        Assert.Equal(HttpStatusCode.NotFound, (await e.StatusAsync(new AllianceResource(1241, "XYZ").Key)).Response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await e.StatusAsync(new AllianceResource(1250, "ABC").Key)).Response.StatusCode);
+    }
+
+    [Fact]
+    public async Task With_no_home_alliance_tag_there_is_no_alliance_card_to_poll()
+    {
+        using var e = new Env();
+        await SetSiteHomeAsync(e, 1241, null);
+        await SetFeatureAsync(e, "alliance.lookup", "off");
+        await SetFeatureAsync(e, "alliance.compare", "off");
+
+        Assert.Equal(HttpStatusCode.NotFound, (await e.StatusAsync(new AllianceResource(1241, "ABC").Key)).Response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Homes_kingdom_kvk_and_events_cards_can_be_polled_but_another_kingdoms_cannot_when_browsing_is_off()
+    {
+        using var e = new Env();
+        await SetSiteHomeAsync(e, 1241, "ABC");
+        await SetFeatureAsync(e, BrowseOtherGate.Feature, "off");
+
+        foreach (var key in new[] { new KingdomResource(1241).Key, new KvkResource(1241).Key, new EventsResource(1241).Key })
+            Assert.Equal(HttpStatusCode.OK, (await e.StatusAsync(key)).Response.StatusCode);
+        foreach (var key in new[] { new KingdomResource(1250).Key, new KvkResource(1250).Key, new EventsResource(1250).Key })
+            Assert.Equal(HttpStatusCode.NotFound, (await e.StatusAsync(key)).Response.StatusCode);
+    }
+
+    [Fact]
+    public async Task A_visitors_own_home_cards_can_be_polled_and_another_visitors_cannot()
+    {
+        var fake = new FakeMightPulseClient();
+        using var site = TestSignInStartupFilter
+            .UseTestSignIn(new SiteFactory())
+            .ConfigureTestServices(s => s.AddSingleton<IMightPulseClientFactory>(new FakeMightPulseClientFactory(fake)));
+        var settings = site.Services.GetRequiredService<ISiteSettingsService>();
+        await settings.SaveAsync((await settings.GetAsync()) with { HomeKingdomId = 1241, HomeAllianceTag = "ABC" });
+        var access = site.Services.GetRequiredService<FeatureAccessStore>();
+        await access.SaveAsync("alliance.lookup", "off");
+        await access.SaveAsync("alliance.compare", "off");
+        await access.SaveAsync(BrowseOtherGate.Feature, "off");
+        var me = await UserSession.SignedInAsync(site, SignInFlowTests.Id("Google", "status-own-home"));
+        var other = await UserSession.SignedInAsync(site, SignInFlowTests.Id("Google", "status-other-home"));
+        await site.Services.GetRequiredService<Kingshot_Utils.Accounts.UserHomeStore>().SetAsync(me.UserId!.Value, 1250, "QRS");
+
+        Assert.Equal(HttpStatusCode.OK, (await me.GetAsync(StatusUrl(new AllianceResource(1250, "QRS").Key))).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await me.GetAsync(StatusUrl(new KingdomResource(1250).Key))).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await me.GetAsync(StatusUrl(new KvkResource(1250).Key))).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await me.GetAsync(StatusUrl(new EventsResource(1250).Key))).StatusCode);
+        // The site's home is not theirs any more, and the same keys are closed to someone whose home they are not.
+        Assert.Equal(HttpStatusCode.NotFound, (await me.GetAsync(StatusUrl(new AllianceResource(1241, "ABC").Key))).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await other.GetAsync(StatusUrl(new AllianceResource(1250, "QRS").Key))).StatusCode);
     }
 
     [Fact]

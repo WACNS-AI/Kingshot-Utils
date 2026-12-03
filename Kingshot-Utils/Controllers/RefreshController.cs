@@ -21,7 +21,8 @@ public sealed class RefreshController(
     BrowseOtherGate browse,
     PlayerRemovals removals,
     CurrentVisitor visitor,
-    GovernorLinkStore links
+    GovernorLinkStore links,
+    HomeKingdomResolver homes
 ) : Controller
 {
     public const string QueryKey = "refreshed";
@@ -98,17 +99,46 @@ public sealed class RefreshController(
                 && (await access.CanAsync("player.lookup", ct) || await IsOwnLinkedPlayerAsync(p.Id, ct)),
             // The compare page needs player.compare and never fetches a batch that holds a removed player (it filters them out).
             PlayersBatchResource b => await access.CanAsync("player.compare", ct) && !await AnyRemovedAsync(b.Ids, ct),
-            AllianceResource => await AnyAsync("alliance.lookup", "alliance.compare"),
-            KingdomResource k => await BrowseAsync(k.Kid),
+            // The Home page's cards show the visitor's home alliance, kingdom, KvK and events without these features (see IsHomeCardAsync).
+            AllianceResource => await AnyAsync("alliance.lookup", "alliance.compare") || await IsHomeCardAsync(resource, ct),
+            KingdomResource k => await BrowseAsync(k.Kid) || await IsHomeCardAsync(resource, ct),
             RanksResource r => await BrowseAsync(r.Kid),
-            EventsResource e => await BrowseAsync(e.Kid),
-            KvkResource k => await BrowseAsync(k.Kid),
+            EventsResource e => await BrowseAsync(e.Kid) || await IsHomeCardAsync(resource, ct),
+            KvkResource k => await BrowseAsync(k.Kid) || await IsHomeCardAsync(resource, ct),
             // The scores are shown only on the kingdom's KvK page (the browse rule); the matchups list has no scores.
             KvkScoresResource k => await BrowseAsync(k.Kid),
             KvkMatchupsResource => await access.CanAsync("kvk.matchups", ct),
             KingdomsPageResource => true, // the kingdom list pages have no gate of their own
             _ => false, // a key no page fetches through the lane (a uid player, the crawler's roster copy, anything new)
         };
+    }
+
+    /// <summary>
+    /// Whether <paramref name="resource"/> is one of the cards the Home page shows this visitor for their own home: the home
+    /// alliance (only when a home alliance tag is set, as Home shows the card), the home kingdom, its KvK and its events. Home
+    /// shows these with no feature check, so a card still fetching must be pollable; any other alliance or kingdom is not covered.
+    /// </summary>
+    private async Task<bool> IsHomeCardAsync(MightPulseResource resource, CancellationToken ct)
+    {
+        HomeChoice? home;
+        try
+        {
+            home = await homes.ResolveAsync(ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            return false; // the page itself fails when the home cannot be read; nothing to vouch for here
+        }
+
+        return home is not null
+            && resource switch
+            {
+                AllianceResource a => home.Tag is { } tag && a.Kid == home.Kid && string.Equals(a.Tag, tag, StringComparison.OrdinalIgnoreCase),
+                KingdomResource k => k.Kid == home.Kid,
+                EventsResource e => e.Kid == home.Kid,
+                KvkResource k => k.Kid == home.Kid,
+                _ => false,
+            };
     }
 
     private async Task<bool> IsOwnLinkedPlayerAsync(string governorId, CancellationToken ct) =>
