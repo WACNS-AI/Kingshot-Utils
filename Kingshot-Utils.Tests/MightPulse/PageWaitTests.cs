@@ -220,6 +220,37 @@ public class PageWaitTests
     }
 
     [Fact]
+    public async Task Kvk_asks_for_scores_and_both_kingdoms_together()
+    {
+        // Three workers, so the lane itself never makes the three calls wait for each other.
+        using var e = new Env(settings: s => s with { VisitorLaneWorkers = 3 });
+        e.Fake.Kvk.Returns(TestFixtures.Load<KvkDto>("kvk.json"));
+        e.Fake.KvkScores.Returns(TestFixtures.Load<KvkScoresDto>("kvk_scores.json"));
+        e.Fake.Kingdom.Returns(TestFixtures.Load<KingdomDetailDto>("kingdom_boards.json"));
+        var held = Gate();
+        e.Fake.KvkScores.Gate = held.Task;
+        e.Fake.Kingdom.Gate = held.Task;
+
+        var page = e.GetAsync("/kvk/1241");
+
+        // All three are in flight at the same time while every answer is still held: asked one after another, only the first
+        // would have been started.
+        Assert.True(await Eventually.UntilAsync(() => e.Fake.KvkScores.Calls == 1 && e.Fake.Kingdom.Calls == 2));
+        Assert.False(page.IsCompleted);
+        Assert.Equal(3, e.Lane.PendingCount);
+
+        held.SetResult();
+        var res = await page;
+        var body = await res.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.DoesNotContain("data-problem", body);
+        Assert.Equal(1, e.Fake.KvkScores.Calls);
+        Assert.Equal(2, e.Fake.Kingdom.Calls);
+        Assert.True(await Eventually.UntilAsync(() => e.Lane.PendingCount == 0));
+    }
+
+    [Fact]
     public async Task Stored_data_is_served_without_waiting()
     {
         using var e = new Env();
