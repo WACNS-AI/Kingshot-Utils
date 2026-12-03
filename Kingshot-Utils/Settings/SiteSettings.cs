@@ -91,6 +91,24 @@ public sealed record SiteSettings
     /// <summary>The widest date range the traffic summary will cover, in days.</summary>
     public int TrafficMaxWindowDays { get; init; } = 90;
 
+    // ---------------------------------------------------------------- request deadlines (Admin → Settings) --
+
+    public const int MinRequestDeadlinePublicSeconds = 3;
+    public const int MaxRequestDeadlinePublicSeconds = 60;
+    public const int MinRequestDeadlineAdminSeconds = 5;
+    public const int MaxRequestDeadlineAdminSeconds = 120;
+    public const int MinRequestDeadlineLongSeconds = 30;
+    public const int MaxRequestDeadlineLongSeconds = 600;
+
+    /// <summary>A visitor page or call that runs longer than this many seconds is answered with a 503.</summary>
+    public int RequestDeadlinePublicSeconds { get; init; } = 10;
+
+    /// <summary>The same for owner pages under /admin.</summary>
+    public int RequestDeadlineAdminSeconds { get; init; } = 30;
+
+    /// <summary>The same for slow owner actions: backup, imports, data reset.</summary>
+    public int RequestDeadlineLongSeconds { get; init; } = 120;
+
     // ---------------------------------------------------------------- crawler (Admin → Crawler) --
 
     /// <summary>The crawler walks kingdoms → alliances → players and re-fetches stored data. Off until the owner turns it on.</summary>

@@ -23,6 +23,18 @@ using Microsoft.Extensions.WebEncoders;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Kestrel limits can only be read at start-up, so they come from configuration (docs/deploy-oracle.md), not from admin settings.
+// A slow client that never finishes its headers, or an idle keep-alive connection, no longer holds a connection for long.
+builder.WebHost.ConfigureKestrel(
+    (context, options) =>
+    {
+        options.Limits.RequestHeadersTimeout =
+            context.Configuration.GetValue<TimeSpan?>("Kestrel:Limits:RequestHeadersTimeout") ?? TimeSpan.FromSeconds(15);
+        options.Limits.KeepAliveTimeout =
+            context.Configuration.GetValue<TimeSpan?>("Kestrel:Limits:KeepAliveTimeout") ?? TimeSpan.FromSeconds(120);
+    }
+);
+
 // Add services to the container.
 builder.Services.AddLocalization(o => o.ResourcesPath = "Resources");
 
@@ -160,6 +172,8 @@ builder.Services.AddScoped<Kingshot_Utils.Accounts.HomeKingdomResolver>();
 builder.Services.AddScoped<Kingshot_Utils.Features.Scout.ScoutHubBuilder>();
 builder.Services.AddScoped<Kingshot_Utils.Access.BrowseOtherGate>();
 builder.Services.AddSingleton<LoginThrottle>();
+builder.Services.AddSingleton<Kingshot_Utils.Admin.BackupGate>();
+builder.Services.AddSingleton<Kingshot_Utils.Admin.IBackupExport, Kingshot_Utils.Admin.MySqlBackupExport>();
 builder.Services.AddSingleton<Kingshot_Utils.Accounts.AccountService>();
 builder.Services.AddScoped<AdminCredentialService>();
 builder.Services.AddSingleton<ISiteSettingsService, SiteSettingsService>();
@@ -383,6 +397,7 @@ app.Use(
 );
 app.UseMiddleware<SiteRequestLocalizationMiddleware>();
 app.UseRouting();
+app.UseMiddleware<Kingshot_Utils.Diagnostics.RequestDeadlineMiddleware>(); // a request that runs past its deadline is answered 503 (Diagnostics/RequestDeadline.cs)
 app.UseVersionedAssetCaching(); // ?v= files: cached for a year (Security/VersionedAssetCaching.cs)
 
 app.UseMiddleware<ProviderCallbackGuard>(); // a disabled provider's callback path is a 404, before its handler can answer
@@ -410,7 +425,8 @@ app.UseAuthorization();
 app.UseMiddleware<Kingshot_Utils.Access.HomeLimitExemptionMiddleware>(); // before the limiter: it awaits the reads the live-API partitioner must not block on
 app.UseRateLimiter();
 
-app.MapStaticAssets().AllowAnonymous();
+// Files are served at the client's pace, so a slow link must not be cut off by the page deadline.
+app.MapStaticAssets().AllowAnonymous().WithMetadata(new Kingshot_Utils.Diagnostics.RequestDeadlineAttribute(Kingshot_Utils.Diagnostics.DeadlineKind.None));
 
 app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}").WithStaticAssets();
 

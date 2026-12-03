@@ -31,6 +31,9 @@ public sealed class SettingsForm
     public int? SummaryCacheSeconds { get; set; }
     public int? SummaryTimeoutSeconds { get; set; }
     public int? TrafficMaxWindowDays { get; set; }
+    public int? RequestDeadlinePublicSeconds { get; set; }
+    public int? RequestDeadlineAdminSeconds { get; set; }
+    public int? RequestDeadlineLongSeconds { get; set; }
 
     public static SettingsForm From(SiteSettings s) =>
         new()
@@ -55,6 +58,9 @@ public sealed class SettingsForm
             SummaryCacheSeconds = s.SummaryCacheSeconds,
             SummaryTimeoutSeconds = s.SummaryTimeoutSeconds,
             TrafficMaxWindowDays = s.TrafficMaxWindowDays,
+            RequestDeadlinePublicSeconds = s.RequestDeadlinePublicSeconds,
+            RequestDeadlineAdminSeconds = s.RequestDeadlineAdminSeconds,
+            RequestDeadlineLongSeconds = s.RequestDeadlineLongSeconds,
         };
 }
 

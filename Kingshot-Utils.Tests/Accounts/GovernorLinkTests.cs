@@ -60,8 +60,9 @@ public class GovernorLinkTests
         Assert.Contains("data-account-player=\"linked\"", account);
         Assert.Contains($"data-account-player-id=\"{Gid}\"", account);
 
-        var home = await (await player.GetAsync("/")).Content.ReadAsStringAsync();
-        var you = YouBlock(home);
+        var homeRes = await player.GetAsync("/");
+        Assert.Equal(HttpStatusCode.OK, homeRes.StatusCode);
+        var you = YouBlock(await homeRes.Content.ReadAsStringAsync());
         Assert.Contains("data-stat=\"you-power\"", you);
         Assert.Contains($"href=\"/players/{Gid}\"", you);
         Assert.DoesNotContain("erified", you); // "Your player", never "verified"

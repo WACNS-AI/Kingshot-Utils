@@ -427,6 +427,30 @@ public class RedeemRunTests
     }
 
     [Fact]
+    public async Task Redeem_now_saves_the_result_when_the_caller_gives_up_after_the_game_answered()
+    {
+        using var env = await WithPlayerAsync();
+        var code = await env.PublishAsync("VIP777");
+        using var gone = new CancellationTokenSource();
+        env.Game.OnCall = () =>
+        {
+            gone.Cancel(); // the request's deadline fires while the game's answer is on its way back
+            return Task.CompletedTask;
+        };
+
+        try
+        {
+            await env.Queue.RedeemNowAsync(Gid, code, gone.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            // fine: only the stored result matters here
+        }
+
+        Assert.Equal("success", await env.StatusAsync(code, Gid));
+    }
+
+    [Fact]
     public async Task Redeem_now_does_not_send_a_second_request_for_an_in_flight_background_row()
     {
         using var env = new RedeemEnv();

@@ -30,5 +30,9 @@ public sealed class FaultyMySqlDb(IMySqlDb inner, Func<string, bool> fails) : IM
     public Task InTransactionAsync(Func<MySqlConnection, MySqlTransaction, Task> work, CancellationToken ct = default) =>
         inner.InTransactionAsync(work, ct);
 
-    public Task<MySqlConnection> OpenAsync(bool readOnly = false, CancellationToken ct = default) => inner.OpenAsync(readOnly, ct);
+    /// <summary>When set, <see cref="OpenAsync"/> throws <see cref="Fault"/> (a caller that opens its own connection fails).</summary>
+    public bool FailOpen { get; set; }
+
+    public Task<MySqlConnection> OpenAsync(bool readOnly = false, CancellationToken ct = default) =>
+        FailOpen ? Task.FromException<MySqlConnection>(Fault) : inner.OpenAsync(readOnly, ct);
 }
