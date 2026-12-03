@@ -47,7 +47,7 @@ public class SiteSettingsPagingTests
             ["LivePollSeconds"] = "2",
             ["LivePollMaxTries"] = "30",
             ["StatusPollPermitsPerMinute"] = "120",
-            ["VisitorLanePerVisitor"] = "5",
+            ["VisitorLanePerVisitor"] = "10",
         };
         foreach (var (k, v) in overrides ?? new())
             form[k] = v;
@@ -72,7 +72,7 @@ public class SiteSettingsPagingTests
         Assert.Equal(2, s.LivePollSeconds);
         Assert.Equal(30, s.LivePollMaxTries);
         Assert.Equal(120, s.StatusPollPermitsPerMinute);
-        Assert.Equal(5, s.VisitorLanePerVisitor);
+        Assert.Equal(10, s.VisitorLanePerVisitor);
     }
 
     [Fact]

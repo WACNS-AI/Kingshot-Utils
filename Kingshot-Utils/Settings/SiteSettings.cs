@@ -134,7 +134,7 @@ public sealed record SiteSettings
     public int StatusPollPermitsPerMinute { get; init; } = 120;
 
     /// <summary>How many visitor fetches one visitor may have waiting or running at once; beyond it the visitor is told the data is not available right now, and other visitors are not affected.</summary>
-    public int VisitorLanePerVisitor { get; init; } = 5;
+    public int VisitorLanePerVisitor { get; init; } = 10;
     // ---------------------------------------------------------------- request deadlines (Admin → Settings) --
 
     public const int MinRequestDeadlinePublicSeconds = 3;

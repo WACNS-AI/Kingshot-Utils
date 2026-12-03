@@ -432,11 +432,11 @@ public sealed class VisitorFetchLaneTests : IAsyncLifetime
     {
         _settings.Missing = true;
 
-        for (var n = 1; n <= 5; n++)
+        for (var n = 1; n <= 10; n++)
             Assert.NotNull(_lane.TryStart(Player(n), owner: "ip:a"));
 
-        Assert.Null(_lane.TryStart(Player(6), owner: "ip:a"));
-        Assert.Equal(5, new SiteSettings().VisitorLanePerVisitor);
+        Assert.Null(_lane.TryStart(Player(11), owner: "ip:a"));
+        Assert.Equal(10, new SiteSettings().VisitorLanePerVisitor);
     }
 
     [Fact]
