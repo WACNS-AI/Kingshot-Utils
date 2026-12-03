@@ -32,6 +32,8 @@ public class BackgroundRefreshTests : IClassFixture<SiteFactory>
         public TaskCompletionSource<bool> Done { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public MightPulseStatus Status { get; init; } = MightPulseStatus.Ok;
 
+        public Task<MightPulseResult<object>> FetchMissAsync(MightPulseResource r, CancellationToken ct) => throw new NotSupportedException();
+
         public Task<MightPulseResult<object>> RefreshAsync(MightPulseResource r, CallPriority p, long? userId, CancellationToken ct)
         {
             lock (Calls)

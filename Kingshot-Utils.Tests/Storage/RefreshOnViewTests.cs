@@ -42,6 +42,8 @@ public class RefreshOnViewTests : IClassFixture<SiteFactory>
     {
         public List<string> Keys { get; } = [];
 
+        public Task<MightPulseResult<object>> FetchMissAsync(MightPulseResource r, CancellationToken ct) => throw new NotSupportedException();
+
         public Task<MightPulseResult<object>> RefreshAsync(MightPulseResource r, CallPriority p, long? userId, CancellationToken ct)
         {
             lock (Keys)

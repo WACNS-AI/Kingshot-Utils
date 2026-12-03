@@ -1,0 +1,243 @@
+using Kingshot_Utils.Data;
+using Kingshot_Utils.Settings;
+
+namespace Kingshot_Utils.MightPulse.Storage;
+
+/// <summary>
+/// The small in-process lane a visitor's page hands a missing resource to, so the page never performs the outside fetch
+/// itself. One fetch is shared by every visitor asking for the same resource key (<see cref="TryStart"/> returns the same
+/// task), at most <see cref="SiteSettings.VisitorLaneWorkers"/> fetches run side by side, and at most
+/// <see cref="SiteSettings.VisitorLaneCapacity"/> keys are waiting or running (past that <see cref="TryStart"/> returns null).
+/// A fetch runs under its own deadline (<see cref="SiteSettings.VisitorFetchSeconds"/>) and the host's stopping token, never a
+/// request's token, so it carries on and is saved when the page that asked has given up waiting.
+/// <para>
+/// The task a caller gets never faults: a fetch that throws, is cut off or is abandoned at shutdown completes as
+/// <see cref="MightPulseStatus.Unavailable"/>. An entry leaves the in-flight map in every case, before its task completes, so
+/// a key can never be stuck "in flight". Nothing here pauses or disables a source or a key. The refresher is resolved lazily
+/// because the client that queues a fetch is the same object that runs it.
+/// </para>
+/// </summary>
+public sealed class VisitorFetchLane(
+    Func<IMightPulseRefresher> refresher,
+    ISiteSettingsService settings,
+    TimeProvider time,
+    ILogger<VisitorFetchLane>? logger = null
+) : IHostedService
+{
+    private sealed class Job(
+        MightPulseResource resource,
+        Func<IMightPulseRefresher, CancellationToken, Task<MightPulseResult<object>>> work,
+        string source
+    )
+    {
+        public string Key { get; } = resource.Key;
+        public Func<IMightPulseRefresher, CancellationToken, Task<MightPulseResult<object>>> Work { get; } = work;
+        public string Source { get; } = source;
+        public TaskCompletionSource<MightPulseStatus> Completion { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    }
+
+    private static readonly TimeSpan RaisedLimitCheck = TimeSpan.FromSeconds(1);
+
+    private readonly object _gate = new();
+    private readonly Dictionary<string, Job> _inFlight = new(StringComparer.Ordinal); // waiting and running, by resource key
+    private readonly Queue<Job> _waiting = new();
+    private readonly HashSet<Task> _running = [];
+    private readonly SemaphoreSlim _wake = new(0, 1);
+    private CancellationTokenSource? _stop;
+    private Task? _dispatcher;
+    private bool _stopping;
+
+    /// <summary>Keys waiting or running right now.</summary>
+    public int PendingCount
+    {
+        get
+        {
+            lock (_gate)
+                return _inFlight.Count;
+        }
+    }
+
+    /// <summary>True while a fetch for <paramref name="resourceKey"/> is waiting or running.</summary>
+    public bool InFlight(string resourceKey)
+    {
+        lock (_gate)
+            return _inFlight.ContainsKey(resourceKey);
+    }
+
+    /// <summary>
+    /// The shared task for <paramref name="r"/>: the one already in flight for its key, else a newly queued fetch. Null when
+    /// the lane is full (or shutting down). <paramref name="work"/> defaults to <see cref="IMightPulseRefresher.FetchMissAsync"/>;
+    /// the fetch is charged to <paramref name="source"/>.
+    /// </summary>
+    public Task<MightPulseStatus>? TryStart(
+        MightPulseResource r,
+        Func<IMightPulseRefresher, CancellationToken, Task<MightPulseResult<object>>>? work = null,
+        string source = ApiCallSource.Visitor
+    )
+    {
+        Job job;
+        lock (_gate)
+        {
+            // One lock covers "is one in flight?" and "start one", so two callers can never both start.
+            if (_inFlight.TryGetValue(r.Key, out var existing))
+                return existing.Completion.Task;
+            if (
+                _stopping
+                || _inFlight.Count
+                    >= Limit(s => s.VisitorLaneCapacity, SiteSettings.MinVisitorLaneCapacity, SiteSettings.MaxVisitorLaneCapacity)
+            )
+                return null;
+            job = new Job(r, work ?? ((x, ct) => x.FetchMissAsync(r, ct)), source);
+            _inFlight.Add(job.Key, job);
+            _waiting.Enqueue(job);
+        }
+
+        Wake();
+        return job.Completion.Task;
+    }
+
+    public Task StartAsync(CancellationToken cancellationToken)
+    {
+        _stop = new CancellationTokenSource();
+        var token = _stop.Token;
+        _dispatcher = DbLane.RunInBackgroundAsync(() => DispatchAsync(token));
+        return Task.CompletedTask;
+    }
+
+    public async Task StopAsync(CancellationToken cancellationToken)
+    {
+        if (_stop is null || _dispatcher is null)
+            return;
+        lock (_gate)
+            _stopping = true;
+        await _stop.CancelAsync().ConfigureAwait(false);
+        try
+        {
+            await _dispatcher.WaitAsync(cancellationToken).ConfigureAwait(false);
+            Task[] running;
+            lock (_gate)
+                running = [.. _running];
+            await Task.WhenAll(running).WaitAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) { }
+        finally
+        {
+            // Fetches that never got to start: finished here so no waiter and no key is left hanging.
+            List<Job> abandoned = [];
+            lock (_gate)
+            {
+                while (_waiting.TryDequeue(out var job))
+                {
+                    _inFlight.Remove(job.Key);
+                    abandoned.Add(job);
+                }
+            }
+
+            foreach (var job in abandoned)
+                job.Completion.TrySetResult(MightPulseStatus.Unavailable);
+        }
+    }
+
+    private void Wake()
+    {
+        try
+        {
+            _wake.Release();
+        }
+        catch (SemaphoreFullException) { } // a wake-up is already pending
+    }
+
+    /// <summary>A setting read now, from memory, and kept inside its range; a missing copy means the defaults.</summary>
+    private int Limit(Func<SiteSettings, int> pick, int min, int max) => Math.Clamp(pick(settings.Peek() ?? new SiteSettings()), min, max);
+
+    /// <summary>Starts waiting fetches whenever fewer than the worker setting are running. It survives a failed pass; only shutdown ends it.</summary>
+    private async Task DispatchAsync(CancellationToken stop)
+    {
+        while (!stop.IsCancellationRequested)
+        {
+            try
+            {
+                bool started;
+                bool anyWaiting;
+                lock (_gate)
+                {
+                    started = false;
+                    // The worker count is read here each time, so a change applies without a restart.
+                    while (
+                        _running.Count
+                            < Limit(s => s.VisitorLaneWorkers, SiteSettings.MinVisitorLaneWorkers, SiteSettings.MaxVisitorLaneWorkers)
+                        && _waiting.TryDequeue(out var job)
+                    )
+                    {
+                        var starting = job;
+                        var task = Task.Run(() => RunAsync(starting, stop), CancellationToken.None);
+                        _running.Add(task);
+                        _ = task.ContinueWith(
+                            t =>
+                            {
+                                lock (_gate)
+                                    _running.Remove(t);
+                                Wake();
+                            },
+                            CancellationToken.None,
+                            TaskContinuationOptions.ExecuteSynchronously,
+                            TaskScheduler.Default
+                        );
+                        started = true;
+                    }
+
+                    anyWaiting = _waiting.Count > 0;
+                }
+
+                if (started)
+                    continue;
+                // Idle until a key arrives or a fetch ends; with keys held back by the limit, look again every second too, so a
+                // raised worker setting applies to them.
+                if (anyWaiting)
+                    await _wake.WaitAsync(RaisedLimitCheck, stop).ConfigureAwait(false);
+                else
+                    await _wake.WaitAsync(stop).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (stop.IsCancellationRequested)
+            {
+                return;
+            }
+            catch (Exception ex)
+            {
+                logger?.LogWarning(ex, "The visitor fetch lane failed a pass; it carries on");
+                try
+                {
+                    await Task.Delay(RaisedLimitCheck, stop).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException) { }
+            }
+        }
+    }
+
+    private async Task RunAsync(Job job, CancellationToken stop)
+    {
+        var status = MightPulseStatus.Unavailable;
+        try
+        {
+            var limit = TimeSpan.FromSeconds(
+                Limit(s => s.VisitorFetchSeconds, SiteSettings.MinVisitorFetchSeconds, SiteSettings.MaxVisitorFetchSeconds)
+            );
+            using var source = ApiCallSource.Use(job.Source);
+            using var deadline = LiveDeadline.Use(time.GetUtcNow() + limit);
+            var result = await job.Work(refresher(), stop).ConfigureAwait(false);
+            status = result.Status;
+        }
+        catch (OperationCanceledException) when (stop.IsCancellationRequested) { } // shutting down
+        catch (Exception ex)
+        {
+            logger?.LogWarning(ex, "The visitor fetch of {ResourceKey} failed", job.Key);
+        }
+        finally
+        {
+            // Out of the map first: anything asking from now on starts a new fetch (and finds what this one saved).
+            lock (_gate)
+                _inFlight.Remove(job.Key);
+            job.Completion.TrySetResult(status);
+        }
+    }
+}

@@ -115,6 +115,22 @@
                         <input class="form-control num" id="VisitorFetchSeconds" name="VisitorFetchSeconds" type="number" inputmode="numeric"
                                min="5" max="75" step="1" required aria-describedby="visitorfetch-seconds-help" value="@form.VisitorFetchSeconds" />
                         <p class="meta" id="visitorfetch-seconds-help">@L["Admin.Settings.VisitorFetchSecondsHelp"]</p>
+                        <label class="form-label" for="LiveWaitSeconds">@L["Admin.Settings.LiveWaitSeconds"]</label>
+                        <input class="form-control num" id="LiveWaitSeconds" name="LiveWaitSeconds" type="number" inputmode="numeric"
+                               min="1" max="30" step="1" required aria-describedby="livewaitseconds-help" value="@form.LiveWaitSeconds" />
+                        <p class="meta" id="livewaitseconds-help">@L["Admin.Settings.LiveWaitSecondsHelp"]</p>
+                        <label class="form-label" for="VisitorLaneWorkers">@L["Admin.Settings.VisitorLaneWorkers"]</label>
+                        <input class="form-control num" id="VisitorLaneWorkers" name="VisitorLaneWorkers" type="number" inputmode="numeric"
+                               min="1" max="8" step="1" required aria-describedby="visitorlaneworkers-help" value="@form.VisitorLaneWorkers" />
+                        <p class="meta" id="visitorlaneworkers-help">@L["Admin.Settings.VisitorLaneWorkersHelp"]</p>
+                        <label class="form-label" for="VisitorLaneCapacity">@L["Admin.Settings.VisitorLaneCapacity"]</label>
+                        <input class="form-control num" id="VisitorLaneCapacity" name="VisitorLaneCapacity" type="number" inputmode="numeric"
+                               min="10" max="1000" step="1" required aria-describedby="visitorlanecapacity-help" value="@form.VisitorLaneCapacity" />
+                        <p class="meta" id="visitorlanecapacity-help">@L["Admin.Settings.VisitorLaneCapacityHelp"]</p>
+                        <label class="form-label" for="LivePollSeconds">@L["Admin.Settings.LivePollSeconds"]</label>
+                        <input class="form-control num" id="LivePollSeconds" name="LivePollSeconds" type="number" inputmode="numeric"
+                               min="1" max="30" step="1" required aria-describedby="livepollseconds-help" value="@form.LivePollSeconds" />
+                        <p class="meta" id="livepollseconds-help">@L["Admin.Settings.LivePollSecondsHelp"]</p>
                         <label class="form-label" for="RequestDeadlinePublicSeconds">@L["Admin.Settings.RequestDeadlinePublicSeconds"]</label>
                         <input class="form-control num" id="RequestDeadlinePublicSeconds" name="RequestDeadlinePublicSeconds" type="number" inputmode="numeric"
                                min="3" max="60" step="1" required aria-describedby="deadlinepublic-help" value="@form.RequestDeadlinePublicSeconds" />

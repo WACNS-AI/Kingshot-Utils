@@ -187,6 +187,26 @@ public sealed class AdminController(
         )
             errors.Add("VisitorFetchSecondsRange");
         if (
+            form.LiveWaitSeconds is { } liveWaitSeconds
+            && !InRange(liveWaitSeconds, SiteSettings.MinLiveWaitSeconds, SiteSettings.MaxLiveWaitSeconds)
+        )
+            errors.Add("LiveWaitSecondsRange");
+        if (
+            form.VisitorLaneWorkers is { } visitorLaneWorkers
+            && !InRange(visitorLaneWorkers, SiteSettings.MinVisitorLaneWorkers, SiteSettings.MaxVisitorLaneWorkers)
+        )
+            errors.Add("VisitorLaneWorkersRange");
+        if (
+            form.VisitorLaneCapacity is { } visitorLaneCapacity
+            && !InRange(visitorLaneCapacity, SiteSettings.MinVisitorLaneCapacity, SiteSettings.MaxVisitorLaneCapacity)
+        )
+            errors.Add("VisitorLaneCapacityRange");
+        if (
+            form.LivePollSeconds is { } livePollSeconds
+            && !InRange(livePollSeconds, SiteSettings.MinLivePollSeconds, SiteSettings.MaxLivePollSeconds)
+        )
+            errors.Add("LivePollSecondsRange");
+        if (
             form.TrafficMaxWindowDays is { } windowDays
             && !InRange(windowDays, SiteSettings.MinTrafficMaxWindowDays, SiteSettings.MaxTrafficMaxWindowDays)
         )
@@ -306,6 +326,10 @@ public sealed class AdminController(
                 SummaryTimeoutSeconds = form.SummaryTimeoutSeconds ?? current.SummaryTimeoutSeconds,
                 UsageCheckSeconds = form.UsageCheckSeconds ?? current.UsageCheckSeconds,
                 VisitorFetchSeconds = form.VisitorFetchSeconds ?? current.VisitorFetchSeconds,
+                LiveWaitSeconds = form.LiveWaitSeconds ?? current.LiveWaitSeconds,
+                VisitorLaneWorkers = form.VisitorLaneWorkers ?? current.VisitorLaneWorkers,
+                VisitorLaneCapacity = form.VisitorLaneCapacity ?? current.VisitorLaneCapacity,
+                LivePollSeconds = form.LivePollSeconds ?? current.LivePollSeconds,
                 TrafficMaxWindowDays = form.TrafficMaxWindowDays ?? current.TrafficMaxWindowDays,
                 RequestDeadlinePublicSeconds = form.RequestDeadlinePublicSeconds ?? current.RequestDeadlinePublicSeconds,
                 RequestDeadlineAdminSeconds = form.RequestDeadlineAdminSeconds ?? current.RequestDeadlineAdminSeconds,

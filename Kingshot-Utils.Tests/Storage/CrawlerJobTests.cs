@@ -40,6 +40,8 @@ public class CrawlerJobTests
             return new MightPulseResult<object>(MightPulseStatus.Ok, r is AllianceResource ? Fixture<AllianceDto>("alliance_full.json") : null);
         }
 
+        public Task<MightPulseResult<object>> FetchMissAsync(MightPulseResource r, CancellationToken ct) => throw new NotSupportedException();
+
         public Task<MightPulseResult<object>> RefreshAsync(MightPulseResource r, CallPriority p, long? userId, CancellationToken ct)
         {
             Assert.Equal(CallPriority.Background, p);

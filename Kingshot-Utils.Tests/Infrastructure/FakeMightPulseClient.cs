@@ -20,6 +20,9 @@ public sealed class FakeMightPulseClient : IMightPulseClient
         /// <summary>When set, every call (after counting) throws this instead of returning a result.</summary>
         public Exception? Throws { get; set; }
 
+        /// <summary>When set, <see cref="NextAsync"/> waits for it after counting the call, so a test can hold the answer of an outside call.</summary>
+        public Task? Gate { get; set; }
+
         /// <summary>Number of times the method was called.</summary>
         public int Calls { get; private set; }
 
@@ -54,6 +57,14 @@ public sealed class FakeMightPulseClient : IMightPulseClient
             if (Throws is not null)
                 throw Throws;
             return _queue.Count > 0 ? _queue.Dequeue() : Result;
+        }
+
+        internal async Task<MightPulseResult<T>> NextAsync(CallPriority p, CancellationToken ct)
+        {
+            var r = Next(p);
+            if (Gate is { } gate)
+                await gate.WaitAsync(ct);
+            return r;
         }
     }
 
@@ -154,7 +165,7 @@ public sealed class FakeMightPulseClient : IMightPulseClient
         string tag,
         CallPriority priority = CallPriority.Interactive,
         CancellationToken ct = default
-    ) => Task.FromResult(AllianceMembers.Next(priority));
+    ) => AllianceMembers.NextAsync(priority, ct);
 
     public Task<MightPulseResult<KingdomPage>> GetKingdomsAsync(
         int page = 1,
@@ -175,7 +186,7 @@ public sealed class FakeMightPulseClient : IMightPulseClient
     )
     {
         KingdomRequests.Add((kid, includeBoards));
-        return Task.FromResult(Kingdom.Next(priority));
+        return Kingdom.NextAsync(priority, ct);
     }
 
     public Task<MightPulseResult<RanksDto>> GetRanksAsync(
@@ -200,13 +211,13 @@ public sealed class FakeMightPulseClient : IMightPulseClient
         int kid,
         CallPriority priority = CallPriority.Interactive,
         CancellationToken ct = default
-    ) => Task.FromResult(Kvk.Next(priority));
+    ) => Kvk.NextAsync(priority, ct);
 
     public Task<MightPulseResult<KvkScoresDto>> GetKvkScoresAsync(
         int kid,
         CallPriority priority = CallPriority.Interactive,
         CancellationToken ct = default
-    ) => Task.FromResult(KvkScores.Next(priority));
+    ) => KvkScores.NextAsync(priority, ct);
 
     public Task<MightPulseResult<KvkMatchupsDto>> GetKvkMatchupsAsync(
         CallPriority priority = CallPriority.Interactive,

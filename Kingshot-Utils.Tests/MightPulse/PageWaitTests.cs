@@ -1,0 +1,429 @@
+using System.Net;
+using System.Text.Json;
+using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.MightPulse.Dtos;
+using Kingshot_Utils.MightPulse.Keys;
+using Kingshot_Utils.MightPulse.Storage;
+using Kingshot_Utils.Settings;
+using Kingshot_Utils.Tests.Infrastructure;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
+
+namespace Kingshot_Utils.Tests.MightPulse;
+
+/// <summary>
+/// A visitor's page does not make the outside fetch itself: it hands the miss to the visitor lane and waits within the page's
+/// budget. Time is the fake clock and "within the budget" is shown by what happened (the page answered while the outside call was
+/// still held), never by a stopwatch.
+/// </summary>
+public class PageWaitTests
+{
+    private const string Id = "183828662";
+    private const string Page = "/players/" + Id;
+    private static readonly string PlayerKey = new PlayerResource(Id, PlayerIdType.GovernorId).Key;
+    private static readonly DateTimeOffset Start = new(2026, 12, 3, 12, 0, 0, TimeSpan.Zero);
+
+    private sealed class Env : IDisposable
+    {
+        public FakeMightPulseClient Fake { get; } = new();
+        public FakeMightPulseClientFactory Factory { get; }
+        public FakeTimeProvider Clock { get; } = new(Start);
+        public SiteFactory Site { get; }
+        public HttpClient Http { get; }
+
+        public Env(bool withKey = true, Func<SiteSettings, SiteSettings>? settings = null)
+        {
+            Factory = new FakeMightPulseClientFactory(Fake);
+            var keys = withKey ? new FakeApiKeyStore().Add(1) : new FakeApiKeyStore();
+            Site = new SiteFactory().ConfigureTestServices(s =>
+            {
+                s.AddSingleton<IMightPulseClientFactory>(Factory);
+                s.AddSingleton<IApiKeyStore>(keys);
+                s.AddSingleton<TimeProvider>(Clock);
+            });
+            var service = Site.Services.GetRequiredService<ISiteSettingsService>();
+            var current = service.GetAsync().GetAwaiter().GetResult() with { LiveWaitSeconds = 1 };
+            service.SaveAsync(settings?.Invoke(current) ?? current).GetAwaiter().GetResult();
+            Http = Site.CreateClient(new() { AllowAutoRedirect = false });
+            Fake.Player.Result = TestFixtures.Load<PlayerDto>("player_full.json") is { } dto
+                ? new MightPulseResult<PlayerDto>(MightPulseStatus.Ok, dto)
+                : new(MightPulseStatus.NotFound);
+        }
+
+        public VisitorFetchLane Lane => Site.Services.GetRequiredService<VisitorFetchLane>();
+
+        public Task<HttpResponseMessage> GetAsync(string url, string? userAgent = null)
+        {
+            var request = new HttpRequestMessage(HttpMethod.Get, url);
+            if (userAgent is not null)
+                request.Headers.TryAddWithoutValidation("User-Agent", userAgent);
+            return Http.SendAsync(request);
+        }
+
+        /// <summary>
+        /// Lets the page's wait run out: once <paramref name="started"/> holds (the outside call is in flight, so nothing has spent
+        /// any of the budget yet) the fake clock moves on until every request has answered.
+        /// </summary>
+        public async Task RunOutTheBudgetAsync(Func<bool> started, params Task[] requests)
+        {
+            Assert.True(await Eventually.UntilAsync(started));
+            var steps = 0;
+            Assert.True(
+                await Eventually.UntilAsync(() =>
+                {
+                    if (requests.All(r => r.IsCompleted))
+                        return true;
+                    Assert.True(++steps <= 40, "the page never gave up waiting");
+                    Clock.Advance(TimeSpan.FromMilliseconds(250));
+                    return false;
+                })
+            );
+        }
+
+        public void Dispose()
+        {
+            Http.Dispose();
+            Site.Dispose();
+        }
+    }
+
+    private static async Task<string> BodyAsync(Task<HttpResponseMessage> response) => await (await response).Content.ReadAsStringAsync();
+
+    private static TaskCompletionSource Gate() => new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    // ------------------------------------------------------------------------------------------------ pages --
+
+    [Fact]
+    public async Task A_fast_answer_renders_the_page_as_today()
+    {
+        using var e = new Env();
+
+        var res = await e.GetAsync(Page);
+        var body = await res.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Contains("ManOfSteel", body);
+        Assert.DoesNotContain("data-problem", body);
+        Assert.Equal(1, e.Fake.Player.Calls);
+        Assert.True(await Eventually.UntilAsync(() => e.Lane.PendingCount == 0));
+    }
+
+    [Fact]
+    public async Task A_slow_answer_renders_the_fetching_state_within_the_budget()
+    {
+        using var e = new Env();
+        var answer = Gate();
+        e.Fake.PlayerGate = answer.Task;
+
+        var first = e.GetAsync(Page);
+        await e.RunOutTheBudgetAsync(() => e.Fake.Player.Calls > 0, first);
+        var body = await BodyAsync(first);
+
+        // The page answered while the outside call was still held: the fetch did not stop, and nothing was saved yet.
+        Assert.Contains("data-problem=\"Pending\"", body);
+        Assert.DoesNotContain("ManOfSteel", body);
+        Assert.False(answer.Task.IsCompleted);
+        Assert.True(e.Lane.InFlight(PlayerKey));
+
+        // The answer arrives after the page gave up: the fetch carried on and was saved.
+        answer.SetResult();
+        Assert.True(await Eventually.UntilAsync(() => !e.Lane.InFlight(PlayerKey)));
+        var second = await BodyAsync(e.GetAsync(Page));
+
+        Assert.Contains("ManOfSteel", second);
+        Assert.DoesNotContain("data-problem", second);
+        Assert.Equal(1, e.Fake.Player.Calls);
+        Assert.NotNull(await e.Site.Services.GetRequiredService<StoredResourceStore>().GetAsync(PlayerKey));
+    }
+
+    [Fact]
+    public async Task Two_visitors_cause_one_outside_call()
+    {
+        using var e = new Env();
+        var answer = Gate();
+        e.Fake.PlayerGate = answer.Task;
+
+        var one = e.GetAsync(Page);
+        var two = e.GetAsync(Page);
+        await e.RunOutTheBudgetAsync(() => e.Fake.Player.Calls > 0, one, two);
+
+        Assert.Contains("data-problem=\"Pending\"", await BodyAsync(one));
+        Assert.Contains("data-problem=\"Pending\"", await BodyAsync(two));
+        Assert.Equal(1, e.Fake.Player.Calls);
+        Assert.Equal(1, e.Lane.PendingCount);
+
+        answer.SetResult();
+        Assert.True(await Eventually.UntilAsync(() => e.Lane.PendingCount == 0));
+        Assert.Equal(1, e.Fake.Player.Calls);
+    }
+
+    [Fact]
+    public async Task The_kvk_page_with_every_call_held_answers_while_they_are_still_held()
+    {
+        using var e = new Env();
+        e.Fake.Kvk.Returns(TestFixtures.Load<KvkDto>("kvk.json"));
+        var held = Gate();
+        e.Fake.KvkScores.Gate = held.Task;
+        e.Fake.Kingdom.Gate = held.Task;
+
+        var page = e.GetAsync("/kvk/1241");
+        await e.RunOutTheBudgetAsync(() => e.Fake.KvkScores.Calls > 0, page);
+        var res = await page;
+
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.False(held.Task.IsCompleted);
+        Assert.Equal(1, e.Fake.KvkScores.Calls);
+        Assert.True(e.Lane.PendingCount >= 2); // the scores and the kingdoms are all still on their way
+
+        held.SetResult();
+        Assert.True(await Eventually.UntilAsync(() => e.Lane.PendingCount == 0));
+    }
+
+    [Fact]
+    public async Task Stored_data_is_served_without_waiting()
+    {
+        using var e = new Env();
+        var store = e.Site.Services.GetRequiredService<StoredResourceStore>();
+        var json = JsonSerializer.Serialize(TestFixtures.Load<PlayerDto>("player_full.json"), MightPulseJson.Options);
+        await store.SaveAsync(new StoredCopy(PlayerKey, json, MightPulseStatus.Ok, e.Clock.GetUtcNow(), 0, null, null));
+        e.Fake.PlayerGate = Gate().Task; // an outside call, if one were made, would never answer
+
+        var body = await BodyAsync(e.GetAsync(Page));
+
+        Assert.Contains("ManOfSteel", body);
+        Assert.DoesNotContain("data-problem", body);
+        Assert.Equal(0, e.Fake.TotalCalls);
+        Assert.Equal(0, e.Lane.PendingCount);
+    }
+
+    [Theory]
+    [InlineData("cached_only", "QuotaExhausted")]
+    [InlineData("bot", "Unavailable")]
+    [InlineData("no_key", "QuotaExhausted")]
+    [InlineData("lane_full", "Unavailable")]
+    public async Task No_fetching_state_when_a_fetch_cannot_happen(string reason, string problem)
+    {
+        using var e = new Env(
+            withKey: reason != "no_key",
+            settings: s =>
+                reason switch
+                {
+                    "cached_only" => s with { CachedOnlyMode = true },
+                    "bot" => s with { BotsMayFetchLive = false },
+                    "no_key" => s with { SiteSourceEnabled = false },
+                    _ => s with { VisitorLaneCapacity = SiteSettings.MinVisitorLaneCapacity },
+                }
+        );
+        var held = Gate();
+        e.Fake.PlayerGate = held.Task;
+        var full = new List<string>();
+        if (reason == "lane_full")
+        {
+            for (var n = 0; n < SiteSettings.MinVisitorLaneCapacity; n++)
+            {
+                var filler = new PlayerResource("9000000" + n, PlayerIdType.GovernorId);
+                Assert.NotNull(
+                    e.Lane.TryStart(
+                        filler,
+                        async (_, ct) =>
+                        {
+                            await held.Task.WaitAsync(ct);
+                            return new MightPulseResult<object>(MightPulseStatus.Ok);
+                        }
+                    )
+                );
+                full.Add(filler.Key);
+            }
+        }
+
+        var res = await e.GetAsync(Page, reason == "bot" ? "Googlebot/2.1 (+http://www.google.com/bot.html)" : null);
+        var body = await res.Content.ReadAsStringAsync();
+
+        Assert.Contains($"data-problem=\"{problem}\"", body);
+        Assert.DoesNotContain("data-problem=\"Pending\"", body);
+        Assert.Equal(0, e.Fake.TotalCalls); // the outside API was not called for this request
+        Assert.False(e.Lane.InFlight(PlayerKey)); // and nothing was queued for it
+        Assert.Equal(full.Count, e.Lane.PendingCount);
+        held.SetResult();
+    }
+
+    // ------------------------------------------------------------------------------- the client, driven directly --
+
+    /// <summary>A request in flight as the client sees it: an ambient <see cref="HttpContext"/> on this async flow.</summary>
+    private static void InARequest(Env e) =>
+        e.Site.Services.GetRequiredService<IHttpContextAccessor>().HttpContext = new DefaultHttpContext();
+
+    [Fact]
+    public async Task Background_callers_do_not_use_the_lane()
+    {
+        using var e = new Env();
+        InARequest(e);
+        var held = Gate();
+        e.Fake.PlayerGate = held.Task;
+        var client = e.Site.Services.GetRequiredService<IMightPulseClient>();
+
+        Task<MightPulseResult<PlayerDto>> call;
+        using (ApiCallSource.Use(ApiCallSource.Crawler))
+            call = client.GetPlayerAsync(Id, priority: CallPriority.Background);
+
+        Assert.True(await Eventually.UntilAsync(() => e.Fake.Player.Calls == 1)); // straight to the API
+        Assert.Equal(0, e.Lane.PendingCount);
+        held.SetResult();
+        Assert.Equal(MightPulseStatus.Ok, (await call).Status);
+        Assert.Equal(0, e.Lane.PendingCount);
+    }
+
+    [Fact]
+    public async Task A_call_with_no_request_does_not_use_the_lane()
+    {
+        using var e = new Env();
+        var held = Gate();
+        e.Fake.PlayerGate = held.Task;
+
+        var call = e.Site.Services.GetRequiredService<IMightPulseClient>().GetPlayerAsync(Id);
+
+        Assert.True(await Eventually.UntilAsync(() => e.Fake.Player.Calls == 1));
+        Assert.Equal(0, e.Lane.PendingCount);
+        held.SetResult();
+        Assert.Equal(MightPulseStatus.Ok, (await call).Status);
+    }
+
+    [Fact]
+    public async Task Three_slow_resources_share_one_budget()
+    {
+        using var e = new Env();
+        InARequest(e);
+        var held = Gate();
+        e.Fake.KvkScores.Gate = held.Task;
+        e.Fake.Kingdom.Gate = held.Task;
+        var client = e.Site.Services.GetRequiredService<IMightPulseClient>();
+
+        var first = client.GetKvkScoresAsync(1241);
+        Assert.True(await Eventually.UntilAsync(() => e.Fake.KvkScores.Calls > 0));
+        // The one second this page may wait is used up by the first resource.
+        Assert.True(
+            await Eventually.UntilAsync(() =>
+            {
+                if (!first.IsCompleted)
+                    e.Clock.Advance(TimeSpan.FromSeconds(1));
+                return first.IsCompleted;
+            })
+        );
+
+        // The clock stands still from here: the other two get nothing more to wait with and answer at once.
+        var second = client.GetKingdomAsync(1241);
+        var third = client.GetKingdomAsync(1305);
+        Assert.True(await Eventually.UntilAsync(() => second.IsCompleted && third.IsCompleted));
+
+        foreach (var result in new[] { (await first).Status, (await second).Status, (await third).Status })
+            Assert.Equal(MightPulseStatus.Pending, result);
+        var fetching = await second;
+        Assert.Equal("fetching", fetching.ErrorCode);
+        Assert.Equal(TimeSpan.FromSeconds(new SiteSettings().LivePollSeconds), fetching.RetryAfter);
+        Assert.Equal(new KingdomResource(1241).Key, fetching.ResourceKey);
+        Assert.False(held.Task.IsCompleted);
+        Assert.Equal(3, e.Lane.PendingCount);
+
+        held.SetResult();
+        Assert.True(await Eventually.UntilAsync(() => e.Lane.PendingCount == 0));
+    }
+
+    [Fact]
+    public async Task A_transient_answer_reaches_the_waiting_request_and_is_not_kept()
+    {
+        using var e = new Env();
+        InARequest(e);
+        e.Fake.AllianceMembers.Result = new(MightPulseStatus.Ok, new AllianceMembersDto { Members = [] }, AgeSeconds: 5);
+        var client = e.Site.Services.GetRequiredService<IMightPulseClient>();
+        var resource = new AllianceMembersResource(1241, "ABC");
+
+        var result = await client.GetAllianceMembersAsync(1241, "ABC");
+
+        Assert.Equal(MightPulseStatus.Ok, result.Status);
+        Assert.NotNull(result.Value);
+        Assert.Null(await e.Site.Services.GetRequiredService<StoredResourceStore>().GetAsync(resource.Key));
+
+        // Never kept: the next view fetches again.
+        await client.GetAllianceMembersAsync(1241, "ABC");
+        Assert.Equal(2, e.Fake.AllianceMembers.Calls);
+
+        // The hand-over entry does not stay in memory either.
+        var cache = e.Site.Services.GetRequiredService<MightPulseCache>();
+        var handOff = ResilientMightPulseClient.HandOffKey(resource.Key);
+        Assert.NotNull(cache.Get<AllianceMembersDto>(handOff));
+        Assert.True(
+            await Eventually.UntilAsync(() =>
+            {
+                e.Clock.Advance(ResilientMightPulseClient.HandOffTtl);
+                return cache.Get<AllianceMembersDto>(handOff) is null;
+            })
+        );
+    }
+
+    [Fact]
+    public async Task Two_waiters_on_one_transient_fetch_both_get_the_answer()
+    {
+        using var e = new Env();
+        InARequest(e);
+        var held = Gate();
+        e.Fake.AllianceMembers.Gate = held.Task;
+        e.Fake.AllianceMembers.Result = new(MightPulseStatus.Ok, new AllianceMembersDto { Members = [] }, AgeSeconds: 5);
+        var client = e.Site.Services.GetRequiredService<IMightPulseClient>();
+
+        var one = client.GetAllianceMembersAsync(1241, "ABC");
+        var two = client.GetAllianceMembersAsync(1241, "ABC");
+        Assert.True(await Eventually.UntilAsync(() => e.Fake.AllianceMembers.Calls > 0));
+        held.SetResult();
+
+        Assert.Equal(MightPulseStatus.Ok, (await one).Status);
+        Assert.Equal(MightPulseStatus.Ok, (await two).Status);
+        Assert.Equal(1, e.Fake.AllianceMembers.Calls);
+    }
+
+    [Fact]
+    public async Task A_missing_answer_is_remembered_so_the_next_view_costs_nothing()
+    {
+        using var e = new Env();
+        InARequest(e);
+        e.Fake.Player.Result = new(MightPulseStatus.NotFound);
+        var client = e.Site.Services.GetRequiredService<IMightPulseClient>();
+
+        Assert.Equal(MightPulseStatus.NotFound, (await client.GetPlayerAsync(Id)).Status);
+        Assert.Equal(MightPulseStatus.NotFound, (await client.GetPlayerAsync(Id)).Status);
+
+        Assert.Equal(1, e.Fake.Player.Calls);
+    }
+
+    // ------------------------------------------------------------------------------------- the budget itself --
+
+    [Fact]
+    public void The_budget_starts_with_the_first_call_and_only_shrinks()
+    {
+        var time = new FakeTimeProvider(Start);
+        var http = new DefaultHttpContext();
+
+        Assert.Equal(TimeSpan.FromSeconds(6), PageWaitBudget.Remaining(http, 6, time));
+        time.Advance(TimeSpan.FromSeconds(4));
+        Assert.Equal(TimeSpan.FromSeconds(2), PageWaitBudget.Remaining(http, 6, time));
+        // A later call cannot start a new budget, whatever value it is given.
+        Assert.Equal(TimeSpan.FromSeconds(2), PageWaitBudget.Remaining(http, 30, time));
+        time.Advance(TimeSpan.FromSeconds(10));
+        Assert.Equal(TimeSpan.Zero, PageWaitBudget.Remaining(http, 6, time));
+    }
+
+    [Fact]
+    public void Each_request_has_its_own_budget_and_no_request_has_none()
+    {
+        var time = new FakeTimeProvider(Start);
+        var one = new DefaultHttpContext();
+        var two = new DefaultHttpContext();
+
+        PageWaitBudget.Remaining(one, 6, time);
+        time.Advance(TimeSpan.FromSeconds(5));
+
+        Assert.Equal(TimeSpan.FromSeconds(1), PageWaitBudget.Remaining(one, 6, time));
+        Assert.Equal(TimeSpan.FromSeconds(6), PageWaitBudget.Remaining(two, 6, time));
+        Assert.Equal(TimeSpan.Zero, PageWaitBudget.Remaining(null, 6, time));
+    }
+}

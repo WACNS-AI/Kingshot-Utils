@@ -15,6 +15,13 @@ public interface IMightPulseRefresher
     /// stored copy; any other outcome leaves it as it was and is returned for the caller to report.
     /// </summary>
     Task<MightPulseResult<object>> RefreshAsync(MightPulseResource r, CallPriority p, long? userId, CancellationToken ct);
+
+    /// <summary>
+    /// The live half of a normal look-up (<c>refresh: false</c>): the website, then the API attempts, saving, the memory copy and
+    /// the negative cache, as a visitor's miss. It does not look for a stored copy and does not check for bots; whoever asks
+    /// has already decided it needs a fetch. A Transient answer is handed over briefly in memory (see <see cref="ResilientMightPulseClient.HandOffKey"/>).
+    /// </summary>
+    Task<MightPulseResult<object>> FetchMissAsync(MightPulseResource r, CancellationToken ct);
 }
 
 /// <summary>
@@ -22,7 +29,9 @@ public interface IMightPulseRefresher
 /// is served whatever its age (refreshing it is a separate, explicit action). Per call: memory (which only spares
 /// database reads), then the negative cache, then the stored copy, else the live path: gate (cached-only, then a key
 /// lease from the pool), a client built for that lease, and always the outcome reported to the pool. A key that
-/// answers 429 or is rejected is skipped and the next key is tried within the same call.
+/// answers 429 or is rejected is skipped and the next key is tried within the same call. A visitor's page does not make that
+/// live call itself: it hands the miss to the <see cref="VisitorFetchLane"/> and waits for it within the page's budget
+/// (<see cref="PageWaitBudget"/>); past the budget it gets a "fetching" result and the fetch carries on and is saved.
 /// </summary>
 public sealed class ResilientMightPulseClient(
     IMightPulseClientFactory factory,
@@ -36,7 +45,8 @@ public sealed class ResilientMightPulseClient(
     ApiCallLog? callLog = null,
     ResourceViews? views = null,
     IHttpContextAccessor? http = null,
-    IMightPulseSiteSource? siteSource = null
+    IMightPulseSiteSource? siteSource = null,
+    VisitorFetchLane? lane = null
 ) : IMightPulseClient, IMightPulseRefresher
 {
     private const int MaxAttempts = 3;
@@ -54,6 +64,16 @@ public sealed class ResilientMightPulseClient(
 
     /// <summary>The memory key of a remembered NotFound answer for a resource key.</summary>
     public static string NegativeKey(string key) => "notfound|" + key;
+
+    /// <summary>
+    /// The memory key a Transient answer fetched for the visitor lane is handed over under (a Transient answer is never stored
+    /// or cached normally). Every request waiting on that one shared fetch reads it, so it is not removed on reading: it counts as the
+    /// answer only for <see cref="HandOffTtl"/> and is removed when that has passed.
+    /// </summary>
+    public static string HandOffKey(string key) => "lane|" + key;
+
+    /// <summary>How long a handed-over Transient answer is kept: long enough for every waiting request to read it, no longer.</summary>
+    public static readonly TimeSpan HandOffTtl = TimeSpan.FromSeconds(30);
 
     public Task<MightPulseResult<PlayerDto>> GetPlayerAsync(
         string id,
@@ -153,82 +173,110 @@ public sealed class ResilientMightPulseClient(
             _ => throw new ArgumentException("Unknown resource type.", nameof(r)),
         };
 
+    public async Task<MightPulseResult<object>> FetchMissAsync(MightPulseResource r, CancellationToken ct)
+    {
+        const CallPriority p = CallPriority.Interactive;
+        return r switch
+        {
+            PlayerResource x => Box(await Player(x, p, false, null, ct, true).ConfigureAwait(false)),
+            PlayersBatchResource x => Box(await Batch(x, p, false, null, ct, true).ConfigureAwait(false)),
+            AllianceResource x => Box(await Alliance(x, p, false, null, ct, true).ConfigureAwait(false)),
+            AllianceMembersResource x => Box(await AllianceMembers(x, p, false, null, ct, true).ConfigureAwait(false)),
+            KingdomResource x => Box(await Kingdom(x, p, false, null, ct, true).ConfigureAwait(false)),
+            RanksResource x => Box(await Ranks(x, p, false, null, ct, true).ConfigureAwait(false)),
+            EventsResource x => Box(await Events(x, p, false, null, ct, true).ConfigureAwait(false)),
+            KvkResource x => Box(await Kvk(x, p, false, null, ct, true).ConfigureAwait(false)),
+            KvkScoresResource x => Box(await KvkScores(x, p, false, null, ct, true).ConfigureAwait(false)),
+            KvkMatchupsResource x => Box(await KvkMatchups(x, p, false, null, ct, true).ConfigureAwait(false)),
+            KingdomsPageResource x => Box(await KingdomsList(x, p, false, null, ct, true).ConfigureAwait(false)),
+            _ => throw new ArgumentException("Unknown resource type.", nameof(r)),
+        };
+    }
+
     private static MightPulseResult<object> Box<T>(MightPulseResult<T> r) =>
         new(r.Status, r.Value, r.IsStale, r.AgeSeconds, r.RetryAfter, r.ErrorCode, r.ResourceKey, r.DataTime, r.UpdateQueued, r.FreeCall);
 
     // Each resource is stored in its widest form so one stored copy answers every view of it.
-    private Task<MightPulseResult<PlayerDto>> Player(PlayerResource r, CallPriority p, bool refresh, long? user, CancellationToken ct) =>
-        Run(r, p, refresh, user, ct, (c, t) => c.GetPlayerAsync(r.Id, PlayerIncludes.All, r.IdType, p, t));
+    private Task<MightPulseResult<PlayerDto>> Player(PlayerResource r, CallPriority p, bool refresh, long? user, CancellationToken ct, bool miss = false) =>
+        Run(r, p, refresh, user, ct, (c, t) => c.GetPlayerAsync(r.Id, PlayerIncludes.All, r.IdType, p, t), miss);
 
     private Task<MightPulseResult<PlayersBatchDto>> Batch(
         PlayersBatchResource r,
         CallPriority p,
         bool refresh,
         long? user,
-        CancellationToken ct
-    ) => Run(r, p, refresh, user, ct, (c, t) => c.GetPlayersAsync(r.Ids, PlayerIncludes.All, p, t));
+        CancellationToken ct,
+        bool miss = false
+    ) => Run(r, p, refresh, user, ct, (c, t) => c.GetPlayersAsync(r.Ids, PlayerIncludes.All, p, t), miss);
 
     private Task<MightPulseResult<AllianceDto>> Alliance(
         AllianceResource r,
         CallPriority p,
         bool refresh,
         long? user,
-        CancellationToken ct
-    ) => Run(r, p, refresh, user, ct, (c, t) => c.GetAllianceAsync(r.Kid, r.Tag, AllianceIncludes.Info | AllianceIncludes.Roster, p, t));
+        CancellationToken ct,
+        bool miss = false
+    ) => Run(r, p, refresh, user, ct, (c, t) => c.GetAllianceAsync(r.Kid, r.Tag, AllianceIncludes.Info | AllianceIncludes.Roster, p, t), miss);
 
     private Task<MightPulseResult<AllianceMembersDto>> AllianceMembers(
         AllianceMembersResource r,
         CallPriority p,
         bool refresh,
         long? user,
-        CancellationToken ct
-    ) => Run(r, p, refresh, user, ct, (c, t) => c.GetAllianceMembersAsync(r.Kid, r.Tag, p, t));
+        CancellationToken ct,
+        bool miss = false
+    ) => Run(r, p, refresh, user, ct, (c, t) => c.GetAllianceMembersAsync(r.Kid, r.Tag, p, t), miss);
 
     private Task<MightPulseResult<KingdomPage>> KingdomsList(
         KingdomsPageResource r,
         CallPriority p,
         bool refresh,
         long? user,
-        CancellationToken ct
-    ) => Run(r, p, refresh, user, ct, (c, t) => c.GetKingdomsAsync(r.Page, r.Size, p, t));
+        CancellationToken ct,
+        bool miss = false
+    ) => Run(r, p, refresh, user, ct, (c, t) => c.GetKingdomsAsync(r.Page, r.Size, p, t), miss);
 
     private Task<MightPulseResult<KingdomDetailDto>> Kingdom(
         KingdomResource r,
         CallPriority p,
         bool refresh,
         long? user,
-        CancellationToken ct
-    ) => Run(r, p, refresh, user, ct, (c, t) => c.GetKingdomAsync(r.Kid, true, p, t));
+        CancellationToken ct,
+        bool miss = false
+    ) => Run(r, p, refresh, user, ct, (c, t) => c.GetKingdomAsync(r.Kid, true, p, t), miss);
 
-    private Task<MightPulseResult<RanksDto>> Ranks(RanksResource r, CallPriority p, bool refresh, long? user, CancellationToken ct) =>
-        Run(r, p, refresh, user, ct, (c, t) => c.GetRanksAsync(r.Kid, r.Board, RanksLimit, p, t));
+    private Task<MightPulseResult<RanksDto>> Ranks(RanksResource r, CallPriority p, bool refresh, long? user, CancellationToken ct, bool miss = false) =>
+        Run(r, p, refresh, user, ct, (c, t) => c.GetRanksAsync(r.Kid, r.Board, RanksLimit, p, t), miss);
 
     private Task<MightPulseResult<KingdomEventsDto>> Events(
         EventsResource r,
         CallPriority p,
         bool refresh,
         long? user,
-        CancellationToken ct
-    ) => Run(r, p, refresh, user, ct, (c, t) => c.GetEventsAsync(r.Kid, p, t));
+        CancellationToken ct,
+        bool miss = false
+    ) => Run(r, p, refresh, user, ct, (c, t) => c.GetEventsAsync(r.Kid, p, t), miss);
 
-    private Task<MightPulseResult<KvkDto>> Kvk(KvkResource r, CallPriority p, bool refresh, long? user, CancellationToken ct) =>
-        Run(r, p, refresh, user, ct, (c, t) => c.GetKvkAsync(r.Kid, p, t));
+    private Task<MightPulseResult<KvkDto>> Kvk(KvkResource r, CallPriority p, bool refresh, long? user, CancellationToken ct, bool miss = false) =>
+        Run(r, p, refresh, user, ct, (c, t) => c.GetKvkAsync(r.Kid, p, t), miss);
 
     private Task<MightPulseResult<KvkScoresDto>> KvkScores(
         KvkScoresResource r,
         CallPriority p,
         bool refresh,
         long? user,
-        CancellationToken ct
-    ) => Run(r, p, refresh, user, ct, (c, t) => c.GetKvkScoresAsync(r.Kid, p, t));
+        CancellationToken ct,
+        bool miss = false
+    ) => Run(r, p, refresh, user, ct, (c, t) => c.GetKvkScoresAsync(r.Kid, p, t), miss);
 
     private Task<MightPulseResult<KvkMatchupsDto>> KvkMatchups(
         KvkMatchupsResource r,
         CallPriority p,
         bool refresh,
         long? user,
-        CancellationToken ct
-    ) => Run(r, p, refresh, user, ct, (c, t) => c.GetKvkMatchupsAsync(p, t));
+        CancellationToken ct,
+        bool miss = false
+    ) => Run(r, p, refresh, user, ct, (c, t) => c.GetKvkMatchupsAsync(p, t), miss);
 
     /// <summary>
     /// Ruling R9: /v1/usage does not count against rate limits and is the admin's view of quota health, so it
@@ -249,17 +297,18 @@ public sealed class ResilientMightPulseClient(
         bool refresh,
         long? userId,
         CancellationToken ct,
-        Func<IMightPulseClient, CancellationToken, Task<MightPulseResult<T>>> call
+        Func<IMightPulseClient, CancellationToken, Task<MightPulseResult<T>>> call,
+        bool miss = false
     )
     {
         // The pool's stickiness is keyed on this too, so a resource's follow-up lands on the same API key.
         var key = resource.Key;
-        if (!refresh)
+        if (!refresh && !miss)
         {
             if (cache.Get<T>(key) is { } hit)
                 return await ServedAsync(key, hit.Result, priority, ct).ConfigureAwait(false);
-            if (cache.Get<T>(NegativeKey(key)) is { } miss && miss.Age <= NegativeTtl)
-                return miss.Result;
+            if (cache.Get<T>(NegativeKey(key)) is { } remembered && remembered.Age <= NegativeTtl)
+                return remembered.Result;
 
             if (
                 await ReadStoredAsync(key, ct).ConfigureAwait(false) is { Status: MightPulseStatus.Ok } copy
@@ -284,8 +333,13 @@ public sealed class ResilientMightPulseClient(
             return new MightPulseResult<T>(MightPulseStatus.QuotaExhausted, ErrorCode: "cached_only", ResourceKey: key);
 
         // A bot opening a page whose data is not stored gets "not available" instead of spending a call (unless allowed).
-        if (!refresh && !s.BotsMayFetchLive && IsBotVisitor())
+        if (!refresh && !miss && !s.BotsMayFetchLive && IsBotVisitor())
             return new MightPulseResult<T>(MightPulseStatus.Unavailable, ErrorCode: "bot", ResourceKey: key);
+
+        // A visitor's page does not make the outside call itself. Everything else (background work, the Refresh button, the lane's
+        // own fetch) keeps the direct path below.
+        if (!refresh && !miss && lane is not null && ApiCallSource.Now == ApiCallSource.Visitor && http?.HttpContext is not null)
+            return await ViaLaneAsync<T>(resource, priority, s, ct).ConfigureAwait(false);
 
         // A refresh asks MightPulse for recent data: the Refresh button for live data, background work for a copy at most
         // BackgroundMaxAgeMinutes old. An older copy makes MightPulse queue an update; every call counts the same either way
@@ -337,13 +391,7 @@ public sealed class ResilientMightPulseClient(
                 {
                     if (result is not null)
                         break; // the previous key's verdict is the answer
-                    if (pool.RefusedEverywhere(key))
-                        return new MightPulseResult<T>(MightPulseStatus.Forbidden, ErrorCode: "locally_refused", ResourceKey: key);
-                    var snap = pool.Snapshot();
-                    var tripped = snap.Count > 0 && snap.All(h => h.BreakerOpen);
-                    return tripped
-                        ? new MightPulseResult<T>(MightPulseStatus.Unavailable, ErrorCode: "circuit_open", ResourceKey: key)
-                        : new MightPulseResult<T>(MightPulseStatus.QuotaExhausted, ErrorCode: "no_key", ResourceKey: key);
+                    return NoKey<T>(key);
                 }
 
                 keyId = lease.KeyId;
@@ -381,12 +429,93 @@ public sealed class ResilientMightPulseClient(
                     break;
             }
 
-            return await FinishAsync(result!, resource, key, refresh, userId, keyId).ConfigureAwait(false);
+            var finished = await FinishAsync(result!, resource, key, refresh, userId, keyId).ConfigureAwait(false);
+            // A Transient answer is never kept, so the lane's waiting request gets it through a short-lived memory entry.
+            if (miss && resource.Transient && finished is { Status: MightPulseStatus.Ok, Value: not null })
+            {
+                cache.Set(HandOffKey(key), finished);
+                _ = Task.Delay(HandOffTtl, time).ContinueWith(_ => cache.Remove(HandOffKey(key)), TaskScheduler.Default);
+            }
+
+            return finished;
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested && deadline is { IsCancellationRequested: true })
         {
             return TimedOut<T>(key); // the deadline passed, not the caller: nothing is saved or remembered
         }
+    }
+
+    /// <summary>Why no key can be leased: refused everywhere, every breaker open, or simply none with room.</summary>
+    private MightPulseResult<T> NoKey<T>(string key)
+    {
+        if (pool.RefusedEverywhere(key))
+            return new MightPulseResult<T>(MightPulseStatus.Forbidden, ErrorCode: "locally_refused", ResourceKey: key);
+        var snap = pool.Snapshot();
+        var tripped = snap.Count > 0 && snap.All(h => h.BreakerOpen);
+        return tripped
+            ? new MightPulseResult<T>(MightPulseStatus.Unavailable, ErrorCode: "circuit_open", ResourceKey: key)
+            : new MightPulseResult<T>(MightPulseStatus.QuotaExhausted, ErrorCode: "no_key", ResourceKey: key);
+    }
+
+    /// <summary>True when the website source may be asked for this resource (switched on, listed for its kind, not Transient).</summary>
+    private bool SiteCanRead<T>(MightPulseResource resource, SiteSettings s) =>
+        siteSource is not null
+        && !resource.Transient
+        && s.SiteSourceEnabled
+        && MightPulseSiteSource.KindOf(resource, typeof(T)) is { } kind
+        && s.SiteSourceKinds.Contains(kind, StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// A visitor's miss: refuse at once when no fetch can happen (decided here, before anything is queued), else hand it to
+    /// the lane and wait within what is left of the page's budget. Past the budget the answer is "fetching" and the fetch
+    /// carries on, saves its result, and the next view finds it.
+    /// </summary>
+    private async Task<MightPulseResult<T>> ViaLaneAsync<T>(MightPulseResource resource, CallPriority priority, SiteSettings s, CancellationToken ct)
+    {
+        var key = resource.Key;
+        if (!SiteCanRead<T>(resource, s))
+        {
+            if (!s.MightPulseApiEnabled)
+                return new MightPulseResult<T>(MightPulseStatus.Unavailable, ErrorCode: "api_off", ResourceKey: key);
+            await pool.EnsureLoadedAsync(ct).ConfigureAwait(false);
+            if (!pool.AnyAvailable(priority, s.InteractiveDailyReserve))
+                return NoKey<T>(key);
+        }
+
+        var fetch = lane!.TryStart(resource);
+        if (fetch is null)
+            return new MightPulseResult<T>(MightPulseStatus.Unavailable, ErrorCode: "busy", ResourceKey: key);
+
+        var poll = TimeSpan.FromSeconds(Math.Max(1, s.LivePollSeconds));
+        MightPulseStatus status;
+        try
+        {
+            status = await fetch.WaitAsync(PageWaitBudget.Remaining(http?.HttpContext, s.LiveWaitSeconds, time), time, ct).ConfigureAwait(false);
+        }
+        catch (TimeoutException)
+        {
+            return new MightPulseResult<T>(MightPulseStatus.Pending, RetryAfter: poll, ErrorCode: "fetching", ResourceKey: key);
+        }
+
+        if (status == MightPulseStatus.Ok)
+        {
+            if (cache.Get<T>(key) is { } hit)
+                return await ServedAsync(key, hit.Result, priority, ct).ConfigureAwait(false);
+            if (resource.Transient && cache.Get<T>(HandOffKey(key)) is { } handed && handed.Age <= HandOffTtl)
+                return handed.Result;
+
+            // Saved but no longer in memory (pushed out by newer entries): the stored copy is the answer.
+            if (
+                await ReadStoredAsync(key, ct).ConfigureAwait(false) is { Status: MightPulseStatus.Ok } copy
+                && Deserialize<T>(copy.Json) is { } stored
+            )
+                return new MightPulseResult<T>(MightPulseStatus.Ok, stored, false, copy.DataAgeSeconds, ResourceKey: key, DataTime: copy.DataTime);
+            return new MightPulseResult<T>(MightPulseStatus.Unavailable, ErrorCode: "fetch_lost", ResourceKey: key);
+        }
+
+        if (cache.Get<T>(NegativeKey(key)) is { } remembered && remembered.Age <= NegativeTtl)
+            return remembered.Result;
+        return new MightPulseResult<T>(status, RetryAfter: status == MightPulseStatus.Pending ? poll : null, ResourceKey: key);
     }
 
     private static MightPulseResult<T> TimedOut<T>(string key) =>

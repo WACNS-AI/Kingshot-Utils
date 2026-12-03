@@ -33,6 +33,10 @@ public sealed class SettingsForm
     public int? TrafficMaxWindowDays { get; set; }
     public int? UsageCheckSeconds { get; set; }
     public int? VisitorFetchSeconds { get; set; }
+    public int? LiveWaitSeconds { get; set; }
+    public int? VisitorLaneWorkers { get; set; }
+    public int? VisitorLaneCapacity { get; set; }
+    public int? LivePollSeconds { get; set; }
     public int? RequestDeadlinePublicSeconds { get; set; }
     public int? RequestDeadlineAdminSeconds { get; set; }
     public int? RequestDeadlineLongSeconds { get; set; }
@@ -65,6 +69,10 @@ public sealed class SettingsForm
             TrafficMaxWindowDays = s.TrafficMaxWindowDays,
             UsageCheckSeconds = s.UsageCheckSeconds,
             VisitorFetchSeconds = s.VisitorFetchSeconds,
+            LiveWaitSeconds = s.LiveWaitSeconds,
+            VisitorLaneWorkers = s.VisitorLaneWorkers,
+            VisitorLaneCapacity = s.VisitorLaneCapacity,
+            LivePollSeconds = s.LivePollSeconds,
             RequestDeadlinePublicSeconds = s.RequestDeadlinePublicSeconds,
             RequestDeadlineAdminSeconds = s.RequestDeadlineAdminSeconds,
             RequestDeadlineLongSeconds = s.RequestDeadlineLongSeconds,

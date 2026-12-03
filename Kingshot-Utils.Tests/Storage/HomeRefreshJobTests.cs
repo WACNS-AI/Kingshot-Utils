@@ -30,6 +30,8 @@ public class HomeRefreshJobTests : IClassFixture<SiteFactory>
         public List<string> Keys { get; } = [];
         public List<(CallPriority P, long? U)> Meta { get; } = [];
 
+        public Task<MightPulseResult<object>> FetchMissAsync(MightPulseResource r, CancellationToken ct) => throw new NotSupportedException();
+
         public Task<MightPulseResult<object>> RefreshAsync(MightPulseResource r, CallPriority p, long? userId, CancellationToken ct)
         {
             Keys.Add(r.Key);
