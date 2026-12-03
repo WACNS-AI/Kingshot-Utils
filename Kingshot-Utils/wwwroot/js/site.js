@@ -381,6 +381,8 @@
             document.title = next.title;
         }
         enhance(main);
+        // The blocks below that wire up page content once at load listen for this, so what was swapped in works like the original.
+        document.dispatchEvent(new CustomEvent("ks:swapped", { detail: main }));
         window.scrollTo(x, y);
         return true;
     }
@@ -725,12 +727,17 @@
 // Sign-up hours are asked in UTC (the game's clock); each hour also shows the visitor's own time under it.
 (function () {
     "use strict";
-    Array.prototype.forEach.call(document.querySelectorAll("[data-utc-instant]"), function (el) {
-        var local = new Date(el.getAttribute("data-utc-instant"));
-        if (!local.getTimezoneOffset()) return;
-        var h = local.getHours(), m = local.getMinutes();
-        el.textContent = (h < 10 ? "0" : "") + h + (m ? ":" + (m < 10 ? "0" : "") + m : "");
-    });
+    function utcHours(root) {
+        Array.prototype.forEach.call(root.querySelectorAll("[data-utc-instant]"), function (el) {
+            var local = new Date(el.getAttribute("data-utc-instant"));
+            if (!local.getTimezoneOffset()) return;
+            var h = local.getHours(), m = local.getMinutes();
+            el.textContent = (h < 10 ? "0" : "") + h + (m ? ":" + (m < 10 ? "0" : "") + m : "");
+        });
+    }
+    utcHours(document);
+    // Content swapped in by a refresh or the fetching poller (the swap helper announces it with ks:swapped).
+    document.addEventListener("ks:swapped", function (e) { utcHours(e.detail); });
 })();
 
 // Owner pages: open a folded settings group when one of its fields fails validation, so the browser can show
@@ -747,11 +754,16 @@
 
     // Search index rebuild (crawler page): while it runs in the background, show its progress every few seconds and
     // reload once it has ended, so the page shows the result and the button again.
-    var rebuild = document.querySelector('[data-rebuild-status="running"][data-rebuild-url]');
-    if (rebuild) {
+    function initRebuild(root) {
+    var rebuild = root.querySelector('[data-rebuild-status="running"][data-rebuild-url]');
+    if (rebuild && rebuild.dataset.ksBound !== "1") {
+        rebuild.dataset.ksBound = "1";
         var numbers = new Intl.NumberFormat("en-US");
         var template = rebuild.getAttribute("data-rebuild-template") || "";
         var poll = function () {
+            if (!rebuild.isConnected) {
+                return; // swapped out: the new element has its own poller
+            }
             fetch(rebuild.getAttribute("data-rebuild-url"), { headers: { "Accept": "application/json" }, credentials: "same-origin" })
                 .then(function (res) { return res.ok ? res.json() : null; })
                 .then(function (s) {
@@ -788,10 +800,13 @@
         };
         setTimeout(poll, 3000);
     }
+    }
 
     // Start from zero (owner): "All" ticks and unticks the four group boxes, and a group box untick clears "All".
-    var resetForm = document.querySelector("[data-reset-form]");
-    if (resetForm) {
+    function initReset(root) {
+    var resetForm = root.querySelector("[data-reset-form]");
+    if (resetForm && resetForm.dataset.ksBound !== "1") {
+        resetForm.dataset.ksBound = "1";
         var allBox = resetForm.querySelector("[data-reset-all]");
         var groupBoxes = resetForm.querySelectorAll("[data-reset-group-box]");
         if (allBox) {
@@ -807,10 +822,14 @@
     }
 
     // The data wipe (start from zero page): while it runs, show its progress every two seconds and reload when it ends.
-    var wipe = document.querySelector('[data-reset-status="running"][data-reset-url]');
-    if (wipe) {
+    var wipe = root.querySelector('[data-reset-status="running"][data-reset-url]');
+    if (wipe && wipe.dataset.ksBound !== "1") {
+        wipe.dataset.ksBound = "1";
         var wipeTemplate = wipe.getAttribute("data-reset-template") || "";
         var wipePoll = function () {
+            if (!wipe.isConnected) {
+                return;
+            }
             fetch(wipe.getAttribute("data-reset-url"), { headers: { "Accept": "application/json" }, credentials: "same-origin" })
                 .then(function (res) { return res.ok ? res.json() : null; })
                 .then(function (s) {
@@ -833,6 +852,14 @@
         };
         setTimeout(wipePoll, 2000);
     }
+    }
+
+    function initOwnerPage(root) {
+        initRebuild(root);
+        initReset(root);
+    }
+    initOwnerPage(document);
+    document.addEventListener("ks:swapped", function (e) { initOwnerPage(e.detail); });
 })();
 
 // Live search: a field with data-suggest-url shows stored matches under it while the visitor types, so results
@@ -843,6 +870,10 @@
     var seq = 0;
 
     function setup(input) {
+        if (input.dataset.suggestReady === "1") {
+            return; // already wired (a page swapped in again, or the initializer ran twice)
+        }
+        input.dataset.suggestReady = "1";
         var url = input.getAttribute("data-suggest-url");
         var min = parseInt(input.getAttribute("data-suggest-min") || "1", 10);
         var form = input.form;
@@ -954,7 +985,13 @@
                 close();
             }
         });
-        document.addEventListener("click", function (e) {
+        document.addEventListener("click", function onClick(e) {
+            if (!input.isConnected) {
+                document.removeEventListener("click", onClick); // the field was swapped out
+                box.remove();
+                status.remove();
+                return;
+            }
             if (!box.contains(e.target) && e.target !== input) close();
         });
         if (form) {
@@ -962,7 +999,13 @@
         }
     }
 
-    Array.prototype.forEach.call(document.querySelectorAll("input[data-suggest-url]"), setup);
+    function setupAll(root) {
+        Array.prototype.forEach.call(root.querySelectorAll("input[data-suggest-url]"), setup);
+    }
+
+    setupAll(document);
+    // Fields in content swapped in by a refresh or the fetching poller.
+    document.addEventListener("ks:swapped", function (e) { setupAll(e.detail); });
 })();
 
 /* ==== kc batch 2: home ==== */
@@ -976,6 +1019,10 @@
     }
 
     function guard(form) {
+        if (form.dataset.kcGuarded === "1") {
+            return;
+        }
+        form.dataset.kcGuarded = "1";
         form.addEventListener("submit", function (event) {
             var button = claimButton(form);
             if (!button) {
@@ -992,8 +1039,14 @@
     }
 
     // Bound on the form itself (not on document), so it does not compete with the page-wide submit handlers above.
+    function guardAll(root) {
+        Array.prototype.forEach.call(root.querySelectorAll('form[action="/home/claim"]'), guard);
+    }
+
     if (document.querySelectorAll) {
-        Array.prototype.forEach.call(document.querySelectorAll('form[action="/home/claim"]'), guard);
+        guardAll(document);
+        // Forms in content swapped in by a refresh or the fetching poller.
+        document.addEventListener("ks:swapped", function (e) { guardAll(e.detail); });
     }
 
     window.addEventListener("pageshow", function (event) {
