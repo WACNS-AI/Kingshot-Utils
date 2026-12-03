@@ -306,14 +306,15 @@ public class ClaimRunWorkerTests
     }
 
     [Fact]
-    public async Task A_finish_that_keeps_failing_is_tried_again_at_the_next_tick()
+    public async Task A_finish_that_keeps_failing_is_tried_again_after_thirty_seconds_not_an_hour()
     {
         using var env = await WithPlayerAsync();
 
-        var (run, store, _) = await RunWithFlakyStoreAsync(env, finishFailures: 5, resultFailures: 0, ClaimRunWorker.PruneEvery);
+        var (run, store, _) = await RunWithFlakyStoreAsync(env, finishFailures: 5, resultFailures: 0, TimeSpan.FromSeconds(30));
 
         Assert.Equal("done", run.Status);
-        Assert.True(store.FinishCalls >= 6); // five tries with waits in between, then the tick
+        Assert.True(store.FinishCalls >= 6); // five tries with waits in between, then the owed tick
+        Assert.True(env.Clock.GetUtcNow() - RedeemEnv.T0 < ClaimRunWorker.PruneEvery); // well before the hourly prune
     }
 
     [Fact]

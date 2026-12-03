@@ -25,12 +25,15 @@ public sealed class ClaimRunWorker(
 ) : BackgroundService
 {
     public static readonly TimeSpan PruneEvery = TimeSpan.FromHours(1);
+
+    // How often a finish that could not be written is tried again; internal, not a limit an owner tunes.
+    private static readonly TimeSpan OwedEvery = TimeSpan.FromSeconds(30);
     private static readonly TimeSpan RetryAfter = TimeSpan.FromSeconds(5);
 
     // Internal retries of one database write, not a limit an owner tunes: this many tries, waiting 1 s, 2 s, 3 s... between them.
     private const int WriteAttempts = 5;
 
-    // Runs whose finish could not be written even after the retries, with the stop to write. Retried at every periodic tick.
+    // Runs whose finish could not be written even after the retries, with the stop to write. Retried every OwedEvery.
     // Not kept across a restart: start-up marks every active run interrupted and frees its user.
     private readonly ConcurrentDictionary<long, ClaimStop> _finishOwed = new();
 
@@ -67,19 +70,19 @@ public sealed class ClaimRunWorker(
         DbLane.RunInBackgroundAsync(async () =>
         {
             var prune = JobLoop.RunAsync("claim-run-prune", PruneEvery, time, logger, PruneAsync, stoppingToken);
+            var owed = JobLoop.RunAsync("claim-run-owed", OwedEvery, time, logger, RetryOwedFinishesAsync, stoppingToken);
             try
             {
                 await ProcessAsync(stoppingToken).ConfigureAwait(false);
             }
             finally
             {
-                await prune.ConfigureAwait(false);
+                await Task.WhenAll(prune, owed).ConfigureAwait(false);
             }
         });
 
     private async Task PruneAsync(CancellationToken ct)
     {
-        await RetryOwedFinishesAsync(ct).ConfigureAwait(false);
         var keep = (await settings.GetAsync(ct).ConfigureAwait(false)).ClaimRunKeepDays;
         await store.PruneAsync(Math.Max(SiteSettings.MinClaimRunKeepDays, keep), ct).ConfigureAwait(false);
     }
@@ -99,7 +102,7 @@ public sealed class ClaimRunWorker(
             }
             catch (Exception ex)
             {
-                logger?.LogWarning(ex, "Claim run {RunId} still could not be finished; it will be tried at the next tick", runId);
+                logger?.LogWarning(ex, "Claim run {RunId} still could not be finished; it will be tried again shortly", runId);
             }
         }
     }
