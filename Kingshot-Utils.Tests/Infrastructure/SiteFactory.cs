@@ -150,6 +150,15 @@ public sealed class SiteFactory : WebApplicationFactory<Program>
         var env = host.Services.GetRequiredService<IWebHostEnvironment>();
         _fileProvidersToDispose?.Add(env.ContentRootFileProvider);
         _fileProvidersToDispose?.Add(env.WebRootFileProvider);
+        // The Development host also reads the user-secrets file with reloadOnChange: its PhysicalFileProvider and the watcher on
+        // the secrets folder belong to the config source, and nothing disposes them (the config provider only drops its
+        // change-token registration). Where that file exists (this Windows PC, not CI) the watcher's pending ReadDirectoryChangesW
+        // keeps the ExecutionContext, and through it the whole disposed site, reachable for good (found with a heap dump).
+        if (host.Services.GetService<IConfiguration>() is IConfigurationRoot root)
+        {
+            foreach (var provider in root.Providers.OfType<FileConfigurationProvider>())
+                _fileProvidersToDispose?.Add(provider.Source.FileProvider);
+        }
         _host = host;
         return host;
     }
