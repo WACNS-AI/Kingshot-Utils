@@ -33,7 +33,7 @@ The site limits how many requests one address may make. A load run comes from on
 4. Set **Page and call requests per minute, per address (whole site)** to **6000** (its maximum; the default is 600).
 5. Save, run the test, and then put both values back to what you wrote down.
 
-Before you record a baseline, check that the **Refused (429)** column is **0** on the **All pages** row. If it is not, the script prints a warning: the numbers measure the site's rate limit, not page speed. Fix the limits and run again. Do not record a baseline with refused answers in it.
+Before you record a baseline, check that the **Refused (429)** column is **0** on **every row**, each page as well as **All pages** (one page can be refused while the total stays low). If the total is above 1%, the script also prints a warning: the numbers measure the site's rate limit, not page speed. Fix the limits and run again. Do not record a baseline with refused answers in it.
 
 ## The command
 
