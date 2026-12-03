@@ -22,12 +22,6 @@ public sealed class SiteFactory : WebApplicationFactory<Program>
     private Action<IServiceCollection>? _configureTestServices;
     private int _databaseReturned;
 
-    /// <summary>
-    /// Test sites do not watch their settings files for changes. Each watcher is a thread of its own on Linux and outlives the
-    /// site's disposal, keeping the site's services alive with it: one leaked thread and several megabytes per test.
-    /// </summary>
-    static SiteFactory() => Environment.SetEnvironmentVariable("DOTNET_hostBuilder__reloadConfigOnChange", "false");
-
     public SiteFactory()
     {
         var config = new ConfigurationBuilder().AddUserSecrets<SiteFactory>(optional: true).AddEnvironmentVariables().Build();
