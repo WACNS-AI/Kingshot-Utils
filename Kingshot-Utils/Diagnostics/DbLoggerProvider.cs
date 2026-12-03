@@ -134,13 +134,25 @@ public sealed class DbLogWriter(DbLogQueue queue, IMySqlDb db, ISiteSettingsServ
     private readonly SemaphoreSlim _gate = new(1, 1);
     private DateTime _lastPrune = DateTime.MinValue;
 
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    protected override Task ExecuteAsync(CancellationToken stoppingToken) => DbLane.RunInBackgroundAsync(() => WriteLoopAsync(stoppingToken));
+
+    private async Task WriteLoopAsync(CancellationToken stoppingToken)
     {
         using var timer = new PeriodicTimer(FlushEvery, time);
         try
         {
             while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false))
-                await FlushAsync(stoppingToken).ConfigureAwait(false);
+            {
+                try
+                {
+                    await FlushAsync(stoppingToken).ConfigureAwait(false);
+                }
+                catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
+                {
+                    // Not through ILogger (that would feed this same writer); the next tick tries again.
+                    Console.Error.WriteLine($"DbLogWriter: a flush failed ({ex.GetType().Name}: {ex.Message}); it will retry at the next tick");
+                }
+            }
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { }
 

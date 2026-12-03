@@ -262,7 +262,7 @@ public sealed class DataReset(IMySqlDb db, SearchRebuildJob rebuild, AuditLog au
         }
 
         lock (_gate)
-            _running = Task.Run(() => RunAsync(token, chosen, tables, actor, stopping), CancellationToken.None);
+            _running = DbLane.RunInBackgroundAsync(() => RunAsync(token, chosen, tables, actor, stopping));
         return true;
     }
 
@@ -391,7 +391,9 @@ public sealed class DataReset(IMySqlDb db, SearchRebuildJob rebuild, AuditLog au
     /// Puts back a seed row a wipe emptied when the site stopped between its TRUNCATE and its INSERT (without the
     /// <c>search_rebuild_state</c> row a rebuild could never start again).
     /// </summary>
-    public async Task StartAsync(CancellationToken cancellationToken)
+    public Task StartAsync(CancellationToken cancellationToken) => DbLane.RunInBackgroundAsync(() => RestoreSeedRowsAsync(cancellationToken));
+
+    private async Task RestoreSeedRowsAsync(CancellationToken cancellationToken)
     {
         foreach (var (table, seed) in DataGroups.Seeds)
         {
