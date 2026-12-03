@@ -151,6 +151,9 @@ jobs:
         env:
           ConnectionStrings__TestServer: Server=127.0.0.1;Port=3306;User ID=root;Password=test
           SITE_LEAK_REPORT: ${{ runner.temp }}/site-leaks.txt
+          # 3 GB heap limit (hex bytes) for each .NET process in this step. Without one the collector lets the test
+          # process fill the runner's 8 GB before it cleans up, and MySQL and the tests then fight over swap.
+          DOTNET_GCHeapHardLimit: "0xC0000000"
         run: |
           # Probe for the suite's freezes (every few minutes both running tests stall together, longer each time): one
           # line every 5 seconds with how long a new connection plus a trivial query takes, memory, swap, load, I/O wait
