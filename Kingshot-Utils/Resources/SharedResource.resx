@@ -73,6 +73,7 @@
   <data name="Admin.Done.cached-on" xml:space="preserve"><value>Cached-only mode is on. The site now serves saved data and makes no live calls.</value></data>
   <data name="Admin.Done.cached-off" xml:space="preserve"><value>Cached-only mode is off. Live calls are allowed again.</value></data>
   <data name="Admin.Done.password" xml:space="preserve"><value>Password changed. Use the new one next time you sign in.</value></data>
+  <data name="Admin.Done.checking" xml:space="preserve"><value>Check started. Reload in a moment to see the result.</value></data>
   <data name="Admin.Error.SiteName" xml:space="preserve"><value>Enter a site name of up to 60 characters.</value></data>
   <data name="Admin.Error.LocalizedSiteName" xml:space="preserve"><value>Enter a name of up to 60 characters for each language.</value></data>
   <data name="Admin.Error.BannerTooLong" xml:space="preserve"><value>The banner is too long. Keep it under 280 characters.</value></data>
@@ -433,6 +434,7 @@
   <data name="Admin.Keys.Tier.unknown" xml:space="preserve"><value>Plan not checked</value></data>
   <data name="Admin.Keys.CheckTier" xml:space="preserve"><value>Check plan</value></data>
   <data name="Admin.Keys.Done.checked" xml:space="preserve"><value>Plan checked.</value></data>
+  <data name="Admin.Keys.Done.checking" xml:space="preserve"><value>Check started. Reload in a moment to see the result.</value></data>
   <data name="Admin.Keys.Done.check-failed" xml:space="preserve"><value>The plan could not be checked. Try again in a moment.</value></data>
   <data name="Admin.Keys.State.undecryptable" xml:space="preserve"><value>Can't be decrypted</value></data>
   <data name="Admin.Keys.UndecryptableNote" xml:space="preserve"><value>This key was saved under a different Secrets:MasterKey, so it can't be read and is not being used. It has not been disabled. Restore the original master key and it works again.</value></data>
@@ -1164,6 +1166,11 @@
   <data name="Admin.Usage.KeysReported" xml:space="preserve"><value>Live quota reported by {0} of {1} enabled keys. Totals count each Discord account once.</value></data>
   <data name="Admin.Usage.KeyBreakdown" xml:space="preserve"><value>API keys</value></data>
   <data name="Admin.Usage.KeyUnavailable" xml:space="preserve"><value>Usage unavailable</value></data>
+  <data name="Admin.Usage.NeverChecked" xml:space="preserve"><value>Usage not checked yet.</value></data>
+  <data name="Admin.Usage.CheckedAt" xml:space="preserve"><value>Last checked</value></data>
+  <data name="Admin.Usage.Checking" xml:space="preserve"><value>Checking now…</value></data>
+  <data name="Admin.Usage.CheckFailed" xml:space="preserve"><value>The last check failed</value></data>
+  <data name="Admin.Usage.CheckNow" xml:space="preserve"><value>Check now</value></data>
   <data name="Admin.Usage.SiteToday" xml:space="preserve"><value>Website today: {0} answered, {1} not used (missed or failed, then the API was asked).</value></data>
   <data name="Admin.Usage.Set.SiteUrl" xml:space="preserve"><value>Website address</value></data>
   <data name="Admin.Usage.Set.SiteKinds" xml:space="preserve"><value>Read from the website</value></data>

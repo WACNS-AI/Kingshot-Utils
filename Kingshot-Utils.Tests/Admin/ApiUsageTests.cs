@@ -62,6 +62,7 @@ public class ApiUsageTests
             );
         });
         var admin = await AdminSession.SignedInAsync(f);
+        await UsageCheckTestSupport.CheckedAsync(f);
 
         var html = await (await admin.GetAsync("/admin/usage")).Content.ReadAsStringAsync();
 
@@ -73,9 +74,9 @@ public class ApiUsageTests
         var keysHtml = await (await admin.GetAsync("/admin/keys")).Content.ReadAsStringAsync();
         Assert.Contains("data-keys-total-quota", keysHtml);
         Assert.Contains("1,000 / 10,000", keysHtml);
-        Assert.Equal(2, one.Usage.Calls);
-        Assert.Equal(2, two.Usage.Calls);
-        Assert.Equal(2, missing.Usage.Calls);
+        Assert.Equal(1, one.Usage.Calls);
+        Assert.Equal(1, two.Usage.Calls);
+        Assert.Equal(1, missing.Usage.Calls);
     }
 
     [Fact]
@@ -100,7 +101,7 @@ public class ApiUsageTests
         {
             [1] = one,
             [2] = two,
-        })).GetAsync();
+        }), TimeProvider.System).GetAsync();
 
         Assert.Equal((3_000L, 15_000L, 30L, 180L),
             (usage.DailyUsed, usage.DailyLimit, usage.MinuteUsed, usage.MinuteLimit));

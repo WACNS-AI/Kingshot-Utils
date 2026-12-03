@@ -253,9 +253,21 @@ public class AdminPageTests
     public async Task Status_shows_the_key_tier(bool? mighty, string tier, string text)
     {
         var fake = new FakeMightPulseClient();
-        fake.Usage.Returns(new UsageDto { Ok = true, Mighty = mighty });
-        using var f = FactoryWith(fake);
+        fake.Usage.Returns(new UsageDto
+        {
+            Ok = true,
+            Mighty = mighty,
+            Daily = new UsageWindowDto { Used = 1, Limit = 10 },
+            Minute = new UsageWindowDto { Used = 1, Limit = 10 },
+        });
+        using var f = new SiteFactory().ConfigureTestServices(s =>
+        {
+            s.AddSingleton<IMightPulseClientFactory>(new FakeMightPulseClientFactory(fake));
+            s.AddSingleton<IApiKeyTester>(new UsageCheckTestSupport.FixedApiKeyTester(MightPulseStatus.Ok, false));
+        });
+        await f.Services.GetRequiredService<ApiKeyStore>().AddAsync("main", "kss_abcdef1234567890WXYZ");
         var owner = await AdminSession.SignedInAsync(f);
+        await UsageCheckTestSupport.CheckedAsync(f);
 
         var html = await (await owner.GetAsync("/admin/status")).Content.ReadAsStringAsync();
 
@@ -677,19 +689,16 @@ public class AdminPageTests
     }
 
     [Fact]
-    public async Task Pages_other_than_status_do_not_call_the_usage_endpoint()
+    public async Task Admin_pages_never_call_the_usage_endpoint_while_rendering()
     {
         var fake = new FakeMightPulseClient();
         using var f = FactoryWith(fake);
         var owner = await AdminSession.SignedInAsync(f);
         var before = fake.Usage.Calls;
 
-        foreach (var url in new[] { "/admin/settings", "/admin/controls", "/admin/password" })
+        foreach (var url in new[] { "/admin/settings", "/admin/controls", "/admin/password", "/admin/status" })
             Assert.Equal(HttpStatusCode.OK, (await owner.GetAsync(url)).StatusCode);
         Assert.Equal(before, fake.Usage.Calls);
-
-        Assert.Equal(HttpStatusCode.OK, (await owner.GetAsync("/admin/status")).StatusCode);
-        Assert.Equal(before + 1, fake.Usage.Calls);
     }
 
     [Fact]
@@ -701,6 +710,7 @@ public class AdminPageTests
         using var f = new SiteFactory().ConfigureTestServices(s =>
         {
             s.AddSingleton<IMightPulseClient>(new FakeMightPulseClient());
+            s.AddSingleton<IMightPulseClientFactory>(new FakeMightPulseClientFactory(new FakeMightPulseClient()));
             s.AddSingleton<IApiKeyStore>(keys);
         });
         var settings = f.Services.GetRequiredService<ISiteSettingsService>();
@@ -726,6 +736,7 @@ public class AdminPageTests
         using var f = new SiteFactory().ConfigureTestServices(s =>
         {
             s.AddSingleton<IMightPulseClient>(new FakeMightPulseClient());
+            s.AddSingleton<IMightPulseClientFactory>(new FakeMightPulseClientFactory(new FakeMightPulseClient()));
             s.AddSingleton<IApiKeyStore>(keys);
         });
         var owner = await AdminSession.SignedInAsync(f);

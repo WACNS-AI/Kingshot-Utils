@@ -33,7 +33,7 @@ public sealed class AdminController(
     TimeProvider time
 ) : Controller
 {
-    private static readonly string[] DoneCodes = ["saved", "cache", "cached-on", "cached-off", "password"];
+    private static readonly string[] DoneCodes = ["saved", "cache", "cached-on", "cached-off", "password", "checking"];
     private static readonly char[] CultureSeparators = [',', ';', ' ', '\n', '\r', '\t'];
 
     private string ClientKey => HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
@@ -47,7 +47,7 @@ public sealed class AdminController(
 
     private static bool InRange(int value, int min, int max) => value >= min && value <= max;
 
-    // Only the Status page calls the usage endpoint; the other pages render without a MightPulse call.
+    // No page calls the usage endpoint while it renders: usage shown is the last finished check (see ApiKeyUsageService).
     private async Task<AdminPageModel> PageAsync(
         AdminTab tab,
         SiteSettings settings,

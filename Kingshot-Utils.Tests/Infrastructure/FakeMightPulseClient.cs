@@ -213,6 +213,14 @@ public sealed class FakeMightPulseClient : IMightPulseClient
         CancellationToken ct = default
     ) => Task.FromResult(KvkMatchups.Next(priority));
 
-    public Task<MightPulseResult<UsageDto>> GetUsageAsync(CancellationToken ct = default) =>
-        Task.FromResult(Usage.Next(CallPriority.Interactive));
+    /// <summary>When set, GetUsageAsync waits for it after counting the call. A gate that never opens models an outside service that never answers.</summary>
+    public Task? UsageGate { get; set; }
+
+    public async Task<MightPulseResult<UsageDto>> GetUsageAsync(CancellationToken ct = default)
+    {
+        var r = Usage.Next(CallPriority.Interactive);
+        if (UsageGate is { } gate)
+            await gate.WaitAsync(ct);
+        return r;
+    }
 }
