@@ -153,6 +153,36 @@ public class SiteSettingsDeadlineTests
     }
 
     [Fact]
+    public async Task A_stored_pair_that_already_breaks_the_rule_does_not_block_saving_other_settings()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Alliance.Returns(new AllianceDto());
+        using var f = FactoryWith(fake);
+        await f.Services.GetRequiredService<ISiteSettingsService>().SaveAsync(new SiteSettings { LiveWaitSeconds = 9, RequestDeadlinePublicSeconds = 10 });
+        var owner = await AdminSession.SignedInAsync(f);
+
+        // Neither of the two is changed by this save, so the stored pair is let through as it is.
+        var res = await owner.PostFormAsync(
+            "/admin/settings",
+            "/admin/settings",
+            Form(new() { ["LiveWaitSeconds"] = "9", ["RequestDeadlinePublicSeconds"] = "10", ["ListPageSize"] = "33" })
+        );
+
+        Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
+        var s = await Settings(f);
+        Assert.Equal(33, s.ListPageSize);
+        Assert.Equal((9, 10), (s.LiveWaitSeconds, s.RequestDeadlinePublicSeconds));
+
+        // Touching one of them leaves the pair broken, so that is refused.
+        var again = await owner.PostFormAsync(
+            "/admin/settings",
+            "/admin/settings",
+            Form(new() { ["LiveWaitSeconds"] = "9", ["RequestDeadlinePublicSeconds"] = "9" })
+        );
+        Assert.Contains("data-admin-error=\"LiveWaitBelowDeadline\"", await again.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
     public async Task Omitted_fields_keep_the_stored_values()
     {
         var fake = new FakeMightPulseClient();

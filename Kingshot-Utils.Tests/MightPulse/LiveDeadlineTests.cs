@@ -97,6 +97,91 @@ public class LiveDeadlineTests : IClassFixture<SiteFactory>
         Assert.Equal(18, Assert.Single(_factory.Waits)); // 20 s left, less two seconds; never the full 60
     }
 
+    /// <summary>A website read that takes <c>cost</c> of the fake clock and has no answer, so the API is asked after it.</summary>
+    private sealed class SlowSite(FakeTimeProvider time, TimeSpan cost) : IMightPulseSiteSource
+    {
+        public Task<SiteFetch<T>> TryGetAsync<T>(MightPulseResource resource, CancellationToken ct)
+        {
+            time.Advance(cost);
+            return Task.FromResult(new SiteFetch<T>(SiteOutcome.Skipped));
+        }
+    }
+
+    private (ResilientMightPulseClient Client, BackgroundRefreshQueue Queue) ClientWith(IMightPulseSiteSource site)
+    {
+        ResilientMightPulseClient? client = null;
+        var queue = new BackgroundRefreshQueue(() => client!, time: _time);
+        client = new ResilientMightPulseClient(
+            _factory, _pool, new MightPulseCache(_time), _stored, _settings, _time, siteSource: site, refreshQueue: queue
+        );
+        return (client, queue);
+    }
+
+    [Fact]
+    public async Task The_wait_is_measured_when_the_call_is_made_not_when_the_fetch_started()
+    {
+        _api.Player.Returns(new PlayerDto());
+        var (client, _) = ClientWith(new SlowSite(_time, TimeSpan.FromSeconds(12)));
+        using var source = ApiCallSource.Use(ApiCallSource.RefreshButton);
+        using var deadline = LiveDeadline.Use(_time.GetUtcNow().AddSeconds(20));
+
+        var r = await client.RefreshAsync(Player("1"), CallPriority.Interactive, null, CancellationToken.None);
+
+        Assert.True(r.IsOk);
+        Assert.Equal(6, Assert.Single(_factory.Waits)); // 8 s were left after the website read, less two seconds (not 18)
+    }
+
+    [Fact]
+    public async Task With_almost_nothing_left_a_refresh_makes_no_paid_call_and_still_gets_its_follow_up()
+    {
+        _api.Player.Returns(new PlayerDto());
+        var (client, queue) = ClientWith(new SlowSite(_time, TimeSpan.FromSeconds(18)));
+        using var source = ApiCallSource.Use(ApiCallSource.RefreshButton);
+        using var deadline = LiveDeadline.Use(_time.GetUtcNow().AddSeconds(20));
+
+        var r = await client.RefreshAsync(Player("1"), CallPriority.Interactive, null, CancellationToken.None);
+
+        Assert.Equal(MightPulseStatus.Unavailable, r.Status);
+        Assert.Equal("timeout", r.ErrorCode);
+        Assert.Equal(0, _api.TotalCalls);
+        Assert.Empty(_factory.Requests);
+        Assert.True(queue.IsQueued(Player("1").Key));
+    }
+
+    [Fact]
+    public async Task A_refresh_cut_by_the_deadline_queues_a_follow_up_once()
+    {
+        _api.PlayerGate = new TaskCompletionSource().Task; // the call never completes
+        var (client, queue) = ClientWith(new ScriptedSiteSource());
+        using var source = ApiCallSource.Use(ApiCallSource.RefreshButton);
+        using var deadline = LiveDeadline.Use(_time.GetUtcNow().AddSeconds(20));
+
+        var pending = client.RefreshAsync(Player("1"), CallPriority.Interactive, null, CancellationToken.None);
+        Assert.True(await Eventually.UntilAsync(() => _api.Player.Calls > 0));
+        _time.Advance(TimeSpan.FromSeconds(20));
+        var r = await pending;
+
+        Assert.Equal("timeout", r.ErrorCode);
+        Assert.True(queue.IsQueued(Player("1").Key));
+        Assert.Equal(1, queue.PendingCount); // de-duplicated: a second cut of the same key adds nothing
+    }
+
+    [Fact]
+    public async Task A_plain_visitor_fetch_cut_by_the_deadline_queues_no_follow_up()
+    {
+        _api.PlayerGate = new TaskCompletionSource().Task;
+        var (client, queue) = ClientWith(new ScriptedSiteSource());
+        using var source = ApiCallSource.Use(ApiCallSource.Visitor);
+        using var deadline = LiveDeadline.Use(_time.GetUtcNow().AddSeconds(20));
+
+        var pending = client.RefreshAsync(Player("1"), CallPriority.Interactive, null, CancellationToken.None);
+        Assert.True(await Eventually.UntilAsync(() => _api.Player.Calls > 0));
+        _time.Advance(TimeSpan.FromSeconds(20));
+        await pending;
+
+        Assert.Equal(0, queue.PendingCount);
+    }
+
     [Fact]
     public async Task A_plain_visitor_fetch_inside_a_deadline_sends_no_wait()
     {

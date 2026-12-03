@@ -235,8 +235,11 @@ public sealed class AdminController(
         // the wait must end at least two seconds before the public page deadline (checked on the values that would be saved).
         var effectiveWait = form.LiveWaitSeconds ?? current.LiveWaitSeconds;
         var effectiveDeadline = form.RequestDeadlinePublicSeconds ?? current.RequestDeadlinePublicSeconds;
+        // Only when this save touches one of the two: a stored pair that already breaks the rule must not block saving anything else.
         if (
-            !errors.Contains("LiveWaitSecondsRange")
+            (form.LiveWaitSeconds is { } newWait && newWait != current.LiveWaitSeconds
+                || form.RequestDeadlinePublicSeconds is { } newDeadline && newDeadline != current.RequestDeadlinePublicSeconds)
+            && !errors.Contains("LiveWaitSecondsRange")
             && !errors.Contains("RequestDeadlinePublicSecondsRange")
             && effectiveWait > effectiveDeadline - 2
         )
