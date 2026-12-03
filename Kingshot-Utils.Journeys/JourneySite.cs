@@ -1,6 +1,8 @@
 using System.Net;
 using System.Net.Sockets;
+using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.Infrastructure;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Kingshot_Utils.Journeys;
 
@@ -27,6 +29,19 @@ public sealed class JourneySite : IAsyncLifetime
             factory.ClientOptions.BaseAddress = new Uri(address);
         });
         BaseUrl = address;
+
+        // Every page a browser loads comes from this one address, so a whole run would hit the visitor limits (60 page requests
+        // and 240 pictures a minute by default) and be cut short with 429 pages. The test site takes the largest values the
+        // admin settings allow; the defaults themselves are unchanged.
+        var settings = Seeded.Factory.Services.GetRequiredService<ISiteSettingsService>();
+        await settings.SaveAsync(
+            (await settings.GetAsync()) with
+            {
+                GlobalPerIpPermitsPerMinute = SiteSettings.MaxGlobalPerIpPermitsPerMinute,
+                PerIpPermitsPerMinute = SiteSettings.MaxPerIpPermitsPerMinute,
+                ImagePerIpPermitsPerMinute = SiteSettings.MaxImagePerIpPermitsPerMinute,
+            }
+        );
     }
 
     public async Task DisposeAsync()
