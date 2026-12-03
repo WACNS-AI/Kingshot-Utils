@@ -47,6 +47,7 @@ public class SiteSettingsPagingTests
             ["LivePollSeconds"] = "2",
             ["LivePollMaxTries"] = "30",
             ["StatusPollPermitsPerMinute"] = "120",
+            ["VisitorLanePerVisitor"] = "5",
         };
         foreach (var (k, v) in overrides ?? new())
             form[k] = v;
@@ -71,6 +72,7 @@ public class SiteSettingsPagingTests
         Assert.Equal(2, s.LivePollSeconds);
         Assert.Equal(30, s.LivePollMaxTries);
         Assert.Equal(120, s.StatusPollPermitsPerMinute);
+        Assert.Equal(5, s.VisitorLanePerVisitor);
     }
 
     [Fact]
@@ -89,6 +91,7 @@ public class SiteSettingsPagingTests
         Assert.Matches("id=\"LivePollSeconds\"[^>]*min=\"1\"[^>]*max=\"30\"", html);
         Assert.Matches("id=\"LivePollMaxTries\"[^>]*min=\"1\"[^>]*max=\"120\"", html);
         Assert.Matches("id=\"StatusPollPermitsPerMinute\"[^>]*min=\"30\"[^>]*max=\"1200\"", html);
+        Assert.Matches("id=\"VisitorLanePerVisitor\"[^>]*min=\"1\"[^>]*max=\"50\"", html);
     }
 
     [Fact]
@@ -140,6 +143,7 @@ public class SiteSettingsPagingTests
                 LivePollSeconds = 6,
                 LivePollMaxTries = 40,
                 StatusPollPermitsPerMinute = 300,
+                VisitorLanePerVisitor = 11,
             }
         );
 
@@ -162,6 +166,7 @@ public class SiteSettingsPagingTests
         Assert.Equal(6, s.LivePollSeconds);
         Assert.Equal(40, s.LivePollMaxTries);
         Assert.Equal(300, s.StatusPollPermitsPerMinute);
+        Assert.Equal(11, s.VisitorLanePerVisitor);
     }
 
     [Fact]
@@ -191,6 +196,7 @@ public class SiteSettingsPagingTests
                     ["LivePollSeconds"] = "5",
                     ["LivePollMaxTries"] = "50",
                     ["StatusPollPermitsPerMinute"] = "500",
+                    ["VisitorLanePerVisitor"] = "13",
                 }
             )
         );
@@ -210,6 +216,7 @@ public class SiteSettingsPagingTests
         Assert.Equal(5, s.LivePollSeconds);
         Assert.Equal(50, s.LivePollMaxTries);
         Assert.Equal(500, s.StatusPollPermitsPerMinute);
+        Assert.Equal(13, s.VisitorLanePerVisitor);
     }
 
     [Theory]
@@ -237,6 +244,8 @@ public class SiteSettingsPagingTests
     [InlineData("LivePollMaxTries", "121", "LivePollMaxTriesRange")]
     [InlineData("StatusPollPermitsPerMinute", "29", "StatusPollPermitsPerMinuteRange")]
     [InlineData("StatusPollPermitsPerMinute", "1201", "StatusPollPermitsPerMinuteRange")]
+    [InlineData("VisitorLanePerVisitor", "0", "VisitorLanePerVisitorRange")]
+    [InlineData("VisitorLanePerVisitor", "51", "VisitorLanePerVisitorRange")]
     [InlineData("TrafficMaxWindowDays", "0", "TrafficWindowRange")]
     [InlineData("TrafficMaxWindowDays", "3651", "TrafficWindowRange")]
     public async Task Out_of_range_values_are_rejected_and_not_persisted(string field, string value, string code)
@@ -278,13 +287,14 @@ public class SiteSettingsPagingTests
                     LivePollSeconds = 7,
                     LivePollMaxTries = 77,
                     StatusPollPermitsPerMinute = 777,
+                    VisitorLanePerVisitor = 17,
                 }
             );
         var owner = await AdminSession.SignedInAsync(f);
 
         var form = Form();
         foreach (
-            var key in new[] { "ListPageSize", "AdminListPageSize", "SummaryCacheSeconds", "SummaryTimeoutSeconds", "TrafficMaxWindowDays", "UsageCheckSeconds", "VisitorFetchSeconds", "LiveWaitSeconds", "VisitorLaneWorkers", "VisitorLaneCapacity", "LivePollSeconds", "LivePollMaxTries", "StatusPollPermitsPerMinute" }
+            var key in new[] { "ListPageSize", "AdminListPageSize", "SummaryCacheSeconds", "SummaryTimeoutSeconds", "TrafficMaxWindowDays", "UsageCheckSeconds", "VisitorFetchSeconds", "LiveWaitSeconds", "VisitorLaneWorkers", "VisitorLaneCapacity", "LivePollSeconds", "LivePollMaxTries", "StatusPollPermitsPerMinute", "VisitorLanePerVisitor" }
         )
             form.Remove(key);
         var res = await owner.PostFormAsync("/admin/settings", "/admin/settings", form);
@@ -304,6 +314,7 @@ public class SiteSettingsPagingTests
         Assert.Equal(7, s.LivePollSeconds);
         Assert.Equal(77, s.LivePollMaxTries);
         Assert.Equal(777, s.StatusPollPermitsPerMinute);
+        Assert.Equal(17, s.VisitorLanePerVisitor);
     }
 
     [Fact]
@@ -333,6 +344,7 @@ public class SiteSettingsPagingTests
         AssertInputBounds(html, "LivePollSeconds", 1, 30);
         AssertInputBounds(html, "LivePollMaxTries", 1, 120);
         AssertInputBounds(html, "StatusPollPermitsPerMinute", 30, 1200);
+        AssertInputBounds(html, "VisitorLanePerVisitor", 1, 50);
     }
 
     private static void AssertInputBounds(string html, string name, int min, int max)

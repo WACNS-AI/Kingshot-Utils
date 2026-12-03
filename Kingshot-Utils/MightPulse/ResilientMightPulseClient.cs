@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Kingshot_Utils.Access;
 using Kingshot_Utils.MightPulse.Dtos;
 using Kingshot_Utils.MightPulse.Keys;
 using Kingshot_Utils.MightPulse.Site;
@@ -516,7 +517,7 @@ public sealed class ResilientMightPulseClient(
                 return NoKey<T>(key);
         }
 
-        var fetch = lane!.TryStart(resource);
+        var fetch = lane!.TryStart(resource, owner: VisitorKey.For(http?.HttpContext));
         if (fetch is null)
             return new MightPulseResult<T>(MightPulseStatus.Unavailable, ErrorCode: "busy", ResourceKey: key);
 

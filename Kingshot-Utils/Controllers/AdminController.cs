@@ -217,6 +217,11 @@ public sealed class AdminController(
         )
             errors.Add("StatusPollPermitsPerMinuteRange");
         if (
+            form.VisitorLanePerVisitor is { } visitorLanePerVisitor
+            && !InRange(visitorLanePerVisitor, SiteSettings.MinVisitorLanePerVisitor, SiteSettings.MaxVisitorLanePerVisitor)
+        )
+            errors.Add("VisitorLanePerVisitorRange");
+        if (
             form.TrafficMaxWindowDays is { } windowDays
             && !InRange(windowDays, SiteSettings.MinTrafficMaxWindowDays, SiteSettings.MaxTrafficMaxWindowDays)
         )
@@ -342,6 +347,7 @@ public sealed class AdminController(
                 LivePollSeconds = form.LivePollSeconds ?? current.LivePollSeconds,
                 LivePollMaxTries = form.LivePollMaxTries ?? current.LivePollMaxTries,
                 StatusPollPermitsPerMinute = form.StatusPollPermitsPerMinute ?? current.StatusPollPermitsPerMinute,
+                VisitorLanePerVisitor = form.VisitorLanePerVisitor ?? current.VisitorLanePerVisitor,
                 TrafficMaxWindowDays = form.TrafficMaxWindowDays ?? current.TrafficMaxWindowDays,
                 RequestDeadlinePublicSeconds = form.RequestDeadlinePublicSeconds ?? current.RequestDeadlinePublicSeconds,
                 RequestDeadlineAdminSeconds = form.RequestDeadlineAdminSeconds ?? current.RequestDeadlineAdminSeconds,

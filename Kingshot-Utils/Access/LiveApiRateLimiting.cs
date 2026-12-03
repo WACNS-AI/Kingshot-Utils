@@ -113,7 +113,7 @@ public static class LiveApiRateLimiting
     private static RateLimitPartition<string> MinuteLimiter(HttpContext http, int permits, string keyPrefix = "")
     {
         var limit = Math.Max(1, permits);
-        var ip = http.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+        var ip = VisitorKey.Address(http);
         return RateLimitPartition.GetFixedWindowLimiter(
             keyPrefix + ip + "|" + limit.ToString(CultureInfo.InvariantCulture),
             _ => new FixedWindowRateLimiterOptions

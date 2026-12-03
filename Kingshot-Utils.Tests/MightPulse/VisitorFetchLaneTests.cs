@@ -21,7 +21,10 @@ public sealed class VisitorFetchLaneTests : IAsyncLifetime
             return Task.CompletedTask;
         }
 
-        public SiteSettings? Peek() => Current;
+        /// <summary>When set, the in-memory copy is not available (as before the first load).</summary>
+        public bool Missing { get; set; }
+
+        public SiteSettings? Peek() => Missing ? null : Current;
     }
 
     /// <summary>Every fetch waits for the test to complete it; remembers what it ran under.</summary>
@@ -289,5 +292,192 @@ public sealed class VisitorFetchLaneTests : IAsyncLifetime
         Assert.False(_lane.InFlight(Player(2).Key));
         Assert.Null(_lane.TryStart(Player(3))); // nothing new once the host is stopping
         Assert.False(_refresher.IsStarted(Player(2).Key));
+    }
+
+    // ------------------------------------------------------------------------------------------ per-visitor cap --
+
+    private void CapAt(int perVisitor) => _settings.Current = new SiteSettings { VisitorLanePerVisitor = perVisitor };
+
+    [Fact]
+    public async Task A_visitor_at_the_cap_is_refused_and_nothing_is_queued()
+    {
+        CapAt(2);
+        Assert.NotNull(_lane.TryStart(Player(1), owner: "ip:a"));
+        Assert.NotNull(_lane.TryStart(Player(2), owner: "ip:a"));
+
+        Assert.Null(_lane.TryStart(Player(3), owner: "ip:a"));
+
+        Assert.False(_lane.InFlight(Player(3).Key));
+        Assert.Equal(2, _lane.PendingCount);
+        Assert.Equal(2, _lane.OwnedBy("ip:a"));
+        Assert.True(await Eventually.UntilAsync(() => _refresher.StartedCount == 2));
+        Assert.False(_refresher.IsStarted(Player(3).Key));
+    }
+
+    [Fact]
+    public void A_different_visitor_is_still_accepted_while_the_first_is_at_the_cap()
+    {
+        CapAt(1);
+        Assert.NotNull(_lane.TryStart(Player(1), owner: "ip:a"));
+        Assert.Null(_lane.TryStart(Player(2), owner: "ip:a"));
+
+        Assert.NotNull(_lane.TryStart(Player(3), owner: "ip:b"));
+        Assert.Equal(1, _lane.OwnedBy("ip:b"));
+    }
+
+    [Fact]
+    public async Task Joining_a_fetch_in_flight_is_allowed_and_not_counted()
+    {
+        CapAt(1);
+        var first = _lane.TryStart(Player(1), owner: "ip:a");
+        // The owner at its cap and another visitor both join the same key.
+        var again = _lane.TryStart(Player(1), owner: "ip:a");
+        var joined = _lane.TryStart(Player(1), owner: "ip:b");
+
+        Assert.Same(first, again);
+        Assert.Same(first, joined);
+        Assert.Equal(1, _lane.OwnedBy("ip:a"));
+        Assert.Equal(0, _lane.OwnedBy("ip:b")); // the joiner owns nothing, so it can still start its own
+        Assert.NotNull(_lane.TryStart(Player(2), owner: "ip:b"));
+
+        Assert.True(await Eventually.UntilAsync(() => _refresher.IsStarted(Player(1).Key)));
+        _refresher.Complete(Player(1).Key);
+        await first!;
+    }
+
+    [Fact]
+    public async Task The_count_is_released_when_a_fetch_completes()
+    {
+        CapAt(1);
+        var task = _lane.TryStart(Player(1), owner: "ip:a")!;
+        Assert.Null(_lane.TryStart(Player(2), owner: "ip:a"));
+        Assert.True(await Eventually.UntilAsync(() => _refresher.IsStarted(Player(1).Key)));
+
+        _refresher.Complete(Player(1).Key);
+        await task;
+
+        // The owner is released before the waiters are told, so the next start is accepted at once.
+        Assert.Equal(0, _lane.OwnedBy("ip:a"));
+        Assert.Equal(0, _lane.OwnerEntries);
+        Assert.NotNull(_lane.TryStart(Player(2), owner: "ip:a"));
+    }
+
+    [Fact]
+    public async Task The_count_is_released_when_a_fetch_throws()
+    {
+        CapAt(1);
+        _refresher.Throw = new InvalidOperationException("boom");
+
+        await _lane.TryStart(Player(1), owner: "ip:a")!;
+
+        Assert.Equal(0, _lane.OwnedBy("ip:a"));
+        Assert.Equal(0, _lane.OwnerEntries);
+        _refresher.Throw = null;
+        Assert.NotNull(_lane.TryStart(Player(2), owner: "ip:a"));
+    }
+
+    [Fact]
+    public async Task The_count_is_released_when_a_fetch_is_cut_by_its_deadline()
+    {
+        CapAt(1);
+        // What the client does when the fetch's deadline passes: the call ends with a cancellation that is not the host stopping.
+        var task = _lane.TryStart(Player(1), (_, _) => throw new OperationCanceledException("deadline"), owner: "ip:a")!;
+
+        Assert.Equal(MightPulseStatus.Unavailable, (await task).Status);
+        Assert.Equal(0, _lane.OwnedBy("ip:a"));
+        Assert.Equal(0, _lane.OwnerEntries);
+        Assert.NotNull(_lane.TryStart(Player(2), owner: "ip:a"));
+    }
+
+    [Fact]
+    public async Task The_count_is_released_for_running_and_waiting_fetches_at_shutdown()
+    {
+        _settings.Current = new SiteSettings { VisitorLaneWorkers = 1, VisitorLanePerVisitor = 2 };
+        var running = _lane.TryStart(Player(1), owner: "ip:a")!;
+        var waiting = _lane.TryStart(Player(2), owner: "ip:a")!;
+        Assert.True(await Eventually.UntilAsync(() => _refresher.StartedCount == 1));
+
+        await _lane.StopAsync(CancellationToken.None);
+        await Task.WhenAll(running, waiting);
+
+        Assert.Equal(0, _lane.OwnedBy("ip:a"));
+        Assert.Equal(0, _lane.OwnerEntries);
+    }
+
+    [Fact]
+    public void A_null_owner_is_never_capped()
+    {
+        CapAt(1);
+
+        for (var n = 1; n <= 8; n++)
+            Assert.NotNull(_lane.TryStart(Player(n)));
+
+        Assert.Equal(0, _lane.OwnerEntries);
+    }
+
+    [Fact]
+    public void The_cap_follows_the_setting_without_a_restart()
+    {
+        CapAt(1);
+        Assert.NotNull(_lane.TryStart(Player(1), owner: "ip:a"));
+        Assert.Null(_lane.TryStart(Player(2), owner: "ip:a"));
+
+        CapAt(2);
+
+        Assert.NotNull(_lane.TryStart(Player(2), owner: "ip:a"));
+    }
+
+    [Fact]
+    public void Without_settings_the_cap_is_the_default_never_unlimited_and_never_zero()
+    {
+        _settings.Missing = true;
+
+        for (var n = 1; n <= 5; n++)
+            Assert.NotNull(_lane.TryStart(Player(n), owner: "ip:a"));
+
+        Assert.Null(_lane.TryStart(Player(6), owner: "ip:a"));
+        Assert.Equal(5, new SiteSettings().VisitorLanePerVisitor);
+    }
+
+    [Fact]
+    public async Task Simultaneous_starts_by_one_visitor_never_pass_the_cap()
+    {
+        CapAt(3);
+        Assert.NotNull(_lane.TryStart(Player(1000), owner: "ip:a"));
+        Assert.NotNull(_lane.TryStart(Player(1001), owner: "ip:a")); // one below the cap of 3 now
+        using var go = new ManualResetEventSlim();
+        var starters = Enumerable
+            .Range(1, 32)
+            .Select(n => Task.Run(() =>
+            {
+                go.Wait();
+                return _lane.TryStart(Player(n), owner: "ip:a") is not null; // a bool, so Task.Run does not wait on the fetch itself
+            }))
+            .ToList();
+
+        go.Set();
+        var accepted = (await Task.WhenAll(starters)).Count(started => started);
+
+        Assert.Equal(1, accepted);
+        Assert.Equal(3, _lane.OwnedBy("ip:a"));
+        Assert.Equal(3, _lane.PendingCount);
+    }
+
+    [Fact]
+    public async Task A_visitor_with_no_fetches_left_has_no_entry()
+    {
+        CapAt(3);
+        var tasks = Enumerable.Range(1, 3).Select(n => _lane.TryStart(Player(n), owner: "ip:a" + n % 2)!).ToList();
+        Assert.Equal(2, _lane.OwnerEntries);
+        Assert.True(await Eventually.UntilAsync(() => _refresher.StartedCount == 2)); // two workers by default
+
+        for (var n = 1; n <= 3; n++)
+        {
+            Assert.True(await Eventually.UntilAsync(() => _refresher.IsStarted(Player(n).Key)));
+            _refresher.Complete(Player(n).Key);
+        }
+
+        await Task.WhenAll(tasks);
+        Assert.Equal(0, _lane.OwnerEntries);
     }
 }

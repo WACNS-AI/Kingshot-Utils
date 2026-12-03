@@ -123,6 +123,8 @@
   <data name="Admin.Settings.LivePollMaxTriesHelp" xml:space="preserve"><value>How many times a page that is still waiting for its data checks again before it offers a "try again" button.</value></data>
   <data name="Admin.Settings.StatusPollPermitsPerMinute" xml:space="preserve"><value>Status checks per visitor per minute</value></data>
   <data name="Admin.Settings.StatusPollPermitsPerMinuteHelp" xml:space="preserve"><value>How often one visitor's pages may ask whether their data is ready. Raise it if visitors with several tabs open see the fetching notice give up.</value></data>
+  <data name="Admin.Settings.VisitorLanePerVisitor" xml:space="preserve"><value>Fetches one visitor can have waiting</value></data>
+  <data name="Admin.Settings.VisitorLanePerVisitorHelp" xml:space="preserve"><value>How many game-data fetches a single visitor can have waiting or running at once. Beyond this they are told the data is not available right now, and other visitors are not affected.</value></data>
   <data name="Admin.Settings.Save" xml:space="preserve"><value>Save settings</value></data>
   <data name="Admin.Access.Title" xml:space="preserve"><value>Who can use the site</value></data>
   <data name="Admin.Access.Public" xml:space="preserve"><value>Public</value></data>
@@ -2397,6 +2399,7 @@
   <data name="Admin.Error.LivePollSecondsRange" xml:space="preserve"><value>The seconds between checks must be a whole number from 1 to 30.</value></data>
   <data name="Admin.Error.LivePollMaxTriesRange" xml:space="preserve"><value>The number of checks must be a whole number from 1 to 120.</value></data>
   <data name="Admin.Error.StatusPollPermitsPerMinuteRange" xml:space="preserve"><value>The status checks per visitor per minute must be a whole number from 30 to 1200.</value></data>
+  <data name="Admin.Error.VisitorLanePerVisitorRange" xml:space="preserve"><value>The fetches one visitor can have waiting must be a whole number from 1 to 50.</value></data>
   <data name="Admin.Error.TrafficWindowRange" xml:space="preserve"><value>The widest traffic range must be a whole number of days from 1 to 3650.</value></data>
   <data name="Pager.Label" xml:space="preserve"><value>Pages</value></data>
   <data name="Pager.Rows" xml:space="preserve"><value>Rows {0}–{1} of {2}</value></data>

@@ -139,6 +139,10 @@
                         <input class="form-control num" id="StatusPollPermitsPerMinute" name="StatusPollPermitsPerMinute" type="number" inputmode="numeric"
                                min="30" max="1200" step="1" required aria-describedby="statuspollpermitsperminute-help" value="@form.StatusPollPermitsPerMinute" />
                         <p class="meta" id="statuspollpermitsperminute-help">@L["Admin.Settings.StatusPollPermitsPerMinuteHelp"]</p>
+                        <label class="form-label" for="VisitorLanePerVisitor">@L["Admin.Settings.VisitorLanePerVisitor"]</label>
+                        <input class="form-control num" id="VisitorLanePerVisitor" name="VisitorLanePerVisitor" type="number" inputmode="numeric"
+                               min="1" max="50" step="1" required aria-describedby="visitorlanepervisitor-help" value="@form.VisitorLanePerVisitor" />
+                        <p class="meta" id="visitorlanepervisitor-help">@L["Admin.Settings.VisitorLanePerVisitorHelp"]</p>
                         <label class="form-label" for="RequestDeadlinePublicSeconds">@L["Admin.Settings.RequestDeadlinePublicSeconds"]</label>
                         <input class="form-control num" id="RequestDeadlinePublicSeconds" name="RequestDeadlinePublicSeconds" type="number" inputmode="numeric"
                                min="3" max="60" step="1" required aria-describedby="deadlinepublic-help" value="@form.RequestDeadlinePublicSeconds" />

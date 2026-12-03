@@ -34,12 +34,15 @@ public sealed class VisitorFetchLane(
     private sealed class Job(
         MightPulseResource resource,
         Func<IMightPulseRefresher, CancellationToken, Task<MightPulseResult<object>>> work,
-        string source
+        string source,
+        string? owner
     )
     {
         public string Key { get; } = resource.Key;
         public Func<IMightPulseRefresher, CancellationToken, Task<MightPulseResult<object>>> Work { get; } = work;
         public string Source { get; } = source;
+        public string? Owner { get; } = owner;
+        public bool Released { get; set; } // under the lane's lock: the owner's count goes down exactly once
         public TaskCompletionSource<LaneOutcome> Completion { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
     }
 
@@ -47,6 +50,7 @@ public sealed class VisitorFetchLane(
 
     private readonly object _gate = new();
     private readonly Dictionary<string, Job> _inFlight = new(StringComparer.Ordinal); // waiting and running, by resource key
+    private readonly Dictionary<string, int> _perOwner = new(StringComparer.Ordinal); // waiting and running per owner; an entry is gone at zero
     private readonly Queue<Job> _waiting = new();
     private readonly HashSet<Task> _running = [];
     private readonly SemaphoreSlim _wake = new(0, 1);
@@ -64,6 +68,23 @@ public sealed class VisitorFetchLane(
         }
     }
 
+    /// <summary>How many fetches <paramref name="owner"/> has waiting or running right now (for diagnostics and tests).</summary>
+    public int OwnedBy(string owner)
+    {
+        lock (_gate)
+            return _perOwner.GetValueOrDefault(owner);
+    }
+
+    /// <summary>How many owners have an entry in the bookkeeping; an owner's entry is gone when its count reaches zero.</summary>
+    public int OwnerEntries
+    {
+        get
+        {
+            lock (_gate)
+                return _perOwner.Count;
+        }
+    }
+
     /// <summary>True while a fetch for <paramref name="resourceKey"/> is waiting or running.</summary>
     public bool InFlight(string resourceKey)
     {
@@ -74,12 +95,16 @@ public sealed class VisitorFetchLane(
     /// <summary>
     /// The shared task for <paramref name="r"/>: the one already in flight for its key, else a newly queued fetch. Null when
     /// the lane is full (or shutting down). <paramref name="work"/> defaults to <see cref="IMightPulseRefresher.FetchMissAsync"/>;
-    /// the fetch is charged to <paramref name="source"/>.
+    /// the fetch is charged to <paramref name="source"/>. Joining a fetch already in flight is always allowed and is not counted.
+    /// <paramref name="owner"/> is the visitor who causes a new fetch to start (null: no per-visitor cap); a visitor who already
+    /// owns <see cref="SiteSettings.VisitorLanePerVisitor"/> fetches that are waiting or running is refused, like a full lane.
+    /// The key is only compared and counted here; it is never logged.
     /// </summary>
     public Task<LaneOutcome>? TryStart(
         MightPulseResource r,
         Func<IMightPulseRefresher, CancellationToken, Task<MightPulseResult<object>>>? work = null,
-        string source = ApiCallSource.Visitor
+        string source = ApiCallSource.Visitor,
+        string? owner = null
     )
     {
         Job job;
@@ -94,7 +119,16 @@ public sealed class VisitorFetchLane(
                     >= Limit(s => s.VisitorLaneCapacity, SiteSettings.MinVisitorLaneCapacity, SiteSettings.MaxVisitorLaneCapacity)
             )
                 return null;
-            job = new Job(r, work ?? ((x, ct) => x.FetchMissAsync(r, ct)), source);
+            // The visitor's count is checked and raised under the same lock as the start, so two simultaneous starts at cap - 1 cannot both succeed.
+            if (owner is not null)
+            {
+                _perOwner.TryGetValue(owner, out var owned);
+                if (owned >= Limit(s => s.VisitorLanePerVisitor, SiteSettings.MinVisitorLanePerVisitor, SiteSettings.MaxVisitorLanePerVisitor))
+                    return null;
+                _perOwner[owner] = owned + 1;
+            }
+
+            job = new Job(r, work ?? ((x, ct) => x.FetchMissAsync(r, ct)), source, owner);
             _inFlight.Add(job.Key, job);
             _waiting.Enqueue(job);
         }
@@ -135,13 +169,30 @@ public sealed class VisitorFetchLane(
             {
                 while (_waiting.TryDequeue(out var job))
                 {
-                    _inFlight.Remove(job.Key);
+                    RemoveLocked(job);
                     abandoned.Add(job);
                 }
             }
 
             foreach (var job in abandoned)
                 job.Completion.TrySetResult(new LaneOutcome(MightPulseStatus.Unavailable));
+        }
+    }
+
+    /// <summary>Takes a finished or abandoned fetch out of the map and gives its owner's slot back, once. Call with the lock held.</summary>
+    private void RemoveLocked(Job job)
+    {
+        if (_inFlight.TryGetValue(job.Key, out var current) && ReferenceEquals(current, job))
+            _inFlight.Remove(job.Key);
+        if (job.Released)
+            return;
+        job.Released = true;
+        if (job.Owner is not null && _perOwner.TryGetValue(job.Owner, out var owned))
+        {
+            if (owned <= 1)
+                _perOwner.Remove(job.Owner);
+            else
+                _perOwner[job.Owner] = owned - 1;
         }
     }
 
@@ -244,7 +295,7 @@ public sealed class VisitorFetchLane(
         {
             // Out of the map first: anything asking from now on starts a new fetch (and finds what this one saved).
             lock (_gate)
-                _inFlight.Remove(job.Key);
+                RemoveLocked(job);
             job.Completion.TrySetResult(outcome);
         }
     }

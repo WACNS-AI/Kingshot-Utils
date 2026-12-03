@@ -169,6 +169,35 @@ public class PageWaitTests
     }
 
     [Fact]
+    public async Task A_visitor_at_the_cap_gets_busy_at_once_and_nothing_is_queued()
+    {
+        using var e = new Env(settings: s => s with { VisitorLanePerVisitor = SiteSettings.MinVisitorLanePerVisitor });
+        var answer = Gate();
+        e.Fake.PlayerGate = answer.Task;
+        var otherId = "134423818";
+        var otherKey = new PlayerResource(otherId, PlayerIdType.GovernorId).Key;
+
+        // The same visitor's first page is waiting on its fetch, which counts against their cap of one.
+        var first = e.GetAsync(Page);
+        Assert.True(await Eventually.UntilAsync(() => e.Fake.Player.Calls == 1));
+
+        // Their second page, for another player, is refused at once: no clock moves, nothing is queued, no outside call is made.
+        var body = await BodyAsync(e.GetAsync("/players/" + otherId));
+
+        Assert.Contains("data-problem=\"Unavailable\"", body);
+        Assert.DoesNotContain("data-problem=\"Pending\"", body);
+        Assert.False(e.Lane.InFlight(otherKey));
+        Assert.Equal(1, e.Lane.PendingCount);
+        Assert.Equal(1, e.Fake.Player.Calls);
+
+        // Once the first fetch ends the visitor can fetch again.
+        answer.SetResult();
+        Assert.Contains("ManOfSteel", await BodyAsync(first));
+        Assert.True(await Eventually.UntilAsync(() => e.Lane.PendingCount == 0));
+        Assert.Contains("ManOfSteel", await BodyAsync(e.GetAsync("/players/" + otherId)));
+    }
+
+    [Fact]
     public async Task The_kvk_page_with_every_call_held_answers_while_they_are_still_held()
     {
         using var e = new Env();

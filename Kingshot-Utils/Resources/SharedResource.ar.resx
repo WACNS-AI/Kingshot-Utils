@@ -123,6 +123,8 @@
   <data name="Admin.Settings.LivePollMaxTriesHelp" xml:space="preserve"><value>كم مرة تعيد الصفحة التي ما زالت تنتظر بياناتها الفحص قبل أن تعرض زر «حاول مرة أخرى».</value></data>
   <data name="Admin.Settings.StatusPollPermitsPerMinute" xml:space="preserve"><value>فحوص الحالة لكل زائر في الدقيقة</value></data>
   <data name="Admin.Settings.StatusPollPermitsPerMinuteHelp" xml:space="preserve"><value>عدد المرات التي يمكن لصفحات الزائر الواحد أن تسأل فيها عن جاهزية بياناتها. ارفعه إذا توقفت رسالة الجلب عن المتابعة لدى زوار يفتحون عدة تبويبات.</value></data>
+  <data name="Admin.Settings.VisitorLanePerVisitor" xml:space="preserve"><value>عدد عمليات الجلب المنتظرة للزائر الواحد</value></data>
+  <data name="Admin.Settings.VisitorLanePerVisitorHelp" xml:space="preserve"><value>عدد عمليات جلب بيانات اللعبة التي يمكن أن تكون في الانتظار أو قيد التنفيذ لزائر واحد في الوقت نفسه. عند تجاوزه يُبلَّغ الزائر بأن البيانات غير متاحة الآن، ولا يتأثر باقي الزوار.</value></data>
   <data name="Admin.Settings.Save" xml:space="preserve"><value>حفظ الإعدادات</value></data>
   <data name="Admin.Access.Title" xml:space="preserve"><value>من يمكنه استخدام الموقع</value></data>
   <data name="Admin.Access.Public" xml:space="preserve"><value>عام</value></data>
@@ -2397,6 +2399,7 @@
   <data name="Admin.Error.LivePollSecondsRange" xml:space="preserve"><value>يجب أن تكون الثواني بين الفحوص عددًا صحيحًا من 1 إلى 30.</value></data>
   <data name="Admin.Error.LivePollMaxTriesRange" xml:space="preserve"><value>يجب أن يكون عدد الفحوص عددًا صحيحًا من 1 إلى 120.</value></data>
   <data name="Admin.Error.StatusPollPermitsPerMinuteRange" xml:space="preserve"><value>يجب أن يكون عدد فحوص الحالة لكل زائر في الدقيقة عددًا صحيحًا من 30 إلى 1200.</value></data>
+  <data name="Admin.Error.VisitorLanePerVisitorRange" xml:space="preserve"><value>يجب أن يكون عدد عمليات الجلب المنتظرة للزائر الواحد عددًا صحيحًا من 1 إلى 50.</value></data>
   <data name="Admin.Error.TrafficWindowRange" xml:space="preserve"><value>يجب أن يكون أوسع مدى للزيارات عددًا صحيحًا من الأيام من 1 إلى 3650.</value></data>
   <data name="Pager.Label" xml:space="preserve"><value>الصفحات</value></data>
   <data name="Pager.Rows" xml:space="preserve"><value>الصفوف {0}–{1} من {2}</value></data>
