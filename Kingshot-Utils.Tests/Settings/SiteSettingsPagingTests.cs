@@ -263,6 +263,29 @@ public class SiteSettingsPagingTests
         Assert.Equal("Kingdom Command", (await Settings(f)).SiteName);
     }
 
+    [Theory]
+    [InlineData("9", "10", true)] // 9 is more than 10 - 2
+    [InlineData("8", "10", false)]
+    [InlineData("1", "3", false)]
+    [InlineData("2", "3", true)]
+    public async Task The_page_wait_must_end_two_seconds_before_the_public_deadline(string wait, string deadline, bool rejected)
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Alliance.Returns(new AllianceDto());
+        using var f = FactoryWith(fake);
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var res = await owner.PostFormAsync(
+            "/admin/settings",
+            "/admin/settings",
+            Form(new() { ["LiveWaitSeconds"] = wait, ["RequestDeadlinePublicSeconds"] = deadline })
+        );
+
+        var html = await res.Content.ReadAsStringAsync();
+        Assert.Equal(rejected, html.Contains("data-admin-error=\"LiveWaitBelowDeadline\""));
+        Assert.Equal(rejected ? 6 : int.Parse(wait), (await Settings(f)).LiveWaitSeconds);
+    }
+
     [Fact]
     public async Task Omitted_fields_keep_the_stored_values()
     {

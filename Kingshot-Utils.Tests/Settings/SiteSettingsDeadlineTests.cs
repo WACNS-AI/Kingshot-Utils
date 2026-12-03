@@ -114,6 +114,7 @@ public class SiteSettingsDeadlineTests
                 new()
                 {
                     ["RequestDeadlinePublicSeconds"] = "6",
+                    ["LiveWaitSeconds"] = "3", // at least two seconds shorter than the public deadline
                     ["RequestDeadlineAdminSeconds"] = "45",
                     ["RequestDeadlineLongSeconds"] = "200",
                 }
@@ -163,6 +164,7 @@ public class SiteSettingsDeadlineTests
                 new SiteSettings
                 {
                     RequestDeadlinePublicSeconds = 7,
+                    LiveWaitSeconds = 3, // at least two seconds shorter than the public deadline
                     RequestDeadlineAdminSeconds = 55,
                     RequestDeadlineLongSeconds = 400,
                 }

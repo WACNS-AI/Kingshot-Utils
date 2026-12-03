@@ -2746,6 +2746,7 @@
   <data name="Admin.Settings.RequestDeadlineLongSeconds" xml:space="preserve"><value>مهلة إجراءات الإدارة البطيئة (بالثواني)</value></data>
   <data name="Admin.Settings.RequestDeadlineLongSecondsHelp" xml:space="preserve"><value>يُسمح للنسخ الاحتياطي والاستيراد ومسح البيانات بالعمل طوال هذه المدة. من 30 إلى 600.</value></data>
   <data name="Admin.Error.RequestDeadlinePublicSecondsRange" xml:space="preserve"><value>يجب أن تكون مهلة صفحة الزوار عددًا صحيحًا من الثواني من 3 إلى 60.</value></data>
+  <data name="Admin.Error.LiveWaitBelowDeadline" xml:space="preserve"><value>يجب أن تكون مهلة انتظار الصفحة أقل من مهلة الصفحات العامة بثانيتين على الأقل.</value></data>
   <data name="Admin.Error.RequestDeadlineAdminSecondsRange" xml:space="preserve"><value>يجب أن تكون مهلة صفحة الإدارة عددًا صحيحًا من الثواني من 5 إلى 120.</value></data>
   <data name="Admin.Error.RequestDeadlineLongSecondsRange" xml:space="preserve"><value>يجب أن تكون مهلة الإجراءات البطيئة عددًا صحيحًا من الثواني من 30 إلى 600.</value></data>
   <data name="Admin.Settings.GlobalPerIpPermitsPerMinute" xml:space="preserve"><value>طلبات الصفحات والاستدعاءات في الدقيقة، لكل عنوان (الموقع كله)</value></data>

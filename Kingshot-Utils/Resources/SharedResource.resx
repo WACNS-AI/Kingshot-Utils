@@ -2746,6 +2746,7 @@
   <data name="Admin.Settings.RequestDeadlineLongSeconds" xml:space="preserve"><value>Deadline for slow admin actions (seconds)</value></data>
   <data name="Admin.Settings.RequestDeadlineLongSecondsHelp" xml:space="preserve"><value>Backups, imports and data resets may run this long. 30 to 600.</value></data>
   <data name="Admin.Error.RequestDeadlinePublicSecondsRange" xml:space="preserve"><value>The visitor page deadline must be a whole number of seconds from 3 to 60.</value></data>
+  <data name="Admin.Error.LiveWaitBelowDeadline" xml:space="preserve"><value>The page wait must be at least 2 seconds shorter than the public page deadline.</value></data>
   <data name="Admin.Error.RequestDeadlineAdminSecondsRange" xml:space="preserve"><value>The admin page deadline must be a whole number of seconds from 5 to 120.</value></data>
   <data name="Admin.Error.RequestDeadlineLongSecondsRange" xml:space="preserve"><value>The slow-action deadline must be a whole number of seconds from 30 to 600.</value></data>
   <data name="Admin.Settings.GlobalPerIpPermitsPerMinute" xml:space="preserve"><value>Page and call requests per minute, per address (whole site)</value></data>
