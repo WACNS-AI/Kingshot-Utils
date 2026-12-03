@@ -176,7 +176,9 @@ public class BackgroundWriterSurvivalTests
     public async Task ImageStore_keeps_recording_after_a_timed_out_write()
     {
         var db = new StubDb(s => s.StartsWith("INSERT IGNORE INTO images", StringComparison.Ordinal));
-        var store = new ImageStore(db, null!, new FixedSettings(), new FakeTimeProvider(Start));
+        var time = new FakeTimeProvider(Start);
+        var snapshot = new SettingsSnapshot(new FixedSettings(), time, Microsoft.Extensions.Logging.Abstractions.NullLogger<SettingsSnapshot>.Instance);
+        var store = new ImageStore(db, null!, new FixedSettings(), time, snapshot);
         await store.StartAsync(CancellationToken.None);
         try
         {

@@ -113,6 +113,27 @@ public sealed record SiteSettings
     /// <summary>The same for slow owner actions: backup, imports, data reset.</summary>
     public int RequestDeadlineLongSeconds { get; init; } = 120;
 
+    // ---------------------------------------------------------------- site-wide limits (Admin → Settings) --
+
+    public const int MinGlobalPerIpPermitsPerMinute = 60;
+    public const int MaxGlobalPerIpPermitsPerMinute = 6000;
+    public const int MinImagePerIpPermitsPerMinute = 30;
+    public const int MaxImagePerIpPermitsPerMinute = 2000;
+    public const int MinImageQueueLimit = 100;
+    public const int MaxImageQueueLimit = 20000;
+
+    /// <summary>
+    /// Pages and calls one address may make in a minute across the whole site. Static files, the health check and a
+    /// signed-in owner are not counted. A refused request gets the 429 page.
+    /// </summary>
+    public int GlobalPerIpPermitsPerMinute { get; init; } = 600;
+
+    /// <summary>Image requests (<c>/img/…</c>) one address may make in a minute.</summary>
+    public int ImagePerIpPermitsPerMinute { get; init; } = 240;
+
+    /// <summary>Images waiting to be saved. When the queue is full, new ones are skipped and fetched again later.</summary>
+    public int ImageQueueLimit { get; init; } = 2000;
+
     // ---------------------------------------------------------------- crawler (Admin → Crawler) --
 
     /// <summary>The crawler walks kingdoms → alliances → players and re-fetches stored data. Off until the owner turns it on.</summary>

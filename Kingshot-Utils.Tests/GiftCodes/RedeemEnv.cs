@@ -83,10 +83,25 @@ public sealed class FakeProxyChecker(TimeProvider time) : IRedeemProxyChecker
     /// <summary>When set, every check waits for it (or for the run to be stopped) before answering.</summary>
     public Task? Hold { get; set; }
 
+    /// <summary>Checks answered so far.</summary>
+    public int Answered
+    {
+        get
+        {
+            lock (Checked)
+                return Checked.Count;
+        }
+    }
+
+    /// <summary>When set, runs for each check before it answers (a test can hold one check until others have answered).</summary>
+    public Func<string, CancellationToken, Task>? BeforeAnswer { get; set; }
+
     public async Task<GiftProxyCheck> CheckAsync(RedeemProxy proxy, string url, TimeSpan timeout, CancellationToken ct)
     {
         if (Hold is { } hold)
             await hold.WaitAsync(ct);
+        if (BeforeAnswer is { } before)
+            await before(proxy.Label, ct);
         lock (Checked)
             Checked.Add(proxy.Label);
         var ok = !Dead.Contains(proxy.Label);

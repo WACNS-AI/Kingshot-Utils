@@ -1,10 +1,13 @@
+using Kingshot_Utils.Access;
 using Kingshot_Utils.Images;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Net.Http.Headers;
 
 namespace Kingshot_Utils.Controllers;
 
 /// <summary>Serves game images from our own database (see <see cref="ImageStore"/>).</summary>
+[EnableRateLimiting(LiveApiRateLimiting.ImagesPolicyName)]
 public sealed class ImagesController(ImageStore images) : Controller
 {
     [HttpGet("/img/{hash}")]

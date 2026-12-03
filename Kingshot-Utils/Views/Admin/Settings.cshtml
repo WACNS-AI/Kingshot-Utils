@@ -123,6 +123,18 @@
                         <input class="form-control num" id="RequestDeadlineLongSeconds" name="RequestDeadlineLongSeconds" type="number" inputmode="numeric"
                                min="30" max="600" step="1" required aria-describedby="deadlinelong-help" value="@form.RequestDeadlineLongSeconds" />
                         <p class="meta" id="deadlinelong-help">@L["Admin.Settings.RequestDeadlineLongSecondsHelp"]</p>
+                        <label class="form-label" for="GlobalPerIpPermitsPerMinute">@L["Admin.Settings.GlobalPerIpPermitsPerMinute"]</label>
+                        <input class="form-control num" id="GlobalPerIpPermitsPerMinute" name="GlobalPerIpPermitsPerMinute" type="number" inputmode="numeric"
+                               min="60" max="6000" step="1" required aria-describedby="globalpermits-help" value="@form.GlobalPerIpPermitsPerMinute" />
+                        <p class="meta" id="globalpermits-help">@L["Admin.Settings.GlobalPerIpPermitsPerMinuteHelp"]</p>
+                        <label class="form-label" for="ImagePerIpPermitsPerMinute">@L["Admin.Settings.ImagePerIpPermitsPerMinute"]</label>
+                        <input class="form-control num" id="ImagePerIpPermitsPerMinute" name="ImagePerIpPermitsPerMinute" type="number" inputmode="numeric"
+                               min="30" max="2000" step="1" required aria-describedby="imagepermits-help" value="@form.ImagePerIpPermitsPerMinute" />
+                        <p class="meta" id="imagepermits-help">@L["Admin.Settings.ImagePerIpPermitsPerMinuteHelp"]</p>
+                        <label class="form-label" for="ImageQueueLimit">@L["Admin.Settings.ImageQueueLimit"]</label>
+                        <input class="form-control num" id="ImageQueueLimit" name="ImageQueueLimit" type="number" inputmode="numeric"
+                               min="100" max="20000" step="1" required aria-describedby="imagequeue-help" value="@form.ImageQueueLimit" />
+                        <p class="meta" id="imagequeue-help">@L["Admin.Settings.ImageQueueLimitHelp"]</p>
                     </fieldset>
                 </details>
 
