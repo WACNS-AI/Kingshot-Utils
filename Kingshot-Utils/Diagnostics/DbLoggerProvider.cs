@@ -134,7 +134,9 @@ public sealed class DbLogWriter(DbLogQueue queue, IMySqlDb db, ISiteSettingsServ
     private readonly SemaphoreSlim _gate = new(1, 1);
     private DateTime _lastPrune = DateTime.MinValue;
 
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    protected override Task ExecuteAsync(CancellationToken stoppingToken) => DbLane.RunInBackgroundAsync(() => WriteLoopAsync(stoppingToken));
+
+    private async Task WriteLoopAsync(CancellationToken stoppingToken)
     {
         using var timer = new PeriodicTimer(FlushEvery, time);
         try

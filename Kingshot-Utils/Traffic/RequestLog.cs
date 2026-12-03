@@ -246,7 +246,9 @@ public sealed class RequestLogWriter(
 
     public bool TryWrite(RequestLogEntry entry) => _queue.Writer.TryWrite(entry);
 
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    protected override Task ExecuteAsync(CancellationToken stoppingToken) => DbLane.RunInBackgroundAsync(() => WriteLoopAsync(stoppingToken));
+
+    private async Task WriteLoopAsync(CancellationToken stoppingToken)
     {
         using var timer = new PeriodicTimer(FlushEvery, time);
         try

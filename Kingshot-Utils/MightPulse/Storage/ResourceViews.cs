@@ -92,7 +92,9 @@ public sealed class ResourceViews(IMySqlDb db, TimeProvider time, ILogger<Resour
             _ => s.AutoRefreshAgeHours > 0 ? TimeSpan.FromHours(s.AutoRefreshAgeHours) : null,
         };
 
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    protected override Task ExecuteAsync(CancellationToken stoppingToken) => DbLane.RunInBackgroundAsync(() => FlushLoopAsync(stoppingToken));
+
+    private async Task FlushLoopAsync(CancellationToken stoppingToken)
     {
         using var timer = new PeriodicTimer(FlushEvery, time);
         try

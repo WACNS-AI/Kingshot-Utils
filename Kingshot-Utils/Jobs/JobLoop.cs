@@ -1,3 +1,5 @@
+using Kingshot_Utils.Data;
+
 namespace Kingshot_Utils.Jobs;
 
 /// <summary>
@@ -23,7 +25,7 @@ public static class JobLoop
                 await Task.Delay(tick, time, stoppingToken).ConfigureAwait(false);
                 if (stoppingToken.IsCancellationRequested)
                     break;
-                await work(stoppingToken).ConfigureAwait(false);
+                await DbLane.RunInBackgroundAsync(() => work(stoppingToken)).ConfigureAwait(false);
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {

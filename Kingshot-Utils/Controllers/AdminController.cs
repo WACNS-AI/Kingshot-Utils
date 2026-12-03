@@ -337,6 +337,8 @@ public sealed class AdminController(
     public async Task<IActionResult> Backup(CancellationToken ct)
     {
         var dump = new MemoryStream();
+        // The dump is long database work: background pool and its 120 s command timeout, not a page's 30 s.
+        using var lane = DbLane.UseBackground();
         await using (var conn = await db.OpenAsync(readOnly: false, ct))
         {
             // The library is synchronous; keep it off the request thread.

@@ -64,7 +64,9 @@ public sealed class ImageStore(
         return PathPrefix + hash;
     }
 
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    protected override Task ExecuteAsync(CancellationToken stoppingToken) => DbLane.RunInBackgroundAsync(() => WriteLinksAsync(stoppingToken));
+
+    private async Task WriteLinksAsync(CancellationToken stoppingToken)
     {
         var batch = new List<(string Hash, string Source)>();
         while (await _pending.Reader.WaitToReadAsync(stoppingToken).ConfigureAwait(false))
