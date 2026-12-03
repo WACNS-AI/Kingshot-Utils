@@ -296,12 +296,14 @@ public class ClaimRunStore(IMySqlDb db, TimeProvider time)
 
     /// <summary>
     /// Marks every queued or running run whose lease has passed interrupted and frees its user: its node has gone. A run on a
-    /// healthy node keeps extending its lease, so it is left alone. Returns how many.
+    /// healthy node keeps extending its lease, so it is left alone. <paramref name="except"/> are runs the caller itself holds
+    /// (it knows they are not abandoned, whatever their lease says). Returns how many.
     /// </summary>
-    public Task<int> InterruptExpiredAsync(CancellationToken ct) =>
+    public Task<int> InterruptExpiredAsync(CancellationToken ct, IReadOnlyCollection<long>? except = null) =>
         db.ExecuteAsync(
-            "UPDATE claim_runs SET status = 'interrupted', active_user_id = NULL, finished_utc = @now WHERE status IN ('queued','running') AND lease_until_utc < @now",
-            new { now = Now },
+            "UPDATE claim_runs SET status = 'interrupted', active_user_id = NULL, finished_utc = @now WHERE status IN ('queued','running') AND lease_until_utc < @now"
+                + (except is { Count: > 0 } ? " AND id NOT IN @except" : ""),
+            new { now = Now, except },
             ct
         );
 
