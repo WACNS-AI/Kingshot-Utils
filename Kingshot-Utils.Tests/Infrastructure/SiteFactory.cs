@@ -41,6 +41,7 @@ public sealed class SiteFactory : WebApplicationFactory<Program>
         _serverConnectionString = server;
         _databaseName = TestDatabases.Rent(server);
         _defaultConnectionString = new MySqlConnectionStringBuilder(server) { Database = _databaseName }.ConnectionString;
+        SiteLeakReport.Created(this);
     }
 
     /// <summary>Connection string of this factory's throwaway database (lets a second factory share it).</summary>
@@ -149,6 +150,7 @@ public sealed class SiteFactory : WebApplicationFactory<Program>
     protected override void Dispose(bool disposing)
     {
         base.Dispose(disposing);
+        SiteLeakReport.Disposed(this);
         // Dispose can run more than once (Dispose and DisposeAsync); the database goes back to the pool only once, or two
         // tests would share it.
         if (!disposing || Interlocked.Exchange(ref _databaseReturned, 1) == 1)

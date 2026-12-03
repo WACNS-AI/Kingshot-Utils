@@ -150,6 +150,7 @@ jobs:
       - name: Test
         env:
           ConnectionStrings__TestServer: Server=127.0.0.1;Port=3306;User ID=root;Password=test
+          SITE_LEAK_REPORT: ${{ runner.temp }}/site-leaks.txt
         run: |
           # Probe for the suite's freezes (every few minutes both running tests stall together, longer each time): one
           # line every 5 seconds with how long a new connection plus a trivial query takes, memory, swap, load, I/O wait
@@ -174,7 +175,8 @@ jobs:
         if: always()
         run: |
           nproc; free -m | head -n 2
-          cat "$RUNNER_TEMP/probe.log" || true
+          echo "--- test sites never disposed, by creator"; head -n 80 "$RUNNER_TEMP/site-leaks.txt" || true
+          echo "--- probe (one line a minute)"; awk 'NR % 12 == 0' "$RUNNER_TEMP/probe.log" || true
           docker logs mysql 2>&1 | tail -n 40 || true
 
       # Evidence for the next connect timeout, if there is one: how close the server came to its connection limit and
