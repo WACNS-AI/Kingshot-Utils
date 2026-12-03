@@ -267,7 +267,7 @@ public sealed class GiftRedeemService(
                 if (answer.ExitProblem)
                     logger?.LogWarning("Gift-code proxy {Proxy} failed: {Message}", exit.Label, answer.Message);
                 var readyAt = exits.ReadyAtUtc(s);
-                await SetRowAsync(due, token, "queued", due.Attempts, readyAt ?? now, answer.Message, ct).ConfigureAwait(false);
+                await SetRowAsync(due, token, "queued", due.Attempts, readyAt ?? now, answer.Message, CancellationToken.None).ConfigureAwait(false);
                 if (readyAt is { } until)
                     await PauseAsync(answer.ExitProblem ? PauseExits : PauseRateLimit, until, ct).ConfigureAwait(false);
                 return answer.Outcome;
@@ -276,33 +276,33 @@ public sealed class GiftRedeemService(
             switch (answer.Outcome)
             {
                 case RedeemOutcome.Success:
-                    await SetRowAsync(due, token, "success", due.Attempts + 1, now, answer.Message, ct).ConfigureAwait(false);
-                    await ResetInvalidAsync(due.GovernorId, ct).ConfigureAwait(false);
+                    await SetRowAsync(due, token, "success", due.Attempts + 1, now, answer.Message, CancellationToken.None).ConfigureAwait(false);
+                    await ResetInvalidAsync(due.GovernorId, CancellationToken.None).ConfigureAwait(false);
                     break;
                 case RedeemOutcome.AlreadyRedeemed:
-                    await SetRowAsync(due, token, "already", due.Attempts + 1, now, answer.Message, ct).ConfigureAwait(false);
-                    await ResetInvalidAsync(due.GovernorId, ct).ConfigureAwait(false);
+                    await SetRowAsync(due, token, "already", due.Attempts + 1, now, answer.Message, CancellationToken.None).ConfigureAwait(false);
+                    await ResetInvalidAsync(due.GovernorId, CancellationToken.None).ConfigureAwait(false);
                     break;
                 case RedeemOutcome.InvalidId:
                     await RecordInvalidAsync(due, token, answer.Message, s, ct).ConfigureAwait(false);
                     break;
                 case RedeemOutcome.CodeDead:
-                    await SetRowAsync(due, token, "rejected", due.Attempts + 1, now, answer.Message, ct).ConfigureAwait(false);
+                    await SetRowAsync(due, token, "rejected", due.Attempts + 1, now, answer.Message, CancellationToken.None).ConfigureAwait(false);
                     if (await codes.EndAsync(due.CodeId, ct).ConfigureAwait(false))
                         logger?.LogInformation("Gift code {Code} ended: the game answered {Answer}", due.Code, answer.Message);
                     break;
                 case RedeemOutcome.Rejected:
-                    await SetRowAsync(due, token, "rejected", due.Attempts + 1, now, answer.Message, ct).ConfigureAwait(false);
+                    await SetRowAsync(due, token, "rejected", due.Attempts + 1, now, answer.Message, CancellationToken.None).ConfigureAwait(false);
                     break;
                 case RedeemOutcome.NeedsManual:
-                    await SetRowAsync(due, token, "manual", due.Attempts + 1, now, answer.Message, ct).ConfigureAwait(false);
+                    await SetRowAsync(due, token, "manual", due.Attempts + 1, now, answer.Message, CancellationToken.None).ConfigureAwait(false);
                     await PauseAsync(PauseCaptcha, null, ct).ConfigureAwait(false);
                     logger?.LogWarning("The gift-code service asked for a captcha; auto-redeem is paused until the owner resumes it");
                     break;
                 default:
                     var attempts = due.Attempts + 1;
                     var final = attempts > Math.Clamp(s.GiftRedeemMaxRetries, 0, 10);
-                    await SetRowAsync(due, token, final ? "failed" : "queued", attempts, now + delay, answer.Message, ct).ConfigureAwait(false);
+                    await SetRowAsync(due, token, final ? "failed" : "queued", attempts, now + delay, answer.Message, CancellationToken.None).ConfigureAwait(false);
                     break;
             }
 
@@ -387,7 +387,7 @@ public sealed class GiftRedeemService(
 
     private async Task RecordInvalidAsync(DueRedemption due, string token, string? message, SiteSettings s, CancellationToken ct)
     {
-        if (await SetRowAsync(due, token, "invalid_id", due.Attempts + 1, Now, message, ct).ConfigureAwait(false) == 0)
+        if (await SetRowAsync(due, token, "invalid_id", due.Attempts + 1, Now, message, CancellationToken.None).ConfigureAwait(false) == 0)
             return;
         await db.ExecuteAsync(
                 """
@@ -404,7 +404,7 @@ public sealed class GiftRedeemService(
                     reason = PlayerPausedInvalid,
                     governorId = due.GovernorId,
                 },
-                ct
+                CancellationToken.None
             )
             .ConfigureAwait(false);
     }

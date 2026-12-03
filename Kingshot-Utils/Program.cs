@@ -413,7 +413,8 @@ app.Use(
 app.UseAuthorization();
 app.UseRateLimiter();
 
-app.MapStaticAssets().AllowAnonymous();
+// Files are served at the client's pace, so a slow link must not be cut off by the page deadline.
+app.MapStaticAssets().AllowAnonymous().WithMetadata(new Kingshot_Utils.Diagnostics.RequestDeadlineAttribute(Kingshot_Utils.Diagnostics.DeadlineKind.None));
 
 app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}").WithStaticAssets();
 

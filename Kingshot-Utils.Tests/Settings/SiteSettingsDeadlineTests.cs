@@ -146,7 +146,8 @@ public class SiteSettingsDeadlineTests
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
         Assert.Contains($"data-admin-error=\"{field}Range\"", await res.Content.ReadAsStringAsync());
         var s = await Settings(f);
-        Assert.Equal(new SiteSettings().RequestDeadlinePublicSeconds, s.RequestDeadlinePublicSeconds);
+        var property = typeof(SiteSettings).GetProperty(field)!;
+        Assert.Equal(property.GetValue(new SiteSettings()), property.GetValue(s));
         Assert.Equal("Kingdom Command", s.SiteName);
     }
 

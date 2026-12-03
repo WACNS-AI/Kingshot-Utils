@@ -1,6 +1,6 @@
-using Kingshot_Utils.Diagnostics;
 using Kingshot_Utils.Admin;
 using Kingshot_Utils.Data.Reset;
+using Kingshot_Utils.Diagnostics;
 using Kingshot_Utils.Search;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;

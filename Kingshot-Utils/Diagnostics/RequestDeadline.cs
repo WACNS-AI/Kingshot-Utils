@@ -64,7 +64,11 @@ public sealed class RequestDeadlineMiddleware(RequestDelegate next, SafeSiteSett
         {
             await next(context);
         }
-        catch (OperationCanceledException) when (deadline.IsCancellationRequested && !original.IsCancellationRequested)
+        catch (Exception ex) when (
+            (ex is OperationCanceledException || ex.InnerException is OperationCanceledException)
+            && deadline.IsCancellationRequested
+            && !original.IsCancellationRequested
+        )
         {
             await GiveUpAsync(context, seconds);
         }
@@ -101,7 +105,17 @@ public sealed class RequestDeadlineMiddleware(RequestDelegate next, SafeSiteSett
             context.Request.Path.Value,
             seconds
         );
-        foreach (var header in new[] { HeaderNames.SetCookie, HeaderNames.Location, HeaderNames.ETag, HeaderNames.LastModified })
+        foreach (var header in new[]
+        {
+            HeaderNames.SetCookie,
+            HeaderNames.Location,
+            HeaderNames.ETag,
+            HeaderNames.LastModified,
+            HeaderNames.ContentDisposition,
+            HeaderNames.ContentRange,
+            HeaderNames.AcceptRanges,
+            HeaderNames.ContentEncoding,
+        })
             response.Headers.Remove(header);
         response.ContentType = null;
         response.ContentLength = null;

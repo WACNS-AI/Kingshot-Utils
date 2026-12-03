@@ -27,6 +27,7 @@ public class HomeController(HomeService home, HomeClaimService claim, CurrentVis
     [ValidateAntiForgeryToken]
     [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
     [RequireFeature(GiftCodeFeatures.Redeem)]
+    [Diagnostics.RequestDeadline(Diagnostics.DeadlineKind.Long)] // redeems several codes in a row; the attribute goes away when it moves off the request
     public async Task<IActionResult> Claim(CancellationToken ct)
     {
         if (visitor.UserId is not { } userId)
