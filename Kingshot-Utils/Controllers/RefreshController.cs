@@ -22,7 +22,8 @@ public sealed class RefreshController(
     PlayerRemovals removals,
     CurrentVisitor visitor,
     GovernorLinkStore links,
-    HomeKingdomResolver homes
+    HomeKingdomResolver homes,
+    StoredResourceStore stored
 ) : Controller
 {
     public const string QueryKey = "refreshed";
@@ -101,7 +102,8 @@ public sealed class RefreshController(
             PlayersBatchResource b => await access.CanAsync("player.compare", ct) && !await AnyRemovedAsync(b.Ids, ct),
             // The Home page's cards show the visitor's home alliance, kingdom, KvK and events without these features (see IsHomeCardAsync).
             AllianceResource => await AnyAsync("alliance.lookup", "alliance.compare") || await IsHomeCardAsync(resource, ct),
-            KingdomResource k => await BrowseAsync(k.Kid) || await IsHomeCardAsync(resource, ct),
+            // The KvK page of the visitor's home kingdom (always open to them) also shows its opponent's kingdom in the head-to-head.
+            KingdomResource k => await BrowseAsync(k.Kid) || await IsHomeCardAsync(resource, ct) || await IsHomeOpponentAsync(k.Kid, ct),
             RanksResource r => await BrowseAsync(r.Kid),
             EventsResource e => await BrowseAsync(e.Kid) || await IsHomeCardAsync(resource, ct),
             KvkResource k => await BrowseAsync(k.Kid) || await IsHomeCardAsync(resource, ct),
@@ -140,6 +142,30 @@ public sealed class RefreshController(
                 _ => false,
             };
     }
+
+    /// <summary>
+    /// Whether <paramref name="kid"/> is the opponent the visitor's home kingdom's stored matchup names: the kingdom the head-to-head
+    /// on the home kingdom's KvK page (which this visitor may always open) waits for. Decided from the stored matchup alone, never
+    /// by calling out; no stored matchup, a bye, or an unreadable copy means no.
+    /// </summary>
+    private async Task<bool> IsHomeOpponentAsync(int kid, CancellationToken ct)
+    {
+        try
+        {
+            if (await homes.ResolveAsync(ct) is not { } home || !await BrowseOwnAsync(home.Kid, ct))
+                return false;
+            if (await stored.GetAsync(new KvkResource(home.Kid).Key, ct) is not { Status: MightPulseStatus.Ok } copy)
+                return false;
+            var matchup = System.Text.Json.JsonSerializer.Deserialize<MightPulse.Dtos.KvkDto>(copy.Json, MightPulseJson.Options);
+            return matchup is { Bye: not true, Opponent.Kid: > 0 and var opponent } && opponent == kid;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            return false; // an unreadable copy or store: not vouched for
+        }
+    }
+
+    private async Task<bool> BrowseOwnAsync(int kid, CancellationToken ct) => await browse.BlockedAsync(kid, ct) is null;
 
     private async Task<bool> IsOwnLinkedPlayerAsync(string governorId, CancellationToken ct) =>
         visitor.UserId is { } userId && await links.GetAsync(userId, ct) is { } link && link.GovernorId == governorId;

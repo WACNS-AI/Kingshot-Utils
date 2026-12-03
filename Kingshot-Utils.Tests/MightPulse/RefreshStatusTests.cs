@@ -262,7 +262,8 @@ public class RefreshStatusTests
         Assert.Contains("data-problem=\"Pending\"", body);
         Assert.DoesNotContain("data-fetching-key", body);
         Assert.Contains("name=\"retry-after\"", body);
-        Assert.Contains("http-equiv=\"refresh\"", body);
+        // The game API's own "pending" is never cached, so a reload is a new paid call: only the capped script reloads it, never no-script.
+        Assert.DoesNotContain("http-equiv=\"refresh\"", body);
     }
 
     // ------------------------------------------------------------------------------------- access rules by key kind --
@@ -421,7 +422,8 @@ public class RefreshStatusTests
         await access.SaveAsync(BrowseOtherGate.Feature, "off");
         var me = await UserSession.SignedInAsync(site, SignInFlowTests.Id("Google", "status-own-home"));
         var other = await UserSession.SignedInAsync(site, SignInFlowTests.Id("Google", "status-other-home"));
-        await site.Services.GetRequiredService<Kingshot_Utils.Accounts.UserHomeStore>().SetAsync(me.UserId!.Value, 1250, "QRS");
+        using (var scope = site.Services.CreateScope()) // the store is scoped
+            await scope.ServiceProvider.GetRequiredService<Kingshot_Utils.Accounts.UserHomeStore>().SetAsync(me.UserId!.Value, 1250, "QRS");
 
         Assert.Equal(HttpStatusCode.OK, (await me.GetAsync(StatusUrl(new AllianceResource(1250, "QRS").Key))).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await me.GetAsync(StatusUrl(new KingdomResource(1250).Key))).StatusCode);
@@ -430,6 +432,47 @@ public class RefreshStatusTests
         // The site's home is not theirs any more, and the same keys are closed to someone whose home they are not.
         Assert.Equal(HttpStatusCode.NotFound, (await me.GetAsync(StatusUrl(new AllianceResource(1241, "ABC").Key))).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await other.GetAsync(StatusUrl(new AllianceResource(1250, "QRS").Key))).StatusCode);
+    }
+
+    [Fact]
+    public async Task The_opponent_of_the_home_kingdoms_kvk_page_can_be_polled_and_no_other_kingdom_can()
+    {
+        using var e = new Env();
+        await SetSiteHomeAsync(e, 1241, null);
+        await SetFeatureAsync(e, BrowseOtherGate.Feature, "off");
+        var store = e.Site.Services.GetRequiredService<StoredResourceStore>();
+        await store.SaveAsync(
+            new StoredCopy(
+                new KvkResource(1241).Key,
+                "{\"ok\":true,\"season\":7,\"stage\":\"prep\",\"bye\":false,\"kingdom\":{\"kid\":1241,\"name\":\"A\"},\"opponent\":{\"kid\":1250,\"name\":\"B\"}}",
+                MightPulseStatus.Ok,
+                e.Clock.GetUtcNow(),
+                0,
+                null,
+                null
+            )
+        );
+
+        // The head-to-head on the home kingdom's KvK page waits for the opponent's kingdom, which browsing rules alone would refuse.
+        Assert.Equal(HttpStatusCode.OK, (await e.StatusAsync(new KingdomResource(1250).Key)).Response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await e.StatusAsync(new KingdomResource(1260).Key)).Response.StatusCode);
+        // Nothing but the kingdom itself: the opponent's ranks and events stay behind the browsing rule.
+        Assert.Equal(HttpStatusCode.NotFound, (await e.StatusAsync(new EventsResource(1250).Key)).Response.StatusCode);
+        Assert.Equal(0, e.Fake.TotalCalls);
+    }
+
+    [Fact]
+    public async Task A_bye_or_a_missing_matchup_names_no_opponent()
+    {
+        using var e = new Env();
+        await SetSiteHomeAsync(e, 1241, null);
+        await SetFeatureAsync(e, BrowseOtherGate.Feature, "off");
+        Assert.Equal(HttpStatusCode.NotFound, (await e.StatusAsync(new KingdomResource(1250).Key)).Response.StatusCode); // nothing stored
+
+        await e.Site.Services.GetRequiredService<StoredResourceStore>().SaveAsync(
+            new StoredCopy(new KvkResource(1241).Key, "{\"ok\":true,\"bye\":true,\"kingdom\":{\"kid\":1241},\"opponent\":{\"kid\":1250}}", MightPulseStatus.Ok, e.Clock.GetUtcNow(), 0, null, null)
+        );
+        Assert.Equal(HttpStatusCode.NotFound, (await e.StatusAsync(new KingdomResource(1250).Key)).Response.StatusCode);
     }
 
     [Fact]

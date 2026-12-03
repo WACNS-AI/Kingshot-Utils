@@ -231,6 +231,16 @@ public sealed class AdminController(
             && !InRange(publicDeadline, SiteSettings.MinRequestDeadlinePublicSeconds, SiteSettings.MaxRequestDeadlinePublicSeconds)
         )
             errors.Add("RequestDeadlinePublicSecondsRange");
+        // A page waiting for game data as long as its own deadline would turn every slow page into an error instead of "fetching":
+        // the wait must end at least two seconds before the public page deadline (checked on the values that would be saved).
+        var effectiveWait = form.LiveWaitSeconds ?? current.LiveWaitSeconds;
+        var effectiveDeadline = form.RequestDeadlinePublicSeconds ?? current.RequestDeadlinePublicSeconds;
+        if (
+            !errors.Contains("LiveWaitSecondsRange")
+            && !errors.Contains("RequestDeadlinePublicSecondsRange")
+            && effectiveWait > effectiveDeadline - 2
+        )
+            errors.Add("LiveWaitBelowDeadline");
         if (
             form.RequestDeadlineAdminSeconds is { } adminDeadline
             && !InRange(adminDeadline, SiteSettings.MinRequestDeadlineAdminSeconds, SiteSettings.MaxRequestDeadlineAdminSeconds)
