@@ -12,7 +12,6 @@ public class RequestDeadlineKindTests
 {
     [Theory]
     [InlineData(typeof(GiftCodesController), nameof(GiftCodesController.RedeemNow))]
-    [InlineData(typeof(HomeController), nameof(HomeController.Claim))]
     [InlineData(typeof(AdminController), nameof(AdminController.Backup))]
     [InlineData(typeof(RefreshController), nameof(RefreshController.Refresh))]
     [InlineData(typeof(AdvisorController), nameof(AdvisorController.Save))]
@@ -27,6 +26,15 @@ public class RequestDeadlineKindTests
 
         Assert.NotNull(attribute);
         Assert.Equal(DeadlineKind.Long, attribute.Kind);
+    }
+
+    [Fact]
+    public void The_home_claim_is_fast_and_has_the_ordinary_deadline()
+    {
+        // It starts a background run and answers at once, so it must not be given the long deadline.
+        var attribute = typeof(HomeController).GetMethod(nameof(HomeController.Claim))!.GetCustomAttribute<RequestDeadlineAttribute>();
+
+        Assert.True(attribute is null || attribute.Kind == DeadlineKind.Public);
     }
 
     [Fact]

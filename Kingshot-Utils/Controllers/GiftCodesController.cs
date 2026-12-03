@@ -1,7 +1,9 @@
 using Kingshot_Utils.Access;
 using Kingshot_Utils.Features.Input;
 using Kingshot_Utils.GiftCodes;
+using Kingshot_Utils.Features.Home;
 using Kingshot_Utils.GiftCodes.Redeem;
+using Kingshot_Utils.GiftCodes.Runs;
 using Kingshot_Utils.Localization;
 using Kingshot_Utils.Paging;
 using Kingshot_Utils.Security;
@@ -61,6 +63,12 @@ public sealed record GiftCodeMeVm(
     /// <summary>All active codes, claimed or not: the denominator of the progress line.</summary>
     public long TotalActive { get; init; }
 
+    /// <summary>The "Redeem now" run being followed, while it is queued or running (the page shows its progress); null otherwise.</summary>
+    public ClaimRun? Run { get; init; }
+
+    /// <summary>Seconds between status polls while <see cref="Run"/> is active.</summary>
+    public int PollSeconds { get; init; }
+
     /// <summary>The ID can be registered, or turned back on after registering moved behind sign-in.</summary>
     public bool CanRegister => Own && GovernorId is not null && (Player is null || Player.PausedReason == GiftRedeemService.PlayerPausedReregister);
 }
@@ -76,7 +84,9 @@ public sealed class GiftCodesController(
     SafeSiteSettings settings,
     TimeProvider time,
     Accounts.CurrentVisitor visitor,
-    Accounts.GovernorLinkStore links
+    Accounts.GovernorLinkStore links,
+    ClaimRunStore runs,
+    ClaimRunWorker runWorker
 ) : Controller
 {
     private static readonly string[] Notices =
@@ -101,6 +111,8 @@ public sealed class GiftCodesController(
         "result-retry",
         "result-manual",
         "not-yours",
+        "busy",
+        "interrupted",
     ];
 
     [HttpGet("")]
@@ -155,20 +167,21 @@ public sealed class GiftCodesController(
     /// one else's ID (IDs are public on every roster). The owner may open any ID (the admin pages link here).
     /// </summary>
     [HttpGet("me")]
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)] // it can show a run in progress
     [RequireFeature(GiftCodeFeatures.Redeem)]
-    public async Task<IActionResult> Me(string? id, string? done, int? page, CancellationToken ct)
+    public async Task<IActionResult> Me(string? id, string? done, long? run, int? page, CancellationToken ct)
     {
         var notice = Notices.FirstOrDefault(n => n == done);
         if (!visitor.IsSignedIn && !visitor.IsOwner)
             return SignIn();
 
         if (visitor.IsOwner && IdParsing.TryParseGovernorId(id, out var any) && any != await OwnIdAsync(ct))
-            return await MePageAsync(any, notice, ct, own: false, page: page);
+            return await MePageAsync(any, notice, ct, own: false, page: page, runId: run);
         if (await OwnIdAsync(ct) is not { } own)
             return await MePageAsync(null, notice, ct, needsLink: true, page: page);
         if (!string.IsNullOrWhiteSpace(id) && (!IdParsing.TryParseGovernorId(id, out var asked) || asked != own))
             notice = "not-yours";
-        return await MePageAsync(own, notice, ct, page: page);
+        return await MePageAsync(own, notice, ct, page: page, runId: run);
     }
 
     /// <summary>The governor ID linked to the signed-in account, or null.</summary>
@@ -191,10 +204,13 @@ public sealed class GiftCodesController(
         CancellationToken ct,
         bool needsLink = false,
         bool own = true,
-        int? page = null
+        int? page = null,
+        long? runId = null
     )
     {
         var s = await settings.GetAsync(ct);
+        var (run, runNotice) = await FollowedRunAsync(runId, governorId, ct);
+        notice = runNotice ?? notice;
         var player = governorId is not null ? await players.GetAsync(governorId, ct) : null;
         var codesPage = new Paged<GiftCodeMeRow>([], 1, s.ListPageSize, 0);
         var claimed = 0L;
@@ -221,6 +237,8 @@ public sealed class GiftCodesController(
             Own = own,
             Claimed = claimed,
             TotalActive = totalActive,
+            Run = run,
+            PollSeconds = s.ClaimPollSeconds,
         };
         var siteKey = vm.CanRegister ? await recaptcha.WidgetAsync(ct) : null;
         if (siteKey is not null)
@@ -266,17 +284,38 @@ public sealed class GiftCodesController(
         return Redirect("/gift-codes/me?done=removed");
     }
 
+    /// <summary>
+    /// Starts a one-code run for "Redeem now" and answers at once; the page follows the run (<c>?run=</c>) and ends on the
+    /// notice the old inline redeem produced. Every check that came before the redeem still comes before the run.
+    /// </summary>
     [HttpPost("me/redeem")]
     [ValidateAntiForgeryToken]
     [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
     [RequireFeature(GiftCodeFeatures.Redeem)]
-    [Diagnostics.RequestDeadline(Diagnostics.DeadlineKind.Long)] // redeeming runs up to 4 minutes; the attribute goes away when it moves off the request
+    [Diagnostics.RequestDeadline(Diagnostics.DeadlineKind.Long)] // only the owner without a site account redeems on the request (up to 4 minutes); everyone else gets a run
     public async Task<IActionResult> RedeemNow([FromForm] string? governorId, [FromForm] long codeId, CancellationToken ct)
     {
         if (!visitor.IsSignedIn && !visitor.IsOwner)
             return SignIn();
         if (await ActOnAsync(governorId, ct) is not { } gid)
             return Redirect("/gift-codes/me");
+        var url = visitor.IsOwner && gid != await OwnIdAsync(ct) ? $"/gift-codes/me?id={gid}&" : "/gift-codes/me?";
+        if (visitor.UserId is not { } userId)
+            return await RedeemInlineAsync(gid, codeId, url, ct); // the owner's Admin cookie alone has no account to own a run
+
+        var now = time.GetUtcNow().UtcDateTime;
+        if (await codes.GetAsync(codeId, ct) is not { Status: GiftCodeStatus.Active } code || code.ExpiresUtc is { } expires && expires <= now)
+            return Redirect(url + "done=code-not-active");
+
+        if (await runs.TryStartAsync(userId, gid, [(code.Id, code.Code)], capped: false, ct) is not { } runId)
+            return Redirect(url + "done=busy");
+        runWorker.Enqueue(runId);
+        return Redirect(url + $"run={runId}");
+    }
+
+    /// <summary>The old way, kept for the owner signed in with only the Admin cookie: redeems on the request and ends on the notice.</summary>
+    private async Task<IActionResult> RedeemInlineAsync(string gid, long codeId, string url, CancellationToken ct)
+    {
         var (result, outcome) = await redeem.RedeemNowAsync(gid, codeId, ct);
         var notice = result switch
         {
@@ -295,8 +334,43 @@ public sealed class GiftCodesController(
                 _ => "result-retry",
             },
         };
-        return Redirect(visitor.IsOwner && gid != await OwnIdAsync(ct) ? $"/gift-codes/me?id={gid}&done={notice}" : MeUrl(notice));
+        return Redirect(url + $"done={notice}");
     }
+
+    /// <summary>
+    /// The run named by <c>?run=</c>, only when it is the visitor's own and was for <paramref name="governorId"/> (anyone
+    /// else's, an unknown id and a run for another ID all show nothing). Active: the run, to show progress. Finished: the
+    /// notice it ends on, the same one the inline redeem used to give.
+    /// </summary>
+    private async Task<(ClaimRun? Active, string? Notice)> FollowedRunAsync(long? runId, string? governorId, CancellationToken ct)
+    {
+        if (runId is not { } id || visitor.UserId is not { } userId || governorId is null)
+            return (null, null);
+        if (await runs.GetAsync(id, ct) is not { } run || run.UserId != userId || run.GovernorId != governorId)
+            return (null, null);
+        return run.Active ? (run, null) : (null, NoticeFor(run));
+    }
+
+    /// <summary>The notice a finished one-code run ends on: the early stops first, then the code's outcome.</summary>
+    private static string NoticeFor(ClaimRun run) =>
+        run.Status == "interrupted" ? "interrupted"
+        : run.Stop switch
+        {
+            ClaimStop.NotEligible => "not-registered",
+            ClaimStop.Paused => "paused",
+            ClaimStop.Postponed => "postponed",
+            _ => run.Codes.FirstOrDefault()?.Result switch
+            {
+                ClaimRun.Skipped => "code-not-active",
+                nameof(RedeemOutcome.Success) => "result-success",
+                nameof(RedeemOutcome.AlreadyRedeemed) => "result-already",
+                nameof(RedeemOutcome.InvalidId) => "result-invalid",
+                nameof(RedeemOutcome.CodeDead) => "result-dead",
+                nameof(RedeemOutcome.Rejected) => "result-rejected",
+                nameof(RedeemOutcome.NeedsManual) => "result-manual",
+                _ => "result-retry",
+            },
+        };
 
     private static string MeUrl(string notice) => $"/gift-codes/me?done={notice}";
 }

@@ -2311,6 +2311,8 @@
   <data name="Admin.GiftRedeem.Error.Leavers" xml:space="preserve"><value>اختر ما يحدث عندما يغادر عضو.</value></data>
   <data name="GiftCodes.Me.Paused.reregister" xml:space="preserve"><value>متوقف: سجّل مجددًا بعد تسجيل الدخول</value></data>
   <data name="GiftCodes.Me.Notice.not-yours" xml:space="preserve"><value>لا يمكنك رؤية رموز الهدايا إلا لحاكمك المرتبط. هذه رموزك.</value></data>
+  <data name="GiftCodes.Me.Notice.busy" xml:space="preserve"><value>هناك عملية استلام قيد التنفيذ. انتظر قليلاً ثم تحقق.</value></data>
+  <data name="GiftCodes.Me.Notice.interrupted" xml:space="preserve"><value>انقطع الاستلام. ابدأه من جديد لإكماله.</value></data>
   <data name="Admin.History.Set.QuietAny" xml:space="preserve"><value>الأعضاء الخاملون لكل تحالف (مما قرأه الزاحف)، مع رابط من كل صفحة تحالف</value></data>
   <data name="Admin.GiftRedeem.ProxyUrls" xml:space="preserve"><value>أو نزّل قوائم من عناوين (عنوان في كل سطر)</value></data>
   <data name="Admin.GiftRedeem.ProxyUrlsHelp" xml:space="preserve"><value>يجب أن يرد كل عنوان بقائمة وكلاء نصية، مثل ملف ‎.txt أو ‎.csv: قائمة مجانية مثل قائمة ProxyScrape، أو ملف خام على GitHub. الأسطر التي تذكر نوعها (http://‎، socks5://‎) تحتفظ به؛ والباقي يستخدم النوع أدناه. حتى {0} عناوين؛ وتُحفظ للاستيراد التالي. لا يُتصل إلا بالعناوين العامة.</value></data>
@@ -2734,4 +2736,12 @@
   <data name="Admin.Settings.ClaimRunKeepDaysHelp" xml:space="preserve"><value>تُحذف عمليات الاستلام المنتهية ونتائج رموزها بعد هذا العدد من الأيام. من 1 إلى 90.</value></data>
   <data name="Admin.Error.ClaimRunWorkersRange" xml:space="preserve"><value>يجب أن يكون عدد عمليات الاستلام المتزامنة عددًا صحيحًا من 1 إلى 8.</value></data>
   <data name="Admin.Error.ClaimRunKeepDaysRange" xml:space="preserve"><value>يجب أن تكون أيام الاحتفاظ بعمليات الاستلام عددًا صحيحًا من 1 إلى 90.</value></data>
+  <data name="Admin.Settings.ClaimPollSeconds" xml:space="preserve"><value>ثوانٍ بين فحوصات تقدّم الاستلام</value></data>
+  <data name="Admin.Settings.ClaimPollSecondsHelp" xml:space="preserve"><value>كم مرة تسأل الصفحة الرئيسية عن حال عملية استلام جارية. من 1 إلى 30.</value></data>
+  <data name="Admin.Error.ClaimPollSecondsRange" xml:space="preserve"><value>يجب أن تكون الثواني بين فحوصات تقدّم الاستلام عددًا صحيحًا من 1 إلى 30.</value></data>
+  <data name="Home.Claim.Progress" xml:space="preserve"><value>جارٍ الاستلام… {0} من {1}</value></data>
+  <data name="Home.Claim.Interrupted" xml:space="preserve"><value>انقطع الاستلام. ابدأه من جديد لإكماله.</value></data>
+  <data name="Admin.Settings.ClaimResultShownMinutes" xml:space="preserve"><value>مدة عرض نتيجة الاستلام (بالدقائق)</value></data>
+  <data name="Admin.Settings.ClaimResultShownMinutesHelp" xml:space="preserve"><value>المدة التي تبقى فيها نتيجة الاستلام المنتهي ظاهرة في بطاقة الصفحة الرئيسية. من 1 إلى 120.</value></data>
+  <data name="Admin.Error.ClaimResultShownMinutesRange" xml:space="preserve"><value>يجب أن تكون دقائق عرض نتيجة الاستلام المنتهي عددًا صحيحًا من 1 إلى 120.</value></data>
 </root>

@@ -304,7 +304,6 @@ builder.Services.AddScoped<Kingshot_Utils.Features.Kvk.KvkService>();
 builder.Services.AddSingleton<Kingshot_Utils.Features.Kvk.KvkMatchupIndex>();
 builder.Services.AddScoped<Kingshot_Utils.Features.Events.EventsService>();
 builder.Services.AddScoped<Kingshot_Utils.Features.Home.HomeService>();
-builder.Services.AddSingleton<Kingshot_Utils.Features.Home.HomeClaimRuns>();
 builder.Services.AddScoped<Kingshot_Utils.Features.Home.HomeClaimService>();
 builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Runs.ClaimRunStore>();
 builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Runs.ClaimRunWorker>();

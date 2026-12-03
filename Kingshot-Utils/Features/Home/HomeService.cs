@@ -141,8 +141,14 @@ public sealed class HomeService(
             {
                 var (total, newest) = await giftCodes.ActiveHeadAsync(1, ct);
                 var eligibility = await claim.EligibilityAsync(visitor?.UserId, ct);
-                var cap = Math.Max(0, (await settings.GetAsync(ct)).HomeClaimMaxCodes);
-                return new GiftCardVm(total, newest is [{ } first, ..] ? first.Code : null, eligibility.Case, null, null, cap);
+                var site = await settings.GetAsync(ct);
+                var cap = Math.Max(0, site.HomeClaimMaxCodes);
+                var run = await claim.RecentRunAsync(visitor?.UserId, time.GetUtcNow(), ct);
+                return new GiftCardVm(total, newest is [{ } first, ..] ? first.Code : null, eligibility.Case, null, null, cap)
+                {
+                    Run = run,
+                    PollSeconds = site.ClaimPollSeconds,
+                };
             }
         );
     }

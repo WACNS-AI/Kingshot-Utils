@@ -143,6 +143,14 @@
                         <input class="form-control num" id="ClaimRunKeepDays" name="ClaimRunKeepDays" type="number" inputmode="numeric"
                                min="1" max="90" step="1" required aria-describedby="claimrunkeep-help" value="@form.ClaimRunKeepDays" />
                         <p class="meta" id="claimrunkeep-help">@L["Admin.Settings.ClaimRunKeepDaysHelp"]</p>
+                        <label class="form-label" for="ClaimPollSeconds">@L["Admin.Settings.ClaimPollSeconds"]</label>
+                        <input class="form-control num" id="ClaimPollSeconds" name="ClaimPollSeconds" type="number" inputmode="numeric"
+                               min="1" max="30" step="1" required aria-describedby="claimpoll-help" value="@form.ClaimPollSeconds" />
+                        <p class="meta" id="claimpoll-help">@L["Admin.Settings.ClaimPollSecondsHelp"]</p>
+                        <label class="form-label" for="ClaimResultShownMinutes">@L["Admin.Settings.ClaimResultShownMinutes"]</label>
+                        <input class="form-control num" id="ClaimResultShownMinutes" name="ClaimResultShownMinutes" type="number" inputmode="numeric"
+                               min="1" max="120" step="1" required aria-describedby="claimshown-help" value="@form.ClaimResultShownMinutes" />
+                        <p class="meta" id="claimshown-help">@L["Admin.Settings.ClaimResultShownMinutesHelp"]</p>
                     </fieldset>
                 </details>
 

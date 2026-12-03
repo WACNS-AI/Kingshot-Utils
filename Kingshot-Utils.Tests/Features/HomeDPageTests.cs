@@ -216,7 +216,14 @@ public class HomeDPageTests
 
         var post = await claimant.PostFormAsync("/", "/home/claim");
         Assert.Equal(HttpStatusCode.Redirect, post.StatusCode);
-        var html = await (await claimant.GetAsync("/")).Content.ReadAsStringAsync();
+        var html = "";
+        Assert.True(
+            await Eventually.UntilAsync(async () =>
+            {
+                html = await (await claimant.GetAsync("/")).Content.ReadAsStringAsync();
+                return html.Contains("Redeemed 1, already had 0.", StringComparison.Ordinal);
+            })
+        );
 
         Assert.Matches("role=\"status\"[^>]*>[\\s\\S]*?Redeemed 1, already had 0\\.", html);
     }
@@ -234,21 +241,14 @@ public class HomeDPageTests
         await env.Queue.PauseAsync(GiftRedeemService.PauseOwner, null);
 
         await claimant.PostFormAsync("/", "/home/claim");
-        var html = await (await claimant.GetAsync("/")).Content.ReadAsStringAsync();
-
-        Assert.Contains("Redeeming is paused right now. Try again later.", html);
-    }
-
-    [Fact]
-    public void Claim_result_text_accepts_only_the_four_known_fields()
-    {
-        Assert.Equal(new ClaimAllResult(1, 2, 3, ClaimStop.Paused), HomeClaimText.Parse("1,2,3,Paused"));
-        Assert.Equal(new ClaimAllResult(0, 0, 0, ClaimStop.Busy), HomeClaimText.Parse("0,0,0,Busy"));
-        Assert.Null(HomeClaimText.Parse(null));
-        Assert.Null(HomeClaimText.Parse("1,2,3"));
-        Assert.Null(HomeClaimText.Parse("1,2,3,Bogus"));
-        Assert.Null(HomeClaimText.Parse("-1,2,3,None"));
-        Assert.Null(HomeClaimText.Parse("<img src=x onerror=alert(1)>,2,3,None"));
+        var html = "";
+        Assert.True(
+            await Eventually.UntilAsync(async () =>
+            {
+                html = await (await claimant.GetAsync("/")).Content.ReadAsStringAsync();
+                return html.Contains("Redeeming is paused right now. Try again later.", StringComparison.Ordinal);
+            })
+        );
     }
 
     [Fact]

@@ -10,6 +10,14 @@
     var claimed = new HashSet<string> { "success", "already" };
     const string ExpiryFormat = "yyyy-MM-dd'T'HH:mm:ss'Z'";
 }
+@section Head {
+    @if (Model.Run is { } following)
+    {
+        @* While the run is going the page follows it: the script polls, or reloads at this interval without fetch; without scripts the refresh does it. *@
+        <meta name="retry-after" content="@Model.PollSeconds.ToString(inv)" />
+        <noscript><meta http-equiv="refresh" content="@Math.Max(Model.PollSeconds, 2).ToString(inv)" /></noscript>
+    }
+}
 @section Scripts {
     <partial name="_RecaptchaScript" model="Model.Recaptcha" />
 }
@@ -18,7 +26,16 @@
 <p class="lede">@L["GiftCodes.Me.Lede"]</p>
 <p class="meta"><a href="/gift-codes">@L["GiftCodes.Me.BackToList"]</a></p>
 
-@if (Model.Notice is { } notice)
+@if (Model.Run is { } run)
+{
+    <div class="notice notice--info" role="status" data-me-run="@run.Id.ToString(inv)" data-claim-run="@run.Id.ToString(inv)" data-claim-status="@run.Status"
+         data-poll-seconds="@Model.PollSeconds.ToString(inv)" data-claim-done="reload">
+        <span class="notice-swatch" aria-hidden="true"></span>
+        <p class="notice-text" data-claim-progress data-progress-text="@L["Home.Claim.Progress"].Value">@L["Home.Claim.Progress", run.Codes.Count(c => c.Result is not null).ToString(inv), run.Codes.Count.ToString(inv)]</p>
+        <button type="button" class="kc-btn kc-btn--ghost" data-claim-reload hidden>@L["Problem.Reload"]</button>
+    </div>
+}
+else if (Model.Notice is { } notice)
 {
     <div class="notice @(bad ? "notice--error" : "notice--info")" role="@(bad ? "alert" : "status")" data-me-notice="@notice">
         <span class="notice-swatch" aria-hidden="true"></span>

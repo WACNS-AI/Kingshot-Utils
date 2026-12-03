@@ -11,9 +11,20 @@
     ViewData["Title"] = L["Nav.Home"].Value;
 }
 @section Head {
-    @if (Model.RetryAfterSeconds is { } retry)
+    @{
+        // While a claim run is active the page reloads itself (or, with scripts, polls) to follow it.
+        int? claimPoll = Model.Gift is { Run.Active: true } running ? running.PollSeconds : null;
+        int? retryAfter = Model.RetryAfterSeconds is { } pending ? (claimPoll is { } poll ? Math.Min(pending, poll) : pending) : claimPoll;
+    }
+    @if (retryAfter is { } retry)
     {
-        <meta name="retry-after" content="@retry.ToString(CultureInfo.InvariantCulture)" />
+        <meta name="retry-after" content="@retry.ToString(CultureInfo.InvariantCulture)"
+              data-page-retry="@(Model.RetryAfterSeconds?.ToString(CultureInfo.InvariantCulture))" />
+    }
+    @if (claimPoll is { } refresh)
+    {
+        @* Without scripts nothing polls, so the browser reloads the page itself while the run is going. *@
+        <noscript><meta http-equiv="refresh" content="@Math.Max(refresh, 2).ToString(CultureInfo.InvariantCulture)" /></noscript>
     }
 }
 @functions {
@@ -129,14 +140,10 @@
 }
 
 @* ---------------------------------------------------------------- gift card *@
-@{
-    // The last claim's result. Read here, once, so the message is consumed on every render.
-    var claim = HomeClaimText.Parse(TempData["HomeClaim"] as string);
-}
 @if (Model.Gift is { } gift)
 {
     var giftLabel = gift.GovernorName ?? Model.You?.Model?.GovernorId ?? string.Empty;
-    <partial name="_GiftCard" model="(gift, giftLabel, claim)" />
+    <partial name="_GiftCard" model="(gift, giftLabel)" />
 }
 
 <partial name="_LinkedPlayer" model="Model" />

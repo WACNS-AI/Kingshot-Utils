@@ -4,22 +4,25 @@
 @using Kingshot_Utils.Features.Home
 @using Kingshot_Utils.GiftCodes
 @using Kingshot_Utils.Localization
-@model (GiftCardVm Gift, string Label, ClaimAllResult? Claim)
+@model (GiftCardVm Gift, string Label)
 @inject IAccessService Access
 @*
     The gift card: how many codes are active, the newest one, and the claim. A claim form only for an approved, registered
-    governor with redeeming on; every other visitor gets a link to the gift codes page. The result of the last claim
-    comes back in TempData as "redeemed,already,attention,stop" (see HomeClaimText).
+    governor with redeeming on; every other visitor gets a link to the gift codes page. The visitor's latest claim run
+    shows while it is active (a live progress line the page script keeps current) and for a few minutes after it ends
+    (its result). The root carries the run's id and status for that script.
 *@
 @{
     var gift = Model.Gift;
     var canRedeem = await Access.GateAsync(GiftCodeFeatures.Redeem, Context.RequestAborted) is not FeatureGate.Hidden;
-    var claim = Model.Claim;
+    var run = gift.Run;
+    var claim = run is { Active: false } ? run.Totals : run is null ? gift.Notice : null;
     var countText = gift.ActiveCount == 0
         ? L["HomeKc.Gift.Count.None"].Value
         : L[Plural.Key("HomeKc.Gift.Count", (int)Math.Min(gift.ActiveCount, int.MaxValue)), gift.ActiveCount.ToString(CultureInfo.CurrentCulture)].Value;
 }
-<section class="kc-panel kc-panel--gold" id="gift-card" aria-labelledby="gift-card-title">
+<section class="kc-panel kc-panel--gold" id="gift-card" aria-labelledby="gift-card-title"
+         data-claim-run="@run?.Id" data-claim-status="@run?.Status" data-poll-seconds="@gift.PollSeconds">
     <h2 id="gift-card-title" class="section-head">@L["Nav.GiftCodes"]</h2>
     <p class="kc-gift-count"><span class="kc-bob" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="24" height="24" focusable="false"><path d="M3 10h18v10H3zM3 10l2-5h14l2 5M12 5v15M9 14h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
@@ -29,7 +32,14 @@
         <p class="meta">@L["HomeKc.Gift.Newest"] <span class="kc-code" dir="ltr">@newest</span></p>
     }
     <div class="kc-gift-action">
-        @if (gift.Case == ClaimCase.Ready && canRedeem)
+        @if (run is { Active: true })
+        {
+            <div class="kc-claim-result" role="status" data-claim-progress data-progress-text="@L["Home.Claim.Progress"].Value">
+                <p>@L["Home.Claim.Progress", run.Codes.Count(c => c.Result is not null).ToString(CultureInfo.CurrentCulture), run.Codes.Count.ToString(CultureInfo.CurrentCulture)]</p>
+            </div>
+            <button type="button" class="kc-btn" data-claim-reload hidden>@L["Problem.Reload"]</button>
+        }
+        else if (gift.Case == ClaimCase.Ready && canRedeem)
         {
             @if (gift.ToRedeem is 0)
             {
@@ -68,6 +78,10 @@
             @if (stopText is not null)
             {
                 <p>@stopText</p>
+            }
+            else if (run is { Status: "interrupted" })
+            {
+                <p>@L["Home.Claim.Interrupted"]</p>
             }
             else if (r.Redeemed == 0 && r.Already == 0)
             {
