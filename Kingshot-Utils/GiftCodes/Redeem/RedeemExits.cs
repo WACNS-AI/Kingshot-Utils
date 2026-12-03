@@ -73,6 +73,9 @@ public sealed class RedeemExits(ISecretProtector protector, IRedeemPacer pacer, 
     /// <summary>Connections to a proxy are renewed this often, so a rotating proxy hands out fresh addresses.</summary>
     public static readonly TimeSpan PooledConnectionLifetime = TimeSpan.FromMinutes(2);
 
+    /// <summary>A retired exit's connections stay open this long, so calls that were already in flight can finish.</summary>
+    public static readonly TimeSpan RetiredDisposeAfter = TimeSpan.FromMinutes(5);
+
     private sealed class State
     {
         public DateTime? CoolingUntil;
@@ -86,7 +89,7 @@ public sealed class RedeemExits(ISecretProtector protector, IRedeemPacer pacer, 
 
     private readonly Lock _gate = new();
     private readonly Dictionary<string, State> _state = new(StringComparer.Ordinal);
-    private readonly List<HttpMessageInvoker> _retired = [];
+    private readonly List<(HttpMessageInvoker Client, DateTime RetiredUtc)> _retired = [];
     private (string? Protected, bool UseDirect) _builtFor = ("\0", false);
     private IReadOnlyList<RedeemExit> _exits = [RedeemExit.Direct];
     private int _next;
@@ -131,8 +134,16 @@ public sealed class RedeemExits(ISecretProtector protector, IRedeemPacer pacer, 
                 exits.Add(new RedeemExit($"proxy:{i}:{p.Label}:{p.User}", p.Label, new HttpMessageInvoker(handler, disposeHandler: true)));
             }
 
-            // Requests in flight keep their old clients; they are let go with this object.
-            _retired.AddRange(_exits.Where(e => e.Client is not null).Select(e => e.Client!));
+            // Requests in flight keep their old clients; each is disposed once it has been retired for a while.
+            var now = Now;
+            _retired.RemoveAll(r =>
+            {
+                if (now - r.RetiredUtc < RetiredDisposeAfter)
+                    return false;
+                r.Client.Dispose();
+                return true;
+            });
+            _retired.AddRange(_exits.Where(e => e.Client is not null).Select(e => (e.Client!, now)));
             _exits = exits;
             _builtFor = (s.GiftRedeemProxiesProtected, s.GiftRedeemUseDirect);
             _next = 0;
@@ -340,7 +351,7 @@ public sealed class RedeemExits(ISecretProtector protector, IRedeemPacer pacer, 
     {
         lock (_gate)
         {
-            foreach (var c in _retired.Concat(_exits.Where(e => e.Client is not null).Select(e => e.Client!)))
+            foreach (var c in _retired.Select(r => r.Client).Concat(_exits.Where(e => e.Client is not null).Select(e => e.Client!)))
                 c.Dispose();
             _retired.Clear();
         }

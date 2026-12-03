@@ -35,9 +35,14 @@ public sealed class ImageStore(
     private const int KnownLimit = 200_000;
 
     private readonly ConcurrentDictionary<string, string> _known = new(StringComparer.Ordinal);
-    private readonly Channel<(string Hash, string Source)> _pending = Channel.CreateUnbounded<(string, string)>(
-        new UnboundedChannelOptions { SingleReader = true }
+
+    /// <summary>Links waiting to be recorded. When it is full the new link is dropped (its page still works; the next view queues it again).</summary>
+    private const int PendingLimit = 2000;
+
+    private readonly Channel<(string Hash, string Source)> _pending = Channel.CreateBounded<(string, string)>(
+        new BoundedChannelOptions(PendingLimit) { SingleReader = true, FullMode = BoundedChannelFullMode.DropWrite }
     );
+    private readonly Lock _queueGate = new();
     private readonly ConcurrentDictionary<string, SemaphoreSlim> _fetching = new(StringComparer.Ordinal);
 
     public static string Hash(string source) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(source)))[..HashLength];
@@ -59,10 +64,26 @@ public sealed class ImageStore(
         var hash = Hash(url);
         if (_known.Count > KnownLimit)
             _known.Clear(); // only saves writes: rows already stored are skipped by INSERT IGNORE
-        if (_known.TryAdd(hash, url))
-            _pending.Writer.TryWrite((hash, url));
+        if (_known.TryAdd(hash, url) && !TryQueue((hash, url)))
+            _known.TryRemove(hash, out _); // dropped while the queue was full: forget it so a later view queues it again
         return PathPrefix + hash;
     }
+
+    /// <summary>
+    /// Queues a link unless the queue is full. <c>DropWrite</c> alone reports a dropped write as success, so the count is
+    /// checked under a gate: only producers take it, so the count cannot pass the limit between the check and the write.
+    /// </summary>
+    private bool TryQueue((string Hash, string Source) item)
+    {
+        lock (_queueGate)
+            return _pending.Reader.Count < PendingLimit && _pending.Writer.TryWrite(item);
+    }
+
+    /// <summary>Links queued and not yet recorded (for tests).</summary>
+    internal int PendingCount => _pending.Reader.Count;
+
+    /// <summary>Whether a link is remembered as already queued or stored (for tests).</summary>
+    internal bool IsKnown(string hash) => _known.ContainsKey(hash);
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {

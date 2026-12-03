@@ -2,6 +2,7 @@ using System.Collections.Frozen;
 using Dapper;
 using Kingshot_Utils.Audit;
 using Kingshot_Utils.Search;
+using MySqlConnector;
 
 namespace Kingshot_Utils.Data.Reset;
 
@@ -275,6 +276,8 @@ public sealed class DataReset(IMySqlDb db, SearchRebuildJob rebuild, AuditLog au
         {
             await using var conn = await db.OpenAsync(false, work.Token);
             await conn.ExecuteAsync(new CommandDefinition("SET FOREIGN_KEY_CHECKS = 0", cancellationToken: work.Token));
+            // A table another session holds (a long read, a lock) fails the wipe with that table's name instead of hanging it.
+            await conn.ExecuteAsync(new CommandDefinition("SET SESSION lock_wait_timeout = 10", cancellationToken: work.Token));
             try
             {
                 var done = 0;
@@ -289,7 +292,17 @@ public sealed class DataReset(IMySqlDb db, SearchRebuildJob rebuild, AuditLog au
                     if (BeforeTable is { } hook)
                         await hook(table, work.Token);
                     // Table names come from the fixed map above, never from a request.
-                    await conn.ExecuteAsync(new CommandDefinition($"TRUNCATE TABLE `{table}`", cancellationToken: work.Token));
+                    try
+                    {
+                        await conn.ExecuteAsync(new CommandDefinition($"TRUNCATE TABLE `{table}`", cancellationToken: work.Token));
+                    }
+                    catch (MySqlException ex) when (ex.ErrorCode == MySqlErrorCode.LockWaitTimeout)
+                    {
+                        throw new InvalidOperationException(
+                            $"Clearing table {table} timed out waiting for a lock held by another session; the tables after it were not cleared.",
+                            ex
+                        );
+                    }
                     if (DataGroups.Seeds.TryGetValue(table, out var seed))
                         await conn.ExecuteAsync(new CommandDefinition(seed, cancellationToken: work.Token));
                     done++;
