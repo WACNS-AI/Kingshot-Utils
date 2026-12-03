@@ -5,6 +5,10 @@ services:
   db:
     image: mysql:8.0
     restart: unless-stopped
+    # The buffer pool below is 2G; the rest is MySQL's own overhead. The limit keeps one service from starving the others.
+    mem_limit: 5g
+    # A one-time recreate or a restart stops MySQL with a 2 G buffer pool to flush; a SIGKILL is crash-safe but slower next start.
+    stop_grace_period: 60s
     command:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_0900_ai_ci
@@ -33,6 +37,13 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    # The health check is defined in the image (HEALTHCHECK in the Dockerfile), not here: this file is also used to roll
+    # back to older images, and those have no check. Compose uses the image's check and does not restart an unhealthy
+    # container; deploy/oracle/setup.sh restarts it.
+    mem_limit: 3g
+    # Time for a shutdown or restart to finish before a SIGKILL. The .NET host's own shutdown timeout is 30 s, and a
+    # frozen app never acts on the SIGTERM, so the extra time is for the stop itself.
+    stop_grace_period: 45s
     environment:
       ConnectionStrings__Default: "Server=db;Port=3306;Database=kingshot;User ID=kingshot;Password=${MYSQL_PASSWORD};CharSet=utf8mb4"
       MightPulse__ApiKey: ${MIGHTPULSE_API_KEY:-}
@@ -45,6 +56,7 @@ services:
     # The newest release, pulled on every deploy; set CLOUDFLARED_TAG in .env to pin one if a release misbehaves.
     image: cloudflare/cloudflared:${CLOUDFLARED_TAG:-latest}
     restart: unless-stopped
+    mem_limit: 256m
     command: tunnel --no-autoupdate run
     environment:
       TUNNEL_TOKEN: ${TUNNEL_TOKEN}

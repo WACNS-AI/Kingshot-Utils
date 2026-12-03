@@ -17,6 +17,9 @@ ENV ASPNETCORE_ENVIRONMENT=Production \
     ASPNETCORE_HTTP_PORTS=8080 \
     APP_COMMIT=$GIT_SHA
 EXPOSE 8080
+# The probe lives in the image, not in compose, so an image built before it existed has no health check and the
+# self-heal job leaves it alone. Asks the site for /healthz on 8080 (see Diagnostics/SelfCheck.cs).
+HEALTHCHECK --interval=30s --timeout=10s --retries=3 --start-period=900s CMD ["dotnet", "Kingshot-Utils.dll", "--healthcheck"]
 # The aspnet image ships a non-root "app" user.
 USER $APP_UID
 ENTRYPOINT ["dotnet", "Kingshot-Utils.dll"]

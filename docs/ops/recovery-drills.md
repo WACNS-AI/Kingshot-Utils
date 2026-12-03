@@ -34,6 +34,18 @@ Notes: the first drill. The data is small because the owner wiped the live datab
 November 2026 (the old data was 16 GB and more). Rerun monthly: the load time grows with the data. The mysql "password
 on the command line" warnings are expected (the password is passed inside the container, as backup.sh does).
 
+## Guard rails rehearsal
+
+Run it as described in [deploy-oracle.md](../deploy-oracle.md#rehearsal-owner-at-a-quiet-hour). Paste the output of the
+checks that matter.
+
+- Date (UTC):
+- Health status before the freeze (`healthy` expected):
+- Memory limits seen in `docker stats` (app, db, cloudflared):
+- Freeze time (UTC) and restart time (from `/var/log/kingshot-heal.log`):
+- `/healthz` after the restart (`"db":"ok"` expected):
+- Issues:
+
 ## Rollback rehearsal
 
 - Date:
