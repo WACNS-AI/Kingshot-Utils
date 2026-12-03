@@ -18,9 +18,10 @@
 
 @if (Model.Done is { } done)
 {
+    var flashKey = done == "backup-busy" ? "Admin.Controls.BackupBusy" : $"Admin.Done.{done}";
     <div class="notice notice--info admin-flash" role="status" data-admin-done="@done">
         <span class="notice-swatch" aria-hidden="true"></span>
-        <p class="notice-text">@L[$"Admin.Done.{done}"]</p>
+        <p class="notice-text">@L[flashKey]</p>
     </div>
 }
 

@@ -130,6 +130,7 @@
   <data name="Admin.Controls.BackupTitle" xml:space="preserve"><value>Database backup</value></data>
   <data name="Admin.Controls.BackupHelp" xml:space="preserve"><value>Download the whole database as one SQL file. It includes the password hash, so keep it private.</value></data>
   <data name="Admin.Controls.BackupDownload" xml:space="preserve"><value>Download backup</value></data>
+  <data name="Admin.Controls.BackupBusy" xml:space="preserve"><value>A backup is already running. Wait for it to finish, then try again.</value></data>
   <data name="Admin.Status.ApiKey" xml:space="preserve"><value>API key</value></data>
   <data name="Admin.Status.KeySet" xml:space="preserve"><value>Set</value></data>
   <data name="Admin.Status.KeyMissing" xml:space="preserve"><value>Not set. Set the MightPulse__ApiKey environment variable and restart the site.</value></data>

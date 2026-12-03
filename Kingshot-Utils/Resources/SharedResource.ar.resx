@@ -130,6 +130,7 @@
   <data name="Admin.Controls.BackupTitle" xml:space="preserve"><value>نسخة احتياطية لقاعدة البيانات</value></data>
   <data name="Admin.Controls.BackupHelp" xml:space="preserve"><value>نزّل قاعدة البيانات كاملة في ملف SQL واحد. يحتوي الملف على تجزئة كلمة المرور، فاحفظه بسرية.</value></data>
   <data name="Admin.Controls.BackupDownload" xml:space="preserve"><value>تنزيل النسخة الاحتياطية</value></data>
+  <data name="Admin.Controls.BackupBusy" xml:space="preserve"><value>نسخة احتياطية قيد التنفيذ بالفعل. انتظر حتى تنتهي ثم حاول مرة أخرى.</value></data>
   <data name="Admin.Status.ApiKey" xml:space="preserve"><value>مفتاح الواجهة</value></data>
   <data name="Admin.Status.KeySet" xml:space="preserve"><value>معيّن</value></data>
   <data name="Admin.Status.KeyMissing" xml:space="preserve"><value>غير معيّن. عيّن متغير البيئة MightPulse__ApiKey ثم أعد تشغيل الموقع.</value></data>
