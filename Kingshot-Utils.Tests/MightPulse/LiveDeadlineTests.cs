@@ -85,10 +85,23 @@ public class LiveDeadlineTests : IClassFixture<SiteFactory>
     }
 
     [Fact]
-    public async Task A_deadline_drops_the_wait_parameter()
+    public async Task A_refresh_button_call_inside_a_deadline_waits_only_for_what_the_deadline_leaves()
     {
         _api.Player.Returns(new PlayerDto());
         using var source = ApiCallSource.Use(ApiCallSource.RefreshButton);
+        using var deadline = LiveDeadline.Use(_time.GetUtcNow().AddSeconds(20));
+
+        var r = await Refresh("1");
+
+        Assert.True(r.IsOk);
+        Assert.Equal(18, Assert.Single(_factory.Waits)); // 20 s left, less two seconds; never the full 60
+    }
+
+    [Fact]
+    public async Task A_plain_visitor_fetch_inside_a_deadline_sends_no_wait()
+    {
+        _api.Player.Returns(new PlayerDto());
+        using var source = ApiCallSource.Use(ApiCallSource.Visitor);
         using var deadline = LiveDeadline.Use(_time.GetUtcNow().AddSeconds(20));
 
         var r = await Refresh("1");

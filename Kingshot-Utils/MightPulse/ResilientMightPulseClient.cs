@@ -211,7 +211,8 @@ public sealed class ResilientMightPulseClient(
     /// </summary>
     public async Task<FetchState> StateOfAsync(string key, CancellationToken ct)
     {
-        if (lane?.InFlight(key) == true)
+        // A fetch waiting or running, or a follow-up of the Refresh button's still queued on the background queue.
+        if (lane?.InFlight(key) == true || refreshQueue?.IsQueued(key) == true)
             return FetchState.Pending;
         if (cache.AgeOf(key) is not null || cache.AgeOf(HandOffKey(key)) is { } handed && handed <= HandOffTtl)
             return FetchState.Ready;
@@ -395,12 +396,16 @@ public sealed class ResilientMightPulseClient(
                 ? Math.Min(MightPulseHttpClient.MaxWaitSeconds, s.CrawlerWaitSeconds)
             : null;
 
-        // A visitor's fetch has one deadline: nothing is started past it, nothing waits for MightPulse's queued update, and the
-        // website read and every API attempt are cut off when it passes. Background work has none and keeps its own limits.
+        // A visitor's fetch has one deadline: nothing is started past it, and the website read and every API attempt are cut off
+        // when it passes. A plain miss never waits for MightPulse's queued update. The Refresh button does, because that wait is
+        // what brings the fresh copy, but only for what the deadline leaves (two seconds short of it), and not at all below one second.
+        // Background work has no deadline and keeps its own limits.
         var remaining = LiveDeadline.Remaining(time);
         if (remaining is { } left)
         {
-            wait = null;
+            wait = wait is { } asked && ApiCallSource.Now == ApiCallSource.RefreshButton
+                ? BoundedWait(asked, left)
+                : null;
             if (left <= TimeSpan.Zero)
                 return TimedOut<T>(key);
         }
@@ -469,6 +474,10 @@ public sealed class ResilientMightPulseClient(
             }
 
             var finished = await FinishAsync(result!, resource, key, refresh, userId, keyId).ConfigureAwait(false);
+            // The Refresh button got MightPulse's older copy with its update still queued (it could not wait for it, or it did not
+            // finish in time): the finished update is picked up by a follow-up fetch on the background queue, with its usual cool-down.
+            if (refresh && ApiCallSource.Now == ApiCallSource.RefreshButton && result!.UpdateQueued)
+                refreshQueue?.TryEnqueue(resource, TimeSpan.FromMinutes(Math.Max(1, s.RefreshHotMinutes)));
             // A Transient answer is never kept, so the lane's waiting request gets it through a short-lived memory entry.
             if (miss && resource.Transient && finished is { Status: MightPulseStatus.Ok, Value: not null })
             {
@@ -556,6 +565,13 @@ public sealed class ResilientMightPulseClient(
             return remembered.Result;
         // The finished fetch's own answer: its status, error code and retry delay. The poll interval is only for "still fetching" above.
         return new MightPulseResult<T>(outcome.Status, RetryAfter: outcome.RetryAfter, ErrorCode: outcome.ErrorCode, ResourceKey: key);
+    }
+
+    /// <summary>The wait to ask MightPulse for inside a deadline: at most what was asked, two seconds short of what is left, none below one second.</summary>
+    public static int? BoundedWait(int asked, TimeSpan left)
+    {
+        var bounded = Math.Min(asked, (int)Math.Floor(left.TotalSeconds) - 2);
+        return bounded >= 1 ? bounded : null;
     }
 
     private static MightPulseResult<T> TimedOut<T>(string key) =>

@@ -188,9 +188,11 @@ public sealed class RefreshService(
         var wait = PageWaitBudget.Remaining(http.HttpContext, (await settings.GetAsync(ct)).LiveWaitSeconds, time);
         try
         {
-            var outcome = await finished.WaitAsync(wait, time, ct);
+            var (outcome, updateQueued) = await finished.WaitAsync(wait, time, ct);
             _inLastHour = null;
-            return Reported(outcome, stillRunning: false);
+            // MightPulse answered with its older copy and queued the update (a follow-up fetch is already on the background queue):
+            // still "pending", and the page polls like for a refresh in flight so the finished update is shown when it lands.
+            return Reported(outcome, stillRunning: outcome == ApiPending && updateQueued);
         }
         catch (TimeoutException)
         {
@@ -267,13 +269,15 @@ public sealed class RefreshService(
     /// of the request (not this scoped service, not the HttpContext), uses no cancellation token, and never throws, so it can
     /// outlive the request and never faults the lane. A row that could not be written at the start (no id) is not written here.
     /// </summary>
-    private static async Task<string> FinishRowAsync(Task<LaneOutcome> fetch, long? id, string resourceKey, IMySqlDb db, ILogger? logger)
+    private static async Task<(string Outcome, bool UpdateQueued)> FinishRowAsync(Task<LaneOutcome> fetch, long? id, string resourceKey, IMySqlDb db, ILogger? logger)
     {
         var outcome = Failed;
+        var queued = false;
         try
         {
             var ended = await fetch.ConfigureAwait(false);
             outcome = OutcomeOf(ended.Status, ended.UpdateQueued, ended.ErrorCode);
+            queued = ended.UpdateQueued;
         }
         catch (Exception ex)
         {
@@ -281,7 +285,7 @@ public sealed class RefreshService(
         }
 
         if (id is null)
-            return outcome;
+            return (outcome, queued);
         try
         {
             await db.ExecuteAsync("UPDATE refresh_log SET outcome = @outcome WHERE id = @id", new { outcome, id }, CancellationToken.None)
@@ -292,7 +296,7 @@ public sealed class RefreshService(
             logger?.LogWarning(ex, "Updating the refresh log for {ResourceKey} failed", resourceKey);
         }
 
-        return outcome;
+        return (outcome, queued);
     }
 
     private string VisitorKey() =>

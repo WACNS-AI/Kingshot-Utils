@@ -153,8 +153,8 @@ public class RefreshEndpointTests
         var res = await Refresh(s);
 
         Assert.Equal(Page + "?refreshed=pending", Loc(res));
-        // The refresh runs inside the lane's deadline, so it asks for fresh data without waiting for the queued update.
-        Assert.Null(e.Factory.Waits.Last());
+        // The refresh runs inside the lane's deadline: it still waits for MightPulse's update, but only for what the deadline leaves.
+        Assert.Equal(new Kingshot_Utils.Settings.SiteSettings().VisitorFetchSeconds - 2, e.Factory.Waits.Last());
         Assert.Equal(
             "pending",
             await e.Db.ExecuteScalarAsync<string>(

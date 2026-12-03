@@ -223,21 +223,51 @@ public class RefreshThroughLaneTests
     }
 
     [Fact]
-    public async Task A_finished_refresh_that_queued_an_update_is_pending_without_polling()
+    public async Task A_refresh_still_waits_for_the_update_but_only_for_what_the_deadline_leaves()
+    {
+        using var e = new Env();
+        var s = await e.ReadyToRefreshAsync();
+        e.Fake.Player.Result = Named("New Name");
+
+        Assert.Equal(Page + "?refreshed=1", Loc(await RefreshAsync(s)));
+
+        // The first view (a plain miss) sent no wait; the refresh sent the lane's deadline less two seconds, never the full 60.
+        Assert.Equal(new SiteSettings().VisitorFetchSeconds - 2, e.Factory.Waits.Last());
+        Assert.Null(e.Factory.Waits.First());
+    }
+
+    [Theory]
+    [InlineData(60, 20, 18)]
+    [InlineData(60, 75, 60)]
+    [InlineData(10, 20, 10)]
+    [InlineData(60, 3, 1)]
+    [InlineData(60, 2, null)]
+    [InlineData(60, 0, null)]
+    public void The_wait_inside_a_deadline_is_bounded_by_what_is_left(int asked, int leftSeconds, int? expected)
+    {
+        Assert.Equal(expected, ResilientMightPulseClient.BoundedWait(asked, TimeSpan.FromSeconds(leftSeconds)));
+    }
+
+    [Fact]
+    public async Task A_refresh_that_comes_back_with_the_update_still_queued_is_followed_up_and_polled()
     {
         using var e = new Env();
         var s = await e.ReadyToRefreshAsync();
         e.Fake.Player.Result = Named("Old Name") with { UpdateQueued = true };
+        var callsBefore = e.Fake.Player.Calls;
 
         var res = await RefreshAsync(s);
 
         Assert.Equal(Page + "?refreshed=pending", Loc(res));
         Assert.Equal("pending", await e.OutcomeAsync());
-        // Nothing is in flight, so there is nothing for the page to wait for: the old message, no poller.
+        // The finished update is picked up by a fetch the background queue makes later: a call beyond the refresh's own.
+        Assert.True(
+            await Eventually.UntilAsync(() => e.Fake.Player.Calls > callsBefore + 1),
+            "no follow-up fetch was queued"
+        );
+        // And the page polls like for a refresh in flight (the status stays pending while the follow-up is queued or running).
         var page = await Body(await s.GetAsync(Loc(res)));
-        Assert.Contains("data-refresh-result=\"pending\"", page);
-        Assert.DoesNotContain("data-fetching-key", page);
-        Assert.DoesNotContain("http-equiv=\"refresh\"", page);
+        Assert.Contains($"data-fetching-key=\"{Key}\"", page);
     }
 
     [Fact]
