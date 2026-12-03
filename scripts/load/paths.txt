@@ -1,0 +1,12 @@
+# Public GET pages the load script visits, one per line.
+# Lines starting with # are ignored. Only public pages belong here.
+/
+/players
+/alliances
+/kingdoms
+/kvk
+/events
+/gift-codes
+/scout
+/plans
+/privacy
