@@ -84,7 +84,7 @@ public class HomeClaimTests
         var res = await linked.PostFormAsync("/privacy/remove-player", "/home/claim");
 
         Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
-        Assert.Equal("/#gift-card", res.Headers.Location!.OriginalString);
+        Assert.Equal("/?claim=not-eligible#gift-card", res.Headers.Location!.OriginalString);
         Assert.Empty(env.Game.Calls);
         Assert.Equal("queued", await env.StatusAsync(code, Gid));
     }

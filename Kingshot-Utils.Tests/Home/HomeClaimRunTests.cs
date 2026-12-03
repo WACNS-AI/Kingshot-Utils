@@ -31,8 +31,8 @@ public class HomeClaimRunTests
     private static Task<ClaimRun?> LatestAsync(RedeemEnv env, UserSession user) =>
         env.Get<ClaimRunStore>().LatestAsync(user.UserId!.Value, CancellationToken.None);
 
-    private static async Task<string> PageAsync(UserSession user) =>
-        WebUtility.HtmlDecode(await (await user.GetAsync("/")).Content.ReadAsStringAsync());
+    private static async Task<string> PageAsync(UserSession user, string url = "/") =>
+        WebUtility.HtmlDecode(await (await user.GetAsync(url)).Content.ReadAsStringAsync());
 
     private static async Task<ClaimRun> DoneAsync(RedeemEnv env, UserSession user)
     {
@@ -206,9 +206,101 @@ public class HomeClaimRunTests
         await DoneAsync(env, claimant);
         Assert.Contains("Redeemed 1, already had 0.", await PageAsync(claimant));
 
-        env.Clock.Advance(HomeClaimService.ResultShownFor + TimeSpan.FromSeconds(1));
+        env.Clock.Advance(TimeSpan.FromMinutes(10) + TimeSpan.FromSeconds(1)); // the default window
 
         Assert.DoesNotContain("Redeemed 1, already had 0.", await PageAsync(claimant));
+    }
+
+    [Fact]
+    public async Task The_result_window_comes_from_the_setting()
+    {
+        using var env = await ReadyAsync();
+        await env.PublishAsync("AAA111");
+        var claimant = await HomeClaimTests.ApprovedClaimantAsync(env);
+        await env.Configure(s => s with { ClaimResultShownMinutes = 30 });
+        await claimant.PostFormAsync("/", "/home/claim");
+        await DoneAsync(env, claimant);
+
+        env.Clock.Advance(TimeSpan.FromMinutes(25));
+        Assert.Contains("Redeemed 1, already had 0.", await PageAsync(claimant));
+
+        env.Clock.Advance(TimeSpan.FromMinutes(6));
+        Assert.DoesNotContain("Redeemed 1, already had 0.", await PageAsync(claimant));
+    }
+
+    [Fact]
+    public async Task Nothing_to_claim_comes_back_with_its_message()
+    {
+        using var env = await ReadyAsync();
+        var claimant = await HomeClaimTests.ApprovedClaimantAsync(env);
+
+        var res = await claimant.PostFormAsync("/", "/home/claim");
+        var html = await PageAsync(claimant, res.Headers.Location!.OriginalString);
+
+        Assert.Equal("/?claim=none#gift-card", res.Headers.Location!.OriginalString);
+        Assert.Matches("role=\"status\"[^>]*>[\\s\\S]*?Redeemed 0, already had 0\\.", html);
+        Assert.Contains("Nothing to claim right now.", html);
+        Assert.DoesNotContain("Nothing to claim right now.", await PageAsync(claimant)); // the plain card has no message
+    }
+
+    [Fact]
+    public async Task Not_eligible_comes_back_with_its_message()
+    {
+        using var env = await ReadyAsync();
+        await env.PublishAsync("AAA111");
+        var linked = await env.PlayerAsync(Gid, "linked");
+
+        var res = await linked.PostFormAsync("/", "/home/claim");
+        var html = await PageAsync(linked, res.Headers.Location!.OriginalString);
+
+        Assert.Equal("/?claim=not-eligible#gift-card", res.Headers.Location!.OriginalString);
+        Assert.Contains("Claiming from Home is not available for your account.", html);
+        Assert.Empty(env.Game.Calls);
+    }
+
+    [Theory]
+    [InlineData("bogus")]
+    [InlineData("NONE")]
+    [InlineData("<b>x</b>")]
+    [InlineData("")]
+    public async Task An_unknown_flag_renders_nothing_extra(string flag)
+    {
+        using var env = await ReadyAsync();
+        var claimant = await HomeClaimTests.ApprovedClaimantAsync(env);
+
+        var html = await PageAsync(claimant, "/?claim=" + Uri.EscapeDataString(flag));
+
+        Assert.DoesNotContain("Nothing to claim right now.", html);
+        Assert.DoesNotContain("not available for your account", html);
+        Assert.DoesNotContain("kc-claim-result", html);
+    }
+
+    [Fact]
+    public async Task The_flag_is_ignored_while_a_run_is_active_or_its_result_is_shown()
+    {
+        using var env = await ReadyAsync();
+        await env.PublishAsync("AAA111");
+        var claimant = await HomeClaimTests.ApprovedClaimantAsync(env);
+        var (entered, release) = HoldFrom(env, 1);
+
+        try
+        {
+            await claimant.PostFormAsync("/", "/home/claim");
+            await entered.WaitAsync(Eventually.Cap);
+            var active = await PageAsync(claimant, "/?claim=not-eligible");
+
+            Assert.Contains("Claiming…", active);
+            Assert.DoesNotContain("not available for your account", active);
+        }
+        finally
+        {
+            release.TrySetResult();
+        }
+
+        await DoneAsync(env, claimant);
+        var finished = await PageAsync(claimant, "/?claim=none");
+        Assert.Contains("Redeemed 1, already had 0.", finished);
+        Assert.DoesNotContain("Nothing to claim right now.", finished);
     }
 
     [Fact]

@@ -72,6 +72,9 @@ public sealed record GiftCardVm(long ActiveCount, string? NewestCode, ClaimCase 
 
     /// <summary>Seconds between the card's checks on an active run (the owner's setting).</summary>
     public int PollSeconds { get; init; }
+
+    /// <summary>What a press that started no run found, from the redirect's whitelisted flag; null otherwise. Shown in place of a run's result.</summary>
+    public ClaimAllResult? Notice { get; init; }
 }
 
 /// <summary>One upcoming event. Times are UTC ISO-8601 with Z.</summary>

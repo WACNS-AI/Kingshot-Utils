@@ -48,13 +48,14 @@ public class ClaimRunSettingsTests
         Assert.Equal(2, s.ClaimRunWorkers);
         Assert.Equal(7, s.ClaimRunKeepDays);
         Assert.Equal(2, s.ClaimPollSeconds);
+        Assert.Equal(10, s.ClaimResultShownMinutes);
     }
 
     [Fact]
     public async Task Round_trips()
     {
         using var f = new SiteFactory();
-        await f.Services.GetRequiredService<ISiteSettingsService>().SaveAsync(new SiteSettings { ClaimRunWorkers = 5, ClaimRunKeepDays = 30, ClaimPollSeconds = 9 });
+        await f.Services.GetRequiredService<ISiteSettingsService>().SaveAsync(new SiteSettings { ClaimRunWorkers = 5, ClaimRunKeepDays = 30, ClaimPollSeconds = 9, ClaimResultShownMinutes = 45 });
 
         var fresh = new SiteSettingsService(f.Services.GetRequiredService<IMySqlDb>(), f.Services.GetRequiredService<IDomainEventPublisher>());
         var s = await fresh.GetAsync();
@@ -62,6 +63,7 @@ public class ClaimRunSettingsTests
         Assert.Equal(5, s.ClaimRunWorkers);
         Assert.Equal(30, s.ClaimRunKeepDays);
         Assert.Equal(9, s.ClaimPollSeconds);
+        Assert.Equal(45, s.ClaimResultShownMinutes);
     }
 
     [Fact]
@@ -75,7 +77,7 @@ public class ClaimRunSettingsTests
         var res = await owner.PostFormAsync(
             "/admin/settings",
             "/admin/settings",
-            Form(new() { ["ClaimRunWorkers"] = "6", ["ClaimRunKeepDays"] = "60", ["ClaimPollSeconds"] = "12" })
+            Form(new() { ["ClaimRunWorkers"] = "6", ["ClaimRunKeepDays"] = "60", ["ClaimPollSeconds"] = "12", ["ClaimResultShownMinutes"] = "90" })
         );
 
         Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
@@ -83,6 +85,7 @@ public class ClaimRunSettingsTests
         Assert.Equal(6, s.ClaimRunWorkers);
         Assert.Equal(60, s.ClaimRunKeepDays);
         Assert.Equal(12, s.ClaimPollSeconds);
+        Assert.Equal(90, s.ClaimResultShownMinutes);
     }
 
     [Theory]
@@ -92,6 +95,8 @@ public class ClaimRunSettingsTests
     [InlineData("ClaimRunKeepDays", "91")]
     [InlineData("ClaimPollSeconds", "0")]
     [InlineData("ClaimPollSeconds", "31")]
+    [InlineData("ClaimResultShownMinutes", "0")]
+    [InlineData("ClaimResultShownMinutes", "121")]
     public async Task Out_of_range_values_are_rejected_and_not_persisted(string field, string value)
     {
         var fake = new FakeMightPulseClient();
@@ -115,7 +120,7 @@ public class ClaimRunSettingsTests
         var fake = new FakeMightPulseClient();
         fake.Alliance.Returns(new AllianceDto { Tag = "ABC" });
         using var f = FactoryWith(fake);
-        await f.Services.GetRequiredService<ISiteSettingsService>().SaveAsync(new SiteSettings { ClaimRunWorkers = 3, ClaimRunKeepDays = 20, ClaimPollSeconds = 15 });
+        await f.Services.GetRequiredService<ISiteSettingsService>().SaveAsync(new SiteSettings { ClaimRunWorkers = 3, ClaimRunKeepDays = 20, ClaimPollSeconds = 15, ClaimResultShownMinutes = 60 });
         var owner = await AdminSession.SignedInAsync(f);
 
         var res = await owner.PostFormAsync("/admin/settings", "/admin/settings", Form());
@@ -125,6 +130,7 @@ public class ClaimRunSettingsTests
         Assert.Equal(3, s.ClaimRunWorkers);
         Assert.Equal(20, s.ClaimRunKeepDays);
         Assert.Equal(15, s.ClaimPollSeconds);
+        Assert.Equal(60, s.ClaimResultShownMinutes);
     }
 
     [Fact]
@@ -138,6 +144,7 @@ public class ClaimRunSettingsTests
         AssertInputBounds(html, "ClaimRunWorkers", 1, 8);
         AssertInputBounds(html, "ClaimRunKeepDays", 1, 90);
         AssertInputBounds(html, "ClaimPollSeconds", 1, 30);
+        AssertInputBounds(html, "ClaimResultShownMinutes", 1, 120);
     }
 
     private static void AssertInputBounds(string html, string name, int min, int max)

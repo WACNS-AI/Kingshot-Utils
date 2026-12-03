@@ -57,8 +57,6 @@ public sealed class HomeClaimService(
     ClaimRunWorker worker
 )
 {
-    /// <summary>How long after it ends a run still shows on the Home card.</summary>
-    public static readonly TimeSpan ResultShownFor = TimeSpan.FromMinutes(10);
 
     public async Task<ClaimEligibility> EligibilityAsync(long? userId, CancellationToken ct)
     {
@@ -75,12 +73,15 @@ public sealed class HomeClaimService(
         return new ClaimEligibility(ClaimCase.Ready, gid);
     }
 
-    /// <summary>The user's newest run when it is still active or ended within <see cref="ResultShownFor"/>; else null.</summary>
+    /// <summary>The user's newest run when it is still active or ended within the owner's ClaimResultShownMinutes; else null.</summary>
     public async Task<ClaimRun?> RecentRunAsync(long? userId, DateTimeOffset now, CancellationToken ct)
     {
         if (userId is not { } uid || await runs.LatestAsync(uid, ct).ConfigureAwait(false) is not { } run)
             return null;
-        return run.Active || (run.FinishedUtc is { } ended && now - ended <= ResultShownFor) ? run : null;
+        if (run.Active)
+            return run;
+        var shown = TimeSpan.FromMinutes((await settings.GetAsync(ct).ConfigureAwait(false)).ClaimResultShownMinutes);
+        return run.FinishedUtc is { } ended && now - ended <= shown ? run : null;
     }
 
     public async Task<ClaimStart> StartAsync(long? userId, CancellationToken ct)

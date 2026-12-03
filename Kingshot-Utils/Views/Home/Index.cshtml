@@ -18,7 +18,8 @@
     }
     @if (retryAfter is { } retry)
     {
-        <meta name="retry-after" content="@retry.ToString(CultureInfo.InvariantCulture)" />
+        <meta name="retry-after" content="@retry.ToString(CultureInfo.InvariantCulture)"
+              data-page-retry="@(Model.RetryAfterSeconds?.ToString(CultureInfo.InvariantCulture))" />
     }
 }
 @functions {

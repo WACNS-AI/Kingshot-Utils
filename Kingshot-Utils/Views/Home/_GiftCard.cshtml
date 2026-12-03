@@ -16,7 +16,7 @@
     var gift = Model.Gift;
     var canRedeem = await Access.GateAsync(GiftCodeFeatures.Redeem, Context.RequestAborted) is not FeatureGate.Hidden;
     var run = gift.Run;
-    var claim = run is { Active: false } ? run.Totals : null;
+    var claim = run is { Active: false } ? run.Totals : run is null ? gift.Notice : null;
     var countText = gift.ActiveCount == 0
         ? L["HomeKc.Gift.Count.None"].Value
         : L[Plural.Key("HomeKc.Gift.Count", (int)Math.Min(gift.ActiveCount, int.MaxValue)), gift.ActiveCount.ToString(CultureInfo.CurrentCulture)].Value;

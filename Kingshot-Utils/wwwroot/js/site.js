@@ -80,14 +80,28 @@
         } catch (e) { /* storage blocked: no count */ }
         // A Home card following a claim run polls for it instead (see "kc batch 2: home"), so the page does not reload under it.
         var claimPolled = !!(window.fetch && document.querySelector('[data-claim-run][data-claim-status="queued"], [data-claim-run][data-claim-status="running"]'));
-        if (!isNaN(seconds) && reloads < MAX_AUTO_RELOADS && !claimPolled) {
-            seconds = Math.min(Math.max(seconds, 1), 300);
+        var armReload = function (wait) {
+            wait = Math.min(Math.max(wait, 1), 300);
             setTimeout(function () {
                 try {
                     window.sessionStorage.setItem(reloadKey, String(reloads + 1));
                 } catch (e) { /* storage blocked */ }
                 window.location.reload();
-            }, seconds * 1000);
+            }, wait * 1000);
+        };
+        if (claimPolled) {
+            // When the claim ends the home block calls this: the page's own pending wait (data-page-retry, set when some
+            // other section is still pending) takes over again.
+            window.kcResumeRetryAfter = function () {
+                var wait = parseInt(retry.getAttribute("data-page-retry"), 10);
+                if (!isNaN(wait) && reloads < MAX_AUTO_RELOADS) {
+                    armReload(wait);
+                } else if (!isNaN(wait)) {
+                    showStalled(document.querySelector('[data-problem="Pending"]'));
+                }
+            };
+        } else if (!isNaN(seconds) && reloads < MAX_AUTO_RELOADS) {
+            armReload(seconds);
         } else if (reloads >= MAX_AUTO_RELOADS) {
             showStalled(document.querySelector('[data-problem="Pending"]'));
         }
@@ -868,6 +882,9 @@
                 current.replaceWith(next);
                 guardForms(next);
                 errors = 0;
+                if (!activeCard() && typeof window.kcResumeRetryAfter === "function") {
+                    window.kcResumeRetryAfter(); // another section may still be pending: its reload resumes
+                }
                 var result = next.querySelector('[role="status"]');
                 if (result) {
                     result.setAttribute("tabindex", "-1");

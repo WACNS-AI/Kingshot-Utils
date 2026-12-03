@@ -13,9 +13,18 @@ namespace Kingshot_Utils.Controllers;
 public class HomeController(HomeService home, HomeClaimService claim, CurrentVisitor visitor) : Controller
 {
     [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
-    public async Task<IActionResult> Index(CancellationToken ct)
+    public async Task<IActionResult> Index([FromQuery(Name = "claim")] string? flag, CancellationToken ct)
     {
         var vm = await home.GetAsync(ct);
+        // A press that started no run comes back with ?claim=none or ?claim=not-eligible (a fixed pair; anything else is ignored).
+        ClaimAllResult? notice = flag switch
+        {
+            "none" => new ClaimAllResult(0, 0, 0, ClaimStop.None),
+            "not-eligible" => new ClaimAllResult(0, 0, 0, ClaimStop.NotEligible),
+            _ => null,
+        };
+        if (notice is not null && vm.Gift is { } gift)
+            vm = vm with { Gift = gift with { Notice = notice } };
         return View(vm);
     }
 
@@ -32,8 +41,15 @@ public class HomeController(HomeService home, HomeClaimService claim, CurrentVis
         if (visitor.UserId is not { } userId)
             return Redirect("/signin?returnUrl=" + Uri.EscapeDataString("/"));
 
-        await claim.StartAsync(userId, ct);
-        return Redirect("/#gift-card");
+        var start = await claim.StartAsync(userId, ct);
+        return Redirect(
+            start switch
+            {
+                { RunId: not null } or { Refused: ClaimStop.Busy } => "/#gift-card", // started, or one is already going: the card shows its progress
+                { Refused: ClaimStop.NotEligible } => "/?claim=not-eligible#gift-card",
+                _ => "/?claim=none#gift-card",
+            }
+        );
     }
 
     [AllowAnonymous]

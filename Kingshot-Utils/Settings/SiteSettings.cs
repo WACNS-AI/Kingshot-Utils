@@ -140,6 +140,8 @@ public sealed record SiteSettings
     public const int MaxClaimRunKeepDays = 90;
     public const int MinClaimPollSeconds = 1;
     public const int MaxClaimPollSeconds = 30;
+    public const int MinClaimResultShownMinutes = 1;
+    public const int MaxClaimResultShownMinutes = 120;
 
     /// <summary>Claim runs ("Claim all", "Redeem now") that may redeem codes side by side. The rest wait their turn.</summary>
     public int ClaimRunWorkers { get; init; } = 2;
@@ -149,6 +151,9 @@ public sealed record SiteSettings
 
     /// <summary>Seconds between the Home card's checks on a running claim.</summary>
     public int ClaimPollSeconds { get; init; } = 2;
+
+    /// <summary>Minutes the Home card keeps showing the result of a finished claim.</summary>
+    public int ClaimResultShownMinutes { get; init; } = 10;
 
     // ---------------------------------------------------------------- crawler (Admin → Crawler) --
 
