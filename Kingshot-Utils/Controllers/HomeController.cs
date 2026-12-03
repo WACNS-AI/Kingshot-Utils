@@ -25,6 +25,9 @@ public class HomeController(HomeService home, HomeClaimService claim, CurrentVis
         };
         if (notice is not null && vm.Gift is { } gift)
             vm = vm with { Gift = gift with { Notice = notice } };
+        // A card that shows a run (going, or just finished) must never come from a browser or proxy cache.
+        if (vm.Gift?.Run is not null)
+            Response.Headers.CacheControl = "private, no-store";
         return View(vm);
     }
 

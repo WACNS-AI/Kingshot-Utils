@@ -113,6 +113,38 @@ public class HomeClaimRunTests
     }
 
     [Fact]
+    public async Task Without_scripts_the_page_refreshes_itself_only_while_a_run_is_active_and_is_never_cached()
+    {
+        using var env = await ReadyAsync();
+        await env.PublishAsync("AAA111");
+        var claimant = await HomeClaimTests.ApprovedClaimantAsync(env);
+        await env.Configure(s => s with { ClaimPollSeconds = 1 }); // below the floor of 2 for a page refresh
+        var before = await claimant.GetAsync("/");
+        Assert.DoesNotContain("http-equiv=\"refresh\"", await before.Content.ReadAsStringAsync());
+        var (entered, release) = HoldFrom(env, 1);
+
+        try
+        {
+            await claimant.PostFormAsync("/", "/home/claim");
+            await entered.WaitAsync(Eventually.Cap);
+            var active = await claimant.GetAsync("/");
+            var html = await active.Content.ReadAsStringAsync();
+
+            Assert.Contains("<noscript><meta http-equiv=\"refresh\" content=\"2\" /></noscript>", html);
+            Assert.Contains("no-store", active.Headers.CacheControl!.ToString());
+        }
+        finally
+        {
+            release.TrySetResult();
+        }
+
+        await DoneAsync(env, claimant);
+        var finished = await claimant.GetAsync("/");
+        Assert.DoesNotContain("http-equiv=\"refresh\"", await finished.Content.ReadAsStringAsync());
+        Assert.Contains("no-store", finished.Headers.CacheControl!.ToString()); // the result shown for a while is not cached either
+    }
+
+    [Fact]
     public async Task The_poll_interval_comes_from_the_setting()
     {
         using var env = await ReadyAsync();

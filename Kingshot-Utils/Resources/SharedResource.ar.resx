@@ -2742,6 +2742,6 @@
   <data name="Home.Claim.Progress" xml:space="preserve"><value>جارٍ الاستلام… {0} من {1}</value></data>
   <data name="Home.Claim.Interrupted" xml:space="preserve"><value>انقطع الاستلام. ابدأه من جديد لإكماله.</value></data>
   <data name="Admin.Settings.ClaimResultShownMinutes" xml:space="preserve"><value>مدة عرض نتيجة الاستلام (بالدقائق)</value></data>
-  <data name="Admin.Settings.ClaimResultShownMinutesHelp" xml:space="preserve"><value>المدة التي تبقى فيها نتيجة الاستلام المنتهي ظاهرة في بطاقة الصفحة الرئيسية.</value></data>
+  <data name="Admin.Settings.ClaimResultShownMinutesHelp" xml:space="preserve"><value>المدة التي تبقى فيها نتيجة الاستلام المنتهي ظاهرة في بطاقة الصفحة الرئيسية. من 1 إلى 120.</value></data>
   <data name="Admin.Error.ClaimResultShownMinutesRange" xml:space="preserve"><value>يجب أن تكون دقائق عرض نتيجة الاستلام المنتهي عددًا صحيحًا من 1 إلى 120.</value></data>
 </root>

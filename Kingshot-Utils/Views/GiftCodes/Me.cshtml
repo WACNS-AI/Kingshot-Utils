@@ -15,7 +15,7 @@
     {
         @* While the run is going the page follows it: the script polls, or reloads at this interval without fetch; without scripts the refresh does it. *@
         <meta name="retry-after" content="@Model.PollSeconds.ToString(inv)" />
-        <noscript><meta http-equiv="refresh" content="@Model.PollSeconds.ToString(inv)" /></noscript>
+        <noscript><meta http-equiv="refresh" content="@Math.Max(Model.PollSeconds, 2).ToString(inv)" /></noscript>
     }
 }
 @section Scripts {

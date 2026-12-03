@@ -167,6 +167,7 @@ public sealed class GiftCodesController(
     /// one else's ID (IDs are public on every roster). The owner may open any ID (the admin pages link here).
     /// </summary>
     [HttpGet("me")]
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)] // it can show a run in progress
     [RequireFeature(GiftCodeFeatures.Redeem)]
     public async Task<IActionResult> Me(string? id, string? done, long? run, int? page, CancellationToken ct)
     {

@@ -2742,6 +2742,6 @@
   <data name="Home.Claim.Progress" xml:space="preserve"><value>Claiming… {0} of {1}</value></data>
   <data name="Home.Claim.Interrupted" xml:space="preserve"><value>The claim was interrupted. Start it again to finish.</value></data>
   <data name="Admin.Settings.ClaimResultShownMinutes" xml:space="preserve"><value>Show a finished claim for (minutes)</value></data>
-  <data name="Admin.Settings.ClaimResultShownMinutesHelp" xml:space="preserve"><value>How long the Home card keeps showing the result of a finished claim.</value></data>
+  <data name="Admin.Settings.ClaimResultShownMinutesHelp" xml:space="preserve"><value>How long the Home card keeps showing the result of a finished claim. 1 to 120.</value></data>
   <data name="Admin.Error.ClaimResultShownMinutesRange" xml:space="preserve"><value>The minutes to show a finished claim must be a whole number from 1 to 120.</value></data>
 </root>

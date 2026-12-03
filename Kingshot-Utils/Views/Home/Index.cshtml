@@ -21,6 +21,11 @@
         <meta name="retry-after" content="@retry.ToString(CultureInfo.InvariantCulture)"
               data-page-retry="@(Model.RetryAfterSeconds?.ToString(CultureInfo.InvariantCulture))" />
     }
+    @if (claimPoll is { } refresh)
+    {
+        @* Without scripts nothing polls, so the browser reloads the page itself while the run is going. *@
+        <noscript><meta http-equiv="refresh" content="@Math.Max(refresh, 2).ToString(CultureInfo.InvariantCulture)" /></noscript>
+    }
 }
 @functions {
     private static string Inv(int n) => n.ToString(CultureInfo.InvariantCulture);

@@ -79,7 +79,7 @@
             reloads = parseInt(window.sessionStorage.getItem(reloadKey), 10) || 0;
         } catch (e) { /* storage blocked: no count */ }
         // A Home card following a claim run polls for it instead (see "kc batch 2: home"), so the page does not reload under it.
-        var claimPolled = !!(window.fetch && document.querySelector('[data-claim-run][data-claim-status="queued"], [data-claim-run][data-claim-status="running"]'));
+        var claimPolled = !!(window.fetch && window.DOMParser && document.querySelector('[data-claim-run][data-claim-status="queued"], [data-claim-run][data-claim-status="running"]'));
         var armReload = function (wait) {
             wait = Math.min(Math.max(wait, 1), 300);
             setTimeout(function () {
@@ -772,6 +772,7 @@
     var MAX_ERRORS = 3;
     var timer = null;
     var errors = 0;
+    var refreshErrors = 0;
 
     function claimButton(form) {
         return form.querySelector('button[type="submit"]');
@@ -830,9 +831,12 @@
         var button = card.querySelector("[data-claim-reload]");
         if (button) {
             button.hidden = false;
-            button.addEventListener("click", function () {
-                window.location.reload();
-            });
+            if (!button.dataset.kcBound) {
+                button.dataset.kcBound = "1";
+                button.addEventListener("click", function () {
+                    window.location.reload();
+                });
+            }
         }
     }
 
@@ -852,6 +856,7 @@
         }
     }
 
+    // A failed status poll is tried again at the poll interval; after MAX_ERRORS in a row the script gives up.
     function failed(card) {
         errors += 1;
         if (errors >= MAX_ERRORS) {
@@ -861,13 +866,30 @@
         }
     }
 
-    // The run ended: a page that follows its run in its address reloads; the Home card is replaced with the server's own for it (its result block, or its button again) and focus the result.
-    function refreshCard(card) {
-        if (card.getAttribute("data-claim-done") === "reload") {
-            window.location.reload(); // the page itself shows the outcome (its run is in the address)
+    // The run ended (the status endpoint said so). The page is refreshed at most MAX_ERRORS times: a failed refresh counts
+    // here and is not cleared by polling (polling has stopped), so a page that cannot be refreshed ends on the Reload button.
+    function refreshFailed(card, runId) {
+        refreshErrors += 1;
+        if (refreshErrors >= MAX_ERRORS) {
+            giveUp(card);
             return;
         }
-        fetch("/", { credentials: "same-origin", headers: { Accept: "text/html" } })
+        stop();
+        timer = window.setTimeout(function () {
+            timer = null;
+            refreshCard(card, runId);
+        }, pollDelay(card));
+    }
+
+    // A page that follows its run in its address (data-claim-done="reload") reloads; the Home card is replaced with the
+    // server's own for it, read fresh from the network. A refreshed page that still shows this run as active, although the
+    // status said it ended, is a stale page: it counts as a failed refresh and is not swapped in.
+    function refreshCard(card, runId) {
+        if (card.getAttribute("data-claim-done") === "reload") {
+            window.location.reload();
+            return;
+        }
+        fetch("/", { credentials: "same-origin", cache: "no-store", headers: { Accept: "text/html" } })
             .then(function (response) {
                 if (!response.ok || new URL(response.url, window.location.href).origin !== window.location.origin) {
                     throw new Error("card");
@@ -875,18 +897,20 @@
                 return response.text();
             })
             .then(function (html) {
-                var fresh = new DOMParser().parseFromString(html, "text/html").getElementById("gift-card");
-                var current = document.getElementById("gift-card");
+                var current = document.getElementById(card.id);
                 if (!current) {
                     return;
                 }
-                if (!fresh) {
+                var fresh = new DOMParser().parseFromString(html, "text/html").getElementById(card.id);
+                var status = fresh && fresh.getAttribute("data-claim-status");
+                if (!fresh || (fresh.getAttribute("data-claim-run") === runId && (status === "queued" || status === "running"))) {
                     throw new Error("card");
                 }
                 var next = document.importNode(fresh, true);
                 current.replaceWith(next);
                 guardForms(next);
                 errors = 0;
+                refreshErrors = 0;
                 if (!activeCard() && typeof window.kcResumeRetryAfter === "function") {
                     window.kcResumeRetryAfter(); // another section may still be pending: its reload resumes
                 }
@@ -898,7 +922,9 @@
                 start();
             })
             .catch(function () {
-                failed(card);
+                if (document.body.contains(card)) {
+                    refreshFailed(card, runId);
+                }
             });
     }
 
@@ -908,7 +934,8 @@
         if (!card) {
             return;
         }
-        fetch("/claims/run/" + card.getAttribute("data-claim-run"), {
+        var runId = card.getAttribute("data-claim-run");
+        fetch("/claims/run/" + runId, {
             credentials: "same-origin",
             cache: "no-store",
             headers: { Accept: "application/json" }
@@ -928,7 +955,7 @@
                 if (data && (data.status === "queued" || data.status === "running")) {
                     schedule(card);
                 } else {
-                    refreshCard(card);
+                    refreshCard(card, runId);
                 }
             })
             .catch(function () {
@@ -966,6 +993,7 @@
         });
         // A page restored from the cache has lost its timers (and its run may have ended): start over.
         errors = 0;
+        refreshErrors = 0;
         start();
     });
 })();

@@ -104,6 +104,36 @@ public class RedeemNowRunTests
         Assert.Equal("success", await env.StatusAsync(code, Gid));
     }
 
+    [Fact]
+    public async Task Without_scripts_the_page_refreshes_itself_only_while_a_run_is_active_and_is_never_cached()
+    {
+        using var env = await RegisteredAsync();
+        var code = await env.PublishAsync("VIP777");
+        var s = await env.PlayerAsync(Gid);
+        await env.Configure(x => x with { ClaimPollSeconds = 1 }); // below the floor of 2 for a page refresh
+        Assert.DoesNotContain("http-equiv=\"refresh\"", await BodyAsync(s, "/gift-codes/me"));
+        var (entered, release) = HoldFirstCall(env);
+
+        try
+        {
+            var res = await RedeemAsync(s, code);
+            await entered.WaitAsync(Eventually.Cap);
+            var active = await s.GetAsync(res.Headers.Location!.OriginalString);
+
+            Assert.Contains("<noscript><meta http-equiv=\"refresh\" content=\"2\" /></noscript>", await active.Content.ReadAsStringAsync());
+            Assert.Contains("no-store", active.Headers.CacheControl!.ToString());
+        }
+        finally
+        {
+            release.TrySetResult();
+        }
+
+        await DoneAsync(env, s);
+        var finished = await s.GetAsync($"/gift-codes/me?run={(await LatestAsync(env, s))!.Id}");
+        Assert.DoesNotContain("http-equiv=\"refresh\"", await finished.Content.ReadAsStringAsync());
+        Assert.Contains("no-store", finished.Headers.CacheControl!.ToString());
+    }
+
     [Theory]
     [InlineData(RedeemOutcome.Success, "result-success")]
     [InlineData(RedeemOutcome.AlreadyRedeemed, "result-already")]

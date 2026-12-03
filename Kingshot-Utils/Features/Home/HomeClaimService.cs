@@ -57,7 +57,6 @@ public sealed class HomeClaimService(
     ClaimRunWorker worker
 )
 {
-
     public async Task<ClaimEligibility> EligibilityAsync(long? userId, CancellationToken ct)
     {
         if (userId is not { } uid)
