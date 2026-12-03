@@ -647,7 +647,7 @@ public class RedeemRunTests
 
     // ------------------------------------------------------------------ parallel batches --
 
-    private static readonly TimeSpan Bound = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan Bound = TimeSpan.FromSeconds(30);
 
     private static async Task<List<string>> RegisterManyAsync(RedeemEnv env, int count)
     {

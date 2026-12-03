@@ -158,14 +158,8 @@ public class ApiKeyPoolTests
         pool.Report(pool.LeaseOf(id)!, MightPulseStatus.Unauthorized, null);
         Assert.DoesNotContain(pool.Snapshot(), h => h.KeyId == id); // gone from the pool at once
 
-        ApiKeyRecord rec;
-        var tries = 0;
-        do
-        {
-            rec = (await store.ListAsync()).Single(r => r.Id == id);
-            if (!rec.Invalid)
-                await Task.Delay(50);
-        } while (!rec.Invalid && ++tries < 100);
+        await Eventually.UntilAsync(async () => (await store.ListAsync()).Single(r => r.Id == id).Invalid);
+        var rec = (await store.ListAsync()).Single(r => r.Id == id);
         Assert.True(rec.Invalid);
         Assert.False(rec.Enabled);
     }
@@ -312,8 +306,7 @@ public class ApiKeyPoolTests
         await pool.ReloadAsync();
         _store.Add(2);
         _store.Raise();
-        for (var i = 0; i < 100 && pool.Snapshot().Count < 2; i++)
-            await Task.Delay(20);
+        await Eventually.UntilAsync(() => pool.Snapshot().Count >= 2);
         Assert.Equal(2, pool.Snapshot().Count);
     }
 
@@ -334,8 +327,7 @@ public class ApiKeyPoolTests
         var pool = Pool();
         var l = await Lease(pool);
         pool.Report(l, MightPulseStatus.Ok, null);
-        for (var i = 0; i < 100 && _store.Touched.Count == 0; i++)
-            await Task.Delay(20);
+        await Eventually.UntilAsync(() => _store.Touched.Count > 0);
         Assert.Equal([1], _store.Touched);
     }
 

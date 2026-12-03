@@ -447,7 +447,7 @@ public class SearchRebuildJobTests
         job.Workers = 4;
 
         Assert.True(await job.TryStartAsync());
-        await job.Completion.WaitAsync(TimeSpan.FromSeconds(10));
+        await job.Completion.WaitAsync(Patience);
         var empty = await job.StatusAsync();
         Assert.Equal(SearchRebuildState.Done, empty.State);
         Assert.Equal(0, empty.Processed);
@@ -455,7 +455,7 @@ public class SearchRebuildJobTests
 
         await StoreUnindexed(f, 2);
         Assert.True(await job.TryStartAsync());
-        await job.Completion.WaitAsync(TimeSpan.FromSeconds(10));
+        await job.Completion.WaitAsync(Patience);
         var few = await job.StatusAsync();
         Assert.Equal(SearchRebuildState.Done, few.State);
         Assert.Equal(2, few.Processed);

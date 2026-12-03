@@ -8,7 +8,8 @@ namespace Kingshot_Utils.Tests.GiftCodes;
 public class RedeemExitsTests
 {
     private static readonly TimeSpan Short = TimeSpan.FromSeconds(1);
-    private static readonly TimeSpan Long = TimeSpan.FromSeconds(5);
+    // Only how long a test waits for an answer before failing instead of hanging; the cool-down tests use Short as a duration.
+    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(30);
     private static readonly RedeemAnswer Limited = new(RedeemOutcome.RateLimited, "x");
     private static readonly RedeemAnswer Fine = new(RedeemOutcome.Success, "ok");
 
@@ -69,7 +70,7 @@ public class RedeemExitsTests
         var second = exits.NextAsync(s, CancellationToken.None);
         Assert.False(second.IsCompleted);
         exits.Release(a!);
-        Assert.Same(a, await second.WaitAsync(Long));
+        Assert.Same(a, await second.WaitAsync(Patience));
     }
 
     [Fact]
@@ -79,7 +80,7 @@ public class RedeemExitsTests
         var a = await exits.NextAsync(s, CancellationToken.None);
         exits.CoolDown(a!, s);
         exits.Release(a!);
-        Assert.Null(await exits.NextAsync(s, CancellationToken.None).WaitAsync(Short));
+        Assert.Null(await exits.NextAsync(s, CancellationToken.None).WaitAsync(Patience));
     }
 
     [Fact]
@@ -91,7 +92,7 @@ public class RedeemExitsTests
         Assert.False(second.IsCompleted);
         exits.CoolDown(a!, s);
         exits.Release(a!);
-        Assert.Null(await second.WaitAsync(Long));
+        Assert.Null(await second.WaitAsync(Patience));
     }
 
     [Fact]
@@ -103,12 +104,12 @@ public class RedeemExitsTests
         var second = exits.NextAsync(s, cts.Token);
         Assert.False(second.IsCompleted);
         await cts.CancelAsync();
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => second.WaitAsync(Long));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => second.WaitAsync(Patience));
 
         var third = exits.NextAsync(s, CancellationToken.None);
         Assert.False(third.IsCompleted); // still held
         exits.Release(a!);
-        Assert.Same(a, await third.WaitAsync(Long));
+        Assert.Same(a, await third.WaitAsync(Patience));
     }
 
     [Fact]
@@ -120,7 +121,7 @@ public class RedeemExitsTests
         var s = new SiteSettings();
         await Assert.ThrowsAsync<OperationCanceledException>(() => exits.NextAsync(s, CancellationToken.None));
         pacer.Throw = false;
-        Assert.NotNull(await exits.NextAsync(s, CancellationToken.None).WaitAsync(Long));
+        Assert.NotNull(await exits.NextAsync(s, CancellationToken.None).WaitAsync(Patience));
     }
 
     [Fact]

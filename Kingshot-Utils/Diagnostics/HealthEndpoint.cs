@@ -10,7 +10,7 @@ public static class HealthEndpoint
 {
     public const string Path = "/healthz";
 
-    private static readonly TimeSpan DbLimit = TimeSpan.FromSeconds(3);
+    internal static readonly TimeSpan DbLimit = TimeSpan.FromSeconds(3);
 
     /// <summary>The first 7 characters of <c>APP_COMMIT</c> (set from the image's GIT_SHA build arg), or "unknown".</summary>
     public static string Commit(IConfiguration config)
@@ -53,8 +53,10 @@ public static class HealthEndpoint
         var commit = Commit(context.RequestServices.GetRequiredService<IConfiguration>());
         var db = context.RequestServices.GetRequiredService<IMySqlDb>();
         var ok = false;
-        using var limit = CancellationTokenSource.CreateLinkedTokenSource(context.RequestAborted);
-        limit.CancelAfter(DbLimit);
+        // The limit runs on the site's clock, so a test can fire it by advancing a fake one instead of waiting.
+        var time = context.RequestServices.GetService<TimeProvider>() ?? TimeProvider.System;
+        using var timeout = new CancellationTokenSource(DbLimit, time);
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(context.RequestAborted, timeout.Token);
         try
         {
             ok = await db.ExecuteScalarAsync<int>("SELECT 1", ct: limit.Token) == 1;
