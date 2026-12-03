@@ -409,6 +409,24 @@ public class HomeClaimRunTests
     }
 
     [Fact]
+    public async Task A_capped_run_that_is_interrupted_says_interrupted_and_not_the_cap()
+    {
+        using var env = await ReadyAsync();
+        await env.PublishAsync("AAA111");
+        var claimant = await HomeClaimTests.ApprovedClaimantAsync(env);
+        var store = env.Get<ClaimRunStore>();
+        var code = (await env.Get<GiftCodeStore>().ActiveUnredeemedAsync(Gid, 5)).Single();
+        await store.TryStartAsync(claimant.UserId!.Value, Gid, [(code.Id, code.Code)], capped: true, CancellationToken.None);
+        await store.InterruptActiveAsync(CancellationToken.None);
+
+        var html = await PageAsync(claimant);
+
+        Assert.Contains("The claim was interrupted. Start it again to finish.", html);
+        Assert.DoesNotContain("Stopped after", html);
+        Assert.Equal(ClaimStop.None, (await LatestAsync(env, claimant))!.Totals.Stop);
+    }
+
+    [Fact]
     public async Task Status_is_only_for_the_runs_owner()
     {
         using var env = await ReadyAsync();

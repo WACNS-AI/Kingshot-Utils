@@ -29,7 +29,8 @@ public sealed record ClaimRun(
     /// <summary>
     /// The counts "Claim all" has always shown: <c>Success</c> is redeemed, <c>AlreadyRedeemed</c> is already, every other
     /// result except <c>Skipped</c> needs attention; waiting codes count for nothing. The stop is <see cref="ClaimStop.CapReached"/>
-    /// when more codes were due than the cap allowed and nothing else stopped the run.
+    /// when more codes were due than the cap allowed and nothing else stopped the run; an interrupted run never reports it
+    /// (it did not stop at the cap, it was cut off).
     /// </summary>
     public ClaimAllResult Totals
     {
@@ -57,7 +58,7 @@ public sealed record ClaimRun(
                 }
             }
 
-            return new ClaimAllResult(redeemed, already, attention, Stop == ClaimStop.None && Capped ? ClaimStop.CapReached : Stop);
+            return new ClaimAllResult(redeemed, already, attention, Stop == ClaimStop.None && Capped && Status != "interrupted" ? ClaimStop.CapReached : Stop);
         }
     }
 }
