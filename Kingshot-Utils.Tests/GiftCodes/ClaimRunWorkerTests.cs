@@ -163,21 +163,26 @@ public class ClaimRunWorkerTests
     }
 
     [Fact]
-    public async Task Runs_left_active_by_a_restart_are_interrupted_on_start()
+    public async Task A_run_whose_lease_has_passed_is_interrupted_on_start_and_a_current_one_is_left_alone()
     {
         using var env = await WithPlayerAsync();
         var a = await env.PublishAsync("AAA111");
         var store = env.Get<ClaimRunStore>();
         var user = await UserAsync(env, "a");
         var left = (await store.TryStartAsync(user, Gid, [(a, "AAA111")], false, CancellationToken.None))!.Value;
+        var other = (await store.TryStartAsync(await UserAsync(env, "other"), Gid, [(a, "AAA111")], false, CancellationToken.None))!.Value;
+        env.Clock.Advance(ClaimRunStore.LeaseFor - TimeSpan.FromSeconds(10));
+        await store.ExtendLeaseAsync(other, CancellationToken.None); // a healthy node's run, lease renewed
+        env.Clock.Advance(TimeSpan.FromSeconds(20)); // the first run's lease has now passed, the other's has not
         var restarted = new ClaimRunWorker(store, env.Get<IServiceScopeFactory>(), env.Get<Kingshot_Utils.Settings.ISiteSettingsService>(), env.Clock, NullLogger<ClaimRunWorker>.Instance);
 
         await restarted.StartAsync(CancellationToken.None);
         try
         {
             var run = (await store.GetAsync(left, CancellationToken.None))!;
-            Assert.Equal("interrupted", run.Status); // already so when start-up returns, before any run is taken
+            Assert.Equal("interrupted", run.Status); // already so when start-up returns
             Assert.Equal([null], run.Codes.Select(x => x.Result));
+            Assert.True((await store.GetAsync(other, CancellationToken.None))!.Active); // another node's run is left alone
             Assert.NotNull(await store.TryStartAsync(user, Gid, [(a, "AAA111")], false, CancellationToken.None));
         }
         finally
@@ -186,6 +191,125 @@ public class ClaimRunWorkerTests
         }
 
         Assert.Empty(env.Game.Calls);
+    }
+
+    [Fact]
+    public async Task Another_node_starting_does_not_interrupt_a_run_that_is_going()
+    {
+        using var env = await WithPlayerAsync();
+        var a = await env.PublishAsync("AAA111");
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        env.Game.Hold = _ =>
+        {
+            started.TrySetResult();
+            return release.Task;
+        };
+        var runId = await StartAsync(env, "a", a); // processed by the site's own worker
+        await started.Task.WaitAsync(Eventually.Cap);
+
+        var store = env.Get<ClaimRunStore>();
+        var other = new ClaimRunWorker(store, env.Get<IServiceScopeFactory>(), env.Get<Kingshot_Utils.Settings.ISiteSettingsService>(), env.Clock, NullLogger<ClaimRunWorker>.Instance);
+        await other.StartAsync(CancellationToken.None);
+        try
+        {
+            Assert.Equal("running", (await store.GetAsync(runId, CancellationToken.None))!.Status);
+        }
+        finally
+        {
+            await other.StopAsync(CancellationToken.None);
+            release.TrySetResult();
+        }
+
+        Assert.Equal("done", (await FinishedAsync(env, runId)).Status);
+    }
+
+    private static Task<DateTime> LeaseOfAsync(RedeemEnv env, long runId) =>
+        env.Db.ExecuteScalarAsync<DateTime>("SELECT lease_until_utc FROM claim_runs WHERE id = @runId", new { runId });
+
+    [Fact]
+    public async Task A_long_code_keeps_its_lease_through_the_tick()
+    {
+        using var env = await WithPlayerAsync();
+        var a = await env.PublishAsync("AAA111");
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        env.Game.Hold = _ =>
+        {
+            started.TrySetResult();
+            return release.Task;
+        };
+        var runId = await StartAsync(env, "a", a);
+        await started.Task.WaitAsync(Eventually.Cap);
+
+        // Four minutes pass while one code is in flight: twice the lease. Each step waits for the tick to land.
+        for (var i = 0; i < 8; i++)
+        {
+            var before = await LeaseOfAsync(env, runId);
+            Assert.True(
+                await Eventually.UntilAsync(async () =>
+                {
+                    env.Clock.Advance(TimeSpan.FromSeconds(30));
+                    return await LeaseOfAsync(env, runId) > before;
+                })
+            );
+        }
+
+        Assert.Equal("running", (await env.Get<ClaimRunStore>().GetAsync(runId, CancellationToken.None))!.Status);
+        release.TrySetResult();
+        Assert.Equal("done", (await FinishedAsync(env, runId)).Status);
+    }
+
+    [Fact]
+    public async Task A_run_nobody_holds_is_interrupted_by_a_surviving_nodes_tick_and_its_user_can_start_again()
+    {
+        using var env = await WithPlayerAsync();
+        var a = await env.PublishAsync("AAA111");
+        var store = env.Get<ClaimRunStore>();
+        var user = await UserAsync(env, "a");
+        var orphan = (await store.TryStartAsync(user, Gid, [(a, "AAA111")], false, CancellationToken.None))!.Value; // its node is gone: nobody enqueued it
+
+        Assert.True(
+            await Eventually.UntilAsync(async () =>
+            {
+                env.Clock.Advance(TimeSpan.FromSeconds(30));
+                return (await store.GetAsync(orphan, CancellationToken.None))!.Status == "interrupted";
+            })
+        );
+        Assert.NotNull(await store.TryStartAsync(user, Gid, [(a, "AAA111")], false, CancellationToken.None));
+        Assert.Empty(env.Game.Calls);
+    }
+
+    [Fact]
+    public async Task A_worker_stops_when_its_run_was_interrupted_underneath_it()
+    {
+        using var env = await WithPlayerAsync();
+        await env.Configure(s => s with { ClaimRunWorkers = 1 });
+        var a = await env.PublishAsync("AAA111");
+        var b = await env.PublishAsync("BBB222");
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        env.Game.Hold = _ =>
+        {
+            started.TrySetResult();
+            return release.Task;
+        };
+        var lost = await StartAsync(env, "lost", a, b);
+        await started.Task.WaitAsync(Eventually.Cap);
+
+        // Another node declared the run dead while this node was inside its first code.
+        await env.Db.ExecuteAsync(
+            "UPDATE claim_runs SET status = 'interrupted', active_user_id = NULL, finished_utc = @now WHERE id = @lost",
+            new { lost, now = env.Clock.GetUtcNow().UtcDateTime }
+        );
+        var next = await StartAsync(env, "next", a); // the single worker takes it only once it is done with the lost run
+        release.TrySetResult();
+        Assert.Equal("done", (await FinishedAsync(env, next)).Status);
+
+        var run = (await env.Get<ClaimRunStore>().GetAsync(lost, CancellationToken.None))!;
+        Assert.Equal("interrupted", run.Status);
+        Assert.All(run.Codes, c => Assert.Null(c.Result)); // nothing written, nothing finished
+        Assert.DoesNotContain(env.Game.Calls, c => c.Code == "BBB222"); // the second code was never redeemed
     }
 
     [Fact]
@@ -202,7 +326,7 @@ public class ClaimRunWorkerTests
             started.TrySetResult();
             return release.Task;
         };
-        await worker.StartAsync(CancellationToken.None); // a run stored before start-up would be marked interrupted
+        await worker.StartAsync(CancellationToken.None);
         var runId = (await store.TryStartAsync(await UserAsync(env, "a"), Gid, [(a, "AAA111")], false, CancellationToken.None))!.Value;
         worker.Enqueue(runId);
         await started.Task.WaitAsync(Eventually.Cap);
@@ -253,7 +377,7 @@ public class ClaimRunWorkerTests
             return base.FinishAsync(runId, stop, ct);
         }
 
-        public override Task SetResultAsync(long runId, int position, string result, CancellationToken ct)
+        public override Task<bool> SetResultAsync(long runId, int position, string result, CancellationToken ct)
         {
             if (Interlocked.Decrement(ref ResultFailures) >= 0)
                 throw new InvalidOperationException("result failed");

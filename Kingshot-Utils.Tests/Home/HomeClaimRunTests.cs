@@ -34,6 +34,13 @@ public class HomeClaimRunTests
     private static async Task<string> PageAsync(UserSession user, string url = "/") =>
         WebUtility.HtmlDecode(await (await user.GetAsync(url)).Content.ReadAsStringAsync());
 
+    /// <summary>The node that held the stored runs is gone: their lease passes and recovery marks them interrupted.</summary>
+    private static async Task ExpireAsync(RedeemEnv env, ClaimRunStore store)
+    {
+        env.Clock.Advance(ClaimRunStore.LeaseFor + TimeSpan.FromSeconds(1));
+        await store.InterruptExpiredAsync(CancellationToken.None);
+    }
+
     private static async Task<ClaimRun> DoneAsync(RedeemEnv env, UserSession user)
     {
         Assert.True(await Eventually.UntilAsync(async () => (await LatestAsync(env, user)) is { Active: false }));
@@ -394,7 +401,7 @@ public class HomeClaimRunTests
         var store = env.Get<ClaimRunStore>();
         var code = (await env.Get<GiftCodeStore>().ActiveUnredeemedAsync(Gid, 5)).Single();
         var left = (await store.TryStartAsync(claimant.UserId!.Value, Gid, [(code.Id, code.Code)], false, CancellationToken.None))!.Value;
-        await store.InterruptActiveAsync(CancellationToken.None);
+        await ExpireAsync(env, store);
 
         var html = await PageAsync(claimant);
         Assert.Contains("The claim was interrupted. Start it again to finish.", html);
@@ -417,7 +424,7 @@ public class HomeClaimRunTests
         var store = env.Get<ClaimRunStore>();
         var code = (await env.Get<GiftCodeStore>().ActiveUnredeemedAsync(Gid, 5)).Single();
         await store.TryStartAsync(claimant.UserId!.Value, Gid, [(code.Id, code.Code)], capped: true, CancellationToken.None);
-        await store.InterruptActiveAsync(CancellationToken.None);
+        await ExpireAsync(env, store);
 
         var html = await PageAsync(claimant);
 

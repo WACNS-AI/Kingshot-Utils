@@ -66,11 +66,16 @@ public sealed record ClaimRun(
 /// <summary>
 /// The stored claim runs. One run per user at a time is enforced by the unique <c>active_user_id</c> column, which is the
 /// user's id while the run is queued or running and NULL afterwards, so two racing presses cannot both start a run.
+/// Every active run carries a lease that the node processing it keeps extending; only a run whose lease has passed is
+/// interrupted, so a node starting up never touches a healthy node's runs.
 /// </summary>
 public class ClaimRunStore(IMySqlDb db, TimeProvider time)
 {
     /// <summary>Finished runs deleted per <see cref="PruneAsync"/> call, so a big clean-up never holds locks for long.</summary>
     public const int PruneBatch = 500;
+
+    // How long a run stays owned after its node last said so; internal liveness timing, not a limit an owner tunes.
+    public static readonly TimeSpan LeaseFor = TimeSpan.FromMinutes(2);
 
     private DateTime Now => time.GetUtcNow().UtcDateTime;
 
@@ -120,8 +125,8 @@ public class ClaimRunStore(IMySqlDb db, TimeProvider time)
                     await conn.ExecuteAsync(
                         new CommandDefinition(
                             """
-                            INSERT INTO claim_runs (user_id, active_user_id, governor_id, status, stop_reason, capped, started_utc)
-                            VALUES (@userId, @userId, @governorId, 'queued', 'None', @capped, @now)
+                            INSERT INTO claim_runs (user_id, active_user_id, governor_id, status, stop_reason, capped, started_utc, lease_until_utc)
+                            VALUES (@userId, @userId, @governorId, 'queued', 'None', @capped, @now, @lease)
                             """,
                             new
                             {
@@ -129,6 +134,7 @@ public class ClaimRunStore(IMySqlDb db, TimeProvider time)
                                 governorId,
                                 capped,
                                 now = Now,
+                                lease = Now + LeaseFor,
                             },
                             tx,
                             cancellationToken: ct
@@ -211,12 +217,35 @@ public class ClaimRunStore(IMySqlDb db, TimeProvider time)
         );
     }
 
-    public Task MarkRunningAsync(long runId, CancellationToken ct) =>
-        db.ExecuteAsync("UPDATE claim_runs SET status = 'running' WHERE id = @runId AND status = 'queued'", new { runId }, ct);
+    /// <summary>Marks a queued run running and extends its lease. False when the run is no longer active (interrupted underneath the caller).</summary>
+    public async Task<bool> MarkRunningAsync(long runId, CancellationToken ct) =>
+        await db.ExecuteAsync(
+            "UPDATE claim_runs SET status = 'running', lease_until_utc = @lease WHERE id = @runId AND status IN ('queued','running')",
+            new { runId, lease = Now + LeaseFor },
+            ct
+        ) > 0;
 
-    public virtual Task SetResultAsync(long runId, int position, string result, CancellationToken ct) =>
-        db.ExecuteAsync(
-            "UPDATE claim_run_codes SET result = @result, updated_utc = @now WHERE run_id = @runId AND position = @position",
+    /// <summary>Extends one run's lease. False when the run is no longer active: someone interrupted it, and the caller must stop.</summary>
+    public async Task<bool> ExtendLeaseAsync(long runId, CancellationToken ct) => await ExtendLeasesAsync([runId], ct) > 0;
+
+    /// <summary>Extends the lease of each of these runs that is still active; returns how many were.</summary>
+    public Task<int> ExtendLeasesAsync(IReadOnlyCollection<long> runIds, CancellationToken ct) =>
+        runIds.Count == 0
+            ? Task.FromResult(0)
+            : db.ExecuteAsync(
+                "UPDATE claim_runs SET lease_until_utc = @lease WHERE id IN @runIds AND status IN ('queued','running')",
+                new { runIds, lease = Now + LeaseFor },
+                ct
+            );
+
+    /// <summary>Writes one code's result. False when the run is no longer active (nothing is written to an interrupted run).</summary>
+    public virtual async Task<bool> SetResultAsync(long runId, int position, string result, CancellationToken ct) =>
+        await db.ExecuteAsync(
+            """
+            UPDATE claim_run_codes c JOIN claim_runs r ON r.id = c.run_id
+            SET c.result = @result, c.updated_utc = @now
+            WHERE c.run_id = @runId AND c.position = @position AND r.status IN ('queued','running')
+            """,
             new
             {
                 runId,
@@ -225,14 +254,29 @@ public class ClaimRunStore(IMySqlDb db, TimeProvider time)
                 now = Now,
             },
             ct
-        );
+        ) > 0;
 
-    /// <summary>Ends the run as done: still-waiting codes become <c>Skipped</c> and the user may start another run.</summary>
+    /// <summary>Ends the run as done: still-waiting codes become <c>Skipped</c> and the user may start another run. Does nothing to a run that is no longer active.</summary>
     public virtual Task FinishAsync(long runId, ClaimStop stop, CancellationToken ct) =>
         db.InTransactionAsync(
             async (conn, tx) =>
             {
                 var now = Now;
+                var ended = await conn.ExecuteAsync(
+                    new CommandDefinition(
+                        "UPDATE claim_runs SET status = 'done', stop_reason = @stop, finished_utc = @now, active_user_id = NULL WHERE id = @runId AND status IN ('queued','running')",
+                        new
+                        {
+                            runId,
+                            stop = stop.ToString(),
+                            now,
+                        },
+                        tx,
+                        cancellationToken: ct
+                    )
+                );
+                if (ended == 0)
+                    return;
                 await conn.ExecuteAsync(
                     new CommandDefinition(
                         "UPDATE claim_run_codes SET result = @skipped, updated_utc = @now WHERE run_id = @runId AND result IS NULL",
@@ -246,27 +290,17 @@ public class ClaimRunStore(IMySqlDb db, TimeProvider time)
                         cancellationToken: ct
                     )
                 );
-                await conn.ExecuteAsync(
-                    new CommandDefinition(
-                        "UPDATE claim_runs SET status = 'done', stop_reason = @stop, finished_utc = @now, active_user_id = NULL WHERE id = @runId AND status IN ('queued','running')",
-                        new
-                        {
-                            runId,
-                            stop = stop.ToString(),
-                            now,
-                        },
-                        tx,
-                        cancellationToken: ct
-                    )
-                );
             },
             ct
         );
 
-    /// <summary>Marks every queued or running run interrupted and frees its user. For start-up: a run does not survive a restart.</summary>
-    public Task<int> InterruptActiveAsync(CancellationToken ct) =>
+    /// <summary>
+    /// Marks every queued or running run whose lease has passed interrupted and frees its user: its node has gone. A run on a
+    /// healthy node keeps extending its lease, so it is left alone. Returns how many.
+    /// </summary>
+    public Task<int> InterruptExpiredAsync(CancellationToken ct) =>
         db.ExecuteAsync(
-            "UPDATE claim_runs SET status = 'interrupted', active_user_id = NULL, finished_utc = @now WHERE status IN ('queued','running')",
+            "UPDATE claim_runs SET status = 'interrupted', active_user_id = NULL, finished_utc = @now WHERE status IN ('queued','running') AND lease_until_utc < @now",
             new { now = Now },
             ct
         );
