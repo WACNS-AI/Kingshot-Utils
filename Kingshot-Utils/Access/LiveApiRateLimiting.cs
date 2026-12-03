@@ -27,6 +27,7 @@ public static class LiveApiRateLimiting
     public const string PolicyName = "live-api";
     public const string SuggestionsPolicyName = "stored-suggestions";
     public const string ImagesPolicyName = "images";
+    public const string StatusPolicyName = "refresh-status";
 
     public static IServiceCollection AddLiveApiRateLimiting(this IServiceCollection services)
     {
@@ -62,6 +63,17 @@ public static class LiveApiRateLimiting
                 }
             );
             o.AddPolicy(SuggestionsPolicyName, http =>
+                RateLimitPartition.GetFixedWindowLimiter(
+                    http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                    _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = 120,
+                        Window = TimeSpan.FromMinutes(1),
+                        QueueLimit = 0,
+                        AutoReplenishment = true,
+                    }));
+            // The fetching notice's polling has its own allowance, so it never eats the page allowance (or the other way round).
+            o.AddPolicy(StatusPolicyName, http =>
                 RateLimitPartition.GetFixedWindowLimiter(
                     http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
                     _ => new FixedWindowRateLimiterOptions

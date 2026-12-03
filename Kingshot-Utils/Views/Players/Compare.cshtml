@@ -14,7 +14,7 @@
 @section Head {
     @if (reload)
     {
-        <meta name="retry-after" content="@data.RetryAfterSeconds.ToString(CultureInfo.InvariantCulture)" />
+        <partial name="_RetryAfter" model="data.RetryAfterSeconds" />
     }
 }
 
@@ -24,7 +24,7 @@
 
     @if (vm is null)
     {
-        <partial name="_ApiProblem" model="data.Status" />
+        <partial name="_ApiProblem" model="data.Status" view-data="@FetchingViewData.For(ViewData, data.FetchingKey)" />
     }
     else
     {

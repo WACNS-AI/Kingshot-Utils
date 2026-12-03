@@ -30,7 +30,7 @@
     </h3>
     @if (k is null)
     {
-        <partial name="_ApiProblem" model="kvkPage?.Status ?? MightPulseStatus.Unavailable" />
+        <partial name="_ApiProblem" model="kvkPage?.Status ?? MightPulseStatus.Unavailable" view-data="@FetchingViewData.For(ViewData, kvkPage?.FetchingKey)" />
     }
     else
     {

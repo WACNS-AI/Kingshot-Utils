@@ -43,6 +43,9 @@
   <data name="Problem.NotFound" xml:space="preserve"><value>No record of that was found. Check the ID and try again.</value></data>
   <data name="Problem.Pending" xml:space="preserve"><value>This is being fetched for the first time. The page will refresh by itself in a few seconds.</value></data>
   <data name="Problem.PendingStalled" xml:space="preserve"><value>This is taking longer than usual. Reload the page to check again.</value></data>
+  <data name="Problem.Fetching" xml:space="preserve"><value>Fetching the latest data…</value></data>
+  <data name="Problem.FetchUnavailable" xml:space="preserve"><value>This data is not available right now.</value></data>
+  <data name="Problem.FetchNotFound" xml:space="preserve"><value>Nothing was found.</value></data>
   <data name="Problem.Reload" xml:space="preserve"><value>Reload</value></data>
   <data name="Problem.QuotaExhausted" xml:space="preserve"><value>The site has used up its data allowance for now. Try again in a little while.</value></data>
   <data name="Problem.Unavailable" xml:space="preserve"><value>Game data isn't available right now. Try again in a few minutes.</value></data>
@@ -116,6 +119,8 @@
   <data name="Admin.Settings.VisitorLaneCapacityHelp" xml:space="preserve"><value>How many fetches for visitors' pages may be waiting or running at once. Past this a page says the site is busy.</value></data>
   <data name="Admin.Settings.LivePollSeconds" xml:space="preserve"><value>Seconds between checks on a fetch</value></data>
   <data name="Admin.Settings.LivePollSecondsHelp" xml:space="preserve"><value>How often a page that is still waiting for its data checks again.</value></data>
+  <data name="Admin.Settings.LivePollMaxTries" xml:space="preserve"><value>Checks before a page gives up waiting</value></data>
+  <data name="Admin.Settings.LivePollMaxTriesHelp" xml:space="preserve"><value>How many times a page that is still waiting for its data checks again before it offers a "try again" button.</value></data>
   <data name="Admin.Settings.Save" xml:space="preserve"><value>Save settings</value></data>
   <data name="Admin.Access.Title" xml:space="preserve"><value>Who can use the site</value></data>
   <data name="Admin.Access.Public" xml:space="preserve"><value>Public</value></data>
@@ -2388,6 +2393,7 @@
   <data name="Admin.Error.VisitorLaneWorkersRange" xml:space="preserve"><value>The number of live data fetches at the same time must be a whole number from 1 to 8.</value></data>
   <data name="Admin.Error.VisitorLaneCapacityRange" xml:space="preserve"><value>The number of live data fetches waiting or running must be a whole number from 10 to 1000.</value></data>
   <data name="Admin.Error.LivePollSecondsRange" xml:space="preserve"><value>The seconds between checks must be a whole number from 1 to 30.</value></data>
+  <data name="Admin.Error.LivePollMaxTriesRange" xml:space="preserve"><value>The number of checks must be a whole number from 1 to 120.</value></data>
   <data name="Admin.Error.TrafficWindowRange" xml:space="preserve"><value>The widest traffic range must be a whole number of days from 1 to 3650.</value></data>
   <data name="Pager.Label" xml:space="preserve"><value>Pages</value></data>
   <data name="Pager.Rows" xml:space="preserve"><value>Rows {0}–{1} of {2}</value></data>

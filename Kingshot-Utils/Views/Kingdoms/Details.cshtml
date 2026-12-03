@@ -12,14 +12,14 @@
 @section Head {
     @if (data.Status == MightPulseStatus.Pending)
     {
-        <meta name="retry-after" content="@data.RetryAfterSeconds.ToString(CultureInfo.InvariantCulture)" />
+        <partial name="_RetryAfter" model="data.RetryAfterSeconds" />
     }
 }
 
 @if (k is null)
 {
     <h1 class="page-title">@L["Players.KingdomLink", kid]</h1>
-    <partial name="_ApiProblem" model="data.Status" />
+    <partial name="_ApiProblem" model="data.Status" view-data="@FetchingViewData.For(ViewData, data.FetchingKey)" />
     <p class="meta"><a href="/kingdoms">@L["Kingdoms.TryAnother"]</a></p>
     return;
 }

@@ -1,0 +1,9 @@
+@using System.Globalization
+@model int
+@*
+    The "this page is still waiting for its data" head tags, for a page whose status is Pending. The script reads the
+    retry-after meta (or polls the fetching notice); without scripts the noscript refresh reloads the page after the same
+    number of seconds, never fewer than 2. Usage inside @section Head: <partial name="_RetryAfter" model="data.RetryAfterSeconds" />
+*@
+<meta name="retry-after" content="@Model.ToString(CultureInfo.InvariantCulture)" />
+<noscript><meta http-equiv="refresh" content="@Math.Max(2, Model).ToString(CultureInfo.InvariantCulture)" /></noscript>

@@ -43,6 +43,9 @@
   <data name="Problem.NotFound" xml:space="preserve"><value>لم يُعثر على سجلّ لهذا. تأكّد من المعرّف وحاول مرة أخرى.</value></data>
   <data name="Problem.Pending" xml:space="preserve"><value>تُجلب هذه البيانات لأول مرة، وستتحدّث الصفحة تلقائيًا خلال ثوانٍ.</value></data>
   <data name="Problem.PendingStalled" xml:space="preserve"><value>يستغرق هذا وقتًا أطول من المعتاد. أعد تحميل الصفحة للتحقق مرة أخرى.</value></data>
+  <data name="Problem.Fetching" xml:space="preserve"><value>جارٍ جلب أحدث البيانات…</value></data>
+  <data name="Problem.FetchUnavailable" xml:space="preserve"><value>هذه البيانات غير متاحة الآن.</value></data>
+  <data name="Problem.FetchNotFound" xml:space="preserve"><value>لم يُعثر على شيء.</value></data>
   <data name="Problem.Reload" xml:space="preserve"><value>إعادة التحميل</value></data>
   <data name="Problem.QuotaExhausted" xml:space="preserve"><value>استهلك الموقع حصّته من البيانات مؤقتًا. حاول مرة أخرى بعد قليل.</value></data>
   <data name="Problem.Unavailable" xml:space="preserve"><value>بيانات اللعبة غير متاحة حاليًا. حاول مرة أخرى بعد بضع دقائق.</value></data>
@@ -116,6 +119,8 @@
   <data name="Admin.Settings.VisitorLaneCapacityHelp" xml:space="preserve"><value>أقصى عدد من عمليات الجلب لصفحات الزوار المنتظرة أو الجارية في وقت واحد. بعده تعرض الصفحة أن الموقع مشغول.</value></data>
   <data name="Admin.Settings.LivePollSeconds" xml:space="preserve"><value>الثواني بين فحوص الجلب</value></data>
   <data name="Admin.Settings.LivePollSecondsHelp" xml:space="preserve"><value>كم مرة تعيد الصفحة التي ما زالت تنتظر بياناتها الفحص.</value></data>
+  <data name="Admin.Settings.LivePollMaxTries" xml:space="preserve"><value>عدد الفحوص قبل أن تتوقف الصفحة عن الانتظار</value></data>
+  <data name="Admin.Settings.LivePollMaxTriesHelp" xml:space="preserve"><value>كم مرة تعيد الصفحة التي ما زالت تنتظر بياناتها الفحص قبل أن تعرض زر «حاول مرة أخرى».</value></data>
   <data name="Admin.Settings.Save" xml:space="preserve"><value>حفظ الإعدادات</value></data>
   <data name="Admin.Access.Title" xml:space="preserve"><value>من يمكنه استخدام الموقع</value></data>
   <data name="Admin.Access.Public" xml:space="preserve"><value>عام</value></data>
@@ -2388,6 +2393,7 @@
   <data name="Admin.Error.VisitorLaneWorkersRange" xml:space="preserve"><value>يجب أن يكون عدد عمليات الجلب في آن واحد عددًا صحيحًا من 1 إلى 8.</value></data>
   <data name="Admin.Error.VisitorLaneCapacityRange" xml:space="preserve"><value>يجب أن يكون عدد عمليات الجلب المنتظرة أو الجارية عددًا صحيحًا من 10 إلى 1000.</value></data>
   <data name="Admin.Error.LivePollSecondsRange" xml:space="preserve"><value>يجب أن تكون الثواني بين الفحوص عددًا صحيحًا من 1 إلى 30.</value></data>
+  <data name="Admin.Error.LivePollMaxTriesRange" xml:space="preserve"><value>يجب أن يكون عدد الفحوص عددًا صحيحًا من 1 إلى 120.</value></data>
   <data name="Admin.Error.TrafficWindowRange" xml:space="preserve"><value>يجب أن يكون أوسع مدى للزيارات عددًا صحيحًا من الأيام من 1 إلى 3650.</value></data>
   <data name="Pager.Label" xml:space="preserve"><value>الصفحات</value></data>
   <data name="Pager.Rows" xml:space="preserve"><value>الصفوف {0}–{1} من {2}</value></data>

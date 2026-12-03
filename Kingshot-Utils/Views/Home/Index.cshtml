@@ -13,7 +13,7 @@
 @section Head {
     @if (Model.RetryAfterSeconds is { } retry)
     {
-        <meta name="retry-after" content="@retry.ToString(CultureInfo.InvariantCulture)" />
+        <partial name="_RetryAfter" model="retry" />
     }
 }
 @functions {

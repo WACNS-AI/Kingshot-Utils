@@ -1,8 +1,13 @@
+@using System.Net
 @using Kingshot_Utils.MightPulse
 @model MightPulseStatus
+@inject Kingshot_Utils.Localization.SafeSiteSettings SiteSettings
 @*
     Localized explanation for a MightPulse call that produced no usable data.
     Usage: <partial name="_ApiProblem" model="result.Status" />  (renders nothing for Ok)
+    A page whose data is being fetched in the background passes its resource key too:
+    <partial name="_ApiProblem" model="data.Status" view-data="@FetchingViewData.For(ViewData, data.FetchingKey)" />. The notice then says so, and the
+    site script asks /refresh/status until the data is ready and swaps the page content in (see site.js).
 *@
 @if (Model != MightPulseStatus.Ok)
 {
@@ -13,10 +18,18 @@
         _ => "error",
     };
     var pending = Model == MightPulseStatus.Pending;
+    var fetchingKey = pending ? ViewData[FetchingViewData.Key] as string : null;
+    var polling = !string.IsNullOrEmpty(fetchingKey) ? await SiteSettings.GetAsync() : null;
+    // Written only for a fetching page (a null attribute value would still render as an empty attribute).
+    var pollingAttributes = polling is null
+        ? ""
+        : $"data-fetching-key=\"{WebUtility.HtmlEncode(fetchingKey)}\" data-poll-seconds=\"{polling.LivePollSeconds}\" data-poll-max=\"{polling.LivePollMaxTries}\" "
+            + $"data-unavailable-text=\"{WebUtility.HtmlEncode(L["Problem.FetchUnavailable"].Value)}\" data-notfound-text=\"{WebUtility.HtmlEncode(L["Problem.FetchNotFound"].Value)}\"";
     <div class="notice notice--@tone" role="@(pending ? "status" : "alert")" data-problem="@Model"
-         data-stalled-text="@(pending ? L["Problem.PendingStalled"].Value : null)">
+         data-stalled-text="@(pending ? L["Problem.PendingStalled"].Value : null)"
+         @Html.Raw(pollingAttributes)>
         <span class="notice-swatch" aria-hidden="true"></span>
-        <p class="notice-text">@L[$"Problem.{Model}"]</p>
+        <p class="notice-text">@(polling is null ? L[$"Problem.{Model}"] : L["Problem.Fetching"])</p>
         @if (pending)
         {
             <button type="button" class="btn btn-outline-primary btn-sm notice-action" data-reload hidden>@L["Problem.Reload"]</button>

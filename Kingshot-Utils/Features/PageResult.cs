@@ -13,11 +13,18 @@ public sealed record PageResult<T>(
     int? AgeSeconds,
     TimeSpan? RetryAfter,
     string? ResourceKey = null,
-    DateTimeOffset? DataTime = null
+    DateTimeOffset? DataTime = null,
+    string? ErrorCode = null
 )
 {
     /// <summary>Reload delay used for Pending when the API gave no Retry-After.</summary>
     public const int DefaultRetrySeconds = 5;
+
+    /// <summary>
+    /// The resource key a visitor's page can poll <c>/refresh/status</c> for: set only while the fetch runs in the background
+    /// (the <c>"fetching"</c> result of the visitor lane), not for any other Pending answer.
+    /// </summary>
+    public string? FetchingKey => Status == MightPulseStatus.Pending && ErrorCode == "fetching" ? ResourceKey : null;
 
     /// <summary>Whole seconds for <c>&lt;meta name="retry-after"&gt;</c>: RetryAfter rounded up, clamped to 1–300, default 5.</summary>
     public int RetryAfterSeconds => RetryAfter is { } r ? (int)Math.Clamp(Math.Ceiling(r.TotalSeconds), 1, 300) : DefaultRetrySeconds;
@@ -38,7 +45,7 @@ public static class PageResult
         if (result.Status != MightPulseStatus.Ok || result.Value is null)
         {
             var status = result.Status == MightPulseStatus.Ok ? MightPulseStatus.NotFound : result.Status;
-            return new(status, null, result.IsStale, result.AgeSeconds, result.RetryAfter, result.ResourceKey, result.DataTime);
+            return new(status, null, result.IsStale, result.AgeSeconds, result.RetryAfter, result.ResourceKey, result.DataTime, result.ErrorCode);
         }
 
         var model = map(result.Value);
@@ -50,7 +57,8 @@ public static class PageResult
                 result.AgeSeconds,
                 result.RetryAfter,
                 result.ResourceKey,
-                result.DataTime
+                result.DataTime,
+                result.ErrorCode
             )
             : new(MightPulseStatus.Ok, model, result.IsStale, result.AgeSeconds, result.RetryAfter, result.ResourceKey, result.DataTime);
     }

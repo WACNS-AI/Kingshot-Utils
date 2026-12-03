@@ -71,8 +71,12 @@
     // clears the count and reloads. A page without the meta (data arrived) resets the count for its URL.
     var MAX_AUTO_RELOADS = 12;
     var reloadKey = "ks-auto-reload:" + window.location.pathname + window.location.search;
+    // A page whose pending notices all carry data-fetching-key is not reloaded: the poller further down asks /refresh/status and
+    // swaps the content in. (Without scripts, a <noscript> refresh in the page head does the reloading.)
     var retry = document.querySelector('meta[name="retry-after"]');
-    if (retry) {
+    if (retry && pollable(document)) {
+        // handled by the poller
+    } else if (retry) {
         var seconds = parseInt(retry.getAttribute("content"), 10);
         var reloads = 0;
         try {
@@ -104,8 +108,12 @@
         if (stalled && text) {
             text.textContent = stalled;
         }
+        enableReload(notice);
+    }
+
+    function enableReload(notice) {
         var button = notice.querySelector("[data-reload]");
-        if (button) {
+        if (button && button.hidden) {
             button.hidden = false;
             button.addEventListener("click", function () {
                 try {
@@ -347,6 +355,230 @@
 
     enhance(document);
 
+    // Replaces #main with the one in the page html (fetched from this site) and runs enhance on it, keeping the scroll position.
+    // Returns true when it swapped. A page that cannot be swapped in navigates to url instead and returns null, or, when
+    // fromPoller is set, returns false for a page without #main and lets the poller decide. A page that wants to reload itself
+    // later (a retry-after meta) is navigated to too, unless every pending notice on it is one the poller handles.
+    function swapMain(html, url, fromPoller) {
+        var next = new DOMParser().parseFromString(html, "text/html");
+        var fresh = next.getElementById("main");
+        var main = document.getElementById("main");
+        if (!fresh || !main) {
+            if (fromPoller) {
+                return false;
+            }
+            window.location.assign(url);
+            return null;
+        }
+        if (next.querySelector('meta[name="retry-after"]') && !(fromPoller && pollable(next))) {
+            window.location.assign(url);
+            return null;
+        }
+        var x = window.scrollX, y = window.scrollY;
+        main.innerHTML = fresh.innerHTML;
+        main.removeAttribute("aria-busy");
+        if (next.title) {
+            document.title = next.title;
+        }
+        enhance(main);
+        window.scrollTo(x, y);
+        return true;
+    }
+
+    // --- Fetching notice: ask /refresh/status until the data is ready, then swap the page content in -------
+    // The notice (from _ApiProblem) carries data-fetching-key, data-poll-seconds and data-poll-max. One poller runs at a time,
+    // for the first notice still waiting. It gives up (showStalled: the text and the try-again button) after data-poll-max
+    // checks, after 3 failed status checks in a row, or after 3 failed page fetches (these are not reset by a good status check).
+    // A page that shows "fetching" again after being swapped in starts a fresh poller, but at most MAX_AUTO_SWAPS swaps happen
+    // per page load. Its text for "not found" and "unavailable" comes from the notice itself.
+    var MAX_AUTO_SWAPS = 5;
+    var autoSwaps = 0;
+    var polling = false;
+    var pollTimer = null;
+
+    function pendingNotices(root) {
+        return root.querySelectorAll('[data-problem="Pending"]');
+    }
+
+    // True when scripts can poll for every pending notice on the page (there is at least one, and each has a key).
+    function pollable(root) {
+        if (!window.fetch || !window.DOMParser) {
+            return false;
+        }
+        var list = pendingNotices(root);
+        if (!list.length) {
+            return false;
+        }
+        for (var i = 0; i < list.length; i++) {
+            if (!list[i].getAttribute("data-fetching-key")) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    function intAttr(el, name, fallback, min, max) {
+        var n = parseInt(el.getAttribute(name), 10);
+        return isNaN(n) ? fallback : Math.min(Math.max(n, min), max);
+    }
+
+    function stopPolling() {
+        polling = false;
+        if (pollTimer !== null) {
+            clearTimeout(pollTimer);
+            pollTimer = null;
+        }
+    }
+
+    function giveUp(run) {
+        stopPolling();
+        if (document.body.contains(run.notice)) {
+            showStalled(run.notice);
+        }
+    }
+
+    function pollLater(run) {
+        if (!polling) {
+            return;
+        }
+        pollTimer = setTimeout(function () {
+            pollTimer = null;
+            pollOnce(run);
+        }, run.seconds * 1000);
+    }
+
+    function startPolling() {
+        if (polling) {
+            return; // never two pollers for one page
+        }
+        var notice = document.querySelector('#main [data-fetching-key][data-problem="Pending"]');
+        if (!notice || !notice.getAttribute("data-fetching-key")) {
+            return;
+        }
+        polling = true;
+        pollLater({
+            notice: notice,
+            key: notice.getAttribute("data-fetching-key"),
+            seconds: intAttr(notice, "data-poll-seconds", 2, 1, 30),
+            max: intAttr(notice, "data-poll-max", 30, 1, 120),
+            tries: 0,
+            statusErrors: 0,
+            pageFailures: 0
+        });
+    }
+
+    function pollOnce(run) {
+        if (!polling) {
+            return;
+        }
+        if (!document.body.contains(run.notice)) {
+            stopPolling(); // the notice left the page: nothing to wait for
+            return;
+        }
+        if (run.tries >= run.max) {
+            giveUp(run);
+            return;
+        }
+        run.tries++;
+        fetch("/refresh/status?resourceKey=" + encodeURIComponent(run.key), {
+            credentials: "same-origin",
+            cache: "no-store",
+            headers: { "Accept": "application/json" }
+        }).then(function (response) {
+            if (!response.ok) {
+                throw new Error("status " + response.status);
+            }
+            return response.json();
+        }).then(function (body) {
+            run.statusErrors = 0;
+            try {
+                onState(run, body && body.state);
+            } catch (e) {
+                giveUp(run);
+            }
+        }, function () {
+            run.statusErrors++;
+            if (run.statusErrors >= 3) {
+                giveUp(run);
+            } else {
+                pollLater(run);
+            }
+        });
+    }
+
+    function onState(run, state) {
+        if (state === "ready") {
+            loadReadyPage(run);
+        } else if (state === "notfound" || state === "unavailable") {
+            finishNotice(run.notice, state);
+            stopPolling();
+            startPolling(); // the next notice still waiting, if any, with a fresh count
+        } else {
+            pollLater(run);
+        }
+    }
+
+    function finishNotice(notice, state) {
+        var text = notice.querySelector(".notice-text");
+        var message = notice.getAttribute(state === "notfound" ? "data-notfound-text" : "data-unavailable-text");
+        if (text && message) {
+            text.textContent = message;
+        }
+        notice.setAttribute("data-problem", state === "notfound" ? "NotFound" : "Unavailable");
+        notice.classList.remove("notice--wait");
+        notice.classList.add(state === "notfound" ? "notice--error" : "notice--warn");
+        enableReload(notice);
+    }
+
+    function pageFailed(run) {
+        run.pageFailures++;
+        if (run.pageFailures >= 3) {
+            giveUp(run);
+        } else {
+            pollLater(run);
+        }
+    }
+
+    function loadReadyPage(run) {
+        if (autoSwaps >= MAX_AUTO_SWAPS) {
+            giveUp(run);
+            return;
+        }
+        autoSwaps++;
+        var url = window.location.href;
+        fetch(url, {
+            credentials: "same-origin",
+            cache: "no-store",
+            headers: { "Accept": "text/html" }
+        }).then(function (response) {
+            if (!response.ok) {
+                throw new Error("page " + response.status);
+            }
+            return response.text();
+        }).then(function (html) {
+            var swapped = null;
+            try {
+                swapped = swapMain(html, url, true);
+            } catch (e) {
+                swapped = false;
+            }
+            if (swapped === true) {
+                stopPolling();
+                startPolling();
+            } else if (swapped === false) {
+                pageFailed(run);
+            } else {
+                stopPolling(); // swapMain navigated to the page
+            }
+        }, function () {
+            pageFailed(run);
+        });
+    }
+
+    if (pollable(document)) {
+        startPolling();
+    }
+
     // --- More sheet (phone bottom bar): a native <details>; closes on an outside tap or Escape ----------
     var moreSheet = document.getElementById("more-sheet");
     if (moreSheet) {
@@ -472,22 +704,11 @@
                 return null;
             }
             return response.text().then(function (html) {
-                var next = new DOMParser().parseFromString(html, "text/html");
-                var fresh = next.getElementById("main");
-                var main = document.getElementById("main");
-                // A page that wants to reload itself later (MightPulse still fetching) keeps its retry logic: navigate.
-                if (!fresh || !main || next.querySelector('meta[name="retry-after"]')) {
-                    window.location.assign(response.url);
+                // A page that wants to reload itself later (MightPulse still fetching) keeps its retry logic: swapMain navigates.
+                if (swapMain(html, response.url) !== true) {
                     return;
                 }
-                var x = window.scrollX, y = window.scrollY;
-                main.innerHTML = fresh.innerHTML;
-                main.removeAttribute("aria-busy");
-                if (next.title) {
-                    document.title = next.title;
-                }
-                enhance(main);
-                window.scrollTo(x, y);
+                var main = document.getElementById("main");
                 var result = main.querySelector("[data-refresh-result]");
                 if (result) {
                     result.setAttribute("tabindex", "-1");

@@ -12,7 +12,7 @@
 @section Head {
     @if (data?.Status == MightPulseStatus.Pending)
     {
-        <meta name="retry-after" content="@data.RetryAfterSeconds.ToString(CultureInfo.InvariantCulture)" />
+        <partial name="_RetryAfter" model="data.RetryAfterSeconds" />
     }
 }
 
@@ -21,7 +21,7 @@
 
 @if (e is null)
 {
-    <partial name="_ApiProblem" model="data.Status" />
+    <partial name="_ApiProblem" model="data.Status" view-data="@FetchingViewData.For(ViewData, data.FetchingKey)" />
     <p class="meta"><a href="/events">@L["Kvk.TryAnother"]</a></p>
     return;
 }

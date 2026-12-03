@@ -24,6 +24,15 @@ public interface IMightPulseRefresher
     Task<MightPulseResult<object>> FetchMissAsync(MightPulseResource r, CancellationToken ct);
 }
 
+/// <summary>The answer of <see cref="ResilientMightPulseClient.StateOfAsync"/>.</summary>
+public enum FetchState
+{
+    Pending,
+    Ready,
+    NotFound,
+    Unavailable,
+}
+
 /// <summary>
 /// MightPulse data lives in MySQL: every Ok result is saved as the copy pages are served from, and a stored copy
 /// is served whatever its age (refreshing it is a separate, explicit action). Per call: memory (which only spares
@@ -191,6 +200,31 @@ public sealed class ResilientMightPulseClient(
             KingdomsPageResource x => Box(await KingdomsList(x, p, false, null, ct, true).ConfigureAwait(false)),
             _ => throw new ArgumentException("Unknown resource type.", nameof(r)),
         };
+    }
+
+    /// <summary>
+    /// Where a visitor's fetch for <paramref name="key"/> stands, read only: it never starts a fetch and never calls out. A fetch
+    /// waiting or running is <see cref="FetchState.Pending"/>; data in memory, handed over from the lane, or stored is
+    /// <see cref="FetchState.Ready"/>; a remembered "not found" is <see cref="FetchState.NotFound"/>; anything else is
+    /// <see cref="FetchState.Unavailable"/>.
+    /// </summary>
+    public async Task<FetchState> StateOfAsync(string key, CancellationToken ct)
+    {
+        if (lane?.InFlight(key) == true)
+            return FetchState.Pending;
+        if (cache.AgeOf(key) is not null || cache.AgeOf(HandOffKey(key)) is { } handed && handed <= HandOffTtl)
+            return FetchState.Ready;
+        try
+        {
+            if (await store.HasOkCopyAsync(key, ct).ConfigureAwait(false))
+                return FetchState.Ready;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger?.LogWarning(ex, "Checking for a stored MightPulse copy of {ResourceKey} failed; reporting it as not ready", key);
+        }
+
+        return cache.AgeOf(NegativeKey(key)) is { } age && age <= NegativeTtl ? FetchState.NotFound : FetchState.Unavailable;
     }
 
     private static MightPulseResult<object> Box<T>(MightPulseResult<T> r) =>
