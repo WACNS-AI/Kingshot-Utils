@@ -68,16 +68,26 @@ public class PageWaitTests
         public async Task RunOutTheBudgetAsync(Func<bool> started, params Task[] requests)
         {
             Assert.True(await Eventually.UntilAsync(started));
-            var steps = 0;
+            // One move past the whole budget is enough for a request that has begun its wait. A request that reaches its budget later
+            // (a slow runner) gets another move, at most once every two real seconds, so the fake clock never runs on past the fetch's
+            // own deadline; only Eventually's cap ends the wait.
+            var lastMove = System.Diagnostics.Stopwatch.StartNew();
+            var moved = false;
             Assert.True(
                 await Eventually.UntilAsync(() =>
                 {
                     if (requests.All(r => r.IsCompleted))
                         return true;
-                    Assert.True(++steps <= 40, "the page never gave up waiting");
-                    Clock.Advance(TimeSpan.FromMilliseconds(250));
+                    if (!moved || lastMove.Elapsed > TimeSpan.FromSeconds(2))
+                    {
+                        Clock.Advance(TimeSpan.FromMilliseconds(1250));
+                        moved = true;
+                        lastMove.Restart();
+                    }
+
                     return false;
-                })
+                }),
+                "the page never gave up waiting"
             );
         }
 
