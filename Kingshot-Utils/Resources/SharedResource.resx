@@ -99,7 +99,7 @@
   <data name="Admin.Settings.EnabledCultures" xml:space="preserve"><value>Enabled languages</value></data>
   <data name="Admin.Settings.EnabledCulturesHelp" xml:space="preserve"><value>Language codes separated by commas, for example en, ar.</value></data>
   <data name="Admin.Settings.DefaultCulture" xml:space="preserve"><value>Default language</value></data>
-  <data name="Admin.Settings.LimitsTitle" xml:space="preserve"><value>Data allowance</value></data>
+  <data name="Admin.Settings.LimitsTitle" xml:space="preserve"><value>Limits and deadlines</value></data>
   <data name="Admin.Settings.Reserve" xml:space="preserve"><value>Daily reserve for visitors</value></data>
   <data name="Admin.Settings.ReserveHelp" xml:space="preserve"><value>Calls kept back each day for people using the site. Background jobs stop when this many remain.</value></data>
   <data name="Admin.Settings.Permits" xml:space="preserve"><value>Requests per visitor per minute</value></data>
@@ -2706,4 +2706,16 @@
   <data name="Kvk.NoMatchupsFor" xml:space="preserve"><value>Kingdom {0} is not in any pairing this season.</value></data>
   <data name="Kvk.Pair.Open" xml:space="preserve"><value>Open the KvK of Kingdom {0}</value></data>
 <!-- end kc batch 4 -->
+  <data name="Status.TakingTooLong.Title" xml:space="preserve"><value>This is taking too long</value></data>
+  <data name="Status.TakingTooLong.Body" xml:space="preserve"><value>The page did not finish in time, so the site stopped waiting. Nothing you did is lost.</value></data>
+  <data name="Status.TakingTooLong.Retry" xml:space="preserve"><value>Try again</value></data>
+  <data name="Admin.Settings.RequestDeadlinePublicSeconds" xml:space="preserve"><value>Page deadline (visitors, seconds)</value></data>
+  <data name="Admin.Settings.RequestDeadlinePublicSecondsHelp" xml:space="preserve"><value>A visitor page or call that runs longer than this is stopped and answered with a &quot;taking too long&quot; page. 3 to 60.</value></data>
+  <data name="Admin.Settings.RequestDeadlineAdminSeconds" xml:space="preserve"><value>Page deadline (admin, seconds)</value></data>
+  <data name="Admin.Settings.RequestDeadlineAdminSecondsHelp" xml:space="preserve"><value>The same for the admin pages. 5 to 120.</value></data>
+  <data name="Admin.Settings.RequestDeadlineLongSeconds" xml:space="preserve"><value>Deadline for slow admin actions (seconds)</value></data>
+  <data name="Admin.Settings.RequestDeadlineLongSecondsHelp" xml:space="preserve"><value>Backups, imports and data resets may run this long. 30 to 600.</value></data>
+  <data name="Admin.Error.RequestDeadlinePublicSecondsRange" xml:space="preserve"><value>The visitor page deadline must be a whole number of seconds from 3 to 60.</value></data>
+  <data name="Admin.Error.RequestDeadlineAdminSecondsRange" xml:space="preserve"><value>The admin page deadline must be a whole number of seconds from 5 to 120.</value></data>
+  <data name="Admin.Error.RequestDeadlineLongSecondsRange" xml:space="preserve"><value>The slow-action deadline must be a whole number of seconds from 30 to 600.</value></data>
 </root>

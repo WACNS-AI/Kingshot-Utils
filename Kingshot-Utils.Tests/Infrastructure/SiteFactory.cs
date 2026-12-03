@@ -62,6 +62,18 @@ public sealed class SiteFactory : WebApplicationFactory<Program>
         return this;
     }
 
+    private bool _realDeadlines;
+
+    /// <summary>
+    /// Keeps the product's request deadlines (10/30/120 s) instead of the generous ones a test site gets. Only the deadline
+    /// tests and the settings-defaults tests need this.
+    /// </summary>
+    public SiteFactory WithRealDeadlines()
+    {
+        _realDeadlines = true;
+        return this;
+    }
+
     private string? _environment;
 
     /// <summary>Runs the app as <paramref name="environment"/> (the factory's default is Development).</summary>
@@ -106,6 +118,8 @@ public sealed class SiteFactory : WebApplicationFactory<Program>
                 .ConfigurePrimaryHttpMessageHandler(() => new OfflineHttpHandler());
             // The MightPulse website is on by default; tests get the API path only unless a test swaps in a source.
             services.AddSingleton<Kingshot_Utils.MightPulse.Site.IMightPulseSiteSource>(new SkippingSiteSource());
+            if (!_realDeadlines)
+                DeadlineGenerousSettings.Install(services);
             _configureTestServices?.Invoke(services);
         });
     }

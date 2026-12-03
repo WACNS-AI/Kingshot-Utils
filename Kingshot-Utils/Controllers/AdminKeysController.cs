@@ -45,6 +45,7 @@ public sealed class AdminKeysController(ApiKeyStore store, ApiKeyAccountStore ac
 
     [HttpPost("add")]
     [ValidateAntiForgeryToken]
+    [Diagnostics.RequestDeadline(Diagnostics.DeadlineKind.Long)] // calls /usage, like test-connection
     public async Task<IActionResult> Add([FromForm] string? label, [FromForm] string? key, [FromForm] int? accountId, CancellationToken ct)
     {
         label = label?.Trim() ?? "";
@@ -103,6 +104,7 @@ public sealed class AdminKeysController(ApiKeyStore store, ApiKeyAccountStore ac
 
     [HttpPost("{id:int}/check")]
     [ValidateAntiForgeryToken]
+    [Diagnostics.RequestDeadline(Diagnostics.DeadlineKind.Long)] // calls /usage, like test-connection
     public async Task<IActionResult> Check(int id, CancellationToken ct) =>
         Redirect(await CheckAsync(id, ct) ? "/admin/keys?done=checked" : "/admin/keys?done=check-failed");
 
