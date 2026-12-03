@@ -36,8 +36,10 @@ public sealed class AllianceService(
 
         if (pa.Model is not { } ma || pb.Model is not { } mb)
         {
-            var status = pa.Model is null ? pa.Status : pb.Status;
-            return new(status, null, stale, age, retry, pa.ResourceKey, pa.DataTime);
+            // Everything about the result comes from the same side, the one that is not ready: its status, error code, retry delay
+            // and resource key, so a "fetching" notice polls the key that is still being fetched.
+            var side = pa.Model is null ? pa : pb;
+            return new(side.Status, null, side.IsStale, side.AgeSeconds, side.RetryAfter, side.ResourceKey, side.DataTime, side.ErrorCode);
         }
 
         return new(MightPulseStatus.Ok, AllianceCompare.Build(ma, mb), stale, age, retry, pa.ResourceKey, pa.DataTime);
