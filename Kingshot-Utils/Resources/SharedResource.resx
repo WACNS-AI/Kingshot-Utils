@@ -2728,4 +2728,10 @@
   <data name="Admin.Settings.ImageQueueLimit" xml:space="preserve"><value>Image queue limit</value></data>
   <data name="Admin.Settings.ImageQueueLimitHelp" xml:space="preserve"><value>Images waiting to be saved. When the queue is full, new ones are skipped and fetched again later. 100 to 20000.</value></data>
   <data name="Admin.Error.ImageQueueLimitRange" xml:space="preserve"><value>The image queue limit must be a whole number from 100 to 20000.</value></data>
+  <data name="Admin.Settings.ClaimRunWorkers" xml:space="preserve"><value>Claim runs at once</value></data>
+  <data name="Admin.Settings.ClaimRunWorkersHelp" xml:space="preserve"><value>How many claim runs redeem codes side by side. Others wait their turn. 1 to 8.</value></data>
+  <data name="Admin.Settings.ClaimRunKeepDays" xml:space="preserve"><value>Days to keep finished claim runs</value></data>
+  <data name="Admin.Settings.ClaimRunKeepDaysHelp" xml:space="preserve"><value>Finished claim runs and their per-code results are deleted after this many days. 1 to 90.</value></data>
+  <data name="Admin.Error.ClaimRunWorkersRange" xml:space="preserve"><value>The number of claim runs at once must be a whole number from 1 to 8.</value></data>
+  <data name="Admin.Error.ClaimRunKeepDaysRange" xml:space="preserve"><value>The days to keep claim runs must be a whole number from 1 to 90.</value></data>
 </root>

@@ -135,6 +135,14 @@
                         <input class="form-control num" id="ImageQueueLimit" name="ImageQueueLimit" type="number" inputmode="numeric"
                                min="100" max="20000" step="1" required aria-describedby="imagequeue-help" value="@form.ImageQueueLimit" />
                         <p class="meta" id="imagequeue-help">@L["Admin.Settings.ImageQueueLimitHelp"]</p>
+                        <label class="form-label" for="ClaimRunWorkers">@L["Admin.Settings.ClaimRunWorkers"]</label>
+                        <input class="form-control num" id="ClaimRunWorkers" name="ClaimRunWorkers" type="number" inputmode="numeric"
+                               min="1" max="8" step="1" required aria-describedby="claimrunworkers-help" value="@form.ClaimRunWorkers" />
+                        <p class="meta" id="claimrunworkers-help">@L["Admin.Settings.ClaimRunWorkersHelp"]</p>
+                        <label class="form-label" for="ClaimRunKeepDays">@L["Admin.Settings.ClaimRunKeepDays"]</label>
+                        <input class="form-control num" id="ClaimRunKeepDays" name="ClaimRunKeepDays" type="number" inputmode="numeric"
+                               min="1" max="90" step="1" required aria-describedby="claimrunkeep-help" value="@form.ClaimRunKeepDays" />
+                        <p class="meta" id="claimrunkeep-help">@L["Admin.Settings.ClaimRunKeepDaysHelp"]</p>
                     </fieldset>
                 </details>
 

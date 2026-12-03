@@ -213,6 +213,10 @@ public sealed class AdminController(
             errors.Add("ImagePerIpPermitsPerMinuteRange");
         if (form.ImageQueueLimit is { } imageQueue && !InRange(imageQueue, SiteSettings.MinImageQueueLimit, SiteSettings.MaxImageQueueLimit))
             errors.Add("ImageQueueLimitRange");
+        if (form.ClaimRunWorkers is { } claimWorkers && !InRange(claimWorkers, SiteSettings.MinClaimRunWorkers, SiteSettings.MaxClaimRunWorkers))
+            errors.Add("ClaimRunWorkersRange");
+        if (form.ClaimRunKeepDays is { } claimKeep && !InRange(claimKeep, SiteSettings.MinClaimRunKeepDays, SiteSettings.MaxClaimRunKeepDays))
+            errors.Add("ClaimRunKeepDaysRange");
 
         var cultures = (form.EnabledCultures ?? "")
             .Split(CultureSeparators, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
@@ -307,6 +311,8 @@ public sealed class AdminController(
                 GlobalPerIpPermitsPerMinute = form.GlobalPerIpPermitsPerMinute ?? current.GlobalPerIpPermitsPerMinute,
                 ImagePerIpPermitsPerMinute = form.ImagePerIpPermitsPerMinute ?? current.ImagePerIpPermitsPerMinute,
                 ImageQueueLimit = form.ImageQueueLimit ?? current.ImageQueueLimit,
+                ClaimRunWorkers = form.ClaimRunWorkers ?? current.ClaimRunWorkers,
+                ClaimRunKeepDays = form.ClaimRunKeepDays ?? current.ClaimRunKeepDays,
             },
             ct
         );

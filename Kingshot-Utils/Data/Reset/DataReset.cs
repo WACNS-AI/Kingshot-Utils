@@ -42,7 +42,7 @@ public static class DataGroups
             "search_rebuild_state",
         ],
         [DataGroup.Logs] = ["request_log", "error_log", "app_log", "audit_log", "api_calls", "site_requests", "login_failures", "job_status"],
-        [DataGroup.GiftCodes] = ["gift_codes", "gift_code_runs", "gift_code_redemptions", "gift_redeem_state"],
+        [DataGroup.GiftCodes] = ["gift_codes", "gift_code_runs", "gift_code_redemptions", "gift_redeem_state", "claim_runs", "claim_run_codes"],
         [DataGroup.Events] = ["events", "event_signups", "event_lineup_slots", "bear_hunts", "bear_hunt_entries"],
     }.ToFrozenDictionary();
 

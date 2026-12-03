@@ -38,6 +38,8 @@ public sealed class SettingsForm
     public int? GlobalPerIpPermitsPerMinute { get; set; }
     public int? ImagePerIpPermitsPerMinute { get; set; }
     public int? ImageQueueLimit { get; set; }
+    public int? ClaimRunWorkers { get; set; }
+    public int? ClaimRunKeepDays { get; set; }
 
     public static SettingsForm From(SiteSettings s) =>
         new()
@@ -69,6 +71,8 @@ public sealed class SettingsForm
             GlobalPerIpPermitsPerMinute = s.GlobalPerIpPermitsPerMinute,
             ImagePerIpPermitsPerMinute = s.ImagePerIpPermitsPerMinute,
             ImageQueueLimit = s.ImageQueueLimit,
+            ClaimRunWorkers = s.ClaimRunWorkers,
+            ClaimRunKeepDays = s.ClaimRunKeepDays,
         };
 }
 

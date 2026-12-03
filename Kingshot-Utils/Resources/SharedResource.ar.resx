@@ -2728,4 +2728,10 @@
   <data name="Admin.Settings.ImageQueueLimit" xml:space="preserve"><value>حد قائمة انتظار الصور</value></data>
   <data name="Admin.Settings.ImageQueueLimitHelp" xml:space="preserve"><value>الصور التي تنتظر الحفظ. عند امتلاء القائمة تُتخطّى الصور الجديدة وتُجلب لاحقًا. من 100 إلى 20000.</value></data>
   <data name="Admin.Error.ImageQueueLimitRange" xml:space="preserve"><value>يجب أن يكون حد قائمة انتظار الصور عددًا صحيحًا من 100 إلى 20000.</value></data>
+  <data name="Admin.Settings.ClaimRunWorkers" xml:space="preserve"><value>عدد عمليات الاستلام المتزامنة</value></data>
+  <data name="Admin.Settings.ClaimRunWorkersHelp" xml:space="preserve"><value>عدد عمليات الاستلام التي تستبدل الرموز جنبًا إلى جنب. وتنتظر البقية دورها. من 1 إلى 8.</value></data>
+  <data name="Admin.Settings.ClaimRunKeepDays" xml:space="preserve"><value>أيام الاحتفاظ بعمليات الاستلام المنتهية</value></data>
+  <data name="Admin.Settings.ClaimRunKeepDaysHelp" xml:space="preserve"><value>تُحذف عمليات الاستلام المنتهية ونتائج رموزها بعد هذا العدد من الأيام. من 1 إلى 90.</value></data>
+  <data name="Admin.Error.ClaimRunWorkersRange" xml:space="preserve"><value>يجب أن يكون عدد عمليات الاستلام المتزامنة عددًا صحيحًا من 1 إلى 8.</value></data>
+  <data name="Admin.Error.ClaimRunKeepDaysRange" xml:space="preserve"><value>يجب أن تكون أيام الاحتفاظ بعمليات الاستلام عددًا صحيحًا من 1 إلى 90.</value></data>
 </root>
