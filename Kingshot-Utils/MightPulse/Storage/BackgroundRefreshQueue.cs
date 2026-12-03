@@ -44,6 +44,13 @@ public sealed class BackgroundRefreshQueue(
         }
     }
 
+    /// <summary>True while <paramref name="resourceKey"/> is waiting or being refreshed here.</summary>
+    public bool IsQueued(string resourceKey)
+    {
+        lock (_gate)
+            return _queued.Contains(resourceKey);
+    }
+
     /// <summary>
     /// Queues <paramref name="r"/>. With a <paramref name="cooldown"/>, a resource attempted within it is not queued again,
     /// whatever that attempt's outcome (a failing or empty refresh must not cost an API call per view).

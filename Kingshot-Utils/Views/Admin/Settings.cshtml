@@ -111,6 +111,38 @@
                         <input class="form-control num" id="UsageCheckSeconds" name="UsageCheckSeconds" type="number" inputmode="numeric"
                                min="5" max="120" step="1" required aria-describedby="usagecheck-seconds-help" value="@form.UsageCheckSeconds" />
                         <p class="meta" id="usagecheck-seconds-help">@L["Admin.Settings.UsageCheckSecondsHelp"]</p>
+                        <label class="form-label" for="VisitorFetchSeconds">@L["Admin.Settings.VisitorFetchSeconds"]</label>
+                        <input class="form-control num" id="VisitorFetchSeconds" name="VisitorFetchSeconds" type="number" inputmode="numeric"
+                               min="5" max="75" step="1" required aria-describedby="visitorfetch-seconds-help" value="@form.VisitorFetchSeconds" />
+                        <p class="meta" id="visitorfetch-seconds-help">@L["Admin.Settings.VisitorFetchSecondsHelp"]</p>
+                        <label class="form-label" for="LiveWaitSeconds">@L["Admin.Settings.LiveWaitSeconds"]</label>
+                        <input class="form-control num" id="LiveWaitSeconds" name="LiveWaitSeconds" type="number" inputmode="numeric"
+                               min="1" max="30" step="1" required aria-describedby="livewaitseconds-help" value="@form.LiveWaitSeconds" />
+                        <p class="meta" id="livewaitseconds-help">@L["Admin.Settings.LiveWaitSecondsHelp"]</p>
+                        <label class="form-label" for="VisitorLaneWorkers">@L["Admin.Settings.VisitorLaneWorkers"]</label>
+                        <input class="form-control num" id="VisitorLaneWorkers" name="VisitorLaneWorkers" type="number" inputmode="numeric"
+                               min="1" max="8" step="1" required aria-describedby="visitorlaneworkers-help" value="@form.VisitorLaneWorkers" />
+                        <p class="meta" id="visitorlaneworkers-help">@L["Admin.Settings.VisitorLaneWorkersHelp"]</p>
+                        <label class="form-label" for="VisitorLaneCapacity">@L["Admin.Settings.VisitorLaneCapacity"]</label>
+                        <input class="form-control num" id="VisitorLaneCapacity" name="VisitorLaneCapacity" type="number" inputmode="numeric"
+                               min="10" max="1000" step="1" required aria-describedby="visitorlanecapacity-help" value="@form.VisitorLaneCapacity" />
+                        <p class="meta" id="visitorlanecapacity-help">@L["Admin.Settings.VisitorLaneCapacityHelp"]</p>
+                        <label class="form-label" for="LivePollSeconds">@L["Admin.Settings.LivePollSeconds"]</label>
+                        <input class="form-control num" id="LivePollSeconds" name="LivePollSeconds" type="number" inputmode="numeric"
+                               min="1" max="30" step="1" required aria-describedby="livepollseconds-help" value="@form.LivePollSeconds" />
+                        <p class="meta" id="livepollseconds-help">@L["Admin.Settings.LivePollSecondsHelp"]</p>
+                        <label class="form-label" for="LivePollMaxTries">@L["Admin.Settings.LivePollMaxTries"]</label>
+                        <input class="form-control num" id="LivePollMaxTries" name="LivePollMaxTries" type="number" inputmode="numeric"
+                               min="1" max="120" step="1" required aria-describedby="livepollmaxtries-help" value="@form.LivePollMaxTries" />
+                        <p class="meta" id="livepollmaxtries-help">@L["Admin.Settings.LivePollMaxTriesHelp"]</p>
+                        <label class="form-label" for="StatusPollPermitsPerMinute">@L["Admin.Settings.StatusPollPermitsPerMinute"]</label>
+                        <input class="form-control num" id="StatusPollPermitsPerMinute" name="StatusPollPermitsPerMinute" type="number" inputmode="numeric"
+                               min="30" max="1200" step="1" required aria-describedby="statuspollpermitsperminute-help" value="@form.StatusPollPermitsPerMinute" />
+                        <p class="meta" id="statuspollpermitsperminute-help">@L["Admin.Settings.StatusPollPermitsPerMinuteHelp"]</p>
+                        <label class="form-label" for="VisitorLanePerVisitor">@L["Admin.Settings.VisitorLanePerVisitor"]</label>
+                        <input class="form-control num" id="VisitorLanePerVisitor" name="VisitorLanePerVisitor" type="number" inputmode="numeric"
+                               min="1" max="50" step="1" required aria-describedby="visitorlanepervisitor-help" value="@form.VisitorLanePerVisitor" />
+                        <p class="meta" id="visitorlanepervisitor-help">@L["Admin.Settings.VisitorLanePerVisitorHelp"]</p>
                         <label class="form-label" for="RequestDeadlinePublicSeconds">@L["Admin.Settings.RequestDeadlinePublicSeconds"]</label>
                         <input class="form-control num" id="RequestDeadlinePublicSeconds" name="RequestDeadlinePublicSeconds" type="number" inputmode="numeric"
                                min="3" max="60" step="1" required aria-describedby="deadlinepublic-help" value="@form.RequestDeadlinePublicSeconds" />

@@ -45,6 +45,13 @@ public static class MightPulseServiceCollectionExtensions
             sp.GetService<Storage.StoredResourceStore>(),
             sp.GetService<ApiCallLog>()
         ));
+        services.AddSingleton<Storage.VisitorFetchLane>(sp => new Storage.VisitorFetchLane(
+            () => sp.GetRequiredService<IMightPulseRefresher>(),
+            sp.GetRequiredService<Settings.ISiteSettingsService>(),
+            sp.GetRequiredService<TimeProvider>(),
+            sp.GetService<ILogger<Storage.VisitorFetchLane>>()
+        ));
+        services.AddHostedService(sp => sp.GetRequiredService<Storage.VisitorFetchLane>());
         services.AddSingleton<Storage.ResourceViews>();
         services.AddHostedService(sp => sp.GetRequiredService<Storage.ResourceViews>());
         services.AddHostedService(sp => sp.GetRequiredService<Storage.BackgroundRefreshQueue>());

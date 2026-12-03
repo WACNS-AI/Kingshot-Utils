@@ -13,6 +13,8 @@ public class SummaryCachingTests
 {
     private sealed class UnusedRefresher : IMightPulseRefresher
     {
+        public Task<MightPulseResult<object>> FetchMissAsync(MightPulseResource r, CancellationToken ct) => throw new NotSupportedException();
+
         public Task<MightPulseResult<object>> RefreshAsync(MightPulseResource r, CallPriority p, long? userId, CancellationToken ct) =>
             throw new NotSupportedException("The crawler stats never refresh data.");
     }

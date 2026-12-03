@@ -77,6 +77,22 @@ public sealed record SiteSettings
     public const int MaxTrafficMaxWindowDays = 3650;
     public const int MinUsageCheckSeconds = 5;
     public const int MaxUsageCheckSeconds = 120;
+    public const int MinVisitorFetchSeconds = 5;
+    public const int MaxVisitorFetchSeconds = 75;
+    public const int MinLiveWaitSeconds = 1;
+    public const int MaxLiveWaitSeconds = 30;
+    public const int MinVisitorLaneWorkers = 1;
+    public const int MaxVisitorLaneWorkers = 8;
+    public const int MinVisitorLaneCapacity = 10;
+    public const int MaxVisitorLaneCapacity = 1000;
+    public const int MinLivePollSeconds = 1;
+    public const int MaxLivePollSeconds = 30;
+    public const int MinLivePollMaxTries = 1;
+    public const int MaxLivePollMaxTries = 120;
+    public const int MinStatusPollPermitsPerMinute = 30;
+    public const int MaxStatusPollPermitsPerMinute = 1200;
+    public const int MinVisitorLanePerVisitor = 1;
+    public const int MaxVisitorLanePerVisitor = 50;
 
     /// <summary>Rows per page on public lists before they split into pages.</summary>
     public int ListPageSize { get; init; } = 25;
@@ -95,6 +111,30 @@ public sealed record SiteSettings
 
     /// <summary>A background API key usage check that runs longer than this many seconds is cancelled and shown as failed.</summary>
     public int UsageCheckSeconds { get; init; } = 30;
+
+    /// <summary>The most a visitor's page may spend fetching live data (the website read and every API attempt together) before it shows what it has.</summary>
+    public int VisitorFetchSeconds { get; init; } = 20;
+
+    /// <summary>The longest a visitor's page waits for game data it does not have yet, all the resources of the page together; after that it shows "still fetching" while the fetch carries on.</summary>
+    public int LiveWaitSeconds { get; init; } = 6;
+
+    /// <summary>How many visitor fetches may run side by side.</summary>
+    public int VisitorLaneWorkers { get; init; } = 2;
+
+    /// <summary>How many visitor fetches may be waiting or running at once; past it a page shows "busy" instead of queuing.</summary>
+    public int VisitorLaneCapacity { get; init; } = 100;
+
+    /// <summary>Seconds between a waiting page's checks on a fetch that is still running.</summary>
+    public int LivePollSeconds { get; init; } = 2;
+
+    /// <summary>How many checks a waiting page makes before it stops and offers "try again".</summary>
+    public int LivePollMaxTries { get; init; } = 30;
+
+    /// <summary>How many status checks one visitor's pages may make per minute (the fetching notice's polling).</summary>
+    public int StatusPollPermitsPerMinute { get; init; } = 120;
+
+    /// <summary>How many visitor fetches one visitor may have waiting or running at once; beyond it the visitor is told the data is not available right now, and other visitors are not affected.</summary>
+    public int VisitorLanePerVisitor { get; init; } = 10;
     // ---------------------------------------------------------------- request deadlines (Admin → Settings) --
 
     public const int MinRequestDeadlinePublicSeconds = 3;

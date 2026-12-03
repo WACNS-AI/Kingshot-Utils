@@ -12,14 +12,19 @@
 @section Head {
     @if (data.Status == MightPulseStatus.Pending)
     {
-        <meta name="retry-after" content="@data.RetryAfterSeconds.ToString(CultureInfo.InvariantCulture)" />
+        <partial name="_RetryAfter" model="data.RetryAfterSeconds" />
+    }
+    else if (k?.ConcentrationFetching is { } fetching)
+    {
+        @* The page is ready but its concentration block is still being fetched: same reload fallbacks as a page that is fetching. *@
+        <partial name="_RetryAfter" model="fetching.RetryAfterSeconds" />
     }
 }
 
 @if (k is null)
 {
     <h1 class="page-title">@L["Players.KingdomLink", kid]</h1>
-    <partial name="_ApiProblem" model="data.Status" />
+    <partial name="_ApiProblem" model="data.Status" view-data="@FetchingViewData.For(ViewData, data.FetchingKey)" />
     <p class="meta"><a href="/kingdoms">@L["Kingdoms.TryAnother"]</a></p>
     return;
 }
@@ -76,7 +81,14 @@
     </dl>
 </section>
 
-@if (k.Concentration is { } c)
+@if (k.ConcentrationFetching is { } concentrationFetching)
+{
+    <section aria-labelledby="concentration-title" data-block="concentration-fetching">
+        <h2 id="concentration-title" class="kc-section-title">@L["Kingdoms.Concentration"]</h2>
+        <partial name="_ApiProblem" model="MightPulseStatus.Pending" view-data="@FetchingViewData.For(ViewData, concentrationFetching.Key)" />
+    </section>
+}
+else if (k.Concentration is { } c)
 {
     <section aria-labelledby="concentration-title" data-block="concentration">
         <h2 id="concentration-title" class="kc-section-title">@L["Kingdoms.Concentration"]</h2>

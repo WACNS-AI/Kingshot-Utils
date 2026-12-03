@@ -113,6 +113,33 @@ public class SiteJsReloadCapTests
     }
 
     /// <summary>
+    /// The fetching poller in a stub DOM: a ready notice swaps the page in; a Refresh press that is still updating loads the page
+    /// without its refreshed flag and cleans the address bar; three failed page fetches give up and show the button; a notice that
+    /// is not found keeps its final text and stops polling.
+    /// </summary>
+    [Fact]
+    public void Site_js_fetching_poller_in_a_stub_dom()
+    {
+        var node = FindNode();
+        if (node is null)
+            return; // Node is optional on build machines.
+
+        var harness = Path.Combine(RepoRoot(), "Kingshot-Utils.Tests", "Js", "poller-harness.js");
+        var psi = new ProcessStartInfo(node)
+        {
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+        };
+        psi.ArgumentList.Add(harness);
+        psi.ArgumentList.Add(SiteJs);
+        using var p = Process.Start(psi)!;
+        var output = p.StandardOutput.ReadToEnd() + p.StandardError.ReadToEnd();
+        Assert.True(p.WaitForExit(30_000));
+        Assert.True(p.ExitCode == 0, output);
+    }
+
+    /// <summary>
     /// The language select submits on a pointer or native-picker change, but not while a keyboard user arrows through
     /// the options (WCAG 3.2.2): that shows the Change button instead, and Enter on the select submits.
     /// </summary>

@@ -135,6 +135,35 @@ public class AllianceServiceTests
         Assert.Equal(MightPulseStatus.NotFound, page.Status);
         Assert.Null(page.Model);
     }
+
+    [Fact]
+    public async Task CompareAsync_carries_the_second_side_when_only_it_is_still_fetching()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Alliance.Enqueue(new(MightPulseStatus.Ok, TestFixtures.Load<AllianceDto>("alliance_full.json"), ResourceKey: "alliance:1241:nam"));
+        fake.Alliance.Returns(MightPulseStatus.Pending);
+        fake.Alliance.Result = new(MightPulseStatus.Pending, RetryAfter: TimeSpan.FromSeconds(2), ErrorCode: "fetching", ResourceKey: "alliance:1250:xyz");
+
+        var page = await Service(fake).CompareAsync((1241, "NAM"), (1250, "XyZ"), CancellationToken.None);
+
+        Assert.Equal(MightPulseStatus.Pending, page.Status);
+        Assert.Null(page.Model);
+        Assert.Equal("alliance:1250:xyz", page.ResourceKey);
+        Assert.Equal("alliance:1250:xyz", page.FetchingKey); // the notice polls the side that is not ready
+        Assert.Equal(TimeSpan.FromSeconds(2), page.RetryAfter);
+    }
+
+    [Fact]
+    public async Task CompareAsync_carries_the_first_side_when_only_it_is_still_fetching()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Alliance.Enqueue(new(MightPulseStatus.Pending, RetryAfter: TimeSpan.FromSeconds(2), ErrorCode: "fetching", ResourceKey: "alliance:1241:nam"));
+        fake.Alliance.Result = new(MightPulseStatus.Ok, TestFixtures.Load<AllianceDto>("alliance_full.json"), ResourceKey: "alliance:1250:xyz");
+
+        var page = await Service(fake).CompareAsync((1241, "NAM"), (1250, "XyZ"), CancellationToken.None);
+
+        Assert.Equal("alliance:1241:nam", page.FetchingKey);
+    }
 }
 
 public class AllianceColourTests

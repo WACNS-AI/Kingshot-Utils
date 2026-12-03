@@ -514,9 +514,25 @@ internal static partial class TestDatabases
         }
     }
 
+    /// <summary>
+    /// Seconds a test connection waits for the server's handshake: the driver's default. It was 60 for a while, on the theory that a
+    /// stalled connect on a shared CI runner would finish if given longer; it never did, and the longer wait only outlasted the tests'
+    /// own limits (the stall was in Docker's port forwarding, see the workflow). Tests only: production strings are not touched.
+    /// </summary>
+    public const int ConnectTimeoutSeconds = 15;
+
+    /// <summary>The connection string with the test connect timeout (a longer one already in it is kept).</summary>
+    public static string WithConnectTimeout(string connectionString)
+    {
+        var builder = new MySqlConnectionStringBuilder(connectionString);
+        if (builder.ConnectionTimeout < ConnectTimeoutSeconds)
+            builder.ConnectionTimeout = ConnectTimeoutSeconds;
+        return builder.ConnectionString;
+    }
+
     private static MySqlConnection Open(string serverConnectionString)
     {
-        var conn = new MySqlConnection(serverConnectionString);
+        var conn = new MySqlConnection(WithConnectTimeout(serverConnectionString));
         conn.Open();
         return conn;
     }

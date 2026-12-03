@@ -29,6 +29,8 @@ public class SnapshotJobTests : IClassFixture<SiteFactory>
     {
         public List<MightPulseResource> Asked { get; } = [];
 
+        public Task<MightPulseResult<object>> FetchMissAsync(MightPulseResource r, CancellationToken ct) => throw new NotSupportedException();
+
         public async Task<MightPulseResult<object>> RefreshAsync(MightPulseResource r, CallPriority p, long? userId, CancellationToken ct)
         {
             Asked.Add(r);

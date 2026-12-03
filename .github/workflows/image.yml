@@ -117,7 +117,10 @@ jobs:
           # --skip-name-resolve and the higher connection limit are for the suite, not production: every test site opens
           # its own pools (pages and background work), so connections are made and dropped constantly, and a reverse
           # name lookup or a full connection table during that churn showed up as a connect timeout in a random test.
-          docker run -d --name mysql -p 3306:3306 -e MYSQL_ROOT_PASSWORD=test mysql:8.0 \
+          # --network host instead of -p 3306:3306: a published port goes through Docker's forwarding, and under this
+          # churn a connect through it sometimes hung until the driver's timeout (the server itself was idle: 33
+          # connections at peak of 500). On the host network the tests reach the server directly.
+          docker run -d --name mysql --network host -e MYSQL_ROOT_PASSWORD=test mysql:8.0 \
             --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci \
             --skip-name-resolve --max-connections=500
           # A real query over TCP: the image's first-start init server has networking off, so this only passes once

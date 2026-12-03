@@ -39,7 +39,7 @@
             </div>
             @if (youPage.Status != MightPulseStatus.Ok && you.Name is null)
             {
-                <partial name="_ApiProblem" model="youPage.Status" />
+                <partial name="_ApiProblem" model="youPage.Status" view-data="@FetchingViewData.For(ViewData, youPage.FetchingKey)" />
             }
             <dl class="home-stats home-stats--3">
                 <div class="home-stat" data-stat="you-power">

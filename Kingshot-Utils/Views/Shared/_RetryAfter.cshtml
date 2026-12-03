@@ -1,0 +1,9 @@
+@using System.Globalization
+@model int
+@*
+    The "this page is still waiting for its data" head tags, for a page whose status is Pending. The script reads the
+    retry-after meta (or polls the fetching notice). It carries no no-script refresh: that is written by the layout, and only for
+    the visitor lane's own fetching state (see _ApiProblem), so a page the game API itself reports as pending never reloads
+    itself without scripts. Usage inside @section Head: <partial name="_RetryAfter" model="data.RetryAfterSeconds" />
+*@
+<meta name="retry-after" content="@Model.ToString(CultureInfo.InvariantCulture)" />

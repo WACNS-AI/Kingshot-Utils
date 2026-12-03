@@ -27,6 +27,7 @@ public static class LiveApiRateLimiting
     public const string PolicyName = "live-api";
     public const string SuggestionsPolicyName = "stored-suggestions";
     public const string ImagesPolicyName = "images";
+    public const string StatusPolicyName = "refresh-status";
 
     public static IServiceCollection AddLiveApiRateLimiting(this IServiceCollection services)
     {
@@ -71,6 +72,17 @@ public static class LiveApiRateLimiting
                         QueueLimit = 0,
                         AutoReplenishment = true,
                     }));
+            // The fetching notice's polling has its own per-visitor allowance (an admin setting), so it cannot use up the page
+            // allowance of that policy. It is NOT outside the site-wide limit: the global limiter above still counts every status
+            // poll like any other request, so a visitor's polling also draws on the site-wide per-visitor limit.
+            o.AddPolicy(StatusPolicyName, http =>
+            {
+                // Status and error pages the pipeline runs again for a request that was already counted are not counted twice.
+                if (http.Features.Get<IStatusCodeReExecuteFeature>() is not null || http.Features.Get<IExceptionHandlerFeature>() is not null)
+                    return RateLimitPartition.GetNoLimiter("status-reexecute");
+                var permits = http.RequestServices.GetRequiredService<SettingsSnapshot>().Current.StatusPollPermitsPerMinute;
+                return MinuteLimiter(http, permits, "status|");
+            });
             o.OnRejected = (context, _) =>
             {
                 var http = context.HttpContext;
@@ -98,12 +110,12 @@ public static class LiveApiRateLimiting
     /// One visitor's one-minute window at one limit. The limit is part of the partition key, so a saved change gives every
     /// visitor a new limiter at once; the limiter for the old limit is no longer used and expires with its window.
     /// </summary>
-    private static RateLimitPartition<string> MinuteLimiter(HttpContext http, int permits)
+    private static RateLimitPartition<string> MinuteLimiter(HttpContext http, int permits, string keyPrefix = "")
     {
         var limit = Math.Max(1, permits);
-        var ip = http.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+        var ip = VisitorKey.Address(http);
         return RateLimitPartition.GetFixedWindowLimiter(
-            ip + "|" + limit.ToString(CultureInfo.InvariantCulture),
+            keyPrefix + ip + "|" + limit.ToString(CultureInfo.InvariantCulture),
             _ => new FixedWindowRateLimiterOptions
             {
                 PermitLimit = limit,

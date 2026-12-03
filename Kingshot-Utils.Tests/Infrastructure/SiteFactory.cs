@@ -37,6 +37,7 @@ public sealed class SiteFactory : WebApplicationFactory<Program>
             );
         }
 
+        server = TestDatabases.WithConnectTimeout(server); // every test connection waits out a stalled handshake
         _serverConnectionString = server;
         _databaseName = TestDatabases.Rent(server);
         _defaultConnectionString = new MySqlConnectionStringBuilder(server) { Database = _databaseName }.ConnectionString;

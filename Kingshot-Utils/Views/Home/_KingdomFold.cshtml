@@ -42,7 +42,7 @@
             </h2>
             @if (a is null)
             {
-                <partial name="_ApiProblem" model="alliancePage.Status" />
+                <partial name="_ApiProblem" model="alliancePage.Status" view-data="@FetchingViewData.For(ViewData, alliancePage.FetchingKey)" />
             }
             else
             {
@@ -98,7 +98,7 @@
         </h2>
         @if (kd is null)
         {
-            <partial name="_ApiProblem" model="kingdomPage?.Status ?? MightPulseStatus.Unavailable" />
+            <partial name="_ApiProblem" model="kingdomPage?.Status ?? MightPulseStatus.Unavailable" view-data="@FetchingViewData.For(ViewData, kingdomPage?.FetchingKey)" />
         }
         else
         {

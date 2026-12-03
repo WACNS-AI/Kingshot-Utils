@@ -30,7 +30,7 @@
     </h3>
     @if (k is null)
     {
-        <partial name="_ApiProblem" model="kvkPage?.Status ?? MightPulseStatus.Unavailable" />
+        <partial name="_ApiProblem" model="kvkPage?.Status ?? MightPulseStatus.Unavailable" view-data="@FetchingViewData.For(ViewData, kvkPage?.FetchingKey)" />
     }
     else
     {
@@ -90,7 +90,7 @@
         }
         else
         {
-            <partial name="_ApiProblem" model="k.ScoresStatus" />
+            <partial name="_ApiProblem" model="k.ScoresStatus" view-data="@FetchingViewData.For(ViewData, k.ScoresFetching?.Key)" />
         }
         <div class="home-foot">
             @* Without a cache age, the scores' own timestamp tells how old they are. *@

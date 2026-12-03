@@ -23,8 +23,10 @@
     }
     @if (claimPoll is { } refresh)
     {
-        @* Without scripts nothing polls, so the browser reloads the page itself while the run is going. *@
-        <noscript><meta http-equiv="refresh" content="@Math.Max(refresh, 2).ToString(CultureInfo.InvariantCulture)" /></noscript>
+        @* Without scripts nothing polls, so the browser reloads the page itself while the run is going: through the layout, which writes
+           the one no-script refresh for the page (the smaller of this and a fetching notice's delay), so there is never a second. *@
+        Context.Items[FetchingViewData.ReloadSecondsItem] =
+            Context.Items[FetchingViewData.ReloadSecondsItem] is int fetching ? Math.Min(fetching, refresh) : refresh;
     }
 }
 @functions {

@@ -70,9 +70,18 @@
     // swaps its "refreshes by itself" sentence for its data-stalled-text and shows its [data-reload] button, which
     // clears the count and reloads. A page without the meta (data arrived) resets the count for its URL.
     var MAX_AUTO_RELOADS = 12;
+
+    // The notices that wait for data: a Pending notice, and the result of a Refresh press that is still updating (it carries the
+    // same data-fetching-key attributes). The first is on a page whose data is being fetched, the second on a page that has it.
+    var UPDATING = '[data-refresh-result="pending"][data-fetching-key]';
+
     var reloadKey = "ks-auto-reload:" + window.location.pathname + window.location.search;
+    // A page whose pending notices all carry data-fetching-key is not reloaded: the poller further down asks /refresh/status and
+    // swaps the content in. (Without scripts, a <noscript> refresh in the page head does the reloading.)
     var retry = document.querySelector('meta[name="retry-after"]');
-    if (retry) {
+    if (retry && pollable(document)) {
+        // handled by the poller
+    } else if (retry) {
         var seconds = parseInt(retry.getAttribute("content"), 10);
         var reloads = 0;
         try {
@@ -116,12 +125,17 @@
             return;
         }
         var stalled = notice.getAttribute("data-stalled-text");
-        var text = notice.querySelector(".notice-text");
+        // A Refresh press's result message is the text itself; a fetching notice keeps its text in .notice-text.
+        var text = notice.querySelector(".notice-text") || (notice.hasAttribute("data-refresh-result") ? notice : null);
         if (stalled && text) {
             text.textContent = stalled;
         }
+        enableReload(notice);
+    }
+
+    function enableReload(notice) {
         var button = notice.querySelector("[data-reload]");
-        if (button) {
+        if (button && button.hidden) {
             button.hidden = false;
             button.addEventListener("click", function () {
                 try {
@@ -363,6 +377,292 @@
 
     enhance(document);
 
+    // Replaces #main with the one in the page html (fetched from this site) and runs enhance on it, keeping the scroll position.
+    // Returns true when it swapped. A page that cannot be swapped in navigates to url instead and returns null, or, when
+    // fromPoller is set, returns false for a page without #main and lets the poller decide. A page that wants to reload itself
+    // later (a retry-after meta) is navigated to too, unless every pending notice on it is one the poller handles.
+    function swapMain(html, url, fromPoller) {
+        var next = new DOMParser().parseFromString(html, "text/html");
+        var fresh = next.getElementById("main");
+        var main = document.getElementById("main");
+        if (!fresh || !main) {
+            if (fromPoller) {
+                return false;
+            }
+            window.location.assign(url);
+            return null;
+        }
+        if (next.querySelector('meta[name="retry-after"]') && !(fromPoller && pollersHandle(next))) {
+            window.location.assign(url);
+            return null;
+        }
+        var x = window.scrollX, y = window.scrollY;
+        main.innerHTML = fresh.innerHTML;
+        main.removeAttribute("aria-busy");
+        if (next.title) {
+            document.title = next.title;
+        }
+        try {
+            enhance(main);
+        } finally {
+            // Whatever the enhancements did, the reader keeps their place and the other blocks are told (in that order). The caller
+            // moves focus once this returns.
+            window.scrollTo(x, y);
+            announceSwapped(main);
+        }
+        return true;
+    }
+
+    // Tells the blocks that wire up page content once at load that new content is in (they listen for ks:swapped on the document),
+    // so what was swapped in works like the original. It can never break a swap: no event support, or a listener that throws, is ignored.
+    function announceSwapped(main) {
+        try {
+            if (typeof CustomEvent === "function" && typeof document.dispatchEvent === "function") {
+                document.dispatchEvent(new CustomEvent("ks:swapped", { detail: main }));
+            }
+        } catch (e) { /* the swap itself is done */ }
+    }
+
+    // --- Fetching notice: ask /refresh/status until the data is ready, then swap the page content in -------
+    // The notice (from _ApiProblem) carries data-fetching-key, data-poll-seconds and data-poll-max. One poller runs at a time,
+    // for the first notice still waiting. It gives up (showStalled: the text and the try-again button) after data-poll-max
+    // checks, after 3 failed status checks in a row, or after 3 failed page fetches (these are not reset by a good status check).
+    // A page that shows "fetching" again after being swapped in starts a fresh poller, but at most MAX_AUTO_SWAPS swaps happen
+    // per page load. Its text for "not found" and "unavailable" comes from the notice itself.
+    var MAX_AUTO_SWAPS = 5;
+    var autoSwaps = 0;
+    var polling = false;
+    var pollTimer = null;
+    var currentRun = null; // the one poller that may act; a reply that comes back for an older one is ignored
+
+    function pendingNotices(root) {
+        return root.querySelectorAll('[data-problem="Pending"], ' + UPDATING);
+    }
+
+    // True when scripts can poll for every pending notice on the page (there is at least one, and each has a key).
+    function pollable(root) {
+        if (!window.fetch || !window.DOMParser) {
+            return false;
+        }
+        var list = pendingNotices(root);
+        if (!list.length) {
+            return false;
+        }
+        for (var i = 0; i < list.length; i++) {
+            if (!list[i].getAttribute("data-fetching-key")) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // True when a page's own pollers carry everything that makes it ask to be reloaded: every waiting notice is one the fetching
+    // poller handles, and what is left (nothing waiting) is a claim run the claim poller follows. Such a page is swapped in, not navigated to.
+    function pollersHandle(root) {
+        if (!window.fetch || !window.DOMParser) {
+            return false;
+        }
+        var list = pendingNotices(root);
+        for (var i = 0; i < list.length; i++) {
+            if (!list[i].getAttribute("data-fetching-key")) {
+                return false;
+            }
+        }
+        return list.length > 0 || !!root.querySelector('[data-claim-run][data-claim-status="queued"], [data-claim-run][data-claim-status="running"]');
+    }
+
+    function intAttr(el, name, fallback, min, max) {
+        var n = parseInt(el.getAttribute(name), 10);
+        return isNaN(n) ? fallback : Math.min(Math.max(n, min), max);
+    }
+
+    function stopPolling() {
+        polling = false;
+        currentRun = null;
+        if (pollTimer !== null) {
+            clearTimeout(pollTimer);
+            pollTimer = null;
+        }
+    }
+
+    function giveUp(run) {
+        if (run !== currentRun) {
+            return;
+        }
+        stopPolling();
+        if (document.body.contains(run.notice)) {
+            showStalled(run.notice);
+        }
+    }
+
+    function pollLater(run) {
+        if (!polling || run !== currentRun) {
+            return;
+        }
+        pollTimer = setTimeout(function () {
+            pollTimer = null;
+            pollOnce(run);
+        }, run.seconds * 1000);
+    }
+
+    function startPolling() {
+        if (polling) {
+            return; // never two pollers for one page
+        }
+        var notice = document.querySelector('#main [data-fetching-key][data-problem="Pending"], #main ' + UPDATING);
+        if (!notice || !notice.getAttribute("data-fetching-key")) {
+            return;
+        }
+        polling = true;
+        currentRun = {
+            notice: notice,
+            key: notice.getAttribute("data-fetching-key"),
+            updating: notice.hasAttribute("data-refresh-result"),
+            seconds: intAttr(notice, "data-poll-seconds", 2, 1, 30),
+            max: intAttr(notice, "data-poll-max", 30, 1, 120),
+            tries: 0,
+            statusErrors: 0,
+            pageFailures: 0
+        };
+        pollLater(currentRun);
+    }
+
+    function pollOnce(run) {
+        if (!polling || run !== currentRun) {
+            return;
+        }
+        if (!document.body.contains(run.notice)) {
+            stopPolling(); // the notice left the page: nothing to wait for
+            return;
+        }
+        if (run.tries >= run.max) {
+            giveUp(run);
+            return;
+        }
+        run.tries++;
+        fetch("/refresh/status?resourceKey=" + encodeURIComponent(run.key), {
+            credentials: "same-origin",
+            cache: "no-store",
+            headers: { "Accept": "application/json" }
+        }).then(function (response) {
+            if (!response.ok) {
+                throw new Error("status " + response.status);
+            }
+            return response.json();
+        }).then(function (body) {
+            run.statusErrors = 0;
+            try {
+                onState(run, body && body.state);
+            } catch (e) {
+                giveUp(run);
+            }
+        }, function () {
+            run.statusErrors++;
+            if (run.statusErrors >= 3) {
+                giveUp(run);
+            } else {
+                pollLater(run);
+            }
+        });
+    }
+
+    function onState(run, state) {
+        if (run !== currentRun) {
+            return;
+        }
+        // A Refresh press that is still updating is over as soon as the key is no longer in flight, whatever it ended as: the page
+        // without the flag shows what there is.
+        if (state === "ready" || (run.updating && state !== "pending")) {
+            loadReadyPage(run);
+        } else if (state === "notfound" || state === "unavailable") {
+            finishNotice(run.notice, state);
+            stopPolling();
+            startPolling(); // the next notice still waiting, if any, with a fresh count
+        } else {
+            pollLater(run);
+        }
+    }
+
+    function finishNotice(notice, state) {
+        var text = notice.querySelector(".notice-text");
+        var message = notice.getAttribute(state === "notfound" ? "data-notfound-text" : "data-unavailable-text");
+        if (text && message) {
+            text.textContent = message;
+        }
+        notice.setAttribute("data-problem", state === "notfound" ? "NotFound" : "Unavailable");
+        notice.classList.remove("notice--wait");
+        notice.classList.add(state === "notfound" ? "notice--error" : "notice--warn");
+        enableReload(notice);
+    }
+
+    function pageFailed(run) {
+        run.pageFailures++;
+        if (run.pageFailures >= 3) {
+            giveUp(run);
+        } else {
+            pollLater(run);
+        }
+    }
+
+    function loadReadyPage(run) {
+        if (autoSwaps >= MAX_AUTO_SWAPS) {
+            giveUp(run);
+            return;
+        }
+        autoSwaps++;
+        // The page as it is without the refresh flag: the result message that sent us here is not part of it.
+        var url = withoutFlag(window.location.href);
+        fetch(url, {
+            credentials: "same-origin",
+            cache: "no-store",
+            headers: { "Accept": "text/html" }
+        }).then(function (response) {
+            if (!response.ok) {
+                throw new Error("page " + response.status);
+            }
+            return response.text();
+        }).then(function (html) {
+            if (run !== currentRun) {
+                return;
+            }
+            var swapped = null;
+            try {
+                swapped = swapMain(html, url, true);
+            } catch (e) {
+                swapped = false;
+            }
+            if (swapped === true) {
+                if (url !== window.location.href && window.history && window.history.replaceState) {
+                    window.history.replaceState(window.history.state, "", url); // a reload no longer shows the message
+                }
+                stopPolling();
+                startPolling();
+            } else if (swapped === false) {
+                pageFailed(run);
+            } else {
+                stopPolling(); // swapMain navigated to the page
+            }
+        }, function () {
+            if (run === currentRun) {
+                pageFailed(run);
+            }
+        });
+    }
+
+    function withoutFlag(href) {
+        try {
+            var u = new URL(href, window.location.href);
+            u.searchParams.delete("refreshed");
+            return u.toString();
+        } catch (e) {
+            return href;
+        }
+    }
+
+    if (pollable(document)) {
+        startPolling();
+    }
+
     // --- More sheet (phone bottom bar): a native <details>; closes on an outside tap or Escape ----------
     var moreSheet = document.getElementById("more-sheet");
     if (moreSheet) {
@@ -488,22 +788,21 @@
                 return null;
             }
             return response.text().then(function (html) {
-                var next = new DOMParser().parseFromString(html, "text/html");
-                var fresh = next.getElementById("main");
-                var main = document.getElementById("main");
-                // A page that wants to reload itself later (MightPulse still fetching) keeps its retry logic: navigate.
-                if (!fresh || !main || next.querySelector('meta[name="retry-after"]')) {
+                // A page that wants to reload itself later (a retry-after meta) is navigated to, unless every notice that waits on it
+                // is one the poller handles: this answer is the only one that still carries the "still updating" marker (a second GET
+                // would not), so it is swapped in and the poller takes over. A page that cannot be swapped is navigated to as well.
+                var swapped = swapMain(html, response.url, true);
+                if (swapped === false) {
                     window.location.assign(response.url);
+                }
+                if (swapped !== true) {
                     return;
                 }
-                var x = window.scrollX, y = window.scrollY;
-                main.innerHTML = fresh.innerHTML;
-                main.removeAttribute("aria-busy");
-                if (next.title) {
-                    document.title = next.title;
-                }
-                enhance(main);
-                window.scrollTo(x, y);
+                // The answer may say the refresh is still updating: its result message then carries the poller's attributes, and the
+                // one poller (never a second timer) takes over from here. A poller left over from the old content is replaced.
+                stopPolling();
+                startPolling();
+                var main = document.getElementById("main");
                 var result = main.querySelector("[data-refresh-result]");
                 if (result) {
                     result.setAttribute("tabindex", "-1");
@@ -520,12 +819,17 @@
 // Sign-up hours are asked in UTC (the game's clock); each hour also shows the visitor's own time under it.
 (function () {
     "use strict";
-    Array.prototype.forEach.call(document.querySelectorAll("[data-utc-instant]"), function (el) {
-        var local = new Date(el.getAttribute("data-utc-instant"));
-        if (!local.getTimezoneOffset()) return;
-        var h = local.getHours(), m = local.getMinutes();
-        el.textContent = (h < 10 ? "0" : "") + h + (m ? ":" + (m < 10 ? "0" : "") + m : "");
-    });
+    function utcHours(root) {
+        Array.prototype.forEach.call(root.querySelectorAll("[data-utc-instant]"), function (el) {
+            var local = new Date(el.getAttribute("data-utc-instant"));
+            if (!local.getTimezoneOffset()) return;
+            var h = local.getHours(), m = local.getMinutes();
+            el.textContent = (h < 10 ? "0" : "") + h + (m ? ":" + (m < 10 ? "0" : "") + m : "");
+        });
+    }
+    utcHours(document);
+    // Content swapped in by a refresh or the fetching poller (the swap helper announces it with ks:swapped).
+    document.addEventListener("ks:swapped", function (e) { utcHours(e.detail); });
 })();
 
 // Owner pages: open a folded settings group when one of its fields fails validation, so the browser can show
@@ -542,11 +846,16 @@
 
     // Search index rebuild (crawler page): while it runs in the background, show its progress every few seconds and
     // reload once it has ended, so the page shows the result and the button again.
-    var rebuild = document.querySelector('[data-rebuild-status="running"][data-rebuild-url]');
-    if (rebuild) {
+    function initRebuild(root) {
+    var rebuild = root.querySelector('[data-rebuild-status="running"][data-rebuild-url]');
+    if (rebuild && rebuild.dataset.ksBound !== "1") {
+        rebuild.dataset.ksBound = "1";
         var numbers = new Intl.NumberFormat("en-US");
         var template = rebuild.getAttribute("data-rebuild-template") || "";
         var poll = function () {
+            if (!rebuild.isConnected) {
+                return; // swapped out: the new element has its own poller
+            }
             fetch(rebuild.getAttribute("data-rebuild-url"), { headers: { "Accept": "application/json" }, credentials: "same-origin" })
                 .then(function (res) { return res.ok ? res.json() : null; })
                 .then(function (s) {
@@ -583,10 +892,13 @@
         };
         setTimeout(poll, 3000);
     }
+    }
 
     // Start from zero (owner): "All" ticks and unticks the four group boxes, and a group box untick clears "All".
-    var resetForm = document.querySelector("[data-reset-form]");
-    if (resetForm) {
+    function initReset(root) {
+    var resetForm = root.querySelector("[data-reset-form]");
+    if (resetForm && resetForm.dataset.ksBound !== "1") {
+        resetForm.dataset.ksBound = "1";
         var allBox = resetForm.querySelector("[data-reset-all]");
         var groupBoxes = resetForm.querySelectorAll("[data-reset-group-box]");
         if (allBox) {
@@ -602,10 +914,14 @@
     }
 
     // The data wipe (start from zero page): while it runs, show its progress every two seconds and reload when it ends.
-    var wipe = document.querySelector('[data-reset-status="running"][data-reset-url]');
-    if (wipe) {
+    var wipe = root.querySelector('[data-reset-status="running"][data-reset-url]');
+    if (wipe && wipe.dataset.ksBound !== "1") {
+        wipe.dataset.ksBound = "1";
         var wipeTemplate = wipe.getAttribute("data-reset-template") || "";
         var wipePoll = function () {
+            if (!wipe.isConnected) {
+                return;
+            }
             fetch(wipe.getAttribute("data-reset-url"), { headers: { "Accept": "application/json" }, credentials: "same-origin" })
                 .then(function (res) { return res.ok ? res.json() : null; })
                 .then(function (s) {
@@ -628,6 +944,14 @@
         };
         setTimeout(wipePoll, 2000);
     }
+    }
+
+    function initOwnerPage(root) {
+        initRebuild(root);
+        initReset(root);
+    }
+    initOwnerPage(document);
+    document.addEventListener("ks:swapped", function (e) { initOwnerPage(e.detail); });
 })();
 
 // Live search: a field with data-suggest-url shows stored matches under it while the visitor types, so results
@@ -638,6 +962,10 @@
     var seq = 0;
 
     function setup(input) {
+        if (input.dataset.suggestReady === "1") {
+            return; // already wired (a page swapped in again, or the initializer ran twice)
+        }
+        input.dataset.suggestReady = "1";
         var url = input.getAttribute("data-suggest-url");
         var min = parseInt(input.getAttribute("data-suggest-min") || "1", 10);
         var form = input.form;
@@ -749,7 +1077,13 @@
                 close();
             }
         });
-        document.addEventListener("click", function (e) {
+        document.addEventListener("click", function onClick(e) {
+            if (!input.isConnected) {
+                document.removeEventListener("click", onClick); // the field was swapped out
+                box.remove();
+                status.remove();
+                return;
+            }
             if (!box.contains(e.target) && e.target !== input) close();
         });
         if (form) {
@@ -757,7 +1091,13 @@
         }
     }
 
-    Array.prototype.forEach.call(document.querySelectorAll("input[data-suggest-url]"), setup);
+    function setupAll(root) {
+        Array.prototype.forEach.call(root.querySelectorAll("input[data-suggest-url]"), setup);
+    }
+
+    setupAll(document);
+    // Fields in content swapped in by a refresh or the fetching poller.
+    document.addEventListener("ks:swapped", function (e) { setupAll(e.detail); });
 })();
 
 /* ==== kc batch 2: home ==== */
@@ -779,6 +1119,10 @@
     }
 
     function guard(form) {
+        if (form.dataset.kcGuarded === "1") {
+            return;
+        }
+        form.dataset.kcGuarded = "1";
         form.addEventListener("submit", function (event) {
             var button = claimButton(form);
             if (!button) {
@@ -976,6 +1320,14 @@
     if (document.querySelectorAll) {
         guardForms(document);
         start();
+        // Content swapped in by a refresh or the fetching poller (the swap helper announces it with ks:swapped): the claim forms
+        // are guarded again and a run shown in it is followed. The poller of the page it replaced is stopped first (its card is gone).
+        document.addEventListener("ks:swapped", function (e) {
+            guardForms(e.detail);
+            errors = 0;
+            refreshErrors = 0;
+            start();
+        });
     }
 
     window.addEventListener("pageshow", function (event) {

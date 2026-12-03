@@ -15,7 +15,7 @@
 @section Head {
     @if (data.Status == MightPulseStatus.Pending)
     {
-        <meta name="retry-after" content="@data.RetryAfterSeconds.ToString(CultureInfo.InvariantCulture)" />
+        <partial name="_RetryAfter" model="data.RetryAfterSeconds" />
     }
 }
 
@@ -45,7 +45,7 @@
 </section>
 
 <partial name="_DataStatus" model="data.DataStatus" />
-<partial name="_ApiProblem" model="data.Status" />
+<partial name="_ApiProblem" model="data.Status" view-data="@FetchingViewData.For(ViewData, data.FetchingKey)" />
 
 @if (b is not null && Model.Rows is { } rows)
 {

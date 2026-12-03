@@ -54,7 +54,7 @@
                     }
                     else if ((i == 1 || i == 2) && Model.Events is not { Model: not null })
                     {
-                        <partial name="_ApiProblem" model="Model.Events?.Status ?? MightPulseStatus.Unavailable" />
+                        <partial name="_ApiProblem" model="Model.Events?.Status ?? MightPulseStatus.Unavailable" view-data="@FetchingViewData.For(ViewData, Model.Events?.FetchingKey)" />
                     }
                     else
                     {

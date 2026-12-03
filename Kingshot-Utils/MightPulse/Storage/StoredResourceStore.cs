@@ -76,6 +76,15 @@ public sealed class StoredResourceStore(
         return row?.ToCopy();
     }
 
+    /// <summary>True when a usable (Ok) copy of <paramref name="key"/> is stored. Reads no payload.</summary>
+    public async Task<bool> HasOkCopyAsync(string key, CancellationToken ct = default) =>
+        await db.QuerySingleOrDefaultAsync<int>(
+            "SELECT 1 FROM stored_resources WHERE resource_key = @key AND status = @ok LIMIT 1",
+            new { key, ok = MightPulseStatus.Ok.ToString() },
+            readOnly: false,
+            ct: ct
+        ) == 1;
+
     public async Task SaveAsync(StoredCopy copy, CancellationToken ct = default)
     {
         if (removals is not null && await IsRemovedPlayerAsync(copy.Key, removals, ct))

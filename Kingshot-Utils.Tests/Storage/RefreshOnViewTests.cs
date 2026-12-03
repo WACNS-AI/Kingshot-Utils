@@ -42,6 +42,8 @@ public class RefreshOnViewTests : IClassFixture<SiteFactory>
     {
         public List<string> Keys { get; } = [];
 
+        public Task<MightPulseResult<object>> FetchMissAsync(MightPulseResource r, CancellationToken ct) => throw new NotSupportedException();
+
         public Task<MightPulseResult<object>> RefreshAsync(MightPulseResource r, CallPriority p, long? userId, CancellationToken ct)
         {
             lock (Keys)
@@ -126,6 +128,24 @@ public class RefreshOnViewTests : IClassFixture<SiteFactory>
 
         await _client.GetPlayerAsync("11111111");
         Assert.Equal(1, _queue.PendingCount); // three views in 24 h: popular, 2 h > 60 min
+    }
+
+    [Fact]
+    public async Task A_stored_only_view_never_queues_a_refresh()
+    {
+        await Store("88888888", TimeSpan.FromDays(10));
+        using (StoredOnly.Use())
+        {
+            for (var view = 0; view < 5; view++)
+                Assert.Equal(MightPulseStatus.Ok, (await _client.GetPlayerAsync("88888888")).Status);
+        }
+
+        Assert.Equal(0, _queue.PendingCount);
+
+        // The same views outside the scope do queue it, so the check above is not passing for another reason.
+        for (var view = 0; view < 5; view++)
+            await _client.GetPlayerAsync("88888888");
+        Assert.Equal(1, _queue.PendingCount);
     }
 
     [Fact]

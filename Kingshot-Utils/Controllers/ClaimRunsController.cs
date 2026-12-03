@@ -20,7 +20,7 @@ public class ClaimRunsController(ClaimRunStore runs, CurrentVisitor visitor) : C
     /// </summary>
     [HttpGet("/claims/run/{id:long}")]
     [ResponseCache(NoStore = true)]
-    [EnableRateLimiting(LiveApiRateLimiting.SuggestionsPolicyName)] // stage 1b's "refresh-status" policy is not on this branch's base
+    [EnableRateLimiting(LiveApiRateLimiting.StatusPolicyName)] // the status polls' own allowance (StatusPollPermitsPerMinute), not the search suggestions'
     public async Task<IActionResult> Status(long id, CancellationToken ct)
     {
         if (visitor.UserId is not { } userId)

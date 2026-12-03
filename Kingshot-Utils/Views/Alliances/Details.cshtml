@@ -14,14 +14,14 @@
 @section Head {
     @if (data.Status == MightPulseStatus.Pending)
     {
-        <meta name="retry-after" content="@data.RetryAfterSeconds.ToString(CultureInfo.InvariantCulture)" />
+        <partial name="_RetryAfter" model="data.RetryAfterSeconds" />
     }
 }
 
 @if (a is null)
 {
     <h1 class="page-title"><bdi dir="auto">[@Model.Tag]</bdi></h1>
-    <partial name="_ApiProblem" model="data.Status" />
+    <partial name="_ApiProblem" model="data.Status" view-data="@FetchingViewData.For(ViewData, data.FetchingKey)" />
     @if (data.Status == MightPulseStatus.NotFound)
     {
         <section class="panel panel--narrow" aria-labelledby="lookup-title">

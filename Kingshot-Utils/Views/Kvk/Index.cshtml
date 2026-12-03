@@ -14,7 +14,7 @@
 @section Head {
     @if (KvkRefresh.Seconds(data) is { } retry)
     {
-        <meta name="retry-after" content="@retry.ToString(CultureInfo.InvariantCulture)" />
+        <partial name="_RetryAfter" model="retry" />
     }
 }
 
@@ -68,7 +68,7 @@
     }
     else
     {
-        <partial name="_ApiProblem" model="data.Status" />
+        <partial name="_ApiProblem" model="data.Status" view-data="@FetchingViewData.For(ViewData, data.FetchingKey)" />
         <p class="meta">
             <a href="/kvk">@L["Kvk.TryAnother"]</a>
             @if (pairingsOpen)

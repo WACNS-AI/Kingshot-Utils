@@ -25,7 +25,7 @@
 @section Head {
     @if (seasonPage.Status == MightPulseStatus.Pending)
     {
-        <meta name="retry-after" content="@seasonPage.RetryAfterSeconds.ToString(CultureInfo.InvariantCulture)" />
+        <partial name="_RetryAfter" model="seasonPage.RetryAfterSeconds" />
     }
 }
 
@@ -54,7 +54,7 @@
 </section>
 
 <partial name="_DataStatus" model="seasonPage.DataStatus" />
-<partial name="_ApiProblem" model="seasonPage.Status" />
+<partial name="_ApiProblem" model="seasonPage.Status" view-data="@FetchingViewData.For(ViewData, seasonPage.FetchingKey)" />
 
 @if (isOk)
 {

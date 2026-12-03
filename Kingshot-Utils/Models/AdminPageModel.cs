@@ -32,6 +32,14 @@ public sealed class SettingsForm
     public int? SummaryTimeoutSeconds { get; set; }
     public int? TrafficMaxWindowDays { get; set; }
     public int? UsageCheckSeconds { get; set; }
+    public int? VisitorFetchSeconds { get; set; }
+    public int? LiveWaitSeconds { get; set; }
+    public int? VisitorLaneWorkers { get; set; }
+    public int? VisitorLaneCapacity { get; set; }
+    public int? LivePollSeconds { get; set; }
+    public int? LivePollMaxTries { get; set; }
+    public int? StatusPollPermitsPerMinute { get; set; }
+    public int? VisitorLanePerVisitor { get; set; }
     public int? RequestDeadlinePublicSeconds { get; set; }
     public int? RequestDeadlineAdminSeconds { get; set; }
     public int? RequestDeadlineLongSeconds { get; set; }
@@ -67,6 +75,14 @@ public sealed class SettingsForm
             SummaryTimeoutSeconds = s.SummaryTimeoutSeconds,
             TrafficMaxWindowDays = s.TrafficMaxWindowDays,
             UsageCheckSeconds = s.UsageCheckSeconds,
+            VisitorFetchSeconds = s.VisitorFetchSeconds,
+            LiveWaitSeconds = s.LiveWaitSeconds,
+            VisitorLaneWorkers = s.VisitorLaneWorkers,
+            VisitorLaneCapacity = s.VisitorLaneCapacity,
+            LivePollSeconds = s.LivePollSeconds,
+            LivePollMaxTries = s.LivePollMaxTries,
+            StatusPollPermitsPerMinute = s.StatusPollPermitsPerMinute,
+            VisitorLanePerVisitor = s.VisitorLanePerVisitor,
             RequestDeadlinePublicSeconds = s.RequestDeadlinePublicSeconds,
             RequestDeadlineAdminSeconds = s.RequestDeadlineAdminSeconds,
             RequestDeadlineLongSeconds = s.RequestDeadlineLongSeconds,

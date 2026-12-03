@@ -90,6 +90,15 @@ public sealed class MightPulseCache
         return (r, age < TimeSpan.Zero ? TimeSpan.Zero : age);
     }
 
+    /// <summary>How long ago <paramref name="key"/> was stored under any result type, or null when nothing (or only an expired copy) is stored. Read-only.</summary>
+    public TimeSpan? AgeOf(string key)
+    {
+        if (!_entries.TryGetValue(key, out var e))
+            return null;
+        var age = _time.GetUtcNow() - e.StoredAt;
+        return age > StaleRetention ? null : age < TimeSpan.Zero ? TimeSpan.Zero : age;
+    }
+
     public void Remove(string key) => _entries.TryRemove(key, out _);
 
     public void Clear() => _entries.Clear();

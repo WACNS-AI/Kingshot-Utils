@@ -182,6 +182,46 @@ public sealed class AdminController(
         )
             errors.Add("UsageCheckSecondsRange");
         if (
+            form.VisitorFetchSeconds is { } visitorFetchSeconds
+            && !InRange(visitorFetchSeconds, SiteSettings.MinVisitorFetchSeconds, SiteSettings.MaxVisitorFetchSeconds)
+        )
+            errors.Add("VisitorFetchSecondsRange");
+        if (
+            form.LiveWaitSeconds is { } liveWaitSeconds
+            && !InRange(liveWaitSeconds, SiteSettings.MinLiveWaitSeconds, SiteSettings.MaxLiveWaitSeconds)
+        )
+            errors.Add("LiveWaitSecondsRange");
+        if (
+            form.VisitorLaneWorkers is { } visitorLaneWorkers
+            && !InRange(visitorLaneWorkers, SiteSettings.MinVisitorLaneWorkers, SiteSettings.MaxVisitorLaneWorkers)
+        )
+            errors.Add("VisitorLaneWorkersRange");
+        if (
+            form.VisitorLaneCapacity is { } visitorLaneCapacity
+            && !InRange(visitorLaneCapacity, SiteSettings.MinVisitorLaneCapacity, SiteSettings.MaxVisitorLaneCapacity)
+        )
+            errors.Add("VisitorLaneCapacityRange");
+        if (
+            form.LivePollSeconds is { } livePollSeconds
+            && !InRange(livePollSeconds, SiteSettings.MinLivePollSeconds, SiteSettings.MaxLivePollSeconds)
+        )
+            errors.Add("LivePollSecondsRange");
+        if (
+            form.LivePollMaxTries is { } livePollMaxTries
+            && !InRange(livePollMaxTries, SiteSettings.MinLivePollMaxTries, SiteSettings.MaxLivePollMaxTries)
+        )
+            errors.Add("LivePollMaxTriesRange");
+        if (
+            form.StatusPollPermitsPerMinute is { } statusPollPermitsPerMinute
+            && !InRange(statusPollPermitsPerMinute, SiteSettings.MinStatusPollPermitsPerMinute, SiteSettings.MaxStatusPollPermitsPerMinute)
+        )
+            errors.Add("StatusPollPermitsPerMinuteRange");
+        if (
+            form.VisitorLanePerVisitor is { } visitorLanePerVisitor
+            && !InRange(visitorLanePerVisitor, SiteSettings.MinVisitorLanePerVisitor, SiteSettings.MaxVisitorLanePerVisitor)
+        )
+            errors.Add("VisitorLanePerVisitorRange");
+        if (
             form.TrafficMaxWindowDays is { } windowDays
             && !InRange(windowDays, SiteSettings.MinTrafficMaxWindowDays, SiteSettings.MaxTrafficMaxWindowDays)
         )
@@ -191,6 +231,19 @@ public sealed class AdminController(
             && !InRange(publicDeadline, SiteSettings.MinRequestDeadlinePublicSeconds, SiteSettings.MaxRequestDeadlinePublicSeconds)
         )
             errors.Add("RequestDeadlinePublicSecondsRange");
+        // A page waiting for game data as long as its own deadline would turn every slow page into an error instead of "fetching":
+        // the wait must end at least two seconds before the public page deadline (checked on the values that would be saved).
+        var effectiveWait = form.LiveWaitSeconds ?? current.LiveWaitSeconds;
+        var effectiveDeadline = form.RequestDeadlinePublicSeconds ?? current.RequestDeadlinePublicSeconds;
+        // Only when this save touches one of the two: a stored pair that already breaks the rule must not block saving anything else.
+        if (
+            (form.LiveWaitSeconds is { } newWait && newWait != current.LiveWaitSeconds
+                || form.RequestDeadlinePublicSeconds is { } newDeadline && newDeadline != current.RequestDeadlinePublicSeconds)
+            && !errors.Contains("LiveWaitSecondsRange")
+            && !errors.Contains("RequestDeadlinePublicSecondsRange")
+            && effectiveWait > effectiveDeadline - 2
+        )
+            errors.Add("LiveWaitBelowDeadline");
         if (
             form.RequestDeadlineAdminSeconds is { } adminDeadline
             && !InRange(adminDeadline, SiteSettings.MinRequestDeadlineAdminSeconds, SiteSettings.MaxRequestDeadlineAdminSeconds)
@@ -308,6 +361,14 @@ public sealed class AdminController(
                 SummaryCacheSeconds = form.SummaryCacheSeconds ?? current.SummaryCacheSeconds,
                 SummaryTimeoutSeconds = form.SummaryTimeoutSeconds ?? current.SummaryTimeoutSeconds,
                 UsageCheckSeconds = form.UsageCheckSeconds ?? current.UsageCheckSeconds,
+                VisitorFetchSeconds = form.VisitorFetchSeconds ?? current.VisitorFetchSeconds,
+                LiveWaitSeconds = form.LiveWaitSeconds ?? current.LiveWaitSeconds,
+                VisitorLaneWorkers = form.VisitorLaneWorkers ?? current.VisitorLaneWorkers,
+                VisitorLaneCapacity = form.VisitorLaneCapacity ?? current.VisitorLaneCapacity,
+                LivePollSeconds = form.LivePollSeconds ?? current.LivePollSeconds,
+                LivePollMaxTries = form.LivePollMaxTries ?? current.LivePollMaxTries,
+                StatusPollPermitsPerMinute = form.StatusPollPermitsPerMinute ?? current.StatusPollPermitsPerMinute,
+                VisitorLanePerVisitor = form.VisitorLanePerVisitor ?? current.VisitorLanePerVisitor,
                 TrafficMaxWindowDays = form.TrafficMaxWindowDays ?? current.TrafficMaxWindowDays,
                 RequestDeadlinePublicSeconds = form.RequestDeadlinePublicSeconds ?? current.RequestDeadlinePublicSeconds,
                 RequestDeadlineAdminSeconds = form.RequestDeadlineAdminSeconds ?? current.RequestDeadlineAdminSeconds,

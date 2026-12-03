@@ -107,6 +107,13 @@
     <meta name="twitter:card" content="@(ownImage is null ? "summary_large_image" : "summary")"/>
     <title>@(ViewData["Title"] is { } title ? $"{title} · {siteName}" : siteName)</title>
     @await RenderSectionAsync("Head", required: false)
+    @if (Context.Items[Kingshot_Utils.Models.FetchingViewData.ReloadSecondsItem] is int polled)
+    {
+        @* The visitor lane's fetching state (a notice that polls) or a Refresh result that is still updating: without scripts the page
+           reloads itself, the Refresh result to the page without its flag. Nothing else reloads without scripts. *@
+        var reloadSeconds = Math.Max(2, polled).ToString(CultureInfo.InvariantCulture);
+        <noscript><meta http-equiv="refresh" content="@(Context.Items[Kingshot_Utils.Models.FetchingViewData.ReloadUrlItem] is string reloadUrl ? $"{reloadSeconds}; url={reloadUrl}" : reloadSeconds)" /></noscript>
+    }
     <link rel="preload" href="~/fonts/ReadexPro-Variable.woff2" as="font" type="font/woff2" crossorigin asp-append-version="true"/>
     @if (rtl)
     {
