@@ -405,7 +405,12 @@ public class ClaimRunWorkerTests
             Assert.True(
                 await Eventually.UntilAsync(async () =>
                 {
+                    var before = await LeaseOfAsync(env, runId);
                     env.Clock.Advance(step); // retry waits and the periodic tick both run on this clock
+                    // With tick-sized steps, let the tick land before the next step: the site's own worker is another node on this
+                    // clock and would rightly interrupt a run whose lease nobody renewed in time.
+                    if (step >= TimeSpan.FromSeconds(30))
+                        await Eventually.UntilAsync(async () => await LeaseOfAsync(env, runId) > before || !(await store.GetAsync(runId, CancellationToken.None))!.Active);
                     return !(await store.GetAsync(runId, CancellationToken.None))!.Active;
                 })
             );
@@ -439,6 +444,45 @@ public class ClaimRunWorkerTests
         Assert.Equal("done", run.Status);
         Assert.True(store.FinishCalls >= 6); // five tries with waits in between, then the owed tick
         Assert.True(env.Clock.GetUtcNow() - RedeemEnv.T0 < ClaimRunWorker.PruneEvery); // well before the hourly prune
+    }
+
+    [Fact]
+    public async Task A_finish_owed_for_longer_than_the_lease_still_ends_done_and_never_interrupted()
+    {
+        using var env = await WithPlayerAsync();
+        var a = await env.PublishAsync("AAA111");
+        var store = new FlakyStore(env.Get<Kingshot_Utils.Data.IMySqlDb>(), env.Clock) { FinishFailures = int.MaxValue };
+        var worker = new ClaimRunWorker(store, env.Get<IServiceScopeFactory>(), env.Get<Kingshot_Utils.Settings.ISiteSettingsService>(), env.Clock, NullLogger<ClaimRunWorker>.Instance);
+        await worker.StartAsync(CancellationToken.None);
+        try
+        {
+            var runId = (await store.TryStartAsync(await UserAsync(env, "a"), Gid, [(a, "AAA111")], false, CancellationToken.None))!.Value;
+            worker.Enqueue(runId);
+            Assert.True(await Eventually.UntilAsync(() => store.FinishCalls >= 1)); // the code is redeemed and the finish is failing
+
+            var started = env.Clock.GetUtcNow();
+            while (env.Clock.GetUtcNow() - started <= ClaimRunStore.LeaseFor + TimeSpan.FromSeconds(60))
+            {
+                var before = await LeaseOfAsync(env, runId);
+                env.Clock.Advance(TimeSpan.FromSeconds(30));
+                Assert.True(await Eventually.UntilAsync(async () => await LeaseOfAsync(env, runId) > before)); // the tick renewed it
+                Assert.True((await store.GetAsync(runId, CancellationToken.None))!.Active); // never interrupted
+            }
+
+            Interlocked.Exchange(ref store.FinishFailures, 0); // the database is back
+            Assert.True(
+                await Eventually.UntilAsync(async () =>
+                {
+                    env.Clock.Advance(TimeSpan.FromSeconds(30));
+                    return !(await store.GetAsync(runId, CancellationToken.None))!.Active;
+                })
+            );
+            Assert.Equal("done", (await store.GetAsync(runId, CancellationToken.None))!.Status);
+        }
+        finally
+        {
+            await worker.StopAsync(CancellationToken.None);
+        }
     }
 
     [Fact]

@@ -28,17 +28,14 @@ public sealed class ClaimRunWorker(
 {
     public static readonly TimeSpan PruneEvery = TimeSpan.FromHours(1);
 
-    // How often a finish that could not be written is tried again; internal, not a limit an owner tunes.
-    private static readonly TimeSpan OwedEvery = TimeSpan.FromSeconds(30);
-
-    // How often held runs get their lease extended and expired ones are interrupted; internal liveness timing, not a limit
-    // an owner tunes. It must stay well under ClaimRunStore.LeaseFor.
-    private static readonly TimeSpan LeaseEvery = TimeSpan.FromSeconds(30);
+    // How often the tick runs (owed finishes retried, held runs' leases extended, abandoned runs interrupted); internal
+    // liveness timing, not a limit an owner tunes. It must stay well under ClaimRunStore.LeaseFor.
+    private static readonly TimeSpan TickEvery = TimeSpan.FromSeconds(30);
 
     // Internal retries of one database write, not a limit an owner tunes: this many tries, waiting 1 s, 2 s, 3 s... between them.
     private const int WriteAttempts = 5;
 
-    // Runs whose finish could not be written even after the retries, with the stop to write. Retried every OwedEvery.
+    // Runs whose finish could not be written even after the retries, with the stop to write. Retried on every tick.
     // Not kept across a restart: once its lease passes, recovery marks the run interrupted and frees its user.
     private readonly ConcurrentDictionary<long, ClaimStop> _finishOwed = new();
 
@@ -65,13 +62,18 @@ public sealed class ClaimRunWorker(
         await base.StartAsync(cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>Extends the lease of every run this node holds, then interrupts the runs of nodes that have gone. Never throws.</summary>
+    /// <summary>
+    /// In this order: retries the finishes still owed, extends the lease of every run this node holds (queued, running and
+    /// finish-owed), then interrupts the runs of nodes that have gone, never one this node holds. Never throws.
+    /// </summary>
     private async Task LeaseTickAsync(CancellationToken ct)
     {
         try
         {
-            await store.ExtendLeasesAsync(_held.Keys.ToList(), ct).ConfigureAwait(false);
-            var n = await store.InterruptExpiredAsync(ct).ConfigureAwait(false);
+            await RetryOwedFinishesAsync(ct).ConfigureAwait(false);
+            var held = _held.Keys.ToList();
+            await store.ExtendLeasesAsync(held, ct).ConfigureAwait(false);
+            var n = await store.InterruptExpiredAsync(ct, held).ConfigureAwait(false);
             if (n > 0)
                 logger?.LogInformation("{Count} claim run(s) whose node had gone were marked interrupted", n);
         }
@@ -86,15 +88,14 @@ public sealed class ClaimRunWorker(
         DbLane.RunInBackgroundAsync(async () =>
         {
             var prune = JobLoop.RunAsync("claim-run-prune", PruneEvery, time, logger, PruneAsync, stoppingToken);
-            var owed = JobLoop.RunAsync("claim-run-owed", OwedEvery, time, logger, RetryOwedFinishesAsync, stoppingToken);
-            var lease = JobLoop.RunAsync("claim-run-lease", LeaseEvery, time, logger, LeaseTickAsync, stoppingToken);
+            var tick = JobLoop.RunAsync("claim-run-tick", TickEvery, time, logger, LeaseTickAsync, stoppingToken);
             try
             {
                 await ProcessAsync(stoppingToken).ConfigureAwait(false);
             }
             finally
             {
-                await Task.WhenAll(prune, owed, lease).ConfigureAwait(false);
+                await Task.WhenAll(prune, tick).ConfigureAwait(false);
             }
         });
 
