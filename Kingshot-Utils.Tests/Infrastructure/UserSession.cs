@@ -29,6 +29,9 @@ public sealed class UserSession
 
     public bool HasCookie(string name) => _cookies.ContainsKey(name);
 
+    /// <summary>Sends <paramref name="name"/>=<paramref name="value"/> with every later request (a culture cookie, say).</summary>
+    public void SetCookie(string name, string value) => _cookies[name] = value;
+
     public async Task<HttpResponseMessage> GetAsync(string url)
     {
         using var req = new HttpRequestMessage(HttpMethod.Get, url);

@@ -1,0 +1,414 @@
+using System.Text.Json;
+using Kingshot_Utils.Accounts;
+using Kingshot_Utils.BearHunt;
+using Kingshot_Utils.Data;
+using Kingshot_Utils.Diagnostics;
+using Kingshot_Utils.Events;
+using Kingshot_Utils.GiftCodes;
+using Kingshot_Utils.GiftCodes.Runs;
+using Kingshot_Utils.History;
+using Kingshot_Utils.Images;
+using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.MightPulse.Dtos;
+using Kingshot_Utils.MightPulse.Keys;
+using Kingshot_Utils.MightPulse.Site;
+using Kingshot_Utils.MightPulse.Storage;
+using Kingshot_Utils.Settings;
+using Kingshot_Utils.Tests.Admin;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Kingshot_Utils.Tests.Infrastructure;
+
+/// <summary>
+/// One site with one of everything a page needs, so a test can open any page and find real rows on it: a home kingdom
+/// (1241, alliance NAM), stored players, an alliance with members, kingdom boards, a KvK with matchups, an event with an open
+/// sign-up and a published lineup, a Bear Hunt, an active gift code, a claim run, a watchlist entry, a recorded error and a
+/// website-log row. Jobs are off and the game's API is a <see cref="FakeMightPulseClient"/> loaded from the recorded fixtures,
+/// so nothing reaches the network. Seeding goes through the app's own stores; raw inserts are used only where no store can
+/// write the row (the image copy, the request-log row).
+/// Use one per test class (<see cref="SeededSiteFixture"/>): booting and seeding take a few seconds.
+/// </summary>
+public sealed class SeededSite : IAsyncDisposable
+{
+    /// <summary>The player the fixtures describe (player_full.json); every profile page resolves to this player.</summary>
+    public const string PlayerId = "183828662";
+
+    public const string PlayerName = "ManOfSteel";
+    public const string AllianceTag = "NAM";
+    public const string AllianceName = "NewAgeMonarchs";
+    public const int KingdomId = 1241;
+    public const string BoardSlug = "personal_power";
+    public const string EventSlug = "swordland-showdown";
+
+    /// <summary>The active gift code on the public list.</summary>
+    public const string GiftCodeText = "KINGDOM2026";
+
+    /// <summary>Display name of the signed-in user (<see cref="UserAsync"/>).</summary>
+    public const string UserName = "Seeded Visitor";
+
+    /// <summary>Sign-in identity of that user; <see cref="UserAsync"/> signs in as this account again each time.</summary>
+    public static readonly ExternalIdentity UserIdentity = new("Google", "seeded-visitor", UserName, "seeded@example.test", true, null);
+
+    /// <summary>A second account that holds the governor id <see cref="HeldPlayerId"/> (the target of the user's ID claim).</summary>
+    public const string HeldPlayerId = "100000009";
+
+    /// <summary>A 32-hex trace id that has a request, an error and a log line recorded.</summary>
+    public const string TraceId = "abcdef0123456789abcdef0123456789";
+
+    private readonly Dictionary<string, string> _routeValues = new();
+
+    private SeededSite(SiteFactory factory, FakeMightPulseClient mightPulse)
+    {
+        Factory = factory;
+        MightPulse = mightPulse;
+    }
+
+    public SiteFactory Factory { get; }
+
+    /// <summary>The fake game API behind the site; a test may change what it answers.</summary>
+    public FakeMightPulseClient MightPulse { get; }
+
+    /// <summary>Id of the signed-in user's account.</summary>
+    public long UserId { get; private set; }
+
+    /// <summary>Code of the seeded event (the address is <c>/sign-ups/{code}</c>).</summary>
+    public string SignupCode { get; private set; } = "";
+
+    public long EventId { get; private set; }
+    public long HuntId { get; private set; }
+    public long GiftCodeId { get; private set; }
+    public long ClaimRunId { get; private set; }
+
+    /// <summary>
+    /// The value of each route parameter (or query value) the route catalog needs, keyed <c>"&lt;template&gt;:&lt;name&gt;"</c>
+    /// because one name means different things on different routes (<c>id</c> is a hunt, an event, a player ...).
+    /// </summary>
+    public IReadOnlyDictionary<string, string> RouteValues => _routeValues;
+
+    public Task<AdminSession> OwnerAsync() => AdminSession.SignedInAsync(Factory);
+
+    public Task<UserSession> UserAsync() => UserSession.SignedInAsync(Factory, UserIdentity);
+
+    /// <summary>A client with no cookies that does not follow redirects.</summary>
+    public HttpClient Guest() => Factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+
+    public static async Task<SeededSite> CreateAsync(Action<SiteFactory>? configure = null)
+    {
+        var fake = new FakeMightPulseClient();
+        LoadFixtures(fake);
+        var factory = TestSignInStartupFilter
+            .UseTestSignIn(new SiteFactory())
+            .WithConfig("Jobs:Enabled", "false")
+            .ConfigureTestServices(s =>
+            {
+                s.AddSingleton<IMightPulseClient>(fake);
+                s.AddSingleton<IMightPulseClientFactory>(new FakeMightPulseClientFactory(fake));
+                s.AddSingleton<IApiKeyStore>(new FakeApiKeyStore().Add(1));
+            });
+        configure?.Invoke(factory);
+        var site = new SeededSite(factory, fake);
+        try
+        {
+            _ = factory.Server; // boot
+            await site.SeedAsync();
+        }
+        catch
+        {
+            await site.DisposeAsync();
+            throw;
+        }
+
+        return site;
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        Factory.Dispose();
+        return ValueTask.CompletedTask;
+    }
+
+    private static void LoadFixtures(FakeMightPulseClient fake)
+    {
+        fake.Player.Returns(TestFixtures.Load<PlayerDto>("player_full.json"));
+        fake.PlayersBatch.Returns(TestFixtures.Load<PlayersBatchDto>("players_batch.json"));
+        fake.Alliance.Returns(TestFixtures.Load<AllianceDto>("alliance_full.json"));
+        fake.AllianceMembers.Returns(TestFixtures.Load<AllianceMembersDto>("alliance_members_full.json"));
+        fake.Kingdoms.Returns(TestFixtures.Load<KingdomPage>("kingdoms_page.json"));
+        fake.Kingdom.Returns(TestFixtures.Load<KingdomDetailDto>("kingdom_boards.json"));
+        fake.Ranks.Returns(TestFixtures.Load<RanksDto>("ranks_personal_power.json"));
+        fake.Events.Returns(TestFixtures.Load<KingdomEventsDto>("events.json"));
+        fake.Kvk.Returns(TestFixtures.Load<KvkDto>("kvk.json"));
+        fake.KvkScores.Returns(TestFixtures.Load<KvkScoresDto>("kvk_scores.json"));
+        fake.KvkMatchups.Returns(TestFixtures.Load<KvkMatchupsDto>("kvk_matchups.json"));
+        fake.Usage.Returns(TestFixtures.Load<UsageDto>("usage.json"));
+    }
+
+    private T Get<T>()
+        where T : notnull => Factory.Services.GetRequiredService<T>();
+
+    private async Task SeedAsync()
+    {
+        var settings = Get<ISiteSettingsService>();
+        // The home kingdom and alliance, and the claim form switched on (it needs the owner's contact governor id).
+        await settings.SaveAsync((await settings.GetAsync()) with
+        {
+            HomeKingdomId = KingdomId,
+            HomeAllianceTag = AllianceTag,
+            ClaimsEnabled = true,
+            ClaimContactGovernorId = "100000001",
+        });
+
+        // Players known to the game API, so sign-ups verify and have a power to place them by.
+        var members = new[] { "100000001", "100000002", "100000003", "100000004", "100000005", "100000006" };
+        for (var i = 0; i < members.Length; i++)
+            KnowPlayer(members[i], $"Seed Member {i + 1}", 2_000_000_000L - i * 100_000_000L);
+
+        await SeedAccountsAsync();
+        await SeedStoredPlayersAsync();
+        await SeedEventAsync(members);
+        await SeedBearHuntAsync(members);
+        await SeedGiftCodeAndRunAsync();
+        await SeedWatchlistAsync();
+        await SeedDiagnosticsAsync();
+        var imageHash = await SeedImageAsync();
+        var claimId = await SeedClaimAsync();
+        BuildRouteValues(imageHash, claimId);
+    }
+
+    private void KnowPlayer(string governorId, string name, long power) =>
+        MightPulse.Players[governorId] = new MightPulseResult<PlayerDto>(
+            MightPulseStatus.Ok,
+            new PlayerDto
+            {
+                GovernorId = long.Parse(governorId, System.Globalization.CultureInfo.InvariantCulture),
+                Player = new PlayerBaseDto
+                {
+                    GovernorId = long.Parse(governorId, System.Globalization.CultureInfo.InvariantCulture),
+                    NickName = name,
+                    Kid = KingdomId,
+                    Power = power,
+                    Alliance = new PlayerAllianceDto { Abbr = AllianceTag },
+                },
+            }
+        );
+
+    private async Task SeedAccountsAsync()
+    {
+        var user = await UserAsync();
+        UserId = user.UserId!.Value;
+        // A second account holds an id, so the user can open the form that claims it.
+        var holder = await UserSession.SignedInAsync(
+            Factory,
+            new ExternalIdentity("Google", "seeded-holder", "Seeded Holder", "holder@example.test", true, null)
+        );
+        var link = await Get<GovernorLinkStore>().LinkAsync(holder.UserId!.Value, HeldPlayerId);
+        if (link is not GovernorLinkResult.Linked)
+            throw new InvalidOperationException($"Seeding the held player id failed: {link}.");
+    }
+
+    private async Task SeedStoredPlayersAsync()
+    {
+        var store = Get<StoredResourceStore>();
+        var fixture = TestFixtures.Load<PlayerDto>("player_full.json");
+        await store.SaveAsync(
+            new StoredCopy(
+                $"player:governor:{PlayerId}",
+                JsonSerializer.Serialize(fixture, MightPulseJson.Options),
+                MightPulseStatus.Ok,
+                DateTimeOffset.UtcNow,
+                0,
+                null,
+                null
+            )
+        );
+    }
+
+    private async Task SeedEventAsync(string[] members)
+    {
+        var types = Get<EventTypeStore>();
+        var events = Get<EventStore>();
+        var signups = Get<SignupService>();
+        var lineups = Get<LineupService>();
+        var type = (await types.FindBySlugAsync(EventSlug))!;
+        var ev =
+            await events.CreateAsync(type, DateTime.UtcNow.AddHours(72), null, false)
+            ?? throw new InvalidOperationException("Seeding the event failed.");
+        foreach (var gid in members)
+        {
+            var outcome = await signups.AddByOwnerAsync(ev, type, new SignupInput(gid, [18, 19], null, null, null, null));
+            if (outcome.Result != SignupResult.Saved)
+                throw new InvalidOperationException($"Seeding sign-up {gid} failed: {outcome.Result}.");
+        }
+
+        await lineups.SuggestAsync(ev, type);
+        await lineups.SetPublishedAsync(ev, true);
+        ev = (await events.GetAsync(ev.Id))!;
+        EventId = ev.Id;
+        SignupCode = ev.Code;
+        SignupId = (await signups.ListAsync(ev.Id))[0].Id;
+    }
+
+    public long SignupId { get; private set; }
+
+    private async Task SeedBearHuntAsync(string[] members)
+    {
+        var store = Get<BearHuntStore>();
+        var settings = await Get<ISiteSettingsService>().GetAsync();
+        var hunt = await store.CreateAsync(DateTime.UtcNow.AddDays(1), 1, "Seeded hunt", null);
+        foreach (var gid in members.Take(3))
+            await store.AddAsync(hunt.Id, null, gid, settings);
+        HuntId = hunt.Id;
+    }
+
+    private async Task SeedGiftCodeAndRunAsync()
+    {
+        var codes = Get<GiftCodeStore>();
+        var added = await codes.AddByOwnerAsync(GiftCodeText, null);
+        if (added != AddResult.Added)
+            throw new InvalidOperationException($"Seeding the gift code failed: {added}.");
+        GiftCodeId = (await codes.FindAsync(GiftCodeText))!.Id;
+        var run = await Get<ClaimRunStore>()
+            .TryStartAsync(UserId, PlayerId, [(GiftCodeId, GiftCodeText)], false, CancellationToken.None);
+        ClaimRunId = run ?? throw new InvalidOperationException("Seeding the claim run failed.");
+    }
+
+    private async Task SeedWatchlistAsync()
+    {
+        var watchlist = Get<WatchlistStore>();
+        await watchlist.AddPlayerAsync(long.Parse(PlayerId, System.Globalization.CultureInfo.InvariantCulture), null, null);
+        await watchlist.AddAllianceAsync(KingdomId, AllianceTag, null, null);
+    }
+
+    private async Task SeedDiagnosticsAsync()
+    {
+        var db = Get<IMySqlDb>();
+        var now = DateTime.UtcNow;
+        await db.ExecuteAsync(
+            "INSERT INTO request_log (utc, method, path, status, duration_ms, device, is_bot, is_static, is_owner, trace_id) "
+                + "VALUES (@now, 'GET', '/players/42', 500, 12, 'desktop', 0, 0, 0, @t)",
+            new { now, t = TraceId }
+        );
+        await db.ExecuteAsync(
+            "INSERT INTO app_log (utc, level, category, message, trace_id) VALUES (@now, 'Warning', 'Kingshot_Utils.Seed', 'seeded-log-line', @t)",
+            new { now, t = TraceId }
+        );
+        var errors = Get<ErrorLog>();
+        await errors.RecordAsync(new InvalidOperationException("seeded-failure"), TraceId, "request", null, CancellationToken.None);
+        ErrorId = (await errors.SearchAsync(null, null, 1, CancellationToken.None)).Rows[0].Id;
+
+        var siteLog = Get<SiteRequestLog>();
+        siteLog.Record(
+            new SiteRequest(0, now, "test", $"player:governor:{PlayerId}", SiteRequestStep.Read, "GET", "https://mightpulse.com/api/players/1", "ua", SiteOutcome.Ok, 200, null, null, 0, 20, 100, "application/json", null, null, TraceId)
+        );
+        await siteLog.FlushAsync();
+        SiteLogId = (await siteLog.SearchAsync(new SiteRequestFilter(), 1, CancellationToken.None)).Rows[0].Id;
+    }
+
+    public long ErrorId { get; private set; }
+    public long SiteLogId { get; private set; }
+
+    /// <summary>Stores a small image copy (there is no store method that writes one without fetching it), returns its hash.</summary>
+    private async Task<string> SeedImageAsync()
+    {
+        const string source = "https://example.test/seeded.png";
+        var hash = ImageStore.Hash(source);
+        byte[] png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==");
+        var now = DateTime.UtcNow;
+        await Get<IMySqlDb>()
+            .ExecuteAsync(
+                "INSERT INTO images (hash, source_url, content_type, bytes, size_bytes, fetched_utc, failed_utc, created_utc) "
+                    + "VALUES (@hash, @source, 'image/png', @bytes, @size, @now, NULL, @now)",
+                new
+                {
+                    hash,
+                    source,
+                    bytes = png,
+                    size = png.Length,
+                    now,
+                }
+            );
+        return hash;
+    }
+
+    /// <summary>The user's open claim on the held id, with a one-pixel screenshot.</summary>
+    private async Task<long> SeedClaimAsync()
+    {
+        byte[] png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==");
+        var holder = await Get<GovernorLinkStore>().HolderOfAsync(HeldPlayerId);
+        var claim = await Get<GovernorClaimStore>().CreateAsync(HeldPlayerId, UserId, holder, "seeded claim", png, "image/png");
+        return claim.Id;
+    }
+
+    private void BuildRouteValues(string imageHash, long claimId)
+    {
+        string I(long v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        var v = _routeValues;
+        void Set(string template, string name, string value) => v[$"{template}:{name}"] = value;
+
+        Set("alliances/{kid:int}/{tag}", "kid", I(KingdomId));
+        Set("alliances/{kid:int}/{tag}", "tag", AllianceTag);
+        Set("alliances/compare", "a", $"{KingdomId}:{AllianceTag}");
+        Set("alliances/compare", "b", $"{KingdomId}:ULU");
+        Set("alliances/lookup", "kid", I(KingdomId));
+        Set("alliances/lookup", "tag", AllianceTag);
+        Set("alliances/search", "q", "New");
+        Set("alliances/suggest", "q", "New");
+        Set("bear-hunt/{id:long}", "id", I(HuntId));
+        Set("claims/run/{id:long}", "id", I(ClaimRunId));
+        Set("events/{kid:int}", "kid", I(KingdomId));
+        Set("events/go", "kid", I(KingdomId));
+        Set("history/quiet", "a", $"{KingdomId}/{AllianceTag}");
+        Set("img/{hash}", "hash", imageHash);
+        Set("kingdoms/{kid:int}", "kid", I(KingdomId));
+        Set("kingdoms/{kid:int}/boards", "kid", I(KingdomId));
+        Set("kingdoms/{kid:int}/boards", "slug", BoardSlug);
+        Set("kingdoms/{kid:int}/boards/{slug}", "kid", I(KingdomId));
+        Set("kingdoms/{kid:int}/boards/{slug}", "slug", BoardSlug);
+        Set("kingdoms/go", "kid", I(KingdomId));
+        Set("kvk/{kid:int}", "kid", I(KingdomId));
+        Set("kvk/go", "kid", I(KingdomId));
+        Set("players/{id}", "id", PlayerId);
+        Set("players/compare", "ids", $"{PlayerId},100000001");
+        Set("players/lookup", "id", PlayerId);
+        Set("players/search", "q", "Seed");
+        Set("players/suggest", "q", "Seed");
+        Set("refresh/status", "resourceKey", $"player:governor:{PlayerId}");
+        Set("sign-ups/{code}", "code", SignupCode);
+        Set("sign-ups/{code}/lineup", "code", SignupCode);
+        Set("sign-ups/{code}/lineup/qr.svg", "code", SignupCode);
+        Set("sign-ups/{code}/qr.svg", "code", SignupCode);
+        Set("sign-ups/next/{slug}", "slug", EventSlug);
+        Set("status/{code:int}", "code", "404");
+        Set("account/claim", "id", HeldPlayerId);
+
+        Set("admin/bear-hunt/{id:long}", "id", I(HuntId));
+        Set("admin/bear-hunt/{id:long}/import", "id", I(HuntId));
+        Set("admin/claims/{id:long}/screenshot", "id", I(claimId));
+        Set("admin/errors/{id:long}", "id", I(ErrorId));
+        Set("admin/event-types/{id:long}", "id", I(1));
+        Set("admin/events/{id:long}", "id", I(EventId));
+        Set("admin/events/{id:long}/signups.csv", "id", I(EventId));
+        Set("admin/events/{id:long}/signups/{signupId:long}", "id", I(EventId));
+        Set("admin/events/{id:long}/signups/{signupId:long}", "signupId", I(SignupId));
+        Set("admin/gift-redeem/code/{codeId:long}/claims", "codeId", I(GiftCodeId));
+        Set("admin/site-log/{id:long}", "id", I(SiteLogId));
+        Set("admin/trace/{traceId}", "traceId", TraceId);
+    }
+}
+
+/// <summary>Boots one <see cref="SeededSite"/> per test class: <c>IClassFixture&lt;SeededSiteFixture&gt;</c>.</summary>
+public sealed class SeededSiteFixture : IAsyncLifetime
+{
+    private SeededSite? _site;
+
+    public SeededSite Site => _site ?? throw new InvalidOperationException("The seeded site has not started yet.");
+
+    public async Task InitializeAsync() => _site = await SeededSite.CreateAsync();
+
+    async Task IAsyncLifetime.DisposeAsync()
+    {
+        if (_site is not null)
+            await _site.DisposeAsync();
+    }
+}
