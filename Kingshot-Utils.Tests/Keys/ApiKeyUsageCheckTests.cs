@@ -28,13 +28,24 @@ public class ApiKeyUsageCheckTests
             s.AddSingleton<IApiKeyTester>(new FixedApiKeyTester(MightPulseStatus.Ok, false));
         });
 
+    /// <summary>
+    /// Adds the key and waits until the key pool has it. The store tells the pool to reload in the background, so a check
+    /// started straight after the add can read the pool before the reload lands, see no keys, and finish without a call.
+    /// </summary>
+    private static async Task AddKeyAsync(SiteFactory f)
+    {
+        await f.Services.GetRequiredService<ApiKeyStore>().AddAsync("main", Secret);
+        var pool = f.Services.GetRequiredService<ApiKeyPool>();
+        Assert.True(await Eventually.UntilAsync(() => pool.UsageLeases().Count == 1));
+    }
+
     private static FakeMightPulseClient NeverAnswers() => new() { UsageGate = new TaskCompletionSource().Task };
 
     [Fact]
     public async Task Opening_the_keys_page_makes_no_usage_call_in_the_request()
     {
         using var f = SiteWith(NeverAnswers());
-        await f.Services.GetRequiredService<ApiKeyStore>().AddAsync("main", Secret);
+        await AddKeyAsync(f);
         var owner = await AdminSession.SignedInAsync(f);
 
         var response = await owner.GetAsync("/admin/keys").WaitAsync(TimeSpan.FromSeconds(10));
@@ -47,7 +58,7 @@ public class ApiKeyUsageCheckTests
     public async Task Opening_the_usage_page_makes_no_usage_call_in_the_request()
     {
         using var f = SiteWith(NeverAnswers());
-        await f.Services.GetRequiredService<ApiKeyStore>().AddAsync("main", Secret);
+        await AddKeyAsync(f);
         var owner = await AdminSession.SignedInAsync(f);
 
         var response = await owner.GetAsync("/admin/usage").WaitAsync(TimeSpan.FromSeconds(10));
@@ -60,7 +71,7 @@ public class ApiKeyUsageCheckTests
     public async Task Status_tab_makes_no_usage_call_in_the_request()
     {
         using var f = SiteWith(NeverAnswers());
-        await f.Services.GetRequiredService<ApiKeyStore>().AddAsync("main", Secret);
+        await AddKeyAsync(f);
         var owner = await AdminSession.SignedInAsync(f);
 
         var response = await owner.GetAsync("/admin/status").WaitAsync(TimeSpan.FromSeconds(10));
@@ -75,7 +86,7 @@ public class ApiKeyUsageCheckTests
         var fake = new FakeMightPulseClient();
         fake.Usage.Returns(Usage(1_000, 10_000));
         using var f = SiteWith(fake);
-        await f.Services.GetRequiredService<ApiKeyStore>().AddAsync("main", Secret);
+        await AddKeyAsync(f);
         var owner = await AdminSession.SignedInAsync(f);
 
         var post = await owner.PostFormAsync("/admin/usage", "/admin/usage/check", []);
@@ -93,7 +104,7 @@ public class ApiKeyUsageCheckTests
     {
         var fake = NeverAnswers();
         using var f = SiteWith(fake);
-        await f.Services.GetRequiredService<ApiKeyStore>().AddAsync("main", Secret);
+        await AddKeyAsync(f);
         var usage = f.Services.GetRequiredService<ApiKeyUsageService>();
 
         Assert.True(usage.StartCheck());
@@ -111,7 +122,7 @@ public class ApiKeyUsageCheckTests
         var fake = new FakeMightPulseClient();
         fake.Usage.Returns(Usage(1_000, 10_000));
         using var f = SiteWith(fake);
-        await f.Services.GetRequiredService<ApiKeyStore>().AddAsync("main", Secret);
+        await AddKeyAsync(f);
         var owner = await AdminSession.SignedInAsync(f);
         var usage = f.Services.GetRequiredService<ApiKeyUsageService>();
         await CheckedAsync(f);
@@ -132,7 +143,7 @@ public class ApiKeyUsageCheckTests
     public async Task A_check_that_outlives_its_time_limit_ends_as_failed()
     {
         using var f = SiteWith(NeverAnswers());
-        await f.Services.GetRequiredService<ApiKeyStore>().AddAsync("main", Secret);
+        await AddKeyAsync(f);
         var settings = f.Services.GetRequiredService<ISiteSettingsService>();
         await settings.SaveAsync((await settings.GetAsync()) with { UsageCheckSeconds = SiteSettings.MinUsageCheckSeconds });
         var usage = f.Services.GetRequiredService<ApiKeyUsageService>();
@@ -153,7 +164,7 @@ public class ApiKeyUsageCheckTests
     {
         var fake = new FakeMightPulseClient(); // every usage call answers NotFound
         using var f = SiteWith(fake);
-        await f.Services.GetRequiredService<ApiKeyStore>().AddAsync("main", Secret);
+        await AddKeyAsync(f);
         var owner = await AdminSession.SignedInAsync(f);
         var usage = f.Services.GetRequiredService<ApiKeyUsageService>();
 
