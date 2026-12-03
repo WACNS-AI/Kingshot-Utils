@@ -183,6 +183,41 @@ jobs:
           num() { grep -o "$1=\"[0-9]*\"" <<< "$counters" | grep -o '[0-9]*' | head -n 1; }
           echo "Passed $(num passed), failed $(num failed), total $(num total)" >> "$GITHUB_STEP_SUMMARY"
 
+      # The browser journeys drive the seeded site through a real Chromium at a phone and a desktop width, in English and
+      # Arabic, on the same MySQL as the suite. A failed journey fails this job, so the deploy waits for it.
+      - name: Build the journeys
+        run: dotnet build Kingshot-Utils.Journeys -c Release
+
+      - name: Playwright version
+        id: playwright
+        run: echo "version=$(grep -oP 'Microsoft\.Playwright" Version="\K[^"]+' Kingshot-Utils.Journeys/Kingshot-Utils.Journeys.csproj)" >> "$GITHUB_OUTPUT"
+
+      # Keyed on the Playwright version: a new version brings a new Chromium build.
+      - name: Cache the Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+
+      - name: Install Chromium
+        run: pwsh Kingshot-Utils.Journeys/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
+
+      - name: Browser journeys
+        env:
+          ConnectionStrings__TestServer: Server=127.0.0.1;Port=3306;User ID=root;Password=test
+        run: >-
+          dotnet test Kingshot-Utils.Journeys -c Release --no-build
+          --logger "trx;LogFileName=journeys.trx" --results-directory TestResults
+
+      # Playwright traces and screenshots of the journeys that failed (a passing journey keeps nothing).
+      - name: Upload journey traces (on failure)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: journey-traces
+          path: TestResults/journey-traces/
+          if-no-files-found: ignore
+
   # Deploys the image just pushed to the Oracle Cloud server named by the DEPLOY_HOST repository variable (skipped
   # while it is unset). Writes the server's settings from repository secrets, copies deploy/oracle/ and runs setup.sh.
   deploy:
