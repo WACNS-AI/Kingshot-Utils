@@ -16,6 +16,26 @@ public sealed class BackupGate
 
     /// <summary>Call only after a successful <see cref="TryEnter"/>, and exactly once.</summary>
     public void Exit() => _gate.Release();
+
+    /// <summary>
+    /// Creates the dump file so that only the app's user can read or write it. The mode is set at creation (a file created
+    /// with the usual permissions would be readable by other local users while it exists). Windows has no Unix modes, so the
+    /// file is created as it always was there.
+    /// </summary>
+    public static FileStream CreateDumpFile(string path)
+    {
+        var options = new FileStreamOptions
+        {
+            Mode = FileMode.CreateNew,
+            Access = FileAccess.ReadWrite,
+            Share = FileShare.None,
+            BufferSize = 81920,
+            Options = FileOptions.DeleteOnClose | FileOptions.Asynchronous,
+        };
+        if (!OperatingSystem.IsWindows())
+            options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+        return new FileStream(path, options);
+    }
 }
 
 /// <summary>

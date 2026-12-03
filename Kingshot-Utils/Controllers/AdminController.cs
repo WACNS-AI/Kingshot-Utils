@@ -370,14 +370,7 @@ public sealed class AdminController(
         try
         {
             var path = Path.Combine(backupGate.TempDirectory, "kingshot-backup-" + Guid.NewGuid().ToString("N") + ".sql");
-            file = new FileStream(
-                path,
-                FileMode.CreateNew,
-                FileAccess.ReadWrite,
-                FileShare.None,
-                81920,
-                FileOptions.DeleteOnClose | FileOptions.Asynchronous
-            );
+            file = BackupGate.CreateDumpFile(path);
 
             await using (var conn = await db.OpenAsync(readOnly: false, ct))
             {

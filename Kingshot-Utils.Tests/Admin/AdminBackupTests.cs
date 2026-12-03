@@ -93,6 +93,20 @@ public class AdminBackupTests
     }
 
     [Fact]
+    public void The_dump_file_is_readable_and_writable_by_its_owner_only()
+    {
+        using var scratch = new ScratchFolder();
+        var path = Path.Combine(scratch.Dir, "kingshot-backup-mode.sql");
+
+        using var file = BackupGate.CreateDumpFile(path);
+
+        Assert.True(File.Exists(path));
+        // Unix modes only exist off Windows; there the file just has to open.
+        if (!OperatingSystem.IsWindows())
+            Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite, File.GetUnixFileMode(path));
+    }
+
+    [Fact]
     public async Task A_failed_export_releases_the_gate_and_the_file()
     {
         using var scratch = new ScratchFolder();
