@@ -99,8 +99,7 @@ public class ApiKeyUsageCheckTests
         Assert.True(usage.StartCheck());
         Assert.False(usage.StartCheck());
 
-        for (var i = 0; i < 500 && fake.Usage.Calls < 1; i++)
-            await Task.Delay(10);
+        Assert.True(await Eventually.UntilAsync(() => fake.Usage.Calls >= 1));
         await Task.Delay(100);
         Assert.Equal(1, fake.Usage.Calls);
         Assert.True(usage.Checking);

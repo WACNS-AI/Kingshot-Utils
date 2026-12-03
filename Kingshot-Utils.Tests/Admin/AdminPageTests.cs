@@ -748,8 +748,7 @@ public class AdminPageTests
         // Pages that show the usage: each returns at once. Only the first visit starts the one background check.
         foreach (var url in new[] { "/admin/keys", "/admin/usage", "/admin/status", "/admin/keys", "/admin/usage", "/admin/status" })
             Assert.Equal(HttpStatusCode.OK, (await owner.GetAsync(url).WaitAsync(TimeSpan.FromSeconds(10))).StatusCode);
-        for (var i = 0; i < 500 && factory.Requests.Count == 0; i++)
-            await Task.Delay(10);
+        await Eventually.UntilAsync(() => factory.Requests.Count > 0);
         Assert.Single(factory.Requests);
         Assert.Equal(1, tester.Calls);
     }
