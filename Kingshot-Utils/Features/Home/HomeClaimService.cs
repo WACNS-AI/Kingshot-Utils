@@ -1,8 +1,8 @@
-using System.Collections.Concurrent;
 using Kingshot_Utils.Access;
 using Kingshot_Utils.Accounts;
 using Kingshot_Utils.GiftCodes;
 using Kingshot_Utils.GiftCodes.Redeem;
+using Kingshot_Utils.GiftCodes.Runs;
 using Kingshot_Utils.Settings;
 
 namespace Kingshot_Utils.Features.Home;
@@ -37,33 +37,28 @@ public enum ClaimStop
 /// <param name="Attention">Codes that need the player's attention (dead, rejected, captcha, retries, errors).</param>
 public sealed record ClaimAllResult(int Redeemed, int Already, int Attention, ClaimStop Stop);
 
-/// <summary>
-/// The per-user run locks of "Claim from Home". One per site (a singleton), not a static: user ids repeat across
-/// databases, so a static would make two sites in one process (parallel tests) refuse each other's claims as busy.
-/// </summary>
-public sealed class HomeClaimRuns
-{
-    internal ConcurrentDictionary<long, SemaphoreSlim> Locks { get; } = new();
-}
+/// <param name="RunId">The run that was started, or the user's active run when <paramref name="Refused"/> is <see cref="ClaimStop.Busy"/>; null when none.</param>
+/// <param name="Refused"><see cref="ClaimStop.None"/> when a run was started or there was nothing to claim.</param>
+public sealed record ClaimStart(long? RunId, ClaimStop Refused);
 
 /// <summary>
-/// "Claim from Home": redeems the active codes an approved governor has not redeemed yet, one after another. The
-/// server re-checks eligibility on every run, so a forged form redeems nothing. One run per user at a time; a second
-/// click while a run is going is refused.
+/// "Claim from Home": starts a claim run for the active codes an approved governor has not redeemed yet; the background
+/// worker redeems them one after another. The server re-checks eligibility on every start, so a forged form starts
+/// nothing. One run per user at a time; a second press while a run is going starts nothing.
 /// </summary>
 public sealed class HomeClaimService(
     GovernorLinkStore links,
     GovernorClaimStore claims,
     GiftCodePlayers players,
     GiftCodeStore codes,
-    GiftRedeemService redeem,
     ISiteSettingsService settings,
     IAccessService access,
-    HomeClaimRuns runs
+    ClaimRunStore runs,
+    ClaimRunWorker worker
 )
 {
-    private static readonly ClaimAllResult NotEligible = new(0, 0, 0, ClaimStop.NotEligible);
-    private static readonly ClaimAllResult Busy = new(0, 0, 0, ClaimStop.Busy);
+    /// <summary>How long after it ends a run still shows on the Home card.</summary>
+    public static readonly TimeSpan ResultShownFor = TimeSpan.FromMinutes(10);
 
     public async Task<ClaimEligibility> EligibilityAsync(long? userId, CancellationToken ct)
     {
@@ -80,76 +75,34 @@ public sealed class HomeClaimService(
         return new ClaimEligibility(ClaimCase.Ready, gid);
     }
 
-    public async Task<ClaimAllResult> ClaimAllAsync(long? userId, CancellationToken ct)
+    /// <summary>The user's newest run when it is still active or ended within <see cref="ResultShownFor"/>; else null.</summary>
+    public async Task<ClaimRun?> RecentRunAsync(long? userId, DateTimeOffset now, CancellationToken ct)
     {
-        if (userId is not { } uid)
-            return NotEligible;
-
-        var run = runs.Locks.GetOrAdd(uid, _ => new SemaphoreSlim(1, 1));
-        if (!await run.WaitAsync(0).ConfigureAwait(false))
-            return Busy;
-        try
-        {
-            return await ClaimLockedAsync(uid, ct).ConfigureAwait(false);
-        }
-        finally
-        {
-            run.Release();
-        }
+        if (userId is not { } uid || await runs.LatestAsync(uid, ct).ConfigureAwait(false) is not { } run)
+            return null;
+        return run.Active || (run.FinishedUtc is { } ended && now - ended <= ResultShownFor) ? run : null;
     }
 
-    private async Task<ClaimAllResult> ClaimLockedAsync(long uid, CancellationToken ct)
+    public async Task<ClaimStart> StartAsync(long? userId, CancellationToken ct)
     {
+        if (userId is not { } uid)
+            return new ClaimStart(null, ClaimStop.NotEligible);
         if (await EligibilityAsync(uid, ct).ConfigureAwait(false) is not { Case: ClaimCase.Ready, GovernorId: { } gid })
-            return NotEligible;
+            return new ClaimStart(null, ClaimStop.NotEligible);
         if (!await access.CanAsync(GiftCodeFeatures.Redeem, ct).ConfigureAwait(false))
-            return NotEligible;
+            return new ClaimStart(null, ClaimStop.NotEligible);
 
         var cap = Math.Max(0, (await settings.GetAsync(ct).ConfigureAwait(false)).HomeClaimMaxCodes);
         var due = await codes.ActiveUnredeemedAsync(gid, cap + 1, ct).ConfigureAwait(false);
+        if (due.Count == 0)
+            return new ClaimStart(null, ClaimStop.None);
 
-        int redeemed = 0,
-            already = 0,
-            attention = 0;
-        var stop = ClaimStop.None;
-        foreach (var code in due.Take(cap))
-        {
-            // One code at a time: the game's rate limits and the owner's pause apply between codes.
-            var (result, outcome) = await redeem.RedeemNowAsync(gid, code.Id, ct).ConfigureAwait(false);
-            if (result == RedeemNowResult.Paused)
-            {
-                stop = ClaimStop.Paused;
-                break;
-            }
-            if (result == RedeemNowResult.Postponed)
-            {
-                stop = ClaimStop.Postponed;
-                break;
-            }
-            if (result == RedeemNowResult.NotRegistered)
-            {
-                stop = ClaimStop.NotEligible;
-                break;
-            }
-            if (result == RedeemNowResult.CodeNotActive)
-                continue;
+        var runId = await runs.TryStartAsync(uid, gid, due.Take(cap).Select(c => (c.Id, c.Code)).ToList(), due.Count > cap, ct)
+            .ConfigureAwait(false);
+        if (runId is not { } id)
+            return new ClaimStart((await runs.LatestAsync(uid, ct).ConfigureAwait(false))?.Id, ClaimStop.Busy);
 
-            switch (outcome)
-            {
-                case RedeemOutcome.Success:
-                    redeemed++;
-                    break;
-                case RedeemOutcome.AlreadyRedeemed:
-                    already++;
-                    break;
-                default:
-                    attention++;
-                    break;
-            }
-        }
-
-        if (stop == ClaimStop.None && due.Count > cap)
-            stop = ClaimStop.CapReached;
-        return new ClaimAllResult(redeemed, already, attention, stop);
+        worker.Enqueue(id);
+        return new ClaimStart(id, ClaimStop.None);
     }
 }

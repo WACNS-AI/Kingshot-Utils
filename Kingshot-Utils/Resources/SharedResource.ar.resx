@@ -2734,4 +2734,9 @@
   <data name="Admin.Settings.ClaimRunKeepDaysHelp" xml:space="preserve"><value>تُحذف عمليات الاستلام المنتهية ونتائج رموزها بعد هذا العدد من الأيام. من 1 إلى 90.</value></data>
   <data name="Admin.Error.ClaimRunWorkersRange" xml:space="preserve"><value>يجب أن يكون عدد عمليات الاستلام المتزامنة عددًا صحيحًا من 1 إلى 8.</value></data>
   <data name="Admin.Error.ClaimRunKeepDaysRange" xml:space="preserve"><value>يجب أن تكون أيام الاحتفاظ بعمليات الاستلام عددًا صحيحًا من 1 إلى 90.</value></data>
+  <data name="Admin.Settings.ClaimPollSeconds" xml:space="preserve"><value>ثوانٍ بين فحوصات تقدّم الاستلام</value></data>
+  <data name="Admin.Settings.ClaimPollSecondsHelp" xml:space="preserve"><value>كم مرة تسأل الصفحة الرئيسية عن حال عملية استلام جارية. من 1 إلى 30.</value></data>
+  <data name="Admin.Error.ClaimPollSecondsRange" xml:space="preserve"><value>يجب أن تكون الثواني بين فحوصات تقدّم الاستلام عددًا صحيحًا من 1 إلى 30.</value></data>
+  <data name="Home.Claim.Progress" xml:space="preserve"><value>جارٍ الاستلام… {0} من {1}</value></data>
+  <data name="Home.Claim.Interrupted" xml:space="preserve"><value>انقطع الاستلام. ابدأه من جديد لإكماله.</value></data>
 </root>

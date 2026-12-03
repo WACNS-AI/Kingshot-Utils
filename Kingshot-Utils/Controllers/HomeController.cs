@@ -20,21 +20,19 @@ public class HomeController(HomeService home, HomeClaimService claim, CurrentVis
     }
 
     /// <summary>
-    /// Claim the codes an approved governor has not redeemed yet. The result goes back to Home in TempData; the server
-    /// decides eligibility, so an ineligible POST redeems nothing.
+    /// Starts a claim run for the codes an approved governor has not redeemed yet and answers at once; the Home card then
+    /// shows the run's progress. The server decides eligibility, so an ineligible POST starts nothing.
     /// </summary>
     [HttpPost("/home/claim")]
     [ValidateAntiForgeryToken]
     [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
     [RequireFeature(GiftCodeFeatures.Redeem)]
-    [Diagnostics.RequestDeadline(Diagnostics.DeadlineKind.Long)] // redeems several codes in a row; the attribute goes away when it moves off the request
     public async Task<IActionResult> Claim(CancellationToken ct)
     {
         if (visitor.UserId is not { } userId)
             return Redirect("/signin?returnUrl=" + Uri.EscapeDataString("/"));
 
-        var r = await claim.ClaimAllAsync(userId, ct);
-        TempData["HomeClaim"] = $"{r.Redeemed},{r.Already},{r.Attention},{r.Stop}";
+        await claim.StartAsync(userId, ct);
         return Redirect("/#gift-card");
     }
 

@@ -18,7 +18,7 @@ public class HomeClaimTests
     private static readonly string[] InOrder = ["AAA111", "BBB222", "CCC333"];
 
     /// <summary>A site where <see cref="Gid"/> is registered for auto-redeem (no one is linked yet).</summary>
-    private static async Task<RedeemEnv> RegisteredAsync()
+    internal static async Task<RedeemEnv> RegisteredAsync()
     {
         var env = new RedeemEnv();
         env.KnowPlayer(Gid);
@@ -30,7 +30,7 @@ public class HomeClaimTests
     /// A signed-in claimant who got <see cref="Gid"/> through an approved claim: the holder gives it up, so the
     /// claimant's account is linked to it.
     /// </summary>
-    private static async Task<UserSession> ApprovedClaimantAsync(RedeemEnv env, UserSession? holder = null)
+    internal static async Task<UserSession> ApprovedClaimantAsync(RedeemEnv env, UserSession? holder = null)
     {
         holder ??= await env.PlayerAsync(Gid, "holder");
         var claimant = await UserSession.SignedInAsync(env.Site, SignInFlowTests.Id("Google", "claimant", name: "Claimant"));
@@ -74,159 +74,6 @@ public class HomeClaimTests
     }
 
     [Fact]
-    public async Task ClaimAll_redeems_every_unredeemed_active_code_in_order()
-    {
-        using var env = await RegisteredAsync();
-        var a = await env.PublishAsync("AAA111");
-        var b = await env.PublishAsync("BBB222");
-        var c = await env.PublishAsync("CCC333");
-        var claimant = await ApprovedClaimantAsync(env);
-        env.Game.Script.Enqueue(new RedeemAnswer(RedeemOutcome.Success, "SUCCESS"));
-        env.Game.Script.Enqueue(new RedeemAnswer(RedeemOutcome.AlreadyRedeemed, "ALREADY"));
-        env.Game.Script.Enqueue(new RedeemAnswer(RedeemOutcome.Success, "SUCCESS"));
-
-        var result = await Claim(env).ClaimAllAsync(claimant.UserId, default);
-
-        Assert.Equal(new ClaimAllResult(2, 1, 0, ClaimStop.None), result);
-        Assert.Equal(InOrder, env.Game.Calls.Select(x => x.Code).ToArray());
-        Assert.Equal("success", await env.StatusAsync(a, Gid));
-        Assert.Equal("already", await env.StatusAsync(b, Gid));
-        Assert.Equal("success", await env.StatusAsync(c, Gid));
-    }
-
-    [Fact]
-    public async Task ClaimAll_counts_other_outcomes_as_attention()
-    {
-        using var env = await RegisteredAsync();
-        await env.PublishAsync("DEAD01");
-        await env.PublishAsync("NOPE02");
-        await env.PublishAsync("MAN003");
-        var claimant = await ApprovedClaimantAsync(env);
-        env.Game.Script.Enqueue(new RedeemAnswer(RedeemOutcome.CodeDead, "EXPIRED"));
-        env.Game.Script.Enqueue(new RedeemAnswer(RedeemOutcome.Rejected, "LEVEL"));
-        // A captcha pauses auto-redeem, so it is the last code here.
-        env.Game.Script.Enqueue(new RedeemAnswer(RedeemOutcome.NeedsManual, "CAPTCHA"));
-
-        var result = await Claim(env).ClaimAllAsync(claimant.UserId, default);
-
-        Assert.Equal(new ClaimAllResult(0, 0, 3, ClaimStop.None), result);
-        Assert.Equal(3, env.Game.Calls.Count);
-    }
-
-    [Fact]
-    public async Task ClaimAll_stops_on_pause()
-    {
-        using var env = await RegisteredAsync();
-        await env.PublishAsync("AAA111");
-        await env.PublishAsync("BBB222");
-        await env.PublishAsync("CCC333");
-        var claimant = await ApprovedClaimantAsync(env);
-        // The owner pauses auto-redeem while the second code is being sent.
-        env.Game.OnCall = async () =>
-        {
-            if (env.Game.Calls.Count == 2)
-                await env.Queue.PauseAsync(GiftRedeemService.PauseOwner, null);
-        };
-
-        var result = await Claim(env).ClaimAllAsync(claimant.UserId, default);
-
-        Assert.Equal(new ClaimAllResult(2, 0, 0, ClaimStop.Paused), result);
-        Assert.Equal(2, env.Game.Calls.Count);
-    }
-
-    [Fact]
-    public async Task ClaimAll_stops_on_postpone()
-    {
-        using var env = await RegisteredAsync();
-        await env.PublishAsync("AAA111");
-        await env.PublishAsync("BBB222");
-        var claimant = await ApprovedClaimantAsync(env);
-        // The player is paused while the first code is being sent, so the second code has no work left.
-        env.Game.OnCall = async () =>
-        {
-            if (env.Game.Calls.Count == 1)
-                await env.Players.SetPausedAsync(Gid, true);
-        };
-
-        var result = await Claim(env).ClaimAllAsync(claimant.UserId, default);
-
-        Assert.Equal(new ClaimAllResult(1, 0, 0, ClaimStop.Postponed), result);
-        Assert.Single(env.Game.Calls);
-    }
-
-    [Fact]
-    public async Task ClaimAll_is_capped_and_reports_CapReached()
-    {
-        using var env = await RegisteredAsync();
-        for (var i = 1; i <= 5; i++)
-            await env.PublishAsync($"CODE{i:D2}");
-        var claimant = await ApprovedClaimantAsync(env);
-        await env.Configure(s => s with { HomeClaimMaxCodes = 2 });
-
-        var result = await Claim(env).ClaimAllAsync(claimant.UserId, default);
-
-        Assert.Equal(new ClaimAllResult(2, 0, 0, ClaimStop.CapReached), result);
-        Assert.Equal(2, env.Game.Calls.Count);
-    }
-
-    [Fact]
-    public async Task ClaimAll_runs_codes_sequentially()
-    {
-        using var env = await RegisteredAsync();
-        for (var i = 1; i <= 3; i++)
-            await env.PublishAsync($"SEQ00{i}");
-        var claimant = await ApprovedClaimantAsync(env);
-
-        var gate = new object();
-        var inFlight = 0;
-        var maxInFlight = 0;
-        env.Game.OnCall = async () =>
-        {
-            lock (gate)
-            {
-                inFlight++;
-                maxInFlight = Math.Max(maxInFlight, inFlight);
-            }
-
-            await Task.Delay(5);
-            lock (gate)
-                inFlight--;
-        };
-
-        var result = await Claim(env).ClaimAllAsync(claimant.UserId, default);
-
-        Assert.Equal(new ClaimAllResult(3, 0, 0, ClaimStop.None), result);
-        Assert.Equal(1, maxInFlight);
-    }
-
-    [Fact]
-    public async Task Concurrent_double_click_redeems_once()
-    {
-        using var env = await RegisteredAsync();
-        await env.PublishAsync("AAA111");
-        await env.PublishAsync("BBB222");
-        var claimant = await ApprovedClaimantAsync(env);
-        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        env.Game.OnCall = () =>
-        {
-            entered.TrySetResult();
-            return release.Task;
-        };
-        var service = Claim(env);
-
-        var first = service.ClaimAllAsync(claimant.UserId, default);
-        await entered.Task;
-        var second = await service.ClaimAllAsync(claimant.UserId, default);
-        release.SetResult();
-
-        Assert.Equal(new ClaimAllResult(0, 0, 0, ClaimStop.Busy), second);
-        Assert.Equal(new ClaimAllResult(2, 0, 0, ClaimStop.None), await first);
-        Assert.Equal(2, env.Game.Calls.Count);
-        Assert.Equal(2, env.Game.Calls.Select(x => x.Code).Distinct().Count());
-    }
-
-    [Fact]
     public async Task Ineligible_post_redeems_nothing()
     {
         using var env = await RegisteredAsync();
@@ -253,7 +100,7 @@ public class HomeClaimTests
 
         Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
         Assert.Equal("/#gift-card", res.Headers.Location!.OriginalString);
-        Assert.Single(env.Game.Calls);
+        Assert.True(await Eventually.UntilAsync(() => Task.FromResult(env.Game.Calls.Count == 1)));
     }
 
     [Fact]

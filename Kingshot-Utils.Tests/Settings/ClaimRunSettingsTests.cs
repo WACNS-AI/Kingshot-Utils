@@ -47,19 +47,21 @@ public class ClaimRunSettingsTests
 
         Assert.Equal(2, s.ClaimRunWorkers);
         Assert.Equal(7, s.ClaimRunKeepDays);
+        Assert.Equal(2, s.ClaimPollSeconds);
     }
 
     [Fact]
     public async Task Round_trips()
     {
         using var f = new SiteFactory();
-        await f.Services.GetRequiredService<ISiteSettingsService>().SaveAsync(new SiteSettings { ClaimRunWorkers = 5, ClaimRunKeepDays = 30 });
+        await f.Services.GetRequiredService<ISiteSettingsService>().SaveAsync(new SiteSettings { ClaimRunWorkers = 5, ClaimRunKeepDays = 30, ClaimPollSeconds = 9 });
 
         var fresh = new SiteSettingsService(f.Services.GetRequiredService<IMySqlDb>(), f.Services.GetRequiredService<IDomainEventPublisher>());
         var s = await fresh.GetAsync();
 
         Assert.Equal(5, s.ClaimRunWorkers);
         Assert.Equal(30, s.ClaimRunKeepDays);
+        Assert.Equal(9, s.ClaimPollSeconds);
     }
 
     [Fact]
@@ -73,13 +75,14 @@ public class ClaimRunSettingsTests
         var res = await owner.PostFormAsync(
             "/admin/settings",
             "/admin/settings",
-            Form(new() { ["ClaimRunWorkers"] = "6", ["ClaimRunKeepDays"] = "60" })
+            Form(new() { ["ClaimRunWorkers"] = "6", ["ClaimRunKeepDays"] = "60", ["ClaimPollSeconds"] = "12" })
         );
 
         Assert.Equal(HttpStatusCode.Redirect, res.StatusCode);
         var s = await Settings(f);
         Assert.Equal(6, s.ClaimRunWorkers);
         Assert.Equal(60, s.ClaimRunKeepDays);
+        Assert.Equal(12, s.ClaimPollSeconds);
     }
 
     [Theory]
@@ -87,6 +90,8 @@ public class ClaimRunSettingsTests
     [InlineData("ClaimRunWorkers", "9")]
     [InlineData("ClaimRunKeepDays", "0")]
     [InlineData("ClaimRunKeepDays", "91")]
+    [InlineData("ClaimPollSeconds", "0")]
+    [InlineData("ClaimPollSeconds", "31")]
     public async Task Out_of_range_values_are_rejected_and_not_persisted(string field, string value)
     {
         var fake = new FakeMightPulseClient();
@@ -110,7 +115,7 @@ public class ClaimRunSettingsTests
         var fake = new FakeMightPulseClient();
         fake.Alliance.Returns(new AllianceDto { Tag = "ABC" });
         using var f = FactoryWith(fake);
-        await f.Services.GetRequiredService<ISiteSettingsService>().SaveAsync(new SiteSettings { ClaimRunWorkers = 3, ClaimRunKeepDays = 20 });
+        await f.Services.GetRequiredService<ISiteSettingsService>().SaveAsync(new SiteSettings { ClaimRunWorkers = 3, ClaimRunKeepDays = 20, ClaimPollSeconds = 15 });
         var owner = await AdminSession.SignedInAsync(f);
 
         var res = await owner.PostFormAsync("/admin/settings", "/admin/settings", Form());
@@ -119,6 +124,7 @@ public class ClaimRunSettingsTests
         var s = await Settings(f);
         Assert.Equal(3, s.ClaimRunWorkers);
         Assert.Equal(20, s.ClaimRunKeepDays);
+        Assert.Equal(15, s.ClaimPollSeconds);
     }
 
     [Fact]
@@ -131,6 +137,7 @@ public class ClaimRunSettingsTests
 
         AssertInputBounds(html, "ClaimRunWorkers", 1, 8);
         AssertInputBounds(html, "ClaimRunKeepDays", 1, 90);
+        AssertInputBounds(html, "ClaimPollSeconds", 1, 30);
     }
 
     private static void AssertInputBounds(string html, string name, int min, int max)

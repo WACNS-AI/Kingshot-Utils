@@ -78,7 +78,9 @@
         try {
             reloads = parseInt(window.sessionStorage.getItem(reloadKey), 10) || 0;
         } catch (e) { /* storage blocked: no count */ }
-        if (!isNaN(seconds) && reloads < MAX_AUTO_RELOADS) {
+        // A Home card following a claim run polls for it instead (see "kc batch 2: home"), so the page does not reload under it.
+        var claimPolled = !!(window.fetch && document.querySelector('[data-claim-run][data-claim-status="queued"], [data-claim-run][data-claim-status="running"]'));
+        if (!isNaN(seconds) && reloads < MAX_AUTO_RELOADS && !claimPolled) {
             seconds = Math.min(Math.max(seconds, 1), 300);
             setTimeout(function () {
                 try {
@@ -745,10 +747,17 @@
 })();
 
 /* ==== kc batch 2: home ==== */
-// The gift claim: the first submit disables its button and marks it busy, so a double tap cannot send the claim twice.
-// A page restored from the back-forward cache gets its button back.
+// The gift claim. The first submit disables its button and marks it busy, so a double tap cannot send the claim twice;
+// a page restored from the back-forward cache gets its button back. While a claim run is active the card follows it:
+// it asks /claims/run/{id} every data-poll-seconds, shows "Claiming... n of m", and when the run ends swaps in the
+// fresh card from "/" (same-origin only) and moves focus to its result. After three failed requests in a row it stops
+// and shows the card's Reload button. Without fetch, or without scripts, the page's retry-after reload does the job.
 (function () {
     "use strict";
+
+    var MAX_ERRORS = 3;
+    var timer = null;
+    var errors = 0;
 
     function claimButton(form) {
         return form.querySelector('button[type="submit"]');
@@ -771,8 +780,153 @@
     }
 
     // Bound on the form itself (not on document), so it does not compete with the page-wide submit handlers above.
+    function guardForms(root) {
+        Array.prototype.forEach.call(root.querySelectorAll('form[action="/home/claim"]'), guard);
+    }
+
+    function activeCard() {
+        var card = document.getElementById("gift-card");
+        var status = card && card.getAttribute("data-claim-status");
+        if (card && /^\d+$/.test(card.getAttribute("data-claim-run") || "") && (status === "queued" || status === "running")) {
+            return card;
+        }
+        return null;
+    }
+
+    function pollDelay(card) {
+        var seconds = parseInt(card.getAttribute("data-poll-seconds"), 10);
+        return Math.min(Math.max(isNaN(seconds) ? 2 : seconds, 1), 30) * 1000;
+    }
+
+    function stop() {
+        if (timer) {
+            window.clearTimeout(timer);
+            timer = null;
+        }
+    }
+
+    function schedule(card) {
+        stop();
+        timer = window.setTimeout(poll, pollDelay(card));
+    }
+
+    function giveUp(card) {
+        stop();
+        var button = card.querySelector("[data-claim-reload]");
+        if (button) {
+            button.hidden = false;
+            button.addEventListener("click", function () {
+                window.location.reload();
+            });
+        }
+    }
+
+    function showProgress(card, data) {
+        var box = card.querySelector("[data-claim-progress]");
+        var line = box && box.querySelector("p");
+        var template = box && box.getAttribute("data-progress-text");
+        if (!line || !template || !data || !Array.isArray(data.codes)) {
+            return;
+        }
+        var done = data.codes.filter(function (c) {
+            return c && c.result !== null && c.result !== undefined;
+        }).length;
+        var text = template.replace("{0}", String(done)).replace("{1}", String(data.codes.length));
+        if (line.textContent !== text) {
+            line.textContent = text;
+        }
+    }
+
+    function failed(card) {
+        errors += 1;
+        if (errors >= MAX_ERRORS) {
+            giveUp(card);
+        } else {
+            schedule(card);
+        }
+    }
+
+    // The run ended: take the server's card for it (its result block, or its button again) and focus the result.
+    function refreshCard(card) {
+        fetch("/", { credentials: "same-origin", headers: { Accept: "text/html" } })
+            .then(function (response) {
+                if (!response.ok || new URL(response.url, window.location.href).origin !== window.location.origin) {
+                    throw new Error("card");
+                }
+                return response.text();
+            })
+            .then(function (html) {
+                var fresh = new DOMParser().parseFromString(html, "text/html").getElementById("gift-card");
+                var current = document.getElementById("gift-card");
+                if (!current) {
+                    return;
+                }
+                if (!fresh) {
+                    throw new Error("card");
+                }
+                var next = document.importNode(fresh, true);
+                current.replaceWith(next);
+                guardForms(next);
+                errors = 0;
+                var result = next.querySelector('[role="status"]');
+                if (result) {
+                    result.setAttribute("tabindex", "-1");
+                    result.focus({ preventScroll: true });
+                }
+                start();
+            })
+            .catch(function () {
+                failed(card);
+            });
+    }
+
+    function poll() {
+        timer = null;
+        var card = activeCard();
+        if (!card) {
+            return;
+        }
+        fetch("/claims/run/" + card.getAttribute("data-claim-run"), {
+            credentials: "same-origin",
+            cache: "no-store",
+            headers: { Accept: "application/json" }
+        })
+            .then(function (response) {
+                if (!response.ok) {
+                    throw new Error("status");
+                }
+                return response.json();
+            })
+            .then(function (data) {
+                if (!document.body.contains(card)) {
+                    return; // the card was replaced or removed meanwhile
+                }
+                errors = 0;
+                showProgress(card, data);
+                if (data && (data.status === "queued" || data.status === "running")) {
+                    schedule(card);
+                } else {
+                    refreshCard(card);
+                }
+            })
+            .catch(function () {
+                if (document.body.contains(card)) {
+                    failed(card);
+                }
+            });
+    }
+
+    function start() {
+        stop();
+        var card = activeCard();
+        if (card && window.fetch && window.DOMParser) {
+            schedule(card);
+        }
+    }
+
     if (document.querySelectorAll) {
-        Array.prototype.forEach.call(document.querySelectorAll('form[action="/home/claim"]'), guard);
+        guardForms(document);
+        start();
     }
 
     window.addEventListener("pageshow", function (event) {
@@ -788,6 +942,9 @@
                 button.disabled = false;
             }
         });
+        // A page restored from the cache has lost its timers (and its run may have ended): start over.
+        errors = 0;
+        start();
     });
 })();
 /* ==== end kc batch 2 ==== */

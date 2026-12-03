@@ -217,6 +217,8 @@ public sealed class AdminController(
             errors.Add("ClaimRunWorkersRange");
         if (form.ClaimRunKeepDays is { } claimKeep && !InRange(claimKeep, SiteSettings.MinClaimRunKeepDays, SiteSettings.MaxClaimRunKeepDays))
             errors.Add("ClaimRunKeepDaysRange");
+        if (form.ClaimPollSeconds is { } claimPoll && !InRange(claimPoll, SiteSettings.MinClaimPollSeconds, SiteSettings.MaxClaimPollSeconds))
+            errors.Add("ClaimPollSecondsRange");
 
         var cultures = (form.EnabledCultures ?? "")
             .Split(CultureSeparators, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
@@ -313,6 +315,7 @@ public sealed class AdminController(
                 ImageQueueLimit = form.ImageQueueLimit ?? current.ImageQueueLimit,
                 ClaimRunWorkers = form.ClaimRunWorkers ?? current.ClaimRunWorkers,
                 ClaimRunKeepDays = form.ClaimRunKeepDays ?? current.ClaimRunKeepDays,
+                ClaimPollSeconds = form.ClaimPollSeconds ?? current.ClaimPollSeconds,
             },
             ct
         );

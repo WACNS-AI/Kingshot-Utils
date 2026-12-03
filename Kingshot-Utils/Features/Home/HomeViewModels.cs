@@ -65,7 +65,14 @@ public sealed record KingdomSummaryVm(int Kid, string? Name, long? Power, int? P
 /// <see cref="GovernorName"/> and <see cref="ToRedeem"/> come from the "you" section (<see cref="ToRedeem"/> only when
 /// <see cref="Case"/> is <see cref="ClaimCase.Ready"/>). <see cref="ClaimCap"/> is the most codes one claim run sends.
 /// </summary>
-public sealed record GiftCardVm(long ActiveCount, string? NewestCode, ClaimCase Case, string? GovernorName, int? ToRedeem, int ClaimCap);
+public sealed record GiftCardVm(long ActiveCount, string? NewestCode, ClaimCase Case, string? GovernorName, int? ToRedeem, int ClaimCap)
+{
+    /// <summary>The visitor's claim run while it is active or just ended; null otherwise.</summary>
+    public GiftCodes.Runs.ClaimRun? Run { get; init; }
+
+    /// <summary>Seconds between the card's checks on an active run (the owner's setting).</summary>
+    public int PollSeconds { get; init; }
+}
 
 /// <summary>One upcoming event. Times are UTC ISO-8601 with Z.</summary>
 public sealed record EventItemVm(string Name, string? Category, string BeginIso, string? EndIso);

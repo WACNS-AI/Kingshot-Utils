@@ -2734,4 +2734,9 @@
   <data name="Admin.Settings.ClaimRunKeepDaysHelp" xml:space="preserve"><value>Finished claim runs and their per-code results are deleted after this many days. 1 to 90.</value></data>
   <data name="Admin.Error.ClaimRunWorkersRange" xml:space="preserve"><value>The number of claim runs at once must be a whole number from 1 to 8.</value></data>
   <data name="Admin.Error.ClaimRunKeepDaysRange" xml:space="preserve"><value>The days to keep claim runs must be a whole number from 1 to 90.</value></data>
+  <data name="Admin.Settings.ClaimPollSeconds" xml:space="preserve"><value>Seconds between claim progress checks</value></data>
+  <data name="Admin.Settings.ClaimPollSecondsHelp" xml:space="preserve"><value>How often the Home page asks how a running claim is doing. 1 to 30.</value></data>
+  <data name="Admin.Error.ClaimPollSecondsRange" xml:space="preserve"><value>The seconds between claim progress checks must be a whole number from 1 to 30.</value></data>
+  <data name="Home.Claim.Progress" xml:space="preserve"><value>Claiming… {0} of {1}</value></data>
+  <data name="Home.Claim.Interrupted" xml:space="preserve"><value>The claim was interrupted. Start it again to finish.</value></data>
 </root>
