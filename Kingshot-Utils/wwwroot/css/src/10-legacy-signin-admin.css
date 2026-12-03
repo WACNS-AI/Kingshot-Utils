@@ -4,9 +4,9 @@
   margin-inline: auto;
   margin-block: 8vh 0;
   padding: 24px 20px;
-  border: 1px solid var(--ks-hairline);
+  border: 1px solid var(--ks-line);
   border-radius: var(--ks-radius);
-  background: var(--ks-card);
+  background: var(--ks-panel);
 }
 
 .signin .page-title {
@@ -48,8 +48,8 @@
 
 .admin-eyebrow {
   margin: 0 0 2px;
-  color: var(--ks-mute);
-  font-size: var(--ks-text-sm);
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-xs);
   font-weight: 600;
   letter-spacing: var(--ks-tracking-label);
   text-transform: uppercase;
@@ -77,9 +77,9 @@
 .admin-card {
   min-inline-size: 0;
   padding: 12px;
-  border: 1px solid var(--ks-hairline);
+  border: 1px solid var(--ks-line);
   border-radius: var(--ks-radius);
-  background: var(--ks-card);
+  background: var(--ks-panel);
 }
 
 .admin-card > :last-child {
@@ -143,8 +143,8 @@
 }
 
 .admin-fold-hint {
-  color: var(--ks-mute);
-  font-size: var(--ks-text-sm);
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-xs);
 }
 
 .admin-fold[open] > summary .summary-chevron {
@@ -182,13 +182,13 @@
 }
 
 .btn.admin-btn-danger {
-  border-color: var(--ks-wool-madder);
-  color: var(--ks-wool-madder);
+  border-color: var(--ks-enemy);
+  color: var(--ks-enemy);
 }
 
 .btn.admin-btn-danger:hover,
 .btn.admin-btn-danger:active {
-  border-color: var(--ks-wool-madder);
+  border-color: var(--ks-enemy);
   background: var(--ks-enemy);
   color: var(--ks-on-gold);
 }
@@ -202,7 +202,7 @@
 }
 
 .admin-kv dt {
-  color: var(--ks-mute);
+  color: var(--ks-text-mute);
   font-weight: 500;
 }
 
@@ -285,7 +285,7 @@
 .admin-form:has(+ .admin-access) {
   margin-block-end: 28px;
   padding-block-end: 28px;
-  border-block-end: 1px solid var(--ks-hairline);
+  border-block-end: 1px solid var(--ks-line);
 }
 
 .admin-access {
@@ -311,21 +311,21 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 10px;
-  color: var(--ks-ink);
+  color: var(--ks-text);
   opacity: 0.85;
 }
 
 .admin-access .chip {
   min-block-size: 28px;
   padding-block: 2px;
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
 }
 
 .admin-row {
   display: grid;
   gap: 14px;
   padding-block: 20px;
-  border-block-end: 1px solid var(--ks-hairline);
+  border-block-end: 1px solid var(--ks-line);
 }
 
 .admin-row:first-child {
@@ -360,7 +360,7 @@
 
 .admin-status-item {
   padding-block: 16px;
-  border-block-end: 1px solid var(--ks-hairline);
+  border-block-end: 1px solid var(--ks-line);
 }
 
 .admin-status-item:first-child {
@@ -387,7 +387,7 @@
 }
 
 .admin-status code {
-  color: var(--ks-ink);
+  color: var(--ks-text);
   font-size: var(--ks-text-md);
   letter-spacing: 0.02em;
 }
@@ -417,9 +417,9 @@
   inline-size: 100%;
   block-size: 14px;
   overflow: hidden;
-  border: 1px solid var(--ks-hairline);
+  border: 1px solid var(--ks-line);
   border-radius: 3px;
-  background: var(--ks-track);
+  background: var(--ks-line);
 }
 
 .fill-bar {

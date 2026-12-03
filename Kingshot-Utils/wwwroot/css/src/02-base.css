@@ -8,7 +8,7 @@ body {
   min-block-size: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: var(--ks-linen);
+  background-color: var(--ks-bg);
   /* subtle 3px grid texture */
   background-image:
     radial-gradient(ellipse 80% 50% at 50% -10%, var(--ks-bg-glow), transparent 70%),
@@ -17,12 +17,12 @@ body {
   caret-color: var(--ks-action);
   accent-color: var(--ks-action);
   overflow-x: clip;
-  scrollbar-color: var(--ks-stitch) var(--ks-linen);
+  scrollbar-color: var(--ks-text-faint) var(--ks-bg);
 }
 
 ::selection {
-  background: var(--ks-tint-woad);
-  color: var(--ks-ink);
+  background: var(--ks-tint-info);
+  color: var(--ks-text);
 }
 
 a {
@@ -53,10 +53,10 @@ h1, h2, h3 {
   min-block-size: 44px;
   inset-inline-start: var(--ks-gutter);
   inset-block-start: -100px;
-  z-index: 1100;
+  z-index: var(--ks-z-skip);
   padding: 0.6rem 1rem;
-  background: var(--ks-card);
-  color: var(--ks-ink);
+  background: var(--ks-panel);
+  color: var(--ks-text);
   border-radius: var(--ks-radius);
   box-shadow: var(--ks-shadow-raised);
 }

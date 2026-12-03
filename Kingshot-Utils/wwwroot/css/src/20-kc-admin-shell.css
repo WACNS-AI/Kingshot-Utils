@@ -147,7 +147,7 @@
 .admin-sheet-label {
   flex: none;
   color: var(--ks-text-mute);
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
   letter-spacing: var(--ks-tracking-label);
   text-transform: uppercase;
 }
@@ -223,7 +223,7 @@
   border-radius: 999px;
   background: color-mix(in srgb, var(--status-tone) 14%, var(--ks-panel));
   color: var(--status-tone);
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
   font-weight: 600;
   line-height: 1.2;
 }
@@ -251,7 +251,7 @@
 
 .admin-card .admin-fold {
   border: 0;
-  border-block-start: 1px solid var(--ks-hairline);
+  border-block-start: 1px solid var(--ks-line);
   border-radius: 0;
   background: none;
 }
@@ -277,7 +277,7 @@
 
 .admin-item {
   --item-tone: var(--ks-info);
-  --item-text: var(--ks-ink);
+  --item-text: var(--ks-text);
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
@@ -336,7 +336,7 @@
 .admin-item-summary {
   grid-area: summary;
   color: var(--ks-text-mute);
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
 }
 
 .admin-item-chip {
@@ -353,7 +353,7 @@
   align-items: center;
   gap: 4px;
   color: var(--ks-text-faint);
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
 }
 
 .admin-item-go::after {
@@ -384,7 +384,7 @@
 .admin-actionbar {
   position: sticky;
   inset-block-end: calc(var(--ks-tabbar-h) + env(safe-area-inset-bottom, 0px) + 8px);
-  z-index: 5;
+  z-index: var(--ks-z-sticky);
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;

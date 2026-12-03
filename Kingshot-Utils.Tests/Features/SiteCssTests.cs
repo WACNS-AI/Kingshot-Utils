@@ -109,9 +109,9 @@ public class SiteCssTests
     [InlineData("--ks-ember", "--ks-panel")]
     [InlineData("--ks-on-gold", "--ks-enemy")]
     [InlineData("--ks-on-gold", "--ks-ember")]
-    [InlineData("--ks-on-gold", "--ks-wool-woad")]
+    [InlineData("--ks-on-gold", "--ks-series-1")]
     [InlineData("--ks-on-gold", "--ks-action")]
-    [InlineData("--ks-wool-rose", "--ks-panel")]
+    [InlineData("--ks-series-5", "--ks-panel")]
     public void Text_pairs_meet_AA(string foreground, string background)
     {
         var tokens = RootTokens(SiteCss);
@@ -466,7 +466,6 @@ public class SiteCssTests
         {
             var body = RuleBody(css, selector);
             Assert.Contains("var(--ks-gold)", body);
-            Assert.DoesNotContain("--ks-wool-woad", body);
             Assert.DoesNotContain("--ks-info", body);
             Assert.DoesNotContain("--ks-series-1", body);
         }

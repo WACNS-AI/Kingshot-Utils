@@ -43,8 +43,8 @@
   --bs-btn-active-bg: var(--ks-action-hover);
   --bs-btn-active-border-color: var(--ks-action-hover);
   --bs-btn-disabled-color: var(--ks-on-gold);
-  --bs-btn-disabled-bg: var(--ks-stitch);
-  --bs-btn-disabled-border-color: var(--ks-stitch);
+  --bs-btn-disabled-bg: var(--ks-text-faint);
+  --bs-btn-disabled-border-color: var(--ks-text-faint);
   --bs-btn-focus-shadow-rgb: var(--ks-action-rgb);
 }
 
@@ -65,8 +65,8 @@
 }
 
 .card {
-  --bs-card-bg: var(--ks-card);
-  --bs-card-border-color: var(--ks-hairline);
+  --bs-card-bg: var(--ks-panel);
+  --bs-card-border-color: var(--ks-line);
   --bs-card-border-radius: var(--ks-radius);
   --bs-card-spacer-x: 0.75rem;
   --bs-card-spacer-y: 0.75rem;
@@ -76,7 +76,7 @@
 .table {
   --bs-table-bg: transparent;
   --bs-table-color: var(--ks-text);
-  --bs-table-border-color: var(--ks-hairline);
+  --bs-table-border-color: var(--ks-line);
   --bs-table-striped-bg: color-mix(in srgb, var(--ks-text) 3%, transparent);
   --bs-table-hover-bg: color-mix(in srgb, var(--ks-text) 5%, transparent);
   font-variant-numeric: tabular-nums;
@@ -84,9 +84,9 @@
 
 .form-control,
 .form-select {
-  background-color: var(--ks-card);
+  background-color: var(--ks-panel);
   color: var(--ks-text);
-  border-color: var(--ks-hairline);
+  border-color: var(--ks-line);
   min-block-size: 44px;
 }
 
@@ -97,12 +97,12 @@
 }
 
 .dropdown-menu {
-  --bs-dropdown-bg: var(--ks-card);
-  --bs-dropdown-border-color: var(--ks-hairline);
+  --bs-dropdown-bg: var(--ks-panel);
+  --bs-dropdown-border-color: var(--ks-line);
   --bs-dropdown-border-radius: var(--ks-radius);
   --bs-dropdown-link-color: var(--ks-text);
   --bs-dropdown-link-hover-bg: var(--ks-panel-raised);
-  --bs-dropdown-link-active-bg: var(--ks-tint-woad);
+  --bs-dropdown-link-active-bg: var(--ks-tint-info);
   --bs-dropdown-link-active-color: var(--ks-text);
   --bs-dropdown-box-shadow: var(--ks-shadow-raised);
   --bs-dropdown-item-padding-y: 0.6rem;

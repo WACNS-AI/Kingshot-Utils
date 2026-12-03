@@ -12,7 +12,7 @@
 }
 
 .admin-facts dt {
-  color: var(--ks-mute);
+  color: var(--ks-text-mute);
   font-weight: 600;
 }
 
@@ -25,10 +25,10 @@
   max-block-size: 60vh;
   overflow: auto;
   padding: 12px;
-  border: 1px solid var(--ks-hairline);
+  border: 1px solid var(--ks-line);
   border-radius: 8px;
-  background: var(--ks-card);
-  color: var(--ks-ink);
+  background: var(--ks-panel);
+  color: var(--ks-text);
   font-size: 0.8125rem;
   line-height: 1.45;
   white-space: pre-wrap;
@@ -49,7 +49,7 @@
   border: 1px solid transparent;
   border-radius: 4px;
   background: transparent;
-  color: var(--ks-mute);
+  color: var(--ks-text-mute);
   vertical-align: middle;
   cursor: pointer;
 }
@@ -70,8 +70,8 @@
 
 .copy-btn:hover,
 .copy-btn:focus-visible {
-  border-color: var(--ks-hairline);
-  color: var(--ks-ink);
+  border-color: var(--ks-line);
+  color: var(--ks-text);
 }
 
 .copy-btn svg {
@@ -92,7 +92,7 @@
 }
 
 .copy-btn[data-copied] {
-  color: var(--ks-sage-ink);
+  color: var(--ks-win);
 }
 
 /* ------------------------------------------------------- busy placeholders -- */
@@ -110,7 +110,7 @@ main[aria-busy="true"] .stat-strip::before {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(90deg, transparent, var(--ks-shimmer), transparent) var(--ks-track);
+  background: linear-gradient(90deg, transparent, var(--ks-shimmer), transparent) var(--ks-line);
   background-size: 200% 100%;
   opacity: 0.7;
   animation: skeleton 1.2s linear infinite;
@@ -150,7 +150,7 @@ main[aria-busy="true"] .stat-strip::before {
 
 /* ---------------------------------------------------------------- event sign-ups and the game calendar */
 .signup-withdraw { margin-block: 8px 24px; }
-.signup-qr { display: block; inline-size: 180px; block-size: 180px; padding: 8px; background: var(--ks-qr-paper); border: 1px solid var(--ks-hairline); border-radius: var(--ks-radius-sm); }
+.signup-qr { display: block; inline-size: 180px; block-size: 180px; padding: 8px; background: var(--ks-qr-paper); border: 1px solid var(--ks-line); border-radius: var(--ks-radius-sm); }
 
 .signup-hours { margin: 0; padding: 0; border: 0; }
 .hour-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
@@ -160,9 +160,9 @@ main[aria-busy="true"] .stat-strip::before {
   display: block;
   padding-block: 10px;
   text-align: center;
-  border: 1px solid var(--ks-hairline);
+  border: 1px solid var(--ks-line);
   border-radius: var(--ks-radius-sm);
-  background: var(--ks-card);
+  background: var(--ks-panel);
   font-variant-numeric: tabular-nums;
 }
 .hour-chip input:checked + span { background: var(--ks-action); border-color: var(--ks-action); color: var(--ks-on-gold); font-weight: 600; }
@@ -179,7 +179,7 @@ main[aria-busy="true"] .stat-strip::before {
 .lineup-teams { display: grid; gap: 16px; margin-block: 16px; }
 .lineup-team .panel-title { display: flex; justify-content: space-between; gap: 8px; }
 .lineup-list { display: grid; gap: 6px; margin: 0 0 12px; padding: 0; list-style: none; }
-.lineup-member { display: grid; gap: 2px 12px; padding-block: 6px; border-block-end: 1px solid var(--ks-hairline); }
+.lineup-member { display: grid; gap: 2px 12px; padding-block: 6px; border-block-end: 1px solid var(--ks-line); }
 .lineup-member:last-child { border-block-end: 0; }
 .lineup-name { font-weight: 600; }
 .lineup-move { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -213,8 +213,8 @@ main[aria-busy="true"] .stat-strip::before {
 }
 
 .history-changes dt {
-  color: var(--ks-mute);
-  font-size: var(--ks-text-sm);
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-xs);
   font-weight: 600;
 }
 
@@ -266,11 +266,11 @@ main[aria-busy="true"] .stat-strip::before {
 }
 
 .change--up {
-  color: var(--ks-ink);
+  color: var(--ks-text);
 }
 
 .change--down {
-  color: var(--ks-mute);
+  color: var(--ks-text-mute);
 }
 
 .watch-form {
@@ -323,7 +323,7 @@ a.chip::after {
 }
 .hour-local {
   display: block;
-  color: var(--ks-mute);
+  color: var(--ks-text-mute);
   font-size: var(--ks-text-xs);
   font-weight: 400;
 }
@@ -333,7 +333,7 @@ a.chip::after {
 }
 
 .hour-chip input:checked + span .hour-local {
-  color: var(--ks-on-indigo);
+  color: var(--ks-text);
 }
 
 /* Hero gear folds under each hero card: the profile reads as heroes first, gear on demand. */
@@ -450,9 +450,9 @@ a.chip::after {
 .suggest {
   margin-block-start: 6px;
   overflow: hidden;
-  border: 1px solid var(--ks-hairline);
+  border: 1px solid var(--ks-line);
   border-radius: var(--ks-radius);
-  background: var(--ks-card);
+  background: var(--ks-panel);
 }
 
 .suggest-list {
@@ -462,7 +462,7 @@ a.chip::after {
 }
 
 .suggest-list li + li {
-  border-block-start: 1px solid var(--ks-hairline);
+  border-block-start: 1px solid var(--ks-line);
 }
 
 .suggest-item {
@@ -473,13 +473,13 @@ a.chip::after {
   gap: 2px 12px;
   min-block-size: 48px;
   padding: 8px 12px;
-  color: var(--ks-ink);
+  color: var(--ks-text);
   text-decoration: none;
 }
 
 .suggest-item:hover,
 .suggest-item.is-active {
-  background: var(--ks-tint-woad);
+  background: var(--ks-tint-info);
 }
 
 .suggest-item:focus-visible {
@@ -497,8 +497,8 @@ a.chip::after {
   display: inline-flex;
   flex-wrap: wrap;
   gap: 2px 10px;
-  color: var(--ks-mute);
-  font-size: var(--ks-text-sm);
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-xs);
   font-variant-numeric: tabular-nums;
 }
 
@@ -516,7 +516,7 @@ a.chip::after {
 .suggest-hint {
   margin: 0;
   padding: 10px 12px;
-  color: var(--ks-mute);
-  font-size: var(--ks-text-sm);
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-xs);
 }
 

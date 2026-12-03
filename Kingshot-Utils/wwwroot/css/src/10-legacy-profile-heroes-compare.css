@@ -9,9 +9,9 @@
   flex: none;
   inline-size: 72px;
   block-size: 72px;
-  border: 1px solid var(--ks-hairline);
+  border: 1px solid var(--ks-line);
   border-radius: var(--ks-radius);
-  background: var(--ks-linen-deep);
+  background: var(--ks-panel-raised);
   object-fit: cover;
 }
 
@@ -30,7 +30,7 @@
   align-items: center;
   gap: 2px 14px;
   margin: 0;
-  color: var(--ks-mute);
+  color: var(--ks-text-mute);
 }
 
 .profile-sub a {
@@ -45,9 +45,9 @@
   margin-inline-start: 4px;
   padding: 0 6px;
   border-radius: var(--ks-radius-sm);
-  background: var(--ks-tint-indigo);
-  color: var(--ks-ink);
-  font-size: var(--ks-text-sm);
+  background: var(--ks-tint-info);
+  color: var(--ks-text);
+  font-size: var(--ks-text-xs);
   font-weight: 600;
 }
 
@@ -58,14 +58,14 @@
   gap: 1px;
   margin: 16px 0 0;
   overflow: hidden;
-  border: 1px solid var(--ks-hairline);
+  border: 1px solid var(--ks-line);
   border-radius: var(--ks-radius);
-  background: var(--ks-hairline);
+  background: var(--ks-line);
 }
 
 .stat {
   padding: 10px 14px 12px;
-  background: var(--ks-card);
+  background: var(--ks-panel);
 }
 
 .stat[data-stat="coordinates"] {
@@ -73,8 +73,8 @@
 }
 
 .stat dt {
-  color: var(--ks-mute);
-  font-size: var(--ks-text-sm);
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-xs);
   font-weight: 500;
 }
 
@@ -113,9 +113,9 @@
 
 .hero-card {
   min-inline-size: 0;
-  border: 1px solid var(--ks-hairline);
+  border: 1px solid var(--ks-line);
   border-radius: var(--ks-radius);
-  background: var(--ks-card);
+  background: var(--ks-panel);
 }
 
 .hero-head {
@@ -130,7 +130,7 @@
   inline-size: 48px;
   block-size: 48px;
   border-radius: 6px;
-  background: var(--ks-linen-deep);
+  background: var(--ks-panel-raised);
   object-fit: cover;
 }
 
@@ -151,7 +151,7 @@
   align-items: center;
   gap: 4px 12px;
   margin: 2px 0 0;
-  color: var(--ks-mute);
+  color: var(--ks-text-mute);
   font-variant-numeric: tabular-nums;
 }
 
@@ -165,13 +165,13 @@
 .pip {
   inline-size: 7px;
   block-size: 7px;
-  background: var(--ks-track);
+  background: var(--ks-line);
   transform: rotate(45deg);
 }
 
 .pip--on {
-  background: var(--ks-wool-weld);
-  box-shadow: 0 0 0 1px var(--ks-weld-ink);
+  background: var(--ks-gold);
+  box-shadow: 0 0 0 1px var(--ks-gold-bright);
 }
 
 .hero-facts {
@@ -187,7 +187,7 @@
 }
 
 .hero-facts dt {
-  color: var(--ks-mute);
+  color: var(--ks-text-mute);
   font-weight: 400;
 }
 
@@ -208,13 +208,13 @@
   min-inline-size: 24px;
   padding-inline: 4px;
   border-radius: var(--ks-radius-sm);
-  background: var(--ks-tint-woad);
+  background: var(--ks-tint-info);
   text-align: center;
   font-weight: 600;
 }
 
 .gear-table {
-  border-block-start: 1px solid var(--ks-hairline);
+  border-block-start: 1px solid var(--ks-line);
 }
 
 .gear-table th,
@@ -251,7 +251,7 @@
 }
 
 .quality-swatch--red {
-  background: var(--ks-wool-madder);
+  background: var(--ks-enemy);
 }
 
 /* ------------------------------------------------------------ compare -- */
@@ -281,19 +281,19 @@
 }
 
 .compare-table tbody tr:hover > * {
-  background-color: var(--ks-linen);
+  background-color: var(--ks-bg);
 }
 
 .compare-table .cell-sticky {
   position: sticky;
   inset-inline-start: 0;
-  z-index: 1;
-  background-color: var(--ks-card);
-  box-shadow: inset -1px 0 0 var(--ks-hairline);
+  z-index: var(--ks-z-raised);
+  background-color: var(--ks-panel);
+  box-shadow: inset -1px 0 0 var(--ks-line);
 }
 
 .compare-table .cell-sticky:dir(rtl) {
-  box-shadow: inset 1px 0 0 var(--ks-hairline);
+  box-shadow: inset 1px 0 0 var(--ks-line);
 }
 
 .compare-table thead th {
@@ -314,7 +314,7 @@
 }
 
 .sort-btn:hover {
-  color: var(--ks-ink);
+  color: var(--ks-text);
 }
 
 .sort-icon {
@@ -332,7 +332,7 @@
 
 th[aria-sort="ascending"],
 th[aria-sort="descending"] {
-  color: var(--ks-ink);
+  color: var(--ks-text);
 }
 
 th[aria-sort="ascending"] .sort-up,

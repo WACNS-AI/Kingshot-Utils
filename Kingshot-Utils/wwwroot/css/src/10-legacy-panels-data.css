@@ -3,9 +3,9 @@
 .panel {
   min-inline-size: 0;
   padding: 16px;
-  border: 1px solid var(--ks-hairline);
+  border: 1px solid var(--ks-line);
   border-radius: var(--ks-radius);
-  background: var(--ks-card);
+  background: var(--ks-panel);
 }
 
 .panel--flush {
@@ -61,13 +61,13 @@
 }
 
 .form-control.is-invalid:focus {
-  box-shadow: 0 0 0 0.2rem var(--ks-tint-madder);
+  box-shadow: 0 0 0 0.2rem var(--ks-tint-enemy);
 }
 
 .field-error {
   margin: 6px 0 0;
   color: var(--ks-state-loss);
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
   font-weight: 500;
 }
 
@@ -78,7 +78,7 @@
 /* -------------------------------------------------------------- data -- */
 /* Not-available values: never a fake zero. */
 .na {
-  color: var(--ks-mute);
+  color: var(--ks-text-mute);
   font-weight: 400;
 }
 
@@ -91,16 +91,16 @@
    cover scrolls with the content and hides the shadow once the last column is in view. */
 .panel.table-responsive {
   background:
-    linear-gradient(to left, var(--ks-card) 30%, transparent) right center / 40px 100% no-repeat local,
+    linear-gradient(to left, var(--ks-panel) 30%, transparent) right center / 40px 100% no-repeat local,
     linear-gradient(to left, color-mix(in srgb, var(--ks-shade) 16%, transparent), transparent) right center / 14px 100% no-repeat scroll,
-    var(--ks-card);
+    var(--ks-panel);
 }
 
 .panel.table-responsive:dir(rtl) {
   background:
-    linear-gradient(to right, var(--ks-card) 30%, transparent) left center / 40px 100% no-repeat local,
+    linear-gradient(to right, var(--ks-panel) 30%, transparent) left center / 40px 100% no-repeat local,
     linear-gradient(to right, color-mix(in srgb, var(--ks-shade) 16%, transparent), transparent) left center / 14px 100% no-repeat scroll,
-    var(--ks-card);
+    var(--ks-panel);
 }
 
 /* .data-table: tables at one type size; hierarchy comes from weight and colour. */
@@ -116,13 +116,13 @@
 .data-table th,
 .data-table td {
   padding: 9px 12px;
-  border-block-end: 1px solid var(--ks-hairline);
+  border-block-end: 1px solid var(--ks-line);
   text-align: start;
   vertical-align: middle;
 }
 
 .data-table thead th {
-  color: var(--ks-mute);
+  color: var(--ks-text-mute);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -137,7 +137,7 @@
 
 .data-table tfoot th,
 .data-table tfoot td {
-  border-block-start: 1px solid var(--ks-ink);
+  border-block-start: 1px solid var(--ks-text);
   border-block-end: 0;
   font-weight: 700;
 }
@@ -149,7 +149,7 @@
 
 .data-table .cell-mute,
 .cell-mute {
-  color: var(--ks-mute);
+  color: var(--ks-text-mute);
   font-weight: 400;
 }
 
@@ -163,7 +163,7 @@
 
 .cell-sub {
   display: block;
-  color: var(--ks-mute);
+  color: var(--ks-text-mute);
   font-weight: 400;
 }
 

@@ -34,7 +34,7 @@
 /* Hidden until the sheen animation raises it, so with animation off no static band is left */
 .kc-hero > .kc-sheen {
   position: absolute;
-  z-index: 0;
+  z-index: var(--ks-z-base);
   inset-block: 0;
   inset-inline-start: 0;
   width: 30%;
@@ -46,12 +46,12 @@
 /* Hero content sits above the sheen and the embers */
 .kc-hero > * {
   position: relative;
-  z-index: 1;
+  z-index: var(--ks-z-raised);
 }
 
 .kc-hero > .kc-ember-field {
   position: absolute;
-  z-index: 0;
+  z-index: var(--ks-z-base);
 }
 
 .kc-section-title {
@@ -167,7 +167,7 @@
 }
 
 .kc-count-label {
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
   letter-spacing: 0.06em;
   color: var(--ks-text-mute);
 }
@@ -273,7 +273,7 @@
 
 .kc-feed-meta {
   display: block;
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
   color: var(--ks-text-mute);
 }
 
@@ -373,7 +373,7 @@
   border-radius: 999px;
   background: color-mix(in srgb, var(--ks-gold) 14%, transparent);
   color: var(--ks-gold-bright);
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
   font-weight: 600;
 }
 
@@ -410,7 +410,7 @@
 
 /* Tables, form controls and notices pick up the same tokens */
 .table thead th {
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
   letter-spacing: var(--ks-tracking-label);
   color: var(--ks-gold-bright);
   border-bottom-color: var(--ks-line-gold);

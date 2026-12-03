@@ -5,7 +5,7 @@
 .kc-feed-icon--sage { --kc-tone: var(--ks-cat-sage-edge); }
 .kc-chip--win { color: var(--ks-win); border-color: color-mix(in srgb, var(--ks-win) 45%, transparent); background: color-mix(in srgb, var(--ks-win) 14%, transparent); }
 .kc-chip--info { color: var(--ks-info); border-color: color-mix(in srgb, var(--ks-info) 45%, transparent); background: color-mix(in srgb, var(--ks-info) 14%, transparent); }
-.kc-ev-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; color: var(--ks-text-mute); font-size: var(--ks-text-sm); }
+.kc-ev-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; color: var(--ks-text-mute); font-size: var(--ks-text-xs); }
 .kc-ev-teams { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
 .kc-ev-stats { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin-block: 12px; }
 .kc-ev-sortbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-block: 8px; }

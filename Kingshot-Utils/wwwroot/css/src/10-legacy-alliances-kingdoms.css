@@ -19,7 +19,7 @@
 }
 
 .alliance-flag {
-  border-block-end: 4px solid var(--ally, var(--ks-hairline));
+  border-block-end: 4px solid var(--ally, var(--ks-line));
 }
 
 .alliance-fields {
@@ -52,7 +52,7 @@
 
 .alliance-compare tbody th {
   font-weight: 500;
-  color: var(--ks-mute);
+  color: var(--ks-text-mute);
 }
 
 .alliance-compare th,
@@ -89,7 +89,7 @@
   margin-block-start: 4px;
   overflow: hidden;
   border-radius: 2px;
-  background: var(--ks-track);
+  background: var(--ks-line);
 }
 
 .ally-bar-fill {
@@ -143,20 +143,20 @@
   align-items: center;
   min-block-size: 44px;
   padding-inline: 14px;
-  border: 1px solid var(--ks-hairline);
+  border: 1px solid var(--ks-line);
   border-radius: var(--ks-radius);
-  background: var(--ks-card);
+  background: var(--ks-panel);
   font-weight: 600;
 }
 
 .pager-link--off {
-  color: var(--ks-mute);
+  color: var(--ks-text-mute);
   background: transparent;
   border-style: dashed;
 }
 
 .pager-where {
-  color: var(--ks-mute);
+  color: var(--ks-text-mute);
 }
 
 .board-picker {
@@ -205,7 +205,7 @@
   justify-content: space-between;
   gap: 2px 16px;
   padding-block: 9px;
-  border-block-end: 1px solid var(--ks-hairline);
+  border-block-end: 1px solid var(--ks-line);
 }
 
 .fact:last-child {
@@ -213,7 +213,7 @@
 }
 
 .fact dt {
-  color: var(--ks-mute);
+  color: var(--ks-text-mute);
   font-weight: 400;
 }
 
@@ -238,9 +238,9 @@
   gap: 12px;
   min-block-size: 44px;
   padding: 10px 14px;
-  border: 1px solid var(--ks-hairline);
+  border: 1px solid var(--ks-line);
   border-radius: var(--ks-radius);
-  background: var(--ks-card);
+  background: var(--ks-panel);
 }
 
 .board-link-name {
@@ -248,7 +248,7 @@
 }
 
 .board-link-total {
-  color: var(--ks-mute);
+  color: var(--ks-text-mute);
   font-variant-numeric: tabular-nums;
 }
 
@@ -304,7 +304,7 @@
   display: flex;
   margin-block: 14px 4px;
   padding-block: 3px;
-  border-block: var(--ks-stitch-rule);
+  border-block: 2px dashed var(--ks-text-faint);
 }
 
 .kvk-split-home,
@@ -313,7 +313,7 @@
   animation: ks-stitch-in 700ms var(--ks-ease-out) both;
 }
 
-.kvk-split-home { background: var(--ks-wool-woad); flex: none; }
+.kvk-split-home { background: var(--ks-info); flex: none; }
 .kvk-split-opp { background: var(--ks-state-enemy); flex: 1 1 auto; }
 
 .kvk-split:dir(rtl) .kvk-split-home,
