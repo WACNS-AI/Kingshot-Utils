@@ -141,7 +141,8 @@ public sealed class JourneyPage
     {
         if (Page.Url != _checkedUrl)
             await CheckPageAsync();
-        Assert.Empty(_problems);
+        // Every problem is printed, so a failure names the page and the message, not just a count.
+        Assert.True(_problems.Count == 0, "Recorded problems:\n" + string.Join("\n", _problems));
     }
 
     /// <summary>
@@ -174,7 +175,7 @@ public sealed class JourneyPage
         page.Console += (_, message) =>
         {
             if (message.Type == "error")
-                Record($"console error on {page.Url}: {message.Text}");
+                Record($"console error on {page.Url}: {message.Text} (from {message.Location})");
         };
         page.PageError += (_, error) => Record($"uncaught page error on {page.Url}: {error}");
         page.Response += (_, response) =>

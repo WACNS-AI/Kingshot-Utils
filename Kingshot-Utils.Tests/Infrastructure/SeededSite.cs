@@ -56,6 +56,11 @@ public sealed class SeededSite : IAsyncDisposable
     /// <summary>A 32-hex trace id that has a request, an error and a log line recorded.</summary>
     public const string TraceId = "abcdef0123456789abcdef0123456789";
 
+    private const string SeededImageSource = "https://example.test/seeded.png";
+
+    /// <summary>The avatar the player fixture names (player_full.json).</summary>
+    private const string PlayerAvatarSource = "https://got-global-avatar.akamaized.net/avatar/2026/06/13/2OkABj_1781330412.png";
+
     private readonly Dictionary<string, string> _routeValues = new();
 
     private SeededSite(SiteFactory factory, FakeMightPulseClient mightPulse)
@@ -171,7 +176,9 @@ public sealed class SeededSite : IAsyncDisposable
         await SeedGiftCodeAndRunAsync();
         await SeedWatchlistAsync();
         await SeedDiagnosticsAsync();
-        var imageHash = await SeedImageAsync();
+        var imageHash = await SeedImageAsync(SeededImageSource);
+        // The profile page asks for the player's avatar by its hash, and the test site cannot fetch it from the net: seed the copy.
+        await SeedImageAsync(PlayerAvatarSource);
         var claimId = await SeedClaimAsync();
         BuildRouteValues(imageHash, claimId);
     }
@@ -309,9 +316,8 @@ public sealed class SeededSite : IAsyncDisposable
     public long SiteLogId { get; private set; }
 
     /// <summary>Stores a small image copy (there is no store method that writes one without fetching it), returns its hash.</summary>
-    private async Task<string> SeedImageAsync()
+    private async Task<string> SeedImageAsync(string source)
     {
-        const string source = "https://example.test/seeded.png";
         var hash = ImageStore.Hash(source);
         byte[] png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==");
         var now = DateTime.UtcNow;
