@@ -1,6 +1,7 @@
 @using System.Globalization
 @using Kingshot_Utils.Controllers
 @using Kingshot_Utils.Paging
+@using Kingshot_Utils.Settings
 @using Kingshot_Utils.Traffic
 @model AdminTrafficPageModel
 @{
@@ -54,9 +55,9 @@
 <div class="admin-panes">
     @if (Model.Error is not null)
     {
-        <div class="notice notice--error admin-flash" role="alert" data-admin-error="range">
+        <div class="notice notice--error admin-flash" role="alert" data-admin-error="@Model.Error">
             <span class="notice-swatch" aria-hidden="true"></span>
-            <p class="notice-text">@L["Admin.Audit.RetentionRange"]</p>
+            <p class="notice-text">@(Model.Error == "routeRange" ? L["Admin.Traffic.RouteRange"] : L["Admin.Audit.RetentionRange"])</p>
         </div>
     }
     @if (Model.Clamped)
@@ -166,6 +167,44 @@
         <li class="stat-tile" data-stat="5xx"><span class="stat-label">@L["Admin.Traffic.ServerErrors"]</span><span class="stat-value">@N(t.ServerErrors)</span></li>
         <li class="stat-tile" data-stat="ms"><span class="stat-label">@L["Admin.Traffic.AvgTime"]</span><span class="stat-value">@t.AvgMs.ToString("N0", inv) <small>ms</small></span></li>
     </ul>
+
+    <details class="kc-panel kc-fold" data-traffic-routes>
+        <summary class="kc-fold-head">
+            <span class="kc-fold-title">@L["Admin.Traffic.Routes.Title"]</span>
+            <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
+        </summary>
+        <div class="kc-fold-body">
+            <p class="meta">@string.Format(CultureInfo.CurrentCulture, L["Admin.Traffic.Routes.Hint"].Value, s.RouteLatencyMinSamples, Plain(Model.Query.FromUtc), Plain(Model.Query.ToUtc))</p>
+            @if (Model.RoutesTooSlow || Model.TooSlow)
+            {
+                <p class="meta" data-traffic-routes-too-slow>@L["Admin.Traffic.Routes.TooSlow"]</p>
+            }
+            else if (Model.Routes.Count == 0)
+            {
+                <p class="meta" data-traffic-routes-empty>@L["Admin.Traffic.Routes.Empty"]</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="data-table log-table">
+                        <thead><tr><th scope="col">@L["Admin.Traffic.Routes.Route"]</th><th scope="col" class="cell-num">@L["Admin.Traffic.Routes.Samples"]</th><th scope="col" class="cell-num">@L["Admin.Traffic.Routes.P50"]</th><th scope="col" class="cell-num">@L["Admin.Traffic.Routes.P95"]</th><th scope="col" class="cell-num">@L["Admin.Traffic.Routes.Max"]</th></tr></thead>
+                        <tbody>
+                        @foreach (var route in Model.Routes)
+                        {
+                            <tr data-route-row>
+                                <td dir="ltr">@route.Route</td>
+                                <td class="cell-num">@N(route.Samples)</td>
+                                <td class="cell-num">@route.P50Ms.ToString(inv)</td>
+                                <td class="cell-num">@route.P95Ms.ToString(inv)</td>
+                                <td class="cell-num">@route.MaxMs.ToString(inv)</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </details>
 
     <section class="panel traffic-chart" aria-labelledby="chart-title">
         <h3 id="chart-title" class="traffic-chart-title">@L[sum.Hourly ? "Admin.Traffic.PerHour" : "Admin.Traffic.PerDay"]</h3>
@@ -388,6 +427,10 @@
         <label class="form-label" for="s-retention">@L["Admin.Log.RetentionDays"]</label>
         <input class="form-control" id="s-retention" name="retentionDays" type="number" min="0" max="@AdminTrafficController.MaxRetentionDays" required value="@s.RequestLogRetentionDays" />
         <p class="meta">@L["Admin.Log.RetentionHelp"]</p>
+        <label class="form-label" for="s-route-rows">@L["Admin.Traffic.Set.RouteRows"]</label>
+        <input class="form-control" id="s-route-rows" name="routeLatencyRows" type="number" min="@SiteSettings.MinRouteLatencyRows" max="@SiteSettings.MaxRouteLatencyRows" required value="@s.RouteLatencyRows" />
+        <label class="form-label" for="s-route-min">@L["Admin.Traffic.Set.RouteMinSamples"]</label>
+        <input class="form-control" id="s-route-min" name="routeLatencyMinSamples" type="number" min="@SiteSettings.MinRouteLatencyMinSamples" max="@SiteSettings.MaxRouteLatencyMinSamples" required value="@s.RouteLatencyMinSamples" />
         <p class="meta">@L["Admin.Traffic.LocationHelp"]</p>
         <button type="submit" class="btn btn-primary">@L["Admin.Settings.Save"]</button>
     </form>

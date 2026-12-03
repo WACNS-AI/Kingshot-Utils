@@ -9,6 +9,9 @@ using Kingshot_Utils.Accounts;
 using Kingshot_Utils.Admin;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Settings;
+using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Mvc.Controllers;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.WebUtilities;
 
 namespace Kingshot_Utils.Traffic;
@@ -33,7 +36,8 @@ public sealed record RequestLogEntry(
     long? UserId,
     bool IsOwner,
     string? Referer,
-    string? TraceId = null
+    string? TraceId = null,
+    string? Route = null
 );
 
 /// <summary>
@@ -136,8 +140,44 @@ public sealed partial class RequestLogMiddleware(
             userId,
             isOwner,
             Cap(RefererWithoutQuery(request.Headers.Referer.ToString()), 500),
-            Diagnostics.TraceRef.Current(context)
+            Diagnostics.TraceRef.Current(context),
+            isStatic ? null : RouteOf(context) // static files are endpoints of their own; they are not routes to report
         );
+    }
+
+    private const string OriginalEndpointKey = "RequestLog.OriginalEndpoint";
+
+    /// <summary>
+    /// Called in a re-run of the request: a bodiless error re-run as the status page, or an exception re-run as the error
+    /// page. The re-run replaces the endpoint, and the feature that names the original endpoint is no longer on the context
+    /// when the request is logged, so the original one (null when none matched) is kept in <c>Items</c> here.
+    /// </summary>
+    internal static void KeepOriginalEndpoint(HttpContext context)
+    {
+        if (context.Features.Get<IStatusCodeReExecuteFeature>() is { } reExecuted)
+            context.Items[OriginalEndpointKey] = reExecuted.Endpoint;
+        else if (context.Features.Get<IExceptionHandlerFeature>() is { } handled)
+            context.Items[OriginalEndpointKey] = handled.Endpoint;
+    }
+
+    /// <summary>
+    /// The route template the request matched, read after the request ran. A request that was re-run (see
+    /// <see cref="KeepOriginalEndpoint"/>) has the endpoint the original request matched, not the page that answered it.
+    /// </summary>
+    internal static string? RouteOf(HttpContext context)
+    {
+        var endpoint = context.Items.TryGetValue(OriginalEndpointKey, out var original) ? original as Endpoint : context.GetEndpoint();
+        if (endpoint is not RouteEndpoint route)
+            return null;
+        var template = route.RoutePattern.RawText;
+        // A conventional route ({controller}/{action}) has one template for every page it serves, so the names say which page.
+        if (
+            template is not null
+            && (template.Contains("{controller", StringComparison.Ordinal) || template.Contains("{action", StringComparison.Ordinal))
+            && endpoint.Metadata.GetMetadata<ControllerActionDescriptor>() is { } action
+        )
+            return Cap($"{action.ControllerName}/{action.ActionName}", 200);
+        return Cap(template, 200);
     }
 
     internal static string? RefererWithoutQuery(string referer)
@@ -304,7 +344,7 @@ public sealed class RequestLogWriter(
             // One multi-row INSERT per batch.
             var sql = new StringBuilder(
                 "INSERT INTO request_log (utc, method, path, query, status, duration_ms, ip, country, region, city, user_agent, device, os, browser, "
-                    + "is_bot, is_static, user_id, is_owner, referer, trace_id) VALUES "
+                    + "is_bot, is_static, user_id, is_owner, referer, trace_id, route) VALUES "
             );
             var args = new Dapper.DynamicParameters();
             for (var i = 0; i < batch.Count; i++)
@@ -313,7 +353,7 @@ public sealed class RequestLogWriter(
                 if (i > 0)
                     sql.Append(',');
                 sql.Append(
-                    $"(@u{i},@m{i},@p{i},@q{i},@s{i},@d{i},@ip{i},@c{i},@r{i},@ci{i},@ua{i},@dv{i},@o{i},@b{i},@bt{i},@st{i},@us{i},@ow{i},@rf{i},@tr{i})"
+                    $"(@u{i},@m{i},@p{i},@q{i},@s{i},@d{i},@ip{i},@c{i},@r{i},@ci{i},@ua{i},@dv{i},@o{i},@b{i},@bt{i},@st{i},@us{i},@ow{i},@rf{i},@tr{i},@rt{i})"
                 );
                 args.Add($"u{i}", e.Utc);
                 args.Add($"m{i}", e.Method);
@@ -335,6 +375,7 @@ public sealed class RequestLogWriter(
                 args.Add($"ow{i}", e.IsOwner);
                 args.Add($"rf{i}", e.Referer);
                 args.Add($"tr{i}", e.TraceId);
+                args.Add($"rt{i}", e.Route);
             }
 
             await db.ExecuteAsync(sql.ToString(), args, CancellationToken.None).ConfigureAwait(false);

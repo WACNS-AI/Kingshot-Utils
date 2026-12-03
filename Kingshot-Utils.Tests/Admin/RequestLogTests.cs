@@ -1,6 +1,7 @@
 using System.Net;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Settings;
+using Kingshot_Utils.Tests.Diagnostics;
 using Kingshot_Utils.Tests.Infrastructure;
 using Kingshot_Utils.Traffic;
 using Microsoft.AspNetCore.Http;
@@ -193,6 +194,83 @@ public class RequestLogTests
     }
 
     [Fact]
+    public async Task Requests_store_the_route_template_they_matched_and_null_when_none_matched()
+    {
+        using var f = new SiteFactory();
+        await Get(f, "/players/1241");
+        await Get(f, "/no-such-page");
+        await f.Services.GetRequiredService<RequestLogWriter>().FlushAsync();
+
+        var db = f.Services.GetRequiredService<IMySqlDb>();
+        Assert.Equal("players/{id}", await db.ExecuteScalarAsync<string>("SELECT route FROM request_log WHERE path = '/players/1241'"));
+        Assert.Null(await db.ExecuteScalarAsync<string>("SELECT route FROM request_log WHERE path = '/no-such-page'"));
+    }
+
+    [Fact]
+    public async Task A_matched_action_that_throws_keeps_its_own_route_when_the_error_page_is_shown()
+    {
+        using var f = new SiteFactory()
+            .WithEnvironment("Production")
+            .ConfigureTestServices(s => s.AddControllersWithViews().AddApplicationPart(typeof(ThrowingPostController).Assembly));
+        using var req = new HttpRequestMessage(HttpMethod.Post, "/__test/post-boom");
+        req.Headers.Add("X-Forwarded-For", "203.0.113.9"); // through the tunnel: the exception handler shows the error page
+        req.Headers.Add("X-Forwarded-Proto", "https");
+
+        var res = await f.CreateClient().SendAsync(req);
+        Assert.Equal(HttpStatusCode.InternalServerError, res.StatusCode);
+        Assert.Contains("kc-code", await res.Content.ReadAsStringAsync());
+
+        await f.Services.GetRequiredService<RequestLogWriter>().FlushAsync();
+        var db = f.Services.GetRequiredService<IMySqlDb>();
+        Assert.Equal("__test/post-boom", await db.ExecuteScalarAsync<string>("SELECT route FROM request_log ORDER BY id DESC LIMIT 1"));
+    }
+
+    [Fact]
+    public async Task Conventional_routes_are_stored_as_controller_and_action_not_their_template()
+    {
+        using var f = new SiteFactory();
+        await Get(f, "/");
+        await f.Services.GetRequiredService<RequestLogWriter>().FlushAsync();
+
+        // The conventional template {controller=Home}/{action=Index}/{id?} is shared by every such page; the report needs the names.
+        var db = f.Services.GetRequiredService<IMySqlDb>();
+        Assert.Equal(
+            "Home/Index",
+            await db.ExecuteScalarAsync<string>("SELECT route FROM request_log WHERE path = '/' ORDER BY id DESC LIMIT 1")
+        );
+    }
+
+    [Fact]
+    public async Task Static_files_are_stored_without_a_route()
+    {
+        using var f = new SiteFactory();
+        Assert.Equal(HttpStatusCode.OK, (await Get(f, "/css/site.css")).StatusCode);
+        await f.Services.GetRequiredService<RequestLogWriter>().FlushAsync();
+
+        // The asset is a route endpoint of its own; it must not become a row of the route report.
+        var db = f.Services.GetRequiredService<IMySqlDb>();
+        Assert.Equal(1, await db.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM request_log WHERE path = '/css/site.css'"));
+        Assert.Null(await db.ExecuteScalarAsync<string>("SELECT route FROM request_log WHERE path = '/css/site.css'"));
+    }
+
+    [Fact]
+    public async Task A_matched_route_that_answers_a_bodiless_error_keeps_its_route_template()
+    {
+        using var f = new SiteFactory();
+        // A hidden feature answers the matched profile route with a bodiless 404, which the status-page re-run replaces.
+        await f.Services.GetRequiredService<Kingshot_Utils.Access.FeatureAccessStore>().SaveAsync("player.lookup", "off");
+
+        Assert.Equal(HttpStatusCode.NotFound, (await Get(f, "/players/183828662")).StatusCode);
+        await f.Services.GetRequiredService<RequestLogWriter>().FlushAsync();
+
+        var db = f.Services.GetRequiredService<IMySqlDb>();
+        Assert.Equal(
+            "players/{id}",
+            await db.ExecuteScalarAsync<string>("SELECT route FROM request_log WHERE path = '/players/183828662'")
+        );
+    }
+
+    [Fact]
     public async Task Retention_prunes_old_rows()
     {
         using var f = new SiteFactory();
@@ -251,6 +329,8 @@ public class RequestLogTests
                 ["enabled"] = "true",
                 ["retentionDays"] = "0",
                 ["bots"] = "true",
+                ["routeLatencyRows"] = "10",
+                ["routeLatencyMinSamples"] = "5",
             }
         );
         Assert.Contains("done=saved", ok.Headers.Location!.OriginalString);
@@ -260,5 +340,7 @@ public class RequestLogTests
         Assert.True(s.RequestLogBots);
         Assert.False(s.RequestLogStaticFiles);
         Assert.False(s.RequestLogOwner);
+        Assert.Equal(10, s.RouteLatencyRows);
+        Assert.Equal(5, s.RouteLatencyMinSamples);
     }
 }

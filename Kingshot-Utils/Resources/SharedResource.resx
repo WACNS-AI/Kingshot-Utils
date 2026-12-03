@@ -969,6 +969,18 @@
   <data name="Admin.Traffic.Set.Bots" xml:space="preserve"><value>Record bots and scripts</value></data>
   <data name="Admin.Traffic.Set.Owner" xml:space="preserve"><value>Record the owner's own requests</value></data>
   <data name="Admin.Traffic.Set.Query" xml:space="preserve"><value>Record query strings (codes, tokens and keys are always hidden)</value></data>
+  <data name="Admin.Traffic.Routes.Title" xml:space="preserve"><value>Slowest routes</value></data>
+  <data name="Admin.Traffic.Routes.Hint" xml:space="preserve"><value>Routes with at least {0} requests from {1} to {2}, slowest 95th percentile first. Requests logged before routes were recorded are not counted.</value></data>
+  <data name="Admin.Traffic.Routes.Empty" xml:space="preserve"><value>No route has enough requests in this window yet.</value></data>
+  <data name="Admin.Traffic.Routes.TooSlow" xml:space="preserve"><value>This took too long for the chosen window. Try a shorter one.</value></data>
+  <data name="Admin.Traffic.Routes.Route" xml:space="preserve"><value>Route</value></data>
+  <data name="Admin.Traffic.Routes.Samples" xml:space="preserve"><value>Samples</value></data>
+  <data name="Admin.Traffic.Routes.P50" xml:space="preserve"><value>p50 (ms)</value></data>
+  <data name="Admin.Traffic.Routes.P95" xml:space="preserve"><value>p95 (ms)</value></data>
+  <data name="Admin.Traffic.Routes.Max" xml:space="preserve"><value>Max (ms)</value></data>
+  <data name="Admin.Traffic.RouteRange" xml:space="preserve"><value>Routes listed must be a whole number from 5 to 200, and requests needed a whole number from 1 to 100000.</value></data>
+  <data name="Admin.Traffic.Set.RouteRows" xml:space="preserve"><value>Routes listed in Slowest routes</value></data>
+  <data name="Admin.Traffic.Set.RouteMinSamples" xml:space="preserve"><value>Requests a route needs before it is listed</value></data>
   <data name="Admin.Traffic.LocationHelp" xml:space="preserve"><value>Country comes from Cloudflare. For region and city, turn on Cloudflare → Rules → Managed Transforms → "Add visitor location headers".</value></data>
   <data name="Admin.Tab.Blocking" xml:space="preserve"><value>Blocking</value></data>
   <data name="Admin.Users.Requests" xml:space="preserve"><value>Requests</value></data>

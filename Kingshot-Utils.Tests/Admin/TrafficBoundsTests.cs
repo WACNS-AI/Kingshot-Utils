@@ -95,7 +95,7 @@ public class TrafficBoundsTests
 
         var sql = TrafficStats.BuildSql(q);
 
-        Assert.Equal(13, sql.Count); // count, totals, series, 8 top-N lists, ids, rows
+        Assert.Equal(14, sql.Count); // count, totals, series, 8 top-N lists, route report, ids, rows
         Assert.All(sql, s => Assert.Contains("utc >= @from AND utc < @to", s));
         Assert.All(sql, s => Assert.Contains("FROM request_log WHERE", s));
         var tops = sql.Where(s => s.Contains("GROUP BY Name", StringComparison.Ordinal)).ToList();
