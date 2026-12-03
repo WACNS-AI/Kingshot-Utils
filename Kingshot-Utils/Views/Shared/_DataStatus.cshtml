@@ -1,9 +1,11 @@
 @using System.Globalization
+@using System.Net
 @using Kingshot_Utils.MightPulse.Storage
 @model Kingshot_Utils.Features.DataStatusVm
 @inject RefreshService Refresher
 @inject Kingshot_Utils.Access.IAccessService Access
 @inject Kingshot_Utils.Accounts.AuthProviderStore AuthProviders
+@inject Kingshot_Utils.Localization.SafeSiteSettings SiteSettings
 @*
     "Last update" line for any block backed by MightPulse data: relative age, the absolute time in the viewer's zone
     (data-local), a stale badge, and the refresh control for the resource the block shows.
@@ -40,8 +42,27 @@
         flash = flag;
     }
 
+    // A refresh the visitor lane is still running when the Refresh button answered: the redirect left its key in TempData (read once).
+    // The result message then polls that key and the page fills itself in; without scripts the head reloads the page without the flag.
+    var stillUpdating = flash == "pending" && TempData[Kingshot_Utils.Controllers.RefreshController.StillUpdatingKey] is string { Length: > 0 } updatingKey
+        ? updatingKey
+        : null;
+
     var returnUrl = Context.Request.PathBase + Context.Request.Path
         + QueryString.Create(Context.Request.Query.Where(q => q.Key != "refreshed").SelectMany(q => q.Value.Select(v => new KeyValuePair<string, string?>(q.Key, v))));
+
+    // Written only for a refresh still running (a null attribute value would still render as an empty attribute). The same attributes
+    // the fetching notice carries, so the one poller in site.js handles both.
+    var updatingAttributes = "";
+    if (stillUpdating is not null)
+    {
+        var polling = await SiteSettings.GetAsync();
+        updatingAttributes = $"data-fetching-key=\"{WebUtility.HtmlEncode(stillUpdating)}\" data-poll-seconds=\"{polling.LivePollSeconds}\" data-poll-max=\"{polling.LivePollMaxTries}\" "
+            + $"data-stalled-text=\"{WebUtility.HtmlEncode(L["Data.RefreshStalled"].Value)}\"";
+        // The layout writes the no-script reload into the head (the body is rendered before it), to this page without the flag.
+        Context.Items[FetchingViewData.ReloadUrlItem] = returnUrl.ToString();
+        Context.Items[FetchingViewData.ReloadSecondsItem] = polling.LivePollSeconds;
+    }
 }
 @if (age is not null || Model.DataTime is not null || Model.IsStale || decision is not null || flash is not null)
 {
@@ -100,7 +121,7 @@
         }
         @if (flash is not null)
         {
-            <span class="data-status-result" role="status" data-refresh-result="@flash">@L["Data.RefreshResult." + flash]</span>
+            <span class="data-status-result" role="status" data-refresh-result="@flash" @Html.Raw(updatingAttributes)>@L["Data.RefreshResult." + (stillUpdating is null ? flash : "updating")]</span>
         }
     </div>
 }

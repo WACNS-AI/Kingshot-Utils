@@ -4,7 +4,7 @@ using Kingshot_Utils.Settings;
 namespace Kingshot_Utils.MightPulse.Storage;
 
 /// <summary>How a lane fetch ended: its status, error code and retry delay, without the payload (that reaches waiters through the memory cache).</summary>
-public sealed record LaneOutcome(MightPulseStatus Status, string? ErrorCode = null, TimeSpan? RetryAfter = null)
+public sealed record LaneOutcome(MightPulseStatus Status, string? ErrorCode = null, TimeSpan? RetryAfter = null, bool UpdateQueued = false)
 {
     /// <summary>The error code of a waiter's "still fetching" result (the fetch has not finished within the page's budget).</summary>
     public const string FetchingCode = "fetching";
@@ -283,7 +283,7 @@ public sealed class VisitorFetchLane(
             using var source = ApiCallSource.Use(job.Source);
             using var deadline = LiveDeadline.Use(time.GetUtcNow() + limit);
             var result = await job.Work(refresher(), stop).ConfigureAwait(false);
-            outcome = new LaneOutcome(result.Status, result.ErrorCode, result.RetryAfter);
+            outcome = new LaneOutcome(result.Status, result.ErrorCode, result.RetryAfter, result.UpdateQueued);
         }
         catch (OperationCanceledException) when (stop.IsCancellationRequested) { } // shutting down
         catch (Exception ex)

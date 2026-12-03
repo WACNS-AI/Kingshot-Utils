@@ -738,6 +738,8 @@
   <data name="Data.RefreshResult.cap" xml:space="preserve"><value>Hourly refresh limit reached. Try again later.</value></data>
   <data name="Data.RefreshResult.nokey" xml:space="preserve"><value>Could not refresh right now. The data service is busy.</value></data>
   <data name="Data.RefreshResult.pending" xml:space="preserve"><value>Fresh data is still being fetched. Check again in a few minutes.</value></data>
+  <data name="Data.RefreshResult.updating" xml:space="preserve"><value>Still updating. This page fills itself in when the new data is ready.</value></data>
+  <data name="Data.RefreshStalled" xml:space="preserve"><value>Still updating. Reload this page in a moment to see the new data.</value></data>
   <data name="Data.RefreshResult.notfound" xml:space="preserve"><value>No newer record of this was found. The stored copy was kept.</value></data>
   <data name="Data.RefreshResult.denied" xml:space="preserve"><value>Sign in to refresh data.</value></data>
   <data name="Admin.Users.Refreshes24h" xml:space="preserve"><value>Refreshes in the last 24 hours</value></data>

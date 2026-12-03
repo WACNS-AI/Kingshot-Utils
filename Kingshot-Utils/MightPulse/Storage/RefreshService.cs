@@ -5,8 +5,12 @@ using Kingshot_Utils.Settings;
 
 namespace Kingshot_Utils.MightPulse.Storage;
 
-/// <summary>What happened to a refresh request: the decision, and for an allowed one how the API call ended.</summary>
-public sealed record RefreshResult(RefreshDecision Decision, string Outcome);
+/// <summary>
+/// What happened to a refresh request: the decision, and for an allowed one how the API call ended. <paramref name="StillRunning"/>
+/// is set when the refresh was handed to the visitor lane and had not finished when the page's wait ran out: the outcome is then
+/// <see cref="RefreshService.ApiPending"/> and the log row stays "inflight" until the lane's fetch ends.
+/// </summary>
+public sealed record RefreshResult(RefreshDecision Decision, string Outcome, bool StillRunning = false);
 
 /// <summary>
 /// Applies the refresh rule to real visitors: reads their plan, their refreshes in the last hour (counted by account, or by
@@ -23,6 +27,7 @@ public sealed class RefreshService(
     TimeProvider time,
     IHttpContextAccessor http,
     Kingshot_Utils.Access.IAccessService access,
+    VisitorFetchLane lane,
     ILogger<RefreshService>? logger = null
 )
 {
@@ -107,41 +112,7 @@ public sealed class RefreshService(
         await resourceGate.WaitAsync(ct);
         try
         {
-            var copy = await store.GetAsync(r.Key, ct);
-
-            RefreshDecision decision;
-            long? inFlightId = null;
-            var visitorGate = Stripe(VisitorStripes, VisitorKey());
-            await visitorGate.WaitAsync(ct);
-            try
-            {
-                _inLastHour = null; // another request may just have refreshed
-                _keyAvailable = null;
-                decision = await EvaluateAsync(r.Key, copy?.DataTime, ct, adminOverride);
-                if (decision.Allowed)
-                {
-                    inFlightId = await InsertAsync(r.Key, InFlight);
-                    _inLastHour = null;
-                }
-                else
-                {
-                    await InsertAsync(
-                        r.Key,
-                        decision.Reason switch
-                        {
-                            RefreshBlock.TooSoon => "toosoon",
-                            RefreshBlock.HourlyCapReached => "cap",
-                            RefreshBlock.NoApiKeyAvailable => "nokey",
-                            _ => "denied",
-                        }
-                    );
-                }
-            }
-            finally
-            {
-                visitorGate.Release();
-            }
-
+            var (decision, inFlightId) = await EvaluateAndLogAsync(r, adminOverride, ct);
             if (!decision.Allowed)
                 return new RefreshResult(decision, "blocked");
 
@@ -150,15 +121,7 @@ public sealed class RefreshService(
             {
                 using var source = ApiCallSource.Use(adminOverride ? ApiCallSource.Admin : ApiCallSource.RefreshButton);
                 var result = await refresher.RefreshAsync(r, CallPriority.Interactive, visitor.UserId, ct);
-                outcome = result.Status switch
-                {
-                    MightPulseStatus.Ok when result.UpdateQueued => ApiPending,
-                    MightPulseStatus.Ok => Ok,
-                    MightPulseStatus.Pending => ApiPending,
-                    MightPulseStatus.NotFound => NotFound,
-                    _ when result.ErrorCode is "no_key" or "circuit_open" or "cached_only" or "locally_refused" => "nokey",
-                    _ => Failed,
-                };
+                outcome = OutcomeOf(result.Status, result.UpdateQueued, result.ErrorCode);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -170,17 +133,166 @@ public sealed class RefreshService(
                 _inLastHour = null;
             }
 
-            return outcome switch
-            {
-                Ok => new RefreshResult(RefreshDecision.Yes, outcome),
-                ApiPending or NotFound => new RefreshResult(RefreshDecision.Yes, outcome),
-                _ => new RefreshResult(RefreshDecision.No(RefreshBlock.NoApiKeyAvailable), outcome),
-            };
+            return Reported(outcome, stillRunning: false);
         }
         finally
         {
             resourceGate.Release();
         }
+    }
+
+    /// <summary>
+    /// The visitor's Refresh button: the same rule and the same log as <see cref="RefreshWithOutcomeAsync"/>, but the refresh itself
+    /// runs in the visitor lane, off this request. Everything the rule checks (the feature, the allowance, "too soon", the stripe
+    /// locks, the "inflight" row) happens here before anything is queued, and a refused press never touches the lane. The request then
+    /// waits only what is left of the page's wait budget: a refresh that is not finished by then is reported as
+    /// <see cref="ApiPending"/> with <see cref="RefreshResult.StillRunning"/>, and its log row is finished later by a continuation
+    /// that holds only the row's id and singleton services. When the lane has no room (or this visitor is at their cap) the row is
+    /// finished at once as "nokey", the answer the visitor already gets for a busy data service.
+    /// </summary>
+    public async Task<RefreshResult> RefreshThroughLaneAsync(MightPulseResource r, CancellationToken ct = default)
+    {
+        var resourceGate = Stripe(ResourceStripes, r.Key);
+        await resourceGate.WaitAsync(ct);
+        RefreshDecision decision;
+        long? inFlightId;
+        try
+        {
+            (decision, inFlightId) = await EvaluateAndLogAsync(r, adminOverride: false, ct);
+        }
+        finally
+        {
+            resourceGate.Release(); // the refresh no longer runs under this lock: the request does not wait for it
+        }
+
+        if (!decision.Allowed)
+            return new RefreshResult(decision, "blocked");
+
+        var userId = visitor.UserId;
+        var fetch = lane.TryStart(
+            r,
+            (x, c) => x.RefreshAsync(r, CallPriority.Interactive, userId, c),
+            ApiCallSource.RefreshButton,
+            Kingshot_Utils.Access.VisitorKey.For(http.HttpContext)
+        );
+        if (fetch is null)
+        {
+            await SetOutcomeAsync(inFlightId, r.Key, "nokey");
+            _inLastHour = null;
+            return Reported("nokey", stillRunning: false);
+        }
+
+        // Only the row's id, the key and singleton services go into the continuation: the request, this scoped service and its
+        // visitor are gone by the time a slow fetch ends.
+        var finished = FinishRowAsync(fetch, inFlightId, r.Key, db, logger);
+        var wait = PageWaitBudget.Remaining(http.HttpContext, (await settings.GetAsync(ct)).LiveWaitSeconds, time);
+        try
+        {
+            var outcome = await finished.WaitAsync(wait, time, ct);
+            _inLastHour = null;
+            return Reported(outcome, stillRunning: false);
+        }
+        catch (TimeoutException)
+        {
+            return Reported(ApiPending, stillRunning: true);
+        }
+    }
+
+    /// <summary>Reads the stored copy, applies the rule and writes the log row ("inflight" when allowed). Callers hold the resource's stripe lock.</summary>
+    private async Task<(RefreshDecision Decision, long? InFlightId)> EvaluateAndLogAsync(
+        MightPulseResource r,
+        bool adminOverride,
+        CancellationToken ct
+    )
+    {
+        var copy = await store.GetAsync(r.Key, ct);
+
+        RefreshDecision decision;
+        long? inFlightId = null;
+        var visitorGate = Stripe(VisitorStripes, VisitorKey());
+        await visitorGate.WaitAsync(ct);
+        try
+        {
+            _inLastHour = null; // another request may just have refreshed
+            _keyAvailable = null;
+            decision = await EvaluateAsync(r.Key, copy?.DataTime, ct, adminOverride);
+            if (decision.Allowed)
+            {
+                inFlightId = await InsertAsync(r.Key, InFlight);
+                _inLastHour = null;
+            }
+            else
+            {
+                await InsertAsync(
+                    r.Key,
+                    decision.Reason switch
+                    {
+                        RefreshBlock.TooSoon => "toosoon",
+                        RefreshBlock.HourlyCapReached => "cap",
+                        RefreshBlock.NoApiKeyAvailable => "nokey",
+                        _ => "denied",
+                    }
+                );
+            }
+        }
+        finally
+        {
+            visitorGate.Release();
+        }
+
+        return (decision, inFlightId);
+    }
+
+    /// <summary>How a refresh call ended, as the log and the page call it.</summary>
+    private static string OutcomeOf(MightPulseStatus status, bool updateQueued, string? errorCode) =>
+        status switch
+        {
+            MightPulseStatus.Ok when updateQueued => ApiPending,
+            MightPulseStatus.Ok => Ok,
+            MightPulseStatus.Pending => ApiPending,
+            MightPulseStatus.NotFound => NotFound,
+            _ when errorCode is "no_key" or "circuit_open" or "cached_only" or "locally_refused" => "nokey",
+            _ => Failed,
+        };
+
+    private static RefreshResult Reported(string outcome, bool stillRunning) =>
+        outcome switch
+        {
+            Ok or ApiPending or NotFound => new RefreshResult(RefreshDecision.Yes, outcome, stillRunning),
+            _ => new RefreshResult(RefreshDecision.No(RefreshBlock.NoApiKeyAvailable), outcome),
+        };
+
+    /// <summary>
+    /// Waits for the lane's fetch, writes the final outcome on the log row and returns it. Static on purpose: it must hold nothing
+    /// of the request (not this scoped service, not the HttpContext), uses no cancellation token, and never throws, so it can
+    /// outlive the request and never faults the lane. A row that could not be written at the start (no id) is not written here.
+    /// </summary>
+    private static async Task<string> FinishRowAsync(Task<LaneOutcome> fetch, long? id, string resourceKey, IMySqlDb db, ILogger? logger)
+    {
+        var outcome = Failed;
+        try
+        {
+            var ended = await fetch.ConfigureAwait(false);
+            outcome = OutcomeOf(ended.Status, ended.UpdateQueued, ended.ErrorCode);
+        }
+        catch (Exception ex)
+        {
+            logger?.LogWarning(ex, "Refreshing {ResourceKey} failed", resourceKey);
+        }
+
+        if (id is null)
+            return outcome;
+        try
+        {
+            await db.ExecuteAsync("UPDATE refresh_log SET outcome = @outcome WHERE id = @id", new { outcome, id }, CancellationToken.None)
+                .ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            logger?.LogWarning(ex, "Updating the refresh log for {ResourceKey} failed", resourceKey);
+        }
+
+        return outcome;
     }
 
     private string VisitorKey() =>

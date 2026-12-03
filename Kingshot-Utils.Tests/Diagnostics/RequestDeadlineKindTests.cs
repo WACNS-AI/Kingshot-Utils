@@ -14,7 +14,6 @@ public class RequestDeadlineKindTests
     [InlineData(typeof(GiftCodesController), nameof(GiftCodesController.RedeemNow))]
     [InlineData(typeof(HomeController), nameof(HomeController.Claim))]
     [InlineData(typeof(AdminController), nameof(AdminController.Backup))]
-    [InlineData(typeof(RefreshController), nameof(RefreshController.Refresh))]
     [InlineData(typeof(AdvisorController), nameof(AdvisorController.Save))]
     [InlineData(typeof(AccountController), nameof(AccountController.FileClaim))]
     [InlineData(typeof(AdminDataController), nameof(AdminDataController.Refresh))]
@@ -27,6 +26,13 @@ public class RequestDeadlineKindTests
 
         Assert.NotNull(attribute);
         Assert.Equal(DeadlineKind.Long, attribute.Kind);
+    }
+
+    [Fact]
+    public void The_visitor_refresh_is_no_longer_a_long_request()
+    {
+        // It hands the refresh to the visitor lane and waits only within the page's budget, so it keeps the ordinary public deadline.
+        Assert.Null(typeof(RefreshController).GetMethod(nameof(RefreshController.Refresh))!.GetCustomAttribute<RequestDeadlineAttribute>());
     }
 
     [Fact]

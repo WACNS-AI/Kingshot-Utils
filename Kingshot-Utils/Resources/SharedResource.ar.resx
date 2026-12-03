@@ -738,6 +738,8 @@
   <data name="Data.RefreshResult.cap" xml:space="preserve"><value>بلغتَ حدّ التحديث في الساعة. جرّب لاحقًا.</value></data>
   <data name="Data.RefreshResult.nokey" xml:space="preserve"><value>تعذّر التحديث الآن. خدمة البيانات مشغولة.</value></data>
   <data name="Data.RefreshResult.pending" xml:space="preserve"><value>لا تزال البيانات الحديثة قيد الجلب. تحقّق مجددًا بعد دقائق.</value></data>
+  <data name="Data.RefreshResult.updating" xml:space="preserve"><value>لا يزال التحديث جاريًا. ستُحدَّث هذه الصفحة تلقائيًا عند جاهزية البيانات الجديدة.</value></data>
+  <data name="Data.RefreshStalled" xml:space="preserve"><value>لا يزال التحديث جاريًا. أعد تحميل الصفحة بعد قليل لرؤية البيانات الجديدة.</value></data>
   <data name="Data.RefreshResult.notfound" xml:space="preserve"><value>لم يُعثر على سجل أحدث لهذا. بقيت النسخة المخزّنة كما هي.</value></data>
   <data name="Data.RefreshResult.denied" xml:space="preserve"><value>سجّل الدخول لتحديث البيانات.</value></data>
   <data name="Admin.Users.Refreshes24h" xml:space="preserve"><value>التحديثات خلال آخر 24 ساعة</value></data>

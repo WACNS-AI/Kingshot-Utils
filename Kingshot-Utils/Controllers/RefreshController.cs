@@ -11,7 +11,8 @@ namespace Kingshot_Utils.Controllers;
 /// <summary>
 /// The refresh button's endpoint. Open to guests (unless the whole site is behind sign-in) because <see cref="RefreshService"/>
 /// makes the permission decision (the "Refresh data" feature, the plan's limits). Always answers with a 303 to a local page,
-/// with the outcome in <c>?refreshed=</c>.
+/// with the outcome in <c>?refreshed=</c>. The refresh runs in the visitor lane: a refresh that does not finish within the page's wait
+/// is answered <c>pending</c> and the page it goes back to fills itself in when the data is ready.
 /// </summary>
 public sealed class RefreshController(
     RefreshService refresh,
@@ -25,10 +26,12 @@ public sealed class RefreshController(
 {
     public const string QueryKey = "refreshed";
 
+    /// <summary>TempData entry holding the resource key of a refresh that is still running, read once by the page the visitor is sent back to.</summary>
+    public const string StillUpdatingKey = "RefreshStillUpdating";
+
     [HttpPost("refresh")]
     [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
     [ValidateAntiForgeryToken]
-    [Diagnostics.RequestDeadline(Diagnostics.DeadlineKind.Long)] // waits up to 60 s for the game API; the attribute goes away when refresh moves off the request (a later stage)
     public async Task<IActionResult> Refresh([FromForm] string? resourceKey, [FromForm] string? returnUrl, CancellationToken ct)
     {
         if (!MightPulseResource.TryParse(resourceKey, out var resource) || resource is null)
@@ -38,7 +41,11 @@ public sealed class RefreshController(
         if (!Url.IsLocalUrl(back))
             return BadRequest();
 
-        var result = await refresh.RefreshWithOutcomeAsync(resource, ct);
+        // The refresh runs in the visitor lane; this request waits only within the page's budget, so it has the ordinary deadline.
+        var result = await refresh.RefreshThroughLaneAsync(resource, ct);
+        // A refresh still running when the wait ended: the page we send them back to polls this key and fills itself in.
+        if (result.StillRunning)
+            TempData[StillUpdatingKey] = resource.Key;
         Response.Headers.Location = WithFlag(back, Flag(result));
         return StatusCode(StatusCodes.Status303SeeOther);
     }

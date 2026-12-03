@@ -104,7 +104,8 @@
             return;
         }
         var stalled = notice.getAttribute("data-stalled-text");
-        var text = notice.querySelector(".notice-text");
+        // A Refresh press's result message is the text itself; a fetching notice keeps its text in .notice-text.
+        var text = notice.querySelector(".notice-text") || (notice.hasAttribute("data-refresh-result") ? notice : null);
         if (stalled && text) {
             text.textContent = stalled;
         }
@@ -397,9 +398,14 @@
     var autoSwaps = 0;
     var polling = false;
     var pollTimer = null;
+    var currentRun = null; // the one poller that may act; a reply that comes back for an older one is ignored
+
+    // The notices that wait for data: a Pending notice, and the result of a Refresh press that is still updating (it carries the
+    // same data-fetching-key attributes). The first is on a page whose data is being fetched, the second on a page that has it.
+    var UPDATING = '[data-refresh-result="pending"][data-fetching-key]';
 
     function pendingNotices(root) {
-        return root.querySelectorAll('[data-problem="Pending"]');
+        return root.querySelectorAll('[data-problem="Pending"], ' + UPDATING);
     }
 
     // True when scripts can poll for every pending notice on the page (there is at least one, and each has a key).
@@ -426,6 +432,7 @@
 
     function stopPolling() {
         polling = false;
+        currentRun = null;
         if (pollTimer !== null) {
             clearTimeout(pollTimer);
             pollTimer = null;
@@ -433,6 +440,9 @@
     }
 
     function giveUp(run) {
+        if (run !== currentRun) {
+            return;
+        }
         stopPolling();
         if (document.body.contains(run.notice)) {
             showStalled(run.notice);
@@ -440,7 +450,7 @@
     }
 
     function pollLater(run) {
-        if (!polling) {
+        if (!polling || run !== currentRun) {
             return;
         }
         pollTimer = setTimeout(function () {
@@ -453,24 +463,26 @@
         if (polling) {
             return; // never two pollers for one page
         }
-        var notice = document.querySelector('#main [data-fetching-key][data-problem="Pending"]');
+        var notice = document.querySelector('#main [data-fetching-key][data-problem="Pending"], #main ' + UPDATING);
         if (!notice || !notice.getAttribute("data-fetching-key")) {
             return;
         }
         polling = true;
-        pollLater({
+        currentRun = {
             notice: notice,
             key: notice.getAttribute("data-fetching-key"),
+            updating: notice.hasAttribute("data-refresh-result"),
             seconds: intAttr(notice, "data-poll-seconds", 2, 1, 30),
             max: intAttr(notice, "data-poll-max", 30, 1, 120),
             tries: 0,
             statusErrors: 0,
             pageFailures: 0
-        });
+        };
+        pollLater(currentRun);
     }
 
     function pollOnce(run) {
-        if (!polling) {
+        if (!polling || run !== currentRun) {
             return;
         }
         if (!document.body.contains(run.notice)) {
@@ -509,7 +521,12 @@
     }
 
     function onState(run, state) {
-        if (state === "ready") {
+        if (run !== currentRun) {
+            return;
+        }
+        // A Refresh press that is still updating is over as soon as the key is no longer in flight, whatever it ended as: the page
+        // without the flag shows what there is.
+        if (state === "ready" || (run.updating && state !== "pending")) {
             loadReadyPage(run);
         } else if (state === "notfound" || state === "unavailable") {
             finishNotice(run.notice, state);
@@ -547,7 +564,8 @@
             return;
         }
         autoSwaps++;
-        var url = window.location.href;
+        // The page as it is without the refresh flag: the result message that sent us here is not part of it.
+        var url = withoutFlag(window.location.href);
         fetch(url, {
             credentials: "same-origin",
             cache: "no-store",
@@ -558,6 +576,9 @@
             }
             return response.text();
         }).then(function (html) {
+            if (run !== currentRun) {
+                return;
+            }
             var swapped = null;
             try {
                 swapped = swapMain(html, url, true);
@@ -565,6 +586,9 @@
                 swapped = false;
             }
             if (swapped === true) {
+                if (url !== window.location.href && window.history && window.history.replaceState) {
+                    window.history.replaceState(window.history.state, "", url); // a reload no longer shows the message
+                }
                 stopPolling();
                 startPolling();
             } else if (swapped === false) {
@@ -573,8 +597,20 @@
                 stopPolling(); // swapMain navigated to the page
             }
         }, function () {
-            pageFailed(run);
+            if (run === currentRun) {
+                pageFailed(run);
+            }
         });
+    }
+
+    function withoutFlag(href) {
+        try {
+            var u = new URL(href, window.location.href);
+            u.searchParams.delete("refreshed");
+            return u.toString();
+        } catch (e) {
+            return href;
+        }
     }
 
     if (pollable(document)) {
@@ -710,6 +746,10 @@
                 if (swapMain(html, response.url) !== true) {
                     return;
                 }
+                // The answer may say the refresh is still updating: its result message then carries the poller's attributes, and the
+                // one poller (never a second timer) takes over from here. A poller left over from the old content is replaced.
+                stopPolling();
+                startPolling();
                 var main = document.getElementById("main");
                 var result = main.querySelector("[data-refresh-result]");
                 if (result) {
