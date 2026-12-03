@@ -164,9 +164,19 @@ jobs:
               cpu=$(vmstat 1 2 | tail -n 1 | awk '{printf "us=%s sy=%s id=%s wa=%s", $13, $14, $15, $16}')
               top3=$(ps -eo rss,nlwp,pcpu,comm --sort=-rss | sed -n 2,4p | awk '{printf "%s:%dMB/%sthr/%s%% ", $4, $1/1024, $2, $3}')
               echo "$(date -u +%T) sql=${ms}ms conns=$conns load=$(cut -d' ' -f1 /proc/loadavg) $mem $cpu | $top3" >> "$RUNNER_TEMP/probe.log"
+              # Once, when the test process has piled up threads: their names, and their call stacks grouped by the
+              # innermost frames, to see what every leaked thread is doing.
+              pid=$(ps -eo pid,nlwp,comm --sort=-nlwp | awk '$3 == "dotnet" {print $1; exit}')
+              thr=$(ps -o nlwp= -p "$pid" 2>/dev/null | tr -d ' ')
+              if [ "${thr:-0}" -gt 500 ] && [ ! -e "$RUNNER_TEMP/threads.txt" ]; then
+                ps -T -p "$pid" -o comm= | sort | uniq -c | sort -rn | head -n 15 > "$RUNNER_TEMP/threads.txt"
+                timeout 300 "$HOME/.dotnet/tools/dotnet-stack" report -p "$pid" > "$RUNNER_TEMP/stacks-full.txt" 2>&1 || true
+                awk '/^Thread \(/ { if (k != "") c[k]++; k = ""; n = 0; next } NF && n < 7 { gsub(/^ +/, ""); k = k " <- " $0; n++ } END { if (k != "") c[k]++; for (x in c) print c[x] " threads" x }' "$RUNNER_TEMP/stacks-full.txt" | sort -rn > "$RUNNER_TEMP/stacks.txt" || true
+              fi
               sleep 4
             done
           ) &
+          dotnet tool install -g dotnet-stack > /dev/null 2>&1 || true
           dotnet test Kingshot-Utils.Tests -c Release \
             --logger "trx;LogFileName=results.trx" --results-directory TestResults \
             -- xUnit.MaxParallelThreads=2
@@ -176,6 +186,9 @@ jobs:
         run: |
           nproc; free -m | head -n 2
           echo "--- test sites never disposed, by creator"; head -n 80 "$RUNNER_TEMP/site-leaks.txt" || true
+          echo "--- thread names in the test process"; cat "$RUNNER_TEMP/threads.txt" || true
+          echo "--- call stacks, grouped"; head -n 25 "$RUNNER_TEMP/stacks.txt" | cut -c1-1500 || true
+          echo "--- raw stack dump (start)"; head -n 60 "$RUNNER_TEMP/stacks-full.txt" || true
           echo "--- probe (one line a minute)"; awk 'NR % 12 == 0' "$RUNNER_TEMP/probe.log" || true
           docker logs mysql 2>&1 | tail -n 40 || true
 
