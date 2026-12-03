@@ -108,7 +108,22 @@ public class ClaimRunStoreTests
     }
 
     [Fact]
-    public async Task Interrupt_marks_every_active_run_and_frees_its_user()
+    public async Task Recovery_leaves_a_run_with_a_current_lease_alone()
+    {
+        using var env = new RedeemEnv();
+        var store = env.Get<ClaimRunStore>();
+        var user = await UserAsync(env, "a");
+        var queued = (await store.TryStartAsync(user, Gid, Codes, false, CancellationToken.None))!.Value;
+
+        env.Clock.Advance(ClaimRunStore.LeaseFor - TimeSpan.FromSeconds(1));
+
+        Assert.Equal(0, await store.InterruptExpiredAsync(CancellationToken.None));
+        Assert.True((await store.GetAsync(queued, CancellationToken.None))!.Active);
+        Assert.Null(await store.TryStartAsync(user, Gid, Codes, false, CancellationToken.None)); // still the user's active run
+    }
+
+    [Fact]
+    public async Task Recovery_interrupts_a_run_whose_lease_has_passed_and_frees_its_user()
     {
         using var env = new RedeemEnv();
         var store = env.Get<ClaimRunStore>();
@@ -118,7 +133,8 @@ public class ClaimRunStoreTests
         var running = (await store.TryStartAsync(userB, Gid, Codes, false, CancellationToken.None))!.Value;
         await store.MarkRunningAsync(running, CancellationToken.None);
 
-        Assert.Equal(2, await store.InterruptActiveAsync(CancellationToken.None));
+        env.Clock.Advance(ClaimRunStore.LeaseFor + TimeSpan.FromSeconds(1));
+        await store.InterruptExpiredAsync(CancellationToken.None); // the site's own worker may have done it first
 
         foreach (var id in new[] { queued, running })
         {
@@ -128,7 +144,31 @@ public class ClaimRunStoreTests
         }
 
         Assert.NotNull(await store.TryStartAsync(userA, Gid, Codes, false, CancellationToken.None));
-        Assert.Equal(0, await store.InterruptActiveAsync(CancellationToken.None) - 1);
+        Assert.Equal(0, await store.InterruptExpiredAsync(CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task Extending_a_lease_keeps_a_run_and_a_lost_run_says_so()
+    {
+        using var env = new RedeemEnv();
+        var store = env.Get<ClaimRunStore>();
+        var run = (await store.TryStartAsync(await UserAsync(env, "a"), Gid, Codes, false, CancellationToken.None))!.Value;
+
+        env.Clock.Advance(TimeSpan.FromSeconds(90));
+        Assert.True(await store.ExtendLeaseAsync(run, CancellationToken.None));
+        env.Clock.Advance(TimeSpan.FromSeconds(90)); // 180 s since the start, 90 s since the extension
+        Assert.Equal(0, await store.InterruptExpiredAsync(CancellationToken.None));
+        Assert.True((await store.GetAsync(run, CancellationToken.None))!.Active);
+
+        env.Clock.Advance(TimeSpan.FromMinutes(5));
+        await store.InterruptExpiredAsync(CancellationToken.None);
+        Assert.False(await store.ExtendLeaseAsync(run, CancellationToken.None));
+        Assert.False(await store.MarkRunningAsync(run, CancellationToken.None));
+        Assert.False(await store.SetResultAsync(run, 0, "Success", CancellationToken.None));
+        await store.FinishAsync(run, ClaimStop.None, CancellationToken.None);
+        var after = (await store.GetAsync(run, CancellationToken.None))!;
+        Assert.Equal("interrupted", after.Status);
+        Assert.All(after.Codes, c => Assert.Null(c.Result)); // nothing was written to an interrupted run
     }
 
     [Fact]
