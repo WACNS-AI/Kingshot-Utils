@@ -375,6 +375,15 @@ else
     app.UseWhen(Kingshot_Utils.Security.ProxiedRequest.Is, branch => branch.UseExceptionHandler("/Home/Error"));
 }
 
+// An error page is a re-run of the request too and replaces the endpoint; keep the one the request matched for the request log.
+app.Use(
+    (context, next) =>
+    {
+        Kingshot_Utils.Traffic.RequestLogMiddleware.KeepOriginalEndpoint(context);
+        return next(context);
+    }
+);
+
 // Right after the real client IP is known, so every request (redirects, static files, errors) is timed and logged.
 app.UseMiddleware<Kingshot_Utils.Traffic.RequestLogMiddleware>();
 
@@ -392,6 +401,15 @@ app.UseHttpsRedirection();
 
 // Bodiless 4xx/5xx (unmatched routes, the live-API rate limit) become localized pages in the site layout.
 app.UseStatusCodePagesWithReExecute("/status/{0}");
+
+// The re-run of a bodiless error replaces the endpoint; keep the original one for the request log's route.
+app.Use(
+    (context, next) =>
+    {
+        Kingshot_Utils.Traffic.RequestLogMiddleware.KeepOriginalEndpoint(context);
+        return next(context);
+    }
+);
 app.Use(
     (context, next) =>
     {

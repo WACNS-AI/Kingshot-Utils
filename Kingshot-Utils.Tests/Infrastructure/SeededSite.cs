@@ -56,6 +56,9 @@ public sealed class SeededSite : IAsyncDisposable
     /// <summary>A 32-hex trace id that has a request, an error and a log line recorded.</summary>
     public const string TraceId = "abcdef0123456789abcdef0123456789";
 
+    private const string SeededImageSource = "https://example.test/seeded.png";
+
+
     private readonly Dictionary<string, string> _routeValues = new();
 
     private SeededSite(SiteFactory factory, FakeMightPulseClient mightPulse)
@@ -91,7 +94,7 @@ public sealed class SeededSite : IAsyncDisposable
     public Task<UserSession> UserAsync() => UserSession.SignedInAsync(Factory, UserIdentity);
 
     /// <summary>A client with no cookies that does not follow redirects.</summary>
-    public HttpClient Guest() => Factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+    public HttpClient Guest() => Factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, BaseAddress = Factory.ClientOptions.BaseAddress });
 
     public static async Task<SeededSite> CreateAsync(Action<SiteFactory>? configure = null)
     {
@@ -110,7 +113,7 @@ public sealed class SeededSite : IAsyncDisposable
         var site = new SeededSite(factory, fake);
         try
         {
-            _ = factory.Server; // boot
+            factory.StartServer(); // boot; unlike the Server property, this also works when the site was set up with UseKestrel
             await site.SeedAsync();
         }
         catch
@@ -166,12 +169,14 @@ public sealed class SeededSite : IAsyncDisposable
 
         await SeedAccountsAsync();
         await SeedStoredPlayersAsync();
+        await SeedStoredAllianceAsync();
         await SeedEventAsync(members);
         await SeedBearHuntAsync(members);
         await SeedGiftCodeAndRunAsync();
         await SeedWatchlistAsync();
         await SeedDiagnosticsAsync();
-        var imageHash = await SeedImageAsync();
+        var imageHash = await SeedImageAsync(SeededImageSource);
+        await SeedFixtureImagesAsync();
         var claimId = await SeedClaimAsync();
         BuildRouteValues(imageHash, claimId);
     }
@@ -205,6 +210,26 @@ public sealed class SeededSite : IAsyncDisposable
         var link = await Get<GovernorLinkStore>().LinkAsync(holder.UserId!.Value, HeldPlayerId);
         if (link is not GovernorLinkResult.Linked)
             throw new InvalidOperationException($"Seeding the held player id failed: {link}.");
+    }
+
+    /// <summary>
+    /// Stores the home alliance's copy, which the alliance search indexes (a copy saved through the store is indexed, and an
+    /// alliance the site has never stored is not found by name or tag).
+    /// </summary>
+    private async Task SeedStoredAllianceAsync()
+    {
+        var fixture = TestFixtures.Load<AllianceDto>("alliance_full.json");
+        await Get<StoredResourceStore>().SaveAsync(
+            new StoredCopy(
+                $"alliance:{KingdomId}:{AllianceTag}",
+                JsonSerializer.Serialize(fixture, MightPulseJson.Options),
+                MightPulseStatus.Ok,
+                DateTimeOffset.UtcNow,
+                0,
+                null,
+                null
+            )
+        );
     }
 
     private async Task SeedStoredPlayersAsync()
@@ -308,10 +333,27 @@ public sealed class SeededSite : IAsyncDisposable
     public long ErrorId { get; private set; }
     public long SiteLogId { get; private set; }
 
-    /// <summary>Stores a small image copy (there is no store method that writes one without fetching it), returns its hash.</summary>
-    private async Task<string> SeedImageAsync()
+    /// <summary>
+    /// Stores a copy of every picture the recorded API fixtures name. The site serves a stored picture and answers 404 for one it
+    /// has not stored, and the test site cannot fetch from the net, so each page would show broken pictures and console errors.
+    /// </summary>
+    private async Task SeedFixtureImagesAsync()
     {
-        const string source = "https://example.test/seeded.png";
+        // Pictures the fixtures name by full address, and the game's own icons, which the fixtures name by path under the
+        // MightPulse API host (that is where the site looks for them).
+        var fullAddress = new System.Text.RegularExpressions.Regex(@"https://[^""\s]+?\.(?:png|jpe?g|webp|gif)");
+        var iconPath = new System.Text.RegularExpressions.Regex(@"""(/assets/[^""\s]+?\.(?:png|jpe?g|webp|gif))""");
+        var texts = Directory.EnumerateFiles(Path.Combine(AppContext.BaseDirectory, "Fixtures"), "*.json").Select(file => File.ReadAllText(file)).ToList();
+        var sources = texts.SelectMany(text => fullAddress.Matches(text).Select(m => m.Value))
+            .Concat(texts.SelectMany(text => iconPath.Matches(text).Select(m => "https://api.mightpulse.com" + m.Groups[1].Value)))
+            .Distinct(StringComparer.Ordinal);
+        foreach (var source in sources)
+            await SeedImageAsync(source);
+    }
+
+    /// <summary>Stores a small image copy (there is no store method that writes one without fetching it), returns its hash.</summary>
+    private async Task<string> SeedImageAsync(string source)
+    {
         var hash = ImageStore.Hash(source);
         byte[] png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==");
         var now = DateTime.UtcNow;

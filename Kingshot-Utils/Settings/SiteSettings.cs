@@ -308,6 +308,18 @@ public sealed record SiteSettings
     public bool RequestLogOwner { get; init; } = true;
     public bool RequestLogQueryStrings { get; init; } = true;
 
+    public const int MinRouteLatencyRows = 5;
+    public const int MaxRouteLatencyRows = 200;
+
+    /// <summary>Most routes the "Slowest routes" fold on Admin → Traffic lists, slowest 95th percentile first.</summary>
+    public int RouteLatencyRows { get; init; } = 25;
+
+    public const int MinRouteLatencyMinSamples = 1;
+    public const int MaxRouteLatencyMinSamples = 100000;
+
+    /// <summary>Requests a route needs in the window before the "Slowest routes" fold lists it.</summary>
+    public int RouteLatencyMinSamples { get; init; } = 20;
+
     // ---------------------------------------------------------------- blocking & audit --
 
     /// <summary>Shown to a blocked IP; null uses the built-in localized text.</summary>

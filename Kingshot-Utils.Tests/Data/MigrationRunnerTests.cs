@@ -133,6 +133,7 @@ public class MigrationRunnerTests
                 "0045_data_reset",
                 "0046_job_status",
                 "0047_claim_runs",
+                "0048_request_log_route",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );
