@@ -1,4 +1,5 @@
 using Kingshot_Utils.MightPulse.Dtos;
+using Kingshot_Utils.Settings;
 
 namespace Kingshot_Utils.MightPulse.Keys;
 
@@ -29,20 +30,36 @@ public sealed class ApiKeyUsageService(
     TimeProvider time,
     ILogger<ApiKeyUsageService>? logger = null,
     ApiKeyStore? store = null,
-    IApiKeyTester? tester = null
+    IApiKeyTester? tester = null,
+    ISiteSettingsService? settings = null
 )
 {
-    /// <summary>How long one background check may run before it counts as failed.</summary>
-    public static readonly TimeSpan CheckDeadline = TimeSpan.FromSeconds(30);
+    /// <summary>The check's outcome as one object, so a page reads the numbers and the failure marker together.</summary>
+    private sealed record State(UsageCheck? Last, DateTimeOffset? FailedUtc);
 
     private readonly object _lock = new();
+    private State _state = new(null, null);
     private bool _checking;
 
     /// <summary>The last check that finished with at least one key answering. Null until the first one.</summary>
-    public UsageCheck? Last { get; private set; }
+    public UsageCheck? Last
+    {
+        get
+        {
+            lock (_lock)
+                return _state.Last;
+        }
+    }
 
     /// <summary>When the latest check failed (threw, timed out, or no key answered). Cleared by a check that works.</summary>
-    public DateTimeOffset? FailedUtc { get; private set; }
+    public DateTimeOffset? FailedUtc
+    {
+        get
+        {
+            lock (_lock)
+                return _state.FailedUtc;
+        }
+    }
 
     public bool Checking
     {
@@ -53,7 +70,11 @@ public sealed class ApiKeyUsageService(
         }
     }
 
-    public UsageCheckStatus Status() => new(Last, Checking, FailedUtc);
+    public UsageCheckStatus Status()
+    {
+        lock (_lock)
+            return new(_state.Last, _checking, _state.FailedUtc);
+    }
 
     /// <summary>
     /// For a page view: starts the first check when none has finished or failed yet, so the numbers fill in on the next view.
@@ -61,7 +82,10 @@ public sealed class ApiKeyUsageService(
     /// </summary>
     public void StartFirstCheckIfNeeded()
     {
-        if (Last is null && FailedUtc is null)
+        bool never;
+        lock (_lock)
+            never = _state.Last is null && _state.FailedUtc is null;
+        if (never)
             StartCheck();
     }
 
@@ -83,31 +107,36 @@ public sealed class ApiKeyUsageService(
     {
         try
         {
-            using var deadline = new CancellationTokenSource(CheckDeadline);
+            var limit = settings is null ? new SiteSettings().UsageCheckSeconds : (await settings.GetAsync()).UsageCheckSeconds;
+            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(limit));
             await RefreshTiersAsync(deadline.Token);
             var summary = await GetAsync(deadline.Token);
             var now = time.GetUtcNow();
             if (summary.Keys.Count > 0 && summary.ReportedKeys == 0)
             {
-                FailedUtc = now;
                 logger?.LogWarning("API key usage check: none of the {Keys} keys answered", summary.Keys.Count);
+                Publish(_state with { FailedUtc = now });
             }
             else
-            {
-                Last = new UsageCheck(summary, now);
-                FailedUtc = null;
-            }
+                Publish(new State(new UsageCheck(summary, now), null));
         }
         catch (Exception ex)
         {
-            FailedUtc = time.GetUtcNow();
             logger?.LogWarning(ex, "API key usage check failed");
+            Publish(_state with { FailedUtc = time.GetUtcNow() });
         }
         finally
         {
             lock (_lock)
                 _checking = false;
         }
+    }
+
+    /// <summary>One assignment under the lock: a reader sees either the old state or the new one, never a mix.</summary>
+    private void Publish(State next)
+    {
+        lock (_lock)
+            _state = next;
     }
 
     /// <summary>Asks /usage about each key that has no plan recorded yet. One key failing does not stop the others.</summary>

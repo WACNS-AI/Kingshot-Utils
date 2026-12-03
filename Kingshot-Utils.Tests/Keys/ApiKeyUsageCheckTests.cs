@@ -2,6 +2,7 @@ using System.Net;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
 using Kingshot_Utils.MightPulse.Keys;
+using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.Admin;
 using Kingshot_Utils.Tests.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
@@ -126,6 +127,26 @@ public class ApiKeyUsageCheckTests
         var html = await (await owner.GetAsync("/admin/usage")).Content.ReadAsStringAsync();
         Assert.Contains("1,000 <small>/ 10,000", html);
         Assert.Contains("data-usage-failed", html);
+    }
+
+    [Fact]
+    public async Task A_check_that_outlives_its_time_limit_ends_as_failed()
+    {
+        using var f = SiteWith(NeverAnswers());
+        await f.Services.GetRequiredService<ApiKeyStore>().AddAsync("main", Secret);
+        var settings = f.Services.GetRequiredService<ISiteSettingsService>();
+        await settings.SaveAsync((await settings.GetAsync()) with { UsageCheckSeconds = SiteSettings.MinUsageCheckSeconds });
+        var usage = f.Services.GetRequiredService<ApiKeyUsageService>();
+        var owner = await AdminSession.SignedInAsync(f);
+
+        usage.StartCheck();
+        await WaitIdleAsync(usage, TimeSpan.FromSeconds(20));
+
+        Assert.Null(usage.Last);
+        Assert.NotNull(usage.FailedUtc);
+        var html = await (await owner.GetAsync("/admin/usage")).Content.ReadAsStringAsync();
+        Assert.Contains("data-usage-failed", html);
+        Assert.DoesNotContain("data-usage-checking", html);
     }
 
     [Fact]

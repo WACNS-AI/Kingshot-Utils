@@ -39,6 +39,7 @@ public class SiteSettingsPagingTests
             ["SummaryTimeoutSeconds"] = "8",
             ["TrafficMaxWindowDays"] = "90",
             ["OverviewWindowHours"] = "24",
+            ["UsageCheckSeconds"] = "30",
         };
         foreach (var (k, v) in overrides ?? new())
             form[k] = v;
@@ -55,6 +56,18 @@ public class SiteSettingsPagingTests
         Assert.Equal(60, s.SummaryCacheSeconds);
         Assert.Equal(8, s.SummaryTimeoutSeconds);
         Assert.Equal(90, s.TrafficMaxWindowDays);
+        Assert.Equal(30, s.UsageCheckSeconds);
+    }
+
+    [Fact]
+    public async Task Settings_page_has_the_usage_check_field_with_bounds()
+    {
+        using var f = FactoryWith(new FakeMightPulseClient());
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var html = await (await owner.GetAsync("/admin/settings")).Content.ReadAsStringAsync();
+
+        Assert.Matches("id=\"UsageCheckSeconds\"[^>]*min=\"5\"[^>]*max=\"120\"", html);
     }
 
     [Fact]
@@ -76,6 +89,7 @@ public class SiteSettingsPagingTests
         Assert.Equal(60, s.SummaryCacheSeconds);
         Assert.Equal(8, s.SummaryTimeoutSeconds);
         Assert.Equal(90, s.TrafficMaxWindowDays);
+        Assert.Equal(30, s.UsageCheckSeconds);
     }
 
     [Fact]
@@ -91,6 +105,7 @@ public class SiteSettingsPagingTests
                 SummaryCacheSeconds = 0,
                 SummaryTimeoutSeconds = 3,
                 TrafficMaxWindowDays = 7,
+                UsageCheckSeconds = 45,
             }
         );
 
@@ -105,6 +120,7 @@ public class SiteSettingsPagingTests
         Assert.Equal(0, s.SummaryCacheSeconds);
         Assert.Equal(3, s.SummaryTimeoutSeconds);
         Assert.Equal(7, s.TrafficMaxWindowDays);
+        Assert.Equal(45, s.UsageCheckSeconds);
     }
 
     [Fact]
@@ -126,6 +142,7 @@ public class SiteSettingsPagingTests
                     ["SummaryCacheSeconds"] = "30",
                     ["SummaryTimeoutSeconds"] = "5",
                     ["TrafficMaxWindowDays"] = "45",
+                    ["UsageCheckSeconds"] = "45",
                 }
             )
         );
@@ -137,6 +154,7 @@ public class SiteSettingsPagingTests
         Assert.Equal(30, s.SummaryCacheSeconds);
         Assert.Equal(5, s.SummaryTimeoutSeconds);
         Assert.Equal(45, s.TrafficMaxWindowDays);
+        Assert.Equal(45, s.UsageCheckSeconds);
     }
 
     [Theory]
@@ -148,6 +166,8 @@ public class SiteSettingsPagingTests
     [InlineData("SummaryCacheSeconds", "3601", "SummaryCacheRange")]
     [InlineData("SummaryTimeoutSeconds", "0", "SummaryTimeoutRange")]
     [InlineData("SummaryTimeoutSeconds", "121", "SummaryTimeoutRange")]
+    [InlineData("UsageCheckSeconds", "4", "UsageCheckSecondsRange")]
+    [InlineData("UsageCheckSeconds", "121", "UsageCheckSecondsRange")]
     [InlineData("TrafficMaxWindowDays", "0", "TrafficWindowRange")]
     [InlineData("TrafficMaxWindowDays", "3651", "TrafficWindowRange")]
     public async Task Out_of_range_values_are_rejected_and_not_persisted(string field, string value, string code)
@@ -181,13 +201,14 @@ public class SiteSettingsPagingTests
                     SummaryCacheSeconds = 120,
                     SummaryTimeoutSeconds = 9,
                     TrafficMaxWindowDays = 14,
+                    UsageCheckSeconds = 60,
                 }
             );
         var owner = await AdminSession.SignedInAsync(f);
 
         var form = Form();
         foreach (
-            var key in new[] { "ListPageSize", "AdminListPageSize", "SummaryCacheSeconds", "SummaryTimeoutSeconds", "TrafficMaxWindowDays" }
+            var key in new[] { "ListPageSize", "AdminListPageSize", "SummaryCacheSeconds", "SummaryTimeoutSeconds", "TrafficMaxWindowDays", "UsageCheckSeconds" }
         )
             form.Remove(key);
         var res = await owner.PostFormAsync("/admin/settings", "/admin/settings", form);
@@ -199,6 +220,7 @@ public class SiteSettingsPagingTests
         Assert.Equal(120, s.SummaryCacheSeconds);
         Assert.Equal(9, s.SummaryTimeoutSeconds);
         Assert.Equal(14, s.TrafficMaxWindowDays);
+        Assert.Equal(60, s.UsageCheckSeconds);
     }
 
     [Fact]

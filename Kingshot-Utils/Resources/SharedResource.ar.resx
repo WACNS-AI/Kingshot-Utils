@@ -104,6 +104,8 @@
   <data name="Admin.Settings.ReserveHelp" xml:space="preserve"><value>عدد الطلبات المحجوزة يوميًا لمستخدمي الموقع. تتوقف المهام الخلفية عند بقاء هذا العدد.</value></data>
   <data name="Admin.Settings.Permits" xml:space="preserve"><value>الطلبات لكل زائر في الدقيقة</value></data>
   <data name="Admin.Settings.PermitsHelp" xml:space="preserve"><value>تنطبق على صفحات البيانات المباشرة، وتُحسب لكل عنوان IP.</value></data>
+  <data name="Admin.Settings.UsageCheckSeconds" xml:space="preserve"><value>مهلة فحص الاستخدام (بالثواني)</value></data>
+  <data name="Admin.Settings.UsageCheckSecondsHelp" xml:space="preserve"><value>المدة التي يُسمح بها لفحص الاستخدام في الخلفية قبل اعتباره فاشلًا.</value></data>
   <data name="Admin.Settings.Save" xml:space="preserve"><value>حفظ الإعدادات</value></data>
   <data name="Admin.Access.Title" xml:space="preserve"><value>من يمكنه استخدام الموقع</value></data>
   <data name="Admin.Access.Public" xml:space="preserve"><value>عام</value></data>
@@ -2369,6 +2371,7 @@
   <data name="Admin.Error.AdminListPageSizeRange" xml:space="preserve"><value>يجب أن يكون عدد الصفوف في الصفحة (الإدارة) عددًا صحيحًا من 5 إلى 100.</value></data>
   <data name="Admin.Error.SummaryCacheRange" xml:space="preserve"><value>يجب أن تكون مدة الحفظ عددًا صحيحًا من 0 إلى 3600 ثانية.</value></data>
   <data name="Admin.Error.SummaryTimeoutRange" xml:space="preserve"><value>يجب أن يكون الحد الزمني للملخص عددًا صحيحًا من 1 إلى 120 ثانية.</value></data>
+  <data name="Admin.Error.UsageCheckSecondsRange" xml:space="preserve"><value>يجب أن تكون مهلة فحص الاستخدام عددًا صحيحًا من 5 إلى 120 ثانية.</value></data>
   <data name="Admin.Error.TrafficWindowRange" xml:space="preserve"><value>يجب أن يكون أوسع مدى للزيارات عددًا صحيحًا من الأيام من 1 إلى 3650.</value></data>
   <data name="Pager.Label" xml:space="preserve"><value>الصفحات</value></data>
   <data name="Pager.Rows" xml:space="preserve"><value>الصفوف {0}–{1} من {2}</value></data>

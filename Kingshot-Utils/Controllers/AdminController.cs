@@ -174,6 +174,11 @@ public sealed class AdminController(
         )
             errors.Add("SummaryTimeoutRange");
         if (
+            form.UsageCheckSeconds is { } usageCheckSeconds
+            && !InRange(usageCheckSeconds, SiteSettings.MinUsageCheckSeconds, SiteSettings.MaxUsageCheckSeconds)
+        )
+            errors.Add("UsageCheckSecondsRange");
+        if (
             form.TrafficMaxWindowDays is { } windowDays
             && !InRange(windowDays, SiteSettings.MinTrafficMaxWindowDays, SiteSettings.MaxTrafficMaxWindowDays)
         )
@@ -264,6 +269,7 @@ public sealed class AdminController(
                 AdminListPageSize = form.AdminListPageSize ?? current.AdminListPageSize,
                 SummaryCacheSeconds = form.SummaryCacheSeconds ?? current.SummaryCacheSeconds,
                 SummaryTimeoutSeconds = form.SummaryTimeoutSeconds ?? current.SummaryTimeoutSeconds,
+                UsageCheckSeconds = form.UsageCheckSeconds ?? current.UsageCheckSeconds,
                 TrafficMaxWindowDays = form.TrafficMaxWindowDays ?? current.TrafficMaxWindowDays,
             },
             ct

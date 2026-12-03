@@ -15,9 +15,10 @@ public static class UsageCheckTestSupport
         await WaitIdleAsync(usage);
     }
 
-    public static async Task WaitIdleAsync(ApiKeyUsageService usage)
+    public static async Task WaitIdleAsync(ApiKeyUsageService usage, TimeSpan? timeout = null)
     {
-        for (var i = 0; i < 500 && usage.Checking; i++)
+        var until = DateTime.UtcNow + (timeout ?? TimeSpan.FromSeconds(5));
+        while (usage.Checking && DateTime.UtcNow < until)
             await Task.Delay(10);
         if (usage.Checking)
             throw new TimeoutException("The usage check did not finish in time.");
