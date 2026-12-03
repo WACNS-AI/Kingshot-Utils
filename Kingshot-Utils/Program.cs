@@ -40,6 +40,8 @@ builder.Services.AddLocalization(o => o.ResourcesPath = "Resources");
 
 // Emit Arabic (and any other script) as-is instead of &#x...; entities.
 builder.Services.Configure<WebEncoderOptions>(o => o.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
+// A failing background job is logged by its loop; it must never stop the whole site.
+builder.Services.Configure<HostOptions>(o => o.BackgroundServiceExceptionBehavior = BackgroundServiceExceptionBehavior.Ignore);
 builder.Services.AddControllersWithViews(o => o.Filters.Add<Kingshot_Utils.Audit.AuditFilter>()); // every admin POST and [Audit] action lands in audit_log
 
 // Resolved lazily so test hosts can override configuration; fails with a clear message when Default is missing.
@@ -317,18 +319,23 @@ AdminPasswordGuard.Check(
 // Fail fast, before migrations: no master key (any environment) means no way to read or write stored secrets.
 _ = app.Services.GetRequiredService<Kingshot_Utils.Secrets.MasterKey>();
 
-// A factory reset cut off halfway (marker row left in schema_migrations) is finished first, so the runner sees a clean slate.
-await Kingshot_Utils.Data.Reset.FactoryReset.FinishPendingAsync(
-    app.Services.GetRequiredService<IMySqlDb>(),
-    app.Services.GetRequiredService<ILoggerFactory>().CreateLogger<Kingshot_Utils.Data.Reset.FactoryReset>(),
-    app.Lifetime.ApplicationStopping
-);
-await app.Services.GetRequiredService<MigrationRunner>().ApplyPendingAsync(app.Lifetime.ApplicationStopping);
-await app.Services.GetRequiredService<Kingshot_Utils.MightPulse.Keys.ApiKeyImporter>().ImportIfEmptyAsync(app.Lifetime.ApplicationStopping);
-await app.Services.GetRequiredService<Kingshot_Utils.MightPulse.Keys.ApiKeyPool>().ReloadAsync(app.Lifetime.ApplicationStopping);
 var providerStore = app.Services.GetRequiredService<AuthProviderStore>();
-await providerStore.ImportFromConfigurationAsync(app.Lifetime.ApplicationStopping);
-await providerStore.LoadAsync(app.Lifetime.ApplicationStopping); // the sync reads (GetAll, IsEnabled, GetCredentials) need the cache filled before the first request
+// Start-up database work (migrations, seeding, the caches the first request reads) takes the background pool and its
+// 120 s command timeout, not a page's 30 s. The lane ends with this block.
+{
+    using var startupLane = Kingshot_Utils.Data.DbLane.UseBackground();
+    // A factory reset cut off halfway (marker row left in schema_migrations) is finished first, so the runner sees a clean slate.
+    await Kingshot_Utils.Data.Reset.FactoryReset.FinishPendingAsync(
+        app.Services.GetRequiredService<IMySqlDb>(),
+        app.Services.GetRequiredService<ILoggerFactory>().CreateLogger<Kingshot_Utils.Data.Reset.FactoryReset>(),
+        app.Lifetime.ApplicationStopping
+    );
+    await app.Services.GetRequiredService<MigrationRunner>().ApplyPendingAsync(app.Lifetime.ApplicationStopping);
+    await app.Services.GetRequiredService<Kingshot_Utils.MightPulse.Keys.ApiKeyImporter>().ImportIfEmptyAsync(app.Lifetime.ApplicationStopping);
+    await app.Services.GetRequiredService<Kingshot_Utils.MightPulse.Keys.ApiKeyPool>().ReloadAsync(app.Lifetime.ApplicationStopping);
+    await providerStore.ImportFromConfigurationAsync(app.Lifetime.ApplicationStopping);
+    await providerStore.LoadAsync(app.Lifetime.ApplicationStopping); // the sync reads (GetAll, IsEnabled, GetCredentials) need the cache filled before the first request
+}
 _ = app.Services.GetRequiredService<ProviderOptionsSetup>(); // subscribes to store changes so saved credentials reach the handlers
 
 // Configure the HTTP request pipeline.
@@ -348,14 +355,7 @@ app.UseForwardedHeaders();
 // /healthz answers here, before anything that reads settings from the database (Diagnostics/HealthEndpoint.cs).
 app.UseHealthz();
 
-// Right after the real client IP is known, so every request (redirects, static files, errors) is timed and logged.
-app.UseMiddleware<Kingshot_Utils.Traffic.RequestLogMiddleware>();
-
-// Blocked addresses get a bare 403 before anything else runs (still recorded by the request log above).
-app.UseMiddleware<Kingshot_Utils.Access.IpBlockMiddleware>();
-
-// Security headers on every response from here on: pages, static files, error and status pages.
-Kingshot_Utils.Security.SecurityHeaders.UseSecurityHeaders(app, app.Environment.IsDevelopment());
+// Before the request log and the IP block: an outage in a later middleware still answers with the branded error page.
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -368,6 +368,15 @@ else
     // its reference, never the developer exception page (stack traces, source lines, headers). Localhost keeps it.
     app.UseWhen(Kingshot_Utils.Security.ProxiedRequest.Is, branch => branch.UseExceptionHandler("/Home/Error"));
 }
+
+// Right after the real client IP is known, so every request (redirects, static files, errors) is timed and logged.
+app.UseMiddleware<Kingshot_Utils.Traffic.RequestLogMiddleware>();
+
+// Blocked addresses get a bare 403 before anything else runs (still recorded by the request log above).
+app.UseMiddleware<Kingshot_Utils.Access.IpBlockMiddleware>();
+
+// Security headers on every response from here on: pages, static files, error and status pages.
+Kingshot_Utils.Security.SecurityHeaders.UseSecurityHeaders(app, app.Environment.IsDevelopment());
 
 // Just inside the exception handler (the developer page in Development): records an unhandled exception under the
 // trace id the error page shows, then rethrows so the page still renders.
@@ -413,6 +422,7 @@ app.Use(
     }
 );
 app.UseAuthorization();
+app.UseMiddleware<Kingshot_Utils.Access.HomeLimitExemptionMiddleware>(); // before the limiter: it awaits the reads the live-API partitioner must not block on
 app.UseRateLimiter();
 
 // Files are served at the client's pace, so a slow link must not be cut off by the page deadline.

@@ -15,27 +15,46 @@ public sealed class SiteSettingsService(IMySqlDb db, IDomainEventPublisher event
 
     internal static readonly TimeSpan CacheLifetime = TimeSpan.FromSeconds(15);
 
+    /// <summary>After a failed load, reads rethrow the same failure for this long without asking the database again.</summary>
+    internal static readonly TimeSpan FailureLifetime = TimeSpan.FromSeconds(5);
+
     private readonly TimeProvider _clock = time ?? TimeProvider.System;
     private readonly SemaphoreSlim _cacheGate = new(1, 1);
+    private readonly FailureMemory _failures = new(time ?? TimeProvider.System, FailureLifetime);
     private volatile CacheEntry? _cached;
 
     private sealed record CacheEntry(SiteSettings Settings, DateTimeOffset ExpiresAt);
+
+    /// <summary>The last settings loaded, even when expired; null when none has been loaded. Never reads the database.</summary>
+    public SiteSettings? Peek() => _cached?.Settings;
 
     public async Task<SiteSettings> GetAsync(CancellationToken ct = default)
     {
         if (_cached is { } cached && cached.ExpiresAt > _clock.GetUtcNow())
             return cached.Settings;
+        _failures.ThrowIfRecent();
 
         await _cacheGate.WaitAsync(ct);
         try
         {
-            var now = _clock.GetUtcNow();
-            if (_cached is { } current && current.ExpiresAt > now)
+            if (_cached is { } current && current.ExpiresAt > _clock.GetUtcNow())
                 return current.Settings;
+            _failures.ThrowIfRecent();
 
-            var json = await db.QuerySingleOrDefaultAsync<string>("SELECT json FROM site_settings WHERE id = 1", ct: ct);
+            string? json;
+            try
+            {
+                json = await db.QuerySingleOrDefaultAsync<string>("SELECT json FROM site_settings WHERE id = 1", ct: ct);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _failures.Remember(ex);
+                throw;
+            }
+
             var loaded = json is null ? new SiteSettings() : Load(json);
-            _cached = new(loaded, now + CacheLifetime);
+            _failures.Clear();
+            _cached = new(loaded, _clock.GetUtcNow() + CacheLifetime);
             return loaded;
         }
         finally
@@ -70,6 +89,7 @@ public sealed class SiteSettingsService(IMySqlDb db, IDomainEventPublisher event
                 new { json = JsonSerializer.Serialize(settings, Json), now = DateTime.UtcNow },
                 ct
             );
+            _failures.Clear();
             _cached = new(settings, _clock.GetUtcNow() + CacheLifetime);
         }
         finally

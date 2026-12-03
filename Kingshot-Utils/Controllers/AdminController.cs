@@ -372,6 +372,10 @@ public sealed class AdminController(
             var path = Path.Combine(backupGate.TempDirectory, "kingshot-backup-" + Guid.NewGuid().ToString("N") + ".sql");
             file = BackupGate.CreateDumpFile(path);
 
+            // The dump is long database work: background pool and its 120 s command timeout, not a page's 30 s. The scope
+            // opens before the connection and closes right after the export, so it covers the pool the connection is taken
+            // from and does not outlive the database work (the file download below is not database work).
+            using (DbLane.UseBackground())
             await using (var conn = await db.OpenAsync(readOnly: false, ct))
             {
                 // Awaited to its end, whatever it did, before this method can delete the file. A cancelled request stops the

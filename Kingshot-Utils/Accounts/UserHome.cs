@@ -1,5 +1,5 @@
 using Kingshot_Utils.Data;
-using Kingshot_Utils.Localization;
+using Kingshot_Utils.Settings;
 
 namespace Kingshot_Utils.Accounts;
 
@@ -41,8 +41,10 @@ public sealed class UserHomeStore(IMySqlDb db)
 /// <summary>
 /// Which home this request uses: the signed-in player's own home when they set one, otherwise the site's home
 /// (owner settings, 2585 by default). Background jobs keep using the site's home directly.
+/// The site's home is read without a fallback: when the settings cannot be read the page that needs its own home fails
+/// (and the error page shows), instead of rendering as if no home were configured. Only the layout's chip swallows it.
 /// </summary>
-public sealed class HomeKingdomResolver(SafeSiteSettings settings, CurrentVisitor visitor, UserHomeStore store)
+public sealed class HomeKingdomResolver(ISiteSettingsService settings, CurrentVisitor visitor, UserHomeStore store)
 {
     private Task<HomeChoice?>? _resolved;
     private Task<(int Kid, string? Tag)?>? _personal;

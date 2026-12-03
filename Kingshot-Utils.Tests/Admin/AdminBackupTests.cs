@@ -93,6 +93,33 @@ public class AdminBackupTests
     }
 
     [Fact]
+    public async Task The_export_runs_in_the_background_database_lane()
+    {
+        using var scratch = new ScratchFolder();
+        var export = new LaneExport();
+        using var f = new SiteFactory().ConfigureTestServices(s => s.AddSingleton<IBackupExport>(export));
+        var owner = await AdminSession.SignedInAsync(f);
+        f.Services.GetRequiredService<BackupGate>().TempDirectory = scratch.Dir;
+
+        using var res = await owner.GetAsync("/admin/backup");
+
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        Assert.Equal(DbLaneKind.Background, export.Lane);
+    }
+
+    /// <summary>Records the database lane the export runs in, and writes nothing.</summary>
+    private sealed class LaneExport : IBackupExport
+    {
+        public DbLaneKind? Lane { get; private set; }
+
+        public Task RunAsync(MySqlConnection conn, Stream destination, CancellationToken ct)
+        {
+            Lane = DbLane.Now;
+            return Task.CompletedTask;
+        }
+    }
+
+    [Fact]
     public void The_dump_file_is_readable_and_writable_by_its_owner_only()
     {
         using var scratch = new ScratchFolder();
