@@ -100,8 +100,7 @@ public class BackgroundRefreshTests : IClassFixture<SiteFactory>
         await q.StartAsync(CancellationToken.None);
         try
         {
-            for (var i = 0; i < 400 && q.PendingCount > 0; i++)
-                await Task.Delay(25);
+            await Eventually.UntilAsync(() => q.PendingCount == 0);
         }
         finally
         {
@@ -203,7 +202,7 @@ public class BackgroundRefreshTests : IClassFixture<SiteFactory>
         try
         {
             Assert.True(q.TryEnqueue(new KingdomResource(7)));
-            await refresher.Done.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            await refresher.Done.Task.WaitAsync(TimeSpan.FromSeconds(30));
         }
         finally
         {

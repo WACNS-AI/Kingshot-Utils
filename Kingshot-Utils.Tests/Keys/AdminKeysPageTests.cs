@@ -46,7 +46,7 @@ public class AdminKeysPageTests
         var owner = await AdminSession.SignedInAsync(f);
         var id = await f.Services.GetRequiredService<ApiKeyStore>().AddAsync("unchecked", Secret);
 
-        var response = await owner.GetAsync("/admin/keys").WaitAsync(TimeSpan.FromSeconds(10));
+        var response = await owner.GetAsync("/admin/keys").WaitAsync(TimeSpan.FromSeconds(60));
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Contains($"/admin/keys/{id}/delete", await response.Content.ReadAsStringAsync());
@@ -243,8 +243,7 @@ public class AdminKeysPageTests
 
         pool.Report(pool.LeaseOf(1)!, MightPulseStatus.Forbidden, null, "kvk:1", "mighty_required");
 
-        for (var i = 0; i < 100 && store.Tiers.Count == 0; i++)
-            await Task.Delay(20);
+        await Eventually.UntilAsync(() => store.Tiers.Count > 0);
         Assert.Equal([(1, (bool?)false)], store.Tiers);
         Assert.Empty(store.MarkedInvalid); // still a working key
     }

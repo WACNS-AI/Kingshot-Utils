@@ -25,6 +25,22 @@ public class JobLeadershipTests : IDisposable
                 .Build()
         );
 
+    // Polls like the job loop's next ticks, with a cap long enough for a slow server and never reached on a healthy one.
+    private static async Task<bool> BecomesLeaderAsync(MySqlJobLeadership node)
+    {
+        using var cap = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+        try
+        {
+            while (!await node.IsLeaderAsync(cap.Token))
+                await Task.Delay(TimeSpan.FromMilliseconds(50), cap.Token);
+            return true;
+        }
+        catch (OperationCanceledException)
+        {
+            return false;
+        }
+    }
+
     [Fact]
     public async Task Only_one_node_leads()
     {
@@ -58,8 +74,10 @@ public class JobLeadershipTests : IDisposable
 
         await _db.ExecuteAsync($"KILL {a.LockConnectionId}");
 
-        // The killed session freed the lock; b takes it, and a must not believe its dead connection still leads.
-        Assert.True(await b.IsLeaderAsync(default));
+        // KILL returns before MySQL has finished ending the session and freeing its lock, so b's first try may still find
+        // the lock held (a node skips a tick and tries again). Wait for the lock to be freed, then b must take it.
+        Assert.True(await BecomesLeaderAsync(b), "the lock was never freed after the holder's connection was killed");
+        // a must not believe its dead connection still leads.
         Assert.False(await a.IsLeaderAsync(default));
         Assert.True(await b.IsLeaderAsync(default));
     }
