@@ -28,6 +28,8 @@ builder.Services.AddLocalization(o => o.ResourcesPath = "Resources");
 
 // Emit Arabic (and any other script) as-is instead of &#x...; entities.
 builder.Services.Configure<WebEncoderOptions>(o => o.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
+// A failing background job is logged by its loop; it must never stop the whole site.
+builder.Services.Configure<HostOptions>(o => o.BackgroundServiceExceptionBehavior = BackgroundServiceExceptionBehavior.Ignore);
 builder.Services.AddControllersWithViews(o => o.Filters.Add<Kingshot_Utils.Audit.AuditFilter>()); // every admin POST and [Audit] action lands in audit_log
 
 // Resolved lazily so test hosts can override configuration; fails with a clear message when Default is missing.

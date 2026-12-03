@@ -101,8 +101,15 @@ public sealed class SiteRequestLog(IMySqlDb db, ISiteSettingsService settings, T
         {
             while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false))
             {
-                await FlushAsync(stoppingToken).ConfigureAwait(false);
-                await PruneIfDueAsync(stoppingToken).ConfigureAwait(false);
+                try
+                {
+                    await FlushAsync(stoppingToken).ConfigureAwait(false);
+                    await PruneIfDueAsync(stoppingToken).ConfigureAwait(false);
+                }
+                catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
+                {
+                    logger?.LogWarning(ex, "The website request log write failed; it will run again at the next tick");
+                }
             }
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { }

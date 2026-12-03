@@ -140,7 +140,17 @@ public sealed class DbLogWriter(DbLogQueue queue, IMySqlDb db, ISiteSettingsServ
         try
         {
             while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false))
-                await FlushAsync(stoppingToken).ConfigureAwait(false);
+            {
+                try
+                {
+                    await FlushAsync(stoppingToken).ConfigureAwait(false);
+                }
+                catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
+                {
+                    // Not through ILogger (that would feed this same writer); the next tick tries again.
+                    Console.Error.WriteLine($"DbLogWriter: a flush failed ({ex.GetType().Name}: {ex.Message}); it will retry at the next tick");
+                }
+            }
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { }
 

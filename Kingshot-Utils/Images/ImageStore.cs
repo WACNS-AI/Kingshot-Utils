@@ -75,7 +75,7 @@ public sealed class ImageStore(
             {
                 await RecordAsync(batch, stoppingToken).ConfigureAwait(false);
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
             {
                 logger?.LogWarning(ex, "Recording {Count} image links failed", batch.Count);
             }
