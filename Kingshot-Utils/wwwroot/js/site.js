@@ -761,7 +761,7 @@
 })();
 
 /* ==== kc batch 2: home ==== */
-// The gift claim. The first submit disables its button and marks it busy, so a double tap cannot send the claim twice;
+// The gift claim, and the "Redeem now" notice on the gift codes page. The first submit disables its button and marks it busy, so a double tap cannot send the claim twice;
 // a page restored from the back-forward cache gets its button back. While a claim run is active the card follows it:
 // it asks /claims/run/{id} every data-poll-seconds, shows "Claiming... n of m", and when the run ends swaps in the
 // fresh card from "/" (same-origin only) and moves focus to its result. After three failed requests in a row it stops
@@ -798,8 +798,9 @@
         Array.prototype.forEach.call(root.querySelectorAll('form[action="/home/claim"]'), guard);
     }
 
+    // The element following a run: the Home gift card, or the progress notice on the gift codes page.
     function activeCard() {
-        var card = document.getElementById("gift-card");
+        var card = document.querySelector("[data-claim-run]");
         var status = card && card.getAttribute("data-claim-status");
         if (card && /^\d+$/.test(card.getAttribute("data-claim-run") || "") && (status === "queued" || status === "running")) {
             return card;
@@ -837,7 +838,7 @@
 
     function showProgress(card, data) {
         var box = card.querySelector("[data-claim-progress]");
-        var line = box && box.querySelector("p");
+        var line = box && (box.tagName === "P" ? box : box.querySelector("p"));
         var template = box && box.getAttribute("data-progress-text");
         if (!line || !template || !data || !Array.isArray(data.codes)) {
             return;
@@ -860,8 +861,12 @@
         }
     }
 
-    // The run ended: take the server's card for it (its result block, or its button again) and focus the result.
+    // The run ended: a page that follows its run in its address reloads; the Home card is replaced with the server's own for it (its result block, or its button again) and focus the result.
     function refreshCard(card) {
+        if (card.getAttribute("data-claim-done") === "reload") {
+            window.location.reload(); // the page itself shows the outcome (its run is in the address)
+            return;
+        }
         fetch("/", { credentials: "same-origin", headers: { Accept: "text/html" } })
             .then(function (response) {
                 if (!response.ok || new URL(response.url, window.location.href).origin !== window.location.origin) {

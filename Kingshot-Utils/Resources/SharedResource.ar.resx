@@ -2311,6 +2311,8 @@
   <data name="Admin.GiftRedeem.Error.Leavers" xml:space="preserve"><value>اختر ما يحدث عندما يغادر عضو.</value></data>
   <data name="GiftCodes.Me.Paused.reregister" xml:space="preserve"><value>متوقف: سجّل مجددًا بعد تسجيل الدخول</value></data>
   <data name="GiftCodes.Me.Notice.not-yours" xml:space="preserve"><value>لا يمكنك رؤية رموز الهدايا إلا لحاكمك المرتبط. هذه رموزك.</value></data>
+  <data name="GiftCodes.Me.Notice.busy" xml:space="preserve"><value>هناك عملية استلام قيد التنفيذ. انتظر قليلاً ثم تحقق.</value></data>
+  <data name="GiftCodes.Me.Notice.interrupted" xml:space="preserve"><value>انقطع الاستلام. ابدأه من جديد لإكماله.</value></data>
   <data name="Admin.History.Set.QuietAny" xml:space="preserve"><value>الأعضاء الخاملون لكل تحالف (مما قرأه الزاحف)، مع رابط من كل صفحة تحالف</value></data>
   <data name="Admin.GiftRedeem.ProxyUrls" xml:space="preserve"><value>أو نزّل قوائم من عناوين (عنوان في كل سطر)</value></data>
   <data name="Admin.GiftRedeem.ProxyUrlsHelp" xml:space="preserve"><value>يجب أن يرد كل عنوان بقائمة وكلاء نصية، مثل ملف ‎.txt أو ‎.csv: قائمة مجانية مثل قائمة ProxyScrape، أو ملف خام على GitHub. الأسطر التي تذكر نوعها (http://‎، socks5://‎) تحتفظ به؛ والباقي يستخدم النوع أدناه. حتى {0} عناوين؛ وتُحفظ للاستيراد التالي. لا يُتصل إلا بالعناوين العامة.</value></data>

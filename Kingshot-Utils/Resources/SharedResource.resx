@@ -2311,6 +2311,8 @@
   <data name="Admin.GiftRedeem.Error.Leavers" xml:space="preserve"><value>Choose what happens when a member leaves.</value></data>
   <data name="GiftCodes.Me.Paused.reregister" xml:space="preserve"><value>Paused: register again while signed in</value></data>
   <data name="GiftCodes.Me.Notice.not-yours" xml:space="preserve"><value>You can only see the gift codes of your own linked governor. Here are yours.</value></data>
+  <data name="GiftCodes.Me.Notice.busy" xml:space="preserve"><value>A claim is already running. Wait a moment and check again.</value></data>
+  <data name="GiftCodes.Me.Notice.interrupted" xml:space="preserve"><value>The claim was interrupted. Start it again to finish.</value></data>
   <data name="Admin.History.Set.QuietAny" xml:space="preserve"><value>Quiet members for every alliance (from what the crawler has read), linked from every alliance page</value></data>
   <data name="Admin.GiftRedeem.ProxyUrls" xml:space="preserve"><value>Or download lists from addresses (one per line)</value></data>
   <data name="Admin.GiftRedeem.ProxyUrlsHelp" xml:space="preserve"><value>Each address should answer with a plain proxy list, like a .txt or .csv file: a free list such as ProxyScrape's, or a raw file on GitHub. Lines that name their type (http://, socks5://) keep it; the rest use the type below. Up to {0} addresses; they are kept for the next import. Only public addresses are reached.</value></data>
