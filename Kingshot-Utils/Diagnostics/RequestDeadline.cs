@@ -3,7 +3,11 @@ using Microsoft.Net.Http.Headers;
 
 namespace Kingshot_Utils.Diagnostics;
 
-/// <summary>How long a request may run before the site gives up on it. The seconds come from Admin → Settings.</summary>
+/// <summary>
+/// How long a request may run before the site gives up on it. The seconds come from Admin → Settings. A deadline is
+/// cooperative: it cancels the request's token and the answer is given once the work has stopped, so work that ignores
+/// cancellation runs to its end (see <see cref="RequestDeadlineMiddleware"/>).
+/// </summary>
 public enum DeadlineKind
 {
     /// <summary>A visitor page or call (the default outside <c>/admin</c>).</summary>
@@ -32,6 +36,13 @@ public sealed class RequestDeadlineAttribute(DeadlineKind kind) : Attribute
 /// token stop. A request that is still unanswered at that point gets a 503 (the branded page for a browser, a small JSON
 /// body for a fetch call); one that has already started its response is cut. A visitor who simply went away is not a
 /// deadline and is left alone. Sits right after routing, so <c>/healthz</c> (answered earlier) has none.
+/// <para>
+/// The deadline is cooperative on purpose. It cancels a token; it does not abandon the request. The 503 is written only
+/// after the downstream work has stopped, because an action left running would keep using an <see cref="HttpContext"/>
+/// the server recycles for the next request. Work that ignores cancellation (a synchronous export, an action that passes
+/// <see cref="CancellationToken.None"/> so it is never half done) is therefore not cut short and finishes with its own
+/// response. Such an action that must never be interrupted is marked <see cref="DeadlineKind.None"/>.
+/// </para>
 /// </summary>
 public sealed class RequestDeadlineMiddleware(RequestDelegate next, SafeSiteSettings settings, TimeProvider time)
 {

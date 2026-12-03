@@ -23,6 +23,15 @@ public class RequestDeadlineKindTests
     }
 
     [Fact]
+    public void The_factory_reset_has_no_deadline()
+    {
+        var attribute = typeof(AdminResetController).GetMethod(nameof(AdminResetController.Factory))!.GetCustomAttribute<RequestDeadlineAttribute>();
+
+        Assert.NotNull(attribute);
+        Assert.Equal(DeadlineKind.None, attribute.Kind);
+    }
+
+    [Fact]
     public void Static_asset_endpoints_have_no_deadline()
     {
         using var f = new SiteFactory();

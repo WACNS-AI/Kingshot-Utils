@@ -65,6 +65,10 @@ per-request deadlines are admin settings: Admin → Settings → Limits and dead
 
 The request body size limit keeps the framework default.
 
+A request deadline stops work that can be stopped: it cancels the request, and the 503 is sent once the work has
+stopped. Work that ignores cancellation simply finishes. The factory reset has no deadline at all, because it must never
+be interrupted half-way; static files (scripts, styles, fonts) have none either, since they are sent at the visitor's pace.
+
 ## Backups
 
 - **Nightly, off-site:** 03:30 UTC to the R2 bucket, newest 14 kept. Run one now with `ssh ubuntu@<server> sudo /opt/kingshot/backup.sh`.

@@ -103,7 +103,7 @@ public sealed class AdminResetController(DataReset reset, IFactoryReset factory,
 
     [HttpPost("factory")]
     [ValidateAntiForgeryToken]
-    [RequestDeadline(DeadlineKind.Long)]
+    [RequestDeadline(DeadlineKind.None)] // never interrupted half-way and ignores cancellation on purpose, so a deadline means nothing
     public async Task<IActionResult> Factory([FromForm] string? confirm, CancellationToken ct)
     {
         if (!string.Equals(confirm?.Trim(), FactoryWord, StringComparison.Ordinal))
