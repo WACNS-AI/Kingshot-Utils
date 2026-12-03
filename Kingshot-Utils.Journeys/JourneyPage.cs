@@ -191,12 +191,26 @@ public sealed class JourneyPage
             _problems.Add(problem);
     }
 
+    /// <summary>
+    /// The folder with the solution file. A test run's current folder is its output folder, so the traces would land somewhere
+    /// CI does not look; the solution folder is where CI uploads <c>TestResults</c> from.
+    /// </summary>
+    private static string RepositoryRoot()
+    {
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
+        {
+            if (File.Exists(Path.Combine(dir.FullName, "Kingshot-Utils.slnx")))
+                return dir.FullName;
+        }
+        return Directory.GetCurrentDirectory();
+    }
+
     private async Task SaveFailureAsync(string journeyName)
     {
         // Best effort: a failed diagnostic must not hide the journey's own failure.
         try
         {
-            var folder = Path.Combine(Directory.GetCurrentDirectory(), "TestResults", "journey-traces");
+            var folder = Path.Combine(RepositoryRoot(), "TestResults", "journey-traces");
             Directory.CreateDirectory(folder);
             var name = $"{journeyName}-{_width}-{Language}";
             await Page.ScreenshotAsync(new PageScreenshotOptions { Path = Path.Combine(folder, name + ".png"), FullPage = true });
