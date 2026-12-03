@@ -521,17 +521,17 @@ public sealed class ResilientMightPulseClient(
             return new MightPulseResult<T>(MightPulseStatus.Unavailable, ErrorCode: "busy", ResourceKey: key);
 
         var poll = TimeSpan.FromSeconds(Math.Max(1, s.LivePollSeconds));
-        MightPulseStatus status;
+        LaneOutcome outcome;
         try
         {
-            status = await fetch.WaitAsync(PageWaitBudget.Remaining(http?.HttpContext, s.LiveWaitSeconds, time), time, ct).ConfigureAwait(false);
+            outcome = await fetch.WaitAsync(PageWaitBudget.Remaining(http?.HttpContext, s.LiveWaitSeconds, time), time, ct).ConfigureAwait(false);
         }
         catch (TimeoutException)
         {
             return new MightPulseResult<T>(MightPulseStatus.Pending, RetryAfter: poll, ErrorCode: "fetching", ResourceKey: key);
         }
 
-        if (status == MightPulseStatus.Ok)
+        if (outcome.Status == MightPulseStatus.Ok)
         {
             if (cache.Get<T>(key) is { } hit)
                 return await ServedAsync(key, hit.Result, priority, ct).ConfigureAwait(false);
@@ -549,7 +549,8 @@ public sealed class ResilientMightPulseClient(
 
         if (cache.Get<T>(NegativeKey(key)) is { } remembered && remembered.Age <= NegativeTtl)
             return remembered.Result;
-        return new MightPulseResult<T>(status, RetryAfter: status == MightPulseStatus.Pending ? poll : null, ResourceKey: key);
+        // The finished fetch's own answer: its status, error code and retry delay. The poll interval is only for "still fetching" above.
+        return new MightPulseResult<T>(outcome.Status, RetryAfter: outcome.RetryAfter, ErrorCode: outcome.ErrorCode, ResourceKey: key);
     }
 
     private static MightPulseResult<T> TimedOut<T>(string key) =>

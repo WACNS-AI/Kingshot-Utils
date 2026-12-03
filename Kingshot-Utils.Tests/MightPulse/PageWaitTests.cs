@@ -410,6 +410,37 @@ public class PageWaitTests
     }
 
     [Fact]
+    public async Task An_upstream_pending_keeps_its_own_retry_delay_and_is_not_the_fetching_state()
+    {
+        using var e = new Env();
+        InARequest(e);
+        e.Fake.Player.Result = new(MightPulseStatus.Pending, RetryAfter: TimeSpan.FromSeconds(30), ErrorCode: "upstream_pending");
+        var client = e.Site.Services.GetRequiredService<IMightPulseClient>();
+
+        var result = await client.GetPlayerAsync(Id);
+
+        Assert.Equal(MightPulseStatus.Pending, result.Status);
+        Assert.Equal(TimeSpan.FromSeconds(30), result.RetryAfter); // not LivePollSeconds
+        Assert.Equal("upstream_pending", result.ErrorCode);
+        Assert.NotEqual("fetching", result.ErrorCode);
+    }
+
+    [Fact]
+    public async Task A_failed_fetch_error_code_reaches_the_waiter()
+    {
+        using var e = new Env();
+        InARequest(e);
+        e.Fake.Player.Result = new(MightPulseStatus.Unavailable, ErrorCode: "upstream_down");
+        var client = e.Site.Services.GetRequiredService<IMightPulseClient>();
+
+        var result = await client.GetPlayerAsync(Id);
+
+        Assert.Equal(MightPulseStatus.Unavailable, result.Status);
+        Assert.Equal("upstream_down", result.ErrorCode);
+        Assert.Null(result.RetryAfter);
+    }
+
+    [Fact]
     public async Task A_missing_answer_is_remembered_so_the_next_view_costs_nothing()
     {
         using var e = new Env();

@@ -3,6 +3,9 @@ using Kingshot_Utils.Settings;
 
 namespace Kingshot_Utils.MightPulse.Storage;
 
+/// <summary>How a lane fetch ended: its status, error code and retry delay, without the payload (that reaches waiters through the memory cache).</summary>
+public sealed record LaneOutcome(MightPulseStatus Status, string? ErrorCode = null, TimeSpan? RetryAfter = null);
+
 /// <summary>
 /// The small in-process lane a visitor's page hands a missing resource to, so the page never performs the outside fetch
 /// itself. One fetch is shared by every visitor asking for the same resource key (<see cref="TryStart"/> returns the same
@@ -33,7 +36,7 @@ public sealed class VisitorFetchLane(
         public string Key { get; } = resource.Key;
         public Func<IMightPulseRefresher, CancellationToken, Task<MightPulseResult<object>>> Work { get; } = work;
         public string Source { get; } = source;
-        public TaskCompletionSource<MightPulseStatus> Completion { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public TaskCompletionSource<LaneOutcome> Completion { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
     }
 
     private static readonly TimeSpan RaisedLimitCheck = TimeSpan.FromSeconds(1);
@@ -69,7 +72,7 @@ public sealed class VisitorFetchLane(
     /// the lane is full (or shutting down). <paramref name="work"/> defaults to <see cref="IMightPulseRefresher.FetchMissAsync"/>;
     /// the fetch is charged to <paramref name="source"/>.
     /// </summary>
-    public Task<MightPulseStatus>? TryStart(
+    public Task<LaneOutcome>? TryStart(
         MightPulseResource r,
         Func<IMightPulseRefresher, CancellationToken, Task<MightPulseResult<object>>>? work = null,
         string source = ApiCallSource.Visitor
@@ -134,7 +137,7 @@ public sealed class VisitorFetchLane(
             }
 
             foreach (var job in abandoned)
-                job.Completion.TrySetResult(MightPulseStatus.Unavailable);
+                job.Completion.TrySetResult(new LaneOutcome(MightPulseStatus.Unavailable));
         }
     }
 
@@ -216,7 +219,7 @@ public sealed class VisitorFetchLane(
 
     private async Task RunAsync(Job job, CancellationToken stop)
     {
-        var status = MightPulseStatus.Unavailable;
+        var outcome = new LaneOutcome(MightPulseStatus.Unavailable);
         try
         {
             var limit = TimeSpan.FromSeconds(
@@ -225,19 +228,20 @@ public sealed class VisitorFetchLane(
             using var source = ApiCallSource.Use(job.Source);
             using var deadline = LiveDeadline.Use(time.GetUtcNow() + limit);
             var result = await job.Work(refresher(), stop).ConfigureAwait(false);
-            status = result.Status;
+            outcome = new LaneOutcome(result.Status, result.ErrorCode, result.RetryAfter);
         }
         catch (OperationCanceledException) when (stop.IsCancellationRequested) { } // shutting down
         catch (Exception ex)
         {
             logger?.LogWarning(ex, "The visitor fetch of {ResourceKey} failed", job.Key);
+            outcome = new LaneOutcome(MightPulseStatus.Unavailable, "error");
         }
         finally
         {
             // Out of the map first: anything asking from now on starts a new fetch (and finds what this one saved).
             lock (_gate)
                 _inFlight.Remove(job.Key);
-            job.Completion.TrySetResult(status);
+            job.Completion.TrySetResult(outcome);
         }
     }
 }

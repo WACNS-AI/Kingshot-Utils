@@ -126,8 +126,8 @@ public sealed class VisitorFetchLaneTests : IAsyncLifetime
 
         _refresher.Complete(Player(1).Key);
 
-        Assert.Equal(MightPulseStatus.Ok, await first);
-        Assert.Equal(MightPulseStatus.Ok, await second!);
+        Assert.Equal(MightPulseStatus.Ok, (await first!).Status);
+        Assert.Equal(MightPulseStatus.Ok, (await second!).Status);
         Assert.Single(_refresher.Started);
         Assert.False(_lane.InFlight(Player(1).Key));
         Assert.Equal(0, _lane.PendingCount);
@@ -223,7 +223,9 @@ public sealed class VisitorFetchLaneTests : IAsyncLifetime
 
         var task = _lane.TryStart(Player(1))!;
 
-        Assert.Equal(MightPulseStatus.Unavailable, await task);
+        var outcome = await task!;
+        Assert.Equal(MightPulseStatus.Unavailable, outcome.Status);
+        Assert.Equal("error", outcome.ErrorCode);
         Assert.False(_lane.InFlight(Player(1).Key));
         Assert.Equal(0, _lane.PendingCount);
 
@@ -232,7 +234,7 @@ public sealed class VisitorFetchLaneTests : IAsyncLifetime
         var again = _lane.TryStart(Player(1))!;
         Assert.True(await Eventually.UntilAsync(() => _refresher.StartedCount == 2));
         _refresher.Complete(Player(1).Key);
-        Assert.Equal(MightPulseStatus.Ok, await again);
+        Assert.Equal(MightPulseStatus.Ok, (await again!).Status);
     }
 
     [Fact]
@@ -240,8 +242,19 @@ public sealed class VisitorFetchLaneTests : IAsyncLifetime
     {
         var task = _lane.TryStart(Player(1), (_, _) => Task.FromResult(new MightPulseResult<object>(MightPulseStatus.NotFound)))!;
 
-        Assert.Equal(MightPulseStatus.NotFound, await task);
+        Assert.Equal(MightPulseStatus.NotFound, (await task!).Status);
         Assert.Equal(0, _refresher.StartedCount);
+    }
+
+    [Fact]
+    public async Task A_finished_fetch_keeps_its_error_code_and_retry_delay()
+    {
+        var task = _lane.TryStart(
+            Player(1),
+            (_, _) => Task.FromResult(new MightPulseResult<object>(MightPulseStatus.Pending, RetryAfter: TimeSpan.FromSeconds(30), ErrorCode: "upstream"))
+        )!;
+
+        Assert.Equal(new LaneOutcome(MightPulseStatus.Pending, "upstream", TimeSpan.FromSeconds(30)), await task);
     }
 
     [Fact]
@@ -270,8 +283,8 @@ public sealed class VisitorFetchLaneTests : IAsyncLifetime
 
         await _lane.StopAsync(CancellationToken.None);
 
-        Assert.Equal(MightPulseStatus.Unavailable, await running);
-        Assert.Equal(MightPulseStatus.Unavailable, await waiting);
+        Assert.Equal(MightPulseStatus.Unavailable, (await running!).Status);
+        Assert.Equal(MightPulseStatus.Unavailable, (await waiting!).Status);
         Assert.Equal(0, _lane.PendingCount);
         Assert.False(_lane.InFlight(Player(2).Key));
         Assert.Null(_lane.TryStart(Player(3))); // nothing new once the host is stopping
