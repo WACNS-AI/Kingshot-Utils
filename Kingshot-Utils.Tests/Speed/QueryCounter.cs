@@ -1,0 +1,78 @@
+using System.Diagnostics;
+using Kingshot_Utils.Tests.Infrastructure;
+
+namespace Kingshot_Utils.Tests.Speed;
+
+/// <summary>
+/// Counts the SQL commands the site runs against one database. Every site has its own throwaway database, so the count
+/// includes what the request runs and what background lanes and queues run for it, and no other test's commands. A command
+/// is an "Execute" activity of the MySqlConnector source, tagged <c>db.name</c> with the database's name.
+/// </summary>
+internal sealed class QueryCounter : IDisposable
+{
+    /// <summary>How many polls in a row must see the same count before the site counts as quiet (about 160 ms).</summary>
+    private const int SettlePolls = 8;
+
+    private static readonly TimeSpan QuietCap = TimeSpan.FromSeconds(20);
+
+    private readonly string _databaseName;
+    private readonly ActivityListener _listener;
+    private int _count;
+
+    private QueryCounter(string databaseName)
+    {
+        _databaseName = databaseName;
+        _listener = new ActivityListener
+        {
+            ShouldListenTo = s => s.Name == "MySqlConnector",
+            Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded,
+            ActivityStopped = a =>
+            {
+                if (a.DisplayName == "Execute" && a.GetTagItem("db.name") as string == _databaseName)
+                    Interlocked.Increment(ref _count);
+            },
+        };
+        ActivitySource.AddActivityListener(_listener);
+    }
+
+    public static QueryCounter Start(string databaseName) => new(databaseName);
+
+    /// <summary>Commands run against this database so far.</summary>
+    public int Count => Volatile.Read(ref _count);
+
+    /// <summary>
+    /// Waits until the count has not changed for a short run of polls, so the site's queued follow-up work is done. Bounded:
+    /// a site that keeps working fails the test instead of hanging it.
+    /// </summary>
+    public async Task WaitForQuietAsync()
+    {
+        var last = Count;
+        var unchanged = 0;
+        var quiet = await Eventually.UntilAsync(
+            () =>
+            {
+                var now = Count;
+                unchanged = now == last ? unchanged + 1 : 0;
+                last = now;
+                return unchanged >= SettlePolls;
+            },
+            QuietCap
+        );
+        Assert.True(quiet, $"the site kept running SQL for more than {QuietCap.TotalSeconds} s; it never went quiet");
+    }
+
+    /// <summary>
+    /// The number of commands the site runs for <paramref name="request"/>: it waits for quiet first, runs the request, then
+    /// waits for quiet again, so follow-up work the request started is counted too.
+    /// </summary>
+    public async Task<int> CountedAsync(Func<Task> request)
+    {
+        await WaitForQuietAsync();
+        var before = Count;
+        await request();
+        await WaitForQuietAsync();
+        return Count - before;
+    }
+
+    public void Dispose() => _listener.Dispose();
+}

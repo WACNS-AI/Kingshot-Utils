@@ -1,0 +1,310 @@
+{
+  "Home/Error": {
+    "queries": 2,
+    "ms": 250
+  },
+  "Home/Index": {
+    "queries": 23,
+    "ms": 250
+  },
+  "account": {
+    "queries": 20,
+    "ms": 250
+  },
+  "account/claim": {
+    "queries": 4,
+    "ms": 250
+  },
+  "admin": {
+    "queries": 11,
+    "ms": 250
+  },
+  "admin/access": {
+    "queries": 4,
+    "ms": 250
+  },
+  "admin/api-accounts": {
+    "queries": 3,
+    "ms": 250
+  },
+  "admin/audit": {
+    "queries": 6,
+    "ms": 250
+  },
+  "admin/bear-hunt": {
+    "queries": 8,
+    "ms": 250
+  },
+  "admin/bear-hunt/{id:long}": {
+    "queries": 4,
+    "ms": 250
+  },
+  "admin/bear-hunt/{id:long}/import": {
+    "queries": 4,
+    "ms": 250
+  },
+  "admin/blocking": {
+    "queries": 4,
+    "ms": 250
+  },
+  "admin/claims": {
+    "queries": 5,
+    "ms": 250
+  },
+  "admin/controls": {
+    "queries": 2,
+    "ms": 250
+  },
+  "admin/crawler": {
+    "queries": 11,
+    "ms": 250
+  },
+  "admin/data": {
+    "queries": 3,
+    "ms": 250
+  },
+  "admin/data/reset": {
+    "queries": 5,
+    "ms": 250
+  },
+  "admin/errors": {
+    "queries": 5,
+    "ms": 250
+  },
+  "admin/errors/{id:long}": {
+    "queries": 3,
+    "ms": 250
+  },
+  "admin/event-types": {
+    "queries": 4,
+    "ms": 250
+  },
+  "admin/event-types/new": {
+    "queries": 3,
+    "ms": 250
+  },
+  "admin/event-types/{id:long}": {
+    "queries": 3,
+    "ms": 250
+  },
+  "admin/events": {
+    "queries": 5,
+    "ms": 250
+  },
+  "admin/events/{id:long}": {
+    "queries": 8,
+    "ms": 250
+  },
+  "admin/events/{id:long}/signups/{signupId:long}": {
+    "queries": 5,
+    "ms": 250
+  },
+  "admin/gift-codes": {
+    "queries": 11,
+    "ms": 250
+  },
+  "admin/gift-redeem": {
+    "queries": 11,
+    "ms": 250
+  },
+  "admin/gift-redeem/code/{codeId:long}/claims": {
+    "queries": 5,
+    "ms": 250
+  },
+  "admin/history": {
+    "queries": 4,
+    "ms": 250
+  },
+  "admin/keys": {
+    "queries": 5,
+    "ms": 250
+  },
+  "admin/login": {
+    "queries": 2,
+    "ms": 250
+  },
+  "admin/logs": {
+    "queries": 4,
+    "ms": 250
+  },
+  "admin/password": {
+    "queries": 3,
+    "ms": 250
+  },
+  "admin/plans": {
+    "queries": 4,
+    "ms": 250
+  },
+  "admin/providers": {
+    "queries": 2,
+    "ms": 250
+  },
+  "admin/removals": {
+    "queries": 5,
+    "ms": 250
+  },
+  "admin/settings": {
+    "queries": 2,
+    "ms": 250
+  },
+  "admin/site-log": {
+    "queries": 6,
+    "ms": 250
+  },
+  "admin/site-log/{id:long}": {
+    "queries": 3,
+    "ms": 250
+  },
+  "admin/status": {
+    "queries": 3,
+    "ms": 250
+  },
+  "admin/style": {
+    "queries": 2,
+    "ms": 250
+  },
+  "admin/trace/{traceId}": {
+    "queries": 9,
+    "ms": 250
+  },
+  "admin/traffic": {
+    "queries": 6,
+    "ms": 250
+  },
+  "admin/usage": {
+    "queries": 5,
+    "ms": 250
+  },
+  "admin/users": {
+    "queries": 5,
+    "ms": 250
+  },
+  "advisor": {
+    "queries": 12,
+    "ms": 250
+  },
+  "alliances": {
+    "queries": 2,
+    "ms": 250
+  },
+  "alliances/compare": {
+    "queries": 3,
+    "ms": 250
+  },
+  "alliances/search": {
+    "queries": 4,
+    "ms": 250
+  },
+  "alliances/{kid:int}/{tag}": {
+    "queries": 2,
+    "ms": 250
+  },
+  "bear-hunt": {
+    "queries": 9,
+    "ms": 250
+  },
+  "bear-hunt/{id:long}": {
+    "queries": 6,
+    "ms": 250
+  },
+  "events": {
+    "queries": 8,
+    "ms": 250
+  },
+  "events/{kid:int}": {
+    "queries": 2,
+    "ms": 250
+  },
+  "gift-codes": {
+    "queries": 6,
+    "ms": 250
+  },
+  "gift-codes/me": {
+    "queries": 5,
+    "ms": 250
+  },
+  "history/quiet": {
+    "queries": 5,
+    "ms": 250
+  },
+  "kingdoms": {
+    "queries": 3,
+    "ms": 250
+  },
+  "kingdoms/{kid:int}": {
+    "queries": 3,
+    "ms": 250
+  },
+  "kingdoms/{kid:int}/boards/{slug}": {
+    "queries": 2,
+    "ms": 250
+  },
+  "kvk/matchups": {
+    "queries": 1850,
+    "ms": 531
+  },
+  "kvk/{kid:int}": {
+    "queries": 2,
+    "ms": 250
+  },
+  "plans": {
+    "queries": 4,
+    "ms": 250
+  },
+  "players": {
+    "queries": 2,
+    "ms": 250
+  },
+  "players/compare": {
+    "queries": 2,
+    "ms": 250
+  },
+  "players/search": {
+    "queries": 5,
+    "ms": 250
+  },
+  "players/{id}": {
+    "queries": 3,
+    "ms": 250
+  },
+  "privacy": {
+    "queries": 2,
+    "ms": 250
+  },
+  "privacy/delete-data": {
+    "queries": 2,
+    "ms": 250
+  },
+  "privacy/remove-player": {
+    "queries": 2,
+    "ms": 250
+  },
+  "scout": {
+    "queries": 3,
+    "ms": 250
+  },
+  "sign-ups": {
+    "queries": 12,
+    "ms": 250
+  },
+  "sign-ups/{code}": {
+    "queries": 8,
+    "ms": 250
+  },
+  "sign-ups/{code}/lineup": {
+    "queries": 9,
+    "ms": 250
+  },
+  "signin": {
+    "queries": 3,
+    "ms": 250
+  },
+  "status/{code:int}": {
+    "queries": 2,
+    "ms": 250
+  },
+  "watchlist": {
+    "queries": 11,
+    "ms": 250
+  }
+}
