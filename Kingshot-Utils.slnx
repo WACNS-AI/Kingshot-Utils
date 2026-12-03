@@ -1,4 +1,5 @@
 <Solution>
+  <Project Path="Kingshot-Utils.Journeys/Kingshot-Utils.Journeys.csproj" />
   <Project Path="Kingshot-Utils.Tests/Kingshot-Utils.Tests.csproj" />
   <Project Path="Kingshot-Utils/Kingshot-Utils.csproj" />
 </Solution>

@@ -1797,6 +1797,7 @@ body {
 /* Wide tables: a soft shadow at the end edge while columns are cut off. The card-coloured
    cover scrolls with the content and hides the shadow once the last column is in view. */
 .panel.table-responsive {
+  position: relative; /* the hidden header text of a wide table is positioned against this box, so it cannot widen the page */
   background:
     linear-gradient(to left, var(--ks-card) 30%, transparent) right center / 40px 100% no-repeat local,
     linear-gradient(to left, color-mix(in srgb, var(--ks-shade) 16%, transparent), transparent) right center / 14px 100% no-repeat scroll,

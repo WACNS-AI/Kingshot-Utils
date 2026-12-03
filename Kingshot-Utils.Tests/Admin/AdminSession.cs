@@ -18,7 +18,7 @@ public sealed class AdminSession
 
     public AdminSession(WebApplicationFactory<Program> factory)
     {
-        Client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+        Client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, BaseAddress = factory.ClientOptions.BaseAddress });
     }
 
     public HttpClient Client { get; }
