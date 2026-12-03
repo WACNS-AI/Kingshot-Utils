@@ -31,25 +31,8 @@ public sealed class SnapshotJob(
     private readonly HashSet<string> _tried = new(StringComparer.Ordinal);
     private DateOnly? _triedDay;
 
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
-    {
-        using var timer = new PeriodicTimer(Tick, time);
-        try
-        {
-            while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false))
-            {
-                try
-                {
-                    await RunOnceAsync(time.GetUtcNow(), stoppingToken).ConfigureAwait(false);
-                }
-                catch (Exception ex) when (ex is not OperationCanceledException)
-                {
-                    logger?.LogWarning(ex, "The snapshot tick failed");
-                }
-            }
-        }
-        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { }
-    }
+    protected override Task ExecuteAsync(CancellationToken stoppingToken) =>
+        Jobs.JobLoop.RunAsync("snapshot", Tick, time, logger, ct => RunOnceAsync(time.GetUtcNow(), ct), stoppingToken);
 
     internal async Task RunOnceAsync(DateTimeOffset now, CancellationToken ct)
     {

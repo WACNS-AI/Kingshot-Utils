@@ -29,6 +29,11 @@ public sealed class IpBlockList(IMySqlDb db, TimeProvider time)
     private volatile bool _loaded;
     private readonly SemaphoreSlim _loadGate = new(1, 1);
 
+    /// <summary>After a failed load the list is not queried again for this long; requests in that window get through.</summary>
+    public static readonly TimeSpan LoadRetryAfterFailure = TimeSpan.FromSeconds(5);
+
+    private readonly FailureMemory _loadFailures = new(time, LoadRetryAfterFailure);
+
     /// <summary>Parses "203.0.113.7", "2001:db8::1", "203.0.113.0/24" or "2001:db8::/48" into a canonical network.</summary>
     public static bool TryParse(string? text, out IPNetwork network)
     {
@@ -67,15 +72,34 @@ public sealed class IpBlockList(IMySqlDb db, TimeProvider time)
         return true;
     }
 
-    public async Task EnsureLoadedAsync(CancellationToken ct = default)
+    /// <summary>
+    /// Loads the list when it is not loaded yet. Returns false, without querying, while a recent load failure says not to
+    /// try again: the check runs under the load gate, so requests queued behind a failing load do not each retry it.
+    /// A failing load is remembered and rethrown to its caller.
+    /// </summary>
+    public async Task<bool> TryEnsureLoadedAsync(CancellationToken ct = default)
     {
         if (_loaded)
-            return;
+            return true;
         await _loadGate.WaitAsync(ct);
         try
         {
-            if (!_loaded)
+            if (_loaded)
+                return true;
+            if (_loadFailures.IsRecent)
+                return false;
+            try
+            {
                 await ReloadAsync(ct);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _loadFailures.Remember(ex);
+                throw;
+            }
+
+            _loadFailures.Clear();
+            return true;
         }
         finally
         {
@@ -196,14 +220,24 @@ public sealed class IpBlockList(IMySqlDb db, TimeProvider time)
 }
 
 /// <summary>Answers a blocked client with a bare 403 page (in English and Arabic, or the owner's own message).</summary>
-public sealed class IpBlockMiddleware(RequestDelegate next, IpBlockList blocks, ISiteSettingsService settings)
+public sealed class IpBlockMiddleware(
+    RequestDelegate next,
+    IpBlockList blocks,
+    ISiteSettingsService settings,
+    ILogger<IpBlockMiddleware> logger
+)
 {
     public const string DefaultMessage = "Access from your network has been blocked.";
     public const string DefaultMessageAr = "تم حظر الوصول من شبكتك.";
 
     public async Task InvokeAsync(HttpContext context)
     {
-        await blocks.EnsureLoadedAsync(context.RequestAborted);
+        if (!await TryEnsureLoadedAsync(context.RequestAborted))
+        {
+            await next(context);
+            return;
+        }
+
         if (!blocks.IsBlocked(ClientIp.Address(context)))
         {
             await next(context);
@@ -215,5 +249,22 @@ public sealed class IpBlockMiddleware(RequestDelegate next, IpBlockList blocks, 
         context.Response.ContentType = "text/html; charset=utf-8";
         context.Response.Headers.CacheControl = "no-store";
         await context.Response.WriteAsync(BlockedPage.Render(custom), context.RequestAborted);
+    }
+
+    /// <summary>
+    /// False when the list is not loaded: the request is let through. A failed load is logged once per retry window, by the
+    /// request that made the attempt; requests that skip the attempt during the window log nothing.
+    /// </summary>
+    private async Task<bool> TryEnsureLoadedAsync(CancellationToken ct)
+    {
+        try
+        {
+            return await blocks.TryEnsureLoadedAsync(ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogWarning(ex, "IP block list unavailable; letting requests through until it loads");
+            return false;
+        }
     }
 }

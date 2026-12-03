@@ -98,15 +98,24 @@ public sealed class ApiCallLog(
 
     public void Record(ApiCall call) => _queue.Writer.TryWrite(call);
 
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    protected override Task ExecuteAsync(CancellationToken stoppingToken) => DbLane.RunInBackgroundAsync(() => WriteLoopAsync(stoppingToken));
+
+    private async Task WriteLoopAsync(CancellationToken stoppingToken)
     {
         using var timer = new PeriodicTimer(FlushEvery, time);
         try
         {
             while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false))
             {
-                await FlushAsync(stoppingToken).ConfigureAwait(false);
-                await PruneIfDueAsync(stoppingToken).ConfigureAwait(false);
+                try
+                {
+                    await FlushAsync(stoppingToken).ConfigureAwait(false);
+                    await PruneIfDueAsync(stoppingToken).ConfigureAwait(false);
+                }
+                catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
+                {
+                    logger?.LogWarning(ex, "The API call log write failed; it will run again at the next tick");
+                }
             }
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { }

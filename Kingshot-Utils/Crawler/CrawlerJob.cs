@@ -39,7 +39,8 @@ public sealed class CrawlerJob(
     Jobs.IJobLeadership? leadership = null,
     Kingshot_Utils.MightPulse.Keys.ApiKeyPool? pool = null,
     MightPulseCache? mightPulseCache = null,
-    Jobs.JobStatus? jobStatus = null
+    Jobs.JobStatus? jobStatus = null,
+    DbOptions? dbOptions = null
 ) : BackgroundService
 {
     public const int PlayerBatchSize = 50;
@@ -59,6 +60,9 @@ public sealed class CrawlerJob(
     private const string StateAllPage = "all.next_page";
     private const string StateAllPageSize = "all.page_size";
     private const string StateAllListed = "all.listed_utc";
+
+    /// <summary>Background pool connections kept back from the crawler's parallel calls (the leadership lock and other background work).</summary>
+    private const int BackgroundPoolHeadroom = 6;
 
     // Errors that mean "no call was made and none can be made right now": the tick stops without spending budget.
     private static readonly HashSet<string> NoCallErrors = new(StringComparer.Ordinal) { "no_key", "circuit_open", "cached_only" };
@@ -81,7 +85,9 @@ public sealed class CrawlerJob(
             _wake.Release();
     }
 
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    protected override Task ExecuteAsync(CancellationToken stoppingToken) => DbLane.RunInBackgroundAsync(() => RunLoopAsync(stoppingToken));
+
+    private async Task RunLoopAsync(CancellationToken stoppingToken)
     {
         DateTimeOffset? regularAt = null;
         while (!stoppingToken.IsCancellationRequested)
@@ -184,6 +190,7 @@ public sealed class CrawlerJob(
                 budget = Math.Min(perTick, s.CrawlerMaxCallsPerDay - usedToday);
                 parallel = Math.Clamp(s.CrawlerParallelism, 1, MaxParallelism);
             }
+            parallel = CapParallelism(parallel, dbOptions?.BackgroundPoolSize ?? DbOptions.DefaultBackgroundPoolSize);
 
             var tick = new Tick(s, now, followUpsOnly ? 0 : budget, parallel);
             LastCapacity = capacity;
@@ -247,6 +254,13 @@ public sealed class CrawlerJob(
             _tickGate.Release();
         }
     }
+
+    /// <summary>
+    /// The most calls a tick runs at once: the background pool less <see cref="BackgroundPoolHeadroom"/> connections, never
+    /// below 1, so a small pool still crawls and a large one does not take every background connection.
+    /// </summary>
+    internal static int CapParallelism(int wanted, int backgroundPoolSize) =>
+        Math.Max(1, Math.Min(wanted, backgroundPoolSize - BackgroundPoolHeadroom));
 
     private static string ListProblemText(string problem) =>
         problem == "list_rejected"
