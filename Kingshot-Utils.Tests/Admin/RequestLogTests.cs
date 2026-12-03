@@ -226,6 +226,21 @@ public class RequestLogTests
     }
 
     [Fact]
+    public async Task Conventional_routes_are_stored_as_controller_and_action_not_their_template()
+    {
+        using var f = new SiteFactory();
+        await Get(f, "/");
+        await f.Services.GetRequiredService<RequestLogWriter>().FlushAsync();
+
+        // The conventional template {controller=Home}/{action=Index}/{id?} is shared by every such page; the report needs the names.
+        var db = f.Services.GetRequiredService<IMySqlDb>();
+        Assert.Equal(
+            "Home/Index",
+            await db.ExecuteScalarAsync<string>("SELECT route FROM request_log WHERE path = '/' ORDER BY id DESC LIMIT 1")
+        );
+    }
+
+    [Fact]
     public async Task Static_files_are_stored_without_a_route()
     {
         using var f = new SiteFactory();

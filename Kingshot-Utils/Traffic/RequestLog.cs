@@ -10,6 +10,7 @@ using Kingshot_Utils.Admin;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.WebUtilities;
 
@@ -166,7 +167,17 @@ public sealed partial class RequestLogMiddleware(
     internal static string? RouteOf(HttpContext context)
     {
         var endpoint = context.Items.TryGetValue(OriginalEndpointKey, out var original) ? original as Endpoint : context.GetEndpoint();
-        return Cap((endpoint as RouteEndpoint)?.RoutePattern.RawText, 200);
+        if (endpoint is not RouteEndpoint route)
+            return null;
+        var template = route.RoutePattern.RawText;
+        // A conventional route ({controller}/{action}) has one template for every page it serves, so the names say which page.
+        if (
+            template is not null
+            && (template.Contains("{controller", StringComparison.Ordinal) || template.Contains("{action", StringComparison.Ordinal))
+            && endpoint.Metadata.GetMetadata<ControllerActionDescriptor>() is { } action
+        )
+            return Cap($"{action.ControllerName}/{action.ActionName}", 200);
+        return Cap(template, 200);
     }
 
     internal static string? RefererWithoutQuery(string referer)

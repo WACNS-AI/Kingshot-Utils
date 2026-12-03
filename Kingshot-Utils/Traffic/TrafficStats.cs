@@ -229,6 +229,7 @@ public sealed class TrafficStats(IMySqlDb db, ISiteSettingsService settings, Sum
         var hourly = q.ToUtc - q.FromUtc <= HourlyUpTo;
         var sql = new List<string> { TotalsSql(where), SeriesSql(where, hourly) };
         sql.AddRange(Enum.GetValues<TrafficTopKind>().Select(kind => TopSql(kind, where)));
+        sql.Add(RouteLatencySql(where));
         sql.Add(CountSql(where));
         sql.Add(IdsSql(where));
         sql.Add(RowsSql(where));
