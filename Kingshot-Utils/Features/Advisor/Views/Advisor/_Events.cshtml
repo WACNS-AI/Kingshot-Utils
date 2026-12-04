@@ -1,7 +1,7 @@
 @* The events the plan looks at: the alliance calendar's next event, the kingdom's next event from MightPulse, and the
    visitor's own event with its guidance (or an empty slot that points at the form). *@
 @using Kingshot_Utils.Features.Advisor
-@model Kingshot_Utils.Controllers.AdvisorPage
+@model Kingshot_Utils.Features.Advisor.AdvisorPage
 @{
     var start = AdvisorPlan.AsUtc(Model.Account.EventStartUtc);
     var calendarUrl = Model.Account.Kingdom is { } kingdom

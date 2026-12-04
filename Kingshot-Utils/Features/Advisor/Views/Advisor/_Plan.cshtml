@@ -1,6 +1,6 @@
 @* What the visitor gets: the next step (gold, the one thing that matters most), what comes after it, and the parts of the plan
    their entries reach: the upgrade route, the promotion comparison, or the TC26 checklist. *@
-@model Kingshot_Utils.Controllers.AdvisorPage
+@model Kingshot_Utils.Features.Advisor.AdvisorPage
 @{
     var plan = Model.Plan;
     var troops = Model.Account.Troops.SelectMany(tier => new[] { tier.Infantry, tier.Cavalry, tier.Archers }).ToArray();

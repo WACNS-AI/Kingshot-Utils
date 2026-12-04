@@ -1,6 +1,6 @@
 @* Advisor form section "Resources and speedups": Bread, Wood, Stone, Iron, BreadInChests, WoodInChests, StoneInChests, IronInChests, Gems, GeneralMinutes, ConstructionMinutes, ResearchMinutes, TrainingMinutes, HealingMinutes, Chests. Posts the same names as before (Account.*). *@
 @using Kingshot_Utils.Features.Advisor
-@model Kingshot_Utils.Controllers.AdvisorPage
+@model Kingshot_Utils.Features.Advisor.AdvisorPage
 @{
     var a = Model.Account;
     var filled = AdvisorFormView.Filled(a.Bread, a.Wood, a.Stone, a.Iron, a.BreadInChests, a.WoodInChests, a.StoneInChests, a.IronInChests, a.Gems, a.GeneralMinutes, a.ConstructionMinutes, a.ResearchMinutes, a.TrainingMinutes, a.HealingMinutes, a.Chests);

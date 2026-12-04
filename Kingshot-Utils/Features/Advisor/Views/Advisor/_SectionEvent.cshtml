@@ -1,6 +1,6 @@
 @* Advisor form section "Kingdom event": EventName, EventStartUtc, EventEndUtc, EventConfirmed, IsKvkPrep. Posts the same names as before (Account.*). *@
 @using Kingshot_Utils.Features.Advisor
-@model Kingshot_Utils.Controllers.AdvisorPage
+@model Kingshot_Utils.Features.Advisor.AdvisorPage
 @{
     var a = Model.Account;
     var filled = AdvisorFormView.Filled(a.EventName, a.EventStartUtc, a.EventEndUtc);
