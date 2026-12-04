@@ -1,0 +1,170 @@
+@using System.Globalization
+@using Kingshot_Utils.Access
+@using Kingshot_Utils.Features.AdminSite
+@using Kingshot_Utils.Features.AdminSite.Controllers
+@model AdminBlockingPageModel
+@{
+    ViewData["Title"] = L["Admin.Blocking.Title"].Value;
+    var inv = CultureInfo.InvariantCulture;
+    var now = DateTime.UtcNow;
+    string Iso(DateTime d) => d.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", inv);
+    string Plain(DateTime d) => d.ToString("yyyy-MM-dd HH:mm", inv) + " UTC";
+}
+
+<div class="admin">
+<partial name="_AdminNav" model='"blocking"' />
+@if (Model.Done is { } done)
+{
+    <partial name="_AdminFlash" model='(done, $"Admin.Blocking.Done.{done}")' />
+}
+
+<div class="admin-panes kc-site">
+    @if (Model.Error is { } error)
+    {
+        <div class="notice notice--error admin-flash" role="alert" data-admin-error="@error">
+            <span class="notice-swatch" aria-hidden="true"></span>
+            <p class="notice-text">@L[$"Admin.Blocking.Error.{error}"]</p>
+        </div>
+    }
+
+    <section class="kc-panel kc-stack" aria-labelledby="blocking-title">
+        <header class="kc-panel-head">
+            <h2 class="kc-panel-title" id="blocking-title">@L["Admin.Blocking.Heading"]</h2>
+        </header>
+        <p class="kc-panel-lede">@L["Admin.Blocking.Help"]</p>
+        @if (Model.YourIp is { } mine)
+        {
+            <p class="kc-small" data-your-ip>@L["Admin.Blocking.YourIp"] <code dir="ltr">@mine</code></p>
+        }
+
+        <form method="post" action="/admin/blocking/add" class="kc-filters" data-block-form>
+            @Html.AntiForgeryToken()
+            <kc-field label="@L["Admin.Blocking.Network"].Value">
+                <input id="b-network" name="network" dir="ltr" maxlength="50" required autocomplete="off" placeholder="203.0.113.7 / 203.0.113.0/24" value="@Model.Prefill" />
+            </kc-field>
+            <kc-field label="@L["Admin.Blocking.Reason"].Value">
+                <input id="b-reason" name="reason" dir="auto" maxlength="@IpBlockList.MaxReason" autocomplete="off" />
+            </kc-field>
+            <kc-field label="@L["Admin.Blocking.Until"].Value">
+                <input id="b-expires" name="expires" type="date" />
+            </kc-field>
+            <div class="kc-actions kc-filters-actions">
+                <button type="submit" kc-button="primary">@L["Admin.Blocking.Add"]</button>
+            </div>
+        </form>
+
+        @if (Model.Blocks.Count == 0)
+        {
+            <div data-blocks-empty>
+                <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Admin.Blocking.Empty"].Value) { Icon = EmptyIcon.List }' />
+            </div>
+        }
+        else
+        {
+            <div class="kc-table-wrap" role="region" aria-labelledby="blocking-title" tabindex="0">
+                <table class="kc-table">
+                    <thead>
+                    <tr>
+                        <th scope="col">@L["Admin.Blocking.Network"]</th>
+                        <th scope="col">@L["Admin.Blocking.Reason"]</th>
+                        <th scope="col">@L["Admin.Blocking.Since"]</th>
+                        <th scope="col">@L["Admin.Blocking.Until"]</th>
+                        <th scope="col"><span class="visually-hidden">@L["Admin.Blocking.Remove"]</span></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var b in Model.Blocks)
+                    {
+                        var expired = b.ExpiresUtc is { } e && e <= now;
+                        <tr data-block="@b.Network">
+                            <th scope="row" data-label="@L["Admin.Blocking.Network"]">
+                                <code dir="ltr">@b.Network</code>
+                                <a class="kc-small kc-site-sub" href="/admin/traffic?range=30d&amp;ip=@Uri.EscapeDataString(b.Network.EndsWith("/32") || b.Network.EndsWith("/128") ? b.Network[..b.Network.IndexOf('/')] : b.Network)">@L["Admin.Blocking.Requests"]</a>
+                            </th>
+                            <td dir="auto" data-label="@L["Admin.Blocking.Reason"]">@b.Reason</td>
+                            <td class="kc-mute" data-label="@L["Admin.Blocking.Since"]"><time datetime="@Iso(b.CreatedUtc)" data-local="both">@Plain(b.CreatedUtc)</time></td>
+                            <td data-label="@L["Admin.Blocking.Until"]">
+                                @if (b.ExpiresUtc is { } until)
+                                {
+                                    <time datetime="@Iso(until)" data-local="both">@Plain(until)</time>
+                                    @if (expired)
+                                    {
+                                        <span class="kc-chip kc-chip--mute">@L["Admin.Blocking.Expired"]</span>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="kc-mute">@L["Admin.Blocking.Forever"]</span>
+                                }
+                            </td>
+                            <td data-label="@L["Admin.Blocking.Remove"]">
+                                <div class="kc-actions">
+                                    <kc-confirm trigger="@L["Admin.Blocking.Remove"].Value" trigger-label="@($"{L["Admin.Blocking.Remove"].Value} {b.Network}")" question="@L["Admin.Blocking.RemoveQuestion"].Value">
+                                        <form method="post" action="/admin/blocking/@b.Id.ToString(inv)/remove">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" kc-button="danger" kc-size="sm">@L["Admin.Blocking.Remove"]</button>
+                                        </form>
+                                    </kc-confirm>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <section class="kc-panel kc-stack" aria-labelledby="blocking-message">
+        <header class="kc-panel-head">
+            <h2 class="kc-panel-title" id="blocking-message">@L["Admin.Blocking.Message"]</h2>
+        </header>
+        <form method="post" action="/admin/blocking/message" class="kc-stack">
+            @Html.AntiForgeryToken()
+            <kc-field label="@L["Admin.Blocking.MessageLabel"].Value" hint="@L["Admin.Blocking.MessageHelp"].Value">
+                <textarea id="b-message" name="message" dir="auto" rows="2" maxlength="@AdminBlockingController.MaxMessage">@Model.Message</textarea>
+            </kc-field>
+            <div class="kc-form-actions">
+                <button type="submit" kc-button="primary">@L["Admin.Settings.Save"]</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="kc-panel kc-stack" aria-labelledby="blocking-accounts">
+        <header class="kc-panel-head">
+            <h2 class="kc-panel-title" id="blocking-accounts">@L["Admin.Blocking.Accounts"]</h2>
+        </header>
+        <p class="kc-panel-lede">@L["Admin.Blocking.AccountsHelp"]</p>
+        @if (Model.Banned.Count == 0)
+        {
+            <div data-banned-empty>
+                <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Admin.Blocking.NoAccounts"].Value) { Icon = EmptyIcon.List }' />
+            </div>
+        }
+        else
+        {
+            <ul class="kc-items">
+                @foreach (var u in Model.Banned)
+                {
+                    <li class="kc-item" data-banned-user="@u.Id">
+                        <div class="kc-item-head">
+                            <a class="kc-item-name" href="/admin/users?q=@u.Id.ToString(inv)" dir="auto">@u.DisplayName</a>
+                            <span class="kc-small"><time datetime="@Iso(u.BannedUtc)" data-local="both">@Plain(u.BannedUtc)</time></span>
+                        </div>
+                        <div class="kc-actions">
+                            <a kc-button="secondary" kc-size="sm" href="/admin/traffic?range=30d&amp;user=@u.Id.ToString(inv)">@L["Admin.Blocking.Requests"]</a>
+                            <kc-confirm trigger="@L["Admin.Blocking.Unban"].Value" trigger-label="@($"{L["Admin.Blocking.Unban"].Value} {u.DisplayName}")" question="@L["Admin.Blocking.UnbanQuestion"].Value">
+                                <form method="post" action="/admin/users/@u.Id.ToString(inv)/ban">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="banned" value="false" />
+                                    <button type="submit" kc-button="danger" kc-size="sm">@L["Admin.Blocking.Unban"]</button>
+                                </form>
+                            </kc-confirm>
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+</div>
+</div>

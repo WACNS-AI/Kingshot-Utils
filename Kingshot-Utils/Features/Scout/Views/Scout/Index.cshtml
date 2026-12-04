@@ -1,0 +1,110 @@
+@using Kingshot_Utils.Features.Players
+@using Kingshot_Utils.Features.Alliances
+@using Kingshot_Utils.Features.Scout
+@model ScoutHubVm
+@{
+    ViewData["Title"] = L["Scout.Title"].Value;
+    var playersCompareOpen = Model.OpenCompare || Model.Players.CompareInvalid || Model.Players.CompareInput is not null;
+    var allianceLookupOpen = Model.Alliances.LookupInvalid;
+    var allianceCompareOpen = Model.OpenCompare || Model.Alliances.CompareInvalid || Model.Alliances.CompareA is not null || Model.Alliances.CompareB is not null;
+}
+
+<section class="kc-hero kc-rise sc-hub" aria-labelledby="scout-title">
+    <span class="kc-sheen" aria-hidden="true"></span>
+    <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Scout.Title"].Value) { TitleId = "scout-title", Lede = L["Scout.Lede"].Value }' />
+    <nav class="sc-switch" aria-labelledby="scout-type-label">
+        <p id="scout-type-label" class="sc-switch-label">@L["Scout.Type.Label"]</p>
+        <ul class="sc-switch-list">
+            @foreach (var type in Model.Types)
+            {
+                <li>
+                    <a class="sc-switch-item" href="/scout?type=@type" aria-current="@(type == Model.Type ? "page" : null)">@L["Scout.Type." + type]</a>
+                </li>
+            }
+        </ul>
+    </nav>
+</section>
+
+@if (Model.Type == "players")
+{
+    <h2 class="kc-section-title" id="lookup-title">@L["Players.LookupTitle"]</h2>
+    <section class="kc-panel sc-panel" aria-labelledby="lookup-title">
+        <partial name="~/Features/Players/Views/Players/_LookupForm.cshtml" model="new LookupFormVm(Model.Players.LookupInput, Model.Players.LookupInvalid)" />
+    </section>
+
+    @if (Model.ComparePlayers)
+    {
+        <details class="kc-panel kc-fold sc-fold"@(playersCompareOpen ? " open" : "")>
+            <partial name="Kc/_FoldHead" model='(L["Players.CompareTitle"].Value, (string?)null)' />
+            <div class="kc-fold-body">
+                <partial name="~/Features/Players/Views/Players/_CompareForm.cshtml" model="new LookupFormVm(Model.Players.CompareInput, Model.Players.CompareInvalid)" />
+            </div>
+        </details>
+    }
+}
+else if (Model.Type == "alliances")
+{
+    <h2 class="kc-section-title" id="search-title">@L["Alliances.LookupTitle"]</h2>
+    <section class="kc-panel sc-panel" aria-labelledby="search-title">
+        <partial name="~/Features/Alliances/Views/Alliances/_SearchForm.cshtml" model="@((string?)null)" />
+    </section>
+
+    <details class="kc-panel kc-fold sc-fold"@(allianceLookupOpen ? " open" : "")>
+        <partial name="Kc/_FoldHead" model='(L["Scout.Fold.ExactLookup"].Value, (string?)null)' />
+        <div class="kc-fold-body">
+            <partial name="~/Features/Alliances/Views/Alliances/_LookupForm.cshtml" model="Model.Alliances" />
+        </div>
+    </details>
+
+    @if (Model.CompareAlliances)
+    {
+        <details class="kc-panel kc-fold sc-fold" id="compare"@(allianceCompareOpen ? " open" : "")>
+            <partial name="Kc/_FoldHead" model='(L["Alliances.CompareTitle"].Value, (string?)null)' />
+            <div class="kc-fold-body">
+                <partial name="~/Features/Alliances/Views/Alliances/_CompareForm.cshtml" model="Model.Alliances" />
+            </div>
+        </details>
+    }
+}
+else
+{
+    <h2 class="kc-section-title" id="go-title">@L["Kingdoms.GoTitle"]</h2>
+    <section class="kc-panel sc-panel" aria-labelledby="go-title">
+        <partial name="~/Features/Scout/Views/Scout/_KingdomGo.cshtml" model="Model" />
+        <a kc-button="ghost" class="sc-browse" href="/kingdoms">@L["Scout.Jump.Browse"]</a>
+    </section>
+}
+
+<h2 class="kc-section-title" id="scout-jump-title">@L["Scout.Jump.Title"]</h2>
+<nav class="kc-tiles" aria-labelledby="scout-jump-title">
+    @if (Model.Home is { } home)
+    {
+        var kid = home.Kid.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        <a class="kc-tile kc-rise" href="/kingdoms/@kid" style="--kc-delay: 0ms">
+            <span class="kc-tile-icon kc-tile-icon--gold" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 20V9l4-3 5 3 5-3 4 3v11"/><path d="M10 20v-5h4v5"/></svg></span>
+            @L["Scout.Jump.YourKingdom", kid]
+        </a>
+        <a class="kc-tile kc-rise" href="/kingdoms/@kid/boards/personal_power" style="--kc-delay: 60ms">
+            <span class="kc-tile-icon kc-tile-icon--ember" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></span>
+            @L["Scout.Jump.YourBoard", kid]
+        </a>
+    }
+    <a class="kc-tile kc-rise" href="/kingdoms" style="--kc-delay: 120ms">
+        <span class="kc-tile-icon kc-tile-icon--sage" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16"/></svg></span>
+        @L["Scout.Jump.Browse"]
+    </a>
+    @if (Model.ComparePlayers)
+    {
+        <a class="kc-tile kc-rise" href="/scout?type=players&compare=1#compare-ids" style="--kc-delay: 180ms">
+            <span class="kc-tile-icon kc-tile-icon--crimson" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/></svg></span>
+            @L["Scout.Jump.ComparePlayers"]
+        </a>
+    }
+    @if (Model.CompareAlliances)
+    {
+        <a class="kc-tile kc-rise" href="/scout?type=alliances&compare=1#compare" style="--kc-delay: 240ms">
+            <span class="kc-tile-icon kc-tile-icon--violet" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m4 20 8-8M14 4l6 6-8 8-6-6Z"/></svg></span>
+            @L["Scout.Jump.CompareAlliances"]
+        </a>
+    }
+</nav>
