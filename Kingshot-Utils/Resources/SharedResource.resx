@@ -2967,6 +2967,7 @@
   <data name="Admin.GiftRedeem.SyncRemoveQuestion" xml:space="preserve"><value>Stop syncing this alliance?</value></data>
   <data name="Admin.GiftRedeem.StopQuestion" xml:space="preserve"><value>Stop the run? What it found so far is kept.</value></data>
   <data name="Admin.Field.CheckValue" xml:space="preserve"><value>Check this value.</value></data>
+  <data name="Events.Col.Event" xml:space="preserve"><value>Event</value></data>
   <!-- advisor (stage 4, task 5) -->
   <data name="Advisor.Section.Governor" xml:space="preserve"><value>Governor</value></data>
   <data name="Advisor.Section.Buildings" xml:space="preserve"><value>Buildings</value></data>

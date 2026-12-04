@@ -30,7 +30,9 @@
 @if (tiles.Count > 0)
 {
     <section class="kc-panel" aria-labelledby="tools-title">
-        <h2 id="tools-title" class="section-head">@L["HomeKc.Tools.Title"]</h2>
+        <div class="kc-panel-head">
+            <h2 id="tools-title" class="kc-panel-title">@L["HomeKc.Tools.Title"]</h2>
+        </div>
         <div class="kc-tiles">
             @foreach (var tile in tiles)
             {

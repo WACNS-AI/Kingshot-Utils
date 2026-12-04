@@ -17,14 +17,10 @@ else if (Model.HeadToHead.Count > 0 && Model.OpponentKid is not null)
     var kid = Model.Kid.ToString(CultureInfo.InvariantCulture);
     var oppKid = Model.OpponentKid.Value.ToString(CultureInfo.InvariantCulture);
     <details class="kc-panel kc-fold" data-block="head-to-head" open>
-        <summary class="kc-fold-head">
-            <span class="kc-fold-title">@L["Kvk.HeadToHead"]</span>
-            <span class="kc-chip kc-fold-count">@L["Kvk.H2h.Count", Model.HeadToHead.Count.ToString(CultureInfo.CurrentCulture)]</span>
-            <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
-        </summary>
+        <partial name="Kc/_FoldHead" model='(L["Kvk.HeadToHead"].Value, (string?)L["Kvk.H2h.Count", Model.HeadToHead.Count.ToString(CultureInfo.CurrentCulture)].Value)' />
         <div class="kc-fold-body">
             <p class="meta h2h-help">@L["Kvk.HeadToHeadHelp"]</p>
-            <div class="panel h2h">
+            <div class="h2h">
                 <div class="h2h-names">
                     <a class="h2h-name h2h-name--home" href="/kingdoms/@kid">@L["Players.KingdomLink", kid]</a>
                     <a class="h2h-name h2h-name--opp" href="/kingdoms/@oppKid">@L["Players.KingdomLink", oppKid]</a>
