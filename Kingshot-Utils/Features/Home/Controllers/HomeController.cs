@@ -1,14 +1,13 @@
 using System.Diagnostics;
 using Kingshot_Utils.Access;
 using Kingshot_Utils.Accounts;
-using Kingshot_Utils.Features.Home;
 using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
-namespace Kingshot_Utils.Controllers;
+namespace Kingshot_Utils.Features.Home.Controllers;
 
 public class HomeController(HomeService home, HomeClaimService claim, CurrentVisitor visitor) : Controller
 {
