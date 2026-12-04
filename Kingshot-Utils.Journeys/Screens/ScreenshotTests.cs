@@ -58,6 +58,7 @@ public sealed class ScreenshotTests(JourneySite site, Browser browser)
                         await SignInForAsync(target.Audience, journey);
                         await journey.GotoAsync(path);
                         await SettleAsync(journey.Page);
+                        await MakeFixedBarsFlowAsync(journey.Page);
                         await journey.Page.ScreenshotAsync(
                             new PageScreenshotOptions
                             {
@@ -135,6 +136,24 @@ public sealed class ScreenshotTests(JourneySite site, Browser browser)
         await page.EvaluateAsync("document.fonts.ready.then(() => true)");
     }
 
+    /// <summary>
+    /// A full-page capture draws fixed bars where the viewport was, so the bottom tab bar and the admin action bar would cover
+    /// the middle of the page. For the capture only, these bars are put in the page flow so each appears once, in place. The
+    /// site itself is unchanged.
+    /// </summary>
+    private static async Task MakeFixedBarsFlowAsync(IPage page)
+    {
+        await page.AddStyleTagAsync(
+            new PageAddStyleTagOptions
+            {
+                Content = """
+                .tabbar { position: sticky !important; top: auto !important; bottom: auto !important; }
+                .admin-actionbar, .shell { position: static !important; }
+                """,
+            }
+        );
+    }
+
     private static void AssertIsRealPng(string path)
     {
         var bytes = File.ReadAllBytes(path);
@@ -175,14 +194,15 @@ public sealed class ScreenshotTests(JourneySite site, Browser browser)
 
         foreach (var group in items.GroupBy(i => i.Target.Label))
         {
-            html.Append($"<h2>{WebUtility.HtmlEncode(group.Key)}</h2>\n<div class=\"grid\">\n");
+            html.Append(FormattableString.Invariant($"<h2>{WebUtility.HtmlEncode(group.Key)}</h2>\n<div class=\"grid\">\n"));
             foreach (var item in group)
             {
                 var file = WebUtility.HtmlEncode(item.File);
+                var slug = WebUtility.HtmlEncode(item.Slug);
                 html.Append(
-                    $"<figure><a href=\"{file}\"><img src=\"{file}\" loading=\"lazy\" alt=\"{WebUtility.HtmlEncode(item.Slug)}\"></a>"
-                        + $"<figcaption>{WebUtility.HtmlEncode(item.Slug)} / {item.Width} px / {item.Language}</figcaption></figure>\n"
+                    FormattableString.Invariant($"<figure><a href=\"{file}\"><img src=\"{file}\" loading=\"lazy\" alt=\"{slug}\"></a>")
                 );
+                html.Append(FormattableString.Invariant($"<figcaption>{slug} / {item.Width} px / {item.Language}</figcaption></figure>\n"));
             }
             html.Append("</div>\n");
         }
