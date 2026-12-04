@@ -497,6 +497,19 @@ main[aria-busy="true"] .sc-stats::before {
   overflow-wrap: break-word;
 }
 
+/* On a phone the measure column is as narrow as its words, so the alliance names get the width */
+@media (max-width: 639.98px) {
+  .sc-flat .sc-compare-table th,
+  .sc-flat .sc-compare-table td {
+    padding-inline: 8px;
+  }
+
+  .sc-flat .sc-compare-table tbody th {
+    inline-size: 1%;
+    white-space: nowrap;
+  }
+}
+
 .sc-bar-cell {
   min-inline-size: 5.5rem;
 }
