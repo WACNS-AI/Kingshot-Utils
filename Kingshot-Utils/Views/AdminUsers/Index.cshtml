@@ -39,6 +39,7 @@
 
         <p class="kc-panel-lede">@L["Admin.Users.Help"]</p>
 
+        <div class="kc-stack">
         <form method="get" action="/admin/users" role="search" class="kc-inline-form">
             <kc-field label="@L["Admin.Users.Search"].Value">
                 <input id="user-q" name="q" type="search" maxlength="100" dir="auto" autocomplete="off" value="@q" placeholder="@L["Admin.Users.SearchHint"]" />
@@ -228,6 +229,7 @@
 
             <partial name="_Pager" model='new PagerVm(users.Page, users.PageCount, users.Total, "page", users.PageSize)' />
         }
+        </div>
     </section>
 </div>
 </div>

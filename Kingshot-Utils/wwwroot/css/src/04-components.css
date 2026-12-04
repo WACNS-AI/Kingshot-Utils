@@ -600,6 +600,11 @@ textarea.kc-input {
   font-variant-numeric: tabular-nums;
 }
 
+/* Quiet text, in a table or anywhere else. */
+.kc-mute {
+  color: var(--ks-text-mute);
+}
+
 .kc-table .kc-mute {
   color: var(--ks-text-mute);
   font-weight: 400;

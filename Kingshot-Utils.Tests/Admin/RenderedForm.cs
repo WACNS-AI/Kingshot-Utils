@@ -36,8 +36,19 @@ internal sealed class RenderedForm
     public static List<RenderedForm> All(string html) =>
         Regex
             .Matches(html, @"<form\b([^>]*)>(.*?)</form>", RegexOptions.Singleline)
-            .Select(m => Parse(Attributes(m.Groups[1].Value), m.Groups[2].Value))
+            .Select(m =>
+            {
+                var form = Parse(Attributes(m.Groups[1].Value), m.Groups[2].Value);
+                // Inside a confirm when the nearest confirm opened before this form has not been closed yet.
+                var before = html[..m.Index];
+                var open = before.LastIndexOf("<details class=\"kc-confirm", StringComparison.Ordinal);
+                form.InsideConfirm = open >= 0 && !before[open..].Contains("</details>", StringComparison.Ordinal);
+                return form;
+            })
             .ToList();
+
+    /// <summary>True when the form sits inside a <c>details.kc-confirm</c>, so the button asks before it acts.</summary>
+    public bool InsideConfirm { get; private set; }
 
     /// <summary>The forms whose action is exactly <paramref name="action"/> (the page may repeat one per row).</summary>
     public static List<RenderedForm> With(string html, string action) => All(html).Where(f => f.Action == action).ToList();

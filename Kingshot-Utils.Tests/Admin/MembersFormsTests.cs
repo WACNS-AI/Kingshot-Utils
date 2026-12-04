@@ -77,6 +77,7 @@ public class MembersFormsTests
         // With a plan, the page offers to end it.
         html = await PageAsync(owner, url);
         Assert.Equal([Token, "page", "q"], RenderedForm.One(html, $"/admin/users/{uid}/plan/end").Names);
+        Assert.True(RenderedForm.One(html, $"/admin/users/{uid}/plan/end").InsideConfirm, "ending a plan must ask first");
         var end = await RenderedForm.One(html, $"/admin/users/{uid}/plan/end").SubmitAsync(owner, url);
         Assert.Equal("/admin/users?q=Aldric&done=planended", Loc(end));
         Assert.Equal("free", (await plans.EffectiveFor(uid)).Key);
@@ -85,6 +86,7 @@ public class MembersFormsTests
         var accounts = f.Services.GetRequiredService<AccountService>();
         var ban = RenderedForm.One(await PageAsync(owner, url), $"/admin/users/{uid}/ban");
         Assert.Equal("true", ban.ValueOf("banned"));
+        Assert.True(ban.InsideConfirm, "ban must ask first");
         Assert.Equal("/admin/users?q=Aldric&done=banned", Loc(await ban.SubmitAsync(owner, url)));
         Assert.NotNull((await accounts.GetAsync(uid))!.BannedUtc);
         var unban = RenderedForm.One(await PageAsync(owner, url), $"/admin/users/{uid}/ban");
@@ -93,6 +95,7 @@ public class MembersFormsTests
         Assert.Null((await accounts.GetAsync(uid))!.BannedUtc);
 
         // Delete.
+        Assert.True(RenderedForm.One(await PageAsync(owner, url), $"/admin/users/{uid}/delete").InsideConfirm, "delete must ask first");
         var delete = await RenderedForm.One(await PageAsync(owner, url), $"/admin/users/{uid}/delete").SubmitAsync(owner, url);
         Assert.Equal("/admin/users?q=Aldric&done=deleted", Loc(delete));
         Assert.Null(await accounts.GetAsync(uid));
@@ -136,6 +139,24 @@ public class MembersFormsTests
         var ban = RenderedForm.All(second).First(x => x.Action.EndsWith("/ban", StringComparison.Ordinal));
         Assert.Equal("2", ban.ValueOf("page"));
         Assert.Equal("Kara", ban.ValueOf("q"));
+    }
+
+    [Fact]
+    public async Task Users_search_form_filters_the_list_by_the_term_typed()
+    {
+        using var f = new SiteFactory();
+        await AddUserAsync(f, "s1", "Searchable Sam");
+        await AddUserAsync(f, "s2", "Other Olive");
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var form = RenderedForm.One(await PageAsync(owner, "/admin/users"), "/admin/users");
+        Assert.Equal("get", form.Method);
+        Assert.Equal("", form.ValueOf("q"));
+        // A browser sends the form's controls as the query string.
+        var html = await PageAsync(owner, "/admin/users?q=" + Uri.EscapeDataString("Searchable"));
+        Assert.Contains("Searchable Sam", html);
+        Assert.DoesNotContain("Other Olive", html);
+        Assert.Equal("Searchable", RenderedForm.One(html, "/admin/users").ValueOf("q"));
     }
 
     // ---- Plans ----
@@ -239,6 +260,7 @@ public class MembersFormsTests
         Assert.Equal("VIP Kings", (await plans.GetAsync(vip.Id))!.Name);
 
         // Delete the plan that is no longer the default.
+        Assert.True(RenderedForm.One(await PageAsync(owner, url), $"/admin/plans/{defaultPlan.Id}/delete").InsideConfirm, "plan delete must ask first");
         var oldDefault = (await plans.ListAsync()).First(p => p.Id == defaultPlan.Id);
         var delete = await RenderedForm.One(await PageAsync(owner, url), $"/admin/plans/{oldDefault.Id}/delete").SubmitAsync(owner, url);
         Assert.Equal("/admin/plans?done=deleted", Loc(delete));
@@ -273,10 +295,12 @@ public class MembersFormsTests
         // The site-wide sign-in switch posts the opposite of its current state.
         var signIn = RenderedForm.One(await PageAsync(owner, url), "/admin/access/sign-in");
         Assert.Equal([Token, "requireSignIn"], signIn.Names);
+        Assert.True(signIn.InsideConfirm, "turning sign-in on must ask first");
         Assert.Equal("true", signIn.ValueOf("requireSignIn"));
         Assert.Equal("/admin/access?done=signin-on", Loc(await signIn.SubmitAsync(owner, url)));
         Assert.True((await f.Services.GetRequiredService<ISiteSettingsService>().GetAsync()).RequireSignIn);
         var off = RenderedForm.One(await PageAsync(owner, url), "/admin/access/sign-in");
+        Assert.False(off.InsideConfirm, "turning it off is one press");
         Assert.Equal("false", off.ValueOf("requireSignIn"));
         Assert.Equal("/admin/access?done=signin-off", Loc(await off.SubmitAsync(owner, url)));
         Assert.False((await f.Services.GetRequiredService<ISiteSettingsService>().GetAsync()).RequireSignIn);
@@ -312,6 +336,8 @@ public class MembersFormsTests
         Assert.True(store.GetAll().Single(p => p.Provider == "Google").Enabled);
 
         var disable = RenderedForm.One(await PageAsync(owner, url), "/admin/providers/Google/enabled");
+        Assert.True(disable.InsideConfirm, "turning a provider off must ask first");
+        Assert.False(enable.InsideConfirm);
         Assert.Equal("false", disable.ValueOf("enabled"));
         Assert.Equal("/admin/providers?done=disabled", Loc(await disable.SubmitAsync(owner, url)));
         Assert.False(store.GetAll().Single(p => p.Provider == "Google").Enabled);
@@ -332,6 +358,7 @@ public class MembersFormsTests
         var html = await PageAsync(owner, url);
         Assert.Equal([Token, "note"], RenderedForm.One(html, $"/admin/claims/{toReject.Id}/approve").Names);
         Assert.Equal([Token, "note"], RenderedForm.One(html, $"/admin/claims/{toReject.Id}/reject").Names);
+        Assert.True(RenderedForm.One(html, $"/admin/claims/{toReject.Id}/reject").InsideConfirm, "reject must ask first");
         Assert.Equal(
             [
                 "ClaimContactGovernorId",
@@ -415,6 +442,42 @@ public class MembersFormsTests
         Assert.Equal(GovernorClaimStatus.Approved, (await claims.GetAsync(toApprove.Id))!.Status);
     }
 
+    [Fact]
+    public async Task Claims_settings_form_switches_claims_off_when_the_box_is_unticked()
+    {
+        using var f = new SiteFactory();
+        var settings = f.Services.GetRequiredService<ISiteSettingsService>();
+        await settings.SaveAsync((await settings.GetAsync()) with { ClaimsEnabled = true, ClaimContactGovernorId = "11122233" });
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var form = RenderedForm.One(await PageAsync(owner, "/admin/claims"), "/admin/claims/settings");
+        Assert.Equal("true", form.ValueOf("ClaimsEnabled"));
+        var res = await form.SubmitAsync(owner, "/admin/claims", new Dictionary<string, string?> { ["ClaimsEnabled"] = null });
+        Assert.Equal("/admin/claims?done=saved", Loc(res));
+        Assert.False((await settings.GetAsync()).ClaimsEnabled);
+    }
+
+    [Fact]
+    public async Task Access_form_keeps_a_feature_whose_plan_was_deleted_selectable_as_missing()
+    {
+        using var f = new SiteFactory();
+        var plans = f.Services.GetRequiredService<PlanService>();
+        await plans.SaveAsync(new Plan(0, "gone", "Gone", null, 5, 100, 5, false, true));
+        var owner = await AdminSession.SignedInAsync(f);
+        const string url = "/admin/access";
+        await RenderedForm
+            .With(await PageAsync(owner, url), "/admin/access/save")
+            .Single(x => x.ValueOf("featureKey") == "kvk.matchups")
+            .SubmitAsync(owner, url, new Dictionary<string, string?> { ["audience"] = "plan:gone" });
+        Assert.True(await plans.DeleteAsync((await plans.ListAsync()).Single(p => p.Key == "gone").Id));
+
+        var html = await PageAsync(owner, url);
+        var form = RenderedForm.With(html, "/admin/access/save").Single(x => x.ValueOf("featureKey") == "kvk.matchups");
+        // The orphan option is selected, so pressing Save does not silently change the audience.
+        Assert.Equal("plan:gone", form.ValueOf("audience"));
+        Assert.Contains("value=\"plan:gone\" selected", html);
+    }
+
     // ---- Removals ----
 
     [Fact]
@@ -430,6 +493,8 @@ public class MembersFormsTests
         var html = await PageAsync(owner, url);
         Assert.Equal([Token], RenderedForm.One(html, $"/admin/removals/{accept}/accept").Names);
         Assert.Equal([Token], RenderedForm.One(html, $"/admin/removals/{reject}/reject").Names);
+        Assert.True(RenderedForm.One(html, $"/admin/removals/{accept}/accept").InsideConfirm, "accept removes a player: it must ask first");
+        Assert.True(RenderedForm.One(html, $"/admin/removals/{reject}/reject").InsideConfirm, "reject must ask first");
 
         Assert.Equal(
             "/admin/removals?done=rejected",

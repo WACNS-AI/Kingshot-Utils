@@ -467,6 +467,10 @@ summary.kc-btn::-webkit-details-marker {
   color: var(--ks-enemy-text);
 }
 
+/* Win and info tones (moved here from the events source: the chip is not an events-only part). */
+.kc-chip--win { color: var(--ks-win); border-color: color-mix(in srgb, var(--ks-win) 45%, transparent); background: color-mix(in srgb, var(--ks-win) 14%, transparent); }
+.kc-chip--info { color: var(--ks-info); border-color: color-mix(in srgb, var(--ks-info) 45%, transparent); background: color-mix(in srgb, var(--ks-info) 14%, transparent); }
+
 .kc-chip--mute {
   border-color: var(--ks-line);
   background: var(--ks-panel-raised);
