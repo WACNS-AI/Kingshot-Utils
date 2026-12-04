@@ -25,6 +25,13 @@ internal sealed class QueryCounter : IDisposable
         // hourly. The window is a constant in the code, not an admin setting, so there is no switch: a page whose window
         // catches that one delete would count one more command.
         "DELETE FROM resource_views WHERE hour_utc < ",
+        // The request log, the API call log and the website log each prune on their first 2-second timer tick after the site
+        // starts, then hourly. A test that takes about two seconds from start to the measured request catches that tick in
+        // its window on some runs: three deletes (one per log) more, and the count flips between runs. The retention is an
+        // admin setting, but it is on by default and the tick is on the clock, not caused by the page.
+        "DELETE FROM request_log WHERE utc < ",
+        "DELETE FROM api_calls WHERE utc < ",
+        "DELETE FROM site_requests WHERE utc < ",
     ];
 
     private readonly string _databaseName;

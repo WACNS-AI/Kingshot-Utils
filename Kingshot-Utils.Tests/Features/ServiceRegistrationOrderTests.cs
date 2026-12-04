@@ -13,6 +13,7 @@ namespace Kingshot_Utils.Tests.Features;
 public class ServiceRegistrationOrderTests
 {
     private const string SnapshotFile = "Fixtures/service-registrations.txt";
+    private const string OurNamespace = "Kingshot_Utils";
 
     [Fact]
     public void Registrations_and_hosted_service_order_match_the_snapshot()
@@ -25,8 +26,16 @@ public class ServiceRegistrationOrderTests
         var lines = new List<string>();
         foreach (var group in captured!.GroupBy(d => Describe(d.ServiceType) + (d.IsKeyedService ? "[" + d.ServiceKey + "]" : "")).OrderBy(g => g.Key, StringComparer.Ordinal))
         {
+            var registrations = group.Select(d => "    " + d.Lifetime + " " + Implementation(d)).ToList();
+            // Only what involves our code: the framework's own registrations differ by operating system (Kestrel adds a
+            // named-pipe transport and logging an event-log provider on Windows only), which would make the snapshot fail
+            // on the Linux runner. A framework service type keeps only our own implementations, in their order.
+            if (!group.Key.StartsWith(OurNamespace, StringComparison.Ordinal))
+                registrations = registrations.Where(r => r.Contains(OurNamespace, StringComparison.Ordinal)).ToList();
+            if (registrations.Count == 0)
+                continue;
             lines.Add(group.Key);
-            lines.AddRange(group.Select(d => "    " + d.Lifetime + " " + Implementation(d)));
+            lines.AddRange(registrations);
         }
 
         lines.Add("HOSTED SERVICES (start order)");

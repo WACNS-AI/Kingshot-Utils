@@ -1,9 +1,10 @@
-using Kingshot_Utils.Features.Home;
 using Kingshot_Utils.Features.GiftCodes.Redeem;
 using Kingshot_Utils.Features.GiftCodes.Runs;
+using Kingshot_Utils.Features.Home;
 using Kingshot_Utils.Tests.Accounts;
 using Kingshot_Utils.Tests.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
 
@@ -30,7 +31,9 @@ public class ClaimRunWorkerTests
         var codes = new List<(long, string)>();
         foreach (var id in codeIds)
             codes.Add((id, (await env.Codes.GetAsync(id))!.Code));
-        var runId = (await env.Get<ClaimRunStore>().TryStartAsync(await UserAsync(env, user), Gid, codes, false, CancellationToken.None))!.Value;
+        var runId = (
+            await env.Get<ClaimRunStore>().TryStartAsync(await UserAsync(env, user), Gid, codes, false, CancellationToken.None)
+        )!.Value;
         Assert.True(env.Get<ClaimRunWorker>().Enqueue(runId));
         return runId;
     }
@@ -175,7 +178,13 @@ public class ClaimRunWorkerTests
         env.Clock.Advance(ClaimRunStore.LeaseFor - TimeSpan.FromSeconds(10));
         await store.ExtendLeaseAsync(other, CancellationToken.None); // a healthy node's run, lease renewed
         env.Clock.Advance(TimeSpan.FromSeconds(20)); // the first run's lease has now passed, the other's has not
-        var restarted = new ClaimRunWorker(store, env.Get<IServiceScopeFactory>(), env.Get<Kingshot_Utils.Settings.ISiteSettingsService>(), env.Clock, NullLogger<ClaimRunWorker>.Instance);
+        var restarted = new ClaimRunWorker(
+            store,
+            env.Get<IServiceScopeFactory>(),
+            env.Get<Kingshot_Utils.Settings.ISiteSettingsService>(),
+            env.Clock,
+            NullLogger<ClaimRunWorker>.Instance
+        );
 
         await restarted.StartAsync(CancellationToken.None);
         try
@@ -210,7 +219,13 @@ public class ClaimRunWorkerTests
         await started.Task.WaitAsync(Eventually.Cap);
 
         var store = env.Get<ClaimRunStore>();
-        var other = new ClaimRunWorker(store, env.Get<IServiceScopeFactory>(), env.Get<Kingshot_Utils.Settings.ISiteSettingsService>(), env.Clock, NullLogger<ClaimRunWorker>.Instance);
+        var other = new ClaimRunWorker(
+            store,
+            env.Get<IServiceScopeFactory>(),
+            env.Get<Kingshot_Utils.Settings.ISiteSettingsService>(),
+            env.Clock,
+            NullLogger<ClaimRunWorker>.Instance
+        );
         await other.StartAsync(CancellationToken.None);
         try
         {
@@ -253,8 +268,19 @@ public class ClaimRunWorkerTests
     private sealed class WatchedClock(FakeTimeProvider inner) : TimeProvider
     {
         private int _parkedTicks;
+        private int _setTicks;
+        private int _firedTicks;
 
         public int ParkedTicks => Volatile.Read(ref _parkedTicks);
+
+        /// <summary>
+        /// How many 30 s delays the tick loop has set so far. The loop sets the next one only after the tick's work has returned,
+        /// so one more than before a step means that tick's database writes are done.
+        /// </summary>
+        public int SetTicks => Volatile.Read(ref _setTicks);
+
+        /// <summary>How many of those delays the fake clock has fired.</summary>
+        public int FiredTicks => Volatile.Read(ref _firedTicks);
 
         public override DateTimeOffset GetUtcNow() => inner.GetUtcNow();
 
@@ -272,12 +298,14 @@ public class ClaimRunWorkerTests
                 s =>
                 {
                     timer.Disarm(fired: true);
+                    Interlocked.Increment(ref _firedTicks);
                     callback(s);
                 },
                 state,
                 dueTime,
                 period
             );
+            Interlocked.Increment(ref _setTicks); // before Arm: whoever sees it parked also sees it counted
             timer.Arm(); // only now is the timer registered on the fake clock, so a step taken after this is not lost
             return timer;
         }
@@ -343,16 +371,58 @@ public class ClaimRunWorkerTests
     // I/O, not a clock wait, so it is generous: a healthy run returns on the first polls.
     private static readonly TimeSpan TickLandedCap = TimeSpan.FromMinutes(2);
 
+    // A tick whose database write fails is logged and tried again at the next tick: that is the worker's design. Three ticks are
+    // 90 s, still inside the 2-minute lease, so the other node on this clock (the site's own worker) never sees it run out.
+    private const int TicksToLand = 3;
+
     /// <summary>
     /// Like <see cref="TickAsync"/> for a worker on a <see cref="WatchedClock"/>: waits until its tick loop is parked, moves the
-    /// clock exactly one step (it cannot be lost), then waits for the tick to land. No second step and no real-time guess.
-    /// Asserts with a message saying which of the two waits failed.
+    /// clock exactly one step, waits until that step fired the tick and the tick's work has returned (the loop set its next
+    /// delay), then checks <paramref name="landed"/> once. A tick that ran but did not land (its write failed) gets the next
+    /// tick, as on the site, up to <see cref="TicksToLand"/>. No real-time guess: each wait is for something the worker did.
+    /// Asserts with a message saying which wait failed, and what the worker logged.
     /// </summary>
-    private static async Task ParkedTickAsync(RedeemEnv env, WatchedClock clock, TimeSpan step, Func<Task<bool>> landed)
+    private static async Task ParkedTickAsync(RedeemEnv env, WatchedClock clock, TimeSpan step, Func<Task<bool>> landed, WorkerLog log)
     {
-        Assert.True(await Eventually.UntilAsync(() => clock.ParkedTicks > 0), "the worker never parked a 30 s timer on the fake clock");
-        env.Clock.Advance(step);
-        Assert.True(await Eventually.UntilAsync(landed, TickLandedCap), "the tick did not land after the clock step");
+        for (var tick = 1; ; tick++)
+        {
+            Assert.True(await Eventually.UntilAsync(() => clock.ParkedTicks > 0), "the worker never parked a 30 s timer on the fake clock");
+            var (set, fired) = (clock.SetTicks, clock.FiredTicks);
+            env.Clock.Advance(step);
+            Assert.True(await Eventually.UntilAsync(() => clock.FiredTicks > fired), $"the clock step did not fire the parked tick{log}");
+            Assert.True(await Eventually.UntilAsync(() => clock.SetTicks > set, TickLandedCap), $"the tick's work did not return{log}");
+            if (await landed())
+                return;
+            Assert.True(tick < TicksToLand, $"{TicksToLand} ticks in a row ran without landing{log}");
+        }
+    }
+
+    /// <summary>The warnings of a worker the test builds itself, for failure messages (a failed tick is only logged).</summary>
+    private sealed class WorkerLog : ILogger<ClaimRunWorker>
+    {
+        private readonly System.Collections.Concurrent.ConcurrentQueue<string> _lines = new();
+
+        public IDisposable? BeginScope<TState>(TState state)
+            where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => logLevel >= LogLevel.Warning;
+
+        public void Log<TState>(
+            LogLevel logLevel,
+            EventId eventId,
+            TState state,
+            Exception? exception,
+            Func<TState, Exception?, string> formatter
+        )
+        {
+            if (IsEnabled(logLevel))
+                _lines.Enqueue(
+                    formatter(state, exception) + (exception is null ? "" : $" ({exception.GetType().Name}: {exception.Message})")
+                );
+        }
+
+        public override string ToString() =>
+            _lines.IsEmpty ? "; the worker logged nothing" : "; the worker logged:\n" + string.Join("\n", _lines);
     }
 
     [Fact]
@@ -392,7 +462,13 @@ public class ClaimRunWorkerTests
         var orphan = (await store.TryStartAsync(user, Gid, [(a, "AAA111")], false, CancellationToken.None))!.Value; // its node is gone: nobody enqueued it
 
         // One jump past the lease: the orphan has nobody to renew it, and a single tick then sees it expired.
-        Assert.True(await TickAsync(env, ClaimRunStore.LeaseFor + TimeSpan.FromSeconds(30), async () => (await store.GetAsync(orphan, CancellationToken.None))!.Status == "interrupted"));
+        Assert.True(
+            await TickAsync(
+                env,
+                ClaimRunStore.LeaseFor + TimeSpan.FromSeconds(30),
+                async () => (await store.GetAsync(orphan, CancellationToken.None))!.Status == "interrupted"
+            )
+        );
         Assert.NotNull(await store.TryStartAsync(user, Gid, [(a, "AAA111")], false, CancellationToken.None));
         Assert.Empty(env.Game.Calls);
     }
@@ -435,7 +511,13 @@ public class ClaimRunWorkerTests
         using var env = await WithPlayerAsync();
         var a = await env.PublishAsync("AAA111");
         var store = env.Get<ClaimRunStore>();
-        var worker = new ClaimRunWorker(store, env.Get<IServiceScopeFactory>(), env.Get<Kingshot_Utils.Settings.ISiteSettingsService>(), env.Clock, NullLogger<ClaimRunWorker>.Instance);
+        var worker = new ClaimRunWorker(
+            store,
+            env.Get<IServiceScopeFactory>(),
+            env.Get<Kingshot_Utils.Settings.ISiteSettingsService>(),
+            env.Clock,
+            NullLogger<ClaimRunWorker>.Instance
+        );
         var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         env.Game.Hold = _ =>
@@ -511,28 +593,57 @@ public class ClaimRunWorkerTests
     )
     {
         var a = await env.PublishAsync("AAA111");
-        var store = new FlakyStore(env.Get<Kingshot_Utils.Data.IMySqlDb>(), env.Clock) { FinishFailures = finishFailures, ResultFailures = resultFailures };
+        var store = new FlakyStore(env.Get<Kingshot_Utils.Data.IMySqlDb>(), env.Clock)
+        {
+            FinishFailures = finishFailures,
+            ResultFailures = resultFailures,
+        };
         var clock = new WatchedClock(env.Clock);
-        var worker = new ClaimRunWorker(store, env.Get<IServiceScopeFactory>(), env.Get<Kingshot_Utils.Settings.ISiteSettingsService>(), clock, NullLogger<ClaimRunWorker>.Instance);
+        var log = new WorkerLog();
+        var worker = new ClaimRunWorker(
+            store,
+            env.Get<IServiceScopeFactory>(),
+            env.Get<Kingshot_Utils.Settings.ISiteSettingsService>(),
+            clock,
+            log
+        );
         await worker.StartAsync(CancellationToken.None);
         try
         {
             var user = await UserAsync(env, "a");
             var runId = (await store.TryStartAsync(user, Gid, [(a, "AAA111")], false, CancellationToken.None))!.Value;
             worker.Enqueue(runId);
-            Assert.True(
-                await Eventually.UntilAsync(async () =>
+            if (step >= TimeSpan.FromSeconds(30))
+            {
+                // With tick-sized steps, let each tick land before the next step: the site's own worker is another node on this
+                // clock and would rightly interrupt a run whose lease nobody renewed in time. Bounded by fake time, not real time.
+                while ((await store.GetAsync(runId, CancellationToken.None))!.Active)
                 {
+                    Assert.True(
+                        env.Clock.GetUtcNow() - RedeemEnv.T0 < ClaimRunWorker.PruneEvery,
+                        $"the run was still not finished after an hour{log}"
+                    );
                     var before = await LeaseOfAsync(env, runId);
-                    // With tick-sized steps, let the tick land before the next step: the site's own worker is another node on this
-                    // clock and would rightly interrupt a run whose lease nobody renewed in time.
-                    if (step >= TimeSpan.FromSeconds(30))
-                        await ParkedTickAsync(env, clock, step, async () => await LeaseOfAsync(env, runId) > before || !(await store.GetAsync(runId, CancellationToken.None))!.Active);
-                    else
+                    await ParkedTickAsync(
+                        env,
+                        clock,
+                        step,
+                        async () =>
+                            await LeaseOfAsync(env, runId) > before || !(await store.GetAsync(runId, CancellationToken.None))!.Active,
+                        log
+                    );
+                }
+            }
+            else
+            {
+                Assert.True(
+                    await Eventually.UntilAsync(async () =>
+                    {
                         env.Clock.Advance(step); // retry waits and the periodic tick both run on this clock
-                    return !(await store.GetAsync(runId, CancellationToken.None))!.Active;
-                })
-            );
+                        return !(await store.GetAsync(runId, CancellationToken.None))!.Active;
+                    })
+                );
+            }
             return ((await store.GetAsync(runId, CancellationToken.None))!, store, user);
         }
         finally
@@ -572,7 +683,14 @@ public class ClaimRunWorkerTests
         var a = await env.PublishAsync("AAA111");
         var store = new FlakyStore(env.Get<Kingshot_Utils.Data.IMySqlDb>(), env.Clock) { FinishFailures = int.MaxValue };
         var clock = new WatchedClock(env.Clock);
-        var worker = new ClaimRunWorker(store, env.Get<IServiceScopeFactory>(), env.Get<Kingshot_Utils.Settings.ISiteSettingsService>(), clock, NullLogger<ClaimRunWorker>.Instance);
+        var log = new WorkerLog();
+        var worker = new ClaimRunWorker(
+            store,
+            env.Get<IServiceScopeFactory>(),
+            env.Get<Kingshot_Utils.Settings.ISiteSettingsService>(),
+            clock,
+            log
+        );
         await worker.StartAsync(CancellationToken.None);
         try
         {
@@ -584,12 +702,18 @@ public class ClaimRunWorkerTests
             while (env.Clock.GetUtcNow() - started <= ClaimRunStore.LeaseFor + TimeSpan.FromSeconds(60))
             {
                 var before = await LeaseOfAsync(env, runId);
-                await ParkedTickAsync(env, clock, TimeSpan.FromSeconds(30), async () => await LeaseOfAsync(env, runId) > before); // the tick renewed it
+                await ParkedTickAsync(env, clock, TimeSpan.FromSeconds(30), async () => await LeaseOfAsync(env, runId) > before, log); // the tick renewed it
                 Assert.True((await store.GetAsync(runId, CancellationToken.None))!.Active); // never interrupted
             }
 
             Interlocked.Exchange(ref store.FinishFailures, 0); // the database is back
-            await ParkedTickAsync(env, clock, TimeSpan.FromSeconds(30), async () => !(await store.GetAsync(runId, CancellationToken.None))!.Active);
+            await ParkedTickAsync(
+                env,
+                clock,
+                TimeSpan.FromSeconds(30),
+                async () => !(await store.GetAsync(runId, CancellationToken.None))!.Active,
+                log
+            );
             Assert.Equal("done", (await store.GetAsync(runId, CancellationToken.None))!.Status);
         }
         finally
