@@ -45,10 +45,9 @@
     <div data-quiet-none>
         <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Quiet.NoAlliance"].Value) { Icon = EmptyIcon.Search }' />
     </div>
-    @:</div>
-    return;
 }
-
+else
+{
 @if (Model.Options.Count > 1)
 {
     <form method="get" action="/history/quiet" class="kc-panel kc-filters">
@@ -139,5 +138,6 @@ else if (!Model.HasRoster)
             }
         </div>
     </details>
+}
 }
 </div>

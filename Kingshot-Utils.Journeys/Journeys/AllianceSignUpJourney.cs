@@ -37,7 +37,7 @@ public sealed class AllianceSignUpJourney(JourneySite site, Browser browser)
             var form = page.Locator("[data-signup-form]");
             await Expect(form).ToBeVisibleAsync();
             // The label also carries the visible "Required" mark, so the name is matched as a part, not exactly.
-            await Expect(form.GetByLabel(journey.Pick("Governor ID", "معرّف الحاكم"))).ToBeVisibleAsync();
+            await Expect(form.GetByLabel(new Regex(journey.Pick("^Governor ID", "^معرّف الحاكم")))).ToBeVisibleAsync();
             await Expect(form.GetByLabel(journey.Pick("Troop type", "نوع القوات"), new() { Exact = true })).ToBeVisibleAsync();
             await Expect(form.GetByLabel(journey.Pick("Troop tier", "مستوى القوات"), new() { Exact = true })).ToBeVisibleAsync();
             await Expect(form.GetByLabel(journey.Pick("Truegold level", "مستوى الذهب الحقيقي"), new() { Exact = true })).ToBeVisibleAsync();

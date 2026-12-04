@@ -125,6 +125,7 @@ public class PrivacyPagesRedesignTests
         Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
         var html = await Body(res);
         // The reason box says it needs attention and the error sits under it; the id box, which was fine, does not.
+        Assert.Contains("data-validation=\"Reason\"", html);
         var reason = Regex.Match(html, "<textarea[^>]*name=\"reason\"[^>]*>").Value;
         Assert.Contains("aria-invalid=\"true\"", reason);
         Assert.Contains("kc-field-error", html);

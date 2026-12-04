@@ -2726,7 +2726,6 @@
   <data name="GiftCodes.Me.Progress" xml:space="preserve"><value>{0} of {1} codes claimed</value></data>
   <data name="Watchlist.Hero.Summary" xml:space="preserve"><value>Watching {0} alliances and {1} players</value></data>
   <data name="Watchlist.Rank" xml:space="preserve"><value>Power {0}</value></data>
-  <data name="Quiet.Hero.Summary" xml:space="preserve"><value>{0} quiet · {1} with recent signals · {2} without enough data</value></data>
   <data name="Quiet.Fold.Load" xml:space="preserve"><value>Show these {0} members</value></data>
   <data name="Admin.GiftCodes.Set.ShowPast" xml:space="preserve"><value>Show past codes on the public page</value></data>
   <data name="Admin.GiftCodes.Set.ShowPastHelp" xml:space="preserve"><value>Adds a closed "Past codes" section below the list.</value></data>

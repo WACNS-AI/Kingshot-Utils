@@ -1595,11 +1595,8 @@ a.chip:hover .chip-text {
   margin: 0;
 }
 
-/* Small outline control that still meets the 44px touch target (.btn). Wraps on 360px rather than overflowing. */
+/* The small refresh control (kc-button sm). Wraps on 360px rather than overflowing. */
 .data-status-refresh {
-  --btn-padding-x: 0.75rem;
-  --btn-padding-y: 0.25rem;
-  --btn-font-size: var(--ks-text-xs);
   max-inline-size: 100%;
   white-space: normal;
   text-align: center;
