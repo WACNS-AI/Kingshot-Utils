@@ -56,8 +56,8 @@
         }
         else
         {
-            <details class="kc-fold" id="keys-fold" open="@ListFolds.IsOpen(Model.Keys.Count, foldAt, Model.Keys.Any(k => k.Invalid || k.Undecryptable))" data-list-fold>
-<partial name="_AdminFold" model='(L["Admin.ListFold.Title"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.ListFold.Count"].Value, (Model.Keys.Count).ToString("N0", CultureInfo.CurrentCulture)))' />
+            <details class="kc-fold" id="keys-fold" open="@ListFolds.IsOpen(Model.Keys.Count, foldAt, Model.Done is not null || Model.Keys.Any(k => k.Invalid || k.Undecryptable || Model.Health.Any(h => h.KeyId == k.Id && (h.BreakerOpen || h.BlockedUntil is not null))))" data-list-fold>
+<partial name="_AdminFold" model='(L["Admin.Keys.ListTitle"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.ListFold.Count"].Value, (Model.Keys.Count).ToString("N0", CultureInfo.CurrentCulture)))' />
 <div class="kc-fold-body">
 <ul class="kc-items">
                 @foreach (var k in Model.Keys)

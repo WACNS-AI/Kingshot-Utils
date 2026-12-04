@@ -109,7 +109,7 @@
     </section>
 
     <details class="kc-panel kc-data-panel kc-fold" id="reset-kept-title" open="@ListFolds.IsOpen(Model.Kept.Count, foldAt)" data-reset-kept-fold>
-        <partial name="_AdminFold" model='(L["Admin.Reset.Kept.Heading"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.Reset.Kept.Hint"].Value, Model.Kept.Count.ToString("N0", CultureInfo.CurrentCulture)))' />
+        <partial name="Kc/_FoldHeading" model='(L["Admin.Reset.Kept.Heading"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.Reset.Kept.Hint"].Value, Model.Kept.Count.ToString("N0", CultureInfo.CurrentCulture)), 2)' />
         <div class="kc-fold-body kc-stack">
         <p class="kc-panel-lede">@L["Admin.Reset.Kept.Help"]</p>
         <ul class="kc-data-kinds" data-reset-kept>

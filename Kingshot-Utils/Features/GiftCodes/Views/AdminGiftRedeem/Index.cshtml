@@ -110,7 +110,7 @@
     @* ------------------------------------------------------------ progress *@
     @* Closed when many codes are listed; a code with paused rows keeps it open. *@
     <details class="kc-panel kc-fold" id="progress-title" open="@ListFolds.IsOpen(Model.Progress.Count, foldAt, Model.Progress.Any(x => x.Paused > 0))" data-progress-fold>
-        <partial name="_AdminFold" model='(L["Admin.GiftRedeem.Progress"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.ProgressHint"].Value, Num(Model.Progress.Count)))' />
+        <partial name="Kc/_FoldHeading" model='(L["Admin.GiftRedeem.Progress"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.ProgressHint"].Value, Num(Model.Progress.Count)), 2)' />
         <div class="kc-fold-body kc-stack">
         @if (Model.Progress.Count == 0)
         {
@@ -204,7 +204,7 @@
                         }
                         @if (imp.Lines.Count > 0)
                         {
-                            <details class="kc-import-lines" open="@(imp.Lines.Count <= 20)">
+                            <details class="kc-import-lines" open="@ListFolds.IsOpen(imp.Lines.Count, foldAt)">
                                 <summary>@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.ImportLines"].Value, Num(imp.Lines.Count))</summary>
                                 <ul class="kc-plain-list">
                                     @foreach (var line in imp.Lines)

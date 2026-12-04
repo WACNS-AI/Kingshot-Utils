@@ -98,7 +98,7 @@
     </section>
 
     <details class="kc-panel kc-fold" id="removals-removed" open="@ListFolds.IsOpen(Model.Removed.Count, foldAt)" data-removed-fold>
-        <partial name="_AdminFold" model='(L["Admin.Removals.Removed"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.Removals.RemovedHint"].Value, Model.Removed.Count.ToString("N0", CultureInfo.CurrentCulture)))' />
+        <partial name="Kc/_FoldHeading" model='(L["Admin.Removals.Removed"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.Removals.RemovedHint"].Value, Model.Removed.Count.ToString("N0", CultureInfo.CurrentCulture)), 2)' />
         <div class="kc-fold-body kc-stack">
         <p class="kc-panel-lede">@L["Admin.Removals.UndoHelp"]</p>
         @if (Model.Removed.Count == 0)

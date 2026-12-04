@@ -327,6 +327,19 @@ document.addEventListener("invalid", (e) => {
     }
 }, true);
 
+// A link or redirect to #id opens the closed folds around that element (or the fold itself), then scrolls it into view.
+function openHashFolds() {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    const target = id && document.getElementById(id);
+    let opened = false;
+    for (let d = target && target.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) {
+        if (!d.open) { d.open = opened = true; }
+    }
+    if (opened) target.scrollIntoView();
+}
+openHashFolds();
+window.addEventListener("hashchange", openHashFolds);
+
 // Back-forward cache: a restored page would come back with the sheet or a menu still open.
 window.addEventListener("pageshow", () => {
     if (moreSheet) moreSheet.open = false;

@@ -74,15 +74,12 @@ public class ListFoldTests
     }
 
     [Theory]
-    [InlineData(0, 3, false)]
-    [InlineData(3, 3, true)]
-    [InlineData(4, 3, false)]
-    [InlineData(40, 3, true)] // attention opens it whatever its length
-    public void A_list_is_open_up_to_the_limit_or_when_it_needs_attention(int rows, int limit, bool attention)
-    {
-        var open = Kingshot_Utils.Localization.ListFolds.IsOpen(rows, limit, attention);
-        Assert.Equal(rows <= limit || attention, open);
-    }
+    [InlineData(10, 10, false, true)] // at the limit: open
+    [InlineData(11, 10, false, false)] // one over: closed
+    [InlineData(11, 10, true, true)] // attention opens it whatever its length
+    [InlineData(0, 1, false, true)]
+    public void A_list_is_open_up_to_the_limit_or_when_it_needs_attention(int rows, int limit, bool attention, bool expected) =>
+        Assert.Equal(expected, Kingshot_Utils.Localization.ListFolds.IsOpen(rows, limit, attention));
 
     [Fact]
     public async Task Admin_settings_has_the_field_and_saves_it()
@@ -311,5 +308,128 @@ public class ListFoldTests
 
         var skipped = await (await owner.PostFormAsync(url, url, new() { ["text"] = "Name\tDamage\nAnn\t1.5B\nBo\t300M\nCy\tlots" })).Content.ReadAsStringAsync();
         AssertOpen(skipped, "data-preview-fold", "preview-title");
+    }
+
+    // ------------------------------------------------------------------ "opens early" conditions --
+
+    [Fact]
+    public async Task Keys_fold_opens_for_an_unhealthy_key_and_after_an_action()
+    {
+        using var f = NewSite();
+        var owner = await AdminSession.SignedInAsync(f);
+        var store = f.Services.GetRequiredService<Kingshot_Utils.MightPulse.Keys.ApiKeyStore>();
+        var pool = f.Services.GetRequiredService<Kingshot_Utils.MightPulse.Keys.ApiKeyPool>();
+        var one = await store.AddAsync("one", "kss_abcdef1234567890WXYZ");
+        await store.AddAsync("two", "kss_abcdef1234567890ABCD");
+        await pool.ReloadAsync();
+        await SetFoldAsync(f.Services, 1);
+
+        AssertClosed(await PageAsync(owner, "/admin/keys"), "id=\"keys-fold\"", "keys-fold");
+        AssertOpen(await PageAsync(owner, "/admin/keys?done=added"), "id=\"keys-fold\"", "keys-fold");
+
+        pool.LeaseOf(one)!.Governor.Block(TimeSpan.FromSeconds(30));
+        AssertOpen(await PageAsync(owner, "/admin/keys"), "id=\"keys-fold\"", "keys-fold");
+    }
+
+    [Fact]
+    public async Task Accounts_and_events_folds_open_on_an_error()
+    {
+        using var env = new EventsEnv();
+        var owner = await AdminSession.SignedInAsync(env.Site);
+        await env.EventAsync();
+        await env.EventAsync(inHours: 72);
+        await owner.PostFormAsync("/admin/api-accounts", "/admin/api-accounts/add", new() { ["name"] = "Second account" });
+        await SetFoldAsync(env.Site.Services, 1);
+
+        AssertClosed(await PageAsync(owner, "/admin/events"), "id=\"events-fold\"", "events-fold");
+        AssertOpen(await PageAsync(owner, "/admin/events?error=type"), "id=\"events-fold\"", "events-fold");
+        AssertClosed(await PageAsync(owner, "/admin/api-accounts"), "id=\"accounts-fold\"", "accounts-fold");
+        var failed = await owner.PostFormAsync("/admin/api-accounts", "/admin/api-accounts/add", new() { ["name"] = "Second account" });
+        AssertOpen(await failed.Content.ReadAsStringAsync(), "id=\"accounts-fold\"", "accounts-fold");
+    }
+
+    [Fact]
+    public async Task Signups_fold_opens_for_an_unverified_signup_and_after_an_attendance_click()
+    {
+        using var env = new EventsEnv();
+        await env.Home();
+        var owner = await AdminSession.SignedInAsync(env.Site);
+        var ev = await env.EventAsync();
+        var type = await env.TypeAsync();
+        foreach (var gid in new[] { "123456789", "123456788" })
+        {
+            env.KnowPlayer(gid);
+            await env.Signups.SubmitAsync(ev, type, new Kingshot_Utils.Events.SignupInput(gid, null, null, null, null, null), null);
+        }
+        await SetFoldAsync(env.Site.Services, 1);
+        var url = $"/admin/events/{ev.Id}";
+
+        AssertClosed(await PageAsync(owner, url), "id=\"signups-fold\"", "signups-fold");
+        AssertOpen(await PageAsync(owner, url + "?done=attendance"), "id=\"signups-fold\"", "signups-fold");
+
+        env.MightPulse.Player.Returns(Kingshot_Utils.MightPulse.MightPulseStatus.Unavailable);
+        await env.Signups.SubmitAsync(ev, type, new Kingshot_Utils.Events.SignupInput("123456787", null, null, null, null, null), null);
+        AssertOpen(await PageAsync(owner, url), "id=\"signups-fold\"", "signups-fold");
+    }
+
+    [Fact]
+    public async Task Sources_fold_opens_for_a_failing_source_and_after_a_source_action()
+    {
+        using var env = new GiftCodeEnv();
+        var owner = await AdminSession.SignedInAsync(env.Site);
+        await SetFoldAsync(env.Site.Services, 1);
+        AssertClosed(await PageAsync(owner, "/admin/gift-codes"), "data-sources-fold", "sources");
+        AssertOpen(await PageAsync(owner, "/admin/gift-codes?done=source-changed"), "data-sources-fold", "sources");
+
+        var source = (await env.Sources.AllAsync())[0];
+        await env.Sources.RecordAsync(source.Id, Kingshot_Utils.Features.GiftCodes.SourceState.Failed, null, "boom");
+        AssertOpen(await PageAsync(owner, "/admin/gift-codes"), "data-sources-fold", "sources");
+    }
+
+    [Fact]
+    public async Task Active_codes_fold_opens_after_an_expiry_recheck()
+    {
+        using var env = new GiftCodeEnv();
+        var owner = await AdminSession.SignedInAsync(env.Site);
+        await env.Codes.AddByOwnerAsync("LIVE0001", null);
+        await env.Codes.AddByOwnerAsync("LIVE0002", null);
+        await SetFoldAsync(env.Site.Services, 1);
+        AssertClosed(await PageAsync(owner, "/admin/gift-codes"), "id=\"codes-fold\"", "codes-fold");
+        AssertOpen(await PageAsync(owner, "/admin/gift-codes?done=expiry-recheck"), "id=\"codes-fold\"", "codes-fold");
+    }
+
+    [Fact]
+    public async Task Progress_fold_opens_when_a_code_has_paused_rows()
+    {
+        using var env = new RedeemEnv();
+        await env.PublishAsync("VIP777");
+        await env.PublishAsync("VIP888");
+        env.KnowPlayer("123456789");
+        await env.Players.RegisterSelfAsync("123456789");
+        var owner = await AdminSession.SignedInAsync(env.Site);
+        await SetFoldAsync(env.Site.Services, 1);
+        AssertClosed(await PageAsync(owner, "/admin/gift-redeem"), "data-progress-fold", "progress-title");
+
+        await env.Players.SetPausedAsync("123456789", true);
+        AssertOpen(await PageAsync(owner, "/admin/gift-redeem"), "data-progress-fold", "progress-title");
+    }
+
+    [Fact]
+    public async Task An_access_group_opens_for_an_orphaned_audience()
+    {
+        using var f = NewSite();
+        var plans = f.Services.GetRequiredService<Kingshot_Utils.Accounts.PlanService>();
+        await plans.SaveAsync(new Kingshot_Utils.Accounts.Plan(0, "gone", "Gone", null, 5, 100, 5, false, true));
+        var owner = await AdminSession.SignedInAsync(f);
+        await SetFoldAsync(f.Services, 1);
+        await RenderedForm
+            .With(await PageAsync(owner, "/admin/access"), "/admin/access/save")
+            .Single(x => x.ValueOf("featureKey") == "kvk.matchups")
+            .SubmitAsync(owner, "/admin/access", new Dictionary<string, string?> { ["audience"] = "plan:gone" });
+        Assert.True(await plans.DeleteAsync((await plans.ListAsync()).Single(p => p.Key == "gone").Id));
+
+        var html = await PageAsync(owner, "/admin/access");
+        Assert.Matches("<details[^>]*id=\"access-group-kvk\"[^>]*open=", html); // the orphan's group
+        Assert.DoesNotMatch("<details[^>]*id=\"access-group-giftcodes\"[^>]*open=", html); // another group stays closed
     }
 }

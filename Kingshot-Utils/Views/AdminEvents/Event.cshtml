@@ -115,8 +115,8 @@
         }
         else
         {
-            <details class="kc-fold" id="signups-fold" open="@ListFolds.IsOpen(Model.Signups.Count, foldAt, Model.Signups.Any(x => !x.Verified))" data-list-fold>
-<partial name="_AdminFold" model='(L["Admin.ListFold.Title"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.ListFold.Count"].Value, (Model.Signups.Count).ToString("N0", CultureInfo.CurrentCulture)))' />
+            <details class="kc-fold" id="signups-fold" open="@ListFolds.IsOpen(Model.Signups.Count, foldAt, Model.Done is not null || Model.Signups.Any(x => !x.Verified))" data-list-fold>
+<partial name="_AdminFold" model='(L["Admin.Events.SignupsTitle", Model.Signups.Count.ToString("N0", CultureInfo.CurrentCulture)].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.ListFold.Count"].Value, (Model.Signups.Count).ToString("N0", CultureInfo.CurrentCulture)))' />
 <div class="kc-fold-body">
 <div class="kc-table-wrap" role="region" aria-labelledby="signups" tabindex="0">
                 <table class="kc-table kc-table--wrap" data-sortable>

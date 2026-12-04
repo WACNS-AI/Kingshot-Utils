@@ -62,8 +62,8 @@
         }
         else
         {
-            <details class="kc-fold" id="blocks-fold" open="@ListFolds.IsOpen(Model.Blocks.Count, foldAt)" data-list-fold>
-<partial name="_AdminFold" model='(L["Admin.ListFold.Title"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.ListFold.Count"].Value, (Model.Blocks.Count).ToString("N0", CultureInfo.CurrentCulture)))' />
+            <details class="kc-fold" id="blocks-fold" open="@ListFolds.IsOpen(Model.Blocks.Count, foldAt, Model.Done is not null)" data-list-fold>
+<partial name="_AdminFold" model='(L["Admin.Blocking.Heading"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.ListFold.Count"].Value, (Model.Blocks.Count).ToString("N0", CultureInfo.CurrentCulture)))' />
 <div class="kc-fold-body">
 <div class="kc-table-wrap" role="region" aria-labelledby="blocking-title" tabindex="0">
                 <table class="kc-table">
@@ -137,7 +137,7 @@
     </section>
 
     <details class="kc-panel kc-fold" id="blocking-accounts" open="@ListFolds.IsOpen(Model.Banned.Count, foldAt)" data-banned-fold>
-        <partial name="_AdminFold" model='(L["Admin.Blocking.Accounts"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.Blocking.AccountsHint"].Value, Model.Banned.Count.ToString("N0", CultureInfo.CurrentCulture)))' />
+        <partial name="Kc/_FoldHeading" model='(L["Admin.Blocking.Accounts"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.Blocking.AccountsHint"].Value, Model.Banned.Count.ToString("N0", CultureInfo.CurrentCulture)), 2)' />
         <div class="kc-fold-body kc-stack">
         <p class="kc-panel-lede">@L["Admin.Blocking.AccountsHelp"]</p>
         @if (Model.Banned.Count == 0)

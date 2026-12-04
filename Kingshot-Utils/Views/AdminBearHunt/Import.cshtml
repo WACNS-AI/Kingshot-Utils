@@ -82,7 +82,7 @@
 
             @* Many rows would push Save off the screen: closed above the limit, open while a row is skipped. *@
             <details class="kc-panel kc-fold" id="preview-title" open="@ListFolds.IsOpen(shown.Count, foldAt, invalid > 0)" data-preview-fold>
-                <partial name="_AdminFold" model='(L["Admin.BearHunt.Preview"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.BearHunt.PreviewHint"].Value, N(Model.Rows.Count), N(invalid)))' />
+                <partial name="Kc/_FoldHeading" model='(L["Admin.BearHunt.Preview"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.BearHunt.PreviewHint"].Value, N(Model.Rows.Count), N(invalid)), 2)' />
                 <div class="kc-fold-body kc-stack">
                 <p class="kc-panel-lede" data-import-counts="@Model.Rows.Count.ToString(inv)">@L["Admin.BearHunt.PreviewCounts", N(Model.Rows.Count - invalid), N(invalid)]</p>
                 @if (Model.Rows.Count > shown.Count)

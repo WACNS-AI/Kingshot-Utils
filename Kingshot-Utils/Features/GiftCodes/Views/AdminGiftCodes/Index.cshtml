@@ -126,8 +126,8 @@
         }
         else
         {
-            <details class="kc-fold" id="codes-fold" open="@ListFolds.IsOpen(Model.Active.Count, foldAt, Model.Done is "approved-all" or "expiry-recheck")" data-list-fold>
-<partial name="_AdminFold" model='(L["Admin.ListFold.Title"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.ListFold.Count"].Value, (Model.Active.Count).ToString("N0", CultureInfo.CurrentCulture)))' />
+            <details class="kc-fold" id="codes-fold" open="@ListFolds.IsOpen(Model.Active.Count, foldAt, Model.Done is not null)" data-list-fold>
+<partial name="_AdminFold" model='(L["Admin.GiftCodes.Active"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.ListFold.Count"].Value, (Model.Active.Count).ToString("N0", CultureInfo.CurrentCulture)))' />
 <div class="kc-fold-body">
 <div class="kc-table-wrap" role="region" aria-labelledby="codes" tabindex="0">
                 <table class="kc-table">
@@ -199,7 +199,7 @@
     @if (Model.Inactive.Count > 0)
     {
         <details class="kc-panel kc-fold" id="inactive-title" open="@ListFolds.IsOpen(Model.Inactive.Count, foldAt)" data-inactive-fold>
-            <partial name="_AdminFold" model='(L["Admin.GiftCodes.Inactive"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.GiftCodes.InactiveHint"].Value, Num(Model.Inactive.Count)))' />
+            <partial name="Kc/_FoldHeading" model='(L["Admin.GiftCodes.Inactive"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.GiftCodes.InactiveHint"].Value, Num(Model.Inactive.Count)), 2)' />
             <div class="kc-fold-body kc-stack">
             <p class="kc-panel-lede">@L["Admin.GiftCodes.InactiveHelp"]</p>
             <ul class="kc-chip-list">
@@ -214,8 +214,8 @@
 
     @* ------------------------------------------------------------ sources *@
     @* Closed when there are many sources; opens by itself while one is failing or unavailable. *@
-    <details class="kc-panel kc-fold" id="sources" open="@ListFolds.IsOpen(Model.Sources.Count, foldAt, failingSources > 0)" data-sources-fold>
-        <partial name="_AdminFold" model='(L["Admin.GiftCodes.Sources"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.GiftCodes.SourcesHint"].Value, Num(Model.Sources.Count), Num(failingSources)))' />
+    <details class="kc-panel kc-fold" id="sources" open="@ListFolds.IsOpen(Model.Sources.Count, foldAt, failingSources > 0 || Model.Done?.StartsWith("source", StringComparison.Ordinal) == true)" data-sources-fold>
+        <partial name="Kc/_FoldHeading" model='(L["Admin.GiftCodes.Sources"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.GiftCodes.SourcesHint"].Value, Num(Model.Sources.Count), Num(failingSources)), 2)' />
         <div class="kc-fold-body kc-stack">
         <p class="kc-panel-lede">@L["Admin.GiftCodes.SourcesHelp"]</p>
         <div class="kc-table-wrap" role="region" aria-label="@L["Admin.GiftCodes.Sources"]" tabindex="0">

@@ -138,7 +138,7 @@
     </section>
 
     <details class="kc-panel kc-fold" id="claims-decided" open="@ListFolds.IsOpen(Model.Decided.Count, foldAt)" data-decided-fold>
-        <partial name="_AdminFold" model='(L["Admin.Claims.Decided"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.Claims.DecidedHint"].Value, Model.Decided.Count.ToString("N0", CultureInfo.CurrentCulture)))' />
+        <partial name="Kc/_FoldHeading" model='(L["Admin.Claims.Decided"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.Claims.DecidedHint"].Value, Model.Decided.Count.ToString("N0", CultureInfo.CurrentCulture)), 2)' />
         <div class="kc-fold-body">
         @if (Model.Decided.Count == 0)
         {

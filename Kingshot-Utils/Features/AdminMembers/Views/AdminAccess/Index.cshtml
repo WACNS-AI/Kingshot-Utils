@@ -73,8 +73,8 @@
     {
         var groupTitle = L[$"Admin.Access.Group.{group.Key}"].ResourceNotFound ? group.Key : L[$"Admin.Access.Group.{group.Key}"].Value;
         @* With many features the groups start closed, one line each with its count; a short list stays open. *@
-        <details class="kc-panel kc-fold" id="access-group-@group.Key" open="@ListFolds.IsOpen(Model.Features.Count, foldAt)" data-feature-group="@group.Key">
-            <partial name="_AdminFold" model='(groupTitle, string.Format(CultureInfo.CurrentCulture, L["Admin.ListFold.Count"].Value, group.Count().ToString("N0", CultureInfo.CurrentCulture)))' />
+        <details class="kc-panel kc-fold" id="access-group-@group.Key" open="@ListFolds.IsOpen(Model.Features.Count, foldAt, Model.Done is not null || group.Any(x => Audiences.PlanKeyOf(x.Audience) is { } pk && Model.Plans.All(p => p.Key != pk)))" data-feature-group="@group.Key">
+            <partial name="Kc/_FoldHeading" model='(groupTitle, string.Format(CultureInfo.CurrentCulture, L["Admin.ListFold.Count"].Value, group.Count().ToString("N0", CultureInfo.CurrentCulture)), 2)' />
             <div class="kc-fold-body">
             <ul class="kc-items">
                 @foreach (var feature in group)

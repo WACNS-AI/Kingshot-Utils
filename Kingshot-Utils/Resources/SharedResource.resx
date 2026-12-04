@@ -2802,7 +2802,6 @@
   <data name="Admin.Settings.HistoryCountsCacheSecondsHelp" xml:space="preserve"><value>How long Admin → History keeps the row counts of the snapshot tables before counting again. New snapshots and a data reset refresh them at once. 0 counts on every view. 0 to 3600.</value></data>
   <data name="Admin.Error.HistoryCountsCacheSecondsRange" xml:space="preserve"><value>The seconds to keep the history counts must be a whole number from 0 to 3600.</value></data>
   <data name="Admin.Settings.ListFoldRows" xml:space="preserve"><value>Fold lists longer than (rows)</value></data>
-  <data name="Admin.ListFold.Title" xml:space="preserve"><value>List</value></data>
   <data name="Admin.ListFold.Count" xml:space="preserve"><value>Rows: {0}</value></data>
   <data name="Admin.Settings.ListFoldRowsHelp" xml:space="preserve"><value>A secondary list on an admin page (inactive codes, sources, runs, decided claims and similar) starts closed when it has more rows than this, with the row count in its head. A shorter list stays open. A list also opens by itself while a filter or search is active, a form has an error, or something in it needs attention.</value></data>
   <data name="Admin.Error.ListFoldRowsRange" xml:space="preserve"><value>The number of rows after which a list folds must be a whole number from 1 to 200.</value></data>
