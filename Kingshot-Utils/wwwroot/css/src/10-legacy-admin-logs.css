@@ -1,3 +1,4 @@
+@layer pages {
 /* ---- Admin logs (audit, traffic): filter grid, dense table, long details wrap ---- */
 .log-filters {
   display: grid;
@@ -301,4 +302,4 @@
   max-inline-size: 24rem;
   margin-block-end: 12px;
 }
-
+}

@@ -1,3 +1,4 @@
+@layer overrides {
 /* Reduced motion, in one place. The first rule switches off every animation and transition; the rest are the rules the
    old per-area blocks held, kept as they were (a pressed admin item also drops its lift, which the first rule cannot). */
 @media (prefers-reduced-motion: reduce) {
@@ -6,6 +7,14 @@
   *::after {
     animation: none !important;
     transition-duration: 0s !important;
+  }
+
+  /* The controls' own transition lists go too, so a reduced-motion visitor has none to run */
+  .btn,
+  .form-control,
+  .form-select,
+  .form-control::file-selector-button {
+    transition: none;
   }
 
   .data-status-refresh.is-busy::before {
@@ -55,4 +64,19 @@
   .sc-switch-item {
     transition: none;
   }
+}
+
+/* The Arabic Joining Rule: tracking and capitals break Arabic joining, so the Latin label styles are switched off under
+   lang=ar. They sit in the last layer so no area rule can bring the spacing back. */
+:lang(ar) .chronicle-title,
+:lang(ar) .section-head,
+:lang(ar) .admin-eyebrow,
+:lang(ar) .brand-name {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+:lang(ar) .kc-more-heading {
+  letter-spacing: 0;
+}
 }

@@ -75,7 +75,7 @@
     var showSignIn = Visitor.UserId is null && section != "signin" && AuthProviders.GetAll().Any(p => p.Enabled);
 }
 <!DOCTYPE html>
-<html lang="@culture" dir="@(rtl ? "rtl" : "ltr")" data-bs-theme="dark">
+<html lang="@culture" dir="@(rtl ? "rtl" : "ltr")">
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
@@ -123,14 +123,6 @@
     {
         <link rel="preload" href="~/fonts/Cinzel-Variable.woff2" as="font" type="font/woff2" crossorigin asp-append-version="true"/>
     }
-    @if (rtl)
-    {
-        <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" asp-append-version="true"/>
-    }
-    else
-    {
-        <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" asp-append-version="true"/>
-    }
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true"/>
 </head>
 <body>
@@ -154,15 +146,15 @@
                 }
                 else
                 {
-                    <div class="dropdown topnav-item">
-                        <button type="button" class="topnav-link topnav-btn" data-tab="@tab.Id" data-bs-toggle="dropdown" aria-expanded="false" aria-current="@tabCurrent">@L[tab.LabelKey]<span class="topnav-caret" aria-hidden="true"></span></button>
+                    <details class="dropdown topnav-item">
+                        <summary class="topnav-link topnav-btn" data-tab="@tab.Id" aria-current="@tabCurrent">@L[tab.LabelKey]<span class="topnav-caret" aria-hidden="true"></span></summary>
                         <ul class="dropdown-menu">
                             @foreach (var item in items)
                             {
                                 <li><a class="dropdown-item" href="@Url.Content("~" + item.Href)" data-nav="@item.Section" aria-current="@Current(item.Section)">@L[item.LabelKey]</a></li>
                             }
                         </ul>
-                    </div>
+                    </details>
                 }
             }
         </nav>
@@ -199,10 +191,10 @@
 
             @if (Visitor.UserId is not null)
             {
-                <div class="dropdown acct-menu" data-account-menu>
-                    <button type="button" class="acct-btn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="@L["Auth.Nav.Menu"]: @Visitor.DisplayName">
+                <details class="dropdown acct-menu" data-account-menu>
+                    <summary class="acct-btn" aria-label="@L["Auth.Nav.Menu"]: @Visitor.DisplayName">
                         <partial name="_Avatar" model="@((Visitor.DisplayName, Visitor.AvatarUrl, "sm"))"/>
-                    </button>
+                    </summary>
                     <ul class="dropdown-menu dropdown-menu-end acct-dropdown">
                         <li class="acct-dropdown-name" dir="auto">@Visitor.DisplayName</li>
                         <li><a class="dropdown-item" href="~/account">@L["Auth.Nav.Account"]</a></li>
@@ -218,7 +210,7 @@
                             </form>
                         </li>
                     </ul>
-                </div>
+                </details>
             }
             else if (Visitor.IsOwner)
             {
@@ -341,7 +333,6 @@
 @* Spoken result of a copy button (site.js fills it from these texts). *@
 <p id="copy-status" class="visually-hidden" aria-live="polite" data-copied="@L["Copy.Done"]" data-copy-failed="@L["Copy.Failed"]"></p>
 
-<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js" asp-append-version="true"></script>
 <script src="~/js/site.js" asp-append-version="true"></script>
 @await RenderSectionAsync("Scripts", required: false)
 </body>

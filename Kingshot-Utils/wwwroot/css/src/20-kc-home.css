@@ -1,3 +1,4 @@
+@layer pages {
 /* The home page */
 /* The War Room, the gift card, the intel feed and the tool tiles on Home. Colours come from the tokens only. */
 
@@ -394,4 +395,4 @@ ol.kc-feed {
 .kc-tiles > .kc-tile:nth-child(4) { --kc-delay: 480ms; }
 .kc-tiles > .kc-tile:nth-child(5) { --kc-delay: 540ms; }
 .kc-tiles > .kc-tile:nth-child(6) { --kc-delay: 600ms; }
-
+}

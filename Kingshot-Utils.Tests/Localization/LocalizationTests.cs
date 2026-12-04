@@ -42,7 +42,7 @@ public class LocalizationTests
     }
 
     [Fact]
-    public async Task Arabic_cookie_renders_rtl_layout_and_rtl_bootstrap()
+    public async Task Arabic_cookie_renders_rtl_layout_without_a_css_framework()
     {
         using var f = new SiteFactory();
         var client = Client(f);
@@ -54,7 +54,7 @@ public class LocalizationTests
         Assert.Equal(HttpStatusCode.OK, res.StatusCode);
         Assert.Contains("lang=\"ar\"", html);
         Assert.Contains("dir=\"rtl\"", html);
-        Assert.Contains("bootstrap.rtl.min.css", html);
+        Assert.DoesNotContain("bootstrap", html, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("الرئيسية", html); // Nav.Home from SharedResource.ar.resx
     }
 
@@ -66,7 +66,7 @@ public class LocalizationTests
 
         Assert.Contains("lang=\"en\"", html);
         Assert.Contains("dir=\"ltr\"", html);
-        Assert.DoesNotContain("bootstrap.rtl.min.css", html);
+        Assert.DoesNotContain("bootstrap", html, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]

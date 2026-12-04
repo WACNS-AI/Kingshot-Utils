@@ -678,10 +678,44 @@
             }
         });
     }
+    // --- Menus (top navigation tabs, account button): native <details class="dropdown">. One is open at a time; an
+    // outside click, Escape (focus returns to the button) or Tab leaving the menu closes it. ---------------------
+    var menus = document.querySelectorAll("details.dropdown");
+    if (menus.length) {
+        document.addEventListener("click", function (e) {
+            menus.forEach(function (menu) {
+                if (menu.open && !menu.contains(e.target)) {
+                    menu.open = false;
+                }
+            });
+        });
+        document.addEventListener("keydown", function (e) {
+            if (e.key !== "Escape") {
+                return;
+            }
+            menus.forEach(function (menu) {
+                if (menu.open) {
+                    var hadFocus = menu.contains(document.activeElement);
+                    menu.open = false;
+                    if (hadFocus) {
+                        menu.querySelector("summary").focus();
+                    }
+                }
+            });
+        });
+        menus.forEach(function (menu) {
+            menu.addEventListener("focusout", function (e) {
+                if (menu.open && e.relatedTarget && !menu.contains(e.relatedTarget)) {
+                    menu.open = false;
+                }
+            });
+        });
+    }
     // Back-forward cache: a page restored from history would otherwise come back with the sheet still open.
     window.addEventListener("pageshow", function () {
         var sheet = document.getElementById("more-sheet");
         if (sheet) sheet.open = false;
+        menus.forEach(function (menu) { menu.open = false; });
     });
 
     // --- reCAPTCHA v3: a token for the form's action, fetched as the form is sent -------------------------

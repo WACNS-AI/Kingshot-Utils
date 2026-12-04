@@ -201,4 +201,19 @@ public class ShellTests
 
         Assert.DoesNotContain("jquery", html, StringComparison.OrdinalIgnoreCase);
     }
+
+    [Fact]
+    public async Task Desktop_tabs_with_several_links_are_native_details_menus_and_no_framework_script_loads()
+    {
+        using var f = new SiteFactory();
+        var html = await Page(f.CreateClient(), "/");
+        var nav = TopNav(html);
+
+        Assert.Matches("<details class=\"dropdown topnav-item\">\\s*<summary class=\"topnav-link topnav-btn\"[^>]*data-tab=\"more\"", nav);
+        Assert.Contains("<ul class=\"dropdown-menu\">", nav);
+        Assert.DoesNotContain("data-bs-", html);
+        Assert.DoesNotContain("bootstrap", html, StringComparison.OrdinalIgnoreCase);
+        Assert.All(Regex.Matches(html, "<script src=\"([^\"?]+)").Select(m => m.Groups[1].Value), src => Assert.StartsWith("/js/", src)); // ours only
+        Assert.Contains("/js/site.js", html);
+    }
 }

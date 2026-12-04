@@ -236,7 +236,8 @@ public class SiteCssTests
     public void Document_is_dark_and_uses_the_brand_theme_colour()
     {
         var layout = Layout;
-        Assert.Contains("data-bs-theme=\"dark\"", layout);
+        Assert.DoesNotContain("data-bs-", layout);
+        Assert.Contains("color-scheme: dark;", Source("02-reboot.css")); // native controls and scrollbars draw dark
         Assert.Contains("<meta name=\"theme-color\" content=\"@Kingshot_Utils.Controllers.BrandController.ThemeColor\"", layout);
         Assert.DoesNotContain("#1F2D45", layout);
     }
@@ -335,7 +336,7 @@ public class SiteCssTests
 
     /// <summary>
     /// The area sources are the tail of the build order, in the order the old batch blocks followed each other (a later
-    /// area overrides an earlier one at equal specificity), and no batch marker is left in the output.
+    /// area overrides an earlier one at equal specificity), then the utilities and the overrides; no batch marker is left in the output.
     /// </summary>
     [Fact]
     public void Area_sources_keep_their_cascade_order_and_carry_no_batch_markers()
@@ -343,7 +344,8 @@ public class SiteCssTests
         string[] areas =
         [
             "20-kc-kvk.css", "20-kc-lists.css", "20-kc-admin-shell.css", "20-kc-events.css", "20-kc-home.css",
-            "20-kc-scout.css", "20-kc-account-system.css", "20-kc-gifts.css", "20-kc-job-status.css", "90-overrides.css",
+            "20-kc-scout.css", "20-kc-account-system.css", "20-kc-gifts.css", "20-kc-job-status.css", "80-utilities.css",
+            "90-overrides.css",
         ];
         Assert.Equal(areas, SourceOrder().TakeLast(areas.Length).ToArray());
         Assert.DoesNotContain("kc batch", SiteCss);

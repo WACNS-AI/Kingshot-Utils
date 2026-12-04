@@ -1,3 +1,4 @@
+@layer base {
 /* ------------------------------------------------------ base and browser -- */
 html {
   -webkit-text-size-adjust: 100%;
@@ -66,4 +67,4 @@ h1, h2, h3 {
 .skip-link:focus {
   inset-block-start: 8px;
 }
-
+}

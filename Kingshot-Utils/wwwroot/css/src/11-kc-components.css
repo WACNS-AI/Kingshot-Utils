@@ -1,3 +1,4 @@
+@layer pages {
 /* --- kc components --- */
 /* The Kingdom Command vocabulary. Later page redesigns build from these classes; colours come from the tokens. */
 
@@ -126,7 +127,7 @@
   box-shadow: 0 0 0 var(--ks-cat-crimson-edge);
 }
 
-/* Bootstrap's primary and outline buttons take the same gold and the same pressed edge.
+/* The primary and outline buttons take the same gold and the same pressed edge.
    The gold gradient and the edge apply only to enabled buttons; a disabled one lies flat and muted. */
 .btn-primary:not(:disabled):not(.disabled) {
   background-image: linear-gradient(180deg, var(--ks-gold-bright), var(--ks-gold-deep));
@@ -595,4 +596,4 @@
   opacity: 0; /* the animation raises it, so with animation off the dots vanish */
   animation: kc-ember 5s linear infinite;
 }
-
+}

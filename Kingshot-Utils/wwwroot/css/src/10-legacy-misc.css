@@ -1,3 +1,4 @@
+@layer pages {
 /* ---------------------------------------------------------- diagnostics -- */
 /* Error details: label/value pairs, then the stack trace, which always reads left to right. */
 .admin-facts {
@@ -499,4 +500,4 @@ a.chip::after {
   color: var(--ks-text-mute);
   font-size: var(--ks-text-sm);
 }
-
+}

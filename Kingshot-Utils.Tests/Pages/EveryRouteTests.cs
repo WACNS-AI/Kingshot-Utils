@@ -111,7 +111,6 @@ public sealed class EveryRouteTests(EveryRouteSite env) : IClassFixture<EveryRou
         }
     }
 
-    // Stage 3 adds "no Bootstrap class on the page" to this check.
     [Theory]
     [MemberData(nameof(HtmlPagesInBothLanguages))]
     public async Task Html_pages_have_one_frame(string template, string culture)
@@ -124,6 +123,7 @@ public sealed class EveryRouteTests(EveryRouteSite env) : IClassFixture<EveryRou
         Assert.True((int)response.StatusCode == RouteCatalog.ExpectedStatus(sample), $"{where}: status {(int)response.StatusCode}");
         Assert.True(Regex.Count(html, @"<h1[\s>]") == 1, $"{where}: {Regex.Count(html, @"<h1[\s>]")} <h1> elements, expected 1");
         Assert.True(Regex.Count(html, @"<main[\s>]") == 1, $"{where}: {Regex.Count(html, @"<main[\s>]")} <main> elements, expected 1");
+        Assert.True(!html.Contains("bootstrap", StringComparison.OrdinalIgnoreCase) && !html.Contains("data-bs-"), $"{where}: the page still refers to the CSS framework");
         var dir = culture == "ar" ? "rtl" : "ltr";
         var tag = Regex.Match(html, @"<html[^>]*>").Value;
         Assert.True(

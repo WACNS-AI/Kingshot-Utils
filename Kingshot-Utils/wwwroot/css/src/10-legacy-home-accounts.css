@@ -1,3 +1,4 @@
+@layer pages {
 /* ------------------------------------------------------------ brand line -- */
 /* The stitched shield on the start side, the name beside it (DESIGN.md, Logo). */
 .brand-mark {
@@ -255,8 +256,8 @@
 .acct-danger summary:focus-visible { outline: 2px solid var(--ks-focus); outline-offset: 2px; }
 .acct-danger p { max-inline-size: 65ch; }
 .acct-danger form { margin-block-end: 14px; }
-.acct-delete-btn { --bs-btn-color: var(--ks-on-gold); --bs-btn-bg: var(--ks-enemy); --bs-btn-border-color: var(--ks-enemy);
-  --bs-btn-hover-color: var(--ks-on-gold); --bs-btn-hover-bg: var(--ks-ember); --bs-btn-hover-border-color: var(--ks-ember); --bs-btn-active-bg: var(--ks-ember); --bs-btn-active-border-color: var(--ks-ember); }
+.acct-delete-btn { --btn-color: var(--ks-on-gold); --btn-bg: var(--ks-enemy); --btn-border-color: var(--ks-enemy);
+  --btn-hover-color: var(--ks-on-gold); --btn-hover-bg: var(--ks-ember); --btn-hover-border-color: var(--ks-ember); --btn-active-bg: var(--ks-ember); --btn-active-border-color: var(--ks-ember); }
 
 .acct-menu { position: relative; }
 .acct-btn { display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
@@ -308,10 +309,10 @@
 .plan-soon { min-block-size: 44px; }
 /* Disabled "coming soon": readable muted text, not the faded primary blue (opacity .65 on dark failed AA) */
 .plan-soon:disabled {
-  --bs-btn-disabled-color: var(--ks-text-mute);
-  --bs-btn-disabled-border-color: var(--ks-line);
-  --bs-btn-disabled-bg: transparent;
-  --bs-btn-disabled-opacity: 1;
+  --btn-disabled-color: var(--ks-text-mute);
+  --btn-disabled-border-color: var(--ks-line);
+  --btn-disabled-bg: transparent;
+  --btn-disabled-opacity: 1;
 }
 .plans-note { margin-block-start: 16px; }
 
@@ -349,4 +350,4 @@
 .profile-avatar-link { flex: none; display: block; line-height: 0; border-radius: var(--ks-radius); }
 .stat[data-stat="coordinates"][data-gated="true"] { grid-column: 1 / -1; }
 .stat[data-gated="true"] dd { font-size: var(--ks-text-md); font-weight: 400; }
-
+}
