@@ -1007,6 +1007,8 @@
   <data name="Admin.Blocking.AccountsHelp" xml:space="preserve"><value>Ban accounts from Admin → Users. A banned account is signed out and cannot sign in.</value></data>
   <data name="Admin.Blocking.NoAccounts" xml:space="preserve"><value>No accounts are banned.</value></data>
   <data name="Admin.Blocking.Unban" xml:space="preserve"><value>Unban</value></data>
+  <data name="Admin.Blocking.RemoveQuestion" xml:space="preserve"><value>Unblock this address? Visitors on it can use the site again.</value></data>
+  <data name="Admin.Blocking.UnbanQuestion" xml:space="preserve"><value>Lift this ban? The account can sign in and use the site again.</value></data>
   <data name="Admin.Blocking.Done.added" xml:space="preserve"><value>Address blocked.</value></data>
   <data name="Admin.Blocking.Done.removed" xml:space="preserve"><value>Block removed.</value></data>
   <data name="Admin.Blocking.Done.saved" xml:space="preserve"><value>Message saved.</value></data>
@@ -2965,6 +2967,7 @@
   <data name="Admin.GiftRedeem.SyncRemoveQuestion" xml:space="preserve"><value>Stop syncing this alliance?</value></data>
   <data name="Admin.GiftRedeem.StopQuestion" xml:space="preserve"><value>Stop the run? What it found so far is kept.</value></data>
   <data name="Admin.Field.CheckValue" xml:space="preserve"><value>Check this value.</value></data>
+  <data name="Events.Col.Event" xml:space="preserve"><value>Event</value></data>
   <!-- advisor (stage 4, task 5) -->
   <data name="Advisor.Section.Governor" xml:space="preserve"><value>Governor</value></data>
   <data name="Advisor.Section.Buildings" xml:space="preserve"><value>Buildings</value></data>

@@ -1,5 +1,6 @@
 @using System.Globalization
 @using Kingshot_Utils.Controllers
+@using Kingshot_Utils.Paging
 @using Kingshot_Utils.MightPulse.Site
 @model AdminSiteLogPageModel
 @{
@@ -8,219 +9,187 @@
     var f = Model.Filter;
     string Iso(DateTime t) => t.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", inv);
     string Plain(DateTime t) => t.ToString("yyyy-MM-dd HH:mm:ss", inv) + " UTC";
-    string PageUrl(int page)
-    {
-        var parts = new List<string>();
-        void Add(string k, string? v) { if (!string.IsNullOrEmpty(v)) parts.Add(k + "=" + Uri.EscapeDataString(v)); }
-        Add("outcome", f.Outcome); Add("code", f.StatusCode?.ToString(inv)); Add("step", f.Step); Add("source", f.Source);
-        Add("q", f.Text); Add("ref", f.TraceIdPrefix); if (f.FailuresOnly) Add("failed", "true");
-        parts.Add("page=" + page.ToString(inv));
-        return "/admin/site-log?" + string.Join('&', parts);
-    }
-    string StateClass(SiteRequest r) => r.IsOk ? "admin-state--ok" : r.Outcome == SiteOutcome.NotIndexed ? "" : "admin-state--bad";
+    var pagerVm = new PagerVm(Model.Page, Model.Pages, Model.Total, "page", SiteRequestLog.PageSize);
+    string StateChip(SiteRequest r) => r.IsOk ? "kc-chip--win" : r.Outcome == SiteOutcome.NotIndexed ? "kc-chip--mute" : "kc-chip--enemy";
     string Bytes(int? n) => n is null ? "" : n < 1024 ? n.Value.ToString("N0", inv) + " B" : (n.Value / 1024.0).ToString("N1", inv) + " KB";
 }
 
 <div class="admin">
-<partial name="_AdminNav" model="@("sitelog")" />
-
+<partial name="_AdminNav" model='"sitelog"' />
 @if (Model.Done is not null)
 {
-    <div class="notice notice--info admin-flash" role="status" data-admin-done="saved">
-        <span class="notice-swatch" aria-hidden="true"></span>
-        <p class="notice-text">@L["Admin.Done.saved"]</p>
-    </div>
+    <partial name="_AdminFlash" model='("saved", "Admin.Done.saved")' />
 }
 
-@if (Model.Error is not null)
-{
-    <div class="notice notice--error admin-flash" role="alert" data-admin-error="range">
-        <span class="notice-swatch" aria-hidden="true"></span>
-        <p class="notice-text">@string.Format(inv, L["Admin.SiteLog.RangeError"].Value, AdminSiteLogController.MaxRetentionDays, SiteRequestLog.MaxBodyChars)</p>
-    </div>
-}
-
-<div class="admin-panes">
-    <section class="admin-card">
-    <div class="admin-card-head">
-        <h2 class="admin-card-title">@L["Admin.SiteLog.Heading"]</h2>
-    </div>
-    <p class="meta admin-card-lede">@L["Admin.SiteLog.Help"]</p>
-    @if (!Model.Enabled)
+<div class="admin-panes kc-site">
+    @if (Model.Error is not null)
     {
-        <div class="notice notice--info" role="status" data-sitelog-off>
+        <div class="notice notice--error admin-flash" role="alert" data-admin-error="range">
             <span class="notice-swatch" aria-hidden="true"></span>
-            <p class="notice-text">@L["Admin.SiteLog.Off"]</p>
+            <p class="notice-text">@string.Format(inv, L["Admin.SiteLog.RangeError"].Value, AdminSiteLogController.MaxRetentionDays, SiteRequestLog.MaxBodyChars)</p>
         </div>
     }
 
-    <p class="meta" data-sitelog-last24>
-        @L["Admin.SiteLog.Last24"]
-        @if (Model.Last24Hours.Count == 0)
+    <section class="kc-panel kc-stack" aria-labelledby="sitelog-title">
+        <header class="kc-panel-head">
+            <h2 class="kc-panel-title" id="sitelog-title">@L["Admin.SiteLog.Heading"]</h2>
+        </header>
+        <p class="kc-panel-lede">@L["Admin.SiteLog.Help"]</p>
+        @if (!Model.Enabled)
         {
-            <span>@L["Admin.SiteLog.NoneYet"]</span>
+            <div class="notice notice--info" role="status" data-sitelog-off>
+                <span class="notice-swatch" aria-hidden="true"></span>
+                <p class="notice-text">@L["Admin.SiteLog.Off"]</p>
+            </div>
         }
-        @foreach (var c in Model.Last24Hours)
+
+        <div class="kc-site-last24" data-sitelog-last24>
+            <span class="kc-small">@L["Admin.SiteLog.Last24"]</span>
+            @if (Model.Last24Hours.Count == 0)
+            {
+                <span class="kc-small">@L["Admin.SiteLog.NoneYet"]</span>
+            }
+            @foreach (var c in Model.Last24Hours)
+            {
+                <a class="kc-chip @(c.Outcome == SiteOutcome.Ok ? "kc-chip--win" : c.Outcome == SiteOutcome.NotIndexed ? "kc-chip--mute" : "kc-chip--enemy")"
+                   href="/admin/site-log?outcome=@Uri.EscapeDataString(c.Outcome)" dir="ltr">@c.Outcome · @c.Requests.ToString("N0", inv)</a>
+            }
+        </div>
+
+        <form method="get" action="/admin/site-log" class="kc-filters" role="search">
+            <kc-field label="@L["Admin.SiteLog.Outcome"].Value">
+                <select id="f-outcome" name="outcome" dir="ltr">
+                    <option value="">@L["Admin.SiteLog.AnyOutcome"]</option>
+                    @foreach (var o in SiteOutcome.Listed)
+                    {
+                        <option value="@o" selected="@(o == f.Outcome)">@o</option>
+                    }
+                </select>
+            </kc-field>
+            <kc-field label="@L["Admin.SiteLog.StatusCode"].Value">
+                <input id="f-code" name="code" type="number" min="100" max="599" dir="ltr" value="@f.StatusCode?.ToString(inv)" />
+            </kc-field>
+            <kc-field label="@L["Admin.SiteLog.Step"].Value">
+                <select id="f-step" name="step" dir="ltr">
+                    <option value="">@L["Admin.SiteLog.AnyStep"]</option>
+                    @foreach (var s in AdminSiteLogController.Steps)
+                    {
+                        <option value="@s" selected="@(s == f.Step)">@s</option>
+                    }
+                </select>
+            </kc-field>
+            <kc-field label="@L["Admin.SiteLog.Source"].Value">
+                <select id="f-source" name="source" dir="ltr">
+                    <option value="">@L["Admin.SiteLog.AnySource"]</option>
+                    @foreach (var s in AdminSiteLogController.Sources)
+                    {
+                        <option value="@s" selected="@(s == f.Source)">@s</option>
+                    }
+                </select>
+            </kc-field>
+            <kc-field label="@L["Admin.Diag.Text"].Value">
+                <input id="f-q" name="q" dir="ltr" maxlength="200" autocomplete="off" placeholder="@L["Admin.SiteLog.TextHint"]" value="@f.Text" />
+            </kc-field>
+            <kc-field label="@L["Admin.Diag.Reference"].Value">
+                <input id="f-ref" name="ref" dir="ltr" maxlength="32" autocomplete="off" spellcheck="false" value="@f.TraceIdPrefix" />
+            </kc-field>
+            <kc-check id="f-failed" name="failed" value="true" checked="@f.FailuresOnly" label="@L["Admin.SiteLog.FailedOnly"].Value" />
+            <div class="kc-actions kc-filters-actions">
+                <button type="submit" kc-button="primary">@L["Admin.Log.Filter"]</button>
+                <a kc-button="secondary" href="/admin/site-log">@L["Admin.Log.Clear"]</a>
+            </div>
+        </form>
+
+        <p class="kc-small" data-sitelog-total="@Model.Total">@string.Format(CultureInfo.CurrentCulture, L["Admin.Log.Total"].Value, Model.Total.ToString("N0", inv))</p>
+
+        @if (Model.Rows.Count == 0)
         {
-            <a class="admin-state @(c.Outcome == SiteOutcome.Ok ? "admin-state--ok" : c.Outcome == SiteOutcome.NotIndexed ? "" : "admin-state--bad")"
-               href="/admin/site-log?outcome=@Uri.EscapeDataString(c.Outcome)" dir="ltr">@c.Outcome · @c.Requests.ToString("N0", inv)</a>
+            <div data-sitelog-empty>
+                <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Admin.SiteLog.None"].Value) { Icon = EmptyIcon.Search }' />
+            </div>
         }
-    </p>
-
-    <form method="get" action="/admin/site-log" class="admin-form log-filters" role="search">
-        <div class="log-filter">
-            <label class="form-label" for="f-outcome">@L["Admin.SiteLog.Outcome"]</label>
-            <select class="form-select" id="f-outcome" name="outcome" dir="ltr">
-                <option value="">@L["Admin.SiteLog.AnyOutcome"]</option>
-                @foreach (var o in SiteOutcome.Listed)
-                {
-                    <option value="@o" selected="@(o == f.Outcome)">@o</option>
-                }
-            </select>
-        </div>
-        <div class="log-filter">
-            <label class="form-label" for="f-code">@L["Admin.SiteLog.StatusCode"]</label>
-            <input class="form-control" id="f-code" name="code" type="number" min="100" max="599" dir="ltr" value="@f.StatusCode?.ToString(inv)" />
-        </div>
-        <div class="log-filter">
-            <label class="form-label" for="f-step">@L["Admin.SiteLog.Step"]</label>
-            <select class="form-select" id="f-step" name="step" dir="ltr">
-                <option value="">@L["Admin.SiteLog.AnyStep"]</option>
-                @foreach (var s in AdminSiteLogController.Steps)
-                {
-                    <option value="@s" selected="@(s == f.Step)">@s</option>
-                }
-            </select>
-        </div>
-        <div class="log-filter">
-            <label class="form-label" for="f-source">@L["Admin.SiteLog.Source"]</label>
-            <select class="form-select" id="f-source" name="source" dir="ltr">
-                <option value="">@L["Admin.SiteLog.AnySource"]</option>
-                @foreach (var s in AdminSiteLogController.Sources)
-                {
-                    <option value="@s" selected="@(s == f.Source)">@s</option>
-                }
-            </select>
-        </div>
-        <div class="log-filter">
-            <label class="form-label" for="f-q">@L["Admin.Diag.Text"]</label>
-            <input class="form-control" id="f-q" name="q" dir="ltr" maxlength="200" autocomplete="off" placeholder="@L["Admin.SiteLog.TextHint"]" value="@f.Text" />
-        </div>
-        <div class="log-filter">
-            <label class="form-label" for="f-ref">@L["Admin.Diag.Reference"]</label>
-            <input class="form-control" id="f-ref" name="ref" dir="ltr" maxlength="32" autocomplete="off" spellcheck="false" value="@f.TraceIdPrefix" />
-        </div>
-        <div class="log-filter form-check">
-            <input class="form-check-input" id="f-failed" name="failed" type="checkbox" value="true" checked="@f.FailuresOnly" />
-            <label class="form-check-label" for="f-failed">@L["Admin.SiteLog.FailedOnly"]</label>
-        </div>
-        <div class="log-filter log-filter--actions">
-            <button type="submit" class="btn btn-primary">@L["Admin.Log.Filter"]</button>
-            <a class="btn btn-outline-primary" href="/admin/site-log">@L["Admin.Log.Clear"]</a>
-        </div>
-    </form>
-
-    <p class="meta" data-sitelog-total="@Model.Total">@string.Format(CultureInfo.CurrentCulture, L["Admin.Log.Total"].Value, Model.Total.ToString("N0", inv))</p>
-
-    @if (Model.Rows.Count == 0)
-    {
-        <p class="meta" data-sitelog-empty>@L["Admin.SiteLog.None"]</p>
-    }
-    else
-    {
-        <div class="table-responsive panel panel--flush">
-            <table class="data-table log-table">
-                <thead>
-                <tr>
-                    <th scope="col">@L["Admin.Log.Time"]</th>
-                    <th scope="col">@L["Admin.SiteLog.Outcome"]</th>
-                    <th scope="col">@L["Admin.SiteLog.Request"]</th>
-                    <th scope="col">@L["Admin.SiteLog.Timing"]</th>
-                    <th scope="col">@L["Admin.Diag.Reference"]</th>
-                </tr>
-                </thead>
-                <tbody>
-                @foreach (var r in Model.Rows)
-                {
-                    <tr data-sitelog-outcome="@r.Outcome" data-sitelog-id="@r.Id">
-                        <td class="cell-mute"><a href="/admin/site-log/@r.Id"><time datetime="@Iso(r.Utc)" data-local="both">@Plain(r.Utc)</time></a></td>
-                        <td dir="ltr">
-                            <span class="admin-state @StateClass(r)">@r.Outcome</span>
-                            @if (r.StatusCode is { } sc)
-                            {
-                                <span class="cell-sub">@sc.ToString(inv) @r.Reason</span>
-                            }
-                            else if (r.Reason is not null)
-                            {
-                                <span class="cell-sub cell-mute">@r.Reason</span>
-                            }
-                        </td>
-                        <td dir="ltr">
-                            <a href="/admin/site-log/@r.Id"><code>@r.Method @r.Url</code></a>
-                            <span class="cell-sub cell-mute">@r.Step · @r.Source · @r.ResourceKey</span>
-                            @if (r.Error is not null)
-                            {
-                                <span class="cell-sub">@r.Error</span>
-                            }
-                        </td>
-                        <td dir="ltr" class="cell-mute">
-                            @r.DurationMs.ToString("N0", inv) ms
-                            @if (r.WaitMs > 0)
-                            {
-                                <span class="cell-sub">@L["Admin.SiteLog.Waited"] @r.WaitMs.ToString("N0", inv) ms</span>
-                            }
-                            @if (r.ResponseBytes is not null)
-                            {
-                                <span class="cell-sub">@Bytes(r.ResponseBytes)</span>
-                            }
-                        </td>
-                        <td dir="ltr">
-                            @if (r.TraceId is { } t)
-                            {
-                                <a href="/admin/trace/@t"><code>@t[..8]</code></a>
-                            }
-                        </td>
+        else
+        {
+            <div class="kc-table-wrap" role="region" aria-labelledby="sitelog-title" tabindex="0">
+                <table class="kc-table">
+                    <thead>
+                    <tr>
+                        <th scope="col">@L["Admin.Log.Time"]</th>
+                        <th scope="col">@L["Admin.SiteLog.Outcome"]</th>
+                        <th scope="col">@L["Admin.SiteLog.Request"]</th>
+                        <th scope="col">@L["Admin.SiteLog.Timing"]</th>
+                        <th scope="col">@L["Admin.Diag.Reference"]</th>
                     </tr>
-                }
-                </tbody>
-            </table>
-        </div>
-
-        @if (Model.Pages > 1)
-        {
-            <nav class="admin-user-pager" aria-label="@L["Admin.Users.Pages"]">
-                @if (Model.Page > 1)
-                {
-                    <a class="btn btn-outline-primary" href="@PageUrl(Model.Page - 1)" rel="prev">@L["Admin.Users.Prev"]</a>
-                }
-                <span class="meta">@string.Format(L["Admin.Users.PageOf"].Value, Model.Page, Model.Pages)</span>
-                @if (Model.Page < Model.Pages)
-                {
-                    <a class="btn btn-outline-primary" href="@PageUrl(Model.Page + 1)" rel="next">@L["Admin.Users.Next"]</a>
-                }
-            </nav>
+                    </thead>
+                    <tbody>
+                    @foreach (var r in Model.Rows)
+                    {
+                        <tr data-sitelog-outcome="@r.Outcome" data-sitelog-id="@r.Id">
+                            <td class="kc-mute" data-label="@L["Admin.Log.Time"]"><a href="/admin/site-log/@r.Id"><time datetime="@Iso(r.Utc)" data-local="both">@Plain(r.Utc)</time></a></td>
+                            <td dir="ltr" data-label="@L["Admin.SiteLog.Outcome"]">
+                                <span class="kc-chip @StateChip(r)">@r.Outcome</span>
+                                @if (r.StatusCode is { } sc)
+                                {
+                                    <span class="kc-small kc-site-sub">@sc.ToString(inv) @r.Reason</span>
+                                }
+                                else if (r.Reason is not null)
+                                {
+                                    <span class="kc-small kc-site-sub">@r.Reason</span>
+                                }
+                            </td>
+                            <td dir="ltr" data-label="@L["Admin.SiteLog.Request"]">
+                                <a href="/admin/site-log/@r.Id"><code>@r.Method @r.Url</code></a>
+                                <span class="kc-small kc-site-sub">@r.Step · @r.Source · @r.ResourceKey</span>
+                                @if (r.Error is not null)
+                                {
+                                    <span class="kc-small kc-site-sub">@r.Error</span>
+                                }
+                            </td>
+                            <td dir="ltr" class="kc-mute" data-label="@L["Admin.SiteLog.Timing"]">
+                                @r.DurationMs.ToString("N0", inv) ms
+                                @if (r.WaitMs > 0)
+                                {
+                                    <span class="kc-small kc-site-sub">@L["Admin.SiteLog.Waited"] @r.WaitMs.ToString("N0", inv) ms</span>
+                                }
+                                @if (r.ResponseBytes is not null)
+                                {
+                                    <span class="kc-small kc-site-sub">@Bytes(r.ResponseBytes)</span>
+                                }
+                            </td>
+                            <td dir="ltr" data-label="@L["Admin.Diag.Reference"]">
+                                @if (r.TraceId is { } t)
+                                {
+                                    <a href="/admin/trace/@t"><code>@t[..8]</code></a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+            <partial name="_Pager" model="@pagerVm" />
         }
-    }
     </section>
 
-    <section class="admin-card">
-    <div class="admin-card-head">
-        <h2 class="admin-card-title">@L["Admin.SiteLog.Settings"]</h2>
-    </div>
-    <form method="post" action="/admin/site-log/settings" class="admin-form log-settings" data-sitelog-settings>
-        @Html.AntiForgeryToken()
-        <div class="form-check">
-            <input class="form-check-input" id="sl-enabled" name="enabled" type="checkbox" value="true" checked="@Model.Enabled" />
-            <label class="form-check-label" for="sl-enabled">@L["Admin.SiteLog.Enabled"]</label>
-        </div>
-        <label class="form-label" for="sl-retention">@L["Admin.Log.RetentionDays"]</label>
-        <input class="form-control" id="sl-retention" name="retentionDays" type="number" min="0" max="@AdminSiteLogController.MaxRetentionDays" required value="@Model.RetentionDays" />
-        <p class="meta">@L["Admin.Log.RetentionHelp"]</p>
-        <label class="form-label" for="sl-body">@L["Admin.SiteLog.BodyChars"]</label>
-        <input class="form-control" id="sl-body" name="bodyChars" type="number" min="0" max="@SiteRequestLog.MaxBodyChars" required value="@Model.BodyChars" />
-        <p class="meta">@L["Admin.SiteLog.BodyCharsHelp"]</p>
-        <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Settings.Save"]</button>
-    </form>
+    <section class="kc-panel kc-stack" aria-labelledby="sitelog-settings">
+        <header class="kc-panel-head">
+            <h2 class="kc-panel-title" id="sitelog-settings">@L["Admin.SiteLog.Settings"]</h2>
+        </header>
+        <form method="post" action="/admin/site-log/settings" class="kc-form" data-sitelog-settings>
+            @Html.AntiForgeryToken()
+            <div class="kc-form-wide">
+                <kc-check kind="switch" id="sl-enabled" name="enabled" value="true" checked="@Model.Enabled" label="@L["Admin.SiteLog.Enabled"].Value" />
+            </div>
+            <kc-field label="@L["Admin.Log.RetentionDays"].Value" hint="@L["Admin.Log.RetentionHelp"].Value">
+                <input id="sl-retention" name="retentionDays" type="number" min="0" max="@AdminSiteLogController.MaxRetentionDays" required value="@Model.RetentionDays" />
+            </kc-field>
+            <kc-field label="@L["Admin.SiteLog.BodyChars"].Value" hint="@L["Admin.SiteLog.BodyCharsHelp"].Value">
+                <input id="sl-body" name="bodyChars" type="number" min="0" max="@SiteRequestLog.MaxBodyChars" required value="@Model.BodyChars" />
+            </kc-field>
+            <div class="kc-form-actions">
+                <button type="submit" kc-button="primary">@L["Admin.Settings.Save"]</button>
+            </div>
+        </form>
     </section>
 </div>
 </div>

@@ -65,15 +65,6 @@
 }
 
 /* ------------------------------------------------------------ kingdoms -- */
-.pager {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-  margin-block: 16px 8px;
-}
-
 .board-picker {
   display: grid;
   gap: 8px;

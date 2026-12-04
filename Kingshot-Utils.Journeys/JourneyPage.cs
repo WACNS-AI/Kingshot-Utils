@@ -107,6 +107,12 @@ public sealed class JourneyPage
     /// <summary>Text in the language of this visit, so one journey can check both languages.</summary>
     public string Pick(string english, string arabic) => Language == "ar" ? arabic : english;
 
+    /// <summary>
+    /// The password box of the owner sign-in and claim pages, found by its field name: its label carries the "Required" mark, so a
+    /// label match with an exact name would not find it.
+    /// </summary>
+    public ILocator PasswordField => Page.Locator("input[name=password]");
+
     /// <summary>Opens <paramref name="path"/> (a path on the site) and checks the page.</summary>
     public async Task GotoAsync(string path)
     {
