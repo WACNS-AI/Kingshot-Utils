@@ -10,6 +10,9 @@ namespace Kingshot_Utils.Journeys;
 public sealed class JourneyPage
 {
     public const int PhoneWidth = 390;
+
+    /// <summary>A tablet held sideways: the narrowest width with the top navigation in the header.</summary>
+    public const int TabletWidth = 1024;
     public const int DesktopWidth = 1280;
 
     /// <summary>The culture cookie the site reads (what the language switcher sets); the value is URL-encoded as a browser sends it.</summary>
@@ -19,7 +22,7 @@ public sealed class JourneyPage
     private readonly List<string> _problems = [];
     private readonly int _width;
 
-    /// <summary>The width this visit runs at (<see cref="PhoneWidth"/> or <see cref="DesktopWidth"/>).</summary>
+    /// <summary>The width this visit runs at (<see cref="PhoneWidth"/>, <see cref="TabletWidth"/> or <see cref="DesktopWidth"/>).</summary>
     public int Width => _width;
     private string? _checkedUrl;
 
@@ -72,7 +75,12 @@ public sealed class JourneyPage
     /// <summary>Opens a page in a fresh context of the given width, with the culture cookie that sets the language.</summary>
     public static async Task<JourneyPage> OpenAsync(Browser browser, string baseUrl, int width, string language)
     {
-        var height = width == PhoneWidth ? 844 : 800;
+        var height = width switch
+        {
+            PhoneWidth => 844,
+            TabletWidth => 768,
+            _ => 800,
+        };
         var context = await browser.Instance.NewContextAsync(
             new BrowserNewContextOptions
             {
@@ -107,8 +115,8 @@ public sealed class JourneyPage
     }
 
     /// <summary>
-    /// Opens a destination of the main menu the way a visitor does. A tab that is a link is clicked; a tab that opens a menu (the
-    /// dropdown at a desktop width, the More sheet on a phone) is opened and then its <paramref name="pageSection"/> link is clicked.
+    /// Opens a destination of the main menu the way a visitor does. A tab that is a link is clicked; a tab that opens a menu (a
+    /// popover from 1024px, the More sheet on a phone) is opened and then its <paramref name="pageSection"/> link is clicked.
     /// Tabs are found by their <c>data-tab</c> attribute, so the same call works at both widths.
     /// </summary>
     public async Task OpenTabAsync(string tabId, string pageSection)

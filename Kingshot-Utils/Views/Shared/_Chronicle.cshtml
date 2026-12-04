@@ -1,0 +1,43 @@
+@using System.Globalization
+@model IReadOnlyList<ChronicleItem>
+@* The chronicle strip: recent events as chips that scroll sideways. Drawn under the page header (after the h1), or by
+   the layout after the page on a page without one. *@
+@{
+Context.Items[ChronicleItem.ShownItem] = true;
+}
+<section class="chronicle" aria-labelledby="chronicle-title">
+    <h2 id="chronicle-title" class="chronicle-title">@L["Chronicle.Title"]</h2>
+    <ol class="chronicle-strip" tabindex="0" aria-labelledby="chronicle-title">
+        @foreach (var item in Model)
+        {
+            var kind = item.Kind.ToString().ToLowerInvariant();
+            var chipClass = $"chip chip--{kind}{(item.IsNew ? " chip--new" : "")}";
+            <li class="chronicle-item">
+                @if (item.SafeHref(Url) is { } href)
+                {
+                    <a class="@chipClass" href="@href">
+                        <span class="chip-swatch" aria-hidden="true"></span>
+                        <span class="visually-hidden">@L[$"Chronicle.Kind.{item.Kind}"]:</span>
+                        @if (item.WhenUtc is { } when)
+                        {
+                            <time class="chip-when" datetime="@when.ToString("O", CultureInfo.InvariantCulture)" data-local="date">@when.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</time>
+                        }
+                        <span class="chip-text" dir="auto">@item.Text</span>
+                    </a>
+                }
+                else
+                {
+                    <span class="@chipClass">
+                        <span class="chip-swatch" aria-hidden="true"></span>
+                        <span class="visually-hidden">@L[$"Chronicle.Kind.{item.Kind}"]:</span>
+                        @if (item.WhenUtc is { } when)
+                        {
+                            <time class="chip-when" datetime="@when.ToString("O", CultureInfo.InvariantCulture)" data-local="date">@when.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</time>
+                        }
+                        <span class="chip-text" dir="auto">@item.Text</span>
+                    </span>
+                }
+            </li>
+        }
+    </ol>
+</section>

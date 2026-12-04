@@ -4,11 +4,16 @@ using Kingshot_Utils.Accounts;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.Tests.Accounts;
 using Kingshot_Utils.Tests.Infrastructure;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Kingshot_Utils.Tests.Features;
 
-/// <summary>The shell every page shares: the five destinations, the More sheet, the kingdom chip and the Arabic layout.</summary>
+/// <summary>
+/// The shell every page shares: the five destinations (a top navigation with popover menus from 1024px, a tab bar below),
+/// the More sheet, the account menu, the kingdom chip, the canonical address and the Arabic layout.
+/// </summary>
 public class ShellTests
 {
     private const string ArabicCookie = ".AspNetCore.Culture=c%3Dar%7Cuic%3Dar";
@@ -83,15 +88,15 @@ public class ShellTests
     }
 
     [Fact]
-    public async Task Desktop_menu_has_the_same_five_tabs_with_the_others_in_dropdowns()
+    public async Task Desktop_menu_has_the_same_five_tabs_with_the_others_in_popovers()
     {
         using var f = new SiteFactory();
         var nav = TopNav(await Page(f.CreateClient(), "/"));
 
         foreach (var id in TabIds)
             Assert.Contains($"data-tab=\"{id}\"", nav);
-        Assert.Contains("data-nav=\"plans\"", nav); // More's links live in its dropdown
-        Assert.Contains("data-nav=\"players\"", nav); // Scout's links live in its dropdown
+        Assert.Contains("data-nav=\"plans\"", nav); // More's links live in its popover
+        Assert.Contains("data-nav=\"players\"", nav); // Scout's links live in its popover
     }
 
     [Fact]
@@ -203,17 +208,169 @@ public class ShellTests
     }
 
     [Fact]
-    public async Task Desktop_tabs_with_several_links_are_native_details_menus_and_no_framework_script_loads()
+    public async Task Desktop_tabs_with_several_links_are_native_popovers_and_no_framework_script_loads()
     {
         using var f = new SiteFactory();
         var html = await Page(f.CreateClient(), "/");
         var nav = TopNav(html);
 
-        Assert.Matches("<details class=\"dropdown topnav-item\">\\s*<summary class=\"topnav-link topnav-btn\"[^>]*data-tab=\"more\"", nav);
-        Assert.Contains("<ul class=\"dropdown-menu\">", nav);
+        // Each multi-link tab is a button that opens the popover holding its links; ids pair them up.
+        foreach (var id in new[] { "scout", "events", "more" })
+        {
+            Assert.Matches($"<button type=\"button\" class=\"topnav-link topnav-btn\" popovertarget=\"nav-pop-{id}\" data-tab=\"{id}\"", nav);
+            Assert.Matches($"<div class=\"kc-pop topnav-pop\" id=\"nav-pop-{id}\" popover>", nav);
+        }
+        Assert.Contains("class=\"kc-pop-link\" href=\"/players\" data-nav=\"players\"", nav);
+        Assert.DoesNotContain("<details", nav);
+        Assert.DoesNotContain("dropdown", html);
         Assert.DoesNotContain("data-bs-", html);
         Assert.DoesNotContain("bootstrap", html, StringComparison.OrdinalIgnoreCase);
         Assert.All(Regex.Matches(html, "<script src=\"([^\"?]+)").Select(m => m.Groups[1].Value), src => Assert.StartsWith("/js/", src)); // ours only
         Assert.Contains("/js/site.js", html);
+    }
+
+    [Fact]
+    public async Task Current_page_is_marked_on_its_tab_and_on_its_link_in_the_popover()
+    {
+        using var f = new SiteFactory();
+        var nav = TopNav(await Page(f.CreateClient(), "/bear-hunt"));
+
+        Assert.Matches("<button[^>]*data-tab=\"events\" aria-current=\"page\"", nav);
+        Assert.Matches("data-nav=\"bear-hunt\" aria-current=\"page\"", nav);
+        Assert.DoesNotMatch("data-nav=\"sign-ups\" aria-current", nav);
+    }
+
+    [Fact]
+    public async Task Signed_in_visitor_gets_the_account_menu_as_a_popover()
+    {
+        using var f = PersonalHomeTests.NewSite(new FakeMightPulseClient());
+        var player = await PersonalHomeTests.PlayerAsync(f);
+
+        var html = await (await player.GetAsync("/")).Content.ReadAsStringAsync();
+
+        Assert.Matches("<button type=\"button\" class=\"acct-btn\" popovertarget=\"acct-pop\" aria-label=\"Account menu: [^\"]+\">", html);
+        var menu = Regex.Match(html, "<div class=\"kc-pop acct-pop\" id=\"acct-pop\" popover>.*?</div>\\s*</div>", RegexOptions.Singleline).Value;
+        Assert.Contains("href=\"/account\"", menu);
+        Assert.Contains("href=\"/advisor\"", menu);
+        Assert.Matches("<form method=\"post\" action=\"/signout\">", menu);
+    }
+
+    [Theory]
+    [InlineData(false, "Main menu", "Tab bar")]
+    [InlineData(true, "القائمة الرئيسية", "شريط التنقل السفلي")]
+    public async Task The_two_main_navigations_have_distinct_labels(bool arabic, string header, string tabBar)
+    {
+        using var f = new SiteFactory();
+        var html = await Page(f.CreateClient(), "/", arabic);
+
+        Assert.Contains($"<nav class=\"topnav\" aria-label=\"{header}\">", html);
+        Assert.Contains($"<nav class=\"tabbar\" aria-label=\"{tabBar}\">", html);
+        Assert.NotEqual(header, tabBar);
+    }
+
+    [Theory]
+    [InlineData("/", "http://localhost/")]
+    [InlineData("/players/search?q=abc&page=2", "http://localhost/players/search")]
+    [InlineData("/no/such/page", "http://localhost/no/such/page")]
+    public async Task Every_page_names_its_canonical_address_without_the_query(string path, string canonical)
+    {
+        using var f = new SiteFactory();
+        var html = await Page(f.CreateClient(), path);
+
+        Assert.Single(Regex.Matches(html, "<link rel=\"canonical\""));
+        Assert.Contains($"<link rel=\"canonical\" href=\"{canonical}\"/>", html);
+    }
+
+    [Fact]
+    public async Task Canonical_address_follows_the_scheme_the_proxy_forwarded()
+    {
+        using var f = new SiteFactory()
+            .ConfigureTestServices(s => s.AddSingleton<IStartupFilter>(new PeerStartupFilter("10.1.2.3")))
+            .WithConfig("ForwardedHeaders:KnownProxies:0", "10.1.2.3");
+        using var req = new HttpRequestMessage(HttpMethod.Get, "/privacy");
+        req.Headers.Add("X-Forwarded-Proto", "https");
+        req.Headers.Add("X-Forwarded-For", "203.0.113.9");
+        using var res = await f.CreateClient().SendAsync(req);
+        var html = await res.Content.ReadAsStringAsync();
+
+        Assert.Contains("<link rel=\"canonical\" href=\"https://localhost/privacy\"/>", html);
+    }
+
+    /// <summary>The breakpoint where the header takes the five destinations from the tab bar (DESIGN.md, Layout).</summary>
+    [Fact]
+    public void Top_navigation_replaces_the_tab_bar_from_1024px()
+    {
+        var shell = File.ReadAllText(Path.Combine(CssSourceDir(), "03-shell.css"));
+        var wide = MediaBody(shell, "(min-width: 1024px)");
+
+        Assert.Matches(@"\.tabbar\s*\{\s*display:\s*none", wide);
+        Assert.Matches(@"\.topnav\s*\{[^}]*display:\s*flex[^}]*flex-wrap:\s*nowrap", wide);
+        Assert.DoesNotContain("(min-width: 1200px)", shell);
+        // 1024 to 1279px: the secondary pieces step aside so the header keeps one row in both languages.
+        var narrow = MediaBody(shell, "(min-width: 1024px) and (max-width: 1279.98px)");
+        Assert.Matches(@"\.brand-name\s*\{[^}]*clip-path", narrow);
+        Assert.Matches(@"\.kingdom-chip-tag,\s*\.clock-local\s*\{\s*display:\s*none", narrow);
+    }
+
+    [Fact]
+    public void Popovers_are_raised_sheets_anchored_under_their_button()
+    {
+        var shell = File.ReadAllText(Path.Combine(CssSourceDir(), "03-shell.css"));
+
+        Assert.Matches(@"\.kc-pop\s*\{[^}]*position:\s*fixed[^}]*background:\s*var\(--ks-panel\)[^}]*box-shadow:\s*var\(--ks-shadow-raised\)", shell);
+        var anchored = Regex.Match(shell, @"@supports \(position-area: block-end\) \{(.*?)\n\}", RegexOptions.Singleline).Groups[1].Value;
+        Assert.Contains("position-area: block-end span-inline-end", anchored);
+        Assert.Contains("position-try-fallbacks: flip-inline", anchored);
+        foreach (var id in new[] { "scout", "events", "more" })
+        {
+            Assert.Contains($".topnav-btn[data-tab=\"{id}\"] {{ anchor-name: --kc-nav-{id}; }}", anchored);
+            Assert.Contains($"#nav-pop-{id} {{ position-anchor: --kc-nav-{id}; }}", anchored);
+        }
+        Assert.Contains("#acct-pop { position-anchor: --kc-acct; }", anchored);
+        // Without popovers at all, the tab bar stays so its More sheet still reaches every page.
+        Assert.Matches(@"@supports not selector\(:popover-open\)\s*\{\s*\.kc-pop\s*\{\s*display:\s*none;\s*\}\s*\.tabbar\s*\{\s*display:\s*grid", shell);
+    }
+
+    /// <summary>Pretends the TCP peer is <paramref name="peer"/> (TestServer has no real socket), as the tunnel's proxy would be.</summary>
+    private sealed class PeerStartupFilter(string peer) : IStartupFilter
+    {
+        public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) =>
+            app =>
+            {
+                app.Use(
+                    (ctx, nxt) =>
+                    {
+                        ctx.Connection.RemoteIpAddress = System.Net.IPAddress.Parse(peer);
+                        return nxt();
+                    }
+                );
+                next(app);
+            };
+    }
+
+    private static string CssSourceDir()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Kingshot-Utils.slnx")))
+            dir = dir.Parent;
+        Assert.NotNull(dir);
+        return Path.Combine(dir!.FullName, "Kingshot-Utils", "wwwroot", "css", "src");
+    }
+
+    /// <summary>The body of the first <c>@media</c> block with exactly this query.</summary>
+    private static string MediaBody(string css, string query)
+    {
+        var start = css.IndexOf("@media " + query + " {", StringComparison.Ordinal);
+        Assert.True(start >= 0, $"no @media {query}");
+        var open = css.IndexOf('{', start);
+        var depth = 0;
+        for (var i = open; i < css.Length; i++)
+        {
+            if (css[i] == '{')
+                depth++;
+            else if (css[i] == '}' && --depth == 0)
+                return css[(open + 1)..i];
+        }
+        return css[(open + 1)..];
     }
 }
