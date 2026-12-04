@@ -65,4 +65,18 @@ public static class MightPulseServiceCollectionExtensions
         services.AddSingleton<IMightPulseRefresher>(sp => sp.GetRequiredService<ResilientMightPulseClient>());
         return services;
     }
+
+    /// <summary>
+    /// The MightPulse keys the owner manages in admin: the key store the pool reads from, the one-time import of a configured
+    /// key, and the tester that checks a key before it is saved (its client redacts the Authorization header from logs).
+    /// </summary>
+    public static IServiceCollection AddMightPulseKeys(this IServiceCollection services)
+    {
+        services.AddHttpClient("api-key-test").RedactLoggedHeaders(h => h.Equals("Authorization", StringComparison.OrdinalIgnoreCase));
+        services.AddSingleton<ApiKeyStore>();
+        services.AddSingleton<IApiKeyStore>(sp => sp.GetRequiredService<ApiKeyStore>());
+        services.AddSingleton<ApiKeyImporter>();
+        services.AddSingleton<IApiKeyTester, ApiKeyTester>();
+        return services;
+    }
 }
