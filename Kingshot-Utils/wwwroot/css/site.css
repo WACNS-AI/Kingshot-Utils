@@ -612,8 +612,9 @@ progress {
   color: var(--btn-hover-color);
   background-color: var(--btn-hover-bg);
   border-color: var(--btn-hover-border-color);
-  outline: 0;
-  box-shadow: var(--btn-focus-box-shadow);
+  outline: 2px solid var(--ks-focus);
+  outline-offset: 2px;
+  box-shadow: none;
 }
 
 :not(.btn-check) + .btn:active,
@@ -629,7 +630,7 @@ progress {
 .btn:first-child:active:focus-visible,
 .btn.active:focus-visible,
 .btn.show:focus-visible {
-  box-shadow: var(--btn-focus-box-shadow);
+  box-shadow: none;
 }
 
 .btn:disabled,
@@ -949,10 +950,11 @@ textarea.form-control-sm {
   filter: brightness(90%);
 }
 
-.form-check-input:focus {
+.form-check-input:focus-visible {
   border-color: var(--ks-action);
-  outline: 0;
-  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--ks-action) 25%, transparent);
+  outline: 2px solid var(--ks-focus);
+  outline-offset: 2px;
+  box-shadow: none;
 }
 
 .form-check-input:checked {

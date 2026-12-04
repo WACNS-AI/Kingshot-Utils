@@ -242,7 +242,7 @@ public class ShellTests
         foreach (var id in new[] { "scout", "events", "more" })
         {
             Assert.Matches(
-                $"<button type=\"button\" class=\"topnav-link topnav-btn\" popovertarget=\"nav-pop-{id}\" aria-controls=\"nav-pop-{id}\" aria-expanded=\"false\" data-tab=\"{id}\"",
+                $"<button type=\"button\" class=\"topnav-link topnav-btn\" popovertarget=\"nav-pop-{id}\" aria-controls=\"nav-pop-{id}\" data-tab=\"{id}\"",
                 nav
             );
             Assert.Matches($"<div class=\"kc-pop topnav-pop\" id=\"nav-pop-{id}\" popover>", nav);
@@ -276,7 +276,7 @@ public class ShellTests
         var html = await (await player.GetAsync("/")).Content.ReadAsStringAsync();
 
         Assert.Matches(
-            "<button type=\"button\" class=\"acct-btn\" popovertarget=\"acct-pop\" aria-controls=\"acct-pop\" aria-expanded=\"false\" aria-label=\"Account menu: [^\"]+\">",
+            "<button type=\"button\" class=\"acct-btn\" popovertarget=\"acct-pop\" aria-controls=\"acct-pop\" aria-label=\"Account menu: [^\"]+\">",
             html
         );
         var menu = Regex
