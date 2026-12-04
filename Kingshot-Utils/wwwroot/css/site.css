@@ -8787,6 +8787,36 @@ ol.kc-feed {
     margin: 0;
   }
 }
+
+/* A few short lines inside a table cell (what a run found at each source) */
+.kc-plain-list {
+  display: grid;
+  gap: var(--ks-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A fold inside a panel or a form is a flush row of that panel, not a second box */
+.kc-stack > .kc-fold,
+.kc-form > .kc-fold {
+  grid-column: 1 / -1;
+  margin-inline: -14px;
+  border-inline: 0;
+  border-radius: 0;
+  background: none;
+}
+
+/* The filter's buttons line up with the fields' bottom edge */
+.kc-filters > .kc-filters-actions {
+  margin-block: 0 var(--ks-space-4);
+}
+
+/* The import log: a closed line inside a notice */
+.kc-import-lines > summary {
+  min-block-size: 44px;
+  cursor: pointer;
+}
 }
 @layer overrides {
 /* ----------------------------------------------------------- utilities -- */
