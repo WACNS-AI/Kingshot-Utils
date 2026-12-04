@@ -1,8 +1,7 @@
-using Microsoft.Extensions.DependencyInjection;
-
 using Kingshot_Utils.Features.Alliances;
 using Kingshot_Utils.Features.Kingdoms;
 using Kingshot_Utils.Features.Players;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Kingshot_Utils.Features.Scout;
 

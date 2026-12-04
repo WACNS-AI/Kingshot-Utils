@@ -1,31 +1,18 @@
 using Kingshot_Utils.Access;
 using Kingshot_Utils.Accounts;
 using Kingshot_Utils.Admin;
-using Kingshot_Utils.Data;
 using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Kingshot_Utils.Controllers;
-
-public sealed record BannedAccount(long Id, string DisplayName, DateTime BannedUtc);
-
-public sealed record AdminBlockingPageModel(
-    IReadOnlyList<IpBlock> Blocks,
-    IReadOnlyList<BannedAccount> Banned,
-    string? Message,
-    string? YourIp,
-    string? Prefill,
-    string? Done,
-    string? Error
-);
+namespace Kingshot_Utils.Features.AdminSite.Controllers;
 
 /// <summary>Owner-only blocking: IP addresses and ranges, the blocked-page message, and the list of banned accounts.</summary>
 [Route("admin/blocking")]
 [Authorize(Policy = AdminAuth.OwnerPolicy)]
 public sealed class AdminBlockingController(
     IpBlockList blocks,
-    IMySqlDb db,
+    BannedUserStore bannedUsers,
     ISiteSettingsService settings,
     CurrentVisitor visitor,
     TimeProvider time
@@ -48,15 +35,10 @@ public sealed class AdminBlockingController(
     [HttpGet("")]
     public async Task<IActionResult> Index(string? ip, string? done, string? error, CancellationToken ct)
     {
-        var banned = await db.QueryAsync<BannedRow>(
-            "SELECT id AS Id, display_name AS DisplayName, banned_utc AS BannedUtc FROM users WHERE banned_utc IS NOT NULL ORDER BY banned_utc DESC",
-            readOnly: true,
-            ct: ct
-        );
         return View(
             new AdminBlockingPageModel(
                 await blocks.ListAsync(ct),
-                banned.Select(b => new BannedAccount(b.Id, b.DisplayName, DateTime.SpecifyKind(b.BannedUtc, DateTimeKind.Utc))).ToList(),
+                await bannedUsers.ListAsync(ct),
                 (await settings.GetAsync(ct)).IpBlockMessage,
                 ClientIp.Of(HttpContext),
                 IpBlockList.TryParse(ip, out _) ? ip!.Trim() : null,
@@ -111,12 +93,5 @@ public sealed class AdminBlockingController(
         var s = await settings.GetAsync(ct);
         await settings.SaveAsync(s with { IpBlockMessage = message }, ct);
         return Redirect("/admin/blocking?done=saved");
-    }
-
-    private sealed class BannedRow
-    {
-        public long Id { get; set; }
-        public string DisplayName { get; set; } = "";
-        public DateTime BannedUtc { get; set; }
     }
 }

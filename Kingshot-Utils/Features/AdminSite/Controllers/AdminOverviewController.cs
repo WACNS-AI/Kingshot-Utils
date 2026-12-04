@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 
-namespace Kingshot_Utils.Controllers;
+namespace Kingshot_Utils.Features.AdminSite.Controllers;
 
 /// <summary>The owner area's home page. The old tabbed <c>/admin</c> addresses redirect to their new pages.</summary>
 [Route("admin")]
