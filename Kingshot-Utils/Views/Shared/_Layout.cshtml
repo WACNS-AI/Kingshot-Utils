@@ -171,7 +171,7 @@
                        More sheet below 1024px. core.js only places it under its button where CSS anchoring is missing. *@
                     var popId = "nav-pop-" + tab.Id;
                     <div class="topnav-item">
-                        <button type="button" class="topnav-link topnav-btn" popovertarget="@popId" aria-controls="@popId" aria-expanded="false" data-tab="@tab.Id" aria-current="@tabCurrent">@L[tab.LabelKey]<span class="topnav-caret" aria-hidden="true"></span></button>
+                        <button type="button" class="topnav-link topnav-btn" popovertarget="@popId" aria-controls="@popId" data-tab="@tab.Id" aria-current="@tabCurrent">@L[tab.LabelKey]<span class="topnav-caret" aria-hidden="true"></span></button>
                         <div class="kc-pop topnav-pop" id="@popId" popover>
                             <ul class="kc-pop-list">
                                 @foreach (var item in items)
@@ -218,7 +218,7 @@
             @if (Visitor.UserId is not null)
             {
                 <div class="acct-menu" data-account-menu>
-                    <button type="button" class="acct-btn" popovertarget="acct-pop" aria-controls="acct-pop" aria-expanded="false" aria-label="@L["Auth.Nav.Menu"]: @Visitor.DisplayName">
+                    <button type="button" class="acct-btn" popovertarget="acct-pop" aria-controls="acct-pop" aria-label="@L["Auth.Nav.Menu"]: @Visitor.DisplayName">
                         <partial name="_Avatar" model="@((Visitor.DisplayName, Visitor.AvatarUrl, "sm"))"/>
                     </button>
                     <div class="kc-pop acct-pop" id="acct-pop" popover>

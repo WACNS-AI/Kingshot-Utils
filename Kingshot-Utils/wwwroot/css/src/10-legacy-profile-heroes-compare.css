@@ -1,11 +1,5 @@
 @layer pages {
 /* ------------------------------------------------------------ profile -- */
-.profile-head {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
 .profile-avatar {
   flex: none;
   inline-size: 72px;
@@ -14,15 +8,6 @@
   border-radius: var(--ks-radius);
   background: var(--ks-panel-raised);
   object-fit: cover;
-}
-
-.profile-who {
-  min-inline-size: 0;
-}
-
-.profile-who .page-title {
-  margin-block: 0 4px;
-  overflow-wrap: anywhere;
 }
 
 .profile-sub {
@@ -106,24 +91,11 @@
 }
 
 /* ------------------------------------------------------------- heroes -- */
-.hero-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
-  gap: 12px;
-}
-
 .hero-card {
   min-inline-size: 0;
   border: 1px solid var(--ks-line);
   border-radius: var(--ks-radius);
   background: var(--ks-panel);
-}
-
-.hero-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 12px 8px;
 }
 
 .hero-icon {
@@ -133,10 +105,6 @@
   border-radius: 6px;
   background: var(--ks-panel-raised);
   object-fit: cover;
-}
-
-.hero-title {
-  min-inline-size: 0;
 }
 
 .hero-name {

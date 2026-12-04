@@ -236,12 +236,6 @@
   max-inline-size: 44rem;
 }
 
-.crawler-scope {
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
 .crawler-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
@@ -249,8 +243,4 @@
   align-items: end;
 }
 
-.usage-range {
-  max-inline-size: 24rem;
-  margin-block-end: 12px;
-}
 }

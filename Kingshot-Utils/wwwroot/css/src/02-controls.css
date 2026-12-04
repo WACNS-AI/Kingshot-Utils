@@ -46,8 +46,9 @@
   color: var(--btn-hover-color);
   background-color: var(--btn-hover-bg);
   border-color: var(--btn-hover-border-color);
-  outline: 0;
-  box-shadow: var(--btn-focus-box-shadow);
+  outline: 2px solid var(--ks-focus);
+  outline-offset: 2px;
+  box-shadow: none;
 }
 
 :not(.btn-check) + .btn:active,
@@ -63,7 +64,7 @@
 .btn:first-child:active:focus-visible,
 .btn.active:focus-visible,
 .btn.show:focus-visible {
-  box-shadow: var(--btn-focus-box-shadow);
+  box-shadow: none;
 }
 
 .btn:disabled,
@@ -110,45 +111,6 @@ fieldset:disabled .btn {
   --btn-focus-color: var(--ks-action);
 }
 
-.btn-outline-danger {
-  --btn-color: var(--ks-enemy-text);
-  --btn-border-color: var(--ks-enemy);
-  --btn-hover-color: var(--ks-on-gold);
-  --btn-hover-bg: var(--ks-enemy);
-  --btn-hover-border-color: var(--ks-enemy);
-  --btn-active-color: var(--ks-on-gold);
-  --btn-active-bg: var(--ks-enemy);
-  --btn-active-border-color: var(--ks-enemy);
-  --btn-disabled-color: var(--ks-text-mute);
-  --btn-disabled-bg: transparent;
-  --btn-disabled-border-color: var(--ks-line);
-  --btn-disabled-opacity: 1;
-  --btn-focus-color: var(--ks-enemy);
-}
-
-.btn-link {
-  --btn-font-weight: 400;
-  --btn-color: var(--ks-action);
-  --btn-bg: transparent;
-  --btn-border-color: transparent;
-  --btn-hover-color: var(--ks-action-hover);
-  --btn-hover-border-color: transparent;
-  --btn-active-color: var(--ks-action-hover);
-  --btn-active-border-color: transparent;
-  --btn-disabled-color: var(--ks-text-mute);
-  --btn-disabled-border-color: transparent;
-  --btn-focus-color: var(--ks-action);
-  text-decoration: underline;
-}
-
-.btn-link:focus-visible {
-  color: var(--btn-color);
-}
-
-.btn-link:hover {
-  color: var(--btn-hover-color);
-}
-
 .btn-sm {
   --btn-padding-y: 0.25rem;
   --btn-padding-x: 0.5rem;
@@ -159,12 +121,6 @@ fieldset:disabled .btn {
 /* Form fields: panel fill, hairline border, 8px-class corners, gold focus border with a gold halo */
 .form-label {
   margin-block-end: 0.5rem;
-}
-
-.form-text {
-  margin-block-start: 0.25rem;
-  font-size: 0.875em;
-  color: var(--ks-text-mute);
 }
 
 .form-control {
@@ -316,18 +272,6 @@ textarea.form-control-sm {
   text-shadow: 0 0 0 var(--ks-text);
 }
 
-.form-select-sm {
-  padding-block: 0.25rem;
-  padding-left: 0.5rem;
-  font-size: 0.875rem;
-  border-radius: var(--ks-radius-sm);
-}
-
-[dir="rtl"] .form-select-sm {
-  padding-left: 2.25rem;
-  padding-right: 0.5rem;
-}
-
 /* Check boxes and radios: a 44px-tall row; the box is drawn here (gold when checked, dark ink tick). The box floats to the
    start edge and the row keeps its own padding, so a hint or another line inside the row still flows below the label. */
 .form-check {
@@ -347,11 +291,6 @@ textarea.form-control-sm {
 .form-check-label {
   padding-block: 0.5rem;
   padding-block: calc((44px - 1lh) / 2);
-}
-
-.form-check-inline {
-  display: inline-block;
-  margin-inline-end: 1rem;
 }
 
 .form-check-input {
@@ -383,10 +322,11 @@ textarea.form-control-sm {
   filter: brightness(90%);
 }
 
-.form-check-input:focus {
+.form-check-input:focus-visible {
   border-color: var(--ks-action);
-  outline: 0;
-  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--ks-action) 25%, transparent);
+  outline: 2px solid var(--ks-focus);
+  outline-offset: 2px;
+  box-shadow: none;
 }
 
 .form-check-input:checked {

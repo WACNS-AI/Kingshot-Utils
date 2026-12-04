@@ -36,16 +36,6 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.compare-link {
-  margin-block: 10px 0;
-}
-
-.compare-link a {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 44px;
-}
-
 .alliance-compare th,
 .alliance-compare td {
   white-space: normal;
@@ -132,25 +122,10 @@
   margin-block: 16px 8px;
 }
 
-.pager-link {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 44px;
-  padding-inline: 14px;
-  border: 1px solid var(--ks-line);
-  border-radius: var(--ks-radius);
-  background: var(--ks-panel);
-  font-weight: 600;
-}
-
 .pager-link--off {
   color: var(--ks-text-mute);
   background: transparent;
   border-style: dashed;
-}
-
-.pager-where {
-  color: var(--ks-text-mute);
 }
 
 .board-picker {

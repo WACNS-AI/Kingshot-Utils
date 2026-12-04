@@ -612,8 +612,9 @@ progress {
   color: var(--btn-hover-color);
   background-color: var(--btn-hover-bg);
   border-color: var(--btn-hover-border-color);
-  outline: 0;
-  box-shadow: var(--btn-focus-box-shadow);
+  outline: 2px solid var(--ks-focus);
+  outline-offset: 2px;
+  box-shadow: none;
 }
 
 :not(.btn-check) + .btn:active,
@@ -629,7 +630,7 @@ progress {
 .btn:first-child:active:focus-visible,
 .btn.active:focus-visible,
 .btn.show:focus-visible {
-  box-shadow: var(--btn-focus-box-shadow);
+  box-shadow: none;
 }
 
 .btn:disabled,
@@ -676,45 +677,6 @@ fieldset:disabled .btn {
   --btn-focus-color: var(--ks-action);
 }
 
-.btn-outline-danger {
-  --btn-color: var(--ks-enemy-text);
-  --btn-border-color: var(--ks-enemy);
-  --btn-hover-color: var(--ks-on-gold);
-  --btn-hover-bg: var(--ks-enemy);
-  --btn-hover-border-color: var(--ks-enemy);
-  --btn-active-color: var(--ks-on-gold);
-  --btn-active-bg: var(--ks-enemy);
-  --btn-active-border-color: var(--ks-enemy);
-  --btn-disabled-color: var(--ks-text-mute);
-  --btn-disabled-bg: transparent;
-  --btn-disabled-border-color: var(--ks-line);
-  --btn-disabled-opacity: 1;
-  --btn-focus-color: var(--ks-enemy);
-}
-
-.btn-link {
-  --btn-font-weight: 400;
-  --btn-color: var(--ks-action);
-  --btn-bg: transparent;
-  --btn-border-color: transparent;
-  --btn-hover-color: var(--ks-action-hover);
-  --btn-hover-border-color: transparent;
-  --btn-active-color: var(--ks-action-hover);
-  --btn-active-border-color: transparent;
-  --btn-disabled-color: var(--ks-text-mute);
-  --btn-disabled-border-color: transparent;
-  --btn-focus-color: var(--ks-action);
-  text-decoration: underline;
-}
-
-.btn-link:focus-visible {
-  color: var(--btn-color);
-}
-
-.btn-link:hover {
-  color: var(--btn-hover-color);
-}
-
 .btn-sm {
   --btn-padding-y: 0.25rem;
   --btn-padding-x: 0.5rem;
@@ -725,12 +687,6 @@ fieldset:disabled .btn {
 /* Form fields: panel fill, hairline border, 8px-class corners, gold focus border with a gold halo */
 .form-label {
   margin-block-end: 0.5rem;
-}
-
-.form-text {
-  margin-block-start: 0.25rem;
-  font-size: 0.875em;
-  color: var(--ks-text-mute);
 }
 
 .form-control {
@@ -882,18 +838,6 @@ textarea.form-control-sm {
   text-shadow: 0 0 0 var(--ks-text);
 }
 
-.form-select-sm {
-  padding-block: 0.25rem;
-  padding-left: 0.5rem;
-  font-size: 0.875rem;
-  border-radius: var(--ks-radius-sm);
-}
-
-[dir="rtl"] .form-select-sm {
-  padding-left: 2.25rem;
-  padding-right: 0.5rem;
-}
-
 /* Check boxes and radios: a 44px-tall row; the box is drawn here (gold when checked, dark ink tick). The box floats to the
    start edge and the row keeps its own padding, so a hint or another line inside the row still flows below the label. */
 .form-check {
@@ -913,11 +857,6 @@ textarea.form-control-sm {
 .form-check-label {
   padding-block: 0.5rem;
   padding-block: calc((44px - 1lh) / 2);
-}
-
-.form-check-inline {
-  display: inline-block;
-  margin-inline-end: 1rem;
 }
 
 .form-check-input {
@@ -949,10 +888,11 @@ textarea.form-control-sm {
   filter: brightness(90%);
 }
 
-.form-check-input:focus {
+.form-check-input:focus-visible {
   border-color: var(--ks-action);
-  outline: 0;
-  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--ks-action) 25%, transparent);
+  outline: 2px solid var(--ks-focus);
+  outline-offset: 2px;
+  box-shadow: none;
 }
 
 .form-check-input:checked {
@@ -1083,10 +1023,6 @@ textarea.form-control-sm {
   }
 }
 
-.list-unstyled {
-  padding-inline-start: 0;
-  list-style: none;
-}
 }
 @layer base {
 /* ------------------------------------------------------ base and browser -- */
@@ -1506,7 +1442,6 @@ a.chip:hover .chip-text {
 
 .chip--loss { --chip-tone: var(--ks-state-loss); }
 .chip--win { --chip-tone: var(--ks-state-win); }
-.chip--join { --chip-tone: var(--ks-state-join); }
 .chip--milestone { --chip-tone: var(--ks-state-milestone); }
 .chip--info { --chip-tone: var(--ks-state-info); }
 
@@ -3696,21 +3631,6 @@ th[aria-sort="descending"] .kc-sort-up {
 }
 
 /* Buttons that act on the page's data: two across on phones, a row on wider screens. */
-.admin-actions {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
-  gap: 8px;
-  margin-block: 12px 0;
-}
-
-.admin-actions form {
-  margin: 0;
-}
-
-.admin-actions .btn {
-  inline-size: 100%;
-}
-
 .btn.admin-btn-danger {
   border-color: var(--ks-enemy);
   color: var(--ks-enemy);
@@ -3724,23 +3644,6 @@ th[aria-sort="descending"] .kc-sort-up {
 }
 
 /* A label and a value per line, for small status facts inside a card. */
-.admin-kv {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  gap: 6px 16px;
-  margin: 12px 0 0;
-}
-
-.admin-kv dt {
-  color: var(--ks-text-mute);
-  font-weight: 500;
-}
-
-.admin-kv dd {
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-}
-
 /* A table inside a card runs edge to edge between two hairlines instead of nesting a second box. */
 .admin-card .panel {
   margin-inline: -12px;
@@ -4134,12 +4037,6 @@ th[aria-sort="descending"] .kc-sort-up {
 }
 @layer pages {
 /* ------------------------------------------------------------ profile -- */
-.profile-head {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
 .profile-avatar {
   flex: none;
   inline-size: 72px;
@@ -4148,15 +4045,6 @@ th[aria-sort="descending"] .kc-sort-up {
   border-radius: var(--ks-radius);
   background: var(--ks-panel-raised);
   object-fit: cover;
-}
-
-.profile-who {
-  min-inline-size: 0;
-}
-
-.profile-who .page-title {
-  margin-block: 0 4px;
-  overflow-wrap: anywhere;
 }
 
 .profile-sub {
@@ -4240,24 +4128,11 @@ th[aria-sort="descending"] .kc-sort-up {
 }
 
 /* ------------------------------------------------------------- heroes -- */
-.hero-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
-  gap: 12px;
-}
-
 .hero-card {
   min-inline-size: 0;
   border: 1px solid var(--ks-line);
   border-radius: var(--ks-radius);
   background: var(--ks-panel);
-}
-
-.hero-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 12px 8px;
 }
 
 .hero-icon {
@@ -4267,10 +4142,6 @@ th[aria-sort="descending"] .kc-sort-up {
   border-radius: 6px;
   background: var(--ks-panel-raised);
   object-fit: cover;
-}
-
-.hero-title {
-  min-inline-size: 0;
 }
 
 .hero-name {
@@ -4594,16 +4465,6 @@ th[aria-sort="descending"] .sort-up {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.compare-link {
-  margin-block: 10px 0;
-}
-
-.compare-link a {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 44px;
-}
-
 .alliance-compare th,
 .alliance-compare td {
   white-space: normal;
@@ -4690,25 +4551,10 @@ th[aria-sort="descending"] .sort-up {
   margin-block: 16px 8px;
 }
 
-.pager-link {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 44px;
-  padding-inline: 14px;
-  border: 1px solid var(--ks-line);
-  border-radius: var(--ks-radius);
-  background: var(--ks-panel);
-  font-weight: 600;
-}
-
 .pager-link--off {
   color: var(--ks-text-mute);
   background: transparent;
   border-style: dashed;
-}
-
-.pager-where {
-  color: var(--ks-text-mute);
 }
 
 .board-picker {
@@ -5078,18 +4924,9 @@ th[aria-sort="descending"] .sort-up {
 .admin-key-main { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-inline-size: 0; }
 .admin-key-label { overflow-wrap: anywhere; }
 .admin-key .meta { margin: 0; }
-.admin-key-health { display: grid; gap: 4px; min-inline-size: 0; }
-.admin-key-health .meta { margin: 0; }
 .admin-key-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 8px; }
 .admin-key-actions form { margin: 0; }
 .admin-key-actions .btn { inline-size: 100%; }
-.admin-keys-add { margin-block-start: 28px; }
-.admin-data-stats { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 12px 0 0; font-variant-numeric: tabular-nums; }
-.admin-data-stats strong { font-size: 1.25rem; }
-.admin-data-stats .meta, .admin-data-range { margin: 0; }
-.admin-data-range { margin-block-start: 4px; }
-.admin-data-kinds { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 20px; padding: 0; list-style: none; }
-.admin-data-search { margin-block: 20px 8px; }
 .admin-data-search-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .admin-access .admin-form { display: grid; gap: 8px; max-inline-size: 28rem; }
 .admin-access .admin-submit { justify-self: start; }
@@ -5458,12 +5295,6 @@ th[aria-sort="descending"] .sort-up {
   max-inline-size: 44rem;
 }
 
-.crawler-scope {
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
 .crawler-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
@@ -5471,10 +5302,6 @@ th[aria-sort="descending"] .sort-up {
   align-items: end;
 }
 
-.usage-range {
-  max-inline-size: 24rem;
-  margin-block-end: 12px;
-}
 }
 @layer pages {
 /* ---------------------------------------------------------- diagnostics -- */
@@ -5618,7 +5445,6 @@ main[aria-busy="true"] .stat-strip::before {
 }
 
 /* ---------------------------------------------------------------- lineups */
-.lineup-teams { display: grid; gap: 16px; margin-block: 16px; }
 .lineup-team .panel-title { display: flex; justify-content: space-between; gap: 8px; }
 .lineup-list { display: grid; gap: 6px; margin: 0 0 12px; padding: 0; list-style: none; }
 .lineup-member { display: grid; gap: 2px 12px; padding-block: 6px; border-block-end: 1px solid var(--ks-line); }
@@ -6697,6 +6523,142 @@ summary.kc-btn::-webkit-details-marker {
   font-size: var(--ks-text-xl);
   font-weight: 700;
   color: var(--ks-text);
+}
+}
+@layer pages {
+/* The owner's data-source pages (API accounts, keys, usage, crawler, stored data, start from zero, history): layout between
+   the components only. Fields, checks, buttons, tables, chips, folds and confirms bring their own look. The layout helpers
+   (stack, actions, facts, form grid, items) live with the components. */
+
+/* A data panel spaces its head, text, stats, tables and buttons evenly; each part drops its own outer margin. */
+.kc-data-panel {
+  display: grid;
+  gap: var(--ks-space-3);
+  align-content: start;
+  min-inline-size: 0;
+}
+
+.kc-data-panel > * {
+  min-inline-size: 0;
+  margin-block: 0;
+}
+
+/* A key's or an account's own forms: each takes its natural width and wraps; the rename row keeps its field wide. */
+.kc-data-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--ks-space-3);
+}
+
+.kc-data-item-actions > form {
+  margin: 0;
+}
+
+.kc-data-item-actions > .kc-inline-form {
+  flex: 1 1 18rem;
+}
+
+/* A key's health: breaker and quota lines in the facts grid, with the breaker chip first. */
+.kc-data-health {
+  display: grid;
+  gap: var(--ks-space-2);
+  min-inline-size: 0;
+}
+
+/* Tick boxes that sit in one row (the website kinds) wrap instead of overflowing. */
+.kc-data-checkrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ks-space-1) var(--ks-space-5);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.kc-data-checkrow > legend {
+  float: none;
+  inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-xs);
+  font-weight: 500;
+}
+
+/* The key-count, deadline or per-kind lines of a status block. */
+.kc-data-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ks-space-1) var(--ks-space-2);
+  margin: 0;
+}
+
+/* A count caption with the meter under it (calls today). */
+.kc-data-meter {
+  display: grid;
+  gap: var(--ks-space-1);
+}
+
+/* A kind of stored copy: its code and how many. */
+.kc-data-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ks-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* One data group on the start-from-zero page: the box, its size, and the tables it clears. */
+.kc-reset-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 var(--ks-space-3);
+  padding-block-end: var(--ks-space-2);
+  border-block-end: 1px solid var(--ks-line);
+}
+
+.kc-reset-group:last-child {
+  border-block-end: 0;
+}
+
+.kc-reset-group .kc-check {
+  min-inline-size: 0;
+}
+
+/* On a phone the size chip drops under the label so the label keeps the whole row. */
+@media (max-width: 639px) {
+  .kc-reset-group {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kc-reset-group > .kc-chip {
+    justify-self: start;
+    margin-inline-start: var(--ks-space-6);
+  }
+}
+
+.kc-reset-tables {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding-inline-start: var(--ks-space-6);
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-xs);
+  overflow-wrap: anywhere;
+}
+
+/* The usage page's chart and ranked lists: panels the legacy chart and bar rules sit inside. */
+.kc-data-ranks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--ks-space-3);
+}
+
+.kc-data-range {
+  max-inline-size: 24rem;
 }
 }
 @layer pages {
@@ -7974,14 +7936,6 @@ ol.kc-feed {
 
 .sc-history-open {
   min-block-size: 44px;
-}
-
-.sc-hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-  margin-block: 12px;
 }
 
 .sc-watch,

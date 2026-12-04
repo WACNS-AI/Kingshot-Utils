@@ -61,17 +61,19 @@ function announceSwapped(main) {
     } catch (e) { /* the swap itself is done */ }
 }
 
+// A module counts as loaded by its path alone: the same file with another ?v= (this tab is older than a deploy) is still the
+// module the page already runs, and a second copy beside it would wire everything twice. core.js is never loaded from a swap.
 function loadMissingModules(next) {
     try {
-        const loaded = new Set(Array.prototype.map.call(
-            document.querySelectorAll('script[type="module"][src]'), (s) => new URL(s.getAttribute("src"), window.location.href).href));
+        const pathOf = (src) => new URL(src, window.location.href).pathname;
+        const loaded = new Set(Array.prototype.map.call(document.querySelectorAll('script[type="module"][src]'), (s) => pathOf(s.getAttribute("src"))));
         Array.prototype.forEach.call(next.querySelectorAll('script[type="module"][src]'), (s) => {
-            const href = new URL(s.getAttribute("src"), window.location.href).href;
-            if (href.startsWith(window.location.origin + "/js/") && !loaded.has(href)) {
-                loaded.add(href);
+            const path = pathOf(s.getAttribute("src"));
+            if (path.startsWith("/js/") && path !== "/js/core.js" && !loaded.has(path)) {
+                loaded.add(path);
                 const tag = document.createElement("script"); // keeps later swaps from loading it again
                 tag.type = "module";
-                tag.src = href;
+                tag.src = new URL(s.getAttribute("src"), window.location.href).href;
                 document.head.appendChild(tag);
             }
         });
