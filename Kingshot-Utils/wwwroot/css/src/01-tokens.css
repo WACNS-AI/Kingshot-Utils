@@ -121,7 +121,7 @@
   --ks-dur: 200ms;
   --ks-dur-slow: 400ms;
 
-  /* Stacking order; the tab bar and the sheets sit above Bootstrap's own layers */
+  /* Stacking order: the tab bar and the sheets sit above the page, the menus above those */
   --ks-z-base: 0;
   --ks-z-raised: 1;
   --ks-z-sticky: 5;

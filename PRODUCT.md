@@ -41,7 +41,7 @@ Success means officers stop stitching together screenshots and spreadsheets, and
 
 ## Capabilities and Constraints
 
-- **Stack:** ASP.NET Core MVC (C#, .NET 10) with server-rendered Razor and Bootstrap 5 (already in the project); MySQL through the owner's MySqlConnector foundation.
+- **Stack:** ASP.NET Core MVC (C#, .NET 10) with server-rendered Razor and our own stylesheet (no CSS framework); MySQL through the owner's MySqlConnector foundation.
 - **Data:** from the MightPulse API (Mighty tier). The data can be up to an hour old, troop, building and hero-gear power exist only for top-100 board players, and there's no map artwork or terrain.
 - **Languages:** English and Arabic at launch, with more to follow. Layout must work right-to-left.
 - **Access:** public, with no accounts. The owner admin area sits behind a password. Restricting access is a later decision.

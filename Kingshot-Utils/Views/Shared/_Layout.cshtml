@@ -75,7 +75,7 @@
     var showSignIn = Visitor.UserId is null && section != "signin" && AuthProviders.GetAll().Any(p => p.Enabled);
 }
 <!DOCTYPE html>
-<html lang="@culture" dir="@(rtl ? "rtl" : "ltr")" data-bs-theme="dark">
+<html lang="@culture" dir="@(rtl ? "rtl" : "ltr")">
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
@@ -122,14 +122,6 @@
     else
     {
         <link rel="preload" href="~/fonts/Cinzel-Variable.woff2" as="font" type="font/woff2" crossorigin asp-append-version="true"/>
-    }
-    @if (rtl)
-    {
-        <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" asp-append-version="true"/>
-    }
-    else
-    {
-        <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" asp-append-version="true"/>
     }
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true"/>
 </head>
@@ -341,7 +333,6 @@
 @* Spoken result of a copy button (site.js fills it from these texts). *@
 <p id="copy-status" class="visually-hidden" aria-live="polite" data-copied="@L["Copy.Done"]" data-copy-failed="@L["Copy.Failed"]"></p>
 
-<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js" asp-append-version="true"></script>
 <script src="~/js/site.js" asp-append-version="true"></script>
 @await RenderSectionAsync("Scripts", required: false)
 </body>

@@ -1,4 +1,4 @@
-/* Site stylesheet: custom properties, Bootstrap overrides, layout shell.
+/* Site stylesheet: custom properties, reboot, controls, layout shell.
    Colours are defined once as custom properties below; other rules reference them. */
 
 /* Self-hosted woff2 subsets (SIL OFL 1.1; licence files beside them). Rebuild: scripts/fonts/subset.ps1 */
