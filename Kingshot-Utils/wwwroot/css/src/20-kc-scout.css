@@ -178,20 +178,8 @@
   color: var(--ks-text);
 }
 
-.sc-row-rank.cell-rank--top {
-  color: var(--ks-gold);
-}
-
 .sc-history-open {
   min-block-size: 44px;
-}
-
-.sc-hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-  margin-block: 12px;
 }
 
 .sc-watch,
@@ -240,7 +228,6 @@
 }
 
 .sc-sort-list .kc-chip:focus-visible,
-.sc-hero-actions a:focus-visible,
 .sc-member-open:focus-visible {
   outline: 2px solid var(--ks-focus);
   outline-offset: 2px;
@@ -343,21 +330,182 @@
   }
 }
 
-/* Player profile, player compare and alliance compare (Task 6) */
-.sc-stat--lead dd {
-  font-family: var(--ks-font-display);
-  font-size: 1.35rem;
-  font-weight: 700;
+/* Lookup, search and compare forms: kc-field controls, then one button (full width on a phone) */
+.sc-lookup {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.sc-lookup-fields {
+  display: grid;
+  gap: 0 var(--ks-space-4);
+}
+
+.sc-pair-error,
+.sc-pair-hint {
+  margin: 0 0 var(--ks-space-3);
+}
+
+.sc-narrow,
+.sc-go {
+  max-inline-size: 34rem;
+  margin-block-start: var(--ks-space-4);
+}
+
+.sc-search {
+  margin-block-end: var(--ks-space-4);
+}
+
+.sc-note {
+  margin-block-start: 10px;
+}
+
+.sc-board-picker {
+  display: grid;
+  max-inline-size: 34rem;
+  margin-block: var(--ks-space-4);
+}
+
+/* While a refresh runs the stats show as a placeholder, as the old strip did */
+main[aria-busy="true"] .sc-stats {
+  position: relative;
+}
+
+main[aria-busy="true"] .sc-stats::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--ks-radius);
+  background: linear-gradient(90deg, transparent, var(--ks-shimmer), transparent) var(--ks-line);
+  background-size: 200% 100%;
+  opacity: 0.7;
+  animation: skeleton 1.2s linear infinite;
+  pointer-events: none;
+}
+
+/* Stats: the first numbers of a page lead in the display face */
+.sc-stats {
+  margin-block-start: var(--ks-space-4);
+}
+
+.sc-stat--lead .kc-stat-value {
   color: var(--ks-gold-bright);
+  font-family: var(--ks-font-display);
+}
+
+.sc-stat--wide {
+  grid-column: span 2;
+}
+
+.sc-stat-free {
+  direction: inherit;
+  font-size: var(--ks-text-md);
+  font-weight: 600;
+}
+
+.sc-stats .na {
+  font-size: var(--ks-text-md);
+  font-weight: 400;
+}
+
+/* The line under a profile name: id, kingdom, alliance */
+.sc-who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 14px;
+  margin: 0;
+  color: var(--ks-text-mute);
+}
+
+.sc-who a:not(.kc-chip) {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+}
+
+.sc-quiet {
+  margin-block: 0;
+}
+
+.sc-profile-body {
+  display: grid;
+  gap: 8px 28px;
+  margin-block-start: 8px;
+}
+
+.sc-profile-side,
+.sc-heroes {
+  min-inline-size: 0;
 }
 
 .sc-section-fold,
 .sc-compare-fold,
 .sc-hero-row,
-.compare-edit {
+.sc-compare-edit {
   padding: 0;
 }
 
+.sc-compare-edit {
+  margin-block-start: var(--ks-space-4);
+}
+
+/* Tables sit in a table wrap; in a fold the fold's own edge is enough */
+.sc-table-wrap {
+  margin-block-end: var(--ks-space-4);
+}
+
+.kc-fold-body .sc-table-wrap {
+  border: 0;
+  background: none;
+}
+
+.sc-rank--top {
+  color: var(--ks-gold);
+  font-weight: 700;
+}
+
+.sc-hint {
+  margin-block: var(--ks-space-4) 6px;
+}
+
+.sc-compare-table tbody th a {
+  display: inline-block;
+  overflow-wrap: anywhere;
+}
+
+.sc-compare-table tbody th .kc-small {
+  display: block;
+}
+
+.sc-ally-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-block-size: 44px;
+  font-weight: 600;
+}
+
+.sc-ally-name {
+  display: block;
+  font-weight: 400;
+}
+
+.sc-compare-table th,
+.sc-compare-table td {
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+.sc-bar-cell {
+  min-inline-size: 5.5rem;
+}
+
+.sc-bar-count {
+  display: block;
+}
+
+/* Heroes: a fold per hero, gear folds inside it */
 .sc-hero-list {
   display: grid;
   gap: 10px;
@@ -366,12 +514,13 @@
   list-style: none;
 }
 
-.sc-hero-head {
-  align-items: center;
-}
-
-.sc-hero-head .hero-icon {
+.sc-hero-icon {
   flex: none;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 6px;
+  background: var(--ks-panel-raised);
+  object-fit: cover;
 }
 
 .sc-hero-title {
@@ -382,20 +531,89 @@
   min-inline-size: 0;
 }
 
-.sc-hero-head .hero-name {
+.sc-hero-name {
   font-weight: 700;
   overflow-wrap: anywhere;
 }
 
-.sc-hero-head .hero-meta {
+.sc-hero-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 10px;
-  font-size: var(--ks-text-xs);
   color: var(--ks-text-mute);
+  font-size: var(--ks-text-xs);
 }
 
+.sc-pips {
+  display: inline-flex;
+  gap: 5px;
+  padding-inline: 2px;
+}
+
+.sc-pip {
+  inline-size: 7px;
+  block-size: 7px;
+  background: var(--ks-line);
+  transform: rotate(45deg);
+}
+
+.sc-pip--on {
+  background: var(--ks-gold);
+  box-shadow: 0 0 0 1px var(--ks-gold-bright);
+}
+
+.sc-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sc-skills li {
+  min-inline-size: 24px;
+  padding-inline: 4px;
+  border-radius: var(--ks-radius-sm);
+  background: var(--ks-tint-info);
+  text-align: center;
+  font-weight: 600;
+}
+
+.sc-hero-gear {
+  margin-block-start: var(--ks-space-3);
+  border-block-start: 1px solid var(--ks-line);
+}
+
+.sc-hero-gear-head {
+  padding-inline: 0;
+  font-weight: 600;
+}
+
+.sc-hero-gear-head > span {
+  flex: 1;
+}
+
+.sc-gear-name {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.sc-gear-slot {
+  display: block;
+}
+
+.sc-quality {
+  flex: none;
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 2px;
+  background: var(--ks-enemy);
+}
+
+/* Alliance compare */
 .sc-versus {
   display: flex;
   flex-wrap: wrap;
@@ -453,5 +671,195 @@
   margin: 0;
   font-size: inherit;
   line-height: inherit;
+}
+
+/* Kingdom page: power concentration, board links, facts */
+.sc-conc {
+  display: grid;
+  gap: 14px;
+}
+
+.sc-conc-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "label value" "bar bar";
+  align-items: baseline;
+  gap: 6px 12px;
+}
+
+.sc-conc-label {
+  grid-area: label;
+  font-weight: 500;
+}
+
+.sc-conc-row .fill {
+  grid-area: bar;
+}
+
+.sc-conc-value {
+  grid-area: value;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-board-links {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sc-board-link {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-block-size: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--ks-line);
+  border-radius: var(--ks-radius);
+  background: var(--ks-panel);
+}
+
+.sc-board-name {
+  font-weight: 500;
+}
+
+.sc-board-total {
+  color: var(--ks-text-mute);
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-member-name--removed {
+  color: var(--ks-text-mute);
+  font-weight: 400;
+}
+
+/* A table that fits a phone stays a table there: the card layout of kc-table would only make three short columns tall */
+@media (max-width: 639.98px) {
+  .sc-flat.kc-table-wrap {
+    overflow: auto;
+    border: 1px solid var(--ks-line);
+    background: var(--ks-panel);
+  }
+
+  .sc-flat .kc-table {
+    display: table;
+  }
+
+  .sc-flat .kc-table thead {
+    position: static;
+    display: table-header-group;
+    inline-size: auto;
+    block-size: auto;
+    margin: 0;
+    overflow: visible;
+    clip-path: none;
+  }
+
+  .sc-flat .kc-table tbody {
+    display: table-row-group;
+  }
+
+  .sc-flat .kc-table tr {
+    display: table-row;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .sc-flat .kc-table th,
+  .sc-flat .kc-table td {
+    display: table-cell;
+    padding: 10px var(--ks-space-3);
+    border-block-end: 1px solid var(--ks-line);
+    text-align: start;
+  }
+
+  .sc-flat .kc-table .kc-num {
+    text-align: end;
+  }
+
+  .sc-flat .kc-table tbody th[scope="row"] {
+    font-weight: 500;
+  }
+
+  .sc-flat .kc-table td[data-label]::before {
+    content: none;
+  }
+
+  .sc-flat .kc-table tbody tr:last-child > * {
+    border-block-end: 0;
+  }
+}
+
+@media (min-width: 576px) {
+  .sc-lookup-go {
+    justify-self: start;
+    min-inline-size: 10rem;
+  }
+
+  .sc-lookup-fields {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .sc-board-picker {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 0 var(--ks-space-3);
+  }
+
+  .sc-board-picker .kc-field {
+    margin-block-end: 0;
+  }
+
+  .sc-board-picker .sc-lookup-go {
+    min-inline-size: 0;
+  }
+
+  .sc-conc-row {
+    grid-template-columns: 11rem minmax(0, 1fr) 4.5rem;
+    grid-template-areas: "label bar value";
+    align-items: center;
+  }
+
+  .sc-conc-value {
+    text-align: end;
+  }
+
+  .sc-board-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 640px) {
+  .sc-compare-table tbody th {
+    min-inline-size: 9rem;
+  }
+}
+
+@media (min-width: 992px) {
+  .sc-board-links {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .sc-profile-body {
+    grid-template-columns: minmax(0, 1fr) minmax(19rem, 25rem);
+    align-items: start;
+  }
+
+  .sc-profile-side {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .sc-heroes {
+    grid-column: 1;
+    grid-row: 1;
+  }
 }
 }

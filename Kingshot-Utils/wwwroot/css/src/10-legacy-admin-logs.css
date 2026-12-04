@@ -253,19 +253,6 @@
 }
 
 /* ---- Name search ---- */
-.search-box {
-  margin-block-end: 16px;
-}
-
-.alliance-search {
-  margin-block-start: 16px;
-  padding-block-start: 16px;
-  border-block-start: 1px solid var(--ks-line);
-}
-
-.search-note {
-  margin-block-start: 10px;
-}
 
 /* ---- Admin crawler ---- */
 .crawler-settings {
