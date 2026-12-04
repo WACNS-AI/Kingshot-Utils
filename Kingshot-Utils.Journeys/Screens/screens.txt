@@ -18,6 +18,10 @@
 /kingdoms/{kid}
 /kvk
 /events
+/events/{kid}
+/kvk/{kid}
+/kvk/matchups
+user:/
 /sign-ups/{code}
 /gift-codes
 /plans

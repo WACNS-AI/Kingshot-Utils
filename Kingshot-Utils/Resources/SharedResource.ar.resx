@@ -2941,4 +2941,5 @@
   <data name="Admin.GiftRedeem.SyncRemoveQuestion" xml:space="preserve"><value>هل تريد إيقاف مزامنة هذا التحالف؟</value></data>
   <data name="Admin.GiftRedeem.StopQuestion" xml:space="preserve"><value>هل تريد إيقاف العملية؟ يبقى ما وجدته حتى الآن.</value></data>
   <data name="Admin.Field.CheckValue" xml:space="preserve"><value>تحقق من هذه القيمة.</value></data>
+  <data name="Events.Col.Event" xml:space="preserve"><value>الفعالية</value></data>
 </root>
