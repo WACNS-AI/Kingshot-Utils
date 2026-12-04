@@ -147,7 +147,7 @@ public class AdminDataPageTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var html = await Body(response);
         Assert.Contains("data-stored-count=\"0\"", html);
-        Assert.DoesNotContain("admin-data-range", html);
+        Assert.DoesNotContain("data-stored-range", html);
         Assert.DoesNotContain("data-kind=", html);
     }
 

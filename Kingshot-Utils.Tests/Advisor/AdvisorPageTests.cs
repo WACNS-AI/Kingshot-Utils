@@ -94,8 +94,10 @@ public sealed class AdvisorPageTests
         Assert.Contains("Test Governor", html);
         Assert.Contains("Test Tracked Hero", html);
         Assert.Contains("Upcoming Officer Project", html);
-        Assert.Contains("Estimated batch points 900", html);
-        Assert.Contains("Minimum troops needed at this scoring rate 89", html);
+        // A stat's label and its number sit in two elements; read as text they are "label number".
+        var plan = AdvisorResultsPinTests.ResultText(html);
+        Assert.Contains("Estimated batch points 900", plan);
+        Assert.Contains("Minimum troops needed at this scoring rate 89", plan);
         Assert.Contains("Confirm the dates and scoring for Upcoming Officer Project", html);
         Assert.Contains("""<option selected="selected" value="2">Event rewards</option>""", html);
         Assert.Contains("Private advisor note", html);

@@ -74,27 +74,6 @@
   margin-block: 16px 8px;
 }
 
-.pager-link {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 44px;
-  padding-inline: 14px;
-  border: 1px solid var(--ks-line);
-  border-radius: var(--ks-radius);
-  background: var(--ks-panel);
-  font-weight: 600;
-}
-
-.pager-link--off {
-  color: var(--ks-text-mute);
-  background: transparent;
-  border-style: dashed;
-}
-
-.pager-where {
-  color: var(--ks-text-mute);
-}
-
 .board-picker {
   display: grid;
   gap: 8px;

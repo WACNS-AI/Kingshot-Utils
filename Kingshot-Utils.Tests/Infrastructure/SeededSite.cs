@@ -192,6 +192,7 @@ public sealed class SeededSite : IAsyncDisposable
         var imageHash = await SeedImageAsync(SeededImageSource);
         await SeedFixtureImagesAsync();
         var claimId = await SeedClaimAsync();
+        await SeedRemovalsAsync();
         BuildRouteValues(imageHash, claimId);
     }
 
@@ -411,6 +412,15 @@ public sealed class SeededSite : IAsyncDisposable
                 }
             );
         return hash;
+    }
+
+    /// <summary>One pending removal request and one removed player (ids of nobody else on the site), so the owner's Removals page has rows.</summary>
+    private async Task SeedRemovalsAsync()
+    {
+        var removals = Get<Kingshot_Utils.Privacy.PlayerRemovals>();
+        await removals.RequestAsync("100000777", "someone@example.test", "Please remove my profile.", null);
+        var done = await removals.RequestAsync("100000778", null, "Already handled.", null);
+        await removals.AcceptAsync(done, null);
     }
 
     /// <summary>The user's open claim on the held id, with a one-pixel screenshot.</summary>

@@ -76,7 +76,7 @@ public class AdminResetPageTests
         foreach (var kept in new[] { "users", "user_plans", "gift_code_players", "player_removals", "site_settings" })
             Assert.Contains($"<code dir=\"ltr\">{kept}</code>", html);
         Assert.Contains("data-reset-factory", html);
-        Assert.Contains("kc-panel kc-fold", html);
+        Assert.Contains("<details class=\"kc-confirm kc-confirm--danger\"", html);
     }
 
     [Fact]

@@ -154,7 +154,6 @@ main[aria-busy="true"] .stat-strip::before {
 }
 
 /* ---------------------------------------------------------------- lineups */
-.lineup-teams { display: grid; gap: 16px; margin-block: 16px; }
 .lineup-team .panel-title { display: flex; justify-content: space-between; gap: 8px; }
 .lineup-list { display: grid; gap: 6px; margin: 0 0 12px; padding: 0; list-style: none; }
 .lineup-member { display: grid; gap: 2px 12px; padding-block: 6px; border-block-end: 1px solid var(--ks-line); }
@@ -162,10 +161,6 @@ main[aria-busy="true"] .stat-strip::before {
 .lineup-name { font-weight: 600; }
 .lineup-move { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .lineup-move .form-select { inline-size: auto; max-inline-size: 14rem; }
-
-@media (min-width: 768px) {
-  .lineup-teams { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
 
 /* ---------------------------------------------------------- history -- */
 /* Trend lines are drawn on the server; time runs left to right in both languages (the SVG is dir="ltr"). */
@@ -343,10 +338,6 @@ a.chip::after {
   margin-block-start: 16px;
 }
 
-.admin-fold-list > .notice {
-  margin-block: 0 12px;
-}
-
 .admin-card > .admin-fold:first-child {
   border-block-start: 0;
 }
@@ -363,22 +354,6 @@ a.chip::after {
 .admin-card > .admin-fold:last-child > .admin-fold-body,
 .admin-card > form:last-child > .admin-fold:last-child > .admin-fold-body {
   padding-block-end: 0;
-}
-
-/* Feature access: the audience picker and its save button share a row. */
-.admin-access-form {
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  column-gap: 8px;
-  max-inline-size: 32rem;
-}
-
-.admin-access-form > .form-label {
-  grid-column: 1 / -1;
-}
-
-.admin-access-form > .admin-submit {
-  inline-size: auto;
 }
 
 /* Traffic: the less-used filters fold away under the period picker. */

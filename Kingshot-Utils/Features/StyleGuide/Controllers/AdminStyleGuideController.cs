@@ -3,7 +3,7 @@ using Kingshot_Utils.Paging;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Kingshot_Utils.Controllers;
+namespace Kingshot_Utils.Features.StyleGuide.Controllers;
 
 /// <summary>Owner-only style guide: every kc- component in English and Arabic, for checking the vocabulary by eye.</summary>
 [Route("admin/style")]
