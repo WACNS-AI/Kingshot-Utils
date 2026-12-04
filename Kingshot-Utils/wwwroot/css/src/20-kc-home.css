@@ -428,7 +428,7 @@ ol.kc-feed {
   flex: none;
 }
 
-.kvk-go .kc-find-row > .kc-input {
+.kc-find--narrow .kc-find-row > .kc-input {
   max-inline-size: 12rem;
 }
 
@@ -631,12 +631,5 @@ main[aria-busy="true"] .kc-home .kc-stat::before {
   opacity: 0.7;
   animation: skeleton 1.2s linear infinite;
   pointer-events: none;
-}
-
-/* Reem Kufi stops at 700: a heavier weight is faked by the browser and smears the joins in these titles */
-:lang(ar) .kc-hero-title,
-:lang(ar) .kc-kvk-title {
-  font-weight: 700;
-  line-height: 1.5;
 }
 }

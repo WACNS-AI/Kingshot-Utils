@@ -90,11 +90,4 @@
   .h2h-row { grid-template-columns: 6rem 5.5rem minmax(0, 1fr) minmax(0, 1fr) 5.5rem; grid-template-areas: "label hval hbar obar oval"; align-items: center; }
   .kvk-pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-
-/* Reem Kufi stops at 700 (see the home titles): the real bold, with room for the marks */
-:lang(ar) .kvk-hero-title,
-:lang(ar) .kvk-empty-title {
-  font-weight: 700;
-  line-height: 1.5;
-}
 }

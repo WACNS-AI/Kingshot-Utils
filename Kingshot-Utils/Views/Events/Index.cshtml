@@ -55,7 +55,7 @@
                         var timed = ev.BeginIso is not null || ev.EndIso is not null;
                         <tr data-event>
                             <th scope="row" data-label="@L["Events.Col.Event"]" dir="auto">@EventNames.Display(L, ev.Name)</th>
-                            <td data-label="@L["Events.Starts"]" data-value="@(timed ? ev.BeginIso : ev.When)">
+                            <td data-label="@L["Events.Starts"]" data-value="@(ev.BeginIso ?? (timed ? "" : ev.When))">
                                 @if (timed)
                                 {
                                     @Html.LocalTime(ev.BeginIso)
@@ -69,10 +69,14 @@
                                     @Html.NotAvailable()
                                 }
                             </td>
-                            <td data-label="@L["Events.Ends"]" data-value="@ev.EndIso">
+                            <td data-label="@L["Events.Ends"]" data-value="@(ev.EndIso ?? "")">
                                 @if (timed)
                                 {
                                     @Html.LocalTime(ev.EndIso)
+                                }
+                                else
+                                {
+                                    @Html.NotAvailable(true)
                                 }
                             </td>
                         </tr>

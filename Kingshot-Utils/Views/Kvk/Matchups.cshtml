@@ -83,7 +83,7 @@
         @if (Model.FilterKid is { } fk)
         {
             <div data-kvk-nopair>
-                <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Kvk.NoMatchupsFor", Pg(fk)].Value) { Icon = EmptyIcon.Search, ActionText = L["Kvk.FilterClear"].Value, ActionHref = "/kvk/matchups" }' />
+                <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Kvk.NoMatchupsFor", Pg(fk)].Value) { Icon = EmptyIcon.Search }' />
             </div>
         }
         else
