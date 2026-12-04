@@ -85,6 +85,9 @@ public sealed class RenderedForm
     /// <summary>A submit button's own name and value, which a browser sends for the button that was pressed.</summary>
     public RenderedForm Pressing(string name, string value) => new(Action, [.. _fields, new(name, value)], _offered);
 
+    /// <summary>The same fields sent to another address (a second submit button with its own <c>formaction</c>).</summary>
+    public RenderedForm PostWith(string action) => new(action, _fields, _offered);
+
     /// <summary>A browser sends nothing for an unticked box.</summary>
     public RenderedForm Without(string name) => new(Action, _fields.Where(f => f.Key != name).ToList(), _offered);
 
