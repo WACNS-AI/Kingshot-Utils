@@ -135,10 +135,12 @@
                         @if (row.ShowStop)
                         {
                             @* The search rebuild's existing Stop action (the crawler page's own button posts to the same address). *@
-                            <form method="post" action="/admin/crawler/rebuild-search/stop" data-job-stop="@row.Job">
-                                @Html.AntiForgeryToken()
-                                <button type="submit" kc-button="secondary" aria-label="@string.Format(L["Admin.Jobs.StopLabel"].Value, jobName)">@L["Admin.Jobs.Stop"]</button>
-                            </form>
+                            <kc-confirm variant="secondary" trigger="@L["Admin.Jobs.Stop"].Value" trigger-label="@string.Format(L["Admin.Jobs.StopLabel"].Value, jobName)" question="@L["Admin.Crawler.Rebuild.StopConfirm"].Value">
+                                <form method="post" action="/admin/crawler/rebuild-search/stop" data-job-stop="@row.Job">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" kc-button="danger">@L["Admin.Crawler.Rebuild.Stop"]</button>
+                                </form>
+                            </kc-confirm>
                         }
                         <a kc-button="ghost" href="@row.Href" aria-label="@L["Admin.Jobs.Open"].Value (@jobName)">@L["Admin.Jobs.Open"]</a>
                     </div>

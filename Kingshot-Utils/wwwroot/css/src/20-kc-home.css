@@ -657,8 +657,7 @@ ol.kc-feed {
   stroke-linejoin: round;
 }
 
-/* While a refresh runs, the stats show as placeholders instead of stale numbers (the .panel and .stat-strip rule in the
-   legacy file does the same for the older blocks) */
+/* While a refresh runs, the stats show as placeholders instead of stale numbers */
 main[aria-busy="true"] .kc-home .kc-stat {
   position: relative;
 }

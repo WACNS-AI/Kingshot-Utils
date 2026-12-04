@@ -306,6 +306,8 @@ public class AdminJobControlTests
         Assert.Contains("action=\"/admin/crawler/rebuild-search/stop\"", running);
         Assert.Contains("aria-label=\"Stop Search rebuild\"", running);
         Assert.Contains("name=\"__RequestVerificationToken\"", running);
+        // Stop ends an hours-long rebuild at once, so it asks first, like the crawler page's Stop.
+        Assert.True(RenderedForm.One(running, "/admin/crawler/rebuild-search/stop").InsideConfirm);
     }
 
     // ---------------------------------------------------------------- the rules --

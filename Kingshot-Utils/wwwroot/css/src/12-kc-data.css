@@ -123,7 +123,7 @@
   overflow-wrap: anywhere;
 }
 
-/* The usage page's chart and ranked lists: panels the legacy chart and bar rules sit inside. */
+/* The usage page's chart and ranked lists */
 .kc-data-ranks {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));

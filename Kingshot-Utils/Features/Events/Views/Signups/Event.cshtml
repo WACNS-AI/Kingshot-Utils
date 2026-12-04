@@ -195,10 +195,12 @@
 
         @if (mine is not null)
         {
-            <form method="post" action="/sign-ups/@ev.Code/withdraw" class="kc-actions">
-                @Html.AntiForgeryToken()
-                <button type="submit" kc-button="danger" data-signup-withdraw>@L["Signups.Withdraw"]</button>
-            </form>
+            <kc-confirm trigger="@L["Signups.Withdraw"].Value" question="@L["Signups.Withdraw.Ask"].Value">
+                <form method="post" action="/sign-ups/@ev.Code/withdraw" class="kc-actions">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" kc-button="danger" data-signup-withdraw>@L["Signups.Withdraw"]</button>
+                </form>
+            </kc-confirm>
         }
     </section>
 }

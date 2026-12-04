@@ -1762,6 +1762,7 @@
   <data name="Signups.Submit" xml:space="preserve"><value>سجّل</value></data>
   <data name="Signups.SaveChanges" xml:space="preserve"><value>احفظ التغييرات</value></data>
   <data name="Signups.Withdraw" xml:space="preserve"><value>اسحب تسجيلي</value></data>
+  <data name="Signups.Withdraw.Ask" xml:space="preserve"><value>سحب تسجيلك في هذه الفعالية؟ يمكنك التسجيل من جديد ما دام التسجيل مفتوحًا.</value></data>
   <data name="Signups.ShareTitle" xml:space="preserve"><value>شارك هذه الفعالية</value></data>
   <data name="Signups.QrAlt" xml:space="preserve"><value>رمز QR لرابط التسجيل في {0}</value></data>
   <data name="Signups.Troop.infantry" xml:space="preserve"><value>مشاة</value></data>
@@ -2288,6 +2289,7 @@
   <data name="Account.Claims.SendCode" xml:space="preserve"><value>من حساب ذلك الحاكم داخل اللعبة، أرسل هذا الرمز في رسالة إلى الحاكم {0}:</value></data>
   <data name="Account.Claims.Waiting" xml:space="preserve"><value>يحتفظ الحساب الذي يملك المعرّف به حتى يتحقق مالك الموقع من لقطة الشاشة والرمز.</value></data>
   <data name="Account.Claims.Withdraw" xml:space="preserve"><value>سحب المطالبة</value></data>
+  <data name="Account.Claims.Withdraw.Ask" xml:space="preserve"><value>سحب هذه المطالبة؟ يمكنك تقديم مطالبة جديدة لاحقًا.</value></data>
   <data name="Claim.Title" xml:space="preserve"><value>المطالبة بمعرّف حاكم</value></data>
   <data name="Claim.Lede" xml:space="preserve"><value>ربط حساب آخر الحاكم {0}. إن كان لك، فأثبت ذلك وسينقله مالك الموقع إليك.</value></data>
   <data name="Claim.Steps" xml:space="preserve"><value>كيف تعمل</value></data>

@@ -1,10 +1,8 @@
 @layer components {
 /* ----------------------------------------------------------- components -- */
-/* The shared component set (DESIGN.md, Components): page header, field and its controls, check box, radio and switch,
-   segmented control, table, empty state, panel head, stat, confirm and skeleton. Every page builds from these; a page
-   rule (the pages layer) may adjust one, never the other way round. Tokens only, logical properties, 44px targets.
-   The older kc- classes (button, panel, chip, fold, pager) keep their rules in the pages layer for now: moving them here
-   would let the legacy page rules they are mixed with win where they lose today. */
+/* The shared component set (DESIGN.md, Components). Every page builds from these; a page rule (the pages layer) may
+   adjust one, never the other way round. Tokens only, logical properties, 44px targets.
+   The older kc- classes (button, panel, chip, fold, pager) keep their rules in the pages layer. */
 
 /* Page header: the top of every page. Eyebrow, the page's single h1, a lede, actions on the end side, then the data-age
    line of a page that shows game data. One column on phones; actions move beside the title from 768px. */
@@ -828,6 +826,25 @@ th[aria-sort="descending"] .kc-sort-up {
     color: var(--ks-text-mute);
     font-weight: 400;
     text-align: start;
+  }
+
+  /* A cell with its own dir (an ID kept LTR) must not flip the card: label and value follow the page. */
+  html[dir="rtl"] .kc-table [data-label][dir]::before {
+    float: right;
+    direction: rtl;
+  }
+
+  html[dir="ltr"] .kc-table [data-label][dir]::before {
+    float: left;
+    direction: ltr;
+  }
+
+  html[dir="rtl"] .kc-table td[data-label][dir] {
+    text-align: left;
+  }
+
+  html[dir="ltr"] .kc-table td[data-label][dir] {
+    text-align: right;
   }
 
   /* The row's own name is the card's title: start-aligned and without a column label */

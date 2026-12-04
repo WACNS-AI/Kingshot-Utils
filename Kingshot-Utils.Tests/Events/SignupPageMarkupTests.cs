@@ -113,6 +113,7 @@ public class SignupPageMarkupTests
         Assert.Equal(3, saved.Truegold);
         Assert.Equal("Front line", saved.Note);
         var withdraw = RenderedForm.One(mine, url + "/withdraw");
+        Assert.True(withdraw.InsideConfirm, "Withdraw asks before it acts: the first press only opens the confirm");
         Assert.Equal(HttpStatusCode.Redirect, (await withdraw.SubmitAsync(s)).StatusCode);
         Assert.DoesNotContain("data-signup-mine", await PageAsync(s, url));
         Assert.Empty(await env.Get<SignupService>().ListAsync(ev.Id));
