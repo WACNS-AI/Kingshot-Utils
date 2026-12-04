@@ -39,7 +39,10 @@ public class ComponentCssTests
         var css = Regex.Replace(Components, @"/\*.*?\*/", "", RegexOptions.Singleline);
         Assert.DoesNotMatch(@"\b(margin|padding|border)-(left|right|top|bottom)\b", css);
         Assert.DoesNotMatch(@"(?<![\w-])(left|right|top|bottom)\s*:", css);
-        Assert.DoesNotMatch(@"text-align:\s*(left|right)", css);
+        // A cell with its own dir attribute flips start/end, so the stacked-card value is aligned by the page's direction:
+        // physical text-align is allowed only in rules scoped to html[dir="rtl"] or html[dir="ltr"].
+        var unscoped = Regex.Replace(css, @"html\[dir=""(rtl|ltr)""\][^{]*\{[^}]*\}", "");
+        Assert.DoesNotMatch(@"text-align:\s*(left|right)", unscoped);
         Assert.DoesNotMatch(@"(?<![\w-])(width|height)\s*:", css);
         Assert.Contains(".kc-select:dir(rtl)", css);
     }
