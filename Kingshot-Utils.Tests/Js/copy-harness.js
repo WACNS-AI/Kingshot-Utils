@@ -1,7 +1,9 @@
-// Runs site.js in a stub DOM and clicks a [data-copy] button: the clipboard API first, the textarea + execCommand
+// Runs the site modules in a stub DOM and clicks a [data-copy] button: the clipboard API first, the textarea + execCommand
 // fallback when it is missing or refuses, and a spoken result in #copy-status either way. Prints one JSON line.
 const fs = require('fs'); const vm = require('vm');
-const src = fs.readFileSync(process.argv[2], 'utf8').replace(/^﻿/, '');
+const { bundle } = require('./module-bundle');
+// argv[2] is the site's wwwroot/js folder; the modules a page with this feature loads, as the layout would.
+const src = bundle(process.argv[2], ["core.js"]);
 const none = { forEach() {} };
 
 async function run({ clipboard, execResult }) {

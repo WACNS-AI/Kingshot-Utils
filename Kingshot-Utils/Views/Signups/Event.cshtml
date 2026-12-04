@@ -3,6 +3,7 @@
 @using Kingshot_Utils.Events
 @using Kingshot_Utils.Features
 @model SignupPageVm
+@{ PageModules.Use(Context, PageModules.Countdown); PageModules.Use(Context, PageModules.Signups); }
 @{
     var culture = CultureInfo.CurrentUICulture;
     var inv = CultureInfo.InvariantCulture;

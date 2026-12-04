@@ -1,8 +1,10 @@
-// Runs site.js in a stub DOM holding one select[data-autosubmit] and replays input sequences against it.
+// Runs the site modules in a stub DOM holding one select[data-autosubmit] and replays input sequences against it.
 // A change made with the pointer (or a native picker, which sends no keys) submits at once. A change made with the
 // arrow keys does not: it shows the form's Change button, and Enter on the select submits.
 const fs = require('fs'); const vm = require('vm');
-const src = fs.readFileSync(process.argv[2], 'utf8').replace(/^﻿/, '');
+const { bundle } = require('./module-bundle');
+// argv[2] is the site's wwwroot/js folder; the modules a page with this feature loads, as the layout would.
+const src = bundle(process.argv[2], ["core.js"]);
 
 function load() {
   const listeners = {};

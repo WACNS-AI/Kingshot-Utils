@@ -3,6 +3,7 @@
 @using System.Globalization
 @using Kingshot_Utils.Paging
 @model Kingshot_Utils.Controllers.StyleGuideSamples
+@{ PageModules.Use(Context, PageModules.Sort); PageModules.Use(Context, PageModules.Countdown); }
 @{
     var p = "sg-" + (ViewData["sg-lang"] as string ?? "x") + "-";
     // Countdown samples sit two and fourteen hours ahead, in the whole-second UTC form the countdown script reads.
