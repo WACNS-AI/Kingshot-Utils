@@ -183,6 +183,10 @@
                         <input class="form-control num" id="ClaimResultShownMinutes" name="ClaimResultShownMinutes" type="number" inputmode="numeric"
                                min="1" max="120" step="1" required aria-describedby="claimshown-help" value="@form.ClaimResultShownMinutes" />
                         <p class="meta" id="claimshown-help">@L["Admin.Settings.ClaimResultShownMinutesHelp"]</p>
+                        <label class="form-label" for="HistoryCountsCacheSeconds">@L["Admin.Settings.HistoryCountsCacheSeconds"]</label>
+                        <input class="form-control num" id="HistoryCountsCacheSeconds" name="HistoryCountsCacheSeconds" type="number" inputmode="numeric"
+                               min="0" max="3600" step="1" required aria-describedby="historycounts-help" value="@form.HistoryCountsCacheSeconds" />
+                        <p class="meta" id="historycounts-help">@L["Admin.Settings.HistoryCountsCacheSecondsHelp"]</p>
                     </fieldset>
                 </details>
 

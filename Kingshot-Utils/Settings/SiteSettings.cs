@@ -189,6 +189,12 @@ public sealed record SiteSettings
     /// <summary>Finished claim runs are kept this many days, then deleted.</summary>
     public int ClaimRunKeepDays { get; init; } = 7;
 
+    public const int MinHistoryCountsCacheSeconds = 0;
+    public const int MaxHistoryCountsCacheSeconds = 3600;
+
+    /// <summary>Seconds Admin → History keeps the row counts of the snapshot tables before counting again. 0 counts on every view.</summary>
+    public int HistoryCountsCacheSeconds { get; init; } = 300;
+
     /// <summary>Seconds between the Home card's checks on a running claim.</summary>
     public int ClaimPollSeconds { get; init; } = 2;
 

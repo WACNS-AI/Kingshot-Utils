@@ -17,7 +17,7 @@ public sealed record PlayerRemoval(string GovernorId, string? Uid, DateTime Remo
 /// player copies and search rows; from then on every writer of player data asks <see cref="IsRemovedAsync"/> first.
 /// Undo only takes the player off the list, so the site may save them again: deleted copies are not restored.
 /// </summary>
-public sealed class PlayerRemovals(IMySqlDb db, TimeProvider time, IDomainEventPublisher events)
+public sealed class PlayerRemovals(IMySqlDb db, TimeProvider time, IDomainEventPublisher events, History.HistoryStore? history = null)
 {
     public const int MaxReason = 500;
     public const int MaxContact = 200;
@@ -188,7 +188,11 @@ public sealed class PlayerRemovals(IMySqlDb db, TimeProvider time, IDomainEventP
             ct
         );
         if (accepted)
+        {
             _cache = null;
+            history?.InvalidateCounts(); // the player's snapshot rows are gone
+        }
+
         return accepted;
     }
 
