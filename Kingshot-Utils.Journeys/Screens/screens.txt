@@ -24,6 +24,16 @@
 /privacy
 /signin
 /status/404
+/status/429
+/bear-hunt
+/bear-hunt/{huntid}
+/sign-ups
+/sign-ups/{code}/lineup
+/privacy/delete-data
+/privacy/remove-player
+user:/gift-codes/me
+owner:/watchlist
+owner:/history/quiet
 user:/account
 user:/advisor
 owner:/admin
