@@ -2,6 +2,7 @@
 @using Kingshot_Utils.Features.Kvk
 @using Kingshot_Utils.MightPulse
 @model KvkVm
+@{ PageModules.Use(Context, PageModules.Countdown); }
 @functions {
     private static string Pct(double share) => Math.Round(share * 100, 1).ToString("0.#", NumberHtmlExtensions.DisplayFormat());
     private static string W(double share) => Math.Round(share * 100, 2).ToString("0.##", CultureInfo.InvariantCulture);

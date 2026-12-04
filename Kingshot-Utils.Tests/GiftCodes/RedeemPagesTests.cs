@@ -378,6 +378,7 @@ public class RedeemPagesTests
         var html = await form.Content.ReadAsStringAsync();
         Assert.Contains("data-sitekey=\"site-key-1\"", html);
         Assert.Contains("<script src=\"https://www.google.com/recaptcha/api.js\" async defer></script>", html);
+        Assert.DoesNotContain("/js/features/recaptcha.js", html); // the v2 checkbox needs nothing of ours
         Assert.Contains("https://www.google.com/recaptcha/", form.Headers.GetValues("Content-Security-Policy").Single());
 
         // No token: refused without calling Google.
@@ -420,6 +421,7 @@ public class RedeemPagesTests
         var form = await s.GetAsync("/gift-codes/me");
         var html = await form.Content.ReadAsStringAsync();
         Assert.Contains("<script src=\"https://www.google.com/recaptcha/api.js?render=site-key-3\" async defer></script>", html);
+        Assert.Contains("<script type=\"module\" src=\"/js/features/recaptcha.js?v=", html); // the token is fetched by our own script
         Assert.Contains("data-recaptcha-v3=\"site-key-3\"", html);
         Assert.Contains("data-recaptcha-action=\"register\"", html);
         Assert.DoesNotContain("class=\"g-recaptcha\"", html); // no checkbox: it would show "Invalid key type"

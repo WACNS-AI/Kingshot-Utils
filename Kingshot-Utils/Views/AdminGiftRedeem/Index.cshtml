@@ -3,6 +3,7 @@
 @using Kingshot_Utils.GiftCodes.Redeem
 @using Kingshot_Utils.Settings
 @model AdminGiftRedeemPageModel
+@{ PageModules.Use(Context, PageModules.Admin); }
 @{
     ViewData["Title"] = L["Admin.GiftRedeem.Title"].Value;
     var f = Model.Form;
@@ -148,7 +149,7 @@
 
     @if (Model.ProxyTask is { Running: true } run)
     {
-        @* While a run goes, site.js polls data-rebuild-url, fills [data-rebuild-progress] from the template and reloads when it ends. *@
+        @* While a run goes, js/features/admin.js polls data-rebuild-url, fills [data-rebuild-progress] from the template and reloads when it ends. *@
         <div class="notice notice--info" role="status" data-proxy-task="running" data-rebuild-status="running" data-rebuild-url="/admin/gift-redeem/proxies/status"
              data-rebuild-template="@L["Admin.GiftRedeem.Task.Progress"]">
             <span class="notice-swatch" aria-hidden="true"></span>

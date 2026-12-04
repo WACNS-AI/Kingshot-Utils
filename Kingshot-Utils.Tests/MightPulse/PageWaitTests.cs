@@ -273,6 +273,8 @@ public class PageWaitTests
     {
         Assert.Contains("<meta name=\"retry-after\"", body);
         Assert.Contains("<noscript><meta http-equiv=\"refresh\"", body);
+        // The page asks for the script that follows its notice: without it nothing would reload the page (the retry-after reload stands down).
+        Assert.Contains("<script type=\"module\" src=\"/js/features/poller.js?v=", body);
     }
 
     private static readonly string RanksKey = new RanksResource(1241, "personal_power").Key;
@@ -314,6 +316,7 @@ public class PageWaitTests
         Assert.DoesNotContain("data-fetching-key", filled);
         Assert.DoesNotContain("data-problem", filled);
         Assert.DoesNotContain("<meta name=\"retry-after\"", filled);
+        Assert.DoesNotContain("poller.js", filled);
     }
 
     [Fact]

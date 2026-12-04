@@ -168,7 +168,7 @@
                 else
                 {
                     @* A native popover: Escape and a click outside close it, one is open at a time, and the same links are in the
-                       More sheet below 1024px. site.js only places it under its button where CSS anchoring is missing. *@
+                       More sheet below 1024px. core.js only places it under its button where CSS anchoring is missing. *@
                     var popId = "nav-pop-" + tab.Id;
                     <div class="topnav-item">
                         <button type="button" class="topnav-link topnav-btn" popovertarget="@popId" aria-controls="@popId" aria-expanded="false" data-tab="@tab.Id" aria-current="@tabCurrent">@L[tab.LabelKey]<span class="topnav-caret" aria-hidden="true"></span></button>
@@ -211,7 +211,7 @@
                         <option value="@c.Name" lang="@c.Name" selected="@(c.Name == culture)">@c.TextInfo.ToTitleCase(c.NativeName)</option>
                     }
                 </select>
-                @* Hidden while scripts run until a keyboard change needs it (site.js, autoSubmits); always shown without scripts. *@
+                @* Hidden while scripts run until a keyboard change needs it (core.js, autoSubmits); always shown without scripts. *@
                 <button type="submit" class="lang-go" data-autosubmit-go>@L["Shell.ChangeLanguage"]</button>
             </form>
 
@@ -292,7 +292,7 @@
             <span class="tab-label">@L[tab.LabelKey]</span>
         </a>
     }
-    @* "More" is a native disclosure, so the sheet works without scripts; site.js only closes it on an outside tap or Escape. *@
+    @* "More" is a native disclosure, so the sheet works without scripts; core.js only closes it on an outside tap or Escape. *@
     @if (moreTab is not null)
     {
         <details class="kc-more" id="more-sheet">
@@ -342,10 +342,18 @@
     }
 </nav>
 
-@* Spoken result of a copy button (site.js fills it from these texts). *@
+@* Spoken result of a copy button (core.js fills it from these texts). *@
 <p id="copy-status" class="visually-hidden" aria-live="polite" data-copied="@L["Copy.Done"]" data-copy-failed="@L["Copy.Failed"]"></p>
 
-<script src="~/js/site.js" asp-append-version="true"></script>
+@* Scripts are modules, run after the page is parsed. core.js is on every page; the feature modules the page's own markup asked for
+   (PageModules, js/features/) follow, after the Scripts section so that a section can name one too. Modules import each other
+   without a ?v= (Razor cannot add one inside a script): those files are never marked immutable, so a deploy cannot leave an
+   old helper behind a new module (see VersionedAssetCaching). *@
+<script type="module" src="~/js/core.js" asp-append-version="true"></script>
 @await RenderSectionAsync("Scripts", required: false)
+@foreach (var module in PageModules.Used(Context))
+{
+    <script type="module" src="@PageModules.Path(module)" asp-append-version="true"></script>
+}
 </body>
 </html>

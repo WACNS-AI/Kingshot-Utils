@@ -3,10 +3,10 @@ using System.Diagnostics;
 namespace Kingshot_Utils.Tests.Js;
 
 /// <summary>
-/// site.js reloads a pending page after its Retry-After, but stops after 12 automatic reloads per URL (counted in
+/// core.js reloads a pending page after its Retry-After, but stops after 12 automatic reloads per URL (counted in
 /// sessionStorage) and resets the count once that URL renders without the pending meta.
 /// </summary>
-public class SiteJsReloadCapTests
+public class ScriptModuleTests
 {
     private static string RepoRoot()
     {
@@ -17,13 +17,18 @@ public class SiteJsReloadCapTests
         return dir!.FullName;
     }
 
-    private static string SiteJs => Path.Combine(RepoRoot(), "Kingshot-Utils", "wwwroot", "js", "site.js");
+    /// <summary>The scripts folder; each harness bundles the modules a page with its feature loads.</summary>
+    private static string JsRoot => Path.Combine(RepoRoot(), "Kingshot-Utils", "wwwroot", "js");
+
+    /// <summary>core.js with the helper it imports for the retry-after reload (the notice that shows the stalled text).</summary>
+    private static string ReloadScripts =>
+        File.ReadAllText(Path.Combine(JsRoot, "core.js")) + File.ReadAllText(Path.Combine(JsRoot, "lib", "pending.js"));
 
     [Fact]
-    public void Site_js_caps_automatic_reloads_with_guarded_session_storage()
+    public void Scripts_caps_automatic_reloads_with_guarded_session_storage()
     {
-        var js = File.ReadAllText(SiteJs);
-        Assert.Contains("var MAX_AUTO_RELOADS = 12;", js);
+        var js = ReloadScripts;
+        Assert.Contains("const MAX_AUTO_RELOADS = 12;", js);
         Assert.Contains("reloads < MAX_AUTO_RELOADS", js);
         Assert.Contains("window.sessionStorage.removeItem(reloadKey)", js);
         // Every storage access sits in a try block (storage can be blocked or throw).
@@ -34,7 +39,7 @@ public class SiteJsReloadCapTests
 
     /// <summary>Behavioural check in Node: 12 reloads, then none; a ready page resets the count.</summary>
     [NodeFact]
-    public void Site_js_stops_after_12_reloads_in_a_stub_dom()
+    public void Scripts_stops_after_12_reloads_in_a_stub_dom()
     {
         var node = NodeRuntime.Require();
 
@@ -46,7 +51,7 @@ public class SiteJsReloadCapTests
             UseShellExecute = false,
         };
         psi.ArgumentList.Add(harness);
-        psi.ArgumentList.Add(SiteJs);
+        psi.ArgumentList.Add(JsRoot);
         using var p = Process.Start(psi)!;
         var output = p.StandardOutput.ReadToEnd() + p.StandardError.ReadToEnd();
         Assert.True(p.WaitForExit(30_000));
@@ -59,7 +64,7 @@ public class SiteJsReloadCapTests
     /// the button clears the count for the URL and reloads. Pages under the cap keep the usual sentence.
     /// </summary>
     [NodeFact]
-    public void Site_js_shows_stalled_message_after_cap()
+    public void Scripts_shows_stalled_message_after_cap()
     {
         var node = NodeRuntime.Require();
 
@@ -71,7 +76,7 @@ public class SiteJsReloadCapTests
             UseShellExecute = false,
         };
         psi.ArgumentList.Add(harness);
-        psi.ArgumentList.Add(SiteJs);
+        psi.ArgumentList.Add(JsRoot);
         using var p = Process.Start(psi)!;
         var output = p.StandardOutput.ReadToEnd() + p.StandardError.ReadToEnd();
         Assert.True(p.WaitForExit(30_000));
@@ -88,7 +93,7 @@ public class SiteJsReloadCapTests
     /// answer's, a page that asks to retry is navigated to instead, and a failed request falls back to the plain post.
     /// </summary>
     [NodeFact]
-    public void Site_js_refreshes_data_in_place_in_a_stub_dom()
+    public void Scripts_refreshes_data_in_place_in_a_stub_dom()
     {
         var node = NodeRuntime.Require();
 
@@ -100,7 +105,7 @@ public class SiteJsReloadCapTests
             UseShellExecute = false,
         };
         psi.ArgumentList.Add(harness);
-        psi.ArgumentList.Add(SiteJs);
+        psi.ArgumentList.Add(JsRoot);
         using var p = Process.Start(psi)!;
         var output = p.StandardOutput.ReadToEnd() + p.StandardError.ReadToEnd();
         Assert.True(p.WaitForExit(30_000));
@@ -113,7 +118,7 @@ public class SiteJsReloadCapTests
     /// is not found keeps its final text and stops polling.
     /// </summary>
     [NodeFact]
-    public void Site_js_fetching_poller_in_a_stub_dom()
+    public void Scripts_fetching_poller_in_a_stub_dom()
     {
         var node = NodeRuntime.Require();
 
@@ -125,7 +130,7 @@ public class SiteJsReloadCapTests
             UseShellExecute = false,
         };
         psi.ArgumentList.Add(harness);
-        psi.ArgumentList.Add(SiteJs);
+        psi.ArgumentList.Add(JsRoot);
         using var p = Process.Start(psi)!;
         var output = p.StandardOutput.ReadToEnd() + p.StandardError.ReadToEnd();
         Assert.True(p.WaitForExit(30_000));
@@ -137,7 +142,7 @@ public class SiteJsReloadCapTests
     /// the options (WCAG 3.2.2): that shows the Change button instead, and Enter on the select submits.
     /// </summary>
     [NodeFact]
-    public void Site_js_language_switch_waits_for_keyboard_users_in_a_stub_dom()
+    public void Scripts_language_switch_waits_for_keyboard_users_in_a_stub_dom()
     {
         var node = NodeRuntime.Require();
 
@@ -149,7 +154,7 @@ public class SiteJsReloadCapTests
             UseShellExecute = false,
         };
         psi.ArgumentList.Add(harness);
-        psi.ArgumentList.Add(SiteJs);
+        psi.ArgumentList.Add(JsRoot);
         using var p = Process.Start(psi)!;
         var output = p.StandardOutput.ReadToEnd() + p.StandardError.ReadToEnd();
         Assert.True(p.WaitForExit(30_000));
@@ -161,7 +166,7 @@ public class SiteJsReloadCapTests
     /// announces the result in #copy-status either way.
     /// </summary>
     [NodeFact]
-    public void Site_js_copies_values_in_a_stub_dom()
+    public void Scripts_copies_values_in_a_stub_dom()
     {
         var node = NodeRuntime.Require();
 
@@ -173,7 +178,7 @@ public class SiteJsReloadCapTests
             UseShellExecute = false,
         };
         psi.ArgumentList.Add(harness);
-        psi.ArgumentList.Add(SiteJs);
+        psi.ArgumentList.Add(JsRoot);
         using var p = Process.Start(psi)!;
         var output = p.StandardOutput.ReadToEnd() + p.StandardError.ReadToEnd();
         Assert.True(p.WaitForExit(30_000));
@@ -182,7 +187,7 @@ public class SiteJsReloadCapTests
 
     /// <summary>A countdown added after load (an in-place refresh swaps content in) is still ticked by the one interval.</summary>
     [NodeFact]
-    public void Site_js_ticks_countdowns_added_after_load()
+    public void Scripts_ticks_countdowns_added_after_load()
     {
         var node = NodeRuntime.Require();
 
@@ -194,7 +199,7 @@ public class SiteJsReloadCapTests
             UseShellExecute = false,
         };
         psi.ArgumentList.Add(harness);
-        psi.ArgumentList.Add(SiteJs);
+        psi.ArgumentList.Add(JsRoot);
         using var p = Process.Start(psi)!;
         var output = p.StandardOutput.ReadToEnd() + p.StandardError.ReadToEnd();
         Assert.True(p.WaitForExit(30_000));

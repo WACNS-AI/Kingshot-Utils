@@ -2,6 +2,7 @@
 @using Kingshot_Utils.Events
 @using Kingshot_Utils.Features
 @model GameCalendarVm
+@{ PageModules.Use(Context, PageModules.Countdown); }
 @{
     var inv = CultureInfo.InvariantCulture;
     var signups = ViewData["SignupsAllowed"] as bool? == true;

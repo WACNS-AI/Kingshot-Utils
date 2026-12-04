@@ -1,9 +1,11 @@
-// Runs site.js in a stub DOM holding two popover menus (a top navigation tab and the account button) and replays their
-// toggle and focus events. The browser itself opens and closes popovers (Escape, a click outside); site.js keeps the
+// Runs the site modules in a stub DOM holding two popover menus (a top navigation tab and the account button) and replays their
+// toggle and focus events. The browser itself opens and closes popovers (Escape, a click outside); core.js keeps the
 // button's aria-expanded in step, places a menu under its button where CSS anchor positioning is missing, and closes it
 // when Tab moves the focus out of it.
 const fs = require('fs'); const vm = require('vm');
-const src = fs.readFileSync(process.argv[2], 'utf8').replace(/^﻿/, '');
+const { bundle } = require('./module-bundle');
+// argv[2] is the site's wwwroot/js folder; the modules a page with this feature loads, as the layout would.
+const src = bundle(process.argv[2], ["core.js"]);
 
 function load(opts) {
   const o = Object.assign({ anchored: false, dir: 'ltr', width: 1280 }, opts || {});

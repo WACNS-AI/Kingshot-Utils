@@ -1,0 +1,42 @@
+using Microsoft.AspNetCore.Mvc.Rendering;
+
+namespace Kingshot_Utils.Features;
+
+/// <summary>
+/// The script modules a page loads on top of <c>core.js</c>. The view or partial that renders the markup a feature works on
+/// names the feature (<c>@Html.UseModule(PageModules.Sort)</c>), and the layout writes one <c>&lt;script type="module"&gt;</c> for each
+/// at the end of the page. Naming it where the markup is means no page can show a sortable table, a countdown or a fetching
+/// notice and forget the script: a shared partial brings its own.
+/// </summary>
+public static class PageModules
+{
+    public const string Sort = "sort";
+    public const string Countdown = "countdown";
+    public const string Poller = "poller";
+    public const string Refresh = "refresh";
+    public const string LiveSearch = "live-search";
+    public const string Recaptcha = "recaptcha";
+    public const string ClaimRun = "claim-run";
+    public const string Admin = "admin";
+    public const string Signups = "signups";
+
+    private const string ItemsKey = "ks-page-modules";
+
+    /// <summary>The file of a feature module under wwwroot (<c>/js/features/&lt;name&gt;.js</c>), as the layout links it.</summary>
+    public static string Path(string module) => $"~/js/features/{module}.js";
+
+    /// <summary>Marks a feature as needed by the page being rendered. Safe to call again (a partial rendered many times).</summary>
+    public static void Use(HttpContext context, string module)
+    {
+        if (context.Items[ItemsKey] is not SortedSet<string> used)
+            context.Items[ItemsKey] = used = new SortedSet<string>(StringComparer.Ordinal);
+        used.Add(module);
+    }
+
+    /// <summary>The features the page being rendered named, in a fixed order.</summary>
+    public static IReadOnlyCollection<string> Used(HttpContext context) =>
+        context.Items[ItemsKey] as SortedSet<string> ?? [];
+
+    /// <summary>For a view: <c>@{ Html.UseModule(PageModules.Sort); }</c>.</summary>
+    public static void UseModule(this IHtmlHelper html, string module) => Use(html.ViewContext.HttpContext, module);
+}

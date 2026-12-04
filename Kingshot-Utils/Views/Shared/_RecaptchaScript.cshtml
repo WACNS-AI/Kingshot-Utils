@@ -1,5 +1,5 @@
 @model Kingshot_Utils.Security.RecaptchaWidget?
-@* Google's script for the page's reCAPTCHA. A v3 key loads it with render=<key> (no widget; site.js asks for a token on submit). *@
+@* Google's script for the page's reCAPTCHA. A v3 key loads it with render=<key> (no widget; js/features/recaptcha.js asks for a token on submit). *@
 @if (Model is { } w)
 {
     if (w.Kind == Kingshot_Utils.Settings.RecaptchaKind.Score)

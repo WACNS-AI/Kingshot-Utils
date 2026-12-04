@@ -52,7 +52,7 @@
         + QueryString.Create(Context.Request.Query.Where(q => q.Key != "refreshed").SelectMany(q => q.Value.Select(v => new KeyValuePair<string, string?>(q.Key, v))));
 
     // Written only for a refresh still running (a null attribute value would still render as an empty attribute). The same attributes
-    // the fetching notice carries, so the one poller in site.js handles both.
+    // the fetching notice carries, so the one poller (js/lib/poll.js) handles both.
     var updatingAttributes = "";
     if (stillUpdating is not null)
     {
@@ -62,6 +62,7 @@
         // The layout writes the no-script reload into the head (the body is rendered before it), to this page without the flag.
         Context.Items[FetchingViewData.ReloadUrlItem] = returnUrl.ToString();
         Context.Items[FetchingViewData.ReloadSecondsItem] = polling.LivePollSeconds;
+        PageModules.Use(Context, PageModules.Refresh); // its code also follows a refresh that is still updating
     }
 }
 @if (age is not null || Model.DataTime is not null || Model.IsStale || decision is not null || flash is not null)
@@ -83,6 +84,7 @@
         {
             if (decision.Allowed)
             {
+                PageModules.Use(Context, PageModules.Refresh);
                 <form method="post" action="/refresh" class="data-status-form">
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="resourceKey" value="@key" />
