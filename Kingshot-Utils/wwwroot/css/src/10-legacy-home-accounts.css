@@ -1,3 +1,4 @@
+@layer pages {
 /* ------------------------------------------------------------ brand line -- */
 /* The stitched shield on the start side, the name beside it (DESIGN.md, Logo). */
 .brand-mark {
@@ -349,4 +350,4 @@
 .profile-avatar-link { flex: none; display: block; line-height: 0; border-radius: var(--ks-radius); }
 .stat[data-stat="coordinates"][data-gated="true"] { grid-column: 1 / -1; }
 .stat[data-gated="true"] dd { font-size: var(--ks-text-md); font-weight: 400; }
-
+}

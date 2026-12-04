@@ -1,3 +1,4 @@
+@layer pages {
 /* Account, plans, privacy and system pages */
 /* Account page. Tokens only; every class here is kc7-. */
 
@@ -299,4 +300,4 @@
   display: grid;
   gap: 4px;
 }
-
+}

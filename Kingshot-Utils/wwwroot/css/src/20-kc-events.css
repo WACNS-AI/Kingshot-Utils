@@ -1,3 +1,4 @@
+@layer pages {
 /* Event pages */
 .kc-ev-counts { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-block: 12px; }
 .kc-ev-left { margin-inline-start: auto; font-family: var(--ks-font-mono); font-variant-numeric: tabular-nums; color: var(--ks-gold-bright); white-space: nowrap; }
@@ -16,4 +17,4 @@
 .kc-ev-form .form-control, .kc-ev-form .form-select { min-block-size: 44px; }
 .kc-ev-note { border: 1px solid color-mix(in srgb, var(--ks-info) 40%, var(--ks-line)); background: color-mix(in srgb, var(--ks-info) 8%, var(--ks-panel)); }
 [dir="rtl"] .kc-ev-arrow { display: inline-block; transform: scaleX(-1); }
-
+}

@@ -1,3 +1,4 @@
+@layer components {
 /* ------------------------------------------------------------- controls -- */
 /* Buttons, form fields, tables, the dropdown menus, the badge and the alert. Every control is at least 44px tall.
    A button reads its colours from --btn-* custom properties, so a page can recolour one with a few lines
@@ -540,4 +541,5 @@ textarea.form-control-sm {
   background-color: transparent;
   border: 1px solid transparent;
   border-radius: var(--ks-radius);
+}
 }

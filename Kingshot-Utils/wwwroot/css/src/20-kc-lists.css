@@ -1,3 +1,4 @@
+@layer pages {
 /* Lists, the pager, folds and page weight */
 /* The pager: a row summary above a list of links. Every control is at least 44px square. */
 .kc-pager {
@@ -142,4 +143,4 @@ details[open] > .kc-fold-body {
   from { opacity: 0; transform: translateY(-6px); }
   to { opacity: 1; transform: none; }
 }
-
+}

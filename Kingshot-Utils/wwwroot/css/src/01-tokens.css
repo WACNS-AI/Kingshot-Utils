@@ -1,3 +1,4 @@
+@layer tokens {
 /* ---------------------------------------------------------------- tokens -- */
 :root {
   /* Surfaces: a near-black ground, raised panels, hairlines */
@@ -131,4 +132,4 @@
   --ks-z-popover: 1050;
   --ks-z-skip: 1100;
 }
-
+}

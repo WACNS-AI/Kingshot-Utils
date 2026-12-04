@@ -1,3 +1,4 @@
+@layer components {
 /* ------------------------------------------------------------------ shell -- */
 /* The header: near-black over the page glow, one gold hairline under it (mockup D). */
 .shell {
@@ -408,14 +409,6 @@ a.chip:hover .chip-text {
   text-transform: uppercase;
 }
 
-/* Letter-spacing and text-transform break Arabic joining; disable for lang=ar. */
-:lang(ar) .chronicle-title,
-:lang(ar) .section-head,
-:lang(ar) .admin-eyebrow {
-  letter-spacing: 0;
-  text-transform: none;
-}
-
 .meta {
   color: var(--ks-text-mute);
   font-size: var(--ks-text-sm);
@@ -646,10 +639,6 @@ a.chip:hover .chip-text {
 
 
 
-:lang(ar) .kc-more-heading {
-  letter-spacing: 0;
-}
-
 .kc-more-link {
   display: flex;
   align-items: center;
@@ -839,10 +828,4 @@ a.chip:hover .chip-text {
     --ks-content-max: 2200px;
   }
 }
-
-/* Arabic joins its letters: the Latin capitals and spacing of the site name do not apply. */
-:lang(ar) .brand-name {
-  letter-spacing: 0;
-  text-transform: none;
 }
-

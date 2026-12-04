@@ -1,3 +1,4 @@
+@layer pages {
 /* ----------------------------------------------------------- alliances -- */
 /* One wool colour per alliance: .ally-cN sets --ally from a series token. */
 .ally-c1 { --ally: var(--ks-series-1); }
@@ -317,4 +318,4 @@
 .event-time-label {
   margin-inline-end: 4px;
 }
-
+}

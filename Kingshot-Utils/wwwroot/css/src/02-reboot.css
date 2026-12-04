@@ -1,3 +1,4 @@
+@layer base {
 /* ------------------------------------------------------------ reboot -- */
 /* The browser-default resets the pages rely on: box model, margins, form font inheritance, table borders, hidden.
    Spacing here is in rem, as the pages were built against it; direction-aware values use logical properties. */
@@ -374,4 +375,5 @@ progress {
 
 [hidden] {
   display: none !important;
+}
 }

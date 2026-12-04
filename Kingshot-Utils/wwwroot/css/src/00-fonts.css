@@ -1,6 +1,16 @@
 /* Site stylesheet: custom properties, reboot, controls, layout shell.
    Colours are defined once as custom properties below; other rules reference them. */
 
+/* Every style rule below sits in one of these layers, listed lowest first. A later layer wins over an earlier one whatever
+   the selectors weigh, so a page rule no longer loses to a base rule by specificity.
+     tokens      custom properties
+     base        reboot and element defaults
+     components  buttons, form fields, tables, menus, grid (02-controls, 02-layout) and the shell (03-shell)
+     pages       the legacy blocks and every area (10-, 11- and 20- sources); they keep their old order among themselves
+     overrides   utilities, the Arabic joining rule and reduced motion
+   Folding the legacy blocks into per-family component files is a later task. */
+@layer tokens, base, components, pages, overrides;
+
 /* Self-hosted woff2 subsets (SIL OFL 1.1; licence files beside them). Rebuild: scripts/fonts/subset.ps1 */
 @font-face {
   font-family: "Readex Pro";

@@ -1,3 +1,4 @@
+@layer pages {
 /* --------------------------------------------------- panels and id forms -- */
 /* .panel: one surface for a form or a table. Never nest panels. */
 .panel {
@@ -167,4 +168,4 @@
   color: var(--ks-text-mute);
   font-weight: 400;
 }
-
+}

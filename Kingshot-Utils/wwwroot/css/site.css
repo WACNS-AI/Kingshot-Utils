@@ -3,6 +3,16 @@
 /* Site stylesheet: custom properties, reboot, controls, layout shell.
    Colours are defined once as custom properties below; other rules reference them. */
 
+/* Every style rule below sits in one of these layers, listed lowest first. A later layer wins over an earlier one whatever
+   the selectors weigh, so a page rule no longer loses to a base rule by specificity.
+     tokens      custom properties
+     base        reboot and element defaults
+     components  buttons, form fields, tables, menus, grid (02-controls, 02-layout) and the shell (03-shell)
+     pages       the legacy blocks and every area (10-, 11- and 20- sources); they keep their old order among themselves
+     overrides   utilities, the Arabic joining rule and reduced motion
+   Folding the legacy blocks into per-family component files is a later task. */
+@layer tokens, base, components, pages, overrides;
+
 /* Self-hosted woff2 subsets (SIL OFL 1.1; licence files beside them). Rebuild: scripts/fonts/subset.ps1 */
 @font-face {
   font-family: "Readex Pro";
@@ -36,6 +46,7 @@
   font-display: swap;
 }
 
+@layer tokens {
 /* ---------------------------------------------------------------- tokens -- */
 :root {
   /* Surfaces: a near-black ground, raised panels, hairlines */
@@ -169,7 +180,8 @@
   --ks-z-popover: 1050;
   --ks-z-skip: 1100;
 }
-
+}
+@layer base {
 /* ------------------------------------------------------------ reboot -- */
 /* The browser-default resets the pages rely on: box model, margins, form font inheritance, table borders, hidden.
    Spacing here is in rem, as the pages were built against it; direction-aware values use logical properties. */
@@ -547,6 +559,8 @@ progress {
 [hidden] {
   display: none !important;
 }
+}
+@layer components {
 /* ------------------------------------------------------------- controls -- */
 /* Buttons, form fields, tables, the dropdown menus, the badge and the alert. Every control is at least 44px tall.
    A button reads its colours from --btn-* custom properties, so a page can recolour one with a few lines
@@ -1090,6 +1104,8 @@ textarea.form-control-sm {
   border: 1px solid transparent;
   border-radius: var(--ks-radius);
 }
+}
+@layer components {
 /* ------------------------------------------------------------- layout -- */
 /* The twelve-column grid the advisor page lays its fields out on: .row with .col-12, .col-sm-6 and .col-lg-4 children.
    --gutter-x and --gutter-y are the gaps between columns and rows; .g-3 sets both to 1rem. */
@@ -1126,6 +1142,8 @@ textarea.form-control-sm {
   padding-inline-start: 0;
   list-style: none;
 }
+}
+@layer base {
 /* ------------------------------------------------------ base and browser -- */
 html {
   -webkit-text-size-adjust: 100%;
@@ -1194,7 +1212,8 @@ h1, h2, h3 {
 .skip-link:focus {
   inset-block-start: 8px;
 }
-
+}
+@layer components {
 /* ------------------------------------------------------------------ shell -- */
 /* The header: near-black over the page glow, one gold hairline under it (mockup D). */
 .shell {
@@ -1605,14 +1624,6 @@ a.chip:hover .chip-text {
   text-transform: uppercase;
 }
 
-/* Letter-spacing and text-transform break Arabic joining; disable for lang=ar. */
-:lang(ar) .chronicle-title,
-:lang(ar) .section-head,
-:lang(ar) .admin-eyebrow {
-  letter-spacing: 0;
-  text-transform: none;
-}
-
 .meta {
   color: var(--ks-text-mute);
   font-size: var(--ks-text-sm);
@@ -1843,10 +1854,6 @@ a.chip:hover .chip-text {
 
 
 
-:lang(ar) .kc-more-heading {
-  letter-spacing: 0;
-}
-
 .kc-more-link {
   display: flex;
   align-items: center;
@@ -2036,13 +2043,8 @@ a.chip:hover .chip-text {
     --ks-content-max: 2200px;
   }
 }
-
-/* Arabic joins its letters: the Latin capitals and spacing of the site name do not apply. */
-:lang(ar) .brand-name {
-  letter-spacing: 0;
-  text-transform: none;
 }
-
+@layer pages {
 /* ------------------------------------------------------------ sign-in -- */
 .signin {
   inline-size: min(100%, 26rem);
@@ -2502,7 +2504,8 @@ a.chip:hover .chip-text {
     max-inline-size: 28rem;
   }
 }
-
+}
+@layer pages {
 /* --------------------------------------------------- panels and id forms -- */
 /* .panel: one surface for a form or a table. Never nest panels. */
 .panel {
@@ -2672,7 +2675,8 @@ a.chip:hover .chip-text {
   color: var(--ks-text-mute);
   font-weight: 400;
 }
-
+}
+@layer pages {
 /* ------------------------------------------------------------ profile -- */
 .profile-head {
   display: flex;
@@ -3095,7 +3099,8 @@ th[aria-sort="descending"] .sort-up {
     grid-row: 1;
   }
 }
-
+}
+@layer pages {
 /* ----------------------------------------------------------- alliances -- */
 /* One wool colour per alliance: .ally-cN sets --ally from a series token. */
 .ally-c1 { --ally: var(--ks-series-1); }
@@ -3415,7 +3420,8 @@ th[aria-sort="descending"] .sort-up {
 .event-time-label {
   margin-inline-end: 4px;
 }
-
+}
+@layer pages {
 /* ------------------------------------------------------------ brand line -- */
 /* The stitched shield on the start side, the name beside it (DESIGN.md, Logo). */
 .brand-mark {
@@ -3767,7 +3773,8 @@ th[aria-sort="descending"] .sort-up {
 .profile-avatar-link { flex: none; display: block; line-height: 0; border-radius: var(--ks-radius); }
 .stat[data-stat="coordinates"][data-gated="true"] { grid-column: 1 / -1; }
 .stat[data-gated="true"] dd { font-size: var(--ks-text-md); font-weight: 400; }
-
+}
+@layer pages {
 /* ---- Admin logs (audit, traffic): filter grid, dense table, long details wrap ---- */
 .log-filters {
   display: grid;
@@ -4071,7 +4078,8 @@ th[aria-sort="descending"] .sort-up {
   max-inline-size: 24rem;
   margin-block-end: 12px;
 }
-
+}
+@layer pages {
 /* ---------------------------------------------------------- diagnostics -- */
 /* Error details: label/value pairs, then the stack trace, which always reads left to right. */
 .admin-facts {
@@ -4573,7 +4581,8 @@ a.chip::after {
   color: var(--ks-text-mute);
   font-size: var(--ks-text-sm);
 }
-
+}
+@layer pages {
 /* --- kc components --- */
 /* The Kingdom Command vocabulary. Later page redesigns build from these classes; colours come from the tokens. */
 
@@ -5171,7 +5180,8 @@ a.chip::after {
   opacity: 0; /* the animation raises it, so with animation off the dots vanish */
   animation: kc-ember 5s linear infinite;
 }
-
+}
+@layer pages {
 /* KvK pages (head to head, prep scores, result rows) */
 .kvk-hero { padding: 18px 16px 16px; }
 .kvk-hero--slim { padding-block: 14px; }
@@ -5265,7 +5275,8 @@ a.chip::after {
   .h2h-row { grid-template-columns: 6rem 5.5rem minmax(0, 1fr) minmax(0, 1fr) 5.5rem; grid-template-areas: "label hval hbar obar oval"; align-items: center; }
   .kvk-pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-
+}
+@layer pages {
 /* Lists, the pager, folds and page weight */
 /* The pager: a row summary above a list of links. Every control is at least 44px square. */
 .kc-pager {
@@ -5410,7 +5421,8 @@ details[open] > .kc-fold-body {
   from { opacity: 0; transform: translateY(-6px); }
   to { opacity: 1; transform: none; }
 }
-
+}
+@layer pages {
 /* The owner page shell: rail, sheet, panel header, Overview tiles, action bar */
 /* The owner page: a rail on wide screens, a top sheet on narrow ones, a panel header, Overview tiles, a sticky action bar. */
 
@@ -5834,7 +5846,8 @@ details[open] > .kc-fold-body {
   inline-size: 100%;
   margin-block-start: 16px;
 }
-
+}
+@layer pages {
 /* Event pages */
 .kc-ev-counts { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-block: 12px; }
 .kc-ev-left { margin-inline-start: auto; font-family: var(--ks-font-mono); font-variant-numeric: tabular-nums; color: var(--ks-gold-bright); white-space: nowrap; }
@@ -5853,7 +5866,8 @@ details[open] > .kc-fold-body {
 .kc-ev-form .form-control, .kc-ev-form .form-select { min-block-size: 44px; }
 .kc-ev-note { border: 1px solid color-mix(in srgb, var(--ks-info) 40%, var(--ks-line)); background: color-mix(in srgb, var(--ks-info) 8%, var(--ks-panel)); }
 [dir="rtl"] .kc-ev-arrow { display: inline-block; transform: scaleX(-1); }
-
+}
+@layer pages {
 /* The home page */
 /* The War Room, the gift card, the intel feed and the tool tiles on Home. Colours come from the tokens only. */
 
@@ -6250,7 +6264,8 @@ ol.kc-feed {
 .kc-tiles > .kc-tile:nth-child(4) { --kc-delay: 480ms; }
 .kc-tiles > .kc-tile:nth-child(5) { --kc-delay: 540ms; }
 .kc-tiles > .kc-tile:nth-child(6) { --kc-delay: 600ms; }
-
+}
+@layer pages {
 /* Scout: search, profiles, compare */
 .sc-hub {
   margin-bottom: 16px;
@@ -6706,7 +6721,8 @@ ol.kc-feed {
   font-size: inherit;
   line-height: inherit;
 }
-
+}
+@layer pages {
 /* Account, plans, privacy and system pages */
 /* Account page. Tokens only; every class here is kc7-. */
 
@@ -7008,7 +7024,8 @@ ol.kc-feed {
   display: grid;
   gap: 4px;
 }
-
+}
+@layer pages {
 /* Gift codes, watchlist and quiet states */
 /* Gift codes: a grid of equal-height cards, each code the whole copy button. */
 .kc-codes {
@@ -7239,7 +7256,8 @@ ol.kc-feed {
   font-size: var(--ks-text-sm);
   color: var(--ks-text-mute);
 }
-
+}
+@layer pages {
 /* The job status panel */
 .kc-jobs { margin-block: 16px; }
 .kc-job-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
@@ -7266,6 +7284,8 @@ ol.kc-feed {
 .kc-job-confirm-body { display: grid; gap: 8px; max-inline-size: 22rem; padding: 10px 12px; border: 1px solid var(--ks-line); border-radius: var(--ks-radius); background: var(--ks-panel); }
 .kc-job-confirm-body p { margin: 0; }
 .kc-jobs-unknown { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+}
+@layer overrides {
 /* ----------------------------------------------------------- utilities -- */
 /* Single-purpose helpers the views use. They state !important so a page rule never undoes them. */
 /* Present to screen readers and keyboards, gone from the screen */
@@ -7303,6 +7323,8 @@ ol.kc-feed {
 .align-self-end {
   align-self: flex-end !important;
 }
+}
+@layer overrides {
 /* Reduced motion, in one place. The first rule switches off every animation and transition; the rest are the rules the
    old per-area blocks held, kept as they were (a pressed admin item also drops its lift, which the first rule cannot). */
 @media (prefers-reduced-motion: reduce) {
@@ -7360,4 +7382,19 @@ ol.kc-feed {
   .sc-switch-item {
     transition: none;
   }
+}
+
+/* The Arabic Joining Rule: tracking and capitals break Arabic joining, so the Latin label styles are switched off under
+   lang=ar. They sit in the last layer so no area rule can bring the spacing back. */
+:lang(ar) .chronicle-title,
+:lang(ar) .section-head,
+:lang(ar) .admin-eyebrow,
+:lang(ar) .brand-name {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+:lang(ar) .kc-more-heading {
+  letter-spacing: 0;
+}
 }

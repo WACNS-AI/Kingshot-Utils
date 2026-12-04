@@ -1,3 +1,4 @@
+@layer pages {
 /* ------------------------------------------------------------ sign-in -- */
 .signin {
   inline-size: min(100%, 26rem);
@@ -457,4 +458,4 @@
     max-inline-size: 28rem;
   }
 }
-
+}

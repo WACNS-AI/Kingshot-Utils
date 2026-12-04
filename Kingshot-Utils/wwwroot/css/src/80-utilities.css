@@ -1,3 +1,4 @@
+@layer overrides {
 /* ----------------------------------------------------------- utilities -- */
 /* Single-purpose helpers the views use. They state !important so a page rule never undoes them. */
 /* Present to screen readers and keyboards, gone from the screen */
@@ -34,4 +35,5 @@
 
 .align-self-end {
   align-self: flex-end !important;
+}
 }

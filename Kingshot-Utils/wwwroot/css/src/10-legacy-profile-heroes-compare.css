@@ -1,3 +1,4 @@
+@layer pages {
 /* ------------------------------------------------------------ profile -- */
 .profile-head {
   display: flex;
@@ -420,4 +421,4 @@ th[aria-sort="descending"] .sort-up {
     grid-row: 1;
   }
 }
-
+}

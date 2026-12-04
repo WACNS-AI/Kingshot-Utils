@@ -1,3 +1,4 @@
+@layer pages {
 /* The owner page shell: rail, sheet, panel header, Overview tiles, action bar */
 /* The owner page: a rail on wide screens, a top sheet on narrow ones, a panel header, Overview tiles, a sticky action bar. */
 
@@ -421,4 +422,4 @@
   inline-size: 100%;
   margin-block-start: 16px;
 }
-
+}

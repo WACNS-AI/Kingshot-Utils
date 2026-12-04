@@ -1,3 +1,4 @@
+@layer components {
 /* ------------------------------------------------------------- layout -- */
 /* The twelve-column grid the advisor page lays its fields out on: .row with .col-12, .col-sm-6 and .col-lg-4 children.
    --gutter-x and --gutter-y are the gaps between columns and rows; .g-3 sets both to 1rem. */
@@ -33,4 +34,5 @@
 .list-unstyled {
   padding-inline-start: 0;
   list-style: none;
+}
 }
