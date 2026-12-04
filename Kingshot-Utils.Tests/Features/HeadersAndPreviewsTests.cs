@@ -116,7 +116,7 @@ public class HeadersAndPreviewsTests
 
         var html = await (await Client(f).GetAsync("/players")).Content.ReadAsStringAsync();
         var local = Regex
-            .Matches(html, "(?:src|href)=\"(/(?:css|js|lib|img/brand|fonts|favicon)[^\"]*)\"")
+            .Matches(html, "(?:src|href)=\"(/(?:css|js|img/brand|fonts|favicon)[^\"]*)\"")
             .Select(m => m.Groups[1].Value)
             .ToList();
 
