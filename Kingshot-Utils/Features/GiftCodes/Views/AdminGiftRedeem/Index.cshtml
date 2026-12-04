@@ -401,12 +401,14 @@
 
     @if (Model.Exits is { Count: > 0 } exitList)
     {
-        <section class="kc-panel kc-stack" aria-labelledby="redeem-exits">
-            <header class="kc-panel-head">
-                <h2 class="kc-panel-title" id="redeem-exits">@L["Admin.GiftRedeem.Exits"]</h2>
-            </header>
+        var restingExits = exitList.Count(e => e.CoolingUntilUtc is not null);
+        @* Closed by default so the list does not push the rest of the page down; it opens by itself while a connection is
+           resting, which is when the attention item links here (#redeem-exits). *@
+        <details class="kc-panel kc-fold" id="redeem-exits" open="@(restingExits > 0)" data-exits-fold>
+            <partial name="_AdminFold" model='(L["Admin.GiftRedeem.Exits"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.ExitsHint"].Value, Num(exitList.Count), Num(restingExits)))' />
+            <div class="kc-fold-body kc-stack">
             <p class="kc-panel-lede">@L["Admin.GiftRedeem.ExitsHelp"]</p>
-            <div class="kc-table-wrap" role="region" aria-labelledby="redeem-exits" tabindex="0">
+            <div class="kc-table-wrap" role="region" aria-label="@L["Admin.GiftRedeem.Exits"]" tabindex="0">
                 <table class="kc-table">
                     <thead>
                     <tr>
@@ -440,7 +442,8 @@
                     </tbody>
                 </table>
             </div>
-        </section>
+            </div>
+        </details>
     }
 
     <section class="kc-panel kc-stack" aria-labelledby="redeem-add-players">
