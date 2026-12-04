@@ -10,7 +10,7 @@ using static Microsoft.Playwright.Assertions;
 namespace Kingshot_Utils.Journeys.Screens;
 
 /// <summary>
-/// Saves a full-page screenshot of each page in <c>screens.txt</c> at a phone and a desktop width, in English and Arabic, so a
+/// Saves a full-page screenshot of each page in <c>screens.txt</c> at a phone, a tablet and a desktop width, in English and Arabic, so a
 /// redesign can be compared before and after. Opt-in: it runs only when <c>SCREENSHOTS_DIR</c> names a folder, and is skipped
 /// otherwise (see <see cref="ScreenshotFactAttribute"/>).
 /// </summary>
@@ -26,6 +26,8 @@ public sealed class ScreenshotTests(JourneySite site, Browser browser)
     [
         (JourneyPage.PhoneWidth, "en"),
         (JourneyPage.PhoneWidth, "ar"),
+        (JourneyPage.TabletWidth, "en"),
+        (JourneyPage.TabletWidth, "ar"),
         (JourneyPage.DesktopWidth, "en"),
         (JourneyPage.DesktopWidth, "ar"),
     ];
@@ -188,7 +190,7 @@ public sealed class ScreenshotTests(JourneySite site, Browser browser)
             </head>
             <body>
             <h1>Page screenshots</h1>
-            <p>Full-page captures at 390 px and 1280 px, in English and Arabic. Clocks are masked.</p>
+            <p>Full-page captures at 390 px, 1024 px and 1280 px, in English and Arabic. Clocks are masked.</p>
 
             """
         );
