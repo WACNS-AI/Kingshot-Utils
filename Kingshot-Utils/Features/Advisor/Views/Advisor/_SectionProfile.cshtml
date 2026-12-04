@@ -1,6 +1,6 @@
 @* Advisor form section "Profile and battle record": AllianceTag, AllianceName, PreferredLanguage, GovernorOffice, GovernorSkins, Kills, TroopLosses, TroopPower, BuildingPower, ResearchPower, GovernorGearPower, HeroPower, Vip, TruegoldLevel, AllianceRank, PowerRank, KillsRank, TownCenterRank, MysticTrialsStage, MigrantScore, BattleVictories, BattleDefeats, AttackerVictories, AttackerDefeats, DefenderVictories, DefenderDefeats, SuccessfulScouts, MapX, MapY. Posts the same names as before (Account.*). *@
 @using Kingshot_Utils.Features.Advisor
-@model Kingshot_Utils.Controllers.AdvisorPage
+@model Kingshot_Utils.Features.Advisor.AdvisorPage
 @{
     var a = Model.Account;
     var filled = AdvisorFormView.Filled(a.AllianceTag, a.AllianceName, a.PreferredLanguage, a.GovernorOffice, a.GovernorSkins, a.Kills, a.TroopLosses, a.TroopPower, a.BuildingPower, a.ResearchPower, a.GovernorGearPower, a.HeroPower, a.Vip, a.TruegoldLevel, a.AllianceRank, a.PowerRank, a.KillsRank, a.TownCenterRank, a.MysticTrialsStage, a.MigrantScore, a.BattleVictories, a.BattleDefeats, a.AttackerVictories, a.AttackerDefeats, a.DefenderVictories, a.DefenderDefeats, a.SuccessfulScouts, a.MapX, a.MapY);

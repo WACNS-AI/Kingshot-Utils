@@ -1,6 +1,6 @@
 @* Advisor form section "Upgrade goal": UpgradeGoal.Target, UpgradeGoal.TroopType, UpgradeGoal.Builders, UpgradeGoal.BuilderReadyUtc, UpgradeGoal.SecondBuilderReadyUtc, UpgradeGoal.DeadlineUtc. Posts the same names as before (Account.*). *@
 @using Kingshot_Utils.Features.Advisor
-@model Kingshot_Utils.Controllers.AdvisorPage
+@model Kingshot_Utils.Features.Advisor.AdvisorPage
 @{
     var a = Model.Account;
     var filled = AdvisorFormView.Filled(a.UpgradeGoal?.BuilderReadyUtc, a.UpgradeGoal?.SecondBuilderReadyUtc, a.UpgradeGoal?.DeadlineUtc);

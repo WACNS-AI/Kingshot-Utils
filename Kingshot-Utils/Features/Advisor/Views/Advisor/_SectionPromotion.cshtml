@@ -1,6 +1,6 @@
 @* Advisor form section "Troop promotion quote": Promotion.TroopType, Promotion.SourceTier, Promotion.TargetTier, Promotion.Count, Promotion.Bread, Promotion.Wood, Promotion.Stone, Promotion.Iron, Promotion.DurationMinutes, Promotion.PointsPerTroop, Promotion.CurrentPoints, Promotion.TargetPoints, Promotion.StartsUtc, Promotion.EndsUtc, Promotion.ScoringConfirmed. Posts the same names as before (Account.*). *@
 @using Kingshot_Utils.Features.Advisor
-@model Kingshot_Utils.Controllers.AdvisorPage
+@model Kingshot_Utils.Features.Advisor.AdvisorPage
 @{
     var a = Model.Account;
     var filled = AdvisorFormView.Filled(a.Promotion?.SourceTier, a.Promotion?.TargetTier, a.Promotion?.Count, a.Promotion?.Bread, a.Promotion?.Wood, a.Promotion?.Stone, a.Promotion?.Iron, a.Promotion?.DurationMinutes, a.Promotion?.PointsPerTroop, a.Promotion?.CurrentPoints, a.Promotion?.TargetPoints, a.Promotion?.StartsUtc, a.Promotion?.EndsUtc);

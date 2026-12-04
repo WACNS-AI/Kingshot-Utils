@@ -1,7 +1,7 @@
 @* The advisor: what the visitor gets (the plan and the events, at the content width) above what they enter (the account form,
    at the reading width). Each part is a partial in this folder: _Plan (and its _PlanRoute, _PlanPromotion, _PlanChecklist),
    _Events, and _Account with one partial per form section. *@
-@model Kingshot_Utils.Controllers.AdvisorPage
+@model Kingshot_Utils.Features.Advisor.AdvisorPage
 @{
     ViewData["Title"] = L["Advisor.Title"].Value;
     Func<object?, IHtmlContent> sections =

@@ -17,9 +17,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 
-namespace Kingshot_Utils.Controllers;
-
-public sealed record AdvisorPage(AdvisorAccount Account, AdvisorPlan Plan, CalendarItem? AllianceEvent, AdvisorKingdomEvent? KingdomEvent);
+namespace Kingshot_Utils.Features.Advisor.Controllers;
 
 [Authorize(AuthenticationSchemes = AuthSchemes.User)]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]

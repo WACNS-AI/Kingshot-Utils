@@ -2,7 +2,7 @@
    An entry grid, not a list: it stays a compact table on a phone (four narrow columns fit at 390px), so a tier reads across
    one row instead of one card per tier. *@
 @using Kingshot_Utils.Features.Advisor
-@model Kingshot_Utils.Controllers.AdvisorPage
+@model Kingshot_Utils.Features.Advisor.AdvisorPage
 @{
     var troops = Model.Account.Troops;
     var filled = troops.Count(tier => tier.Infantry is not null || tier.Cavalry is not null || tier.Archers is not null);
