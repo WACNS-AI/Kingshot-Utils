@@ -11,8 +11,8 @@
     string Iso(DateTime d) => d.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", inv);
     string Plain(DateTime d) => d.ToString("yyyy-MM-dd HH:mm", inv) + " UTC";
     bool Bad(string code) => Model.Errors.Contains(code);
-    // The field's own message is the same text the notice above lists for its code.
-    string? Err(params string[] codes) => codes.FirstOrDefault(Bad) is { } code ? L[$"Admin.GiftRedeem.Error.{code}"].Value : null;
+    // A field only says it needs attention; the notice above says what is wrong.
+    string? Err(params string[] codes) => codes.FirstOrDefault(Bad) is { } code ? L["Admin.Field.CheckValue"].Value : null;
     string Num(long v) => v.ToString("N0", CultureInfo.CurrentCulture);
     var pf = Model.PlayerList;
     var xf = Model.ProxyList;
@@ -39,7 +39,7 @@
     </div>
 }
 
-<div class="admin-panes">
+<div class="admin-panes kc-community">
     @if (Model.Errors.Count > 0)
     {
         <div class="notice notice--error admin-flash" role="alert" data-admin-errors="@string.Join(' ', Model.Errors)">
@@ -53,7 +53,7 @@
         </div>
     }
 
-    <p class="kc-note">@L["Admin.GiftRedeem.Help"] <a href="/admin/gift-codes">@L["Admin.Tab.GiftCodes"]</a> · <a href="/gift-codes/me">@L["Admin.GiftRedeem.PublicPage"]</a></p>
+    <p class="kc-panel-lede">@L["Admin.GiftRedeem.Help"] <a href="/admin/gift-codes">@L["Admin.Tab.GiftCodes"]</a> · <a href="/gift-codes/me">@L["Admin.GiftRedeem.PublicPage"]</a></p>
 
     <dl class="kc-stats" aria-label="@L["Admin.GiftRedeem.Status"]">
         <div class="kc-stat" data-redeem-state="@(Model.Paused ? "paused" : s.GiftRedeemEnabled ? "on" : "off")">
@@ -78,7 +78,7 @@
 
     @if (Model.Paused)
     {
-        <p class="kc-note" data-redeem-pause-reason="@Model.State.PauseReason">
+        <p class="kc-panel-lede" data-redeem-pause-reason="@Model.State.PauseReason">
             @L[$"Admin.GiftRedeem.PauseReason.{Model.State.PauseReason}"]
             @if (Model.State.PausedUntilUtc is { } until)
             {
@@ -87,7 +87,7 @@
         </p>
     }
 
-    <div class="kc-row-actions">
+    <div class="kc-actions">
         @if (Model.Paused)
         {
             <form method="post" action="/admin/gift-redeem/resume">
@@ -156,7 +156,7 @@
         <header class="kc-panel-head">
             <h2 class="kc-panel-title" id="proxies">@L["Admin.GiftRedeem.Proxies"]</h2>
         </header>
-        <p class="kc-note">@L["Admin.GiftRedeem.ProxiesHelp"]</p>
+        <p class="kc-panel-lede">@L["Admin.GiftRedeem.ProxiesHelp"]</p>
 
         @if (Model.ProxyTask is { Running: true } run)
         {
@@ -166,7 +166,7 @@
                 <span class="notice-swatch" aria-hidden="true"></span>
                 <div class="notice-text kc-stack">
                     <p><strong>@L[$"Admin.GiftRedeem.Task.{run.Kind}"]</strong> · <span data-rebuild-progress>@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.Task.Progress"].Value, Num(run.Done), Num(run.Total))</span></p>
-                    <p class="kc-note">@L["Admin.GiftRedeem.Task.Background"]</p>
+                    <p class="kc-panel-lede">@L["Admin.GiftRedeem.Task.Background"]</p>
                     <kc-confirm variant="secondary" trigger="@L["Admin.GiftRedeem.Task.Stop"].Value" question="@L["Admin.GiftRedeem.StopQuestion"].Value">
                         <form method="post" action="/admin/gift-redeem/proxies/stop">
                             @Html.AntiForgeryToken()
@@ -188,10 +188,10 @@
                     else if (last.Import is { } imp)
                     {
                         <p>@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.ImportSummary"].Value, Num(imp.Added), Num(imp.NotWorking), Num(imp.Known), Num(imp.Unreadable), Num(imp.TooMany + imp.Skipped))</p>
-                        @if (imp.Stopped) { <p class="kc-note">@L["Admin.GiftRedeem.Task.WasStopped"]</p> }
+                        @if (imp.Stopped) { <p class="kc-panel-lede">@L["Admin.GiftRedeem.Task.WasStopped"]</p> }
                         @if (last.Sources is { Count: > 0 } reads)
                         {
-                            <ul class="kc-plain-list kc-note">
+                            <ul class="kc-plain-list kc-small">
                                 @foreach (var read in reads)
                                 {
                                     <li data-proxy-source="@(read.Error is null ? "ok" : "failed")"><code dir="ltr">@read.Url</code> · @if (read.Error is null) { @string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.Source.Read"].Value, Num(read.Lines)) } else { @L["Admin.GiftRedeem.Source.Failed"] <span dir="ltr">@(L[$"Admin.GiftRedeem.Source.{read.Error}"].ResourceNotFound ? read.Error : L[$"Admin.GiftRedeem.Source.{read.Error}"].Value)</span> }</li>
@@ -218,7 +218,7 @@
                     else
                     {
                         <p>@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.Done.proxies-checked"].Value, Num(last.Working), Num(last.NotWorking))</p>
-                        @if (last.Stopped) { <p class="kc-note">@L["Admin.GiftRedeem.Task.WasStopped"]</p> }
+                        @if (last.Stopped) { <p class="kc-panel-lede">@L["Admin.GiftRedeem.Task.WasStopped"]</p> }
                     }
                     <form method="post" action="/admin/gift-redeem/proxies/dismiss">
                         @Html.AntiForgeryToken()
@@ -230,15 +230,15 @@
 
         @if (Model.Proxies is not { Count: > 0 } proxyEntries)
         {
-            <p class="kc-note" data-proxies-stored="0">@L["Admin.GiftRedeem.ProxiesNone"]</p>
+            <p class="kc-panel-lede" data-proxies-stored="0">@L["Admin.GiftRedeem.ProxiesNone"]</p>
         }
         else
         {
-            <p class="kc-note" data-proxies-stored="@proxyEntries.Count">@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.ProxiesStored"].Value, Num(proxyEntries.Count), Num(RedeemProxyList.MaxProxies(Model.Settings)))</p>
+            <p class="kc-panel-lede" data-proxies-stored="@proxyEntries.Count">@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.ProxiesStored"].Value, Num(proxyEntries.Count), Num(RedeemProxyList.MaxProxies(Model.Settings)))</p>
             var shownProxies = Model.ProxiesShown ?? proxyEntries;
             var working = proxyEntries.Count(e => e.Check is { Ok: true });
             var failing = proxyEntries.Count(e => e.Check is { Ok: false });
-            <div class="kc-row-actions">
+            <div class="kc-actions">
                 <form method="post" action="/admin/gift-redeem/proxies/check">
                     @Html.AntiForgeryToken()
                     <button type="submit" kc-button="secondary" kc-size="sm" kc-disabled="@taskRunning" data-proxies-check>@L["Admin.GiftRedeem.CheckAll"]</button>
@@ -305,7 +305,7 @@
                     </form>
                     @if (xf.Any)
                     {
-                        <p class="kc-note" data-proxies-matches="@shownProxies.Count">@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.Filter.Matches"].Value, Num(shownProxies.Count), Num(proxyEntries.Count))</p>
+                        <p class="kc-panel-lede" data-proxies-matches="@shownProxies.Count">@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.Filter.Matches"].Value, Num(shownProxies.Count), Num(proxyEntries.Count))</p>
                     }
                     @if (shownProxies.Count == 0)
                     {
@@ -340,12 +340,12 @@
                                             else if (p.Check.Ok)
                                             {
                                                 <span class="kc-chip kc-chip--win">@L["Admin.GiftRedeem.ProxyWorking"]</span>
-                                                @if (p.Check.LatencyMs is { } ms) { <span class="kc-note" dir="ltr"> · @Num(ms) ms</span> }
+                                                @if (p.Check.LatencyMs is { } ms) { <span class="kc-small" dir="ltr"> · @Num(ms) ms</span> }
                                             }
                                             else
                                             {
                                                 <span class="kc-chip kc-chip--enemy">@L["Admin.GiftRedeem.ProxyNotWorking"]</span>
-                                                <span class="kc-note" dir="ltr"> · @p.Check.Message</span>
+                                                <span class="kc-small" dir="ltr"> · @p.Check.Message</span>
                                             }
                                         </td>
                                         <td data-label="@L["Admin.GiftRedeem.ProxyChecked"]">@if (p.Check is { } c) { <time datetime="@Iso(c.CheckedUtc)" data-local="both">@Plain(c.CheckedUtc)</time> } else { <span>—</span> }</td>
@@ -403,7 +403,7 @@
             <header class="kc-panel-head">
                 <h2 class="kc-panel-title" id="redeem-exits">@L["Admin.GiftRedeem.Exits"]</h2>
             </header>
-            <p class="kc-note">@L["Admin.GiftRedeem.ExitsHelp"]</p>
+            <p class="kc-panel-lede">@L["Admin.GiftRedeem.ExitsHelp"]</p>
             <div class="kc-table-wrap" role="region" aria-labelledby="redeem-exits" tabindex="0">
                 <table class="kc-table">
                     <thead>
@@ -445,7 +445,7 @@
         <header class="kc-panel-head">
             <h2 class="kc-panel-title" id="redeem-add-players">@L["Admin.GiftRedeem.AddPlayers"]</h2>
         </header>
-        <p class="kc-note">@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.AddPlayersHelp"].Value, GiftCodePlayers.MaxOwnerIds)</p>
+        <p class="kc-panel-lede">@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.AddPlayersHelp"].Value, GiftCodePlayers.MaxOwnerIds)</p>
         <form method="post" action="/admin/gift-redeem/players/add" class="kc-stack" data-redeem-add-players>
             @Html.AntiForgeryToken()
             <kc-field label="@L["Admin.GiftRedeem.PlayerIds"].Value">
@@ -461,7 +461,7 @@
         <header class="kc-panel-head">
             <h2 class="kc-panel-title" id="rosters-title">@L["Admin.GiftRedeem.Rosters"]</h2>
         </header>
-        <p class="kc-note">@L["Admin.GiftRedeem.RostersHelp"]</p>
+        <p class="kc-panel-lede">@L["Admin.GiftRedeem.RostersHelp"]</p>
         <form method="post" action="/admin/gift-redeem/roster" class="kc-form" data-redeem-roster>
             @Html.AntiForgeryToken()
             <kc-field label="@L["Admin.GiftRedeem.Kingdom"].Value">
@@ -479,7 +479,7 @@
         <h3 class="kc-panel-title">@L["Admin.GiftRedeem.SyncList"]</h3>
         @if (s.GiftRedeemSyncAlliances.Count == 0)
         {
-            <p class="kc-note" data-sync-empty>@L["Admin.GiftRedeem.SyncEmpty"]</p>
+            <p class="kc-panel-lede" data-sync-empty>@L["Admin.GiftRedeem.SyncEmpty"]</p>
         }
         else
         {
@@ -498,7 +498,7 @@
                     </li>
                 }
             </ul>
-            <p class="kc-note">
+            <p class="kc-panel-lede">
                 @L["Admin.GiftRedeem.LastSync"]
                 @if (Model.State.LastSyncUtc is { } ls) { <time datetime="@Iso(ls)" data-local="both">@Plain(ls)</time> } else { <span>—</span> }
             </p>
@@ -561,7 +561,7 @@
                             }
                         </div>
                     </form>
-                    <p class="kc-note" data-players-matches="@Model.PlayerMatches">@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.Filter.Matches"].Value, Num(Model.PlayerMatches), Num(Model.Players))</p>
+                    <p class="kc-panel-lede" data-players-matches="@Model.PlayerMatches">@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.Filter.Matches"].Value, Num(Model.PlayerMatches), Num(Model.Players))</p>
                     @if (Model.Recent.Count == 0)
                     {
                         <div data-players-none-match>
@@ -586,7 +586,7 @@
                                 {
                                     <tr data-player="@p.GovernorId">
                                         <th scope="row" dir="ltr" data-label="@L["Admin.Removals.GovernorId"]"><a href="/gift-codes/me?id=@p.GovernorId"><code>@p.GovernorId</code></a></th>
-                                        <td dir="auto" data-label="@L["Admin.GiftRedeem.Name"]">@(p.Nickname ?? "—")@if (p.AllianceTag is { } tag) { <span class="kc-note" dir="ltr"> [@tag]</span> }@if (p.Kid is { } kid) { <span class="kc-note" dir="ltr"> #@kid.ToString(inv)</span> }</td>
+                                        <td dir="auto" data-label="@L["Admin.GiftRedeem.Name"]">@(p.Nickname ?? "—")@if (p.AllianceTag is { } tag) { <span class="kc-small" dir="ltr"> [@tag]</span> }@if (p.Kid is { } kid) { <span class="kc-small" dir="ltr"> #@kid.ToString(inv)</span> }</td>
                                         <td data-label="@L["Admin.GiftRedeem.Source"]">@L[$"Admin.GiftRedeem.Source.{p.Source}"]</td>
                                         <td data-label="@L["Admin.GiftCodes.SourceState"]">
                                             @if (p.Paused)
@@ -599,7 +599,7 @@
                                             }
                                         </td>
                                         <td>
-                                            <div class="kc-row-actions">
+                                            <div class="kc-actions">
                                                 <form method="post" action="/admin/gift-redeem/players/@p.GovernorId/@(p.Paused ? "resume" : "pause")">
                                                     @Html.AntiForgeryToken()
                                                     <button type="submit" kc-button="secondary" kc-size="sm">@L[p.Paused ? "Admin.GiftRedeem.Resume" : "Admin.GiftRedeem.Pause"]</button>
@@ -620,12 +620,12 @@
                     }
                     @if (Model.PlayerPages > 1)
                     {
-                        <nav class="kc-row-actions" aria-label="@L["Admin.Users.Pages"]" data-players-pager>
+                        <nav class="kc-actions" aria-label="@L["Admin.Users.Pages"]" data-players-pager>
                             @if (pf.Page > 1)
                             {
                                 <a kc-button="secondary" kc-size="sm" href="@PlayerPageUrl(pf.Page - 1)" rel="prev">@L["Admin.Users.Prev"]</a>
                             }
-                            <span class="kc-note">@string.Format(CultureInfo.CurrentCulture, L["Admin.Users.PageOf"].Value, Num(Math.Min(pf.Page, Model.PlayerPages)), Num(Model.PlayerPages))</span>
+                            <span class="kc-small">@string.Format(CultureInfo.CurrentCulture, L["Admin.Users.PageOf"].Value, Num(Math.Min(pf.Page, Model.PlayerPages)), Num(Model.PlayerPages))</span>
                             @if (pf.Page < Model.PlayerPages)
                             {
                                 <a kc-button="secondary" kc-size="sm" href="@PlayerPageUrl(pf.Page + 1)" rel="next">@L["Admin.Users.Next"]</a>
@@ -751,7 +751,7 @@
             <details class="kc-panel kc-fold" open="@(Model.Errors.Count > 0)">
                 <partial name="_AdminFold" model='(L["Admin.GiftRedeem.Advanced"].Value, (string?)null)' />
                 <div class="kc-fold-body kc-form">
-                    <p class="kc-note">@L["Admin.GiftRedeem.AdvancedHelp"]</p>
+                    <p class="kc-panel-lede">@L["Admin.GiftRedeem.AdvancedHelp"]</p>
                     <div class="kc-form-wide">
                         <kc-field label="@L["Admin.GiftRedeem.Set.Endpoint"].Value" error="@Err("Endpoint")">
                             <input id="gr-endpoint" name="endpoint" type="url" dir="ltr" required value="@f.Endpoint" />

@@ -3,6 +3,7 @@ using System.Net;
 using Kingshot_Utils.Events;
 using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.Admin;
+using static Kingshot_Utils.Tests.Admin.RenderedForm;
 
 namespace Kingshot_Utils.Tests.Events;
 
@@ -25,19 +26,21 @@ public class EventFormsTests
         var type = await env.TypeAsync();
         var html = await (await owner.GetAsync("/admin/events")).Content.ReadAsStringAsync();
 
-        var create = RenderedForm.Find(html, "/admin/events");
+        var create = One(html, "/admin/events");
         Assert.Equal(Sorted("typeId", "starts", "note"), create.Offered);
-        var created = await create
-            .With("typeId", type.Id.ToString(CultureInfo.InvariantCulture))
-            .With("starts", "2026-12-20T18:30")
-            .With("note", "Bring shields")
-            .PostAsync(owner, "/admin/events");
+        var created = await create.SubmitAsync(
+            owner,
+            "/admin/events",
+            Changes(("typeId", type.Id.ToString(CultureInfo.InvariantCulture)), ("starts", "2026-12-20T18:30"), ("note", "Bring shields"))
+        );
         Assert.Equal(HttpStatusCode.Redirect, created.StatusCode);
         var ev = (await env.Events.RecentAsync(env.Now.AddDays(-1), 5)).Single();
         Assert.Equal((type.Id, new DateTime(2026, 12, 20, 18, 30, 0), "Bring shields"), (ev.TypeId, ev.StartsUtc, ev.Note));
 
-        var form = RenderedForm.Find(html, "/admin/events/settings");
-        Assert.Equal(Sorted("whoMay",
+        var form = One(html, "/admin/events/settings");
+        Assert.Equal(
+            Sorted(
+                "whoMay",
                 "allianceTags",
                 "createAheadHours",
                 "reminderMinutes",
@@ -45,17 +48,25 @@ public class EventFormsTests
                 "dailyReset",
                 "recaptcha",
                 "intro",
-                "reliabilityMinEvents"), form.Offered);
-        var saved = await form.With("whoMay", "Anyone")
-            .With("allianceTags", "ABC, def")
-            .With("createAheadHours", "36")
-            .With("reminderMinutes", "20")
-            .With("calendarDays", "9")
-            .With("dailyReset", "03:30")
-            .With("recaptcha", "true")
-            .With("intro", "Sign up early")
-            .With("reliabilityMinEvents", "4")
-            .PostAsync(owner, "/admin/events");
+                "reliabilityMinEvents"
+            ),
+            form.Offered
+        );
+        var saved = await form.SubmitAsync(
+            owner,
+            "/admin/events",
+            Changes(
+                ("whoMay", "Anyone"),
+                ("allianceTags", "ABC, def"),
+                ("createAheadHours", "36"),
+                ("reminderMinutes", "20"),
+                ("calendarDays", "9"),
+                ("dailyReset", "03:30"),
+                ("recaptcha", "true"),
+                ("intro", "Sign up early"),
+                ("reliabilityMinEvents", "4")
+            )
+        );
         Assert.Equal("/admin/events?done=saved", saved.Headers.Location!.OriginalString);
         var s = await env.Get<ISiteSettingsService>().GetAsync();
         Assert.Equal(
@@ -75,7 +86,7 @@ public class EventFormsTests
 
         // An unticked box sends nothing, and the page then saves it as off.
         var again = await (await owner.GetAsync("/admin/events")).Content.ReadAsStringAsync();
-        var off = await RenderedForm.Find(again, "/admin/events/settings").Without("recaptcha").PostAsync(owner, "/admin/events");
+        var off = await One(again, "/admin/events/settings").SubmitAsync(owner, "/admin/events", Changes(("recaptcha", null)));
         Assert.Equal("/admin/events?done=saved", off.Headers.Location!.OriginalString);
         Assert.False((await env.Get<ISiteSettingsService>().GetAsync()).EventSignupRecaptcha);
     }
@@ -91,90 +102,101 @@ public class EventFormsTests
         await env.Signups.AddByOwnerAsync(ev, type, new SignupInput(Gid, null, null, null, null, null));
         var url = $"/admin/events/{ev.Id}";
 
-        var html = await (await owner.GetAsync(url)).Content.ReadAsStringAsync();
-        var closed = await RenderedForm.Find(html, url + "/state/close").PostAsync(owner, url);
-        Assert.Equal(HttpStatusCode.Redirect, closed.StatusCode);
+        async Task<string> Page() => await (await owner.GetAsync(url)).Content.ReadAsStringAsync();
+        var html = await Page();
+        Assert.Equal(HttpStatusCode.Redirect, (await One(html, url + "/state/close").SubmitAsync(owner, url)).StatusCode);
         Assert.True((await env.Events.GetAsync(ev.Id))!.Closed);
-        html = await (await owner.GetAsync(url)).Content.ReadAsStringAsync();
-        await RenderedForm.Find(html, url + "/state/reopen").PostAsync(owner, url);
+        await One(await Page(), url + "/state/reopen").SubmitAsync(owner, url);
         Assert.False((await env.Events.GetAsync(ev.Id))!.Closed);
-        await RenderedForm.Find(html, url + "/state/cancel").PostAsync(owner, url);
+        await One(await Page(), url + "/state/cancel").SubmitAsync(owner, url);
         Assert.True((await env.Events.GetAsync(ev.Id))!.Cancelled);
-        html = await (await owner.GetAsync(url)).Content.ReadAsStringAsync();
-        await RenderedForm.Find(html, url + "/state/uncancel").PostAsync(owner, url);
+        await One(await Page(), url + "/state/uncancel").SubmitAsync(owner, url);
         Assert.False((await env.Events.GetAsync(ev.Id))!.Cancelled);
 
-        var note = RenderedForm.Find(html, url + "/note");
+        html = await Page();
+        var note = One(html, url + "/note");
         Assert.Equal(Sorted("note"), note.Offered);
-        await note.With("note", "Rally at the gate").PostAsync(owner, url);
+        await note.SubmitAsync(owner, url, Changes(("note", "Rally at the gate")));
         Assert.Equal("Rally at the gate", (await env.Events.GetAsync(ev.Id))!.Note);
 
         var signup = (await env.Signups.ListAsync(ev.Id)).Single();
-        var attendance = RenderedForm.Find(html, $"{url}/signups/{signup.Id}/attendance");
-        await attendance.Pressing("attendance", "no_show").PostAsync(owner, url);
+        var attendance = One(html, $"{url}/signups/{signup.Id}/attendance");
+        await attendance.SubmitAsync(owner, url, pressed: [new("attendance", "joined")]);
+        Assert.Equal("joined", (await env.Signups.GetAsync(signup.Id))!.Attendance);
+        await attendance.SubmitAsync(owner, url, pressed: [new("attendance", "no_show")]);
         Assert.Equal("no_show", (await env.Signups.GetAsync(signup.Id))!.Attendance);
+        await attendance.SubmitAsync(owner, url, pressed: [new("attendance", "")]);
+        Assert.Null((await env.Signups.GetAsync(signup.Id))!.Attendance);
 
-        var add = RenderedForm.Find(html, url + "/signups");
+        var add = One(html, url + "/signups");
         Assert.Equal(Sorted("governorId"), add.Offered);
         env.KnowPlayer("987654321", name: "Bo");
-        await add.With("governorId", "987654321").PostAsync(owner, url);
+        await add.SubmitAsync(owner, url, Changes(("governorId", "987654321")));
         Assert.Equal(2, (await env.Signups.ListAsync(ev.Id)).Count);
 
-        // The lineup tools: suggest builds the places, a move form puts a player somewhere else.
-        await RenderedForm.Find(html, url + "/lineup/suggest").PostAsync(owner, url);
-        html = await (await owner.GetAsync(url)).Content.ReadAsStringAsync();
-        var move = RenderedForm.Find(html, url + "/lineup/move");
+        // The lineup tools: suggest builds the places, a move form puts a player somewhere else, publish and hide.
+        await One(await Page(), url + "/lineup/suggest").SubmitAsync(owner, url);
+        html = await Page();
+        var move = With(html, url + "/lineup/move")[0];
         Assert.Equal(Sorted("governorId", "place"), move.Offered);
-        var moved = await move.With("place", "bench").PostAsync(owner, url);
+        var moved = await move.SubmitAsync(owner, url, Changes(("place", "bench")));
         Assert.Equal(HttpStatusCode.Redirect, moved.StatusCode);
         var slots = await env.Get<LineupService>().GetAsync(ev.Id);
-        Assert.Contains(slots, s => s.GovernorId == move.Value("governorId") && s.Team == 0);
+        Assert.Contains(slots, s => s.GovernorId == move.ValueOf("governorId") && s.Team == 0);
 
-        html = await (await owner.GetAsync(url)).Content.ReadAsStringAsync();
-        var publish = await RenderedForm.Find(html, url + "/lineup/publish").PostAsync(owner, url);
-        Assert.Equal(HttpStatusCode.Redirect, publish.StatusCode);
+        await One(await Page(), url + "/lineup/publish").SubmitAsync(owner, url);
         Assert.NotNull((await env.Events.GetAsync(ev.Id))!.LineupPublishedUtc);
+        await One(await Page(), url + "/lineup/unpublish").SubmitAsync(owner, url);
+        Assert.Null((await env.Events.GetAsync(ev.Id))!.LineupPublishedUtc);
     }
 
     [Fact]
-    public async Task The_sign_up_edit_form_saves_every_answer_and_the_remove_form_removes()
+    public async Task The_sign_up_edit_form_saves_every_answer_the_type_asks_and_the_remove_form_removes()
     {
         using var env = new EventsEnv();
         env.KnowPlayer(Gid, name: "Ann", power: 55_000_000);
         var owner = await AdminSession.SignedInAsync(env.Site);
+        // A type that asks every question, so every field must be on the page.
+        var asking = (await env.TypeAsync()) with
+        {
+            AskAvailability = true,
+            AskTroopType = true,
+            AskTroopTier = true,
+            AskTruegold = true,
+            AskNote = true,
+        };
+        await env.Types.SaveAsync(asking);
         var ev = await env.EventAsync();
-        var type = await env.TypeAsync();
-        await env.Signups.AddByOwnerAsync(ev, type, new SignupInput(Gid, [18], null, null, null, null));
+        await env.Signups.AddByOwnerAsync(ev, asking, new SignupInput(Gid, [18], null, null, null, null));
         var signup = (await env.Signups.ListAsync(ev.Id)).Single();
         var url = $"/admin/events/{ev.Id}/signups/{signup.Id}";
         var html = await (await owner.GetAsync(url)).Content.ReadAsStringAsync();
 
-        var form = RenderedForm.Find(html, url);
-        Assert.Contains("hours", form.Names);
-        var edited = form.Without("hours").Pressing("hours", "19").Pressing("hours", "21");
-        if (form.Names.Contains("troopType"))
-            edited = edited.With("troopType", SignupService.TroopTypes[0]);
-        if (form.Names.Contains("troopTier"))
-            edited = edited.With("troopTier", "5");
-        if (form.Names.Contains("truegold"))
-            edited = edited.With("truegold", "3");
-        if (form.Names.Contains("note"))
-            edited = edited.With("note", "Ready at 19");
-        var saved = await edited.PostAsync(owner, url);
+        var form = One(html, url);
+        Assert.Equal(Sorted("hours", "troopType", "troopTier", "truegold", "note"), form.Offered);
+        var saved = await form.SubmitAsync(
+            owner,
+            url,
+            Changes(
+                ("hours", null),
+                ("troopType", SignupService.TroopTypes[0]),
+                ("troopTier", "5"),
+                ("truegold", "3"),
+                ("note", "Ready at 19")
+            ),
+            pressed: [new("hours", "19"), new("hours", "21")]
+        );
         Assert.Equal(HttpStatusCode.Redirect, saved.StatusCode);
         var after = (await env.Signups.GetAsync(signup.Id))!;
-        Assert.Equal([19, 21], after.Hours);
-        if (form.Names.Contains("troopType"))
-            Assert.Equal(SignupService.TroopTypes[0], after.TroopType);
-        if (form.Names.Contains("troopTier"))
-            Assert.Equal(5, after.TroopTier);
-        if (form.Names.Contains("truegold"))
-            Assert.Equal(3, after.Truegold);
-        if (form.Names.Contains("note"))
-            Assert.Equal("Ready at 19", after.Note);
+        Assert.Equal(
+            ("19,21", SignupService.TroopTypes[0], 5, 3, "Ready at 19"),
+            (string.Join(",", after.Hours), after.TroopType, after.TroopTier, after.Truegold, after.Note)
+        );
 
         var eventHtml = await (await owner.GetAsync($"/admin/events/{ev.Id}")).Content.ReadAsStringAsync();
-        await RenderedForm.Find(eventHtml, url + "/remove").PostAsync(owner, $"/admin/events/{ev.Id}");
+        var remove = One(eventHtml, url + "/remove");
+        Assert.True(remove.InsideConfirm);
+        await remove.SubmitAsync(owner, $"/admin/events/{ev.Id}");
         Assert.Empty(await env.Signups.ListAsync(ev.Id));
     }
 
@@ -184,9 +206,8 @@ public class EventFormsTests
         using var env = new EventsEnv();
         var owner = await AdminSession.SignedInAsync(env.Site);
 
-        var listHtml = await (await owner.GetAsync("/admin/event-types")).Content.ReadAsStringAsync();
         var newHtml = await (await owner.GetAsync("/admin/event-types/new")).Content.ReadAsStringAsync();
-        var form = RenderedForm.Find(newHtml, "/admin/event-types/new");
+        var form = One(newHtml, "/admin/event-types/new");
         Assert.Equal(
             Sorted(
                 "Name[en]",
@@ -211,31 +232,39 @@ public class EventFormsTests
                 "AskTruegold",
                 "AskNote",
                 "TroopTierMax",
-                "TruegoldMax"), form.Offered);
-        var created = await form.With("Name[en]", "Trap run")
-            .With("Name[ar]", "جولة الفخ")
-            .With("Description[en]", "Weekly trap")
-            .With("Description[ar]", "فخ أسبوعي")
-            .With("Slug", "trap-run")
-            .With("SortOrder", "7")
-            .With("Enabled", "true")
-            .With("DeadlineMinutes", "45")
-            .With("DurationMinutes", "90")
-            .With("MaxSignups", "40")
-            .With("RepeatEveryDays", "3")
-            .With("RepeatFirst", "2026-12-21T19:00")
-            .With("HasTeams", "true")
-            .With("Teams", "3")
-            .With("RowsPerTeam", "2")
-            .With("RowSize", "4")
-            .With("AskAvailability", "true")
-            .With("AskTroopType", "true")
-            .With("AskTroopTier", "true")
-            .With("AskTruegold", "true")
-            .With("AskNote", "true")
-            .With("TroopTierMax", "9")
-            .With("TruegoldMax", "6")
-            .PostAsync(owner, "/admin/event-types/new");
+                "TruegoldMax"
+            ),
+            form.Offered
+        );
+        var created = await form.SubmitAsync(
+            owner,
+            "/admin/event-types/new",
+            Changes(
+                ("Name[en]", "Trap run"),
+                ("Name[ar]", "جولة الفخ"),
+                ("Description[en]", "Weekly trap"),
+                ("Description[ar]", "فخ أسبوعي"),
+                ("Slug", "trap-run"),
+                ("SortOrder", "7"),
+                ("Enabled", "true"),
+                ("DeadlineMinutes", "45"),
+                ("DurationMinutes", "90"),
+                ("MaxSignups", "40"),
+                ("RepeatEveryDays", "3"),
+                ("RepeatFirst", "2026-12-21T19:00"),
+                ("HasTeams", "true"),
+                ("Teams", "3"),
+                ("RowsPerTeam", "2"),
+                ("RowSize", "4"),
+                ("AskAvailability", "true"),
+                ("AskTroopType", "true"),
+                ("AskTroopTier", "true"),
+                ("AskTruegold", "true"),
+                ("AskNote", "true"),
+                ("TroopTierMax", "9"),
+                ("TruegoldMax", "6")
+            )
+        );
         Assert.StartsWith("/admin/event-types?done=added", created.Headers.Location!.OriginalString);
         var type = (await env.Types.FindBySlugAsync("trap-run"))!;
         Assert.Equal(
@@ -258,18 +287,19 @@ public class EventFormsTests
         );
         Assert.Equal(new RepeatRule(3, new DateTime(2026, 12, 21, 19, 0, 0, DateTimeKind.Utc)), type.Repeat);
 
-        // The edit page shows what was saved, and posting it back unchanged saves the same thing.
         var editUrl = $"/admin/event-types/{type.Id}";
         var editHtml = await (await owner.GetAsync(editUrl)).Content.ReadAsStringAsync();
-        var edit = RenderedForm.Find(editHtml, editUrl);
-        Assert.Equal("جولة الفخ", edit.Value("Name[ar]"));
-        var changed = await edit.With("Name[en]", "Trap run II").Without("AskNote").With("Teams", "4").PostAsync(owner, editUrl);
+        var edit = One(editHtml, editUrl);
+        Assert.Equal("جولة الفخ", edit.ValueOf("Name[ar]"));
+        var changed = await edit.SubmitAsync(owner, editUrl, Changes(("Name[en]", "Trap run II"), ("AskNote", null), ("Teams", "4")));
         Assert.Equal("/admin/event-types?done=saved", changed.Headers.Location!.OriginalString);
         var after = (await env.Types.GetAsync(type.Id))!;
         Assert.Equal(("Trap run II", "جولة الفخ", false, 4), (after.Names["en"], after.Names["ar"], after.AskNote, after.Teams));
 
-        listHtml = await (await owner.GetAsync("/admin/event-types")).Content.ReadAsStringAsync();
-        await RenderedForm.Find(listHtml, editUrl + "/remove").PostAsync(owner, "/admin/event-types");
+        var listHtml = await (await owner.GetAsync("/admin/event-types")).Content.ReadAsStringAsync();
+        var remove = One(listHtml, editUrl + "/remove");
+        Assert.True(remove.InsideConfirm);
+        await remove.SubmitAsync(owner, "/admin/event-types");
         Assert.Null(await env.Types.GetAsync(type.Id));
     }
 }

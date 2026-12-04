@@ -17,7 +17,7 @@
 }
 <div class="admin">
 <partial name="_AdminHead" model='("events", Model.Done is { } d ? $"Admin.Events.Done.{d}" : (string?)null)' />
-<div class="admin-panes">
+<div class="admin-panes kc-community">
     @if (Model.Errors.Count > 0)
     {
         <div class="notice notice--error admin-flash" role="alert" data-admin-errors="@string.Join(' ', Model.Errors)">
@@ -30,7 +30,7 @@
             </ul>
         </div>
     }
-    <p class="kc-note"><a href="/admin/events">@L["Admin.Events.Back"]</a></p>
+    <p class="kc-panel-lede"><a href="/admin/events">@L["Admin.Events.Back"]</a></p>
 
     <section class="kc-panel kc-stack" aria-labelledby="event-title">
         <header class="kc-panel-head">
@@ -39,11 +39,11 @@
         </header>
         <dl class="kc-facts">
             <dt>@L["Events.Starts"]</dt>
-            <dd>@Html.LocalTime(UtcTime.Iso(ev.StartsUtc)) <span class="kc-note" dir="ltr">(@ev.StartsUtc.ToString("yyyy-MM-dd HH:mm", inv) UTC)</span></dd>
+            <dd>@Html.LocalTime(UtcTime.Iso(ev.StartsUtc)) <span class="kc-small" dir="ltr">(@ev.StartsUtc.ToString("yyyy-MM-dd HH:mm", inv) UTC)</span></dd>
             <dt>@L["Signups.Deadline"]</dt>
             <dd>@Html.LocalTime(UtcTime.Iso(ev.DeadlineUtc))</dd>
         </dl>
-        <div class="kc-row-actions">
+        <div class="kc-actions">
             <a kc-button="secondary" kc-size="sm" href="/sign-ups/@ev.Code">@L["Admin.Events.OpenPublic"]</a>
             <form method="post" action="/admin/events/@id/state/@(ev.Closed ? "reopen" : "close")">
                 @Html.AntiForgeryToken()
@@ -72,12 +72,12 @@
         <header class="kc-panel-head">
             <h2 class="kc-panel-title" id="share-title">@L["Admin.Events.Share"]</h2>
         </header>
-        <p class="kc-note"><a href="@Model.PageUrl" dir="ltr">@Model.PageUrl</a> <partial name="_CopyButton" model="@Model.PageUrl" /></p>
-        <p class="kc-note">@L["Admin.Events.NextLinkHelp"] <a href="/sign-ups/next/@t.Slug" dir="ltr">/sign-ups/next/@t.Slug</a></p>
+        <p class="kc-panel-lede"><a href="@Model.PageUrl" dir="ltr">@Model.PageUrl</a> <partial name="_CopyButton" model="@Model.PageUrl" /></p>
+        <p class="kc-panel-lede">@L["Admin.Events.NextLinkHelp"] <a class="kc-path" href="/sign-ups/next/@t.Slug" dir="ltr">/sign-ups/next/@t.Slug</a></p>
         <div>
             <img class="kc-qr" src="/sign-ups/@ev.Code/qr.svg" width="180" height="180" alt="@L["Signups.QrAlt", name]" loading="lazy" />
         </div>
-        <div class="kc-row-actions">
+        <div class="kc-actions">
             <button type="button" kc-button="primary" kc-size="sm" data-copy="@Model.ChatSummary" data-chat-summary>@L["Admin.Events.CopySummary"]</button>
             <a kc-button="secondary" kc-size="sm" href="/admin/events/@id/signups.csv" data-csv-link>@L["Admin.Events.Csv"]</a>
         </div>
@@ -143,11 +143,11 @@
                         <tr data-admin-signup="@s.GovernorId">
                             <th scope="row" class="kc-cell-name" data-label="@L["Admin.Events.Player"]">
                                 <span dir="auto">@(s.Nickname ?? "—")</span>
-                                @if (s.AllianceTag is { } tag) { <span class="kc-note" dir="ltr">[@tag]</span> }
-                                <br/><span class="kc-note" dir="ltr">@s.GovernorId</span>
+                                @if (s.AllianceTag is { } tag) { <span class="kc-small" dir="ltr">[@tag]</span> }
+                                <br/><span class="kc-small" dir="ltr">@s.GovernorId</span>
                                 @if (!s.Verified) { <span class="kc-chip kc-chip--ember" data-unverified>@L["Admin.Events.Unverified"]</span> }
                                 @if (s.Source == SignupService.SourceOwner) { <span class="kc-chip kc-chip--mute">@L["Admin.Events.AddedByOwner"]</span> }
-                                @if (s.Note is { } note) { <br/><span class="kc-note" dir="auto">@note</span> }
+                                @if (s.Note is { } note) { <br/><span class="kc-small" dir="auto">@note</span> }
                             </th>
                             <td class="kc-num" data-label="@L["Admin.Events.Power"]" data-value="@(s.Power?.ToString(inv))">@Html.CompactNumber(s.Power)</td>
                             @if (t.AskTroopType || t.AskTroopTier)
@@ -172,7 +172,7 @@
                                         <button type="submit" name="attendance" value="" kc-button="ghost" kc-size="sm">@L["Admin.Events.ClearAttendance"]</button>
                                     }
                                 </form>
-                                <span class="kc-note" data-reliability>
+                                <span class="kc-small" data-reliability>
                                     @if (Model.Reliability.TryGetValue(s.GovernorId, out var r))
                                     {
                                         @L["Admin.Events.ReliabilityValue", N(r.Joined), N(r.Marked)]
@@ -184,7 +184,7 @@
                                 </span>
                             </td>
                             <td>
-                                <div class="kc-row-actions">
+                                <div class="kc-actions">
                                     <a kc-button="secondary" kc-size="sm" href="/admin/events/@id/signups/@sid">@L["Admin.Events.Edit"]</a>
                                     <kc-confirm trigger="@L["Admin.Events.Remove"].Value" trigger-label="@($"{L["Admin.Events.Remove"].Value} {who}")" question="@L["Admin.Events.RemoveSignupQuestion"].Value">
                                         <form method="post" action="/admin/events/@id/signups/@sid/remove">
@@ -208,7 +208,7 @@
             <header class="kc-panel-head">
                 <h2 class="kc-panel-title" id="heat-title">@L["Admin.Events.Heatmap"]</h2>
             </header>
-            <p class="kc-note">@L["Admin.Events.HeatmapHelp"]</p>
+            <p class="kc-panel-lede">@L["Admin.Events.HeatmapHelp"]</p>
             <div class="col-chart" role="img" aria-label="@L["Admin.Events.Heatmap"]">
                 <span class="col-chart-max" aria-hidden="true">@N(Model.Heatmap.Max())</span>
                 <ol class="col-chart-bars">

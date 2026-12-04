@@ -10,8 +10,8 @@
     string Iso(DateTime d) => d.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", inv);
     string Plain(DateTime d) => d.ToString("yyyy-MM-dd HH:mm", inv) + " UTC";
     bool Bad(string code) => Model.Errors.Contains(code);
-    // The field's own message is the same text the notice above lists for its code.
-    string? Err(params string[] codes) => codes.FirstOrDefault(Bad) is { } code ? L[$"Admin.GiftCodes.Error.{code}"].Value : null;
+    // A field only says it needs attention; the notice above says what is wrong.
+    string? Err(params string[] codes) => codes.FirstOrDefault(Bad) is { } code ? L["Admin.Field.CheckValue"].Value : null;
     string Num(int v) => v.ToString("N0", CultureInfo.CurrentCulture);
 }
 
@@ -26,7 +26,7 @@
     </div>
 }
 
-<div class="admin-panes">
+<div class="admin-panes kc-community">
     @if (Model.Errors.Count > 0)
     {
         <div class="notice notice--error admin-flash" role="alert" data-admin-errors="@string.Join(' ', Model.Errors)">
@@ -40,7 +40,7 @@
         </div>
     }
 
-    <p class="kc-note">@L["Admin.GiftCodes.Help"] <a href="/gift-codes">@L["Admin.GiftCodes.PublicPage"]</a></p>
+    <p class="kc-panel-lede">@L["Admin.GiftCodes.Help"] <a href="/gift-codes">@L["Admin.GiftCodes.PublicPage"]</a></p>
 
     @* ------------------------------------------------------------ review queue *@
     <section class="kc-panel kc-stack" aria-labelledby="queue">
@@ -54,7 +54,7 @@
                 </form>
             }
         </header>
-        <p class="kc-note">@L["Admin.GiftCodes.QueueHelp"]</p>
+        <p class="kc-panel-lede">@L["Admin.GiftCodes.QueueHelp"]</p>
         @if (Model.Pending.Count == 0)
         {
             <div data-giftcodes-queue-empty>
@@ -83,7 +83,7 @@
                             <td class="kc-mute" data-label="@L["Admin.GiftCodes.FirstSeen"]"><time datetime="@Iso(c.FirstSeenUtc)" data-local="both">@Plain(c.FirstSeenUtc)</time></td>
                             <td class="kc-mute" data-label="@L["Admin.GiftCodes.Expires"]">@if (c.ExpiresUtc is { } e) { <time datetime="@Iso(e)" data-local="both">@Plain(e)</time> } else { <span>—</span> }</td>
                             <td>
-                                <div class="kc-row-actions">
+                                <div class="kc-actions">
                                     <form method="post" action="/admin/gift-codes/codes/@c.Id.ToString(inv)/approve">
                                         @Html.AntiForgeryToken()
                                         <button type="submit" kc-button="primary" kc-size="sm" data-code-approve>@L["Admin.GiftCodes.Approve"]</button>
@@ -195,7 +195,7 @@
             <header class="kc-panel-head">
                 <h2 class="kc-panel-title" id="inactive-title">@L["Admin.GiftCodes.Inactive"]</h2>
             </header>
-            <p class="kc-note">@L["Admin.GiftCodes.InactiveHelp"]</p>
+            <p class="kc-panel-lede">@L["Admin.GiftCodes.InactiveHelp"]</p>
             <ul class="kc-chip-list">
                 @foreach (var c in Model.Inactive)
                 {
@@ -210,7 +210,7 @@
         <header class="kc-panel-head">
             <h2 class="kc-panel-title" id="sources">@L["Admin.GiftCodes.Sources"]</h2>
         </header>
-        <p class="kc-note">@L["Admin.GiftCodes.SourcesHelp"]</p>
+        <p class="kc-panel-lede">@L["Admin.GiftCodes.SourcesHelp"]</p>
         <div class="kc-table-wrap" role="region" aria-labelledby="sources" tabindex="0">
             <table class="kc-table">
                 <thead>
@@ -229,19 +229,19 @@
                     <tr data-source="@id" data-source-state="@s.State.ToString().ToLowerInvariant()" data-source-enabled="@(s.Enabled ? "true" : "false")" data-source-trusted="@(s.Trusted ? "true" : "false")">
                         <th scope="row" data-label="@L["Admin.GiftCodes.SourceName"]">
                             <span dir="auto">@s.Name</span>
-                            <br/><a class="kc-note" href="@s.Url" rel="noopener noreferrer" target="_blank" dir="ltr">@s.Url</a>
-                            <br/><span class="kc-note"><code dir="ltr">@s.Kind</code>@if (s.StartMarker is { } sm) { <span dir="auto"> · “@sm”</span> }@if (s.EndMarker is { } em) { <span dir="auto"> → “@em”</span> }</span>
+                            <br/><a class="kc-small" href="@s.Url" rel="noopener noreferrer" target="_blank" dir="ltr">@s.Url</a>
+                            <br/><span class="kc-small"><code dir="ltr">@s.Kind</code>@if (s.StartMarker is { } sm) { <span dir="auto"> · “@sm”</span> }@if (s.EndMarker is { } em) { <span dir="auto"> → “@em”</span> }</span>
                         </th>
                         <td data-label="@L["Admin.GiftCodes.SourceState"]">
                             <span class="kc-chip @(s.State == SourceState.Ok ? "kc-chip--win" : s.State is SourceState.Failed or SourceState.Unavailable ? "kc-chip--enemy" : "kc-chip--mute")">@L[$"Admin.GiftCodes.State.{s.State}"]</span>
                             @if (!s.Enabled) { <span class="kc-chip kc-chip--mute">@L["Admin.GiftCodes.Disabled"]</span> }
                             @if (s.Trusted) { <span class="kc-chip kc-chip--info">@L["Admin.GiftCodes.Trusted"]</span> }
-                            @if (s.LastError is { } err) { <br/><span class="kc-note" dir="ltr">@err</span> }
+                            @if (s.LastError is { } err) { <br/><span class="kc-small" dir="ltr">@err</span> }
                         </td>
                         <td class="kc-mute" data-label="@L["Admin.GiftCodes.LastChecked"]">@if (s.LastCheckedUtc is { } lc) { <time datetime="@Iso(lc)" data-local="both">@Plain(lc)</time> } else { <span>—</span> }</td>
                         <td class="kc-num" data-label="@L["Admin.GiftCodes.Found"]">@(s.LastFound is { } n ? Num(n) : "—")</td>
                         <td>
-                            <div class="kc-row-actions">
+                            <div class="kc-actions">
                                 <form method="post" action="/admin/gift-codes/sources/@id/@(s.Enabled ? "disable" : "enable")">
                                     @Html.AntiForgeryToken()
                                     <button type="submit" kc-button="secondary" kc-size="sm">@L[s.Enabled ? "Admin.GiftCodes.Disable" : "Admin.GiftCodes.Enable"]</button>
@@ -297,7 +297,7 @@
                 <kc-field label="@L["Admin.GiftCodes.EndMarker"].Value" error="@Err("SourceMarker")">
                     <input id="src-end" name="endMarker" type="text" dir="auto" maxlength="@GiftCodeSourceStore.MaxMarker" value="@sf.EndMarker" />
                 </kc-field>
-                <p class="kc-note">@L["Admin.GiftCodes.MarkersHelp"]</p>
+                <p class="kc-panel-lede">@L["Admin.GiftCodes.MarkersHelp"]</p>
                 <div class="kc-form-wide">
                     <kc-check kind="checkbox" id="src-trusted" name="trusted" value="true" checked="@sf.Trusted" label="@L["Admin.GiftCodes.TrustedHelp"].Value" />
                 </div>
@@ -341,7 +341,7 @@
                     @foreach (var r in Model.Runs)
                     {
                         <tr data-run="@r.Id.ToString(inv)">
-                            <th scope="row" data-label="@L["Admin.GiftCodes.RunStarted"]"><time datetime="@Iso(r.StartedUtc)" data-local="both">@Plain(r.StartedUtc)</time> <span class="kc-note">· @L[$"Admin.GiftCodes.Trigger.{r.Trigger}"]</span></th>
+                            <th scope="row" data-label="@L["Admin.GiftCodes.RunStarted"]"><time datetime="@Iso(r.StartedUtc)" data-local="both">@Plain(r.StartedUtc)</time> <span class="kc-small">· @L[$"Admin.GiftCodes.Trigger.{r.Trigger}"]</span></th>
                             <td data-label="@L["Admin.GiftCodes.RunSources"]">@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftCodes.RunSourcesValue"].Value, Num(r.SourcesChecked), Num(r.SourcesFailed), Num(r.SourcesSkipped))</td>
                             <td class="kc-num" data-run-new data-label="@L["Admin.GiftCodes.RunNew"]">@Num(r.NewCodes)</td>
                             <td class="kc-num" data-label="@L["Admin.GiftCodes.RunDuplicate"]">@Num(r.DuplicateCodes)</td>
@@ -350,7 +350,7 @@
                                 <ul class="kc-plain-list">
                                     @foreach (var d in r.Details)
                                     {
-                                        <li><span dir="auto">@d.Name</span>: @L[$"Admin.GiftCodes.Outcome.{d.Outcome}"]@if (d.Outcome == "ok") { <span> · @string.Format(CultureInfo.CurrentCulture, L["Admin.GiftCodes.OutcomeFound"].Value, Num(d.Found), Num(d.New))</span> }@if (d.Error is { } de && d.Outcome != "ok") { <span class="kc-note" dir="ltr"> · @de</span> }</li>
+                                        <li><span dir="auto">@d.Name</span>: @L[$"Admin.GiftCodes.Outcome.{d.Outcome}"]@if (d.Outcome == "ok") { <span> · @string.Format(CultureInfo.CurrentCulture, L["Admin.GiftCodes.OutcomeFound"].Value, Num(d.Found), Num(d.New))</span> }@if (d.Error is { } de && d.Outcome != "ok") { <span class="kc-small" dir="ltr"> · @de</span> }</li>
                                     }
                                 </ul>
                             </td>
@@ -394,7 +394,7 @@
             <kc-field label="@L["Admin.GiftCodes.Set.ExpiryPlayer"].Value" error="@Err("ExpiryPlayer")">
                 <input id="gs-expiry-player" name="expiryCheckPlayer" type="text" inputmode="numeric" dir="ltr" autocomplete="off" value="@f.ExpiryCheckPlayer" />
             </kc-field>
-            <p class="kc-note" data-expiry-player="@(Model.ExpiryPlayer?.GovernorId ?? "none")">
+            <p class="kc-panel-lede" data-expiry-player="@(Model.ExpiryPlayer?.GovernorId ?? "none")">
                 @L["Admin.GiftCodes.Set.ExpiryPlayerHelp"]
                 @if (Model.ExpiryPlayer is { } ep)
                 {

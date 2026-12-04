@@ -1,50 +1,59 @@
-using System.Globalization;
 using System.Net;
 using Kingshot_Utils.GiftCodes;
 using Kingshot_Utils.GiftCodes.Redeem;
 using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.Admin;
 using Kingshot_Utils.Tests.Infrastructure;
+using static Kingshot_Utils.Tests.Admin.RenderedForm;
 
 namespace Kingshot_Utils.Tests.GiftCodes;
 
 /// <summary>
 /// The owner's gift-code pages post what they render: each form is read off the page, changed the way an owner would and
-/// posted with every field the page offered; the saved values are read back from the stores and the settings.
+/// posted with every field the page offered; the saved values and the visible effect are read back.
 /// </summary>
 public class GiftFormsTests
 {
+    private const string Gid = "123456789";
+
     private static List<string> Sorted(params string[] names) => [.. names.Order(StringComparer.Ordinal)];
+
+    private static async Task<string> PageAsync(AdminSession owner, string url) =>
+        await (await owner.GetAsync(url)).Content.ReadAsStringAsync();
 
     [Fact]
     public async Task The_gift_code_page_forms_add_a_code_a_source_and_save_the_settings()
     {
         using var env = new GiftCodeEnv();
         var owner = await AdminSession.SignedInAsync(env.Site);
-        var html = await (await owner.GetAsync("/admin/gift-codes")).Content.ReadAsStringAsync();
+        var html = await PageAsync(owner, "/admin/gift-codes");
 
-        var add = RenderedForm.Find(html, "/admin/gift-codes/codes");
+        var add = One(html, "/admin/gift-codes/codes");
         Assert.Equal(Sorted("code", "expires"), add.Offered);
-        await add.With("code", "FORM01").With("expires", "2026-12-31T08:45").PostAsync(owner, "/admin/gift-codes");
+        await add.SubmitAsync(owner, "/admin/gift-codes", Changes(("code", "FORM01"), ("expires", "2026-12-31T08:45")));
         var code = (await env.Codes.FindAsync("FORM01"))!;
         Assert.Equal(new DateTime(2026, 12, 31, 8, 45, 0, DateTimeKind.Utc), code.ExpiresUtc);
 
-        var source = RenderedForm.Find(html, "/admin/gift-codes/sources");
+        var source = One(html, "/admin/gift-codes/sources");
         Assert.Equal(Sorted("name", "url", "kind", "startMarker", "endMarker", "trusted"), source.Offered);
-        var added = await source
-            .With("name", "Fan wiki")
-            .With("url", "https://example.com/wiki-codes")
-            .With("kind", "section-list")
-            .With("startMarker", "Active codes")
-            .With("endMarker", "Expired codes")
-            .With("trusted", "true")
-            .PostAsync(owner, "/admin/gift-codes");
+        var added = await source.SubmitAsync(
+            owner,
+            "/admin/gift-codes",
+            Changes(
+                ("name", "Fan wiki"),
+                ("url", "https://example.com/wiki-codes"),
+                ("kind", "section-list"),
+                ("startMarker", "Active codes"),
+                ("endMarker", "Expired codes"),
+                ("trusted", "true")
+            )
+        );
         Assert.Equal("/admin/gift-codes?done=source-added", added.Headers.Location!.OriginalString);
         var saved = await env.SourceAsync("https://example.com/wiki-codes");
         Assert.Equal(("Fan wiki", "Active codes", "Expired codes", true), (saved.Name, saved.StartMarker, saved.EndMarker, saved.Trusted));
 
-        html = await (await owner.GetAsync("/admin/gift-codes")).Content.ReadAsStringAsync();
-        var settings = RenderedForm.Find(html, "/admin/gift-codes/settings");
+        html = await PageAsync(owner, "/admin/gift-codes");
+        var settings = One(html, "/admin/gift-codes/settings");
         Assert.Equal(
             Sorted(
                 "checkEnabled",
@@ -62,24 +71,28 @@ public class GiftFormsTests
             ),
             settings.Offered
         );
-        var ok = await settings
-            .With("checkEnabled", "true")
-            .With("autoPublishAll", "true")
-            .With("expiryCheckEnabled", "true")
-            .With("intervalMinutes", "45")
-            .With("newBadgeHours", "36")
-            .With("ShowPast", "true")
-            .With("unavailableRetryHours", "9")
-            .With("fetchTimeoutSeconds", "40")
-            .With("expiryCheckHours", "12")
-            .With("expiryCheckPlayer", "123456789")
-            .With("redeemPageUrl", "https://ks-giftcode.centurygame.com/")
-            .With("intro", "Codes are checked twice a day")
-            .PostAsync(owner, "/admin/gift-codes");
+        var ok = await settings.SubmitAsync(
+            owner,
+            "/admin/gift-codes",
+            Changes(
+                ("checkEnabled", "true"),
+                ("autoPublishAll", "true"),
+                ("expiryCheckEnabled", "true"),
+                ("intervalMinutes", "45"),
+                ("newBadgeHours", "36"),
+                ("ShowPast", "true"),
+                ("unavailableRetryHours", "9"),
+                ("fetchTimeoutSeconds", "40"),
+                ("expiryCheckHours", "12"),
+                ("expiryCheckPlayer", Gid),
+                ("redeemPageUrl", "https://ks-giftcode.centurygame.com/"),
+                ("intro", "Codes are checked twice a day")
+            )
+        );
         Assert.Equal("/admin/gift-codes?done=saved", ok.Headers.Location!.OriginalString);
         var s = await env.Get<ISiteSettingsService>().GetAsync();
         Assert.Equal(
-            (true, true, true, 45, 36, true, 9, 40, 12, "123456789", "Codes are checked twice a day"),
+            (true, true, true, 45, 36, true, 9, 40, 12, Gid, "Codes are checked twice a day"),
             (
                 s.GiftCodeCheckEnabled,
                 s.GiftCodeAutoPublishAll,
@@ -95,35 +108,72 @@ public class GiftFormsTests
             )
         );
 
-        // Source rows: each button posts its own form.
-        html = await (await owner.GetAsync("/admin/gift-codes")).Content.ReadAsStringAsync();
-        await RenderedForm.Find(html, $"/admin/gift-codes/sources/{saved.Id}/disable").PostAsync(owner, "/admin/gift-codes");
-        await RenderedForm.Find(html, $"/admin/gift-codes/sources/{saved.Id}/untrust").PostAsync(owner, "/admin/gift-codes");
+        // With the expiry check on and a code listed, the recheck form is on the page and asks the game again.
+        html = await PageAsync(owner, "/admin/gift-codes");
+        var recheck = await One(html, "/admin/gift-codes/codes/recheck-expiry").SubmitAsync(owner, "/admin/gift-codes");
+        Assert.Equal("/admin/gift-codes?done=expiry-recheck#codes", recheck.Headers.Location!.OriginalString);
+
+        // Source rows: each button posts its own form; the removals ask first.
+        await One(html, $"/admin/gift-codes/sources/{saved.Id}/disable").SubmitAsync(owner, "/admin/gift-codes");
+        await One(html, $"/admin/gift-codes/sources/{saved.Id}/untrust").SubmitAsync(owner, "/admin/gift-codes");
         var after = await env.SourceAsync("https://example.com/wiki-codes");
         Assert.False(after.Enabled);
         Assert.False(after.Trusted);
 
-        await RenderedForm.Find(html, $"/admin/gift-codes/codes/{code.Id}/end").PostAsync(owner, "/admin/gift-codes");
+        var end = One(html, $"/admin/gift-codes/codes/{code.Id}/end");
+        Assert.True(end.InsideConfirm);
+        await end.SubmitAsync(owner, "/admin/gift-codes");
         Assert.Empty(await env.Codes.ActiveAsync());
-        await RenderedForm.Find(html, $"/admin/gift-codes/sources/{saved.Id}/remove").PostAsync(owner, "/admin/gift-codes");
+        var remove = One(html, $"/admin/gift-codes/sources/{saved.Id}/remove");
+        Assert.True(remove.InsideConfirm);
+        await remove.SubmitAsync(owner, "/admin/gift-codes");
         Assert.DoesNotContain(await env.Sources.AllAsync(), x => x.Url == "https://example.com/wiki-codes");
     }
 
     [Fact]
-    public async Task The_queue_forms_approve_and_reject_each_code_and_approve_them_all()
+    public async Task The_check_now_form_runs_the_sources_and_logs_a_run()
+    {
+        using var env = new GiftCodeEnv().ServeDefaults();
+        var owner = await AdminSession.SignedInAsync(env.Site);
+        var html = await PageAsync(owner, "/admin/gift-codes");
+
+        var run = await One(html, "/admin/gift-codes/run").SubmitAsync(owner, "/admin/gift-codes");
+        Assert.Equal("/admin/gift-codes?done=checked#runs", run.Headers.Location!.OriginalString);
+        Assert.Single(await env.Checks.RecentRunsAsync(5));
+    }
+
+    [Fact]
+    public async Task The_queue_forms_approve_reject_and_approve_them_all()
     {
         using var env = new GiftCodeEnv();
         await env.Codes.RecordFoundAsync("QUEUED01", null, "Beebom", null, publish: false);
         await env.Codes.RecordFoundAsync("QUEUED02", null, "Beebom", null, publish: false);
         var owner = await AdminSession.SignedInAsync(env.Site);
-        var html = await (await owner.GetAsync("/admin/gift-codes")).Content.ReadAsStringAsync();
+        var html = await PageAsync(owner, "/admin/gift-codes");
         var q1 = (await env.Codes.FindAsync("QUEUED01"))!.Id;
         var q2 = (await env.Codes.FindAsync("QUEUED02"))!.Id;
 
-        Assert.Equal(HttpStatusCode.Redirect, (await RenderedForm.Find(html, $"/admin/gift-codes/codes/{q1}/approve").PostAsync(owner, "/admin/gift-codes")).StatusCode);
-        await RenderedForm.Find(html, $"/admin/gift-codes/codes/{q2}/reject").PostAsync(owner, "/admin/gift-codes");
+        await One(html, $"/admin/gift-codes/codes/{q1}/approve").SubmitAsync(owner, "/admin/gift-codes");
+        var reject = One(html, $"/admin/gift-codes/codes/{q2}/reject");
+        Assert.True(reject.InsideConfirm);
+        await reject.SubmitAsync(owner, "/admin/gift-codes");
         Assert.Equal(["QUEUED01"], (await env.Codes.ActiveAsync()).Select(c => c.Code));
-        Assert.Contains("/admin/gift-codes/codes/approve-all", html); // the one-press bulk form is on the page
+        Assert.Empty(await env.Codes.PendingAsync());
+    }
+
+    [Fact]
+    public async Task The_approve_all_form_publishes_the_queue_once_a_player_can_test_the_codes()
+    {
+        using var env = new RedeemEnv();
+        await env.Codes.RecordFoundAsync("GOOD001", RedeemEnv.T0.UtcDateTime.AddHours(1), "source", null, publish: false);
+        env.KnowPlayer(Gid);
+        Assert.Equal(RegisterResult.Registered, (await env.Players.RegisterSelfAsync(Gid)).Result);
+        var owner = await AdminSession.SignedInAsync(env.Site);
+        var html = await PageAsync(owner, "/admin/gift-codes");
+
+        var approved = await One(html, "/admin/gift-codes/codes/approve-all").SubmitAsync(owner, "/admin/gift-codes");
+        Assert.Equal("/admin/gift-codes?done=approved-all#queue", approved.Headers.Location!.OriginalString);
+        Assert.Empty(await env.Codes.PendingAsync());
     }
 
     [Fact]
@@ -131,9 +181,9 @@ public class GiftFormsTests
     {
         using var env = new RedeemEnv();
         var owner = await AdminSession.SignedInAsync(env.Site);
-        var html = await (await owner.GetAsync("/admin/gift-redeem")).Content.ReadAsStringAsync();
+        var html = await PageAsync(owner, "/admin/gift-redeem");
 
-        var form = RenderedForm.Find(html, "/admin/gift-redeem/settings");
+        var form = One(html, "/admin/gift-redeem/settings");
         Assert.Equal(
             Sorted(
                 "enabled",
@@ -164,33 +214,37 @@ public class GiftFormsTests
             ),
             form.Offered
         );
-        var saved = await form
-            .With("enabled", "true")
-            .With("perMinute", "25")
-            .With("maxRetries", "4")
-            .With("retryDelayMinutes", "7")
-            .With("parallelCalls", "6")
-            .With("proxyMaxRestMinutes", "45")
-            .With("pauseAfterInvalid", "5")
-            .With("syncHours", "18")
-            .With("rosterSyncPaused", "true")
-            .With("syncLeavers", "Remove")
-            .With("whoMayRegister", "HomeKingdom")
-            .With("allianceTags", "AAA, bbb")
-            .With("recaptchaEnabled", "true")
-            .With("recaptchaKind", "Score")
-            .With("recaptchaSiteKey", "form-site-key")
-            .With("recaptchaSecret", "form-secret")
-            .With("recaptchaMinScore", "0.7")
-            .With("useDirect", "true")
-            .With("proxyCheckUrl", "https://check.example.com/")
-            .With("proxyCheckSeconds", "11")
-            .With("proxyCheckParallel", "9")
-            .With("proxyMax", "70")
-            .With("proxySourceSeconds", "20")
-            .With("endpoint", "https://example.com/api/gift_code")
-            .With("signingKey", "key-from-the-form")
-            .PostAsync(owner, "/admin/gift-redeem");
+        var saved = await form.SubmitAsync(
+            owner,
+            "/admin/gift-redeem",
+            Changes(
+                ("enabled", "true"),
+                ("perMinute", "25"),
+                ("maxRetries", "4"),
+                ("retryDelayMinutes", "7"),
+                ("parallelCalls", "6"),
+                ("proxyMaxRestMinutes", "45"),
+                ("pauseAfterInvalid", "5"),
+                ("syncHours", "18"),
+                ("rosterSyncPaused", "true"),
+                ("syncLeavers", "Remove"),
+                ("whoMayRegister", "HomeKingdom"),
+                ("allianceTags", "AAA, bbb"),
+                ("recaptchaEnabled", "true"),
+                ("recaptchaKind", "Score"),
+                ("recaptchaSiteKey", "form-site-key"),
+                ("recaptchaSecret", "form-secret"),
+                ("recaptchaMinScore", "0.7"),
+                ("useDirect", "true"),
+                ("proxyCheckUrl", "https://check.example.com/"),
+                ("proxyCheckSeconds", "11"),
+                ("proxyCheckParallel", "9"),
+                ("proxyMax", "70"),
+                ("proxySourceSeconds", "20"),
+                ("endpoint", "https://example.com/api/gift_code"),
+                ("signingKey", "key-from-the-form")
+            )
+        );
         Assert.Equal("/admin/gift-redeem?done=saved", saved.Headers.Location!.OriginalString);
         var s = await env.Get<ISiteSettingsService>().GetAsync();
         Assert.Equal(
@@ -228,9 +282,12 @@ public class GiftFormsTests
         Assert.Equal(("https://example.com/api/gift_code", "key-from-the-form"), (s.GiftRedeemEndpoint, s.GiftRedeemSigningKey));
 
         // The page offers the saved values back, and the secret stays out of it.
-        var again = await (await owner.GetAsync("/admin/gift-redeem")).Content.ReadAsStringAsync();
-        var form2 = RenderedForm.Find(again, "/admin/gift-redeem/settings");
-        Assert.Equal(("25", "Remove", "HomeKingdom", "AAA, bbb"), (form2.Value("perMinute"), form2.Value("syncLeavers"), form2.Value("whoMayRegister"), form2.Value("allianceTags")));
+        var again = await PageAsync(owner, "/admin/gift-redeem");
+        var form2 = One(again, "/admin/gift-redeem/settings");
+        Assert.Equal(
+            ("25", "Remove", "HomeKingdom", "AAA, bbb"),
+            (form2.ValueOf("perMinute"), form2.ValueOf("syncLeavers"), form2.ValueOf("whoMayRegister"), form2.ValueOf("allianceTags"))
+        );
         Assert.DoesNotContain("form-secret", again);
     }
 
@@ -239,78 +296,162 @@ public class GiftFormsTests
     {
         using var env = new RedeemEnv();
         env.MightPulse.Alliance.Returns(TestFixtures.Load<Kingshot_Utils.MightPulse.Dtos.AllianceDto>("alliance_full.json"));
-        env.KnowPlayer("123456789", name: "Ann");
+        env.KnowPlayer(Gid, name: "Ann");
         var owner = await AdminSession.SignedInAsync(env.Site);
-        var html = await (await owner.GetAsync("/admin/gift-redeem")).Content.ReadAsStringAsync();
+        var html = await PageAsync(owner, "/admin/gift-redeem");
 
-        var ids = RenderedForm.Find(html, "/admin/gift-redeem/players/add");
+        var ids = One(html, "/admin/gift-redeem/players/add");
         Assert.Equal(Sorted("ids"), ids.Offered);
-        var added = await ids.With("ids", "123456789").PostAsync(owner, "/admin/gift-redeem");
+        var added = await ids.SubmitAsync(owner, "/admin/gift-redeem", Changes(("ids", Gid)));
         Assert.StartsWith("/admin/gift-redeem?done=players-added&n=1", added.Headers.Location!.OriginalString);
-        Assert.NotNull(await env.Players.GetAsync("123456789"));
+        Assert.NotNull(await env.Players.GetAsync(Gid));
 
-        var roster = RenderedForm.Find(html, "/admin/gift-redeem/roster");
+        var roster = One(html, "/admin/gift-redeem/roster");
         Assert.Equal(Sorted("kid", "tag"), roster.Offered);
-        var registered = await roster.With("kid", "1241").With("tag", "NAM").PostAsync(owner, "/admin/gift-redeem");
+        var registered = await roster.SubmitAsync(owner, "/admin/gift-redeem", Changes(("kid", "1241"), ("tag", "NAM")));
         Assert.StartsWith("/admin/gift-redeem?done=roster&n=", registered.Headers.Location!.OriginalString);
         Assert.NotNull(await env.Players.GetAsync("182042648"));
         // The roster form's second button posts the same two fields to the sync address.
-        var sync = await roster.With("kid", "1241").With("tag", "NAM").PostWith("/admin/gift-redeem/sync").PostAsync(owner, "/admin/gift-redeem");
+        var sync = await roster.SubmitAsync(
+            owner,
+            "/admin/gift-redeem",
+            Changes(("kid", "1241"), ("tag", "NAM")),
+            action: "/admin/gift-redeem/sync"
+        );
         Assert.Equal("/admin/gift-redeem?done=sync-added", sync.Headers.Location!.OriginalString);
         Assert.Equal(["1241/NAM"], (await env.Get<ISiteSettingsService>().GetAsync()).GiftRedeemSyncAlliances);
 
-        html = await (await owner.GetAsync("/admin/gift-redeem")).Content.ReadAsStringAsync();
-        var drop = RenderedForm.Find(html, "/admin/gift-redeem/sync/remove");
-        Assert.Equal(Sorted("entry"), drop.Offered);
-        Assert.Equal("1241/NAM", drop.Value("entry"));
+        html = await PageAsync(owner, "/admin/gift-redeem");
+        await One(html, $"/admin/gift-redeem/players/{Gid}/pause").SubmitAsync(owner, "/admin/gift-redeem");
+        Assert.True((await env.Players.GetAsync(Gid))!.Paused);
+        html = await PageAsync(owner, "/admin/gift-redeem");
+        await One(html, $"/admin/gift-redeem/players/{Gid}/resume").SubmitAsync(owner, "/admin/gift-redeem");
+        Assert.False((await env.Players.GetAsync(Gid))!.Paused);
 
-        await RenderedForm.Find(html, "/admin/gift-redeem/players/123456789/pause").PostAsync(owner, "/admin/gift-redeem");
-        Assert.True((await env.Players.GetAsync("123456789"))!.Paused);
-        html = await (await owner.GetAsync("/admin/gift-redeem")).Content.ReadAsStringAsync();
-        await RenderedForm.Find(html, "/admin/gift-redeem/players/123456789/resume").PostAsync(owner, "/admin/gift-redeem");
-        Assert.False((await env.Players.GetAsync("123456789"))!.Paused);
-
-        await RenderedForm.Find(html, "/admin/gift-redeem/pause").PostAsync(owner, "/admin/gift-redeem");
+        await One(html, "/admin/gift-redeem/pause").SubmitAsync(owner, "/admin/gift-redeem");
         Assert.Equal(GiftRedeemService.PauseOwner, (await env.Queue.StateAsync()).PauseReason);
-        html = await (await owner.GetAsync("/admin/gift-redeem")).Content.ReadAsStringAsync();
-        await RenderedForm.Find(html, "/admin/gift-redeem/resume").PostAsync(owner, "/admin/gift-redeem");
+        html = await PageAsync(owner, "/admin/gift-redeem");
+        await One(html, "/admin/gift-redeem/resume").SubmitAsync(owner, "/admin/gift-redeem");
         Assert.Null((await env.Queue.StateAsync()).PauseReason);
 
-        await RenderedForm.Find(html, "/admin/gift-redeem/players/123456789/remove").PostAsync(owner, "/admin/gift-redeem");
-        Assert.Null(await env.Players.GetAsync("123456789"));
+        html = await PageAsync(owner, "/admin/gift-redeem");
+        var syncNow = await One(html, "/admin/gift-redeem/sync/run").SubmitAsync(owner, "/admin/gift-redeem");
+        Assert.StartsWith("/admin/gift-redeem?done=synced", syncNow.Headers.Location!.OriginalString);
+
+        html = await PageAsync(owner, "/admin/gift-redeem");
+        var drop = One(html, "/admin/gift-redeem/sync/remove");
+        Assert.Equal(Sorted("entry"), drop.Offered);
+        Assert.True(drop.InsideConfirm);
+        var dropped = await drop.SubmitAsync(owner, "/admin/gift-redeem");
+        Assert.Equal("/admin/gift-redeem?done=sync-removed", dropped.Headers.Location!.OriginalString);
+        Assert.Empty((await env.Get<ISiteSettingsService>().GetAsync()).GiftRedeemSyncAlliances);
+
+
+        var removeId = One(html, $"/admin/gift-redeem/players/{Gid}/remove");
+        Assert.True(removeId.InsideConfirm);
+        await removeId.SubmitAsync(owner, "/admin/gift-redeem");
+        Assert.Null(await env.Players.GetAsync(Gid));
     }
 
     [Fact]
-    public async Task The_proxy_forms_import_a_list_and_each_row_removes_its_proxy()
+    public async Task The_players_filter_is_a_get_form_that_keeps_the_proxy_filter()
+    {
+        using var env = new RedeemEnv();
+        env.KnowPlayer(Gid, name: "Ann");
+        env.KnowPlayer("987654321", name: "Bo");
+        foreach (var (id, name) in new[] { (Gid, "Ann"), ("987654321", "Bo") })
+            await env.Db.ExecuteAsync(
+                "INSERT INTO gift_code_players (governor_id, kid, nickname, alliance_tag, source, paused, created_utc, updated_utc) VALUES (@id, 1241, @name, 'NAM', 'owner', 0, @now, @now)",
+                new { id, name, now = RedeemEnv.T0.UtcDateTime }
+            );
+        var owner = await AdminSession.SignedInAsync(env.Site);
+        var html = await PageAsync(owner, "/admin/gift-redeem?xq=203");
+
+        var filter = One(html, "/admin/gift-redeem#players");
+        Assert.Equal("get", filter.Method);
+        Assert.Equal(Sorted("pq", "ps", "psrc", "xq"), filter.Offered); // the proxy filter's text rides along as a hidden field
+        Assert.Equal("203", filter.ValueOf("xq"));
+        var result = await PageAsync(owner, "/admin/gift-redeem?pq=Bo&xq=203");
+        Assert.Contains("data-players-matches=\"1\"", result);
+        Assert.Contains("data-player=\"987654321\"", result);
+        Assert.DoesNotContain($"data-player=\"{Gid}\"", result);
+    }
+
+    [Fact]
+    public async Task The_proxy_forms_import_a_list_stop_a_run_dismiss_its_result_and_each_row_removes_its_proxy()
     {
         using var env = new RedeemEnv();
         var owner = await AdminSession.SignedInAsync(env.Site);
-        var html = await (await owner.GetAsync("/admin/gift-redeem")).Content.ReadAsStringAsync();
+        var html = await PageAsync(owner, "/admin/gift-redeem");
 
-        var import = RenderedForm.Find(html, "/admin/gift-redeem/proxies/import");
-        Assert.Equal(Sorted("proxies", "urls", "type"), import.Offered);
-        var started = await import.With("proxies", "203.0.113.7:1080\n203.0.113.8:1080").With("urls", "").With("type", "socks5").PostAsync(owner, "/admin/gift-redeem");
+        var import = One(html, "/admin/gift-redeem/proxies/import");
+        Assert.Equal(Sorted("proxies", "file", "urls", "type"), import.Offered);
+        var started = await import.SubmitAsync(
+            owner,
+            "/admin/gift-redeem",
+            Changes(("proxies", "203.0.113.7:1080\n203.0.113.8:1080"), ("urls", ""), ("type", "socks5"))
+        );
         Assert.Equal("/admin/gift-redeem?done=proxies-started#proxies", started.Headers.Location!.OriginalString);
         await env.Get<RedeemProxyTasks>().Completion;
 
-        html = await (await owner.GetAsync("/admin/gift-redeem")).Content.ReadAsStringAsync();
+        // The finished run's notice has a Dismiss form.
+        html = await PageAsync(owner, "/admin/gift-redeem");
+        var dismissed = await One(html, "/admin/gift-redeem/proxies/dismiss").SubmitAsync(owner, "/admin/gift-redeem");
+        Assert.Equal("/admin/gift-redeem#proxies", dismissed.Headers.Location!.OriginalString);
+
+        html = await PageAsync(owner, "/admin/gift-redeem");
         var list = env.Get<RedeemProxyList>();
         var entries = list.Entries(await env.Get<ISiteSettingsService>().GetAsync());
         Assert.Equal(2, entries.Count);
 
         // The filter is a GET form that keeps the other list's filters as hidden fields.
-        var filter = RenderedForm.Find(html, "/admin/gift-redeem#proxies");
+        var filter = One(html, "/admin/gift-redeem#proxies");
+        Assert.Equal("get", filter.Method);
         Assert.Contains("xq", filter.Offered);
         Assert.Contains("xs", filter.Offered);
         Assert.Contains("xt", filter.Offered);
 
-        await RenderedForm.Find(html, "/admin/gift-redeem/proxies/check").PostAsync(owner, "/admin/gift-redeem");
+        await One(html, "/admin/gift-redeem/proxies/check").SubmitAsync(owner, "/admin/gift-redeem");
         await env.Get<RedeemProxyTasks>().Completion;
-        await RenderedForm.Find(html, "/admin/gift-redeem/proxies/prune").PostAsync(owner, "/admin/gift-redeem");
+        var prune = One(html, "/admin/gift-redeem/proxies/prune");
+        Assert.True(prune.InsideConfirm);
+        await prune.SubmitAsync(owner, "/admin/gift-redeem");
         await env.Get<RedeemProxyTasks>().Completion;
-        await RenderedForm.Find(html, $"/admin/gift-redeem/proxies/{entries[0].Proxy.Id}/remove").PostAsync(owner, "/admin/gift-redeem");
+        var removeRow = One(html, $"/admin/gift-redeem/proxies/{entries[0].Proxy.Id}/remove");
+        Assert.True(removeRow.InsideConfirm);
+        await removeRow.SubmitAsync(owner, "/admin/gift-redeem");
         Assert.Single(list.Entries(await env.Get<ISiteSettingsService>().GetAsync()));
-        await RenderedForm.Find(html, "/admin/gift-redeem/proxies/clear").PostAsync(owner, "/admin/gift-redeem");
+        var clear = One(html, "/admin/gift-redeem/proxies/clear");
+        Assert.True(clear.InsideConfirm);
+        await clear.SubmitAsync(owner, "/admin/gift-redeem");
         Assert.Empty(list.Entries(await env.Get<ISiteSettingsService>().GetAsync()));
+    }
+
+    [Fact]
+    public async Task The_stop_form_of_a_running_check_ends_it_and_asks_first()
+    {
+        using var env = new RedeemEnv();
+        var owner = await AdminSession.SignedInAsync(env.Site);
+        var gate = new TaskCompletionSource();
+        env.ProxyCheck.Hold = gate.Task;
+        await owner.PostFormAsync(
+            "/admin/gift-redeem",
+            "/admin/gift-redeem/proxies/import",
+            new() { ["proxies"] = "203.0.113.7:8080\n203.0.113.8:8080" }
+        );
+        var tasks = env.Get<RedeemProxyTasks>();
+        Assert.True(tasks.Running);
+
+        var html = await PageAsync(owner, "/admin/gift-redeem");
+        var stop = One(html, "/admin/gift-redeem/proxies/stop");
+        Assert.True(stop.InsideConfirm);
+        // While it runs, prune and clear are disabled twins, not forms.
+        Assert.Empty(With(html, "/admin/gift-redeem/proxies/prune"));
+        Assert.Empty(With(html, "/admin/gift-redeem/proxies/clear"));
+        await stop.SubmitAsync(owner, "/admin/gift-redeem");
+        await tasks.Completion;
+        Assert.True(tasks.Status!.Stopped);
+        Assert.False(tasks.Running);
+        Assert.Equal(HttpStatusCode.OK, (await owner.GetAsync("/admin/gift-redeem")).StatusCode);
     }
 }

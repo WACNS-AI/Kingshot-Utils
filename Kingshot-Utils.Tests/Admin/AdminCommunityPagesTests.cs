@@ -16,19 +16,6 @@ public class AdminCommunityPagesTests(SeededSiteFixture fixture) : IClassFixture
 
     private static string Id(long id) => id.ToString(CultureInfo.InvariantCulture);
 
-    /// <summary>True when the form that posts to <paramref name="action"/> sits inside a <c>details.kc-confirm</c>.</summary>
-    private static bool AsksFirst(string html, string action)
-    {
-        var form = html.IndexOf($"action=\"{action}\"", StringComparison.Ordinal);
-        Assert.True(form > 0, $"No form posts to {action}.");
-        var details = html.LastIndexOf("<details", form, StringComparison.Ordinal);
-        if (details < 0)
-            return false;
-        var tag = html[details..html.IndexOf('>', details)];
-        return tag.Contains("kc-confirm", StringComparison.Ordinal)
-            && !html[details..form].Contains("</details>", StringComparison.Ordinal);
-    }
-
     private async Task<string> PageAsync(string url, string culture = "en")
     {
         var owner = await Site.OwnerAsync();
@@ -44,13 +31,13 @@ public class AdminCommunityPagesTests(SeededSiteFixture fixture) : IClassFixture
     {
         var eventUrl = $"/admin/events/{Site.EventId}";
         var html = await PageAsync(eventUrl);
-        Assert.True(AsksFirst(html, $"{eventUrl}/state/cancel"));
-        Assert.True(AsksFirst(html, $"{eventUrl}/signups/{Site.SignupId}/remove"));
+        Assert.True(RenderedForm.One(html, $"{eventUrl}/state/cancel").InsideConfirm);
+        Assert.True(RenderedForm.One(html, $"{eventUrl}/signups/{Site.SignupId}/remove").InsideConfirm);
         // Closing and reopening are reversible: they stay one press.
-        Assert.False(AsksFirst(html, $"{eventUrl}/state/close"));
+        Assert.False(RenderedForm.One(html, $"{eventUrl}/state/close").InsideConfirm);
 
         var types = await PageAsync("/admin/event-types");
-        Assert.True(AsksFirst(types, "/admin/event-types/1/remove"));
+        Assert.True(RenderedForm.One(types, "/admin/event-types/1/remove").InsideConfirm);
     }
 
     [Fact]
@@ -58,20 +45,20 @@ public class AdminCommunityPagesTests(SeededSiteFixture fixture) : IClassFixture
     {
         var url = $"/admin/bear-hunt/{Site.HuntId}";
         var html = await PageAsync(url);
-        Assert.True(AsksFirst(html, url + "/delete"));
+        Assert.True(RenderedForm.One(html, url + "/delete").InsideConfirm);
         var entry = Regex.Match(html, Regex.Escape(url) + @"/entries/(\d+)/remove").Groups[1].Value;
         Assert.NotEmpty(entry);
-        Assert.True(AsksFirst(html, $"{url}/entries/{entry}/remove"));
+        Assert.True(RenderedForm.One(html, $"{url}/entries/{entry}/remove").InsideConfirm);
     }
 
     [Fact]
     public async Task Ending_a_code_and_removing_a_source_ask_first()
     {
         var html = await PageAsync("/admin/gift-codes");
-        Assert.True(AsksFirst(html, $"/admin/gift-codes/codes/{Site.GiftCodeId}/end"));
+        Assert.True(RenderedForm.One(html, $"/admin/gift-codes/codes/{Site.GiftCodeId}/end").InsideConfirm);
         var source = Regex.Match(html, @"/admin/gift-codes/sources/(\d+)/remove").Groups[1].Value;
         Assert.NotEmpty(source);
-        Assert.True(AsksFirst(html, $"/admin/gift-codes/sources/{source}/remove"));
+        Assert.True(RenderedForm.One(html, $"/admin/gift-codes/sources/{source}/remove").InsideConfirm);
     }
 
     [Theory]
@@ -103,7 +90,7 @@ public class AdminCommunityPagesTests(SeededSiteFixture fixture) : IClassFixture
             Assert.DoesNotContain("table-responsive", html);
             Assert.DoesNotContain("data-table log-table", html);
             // Every table body cell names its column for the phone cards, or is the row's actions.
-            foreach (Match table in Regex.Matches(html, "<table class=\"kc-table\"[^>]*>.*?</table>", RegexOptions.Singleline))
+            foreach (Match table in Regex.Matches(html, "<table class=\"kc-table[ \"][^>]*>.*?</table>", RegexOptions.Singleline))
             {
                 var body = Regex.Match(table.Value, "<tbody>.*?</tbody>", RegexOptions.Singleline).Value;
                 foreach (Match cell in Regex.Matches(body, "<(td|th)\\b([^>]*)>(.*?)</\\1>", RegexOptions.Singleline))

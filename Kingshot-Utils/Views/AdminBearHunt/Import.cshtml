@@ -14,7 +14,7 @@
 }
 <div class="admin">
 <partial name="_AdminHead" model='("bearhunt", (string?)null)' />
-<div class="admin-panes">
+<div class="admin-panes kc-community">
     @if (Model.Error is { } err)
     {
         <div class="notice notice--error admin-flash" role="alert" data-import-error="@err">
@@ -22,7 +22,7 @@
             <p class="notice-text">@L[$"Admin.BearHunt.ImportError.{err}"]</p>
         </div>
     }
-    <p class="kc-note"><a href="/admin/bear-hunt/@id">@L["Admin.BearHunt.BackToHunt"]</a></p>
+    <p class="kc-panel-lede"><a href="/admin/bear-hunt/@id">@L["Admin.BearHunt.BackToHunt"]</a></p>
 
     @if (m is null)
     {
@@ -30,7 +30,7 @@
             <header class="kc-panel-head">
                 <h2 class="kc-panel-title" id="import-title">@L["Admin.BearHunt.Import"]</h2>
             </header>
-            <p class="kc-note">@L["Admin.BearHunt.ImportHelp"]</p>
+            <p class="kc-panel-lede">@L["Admin.BearHunt.ImportHelp"]</p>
             <form method="post" action="/admin/bear-hunt/@id/import" enctype="multipart/form-data" class="kc-stack" data-import-upload>
                 @Html.AntiForgeryToken()
                 <kc-field label="@L["Admin.BearHunt.ImportFile"].Value">
@@ -54,7 +54,7 @@
                 <header class="kc-panel-head">
                     <h2 class="kc-panel-title" id="mapping-title">@L["Admin.BearHunt.Mapping"]</h2>
                 </header>
-                <p class="kc-note">@L["Admin.BearHunt.MappingHelp"]</p>
+                <p class="kc-panel-lede">@L["Admin.BearHunt.MappingHelp"]</p>
                 <div>
                     <kc-check kind="switch" id="im-header" name="HeaderRow" value="true" checked="@m.HeaderRow" label="@L["Admin.BearHunt.HeaderRow"].Value" />
                     <input type="hidden" name="HeaderRow" value="false" />
@@ -83,10 +83,10 @@
                 <header class="kc-panel-head">
                     <h2 class="kc-panel-title" id="preview-title">@L["Admin.BearHunt.Preview"]</h2>
                 </header>
-                <p class="kc-note" data-import-counts="@Model.Rows.Count.ToString(inv)">@L["Admin.BearHunt.PreviewCounts", N(Model.Rows.Count - invalid), N(invalid)]</p>
+                <p class="kc-panel-lede" data-import-counts="@Model.Rows.Count.ToString(inv)">@L["Admin.BearHunt.PreviewCounts", N(Model.Rows.Count - invalid), N(invalid)]</p>
                 @if (Model.Rows.Count > shown.Count)
                 {
-                    <p class="kc-note">@L["Admin.BearHunt.PreviewFirst", N(shown.Count)]</p>
+                    <p class="kc-panel-lede">@L["Admin.BearHunt.PreviewFirst", N(shown.Count)]</p>
                 }
                 <div class="kc-table-wrap" role="region" aria-labelledby="preview-title" tabindex="0">
                     <table class="kc-table">
@@ -117,7 +117,7 @@
                         </tbody>
                     </table>
                 </div>
-                <p class="kc-note">@L["Admin.BearHunt.SaveImportHelp"]</p>
+                <p class="kc-panel-lede">@L["Admin.BearHunt.SaveImportHelp"]</p>
             </section>
             <div class="admin-actionbar">
                 <button type="submit" kc-button="primary" data-import-save>@L["Admin.BearHunt.SaveImport"]</button>

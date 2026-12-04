@@ -10,13 +10,13 @@
 
 <div class="admin">
 <partial name="_AdminNav" model="@("giftredeem")" />
-<div class="admin-panes">
+<div class="admin-panes kc-community">
     <section class="kc-panel kc-stack" aria-labelledby="claims-title">
         <header class="kc-panel-head">
             <h2 class="kc-panel-title" id="claims-title">@L["Admin.GiftRedeem.ClaimsTitle"] · <code dir="ltr">@Model.Progress.Code</code></h2>
         </header>
-        <p class="kc-note"><a href="/admin/gift-redeem">@L["Admin.GiftRedeem.BackToProgress"]</a></p>
-        <nav class="kc-row-actions" aria-label="@L["Admin.GiftRedeem.ClaimsTitle"]">
+        <p class="kc-panel-lede"><a href="/admin/gift-redeem">@L["Admin.GiftRedeem.BackToProgress"]</a></p>
+        <nav class="kc-actions" aria-label="@L["Admin.GiftRedeem.ClaimsTitle"]">
             <a kc-button="@(Model.Status == "success" ? "primary" : "secondary")" href="/admin/gift-redeem/code/@Model.Progress.CodeId/claims?status=success" aria-current="@(Model.Status == "success" ? "page" : null)">@L["GiftCodes.Me.Status.success"] (@Num(Model.Progress.Success))</a>
             <a kc-button="@(Model.Status == "already" ? "primary" : "secondary")" href="/admin/gift-redeem/code/@Model.Progress.CodeId/claims?status=already" aria-current="@(Model.Status == "already" ? "page" : null)">@L["GiftCodes.Me.Status.already"] (@Num(Model.Progress.Already))</a>
         </nav>
@@ -36,7 +36,7 @@
                     {
                         <tr data-claim-player="@player.GovernorId" data-claim-status="@Model.Status">
                             <th scope="row" dir="ltr" data-label="@L["Admin.Removals.GovernorId"]"><a href="/players/@player.GovernorId"><code>@player.GovernorId</code></a></th>
-                            <td dir="auto" data-label="@L["Admin.GiftRedeem.Name"]">@(player.Nickname ?? "—")@if (player.AllianceTag is { } tag) { <span class="kc-note" dir="ltr"> [@tag]</span> }</td>
+                            <td dir="auto" data-label="@L["Admin.GiftRedeem.Name"]">@(player.Nickname ?? "—")@if (player.AllianceTag is { } tag) { <span class="kc-small" dir="ltr"> [@tag]</span> }</td>
                             <td data-label="@L["Admin.GiftRedeem.ClaimsUpdated"]"><time datetime="@Iso(player.UpdatedUtc)" data-local="both">@player.UpdatedUtc.ToString("yyyy-MM-dd HH:mm", inv) UTC</time></td>
                         </tr>
                     }
@@ -44,12 +44,12 @@
                 </table>
             </div>
         }
-        <nav class="kc-row-actions" aria-label="@L["Admin.GiftRedeem.ClaimsPages"]">
+        <nav class="kc-actions" aria-label="@L["Admin.GiftRedeem.ClaimsPages"]">
             @if (Model.Page > 1)
             {
                 <a kc-button="secondary" kc-size="sm" href="/admin/gift-redeem/code/@Model.Progress.CodeId/claims?status=@Model.Status&amp;page=@(Model.Page - 1)">@L["Admin.GiftRedeem.ClaimsPrevious"]</a>
             }
-            <span class="kc-note">@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.ClaimsPage"].Value, Model.Page, Num(Model.Count))</span>
+            <span class="kc-small">@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.ClaimsPage"].Value, Model.Page, Num(Model.Count))</span>
             @if (Model.HasNext)
             {
                 <a kc-button="secondary" kc-size="sm" href="/admin/gift-redeem/code/@Model.Progress.CodeId/claims?status=@Model.Status&amp;page=@(Model.Page + 1)">@L["Admin.GiftRedeem.ClaimsNext"]</a>

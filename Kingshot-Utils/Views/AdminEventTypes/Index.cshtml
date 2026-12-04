@@ -7,7 +7,7 @@
 }
 <div class="admin">
 <partial name="_AdminHead" model='("eventtypes", Model.Done is { } d ? $"Admin.EventTypes.Done.{d}" : (string?)null)' />
-<div class="admin-panes">
+<div class="admin-panes kc-community">
     @if (Model.Error is { } error)
     {
         <div class="notice notice--error admin-flash" role="alert" data-admin-errors="@error">
@@ -15,13 +15,13 @@
             <p class="notice-text">@L[$"Admin.EventTypes.Error.{error}"]</p>
         </div>
     }
-    <p class="kc-note"><a href="/admin/events">@L["Admin.Events.Back"]</a></p>
+    <p class="kc-panel-lede"><a href="/admin/events">@L["Admin.Events.Back"]</a></p>
     <section class="kc-panel kc-stack" aria-labelledby="types-title">
         <header class="kc-panel-head">
             <h2 class="kc-panel-title" id="types-title">@L["Admin.EventTypes.Title"]</h2>
             <a kc-button="primary" kc-size="sm" href="/admin/event-types/new" data-type-new>@L["Admin.EventTypes.Add"]</a>
         </header>
-        <p class="kc-note">@L["Admin.EventTypes.Help"]</p>
+        <p class="kc-panel-lede">@L["Admin.EventTypes.Help"]</p>
         <div class="kc-table-wrap" role="region" aria-labelledby="types-title" tabindex="0">
             <table class="kc-table">
                 <thead>
@@ -41,7 +41,7 @@
                             {
                                 <div lang="@c.Name" dir="auto">@(t.Names.GetValueOrDefault(c.Name) ?? "—")</div>
                             }
-                            <code class="kc-note" dir="ltr">@t.Slug</code>
+                            <code class="kc-small" dir="ltr">@t.Slug</code>
                             @if (!t.Enabled) { <span class="kc-chip kc-chip--mute">@L["Admin.EventTypes.Disabled"]</span> }
                         </th>
                         <td class="kc-mute" data-label="@L["Admin.EventTypes.Shape"]">
@@ -65,7 +65,7 @@
                             }
                         </td>
                         <td>
-                            <div class="kc-row-actions">
+                            <div class="kc-actions">
                                 <a kc-button="secondary" kc-size="sm" href="/admin/event-types/@t.Id.ToString(inv)" data-type-edit>@L["Admin.EventTypes.Edit"]</a>
                                 <kc-confirm trigger="@L["Admin.EventTypes.Remove"].Value" trigger-label="@($"{L["Admin.EventTypes.Remove"].Value} {t.Slug}")" question="@L["Admin.EventTypes.RemoveQuestion"].Value">
                                     <form method="post" action="/admin/event-types/@t.Id.ToString(inv)/remove">

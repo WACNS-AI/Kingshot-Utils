@@ -25,7 +25,7 @@
 }
 <div class="admin">
 <partial name="_AdminHead" model='("bearhunt", Model.Done is { } d ? $"Admin.BearHunt.Done.{d}" : (string?)null)' />
-<div class="admin-panes">
+<div class="admin-panes kc-community">
     @if (formErrors.Count > 0)
     {
         <div class="notice notice--error admin-flash" role="alert" data-admin-errors="@string.Join(' ', formErrors)">
@@ -50,7 +50,7 @@
         <header class="kc-panel-head">
             <h2 class="kc-panel-title" id="hunts-title">@L["Admin.BearHunt.List"]</h2>
         </header>
-        <p class="kc-note">@L["Admin.BearHunt.Help"] <a href="/bear-hunt">@L["Admin.BearHunt.PublicPage"]</a></p>
+        <p class="kc-panel-lede">@L["Admin.BearHunt.Help"] <a href="/bear-hunt">@L["Admin.BearHunt.PublicPage"]</a></p>
         @if (Model.Hunts.Count == 0)
         {
             <div data-hunts-empty>
@@ -140,12 +140,12 @@
                 @foreach (var name in settingFields)
                 {
                     var (min, max) = BearHuntSettingsForm.Ranges[name];
-                    <kc-field label="@L[$"Admin.BearHunt.Set.{name}"].Value" hint="@L[$"Admin.BearHunt.Set.{name}.Help"].Value" error="@(Bad(name) ? L["Admin.Usage.Invalid"].Value : null)">
+                    <kc-field label="@L[$"Admin.BearHunt.Set.{name}"].Value" hint="@L[$"Admin.BearHunt.Set.{name}.Help"].Value" error="@(Bad(name) ? L["Admin.Field.CheckValue"].Value : null)">
                         <input id="bh-@name" name="@name" type="number" min="@min" max="@max" required value="@f.Value(name)?.ToString(inv)" />
                     </kc-field>
                 }
                 <div class="kc-form-wide">
-                    <kc-field label="@L["Admin.BearHunt.Set.Intro"].Value" hint="@L["Admin.BearHunt.Set.IntroHelp"].Value" error="@(Bad("Intro") ? L["Admin.Usage.Invalid"].Value : null)">
+                    <kc-field label="@L["Admin.BearHunt.Set.Intro"].Value" hint="@L["Admin.BearHunt.Set.IntroHelp"].Value" error="@(Bad("Intro") ? L["Admin.Field.CheckValue"].Value : null)">
                         <textarea id="bh-intro" name="BearHuntIntro" dir="auto" rows="2" maxlength="500">@f.BearHuntIntro</textarea>
                     </kc-field>
                 </div>

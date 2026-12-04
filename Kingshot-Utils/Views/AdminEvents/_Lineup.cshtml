@@ -27,7 +27,7 @@
     private async Task Member(Signup s, LineupSlot? slot, string eventId, List<(string Value, string Label)> places, string current)
     {
         <li class="kc-lineup-member" data-lineup-member="@s.GovernorId" data-lineup-place="@current">
-            <span><span dir="auto">@(s.Nickname ?? "—")</span> <span class="kc-note">@Html.CompactNumber(s.Power)</span></span>
+            <span><span dir="auto">@(s.Nickname ?? "—")</span> <span class="kc-small">@Html.CompactNumber(s.Power)</span></span>
             <form method="post" action="/admin/events/@eventId/lineup/move" class="kc-lineup-move">
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="governorId" value="@s.GovernorId" />
@@ -53,8 +53,8 @@
     <header class="kc-panel-head">
         <h2 class="kc-panel-title" id="lineup">@L["Lineup.Title"]</h2>
     </header>
-    <p class="kc-note">@L["Lineup.OwnerHelp"]</p>
-    <div class="kc-row-actions">
+    <p class="kc-panel-lede">@L["Lineup.OwnerHelp"]</p>
+    <div class="kc-actions">
         <form method="post" action="/admin/events/@id/lineup/suggest">
             @Html.AntiForgeryToken()
             <button type="submit" kc-button="primary" kc-size="sm" data-lineup-suggest>@L["Lineup.Suggest"]</button>
@@ -83,12 +83,12 @@
         <div class="kc-lineup-teams">
             @foreach (var team in lineup.Teams)
             {
-                <section class="kc-panel kc-stack" data-lineup-team="@team.Number.ToString(inv)" aria-label="@L["Lineup.Team", team.Number.ToString(inv)]">
+                <section class="kc-lineup-team" data-lineup-team="@team.Number.ToString(inv)" aria-label="@L["Lineup.Team", team.Number.ToString(inv)]">
                     <header class="kc-panel-head">
                         <h3 class="kc-panel-title">@L["Lineup.Team", team.Number.ToString(inv)]</h3>
                         <span class="kc-chip kc-chip--mute">@Html.CompactNumber(team.TotalPower)</span>
                     </header>
-                    <p class="kc-note">@L["Lineup.Captain"]</p>
+                    <p class="kc-panel-lede">@L["Lineup.Captain"]</p>
                     <ul class="kc-lineup-list">
                         @if (team.Captain is { } c)
                         {
@@ -96,12 +96,12 @@
                         }
                         else
                         {
-                            <li class="kc-note">—</li>
+                            <li class="kc-small">—</li>
                         }
                     </ul>
                     @for (var r = 0; r < team.Rows.Count; r++)
                     {
-                        <p class="kc-note">@L["Lineup.Row", (r + 1).ToString(inv)]</p>
+                        <p class="kc-panel-lede">@L["Lineup.Row", (r + 1).ToString(inv)]</p>
                         <ul class="kc-lineup-list">
                             @foreach (var m in team.Rows[r])
                             {

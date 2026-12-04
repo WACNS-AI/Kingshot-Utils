@@ -4,141 +4,165 @@ using System.Text.RegularExpressions;
 namespace Kingshot_Utils.Tests.Admin;
 
 /// <summary>
-/// A form as the page rendered it, read the way a browser would send it: every named control inside the form (and any control
-/// elsewhere that points at the form with <c>form="id"</c>) with the value it shows now. A test changes the values it cares
-/// about and posts the rest as rendered, so a field whose name changed in the markup stops saving here, not on the live site.
+/// One form as the page renders it: its action, method, and every named control with the value a browser would send if the
+/// owner pressed the button without typing. Tests use it to post a form the way a browser does, so a renamed or dropped
+/// field fails the test instead of silently saving nothing.
 /// </summary>
-public sealed class RenderedForm
+internal sealed class RenderedForm
 {
-    private static readonly Regex FormTag = new(@"<form\b([^>]*)>", RegexOptions.IgnoreCase);
-    private static readonly Regex ControlTag = new(
-        @"<(input|select|textarea)\b([^>]*)>(?:(.*?)</\1>)?",
-        RegexOptions.IgnoreCase | RegexOptions.Singleline
-    );
-    private static readonly Regex Attribute = new(@"([\w:-]+)(?:=""([^""]*)"")?", RegexOptions.Singleline);
-    private static readonly Regex OptionTag = new(@"<option\b([^>]*)>(.*?)</option>", RegexOptions.IgnoreCase | RegexOptions.Singleline);
+    private const string Token = "__RequestVerificationToken";
 
-    private readonly List<KeyValuePair<string, string>> _fields;
-
-    private readonly IReadOnlyCollection<string> _offered;
-
-    private RenderedForm(string action, List<KeyValuePair<string, string>> fields, IReadOnlyCollection<string>? offered = null)
+    private RenderedForm(string action, string method, List<Control> controls)
     {
         Action = action;
-        _fields = fields;
-        _offered = offered ?? fields.Select(f => f.Key).ToList();
+        Method = method;
+        Controls = controls;
     }
 
     public string Action { get; }
+    public string Method { get; }
 
-    /// <summary>The names the browser would send, in page order (the antiforgery token is left out: the session adds its own).</summary>
-    public IReadOnlyList<string> Names => _fields.Select(f => f.Key).Where(n => n != "__RequestVerificationToken").ToList();
+    private List<Control> Controls { get; }
 
-    public IReadOnlyList<KeyValuePair<string, string>> Fields => _fields;
+    /// <summary>Every named control, sent or not (an unticked box, a disabled box), once per name, sorted.</summary>
+    public IReadOnlyList<string> Names => Controls.Select(c => c.Name).Distinct().Order(StringComparer.Ordinal).ToList();
 
-    /// <summary>Every name the form offers, including boxes that are not ticked now: the form's contract with its controller, in any order.</summary>
-    public IReadOnlyList<string> Offered => _offered.Where(n => n != "__RequestVerificationToken").Distinct().Order(StringComparer.Ordinal).ToList();
+    /// <summary>Changes for <see cref="SubmitAsync"/> written as pairs; a null value takes the control out, as unticking does.</summary>
+    public static Dictionary<string, string?> Changes(params (string Name, string? Value)[] pairs) =>
+        pairs.ToDictionary(p => p.Name, p => p.Value);
 
-    /// <summary>The value the page shows for <paramref name="name"/> (the last one, so a checkbox's ticked value wins over its hidden twin).</summary>
-    public string? Value(string name) => _fields.LastOrDefault(f => f.Key == name).Value;
+    /// <summary>The names the page offers for the owner to change: <see cref="Names"/> without the antiforgery token.</summary>
+    public IReadOnlyList<string> Offered => Names.Where(n => n != Token).ToList();
 
-    /// <summary>Finds the form that posts to <paramref name="action"/> (the <paramref name="index"/>th, for repeated rows).</summary>
-    public static RenderedForm Find(string html, string action, int index = 0)
-    {
-        var matches = FormTag
-            .Matches(html)
-            .Where(m => WebUtility.HtmlDecode(AttributeOf(m.Groups[1].Value, "action") ?? "") == action)
+    /// <summary>Everything a browser would send for this form right now, in page order.</summary>
+    public IReadOnlyList<KeyValuePair<string, string>> Fields => Sent();
+
+    public bool HasAntiforgeryToken => Controls.Any(c => c.Name == Token);
+
+    /// <summary>The value a browser would send for <paramref name="name"/>, or null when it would send nothing.</summary>
+    public string? ValueOf(string name) => Sent().FirstOrDefault(p => p.Key == name).Value;
+
+    /// <summary>All forms on the page, in page order.</summary>
+    public static List<RenderedForm> All(string html) =>
+        Regex
+            .Matches(html, @"<form\b([^>]*)>(.*?)</form>", RegexOptions.Singleline)
+            .Select(m =>
+            {
+                var formAttributes = Attributes(m.Groups[1].Value);
+                var form = Parse(formAttributes, m.Groups[2].Value);
+                // Controls outside the tag that name this form with form="id" (a table row's inputs) belong to it too.
+                if (formAttributes.TryGetValue("id", out var formId))
+                    form.Controls.AddRange(Parse(formAttributes, html.Remove(m.Index, m.Length), formId).Controls);
+                // Inside a confirm when the nearest confirm opened before this form has not been closed yet.
+                var before = html[..m.Index];
+                var open = before.LastIndexOf("<details class=\"kc-confirm", StringComparison.Ordinal);
+                form.InsideConfirm = open >= 0 && !before[open..].Contains("</details>", StringComparison.Ordinal);
+                return form;
+            })
             .ToList();
-        Assert.True(matches.Count > index, $"No form posts to {action} (found {matches.Count}).");
-        var open = matches[index];
-        var close = html.IndexOf("</form>", open.Index, StringComparison.OrdinalIgnoreCase);
-        Assert.True(close > 0, "The form is not closed.");
-        var inside = html[(open.Index + open.Length)..close];
-        var id = AttributeOf(open.Groups[1].Value, "id");
 
-        var fields = new List<KeyValuePair<string, string>>();
-        var offered = new List<string>();
-        foreach (Match c in ControlTag.Matches(inside))
-            Add(fields, offered, c, owned: true);
-        if (id is not null)
-        {
-            // Controls that sit outside the form tag but belong to it (a table row's inputs).
-            var outside = html.Remove(open.Index, close - open.Index);
-            foreach (Match c in ControlTag.Matches(outside))
-                if (AttributeOf(c.Groups[2].Value, "form") == id)
-                    Add(fields, offered, c, owned: false);
-        }
-        return new RenderedForm(action, fields, offered);
+    /// <summary>True when the form sits inside a <c>details.kc-confirm</c>, so the button asks before it acts.</summary>
+    public bool InsideConfirm { get; private set; }
+
+    /// <summary>The forms whose action is exactly <paramref name="action"/> (the page may repeat one per row).</summary>
+    public static List<RenderedForm> With(string html, string action) => All(html).Where(f => f.Action == action).ToList();
+
+    /// <summary>The one form with this action; fails when the page has none or several.</summary>
+    public static RenderedForm One(string html, string action)
+    {
+        var found = With(html, action);
+        Assert.True(found.Count == 1, $"expected one form with action {action}, found {found.Count}");
+        return found[0];
     }
 
-    /// <summary>Replaces what the page shows for <paramref name="name"/> (all of it, so a ticked box and its twin become one value).</summary>
-    public RenderedForm With(string name, string value)
+    /// <summary>
+    /// Posts the form from <paramref name="pageUrl"/> as a browser would: every control it sends, then <paramref name="changes"/>
+    /// on top (a null value takes the control out, as unticking a box does). The antiforgery token is the session's own.
+    /// </summary>
+    public Task<HttpResponseMessage> SubmitAsync(
+        AdminSession owner,
+        string pageUrl,
+        IDictionary<string, string?>? changes = null,
+        string? action = null,
+        IEnumerable<KeyValuePair<string, string>>? pressed = null
+    )
     {
-        // The page must offer the control (a box that is not ticked yet still counts).
-        Assert.Contains(name, _offered);
-        var copy = _fields.Where(f => f.Key != name).ToList();
-        var at = _fields.FindIndex(f => f.Key == name);
-        copy.Insert(at < 0 ? copy.Count : Math.Min(at, copy.Count), new(name, value));
-        return new RenderedForm(Action, copy, _offered);
-    }
-
-    /// <summary>A submit button's own name and value, which a browser sends for the button that was pressed.</summary>
-    public RenderedForm Pressing(string name, string value) => new(Action, [.. _fields, new(name, value)], _offered);
-
-    /// <summary>The same fields sent to another address (a second submit button with its own <c>formaction</c>).</summary>
-    public RenderedForm PostWith(string action) => new(action, _fields, _offered);
-
-    /// <summary>A browser sends nothing for an unticked box.</summary>
-    public RenderedForm Without(string name) => new(Action, _fields.Where(f => f.Key != name).ToList(), _offered);
-
-    /// <summary>Posts the form with the session's antiforgery token, from the page it was read off.</summary>
-    public Task<HttpResponseMessage> PostAsync(AdminSession owner, string pageUrl) =>
-        owner.PostFormPairsAsync(pageUrl, Action, _fields.Where(f => f.Key != "__RequestVerificationToken"));
-
-    private static void Add(List<KeyValuePair<string, string>> fields, List<string> offered, Match control, bool owned)
-    {
-        var tag = control.Groups[1].Value.ToLowerInvariant();
-        var attrs = control.Groups[2].Value;
-        var name = AttributeOf(attrs, "name");
-        if (string.IsNullOrEmpty(name) || HasFlag(attrs, "disabled"))
-            return;
-        // A control inside the form that names another form belongs to that one.
-        if (owned && AttributeOf(attrs, "form") is { Length: > 0 })
-            return;
-
-        switch (tag)
+        Assert.Equal("post", Method);
+        Assert.True(HasAntiforgeryToken, $"form {Action} has no antiforgery token");
+        var fields = Sent().Where(p => p.Key != Token).ToList();
+        foreach (var (name, value) in changes ?? new Dictionary<string, string?>())
         {
-            case "input":
-                var type = (AttributeOf(attrs, "type") ?? "text").ToLowerInvariant();
-                if (type is "submit" or "button" or "image" or "reset" or "file")
-                    return;
-                offered.Add(name);
-                var value = WebUtility.HtmlDecode(AttributeOf(attrs, "value") ?? (type is "checkbox" or "radio" ? "on" : ""));
-                if (type is "checkbox" or "radio" && !HasFlag(attrs, "checked"))
-                    return;
+            Assert.True(Controls.Any(c => c.Name == name), $"form {Action} has no control named {name}");
+            fields.RemoveAll(p => p.Key == name);
+            if (value is not null)
                 fields.Add(new(name, value));
-                break;
-            case "textarea":
-                offered.Add(name);
-                fields.Add(new(name, WebUtility.HtmlDecode(control.Groups[3].Value).TrimStart('\r', '\n')));
-                break;
-            case "select":
-                offered.Add(name);
-                var options = OptionTag.Matches(control.Groups[3].Value).ToList();
-                var chosen = options.FirstOrDefault(o => HasFlag(o.Groups[1].Value, "selected")) ?? options.FirstOrDefault();
-                if (chosen is not null)
-                    fields.Add(new(name, WebUtility.HtmlDecode(AttributeOf(chosen.Groups[1].Value, "value") ?? chosen.Groups[2].Value)));
-                break;
         }
+
+        // A submit button sends its own name and value when it is the one pressed (and a button with a formaction posts there).
+        fields.AddRange(pressed ?? []);
+        return owner.PostFormPairsAsync(pageUrl, action ?? Action, fields);
     }
 
-    private static string? AttributeOf(string attrs, string name)
+    private List<KeyValuePair<string, string>> Sent() =>
+        Controls
+            .Where(c => !c.Disabled && (c.Kind is not ("checkbox" or "radio") || c.Checked))
+            .Select(c => new KeyValuePair<string, string>(c.Name, c.Value))
+            .ToList();
+
+    private static RenderedForm Parse(Dictionary<string, string> form, string inner, string? onlyFor = null)
     {
-        foreach (Match a in Attribute.Matches(attrs))
-            if (string.Equals(a.Groups[1].Value, name, StringComparison.OrdinalIgnoreCase))
-                return a.Groups[2].Success ? a.Groups[2].Value : "";
-        return null;
+        var controls = new List<Control>();
+        foreach (Match m in Regex.Matches(inner, @"<(input|select|textarea)\b([^>]*)>(?:(.*?)</\1>)?", RegexOptions.Singleline))
+        {
+            var attributes = Attributes(m.Groups[2].Value);
+            // Inside the form tag a control that names another form belongs to that one; outside it only controls naming this one count.
+            if (onlyFor is null ? attributes.ContainsKey("form") : attributes.GetValueOrDefault("form") != onlyFor)
+                continue;
+            if (!attributes.TryGetValue("name", out var name) || name.Length == 0)
+                continue;
+            var disabled = attributes.ContainsKey("disabled");
+            switch (m.Groups[1].Value)
+            {
+                case "input":
+                    var kind = attributes.GetValueOrDefault("type", "text");
+                    if (kind is "submit" or "button")
+                        break;
+                    controls.Add(
+                        new Control(
+                            name,
+                            kind,
+                            attributes.GetValueOrDefault("value", kind is "checkbox" or "radio" ? "on" : ""),
+                            attributes.ContainsKey("checked"),
+                            disabled
+                        )
+                    );
+                    break;
+                case "select":
+                    var options = Regex
+                        .Matches(m.Groups[3].Value, @"<option\b([^>]*)>(.*?)</option>", RegexOptions.Singleline)
+                        .Select(o => (Attributes: Attributes(o.Groups[1].Value), Text: WebUtility.HtmlDecode(o.Groups[2].Value)))
+                        .ToList();
+                    var chosen = options.FirstOrDefault(o => o.Attributes.ContainsKey("selected"));
+                    if (chosen.Attributes is null && options.Count > 0)
+                        chosen = options[0];
+                    controls.Add(
+                        new Control(name, "select", chosen.Attributes?.GetValueOrDefault("value", chosen.Text) ?? "", false, disabled)
+                    );
+                    break;
+                default:
+                    controls.Add(new Control(name, "textarea", WebUtility.HtmlDecode(m.Groups[3].Value), false, disabled));
+                    break;
+            }
+        }
+
+        return new RenderedForm(form.GetValueOrDefault("action", ""), form.GetValueOrDefault("method", "get").ToLowerInvariant(), controls);
     }
 
-    private static bool HasFlag(string attrs, string name) => AttributeOf(attrs, name) is not null;
+    private static Dictionary<string, string> Attributes(string tag) =>
+        Regex
+            .Matches(tag, "([\\w:-]+)(?:=\"([^\"]*)\")?")
+            .GroupBy(a => a.Groups[1].Value)
+            .ToDictionary(g => g.Key, g => WebUtility.HtmlDecode(g.First().Groups[2].Value));
+
+    private sealed record Control(string Name, string Kind, string Value, bool Checked, bool Disabled);
 }

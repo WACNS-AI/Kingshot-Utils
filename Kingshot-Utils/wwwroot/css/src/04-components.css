@@ -994,4 +994,187 @@ th[aria-sort="descending"] .kc-sort-up {
   letter-spacing: 0;
   text-transform: none;
 }
+
+/* Layout helpers shared by the owner pages: a stack of blocks, a lede, a row of actions, facts, a form grid. They only space
+   components; they draw nothing of their own. */
+.kc-stack {
+  display: grid;
+  gap: var(--ks-space-3);
+  min-inline-size: 0;
+}
+
+.kc-panel-lede {
+  max-inline-size: 65ch;
+  margin: 0 0 var(--ks-space-3);
+  color: var(--ks-text-mute);
+}
+
+/* Small muted text inside a line or a table cell (a tag, an id, a note beside a value) */
+.kc-small {
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-sm);
+}
+
+/* Buttons that act together; the confirm components sit in the same row. */
+.kc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--ks-space-2);
+  margin: 0;
+}
+
+.kc-actions > form {
+  margin: 0;
+}
+
+/* Facts: a name and its value, side by side where there is room, stacked on a narrow phone. */
+.kc-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--ks-space-1) var(--ks-space-4);
+  margin: 0;
+}
+
+.kc-facts dt {
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-xs);
+  font-weight: 500;
+}
+
+.kc-facts dd {
+  min-inline-size: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 479px) {
+  .kc-facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .kc-facts dd {
+    margin-block-end: var(--ks-space-2);
+  }
+}
+
+/* A form: one column on a phone, two from 768px. Wide things (a note, a text area, a group of boxes, the buttons) take both. */
+.kc-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: var(--ks-space-4);
+  align-items: start;
+  min-inline-size: 0;
+}
+
+.kc-form > * {
+  min-inline-size: 0;
+}
+
+@media (min-width: 768px) {
+  .kc-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.kc-form > .kc-form-wide,
+.kc-form > .kc-choices,
+.kc-form > .kc-form-title,
+.kc-form > .kc-form-actions,
+.kc-form > .kc-panel-lede,
+.kc-form > .admin-actionbar,
+.kc-form > .kc-fold {
+  grid-column: 1 / -1;
+}
+
+.kc-form > .kc-panel-lede {
+  margin-block-end: var(--ks-space-4);
+}
+
+.kc-form > input[type="hidden"] {
+  display: none;
+}
+
+/* A group inside a long form: its own small title */
+.kc-form-title {
+  margin: var(--ks-space-3) 0;
+  padding-block-start: var(--ks-space-4);
+  border-block-start: 1px solid var(--ks-line);
+  color: var(--ks-text);
+  font-size: var(--ks-text-lg);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.kc-form > .kc-form-title:first-child {
+  margin-block-start: 0;
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+
+.kc-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ks-space-2) var(--ks-space-3);
+  margin-block-start: var(--ks-space-2);
+}
+
+.kc-form-actions > form {
+  margin: 0;
+}
+
+/* A filter: search and choices in a row, the button at the end */
+.kc-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0 var(--ks-space-4);
+  align-items: end;
+}
+
+.kc-filters > .kc-field-wide {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 768px) {
+  .kc-filters > .kc-field-wide {
+    grid-column: span 2;
+  }
+}
+
+/* The filter's buttons line up with the fields' bottom edge */
+.kc-filters > .kc-filters-actions {
+  margin-block: 0 var(--ks-space-4);
+}
+
+/* A row of small chips with a button each (inactive codes, synced alliances) */
+.kc-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ks-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kc-chip-list > li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ks-space-2);
+}
+
+.kc-chip-list form {
+  margin: 0;
+}
+
+/* A few short lines inside a table cell or a notice */
+.kc-plain-list {
+  display: grid;
+  gap: var(--ks-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 }

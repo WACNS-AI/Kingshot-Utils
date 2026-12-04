@@ -7,13 +7,13 @@
     var inv = CultureInfo.InvariantCulture;
     var f = Model.Form;
     bool Bad(string code) => Model.Errors.Contains(code);
-    // The field's own message is the same text the notice above lists for its code.
-    string? Err(params string[] codes) => codes.FirstOrDefault(Bad) is { } code ? L[$"Admin.EventTypes.Error.{code}"].Value : null;
+    // A field only says it needs attention; the notice above says what is wrong.
+    string? Err(params string[] codes) => codes.FirstOrDefault(Bad) is { } code ? L["Admin.Field.CheckValue"].Value : null;
     var action = Model.Id is { } id ? $"/admin/event-types/{id.ToString(inv)}" : "/admin/event-types/new";
 }
 <div class="admin">
 <partial name="_AdminHead" model='("eventtypes", (string?)null)' />
-<div class="admin-panes">
+<div class="admin-panes kc-community">
     @if (Model.Errors.Count > 0)
     {
         <div class="notice notice--error admin-flash" role="alert" data-admin-errors="@string.Join(' ', Model.Errors)">
@@ -26,7 +26,7 @@
             </ul>
         </div>
     }
-    <p class="kc-note"><a href="/admin/event-types">@L["Admin.EventTypes.Back"]</a></p>
+    <p class="kc-panel-lede"><a href="/admin/event-types">@L["Admin.EventTypes.Back"]</a></p>
     <section class="kc-panel kc-stack" aria-labelledby="type-title">
         <header class="kc-panel-head">
             <h2 class="kc-panel-title" id="type-title">@(Model.Id is null ? L["Admin.EventTypes.Add"] : L["Admin.EventTypes.Edit"])</h2>
@@ -72,7 +72,7 @@
             <kc-field label="@L["Admin.EventTypes.RepeatFirst"].Value" error="@Err("Repeat")">
                 <input id="et-first" name="RepeatFirst" type="datetime-local" dir="ltr" value="@f.RepeatFirst" />
             </kc-field>
-            <p class="kc-note">@L["Admin.EventTypes.RepeatHelp"]</p>
+            <p class="kc-panel-lede">@L["Admin.EventTypes.RepeatHelp"]</p>
 
             <h3 class="kc-form-title">@L["Admin.EventTypes.TeamsTitle"]</h3>
             <div class="kc-form-wide">
@@ -87,7 +87,7 @@
             <kc-field label="@L["Admin.EventTypes.RowSize"].Value" error="@Err("Teams")">
                 <input id="et-rowsize" name="RowSize" type="number" min="1" max="100" value="@f.RowSize" />
             </kc-field>
-            <p class="kc-note">@L["Admin.EventTypes.TeamsHelp"]</p>
+            <p class="kc-panel-lede">@L["Admin.EventTypes.TeamsHelp"]</p>
 
             <h3 class="kc-form-title">@L["Admin.EventTypes.QuestionsTitle"]</h3>
             <kc-check kind="checkbox" id="et-q-hours" name="AskAvailability" value="true" checked="@f.AskAvailability" label="@L["Admin.EventTypes.AskAvailability"].Value" />

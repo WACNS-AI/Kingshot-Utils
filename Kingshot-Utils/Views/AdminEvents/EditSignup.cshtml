@@ -12,7 +12,7 @@
 }
 <div class="admin">
 <partial name="_AdminHead" model='("events", (string?)null)' />
-<div class="admin-panes">
+<div class="admin-panes kc-community">
     @if (Model.Invalid)
     {
         <div class="notice notice--error admin-flash" role="alert" data-admin-errors="invalid-answer">
@@ -20,10 +20,10 @@
             <p class="notice-text">@L["Admin.Events.Error.invalid-answer"]</p>
         </div>
     }
-    <p class="kc-note"><a href="/admin/events/@id#signups">@L["Admin.Events.BackToEvent"]</a></p>
+    <p class="kc-panel-lede"><a href="/admin/events/@id#signups">@L["Admin.Events.BackToEvent"]</a></p>
     <section class="kc-panel kc-stack" aria-labelledby="signup-title">
         <header class="kc-panel-head">
-            <h2 class="kc-panel-title" id="signup-title"><span dir="auto">@(s.Nickname ?? "—")</span> <span class="kc-note" dir="ltr">@s.GovernorId</span></h2>
+            <h2 class="kc-panel-title" id="signup-title"><span dir="auto">@(s.Nickname ?? "—")</span> <span class="kc-small" dir="ltr">@s.GovernorId</span></h2>
         </header>
 
         <form method="post" action="/admin/events/@id/signups/@s.Id.ToString(inv)" class="kc-form" data-signup-edit>

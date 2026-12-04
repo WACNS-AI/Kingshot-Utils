@@ -2939,4 +2939,5 @@
   <data name="Admin.GiftRedeem.PlayerRemoveQuestion" xml:space="preserve"><value>Remove this ID from the list? It stops redeeming codes.</value></data>
   <data name="Admin.GiftRedeem.SyncRemoveQuestion" xml:space="preserve"><value>Stop syncing this alliance?</value></data>
   <data name="Admin.GiftRedeem.StopQuestion" xml:space="preserve"><value>Stop the run? What it found so far is kept.</value></data>
+  <data name="Admin.Field.CheckValue" xml:space="preserve"><value>Check this value.</value></data>
 </root>

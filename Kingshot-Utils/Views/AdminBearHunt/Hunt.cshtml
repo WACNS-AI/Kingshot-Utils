@@ -13,7 +13,7 @@
 }
 <div class="admin">
 <partial name="_AdminHead" model='("bearhunt", Model.Done is { } d ? $"Admin.BearHunt.Done.{d}" : (string?)null)' />
-<div class="admin-panes">
+<div class="admin-panes kc-community">
     @if (Model.Errors.Count > 0)
     {
         <div class="notice notice--error admin-flash" role="alert" data-admin-errors="@string.Join(' ', Model.Errors)">
@@ -26,15 +26,15 @@
             </ul>
         </div>
     }
-    <p class="kc-note"><a href="/admin/bear-hunt">@L["Admin.BearHunt.Back"]</a> · <a href="/bear-hunt/@id">@L["Admin.BearHunt.OpenPublic"]</a></p>
+    <p class="kc-panel-lede"><a href="/admin/bear-hunt">@L["Admin.BearHunt.Back"]</a> · <a href="/bear-hunt/@id">@L["Admin.BearHunt.OpenPublic"]</a></p>
 
     <section class="kc-panel kc-stack" aria-labelledby="hunt-title">
         <header class="kc-panel-head">
             <h2 class="kc-panel-title" id="hunt-title">@L["Admin.BearHunt.HuntTitle"]</h2>
         </header>
         <p>
-            @Html.LocalTime(UtcTime.Iso(h.HuntUtc)) <span class="kc-note" dir="ltr">(@h.HuntUtc.ToString("yyyy-MM-dd HH:mm", inv) UTC)</span>
-            @if (Model.EventName is { } ev) { <br/><span class="kc-note" data-hunt-from-event>@L["Admin.BearHunt.FromEvent", ev]</span> }
+            @Html.LocalTime(UtcTime.Iso(h.HuntUtc)) <span class="kc-small" dir="ltr">(@h.HuntUtc.ToString("yyyy-MM-dd HH:mm", inv) UTC)</span>
+            @if (Model.EventName is { } ev) { <br/><span class="kc-small" data-hunt-from-event>@L["Admin.BearHunt.FromEvent", ev]</span> }
         </p>
         <dl class="kc-stats" aria-label="@L["Admin.BearHunt.HuntTitle"]">
             <div class="kc-stat" data-stat="expected"><dt class="kc-stat-label">@L["BearHunt.Expected"]</dt><dd class="kc-stat-value">@N(s.Expected)</dd></div>
@@ -63,14 +63,14 @@
                     <button type="submit" kc-button="secondary" kc-size="sm">@L["Admin.BearHunt.SaveDetails"]</button>
                 </div>
             </form>
-            <div class="kc-row-actions">
+            <div class="kc-actions">
                 <kc-confirm trigger="@L["Admin.BearHunt.Delete"].Value" question="@L["Admin.BearHunt.DeleteQuestion"].Value">
                     <form method="post" action="/admin/bear-hunt/@id/delete">
                         @Html.AntiForgeryToken()
                         <button type="submit" kc-button="danger" kc-size="sm" data-hunt-delete>@L["Admin.BearHunt.Delete"]</button>
                     </form>
                 </kc-confirm>
-                <p class="kc-note">@L["Admin.BearHunt.DeleteHelp"]</p>
+                <p class="kc-panel-lede">@L["Admin.BearHunt.DeleteHelp"]</p>
             </div>
         </div>
     </details>
@@ -79,7 +79,7 @@
         <header class="kc-panel-head">
             <h2 class="kc-panel-title" id="results">@L["Admin.BearHunt.Results", N(Model.Entries.Count)]</h2>
         </header>
-        <div class="kc-row-actions">
+        <div class="kc-actions">
             <a kc-button="primary" kc-size="sm" href="/admin/bear-hunt/@id/import" data-import-link>@L["Admin.BearHunt.Import"]</a>
             <form method="post" action="/admin/bear-hunt/@id/add-alliance">
                 @Html.AntiForgeryToken()
@@ -107,7 +107,7 @@
         }
         else
         {
-            <p class="kc-note">@L["Admin.BearHunt.ResultsHelp"]</p>
+            <p class="kc-panel-lede">@L["Admin.BearHunt.ResultsHelp"]</p>
             <form method="post" action="/admin/bear-hunt/@id/entries" id="entries-form" data-entries-form>
                 @Html.AntiForgeryToken()
             </form>
@@ -135,7 +135,7 @@
                             <th scope="row" data-label="@L["BearHunt.Player"]">
                                 <input type="hidden" form="entries-form" name="@(p).Id" value="@e.Id.ToString(inv)" />
                                 <span dir="auto">@who</span>
-                                @if (e.GovernorId is { } gid && e.Name is not null) { <br/><span class="kc-note" dir="ltr">@gid</span> }
+                                @if (e.GovernorId is { } gid && e.Name is not null) { <br/><span class="kc-small" dir="ltr">@gid</span> }
                             </th>
                             <td data-label="@L["BearHunt.Expected"]">
                                 <div class="kc-check kc-check--bare">

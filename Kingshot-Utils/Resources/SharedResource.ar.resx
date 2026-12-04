@@ -2939,4 +2939,5 @@
   <data name="Admin.GiftRedeem.PlayerRemoveQuestion" xml:space="preserve"><value>هل تريد حذف هذا المعرّف من القائمة؟ سيتوقف عن استرداد الرموز.</value></data>
   <data name="Admin.GiftRedeem.SyncRemoveQuestion" xml:space="preserve"><value>هل تريد إيقاف مزامنة هذا التحالف؟</value></data>
   <data name="Admin.GiftRedeem.StopQuestion" xml:space="preserve"><value>هل تريد إيقاف العملية؟ يبقى ما وجدته حتى الآن.</value></data>
+  <data name="Admin.Field.CheckValue" xml:space="preserve"><value>تحقق من هذه القيمة.</value></data>
 </root>
