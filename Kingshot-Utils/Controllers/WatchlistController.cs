@@ -39,7 +39,7 @@ public sealed class WatchlistController(
         var alliances = allianceEntries
             .Select(e =>
             {
-                var (name, power, change) = allianceHistory[(e.Kid!.Value, e.Tag!.ToUpperInvariant())];
+                var (name, power, change) = allianceHistory[(e.Kid!.Value, e.Tag!)];
                 return new WatchRowVm(e, name, power, change);
             })
             .ToList();

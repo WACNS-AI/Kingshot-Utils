@@ -15,10 +15,7 @@
   --kc-qr-size: 180px;
 }
 
-/* In a stack on these pages a child brings no margin of its own: the stack's gap spaces it. */
-.kc-community .kc-stack > * {
-  margin-block: 0;
-}
+/* (the rule that takes a stack child's own margin away for these pages is with the site pages: 20-admin-site.css) */
 
 .kc-community .kc-stack > h3.kc-panel-title {
   margin-block-start: var(--ks-space-3);

@@ -1,0 +1,120 @@
+@* Advisor form section "Military and growth": MarchQueue, DeploymentCapacity, TrainingCapacity, TroopCapacity, InjuredTroops, InfirmaryCapacity, MarchSpeed, TrainingSpeed, HealingSpeed, SquadAttack, SquadDefense, SquadLethality, SquadHealth, InfantryAttack, InfantryDefense, InfantryHealth, InfantryLethality, CavalryAttack, CavalryDefense, CavalryHealth, CavalryLethality, ArcherAttack, ArcherDefense, ArcherHealth, ArcherLethality, DefenderAttack, DefenderDefense, TerritoryDefenderAttack, TerritoryDefenderDefense, BreadGatheringSpeed, WoodGatheringSpeed, StoneGatheringSpeed, IronGatheringSpeed, ResearchSpeed, HuntingMarchSpeed. Posts the same names as before (Account.*). *@
+@using Kingshot_Utils.Features.Advisor
+@model Kingshot_Utils.Features.Advisor.AdvisorPage
+@{
+    var a = Model.Account;
+    var filled = AdvisorFormView.Filled(a.MarchQueue, a.DeploymentCapacity, a.TrainingCapacity, a.TroopCapacity, a.InjuredTroops, a.InfirmaryCapacity, a.MarchSpeed, a.TrainingSpeed, a.HealingSpeed, a.SquadAttack, a.SquadDefense, a.SquadLethality, a.SquadHealth, a.InfantryAttack, a.InfantryDefense, a.InfantryHealth, a.InfantryLethality, a.CavalryAttack, a.CavalryDefense, a.CavalryHealth, a.CavalryLethality, a.ArcherAttack, a.ArcherDefense, a.ArcherHealth, a.ArcherLethality, a.DefenderAttack, a.DefenderDefense, a.TerritoryDefenderAttack, a.TerritoryDefenderDefense, a.BreadGatheringSpeed, a.WoodGatheringSpeed, a.StoneGatheringSpeed, a.IronGatheringSpeed, a.ResearchSpeed, a.HuntingMarchSpeed);
+    var open = AdvisorFormView.HasError(ViewData.ModelState, "Account.MarchQueue", "Account.DeploymentCapacity", "Account.TrainingCapacity", "Account.TroopCapacity", "Account.InjuredTroops", "Account.InfirmaryCapacity", "Account.MarchSpeed", "Account.TrainingSpeed", "Account.HealingSpeed", "Account.SquadAttack", "Account.SquadDefense", "Account.SquadLethality", "Account.SquadHealth", "Account.InfantryAttack", "Account.InfantryDefense", "Account.InfantryHealth", "Account.InfantryLethality", "Account.CavalryAttack", "Account.CavalryDefense", "Account.CavalryHealth", "Account.CavalryLethality", "Account.ArcherAttack", "Account.ArcherDefense", "Account.ArcherHealth", "Account.ArcherLethality", "Account.DefenderAttack", "Account.DefenderDefense", "Account.TerritoryDefenderAttack", "Account.TerritoryDefenderDefense", "Account.BreadGatheringSpeed", "Account.WoodGatheringSpeed", "Account.StoneGatheringSpeed", "Account.IronGatheringSpeed", "Account.ResearchSpeed", "Account.HuntingMarchSpeed");
+}
+<details class="kc-panel kc-fold" id="advisor-bonuses" open="@open">
+    <partial name="Kc/_FoldHead" model='(L["Advisor.Section.Bonuses"].Value, (string?)L["Advisor.Fold.Filled", filled, 35].Value)' />
+    <div class="kc-fold-body kc-stack">
+        <div class="kc-form-grid">
+            <kc-field label="@L["Advisor.Field.MarchQueue"].Value">
+                <input asp-for="Account.MarchQueue" />
+            </kc-field>
+            <kc-field label="@L["Advisor.Field.DeploymentCapacity"].Value">
+                <input asp-for="Account.DeploymentCapacity" />
+            </kc-field>
+            <kc-field label="@L["Advisor.Field.TrainingCapacity"].Value">
+                <input asp-for="Account.TrainingCapacity" />
+            </kc-field>
+            <kc-field label="@L["Advisor.Field.TroopCapacity"].Value">
+                <input asp-for="Account.TroopCapacity" />
+            </kc-field>
+            <kc-field label="@L["Advisor.Field.InjuredTroops"].Value">
+                <input asp-for="Account.InjuredTroops" />
+            </kc-field>
+            <kc-field label="@L["Advisor.Field.InfirmaryCapacity"].Value">
+                <input asp-for="Account.InfirmaryCapacity" />
+            </kc-field>
+            <kc-field label="@L["Advisor.Field.MarchSpeed"].Value">
+                <input asp-for="Account.MarchSpeed" type="number" min="0" step="0.01" />
+            </kc-field>
+            <kc-field label="@L["Advisor.Field.TrainingSpeed"].Value">
+                <input asp-for="Account.TrainingSpeed" type="number" min="0" step="0.01" />
+            </kc-field>
+            <kc-field label="@L["Advisor.Field.HealingSpeed"].Value">
+                <input asp-for="Account.HealingSpeed" type="number" min="0" step="0.01" />
+            </kc-field>
+            <kc-field label="@L["Advisor.Field.SquadAttack"].Value">
+                <input asp-for="Account.SquadAttack" type="number" min="0" step="0.01" />
+            </kc-field>
+            <kc-field label="@L["Advisor.Field.SquadDefense"].Value">
+                <input asp-for="Account.SquadDefense" type="number" min="0" step="0.01" />
+            </kc-field>
+            <kc-field label="@L["Advisor.Field.SquadLethality"].Value">
+                <input asp-for="Account.SquadLethality" type="number" min="0" step="0.01" />
+            </kc-field>
+            <kc-field label="@L["Advisor.Field.SquadHealth"].Value">
+                <input asp-for="Account.SquadHealth" type="number" min="0" step="0.01" />
+            </kc-field>
+            <kc-field label="@L["Advisor.Field.InfantryAttack"].Value">
+                <input asp-for="Account.InfantryAttack" type="number" min="0" step="0.01" />
+            </kc-field>
+            <kc-field label="@L["Advisor.Field.InfantryDefense"].Value">
+                <input asp-for="Account.InfantryDefense" type="number" min="0" step="0.01" />
+            </kc-field>
+            <kc-field label="@L["Advisor.Field.InfantryHealth"].Value">
+                <input asp-for="Account.InfantryHealth" type="number" min="0" step="0.01" />
+            </kc-field>
+            <kc-field label="@L["Advisor.Field.InfantryLethality"].Value">
+                <input asp-for="Account.InfantryLethality" type="number" min="0" step="0.01" />
+            </kc-field>
+            <kc-field label="@L["Advisor.Field.CavalryAttack"].Value">
+                <input asp-for="Account.CavalryAttack" type="number" min="0" step="0.01" />
+            </kc-field>
+            <kc-field label="@L["Advisor.Field.CavalryDefense"].Value">
+                <input asp-for="Account.CavalryDefense" type="number" min="0" step="0.01" />
+            </kc-field>
+            <kc-field label="@L["Advisor.Field.CavalryHealth"].Value">
+                <input asp-for="Account.CavalryHealth" type="number" min="0" step="0.01" />
+            </kc-field>
+            <kc-field label="@L["Advisor.Field.CavalryLethality"].Value">
+                <input asp-for="Account.CavalryLethality" type="number" min="0" step="0.01" />
+            </kc-field>
+            <kc-field label="@L["Advisor.Field.ArcherAttack"].Value">
+                <input asp-for="Account.ArcherAttack" type="number" min="0" step="0.01" />
+            </kc-field>
+            <kc-field label="@L["Advisor.Field.ArcherDefense"].Value">
+                <input asp-for="Account.ArcherDefense" type="number" min="0" step="0.01" />
+            </kc-field>
+            <kc-field label="@L["Advisor.Field.ArcherHealth"].Value">
+                <input asp-for="Account.ArcherHealth" type="number" min="0" step="0.01" />
+            </kc-field>
+            <kc-field label="@L["Advisor.Field.ArcherLethality"].Value">
+                <input asp-for="Account.ArcherLethality" type="number" min="0" step="0.01" />
+            </kc-field>
+            <kc-field label="@L["Advisor.Field.DefenderAttack"].Value">
+                <input asp-for="Account.DefenderAttack" type="number" min="0" step="0.01" />
+            </kc-field>
+            <kc-field label="@L["Advisor.Field.DefenderDefense"].Value">
+                <input asp-for="Account.DefenderDefense" type="number" min="0" step="0.01" />
+            </kc-field>
+            <kc-field label="@L["Advisor.Field.TerritoryDefenderAttack"].Value">
+                <input asp-for="Account.TerritoryDefenderAttack" type="number" min="0" step="0.01" />
+            </kc-field>
+            <kc-field label="@L["Advisor.Field.TerritoryDefenderDefense"].Value">
+                <input asp-for="Account.TerritoryDefenderDefense" type="number" min="0" step="0.01" />
+            </kc-field>
+            <kc-field label="@L["Advisor.Field.BreadGatheringSpeed"].Value">
+                <input asp-for="Account.BreadGatheringSpeed" type="number" min="0" step="0.01" />
+            </kc-field>
+            <kc-field label="@L["Advisor.Field.WoodGatheringSpeed"].Value">
+                <input asp-for="Account.WoodGatheringSpeed" type="number" min="0" step="0.01" />
+            </kc-field>
+            <kc-field label="@L["Advisor.Field.StoneGatheringSpeed"].Value">
+                <input asp-for="Account.StoneGatheringSpeed" type="number" min="0" step="0.01" />
+            </kc-field>
+            <kc-field label="@L["Advisor.Field.IronGatheringSpeed"].Value">
+                <input asp-for="Account.IronGatheringSpeed" type="number" min="0" step="0.01" />
+            </kc-field>
+            <kc-field label="@L["Advisor.Field.ResearchSpeed"].Value">
+                <input asp-for="Account.ResearchSpeed" type="number" min="0" step="0.01" />
+            </kc-field>
+            <kc-field label="@L["Advisor.Field.HuntingMarchSpeed"].Value">
+                <input asp-for="Account.HuntingMarchSpeed" type="number" min="0" step="0.01" />
+            </kc-field>
+        </div>
+    </div>
+</details>

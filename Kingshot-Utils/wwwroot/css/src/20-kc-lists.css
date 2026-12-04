@@ -107,6 +107,13 @@
   font-family: var(--ks-font-display);
 }
 
+/* Reem Kufi is a tight Kufi: at this size its joined letters read as a smear, so Arabic takes the body face. */
+:lang(ar) .kc-fold-title {
+  font-family: var(--ks-font);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
 .kc-fold-chevron {
   flex: none;
   transition: transform 200ms var(--ks-ease-out);

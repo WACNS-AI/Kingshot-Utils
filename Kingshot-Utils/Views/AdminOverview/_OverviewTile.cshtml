@@ -24,7 +24,7 @@
             <span class="admin-item-count num" dir="ltr">@count</span>
         }
         <span class="admin-item-summary">@summary</span>
-        <span class="admin-item-chip chip">@L[$"Admin.Overview.Level.{level}"]</span>
+        <span class="admin-item-chip kc-chip @(level switch { "Bad" => "kc-chip--enemy", "Warn" => "kc-chip--ember", "Ok" => "kc-chip--win", "Off" => "kc-chip--mute", _ => "kc-chip--info" })">@L[$"Admin.Overview.Level.{level}"]</span>
         <span class="admin-item-go">@L["Admin.Overview.Open"]</span>
     </a>
 </li>

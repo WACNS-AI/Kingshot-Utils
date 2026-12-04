@@ -1,0 +1,33 @@
+@* Advisor form section "Governor": Kingdom, GovernorId, GovernorName, Power, Goal. Posts the same names as before (Account.*). *@
+@using Kingshot_Utils.Features.Advisor
+@model Kingshot_Utils.Features.Advisor.AdvisorPage
+@{
+    var a = Model.Account;
+    var filled = AdvisorFormView.Filled(a.Kingdom, a.GovernorId, a.GovernorName, a.Power, a.Goal);
+}
+<details class="kc-panel kc-fold" id="advisor-governor" open>
+    <partial name="Kc/_FoldHead" model='(L["Advisor.Section.Governor"].Value, (string?)L["Advisor.Fold.Filled", filled, 5].Value)' />
+    <div class="kc-fold-body kc-stack">
+        <div class="kc-form-grid">
+            <kc-field label="@L["Advisor.Field.Kingdom"].Value">
+                <input asp-for="Account.Kingdom" type="number" min="0" />
+            </kc-field>
+            <kc-field label="@L["Advisor.Field.GovernorId"].Value">
+                <input asp-for="Account.GovernorId" />
+            </kc-field>
+            <kc-field label="@L["Advisor.Field.GovernorName"].Value">
+                <input asp-for="Account.GovernorName" />
+            </kc-field>
+            <kc-field label="@L["Advisor.Field.Power"].Value">
+                <input asp-for="Account.Power" type="number" min="0" />
+            </kc-field>
+            <kc-field class="kc-span-all" label="@L["Advisor.Field.Goal"].Value">
+                <textarea asp-for="Account.Goal" rows="2"></textarea>
+            </kc-field>
+        </div>
+        <div class="kc-form-actions">
+            <button type="submit" name="refreshProfile" value="true" kc-button="secondary">@L["Advisor.Refresh"]</button>
+            <p class="kc-small">@L["Advisor.Refresh.Help"]</p>
+        </div>
+    </div>
+</details>
