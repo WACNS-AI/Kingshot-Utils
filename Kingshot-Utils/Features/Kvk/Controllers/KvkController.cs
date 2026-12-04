@@ -2,14 +2,13 @@ using System.Globalization;
 using Kingshot_Utils.Access;
 using Kingshot_Utils.Features;
 using Kingshot_Utils.Features.Input;
-using Kingshot_Utils.Features.Kvk;
 using Kingshot_Utils.Localization;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.Paging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
-namespace Kingshot_Utils.Controllers;
+namespace Kingshot_Utils.Features.Kvk.Controllers;
 
 [Route("kvk")]
 [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
