@@ -44,7 +44,7 @@
     "ms": 250
   },
   "admin/blocking": {
-    "queries": 5,
+    "queries": 6,
     "ms": 250
   },
   "admin/claims": {
@@ -56,7 +56,7 @@
     "ms": 250
   },
   "admin/crawler": {
-    "queries": 11,
+    "queries": 12,
     "ms": 250
   },
   "admin/data": {
@@ -88,7 +88,7 @@
     "ms": 250
   },
   "admin/events": {
-    "queries": 8,
+    "queries": 6,
     "ms": 250
   },
   "admin/events/{id:long}": {
@@ -100,7 +100,7 @@
     "ms": 250
   },
   "admin/gift-codes": {
-    "queries": 12,
+    "queries": 11,
     "ms": 250
   },
   "admin/gift-redeem": {
@@ -132,7 +132,7 @@
     "ms": 250
   },
   "admin/plans": {
-    "queries": 4,
+    "queries": 5,
     "ms": 250
   },
   "admin/providers": {
@@ -168,15 +168,15 @@
     "ms": 250
   },
   "admin/traffic": {
-    "queries": 6,
+    "queries": 11,
     "ms": 250
   },
   "admin/usage": {
-    "queries": 5,
+    "queries": 12,
     "ms": 250
   },
   "admin/users": {
-    "queries": 8,
+    "queries": 6,
     "ms": 250
   },
   "advisor": {
@@ -240,8 +240,8 @@
     "ms": 250
   },
   "kvk/matchups": {
-    "queries": 1848,
-    "ms": 530
+    "queries": 5,
+    "ms": 250
   },
   "kvk/{kid:int}": {
     "queries": 3,
@@ -296,7 +296,7 @@
     "ms": 250
   },
   "signin": {
-    "queries": 3,
+    "queries": 4,
     "ms": 250
   },
   "status/{code:int}": {

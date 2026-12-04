@@ -44,6 +44,9 @@ public sealed class SeededSite : IAsyncDisposable
     /// <summary>The active gift code on the public list.</summary>
     public const string GiftCodeText = "KINGDOM2026";
 
+    /// <summary>The data time the seeded KvK matchups claim; any fixed value works, it only has to stay the same.</summary>
+    public static readonly DateTimeOffset KvkMatchupsDataTime = new(2026, 12, 1, 0, 0, 0, TimeSpan.Zero);
+
     /// <summary>Display name of the signed-in user (<see cref="UserAsync"/>).</summary>
     public const string UserName = "Seeded Visitor";
 
@@ -57,7 +60,6 @@ public sealed class SeededSite : IAsyncDisposable
     public const string TraceId = "abcdef0123456789abcdef0123456789";
 
     private const string SeededImageSource = "https://example.test/seeded.png";
-
 
     private readonly Dictionary<string, string> _routeValues = new();
 
@@ -94,7 +96,10 @@ public sealed class SeededSite : IAsyncDisposable
     public Task<UserSession> UserAsync() => UserSession.SignedInAsync(Factory, UserIdentity);
 
     /// <summary>A client with no cookies that does not follow redirects.</summary>
-    public HttpClient Guest() => Factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, BaseAddress = Factory.ClientOptions.BaseAddress });
+    public HttpClient Guest() =>
+        Factory.CreateClient(
+            new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, BaseAddress = Factory.ClientOptions.BaseAddress }
+        );
 
     public static async Task<SeededSite> CreateAsync(Action<SiteFactory>? configure = null)
     {
@@ -143,7 +148,14 @@ public sealed class SeededSite : IAsyncDisposable
         fake.Events.Returns(TestFixtures.Load<KingdomEventsDto>("events.json"));
         fake.Kvk.Returns(TestFixtures.Load<KvkDto>("kvk.json"));
         fake.KvkScores.Returns(TestFixtures.Load<KvkScoresDto>("kvk_scores.json"));
-        fake.KvkMatchups.Returns(TestFixtures.Load<KvkMatchupsDto>("kvk_matchups.json"));
+        // The live client always says when its data was taken. A stub without one makes every view rewrite the whole
+        // matchup table, a path production does not take, so the seeded matchups carry a fixed data time: a view then
+        // reads the stored copy, as it does on the live site.
+        fake.KvkMatchups.Result = new(
+            MightPulseStatus.Ok,
+            TestFixtures.Load<KvkMatchupsDto>("kvk_matchups.json"),
+            DataTime: KvkMatchupsDataTime
+        );
         fake.Usage.Returns(TestFixtures.Load<UsageDto>("usage.json"));
     }
 
@@ -154,13 +166,15 @@ public sealed class SeededSite : IAsyncDisposable
     {
         var settings = Get<ISiteSettingsService>();
         // The home kingdom and alliance, and the claim form switched on (it needs the owner's contact governor id).
-        await settings.SaveAsync((await settings.GetAsync()) with
-        {
-            HomeKingdomId = KingdomId,
-            HomeAllianceTag = AllianceTag,
-            ClaimsEnabled = true,
-            ClaimContactGovernorId = "100000001",
-        });
+        await settings.SaveAsync(
+            (await settings.GetAsync()) with
+            {
+                HomeKingdomId = KingdomId,
+                HomeAllianceTag = AllianceTag,
+                ClaimsEnabled = true,
+                ClaimContactGovernorId = "100000001",
+            }
+        );
 
         // Players known to the game API, so sign-ups verify and have a power to place them by.
         var members = new[] { "100000001", "100000002", "100000003", "100000004", "100000005", "100000006" };
@@ -219,17 +233,18 @@ public sealed class SeededSite : IAsyncDisposable
     private async Task SeedStoredAllianceAsync()
     {
         var fixture = TestFixtures.Load<AllianceDto>("alliance_full.json");
-        await Get<StoredResourceStore>().SaveAsync(
-            new StoredCopy(
-                $"alliance:{KingdomId}:{AllianceTag}",
-                JsonSerializer.Serialize(fixture, MightPulseJson.Options),
-                MightPulseStatus.Ok,
-                DateTimeOffset.UtcNow,
-                0,
-                null,
-                null
-            )
-        );
+        await Get<StoredResourceStore>()
+            .SaveAsync(
+                new StoredCopy(
+                    $"alliance:{KingdomId}:{AllianceTag}",
+                    JsonSerializer.Serialize(fixture, MightPulseJson.Options),
+                    MightPulseStatus.Ok,
+                    DateTimeOffset.UtcNow,
+                    0,
+                    null,
+                    null
+                )
+            );
     }
 
     private async Task SeedStoredPlayersAsync()
@@ -293,8 +308,7 @@ public sealed class SeededSite : IAsyncDisposable
         if (added != AddResult.Added)
             throw new InvalidOperationException($"Seeding the gift code failed: {added}.");
         GiftCodeId = (await codes.FindAsync(GiftCodeText))!.Id;
-        var run = await Get<ClaimRunStore>()
-            .TryStartAsync(UserId, PlayerId, [(GiftCodeId, GiftCodeText)], false, CancellationToken.None);
+        var run = await Get<ClaimRunStore>().TryStartAsync(UserId, PlayerId, [(GiftCodeId, GiftCodeText)], false, CancellationToken.None);
         ClaimRunId = run ?? throw new InvalidOperationException("Seeding the claim run failed.");
     }
 
@@ -324,7 +338,27 @@ public sealed class SeededSite : IAsyncDisposable
 
         var siteLog = Get<SiteRequestLog>();
         siteLog.Record(
-            new SiteRequest(0, now, "test", $"player:governor:{PlayerId}", SiteRequestStep.Read, "GET", "https://mightpulse.com/api/players/1", "ua", SiteOutcome.Ok, 200, null, null, 0, 20, 100, "application/json", null, null, TraceId)
+            new SiteRequest(
+                0,
+                now,
+                "test",
+                $"player:governor:{PlayerId}",
+                SiteRequestStep.Read,
+                "GET",
+                "https://mightpulse.com/api/players/1",
+                "ua",
+                SiteOutcome.Ok,
+                200,
+                null,
+                null,
+                0,
+                20,
+                100,
+                "application/json",
+                null,
+                null,
+                TraceId
+            )
         );
         await siteLog.FlushAsync();
         SiteLogId = (await siteLog.SearchAsync(new SiteRequestFilter(), 1, CancellationToken.None)).Rows[0].Id;
@@ -343,8 +377,12 @@ public sealed class SeededSite : IAsyncDisposable
         // MightPulse API host (that is where the site looks for them).
         var fullAddress = new System.Text.RegularExpressions.Regex(@"https://[^""\s]+?\.(?:png|jpe?g|webp|gif)");
         var iconPath = new System.Text.RegularExpressions.Regex(@"""(/assets/[^""\s]+?\.(?:png|jpe?g|webp|gif))""");
-        var texts = Directory.EnumerateFiles(Path.Combine(AppContext.BaseDirectory, "Fixtures"), "*.json").Select(file => File.ReadAllText(file)).ToList();
-        var sources = texts.SelectMany(text => fullAddress.Matches(text).Select(m => m.Value))
+        var texts = Directory
+            .EnumerateFiles(Path.Combine(AppContext.BaseDirectory, "Fixtures"), "*.json")
+            .Select(file => File.ReadAllText(file))
+            .ToList();
+        var sources = texts
+            .SelectMany(text => fullAddress.Matches(text).Select(m => m.Value))
             .Concat(texts.SelectMany(text => iconPath.Matches(text).Select(m => "https://api.mightpulse.com" + m.Groups[1].Value)))
             .Distinct(StringComparer.Ordinal);
         foreach (var source in sources)
@@ -355,7 +393,9 @@ public sealed class SeededSite : IAsyncDisposable
     private async Task<string> SeedImageAsync(string source)
     {
         var hash = ImageStore.Hash(source);
-        byte[] png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==");
+        byte[] png = Convert.FromBase64String(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+        );
         var now = DateTime.UtcNow;
         await Get<IMySqlDb>()
             .ExecuteAsync(
@@ -376,7 +416,9 @@ public sealed class SeededSite : IAsyncDisposable
     /// <summary>The user's open claim on the held id, with a one-pixel screenshot.</summary>
     private async Task<long> SeedClaimAsync()
     {
-        byte[] png = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==");
+        byte[] png = Convert.FromBase64String(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+        );
         var holder = await Get<GovernorLinkStore>().HolderOfAsync(HeldPlayerId);
         var claim = await Get<GovernorClaimStore>().CreateAsync(HeldPlayerId, UserId, holder, "seeded claim", png, "image/png");
         return claim.Id;
