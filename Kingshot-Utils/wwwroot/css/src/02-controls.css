@@ -1,6 +1,6 @@
 @layer components {
 /* ------------------------------------------------------------- controls -- */
-/* Buttons, form fields, tables, the badge and the alert. Every control is at least 44px tall.
+/* The old .btn buttons and the alert. Every control is at least 44px tall.
    A button reads its colours from --btn-* custom properties, so a page can recolour one with a few lines
    (see the kc-button rules). */
 .btn {
@@ -51,24 +51,21 @@
   box-shadow: none;
 }
 
-:not(.btn-check) + .btn:active,
+.btn:not(:first-child):active,
 .btn:first-child:active,
-.btn.active,
-.btn.show {
+.btn.active {
   color: var(--btn-active-color);
   background-color: var(--btn-active-bg);
   border-color: var(--btn-active-border-color);
 }
 
-:not(.btn-check) + .btn:active:focus-visible,
+.btn:not(:first-child):active:focus-visible,
 .btn:first-child:active:focus-visible,
-.btn.active:focus-visible,
-.btn.show:focus-visible {
+.btn.active:focus-visible {
   box-shadow: none;
 }
 
 .btn:disabled,
-.btn.disabled,
 fieldset:disabled .btn {
   color: var(--btn-disabled-color);
   pointer-events: none;
@@ -109,284 +106,6 @@ fieldset:disabled .btn {
   --btn-disabled-border-color: var(--ks-line);
   --btn-disabled-opacity: 1;
   --btn-focus-color: var(--ks-action);
-}
-
-.btn-sm {
-  --btn-padding-y: 0.25rem;
-  --btn-padding-x: 0.5rem;
-  --btn-font-size: 0.875rem;
-  --btn-border-radius: var(--ks-radius-sm);
-}
-
-/* Form fields: panel fill, hairline border, 8px-class corners, gold focus border with a gold halo */
-.form-label {
-  margin-block-end: 0.5rem;
-}
-
-.form-control {
-  display: block;
-  inline-size: 100%;
-  min-block-size: 44px;
-  padding: 0.375rem 0.75rem;
-  font-size: 1rem;
-  font-weight: 400;
-  line-height: 1.5;
-  color: var(--ks-text);
-  appearance: none;
-  background-color: var(--ks-panel);
-  background-clip: padding-box;
-  border: 1px solid var(--ks-line-input);
-  border-radius: var(--ks-radius);
-  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
-}
-
-.form-control[type="file"] {
-  overflow: hidden;
-}
-
-.form-control[type="file"]:not(:disabled):not([readonly]) {
-  cursor: pointer;
-}
-
-.form-control:focus {
-  color: var(--ks-text);
-  background-color: var(--ks-panel);
-  border-color: var(--ks-action);
-  outline: 0;
-  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--ks-action) 25%, transparent);
-}
-
-.form-control::-webkit-date-and-time-value {
-  min-inline-size: 85px;
-  block-size: 1.5em;
-  margin: 0;
-}
-
-.form-control::-webkit-datetime-edit {
-  display: block;
-  padding: 0;
-}
-
-.form-control::placeholder {
-  color: var(--ks-text-mute);
-  opacity: 1;
-}
-
-.form-control:disabled {
-  background-color: var(--ks-panel-raised);
-  opacity: 1;
-}
-
-.form-control::file-selector-button {
-  padding: 0.375rem 0.75rem;
-  margin: -0.375rem -0.75rem;
-  margin-inline-end: 0.75rem;
-  color: var(--ks-text);
-  background-color: var(--ks-panel-raised);
-  pointer-events: none;
-  border-color: inherit;
-  border-style: solid;
-  border-width: 0;
-  border-inline-end-width: 1px;
-  border-radius: 0;
-  transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
-}
-
-.form-control:hover:not(:disabled):not([readonly])::file-selector-button {
-  background-color: var(--ks-line);
-}
-
-.form-control-sm {
-  min-block-size: 44px;
-  padding: 0.25rem 0.5rem;
-  font-size: 0.875rem;
-  border-radius: var(--ks-radius-sm);
-}
-
-.form-control-sm::file-selector-button {
-  padding: 0.25rem 0.5rem;
-  margin: -0.25rem -0.5rem;
-  margin-inline-end: 0.5rem;
-}
-
-textarea.form-control {
-  min-block-size: calc(1.5em + 0.75rem + 2px);
-}
-
-textarea.form-control-sm {
-  min-block-size: calc(1.5em + 0.5rem + 2px);
-}
-
-.form-select {
-  --select-arrow: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23dee2e6' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
-  display: block;
-  inline-size: 100%;
-  min-block-size: 44px;
-  padding: 0.375rem 2.25rem 0.375rem 0.75rem;
-  font-size: 1rem;
-  font-weight: 400;
-  line-height: 1.5;
-  color: var(--ks-text);
-  appearance: none;
-  background-color: var(--ks-panel);
-  background-image: var(--select-arrow);
-  background-repeat: no-repeat;
-  background-position: right 0.75rem center;
-  background-size: 16px 12px;
-  border: 1px solid var(--ks-line-input);
-  border-radius: var(--ks-radius);
-  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
-}
-
-/* The arrow is a background image placed by the page's direction, so the padding that clears it follows the page's direction
-   too (not the select's own): physical sides on purpose. */
-[dir="rtl"] .form-select {
-  padding-left: 2.25rem;
-  padding-right: 0.75rem;
-  background-position: left 0.75rem center;
-}
-
-.form-select:focus {
-  border-color: var(--ks-action);
-  outline: 0;
-  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--ks-action) 25%, transparent);
-}
-
-.form-select[multiple],
-.form-select[size]:not([size="1"]) {
-  padding-right: 0.75rem;
-  background-image: none;
-}
-
-[dir="rtl"] .form-select[multiple],
-[dir="rtl"] .form-select[size]:not([size="1"]) {
-  padding-left: 0.75rem;
-}
-
-.form-select:disabled {
-  background-color: var(--ks-panel-raised);
-}
-
-.form-select:-moz-focusring {
-  color: transparent;
-  text-shadow: 0 0 0 var(--ks-text);
-}
-
-/* Check boxes and radios: a 44px-tall row; the box is drawn here (gold when checked, dark ink tick). The box floats to the
-   start edge and the row keeps its own padding, so a hint or another line inside the row still flows below the label. */
-.form-check {
-  display: block;
-  min-block-size: 44px;
-  padding-inline-start: 1.75rem;
-  margin-block-end: 0.125rem;
-}
-
-.form-check .form-check-input {
-  float: inline-start;
-  margin-inline-start: -1.75rem;
-  margin-block-start: 0.75rem;
-}
-
-/* The label is the 44px target: its padding makes a one-line label 44px tall */
-.form-check-label {
-  padding-block: 0.5rem;
-  padding-block: calc((44px - 1lh) / 2);
-}
-
-.form-check-input {
-  --check-bg-image: none;
-  flex-shrink: 0;
-  inline-size: 1.25rem;
-  block-size: 1.25rem;
-  margin: 0;
-  vertical-align: top;
-  appearance: none;
-  background-color: var(--ks-bg);
-  background-image: var(--check-bg-image);
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: contain;
-  border: 1px solid var(--ks-line-input);
-  print-color-adjust: exact;
-}
-
-.form-check-input[type="checkbox"] {
-  border-radius: var(--ks-radius-sm);
-}
-
-.form-check-input[type="radio"] {
-  border-radius: 50%;
-}
-
-.form-check-input:active {
-  filter: brightness(90%);
-}
-
-.form-check-input:focus-visible {
-  border-color: var(--ks-action);
-  outline: 2px solid var(--ks-focus);
-  outline-offset: 2px;
-  box-shadow: none;
-}
-
-.form-check-input:checked {
-  background-color: var(--ks-action);
-  border-color: var(--ks-action);
-}
-
-.form-check-input:checked[type="checkbox"] {
-  --check-bg-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%231A1610' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
-}
-
-.form-check-input:checked[type="radio"] {
-  --check-bg-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='2' fill='%231A1610'/%3e%3c/svg%3e");
-}
-
-.form-check-input[type="checkbox"]:indeterminate {
-  background-color: var(--ks-action);
-  border-color: var(--ks-action);
-  --check-bg-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%231A1610' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='M6 10h8'/%3e%3c/svg%3e");
-}
-
-.form-check-input:disabled {
-  pointer-events: none;
-  filter: none;
-  opacity: 0.5;
-}
-
-.form-check-input:disabled ~ .form-check-label {
-  cursor: default;
-  opacity: 0.5;
-}
-
-/* Tables */
-.table {
-  --table-border-color: var(--ks-line);
-  inline-size: 100%;
-  margin-block-end: 1rem;
-  vertical-align: top;
-  border-color: var(--table-border-color);
-  font-variant-numeric: tabular-nums;
-}
-
-.table > :not(caption) > * > * {
-  padding: 0.5rem;
-  color: var(--ks-text);
-  background-color: transparent;
-  border-block-end-width: 1px;
-}
-
-.table > tbody {
-  vertical-align: inherit;
-}
-
-.table > thead {
-  vertical-align: bottom;
-}
-
-.table-responsive {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
 }
 
 /* Banners */

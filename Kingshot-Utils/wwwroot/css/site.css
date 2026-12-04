@@ -5,12 +5,12 @@
 
 /* Every style rule below sits in one of these layers, listed lowest first. A later layer wins over an earlier one whatever
    the selectors weigh, so a page rule no longer loses to a base rule by specificity.
-     tokens      custom properties
+     tokens      custom properties (01-tokens, with the Arabic caption step)
      base        reboot and element defaults
-     components  buttons, form fields, tables, menus, grid (02-controls, 02-layout) and the shell (03-shell)
-     pages       the legacy blocks and every area (10-, 11- and 20- sources); they keep their old order among themselves
-     overrides   utilities, the Arabic joining rule and reduced motion
-   Folding the legacy blocks into per-family component files is a later task. */
+     components  the old buttons (02-controls), the shell (03-shell), the components (04-components), the shared parts
+                 (05-shared) and the older kc vocabulary (11-kc-components)
+     pages       the page areas (12- and 20- sources); they keep their old order among themselves
+     overrides   utilities, the Arabic joining rule and reduced motion */
 @layer tokens, base, components, pages, overrides;
 
 /* Self-hosted woff2 subsets (SIL OFL 1.1; licence files beside them). Rebuild: scripts/fonts/subset.ps1 */
@@ -183,6 +183,12 @@
   --ks-z-sheet: 1040;
   --ks-z-popover: 1050;
   --ks-z-skip: 1100;
+}
+
+/* Arabic captions read one step larger: joined letters lose detail first in sunlight on small screens. */
+:lang(ar) {
+  --ks-text-xs: 0.8125rem;
+  --ks-font-display: "Reem Kufi", sans-serif;
 }
 }
 @layer base {
@@ -566,7 +572,7 @@ progress {
 }
 @layer components {
 /* ------------------------------------------------------------- controls -- */
-/* Buttons, form fields, tables, the badge and the alert. Every control is at least 44px tall.
+/* The old .btn buttons and the alert. Every control is at least 44px tall.
    A button reads its colours from --btn-* custom properties, so a page can recolour one with a few lines
    (see the kc-button rules). */
 .btn {
@@ -617,24 +623,21 @@ progress {
   box-shadow: none;
 }
 
-:not(.btn-check) + .btn:active,
+.btn:not(:first-child):active,
 .btn:first-child:active,
-.btn.active,
-.btn.show {
+.btn.active {
   color: var(--btn-active-color);
   background-color: var(--btn-active-bg);
   border-color: var(--btn-active-border-color);
 }
 
-:not(.btn-check) + .btn:active:focus-visible,
+.btn:not(:first-child):active:focus-visible,
 .btn:first-child:active:focus-visible,
-.btn.active:focus-visible,
-.btn.show:focus-visible {
+.btn.active:focus-visible {
   box-shadow: none;
 }
 
 .btn:disabled,
-.btn.disabled,
 fieldset:disabled .btn {
   color: var(--btn-disabled-color);
   pointer-events: none;
@@ -675,284 +678,6 @@ fieldset:disabled .btn {
   --btn-disabled-border-color: var(--ks-line);
   --btn-disabled-opacity: 1;
   --btn-focus-color: var(--ks-action);
-}
-
-.btn-sm {
-  --btn-padding-y: 0.25rem;
-  --btn-padding-x: 0.5rem;
-  --btn-font-size: 0.875rem;
-  --btn-border-radius: var(--ks-radius-sm);
-}
-
-/* Form fields: panel fill, hairline border, 8px-class corners, gold focus border with a gold halo */
-.form-label {
-  margin-block-end: 0.5rem;
-}
-
-.form-control {
-  display: block;
-  inline-size: 100%;
-  min-block-size: 44px;
-  padding: 0.375rem 0.75rem;
-  font-size: 1rem;
-  font-weight: 400;
-  line-height: 1.5;
-  color: var(--ks-text);
-  appearance: none;
-  background-color: var(--ks-panel);
-  background-clip: padding-box;
-  border: 1px solid var(--ks-line-input);
-  border-radius: var(--ks-radius);
-  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
-}
-
-.form-control[type="file"] {
-  overflow: hidden;
-}
-
-.form-control[type="file"]:not(:disabled):not([readonly]) {
-  cursor: pointer;
-}
-
-.form-control:focus {
-  color: var(--ks-text);
-  background-color: var(--ks-panel);
-  border-color: var(--ks-action);
-  outline: 0;
-  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--ks-action) 25%, transparent);
-}
-
-.form-control::-webkit-date-and-time-value {
-  min-inline-size: 85px;
-  block-size: 1.5em;
-  margin: 0;
-}
-
-.form-control::-webkit-datetime-edit {
-  display: block;
-  padding: 0;
-}
-
-.form-control::placeholder {
-  color: var(--ks-text-mute);
-  opacity: 1;
-}
-
-.form-control:disabled {
-  background-color: var(--ks-panel-raised);
-  opacity: 1;
-}
-
-.form-control::file-selector-button {
-  padding: 0.375rem 0.75rem;
-  margin: -0.375rem -0.75rem;
-  margin-inline-end: 0.75rem;
-  color: var(--ks-text);
-  background-color: var(--ks-panel-raised);
-  pointer-events: none;
-  border-color: inherit;
-  border-style: solid;
-  border-width: 0;
-  border-inline-end-width: 1px;
-  border-radius: 0;
-  transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
-}
-
-.form-control:hover:not(:disabled):not([readonly])::file-selector-button {
-  background-color: var(--ks-line);
-}
-
-.form-control-sm {
-  min-block-size: 44px;
-  padding: 0.25rem 0.5rem;
-  font-size: 0.875rem;
-  border-radius: var(--ks-radius-sm);
-}
-
-.form-control-sm::file-selector-button {
-  padding: 0.25rem 0.5rem;
-  margin: -0.25rem -0.5rem;
-  margin-inline-end: 0.5rem;
-}
-
-textarea.form-control {
-  min-block-size: calc(1.5em + 0.75rem + 2px);
-}
-
-textarea.form-control-sm {
-  min-block-size: calc(1.5em + 0.5rem + 2px);
-}
-
-.form-select {
-  --select-arrow: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23dee2e6' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
-  display: block;
-  inline-size: 100%;
-  min-block-size: 44px;
-  padding: 0.375rem 2.25rem 0.375rem 0.75rem;
-  font-size: 1rem;
-  font-weight: 400;
-  line-height: 1.5;
-  color: var(--ks-text);
-  appearance: none;
-  background-color: var(--ks-panel);
-  background-image: var(--select-arrow);
-  background-repeat: no-repeat;
-  background-position: right 0.75rem center;
-  background-size: 16px 12px;
-  border: 1px solid var(--ks-line-input);
-  border-radius: var(--ks-radius);
-  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
-}
-
-/* The arrow is a background image placed by the page's direction, so the padding that clears it follows the page's direction
-   too (not the select's own): physical sides on purpose. */
-[dir="rtl"] .form-select {
-  padding-left: 2.25rem;
-  padding-right: 0.75rem;
-  background-position: left 0.75rem center;
-}
-
-.form-select:focus {
-  border-color: var(--ks-action);
-  outline: 0;
-  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--ks-action) 25%, transparent);
-}
-
-.form-select[multiple],
-.form-select[size]:not([size="1"]) {
-  padding-right: 0.75rem;
-  background-image: none;
-}
-
-[dir="rtl"] .form-select[multiple],
-[dir="rtl"] .form-select[size]:not([size="1"]) {
-  padding-left: 0.75rem;
-}
-
-.form-select:disabled {
-  background-color: var(--ks-panel-raised);
-}
-
-.form-select:-moz-focusring {
-  color: transparent;
-  text-shadow: 0 0 0 var(--ks-text);
-}
-
-/* Check boxes and radios: a 44px-tall row; the box is drawn here (gold when checked, dark ink tick). The box floats to the
-   start edge and the row keeps its own padding, so a hint or another line inside the row still flows below the label. */
-.form-check {
-  display: block;
-  min-block-size: 44px;
-  padding-inline-start: 1.75rem;
-  margin-block-end: 0.125rem;
-}
-
-.form-check .form-check-input {
-  float: inline-start;
-  margin-inline-start: -1.75rem;
-  margin-block-start: 0.75rem;
-}
-
-/* The label is the 44px target: its padding makes a one-line label 44px tall */
-.form-check-label {
-  padding-block: 0.5rem;
-  padding-block: calc((44px - 1lh) / 2);
-}
-
-.form-check-input {
-  --check-bg-image: none;
-  flex-shrink: 0;
-  inline-size: 1.25rem;
-  block-size: 1.25rem;
-  margin: 0;
-  vertical-align: top;
-  appearance: none;
-  background-color: var(--ks-bg);
-  background-image: var(--check-bg-image);
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: contain;
-  border: 1px solid var(--ks-line-input);
-  print-color-adjust: exact;
-}
-
-.form-check-input[type="checkbox"] {
-  border-radius: var(--ks-radius-sm);
-}
-
-.form-check-input[type="radio"] {
-  border-radius: 50%;
-}
-
-.form-check-input:active {
-  filter: brightness(90%);
-}
-
-.form-check-input:focus-visible {
-  border-color: var(--ks-action);
-  outline: 2px solid var(--ks-focus);
-  outline-offset: 2px;
-  box-shadow: none;
-}
-
-.form-check-input:checked {
-  background-color: var(--ks-action);
-  border-color: var(--ks-action);
-}
-
-.form-check-input:checked[type="checkbox"] {
-  --check-bg-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%231A1610' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
-}
-
-.form-check-input:checked[type="radio"] {
-  --check-bg-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='2' fill='%231A1610'/%3e%3c/svg%3e");
-}
-
-.form-check-input[type="checkbox"]:indeterminate {
-  background-color: var(--ks-action);
-  border-color: var(--ks-action);
-  --check-bg-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%231A1610' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='M6 10h8'/%3e%3c/svg%3e");
-}
-
-.form-check-input:disabled {
-  pointer-events: none;
-  filter: none;
-  opacity: 0.5;
-}
-
-.form-check-input:disabled ~ .form-check-label {
-  cursor: default;
-  opacity: 0.5;
-}
-
-/* Tables */
-.table {
-  --table-border-color: var(--ks-line);
-  inline-size: 100%;
-  margin-block-end: 1rem;
-  vertical-align: top;
-  border-color: var(--table-border-color);
-  font-variant-numeric: tabular-nums;
-}
-
-.table > :not(caption) > * > * {
-  padding: 0.5rem;
-  color: var(--ks-text);
-  background-color: transparent;
-  border-block-end-width: 1px;
-}
-
-.table > tbody {
-  vertical-align: inherit;
-}
-
-.table > thead {
-  vertical-align: bottom;
-}
-
-.table-responsive {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
 }
 
 /* Banners */
@@ -1442,21 +1167,6 @@ a.chip:hover .chip-text {
   max-inline-size: 75ch;
 }
 
-.lede {
-  max-inline-size: 65ch;
-  color: var(--ks-text-mute);
-}
-
-/* .section-head: h2 style for content sections. */
-.section-head {
-  margin-block: 20px 8px;
-  color: var(--ks-text-mute);
-  font-size: var(--ks-text-xs);
-  font-weight: 600;
-  letter-spacing: var(--ks-tracking-label);
-  text-transform: uppercase;
-}
-
 .meta {
   color: var(--ks-text-mute);
   font-size: var(--ks-text-xs);
@@ -1492,13 +1202,6 @@ a.chip:hover .chip-text {
   max-inline-size: 100%;
   white-space: normal;
   text-align: center;
-}
-
-.data-status-refresh:disabled {
-  --btn-disabled-color: var(--ks-text-mute);
-  --btn-disabled-border-color: var(--ks-line);
-  --btn-disabled-bg: transparent;
-  --btn-disabled-opacity: 1;
 }
 
 /* Why a refresh isn't possible right now: plain readable text, not a disabled control. */
@@ -1675,8 +1378,6 @@ a.chip:hover .chip-text {
   letter-spacing: var(--ks-tracking-label);
   text-transform: uppercase;
 }
-
-
 
 .kc-more-link {
   display: flex;
@@ -3410,521 +3111,11 @@ th[aria-sort="descending"] .kc-sort-up {
   font-weight: 400;
 }
 }
-@layer pages {
-/* ------------------------------------------------------------ sign-in -- */
-.signin {
-  inline-size: min(100%, 26rem);
-  margin-inline: auto;
-  margin-block: 8vh 0;
-  padding: 24px 20px;
-  border: 1px solid var(--ks-line);
-  border-radius: var(--ks-radius);
-  background: var(--ks-panel);
-}
-
-.signin .page-title {
-  margin-block-start: 0;
-}
-
-.signin .form-label {
-  font-weight: 500;
-}
-
-.signin .notice {
-  margin-block-end: 16px;
-}
-
-/* -------------------------------------------------------------- owner page -- */
-/* Page top: where you are, then the two-level owner nav. */
-.admin-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 8px 16px;
-  margin-block-end: 12px;
-}
-
-.admin-where {
-  min-inline-size: 0;
-}
-
-.admin-eyebrow {
-  margin: 0 0 2px;
-  color: var(--ks-text-mute);
-  font-size: var(--ks-text-xs);
-  font-weight: 600;
-  letter-spacing: var(--ks-tracking-label);
-  text-transform: uppercase;
-}
-
-.admin-head form {
-  margin: 0;
-}
-
-.admin-flash {
-  margin-block-end: 16px;
-}
-
-/* Page body: a stack of cards, one per job on the page. */
-.admin-panes {
-  display: grid;
-  gap: 16px;
-  min-inline-size: 0;
-}
-
-.admin-card {
-  min-inline-size: 0;
-  padding: 12px;
-  border: 1px solid var(--ks-line);
-  border-radius: var(--ks-radius);
-  background: var(--ks-panel);
-}
-
-.admin-card > :last-child {
-  margin-block-end: 0;
-}
-
-.admin-card-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 12px;
-  margin-block-end: 12px;
-}
-
-.admin-card-title {
-  margin: 0;
-  font-size: var(--ks-text-lg);
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.admin-card-head .meta {
-  margin: 0;
-}
-
-.admin-card-lede {
-  max-inline-size: 65ch;
-  margin-block: -6px 12px;
-}
-
-/* A foldable group of settings inside a card. Closed groups say what they hold. */
-.admin-fold > summary {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-block-size: 52px;
-  padding-block: 8px;
-  list-style: none;
-  cursor: pointer;
-}
-
-.admin-fold > summary::-webkit-details-marker {
-  display: none;
-}
-
-.admin-fold > summary:focus-visible {
-  outline: 2px solid var(--ks-focus);
-  outline-offset: 2px;
-}
-
-.admin-fold-text {
-  display: grid;
-  flex: 1;
-  min-inline-size: 0;
-}
-
-.admin-fold-title {
-  font-weight: 600;
-}
-
-.admin-fold-hint {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px 10px;
-  color: var(--ks-text-mute);
-  font-size: var(--ks-text-xs);
-}
-
-.admin-fold[open] > summary .summary-chevron {
-  transform: rotate(90deg);
-}
-
-.admin-fold-body {
-  display: grid;
-  gap: 10px;
-  padding-block: 4px 16px;
-}
-
-.admin-fold-body .form-label {
-  margin-block: 4px 0;
-}
-
-.admin-fold-body .meta {
-  margin: 0;
-}
-
-/* Buttons that act on the page's data: two across on phones, a row on wider screens. */
-/* A label and a value per line, for small status facts inside a card. */
-/* A table inside a card runs edge to edge between two hairlines instead of nesting a second box. */
-.admin-card .panel {
-  margin-inline: -12px;
-  border-inline: 0;
-  border-radius: 0;
-}
-
-.admin-card .panel:not(.panel--flush) {
-  padding-inline: 12px;
-}
-
-@media (min-width: 768px) {
-  .admin-card {
-    padding: 16px;
-  }
-
-  .admin-card .panel {
-    margin-inline: -16px;
-  }
-
-  .admin-card .panel:not(.panel--flush) {
-    padding-inline: 16px;
-  }
-}
-
-.admin-group {
-  min-inline-size: 0;
-  margin: 0 0 28px;
-  padding: 0;
-  border: 0;
-}
-
-.admin-group .form-label {
-  margin-block: 14px 4px;
-  font-weight: 500;
-}
-
-.admin-group .meta {
-  max-inline-size: 65ch;
-  margin-block: 6px 0;
-}
-
-.admin-pair {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 12px;
-}
-
-.admin-submit {
-  inline-size: 100%;
-}
-
-.admin-form:has(+ .admin-access) {
-  margin-block-end: 28px;
-  padding-block-end: 28px;
-  border-block-end: 1px solid var(--ks-line);
-}
-
-.admin-access {
-  margin-block: 0;
-}
-
-.admin-access .form-check {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-block-size: 44px;
-  padding-inline: 0;
-}
-
-.admin-access .form-check-input {
-  flex: none;
-  float: none;
-  margin: 0;
-}
-
-.admin-access .form-check-label {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 10px;
-  padding-block: 0; /* the row above already makes it a 44px target */
-  color: var(--ks-text);
-  opacity: 0.85;
-}
-
-.admin-access .chip {
-  min-block-size: 28px;
-  padding-block: 2px;
-  font-size: var(--ks-text-xs);
-}
-
-.admin-state {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
-  max-inline-size: 65ch;
-}
-
-.admin-state::before {
-  content: "";
-  flex: none;
-  inline-size: 10px;
-  block-size: 10px;
-  border-radius: 2px;
-  background: var(--state-tone, var(--ks-state-info));
-  translate: 0 0.05em;
-}
-
-.admin-state--ok { --state-tone: var(--ks-state-win); }
-.admin-state--bad { --state-tone: var(--ks-state-loss); }
-
-/* Capacity drawn as fill against its hard limit. */
-.fill {
-  inline-size: 100%;
-  block-size: 14px;
-  overflow: hidden;
-  border: 1px solid var(--ks-line);
-  border-radius: 3px;
-  background: var(--ks-line);
-}
-
-.fill-bar {
-  display: block;
-  inline-size: var(--fill, 0%);
-  block-size: 100%;
-  background: var(--ks-gold);
-  animation: ks-stitch-in 700ms var(--ks-ease-out) both;
-}
-
-.fill:dir(rtl) .fill-bar {
-  animation-name: ks-stitch-in-rtl;
-}
-
-.fill--high .fill-bar { background: var(--ks-ember); }
-.fill--full .fill-bar { background: var(--ks-enemy); }
-
-.fill-caption {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 2px 12px;
-  inline-size: 100%;
-  margin: 0;
-}
-
-@media (min-width: 576px) {
-  .admin-submit {
-    inline-size: auto;
-    min-inline-size: 12rem;
-  }
-
-  .admin-pair {
-    max-inline-size: 28rem;
-  }
-}
-}
-@layer pages {
-/* --------------------------------------------------- panels and id forms -- */
-/* .panel: one surface for a form or a table. Never nest panels. */
-.panel {
-  min-inline-size: 0;
-  padding: 16px;
-  border: 1px solid var(--ks-line);
-  border-radius: var(--ks-radius);
-  background: var(--ks-panel);
-}
-
-.panel--flush {
-  padding: 0;
-}
-
-.panel-title {
-  margin: 0 0 12px;
-  font-size: var(--ks-text-lg);
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.id-form .form-label {
-  margin-block-end: 6px;
-  font-weight: 500;
-}
-
-.id-form-row {
-  display: flex;
-  gap: 8px;
-}
-
-.id-form-row .form-control {
-  flex: 1 1 auto;
-  min-inline-size: 0;
-}
-
-.id-form-row .btn {
-  flex: none;
-  padding-inline: 18px;
-}
-
-.id-form-submit {
-  inline-size: 100%;
-  margin-block-start: 12px;
-}
-
-.id-form textarea {
-  resize: vertical;
-}
-
-.form-control.is-invalid,
-.form-control.is-invalid:focus {
-  border-color: var(--ks-state-loss);
-  background-image: none;
-  padding-inline-end: 0.75rem;
-}
-
-.form-control.is-invalid:focus {
-  box-shadow: 0 0 0 0.2rem var(--ks-tint-enemy);
-}
-
-.field-error {
-  margin: 6px 0 0;
-  color: var(--ks-state-loss);
-  font-size: var(--ks-text-xs);
-  font-weight: 500;
-}
-
-.field-help {
-  margin: 6px 0 0;
-}
-
-/* -------------------------------------------------------------- data -- */
-/* Not-available values: never a fake zero. */
-.na {
-  color: var(--ks-text-mute);
-  font-weight: 400;
-}
-
-/* In table cells a dash keeps the column narrow; the words stay for screen readers. */
-.na--mark {
-  cursor: help;
-}
-
-/* Wide tables: a soft shadow at the end edge while columns are cut off. The card-coloured
-   cover scrolls with the content and hides the shadow once the last column is in view. */
-.panel.table-responsive {
-  position: relative; /* the hidden header text of a wide table is positioned against this box, so it cannot widen the page */
-  background:
-    linear-gradient(to left, var(--ks-panel) 30%, transparent) right center / 40px 100% no-repeat local,
-    linear-gradient(to left, color-mix(in srgb, var(--ks-shade) 16%, transparent), transparent) right center / 14px 100% no-repeat scroll,
-    var(--ks-panel);
-}
-
-.panel.table-responsive:dir(rtl) {
-  background:
-    linear-gradient(to right, var(--ks-panel) 30%, transparent) left center / 40px 100% no-repeat local,
-    linear-gradient(to right, color-mix(in srgb, var(--ks-shade) 16%, transparent), transparent) left center / 14px 100% no-repeat scroll,
-    var(--ks-panel);
-}
-
-/* .data-table: tables at one type size; hierarchy comes from weight and colour. */
-.data-table {
-  inline-size: 100%;
-  margin: 0;
-  border-collapse: collapse;
-  font-size: var(--ks-text-md);
-  line-height: 1.4;
-  font-variant-numeric: tabular-nums;
-}
-
-.data-table th,
-.data-table td {
-  padding: 9px 12px;
-  border-block-end: 1px solid var(--ks-line);
-  text-align: start;
-  vertical-align: middle;
-}
-
-.data-table thead th {
-  color: var(--ks-text-mute);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.data-table tbody th {
-  font-weight: 500;
-}
-
-.data-table tbody tr:last-child > * {
-  border-block-end: 0;
-}
-
-.data-table tfoot th,
-.data-table tfoot td {
-  border-block-start: 1px solid var(--ks-text);
-  border-block-end: 0;
-  font-weight: 700;
-}
-
-.data-table .cell-num {
-  text-align: end;
-  white-space: nowrap;
-}
-
-.data-table .cell-mute,
-.cell-mute {
-  color: var(--ks-text-mute);
-  font-weight: 400;
-}
-
-.cell-sub {
-  display: block;
-  color: var(--ks-text-mute);
-  font-weight: 400;
-}
-}
-@layer pages {
-/* ------------------------------------------------------------ profile -- */
-.profile-avatar {
-  flex: none;
-  inline-size: 72px;
-  block-size: 72px;
-  border: 1px solid var(--ks-line);
-  border-radius: var(--ks-radius);
-  background: var(--ks-panel-raised);
-  object-fit: cover;
-}
-
-th[aria-sort="ascending"],
-th[aria-sort="descending"] {
-  color: var(--ks-text);
-}
-
-.summary-chevron {
-  flex: none;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: transform 200ms var(--ks-ease-out);
-}
-
-.summary-chevron:dir(rtl) {
-  transform: scaleX(-1);
-}
-
-@media (min-width: 576px) {
-  .id-form-submit {
-    inline-size: auto;
-    min-inline-size: 10rem;
-  }
-}
-}
-@layer pages {
-/* ----------------------------------------------------------- alliances -- */
-/* One wool colour per alliance: .ally-cN sets --ally from a series token. */
+@layer components {
+/* Shared parts that came from the old per-area blocks: used by more than one page, so they sit with the components. Each keeps
+   the rule it had; only the layer changed (checked: nothing in a later layer depended on them winning). */
+
+/* Alliance colours: one wool colour per alliance (.ally-cN sets --ally from a series token), its swatch and its share bar. */
 .ally-c1 { --ally: var(--ks-series-1); }
 .ally-c2 { --ally: var(--ks-series-2); }
 .ally-c3 { --ally: var(--ks-series-3); }
@@ -3941,19 +3132,6 @@ th[aria-sort="descending"] {
   border-radius: 2px;
   background: var(--ally, var(--ks-series-1));
   vertical-align: baseline;
-}
-
-.alliance-flag {
-  border-block-end: 4px solid var(--ally, var(--ks-line));
-}
-
-.alliance-fields {
-  display: grid;
-  gap: 12px;
-}
-
-.alliance-field .form-control {
-  inline-size: 100%;
 }
 
 .ally-bar {
@@ -3978,69 +3156,42 @@ th[aria-sort="descending"] {
   animation-name: ks-stitch-in-rtl;
 }
 
-@media (min-width: 576px) {
-  .alliance-fields {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .alliance-field--kid {
-    grid-column: auto;
-  }
+/* Meters: capacity drawn as fill against its hard limit (crawler, status, kingdom fold). */
+.fill {
+  inline-size: 100%;
+  block-size: 14px;
+  overflow: hidden;
+  border: 1px solid var(--ks-line);
+  border-radius: 3px;
+  background: var(--ks-line);
 }
 
-/* ------------------------------------------------------------ kingdoms -- */
-.board-picker {
-  display: grid;
-  gap: 8px;
-  max-inline-size: 34rem;
-  margin-block: 16px;
-}
-
-.board-picker .form-select,
-.board-picker .btn {
-  min-block-size: 44px;
-}
-
-@media (min-width: 576px) {
-  .board-picker {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-  }
-
-  .board-picker .form-label {
-    margin: 0;
-  }
-}
-
-/* ------------------------------------------------------- KvK and events -- */
-/* Stitched split bar: the home share against the rest, between two dashed rules. */
-.kvk-split {
-  display: flex;
-  margin-block: 14px 4px;
-  padding-block: 3px;
-  border-block: 2px dashed var(--ks-text-faint);
-}
-
-.kvk-split-home,
-.kvk-split-opp {
-  block-size: 10px;
+.fill-bar {
+  display: block;
+  inline-size: var(--fill, 0%);
+  block-size: 100%;
+  background: var(--ks-gold);
   animation: ks-stitch-in 700ms var(--ks-ease-out) both;
 }
 
-.kvk-split-home { background: var(--ks-info); flex: none; }
-.kvk-split-opp { background: var(--ks-state-enemy); flex: 1 1 auto; }
-
-.kvk-split:dir(rtl) .kvk-split-home,
-.kvk-split:dir(rtl) .kvk-split-opp {
+.fill:dir(rtl) .fill-bar {
   animation-name: ks-stitch-in-rtl;
 }
 
-.event-time-label {
-  margin-inline-end: 4px;
+.fill--high .fill-bar { background: var(--ks-ember); }
+
+.fill--full .fill-bar { background: var(--ks-enemy); }
+
+.fill-caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  inline-size: 100%;
+  margin: 0;
 }
-}
-@layer pages {
-/* ------------------------------------------------------------ brand line -- */
+
+/* Shell: the brand mark, the header account control, the footer links, the clock on narrow phones. */
 /* The stitched shield on the start side, the name beside it (DESIGN.md, Logo). */
 .brand-mark {
   grid-row: 1;
@@ -4071,87 +3222,319 @@ th[aria-sort="descending"] {
   }
 }
 
-/* Owner API keys page */
-.admin-keys { margin: 16px 0 0; padding: 0; list-style: none; }
-.admin-key { display: grid; gap: 8px; padding-block: 16px; border-block-end: 1px solid var(--ks-line); }
-.admin-key-main { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-inline-size: 0; }
-.admin-key-label { overflow-wrap: anywhere; }
-.admin-key .meta { margin: 0; }
-.admin-key-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 8px; }
-.admin-key-actions form { margin: 0; }
-.admin-key-actions .btn { inline-size: 100%; }
-.admin-data-search-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
-.admin-access .admin-form { display: grid; gap: 8px; max-inline-size: 28rem; }
-.admin-access .admin-submit { justify-self: start; }
-
-/* Accounts: sign-in buttons, account page, header account control */
-.signin-alt { margin-block: 24px 0; font-size: var(--ks-text-xs); }
-.signin-alt a { display: inline-flex; align-items: center; min-block-size: 44px; }
-.signin-intro { margin-block: 0 16px; color: var(--ks-text-mute); max-inline-size: 65ch; }
-
 .avatar { flex: none; border-radius: 50%; object-fit: cover; background: var(--ks-panel-raised); }
+
 .avatar--sm { inline-size: 36px; block-size: 36px; }
+
 .avatar--lg { inline-size: 56px; block-size: 56px; }
+
 .avatar--initial { display: inline-grid; place-items: center; background: var(--ks-info); color: var(--ks-on-gold); font-weight: 600; line-height: 1; user-select: none; }
+
 .avatar--sm.avatar--initial { font-size: var(--ks-text-md); }
+
 .avatar--lg.avatar--initial { font-size: var(--ks-text-xl); }
 
-
 .acct-menu { position: relative; }
+
 .acct-btn { display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+
 .acct-btn .avatar { box-shadow: 0 0 0 1px var(--ks-line-gold); }
+
 .acct-btn:hover .avatar { box-shadow: 0 0 0 2px var(--ks-text-mute); }
+
 .acct-signin {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   min-inline-size: 44px; min-block-size: 44px; padding-inline: 10px;
   border: 1px solid var(--ks-line-gold); border-radius: var(--ks-radius-md);
   color: var(--ks-text); font-size: var(--ks-text-xs); font-weight: 500; text-decoration: none;
 }
+
 .acct-signin:hover { border-color: var(--ks-text-mute); color: var(--ks-text); }
+
 .acct-signin-text { display: none; }
+
 @media (min-width: 576px) {
   .acct-signin-text { display: inline; }
 }
 
-/* Owner Users and Plans pages, public Plans page, privacy pages */
-/* Filters above a long admin list (Auto-redeem: registered IDs, proxies): search, then a few selects, then the buttons. */
-.admin-user-pager { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-block-start: 20px; }
-
-
 .footer-links a { display: inline-flex; align-items: center; min-block-size: 44px; }
-.acct-claim-code { font-size: var(--ks-text-xl); font-weight: 700; letter-spacing: 0.15em; /* Latin code */ font-variant-numeric: tabular-nums; }
-.claim-steps { padding-inline-start: 1.25rem; }
-.claim-steps li { margin-block-end: 4px; }
-.claim-shot { max-inline-size: 100%; max-block-size: 480px; border: 1px solid var(--ks-line); border-radius: var(--ks-radius); }
 
-/* Feature gates: the tap-to-enlarge link around a profile picture, the notice standing in for gated coordinates, plan perks. */
-.profile-avatar-link { flex: none; display: block; line-height: 0; border-radius: var(--ks-radius); }
-}
-@layer pages {
-/* ---- Admin logs (audit, traffic): filter grid, dense table, long details wrap ---- */
-.log-table {
-  font-size: var(--ks-text-xs);
+@media (max-width: 400px) {
+  .shell-tools:has(.avatar) .clock-local {
+    display: none !important;
+  }
 }
 
-.log-table th,
-.log-table td {
-  padding: 7px 10px;
-  vertical-align: top;
+/* Values: a not-available value and a cell's second line. */
+/* Not-available values: never a fake zero. */
+.na {
+  color: var(--ks-text-mute);
+  font-weight: 400;
 }
 
-.log-table td {
+/* In table cells a dash keeps the column narrow; the words stay for screen readers. */
+.na--mark {
+  cursor: help;
+}
+
+.cell-sub {
+  display: block;
+  color: var(--ks-text-mute);
+  font-weight: 400;
+}
+
+/* The summary chevron. */
+.summary-chevron {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 200ms var(--ks-ease-out);
+}
+
+.summary-chevron:dir(rtl) {
+  transform: scaleX(-1);
+}
+
+/* A small inline button beside an id; the invisible ::after widens the tap target to 44px. */
+.copy-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  margin-inline-start: 4px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ks-text-mute);
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+.copy-btn::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: 44px;
+  block-size: 44px;
+  transform: translate(-50%, -50%);
+}
+
+[dir="rtl"] .copy-btn::after {
+  transform: translate(50%, -50%);
+}
+
+.copy-btn:hover,
+.copy-btn:focus-visible {
+  border-color: var(--ks-line);
+  color: var(--ks-text);
+}
+
+.copy-btn svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.copy-btn .copy-done,
+.copy-btn[data-copied] .copy-icon {
+  display: none;
+}
+
+.copy-btn[data-copied] .copy-done {
+  display: inline;
+}
+
+.copy-btn[data-copied] {
+  color: var(--ks-win);
+}
+
+/* Live search: stored matches listed under a search field while the visitor types. */
+.suggest {
+  margin-block-start: 6px;
+  overflow: hidden;
+  border: 1px solid var(--ks-line);
+  border-radius: var(--ks-radius);
+  background: var(--ks-panel);
+}
+
+.suggest-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.suggest-list li + li {
+  border-block-start: 1px solid var(--ks-line);
+}
+
+.suggest-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  min-block-size: 48px;
+  padding: 8px 12px;
+  color: var(--ks-text);
+  text-decoration: none;
+}
+
+.suggest-item:hover,
+.suggest-item.is-active {
+  background: var(--ks-tint-info);
+}
+
+.suggest-item:focus-visible {
+  outline: 2px solid var(--ks-focus);
+  outline-offset: -2px;
+}
+
+.suggest-name {
+  min-inline-size: 0;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 
-/* ---- Traffic: KPI tiles, a one-series column chart, ranked bar lists (one hue: --ks-info) ---- */
-.traffic-chart {
-  margin-block-end: 16px;
+.suggest-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-xs);
+  font-variant-numeric: tabular-nums;
 }
 
-.rank-title {
-  margin: 0 0 10px;
-  font-size: var(--ks-text-md);
+.suggest-item--shortcut .suggest-name,
+.suggest-item--more {
+  color: var(--ks-action);
+}
+
+.suggest-item--more {
+  justify-content: center;
+  font-weight: 500;
+  text-decoration: underline;
+}
+
+.suggest-hint {
+  margin: 0;
+  padding: 10px 12px;
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-xs);
+}
+
+/* Reach and read: taller hit areas for links in running text and for chips. */
+/* Links inside running text and meta lines keep their line height but get a taller hit area. */
+.meta a,
+.notice-text a {
+  padding-block: 12px;
+  margin-block: -12px;
+}
+
+/* Chips draw at 36px; their hit area reaches 44px. */
+a.chip::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
+
+.notice + .meta {
+  margin-block-start: 12px;
+}
+
+/* Busy placeholders. */
+@keyframes skeleton {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* History: changes, trend lines and the watch form (history, watchlist and Bear Hunt partials). */
+/* Trend lines are drawn on the server; time runs left to right in both languages (the SVG is dir="ltr"). */
+.history-changes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 8px 0 12px;
+}
+
+.history-changes > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.history-changes dt {
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-xs);
   font-weight: 600;
+}
+
+.history-changes dd {
+  margin: 0;
+  font-size: var(--ks-text-md);
+}
+
+.trend {
+  margin: 0;
+}
+
+.trend-svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 96px;
+}
+
+.trend-svg polyline {
+  fill: none;
+  stroke: var(--ks-action);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.trend-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-block-start: 4px;
+}
+
+.change--up {
+  color: var(--ks-text);
+}
+
+.change--down {
+  color: var(--ks-text-mute);
+}
+
+.watch-form {
+  margin-block: 0 12px;
+}
+
+/* v3 keys: Google's floating badge would cover the phone tab bar. Google allows hiding it when the form shows its
+   notice with links to the privacy policy and terms (Views/Shared/_RecaptchaField.cshtml). */
+.grecaptcha-badge {
+  visibility: hidden;
+}
+
+.recaptcha-note {
+  margin: 0;
+}
+
+/* Charts: a one-series column chart and ranked bar lists (traffic, usage, events). */
+.traffic-chart {
+  margin-block-end: 16px;
 }
 
 .col-chart {
@@ -4290,352 +3673,11 @@ th[aria-sort="descending"] {
   border-radius: 3px;
   background: var(--ks-gold);
 }
-
-/* ---- Name search ---- */
-
-/* ---- Admin crawler ---- */
-.crawler-settings {
-  display: grid;
-  gap: 10px;
-  max-inline-size: 44rem;
 }
-
-}
-@layer pages {
-/* ---------------------------------------------------------- diagnostics -- */
-/* Error details: label/value pairs, then the stack trace, which always reads left to right. */
-.admin-facts {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 6px 16px;
-  margin: 0 0 16px;
-}
-
-.admin-facts > div {
-  display: contents;
-}
-
-.admin-facts dt {
-  color: var(--ks-text-mute);
-  font-weight: 600;
-}
-
-.admin-facts dd {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
-/* ------------------------------------------------------------ copy button -- */
-/* A small inline button beside an id; the invisible ::after widens the tap target to 44px. */
-.copy-btn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  inline-size: 1.75rem;
-  block-size: 1.75rem;
-  margin-inline-start: 4px;
-  padding: 0;
-  border: 1px solid transparent;
-  border-radius: 4px;
-  background: transparent;
-  color: var(--ks-text-mute);
-  vertical-align: middle;
-  cursor: pointer;
-}
-
-.copy-btn::after {
-  content: "";
-  position: absolute;
-  inset-block-start: 50%;
-  inset-inline-start: 50%;
-  inline-size: 44px;
-  block-size: 44px;
-  transform: translate(-50%, -50%);
-}
-
-[dir="rtl"] .copy-btn::after {
-  transform: translate(50%, -50%);
-}
-
-.copy-btn:hover,
-.copy-btn:focus-visible {
-  border-color: var(--ks-line);
-  color: var(--ks-text);
-}
-
-.copy-btn svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.copy-btn .copy-done,
-.copy-btn[data-copied] .copy-icon {
-  display: none;
-}
-
-.copy-btn[data-copied] .copy-done {
-  display: inline;
-}
-
-.copy-btn[data-copied] {
-  color: var(--ks-win);
-}
-
-/* ------------------------------------------------------- busy placeholders -- */
-/* While a refresh runs, data blocks show as placeholders instead of stale numbers. */
-main[aria-busy="true"] .panel,
-main[aria-busy="true"] .stat-strip {
-  position: relative;
-}
-
-main[aria-busy="true"] .panel::before,
-main[aria-busy="true"] .stat-strip::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(90deg, transparent, var(--ks-shimmer), transparent) var(--ks-line);
-  background-size: 200% 100%;
-  opacity: 0.7;
-  animation: skeleton 1.2s linear infinite;
-  pointer-events: none;
-}
-
-@keyframes skeleton {
-  from {
-    background-position: 100% 0;
-  }
-
-  to {
-    background-position: -100% 0;
-  }
-}
-
-/* ---------------------------------------------------------------- event sign-ups and the game calendar */
-
-.signup-hours { margin: 0; padding: 0; border: 0; }
-/* ---------------------------------------------------------- history -- */
-/* Trend lines are drawn on the server; time runs left to right in both languages (the SVG is dir="ltr"). */
-.history-changes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 24px;
-  margin: 8px 0 12px;
-}
-
-.history-changes > div {
-  display: flex;
-  flex-direction: column;
-}
-
-.history-changes dt {
-  color: var(--ks-text-mute);
-  font-size: var(--ks-text-xs);
-  font-weight: 600;
-}
-
-.history-changes dd {
-  margin: 0;
-  font-size: var(--ks-text-md);
-}
-
-.trend {
-  margin: 0;
-}
-
-.trend-svg {
-  display: block;
-  inline-size: 100%;
-  block-size: 96px;
-}
-
-.trend-svg polyline {
-  fill: none;
-  stroke: var(--ks-action);
-  stroke-width: 2;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-
-.trend-axis {
-  display: flex;
-  justify-content: space-between;
-  margin-block-start: 4px;
-}
-
-.change--up {
-  color: var(--ks-text);
-}
-
-.change--down {
-  color: var(--ks-text-mute);
-}
-
-.watch-form {
-  margin-block: 0 12px;
-}
-
-/* -------------------------------------------------------------- reCAPTCHA -- */
-/* v3 keys: Google's floating badge would cover the phone tab bar. Google allows hiding it when the form shows its
-   notice with links to the privacy policy and terms (Views/Shared/_RecaptchaField.cshtml). */
-.grecaptcha-badge {
-  visibility: hidden;
-}
-
-.recaptcha-note {
-  margin: 0;
-}
-
-/* ---------------------------------------------------------- reach and read -- */
-/* Arabic captions read one step larger: joined letters lose detail first in sunlight on small screens. */
-:lang(ar) {
-  --ks-text-xs: 0.8125rem;
-  --ks-font-display: "Reem Kufi", sans-serif;
-}
-
-/* Links inside running text and meta lines keep their line height but get a taller hit area. */
-.meta a,
-.lede a,
-.notice-text a {
-  padding-block: 12px;
-  margin-block: -12px;
-}
-
-/* Chips draw at 36px; their hit area reaches 44px. */
-a.chip::after {
-  content: "";
-  position: absolute;
-  inset: -4px 0;
-}
-
-
-@media (max-width: 400px) {
-  .shell-tools:has(.avatar) .clock-local {
-    display: none !important;
-  }
-}
-/* Hero gear folds under each hero card: the profile reads as heroes first, gear on demand. */
-
-.notice + .meta {
-  margin-block-start: 12px;
-}
-
-.admin-fold-body.admin-group {
-  margin: 0;
-}
-
-/* A card that opens straight onto its folds needs no rule above the first one. */
-.admin-card > .admin-form:first-child > .admin-fold:first-of-type {
-  border-block-start: 0;
-}
-
-.admin-card > .admin-form:first-child > .admin-fold:first-of-type > summary {
-  padding-block-start: 0;
-}
-
-.admin-fold ~ .admin-submit {
-  margin-block-start: 16px;
-}
-
-.admin-card > .admin-fold:first-child {
-  border-block-start: 0;
-}
-
-.admin-card > .admin-fold:first-child > summary {
-  padding-block-start: 0;
-}
-
-.admin-card .admin-fold:last-child,
-.admin-card > form:last-child > .admin-fold:last-of-type:nth-last-child(1) {
-  border-block-end: 0;
-}
-
-.admin-card > .admin-fold:last-child > .admin-fold-body,
-.admin-card > form:last-child > .admin-fold:last-child > .admin-fold-body {
-  padding-block-end: 0;
-}
-
-/* Live search: stored matches listed under a search field while the visitor types. */
-.suggest {
-  margin-block-start: 6px;
-  overflow: hidden;
-  border: 1px solid var(--ks-line);
-  border-radius: var(--ks-radius);
-  background: var(--ks-panel);
-}
-
-.suggest-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.suggest-list li + li {
-  border-block-start: 1px solid var(--ks-line);
-}
-
-.suggest-item {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 2px 12px;
-  min-block-size: 48px;
-  padding: 8px 12px;
-  color: var(--ks-text);
-  text-decoration: none;
-}
-
-.suggest-item:hover,
-.suggest-item.is-active {
-  background: var(--ks-tint-info);
-}
-
-.suggest-item:focus-visible {
-  outline: 2px solid var(--ks-focus);
-  outline-offset: -2px;
-}
-
-.suggest-name {
-  min-inline-size: 0;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.suggest-meta {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 2px 10px;
-  color: var(--ks-text-mute);
-  font-size: var(--ks-text-xs);
-  font-variant-numeric: tabular-nums;
-}
-
-.suggest-item--shortcut .suggest-name,
-.suggest-item--more {
-  color: var(--ks-action);
-}
-
-.suggest-item--more {
-  justify-content: center;
-  font-weight: 500;
-  text-decoration: underline;
-}
-
-.suggest-hint {
-  margin: 0;
-  padding: 10px 12px;
-  color: var(--ks-text-mute);
-  font-size: var(--ks-text-xs);
-}
-}
-@layer pages {
+@layer components {
 /* --- kc components --- */
-/* The Kingdom Command vocabulary. Later page redesigns build from these classes; colours come from the tokens. */
+/* The Kingdom Command vocabulary. Later page redesigns build from these classes; colours come from the tokens. It sits last in
+   the components layer, so it still wins over the component rules before it at equal weight, as it did from the pages layer. */
 
 /* Containers */
 .kc-panel {
@@ -4835,36 +3877,6 @@ summary.kc-btn::-webkit-details-marker {
 .kc-btn:disabled > .kc-glint,
 .kc-btn[aria-disabled="true"] > .kc-glint {
   display: none;
-}
-
-/* The primary and outline buttons take the same gold and the same pressed edge.
-   The gold gradient and the edge apply only to enabled buttons; a disabled one lies flat and muted. */
-.btn-primary:not(:disabled):not(.disabled) {
-  background-image: linear-gradient(180deg, var(--ks-gold-bright), var(--ks-gold-deep));
-  box-shadow: 0 4px 0 var(--ks-gold-edge);
-  transition: transform 0.08s, box-shadow 0.08s, filter 0.08s;
-}
-
-.btn-primary:not(:disabled):not(.disabled):hover {
-  filter: brightness(1.06);
-}
-
-.btn-primary:not(:disabled):not(.disabled):active {
-  transform: translateY(4px);
-  box-shadow: 0 0 0 var(--ks-gold-edge);
-}
-
-.btn-primary:disabled,
-.btn-primary.disabled {
-  background-color: var(--ks-panel-raised);
-  background-image: none;
-  border-color: var(--ks-line);
-  color: var(--ks-text-faint);
-  box-shadow: none;
-}
-
-.btn-outline-primary:not(:disabled):not(.disabled):active {
-  transform: translateY(2px);
 }
 
 /* Countdowns: a <time data-countdown> inside .kc-count-value ticks once a second */
@@ -5141,29 +4153,6 @@ summary.kc-btn::-webkit-details-marker {
   font-family: var(--ks-font-mono); /* Latin code */
   font-size: 0.92em;
   color: var(--ks-gold-bright);
-}
-
-/* Tables, form controls and notices pick up the same tokens */
-.table thead th {
-  font-size: var(--ks-text-xs);
-  letter-spacing: var(--ks-tracking-label);
-  color: var(--ks-gold-bright);
-  border-bottom-color: var(--ks-line-gold);
-}
-
-.form-label {
-  color: var(--ks-text-mute);
-  font-size: 13px;
-}
-
-.form-control::placeholder {
-  color: var(--ks-text-faint);
-}
-
-.form-control:focus-visible,
-.form-select:focus-visible {
-  outline: 2px solid var(--ks-focus);
-  outline-offset: 2px;
 }
 
 /* --- kc motion --- */
@@ -5637,6 +4626,13 @@ summary.kc-btn::-webkit-details-marker {
 .kvk-empty { display: grid; gap: 10px; padding: 18px 16px; }
 .kvk-empty-icon { inline-size: 48px; block-size: 48px; }
 .kvk-empty-title { margin: 0; font-family: var(--ks-font-display); font-size: 1.2rem; color: var(--ks-gold-bright); }
+
+/* In Arabic the display titles take Reem Kufi's real bold (it stops at 700) with room for the marks. */
+:lang(ar) .kvk-hero-title,
+:lang(ar) .kvk-empty-title {
+  font-weight: 700;
+  line-height: 1.5;
+}
 .kvk-empty-body, .kvk-empty-fact { margin: 0; color: var(--ks-text-mute); }
 .kvk-empty-fact { color: var(--ks-text); }
 .kvk-empty-tiles { margin-block-start: 12px; }
@@ -5662,6 +4658,13 @@ summary.kc-btn::-webkit-details-marker {
 }
 @layer pages {
 /* Lists, the pager, folds and page weight */
+
+/* A sorted column's header reads in the body colour. It stays a page rule: it must win over the table component's header colour. */
+th[aria-sort="ascending"],
+th[aria-sort="descending"] {
+  color: var(--ks-text);
+}
+
 /* The pager: a row summary above a list of links. Every control is at least 44px square. */
 .kc-pager {
   display: flex;
@@ -5769,10 +4772,11 @@ summary.kc-btn::-webkit-details-marker {
   font-family: var(--ks-font-display);
 }
 
-/* Reem Kufi is a tight Kufi: at this size its joined letters read as a smear, so Arabic takes the body face. */
+/* Reem Kufi is a tight Kufi: at this size its joined letters read as a smear, so Arabic takes the body face, in its real bold
+   with room for the marks. */
 :lang(ar) .kc-fold-title {
   font-family: var(--ks-font);
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.5;
 }
 
@@ -5816,6 +4820,97 @@ details[open] > .kc-fold-body {
 @layer pages {
 /* The owner page shell: rail, sheet, panel header, Overview tiles, action bar */
 /* The owner page: a rail on wide screens, a top sheet on narrow ones, a panel header, Overview tiles, a sticky action bar. */
+
+/* The old .btn buttons (the admin sign-out and the style guide's samples) take the same gold and the same pressed edge.
+   The gold gradient and the edge apply only to enabled buttons; a disabled one lies flat and muted. */
+.btn-primary:not(:disabled):not(.disabled) {
+  background-image: linear-gradient(180deg, var(--ks-gold-bright), var(--ks-gold-deep));
+  box-shadow: 0 4px 0 var(--ks-gold-edge);
+  transition: transform 0.08s, box-shadow 0.08s, filter 0.08s;
+}
+
+.btn-primary:not(:disabled):not(.disabled):hover {
+  filter: brightness(1.06);
+}
+
+.btn-primary:not(:disabled):not(.disabled):active {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--ks-gold-edge);
+}
+
+.btn-primary:disabled {
+  background-color: var(--ks-panel-raised);
+  background-image: none;
+  border-color: var(--ks-line);
+  color: var(--ks-text-faint);
+  box-shadow: none;
+}
+
+.btn-outline-primary:not(:disabled):not(.disabled):active {
+  transform: translateY(2px);
+}
+
+/* The owner page head: where you are, then the two-level owner nav. */
+.admin-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-block-end: 12px;
+}
+
+.admin-where {
+  min-inline-size: 0;
+}
+
+.admin-eyebrow {
+  margin: 0 0 2px;
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-xs);
+  font-weight: 600;
+  letter-spacing: var(--ks-tracking-label);
+  text-transform: uppercase;
+}
+
+.admin-head form {
+  margin: 0;
+}
+
+.admin-flash {
+  margin-block-end: 16px;
+}
+
+/* Page body: a stack of cards, one per job on the page. */
+.admin-panes {
+  display: grid;
+  gap: 16px;
+  min-inline-size: 0;
+}
+
+/* A foldable group of settings inside a card. Closed groups say what they hold. */
+.admin-fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 52px;
+  padding-block: 8px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.admin-fold > summary::-webkit-details-marker {
+  display: none;
+}
+
+.admin-fold > summary:focus-visible {
+  outline: 2px solid var(--ks-focus);
+  outline-offset: 2px;
+}
+
+.admin-fold[open] > summary .summary-chevron {
+  transform: rotate(90deg);
+}
 
 /* Shell placement: one column below 992px; a rail beside the page from 992px. */
 .admin {
@@ -6071,22 +5166,6 @@ details[open] > .kc-fold-body {
   padding-inline: 14px;
 }
 
-.admin-fold > .admin-fold-body {
-  padding-inline: 14px;
-}
-
-.admin-card .admin-fold {
-  border: 0;
-  border-block-start: 1px solid var(--ks-line);
-  border-radius: 0;
-  background: none;
-}
-
-.admin-card .admin-fold > summary,
-.admin-card .admin-fold > .admin-fold-body {
-  padding-inline: 0;
-}
-
 /* Overview board: one tile per item that needs attention, toned by its level. */
 .admin-board {
   display: grid;
@@ -6237,6 +5316,10 @@ details[open] > .kc-fold-body {
 }
 @layer pages {
 /* Event pages */
+
+/* Sign-up hours. */
+.signup-hours { margin: 0; padding: 0; border: 0; }
+
 .kc-ev-counts { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-block: 12px; }
 .kc-ev-left { margin-inline-start: auto; font-family: var(--ks-font-mono); font-variant-numeric: tabular-nums; color: var(--ks-gold-bright); white-space: nowrap; }
 .kc-feed-row.kc-ev-row--plain { cursor: default; }
@@ -6275,6 +5358,40 @@ details[open] > .kc-fold-body {
 @layer pages {
 /* The home page */
 /* The War Room, the gift card, the intel feed and the tool tiles on Home. Colours come from the tokens only. */
+
+/* The id form on Home, and the stitched KvK split bar in the War Room. */
+.id-form-row {
+  display: flex;
+  gap: 8px;
+}
+
+.id-form-row .btn {
+  flex: none;
+  padding-inline: 18px;
+}
+
+/* Stitched split bar: the home share against the rest, between two dashed rules. */
+.kvk-split {
+  display: flex;
+  margin-block: 14px 4px;
+  padding-block: 3px;
+  border-block: 2px dashed var(--ks-text-faint);
+}
+
+.kvk-split-home,
+.kvk-split-opp {
+  block-size: 10px;
+  animation: ks-stitch-in 700ms var(--ks-ease-out) both;
+}
+
+.kvk-split-home { background: var(--ks-info); flex: none; }
+
+.kvk-split-opp { background: var(--ks-state-enemy); flex: 1 1 auto; }
+
+.kvk-split:dir(rtl) .kvk-split-home,
+.kvk-split:dir(rtl) .kvk-split-opp {
+  animation-name: ks-stitch-in-rtl;
+}
 
 /* One column on phones. From 900px the War Room sits on the left and the gift card on the right; the find and you
    blocks, the feed and the tools stack in the right column, and the kingdom fold spans both. */
@@ -6420,6 +5537,14 @@ details[open] > .kc-fold-body {
   font-size: 16px;
   font-weight: 800;
   color: var(--ks-gold-bright);
+}
+
+/* Reem Kufi stops at 700: a heavier weight is faked by the browser and smears the joins. In Arabic these titles take the real
+   bold with room for the marks. */
+:lang(ar) .kc-hero-title,
+:lang(ar) .kc-kvk-title {
+  font-weight: 700;
+  line-height: 1.5;
 }
 
 /* The KvK bar is batch 1's split bar: the old stitched rules (padding and dashed rules) would shrink it to about 5px,
@@ -6909,6 +6034,24 @@ main[aria-busy="true"] .kc-home .kc-stat::before {
 }
 @layer pages {
 /* Scout: search, profiles, compare */
+
+/* Profile pictures (player, alliance flag, kingdom banner) and their tap-to-enlarge link. */
+.profile-avatar {
+  flex: none;
+  inline-size: 72px;
+  block-size: 72px;
+  border: 1px solid var(--ks-line);
+  border-radius: var(--ks-radius);
+  background: var(--ks-panel-raised);
+  object-fit: cover;
+}
+
+.alliance-flag {
+  border-block-end: 4px solid var(--ally, var(--ks-line));
+}
+
+.profile-avatar-link { flex: none; display: block; line-height: 0; border-radius: var(--ks-radius); }
+
 .sc-hub {
   margin-bottom: 16px;
 }
@@ -7787,6 +6930,36 @@ main[aria-busy="true"] .sc-stats::before {
 }
 @layer pages {
 /* Account, plans, privacy, sign-up, history and system pages. Tokens only. */
+
+/* Sign-in pages (owner sign-in and claim): the card, its lede and the link to the site sign-in. */
+.signin {
+  inline-size: min(100%, 26rem);
+  margin-inline: auto;
+  margin-block: 8vh 0;
+  padding: 24px 20px;
+  border: 1px solid var(--ks-line);
+  border-radius: var(--ks-radius);
+  background: var(--ks-panel);
+}
+
+.signin .page-title {
+  margin-block-start: 0;
+}
+
+.signin .notice {
+  margin-block-end: 16px;
+}
+
+.signin-alt { margin-block: 24px 0; font-size: var(--ks-text-xs); }
+
+.signin-alt a { display: inline-flex; align-items: center; min-block-size: 44px; }
+
+.signin-intro { margin-block: 0 16px; color: var(--ks-text-mute); max-inline-size: 65ch; }
+
+/* The account claim: the code to type in the game and the screenshot. */
+.acct-claim-code { font-size: var(--ks-text-xl); font-weight: 700; letter-spacing: 0.15em; /* Latin code */ font-variant-numeric: tabular-nums; }
+
+.claim-shot { max-inline-size: 100%; max-block-size: 480px; border: 1px solid var(--ks-line); border-radius: var(--ks-radius); }
 
 /* A panel that stacks its own parts: the stack's gap spaces the head, so the head brings no margin of its own */
 .kc-panel.kc-stack > .kc-panel-head {
@@ -9043,20 +8216,8 @@ main[aria-busy="true"] .sc-stats::before {
   }
 
   /* The controls' own transition lists go too, so a reduced-motion visitor has none to run */
-  .btn,
-  .form-control,
-  .form-select,
-  .form-control::file-selector-button {
+  .btn {
     transition: none;
-  }
-
-  .data-status-refresh.is-busy::before {
-    animation-duration: 2s;
-  }
-
-  main[aria-busy="true"] .panel::before,
-  main[aria-busy="true"] .stat-strip::before {
-    animation: none;
   }
 
   .fill-bar {
@@ -9102,7 +8263,6 @@ main[aria-busy="true"] .sc-stats::before {
 :lang(ar) .brand,
 :lang(ar) .brand-name,
 :lang(ar) .chronicle-title,
-:lang(ar) .section-head,
 :lang(ar) .admin-eyebrow,
 :lang(ar) .admin-sheet-label,
 :lang(ar) .kc-more-heading,
@@ -9110,8 +8270,7 @@ main[aria-busy="true"] .sc-stats::before {
 :lang(ar) .kc-advisor-label,
 :lang(ar) .kc-count-label,
 :lang(ar) .kc-live,
-:lang(ar) .kvk-vs,
-:lang(ar) .table thead th {
+:lang(ar) .kvk-vs {
   letter-spacing: 0;
   text-transform: none;
 }
@@ -9138,21 +8297,9 @@ main[aria-busy="true"] .sc-stats::before {
   font-variant-numeric: tabular-nums;
 }
 
-/* Reem Kufi stops at 700: a heavier weight is faked by the browser and smears the joins. These display titles take the real
-   bold with room for the marks. It sits here because the page rules that set their weight are in a layer below this one. */
-:lang(ar) .kc-fold-title,
-:lang(ar) .kc-hero-title,
-:lang(ar) .kc-kvk-title,
-:lang(ar) .kvk-hero-title,
-:lang(ar) .kvk-empty-title {
-  font-weight: 700;
-  line-height: 1.5;
-}
-
 /* The Arabic floor: no Arabic text below 13px. The caption token already is 13px under lang=ar; the sizes that are a
-   fraction of their parent (small print, form hints, chips) are held at 13px too. */
+   fraction of their parent (small print, chips) are held at 13px too. */
 :lang(ar) small,
-:lang(ar) .form-text,
 :lang(ar) .kc-chip {
   font-size: max(0.8125rem, 0.875em);
 }

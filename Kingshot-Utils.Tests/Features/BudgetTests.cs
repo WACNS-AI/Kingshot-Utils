@@ -17,15 +17,13 @@ namespace Kingshot_Utils.Tests.Features;
 public class BudgetTests
 {
     /// <summary>
-    /// The stylesheet's size today: legacy page styles still sit next to the new components, and stage 4 deletes them. A ratchet, not a
-    /// target: it fails when the file grows more than <see cref="StylesheetSlackBytes"/> past this value. Lowered as stage 4 deletes
-    /// legacy CSS; target 70 KB.
+    /// The stylesheet's size today. A ratchet, not a target: it fails when the file grows more than <see cref="StylesheetSlackBytes"/>
+    /// past this value, and is lowered whenever rules are deleted. The redesign's target is 70 KB raw.
     /// </summary>
-    // Raised by the community pages task: the shared layout helpers (04-components) and the page rules came before the legacy rules they
-    // replace can be deleted (stage 4 task 7 deletes them and lowers this again). Raised by the minimum for the advisor page's rules
-    // (its plan and form layout, the section list beside the form) after deleting the old grid, the unused utilities and the
-    // legacy rules no view uses any more; task 7 lowers it.
-    private const int RecordedStylesheetBytes = 217_800;
+    // Stage 4 task 7 deleted every rule whose classes no view, tag helper, C# class builder or script writes (SiteCssClassUsageTests
+    // keeps it that way) and folded the legacy files away: 213,375 to 193,827 bytes. What is left is in use; reaching 70 KB needs
+    // the commentary out of the committed sources (about 38 KB), a minified build output, or fewer page-specific rules.
+    private const int RecordedStylesheetBytes = 193_900;
 
     private const int StylesheetSlackBytes = 2 * 1024;
 

@@ -1,6 +1,36 @@
 @layer pages {
 /* Account, plans, privacy, sign-up, history and system pages. Tokens only. */
 
+/* Sign-in pages (owner sign-in and claim): the card, its lede and the link to the site sign-in. */
+.signin {
+  inline-size: min(100%, 26rem);
+  margin-inline: auto;
+  margin-block: 8vh 0;
+  padding: 24px 20px;
+  border: 1px solid var(--ks-line);
+  border-radius: var(--ks-radius);
+  background: var(--ks-panel);
+}
+
+.signin .page-title {
+  margin-block-start: 0;
+}
+
+.signin .notice {
+  margin-block-end: 16px;
+}
+
+.signin-alt { margin-block: 24px 0; font-size: var(--ks-text-xs); }
+
+.signin-alt a { display: inline-flex; align-items: center; min-block-size: 44px; }
+
+.signin-intro { margin-block: 0 16px; color: var(--ks-text-mute); max-inline-size: 65ch; }
+
+/* The account claim: the code to type in the game and the screenshot. */
+.acct-claim-code { font-size: var(--ks-text-xl); font-weight: 700; letter-spacing: 0.15em; /* Latin code */ font-variant-numeric: tabular-nums; }
+
+.claim-shot { max-inline-size: 100%; max-block-size: 480px; border: 1px solid var(--ks-line); border-radius: var(--ks-radius); }
+
 /* A panel that stacks its own parts: the stack's gap spaces the head, so the head brings no margin of its own */
 .kc-panel.kc-stack > .kc-panel-head {
   margin-block-end: 0;

@@ -79,8 +79,7 @@ public class ComponentCssTests
 
     [Theory]
     [InlineData(".btn:focus-visible")]
-    [InlineData(".form-check-input:focus-visible")]
-    public void Legacy_buttons_and_checkboxes_use_the_site_focus_ring(string selector)
+    public void Legacy_buttons_use_the_site_focus_ring(string selector)
     {
         var controls = SiteCssTests.Source("02-controls.css");
         var block = Regex.Match(controls, Regex.Escape(selector) + @"\s*\{([^}]*)\}").Groups[1].Value;

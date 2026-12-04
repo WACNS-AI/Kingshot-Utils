@@ -1,0 +1,563 @@
+@layer components {
+/* Shared parts that came from the old per-area blocks: used by more than one page, so they sit with the components. Each keeps
+   the rule it had; only the layer changed (checked: nothing in a later layer depended on them winning). */
+
+/* Alliance colours: one wool colour per alliance (.ally-cN sets --ally from a series token), its swatch and its share bar. */
+.ally-c1 { --ally: var(--ks-series-1); }
+.ally-c2 { --ally: var(--ks-series-2); }
+.ally-c3 { --ally: var(--ks-series-3); }
+.ally-c4 { --ally: var(--ks-series-4); }
+.ally-c5 { --ally: var(--ks-series-5); }
+.ally-c6 { --ally: var(--ks-series-6); }
+.ally-c7 { --ally: var(--ks-series-7); }
+
+.ally-swatch {
+  display: inline-block;
+  flex: none;
+  inline-size: 0.7em;
+  block-size: 0.7em;
+  border-radius: 2px;
+  background: var(--ally, var(--ks-series-1));
+  vertical-align: baseline;
+}
+
+.ally-bar {
+  display: block;
+  inline-size: 100%;
+  block-size: 8px;
+  margin-block-start: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--ks-line);
+}
+
+.ally-bar-fill {
+  display: block;
+  inline-size: var(--fill, 0%);
+  block-size: 100%;
+  background: var(--ally, var(--ks-series-1));
+  animation: ks-stitch-in 700ms var(--ks-ease-out) both;
+}
+
+.ally-bar:dir(rtl) .ally-bar-fill {
+  animation-name: ks-stitch-in-rtl;
+}
+
+/* Meters: capacity drawn as fill against its hard limit (crawler, status, kingdom fold). */
+.fill {
+  inline-size: 100%;
+  block-size: 14px;
+  overflow: hidden;
+  border: 1px solid var(--ks-line);
+  border-radius: 3px;
+  background: var(--ks-line);
+}
+
+.fill-bar {
+  display: block;
+  inline-size: var(--fill, 0%);
+  block-size: 100%;
+  background: var(--ks-gold);
+  animation: ks-stitch-in 700ms var(--ks-ease-out) both;
+}
+
+.fill:dir(rtl) .fill-bar {
+  animation-name: ks-stitch-in-rtl;
+}
+
+.fill--high .fill-bar { background: var(--ks-ember); }
+
+.fill--full .fill-bar { background: var(--ks-enemy); }
+
+.fill-caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  inline-size: 100%;
+  margin: 0;
+}
+
+/* Shell: the brand mark, the header account control, the footer links, the clock on narrow phones. */
+/* The stitched shield on the start side, the name beside it (DESIGN.md, Logo). */
+.brand-mark {
+  grid-row: 1;
+  inline-size: 32px;
+  block-size: 32px;
+  flex: none;
+}
+
+.brand > .brand-name {
+  grid-column: 2;
+  justify-self: start;
+}
+
+/* Phones: the clock, kingdom and language controls leave no room for the name, which would cut to "Kin…". The shield
+   stands alone; the name stays in the link for screen readers. */
+@media (max-width: 480px) {
+  .brand {
+    column-gap: 0;
+  }
+
+  .brand > .brand-name {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+.avatar { flex: none; border-radius: 50%; object-fit: cover; background: var(--ks-panel-raised); }
+
+.avatar--sm { inline-size: 36px; block-size: 36px; }
+
+.avatar--lg { inline-size: 56px; block-size: 56px; }
+
+.avatar--initial { display: inline-grid; place-items: center; background: var(--ks-info); color: var(--ks-on-gold); font-weight: 600; line-height: 1; user-select: none; }
+
+.avatar--sm.avatar--initial { font-size: var(--ks-text-md); }
+
+.avatar--lg.avatar--initial { font-size: var(--ks-text-xl); }
+
+.acct-menu { position: relative; }
+
+.acct-btn { display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+
+.acct-btn .avatar { box-shadow: 0 0 0 1px var(--ks-line-gold); }
+
+.acct-btn:hover .avatar { box-shadow: 0 0 0 2px var(--ks-text-mute); }
+
+.acct-signin {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-inline-size: 44px; min-block-size: 44px; padding-inline: 10px;
+  border: 1px solid var(--ks-line-gold); border-radius: var(--ks-radius-md);
+  color: var(--ks-text); font-size: var(--ks-text-xs); font-weight: 500; text-decoration: none;
+}
+
+.acct-signin:hover { border-color: var(--ks-text-mute); color: var(--ks-text); }
+
+.acct-signin-text { display: none; }
+
+@media (min-width: 576px) {
+  .acct-signin-text { display: inline; }
+}
+
+.footer-links a { display: inline-flex; align-items: center; min-block-size: 44px; }
+
+@media (max-width: 400px) {
+  .shell-tools:has(.avatar) .clock-local {
+    display: none !important;
+  }
+}
+
+/* Values: a not-available value and a cell's second line. */
+/* Not-available values: never a fake zero. */
+.na {
+  color: var(--ks-text-mute);
+  font-weight: 400;
+}
+
+/* In table cells a dash keeps the column narrow; the words stay for screen readers. */
+.na--mark {
+  cursor: help;
+}
+
+.cell-sub {
+  display: block;
+  color: var(--ks-text-mute);
+  font-weight: 400;
+}
+
+/* The summary chevron. */
+.summary-chevron {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 200ms var(--ks-ease-out);
+}
+
+.summary-chevron:dir(rtl) {
+  transform: scaleX(-1);
+}
+
+/* A small inline button beside an id; the invisible ::after widens the tap target to 44px. */
+.copy-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  margin-inline-start: 4px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ks-text-mute);
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+.copy-btn::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: 44px;
+  block-size: 44px;
+  transform: translate(-50%, -50%);
+}
+
+[dir="rtl"] .copy-btn::after {
+  transform: translate(50%, -50%);
+}
+
+.copy-btn:hover,
+.copy-btn:focus-visible {
+  border-color: var(--ks-line);
+  color: var(--ks-text);
+}
+
+.copy-btn svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.copy-btn .copy-done,
+.copy-btn[data-copied] .copy-icon {
+  display: none;
+}
+
+.copy-btn[data-copied] .copy-done {
+  display: inline;
+}
+
+.copy-btn[data-copied] {
+  color: var(--ks-win);
+}
+
+/* Live search: stored matches listed under a search field while the visitor types. */
+.suggest {
+  margin-block-start: 6px;
+  overflow: hidden;
+  border: 1px solid var(--ks-line);
+  border-radius: var(--ks-radius);
+  background: var(--ks-panel);
+}
+
+.suggest-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.suggest-list li + li {
+  border-block-start: 1px solid var(--ks-line);
+}
+
+.suggest-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  min-block-size: 48px;
+  padding: 8px 12px;
+  color: var(--ks-text);
+  text-decoration: none;
+}
+
+.suggest-item:hover,
+.suggest-item.is-active {
+  background: var(--ks-tint-info);
+}
+
+.suggest-item:focus-visible {
+  outline: 2px solid var(--ks-focus);
+  outline-offset: -2px;
+}
+
+.suggest-name {
+  min-inline-size: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.suggest-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.suggest-item--shortcut .suggest-name,
+.suggest-item--more {
+  color: var(--ks-action);
+}
+
+.suggest-item--more {
+  justify-content: center;
+  font-weight: 500;
+  text-decoration: underline;
+}
+
+.suggest-hint {
+  margin: 0;
+  padding: 10px 12px;
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-xs);
+}
+
+/* Reach and read: taller hit areas for links in running text and for chips. */
+/* Links inside running text and meta lines keep their line height but get a taller hit area. */
+.meta a,
+.notice-text a {
+  padding-block: 12px;
+  margin-block: -12px;
+}
+
+/* Chips draw at 36px; their hit area reaches 44px. */
+a.chip::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
+
+.notice + .meta {
+  margin-block-start: 12px;
+}
+
+/* Busy placeholders. */
+@keyframes skeleton {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* History: changes, trend lines and the watch form (history, watchlist and Bear Hunt partials). */
+/* Trend lines are drawn on the server; time runs left to right in both languages (the SVG is dir="ltr"). */
+.history-changes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 8px 0 12px;
+}
+
+.history-changes > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.history-changes dt {
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-xs);
+  font-weight: 600;
+}
+
+.history-changes dd {
+  margin: 0;
+  font-size: var(--ks-text-md);
+}
+
+.trend {
+  margin: 0;
+}
+
+.trend-svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 96px;
+}
+
+.trend-svg polyline {
+  fill: none;
+  stroke: var(--ks-action);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.trend-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-block-start: 4px;
+}
+
+.change--up {
+  color: var(--ks-text);
+}
+
+.change--down {
+  color: var(--ks-text-mute);
+}
+
+.watch-form {
+  margin-block: 0 12px;
+}
+
+/* v3 keys: Google's floating badge would cover the phone tab bar. Google allows hiding it when the form shows its
+   notice with links to the privacy policy and terms (Views/Shared/_RecaptchaField.cshtml). */
+.grecaptcha-badge {
+  visibility: hidden;
+}
+
+.recaptcha-note {
+  margin: 0;
+}
+
+/* Charts: a one-series column chart and ranked bar lists (traffic, usage, events). */
+.traffic-chart {
+  margin-block-end: 16px;
+}
+
+.col-chart {
+  position: relative;
+  padding-block-start: 18px;
+}
+
+.col-chart-max {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.col-chart-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  block-size: 160px;
+  margin: 0;
+  padding: 0;
+  border-block-start: 1px solid var(--ks-line);
+  border-block-end: 1px solid var(--ks-line);
+  list-style: none;
+}
+
+/* The slot (full height) is the hit target; the bar inside is the mark. */
+.col-chart-slot {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  align-items: flex-end;
+  justify-content: center;
+  block-size: 100%;
+  min-inline-size: 2px;
+  outline-offset: 1px;
+}
+
+.col-chart-bar {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 24px;
+  border-radius: 4px 4px 0 0;
+  background: var(--ks-gold);
+}
+
+.col-chart-slot:hover .col-chart-bar,
+.col-chart-slot:focus-visible .col-chart-bar {
+  background: var(--ks-gold-bright);
+}
+
+.col-chart-slot:hover::after,
+.col-chart-slot:focus-visible::after {
+  content: attr(data-tip);
+  position: absolute;
+  inset-block-end: calc(100% + 4px);
+  inset-inline-start: 50%;
+  z-index: 2;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: var(--ks-panel);
+  color: var(--ks-text);
+  font-size: var(--ks-text-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.col-chart-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-block-start: 4px;
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.traffic-table-view {
+  margin-block-start: 10px;
+}
+
+.traffic-table-view summary {
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-xs);
+  cursor: pointer;
+}
+
+.rank-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 12px;
+  margin-block-end: 16px;
+}
+
+.rank-rows {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rank-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 10px;
+  font-size: var(--ks-text-xs);
+}
+
+.rank-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rank-figure {
+  color: var(--ks-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.rank-track {
+  grid-column: 1 / -1;
+  display: block;
+  block-size: 6px;
+  border-radius: 3px;
+  background: var(--ks-line);
+}
+
+.rank-bar {
+  display: block;
+  block-size: 100%;
+  min-inline-size: 2px;
+  border-radius: 3px;
+  background: var(--ks-gold);
+}
+}

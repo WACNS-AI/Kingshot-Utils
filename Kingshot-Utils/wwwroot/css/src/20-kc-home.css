@@ -2,6 +2,40 @@
 /* The home page */
 /* The War Room, the gift card, the intel feed and the tool tiles on Home. Colours come from the tokens only. */
 
+/* The id form on Home, and the stitched KvK split bar in the War Room. */
+.id-form-row {
+  display: flex;
+  gap: 8px;
+}
+
+.id-form-row .btn {
+  flex: none;
+  padding-inline: 18px;
+}
+
+/* Stitched split bar: the home share against the rest, between two dashed rules. */
+.kvk-split {
+  display: flex;
+  margin-block: 14px 4px;
+  padding-block: 3px;
+  border-block: 2px dashed var(--ks-text-faint);
+}
+
+.kvk-split-home,
+.kvk-split-opp {
+  block-size: 10px;
+  animation: ks-stitch-in 700ms var(--ks-ease-out) both;
+}
+
+.kvk-split-home { background: var(--ks-info); flex: none; }
+
+.kvk-split-opp { background: var(--ks-state-enemy); flex: 1 1 auto; }
+
+.kvk-split:dir(rtl) .kvk-split-home,
+.kvk-split:dir(rtl) .kvk-split-opp {
+  animation-name: ks-stitch-in-rtl;
+}
+
 /* One column on phones. From 900px the War Room sits on the left and the gift card on the right; the find and you
    blocks, the feed and the tools stack in the right column, and the kingdom fold spans both. */
 .kc-home {
@@ -146,6 +180,14 @@
   font-size: 16px;
   font-weight: 800;
   color: var(--ks-gold-bright);
+}
+
+/* Reem Kufi stops at 700: a heavier weight is faked by the browser and smears the joins. In Arabic these titles take the real
+   bold with room for the marks. */
+:lang(ar) .kc-hero-title,
+:lang(ar) .kc-kvk-title {
+  font-weight: 700;
+  line-height: 1.5;
 }
 
 /* The KvK bar is batch 1's split bar: the old stitched rules (padding and dashed rules) would shrink it to about 5px,

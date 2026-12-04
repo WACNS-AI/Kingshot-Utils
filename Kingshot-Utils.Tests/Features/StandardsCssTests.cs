@@ -73,7 +73,7 @@ public class StandardsCssTests
         // One caption size: the old 12px-in-Arabic step is folded into the caption token, which is 13px under lang=ar.
         Assert.All(SiteCssTests.SourceOrder(), file => Assert.DoesNotContain("--ks-text-sm", SiteCssTests.Source(file)));
         Assert.DoesNotContain("--ks-text-sm", SiteCssTests.SiteCss);
-        Assert.Matches(@":lang\(ar\)\s*\{[^}]*--ks-text-xs:\s*0\.8125rem;", SiteCssTests.Source("10-legacy-misc.css"));
+        Assert.Matches(@":lang\(ar\)\s*\{[^}]*--ks-text-xs:\s*0\.8125rem;", SiteCssTests.Source("01-tokens.css"));
 
         // No fixed size under 13px outside the tokens, unless it is a Latin code.
         var small = new List<string>();
@@ -100,7 +100,7 @@ public class StandardsCssTests
         // Sizes that are a fraction of their parent are held at 13px in Arabic.
         var floor = SiteCssTests.Source("90-overrides.css");
         Assert.Matches(
-            @":lang\(ar\) small,\s*:lang\(ar\) \.form-text,\s*:lang\(ar\) \.kc-chip\s*\{\s*font-size:\s*max\(0\.8125rem, 0\.875em\);",
+            @":lang\(ar\) small,\s*:lang\(ar\) \.kc-chip\s*\{\s*font-size:\s*max\(0\.8125rem, 0\.875em\);",
             floor
         );
     }
@@ -140,9 +140,6 @@ public class StandardsCssTests
     }
 
     [Theory]
-    [InlineData("02-controls.css", ".form-control")]
-    [InlineData("02-controls.css", ".form-select")]
-    [InlineData("02-controls.css", ".form-check-input")]
     [InlineData("03-shell.css", ".lang-select")]
     [InlineData("03-shell.css", ".lang-go")]
     public void Control_edges_use_the_three_to_one_line(string file, string selector)

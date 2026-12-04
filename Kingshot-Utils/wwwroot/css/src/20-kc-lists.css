@@ -1,5 +1,12 @@
 @layer pages {
 /* Lists, the pager, folds and page weight */
+
+/* A sorted column's header reads in the body colour. It stays a page rule: it must win over the table component's header colour. */
+th[aria-sort="ascending"],
+th[aria-sort="descending"] {
+  color: var(--ks-text);
+}
+
 /* The pager: a row summary above a list of links. Every control is at least 44px square. */
 .kc-pager {
   display: flex;
@@ -107,10 +114,11 @@
   font-family: var(--ks-font-display);
 }
 
-/* Reem Kufi is a tight Kufi: at this size its joined letters read as a smear, so Arabic takes the body face. */
+/* Reem Kufi is a tight Kufi: at this size its joined letters read as a smear, so Arabic takes the body face, in its real bold
+   with room for the marks. */
 :lang(ar) .kc-fold-title {
   font-family: var(--ks-font);
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.5;
 }
 

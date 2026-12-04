@@ -2,6 +2,97 @@
 /* The owner page shell: rail, sheet, panel header, Overview tiles, action bar */
 /* The owner page: a rail on wide screens, a top sheet on narrow ones, a panel header, Overview tiles, a sticky action bar. */
 
+/* The old .btn buttons (the admin sign-out and the style guide's samples) take the same gold and the same pressed edge.
+   The gold gradient and the edge apply only to enabled buttons; a disabled one lies flat and muted. */
+.btn-primary:not(:disabled):not(.disabled) {
+  background-image: linear-gradient(180deg, var(--ks-gold-bright), var(--ks-gold-deep));
+  box-shadow: 0 4px 0 var(--ks-gold-edge);
+  transition: transform 0.08s, box-shadow 0.08s, filter 0.08s;
+}
+
+.btn-primary:not(:disabled):not(.disabled):hover {
+  filter: brightness(1.06);
+}
+
+.btn-primary:not(:disabled):not(.disabled):active {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--ks-gold-edge);
+}
+
+.btn-primary:disabled {
+  background-color: var(--ks-panel-raised);
+  background-image: none;
+  border-color: var(--ks-line);
+  color: var(--ks-text-faint);
+  box-shadow: none;
+}
+
+.btn-outline-primary:not(:disabled):not(.disabled):active {
+  transform: translateY(2px);
+}
+
+/* The owner page head: where you are, then the two-level owner nav. */
+.admin-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-block-end: 12px;
+}
+
+.admin-where {
+  min-inline-size: 0;
+}
+
+.admin-eyebrow {
+  margin: 0 0 2px;
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-xs);
+  font-weight: 600;
+  letter-spacing: var(--ks-tracking-label);
+  text-transform: uppercase;
+}
+
+.admin-head form {
+  margin: 0;
+}
+
+.admin-flash {
+  margin-block-end: 16px;
+}
+
+/* Page body: a stack of cards, one per job on the page. */
+.admin-panes {
+  display: grid;
+  gap: 16px;
+  min-inline-size: 0;
+}
+
+/* A foldable group of settings inside a card. Closed groups say what they hold. */
+.admin-fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 52px;
+  padding-block: 8px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.admin-fold > summary::-webkit-details-marker {
+  display: none;
+}
+
+.admin-fold > summary:focus-visible {
+  outline: 2px solid var(--ks-focus);
+  outline-offset: 2px;
+}
+
+.admin-fold[open] > summary .summary-chevron {
+  transform: rotate(90deg);
+}
+
 /* Shell placement: one column below 992px; a rail beside the page from 992px. */
 .admin {
   display: block;
@@ -254,22 +345,6 @@
 
 .admin-fold > summary {
   padding-inline: 14px;
-}
-
-.admin-fold > .admin-fold-body {
-  padding-inline: 14px;
-}
-
-.admin-card .admin-fold {
-  border: 0;
-  border-block-start: 1px solid var(--ks-line);
-  border-radius: 0;
-  background: none;
-}
-
-.admin-card .admin-fold > summary,
-.admin-card .admin-fold > .admin-fold-body {
-  padding-inline: 0;
 }
 
 /* Overview board: one tile per item that needs attention, toned by its level. */

@@ -13,25 +13,17 @@ public class NoBootstrapTests
 
     private static IEnumerable<string> Views() => Infrastructure.RepoPaths.ViewFiles();
 
-    /// <summary>The class names the views use that used to come from the framework.</summary>
+    /// <summary>
+    /// The class names the views still use that used to come from the framework. The form, table and small-button classes left
+    /// with the move to the components and their rules were deleted with them: SiteCssClassUsageTests finds a user for every rule,
+    /// and the test below still demands a rule for any framework-style class a view writes.
+    /// </summary>
     public static TheoryData<string> FrameworkClasses() =>
         new()
         {
             "btn",
             "btn-primary",
             "btn-outline-primary",
-            "btn-sm",
-            "form-label",
-            "form-control",
-            "form-control-sm",
-            "is-invalid",
-            "form-select",
-            "form-check",
-            "form-check-input",
-            "form-check-label",
-            "form-text",
-            "table",
-            "table-responsive",
             "visually-hidden",
             "alert",
         };

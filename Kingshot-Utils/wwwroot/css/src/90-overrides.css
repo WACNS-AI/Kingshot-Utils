@@ -10,20 +10,8 @@
   }
 
   /* The controls' own transition lists go too, so a reduced-motion visitor has none to run */
-  .btn,
-  .form-control,
-  .form-select,
-  .form-control::file-selector-button {
+  .btn {
     transition: none;
-  }
-
-  .data-status-refresh.is-busy::before {
-    animation-duration: 2s;
-  }
-
-  main[aria-busy="true"] .panel::before,
-  main[aria-busy="true"] .stat-strip::before {
-    animation: none;
   }
 
   .fill-bar {
@@ -69,7 +57,6 @@
 :lang(ar) .brand,
 :lang(ar) .brand-name,
 :lang(ar) .chronicle-title,
-:lang(ar) .section-head,
 :lang(ar) .admin-eyebrow,
 :lang(ar) .admin-sheet-label,
 :lang(ar) .kc-more-heading,
@@ -77,8 +64,7 @@
 :lang(ar) .kc-advisor-label,
 :lang(ar) .kc-count-label,
 :lang(ar) .kc-live,
-:lang(ar) .kvk-vs,
-:lang(ar) .table thead th {
+:lang(ar) .kvk-vs {
   letter-spacing: 0;
   text-transform: none;
 }
@@ -105,21 +91,9 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Reem Kufi stops at 700: a heavier weight is faked by the browser and smears the joins. These display titles take the real
-   bold with room for the marks. It sits here because the page rules that set their weight are in a layer below this one. */
-:lang(ar) .kc-fold-title,
-:lang(ar) .kc-hero-title,
-:lang(ar) .kc-kvk-title,
-:lang(ar) .kvk-hero-title,
-:lang(ar) .kvk-empty-title {
-  font-weight: 700;
-  line-height: 1.5;
-}
-
 /* The Arabic floor: no Arabic text below 13px. The caption token already is 13px under lang=ar; the sizes that are a
-   fraction of their parent (small print, form hints, chips) are held at 13px too. */
+   fraction of their parent (small print, chips) are held at 13px too. */
 :lang(ar) small,
-:lang(ar) .form-text,
 :lang(ar) .kc-chip {
   font-size: max(0.8125rem, 0.875em);
 }
