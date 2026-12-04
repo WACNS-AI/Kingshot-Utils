@@ -24,7 +24,7 @@ namespace Kingshot_Utils.Features.Advisor.Controllers;
 [Route("advisor")]
 [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
 public sealed class AdvisorController(
-    IMySqlDb db, CurrentVisitor visitor, UserHomeStore home, GameCalendarService calendar, TimeProvider time,
+    AdvisorAccountStore accounts, CurrentVisitor visitor, UserHomeStore home, GameCalendarService calendar, TimeProvider time,
     GovernorLinkStore links, IMightPulseClient mightPulse, RefreshService refresh, IAccessService access, BrowseOtherGate browse, PlayerRemovals removals,
     IStringLocalizer<SharedResource> l
 ) : Controller
@@ -35,9 +35,7 @@ public sealed class AdvisorController(
         if (visitor.UserId is not { } userId)
             return Forbid(AuthSchemes.User);
 
-        var json = await db.ExecuteScalarAsync<string>(
-            "SELECT account_json FROM advisor_accounts WHERE user_id = @userId", new { userId }, ct
-        );
+        var json = await accounts.GetJsonAsync(userId, ct);
         var account = json is null
             ? await Prefill(userId, ct)
             : JsonSerializer.Deserialize<AdvisorAccount>(json)!;
@@ -100,14 +98,7 @@ public sealed class AdvisorController(
         }
 
         var json = JsonSerializer.Serialize(account);
-        await db.ExecuteAsync(
-            """
-            INSERT INTO advisor_accounts (user_id, account_json) VALUES (@userId, @json)
-            ON DUPLICATE KEY UPDATE account_json = @json
-            """,
-            new { userId, json },
-            ct
-        );
+        await accounts.SaveJsonAsync(userId, json, ct);
         return RedirectToAction(nameof(Index));
     }
 
