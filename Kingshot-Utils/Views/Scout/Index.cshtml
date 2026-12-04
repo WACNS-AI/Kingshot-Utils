@@ -35,10 +35,7 @@
     @if (Model.ComparePlayers)
     {
         <details class="kc-panel kc-fold sc-fold"@(playersCompareOpen ? " open" : "")>
-            <summary class="kc-fold-head">
-                <span class="kc-fold-title">@L["Players.CompareTitle"]</span>
-                <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
-            </summary>
+            <partial name="Kc/_FoldHead" model='(L["Players.CompareTitle"].Value, (string?)null)' />
             <div class="kc-fold-body">
                 <partial name="~/Views/Players/_CompareForm.cshtml" model="new LookupFormVm(Model.Players.CompareInput, Model.Players.CompareInvalid)" />
             </div>
@@ -53,10 +50,7 @@ else if (Model.Type == "alliances")
     </section>
 
     <details class="kc-panel kc-fold sc-fold"@(allianceLookupOpen ? " open" : "")>
-        <summary class="kc-fold-head">
-            <span class="kc-fold-title">@L["Scout.Fold.ExactLookup"]</span>
-            <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
-        </summary>
+        <partial name="Kc/_FoldHead" model='(L["Scout.Fold.ExactLookup"].Value, (string?)null)' />
         <div class="kc-fold-body">
             <partial name="~/Views/Alliances/_LookupForm.cshtml" model="Model.Alliances" />
         </div>
@@ -65,10 +59,7 @@ else if (Model.Type == "alliances")
     @if (Model.CompareAlliances)
     {
         <details class="kc-panel kc-fold sc-fold" id="compare"@(allianceCompareOpen ? " open" : "")>
-            <summary class="kc-fold-head">
-                <span class="kc-fold-title">@L["Alliances.CompareTitle"]</span>
-                <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
-            </summary>
+            <partial name="Kc/_FoldHead" model='(L["Alliances.CompareTitle"].Value, (string?)null)' />
             <div class="kc-fold-body">
                 <partial name="~/Views/Alliances/_CompareForm.cshtml" model="Model.Alliances" />
             </div>
@@ -80,7 +71,7 @@ else
     <h2 class="kc-section-title" id="go-title">@L["Kingdoms.GoTitle"]</h2>
     <section class="kc-panel sc-panel" aria-labelledby="go-title">
         <partial name="~/Views/Scout/_KingdomGo.cshtml" model="Model" />
-        <a class="kc-btn kc-btn--ghost sc-browse" href="/kingdoms">@L["Scout.Jump.Browse"]</a>
+        <a kc-button="ghost" class="sc-browse" href="/kingdoms">@L["Scout.Jump.Browse"]</a>
     </section>
 }
 
