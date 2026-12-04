@@ -82,6 +82,7 @@
     <div class="kc-panel sg-form">
         <kc-check kind="checkbox" id="@(p)alerts" name="sgAlerts" value="true" checked="true" label="@L["StyleGuide.Check.Alerts"].Value" hint="@L["StyleGuide.Check.AlertsHint"].Value" />
         <kc-check kind="checkbox" id="@(p)digest" name="sgDigest" value="true" label="@L["StyleGuide.Check.Digest"].Value" />
+        <kc-check kind="checkbox" id="@(p)rules" name="sgRules" value="true" required="true" label="@L["StyleGuide.Check.Rules"].Value" error="@L["StyleGuide.Check.RulesError"].Value" />
         <kc-check kind="checkbox" id="@(p)ownerOnly" name="sgOwnerOnly" value="true" checked="true" disabled="true" label="@L["StyleGuide.Check.Locked"].Value" />
         <fieldset class="kc-choices">
             <legend>@L["StyleGuide.Radio.Legend"]</legend>
@@ -137,8 +138,8 @@
                 <tr>
                     <th scope="row">@L["StyleGuide.Table.Total"]</th>
                     <td class="kc-num" data-label="@L["StyleGuide.Table.Power"]">@N(players.Sum(r => r.Power))</td>
-                    <td></td>
-                    <td></td>
+                    <td data-label="@L["StyleGuide.Table.Rank"]"></td>
+                    <td data-label="@L["StyleGuide.Table.Level"]"></td>
                 </tr>
             </tfoot>
         </table>

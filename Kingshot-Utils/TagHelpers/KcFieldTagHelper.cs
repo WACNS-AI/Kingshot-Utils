@@ -114,7 +114,7 @@ public sealed class KcFieldControlTagHelper : TagHelper
         {
             if (string.IsNullOrWhiteSpace(name))
                 throw new InvalidOperationException("A kc-field control needs an id or a name.");
-            id = "f-" + Regex.Replace(name, @"[^\w-]", "-");
+            id = UniqueId("f-" + Regex.Replace(name, @"[^\w-]", "-"));
             output.Attributes.SetAttribute("id", id);
         }
 
@@ -122,9 +122,9 @@ public sealed class KcFieldControlTagHelper : TagHelper
             state.Error is null
             && !string.IsNullOrEmpty(name)
             && ViewContext?.ViewData.ModelState.TryGetValue(name, out var entry) == true
-            && entry.Errors.Count > 0
         )
-            state.Error = entry.Errors[0].ErrorMessage;
+            // An entry can hold only an exception (no message): that is no message to show, so the field stays valid.
+            state.Error = entry.Errors.Select(e => e.ErrorMessage).FirstOrDefault(m => !string.IsNullOrWhiteSpace(m));
 
         state.ControlId = id;
         state.Required = output.Attributes.ContainsName("required");
@@ -146,6 +146,23 @@ public sealed class KcFieldControlTagHelper : TagHelper
         if (!(Value(output, "class") ?? "").Split(' ').Any(c => c.StartsWith("kc-", StringComparison.Ordinal)))
             output.AddClass(output.TagName == "select" ? "kc-select" : "kc-input", HtmlEncoder.Default);
     }
+
+    /// <summary>
+    /// A made-up id that no other field of this request has: the first <c>f-Name</c>, then <c>f-Name-2</c>, <c>f-Name-3</c>…
+    /// Two fields with the same name (a form repeated per row) would otherwise share a label target and hint and error ids.
+    /// </summary>
+    private string UniqueId(string candidate)
+    {
+        if (ViewContext?.HttpContext is not { } http)
+            return candidate;
+        var used = http.Items[UsedIdsKey] as Dictionary<string, int> ?? new Dictionary<string, int>(StringComparer.Ordinal);
+        http.Items[UsedIdsKey] = used;
+        var count = used.TryGetValue(candidate, out var n) ? n + 1 : 1;
+        used[candidate] = count;
+        return count == 1 ? candidate : candidate + "-" + count;
+    }
+
+    private static readonly object UsedIdsKey = new();
 
     private static string? Value(TagHelperOutput output, string name) =>
         output.Attributes.TryGetAttribute(name, out var attribute) ? attribute.Value?.ToString() : null;

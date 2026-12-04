@@ -88,6 +88,146 @@ public class KcTagHelperTests
     }
 
     [Fact]
+    public async Task Two_fields_with_the_same_name_and_no_id_get_their_own_ids()
+    {
+        // Same request: the made-up ids are counted per request.
+        var viewContext = ViewContextWith();
+        var first = await RenderFieldAsync(
+            new KcFieldTagHelper(new KeyLocalizer()) { Label = "Note", Hint = "One line.", Error = "Too long." },
+            "input",
+            new TagHelperAttributeList { { "name", "Note" } },
+            viewContext
+        );
+        var second = await RenderFieldAsync(
+            new KcFieldTagHelper(new KeyLocalizer()) { Label = "Note", Hint = "One line.", Error = "Too long." },
+            "input",
+            new TagHelperAttributeList { { "name", "Note" } },
+            viewContext
+        );
+
+        AssertWired(first, "f-Note");
+        AssertWired(second, "f-Note-2");
+        var ids = System.Text.RegularExpressions.Regex.Matches(first + second, "\\sid=\"([^\"]+)\"").Select(m => m.Groups[1].Value).ToList();
+        Assert.Equal(6, ids.Count); // control, error and hint, twice
+        Assert.Equal(ids.Count, ids.Distinct().Count());
+
+        static void AssertWired(string html, string id)
+        {
+            Assert.Contains($"for=\"{id}\"", html);
+            Assert.Contains($"id=\"{id}\"", html);
+            Assert.Contains($"aria-describedby=\"{id}-error {id}-hint\"", html);
+            Assert.Contains($"<p class=\"kc-field-error\" id=\"{id}-error\">", html);
+            Assert.Contains($"<p class=\"kc-field-hint\" id=\"{id}-hint\">", html);
+        }
+    }
+
+    [Fact]
+    public async Task Given_ids_are_kept_as_written()
+    {
+        var viewContext = ViewContextWith();
+        var html = await RenderFieldAsync(
+            new KcFieldTagHelper(new KeyLocalizer()) { Label = "Note" },
+            "input",
+            new TagHelperAttributeList { { "id", "note" }, { "name", "Note" } },
+            viewContext
+        );
+        Assert.Contains("for=\"note\"", html);
+        Assert.Contains("id=\"note\"", html);
+    }
+
+    [Fact]
+    public async Task A_model_state_entry_without_a_message_leaves_the_field_valid()
+    {
+        var html = await RenderFieldAsync(
+            new KcFieldTagHelper(new KeyLocalizer()) { Label = "Reserve" },
+            "input",
+            new TagHelperAttributeList { { "id", "res" }, { "name", "Reserve" } },
+            ViewContextWith(("Reserve", ""))
+        );
+        Assert.StartsWith("<div class=\"kc-field\">", html);
+        Assert.DoesNotContain("aria-invalid", html);
+        Assert.DoesNotContain("kc-field-error", html);
+    }
+
+    [Fact]
+    public void A_disabled_summary_is_refused()
+    {
+        var output = Output("summary", new TagHelperAttributeList());
+        Assert.Throws<InvalidOperationException>(() => new KcButtonTagHelper { Variant = "danger", Disabled = true }.Process(Context(), output));
+    }
+
+    [Fact]
+    public void Check_box_with_an_error_is_invalid_and_names_the_error_before_the_hint()
+    {
+        var output = Output("kc-check", new TagHelperAttributeList());
+        new KcCheckTagHelper
+        {
+            Kind = "checkbox",
+            Id = "rules",
+            Name = "Rules",
+            Value = "true",
+            Label = "I have read the rules",
+            Hint = "They are short.",
+            Error = "Tick this box to sign up.",
+        }.Process(Context(), output);
+        var html = Html(output);
+
+        Assert.Contains("aria-invalid=\"true\"", html);
+        Assert.Contains("aria-describedby=\"rules-error rules-hint\"", html);
+        Assert.Contains("<p class=\"kc-check-error\" id=\"rules-error\">Tick this box to sign up.</p>", html);
+        Assert.True(html.IndexOf("rules-error\">", StringComparison.Ordinal) < html.IndexOf("rules-hint\">", StringComparison.Ordinal));
+
+        var valid = Output("kc-check", new TagHelperAttributeList());
+        new KcCheckTagHelper { Kind = "checkbox", Id = "ok", Label = "Fine", Error = "" }.Process(Context(), valid);
+        Assert.DoesNotContain("aria-invalid", Html(valid));
+        Assert.DoesNotContain("kc-check-error", Html(valid));
+    }
+
+    [Fact]
+    public async Task Kc_table_gets_table_roles_on_every_group_row_and_cell()
+    {
+        var output = Output(
+            "table",
+            new TagHelperAttributeList { { "class", "kc-table" }, { "data-sortable", "" } },
+            "<caption>Roster</caption><thead><tr><th scope=\"col\">Player</th><th>Power</th></tr></thead>"
+                + "<tbody><tr><th scope=\"row\">A</th><td data-label=\"Power\">1</td></tr><tr role=\"presentation\"><td>2</td></tr></tbody>"
+                + "<tfoot><tr><th scope=\"row\">Total</th><td>3</td></tr></tfoot>"
+        );
+        await new KcTableTagHelper().ProcessAsync(Context(), output);
+        var html = Html(output);
+
+        Assert.Contains("role=\"table\"", html);
+        Assert.Contains("<thead role=\"rowgroup\">", html);
+        Assert.Contains("<tbody role=\"rowgroup\">", html);
+        Assert.Contains("<tfoot role=\"rowgroup\">", html);
+        Assert.Contains("<th role=\"columnheader\" scope=\"col\">Player</th><th role=\"columnheader\">Power</th>", html);
+        Assert.Contains("<th role=\"rowheader\" scope=\"row\">A</th><td role=\"cell\" data-label=\"Power\">1</td>", html);
+        Assert.Contains("<tr role=\"presentation\"><td role=\"cell\">2</td>", html); // a role the markup gives is kept
+        Assert.Contains("<th role=\"rowheader\" scope=\"row\">Total</th>", html);
+        Assert.Equal(3, System.Text.RegularExpressions.Regex.Matches(html, "<tr role=\"row\">").Count);
+        Assert.Contains("<caption>Roster</caption>", html);
+    }
+
+    [Fact]
+    public void Table_roles_leave_a_nested_table_and_other_tables_alone()
+    {
+        var html = KcTableTagHelper.AddRoles(
+            "<tbody><tr><td><table><tr><td>inner</td></tr></table></td><td>after</td></tr></tbody>"
+        );
+        Assert.Contains("<table><tr><td>inner</td></tr></table>", html);
+        Assert.Contains("<td role=\"cell\">after</td>", html);
+        Assert.StartsWith("<tbody role=\"rowgroup\"><tr role=\"row\"><td role=\"cell\">", html);
+    }
+
+    [Fact]
+    public async Task A_table_that_is_not_a_kc_table_gets_no_roles()
+    {
+        var output = Output("table", new TagHelperAttributeList { { "class", "data-table" } }, "<tbody><tr><td>1</td></tr></tbody>");
+        await new KcTableTagHelper().ProcessAsync(Context(), output);
+        Assert.DoesNotContain("role=", Html(output));
+    }
+
+    [Fact]
     public async Task Field_throws_without_a_control()
     {
         var field = new KcFieldTagHelper(new KeyLocalizer()) { Label = "Empty" };
@@ -129,6 +269,7 @@ public class KcTagHelperTests
         Assert.Contains("aria-disabled=\"true\"", html);
         Assert.Contains("role=\"link\"", html);
         Assert.Contains("class=\"kc-btn kc-btn--secondary\"", html);
+        Assert.DoesNotContain(" disabled=", html);
     }
 
     [Fact]

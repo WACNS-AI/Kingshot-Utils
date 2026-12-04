@@ -41,10 +41,14 @@ public sealed class KcButtonTagHelper : TagHelper
             return;
         }
 
+        // A summary opens its details whatever its attributes say, so a "disabled" one would still toggle: refuse it. A
+        // confirm or fold that cannot be used is left out of the page instead.
+        if (output.TagName == "summary")
+            throw new InvalidOperationException("kc-disabled cannot disable a summary: leave the confirm or fold out instead.");
+
         output.Attributes.RemoveAll("href");
         output.Attributes.SetAttribute("aria-disabled", "true");
-        if (output.TagName == "a")
-            output.Attributes.SetAttribute("role", "link");
+        output.Attributes.SetAttribute("role", "link");
     }
 
     /// <summary>The classes for a variant and a size: <c>kc-btn</c>, then the modifiers.</summary>

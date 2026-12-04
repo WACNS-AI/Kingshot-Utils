@@ -56,6 +56,10 @@ public sealed class ComponentsJourney(JourneySite site, Browser browser)
                 await Expect(confirm.Locator(".kc-confirm--danger")).ToHaveAttributeAsync("open", "");
                 await Expect(confirm.GetByRole(AriaRole.Button, new() { Name = journey.Pick("Yes, remove", "نعم، أزِله"), Exact = true }))
                     .ToBeVisibleAsync();
+                // Escape backs out, and the focus goes back to the confirm's own button.
+                await page.Keyboard.PressAsync("Escape");
+                await Expect(confirm.Locator(".kc-confirm--danger")).Not.ToHaveAttributeAsync("open", "");
+                await Expect(confirm.Locator(".kc-confirm--danger > summary")).ToBeFocusedAsync();
 
                 // The whole row of a switch is its target: pressing the label turns it off.
                 var check = page.Locator("section[data-sg='check']").First;

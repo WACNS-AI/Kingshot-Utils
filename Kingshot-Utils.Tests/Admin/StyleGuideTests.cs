@@ -241,50 +241,114 @@ public class StyleGuideTests
         Assert.Contains("class=\"data-status\"", html);
 
         // Field: the invalid one names its error first, then its hint; the required mark is for the eye only.
-        var kingdom = Regex.Match(html, "<input[^>]*id=\"sg-en-kingdom\"[^>]*>").Value;
-        Assert.Contains("aria-invalid=\"true\"", kingdom);
-        Assert.Contains("aria-describedby=\"sg-en-kingdom-error sg-en-kingdom-hint\"", kingdom);
-        Assert.Contains("required", kingdom);
+        var kingdom = Element(html, "input", "id", "sg-en-kingdom");
+        Assert.Equal("true", kingdom["aria-invalid"]);
+        Assert.Equal("sg-en-kingdom-error sg-en-kingdom-hint", kingdom["aria-describedby"]);
+        Assert.True(kingdom.ContainsKey("required"));
         Assert.Contains("<p class=\"kc-field-error\" id=\"sg-en-kingdom-error\">Enter a whole number from 1 to 9999.</p>", html);
-        Assert.Contains("<span aria-hidden=\"true\" class=\"kc-field-req\">Required</span>", html);
-        var name = Regex.Match(html, "<input[^>]*id=\"sg-en-name\"[^>]*>").Value;
-        Assert.DoesNotContain("aria-invalid", name);
-        Assert.Contains("aria-describedby=\"sg-en-name-hint\"", name);
-        Assert.Matches("<input[^>]*id=\"sg-en-locked\"[^>]*disabled", html);
+        var mark = Element(html, "span", "class", "kc-field-req");
+        Assert.Equal("true", mark["aria-hidden"]);
+        var name = Element(html, "input", "id", "sg-en-name");
+        Assert.False(name.ContainsKey("aria-invalid"));
+        Assert.Equal("sg-en-name-hint", name["aria-describedby"]);
+        Assert.True(Element(html, "input", "id", "sg-en-locked").ContainsKey("disabled"));
 
         // Disabled button and disabled link.
-        Assert.Matches("<button type=\"button\" class=\"kc-btn\" disabled=\"disabled\">", html);
-        Assert.Matches("<a class=\"kc-btn kc-btn--secondary\" aria-disabled=\"true\" role=\"link\">", html);
+        var disabledButton = Elements(html, "button").First(a => HasClass(a, "kc-btn") && a.ContainsKey("disabled"));
+        Assert.Equal("button", disabledButton["type"]);
+        var disabledLink = Elements(html, "a").First(a => HasClass(a, "kc-btn--secondary") && a.ContainsKey("aria-disabled"));
+        Assert.Equal("true", disabledLink["aria-disabled"]);
+        Assert.Equal("link", disabledLink["role"]);
+        Assert.False(disabledLink.ContainsKey("href"));
 
-        // Switch, check box and radio, on, off and disabled.
-        Assert.Matches("<input[^>]*checked=\"checked\"[^>]*id=\"sg-en-public\"[^>]*role=\"switch\"", html);
-        Assert.Matches("<input[^>]*disabled=\"disabled\"[^>]*id=\"sg-en-checksOff\"", html);
-        Assert.Matches("<input[^>]*id=\"sg-en-utc\"[^>]*type=\"radio\"", html);
+        // Switch, check box and radio: on, off, disabled and invalid.
+        var publicSwitch = Element(html, "input", "id", "sg-en-public");
+        Assert.Equal("switch", publicSwitch["role"]);
+        Assert.True(publicSwitch.ContainsKey("checked"));
+        Assert.True(Element(html, "input", "id", "sg-en-checksOff").ContainsKey("disabled"));
+        Assert.Equal("radio", Element(html, "input", "id", "sg-en-utc")["type"]);
+        var rules = Element(html, "input", "id", "sg-en-rules");
+        Assert.Equal("true", rules["aria-invalid"]);
+        Assert.Equal("sg-en-rules-error", rules["aria-describedby"]);
+        Assert.Contains("<p class=\"kc-check-error\" id=\"sg-en-rules-error\">Tick this box to sign up.</p>", html);
 
         // Segmented: one chosen, one unavailable.
-        Assert.Matches("<input class=\"kc-seg-input\" type=\"radio\" id=\"sg-en-range-week\"[^>]*checked", html);
-        Assert.Matches("<input class=\"kc-seg-input\" type=\"radio\" id=\"sg-en-range-season\"[^>]*disabled", html);
+        Assert.True(Element(html, "input", "id", "sg-en-range-week").ContainsKey("checked"));
+        Assert.True(Element(html, "input", "id", "sg-en-range-season").ContainsKey("disabled"));
 
-        // Table: the sort hook's markup, a label on every body cell, numbers end-aligned, a missing value said in words.
-        Assert.Contains("<table class=\"kc-table\" data-sortable>", html);
-        Assert.Matches("<th class=\"kc-num\" data-sort=\"num\" data-sort-first=\"ascending\" aria-sort=\"none\" scope=\"col\"><button type=\"button\" class=\"kc-sort\">", html);
-        var body = Regex.Match(html, "<tbody>(.*?)</tbody>", RegexOptions.Singleline).Groups[1].Value;
-        Assert.All(Regex.Matches(body, "<td[^>]*>").Select(m => m.Value), td => Assert.Contains("data-label=", td));
-        Assert.Contains("class=\"kc-num kc-mute\" data-label=\"Level\">Not available</td>", html);
+        // Table: the sort hook's markup, numbers end-aligned, a missing value said in words.
+        var table = Regex.Match(html, "<table [^>]*class=\"kc-table\"[^>]*>.*?</table>", RegexOptions.Singleline).Value;
+        Assert.True(Element(table, "table", "class", "kc-table").ContainsKey("data-sortable"));
+        var rankHead = Elements(table, "th").First(a => a.GetValueOrDefault("data-sort-first") == "ascending");
+        Assert.Equal("num", rankHead["data-sort"]);
+        Assert.Equal("none", rankHead["aria-sort"]);
+        Assert.Equal("col", rankHead["scope"]);
+        Assert.True(HasClass(rankHead, "kc-num"));
+        Assert.Contains("<button type=\"button\" class=\"kc-sort\">", table);
+        Assert.Contains("data-label=\"Level\">Not available</td>", table);
+        // Every body and footer cell names its column for the phone cards.
+        var rows = Regex.Match(table, "<tbody.*</tfoot>", RegexOptions.Singleline).Value;
+        Assert.All(Elements(rows, "td"), td => Assert.True(td.ContainsKey("data-label"), "a td without data-label"));
+        AssertTableRoles(table);
 
         // Stat: a missing value reads Not available, never 0.
-        Assert.Contains("<dd class=\"kc-stat-value is-missing\">Not available</dd>", html);
+        Assert.Contains(">Not available</dd>", html);
+        Assert.True(HasClass(Elements(html, "dd").First(d => HasClass(d, "is-missing")), "kc-stat-value"));
 
         // Notices: an error is an alert, the rest are status messages.
-        Assert.Contains("<div class=\"notice notice--error\" role=\"alert\">", html);
-        Assert.Contains("<div class=\"notice notice--warn\" role=\"status\">", html);
+        Assert.Equal("alert", Elements(html, "div").First(d => HasClass(d, "notice--error"))["role"]);
+        Assert.Equal("status", Elements(html, "div").First(d => HasClass(d, "notice--warn"))["role"]);
 
-        // Empty state, confirm and skeleton.
+        // Empty state, confirm (closed danger, open primary) and skeleton.
         Assert.Contains("<p class=\"kc-empty-text\">No one is on your watchlist yet.</p>", html);
-        Assert.Matches("<details class=\"kc-confirm kc-confirm--danger\"><summary class=\"kc-btn kc-btn--danger\">Remove alliance</summary>", html);
-        Assert.Contains("<p class=\"visually-hidden\" role=\"status\">Loading…</p>", html);
-        Assert.Matches("<details open class=\"kc-confirm\"><summary class=\"kc-btn\">Turn on checks</summary>", html);
+        var confirms = Elements(html, "details").Where(d => HasClass(d, "kc-confirm")).ToList();
+        Assert.Contains(confirms, d => HasClass(d, "kc-confirm--danger") && !d.ContainsKey("open"));
+        Assert.Contains(confirms, d => !HasClass(d, "kc-confirm--danger") && d.ContainsKey("open"));
+        Assert.Contains(">Remove alliance</summary>", html);
+        Assert.Contains(">Turn on checks</summary>", html);
+        Assert.Contains("role=\"status\">Loading…</p>", html);
     }
+
+    /// <summary>
+    /// The phone cards draw rows as blocks, so the table says what it is with roles: table, rowgroup, row, columnheader in the
+    /// head, rowheader for a row's own th, cell. Fails on any row, group or cell without its role.
+    /// </summary>
+    internal static void AssertTableRoles(string table)
+    {
+        Assert.Equal("table", Element(table, "table", "class", "kc-table").GetValueOrDefault("role"));
+        foreach (var group in new[] { "thead", "tbody", "tfoot" })
+            Assert.All(Elements(table, group), g => Assert.Equal("rowgroup", g.GetValueOrDefault("role")));
+        Assert.All(Elements(table, "tr"), tr => Assert.Equal("row", tr.GetValueOrDefault("role")));
+        Assert.All(Elements(table, "td"), td => Assert.Equal("cell", td.GetValueOrDefault("role")));
+        var head = Regex.Match(table, "<thead.*?</thead>", RegexOptions.Singleline).Value;
+        Assert.NotEmpty(Elements(head, "th"));
+        Assert.All(Elements(head, "th"), th => Assert.Equal("columnheader", th.GetValueOrDefault("role")));
+        var rest = table.Replace(head, "");
+        Assert.NotEmpty(Elements(rest, "th"));
+        Assert.All(Elements(rest, "th"), th => Assert.Equal("rowheader", th.GetValueOrDefault("role")));
+    }
+
+    /// <summary>Every <paramref name="tag"/> start tag in <paramref name="html"/>, as attribute name to value ("" when minimized).</summary>
+    internal static List<Dictionary<string, string>> Elements(string html, string tag) =>
+        Regex.Matches(html, $@"<{tag}(\s[^>]*)?/?>")
+            .Select(m =>
+                Regex.Matches(m.Groups[1].Value, "([\\w:-]+)(?:=\"([^\"]*)\")?")
+                    .GroupBy(a => a.Groups[1].Value)
+                    .ToDictionary(g => g.Key, g => System.Net.WebUtility.HtmlDecode(g.First().Groups[2].Value))
+            )
+            .ToList();
+
+    /// <summary>The first <paramref name="tag"/> whose <paramref name="attribute"/> is (or, for class, contains) <paramref name="value"/>.</summary>
+    internal static Dictionary<string, string> Element(string html, string tag, string attribute, string value)
+    {
+        var found = Elements(html, tag)
+            .FirstOrDefault(a => attribute == "class" ? HasClass(a, value) : a.GetValueOrDefault(attribute) == value);
+        Assert.True(found is not null, $"no <{tag}> with {attribute}={value}");
+        return found!;
+    }
+
+    private static bool HasClass(Dictionary<string, string> attributes, string name) =>
+        attributes.TryGetValue("class", out var css) && css.Split(' ').Contains(name);
 
     [Fact]
     public async Task Fold_sample_shows_open_closed_and_lazy_folds()
