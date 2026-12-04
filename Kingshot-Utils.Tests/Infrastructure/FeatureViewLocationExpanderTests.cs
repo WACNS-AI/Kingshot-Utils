@@ -41,7 +41,7 @@ namespace Kingshot_Utils.Tests.Infrastructure
         [Fact]
         public void A_controller_outside_features_keeps_the_default_locations()
         {
-            var context = ContextFor(typeof(Microsoft.AspNetCore.Mvc.Controller));
+            var context = ContextFor(typeof(Kingshot_Utils.Controllers.PrivacyController));
             var expander = new FeatureViewLocationExpander();
 
             expander.PopulateValues(context);

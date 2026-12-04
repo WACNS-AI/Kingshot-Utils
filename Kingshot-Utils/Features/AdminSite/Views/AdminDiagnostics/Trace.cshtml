@@ -1,0 +1,63 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.AdminSite
+@model AdminTracePageModel
+@{
+    ViewData["Title"] = L["Admin.Trace.Title"].Value;
+}
+
+<div class="admin">
+<partial name="_Head" model="@(("errors", (string?)null, (string?)null))" />
+
+<div class="admin-panes kc-site">
+    <section class="kc-panel kc-stack" aria-labelledby="trace-title">
+        <header class="kc-panel-head">
+            <h2 class="kc-panel-title" id="trace-title">@L["Admin.Trace.Title"] <code dir="ltr">@Model.TraceId</code></h2>
+        </header>
+        <p class="kc-panel-lede">@L["Admin.Trace.Help"]</p>
+
+        @if (Model.Items.Count == 0)
+        {
+            <div data-trace-empty>
+                <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Admin.Trace.Empty"].Value) { Icon = EmptyIcon.Search }' />
+            </div>
+        }
+        else
+        {
+            <div class="kc-table-wrap" role="region" aria-labelledby="trace-title" tabindex="0">
+                <table class="kc-table">
+                    <thead>
+                    <tr>
+                        <th scope="col">@L["Admin.Log.Time"]</th>
+                        <th scope="col">@L["Admin.Trace.Kind"]</th>
+                        <th scope="col">@L["Admin.Trace.What"]</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var i in Model.Items)
+                    {
+                        <tr data-trace-kind="@i.Kind">
+                            <td class="kc-mute" data-label="@L["Admin.Log.Time"]"><time datetime="@i.Utc.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture)" data-local="both">@i.Utc.ToString("yyyy-MM-dd HH:mm:ss.fff", CultureInfo.InvariantCulture) UTC</time></td>
+                            <td data-label="@L["Admin.Trace.Kind"]"><span class="kc-chip @(i.Kind == "error" ? "kc-chip--enemy" : "kc-chip--mute")">@L[$"Admin.Trace.Kind.{i.Kind}"]</span></td>
+                            <td dir="ltr" data-label="@L["Admin.Trace.What"]">
+                                @if (i.Link is not null)
+                                {
+                                    <a href="@i.Link">@i.Title</a>
+                                }
+                                else
+                                {
+                                    @i.Title
+                                }
+                                @if (!string.IsNullOrWhiteSpace(i.Detail))
+                                {
+                                    <span class="kc-small kc-site-sub">@i.Detail</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>
+</div>
