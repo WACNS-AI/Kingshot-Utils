@@ -52,23 +52,23 @@ internal static class AdvisorStrategy
         if (start is null || end <= now || (kvk && (now - start.Value).TotalDays >= KvkActivities.Length))
         {
             if (next is null || account.Priority == AdvisorPriority.KvkReadiness)
-                return prioritize ? new("Set the next event window from the in-game calendar so the advisor can plan when to spend.", false) : null;
+                return prioritize ? new(AdvisorText.Get("Advisor.Advice.SetWindow"), false) : null;
 
             (start, end, eventName, kvk, confirmed) = (next.Starts, next.Ends, next.Name, false, false);
         }
 
         if (account.Priority == AdvisorPriority.KvkReadiness && !kvk)
-            return new("Enter the next KvK prep start from the in-game calendar and keep speedups above your chosen reserves.", false);
+            return new(AdvisorText.Get("Advisor.Advice.EnterKvkStart"), false);
 
-        var name = kvk ? "KvK prep" : eventName ?? "the event";
+        var name = kvk ? AdvisorText.Get("Advisor.Advice.KvkPrep") : eventName ?? AdvisorText.Get("Advisor.Advice.TheEvent");
         if ((start.Value - now).TotalHours > account.EventPlanningHours)
-            return new($"Recheck {name} on {start:MMM d, HH:mm} UTC. Keep progressing until it enters your planning window.", false);
+            return new(AdvisorText.Format("Advisor.Advice.Recheck", name, AdvisorText.When(start.Value)), false);
 
         if (!confirmed || (end is null && start <= now && !kvk))
-            return new($"Confirm the dates and scoring for {name} in game before committing stock or speedups.", prioritize);
+            return new(AdvisorText.Format("Advisor.Advice.Confirm", name), prioritize);
 
         if (start > now)
-            return new($"Prepare for {name} at {start:MMM d, HH:mm} UTC. Gather resources and keep eligible upgrades or promotions for their scoring stage.", prioritize);
+            return new(AdvisorText.Format("Advisor.Advice.Prepare", name, AdvisorText.When(start.Value)), prioritize);
 
         var activity = kvk ? KvkActivities[(int)(now - start.Value).TotalDays] : account.ScoringActivity;
         return new(ActiveAction(account, name, activity, now), prioritize);
@@ -78,22 +78,22 @@ internal static class AdvisorStrategy
         activity switch
         {
             AdvisorActivity.Building => BuildingAction(account, name, now),
-            AdvisorActivity.Research => $"{name}: queue research that earns points and compare the reward with your speedup budget. "
-                + Budget(account.ResearchMinutes, account.ResearchReserveMinutes, account),
-            AdvisorActivity.Training => $"{name}: check whether troop promotions score before training new batches. "
-                + TrainingAdvice(account) + " " + Budget(account.TrainingMinutes, account.TrainingReserveMinutes, account),
-            AdvisorActivity.HeroesAndPets => $"{name}: compare eligible hero shards and pet materials against your next reward milestone.",
-            AdvisorActivity.Gear => $"{name}: check which gear or charm materials earn points and use them on an upgrade you already need.",
-            _ => $"{name}: enter the current scoring activity and check your next reward milestone before spending.",
+            AdvisorActivity.Research => AdvisorText.Format(
+                "Advisor.Advice.Research", name, Budget(account.ResearchMinutes, account.ResearchReserveMinutes, account)),
+            AdvisorActivity.Training => AdvisorText.Format(
+                "Advisor.Advice.Training", name, TrainingAdvice(account), Budget(account.TrainingMinutes, account.TrainingReserveMinutes, account)),
+            AdvisorActivity.HeroesAndPets => AdvisorText.Format("Advisor.Advice.HeroesAndPets", name),
+            AdvisorActivity.Gear => AdvisorText.Format("Advisor.Advice.Gear", name),
+            _ => AdvisorText.Format("Advisor.Advice.OtherActivity", name),
         };
 
     private static string BuildingAction(AdvisorAccount account, string name, DateTimeOffset now)
     {
         var budget = Budget(account.ConstructionMinutes, account.ConstructionReserveMinutes, account);
         if (account.UpgradeTarget > account.TownCenter && AdvisorPlan.AsUtc(account.UpgradeEndsUtc) is { } finish && finish > now)
-            return $"{name}: your Town Center build is due {finish:MMM d, HH:mm} UTC. Check whether finishing during this stage earns points. {budget}";
+            return AdvisorText.Format("Advisor.Advice.BuildingDue", name, AdvisorText.When(finish), budget);
 
-        return $"{name}: check whether starting or finishing a planned building upgrade earns points. {budget}";
+        return AdvisorText.Format("Advisor.Advice.Building", name, budget);
     }
 
     private static string TrainingAdvice(AdvisorAccount account)
@@ -102,17 +102,17 @@ internal static class AdvisorStrategy
             .Select(tier => column == 0 ? tier.Infantry : column == 1 ? tier.Cavalry : tier.Archers)
             .Reverse().SkipWhile(count => count is null or 0).Skip(1).Sum(count => count ?? 0)).Sum();
         return belowTopTier > 0
-            ? $"{belowTopTier:N0} recorded troops are below the highest tier you own for their type."
-            : "Check your unlocked troop tiers and enter lower-tier counts to identify promotion candidates.";
+            ? AdvisorText.Format("Advisor.Advice.BelowTopTier", belowTopTier)
+            : AdvisorText.Get("Advisor.Advice.CheckTiers");
     }
 
     private static string Budget(int? specific, int reserve, AdvisorAccount account)
     {
         if (specific is null && account.GeneralMinutes is null)
-            return "Enter your speedup inventory to see what is available above your reserves.";
+            return AdvisorText.Get("Advisor.Advice.EnterSpeedups");
 
         var spendable = Math.Max(0, (specific ?? 0) - reserve)
             + Math.Max(0, (account.GeneralMinutes ?? 0) - account.GeneralReserveMinutes);
-        return $"You have {spendable:N0} minutes recorded above your reserves.";
+        return AdvisorText.Format("Advisor.Advice.Spendable", spendable);
     }
 }

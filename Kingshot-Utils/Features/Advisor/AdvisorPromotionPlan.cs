@@ -41,30 +41,30 @@ public sealed record AdvisorPromotionPlan(
 
         if (input.SourceTier is not (>= 1 and <= 10) || input.TargetTier is not (>= 2 and <= 11)
             || input.TargetTier <= input.SourceTier || input.Count is not > 0 || input.DurationMinutes is not > 0)
-            return new("Enter a valid source tier, higher target tier, batch size, and quoted promotion duration.");
+            return new(AdvisorText.Get("Advisor.Promotion.EnterQuote"));
 
         if (input.PointsPerTroop is null || input.CurrentPoints is null || input.TargetPoints is null)
-            return new("Enter your current points, reward threshold, and points per promoted troop from the scoring screen.");
+            return new(AdvisorText.Get("Advisor.Promotion.EnterPoints"));
 
         var points = (long)input.Count.Value * input.PointsPerTroop.Value;
         var initialGap = Math.Max(0, input.TargetPoints.Value - input.CurrentPoints.Value);
         var remaining = Math.Max(0, initialGap - points);
         var minimum = input.PointsPerTroop is > 0 and var rate ? (initialGap + rate - 1) / rate : (long?)null;
         var result = new AdvisorPromotionPlan(
-            "Check the promotion quote.", Points: points, PointsRemaining: remaining, MinimumTroops: minimum);
+            AdvisorText.Get("Advisor.Promotion.CheckQuote"), Points: points, PointsRemaining: remaining, MinimumTroops: minimum);
 
         if (initialGap == 0)
-            return result with { Advice = "You already reached this reward. Save your promotions and speedups for another goal." };
+            return result with { Advice = AdvisorText.Get("Advisor.Promotion.Reached") };
 
         if (!input.ScoringConfirmed || AdvisorPlan.AsUtc(input.StartsUtc) is not { } start
             || AdvisorPlan.AsUtc(input.EndsUtc) is not { } end || end <= start)
-            return result with { Advice = "Confirm that promotions score on completion and enter the exact scoring-stage window." };
+            return result with { Advice = AdvisorText.Get("Advisor.Promotion.ConfirmWindow") };
 
         if (now >= end)
-            return result with { Advice = "This scoring stage has ended. Save the batch for another event or a higher tier." };
+            return result with { Advice = AdvisorText.Get("Advisor.Promotion.Ended") };
 
         if (remaining > 0)
-            return result with { Advice = $"This batch falls short by {remaining:N0} points. Save it unless another planned action covers the gap." };
+            return result with { Advice = AdvisorText.Format("Advisor.Promotion.Short", remaining) };
 
         var units = account.Troops.ElementAtOrDefault(input.SourceTier.Value - 1);
         var owned = input.TroopType switch
@@ -75,13 +75,13 @@ public sealed record AdvisorPromotionPlan(
             _ => null,
         };
         if (owned is null || owned < input.Count)
-            return result with { Advice = "Update the source-tier troop count. The recorded roster does not cover this batch." };
+            return result with { Advice = AdvisorText.Get("Advisor.Promotion.UpdateRoster") };
 
         if (!CanAfford(input.Bread, account.Bread, account.BreadInChests)
             || !CanAfford(input.Wood, account.Wood, account.WoodInChests)
             || !CanAfford(input.Stone, account.Stone, account.StoneInChests)
             || !CanAfford(input.Iron, account.Iron, account.IronInChests))
-            return result with { Advice = "Check all four quoted costs and available resources before committing this batch." };
+            return result with { Advice = AdvisorText.Get("Advisor.Promotion.CheckCosts") };
 
         var begin = now < start ? start : now;
         // Leave one minute for submitting or claiming the batch before the stage closes.
@@ -92,14 +92,20 @@ public sealed record AdvisorPromotionPlan(
 
         result = result with { SpeedupMinutes = speedups, MinutesAboveReserves = aboveReserves, StartAt = begin };
         if (end - begin <= TimeSpan.FromMinutes(1) || speedups > aboveReserves)
-            return result with { Advice = "Save this batch. It cannot finish inside the scoring window with the speedups above your reserves." };
+            return result with { Advice = AdvisorText.Get("Advisor.Promotion.CannotFinish") };
 
         return result with
         {
             CanReachTarget = true,
-            Advice = $"Promote {input.Count:N0} {input.TroopType.ToString().ToLowerInvariant()} from T{input.SourceTier} to T{input.TargetTier} "
-                + $"at or after {begin:MMM d, HH:mm} UTC if the relevant training queue is free. "
-                + (speedups == 0 ? "The batch fits without speedups." : $"Budget at least {speedups:N0} minutes of speedups."),
+            Advice = AdvisorText.Format(
+                "Advisor.Promotion.Promote",
+                input.Count.Value,
+                AdvisorText.Get("Advisor.Promotion.Troops." + input.TroopType),
+                input.SourceTier.Value,
+                input.TargetTier.Value,
+                AdvisorText.When(begin),
+                speedups == 0 ? AdvisorText.Get("Advisor.Promotion.NoSpeedups") : AdvisorText.Format("Advisor.Promotion.Speedups", speedups)
+            ),
         };
     }
 

@@ -25,8 +25,7 @@ internal static class AdvisorUpgradeCatalog
         _ => throw new ArgumentOutOfRangeException(nameof(level)),
     };
 
-    internal static string Label(AdvisorBuilding building) =>
-        building == AdvisorBuilding.TownCenter ? "Town Center" : building.ToString();
+    internal static string Label(AdvisorBuilding building) => AdvisorText.Get("Advisor.Building." + building);
 
     private static readonly AdvisorUpgradeRule[] TownCenter =
     [

@@ -983,47 +983,6 @@ textarea.form-control-sm {
   border-radius: var(--ks-radius);
 }
 }
-@layer components {
-/* ------------------------------------------------------------- layout -- */
-/* The twelve-column grid the advisor page lays its fields out on: .row with .col-12, .col-sm-6 and .col-lg-4 children.
-   --gutter-x is the gap between columns; --gutter-y is the space above each row of columns, taken back from the grid's own
-   top margin (so the first row sits where the grid starts, as it always did, and a grid placed under a legend keeps its
-   old extra space). .g-3 sets both to 1rem. */
-.row {
-  --gutter-x: 1.5rem;
-  --gutter-y: 0;
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--gutter-x);
-  margin-block-start: calc(-1 * var(--gutter-y));
-}
-
-.row > * {
-  margin-block-start: var(--gutter-y);
-}
-
-.g-3 {
-  --gutter-x: 1rem;
-  --gutter-y: 1rem;
-}
-
-.col-12 {
-  grid-column: span 12;
-}
-
-@media (min-width: 576px) {
-  .col-sm-6 {
-    grid-column: span 6;
-  }
-}
-
-@media (min-width: 992px) {
-  .col-lg-4 {
-    grid-column: span 4;
-  }
-}
-
-}
 @layer base {
 /* ------------------------------------------------------ base and browser -- */
 html {
@@ -4589,12 +4548,6 @@ th[aria-sort="descending"] .sort-up {
   margin-block: 16px 8px;
 }
 
-.pager-link--off {
-  color: var(--ks-text-mute);
-  background: transparent;
-  border-style: dashed;
-}
-
 .board-picker {
   display: grid;
   gap: 8px;
@@ -5542,10 +5495,6 @@ main[aria-busy="true"] .stat-strip::before {
 .lineup-name { font-weight: 600; }
 .lineup-move { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .lineup-move .form-select { inline-size: auto; max-inline-size: 14rem; }
-
-@media (min-width: 768px) {
-  .lineup-teams { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
 
 /* ---------------------------------------------------------- history -- */
 /* Trend lines are drawn on the server; time runs left to right in both languages (the SVG is dir="ltr"). */
@@ -8078,7 +8027,6 @@ ol.kc-feed {
 }
 
 .sc-sort-list .kc-chip:focus-visible,
-.sc-hero-actions a:focus-visible,
 .sc-member-open:focus-visible {
   outline: 2px solid var(--ks-focus);
   outline-offset: 2px;
@@ -9140,6 +9088,161 @@ ol.kc-feed {
   }
 }
 }
+@layer pages {
+/* The advisor: plan and events at the content width, the form at the reading width */
+.kc-advisor,
+.kc-advisor-results {
+  display: grid;
+  gap: var(--ks-space-6);
+  min-inline-size: 0;
+}
+
+.kc-advisor p,
+.kc-advisor .kc-stack > * {
+  margin: 0;
+}
+
+.kc-advisor .kc-section-title {
+  margin: 0 0 var(--ks-space-3);
+}
+
+.kc-advisor-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--ks-space-4);
+}
+
+.kc-advisor-jump a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+}
+
+@media (min-width: 1024px) {
+  .kc-advisor-results {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.kc-advisor-label {
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.kc-advisor-next > * + .kc-advisor-label,
+.kc-advisor-next > .kc-facts,
+.kc-advisor-next > .kc-actions {
+  margin-block-start: var(--ks-space-4);
+}
+
+.kc-advisor-action {
+  font-size: var(--ks-text-lg);
+  font-weight: 600;
+}
+
+.kc-advisor p {
+  max-inline-size: 65ch;
+}
+
+.kc-advisor-steps {
+  border: 1px solid var(--ks-line);
+  border-radius: var(--ks-radius);
+  background: var(--ks-panel-raised);
+}
+
+.kc-advisor-when {
+  display: inline-block;
+  margin-inline-end: var(--ks-space-2);
+}
+
+.kc-advisor-checklist {
+  padding: 0;
+  list-style: none;
+}
+
+.kc-advisor-checklist > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: 44px;
+  border-block-end: 1px solid var(--ks-line);
+}
+
+.kc-advisor-event {
+  display: grid;
+  gap: var(--ks-space-1);
+  padding-block-end: var(--ks-space-3);
+  border-block-end: 1px solid var(--ks-line);
+}
+
+.kc-advisor-form {
+  max-inline-size: var(--ks-reading-max);
+}
+
+/* From 1280px the list of the form's sections stays in view beside it */
+.kc-advisor-toc {
+  display: none;
+}
+
+@media (min-width: 1280px) {
+  .kc-advisor-account-layout {
+    display: grid;
+    grid-template-columns: minmax(0, var(--ks-reading-max)) 14rem;
+    gap: var(--ks-space-5);
+    align-items: start;
+  }
+
+  .kc-advisor-toc {
+    display: block;
+    position: sticky;
+    inset-block-start: calc(var(--ks-header-h) + var(--ks-space-4));
+  }
+
+  .kc-advisor-toc a {
+    display: flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding-inline: var(--ks-space-3);
+    border-inline-start: 2px solid var(--ks-line);
+    color: var(--ks-text-mute);
+  }
+
+  .kc-advisor-toc a:hover {
+    border-color: var(--ks-gold);
+    color: var(--ks-gold-bright);
+  }
+}
+
+/* A section's fill count is information, not a milestone: the quiet chip */
+.kc-advisor-form .kc-fold-count {
+  border-color: var(--ks-line);
+  background: var(--ks-panel-raised);
+  color: var(--ks-text-mute);
+}
+
+.kc-advisor-more {
+  padding-block-start: var(--ks-space-4);
+  border-block-start: 1px solid var(--ks-line);
+}
+
+/* The troops grid stays a table: four narrow columns fit 390px */
+.kc-advisor-troops {
+  inline-size: 100%;
+  table-layout: fixed;
+}
+
+.kc-advisor-troops th:first-child {
+  inline-size: 3rem;
+}
+
+.kc-advisor-troops .kc-input {
+  padding-inline: var(--ks-space-2);
+}
+}
 @layer overrides {
 /* ----------------------------------------------------------- utilities -- */
 /* Single-purpose helpers the views use. They state !important so a page rule never undoes them. */
@@ -9157,26 +9260,6 @@ ol.kc-feed {
 
 .visually-hidden:not(caption) {
   position: absolute !important;
-}
-
-.d-block {
-  display: block !important;
-}
-
-.mt-2 {
-  margin-block-start: 0.5rem !important;
-}
-
-.mt-3 {
-  margin-block-start: 1rem !important;
-}
-
-.mb-0 {
-  margin-block-end: 0 !important;
-}
-
-.align-self-end {
-  align-self: flex-end !important;
 }
 }
 @layer overrides {
@@ -9258,6 +9341,7 @@ ol.kc-feed {
 :lang(ar) .admin-sheet-label,
 :lang(ar) .kc-more-heading,
 :lang(ar) .kc-page-eyebrow,
+:lang(ar) .kc-advisor-label,
 :lang(ar) .kc-count-label,
 :lang(ar) .kc-live,
 :lang(ar) .kvk-vs,
