@@ -8614,7 +8614,9 @@ ol.kc-feed {
 
 /* A box or a number inside a table cell: no label of its own, the column names it */
 .kc-cell-input {
+  display: inline-block;
   inline-size: min(100%, 11rem);
+  vertical-align: middle;
 }
 
 .kc-cell-input--narrow {
@@ -8622,8 +8624,10 @@ ol.kc-feed {
 }
 
 .kc-check--bare {
+  display: inline-grid;
   grid-template-columns: 44px;
   justify-items: center;
+  vertical-align: middle;
 }
 
 .kc-check--bare .kc-check-input {
@@ -8637,13 +8641,6 @@ ol.kc-feed {
   overflow: hidden;
   text-indent: 100%;
   white-space: nowrap;
-}
-
-/* A hunt entry's check box: on a phone the column name stays at the start, the box at the end */
-@media (max-width: 639.98px) {
-  .kc-table td > .kc-check--bare {
-    margin-inline-start: auto;
-  }
 }
 
 /* An attendance form: three small buttons in a row */
@@ -8816,6 +8813,82 @@ ol.kc-feed {
 .kc-import-lines > summary {
   min-block-size: 44px;
   cursor: pointer;
+}
+
+/* A confirm beside other small buttons (a table row, a row of actions, a chip): the summary is small like them, and a removal
+   asks from an outlined button, so a column of "Remove" does not shout. The question and its real button keep the danger look. */
+.kc-row-actions > .kc-confirm > summary,
+.kc-chip-list > li > .kc-confirm > summary,
+.kc-table td > .kc-confirm > summary {
+  overflow: visible;
+  min-block-size: 36px;
+  padding-inline: var(--ks-space-3);
+  border-radius: var(--ks-radius-md);
+  font-size: 13px;
+}
+
+.kc-row-actions > .kc-confirm > summary::before,
+.kc-chip-list > li > .kc-confirm > summary::before,
+.kc-table td > .kc-confirm > summary::before {
+  content: "";
+  position: absolute;
+  inset-block: -4px;
+  inset-inline: 0;
+}
+
+.kc-row-actions > .kc-confirm--danger > summary,
+.kc-chip-list > li > .kc-confirm--danger > summary,
+.kc-table td > .kc-confirm--danger > summary {
+  border: 1px solid color-mix(in srgb, var(--ks-enemy) 55%, transparent);
+  background: var(--ks-panel-raised);
+  color: var(--ks-enemy-text);
+  box-shadow: 0 2px 0 var(--ks-line);
+}
+
+.kc-row-actions > .kc-confirm--danger > summary:hover,
+.kc-chip-list > li > .kc-confirm--danger > summary:hover,
+.kc-table td > .kc-confirm--danger > summary:hover {
+  border-color: var(--ks-enemy);
+  color: var(--ks-enemy-text);
+  filter: none;
+}
+
+/* A name cell that holds a name, a tag, an id and chips: wide enough that the name does not wrap letter by letter */
+.kc-table th.kc-cell-name {
+  min-inline-size: 11rem;
+}
+
+.kc-table th.kc-cell-name .kc-chip {
+  white-space: nowrap;
+}
+
+/* A table with many short number columns: the heads may wrap so every column stays on screen */
+.kc-table--wrap thead th {
+  white-space: normal;
+  vertical-align: bottom;
+}
+
+/* A sub-title inside a panel gets room above it */
+.kc-stack > h3.kc-panel-title {
+  margin-block-start: var(--ks-space-3);
+}
+
+/* A note between the fields of a form keeps its distance from the next field */
+.kc-form > .kc-note {
+  margin-block-end: var(--ks-space-4);
+}
+
+/* A state chip in a table cell stays on one line on a wide table; on a phone card it may wrap */
+.kc-table td .kc-chip,
+.kc-table th .kc-chip {
+  white-space: nowrap;
+}
+
+@media (max-width: 639.98px) {
+  .kc-table td .kc-chip,
+  .kc-table th .kc-chip {
+    white-space: normal;
+  }
 }
 }
 @layer overrides {

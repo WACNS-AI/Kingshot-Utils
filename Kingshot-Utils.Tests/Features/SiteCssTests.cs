@@ -344,7 +344,7 @@ public class SiteCssTests
         string[] areas =
         [
             "20-kc-kvk.css", "20-kc-lists.css", "20-kc-admin-shell.css", "20-kc-events.css", "20-kc-home.css",
-            "20-kc-scout.css", "20-kc-account-system.css", "20-kc-gifts.css", "20-kc-job-status.css", "80-utilities.css",
+            "20-kc-scout.css", "20-kc-account-system.css", "20-kc-gifts.css", "20-kc-job-status.css", "20-admin-community.css", "80-utilities.css",
             "90-overrides.css",
         ];
         Assert.Equal(areas, SourceOrder().TakeLast(areas.Length).ToArray());

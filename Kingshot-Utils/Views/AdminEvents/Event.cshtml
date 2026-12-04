@@ -39,7 +39,7 @@
         </header>
         <dl class="kc-facts">
             <dt>@L["Events.Starts"]</dt>
-            <dd>@Html.LocalTime(UtcTime.Iso(ev.StartsUtc)) <span class="kc-note">(@ev.StartsUtc.ToString("yyyy-MM-dd HH:mm", inv) UTC)</span></dd>
+            <dd>@Html.LocalTime(UtcTime.Iso(ev.StartsUtc)) <span class="kc-note" dir="ltr">(@ev.StartsUtc.ToString("yyyy-MM-dd HH:mm", inv) UTC)</span></dd>
             <dt>@L["Signups.Deadline"]</dt>
             <dd>@Html.LocalTime(UtcTime.Iso(ev.DeadlineUtc))</dd>
         </dl>
@@ -114,7 +114,7 @@
         else
         {
             <div class="kc-table-wrap" role="region" aria-labelledby="signups" tabindex="0">
-                <table class="kc-table" data-sortable>
+                <table class="kc-table kc-table--wrap" data-sortable>
                     <thead>
                     <tr>
                         <th scope="col">@L["Admin.Events.Player"]</th>
@@ -141,7 +141,7 @@
                         var sid = s.Id.ToString(inv);
                         var who = s.Nickname ?? s.GovernorId;
                         <tr data-admin-signup="@s.GovernorId">
-                            <th scope="row" data-label="@L["Admin.Events.Player"]">
+                            <th scope="row" class="kc-cell-name" data-label="@L["Admin.Events.Player"]">
                                 <span dir="auto">@(s.Nickname ?? "—")</span>
                                 @if (s.AllianceTag is { } tag) { <span class="kc-note" dir="ltr">[@tag]</span> }
                                 <br/><span class="kc-note" dir="ltr">@s.GovernorId</span>

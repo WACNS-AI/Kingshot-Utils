@@ -33,13 +33,13 @@
             <h2 class="kc-panel-title" id="hunt-title">@L["Admin.BearHunt.HuntTitle"]</h2>
         </header>
         <p>
-            @Html.LocalTime(UtcTime.Iso(h.HuntUtc)) <span class="kc-note">(@h.HuntUtc.ToString("yyyy-MM-dd HH:mm", inv) UTC)</span>
+            @Html.LocalTime(UtcTime.Iso(h.HuntUtc)) <span class="kc-note" dir="ltr">(@h.HuntUtc.ToString("yyyy-MM-dd HH:mm", inv) UTC)</span>
             @if (Model.EventName is { } ev) { <br/><span class="kc-note" data-hunt-from-event>@L["Admin.BearHunt.FromEvent", ev]</span> }
         </p>
         <dl class="kc-stats" aria-label="@L["Admin.BearHunt.HuntTitle"]">
             <div class="kc-stat" data-stat="expected"><dt class="kc-stat-label">@L["BearHunt.Expected"]</dt><dd class="kc-stat-value">@N(s.Expected)</dd></div>
-            <div class="kc-stat" data-stat="joined"><dt class="kc-stat-label">@L["BearHunt.JoinedOfMarked"]</dt><dd class="kc-stat-value">@(s.Marked == 0 ? "—" : $"{N(s.Joined)} / {N(s.Marked)}")</dd></div>
-            <div class="kc-stat" data-stat="damage"><dt class="kc-stat-label">@L["BearHunt.TotalDamage"]</dt><dd class="kc-stat-value">@Html.CompactNumber(s.TotalDamage)</dd></div>
+            <div class="kc-stat" data-stat="joined"><dt class="kc-stat-label">@L["BearHunt.JoinedOfMarked"]</dt><dd class="kc-stat-value@(s.Marked == 0 ? " is-missing" : "")">@(s.Marked == 0 ? L["NotAvailable"].Value : $"{N(s.Joined)} / {N(s.Marked)}")</dd></div>
+            <div class="kc-stat" data-stat="damage"><dt class="kc-stat-label">@L["BearHunt.TotalDamage"]</dt><dd class="kc-stat-value@(s.TotalDamage is null ? " is-missing" : "")">@(s.TotalDamage is null ? L["NotAvailable"].Value : Html.CompactNumber(s.TotalDamage))</dd></div>
         </dl>
     </section>
 
