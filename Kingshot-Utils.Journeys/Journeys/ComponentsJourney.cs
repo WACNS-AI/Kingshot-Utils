@@ -25,7 +25,7 @@ public sealed class ComponentsJourney(JourneySite site, Browser browser)
             {
                 var page = journey.Page;
                 await journey.GotoAsync("/admin/login");
-                await page.GetByLabel(journey.Pick("Password", "كلمة المرور"), new() { Exact = true })
+                await journey.PasswordField
                     .FillAsync(AdminSession.OwnerPassword);
                 await page.GetByRole(AriaRole.Button, new() { Name = journey.Pick("Sign in", "تسجيل الدخول"), Exact = true }).ClickAsync();
                 await Expect(page).ToHaveURLAsync(new Regex("/admin$"));

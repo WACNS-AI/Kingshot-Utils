@@ -80,8 +80,8 @@ public class TrafficPageTests
         Assert.Contains("data-traffic-total=\"120\"", html);
         Assert.Contains("kc-pager", html);
         Assert.Contains("Rows 1–25 of 120", html);
-        Assert.Equal(9, Regex.Matches(html, "class=\"kc-panel kc-fold\"").Count); // the eight ranked lists and Slowest routes
-        Assert.DoesNotContain("kc-fold\" open", html);
+        Assert.Equal(9, Regex.Matches(html, "class=\"kc-panel kc-fold\"[^>]*data-traffic-(list|routes)").Count); // the eight ranked lists and Slowest routes
+        Assert.DoesNotMatch("kc-fold\" open=\"open\"[^>]*data-traffic", html); // the ranked lists and Slowest routes start closed
         Assert.DoesNotContain("class=\"rank-row\"", html);
         Assert.Contains("Show this list", html);
         Assert.Contains("Summary as of ", html);
@@ -143,7 +143,7 @@ public class TrafficPageTests
 
         var html = await (await admin.GetAsync("/admin/traffic?open=paths")).Content.ReadAsStringAsync();
 
-        var folds = html.Split("<details class=\"kc-panel kc-fold\"");
+        var folds = Regex.Split(html, "<details class=\"kc-panel kc-fold\"(?=[^>]*data-traffic-(?:list|routes))");
         Assert.Equal(10, folds.Length); // the text before the first fold, Slowest routes, then the eight ranked lists
         // Split consumes the opening tag, so each block starts with the attributes after the class.
         var paths = folds[2];
@@ -325,7 +325,7 @@ public class TrafficPageTests
 
         Assert.Contains("Slowest routes", html);
         // 40 samples: p50 is the 20th, p95 the 38th (nearest rank).
-        var row = Regex.Match(html, @"<tr data-route-row>(.*?)</tr>", RegexOptions.Singleline).Groups[1].Value;
+        var row = Regex.Match(html, @"<tr[^>]*data-route-row[^>]*>(.*?)</tr>", RegexOptions.Singleline).Groups[1].Value;
         Assert.Contains("players/{id}", row);
         Assert.Contains(">40<", row);
         Assert.Contains(">38<", row);
@@ -413,7 +413,7 @@ public class TrafficPageTests
         var html = await (await admin.GetAsync("/admin/traffic")).Content.ReadAsStringAsync();
 
         Assert.DoesNotContain("data-traffic-too-slow", html); // the page-level notice is for the summary only
-        Assert.Matches("data-stat=\"requests\"[^>]*><span class=\"stat-label\">[^<]*</span><span class=\"stat-value\">\\d", html);
+        Assert.Matches("data-stat=\"requests\"[^>]*><dt class=\"kc-stat-label\">[^<]*</dt><dd class=\"kc-stat-value\">[0-9]", html);
         Assert.Contains("data-traffic-routes-too-slow", html);
         Assert.Contains("This took too long for the chosen window", html);
         Assert.DoesNotContain("data-traffic-routes-empty", html); // not "no route has enough requests"

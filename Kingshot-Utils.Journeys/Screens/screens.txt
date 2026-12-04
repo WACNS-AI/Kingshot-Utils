@@ -8,6 +8,7 @@
 #   {tag}     the home alliance tag
 #   {code}    the seeded event's sign-up code
 #   {eventid} {signupid} {huntid} {codeid}  the seeded event, its first sign-up, the Bear Hunt and the gift code (owner pages)
+#   {errorid} {sitelogid} {traceid}  the seeded error, site-log request and trace (owner pages)
 #
 # Each path is saved at 390 x 844, 1024 x 768 and 1280 x 800, in en and ar: <slug>-<width>-<lang>.png.
 
@@ -60,3 +61,21 @@ owner:/admin/bear-hunt/{huntid}
 owner:/admin/bear-hunt/{huntid}/import
 owner:/admin/gift-codes
 owner:/admin/gift-redeem/code/{codeid}/claims
+
+# site and security
+owner:/admin
+owner:/admin/settings
+owner:/admin/traffic
+owner:/admin/status
+owner:/admin/controls
+owner:/admin/password
+owner:/admin/blocking
+owner:/admin/audit
+owner:/admin/errors
+owner:/admin/errors/{errorid}
+owner:/admin/trace/{traceid}
+owner:/admin/logs
+owner:/admin/site-log
+owner:/admin/site-log/{sitelogid}
+/admin/login
+user:/admin/claim
