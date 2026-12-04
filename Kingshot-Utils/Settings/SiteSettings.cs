@@ -195,6 +195,12 @@ public sealed record SiteSettings
     /// <summary>Seconds Admin → History keeps the row counts of the snapshot tables before counting again. 0 counts on every view.</summary>
     public int HistoryCountsCacheSeconds { get; init; } = 300;
 
+    public const int MinListFoldRows = 1;
+    public const int MaxListFoldRows = 200;
+
+    /// <summary>A secondary list with more rows than this starts closed (a fold); a shorter one stays open. Every folded list reads it.</summary>
+    public int ListFoldRows { get; init; } = 10;
+
     /// <summary>Seconds between the Home card's checks on a running claim.</summary>
     public int ClaimPollSeconds { get; init; } = 2;
 

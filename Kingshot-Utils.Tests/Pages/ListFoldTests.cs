@@ -1,0 +1,274 @@
+using System.Net;
+using System.Text.RegularExpressions;
+using Kingshot_Utils.Accounts;
+using Kingshot_Utils.BearHunt;
+using Kingshot_Utils.Data;
+using Kingshot_Utils.GiftCodes.Redeem;
+using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.Privacy;
+using Kingshot_Utils.Settings;
+using Kingshot_Utils.Tests.Admin;
+using Kingshot_Utils.Tests.Events;
+using Kingshot_Utils.Tests.GiftCodes;
+using Kingshot_Utils.Tests.Infrastructure;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Kingshot_Utils.Tests.Pages;
+
+/// <summary>
+/// Secondary lists on the admin pages are folds: closed above "fold lists longer than N rows" (a site setting), open at or
+/// below it or when something in them needs attention, and each keeps its id so anchor links still land.
+/// </summary>
+public class ListFoldTests
+{
+    private const string Png = "image/png";
+
+    private static SiteFactory NewSite() =>
+        TestSignInStartupFilter.UseTestSignIn(new SiteFactory().ConfigureTestServices(s => s.AddSingleton<IMightPulseClient>(new FakeMightPulseClient())));
+
+    private static async Task SetFoldAsync(IServiceProvider services, int rows)
+    {
+        var settings = services.GetRequiredService<ISiteSettingsService>();
+        await settings.SaveAsync((await settings.GetAsync()) with { ListFoldRows = rows });
+    }
+
+    private static async Task<string> PageAsync(AdminSession owner, string url)
+    {
+        var res = await owner.GetAsync(url);
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        return await res.Content.ReadAsStringAsync();
+    }
+
+    /// <summary>The opening tag of the <c>details</c> carrying <paramref name="marker"/>.</summary>
+    private static string Fold(string html, string marker)
+    {
+        var m = Regex.Match(html, "<details[^>]*" + Regex.Escape(marker) + "[^>]*>");
+        Assert.True(m.Success, $"no fold marked {marker}");
+        return m.Value;
+    }
+
+    private static void AssertClosed(string html, string marker, string? id = null)
+    {
+        var tag = Fold(html, marker);
+        Assert.DoesNotContain(" open", tag);
+        if (id is not null)
+            Assert.Contains($"id=\"{id}\"", tag);
+    }
+
+    private static void AssertOpen(string html, string marker, string? id = null)
+    {
+        var tag = Fold(html, marker);
+        Assert.Contains("open=\"open\"", tag);
+        if (id is not null)
+            Assert.Contains($"id=\"{id}\"", tag);
+    }
+
+    // ------------------------------------------------------------------ the setting --
+
+    [Fact]
+    public void The_default_is_ten_rows_and_the_range_is_1_to_200()
+    {
+        Assert.Equal(10, new SiteSettings().ListFoldRows);
+        Assert.Equal(1, SiteSettings.MinListFoldRows);
+        Assert.Equal(200, SiteSettings.MaxListFoldRows);
+    }
+
+    [Theory]
+    [InlineData(0, 3, false)]
+    [InlineData(3, 3, true)]
+    [InlineData(4, 3, false)]
+    [InlineData(40, 3, true)] // attention opens it whatever its length
+    public void A_list_is_open_up_to_the_limit_or_when_it_needs_attention(int rows, int limit, bool attention)
+    {
+        var open = Kingshot_Utils.Localization.ListFolds.IsOpen(rows, limit, attention);
+        Assert.Equal(rows <= limit || attention, open);
+    }
+
+    [Fact]
+    public async Task Admin_settings_has_the_field_and_saves_it()
+    {
+        using var f = NewSite();
+        var owner = await AdminSession.SignedInAsync(f);
+        var html = await PageAsync(owner, "/admin/settings");
+        var tag = Regex.Match(html, "<input[^>]*name=\"ListFoldRows\"[^>]*>").Value;
+        Assert.Contains("min=\"1\"", tag);
+        Assert.Contains("max=\"200\"", tag);
+        Assert.Contains("value=\"10\"", tag);
+
+        var form = RenderedForm.One(html, "/admin/settings");
+        await form.SubmitAsync(owner, "/admin/settings", RenderedForm.Changes(("ListFoldRows", "25")));
+        Assert.Equal(25, (await f.Services.GetRequiredService<ISiteSettingsService>().GetAsync()).ListFoldRows);
+
+        var bad = await form.SubmitAsync(owner, "/admin/settings", RenderedForm.Changes(("ListFoldRows", "0")));
+        Assert.Contains("data-admin-error=\"ListFoldRowsRange\"", await bad.Content.ReadAsStringAsync());
+        Assert.Equal(25, (await f.Services.GetRequiredService<ISiteSettingsService>().GetAsync()).ListFoldRows);
+    }
+
+    // ------------------------------------------------------------------ blocking --
+
+    [Fact]
+    public async Task Banned_accounts_fold_closed_above_the_limit_and_open_below_it()
+    {
+        using var f = NewSite();
+        var owner = await AdminSession.SignedInAsync(f);
+        var db = f.Services.GetRequiredService<IMySqlDb>();
+        foreach (var name in new[] { "Banned One", "Banned Two" })
+            await db.ExecuteAsync(
+                "INSERT INTO users (display_name, security_stamp, banned_utc, created_utc) VALUES (@name, 'stamp', UTC_TIMESTAMP(), UTC_TIMESTAMP())",
+                new { name }
+            );
+
+        await SetFoldAsync(f.Services, 1);
+        var closed = await PageAsync(owner, "/admin/blocking");
+        AssertClosed(closed, "data-banned-fold", "blocking-accounts");
+        Assert.Contains("data-banned-user=", closed); // the rows are still there, one click away
+
+        await SetFoldAsync(f.Services, 2);
+        AssertOpen(await PageAsync(owner, "/admin/blocking"), "data-banned-fold", "blocking-accounts");
+    }
+
+    // ------------------------------------------------------------------ claims --
+
+    [Fact]
+    public async Task Decided_claims_fold_closed_above_the_limit_and_open_below_it()
+    {
+        using var f = NewSite();
+        var owner = await AdminSession.SignedInAsync(f);
+        var claimant = (await UserSession.SignedInAsync(f, Accounts.SignInFlowTests.Id("Google", "folder", name: "Fold Claimant"))).UserId!.Value;
+        var claims = f.Services.GetRequiredService<GovernorClaimStore>();
+        byte[] png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, .. new byte[64]];
+        for (var i = 0; i < 2; i++)
+        {
+            var claim = await claims.CreateAsync("18382866" + i, claimant, null, null, png, Png);
+            await claims.RejectAsync(claim.Id, "no");
+        }
+
+        await SetFoldAsync(f.Services, 1);
+        AssertClosed(await PageAsync(owner, "/admin/claims"), "data-decided-fold", "claims-decided");
+
+        await SetFoldAsync(f.Services, 2);
+        AssertOpen(await PageAsync(owner, "/admin/claims"), "data-decided-fold", "claims-decided");
+    }
+
+    // ------------------------------------------------------------------ removals --
+
+    [Fact]
+    public async Task Removed_players_fold_closed_above_the_limit_and_open_below_it()
+    {
+        using var f = NewSite();
+        var owner = await AdminSession.SignedInAsync(f);
+        var removals = f.Services.GetRequiredService<PlayerRemovals>();
+        foreach (var gid in new[] { "134423818", "134423819" })
+        {
+            var id = await removals.RequestAsync(gid, null, "please", null, CancellationToken.None);
+            Assert.True(await removals.AcceptAsync(id, null, CancellationToken.None));
+        }
+
+        await SetFoldAsync(f.Services, 1);
+        var closed = await PageAsync(owner, "/admin/removals");
+        AssertClosed(closed, "data-removed-fold", "removals-removed");
+        Assert.Contains("data-removed=\"134423818\"", closed);
+
+        await SetFoldAsync(f.Services, 2);
+        AssertOpen(await PageAsync(owner, "/admin/removals"), "data-removed-fold", "removals-removed");
+    }
+
+    // ------------------------------------------------------------------ data reset --
+
+    [Fact]
+    public async Task The_kept_tables_fold_closed_above_the_limit_and_open_below_it()
+    {
+        using var f = NewSite();
+        var owner = await AdminSession.SignedInAsync(f);
+
+        await SetFoldAsync(f.Services, 1);
+        AssertClosed(await PageAsync(owner, "/admin/data/reset"), "data-reset-kept-fold", "reset-kept-title");
+
+        await SetFoldAsync(f.Services, SiteSettings.MaxListFoldRows);
+        AssertOpen(await PageAsync(owner, "/admin/data/reset"), "data-reset-kept-fold", "reset-kept-title");
+    }
+
+    // ------------------------------------------------------------------ gift codes --
+
+    [Fact]
+    public async Task Gift_code_sources_inactive_codes_and_runs_fold_by_the_limit()
+    {
+        using var env = new GiftCodeEnv().ServeDefaults();
+        var owner = await AdminSession.SignedInAsync(env.Site);
+        foreach (var code in new[] { "OLD00001", "OLD00002" })
+        {
+            await env.Codes.AddByOwnerAsync(code, null);
+            Assert.True(await env.Codes.EndAsync((await env.Codes.FindAsync(code))!.Id));
+        }
+        for (var i = 0; i < 2; i++)
+            Assert.Equal(HttpStatusCode.Redirect, (await owner.PostFormAsync("/admin/gift-codes", "/admin/gift-codes/run", new())).StatusCode);
+
+        await SetFoldAsync(env.Site.Services, 1);
+        var closed = await PageAsync(owner, "/admin/gift-codes");
+        AssertClosed(closed, "data-sources-fold", "sources");
+        AssertClosed(closed, "data-inactive-fold", "inactive-title");
+        AssertClosed(closed, "data-runs-fold", "runs-list");
+        Assert.Contains("id=\"runs\"", closed); // the anchor the check-now redirect uses is still there
+        Assert.Contains("data-inactive-code=\"OLD00001\"", closed);
+
+        // After a check the run list opens by itself, so the new run is in view.
+        AssertOpen(await PageAsync(owner, "/admin/gift-codes?done=checked"), "data-runs-fold", "runs-list");
+
+        await SetFoldAsync(env.Site.Services, 20);
+        var open = await PageAsync(owner, "/admin/gift-codes");
+        AssertOpen(open, "data-sources-fold", "sources");
+        AssertOpen(open, "data-inactive-fold", "inactive-title");
+        AssertOpen(open, "data-runs-fold", "runs-list");
+    }
+
+    // ------------------------------------------------------------------ gift redeem --
+
+    [Fact]
+    public async Task Redeem_progress_and_registered_ids_fold_by_the_same_limit()
+    {
+        using var env = new RedeemEnv();
+        await env.PublishAsync("VIP777");
+        await env.PublishAsync("VIP888");
+        foreach (var gid in new[] { "123456789", "123456788" })
+        {
+            env.KnowPlayer(gid);
+            await env.Players.RegisterSelfAsync(gid);
+        }
+        var owner = await AdminSession.SignedInAsync(env.Site);
+
+        await SetFoldAsync(env.Site.Services, 1);
+        var closed = await PageAsync(owner, "/admin/gift-redeem");
+        AssertClosed(closed, "data-progress-fold", "progress-title");
+        AssertClosed(closed, "data-players-fold");
+        Assert.Contains("data-progress=\"VIP777\"", closed);
+
+        await SetFoldAsync(env.Site.Services, 10);
+        var open = await PageAsync(owner, "/admin/gift-redeem");
+        AssertOpen(open, "data-progress-fold", "progress-title");
+        AssertOpen(open, "data-players-fold");
+
+        // A filter opens the players fold whatever its length.
+        await SetFoldAsync(env.Site.Services, 1);
+        AssertOpen(await PageAsync(owner, "/admin/gift-redeem?pq=1234"), "data-players-fold");
+    }
+
+    // ------------------------------------------------------------------ bear hunt import --
+
+    [Fact]
+    public async Task The_import_preview_folds_unless_a_row_is_skipped()
+    {
+        using var env = new EventsEnv();
+        var store = env.Get<BearHuntStore>();
+        var hunt = await store.CreateAsync(env.Now, null, null, null);
+        var owner = await AdminSession.SignedInAsync(env.Site);
+        var url = $"/admin/bear-hunt/{hunt.Id}/import";
+        await SetFoldAsync(env.Site.Services, 1);
+
+        var clean = await (await owner.PostFormAsync(url, url, new() { ["text"] = "Name\tDamage\nAnn\t1.5B\nBo\t300M" })).Content.ReadAsStringAsync();
+        AssertClosed(clean, "data-preview-fold", "preview-title");
+        Assert.Contains("data-import-row=\"2\"", clean);
+
+        var skipped = await (await owner.PostFormAsync(url, url, new() { ["text"] = "Name\tDamage\nAnn\t1.5B\nBo\t300M\nCy\tlots" })).Content.ReadAsStringAsync();
+        AssertOpen(skipped, "data-preview-fold", "preview-title");
+    }
+}

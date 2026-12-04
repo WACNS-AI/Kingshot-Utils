@@ -279,6 +279,8 @@ public sealed class AdminController(
             && !InRange(historyCounts, SiteSettings.MinHistoryCountsCacheSeconds, SiteSettings.MaxHistoryCountsCacheSeconds)
         )
             errors.Add("HistoryCountsCacheSecondsRange");
+        if (form.ListFoldRows is { } foldRows && !InRange(foldRows, SiteSettings.MinListFoldRows, SiteSettings.MaxListFoldRows))
+            errors.Add("ListFoldRowsRange");
 
         var cultures = (form.EnabledCultures ?? "")
             .Split(CultureSeparators, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
@@ -386,6 +388,7 @@ public sealed class AdminController(
                 ClaimPollSeconds = form.ClaimPollSeconds ?? current.ClaimPollSeconds,
                 ClaimResultShownMinutes = form.ClaimResultShownMinutes ?? current.ClaimResultShownMinutes,
                 HistoryCountsCacheSeconds = form.HistoryCountsCacheSeconds ?? current.HistoryCountsCacheSeconds,
+                ListFoldRows = form.ListFoldRows ?? current.ListFoldRows,
             },
             ct
         );
