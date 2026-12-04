@@ -1,6 +1,6 @@
 using System.Net;
 using System.Text.RegularExpressions;
-using Kingshot_Utils.Accounts;
+using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Features.BearHunt;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Features.GiftCodes.Redeem;
@@ -418,8 +418,8 @@ public class ListFoldTests
     public async Task An_access_group_opens_for_an_orphaned_audience()
     {
         using var f = NewSite();
-        var plans = f.Services.GetRequiredService<Kingshot_Utils.Accounts.PlanService>();
-        await plans.SaveAsync(new Kingshot_Utils.Accounts.Plan(0, "gone", "Gone", null, 5, 100, 5, false, true));
+        var plans = f.Services.GetRequiredService<Kingshot_Utils.Features.Plans.PlanService>();
+        await plans.SaveAsync(new Kingshot_Utils.Features.Plans.Plan(0, "gone", "Gone", null, 5, 100, 5, false, true));
         var owner = await AdminSession.SignedInAsync(f);
         await SetFoldAsync(f.Services, 1);
         await RenderedForm
