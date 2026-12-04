@@ -284,6 +284,15 @@ pops.forEach((pop) => {
     });
 });
 
+// :popover-open is a syntax error in browsers without popovers; there no menu can be open, so the answer is simply no.
+const popoverOpen = (pop) => {
+    try {
+        return pop.matches(":popover-open");
+    } catch {
+        return false;
+    }
+};
+
 // --- Escape: one press backs out of one thing, the innermost. The More sheet first; an open menu is closed by the browser itself
 // (nothing else closes with it); then a confirm (details.kc-confirm, delegated so swapped-in ones work): the one holding the
 // focus, else the last one open. Focus goes back to the confirm's button. An Escape another script already used is left alone. ---
@@ -296,7 +305,7 @@ document.addEventListener("keydown", (e) => {
         moreSheet.querySelector("summary").focus();
         return;
     }
-    if (Array.prototype.some.call(pops, (pop) => pop.matches(":popover-open"))) {
+    if (Array.prototype.some.call(pops, (pop) => popoverOpen(pop))) {
         return;
     }
     const open = Array.prototype.slice.call(document.querySelectorAll("details.kc-confirm[open]"));
