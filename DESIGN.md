@@ -79,34 +79,42 @@ components:
   button-primary:
     backgroundColor: "{colors.gold}"
     textColor: "{colors.on-gold}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.lg}"
     height: "44px"
   button-primary-hover:
     backgroundColor: "{colors.gold-bright}"
+  button-secondary:
+    backgroundColor: "{colors.panel-raised}"
+    textColor: "{colors.text}"
+    rounded: "{rounded.lg}"
+    height: "44px"
+  button-small:
+    rounded: "{rounded.md}"
+    height: "36px"
+    target: "44px"
   button-outline:
     backgroundColor: "transparent"
     textColor: "{colors.gold}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.lg}"
     height: "44px"
   input:
-    backgroundColor: "{colors.panel}"
+    backgroundColor: "{colors.bg}"
     textColor: "{colors.text}"
     rounded: "{rounded.md}"
     height: "44px"
   panel:
     backgroundColor: "{colors.panel}"
-    rounded: "{rounded.lg}"
-    padding: "16px"
+    rounded: "{rounded.xl}"
+    padding: "14px"
   hero-panel:
     backgroundColor: "{colors.panel}"
     rounded: "{rounded.xl}"
     padding: "18px"
   chip:
-    backgroundColor: "{colors.panel}"
-    textColor: "{colors.text}"
-    rounded: "{rounded.sm}"
-    padding: "6px 10px"
-    height: "36px"
+    backgroundColor: "tint of its tone"
+    textColor: "{colors.gold-bright}"
+    rounded: "999px"
+    padding: "4px 10px"
   shell-header:
     backgroundColor: "{colors.bg}"
     textColor: "{colors.text}"
@@ -126,8 +134,14 @@ components:
   notice:
     backgroundColor: "{colors.panel}"
     textColor: "{colors.text}"
-    rounded: "{rounded.md}"
+    rounded: "{rounded.lg}"
     padding: "12px 14px"
+  page-title:
+    typography: "{typography.display}"
+  empty-state:
+    textColor: "{colors.text}"
+    rounded: "{rounded.lg}"
+    padding: "32px 16px"
 ---
 
 # Design System: Kingdom Command
@@ -228,13 +242,13 @@ All four are subset woff2 files with their OFL licence text kept beside them (`w
 
 **The Tabular Numbers Rule.** Every number, time and table uses tabular figures so columns and live timers do not jitter.
 
-**The Arabic Joining Rule.** Under `lang=ar`, tracked uppercase labels drop their letter-spacing and case. Never track or transform Arabic text.
+**The Arabic Joining Rule.** Under `lang=ar`, tracked uppercase labels drop their letter-spacing and case. Never track or transform Arabic text. Reem Kufi stops at 700, so Arabic display text is never set heavier (the browser would fake the weight and smear the joins), and Arabic section titles are 20px where Latin ones are 16px.
 
 ## Layout
 
 A single centred column, 1200px max, with a 16px gutter on phones that widens to 24px from 768px. The header, the page and any band share that edge.
 
-Phones get a fixed 72px tab bar at the bottom with the five destinations (Home, Scout, KvK, Events, More), padded for the safe area; the body reserves that space. From 768px the same five destinations become a top nav inside the 56px header, with More and Scout and Events as dropdowns. The home dashboard is one column on phones and two columns from 992px. Profile pages split into main plus a side column from 1024px.
+Below 1200px a fixed 72px tab bar sits at the bottom with the five destinations (Home, Scout, KvK, Events, More), padded for the safe area; the body reserves that space. From 1200px the same five destinations become a top nav inside the 56px header, with More, Scout and Events as menus. The home dashboard is one column on phones and two columns from 900px. Profile pages split into main plus a side column from 1024px.
 
 Spacing runs on a 4px base: 4, 8, 12, 16, 24. Every interactive target is at least 44px tall; links that draw smaller extend their hit area invisibly.
 
@@ -256,55 +270,108 @@ Flat by default, layered by tone. Depth comes from a lighter panel on the near-b
 
 ### Named Rules
 
-**The Panel Not Shadow Rule.** Cards and panels never take a shadow. Lift comes from tone and the hairline, not from a glow.
+**The Panel Not Shadow Rule.** Cards and panels never take a shadow, the gold panel included. Lift comes from tone and the hairline, not from a glow. The edge under a pressable button is a solid face that collapses when pressed, not a shadow.
 
 ## Shapes
 
-Gently rounded, never pill-shaped. Panels use 12px; hero panels 16px; buttons, inputs and notices 8px; chips and badges 4px; meters 3px. The status swatch (a 10px square with 2px corners) is the system's recurring mark: on chips, notices, admin states and alliance names.
+Gently rounded; the chip is the only pill. `kc-` panels and hero panels use 16px (the older `.panel` 12px); buttons and notices 12px; inputs, selects, small buttons and segmented options 8px; badges, check boxes and skeleton bars 4px; meters 3px. The radius tokens are `--ks-radius-sm` 4, `--ks-radius-md` 8, `--ks-radius` 12 and `--ks-radius-lg` 16. The status swatch (a 10px square with 2px corners) is the system's recurring mark: on chips, notices, admin states and alliance names.
 
 Lines come in two kinds: a 1px hairline separates rows and outlines surfaces, and a 4px gold rule (`--ks-rule`) marks the header edge and the tab bar's top edge.
 
 ## Components
 
+Every page builds from one set of components, each with one markup shape, shown in its states in both languages on the owner's style guide (`/admin/style`). Buttons, fields, check boxes and the confirm are tag helpers (they take attributes and wire the accessibility for you); the page header, empty state, notice, fold head, stat, segmented control and skeleton are partials under `Views/Shared/Kc/`; panels, chips and tables are plain markup with `kc-` classes, because a wrapper would add nothing. The new rules live in `wwwroot/css/src/04-components.css` (the components layer); the older `kc-` button, panel, chip, fold and pager rules stay in the pages layer until the pages they are mixed with move over. Every target is at least 44px tall, every focus is a 2px gold ring, and every edge is written in logical properties.
+
+Where a component replaces an older pattern (`kc-table` for `.data-table`, `kc-input` for `.form-control`, `kc-check` for `.form-check`), the old class keeps working until its page moves.
+
+### Page header
+The top of every page and the home of its single `h1`. An optional eyebrow (where you are: label style with a gold status swatch), the title (display face, 24px rising to 28px from 768px), an optional lede (mute, 65ch), up to two actions on the end side, and the data-age line on a page that shows game data. One column on phones; from 768px the actions sit beside the title. A hairline closes it off from the page.
+
+`<partial name="Kc/_PageHeader" model='new PageHeaderVm(title) { Eyebrow = …, Lede = …, Actions = …, Status = data.DataStatus }' />`
+
 ### Buttons
-- **Shape:** 8px, at least 44px tall, weight 500 or 600.
-- **Primary (`.btn-primary`, `.kc-btn`):** gold gradient with a deeper gold edge and dark ink text. The gradient and edge apply only to enabled buttons; a disabled one lies flat and muted.
-- **Danger (`.kc-btn--danger`):** flat madder fill with text that passes AA on the fill.
-- **Ghost (`.kc-btn--ghost`):** gold text and border on transparent, filling gold on hover.
-- **Outline (`.btn-outline-primary`):** gold text and border on transparent. A disabled outline uses muted text at full opacity (the "coming soon" plan button), so it stays readable.
-- **Sort controls** in table heads are unstyled buttons with a two-arrow SVG; the active direction strokes gold.
+- **Shape:** 12px corners, at least 44px tall, weight 700. Tag helper: `<button kc-button="primary|secondary|ghost|danger" kc-size="sm">` (also on `a` and `summary`), writing `kc-btn` and its modifiers.
+- **Primary (`kc-btn`, `.btn-primary`):** gold gradient with a 4px deeper gold edge and dark ink text; pressing drops the edge. The one action a screen is about.
+- **Secondary (`kc-btn--secondary`):** raised panel, control edge, text colour and a 2px line-coloured edge; the edge turns gold on hover. Cancel, back, export: the quiet companion of a gold button.
+- **Ghost (`kc-btn--ghost`):** bright gold text and a gold-line border on transparent, tinting gold on hover. For actions on busy surfaces (a panel head, a notice).
+- **Danger (`kc-btn--danger`):** flat madder fill with dark ink that passes AA on it, and a crimson edge. Removal only, and usually behind a confirm.
+- **Small (`kc-btn--sm`):** drawn 36px tall at 13px with 8px corners; an invisible reach of 4px above and below keeps the target at 44px.
+- **Disabled (`kc-disabled="true"`):** flat raised panel, a dashed edge and muted text at full opacity, no press. A disabled link loses its `href` and says `aria-disabled`.
+- **Outline (`.btn-outline-primary`):** the older gold text-and-border button; a disabled one keeps muted text at full opacity (the "coming soon" plan button).
 
-### kc- Vocabulary (Kingdom Command components)
-The batch-1 components live in `site.css` under the `kc-` prefix. Use them for new work; the rest of the site will move to them in later batches.
+### Field
+A label, the control, the error and the hint, in that order. The label is text weight 600; a required control shows the word "Required" in mute beside it (hidden from screen readers, which hear the control's own `required`). Controls (`kc-input`, `kc-select`, textareas) are dark wells on the ground colour with a control edge (`--ks-line-input`, faint text mixed into the panel, 3:1 on the ground and on both panels), 8px corners and 44px tall; focus turns the edge gold with a gold ring and a 25% halo. An error turns the edge enemy and shows a 12px enemy-text line with a small enemy swatch; a disabled control has a dashed edge on the raised panel. The select's chevron is drawn in tokens and moves to the left edge right to left.
 
-- **Layout and surfaces:** `kc-panel` (plain panel), `kc-panel--gold` (gold-edged panel), `kc-hero` (the war-room hero: gold border, gradient, a sheen and embers behind the content), `kc-tiles` and `kc-tile` (category tile grid), `kc-tile-icon` with `--gold`, `--ember`, `--sage`, `--crimson`, `--violet`, `--teal`.
+`<kc-field label="…" hint="…" error="@errorOrNull"><input name="X" required /></kc-field>`: the control gets an id (from its name when it has none), `aria-describedby` naming the error then the hint, and `aria-invalid="true"` with an error. The error is the page's own message (the admin forms' error codes) or, failing that, the first model-state error for the control's name.
+
+### Check box, radio and switch
+One 44px row: a 22px box (or a 44 x 24 switch track) on the start side and the label beside it; the label spans the whole row, so all of it is the target. Checked is gold with a dark ink tick, dot or knob; the switch knob slides to the end side and mirrors right to left. A hint sits under the label and is named by `aria-describedby`. Disabled stays readable: muted text, a dashed raised box. Group radios or check boxes in `fieldset.kc-choices` under a legend.
+
+`<kc-check kind="checkbox|radio|switch" id="…" name="…" value="…" label="…" hint="…" checked="@on" />` (a switch is a check box with `role="switch"`, so it posts like one).
+
+### Segmented control
+A short set of exclusive choices (day, week, month) drawn as one row on the ground colour. The chosen option is the current place, so it is gold: a gold tint, gold-line edge and bright gold text. An unavailable option is faint. It is a radio group under a legend, so it works without script and posts like one.
+
+`<partial name="Kc/_Segmented" model='new SegmentedVm(name, legend, options, selected)' />`
+
+### Table
+Set at body size throughout (The One Size Table Rule): head cells mute at 600 over a gold-line rule, row headers 500, totals 700 over a text-coloured rule, a missing value in mute words. Numbers end-align in tabular figures (`kc-num`), so they line up on the right in English and on the left in Arabic. The wrap (`kc-table-wrap`, a labelled, focusable region) scrolls inside its own frame, so on a long table the head stays in view (sticky). A sortable column head is `<th kc-sort="num|text">`, which writes the button and two-arrow icon the sort script reads; the active direction strokes gold.
+
+Below 640px every row becomes a card: each cell shows its column name from its `data-label` at the start and its value at the end, the row header is the card's title, and a sortable head becomes a row of sort buttons. Every body cell carries a `data-label`.
+
+### Panels
+- **`kc-panel`:** panel fill, a 1px hairline, 16px corners, 14px padding. One panel per form or table; panels never nest.
+- **`kc-panel--gold`:** the one thing on a page that matters most: a gold-line edge over a faint gold wash. No shadow (The Panel Not Shadow Rule).
+- **Panel head (`kc-panel-head`, `kc-panel-title`):** the panel's title (18px, 600) on the start side and one or two small ghost actions on the end side.
+- **Hero (`kc-hero`):** the war-room hero: gold border, gradient, a sheen and embers behind the content, 18px padding.
+- The older `.panel` (12px corners, 16px padding) stays until its pages move.
+
+### Stats
+A label in 12px mute, the one number (20px rising to 24px from 768px, 700, tabular, LTR) and an optional note; a rising note reads in win, a falling one in enemy text. A missing value reads "Not available" in mute, never 0. Tiles sit in a `dl.kc-stats` grid that fills the row.
+
+`<partial name="Kc/_Stat" model='new StatVm(label, valueOrNull) { Note = …, Trend = StatTrend.Up }' />`
+
+### Chips
+- **Style:** a pill, the one fully rounded shape: a 14% tint of the chip's tone, a border in the tone at 45%, 12px weight 600 text in the tone.
+- **Tones (`kc-chip--…`):** gold by default (milestone), `win` (win, joined), `info`, `ember` (stale), `enemy` (loss, enemy text on the tint), `mute` (neutral: paused, off).
+- `kc-live` (a pulsing dot and tracked gold text) and `kc-code` (a gift code in the mono face, always LTR) sit beside them.
+
+### Notices
+A panel-coloured row with a leading 10px tone swatch, 12px corners and text up to 70ch, with an optional small ghost action at its end. Info uses an info tint, warning an ember tint, error an enemy tint, waiting the plain panel. An error notice is an alert (read out at once); the others are status messages. They replace stock alerts for API problems and stale-data fallbacks.
+
+`<partial name="Kc/_Notice" model='new NoticeVm(NoticeTone.Warn, text) { ActionText = …, ActionHref = … }' />`
+
+### Empty state
+An empty slot, not an error: a dashed control edge around a quiet 48px icon on the raised panel, one centred line that says what is missing (and, where it helps, what to do), and at most one action, a small secondary button. Icons: list, search, calendar, inbox.
+
+`<partial name="Kc/_EmptyState" model='new EmptyStateVm(text) { Icon = EmptyIcon.Search, ActionText = …, ActionHref = … }' />`
+
+### Confirm
+An "are you sure" without script. A `details` whose summary is the button; opening it shows the question above the real action (the content: a form with its own button). A danger confirm asks on the enemy tint; any other on the raised panel with a gold-line edge. Pressing the button again backs out.
+
+`<kc-confirm trigger="…" question="…" variant="danger"><form …>…</form></kc-confirm>`
+
+### Fold
+A collapsible panel: native `details.kc-panel.kc-fold`, the head (`Kc/_FoldHead`: title in the display face, an optional count chip, a chevron that turns as it opens and mirrors right to left) and a `kc-fold-body`. A heavy section that starts closed renders a link that reloads the page with it open, instead of its rows.
+
+### Pager
+A row summary ("Rows 26–50 of 312") above 44px square page links in the mono face; the current page is dark ink on deep gold. Each list on a page pages by its own parameter and keeps the other query values. `<partial name="_Pager" model='PagerVm.For(page, "param")' />`
+
+### Skeleton
+Bars in the line colour where content will be, one soft band sweeping across them by transform (mirrored right to left; it stops under reduced motion). The bars are hidden from screen readers; a status line says "Loading…". `<partial name="Kc/_Skeleton" model="3" />`
+
+### kc- Vocabulary (Kingdom Command pieces)
+- **Surfaces:** `kc-hero`, `kc-tiles` and `kc-tile` (category tile grid), `kc-tile-icon` with `--gold`, `--ember`, `--sage`, `--crimson`, `--violet`, `--teal`.
 - **Feed:** `kc-feed`, `kc-feed-row` (the whole row is a link), `kc-feed-icon` with `--gold`, `--ember`, `--enemy`, `--info`, `--win`, `kc-feed-title`, `kc-feed-meta`.
 - **Numbers:** `kc-count`, `kc-count-label`, `kc-count-value` (countdown tile), `kc-section-title`, `kc-code` (gift code).
 - **Split:** `kc-split`, `kc-split-us`, `kc-split-them` (the us-versus-them bar; `direction: ltr`, so us is always the left segment and them the right, in both languages).
-- **Chips and status:** `kc-chip`, `kc-live` (live dot).
 - **More sheet:** `kc-more`, `kc-more-sheet`, `kc-more-heading`, `kc-more-list`, `kc-more-link`.
-- **Motion:** `kc-rise`, `kc-slide` (feed rows, mirrored in Arabic), `kc-sheen` (across the hero), `kc-ember` in `kc-ember-field` (decorative), `kc-pulse`, `kc-bob`, `kc-glint` (over `kc-btn`).
-
-### Chips
-- **Style:** panel fill, 1px border in the chip's state tone, 4px corners, 12px weight 500, 36px tall, with a leading swatch.
-- **State:** enemy for loss, win for join, gold for milestone, info for information, ember for stale.
-
-### Cards / Containers
-- **Corner Style:** 12px (16px for hero panels).
-- **Background:** panel on the near-black ground.
-- **Shadow Strategy:** none (see Elevation).
-- **Border:** 1px hairline; gold-line border on hero and gold panels.
-- **Internal Padding:** 12px on phones, 16px from 768px. One panel per form or table; panels never nest.
-
-### Inputs / Fields
-- **Style:** panel fill, hairline border, 8px corners, 44px tall, text in `text`.
-- **Focus:** gold border with a gold halo at 25%.
-- **Error:** enemy border and a 12px enemy message under the field.
+- **Motion:** `kc-rise`, `kc-slide` (feed rows, mirrored in Arabic), `kc-sheen` (across the hero), `kc-ember` in `kc-ember-field` (decorative), `kc-pulse`, `kc-bob`, `kc-glint` (over `kc-btn`), `kc-shimmer` (the skeleton).
 
 ### Navigation
 - **Header:** 56px near-black ground under a 4px gold rule; the crest and name at the start edge, then the clock with local time, and a language select, outlined in gold line.
-- **Tab bar (phones):** five equal columns on the panel colour under a gold top rule. The current tab's marker is gold and its label turns bright.
-- **Top nav (768px and up):** the five destinations in mute, the current one in gold with a bottom bar.
+- **Tab bar (below 1200px):** five equal columns on the panel colour under a gold top rule. The current tab's marker is gold and its label turns bright.
+- **Top nav (1200px and up):** the five destinations in mute, the current one in gold with a bottom bar; destinations with several pages open a menu.
 - **More sheet:** the links of any tab with more than one visible link are grouped under headings, above More's own links.
 
 ### Chronicle Band
@@ -317,9 +384,6 @@ Capacity is drawn as a fill against its hard limit, with the numbers in a captio
 - **Split bar (`kc-split`):** the home share in gold against the opponent in enemy red, a 10px band, LTR in both languages.
 - **Head-to-head:** a centred label over a pair of 14px bars growing outward from the middle, home gold, opponent enemy.
 
-### Notices
-A panel-coloured row with a leading 10px tone swatch and text up to 70ch. Info uses an info tint, warning uses an ember tint, error an enemy tint, waiting the plain panel. They replace stock alerts for API problems and stale-data fallbacks.
-
 ## Motion rules
 
 - Motion is decoration. Every animation is off under `prefers-reduced-motion: reduce`, and the content is readable before any animation finishes.
@@ -328,6 +392,19 @@ A panel-coloured row with a leading 10px tone swatch and text up to 70ch. Info u
 - The hero's content sits above the sheen and the embers (`z-index`), so the sheen never paints over text.
 - `kc-sheen` is a band 30% of the hero wide that sweeps fully across it and fades in and out, starting and ending outside the hero. It mirrors in Arabic: `[dir="rtl"] .kc-hero` sets `--kc-sheen-dir: -1`, which flips the direction of the keyframes (as `--kc-slide-x` does for `kc-slide`). `kc-glint` mirrors the same way with `--kc-glint-dir`.
 - Use transform and opacity only for motion; never animate layout.
+
+## Voice
+
+The site talks like an officer who knows the numbers: short, plain and calm, in both languages. It never sells, never jokes at the player's expense, and never pretends to be the game.
+
+- **Plain and short.** One idea per sentence; the word a player uses in the game (governor, alliance, kingdom, KvK, Bear Hunt), not an engineer's word. A page lede is one or two sentences; a hint is one line.
+- **Arabic is written, not translated.** Formal, short Modern Standard Arabic, the same length as the English or shorter; game terms the players use in Latin (KvK, R4, UTC) stay in Latin. Numbers, codes and signed changes are isolated left to right inside Arabic text (`+4.2%` keeps its sign in front).
+- **Buttons say what happens.** A verb and its object ("Remove alliance", "Find a player", "Load this section"); the confirm repeats it ("Yes, remove"). Never "OK", "Submit" or "Click here".
+- **Show what is true, and how old it is.** Every data block says when it was updated; old data is marked; a missing value is "Not available", never a zero or a guess (Show The Age).
+- **Errors say what to do.** Name the field and the fix ("Enter a whole number from 1 to 9999"), not the fault ("Invalid input"). A bad day for the game API is a notice that says what the page shows instead, never a dead end.
+- **Empty is not broken.** An empty state says what is missing and, where there is one, the next step ("No one is on your watchlist yet." with "Find a player").
+- **Unofficial, always.** Never imitate Century Games or the game's own panels; anything shared outside the site carries "Unofficial fan tool · not affiliated with Century Games". No invented testimonials, usage numbers or player counts.
+- **Times in both clocks.** The game runs on UTC: show UTC and the reader's local time.
 
 ## Do's and Don'ts
 

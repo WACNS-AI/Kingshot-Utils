@@ -711,6 +711,20 @@
             });
         });
     }
+    // --- Confirm (details.kc-confirm): Escape backs out of an open one; focus goes back to its button when it was inside.
+    // Delegated, so a confirm swapped in later works too. ---------------------------------------------------------------
+    document.addEventListener("keydown", function (e) {
+        if (e.key !== "Escape") {
+            return;
+        }
+        document.querySelectorAll("details.kc-confirm[open]").forEach(function (confirm) {
+            var hadFocus = confirm.contains(document.activeElement);
+            confirm.open = false;
+            if (hadFocus) {
+                confirm.querySelector("summary").focus();
+            }
+        });
+    });
     // Back-forward cache: a page restored from history would otherwise come back with the sheet still open.
     window.addEventListener("pageshow", function () {
         var sheet = document.getElementById("more-sheet");

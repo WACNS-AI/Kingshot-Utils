@@ -8,6 +8,9 @@
   --ks-panel-raised: #1E2130;
   --ks-line: #2C2E3A;
   --ks-line-gold: rgba(226, 185, 91, 0.4);
+  /* The edge of a control (field, check box, switch): faint text mixed into the panel, so it holds 3:1 on the ground,
+     the panel and the raised panel (WCAG 1.4.11); a hairline would not */
+  --ks-line-input: color-mix(in srgb, var(--ks-text-faint) 80%, var(--ks-panel));
 
   /* Text. --ks-on-gold is the dark ink used on gold buttons */
   --ks-text: #F1EBDD;

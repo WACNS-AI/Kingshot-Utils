@@ -1,0 +1,64 @@
+@layer pages {
+/* The owner's style guide (/admin/style): only the spacing between its samples. The components bring their own look. */
+.sg-section {
+  margin-block-end: var(--ks-space-6);
+}
+
+.sg-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ks-space-3);
+  margin-block: var(--ks-space-3);
+}
+
+.sg-stack {
+  display: grid;
+  gap: var(--ks-space-3);
+}
+
+.sg-gap {
+  margin-block-start: var(--ks-space-3);
+}
+
+/* Forms read best at the reading width, not stretched across a wide screen */
+.sg-form {
+  max-inline-size: 48rem;
+}
+
+/* The closed and the open confirm side by side, so both states show */
+.sg-confirms {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--ks-space-3);
+}
+
+.sg-confirms > .kc-feed-meta {
+  flex-basis: 100%;
+}
+
+.sg-dot {
+  display: inline-block;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  color: var(--ks-gold);
+  background: currentColor;
+}
+
+/* The second copy of every sample, in the other language, under a gold-line break */
+.sg-other {
+  margin-block-start: var(--ks-space-7);
+  padding-block-start: var(--ks-space-5);
+  border-block-start: 1px solid var(--ks-line-gold);
+}
+
+.sg-other-title {
+  margin: 0 0 var(--ks-space-2);
+  font-family: var(--ks-font-display);
+  font-size: var(--ks-text-xl);
+  font-weight: 700;
+  color: var(--ks-text);
+}
+}

@@ -1,0 +1,15 @@
+@* A notice: a panel-coloured row with a tone swatch and one message, plus an optional link at its end. Error notices are
+   alerts (read out at once); info, wait and warn are status messages.
+   Usage: <partial name="Kc/_Notice" model='new NoticeVm(NoticeTone.Warn, L["X.Stale"].Value)' /> *@
+@model NoticeVm
+@{
+    var tone = Model.Tone.ToString().ToLowerInvariant();
+}
+<div class="notice notice--@tone" role="@(Model.Tone == NoticeTone.Error ? "alert" : "status")">
+    <span class="notice-swatch" aria-hidden="true"></span>
+    <p class="notice-text">@Model.Text</p>
+    @if (!string.IsNullOrWhiteSpace(Model.ActionText) && !string.IsNullOrWhiteSpace(Model.ActionHref))
+    {
+        <a class="notice-action" kc-button="ghost" kc-size="sm" href="@Model.ActionHref">@Model.ActionText</a>
+    }
+</div>

@@ -5,6 +5,7 @@
 02-layout.css
 02-base.css
 03-shell.css
+04-components.css
 10-legacy-signin-admin.css
 10-legacy-panels-data.css
 10-legacy-profile-heroes-compare.css
@@ -13,6 +14,7 @@
 10-legacy-admin-logs.css
 10-legacy-misc.css
 11-kc-components.css
+12-style-guide.css
 20-kc-kvk.css
 20-kc-lists.css
 20-kc-admin-shell.css
