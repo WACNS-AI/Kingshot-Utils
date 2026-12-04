@@ -1,4 +1,4 @@
 @* A tap-to-copy button for a value players type into the game (governor id, kingdom number, coordinates).
-   site.js copies it and announces the result in #copy-status. Model: the value. *@
+   core.js copies it and announces the result in #copy-status. Model: the value. *@
 @model string
 <button type="button" class="copy-btn" data-copy="@Model" aria-label="@L["Copy.Label", Model]" title="@L["Copy.Label", Model]"><svg class="copy-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><rect x="5" y="5" width="8.5" height="9" rx="1.5"/><path d="M3 10.5V3.5A1.5 1.5 0 0 1 4.5 2H10"/></svg><svg class="copy-done" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg></button>

@@ -1,7 +1,9 @@
-// Runs site.js in a stub DOM and drives the refresh form: swap <main> in place, navigate when the answer asks to retry,
+// Runs the site modules in a stub DOM and drives the refresh form: swap <main> in place, navigate when the answer asks to retry,
 // and fall back to the plain form post when the request fails. Prints one JSON line per scenario.
 const fs = require('fs'); const vm = require('vm');
-const src = fs.readFileSync(process.argv[2], 'utf8').replace(/^﻿/, '');
+const { bundle } = require('./module-bundle');
+// argv[2] is the site's wwwroot/js folder; the modules a page with this feature loads, as the layout would.
+const src = bundle(process.argv[2], ["core.js", "features/refresh.js"]);
 const none = { forEach() {} };
 
 async function run(fetchImpl, answer, opts = {}) {
@@ -33,8 +35,8 @@ async function run(fetchImpl, answer, opts = {}) {
     title: 'New', getElementById: id => id === 'main' && answer.main ? { innerHTML: answer.main } : null,
     querySelector: s => s.includes('retry-after') && answer.retry ? {} : null,
     // the notices waiting in the answer: one that carries a fetching key is one the poller handles
-    querySelectorAll: () => (answer.keyed ? [{ getAttribute: n => (n === 'data-fetching-key' ? 'player:governor:1' : null) }] : []) }); };
-  const ctx = { CustomEvent: opts.noEvents ? undefined : function (type, init) { this.type = type; this.detail = init && init.detail; }, window: win, document: doc, fetch: win.fetch, DOMParser: win.DOMParser, FormData: function () {},
+    querySelectorAll: s => (!s.startsWith('script') && answer.keyed ? [{ getAttribute: n => (n === 'data-fetching-key' ? 'player:governor:1' : null) }] : []) }); };
+  const ctx = { CustomEvent: opts.noEvents ? undefined : function (type, init) { this.type = type; this.detail = init && init.detail; }, window: win, document: doc, fetch: win.fetch, DOMParser: win.DOMParser, FormData: function () {}, URL,
     setTimeout: () => 0, setInterval: () => 0, Intl, Date, Math, parseInt, isNaN, String, Promise, console };
   vm.runInNewContext(src, ctx);
   doc.addEventListener('ks:swapped', ev => { swappedRoots.push(ev.detail); }); // the test's own listener, after the page's

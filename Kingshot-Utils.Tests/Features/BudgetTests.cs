@@ -1,0 +1,202 @@
+using System.Text.RegularExpressions;
+using Kingshot_Utils.Features;
+using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.MightPulse.Dtos;
+using Kingshot_Utils.Tests.Admin;
+using Kingshot_Utils.Tests.Infrastructure;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Kingshot_Utils.Tests.Features;
+
+/// <summary>
+/// What a visitor downloads is held to a budget: the stylesheet cannot grow, a page with no feature module carries a small script,
+/// a page preloads few fonts, and no script blocks the parse (every one is a module or deferred, except early.js, which must run
+/// before the first paint). Sizes are raw bytes with line endings normalised to LF, so a Windows checkout and CI agree.
+/// </summary>
+public class BudgetTests
+{
+    /// <summary>
+    /// The stylesheet's size today: legacy page styles still sit next to the new components, and stage 4 deletes them. A ratchet, not a
+    /// target: it fails when the file grows more than <see cref="StylesheetSlackBytes"/> past this value. Lowered as stage 4 deletes
+    /// legacy CSS; target 70 KB.
+    /// </summary>
+    private const int RecordedStylesheetBytes = 205_900;
+
+    private const int StylesheetSlackBytes = 2 * 1024;
+
+    /// <summary>Core and what it imports; what every page without a feature module downloads.</summary>
+    private const int CoreOnlyScriptBytes = 15 * 1024;
+
+    /// <summary>A page with feature modules (home carries the most): core, its helpers and the modules it names.</summary>
+    private const int FeaturePageScriptBytes = 48 * 1024;
+
+    private const int MaxFontPreloads = 3;
+
+    private static readonly string Repo = FindRepo();
+    private static readonly string Wwwroot = Path.Combine(Repo, "Kingshot-Utils", "wwwroot");
+
+    private static string FindRepo()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Kingshot-Utils.slnx")))
+            dir = dir.Parent;
+        Assert.NotNull(dir);
+        return dir!.FullName;
+    }
+
+    private static SiteFactory FactoryWith(FakeMightPulseClient fake) =>
+        new SiteFactory().ConfigureTestServices(s => s.AddSingleton<IMightPulseClient>(fake));
+
+    private static int LfBytes(string path) => System.Text.Encoding.UTF8.GetByteCount(File.ReadAllText(path).Replace("\r\n", "\n"));
+
+    /// <summary>The module files a page's tags name, with every file they import (a file imported twice counts once).</summary>
+    internal static IReadOnlyCollection<string> ScriptFiles(string html)
+    {
+        var entries = Regex
+            .Matches(html, "<script type=\"module\" src=\"(/js/[^\"?]+)")
+            .Select(m => Path.Combine(Wwwroot, m.Groups[1].Value.TrimStart('/').Replace('/', Path.DirectorySeparatorChar)));
+        var seen = new HashSet<string>();
+        var queue = new Queue<string>(entries);
+        while (queue.Count > 0)
+        {
+            var file = queue.Dequeue();
+            if (!seen.Add(file))
+                continue;
+            foreach (var spec in Imports(file))
+                queue.Enqueue(Path.GetFullPath(Path.Combine(Path.GetDirectoryName(file)!, spec)));
+        }
+        return seen;
+    }
+
+    internal static IEnumerable<string> Imports(string file) =>
+        Regex.Matches(File.ReadAllText(file), "^import\\s+(?:[^\"]*from\\s+)?\"([^\"]+)\"", RegexOptions.Multiline).Select(m => m.Groups[1].Value);
+
+    private static int ScriptBytes(string html) => ScriptFiles(html).Sum(LfBytes);
+
+    private static async Task<string> PageAsync(SiteFactory f, string url) =>
+        await (await f.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false }).GetAsync(url)).Content.ReadAsStringAsync();
+
+    [Fact]
+    public void The_stylesheet_does_not_grow()
+    {
+        var bytes = LfBytes(Path.Combine(Wwwroot, "css", "site.css"));
+
+        Assert.True(
+            bytes <= RecordedStylesheetBytes + StylesheetSlackBytes,
+            $"site.css is {bytes} bytes; the recorded size is {RecordedStylesheetBytes} (+{StylesheetSlackBytes} allowed). Stage 4 lowers it: delete legacy CSS, then lower RecordedStylesheetBytes."
+        );
+    }
+
+    [Theory]
+    [InlineData("/privacy")]
+    [InlineData("/signin")]
+    public async Task A_page_without_feature_modules_carries_only_the_small_core(string url)
+    {
+        using var f = FactoryWith(new FakeMightPulseClient());
+        var html = await PageAsync(f, url);
+
+        var modules = Regex.Matches(html, "<script type=\"module\" src=\"(/js/[^\"?]+)").Select(m => m.Groups[1].Value).ToList();
+
+        Assert.Equal(["/js/core.js"], modules);
+        Assert.True(ScriptBytes(html) <= CoreOnlyScriptBytes, $"{url}: {ScriptBytes(html)} bytes of script, the budget is {CoreOnlyScriptBytes}");
+    }
+
+    [Fact]
+    public async Task Pages_that_use_features_load_those_modules_and_stay_inside_the_ceiling()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Player.Returns(TestFixtures.Load<PlayerDto>("player_full.json"));
+        using var f = FactoryWith(fake);
+
+        foreach (var url in new[] { "/", "/players", "/players/183828662", "/alliances" })
+        {
+            var html = await PageAsync(f, url);
+            Assert.Contains("<script type=\"module\" src=\"/js/core.js?v=", html);
+            Assert.True(ScriptBytes(html) <= FeaturePageScriptBytes, $"{url}: {ScriptBytes(html)} bytes of script");
+        }
+    }
+
+    [Fact]
+    public async Task Pages_name_the_modules_their_markup_needs_and_no_others()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Player.Returns(TestFixtures.Load<PlayerDto>("player_full.json"));
+        using var f = FactoryWith(fake);
+
+        Assert.Contains("/js/features/live-search.js?v=", await PageAsync(f, "/players"));
+        Assert.DoesNotContain("/js/features/sort.js", await PageAsync(f, "/players"));
+        var home = await PageAsync(f, "/");
+        Assert.Contains("/js/features/live-search.js?v=", home);
+        Assert.Contains("/js/features/countdown.js?v=", home);
+        Assert.DoesNotContain("/js/features/admin.js", home);
+
+        var owner = await AdminSession.SignedInAsync(f);
+        var crawler = await (await owner.GetAsync("/admin/crawler")).Content.ReadAsStringAsync();
+        Assert.Contains("/js/features/admin.js?v=", crawler);
+        Assert.DoesNotContain("/js/features/live-search.js", crawler);
+    }
+
+    [Theory]
+    [InlineData("/")]
+    [InlineData("/players")]
+    [InlineData("/privacy")]
+    public async Task A_page_preloads_at_most_three_fonts(string url)
+    {
+        using var f = FactoryWith(new FakeMightPulseClient());
+        var html = await PageAsync(f, url);
+
+        var preloads = Regex.Matches(html, "<link rel=\"preload\"[^>]*as=\"font\"").Count;
+
+        Assert.InRange(preloads, 1, MaxFontPreloads);
+    }
+
+    [Theory]
+    [InlineData("/")]
+    [InlineData("/players")]
+    [InlineData("/privacy")]
+    [InlineData("/signin")]
+    public async Task Every_script_is_a_module_or_deferred_except_early_js(string url)
+    {
+        using var f = FactoryWith(new FakeMightPulseClient());
+        var html = await PageAsync(f, url);
+
+        var tags = Regex.Matches(html, "<script\\b[^>]*>").Select(m => m.Value).ToList();
+
+        Assert.NotEmpty(tags);
+        Assert.All(
+            tags,
+            tag =>
+                Assert.True(
+                    tag.Contains("type=\"module\"") || Regex.IsMatch(tag, "\\bdefer\\b") || tag.Contains("src=\"/js/early.js?v="),
+                    $"A script that blocks the page: {tag}"
+                )
+        );
+    }
+
+    [Fact]
+    public void Every_feature_module_has_a_name_in_PageModules_and_the_other_way_round()
+    {
+        var files = Directory.GetFiles(Path.Combine(Wwwroot, "js", "features"), "*.js").Select(f => Path.GetFileNameWithoutExtension(f)).Order().ToList();
+        var names = typeof(PageModules)
+            .GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)
+            .Where(x => x.IsLiteral)
+            .Select(x => (string)x.GetRawConstantValue()!)
+            .Order()
+            .ToList();
+
+        Assert.Equal(files, names);
+    }
+
+    [Fact]
+    public void Modules_import_files_that_exist_and_never_the_core()
+    {
+        // core.js is a script tag of its own: importing it from a module would run it twice (a ?v= address and a bare one differ).
+        foreach (var file in Directory.GetFiles(Path.Combine(Wwwroot, "js"), "*.js", SearchOption.AllDirectories))
+            foreach (var spec in Imports(file))
+            {
+                Assert.True(File.Exists(Path.GetFullPath(Path.Combine(Path.GetDirectoryName(file)!, spec))), $"{file} imports {spec}");
+                Assert.DoesNotContain("core.js", spec);
+            }
+    }
+}

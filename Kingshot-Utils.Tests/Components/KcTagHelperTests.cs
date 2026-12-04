@@ -347,6 +347,17 @@ public class KcTagHelperTests
     }
 
     [Fact]
+    public async Task Sort_head_asks_the_page_for_the_sort_module()
+    {
+        var http = new Microsoft.AspNetCore.Http.DefaultHttpContext();
+        var view = new Microsoft.AspNetCore.Mvc.Rendering.ViewContext { HttpContext = http };
+        var output = Output("th", new TagHelperAttributeList(), "Power");
+        await new KcSortHeaderTagHelper { Kind = "num", ViewContext = view }.ProcessAsync(Context(), output);
+
+        Assert.Equal([Kingshot_Utils.Features.PageModules.Sort], Kingshot_Utils.Features.PageModules.Used(http));
+    }
+
+    [Fact]
     public async Task Confirm_is_a_details_whose_summary_is_the_button()
     {
         var output = Output("kc-confirm", new TagHelperAttributeList { { "data-x", "1" } }, "<form>action</form>");

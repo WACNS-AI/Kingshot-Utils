@@ -6,6 +6,7 @@
 @using Kingshot_Utils.Localization
 @model (GiftCardVm Gift, string Label)
 @inject IAccessService Access
+@{ PageModules.Use(Context, PageModules.ClaimRun); }
 @*
     The gift card: how many codes are active, the newest one, and the claim. A claim form only for an approved, registered
     governor with redeeming on; every other visitor gets a link to the gift codes page. The visitor's latest claim run

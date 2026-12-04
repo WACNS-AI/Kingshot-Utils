@@ -2,6 +2,7 @@
 @using Kingshot_Utils.Controllers
 @using Kingshot_Utils.Paging
 @model GiftCodeMeVm
+@{ PageModules.Use(Context, PageModules.ClaimRun); }
 @{
     ViewData["Title"] = L["GiftCodes.Me.Title"].Value;
     var inv = CultureInfo.InvariantCulture;

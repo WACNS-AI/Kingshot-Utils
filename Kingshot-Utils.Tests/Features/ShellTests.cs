@@ -252,8 +252,8 @@ public class ShellTests
         Assert.DoesNotContain("dropdown", html);
         Assert.DoesNotContain("data-bs-", html);
         Assert.DoesNotContain("bootstrap", html, StringComparison.OrdinalIgnoreCase);
-        Assert.All(Regex.Matches(html, "<script src=\"([^\"?]+)").Select(m => m.Groups[1].Value), src => Assert.StartsWith("/js/", src)); // ours only
-        Assert.Contains("/js/site.js", html);
+        Assert.All(Regex.Matches(html, "<script (?:type=\"module\" )?src=\"([^\"?]+)").Select(m => m.Groups[1].Value), src => Assert.StartsWith("/js/", src)); // ours only
+        Assert.Contains("<script type=\"module\" src=\"/js/core.js?v=", html);
     }
 
     [Fact]

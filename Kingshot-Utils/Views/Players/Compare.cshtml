@@ -2,6 +2,7 @@
 @using Kingshot_Utils.Features.Players
 @using Kingshot_Utils.MightPulse
 @model PlayerCompareRequestVm
+@{ PageModules.Use(Context, PageModules.Sort); }
 @{
     ViewData["Title"] = L["Players.CompareTitle"].Value;
     var data = Model.Page;

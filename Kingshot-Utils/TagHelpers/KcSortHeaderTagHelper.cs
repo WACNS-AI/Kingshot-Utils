@@ -1,10 +1,13 @@
+using Kingshot_Utils.Features;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 
 namespace Kingshot_Utils.TagHelpers;
 
 /// <summary>
-/// A sortable column head of a <c>kc-table</c>: <c>&lt;th kc-sort="num"&gt;Power&lt;/th&gt;</c> writes the markup the sort script in
-/// site.js reads (<c>data-sort</c>, <c>aria-sort</c>, the head's text inside a <c>&lt;button&gt;</c> with the two-arrow icon).
+/// A sortable column head of a <c>kc-table</c>: <c>&lt;th kc-sort="num"&gt;Power&lt;/th&gt;</c> writes the markup the sort script
+/// (js/features/sort.js, loaded by the page through <see cref="PageModules"/>) reads (<c>data-sort</c>, <c>aria-sort</c>, the head's text inside a <c>&lt;button&gt;</c> with the two-arrow icon).
 /// <c>kc-sort</c> is <c>num</c> or <c>text</c>; numbers sort high to low first, text A to Z, unless <c>kc-sort-first</c> says
 /// otherwise (ranks: <c>ascending</c>). The table itself carries <c>data-sortable</c>.
 /// </summary>
@@ -23,6 +26,10 @@ public sealed class KcSortHeaderTagHelper : TagHelper
     [HtmlAttributeName("kc-sort-first")]
     public string? First { get; set; }
 
+    [ViewContext]
+    [HtmlAttributeNotBound]
+    public ViewContext? ViewContext { get; set; } // set by MVC on a page; a bare unit test has none
+
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
         if (Kind is not ("num" or "text"))
@@ -30,6 +37,8 @@ public sealed class KcSortHeaderTagHelper : TagHelper
         if (First is not (null or "ascending" or "descending"))
             throw new InvalidOperationException($"kc-sort-first=\"{First}\" is not ascending or descending.");
 
+        if (ViewContext?.HttpContext is { } http)
+            PageModules.Use(http, PageModules.Sort);
         output.Attributes.SetAttribute("data-sort", Kind);
         if (First is not null)
             output.Attributes.SetAttribute("data-sort-first", First);

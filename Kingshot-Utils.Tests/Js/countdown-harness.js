@@ -1,7 +1,9 @@
-// Runs site.js in a stub DOM with no countdowns at load, then adds one (as an in-place refresh does) and fires the
+// Runs the site modules in a stub DOM with no countdowns at load, then adds one (as an in-place refresh does) and fires the
 // 1-second tick: the new element must get its HH:MM:SS text. Exit code 0 on pass.
 const fs = require('fs'); const vm = require('vm');
-const src = fs.readFileSync(process.argv[2], 'utf8').replace(/^﻿/, '');
+const { bundle } = require('./module-bundle');
+// argv[2] is the site's wwwroot/js folder; the modules a page with this feature loads, as the layout would.
+const src = bundle(process.argv[2], ["core.js", "features/countdown.js"]);
 const none = { forEach() {} };
 const swapped = { textContent: '--:--:--', getAttribute: () => new Date(Date.now() + 3723000).toISOString(), setAttribute() {}, closest: () => null };
 let live = [];
