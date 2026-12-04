@@ -18,7 +18,7 @@
 }
 
 .log-table {
-  font-size: var(--ks-text-xs);
+  font-size: var(--ks-text-sm);
 }
 
 .log-table th,
@@ -79,7 +79,7 @@
 
 .stat-label {
   color: var(--ks-text-mute);
-  font-size: var(--ks-text-xs);
+  font-size: var(--ks-text-sm);
 }
 
 .stat-value {
@@ -198,7 +198,7 @@
 
 .traffic-table-view summary {
   color: var(--ks-text-mute);
-  font-size: var(--ks-text-xs);
+  font-size: var(--ks-text-sm);
   cursor: pointer;
 }
 
@@ -221,7 +221,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 2px 10px;
-  font-size: var(--ks-text-xs);
+  font-size: var(--ks-text-sm);
 }
 
 .rank-name {

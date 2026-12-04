@@ -26,7 +26,7 @@
 
 .kc7-eyebrow {
   margin: 0 0 4px;
-  font-size: var(--ks-text-xs);
+  font-size: var(--ks-text-sm);
   font-weight: 700;
   letter-spacing: 0.12em;
   color: var(--ks-gold-bright);
@@ -57,7 +57,7 @@
 }
 
 .kc7-summary dt {
-  font-size: var(--ks-text-xs);
+  font-size: var(--ks-text-sm);
   font-weight: 600;
   color: var(--ks-gold-bright);
 }

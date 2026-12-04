@@ -167,7 +167,7 @@
 }
 
 .kc-count-label {
-  font-size: var(--ks-text-xs);
+  font-size: var(--ks-text-sm);
   letter-spacing: 0.06em;
   color: var(--ks-text-mute);
 }
@@ -273,7 +273,7 @@
 
 .kc-feed-meta {
   display: block;
-  font-size: var(--ks-text-xs);
+  font-size: var(--ks-text-sm);
   color: var(--ks-text-mute);
 }
 
@@ -373,7 +373,7 @@
   border-radius: 999px;
   background: color-mix(in srgb, var(--ks-gold) 14%, transparent);
   color: var(--ks-gold-bright);
-  font-size: var(--ks-text-xs);
+  font-size: var(--ks-text-sm);
   font-weight: 600;
 }
 
@@ -410,7 +410,7 @@
 
 /* Tables, form controls and notices pick up the same tokens */
 .table thead th {
-  font-size: var(--ks-text-xs);
+  font-size: var(--ks-text-sm);
   letter-spacing: var(--ks-tracking-label);
   color: var(--ks-gold-bright);
   border-bottom-color: var(--ks-line-gold);

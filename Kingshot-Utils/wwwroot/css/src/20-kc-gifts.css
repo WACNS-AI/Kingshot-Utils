@@ -226,7 +226,7 @@
 }
 
 .kc-quiet-meta {
-  font-size: var(--ks-text-xs);
+  font-size: var(--ks-text-sm);
   color: var(--ks-text-mute);
 }
 

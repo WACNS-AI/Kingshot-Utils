@@ -90,6 +90,7 @@
   --ks-font-display: "Cinzel", "Reem Kufi", serif;
   --ks-font-mono: "JetBrains Mono", ui-monospace, monospace;
   --ks-text-xs: 0.75rem;    /* 12px: the caption floor */
+  --ks-text-sm: 0.75rem;    /* 12px, and it stays 12px in Arabic, where --ks-text-xs grows to 13px; not an alias */
   --ks-text-md: 0.9375rem;  /* 15px body */
   --ks-text-lg: 1.125rem;   /* 18px */
   --ks-text-xl: 1.5rem;     /* 24px */

@@ -149,7 +149,7 @@
 .admin-sheet-label {
   flex: none;
   color: var(--ks-text-mute);
-  font-size: var(--ks-text-xs);
+  font-size: var(--ks-text-sm);
   letter-spacing: var(--ks-tracking-label);
   text-transform: uppercase;
 }
@@ -227,7 +227,7 @@
   border-radius: 999px;
   background: color-mix(in srgb, var(--status-tone) 14%, var(--ks-panel));
   color: var(--status-tone);
-  font-size: var(--ks-text-xs);
+  font-size: var(--ks-text-sm);
   font-weight: 600;
   line-height: 1.2;
 }
@@ -340,7 +340,7 @@
 .admin-item-summary {
   grid-area: summary;
   color: var(--ks-text-mute);
-  font-size: var(--ks-text-xs);
+  font-size: var(--ks-text-sm);
 }
 
 .admin-item-chip {
@@ -357,7 +357,7 @@
   align-items: center;
   gap: 4px;
   color: var(--ks-text-faint);
-  font-size: var(--ks-text-xs);
+  font-size: var(--ks-text-sm);
 }
 
 .admin-item-go::after {
