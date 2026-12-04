@@ -193,7 +193,7 @@ public class SearchRebuildJobTests
         var page = await (await admin.GetAsync("/admin/crawler?done=rebuilding")).Content.ReadAsStringAsync();
         Assert.Contains("data-admin-done=\"rebuilding\"", page);
         Assert.Contains("data-rebuild-status=\"running\"", page);
-        Assert.Contains("disabled=\"disabled\">Rebuild search index", page);
+        Assert.Matches(new System.Text.RegularExpressions.Regex("<button[^>]*disabled=\"disabled\"[^>]*>Rebuild search index</button>"), page);
 
         var again = await admin.PostFormAsync("/admin/crawler", "/admin/crawler/rebuild-search", []).WaitAsync(Patience);
         Assert.Equal("/admin/crawler?done=already", again.Headers.Location!.OriginalString);
@@ -213,7 +213,7 @@ public class SearchRebuildJobTests
 
         var after = await (await admin.GetAsync("/admin/crawler")).Content.ReadAsStringAsync();
         Assert.Contains("data-rebuild-status=\"done\"", after);
-        Assert.DoesNotContain("disabled=\"disabled\">Rebuild search index", after);
+        Assert.DoesNotMatch(new System.Text.RegularExpressions.Regex("<button[^>]*disabled=\"disabled\"[^>]*>Rebuild search index</button>"), after);
     }
 
     /// <summary>Stores alliance copies and player copies without indexing them.</summary>
