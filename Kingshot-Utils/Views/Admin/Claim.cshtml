@@ -38,7 +38,7 @@
             <form method="post" action="/admin/claim" class="kc-stack" data-claim-form>
                 @Html.AntiForgeryToken()
                 <kc-field label="@L["Admin.Login.Password"].Value">
-                    <input id="password" name="password" type="password" autocomplete="current-password" required autofocus />
+                    <input id="password" name="password" type="password" autocomplete="current-password" autofocus />
                 </kc-field>
                 <button type="submit" kc-button="primary">@L["Admin.Claim.Submit"]</button>
             </form>
