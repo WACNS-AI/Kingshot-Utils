@@ -1,0 +1,1084 @@
+AspNet.Security.OAuth.Discord.DiscordAuthenticationHandler
+    Transient AspNet.Security.OAuth.Discord.DiscordAuthenticationHandler
+Kingshot_Utils.Access.BrowseOtherGate
+    Scoped Kingshot_Utils.Access.BrowseOtherGate
+Kingshot_Utils.Access.FeatureAccessStore
+    Singleton Kingshot_Utils.Access.FeatureAccessStore
+Kingshot_Utils.Access.IAccessService
+    Scoped Kingshot_Utils.Access.AccessService
+Kingshot_Utils.Access.IpBlockList
+    Singleton Kingshot_Utils.Access.IpBlockList
+Kingshot_Utils.Admin.AdminCredentialService
+    Scoped Kingshot_Utils.Admin.AdminCredentialService
+Kingshot_Utils.Admin.BackupGate
+    Singleton Kingshot_Utils.Admin.BackupGate
+Kingshot_Utils.Admin.IBackupExport
+    Singleton Kingshot_Utils.Admin.MySqlBackupExport
+Kingshot_Utils.Admin.LoginThrottle
+    Singleton Kingshot_Utils.Admin.LoginThrottle
+Kingshot_Utils.Audit.AuditLog
+    Singleton Kingshot_Utils.Audit.AuditLog
+Kingshot_Utils.Crawler.CrawlerJob
+    Singleton Kingshot_Utils.Crawler.CrawlerJob
+Kingshot_Utils.Data.DbOptions
+    Singleton factory
+Kingshot_Utils.Data.IMySqlDb
+    Singleton factory
+Kingshot_Utils.Data.MigrationRunner
+    Singleton Kingshot_Utils.Data.MigrationRunner
+Kingshot_Utils.Data.Reset.DataReset
+    Singleton Kingshot_Utils.Data.Reset.DataReset
+Kingshot_Utils.Data.Reset.IFactoryReset
+    Singleton Kingshot_Utils.Data.Reset.FactoryReset
+Kingshot_Utils.Data.SummaryCache
+    Singleton Kingshot_Utils.Data.SummaryCache
+Kingshot_Utils.Diagnostics.AppLogStore
+    Singleton Kingshot_Utils.Diagnostics.AppLogStore
+Kingshot_Utils.Diagnostics.DbLogQueue
+    Singleton Kingshot_Utils.Diagnostics.DbLogQueue
+Kingshot_Utils.Diagnostics.DbLogWriter
+    Singleton Kingshot_Utils.Diagnostics.DbLogWriter
+Kingshot_Utils.Diagnostics.ErrorLog
+    Singleton Kingshot_Utils.Diagnostics.ErrorLog
+Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Features.GiftCodes.GiftCodePublished>
+    Scoped Kingshot_Utils.Features.GiftCodes.Redeem.QueueOnGiftCodePublished
+Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Settings.SiteSettingsChanged>
+    Singleton factory
+Kingshot_Utils.DomainEvents.IDomainEventPublisher
+    Singleton Kingshot_Utils.DomainEvents.InProcessDomainEventPublisher
+Kingshot_Utils.Features.Accounts.AccountService
+    Singleton Kingshot_Utils.Features.Accounts.AccountService
+Kingshot_Utils.Features.Accounts.AuthProviderStore
+    Singleton Kingshot_Utils.Features.Accounts.AuthProviderStore
+Kingshot_Utils.Features.Accounts.CurrentVisitor
+    Scoped factory
+Kingshot_Utils.Features.Accounts.GovernorClaimStore
+    Singleton Kingshot_Utils.Features.Accounts.GovernorClaimStore
+Kingshot_Utils.Features.Accounts.GovernorLinkStore
+    Singleton Kingshot_Utils.Features.Accounts.GovernorLinkStore
+Kingshot_Utils.Features.Accounts.HomeKingdomResolver
+    Scoped Kingshot_Utils.Features.Accounts.HomeKingdomResolver
+Kingshot_Utils.Features.Accounts.ProviderOptionsSetup
+    Singleton Kingshot_Utils.Features.Accounts.ProviderOptionsSetup
+Kingshot_Utils.Features.Accounts.UserDirectory
+    Singleton Kingshot_Utils.Features.Accounts.UserDirectory
+Kingshot_Utils.Features.Accounts.UserHomeStore
+    Scoped Kingshot_Utils.Features.Accounts.UserHomeStore
+Kingshot_Utils.Features.Admin.AdminOverviewService
+    Scoped Kingshot_Utils.Features.Admin.AdminOverviewService
+Kingshot_Utils.Features.Admin.AdminOverviewStore
+    Scoped Kingshot_Utils.Features.Admin.AdminOverviewStore
+Kingshot_Utils.Features.Admin.AdminStatusService
+    Scoped Kingshot_Utils.Features.Admin.AdminStatusService
+Kingshot_Utils.Features.Admin.JobControl
+    Scoped Kingshot_Utils.Features.Admin.JobControl
+Kingshot_Utils.Features.AdminSite.BannedUserStore
+    Singleton Kingshot_Utils.Features.AdminSite.BannedUserStore
+Kingshot_Utils.Features.Advisor.AdvisorAccountStore
+    Singleton Kingshot_Utils.Features.Advisor.AdvisorAccountStore
+Kingshot_Utils.Features.Alliances.AllianceService
+    Scoped Kingshot_Utils.Features.Alliances.AllianceService
+Kingshot_Utils.Features.BearHunt.BearHuntService
+    Singleton Kingshot_Utils.Features.BearHunt.BearHuntService
+Kingshot_Utils.Features.BearHunt.BearHuntStore
+    Singleton Kingshot_Utils.Features.BearHunt.BearHuntStore
+Kingshot_Utils.Features.Events.EventScheduleJob
+    Singleton Kingshot_Utils.Features.Events.EventScheduleJob
+Kingshot_Utils.Features.Events.EventStore
+    Singleton Kingshot_Utils.Features.Events.EventStore
+Kingshot_Utils.Features.Events.EventTypeStore
+    Singleton Kingshot_Utils.Features.Events.EventTypeStore
+Kingshot_Utils.Features.Events.EventsService
+    Scoped Kingshot_Utils.Features.Events.EventsService
+Kingshot_Utils.Features.Events.GameCalendarService
+    Singleton Kingshot_Utils.Features.Events.GameCalendarService
+Kingshot_Utils.Features.Events.LineupService
+    Singleton Kingshot_Utils.Features.Events.LineupService
+Kingshot_Utils.Features.Events.SignupService
+    Singleton Kingshot_Utils.Features.Events.SignupService
+Kingshot_Utils.Features.GiftCodes.GiftCodeCheckService
+    Singleton Kingshot_Utils.Features.GiftCodes.GiftCodeCheckService
+Kingshot_Utils.Features.GiftCodes.GiftCodeJob
+    Singleton Kingshot_Utils.Features.GiftCodes.GiftCodeJob
+Kingshot_Utils.Features.GiftCodes.GiftCodeSourceStore
+    Singleton Kingshot_Utils.Features.GiftCodes.GiftCodeSourceStore
+Kingshot_Utils.Features.GiftCodes.GiftCodeStore
+    Singleton Kingshot_Utils.Features.GiftCodes.GiftCodeStore
+Kingshot_Utils.Features.GiftCodes.Redeem.GiftCodeExpiryCheck
+    Singleton Kingshot_Utils.Features.GiftCodes.Redeem.GiftCodeExpiryCheck
+Kingshot_Utils.Features.GiftCodes.Redeem.GiftCodeExpiryJob
+    Singleton Kingshot_Utils.Features.GiftCodes.Redeem.GiftCodeExpiryJob
+Kingshot_Utils.Features.GiftCodes.Redeem.GiftCodePlayers
+    Singleton Kingshot_Utils.Features.GiftCodes.Redeem.GiftCodePlayers
+Kingshot_Utils.Features.GiftCodes.Redeem.GiftCodeRedeemJob
+    Singleton Kingshot_Utils.Features.GiftCodes.Redeem.GiftCodeRedeemJob
+Kingshot_Utils.Features.GiftCodes.Redeem.GiftCodeRosterSync
+    Singleton Kingshot_Utils.Features.GiftCodes.Redeem.GiftCodeRosterSync
+Kingshot_Utils.Features.GiftCodes.Redeem.GiftRedeemService
+    Singleton Kingshot_Utils.Features.GiftCodes.Redeem.GiftRedeemService
+Kingshot_Utils.Features.GiftCodes.Redeem.IGiftCodeRedeemer
+    Singleton Kingshot_Utils.Features.GiftCodes.Redeem.CenturyGamesRedeemer
+Kingshot_Utils.Features.GiftCodes.Redeem.IRedeemExits
+    Singleton Kingshot_Utils.Features.GiftCodes.Redeem.RedeemExits
+Kingshot_Utils.Features.GiftCodes.Redeem.IRedeemPacer
+    Singleton Kingshot_Utils.Features.GiftCodes.Redeem.RedeemPacer
+Kingshot_Utils.Features.GiftCodes.Redeem.IRedeemProxyChecker
+    Singleton Kingshot_Utils.Features.GiftCodes.Redeem.RedeemProxyChecker
+Kingshot_Utils.Features.GiftCodes.Redeem.RedeemProxyList
+    Singleton Kingshot_Utils.Features.GiftCodes.Redeem.RedeemProxyList
+Kingshot_Utils.Features.GiftCodes.Redeem.RedeemProxySources
+    Singleton Kingshot_Utils.Features.GiftCodes.Redeem.RedeemProxySources
+Kingshot_Utils.Features.GiftCodes.Redeem.RedeemProxyTasks
+    Singleton Kingshot_Utils.Features.GiftCodes.Redeem.RedeemProxyTasks
+Kingshot_Utils.Features.GiftCodes.Runs.ClaimRunStore
+    Singleton Kingshot_Utils.Features.GiftCodes.Runs.ClaimRunStore
+Kingshot_Utils.Features.GiftCodes.Runs.ClaimRunWorker
+    Singleton Kingshot_Utils.Features.GiftCodes.Runs.ClaimRunWorker
+Kingshot_Utils.Features.GiftCodes.Sources.GiftCodeFetcher
+    Singleton Kingshot_Utils.Features.GiftCodes.Sources.GiftCodeFetcher
+Kingshot_Utils.Features.GiftCodes.Sources.GiftCodeParsers
+    Singleton Kingshot_Utils.Features.GiftCodes.Sources.GiftCodeParsers
+Kingshot_Utils.Features.GiftCodes.Sources.IGiftCodeParser
+    Singleton Kingshot_Utils.Features.GiftCodes.Sources.KingshotNetParser
+    Singleton Kingshot_Utils.Features.GiftCodes.Sources.SectionListParser
+    Singleton Kingshot_Utils.Features.GiftCodes.Sources.KingshotOptimizerParser
+Kingshot_Utils.Features.History.HistoryService
+    Singleton Kingshot_Utils.Features.History.HistoryService
+Kingshot_Utils.Features.History.HistoryStore
+    Singleton Kingshot_Utils.Features.History.HistoryStore
+Kingshot_Utils.Features.History.SnapshotJob
+    Singleton Kingshot_Utils.Features.History.SnapshotJob
+Kingshot_Utils.Features.History.SnapshotRecorder
+    Singleton Kingshot_Utils.Features.History.SnapshotRecorder
+Kingshot_Utils.Features.History.WatchlistStore
+    Singleton Kingshot_Utils.Features.History.WatchlistStore
+Kingshot_Utils.Features.Home.HomeClaimService
+    Scoped Kingshot_Utils.Features.Home.HomeClaimService
+Kingshot_Utils.Features.Home.HomeFeedService
+    Scoped Kingshot_Utils.Features.Home.HomeFeedService
+Kingshot_Utils.Features.Home.HomeService
+    Scoped Kingshot_Utils.Features.Home.HomeService
+Kingshot_Utils.Features.Kingdoms.KingdomService
+    Scoped Kingshot_Utils.Features.Kingdoms.KingdomService
+Kingshot_Utils.Features.Kvk.KvkMatchupIndex
+    Singleton Kingshot_Utils.Features.Kvk.KvkMatchupIndex
+Kingshot_Utils.Features.Kvk.KvkService
+    Scoped Kingshot_Utils.Features.Kvk.KvkService
+Kingshot_Utils.Features.Plans.PlanService
+    Singleton Kingshot_Utils.Features.Plans.PlanService
+Kingshot_Utils.Features.Players.PlayerService
+    Scoped Kingshot_Utils.Features.Players.PlayerService
+Kingshot_Utils.Features.Scout.ScoutHubBuilder
+    Scoped Kingshot_Utils.Features.Scout.ScoutHubBuilder
+Kingshot_Utils.Images.ImageStore
+    Singleton Kingshot_Utils.Images.ImageStore
+Kingshot_Utils.Jobs.IJobLeadership
+    Singleton Kingshot_Utils.Jobs.MySqlJobLeadership
+Kingshot_Utils.Jobs.JobStatus
+    Singleton Kingshot_Utils.Jobs.JobStatus
+Kingshot_Utils.Localization.ListFolds
+    Singleton Kingshot_Utils.Localization.ListFolds
+Kingshot_Utils.Localization.SafeSiteSettings
+    Singleton Kingshot_Utils.Localization.SafeSiteSettings
+Kingshot_Utils.MightPulse.ApiCallLog
+    Singleton Kingshot_Utils.MightPulse.ApiCallLog
+Kingshot_Utils.MightPulse.IMightPulseClient
+    Singleton factory
+Kingshot_Utils.MightPulse.IMightPulseRefresher
+    Singleton factory
+Kingshot_Utils.MightPulse.Keys.ApiKeyAccountStore
+    Singleton Kingshot_Utils.MightPulse.Keys.ApiKeyAccountStore
+Kingshot_Utils.MightPulse.Keys.ApiKeyImporter
+    Singleton Kingshot_Utils.MightPulse.Keys.ApiKeyImporter
+Kingshot_Utils.MightPulse.Keys.ApiKeyPool
+    Singleton Kingshot_Utils.MightPulse.Keys.ApiKeyPool
+Kingshot_Utils.MightPulse.Keys.ApiKeyStore
+    Singleton Kingshot_Utils.MightPulse.Keys.ApiKeyStore
+Kingshot_Utils.MightPulse.Keys.ApiKeyUsageService
+    Singleton Kingshot_Utils.MightPulse.Keys.ApiKeyUsageService
+Kingshot_Utils.MightPulse.Keys.IApiKeyStore
+    Singleton factory
+Kingshot_Utils.MightPulse.Keys.IApiKeyTester
+    Singleton Kingshot_Utils.MightPulse.Keys.ApiKeyTester
+Kingshot_Utils.MightPulse.Keys.IMightPulseClientFactory
+    Singleton Kingshot_Utils.MightPulse.Keys.MightPulseClientFactory
+Kingshot_Utils.MightPulse.MightPulseCache
+    Singleton Kingshot_Utils.MightPulse.MightPulseCache
+Kingshot_Utils.MightPulse.ResilientMightPulseClient
+    Singleton Kingshot_Utils.MightPulse.ResilientMightPulseClient
+Kingshot_Utils.MightPulse.Site.IMightPulseSiteSource
+    Singleton Kingshot_Utils.MightPulse.Site.MightPulseSiteSource
+    Singleton Kingshot_Utils.Tests.Infrastructure.SkippingSiteSource (instance)
+Kingshot_Utils.MightPulse.Site.SiteRequestLog
+    Singleton Kingshot_Utils.MightPulse.Site.SiteRequestLog
+Kingshot_Utils.MightPulse.Storage.BackgroundRefreshQueue
+    Singleton factory
+Kingshot_Utils.MightPulse.Storage.RefreshService
+    Scoped Kingshot_Utils.MightPulse.Storage.RefreshService
+Kingshot_Utils.MightPulse.Storage.ResourceViews
+    Singleton Kingshot_Utils.MightPulse.Storage.ResourceViews
+Kingshot_Utils.MightPulse.Storage.StoredResourceStore
+    Singleton Kingshot_Utils.MightPulse.Storage.StoredResourceStore
+Kingshot_Utils.MightPulse.Storage.StoredResourceSummary
+    Singleton Kingshot_Utils.MightPulse.Storage.StoredResourceSummary
+Kingshot_Utils.MightPulse.Storage.VisitorFetchLane
+    Singleton factory
+Kingshot_Utils.Privacy.PlayerRemovals
+    Singleton Kingshot_Utils.Privacy.PlayerRemovals
+Kingshot_Utils.Search.SearchIndex
+    Singleton Kingshot_Utils.Search.SearchIndex
+Kingshot_Utils.Search.SearchRebuildJob
+    Singleton Kingshot_Utils.Search.SearchRebuildJob
+Kingshot_Utils.Secrets.ISecretProtector
+    Singleton Kingshot_Utils.Secrets.SecretProtector
+Kingshot_Utils.Secrets.MasterKey
+    Singleton factory
+Kingshot_Utils.Security.RecaptchaValidator
+    Singleton Kingshot_Utils.Security.RecaptchaValidator
+Kingshot_Utils.Settings.ISiteSettingsService
+    Singleton factory
+Kingshot_Utils.Settings.SettingsSnapshot
+    Singleton Kingshot_Utils.Settings.SettingsSnapshot
+Kingshot_Utils.Traffic.RequestLogWriter
+    Singleton Kingshot_Utils.Traffic.RequestLogWriter
+Kingshot_Utils.Traffic.TrafficStats
+    Singleton Kingshot_Utils.Traffic.TrafficStats
+Microsoft.AspNetCore.Antiforgery.IAntiforgery
+    Singleton Microsoft.AspNetCore.Antiforgery.DefaultAntiforgery
+Microsoft.AspNetCore.Antiforgery.IAntiforgeryAdditionalDataProvider
+    Singleton Microsoft.AspNetCore.Antiforgery.DefaultAntiforgeryAdditionalDataProvider
+Microsoft.AspNetCore.Antiforgery.IAntiforgeryTokenGenerator
+    Singleton Microsoft.AspNetCore.Antiforgery.DefaultAntiforgeryTokenGenerator
+Microsoft.AspNetCore.Antiforgery.IAntiforgeryTokenSerializer
+    Singleton Microsoft.AspNetCore.Antiforgery.DefaultAntiforgeryTokenSerializer
+Microsoft.AspNetCore.Antiforgery.IAntiforgeryTokenStore
+    Singleton Microsoft.AspNetCore.Antiforgery.DefaultAntiforgeryTokenStore
+Microsoft.AspNetCore.Antiforgery.IClaimUidExtractor
+    Singleton Microsoft.AspNetCore.Antiforgery.DefaultClaimUidExtractor
+Microsoft.AspNetCore.Authentication.AuthenticationMetrics
+    Singleton Microsoft.AspNetCore.Authentication.AuthenticationMetrics
+Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationHandler
+    Transient Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationHandler
+    Transient Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationHandler
+    Transient Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationHandler
+Microsoft.AspNetCore.Authentication.Facebook.FacebookHandler
+    Transient Microsoft.AspNetCore.Authentication.Facebook.FacebookHandler
+Microsoft.AspNetCore.Authentication.Google.GoogleHandler
+    Transient Microsoft.AspNetCore.Authentication.Google.GoogleHandler
+Microsoft.AspNetCore.Authentication.IAuthenticationConfigurationProvider
+    Singleton Microsoft.AspNetCore.Authentication.DefaultAuthenticationConfigurationProvider
+Microsoft.AspNetCore.Authentication.IAuthenticationHandlerProvider
+    Scoped Microsoft.AspNetCore.Authentication.AuthenticationHandlerProvider
+Microsoft.AspNetCore.Authentication.IAuthenticationSchemeProvider
+    Singleton Microsoft.AspNetCore.Authentication.AuthenticationSchemeProvider
+Microsoft.AspNetCore.Authentication.IAuthenticationService
+    Scoped Microsoft.AspNetCore.Authentication.AuthenticationServiceImpl
+Microsoft.AspNetCore.Authentication.IClaimsTransformation
+    Singleton Microsoft.AspNetCore.Authentication.NoopClaimsTransformation
+Microsoft.AspNetCore.Authentication.ISystemClock
+    Singleton Microsoft.AspNetCore.Authentication.SystemClock
+Microsoft.AspNetCore.Authorization.AuthorizationMetrics
+    Singleton Microsoft.AspNetCore.Authorization.AuthorizationMetrics
+Microsoft.AspNetCore.Authorization.IAuthorizationEvaluator
+    Transient Microsoft.AspNetCore.Authorization.DefaultAuthorizationEvaluator
+Microsoft.AspNetCore.Authorization.IAuthorizationHandler
+    Transient Microsoft.AspNetCore.Authorization.Infrastructure.PassThroughAuthorizationHandler
+    Singleton Kingshot_Utils.Access.SiteAccessHandler
+Microsoft.AspNetCore.Authorization.IAuthorizationHandlerContextFactory
+    Transient Microsoft.AspNetCore.Authorization.DefaultAuthorizationHandlerContextFactory
+Microsoft.AspNetCore.Authorization.IAuthorizationHandlerProvider
+    Transient Microsoft.AspNetCore.Authorization.DefaultAuthorizationHandlerProvider
+Microsoft.AspNetCore.Authorization.IAuthorizationMiddlewareResultHandler
+    Transient Microsoft.AspNetCore.Authorization.Policy.AuthorizationMiddlewareResultHandler
+    Singleton Kingshot_Utils.Admin.AdminAuth+OwnerResultHandler
+Microsoft.AspNetCore.Authorization.IAuthorizationPolicyProvider
+    Transient Microsoft.AspNetCore.Authorization.DefaultAuthorizationPolicyProvider
+Microsoft.AspNetCore.Authorization.IAuthorizationService
+    Transient Microsoft.AspNetCore.Authorization.DefaultAuthorizationServiceImpl
+Microsoft.AspNetCore.Authorization.Policy.AuthorizationPolicyCache
+    Singleton Microsoft.AspNetCore.Authorization.Policy.AuthorizationPolicyCache
+Microsoft.AspNetCore.Authorization.Policy.AuthorizationPolicyMarkerService
+    Singleton Microsoft.AspNetCore.Authorization.Policy.AuthorizationPolicyMarkerService
+Microsoft.AspNetCore.Authorization.Policy.IPolicyEvaluator
+    Transient Microsoft.AspNetCore.Authorization.Policy.PolicyEvaluator
+Microsoft.AspNetCore.Components.Authorization.AuthenticationStateProvider
+    Scoped Microsoft.AspNetCore.Components.Server.ServerAuthenticationStateProvider
+Microsoft.AspNetCore.Components.ComponentsActivitySource
+    Scoped Microsoft.AspNetCore.Components.ComponentsActivitySource
+Microsoft.AspNetCore.Components.ComponentsMetrics
+    Singleton Microsoft.AspNetCore.Components.ComponentsMetrics
+Microsoft.AspNetCore.Components.Endpoints.DependencyInjection.EndpointRoutingStateProvider
+    Scoped Microsoft.AspNetCore.Components.Endpoints.DependencyInjection.EndpointRoutingStateProvider
+Microsoft.AspNetCore.Components.Endpoints.EndpointHtmlRenderer
+    Scoped Microsoft.AspNetCore.Components.Endpoints.EndpointHtmlRenderer
+Microsoft.AspNetCore.Components.Endpoints.Forms.EndpointAntiforgeryStateProvider
+    Scoped factory
+Microsoft.AspNetCore.Components.Endpoints.HttpContextFormDataProvider
+    Scoped Microsoft.AspNetCore.Components.Endpoints.HttpContextFormDataProvider
+Microsoft.AspNetCore.Components.Endpoints.IComponentPrerenderer
+    Scoped factory
+Microsoft.AspNetCore.Components.Endpoints.IRazorComponentEndpointInvoker
+    Scoped Microsoft.AspNetCore.Components.Endpoints.RazorComponentEndpointInvoker
+Microsoft.AspNetCore.Components.Endpoints.RazorComponentEndpointFactory
+    Singleton Microsoft.AspNetCore.Components.Endpoints.RazorComponentEndpointFactory
+Microsoft.AspNetCore.Components.Endpoints.RazorComponentsMarkerService
+    Singleton Microsoft.AspNetCore.Components.Endpoints.RazorComponentsMarkerService
+Microsoft.AspNetCore.Components.Endpoints.ResourcePreloadService
+    Scoped Microsoft.AspNetCore.Components.Endpoints.ResourcePreloadService
+Microsoft.AspNetCore.Components.Endpoints.ServerComponentSerializer
+    Singleton factory
+Microsoft.AspNetCore.Components.Endpoints.WebAssemblyComponentSerializer
+    Singleton Microsoft.AspNetCore.Components.Endpoints.WebAssemblyComponentSerializer
+Microsoft.AspNetCore.Components.Endpoints.WebAssemblySettingsEmitter
+    Scoped Microsoft.AspNetCore.Components.Endpoints.WebAssemblySettingsEmitter
+Microsoft.AspNetCore.Components.Forms.AntiforgeryStateProvider
+    Scoped Microsoft.AspNetCore.Components.Endpoints.Forms.EndpointAntiforgeryStateProvider
+Microsoft.AspNetCore.Components.Forms.Mapping.IFormValueMapper
+    Scoped Microsoft.AspNetCore.Components.Endpoints.HttpContextFormValueMapper
+Microsoft.AspNetCore.Components.ICascadingValueSupplier
+    Scoped Microsoft.AspNetCore.Components.Routing.SupplyParameterFromQueryValueProvider
+    Scoped Microsoft.AspNetCore.Components.Infrastructure.PersistentStateValueProvider
+    Scoped factory
+    Scoped factory
+Microsoft.AspNetCore.Components.IPersistentServiceRegistration
+    Singleton Microsoft.AspNetCore.Components.PersistentServiceRegistration`1<Microsoft.AspNetCore.Components.ResourceCollectionProvider> (instance)
+    Singleton Microsoft.AspNetCore.Components.PersistentServiceRegistration`1<Microsoft.AspNetCore.Components.Forms.AntiforgeryStateProvider> (instance)
+Microsoft.AspNetCore.Components.Infrastructure.ComponentStatePersistenceManager
+    Scoped Microsoft.AspNetCore.Components.Infrastructure.ComponentStatePersistenceManager
+Microsoft.AspNetCore.Components.Infrastructure.RazorComponentEndpointDataSourceFactory
+    Singleton Microsoft.AspNetCore.Components.Infrastructure.RazorComponentEndpointDataSourceFactory
+Microsoft.AspNetCore.Components.Infrastructure.RegisteredPersistentServiceRegistrationCollection
+    Singleton Microsoft.AspNetCore.Components.Infrastructure.RegisteredPersistentServiceRegistrationCollection
+Microsoft.AspNetCore.Components.NavigationManager
+    Scoped Microsoft.AspNetCore.Components.Endpoints.HttpNavigationManager
+Microsoft.AspNetCore.Components.PersistentComponentState
+    Scoped factory
+Microsoft.AspNetCore.Components.ResourceCollectionProvider
+    Scoped Microsoft.AspNetCore.Components.ResourceCollectionProvider
+Microsoft.AspNetCore.Components.Routing.INavigationInterception
+    Scoped Microsoft.AspNetCore.Components.Endpoints.UnsupportedNavigationInterception
+Microsoft.AspNetCore.Components.Routing.IRoutingStateProvider
+    Scoped factory
+Microsoft.AspNetCore.Components.Routing.IScrollToLocationHash
+    Scoped Microsoft.AspNetCore.Components.Endpoints.UnsupportedScrollToLocationHash
+Microsoft.AspNetCore.Components.Web.IErrorBoundaryLogger
+    Scoped Microsoft.AspNetCore.Components.Endpoints.PrerenderingErrorBoundaryLogger
+Microsoft.AspNetCore.Connections.IConnectionListenerFactory
+    Singleton Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets.SocketTransportFactory
+    Singleton Microsoft.AspNetCore.Server.Kestrel.Transport.NamedPipes.Internal.NamedPipeTransportFactory
+Microsoft.AspNetCore.Connections.IMemoryPoolFactory`1<System.Byte>
+    Singleton Microsoft.AspNetCore.Server.Kestrel.Internal.DefaultSimpleMemoryPoolFactory
+    Singleton factory
+Microsoft.AspNetCore.Connections.IMultiplexedConnectionListenerFactory
+    Singleton Microsoft.AspNetCore.Server.Kestrel.Transport.Quic.QuicTransportFactory
+Microsoft.AspNetCore.Cors.Infrastructure.ICorsPolicyProvider
+    Transient Microsoft.AspNetCore.Cors.Infrastructure.DefaultCorsPolicyProvider
+Microsoft.AspNetCore.Cors.Infrastructure.ICorsService
+    Transient Microsoft.AspNetCore.Cors.Infrastructure.CorsService
+Microsoft.AspNetCore.DataProtection.IDataProtectionProvider
+    Singleton factory
+Microsoft.AspNetCore.DataProtection.IRegistryPolicyResolver
+    Singleton Microsoft.AspNetCore.DataProtection.RegistryPolicyResolver
+Microsoft.AspNetCore.DataProtection.Infrastructure.IApplicationDiscriminator
+    Singleton Microsoft.AspNetCore.DataProtection.Internal.HostingApplicationDiscriminator
+Microsoft.AspNetCore.DataProtection.Internal.IActivator
+    Singleton Microsoft.AspNetCore.DataProtection.TypeForwardingActivator
+Microsoft.AspNetCore.DataProtection.KeyManagement.IKeyManager
+    Singleton Microsoft.AspNetCore.DataProtection.KeyManagement.XmlKeyManager
+Microsoft.AspNetCore.DataProtection.KeyManagement.Internal.IDefaultKeyResolver
+    Singleton Microsoft.AspNetCore.DataProtection.KeyManagement.DefaultKeyResolver
+Microsoft.AspNetCore.DataProtection.KeyManagement.Internal.IKeyRingProvider
+    Singleton Microsoft.AspNetCore.DataProtection.KeyManagement.KeyRingProvider
+Microsoft.AspNetCore.DataProtection.XmlEncryption.ICertificateResolver
+    Singleton Microsoft.AspNetCore.DataProtection.XmlEncryption.CertificateResolver
+Microsoft.AspNetCore.Hosting.Builder.IApplicationBuilderFactory
+    Singleton Microsoft.AspNetCore.Hosting.Builder.ApplicationBuilderFactory
+Microsoft.AspNetCore.Hosting.HostingMetrics
+    Singleton Microsoft.AspNetCore.Hosting.HostingMetrics
+Microsoft.AspNetCore.Hosting.IApplicationLifetime
+    Singleton Microsoft.AspNetCore.Hosting.GenericWebHostApplicationLifetime
+    Singleton Microsoft.AspNetCore.Hosting.GenericWebHostApplicationLifetime
+Microsoft.AspNetCore.Hosting.IHostingEnvironment
+    Singleton Microsoft.AspNetCore.Hosting.HostingEnvironment (instance)
+    Singleton Microsoft.AspNetCore.Hosting.HostingEnvironment (instance)
+Microsoft.AspNetCore.Hosting.IStartupFilter
+    Transient Microsoft.AspNetCore.HostFilteringStartupFilter
+    Transient Microsoft.AspNetCore.ForwardedHeadersStartupFilter
+    Singleton Microsoft.AspNetCore.Mvc.Filters.MiddlewareFilterBuilderStartupFilter
+Microsoft.AspNetCore.Hosting.IWebHostEnvironment
+    Singleton Microsoft.AspNetCore.Hosting.HostingEnvironment (instance)
+    Singleton Microsoft.AspNetCore.Hosting.HostingEnvironment (instance)
+Microsoft.AspNetCore.Hosting.Server.IServer
+    Singleton Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerImpl
+    Singleton factory
+Microsoft.AspNetCore.Http.IHttpContextAccessor
+    Singleton Microsoft.AspNetCore.Http.HttpContextAccessor
+Microsoft.AspNetCore.Http.IHttpContextFactory
+    Singleton Microsoft.AspNetCore.Http.DefaultHttpContextFactory
+Microsoft.AspNetCore.Http.IMiddlewareFactory
+    Scoped Microsoft.AspNetCore.Http.MiddlewareFactory
+Microsoft.AspNetCore.Http.IProblemDetailsWriter
+    Singleton Microsoft.AspNetCore.Mvc.Infrastructure.DefaultApiProblemDetailsWriter
+Microsoft.AspNetCore.MemoryPoolMetrics
+    Singleton Microsoft.AspNetCore.MemoryPoolMetrics
+    Singleton Microsoft.AspNetCore.MemoryPoolMetrics
+Microsoft.AspNetCore.Mvc.Abstractions.IActionDescriptorProvider
+    Transient Microsoft.AspNetCore.Mvc.ApplicationModels.ControllerActionDescriptorProvider
+Microsoft.AspNetCore.Mvc.Abstractions.IActionInvokerProvider
+    Transient Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvokerProvider
+Microsoft.AspNetCore.Mvc.ActionConstraints.ActionConstraintCache
+    Singleton Microsoft.AspNetCore.Mvc.ActionConstraints.ActionConstraintCache
+Microsoft.AspNetCore.Mvc.ActionConstraints.IActionConstraintProvider
+    Transient Microsoft.AspNetCore.Mvc.ActionConstraints.DefaultActionConstraintProvider
+Microsoft.AspNetCore.Mvc.ApiExplorer.IApiDescriptionGroupCollectionProvider
+    Singleton factory
+Microsoft.AspNetCore.Mvc.ApiExplorer.IApiDescriptionProvider
+    Transient Microsoft.AspNetCore.Mvc.ApiExplorer.DefaultApiDescriptionProvider
+Microsoft.AspNetCore.Mvc.ApplicationModels.ApplicationModelFactory
+    Singleton Microsoft.AspNetCore.Mvc.ApplicationModels.ApplicationModelFactory
+Microsoft.AspNetCore.Mvc.ApplicationModels.IApplicationModelProvider
+    Transient Microsoft.AspNetCore.Mvc.ApplicationModels.DefaultApplicationModelProvider
+    Transient Microsoft.AspNetCore.Mvc.ApplicationModels.ApiBehaviorApplicationModelProvider
+    Transient Microsoft.AspNetCore.Mvc.ApplicationModels.AuthorizationApplicationModelProvider
+    Transient Microsoft.AspNetCore.Mvc.Cors.CorsApplicationModelProvider
+    Transient Microsoft.AspNetCore.Mvc.ViewFeatures.Filters.TempDataApplicationModelProvider
+    Transient Microsoft.AspNetCore.Mvc.ViewFeatures.Filters.ViewDataAttributeApplicationModelProvider
+    Transient Microsoft.AspNetCore.Mvc.ApplicationModels.AntiforgeryApplicationModelProvider
+Microsoft.AspNetCore.Mvc.ApplicationParts.ApplicationPartManager
+    Singleton Microsoft.AspNetCore.Mvc.ApplicationParts.ApplicationPartManager (instance)
+Microsoft.AspNetCore.Mvc.Controllers.IControllerActivator
+    Transient Microsoft.AspNetCore.Mvc.Controllers.DefaultControllerActivator
+Microsoft.AspNetCore.Mvc.Controllers.IControllerActivatorProvider
+    Singleton Microsoft.AspNetCore.Mvc.Controllers.ControllerActivatorProvider
+Microsoft.AspNetCore.Mvc.Controllers.IControllerFactory
+    Singleton Microsoft.AspNetCore.Mvc.Controllers.DefaultControllerFactory
+Microsoft.AspNetCore.Mvc.Controllers.IControllerFactoryProvider
+    Singleton Microsoft.AspNetCore.Mvc.Controllers.ControllerFactoryProvider
+Microsoft.AspNetCore.Mvc.Controllers.IControllerPropertyActivator
+    Transient Microsoft.AspNetCore.Mvc.Controllers.DefaultControllerPropertyActivator
+    Transient Microsoft.AspNetCore.Mvc.ViewFeatures.ViewDataDictionaryControllerPropertyActivator
+Microsoft.AspNetCore.Mvc.Cors.CorsAuthorizationFilter
+    Transient Microsoft.AspNetCore.Mvc.Cors.CorsAuthorizationFilter
+Microsoft.AspNetCore.Mvc.DataAnnotations.IValidationAttributeAdapterProvider
+    Singleton Microsoft.AspNetCore.Mvc.DataAnnotations.ValidationAttributeAdapterProvider
+Microsoft.AspNetCore.Mvc.Filters.DisableRequestSizeLimitFilter
+    Transient Microsoft.AspNetCore.Mvc.Filters.DisableRequestSizeLimitFilter
+Microsoft.AspNetCore.Mvc.Filters.IFilterProvider
+    Singleton Microsoft.AspNetCore.Mvc.Filters.DefaultFilterProvider
+Microsoft.AspNetCore.Mvc.Filters.MiddlewareFilterBuilder
+    Singleton Microsoft.AspNetCore.Mvc.Filters.MiddlewareFilterBuilder
+Microsoft.AspNetCore.Mvc.Filters.MiddlewareFilterConfigurationProvider
+    Singleton Microsoft.AspNetCore.Mvc.Filters.MiddlewareFilterConfigurationProvider
+Microsoft.AspNetCore.Mvc.Filters.RequestFormLimitsFilter
+    Transient Microsoft.AspNetCore.Mvc.Filters.RequestFormLimitsFilter
+Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter
+    Transient Microsoft.AspNetCore.Mvc.Filters.RequestSizeLimitFilter
+Microsoft.AspNetCore.Mvc.Formatters.FormatFilter
+    Singleton Microsoft.AspNetCore.Mvc.Formatters.FormatFilter
+Microsoft.AspNetCore.Mvc.IViewComponentHelper
+    Transient Microsoft.AspNetCore.Mvc.ViewComponents.DefaultViewComponentHelper
+Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionEndpointDataSourceFactory
+    Singleton Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionEndpointDataSourceFactory
+Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvokerCache
+    Singleton Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvokerCache
+Microsoft.AspNetCore.Mvc.Infrastructure.IActionDescriptorCollectionProvider
+    Singleton Microsoft.AspNetCore.Mvc.Infrastructure.DefaultActionDescriptorCollectionProvider
+Microsoft.AspNetCore.Mvc.Infrastructure.IActionInvokerFactory
+    Singleton Microsoft.AspNetCore.Mvc.Infrastructure.ActionInvokerFactory
+Microsoft.AspNetCore.Mvc.Infrastructure.IActionResultExecutor`1<Microsoft.AspNetCore.Mvc.ContentResult>
+    Singleton Microsoft.AspNetCore.Mvc.Infrastructure.ContentResultExecutor
+Microsoft.AspNetCore.Mvc.Infrastructure.IActionResultExecutor`1<Microsoft.AspNetCore.Mvc.FileContentResult>
+    Singleton Microsoft.AspNetCore.Mvc.Infrastructure.FileContentResultExecutor
+Microsoft.AspNetCore.Mvc.Infrastructure.IActionResultExecutor`1<Microsoft.AspNetCore.Mvc.FileStreamResult>
+    Singleton Microsoft.AspNetCore.Mvc.Infrastructure.FileStreamResultExecutor
+Microsoft.AspNetCore.Mvc.Infrastructure.IActionResultExecutor`1<Microsoft.AspNetCore.Mvc.JsonResult>
+    Singleton Microsoft.AspNetCore.Mvc.Infrastructure.SystemTextJsonResultExecutor
+Microsoft.AspNetCore.Mvc.Infrastructure.IActionResultExecutor`1<Microsoft.AspNetCore.Mvc.LocalRedirectResult>
+    Singleton Microsoft.AspNetCore.Mvc.Infrastructure.LocalRedirectResultExecutor
+Microsoft.AspNetCore.Mvc.Infrastructure.IActionResultExecutor`1<Microsoft.AspNetCore.Mvc.ObjectResult>
+    Singleton Microsoft.AspNetCore.Mvc.Infrastructure.ObjectResultExecutor
+Microsoft.AspNetCore.Mvc.Infrastructure.IActionResultExecutor`1<Microsoft.AspNetCore.Mvc.PartialViewResult>
+    Singleton Microsoft.AspNetCore.Mvc.ViewFeatures.PartialViewResultExecutor
+Microsoft.AspNetCore.Mvc.Infrastructure.IActionResultExecutor`1<Microsoft.AspNetCore.Mvc.PhysicalFileResult>
+    Singleton Microsoft.AspNetCore.Mvc.Infrastructure.PhysicalFileResultExecutor
+Microsoft.AspNetCore.Mvc.Infrastructure.IActionResultExecutor`1<Microsoft.AspNetCore.Mvc.RedirectResult>
+    Singleton Microsoft.AspNetCore.Mvc.Infrastructure.RedirectResultExecutor
+Microsoft.AspNetCore.Mvc.Infrastructure.IActionResultExecutor`1<Microsoft.AspNetCore.Mvc.RedirectToActionResult>
+    Singleton Microsoft.AspNetCore.Mvc.Infrastructure.RedirectToActionResultExecutor
+Microsoft.AspNetCore.Mvc.Infrastructure.IActionResultExecutor`1<Microsoft.AspNetCore.Mvc.RedirectToPageResult>
+    Singleton Microsoft.AspNetCore.Mvc.Infrastructure.RedirectToPageResultExecutor
+Microsoft.AspNetCore.Mvc.Infrastructure.IActionResultExecutor`1<Microsoft.AspNetCore.Mvc.RedirectToRouteResult>
+    Singleton Microsoft.AspNetCore.Mvc.Infrastructure.RedirectToRouteResultExecutor
+Microsoft.AspNetCore.Mvc.Infrastructure.IActionResultExecutor`1<Microsoft.AspNetCore.Mvc.ViewComponentResult>
+    Singleton Microsoft.AspNetCore.Mvc.ViewFeatures.ViewComponentResultExecutor
+Microsoft.AspNetCore.Mvc.Infrastructure.IActionResultExecutor`1<Microsoft.AspNetCore.Mvc.ViewResult>
+    Singleton Microsoft.AspNetCore.Mvc.ViewFeatures.ViewResultExecutor
+Microsoft.AspNetCore.Mvc.Infrastructure.IActionResultExecutor`1<Microsoft.AspNetCore.Mvc.VirtualFileResult>
+    Singleton Microsoft.AspNetCore.Mvc.Infrastructure.VirtualFileResultExecutor
+Microsoft.AspNetCore.Mvc.Infrastructure.IActionResultTypeMapper
+    Singleton Microsoft.AspNetCore.Mvc.Infrastructure.ActionResultTypeMapper
+Microsoft.AspNetCore.Mvc.Infrastructure.IActionSelector
+    Singleton Microsoft.AspNetCore.Mvc.Infrastructure.ActionSelector
+Microsoft.AspNetCore.Mvc.Infrastructure.IClientErrorFactory
+    Singleton Microsoft.AspNetCore.Mvc.Infrastructure.ProblemDetailsClientErrorFactory
+Microsoft.AspNetCore.Mvc.Infrastructure.IHttpRequestStreamReaderFactory
+    Singleton Microsoft.AspNetCore.Mvc.Infrastructure.MemoryPoolHttpRequestStreamReaderFactory
+Microsoft.AspNetCore.Mvc.Infrastructure.IHttpResponseStreamWriterFactory
+    Singleton Microsoft.AspNetCore.Mvc.Infrastructure.MemoryPoolHttpResponseStreamWriterFactory
+Microsoft.AspNetCore.Mvc.Infrastructure.ITypeActivatorCache
+    Singleton Microsoft.AspNetCore.Mvc.Infrastructure.TypeActivatorCache
+Microsoft.AspNetCore.Mvc.Infrastructure.OrderedEndpointsSequenceProviderCache
+    Singleton Microsoft.AspNetCore.Mvc.Infrastructure.OrderedEndpointsSequenceProviderCache
+Microsoft.AspNetCore.Mvc.Infrastructure.OutputFormatterSelector
+    Singleton Microsoft.AspNetCore.Mvc.Infrastructure.DefaultOutputFormatterSelector
+Microsoft.AspNetCore.Mvc.Infrastructure.ProblemDetailsFactory
+    Singleton Microsoft.AspNetCore.Mvc.Infrastructure.DefaultProblemDetailsFactory
+Microsoft.AspNetCore.Mvc.ModelBinding.IModelBinderFactory
+    Singleton Microsoft.AspNetCore.Mvc.ModelBinding.ModelBinderFactory
+Microsoft.AspNetCore.Mvc.ModelBinding.IModelMetadataProvider
+    Singleton Microsoft.AspNetCore.Mvc.ModelBinding.Metadata.DefaultModelMetadataProvider
+Microsoft.AspNetCore.Mvc.ModelBinding.Metadata.ICompositeMetadataDetailsProvider
+    Transient factory
+Microsoft.AspNetCore.Mvc.ModelBinding.ParameterBinder
+    Singleton Microsoft.AspNetCore.Mvc.ModelBinding.ParameterBinder
+Microsoft.AspNetCore.Mvc.ModelBinding.Validation.ClientValidatorCache
+    Singleton Microsoft.AspNetCore.Mvc.ModelBinding.Validation.ClientValidatorCache
+Microsoft.AspNetCore.Mvc.ModelBinding.Validation.IObjectModelValidator
+    Singleton factory
+Microsoft.AspNetCore.Mvc.Razor.Compilation.IViewCompilerProvider
+    Singleton Microsoft.AspNetCore.Mvc.Razor.Compilation.DefaultViewCompilerProvider
+Microsoft.AspNetCore.Mvc.Razor.IRazorPageActivator
+    Singleton Microsoft.AspNetCore.Mvc.Razor.RazorPageActivator
+Microsoft.AspNetCore.Mvc.Razor.IRazorPageFactoryProvider
+    Transient Microsoft.AspNetCore.Mvc.Razor.Compilation.DefaultRazorPageFactoryProvider
+Microsoft.AspNetCore.Mvc.Razor.IRazorViewEngine
+    Singleton Microsoft.AspNetCore.Mvc.Razor.RazorViewEngine
+Microsoft.AspNetCore.Mvc.Razor.ITagHelperActivator
+    Singleton Microsoft.AspNetCore.Mvc.Razor.Infrastructure.DefaultTagHelperActivator
+Microsoft.AspNetCore.Mvc.Razor.ITagHelperFactory
+    Singleton Microsoft.AspNetCore.Mvc.Razor.DefaultTagHelperFactory
+Microsoft.AspNetCore.Mvc.Razor.Infrastructure.TagHelperMemoryCacheProvider
+    Singleton Microsoft.AspNetCore.Mvc.Razor.Infrastructure.TagHelperMemoryCacheProvider
+Microsoft.AspNetCore.Mvc.Razor.TagHelpers.ITagHelperComponentManager
+    Scoped Microsoft.AspNetCore.Mvc.Razor.TagHelperComponentManager
+Microsoft.AspNetCore.Mvc.Razor.TagHelpers.ITagHelperComponentPropertyActivator
+    Singleton Microsoft.AspNetCore.Mvc.Razor.TagHelpers.TagHelperComponentPropertyActivator
+Microsoft.AspNetCore.Mvc.Rendering.IHtmlHelper
+    Transient Microsoft.AspNetCore.Mvc.ViewFeatures.HtmlHelper
+Microsoft.AspNetCore.Mvc.Rendering.IHtmlHelper`1<TModel>
+    Transient Microsoft.AspNetCore.Mvc.ViewFeatures.HtmlHelper`1<TModel>
+Microsoft.AspNetCore.Mvc.Rendering.IJsonHelper
+    Singleton Microsoft.AspNetCore.Mvc.Rendering.SystemTextJsonHelper
+Microsoft.AspNetCore.Mvc.Routing.ActionEndpointFactory
+    Singleton Microsoft.AspNetCore.Mvc.Routing.ActionEndpointFactory
+Microsoft.AspNetCore.Mvc.Routing.ControllerActionEndpointDataSourceIdProvider
+    Singleton Microsoft.AspNetCore.Mvc.Routing.ControllerActionEndpointDataSourceIdProvider
+Microsoft.AspNetCore.Mvc.Routing.DynamicControllerEndpointSelectorCache
+    Singleton Microsoft.AspNetCore.Mvc.Routing.DynamicControllerEndpointSelectorCache
+Microsoft.AspNetCore.Mvc.Routing.IRequestDelegateFactory
+    Singleton Microsoft.AspNetCore.Mvc.Routing.ControllerRequestDelegateFactory
+Microsoft.AspNetCore.Mvc.Routing.IUrlHelperFactory
+    Singleton Microsoft.AspNetCore.Mvc.Routing.UrlHelperFactory
+Microsoft.AspNetCore.Mvc.Routing.MvcAttributeRouteHandler
+    Transient Microsoft.AspNetCore.Mvc.Routing.MvcAttributeRouteHandler
+Microsoft.AspNetCore.Mvc.Routing.MvcRouteHandler
+    Singleton Microsoft.AspNetCore.Mvc.Routing.MvcRouteHandler
+Microsoft.AspNetCore.Mvc.TagHelpers.Cache.IDistributedCacheTagHelperFormatter
+    Singleton Microsoft.AspNetCore.Mvc.TagHelpers.Cache.DistributedCacheTagHelperFormatter
+Microsoft.AspNetCore.Mvc.TagHelpers.Cache.IDistributedCacheTagHelperService
+    Singleton Microsoft.AspNetCore.Mvc.TagHelpers.Cache.DistributedCacheTagHelperService
+Microsoft.AspNetCore.Mvc.TagHelpers.Cache.IDistributedCacheTagHelperStorage
+    Singleton Microsoft.AspNetCore.Mvc.TagHelpers.Cache.DistributedCacheTagHelperStorage
+Microsoft.AspNetCore.Mvc.TagHelpers.CacheTagHelperMemoryCacheFactory
+    Singleton Microsoft.AspNetCore.Mvc.TagHelpers.CacheTagHelperMemoryCacheFactory
+Microsoft.AspNetCore.Mvc.ViewComponents.IViewComponentActivator
+    Singleton Microsoft.AspNetCore.Mvc.ViewComponents.DefaultViewComponentActivator
+Microsoft.AspNetCore.Mvc.ViewComponents.IViewComponentDescriptorCollectionProvider
+    Singleton Microsoft.AspNetCore.Mvc.ViewComponents.DefaultViewComponentDescriptorCollectionProvider
+Microsoft.AspNetCore.Mvc.ViewComponents.IViewComponentDescriptorProvider
+    Transient Microsoft.AspNetCore.Mvc.ViewComponents.DefaultViewComponentDescriptorProvider
+Microsoft.AspNetCore.Mvc.ViewComponents.IViewComponentFactory
+    Singleton Microsoft.AspNetCore.Mvc.ViewComponents.DefaultViewComponentFactory
+Microsoft.AspNetCore.Mvc.ViewComponents.IViewComponentInvokerFactory
+    Singleton Microsoft.AspNetCore.Mvc.ViewComponents.DefaultViewComponentInvokerFactory
+Microsoft.AspNetCore.Mvc.ViewComponents.IViewComponentSelector
+    Singleton Microsoft.AspNetCore.Mvc.ViewComponents.DefaultViewComponentSelector
+Microsoft.AspNetCore.Mvc.ViewComponents.ViewComponentInvokerCache
+    Singleton Microsoft.AspNetCore.Mvc.ViewComponents.ViewComponentInvokerCache
+Microsoft.AspNetCore.Mvc.ViewEngines.ICompositeViewEngine
+    Singleton Microsoft.AspNetCore.Mvc.ViewEngines.CompositeViewEngine
+Microsoft.AspNetCore.Mvc.ViewFeatures.Buffers.IViewBufferScope
+    Scoped Microsoft.AspNetCore.Mvc.ViewFeatures.Buffers.MemoryPoolViewBufferScope
+Microsoft.AspNetCore.Mvc.ViewFeatures.Filters.AutoValidateAntiforgeryTokenAuthorizationFilter
+    Singleton Microsoft.AspNetCore.Mvc.ViewFeatures.Filters.AutoValidateAntiforgeryTokenAuthorizationFilter
+Microsoft.AspNetCore.Mvc.ViewFeatures.Filters.ControllerSaveTempDataPropertyFilter
+    Transient Microsoft.AspNetCore.Mvc.ViewFeatures.Filters.ControllerSaveTempDataPropertyFilter
+Microsoft.AspNetCore.Mvc.ViewFeatures.Filters.SaveTempDataFilter
+    Singleton Microsoft.AspNetCore.Mvc.ViewFeatures.Filters.SaveTempDataFilter
+Microsoft.AspNetCore.Mvc.ViewFeatures.Filters.ValidateAntiforgeryTokenAuthorizationFilter
+    Singleton Microsoft.AspNetCore.Mvc.ViewFeatures.Filters.ValidateAntiforgeryTokenAuthorizationFilter
+Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider
+    Singleton Microsoft.AspNetCore.Mvc.Razor.Infrastructure.DefaultFileVersionProvider
+Microsoft.AspNetCore.Mvc.ViewFeatures.IHtmlGenerator
+    Singleton Microsoft.AspNetCore.Mvc.ViewFeatures.DefaultHtmlGenerator
+Microsoft.AspNetCore.Mvc.ViewFeatures.IModelExpressionProvider
+    Singleton factory
+Microsoft.AspNetCore.Mvc.ViewFeatures.ITempDataDictionaryFactory
+    Singleton Microsoft.AspNetCore.Mvc.ViewFeatures.TempDataDictionaryFactory
+Microsoft.AspNetCore.Mvc.ViewFeatures.ITempDataProvider
+    Singleton Microsoft.AspNetCore.Mvc.ViewFeatures.CookieTempDataProvider
+Microsoft.AspNetCore.Mvc.ViewFeatures.Infrastructure.TempDataSerializer
+    Singleton Microsoft.AspNetCore.Mvc.ViewFeatures.Infrastructure.DefaultTempDataSerializer
+Microsoft.AspNetCore.Mvc.ViewFeatures.ModelExpressionProvider
+    Singleton Microsoft.AspNetCore.Mvc.ViewFeatures.ModelExpressionProvider
+Microsoft.AspNetCore.Mvc.ViewFeatures.ValidationHtmlAttributeProvider
+    Singleton Microsoft.AspNetCore.Mvc.ViewFeatures.DefaultValidationHtmlAttributeProvider
+Microsoft.AspNetCore.RateLimiting.RateLimitingMetrics
+    Singleton Microsoft.AspNetCore.RateLimiting.RateLimitingMetrics
+Microsoft.AspNetCore.Routing.EndpointDataSource
+    Singleton factory
+Microsoft.AspNetCore.Routing.IEndpointAddressScheme`1<Microsoft.AspNetCore.Routing.RouteValuesAddress>
+    Singleton Microsoft.AspNetCore.Routing.RouteValuesAddressScheme
+Microsoft.AspNetCore.Routing.IEndpointAddressScheme`1<System.String>
+    Singleton Microsoft.AspNetCore.Routing.EndpointNameAddressScheme
+Microsoft.AspNetCore.Routing.IInlineConstraintResolver
+    Transient Microsoft.AspNetCore.Routing.DefaultInlineConstraintResolver
+Microsoft.AspNetCore.Routing.Internal.DfaGraphWriter
+    Singleton Microsoft.AspNetCore.Routing.Internal.DfaGraphWriter
+Microsoft.AspNetCore.Routing.LinkGenerator
+    Singleton Microsoft.AspNetCore.Routing.DefaultLinkGenerator
+Microsoft.AspNetCore.Routing.LinkParser
+    Singleton Microsoft.AspNetCore.Routing.DefaultLinkParser
+Microsoft.AspNetCore.Routing.MatcherPolicy
+    Singleton Microsoft.AspNetCore.Routing.Matching.HttpMethodMatcherPolicy
+    Singleton Microsoft.AspNetCore.Routing.Matching.HostMatcherPolicy
+    Singleton Microsoft.AspNetCore.Routing.Matching.AcceptsMatcherPolicy
+    Singleton Microsoft.AspNetCore.Routing.Matching.ContentEncodingNegotiationMatcherPolicy
+    Singleton Microsoft.AspNetCore.Mvc.Routing.ActionConstraintMatcherPolicy
+    Singleton Microsoft.AspNetCore.Mvc.Routing.DynamicControllerEndpointMatcherPolicy
+Microsoft.AspNetCore.Routing.Matching.DataSourceDependentMatcher+Lifetime
+    Transient Microsoft.AspNetCore.Routing.Matching.DataSourceDependentMatcher+Lifetime
+Microsoft.AspNetCore.Routing.Matching.DfaMatcherBuilder
+    Transient Microsoft.AspNetCore.Routing.Matching.DfaMatcherBuilder
+Microsoft.AspNetCore.Routing.Matching.EndpointMetadataComparer
+    Singleton factory
+Microsoft.AspNetCore.Routing.Matching.EndpointSelector
+    Singleton Microsoft.AspNetCore.Routing.Matching.DefaultEndpointSelector
+Microsoft.AspNetCore.Routing.Matching.MatcherFactory
+    Singleton Microsoft.AspNetCore.Routing.Matching.DfaMatcherFactory
+Microsoft.AspNetCore.Routing.ParameterPolicyFactory
+    Singleton Microsoft.AspNetCore.Routing.DefaultParameterPolicyFactory
+Microsoft.AspNetCore.Routing.Patterns.RoutePatternTransformer
+    Singleton Microsoft.AspNetCore.Routing.Patterns.DefaultRoutePatternTransformer
+Microsoft.AspNetCore.Routing.RoutingMarkerService
+    Singleton Microsoft.AspNetCore.Routing.RoutingMarkerService
+Microsoft.AspNetCore.Routing.RoutingMetrics
+    Singleton Microsoft.AspNetCore.Routing.RoutingMetrics
+Microsoft.AspNetCore.Routing.Template.TemplateBinderFactory
+    Singleton Microsoft.AspNetCore.Routing.Template.DefaultTemplateBinderFactory
+Microsoft.AspNetCore.Routing.Tree.TreeRouteBuilder
+    Transient factory
+Microsoft.AspNetCore.Server.Kestrel.Core.HttpsConfigurationService+IInitializer
+    Singleton Microsoft.AspNetCore.Server.Kestrel.Core.HttpsConfigurationService+Initializer
+Microsoft.AspNetCore.Server.Kestrel.Core.IHttpsConfigurationService
+    Singleton Microsoft.AspNetCore.Server.Kestrel.Core.HttpsConfigurationService
+Microsoft.AspNetCore.Server.Kestrel.Core.Internal.Infrastructure.IHeartbeatHandler
+    Singleton factory
+Microsoft.AspNetCore.Server.Kestrel.Core.Internal.Infrastructure.KestrelMetrics
+    Singleton Microsoft.AspNetCore.Server.Kestrel.Core.Internal.Infrastructure.KestrelMetrics
+Microsoft.AspNetCore.Server.Kestrel.Core.Internal.PinnedBlockMemoryPoolFactory
+    Singleton Microsoft.AspNetCore.Server.Kestrel.Core.Internal.PinnedBlockMemoryPoolFactory
+Microsoft.Extensions.Caching.Distributed.IDistributedCache
+    Singleton Microsoft.Extensions.Caching.Distributed.MemoryDistributedCache
+Microsoft.Extensions.Caching.Memory.IMemoryCache
+    Singleton Microsoft.Extensions.Caching.Memory.MemoryCache
+Microsoft.Extensions.Configuration.IConfiguration
+    Singleton factory
+Microsoft.Extensions.DependencyInjection.DefaultHttpClientConfigurationTracker
+    Singleton Microsoft.Extensions.DependencyInjection.DefaultHttpClientConfigurationTracker (instance)
+Microsoft.Extensions.DependencyInjection.HttpClientMappingRegistry
+    Singleton Microsoft.Extensions.DependencyInjection.HttpClientMappingRegistry (instance)
+Microsoft.Extensions.DependencyInjection.MvcMarkerService
+    Singleton Microsoft.Extensions.DependencyInjection.MvcMarkerService
+Microsoft.Extensions.Diagnostics.Metrics.Configuration.IMetricListenerConfigurationFactory
+    Singleton Microsoft.Extensions.Diagnostics.Metrics.Configuration.MetricListenerConfigurationFactory
+Microsoft.Extensions.Diagnostics.Metrics.Configuration.MetricsConfiguration
+    Singleton Microsoft.Extensions.Diagnostics.Metrics.Configuration.MetricsConfiguration (instance)
+Microsoft.Extensions.Diagnostics.Metrics.MetricsSubscriptionManager
+    Singleton Microsoft.Extensions.Diagnostics.Metrics.MetricsSubscriptionManager
+Microsoft.Extensions.Hosting.HostBuilderContext
+    Singleton Microsoft.Extensions.Hosting.HostBuilderContext (instance)
+Microsoft.Extensions.Hosting.IApplicationLifetime
+    Singleton factory
+Microsoft.Extensions.Hosting.IHost
+    Singleton factory
+Microsoft.Extensions.Hosting.IHostApplicationLifetime
+    Singleton Microsoft.Extensions.Hosting.Internal.ApplicationLifetime
+Microsoft.Extensions.Hosting.IHostEnvironment
+    Singleton Microsoft.Extensions.Hosting.Internal.HostingEnvironment (instance)
+Microsoft.Extensions.Hosting.IHostLifetime
+    Singleton Microsoft.Extensions.Hosting.Internal.ConsoleLifetime
+Microsoft.Extensions.Hosting.IHostedService
+    Singleton OpenTelemetry.Extensions.Hosting.Implementation.TelemetryHostedService
+    Singleton Microsoft.AspNetCore.DataProtection.Internal.DataProtectionHostedService
+    Singleton factory
+    Singleton factory
+    Singleton Kingshot_Utils.Search.SearchBackfill
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton factory
+    Singleton Kingshot_Utils.MightPulse.Storage.HomeRefreshJob
+    Singleton factory
+    Singleton factory
+    Singleton Microsoft.AspNetCore.Hosting.GenericWebHostService
+Microsoft.Extensions.Hosting.IHostingEnvironment
+    Singleton Microsoft.Extensions.Hosting.Internal.HostingEnvironment (instance)
+Microsoft.Extensions.Http.Cache<TClient>
+    Singleton Microsoft.Extensions.Http.Cache<TClient>
+Microsoft.Extensions.Http.DefaultHttpClientFactory
+    Singleton Microsoft.Extensions.Http.DefaultHttpClientFactory
+Microsoft.Extensions.Http.HttpMessageHandlerBuilder
+    Transient Microsoft.Extensions.Http.DefaultHttpMessageHandlerBuilder
+Microsoft.Extensions.Http.IHttpMessageHandlerBuilderFilter
+    Singleton Microsoft.Extensions.Http.LoggingHttpMessageHandlerBuilderFilter
+    Singleton Microsoft.Extensions.Http.MetricsFactoryHttpMessageHandlerFilter
+Microsoft.Extensions.Http.ITypedHttpClientFactory`1<TClient>
+    Transient Microsoft.Extensions.Http.DefaultTypedHttpClientFactory`1<TClient>
+Microsoft.Extensions.Localization.IStringLocalizerFactory
+    Singleton Microsoft.Extensions.Localization.ResourceManagerStringLocalizerFactory
+Microsoft.Extensions.Localization.IStringLocalizer`1<T>
+    Transient Microsoft.Extensions.Localization.StringLocalizer`1<TResourceSource>
+Microsoft.Extensions.Logging.Configuration.ILoggerProviderConfigurationFactory
+    Singleton Microsoft.Extensions.Logging.Configuration.LoggerProviderConfigurationFactory
+Microsoft.Extensions.Logging.Configuration.ILoggerProviderConfiguration`1<T>
+    Singleton Microsoft.Extensions.Logging.Configuration.LoggerProviderConfiguration`1<T>
+Microsoft.Extensions.Logging.Configuration.LoggingConfiguration
+    Singleton Microsoft.Extensions.Logging.Configuration.LoggingConfiguration (instance)
+Microsoft.Extensions.Logging.Console.ConsoleFormatter
+    Singleton Microsoft.Extensions.Logging.Console.JsonConsoleFormatter
+    Singleton Microsoft.Extensions.Logging.Console.SystemdConsoleFormatter
+    Singleton Microsoft.Extensions.Logging.Console.SimpleConsoleFormatter
+Microsoft.Extensions.Logging.EventSource.LoggingEventSource
+    Singleton Microsoft.Extensions.Logging.EventSource.LoggingEventSource (instance)
+Microsoft.Extensions.Logging.ILoggerFactory
+    Singleton Microsoft.Extensions.Logging.LoggerFactory
+Microsoft.Extensions.Logging.ILoggerProvider
+    Singleton Microsoft.Extensions.Logging.Console.ConsoleLoggerProvider
+    Singleton Microsoft.Extensions.Logging.Debug.DebugLoggerProvider
+    Singleton Microsoft.Extensions.Logging.EventSource.EventSourceLoggerProvider
+    Singleton Microsoft.Extensions.Logging.EventLog.EventLogLoggerProvider
+    Singleton Kingshot_Utils.Diagnostics.DbLoggerProvider
+Microsoft.Extensions.Logging.ILogger`1<TCategoryName>
+    Singleton Microsoft.Extensions.Logging.Logger`1<T>
+Microsoft.Extensions.ObjectPool.ObjectPoolProvider
+    Singleton Microsoft.Extensions.ObjectPool.DefaultObjectPoolProvider
+Microsoft.Extensions.ObjectPool.ObjectPool`1<Microsoft.AspNetCore.Antiforgery.AntiforgerySerializationContext>
+    Singleton factory
+Microsoft.Extensions.ObjectPool.ObjectPool`1<Microsoft.AspNetCore.Routing.UriBuildingContext>
+    Singleton factory
+Microsoft.Extensions.Options.IConfigureOptions`1<AspNet.Security.OAuth.Discord.DiscordAuthenticationOptions>
+    Singleton Microsoft.Extensions.Options.ConfigureNamedOptions`1<AspNet.Security.OAuth.Discord.DiscordAuthenticationOptions> (instance)
+Microsoft.Extensions.Options.IConfigureOptions`1<Kingshot_Utils.MightPulse.MightPulseOptions>
+    Singleton Microsoft.Extensions.Options.NamedConfigureFromConfigurationOptions`1<Kingshot_Utils.MightPulse.MightPulseOptions> (instance)
+Microsoft.Extensions.Options.IConfigureOptions`1<Microsoft.AspNetCore.Antiforgery.AntiforgeryOptions>
+    Transient Microsoft.AspNetCore.Antiforgery.AntiforgeryOptionsSetup
+Microsoft.Extensions.Options.IConfigureOptions`1<Microsoft.AspNetCore.Authentication.AuthenticationOptions>
+    Singleton Microsoft.Extensions.Options.ConfigureNamedOptions`1<Microsoft.AspNetCore.Authentication.AuthenticationOptions> (instance)
+    Singleton Microsoft.Extensions.Options.ConfigureNamedOptions`1<Microsoft.AspNetCore.Authentication.AuthenticationOptions> (instance)
+    Singleton Microsoft.Extensions.Options.ConfigureNamedOptions`1<Microsoft.AspNetCore.Authentication.AuthenticationOptions> (instance)
+    Singleton Microsoft.Extensions.Options.ConfigureNamedOptions`1<Microsoft.AspNetCore.Authentication.AuthenticationOptions> (instance)
+    Singleton Microsoft.Extensions.Options.ConfigureNamedOptions`1<Microsoft.AspNetCore.Authentication.AuthenticationOptions> (instance)
+    Singleton Microsoft.Extensions.Options.ConfigureNamedOptions`1<Microsoft.AspNetCore.Authentication.AuthenticationOptions> (instance)
+    Singleton Microsoft.Extensions.Options.ConfigureNamedOptions`1<Microsoft.AspNetCore.Authentication.AuthenticationOptions> (instance)
+Microsoft.Extensions.Options.IConfigureOptions`1<Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationOptions>
+    Singleton Microsoft.Extensions.Options.ConfigureNamedOptions`1<Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationOptions> (instance)
+    Singleton Microsoft.Extensions.Options.ConfigureNamedOptions`1<Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationOptions> (instance)
+    Singleton Microsoft.Extensions.Options.ConfigureNamedOptions`1<Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationOptions> (instance)
+Microsoft.Extensions.Options.IConfigureOptions`1<Microsoft.AspNetCore.Authentication.Facebook.FacebookOptions>
+    Singleton Microsoft.Extensions.Options.ConfigureNamedOptions`1<Microsoft.AspNetCore.Authentication.Facebook.FacebookOptions> (instance)
+Microsoft.Extensions.Options.IConfigureOptions`1<Microsoft.AspNetCore.Authentication.Google.GoogleOptions>
+    Singleton Microsoft.Extensions.Options.ConfigureNamedOptions`1<Microsoft.AspNetCore.Authentication.Google.GoogleOptions> (instance)
+Microsoft.Extensions.Options.IConfigureOptions`1<Microsoft.AspNetCore.Authorization.AuthorizationOptions>
+    Singleton Microsoft.Extensions.Options.ConfigureNamedOptions`1<Microsoft.AspNetCore.Authorization.AuthorizationOptions> (instance)
+Microsoft.Extensions.Options.IConfigureOptions`1<Microsoft.AspNetCore.Builder.ForwardedHeadersOptions>
+    Transient Microsoft.AspNetCore.ForwardedHeadersOptionsSetup
+    Singleton Microsoft.Extensions.Options.ConfigureNamedOptions`1<Microsoft.AspNetCore.Builder.ForwardedHeadersOptions> (instance)
+Microsoft.Extensions.Options.IConfigureOptions`1<Microsoft.AspNetCore.DataProtection.DataProtectionOptions>
+    Transient Microsoft.AspNetCore.DataProtection.Internal.DataProtectionOptionsSetup
+    Singleton Microsoft.Extensions.Options.ConfigureNamedOptions`1<Microsoft.AspNetCore.DataProtection.DataProtectionOptions> (instance)
+Microsoft.Extensions.Options.IConfigureOptions`1<Microsoft.AspNetCore.DataProtection.KeyManagement.KeyManagementOptions>
+    Singleton Microsoft.AspNetCore.DataProtection.Internal.KeyManagementOptionsSetup
+    Transient factory
+Microsoft.Extensions.Options.IConfigureOptions`1<Microsoft.AspNetCore.Hosting.GenericWebHostServiceOptions>
+    Singleton Microsoft.Extensions.Options.ConfigureNamedOptions`1<Microsoft.AspNetCore.Hosting.GenericWebHostServiceOptions> (instance)
+    Singleton Microsoft.Extensions.Options.ConfigureNamedOptions`1<Microsoft.AspNetCore.Hosting.GenericWebHostServiceOptions> (instance)
+    Singleton Microsoft.Extensions.Options.ConfigureNamedOptions`1<Microsoft.AspNetCore.Hosting.GenericWebHostServiceOptions> (instance)
+Microsoft.Extensions.Options.IConfigureOptions`1<Microsoft.AspNetCore.Mvc.ApiBehaviorOptions>
+    Transient Microsoft.Extensions.DependencyInjection.ApiBehaviorOptionsSetup
+Microsoft.Extensions.Options.IConfigureOptions`1<Microsoft.AspNetCore.Mvc.MvcOptions>
+    Transient Microsoft.AspNetCore.Mvc.MvcCoreMvcOptionsSetup
+    Transient Microsoft.Extensions.DependencyInjection.MvcDataAnnotationsMvcOptionsSetup
+    Transient Microsoft.Extensions.DependencyInjection.TempDataMvcOptionsSetup
+    Singleton Microsoft.Extensions.Options.ConfigureNamedOptions`1<Microsoft.AspNetCore.Mvc.MvcOptions> (instance)
+Microsoft.Extensions.Options.IConfigureOptions`1<Microsoft.AspNetCore.Mvc.MvcViewOptions>
+    Transient Microsoft.Extensions.DependencyInjection.MvcViewOptionsSetup
+    Transient Microsoft.Extensions.DependencyInjection.MvcRazorMvcViewOptionsSetup
+Microsoft.Extensions.Options.IConfigureOptions`1<Microsoft.AspNetCore.Mvc.Razor.RazorViewEngineOptions>
+    Transient Microsoft.AspNetCore.Mvc.Razor.RazorViewEngineOptionsSetup
+    Singleton Microsoft.Extensions.Options.ConfigureNamedOptions`1<Microsoft.AspNetCore.Mvc.Razor.RazorViewEngineOptions> (instance)
+Microsoft.Extensions.Options.IConfigureOptions`1<Microsoft.AspNetCore.RateLimiting.RateLimiterOptions>
+    Singleton Microsoft.Extensions.Options.ConfigureNamedOptions`1<Microsoft.AspNetCore.RateLimiting.RateLimiterOptions> (instance)
+Microsoft.Extensions.Options.IConfigureOptions`1<Microsoft.AspNetCore.Routing.RouteHandlerOptions>
+    Transient Microsoft.AspNetCore.Routing.ConfigureRouteHandlerOptions
+Microsoft.Extensions.Options.IConfigureOptions`1<Microsoft.AspNetCore.Routing.RouteOptions>
+    Transient factory
+    Singleton Microsoft.Extensions.DependencyInjection.RegexInlineRouteConstraintSetup
+    Transient Microsoft.Extensions.DependencyInjection.MvcCoreRouteOptionsSetup
+Microsoft.Extensions.Options.IConfigureOptions`1<Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerOptions>
+    Transient Microsoft.AspNetCore.Server.Kestrel.Core.Internal.KestrelServerOptionsSetup
+    Singleton Microsoft.Extensions.Options.ConfigureNamedOptions`1<Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerOptions> (instance)
+    Singleton Microsoft.Extensions.Options.ConfigureNamedOptions`1<Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerOptions> (instance)
+Microsoft.Extensions.Options.IConfigureOptions`1<Microsoft.AspNetCore.Server.Kestrel.Transport.NamedPipes.NamedPipeTransportOptions>
+    Transient factory
+Microsoft.Extensions.Options.IConfigureOptions`1<Microsoft.AspNetCore.Server.Kestrel.Transport.Quic.QuicTransportOptions>
+    Singleton Microsoft.Extensions.Options.ConfigureNamedOptions`1<Microsoft.AspNetCore.Server.Kestrel.Transport.Quic.QuicTransportOptions> (instance)
+Microsoft.Extensions.Options.IConfigureOptions`1<Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets.SocketTransportOptions>
+    Transient factory
+Microsoft.Extensions.Options.IConfigureOptions`1<Microsoft.Extensions.DependencyInjection.MetricsServiceExtensions+NoOpOptions>
+    Singleton Microsoft.Extensions.DependencyInjection.MetricsServiceExtensions+SubscriptionActivator
+Microsoft.Extensions.Options.IConfigureOptions`1<Microsoft.Extensions.Diagnostics.Metrics.MetricsOptions>
+    Singleton Microsoft.Extensions.Diagnostics.Metrics.Configuration.MetricsConfigureOptions (instance)
+Microsoft.Extensions.Options.IConfigureOptions`1<Microsoft.Extensions.Hosting.HostOptions>
+    Singleton Microsoft.Extensions.Options.ConfigureNamedOptions`1<Microsoft.Extensions.Hosting.HostOptions> (instance)
+    Singleton Microsoft.Extensions.Options.ConfigureNamedOptions`1<Microsoft.Extensions.Hosting.HostOptions> (instance)
+Microsoft.Extensions.Options.IConfigureOptions`1<Microsoft.Extensions.Http.HttpClientFactoryOptions>
+    Singleton Microsoft.Extensions.Options.ConfigureNamedOptions`1<Microsoft.Extensions.Http.HttpClientFactoryOptions> (instance)
+    Singleton Microsoft.Extensions.Options.ConfigureNamedOptions`1<Microsoft.Extensions.Http.HttpClientFactoryOptions> (instance)
+    Singleton Microsoft.Extensions.Options.ConfigureNamedOptions`1<Microsoft.Extensions.Http.HttpClientFactoryOptions> (instance)
+    Singleton Microsoft.Extensions.Options.ConfigureNamedOptions`1<Microsoft.Extensions.Http.HttpClientFactoryOptions> (instance)
+    Transient factory
+    Singleton Microsoft.Extensions.Options.ConfigureNamedOptions`1<Microsoft.Extensions.Http.HttpClientFactoryOptions> (instance)
+    Singleton Microsoft.Extensions.Options.ConfigureNamedOptions`1<Microsoft.Extensions.Http.HttpClientFactoryOptions> (instance)
+    Singleton Microsoft.Extensions.Options.ConfigureNamedOptions`1<Microsoft.Extensions.Http.HttpClientFactoryOptions> (instance)
+    Singleton Microsoft.Extensions.Options.ConfigureNamedOptions`1<Microsoft.Extensions.Http.HttpClientFactoryOptions> (instance)
+    Singleton Microsoft.Extensions.Options.ConfigureNamedOptions`1<Microsoft.Extensions.Http.HttpClientFactoryOptions> (instance)
+    Singleton Microsoft.Extensions.Options.ConfigureNamedOptions`1<Microsoft.Extensions.Http.HttpClientFactoryOptions> (instance)
+    Singleton Microsoft.Extensions.Options.ConfigureNamedOptions`1<Microsoft.Extensions.Http.HttpClientFactoryOptions> (instance)
+Microsoft.Extensions.Options.IConfigureOptions`1<Microsoft.Extensions.Localization.LocalizationOptions>
+    Singleton Microsoft.Extensions.Options.ConfigureNamedOptions`1<Microsoft.Extensions.Localization.LocalizationOptions> (instance)
+Microsoft.Extensions.Options.IConfigureOptions`1<Microsoft.Extensions.Logging.Console.ConsoleFormatterOptions>
+    Singleton Microsoft.Extensions.Logging.ConsoleFormatterConfigureOptions
+Microsoft.Extensions.Options.IConfigureOptions`1<Microsoft.Extensions.Logging.Console.ConsoleLoggerOptions>
+    Singleton Microsoft.Extensions.Logging.ConsoleLoggerConfigureOptions
+Microsoft.Extensions.Options.IConfigureOptions`1<Microsoft.Extensions.Logging.Console.JsonConsoleFormatterOptions>
+    Singleton Microsoft.Extensions.Logging.ConsoleFormatterConfigureOptions
+Microsoft.Extensions.Options.IConfigureOptions`1<Microsoft.Extensions.Logging.Console.SimpleConsoleFormatterOptions>
+    Singleton Microsoft.Extensions.Logging.ConsoleFormatterConfigureOptions
+Microsoft.Extensions.Options.IConfigureOptions`1<Microsoft.Extensions.Logging.LoggerFactoryOptions>
+    Singleton Microsoft.Extensions.Options.ConfigureNamedOptions`1<Microsoft.Extensions.Logging.LoggerFactoryOptions> (instance)
+Microsoft.Extensions.Options.IConfigureOptions`1<Microsoft.Extensions.Logging.LoggerFilterOptions>
+    Singleton Microsoft.Extensions.Logging.DefaultLoggerLevelConfigureOptions (instance)
+    Singleton Microsoft.Extensions.Options.ConfigureNamedOptions`1<Microsoft.Extensions.Logging.LoggerFilterOptions> (instance)
+    Singleton Microsoft.Extensions.Logging.LoggerFilterConfigureOptions (instance)
+    Singleton Microsoft.Extensions.Logging.EventLogFiltersConfigureOptions
+Microsoft.Extensions.Options.IConfigureOptions`1<Microsoft.Extensions.Options.StartupValidatorOptions>
+    Transient factory
+    Transient factory
+    Transient factory
+    Transient factory
+    Transient factory
+    Transient factory
+    Transient factory
+    Transient factory
+    Transient factory
+    Transient factory
+    Transient factory
+    Transient factory
+    Transient factory
+    Transient factory
+    Transient factory
+    Transient factory
+    Transient factory
+    Transient factory
+    Transient factory
+    Transient factory
+    Transient factory
+    Transient factory
+    Transient factory
+    Transient factory
+Microsoft.Extensions.Options.IConfigureOptions`1<Microsoft.Extensions.WebEncoders.WebEncoderOptions>
+    Singleton Microsoft.Extensions.Options.ConfigureNamedOptions`1<Microsoft.Extensions.WebEncoders.WebEncoderOptions> (instance)
+Microsoft.Extensions.Options.IOptionsChangeTokenSource`1<Kingshot_Utils.MightPulse.MightPulseOptions>
+    Singleton Microsoft.Extensions.Options.ConfigurationChangeTokenSource`1<Kingshot_Utils.MightPulse.MightPulseOptions> (instance)
+Microsoft.Extensions.Options.IOptionsChangeTokenSource`1<Microsoft.AspNetCore.HostFiltering.HostFilteringOptions>
+    Singleton Microsoft.Extensions.Options.ConfigurationChangeTokenSource`1<Microsoft.AspNetCore.HostFiltering.HostFilteringOptions> (instance)
+Microsoft.Extensions.Options.IOptionsChangeTokenSource`1<Microsoft.Extensions.Diagnostics.Metrics.MetricsOptions>
+    Singleton Microsoft.Extensions.Options.ConfigurationChangeTokenSource`1<Microsoft.Extensions.Diagnostics.Metrics.MetricsOptions> (instance)
+Microsoft.Extensions.Options.IOptionsChangeTokenSource`1<Microsoft.Extensions.Logging.Console.ConsoleFormatterOptions>
+    Singleton Microsoft.Extensions.Logging.ConsoleLoggerFormatterOptionsChangeTokenSource`2<Microsoft.Extensions.Logging.Console.SystemdConsoleFormatter,Microsoft.Extensions.Logging.Console.ConsoleFormatterOptions>
+Microsoft.Extensions.Options.IOptionsChangeTokenSource`1<Microsoft.Extensions.Logging.Console.ConsoleLoggerOptions>
+    Singleton Microsoft.Extensions.Logging.Configuration.LoggerProviderOptionsChangeTokenSource`2<Microsoft.Extensions.Logging.Console.ConsoleLoggerOptions,Microsoft.Extensions.Logging.Console.ConsoleLoggerProvider>
+Microsoft.Extensions.Options.IOptionsChangeTokenSource`1<Microsoft.Extensions.Logging.Console.JsonConsoleFormatterOptions>
+    Singleton Microsoft.Extensions.Logging.ConsoleLoggerFormatterOptionsChangeTokenSource`2<Microsoft.Extensions.Logging.Console.JsonConsoleFormatter,Microsoft.Extensions.Logging.Console.JsonConsoleFormatterOptions>
+Microsoft.Extensions.Options.IOptionsChangeTokenSource`1<Microsoft.Extensions.Logging.Console.SimpleConsoleFormatterOptions>
+    Singleton Microsoft.Extensions.Logging.ConsoleLoggerFormatterOptionsChangeTokenSource`2<Microsoft.Extensions.Logging.Console.SimpleConsoleFormatter,Microsoft.Extensions.Logging.Console.SimpleConsoleFormatterOptions>
+Microsoft.Extensions.Options.IOptionsChangeTokenSource`1<Microsoft.Extensions.Logging.LoggerFilterOptions>
+    Singleton Microsoft.Extensions.Options.ConfigurationChangeTokenSource`1<Microsoft.Extensions.Logging.LoggerFilterOptions> (instance)
+    Singleton Microsoft.Extensions.Logging.EventLogFiltersConfigureOptionsChangeSource
+Microsoft.Extensions.Options.IOptionsFactory`1<OpenTelemetry.Instrumentation.AspNetCore.AspNetCoreTraceInstrumentationOptions>
+    Singleton factory
+Microsoft.Extensions.Options.IOptionsFactory`1<OpenTelemetry.Instrumentation.Http.HttpClientTraceInstrumentationOptions>
+    Singleton factory
+Microsoft.Extensions.Options.IOptionsFactory`1<OpenTelemetry.SelfDiagnostics.SelfDiagnosticsOptions>
+    Singleton factory
+Microsoft.Extensions.Options.IOptionsFactory`1<OpenTelemetry.Trace.ActivityExportProcessorOptions>
+    Singleton factory
+Microsoft.Extensions.Options.IOptionsFactory`1<OpenTelemetry.Trace.BatchExportActivityProcessorOptions>
+    Singleton factory
+Microsoft.Extensions.Options.IOptionsFactory`1<TOptions>
+    Transient Microsoft.Extensions.Options.OptionsFactory`1<TOptions>
+Microsoft.Extensions.Options.IOptionsMonitorCache`1<TOptions>
+    Singleton Microsoft.Extensions.Options.OptionsCache`1<TOptions>
+Microsoft.Extensions.Options.IOptionsMonitor`1<TOptions>
+    Singleton Microsoft.Extensions.Options.OptionsMonitor`1<TOptions>
+Microsoft.Extensions.Options.IOptionsSnapshot`1<TOptions>
+    Scoped Microsoft.Extensions.Options.OptionsManager`1<TOptions>
+Microsoft.Extensions.Options.IOptions`1<TOptions>
+    Singleton Microsoft.Extensions.Options.UnnamedOptionsManager`1<TOptions>
+Microsoft.Extensions.Options.IPostConfigureOptions`1<AspNet.Security.OAuth.Discord.DiscordAuthenticationOptions>
+    Singleton Microsoft.Extensions.DependencyInjection.OAuthPostConfigureOptions`2<AspNet.Security.OAuth.Discord.DiscordAuthenticationOptions,AspNet.Security.OAuth.Discord.DiscordAuthenticationHandler>
+    Singleton Microsoft.AspNetCore.Authentication.EnsureSignInScheme`1<AspNet.Security.OAuth.Discord.DiscordAuthenticationOptions>
+    Singleton Microsoft.AspNetCore.Authentication.PostConfigureAuthenticationSchemeOptions`1<AspNet.Security.OAuth.Discord.DiscordAuthenticationOptions>
+    Singleton factory
+Microsoft.Extensions.Options.IPostConfigureOptions`1<Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationOptions>
+    Singleton Microsoft.AspNetCore.Authentication.Cookies.PostConfigureCookieAuthenticationOptions
+    Singleton Microsoft.AspNetCore.Authentication.PostConfigureAuthenticationSchemeOptions`1<Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationOptions>
+Microsoft.Extensions.Options.IPostConfigureOptions`1<Microsoft.AspNetCore.Authentication.Facebook.FacebookOptions>
+    Singleton Microsoft.Extensions.DependencyInjection.OAuthPostConfigureOptions`2<Microsoft.AspNetCore.Authentication.Facebook.FacebookOptions,Microsoft.AspNetCore.Authentication.Facebook.FacebookHandler>
+    Singleton Microsoft.AspNetCore.Authentication.EnsureSignInScheme`1<Microsoft.AspNetCore.Authentication.Facebook.FacebookOptions>
+    Singleton Microsoft.AspNetCore.Authentication.PostConfigureAuthenticationSchemeOptions`1<Microsoft.AspNetCore.Authentication.Facebook.FacebookOptions>
+    Singleton factory
+Microsoft.Extensions.Options.IPostConfigureOptions`1<Microsoft.AspNetCore.Authentication.Google.GoogleOptions>
+    Singleton Microsoft.Extensions.DependencyInjection.OAuthPostConfigureOptions`2<Microsoft.AspNetCore.Authentication.Google.GoogleOptions,Microsoft.AspNetCore.Authentication.Google.GoogleHandler>
+    Singleton Microsoft.AspNetCore.Authentication.EnsureSignInScheme`1<Microsoft.AspNetCore.Authentication.Google.GoogleOptions>
+    Singleton Microsoft.AspNetCore.Authentication.PostConfigureAuthenticationSchemeOptions`1<Microsoft.AspNetCore.Authentication.Google.GoogleOptions>
+    Singleton factory
+Microsoft.Extensions.Options.IPostConfigureOptions`1<Microsoft.AspNetCore.Components.Endpoints.RazorComponentsServiceOptions>
+    Singleton Microsoft.Extensions.DependencyInjection.DefaultRazorComponentsServiceOptionsConfiguration
+Microsoft.Extensions.Options.IPostConfigureOptions`1<Microsoft.AspNetCore.DataProtection.KeyManagement.KeyManagementOptions>
+    Singleton Microsoft.AspNetCore.DataProtection.Internal.KeyManagementOptionsPostSetup
+Microsoft.Extensions.Options.IPostConfigureOptions`1<Microsoft.AspNetCore.HostFiltering.HostFilteringOptions>
+    Singleton Microsoft.Extensions.Options.PostConfigureOptions`1<Microsoft.AspNetCore.HostFiltering.HostFilteringOptions> (instance)
+Microsoft.Extensions.Options.IPostConfigureOptions`1<Microsoft.AspNetCore.Mvc.MvcOptions>
+    Transient Microsoft.AspNetCore.Mvc.MvcCoreMvcOptionsSetup
+Microsoft.Extensions.Options.IStartupValidator
+    Transient Microsoft.Extensions.Options.StartupValidator
+Microsoft.Extensions.Options.IValidateOptions`1<AspNet.Security.OAuth.Discord.DiscordAuthenticationOptions>
+    Singleton Microsoft.Extensions.Options.ValidateOptions`1<AspNet.Security.OAuth.Discord.DiscordAuthenticationOptions> (instance)
+Microsoft.Extensions.Options.IValidateOptions`1<Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationOptions>
+    Singleton Microsoft.Extensions.Options.ValidateOptions`1<Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationOptions> (instance)
+    Singleton Microsoft.Extensions.Options.ValidateOptions`1<Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationOptions> (instance)
+    Singleton Microsoft.Extensions.Options.ValidateOptions`1<Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationOptions> (instance)
+    Singleton Microsoft.Extensions.Options.ValidateOptions`1<Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationOptions> (instance)
+    Singleton Microsoft.Extensions.Options.ValidateOptions`1<Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationOptions> (instance)
+    Singleton Microsoft.Extensions.Options.ValidateOptions`1<Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationOptions> (instance)
+Microsoft.Extensions.Options.IValidateOptions`1<Microsoft.AspNetCore.Authentication.Facebook.FacebookOptions>
+    Singleton Microsoft.Extensions.Options.ValidateOptions`1<Microsoft.AspNetCore.Authentication.Facebook.FacebookOptions> (instance)
+Microsoft.Extensions.Options.IValidateOptions`1<Microsoft.AspNetCore.Authentication.Google.GoogleOptions>
+    Singleton Microsoft.Extensions.Options.ValidateOptions`1<Microsoft.AspNetCore.Authentication.Google.GoogleOptions> (instance)
+Microsoft.JSInterop.IJSRuntime
+    Scoped Microsoft.AspNetCore.Components.Endpoints.UnsupportedJavaScriptRuntime
+OpenTelemetry.ITelemetryHostInitializer
+    Singleton OpenTelemetry.Extensions.Hosting.Implementation.TelemetryHostInitializer
+OpenTelemetry.Instrumentation.AspNetCore.AspNetCoreInstrumentationProvider
+    Singleton OpenTelemetry.Instrumentation.AspNetCore.AspNetCoreInstrumentationProvider
+OpenTelemetry.Instrumentation.Http.HttpClientInstrumentationProvider
+    Singleton OpenTelemetry.Instrumentation.Http.HttpClientInstrumentationProvider
+OpenTelemetry.Logs.IConfigureLoggerProviderBuilder
+    Singleton OpenTelemetry.Logs.OpenTelemetryDependencyInjectionLoggingServiceCollectionExtensions+ConfigureLoggerProviderBuilderCallbackWrapper (instance)
+    Singleton OpenTelemetry.Logs.OpenTelemetryDependencyInjectionLoggingServiceCollectionExtensions+ConfigureLoggerProviderBuilderCallbackWrapper (instance)
+OpenTelemetry.Metrics.IConfigureMeterProviderBuilder
+    Singleton OpenTelemetry.Metrics.OpenTelemetryDependencyInjectionMetricsServiceCollectionExtensions+ConfigureMeterProviderBuilderCallbackWrapper (instance)
+    Singleton OpenTelemetry.Metrics.OpenTelemetryDependencyInjectionMetricsServiceCollectionExtensions+ConfigureMeterProviderBuilderCallbackWrapper (instance)
+OpenTelemetry.Trace.IConfigureTracerProviderBuilder
+    Singleton OpenTelemetry.Trace.OpenTelemetryDependencyInjectionTracingServiceCollectionExtensions+ConfigureTracerProviderBuilderCallbackWrapper (instance)
+    Singleton OpenTelemetry.Trace.OpenTelemetryDependencyInjectionTracingServiceCollectionExtensions+ConfigureTracerProviderBuilderCallbackWrapper (instance)
+    Singleton OpenTelemetry.Trace.OpenTelemetryDependencyInjectionTracingServiceCollectionExtensions+ConfigureTracerProviderBuilderCallbackWrapper (instance)
+    Singleton OpenTelemetry.Trace.OpenTelemetryDependencyInjectionTracingServiceCollectionExtensions+ConfigureTracerProviderBuilderCallbackWrapper (instance)
+    Singleton OpenTelemetry.Trace.OpenTelemetryDependencyInjectionTracingServiceCollectionExtensions+ConfigureTracerProviderBuilderCallbackWrapper (instance)
+    Singleton OpenTelemetry.Trace.OpenTelemetryDependencyInjectionTracingServiceCollectionExtensions+ConfigureTracerProviderBuilderCallbackWrapper (instance)
+    Singleton OpenTelemetry.Trace.OpenTelemetryDependencyInjectionTracingServiceCollectionExtensions+ConfigureTracerProviderBuilderCallbackWrapper (instance)
+    Singleton OpenTelemetry.Trace.OpenTelemetryDependencyInjectionTracingServiceCollectionExtensions+ConfigureTracerProviderBuilderCallbackWrapper (instance)
+    Singleton OpenTelemetry.Trace.OpenTelemetryDependencyInjectionTracingServiceCollectionExtensions+ConfigureTracerProviderBuilderCallbackWrapper (instance)
+OpenTelemetry.Trace.TracerProvider
+    Singleton factory
+OpenTelemetry.Trace.TracerProviderBuilderSdk
+    Singleton OpenTelemetry.Trace.TracerProviderBuilderSdk
+System.Buffers.ArrayPool`1<Microsoft.AspNetCore.Mvc.ViewFeatures.Buffers.ViewBufferValue>
+    Singleton System.Buffers.SharedArrayPool`1<Microsoft.AspNetCore.Mvc.ViewFeatures.Buffers.ViewBufferValue> (instance)
+System.Buffers.ArrayPool`1<System.Byte>
+    Singleton System.Buffers.SharedArrayPool`1<System.Byte> (instance)
+System.Buffers.ArrayPool`1<System.Char>
+    Singleton System.Buffers.SharedArrayPool`1<System.Char> (instance)
+System.Diagnostics.ActivitySource
+    Singleton factory
+System.Diagnostics.DiagnosticListener
+    Singleton factory
+System.Diagnostics.DiagnosticSource
+    Singleton factory
+System.Diagnostics.DistributedContextPropagator
+    Singleton System.Diagnostics.W3CPropagator (instance)
+System.Diagnostics.Metrics.IMeterFactory
+    Singleton Microsoft.Extensions.Diagnostics.Metrics.DefaultMeterFactory
+System.Net.Http.HttpClient
+    Transient factory
+System.Net.Http.IHttpClientFactory
+    Singleton factory
+System.Net.Http.IHttpMessageHandlerFactory
+    Singleton factory
+System.Text.Encodings.Web.HtmlEncoder
+    Singleton factory
+System.Text.Encodings.Web.JavaScriptEncoder
+    Singleton factory
+System.Text.Encodings.Web.UrlEncoder
+    Singleton factory
+System.TimeProvider
+    Singleton System.TimeProvider+SystemTimeProvider (instance)
+HOSTED SERVICES (start order)
+    OpenTelemetry.Extensions.Hosting.Implementation.TelemetryHostedService
+    Microsoft.AspNetCore.DataProtection.Internal.DataProtectionHostedService
+    Kingshot_Utils.Diagnostics.DbLogWriter
+    Kingshot_Utils.Features.History.SnapshotJob
+    Kingshot_Utils.Search.SearchBackfill
+    Kingshot_Utils.Crawler.CrawlerJob
+    Kingshot_Utils.Search.SearchRebuildJob
+    Kingshot_Utils.Data.Reset.DataReset
+    Kingshot_Utils.Traffic.RequestLogWriter
+    Kingshot_Utils.Features.GiftCodes.GiftCodeJob
+    Kingshot_Utils.Images.ImageStore
+    Kingshot_Utils.Features.GiftCodes.Redeem.GiftCodeRedeemJob
+    Kingshot_Utils.Features.GiftCodes.Redeem.GiftCodeExpiryJob
+    Kingshot_Utils.Features.GiftCodes.Redeem.GiftCodeRosterSync
+    Kingshot_Utils.Features.Events.EventScheduleJob
+    Kingshot_Utils.MightPulse.ApiCallLog
+    Kingshot_Utils.MightPulse.Storage.VisitorFetchLane
+    Kingshot_Utils.MightPulse.Storage.ResourceViews
+    Kingshot_Utils.MightPulse.Storage.BackgroundRefreshQueue
+    Kingshot_Utils.MightPulse.Storage.HomeRefreshJob
+    Kingshot_Utils.MightPulse.Site.SiteRequestLog
+    Kingshot_Utils.Features.GiftCodes.Runs.ClaimRunWorker
+    Microsoft.AspNetCore.Hosting.GenericWebHostService
+TRYADD RESOLVED TYPES
+    TimeProvider System.TimeProvider+SystemTimeProvider
+    SummaryCache Kingshot_Utils.Data.SummaryCache
