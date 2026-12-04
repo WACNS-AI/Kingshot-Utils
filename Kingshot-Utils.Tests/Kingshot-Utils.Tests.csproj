@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -21,6 +21,14 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+  </ItemGroup>
+
+  <!-- The stylesheet build code, without its MSBuild task, so the tests check site.css and site.min.css with it. -->
+  <PropertyGroup>
+    <DefineConstants>$(DefineConstants);SITE_CSS_NO_TASK</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\Kingshot-Utils\Build\SiteCss.cs" Link="Build\SiteCss.cs" />
   </ItemGroup>
 
   <ItemGroup>

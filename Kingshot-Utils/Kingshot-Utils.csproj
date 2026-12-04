@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+<Project Sdk="Microsoft.NET.Sdk.Web">
 
     <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>
@@ -31,34 +31,20 @@
       <CssSource Include="wwwroot/css/src/*.css;wwwroot/css/src/_order.txt" />
     </ItemGroup>
 
-    <!-- site.css is built from wwwroot/css/src (file order in _order.txt) and committed. The task writes the file only when
-         the text differs, and always with LF, so a rebuild never churns the file or the static-asset fingerprint. -->
+    <!-- site.css (readable, what the tests read) and site.min.css (no comments or spare whitespace, what the layout serves)
+         are built from wwwroot/css/src (file order in _order.txt) and committed. The code is Build/SiteCss.cs, which the
+         tests compile too; it is build input, not part of the app. -->
+    <ItemGroup>
+      <Compile Remove="Build/**" />
+    </ItemGroup>
     <UsingTask TaskName="BuildSiteCss" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
-      <ParameterGroup>
-        <SourceDir ParameterType="System.String" Required="true" />
-        <OutputFile ParameterType="System.String" Required="true" />
-      </ParameterGroup>
       <Task>
-        <Using Namespace="System.IO" />
-        <Using Namespace="System.Text" />
-        <Code Type="Fragment" Language="cs"><![CDATA[
-          var sb = new StringBuilder();
-          sb.Append("/* GENERATED FILE: do not edit. Built from wwwroot/css/src (file order in _order.txt): edit the sources, then build. */\n\n");
-          foreach (var raw in File.ReadAllLines(Path.Combine(SourceDir, "_order.txt")))
-          {
-              var name = raw.Trim();
-              if (name.Length == 0) continue;
-              sb.Append(File.ReadAllText(Path.Combine(SourceDir, name)).Replace("\r\n", "\n"));
-          }
-          var text = sb.ToString();
-          if (!File.Exists(OutputFile) || File.ReadAllText(OutputFile) != text)
-              File.WriteAllText(OutputFile, text, new UTF8Encoding(false));
-        ]]></Code>
+        <Code Type="Class" Language="cs" Source="$(MSBuildThisFileDirectory)Build/SiteCss.cs" />
       </Task>
     </UsingTask>
 
-    <Target Name="BuildSiteCss" BeforeTargets="BeforeBuild" Inputs="@(CssSource)" Outputs="wwwroot/css/site.css">
-      <BuildSiteCss SourceDir="$(MSBuildProjectDirectory)/wwwroot/css/src" OutputFile="$(MSBuildProjectDirectory)/wwwroot/css/site.css" />
+    <Target Name="BuildSiteCss" BeforeTargets="BeforeBuild" Inputs="@(CssSource);$(MSBuildThisFileDirectory)Build/SiteCss.cs" Outputs="wwwroot/css/site.css;wwwroot/css/site.min.css">
+      <BuildSiteCss SourceDir="$(MSBuildProjectDirectory)/wwwroot/css/src" OutputFile="$(MSBuildProjectDirectory)/wwwroot/css/site.css" MinifiedFile="$(MSBuildProjectDirectory)/wwwroot/css/site.min.css" />
     </Target>
 
 </Project>

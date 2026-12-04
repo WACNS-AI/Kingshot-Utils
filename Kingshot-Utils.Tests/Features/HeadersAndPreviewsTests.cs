@@ -130,7 +130,7 @@ public class HeadersAndPreviewsTests
         using var f = FactoryWith(new FakeMightPulseClient());
         using var client = Client(f);
         var html = await client.GetStringAsync("/players");
-        var css = await client.GetStringAsync("/css/site.css");
+        var css = await client.GetStringAsync("/css/site.min.css");
         var preloads = Regex.Matches(html, "<link rel=\"preload\" href=\"(/fonts/[^\"]+)\"")
             .Select(match => match.Groups[1].Value).ToList();
 
@@ -144,14 +144,14 @@ public class HeadersAndPreviewsTests
         using var f = FactoryWith(new FakeMightPulseClient());
         var client = Client(f);
         var html = await (await client.GetAsync("/players")).Content.ReadAsStringAsync();
-        var css = Regex.Match(html, "href=\"(/css/site.css\\?v=[A-Za-z0-9_-]+)\"").Groups[1].Value;
+        var css = Regex.Match(html, "href=\"(/css/site.min.css\\?v=[A-Za-z0-9_-]+)\"").Groups[1].Value;
         Assert.NotEmpty(css);
 
         var versioned = await client.GetAsync(css);
         Assert.Equal(HttpStatusCode.OK, versioned.StatusCode);
         Assert.Equal(Kingshot_Utils.Security.VersionedAssetCaching.Immutable, Header(versioned, "Cache-Control"));
 
-        var plain = await client.GetAsync("/css/site.css");
+        var plain = await client.GetAsync("/css/site.min.css");
         Assert.Equal(HttpStatusCode.OK, plain.StatusCode);
         Assert.DoesNotContain("immutable", Header(plain, "Cache-Control"));
 

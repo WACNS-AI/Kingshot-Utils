@@ -17,13 +17,13 @@ namespace Kingshot_Utils.Tests.Features;
 public class BudgetTests
 {
     /// <summary>
-    /// The stylesheet's size today. A ratchet, not a target: it fails when the file grows more than <see cref="StylesheetSlackBytes"/>
-    /// past this value, and is lowered whenever rules are deleted. The redesign's target is 70 KB raw.
+    /// The served stylesheet's size today (site.min.css, the minified build output). A ratchet, not a target: it fails when the
+    /// file grows more than <see cref="StylesheetSlackBytes"/> past this value, and is lowered whenever rules are deleted.
     /// </summary>
-    // Stage 4 task 7 deleted every rule whose classes no view, tag helper, C# class builder or script writes (SiteCssClassUsageTests
-    // keeps it that way) and folded the legacy files away: 213,375 to 193,827 bytes. What is left is in use; reaching 70 KB needs
-    // the commentary out of the committed sources (about 38 KB), a minified build output, or fewer page-specific rules.
-    private const int RecordedStylesheetBytes = 193_900;
+    // Stage 4 task 7 deleted every unused rule (SiteCssClassUsageTests keeps it that way): 213,375 to 193,827 bytes of site.css.
+    // Serving the minified output (no comments or spare whitespace) took what a visitor downloads to 132,907 bytes. The rest of the
+    // way to 70 KB is fewer page-specific rules: see docs/css-budget.md.
+    private const int RecordedStylesheetBytes = 132_950;
 
     private const int StylesheetSlackBytes = 2 * 1024;
 
@@ -72,21 +72,25 @@ public class BudgetTests
     }
 
     internal static IEnumerable<string> Imports(string file) =>
-        Regex.Matches(File.ReadAllText(file), "^import\\s+(?:[^\"]*from\\s+)?\"([^\"]+)\"", RegexOptions.Multiline).Select(m => m.Groups[1].Value);
+        Regex
+            .Matches(File.ReadAllText(file), "^import\\s+(?:[^\"]*from\\s+)?\"([^\"]+)\"", RegexOptions.Multiline)
+            .Select(m => m.Groups[1].Value);
 
     private static int ScriptBytes(string html) => ScriptFiles(html).Sum(LfBytes);
 
     private static async Task<string> PageAsync(SiteFactory f, string url) =>
-        await (await f.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false }).GetAsync(url)).Content.ReadAsStringAsync();
+        await (
+            await f.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false }).GetAsync(url)
+        ).Content.ReadAsStringAsync();
 
     [Fact]
     public void The_stylesheet_does_not_grow()
     {
-        var bytes = LfBytes(Path.Combine(Wwwroot, "css", "site.css"));
+        var bytes = LfBytes(Path.Combine(Wwwroot, "css", "site.min.css"));
 
         Assert.True(
             bytes <= RecordedStylesheetBytes + StylesheetSlackBytes,
-            $"site.css is {bytes} bytes; the recorded size is {RecordedStylesheetBytes} (+{StylesheetSlackBytes} allowed). Stage 4 lowers it: delete legacy CSS, then lower RecordedStylesheetBytes."
+            $"site.min.css is {bytes} bytes; the recorded size is {RecordedStylesheetBytes} (+{StylesheetSlackBytes} allowed). Delete or share rules rather than add them, and lower RecordedStylesheetBytes when the file shrinks."
         );
     }
 
@@ -101,7 +105,10 @@ public class BudgetTests
         var modules = Regex.Matches(html, "<script type=\"module\" src=\"(/js/[^\"?]+)").Select(m => m.Groups[1].Value).ToList();
 
         Assert.Equal(["/js/core.js"], modules);
-        Assert.True(ScriptBytes(html) <= CoreOnlyScriptBytes, $"{url}: {ScriptBytes(html)} bytes of script, the budget is {CoreOnlyScriptBytes}");
+        Assert.True(
+            ScriptBytes(html) <= CoreOnlyScriptBytes,
+            $"{url}: {ScriptBytes(html)} bytes of script, the budget is {CoreOnlyScriptBytes}"
+        );
     }
 
     [Fact]
@@ -179,7 +186,11 @@ public class BudgetTests
     [Fact]
     public void Every_feature_module_has_a_name_in_PageModules_and_the_other_way_round()
     {
-        var files = Directory.GetFiles(Path.Combine(Wwwroot, "js", "features"), "*.js").Select(f => Path.GetFileNameWithoutExtension(f)).Order().ToList();
+        var files = Directory
+            .GetFiles(Path.Combine(Wwwroot, "js", "features"), "*.js")
+            .Select(f => Path.GetFileNameWithoutExtension(f))
+            .Order()
+            .ToList();
         var names = typeof(PageModules)
             .GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)
             .Where(x => x.IsLiteral)
@@ -195,10 +206,10 @@ public class BudgetTests
     {
         // core.js is a script tag of its own: importing it from a module would run it twice (a ?v= address and a bare one differ).
         foreach (var file in Directory.GetFiles(Path.Combine(Wwwroot, "js"), "*.js", SearchOption.AllDirectories))
-            foreach (var spec in Imports(file))
-            {
-                Assert.True(File.Exists(Path.GetFullPath(Path.Combine(Path.GetDirectoryName(file)!, spec))), $"{file} imports {spec}");
-                Assert.DoesNotContain("core.js", spec);
-            }
+        foreach (var spec in Imports(file))
+        {
+            Assert.True(File.Exists(Path.GetFullPath(Path.Combine(Path.GetDirectoryName(file)!, spec))), $"{file} imports {spec}");
+            Assert.DoesNotContain("core.js", spec);
+        }
     }
 }
