@@ -1,5 +1,5 @@
 using Kingshot_Utils.Crawler;
-using Kingshot_Utils.GiftCodes.Redeem;
+using Kingshot_Utils.Features.GiftCodes.Redeem;
 using Kingshot_Utils.Jobs;
 using Kingshot_Utils.MightPulse.Keys;
 using Kingshot_Utils.Settings;

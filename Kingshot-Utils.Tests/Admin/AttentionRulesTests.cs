@@ -1,5 +1,5 @@
 using Kingshot_Utils.Features.Admin;
-using Kingshot_Utils.GiftCodes.Redeem;
+using Kingshot_Utils.Features.GiftCodes.Redeem;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Keys;
 

@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
-using Kingshot_Utils.GiftCodes.Redeem;
+using Kingshot_Utils.Features.GiftCodes.Redeem;
 using Kingshot_Utils.Secrets;
 using Kingshot_Utils.Settings;
 using Microsoft.Extensions.DependencyInjection;

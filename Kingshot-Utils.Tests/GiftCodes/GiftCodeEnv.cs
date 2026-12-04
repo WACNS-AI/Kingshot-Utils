@@ -1,7 +1,7 @@
 using Kingshot_Utils.Data;
 using Kingshot_Utils.DomainEvents;
-using Kingshot_Utils.GiftCodes;
-using Kingshot_Utils.GiftCodes.Sources;
+using Kingshot_Utils.Features.GiftCodes;
+using Kingshot_Utils.Features.GiftCodes.Sources;
 using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
