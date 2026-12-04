@@ -27,6 +27,7 @@
     Func<object?, IHtmlContent> back = @<a href="/gift-codes">@L["GiftCodes.Me.BackToList"]</a>;
 }
 <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["GiftCodes.Me.Title"].Value) { Above = back(null), Lede = L["GiftCodes.Me.Lede"].Value }' />
+<div class="kc-stack">
 
 @if (Model.Run is { } run)
 {
@@ -34,7 +35,7 @@
          data-poll-seconds="@Model.PollSeconds.ToString(inv)" data-claim-done="reload">
         <span class="notice-swatch" aria-hidden="true"></span>
         <p class="notice-text" data-claim-progress data-progress-text="@L["Home.Claim.Progress"].Value">@L["Home.Claim.Progress", run.Codes.Count(c => c.Result is not null).ToString(inv), run.Codes.Count.ToString(inv)]</p>
-        <button type="button" class="kc-btn kc-btn--ghost" data-claim-reload hidden>@L["Problem.Reload"]</button>
+        <button type="button" kc-button="ghost" kc-size="sm" data-claim-reload hidden>@L["Problem.Reload"]</button>
     </div>
 }
 else if (Model.Notice is { } notice)
@@ -55,67 +56,66 @@ else if (Model.Notice is { } notice)
 
 @if (Model.NeedsLink)
 {
-    <section class="kc-panel kc-panel--gold" aria-labelledby="me-link" data-me-needs-link>
-        <h2 class="kc-section-title" id="me-link">@L["GiftCodes.Me.RegisterTitle"]</h2>
+    <section class="kc-panel kc-panel--gold kc-stack" aria-labelledby="me-link" data-me-needs-link>
+        <header class="kc-panel-head"><h2 class="kc-panel-title" id="me-link">@L["GiftCodes.Me.RegisterTitle"]</h2></header>
         <p>@L["GiftCodes.Me.LinkFirst"]</p>
-        <p><a class="kc-btn" href="/account#acct-player">@L["GiftCodes.Me.LinkFirstLink"]</a></p>
+        <div class="kc-actions"><a kc-button="primary" href="/account#acct-player">@L["GiftCodes.Me.LinkFirstLink"]</a></div>
     </section>
 }
 else if (p is null)
 {
-    <section class="kc-panel kc-panel--gold" aria-labelledby="me-register">
-        <h2 class="kc-section-title" id="me-register">@L["GiftCodes.Me.RegisterTitle"]</h2>
+    <section class="kc-panel kc-panel--gold kc-stack" aria-labelledby="me-register">
+        <header class="kc-panel-head"><h2 class="kc-panel-title" id="me-register">@L["GiftCodes.Me.RegisterTitle"]</h2></header>
         <p>@L["GiftCodes.Me.RegisterHelp"]</p>
-        <p class="meta">@L["GiftCodes.Me.YourId"] <span dir="ltr" class="num" data-me-own-id>@Model.GovernorId</span>
+        <p class="kc-small">@L["GiftCodes.Me.YourId"] <span dir="ltr" class="num" data-me-own-id>@Model.GovernorId</span>
             · <a href="/account#acct-player">@L["GiftCodes.Me.ChangeId"]</a></p>
-        <form class="removal-form" method="post" action="/gift-codes/me/register" novalidate data-me-register>
+        <form class="kc-stack" method="post" action="/gift-codes/me/register" novalidate data-me-register>
             @Html.AntiForgeryToken()
             <partial name="_RecaptchaField" model="(Model.Recaptcha, Kingshot_Utils.Security.RecaptchaValidator.ActionRegister)" />
-            <button type="submit" class="kc-btn">@L["GiftCodes.Me.Register"]</button>
+            <div class="kc-actions"><button type="submit" kc-button="primary">@L["GiftCodes.Me.Register"]</button></div>
         </form>
     </section>
 }
 else
 {
-    <section class="kc-hero kc-rise" aria-labelledby="me-status" data-me-player="@p.GovernorId">
-        <span class="kc-sheen" aria-hidden="true"></span>
-        <h2 class="page-title" id="me-status">
-            <span dir="auto">@(p.Nickname ?? L["GiftCodes.Me.NoName"].Value)</span>
-            <span class="meta num" dir="ltr">· @p.GovernorId@if (p.Kid is { } kid) { <text> · #@kid.ToString(inv)</text> }</span>
-        </h2>
-        <p class="meta">
-            @L["GiftCodes.Me.Since"] <time datetime="@p.CreatedUtc.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", inv)" data-local="date">@p.CreatedUtc.ToString("yyyy-MM-dd", inv)</time>
+    <section class="kc-panel kc-stack" aria-labelledby="me-status" data-me-player="@p.GovernorId">
+        <header class="kc-panel-head">
+            <h2 class="kc-panel-title" id="me-status">
+                <span dir="auto">@(p.Nickname ?? L["GiftCodes.Me.NoName"].Value)</span>
+                <span class="kc-small num" dir="ltr">· @p.GovernorId@if (p.Kid is { } kid) { <text> · #@kid.ToString(inv)</text> }</span>
+            </h2>
             @if (p.Paused)
             {
-                <span class="kc-chip" data-me-paused-id>@L[$"GiftCodes.Me.Paused.{p.PausedReason ?? "owner"}"]</span>
+                <span class="kc-chip kc-chip--ember" data-me-paused-id>@L[$"GiftCodes.Me.Paused.{p.PausedReason ?? "owner"}"]</span>
             }
+        </header>
+        <p class="kc-small">
+            @L["GiftCodes.Me.Since"] <time datetime="@p.CreatedUtc.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", inv)" data-local="date">@p.CreatedUtc.ToString("yyyy-MM-dd", inv)</time>
         </p>
-        <div class="kc-hero-stats">
-            <div class="kc-count">
-                <span class="kc-count-value" data-me-progress>@string.Format(inv, L["GiftCodes.Me.Progress"].Value!, Model.Claimed.ToString(inv), Model.TotalActive.ToString(inv))</span>
-            </div>
-        </div>
+        <p class="kc-me-progress" data-me-progress>@string.Format(inv, L["GiftCodes.Me.Progress"].Value!, Model.Claimed.ToString(inv), Model.TotalActive.ToString(inv))</p>
     </section>
 
     if (Model.CanRegister)
     {
-        <section class="kc-panel kc-panel--gold" aria-label="@L["GiftCodes.Me.RegisterTitle"]">
+        <section class="kc-panel kc-panel--gold kc-stack" aria-label="@L["GiftCodes.Me.RegisterTitle"]">
             <div class="notice notice--warn" role="status" data-me-reregister>
                 <span class="notice-swatch" aria-hidden="true"></span>
                 <p class="notice-text">@L["GiftCodes.Me.Reregister"]</p>
             </div>
-            <form class="removal-form" method="post" action="/gift-codes/me/register" novalidate data-me-register>
+            <form class="kc-stack" method="post" action="/gift-codes/me/register" novalidate data-me-register>
                 @Html.AntiForgeryToken()
                 <partial name="_RecaptchaField" model="(Model.Recaptcha, Kingshot_Utils.Security.RecaptchaValidator.ActionRegister)" />
-                <button type="submit" class="kc-btn">@L["GiftCodes.Me.TurnOn"]</button>
+                <div class="kc-actions"><button type="submit" kc-button="primary">@L["GiftCodes.Me.TurnOn"]</button></div>
             </form>
         </section>
     }
 
-    <h2 class="kc-section-title" id="me-codes">@L["GiftCodes.Me.CodesTitle"]</h2>
+    <h2 class="kc-panel-title" id="me-codes">@L["GiftCodes.Me.CodesTitle"]</h2>
     @if (Model.Codes.Total == 0)
     {
-        <p class="meta" data-me-no-codes>@L["GiftCodes.Empty"]</p>
+        <div data-me-no-codes>
+            <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["GiftCodes.Empty"].Value) { Icon = EmptyIcon.Inbox }' />
+        </div>
     }
     else
     {
@@ -133,11 +133,9 @@ else
                         </span>
                     </button>
                     <div class="kc-code-meta">
-                        <span class="chip @(isClaimed ? "chip--win" : c.Status is "invalid_id" or "rejected" or "failed" or "manual" ? "chip--loss" : "chip--info")">
-                            <span class="chip-swatch" aria-hidden="true"></span>@L[$"GiftCodes.Me.Status.{c.Status}"]
-                        </span>
-                        <span class="giftcode-expiry">
-                            <span class="meta">@L["GiftCodes.Expires"]</span>
+                        <span class="kc-chip @(isClaimed ? "kc-chip--win" : c.Status is "invalid_id" or "rejected" or "failed" or "manual" ? "kc-chip--enemy" : "kc-chip--info")">@L[$"GiftCodes.Me.Status.{c.Status}"]</span>
+                        <span class="kc-code-expiry">
+                            <span class="kc-small">@L["GiftCodes.Expires"]</span>
                             @if (c.ExpiresUtc is { } exp)
                             {
                                 <time class="num" datetime="@exp.ToString(ExpiryFormat, inv)" data-local="both">@exp.ToString("yyyy-MM-dd HH:mm", inv) UTC</time>
@@ -158,7 +156,7 @@ else
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="governorId" value="@p.GovernorId" />
                                 <input type="hidden" name="codeId" value="@c.CodeId.ToString(inv)" />
-                                <button type="submit" class="kc-btn kc-btn--ghost" data-me-redeem>@L["GiftCodes.Me.RedeemNow"]</button>
+                                <button type="submit" kc-button="ghost" kc-size="sm" data-me-redeem>@L["GiftCodes.Me.RedeemNow"]</button>
                             </form>
                         }
                     </div>
@@ -168,18 +166,15 @@ else
         <partial name="_Pager" model='PagerVm.For(Model.Codes, "page")' />
     }
 
-    <details class="kc-panel kc-fold" data-me-remove-fold>
-        <summary class="kc-fold-head">
-            <span class="kc-fold-title">@L["GiftCodes.Me.RemoveTitle"]</span>
-            <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
-        </summary>
-        <div class="kc-fold-body">
-            <p>@L["GiftCodes.Me.RemoveHelp"]</p>
+    <section class="kc-panel kc-stack" aria-labelledby="me-remove-title" data-me-remove-fold>
+        <header class="kc-panel-head"><h2 class="kc-panel-title" id="me-remove-title">@L["GiftCodes.Me.RemoveTitle"]</h2></header>
+        <kc-confirm trigger="@L["GiftCodes.Me.Remove"]" question="@L["GiftCodes.Me.RemoveHelp"]">
             <form method="post" action="/gift-codes/me/remove">
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="governorId" value="@p.GovernorId" />
-                <button type="submit" class="kc-btn kc-btn--danger" data-me-remove>@L["GiftCodes.Me.Remove"]</button>
+                <button type="submit" kc-button="danger" data-me-remove>@L["GiftCodes.Me.Remove"]</button>
             </form>
-        </div>
-    </details>
+        </kc-confirm>
+    </section>
 }
+</div>
