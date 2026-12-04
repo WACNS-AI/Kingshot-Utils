@@ -1,0 +1,236 @@
+@using System.Globalization
+@using Kingshot_Utils.Accounts
+@using Kingshot_Utils.Features.AdminMembers
+@using Kingshot_Utils.Features.AdminMembers.Controllers
+@using Kingshot_Utils.Paging
+@model AdminUsersPageModel
+@{
+    ViewData["Title"] = L["Admin.Users.Title"].Value;
+    var users = Model.Users;
+    var q = Model.Query ?? "";
+    var today = Model.NowUtc.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    var emptyUsers = new EmptyStateVm(L["Admin.Users.Empty"].Value) { Icon = EmptyIcon.Search };
+}
+
+<div class="admin">
+<partial name="_AdminNav" model="@("users")" />
+
+@if (Model.Done is { } done)
+{
+    <div class="notice notice--info admin-flash" role="status" data-admin-done="@done">
+        <span class="notice-swatch" aria-hidden="true"></span>
+        <p class="notice-text">@L[$"Admin.Users.Done.{done}"]</p>
+    </div>
+}
+
+<div class="admin-panes">
+    @if (Model.Error is { } error)
+    {
+        <div class="notice notice--error admin-flash" role="alert" data-admin-error="@error">
+            <span class="notice-swatch" aria-hidden="true"></span>
+            <p class="notice-text">@L[$"Admin.Users.Error.{error}"]</p>
+        </div>
+    }
+
+    <section class="kc-panel" aria-labelledby="users-list">
+        <header class="kc-panel-head">
+            <h2 class="kc-panel-title" id="users-list">@L["Admin.Users.ListTitle"]</h2>
+            <span class="kc-chip kc-chip--mute" data-users-count="@users.Total">@string.Format(L["Admin.Users.Count"].Value, users.Total)</span>
+        </header>
+
+        <p class="kc-panel-lede">@L["Admin.Users.Help"]</p>
+
+        <div class="kc-stack">
+        <form method="get" action="/admin/users" role="search" class="kc-inline-form">
+            <kc-field label="@L["Admin.Users.Search"].Value">
+                <input id="user-q" name="q" type="search" maxlength="100" dir="auto" autocomplete="off" value="@q" placeholder="@L["Admin.Users.SearchHint"]" />
+            </kc-field>
+            <button type="submit" kc-button="primary">@L["Admin.Users.SearchButton"]</button>
+        </form>
+
+        @if (users.Rows.Count == 0)
+        {
+            <div data-users-empty>
+                <partial name="Kc/_EmptyState" model="emptyUsers" />
+            </div>
+        }
+        else
+        {
+            <ul class="kc-items">
+                @foreach (var u in users.Rows)
+                {
+                    var plan = Model.Plans.FirstOrDefault(p => p.Id == u.PlanId);
+                    var planName = plan?.Name;
+                    <li class="kc-item" data-user-row="@u.Id" data-user-banned="@(u.BannedUtc is null ? "false" : "true")" data-user-plan="@(plan?.Key ?? "")">
+                        <div class="kc-item-head">
+                            <partial name="_Avatar" model="@((u.DisplayName, u.AvatarUrl, "sm"))" />
+                            <strong class="kc-item-name" dir="auto" data-user-name>@u.DisplayName</strong>
+                            <span class="kc-item-tags">
+                                @if (u.IsOwner)
+                                {
+                                    <span class="kc-chip" data-owner-badge>@L["Admin.Users.Owner"]</span>
+                                }
+                                @if (u.BannedUtc is not null)
+                                {
+                                    <span class="kc-chip kc-chip--enemy" data-banned-badge>@L["Admin.Users.Banned"]</span>
+                                }
+                            </span>
+                        </div>
+
+                        <dl class="kc-facts">
+                            <dt>@L["Admin.Users.Email"]</dt>
+                            <dd>
+                                @if (u.Email is not null)
+                                {
+                                    <span dir="ltr" data-user-email>@u.Email</span>
+                                    <span class="kc-chip @(u.EmailVerified ? "kc-chip--win" : "kc-chip--mute")" data-email-verified="@(u.EmailVerified ? "true" : "false")">@L[u.EmailVerified ? "Account.Email.Verified" : "Account.Email.Unverified"]</span>
+                                }
+                                else
+                                {
+                                    <span data-user-email-none>@L["Account.Email.None"]</span>
+                                }
+                            </dd>
+                            <dt>@L["Admin.Users.Providers"]</dt>
+                            <dd data-user-providers>@(u.Providers.Length > 0 ? u.Providers.Replace(",", ", ") : "–")</dd>
+                            <dt>@L["Admin.Users.Plan"]</dt>
+                            <dd data-user-plan-line>
+                                <strong>@(planName ?? L["Admin.Users.PlanDefault"].Value)</strong>
+                                @if (u.PlanEndsUtc is { } ends)
+                                {
+                                    <span>·</span> @L["Admin.Users.PlanUntil"]
+                                    <time datetime="@ends.ToString("O", CultureInfo.InvariantCulture)" data-local="both">@ends.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) UTC</time>
+                                }
+                            </dd>
+                            <dt>@L["Admin.Users.LastSeen"]</dt>
+                            <dd>
+                                @if (u.LastSeenUtc is { } seen)
+                                {
+                                    <time datetime="@seen.ToString("O", CultureInfo.InvariantCulture)" data-local="both">@seen.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) UTC</time>
+                                }
+                                else
+                                {
+                                    <span>@L["Admin.Users.Never"]</span>
+                                }
+                            </dd>
+                            <dt>@L["Admin.Users.Refreshes24h"]</dt>
+                            <dd><span data-user-refreshes="@u.Refreshes24h">@u.Refreshes24h.ToString(CultureInfo.CurrentCulture)</span></dd>
+                        </dl>
+
+                        <div class="kc-actions">
+                            <a kc-button="secondary" href="/admin/traffic?range=30d&amp;user=@u.Id" data-user-traffic>@L["Admin.Users.Requests"]</a>
+                            @if (!u.IsOwner)
+                            {
+                                if (u.BannedUtc is null)
+                                {
+                                    <kc-confirm trigger="@L["Admin.Users.Ban"].Value" question="@L["Admin.Users.BanConfirm"].Value">
+                                        <form method="post" action="/admin/users/@u.Id/ban">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="banned" value="true" />
+                                            <input type="hidden" name="q" value="@q" />
+                                            <input type="hidden" name="page" value="@users.Page" />
+                                            <button type="submit" kc-button="danger" data-action="ban">@L["Admin.Users.Ban"]</button>
+                                        </form>
+                                    </kc-confirm>
+                                }
+                                else
+                                {
+                                    <form method="post" action="/admin/users/@u.Id/ban">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="banned" value="false" />
+                                        <input type="hidden" name="q" value="@q" />
+                                        <input type="hidden" name="page" value="@users.Page" />
+                                        <button type="submit" kc-button="secondary" data-action="unban">@L["Admin.Users.Unban"]</button>
+                                    </form>
+                                }
+                            }
+                        </div>
+
+                        <details class="kc-panel kc-fold" data-user-plan-form>
+                            <partial name="Kc/_FoldHead" model='(L["Admin.Users.PlanSummary"].Value, (string?)null)' />
+                            <div class="kc-fold-body kc-stack">
+                                <form method="post" action="/admin/users/@u.Id/plan" class="kc-form" novalidate>
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="q" value="@q" />
+                                    <input type="hidden" name="page" value="@users.Page" />
+                                    <kc-field label="@L["Admin.Users.PlanLabel"].Value">
+                                        <select id="plan-@u.Id" name="planId">
+                                            @foreach (var p in Model.Plans)
+                                            {
+                                                <option value="@p.Id" selected="@(p.Id == u.PlanId)">@p.Name</option>
+                                            }
+                                        </select>
+                                    </kc-field>
+                                    <kc-field label="@L["Admin.Users.EndDate"].Value" hint="@L["Admin.Users.EndDateHelp"].Value">
+                                        <input id="end-@u.Id" name="endDate" type="date" min="@today" dir="ltr" />
+                                    </kc-field>
+                                    <div class="kc-form-wide">
+                                        <kc-field label="@L["Admin.Users.Note"].Value">
+                                            <input id="note-@u.Id" name="note" type="text" maxlength="@PlanService.NoteMaxLength" dir="auto" autocomplete="off" />
+                                        </kc-field>
+                                    </div>
+                                    <div class="kc-actions kc-form-wide">
+                                        <button type="submit" kc-button="primary">@L["Admin.Users.PlanAssign"]</button>
+                                    </div>
+                                </form>
+                                @if (u.PlanId is not null)
+                                {
+                                    <div class="kc-actions">
+                                        <kc-confirm trigger="@L["Admin.Users.PlanEnd"].Value" question="@L["Admin.Users.PlanEndConfirm"].Value" variant="secondary">
+                                            <form method="post" action="/admin/users/@u.Id/plan/end">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="q" value="@q" />
+                                                <input type="hidden" name="page" value="@users.Page" />
+                                                <button type="submit" kc-button="primary">@L["Admin.Users.PlanEnd"]</button>
+                                            </form>
+                                        </kc-confirm>
+                                    </div>
+                                }
+                            </div>
+                        </details>
+
+                        @if (!u.IsOwner && u.BannedUtc is null)
+                        {
+                            <details class="kc-panel kc-fold" data-user-owner-form>
+                                <partial name="Kc/_FoldHead" model='(L["Admin.Users.MakeOwner"].Value, (string?)null)' />
+                                <div class="kc-fold-body">
+                                    <form method="post" action="/admin/users/@u.Id/owner" class="kc-form" novalidate>
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="q" value="@q" />
+                                        <input type="hidden" name="page" value="@users.Page" />
+                                        <p class="kc-panel-lede kc-form-wide">@L[Model.ViewerIsOwnerAccount ? "Admin.Users.MakeOwnerHelpOwner" : "Admin.Users.MakeOwnerHelpBreakGlass"]</p>
+                                        <div class="kc-form-wide">
+                                            <kc-field label="@string.Format(L["Admin.Users.MakeOwnerConfirm"].Value, AdminUsersController.TransferWord)">
+                                                <input id="confirm-@u.Id" name="confirm" type="text" dir="auto" autocomplete="off" required />
+                                            </kc-field>
+                                        </div>
+                                        <div class="kc-actions kc-form-wide">
+                                            <button type="submit" kc-button="primary">@L["Admin.Users.MakeOwnerButton"]</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </details>
+                        }
+
+                        @if (!u.IsOwner)
+                        {
+                            <div class="kc-actions" data-user-delete-form>
+                                <kc-confirm trigger="@L["Admin.Users.Delete"].Value" question="@L["Admin.Users.DeleteWarning"].Value">
+                                    <form method="post" action="/admin/users/@u.Id/delete">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="q" value="@q" />
+                                        <input type="hidden" name="page" value="@users.Page" />
+                                        <button type="submit" kc-button="danger">@L["Admin.Users.DeleteButton"]</button>
+                                    </form>
+                                </kc-confirm>
+                            </div>
+                        }
+                    </li>
+                }
+            </ul>
+
+            <partial name="_Pager" model='new PagerVm(users.Page, users.PageCount, users.Total, "page", users.PageSize)' />
+        }
+        </div>
+    </section>
+</div>
+</div>
