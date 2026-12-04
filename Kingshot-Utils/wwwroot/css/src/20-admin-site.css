@@ -1,0 +1,163 @@
+@layer pages {
+/* The owner's site and security pages (overview, status, settings, controls, password, traffic, blocking, audit, errors, logs,
+   trace, site log, sign-in): only what belongs to these pages. The neutral layout helpers (stack, lede, actions, facts, form
+   grid, filters, chip list, items) are in 04-components.css. */
+
+.kc-site {
+  --kc-site-reach: 44px; /* the touch target of a link that is only a chip or a line of text */
+}
+
+/* In a stack on the community and the site pages a child brings no margin of its own: the stack's gap spaces it. */
+.kc-community .kc-stack > *,
+.kc-site .kc-stack > * {
+  margin-block: 0;
+}
+
+/* A fold inside a panel is a step down from it, not a second panel of the same colour. */
+.kc-site .kc-panel .kc-panel {
+  background: var(--ks-panel-raised);
+}
+
+/* A line under another line in a table cell or a list (a path under a time, a count under an outcome) */
+.kc-site-sub {
+  display: block;
+  margin-block-start: 2px;
+  overflow-wrap: anywhere;
+}
+
+/* A setting: its name and what it does on one side, its button on the other; the next setting sits under a hairline. */
+.kc-site-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ks-space-3);
+}
+
+.kc-site-row + .kc-site-row {
+  padding-block-start: var(--ks-space-3);
+  border-block-start: 1px solid var(--ks-line);
+}
+
+.kc-site-row-text {
+  flex: 1 1 18rem;
+  min-inline-size: 0;
+}
+
+.kc-site-row-text > p {
+  margin: 0;
+}
+
+.kc-site-row-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ks-space-1) var(--ks-space-2);
+  margin: 0 0 var(--ks-space-1);
+  font-size: var(--ks-text-md);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ks-text);
+}
+
+.kc-site-row .notice {
+  margin-block-start: var(--ks-space-2);
+}
+
+/* Status: the quota meters and the tier sit in facts; a meter is as wide as the facts' value column allows. */
+.kc-site-facts .fill {
+  max-inline-size: 28rem;
+}
+
+.kc-site-facts .fill-caption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ks-space-1) var(--ks-space-3);
+  margin: var(--ks-space-1) 0 0;
+}
+
+/* A key's name and its masked tail in a fold head */
+.kc-site-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ks-space-1) var(--ks-space-3);
+  min-inline-size: 0;
+}
+
+/* Chips that link to a filter, in a row; each is a full touch target. */
+.kc-site-last24 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ks-space-2);
+}
+
+.kc-site-last24 a.kc-chip {
+  min-block-size: var(--kc-site-reach);
+  text-decoration: none;
+}
+
+/* The request log: long paths, referers and user agents wrap inside their cell instead of widening the table. */
+.kc-site-path,
+.kc-site-details {
+  overflow-wrap: anywhere;
+}
+
+.kc-site-details {
+  max-inline-size: 26rem;
+}
+
+.kc-site-ua,
+.kc-site-trace {
+  margin-block-start: var(--ks-space-1);
+  font-size: var(--ks-text-xs);
+}
+
+.kc-site-ua > summary,
+.kc-site-trace > summary {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--kc-site-reach);
+  color: var(--ks-gold-bright);
+  cursor: pointer;
+}
+
+.kc-site-ua > span {
+  display: block;
+  color: var(--ks-text-mute);
+  overflow-wrap: anywhere;
+}
+
+/* A stack trace, headers or a body sample */
+.kc-site-pre {
+  max-block-size: 28rem;
+  margin: 0;
+  padding: var(--ks-space-3);
+  overflow: auto;
+  border: 1px solid var(--ks-line);
+  border-radius: var(--ks-radius);
+  background: var(--ks-panel-raised);
+  color: var(--ks-text);
+  font-size: var(--ks-text-xs);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Traffic: the chart and its table view */
+.kc-site-chart {
+  display: grid;
+  gap: var(--ks-space-3);
+  min-inline-size: 0;
+}
+
+.kc-site-chart > h3 {
+  margin: 0;
+}
+
+@media (max-width: 639.98px) {
+  .kc-site .kc-table td > .kc-actions {
+    justify-content: flex-end;
+  }
+}
+}

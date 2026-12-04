@@ -7,60 +7,58 @@
 
 <div class="admin">
 <partial name="_AdminNav" model='"overview"' />
-
-@if (ViewData["ClaimPrompt"] is true)
-{
-    <div class="notice notice--warn admin-flash" role="status" data-claim-prompt>
-        <span class="notice-swatch" aria-hidden="true"></span>
-        <p class="notice-text">@L["Admin.Claim.Prompt"] <a href="/admin/claim">@L["Admin.Claim.Title"]</a></p>
-    </div>
-}
-
 @if (ViewData["JobDone"] is string jobDone)
 {
-    <div class="notice notice--info admin-flash" role="status" data-admin-done="@jobDone">
-        <span class="notice-swatch" aria-hidden="true"></span>
-        <p class="notice-text">@L[$"Admin.Jobs.Done.{jobDone}"]</p>
-    </div>
+    <partial name="_AdminFlash" model='(jobDone, $"Admin.Jobs.Done.{jobDone}")' />
 }
 
-<p class="meta admin-card-lede">@L["Admin.Overview.Lede"]</p>
+<div class="admin-panes kc-site">
+    @if (ViewData["ClaimPrompt"] is true)
+    {
+        <div class="notice notice--warn admin-flash" role="status" data-claim-prompt>
+            <span class="notice-swatch" aria-hidden="true"></span>
+            <p class="notice-text">@L["Admin.Claim.Prompt"] <a href="/admin/claim">@L["Admin.Claim.Title"]</a></p>
+        </div>
+    }
 
-@if (Model.Attention.Count == 0)
-{
-    <div class="kc-panel admin-board-empty" data-overview-empty><p>@L["Admin.Overview.Nothing"]</p></div>
-}
-else
-{
-    <h2 class="kc-section-title">@L["Admin.Overview.NeedsHeading"]</h2>
-    <ul class="admin-board" data-overview="attention">
-        @foreach (var item in Model.Attention)
-        {
-            <partial name="_OverviewTile" model="item" />
-        }
-    </ul>
-}
+    <p class="kc-panel-lede">@L["Admin.Overview.Lede"]</p>
 
-<details class="kc-panel kc-fold">
-    <summary class="kc-fold-head">
-        <span class="kc-fold-title">@L["Admin.Overview.ClearHeading"]</span>
-        <span class="kc-chip kc-fold-count">@clearCount</span>
-        <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
-    </summary>
-    <div class="kc-fold-body">
-        <ul class="admin-board" data-overview="clear">
-            @foreach (var item in Model.Clear)
-            {
-                <partial name="_OverviewTile" model="item" />
-            }
-        </ul>
-    </div>
-</details>
+    @if (Model.Attention.Count == 0)
+    {
+        <div class="kc-panel" data-overview-empty>
+            <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Admin.Overview.Nothing"].Value) { Icon = EmptyIcon.Inbox }' />
+        </div>
+    }
+    else
+    {
+        <section aria-labelledby="overview-needs">
+            <h2 class="kc-section-title" id="overview-needs">@L["Admin.Overview.NeedsHeading"]</h2>
+            <ul class="admin-board" data-overview="attention">
+                @foreach (var item in Model.Attention)
+                {
+                    <partial name="_OverviewTile" model="item" />
+                }
+            </ul>
+        </section>
+    }
 
-@if (Model.Jobs is { } jobs)
-{
-    <partial name="_JobsPanel" model="jobs" />
-}
+    <details class="kc-panel kc-fold">
+        <partial name="_AdminFold" model='(L["Admin.Overview.ClearHeading"].Value, clearCount.ToString(System.Globalization.CultureInfo.InvariantCulture))' />
+        <div class="kc-fold-body">
+            <ul class="admin-board" data-overview="clear">
+                @foreach (var item in Model.Clear)
+                {
+                    <partial name="_OverviewTile" model="item" />
+                }
+            </ul>
+        </div>
+    </details>
 
-<p class="meta"><a href="/admin/status">@L["Admin.Overview.SiteStatus"]</a></p>
+    @if (Model.Jobs is { } jobs)
+    {
+        <partial name="_JobsPanel" model="jobs" />
+    }
+
+    <p class="kc-small"><a href="/admin/status">@L["Admin.Overview.SiteStatus"]</a></p>
+</div>
 </div>

@@ -33,13 +33,13 @@
                 </div>
             }
 
-            <form method="post" action="/admin/login">
+            <form method="post" action="/admin/login" class="kc-stack">
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
-                <label class="form-label" for="password">@L["Admin.Login.Password"]</label>
-                <input class="form-control" id="password" name="password" type="password"
-                       autocomplete="current-password" required autofocus />
-                <button type="submit" class="kc-btn">@L["Admin.Login.Submit"]</button>
+                <kc-field label="@L["Admin.Login.Password"].Value">
+                    <input id="password" name="password" type="password" autocomplete="current-password" required autofocus />
+                </kc-field>
+                <button type="submit" kc-button="primary">@L["Admin.Login.Submit"]</button>
             </form>
             <p class="signin-alt"><a href="/signin" data-site-signin-link>@L["Admin.Login.SiteSignIn"]</a></p>
         }

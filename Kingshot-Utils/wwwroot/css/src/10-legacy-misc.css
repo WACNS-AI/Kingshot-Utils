@@ -22,20 +22,6 @@
   overflow-wrap: anywhere;
 }
 
-.admin-stack {
-  max-block-size: 60vh;
-  overflow: auto;
-  padding: 12px;
-  border: 1px solid var(--ks-line);
-  border-radius: 8px;
-  background: var(--ks-panel);
-  color: var(--ks-text);
-  font-size: 0.8125rem;
-  line-height: 1.45;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
 /* ------------------------------------------------------------ copy button -- */
 /* A small inline button beside an id; the invisible ::after widens the tap target to 44px. */
 .copy-btn {
@@ -99,13 +85,11 @@
 /* ------------------------------------------------------- busy placeholders -- */
 /* While a refresh runs, data blocks show as placeholders instead of stale numbers. */
 main[aria-busy="true"] .panel,
-main[aria-busy="true"] .home-card,
 main[aria-busy="true"] .stat-strip {
   position: relative;
 }
 
 main[aria-busy="true"] .panel::before,
-main[aria-busy="true"] .home-card::before,
 main[aria-busy="true"] .stat-strip::before {
   content: "";
   position: absolute;
@@ -328,17 +312,6 @@ a.chip::after {
   transform: rotate(90deg);
 }
 
-/* Home fast paths: one search field and the member tools, above the kingdom story. */
-.home-find {
-  display: grid;
-  gap: 10px;
-  margin-block-end: 16px;
-}
-
-.home-find .id-form {
-  margin: 0;
-}
-
 .notice + .meta {
   margin-block-start: 12px;
 }
@@ -376,15 +349,6 @@ a.chip::after {
 .admin-card > .admin-fold:last-child > .admin-fold-body,
 .admin-card > form:last-child > .admin-fold:last-child > .admin-fold-body {
   padding-block-end: 0;
-}
-
-/* Traffic: the less-used filters fold away under the period picker. */
-.log-filters > .log-more {
-  grid-column: 1 / -1;
-}
-
-.log-more > .admin-fold-body.log-filters {
-  margin-block: 0;
 }
 
 /* Live search: stored matches listed under a search field while the visitor types. */

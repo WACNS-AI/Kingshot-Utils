@@ -128,18 +128,27 @@ public sealed class HomeFeedService(
     private async Task<IReadOnlyList<FeedItemVm>> WatchRowsAsync(SiteSettings s, CancellationToken ct)
     {
         var rows = new List<FeedItemVm>();
-        foreach (var e in await watchlist.RecentAsync(s.HomeFeedWatchScan, ct))
+        var entries = await watchlist.RecentAsync(s.HomeFeedWatchScan, ct);
+        // Read all the history at once so the cost does not grow with the number of watched entries.
+        var players = entries.Where(e => e.Kind == WatchKind.Player && e.GovernorId is not null).Select(e => (e.GovernorId!.Value, e.Uid)).ToList();
+        var alliances = entries
+            .Where(e => e.Kind == WatchKind.Alliance && e.Kid is not null && e.Tag is not null)
+            .Select(e => (e.Kid!.Value, e.Tag!, e.Aid))
+            .ToList();
+        var playerChanges = await history.WatchedPlayerChangesAsync(players, ct);
+        var allianceChanges = await history.WatchedAllianceChangesAsync(alliances, ct);
+        foreach (var e in entries)
         {
             FeedItemVm? row = null;
             if (e.Kind == WatchKind.Player && e.GovernorId is { } gid)
             {
-                var change = await history.WatchedPlayerChangeAsync(gid, e.Uid, ct);
+                var change = playerChanges[gid];
                 var label = string.IsNullOrWhiteSpace(change.Name) ? gid.ToString(CultureInfo.InvariantCulture) : change.Name;
                 row = ChangeRow(s, change, label, $"/players/{gid}");
             }
             else if (e.Kind == WatchKind.Alliance && e.Kid is { } kid && e.Tag is { } tag)
             {
-                var change = await history.WatchedAllianceChangeAsync(kid, tag, e.Aid, ct);
+                var change = allianceChanges[(kid, tag)];
                 var label = string.IsNullOrWhiteSpace(change.Name) ? $"[{tag}]" : $"[{tag}] {change.Name}";
                 row = ChangeRow(s, change, label, $"/alliances/{kid}/{Uri.EscapeDataString(tag)}");
             }

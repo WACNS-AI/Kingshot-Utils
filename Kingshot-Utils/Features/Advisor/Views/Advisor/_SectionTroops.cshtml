@@ -1,0 +1,53 @@
+@* Advisor form section "Troops": eleven tiers by three troop types (Account.Troops[i].Infantry, .Cavalry, .Archers).
+   An entry grid, not a list: it stays a compact table on a phone (four narrow columns fit at 390px), so a tier reads across
+   one row instead of one card per tier. *@
+@using Kingshot_Utils.Features.Advisor
+@model Kingshot_Utils.Features.Advisor.AdvisorPage
+@{
+    var troops = Model.Account.Troops;
+    var filled = troops.Count(tier => tier.Infantry is not null || tier.Cavalry is not null || tier.Archers is not null);
+    var errors = ViewData.ModelState
+        .Where(entry => (entry.Key == "Account.Troops" || entry.Key.StartsWith("Account.Troops[", StringComparison.Ordinal)) && entry.Value.Errors.Count > 0)
+        .ToList();
+    string? Invalid(string name) => errors.Any(entry => entry.Key == name) ? "true" : null;
+    var infantry = L["Advisor.Troop.Infantry"].Value;
+    var cavalry = L["Advisor.Troop.Cavalry"].Value;
+    var archers = L["Advisor.Troop.Archers"].Value;
+}
+<details class="kc-panel kc-fold" id="advisor-troops" open="@(errors.Count > 0)">
+    <partial name="Kc/_FoldHead" model='(L["Advisor.Section.Troops"].Value, (string?)L["Advisor.Fold.Filled", filled, troops.Length].Value)' />
+    <div class="kc-fold-body kc-stack">
+        @if (errors.Count > 0)
+        {
+            <ul class="kc-plain-list" id="advisor-troops-error">
+                @foreach (var message in errors.SelectMany(entry => entry.Value!.Errors).Select(error => error.ErrorMessage).Distinct())
+                {
+                    <li class="kc-field-error">@message</li>
+                }
+            </ul>
+        }
+        <table class="kc-advisor-troops">
+            <caption class="visually-hidden">@L["Advisor.Troops.Caption"]</caption>
+            <thead>
+                <tr>
+                    <th scope="col">@L["Advisor.Troops.Tier"]</th>
+                    <th scope="col">@infantry</th>
+                    <th scope="col">@cavalry</th>
+                    <th scope="col">@archers</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (var i = 0; i < troops.Length; i++)
+                {
+                    var tier = i + 1;
+                    <tr>
+                        <th scope="row" dir="ltr">T@(tier)</th>
+                        <td><input asp-for="Account.Troops[i].Infantry" class="kc-input" min="0" aria-label="@L["Advisor.Troops.Cell", tier, infantry]" aria-invalid="@Invalid($"Account.Troops[{i}].Infantry")" /></td>
+                        <td><input asp-for="Account.Troops[i].Cavalry" class="kc-input" min="0" aria-label="@L["Advisor.Troops.Cell", tier, cavalry]" aria-invalid="@Invalid($"Account.Troops[{i}].Cavalry")" /></td>
+                        <td><input asp-for="Account.Troops[i].Archers" class="kc-input" min="0" aria-label="@L["Advisor.Troops.Cell", tier, archers]" aria-invalid="@Invalid($"Account.Troops[{i}].Archers")" /></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</details>

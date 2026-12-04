@@ -1056,6 +1056,13 @@ th[aria-sort="descending"] .kc-sort-up {
   text-transform: none;
 }
 
+/* Reem Kufi smears at heading size: the Arabic title takes the body face (as the fold title does). */
+:lang(ar) .kc-page-title {
+  font-family: var(--ks-font);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
 /* Layout helpers shared by the owner pages: a stack of blocks, a lede, a row of actions, facts, a form grid. They only space
    components; they draw nothing of their own. */
 .kc-stack {

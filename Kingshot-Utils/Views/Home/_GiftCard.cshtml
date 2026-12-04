@@ -24,7 +24,9 @@
 }
 <section class="kc-panel kc-panel--gold" id="gift-card" aria-labelledby="gift-card-title"
          data-claim-run="@run?.Id" data-claim-status="@run?.Status" data-poll-seconds="@gift.PollSeconds">
-    <h2 id="gift-card-title" class="section-head">@L["Nav.GiftCodes"]</h2>
+    <div class="kc-panel-head">
+        <h2 id="gift-card-title" class="kc-panel-title">@L["Nav.GiftCodes"]</h2>
+    </div>
     <p class="kc-gift-count"><span class="kc-bob" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="24" height="24" focusable="false"><path d="M3 10h18v10H3zM3 10l2-5h14l2 5M12 5v15M9 14h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
     </span> <span>@countText</span></p>
@@ -38,7 +40,7 @@
             <div class="kc-claim-result" role="status" data-claim-progress data-progress-text="@L["Home.Claim.Progress"].Value">
                 <p>@L["Home.Claim.Progress", run.Codes.Count(c => c.Result is not null).ToString(CultureInfo.CurrentCulture), run.Codes.Count.ToString(CultureInfo.CurrentCulture)]</p>
             </div>
-            <button type="button" class="kc-btn" data-claim-reload hidden>@L["Problem.Reload"]</button>
+            <button type="button" kc-button="secondary" data-claim-reload hidden>@L["Problem.Reload"]</button>
         }
         else if (gift.Case == ClaimCase.Ready && canRedeem)
         {
@@ -50,13 +52,13 @@
             {
                 <form method="post" action="/home/claim">
                     @Html.AntiForgeryToken()
-                    <button type="submit" class="kc-btn kc-glint">@Html.Raw(string.Format(CultureInfo.CurrentCulture, L["HomeKc.Gift.ClaimFor"].Value, $"<bdi>{WebUtility.HtmlEncode(Model.Label)}</bdi>"))</button>
+                    <button type="submit" kc-button="primary" class="kc-glint">@Html.Raw(string.Format(CultureInfo.CurrentCulture, L["HomeKc.Gift.ClaimFor"].Value, $"<bdi>{WebUtility.HtmlEncode(Model.Label)}</bdi>"))</button>
                 </form>
             }
         }
         else
         {
-            <a class="kc-btn" href="/gift-codes">@L["HomeKc.Gift.Get"]</a>
+            <a kc-button="primary" href="/gift-codes">@L["HomeKc.Gift.Get"]</a>
         }
     </div>
     @if (claim is { } r)
