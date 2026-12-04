@@ -64,9 +64,10 @@ public sealed class ScreenshotTests(JourneySite site, Browser browser)
                             {
                                 Path = Path.Combine(folder, file),
                                 FullPage = true,
-                                // Animations and the live clocks change between runs; freezing them keeps before and after comparable.
+                                // Animations, the live clocks and the countdowns (ticked by site.js every second) change between runs; freezing or
+                                // masking them keeps before and after comparable.
                                 Animations = ScreenshotAnimations.Disabled,
-                                Mask = [journey.Page.Locator(".clock"), journey.Page.Locator("time[data-local]")],
+                                Mask = [journey.Page.Locator(".clock"), journey.Page.Locator("time[data-local]"), journey.Page.Locator("time[data-countdown]")],
                             }
                         );
                     }
