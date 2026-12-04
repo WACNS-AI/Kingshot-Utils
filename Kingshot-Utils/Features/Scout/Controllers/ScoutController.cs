@@ -2,7 +2,7 @@ using Kingshot_Utils.Features.Alliances;
 using Kingshot_Utils.Features.Scout;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Kingshot_Utils.Controllers;
+namespace Kingshot_Utils.Features.Scout.Controllers;
 
 /// <summary>
 /// The scout hub: players, alliances and kingdoms behind one type switch. <c>a</c> and <c>b</c> prefill the alliance

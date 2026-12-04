@@ -9,7 +9,7 @@ using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
-namespace Kingshot_Utils.Controllers;
+namespace Kingshot_Utils.Features.Alliances.Controllers;
 
 [Route("alliances")]
 [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
@@ -24,7 +24,7 @@ public sealed class AlliancesController(
 {
     [HttpGet(""), RequireFeature("alliance.lookup")]
     public async Task<IActionResult> Index(CancellationToken ct) =>
-        View("~/Views/Scout/Index.cshtml", await hub.BuildAsync("alliances", ct: ct));
+        View("~/Features/Scout/Views/Scout/Index.cshtml", await hub.BuildAsync("alliances", ct: ct));
 
     [HttpGet("lookup"), RequireFeature("alliance.lookup")]
     public async Task<IActionResult> Lookup(string? kid, string? tag, CancellationToken ct) =>
@@ -180,5 +180,5 @@ public sealed class AlliancesController(
 
     /// <summary>The scout hub with the failed form echoed back and its validation shown.</summary>
     private async Task<IActionResult> InvalidAsync(AlliancesIndexVm vm, CancellationToken ct) =>
-        View("~/Views/Scout/Index.cshtml", await hub.BuildAsync("alliances", alliances: vm, ct: ct));
+        View("~/Features/Scout/Views/Scout/Index.cshtml", await hub.BuildAsync("alliances", alliances: vm, ct: ct));
 }
