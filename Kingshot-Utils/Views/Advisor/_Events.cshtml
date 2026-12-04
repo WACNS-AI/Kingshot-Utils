@@ -1,0 +1,64 @@
+@* The events the plan looks at: the alliance calendar's next event, the kingdom's next event from MightPulse, and the
+   visitor's own event with its guidance (or an empty slot that points at the form). *@
+@using Kingshot_Utils.Features.Advisor
+@model Kingshot_Utils.Controllers.AdvisorPage
+@{
+    var start = AdvisorPlan.AsUtc(Model.Account.EventStartUtc);
+    var calendarUrl = Model.Account.Kingdom is { } kingdom
+        ? $"https://kingshotoptimizer.com/kingdom-calendar/{kingdom}/"
+        : "https://kingshotoptimizer.com/kingdom-calendar/";
+}
+<section id="events" aria-labelledby="advisor-events-title">
+    <h2 id="advisor-events-title" class="kc-section-title">@L["Advisor.Events.Title"]</h2>
+    <div class="kc-panel kc-stack">
+        @if (Model.AllianceEvent is { } alliance)
+        {
+            <div class="kc-advisor-event">
+                <p class="kc-advisor-label">@L["Advisor.Events.Alliance"]</p>
+                <p><strong dir="auto">@alliance.Name</strong> · <span class="kc-advisor-when">@AdvisorText.Stamp(new DateTimeOffset(DateTime.SpecifyKind(alliance.StartsUtc, DateTimeKind.Utc)))</span></p>
+            </div>
+        }
+        @if (Model.KingdomEvent is { } kingdomEvent)
+        {
+            <div class="kc-advisor-event">
+                <p class="kc-advisor-label">@L["Advisor.Events.Kingdom"]</p>
+                <p><strong dir="auto">@kingdomEvent.Name</strong> · <span class="kc-advisor-when">@AdvisorText.Stamp(kingdomEvent.Starts)</span></p>
+                @if (kingdomEvent.IsStale)
+                {
+                    <p><span class="kc-chip kc-chip--ember">@L["Advisor.Events.Stale"]</span></p>
+                }
+                else
+                {
+                    <p class="kc-small">@L["Advisor.Events.CheckStages"]</p>
+                }
+            </div>
+        }
+        @if (start is { } utc && Model.Plan.EventAction is { } action)
+        {
+            <div class="kc-advisor-event">
+                <p class="kc-advisor-label">@L["Advisor.Events.Yours"]</p>
+                @* The separators travel with what follows them, so a wrapped line never starts or ends on a lone dot. *@
+                <p>
+                    <strong dir="auto">@(Model.Account.EventName ?? L["Advisor.Events.DefaultName"].Value)</strong>
+                    <span class="kc-advisor-when">· @AdvisorText.Stamp(utc)</span>
+                    <span class="kc-advisor-when">·
+                        @if (Model.Account.EventConfirmed)
+                        {
+                            <span class="kc-chip kc-chip--win">@L["Advisor.Events.Confirmed"]</span>
+                        }
+                        else
+                        {
+                            <span class="kc-chip kc-chip--mute">@L["Advisor.Events.Provisional"]</span>
+                        }
+                    </span>
+                </p>
+                <p>@action</p>
+            </div>
+        }
+        else
+        {
+            <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Advisor.Events.Empty"].Value) { Icon = EmptyIcon.Calendar, ActionText = L["Advisor.Events.EmptyAction"].Value, ActionHref = "#advisor-event" }' />
+        }
+        <p class="kc-small"><a href="@calendarUrl">@L["Advisor.Events.Optimizer"]</a></p>
+    </div>
+</section>

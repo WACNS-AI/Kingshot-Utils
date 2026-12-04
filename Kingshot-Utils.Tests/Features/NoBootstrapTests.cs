@@ -38,19 +38,9 @@ public class NoBootstrapTests
             "table",
             "table-responsive",
             "visually-hidden",
-            "row",
-            "g-3",
-            "col-12",
-            "col-sm-6",
-            "col-lg-4",
             "badge",
             "alert",
-            "list-unstyled",
-            "d-block",
             "mt-2",
-            "mt-3",
-            "mb-0",
-            "align-self-end",
         };
 
     [Theory]

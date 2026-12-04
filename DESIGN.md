@@ -248,7 +248,7 @@ All four are subset woff2 files with their OFL licence text kept beside them (`w
 
 A single centred column, 1200px max (wider on big monitors: 1520px from 1600, 1800px from 1920), with a 16px gutter on phones that widens to 24px from 768px. The header and any band share that edge.
 
-**Two page widths.** A data page (lists, profiles, boards, the dashboard) uses the content maximum. A reading page (sign-in, account, claim, plans, privacy, status and error pages, the advisor, the feature gate) sits in a 48rem column (`--ks-reading-max`), centred: the view sets `ViewData[PageWidth.Key] = PageWidth.Reading` and the layout adds `page--reading` to `main`.
+**Two page widths.** A data page (lists, profiles, boards, the dashboard) uses the content maximum. A reading page (sign-in, account, claim, plans, privacy, status and error pages, the feature gate) sits in a 48rem column (`--ks-reading-max`), centred: the view sets `ViewData[PageWidth.Key] = PageWidth.Reading` and the layout adds `page--reading` to `main`. The advisor mixes the two: its plan and events use the content width (side by side from 1024px) and its long form keeps the 48rem column, with a list of the form's sections beside it from 1280px.
 
 **Breakpoints.** 390px is the phone everything is checked at; 768px widens the gutter and puts page-header actions beside the title; 900px splits the home dashboard; **1024px** moves the five destinations into the header (tablets held sideways get the top nav); 1280px brings back the header's secondary pieces; 1600px and up widen the column.
 

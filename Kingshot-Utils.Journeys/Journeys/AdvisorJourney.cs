@@ -73,6 +73,17 @@ public sealed class AdvisorJourney(JourneySite site, Browser browser)
                             Mask = [journey.Page.Locator(".clock"), journey.Page.Locator("time[data-local]")],
                         }
                     );
+                    // The same page with every section unfolded, to check the fields, the troops grid and the buttons.
+                    await journey.Page.EvaluateAsync("document.querySelectorAll('main details').forEach(d => d.open = true)");
+                    await journey.Page.ScreenshotAsync(
+                        new PageScreenshotOptions
+                        {
+                            Path = Path.Combine(folder, $"advisor-form-open-{width}-{language}.png"),
+                            FullPage = true,
+                            Animations = ScreenshotAnimations.Disabled,
+                            Mask = [journey.Page.Locator(".clock"), journey.Page.Locator("time[data-local]")],
+                        }
+                    );
                 }
             );
     }

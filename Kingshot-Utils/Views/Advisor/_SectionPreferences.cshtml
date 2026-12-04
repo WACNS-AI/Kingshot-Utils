@@ -1,0 +1,37 @@
+@* Advisor form section "Planning preferences" (every value has a default, so no fill count): Priority, ScoringActivity, EventPlanningHours, GeneralReserveMinutes, ConstructionReserveMinutes, ResearchReserveMinutes, TrainingReserveMinutes. Posts the same names as before (Account.*). *@
+@using Kingshot_Utils.Features.Advisor
+@model Kingshot_Utils.Controllers.AdvisorPage
+@{
+    var open = AdvisorFormView.HasError(ViewData.ModelState, "Account.Priority", "Account.ScoringActivity", "Account.EventPlanningHours", "Account.GeneralReserveMinutes", "Account.ConstructionReserveMinutes", "Account.ResearchReserveMinutes", "Account.TrainingReserveMinutes");
+}
+<details class="kc-panel kc-fold" id="advisor-preferences" open="@open">
+    <partial name="Kc/_FoldHead" model='(L["Advisor.Section.Preferences"].Value, (string?)null)' />
+    <div class="kc-fold-body kc-stack">
+        <div class="kc-form-grid">
+            <kc-field label="@L["Advisor.Field.Priority"].Value">
+                <select asp-for="Account.Priority" asp-items="AdvisorFormView.Options<AdvisorPriority>(L)"></select>
+            </kc-field>
+            <kc-field label="@L["Advisor.Field.ScoringActivity"].Value">
+                <select asp-for="Account.ScoringActivity" asp-items="AdvisorFormView.Options<AdvisorActivity>(L)"></select>
+            </kc-field>
+            <kc-field label="@L["Advisor.Field.EventPlanningHours"].Value">
+                <input asp-for="Account.EventPlanningHours" type="number" min="0" max="168" />
+            </kc-field>
+            <kc-field label="@L["Advisor.Field.GeneralReserveMinutes"].Value">
+                <input asp-for="Account.GeneralReserveMinutes" type="number" min="0" max="10000000" />
+            </kc-field>
+            <kc-field label="@L["Advisor.Field.ConstructionReserveMinutes"].Value">
+                <input asp-for="Account.ConstructionReserveMinutes" type="number" min="0" max="10000000" />
+            </kc-field>
+            <kc-field label="@L["Advisor.Field.ResearchReserveMinutes"].Value">
+                <input asp-for="Account.ResearchReserveMinutes" type="number" min="0" max="10000000" />
+            </kc-field>
+            <kc-field label="@L["Advisor.Field.TrainingReserveMinutes"].Value">
+                <input asp-for="Account.TrainingReserveMinutes" type="number" min="0" max="10000000" />
+            </kc-field>
+        </div>
+        <div class="kc-form-actions">
+            <button type="submit" kc-button="primary">@L["Advisor.Save.Plan"]</button>
+        </div>
+    </div>
+</details>

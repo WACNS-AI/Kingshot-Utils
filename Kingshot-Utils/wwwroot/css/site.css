@@ -1043,51 +1043,6 @@ textarea.form-control-sm {
   border-radius: var(--ks-radius);
 }
 }
-@layer components {
-/* ------------------------------------------------------------- layout -- */
-/* The twelve-column grid the advisor page lays its fields out on: .row with .col-12, .col-sm-6 and .col-lg-4 children.
-   --gutter-x is the gap between columns; --gutter-y is the space above each row of columns, taken back from the grid's own
-   top margin (so the first row sits where the grid starts, as it always did, and a grid placed under a legend keeps its
-   old extra space). .g-3 sets both to 1rem. */
-.row {
-  --gutter-x: 1.5rem;
-  --gutter-y: 0;
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--gutter-x);
-  margin-block-start: calc(-1 * var(--gutter-y));
-}
-
-.row > * {
-  margin-block-start: var(--gutter-y);
-}
-
-.g-3 {
-  --gutter-x: 1rem;
-  --gutter-y: 1rem;
-}
-
-.col-12 {
-  grid-column: span 12;
-}
-
-@media (min-width: 576px) {
-  .col-sm-6 {
-    grid-column: span 6;
-  }
-}
-
-@media (min-width: 992px) {
-  .col-lg-4 {
-    grid-column: span 4;
-  }
-}
-
-.list-unstyled {
-  padding-inline-start: 0;
-  list-style: none;
-}
-}
 @layer base {
 /* ------------------------------------------------------ base and browser -- */
 html {
@@ -3418,6 +3373,54 @@ th[aria-sort="descending"] .kc-sort-up {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* A form of fields in a grid: one column on a phone, two from 768px. A field that needs the whole row takes .kc-span-all.
+   Each field spans four rows of the grid (label, control, error, hint) through a subgrid, so the controls of one row line up
+   even when a label wraps to two lines; rows nobody fills take no height. */
+.kc-form-grid {
+  display: grid;
+  column-gap: var(--ks-space-3);
+  row-gap: 0;
+  min-inline-size: 0;
+}
+
+.kc-form-grid > * {
+  min-inline-size: 0;
+  margin-block-end: var(--ks-space-3);
+}
+
+.kc-form-grid > .kc-span-all {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 768px) {
+  .kc-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.kc-form-grid > .kc-field {
+  align-content: start;
+  row-gap: 0;
+}
+
+.kc-form-grid > .kc-field > * + * {
+  margin-block-start: 6px;
+}
+
+@supports (grid-template-rows: subgrid) {
+  .kc-form-grid > .kc-field {
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+  }
+}
+
+/* Without subgrid the label row reserves two lines, so a wrapped label does not push its control out of line. */
+@supports not (grid-template-rows: subgrid) {
+  .kc-form-grid > .kc-field > .kc-field-label {
+    min-block-size: 2lh;
+  }
 }
 }
 @layer pages {
@@ -9069,6 +9072,120 @@ ol.kc-feed {
   }
 }
 }
+@layer pages {
+/* The advisor: plan and events at the content width, the form at the reading width */
+.kc-advisor,
+.kc-advisor-results {
+  display: grid;
+  gap: var(--ks-space-6);
+  min-inline-size: 0;
+}
+
+.kc-advisor p,
+.kc-advisor .kc-stack > * {
+  margin: 0;
+}
+
+.kc-advisor .kc-section-title {
+  margin: 0 0 var(--ks-space-3);
+}
+
+.kc-advisor-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--ks-space-4);
+}
+
+.kc-advisor-jump a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+}
+
+@media (min-width: 1024px) {
+  .kc-advisor-results {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.kc-advisor-label {
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.kc-advisor-next > * + .kc-advisor-label,
+.kc-advisor-next > .kc-facts,
+.kc-advisor-next > .kc-actions {
+  margin-block-start: var(--ks-space-4);
+}
+
+.kc-advisor-action {
+  font-size: var(--ks-text-lg);
+  font-weight: 600;
+}
+
+.kc-advisor p {
+  max-inline-size: 65ch;
+}
+
+.kc-advisor-steps {
+  border: 1px solid var(--ks-line);
+  border-radius: var(--ks-radius);
+  background: var(--ks-panel-raised);
+}
+
+.kc-advisor-when {
+  display: inline-block;
+  margin-inline-end: var(--ks-space-2);
+}
+
+.kc-advisor-checklist {
+  padding: 0;
+  list-style: none;
+}
+
+.kc-advisor-checklist > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: 44px;
+  border-block-end: 1px solid var(--ks-line);
+}
+
+.kc-advisor-event {
+  display: grid;
+  gap: var(--ks-space-1);
+  padding-block-end: var(--ks-space-3);
+  border-block-end: 1px solid var(--ks-line);
+}
+
+.kc-advisor-form {
+  max-inline-size: var(--ks-reading-max);
+}
+
+.kc-advisor-more {
+  padding-block-start: var(--ks-space-4);
+  border-block-start: 1px solid var(--ks-line);
+}
+
+/* The troops grid stays a table: four narrow columns fit 390px */
+.kc-advisor-troops {
+  inline-size: 100%;
+  table-layout: fixed;
+}
+
+.kc-advisor-troops th:first-child {
+  inline-size: 3rem;
+}
+
+.kc-advisor-troops .kc-input {
+  padding-inline: var(--ks-space-2);
+}
+}
 @layer overrides {
 /* ----------------------------------------------------------- utilities -- */
 /* Single-purpose helpers the views use. They state !important so a page rule never undoes them. */
@@ -9088,24 +9205,8 @@ ol.kc-feed {
   position: absolute !important;
 }
 
-.d-block {
-  display: block !important;
-}
-
 .mt-2 {
   margin-block-start: 0.5rem !important;
-}
-
-.mt-3 {
-  margin-block-start: 1rem !important;
-}
-
-.mb-0 {
-  margin-block-end: 0 !important;
-}
-
-.align-self-end {
-  align-self: flex-end !important;
 }
 }
 @layer overrides {
@@ -9187,6 +9288,7 @@ ol.kc-feed {
 :lang(ar) .admin-sheet-label,
 :lang(ar) .kc-more-heading,
 :lang(ar) .kc-page-eyebrow,
+:lang(ar) .kc-advisor-label,
 :lang(ar) .kc-count-label,
 :lang(ar) .kc-live,
 :lang(ar) .kvk-vs,
