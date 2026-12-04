@@ -48,7 +48,7 @@ public sealed class SignInJourney(JourneySite site, Browser browser)
         });
 
     /// <summary>Signs the browser in as the seeded user through the test endpoint, then makes the cookie usable on every page.</summary>
-    private static async Task SignInAsSeededUserAsync(JourneyPage journey)
+    internal static async Task SignInAsSeededUserAsync(JourneyPage journey)
     {
         var identity = SeededSite.UserIdentity;
         var form = $"provider={Uri.EscapeDataString(identity.Provider)}&key={Uri.EscapeDataString(identity.ProviderKey)}"
