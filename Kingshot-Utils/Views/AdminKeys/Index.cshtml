@@ -141,8 +141,7 @@
             <kc-field label="@L["Admin.Keys.Label"].Value" error="@Err("KeyLabel")">
                 <input id="label" name="label" type="text" maxlength="@AdminKeysController.LabelMaxLength" dir="auto" autocomplete="off" value="@Model.Label" />
             </kc-field>
-            <div>
-                <kc-field label="@L["Admin.Keys.Account"].Value" error="@Err("AccountRequired")">
+            <kc-field label="@L["Admin.Keys.Account"].Value" hint="@L["Admin.Keys.AccountHelp"].Value" error="@Err("AccountRequired")">
                 <select id="accountId" name="accountId" required>
                     @foreach (var account in Model.Accounts)
                     {
@@ -150,8 +149,6 @@
                     }
                 </select>
             </kc-field>
-                <p class="kc-mute">@L["Admin.Keys.AccountHelp"] <a href="/admin/api-accounts">@L["Admin.Keys.ManageAccounts"]</a></p>
-            </div>
             <div class="kc-span-all">
                 <kc-field label="@L["Admin.Keys.Key"].Value" error="@Err("KeyLength")">
                     <input id="key" name="key" type="password" dir="ltr" autocomplete="off" spellcheck="false"

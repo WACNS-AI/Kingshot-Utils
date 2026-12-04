@@ -16,7 +16,7 @@
     bool Bad(string code) => Model.Errors.Contains(code);
     bool AnyBad(params string[] codes) => codes.Any(Bad);
     string? Err(params string[] codes) => codes.FirstOrDefault(Bad) is { } code ? L[$"Admin.Crawler.Error.{code}"].Value : null;
-    string RangeMsg(int min, int max) => string.Format(CultureInfo.CurrentCulture, L["Admin.Field.RangeError"].Value, min, max);
+    string RangeMsg(string code) => string.Format(CultureInfo.CurrentCulture, L["Admin.Field.RangeError"].Value, CrawlerForm.Ranges[code].Min, CrawlerForm.Ranges[code].Max);
     string Fmt(string key, params object[] args) => string.Format(CultureInfo.CurrentCulture, L[key].Value, args);
     var scheduleHint = L[$"Admin.Crawler.Scope.{s.CrawlerScope}"].Value + " · " + Fmt("Admin.Crawler.Fold.ScheduleHint", AdminCrawlerController.Num(s.CrawlerIntervalHours));
     var budgetHint = Fmt("Admin.Crawler.Fold.BudgetHint", AdminCrawlerController.Num(s.CrawlerMaxCallsPerDay), AdminCrawlerController.Num(s.CrawlerMaxCallsPerMinute));
@@ -271,14 +271,14 @@
                     </kc-field>
 
                     <div class="kc-form-grid">
-                        <kc-field label="@L["Admin.Crawler.Set.Interval"].Value" error="@(Bad("Interval") ? RangeMsg(1, 720) : null)">
-                            <input id="c-interval" name="intervalHours" type="number" inputmode="numeric" dir="ltr" min="1" max="720" required value="@f.IntervalHours" list="c-interval-presets" />
+                        <kc-field label="@L["Admin.Crawler.Set.Interval"].Value" error="@(Bad("Interval") ? RangeMsg("Interval") : null)">
+                            <input id="c-interval" name="intervalHours" type="number" inputmode="numeric" dir="ltr" min="@CrawlerForm.Ranges["Interval"].Min" max="@CrawlerForm.Ranges["Interval"].Max" required value="@f.IntervalHours" list="c-interval-presets" />
                         </kc-field>
-                        <kc-field label="@L["Admin.Crawler.Set.PriorityAfterOverdue"].Value" error="@(Bad("PriorityAfterOverdue") ? RangeMsg(0, 8760) : null)">
-                            <input id="c-priority-overdue" name="priorityAfterOverdueHours" type="number" inputmode="numeric" dir="ltr" min="0" max="8760" required value="@f.PriorityAfterOverdueHours" />
+                        <kc-field label="@L["Admin.Crawler.Set.PriorityAfterOverdue"].Value" error="@(Bad("PriorityAfterOverdue") ? RangeMsg("PriorityAfterOverdue") : null)">
+                            <input id="c-priority-overdue" name="priorityAfterOverdueHours" type="number" inputmode="numeric" dir="ltr" min="@CrawlerForm.Ranges["PriorityAfterOverdue"].Min" max="@CrawlerForm.Ranges["PriorityAfterOverdue"].Max" required value="@f.PriorityAfterOverdueHours" />
                         </kc-field>
-                        <kc-field label="@L["Admin.Crawler.Set.PriorityAfterFetch"].Value" error="@(Bad("PriorityAfterFetch") ? RangeMsg(0, 8760) : null)">
-                            <input id="c-priority-fetch" name="priorityAfterFetchHours" type="number" inputmode="numeric" dir="ltr" min="0" max="8760" required value="@f.PriorityAfterFetchHours" />
+                        <kc-field label="@L["Admin.Crawler.Set.PriorityAfterFetch"].Value" error="@(Bad("PriorityAfterFetch") ? RangeMsg("PriorityAfterFetch") : null)">
+                            <input id="c-priority-fetch" name="priorityAfterFetchHours" type="number" inputmode="numeric" dir="ltr" min="@CrawlerForm.Ranges["PriorityAfterFetch"].Min" max="@CrawlerForm.Ranges["PriorityAfterFetch"].Max" required value="@f.PriorityAfterFetchHours" />
                         </kc-field>
                     </div>
                     <datalist id="c-interval-presets"><option value="6"></option><option value="12"></option><option value="24"></option><option value="48"></option><option value="168"></option></datalist>
@@ -291,29 +291,29 @@
                 <div class="kc-fold-body kc-stack">
                     <kc-check kind="switch" id="c-autoscale" name="autoScale" value="true" label="@L["Admin.Crawler.Set.AutoScale"].Value" hint="@L["Admin.Crawler.Set.AutoScaleHelp"].Value" checked="@f.AutoScale" />
                     <div class="kc-form-grid">
-                        <kc-field label="@L["Admin.Crawler.Set.KeyShare"].Value" error="@(Bad("KeyShare") ? RangeMsg(1, 100) : null)">
-                            <input id="c-keyshare" name="keySharePercent" type="number" inputmode="numeric" dir="ltr" min="1" max="100" required value="@f.KeySharePercent" />
+                        <kc-field label="@L["Admin.Crawler.Set.KeyShare"].Value" error="@(Bad("KeyShare") ? RangeMsg("KeyShare") : null)">
+                            <input id="c-keyshare" name="keySharePercent" type="number" inputmode="numeric" dir="ltr" min="@CrawlerForm.Ranges["KeyShare"].Min" max="@CrawlerForm.Ranges["KeyShare"].Max" required value="@f.KeySharePercent" />
                         </kc-field>
-                        <kc-field label="@L["Admin.Crawler.Set.PerKey"].Value" error="@(Bad("PerKey") ? RangeMsg(1, CrawlerJob.MaxParallelism) : null)">
-                            <input id="c-perkey" name="parallelPerKey" type="number" inputmode="numeric" dir="ltr" min="1" max="@CrawlerJob.MaxParallelism" required value="@f.ParallelPerKey" />
+                        <kc-field label="@L["Admin.Crawler.Set.PerKey"].Value" error="@(Bad("PerKey") ? RangeMsg("PerKey") : null)">
+                            <input id="c-perkey" name="parallelPerKey" type="number" inputmode="numeric" dir="ltr" min="@CrawlerForm.Ranges["PerKey"].Min" max="@CrawlerForm.Ranges["PerKey"].Max" required value="@f.ParallelPerKey" />
                         </kc-field>
-                        <kc-field label="@L["Admin.Crawler.Set.PerDay"].Value" error="@(Bad("PerDay") ? RangeMsg(0, 1000000) : null)">
-                            <input id="c-perday" name="maxCallsPerDay" type="number" inputmode="numeric" dir="ltr" min="0" max="1000000" required value="@f.MaxCallsPerDay" />
+                        <kc-field label="@L["Admin.Crawler.Set.PerDay"].Value" error="@(Bad("PerDay") ? RangeMsg("PerDay") : null)">
+                            <input id="c-perday" name="maxCallsPerDay" type="number" inputmode="numeric" dir="ltr" min="@CrawlerForm.Ranges["PerDay"].Min" max="@CrawlerForm.Ranges["PerDay"].Max" required value="@f.MaxCallsPerDay" />
                         </kc-field>
-                        <kc-field label="@L["Admin.Crawler.Set.PerMinute"].Value" error="@(Bad("PerMinute") ? RangeMsg(1, 1000) : null)">
-                            <input id="c-perminute" name="maxCallsPerMinute" type="number" inputmode="numeric" dir="ltr" min="1" max="1000" required value="@f.MaxCallsPerMinute" />
+                        <kc-field label="@L["Admin.Crawler.Set.PerMinute"].Value" error="@(Bad("PerMinute") ? RangeMsg("PerMinute") : null)">
+                            <input id="c-perminute" name="maxCallsPerMinute" type="number" inputmode="numeric" dir="ltr" min="@CrawlerForm.Ranges["PerMinute"].Min" max="@CrawlerForm.Ranges["PerMinute"].Max" required value="@f.MaxCallsPerMinute" />
                         </kc-field>
-                        <kc-field label="@L["Admin.Crawler.Set.Parallelism"].Value" error="@(Bad("Parallelism") ? RangeMsg(1, CrawlerJob.MaxParallelism) : null)">
-                            <input id="c-parallel" name="parallelism" type="number" inputmode="numeric" dir="ltr" min="1" max="@CrawlerJob.MaxParallelism" required value="@f.Parallelism" />
+                        <kc-field label="@L["Admin.Crawler.Set.Parallelism"].Value" error="@(Bad("Parallelism") ? RangeMsg("Parallelism") : null)">
+                            <input id="c-parallel" name="parallelism" type="number" inputmode="numeric" dir="ltr" min="@CrawlerForm.Ranges["Parallelism"].Min" max="@CrawlerForm.Ranges["Parallelism"].Max" required value="@f.Parallelism" />
                         </kc-field>
-                        <kc-field label="@L["Admin.Crawler.Set.Tick"].Value" error="@(Bad("Tick") ? RangeMsg(5, 3600) : null)">
-                            <input id="c-tick" name="tickSeconds" type="number" inputmode="numeric" dir="ltr" min="5" max="3600" required value="@f.TickSeconds" />
+                        <kc-field label="@L["Admin.Crawler.Set.Tick"].Value" error="@(Bad("Tick") ? RangeMsg("Tick") : null)">
+                            <input id="c-tick" name="tickSeconds" type="number" inputmode="numeric" dir="ltr" min="@CrawlerForm.Ranges["Tick"].Min" max="@CrawlerForm.Ranges["Tick"].Max" required value="@f.TickSeconds" />
                         </kc-field>
-                        <kc-field label="@L["Admin.Crawler.Set.Retry"].Value" error="@(Bad("Retry") ? RangeMsg(1, 1440) : null)">
-                            <input id="c-retry" name="retryMinutes" type="number" inputmode="numeric" dir="ltr" min="1" max="1440" required value="@f.RetryMinutes" />
+                        <kc-field label="@L["Admin.Crawler.Set.Retry"].Value" error="@(Bad("Retry") ? RangeMsg("Retry") : null)">
+                            <input id="c-retry" name="retryMinutes" type="number" inputmode="numeric" dir="ltr" min="@CrawlerForm.Ranges["Retry"].Min" max="@CrawlerForm.Ranges["Retry"].Max" required value="@f.RetryMinutes" />
                         </kc-field>
-                        <kc-field label="@L["Admin.Crawler.Set.Reserve"].Value" hint="@L["Admin.Crawler.Set.ReserveHelp"].Value" error="@(Bad("Reserve") ? RangeMsg(0, 1000000) : null)">
-                            <input id="c-reserve" name="visitorReserve" type="number" inputmode="numeric" dir="ltr" min="0" max="1000000" required value="@f.VisitorReserve" />
+                        <kc-field label="@L["Admin.Crawler.Set.Reserve"].Value" hint="@L["Admin.Crawler.Set.ReserveHelp"].Value" error="@(Bad("Reserve") ? RangeMsg("Reserve") : null)">
+                            <input id="c-reserve" name="visitorReserve" type="number" inputmode="numeric" dir="ltr" min="@CrawlerForm.Ranges["Reserve"].Min" max="@CrawlerForm.Ranges["Reserve"].Max" required value="@f.VisitorReserve" />
                         </kc-field>
                     </div>
                 </div>
@@ -323,14 +323,14 @@
                 <partial name="_AdminFold" model='(L["Admin.Crawler.Fold.Fetch"].Value, fetchHint)' />
                 <div class="kc-fold-body kc-stack">
                     <div class="kc-form-grid">
-                        <kc-field label="@L["Admin.Crawler.Set.Alliances"].Value" error="@(Bad("Alliances") ? RangeMsg(0, 100) : null)">
-                            <input id="c-alliances" name="alliancesPerKingdom" type="number" inputmode="numeric" dir="ltr" min="0" max="100" required value="@f.AlliancesPerKingdom" />
+                        <kc-field label="@L["Admin.Crawler.Set.Alliances"].Value" error="@(Bad("Alliances") ? RangeMsg("Alliances") : null)">
+                            <input id="c-alliances" name="alliancesPerKingdom" type="number" inputmode="numeric" dir="ltr" min="@CrawlerForm.Ranges["Alliances"].Min" max="@CrawlerForm.Ranges["Alliances"].Max" required value="@f.AlliancesPerKingdom" />
                         </kc-field>
-                        <kc-field label="@L["Admin.Crawler.Set.PageSize"].Value" error="@(Bad("PageSize") ? RangeMsg(1, 100) : null)">
-                            <input id="c-pagesize" name="kingdomPageSize" type="number" inputmode="numeric" dir="ltr" min="1" max="100" required value="@f.KingdomPageSize" />
+                        <kc-field label="@L["Admin.Crawler.Set.PageSize"].Value" error="@(Bad("PageSize") ? RangeMsg("PageSize") : null)">
+                            <input id="c-pagesize" name="kingdomPageSize" type="number" inputmode="numeric" dir="ltr" min="@CrawlerForm.Ranges["PageSize"].Min" max="@CrawlerForm.Ranges["PageSize"].Max" required value="@f.KingdomPageSize" />
                         </kc-field>
-                        <kc-field label="@L["Admin.Crawler.Set.Wait"].Value" hint="@L["Admin.Crawler.Set.WaitHelp"].Value" error="@(Bad("Wait") ? RangeMsg(0, MightPulseHttpClient.MaxWaitSeconds) : null)">
-                            <input id="c-wait" name="waitSeconds" type="number" inputmode="numeric" dir="ltr" min="0" max="@MightPulseHttpClient.MaxWaitSeconds" required value="@f.WaitSeconds" />
+                        <kc-field label="@L["Admin.Crawler.Set.Wait"].Value" hint="@L["Admin.Crawler.Set.WaitHelp"].Value" error="@(Bad("Wait") ? RangeMsg("Wait") : null)">
+                            <input id="c-wait" name="waitSeconds" type="number" inputmode="numeric" dir="ltr" min="@CrawlerForm.Ranges["Wait"].Min" max="@CrawlerForm.Ranges["Wait"].Max" required value="@f.WaitSeconds" />
                         </kc-field>
                     </div>
                     <kc-check kind="checkbox" id="c-followup" name="followUp" value="true" label="@L["Admin.Crawler.Set.FollowUp"].Value" checked="@f.FollowUp" />
@@ -347,17 +347,17 @@
                 <partial name="_AdminFold" model='(L["Admin.Crawler.SearchSettings"].Value, searchHint)' />
                 <div class="kc-fold-body kc-stack">
                     <div class="kc-form-grid">
-                        <kc-field label="@L["Admin.Crawler.Set.MinChars"].Value" error="@(Bad("MinChars") ? RangeMsg(1, 20) : null)">
-                            <input id="c-minchars" name="searchMinChars" type="number" inputmode="numeric" dir="ltr" min="1" max="20" required value="@f.SearchMinChars" />
+                        <kc-field label="@L["Admin.Crawler.Set.MinChars"].Value" error="@(Bad("MinChars") ? RangeMsg("MinChars") : null)">
+                            <input id="c-minchars" name="searchMinChars" type="number" inputmode="numeric" dir="ltr" min="@CrawlerForm.Ranges["MinChars"].Min" max="@CrawlerForm.Ranges["MinChars"].Max" required value="@f.SearchMinChars" />
                         </kc-field>
-                        <kc-field label="@L["Admin.Crawler.Set.MaxResults"].Value" error="@(Bad("MaxResults") ? RangeMsg(5, 200) : null)">
-                            <input id="c-maxresults" name="searchMaxResults" type="number" inputmode="numeric" dir="ltr" min="5" max="200" required value="@f.SearchMaxResults" />
+                        <kc-field label="@L["Admin.Crawler.Set.MaxResults"].Value" error="@(Bad("MaxResults") ? RangeMsg("MaxResults") : null)">
+                            <input id="c-maxresults" name="searchMaxResults" type="number" inputmode="numeric" dir="ltr" min="@CrawlerForm.Ranges["MaxResults"].Min" max="@CrawlerForm.Ranges["MaxResults"].Max" required value="@f.SearchMaxResults" />
                         </kc-field>
-                        <kc-field label="@L["Admin.Crawler.Set.SuggestResults"].Value" error="@(Bad("SuggestResults") ? RangeMsg(1, 20) : null)">
-                            <input id="c-suggest" name="searchSuggestResults" type="number" inputmode="numeric" dir="ltr" min="1" max="20" required value="@f.SearchSuggestResults" />
+                        <kc-field label="@L["Admin.Crawler.Set.SuggestResults"].Value" error="@(Bad("SuggestResults") ? RangeMsg("SuggestResults") : null)">
+                            <input id="c-suggest" name="searchSuggestResults" type="number" inputmode="numeric" dir="ltr" min="@CrawlerForm.Ranges["SuggestResults"].Min" max="@CrawlerForm.Ranges["SuggestResults"].Max" required value="@f.SearchSuggestResults" />
                         </kc-field>
-                        <kc-field label="@L["Admin.Crawler.Set.Workers"].Value" error="@(Bad("Workers") ? RangeMsg(1, 16) : null)">
-                            <input id="c-workers" name="searchRebuildWorkers" type="number" inputmode="numeric" dir="ltr" min="1" max="16" required value="@f.SearchRebuildWorkers" />
+                        <kc-field label="@L["Admin.Crawler.Set.Workers"].Value" error="@(Bad("Workers") ? RangeMsg("Workers") : null)">
+                            <input id="c-workers" name="searchRebuildWorkers" type="number" inputmode="numeric" dir="ltr" min="@CrawlerForm.Ranges["Workers"].Min" max="@CrawlerForm.Ranges["Workers"].Max" required value="@f.SearchRebuildWorkers" />
                         </kc-field>
                     </div>
                 </div>

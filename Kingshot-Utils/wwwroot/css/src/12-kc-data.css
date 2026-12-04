@@ -1,160 +1,7 @@
 @layer pages {
 /* The owner's data-source pages (API accounts, keys, usage, crawler, stored data, start from zero, history): layout between
-   the components only. Fields, checks, buttons, tables, chips, folds and confirms bring their own look.
-   The first blocks (form grid ... facts) are the same layout helpers the members pages use; they are written out here too so
-   this branch stands alone, and fold into one rule set when the groups are merged. */
-
-/* A form's fields: one column on a phone, two from 768px. A field that needs the whole row takes .kc-span-all. */
-.kc-form-grid {
-  display: grid;
-  gap: var(--ks-space-3);
-  min-inline-size: 0;
-}
-
-.kc-form-grid > * {
-  min-inline-size: 0;
-}
-
-/* A field beside a taller one (one with a hint) keeps its own height; it does not stretch to fill the row. */
-.kc-form-grid > .kc-field {
-  align-content: start;
-}
-
-.kc-form-grid > .kc-span-all {
-  grid-column: 1 / -1;
-}
-
-@media (min-width: 768px) {
-  .kc-form-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* The grid and the row already space their fields, so a field drops its own bottom margin there. */
-.kc-form-grid .kc-field,
-.kc-inline-form .kc-field {
-  margin-block-end: 0;
-}
-
-/* One field and its button on a row (a rename, a select and Save); the button sits level with the control, not the label. */
-.kc-inline-form {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: var(--ks-space-2) var(--ks-space-3);
-  max-inline-size: 36rem;
-  margin: 0;
-}
-
-/* Buttons that act together; the confirm components sit in the same row. */
-.kc-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: var(--ks-space-2);
-  margin: 0;
-}
-
-.kc-actions > form {
-  margin: 0;
-}
-
-.kc-stack {
-  display: grid;
-  gap: var(--ks-space-3);
-  min-inline-size: 0;
-}
-
-.kc-panel-lede {
-  max-inline-size: 65ch;
-  margin: 0 0 var(--ks-space-3);
-  color: var(--ks-text-mute);
-}
-
-/* A record on the page (an account, a key): a raised card inside a panel. */
-.kc-items {
-  display: grid;
-  gap: var(--ks-space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.kc-item {
-  display: grid;
-  gap: var(--ks-space-3);
-  min-inline-size: 0;
-  padding: var(--ks-space-3);
-  border: 1px solid var(--ks-line);
-  border-radius: var(--ks-radius);
-  background: var(--ks-panel-raised);
-}
-
-.kc-item-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ks-space-2) var(--ks-space-3);
-  min-inline-size: 0;
-}
-
-.kc-item-name {
-  overflow-wrap: anywhere;
-  font-weight: 600;
-}
-
-.kc-item-tags {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: var(--ks-space-1) var(--ks-space-2);
-}
-
-/* A fold inside a record sits on the panel colour so it reads as a step down from the card. */
-.kc-item .kc-fold {
-  background: var(--ks-panel);
-}
-
-/* Facts: a name and its value, side by side where there is room, stacked on a narrow phone. */
-.kc-facts {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  align-items: baseline;
-  gap: var(--ks-space-1) var(--ks-space-4);
-  margin: 0;
-}
-
-.kc-facts dt {
-  color: var(--ks-text-mute);
-  font-size: var(--ks-text-xs);
-  font-weight: 500;
-}
-
-.kc-facts dd {
-  min-inline-size: 0;
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
-@media (max-width: 479px) {
-  .kc-facts {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-  }
-
-  .kc-facts dd {
-    margin-block-end: var(--ks-space-2);
-  }
-}
-
-/* A fold's one-line hint beside its title: the state chips. */
-.kc-fold-tags {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ks-space-1) var(--ks-space-2);
-}
-
-/* ---- Specific to the data pages ---- */
+   the components only. Fields, checks, buttons, tables, chips, folds and confirms bring their own look. The layout helpers
+   (stack, actions, facts, form grid, items) live with the components. */
 
 /* A data panel spaces its head, text, stats, tables and buttons evenly; each part drops its own outer margin. */
 .kc-data-panel {
@@ -247,7 +94,7 @@
   border-block-end: 1px solid var(--ks-line);
 }
 
-.kc-reset-group:last-of-type {
+.kc-reset-group:last-child {
   border-block-end: 0;
 }
 
@@ -276,23 +123,11 @@
   overflow-wrap: anywhere;
 }
 
-/* A stat's "of the limit" part, in the same line as the number. */
-.kc-stat-value small {
-  color: var(--ks-text-mute);
-  font-size: var(--ks-text-xs);
-  font-weight: 400;
-}
-
 /* The usage page's chart and ranked lists: panels the legacy chart and bar rules sit inside. */
 .kc-data-ranks {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
   gap: var(--ks-space-3);
-}
-
-.kc-data-ranks .rank-title,
-.kc-panel .traffic-chart-title {
-  margin: 0 0 var(--ks-space-2);
 }
 
 .kc-data-range {

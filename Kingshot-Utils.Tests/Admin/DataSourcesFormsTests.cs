@@ -105,7 +105,9 @@ public class DataSourcesFormsTests
 
         html = await PageAsync(owner, url);
         Assert.DoesNotContain(Secret, html);
-        Assert.Equal([Token], RenderedForm.One(html, "/admin/keys/check").Names);
+        var pageCheck = RenderedForm.One(html, "/admin/keys/check");
+        Assert.Equal([Token], pageCheck.Names);
+        Assert.Equal("/admin/keys?done=checking", Loc(await pageCheck.SubmitAsync(owner, url)));
         var account = RenderedForm.One(html, $"/admin/keys/{key.Id}/account");
         Assert.Equal([Token, "accountId"], account.Names);
         Assert.Equal(second.ToString(), account.ValueOf("accountId"));
@@ -186,7 +188,15 @@ public class DataSourcesFormsTests
         var range = RenderedForm.One(html, "/admin/usage");
         Assert.Equal("get", range.Method);
         Assert.Equal(["range"], range.Names);
-        Assert.Equal([Token], RenderedForm.One(html, "/admin/usage/check").Names);
+        var pageCheck = RenderedForm.One(html, "/admin/usage/check");
+        Assert.Equal([Token], pageCheck.Names);
+        Assert.StartsWith("/admin/usage", Loc(await pageCheck.SubmitAsync(owner, url)));
+
+        // The range form is a GET: the chosen period comes back selected, and the rendered default is another one.
+        var chosen = AdminUsageController.RangeOptions.Last();
+        Assert.NotEqual(chosen, range.ValueOf("range"));
+        var filtered = await PageAsync(owner, $"/admin/usage?range={chosen}");
+        Assert.Contains($"<option value=\"{chosen}\" selected=\"selected\">", filtered);
 
         var form = RenderedForm.One(html, "/admin/usage/settings");
         Assert.Equal(UsageNames.Order(StringComparer.Ordinal).ToArray(), form.Names);
@@ -385,6 +395,7 @@ public class DataSourcesFormsTests
             Assert.Equal([Token], RenderedForm.One(html, $"/admin/crawler/{action}").Names);
         Assert.True(RenderedForm.One(html, "/admin/crawler/clear").InsideConfirm, "clearing the queue must ask first");
 
+        Assert.Equal("/admin/crawler?done=run", Loc(await RenderedForm.One(html, "/admin/crawler/run").SubmitAsync(owner, url)));
         Assert.Equal("/admin/crawler?done=cleared", Loc(await RenderedForm.One(html, "/admin/crawler/clear").SubmitAsync(owner, url)));
         Assert.Equal("/admin/crawler?done=reseed", Loc(await RenderedForm.One(html, "/admin/crawler/reseed").SubmitAsync(owner, url)));
 
@@ -452,7 +463,13 @@ public class DataSourcesFormsTests
             "/admin/data?error=confirm",
             Loc(await all.SubmitAsync(owner, url, new Dictionary<string, string?> { ["confirm"] = "delete" }))
         );
+        Assert.Equal("/admin/data?error=confirm", Loc(await all.SubmitAsync(owner, url))); // nothing typed
         Assert.Equal(1, await db.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM stored_resources"));
+        // After a refusal the page opens the question again with the field's message; otherwise it stays closed.
+        var back = await PageAsync(owner, "/admin/data?error=confirm");
+        Assert.Contains("<details class=\"kc-confirm kc-confirm--danger\" open=\"open\">", back);
+        Assert.Contains("kc-field-error", back);
+        Assert.DoesNotContain("open=\"open\"", html);
         Assert.Equal(
             "/admin/data?done=deleted-all",
             Loc(await all.SubmitAsync(owner, url, new Dictionary<string, string?> { ["confirm"] = "DELETE" }))
@@ -489,13 +506,9 @@ public class DataSourcesFormsTests
         var wipe = RenderedForm.One(html, "/admin/data/reset");
         Assert.Equal([Token, "all", "confirm", "groups"], wipe.Names);
         // The submit sits behind a confirm that holds the typed word: the checkboxes stay visible, the button asks first.
-        Assert.Matches(
-            new Regex(
-                "<form[^>]*action=\"/admin/data/reset\"[^>]*>.*?<details class=\"kc-confirm[^\"]*\".*?name=\"confirm\".*?</form>",
-                RegexOptions.Singleline
-            ),
-            html
-        );
+        var wipeConfirm = Assert.Single(RenderedForm.Confirms(html), c => c.Contains("name=\"confirm\"", StringComparison.Ordinal));
+        Assert.Contains("type=\"submit\"", wipeConfirm);
+        Assert.DoesNotContain("name=\"groups\"", wipeConfirm);
         foreach (var group in Enum.GetValues<DataGroup>())
             Assert.Contains($"data-reset-group=\"{group}\"", html);
 
@@ -505,6 +518,8 @@ public class DataSourcesFormsTests
             (await wipe.SubmitAsync(owner, url, new Dictionary<string, string?> { ["groups"] = "GiftCodes", ["confirm"] = "delete" })).StatusCode
         );
         Assert.Equal(HttpStatusCode.BadRequest, (await wipe.SubmitAsync(owner, url, new Dictionary<string, string?> { ["confirm"] = "DELETE" })).StatusCode);
+        // The rendered form with nothing typed is refused too.
+        Assert.Equal(HttpStatusCode.BadRequest, (await wipe.SubmitAsync(owner, url, new Dictionary<string, string?> { ["groups"] = "GiftCodes" })).StatusCode);
         Assert.Equal(1, await db.ExecuteScalarAsync<long>("SELECT COUNT(*) FROM gift_codes"));
 
         var started = await wipe.SubmitAsync(owner, url, new Dictionary<string, string?> { ["groups"] = "GiftCodes", ["confirm"] = "DELETE" });
@@ -518,6 +533,7 @@ public class DataSourcesFormsTests
         Assert.Equal([Token, "confirm"], factory.Names);
         Assert.True(factory.InsideConfirm, "the whole-site reset must ask first");
         Assert.Equal(HttpStatusCode.BadRequest, (await factory.SubmitAsync(owner, url, new Dictionary<string, string?> { ["confirm"] = "DELETE" })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await factory.SubmitAsync(owner, url)).StatusCode); // nothing typed
         Assert.Empty(recorder.Actors);
         Assert.Equal("/admin/data/reset?done=factory", Loc(await factory.SubmitAsync(owner, url, new Dictionary<string, string?> { ["confirm"] = "FACTORY RESET" })));
         Assert.Single(recorder.Actors);
