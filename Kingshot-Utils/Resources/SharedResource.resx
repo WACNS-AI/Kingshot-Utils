@@ -2786,6 +2786,9 @@
   <data name="Home.Claim.Interrupted" xml:space="preserve"><value>The claim was interrupted. Start it again to finish.</value></data>
   <data name="Admin.Settings.ClaimResultShownMinutes" xml:space="preserve"><value>Show a finished claim for (minutes)</value></data>
   <data name="Admin.Settings.ClaimResultShownMinutesHelp" xml:space="preserve"><value>How long the Home card keeps showing the result of a finished claim. 1 to 120.</value></data>
+  <data name="Admin.Settings.HistoryCountsCacheSeconds" xml:space="preserve"><value>Seconds to keep the history counts</value></data>
+  <data name="Admin.Settings.HistoryCountsCacheSecondsHelp" xml:space="preserve"><value>How long Admin → History keeps the row counts of the snapshot tables before counting again. New snapshots and a data reset refresh them at once. 0 counts on every view. 0 to 3600.</value></data>
+  <data name="Admin.Error.HistoryCountsCacheSecondsRange" xml:space="preserve"><value>The seconds to keep the history counts must be a whole number from 0 to 3600.</value></data>
   <data name="Admin.Error.ClaimResultShownMinutesRange" xml:space="preserve"><value>The minutes to show a finished claim must be a whole number from 1 to 120.</value></data>
   <data name="Kc.Field.Required" xml:space="preserve"><value>Required</value></data>
   <data name="Kc.Loading" xml:space="preserve"><value>Loading…</value></data>

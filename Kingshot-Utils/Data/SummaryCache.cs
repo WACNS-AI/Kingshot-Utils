@@ -42,6 +42,9 @@ public sealed class SummaryCache(TimeProvider time)
         return (T)(await entry.Task.Value.WaitAsync(waitCancellation))!;
     }
 
+    /// <summary>Drops a cached value so the next caller loads it afresh (the data behind it just changed).</summary>
+    public void Remove(string key) => _entries.TryRemove(key, out _);
+
     // Failed loads remove themselves even if all callers have stopped waiting.
     private async Task<object?> LoadAsync<T>(Func<Task<T>> factory, string key, Entry entry)
     {

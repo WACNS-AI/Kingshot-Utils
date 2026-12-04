@@ -1,4 +1,5 @@
 using Kingshot_Utils.Data;
+using Kingshot_Utils.Settings;
 
 namespace Kingshot_Utils.History;
 
@@ -21,8 +22,10 @@ public sealed record KingdomDay(DateOnly Day, long? Power, long? PlayerCount);
 public sealed record HistoryCounts(long Players, long Alliances, long Kingdoms, long RosterDays, DateOnly? Oldest, DateOnly? Newest);
 
 /// <summary>Reads the snapshot tables by uid, aid and kingdom (every series oldest first) and prunes old days.</summary>
-public sealed class HistoryStore(IMySqlDb db)
+public sealed class HistoryStore(IMySqlDb db, SummaryCache? cache = null, ISiteSettingsService? settings = null)
 {
+    private const string CountsCacheKey = "history|counts";
+
     private static readonly string[] SnapshotTables =
     [
         "player_snapshots",
@@ -308,10 +311,27 @@ public sealed class HistoryStore(IMySqlDb db)
         var deleted = 0;
         foreach (var table in SnapshotTables)
             deleted += await db.ExecuteAsync($"DELETE FROM {table} WHERE day < @before", new { before = At(before) }, ct);
+        InvalidateCounts();
         return deleted;
     }
 
+    /// <summary>
+    /// The row counts of the snapshot tables (the counting is slow on big tables). Kept for
+    /// <see cref="SiteSettings.HistoryCountsCacheSeconds"/> seconds (0 = always count afresh), and dropped by
+    /// <see cref="InvalidateCounts"/> whenever snapshots are written, pruned or wiped.
+    /// </summary>
     public async Task<HistoryCounts> CountsAsync(CancellationToken ct)
+    {
+        if (cache is null || settings is null)
+            return await CountAsync(ct);
+        var seconds = (await settings.GetAsync(ct)).HistoryCountsCacheSeconds;
+        return await cache.GetOrAddAsync(CountsCacheKey, TimeSpan.FromSeconds(seconds), () => CountAsync(ct), ct);
+    }
+
+    /// <summary>Forgets the cached counts: the snapshot tables changed.</summary>
+    public void InvalidateCounts() => cache?.Remove(CountsCacheKey);
+
+    private async Task<HistoryCounts> CountAsync(CancellationToken ct)
     {
         var r = await db.QuerySingleOrDefaultAsync<CountRow>(
             """

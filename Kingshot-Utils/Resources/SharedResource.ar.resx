@@ -2786,6 +2786,9 @@
   <data name="Home.Claim.Interrupted" xml:space="preserve"><value>انقطع الاستلام. ابدأه من جديد لإكماله.</value></data>
   <data name="Admin.Settings.ClaimResultShownMinutes" xml:space="preserve"><value>مدة عرض نتيجة الاستلام (بالدقائق)</value></data>
   <data name="Admin.Settings.ClaimResultShownMinutesHelp" xml:space="preserve"><value>المدة التي تبقى فيها نتيجة الاستلام المنتهي ظاهرة في بطاقة الصفحة الرئيسية. من 1 إلى 120.</value></data>
+  <data name="Admin.Settings.HistoryCountsCacheSeconds" xml:space="preserve"><value>مدة حفظ أعداد السجل (بالثواني)</value></data>
+  <data name="Admin.Settings.HistoryCountsCacheSecondsHelp" xml:space="preserve"><value>المدة التي تحتفظ فيها صفحة السجل في لوحة الإدارة بأعداد صفوف جداول اللقطات قبل إعادة العد. تُحدَّث الأعداد فورًا عند حفظ لقطات جديدة أو إعادة ضبط البيانات. القيمة 0 تعني العد عند كل عرض. من 0 إلى 3600.</value></data>
+  <data name="Admin.Error.HistoryCountsCacheSecondsRange" xml:space="preserve"><value>يجب أن تكون ثواني حفظ أعداد السجل عددًا صحيحًا من 0 إلى 3600.</value></data>
   <data name="Admin.Error.ClaimResultShownMinutesRange" xml:space="preserve"><value>يجب أن تكون دقائق عرض نتيجة الاستلام المنتهي عددًا صحيحًا من 1 إلى 120.</value></data>
   <data name="Kc.Field.Required" xml:space="preserve"><value>مطلوب</value></data>
   <data name="Kc.Loading" xml:space="preserve"><value>جارٍ التحميل…</value></data>
