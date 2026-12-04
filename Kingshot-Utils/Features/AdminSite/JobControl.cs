@@ -2,7 +2,7 @@ using Kingshot_Utils.Features.GiftCodes.Redeem;
 using Kingshot_Utils.Jobs;
 using Kingshot_Utils.Settings;
 
-namespace Kingshot_Utils.Features.Admin;
+namespace Kingshot_Utils.Features.AdminSite;
 
 /// <summary>
 /// The owner's Pause and Resume for the background jobs, driven from the Overview. Each job is flipped through the switch it

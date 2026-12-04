@@ -1,7 +1,7 @@
 using System.Net;
 using Microsoft.AspNetCore.HttpOverrides;
 
-namespace Kingshot_Utils.Access;
+namespace Kingshot_Utils.Features.Access;
 
 /// <summary>
 /// Makes <c>HttpContext.Connection.RemoteIpAddress</c> the real client IP behind a reverse proxy, so the per-IP

@@ -2,7 +2,7 @@ using Kingshot_Utils.Data;
 using Kingshot_Utils.MightPulse.Dtos;
 using Kingshot_Utils.MightPulse.Keys;
 
-namespace Kingshot_Utils.Features.Admin;
+namespace Kingshot_Utils.Features.AdminSite;
 
 /// <summary>What the owner's Status tab shows. Keys appear only as label and last four characters.</summary>
 public sealed record AdminStatus(

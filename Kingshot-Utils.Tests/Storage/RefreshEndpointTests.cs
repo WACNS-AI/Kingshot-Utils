@@ -40,7 +40,7 @@ public class RefreshEndpointTests
                 });
             if (everyoneMayRefresh)
             {
-                Site.Services.GetRequiredService<Kingshot_Utils.Access.FeatureAccessStore>()
+                Site.Services.GetRequiredService<Kingshot_Utils.Features.Access.FeatureAccessStore>()
                     .SaveAsync("data.refresh", "everyone")
                     .GetAwaiter()
                     .GetResult();
@@ -463,7 +463,7 @@ public class RefreshEndpointTests
         Assert.EndsWith("refreshed=cap", Loc(await Refresh(guest)));
 
         // Back to the default audience, the same guest is turned away.
-        await e.Site.Services.GetRequiredService<Kingshot_Utils.Access.FeatureAccessStore>().SaveAsync("data.refresh", "signed-in");
+        await e.Site.Services.GetRequiredService<Kingshot_Utils.Features.Access.FeatureAccessStore>().SaveAsync("data.refresh", "signed-in");
         Assert.EndsWith("refreshed=denied", Loc(await Refresh(guest)));
     }
 

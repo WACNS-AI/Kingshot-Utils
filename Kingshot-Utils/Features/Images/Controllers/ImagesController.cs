@@ -1,5 +1,5 @@
-using Kingshot_Utils.Access;
-using Kingshot_Utils.Images;
+using Kingshot_Utils.Features.Access;
+using Kingshot_Utils.Features.Images;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Net.Http.Headers;

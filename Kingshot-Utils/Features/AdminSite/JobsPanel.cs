@@ -2,7 +2,7 @@ using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Features.GiftCodes.Redeem;
 using Kingshot_Utils.Jobs;
 
-namespace Kingshot_Utils.Features.Admin;
+namespace Kingshot_Utils.Features.AdminSite;
 
 /// <summary>What the Overview shows for a job. Stalled is worked out from the age of the report, never stored.</summary>
 public enum JobDisplay

@@ -10,7 +10,7 @@ namespace Kingshot_Utils.Features.Players;
 public sealed class PlayerService(
     IMightPulseClient client,
     IOptions<MightPulseOptions> options,
-    Kingshot_Utils.Images.ImageStore? images = null
+    Kingshot_Utils.Features.Images.ImageStore? images = null
 )
 {
     private readonly Uri _assetOrigin = ApiAssetUrl.Origin(options.Value);

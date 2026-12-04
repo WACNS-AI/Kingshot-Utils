@@ -5,7 +5,7 @@ using System.Threading.Channels;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Settings;
 
-namespace Kingshot_Utils.Images;
+namespace Kingshot_Utils.Features.Images;
 
 /// <summary>An image ready to send: its bytes, type and when they were fetched.</summary>
 public sealed record StoredImage(byte[] Bytes, string ContentType, DateTimeOffset FetchedUtc);

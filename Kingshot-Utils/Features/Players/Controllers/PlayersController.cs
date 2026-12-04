@@ -1,4 +1,4 @@
-using Kingshot_Utils.Access;
+using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Features.Input;
 using Kingshot_Utils.Features.Players;
 using Kingshot_Utils.Features.Scout;
@@ -19,7 +19,7 @@ public sealed class PlayersController(
     ScoutHubBuilder hub,
     SearchIndex search,
     ISiteSettingsService settings,
-    Kingshot_Utils.Privacy.PlayerRemovals removals
+    Kingshot_Utils.Features.SitePages.PlayerRemovals removals
 ) : Controller
 {
     [HttpGet(""), RequireFeature("player.lookup")]

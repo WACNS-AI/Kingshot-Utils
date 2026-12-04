@@ -5,7 +5,7 @@ using Kingshot_Utils.Features.BearHunt;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Features.GiftCodes.Redeem;
 using Kingshot_Utils.MightPulse;
-using Kingshot_Utils.Privacy;
+using Kingshot_Utils.Features.SitePages;
 using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.Admin;
 using Kingshot_Utils.Tests.Events;
@@ -225,7 +225,7 @@ public class ListFoldTests
     {
         using var f = NewSite();
         var owner = await AdminSession.SignedInAsync(f);
-        var ips = f.Services.GetRequiredService<Kingshot_Utils.Access.IpBlockList>();
+        var ips = f.Services.GetRequiredService<Kingshot_Utils.Features.Access.IpBlockList>();
         await ips.AddAsync("203.0.113.0/24", null, null, null, null);
         await ips.AddAsync("198.51.100.0/24", null, null, null, null);
         await owner.PostFormAsync("/admin/api-accounts", "/admin/api-accounts/add", new() { ["name"] = "Second account" });

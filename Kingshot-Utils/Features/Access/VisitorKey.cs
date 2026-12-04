@@ -1,6 +1,6 @@
 using Kingshot_Utils.Features.Accounts;
 
-namespace Kingshot_Utils.Access;
+namespace Kingshot_Utils.Features.Access;
 
 /// <summary>
 /// Who counts as "one visitor" for per-visitor caps. The address is the one the rate limiter partitions by (the connection's

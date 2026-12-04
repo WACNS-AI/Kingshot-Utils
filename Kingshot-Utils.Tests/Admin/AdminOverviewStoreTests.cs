@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 using Kingshot_Utils.Data;
-using Kingshot_Utils.Features.Admin;
+using Kingshot_Utils.Features.AdminSite;
 using Kingshot_Utils.Tests.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 

@@ -170,7 +170,7 @@ public class OutageTests
     [Fact]
     public void Rate_limiter_source_has_no_blocking_wait()
     {
-        var source = File.ReadAllText(Path.Combine(RepoPaths.AppRoot(), "Access", "LiveApiRateLimiting.cs"));
+        var source = File.ReadAllText(Path.Combine(RepoPaths.AppRoot(), "Features", "Access", "LiveApiRateLimiting.cs"));
 
         Assert.DoesNotContain("GetResult(", source);
     }

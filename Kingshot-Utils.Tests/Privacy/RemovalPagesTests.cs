@@ -4,7 +4,7 @@ using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
 using Kingshot_Utils.MightPulse.Keys;
 using Kingshot_Utils.MightPulse.Storage;
-using Kingshot_Utils.Privacy;
+using Kingshot_Utils.Features.SitePages;
 using Kingshot_Utils.Search;
 using Kingshot_Utils.Tests.Admin;
 using Kingshot_Utils.Tests.Infrastructure;

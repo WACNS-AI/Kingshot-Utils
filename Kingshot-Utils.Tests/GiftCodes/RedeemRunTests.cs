@@ -2,7 +2,7 @@ using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Features.GiftCodes.Redeem;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
-using Kingshot_Utils.Privacy;
+using Kingshot_Utils.Features.SitePages;
 using Kingshot_Utils.Settings;
 
 namespace Kingshot_Utils.Tests.GiftCodes;

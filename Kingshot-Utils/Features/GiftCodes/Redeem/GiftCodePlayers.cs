@@ -5,7 +5,7 @@ using Kingshot_Utils.Paging;
 using Kingshot_Utils.Features.Input;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
-using Kingshot_Utils.Privacy;
+using Kingshot_Utils.Features.SitePages;
 using Kingshot_Utils.Settings;
 
 namespace Kingshot_Utils.Features.GiftCodes.Redeem;

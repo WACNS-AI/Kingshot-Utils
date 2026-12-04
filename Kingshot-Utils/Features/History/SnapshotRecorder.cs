@@ -19,7 +19,7 @@ namespace Kingshot_Utils.Features.History;
 public sealed class SnapshotRecorder(
     IMySqlDb db,
     ILogger<SnapshotRecorder>? logger = null,
-    Privacy.PlayerRemovals? removals = null,
+    Kingshot_Utils.Features.SitePages.PlayerRemovals? removals = null,
     HistoryStore? history = null
 )
 {

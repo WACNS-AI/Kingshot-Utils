@@ -3,7 +3,7 @@ using Kingshot_Utils.Features.GiftCodes.Redeem;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Keys;
 
-namespace Kingshot_Utils.Features.Admin;
+namespace Kingshot_Utils.Features.AdminSite;
 
 public enum AttentionLevel
 {

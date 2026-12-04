@@ -280,7 +280,7 @@ public sealed class AccountController(
 
     /// <summary>Saves the player's own home kingdom (and optional alliance tag), or clears it to follow the site's home.</summary>
     [HttpPost("account/home")]
-    [EnableRateLimiting(Kingshot_Utils.Access.LiveApiRateLimiting.PolicyName)]
+    [EnableRateLimiting(Kingshot_Utils.Features.Access.LiveApiRateLimiting.PolicyName)]
     [Audit("account.home")]
     [Authorize(AuthenticationSchemes = AuthSchemes.User)]
     [ValidateAntiForgeryToken]

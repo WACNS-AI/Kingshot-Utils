@@ -6,7 +6,7 @@
 @using Kingshot_Utils.MightPulse
 @model HomeVm
 @inject Kingshot_Utils.Features.Accounts.CurrentVisitor Visitor
-@inject Kingshot_Utils.Access.IAccessService Access
+@inject Kingshot_Utils.Features.Access.IAccessService Access
 @{ PageModules.Use(Context, PageModules.LiveSearch); }
 @{
     ViewData["Title"] = L["Nav.Home"].Value;
@@ -127,7 +127,7 @@
 
 @* ---------------------------------------------------------------- find a player (suggestions while typing) *@
 @{
-    var canLookUp = await Access.GateAsync("player.lookup", Context.RequestAborted) is not Kingshot_Utils.Access.FeatureGate.Hidden;
+    var canLookUp = await Access.GateAsync("player.lookup", Context.RequestAborted) is not Kingshot_Utils.Features.Access.FeatureGate.Hidden;
 }
 @if (canLookUp)
 {

@@ -9,7 +9,7 @@ namespace Kingshot_Utils.Features.Alliances;
 public sealed class AllianceService(
     IMightPulseClient client,
     IOptions<MightPulseOptions> options,
-    Kingshot_Utils.Images.ImageStore? images = null
+    Kingshot_Utils.Features.Images.ImageStore? images = null
 )
 {
     private readonly Uri _assetOrigin = ApiAssetUrl.Origin(options.Value);

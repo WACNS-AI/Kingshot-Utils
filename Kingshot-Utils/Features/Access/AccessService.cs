@@ -1,7 +1,7 @@
 using Kingshot_Utils.Features.Plans;
 using Kingshot_Utils.Features.Accounts;
 
-namespace Kingshot_Utils.Access;
+namespace Kingshot_Utils.Features.Access;
 
 public abstract record FeatureGate
 {

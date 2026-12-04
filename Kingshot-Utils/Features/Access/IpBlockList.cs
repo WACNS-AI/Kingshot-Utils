@@ -2,7 +2,7 @@ using System.Net;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Settings;
 
-namespace Kingshot_Utils.Access;
+namespace Kingshot_Utils.Features.Access;
 
 public sealed record IpBlock(int Id, string Network, string? Reason, DateTime CreatedUtc, long? CreatedByUserId, DateTime? ExpiresUtc);
 

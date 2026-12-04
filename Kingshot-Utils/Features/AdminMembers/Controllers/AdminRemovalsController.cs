@@ -2,7 +2,7 @@ using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Admin;
 using Kingshot_Utils.Features.AdminMembers;
 using Kingshot_Utils.Features.Input;
-using Kingshot_Utils.Privacy;
+using Kingshot_Utils.Features.SitePages;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

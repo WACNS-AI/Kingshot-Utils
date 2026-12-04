@@ -10,7 +10,7 @@ public sealed record AdminDataPageModel(
     string? Error,
     IReadOnlyList<(string Key, string Outcome)> HomeResults,
     bool HasHome,
-    Kingshot_Utils.Images.ImageStats Images,
+    Kingshot_Utils.Features.Images.ImageStats Images,
     string ImageHosts,
     int ImageMaxKilobytes,
     int ImageRefreshDays

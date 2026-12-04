@@ -28,7 +28,7 @@ public class CopyButtonTests
         fake.Player.Returns(TestFixtures.Load<PlayerDto>("player_full.json"));
         using var f = FactoryWith(fake);
         // Coordinates are for signed-in visitors by default; open them so the anonymous test page shows them.
-        await f.Services.GetRequiredService<Kingshot_Utils.Access.FeatureAccessStore>().SaveAsync("player.location", "everyone");
+        await f.Services.GetRequiredService<Kingshot_Utils.Features.Access.FeatureAccessStore>().SaveAsync("player.location", "everyone");
 
         var html = await GetAsync(f, "/players/183828662");
 

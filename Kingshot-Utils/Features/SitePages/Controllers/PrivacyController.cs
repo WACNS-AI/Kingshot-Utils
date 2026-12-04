@@ -1,6 +1,6 @@
-using Kingshot_Utils.Access;
+using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Features.Input;
-using Kingshot_Utils.Privacy;
+using Kingshot_Utils.Features.SitePages;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;

@@ -56,7 +56,7 @@ public class WatchlistStoreTests : IClassFixture<SiteFactory>
             var store = new WatchlistStore(
                 _db,
                 TimeProvider.System,
-                new Kingshot_Utils.Privacy.PlayerRemovals(_db, TimeProvider.System, new NoEvents())
+                new Kingshot_Utils.Features.SitePages.PlayerRemovals(_db, TimeProvider.System, new NoEvents())
             );
             Assert.False(await store.AddPlayerAsync(71, null, null));
             Assert.Empty(await _store.ListAsync());

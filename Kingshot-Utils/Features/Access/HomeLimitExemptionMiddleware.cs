@@ -1,7 +1,7 @@
 using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Localization;
 
-namespace Kingshot_Utils.Access;
+namespace Kingshot_Utils.Features.Access;
 
 /// <summary>
 /// Marks the Home page as exempt from the live-API rate limit for an anonymous visitor when no home kingdom is configured:

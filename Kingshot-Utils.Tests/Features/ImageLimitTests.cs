@@ -1,6 +1,6 @@
 using System.Net;
 using Kingshot_Utils.DomainEvents;
-using Kingshot_Utils.Images;
+using Kingshot_Utils.Features.Images;
 using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;

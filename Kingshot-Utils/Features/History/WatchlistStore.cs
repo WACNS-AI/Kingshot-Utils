@@ -16,7 +16,7 @@ public sealed record WatchEntry(int Id, string Kind, int? Kid, long? GovernorId,
 /// The site-wide watchlist: players and alliances the owner follows. The snapshot job keeps their history current. Adding
 /// an entry that exists only fills in a uid or aid it lacked. Players on the removal list are never added.
 /// </summary>
-public sealed class WatchlistStore(IMySqlDb db, TimeProvider time, Privacy.PlayerRemovals? removals = null)
+public sealed class WatchlistStore(IMySqlDb db, TimeProvider time, Kingshot_Utils.Features.SitePages.PlayerRemovals? removals = null)
 {
     private sealed class Row
     {

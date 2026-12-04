@@ -128,7 +128,7 @@ public class PlayersPagesTests
         Assert.Contains("Long Fei", html);
         Assert.Contains("Immortal&#x27;s Flask", html);
         Assert.Contains(
-            Kingshot_Utils.Images.ImageStore.PathPrefix + Kingshot_Utils.Images.ImageStore.Hash("https://api.mightpulse.com/assets/icons/hero_headpic_50024.png"),
+            Kingshot_Utils.Features.Images.ImageStore.PathPrefix + Kingshot_Utils.Features.Images.ImageStore.Hash("https://api.mightpulse.com/assets/icons/hero_headpic_50024.png"),
             html
         );
         Assert.DoesNotContain("mightpulse", html, StringComparison.OrdinalIgnoreCase); // no image address, credit or link

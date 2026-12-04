@@ -1,4 +1,4 @@
-using Kingshot_Utils.Access;
+using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Features.Accounts;
 using Microsoft.AspNetCore.Mvc;
 
