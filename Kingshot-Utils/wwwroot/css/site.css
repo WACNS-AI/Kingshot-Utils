@@ -7356,6 +7356,14 @@ ol.kc-feed {
     transition-duration: 0s !important;
   }
 
+  /* The controls' own transition lists go too, so a reduced-motion visitor has none to run */
+  .btn,
+  .form-control,
+  .form-select,
+  .form-control::file-selector-button {
+    transition: none;
+  }
+
   .data-status-refresh.is-busy::before {
     animation-duration: 2s;
   }
