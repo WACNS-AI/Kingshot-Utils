@@ -2,36 +2,19 @@ using System.Text.RegularExpressions;
 
 namespace Kingshot_Utils.Tests.Features;
 
-/// <summary>Checks the batch 7 (account and system pages) block of site.css.</summary>
+/// <summary>Checks the account and system pages source (wwwroot/css/src/20-kc-account-system.css).</summary>
 public class SiteCssBatch7Tests
 {
-    private const string Open = "/* ==== kc batch 7: account and system ==== */";
-    private const string Close = "/* ==== end kc batch 7 ==== */";
+    private const string File7 = "20-kc-account-system.css";
 
-    private static readonly Regex OtherBatchMarker = new(@"/\* ==== (end )?kc batch (?!7\b)[^*]*==== \*/", RegexOptions.Compiled);
-
-    private static string Block()
-    {
-        var css = SiteCssTests.SiteCss;
-        var start = css.IndexOf(Open, StringComparison.Ordinal);
-        var end = css.IndexOf(Close, StringComparison.Ordinal);
-        Assert.True(start >= 0 && end > start, "batch 7 block markers missing or out of order");
-        return css[(start + Open.Length)..end];
-    }
+    private static string Block() => SiteCssTests.Source(File7);
 
     [Fact]
-    public void Batch7_block_exists_once_and_is_last()
+    public void Account_system_source_is_listed_once_and_holds_no_other_areas_marker()
     {
-        var css = SiteCssTests.SiteCss;
-        Assert.Equal(1, Regex.Matches(css, Regex.Escape(Open)).Count);
-        Assert.Equal(1, Regex.Matches(css, Regex.Escape(Close)).Count);
-        Assert.True(css.IndexOf(Open, StringComparison.Ordinal) < css.IndexOf(Close, StringComparison.Ordinal));
-        // No other batch's block opens or closes inside ours.
-        Assert.False(OtherBatchMarker.IsMatch(Block()), "another batch's marker sits inside the batch 7 block");
-        // Whatever follows the end marker is whitespace or other batches' own marked blocks.
-        var after = css[(css.IndexOf(Close, StringComparison.Ordinal) + Close.Length)..];
-        var unmarked = Regex.Replace(after, @"/\* ==== kc batch [^*]*==== \*/.*?/\* ==== end kc batch [^*]*==== \*/", "", RegexOptions.Singleline);
-        Assert.Empty(unmarked.Trim());
+        Assert.Equal(1, SiteCssTests.SourceOrder().Count(n => n == File7));
+        // No batch marker of any area sits in the source (they were folded into per-area files).
+        Assert.DoesNotContain("kc batch", Block());
     }
 
     [Fact]

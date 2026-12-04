@@ -1,0 +1,424 @@
+/* The owner page shell: rail, sheet, panel header, Overview tiles, action bar */
+/* The owner page: a rail on wide screens, a top sheet on narrow ones, a panel header, Overview tiles, a sticky action bar. */
+
+/* Shell placement: one column below 992px; a rail beside the page from 992px. */
+.admin {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 46rem;
+  margin-inline: auto;
+}
+
+.admin > .admin-side,
+.admin > :not(.admin-side) {
+  min-inline-size: 0;
+}
+
+/* Base: the rail is hidden and the sheet shows (narrow screens). The 992px query below swaps them.
+   These must stay above that query: a later base rule of the same specificity would win at every width. */
+.admin-rail {
+  display: none;
+}
+
+.admin-sheet {
+  display: block;
+  margin-block-end: 16px;
+}
+
+@media (min-width: 992px) {
+  .admin {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    column-gap: 24px;
+    max-inline-size: 78rem;
+  }
+
+  .admin > .admin-side {
+    grid-column: 1;
+    grid-row: 1 / span 99;
+    align-self: start;
+    position: sticky;
+    inset-block-start: 16px;
+  }
+
+  .admin > :not(.admin-side) {
+    grid-column: 2;
+  }
+
+  .admin-rail {
+    display: block;
+    padding: 8px;
+    border: 1px solid var(--ks-line);
+    border-radius: var(--ks-radius-lg);
+    background: var(--ks-panel);
+  }
+
+  .admin-sheet {
+    display: none;
+  }
+}
+
+/* Owner menu: the rail (wide) and the top sheet (narrow) both hold it; CSS shows one. */
+.admin-menu {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-menu > li {
+  min-inline-size: 0;
+}
+
+.admin-cat,
+.admin-sub {
+  display: flex;
+  align-items: center;
+  min-block-size: 44px;
+  border-radius: var(--ks-radius-sm);
+  color: var(--ks-text-mute);
+  text-decoration: none;
+  transition: background-color 160ms var(--ks-ease-out), color 160ms var(--ks-ease-out);
+}
+
+.admin-cat {
+  padding-inline: 12px;
+  border-inline-start: 3px solid transparent;
+  font-weight: 500;
+}
+
+.admin-cat:hover,
+.admin-sub:hover {
+  background: var(--ks-panel-raised);
+  color: var(--ks-text);
+}
+
+.admin-cat.active {
+  border-inline-start-color: var(--ks-gold);
+  color: var(--ks-gold);
+  font-weight: 600;
+}
+
+.admin-subnav {
+  display: grid;
+  gap: 2px;
+  margin: 2px 0 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-sub {
+  padding-inline: 28px 12px;
+  font-weight: 500;
+}
+
+.admin-sub.active {
+  background: color-mix(in srgb, var(--ks-gold) 14%, var(--ks-panel));
+  color: var(--ks-text);
+  font-weight: 600;
+}
+
+.admin-cat:focus-visible,
+.admin-sub:focus-visible,
+.admin-sheet-toggle:focus-visible {
+  outline: 2px solid var(--ks-focus);
+  outline-offset: 2px;
+}
+
+.admin-sheet-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 48px;
+  padding-inline: 14px;
+  border: 1px solid var(--ks-line-gold);
+  border-radius: var(--ks-radius);
+  background: var(--ks-panel);
+  color: var(--ks-text);
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.admin-sheet-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.admin-sheet-label {
+  flex: none;
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-sm);
+  letter-spacing: var(--ks-tracking-label);
+  text-transform: uppercase;
+}
+
+.admin-sheet-where {
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  color: var(--ks-gold);
+  text-align: start;
+}
+
+.admin-sheet .summary-chevron {
+  transition: transform 200ms var(--ks-ease-out);
+}
+
+.admin-sheet[open] > .admin-sheet-toggle .summary-chevron {
+  transform: rotate(90deg);
+}
+
+[dir="rtl"] .admin-sheet .summary-chevron {
+  transform: scaleX(-1);
+}
+
+[dir="rtl"] .admin-sheet[open] > .admin-sheet-toggle .summary-chevron {
+  transform: scaleX(-1) rotate(90deg);
+}
+
+.admin-sheet-body {
+  max-block-size: 70vh;
+  margin-block-start: 8px;
+  padding: 8px;
+  overflow-y: auto;
+  border: 1px solid var(--ks-line);
+  border-radius: var(--ks-radius);
+  background: var(--ks-panel);
+}
+
+/* Page header: a panel with where you are, the page name, a status chip and sign-out. */
+.admin-top {
+  margin-block-end: 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--ks-line-gold);
+  border-radius: var(--ks-radius-lg);
+  background: var(--ks-panel);
+}
+
+.admin-top .admin-head {
+  margin-block-end: 0;
+}
+
+.admin-head .page-title {
+  margin-block: 0;
+  font-family: var(--ks-font-display);
+}
+
+.admin-head-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.admin-head-tools .btn {
+  min-block-size: 44px;
+}
+
+.admin-status-chip {
+  --status-tone: var(--ks-info);
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 32px;
+  padding: 4px 12px;
+  border: 1px solid color-mix(in srgb, var(--status-tone) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--status-tone) 14%, var(--ks-panel));
+  color: var(--status-tone);
+  font-size: var(--ks-text-sm);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.admin-status-chip--ok { --status-tone: var(--ks-win); }
+.admin-status-chip--warn { --status-tone: var(--ks-ember); }
+.admin-status-chip--bad { --status-tone: var(--ks-enemy-text); }
+.admin-status-chip--info { --status-tone: var(--ks-info); }
+
+/* Owner folds: a panel of their own; inside a card they go back to hairline rows. */
+.admin-fold {
+  padding: 0;
+  border: 1px solid var(--ks-line);
+  border-radius: var(--ks-radius);
+  background: var(--ks-panel);
+}
+
+.admin-fold > summary {
+  padding-inline: 14px;
+}
+
+.admin-fold > .admin-fold-body {
+  padding-inline: 14px;
+}
+
+.admin-card .admin-fold {
+  border: 0;
+  border-block-start: 1px solid var(--ks-line);
+  border-radius: 0;
+  background: none;
+}
+
+.admin-card .admin-fold > summary,
+.admin-card .admin-fold > .admin-fold-body {
+  padding-inline: 0;
+}
+
+/* Overview board: one tile per item that needs attention, toned by its level. */
+.admin-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-board > li {
+  min-inline-size: 0;
+}
+
+.admin-item {
+  --item-tone: var(--ks-info);
+  --item-text: var(--ks-text);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "title count"
+    "summary summary"
+    "chip go";
+  align-items: center;
+  gap: 6px 12px;
+  min-block-size: 44px;
+  padding: 12px 14px;
+  /* The state already shows in the count and the chip; the card's whole hairline takes a faint tint of it. */
+  border: 1px solid color-mix(in srgb, var(--item-tone) 35%, var(--ks-line));
+  border-radius: var(--ks-radius);
+  background: var(--ks-panel);
+  color: var(--ks-text);
+  text-decoration: none;
+  transition: border-color 160ms var(--ks-ease-out), transform 120ms var(--ks-ease-out);
+}
+
+.admin-item:hover {
+  border-color: var(--ks-gold);
+}
+
+.admin-item:active {
+  transform: translateY(1px);
+}
+
+.admin-item:focus-visible {
+  outline: 2px solid var(--ks-focus);
+  outline-offset: 2px;
+}
+
+.admin-item--Bad { --item-tone: var(--ks-enemy); --item-text: var(--ks-enemy-text); }
+.admin-item--Warn { --item-tone: var(--ks-ember); --item-text: var(--ks-ember); }
+.admin-item--Ok { --item-tone: var(--ks-win); --item-text: var(--ks-win); }
+.admin-item--Off { --item-tone: var(--ks-text-faint); --item-text: var(--ks-text-mute); }
+.admin-item--Unknown { --item-tone: var(--ks-info); --item-text: var(--ks-info); }
+
+.admin-item-title {
+  grid-area: title;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.admin-item-count {
+  grid-area: count;
+  justify-self: end;
+  color: var(--item-text);
+  font-family: var(--ks-font-mono);
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.admin-item-summary {
+  grid-area: summary;
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-sm);
+}
+
+.admin-item-chip {
+  grid-area: chip;
+  justify-self: start;
+  --chip-tone: var(--item-tone);
+  color: var(--item-text);
+}
+
+.admin-item-go {
+  grid-area: go;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ks-text-faint);
+  font-size: var(--ks-text-sm);
+}
+
+.admin-item-go::after {
+  content: "\2192";
+  display: inline-block;
+}
+
+[dir="rtl"] .admin-item-go::after,
+:lang(ar) .admin-item-go::after {
+  transform: scaleX(-1);
+}
+
+.admin-item:hover .admin-item-go {
+  color: var(--ks-gold);
+}
+
+.admin-board-empty {
+  margin: 0 0 16px;
+  padding: 14px 16px;
+  border-color: var(--ks-line-gold);
+}
+
+.admin-board-empty p {
+  margin: 0;
+}
+
+/* Action bar: the page's save and cancel, kept in reach. Above the phone tab bar; 12px from the edge once the tab bar is hidden (1200px). */
+.admin-actionbar {
+  position: sticky;
+  inset-block-end: calc(var(--ks-tabbar-h) + env(safe-area-inset-bottom, 0px) + 8px);
+  z-index: var(--ks-z-sticky);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-block-start: 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--ks-line-gold);
+  border-radius: var(--ks-radius-lg);
+  background: var(--ks-panel-raised);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--ks-bg) 70%, transparent);
+}
+
+.admin-actionbar .btn {
+  min-block-size: 44px;
+}
+
+@media (min-width: 1200px) {
+  .admin-actionbar {
+    inset-block-end: 12px;
+  }
+}
+
+/* Sign-in and claim: the gold panel is the card, so the section drops its own frame. */
+.signin:has(> .signin-panel) {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.signin .kc-btn {
+  inline-size: 100%;
+  margin-block-start: 16px;
+}
+

@@ -1,0 +1,58 @@
+/* Reduced motion, in one place. The first rule switches off every animation and transition; the rest are the rules the
+   old per-area blocks held, kept as they were (a pressed admin item also drops its lift, which the first rule cannot). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0s !important;
+  }
+
+  .data-status-refresh.is-busy::before {
+    animation-duration: 2s;
+  }
+
+  main[aria-busy="true"] .panel::before,
+  main[aria-busy="true"] .home-card::before,
+  main[aria-busy="true"] .stat-strip::before {
+    animation: none;
+  }
+
+  .fill-bar {
+    animation: none;
+  }
+
+  .kc7-acct .kc-btn,
+  .kc7-acct .kc-fold-chevron,
+  .kc7-provider-btn {
+    transition: none;
+  }
+
+  .admin-item,
+  .admin-cat,
+  .admin-sub,
+  .admin-sheet .summary-chevron {
+    transition: none;
+  }
+
+  .admin-item:active {
+    transform: none;
+  }
+
+  #war-room,
+  #gift-card,
+  .kc-tiles > .kc-tile {
+    animation: none;
+  }
+
+  .kc-fold-chevron { transition: none; }
+  details[open] > .kc-fold-body { animation: none; }
+
+  .sc-sort-list .kc-chip {
+    transition: none;
+  }
+
+  .sc-switch-item {
+    transition: none;
+  }
+}

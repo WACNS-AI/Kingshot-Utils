@@ -1,0 +1,120 @@
+/* --------------------------------------------------- Bootstrap overrides -- */
+:root,
+[data-bs-theme="light"],
+[data-bs-theme="dark"] {
+  --bs-body-font-family: var(--ks-font);
+  --bs-body-font-size: var(--ks-text-md);
+  --bs-body-line-height: 1.55;
+  --bs-body-bg: var(--ks-bg);
+  --bs-body-color: var(--ks-text);
+  --bs-emphasis-color: var(--ks-text);
+  --bs-heading-color: var(--ks-text);
+  --bs-secondary-color: var(--ks-text-mute);
+  --bs-tertiary-bg: var(--ks-panel-raised);
+  --bs-primary: var(--ks-gold);
+  --bs-primary-rgb: var(--ks-gold-rgb);
+  --bs-danger: var(--ks-enemy);
+  --bs-danger-rgb: var(--ks-enemy-rgb);
+  --bs-success: var(--ks-win);
+  --bs-success-rgb: var(--ks-win-rgb);
+  --bs-warning: var(--ks-gold);
+  --bs-warning-rgb: var(--ks-gold-rgb);
+  --bs-link-color: var(--ks-action);
+  --bs-link-color-rgb: var(--ks-action-rgb);
+  --bs-link-hover-color: var(--ks-action-hover);
+  --bs-link-hover-color-rgb: var(--ks-action-hover-rgb);
+  --bs-border-color: var(--ks-line);
+  --bs-border-color-translucent: var(--ks-line);
+  --bs-border-radius: var(--ks-radius);
+  --bs-border-radius-sm: var(--ks-radius-sm);
+  --bs-border-radius-lg: var(--ks-radius-lg);
+  --bs-focus-ring-color: color-mix(in srgb, var(--ks-action) 35%, transparent);
+  --bs-code-color: var(--ks-enemy-text);
+}
+
+.btn-primary {
+  --bs-btn-color: var(--ks-on-gold);
+  --bs-btn-bg: var(--ks-action);
+  --bs-btn-border-color: var(--ks-action);
+  --bs-btn-hover-color: var(--ks-on-gold);
+  --bs-btn-hover-bg: var(--ks-action-hover);
+  --bs-btn-hover-border-color: var(--ks-action-hover);
+  --bs-btn-active-color: var(--ks-on-gold);
+  --bs-btn-active-bg: var(--ks-action-hover);
+  --bs-btn-active-border-color: var(--ks-action-hover);
+  --bs-btn-disabled-color: var(--ks-on-gold);
+  --bs-btn-disabled-bg: var(--ks-text-faint);
+  --bs-btn-disabled-border-color: var(--ks-text-faint);
+  --bs-btn-focus-shadow-rgb: var(--ks-action-rgb);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--ks-action);
+  --bs-btn-border-color: var(--ks-action);
+  --bs-btn-hover-color: var(--ks-on-gold);
+  --bs-btn-hover-bg: var(--ks-action);
+  --bs-btn-hover-border-color: var(--ks-action);
+  --bs-btn-active-color: var(--ks-on-gold);
+  --bs-btn-active-bg: var(--ks-action-hover);
+  --bs-btn-focus-shadow-rgb: var(--ks-action-rgb);
+}
+
+.btn {
+  --bs-btn-font-weight: 500;
+  min-block-size: 44px;
+}
+
+.card {
+  --bs-card-bg: var(--ks-panel);
+  --bs-card-border-color: var(--ks-line);
+  --bs-card-border-radius: var(--ks-radius);
+  --bs-card-spacer-x: 0.75rem;
+  --bs-card-spacer-y: 0.75rem;
+  --bs-card-cap-bg: transparent;
+}
+
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--ks-text);
+  --bs-table-border-color: var(--ks-line);
+  --bs-table-striped-bg: color-mix(in srgb, var(--ks-text) 3%, transparent);
+  --bs-table-hover-bg: color-mix(in srgb, var(--ks-text) 5%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+
+.form-control,
+.form-select {
+  background-color: var(--ks-panel);
+  color: var(--ks-text);
+  border-color: var(--ks-line);
+  min-block-size: 44px;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--ks-action);
+  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--ks-action) 25%, transparent);
+}
+
+.dropdown-menu {
+  --bs-dropdown-bg: var(--ks-panel);
+  --bs-dropdown-border-color: var(--ks-line);
+  --bs-dropdown-border-radius: var(--ks-radius);
+  --bs-dropdown-link-color: var(--ks-text);
+  --bs-dropdown-link-hover-bg: var(--ks-panel-raised);
+  --bs-dropdown-link-active-bg: var(--ks-tint-info);
+  --bs-dropdown-link-active-color: var(--ks-text);
+  --bs-dropdown-box-shadow: var(--ks-shadow-raised);
+  --bs-dropdown-item-padding-y: 0.6rem;
+  box-shadow: var(--bs-dropdown-box-shadow);
+}
+
+.badge {
+  --bs-badge-font-weight: 600;
+  --bs-badge-border-radius: var(--ks-radius-sm);
+}
+
+.alert {
+  --bs-alert-border-radius: var(--ks-radius);
+}
+
