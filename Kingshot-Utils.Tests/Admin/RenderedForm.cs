@@ -27,6 +27,16 @@ internal sealed class RenderedForm
     /// <summary>Every named control, sent or not (an unticked box, a disabled box), once per name, sorted.</summary>
     public IReadOnlyList<string> Names => Controls.Select(c => c.Name).Distinct().Order(StringComparer.Ordinal).ToList();
 
+    /// <summary>Changes for <see cref="SubmitAsync"/> written as pairs; a null value takes the control out, as unticking does.</summary>
+    public static Dictionary<string, string?> Changes(params (string Name, string? Value)[] pairs) =>
+        pairs.ToDictionary(p => p.Name, p => p.Value);
+
+    /// <summary>The names the page offers for the owner to change: <see cref="Names"/> without the antiforgery token.</summary>
+    public IReadOnlyList<string> Offered => Names.Where(n => n != Token).ToList();
+
+    /// <summary>Everything a browser would send for this form right now, in page order.</summary>
+    public IReadOnlyList<KeyValuePair<string, string>> Fields => Sent();
+
     public bool HasAntiforgeryToken => Controls.Any(c => c.Name == Token);
 
     /// <summary>The value a browser would send for <paramref name="name"/>, or null when it would send nothing.</summary>
@@ -38,7 +48,11 @@ internal sealed class RenderedForm
             .Matches(html, @"<form\b([^>]*)>(.*?)</form>", RegexOptions.Singleline)
             .Select(m =>
             {
-                var form = Parse(Attributes(m.Groups[1].Value), m.Groups[2].Value);
+                var formAttributes = Attributes(m.Groups[1].Value);
+                var form = Parse(formAttributes, m.Groups[2].Value);
+                // Controls outside the tag that name this form with form="id" (a table row's inputs) belong to it too.
+                if (formAttributes.TryGetValue("id", out var formId))
+                    form.Controls.AddRange(Parse(formAttributes, html.Remove(m.Index, m.Length), formId).Controls);
                 // Inside a confirm when the nearest confirm opened before this form has not been closed yet.
                 var before = html[..m.Index];
                 var open = before.LastIndexOf("<details class=\"kc-confirm", StringComparison.Ordinal);
@@ -65,7 +79,13 @@ internal sealed class RenderedForm
     /// Posts the form from <paramref name="pageUrl"/> as a browser would: every control it sends, then <paramref name="changes"/>
     /// on top (a null value takes the control out, as unticking a box does). The antiforgery token is the session's own.
     /// </summary>
-    public Task<HttpResponseMessage> SubmitAsync(AdminSession owner, string pageUrl, IDictionary<string, string?>? changes = null)
+    public Task<HttpResponseMessage> SubmitAsync(
+        AdminSession owner,
+        string pageUrl,
+        IDictionary<string, string?>? changes = null,
+        string? action = null,
+        IEnumerable<KeyValuePair<string, string>>? pressed = null
+    )
     {
         Assert.Equal("post", Method);
         Assert.True(HasAntiforgeryToken, $"form {Action} has no antiforgery token");
@@ -78,7 +98,9 @@ internal sealed class RenderedForm
                 fields.Add(new(name, value));
         }
 
-        return owner.PostFormPairsAsync(pageUrl, Action, fields);
+        // A submit button sends its own name and value when it is the one pressed (and a button with a formaction posts there).
+        fields.AddRange(pressed ?? []);
+        return owner.PostFormPairsAsync(pageUrl, action ?? Action, fields);
     }
 
     private List<KeyValuePair<string, string>> Sent() =>
@@ -87,12 +109,15 @@ internal sealed class RenderedForm
             .Select(c => new KeyValuePair<string, string>(c.Name, c.Value))
             .ToList();
 
-    private static RenderedForm Parse(Dictionary<string, string> form, string inner)
+    private static RenderedForm Parse(Dictionary<string, string> form, string inner, string? onlyFor = null)
     {
         var controls = new List<Control>();
         foreach (Match m in Regex.Matches(inner, @"<(input|select|textarea)\b([^>]*)>(?:(.*?)</\1>)?", RegexOptions.Singleline))
         {
             var attributes = Attributes(m.Groups[2].Value);
+            // Inside the form tag a control that names another form belongs to that one; outside it only controls naming this one count.
+            if (onlyFor is null ? attributes.ContainsKey("form") : attributes.GetValueOrDefault("form") != onlyFor)
+                continue;
             if (!attributes.TryGetValue("name", out var name) || name.Length == 0)
                 continue;
             var disabled = attributes.ContainsKey("disabled");

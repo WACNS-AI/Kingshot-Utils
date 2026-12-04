@@ -50,7 +50,7 @@
                             <code dir="ltr" class="kc-facts-url" data-redirect-url>@row.RedirectUrl</code>
                         </p>
 
-                        <form method="post" action="/admin/providers/@p.Provider/save" class="kc-form-grid" novalidate>
+                        <form method="post" action="/admin/providers/@p.Provider/save" class="kc-form" novalidate>
                             @Html.AntiForgeryToken()
                             <kc-field label="@L["Admin.Providers.ClientId"].Value">
                                 <input id="clientId-@slug" name="clientId" type="text" dir="ltr" autocomplete="off" spellcheck="false"
@@ -60,7 +60,7 @@
                                 <input id="secret-@slug" name="secret" type="password" dir="ltr" autocomplete="new-password" spellcheck="false"
                                        maxlength="@AdminProvidersController.SecretMaxLength" />
                             </kc-field>
-                            <div class="kc-actions kc-span-all">
+                            <div class="kc-actions kc-form-wide">
                                 <button type="submit" kc-button="primary">@L["Admin.Providers.Save"]</button>
                             </div>
                         </form>

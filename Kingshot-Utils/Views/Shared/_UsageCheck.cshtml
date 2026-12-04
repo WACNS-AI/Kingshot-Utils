@@ -1,5 +1,6 @@
 @using System.Globalization
 @model (Kingshot_Utils.MightPulse.Keys.UsageCheckStatus Status, string Action, string? ReturnUrl)
+@{ PageModules.Use(Context, PageModules.Refresh); }
 @*
     The API key usage check: when the last finished check ran, whether one is running, and the button that starts another.
     Rendering never waits for the provider; the numbers on the page come from the last finished check.

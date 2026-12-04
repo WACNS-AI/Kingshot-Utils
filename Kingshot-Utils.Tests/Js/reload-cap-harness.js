@@ -1,7 +1,9 @@
-// Runs site.js in a stub DOM and counts automatic reloads for one URL across simulated page loads.
+// Runs the site modules in a stub DOM and counts automatic reloads for one URL across simulated page loads.
 // Each pending load also carries the Pending notice (_ApiProblem.cshtml) so the stalled state after the cap can be checked.
 const fs = require('fs'); const vm = require('vm');
-const src = fs.readFileSync(process.argv[2], 'utf8').replace(/^﻿/, '');
+const { bundle } = require('./module-bundle');
+// argv[2] is the site's wwwroot/js folder; the modules a page with this feature loads, as the layout would.
+const src = bundle(process.argv[2], ["core.js"]);
 const store = {};
 const reloadKey = 'ks-auto-reload:/players/1';
 function pendingNotice() {

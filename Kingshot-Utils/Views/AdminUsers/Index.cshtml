@@ -147,7 +147,7 @@
                         <details class="kc-panel kc-fold" data-user-plan-form>
                             <partial name="Kc/_FoldHead" model='(L["Admin.Users.PlanSummary"].Value, (string?)null)' />
                             <div class="kc-fold-body kc-stack">
-                                <form method="post" action="/admin/users/@u.Id/plan" class="kc-form-grid" novalidate>
+                                <form method="post" action="/admin/users/@u.Id/plan" class="kc-form" novalidate>
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="q" value="@q" />
                                     <input type="hidden" name="page" value="@users.Page" />
@@ -162,12 +162,12 @@
                                     <kc-field label="@L["Admin.Users.EndDate"].Value" hint="@L["Admin.Users.EndDateHelp"].Value">
                                         <input id="end-@u.Id" name="endDate" type="date" min="@today" dir="ltr" />
                                     </kc-field>
-                                    <div class="kc-span-all">
+                                    <div class="kc-form-wide">
                                         <kc-field label="@L["Admin.Users.Note"].Value">
                                             <input id="note-@u.Id" name="note" type="text" maxlength="@PlanService.NoteMaxLength" dir="auto" autocomplete="off" />
                                         </kc-field>
                                     </div>
-                                    <div class="kc-actions kc-span-all">
+                                    <div class="kc-actions kc-form-wide">
                                         <button type="submit" kc-button="primary">@L["Admin.Users.PlanAssign"]</button>
                                     </div>
                                 </form>
@@ -192,17 +192,17 @@
                             <details class="kc-panel kc-fold" data-user-owner-form>
                                 <partial name="Kc/_FoldHead" model='(L["Admin.Users.MakeOwner"].Value, (string?)null)' />
                                 <div class="kc-fold-body">
-                                    <form method="post" action="/admin/users/@u.Id/owner" class="kc-form-grid" novalidate>
+                                    <form method="post" action="/admin/users/@u.Id/owner" class="kc-form" novalidate>
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="q" value="@q" />
                                         <input type="hidden" name="page" value="@users.Page" />
-                                        <p class="kc-panel-lede kc-span-all">@L[Model.ViewerIsOwnerAccount ? "Admin.Users.MakeOwnerHelpOwner" : "Admin.Users.MakeOwnerHelpBreakGlass"]</p>
-                                        <div class="kc-span-all">
+                                        <p class="kc-panel-lede kc-form-wide">@L[Model.ViewerIsOwnerAccount ? "Admin.Users.MakeOwnerHelpOwner" : "Admin.Users.MakeOwnerHelpBreakGlass"]</p>
+                                        <div class="kc-form-wide">
                                             <kc-field label="@string.Format(L["Admin.Users.MakeOwnerConfirm"].Value, AdminUsersController.TransferWord)">
                                                 <input id="confirm-@u.Id" name="confirm" type="text" dir="auto" autocomplete="off" required />
                                             </kc-field>
                                         </div>
-                                        <div class="kc-actions kc-span-all">
+                                        <div class="kc-actions kc-form-wide">
                                             <button type="submit" kc-button="primary">@L["Admin.Users.MakeOwnerButton"]</button>
                                         </div>
                                     </form>

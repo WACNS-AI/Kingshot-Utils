@@ -1,4 +1,4 @@
-@* The editable fields of one plan, as direct children of a .kc-form-grid form. Model: (plan, id suffix for unique element ids). *@
+@* The editable fields of one plan, as direct children of a .kc-form form. Model: (plan, id suffix for unique element ids). *@
 @using Kingshot_Utils.Accounts
 @model (Plan Plan, string Suffix)
 @{
@@ -22,7 +22,7 @@
 <kc-field label="@L["Admin.Plans.Rank"].Value" hint="@L["Admin.Plans.RankHelp"].Value">
     <input id="plan-rank-@s" name="rank" type="number" inputmode="numeric" dir="ltr" value="@p.Rank" />
 </kc-field>
-<div class="kc-span-all">
+<div class="kc-form-wide">
     <kc-check kind="checkbox" id="plan-enabled-@s" name="enabled" value="true" checked="@p.Enabled" disabled="@p.IsDefault" label="@L["Admin.Plans.ShowOnPage"].Value" />
     @if (p.IsDefault)
     {

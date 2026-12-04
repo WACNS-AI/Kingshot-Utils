@@ -1,10 +1,12 @@
-// Runs site.js in a stub DOM with one waiting notice and drives the fetching poller by hand (timers are captured and fired by the
+// Runs the site modules in a stub DOM with one waiting notice and drives the fetching poller by hand (timers are captured and fired by the
 // test, fetch is scripted). Scenarios: a fetching notice that becomes ready (the page is swapped in), a Refresh press that is still
 // updating (the page without the refreshed flag is swapped in and the address bar is cleaned), three failed page fetches (it gives
 // up and shows the button), a notice that turns out not found (final text, no more polling), and a refresh answer that is pending
 // handing over to the one poller. Prints one JSON line; exit code 0 on pass.
 const fs = require('fs'); const vm = require('vm');
-const src = fs.readFileSync(process.argv[2], 'utf8').replace(/^﻿/, '');
+const { bundle } = require('./module-bundle');
+// argv[2] is the site's wwwroot/js folder; the modules a page with this feature loads, as the layout would.
+const src = bundle(process.argv[2], ["core.js", "features/poller.js", "features/refresh.js", "features/claim-run.js"]);
 const none = { forEach() {} };
 const flush = async () => { for (let i = 0; i < 6; i++) await new Promise(r => setImmediate(r)); };
 
@@ -56,7 +58,7 @@ function build(kind, href, script, opts = {}) {
     }
     return script.page(url);
   };
-  win.DOMParser = function () { this.parseFromString = () => ({ title: 'New', getElementById: id => (id === 'main' ? { innerHTML: '<fresh>' } : null), querySelector: () => null }); };
+  win.DOMParser = function () { this.parseFromString = () => ({ title: 'New', getElementById: id => (id === 'main' ? { innerHTML: '<fresh>' } : null), querySelector: () => null, querySelectorAll: () => [] }); };
   const ctx = { window: win, document: doc, fetch: win.fetch, DOMParser: win.DOMParser, FormData: function () {}, URL, CustomEvent: function (type, init) { this.type = type; this.detail = init && init.detail; },
     setTimeout: (f, ms) => { const id = ++nextTimer; log.timers.push({ f, ms, id }); return id; },
     clearTimeout: id => { const i = log.timers.findIndex(t => t.id === id); if (i >= 0) log.timers.splice(i, 1); }, setInterval: () => { log.intervals++; return 0; },

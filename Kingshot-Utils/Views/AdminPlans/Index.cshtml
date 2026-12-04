@@ -50,10 +50,10 @@
                         <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
                     </summary>
                     <div class="kc-fold-body kc-stack">
-                        <form method="post" action="/admin/plans/@p.Id/save" class="kc-form-grid" novalidate>
+                        <form method="post" action="/admin/plans/@p.Id/save" class="kc-form" novalidate>
                             @Html.AntiForgeryToken()
                             <partial name="_PlanFields" model="@((p, p.Id.ToString()))" />
-                            <div class="admin-actionbar kc-span-all">
+                            <div class="admin-actionbar kc-form-wide">
                                 <button type="submit" kc-button="primary">@L["Admin.Plans.Save"]</button>
                             </div>
                         </form>
@@ -78,13 +78,13 @@
     <details class="kc-panel kc-fold" open="@(Model.NewPlan is not null && Model.Errors.Count > 0)">
         <partial name="Kc/_FoldHead" model='(L["Admin.Plans.AddTitle"].Value, (string?)null)' />
         <div class="kc-fold-body">
-            <form method="post" action="/admin/plans/add" class="kc-form-grid" novalidate>
+            <form method="post" action="/admin/plans/add" class="kc-form" novalidate>
                 @Html.AntiForgeryToken()
                 <kc-field label="@L["Admin.Plans.Key"].Value" hint="@L["Admin.Plans.KeyHelp"].Value">
                     <input id="plan-key-new" name="key" type="text" dir="ltr" maxlength="@PlanService.KeyMaxLength" autocomplete="off" required value="@blank.Key" />
                 </kc-field>
                 <partial name="_PlanFields" model="@((blank, "new"))" />
-                <div class="admin-actionbar kc-span-all">
+                <div class="admin-actionbar kc-form-wide">
                     <button type="submit" kc-button="primary">@L["Admin.Plans.Add"]</button>
                 </div>
             </form>

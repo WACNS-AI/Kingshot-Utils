@@ -5,6 +5,7 @@
 @using Kingshot_Utils.Search
 @using Kingshot_Utils.Settings
 @model AdminCrawlerPageModel
+@{ PageModules.Use(Context, PageModules.Admin); }
 @{
     ViewData["Title"] = L["Admin.Crawler.Title"].Value;
     var f = Model.Form;
@@ -181,7 +182,7 @@
             <li class="stat-tile" data-stat="indexed-players"><span class="stat-label">@L["Admin.Crawler.IndexedPlayers"]</span><span class="stat-value">@AdminCrawlerController.Num(Model.IndexedPlayers)</span></li>
             <li class="stat-tile" data-stat="indexed-alliances"><span class="stat-label">@L["Admin.Crawler.IndexedAlliances"]</span><span class="stat-value">@AdminCrawlerController.Num(Model.IndexedAlliances)</span></li>
         </ul>
-        @* While a rebuild runs, site.js polls data-rebuild-url, fills [data-rebuild-progress] from the template and reloads when it ends. *@
+        @* While a rebuild runs, js/features/admin.js polls data-rebuild-url, fills [data-rebuild-progress] from the template and reloads when it ends. *@
         <dl class="admin-kv" data-rebuild-status="@rb.State.ToString().ToLowerInvariant()" data-rebuild-url="/admin/crawler/rebuild-status"
             data-rebuild-template="@L["Admin.Crawler.Rebuild.Progress"]" data-rebuild-rate-template="@L["Admin.Crawler.Rebuild.Rate"]">
             <dt>@L["Admin.Crawler.Rebuild.Label"]</dt>

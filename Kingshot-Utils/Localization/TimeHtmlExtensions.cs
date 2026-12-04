@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace Kingshot_Utils.Localization;
 
-/// <summary>Times in views: UTC ISO-8601 in <c>datetime</c>, rewritten to the viewer's local time by site.js.</summary>
+/// <summary>Times in views: UTC ISO-8601 in <c>datetime</c>, rewritten to the viewer's local time by core.js.</summary>
 public static class TimeHtmlExtensions
 {
     /// <summary>

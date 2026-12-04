@@ -1,9 +1,11 @@
-// Runs site.js in a stub DOM holding two popover menus (a top navigation tab and the account button) and replays their
-// toggle and focus events. The browser itself opens and closes popovers (Escape, a click outside); site.js keeps the
+// Runs the site modules in a stub DOM holding two popover menus (a top navigation tab and the account button) and replays their
+// toggle and focus events. The browser itself opens and closes popovers (Escape, a click outside); core.js keeps the
 // button's aria-expanded in step, places a menu under its button where CSS anchor positioning is missing, and closes it
 // when Tab moves the focus out of it.
 const fs = require('fs'); const vm = require('vm');
-const src = fs.readFileSync(process.argv[2], 'utf8').replace(/^﻿/, '');
+const { bundle } = require('./module-bundle');
+// argv[2] is the site's wwwroot/js folder; the modules a page with this feature loads, as the layout would.
+const src = bundle(process.argv[2], ["core.js"]);
 
 function load(opts) {
   const o = Object.assign({ anchored: false, dir: 'ltr', width: 1280 }, opts || {});
@@ -34,6 +36,7 @@ function load(opts) {
   const acctButton = button('acct', { left: 1200, right: 1244, bottom: 52 });
   const tab = pop('nav-pop-scout', ['kc-pop', 'topnav-pop'], tabButton, 192);
   const acct = pop('acct-pop', ['kc-pop', 'acct-pop'], acctButton, 192);
+  if (o.startOpen) tab.open = true; // a menu that is already open when the script runs
   doc.querySelectorAll = s => (s === '.kc-pop[popover]' ? [tab, acct] : []);
   doc.querySelector = s => (s === "[popovertarget='nav-pop-scout']" ? tabButton : s === "[popovertarget='acct-pop']" ? acctButton : null);
   const win = {
@@ -62,6 +65,7 @@ check('accountMenuHangsFromTheButtonsEndEdge', () => { const p = load(); open(p.
 check('anchoringBrowsersArePlacedByCssAlone', () => { const p = load({ anchored: true }); open(p.tab); return [Object.keys(p.tab.props).length, 'data-placed' in p.tab.attrs]; }, [0, false]);
 check('closingDoesNotPlace', () => { const p = load(); p.tab.fire('toggle', { newState: 'closed' }); return [Object.keys(p.tab.props).length]; }, [0]);
 check('buttonSaysWhetherItsMenuIsOpen', () => { const p = load({ anchored: true }); open(p.tab); const opened = p.tabButton.attrs['aria-expanded']; p.tab.open = false; p.tab.fire('toggle', { newState: 'closed' }); return [opened, p.tabButton.attrs['aria-expanded']]; }, ['true', 'false']);
+check('buttonsStartFromTheRealState', () => { const p = load({ startOpen: true }); return [p.tabButton.attrs['aria-expanded'], p.acctButton.attrs['aria-expanded']]; }, ['true', 'false']);
 check('tabLeavingClosesTheMenu', () => { const p = load(); p.tab.open = true; p.tab.fire('focusout', { relatedTarget: { name: 'page-link' } }); return [p.tab.open]; }, [false]);
 check('focusMovingInsideKeepsTheMenu', () => { const p = load(); p.tab.open = true; p.tab.fire('focusout', { relatedTarget: p.tab.item }); return [p.tab.open]; }, [true]);
 check('shiftTabBackToItsButtonKeepsTheMenu', () => { const p = load(); p.tab.open = true; p.tab.fire('focusout', { relatedTarget: p.tabButton }); return [p.tab.open]; }, [true]);

@@ -11,7 +11,7 @@ public partial class RedeemListFilterTests
     [GeneratedRegex("data-player=\"(\\d+)\"")]
     private static partial Regex PlayerRow();
 
-    [GeneratedRegex("<tr data-proxy=\"([^\"]+)\"")]
+    [GeneratedRegex("<tr [^>]*data-proxy=\"([^\"]+)\"")]
     private static partial Regex ProxyRow();
 
     private static Task AddPlayerAsync(
@@ -77,7 +77,7 @@ public partial class RedeemListFilterTests
         Assert.Contains("data-players-none-match", none);
         Assert.Contains("data-players-filter-clear", none);
         // A filtered list opens its fold.
-        Assert.Matches("<details class=\"admin-fold\" open=\"open\" data-players-fold", none);
+        Assert.Matches("<details class=\"kc-panel kc-fold\" open=\"open\" data-players-fold", none);
 
         // Unknown values are ignored: the whole list.
         Assert.Equal(3, (await PlayersAsync(owner, "?ps=gone&psrc=robot&pp=-4")).Rows.Count);
@@ -96,7 +96,7 @@ public partial class RedeemListFilterTests
         Assert.Equal("100000000", rows[0]);
         Assert.Contains("data-players-pager", first);
         Assert.Contains("href=\"/admin/gift-redeem?pp=2#players\" rel=\"next\"", first);
-        Assert.Matches("<details class=\"admin-fold\" data-players-fold", first); // closed: no open attribute
+        Assert.Matches("<details class=\"kc-panel kc-fold\" data-players-fold", first); // closed: no open attribute
 
         var (second, rows2) = await PlayersAsync(owner, "?pp=2");
         Assert.Equal(5, rows2.Count);

@@ -13,7 +13,7 @@
 }
 <div class="admin">
 <partial name="_AdminHead" model='("bearhunt", Model.Done is { } d ? $"Admin.BearHunt.Done.{d}" : (string?)null)' />
-<div class="admin-panes">
+<div class="admin-panes kc-community">
     @if (Model.Errors.Count > 0)
     {
         <div class="notice notice--error admin-flash" role="alert" data-admin-errors="@string.Join(' ', Model.Errors)">
@@ -26,138 +26,151 @@
             </ul>
         </div>
     }
-    <p class="meta admin-keys-help"><a href="/admin/bear-hunt">@L["Admin.BearHunt.Back"]</a> · <a href="/bear-hunt/@id">@L["Admin.BearHunt.OpenPublic"]</a></p>
+    <p class="kc-panel-lede"><a href="/admin/bear-hunt">@L["Admin.BearHunt.Back"]</a> · <a href="/bear-hunt/@id">@L["Admin.BearHunt.OpenPublic"]</a></p>
 
-    <section class="admin-card">
-    <div class="admin-card-head">
-        <h2 class="admin-card-title">@L["Admin.BearHunt.HuntTitle"]</h2>
-    </div>
-    <p>
-        @Html.LocalTime(UtcTime.Iso(h.HuntUtc)) <span class="meta">(@h.HuntUtc.ToString("yyyy-MM-dd HH:mm", inv) UTC)</span>
-        @if (Model.EventName is { } ev) { <br/><span class="meta" data-hunt-from-event>@L["Admin.BearHunt.FromEvent", ev]</span> }
-    </p>
-    <ul class="stat-row" aria-label="@L["Admin.BearHunt.HuntTitle"]">
-        <li class="stat-tile" data-stat="expected"><span class="stat-label">@L["BearHunt.Expected"]</span><span class="stat-value">@N(s.Expected)</span></li>
-        <li class="stat-tile" data-stat="joined"><span class="stat-label">@L["BearHunt.JoinedOfMarked"]</span><span class="stat-value">@(s.Marked == 0 ? "—" : $"{N(s.Joined)} / {N(s.Marked)}")</span></li>
-        <li class="stat-tile" data-stat="damage"><span class="stat-label">@L["BearHunt.TotalDamage"]</span><span class="stat-value">@Html.CompactNumber(s.TotalDamage)</span></li>
-    </ul>
-
-    <details class="panel">
-        <summary>@L["Admin.BearHunt.EditDetails"]</summary>
-        <form method="post" action="/admin/bear-hunt/@id/details" class="admin-form" data-hunt-details>
-            @Html.AntiForgeryToken()
-            <div class="giftcode-admin-grid">
-                <div>
-                    <label class="form-label" for="hd-time">@L["Admin.BearHunt.TimeUtc"]</label>
-                    <input class="form-control" id="hd-time" name="huntUtc" type="datetime-local" dir="ltr" required value="@h.HuntUtc.ToString("yyyy-MM-dd'T'HH:mm", inv)" />
-                </div>
-                <div>
-                    <label class="form-label" for="hd-trap">@L["Admin.BearHunt.Trap"]</label>
-                    <input class="form-control" id="hd-trap" name="trap" type="number" min="1" max="99" value="@(h.Trap?.ToString(inv))" />
-                </div>
-            </div>
-            <label class="form-label" for="hd-note">@L["Admin.BearHunt.Note"]</label>
-            <textarea class="form-control" id="hd-note" name="note" rows="2" dir="auto" maxlength="500">@h.Note</textarea>
-            <button type="submit" class="btn btn-outline-primary btn-sm admin-submit">@L["Admin.BearHunt.SaveDetails"]</button>
-        </form>
-        <form method="post" action="/admin/bear-hunt/@id/delete" class="admin-form">
-            @Html.AntiForgeryToken()
-            <button type="submit" class="btn btn-outline-danger btn-sm" data-hunt-delete>@L["Admin.BearHunt.Delete"]</button>
-            <p class="meta">@L["Admin.BearHunt.DeleteHelp"]</p>
-        </form>
-    </details>
-
-    @* ------------------------------------------------------------ players *@
+    <section class="kc-panel kc-stack" aria-labelledby="hunt-title">
+        <header class="kc-panel-head">
+            <h2 class="kc-panel-title" id="hunt-title">@L["Admin.BearHunt.HuntTitle"]</h2>
+        </header>
+        <p>
+            @Html.LocalTime(UtcTime.Iso(h.HuntUtc)) <span class="kc-small" dir="ltr">(@h.HuntUtc.ToString("yyyy-MM-dd HH:mm", inv) UTC)</span>
+            @if (Model.EventName is { } ev) { <br/><span class="kc-small" data-hunt-from-event>@L["Admin.BearHunt.FromEvent", ev]</span> }
+        </p>
+        <dl class="kc-stats" aria-label="@L["Admin.BearHunt.HuntTitle"]">
+            <div class="kc-stat" data-stat="expected"><dt class="kc-stat-label">@L["BearHunt.Expected"]</dt><dd class="kc-stat-value">@N(s.Expected)</dd></div>
+            <div class="kc-stat" data-stat="joined"><dt class="kc-stat-label">@L["BearHunt.JoinedOfMarked"]</dt><dd class="kc-stat-value@(s.Marked == 0 ? " is-missing" : "")">@(s.Marked == 0 ? L["NotAvailable"].Value : $"{N(s.Joined)} / {N(s.Marked)}")</dd></div>
+            <div class="kc-stat" data-stat="damage"><dt class="kc-stat-label">@L["BearHunt.TotalDamage"]</dt><dd class="kc-stat-value@(s.TotalDamage is null ? " is-missing" : "")">@(s.TotalDamage is null ? L["NotAvailable"].Value : Html.CompactNumber(s.TotalDamage))</dd></div>
+        </dl>
     </section>
 
-    <section class="admin-card">
-    <div class="admin-card-head">
-        <h2 class="admin-card-title" id="results">@L["Admin.BearHunt.Results", N(Model.Entries.Count)]</h2>
-    </div>
-    <div class="giftcode-admin-actions">
-        <a class="btn btn-primary btn-sm" href="/admin/bear-hunt/@id/import" data-import-link>@L["Admin.BearHunt.Import"]</a>
-        <form method="post" action="/admin/bear-hunt/@id/add-alliance">
-            @Html.AntiForgeryToken()
-            <button type="submit" class="btn btn-outline-primary btn-sm" data-add-alliance>@L["Admin.BearHunt.AddAlliance"]</button>
-        </form>
-    </div>
-    <form method="post" action="/admin/bear-hunt/@id/add" class="admin-form admin-inline-form" data-hunt-add>
-        @Html.AntiForgeryToken()
-        <div class="giftcode-admin-grid">
-            <div>
-                <label class="form-label" for="ha-name">@L["Admin.BearHunt.AddName"]</label>
-                <input class="form-control" id="ha-name" name="name" type="text" dir="auto" maxlength="64" />
-            </div>
-            <div>
-                <label class="form-label" for="ha-gid">@L["Admin.BearHunt.AddId"]</label>
-                <input class="form-control" id="ha-gid" name="governorId" type="text" inputmode="numeric" dir="ltr" maxlength="20" />
+    <details class="kc-panel kc-fold" id="details">
+        <partial name="_AdminFold" model='(L["Admin.BearHunt.EditDetails"].Value, (string?)null)' />
+        <div class="kc-fold-body kc-stack">
+            <form method="post" action="/admin/bear-hunt/@id/details" class="kc-form" data-hunt-details>
+                @Html.AntiForgeryToken()
+                <kc-field label="@L["Admin.BearHunt.TimeUtc"].Value">
+                    <input id="hd-time" name="huntUtc" type="datetime-local" dir="ltr" required value="@h.HuntUtc.ToString("yyyy-MM-dd'T'HH:mm", inv)" />
+                </kc-field>
+                <kc-field label="@L["Admin.BearHunt.Trap"].Value">
+                    <input id="hd-trap" name="trap" type="number" min="1" max="99" value="@(h.Trap?.ToString(inv))" />
+                </kc-field>
+                <div class="kc-form-wide">
+                    <kc-field label="@L["Admin.BearHunt.Note"].Value">
+                        <textarea id="hd-note" name="note" rows="2" dir="auto" maxlength="500">@h.Note</textarea>
+                    </kc-field>
+                </div>
+                <div class="kc-form-actions">
+                    <button type="submit" kc-button="secondary" kc-size="sm">@L["Admin.BearHunt.SaveDetails"]</button>
+                </div>
+            </form>
+            <div class="kc-actions">
+                <kc-confirm trigger="@L["Admin.BearHunt.Delete"].Value" question="@L["Admin.BearHunt.DeleteQuestion"].Value">
+                    <form method="post" action="/admin/bear-hunt/@id/delete">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" kc-button="danger" kc-size="sm" data-hunt-delete>@L["Admin.BearHunt.Delete"]</button>
+                    </form>
+                </kc-confirm>
+                <p class="kc-panel-lede">@L["Admin.BearHunt.DeleteHelp"]</p>
             </div>
         </div>
-        <button type="submit" class="btn btn-outline-primary btn-sm admin-submit">@L["Admin.BearHunt.Add"]</button>
-    </form>
+    </details>
 
-    @if (Model.Entries.Count == 0)
-    {
-        <p class="meta" data-entries-empty>@L["Admin.BearHunt.NoEntries"]</p>
-    }
-    else
-    {
-        <p class="meta">@L["Admin.BearHunt.ResultsHelp"]</p>
-        <form method="post" action="/admin/bear-hunt/@id/entries" id="entries-form" data-entries-form>
-            @Html.AntiForgeryToken()
-        </form>
-        <div class="table-responsive panel panel--flush">
-            <table class="data-table log-table">
-                <thead>
-                <tr>
-                    <th scope="col">@L["BearHunt.Player"]</th>
-                    <th scope="col">@L["BearHunt.Expected"]</th>
-                    <th scope="col">@L["BearHunt.Joined"]</th>
-                    <th scope="col">@L["BearHunt.Damage"]</th>
-                    <th scope="col">@L["BearHunt.Rank"]</th>
-                    <th scope="col">@L["BearHunt.Row"]</th>
-                    <th scope="col"><span class="visually-hidden">@L["Admin.Events.Actions"]</span></th>
-                </tr>
-                </thead>
-                <tbody>
-                @for (var i = 0; i < Model.Entries.Count; i++)
-                {
-                    var e = Model.Entries[i];
-                    var p = $"e[{i.ToString(inv)}]";
-                    var who = e.Name ?? e.GovernorId ?? "—";
-                    <tr data-hunt-entry="@e.PlayerKey">
-                        <td>
-                            <input type="hidden" form="entries-form" name="@(p).Id" value="@e.Id.ToString(inv)" />
-                            <span dir="auto">@who</span>
-                            @if (e.GovernorId is { } gid && e.Name is not null) { <br/><span class="meta" dir="ltr">@gid</span> }
-                        </td>
-                        <td>
-                            <input class="form-check-input" type="checkbox" form="entries-form" name="@(p).Expected" value="true" checked="@e.Expected" aria-label="@L["BearHunt.Expected"]: @who" />
-                            <input type="hidden" form="entries-form" name="@(p).Expected" value="false" />
-                        </td>
-                        <td>
-                            <select class="form-select form-select-sm" form="entries-form" name="@(p).Joined" aria-label="@L["BearHunt.Joined"]: @who">
-                                <option value="" selected="@(e.Joined is null)">—</option>
-                                <option value="yes" selected="@(e.Joined == true)">@L["BearHunt.Yes"]</option>
-                                <option value="no" selected="@(e.Joined == false)">@L["BearHunt.No"]</option>
-                            </select>
-                        </td>
-                        <td><input class="form-control form-control-sm" form="entries-form" name="@(p).Damage" type="text" inputmode="decimal" dir="ltr" size="10" value="@(e.Damage?.ToString(inv))" aria-label="@L["BearHunt.Damage"]: @who" /></td>
-                        <td><input class="form-control form-control-sm" form="entries-form" name="@(p).Rank" type="text" inputmode="numeric" dir="ltr" size="4" value="@(e.Rank?.ToString(inv))" aria-label="@L["BearHunt.Rank"]: @who" /></td>
-                        <td><input class="form-control form-control-sm" form="entries-form" name="@(p).Row" type="text" inputmode="numeric" dir="ltr" size="3" value="@(e.Row?.ToString(inv))" aria-label="@L["BearHunt.Row"]: @who" /></td>
-                        <td>
-                            <form method="post" action="/admin/bear-hunt/@id/entries/@e.Id.ToString(inv)/remove">
-                                @Html.AntiForgeryToken()
-                                <button type="submit" class="btn btn-outline-danger btn-sm" data-entry-remove>@L["Admin.Events.Remove"]</button>
-                            </form>
-                        </td>
-                    </tr>
-                }
-                </tbody>
-            </table>
+    <section class="kc-panel kc-stack" aria-labelledby="results">
+        <header class="kc-panel-head">
+            <h2 class="kc-panel-title" id="results">@L["Admin.BearHunt.Results", N(Model.Entries.Count)]</h2>
+        </header>
+        <div class="kc-actions">
+            <a kc-button="primary" kc-size="sm" href="/admin/bear-hunt/@id/import" data-import-link>@L["Admin.BearHunt.Import"]</a>
+            <form method="post" action="/admin/bear-hunt/@id/add-alliance">
+                @Html.AntiForgeryToken()
+                <button type="submit" kc-button="secondary" kc-size="sm" data-add-alliance>@L["Admin.BearHunt.AddAlliance"]</button>
+            </form>
         </div>
-        <button type="submit" form="entries-form" class="btn btn-primary admin-submit" data-entries-save>@L["Admin.BearHunt.SaveResults"]</button>
-    }
+        <form method="post" action="/admin/bear-hunt/@id/add" class="kc-form" data-hunt-add>
+            @Html.AntiForgeryToken()
+            <kc-field label="@L["Admin.BearHunt.AddName"].Value">
+                <input id="ha-name" name="name" type="text" dir="auto" maxlength="64" />
+            </kc-field>
+            <kc-field label="@L["Admin.BearHunt.AddId"].Value">
+                <input id="ha-gid" name="governorId" type="text" inputmode="numeric" dir="ltr" maxlength="20" />
+            </kc-field>
+            <div class="kc-form-actions">
+                <button type="submit" kc-button="secondary" kc-size="sm">@L["Admin.BearHunt.Add"]</button>
+            </div>
+        </form>
+
+        @if (Model.Entries.Count == 0)
+        {
+            <div data-entries-empty>
+                <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Admin.BearHunt.NoEntries"].Value) { Icon = EmptyIcon.Inbox }' />
+            </div>
+        }
+        else
+        {
+            <p class="kc-panel-lede">@L["Admin.BearHunt.ResultsHelp"]</p>
+            <form method="post" action="/admin/bear-hunt/@id/entries" id="entries-form" data-entries-form>
+                @Html.AntiForgeryToken()
+            </form>
+            <div class="kc-table-wrap" role="region" aria-labelledby="results" tabindex="0">
+                <table class="kc-table">
+                    <thead>
+                    <tr>
+                        <th scope="col">@L["BearHunt.Player"]</th>
+                        <th scope="col">@L["BearHunt.Expected"]</th>
+                        <th scope="col">@L["BearHunt.Joined"]</th>
+                        <th scope="col">@L["BearHunt.Damage"]</th>
+                        <th scope="col">@L["BearHunt.Rank"]</th>
+                        <th scope="col">@L["BearHunt.Row"]</th>
+                        <th scope="col"><span class="visually-hidden">@L["Admin.Events.Actions"]</span></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @for (var i = 0; i < Model.Entries.Count; i++)
+                    {
+                        var e = Model.Entries[i];
+                        var p = $"e[{i.ToString(inv)}]";
+                        var who = e.Name ?? e.GovernorId ?? "—";
+                        var rowId = "he-" + i.ToString(inv);
+                        <tr data-hunt-entry="@e.PlayerKey">
+                            <th scope="row" data-label="@L["BearHunt.Player"]">
+                                <input type="hidden" form="entries-form" name="@(p).Id" value="@e.Id.ToString(inv)" />
+                                <span dir="auto">@who</span>
+                                @if (e.GovernorId is { } gid && e.Name is not null) { <br/><span class="kc-small" dir="ltr">@gid</span> }
+                            </th>
+                            <td data-label="@L["BearHunt.Expected"]">
+                                <div class="kc-check kc-check--bare">
+                                    <input class="kc-check-input" id="@(rowId)-expected" type="checkbox" form="entries-form" name="@(p).Expected" value="true" checked="@e.Expected" />
+                                    <label class="kc-check-label" for="@(rowId)-expected">@L["BearHunt.Expected"]: @who</label>
+                                </div>
+                                <input type="hidden" form="entries-form" name="@(p).Expected" value="false" />
+                            </td>
+                            <td data-label="@L["BearHunt.Joined"]">
+                                <select class="kc-select kc-cell-input" form="entries-form" name="@(p).Joined" aria-label="@L["BearHunt.Joined"]: @who">
+                                    <option value="" selected="@(e.Joined is null)">—</option>
+                                    <option value="yes" selected="@(e.Joined == true)">@L["BearHunt.Yes"]</option>
+                                    <option value="no" selected="@(e.Joined == false)">@L["BearHunt.No"]</option>
+                                </select>
+                            </td>
+                            <td data-label="@L["BearHunt.Damage"]"><input class="kc-input kc-cell-input" form="entries-form" name="@(p).Damage" type="text" inputmode="decimal" dir="ltr" value="@(e.Damage?.ToString(inv))" aria-label="@L["BearHunt.Damage"]: @who" /></td>
+                            <td data-label="@L["BearHunt.Rank"]"><input class="kc-input kc-cell-input kc-cell-input--narrow" form="entries-form" name="@(p).Rank" type="text" inputmode="numeric" dir="ltr" value="@(e.Rank?.ToString(inv))" aria-label="@L["BearHunt.Rank"]: @who" /></td>
+                            <td data-label="@L["BearHunt.Row"]"><input class="kc-input kc-cell-input kc-cell-input--narrow" form="entries-form" name="@(p).Row" type="text" inputmode="numeric" dir="ltr" value="@(e.Row?.ToString(inv))" aria-label="@L["BearHunt.Row"]: @who" /></td>
+                            <td>
+                                <kc-confirm trigger="@L["Admin.Events.Remove"].Value" trigger-label="@($"{L["Admin.Events.Remove"].Value} {who}")" question="@L["Admin.BearHunt.EntryRemoveQuestion"].Value">
+                                    <form method="post" action="/admin/bear-hunt/@id/entries/@e.Id.ToString(inv)/remove">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" kc-button="danger" kc-size="sm" data-entry-remove>@L["Admin.Events.Remove"]</button>
+                                    </form>
+                                </kc-confirm>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+            <div class="admin-actionbar">
+                <button type="submit" form="entries-form" kc-button="primary" data-entries-save>@L["Admin.BearHunt.SaveResults"]</button>
+            </div>
+        }
     </section>
 </div>
 </div>

@@ -188,9 +188,9 @@
         <header class="kc-panel-head">
             <h2 class="kc-panel-title" id="claims-settings">@L["Admin.Claims.Settings"]</h2>
         </header>
-        <form method="post" action="/admin/claims/settings" class="kc-form-grid" data-claim-settings>
+        <form method="post" action="/admin/claims/settings" class="kc-form" data-claim-settings>
             @Html.AntiForgeryToken()
-            <div class="kc-span-all">
+            <div class="kc-form-wide">
                 <kc-check kind="switch" id="c-enabled" name="ClaimsEnabled" value="true" checked="@f.ClaimsEnabled" label="@L["Admin.Claims.Set.Enabled"].Value" />
             </div>
             <kc-field label="@L["Admin.Claims.Set.Contact"].Value" hint="@L["Admin.Claims.Set.ContactHelp"].Value" error="@(Bad(nameof(ClaimSettingsForm.ClaimContactGovernorId)) ? L["Admin.Claims.Set.ContactError"].Value : null)">
@@ -203,7 +203,7 @@
                     <input id="c-@name" name="@name" type="number" inputmode="numeric" dir="ltr" min="@min" max="@max" required value="@f.Value(name)?.ToString(inv)" />
                 </kc-field>
             }
-            <div class="admin-actionbar kc-span-all">
+            <div class="admin-actionbar kc-form-wide">
                 <button type="submit" kc-button="primary">@L["Admin.Settings.Save"]</button>
             </div>
         </form>

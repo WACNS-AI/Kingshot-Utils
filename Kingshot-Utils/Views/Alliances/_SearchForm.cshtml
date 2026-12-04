@@ -1,5 +1,6 @@
 @* Find an alliance by name or tag across every alliance the site has stored. Model: the current text (or null). *@
 @model string?
+@{ PageModules.Use(Context, PageModules.LiveSearch); }
 @{
     var inputId = Model is null ? "alliance-q-box" : "alliance-q-results";
 }

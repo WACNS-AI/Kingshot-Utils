@@ -42,6 +42,15 @@ public sealed class AllianceSignUpJourney(JourneySite site, Browser browser)
             await Expect(form.GetByLabel(journey.Pick("Truegold level", "مستوى الذهب الحقيقي"), new() { Exact = true })).ToBeVisibleAsync();
             await Expect(form.GetByLabel(journey.Pick("Note for the organizer (optional)", "ملاحظة للمنظّم (اختيارية)"), new() { Exact = true })).ToBeVisibleAsync();
 
+            // The scripts the page loads for itself: the deadline counts down (features/countdown.js) and the page's address
+            // copies with a press (core.js), the result spoken in the status line.
+            await Expect(page.Locator("time[data-countdown]").First).ToHaveTextAsync(new Regex(@"^\d{2,}:\d{2}:\d{2}$"));
+            await page.Locator("details.kc-fold > summary").Last.ClickAsync(); // the share fold holds the address and its copy button
+            var copy = page.Locator("button.copy-btn:visible").First;
+            await copy.ClickAsync();
+            await Expect(copy).ToHaveAttributeAsync("data-copied", "");
+            await Expect(page.Locator("#copy-status")).Not.ToBeEmptyAsync();
+
             await journey.AssertCleanAsync();
         });
 }

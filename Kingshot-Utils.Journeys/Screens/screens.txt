@@ -7,6 +7,7 @@
 #   {kid}     the home kingdom id
 #   {tag}     the home alliance tag
 #   {code}    the seeded event's sign-up code
+#   {eventid} {signupid} {huntid} {codeid}  the seeded event, its first sign-up, the Bear Hunt and the gift code (owner pages)
 #
 # Each path is saved at 390 x 844, 1024 x 768 and 1280 x 800, in en and ar: <slug>-<width>-<lang>.png.
 
@@ -38,3 +39,16 @@ owner:/admin/plans
 owner:/admin/access
 owner:/admin/providers
 owner:/admin/removals
+
+# community
+owner:/admin/events
+owner:/admin/events/{eventid}
+owner:/admin/events/{eventid}/signups/{signupid}
+owner:/admin/event-types
+owner:/admin/event-types/new
+owner:/admin/event-types/1
+owner:/admin/bear-hunt
+owner:/admin/bear-hunt/{huntid}
+owner:/admin/bear-hunt/{huntid}/import
+owner:/admin/gift-codes
+owner:/admin/gift-redeem/code/{codeid}/claims

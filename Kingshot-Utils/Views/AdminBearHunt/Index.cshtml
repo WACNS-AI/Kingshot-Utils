@@ -1,5 +1,4 @@
 @using System.Globalization
-@using Microsoft.AspNetCore.Html
 @using Kingshot_Utils.Controllers
 @using Kingshot_Utils.Features
 @model AdminBearHuntVm
@@ -10,22 +9,23 @@
     bool Bad(string name) => Model.Errors.Contains(name);
     var formErrors = Model.Errors.Where(e => !BearHuntSettingsForm.Ranges.ContainsKey(e) && e != "Intro").ToList();
     var settingErrors = Model.Errors.Except(formErrors).ToList();
-
-    IHtmlContent Number(string name)
+    string N(long n) => n.ToString("N0", NumberHtmlExtensions.DisplayFormat());
+    var settingFields = new[]
     {
-        var (min, max) = BearHuntSettingsForm.Ranges[name];
-        var id = "bh-" + name;
-        var cls = "form-control" + (Bad(name) ? " is-invalid" : "");
-        var help = L[$"Admin.BearHunt.Set.{name}.Help"].Value;
-        return new HtmlString(
-            $"<div><label class=\"form-label\" for=\"{id}\">{System.Net.WebUtility.HtmlEncode(L[$"Admin.BearHunt.Set.{name}"].Value)}</label>" +
-            $"<input class=\"{cls}\" id=\"{id}\" name=\"{name}\" type=\"number\" min=\"{min}\" max=\"{max}\" required value=\"{f.Value(name)?.ToString(inv)}\" />" +
-            $"<p class=\"meta\">{System.Net.WebUtility.HtmlEncode(help)}</p></div>");
-    }
+        nameof(BearHuntSettingsForm.BearHuntRecentHunts),
+        nameof(BearHuntSettingsForm.BearHuntTopCount),
+        nameof(BearHuntSettingsForm.BearHuntMinHunts),
+        nameof(BearHuntSettingsForm.BearHuntFrontRows),
+        nameof(BearHuntSettingsForm.BearHuntUnreliableBelowPercent),
+        nameof(BearHuntSettingsForm.BearHuntPromotionAttendancePercent),
+        nameof(BearHuntSettingsForm.BearHuntPromotionGrowthPercent),
+        nameof(BearHuntSettingsForm.BearHuntImportMaxRows),
+        nameof(BearHuntSettingsForm.BearHuntImportMaxKb),
+    };
 }
 <div class="admin">
 <partial name="_AdminHead" model='("bearhunt", Model.Done is { } d ? $"Admin.BearHunt.Done.{d}" : (string?)null)' />
-<div class="admin-panes">
+<div class="admin-panes kc-community">
     @if (formErrors.Count > 0)
     {
         <div class="notice notice--error admin-flash" role="alert" data-admin-errors="@string.Join(' ', formErrors)">
@@ -46,98 +46,114 @@
         </div>
     }
 
-
-    <section class="admin-card" id="list">
-    <div class="admin-card-head">
-        <h2 class="admin-card-title">@L["Admin.BearHunt.List"]</h2>
-    </div>
-    <p class="meta admin-card-lede">@L["Admin.BearHunt.Help"] <a href="/bear-hunt">@L["Admin.BearHunt.PublicPage"]</a></p>
-    @if (Model.Hunts.Count == 0)
-    {
-        <p class="meta" data-hunts-empty>@L["BearHunt.NoHunts"]</p>
-    }
-    else
-    {
-        <partial name="_HuntTable" model="(Model.Hunts, true)" />
-    }
+    <section class="kc-panel kc-stack" id="list" aria-labelledby="hunts-title">
+        <header class="kc-panel-head">
+            <h2 class="kc-panel-title" id="hunts-title">@L["Admin.BearHunt.List"]</h2>
+        </header>
+        <p class="kc-panel-lede">@L["Admin.BearHunt.Help"] <a href="/bear-hunt">@L["Admin.BearHunt.PublicPage"]</a></p>
+        @if (Model.Hunts.Count == 0)
+        {
+            <div data-hunts-empty>
+                <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["BearHunt.NoHunts"].Value) { Icon = EmptyIcon.Calendar }' />
+            </div>
+        }
+        else
+        {
+            <div class="kc-table-wrap" role="region" aria-labelledby="hunts-title" tabindex="0">
+                <table class="kc-table" data-hunt-table>
+                    <thead>
+                    <tr>
+                        <th scope="col">@L["BearHunt.When"]</th>
+                        <th scope="col">@L["BearHunt.TrapShort"]</th>
+                        <th scope="col" class="kc-num">@L["BearHunt.Expected"]</th>
+                        <th scope="col" class="kc-num">@L["BearHunt.JoinedOfMarked"]</th>
+                        <th scope="col" class="kc-num">@L["BearHunt.TotalDamage"]</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var h in Model.Hunts)
+                    {
+                        var hid = h.Hunt.Id.ToString(inv);
+                        <tr data-hunt="@hid">
+                            <th scope="row" data-label="@L["BearHunt.When"]"><a href="/admin/bear-hunt/@hid">@Html.LocalTime(UtcTime.Iso(h.Hunt.HuntUtc))</a></th>
+                            <td class="kc-mute" data-label="@L["BearHunt.TrapShort"]">@(h.Hunt.Trap?.ToString(inv) ?? "—")</td>
+                            <td class="kc-num" data-label="@L["BearHunt.Expected"]">@N(h.Expected)</td>
+                            <td class="kc-num" data-label="@L["BearHunt.JoinedOfMarked"]">@(h.Marked == 0 ? "—" : $"{N(h.Joined)} / {N(h.Marked)}")</td>
+                            <td class="kc-num" data-label="@L["BearHunt.TotalDamage"]" data-value="@(h.TotalDamage?.ToString(inv))">@Html.CompactNumber(h.TotalDamage)</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
     </section>
 
-    <section class="admin-card" id="create">
-    <details class="admin-fold" open="@(formErrors.Count > 0 || Model.Hunts.Count == 0)">
+    <details class="kc-panel kc-fold" id="create" open="@(formErrors.Count > 0 || Model.Hunts.Count == 0)">
         <partial name="_AdminFold" model='(L["Admin.BearHunt.Create"].Value, (string?)null)' />
-    <form method="post" action="/admin/bear-hunt" class="admin-form admin-fold-body" data-hunt-create>
-        @Html.AntiForgeryToken()
-        <fieldset>
-            <legend class="form-label">@L["Admin.BearHunt.Source"]</legend>
-            <div class="form-check">
-                <input class="form-check-input" type="radio" name="source" id="bh-src-empty" value="empty" checked />
-                <label class="form-check-label" for="bh-src-empty">@L["Admin.BearHunt.Source.empty"]</label>
-            </div>
-            <div class="form-check">
-                <input class="form-check-input" type="radio" name="source" id="bh-src-previous" value="previous" />
-                <label class="form-check-label" for="bh-src-previous">@L["Admin.BearHunt.Source.previous"]</label>
-            </div>
-            <div class="form-check">
-                <input class="form-check-input" type="radio" name="source" id="bh-src-alliance" value="alliance" />
-                <label class="form-check-label" for="bh-src-alliance">@L["Admin.BearHunt.Source.alliance"]</label>
-            </div>
-            <div class="form-check">
-                <input class="form-check-input" type="radio" name="source" id="bh-src-event" value="event" disabled="@(Model.Events.Count == 0)" />
-                <label class="form-check-label" for="bh-src-event">@L["Admin.BearHunt.Source.event"]</label>
-            </div>
-        </fieldset>
-        <label class="form-label" for="bh-event">@L["Admin.BearHunt.Event"]</label>
-        <select class="form-select" id="bh-event" name="eventId">
-            @if (Model.Events.Count == 0)
-            {
-                <option value="">@L["Admin.BearHunt.NoEvents"]</option>
-            }
-            @foreach (var e in Model.Events)
-            {
-                <option value="@e.Event.Id.ToString(inv)" data-hunt-event="@e.Event.Id.ToString(inv)">@e.TypeName · @e.Event.StartsUtc.ToString("yyyy-MM-dd HH:mm", inv) UTC · @L["Signups.Count", e.Signups.ToString("N0", NumberHtmlExtensions.DisplayFormat())]</option>
-            }
-        </select>
-        <div class="giftcode-admin-grid">
-            <div>
-                <label class="form-label" for="bh-time">@L["Admin.BearHunt.TimeUtc"]</label>
-                <input class="form-control" id="bh-time" name="huntUtc" type="datetime-local" dir="ltr" />
-                <p class="meta">@L["Admin.BearHunt.TimeHelp"]</p>
-            </div>
-            <div>
-                <label class="form-label" for="bh-trap">@L["Admin.BearHunt.Trap"]</label>
-                <input class="form-control" id="bh-trap" name="trap" type="number" min="1" max="99" inputmode="numeric" />
-                <p class="meta">@L["Admin.BearHunt.TrapHelp"]</p>
-            </div>
+        <div class="kc-fold-body">
+            <form method="post" action="/admin/bear-hunt" class="kc-form" data-hunt-create>
+                @Html.AntiForgeryToken()
+                <fieldset class="kc-choices">
+                    <legend>@L["Admin.BearHunt.Source"]</legend>
+                    <kc-check kind="radio" id="bh-src-empty" name="source" value="empty" checked="true" label="@L["Admin.BearHunt.Source.empty"].Value" />
+                    <kc-check kind="radio" id="bh-src-previous" name="source" value="previous" label="@L["Admin.BearHunt.Source.previous"].Value" />
+                    <kc-check kind="radio" id="bh-src-alliance" name="source" value="alliance" label="@L["Admin.BearHunt.Source.alliance"].Value" />
+                    <kc-check kind="radio" id="bh-src-event" name="source" value="event" disabled="@(Model.Events.Count == 0)" label="@L["Admin.BearHunt.Source.event"].Value" />
+                </fieldset>
+                <div class="kc-form-wide">
+                    <kc-field label="@L["Admin.BearHunt.Event"].Value">
+                        <select id="bh-event" name="eventId">
+                            @if (Model.Events.Count == 0)
+                            {
+                                <option value="">@L["Admin.BearHunt.NoEvents"]</option>
+                            }
+                            @foreach (var e in Model.Events)
+                            {
+                                <option value="@e.Event.Id.ToString(inv)" data-hunt-event="@e.Event.Id.ToString(inv)">@e.TypeName · @e.Event.StartsUtc.ToString("yyyy-MM-dd HH:mm", inv) UTC · @L["Signups.Count", e.Signups.ToString("N0", NumberHtmlExtensions.DisplayFormat())]</option>
+                            }
+                        </select>
+                    </kc-field>
+                </div>
+                <kc-field label="@L["Admin.BearHunt.TimeUtc"].Value" hint="@L["Admin.BearHunt.TimeHelp"].Value">
+                    <input id="bh-time" name="huntUtc" type="datetime-local" dir="ltr" />
+                </kc-field>
+                <kc-field label="@L["Admin.BearHunt.Trap"].Value" hint="@L["Admin.BearHunt.TrapHelp"].Value">
+                    <input id="bh-trap" name="trap" type="number" min="1" max="99" inputmode="numeric" />
+                </kc-field>
+                <div class="kc-form-wide">
+                    <kc-field label="@L["Admin.BearHunt.Note"].Value">
+                        <textarea id="bh-note" name="note" rows="2" dir="auto" maxlength="500"></textarea>
+                    </kc-field>
+                </div>
+                <div class="kc-form-actions">
+                    <button type="submit" kc-button="primary">@L["Admin.BearHunt.CreateSubmit"]</button>
+                </div>
+            </form>
         </div>
-        <label class="form-label" for="bh-note">@L["Admin.BearHunt.Note"]</label>
-        <textarea class="form-control" id="bh-note" name="note" rows="2" dir="auto" maxlength="500"></textarea>
-        <button type="submit" class="btn btn-primary admin-submit">@L["Admin.BearHunt.CreateSubmit"]</button>
-    </form>
     </details>
-    </section>
 
-    <section class="admin-card" id="settings">
-    <details class="admin-fold" open="@(settingErrors.Count > 0)">
+    <details class="kc-panel kc-fold" id="settings" open="@(settingErrors.Count > 0)">
         <partial name="_AdminFold" model='(L["Admin.BearHunt.Settings"].Value, (string?)null)' />
-    <form method="post" action="/admin/bear-hunt/settings" class="admin-form admin-fold-body crawler-settings" data-bearhunt-settings>
-        @Html.AntiForgeryToken()
-        <div class="crawler-grid">
-            @Number(nameof(BearHuntSettingsForm.BearHuntRecentHunts))
-            @Number(nameof(BearHuntSettingsForm.BearHuntTopCount))
-            @Number(nameof(BearHuntSettingsForm.BearHuntMinHunts))
-            @Number(nameof(BearHuntSettingsForm.BearHuntFrontRows))
-            @Number(nameof(BearHuntSettingsForm.BearHuntUnreliableBelowPercent))
-            @Number(nameof(BearHuntSettingsForm.BearHuntPromotionAttendancePercent))
-            @Number(nameof(BearHuntSettingsForm.BearHuntPromotionGrowthPercent))
-            @Number(nameof(BearHuntSettingsForm.BearHuntImportMaxRows))
-            @Number(nameof(BearHuntSettingsForm.BearHuntImportMaxKb))
+        <div class="kc-fold-body">
+            <form method="post" action="/admin/bear-hunt/settings" class="kc-form" data-bearhunt-settings>
+                @Html.AntiForgeryToken()
+                @foreach (var name in settingFields)
+                {
+                    var (min, max) = BearHuntSettingsForm.Ranges[name];
+                    <kc-field label="@L[$"Admin.BearHunt.Set.{name}"].Value" hint="@L[$"Admin.BearHunt.Set.{name}.Help"].Value" error="@(Bad(name) ? L["Admin.Field.CheckValue"].Value : null)">
+                        <input id="bh-@name" name="@name" type="number" min="@min" max="@max" required value="@f.Value(name)?.ToString(inv)" />
+                    </kc-field>
+                }
+                <div class="kc-form-wide">
+                    <kc-field label="@L["Admin.BearHunt.Set.Intro"].Value" hint="@L["Admin.BearHunt.Set.IntroHelp"].Value" error="@(Bad("Intro") ? L["Admin.Field.CheckValue"].Value : null)">
+                        <textarea id="bh-intro" name="BearHuntIntro" dir="auto" rows="2" maxlength="500">@f.BearHuntIntro</textarea>
+                    </kc-field>
+                </div>
+                <div class="admin-actionbar">
+                    <button type="submit" kc-button="primary">@L["Admin.Settings.Save"]</button>
+                </div>
+            </form>
         </div>
-        <label class="form-label" for="bh-intro">@L["Admin.BearHunt.Set.Intro"]</label>
-        <textarea class="form-control@(Bad("Intro") ? " is-invalid" : "")" id="bh-intro" name="BearHuntIntro" dir="auto" rows="2" maxlength="500">@f.BearHuntIntro</textarea>
-        <p class="meta">@L["Admin.BearHunt.Set.IntroHelp"]</p>
-        <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Settings.Save"]</button>
-    </form>
     </details>
-    </section>
 </div>
 </div>

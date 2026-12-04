@@ -1,38 +1,6 @@
 @layer pages {
-/* The owner's members and access pages (users, claims, plans, access, providers, removals): layout between the components
-   only. Fields, checks, buttons, tables, chips and folds bring their own look. */
-
-/* A form's fields: one column on a phone, two from 768px. A field that needs the whole row takes .kc-span-all. */
-.kc-form-grid {
-  display: grid;
-  gap: var(--ks-space-3);
-  min-inline-size: 0;
-}
-
-.kc-form-grid > * {
-  min-inline-size: 0;
-}
-
-/* A field beside a taller one (one with a hint) keeps its own height; it does not stretch to fill the row. */
-.kc-form-grid > .kc-field {
-  align-content: start;
-}
-
-.kc-form-grid > .kc-span-all {
-  grid-column: 1 / -1;
-}
-
-@media (min-width: 768px) {
-  .kc-form-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* The grid and the row already space their fields, so a field drops its own bottom margin there. */
-.kc-form-grid .kc-field,
-.kc-inline-form .kc-field {
-  margin-block-end: 0;
-}
+/* The owner's members and access pages (users, claims, plans, access, providers, removals): only what is particular to them.
+   The stack, lede, actions, facts and form grid are components (04-components.css). */
 
 /* One field and its button on a row (a search, a select and Save); the button sits level with the control, not the label. */
 .kc-inline-form {
@@ -44,29 +12,8 @@
   margin: 0;
 }
 
-/* Buttons that act together; the confirm components sit in the same row. */
-.kc-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: var(--ks-space-2);
-  margin: 0;
-}
-
-.kc-actions > form {
-  margin: 0;
-}
-
-.kc-stack {
-  display: grid;
-  gap: var(--ks-space-3);
-  min-inline-size: 0;
-}
-
-.kc-panel-lede {
-  max-inline-size: 65ch;
-  margin: 0 0 var(--ks-space-3);
-  color: var(--ks-text-mute);
+.kc-inline-form .kc-field {
+  margin-block-end: 0;
 }
 
 /* A record on the page (an account, a claim, a feature): a raised card inside a panel. */
@@ -110,38 +57,6 @@
 /* A fold inside a record sits on the panel colour so it reads as a step down from the card. */
 .kc-item .kc-fold {
   background: var(--ks-panel);
-}
-
-/* Facts: a name and its value, side by side where there is room, stacked on a narrow phone. */
-.kc-facts {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  align-items: baseline;
-  gap: var(--ks-space-1) var(--ks-space-4);
-  margin: 0;
-}
-
-.kc-facts dt {
-  color: var(--ks-text-mute);
-  font-size: var(--ks-text-xs);
-  font-weight: 500;
-}
-
-.kc-facts dd {
-  min-inline-size: 0;
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
-@media (max-width: 479px) {
-  .kc-facts {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-  }
-
-  .kc-facts dd {
-    margin-block-end: var(--ks-space-2);
-  }
 }
 
 .kc-facts-url {
