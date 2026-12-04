@@ -16,6 +16,7 @@
     // A field only says it needs attention; the notice above says what is wrong.
     string? Err(params string[] codes) => codes.FirstOrDefault(Bad) is { } code ? L["Admin.Field.CheckValue"].Value : null;
     string Num(long v) => v.ToString("N0", CultureInfo.CurrentCulture);
+    var foldAt = await ListFolds.RowsAsync();
     var pf = Model.PlayerList;
     var xf = Model.ProxyList;
     var taskRunning = Model.ProxyTask is { Running: true };
@@ -107,17 +108,17 @@
     </div>
 
     @* ------------------------------------------------------------ progress *@
-    <section class="kc-panel kc-stack" aria-labelledby="progress-title">
-        <header class="kc-panel-head">
-            <h2 class="kc-panel-title" id="progress-title">@L["Admin.GiftRedeem.Progress"]</h2>
-        </header>
+    @* Closed when many codes are listed; a code with paused rows keeps it open. *@
+    <details class="kc-panel kc-fold" id="progress-title" open="@ListFolds.IsOpen(Model.Progress.Count, foldAt, Model.Progress.Any(x => x.Paused > 0))" data-progress-fold>
+        <partial name="Kc/_FoldHeading" model='(L["Admin.GiftRedeem.Progress"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.ProgressHint"].Value, Num(Model.Progress.Count)), 2)' />
+        <div class="kc-fold-body kc-stack">
         @if (Model.Progress.Count == 0)
         {
             <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Admin.GiftCodes.ActiveEmpty"].Value) { Icon = EmptyIcon.List }' />
         }
         else
         {
-            <div class="kc-table-wrap" role="region" aria-labelledby="progress-title" tabindex="0">
+            <div class="kc-table-wrap" role="region" aria-label="@L["Admin.GiftRedeem.Progress"]" tabindex="0">
                 <table class="kc-table kc-table--wrap">
                     <thead>
                     <tr>
@@ -151,7 +152,8 @@
                 </table>
             </div>
         }
-    </section>
+        </div>
+    </details>
 
     @* ------------------------------------------------------------ proxies *@
     <section class="kc-panel kc-stack" aria-labelledby="proxies" data-redeem-proxies>
@@ -202,7 +204,7 @@
                         }
                         @if (imp.Lines.Count > 0)
                         {
-                            <details class="kc-import-lines" open="@(imp.Lines.Count <= 20)">
+                            <details class="kc-import-lines" open="@ListFolds.IsOpen(imp.Lines.Count, foldAt)">
                                 <summary>@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.ImportLines"].Value, Num(imp.Lines.Count))</summary>
                                 <ul class="kc-plain-list">
                                     @foreach (var line in imp.Lines)
@@ -266,7 +268,7 @@
                     </kc-confirm>
                 }
             </div>
-            <details class="kc-panel kc-fold" open="@(xf.Any || proxyEntries.Count <= 10)" data-proxies-fold>
+            <details class="kc-panel kc-fold" open="@ListFolds.IsOpen(proxyEntries.Count, foldAt, xf.Any)" data-proxies-fold>
                 <partial name="_AdminFold" model='(L["Admin.GiftRedeem.ProxyListTitle"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.ProxyListHint"].Value, Num(working), Num(failing), Num(proxyEntries.Count - working - failing)))' />
                 <div class="kc-fold-body kc-stack">
                     <form method="get" action="/admin/gift-redeem#proxies" class="kc-filters" role="search" data-proxies-filter>
@@ -527,7 +529,7 @@
         }
         else
         {
-            <details class="kc-panel kc-fold" open="@(pf.Any || pf.Page > 1 || Model.Players <= 10)" data-players-fold>
+            <details class="kc-panel kc-fold" open="@ListFolds.IsOpen(Model.Players, foldAt, pf.Any || pf.Page > 1)" data-players-fold>
                 <partial name="_AdminFold" model='(L["Admin.GiftRedeem.RegisteredList"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.RegisteredHint"].Value, Num(Model.Players), Num(Model.PausedPlayers)))' />
                 <div class="kc-fold-body kc-stack">
                     <form method="get" action="/admin/gift-redeem#players" class="kc-filters" role="search" data-players-filter>

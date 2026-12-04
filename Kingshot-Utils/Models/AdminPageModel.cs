@@ -51,6 +51,7 @@ public sealed class SettingsForm
     public int? ClaimPollSeconds { get; set; }
     public int? ClaimResultShownMinutes { get; set; }
     public int? HistoryCountsCacheSeconds { get; set; }
+    public int? ListFoldRows { get; set; }
 
     public static SettingsForm From(SiteSettings s) =>
         new()
@@ -95,6 +96,7 @@ public sealed class SettingsForm
             ClaimPollSeconds = s.ClaimPollSeconds,
             ClaimResultShownMinutes = s.ClaimResultShownMinutes,
             HistoryCountsCacheSeconds = s.HistoryCountsCacheSeconds,
+            ListFoldRows = s.ListFoldRows,
         };
 }
 

@@ -6,6 +6,7 @@
     var inv = CultureInfo.InvariantCulture;
     string Iso(DateTime d) => d.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", inv);
     string Plain(DateTime d) => d.ToString("yyyy-MM-dd HH:mm", inv) + " UTC";
+    var foldAt = await ListFolds.RowsAsync();
     var emptyPending = new EmptyStateVm(L["Admin.Removals.PendingEmpty"].Value) { Icon = EmptyIcon.Inbox };
     var emptyRemoved = new EmptyStateVm(L["Admin.Removals.RemovedEmpty"].Value) { Icon = EmptyIcon.List };
 }
@@ -96,11 +97,9 @@
         }
     </section>
 
-    <section class="kc-panel" aria-labelledby="removals-removed">
-        <header class="kc-panel-head">
-            <h2 class="kc-panel-title" id="removals-removed">@L["Admin.Removals.Removed"]</h2>
-            <span class="kc-chip @(Model.Removed.Count > 0 ? "" : "kc-chip--mute")">@Model.Removed.Count.ToString(CultureInfo.CurrentCulture)</span>
-        </header>
+    <details class="kc-panel kc-fold" id="removals-removed" open="@ListFolds.IsOpen(Model.Removed.Count, foldAt)" data-removed-fold>
+        <partial name="Kc/_FoldHeading" model='(L["Admin.Removals.Removed"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.Removals.RemovedHint"].Value, Model.Removed.Count.ToString("N0", CultureInfo.CurrentCulture)), 2)' />
+        <div class="kc-fold-body kc-stack">
         <p class="kc-panel-lede">@L["Admin.Removals.UndoHelp"]</p>
         @if (Model.Removed.Count == 0)
         {
@@ -110,7 +109,7 @@
         }
         else
         {
-            <div class="kc-table-wrap" role="region" aria-labelledby="removals-removed" tabindex="0">
+            <div class="kc-table-wrap" role="region" aria-label="@L["Admin.Removals.Removed"]" tabindex="0">
                 <table class="kc-table">
                     <thead>
                     <tr>
@@ -149,6 +148,7 @@
                 </table>
             </div>
         }
-    </section>
+        </div>
+    </details>
 </div>
 </div>

@@ -180,6 +180,7 @@ builder.Services.AddSingleton<Kingshot_Utils.Admin.IBackupExport, Kingshot_Utils
 builder.Services.AddScoped<AdminCredentialService>();
 builder.Services.AddSingleton<ISiteSettingsService, SiteSettingsService>();
 builder.Services.AddSingleton<SafeSiteSettings>();
+builder.Services.AddSingleton<ListFolds>();
 builder.Services.AddSingleton<Kingshot_Utils.Audit.AuditLog>();
 builder.Services.AddSingleton<Kingshot_Utils.Diagnostics.ErrorLog>();
 

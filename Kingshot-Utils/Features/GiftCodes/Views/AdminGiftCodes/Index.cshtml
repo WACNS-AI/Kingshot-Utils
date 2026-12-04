@@ -13,6 +13,8 @@
     // A field only says it needs attention; the notice above says what is wrong.
     string? Err(params string[] codes) => codes.FirstOrDefault(Bad) is { } code ? L["Admin.Field.CheckValue"].Value : null;
     string Num(int v) => v.ToString("N0", CultureInfo.CurrentCulture);
+    var foldAt = await ListFolds.RowsAsync();
+    var failingSources = Model.Sources.Count(x => x.State is SourceState.Failed or SourceState.Unavailable);
 }
 
 <div class="admin">
@@ -124,7 +126,10 @@
         }
         else
         {
-            <div class="kc-table-wrap" role="region" aria-labelledby="codes" tabindex="0">
+            <details class="kc-fold" id="codes-fold" open="@ListFolds.IsOpen(Model.Active.Count, foldAt, Model.Done is not null)" data-list-fold>
+<partial name="_AdminFold" model='(L["Admin.GiftCodes.Active"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.ListFold.Count"].Value, (Model.Active.Count).ToString("N0", CultureInfo.CurrentCulture)))' />
+<div class="kc-fold-body">
+<div class="kc-table-wrap" role="region" aria-labelledby="codes" tabindex="0">
                 <table class="kc-table">
                     <thead>
                     <tr>
@@ -168,6 +173,8 @@
                     </tbody>
                 </table>
             </div>
+</div>
+</details>
         }
     </section>
 
@@ -191,10 +198,9 @@
 
     @if (Model.Inactive.Count > 0)
     {
-        <section class="kc-panel kc-stack" aria-labelledby="inactive-title">
-            <header class="kc-panel-head">
-                <h2 class="kc-panel-title" id="inactive-title">@L["Admin.GiftCodes.Inactive"]</h2>
-            </header>
+        <details class="kc-panel kc-fold" id="inactive-title" open="@ListFolds.IsOpen(Model.Inactive.Count, foldAt)" data-inactive-fold>
+            <partial name="Kc/_FoldHeading" model='(L["Admin.GiftCodes.Inactive"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.GiftCodes.InactiveHint"].Value, Num(Model.Inactive.Count)), 2)' />
+            <div class="kc-fold-body kc-stack">
             <p class="kc-panel-lede">@L["Admin.GiftCodes.InactiveHelp"]</p>
             <ul class="kc-chip-list">
                 @foreach (var c in Model.Inactive)
@@ -202,16 +208,17 @@
                     <li data-inactive-code="@c.Code"><span class="kc-chip kc-chip--mute"><code dir="ltr">@c.Code</code> <span>@L[$"Admin.GiftCodes.Status.{c.Status}"]</span></span></li>
                 }
             </ul>
-        </section>
+            </div>
+        </details>
     }
 
     @* ------------------------------------------------------------ sources *@
-    <section class="kc-panel kc-stack" aria-labelledby="sources">
-        <header class="kc-panel-head">
-            <h2 class="kc-panel-title" id="sources">@L["Admin.GiftCodes.Sources"]</h2>
-        </header>
+    @* Closed when there are many sources; opens by itself while one is failing or unavailable. *@
+    <details class="kc-panel kc-fold" id="sources" open="@ListFolds.IsOpen(Model.Sources.Count, foldAt, failingSources > 0 || Model.Done?.StartsWith("source", StringComparison.Ordinal) == true)" data-sources-fold>
+        <partial name="Kc/_FoldHeading" model='(L["Admin.GiftCodes.Sources"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.GiftCodes.SourcesHint"].Value, Num(Model.Sources.Count), Num(failingSources)), 2)' />
+        <div class="kc-fold-body kc-stack">
         <p class="kc-panel-lede">@L["Admin.GiftCodes.SourcesHelp"]</p>
-        <div class="kc-table-wrap" role="region" aria-labelledby="sources" tabindex="0">
+        <div class="kc-table-wrap" role="region" aria-label="@L["Admin.GiftCodes.Sources"]" tabindex="0">
             <table class="kc-table">
                 <thead>
                 <tr>
@@ -270,7 +277,8 @@
                 </tbody>
             </table>
         </div>
-    </section>
+        </div>
+    </details>
 
     <details class="kc-panel kc-fold" id="add-source" open="@(Model.Errors.Any(e => e.StartsWith("Source", StringComparison.Ordinal)))">
         <partial name="_AdminFold" model='(L["Admin.GiftCodes.AddSource"].Value, (string?)null)' />
@@ -325,7 +333,11 @@
         }
         else
         {
-            <div class="kc-table-wrap" role="region" aria-labelledby="runs" tabindex="0">
+            @* The Check now button stays in the header; only the run list folds, and it opens after a check. *@
+            <details class="kc-fold" id="runs-list" open="@ListFolds.IsOpen(Model.Runs.Count, foldAt, Model.Done == "checked")" data-runs-fold>
+            <partial name="_AdminFold" model='(L["Admin.GiftCodes.Runs"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.GiftCodes.RunsHint"].Value, Num(Model.Runs.Count)))' />
+            <div class="kc-fold-body">
+            <div class="kc-table-wrap" role="region" aria-label="@L["Admin.GiftCodes.Runs"]" tabindex="0">
                 <table class="kc-table">
                     <thead>
                     <tr>
@@ -359,6 +371,8 @@
                     </tbody>
                 </table>
             </div>
+            </div>
+            </details>
         }
     </section>
 
