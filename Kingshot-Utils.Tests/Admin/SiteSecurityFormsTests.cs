@@ -20,6 +20,9 @@ namespace Kingshot_Utils.Tests.Admin;
 /// </summary>
 public class SiteSecurityFormsTests
 {
+    /// <summary>The password box keeps its required attribute: the browser and a screen reader both tell an empty box from a filled one.</summary>
+    private static readonly Regex PasswordRequired = new(@"<input\b[^>]*name=""password""[^>]*\srequired");
+
     private static string Sorted(params string[] names) => string.Join(",", names.Order(StringComparer.Ordinal));
 
     private static SiteFactory NewSite(FakeMightPulseClient? fake = null) =>
@@ -156,6 +159,27 @@ public class SiteSecurityFormsTests
     }
 
     [Fact]
+    public async Task The_home_alliance_and_language_fields_save_what_they_are_given()
+    {
+        var fake = new FakeMightPulseClient();
+        fake.Alliance.Returns(new Kingshot_Utils.MightPulse.Dtos.AllianceDto { Tag = "ABC" });
+        using var f = NewSite(fake);
+        var owner = await AdminSession.SignedInAsync(f);
+        var form = RenderedForm.One(await PageAsync(owner, "/admin/settings"), "/admin/settings");
+
+        var res = await form.SubmitAsync(
+            owner,
+            "/admin/settings",
+            RenderedForm.Changes(("HomeKingdomId", "1000"), ("HomeAllianceTag", "ABC"), ("EnabledCultures", "ar, en"), ("DefaultCulture", "ar"))
+        );
+
+        Assert.Equal("/admin/settings?done=saved", res.Headers.Location!.OriginalString);
+        var saved = await SavedAsync(f);
+        Assert.Equal((1000, "ABC", "ar"), (saved.HomeKingdomId, saved.HomeAllianceTag, saved.DefaultCulture));
+        Assert.Equal(["ar", "en"], saved.EnabledCultures);
+    }
+
+    [Fact]
     public async Task A_bad_number_comes_back_with_its_message_and_saves_nothing()
     {
         using var f = NewSite();
@@ -282,6 +306,7 @@ public class SiteSecurityFormsTests
         var guest = new AdminSession(f);
         var login = RenderedForm.One(await PageAsync(guest, "/admin/login"), "/admin/login");
         Assert.Equal(Sorted("password", "returnUrl"), Sorted(login.Offered.ToArray()));
+        Assert.Matches(PasswordRequired, await PageAsync(guest, "/admin/login"));
         var bad = await login.SubmitAsync(guest, "/admin/login", RenderedForm.Changes(("password", "nope")));
         Assert.Contains("data-login-error", await bad.Content.ReadAsStringAsync());
         var good = await login.SubmitAsync(guest, "/admin/login", RenderedForm.Changes(("password", AdminSession.OwnerPassword)));
@@ -296,6 +321,7 @@ public class SiteSecurityFormsTests
         var html = await (await user.GetAsync("/admin/claim")).Content.ReadAsStringAsync();
         var claim = RenderedForm.One(html, "/admin/claim");
         Assert.Equal(Sorted("password"), Sorted(claim.Offered.ToArray()));
+        Assert.Matches(PasswordRequired, html);
 
         var wrong = await user.PostFormAsync("/admin/claim", "/admin/claim", new() { ["password"] = "nope" });
         Assert.Contains("data-login-error", await wrong.Content.ReadAsStringAsync());
@@ -354,6 +380,11 @@ public class SiteSecurityFormsTests
         var narrowed = await PageAsync(owner, FilterUrl(filter, ("path", "/page/1"), ("range", "24h")));
         Assert.Contains("data-traffic-total=\"3\"", narrowed);
         Assert.Contains("name=\"path\"", narrowed);
+        // 9 rows from 5 addresses (i % 5): address .1 holds two; nothing was a 404 or a POST.
+        Assert.Contains("data-traffic-total=\"2\"", await PageAsync(owner, FilterUrl(filter, ("ip", "203.0.113.1"), ("path", "/page/"))));
+        Assert.Contains("data-traffic-empty", await PageAsync(owner, FilterUrl(filter, ("status", "404"), ("path", "/page/"))));
+        Assert.Contains("data-traffic-empty", await PageAsync(owner, FilterUrl(filter, ("method", "POST"), ("path", "/page/"))));
+        Assert.Contains("data-traffic-total=\"9\"", await PageAsync(owner, FilterUrl(filter, ("method", "GET"), ("status", "200"), ("path", "/page/"))));
 
         var form = RenderedForm.One(html, "/admin/traffic/settings");
         Assert.Equal(
@@ -482,6 +513,24 @@ public class SiteSecurityFormsTests
     }
 
     [Fact]
+    public async Task The_audit_pager_keeps_the_filter_it_was_opened_with()
+    {
+        using var f = NewSite();
+        var owner = await AdminSession.SignedInAsync(f);
+        for (var i = 0; i < 52; i++)
+            await owner.PostFormAsync("/admin/controls", "/admin/cached-only", new() { ["enabled"] = i % 2 == 0 ? "true" : "false" });
+
+        var first = await PageAsync(owner, "/admin/audit?action=admin.cached-only");
+        Assert.Contains("data-audit-total=\"52\"", first);
+        var next = WebUtility.HtmlDecode(Regex.Match(first, "href=\"([^\"]*page=2[^\"]*)\"").Groups[1].Value);
+        Assert.Contains("action=admin.cached-only", next);
+
+        var second = await PageAsync(owner, next);
+        Assert.Contains("data-audit-total=\"52\"", second);
+        Assert.Equal(2, Regex.Matches(second, "data-audit-action=\"admin.cached-only\"").Count);
+    }
+
+    [Fact]
     public async Task The_errors_and_logs_pages_filter_and_save_their_settings()
     {
         await using var site = await SeededSite.CreateAsync();
@@ -557,6 +606,22 @@ public class SiteSecurityFormsTests
         var resume = RenderedForm.One(html, "/admin/jobs/crawler/resume");
         Assert.False(resume.InsideConfirm, "resuming stays one press");
         await resume.SubmitAsync(owner, "/admin");
+        Assert.True((await SavedAsync(f)).CrawlerEnabled);
+    }
+
+    [Fact]
+    public async Task Turning_the_crawler_on_asks_first_and_then_switches_it_on()
+    {
+        using var f = NewSite();
+        await f.Services.GetRequiredService<IMySqlDb>().ExecuteAsync("DELETE FROM job_status");
+        await SaveAsync(f, s => s with { CrawlerEnabled = false });
+        var owner = await AdminSession.SignedInAsync(f);
+
+        var html = await PageAsync(owner, "/admin");
+        var turnOn = RenderedForm.With(html, "/admin/jobs/crawler/resume").Single();
+        Assert.True(turnOn.InsideConfirm, "turning the crawler on spends API quota, so it asks first");
+        await turnOn.SubmitAsync(owner, "/admin");
+
         Assert.True((await SavedAsync(f)).CrawlerEnabled);
     }
 }

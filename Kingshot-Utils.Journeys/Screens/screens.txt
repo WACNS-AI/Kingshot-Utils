@@ -61,3 +61,4 @@ owner:/admin/logs
 owner:/admin/site-log
 owner:/admin/site-log/{sitelogid}
 /admin/login
+user:/admin/claim

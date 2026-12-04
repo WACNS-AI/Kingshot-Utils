@@ -405,9 +405,10 @@
             <kc-field label="@L["Admin.Traffic.Set.RouteRows"].Value">
                 <input id="s-route-rows" name="routeLatencyRows" type="number" min="@SiteSettings.MinRouteLatencyRows" max="@SiteSettings.MaxRouteLatencyRows" required value="@s.RouteLatencyRows" />
             </kc-field>
-            <kc-field label="@L["Admin.Traffic.Set.RouteMinSamples"].Value" hint="@L["Admin.Traffic.LocationHelp"].Value">
+            <kc-field label="@L["Admin.Traffic.Set.RouteMinSamples"].Value">
                 <input id="s-route-min" name="routeLatencyMinSamples" type="number" min="@SiteSettings.MinRouteLatencyMinSamples" max="@SiteSettings.MaxRouteLatencyMinSamples" required value="@s.RouteLatencyMinSamples" />
             </kc-field>
+            <p class="kc-small kc-form-wide">@L["Admin.Traffic.LocationHelp"]</p>
             <div class="kc-form-actions">
                 <button type="submit" kc-button="primary">@L["Admin.Settings.Save"]</button>
             </div>

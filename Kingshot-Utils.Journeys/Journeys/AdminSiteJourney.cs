@@ -28,7 +28,7 @@ public sealed class AdminSiteJourney(JourneySite site, Browser browser)
             {
                 var page = journey.Page;
                 await journey.GotoAsync("/admin/login");
-                await page.GetByLabel(journey.Pick("Password", "كلمة المرور"), new() { Exact = true })
+                await journey.PasswordField
                     .FillAsync(AdminSession.OwnerPassword);
                 await page.GetByRole(AriaRole.Button, new() { Name = journey.Pick("Sign in", "تسجيل الدخول"), Exact = true }).ClickAsync();
                 await Expect(page).ToHaveURLAsync(new Regex("/admin$"));
@@ -53,7 +53,7 @@ public sealed class AdminSiteJourney(JourneySite site, Browser browser)
                     "/admin/site-log",
                     $"/admin/site-log/{Id(seeded.SiteLogId)}",
                 ];
-                foreach (var path in pages)
+                async Task OpenWithoutSidewaysScrollAsync(string path)
                 {
                     await journey.GotoAsync(path);
                     var (scroll, inner) = await page.EvaluateAsync<int[]>("[document.documentElement.scrollWidth, window.innerWidth]")
@@ -66,16 +66,21 @@ public sealed class AdminSiteJourney(JourneySite site, Browser browser)
                     );
                 }
 
-                // A job's pause asks first: the summary opens the question with the real button, and pressing it again closes it.
+                foreach (var path in pages)
+                    await OpenWithoutSidewaysScrollAsync(path);
+
+                // A job's button asks first (a fresh site has the crawler off, so its "turn on" always asks): the summary opens the
+                // question with the real button, and pressing it again closes it.
                 await journey.GotoAsync("/admin");
                 var confirm = page.Locator("details.kc-confirm > summary").First;
-                if (await confirm.CountAsync() > 0)
-                {
-                    await confirm.ClickAsync();
-                    await Expect(page.Locator("details.kc-confirm[open] button[type=submit]").First).ToBeVisibleAsync();
-                    await confirm.ClickAsync();
-                    await Expect(page.Locator("details.kc-confirm[open]")).ToHaveCountAsync(0);
-                }
+                await confirm.ClickAsync();
+                await Expect(page.Locator("details.kc-confirm[open] button[type=submit]").First).ToBeVisibleAsync();
+                await confirm.ClickAsync();
+                await Expect(page.Locator("details.kc-confirm[open]")).ToHaveCountAsync(0);
+
+                // The claim page belongs to a signed-in account that is not an owner yet.
+                await SignInJourney.SignInAsSeededUserAsync(journey);
+                await OpenWithoutSidewaysScrollAsync("/admin/claim");
 
                 await journey.AssertCleanAsync();
             }
