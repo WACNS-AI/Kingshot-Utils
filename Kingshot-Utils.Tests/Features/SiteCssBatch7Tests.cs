@@ -28,10 +28,8 @@ public class SiteCssBatch7Tests
     [Fact]
     public void Batch7_classes_are_used()
     {
-        var root = SiteCssTests.RepoRoot();
-        var app = Path.Combine(root, "Kingshot-Utils");
-        var sources = Directory.EnumerateFiles(Path.Combine(app, "Views"), "*.cshtml", SearchOption.AllDirectories)
-            .Append(Path.Combine(app, "Access", "BlockedPage.cs"))
+        var sources = Infrastructure.RepoPaths.ViewFiles()
+            .Append(Path.Combine(Infrastructure.RepoPaths.AppRoot(), "Access", "BlockedPage.cs"))
             .Select(File.ReadAllText)
             .ToList();
         var text = string.Join("\n", sources);
