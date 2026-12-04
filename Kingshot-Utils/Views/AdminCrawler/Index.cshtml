@@ -258,7 +258,7 @@
                 <div class="kc-fold-body kc-stack">
                     <kc-check kind="switch" id="c-enabled" name="enabled" value="true" label="@L["Admin.Crawler.Set.Enabled"].Value" checked="@f.Enabled" error="@Err("NoHome")" />
 
-                    <fieldset class="kc-choices crawler-scope">
+                    <fieldset class="kc-choices">
                         <legend>@L["Admin.Crawler.Set.Scope"]</legend>
                         @foreach (var scope in Enum.GetValues<CrawlerScope>())
                         {
