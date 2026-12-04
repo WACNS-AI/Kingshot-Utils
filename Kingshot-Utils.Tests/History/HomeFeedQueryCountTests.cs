@@ -66,7 +66,7 @@ public sealed class HomeFeedQueryCountTests : IDisposable
                 using var scope = _site.Services.CreateScope();
                 var p = scope.ServiceProvider;
                 var feed = new HomeFeedService(
-                    p.GetRequiredService<Kingshot_Utils.GiftCodes.GiftCodeStore>(),
+                    p.GetRequiredService<Kingshot_Utils.Features.GiftCodes.GiftCodeStore>(),
                     p.GetRequiredService<WatchlistStore>(),
                     p.GetRequiredService<HistoryService>(),
                     new AllowAll(),
