@@ -70,12 +70,12 @@ public class FeatureGatingTests
         using var f = NewSite(new FakeMightPulseClient());
         await Set(f, "player.heroes-gear", "signed-in");
         var html = await Body(await new UserSession(f).GetAsync(Profile));
-        Assert.DoesNotContain("hero-card", html);
+        Assert.DoesNotContain("sc-hero-row", html);
         Assert.DoesNotContain("Champion's Helm", html);
         Assert.Contains("data-feature-gate=\"signin\"", html);
 
         var signedIn = await Body(await (await UserAsync(f)).GetAsync(Profile));
-        Assert.Contains("hero-card", signedIn);
+        Assert.Contains("sc-hero-row", signedIn);
     }
 
     [Fact]
@@ -89,7 +89,7 @@ public class FeatureGatingTests
         var html = await Body(await (await AdminSession.SignedInAsync(f)).GetAsync(Profile));
         Assert.DoesNotContain("id=\"heroes-title\"", html);
         Assert.DoesNotContain("id=\"govgear-title\"", html);
-        Assert.DoesNotContain("hero-card", html);
+        Assert.DoesNotContain("sc-hero-row", html);
         Assert.DoesNotContain("Champion's Helm", html);
     }
 
