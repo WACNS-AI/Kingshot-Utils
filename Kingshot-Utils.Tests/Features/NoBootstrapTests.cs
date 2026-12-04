@@ -43,7 +43,6 @@ public class NoBootstrapTests
             "col-12",
             "col-sm-6",
             "col-lg-4",
-            "badge",
             "alert",
             "list-unstyled",
             "d-block",

@@ -314,6 +314,25 @@ public class RefreshEndpointTests
     }
 
     [Fact]
+    public async Task The_refresh_button_form_posts_the_fields_the_page_renders()
+    {
+        using var e = new Env();
+        var s = await e.UserAsync();
+        await s.GetAsync(Page);
+        e.Clock.Advance(TimeSpan.FromMinutes(45));
+        e.Fake.Player.Result = Named("New Name");
+
+        // The button is the page's own form (data status partial); posting what it renders refreshes the data.
+        var form = RenderedForm.One(await Body(await s.GetAsync(Page)), "/refresh");
+        Assert.Equal(["resourceKey", "returnUrl"], form.Offered);
+        Assert.Equal(Key, form.ValueOf("resourceKey"));
+        var res = await form.SubmitAsync(s);
+
+        Assert.Equal(Page + "?refreshed=1", Loc(res));
+        Assert.Contains("New Name", await Body(await new UserSession(e.Site).GetAsync(Page)));
+    }
+
+    [Fact]
     public async Task Last_update_shows_absolute_time_element()
     {
         using var e = new Env();
