@@ -7,7 +7,8 @@
   --kc-site-reach: 44px; /* the touch target of a link that is only a chip or a line of text */
 }
 
-/* In a stack on these pages a child brings no margin of its own: the stack's gap spaces it. */
+/* In a stack on the community and the site pages a child brings no margin of its own: the stack's gap spaces it. */
+.kc-community .kc-stack > *,
 .kc-site .kc-stack > * {
   margin-block: 0;
 }

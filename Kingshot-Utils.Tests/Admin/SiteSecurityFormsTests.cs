@@ -615,6 +615,8 @@ public class SiteSecurityFormsTests
         using var f = NewSite();
         await f.Services.GetRequiredService<IMySqlDb>().ExecuteAsync("DELETE FROM job_status");
         await SaveAsync(f, s => s with { CrawlerEnabled = false });
+        // A run that finds the crawler off is what makes the panel say "Off" and offer to turn it on.
+        await f.Services.GetRequiredService<Kingshot_Utils.Crawler.CrawlerJob>().RunOnceAsync(DateTimeOffset.UtcNow, default);
         var owner = await AdminSession.SignedInAsync(f);
 
         var html = await PageAsync(owner, "/admin");

@@ -3556,7 +3556,6 @@ th[aria-sort="descending"] .kc-sort-up {
   margin-block-end: 12px;
 }
 
-.admin-card-head > .admin-group-title,
 .admin-card-title {
   margin: 0;
   font-size: var(--ks-text-lg);
@@ -3676,28 +3675,9 @@ th[aria-sort="descending"] .kc-sort-up {
   border: 0;
 }
 
-.admin-group-title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 10px;
-  float: none;
-  inline-size: auto;
-  margin: 0 0 4px;
-  padding: 0;
-  font-size: var(--ks-text-lg);
-  font-weight: 600;
-  line-height: 1.3;
-}
-
 .admin-group .form-label {
   margin-block: 14px 4px;
   font-weight: 500;
-}
-
-.admin-group-title + .form-label,
-.admin-group-title + .meta + .admin-pair .form-label {
-  margin-block-start: 8px;
 }
 
 .admin-group .meta {
@@ -3755,39 +3735,6 @@ th[aria-sort="descending"] .kc-sort-up {
   font-size: var(--ks-text-xs);
 }
 
-.admin-row {
-  display: grid;
-  gap: 14px;
-  padding-block: 20px;
-  border-block-end: 1px solid var(--ks-line);
-}
-
-.admin-row:first-child {
-  padding-block-start: 0;
-}
-
-.admin-row:last-child {
-  padding-block-end: 0;
-  border-block-end: 0;
-}
-
-.admin-row form {
-  margin: 0;
-}
-
-.admin-row .btn {
-  inline-size: 100%;
-}
-
-.admin-row .meta {
-  max-inline-size: 65ch;
-  margin-block: 0;
-}
-
-.admin-row .notice {
-  margin-block-start: 12px;
-}
-
 .admin-state {
   display: inline-flex;
   align-items: baseline;
@@ -3843,17 +3790,6 @@ th[aria-sort="descending"] .kc-sort-up {
 }
 
 @media (min-width: 576px) {
-  .admin-row {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: start;
-    gap: 24px;
-  }
-
-  .admin-row .btn {
-    inline-size: auto;
-    min-inline-size: 11rem;
-  }
-
   .admin-submit {
     inline-size: auto;
     min-inline-size: 12rem;
@@ -5073,63 +5009,11 @@ th[aria-sort="descending"] .sort-up {
   overflow-wrap: anywhere;
 }
 
-.admin-state--warn { --state-tone: var(--ks-state-stale); }
-
 /* ---- Traffic: KPI tiles, a one-series column chart, ranked bar lists (one hue: --ks-info) ---- */
-/* Stat strip: key numbers in one bordered strip, cells split by hairline gaps; two across on phones. */
-.stat-row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1px;
-  margin: 12px 0;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid var(--ks-line);
-  border-radius: var(--ks-radius);
-  background: var(--ks-line);
-  list-style: none;
-}
-
-.stat-tile {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-inline-size: 0;
-  padding: 10px 12px;
-  background: var(--ks-panel);
-}
-
-.stat-label {
-  color: var(--ks-text-mute);
-  font-size: var(--ks-text-xs);
-}
-
-.stat-value {
-  color: var(--ks-text);
-  font-size: var(--ks-text-lg);
-  font-weight: 700;
-  line-height: 1.3;
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-}
-
-@media (min-width: 768px) {
-  .stat-row {
-    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-  }
-}
-
-.stat-value small {
-  color: var(--ks-text-mute);
-  font-size: var(--ks-text-xs);
-  font-weight: 400;
-}
-
 .traffic-chart {
   margin-block-end: 16px;
 }
 
-.traffic-chart-title,
 .rank-title {
   margin: 0 0 10px;
   font-size: var(--ks-text-md);
@@ -8770,10 +8654,7 @@ ol.kc-feed {
   --kc-qr-size: 180px;
 }
 
-/* In a stack on these pages a child brings no margin of its own: the stack's gap spaces it. */
-.kc-community .kc-stack > * {
-  margin-block: 0;
-}
+/* (the rule that takes a stack child's own margin away for these pages is with the site pages: 20-admin-site.css) */
 
 .kc-community .kc-stack > h3.kc-panel-title {
   margin-block-start: var(--ks-space-3);
@@ -9048,7 +8929,8 @@ ol.kc-feed {
   --kc-site-reach: 44px; /* the touch target of a link that is only a chip or a line of text */
 }
 
-/* In a stack on these pages a child brings no margin of its own: the stack's gap spaces it. */
+/* In a stack on the community and the site pages a child brings no margin of its own: the stack's gap spaces it. */
+.kc-community .kc-stack > *,
 .kc-site .kc-stack > * {
   margin-block: 0;
 }
