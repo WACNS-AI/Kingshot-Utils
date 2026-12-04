@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 using Kingshot_Utils.Accounts;
 using Kingshot_Utils.BearHunt;
 using Kingshot_Utils.Data;
-using Kingshot_Utils.GiftCodes.Redeem;
+using Kingshot_Utils.Features.GiftCodes.Redeem;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.Privacy;
 using Kingshot_Utils.Settings;
