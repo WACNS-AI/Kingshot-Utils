@@ -11,7 +11,7 @@ using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
-namespace Kingshot_Utils.Controllers;
+namespace Kingshot_Utils.Features.Kingdoms.Controllers;
 
 [Route("kingdoms")]
 [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
@@ -41,7 +41,7 @@ public sealed class KingdomsController(
     public async Task<IActionResult> Go(string? kid, CancellationToken ct) =>
         IdParsing.TryParseKingdomId(kid, out var id)
             ? Redirect($"/kingdoms/{id.ToString(CultureInfo.InvariantCulture)}")
-            : View("~/Views/Scout/Index.cshtml", await hub.BuildAsync("kingdoms", goValue: kid, goInvalid: true, ct: ct));
+            : View("~/Features/Scout/Views/Scout/Index.cshtml", await hub.BuildAsync("kingdoms", goValue: kid, goInvalid: true, ct: ct));
 
     [HttpGet("{kid:int}")]
     public async Task<IActionResult> Details(int kid, string? open, CancellationToken ct)

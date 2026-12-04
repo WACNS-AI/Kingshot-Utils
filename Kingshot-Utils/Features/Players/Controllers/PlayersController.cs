@@ -9,7 +9,7 @@ using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
-namespace Kingshot_Utils.Controllers;
+namespace Kingshot_Utils.Features.Players.Controllers;
 
 [Route("players")]
 [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
@@ -24,7 +24,7 @@ public sealed class PlayersController(
 {
     [HttpGet(""), RequireFeature("player.lookup")]
     public async Task<IActionResult> Index(CancellationToken ct) =>
-        View("~/Views/Scout/Index.cshtml", await hub.BuildAsync("players", ct: ct));
+        View("~/Features/Scout/Views/Scout/Index.cshtml", await hub.BuildAsync("players", ct: ct));
 
     /// <summary>A governor id opens the profile; anything with letters is a name and goes to the search results.</summary>
     [HttpGet("lookup"), RequireFeature("player.lookup")]
@@ -159,5 +159,5 @@ public sealed class PlayersController(
 
     /// <summary>The scout hub with the failed form echoed back and its validation shown.</summary>
     private async Task<IActionResult> InvalidAsync(PlayersIndexVm vm, CancellationToken ct) =>
-        View("~/Views/Scout/Index.cshtml", await hub.BuildAsync("players", vm, ct: ct));
+        View("~/Features/Scout/Views/Scout/Index.cshtml", await hub.BuildAsync("players", vm, ct: ct));
 }
