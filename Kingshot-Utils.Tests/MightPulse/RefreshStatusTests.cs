@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Kingshot_Utils.Access;
+using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Features.GiftCodes.Controllers;
 using Kingshot_Utils.Features.Refresh.Controllers;
 using Kingshot_Utils.MightPulse;
@@ -286,7 +286,7 @@ public class RefreshStatusTests
     public async Task A_removed_player_answers_like_a_key_the_caller_may_not_view()
     {
         using var e = new Env();
-        var removals = e.Site.Services.GetRequiredService<Kingshot_Utils.Privacy.PlayerRemovals>();
+        var removals = e.Site.Services.GetRequiredService<Kingshot_Utils.Features.SitePages.PlayerRemovals>();
         var request = await removals.RequestAsync(Id, null, "please", null);
         Assert.True(await removals.AcceptAsync(request, null));
 
@@ -329,7 +329,7 @@ public class RefreshStatusTests
         var batchKey = new PlayersBatchResource([Id, "134423818"]).Key;
         Assert.Equal(HttpStatusCode.OK, (await e.StatusAsync(batchKey)).Response.StatusCode);
 
-        var removals = e.Site.Services.GetRequiredService<Kingshot_Utils.Privacy.PlayerRemovals>();
+        var removals = e.Site.Services.GetRequiredService<Kingshot_Utils.Features.SitePages.PlayerRemovals>();
         Assert.True(await removals.AcceptAsync(await removals.RequestAsync("134423818", null, "please", null), null));
         Assert.Equal(HttpStatusCode.NotFound, (await e.StatusAsync(batchKey)).Response.StatusCode);
 

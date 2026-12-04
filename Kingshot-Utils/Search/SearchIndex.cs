@@ -34,7 +34,7 @@ public sealed class SearchIndex(
     IMySqlDb db,
     TimeProvider time,
     ILogger<SearchIndex>? logger = null,
-    Privacy.PlayerRemovals? removals = null
+    Kingshot_Utils.Features.SitePages.PlayerRemovals? removals = null
 )
 {
     private const string PowerBoardPlayers = "personal_power";
@@ -66,7 +66,7 @@ public sealed class SearchIndex(
 
     private static async Task<List<PlayerRow>> WithoutRemovedAsync(
         List<PlayerRow> rows,
-        Privacy.PlayerRemovals removals,
+        Kingshot_Utils.Features.SitePages.PlayerRemovals removals,
         CancellationToken ct
     )
     {

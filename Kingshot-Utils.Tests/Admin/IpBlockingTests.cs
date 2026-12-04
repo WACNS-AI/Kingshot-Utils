@@ -1,5 +1,5 @@
 using System.Net;
-using Kingshot_Utils.Access;
+using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.Infrastructure;
 using Kingshot_Utils.Traffic;

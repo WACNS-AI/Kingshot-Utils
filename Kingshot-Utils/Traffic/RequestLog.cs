@@ -4,7 +4,7 @@ using System.Security.Claims;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Channels;
-using Kingshot_Utils.Access;
+using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Admin;
 using Kingshot_Utils.Data;

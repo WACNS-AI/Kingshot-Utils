@@ -1,4 +1,4 @@
-using Kingshot_Utils.Features.Admin;
+using Kingshot_Utils.Features.AdminSite;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Kingshot_Utils.Features.AdminSite;

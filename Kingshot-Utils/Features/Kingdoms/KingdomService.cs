@@ -11,7 +11,7 @@ namespace Kingshot_Utils.Features.Kingdoms;
 public sealed class KingdomService(
     IMightPulseClient client,
     IOptions<MightPulseOptions> options,
-    Kingshot_Utils.Images.ImageStore? images = null
+    Kingshot_Utils.Features.Images.ImageStore? images = null
 )
 {
     public const int BoardLimit = 100;

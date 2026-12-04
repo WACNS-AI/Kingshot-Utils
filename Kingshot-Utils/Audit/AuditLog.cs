@@ -1,6 +1,6 @@
 using System.Text;
 using Dapper;
-using Kingshot_Utils.Access;
+using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Admin;
 using Kingshot_Utils.Data;

@@ -1,6 +1,6 @@
 using System.Text.Encodings.Web;
 
-namespace Kingshot_Utils.Access;
+namespace Kingshot_Utils.Features.Access;
 
 /// <summary>The self-contained 403 page for a blocked address. Inline CSS only: no scripts, fonts or other files.</summary>
 public static class BlockedPage

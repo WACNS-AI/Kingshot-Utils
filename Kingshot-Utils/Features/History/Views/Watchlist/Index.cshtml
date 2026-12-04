@@ -2,7 +2,7 @@
 @using Kingshot_Utils.Features.History
 @using Kingshot_Utils.Paging
 @model WatchlistPageVm
-@inject Kingshot_Utils.Access.IAccessService Access
+@inject Kingshot_Utils.Features.Access.IAccessService Access
 @{
     ViewData["Title"] = L["Watchlist.Title"].Value;
     var inv = CultureInfo.InvariantCulture;

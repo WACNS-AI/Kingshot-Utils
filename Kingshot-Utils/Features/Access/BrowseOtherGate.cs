@@ -1,7 +1,7 @@
 using Kingshot_Utils.Localization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Kingshot_Utils.Access;
+namespace Kingshot_Utils.Features.Access;
 
 /// <summary>
 /// The <c>kingdom.browse-other</c> rule: opening a kingdom other than the site's home kingdom may be limited. With no home

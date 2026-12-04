@@ -1,4 +1,4 @@
-using Kingshot_Utils.Access;
+using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Admin;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Diagnostics;
@@ -155,7 +155,7 @@ app.Use(
 app.UseMiddleware<Kingshot_Utils.Traffic.RequestLogMiddleware>();
 
 // Blocked addresses get a bare 403 before anything else runs (still recorded by the request log above).
-app.UseMiddleware<Kingshot_Utils.Access.IpBlockMiddleware>();
+app.UseMiddleware<Kingshot_Utils.Features.Access.IpBlockMiddleware>();
 
 // Security headers on every response from here on: pages, static files, error and status pages.
 Kingshot_Utils.Security.SecurityHeaders.UseSecurityHeaders(app, app.Environment.IsDevelopment());
@@ -213,7 +213,7 @@ app.Use(
     }
 );
 app.UseAuthorization();
-app.UseMiddleware<Kingshot_Utils.Access.HomeLimitExemptionMiddleware>(); // before the limiter: it awaits the reads the live-API partitioner must not block on
+app.UseMiddleware<Kingshot_Utils.Features.Access.HomeLimitExemptionMiddleware>(); // before the limiter: it awaits the reads the live-API partitioner must not block on
 app.UseRateLimiter();
 
 // Files are served at the client's pace, so a slow link must not be cut off by the page deadline.

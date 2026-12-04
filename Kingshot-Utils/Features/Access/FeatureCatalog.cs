@@ -1,4 +1,4 @@
-namespace Kingshot_Utils.Access;
+namespace Kingshot_Utils.Features.Access;
 
 /// <summary>One gate-able feature and who may use it until the owner changes it. Name and description are resources <c>Feature.&lt;key&gt;.Name</c> / <c>.Description</c>.</summary>
 public sealed record FeatureDefinition(string Key, string Audience);

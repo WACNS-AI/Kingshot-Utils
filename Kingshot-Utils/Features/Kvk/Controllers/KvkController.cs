@@ -1,5 +1,5 @@
 using System.Globalization;
-using Kingshot_Utils.Access;
+using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Features;
 using Kingshot_Utils.Features.Input;
 using Kingshot_Utils.Localization;

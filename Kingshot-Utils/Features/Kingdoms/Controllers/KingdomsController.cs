@@ -1,5 +1,5 @@
 using System.Globalization;
-using Kingshot_Utils.Access;
+using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Features;
 using Kingshot_Utils.Features.Input;
@@ -20,7 +20,7 @@ public sealed class KingdomsController(
     BrowseOtherGate browse,
     IAccessService access,
     ScoutHubBuilder hub,
-    Kingshot_Utils.Privacy.PlayerRemovals removals,
+    Kingshot_Utils.Features.SitePages.PlayerRemovals removals,
     ISiteSettingsService settings,
     HomeKingdomResolver homes
 ) : Controller

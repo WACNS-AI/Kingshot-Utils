@@ -69,8 +69,14 @@ public sealed record PagerVm(int Page, int Pages, long Total, string Param = "pa
     }
 
     /// <summary>
-    /// The URL for a keyset move: every query parameter except the cursor ones (and the old <c>page</c>) is kept, so
-    /// filters travel with the cursor. A null cursor gives the first page.
+    /// The one-shot keys an action's redirect leaves on the URL (the "done" notice, its counts, an error code). They
+    /// describe the save that just happened, so a pager link must not carry them: the notice would show again on every page.
+    /// </summary>
+    private static readonly string[] FlashKeys = ["done", "saved", "error", "n", "k", "x"];
+
+    /// <summary>
+    /// The URL for a keyset move: every query parameter except the cursor ones (the old <c>page</c> too) and the one-shot
+    /// flash keys is kept, so filters travel with the cursor. A null cursor gives the first page.
     /// </summary>
     public static string KeysetHref(string path, IQueryCollection query, string? cursorParam, string? cursor, string? fragment = null)
     {
@@ -81,6 +87,7 @@ public sealed record PagerVm(int Page, int Pages, long Total, string Param = "pa
                 string.Equals(key, KeysetCursor.BeforeParam, StringComparison.OrdinalIgnoreCase)
                 || string.Equals(key, KeysetCursor.AfterParam, StringComparison.OrdinalIgnoreCase)
                 || string.Equals(key, "page", StringComparison.OrdinalIgnoreCase)
+                || FlashKeys.Contains(key, StringComparer.OrdinalIgnoreCase)
             )
                 continue;
             foreach (var value in values)

@@ -3,7 +3,7 @@ using Dapper;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.DomainEvents;
 
-namespace Kingshot_Utils.Privacy;
+namespace Kingshot_Utils.Features.SitePages;
 
 /// <summary>A tracked player's request to be removed from the site, waiting for the owner.</summary>
 public sealed record RemovalRequest(long Id, string GovernorId, string? Contact, string Reason, DateTime CreatedUtc);

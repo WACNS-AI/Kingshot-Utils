@@ -1,6 +1,6 @@
 using Kingshot_Utils.Crawler;
 using Kingshot_Utils.Data;
-using Kingshot_Utils.Features.Admin;
+using Kingshot_Utils.Features.AdminSite;
 using Kingshot_Utils.Features.GiftCodes.Redeem;
 using Kingshot_Utils.Jobs;
 using Kingshot_Utils.MightPulse;

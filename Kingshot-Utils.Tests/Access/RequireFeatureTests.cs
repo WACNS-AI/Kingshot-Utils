@@ -1,5 +1,5 @@
 using System.Net;
-using Kingshot_Utils.Access;
+using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Tests.Accounts;
 using Kingshot_Utils.Tests.Infrastructure;
 using Microsoft.AspNetCore.Mvc;

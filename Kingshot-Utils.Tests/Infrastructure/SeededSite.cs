@@ -8,7 +8,7 @@ using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Features.GiftCodes.Runs;
 using Kingshot_Utils.Features.History;
-using Kingshot_Utils.Images;
+using Kingshot_Utils.Features.Images;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
 using Kingshot_Utils.MightPulse.Keys;
@@ -418,7 +418,7 @@ public sealed class SeededSite : IAsyncDisposable
     /// <summary>One pending removal request and one removed player (ids of nobody else on the site), so the owner's Removals page has rows.</summary>
     private async Task SeedRemovalsAsync()
     {
-        var removals = Get<Kingshot_Utils.Privacy.PlayerRemovals>();
+        var removals = Get<Kingshot_Utils.Features.SitePages.PlayerRemovals>();
         await removals.RequestAsync("100000777", "someone@example.test", "Please remove my profile.", null);
         var done = await removals.RequestAsync("100000778", null, "Already handled.", null);
         await removals.AcceptAsync(done, null);

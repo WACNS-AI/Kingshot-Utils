@@ -1,4 +1,4 @@
-using Kingshot_Utils.Features.Admin;
+using Kingshot_Utils.Features.AdminSite;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Keys;
 using Kingshot_Utils.Paging;

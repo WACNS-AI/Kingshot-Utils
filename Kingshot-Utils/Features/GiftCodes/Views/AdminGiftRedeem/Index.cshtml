@@ -26,6 +26,12 @@
         var query = string.Join("&", pairs.Select(p => p.Key + "=" + Uri.EscapeDataString(p.Value)));
         return "/admin/gift-redeem" + (query.Length > 0 ? "?" + query : "") + "#" + anchor;
     }
+    // The registered-ID list's place (its cursor) rides along with the proxy filter, so filtering proxies does not send that list back to its newest page.
+    var idCursor = new[] { Kingshot_Utils.Paging.KeysetCursor.BeforeParam, Kingshot_Utils.Paging.KeysetCursor.AfterParam }
+        .Select(k => (Key: k, Value: Context.Request.Query[k].ToString()))
+        .Where(p => p.Value.Length > 0)
+        .Take(1)
+        .ToList();
     var minutes = RedeemEstimate.Minutes(Model.PendingWork, Model.CallsPerMinute);
 }
 
@@ -270,7 +276,7 @@
                 <partial name="_AdminFold" model='(L["Admin.GiftRedeem.ProxyListTitle"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.ProxyListHint"].Value, Num(working), Num(failing), Num(proxyEntries.Count - working - failing)))' />
                 <div class="kc-fold-body kc-stack">
                     <form method="get" action="/admin/gift-redeem#proxies" class="kc-filters" role="search" data-proxies-filter>
-                        @foreach (var (key, value) in pf.Pairs())
+                        @foreach (var (key, value) in pf.Pairs().Concat(idCursor))
                         {
                             <input type="hidden" name="@key" value="@value" />
                         }
@@ -301,7 +307,7 @@
                             <button type="submit" kc-button="primary">@L["Admin.GiftRedeem.Filter.Apply"]</button>
                             @if (xf.Any)
                             {
-                                <a kc-button="ghost" href="@ListUrl(pf.Pairs(), "proxies")" data-proxies-filter-clear>@L["Admin.GiftRedeem.Filter.Clear"]</a>
+                                <a kc-button="ghost" href="@ListUrl(pf.Pairs().Concat(idCursor), "proxies")" data-proxies-filter-clear>@L["Admin.GiftRedeem.Filter.Clear"]</a>
                             }
                         </div>
                     </form>

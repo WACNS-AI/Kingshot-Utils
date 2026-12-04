@@ -3,7 +3,7 @@ using System.Collections.Frozen;
 using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Data;
 
-namespace Kingshot_Utils.Access;
+namespace Kingshot_Utils.Features.Access;
 
 /// <summary>An audience failed validation.</summary>
 public sealed class FeatureAccessException(string code) : ArgumentException(code)

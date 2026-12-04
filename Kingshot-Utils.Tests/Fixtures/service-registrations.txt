@@ -1,13 +1,5 @@
 AspNet.Security.OAuth.Discord.DiscordAuthenticationHandler
     Transient AspNet.Security.OAuth.Discord.DiscordAuthenticationHandler
-Kingshot_Utils.Access.BrowseOtherGate
-    Scoped Kingshot_Utils.Access.BrowseOtherGate
-Kingshot_Utils.Access.FeatureAccessStore
-    Singleton Kingshot_Utils.Access.FeatureAccessStore
-Kingshot_Utils.Access.IAccessService
-    Scoped Kingshot_Utils.Access.AccessService
-Kingshot_Utils.Access.IpBlockList
-    Singleton Kingshot_Utils.Access.IpBlockList
 Kingshot_Utils.Admin.AdminCredentialService
     Scoped Kingshot_Utils.Admin.AdminCredentialService
 Kingshot_Utils.Admin.BackupGate
@@ -46,6 +38,14 @@ Kingshot_Utils.DomainEvents.IDomainEventHandler`1<Kingshot_Utils.Settings.SiteSe
     Singleton factory
 Kingshot_Utils.DomainEvents.IDomainEventPublisher
     Singleton Kingshot_Utils.DomainEvents.InProcessDomainEventPublisher
+Kingshot_Utils.Features.Access.BrowseOtherGate
+    Scoped Kingshot_Utils.Features.Access.BrowseOtherGate
+Kingshot_Utils.Features.Access.FeatureAccessStore
+    Singleton Kingshot_Utils.Features.Access.FeatureAccessStore
+Kingshot_Utils.Features.Access.IAccessService
+    Scoped Kingshot_Utils.Features.Access.AccessService
+Kingshot_Utils.Features.Access.IpBlockList
+    Singleton Kingshot_Utils.Features.Access.IpBlockList
 Kingshot_Utils.Features.Accounts.AccountService
     Singleton Kingshot_Utils.Features.Accounts.AccountService
 Kingshot_Utils.Features.Accounts.AuthProviderStore
@@ -64,16 +64,16 @@ Kingshot_Utils.Features.Accounts.UserDirectory
     Singleton Kingshot_Utils.Features.Accounts.UserDirectory
 Kingshot_Utils.Features.Accounts.UserHomeStore
     Scoped Kingshot_Utils.Features.Accounts.UserHomeStore
-Kingshot_Utils.Features.Admin.AdminOverviewService
-    Scoped Kingshot_Utils.Features.Admin.AdminOverviewService
-Kingshot_Utils.Features.Admin.AdminOverviewStore
-    Scoped Kingshot_Utils.Features.Admin.AdminOverviewStore
-Kingshot_Utils.Features.Admin.AdminStatusService
-    Scoped Kingshot_Utils.Features.Admin.AdminStatusService
-Kingshot_Utils.Features.Admin.JobControl
-    Scoped Kingshot_Utils.Features.Admin.JobControl
+Kingshot_Utils.Features.AdminSite.AdminOverviewService
+    Scoped Kingshot_Utils.Features.AdminSite.AdminOverviewService
+Kingshot_Utils.Features.AdminSite.AdminOverviewStore
+    Scoped Kingshot_Utils.Features.AdminSite.AdminOverviewStore
+Kingshot_Utils.Features.AdminSite.AdminStatusService
+    Scoped Kingshot_Utils.Features.AdminSite.AdminStatusService
 Kingshot_Utils.Features.AdminSite.BannedUserStore
     Singleton Kingshot_Utils.Features.AdminSite.BannedUserStore
+Kingshot_Utils.Features.AdminSite.JobControl
+    Scoped Kingshot_Utils.Features.AdminSite.JobControl
 Kingshot_Utils.Features.Advisor.AdvisorAccountStore
     Singleton Kingshot_Utils.Features.Advisor.AdvisorAccountStore
 Kingshot_Utils.Features.Alliances.AllianceService
@@ -158,6 +158,8 @@ Kingshot_Utils.Features.Home.HomeFeedService
     Scoped Kingshot_Utils.Features.Home.HomeFeedService
 Kingshot_Utils.Features.Home.HomeService
     Scoped Kingshot_Utils.Features.Home.HomeService
+Kingshot_Utils.Features.Images.ImageStore
+    Singleton Kingshot_Utils.Features.Images.ImageStore
 Kingshot_Utils.Features.Kingdoms.KingdomService
     Scoped Kingshot_Utils.Features.Kingdoms.KingdomService
 Kingshot_Utils.Features.Kvk.KvkMatchupIndex
@@ -170,8 +172,8 @@ Kingshot_Utils.Features.Players.PlayerService
     Scoped Kingshot_Utils.Features.Players.PlayerService
 Kingshot_Utils.Features.Scout.ScoutHubBuilder
     Scoped Kingshot_Utils.Features.Scout.ScoutHubBuilder
-Kingshot_Utils.Images.ImageStore
-    Singleton Kingshot_Utils.Images.ImageStore
+Kingshot_Utils.Features.SitePages.PlayerRemovals
+    Singleton Kingshot_Utils.Features.SitePages.PlayerRemovals
 Kingshot_Utils.Jobs.IJobLeadership
     Singleton Kingshot_Utils.Jobs.MySqlJobLeadership
 Kingshot_Utils.Jobs.JobStatus
@@ -223,8 +225,6 @@ Kingshot_Utils.MightPulse.Storage.StoredResourceSummary
     Singleton Kingshot_Utils.MightPulse.Storage.StoredResourceSummary
 Kingshot_Utils.MightPulse.Storage.VisitorFetchLane
     Singleton factory
-Kingshot_Utils.Privacy.PlayerRemovals
-    Singleton Kingshot_Utils.Privacy.PlayerRemovals
 Kingshot_Utils.Search.SearchIndex
     Singleton Kingshot_Utils.Search.SearchIndex
 Kingshot_Utils.Search.SearchRebuildJob
@@ -283,7 +283,7 @@ Microsoft.AspNetCore.Authorization.IAuthorizationEvaluator
     Transient Microsoft.AspNetCore.Authorization.DefaultAuthorizationEvaluator
 Microsoft.AspNetCore.Authorization.IAuthorizationHandler
     Transient Microsoft.AspNetCore.Authorization.Infrastructure.PassThroughAuthorizationHandler
-    Singleton Kingshot_Utils.Access.SiteAccessHandler
+    Singleton Kingshot_Utils.Features.Access.SiteAccessHandler
 Microsoft.AspNetCore.Authorization.IAuthorizationHandlerContextFactory
     Transient Microsoft.AspNetCore.Authorization.DefaultAuthorizationHandlerContextFactory
 Microsoft.AspNetCore.Authorization.IAuthorizationHandlerProvider
@@ -1066,7 +1066,7 @@ HOSTED SERVICES (start order)
     Kingshot_Utils.Data.Reset.DataReset
     Kingshot_Utils.Traffic.RequestLogWriter
     Kingshot_Utils.Features.GiftCodes.GiftCodeJob
-    Kingshot_Utils.Images.ImageStore
+    Kingshot_Utils.Features.Images.ImageStore
     Kingshot_Utils.Features.GiftCodes.Redeem.GiftCodeRedeemJob
     Kingshot_Utils.Features.GiftCodes.Redeem.GiftCodeExpiryJob
     Kingshot_Utils.Features.GiftCodes.Redeem.GiftCodeRosterSync

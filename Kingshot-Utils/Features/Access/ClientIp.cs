@@ -1,6 +1,6 @@
 using System.Net;
 
-namespace Kingshot_Utils.Access;
+namespace Kingshot_Utils.Features.Access;
 
 /// <summary>The client address as the site records it: after forwarded headers, IPv4-mapped IPv6 unwrapped.</summary>
 public static class ClientIp

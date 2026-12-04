@@ -26,7 +26,7 @@ public sealed class RefreshService(
     ISiteSettingsService settings,
     TimeProvider time,
     IHttpContextAccessor http,
-    Kingshot_Utils.Access.IAccessService access,
+    Kingshot_Utils.Features.Access.IAccessService access,
     VisitorFetchLane lane,
     ILogger<RefreshService>? logger = null
 )
@@ -173,7 +173,7 @@ public sealed class RefreshService(
             r,
             (x, c) => x.RefreshAsync(r, CallPriority.Interactive, userId, c),
             ApiCallSource.RefreshButton,
-            Kingshot_Utils.Access.VisitorKey.For(http.HttpContext)
+            Kingshot_Utils.Features.Access.VisitorKey.For(http.HttpContext)
         );
         if (fetch is null)
         {

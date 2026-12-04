@@ -325,7 +325,11 @@ public sealed class HistoryStore(IMySqlDb db, SummaryCache? cache = null, ISiteS
         if (cache is null || settings is null)
             return await CountAsync(ct);
         var seconds = (await settings.GetAsync(ct)).HistoryCountsCacheSeconds;
-        return await cache.GetOrAddAsync(CountsCacheKey, TimeSpan.FromSeconds(seconds), () => CountAsync(ct), ct);
+        if (seconds <= 0)
+            return await CountAsync(ct); // not shared: this caller owns the query
+        // The count is shared by every caller waiting on it, so it must not run on the first caller's token: that caller
+        // leaving would cancel it for the rest. Each caller stops waiting on its own token instead.
+        return await cache.GetOrAddAsync(CountsCacheKey, TimeSpan.FromSeconds(seconds), () => CountAsync(CancellationToken.None), ct);
     }
 
     /// <summary>Forgets the cached counts: the snapshot tables changed.</summary>

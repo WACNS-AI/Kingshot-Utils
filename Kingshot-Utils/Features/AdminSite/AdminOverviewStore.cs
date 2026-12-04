@@ -1,6 +1,6 @@
 using Kingshot_Utils.Data;
 
-namespace Kingshot_Utils.Features.Admin;
+namespace Kingshot_Utils.Features.AdminSite;
 
 /// <summary>Cheap counts for the Overview. Every query is one indexed COUNT or a capped probe; none scans a table.</summary>
 public sealed class AdminOverviewStore(IMySqlDb db, TimeProvider time)

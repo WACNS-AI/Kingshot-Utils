@@ -4,7 +4,7 @@ using Kingshot_Utils.Jobs;
 using Kingshot_Utils.MightPulse.Keys;
 using Kingshot_Utils.Settings;
 
-namespace Kingshot_Utils.Features.Admin;
+namespace Kingshot_Utils.Features.AdminSite;
 
 /// <summary>
 /// Gathers the nine Overview checks (and the Background jobs panel), one after another, from in-memory state and cheap counts only. A check that fails

@@ -1,4 +1,4 @@
-using Kingshot_Utils.Access;
+using Kingshot_Utils.Features.Access;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Kingshot_Utils.Features.History;

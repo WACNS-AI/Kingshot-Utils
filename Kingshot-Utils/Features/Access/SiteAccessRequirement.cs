@@ -2,7 +2,7 @@ using Kingshot_Utils.Localization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Net.Http.Headers;
 
-namespace Kingshot_Utils.Access;
+namespace Kingshot_Utils.Features.Access;
 
 public static class AccessPolicies
 {
