@@ -1,7 +1,7 @@
 using System.Net;
 using System.Text.RegularExpressions;
 using Kingshot_Utils.Accounts;
-using Kingshot_Utils.BearHunt;
+using Kingshot_Utils.Features.BearHunt;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Features.GiftCodes.Redeem;
 using Kingshot_Utils.MightPulse;
@@ -359,7 +359,7 @@ public class ListFoldTests
         foreach (var gid in new[] { "123456789", "123456788" })
         {
             env.KnowPlayer(gid);
-            await env.Signups.SubmitAsync(ev, type, new Kingshot_Utils.Events.SignupInput(gid, null, null, null, null, null), null);
+            await env.Signups.SubmitAsync(ev, type, new Kingshot_Utils.Features.Events.SignupInput(gid, null, null, null, null, null), null);
         }
         await SetFoldAsync(env.Site.Services, 1);
         var url = $"/admin/events/{ev.Id}";
@@ -368,7 +368,7 @@ public class ListFoldTests
         AssertOpen(await PageAsync(owner, url + "?done=attendance"), "id=\"signups-fold\"", "signups-fold");
 
         env.MightPulse.Player.Returns(Kingshot_Utils.MightPulse.MightPulseStatus.Unavailable);
-        await env.Signups.SubmitAsync(ev, type, new Kingshot_Utils.Events.SignupInput("123456787", null, null, null, null, null), null);
+        await env.Signups.SubmitAsync(ev, type, new Kingshot_Utils.Features.Events.SignupInput("123456787", null, null, null, null, null), null);
         AssertOpen(await PageAsync(owner, url), "id=\"signups-fold\"", "signups-fold");
     }
 
