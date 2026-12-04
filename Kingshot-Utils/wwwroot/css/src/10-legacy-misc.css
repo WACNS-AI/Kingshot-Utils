@@ -162,10 +162,6 @@ main[aria-busy="true"] .stat-strip::before {
 .lineup-move { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .lineup-move .form-select { inline-size: auto; max-inline-size: 14rem; }
 
-@media (min-width: 768px) {
-  .lineup-teams { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
 /* ---------------------------------------------------------- history -- */
 /* Trend lines are drawn on the server; time runs left to right in both languages (the SVG is dir="ltr"). */
 .history {

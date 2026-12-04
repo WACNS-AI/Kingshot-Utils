@@ -36,7 +36,6 @@ public class NoBootstrapTests
             "visually-hidden",
             "badge",
             "alert",
-            "mt-2",
         };
 
     [Theory]

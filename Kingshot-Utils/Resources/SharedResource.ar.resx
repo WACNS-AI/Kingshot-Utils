@@ -3193,6 +3193,7 @@
   <data name="Advisor.Account.Invalid" xml:space="preserve"><value>بعض المدخلات تحتاج إلى تصحيح. الأقسام التي فيها خطأ مفتوحة أدناه.</value></data>
   <data name="Advisor.Account.More" xml:space="preserve"><value>المزيد عن حسابك</value></data>
   <data name="Advisor.Account.MoreLede" xml:space="preserve"><value>اختياري. الخطة لا تعتمد على هذه الحقول، وهي تحفظ تفاصيل حسابك في مكان واحد.</value></data>
+  <data name="Advisor.Account.SectionsNav" xml:space="preserve"><value>أقسام الحساب</value></data>
   <data name="Advisor.Fold.Filled" xml:space="preserve"><value>{0} من {1}</value></data>
   <data name="Advisor.Refresh" xml:space="preserve"><value>حفظ وتحديث من MightPulse</value></data>
   <data name="Advisor.Refresh.Help" xml:space="preserve"><value>أدخل معرّف الحاكم من اللعبة أو اربط حاكمك من صفحة الحساب. يحدّث التحديث الحقول التي يوفّرها MightPulse ويحفظ بقية النموذج.</value></data>

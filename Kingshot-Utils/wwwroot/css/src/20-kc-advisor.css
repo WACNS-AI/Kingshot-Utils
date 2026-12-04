@@ -93,6 +93,47 @@
   max-inline-size: var(--ks-reading-max);
 }
 
+/* From 1280px the list of the form's sections stays in view beside it */
+.kc-advisor-toc {
+  display: none;
+}
+
+@media (min-width: 1280px) {
+  .kc-advisor-account-layout {
+    display: grid;
+    grid-template-columns: minmax(0, var(--ks-reading-max)) 14rem;
+    gap: var(--ks-space-5);
+    align-items: start;
+  }
+
+  .kc-advisor-toc {
+    display: block;
+    position: sticky;
+    inset-block-start: calc(var(--ks-header-h) + var(--ks-space-4));
+  }
+
+  .kc-advisor-toc a {
+    display: flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding-inline: var(--ks-space-3);
+    border-inline-start: 2px solid var(--ks-line);
+    color: var(--ks-text-mute);
+  }
+
+  .kc-advisor-toc a:hover {
+    border-color: var(--ks-gold);
+    color: var(--ks-gold-bright);
+  }
+}
+
+/* A section's fill count is information, not a milestone: the quiet chip */
+.kc-advisor-form .kc-fold-count {
+  border-color: var(--ks-line);
+  background: var(--ks-panel-raised);
+  color: var(--ks-text-mute);
+}
+
 .kc-advisor-more {
   padding-block-start: var(--ks-space-4);
   border-block-start: 1px solid var(--ks-line);

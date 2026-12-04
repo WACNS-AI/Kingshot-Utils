@@ -3193,6 +3193,7 @@
   <data name="Advisor.Account.Invalid" xml:space="preserve"><value>Some entries need a fix. The sections with a problem are open below.</value></data>
   <data name="Advisor.Account.More" xml:space="preserve"><value>More about your account</value></data>
   <data name="Advisor.Account.MoreLede" xml:space="preserve"><value>Optional. The plan does not read these; they keep your account details in one place.</value></data>
+  <data name="Advisor.Account.SectionsNav" xml:space="preserve"><value>Account sections</value></data>
   <data name="Advisor.Fold.Filled" xml:space="preserve"><value>{0} of {1} filled</value></data>
   <data name="Advisor.Refresh" xml:space="preserve"><value>Save and refresh from MightPulse</value></data>
   <data name="Advisor.Refresh.Help" xml:space="preserve"><value>Enter your in-game Governor ID or link your governor in Account. Refresh updates the fields MightPulse reports and saves the rest of your form.</value></data>
