@@ -2926,4 +2926,14 @@
   <data name="StyleGuide.Confirm.OpenYes" xml:space="preserve"><value>نعم، شغّله</value></data>
   <data name="StyleGuide.Check.Rules" xml:space="preserve"><value>قرأتُ قواعد الفعالية</value></data>
   <data name="StyleGuide.Check.RulesError" xml:space="preserve"><value>ضع علامة في هذا المربع لإتمام التسجيل.</value></data>
+  <data name="Admin.Accounts.DeleteConfirm" xml:space="preserve"><value>حذف هذا الحساب؟ لا توجد مفاتيح عليه. لا يمكن التراجع.</value></data>
+  <data name="Admin.Keys.DeleteConfirm" xml:space="preserve"><value>حذف هذا المفتاح؟ يتوقف الموقع عن استخدامه فورًا ولا يمكن استرجاع السر.</value></data>
+  <data name="Admin.Crawler.ClearConfirm" xml:space="preserve"><value>إفراغ قائمة الانتظار؟ يُحذف كل ما ينتظر. ويعيد «جعل كل شيء مستحقًا الآن» ملأها.</value></data>
+  <data name="Admin.Crawler.Rebuild.StopConfirm" xml:space="preserve"><value>إيقاف إعادة البناء؟ يُنهي كل عامل النسخة التي يعمل عليها ثم تتوقف العملية. ابدأها من جديد لإكمالها.</value></data>
+  <data name="Admin.Images.ClearConfirm" xml:space="preserve"><value>إعادة جلب كل الصور؟ تُحذف النسخ المخزّنة وتُنزَّل كل صورة من جديد عندما تحتاج إليها صفحة.</value></data>
+  <data name="Admin.Data.DeleteAllConfirm" xml:space="preserve"><value>حذف كل نسخة مخزّنة؟ ثم تجلب الصفحات بيانات جديدة عند الطلب، وهذا يستهلك من الحصة. اكتب الكلمة للتأكيد.</value></data>
+  <data name="Admin.Reset.StartConfirm" xml:space="preserve"><value>مسح المجموعات المحددة نهائيًا؟ لا يمكن التراجع. اكتب الكلمة للتأكيد.</value></data>
+  <data name="Admin.Reset.Factory.Confirm" xml:space="preserve"><value>إعادة ضبط الموقع بالكامل؟ يُحذف كل شيء ويُعاد تشغيل الموقع. اكتب العبارة للتأكيد.</value></data>
+  <data name="Admin.Field.RangeError" xml:space="preserve"><value>أدخل عددًا صحيحًا من {0} إلى {1}.</value></data>
+  <data name="Admin.Usage.Set.SiteUrlError" xml:space="preserve"><value>أدخل عنوان ويب كاملًا يبدأ بـ http:// أو https://.</value></data>
 </root>

@@ -363,6 +363,23 @@ public class KcTagHelperTests
         Assert.Contains("<div class=\"kc-confirm-body\"><p class=\"kc-confirm-question\">Sure?</p><form>action</form></div>", html);
     }
 
+    [Fact]
+    public async Task Confirm_can_start_open_for_a_page_that_sends_the_owner_back_to_the_question()
+    {
+        var output = Output("kc-confirm", new TagHelperAttributeList(), "<form>action</form>");
+        await new KcConfirmTagHelper
+        {
+            Trigger = "Remove",
+            Question = "Sure?",
+            Open = true,
+        }.ProcessAsync(Context(), output);
+        Assert.Contains(" open=\"open\"", Html(output));
+
+        var closed = Output("kc-confirm", new TagHelperAttributeList(), "<form>action</form>");
+        await new KcConfirmTagHelper { Trigger = "Remove", Question = "Sure?" }.ProcessAsync(Context(), closed);
+        Assert.DoesNotContain("open", Html(closed).Split('>')[0]);
+    }
+
     /// <summary>Renders a kc-field around one control the way Razor does: the control runs while the field reads its child content.</summary>
     private static async Task<string> RenderFieldAsync(
         KcFieldTagHelper field,

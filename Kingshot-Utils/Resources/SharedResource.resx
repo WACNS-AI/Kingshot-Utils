@@ -2926,4 +2926,14 @@
   <data name="StyleGuide.Confirm.OpenYes" xml:space="preserve"><value>Yes, turn on</value></data>
   <data name="StyleGuide.Check.Rules" xml:space="preserve"><value>I have read the event rules</value></data>
   <data name="StyleGuide.Check.RulesError" xml:space="preserve"><value>Tick this box to sign up.</value></data>
+  <data name="Admin.Accounts.DeleteConfirm" xml:space="preserve"><value>Delete this account? It holds no keys. This cannot be undone.</value></data>
+  <data name="Admin.Keys.DeleteConfirm" xml:space="preserve"><value>Delete this key? The site stops using it at once and the secret cannot be recovered.</value></data>
+  <data name="Admin.Crawler.ClearConfirm" xml:space="preserve"><value>Clear the queue? Everything waiting is dropped. “Make everything due now” fills it again.</value></data>
+  <data name="Admin.Crawler.Rebuild.StopConfirm" xml:space="preserve"><value>Stop the rebuild? Each worker finishes the copy it is on, then it ends. Start it again to finish.</value></data>
+  <data name="Admin.Images.ClearConfirm" xml:space="preserve"><value>Fetch every image again? Stored copies are deleted and each is downloaded again when a page needs it.</value></data>
+  <data name="Admin.Data.DeleteAllConfirm" xml:space="preserve"><value>Delete every stored copy? Pages then fetch fresh data on demand, which spends calls. Type the word to confirm.</value></data>
+  <data name="Admin.Reset.StartConfirm" xml:space="preserve"><value>Clear the ticked groups for good? This cannot be undone. Type the word to confirm.</value></data>
+  <data name="Admin.Reset.Factory.Confirm" xml:space="preserve"><value>Reset the whole site? Everything is deleted and the site restarts. Type the words to confirm.</value></data>
+  <data name="Admin.Field.RangeError" xml:space="preserve"><value>Enter a whole number from {0} to {1}.</value></data>
+  <data name="Admin.Usage.Set.SiteUrlError" xml:space="preserve"><value>Enter a full web address that starts with http:// or https://.</value></data>
 </root>
