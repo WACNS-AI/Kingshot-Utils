@@ -5,6 +5,27 @@
     // Numbers are formatted invariantly so the digits stay Latin in every culture; the words come from the resources.
     var path = (Context.Request.PathBase + Context.Request.Path).Value ?? "/";
     var query = Context.Request.Query;
+    if (Model.Keyset is { } keyset)
+    {
+        // Keyset mode: no page numbers, only the way to newer and older rows. A link with nowhere to go is left out.
+        <nav class="kc-pager" aria-label="@L["Pager.Label"]" data-pager="keyset">
+            <ul class="kc-pager-list">
+                @if (keyset.HasNewer || keyset.Restart)
+                {
+                    <li><a class="kc-pager-link kc-pager-edge kc-pager-flip" dir="ltr" href="@Kingshot_Utils.Paging.PagerVm.KeysetHref(path, query, null, null, keyset.Fragment)" aria-label="@L["Pager.Newest"]" data-pager-newest>«</a></li>
+                }
+                @if (keyset.HasNewer)
+                {
+                    <li><a class="kc-pager-link kc-pager-edge kc-pager-flip" dir="ltr" rel="prev" href="@Kingshot_Utils.Paging.PagerVm.KeysetHref(path, query, Kingshot_Utils.Paging.KeysetCursor.AfterParam, keyset.NewerCursor, keyset.Fragment)" aria-label="@L["Pager.Newer"]" data-pager-newer>‹</a></li>
+                }
+                @if (keyset.HasOlder)
+                {
+                    <li><a class="kc-pager-link kc-pager-edge kc-pager-flip" dir="ltr" rel="next" href="@Kingshot_Utils.Paging.PagerVm.KeysetHref(path, query, Kingshot_Utils.Paging.KeysetCursor.BeforeParam, keyset.OlderCursor, keyset.Fragment)" aria-label="@L["Pager.Older"]" data-pager-older>›</a></li>
+                }
+            </ul>
+        </nav>
+        return;
+    }
     var param = Model.Param;
     var atStart = Model.Page <= 1;
     var atEnd = Model.Page >= Model.Pages;

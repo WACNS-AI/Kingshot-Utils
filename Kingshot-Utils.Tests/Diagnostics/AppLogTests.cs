@@ -1,3 +1,4 @@
+using Kingshot_Utils.Paging;
 using System.Diagnostics;
 using System.Net;
 using Kingshot_Utils.Diagnostics;
@@ -13,7 +14,7 @@ public class AppLogTests
     private static async Task<IReadOnlyList<AppLogEntry>> SearchAsync(SiteFactory f, string? text = null)
     {
         await f.Services.GetRequiredService<DbLogWriter>().FlushAsync();
-        return (await f.Services.GetRequiredService<AppLogStore>().SearchAsync(null, null, null, text, 1, CancellationToken.None)).Rows;
+        return (await f.Services.GetRequiredService<AppLogStore>().SearchAsync(null, null, null, text, KeysetRequest.FirstPage(50), CancellationToken.None)).Rows;
     }
 
     private static ILogger Logger(SiteFactory f, string category) =>
@@ -154,7 +155,7 @@ public class AppLogTests
         Logger(f, category).LogWarning(new InvalidOperationException("tick exploded"), "The home refresh tick failed");
         await f.Services.GetRequiredService<DbLogWriter>().FlushAsync();
 
-        var (rows, _) = await f.Services.GetRequiredService<ErrorLog>().SearchAsync(null, "tick exploded", 1, CancellationToken.None);
+        var (rows, _) = await f.Services.GetRequiredService<ErrorLog>().SearchAsync(null, "tick exploded", KeysetRequest.FirstPage(50), CancellationToken.None);
         var row = Assert.Single(rows);
         Assert.Equal(category, row.Source);
         Assert.Null(row.Path);
@@ -170,7 +171,7 @@ public class AppLogTests
         await f.CreateClient().GetAsync("/__test/boom");
         await f.Services.GetRequiredService<DbLogWriter>().FlushAsync();
 
-        var (rows, _) = await f.Services.GetRequiredService<ErrorLog>().SearchAsync(null, "once-only", 1, CancellationToken.None);
+        var (rows, _) = await f.Services.GetRequiredService<ErrorLog>().SearchAsync(null, "once-only", KeysetRequest.FirstPage(50), CancellationToken.None);
         Assert.Single(rows);
     }
 }

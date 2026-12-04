@@ -1553,6 +1553,7 @@
   <data name="Admin.GiftRedeem.ClaimsPrevious" xml:space="preserve"><value>السابق</value></data>
   <data name="Admin.GiftRedeem.ClaimsNext" xml:space="preserve"><value>التالي</value></data>
   <data name="Admin.GiftRedeem.ClaimsPage" xml:space="preserve"><value>الصفحة {0} · {1} لاعب</value></data>
+  <data name="Admin.GiftRedeem.ClaimsCount" xml:space="preserve"><value>{0} لاعب</value></data>
   <data name="Admin.GiftRedeem.Rosters" xml:space="preserve"><value>قوائم أعضاء التحالفات</value></data>
   <data name="Admin.GiftRedeem.RostersHelp" xml:space="preserve"><value>سجّل كل أعضاء تحالف الآن، أو أضفه إلى المزامنة المجدولة ليُسجَّل الأعضاء الجدد أيضًا. يُتخطّى اللاعبون الموجودون في قائمة الحذف.</value></data>
   <data name="Admin.GiftRedeem.Kingdom" xml:space="preserve"><value>المملكة</value></data>
@@ -2428,6 +2429,9 @@
   <data name="Pager.Next" xml:space="preserve"><value>الصفحة التالية</value></data>
   <data name="Pager.First" xml:space="preserve"><value>الصفحة الأولى</value></data>
   <data name="Pager.Last" xml:space="preserve"><value>الصفحة الأخيرة</value></data>
+  <data name="Pager.Newest" xml:space="preserve"><value>أحدث السجلات</value></data>
+  <data name="Pager.Newer" xml:space="preserve"><value>سجلات أحدث</value></data>
+  <data name="Pager.Older" xml:space="preserve"><value>سجلات أقدم</value></data>
   <data name="Pager.GoTo" xml:space="preserve"><value>الصفحة {0}</value></data>
   <data name="Admin.Traffic.Clamped" xml:space="preserve"><value>تم اقتصار المدى على آخر {0} يومًا. غيّر الحد من الإدارة ← الإعدادات ← القوائم وثقل الصفحات.</value></data>
   <data name="Admin.Traffic.TooSlow" xml:space="preserve"><value>استغرق هذا الملخص وقتًا طويلًا فتم إيقافه لحماية الخادم. اختر مدى أقصر أو أضف مرشّحًا.</value></data>

@@ -1,3 +1,4 @@
+using Kingshot_Utils.Paging;
 using System.Net;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Diagnostics;
@@ -73,7 +74,7 @@ public class DiagnosticsPagesTests
         using var f = new SiteFactory();
         await SeedTraceAsync(f);
         var owner = await AdminSession.SignedInAsync(f);
-        var id = (await f.Services.GetRequiredService<ErrorLog>().SearchAsync(null, null, 1, CancellationToken.None)).Rows[0].Id;
+        var id = (await f.Services.GetRequiredService<ErrorLog>().SearchAsync(null, null, KeysetRequest.FirstPage(50), CancellationToken.None)).Rows[0].Id;
 
         var html = await (await owner.GetAsync($"/admin/errors/{id}")).Content.ReadAsStringAsync();
 

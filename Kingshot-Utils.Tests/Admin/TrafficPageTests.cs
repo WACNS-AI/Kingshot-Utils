@@ -80,7 +80,6 @@ public class TrafficPageTests
         Assert.Equal(25, RowMarker.Matches(html).Count);
         Assert.Contains("data-traffic-total=\"120\"", html);
         Assert.Contains("kc-pager", html);
-        Assert.Contains("Rows 1–25 of 120", html);
         Assert.Equal(9, Regex.Matches(html, "class=\"kc-panel kc-fold\"[^>]*data-traffic-(list|routes)").Count); // the eight ranked lists and Slowest routes
         Assert.DoesNotMatch("kc-fold\" open=\"open\"[^>]*data-traffic", html); // the ranked lists and Slowest routes start closed
         Assert.DoesNotContain("class=\"rank-row\"", html);
@@ -157,7 +156,7 @@ public class TrafficPageTests
     }
 
     [Fact]
-    public async Task Page_two_keeps_filters()
+    public async Task Older_and_newer_links_keep_filters()
     {
         using var f = new SiteFactory();
         await SaveSettings(f, s => s with { AdminListPageSize = 25 });
@@ -165,14 +164,31 @@ public class TrafficPageTests
         await Seed(f, 120, DateTime.UtcNow);
 
         // The path filter keeps this test's own requests (each GET is logged too) out of the counts.
-        var page2 = await (await admin.GetAsync("/admin/traffic?path=%2Fpage%2F&status=200&page=2")).Content.ReadAsStringAsync();
-        var prev = Regex.Match(page2, "<a [^>]*rel=\"prev\"[^>]*>").Value;
-        Assert.Contains("status=200", prev);
-        Assert.DoesNotContain("page=", prev);
+        var first = await (await admin.GetAsync("/admin/traffic?path=%2Fpage%2F&status=200")).Content.ReadAsStringAsync();
+        Assert.Equal(25, RowMarker.Matches(first).Count);
+        Assert.DoesNotContain("data-pager-newer", first);
+        var older = Regex.Match(first, "rel=\"next\" href=\"([^\"]+)\"").Groups[1].Value;
+        Assert.Contains("status=200", older);
+        Assert.Contains("before=", older);
 
-        var last = await (await admin.GetAsync("/admin/traffic?path=%2Fpage%2F&page=99")).Content.ReadAsStringAsync();
-        Assert.Equal(20, RowMarker.Matches(last).Count);
-        Assert.Contains("Rows 101–120 of 120", last);
+        var second = await (await admin.GetAsync(System.Net.WebUtility.HtmlDecode(older))).Content.ReadAsStringAsync();
+        Assert.Equal(25, RowMarker.Matches(second).Count);
+        var newer = Regex.Match(second, "rel=\"prev\" href=\"([^\"]+)\"").Groups[1].Value;
+        Assert.Contains("status=200", newer);
+        Assert.Contains("after=", newer);
+        Assert.DoesNotContain("before=", newer);
+
+        // The cursor past the oldest row: no rows, the count is still shown, and Newer leads back.
+        var edge = await (await admin.GetAsync("/admin/traffic?path=%2Fpage%2F&before=1-1")).Content.ReadAsStringAsync();
+        Assert.Equal(0, RowMarker.Matches(edge).Count);
+        Assert.Contains("data-traffic-total=\"120\"", edge);
+        Assert.Contains("data-pager-newer", edge);
+        Assert.DoesNotContain("data-pager-older", edge);
+
+        // Garbage is the first page, and an old page-number link still loads.
+        var garbage = await (await admin.GetAsync("/admin/traffic?path=%2Fpage%2F&status=200&before=zzz&page=2")).Content.ReadAsStringAsync();
+        Assert.Equal(25, RowMarker.Matches(garbage).Count);
+        Assert.DoesNotContain("data-pager-newer", garbage);
     }
 
     [Fact]

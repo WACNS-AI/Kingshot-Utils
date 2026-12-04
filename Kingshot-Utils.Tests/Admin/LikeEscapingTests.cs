@@ -1,3 +1,4 @@
+using Kingshot_Utils.Paging;
 using Kingshot_Utils.Audit;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Diagnostics;
@@ -37,7 +38,7 @@ public class LikeEscapingTests
         var log = f.Services.GetRequiredService<AuditLog>();
 
         async Task<string[]> Actors(AuditQuery q) =>
-            (await log.SearchAsync(q)).Rows.Select(r => r.ActorName ?? "").Where(n => n is "a_b" or "axb" or "100%").Order().ToArray();
+            (await log.SearchAsync(q, KeysetRequest.FirstPage(50))).Rows.Select(r => r.ActorName ?? "").Where(n => n is "a_b" or "axb" or "100%").Order().ToArray();
 
         Assert.Equal(["a_b"], await Actors(new AuditQuery(Actor: "a_b")));
         Assert.Equal(["a_b"], await Actors(new AuditQuery(Actor: "_")));
@@ -93,7 +94,7 @@ public class LikeEscapingTests
         var log = f.Services.GetRequiredService<ErrorLog>();
 
         async Task<string[]> Messages(string? prefix, string? text) =>
-            (await log.SearchAsync(prefix, text, 1, CancellationToken.None))
+            (await log.SearchAsync(prefix, text, KeysetRequest.FirstPage(50), CancellationToken.None))
                 .Rows.Select(r => r.Message)
                 .Where(m => m is "100% done" or "1000 done")
                 .Order()

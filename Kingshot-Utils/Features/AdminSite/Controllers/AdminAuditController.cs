@@ -1,6 +1,7 @@
 using System.Globalization;
 using Kingshot_Utils.Admin;
 using Kingshot_Utils.Audit;
+using Kingshot_Utils.Paging;
 using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -21,22 +22,22 @@ public sealed class AdminAuditController(AuditLog audit, ISiteSettingsService se
         string? ip,
         string? from,
         string? to,
-        int page,
+        string? before,
+        string? after,
         string? done,
         string? error,
         CancellationToken ct
     )
     {
+        var s = await settings.GetAsync(ct);
         var query = new AuditQuery(
             Trim(actionFilter, 80),
             Trim(actor, 100),
             Trim(ip, 45),
             Date(from),
-            Date(to)?.AddDays(1),
-            Math.Max(1, page)
+            Date(to)?.AddDays(1)
         );
-        var result = await audit.SearchAsync(query, ct);
-        var s = await settings.GetAsync(ct);
+        var result = await audit.SearchAsync(query, KeysetRequest.From(before, after, s.AdminListPageSize), ct);
         return View(
             new AdminAuditPageModel(
                 result,

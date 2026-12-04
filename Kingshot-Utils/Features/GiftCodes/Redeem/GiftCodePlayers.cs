@@ -1,5 +1,7 @@
 using System.Globalization;
+using Dapper;
 using Kingshot_Utils.Data;
+using Kingshot_Utils.Paging;
 using Kingshot_Utils.Features.Input;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
@@ -126,15 +128,14 @@ public sealed class GiftCodePlayers(
 
     /// <summary>
     /// One page of registered players, newest first, narrowed by the admin filters: <paramref name="q"/> matches part of
-    /// the ID, the name or the alliance tag; <paramref name="paused"/> and <paramref name="source"/> when given. Also
-    /// returns how many players match in all.
+    /// the ID, the name or the alliance tag; <paramref name="paused"/> and <paramref name="source"/> when given. The page
+    /// carries how many players match in all (Total). Ties on the sign-up time break by governor ID, newest ID first.
     /// </summary>
-    public async Task<(IReadOnlyList<GiftCodePlayer> Rows, long Matches)> SearchAsync(
+    public async Task<KeysetPage<GiftCodePlayer>> SearchAsync(
         string? q,
         bool? paused,
         string? source,
-        int page,
-        int pageSize,
+        KeysetRequest request,
         CancellationToken ct = default
     )
     {
@@ -148,23 +149,20 @@ public sealed class GiftCodePlayers(
             where.Add("paused = @paused");
         if (source is not null)
             where.Add("source = @source");
-        var filter = where.Count == 0 ? "" : "WHERE " + string.Join(" AND ", where);
-        var args = new
-        {
-            q = q is null ? null : SqlLike.Escape(q.Trim()),
-            paused,
-            source,
-            limit = pageSize,
-            offset = (long)(Math.Max(1, page) - 1) * pageSize,
-        };
-        var matches = await db.ExecuteScalarAsync<long>($"SELECT COUNT(*) FROM gift_code_players {filter}", args, ct).ConfigureAwait(false);
+        var args = new DynamicParameters();
+        args.Add("q", q is null ? null : SqlLike.Escape(q.Trim()));
+        args.Add("paused", paused);
+        args.Add("source", source);
+        var matches = await db.ExecuteScalarAsync<long>($"SELECT COUNT(*) FROM gift_code_players{KeysetRequest.WhereClause(where, null)}", args, ct).ConfigureAwait(false);
+        var (seek, order) = request.Seek("created_utc", "governor_id", args);
+        args.Add("limit", request.Take);
         var rows = await db.QueryAsync<Row>(
-                $"SELECT {Columns} FROM gift_code_players {filter} ORDER BY created_utc DESC, governor_id LIMIT @limit OFFSET @offset",
+                $"SELECT {Columns} FROM gift_code_players{KeysetRequest.WhereClause(where, seek)} ORDER BY {order} LIMIT @limit",
                 args,
                 ct: ct
             )
             .ConfigureAwait(false);
-        return (rows.Select(r => r.ToPlayer()).ToList(), matches);
+        return request.Finish(rows.Select(r => r.ToPlayer()).ToList(), p => KeysetCursor.Format(p.CreatedUtc, p.GovernorId)).WithTotal(matches);
     }
 
     public async Task<(long Total, long Paused)> CountsAsync(CancellationToken ct = default)
