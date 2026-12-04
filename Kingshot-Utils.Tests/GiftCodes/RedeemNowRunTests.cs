@@ -1,6 +1,6 @@
 using System.Net;
-using Kingshot_Utils.GiftCodes.Redeem;
-using Kingshot_Utils.GiftCodes.Runs;
+using Kingshot_Utils.Features.GiftCodes.Redeem;
+using Kingshot_Utils.Features.GiftCodes.Runs;
 using Kingshot_Utils.Tests.Accounts;
 using Kingshot_Utils.Tests.Admin;
 using Kingshot_Utils.Tests.Infrastructure;

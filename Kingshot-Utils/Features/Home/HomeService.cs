@@ -6,7 +6,7 @@ using Kingshot_Utils.Features.Alliances;
 using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.Kingdoms;
 using Kingshot_Utils.Features.Kvk;
-using Kingshot_Utils.GiftCodes;
+using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Localization;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.Settings;
