@@ -30,8 +30,6 @@
     animation: none;
   }
 
-  .kc7-acct .kc-btn,
-  .kc7-acct .kc-fold-chevron,
   .kc7-provider-btn {
     transition: none;
   }
@@ -91,7 +89,7 @@
    and tabular figures. Only Latin codes (gift codes) stay mono. */
 :lang(ar) .kingdom-chip,
 :lang(ar) .kc-count-value,
-:lang(ar) .kc7-limit dd,
+:lang(ar) .kc7-plans .kc-facts dd,
 :lang(ar) .kc7-status-code,
 :lang(ar) .admin-item-count,
 :lang(ar) .kc-watch-power,
@@ -119,10 +117,10 @@
 }
 
 /* The Arabic floor: no Arabic text below 13px. The caption token already is 13px under lang=ar; the sizes that are a
-   fraction of their parent (small print, form hints, badges) are held at 13px too. */
+   fraction of their parent (small print, form hints, chips) are held at 13px too. */
 :lang(ar) small,
 :lang(ar) .form-text,
-:lang(ar) .badge {
+:lang(ar) .kc-chip {
   font-size: max(0.8125rem, 0.875em);
 }
 }

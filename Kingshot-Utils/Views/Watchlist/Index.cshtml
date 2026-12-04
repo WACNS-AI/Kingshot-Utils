@@ -9,20 +9,17 @@
     var quiet = await Access.CanAsync(Kingshot_Utils.History.HistoryFeatures.Quiet, Context.RequestAborted);
 }
 
-<section class="kc-hero kc-rise" aria-labelledby="watch-title">
-    <span class="kc-sheen" aria-hidden="true"></span>
-    @{
-        Func<object?, IHtmlContent> summary = @<p class="kc-feed-meta" data-watchlist-summary>@string.Format(inv, L["Watchlist.Hero.Summary"].Value!, Model.Alliances.Total, Model.Players.Total)</p>;
-        Func<object?, IHtmlContent> quietLink = @<a class="kc-btn kc-btn--ghost" href="/history/quiet" data-quiet-link>@L["Quiet.Title"]</a>;
-    }
-    <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Watchlist.Title"].Value) { TitleId = "watch-title", Lede = L["Watchlist.Lede"].Value, Below = summary(null), Actions = quiet ? quietLink(null) : null }' />
-</section>
+@{
+    Func<object?, IHtmlContent> summary = @<p class="kc-small" data-watchlist-summary>@string.Format(inv, L["Watchlist.Hero.Summary"].Value!, Model.Alliances.Total, Model.Players.Total)</p>;
+    Func<object?, IHtmlContent> quietLink = @<a kc-button="secondary" href="/history/quiet" data-quiet-link>@L["Quiet.Title"]</a>;
+}
+<partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Watchlist.Title"].Value) { TitleId = "watch-title", Lede = L["Watchlist.Lede"].Value, Below = summary(null), Actions = quiet ? quietLink(null) : null }' />
+<div class="kc-stack">
 
 @if (Model.Alliances.Total == 0 && Model.Players.Total == 0)
 {
-    <div class="notice notice--info" role="status" data-watchlist-empty>
-        <span class="notice-swatch" aria-hidden="true"></span>
-        <p class="notice-text">@L[Model.CanManage ? "Watchlist.EmptyOwner" : "Watchlist.Empty"]</p>
+    <div data-watchlist-empty>
+        <partial name="Kc/_EmptyState" model='new EmptyStateVm(L[Model.CanManage ? "Watchlist.EmptyOwner" : "Watchlist.Empty"].Value) { Icon = EmptyIcon.List }' />
     </div>
 }
 
@@ -36,8 +33,11 @@
     {
         continue;
     }
-    <section class="kc-panel" aria-labelledby="watch-@kind" data-watchlist="@kind">
-        <h2 id="watch-@kind" class="kc-section-title">@L[titleKey]</h2>
+    <section class="kc-panel kc-stack" aria-labelledby="watch-@kind" data-watchlist="@kind">
+        <header class="kc-panel-head">
+            <h2 id="watch-@kind" class="kc-panel-title">@L[titleKey]</h2>
+            <span class="kc-chip">@(page.Total.ToString("N0", inv))</span>
+        </header>
         <div class="kc-feed">
             @foreach (var r in page.Items)
             {
@@ -60,9 +60,9 @@
                         else
                         {
                             <a class="kc-watch-name" href="/alliances/@e.Kid!.Value.ToString(inv)/@Uri.EscapeDataString(e.Tag!)"><bdi dir="auto">[@e.Tag]</bdi> @Html.GameName(r.Name)</a>
-                            <span class="kc-feed-meta">#@e.Kid!.Value.ToString(inv)</span>
+                            <span class="kc-small">#@e.Kid!.Value.ToString(inv)</span>
                         }
-                        <span class="kc-feed-meta"><partial name="_Change" model="r.Change7d" /></span>
+                        <span class="kc-small"><partial name="_Change" model="r.Change7d" /></span>
                     </span>
                     <span class="kc-watch-power">
                         @if (r.Power is { } power)
@@ -80,7 +80,7 @@
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="id" value="@e.Id.ToString(inv)" />
                             <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
-                            <button type="submit" class="kc-btn kc-btn--ghost">@L["Watch.Remove"]</button>
+                            <button type="submit" kc-button="ghost" kc-size="sm">@L["Watch.Remove"]</button>
                         </form>
                     }
                 </div>
@@ -89,3 +89,4 @@
         <partial name="_Pager" model='PagerVm.For(page, param)' />
     </section>
 }
+</div>

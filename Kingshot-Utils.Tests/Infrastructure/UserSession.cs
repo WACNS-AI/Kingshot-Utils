@@ -44,6 +44,13 @@ public sealed class UserSession
         return await SendAsync(req);
     }
 
+    /// <summary>Posts <paramref name="fields"/> as a browser would: pairs, so a name can repeat (the hours of a sign-up).</summary>
+    public async Task<HttpResponseMessage> PostPairsAsync(string url, IEnumerable<KeyValuePair<string, string>> fields)
+    {
+        using var req = new HttpRequestMessage(HttpMethod.Post, url) { Content = new FormUrlEncodedContent(fields) };
+        return await SendAsync(req);
+    }
+
     /// <summary>Loads <paramref name="formUrl"/> for a real antiforgery token, then posts it with <paramref name="fields"/>.</summary>
     public async Task<HttpResponseMessage> PostFormAsync(string formUrl, string postUrl, Dictionary<string, string>? fields = null)
     {

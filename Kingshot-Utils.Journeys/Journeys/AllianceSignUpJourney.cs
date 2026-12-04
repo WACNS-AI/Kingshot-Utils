@@ -21,7 +21,8 @@ public sealed class AllianceSignUpJourney(JourneySite site, Browser browser)
             var page = journey.Page;
             await journey.GotoAsync("/alliances");
 
-            await page.GetByLabel(journey.Pick("Or find by name or tag", "أو ابحث بالاسم أو الوسم"), new() { Exact = true })
+            // The field's label now carries the visible "Required" mark, so it is matched by its start, not exactly.
+            await page.GetByLabel(new Regex(journey.Pick("^Or find by name or tag", "^أو ابحث بالاسم أو الوسم")))
                 .FillAsync(SeededSite.AllianceTag);
             await page.GetByRole(AriaRole.Option, new() { Name = SeededSite.AllianceName }).ClickAsync();
 
@@ -36,7 +37,8 @@ public sealed class AllianceSignUpJourney(JourneySite site, Browser browser)
             await journey.CheckPageAsync();
             var form = page.Locator("[data-signup-form]");
             await Expect(form).ToBeVisibleAsync();
-            await Expect(form.GetByLabel(journey.Pick("Governor ID", "معرّف الحاكم"), new() { Exact = true })).ToBeVisibleAsync();
+            // The label also carries the visible "Required" mark, so the name is matched as a part, not exactly.
+            await Expect(form.GetByLabel(new Regex(journey.Pick("^Governor ID", "^معرّف الحاكم")))).ToBeVisibleAsync();
             await Expect(form.GetByLabel(journey.Pick("Troop type", "نوع القوات"), new() { Exact = true })).ToBeVisibleAsync();
             await Expect(form.GetByLabel(journey.Pick("Troop tier", "مستوى القوات"), new() { Exact = true })).ToBeVisibleAsync();
             await Expect(form.GetByLabel(journey.Pick("Truegold level", "مستوى الذهب الحقيقي"), new() { Exact = true })).ToBeVisibleAsync();

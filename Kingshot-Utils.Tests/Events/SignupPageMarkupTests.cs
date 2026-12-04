@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.RegularExpressions;
 using Kingshot_Utils.Events;
 using Kingshot_Utils.Features;
+using Kingshot_Utils.Tests.Admin;
 using Kingshot_Utils.Tests.Infrastructure;
 
 namespace Kingshot_Utils.Tests.Events;
@@ -63,7 +64,7 @@ public class SignupPageMarkupTests
         Assert.Contains("UTC)", html);
         var hours = Regex.Matches(html, "data-utc-instant=\"([^\"]+)\"").Select(match => match.Groups[1].Value);
         Assert.Equal(Enumerable.Range(0, 24).Select(hour => UtcTime.Iso(ev.StartsUtc.Date.AddHours(hour))), hours);
-        Assert.Contains("class=\"hour-local\"", html);
+        Assert.Contains("class=\"kc-hour-local\"", html);
     }
 
     [Fact]
@@ -76,26 +77,24 @@ public class SignupPageMarkupTests
         var s = new UserSession(env.Site);
         var url = "/sign-ups/" + ev.Code;
 
-        var form = await PageAsync(s, url);
-        foreach (var needle in new[]
-                 {
-                     "name=\"governorId\"", "name=\"hours\"", "name=\"troopType\"", "name=\"troopTier\"", "name=\"truegold\"",
-                     "name=\"note\"", "data-signup-form", "data-signup-submit",
-                 })
-            Assert.Contains(needle, form);
+        var page = await PageAsync(s, url);
+        foreach (var needle in new[] { "data-signup-form", "data-signup-submit" })
+            Assert.Contains(needle, page);
+        // The form posts what the page renders: every question the type asks, under the names the controller reads.
+        var form = RenderedForm.One(page, url);
+        Assert.Equal(["governorId", "hours", "note", "troopTier", "troopType", "truegold"], form.Offered);
+        Assert.Equal(24, Regex.Matches(page, "<input type=\"checkbox\" name=\"hours\"").Count);
 
-        var post = await s.PostFormAsync(
-            url,
-            url,
-            new()
-            {
-                ["governorId"] = Gid,
-                ["hours"] = "20",
-                ["troopType"] = "cavalry",
-                ["troopTier"] = "9",
-                ["truegold"] = "3",
-                ["note"] = "Front line",
-            }
+        var post = await form.SubmitAsync(
+            s,
+            RenderedForm.Changes(
+                ("governorId", Gid),
+                ("hours", "20"),
+                ("troopType", "cavalry"),
+                ("troopTier", "9"),
+                ("truegold", "3"),
+                ("note", "Front line")
+            )
         );
         Assert.Equal(HttpStatusCode.Redirect, post.StatusCode);
 
@@ -104,6 +103,19 @@ public class SignupPageMarkupTests
         Assert.Contains("data-signup-edit-link", mine);
         Assert.Contains("data-signup-withdraw", mine);
         Assert.Contains("data-signup-submit", mine);
+
+        // The saved entry is what the edit form shows back, and the withdraw form takes it away again.
+        var saved = (await env.Get<SignupService>().ListAsync(ev.Id)).Single();
+        Assert.Equal(Gid, saved.GovernorId);
+        Assert.Equal([20], saved.Hours);
+        Assert.Equal("cavalry", saved.TroopType);
+        Assert.Equal(9, saved.TroopTier);
+        Assert.Equal(3, saved.Truegold);
+        Assert.Equal("Front line", saved.Note);
+        var withdraw = RenderedForm.One(mine, url + "/withdraw");
+        Assert.Equal(HttpStatusCode.Redirect, (await withdraw.SubmitAsync(s)).StatusCode);
+        Assert.DoesNotContain("data-signup-mine", await PageAsync(s, url));
+        Assert.Empty(await env.Get<SignupService>().ListAsync(ev.Id));
     }
 
     [Fact]

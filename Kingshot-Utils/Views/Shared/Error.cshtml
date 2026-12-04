@@ -5,7 +5,7 @@
     Func<object?, IHtmlContent> code =
         @<text>
             <p class="kc7-status-code" aria-hidden="true">@Context.Response.StatusCode</p>
-            <p class="meta">@L["Kc7.Status.Code", Context.Response.StatusCode]</p>
+            <p class="kc-small">@L["Kc7.Status.Code", Context.Response.StatusCode]</p>
         </text>;
 }
 
@@ -14,7 +14,7 @@
 
     @if (Model.ShowRequestId)
     {
-        <p class="meta">
+        <p class="kc-small">
             @L["Error.RequestId"]
             <code class="kc-code" dir="ltr">@Model.RequestId</code>
             <partial name="_CopyButton" model="Model.RequestId" />
@@ -22,10 +22,10 @@
     }
 
     <p class="kc7-status-actions">
-        <a class="kc-btn" href="/">@L["Error.Home"]</a>
+        <a kc-button="primary" href="/">@L["Error.Home"]</a>
         @if (Model.RetryPath is { } retry)
         {
-            <a class="kc-btn kc-btn--ghost" data-error-retry href="@retry">@L["Error.Retry"]</a>
+            <a kc-button="secondary" data-error-retry href="@retry">@L["Error.Retry"]</a>
         }
     </p>
 </div>

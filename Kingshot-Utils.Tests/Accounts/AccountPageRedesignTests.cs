@@ -65,7 +65,7 @@ public class AccountPageRedesignTests
     }
 
     [Fact]
-    public async Task Remove_is_a_two_step_danger_fold()
+    public async Task Remove_is_a_two_step_danger_confirm()
     {
         using var f = NewFactory();
         await EnableAsync(f, "Google", "Discord");
@@ -77,12 +77,12 @@ public class AccountPageRedesignTests
 
         var from = html.IndexOf("data-login=\"Google\"", StringComparison.Ordinal);
         var li = html[from..html.IndexOf("</li>", from, StringComparison.Ordinal)];
-        Assert.Contains("kc7-fold-danger", li);
+        Assert.Contains("kc-confirm kc-confirm--danger", li);
         Assert.Contains("kc-btn--danger", li);
         var action = li.IndexOf("action=\"/account/unlink/Google\"", StringComparison.Ordinal);
         Assert.True(action > 0, "unlink form missing");
-        Assert.True(li.LastIndexOf("<details", action, StringComparison.Ordinal) >= 0, "remove form is not inside a details");
-        Assert.True(li.IndexOf("</details>", action, StringComparison.Ordinal) > action, "remove form is not inside a details");
+        Assert.True(li.LastIndexOf("<details class=\"kc-confirm", action, StringComparison.Ordinal) >= 0, "remove form is not inside a confirm");
+        Assert.True(li.IndexOf("</details>", action, StringComparison.Ordinal) > action, "remove form is not inside a confirm");
     }
 
     [Fact]
@@ -93,7 +93,7 @@ public class AccountPageRedesignTests
         var logins = Section(await PageAsync(s), "acct-logins");
 
         Assert.DoesNotContain("/account/unlink/", logins);
-        Assert.DoesNotContain("kc7-fold-danger", logins);
+        Assert.DoesNotContain("kc-confirm", logins);
         Assert.Contains("cannot be removed", logins);
     }
 
@@ -104,7 +104,8 @@ public class AccountPageRedesignTests
         var s = await UserSession.SignedInAsync(f, Id("Google", "g1"));
         var danger = Section(await PageAsync(s), "acct-delete");
 
-        Assert.Contains("kc7-fold-danger", danger);
+        Assert.Contains("kc7-danger", danger);
+        Assert.Contains("kc-confirm kc-confirm--danger", danger);
         Assert.Contains("action=\"/account/delete\"", danger);
         Assert.Contains("kc-btn--danger", danger);
         Assert.Contains("name=\"__RequestVerificationToken\"", danger);

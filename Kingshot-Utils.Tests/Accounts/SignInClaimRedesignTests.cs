@@ -50,7 +50,7 @@ public class SignInClaimRedesignTests
         Assert.Contains("kc7-signin", html);
         Assert.Contains("kc-hero", html);
         Assert.Contains("data-provider=\"Google\"", html);
-        Assert.Contains("class=\"provider-btn kc7-provider-btn\"", html);
+        Assert.Matches("<button[^>]*class=\"kc7-provider-btn kc-btn kc-btn--secondary\"", html);
         Assert.Contains("Sign in to keep your player, home kingdom and plan on every device.", html);
     }
 

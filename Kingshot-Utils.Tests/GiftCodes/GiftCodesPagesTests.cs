@@ -170,7 +170,7 @@ public class GiftCodesPagesTests
         var html = await GetHtml(env, "/gift-codes");
 
         Assert.Contains("<time data-countdown datetime=\"2026-12-01T00:00:00Z\"", html);
-        Assert.Contains("<span class=\"kc-count-value\">2</span>", html);
+        Assert.Contains("<dd class=\"kc-stat-value\">2</dd>", html);
     }
 
     [Fact]
@@ -181,7 +181,7 @@ public class GiftCodesPagesTests
 
         var html = await GetHtml(env, "/gift-codes");
 
-        Assert.Matches("kc-count-value\">\\s*No expiry announced\\s*</span>", html);
+        Assert.Matches("kc-stat-value is-missing\">\\s*No expiry announced\\s*</dd>", html);
         Assert.DoesNotContain("data-countdown", html);
     }
 

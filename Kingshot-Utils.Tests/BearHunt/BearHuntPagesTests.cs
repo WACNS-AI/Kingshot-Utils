@@ -294,7 +294,7 @@ public class BearHuntPagesTests
 
         var detail = await (await visitor.GetAsync($"/bear-hunt/{hunt.Id}")).Content.ReadAsStringAsync();
         Assert.Contains("Good run", detail);
-        var boRow = Regex.Match(detail, "<tr data-hunt-entry=\"name:bo\">(.*?)</tr>", RegexOptions.Singleline).Groups[1].Value;
+        var boRow = Regex.Match(detail, "<tr [^>]*data-hunt-entry=\"name:bo\"[^>]*>(.*?)</tr>", RegexOptions.Singleline).Groups[1].Value;
         Assert.Contains("—", boRow);
         Assert.DoesNotContain(">0<", boRow);
         Assert.Equal(HttpStatusCode.NotFound, (await visitor.GetAsync("/bear-hunt/999999")).StatusCode);

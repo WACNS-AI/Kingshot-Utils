@@ -40,7 +40,7 @@
         <p class="notice-text">@(polling is null ? L[$"Problem.{Model}"] : L["Problem.Fetching"])</p>
         @if (pending)
         {
-            <button type="button" class="btn btn-outline-primary btn-sm notice-action" data-reload hidden>@L["Problem.Reload"]</button>
+            <button type="button" kc-button="secondary" kc-size="sm" class="notice-action" data-reload hidden>@L["Problem.Reload"]</button>
         }
     </div>
 }

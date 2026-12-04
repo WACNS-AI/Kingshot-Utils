@@ -78,7 +78,7 @@
         }
         @if (Model.IsStale)
         {
-            <span class="badge badge-stale">@L["Data.MayBeOutdated"]</span>
+            <span class="kc-chip kc-chip--ember" data-status-stale>@L["Data.MayBeOutdated"]</span>
         }
         @if (decision is not null && Model.ResourceKey is { } key)
         {
@@ -89,7 +89,7 @@
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="resourceKey" value="@key" />
                     <input type="hidden" name="returnUrl" value="@returnUrl" />
-                    <button type="submit" class="btn btn-outline-primary btn-sm data-status-refresh" data-refresh data-busy-label="@L["Data.Refreshing"]">@L["Data.Refresh"]</button>
+                    <button type="submit" kc-button="secondary" kc-size="sm" class="data-status-refresh" data-refresh data-busy-label="@L["Data.Refreshing"]">@L["Data.Refresh"]</button>
                 </form>
             }
             else if (decision.Reason == RefreshBlock.NotAllowed && await Access.GateAsync(RefreshService.Feature, Context.RequestAborted) is { } refreshGate and not Kingshot_Utils.Access.FeatureGate.Allowed)
@@ -100,12 +100,12 @@
                     @* No sign-in provider is on: the link would go nowhere, so there is nothing to offer. *@
                     if (AuthProviders.GetAll().Any(p => p.Enabled))
                     {
-                        <a class="btn btn-outline-primary btn-sm data-status-refresh" data-refresh-signin href="/signin?returnUrl=@Uri.EscapeDataString(returnUrl)">@L["Data.RefreshSignIn"]</a>
+                        <a kc-button="secondary" kc-size="sm" class="data-status-refresh" data-refresh-signin href="/signin?returnUrl=@Uri.EscapeDataString(returnUrl)">@L["Data.RefreshSignIn"]</a>
                     }
                 }
                 else if (refreshGate is Kingshot_Utils.Access.FeatureGate.NeedsPlan needsPlan)
                 {
-                    <a class="btn btn-outline-primary btn-sm data-status-refresh" data-refresh-plan href="/plans" dir="auto">@string.Format(L["FeatureGate.Plan"].Value, needsPlan.PlanName)</a>
+                    <a kc-button="secondary" kc-size="sm" class="data-status-refresh" data-refresh-plan href="/plans" dir="auto">@string.Format(L["FeatureGate.Plan"].Value, needsPlan.PlanName)</a>
                 }
             }
             else

@@ -33,7 +33,6 @@ public class NoBootstrapTests
             "table",
             "table-responsive",
             "visually-hidden",
-            "badge",
             "alert",
         };
 
