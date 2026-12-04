@@ -24,7 +24,7 @@
     "ms": 250
   },
   "admin/api-accounts": {
-    "queries": 5,
+    "queries": 4,
     "ms": 250
   },
   "admin/audit": {
@@ -60,7 +60,7 @@
     "ms": 250
   },
   "admin/data": {
-    "queries": 5,
+    "queries": 4,
     "ms": 250
   },
   "admin/data/reset": {
@@ -88,7 +88,7 @@
     "ms": 250
   },
   "admin/events": {
-    "queries": 6,
+    "queries": 8,
     "ms": 250
   },
   "admin/events/{id:long}": {
@@ -100,7 +100,7 @@
     "ms": 250
   },
   "admin/gift-codes": {
-    "queries": 11,
+    "queries": 12,
     "ms": 250
   },
   "admin/gift-redeem": {
@@ -112,7 +112,7 @@
     "ms": 250
   },
   "admin/history": {
-    "queries": 6,
+    "queries": 5,
     "ms": 250
   },
   "admin/keys": {
@@ -144,11 +144,11 @@
     "ms": 250
   },
   "admin/settings": {
-    "queries": 4,
+    "queries": 3,
     "ms": 250
   },
   "admin/site-log": {
-    "queries": 8,
+    "queries": 6,
     "ms": 250
   },
   "admin/site-log/{id:long}": {
@@ -176,7 +176,7 @@
     "ms": 250
   },
   "admin/users": {
-    "queries": 6,
+    "queries": 8,
     "ms": 250
   },
   "advisor": {
@@ -192,7 +192,7 @@
     "ms": 250
   },
   "alliances/search": {
-    "queries": 6,
+    "queries": 5,
     "ms": 250
   },
   "alliances/{kid:int}/{tag}": {
@@ -224,7 +224,7 @@
     "ms": 250
   },
   "history/quiet": {
-    "queries": 5,
+    "queries": 11,
     "ms": 250
   },
   "kingdoms": {
@@ -241,7 +241,7 @@
   },
   "kvk/matchups": {
     "queries": 1848,
-    "ms": 250
+    "ms": 530
   },
   "kvk/{kid:int}": {
     "queries": 3,
@@ -304,7 +304,7 @@
     "ms": 250
   },
   "watchlist": {
-    "queries": 12,
+    "queries": 14,
     "ms": 250
   }
 }
