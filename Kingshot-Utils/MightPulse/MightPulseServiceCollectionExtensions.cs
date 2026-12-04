@@ -34,7 +34,7 @@ public static class MightPulseServiceCollectionExtensions
         services.AddSingleton<ApiCallLog>();
         services.AddHostedService(sp => sp.GetRequiredService<ApiCallLog>());
         services.AddSingleton<IMightPulseClientFactory, MightPulseClientFactory>();
-        services.AddSingleton<History.SnapshotRecorder>();
+        services.AddSingleton<Kingshot_Utils.Features.History.SnapshotRecorder>();
         services.AddSingleton<Storage.StoredResourceStore>();
         services.AddSingleton<Storage.StoredResourceSummary>();
         services.AddSingleton<Storage.BackgroundRefreshQueue>(sp => new Storage.BackgroundRefreshQueue(

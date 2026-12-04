@@ -2,7 +2,7 @@ using System.Globalization;
 using Kingshot_Utils.Paging;
 using Kingshot_Utils.Settings;
 
-namespace Kingshot_Utils.History;
+namespace Kingshot_Utils.Features.History;
 
 /// <summary>
 /// The quiet list's paging: one page number per group (null = the group's page was not asked for), the alliance-page
@@ -20,7 +20,7 @@ public sealed class HistoryService(
     WatchlistStore watchlist,
     ISiteSettingsService settings,
     TimeProvider time,
-    Events.SignupService? signups = null
+    Kingshot_Utils.Events.SignupService? signups = null
 )
 {
     public const int TrendDays = 90;
@@ -442,7 +442,7 @@ public sealed class HistoryService(
             .Where(m => m.Member.GovernorId is not null)
             .Select(m => m.Member.GovernorId!.Value.ToString(CultureInfo.InvariantCulture))
             .ToList();
-        IReadOnlyDictionary<string, Events.Reliability> reliability = new Dictionary<string, Events.Reliability>();
+        IReadOnlyDictionary<string, Kingshot_Utils.Events.Reliability> reliability = new Dictionary<string, Kingshot_Utils.Events.Reliability>();
         if (signups is not null && gids.Count > 0)
         {
             var min = Math.Max(1, s.EventReliabilityMinEvents);

@@ -57,7 +57,7 @@
     <span class="kc-sheen" aria-hidden="true"></span>
     @{
         var showQuiet = (await SiteSettings.GetAsync(Context.RequestAborted)).QuietMembersAnyAlliance
-            && await Access.GateAsync(Kingshot_Utils.History.HistoryFeatures.Quiet, Context.RequestAborted) is not Kingshot_Utils.Access.FeatureGate.Hidden;
+            && await Access.GateAsync(Kingshot_Utils.Features.History.HistoryFeatures.Quiet, Context.RequestAborted) is not Kingshot_Utils.Access.FeatureGate.Hidden;
         Func<object?, IHtmlContent> flagPicture = @<partial name="_ProfileImage" model="@((a.FlagUrl!, "profile-avatar alliance-flag", Model.FullImageAllowed))" />;
         Func<object?, IHtmlContent> name =
             @<text>
@@ -98,7 +98,7 @@
             </text>;
         Func<object?, IHtmlContent> actions =
             @<text>
-                @await Component.InvokeAsync("WatchButton", new { kind = Kingshot_Utils.History.WatchKind.Alliance, kid = a.Kid, tag = a.Tag, aid = a.Aid })
+                @await Component.InvokeAsync("WatchButton", new { kind = Kingshot_Utils.Features.History.WatchKind.Alliance, kid = a.Kid, tag = a.Tag, aid = a.Aid })
                 @if (compareAllowed)
                 {
                     <a kc-button="ghost" class="sc-compare" href="@compareHref">@L["Alliances.CompareWith"]</a>

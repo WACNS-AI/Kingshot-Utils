@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace Kingshot_Utils.History;
+namespace Kingshot_Utils.Features.History;
 
 /// <summary>Polylines for a trend in a 100 × 32 viewBox: days left to right, values bottom to top; a null value breaks the line.</summary>
 public static class TrendPath

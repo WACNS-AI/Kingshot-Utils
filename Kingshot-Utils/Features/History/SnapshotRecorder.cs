@@ -7,7 +7,7 @@ using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
 using Kingshot_Utils.MightPulse.Storage;
 
-namespace Kingshot_Utils.History;
+namespace Kingshot_Utils.Features.History;
 
 /// <summary>
 /// Turns every saved MightPulse copy into history rows, the way <see cref="Search.SearchIndex"/> turns it into search rows:

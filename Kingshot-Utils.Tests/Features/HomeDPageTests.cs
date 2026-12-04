@@ -8,7 +8,7 @@ using Kingshot_Utils.Events;
 using Kingshot_Utils.Features.Home;
 using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Features.GiftCodes.Redeem;
-using Kingshot_Utils.History;
+using Kingshot_Utils.Features.History;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
 using Kingshot_Utils.Settings;

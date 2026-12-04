@@ -2,19 +2,12 @@ using Kingshot_Utils.Access;
 using Kingshot_Utils.Accounts;
 using Kingshot_Utils.Admin;
 using Kingshot_Utils.Audit;
-using Kingshot_Utils.History;
 using Kingshot_Utils.Localization;
 using Kingshot_Utils.Paging;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Kingshot_Utils.Controllers;
-
-/// <summary>One row of the watchlist page.</summary>
-public sealed record WatchRowVm(WatchEntry Entry, string? Name, long? Power, long? Change7d);
-
-/// <summary>The two paged lists: each kind has its own page and its own <c>ap</c> / <c>pp</c> parameter.</summary>
-public sealed record WatchlistPageVm(Paged<WatchRowVm> Alliances, Paged<WatchRowVm> Players, bool CanManage);
+namespace Kingshot_Utils.Features.History.Controllers;
 
 /// <summary>The site-wide watchlist: anyone may view it (Feature access), only the history manager (the owner) adds or removes.</summary>
 [Route("watchlist")]

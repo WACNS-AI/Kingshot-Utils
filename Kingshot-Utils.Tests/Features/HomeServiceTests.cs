@@ -13,7 +13,7 @@ using Kingshot_Utils.Features.Players;
 using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Features.GiftCodes.Redeem;
 using Kingshot_Utils.Features.GiftCodes.Runs;
-using Kingshot_Utils.History;
+using Kingshot_Utils.Features.History;
 using Kingshot_Utils.Localization;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;

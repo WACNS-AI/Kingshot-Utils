@@ -3,7 +3,7 @@ using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Storage;
 using Kingshot_Utils.Settings;
 
-namespace Kingshot_Utils.History;
+namespace Kingshot_Utils.Features.History;
 
 /// <summary>
 /// Once per UTC day, from <see cref="SiteSettings.SnapshotHourUtc"/>, makes sure the tracked set has a snapshot for

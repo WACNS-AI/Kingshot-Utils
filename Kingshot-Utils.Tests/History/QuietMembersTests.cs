@@ -1,7 +1,7 @@
 using System.Net;
 using System.Text.RegularExpressions;
 using Kingshot_Utils.Events;
-using Kingshot_Utils.History;
+using Kingshot_Utils.Features.History;
 using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.Admin;
 using Kingshot_Utils.Tests.Infrastructure;

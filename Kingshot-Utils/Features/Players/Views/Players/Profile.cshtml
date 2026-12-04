@@ -86,7 +86,7 @@
             @<text>
                 @if (long.TryParse(p.GovernorId, NumberStyles.None, CultureInfo.InvariantCulture, out var watchGid))
                 {
-                    @await Component.InvokeAsync("WatchButton", new { kind = Kingshot_Utils.History.WatchKind.Player, governorId = watchGid, uid = p.Uid })
+                    @await Component.InvokeAsync("WatchButton", new { kind = Kingshot_Utils.Features.History.WatchKind.Player, governorId = watchGid, uid = p.Uid })
                 }
             </text>;
     }

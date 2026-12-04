@@ -1,7 +1,7 @@
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Paging;
 
-namespace Kingshot_Utils.History;
+namespace Kingshot_Utils.Features.History;
 
 public static class WatchKind
 {

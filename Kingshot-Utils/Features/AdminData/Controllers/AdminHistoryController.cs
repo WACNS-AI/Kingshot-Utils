@@ -1,6 +1,6 @@
 using Kingshot_Utils.Admin;
 using Kingshot_Utils.Features.AdminData;
-using Kingshot_Utils.History;
+using Kingshot_Utils.Features.History;
 using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;

@@ -1,6 +1,6 @@
 using Kingshot_Utils.Paging;
 
-namespace Kingshot_Utils.History;
+namespace Kingshot_Utils.Features.History;
 
 /// <summary>A line for the server-drawn trend: points oldest first, nulls break the line.</summary>
 public sealed record TrendVm(IReadOnlyList<Point> Points, string LabelKey);
@@ -40,7 +40,7 @@ public sealed record AllianceHistoryVm(
 public sealed record KingdomHistoryVm(TrendVm Power, long? Change7d, long? Change30d, DateOnly From, DateOnly To);
 
 /// <summary>One member on the quiet-members list, with event reliability when the owner marked enough attendance.</summary>
-public sealed record QuietMemberVm(MemberRef Member, long? Power, QuietResult Result, Events.Reliability? Reliability);
+public sealed record QuietMemberVm(MemberRef Member, long? Power, QuietResult Result, Kingshot_Utils.Events.Reliability? Reliability);
 
 /// <summary>An alliance the quiet list can show: the home alliance and watched ones.</summary>
 public sealed record QuietAllianceOption(int Kid, string Tag);

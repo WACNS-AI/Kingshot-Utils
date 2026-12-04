@@ -28,7 +28,7 @@ public sealed class StoredResourceStore(
     IMySqlDb db,
     Search.SearchIndex? searchIndex = null,
     Privacy.PlayerRemovals? removals = null,
-    History.SnapshotRecorder? snapshots = null
+    Kingshot_Utils.Features.History.SnapshotRecorder? snapshots = null
 )
 {
     private const string Columns =

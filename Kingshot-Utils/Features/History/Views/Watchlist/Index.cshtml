@@ -1,12 +1,12 @@
 @using System.Globalization
-@using Kingshot_Utils.Controllers
+@using Kingshot_Utils.Features.History
 @using Kingshot_Utils.Paging
 @model WatchlistPageVm
 @inject Kingshot_Utils.Access.IAccessService Access
 @{
     ViewData["Title"] = L["Watchlist.Title"].Value;
     var inv = CultureInfo.InvariantCulture;
-    var quiet = await Access.CanAsync(Kingshot_Utils.History.HistoryFeatures.Quiet, Context.RequestAborted);
+    var quiet = await Access.CanAsync(Kingshot_Utils.Features.History.HistoryFeatures.Quiet, Context.RequestAborted);
 }
 
 @{

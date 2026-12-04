@@ -1,8 +1,7 @@
 using Kingshot_Utils.Access;
-using Kingshot_Utils.History;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Kingshot_Utils.ViewComponents;
+namespace Kingshot_Utils.Features.History;
 
 /// <summary>
 /// The history section of a player, alliance or kingdom page. Nothing is rendered when the feature is off for this visitor,

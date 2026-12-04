@@ -1,4 +1,4 @@
-namespace Kingshot_Utils.History;
+namespace Kingshot_Utils.Features.History;
 
 /// <summary>Feature access keys (Admin → Feature access) for history.</summary>
 public static class HistoryFeatures

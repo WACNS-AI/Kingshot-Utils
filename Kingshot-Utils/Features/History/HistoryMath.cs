@@ -1,4 +1,4 @@
-namespace Kingshot_Utils.History;
+namespace Kingshot_Utils.Features.History;
 
 /// <summary>One value of a series on one snapshot day; null when the snapshot did not carry it.</summary>
 public sealed record Point(DateOnly Day, long? Value);

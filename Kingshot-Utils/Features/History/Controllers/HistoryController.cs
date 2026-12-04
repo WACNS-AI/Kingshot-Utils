@@ -1,9 +1,8 @@
 using Kingshot_Utils.Access;
-using Kingshot_Utils.History;
 using Kingshot_Utils.Localization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Kingshot_Utils.Controllers;
+namespace Kingshot_Utils.Features.History.Controllers;
 
 /// <summary>History pages that are not part of a player, alliance or kingdom page.</summary>
 [Route("history")]

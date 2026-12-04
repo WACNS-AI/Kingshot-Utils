@@ -1,7 +1,7 @@
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Settings;
 
-namespace Kingshot_Utils.History;
+namespace Kingshot_Utils.Features.History;
 
 public sealed record PlayerDay(
     DateOnly Day,
