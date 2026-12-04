@@ -7,6 +7,7 @@ using Kingshot_Utils.Features.AdminSite.Controllers;
 using Kingshot_Utils.Features.Advisor.Controllers;
 using Kingshot_Utils.Features.GiftCodes.Controllers;
 using Kingshot_Utils.Features.Home.Controllers;
+using Kingshot_Utils.Features.Refresh.Controllers;
 using Kingshot_Utils.Tests.Infrastructure;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;

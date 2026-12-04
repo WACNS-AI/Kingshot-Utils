@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Kingshot_Utils.Controllers;
+namespace Kingshot_Utils.Features.Language.Controllers;
 
 [Route("language")]
 public sealed class LanguageController(SafeSiteSettings settings) : Controller

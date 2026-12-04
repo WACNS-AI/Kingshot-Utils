@@ -240,7 +240,7 @@ public class SiteCssTests
         var layout = Layout;
         Assert.DoesNotContain("data-bs-", layout);
         Assert.Contains("color-scheme: dark;", Source("02-reboot.css")); // native controls and scrollbars draw dark
-        Assert.Contains("<meta name=\"theme-color\" content=\"@Kingshot_Utils.Controllers.BrandController.ThemeColor\"", layout);
+        Assert.Contains("<meta name=\"theme-color\" content=\"@Kingshot_Utils.Features.SitePages.Controllers.BrandController.ThemeColor\"", layout);
         Assert.DoesNotContain("#1F2D45", layout);
     }
 
