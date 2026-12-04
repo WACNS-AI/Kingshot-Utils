@@ -33,7 +33,8 @@ public sealed class SignInJourney(JourneySite site, Browser browser)
                 await journey.GotoAsync("/account");
                 await Expect(page.GetByRole(AriaRole.Heading, new() { Name = SeededSite.UserName, Exact = true, Level = 1 })).ToBeVisibleAsync();
 
-                await page.GetByRole(AriaRole.Button, new() { Name = journey.Pick($"Account menu: {SeededSite.UserName}", $"قائمة الحساب: {SeededSite.UserName}") })
+                // The account button is the <summary> of a native details menu, so it is found by its label rather than a button role.
+                await page.GetByLabel(journey.Pick($"Account menu: {SeededSite.UserName}", $"قائمة الحساب: {SeededSite.UserName}"), new() { Exact = true })
                     .ClickAsync();
                 await page.GetByRole(AriaRole.Button, new() { Name = journey.Pick("Sign out", "تسجيل الخروج"), Exact = true }).ClickAsync();
 
