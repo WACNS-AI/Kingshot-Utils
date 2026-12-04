@@ -1,5 +1,4 @@
-/* ==== kc batch 6: gifts, watchlist, quiet ==== */
-
+/* Gift codes, watchlist and quiet states */
 /* Gift codes: a grid of equal-height cards, each code the whole copy button. */
 .kc-codes {
   display: grid;
@@ -229,6 +228,4 @@
   font-size: var(--ks-text-sm);
   color: var(--ks-text-mute);
 }
-
-/* ==== end kc batch 6 ==== */
 

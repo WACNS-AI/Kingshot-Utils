@@ -21,6 +21,17 @@ public class SiteCssTests
 
     private static string CssPath => Path.Combine(RepoRoot(), "Kingshot-Utils", "wwwroot", "css", "site.css");
 
+    /// <summary>One file under wwwroot/css/src: the rules of one page area, as the build step concatenates them into site.css.</summary>
+    internal static string Source(string name) =>
+        File.ReadAllText(Path.Combine(RepoRoot(), "Kingshot-Utils", "wwwroot", "css", "src", name));
+
+    /// <summary>The source files in the order the build concatenates them (later files win at equal specificity).</summary>
+    internal static string[] SourceOrder() =>
+        File.ReadAllLines(Path.Combine(RepoRoot(), "Kingshot-Utils", "wwwroot", "css", "src", "_order.txt"))
+            .Select(l => l.Trim())
+            .Where(l => l.Length > 0)
+            .ToArray();
+
     private static string Layout => File.ReadAllText(Path.Combine(RepoRoot(), "Kingshot-Utils", "Views", "Shared", "_Layout.cshtml"));
 
     private static readonly Regex RootBlock = new(@":root\s*\{([^}]*)\}", RegexOptions.Compiled);
@@ -318,42 +329,22 @@ public class SiteCssTests
         Assert.Contains("transform", body);
     }
 
-    private const string BatchOpen = "/* ==== kc batch 1b: lists and page weight ==== */";
-    private const string BatchClose = "/* ==== end kc batch 1b ==== */";
+    private static string BatchBlock => Source("20-kc-lists.css");
 
-    private static string BatchBlock
-    {
-        get
-        {
-            var css = SiteCss;
-            var start = css.IndexOf(BatchOpen, StringComparison.Ordinal);
-            var end = css.IndexOf(BatchClose, StringComparison.Ordinal);
-            Assert.True(start >= 0 && end > start, "batch 1b block markers missing or out of order");
-            return css[start..(end + BatchClose.Length)];
-        }
-    }
-
-    /// <summary>A later batch's own marked block (batch 5 is appended after 1b).</summary>
-    private static readonly Regex LaterBatch = new(
-        @"/\* ==== kc batch \d[^*]*\*/.*?/\* ==== end kc batch [^*]*\*/",
-        RegexOptions.Singleline | RegexOptions.Compiled
-    );
-
+    /// <summary>
+    /// The area sources are the tail of the build order, in the order the old batch blocks followed each other (a later
+    /// area overrides an earlier one at equal specificity), and no batch marker is left in the output.
+    /// </summary>
     [Fact]
-    public void Batch_1b_block_is_marked_once_and_later_blocks_are_marked()
+    public void Area_sources_keep_their_cascade_order_and_carry_no_batch_markers()
     {
-        var css = SiteCss;
-        Assert.Equal(1, Regex.Matches(css, Regex.Escape(BatchOpen)).Count);
-        Assert.Equal(1, Regex.Matches(css, Regex.Escape(BatchClose)).Count);
-        // Later batches add their own marked blocks after this one; nothing unmarked may follow it.
-        var after = css[(css.IndexOf(BatchClose, StringComparison.Ordinal) + BatchClose.Length)..];
-        var unmarked = Regex.Replace(
-            after,
-            @"/\* ==== kc batch [^*]*==== \*/.*?/\* ==== end kc batch [^*]*==== \*/",
-            "",
-            RegexOptions.Singleline
-        );
-        Assert.Empty(unmarked.Trim());
+        string[] areas =
+        [
+            "20-kc-kvk.css", "20-kc-lists.css", "20-kc-admin-shell.css", "20-kc-events.css", "20-kc-home.css",
+            "20-kc-scout.css", "20-kc-account-system.css", "20-kc-gifts.css", "20-kc-job-status.css",
+        ];
+        Assert.Equal(areas, SourceOrder().TakeLast(areas.Length).ToArray());
+        Assert.DoesNotContain("kc batch", SiteCss);
     }
 
     [Fact]
@@ -373,12 +364,10 @@ public class SiteCssTests
     }
 
     [Fact]
-    public void Batch6_block_is_delimited_and_last()
+    public void Gifts_source_holds_the_gift_code_rules_and_is_listed_once()
     {
-        var css = File.ReadAllText(CssPath);
-        var start = css.IndexOf("/* ==== kc batch 6: gifts, watchlist, quiet ==== */", StringComparison.Ordinal);
-        var end = css.IndexOf("/* ==== end kc batch 6 ==== */", StringComparison.Ordinal);
-        Assert.True(start > 0 && end > start);
+        Assert.Equal(1, SourceOrder().Count(n => n == "20-kc-gifts.css"));
+        Assert.Contains(".kc-code-text", Source("20-kc-gifts.css"));
     }
 
     [Fact]
@@ -418,20 +407,7 @@ public class SiteCssTests
         Assert.Matches(@"\.kc-panel\.kc-fold\s*\{\s*padding:\s*0\s*;?\s*\}", BatchBlock);
     }
 
-    private const string AdminOpen = "/* ==== kc batch 8: admin shell ==== */";
-    private const string AdminClose = "/* ==== end kc batch 8 ==== */";
-
-    private static string AdminBlock
-    {
-        get
-        {
-            var css = SiteCss;
-            var start = css.IndexOf(AdminOpen, StringComparison.Ordinal);
-            var end = css.IndexOf(AdminClose, StringComparison.Ordinal);
-            Assert.True(start >= 0 && end > start, "batch 8 block markers missing or out of order");
-            return css[start..(end + AdminClose.Length)];
-        }
-    }
+    private static string AdminBlock => Source("20-kc-admin-shell.css");
 
     /// <summary>The body of the first top-level rule whose selector is exactly <paramref name="selector"/>.</summary>
     private static string RuleBody(string css, string selector)
@@ -474,14 +450,9 @@ public class SiteCssTests
     }
 
     [Fact]
-    public void Admin_batch_block_is_delimited()
+    public void Admin_shell_source_is_listed_once()
     {
-        var css = SiteCss;
-        Assert.Equal(1, Regex.Matches(css, Regex.Escape(AdminOpen)).Count);
-        Assert.Equal(1, Regex.Matches(css, Regex.Escape(AdminClose)).Count);
-        // Later batches append their own marked blocks after this one; nothing unmarked may follow it.
-        var after = css[(css.IndexOf(AdminClose, StringComparison.Ordinal) + AdminClose.Length)..];
-        Assert.Empty(Regex.Replace(after, @"/\* ==== kc batch [^*]*==== \*/.*?/\* ==== end kc batch [^*]*==== \*/", "", RegexOptions.Singleline).Trim());
+        Assert.Equal(1, SourceOrder().Count(n => n == "20-kc-admin-shell.css"));
     }
 
     [Fact]
@@ -529,20 +500,7 @@ public class SiteCssTests
         Assert.Matches(@"\.admin-actionbar\s*\{[^}]*inset-block-end:\s*12px", wide);
     }
 
-    private const string KvkOpen = "/* ==== kc batch 4: kvk ==== */";
-    private const string KvkClose = "/* ==== end kc batch 4 ==== */";
-
-    private static string KvkBlock
-    {
-        get
-        {
-            var css = SiteCss;
-            var start = css.IndexOf(KvkOpen, StringComparison.Ordinal);
-            var end = css.IndexOf(KvkClose, StringComparison.Ordinal);
-            Assert.True(start >= 0 && end > start, "batch 4 block markers missing or out of order");
-            return css[start..(end + KvkClose.Length)];
-        }
-    }
+    private static string KvkBlock => Source("20-kc-kvk.css");
 
     [Theory]
     [InlineData(".kvk-sides")]
@@ -567,20 +525,7 @@ public class SiteCssTests
         Assert.DoesNotMatch(@"#[0-9A-Fa-f]{3,8}\b|\brgba?\(", Regex.Replace(block, @"var\([^)]*\)", ""));
     }
 
-    private const string Batch2Open = "/* ==== kc batch 2: home ==== */";
-    private const string Batch2Close = "/* ==== end kc batch 2 ==== */";
-
-    private static string Batch2Block
-    {
-        get
-        {
-            var css = SiteCss;
-            var start = css.IndexOf(Batch2Open, StringComparison.Ordinal);
-            var end = css.IndexOf(Batch2Close, StringComparison.Ordinal);
-            Assert.True(start >= 0 && end > start, "site.css has no kc batch 2 block");
-            return css[start..(end + Batch2Close.Length)];
-        }
-    }
+    private static string Batch2Block => Source("20-kc-home.css");
 
     /// <summary>Every Razor view in Views/Home, as one string.</summary>
     private static string HomeViews =>
@@ -595,13 +540,9 @@ public class SiteCssTests
     private static bool HasSelector(string css, string className) => Regex.IsMatch(css, Regex.Escape("." + className) + @"(?![\w-])");
 
     [Fact]
-    public void Batch_2_block_exists_once_and_is_followed_only_by_delimited_batches()
+    public void Home_source_is_listed_once()
     {
-        var css = SiteCss;
-        Assert.Equal(1, Regex.Matches(css, Regex.Escape(Batch2Open)).Count);
-        Assert.Equal(1, Regex.Matches(css, Regex.Escape(Batch2Close)).Count);
-        var after = css[(css.IndexOf(Batch2Close, StringComparison.Ordinal) + Batch2Close.Length)..];
-        Assert.Empty(Regex.Replace(after, @"/\* ==== kc batch [^*]*==== \*/.*?/\* ==== end kc batch [^*]*==== \*/", "", RegexOptions.Singleline).Trim());
+        Assert.Equal(1, SourceOrder().Count(n => n == "20-kc-home.css"));
     }
 
     [Fact]
@@ -665,36 +606,12 @@ public class SiteCssTests
     }
 
     [Fact]
-    public void Batch_2_block_stops_motion_under_reduced_motion()
+    public void Home_motion_stops_under_reduced_motion()
     {
         Assert.Matches(@"@media \(prefers-reduced-motion: reduce\)\s*\{[\s\S]*?animation:\s*none", Batch2Block);
     }
-    private const string Batch3Open = "/* ==== kc batch 3: scout ==== */";
-    private const string Batch3Close = "/* ==== end kc batch 3 ==== */";
 
-    private static string Batch3Block
-    {
-        get
-        {
-            var css = SiteCss;
-            var start = css.IndexOf(Batch3Open, StringComparison.Ordinal);
-            var end = css.IndexOf(Batch3Close, StringComparison.Ordinal);
-            Assert.True(start >= 0 && end > start, "batch 3 block markers missing or out of order");
-            return css[start..(end + Batch3Close.Length)];
-        }
-    }
-
-    [Fact]
-    public void Batch3_block_is_delimited_and_at_the_end()
-    {
-        var css = SiteCss;
-        Assert.Equal(1, Regex.Matches(css, Regex.Escape(Batch3Open)).Count);
-        Assert.Equal(1, Regex.Matches(css, Regex.Escape(Batch3Close)).Count);
-        Assert.True(css.IndexOf(Batch3Open, StringComparison.Ordinal) < css.IndexOf(Batch3Close, StringComparison.Ordinal));
-        var after = css[(css.IndexOf(Batch3Close, StringComparison.Ordinal) + Batch3Close.Length)..];
-        // Only other batch blocks may follow the scout block.
-        Assert.DoesNotMatch(@"/\* ==== (?!kc batch |end kc batch )", after);
-    }
+    private static string Batch3Block => Source("20-kc-scout.css");
 
     [Fact]
     public void Batch3_block_has_no_raw_colours()
@@ -713,9 +630,10 @@ public class SiteCssTests
         var normalized = Regex.Replace(SiteCss, @"\s+", " ");
         var rule = normalized.IndexOf(global, StringComparison.Ordinal);
         Assert.True(rule >= 0, "the global reduced-motion rule is missing");
+        // It comes before the whole scout block, so it covers the scout motion as well.
         Assert.True(
-            rule < normalized.IndexOf(Batch3Close, StringComparison.Ordinal),
-            "the global reduced-motion rule must precede the end of the file"
+            rule < normalized.IndexOf(Regex.Replace(Batch3Block, @"\s+", " ").Trim(), StringComparison.Ordinal),
+            "the global reduced-motion rule must precede the scout rules"
         );
     }
 

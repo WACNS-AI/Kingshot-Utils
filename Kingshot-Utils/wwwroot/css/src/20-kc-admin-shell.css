@@ -1,4 +1,4 @@
-/* ==== kc batch 8: admin shell ==== */
+/* The owner page shell: rail, sheet, panel header, Overview tiles, action bar */
 /* The owner page: a rail on wide screens, a top sheet on narrow ones, a panel header, Overview tiles, a sticky action bar. */
 
 /* Shell placement: one column below 992px; a rail beside the page from 992px. */
@@ -125,7 +125,6 @@
   outline: 2px solid var(--ks-focus);
   outline-offset: 2px;
 }
-
 
 .admin-sheet-toggle {
   display: flex;
@@ -436,4 +435,3 @@
   margin-block-start: 16px;
 }
 
-/* ==== end kc batch 8 ==== */

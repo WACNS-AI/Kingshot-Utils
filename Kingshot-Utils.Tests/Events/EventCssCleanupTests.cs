@@ -4,12 +4,11 @@ namespace Kingshot_Utils.Tests.Events;
 
 /// <summary>
 /// Batch 5 removes the event CSS that no page uses any more. These checks pin the removed selectors and keep the
-/// batch-5 block in site.css delimited by exactly one start and one end marker.
+/// events source file (wwwroot/css/src/20-kc-events.css) listed once in the build order.
 /// </summary>
 public class EventCssCleanupTests
 {
-    private const string BatchStart = "/* ==== kc batch 5: events ==== */";
-    private const string BatchEnd = "/* ==== end kc batch 5 ==== */";
+    private const string EventsSource = "20-kc-events.css";
 
     private static readonly string[] DeletedSelectors =
     {
@@ -43,11 +42,9 @@ public class EventCssCleanupTests
         var leftover = DeletedSelectors.Where(name => Regex.IsMatch(css, $@"\.{Regex.Escape(name)}(?![\w-])")).ToList();
         Assert.True(leftover.Count == 0, "still in site.css: " + string.Join(", ", leftover));
 
-        Assert.Equal(1, Regex.Matches(css, Regex.Escape(BatchStart)).Count);
-        Assert.Equal(1, Regex.Matches(css, Regex.Escape(BatchEnd)).Count);
-        Assert.True(
-            css.IndexOf(BatchStart, StringComparison.Ordinal) < css.IndexOf(BatchEnd, StringComparison.Ordinal),
-            "the batch-5 start marker must come before its end marker"
-        );
+        var cssDir = Path.Combine(RepoRoot(), "Kingshot-Utils", "wwwroot", "css", "src");
+        var order = File.ReadAllLines(Path.Combine(cssDir, "_order.txt")).Select(l => l.Trim());
+        Assert.Equal(1, order.Count(n => n == EventsSource));
+        Assert.True(File.Exists(Path.Combine(cssDir, EventsSource)), "the events source file is missing");
     }
 }

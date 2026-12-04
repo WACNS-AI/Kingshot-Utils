@@ -1,4 +1,4 @@
-/* ==== kc batch 4: kvk ==== */
+/* KvK pages (head to head, prep scores, result rows) */
 .kvk-hero { padding: 18px 16px 16px; }
 .kvk-hero--slim { padding-block: 14px; }
 .kvk-hero-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-block-end: 12px; }
@@ -91,5 +91,4 @@
   .h2h-row { grid-template-columns: 6rem 5.5rem minmax(0, 1fr) minmax(0, 1fr) 5.5rem; grid-template-areas: "label hval hbar obar oval"; align-items: center; }
   .kvk-pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-/* ==== end kc batch 4 ==== */
 

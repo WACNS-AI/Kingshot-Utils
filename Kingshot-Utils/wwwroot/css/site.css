@@ -4365,7 +4365,7 @@ a.chip::after {
   animation: kc-ember 5s linear infinite;
 }
 
-/* ==== kc batch 4: kvk ==== */
+/* KvK pages (head to head, prep scores, result rows) */
 .kvk-hero { padding: 18px 16px 16px; }
 .kvk-hero--slim { padding-block: 14px; }
 .kvk-hero-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-block-end: 12px; }
@@ -4458,10 +4458,8 @@ a.chip::after {
   .h2h-row { grid-template-columns: 6rem 5.5rem minmax(0, 1fr) minmax(0, 1fr) 5.5rem; grid-template-areas: "label hval hbar obar oval"; align-items: center; }
   .kvk-pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-/* ==== end kc batch 4 ==== */
 
-/* ==== kc batch 1b: lists and page weight ==== */
-
+/* Lists, the pager, folds and page weight */
 /* The pager: a row summary above a list of links. Every control is at least 44px square. */
 .kc-pager {
   display: flex;
@@ -4611,9 +4609,7 @@ details[open] > .kc-fold-body {
   details[open] > .kc-fold-body { animation: none; }
 }
 
-/* ==== end kc batch 1b ==== */
-
-/* ==== kc batch 8: admin shell ==== */
+/* The owner page shell: rail, sheet, panel header, Overview tiles, action bar */
 /* The owner page: a rail on wide screens, a top sheet on narrow ones, a panel header, Overview tiles, a sticky action bar. */
 
 /* Shell placement: one column below 992px; a rail beside the page from 992px. */
@@ -4740,7 +4736,6 @@ details[open] > .kc-fold-body {
   outline: 2px solid var(--ks-focus);
   outline-offset: 2px;
 }
-
 
 .admin-sheet-toggle {
   display: flex;
@@ -5051,8 +5046,7 @@ details[open] > .kc-fold-body {
   margin-block-start: 16px;
 }
 
-/* ==== end kc batch 8 ==== */
-/* ==== kc batch 5: events ==== */
+/* Event pages */
 .kc-ev-counts { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-block: 12px; }
 .kc-ev-left { margin-inline-start: auto; font-family: var(--ks-font-mono); font-variant-numeric: tabular-nums; color: var(--ks-gold-bright); white-space: nowrap; }
 .kc-feed-row.kc-ev-row--plain { cursor: default; }
@@ -5070,9 +5064,8 @@ details[open] > .kc-fold-body {
 .kc-ev-form .form-control, .kc-ev-form .form-select { min-block-size: 44px; }
 .kc-ev-note { border: 1px solid color-mix(in srgb, var(--ks-info) 40%, var(--ks-line)); background: color-mix(in srgb, var(--ks-info) 8%, var(--ks-panel)); }
 [dir="rtl"] .kc-ev-arrow { display: inline-block; transform: scaleX(-1); }
-/* ==== end kc batch 5 ==== */
 
-/* ==== kc batch 2: home ==== */
+/* The home page */
 /* The War Room, the gift card, the intel feed and the tool tiles on Home. Colours come from the tokens only. */
 
 /* One column on phones. From 900px the War Room sits on the left and the gift card on the right; the find and you
@@ -5477,9 +5470,7 @@ ol.kc-feed {
   }
 }
 
-/* ==== end kc batch 2 ==== */
-
-/* ==== kc batch 3: scout ==== */
+/* Scout: search, profiles, compare */
 .sc-hub {
   margin-bottom: 16px;
 }
@@ -5947,9 +5938,7 @@ ol.kc-feed {
   line-height: inherit;
 }
 
-/* ==== end kc batch 3 ==== */
-
-/* ==== kc batch 7: account and system ==== */
+/* Account, plans, privacy and system pages */
 /* Account page. Tokens only; every class here is kc7-. */
 
 .kc7-acct {
@@ -6259,9 +6248,7 @@ ol.kc-feed {
   gap: 4px;
 }
 
-/* ==== end kc batch 7 ==== */
-/* ==== kc batch 6: gifts, watchlist, quiet ==== */
-
+/* Gift codes, watchlist and quiet states */
 /* Gift codes: a grid of equal-height cards, each code the whole copy button. */
 .kc-codes {
   display: grid;
@@ -6492,9 +6479,7 @@ ol.kc-feed {
   color: var(--ks-text-mute);
 }
 
-/* ==== end kc batch 6 ==== */
-
-/* ==== kc batch job-status panel ==== */
+/* The job status panel */
 .kc-jobs { margin-block: 16px; }
 .kc-job-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .kc-job { display: grid; gap: 8px; padding: 12px 14px; border: 1px solid var(--ks-line); border-radius: var(--ks-radius); background: var(--ks-panel); }
@@ -6520,4 +6505,3 @@ ol.kc-feed {
 .kc-job-confirm-body { display: grid; gap: 8px; max-inline-size: 22rem; padding: 10px 12px; border: 1px solid var(--ks-line); border-radius: var(--ks-radius); background: var(--ks-panel); }
 .kc-job-confirm-body p { margin: 0; }
 .kc-jobs-unknown { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
-/* ==== end kc batch job-status panel ==== */

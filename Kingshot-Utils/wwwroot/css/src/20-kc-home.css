@@ -1,4 +1,4 @@
-/* ==== kc batch 2: home ==== */
+/* The home page */
 /* The War Room, the gift card, the intel feed and the tool tiles on Home. Colours come from the tokens only. */
 
 /* One column on phones. From 900px the War Room sits on the left and the gift card on the right; the find and you
@@ -402,6 +402,4 @@ ol.kc-feed {
     animation: none;
   }
 }
-
-/* ==== end kc batch 2 ==== */
 

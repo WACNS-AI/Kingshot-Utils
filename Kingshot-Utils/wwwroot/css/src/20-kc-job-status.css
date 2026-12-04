@@ -1,4 +1,4 @@
-/* ==== kc batch job-status panel ==== */
+/* The job status panel */
 .kc-jobs { margin-block: 16px; }
 .kc-job-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .kc-job { display: grid; gap: 8px; padding: 12px 14px; border: 1px solid var(--ks-line); border-radius: var(--ks-radius); background: var(--ks-panel); }
@@ -24,4 +24,3 @@
 .kc-job-confirm-body { display: grid; gap: 8px; max-inline-size: 22rem; padding: 10px 12px; border: 1px solid var(--ks-line); border-radius: var(--ks-radius); background: var(--ks-panel); }
 .kc-job-confirm-body p { margin: 0; }
 .kc-jobs-unknown { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
-/* ==== end kc batch job-status panel ==== */

@@ -1,5 +1,4 @@
-/* ==== kc batch 1b: lists and page weight ==== */
-
+/* Lists, the pager, folds and page weight */
 /* The pager: a row summary above a list of links. Every control is at least 44px square. */
 .kc-pager {
   display: flex;
@@ -148,6 +147,4 @@ details[open] > .kc-fold-body {
   .kc-fold-chevron { transition: none; }
   details[open] > .kc-fold-body { animation: none; }
 }
-
-/* ==== end kc batch 1b ==== */
 

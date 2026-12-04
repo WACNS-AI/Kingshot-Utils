@@ -1,4 +1,4 @@
-/* ==== kc batch 7: account and system ==== */
+/* Account, plans, privacy and system pages */
 /* Account page. Tokens only; every class here is kc7-. */
 
 .kc7-acct {
@@ -308,4 +308,3 @@
   gap: 4px;
 }
 
-/* ==== end kc batch 7 ==== */
