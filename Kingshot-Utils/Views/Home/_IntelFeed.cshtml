@@ -46,10 +46,14 @@
     var now = DateTime.UtcNow;
 }
 <section class="kc-panel" data-section="feed" aria-labelledby="feed-title">
-    <h2 id="feed-title" class="section-head"><span class="kc-live" aria-hidden="true"></span> @L["HomeKc.Feed.Title"]</h2>
+    <div class="kc-panel-head">
+        <h2 id="feed-title" class="kc-panel-title kc-home-live"><span class="kc-live" aria-hidden="true"></span> @L["HomeKc.Feed.Title"]</h2>
+    </div>
     @if (Model.Feed.Count == 0)
     {
-        <p class="meta" data-feed-empty>@L["HomeKc.Feed.Empty"]</p>
+        <div data-feed-empty>
+            <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["HomeKc.Feed.Empty"].Value) { Icon = EmptyIcon.Inbox }' />
+        </div>
     }
     else
     {

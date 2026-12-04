@@ -65,8 +65,6 @@
 .h2h-track--home .h2h-bar { background: linear-gradient(90deg, var(--ks-gold-deep), var(--ks-gold-bright)); border-start-start-radius: 4px; border-end-start-radius: 4px; }
 .h2h-track--opp .h2h-bar { background: linear-gradient(90deg, var(--ks-enemy), var(--ks-cat-crimson-bottom)); border-start-end-radius: 4px; border-end-end-radius: 4px; }
 
-.kvk-go-row { display: flex; flex-wrap: wrap; gap: 8px; }
-.kvk-go .form-control { min-block-size: 44px; max-inline-size: 12rem; }
 .kvk-empty { display: grid; gap: 10px; padding: 18px 16px; }
 .kvk-empty-icon { inline-size: 48px; block-size: 48px; }
 .kvk-empty-title { margin: 0; font-family: var(--ks-font-display); font-size: 1.2rem; color: var(--ks-gold-bright); }

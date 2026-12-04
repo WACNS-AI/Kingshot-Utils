@@ -1580,6 +1580,7 @@
   <data name="Admin.GiftRedeem.PauseReason.exits" xml:space="preserve"><value>كل الاتصالات في استراحة بعد ردود الإبطاء أو أعطال الوكلاء.</value></data>
   <data name="Admin.GiftRedeem.Exits" xml:space="preserve"><value>الاتصالات</value></data>
   <data name="Admin.GiftRedeem.ExitsHelp" xml:space="preserve"><value>منذ آخر تشغيل للموقع. يستريح الاتصال مدة تأخير إعادة المحاولة بعد ردّ إبطاء أو عطل في الوكيل، وتنتقل صفوفه إلى الاتصال التالي دون احتساب محاولة. الاستئناف يسمح بتجربة كل الاتصالات من جديد.</value></data>
+  <data name="Admin.GiftRedeem.ExitsHint" xml:space="preserve"><value>{0} اتصال، {1} في استراحة</value></data>
   <data name="Admin.GiftRedeem.Exit" xml:space="preserve"><value>الاتصال</value></data>
   <data name="Admin.GiftRedeem.ExitDirect" xml:space="preserve"><value>اتصال الخادم نفسه</value></data>
   <data name="Admin.GiftRedeem.ExitReady" xml:space="preserve"><value>جاهز</value></data>
@@ -2967,6 +2968,7 @@
   <data name="Admin.GiftRedeem.SyncRemoveQuestion" xml:space="preserve"><value>هل تريد إيقاف مزامنة هذا التحالف؟</value></data>
   <data name="Admin.GiftRedeem.StopQuestion" xml:space="preserve"><value>هل تريد إيقاف العملية؟ يبقى ما وجدته حتى الآن.</value></data>
   <data name="Admin.Field.CheckValue" xml:space="preserve"><value>تحقق من هذه القيمة.</value></data>
+  <data name="Events.Col.Event" xml:space="preserve"><value>الفعالية</value></data>
   <!-- advisor (stage 4, task 5) -->
   <data name="Advisor.Section.Governor" xml:space="preserve"><value>الحاكم</value></data>
   <data name="Advisor.Section.Buildings" xml:space="preserve"><value>المباني</value></data>

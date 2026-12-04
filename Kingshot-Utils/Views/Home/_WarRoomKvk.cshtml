@@ -38,7 +38,7 @@
         var oppLabel = k.OpponentKid is { } oppId ? L["Players.KingdomLink", Inv(oppId)].Value : L["Kvk.Bye"].Value;
         @if (k.Bye)
         {
-            <p class="meta home-note">@L["Kvk.ByeNote"]</p>
+            <p class="kc-home-note">@L["Kvk.ByeNote"]</p>
         }
         else if (k.ScoresAvailable)
         {
@@ -75,7 +75,7 @@
                                     KvkDayOutcome.Loss => "M4.5 4.5l7 7M11.5 4.5l-7 7",
                                     _ => "M3.5 6.2h9M3.5 9.8h9",
                                 };
-                                <svg class="home-day-mark" data-day-mark="@outcome" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false"><path d="@mark"/></svg>
+                                <svg class="kc-day-mark" data-day-mark="@outcome" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false"><path d="@mark"/></svg>
                             }
                             <span class="visually-hidden">@L["Kvk.DayN", d.Day.ToString(CultureInfo.CurrentCulture)]:
                                 @(d.Outcome != KvkDayOutcome.None ? L[$"Kvk.Outcome.{outcome}"] : L[d.Status == KvkDayStatus.InProgress ? "Kvk.Day.InProgress" : d.Status == KvkDayStatus.Ended ? "Kvk.Day.Ended" : "Kvk.Day.Soon"])</span>
@@ -86,16 +86,16 @@
         }
         else if (k.ScoresStatus == MightPulseStatus.NotFound)
         {
-            <p class="meta home-note" data-state="scores-not-published">@L["Kvk.ScoresNotPublished"]</p>
+            <p class="kc-home-note" data-state="scores-not-published">@L["Kvk.ScoresNotPublished"]</p>
         }
         else
         {
             <partial name="_ApiProblem" model="k.ScoresStatus" view-data="@FetchingViewData.For(ViewData, k.ScoresFetching?.Key)" />
         }
-        <div class="home-foot">
+        <div class="kc-home-foot">
             @* Without a cache age, the scores' own timestamp tells how old they are. *@
             <partial name="_DataStatus" model="kvkPage!.DataStatus with { AgeSeconds = kvkPage.AgeSeconds ?? (k.UpdatedAt is { } at ? (int?)Math.Max(0, (DateTimeOffset.UtcNow - at).TotalSeconds) : null) }" />
-            <a class="home-more" href="/kvk/@kid">@L["Home.OpenKvk"]</a>
+            <a kc-button="ghost" kc-size="sm" href="/kvk/@kid">@L["Home.OpenKvk"]</a>
         </div>
     }
 </div>

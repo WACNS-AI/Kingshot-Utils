@@ -1580,6 +1580,7 @@
   <data name="Admin.GiftRedeem.PauseReason.exits" xml:space="preserve"><value>Every connection is resting after slow-down answers or proxy failures.</value></data>
   <data name="Admin.GiftRedeem.Exits" xml:space="preserve"><value>Connections</value></data>
   <data name="Admin.GiftRedeem.ExitsHelp" xml:space="preserve"><value>Since the site last started. A connection rests for the retry delay after a slow-down answer or a proxy failure, and its rows move to the next connection without using up a retry. Resume lets every connection be tried again.</value></data>
+  <data name="Admin.GiftRedeem.ExitsHint" xml:space="preserve"><value>{0} connections, {1} resting</value></data>
   <data name="Admin.GiftRedeem.Exit" xml:space="preserve"><value>Connection</value></data>
   <data name="Admin.GiftRedeem.ExitDirect" xml:space="preserve"><value>Server's own connection</value></data>
   <data name="Admin.GiftRedeem.ExitReady" xml:space="preserve"><value>Ready</value></data>
@@ -2967,6 +2968,7 @@
   <data name="Admin.GiftRedeem.SyncRemoveQuestion" xml:space="preserve"><value>Stop syncing this alliance?</value></data>
   <data name="Admin.GiftRedeem.StopQuestion" xml:space="preserve"><value>Stop the run? What it found so far is kept.</value></data>
   <data name="Admin.Field.CheckValue" xml:space="preserve"><value>Check this value.</value></data>
+  <data name="Events.Col.Event" xml:space="preserve"><value>Event</value></data>
   <!-- advisor (stage 4, task 5) -->
   <data name="Advisor.Section.Governor" xml:space="preserve"><value>Governor</value></data>
   <data name="Advisor.Section.Buildings" xml:space="preserve"><value>Buildings</value></data>

@@ -156,18 +156,6 @@
 }
 
 /* Buttons that act on the page's data: two across on phones, a row on wider screens. */
-.btn.admin-btn-danger {
-  border-color: var(--ks-enemy);
-  color: var(--ks-enemy);
-}
-
-.btn.admin-btn-danger:hover,
-.btn.admin-btn-danger:active {
-  border-color: var(--ks-enemy);
-  background: var(--ks-enemy);
-  color: var(--ks-on-gold);
-}
-
 /* A label and a value per line, for small status facts inside a card. */
 /* A table inside a card runs edge to edge between two hairlines instead of nesting a second box. */
 .admin-card .panel {

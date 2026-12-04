@@ -22,7 +22,7 @@
 <section class="kc-hero kc-rise" aria-labelledby="compare-title">
     <span class="kc-sheen" aria-hidden="true"></span>
     @{
-        Func<object?, IHtmlContent> found = @<p class="meta compare-count">@L["Players.CompareFound", vm!.Rows.Count.ToString(CultureInfo.CurrentCulture), Model.Ids.Count.ToString(CultureInfo.CurrentCulture)]</p>;
+        Func<object?, IHtmlContent> found = @<p class="kc-small sc-count">@L["Players.CompareFound", vm!.Rows.Count.ToString(CultureInfo.CurrentCulture), Model.Ids.Count.ToString(CultureInfo.CurrentCulture)]</p>;
     }
     <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Players.CompareTitle"].Value) { TitleId = "compare-title", Below = vm is null ? null : found(null), Status = vm is null ? null : data.DataStatus }' />
 
@@ -33,14 +33,14 @@
     else
     {
 
-        <dl class="stat-strip" aria-label="@L["Players.CompareTitle"]">
-            <div class="stat sc-stat--lead" data-stat="total-power">
-                <dt>@L["Scout.Compare.TotalPower"]</dt>
-                <dd>@Html.CompactNumber(vm.TotalPower, nullMark: true)</dd>
+        <dl class="kc-stats sc-stats" aria-label="@L["Players.CompareTitle"]">
+            <div class="kc-stat sc-stat--lead" data-stat="total-power">
+                <dt class="kc-stat-label">@L["Scout.Compare.TotalPower"]</dt>
+                <dd class="kc-stat-value">@Html.CompactNumber(vm.TotalPower, nullMark: true)</dd>
             </div>
-            <div class="stat sc-stat--lead" data-stat="total-kills">
-                <dt>@L["Scout.Compare.TotalKills"]</dt>
-                <dd>@Html.CompactNumber(vm.TotalKills, nullMark: true)</dd>
+            <div class="kc-stat sc-stat--lead" data-stat="total-kills">
+                <dt class="kc-stat-label">@L["Scout.Compare.TotalKills"]</dt>
+                <dd class="kc-stat-value">@Html.CompactNumber(vm.TotalKills, nullMark: true)</dd>
             </div>
         </dl>
     }
@@ -72,41 +72,30 @@
 
     @if (vm.Rows.Count > 0)
     {
-        <p class="meta sort-hint" id="compare-hint">@L["Players.SortHint"]</p>
-        <div class="table-responsive kc-panel compare-wrap">
-            <table class="data-table compare-table" data-sortable aria-describedby="compare-hint">
+        <p class="kc-small sc-hint" id="compare-hint">@L["Players.SortHint"]</p>
+        <div class="kc-table-wrap sc-table-wrap">
+            <table class="kc-table sc-compare-table" data-sortable aria-describedby="compare-hint">
                 <caption class="visually-hidden">@L["Players.CompareTitle"]</caption>
                 <thead>
                 <tr>
-                    @foreach (var (key, kind, num, first) in new (string, string, bool, string?)[]
-                              {
-                                  ("Players.Player", "text", false, null), ("Players.Alliance", "text", false, null),
-                                  ("Players.Power", "num", true, null), ("Players.Kills", "num", true, null),
-                                  ("Players.TownCenter", "num", true, null), ("Players.PowerRank", "num", true, "ascending"),
-                                  ("Players.KillsRank", "num", true, "ascending"),
-                              })
-                    {
-                        <th scope="col" class="@(num ? "cell-num" : null)@(key == "Players.Player" ? " cell-sticky" : null)" data-sort="@kind" data-sort-first="@first" aria-sort="none">
-                            <button type="button" class="sort-btn">
-                                <span>@L[key]</span>
-                                <svg class="sort-icon" viewBox="0 0 10 14" width="10" height="14" aria-hidden="true" focusable="false">
-                                    <path class="sort-up" d="M1.5 5.5 5 2l3.5 3.5"/>
-                                    <path class="sort-down" d="M1.5 8.5 5 12l3.5-3.5"/>
-                                </svg>
-                            </button>
-                        </th>
-                    }
+                    <th kc-sort="text">@L["Players.Player"]</th>
+                    <th kc-sort="text">@L["Players.Alliance"]</th>
+                    <th kc-sort="num" class="kc-num">@L["Players.Power"]</th>
+                    <th kc-sort="num" class="kc-num">@L["Players.Kills"]</th>
+                    <th kc-sort="num" class="kc-num">@L["Players.TownCenter"]</th>
+                    <th kc-sort="num" kc-sort-first="ascending" class="kc-num">@L["Players.PowerRank"]</th>
+                    <th kc-sort="num" kc-sort-first="ascending" class="kc-num">@L["Players.KillsRank"]</th>
                 </tr>
                 </thead>
                 <tbody>
                 @foreach (var r in vm.Rows)
                 {
                     <tr>
-                        <th scope="row" class="cell-sticky" data-value="@(r.NickName ?? r.GovernorId)">
+                        <th scope="row" data-value="@(r.NickName ?? r.GovernorId)">
                             <a href="/players/@r.GovernorId">@Html.GameName(r.NickName ?? r.GovernorId)</a>
-                            <span class="cell-sub num" dir="ltr">@r.GovernorId</span>
+                            <span class="kc-small num" dir="ltr">@r.GovernorId</span>
                         </th>
-                        <td data-value="@r.AllianceTag">
+                        <td data-value="@r.AllianceTag" data-label="@L["Players.Alliance"]">
                             @if (r.AllianceTag is { } tag && r.Kid is { } kid)
                             {
                                 <a href="/alliances/@kid.ToString(CultureInfo.InvariantCulture)/@Uri.EscapeDataString(tag)" title="@r.AllianceName"><bdi dir="auto">[@tag]</bdi></a>
@@ -116,20 +105,20 @@
                                 @Html.NotAvailable(mark: true)
                             }
                         </td>
-                        <td class="cell-num" data-value="@Inv(r.Power)">@Html.CompactNumber(r.Power, nullMark: true)</td>
-                        <td class="cell-num" data-value="@Inv(r.Kills)">@Html.CompactNumber(r.Kills, nullMark: true)</td>
-                        <td class="cell-num" data-value="@Inv(r.TownCenterLevel)">@Html.Number(r.TownCenterLevel, nullMark: true)</td>
-                        <td class="cell-num" data-value="@Inv(r.PowerRank)">@Html.Rank(r.PowerRank, nullMark: true)</td>
-                        <td class="cell-num" data-value="@Inv(r.KillsRank)">@Html.Rank(r.KillsRank, nullMark: true)</td>
+                        <td class="kc-num" data-value="@Inv(r.Power)" data-label="@L["Players.Power"]">@Html.CompactNumber(r.Power, nullMark: true)</td>
+                        <td class="kc-num" data-value="@Inv(r.Kills)" data-label="@L["Players.Kills"]">@Html.CompactNumber(r.Kills, nullMark: true)</td>
+                        <td class="kc-num" data-value="@Inv(r.TownCenterLevel)" data-label="@L["Players.TownCenter"]">@Html.Number(r.TownCenterLevel, nullMark: true)</td>
+                        <td class="kc-num" data-value="@Inv(r.PowerRank)" data-label="@L["Players.PowerRank"]">@Html.Rank(r.PowerRank, nullMark: true)</td>
+                        <td class="kc-num" data-value="@Inv(r.KillsRank)" data-label="@L["Players.KillsRank"]">@Html.Rank(r.KillsRank, nullMark: true)</td>
                     </tr>
                 }
                 </tbody>
                 <tfoot>
                 <tr>
-                    <th scope="row" class="cell-sticky">@L["Players.Total"]</th>
+                    <th scope="row">@L["Players.Total"]</th>
                     <td></td>
-                    <td class="cell-num">@Html.CompactNumber(vm.TotalPower, nullMark: true)</td>
-                    <td class="cell-num">@Html.CompactNumber(vm.TotalKills, nullMark: true)</td>
+                    <td class="kc-num" data-label="@L["Players.Power"]">@Html.CompactNumber(vm.TotalPower, nullMark: true)</td>
+                    <td class="kc-num" data-label="@L["Players.Kills"]">@Html.CompactNumber(vm.TotalKills, nullMark: true)</td>
                     <td colspan="3"></td>
                 </tr>
                 </tfoot>
@@ -138,11 +127,8 @@
     }
 }
 
-<details class="kc-panel kc-fold compare-edit" open="@(vm is null || vm.Rows.Count == 0 ? "open" : null)">
-    <summary class="kc-fold-head">
-        <span class="kc-fold-title">@L["Players.CompareAgain"]</span>
-        <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
-    </summary>
+<details class="kc-panel kc-fold sc-compare-edit" open="@(vm is null || vm.Rows.Count == 0 ? "open" : null)">
+    <partial name="Kc/_FoldHead" model='(L["Players.CompareAgain"].Value, (string?)null)' />
     <div class="kc-fold-body">
         <partial name="_CompareForm" model="new LookupFormVm(listText)" />
     </div>

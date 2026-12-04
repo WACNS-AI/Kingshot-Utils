@@ -85,13 +85,11 @@
 /* ------------------------------------------------------- busy placeholders -- */
 /* While a refresh runs, data blocks show as placeholders instead of stale numbers. */
 main[aria-busy="true"] .panel,
-main[aria-busy="true"] .home-card,
 main[aria-busy="true"] .stat-strip {
   position: relative;
 }
 
 main[aria-busy="true"] .panel::before,
-main[aria-busy="true"] .home-card::before,
 main[aria-busy="true"] .stat-strip::before {
   content: "";
   position: absolute;
@@ -291,39 +289,6 @@ a.chip::after {
 }
 
 /* Hero gear folds under each hero card: the profile reads as heroes first, gear on demand. */
-.hero-gear > summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-block-size: 44px;
-  font-weight: 600;
-  list-style: none;
-  cursor: pointer;
-}
-
-.hero-gear > summary::-webkit-details-marker {
-  display: none;
-}
-
-.hero-gear > summary:focus-visible {
-  outline: 2px solid var(--ks-focus);
-  outline-offset: 2px;
-}
-
-.hero-gear[open] > summary .summary-chevron {
-  transform: rotate(90deg);
-}
-
-/* Home fast paths: one search field and the member tools, above the kingdom story. */
-.home-find {
-  display: grid;
-  gap: 10px;
-  margin-block-end: 16px;
-}
-
-.home-find .id-form {
-  margin: 0;
-}
 
 .notice + .meta {
   margin-block-start: 12px;

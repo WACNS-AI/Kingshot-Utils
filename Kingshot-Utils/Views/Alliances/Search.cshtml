@@ -10,24 +10,23 @@
 
 <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Search.AlliancesTitle"].Value)' />
 
-<section class="kc-panel search-box">
+<section class="kc-panel sc-search">
     <partial name="_SearchForm" model="@Model.Query" />
 </section>
 
 @if (Model.Empty)
 {
-    <p class="meta" data-search-short>@L["Search.EnterAlliance"]</p>
+    <p class="kc-panel-lede" data-search-short>@L["Search.EnterAlliance"]</p>
 }
 else if (Model.Hits.IsEmpty)
 {
-    <div class="notice notice--info" role="status" data-search-empty>
-        <span class="notice-swatch" aria-hidden="true"></span>
-        <p class="notice-text">@string.Format(CultureInfo.CurrentCulture, L["Search.NoAlliances"].Value, Model.Query)</p>
+    <div role="status" data-search-empty>
+        <partial name="Kc/_EmptyState" model='new EmptyStateVm(string.Format(CultureInfo.CurrentCulture, L["Search.NoAlliances"].Value, Model.Query)) { Icon = EmptyIcon.Search }' />
     </div>
 }
 else
 {
-    <p class="meta sc-count" data-search-count="@Model.Hits.Total.ToString(inv)">
+    <p class="kc-small sc-count" data-search-count="@Model.Hits.Total.ToString(inv)">
         @if (capped)
         {
             @string.Format(CultureInfo.CurrentCulture, L["Search.ShowingFirst"].Value, Model.Hits.Total.ToString(inv))
@@ -74,7 +73,7 @@ else
         }
     </ul>
     <partial name="_Pager" model='Kingshot_Utils.Paging.PagerVm.For(Model.Hits, "page")' />
-    <p class="meta search-note">@L["Search.StoredOnly"]</p>
+    <p class="kc-small sc-note">@L["Search.StoredOnly"]</p>
 }
 
 @if (!Model.Empty)

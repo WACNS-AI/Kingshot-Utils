@@ -19,6 +19,10 @@
 /kingdoms/{kid}
 /kvk
 /events
+/events/{kid}
+/kvk/{kid}
+/kvk/matchups
+user:/
 /sign-ups/{code}
 /gift-codes
 /plans
@@ -61,6 +65,17 @@ owner:/admin/bear-hunt/{huntid}
 owner:/admin/bear-hunt/{huntid}/import
 owner:/admin/gift-codes
 owner:/admin/gift-redeem/code/{codeid}/claims
+
+# Scout, players, alliances and kingdoms
+/scout?type=players&compare=1
+/scout?type=alliances&compare=1
+/scout?type=kingdoms
+/players/search?q=Man
+/players/compare?ids=134423818,182042648,177028650
+/alliances/search?q=NAM
+/alliances/compare?a=1241:NAM&b=1250:XyZ
+/kingdoms
+/kingdoms/{kid}/boards/personal_power
 
 # site and security
 owner:/admin
