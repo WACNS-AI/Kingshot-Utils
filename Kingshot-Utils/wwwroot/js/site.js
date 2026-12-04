@@ -678,39 +678,50 @@
             }
         });
     }
-    // --- Menus (top navigation tabs, account button): native <details class="dropdown">. One is open at a time; an
-    // outside click, Escape (focus returns to the button) or Tab leaving the menu closes it. ---------------------
-    var menus = document.querySelectorAll("details.dropdown");
-    if (menus.length) {
-        document.addEventListener("click", function (e) {
-            menus.forEach(function (menu) {
-                if (menu.open && !menu.contains(e.target)) {
-                    menu.open = false;
-                }
-            });
-        });
-        document.addEventListener("keydown", function (e) {
-            if (e.key !== "Escape") {
-                return;
-            }
-            menus.forEach(function (menu) {
-                if (menu.open) {
-                    var hadFocus = menu.contains(document.activeElement);
-                    menu.open = false;
-                    if (hadFocus) {
-                        menu.querySelector("summary").focus();
-                    }
-                }
-            });
-        });
-        menus.forEach(function (menu) {
-            menu.addEventListener("focusout", function (e) {
-                if (menu.open && e.relatedTarget && !menu.contains(e.relatedTarget)) {
-                    menu.open = false;
-                }
-            });
-        });
+    // --- Menus (top navigation tabs, account button): native popovers. The browser opens and closes them (Escape, a click
+    // outside, one at a time). Three additions: the button's aria-expanded follows the menu, where CSS anchor positioning
+    // is missing the menu is placed under its button, and Tab leaving an open menu closes it, as a click outside would. ------------------------------------------------
+    var pops = document.querySelectorAll(".kc-pop[popover]");
+    var anchored = !!(window.CSS && window.CSS.supports && window.CSS.supports("position-area: block-end"));
+    function placePop(pop, button) {
+        var r = button.getBoundingClientRect();
+        var root = document.documentElement;
+        var rtl = root.dir === "rtl";
+        var width = root.clientWidth;
+        var gap = 8;
+        // Logical edges: distance from the screen's start side to the button's start, and from its end side to the button's end.
+        var start = rtl ? width - r.right : r.left;
+        var end = rtl ? r.left : width - r.right;
+        pop.style.setProperty("--kc-pop-top", (r.bottom + 4) + "px");
+        if (pop.classList.contains("acct-pop")) {
+            pop.style.setProperty("--kc-pop-end", Math.max(gap, end) + "px");
+            pop.style.removeProperty("--kc-pop-start");
+        } else {
+            var own = pop.getBoundingClientRect().width;
+            pop.style.setProperty("--kc-pop-start", Math.max(gap, Math.min(start, width - gap - own)) + "px");
+            pop.style.removeProperty("--kc-pop-end");
+        }
+        pop.setAttribute("data-placed", "");
     }
+    pops.forEach(function (pop) {
+        var button = document.querySelector("[popovertarget='" + pop.id + "']");
+        if (!button) {
+            return;
+        }
+        pop.addEventListener("toggle", function (e) {
+            // The button says whether its menu is open, as a disclosure button does.
+            button.setAttribute("aria-expanded", e.newState === "open" ? "true" : "false");
+            if (e.newState === "open" && !anchored) {
+                placePop(pop, button);
+            }
+        });
+        pop.addEventListener("focusout", function (e) {
+            var to = e.relatedTarget;
+            if (to && to !== button && !pop.contains(to) && pop.matches(":popover-open")) {
+                pop.hidePopover();
+            }
+        });
+    });
     // --- Confirm (details.kc-confirm): Escape backs out of an open one; focus goes back to its button when it was inside.
     // Delegated, so a confirm swapped in later works too. ---------------------------------------------------------------
     document.addEventListener("keydown", function (e) {
@@ -725,11 +736,15 @@
             }
         });
     });
-    // Back-forward cache: a page restored from history would otherwise come back with the sheet still open.
+    // Back-forward cache: a page restored from history would otherwise come back with the sheet or a menu still open.
     window.addEventListener("pageshow", function () {
         var sheet = document.getElementById("more-sheet");
         if (sheet) sheet.open = false;
-        menus.forEach(function (menu) { menu.open = false; });
+        pops.forEach(function (pop) {
+            try {
+                if (pop.matches(":popover-open")) pop.hidePopover();
+            } catch (e) { /* no popover support: nothing is open */ }
+        });
     });
 
     // --- reCAPTCHA v3: a token for the form's action, fetched as the form is sent -------------------------

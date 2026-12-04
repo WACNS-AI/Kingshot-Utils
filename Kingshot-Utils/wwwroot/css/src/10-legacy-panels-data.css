@@ -68,7 +68,7 @@
 .field-error {
   margin: 6px 0 0;
   color: var(--ks-state-loss);
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
   font-weight: 500;
 }
 

@@ -2,13 +2,13 @@
 @inject Kingshot_Utils.Localization.SafeSiteSettings SafeSettings
 @{
     ViewData["Title"] = L["Privacy.Title"].Value;
+    ViewData[PageWidth.Key] = PageWidth.Reading;
     var siteName = (await SafeSettings.GetAsync(Context.RequestAborted)).NameFor(CultureInfo.CurrentUICulture.Name);
 }
 
 <article class="kc7-legal" aria-labelledby="privacy-title">
     <section class="kc-hero" aria-labelledby="privacy-title">
-        <h1 id="privacy-title" class="page-title">@L["Privacy.Title"]</h1>
-        <p>@L["Privacy.Intro", siteName]</p>
+        <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Privacy.Title"].Value) { TitleId = "privacy-title", Lede = L["Privacy.Intro", siteName].Value }' />
         <div class="kc-panel">
             <h2 class="section-head">@L["Kc7.Privacy.Summary.Title"]</h2>
             <p>@L["Kc7.Privacy.Summary.Body"]</p>

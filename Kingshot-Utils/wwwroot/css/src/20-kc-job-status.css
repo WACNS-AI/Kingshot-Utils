@@ -13,9 +13,9 @@
 .kc-job-state--Failed,
 .kc-job-state--Stalled { --job-tone: var(--ks-enemy-text); }
 .kc-job-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 8px 16px; margin: 0; }
-.kc-job-facts dt { color: var(--ks-text-mute); font-size: var(--ks-text-sm); font-weight: 400; }
+.kc-job-facts dt { color: var(--ks-text-mute); font-size: var(--ks-text-xs); font-weight: 400; }
 .kc-job-facts dd { margin: 0; overflow-wrap: anywhere; }
-.kc-job-error-text { margin: 0; color: var(--ks-text-mute); font-size: var(--ks-text-sm); overflow-wrap: anywhere; white-space: pre-wrap; }
+.kc-job-error-text { margin: 0; color: var(--ks-text-mute); font-size: var(--ks-text-xs); overflow-wrap: anywhere; white-space: pre-wrap; }
 .kc-job-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
 .kc-job-link { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--ks-gold-bright); }
 .kc-job-confirm { position: relative; }

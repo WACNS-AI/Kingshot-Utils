@@ -29,7 +29,7 @@
     }
 }
 
-<h1 class="page-title">@L["Kvk.MatchupsTitle"]</h1>
+<partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Kvk.MatchupsTitle"].Value) { TitleId = "matchups-title", Status = seasonPage.DataStatus }' />
 
 <section class="kc-hero kvk-hero kvk-hero--slim kc-rise" aria-labelledby="matchups-title">
     <span class="kc-sheen" aria-hidden="true"></span>
@@ -53,7 +53,6 @@
     }
 </section>
 
-<partial name="_DataStatus" model="seasonPage.DataStatus" />
 <partial name="_ApiProblem" model="seasonPage.Status" view-data="@FetchingViewData.For(ViewData, seasonPage.FetchingKey)" />
 
 @if (isOk)

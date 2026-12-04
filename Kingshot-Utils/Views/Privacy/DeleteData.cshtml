@@ -3,13 +3,13 @@
 @inject Kingshot_Utils.Localization.SafeSiteSettings SafeSettings
 @{
     ViewData["Title"] = L["DeleteData.Title"].Value;
+    ViewData[PageWidth.Key] = PageWidth.Reading;
     var siteName = (await SafeSettings.GetAsync(Context.RequestAborted)).NameFor(CultureInfo.CurrentUICulture.Name);
 }
 
 <article class="kc7-legal" aria-labelledby="delete-title">
     <section class="kc-hero" aria-labelledby="delete-title">
-        <h1 id="delete-title" class="page-title">@L["DeleteData.Title"]</h1>
-        <p>@L["DeleteData.Intro"]</p>
+        <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["DeleteData.Title"].Value) { TitleId = "delete-title", Lede = L["DeleteData.Intro"].Value }' />
 
         <h2 class="section-head">@L["DeleteData.Steps.Title"]</h2>
         <ol class="kc7-steps" data-delete-steps>

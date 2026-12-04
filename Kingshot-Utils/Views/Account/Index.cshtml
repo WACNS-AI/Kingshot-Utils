@@ -4,6 +4,7 @@
 @model AccountModel
 @{
     ViewData["Title"] = L["Account.Title"].Value;
+    ViewData[PageWidth.Key] = PageWidth.Reading;
     var user = Model.User;
     var canUnlink = user.Logins.Count > 1;
     var claimsOpen = Model.Claims.Any(c => c.Status == GovernorClaimStatus.Open)
@@ -14,24 +15,24 @@
 
 <div class="kc7-acct">
     <section class="kc-hero kc7-acct-hero" aria-labelledby="acct-hero-title">
-        <div class="kc7-acct-id">
-            <partial name="_Avatar" model="@((user.DisplayName, user.AvatarUrl, "lg"))"/>
-            <div>
-                <p class="kc7-eyebrow">@L["Kc7.Account.Eyebrow"]</p>
-                <h1 id="acct-hero-title" class="page-title" dir="auto">@user.DisplayName</h1>
-                @if (user.Email is not null)
-                {
-                    <p class="meta kc7-email">
-                        <span dir="ltr">@user.Email</span>
-                        <span class="kc-chip">@L[user.EmailVerified ? "Account.Email.Verified" : "Account.Email.Unverified"]</span>
-                    </p>
-                }
-                else
-                {
-                    <p class="meta">@L["Account.Email.None"]</p>
-                }
-            </div>
-        </div>
+        @{
+            Func<object?, IHtmlContent> avatar = @<partial name="_Avatar" model="@((user.DisplayName, user.AvatarUrl, "lg"))"/>;
+            Func<object?, IHtmlContent> email =
+                @<text>
+                    @if (user.Email is not null)
+                    {
+                        <p class="meta kc7-email">
+                            <span dir="ltr">@user.Email</span>
+                            <span class="kc-chip">@L[user.EmailVerified ? "Account.Email.Verified" : "Account.Email.Unverified"]</span>
+                        </p>
+                    }
+                    else
+                    {
+                        <p class="meta">@L["Account.Email.None"]</p>
+                    }
+                </text>;
+        }
+        <partial name="Kc/_PageHeader" model='new PageHeaderVm(user.DisplayName) { TitleId = "acct-hero-title", TitleDir = "auto", Eyebrow = L["Kc7.Account.Eyebrow"].Value, Media = avatar(null), Below = email(null) }' />
 
         <dl class="kc7-summary">
             <div>

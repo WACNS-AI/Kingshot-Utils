@@ -19,7 +19,8 @@
 
 @if (p is null)
 {
-    <h1 class="page-title"><span dir="ltr" class="num">@governorTitle</span></h1>
+    Func<object?, IHtmlContent> idTitle = @<span dir="ltr" class="num">@governorTitle</span>;
+    <partial name="Kc/_PageHeader" model='new PageHeaderVm(governorTitle) { TitleContent = idTitle(null) }' />
     <partial name="_ApiProblem" model="data.Status" view-data="@FetchingViewData.For(ViewData, data.FetchingKey)" />
     @if (data.Status == MightPulseStatus.NotFound)
     {
@@ -45,13 +46,11 @@
 
 <section class="kc-hero kc-rise" aria-labelledby="profile-title">
     <span class="kc-sheen" aria-hidden="true"></span>
-    <header class="profile-head">
-        @if (p.AvatarUrl is { } avatar)
-        {
-            <partial name="_ProfileImage" model="@((avatar, "profile-avatar", Model.FullImageAllowed))" />
-        }
-        <div class="profile-who">
-            <h1 id="profile-title" class="page-title">@Html.GameName(p.NickName ?? governorTitle)</h1>
+    @{
+        Func<object?, IHtmlContent> picture = @<partial name="_ProfileImage" model="@((p.AvatarUrl!, "profile-avatar", Model.FullImageAllowed))" />;
+        Func<object?, IHtmlContent> name = @<text>@Html.GameName(p.NickName ?? governorTitle)</text>;
+        Func<object?, IHtmlContent> facts =
+            @<text>
             <p class="profile-sub">
                 <span>@L["Players.Id"] <span class="num" dir="ltr">@p.GovernorId</span><partial name="_CopyButton" model="@p.GovernorId.ToString()" /></span>
                 @if (p.Kid is { } kid)
@@ -82,15 +81,16 @@
                     <span class="cell-mute">@L["Players.NoAlliance"]</span>
                 }
             </p>
-        </div>
-    </header>
-    <div class="sc-hero-actions">
-        @if (long.TryParse(p.GovernorId, NumberStyles.None, CultureInfo.InvariantCulture, out var watchGid))
-        {
-            @await Component.InvokeAsync("WatchButton", new { kind = Kingshot_Utils.History.WatchKind.Player, governorId = watchGid, uid = p.Uid })
-        }
-    </div>
-    <partial name="_DataStatus" model="data.DataStatus" />
+            </text>;
+        Func<object?, IHtmlContent> watch =
+            @<text>
+                @if (long.TryParse(p.GovernorId, NumberStyles.None, CultureInfo.InvariantCulture, out var watchGid))
+                {
+                    @await Component.InvokeAsync("WatchButton", new { kind = Kingshot_Utils.History.WatchKind.Player, governorId = watchGid, uid = p.Uid })
+                }
+            </text>;
+    }
+    <partial name="Kc/_PageHeader" model='new PageHeaderVm(p.NickName ?? governorTitle) { TitleId = "profile-title", TitleContent = name(null), Media = p.AvatarUrl is null ? null : picture(null), Below = facts(null), Actions = watch(null), Status = data.DataStatus }' />
 
     <dl class="stat-strip@(Model.LocationGate is FeatureGate.Hidden ? " stat-strip--4" : "")" aria-label="@L["Players.Stats"]">
         <div class="stat sc-stat--lead" data-stat="power">

@@ -207,7 +207,7 @@ main[aria-busy="true"] .stat-strip::before {
 
 .history-changes dt {
   color: var(--ks-text-mute);
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
   font-weight: 600;
 }
 
@@ -479,7 +479,7 @@ a.chip::after {
   flex-wrap: wrap;
   gap: 2px 10px;
   color: var(--ks-text-mute);
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
   font-variant-numeric: tabular-nums;
 }
 
@@ -498,6 +498,6 @@ a.chip::after {
   margin: 0;
   padding: 10px 12px;
   color: var(--ks-text-mute);
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
 }
 }

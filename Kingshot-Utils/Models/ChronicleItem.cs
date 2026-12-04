@@ -26,6 +26,9 @@ public sealed record ChronicleItem(
 {
     public const string ViewDataKey = "ChronicleItems";
 
+    /// <summary>Set in <c>HttpContext.Items</c> once the strip is drawn, so the layout does not draw it a second time.</summary>
+    public const string ShownItem = "ks-chronicle-shown";
+
     /// <summary>
     /// <see cref="Href"/> if it is a local URL or an absolute http(s) URL; otherwise null, and the chip renders without a link.
     /// </summary>

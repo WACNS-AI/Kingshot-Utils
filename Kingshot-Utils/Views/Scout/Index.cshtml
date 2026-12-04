@@ -11,8 +11,7 @@
 
 <section class="kc-hero kc-rise sc-hub" aria-labelledby="scout-title">
     <span class="kc-sheen" aria-hidden="true"></span>
-    <h1 id="scout-title" class="page-title">@L["Scout.Title"]</h1>
-    <p class="lede">@L["Scout.Lede"]</p>
+    <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Scout.Title"].Value) { TitleId = "scout-title", Lede = L["Scout.Lede"].Value }' />
     <nav class="sc-switch" aria-labelledby="scout-type-label">
         <p id="scout-type-label" class="sc-switch-label">@L["Scout.Type.Label"]</p>
         <ul class="sc-switch-list">

@@ -18,16 +18,15 @@
 
 <section class="kc-hero kc-rise" aria-labelledby="kingdoms-title-hero">
     <span class="kc-sheen" aria-hidden="true"></span>
-    <h1 id="kingdoms-title-hero" class="page-title">@L["Kingdoms.Title"]</h1>
-    <p class="lede">@L["Kingdoms.Lede"]</p>
-    @if (Model.Home is { } home)
-    {
-        <p class="sc-home">
-            <a class="kc-chip" href="/kingdoms/@home.Kid.ToString(inv)">
-                @L["Scout.Kingdom.YourKingdom"] <span class="num" dir="ltr">@home.Kid.ToString(inv)</span>
-            </a>
-        </p>
+    @{
+        Func<object?, IHtmlContent> homeChip =
+            @<p class="sc-home">
+                <a class="kc-chip" href="/kingdoms/@Model.Home!.Kid.ToString(inv)">
+                    @L["Scout.Kingdom.YourKingdom"] <span class="num" dir="ltr">@Model.Home!.Kid.ToString(inv)</span>
+                </a>
+            </p>;
     }
+    <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Kingdoms.Title"].Value) { TitleId = "kingdoms-title-hero", Lede = L["Kingdoms.Lede"].Value, Below = Model.Home is null ? null : homeChip(null) }' />
     <form class="id-form" method="get" action="/kingdoms/go" role="search" novalidate>
         <div class="id-form-row">
             <label class="form-label" for="kingdom-kid">@L["Kingdoms.GoLabel"]</label>

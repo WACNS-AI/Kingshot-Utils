@@ -23,7 +23,7 @@
 
 @if (k is null)
 {
-    <h1 class="page-title">@L["Players.KingdomLink", kid]</h1>
+    <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Players.KingdomLink", kid].Value)' />
     <partial name="_ApiProblem" model="data.Status" view-data="@FetchingViewData.For(ViewData, data.FetchingKey)" />
     <p class="meta"><a href="/kingdoms">@L["Kingdoms.TryAnother"]</a></p>
     return;
@@ -44,22 +44,18 @@
 
 <section class="kc-hero kc-rise" aria-labelledby="kingdom-title">
     <span class="kc-sheen" aria-hidden="true"></span>
-    <header class="profile-head">
-        @if (k.BannerUrl is { } banner)
-        {
-            <partial name="_ProfileImage" model="@((banner, "profile-avatar", Model.FullImageAllowed))" />
-        }
-        <div class="profile-who">
-            <h1 id="kingdom-title" class="page-title">
+    @{
+        Func<object?, IHtmlContent> banner = @<partial name="_ProfileImage" model="@((k.BannerUrl!, "profile-avatar", Model.FullImageAllowed))" />;
+        Func<object?, IHtmlContent> name =
+            @<text>
                 @L["Players.KingdomLink", kid]<partial name="_CopyButton" model="@kid" />
                 @if (!string.IsNullOrWhiteSpace(k.Name))
                 {
                     @Html.GameName(k.Name)
                 }
-            </h1>
-            <partial name="_DataStatus" model="data.DataStatus" />
-        </div>
-    </header>
+            </text>;
+    }
+    <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Players.KingdomLink", kid].Value) { TitleId = "kingdom-title", TitleContent = name(null), Media = k.BannerUrl is null ? null : banner(null), Status = data.DataStatus }' />
 
     <dl class="stat-strip stat-strip--4" aria-label="@L["Kingdoms.Stats"]">
         <div class="stat" data-stat="power">
