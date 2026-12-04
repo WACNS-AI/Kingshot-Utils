@@ -1,13 +1,13 @@
-@using Kingshot_Utils.Controllers
+@using Kingshot_Utils.Features.AdminSite
 @model LoginViewModel
 @{
-    ViewData["Title"] = L["Admin.Claim.Title"].Value;
+    ViewData["Title"] = L["Admin.Login.Title"].Value;
     ViewData[PageWidth.Key] = PageWidth.Reading;
 }
 
-<section class="signin" aria-labelledby="claim-title">
+<section class="signin" aria-labelledby="signin-title">
     <div class="kc-panel kc-panel--gold signin-panel">
-        <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Admin.Claim.Title"].Value) { TitleId = "claim-title" }' />
+        <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Admin.Login.Title"].Value) { TitleId = "signin-title" }' />
 
         @if (!Model.IsConfigured)
         {
@@ -18,8 +18,6 @@
         }
         else
         {
-            <p class="signin-intro">@L["Admin.Claim.Intro"]</p>
-
             if (Model.Outcome == LoginOutcome.LockedOut)
             {
                 <div class="notice notice--error" role="alert" data-login-locked>
@@ -35,13 +33,15 @@
                 </div>
             }
 
-            <form method="post" action="/admin/claim" class="kc-stack" data-claim-form>
+            <form method="post" action="/admin/login" class="kc-stack">
                 @Html.AntiForgeryToken()
+                <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
                 <kc-field label="@L["Admin.Login.Password"].Value">
                     <input id="password" name="password" type="password" autocomplete="current-password" required autofocus />
                 </kc-field>
-                <button type="submit" kc-button="primary">@L["Admin.Claim.Submit"]</button>
+                <button type="submit" kc-button="primary">@L["Admin.Login.Submit"]</button>
             </form>
+            <p class="signin-alt"><a href="/signin" data-site-signin-link>@L["Admin.Login.SiteSignIn"]</a></p>
         }
     </div>
 </section>

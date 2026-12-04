@@ -5,23 +5,7 @@ using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Kingshot_Utils.Controllers;
-
-public sealed record AdminSiteLogPageModel(
-    IReadOnlyList<SiteRequest> Rows,
-    int Total,
-    int Page,
-    SiteRequestFilter Filter,
-    IReadOnlyList<SiteOutcomeCount> Last24Hours,
-    bool Enabled,
-    int RetentionDays,
-    int BodyChars,
-    string? Done,
-    string? Error
-)
-{
-    public int Pages => Math.Max(1, (Total + SiteRequestLog.PageSize - 1) / SiteRequestLog.PageSize);
-}
+namespace Kingshot_Utils.Features.AdminSite.Controllers;
 
 /// <summary>Owner-only: every request the MightPulse website reader made, and the settings of that log.</summary>
 [Authorize(Policy = AdminAuth.OwnerPolicy)]

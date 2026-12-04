@@ -5,41 +5,7 @@ using Kingshot_Utils.Traffic;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Kingshot_Utils.Controllers;
-
-/// <summary>The filter form as typed; <see cref="Range"/> is 24h, 7d, 30d, 90d or custom (then From/To, yyyy-MM-dd).</summary>
-public sealed class TrafficFilterForm
-{
-    public string? Range { get; set; }
-    public string? From { get; set; }
-    public string? To { get; set; }
-    public string? Ip { get; set; }
-    public string? Path { get; set; }
-    public string? Status { get; set; }
-    public string? Country { get; set; }
-    public long? User { get; set; }
-    public string? Bot { get; set; }
-    public bool Static { get; set; }
-    public string? Method { get; set; }
-    public int Page { get; set; }
-
-    /// <summary>Comma list of the ranked lists that are open (kind names, case-insensitive). Unknown names are ignored.</summary>
-    public string? Open { get; set; }
-}
-
-public sealed record AdminTrafficPageModel(
-    TrafficFilterForm Form,
-    TrafficQuery Query,
-    TrafficSummary Summary,
-    TrafficRows Rows,
-    IReadOnlyList<RouteLatency> Routes,
-    SiteSettings Settings,
-    string? Done,
-    string? Error,
-    bool Clamped,
-    bool TooSlow,
-    bool RoutesTooSlow
-);
+namespace Kingshot_Utils.Features.AdminSite.Controllers;
 
 /// <summary>Owner-only traffic: totals, charts and the request log table, plus the request-log settings.</summary>
 [Route("admin/traffic")]
