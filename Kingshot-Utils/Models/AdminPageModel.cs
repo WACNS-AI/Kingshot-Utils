@@ -50,6 +50,7 @@ public sealed class SettingsForm
     public int? ClaimRunKeepDays { get; set; }
     public int? ClaimPollSeconds { get; set; }
     public int? ClaimResultShownMinutes { get; set; }
+    public int? HistoryCountsCacheSeconds { get; set; }
 
     public static SettingsForm From(SiteSettings s) =>
         new()
@@ -93,6 +94,7 @@ public sealed class SettingsForm
             ClaimRunKeepDays = s.ClaimRunKeepDays,
             ClaimPollSeconds = s.ClaimPollSeconds,
             ClaimResultShownMinutes = s.ClaimResultShownMinutes,
+            HistoryCountsCacheSeconds = s.HistoryCountsCacheSeconds,
         };
 }
 

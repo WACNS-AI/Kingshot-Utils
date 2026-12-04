@@ -2786,6 +2786,9 @@
   <data name="Home.Claim.Interrupted" xml:space="preserve"><value>The claim was interrupted. Start it again to finish.</value></data>
   <data name="Admin.Settings.ClaimResultShownMinutes" xml:space="preserve"><value>Show a finished claim for (minutes)</value></data>
   <data name="Admin.Settings.ClaimResultShownMinutesHelp" xml:space="preserve"><value>How long the Home card keeps showing the result of a finished claim. 1 to 120.</value></data>
+  <data name="Admin.Settings.HistoryCountsCacheSeconds" xml:space="preserve"><value>Seconds to keep the history counts</value></data>
+  <data name="Admin.Settings.HistoryCountsCacheSecondsHelp" xml:space="preserve"><value>How long Admin → History keeps the row counts of the snapshot tables before counting again. New snapshots and a data reset refresh them at once. 0 counts on every view. 0 to 3600.</value></data>
+  <data name="Admin.Error.HistoryCountsCacheSecondsRange" xml:space="preserve"><value>The seconds to keep the history counts must be a whole number from 0 to 3600.</value></data>
   <data name="Admin.Error.ClaimResultShownMinutesRange" xml:space="preserve"><value>The minutes to show a finished claim must be a whole number from 1 to 120.</value></data>
   <data name="Kc.Field.Required" xml:space="preserve"><value>Required</value></data>
   <data name="Kc.Loading" xml:space="preserve"><value>Loading…</value></data>
@@ -2926,6 +2929,27 @@
   <data name="StyleGuide.Confirm.OpenYes" xml:space="preserve"><value>Yes, turn on</value></data>
   <data name="StyleGuide.Check.Rules" xml:space="preserve"><value>I have read the event rules</value></data>
   <data name="StyleGuide.Check.RulesError" xml:space="preserve"><value>Tick this box to sign up.</value></data>
+  <data name="Admin.Users.BanConfirm" xml:space="preserve"><value>Ban this account? Its owner will not be able to sign in.</value></data>
+  <data name="Admin.Users.PlanEndConfirm" xml:space="preserve"><value>End this plan now? The account goes back to the default plan.</value></data>
+  <data name="Admin.Plans.DeleteConfirm" xml:space="preserve"><value>Delete this plan? This cannot be undone.</value></data>
+  <data name="Admin.Claims.RejectConfirm" xml:space="preserve"><value>Reject this claim? The ID stays with its current holder.</value></data>
+  <data name="Admin.Removals.AcceptConfirm" xml:space="preserve"><value>Remove this player from the site? Their stored data is deleted and they are no longer tracked.</value></data>
+  <data name="Admin.Removals.RejectConfirm" xml:space="preserve"><value>Reject this removal request?</value></data>
+  <data name="Admin.Providers.DisableConfirm" xml:space="preserve"><value>Turn this sign-in off? Accounts that can only sign in with it are locked out.</value></data>
+  <data name="Admin.Access.SignIn.TurnOnConfirm" xml:space="preserve"><value>Hide the whole site behind sign-in?</value></data>
+  <data name="Admin.Users.Email" xml:space="preserve"><value>Email</value></data>
+  <data name="Admin.Claims.Set.RangeError" xml:space="preserve"><value>Enter a whole number from {0} to {1}.</value></data>
+  <data name="Admin.Claims.Set.ContactError" xml:space="preserve"><value>Enter a governor ID, digits only.</value></data>
+  <data name="Admin.Accounts.DeleteConfirm" xml:space="preserve"><value>Delete this account? It holds no keys. This cannot be undone.</value></data>
+  <data name="Admin.Keys.DeleteConfirm" xml:space="preserve"><value>Delete this key? The site stops using it at once and the secret cannot be recovered.</value></data>
+  <data name="Admin.Crawler.ClearConfirm" xml:space="preserve"><value>Clear the queue? Everything waiting is dropped. “Make everything due now” fills it again.</value></data>
+  <data name="Admin.Crawler.Rebuild.StopConfirm" xml:space="preserve"><value>Stop the rebuild? Each worker finishes the copy it is on, then it ends. Start it again to finish.</value></data>
+  <data name="Admin.Images.ClearConfirm" xml:space="preserve"><value>Fetch every image again? Stored copies are deleted and each is downloaded again when a page needs it.</value></data>
+  <data name="Admin.Data.DeleteAllConfirm" xml:space="preserve"><value>Delete every stored copy? Pages then fetch fresh data on demand, which spends calls. Type the word to confirm.</value></data>
+  <data name="Admin.Reset.StartConfirm" xml:space="preserve"><value>Clear the ticked groups for good? This cannot be undone. Type the word to confirm.</value></data>
+  <data name="Admin.Reset.Factory.Confirm" xml:space="preserve"><value>Reset the whole site? Everything is deleted and the site restarts. Type the words to confirm.</value></data>
+  <data name="Admin.Field.RangeError" xml:space="preserve"><value>Enter a whole number from {0} to {1}.</value></data>
+  <data name="Admin.Usage.Set.SiteUrlError" xml:space="preserve"><value>Enter a full web address that starts with http:// or https://.</value></data>
   <data name="Admin.Confirm.Remove" xml:space="preserve"><value>Remove this? It cannot be undone.</value></data>
   <data name="Admin.Events.CancelQuestion" xml:space="preserve"><value>Cancel this event? Players will see it as cancelled.</value></data>
   <data name="Admin.Events.RemoveSignupQuestion" xml:space="preserve"><value>Remove this sign-up? The player leaves the list and the lineup.</value></data>
@@ -2942,4 +2966,369 @@
   <data name="Admin.GiftRedeem.StopQuestion" xml:space="preserve"><value>Stop the run? What it found so far is kept.</value></data>
   <data name="Admin.Field.CheckValue" xml:space="preserve"><value>Check this value.</value></data>
   <data name="Events.Col.Event" xml:space="preserve"><value>Event</value></data>
+  <!-- advisor (stage 4, task 5) -->
+  <data name="Advisor.Section.Governor" xml:space="preserve"><value>Governor</value></data>
+  <data name="Advisor.Section.Buildings" xml:space="preserve"><value>Buildings</value></data>
+  <data name="Advisor.Section.Resources" xml:space="preserve"><value>Resources and speedups</value></data>
+  <data name="Advisor.Section.Troops" xml:space="preserve"><value>Troops</value></data>
+  <data name="Advisor.Section.Event" xml:space="preserve"><value>Kingdom event</value></data>
+  <data name="Advisor.Section.Preferences" xml:space="preserve"><value>Planning preferences</value></data>
+  <data name="Advisor.Section.Goal" xml:space="preserve"><value>Upgrade goal</value></data>
+  <data name="Advisor.Section.Promotion" xml:space="preserve"><value>Troop promotion quote</value></data>
+  <data name="Advisor.Section.Heroes" xml:space="preserve"><value>Heroes and equipment</value></data>
+  <data name="Advisor.Section.Profile" xml:space="preserve"><value>Profile and battle record</value></data>
+  <data name="Advisor.Section.City" xml:space="preserve"><value>City buildings</value></data>
+  <data name="Advisor.Section.Inventory" xml:space="preserve"><value>Inventory</value></data>
+  <data name="Advisor.Section.Bonuses" xml:space="preserve"><value>Military and growth</value></data>
+  <data name="Advisor.Section.Roster" xml:space="preserve"><value>Roster and upgrades</value></data>
+  <data name="Advisor.Field.Kingdom" xml:space="preserve"><value>Kingdom</value></data>
+  <data name="Advisor.Field.GovernorId" xml:space="preserve"><value>Governor ID</value></data>
+  <data name="Advisor.Field.GovernorName" xml:space="preserve"><value>Governor name</value></data>
+  <data name="Advisor.Field.Power" xml:space="preserve"><value>Power</value></data>
+  <data name="Advisor.Field.Goal" xml:space="preserve"><value>Current goal</value></data>
+  <data name="Advisor.Field.TownCenter" xml:space="preserve"><value>Town Center</value></data>
+  <data name="Advisor.Field.Embassy" xml:space="preserve"><value>Embassy</value></data>
+  <data name="Advisor.Field.Range" xml:space="preserve"><value>Range</value></data>
+  <data name="Advisor.Field.Barracks" xml:space="preserve"><value>Barracks</value></data>
+  <data name="Advisor.Field.Stable" xml:space="preserve"><value>Stable</value></data>
+  <data name="Advisor.Field.Academy" xml:space="preserve"><value>Academy</value></data>
+  <data name="Advisor.Field.CommandCenter" xml:space="preserve"><value>Command Center</value></data>
+  <data name="Advisor.Field.UpgradeTarget" xml:space="preserve"><value>Town Center upgrade target</value></data>
+  <data name="Advisor.Field.UpgradeEndsUtc" xml:space="preserve"><value>Upgrade finish (UTC)</value></data>
+  <data name="Advisor.Field.ConstructionSpeed" xml:space="preserve"><value>Construction speed (%)</value></data>
+  <data name="Advisor.Field.BuilderAvailable" xml:space="preserve"><value>Free builder available</value></data>
+  <data name="Advisor.Field.Bread" xml:space="preserve"><value>Bread</value></data>
+  <data name="Advisor.Field.Wood" xml:space="preserve"><value>Wood</value></data>
+  <data name="Advisor.Field.Stone" xml:space="preserve"><value>Stone</value></data>
+  <data name="Advisor.Field.Iron" xml:space="preserve"><value>Iron</value></data>
+  <data name="Advisor.Field.BreadInChests" xml:space="preserve"><value>Bread in chests</value></data>
+  <data name="Advisor.Field.WoodInChests" xml:space="preserve"><value>Wood in chests</value></data>
+  <data name="Advisor.Field.StoneInChests" xml:space="preserve"><value>Stone in chests</value></data>
+  <data name="Advisor.Field.IronInChests" xml:space="preserve"><value>Iron in chests</value></data>
+  <data name="Advisor.Field.Gems" xml:space="preserve"><value>Gems</value></data>
+  <data name="Advisor.Field.GeneralMinutes" xml:space="preserve"><value>General speedups (minutes)</value></data>
+  <data name="Advisor.Field.ConstructionMinutes" xml:space="preserve"><value>Construction speedups (minutes)</value></data>
+  <data name="Advisor.Field.ResearchMinutes" xml:space="preserve"><value>Research speedups (minutes)</value></data>
+  <data name="Advisor.Field.TrainingMinutes" xml:space="preserve"><value>Training speedups (minutes)</value></data>
+  <data name="Advisor.Field.HealingMinutes" xml:space="preserve"><value>Healing speedups (minutes)</value></data>
+  <data name="Advisor.Field.Chests" xml:space="preserve"><value>Custom resource chests</value></data>
+  <data name="Advisor.Field.EventName" xml:space="preserve"><value>Event name</value></data>
+  <data name="Advisor.Field.EventStartUtc" xml:space="preserve"><value>Event start (UTC)</value></data>
+  <data name="Advisor.Field.EventEndUtc" xml:space="preserve"><value>Event end (UTC)</value></data>
+  <data name="Advisor.Field.EventConfirmed" xml:space="preserve"><value>Confirmed in game</value></data>
+  <data name="Advisor.Field.IsKvkPrep" xml:space="preserve"><value>Use five-day KvK Prep guidance</value></data>
+  <data name="Advisor.Field.Priority" xml:space="preserve"><value>Main priority</value></data>
+  <data name="Advisor.Field.ScoringActivity" xml:space="preserve"><value>Preferred event scoring activity</value></data>
+  <data name="Advisor.Field.EventPlanningHours" xml:space="preserve"><value>Start event preparation this many hours early</value></data>
+  <data name="Advisor.Field.GeneralReserveMinutes" xml:space="preserve"><value>Keep general speedups (minutes)</value></data>
+  <data name="Advisor.Field.ConstructionReserveMinutes" xml:space="preserve"><value>Keep construction speedups (minutes)</value></data>
+  <data name="Advisor.Field.ResearchReserveMinutes" xml:space="preserve"><value>Keep research speedups (minutes)</value></data>
+  <data name="Advisor.Field.TrainingReserveMinutes" xml:space="preserve"><value>Keep training speedups (minutes)</value></data>
+  <data name="Advisor.Field.UpgradeGoal.Target" xml:space="preserve"><value>Target</value></data>
+  <data name="Advisor.Field.UpgradeGoal.TroopType" xml:space="preserve"><value>Troop type for tier goals</value></data>
+  <data name="Advisor.Field.UpgradeGoal.Builders" xml:space="preserve"><value>Builder queues</value></data>
+  <data name="Advisor.Field.UpgradeGoal.BuilderReadyUtc" xml:space="preserve"><value>Builder 1 becomes free (UTC)</value></data>
+  <data name="Advisor.Field.UpgradeGoal.SecondBuilderReadyUtc" xml:space="preserve"><value>Builder 2 becomes free (UTC)</value></data>
+  <data name="Advisor.Field.UpgradeGoal.DeadlineUtc" xml:space="preserve"><value>Goal or event deadline (UTC)</value></data>
+  <data name="Advisor.Field.Promotion.TroopType" xml:space="preserve"><value>Troop type</value></data>
+  <data name="Advisor.Field.Promotion.SourceTier" xml:space="preserve"><value>Source tier</value></data>
+  <data name="Advisor.Field.Promotion.TargetTier" xml:space="preserve"><value>Target tier</value></data>
+  <data name="Advisor.Field.Promotion.Count" xml:space="preserve"><value>Troops in the batch</value></data>
+  <data name="Advisor.Field.Promotion.Bread" xml:space="preserve"><value>Quoted bread</value></data>
+  <data name="Advisor.Field.Promotion.Wood" xml:space="preserve"><value>Quoted wood</value></data>
+  <data name="Advisor.Field.Promotion.Stone" xml:space="preserve"><value>Quoted stone</value></data>
+  <data name="Advisor.Field.Promotion.Iron" xml:space="preserve"><value>Quoted iron</value></data>
+  <data name="Advisor.Field.Promotion.DurationMinutes" xml:space="preserve"><value>Quoted duration in minutes, rounded up</value></data>
+  <data name="Advisor.Field.Promotion.PointsPerTroop" xml:space="preserve"><value>Event points per promotion</value></data>
+  <data name="Advisor.Field.Promotion.CurrentPoints" xml:space="preserve"><value>Current event points</value></data>
+  <data name="Advisor.Field.Promotion.TargetPoints" xml:space="preserve"><value>Reward threshold</value></data>
+  <data name="Advisor.Field.Promotion.StartsUtc" xml:space="preserve"><value>Scoring stage starts (UTC)</value></data>
+  <data name="Advisor.Field.Promotion.EndsUtc" xml:space="preserve"><value>Scoring stage ends (UTC)</value></data>
+  <data name="Advisor.Field.Promotion.ScoringConfirmed" xml:space="preserve"><value>The game confirms these promotions score on completion</value></data>
+  <data name="Advisor.Field.Heroes" xml:space="preserve"><value>Heroes, levels, and stars</value></data>
+  <data name="Advisor.Field.Gear" xml:space="preserve"><value>Gear, charms, and upgrade materials</value></data>
+  <data name="Advisor.Field.AllianceTag" xml:space="preserve"><value>Alliance tag</value></data>
+  <data name="Advisor.Field.AllianceName" xml:space="preserve"><value>Alliance name</value></data>
+  <data name="Advisor.Field.PreferredLanguage" xml:space="preserve"><value>Preferred language</value></data>
+  <data name="Advisor.Field.GovernorOffice" xml:space="preserve"><value>Governor office</value></data>
+  <data name="Advisor.Field.GovernorSkins" xml:space="preserve"><value>Governor skins</value></data>
+  <data name="Advisor.Field.Kills" xml:space="preserve"><value>Kills</value></data>
+  <data name="Advisor.Field.TroopLosses" xml:space="preserve"><value>Troop losses</value></data>
+  <data name="Advisor.Field.TroopPower" xml:space="preserve"><value>Troop power</value></data>
+  <data name="Advisor.Field.BuildingPower" xml:space="preserve"><value>Building power</value></data>
+  <data name="Advisor.Field.ResearchPower" xml:space="preserve"><value>Research power</value></data>
+  <data name="Advisor.Field.GovernorGearPower" xml:space="preserve"><value>Governor gear power</value></data>
+  <data name="Advisor.Field.HeroPower" xml:space="preserve"><value>Hero power</value></data>
+  <data name="Advisor.Field.Vip" xml:space="preserve"><value>VIP</value></data>
+  <data name="Advisor.Field.TruegoldLevel" xml:space="preserve"><value>Truegold level</value></data>
+  <data name="Advisor.Field.AllianceRank" xml:space="preserve"><value>Alliance rank</value></data>
+  <data name="Advisor.Field.PowerRank" xml:space="preserve"><value>Power rank</value></data>
+  <data name="Advisor.Field.KillsRank" xml:space="preserve"><value>Kills rank</value></data>
+  <data name="Advisor.Field.TownCenterRank" xml:space="preserve"><value>Town Center rank</value></data>
+  <data name="Advisor.Field.MysticTrialsStage" xml:space="preserve"><value>Mystic Trials stage</value></data>
+  <data name="Advisor.Field.MigrantScore" xml:space="preserve"><value>Migrant score</value></data>
+  <data name="Advisor.Field.BattleVictories" xml:space="preserve"><value>Battle victories</value></data>
+  <data name="Advisor.Field.BattleDefeats" xml:space="preserve"><value>Battle defeats</value></data>
+  <data name="Advisor.Field.AttackerVictories" xml:space="preserve"><value>Attacker victories</value></data>
+  <data name="Advisor.Field.AttackerDefeats" xml:space="preserve"><value>Attacker defeats</value></data>
+  <data name="Advisor.Field.DefenderVictories" xml:space="preserve"><value>Defender victories</value></data>
+  <data name="Advisor.Field.DefenderDefeats" xml:space="preserve"><value>Defender defeats</value></data>
+  <data name="Advisor.Field.SuccessfulScouts" xml:space="preserve"><value>Successful scouts</value></data>
+  <data name="Advisor.Field.MapX" xml:space="preserve"><value>Map X</value></data>
+  <data name="Advisor.Field.MapY" xml:space="preserve"><value>Map Y</value></data>
+  <data name="Advisor.Field.Mill" xml:space="preserve"><value>Mill</value></data>
+  <data name="Advisor.Field.Sawmill" xml:space="preserve"><value>Sawmill</value></data>
+  <data name="Advisor.Field.Quarry" xml:space="preserve"><value>Quarry</value></data>
+  <data name="Advisor.Field.IronMine" xml:space="preserve"><value>Iron mine</value></data>
+  <data name="Advisor.Field.Infirmary" xml:space="preserve"><value>Infirmary</value></data>
+  <data name="Advisor.Field.Storehouse" xml:space="preserve"><value>Storehouse</value></data>
+  <data name="Advisor.Field.Arena" xml:space="preserve"><value>Arena</value></data>
+  <data name="Advisor.Field.Watchtower" xml:space="preserve"><value>Watchtower</value></data>
+  <data name="Advisor.Field.Monument" xml:space="preserve"><value>Monument</value></data>
+  <data name="Advisor.Field.GuardStation" xml:space="preserve"><value>Guard station</value></data>
+  <data name="Advisor.Field.DrillCamp" xml:space="preserve"><value>Drill camp</value></data>
+  <data name="Advisor.Field.EnlistmentOffice" xml:space="preserve"><value>Enlistment office</value></data>
+  <data name="Advisor.Field.HeroHall" xml:space="preserve"><value>Hero hall</value></data>
+  <data name="Advisor.Field.CourtOfJustice" xml:space="preserve"><value>Court of justice</value></data>
+  <data name="Advisor.Field.WarAcademy" xml:space="preserve"><value>War academy</value></data>
+  <data name="Advisor.Field.Barrier" xml:space="preserve"><value>Barrier</value></data>
+  <data name="Advisor.Field.DefenseTower" xml:space="preserve"><value>Defense tower</value></data>
+  <data name="Advisor.Field.House" xml:space="preserve"><value>House</value></data>
+  <data name="Advisor.Field.Gold" xml:space="preserve"><value>Gold</value></data>
+  <data name="Advisor.Field.GovernorStamina" xml:space="preserve"><value>Governor stamina</value></data>
+  <data name="Advisor.Field.Truegold" xml:space="preserve"><value>Truegold</value></data>
+  <data name="Advisor.Field.TemperedTruegold" xml:space="preserve"><value>Tempered Truegold</value></data>
+  <data name="Advisor.Field.UniversalHeroShards" xml:space="preserve"><value>Universal hero shards</value></data>
+  <data name="Advisor.Field.HeroXp" xml:space="preserve"><value>Hero XP</value></data>
+  <data name="Advisor.Field.HeroGearXp" xml:space="preserve"><value>Hero gear XP</value></data>
+  <data name="Advisor.Field.Forgehammers" xml:space="preserve"><value>Forgehammers</value></data>
+  <data name="Advisor.Field.Mithril" xml:space="preserve"><value>Mithril</value></data>
+  <data name="Advisor.Field.Satin" xml:space="preserve"><value>Satin</value></data>
+  <data name="Advisor.Field.GildedThreads" xml:space="preserve"><value>Gilded threads</value></data>
+  <data name="Advisor.Field.ArtisansVision" xml:space="preserve"><value>Artisan's vision</value></data>
+  <data name="Advisor.Field.CharmGuides" xml:space="preserve"><value>Charm guides</value></data>
+  <data name="Advisor.Field.CharmDesigns" xml:space="preserve"><value>Charm designs</value></data>
+  <data name="Advisor.Field.PetFood" xml:space="preserve"><value>Pet food</value></data>
+  <data name="Advisor.Field.PetMarks" xml:space="preserve"><value>Pet marks</value></data>
+  <data name="Advisor.Field.PetSerum" xml:space="preserve"><value>Pet serum</value></data>
+  <data name="Advisor.Field.MarchQueue" xml:space="preserve"><value>March queue</value></data>
+  <data name="Advisor.Field.DeploymentCapacity" xml:space="preserve"><value>Deployment capacity</value></data>
+  <data name="Advisor.Field.TrainingCapacity" xml:space="preserve"><value>Training capacity</value></data>
+  <data name="Advisor.Field.TroopCapacity" xml:space="preserve"><value>Troop capacity</value></data>
+  <data name="Advisor.Field.InjuredTroops" xml:space="preserve"><value>Injured troops</value></data>
+  <data name="Advisor.Field.InfirmaryCapacity" xml:space="preserve"><value>Infirmary capacity</value></data>
+  <data name="Advisor.Field.MarchSpeed" xml:space="preserve"><value>March speed (%)</value></data>
+  <data name="Advisor.Field.TrainingSpeed" xml:space="preserve"><value>Training speed (%)</value></data>
+  <data name="Advisor.Field.HealingSpeed" xml:space="preserve"><value>Healing speed (%)</value></data>
+  <data name="Advisor.Field.SquadAttack" xml:space="preserve"><value>Squad attack (%)</value></data>
+  <data name="Advisor.Field.SquadDefense" xml:space="preserve"><value>Squad defense (%)</value></data>
+  <data name="Advisor.Field.SquadLethality" xml:space="preserve"><value>Squad lethality (%)</value></data>
+  <data name="Advisor.Field.SquadHealth" xml:space="preserve"><value>Squad health (%)</value></data>
+  <data name="Advisor.Field.InfantryAttack" xml:space="preserve"><value>Infantry attack (%)</value></data>
+  <data name="Advisor.Field.InfantryDefense" xml:space="preserve"><value>Infantry defense (%)</value></data>
+  <data name="Advisor.Field.InfantryHealth" xml:space="preserve"><value>Infantry health (%)</value></data>
+  <data name="Advisor.Field.InfantryLethality" xml:space="preserve"><value>Infantry lethality (%)</value></data>
+  <data name="Advisor.Field.CavalryAttack" xml:space="preserve"><value>Cavalry attack (%)</value></data>
+  <data name="Advisor.Field.CavalryDefense" xml:space="preserve"><value>Cavalry defense (%)</value></data>
+  <data name="Advisor.Field.CavalryHealth" xml:space="preserve"><value>Cavalry health (%)</value></data>
+  <data name="Advisor.Field.CavalryLethality" xml:space="preserve"><value>Cavalry lethality (%)</value></data>
+  <data name="Advisor.Field.ArcherAttack" xml:space="preserve"><value>Archer attack (%)</value></data>
+  <data name="Advisor.Field.ArcherDefense" xml:space="preserve"><value>Archer defense (%)</value></data>
+  <data name="Advisor.Field.ArcherHealth" xml:space="preserve"><value>Archer health (%)</value></data>
+  <data name="Advisor.Field.ArcherLethality" xml:space="preserve"><value>Archer lethality (%)</value></data>
+  <data name="Advisor.Field.DefenderAttack" xml:space="preserve"><value>Defender attack (%)</value></data>
+  <data name="Advisor.Field.DefenderDefense" xml:space="preserve"><value>Defender defense (%)</value></data>
+  <data name="Advisor.Field.TerritoryDefenderAttack" xml:space="preserve"><value>Territory defender attack (%)</value></data>
+  <data name="Advisor.Field.TerritoryDefenderDefense" xml:space="preserve"><value>Territory defender defense (%)</value></data>
+  <data name="Advisor.Field.BreadGatheringSpeed" xml:space="preserve"><value>Bread gathering speed (%)</value></data>
+  <data name="Advisor.Field.WoodGatheringSpeed" xml:space="preserve"><value>Wood gathering speed (%)</value></data>
+  <data name="Advisor.Field.StoneGatheringSpeed" xml:space="preserve"><value>Stone gathering speed (%)</value></data>
+  <data name="Advisor.Field.IronGatheringSpeed" xml:space="preserve"><value>Iron gathering speed (%)</value></data>
+  <data name="Advisor.Field.ResearchSpeed" xml:space="preserve"><value>Research speed (%)</value></data>
+  <data name="Advisor.Field.HuntingMarchSpeed" xml:space="preserve"><value>Hunting march speed (%)</value></data>
+  <data name="Advisor.Field.TrackedHeroes" xml:space="preserve"><value>MightPulse heroes</value></data>
+  <data name="Advisor.Field.TrackedGovernorGear" xml:space="preserve"><value>MightPulse governor gear</value></data>
+  <data name="Advisor.Field.HeroSkills" xml:space="preserve"><value>Hero skills</value></data>
+  <data name="Advisor.Field.HeroEquipment" xml:space="preserve"><value>Hero equipment</value></data>
+  <data name="Advisor.Field.GovernorCharms" xml:space="preserve"><value>Governor charms</value></data>
+  <data name="Advisor.Field.Pets" xml:space="preserve"><value>Pets</value></data>
+  <data name="Advisor.Field.Research" xml:space="preserve"><value>Research</value></data>
+  <data name="Advisor.Field.AdditionalAccountDetails" xml:space="preserve"><value>Additional account details</value></data>
+  <data name="Advisor.Lede" xml:space="preserve"><value>Your next steps, worked out from what you enter about your account. Fill in what you know and save; the plan updates.</value></data>
+  <data name="Advisor.Sections" xml:space="preserve"><value>Advisor sections</value></data>
+  <data name="Advisor.Nav.Plan" xml:space="preserve"><value>My plan</value></data>
+  <data name="Advisor.Nav.Events" xml:space="preserve"><value>Upcoming events</value></data>
+  <data name="Advisor.Nav.Account" xml:space="preserve"><value>My account</value></data>
+  <data name="Advisor.Plan.Title" xml:space="preserve"><value>My plan</value></data>
+  <data name="Advisor.Plan.Next" xml:space="preserve"><value>Next step</value></data>
+  <data name="Advisor.Plan.Then" xml:space="preserve"><value>Then</value></data>
+  <data name="Advisor.Plan.ChangePreferences" xml:space="preserve"><value>Change planning preferences</value></data>
+  <data name="Advisor.Plan.SetGoal" xml:space="preserve"><value>Set an upgrade goal</value></data>
+  <data name="Advisor.Plan.ComparePromotion" xml:space="preserve"><value>Compare a troop promotion</value></data>
+  <data name="Advisor.Plan.RecordedTroops" xml:space="preserve"><value>Recorded troops</value></data>
+  <data name="Advisor.Plan.Complete" xml:space="preserve"><value>Complete</value></data>
+  <data name="Advisor.Plan.Pending" xml:space="preserve"><value>Pending</value></data>
+  <data name="Advisor.Plan.Checklist" xml:space="preserve"><value>TC26 checklist</value></data>
+  <data name="Advisor.Plan.Tc26Shortfall" xml:space="preserve"><value>TC26 resource shortfall</value></data>
+  <data name="Advisor.Plan.Tc26ShortfallNote" xml:space="preserve"><value>Based on your recorded stock and separate chest quantities. Embassy and Range costs are separate.</value></data>
+  <data name="Advisor.Plan.EnterStock" xml:space="preserve"><value>Enter stock</value></data>
+  <data name="Advisor.Plan.Route" xml:space="preserve"><value>Upgrade route</value></data>
+  <data name="Advisor.Plan.EstimatedUnlock" xml:space="preserve"><value>Estimated unlock</value></data>
+  <data name="Advisor.Plan.Assumes" xml:space="preserve"><value>Assumes resources are ready, entered builder times are accurate, and your current construction speed stays the same.</value></data>
+  <data name="Advisor.Plan.ShowSteps" xml:space="preserve"><value>Show {0} upgrade steps</value></data>
+  <data name="Advisor.Plan.InProgress" xml:space="preserve"><value>In progress.</value></data>
+  <data name="Advisor.Plan.StageStart" xml:space="preserve"><value>Start {0}.</value></data>
+  <data name="Advisor.Plan.StageFinish" xml:space="preserve"><value>Finish {0}.</value></data>
+  <data name="Advisor.Plan.NextShortfall" xml:space="preserve"><value>Next upgrade resource shortfall</value></data>
+  <data name="Advisor.Plan.CompareQuote" xml:space="preserve"><value>Compare the estimate with your in-game quote.</value></data>
+  <data name="Advisor.Plan.Requirements" xml:space="preserve"><value>Building requirements and base times</value></data>
+  <data name="Advisor.Plan.Promotion" xml:space="preserve"><value>Promotion comparison</value></data>
+  <data name="Advisor.Plan.BatchPoints" xml:space="preserve"><value>Estimated batch points</value></data>
+  <data name="Advisor.Plan.PointsAfter" xml:space="preserve"><value>Points still needed after the batch</value></data>
+  <data name="Advisor.Plan.MinimumTroops" xml:space="preserve"><value>Minimum troops needed at this scoring rate</value></data>
+  <data name="Advisor.Plan.SpeedupsNeeded" xml:space="preserve"><value>Speedups needed</value></data>
+  <data name="Advisor.Plan.AboveReserves" xml:space="preserve"><value>Speedups above reserves</value></data>
+  <data name="Advisor.Plan.Minutes" xml:space="preserve"><value>minutes</value></data>
+  <data name="Advisor.Plan.T9Note" xml:space="preserve"><value>Saving keeps these troops available for T9. T9 needs Town Center 26 and {0} 26. Recorded levels are TC {1} and {0} {2}.</value></data>
+  <data name="Advisor.Plan.Unknown" xml:space="preserve"><value>unknown</value></data>
+  <data name="Advisor.Events.Title" xml:space="preserve"><value>Upcoming events</value></data>
+  <data name="Advisor.Events.Alliance" xml:space="preserve"><value>Next event on the alliance calendar</value></data>
+  <data name="Advisor.Events.Kingdom" xml:space="preserve"><value>Next kingdom event from MightPulse</value></data>
+  <data name="Advisor.Events.Stale" xml:space="preserve"><value>Cached schedule. Verify in game.</value></data>
+  <data name="Advisor.Events.CheckStages" xml:space="preserve"><value>Check the in-game stages and save eligible items until they score.</value></data>
+  <data name="Advisor.Events.Yours" xml:space="preserve"><value>Your event</value></data>
+  <data name="Advisor.Events.DefaultName" xml:space="preserve"><value>Kingdom event</value></data>
+  <data name="Advisor.Events.Confirmed" xml:space="preserve"><value>Confirmed in game</value></data>
+  <data name="Advisor.Events.Provisional" xml:space="preserve"><value>Provisional</value></data>
+  <data name="Advisor.Events.Empty" xml:space="preserve"><value>Enter your next kingdom event below to generate event guidance.</value></data>
+  <data name="Advisor.Events.EmptyAction" xml:space="preserve"><value>Enter an event</value></data>
+  <data name="Advisor.Events.Optimizer" xml:space="preserve"><value>Check your kingdom on Kingshot Optimizer</value></data>
+  <data name="Advisor.Account.Title" xml:space="preserve"><value>My account</value></data>
+  <data name="Advisor.Account.Lede" xml:space="preserve"><value>Fill in what you know. The first sections feed the plan; the ones under “More about your account” are optional.</value></data>
+  <data name="Advisor.Account.Invalid" xml:space="preserve"><value>Some entries need a fix. The sections with a problem are open below.</value></data>
+  <data name="Advisor.Account.More" xml:space="preserve"><value>More about your account</value></data>
+  <data name="Advisor.Account.MoreLede" xml:space="preserve"><value>Optional. The plan does not read these; they keep your account details in one place.</value></data>
+  <data name="Advisor.Account.SectionsNav" xml:space="preserve"><value>Account sections</value></data>
+  <data name="Advisor.Fold.Filled" xml:space="preserve"><value>{0} of {1} filled</value></data>
+  <data name="Advisor.Refresh" xml:space="preserve"><value>Save and refresh from MightPulse</value></data>
+  <data name="Advisor.Refresh.Help" xml:space="preserve"><value>Enter your in-game Governor ID or link your governor in Account. Refresh updates the fields MightPulse reports and saves the rest of your form.</value></data>
+  <data name="Advisor.Save.Plan" xml:space="preserve"><value>Save and update plan</value></data>
+  <data name="Advisor.Save.Route" xml:space="preserve"><value>Save and calculate route</value></data>
+  <data name="Advisor.Save.Promotion" xml:space="preserve"><value>Save and compare promotion</value></data>
+  <data name="Advisor.Goal.Help" xml:space="preserve"><value>Leave a builder time blank if the queue is free. An active Town Center upgrade uses builder 1. Without a deadline, the planner uses a confirmed promotion stage’s start when available.</value></data>
+  <data name="Advisor.Promotion.Help" xml:space="preserve"><value>Copy the batch cost and timer from your training building. Use the scoring stage’s exact UTC window and points per promotion from the event screen.</value></data>
+  <data name="Advisor.Buildings.SpeedHelp" xml:space="preserve"><value>The upgrade route uses this to shorten build times.</value></data>
+  <data name="Advisor.Resources.ChestsHelp" xml:space="preserve"><value>Chest amounts count toward the shortfall.</value></data>
+  <data name="Advisor.Troops.Tier" xml:space="preserve"><value>Tier</value></data>
+  <data name="Advisor.Troops.Cell" xml:space="preserve"><value>Tier {0} {1}</value></data>
+  <data name="Advisor.Troops.Caption" xml:space="preserve"><value>Troops by tier</value></data>
+  <data name="Advisor.Troop.Infantry" xml:space="preserve"><value>Infantry</value></data>
+  <data name="Advisor.Troop.Cavalry" xml:space="preserve"><value>Cavalry</value></data>
+  <data name="Advisor.Troop.Archers" xml:space="preserve"><value>Archers</value></data>
+  <data name="Advisor.Error.Troops" xml:space="preserve"><value>Enter troops in the eleven tier rows.</value></data>
+  <data name="Advisor.Error.EventEnd" xml:space="preserve"><value>The event end must come after its start.</value></data>
+  <data name="Advisor.Error.GovernorId" xml:space="preserve"><value>Enter a valid in-game Governor ID to refresh.</value></data>
+  <data name="Advisor.Error.Range" xml:space="preserve"><value>Enter a number from {0} to {1}.</value></data>
+  <data name="Advisor.Error.Length" xml:space="preserve"><value>Use at most {0} characters.</value></data>
+  <data name="Advisor.Error.Check" xml:space="preserve"><value>Check this value.</value></data>
+  <data name="Advisor.Refresh.Filled" xml:space="preserve"><value>Saved your entries and filled the available MightPulse fields.</value></data>
+  <data name="Advisor.Refresh.Updating" xml:space="preserve"><value>Saved your entries. MightPulse is still updating this governor. Try again shortly.</value></data>
+  <data name="Advisor.Refresh.NoProfile" xml:space="preserve"><value>Saved your entries. MightPulse did not return a current profile.</value></data>
+  <data name="Advisor.Refresh.Unavailable" xml:space="preserve"><value>Saved your entries. This governor profile is unavailable for import.</value></data>
+  <data name="Advisor.TimeFormat" xml:space="preserve"><value>MMM d, HH:mm</value></data>
+  <data name="Advisor.Level" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="Advisor.ListSeparator" xml:space="preserve"><value>, </value></data>
+  <data name="Advisor.Building.TownCenter" xml:space="preserve"><value>Town Center</value></data>
+  <data name="Advisor.Building.Embassy" xml:space="preserve"><value>Embassy</value></data>
+  <data name="Advisor.Building.Barracks" xml:space="preserve"><value>Barracks</value></data>
+  <data name="Advisor.Building.Range" xml:space="preserve"><value>Range</value></data>
+  <data name="Advisor.Building.Stable" xml:space="preserve"><value>Stable</value></data>
+  <data name="Advisor.Building.Academy" xml:space="preserve"><value>Academy</value></data>
+  <data name="Advisor.Resource.Bread" xml:space="preserve"><value>Bread</value></data>
+  <data name="Advisor.Resource.Wood" xml:space="preserve"><value>Wood</value></data>
+  <data name="Advisor.Resource.Stone" xml:space="preserve"><value>Stone</value></data>
+  <data name="Advisor.Resource.Iron" xml:space="preserve"><value>Iron</value></data>
+  <data name="Advisor.Plan.EnterTownCenter" xml:space="preserve"><value>Enter your Town Center level to see your next building step.</value></data>
+  <data name="Advisor.Plan.OutsideChecklist" xml:space="preserve"><value>Check the next Town Center requirements in game. This build checklist covers TC24 through TC26.</value></data>
+  <data name="Advisor.Plan.Tc26Done" xml:space="preserve"><value>Town Center 26 is complete.</value></data>
+  <data name="Advisor.Plan.CheckTcFinished" xml:space="preserve"><value>Check whether your Town Center upgrade finished, then update its level.</value></data>
+  <data name="Advisor.Plan.EnterRange" xml:space="preserve"><value>Enter your Range level to see whether it needs an upgrade.</value></data>
+  <data name="Advisor.Plan.StartRange24" xml:space="preserve"><value>Check the Range 24 cost, gather the missing resources, and start it with your free builder.</value></data>
+  <data name="Advisor.Plan.LetTcRun" xml:space="preserve"><value>Let the Town Center upgrade run. Gather resources and keep gems and speedups for a specific event reward.</value></data>
+  <data name="Advisor.Plan.StartTc25" xml:space="preserve"><value>Check the Town Center 25 prerequisites and start the upgrade when ready.</value></data>
+  <data name="Advisor.Plan.EnterEmbassyRange" xml:space="preserve"><value>Enter your Embassy and Range levels to check the TC26 prerequisites.</value></data>
+  <data name="Advisor.Plan.Bring25" xml:space="preserve"><value>Bring Embassy and Range to level 25. Check their costs before reserving resources for TC26.</value></data>
+  <data name="Advisor.Plan.GatherShortfall" xml:space="preserve"><value>Update your resource totals and gather the remaining TC26 shortfall.</value></data>
+  <data name="Advisor.Plan.ReadyTc26" xml:space="preserve"><value>Your recorded prerequisites and resources are ready. Check the in-game cost and start TC26.</value></data>
+  <data name="Advisor.Event.Before" xml:space="preserve"><value>Before the event, check your scoring and save eligible speedups and materials for the relevant stage.</value></data>
+  <data name="Advisor.Event.StillActive" xml:space="preserve"><value>Check whether the event is still active and verify its scoring in game.</value></data>
+  <data name="Advisor.Event.ActiveStage" xml:space="preserve"><value>Check the active stage and reward milestones in game before spending.</value></data>
+  <data name="Advisor.KvkStage.1" xml:space="preserve"><value>Construction — compare build speedups and eligible upgrades with your in-game scoring.</value></data>
+  <data name="Advisor.KvkStage.2" xml:space="preserve"><value>Research — check which research upgrades and speedups score.</value></data>
+  <data name="Advisor.KvkStage.3" xml:space="preserve"><value>Heroes and pets — check eligible shards and pet materials before spending.</value></data>
+  <data name="Advisor.KvkStage.4" xml:space="preserve"><value>Troop training — check whether promotions score and use your highest unlocked tier.</value></data>
+  <data name="Advisor.KvkStage.5" xml:space="preserve"><value>Gear and final points — compare eligible upgrades with the next reward milestone.</value></data>
+  <data name="Advisor.Advice.SetWindow" xml:space="preserve"><value>Set the next event window from the in-game calendar so the advisor can plan when to spend.</value></data>
+  <data name="Advisor.Advice.EnterKvkStart" xml:space="preserve"><value>Enter the next KvK prep start from the in-game calendar and keep speedups above your chosen reserves.</value></data>
+  <data name="Advisor.Advice.KvkPrep" xml:space="preserve"><value>KvK prep</value></data>
+  <data name="Advisor.Advice.TheEvent" xml:space="preserve"><value>the event</value></data>
+  <data name="Advisor.Advice.Recheck" xml:space="preserve"><value>Recheck {0} on {1}. Keep progressing until it enters your planning window.</value></data>
+  <data name="Advisor.Advice.Confirm" xml:space="preserve"><value>Confirm the dates and scoring for {0} in game before committing stock or speedups.</value></data>
+  <data name="Advisor.Advice.Prepare" xml:space="preserve"><value>Prepare for {0} at {1}. Gather resources and keep eligible upgrades or promotions for their scoring stage.</value></data>
+  <data name="Advisor.Advice.Research" xml:space="preserve"><value>{0}: queue research that earns points and compare the reward with your speedup budget. {1}</value></data>
+  <data name="Advisor.Advice.Training" xml:space="preserve"><value>{0}: check whether troop promotions score before training new batches. {1} {2}</value></data>
+  <data name="Advisor.Advice.HeroesAndPets" xml:space="preserve"><value>{0}: compare eligible hero shards and pet materials against your next reward milestone.</value></data>
+  <data name="Advisor.Advice.Gear" xml:space="preserve"><value>{0}: check which gear or charm materials earn points and use them on an upgrade you already need.</value></data>
+  <data name="Advisor.Advice.OtherActivity" xml:space="preserve"><value>{0}: enter the current scoring activity and check your next reward milestone before spending.</value></data>
+  <data name="Advisor.Advice.BuildingDue" xml:space="preserve"><value>{0}: your Town Center build is due {1}. Check whether finishing during this stage earns points. {2}</value></data>
+  <data name="Advisor.Advice.Building" xml:space="preserve"><value>{0}: check whether starting or finishing a planned building upgrade earns points. {1}</value></data>
+  <data name="Advisor.Advice.BelowTopTier" xml:space="preserve"><value>{0:N0} recorded troops are below the highest tier you own for their type.</value></data>
+  <data name="Advisor.Advice.CheckTiers" xml:space="preserve"><value>Check your unlocked troop tiers and enter lower-tier counts to identify promotion candidates.</value></data>
+  <data name="Advisor.Advice.EnterSpeedups" xml:space="preserve"><value>Enter your speedup inventory to see what is available above your reserves.</value></data>
+  <data name="Advisor.Advice.Spendable" xml:space="preserve"><value>You have {0:N0} minutes recorded above your reserves.</value></data>
+  <data name="Advisor.Goal.EnterTownCenter" xml:space="preserve"><value>Enter a Town Center level from 24 to 30 to plan this goal.</value></data>
+  <data name="Advisor.Goal.EnterLevels" xml:space="preserve"><value>Enter the current levels for {0} to calculate this route.</value></data>
+  <data name="Advisor.Goal.AlreadyMet" xml:space="preserve"><value>Your recorded building levels already meet this goal.</value></data>
+  <data name="Advisor.Goal.UpdateActive" xml:space="preserve"><value>Update the active Town Center finish time or record its completed level to estimate the route.</value></data>
+  <data name="Advisor.Goal.Unrealistic" xml:space="preserve"><value>Enter a realistic builder availability date to estimate this route.</value></data>
+  <data name="Advisor.Goal.ByDeadline" xml:space="preserve"><value>Estimated unlock is by the deadline, {0}.</value></data>
+  <data name="Advisor.Goal.AfterDeadline" xml:space="preserve"><value>Estimated unlock is after the deadline, {0}.</value></data>
+  <data name="Advisor.Goal.LetFinish" xml:space="preserve"><value>Let the recorded upgrade finish, then confirm the new building level.</value></data>
+  <data name="Advisor.Goal.CheckQuote" xml:space="preserve"><value>Check the in-game quote and prepare to start {0}.</value></data>
+  <data name="Advisor.Goal.PrepareFor" xml:space="preserve"><value>Prepare for {0}, estimated to start {1}.</value></data>
+  <data name="Advisor.Promotion.EnterQuote" xml:space="preserve"><value>Enter a valid source tier, higher target tier, batch size, and quoted promotion duration.</value></data>
+  <data name="Advisor.Promotion.EnterPoints" xml:space="preserve"><value>Enter your current points, reward threshold, and points per promoted troop from the scoring screen.</value></data>
+  <data name="Advisor.Promotion.CheckQuote" xml:space="preserve"><value>Check the promotion quote.</value></data>
+  <data name="Advisor.Promotion.Reached" xml:space="preserve"><value>You already reached this reward. Save your promotions and speedups for another goal.</value></data>
+  <data name="Advisor.Promotion.ConfirmWindow" xml:space="preserve"><value>Confirm that promotions score on completion and enter the exact scoring-stage window.</value></data>
+  <data name="Advisor.Promotion.Ended" xml:space="preserve"><value>This scoring stage has ended. Save the batch for another event or a higher tier.</value></data>
+  <data name="Advisor.Promotion.Short" xml:space="preserve"><value>This batch falls short by {0:N0} points. Save it unless another planned action covers the gap.</value></data>
+  <data name="Advisor.Promotion.UpdateRoster" xml:space="preserve"><value>Update the source-tier troop count. The recorded roster does not cover this batch.</value></data>
+  <data name="Advisor.Promotion.CheckCosts" xml:space="preserve"><value>Check all four quoted costs and available resources before committing this batch.</value></data>
+  <data name="Advisor.Promotion.CannotFinish" xml:space="preserve"><value>Save this batch. It cannot finish inside the scoring window with the speedups above your reserves.</value></data>
+  <data name="Advisor.Promotion.Promote" xml:space="preserve"><value>Promote {0:N0} {1} from T{2} to T{3} at or after {4} if the relevant training queue is free. {5}</value></data>
+  <data name="Advisor.Promotion.Troops.Infantry" xml:space="preserve"><value>infantry</value></data>
+  <data name="Advisor.Promotion.Troops.Cavalry" xml:space="preserve"><value>cavalry</value></data>
+  <data name="Advisor.Promotion.Troops.Archers" xml:space="preserve"><value>archers</value></data>
+  <data name="Advisor.Promotion.NoSpeedups" xml:space="preserve"><value>The batch fits without speedups.</value></data>
+  <data name="Advisor.Promotion.Speedups" xml:space="preserve"><value>Budget at least {0:N0} minutes of speedups.</value></data>
+  <data name="Advisor.Enum.AdvisorPriority.Balanced" xml:space="preserve"><value>Balanced</value></data>
+  <data name="Advisor.Enum.AdvisorPriority.Progression" xml:space="preserve"><value>Progression</value></data>
+  <data name="Advisor.Enum.AdvisorPriority.EventRewards" xml:space="preserve"><value>Event rewards</value></data>
+  <data name="Advisor.Enum.AdvisorPriority.KvkReadiness" xml:space="preserve"><value>KvK readiness</value></data>
+  <data name="Advisor.Enum.AdvisorActivity.Automatic" xml:space="preserve"><value>Choose based on the event</value></data>
+  <data name="Advisor.Enum.AdvisorActivity.Building" xml:space="preserve"><value>Building</value></data>
+  <data name="Advisor.Enum.AdvisorActivity.Research" xml:space="preserve"><value>Research</value></data>
+  <data name="Advisor.Enum.AdvisorActivity.Training" xml:space="preserve"><value>Troop training and promotions</value></data>
+  <data name="Advisor.Enum.AdvisorActivity.HeroesAndPets" xml:space="preserve"><value>Heroes and pets</value></data>
+  <data name="Advisor.Enum.AdvisorActivity.Gear" xml:space="preserve"><value>Gear</value></data>
+  <data name="Advisor.Enum.AdvisorGoalTarget.None" xml:space="preserve"><value>No upgrade goal</value></data>
+  <data name="Advisor.Enum.AdvisorGoalTarget.T9" xml:space="preserve"><value>Tier 9 troops</value></data>
+  <data name="Advisor.Enum.AdvisorGoalTarget.T10" xml:space="preserve"><value>Tier 10 troops</value></data>
+  <data name="Advisor.Enum.AdvisorGoalTarget.TownCenter26" xml:space="preserve"><value>Town Center 26</value></data>
+  <data name="Advisor.Enum.AdvisorGoalTarget.TownCenter30" xml:space="preserve"><value>Town Center 30</value></data>
+  <data name="Advisor.Enum.AdvisorTroopType.Infantry" xml:space="preserve"><value>Infantry</value></data>
+  <data name="Advisor.Enum.AdvisorTroopType.Cavalry" xml:space="preserve"><value>Cavalry</value></data>
+  <data name="Advisor.Enum.AdvisorTroopType.Archers" xml:space="preserve"><value>Archers</value></data>
+  <!-- end advisor -->
 </root>

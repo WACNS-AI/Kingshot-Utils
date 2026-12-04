@@ -23,33 +23,36 @@
     }
 
     <div class="admin-panes">
-        <section class="admin-card">
-            <div class="admin-card-head">
-                <h2 class="admin-card-title">@L["Admin.Accounts.ListTitle"]</h2>
-                <a href="/admin/keys">@L["Admin.Tab.Keys"]</a>
-            </div>
-            <p class="meta admin-card-lede">@L["Admin.Accounts.Help"]</p>
-            <ul class="admin-keys">
+        <section class="kc-panel kc-data-panel" aria-labelledby="accounts-list">
+            <header class="kc-panel-head">
+                <h2 class="kc-panel-title" id="accounts-list">@L["Admin.Accounts.ListTitle"]</h2>
+                <a kc-button="ghost" kc-size="sm" href="/admin/keys">@L["Admin.Tab.Keys"]</a>
+            </header>
+            <p class="kc-panel-lede">@L["Admin.Accounts.Help"]</p>
+            <ul class="kc-items">
                 @foreach (var account in Model.Accounts)
                 {
-                    <li class="admin-key" data-account-id="@account.Id">
-                        <div class="admin-key-main">
-                            <strong class="admin-key-label" dir="auto">@account.Name</strong>
-                            <span class="meta">@L["Admin.Accounts.KeyCount", account.KeyCount]</span>
+                    <li class="kc-item" data-account-id="@account.Id">
+                        <div class="kc-item-head">
+                            <strong class="kc-item-name" dir="auto">@account.Name</strong>
+                            <span class="kc-chip kc-chip--mute">@L["Admin.Accounts.KeyCount", account.KeyCount]</span>
                         </div>
-                        <div class="admin-key-actions">
-                            <form method="post" action="/admin/api-accounts/@account.Id/rename">
+                        <div class="kc-data-item-actions">
+                            <form method="post" action="/admin/api-accounts/@account.Id/rename" class="kc-inline-form">
                                 @Html.AntiForgeryToken()
-                                <label class="form-label" for="account-name-@account.Id">@L["Admin.Accounts.Name"]</label>
-                                <input class="form-control" id="account-name-@account.Id" name="name" type="text" maxlength="@AdminApiAccountsController.NameMaxLength" required value="@account.Name" />
-                                <button type="submit" class="btn btn-outline-primary">@L["Admin.Accounts.Rename"]</button>
+                                <kc-field label="@L["Admin.Accounts.Name"].Value">
+                                    <input id="account-name-@account.Id" name="name" type="text" maxlength="@AdminApiAccountsController.NameMaxLength" required value="@account.Name" />
+                                </kc-field>
+                                <button type="submit" kc-button="secondary">@L["Admin.Accounts.Rename"]</button>
                             </form>
                             @if (account.GroupKey != "default" && account.KeyCount == 0)
                             {
-                                <form method="post" action="/admin/api-accounts/@account.Id/delete">
-                                    @Html.AntiForgeryToken()
-                                    <button type="submit" class="btn btn-outline-primary admin-btn-danger">@L["Admin.Accounts.Delete"]</button>
-                                </form>
+                                <kc-confirm trigger="@L["Admin.Accounts.Delete"].Value" trigger-label="@($"{L["Admin.Accounts.Delete"].Value}: {account.Name}")" question="@L["Admin.Accounts.DeleteConfirm"].Value">
+                                    <form method="post" action="/admin/api-accounts/@account.Id/delete">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" kc-button="danger">@L["Admin.Accounts.Delete"]</button>
+                                    </form>
+                                </kc-confirm>
                             }
                         </div>
                     </li>
@@ -57,15 +60,16 @@
             </ul>
         </section>
 
-        <section class="admin-card">
-            <form method="post" action="/admin/api-accounts/add" class="admin-form" novalidate>
+        <section class="kc-panel kc-data-panel" aria-labelledby="accounts-add">
+            <header class="kc-panel-head">
+                <h2 class="kc-panel-title" id="accounts-add">@L["Admin.Accounts.AddTitle"]</h2>
+            </header>
+            <form method="post" action="/admin/api-accounts/add" class="kc-inline-form" novalidate>
                 @Html.AntiForgeryToken()
-                <fieldset class="admin-group">
-                    <legend class="admin-group-title">@L["Admin.Accounts.AddTitle"]</legend>
-                    <label class="form-label" for="new-account-name">@L["Admin.Accounts.Name"]</label>
-                    <input class="form-control" id="new-account-name" name="name" type="text" maxlength="@AdminApiAccountsController.NameMaxLength" required value="@Model.Name" />
-                </fieldset>
-                <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Accounts.Add"]</button>
+                <kc-field label="@L["Admin.Accounts.Name"].Value">
+                    <input id="new-account-name" name="name" type="text" maxlength="@AdminApiAccountsController.NameMaxLength" required value="@Model.Name" />
+                </kc-field>
+                <button type="submit" kc-button="primary">@L["Admin.Accounts.Add"]</button>
             </form>
         </section>
     </div>

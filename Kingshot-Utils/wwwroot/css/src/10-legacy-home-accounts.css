@@ -36,26 +36,13 @@
 .admin-key-main { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-inline-size: 0; }
 .admin-key-label { overflow-wrap: anywhere; }
 .admin-key .meta { margin: 0; }
-.admin-key-health { display: grid; gap: 4px; min-inline-size: 0; }
-.admin-key-health .meta { margin: 0; }
 .admin-key-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 8px; }
 .admin-key-actions form { margin: 0; }
 .admin-key-actions .btn { inline-size: 100%; }
-.admin-keys-add { margin-block-start: 28px; }
-.admin-data-stats { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 12px 0 0; font-variant-numeric: tabular-nums; }
-.admin-data-stats strong { font-size: 1.25rem; }
-.admin-data-stats .meta, .admin-data-range { margin: 0; }
-.admin-data-range { margin-block-start: 4px; }
-.admin-data-kinds { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 20px; padding: 0; list-style: none; }
-.admin-data-search { margin-block: 20px 8px; }
 .admin-data-search-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .admin-access .admin-form { display: grid; gap: 8px; max-inline-size: 28rem; }
 .admin-access .admin-submit { justify-self: start; }
 .feature-gate-body { display: grid; gap: 12px; justify-items: start; min-inline-size: 0; }
-.admin-provider { gap: 12px; }
-.admin-provider-url { display: block; margin-block-start: 4px; overflow-wrap: anywhere; user-select: all; }
-.admin-provider .admin-form { display: grid; gap: 4px; }
-.admin-provider .admin-flash { margin: 0; }
 
 /* Accounts: sign-in buttons, account page, header account control */
 .signin-alt { margin-block: 24px 0; font-size: var(--ks-text-xs); }
@@ -83,16 +70,9 @@
 .avatar--lg.avatar--initial { font-size: var(--ks-text-xl); }
 
 .acct { inline-size: 100%; max-inline-size: 40rem; margin-inline: auto; display: grid; gap: 16px; }
-.acct-tag { padding: 1px 8px; border-radius: var(--ks-radius-sm); background: var(--ks-tint-info); color: var(--ks-text); font-size: var(--ks-text-xs); font-weight: 600; }
 .acct-section .section-head { margin-block-start: 8px; }
 .acct-section .meta { margin-block: 8px 0; }
 .acct-logins { margin: 0; padding: 0; list-style: none; border-block-start: 1px solid var(--ks-line); }
-.acct-danger { padding-inline: 14px; border: 1px solid var(--ks-line); border-radius: var(--ks-radius); background: var(--ks-panel); }
-.acct-danger summary { display: flex; align-items: center; min-block-size: 44px; color: var(--ks-enemy); font-weight: 500; cursor: pointer; }
-.acct-danger summary:focus-visible { outline: 2px solid var(--ks-focus); outline-offset: 2px; }
-.acct-danger p { max-inline-size: 65ch; }
-.acct-danger form { margin-block-end: 14px; }
-.acct-delete-btn { --btn-color: var(--ks-on-gold); --btn-bg: var(--ks-enemy); --btn-border-color: var(--ks-enemy);
   --btn-hover-color: var(--ks-on-gold); --btn-hover-bg: var(--ks-ember); --btn-hover-border-color: var(--ks-ember); --btn-active-bg: var(--ks-ember); --btn-active-border-color: var(--ks-ember); }
 
 .acct-menu { position: relative; }
@@ -112,22 +92,8 @@
 }
 
 /* Owner Users and Plans pages, public Plans page, privacy pages */
-.admin-user-search { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-block: 12px 0; max-inline-size: 36rem; }
-.admin-user-search .btn { min-block-size: 44px; }
-.admin-user-head { display: flex; align-items: center; gap: 12px; min-inline-size: 0; }
-.admin-user-id { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-inline-size: 0; }
-.admin-user-tags { display: inline-flex; flex-wrap: wrap; gap: 6px; }
-.admin-user-email { overflow-wrap: anywhere; }
-.admin-disclosure { padding-inline: 14px; border: 1px solid var(--ks-line); border-radius: var(--ks-radius); background: var(--ks-panel); }
-.admin-disclosure > summary { display: flex; align-items: center; min-block-size: 44px; font-weight: 500; cursor: pointer; }
-.admin-disclosure > summary:focus-visible { outline: 2px solid var(--ks-focus); outline-offset: 2px; }
-.admin-disclosure .admin-form { display: grid; gap: 4px; margin-block-end: 14px; }
-.admin-disclosure .meta { margin: 0; }
-.admin-disclosure .btn { min-block-size: 44px; }
 /* Filters above a long admin list (Auto-redeem: registered IDs, proxies): search, then a few selects, then the buttons. */
 .admin-user-pager { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-block-start: 20px; }
-.admin-plan { gap: 12px; }
-.admin-plan .admin-form { display: grid; gap: 4px; }
 
 .plan-limits { display: grid; gap: 8px; margin: 0; }
 .plan-limits > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; }
@@ -145,8 +111,6 @@
 
 .removal-form { display: grid; gap: 16px; margin-block: 16px; max-inline-size: 36rem; }
 .removal-form .btn { justify-self: start; }
-.admin-row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.admin-row-actions form { margin: 0; }
 
 .footer-links a { display: inline-flex; align-items: center; min-block-size: 44px; }
 .acct-home-form { display: grid; gap: 8px; max-inline-size: 32rem; margin-block-end: 8px; }
@@ -160,10 +124,6 @@
 .claim-steps li { margin-block-end: 4px; }
 .claim-form { display: grid; gap: 12px; justify-items: start; }
 .claim-form > div { inline-size: 100%; max-inline-size: 32rem; }
-.admin-claim { display: grid; gap: 10px; padding-block: 12px; border-block-start: 1px solid var(--ks-line); }
-.admin-claim:first-of-type { border-block-start: 0; }
-.admin-claim-reject { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.admin-claim-reject .form-control { inline-size: auto; min-inline-size: 12rem; flex: 1 1 12rem; }
 .claim-shot { max-inline-size: 100%; max-block-size: 480px; border: 1px solid var(--ks-line); border-radius: var(--ks-radius); }
 
 /* Feature gates: the tap-to-enlarge link around a profile picture, the notice standing in for gated coordinates, plan perks. */

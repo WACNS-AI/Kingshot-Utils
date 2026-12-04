@@ -1,5 +1,4 @@
 @using System.Globalization
-@using Microsoft.AspNetCore.Html
 @using Kingshot_Utils.Controllers
 @model AdminHistoryPageModel
 @{
@@ -10,17 +9,18 @@
     string N(long v) => v.ToString("N0", inv);
     string Day(DateOnly? d) => d is { } v ? v.ToString("yyyy-MM-dd", inv) + " UTC" : "—";
     bool Bad(string name) => Model.Errors.Contains(name);
+    string? RangeErr(string name) => Bad(name) ? string.Format(CultureInfo.CurrentCulture, L["Admin.Field.RangeError"].Value, HistorySettingsForm.Ranges[name].Min, HistorySettingsForm.Ranges[name].Max) : null;
 
-    IHtmlContent Number(string name, string labelKey, string? helpKey = null)
-    {
-        var (min, max) = HistorySettingsForm.Ranges[name];
-        var id = "h-" + name;
-        var cls = "form-control" + (Bad(name) ? " is-invalid" : "");
-        var help = helpKey is null ? "" : $"<p class=\"meta\">{System.Net.WebUtility.HtmlEncode(L[helpKey].Value)}</p>";
-        return new HtmlString(
-            $"<div><label class=\"form-label\" for=\"{id}\">{System.Net.WebUtility.HtmlEncode(L[labelKey].Value)}</label>" +
-            $"<input class=\"{cls}\" id=\"{id}\" name=\"{name}\" type=\"number\" min=\"{min}\" max=\"{max}\" required value=\"{f.Value(name)?.ToString(inv)}\" />{help}</div>");
-    }
+    // The number fields: the form property (also the posted name), its label, its optional help.
+    (string Name, string Label, string? Help)[] numbers =
+    [
+        (nameof(HistorySettingsForm.SnapshotHourUtc), "Admin.History.Set.Hour", "Admin.History.Set.HourHelp"),
+        (nameof(HistorySettingsForm.DepartedTrackDays), "Admin.History.Set.Departed", null),
+        (nameof(HistorySettingsForm.SnapshotRetentionDays), "Admin.History.Set.Retention", "Admin.History.Set.RetentionHelp"),
+        (nameof(HistorySettingsForm.InactiveDays), "Admin.History.Set.Inactive", null),
+        (nameof(HistorySettingsForm.HistoryBaselineToleranceDays), "Admin.History.Set.Tolerance", "Admin.History.Set.ToleranceHelp"),
+        (nameof(HistorySettingsForm.QuietMembersDays), "Admin.History.Set.QuietDays", "Admin.History.Set.QuietDaysHelp"),
+    ];
 }
 
 <div class="admin">
@@ -43,55 +43,48 @@
         </div>
     }
 
-    <section class="admin-card">
-    <div class="admin-card-head">
-        <h2 class="admin-card-title">@L["Admin.History.Heading"]</h2>
-    </div>
-    <p class="meta admin-card-lede">@L["Admin.History.Help"]</p>
+    <section class="kc-panel kc-data-panel" aria-labelledby="history-heading">
+        <header class="kc-panel-head">
+            <h2 class="kc-panel-title" id="history-heading">@L["Admin.History.Heading"]</h2>
+        </header>
+        <p class="kc-panel-lede">@L["Admin.History.Help"]</p>
 
-    <ul class="stat-row" aria-label="@L["Admin.History.Heading"]">
-        <li class="stat-tile" data-stat="players"><span class="stat-label">@L["Admin.History.Players"]</span><span class="stat-value">@N(c.Players)</span></li>
-        <li class="stat-tile" data-stat="alliances"><span class="stat-label">@L["Admin.History.Alliances"]</span><span class="stat-value">@N(c.Alliances)</span></li>
-        <li class="stat-tile" data-stat="kingdoms"><span class="stat-label">@L["Admin.History.Kingdoms"]</span><span class="stat-value">@N(c.Kingdoms)</span></li>
-        <li class="stat-tile" data-stat="rosters"><span class="stat-label">@L["Admin.History.Rosters"]</span><span class="stat-value">@N(c.RosterDays)</span></li>
-    </ul>
-    <dl class="admin-facts">
-        <dt>@L["Admin.History.Span"]</dt>
-        <dd dir="ltr">@Day(c.Oldest) – @Day(c.Newest)</dd>
-        <dt>@L["Admin.History.LastJob"]</dt>
-        <dd dir="ltr" data-last-job>@Day(Model.LastJobDay)</dd>
-    </dl>
-
+        <dl class="kc-stats" aria-label="@L["Admin.History.Heading"]">
+            <div class="kc-stat" data-stat="players"><dt class="kc-stat-label">@L["Admin.History.Players"]</dt><dd class="kc-stat-value">@N(c.Players)</dd></div>
+            <div class="kc-stat" data-stat="alliances"><dt class="kc-stat-label">@L["Admin.History.Alliances"]</dt><dd class="kc-stat-value">@N(c.Alliances)</dd></div>
+            <div class="kc-stat" data-stat="kingdoms"><dt class="kc-stat-label">@L["Admin.History.Kingdoms"]</dt><dd class="kc-stat-value">@N(c.Kingdoms)</dd></div>
+            <div class="kc-stat" data-stat="rosters"><dt class="kc-stat-label">@L["Admin.History.Rosters"]</dt><dd class="kc-stat-value">@N(c.RosterDays)</dd></div>
+        </dl>
+        <dl class="kc-facts">
+            <dt>@L["Admin.History.Span"]</dt>
+            <dd dir="ltr">@Day(c.Oldest) – @Day(c.Newest)</dd>
+            <dt>@L["Admin.History.LastJob"]</dt>
+            <dd dir="ltr" data-last-job>@Day(Model.LastJobDay)</dd>
+        </dl>
     </section>
 
-    <section class="admin-card">
-    <div class="admin-card-head">
-        <h2 class="admin-card-title">@L["Admin.History.Settings"]</h2>
-    </div>
-    <form method="post" action="/admin/history/settings" class="admin-form crawler-settings" data-history-settings>
-        @Html.AntiForgeryToken()
-        <div class="form-check">
-            <input class="form-check-input" id="h-job" name="SnapshotJobEnabled" type="checkbox" value="true" checked="@f.SnapshotJobEnabled" />
-            <label class="form-check-label" for="h-job">@L["Admin.History.Set.JobEnabled"]</label>
-        </div>
-        <div class="form-check">
-            <input class="form-check-input" id="h-linked" name="SnapshotLinkedPlayers" type="checkbox" value="true" checked="@f.SnapshotLinkedPlayers" />
-            <label class="form-check-label" for="h-linked">@L["Admin.History.Set.Linked"]</label>
-        </div>
-        <div class="form-check">
-            <input class="form-check-input" id="h-quiet-any" name="QuietMembersAnyAlliance" type="checkbox" value="true" checked="@f.QuietMembersAnyAlliance" />
-            <label class="form-check-label" for="h-quiet-any">@L["Admin.History.Set.QuietAny"]</label>
-        </div>
-        <div class="crawler-grid">
-            @Number(nameof(HistorySettingsForm.SnapshotHourUtc), "Admin.History.Set.Hour", "Admin.History.Set.HourHelp")
-            @Number(nameof(HistorySettingsForm.DepartedTrackDays), "Admin.History.Set.Departed")
-            @Number(nameof(HistorySettingsForm.SnapshotRetentionDays), "Admin.History.Set.Retention", "Admin.History.Set.RetentionHelp")
-            @Number(nameof(HistorySettingsForm.InactiveDays), "Admin.History.Set.Inactive")
-            @Number(nameof(HistorySettingsForm.HistoryBaselineToleranceDays), "Admin.History.Set.Tolerance", "Admin.History.Set.ToleranceHelp")
-            @Number(nameof(HistorySettingsForm.QuietMembersDays), "Admin.History.Set.QuietDays", "Admin.History.Set.QuietDaysHelp")
-        </div>
-        <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Settings.Save"]</button>
-    </form>
+    <section class="kc-panel kc-data-panel" aria-labelledby="history-settings">
+        <header class="kc-panel-head">
+            <h2 class="kc-panel-title" id="history-settings">@L["Admin.History.Settings"]</h2>
+        </header>
+        <form method="post" action="/admin/history/settings" class="kc-form-grid" data-history-settings>
+            @Html.AntiForgeryToken()
+            <div class="kc-stack kc-span-all">
+                <kc-check kind="switch" id="h-job" name="SnapshotJobEnabled" value="true" label="@L["Admin.History.Set.JobEnabled"].Value" checked="@f.SnapshotJobEnabled" />
+                <kc-check kind="checkbox" id="h-linked" name="SnapshotLinkedPlayers" value="true" label="@L["Admin.History.Set.Linked"].Value" checked="@f.SnapshotLinkedPlayers" />
+                <kc-check kind="checkbox" id="h-quiet-any" name="QuietMembersAnyAlliance" value="true" label="@L["Admin.History.Set.QuietAny"].Value" checked="@f.QuietMembersAnyAlliance" />
+            </div>
+            @foreach (var (name, label, help) in numbers)
+            {
+                var (min, max) = HistorySettingsForm.Ranges[name];
+                <kc-field label="@L[label].Value" hint="@(help is null ? null : L[help].Value)" error="@RangeErr(name)">
+                    <input id="h-@name" name="@name" type="number" inputmode="numeric" dir="ltr" min="@min" max="@max" required value="@f.Value(name)?.ToString(inv)" />
+                </kc-field>
+            }
+            <div class="admin-actionbar kc-span-all">
+                <button type="submit" kc-button="primary">@L["Admin.Settings.Save"]</button>
+            </div>
+        </form>
     </section>
 </div>
 </div>

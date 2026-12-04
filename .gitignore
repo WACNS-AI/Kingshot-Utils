@@ -26,3 +26,6 @@ inventory-*.md
 
 # written by the deploy job, never committed
 deploy/oracle/.env
+
+# Test run output (traces, screenshots, trx) is never committed.
+TestResults/

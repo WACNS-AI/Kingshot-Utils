@@ -103,7 +103,14 @@ public sealed record DataResetStatus(
 /// Empties chosen data groups in the background (TRUNCATE, one table at a time on one connection) with progress shared by
 /// all nodes through <c>data_reset_state</c>. A wipe and a search rebuild never run together.
 /// </summary>
-public sealed class DataReset(IMySqlDb db, SearchRebuildJob rebuild, AuditLog audit, TimeProvider time, ILogger<DataReset>? logger = null)
+public sealed class DataReset(
+    IMySqlDb db,
+    SearchRebuildJob rebuild,
+    AuditLog audit,
+    TimeProvider time,
+    ILogger<DataReset>? logger = null,
+    History.HistoryStore? history = null
+)
     : IHostedService,
         IDisposable
 {
@@ -303,6 +310,7 @@ public sealed class DataReset(IMySqlDb db, SearchRebuildJob rebuild, AuditLog au
                             ex
                         );
                     }
+                    history?.InvalidateCounts(); // the snapshot tables are among the ones emptied; their cached counts are stale
                     if (DataGroups.Seeds.TryGetValue(table, out var seed))
                         await conn.ExecuteAsync(new CommandDefinition(seed, cancellationToken: work.Token));
                     done++;

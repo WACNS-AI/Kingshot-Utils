@@ -22,8 +22,10 @@ public class BudgetTests
     /// legacy CSS; target 70 KB.
     /// </summary>
     // Raised by the community pages task: the shared layout helpers (04-components) and the page rules came before the legacy rules they
-    // replace can be deleted (stage 4 task 7 deletes them and lowers this again).
-    private const int RecordedStylesheetBytes = 216_200;
+    // replace can be deleted (stage 4 task 7 deletes them and lowers this again). Raised by the minimum for the advisor page's rules
+    // (its plan and form layout, the section list beside the form) after deleting the old grid, the unused utilities and the
+    // legacy rules no view uses any more; task 7 lowers it.
+    private const int RecordedStylesheetBytes = 217_800;
 
     private const int StylesheetSlackBytes = 2 * 1024;
 

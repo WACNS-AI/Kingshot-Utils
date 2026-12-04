@@ -36,16 +36,6 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.compare-link {
-  margin-block: 10px 0;
-}
-
-.compare-link a {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 44px;
-}
-
 .alliance-compare th,
 .alliance-compare td {
   white-space: normal;
