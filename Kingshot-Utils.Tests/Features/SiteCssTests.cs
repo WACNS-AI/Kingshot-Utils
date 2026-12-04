@@ -251,8 +251,10 @@ public class SiteCssTests
         foreach (var name in keyframes)
             Assert.Matches($@"animation(-name)?:[^;}}]*\b{name}\b", css);
 
+        // One reduced-motion block for the whole site; its first rule is the global switch-off.
+        Assert.Equal(1, Regex.Matches(css, Regex.Escape("@media (prefers-reduced-motion: reduce)")).Count);
         var block =
-            "@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: 0s !important; } }";
+            "@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: 0s !important; }";
         Assert.Contains(block, Regex.Replace(css, @"\s+", " "));
     }
 
@@ -341,7 +343,7 @@ public class SiteCssTests
         string[] areas =
         [
             "20-kc-kvk.css", "20-kc-lists.css", "20-kc-admin-shell.css", "20-kc-events.css", "20-kc-home.css",
-            "20-kc-scout.css", "20-kc-account-system.css", "20-kc-gifts.css", "20-kc-job-status.css",
+            "20-kc-scout.css", "20-kc-account-system.css", "20-kc-gifts.css", "20-kc-job-status.css", "90-overrides.css",
         ];
         Assert.Equal(areas, SourceOrder().TakeLast(areas.Length).ToArray());
         Assert.DoesNotContain("kc batch", SiteCss);
@@ -396,7 +398,7 @@ public class SiteCssTests
         Assert.Contains("kc-fold-in", block);
         Assert.Matches(
             @"@media \(prefers-reduced-motion: reduce\)\s*\{[^@]*details\[open\] > \.kc-fold-body\s*\{[^}]*animation:\s*none",
-            block
+            Source("90-overrides.css")
         );
     }
 
@@ -608,7 +610,11 @@ public class SiteCssTests
     [Fact]
     public void Home_motion_stops_under_reduced_motion()
     {
-        Assert.Matches(@"@media \(prefers-reduced-motion: reduce\)\s*\{[\s\S]*?animation:\s*none", Batch2Block);
+        // The home entrances are switched off by the site's one reduced-motion block.
+        Assert.Matches(
+            @"@media \(prefers-reduced-motion: reduce\)\s*\{[\s\S]*?#war-room,\s*#gift-card,\s*\.kc-tiles > \.kc-tile\s*\{[^}]*animation:\s*none",
+            Source("90-overrides.css")
+        );
     }
 
     private static string Batch3Block => Source("20-kc-scout.css");
@@ -626,15 +632,12 @@ public class SiteCssTests
         Assert.All(names, name => Assert.Matches(@"^(kc|sc)-", name));
 
         var global =
-            "@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: 0s !important; } }";
+            "@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: 0s !important; }";
         var normalized = Regex.Replace(SiteCss, @"\s+", " ");
-        var rule = normalized.IndexOf(global, StringComparison.Ordinal);
-        Assert.True(rule >= 0, "the global reduced-motion rule is missing");
-        // It comes before the whole scout block, so it covers the scout motion as well.
-        Assert.True(
-            rule < normalized.IndexOf(Regex.Replace(Batch3Block, @"\s+", " ").Trim(), StringComparison.Ordinal),
-            "the global reduced-motion rule must precede the scout rules"
-        );
+        Assert.True(normalized.Contains(global, StringComparison.Ordinal), "the global reduced-motion rule is missing");
+        // It sits in the last source file, after every keyframe the scout block defines.
+        Assert.Equal("90-overrides.css", SourceOrder()[^1]);
+        Assert.Contains(global, Regex.Replace(Source("90-overrides.css"), @"\s+", " "));
     }
 
     [Fact]

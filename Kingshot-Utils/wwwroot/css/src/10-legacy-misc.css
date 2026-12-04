@@ -127,14 +127,6 @@ main[aria-busy="true"] .stat-strip::before {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  main[aria-busy="true"] .panel::before,
-  main[aria-busy="true"] .home-card::before,
-  main[aria-busy="true"] .stat-strip::before {
-    animation: none;
-  }
-}
-
 /* Admin: review queue and source tables wrap their action buttons. */
 .giftcode-admin-actions {
   display: flex;

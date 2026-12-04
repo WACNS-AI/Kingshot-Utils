@@ -410,19 +410,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .admin-item,
-  .admin-cat,
-  .admin-sub,
-  .admin-sheet .summary-chevron {
-    transition: none;
-  }
-
-  .admin-item:active {
-    transform: none;
-  }
-}
-
 /* Sign-in and claim: the gold panel is the card, so the section drops its own frame. */
 .signin:has(> .signin-panel) {
   padding: 0;

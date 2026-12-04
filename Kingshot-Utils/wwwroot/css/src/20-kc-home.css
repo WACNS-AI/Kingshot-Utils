@@ -395,11 +395,3 @@ ol.kc-feed {
 .kc-tiles > .kc-tile:nth-child(5) { --kc-delay: 540ms; }
 .kc-tiles > .kc-tile:nth-child(6) { --kc-delay: 600ms; }
 
-@media (prefers-reduced-motion: reduce) {
-  #war-room,
-  #gift-card,
-  .kc-tiles > .kc-tile {
-    animation: none;
-  }
-}
-

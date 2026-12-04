@@ -495,12 +495,6 @@ a.chip:hover .chip-text {
   to { transform: rotate(360deg); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .data-status-refresh.is-busy::before {
-    animation-duration: 2s;
-  }
-}
-
 .badge-stale {
   background: var(--ks-state-stale);
   color: var(--ks-on-gold);
@@ -850,15 +844,5 @@ a.chip:hover .chip-text {
 :lang(ar) .brand-name {
   letter-spacing: 0;
   text-transform: none;
-}
-
-/* ------------------------------------------------------- reduced motion -- */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition-duration: 0s !important;
-  }
 }
 

@@ -856,12 +856,6 @@ a.chip:hover .chip-text {
   to { transform: rotate(360deg); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .data-status-refresh.is-busy::before {
-    animation-duration: 2s;
-  }
-}
-
 .badge-stale {
   background: var(--ks-state-stale);
   color: var(--ks-on-gold);
@@ -1211,16 +1205,6 @@ a.chip:hover .chip-text {
 :lang(ar) .brand-name {
   letter-spacing: 0;
   text-transform: none;
-}
-
-/* ------------------------------------------------------- reduced motion -- */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition-duration: 0s !important;
-  }
 }
 
 /* ------------------------------------------------------------ sign-in -- */
@@ -1680,12 +1664,6 @@ a.chip:hover .chip-text {
 
   .admin-pair {
     max-inline-size: 28rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .fill-bar {
-    animation: none;
   }
 }
 
@@ -3386,14 +3364,6 @@ main[aria-busy="true"] .stat-strip::before {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  main[aria-busy="true"] .panel::before,
-  main[aria-busy="true"] .home-card::before,
-  main[aria-busy="true"] .stat-strip::before {
-    animation: none;
-  }
-}
-
 /* Admin: review queue and source tables wrap their action buttons. */
 .giftcode-admin-actions {
   display: flex;
@@ -4604,11 +4574,6 @@ details[open] > .kc-fold-body {
   to { opacity: 1; transform: none; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .kc-fold-chevron { transition: none; }
-  details[open] > .kc-fold-body { animation: none; }
-}
-
 /* The owner page shell: rail, sheet, panel header, Overview tiles, action bar */
 /* The owner page: a rail on wide screens, a top sheet on narrow ones, a panel header, Overview tiles, a sticky action bar. */
 
@@ -5018,19 +4983,6 @@ details[open] > .kc-fold-body {
 @media (min-width: 1200px) {
   .admin-actionbar {
     inset-block-end: 12px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .admin-item,
-  .admin-cat,
-  .admin-sub,
-  .admin-sheet .summary-chevron {
-    transition: none;
-  }
-
-  .admin-item:active {
-    transform: none;
   }
 }
 
@@ -5462,14 +5414,6 @@ ol.kc-feed {
 .kc-tiles > .kc-tile:nth-child(5) { --kc-delay: 540ms; }
 .kc-tiles > .kc-tile:nth-child(6) { --kc-delay: 600ms; }
 
-@media (prefers-reduced-motion: reduce) {
-  #war-room,
-  #gift-card,
-  .kc-tiles > .kc-tile {
-    animation: none;
-  }
-}
-
 /* Scout: search, profiles, compare */
 .sc-hub {
   margin-bottom: 16px;
@@ -5803,12 +5747,6 @@ ol.kc-feed {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .sc-sort-list .kc-chip {
-    transition: none;
-  }
-}
-
 @media (max-width: 575.98px) {
   .sc-row {
     grid-template-columns: auto minmax(0, 1fr);
@@ -5817,12 +5755,6 @@ ol.kc-feed {
   .sc-row-aside {
     grid-column: 2;
     justify-self: start;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sc-switch-item {
-    transition: none;
   }
 }
 
@@ -6127,14 +6059,6 @@ ol.kc-feed {
 @media (max-width: 479.98px) {
   .kc7-steps {
     grid-template-columns: 1fr;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .kc7-acct .kc-btn,
-  .kc7-acct .kc-fold-chevron,
-  .kc7-provider-btn {
-    transition: none;
   }
 }
 
@@ -6505,3 +6429,61 @@ ol.kc-feed {
 .kc-job-confirm-body { display: grid; gap: 8px; max-inline-size: 22rem; padding: 10px 12px; border: 1px solid var(--ks-line); border-radius: var(--ks-radius); background: var(--ks-panel); }
 .kc-job-confirm-body p { margin: 0; }
 .kc-jobs-unknown { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+/* Reduced motion, in one place. The first rule switches off every animation and transition; the rest are the rules the
+   old per-area blocks held, kept as they were (a pressed admin item also drops its lift, which the first rule cannot). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0s !important;
+  }
+
+  .data-status-refresh.is-busy::before {
+    animation-duration: 2s;
+  }
+
+  main[aria-busy="true"] .panel::before,
+  main[aria-busy="true"] .home-card::before,
+  main[aria-busy="true"] .stat-strip::before {
+    animation: none;
+  }
+
+  .fill-bar {
+    animation: none;
+  }
+
+  .kc7-acct .kc-btn,
+  .kc7-acct .kc-fold-chevron,
+  .kc7-provider-btn {
+    transition: none;
+  }
+
+  .admin-item,
+  .admin-cat,
+  .admin-sub,
+  .admin-sheet .summary-chevron {
+    transition: none;
+  }
+
+  .admin-item:active {
+    transform: none;
+  }
+
+  #war-room,
+  #gift-card,
+  .kc-tiles > .kc-tile {
+    animation: none;
+  }
+
+  .kc-fold-chevron { transition: none; }
+  details[open] > .kc-fold-body { animation: none; }
+
+  .sc-sort-list .kc-chip {
+    transition: none;
+  }
+
+  .sc-switch-item {
+    transition: none;
+  }
+}

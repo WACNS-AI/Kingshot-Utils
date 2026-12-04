@@ -458,9 +458,3 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .fill-bar {
-    animation: none;
-  }
-}
-

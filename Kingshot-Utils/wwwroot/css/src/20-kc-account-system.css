@@ -190,14 +190,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .kc7-acct .kc-btn,
-  .kc7-acct .kc-fold-chevron,
-  .kc7-provider-btn {
-    transition: none;
-  }
-}
-
 /* Plans page: one card per plan, one column, two or more from 768px */
 .kc7-plans {
   display: grid;

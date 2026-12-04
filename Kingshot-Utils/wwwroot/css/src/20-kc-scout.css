@@ -331,12 +331,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .sc-sort-list .kc-chip {
-    transition: none;
-  }
-}
-
 @media (max-width: 575.98px) {
   .sc-row {
     grid-template-columns: auto minmax(0, 1fr);
@@ -345,12 +339,6 @@
   .sc-row-aside {
     grid-column: 2;
     justify-self: start;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sc-switch-item {
-    transition: none;
   }
 }
 

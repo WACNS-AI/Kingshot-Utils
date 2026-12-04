@@ -143,8 +143,3 @@ details[open] > .kc-fold-body {
   to { opacity: 1; transform: none; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .kc-fold-chevron { transition: none; }
-  details[open] > .kc-fold-body { animation: none; }
-}
-
