@@ -14,25 +14,6 @@
   gap: 12px;
 }
 
-.kc7-acct-id {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 14px;
-}
-
-.kc7-acct-id > div {
-  min-inline-size: 0;
-}
-
-.kc7-eyebrow {
-  margin: 0 0 4px;
-  font-size: var(--ks-text-sm);
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  color: var(--ks-gold-bright);
-}
-
 .kc7-email {
   display: flex;
   flex-wrap: wrap;
@@ -58,7 +39,7 @@
 }
 
 .kc7-summary dt {
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
   font-weight: 600;
   color: var(--ks-gold-bright);
 }
@@ -276,6 +257,23 @@
   line-height: 1;
   color: var(--ks-gold-bright);
   direction: ltr;
+}
+
+/* The page header of a status page reads centred like the rest of the card, the big code above the title. */
+.kc7-status > .kc-page-head {
+  justify-items: center;
+  inline-size: 100%;
+  margin-block-end: 0;
+  text-align: center;
+}
+
+.kc7-status .kc-page-above {
+  flex-direction: column;
+  justify-content: center;
+}
+
+.kc7-status .kc-page-lede {
+  margin-inline: auto;
 }
 
 .kc7-status-actions {

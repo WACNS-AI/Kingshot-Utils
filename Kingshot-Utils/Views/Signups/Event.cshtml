@@ -3,6 +3,7 @@
 @using Kingshot_Utils.Events
 @using Kingshot_Utils.Features
 @model SignupPageVm
+@{ PageModules.Use(Context, PageModules.Countdown); PageModules.Use(Context, PageModules.Signups); }
 @{
     var culture = CultureInfo.CurrentUICulture;
     var inv = CultureInfo.InvariantCulture;
@@ -28,27 +29,32 @@
 
 <section class="kc-hero kc-rise" aria-labelledby="su-title">
     <span class="kc-sheen" aria-hidden="true"></span>
-    <span class="kc-live">@(Model.Open ? L["Signups.Open"] : L["Signups.Closed"])</span>
-    <h1 class="kc-section-title" id="su-title" dir="auto">@name</h1>
-    <p class="kc-ev-meta">
-        <span class="event-time-label">@L["Events.Starts"]</span> @Html.LocalTime(UtcTime.Iso(ev.StartsUtc))
-        <span class="meta">(@ev.StartsUtc.ToString("yyyy-MM-dd HH:mm", inv) UTC)</span>
-    </p>
-    <p class="kc-ev-meta" data-signup-deadline>
-        @L["Signups.Deadline"] @Html.LocalTime(UtcTime.Iso(ev.DeadlineUtc))
-        · @L["Signups.Count", Model.Count.ToString("N0", NumberHtmlExtensions.DisplayFormat())]
-        @if (t.MaxSignups > 0)
-        {
-            <text> · @L["Signups.Cap", t.MaxSignups.ToString("N0", NumberHtmlExtensions.DisplayFormat())]</text>
-        }
-    </p>
-    @if (Model.Open)
-    {
-        <div class="kc-count">
-            <span class="kc-count-label">@L["KcEv.CloseIn"]</span>
-            <span class="kc-count-value"><time class="num" dir="ltr" datetime="@UtcTime.Iso(ev.DeadlineUtc)" data-countdown>--:--:--</time></span>
-        </div>
+    @{
+        Func<object?, IHtmlContent> live = @<span class="kc-live">@(Model.Open ? L["Signups.Open"] : L["Signups.Closed"])</span>;
+        Func<object?, IHtmlContent> facts =
+            @<text>
+            <p class="kc-ev-meta">
+                <span class="event-time-label">@L["Events.Starts"]</span> @Html.LocalTime(UtcTime.Iso(ev.StartsUtc))
+                <span class="meta">(@ev.StartsUtc.ToString("yyyy-MM-dd HH:mm", inv) UTC)</span>
+            </p>
+            <p class="kc-ev-meta" data-signup-deadline>
+                @L["Signups.Deadline"] @Html.LocalTime(UtcTime.Iso(ev.DeadlineUtc))
+                · @L["Signups.Count", Model.Count.ToString("N0", NumberHtmlExtensions.DisplayFormat())]
+                @if (t.MaxSignups > 0)
+                {
+                    <text> · @L["Signups.Cap", t.MaxSignups.ToString("N0", NumberHtmlExtensions.DisplayFormat())]</text>
+                }
+            </p>
+            @if (Model.Open)
+            {
+                <div class="kc-count">
+                    <span class="kc-count-label">@L["KcEv.CloseIn"]</span>
+                    <span class="kc-count-value"><time class="num" dir="ltr" datetime="@UtcTime.Iso(ev.DeadlineUtc)" data-countdown>--:--:--</time></span>
+                </div>
+            }
+            </text>;
     }
+    <partial name="Kc/_PageHeader" model='new PageHeaderVm(name) { Above = live(null), TitleDir = "auto", TitleId = "su-title", Below = facts(null) }' />
 </section>
 
 @if (t.Description(culture) is { } description)

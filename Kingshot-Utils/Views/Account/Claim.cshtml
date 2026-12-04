@@ -5,12 +5,12 @@
     ViewData["Title"] = L["Claim.Title"].Value;
     var governorSpan = $"<span dir=\"ltr\" class=\"num\">{System.Net.WebUtility.HtmlEncode(Model.GovernorId)}</span>";
     var ledeHtml = string.Format(System.Net.WebUtility.HtmlEncode(L["Claim.Lede"].Value), governorSpan);
+    ViewData[PageWidth.Key] = PageWidth.Reading;
 }
 
 <div class="acct">
     <section class="kc-hero" aria-labelledby="claim-title">
-        <h1 id="claim-title" class="page-title">@L["Claim.Title"]</h1>
-        <p class="signin-intro">@Html.Raw(ledeHtml)</p>
+        <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Claim.Title"].Value) { TitleId = "claim-title", LedeContent = new HtmlString(ledeHtml) }' />
     </section>
 
     @if (Model.Error is { } error)

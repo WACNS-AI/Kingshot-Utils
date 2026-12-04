@@ -3,6 +3,7 @@
 @using Kingshot_Utils.Events
 @using Kingshot_Utils.Features
 @model AdminEventVm
+@{ PageModules.Use(Context, PageModules.Sort); }
 @{
     var inv = CultureInfo.InvariantCulture;
     var culture = CultureInfo.CurrentUICulture;

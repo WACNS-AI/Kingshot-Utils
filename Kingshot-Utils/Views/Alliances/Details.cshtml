@@ -20,7 +20,8 @@
 
 @if (a is null)
 {
-    <h1 class="page-title"><bdi dir="auto">[@Model.Tag]</bdi></h1>
+    Func<object?, IHtmlContent> tagTitle = @<bdi dir="auto">[@Model.Tag]</bdi>;
+    <partial name="Kc/_PageHeader" model='new PageHeaderVm($"[{Model.Tag}]") { TitleContent = tagTitle(null) }' />
     <partial name="_ApiProblem" model="data.Status" view-data="@FetchingViewData.For(ViewData, data.FetchingKey)" />
     @if (data.Status == MightPulseStatus.NotFound)
     {
@@ -52,59 +53,59 @@
     };
 }
 
-<section class="kc-hero kc-rise" aria-labelledby="alliance-title">
+<section class="kc-hero kc-rise @AllianceColour.CssClass(a.ColourIndex)" aria-labelledby="alliance-title">
     <span class="kc-sheen" aria-hidden="true"></span>
-    <header class="profile-head @AllianceColour.CssClass(a.ColourIndex)">
-        @if (a.FlagUrl is { } flag)
-        {
-            <partial name="_ProfileImage" model="@((flag, "profile-avatar alliance-flag", Model.FullImageAllowed))" />
-        }
-        <div class="profile-who">
-            <h1 id="alliance-title" class="page-title">
+    @{
+        var showQuiet = (await SiteSettings.GetAsync(Context.RequestAborted)).QuietMembersAnyAlliance
+            && await Access.GateAsync(Kingshot_Utils.History.HistoryFeatures.Quiet, Context.RequestAborted) is not Kingshot_Utils.Access.FeatureGate.Hidden;
+        Func<object?, IHtmlContent> flagPicture = @<partial name="_ProfileImage" model="@((a.FlagUrl!, "profile-avatar alliance-flag", Model.FullImageAllowed))" />;
+        Func<object?, IHtmlContent> name =
+            @<text>
                 <span class="ally-swatch" aria-hidden="true"></span>
                 <bdi dir="auto">[@a.Tag]</bdi>
                 @if (!string.IsNullOrWhiteSpace(a.Name))
                 {
                     @Html.GameName(a.Name)
                 }
-            </h1>
-            <p class="profile-sub">
-                <a class="kc-chip" href="/kingdoms/@kidText">@L["Players.KingdomLink", kidText]</a>
-                @if (!string.IsNullOrWhiteSpace(a.LeaderName))
+            </text>;
+        Func<object?, IHtmlContent> facts =
+            @<text>
+                <p class="profile-sub">
+                    <a class="kc-chip" href="/kingdoms/@kidText">@L["Players.KingdomLink", kidText]</a>
+                    @if (!string.IsNullOrWhiteSpace(a.LeaderName))
+                    {
+                        <span>
+                            @L["Alliances.Leader"]
+                            @if (Model.IsRemoved(a.LeaderGovernorId))
+                            {
+                                <span data-removed-player>@L["Players.RemovedName"]</span>
+                            }
+                            else if (a.LeaderGovernorId is { } leaderId)
+                            {
+                                <a href="/players/@leaderId">@Html.GameName(a.LeaderName)</a>
+                            }
+                            else
+                            {
+                                @Html.GameName(a.LeaderName)
+                            }
+                        </span>
+                    }
+                </p>
+                @if (showQuiet)
                 {
-                    <span>
-                        @L["Alliances.Leader"]
-                        @if (Model.IsRemoved(a.LeaderGovernorId))
-                        {
-                            <span data-removed-player>@L["Players.RemovedName"]</span>
-                        }
-                        else if (a.LeaderGovernorId is { } leaderId)
-                        {
-                            <a href="/players/@leaderId">@Html.GameName(a.LeaderName)</a>
-                        }
-                        else
-                        {
-                            @Html.GameName(a.LeaderName)
-                        }
-                    </span>
+                    <p class="meta watch-quiet"><a href="/history/quiet?a=@Uri.EscapeDataString(kidText + "/" + a.Tag)" data-quiet-link>@L["Watch.QuietLink"]</a></p>
                 }
-            </p>
-        </div>
-    </header>
-
-    <div class="sc-hero-actions">
-        @await Component.InvokeAsync("WatchButton", new { kind = Kingshot_Utils.History.WatchKind.Alliance, kid = a.Kid, tag = a.Tag, aid = a.Aid })
-        @if (compareAllowed)
-        {
-            <a class="kc-btn kc-btn--ghost sc-compare" href="@compareHref">@L["Alliances.CompareWith"]</a>
-        }
-    </div>
-    @if ((await SiteSettings.GetAsync(Context.RequestAborted)).QuietMembersAnyAlliance
-         && await Access.GateAsync(Kingshot_Utils.History.HistoryFeatures.Quiet, Context.RequestAborted) is not Kingshot_Utils.Access.FeatureGate.Hidden)
-    {
-        <p class="meta watch-quiet"><a href="/history/quiet?a=@Uri.EscapeDataString(kidText + "/" + a.Tag)" data-quiet-link>@L["Watch.QuietLink"]</a></p>
+            </text>;
+        Func<object?, IHtmlContent> actions =
+            @<text>
+                @await Component.InvokeAsync("WatchButton", new { kind = Kingshot_Utils.History.WatchKind.Alliance, kid = a.Kid, tag = a.Tag, aid = a.Aid })
+                @if (compareAllowed)
+                {
+                    <a class="kc-btn kc-btn--ghost sc-compare" href="@compareHref">@L["Alliances.CompareWith"]</a>
+                }
+            </text>;
     }
-    <partial name="_DataStatus" model="data.DataStatus" />
+    <partial name="Kc/_PageHeader" model='new PageHeaderVm(ViewData["Title"] as string ?? a.Tag) { TitleId = "alliance-title", TitleContent = name(null), Media = a.FlagUrl is null ? null : flagPicture(null), Below = facts(null), Actions = actions(null), Status = data.DataStatus }' />
 
     <dl class="stat-strip stat-strip--3" aria-label="@L["Alliances.Stats"]">
         <div class="stat" data-stat="power">

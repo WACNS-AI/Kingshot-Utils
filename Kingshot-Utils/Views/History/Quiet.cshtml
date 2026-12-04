@@ -36,8 +36,7 @@
     var total = Model.Groups.Sum(g => g.Total);
 }
 
-<h1 class="page-title">@L["Quiet.Title"]</h1>
-<p class="lede">@L["Quiet.Lede", days]</p>
+<partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Quiet.Title"].Value) { Lede = L["Quiet.Lede", days].Value }' />
 <div class="notice notice--info" role="note">
     <span class="notice-swatch" aria-hidden="true"></span>
     <p class="notice-text">@L["Quiet.SignalsNotLogins"]</p>

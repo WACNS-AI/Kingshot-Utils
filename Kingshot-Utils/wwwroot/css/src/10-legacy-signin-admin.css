@@ -40,7 +40,7 @@
 .admin-eyebrow {
   margin: 0 0 2px;
   color: var(--ks-text-mute);
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
   font-weight: 600;
   letter-spacing: var(--ks-tracking-label);
   text-transform: uppercase;
@@ -135,7 +135,7 @@
   align-items: center;
   gap: 2px 10px;
   color: var(--ks-text-mute);
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
 }
 
 .admin-fold[open] > summary .summary-chevron {
@@ -310,7 +310,7 @@
 .admin-access .chip {
   min-block-size: 28px;
   padding-block: 2px;
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
 }
 
 .admin-row {
@@ -381,7 +381,7 @@
 .admin-status code {
   color: var(--ks-text);
   font-size: var(--ks-text-md);
-  letter-spacing: 0.02em;
+  letter-spacing: 0.02em; /* Latin code */
 }
 
 .admin-state {

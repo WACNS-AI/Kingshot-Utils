@@ -1,5 +1,6 @@
 @using Kingshot_Utils.Features.Players
 @model LookupFormVm
+@{ PageModules.Use(Context, PageModules.LiveSearch); }
 <form class="id-form" method="get" action="/players/lookup" role="search" novalidate>
     <label class="form-label" for="lookup-id">@L["Players.IdOrName"]</label>
     <div class="id-form-row">

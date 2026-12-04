@@ -80,6 +80,23 @@ public class ShellResilienceTests
     }
 
     [Fact]
+    public async Task Chronicle_heading_follows_the_page_h1_and_is_drawn_once()
+    {
+        using var f = new SiteFactory().ConfigureTestServices(s =>
+            s.AddControllersWithViews().AddApplicationPart(typeof(ChronicleProbeController).Assembly)
+        );
+
+        var html = await Client(f).GetStringAsync("/test/chronicle");
+
+        // Reading order: the page's h1 (in the page header), then the chronicle's h2, all inside main.
+        var h1 = html.IndexOf("<h1", StringComparison.Ordinal);
+        var chronicle = html.IndexOf("id=\"chronicle-title\"", StringComparison.Ordinal);
+        Assert.True(h1 >= 0 && chronicle > h1, $"chronicle heading at {chronicle}, page h1 at {h1}");
+        Assert.True(chronicle < html.IndexOf("</main>", StringComparison.Ordinal), "the chronicle should sit in main, under the page header");
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(html, "class=\"chronicle\""));
+    }
+
+    [Fact]
     public async Task Chronicle_is_hidden_when_empty()
     {
         using var f = new SiteFactory();

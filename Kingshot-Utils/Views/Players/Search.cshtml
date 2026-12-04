@@ -8,7 +8,7 @@
     var capped = Model.Hits.Total >= Model.MaxResults;
 }
 
-<h1 class="page-title">@L["Search.PlayersTitle"]</h1>
+<partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Search.PlayersTitle"].Value)' />
 
 <section class="kc-panel search-box" aria-labelledby="lookup-title">
     <h2 id="lookup-title" class="visually-hidden">@L["Players.LookupTitle"]</h2>

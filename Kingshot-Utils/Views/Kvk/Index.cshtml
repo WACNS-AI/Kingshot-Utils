@@ -20,10 +20,9 @@
 
 @if (data is null)
 {
-    <h1 class="page-title">@L["Kvk.Title"]</h1>
+    <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Kvk.Title"].Value)' />
     <section class="kc-hero kvk-hero kc-rise" aria-labelledby="kvk-pick-title">
         <span class="kc-sheen" aria-hidden="true"></span>
-        <span class="kc-chip">@L["Kvk.Title"]</span>
         <h2 id="kvk-pick-title" class="kvk-hero-title">@L["Kvk.Pick.Title"]</h2>
         <p class="kc-feed-meta">@L["Kvk.Lede"]</p>
         <partial name="_KvkGo" model='new KingdomGoFormVm("/kvk/go", "Kvk.GoTitle", Model.GoValue, Model.GoInvalid)' />
@@ -42,7 +41,7 @@
 
 @if (k is null)
 {
-    <h1 class="page-title">@L["Kvk.Title"]</h1>
+    <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Kvk.Title"].Value)' />
     @if (data.Status == MightPulseStatus.NotFound && Model.Kid is not null)
     {
         @* MightPulse says not found both for a kingdom with no KvK this season and for a wrong number. *@
@@ -81,8 +80,7 @@
     return;
 }
 
-<h1 class="page-title">@L["Kvk.Title"]</h1>
-<partial name="_DataStatus" model="data.DataStatus" />
+<partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Kvk.Title"].Value) { Status = data.DataStatus }' />
 
 <partial name="_Matchup" model="k" />
 <partial name="_HeadToHead" model="k" />

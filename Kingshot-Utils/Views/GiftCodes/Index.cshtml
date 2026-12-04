@@ -2,6 +2,7 @@
 @using Kingshot_Utils.Controllers
 @using Kingshot_Utils.Paging
 @model GiftCodesPageVm
+@{ PageModules.Use(Context, PageModules.Countdown); }
 @{
     ViewData["Title"] = L["GiftCodes.Title"].Value;
     ViewData[PreviewKeys.Description] = L["GiftCodes.Preview"].Value;
@@ -17,15 +18,11 @@
 
 <section class="kc-hero kc-rise" aria-labelledby="gc-title">
     <span class="kc-sheen" aria-hidden="true"></span>
-    <h1 class="page-title" id="gc-title">@L["GiftCodes.Title"]</h1>
-    @if (Model.Intro is { } intro)
-    {
-        <p class="lede" dir="auto" data-giftcodes-intro>@intro</p>
+    @{
+        // The owner's own intro replaces the standard lede; it is their text, so it reads in its own direction.
+        Func<object?, IHtmlContent> intro = @<p class="kc-page-lede lede" dir="auto" data-giftcodes-intro>@Model.Intro</p>;
     }
-    else
-    {
-        <p class="lede">@L["GiftCodes.Lede"]</p>
-    }
+    <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["GiftCodes.Title"].Value) { TitleId = "gc-title", Lede = Model.Intro is null ? L["GiftCodes.Lede"].Value : null, Below = Model.Intro is null ? null : intro(null) }' />
     <div class="kc-hero-stats">
         <div class="kc-count">
             <span class="kc-count-label">@L["GiftCodes.Hero.Active"]</span>

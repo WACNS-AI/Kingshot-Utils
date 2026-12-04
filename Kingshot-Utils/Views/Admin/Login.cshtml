@@ -2,11 +2,12 @@
 @model LoginViewModel
 @{
     ViewData["Title"] = L["Admin.Login.Title"].Value;
+    ViewData[PageWidth.Key] = PageWidth.Reading;
 }
 
 <section class="signin" aria-labelledby="signin-title">
     <div class="kc-panel kc-panel--gold signin-panel">
-        <h1 id="signin-title" class="kc-section-title page-title">@L["Admin.Login.Title"]</h1>
+        <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Admin.Login.Title"].Value) { TitleId = "signin-title" }' />
 
         @if (!Model.IsConfigured)
         {

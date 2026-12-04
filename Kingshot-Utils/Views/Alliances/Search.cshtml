@@ -8,7 +8,7 @@
     var capped = Model.Hits.Total >= Model.MaxResults;
 }
 
-<h1 class="page-title">@L["Search.AlliancesTitle"]</h1>
+<partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Search.AlliancesTitle"].Value)' />
 
 <section class="kc-panel search-box">
     <partial name="_SearchForm" model="@Model.Query" />

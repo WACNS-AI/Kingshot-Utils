@@ -3,14 +3,15 @@
 @{
     ViewData["Title"] = L["Status.TooMany.Title"].Value;
     var retry = int.TryParse(Context.Response.Headers.RetryAfter.ToString(), NumberStyles.None, CultureInfo.InvariantCulture, out var s) ? s : 60;
+    ViewData[PageWidth.Key] = PageWidth.Reading;
+    Func<object?, IHtmlContent> code = @<p class="kc7-status-code" aria-hidden="true">429</p>;
 }
 @section Head {
     <meta name="retry-after" content="@retry.ToString(CultureInfo.InvariantCulture)" />
 }
 
 <div class="kc7-status kc-hero" data-status-page="429">
-    <p class="kc7-status-code" aria-hidden="true">429</p>
-    <h1 class="page-title">@L["Status.TooMany.Title"]</h1>
+    <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Status.TooMany.Title"].Value) { Above = code(null) }' />
     <partial name="_ApiProblem" model="MightPulseStatus.QuotaExhausted" />
     <p class="meta">@L["Status.TooMany.Reload"]</p>
 </div>

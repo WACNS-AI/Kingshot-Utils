@@ -111,6 +111,8 @@ public class SiteCssTests
     [InlineData("--ks-text", "--ks-panel")]
     [InlineData("--ks-text-mute", "--ks-panel")]
     [InlineData("--ks-text-faint", "--ks-bg")]
+    [InlineData("--ks-text-faint", "--ks-panel")]
+    [InlineData("--ks-text-faint", "--ks-panel-raised")]
     [InlineData("--ks-gold", "--ks-panel")]
     [InlineData("--ks-gold-bright", "--ks-panel")]
     [InlineData("--ks-enemy-text", "--ks-panel")]
@@ -498,7 +500,7 @@ public class SiteCssTests
         var block = AdminBlock;
         var phone = Regex.Match(block, @"\.admin-actionbar\s*\{[^}]*inset-block-end:\s*calc\(var\(--ks-tabbar-h\)").Success;
         Assert.True(phone, "phone offset must clear the tab bar");
-        var desktop = "(min-width: 1200px)";
+        var desktop = "(min-width: 1024px)";
         Assert.Matches(@"\.tabbar\s*\{[^}]*display:\s*none", MediaBody(SiteCss, desktop));
         var wide = MediaBody(block, desktop);
         Assert.Matches(@"\.admin-actionbar\s*\{[^}]*inset-block-end:\s*12px", wide);

@@ -48,7 +48,7 @@
   border-radius: var(--ks-radius-sm);
   background: var(--ks-tint-info);
   color: var(--ks-text);
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
   font-weight: 600;
 }
 
@@ -75,7 +75,7 @@
 
 .stat dt {
   color: var(--ks-text-mute);
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
   font-weight: 500;
 }
 

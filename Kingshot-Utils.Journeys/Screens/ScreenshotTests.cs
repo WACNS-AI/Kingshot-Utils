@@ -10,7 +10,7 @@ using static Microsoft.Playwright.Assertions;
 namespace Kingshot_Utils.Journeys.Screens;
 
 /// <summary>
-/// Saves a full-page screenshot of each page in <c>screens.txt</c> at a phone and a desktop width, in English and Arabic, so a
+/// Saves a full-page screenshot of each page in <c>screens.txt</c> at a phone, a tablet and a desktop width, in English and Arabic, so a
 /// redesign can be compared before and after. Opt-in: it runs only when <c>SCREENSHOTS_DIR</c> names a folder, and is skipped
 /// otherwise (see <see cref="ScreenshotFactAttribute"/>).
 /// </summary>
@@ -22,15 +22,12 @@ public sealed class ScreenshotTests(JourneySite site, Browser browser)
 
     private static readonly byte[] PngSignature = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
 
-    /// <summary>The width where the admin rail has just appeared and the pages go two columns.</summary>
-    private const int TabletWidth = 1024;
-
     private static readonly (int Width, string Language)[] Layouts =
     [
         (JourneyPage.PhoneWidth, "en"),
         (JourneyPage.PhoneWidth, "ar"),
-        (TabletWidth, "en"),
-        (TabletWidth, "ar"),
+        (JourneyPage.TabletWidth, "en"),
+        (JourneyPage.TabletWidth, "ar"),
         (JourneyPage.DesktopWidth, "en"),
         (JourneyPage.DesktopWidth, "ar"),
     ];
@@ -76,7 +73,7 @@ public sealed class ScreenshotTests(JourneySite site, Browser browser)
                             {
                                 Path = Path.Combine(folder, file),
                                 FullPage = true,
-                                // Animations, the live clocks and the countdowns (ticked by site.js every second) change between runs; freezing or
+                                // Animations, the live clocks and the countdowns (ticked by the countdown and clock scripts every second) change between runs; freezing or
                                 // masking them keeps before and after comparable.
                                 Animations = ScreenshotAnimations.Disabled,
                                 Mask = [journey.Page.Locator(".clock"), journey.Page.Locator("time[data-local]"), journey.Page.Locator("time[data-countdown]")],

@@ -3,6 +3,7 @@
 @using Kingshot_Utils.Localization
 @using Kingshot_Utils.MightPulse
 @model HomeVm
+@{ PageModules.Use(Context, PageModules.Countdown); }
 @*
     The War Room: what the home kingdom is doing now (a KvK prep line, the next event, or quiet), three countdowns and,
     inside, the KvK panel. Countdowns are real times from the calendar or the events API; "None scheduled" when there is none.

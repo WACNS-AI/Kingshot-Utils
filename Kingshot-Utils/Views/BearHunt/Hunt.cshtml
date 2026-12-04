@@ -12,20 +12,25 @@
     string N(long n) => n.ToString("N0", NumberHtmlExtensions.DisplayFormat());
     string SortHref(string key) => key == "damage" ? "/bear-hunt/" + h.Id.ToString(inv) : "/bear-hunt/" + h.Id.ToString(inv) + "?sort=" + key;
 }
-<p class="meta"><a href="/bear-hunt">@L["BearHunt.BackToReport"]</a></p>
-<h1 class="page-title">@L["BearHunt.HuntTitle"]</h1>
-<p>
-    @Html.LocalTime(UtcTime.Iso(h.HuntUtc))
-    @if (h.Trap is { } trap) { <span class="meta">· @L["BearHunt.TrapNumber", trap.ToString(inv)]</span> }
-</p>
-@if (h.Note is { } note)
-{
-    <p class="lede" dir="auto">@note</p>
+@{
+    Func<object?, IHtmlContent> back = @<a href="/bear-hunt">@L["BearHunt.BackToReport"]</a>;
+    Func<object?, IHtmlContent> below =
+        @<text>
+            <p>
+                @Html.LocalTime(UtcTime.Iso(h.HuntUtc))
+                @if (h.Trap is { } trap) { <span class="meta">· @L["BearHunt.TrapNumber", trap.ToString(inv)]</span> }
+            </p>
+            @if (h.Note is { } note)
+            {
+                <p class="kc-page-lede lede" dir="auto">@note</p>
+            }
+            @if (Model.CanManage)
+            {
+                <p class="meta"><a href="/admin/bear-hunt/@h.Id.ToString(inv)" data-bearhunt-manage>@L["BearHunt.ManageHunt"]</a></p>
+            }
+        </text>;
 }
-@if (Model.CanManage)
-{
-    <p class="meta"><a href="/admin/bear-hunt/@h.Id.ToString(inv)" data-bearhunt-manage>@L["BearHunt.ManageHunt"]</a></p>
-}
+<partial name="Kc/_PageHeader" model='new PageHeaderVm(L["BearHunt.HuntTitle"].Value) { Above = back(null), Below = below(null) }' />
 
 <div class="kc-ev-stats">
     <div class="kc-count">

@@ -10,7 +10,7 @@ colors:
   line-gold: "rgba(226,185,91,0.4)"
   text: "#F1EBDD"
   text-mute: "#BDB4A1"
-  text-faint: "#8C8576"
+  text-faint: "#968F80"
   on-gold: "#1A1610"
   gold: "#E2B95B"
   gold-bright: "#F3D58C"
@@ -200,13 +200,13 @@ A near-black ground lit by a single warm gold, with state colours that appear on
 - Category tiles use gradients per hue: gold, ember, sage, crimson (`enemy` to `cat-crimson-bottom`), violet and teal, each with a darker inset bottom edge.
 
 ### Text
-- **Text** (`text`, `#F1EBDD`): all running text and headings. **Text Mute** (`text-mute`, `#BDB4A1`): secondary text, table headers, labels. **Text Faint** (`text-faint`, `#8C8576`): decorative or tertiary text only, never small body copy.
+- **Text** (`text`, `#F1EBDD`): all running text and headings. **Text Mute** (`text-mute`, `#BDB4A1`): secondary text, table headers, labels. **Text Faint** (`text-faint`, `#968F80`): decorative or tertiary text only, never small body copy. It holds 4.5:1 on the ground, the panel and the raised panel.
 - All text pairs on the panel meet WCAG AA (4.5:1 for body, 3:1 for 24px and up).
 
 ### Neutral
 - **Ground** (`bg`, `#0E0F14`) with a warm glow (`bg-glow`, `#2A1F12`) at the top edge.
 - **Panel** (`panel`, `#171922`) for cards, inputs and chips; **Raised Panel** (`panel-raised`, `#1E2130`) for hover and the chronicle band.
-- **Line** (`line`, `#2C2E3A`): hairlines, row dividers and the track of every meter. **Gold Line** (`line-gold`, 40% gold): the header and framed-panel edges.
+- **Line** (`line`, `#2C2E3A`): hairlines, row dividers and the track of every meter. **Gold Line** (`line-gold`, 40% gold): the header and framed-panel edges. **Control Line** (`line-input`, faint text mixed into the panel): the edge of every field, select, check box and the header's language select, so a control holds 3:1 against what it sits on (a hairline would not).
 
 ### Named Rules
 
@@ -233,7 +233,7 @@ All four are subset woff2 files with their OFL licence text kept beside them (`w
 - **Title** (Readex Pro, 600, 1.125rem, 1.3): panel titles, admin group titles, stat values.
 - **Body** (Readex Pro, 400, 0.9375rem / 15px, 1.55): all running text and every data-table cell. Ledes stop at 65ch; notices at 70ch.
 - **Label** (Readex Pro, 600, 0.75rem, 0.1em tracking, uppercase in Latin scripts): section headings and the chronicle title, in mute.
-- **Caption** (Readex Pro, 400, 0.75rem / 12px): data-status lines, stat labels, the local time under the clock. 12px is the floor: nothing on the site is set smaller.
+- **Caption** (Readex Pro, 400, 0.75rem / 12px; 13px in Arabic): data-status lines, stat labels, the local time under the clock. 12px is the floor in Latin and **13px in Arabic** (joined letters lose detail first): one caption token, `--ks-text-xs`, which is 13px under `lang=ar`; sizes that are a fraction of their parent (small print, form hints, badges) are held at 13px too. Only Latin codes are exempt.
 - **Code** (JetBrains Mono, 600, 1.5rem, 0.04em tracking): gift codes and the copy target. Always LTR.
 
 ### Named Rules
@@ -242,13 +242,17 @@ All four are subset woff2 files with their OFL licence text kept beside them (`w
 
 **The Tabular Numbers Rule.** Every number, time and table uses tabular figures so columns and live timers do not jitter.
 
-**The Arabic Joining Rule.** Under `lang=ar`, tracked uppercase labels drop their letter-spacing and case. Never track or transform Arabic text. Reem Kufi stops at 700, so Arabic display text is never set heavier (the browser would fake the weight and smear the joins), and Arabic section titles are 20px where Latin ones are 16px.
+**The Arabic Joining Rule.** Under `lang=ar`, every rule that sets letter-spacing is reset (one list at the end of the overrides layer) and labels drop their case. Never track or transform Arabic text; only Latin codes (gift and claim codes) keep their tracking, marked `/* Latin code */` in the source. The mono face has no Arabic, so under `lang=ar` every mono element that can hold an Arabic word (a unit word after a number, a countdown's fallback text, a plan limit, an alliance tag) reads in the body face with tabular figures; only Latin codes stay mono. Reem Kufi stops at 700, so Arabic display text is never set heavier (the browser would fake the weight and smear the joins), and Arabic section titles are 20px where Latin ones are 16px.
 
 ## Layout
 
-A single centred column, 1200px max, with a 16px gutter on phones that widens to 24px from 768px. The header, the page and any band share that edge.
+A single centred column, 1200px max (wider on big monitors: 1520px from 1600, 1800px from 1920), with a 16px gutter on phones that widens to 24px from 768px. The header and any band share that edge.
 
-Below 1200px a fixed 72px tab bar sits at the bottom with the five destinations (Home, Scout, KvK, Events, More), padded for the safe area; the body reserves that space. From 1200px the same five destinations become a top nav inside the 56px header, with More, Scout and Events as menus. The home dashboard is one column on phones and two columns from 900px. Profile pages split into main plus a side column from 1024px.
+**Two page widths.** A data page (lists, profiles, boards, the dashboard) uses the content maximum. A reading page (sign-in, account, claim, plans, privacy, status and error pages, the advisor, the feature gate) sits in a 48rem column (`--ks-reading-max`), centred: the view sets `ViewData[PageWidth.Key] = PageWidth.Reading` and the layout adds `page--reading` to `main`.
+
+**Breakpoints.** 390px is the phone everything is checked at; 768px widens the gutter and puts page-header actions beside the title; 900px splits the home dashboard; **1024px** moves the five destinations into the header (tablets held sideways get the top nav); 1280px brings back the header's secondary pieces; 1600px and up widen the column.
+
+Below 1024px a fixed 72px tab bar sits at the bottom with the five destinations (Home, Scout, KvK, Events, More), padded for the safe area; the body reserves that space. From 1024px the same five destinations become a top nav inside the 56px header, with Scout, Events and More as popover menus. Between 1024 and 1279px the header keeps one row in both languages by dropping its secondary pieces: the site name (the crest still links home and keeps the name for screen readers), the kingdom's tag and the local-time line. The home dashboard is one column on phones and two columns from 900px. Profile pages split into main plus a side column from 1024px.
 
 Spacing runs on a 4px base: 4, 8, 12, 16, 24. Every interactive target is at least 44px tall; links that draw smaller extend their hit area invisibly.
 
@@ -265,7 +269,7 @@ Wide tables scroll inside their panel with an edge fade while columns are cut of
 Flat by default, layered by tone. Depth comes from a lighter panel on the near-black ground, with a 1px hairline border. The gold glow at the top of the page is the only ambient light.
 
 ### Shadow Vocabulary
-- **Raised** (`0 6px 18px` at 45% black): only things that float above the page, such as the More sheet and dropdown menus.
+- **Raised** (`0 6px 18px` at 45% black): only things that float above the page, such as the More sheet and the popover menus.
 - **Focus** (a 2px gold outline with a 2px offset; bright gold on dark): every focusable element.
 
 ### Named Rules
@@ -285,9 +289,11 @@ Every page builds from one set of components, each with one markup shape, shown 
 Where a component replaces an older pattern (`kc-table` for `.data-table`, `kc-input` for `.form-control`, `kc-check` for `.form-check`), the old class keeps working until its page moves.
 
 ### Page header
-The top of every page and the home of its single `h1`. An optional eyebrow (where you are: label style with a gold status swatch), the title (display face, 24px rising to 28px from 768px), an optional lede (mute, 65ch), up to two actions on the end side, and the data-age line on a page that shows game data. One column on phones; from 768px the actions sit beside the title. A hairline closes it off from the page.
+The top of every page and the home of its single `h1`. An optional line above the title (a way back up, a live state or a status code), an optional eyebrow (where you are: label style with a gold status swatch), the title (display face, 24px rising to 28px from 768px), an optional lede (mute, 65ch), lines under it (meta, chips, a switch), up to two actions on the end side, and the data-age line on a page that shows game data. A page about one player, alliance or kingdom puts its picture at the start, beside the title. One column on phones; from 768px the actions sit beside the title. A hairline closes it off from the page.
 
-`<partial name="Kc/_PageHeader" model='new PageHeaderVm(title) { Eyebrow = …, Lede = …, Actions = …, Status = data.DataStatus }' />`
+**One rule for heroes:** the page header holds the h1 where the h1 was. A hero that framed the page's title gets the page header as its first child (inside a hero the header drops its hairline; the hero is the frame); a hero that shows content below the title (the KvK pick form, the event calendar) stays below the page header. Every public page follows it; the owner's admin pages keep the admin shell's own head until they move. The chronicle strip, when a page has one, is drawn right after the page header, so its heading never comes before the h1.
+
+`<partial name="Kc/_PageHeader" model='new PageHeaderVm(title) { Above = …, Eyebrow = …, TitleContent = …, Lede = …, Below = …, Media = …, Actions = …, Status = data.DataStatus }' />` (the `IHtmlContent` slots take Razor templates).
 
 ### Buttons
 - **Shape:** 12px corners, at least 44px tall, weight 700. Tag helper: `<button kc-button="primary|secondary|ghost|danger" kc-size="sm">` (also on `a` and `summary`), writing `kc-btn` and its modifiers.
@@ -369,13 +375,16 @@ Bars in the line colour where content will be, one soft band sweeping across the
 - **Motion:** `kc-rise`, `kc-slide` (feed rows, mirrored in Arabic), `kc-sheen` (across the hero), `kc-ember` in `kc-ember-field` (decorative), `kc-pulse`, `kc-bob`, `kc-glint` (over `kc-btn`), `kc-shimmer` (the skeleton).
 
 ### Navigation
-- **Header:** 56px near-black ground under a 4px gold rule; the crest and name at the start edge, then the clock with local time, and a language select, outlined in gold line.
-- **Tab bar (below 1200px):** five equal columns on the panel colour under a gold top rule. The current tab's marker is gold and its label turns bright.
-- **Top nav (1200px and up):** the five destinations in mute, the current one in gold with a bottom bar; destinations with several pages open a menu.
-- **More sheet:** the links of any tab with more than one visible link are grouped under headings, above More's own links.
+- **Header:** 56px near-black ground over a gold hairline; the crest and name at the start edge, the top nav (from 1024px), then on the end side the kingdom chip, the clock (UTC, with local time), the language select and the account button or sign-in link. Chip and clock are outlined in gold line; the language select, a control, in the control line. Spacing runs 12px between groups, 8px between tools.
+- **Two navigation landmarks, two names:** the header's is "Main menu" ("القائمة الرئيسية"), the bottom bar's "Tab bar" ("شريط التنقل السفلي").
+- **Tab bar (below 1024px):** five equal columns on the panel colour under a gold top rule. The current tab's marker is gold and its label turns bright.
+- **Top nav (1024px and up):** the five destinations in mute on one row; the current one in bright gold with a 3px gold underline sitting on the header's hairline; hover and an open menu show a gold-line underline. Scout, Events and More (any tab with several pages) are buttons that open a **popover** (`popover` + `popovertarget`): a raised sheet (panel, gold-line edge, 12px corners, raised shadow) under its button, on the button's start edge in both directions. Escape and a click outside close it and only one is open at a time (the browser does that); Tab leaving it closes it too. The button is a disclosure button: `aria-controls` names its popover and `aria-expanded` follows it (core.js, on `toggle`). CSS anchor positioning places it; where a browser has none, core.js places it; with neither it opens under the header at the end side. The current page's link carries the gold tint and a gold bar on its start edge.
+- **Account menu:** the avatar button opens the same kind of popover, hanging from the button's end edge: the name, then Account, Advisor, Admin (owner) and Sign out, each a 44px row.
+- **More sheet:** the links of any tab with more than one visible link are grouped under headings, above More's own links, and for a signed-in visitor an "Account menu" group (Advisor, Sign out; Account and Admin are already in More's list). It is also the fallback: every popover link is reachable there, and a browser without popovers keeps the tab bar at every width.
+- **Canonical address:** every page names its own address (`<link rel="canonical">`): scheme, host, path and query as the visitor asked for them (after the proxy's forwarded headers). The query stays because it picks what a page shows; tracking tags (`utm_*`, `fbclid`, `gclid`), the culture and the one-time `refreshed` flag are dropped, and the rest is sorted so one page always names one address.
 
 ### Chronicle Band
-A horizontal band of recent events under the header, with a horizontally scrolling row of chips, edge-faded at the end. It keeps its layout in both directions and links each chip to its event.
+A horizontal band of recent events under the page header (after the h1 in reading order), with a horizontally scrolling row of chips, edge-faded at the end. It keeps its layout in both directions and links each chip to its event.
 
 ### Fill Meters
 Capacity is drawn as a fill against its hard limit, with the numbers in a caption above. A 14px track in the line colour, 3px corners. The fill is gold by default, ember when high and enemy when full. Fills grow from the start edge over 700ms.

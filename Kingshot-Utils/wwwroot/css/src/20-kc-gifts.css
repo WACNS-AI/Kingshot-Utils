@@ -64,13 +64,13 @@
 
 /* The wrap fix: a mono glyph is about .6em wide plus .02em spacing, so the code fits the card's inner width on one line. */
 .kc-code-text {
-  font-family: var(--ks-font-mono);
+  font-family: var(--ks-font-mono); /* Latin code */
   font-variant-numeric: tabular-nums;
   font-weight: 600;
-  letter-spacing: .02em;
+  letter-spacing: .02em; /* Latin code */
   white-space: nowrap;
   overflow: hidden;
-  font-size: clamp(.45rem, calc((100cqi - 3rem) / (var(--kc-len, 12) * .64)), 1.375rem);
+  font-size: clamp(.45rem, calc((100cqi - 3rem) / (var(--kc-len, 12) * .64)), 1.375rem); /* Latin code */
 }
 
 .kc-code-hint {
@@ -226,7 +226,7 @@
 }
 
 .kc-quiet-meta {
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
   color: var(--ks-text-mute);
 }
 }
