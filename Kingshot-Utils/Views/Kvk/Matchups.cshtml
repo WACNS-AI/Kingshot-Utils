@@ -58,33 +58,37 @@
 @if (isOk)
 {
     <section class="kc-panel">
-        <form class="board-picker" method="get" action="/kvk/matchups" role="search" novalidate>
-            <label class="form-label" for="matchup-kid">@L["Kvk.FilterLabel"]</label>
-            <input class="form-control num@(Model.FilterInvalid ? " is-invalid" : "")" id="matchup-kid" name="kid" type="text"
-                   inputmode="numeric" autocomplete="off" spellcheck="false" dir="ltr" maxlength="12"
-                   value="@Model.FilterValue" aria-describedby="@(Model.FilterInvalid ? "filter-error" : null)"
-                   aria-invalid="@(Model.FilterInvalid ? "true" : null)" />
-            <button type="submit" class="kc-btn">@L["Kvk.FilterSubmit"]</button>
-            @if (Model.FilterKid is not null)
+        <form class="kc-find" method="get" action="/kvk/matchups" role="search" novalidate>
+            <label class="kc-field-label" for="matchup-kid">@L["Kvk.FilterLabel"]</label>
+            <div class="kc-find-row">
+                <input class="kc-input num" id="matchup-kid" name="kid" type="text"
+                       inputmode="numeric" autocomplete="off" spellcheck="false" dir="ltr" maxlength="12"
+                       value="@Model.FilterValue" aria-describedby="@(Model.FilterInvalid ? "filter-error" : null)"
+                       aria-invalid="@(Model.FilterInvalid ? "true" : null)" />
+                <button type="submit" kc-button="primary">@L["Kvk.FilterSubmit"]</button>
+                @if (Model.FilterKid is not null)
+                {
+                    <a kc-button="ghost" href="/kvk/matchups">@L["Kvk.FilterClear"]</a>
+                }
+            </div>
+            @if (Model.FilterInvalid)
             {
-                <a class="kc-btn kc-btn--ghost" href="/kvk/matchups">@L["Kvk.FilterClear"]</a>
+                <p class="kc-field-error" id="filter-error" data-validation="KingdomGo">@L["Validation.KingdomGo"]</p>
             }
         </form>
-        @if (Model.FilterInvalid)
-        {
-            <p class="field-error" id="filter-error" data-validation="KingdomGo">@L["Validation.KingdomGo"]</p>
-        }
     </section>
 
     @if (rows.IsEmpty)
     {
         @if (Model.FilterKid is { } fk)
         {
-            <p class="meta" data-kvk-nopair>@L["Kvk.NoMatchupsFor", Pg(fk)]</p>
+            <div data-kvk-nopair>
+                <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Kvk.NoMatchupsFor", Pg(fk)].Value) { Icon = EmptyIcon.Search, ActionText = L["Kvk.FilterClear"].Value, ActionHref = "/kvk/matchups" }' />
+            </div>
         }
         else
         {
-            <p class="meta">@L["Kvk.NoMatchups"]</p>
+            <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Kvk.NoMatchups"].Value) { Icon = EmptyIcon.List }' />
         }
     }
     else
