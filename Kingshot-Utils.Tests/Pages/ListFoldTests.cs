@@ -221,6 +221,47 @@ public class ListFoldTests
         AssertOpen(open, "data-runs-fold", "runs-list");
     }
 
+    // ------------------------------------------------------------------ lists with something below them --
+
+    [Fact]
+    public async Task Lists_with_a_form_below_them_fold_by_the_limit()
+    {
+        using var f = NewSite();
+        var owner = await AdminSession.SignedInAsync(f);
+        var ips = f.Services.GetRequiredService<Kingshot_Utils.Access.IpBlockList>();
+        await ips.AddAsync("203.0.113.0/24", null, null, null, null);
+        await ips.AddAsync("198.51.100.0/24", null, null, null, null);
+        await owner.PostFormAsync("/admin/api-accounts", "/admin/api-accounts/add", new() { ["name"] = "Second account" });
+
+        await SetFoldAsync(f.Services, 1);
+        AssertClosed(await PageAsync(owner, "/admin/blocking"), "id=\"blocks-fold\"", "blocks-fold");
+        AssertClosed(await PageAsync(owner, "/admin/api-accounts"), "id=\"accounts-fold\"", "accounts-fold");
+        var access = await PageAsync(owner, "/admin/access");
+        Assert.Matches("<details[^>]*id=\"access-group-[^\"]+\"[^>]*data-feature-group", access);
+        Assert.DoesNotMatch("<details[^>]*id=\"access-group-[^\"]+\"[^>]*open=", access);
+
+        await SetFoldAsync(f.Services, SiteSettings.MaxListFoldRows);
+        AssertOpen(await PageAsync(owner, "/admin/blocking"), "id=\"blocks-fold\"", "blocks-fold");
+        AssertOpen(await PageAsync(owner, "/admin/api-accounts"), "id=\"accounts-fold\"", "accounts-fold");
+        Assert.Matches("<details[^>]*id=\"access-group-[^\"]+\"[^>]*open=", await PageAsync(owner, "/admin/access"));
+    }
+
+    [Fact]
+    public async Task Active_gift_codes_fold_past_the_limit_and_open_after_an_approval()
+    {
+        using var env = new GiftCodeEnv();
+        var owner = await AdminSession.SignedInAsync(env.Site);
+        await env.Codes.AddByOwnerAsync("LIVE0001", null);
+        await env.Codes.AddByOwnerAsync("LIVE0002", null);
+
+        await SetFoldAsync(env.Site.Services, 1);
+        AssertClosed(await PageAsync(owner, "/admin/gift-codes"), "id=\"codes-fold\"", "codes-fold");
+        AssertOpen(await PageAsync(owner, "/admin/gift-codes?done=approved-all"), "id=\"codes-fold\"", "codes-fold");
+
+        await SetFoldAsync(env.Site.Services, 2);
+        AssertOpen(await PageAsync(owner, "/admin/gift-codes"), "id=\"codes-fold\"", "codes-fold");
+    }
+
     // ------------------------------------------------------------------ gift redeem --
 
     [Fact]

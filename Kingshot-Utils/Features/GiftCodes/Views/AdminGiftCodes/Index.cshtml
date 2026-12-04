@@ -126,7 +126,10 @@
         }
         else
         {
-            <div class="kc-table-wrap" role="region" aria-labelledby="codes" tabindex="0">
+            <details class="kc-fold" id="codes-fold" open="@ListFolds.IsOpen(Model.Active.Count, foldAt, Model.Done is "approved-all" or "expiry-recheck")" data-list-fold>
+<partial name="_AdminFold" model='(L["Admin.ListFold.Title"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.ListFold.Count"].Value, (Model.Active.Count).ToString("N0", CultureInfo.CurrentCulture)))' />
+<div class="kc-fold-body">
+<div class="kc-table-wrap" role="region" aria-labelledby="codes" tabindex="0">
                 <table class="kc-table">
                     <thead>
                     <tr>
@@ -170,6 +173,8 @@
                     </tbody>
                 </table>
             </div>
+</div>
+</details>
         }
     </section>
 

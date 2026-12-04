@@ -3,6 +3,7 @@
 @using Kingshot_Utils.Events
 @using Kingshot_Utils.Features
 @model AdminEventVm
+@{ var foldAt = await ListFolds.RowsAsync(); }
 @{ PageModules.Use(Context, PageModules.Sort); }
 @{
     var inv = CultureInfo.InvariantCulture;
@@ -114,7 +115,10 @@
         }
         else
         {
-            <div class="kc-table-wrap" role="region" aria-labelledby="signups" tabindex="0">
+            <details class="kc-fold" id="signups-fold" open="@ListFolds.IsOpen(Model.Signups.Count, foldAt, Model.Signups.Any(x => !x.Verified))" data-list-fold>
+<partial name="_AdminFold" model='(L["Admin.ListFold.Title"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.ListFold.Count"].Value, (Model.Signups.Count).ToString("N0", CultureInfo.CurrentCulture)))' />
+<div class="kc-fold-body">
+<div class="kc-table-wrap" role="region" aria-labelledby="signups" tabindex="0">
                 <table class="kc-table kc-table--wrap" data-sortable>
                     <thead>
                     <tr>
@@ -200,6 +204,8 @@
                     </tbody>
                 </table>
             </div>
+</div>
+</details>
         }
     </section>
 

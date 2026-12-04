@@ -1,6 +1,8 @@
+@using System.Globalization
 @using Kingshot_Utils.Access
 @using Kingshot_Utils.Features.AdminMembers
 @model AdminAccessPageModel
+@{ var foldAt = await ListFolds.RowsAsync(); }
 @{
     ViewData["Title"] = L["Admin.AccessPanel.Title"].Value;
 }
@@ -70,10 +72,10 @@
     @foreach (var group in Model.Features.GroupBy(x => x.Key.Split('.')[0]))
     {
         var groupTitle = L[$"Admin.Access.Group.{group.Key}"].ResourceNotFound ? group.Key : L[$"Admin.Access.Group.{group.Key}"].Value;
-        <section class="kc-panel" aria-labelledby="access-group-@group.Key" data-feature-group="@group.Key">
-            <header class="kc-panel-head">
-                <h2 class="kc-panel-title" id="access-group-@group.Key">@groupTitle</h2>
-            </header>
+        @* With many features the groups start closed, one line each with its count; a short list stays open. *@
+        <details class="kc-panel kc-fold" id="access-group-@group.Key" open="@ListFolds.IsOpen(Model.Features.Count, foldAt)" data-feature-group="@group.Key">
+            <partial name="_AdminFold" model='(groupTitle, string.Format(CultureInfo.CurrentCulture, L["Admin.ListFold.Count"].Value, group.Count().ToString("N0", CultureInfo.CurrentCulture)))' />
+            <div class="kc-fold-body">
             <ul class="kc-items">
                 @foreach (var feature in group)
                 {
@@ -110,7 +112,8 @@
                     </li>
                 }
             </ul>
-        </section>
+            </div>
+        </details>
     }
 </div>
 </div>

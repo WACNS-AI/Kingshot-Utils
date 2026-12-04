@@ -2802,6 +2802,8 @@
   <data name="Admin.Settings.HistoryCountsCacheSecondsHelp" xml:space="preserve"><value>المدة التي تحتفظ فيها صفحة السجل في لوحة الإدارة بأعداد صفوف جداول اللقطات قبل إعادة العد. تُحدَّث الأعداد فورًا عند حفظ لقطات جديدة أو إعادة ضبط البيانات. القيمة 0 تعني العد عند كل عرض. من 0 إلى 3600.</value></data>
   <data name="Admin.Error.HistoryCountsCacheSecondsRange" xml:space="preserve"><value>يجب أن تكون ثواني حفظ أعداد السجل عددًا صحيحًا من 0 إلى 3600.</value></data>
   <data name="Admin.Settings.ListFoldRows" xml:space="preserve"><value>طيّ القوائم الأطول من (صفوف)</value></data>
+  <data name="Admin.ListFold.Title" xml:space="preserve"><value>القائمة</value></data>
+  <data name="Admin.ListFold.Count" xml:space="preserve"><value>الصفوف: {0}</value></data>
   <data name="Admin.Settings.ListFoldRowsHelp" xml:space="preserve"><value>تبدأ القائمة الثانوية في صفحات الإدارة (الرموز غير الفعّالة، المصادر، التشغيلات، الطلبات المحسومة وغيرها) مطويّة إذا زادت صفوفها عن هذا العدد، ويظهر عدد الصفوف في رأسها. أما القائمة الأقصر فتبقى مفتوحة. وتُفتح القائمة تلقائيًا عند وجود تصفية أو بحث أو خطأ في نموذج أو أمر يحتاج إلى انتباه.</value></data>
   <data name="Admin.Error.ListFoldRowsRange" xml:space="preserve"><value>يجب أن يكون عدد الصفوف الذي تُطوى بعده القائمة عددًا صحيحًا من 1 إلى 200.</value></data>
   <data name="Admin.Error.ClaimResultShownMinutesRange" xml:space="preserve"><value>يجب أن تكون دقائق عرض نتيجة الاستلام المنتهي عددًا صحيحًا من 1 إلى 120.</value></data>

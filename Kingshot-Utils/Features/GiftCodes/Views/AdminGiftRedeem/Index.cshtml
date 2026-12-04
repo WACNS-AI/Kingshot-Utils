@@ -404,9 +404,9 @@
     @if (Model.Exits is { Count: > 0 } exitList)
     {
         var restingExits = exitList.Count(e => e.CoolingUntilUtc is not null);
-        @* Closed when it has more connections than the fold limit, so the list does not push the rest of the page down; it opens by itself while a connection is
+        @* Closed by default so the list does not push the rest of the page down; it opens by itself while a connection is
            resting, which is when the attention item links here (#redeem-exits). *@
-        <details class="kc-panel kc-fold" id="redeem-exits" open="@ListFolds.IsOpen(exitList.Count, foldAt, restingExits > 0)" data-exits-fold>
+        <details class="kc-panel kc-fold" id="redeem-exits" open="@(restingExits > 0)" data-exits-fold>
             <partial name="_AdminFold" model='(L["Admin.GiftRedeem.Exits"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.ExitsHint"].Value, Num(exitList.Count), Num(restingExits)))' />
             <div class="kc-fold-body kc-stack">
             <p class="kc-panel-lede">@L["Admin.GiftRedeem.ExitsHelp"]</p>

@@ -1,6 +1,8 @@
+@using System.Globalization
 @using Kingshot_Utils.Features.AdminData
 @using Kingshot_Utils.Features.AdminData.Controllers
 @model AdminApiAccountsPageModel
+@{ var foldAt = await ListFolds.RowsAsync(); }
 @{
     ViewData["Title"] = L["Admin.Accounts.Title"].Value;
 }
@@ -30,7 +32,10 @@
                 <a kc-button="ghost" kc-size="sm" href="/admin/keys">@L["Admin.Tab.Keys"]</a>
             </header>
             <p class="kc-panel-lede">@L["Admin.Accounts.Help"]</p>
-            <ul class="kc-items">
+            <details class="kc-fold" id="accounts-fold" open="@ListFolds.IsOpen(Model.Accounts.Count, foldAt, Model.Errors.Count > 0)" data-list-fold>
+<partial name="_AdminFold" model='(L["Admin.ListFold.Title"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.ListFold.Count"].Value, (Model.Accounts.Count).ToString("N0", CultureInfo.CurrentCulture)))' />
+<div class="kc-fold-body">
+<ul class="kc-items">
                 @foreach (var account in Model.Accounts)
                 {
                     <li class="kc-item" data-account-id="@account.Id">
@@ -59,6 +64,8 @@
                     </li>
                 }
             </ul>
+</div>
+</details>
         </section>
 
         <section class="kc-panel kc-data-panel" aria-labelledby="accounts-add">

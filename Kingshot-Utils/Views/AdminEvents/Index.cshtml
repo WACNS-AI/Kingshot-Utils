@@ -3,6 +3,7 @@
 @using Kingshot_Utils.Features
 @using Kingshot_Utils.Settings
 @model AdminEventsVm
+@{ var foldAt = await ListFolds.RowsAsync(); }
 @{
     ViewData["Title"] = L["Admin.Events.Title"].Value;
     var inv = CultureInfo.InvariantCulture;
@@ -41,7 +42,10 @@
         }
         else
         {
-            <div class="kc-table-wrap" role="region" aria-labelledby="events-list-title" tabindex="0">
+            <details class="kc-fold" id="events-fold" open="@ListFolds.IsOpen(Model.Events.Count, foldAt, Model.Errors.Count > 0)" data-list-fold>
+<partial name="_AdminFold" model='(L["Admin.ListFold.Title"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.ListFold.Count"].Value, (Model.Events.Count).ToString("N0", CultureInfo.CurrentCulture)))' />
+<div class="kc-fold-body">
+<div class="kc-table-wrap" role="region" aria-labelledby="events-list-title" tabindex="0">
                 <table class="kc-table">
                     <thead>
                     <tr>
@@ -66,6 +70,8 @@
                     </tbody>
                 </table>
             </div>
+</div>
+</details>
         }
     </section>
 
