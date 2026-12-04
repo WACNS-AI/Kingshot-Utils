@@ -52,7 +52,7 @@
         + QueryString.Create(Context.Request.Query.Where(q => q.Key != "refreshed").SelectMany(q => q.Value.Select(v => new KeyValuePair<string, string?>(q.Key, v))));
 
     // Written only for a refresh still running (a null attribute value would still render as an empty attribute). The same attributes
-    // the fetching notice carries, so the one poller (js/lib/poll.js) handles both.
+    // the fetching notice carries, so the one poller (js/shared/poll.js) handles both.
     var updatingAttributes = "";
     if (stillUpdating is not null)
     {

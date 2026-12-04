@@ -1,6 +1,6 @@
 // Core, on every page: header clocks, local times, the retry-after reload, language auto-submit, copy buttons, the More sheet,
 // popover menus and confirm. Features a page needs on top of it are modules under features/, loaded by the pages that use them.
-import { pollable, reloadKey, showStalled } from "./lib/pending.js";
+import { pollable, reloadKey, showStalled } from "./shared/pending.js";
 
 const lang = document.documentElement.lang || undefined;
 // Latin digits everywhere, as the server renders them (for Arabic too: "." decimals, "," grouping, as Intl en-US).
@@ -156,7 +156,7 @@ function autoSubmits(root) {
     });
 }
 
-// Wires up page content: the document at load, and content swapped in later (lib/swap.js announces it).
+// Wires up page content: the document at load, and content swapped in later (shared/swap.js announces it).
 function enhance(root) {
     localTimes(root);
     autoSubmits(root);

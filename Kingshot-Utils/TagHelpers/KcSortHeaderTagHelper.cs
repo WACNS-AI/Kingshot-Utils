@@ -28,7 +28,7 @@ public sealed class KcSortHeaderTagHelper : TagHelper
 
     [ViewContext]
     [HtmlAttributeNotBound]
-    public ViewContext ViewContext { get; set; } = null!;
+    public ViewContext? ViewContext { get; set; } // set by MVC on a page; a bare unit test has none
 
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
@@ -37,7 +37,8 @@ public sealed class KcSortHeaderTagHelper : TagHelper
         if (First is not (null or "ascending" or "descending"))
             throw new InvalidOperationException($"kc-sort-first=\"{First}\" is not ascending or descending.");
 
-        PageModules.Use(ViewContext.HttpContext, PageModules.Sort);
+        if (ViewContext?.HttpContext is { } http)
+            PageModules.Use(http, PageModules.Sort);
         output.Attributes.SetAttribute("data-sort", Kind);
         if (First is not null)
             output.Attributes.SetAttribute("data-sort-first", First);

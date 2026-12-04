@@ -29,7 +29,7 @@ public class ScriptCachingTests
         Assert.Equal(Kingshot_Utils.Security.VersionedAssetCaching.Immutable, named.Headers.CacheControl?.ToString());
 
         // What core.js imports, as the browser asks for it: no ?v=.
-        foreach (var url in new[] { "/js/lib/pending.js", "/js/lib/swap.js", "/js/lib/poll.js" })
+        foreach (var url in new[] { "/js/shared/pending.js", "/js/shared/swap.js", "/js/shared/poll.js" })
         {
             var res = await client.GetAsync(url);
             Assert.Equal(HttpStatusCode.OK, res.StatusCode);

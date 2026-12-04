@@ -22,7 +22,7 @@ public class ScriptModuleTests
 
     /// <summary>core.js with the helper it imports for the retry-after reload (the notice that shows the stalled text).</summary>
     private static string ReloadScripts =>
-        File.ReadAllText(Path.Combine(JsRoot, "core.js")) + File.ReadAllText(Path.Combine(JsRoot, "lib", "pending.js"));
+        File.ReadAllText(Path.Combine(JsRoot, "core.js")) + File.ReadAllText(Path.Combine(JsRoot, "shared", "pending.js"));
 
     [Fact]
     public void Scripts_caps_automatic_reloads_with_guarded_session_storage()

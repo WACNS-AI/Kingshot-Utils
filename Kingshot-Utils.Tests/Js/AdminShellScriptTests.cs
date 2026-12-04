@@ -18,7 +18,7 @@ public class AdminShellScriptTests
     private static string Js(string file) => File.ReadAllText(Path.Combine(RepoRoot(), "Kingshot-Utils", "wwwroot", "js", file));
 
     private static string AllScripts =>
-        Js("core.js") + Js(Path.Combine("features", "admin.js")) + Js(Path.Combine("lib", "pending.js"));
+        Js("core.js") + Js(Path.Combine("features", "admin.js")) + Js(Path.Combine("shared", "pending.js"));
 
     [Theory]
     [InlineData("admin-cats")]

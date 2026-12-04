@@ -3,9 +3,9 @@
 // POST runs in the background (fetch follows the redirect), and the page's <main> is replaced with the one from the
 // answer, which already holds the fresh data and the result message. The address bar keeps its URL, so a reload does
 // not show the message again. Any failure falls back to the browser's own navigation, so the button always works.
-import { pollable } from "../lib/pending.js";
-import { startPolling, stopPolling } from "../lib/poll.js";
-import { swapMain } from "../lib/swap.js";
+import { pollable } from "../shared/pending.js";
+import { startPolling, stopPolling } from "../shared/poll.js";
+import { swapMain } from "../shared/swap.js";
 
 // A page opened on a Refresh result that is still updating polls for it, as a fetching page does.
 if (pollable(document)) {
