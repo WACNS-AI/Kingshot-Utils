@@ -268,17 +268,6 @@
 }
 
 /* ---- Admin crawler ---- */
-.crawler-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-block: 12px 20px;
-}
-
-.crawler-actions form {
-  margin: 0;
-}
-
 .crawler-settings {
   display: grid;
   gap: 10px;

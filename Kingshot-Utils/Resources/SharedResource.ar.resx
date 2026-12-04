@@ -2936,4 +2936,19 @@
   <data name="Admin.Reset.Factory.Confirm" xml:space="preserve"><value>إعادة ضبط الموقع بالكامل؟ يُحذف كل شيء ويُعاد تشغيل الموقع. اكتب العبارة للتأكيد.</value></data>
   <data name="Admin.Field.RangeError" xml:space="preserve"><value>أدخل عددًا صحيحًا من {0} إلى {1}.</value></data>
   <data name="Admin.Usage.Set.SiteUrlError" xml:space="preserve"><value>أدخل عنوان ويب كاملًا يبدأ بـ http:// أو https://.</value></data>
+  <data name="Admin.Confirm.Remove" xml:space="preserve"><value>هل تريد حذف هذا العنصر؟ لا يمكن التراجع عن ذلك.</value></data>
+  <data name="Admin.Events.CancelQuestion" xml:space="preserve"><value>هل تريد إلغاء هذه الفعالية؟ سيظهر للاعبين أنها ملغاة.</value></data>
+  <data name="Admin.Events.RemoveSignupQuestion" xml:space="preserve"><value>هل تريد حذف هذا التسجيل؟ سيخرج اللاعب من القائمة والتشكيلة.</value></data>
+  <data name="Admin.EventTypes.RemoveQuestion" xml:space="preserve"><value>هل تريد حذف نوع الفعالية هذا؟ لا يمكن حذف نوع له فعاليات.</value></data>
+  <data name="Admin.BearHunt.DeleteQuestion" xml:space="preserve"><value>هل تريد حذف هذه الجولة وكل نتائجها؟ لا يمكن التراجع عن ذلك.</value></data>
+  <data name="Admin.BearHunt.EntryRemoveQuestion" xml:space="preserve"><value>هل تريد حذف هذا اللاعب من الجولة؟</value></data>
+  <data name="Admin.GiftCodes.EndQuestion" xml:space="preserve"><value>هل تريد إنهاء هذا الرمز؟ لن يظهر للاعبين بعد الآن.</value></data>
+  <data name="Admin.GiftCodes.RejectQuestion" xml:space="preserve"><value>هل تريد رفض هذا الرمز؟ لن يظهر في القائمة العامة.</value></data>
+  <data name="Admin.GiftCodes.SourceRemoveQuestion" xml:space="preserve"><value>هل تريد حذف هذا المصدر؟ لن يُفحص بعد الآن.</value></data>
+  <data name="Admin.GiftRedeem.ClearProxiesQuestion" xml:space="preserve"><value>هل تريد حذف كل الوكلاء من القائمة؟ لا يمكن التراجع عن ذلك.</value></data>
+  <data name="Admin.GiftRedeem.PruneQuestion" xml:space="preserve"><value>هل تريد حذف الوكلاء الذين فشلوا في آخر فحص؟</value></data>
+  <data name="Admin.GiftRedeem.PlayerRemoveQuestion" xml:space="preserve"><value>هل تريد حذف هذا المعرّف من القائمة؟ سيتوقف عن استرداد الرموز.</value></data>
+  <data name="Admin.GiftRedeem.SyncRemoveQuestion" xml:space="preserve"><value>هل تريد إيقاف مزامنة هذا التحالف؟</value></data>
+  <data name="Admin.GiftRedeem.StopQuestion" xml:space="preserve"><value>هل تريد إيقاف العملية؟ يبقى ما وجدته حتى الآن.</value></data>
+  <data name="Admin.Field.CheckValue" xml:space="preserve"><value>تحقق من هذه القيمة.</value></data>
 </root>

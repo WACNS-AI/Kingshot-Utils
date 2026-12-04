@@ -204,7 +204,6 @@
 .admin-key-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 8px; }
 .admin-key-actions form { margin: 0; }
 .admin-key-actions .btn { inline-size: 100%; }
-.admin-keys-help { max-inline-size: 65ch; }
 .admin-keys-add { margin-block-start: 28px; }
 .admin-data-stats { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 12px 0 0; font-variant-numeric: tabular-nums; }
 .admin-data-stats strong { font-size: 1.25rem; }
@@ -289,11 +288,6 @@
 .admin-disclosure .meta { margin: 0; }
 .admin-disclosure .btn { min-block-size: 44px; }
 /* Filters above a long admin list (Auto-redeem: registered IDs, proxies): search, then a few selects, then the buttons. */
-.admin-list-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 8px 12px; align-items: end; margin-block: 4px 12px; }
-.admin-list-filters .admin-list-filter-q { grid-column: span 2; }
-.admin-list-filters .admin-list-filter-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.admin-list-filters .btn { min-block-size: 44px; }
-@media (max-width: 520px) { .admin-list-filters .admin-list-filter-q { grid-column: auto; } }
 .admin-user-pager { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-block-start: 20px; }
 .admin-plan { gap: 12px; }
 .admin-plan .admin-form { display: grid; gap: 4px; }

@@ -12,7 +12,7 @@
 }
 <div class="admin">
 <partial name="_AdminHead" model='("events", (string?)null)' />
-<div class="admin-panes">
+<div class="admin-panes kc-community">
     @if (Model.Invalid)
     {
         <div class="notice notice--error admin-flash" role="alert" data-admin-errors="invalid-answer">
@@ -20,69 +20,77 @@
             <p class="notice-text">@L["Admin.Events.Error.invalid-answer"]</p>
         </div>
     }
-    <p class="meta admin-keys-help"><a href="/admin/events/@id#signups">@L["Admin.Events.BackToEvent"]</a></p>
-    <section class="admin-card">
-    <div class="admin-card-head">
-        <h2 class="admin-card-title"><span dir="auto">@(s.Nickname ?? "—")</span> <span class="meta" dir="ltr">@s.GovernorId</span></h2>
-    </div>
+    <p class="kc-panel-lede"><a href="/admin/events/@id#signups">@L["Admin.Events.BackToEvent"]</a></p>
+    <section class="kc-panel kc-stack" aria-labelledby="signup-title">
+        <header class="kc-panel-head">
+            <h2 class="kc-panel-title" id="signup-title"><span dir="auto">@(s.Nickname ?? "—")</span> <span class="kc-small" dir="ltr">@s.GovernorId</span></h2>
+        </header>
 
-    <form method="post" action="/admin/events/@id/signups/@s.Id.ToString(inv)" class="admin-form" data-signup-edit>
-        @Html.AntiForgeryToken()
-        @if (t.AskAvailability)
-        {
-            <fieldset class="signup-hours">
-                <legend class="form-label">@L["Signups.Hours"]</legend>
-                <div class="hour-grid" dir="ltr">
-                    @for (var h = 0; h < 24; h++)
-                    {
-                        <label class="hour-chip">
-                            <input type="checkbox" name="hours" value="@h.ToString(inv)" checked="@hours.Contains(h)" />
-                            <span class="num">@h.ToString("00", inv)</span>
-                        </label>
-                    }
+        <form method="post" action="/admin/events/@id/signups/@s.Id.ToString(inv)" class="kc-form" data-signup-edit>
+            @Html.AntiForgeryToken()
+            @if (t.AskAvailability)
+            {
+                <fieldset class="kc-choices signup-hours">
+                    <legend>@L["Signups.Hours"]</legend>
+                    <div class="kc-hours" dir="ltr">
+                        @for (var h = 0; h < 24; h++)
+                        {
+                            <label>
+                                <input type="checkbox" name="hours" value="@h.ToString(inv)" checked="@hours.Contains(h)" />
+                                <span class="num">@h.ToString("00", inv)</span>
+                            </label>
+                        }
+                    </div>
+                </fieldset>
+            }
+            @if (t.AskTroopType)
+            {
+                <kc-field label="@L["Signups.TroopType"].Value">
+                    <select id="ae-troop" name="troopType">
+                        <option value="">—</option>
+                        @foreach (var tt in SignupService.TroopTypes)
+                        {
+                            <option value="@tt" selected="@(s.TroopType == tt)">@L[$"Signups.Troop.{tt}"]</option>
+                        }
+                    </select>
+                </kc-field>
+            }
+            @if (t.AskTroopTier)
+            {
+                <kc-field label="@L["Signups.TroopTier"].Value">
+                    <select id="ae-tier" name="troopTier" dir="ltr">
+                        <option value="">—</option>
+                        @for (var i = t.TroopTierMax; i >= 1; i--)
+                        {
+                            <option value="@i.ToString(inv)" selected="@(s.TroopTier == i)">T@(i.ToString(inv))</option>
+                        }
+                    </select>
+                </kc-field>
+            }
+            @if (t.AskTruegold)
+            {
+                <kc-field label="@L["Signups.Truegold"].Value">
+                    <select id="ae-tg" name="truegold" dir="ltr">
+                        <option value="">—</option>
+                        @for (var i = t.TruegoldMax; i >= 0; i--)
+                        {
+                            <option value="@i.ToString(inv)" selected="@(s.Truegold == i)">@i.ToString(inv)</option>
+                        }
+                    </select>
+                </kc-field>
+            }
+            @if (t.AskNote)
+            {
+                <div class="kc-form-wide">
+                    <kc-field label="@L["Signups.Note"].Value">
+                        <textarea id="ae-note" name="note" rows="2" dir="auto" maxlength="@SignupService.MaxNote">@s.Note</textarea>
+                    </kc-field>
                 </div>
-            </fieldset>
-        }
-        @if (t.AskTroopType)
-        {
-            <label class="form-label" for="ae-troop">@L["Signups.TroopType"]</label>
-            <select class="form-select" id="ae-troop" name="troopType">
-                <option value="">—</option>
-                @foreach (var tt in SignupService.TroopTypes)
-                {
-                    <option value="@tt" selected="@(s.TroopType == tt)">@L[$"Signups.Troop.{tt}"]</option>
-                }
-            </select>
-        }
-        @if (t.AskTroopTier)
-        {
-            <label class="form-label" for="ae-tier">@L["Signups.TroopTier"]</label>
-            <select class="form-select" id="ae-tier" name="troopTier" dir="ltr">
-                <option value="">—</option>
-                @for (var i = t.TroopTierMax; i >= 1; i--)
-                {
-                    <option value="@i.ToString(inv)" selected="@(s.TroopTier == i)">T@(i.ToString(inv))</option>
-                }
-            </select>
-        }
-        @if (t.AskTruegold)
-        {
-            <label class="form-label" for="ae-tg">@L["Signups.Truegold"]</label>
-            <select class="form-select" id="ae-tg" name="truegold" dir="ltr">
-                <option value="">—</option>
-                @for (var i = t.TruegoldMax; i >= 0; i--)
-                {
-                    <option value="@i.ToString(inv)" selected="@(s.Truegold == i)">@i.ToString(inv)</option>
-                }
-            </select>
-        }
-        @if (t.AskNote)
-        {
-            <label class="form-label" for="ae-note">@L["Signups.Note"]</label>
-            <textarea class="form-control" id="ae-note" name="note" rows="2" dir="auto" maxlength="@SignupService.MaxNote">@s.Note</textarea>
-        }
-        <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Settings.Save"]</button>
-    </form>
+            }
+            <div class="admin-actionbar">
+                <button type="submit" kc-button="primary">@L["Admin.Settings.Save"]</button>
+            </div>
+        </form>
     </section>
 </div>
 </div>

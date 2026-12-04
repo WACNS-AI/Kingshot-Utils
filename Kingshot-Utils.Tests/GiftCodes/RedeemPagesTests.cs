@@ -1102,7 +1102,7 @@ public class RedeemPagesTests
         var html = await (await admin.GetAsync("/admin/gift-redeem")).Content.ReadAsStringAsync();
 
         Assert.Contains("title=\"Waiting for IDs you paused; they run again when you resume the ID.\"", html);
-        Assert.Contains("data-progress-queued>1</td>", html);
-        Assert.Contains("data-progress-paused>2</td>", html);
+        Assert.Matches("data-progress-queued[^>]*>1</td>", html);
+        Assert.Matches("data-progress-paused[^>]*>2</td>", html);
     }
 }
