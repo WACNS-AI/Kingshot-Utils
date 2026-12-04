@@ -22,94 +22,107 @@
             <p class="notice-text">@L[$"Admin.BearHunt.ImportError.{err}"]</p>
         </div>
     }
-    <p class="meta admin-keys-help"><a href="/admin/bear-hunt/@id">@L["Admin.BearHunt.BackToHunt"]</a></p>
-    <section class="admin-card">
-    <div class="admin-card-head">
-        <h2 class="admin-card-title">@L["Admin.BearHunt.Import"]</h2>
-    </div>
+    <p class="kc-note"><a href="/admin/bear-hunt/@id">@L["Admin.BearHunt.BackToHunt"]</a></p>
 
     @if (m is null)
     {
-        <p class="meta">@L["Admin.BearHunt.ImportHelp"]</p>
-        <form method="post" action="/admin/bear-hunt/@id/import" enctype="multipart/form-data" class="admin-form" data-import-upload>
-            @Html.AntiForgeryToken()
-            <label class="form-label" for="im-file">@L["Admin.BearHunt.ImportFile"]</label>
-            <input class="form-control" id="im-file" name="file" type="file" accept=".csv,.tsv,.txt,.xlsx,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
-            <label class="form-label" for="im-text">@L["Admin.BearHunt.ImportPaste"]</label>
-            <textarea class="form-control" id="im-text" name="text" rows="8" dir="auto"></textarea>
-            <p class="meta">@L["Admin.BearHunt.ImportPasteHelp"]</p>
-            <button type="submit" class="btn btn-primary admin-submit">@L["Admin.BearHunt.ImportRead"]</button>
-        </form>
+        <section class="kc-panel kc-stack" aria-labelledby="import-title">
+            <header class="kc-panel-head">
+                <h2 class="kc-panel-title" id="import-title">@L["Admin.BearHunt.Import"]</h2>
+            </header>
+            <p class="kc-note">@L["Admin.BearHunt.ImportHelp"]</p>
+            <form method="post" action="/admin/bear-hunt/@id/import" enctype="multipart/form-data" class="kc-stack" data-import-upload>
+                @Html.AntiForgeryToken()
+                <kc-field label="@L["Admin.BearHunt.ImportFile"].Value">
+                    <input id="im-file" name="file" type="file" accept=".csv,.tsv,.txt,.xlsx,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+                </kc-field>
+                <kc-field label="@L["Admin.BearHunt.ImportPaste"].Value" hint="@L["Admin.BearHunt.ImportPasteHelp"].Value">
+                    <textarea id="im-text" name="text" rows="8" dir="auto"></textarea>
+                </kc-field>
+                <div class="kc-form-actions">
+                    <button type="submit" kc-button="primary">@L["Admin.BearHunt.ImportRead"]</button>
+                </div>
+            </form>
+        </section>
     }
     else
     {
-        <form method="post" action="/admin/bear-hunt/@id/import/save" class="admin-form" data-import-preview>
+        <form method="post" action="/admin/bear-hunt/@id/import/save" class="kc-stack" data-import-preview>
             @Html.AntiForgeryToken()
             <textarea name="data" hidden aria-hidden="true">@Model.Data</textarea>
-            <h3 class="admin-group-title">@L["Admin.BearHunt.Mapping"]</h3>
-            <p class="meta">@L["Admin.BearHunt.MappingHelp"]</p>
-            <div class="form-check">
-                <input class="form-check-input" id="im-header" name="HeaderRow" type="checkbox" value="true" checked="@m.HeaderRow" />
-                <input type="hidden" name="HeaderRow" value="false" />
-                <label class="form-check-label" for="im-header">@L["Admin.BearHunt.HeaderRow"]</label>
-            </div>
-            <div class="crawler-grid">
-                @foreach (var field in ImportMapping.Fields)
-                {
-                    var chosen = m.Column(field);
-                    <div>
-                        <label class="form-label" for="im-@field">@L[$"Admin.BearHunt.Field.{field}"]</label>
-                        <select class="form-select" id="im-@field" name="@field" data-map="@field" data-chosen="@(chosen?.ToString(inv))">
-                            <option value="" selected="@(chosen is null)">@L["Admin.BearHunt.NotImported"]</option>
-                            @for (var c = 0; c < Model.Columns.Count; c++)
-                            {
-                                <option value="@c.ToString(inv)" selected="@(chosen == c)">@Model.Columns[c]</option>
-                            }
-                        </select>
-                    </div>
-                }
-            </div>
-            <button type="submit" formaction="/admin/bear-hunt/@id/import/preview" class="btn btn-outline-primary admin-submit" data-import-remap>@L["Admin.BearHunt.UpdatePreview"]</button>
-
-            <h3 class="admin-group-title">@L["Admin.BearHunt.Preview"]</h3>
-            <p class="meta" data-import-counts="@Model.Rows.Count.ToString(inv)">@L["Admin.BearHunt.PreviewCounts", N(Model.Rows.Count - invalid), N(invalid)]</p>
-            @if (Model.Rows.Count > shown.Count)
-            {
-                <p class="meta">@L["Admin.BearHunt.PreviewFirst", N(shown.Count)]</p>
-            }
-            <div class="table-responsive panel panel--flush">
-                <table class="data-table log-table">
-                    <thead>
-                    <tr>
-                        <th scope="col" class="num">@L["Admin.BearHunt.Line"]</th>
-                        <th scope="col">@L["BearHunt.Player"]</th>
-                        <th scope="col">@L["Admin.BearHunt.Field.GovernorId"]</th>
-                        <th scope="col" class="num">@L["BearHunt.Damage"]</th>
-                        <th scope="col" class="num">@L["BearHunt.Rank"]</th>
-                        <th scope="col" class="num">@L["BearHunt.Row"]</th>
-                        <th scope="col">@L["BearHunt.Joined"]</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    @foreach (var r in shown)
+            <section class="kc-panel kc-stack" aria-labelledby="mapping-title">
+                <header class="kc-panel-head">
+                    <h2 class="kc-panel-title" id="mapping-title">@L["Admin.BearHunt.Mapping"]</h2>
+                </header>
+                <p class="kc-note">@L["Admin.BearHunt.MappingHelp"]</p>
+                <div>
+                    <kc-check kind="switch" id="im-header" name="HeaderRow" value="true" checked="@m.HeaderRow" label="@L["Admin.BearHunt.HeaderRow"].Value" />
+                    <input type="hidden" name="HeaderRow" value="false" />
+                </div>
+                <div class="kc-form">
+                    @foreach (var field in ImportMapping.Fields)
                     {
-                        <tr data-import-row="@r.Line.ToString(inv)" data-invalid="@(r.Invalid ? "true" : "false")">
-                            <td class="num">@r.Line.ToString(inv)@if (r.Invalid) { <span class="chip chip--loss"><span class="chip-swatch" aria-hidden="true"></span>@L["Admin.BearHunt.Skipped"]</span> }</td>
-                            <td dir="auto">@(r.Name ?? "—")</td>
-                            <td dir="ltr" class="cell-mute">@(r.GovernorId ?? "—")</td>
-                            <td class="num">@Html.CompactNumber(r.Damage)</td>
-                            <td class="num">@(r.Rank?.ToString(inv) ?? "—")</td>
-                            <td class="num">@(r.Row?.ToString(inv) ?? "—")</td>
-                            <td>@(r.Joined is { } j ? L[j ? "BearHunt.Yes" : "BearHunt.No"].Value : "—")</td>
-                        </tr>
+                        var chosen = m.Column(field);
+                        <kc-field label="@L[$"Admin.BearHunt.Field.{field}"].Value">
+                            <select id="im-@field" name="@field" data-map="@field" data-chosen="@(chosen?.ToString(inv))">
+                                <option value="" selected="@(chosen is null)">@L["Admin.BearHunt.NotImported"]</option>
+                                @for (var c = 0; c < Model.Columns.Count; c++)
+                                {
+                                    <option value="@c.ToString(inv)" selected="@(chosen == c)">@Model.Columns[c]</option>
+                                }
+                            </select>
+                        </kc-field>
                     }
-                    </tbody>
-                </table>
+                </div>
+                <div class="kc-form-actions">
+                    <button type="submit" formaction="/admin/bear-hunt/@id/import/preview" kc-button="secondary" data-import-remap>@L["Admin.BearHunt.UpdatePreview"]</button>
+                </div>
+            </section>
+
+            <section class="kc-panel kc-stack" aria-labelledby="preview-title">
+                <header class="kc-panel-head">
+                    <h2 class="kc-panel-title" id="preview-title">@L["Admin.BearHunt.Preview"]</h2>
+                </header>
+                <p class="kc-note" data-import-counts="@Model.Rows.Count.ToString(inv)">@L["Admin.BearHunt.PreviewCounts", N(Model.Rows.Count - invalid), N(invalid)]</p>
+                @if (Model.Rows.Count > shown.Count)
+                {
+                    <p class="kc-note">@L["Admin.BearHunt.PreviewFirst", N(shown.Count)]</p>
+                }
+                <div class="kc-table-wrap" role="region" aria-labelledby="preview-title" tabindex="0">
+                    <table class="kc-table">
+                        <thead>
+                        <tr>
+                            <th scope="col" class="kc-num">@L["Admin.BearHunt.Line"]</th>
+                            <th scope="col">@L["BearHunt.Player"]</th>
+                            <th scope="col">@L["Admin.BearHunt.Field.GovernorId"]</th>
+                            <th scope="col" class="kc-num">@L["BearHunt.Damage"]</th>
+                            <th scope="col" class="kc-num">@L["BearHunt.Rank"]</th>
+                            <th scope="col" class="kc-num">@L["BearHunt.Row"]</th>
+                            <th scope="col">@L["BearHunt.Joined"]</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var r in shown)
+                        {
+                            <tr data-import-row="@r.Line.ToString(inv)" data-invalid="@(r.Invalid ? "true" : "false")">
+                                <td class="kc-num" data-label="@L["Admin.BearHunt.Line"]">@r.Line.ToString(inv)@if (r.Invalid) { <span class="kc-chip kc-chip--enemy">@L["Admin.BearHunt.Skipped"]</span> }</td>
+                                <td dir="auto" data-label="@L["BearHunt.Player"]">@(r.Name ?? "—")</td>
+                                <td dir="ltr" class="kc-mute" data-label="@L["Admin.BearHunt.Field.GovernorId"]">@(r.GovernorId ?? "—")</td>
+                                <td class="kc-num" data-label="@L["BearHunt.Damage"]">@Html.CompactNumber(r.Damage)</td>
+                                <td class="kc-num" data-label="@L["BearHunt.Rank"]">@(r.Rank?.ToString(inv) ?? "—")</td>
+                                <td class="kc-num" data-label="@L["BearHunt.Row"]">@(r.Row?.ToString(inv) ?? "—")</td>
+                                <td data-label="@L["BearHunt.Joined"]">@(r.Joined is { } j ? L[j ? "BearHunt.Yes" : "BearHunt.No"].Value : "—")</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+                <p class="kc-note">@L["Admin.BearHunt.SaveImportHelp"]</p>
+            </section>
+            <div class="admin-actionbar">
+                <button type="submit" kc-button="primary" data-import-save>@L["Admin.BearHunt.SaveImport"]</button>
             </div>
-            <p class="meta">@L["Admin.BearHunt.SaveImportHelp"]</p>
-            <button type="submit" class="btn btn-primary admin-submit" data-import-save>@L["Admin.BearHunt.SaveImport"]</button>
         </form>
     }
-    </section>
 </div>
 </div>
