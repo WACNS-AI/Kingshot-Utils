@@ -23,7 +23,9 @@ public class BudgetTests
     /// </summary>
     // Raised by the community pages task: the shared layout helpers (04-components) and the page rules came before the legacy rules they
     // replace can be deleted (stage 4 task 7 deletes them and lowers this again).
-    private const int RecordedStylesheetBytes = 216_200;
+    // Raised again by the site and security pages task: the form-grid helpers (04-components) and the page rules, less the log filter, status
+    // list, board and job confirm rules those pages no longer use (stage 4 task 7 lowers it).
+    private const int RecordedStylesheetBytes = 221_000;
 
     private const int StylesheetSlackBytes = 2 * 1024;
 

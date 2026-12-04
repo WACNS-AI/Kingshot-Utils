@@ -107,6 +107,14 @@
   font-family: var(--ks-font-display);
 }
 
+/* Reem Kufi is a tight Kufi: at the size of a fold title its joined letters run into each other and read as a smear. In Arabic
+   the title takes the body face (Readex Pro, a real weight it ships) with room between the lines. */
+:lang(ar) .kc-fold-title {
+  font-family: var(--ks-font);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
 .kc-fold-chevron {
   flex: none;
   transition: transform 200ms var(--ks-ease-out);

@@ -1,23 +1,5 @@
 @layer pages {
 /* ---- Admin logs (audit, traffic): filter grid, dense table, long details wrap ---- */
-.log-filters {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr));
-  gap: 10px 12px;
-  align-items: end;
-  margin-block: 12px;
-}
-
-.log-filter {
-  min-inline-size: 0;
-}
-
-.log-filter--actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
 .log-table {
   font-size: var(--ks-text-xs);
 }
@@ -32,27 +14,7 @@
   overflow-wrap: anywhere;
 }
 
-.log-details {
-  min-inline-size: 16rem;
-  max-inline-size: 32rem;
-  color: var(--ks-text-mute);
-}
-
-.log-settings {
-  max-inline-size: 32rem;
-}
-
 .admin-state--warn { --state-tone: var(--ks-state-stale); }
-
-.log-check {
-  align-self: center;
-}
-
-.log-ua summary {
-  color: var(--ks-text-mute);
-  font-size: var(--ks-text-xs);
-  cursor: pointer;
-}
 
 /* ---- Traffic: KPI tiles, a one-series column chart, ranked bar lists (one hue: --ks-info) ---- */
 /* Stat strip: key numbers in one bordered strip, cells split by hairline gaps; two across on phones. */

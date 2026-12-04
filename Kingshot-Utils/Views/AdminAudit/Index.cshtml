@@ -1,5 +1,7 @@
 @using System.Globalization
+@using Kingshot_Utils.Audit
 @using Kingshot_Utils.Controllers
+@using Kingshot_Utils.Paging
 @model AdminAuditPageModel
 @{
     ViewData["Title"] = L["Admin.Audit.Title"].Value;
@@ -7,36 +9,25 @@
 
     string Iso(DateTime t) => t.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
     string Plain(DateTime t) => t.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + " UTC";
-    string PageUrl(int page)
+    string OutcomeChip(string? o) => o switch
     {
-        var parts = new List<string>();
-        void Add(string k, string? v) { if (!string.IsNullOrEmpty(v)) parts.Add(k + "=" + Uri.EscapeDataString(v)); }
-        Add("action", q.Action); Add("actor", q.Actor); Add("ip", q.Ip); Add("from", Model.From); Add("to", Model.To);
-        parts.Add("page=" + page.ToString(CultureInfo.InvariantCulture));
-        return "/admin/audit?" + string.Join('&', parts);
-    }
-    string OutcomeClass(string? o) => o switch
-    {
-        null => "",
-        "ok" or "created" or "file" => "admin-state--ok",
-        _ when o.StartsWith("done:", StringComparison.Ordinal) => "admin-state--ok",
-        _ when o.StartsWith("error:", StringComparison.Ordinal) || o is "exception" or "wrong-password" or "locked-out" or "403" or "400" or "404" or "500" => "admin-state--bad",
-        _ => "",
+        null => "kc-chip--mute",
+        "ok" or "created" or "file" => "kc-chip--win",
+        _ when o.StartsWith("done:", StringComparison.Ordinal) => "kc-chip--win",
+        _ when o.StartsWith("error:", StringComparison.Ordinal) || o is "exception" or "wrong-password" or "locked-out" or "403" or "400" or "404" or "500" => "kc-chip--enemy",
+        _ => "kc-chip--mute",
     };
+    var pagerVm = new PagerVm(Model.Page.Page, Model.Page.Pages, Model.Page.Total, "page", AuditQuery.PageSize);
 }
 
 <div class="admin">
-<partial name="_AdminNav" model="@("audit")" />
-
+<partial name="_AdminNav" model='"audit"' />
 @if (Model.Done is not null)
 {
-    <div class="notice notice--info admin-flash" role="status" data-admin-done="saved">
-        <span class="notice-swatch" aria-hidden="true"></span>
-        <p class="notice-text">@L["Admin.Done.saved"]</p>
-    </div>
+    <partial name="_AdminFlash" model='("saved", "Admin.Done.saved")' />
 }
 
-<div class="admin-panes">
+<div class="admin-panes kc-site">
     @if (Model.Error is not null)
     {
         <div class="notice notice--error admin-flash" role="alert" data-admin-error="range">
@@ -45,128 +36,118 @@
         </div>
     }
 
-    <section class="admin-card">
-    <div class="admin-card-head">
-        <h2 class="admin-card-title">@L["Admin.Audit.Heading"]</h2>
-    </div>
-    <p class="meta admin-card-lede">@L["Admin.Audit.Help"]</p>
+    <section class="kc-panel kc-stack" aria-labelledby="audit-title">
+        <header class="kc-panel-head">
+            <h2 class="kc-panel-title" id="audit-title">@L["Admin.Audit.Heading"]</h2>
+        </header>
+        <p class="kc-panel-lede">@L["Admin.Audit.Help"]</p>
 
-    <form method="get" action="/admin/audit" class="admin-form log-filters" role="search">
-        <div class="log-filter">
-            <label class="form-label" for="f-action">@L["Admin.Audit.Action"]</label>
-            <input class="form-control" id="f-action" name="action" dir="ltr" list="audit-actions" maxlength="80" autocomplete="off" value="@q.Action" />
+        <form method="get" action="/admin/audit" class="kc-filters" role="search">
+            <kc-field label="@L["Admin.Audit.Action"].Value">
+                <input id="f-action" name="action" dir="ltr" list="audit-actions" maxlength="80" autocomplete="off" value="@q.Action" />
+            </kc-field>
             <datalist id="audit-actions">
                 @foreach (var a in Model.Actions)
                 {
                     <option value="@a"></option>
                 }
             </datalist>
-        </div>
-        <div class="log-filter">
-            <label class="form-label" for="f-actor">@L["Admin.Audit.Actor"]</label>
-            <input class="form-control" id="f-actor" name="actor" dir="auto" maxlength="100" autocomplete="off" value="@q.Actor" />
-        </div>
-        <div class="log-filter">
-            <label class="form-label" for="f-ip">@L["Admin.Log.Ip"]</label>
-            <input class="form-control" id="f-ip" name="ip" dir="ltr" maxlength="45" autocomplete="off" value="@q.Ip" />
-        </div>
-        <div class="log-filter">
-            <label class="form-label" for="f-from">@L["Admin.Log.From"]</label>
-            <input class="form-control" id="f-from" name="from" type="date" value="@Model.From" />
-        </div>
-        <div class="log-filter">
-            <label class="form-label" for="f-to">@L["Admin.Log.To"]</label>
-            <input class="form-control" id="f-to" name="to" type="date" value="@Model.To" />
-        </div>
-        <div class="log-filter log-filter--actions">
-            <button type="submit" class="btn btn-primary">@L["Admin.Log.Filter"]</button>
-            <a class="btn btn-outline-primary" href="/admin/audit">@L["Admin.Log.Clear"]</a>
-        </div>
-    </form>
+            <kc-field label="@L["Admin.Audit.Actor"].Value">
+                <input id="f-actor" name="actor" dir="auto" maxlength="100" autocomplete="off" value="@q.Actor" />
+            </kc-field>
+            <kc-field label="@L["Admin.Log.Ip"].Value">
+                <input id="f-ip" name="ip" dir="ltr" maxlength="45" autocomplete="off" value="@q.Ip" />
+            </kc-field>
+            <kc-field label="@L["Admin.Log.From"].Value">
+                <input id="f-from" name="from" type="date" value="@Model.From" />
+            </kc-field>
+            <kc-field label="@L["Admin.Log.To"].Value">
+                <input id="f-to" name="to" type="date" value="@Model.To" />
+            </kc-field>
+            <div class="kc-actions kc-filters-actions">
+                <button type="submit" kc-button="primary">@L["Admin.Log.Filter"]</button>
+                <a kc-button="secondary" href="/admin/audit">@L["Admin.Log.Clear"]</a>
+            </div>
+        </form>
 
-    <p class="meta" data-audit-total="@Model.Page.Total">@string.Format(CultureInfo.CurrentCulture, L["Admin.Log.Total"].Value, Model.Page.Total.ToString("N0", CultureInfo.InvariantCulture))</p>
+        <p class="kc-small" data-audit-total="@Model.Page.Total">@string.Format(CultureInfo.CurrentCulture, L["Admin.Log.Total"].Value, Model.Page.Total.ToString("N0", CultureInfo.InvariantCulture))</p>
 
-    @if (Model.Page.Rows.Count == 0)
-    {
-        <p class="meta" data-audit-empty>@L["Admin.Audit.Empty"]</p>
-    }
-    else
-    {
-        <div class="table-responsive panel panel--flush">
-            <table class="data-table log-table">
-                <thead>
-                <tr>
-                    <th scope="col">@L["Admin.Log.Time"]</th>
-                    <th scope="col">@L["Admin.Audit.Action"]</th>
-                    <th scope="col">@L["Admin.Audit.Actor"]</th>
-                    <th scope="col">@L["Admin.Log.Ip"]</th>
-                    <th scope="col">@L["Admin.Audit.Outcome"]</th>
-                    <th scope="col">@L["Admin.Audit.Details"]</th>
-                </tr>
-                </thead>
-                <tbody>
-                @foreach (var e in Model.Page.Rows)
-                {
-                    <tr data-audit-action="@e.Action">
-                        <td class="cell-mute"><time datetime="@Iso(e.Utc)" data-local="both">@Plain(e.Utc)</time>@if (e.TraceId is { } trace)
-                            {<a class="cell-sub" href="/admin/trace/@trace" dir="ltr"><code>@trace[..8]</code></a>}</td>
-                        <td><code dir="ltr">@e.Action</code>@if (e.Target is not null)
-                            {<span class="cell-sub cell-mute" dir="ltr">@e.Target</span>}</td>
-                        <td dir="auto">
-                            @if (e.ActorUserId is { } uid)
-                            {
-                                <a href="/admin/users?q=@uid.ToString(CultureInfo.InvariantCulture)">@(e.ActorName ?? "#" + uid.ToString(CultureInfo.InvariantCulture))</a>
-                            }
-                            else
-                            {
-                                <span class="cell-mute">@(e.ActorName ?? L["Admin.Audit.Nobody"].Value)</span>
-                            }
-                        </td>
-                        <td dir="ltr">
-                            @if (e.Ip is not null)
-                            {
-                                <a href="/admin/traffic?ip=@Uri.EscapeDataString(e.Ip)">@e.Ip</a>
-                            }
-                        </td>
-                        <td><span class="admin-state @OutcomeClass(e.Outcome)">@e.Outcome</span></td>
-                        <td class="log-details" dir="ltr">@e.Details</td>
-                    </tr>
-                }
-                </tbody>
-            </table>
-        </div>
-
-        @if (Model.Page.Pages > 1)
+        @if (Model.Page.Rows.Count == 0)
         {
-            <nav class="admin-user-pager" aria-label="@L["Admin.Users.Pages"]">
-                @if (Model.Page.Page > 1)
-                {
-                    <a class="btn btn-outline-primary" href="@PageUrl(Model.Page.Page - 1)" rel="prev">@L["Admin.Users.Prev"]</a>
-                }
-                <span class="meta">@string.Format(L["Admin.Users.PageOf"].Value, Model.Page.Page, Model.Page.Pages)</span>
-                @if (Model.Page.Page < Model.Page.Pages)
-                {
-                    <a class="btn btn-outline-primary" href="@PageUrl(Model.Page.Page + 1)" rel="next">@L["Admin.Users.Next"]</a>
-                }
-            </nav>
+            <div data-audit-empty>
+                <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Admin.Audit.Empty"].Value) { Icon = EmptyIcon.Search }' />
+            </div>
         }
-    }
-
+        else
+        {
+            <div class="kc-table-wrap" role="region" aria-labelledby="audit-title" tabindex="0">
+                <table class="kc-table">
+                    <thead>
+                    <tr>
+                        <th scope="col">@L["Admin.Log.Time"]</th>
+                        <th scope="col">@L["Admin.Audit.Action"]</th>
+                        <th scope="col">@L["Admin.Audit.Actor"]</th>
+                        <th scope="col">@L["Admin.Log.Ip"]</th>
+                        <th scope="col">@L["Admin.Audit.Outcome"]</th>
+                        <th scope="col">@L["Admin.Audit.Details"]</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var e in Model.Page.Rows)
+                    {
+                        <tr data-audit-action="@e.Action">
+                            <td class="kc-mute" data-label="@L["Admin.Log.Time"]">
+                                <time datetime="@Iso(e.Utc)" data-local="both">@Plain(e.Utc)</time>
+                                @if (e.TraceId is { } trace)
+                                {
+                                    <a class="kc-small kc-site-sub" href="/admin/trace/@trace" dir="ltr"><code>@trace[..8]</code></a>
+                                }
+                            </td>
+                            <td data-label="@L["Admin.Audit.Action"]">
+                                <code dir="ltr">@e.Action</code>
+                                @if (e.Target is not null)
+                                {
+                                    <span class="kc-small kc-site-sub" dir="ltr">@e.Target</span>
+                                }
+                            </td>
+                            <td dir="auto" data-label="@L["Admin.Audit.Actor"]">
+                                @if (e.ActorUserId is { } uid)
+                                {
+                                    <a href="/admin/users?q=@uid.ToString(CultureInfo.InvariantCulture)">@(e.ActorName ?? "#" + uid.ToString(CultureInfo.InvariantCulture))</a>
+                                }
+                                else
+                                {
+                                    <span class="kc-mute">@(e.ActorName ?? L["Admin.Audit.Nobody"].Value)</span>
+                                }
+                            </td>
+                            <td dir="ltr" data-label="@L["Admin.Log.Ip"]">
+                                @if (e.Ip is not null)
+                                {
+                                    <a href="/admin/traffic?ip=@Uri.EscapeDataString(e.Ip)">@e.Ip</a>
+                                }
+                            </td>
+                            <td data-label="@L["Admin.Audit.Outcome"]"><span class="kc-chip @OutcomeChip(e.Outcome)" dir="ltr">@e.Outcome</span></td>
+                            <td class="kc-small kc-site-details" dir="ltr" data-label="@L["Admin.Audit.Details"]">@e.Details</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+            <partial name="_Pager" model="@pagerVm" />
+        }
     </section>
 
-    <section class="admin-card">
-    <div class="admin-card-head">
-        <h2 class="admin-card-title">@L["Admin.Log.Retention"]</h2>
-    </div>
-    <form method="post" action="/admin/audit/settings" class="admin-form log-settings">
-        @Html.AntiForgeryToken()
-        <label class="form-label" for="retentionDays">@L["Admin.Log.RetentionDays"]</label>
-        <div class="admin-data-search-row">
-            <input class="form-control" id="retentionDays" name="retentionDays" type="number" min="0" max="@AdminAuditController.MaxRetentionDays" required value="@Model.RetentionDays" />
-            <button type="submit" class="btn btn-primary">@L["Admin.Settings.Save"]</button>
-        </div>
-        <p class="meta">@L["Admin.Log.RetentionHelp"]</p>
-    </form>
+    <section class="kc-panel kc-stack" aria-labelledby="audit-retention">
+        <header class="kc-panel-head">
+            <h2 class="kc-panel-title" id="audit-retention">@L["Admin.Log.Retention"]</h2>
+        </header>
+        <form method="post" action="/admin/audit/settings" class="kc-inline-form">
+            @Html.AntiForgeryToken()
+            <kc-field label="@L["Admin.Log.RetentionDays"].Value" hint="@L["Admin.Log.RetentionHelp"].Value">
+                <input id="retentionDays" name="retentionDays" type="number" min="0" max="@AdminAuditController.MaxRetentionDays" required value="@Model.RetentionDays" />
+            </kc-field>
+            <button type="submit" kc-button="primary">@L["Admin.Settings.Save"]</button>
+        </form>
     </section>
 </div>
 </div>

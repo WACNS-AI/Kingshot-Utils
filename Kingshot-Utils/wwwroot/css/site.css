@@ -2842,6 +2842,11 @@ textarea.kc-input {
   font-variant-numeric: tabular-nums;
 }
 
+/* Quiet text, in a table or anywhere else. */
+.kc-mute {
+  color: var(--ks-text-mute);
+}
+
 .kc-table .kc-mute {
   color: var(--ks-text-mute);
   font-weight: 400;
@@ -3419,6 +3424,118 @@ th[aria-sort="descending"] .kc-sort-up {
   padding: 0;
   list-style: none;
 }
+
+/* A form of fields in a grid: one column on a phone, two from 768px. A field that needs the whole row takes .kc-span-all.
+   Each field spans four rows of the grid (label, control, error, hint) through a subgrid, so the controls of one row line up
+   even when a label wraps to two lines; rows nobody fills take no height. */
+.kc-form-grid {
+  display: grid;
+  column-gap: var(--ks-space-3);
+  row-gap: 0;
+  min-inline-size: 0;
+}
+
+.kc-form-grid > * {
+  min-inline-size: 0;
+  margin-block-end: var(--ks-space-3);
+}
+
+.kc-form-grid > .kc-span-all {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 768px) {
+  .kc-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.kc-form-grid > .kc-field {
+  align-content: start;
+  row-gap: 0;
+}
+
+.kc-form-grid > .kc-field > * + * {
+  margin-block-start: 6px;
+}
+
+@supports (grid-template-rows: subgrid) {
+  .kc-form-grid > .kc-field {
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+  }
+}
+
+/* Without subgrid the label row reserves two lines, so a wrapped label does not push its control out of line. */
+@supports not (grid-template-rows: subgrid) {
+  .kc-form-grid > .kc-field > .kc-field-label {
+    min-block-size: 2lh;
+  }
+}
+
+.kc-inline-form .kc-field {
+  margin-block-end: 0;
+}
+
+/* One field and its button on a row (a rename, a select and Save); the button sits level with the control, not the label. */
+.kc-inline-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--ks-space-2) var(--ks-space-3);
+  max-inline-size: 36rem;
+  margin: 0;
+}
+
+/* A record on the page (an account, a key): a raised card inside a panel. */
+.kc-items {
+  display: grid;
+  gap: var(--ks-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kc-item {
+  display: grid;
+  gap: var(--ks-space-3);
+  min-inline-size: 0;
+  padding: var(--ks-space-3);
+  border: 1px solid var(--ks-line);
+  border-radius: var(--ks-radius);
+  background: var(--ks-panel-raised);
+}
+
+.kc-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ks-space-2) var(--ks-space-3);
+  min-inline-size: 0;
+}
+
+.kc-item-name {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.kc-item-tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--ks-space-1) var(--ks-space-2);
+}
+
+/* A fold inside a record sits on the panel colour so it reads as a step down from the card. */
+.kc-item .kc-fold {
+  background: var(--ks-panel);
+}
+
+/* A stat's "of the limit" part, in the same line as the number. */
+.kc-stat-value small {
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-xs);
+  font-weight: 400;
+}
 }
 @layer pages {
 /* ------------------------------------------------------------ sign-in -- */
@@ -3766,44 +3883,6 @@ th[aria-sort="descending"] .kc-sort-up {
 
 .admin-row .notice {
   margin-block-start: 12px;
-}
-
-.admin-status {
-  margin: 0;
-}
-
-.admin-status-item {
-  padding-block: 16px;
-  border-block-end: 1px solid var(--ks-line);
-}
-
-.admin-status-item:first-child {
-  padding-block-start: 0;
-}
-
-.admin-status-item:last-child {
-  padding-block-end: 0;
-  border-block-end: 0;
-}
-
-.admin-status dt {
-  margin-block-end: 6px;
-  font-size: var(--ks-text-md);
-  font-weight: 600;
-}
-
-.admin-status dd {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
-  margin: 0;
-}
-
-.admin-status code {
-  color: var(--ks-text);
-  font-size: var(--ks-text-md);
-  letter-spacing: 0.02em; /* Latin code */
 }
 
 .admin-state {
@@ -5143,24 +5222,6 @@ th[aria-sort="descending"] .sort-up {
 }
 @layer pages {
 /* ---- Admin logs (audit, traffic): filter grid, dense table, long details wrap ---- */
-.log-filters {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr));
-  gap: 10px 12px;
-  align-items: end;
-  margin-block: 12px;
-}
-
-.log-filter {
-  min-inline-size: 0;
-}
-
-.log-filter--actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
 .log-table {
   font-size: var(--ks-text-xs);
 }
@@ -5175,27 +5236,7 @@ th[aria-sort="descending"] .sort-up {
   overflow-wrap: anywhere;
 }
 
-.log-details {
-  min-inline-size: 16rem;
-  max-inline-size: 32rem;
-  color: var(--ks-text-mute);
-}
-
-.log-settings {
-  max-inline-size: 32rem;
-}
-
 .admin-state--warn { --state-tone: var(--ks-state-stale); }
-
-.log-check {
-  align-self: center;
-}
-
-.log-ua summary {
-  color: var(--ks-text-mute);
-  font-size: var(--ks-text-xs);
-  cursor: pointer;
-}
 
 /* ---- Traffic: KPI tiles, a one-series column chart, ranked bar lists (one hue: --ks-info) ---- */
 /* Stat strip: key numbers in one bordered strip, cells split by hairline gaps; two across on phones. */
@@ -5456,20 +5497,6 @@ th[aria-sort="descending"] .sort-up {
 
 .admin-facts dd {
   margin: 0;
-  overflow-wrap: anywhere;
-}
-
-.admin-stack {
-  max-block-size: 60vh;
-  overflow: auto;
-  padding: 12px;
-  border: 1px solid var(--ks-line);
-  border-radius: 8px;
-  background: var(--ks-panel);
-  color: var(--ks-text);
-  font-size: 0.8125rem;
-  line-height: 1.45;
-  white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
@@ -5838,15 +5865,6 @@ a.chip::after {
 
 .admin-access-form > .admin-submit {
   inline-size: auto;
-}
-
-/* Traffic: the less-used filters fold away under the period picker. */
-.log-filters > .log-more {
-  grid-column: 1 / -1;
-}
-
-.log-more > .admin-fold-body.log-filters {
-  margin-block: 0;
 }
 
 /* Live search: stored matches listed under a search field while the visitor types. */
@@ -6885,6 +6903,14 @@ summary.kc-btn::-webkit-details-marker {
   font-family: var(--ks-font-display);
 }
 
+/* Reem Kufi is a tight Kufi: at the size of a fold title its joined letters run into each other and read as a smear. In Arabic
+   the title takes the body face (Readex Pro, a real weight it ships) with room between the lines. */
+:lang(ar) .kc-fold-title {
+  font-family: var(--ks-font);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
 .kc-fold-chevron {
   flex: none;
   transition: transform 200ms var(--ks-ease-out);
@@ -7130,6 +7156,13 @@ details[open] > .kc-fold-body {
   font-family: var(--ks-font-display);
 }
 
+/* The same reason as the fold title (20-kc-lists.css): the Arabic page name is set in the body face, in its real bold. */
+:lang(ar) .admin-head .page-title {
+  font-family: var(--ks-font);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
 .admin-head-tools {
   display: flex;
   flex-wrap: wrap;
@@ -7296,16 +7329,6 @@ details[open] > .kc-fold-body {
 
 .admin-item:hover .admin-item-go {
   color: var(--ks-gold);
-}
-
-.admin-board-empty {
-  margin: 0 0 16px;
-  padding: 14px 16px;
-  border-color: var(--ks-line-gold);
-}
-
-.admin-board-empty p {
-  margin: 0;
 }
 
 /* Action bar: the page's save and cancel, kept in reach. Above the phone tab bar; 12px from the edge once the tab bar is hidden (1024px). */
@@ -8774,13 +8797,6 @@ ol.kc-feed {
 .kc-job-facts dd { margin: 0; overflow-wrap: anywhere; }
 .kc-job-error-text { margin: 0; color: var(--ks-text-mute); font-size: var(--ks-text-xs); overflow-wrap: anywhere; white-space: pre-wrap; }
 .kc-job-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
-.kc-job-link { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--ks-gold-bright); }
-.kc-job-confirm { position: relative; }
-.kc-job-confirm > summary { list-style: none; cursor: pointer; }
-.kc-job-confirm > summary::-webkit-details-marker { display: none; }
-.kc-job-confirm[open] > summary { margin-block-end: 8px; }
-.kc-job-confirm-body { display: grid; gap: 8px; max-inline-size: 22rem; padding: 10px 12px; border: 1px solid var(--ks-line); border-radius: var(--ks-radius); background: var(--ks-panel); }
-.kc-job-confirm-body p { margin: 0; }
 .kc-jobs-unknown { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
 }
 @layer pages {
@@ -9066,6 +9082,168 @@ ol.kc-feed {
   .kc-community .kc-table td .kc-chip,
   .kc-community .kc-table th .kc-chip {
     white-space: normal;
+  }
+}
+}
+@layer pages {
+/* The owner's site and security pages (overview, status, settings, controls, password, traffic, blocking, audit, errors, logs,
+   trace, site log, sign-in): only what belongs to these pages. The neutral layout helpers (stack, lede, actions, facts, form
+   grid, filters, chip list, items) are in 04-components.css. */
+
+.kc-site {
+  --kc-site-reach: 44px; /* the touch target of a link that is only a chip or a line of text */
+}
+
+/* In a stack on these pages a child brings no margin of its own: the stack's gap spaces it. */
+.kc-site .kc-stack > * {
+  margin-block: 0;
+}
+
+/* A fold inside a panel is a step down from it, not a second panel of the same colour. */
+.kc-site .kc-panel .kc-panel {
+  background: var(--ks-panel-raised);
+}
+
+/* A line under another line in a table cell or a list (a path under a time, a count under an outcome) */
+.kc-site-sub {
+  display: block;
+  margin-block-start: 2px;
+  overflow-wrap: anywhere;
+}
+
+/* A setting: its name and what it does on one side, its button on the other; the next setting sits under a hairline. */
+.kc-site-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ks-space-3);
+}
+
+.kc-site-row + .kc-site-row {
+  padding-block-start: var(--ks-space-3);
+  border-block-start: 1px solid var(--ks-line);
+}
+
+.kc-site-row-text {
+  flex: 1 1 18rem;
+  min-inline-size: 0;
+}
+
+.kc-site-row-text > p {
+  margin: 0;
+}
+
+.kc-site-row-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ks-space-1) var(--ks-space-2);
+  margin: 0 0 var(--ks-space-1);
+  font-size: var(--ks-text-md);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ks-text);
+}
+
+.kc-site-row .notice {
+  margin-block-start: var(--ks-space-2);
+}
+
+/* Status: the quota meters and the tier sit in facts; a meter is as wide as the facts' value column allows. */
+.kc-site-facts .fill {
+  max-inline-size: 28rem;
+}
+
+.kc-site-facts .fill-caption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ks-space-1) var(--ks-space-3);
+  margin: var(--ks-space-1) 0 0;
+}
+
+/* A key's name and its masked tail in a fold head */
+.kc-site-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ks-space-1) var(--ks-space-3);
+  min-inline-size: 0;
+}
+
+/* Chips that link to a filter, in a row; each is a full touch target. */
+.kc-site-last24 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ks-space-2);
+}
+
+.kc-site-last24 a.kc-chip {
+  min-block-size: var(--kc-site-reach);
+  text-decoration: none;
+}
+
+/* The request log: long paths, referers and user agents wrap inside their cell instead of widening the table. */
+.kc-site-path,
+.kc-site-details {
+  overflow-wrap: anywhere;
+}
+
+.kc-site-details {
+  max-inline-size: 26rem;
+}
+
+.kc-site-ua,
+.kc-site-trace {
+  margin-block-start: var(--ks-space-1);
+  font-size: var(--ks-text-xs);
+}
+
+.kc-site-ua > summary,
+.kc-site-trace > summary {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--kc-site-reach);
+  color: var(--ks-gold-bright);
+  cursor: pointer;
+}
+
+.kc-site-ua > span {
+  display: block;
+  color: var(--ks-text-mute);
+  overflow-wrap: anywhere;
+}
+
+/* A stack trace, headers or a body sample */
+.kc-site-pre {
+  max-block-size: 28rem;
+  margin: 0;
+  padding: var(--ks-space-3);
+  overflow: auto;
+  border: 1px solid var(--ks-line);
+  border-radius: var(--ks-radius);
+  background: var(--ks-panel-raised);
+  color: var(--ks-text);
+  font-size: var(--ks-text-xs);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Traffic: the chart and its table view */
+.kc-site-chart {
+  display: grid;
+  gap: var(--ks-space-3);
+  min-inline-size: 0;
+}
+
+.kc-site-chart > h3 {
+  margin: 0;
+}
+
+@media (max-width: 639.98px) {
+  .kc-site .kc-table td > .kc-actions {
+    justify-content: flex-end;
   }
 }
 }

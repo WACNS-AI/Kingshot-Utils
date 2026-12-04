@@ -103,6 +103,9 @@ public sealed class ScreenshotTests(JourneySite site, Browser browser)
             ["signupid"] = seeded.SignupId.ToString(System.Globalization.CultureInfo.InvariantCulture),
             ["huntid"] = seeded.HuntId.ToString(System.Globalization.CultureInfo.InvariantCulture),
             ["codeid"] = seeded.GiftCodeId.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ["errorid"] = seeded.ErrorId.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ["sitelogid"] = seeded.SiteLogId.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ["traceid"] = SeededSite.TraceId,
         };
 
     /// <summary>Signs the visitor in for a <c>user:</c> or <c>owner:</c> line; a guest line is left as it is.</summary>

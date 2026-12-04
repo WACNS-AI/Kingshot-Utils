@@ -18,7 +18,11 @@
 }
 
 <div class="admin">
-<partial name="_AdminHead" model='("settings", Model.Done is { } done ? $"Admin.Done.{done}" : (string?)null)' />
+<partial name="_AdminNav" model='"settings"' />
+@if (Model.Done is { } done)
+{
+    <partial name="_AdminFlash" model='(done, $"Admin.Done.{done}")' />
+}
 <div class="admin-panes kc-site">
     @foreach (var code in Model.Errors)
     {

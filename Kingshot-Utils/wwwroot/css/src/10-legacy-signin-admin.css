@@ -346,44 +346,6 @@
   margin-block-start: 12px;
 }
 
-.admin-status {
-  margin: 0;
-}
-
-.admin-status-item {
-  padding-block: 16px;
-  border-block-end: 1px solid var(--ks-line);
-}
-
-.admin-status-item:first-child {
-  padding-block-start: 0;
-}
-
-.admin-status-item:last-child {
-  padding-block-end: 0;
-  border-block-end: 0;
-}
-
-.admin-status dt {
-  margin-block-end: 6px;
-  font-size: var(--ks-text-md);
-  font-weight: 600;
-}
-
-.admin-status dd {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
-  margin: 0;
-}
-
-.admin-status code {
-  color: var(--ks-text);
-  font-size: var(--ks-text-md);
-  letter-spacing: 0.02em; /* Latin code */
-}
-
 .admin-state {
   display: inline-flex;
   align-items: baseline;

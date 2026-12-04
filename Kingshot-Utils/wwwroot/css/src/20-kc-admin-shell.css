@@ -206,6 +206,13 @@
   font-family: var(--ks-font-display);
 }
 
+/* The same reason as the fold title (20-kc-lists.css): the Arabic page name is set in the body face, in its real bold. */
+:lang(ar) .admin-head .page-title {
+  font-family: var(--ks-font);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
 .admin-head-tools {
   display: flex;
   flex-wrap: wrap;
@@ -372,16 +379,6 @@
 
 .admin-item:hover .admin-item-go {
   color: var(--ks-gold);
-}
-
-.admin-board-empty {
-  margin: 0 0 16px;
-  padding: 14px 16px;
-  border-color: var(--ks-line-gold);
-}
-
-.admin-board-empty p {
-  margin: 0;
 }
 
 /* Action bar: the page's save and cancel, kept in reach. Above the phone tab bar; 12px from the edge once the tab bar is hidden (1024px). */
