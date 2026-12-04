@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text;
 using Kingshot_Utils.Diagnostics;
-using Kingshot_Utils.GiftCodes.Sources;
+using Kingshot_Utils.Features.GiftCodes.Sources;
 using Kingshot_Utils.MightPulse.Dtos;
 using Kingshot_Utils.MightPulse.Storage;
 using Kingshot_Utils.Settings;

@@ -1,6 +1,6 @@
 using System.Globalization;
 using System.Net;
-using Kingshot_Utils.GiftCodes.Redeem;
+using Kingshot_Utils.Features.GiftCodes.Redeem;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
 using Kingshot_Utils.Secrets;
@@ -107,11 +107,10 @@ public class RedeemPagesTests
         Assert.StartsWith("/gift-codes/me?run=", now.Headers.Location!.OriginalString);
         Assert.True(await Eventually.UntilAsync(async () => await env.StatusAsync(code, Gid) == "success"));
         Assert.True(
-            await Eventually.UntilAsync(
-                async () =>
-                    (await (await s.GetAsync(now.Headers.Location.OriginalString)).Content.ReadAsStringAsync()).Contains(
-                        "data-me-notice=\"result-success\""
-                    )
+            await Eventually.UntilAsync(async () =>
+                (await (await s.GetAsync(now.Headers.Location.OriginalString)).Content.ReadAsStringAsync()).Contains(
+                    "data-me-notice=\"result-success\""
+                )
             )
         );
 
@@ -724,6 +723,41 @@ public class RedeemPagesTests
         tile = tile[..tile.IndexOf("</li>", StringComparison.Ordinal)];
         Assert.Contains($"{minutes} min", tile);
         Assert.Contains($"at about {calls} calls a minute", tile);
+    }
+
+    [Fact]
+    public async Task Connections_list_is_a_fold_closed_until_a_connection_is_resting()
+    {
+        using var env = new RedeemEnv();
+        var protector = env.Get<ISecretProtector>();
+        await env.Configure(s =>
+            s with
+            {
+                GiftRedeemProxiesProtected = protector.Protect(
+                    SecretPurposes.GiftRedeemProxies,
+                    "socks5://203.0.113.7:1080\nsocks5://203.0.113.8:1080"
+                ),
+            }
+        );
+        var owner = await AdminSession.SignedInAsync(env.Site);
+        static string FoldTag(string html)
+        {
+            var at = html.IndexOf("data-exits-fold", StringComparison.Ordinal);
+            Assert.True(at >= 0, "the Connections list is not a fold");
+            var start = html.LastIndexOf("<details", at, StringComparison.Ordinal);
+            return html[start..(html.IndexOf('>', at) + 1)];
+        }
+
+        var calm = FoldTag(await (await owner.GetAsync("/admin/gift-redeem")).Content.ReadAsStringAsync());
+        Assert.Contains("id=\"redeem-exits\"", calm);
+        Assert.DoesNotContain(" open", calm);
+
+        var s = await env.Get<ISiteSettingsService>().GetAsync();
+        var exits = env.Get<IRedeemExits>();
+        exits.CoolDown(exits.All(s)[0], s);
+        var html = await (await owner.GetAsync("/admin/gift-redeem")).Content.ReadAsStringAsync();
+        Assert.Contains(" open", FoldTag(html));
+        Assert.Contains("1 resting", html);
     }
 
     [Fact]

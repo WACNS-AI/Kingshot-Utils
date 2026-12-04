@@ -1,0 +1,90 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.AdminData
+@model AdminHistoryPageModel
+@{
+    ViewData["Title"] = L["Admin.History.Title"].Value;
+    var f = Model.Form;
+    var c = Model.Counts;
+    var inv = CultureInfo.InvariantCulture;
+    string N(long v) => v.ToString("N0", inv);
+    string Day(DateOnly? d) => d is { } v ? v.ToString("yyyy-MM-dd", inv) + " UTC" : "—";
+    bool Bad(string name) => Model.Errors.Contains(name);
+    string? RangeErr(string name) => Bad(name) ? string.Format(CultureInfo.CurrentCulture, L["Admin.Field.RangeError"].Value, HistorySettingsForm.Ranges[name].Min, HistorySettingsForm.Ranges[name].Max) : null;
+
+    // The number fields: the form property (also the posted name), its label, its optional help.
+    (string Name, string Label, string? Help)[] numbers =
+    [
+        (nameof(HistorySettingsForm.SnapshotHourUtc), "Admin.History.Set.Hour", "Admin.History.Set.HourHelp"),
+        (nameof(HistorySettingsForm.DepartedTrackDays), "Admin.History.Set.Departed", null),
+        (nameof(HistorySettingsForm.SnapshotRetentionDays), "Admin.History.Set.Retention", "Admin.History.Set.RetentionHelp"),
+        (nameof(HistorySettingsForm.InactiveDays), "Admin.History.Set.Inactive", null),
+        (nameof(HistorySettingsForm.HistoryBaselineToleranceDays), "Admin.History.Set.Tolerance", "Admin.History.Set.ToleranceHelp"),
+        (nameof(HistorySettingsForm.QuietMembersDays), "Admin.History.Set.QuietDays", "Admin.History.Set.QuietDaysHelp"),
+    ];
+}
+
+<div class="admin">
+<partial name="_AdminNav" model="@("history")" />
+
+@if (Model.Done is not null)
+{
+    <div class="notice notice--info admin-flash" role="status" data-admin-done="saved">
+        <span class="notice-swatch" aria-hidden="true"></span>
+        <p class="notice-text">@L["Admin.Done.saved"]</p>
+    </div>
+}
+
+<div class="admin-panes">
+    @if (Model.Errors.Count > 0)
+    {
+        <div class="notice notice--error admin-flash" role="alert" data-admin-errors="@string.Join(' ', Model.Errors)">
+            <span class="notice-swatch" aria-hidden="true"></span>
+            <p class="notice-text">@L["Admin.Usage.Invalid"]</p>
+        </div>
+    }
+
+    <section class="kc-panel kc-data-panel" aria-labelledby="history-heading">
+        <header class="kc-panel-head">
+            <h2 class="kc-panel-title" id="history-heading">@L["Admin.History.Heading"]</h2>
+        </header>
+        <p class="kc-panel-lede">@L["Admin.History.Help"]</p>
+
+        <dl class="kc-stats" aria-label="@L["Admin.History.Heading"]">
+            <div class="kc-stat" data-stat="players"><dt class="kc-stat-label">@L["Admin.History.Players"]</dt><dd class="kc-stat-value">@N(c.Players)</dd></div>
+            <div class="kc-stat" data-stat="alliances"><dt class="kc-stat-label">@L["Admin.History.Alliances"]</dt><dd class="kc-stat-value">@N(c.Alliances)</dd></div>
+            <div class="kc-stat" data-stat="kingdoms"><dt class="kc-stat-label">@L["Admin.History.Kingdoms"]</dt><dd class="kc-stat-value">@N(c.Kingdoms)</dd></div>
+            <div class="kc-stat" data-stat="rosters"><dt class="kc-stat-label">@L["Admin.History.Rosters"]</dt><dd class="kc-stat-value">@N(c.RosterDays)</dd></div>
+        </dl>
+        <dl class="kc-facts">
+            <dt>@L["Admin.History.Span"]</dt>
+            <dd dir="ltr">@Day(c.Oldest) – @Day(c.Newest)</dd>
+            <dt>@L["Admin.History.LastJob"]</dt>
+            <dd dir="ltr" data-last-job>@Day(Model.LastJobDay)</dd>
+        </dl>
+    </section>
+
+    <section class="kc-panel kc-data-panel" aria-labelledby="history-settings">
+        <header class="kc-panel-head">
+            <h2 class="kc-panel-title" id="history-settings">@L["Admin.History.Settings"]</h2>
+        </header>
+        <form method="post" action="/admin/history/settings" class="kc-form-grid" data-history-settings>
+            @Html.AntiForgeryToken()
+            <div class="kc-stack kc-span-all">
+                <kc-check kind="switch" id="h-job" name="SnapshotJobEnabled" value="true" label="@L["Admin.History.Set.JobEnabled"].Value" checked="@f.SnapshotJobEnabled" />
+                <kc-check kind="checkbox" id="h-linked" name="SnapshotLinkedPlayers" value="true" label="@L["Admin.History.Set.Linked"].Value" checked="@f.SnapshotLinkedPlayers" />
+                <kc-check kind="checkbox" id="h-quiet-any" name="QuietMembersAnyAlliance" value="true" label="@L["Admin.History.Set.QuietAny"].Value" checked="@f.QuietMembersAnyAlliance" />
+            </div>
+            @foreach (var (name, label, help) in numbers)
+            {
+                var (min, max) = HistorySettingsForm.Ranges[name];
+                <kc-field label="@L[label].Value" hint="@(help is null ? null : L[help].Value)" error="@RangeErr(name)">
+                    <input id="h-@name" name="@name" type="number" inputmode="numeric" dir="ltr" min="@min" max="@max" required value="@f.Value(name)?.ToString(inv)" />
+                </kc-field>
+            }
+            <div class="admin-actionbar kc-span-all">
+                <button type="submit" kc-button="primary">@L["Admin.Settings.Save"]</button>
+            </div>
+        </form>
+    </section>
+</div>
+</div>

@@ -57,7 +57,7 @@ public class ScoutProfileTests
         Assert.Contains("data-stat=\"kills\"", html);
         Assert.Contains("data-stat=\"town-center\"", html);
         Assert.Contains("data-stat=\"vip\"", html);
-        Assert.Contains("<dl class=\"stat-strip", html);
+        Assert.Contains("<dl class=\"kc-stats", html);
         Assert.Contains("data-copy=\"183828662\"", html); // the id with its copy button
     }
 

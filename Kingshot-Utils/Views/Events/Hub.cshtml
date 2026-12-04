@@ -56,12 +56,9 @@
 </div>
 
 <details class="kc-panel kc-fold" id="other-kingdom"@(foldOpen ? " open" : "")>
-    <summary class="kc-fold-head">
-        <span class="kc-fold-title">@L["KcEv.OtherKingdom"]</span>
-        <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
-    </summary>
+    <partial name="Kc/_FoldHead" model='(L["KcEv.OtherKingdom"].Value, (string?)null)' />
     <div class="kc-fold-body">
-        <p class="lede">@L["Events.Lede"]</p>
+        <p class="kc-panel-lede">@L["Events.Lede"]</p>
         <partial name="_KingdomGoForm" model='new KingdomGoFormVm("/events/go", "Events.GoTitle", Model.GoValue, Model.GoInvalid)' />
     </div>
 </details>

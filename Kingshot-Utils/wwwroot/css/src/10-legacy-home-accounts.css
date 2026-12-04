@@ -30,169 +30,6 @@
   }
 }
 
-/* ------------------------------------------------------------------ home -- */
-.home-block {
-  min-inline-size: 0;
-}
-
-.home-block > .section-head {
-  margin-block: 16px 8px;
-}
-
-.home-card {
-  padding: 12px;
-  border: 1px solid var(--ks-line);
-  border-radius: var(--ks-radius);
-  background: var(--ks-panel);
-}
-
-.home-card > .notice {
-  margin: 0;
-}
-
-.home-ally-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px 8px;
-}
-
-.home-ally-head .ally-swatch {
-  inline-size: 10px;
-  block-size: 10px;
-}
-
-/* The result's shape beside the numeral, in the cell's own colour. */
-.home-day-mark {
-  margin-inline-start: 3px;
-  vertical-align: -1px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.home-note {
-  margin: 10px 0 0;
-}
-
-.home-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0 12px;
-  margin-block-start: 6px;
-}
-
-.home-foot .data-status {
-  margin: 0;
-}
-
-.home-more {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 44px;
-  margin-inline-start: auto;
-  font-size: var(--ks-text-xs);
-  font-weight: 500;
-}
-
-/* Stats: one row of numbers, labels under them. */
-.home-stats {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin: 0;
-}
-
-.home-stats--3 {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.home-stat {
-  display: flex;
-  flex-direction: column-reverse;
-  justify-content: flex-end;
-  min-inline-size: 0;
-}
-
-.home-stat dt {
-  color: var(--ks-text-mute);
-  font-size: var(--ks-text-xs);
-  font-weight: 400;
-}
-
-.home-stat dd {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 6px;
-  margin: 0;
-}
-
-.home-stat-value {
-  font-size: 1.0625rem;
-  font-weight: 700;
-  line-height: 1.3;
-  font-variant-numeric: tabular-nums;
-}
-
-.home-stat-rank {
-  color: var(--ks-text-mute);
-  font-size: var(--ks-text-xs);
-  font-weight: 600;
-}
-
-.home-members {
-  margin-block-start: 10px;
-}
-
-.home-members .fill-caption {
-  margin-block-end: 4px;
-}
-
-.fill--members {
-  block-size: 10px;
-}
-
-.fill--members .fill-bar {
-  background: var(--ks-cat-teal-top);
-}
-
-/* Not configured: setup note and three searches. */
-.home-setup {
-  margin-block: 0 16px;
-}
-
-.home-search {
-  display: grid;
-  gap: 16px;
-}
-
-@media (min-width: 768px) {
-  .home-card {
-    padding: 16px;
-  }
-
-  .home-search {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 992px) {
-  .home-search {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-.home-stat-value .na {
-  color: var(--ks-text-mute);
-  font-size: var(--ks-text-xs);
-  font-weight: 500;
-}
-
 /* Owner API keys page */
 .admin-keys { margin: 16px 0 0; padding: 0; list-style: none; }
 .admin-key { display: grid; gap: 8px; padding-block: 16px; border-block-end: 1px solid var(--ks-line); }
@@ -205,10 +42,6 @@
 .admin-data-search-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .admin-access .admin-form { display: grid; gap: 8px; max-inline-size: 28rem; }
 .admin-access .admin-submit { justify-self: start; }
-.admin-provider { gap: 12px; }
-.admin-provider-url { display: block; margin-block-start: 4px; overflow-wrap: anywhere; user-select: all; }
-.admin-provider .admin-form { display: grid; gap: 4px; }
-.admin-provider .admin-flash { margin: 0; }
 
 /* Accounts: sign-in buttons, account page, header account control */
 .signin-alt { margin-block: 24px 0; font-size: var(--ks-text-xs); }
@@ -222,14 +55,6 @@
 .avatar--sm.avatar--initial { font-size: var(--ks-text-md); }
 .avatar--lg.avatar--initial { font-size: var(--ks-text-xl); }
 
-.acct-tag { padding: 1px 8px; border-radius: var(--ks-radius-sm); background: var(--ks-tint-info); color: var(--ks-text); font-size: var(--ks-text-xs); font-weight: 600; }
-.acct-danger { padding-inline: 14px; border: 1px solid var(--ks-line); border-radius: var(--ks-radius); background: var(--ks-panel); }
-.acct-danger summary { display: flex; align-items: center; min-block-size: 44px; color: var(--ks-enemy); font-weight: 500; cursor: pointer; }
-.acct-danger summary:focus-visible { outline: 2px solid var(--ks-focus); outline-offset: 2px; }
-.acct-danger p { max-inline-size: 65ch; }
-.acct-danger form { margin-block-end: 14px; }
-.acct-delete-btn { --btn-color: var(--ks-on-gold); --btn-bg: var(--ks-enemy); --btn-border-color: var(--ks-enemy);
-  --btn-hover-color: var(--ks-on-gold); --btn-hover-bg: var(--ks-ember); --btn-hover-border-color: var(--ks-ember); --btn-active-bg: var(--ks-ember); --btn-active-border-color: var(--ks-ember); }
 
 .acct-menu { position: relative; }
 .acct-btn { display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
@@ -250,21 +75,9 @@
 /* Owner Users and Plans pages, public Plans page, privacy pages */
 /* Filters above a long admin list (Auto-redeem: registered IDs, proxies): search, then a few selects, then the buttons. */
 .admin-user-pager { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-block-start: 20px; }
-.admin-plan { gap: 12px; }
-.admin-plan .admin-form { display: grid; gap: 4px; }
 
-
-.admin-row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.admin-row-actions form { margin: 0; }
 
 .footer-links a { display: inline-flex; align-items: center; min-block-size: 44px; }
-.home-whose { margin: 0 0 12px; }
-.home-you { margin-block-end: 8px; }
-.home-you > .section-head { margin-block-start: 0; }
-.home-you-id { display: flex; align-items: center; gap: 12px; margin-block-end: 12px; }
-.home-you-name { margin: 0; font-size: var(--ks-text-lg); font-weight: 600; overflow-wrap: anywhere; }
-.home-you-id .meta { margin: 0; }
-.home-you-invite { margin: 0 0 12px; }
 .acct-claim-code { font-size: var(--ks-text-xl); font-weight: 700; letter-spacing: 0.15em; /* Latin code */ font-variant-numeric: tabular-nums; }
 .claim-steps { padding-inline-start: 1.25rem; }
 .claim-steps li { margin-block-end: 4px; }
@@ -272,6 +85,4 @@
 
 /* Feature gates: the tap-to-enlarge link around a profile picture, the notice standing in for gated coordinates, plan perks. */
 .profile-avatar-link { flex: none; display: block; line-height: 0; border-radius: var(--ks-radius); }
-.stat[data-stat="coordinates"][data-gated="true"] { grid-column: 1 / -1; }
-.stat[data-gated="true"] dd { font-size: var(--ks-text-md); font-weight: 400; }
 }

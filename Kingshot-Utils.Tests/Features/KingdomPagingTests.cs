@@ -112,7 +112,7 @@ public class KingdomPagingTests
         var (status, html) = await GetAsync(f, "/kingdoms/1241");
 
         Assert.Equal(HttpStatusCode.OK, status);
-        Assert.Equal(26, Regex.Matches(html, "class=\"board-link\"").Count);
+        Assert.Equal(26, Regex.Matches(html, "class=\"sc-board-link\"").Count);
         Assert.Equal(4, Regex.Matches(html, "data-board-group=").Count);
         foreach (var id in new[] { "heroes", "trials" })
         {

@@ -57,7 +57,7 @@ public class UxPassTests
     public async Task Home_leaves_out_hidden_member_tools()
     {
         using var f = await SiteAsync();
-        await f.Services.GetRequiredService<FeatureAccessStore>().SaveAsync(Kingshot_Utils.GiftCodes.GiftCodeFeatures.List, "off");
+        await f.Services.GetRequiredService<FeatureAccessStore>().SaveAsync(Kingshot_Utils.Features.GiftCodes.GiftCodeFeatures.List, "off");
         var html = await GetAsync(f, "/");
         Assert.DoesNotContain("id=\"gift-card\"", html);
     }
@@ -67,7 +67,7 @@ public class UxPassTests
     {
         using var f = await SiteAsync();
         var html = await GetAsync(f, "/players/183828662");
-        Assert.Contains("<details class=\"hero-gear\">", html);
-        Assert.DoesNotContain("<details class=\"hero-gear\" open", html);
+        Assert.Contains("<details class=\"sc-hero-gear\">", html);
+        Assert.DoesNotContain("<details class=\"sc-hero-gear\" open", html);
     }
 }

@@ -2,7 +2,7 @@
 /* ------------------------------------------------------------- controls -- */
 /* Buttons, form fields, tables, the badge and the alert. Every control is at least 44px tall.
    A button reads its colours from --btn-* custom properties, so a page can recolour one with a few lines
-   (see .acct-delete-btn). */
+   (see the kc-button rules). */
 .btn {
   --btn-padding-x: 0.75rem;
   --btn-padding-y: 0.375rem;

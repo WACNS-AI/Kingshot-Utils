@@ -541,7 +541,7 @@ public sealed record SiteSettings
     public string GiftRedeemSigningKey { get; init; } = "mN4!pQs6JrYwV9";
 
     /// <summary>
-    /// Proxies for redemption calls, one per line (see <see cref="GiftCodes.Redeem.RedeemProxy"/>), encrypted with the
+    /// Proxies for redemption calls, one per line (see <see cref="Features.GiftCodes.Redeem.RedeemProxy"/>), encrypted with the
     /// site's master key (<see cref="Secrets.SecretPurposes.GiftRedeemProxies"/>) because lines may carry passwords.
     /// </summary>
     public string? GiftRedeemProxiesProtected { get; init; } = null;
@@ -571,7 +571,7 @@ public sealed record SiteSettings
     public int GiftRedeemProxySourceSeconds { get; init; } = 30;
 
     /// <summary>The last check of each stored proxy (by id; no credentials).</summary>
-    public IReadOnlyList<GiftCodes.Redeem.GiftProxyCheck> GiftRedeemProxyChecks { get; init; } = [];
+    public IReadOnlyList<Features.GiftCodes.Redeem.GiftProxyCheck> GiftRedeemProxyChecks { get; init; } = [];
 
     // ---------------------------------------------------------------- reCAPTCHA (public registration form) --
 

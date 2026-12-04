@@ -22,7 +22,6 @@
   }
 
   main[aria-busy="true"] .panel::before,
-  main[aria-busy="true"] .home-card::before,
   main[aria-busy="true"] .stat-strip::before {
     animation: none;
   }
@@ -104,6 +103,17 @@
 :lang(ar) .h2h-value {
   font-family: var(--ks-font);
   font-variant-numeric: tabular-nums;
+}
+
+/* Reem Kufi stops at 700: a heavier weight is faked by the browser and smears the joins. These display titles take the real
+   bold with room for the marks. It sits here because the page rules that set their weight are in a layer below this one. */
+:lang(ar) .kc-fold-title,
+:lang(ar) .kc-hero-title,
+:lang(ar) .kc-kvk-title,
+:lang(ar) .kvk-hero-title,
+:lang(ar) .kvk-empty-title {
+  font-weight: 700;
+  line-height: 1.5;
 }
 
 /* The Arabic floor: no Arabic text below 13px. The caption token already is 13px under lang=ar; the sizes that are a

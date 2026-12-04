@@ -568,7 +568,7 @@ progress {
 /* ------------------------------------------------------------- controls -- */
 /* Buttons, form fields, tables, the badge and the alert. Every control is at least 44px tall.
    A button reads its colours from --btn-* custom properties, so a page can recolour one with a few lines
-   (see .acct-delete-btn). */
+   (see the kc-button rules). */
 .btn {
   --btn-padding-x: 0.75rem;
   --btn-padding-y: 0.375rem;
@@ -3568,18 +3568,6 @@ th[aria-sort="descending"] .kc-sort-up {
 }
 
 /* Buttons that act on the page's data: two across on phones, a row on wider screens. */
-.btn.admin-btn-danger {
-  border-color: var(--ks-enemy);
-  color: var(--ks-enemy);
-}
-
-.btn.admin-btn-danger:hover,
-.btn.admin-btn-danger:active {
-  border-color: var(--ks-enemy);
-  background: var(--ks-enemy);
-  color: var(--ks-on-gold);
-}
-
 /* A label and a value per line, for small status facts inside a card. */
 /* A table inside a card runs edge to edge between two hairlines instead of nesting a second box. */
 .admin-card .panel {
@@ -3753,11 +3741,6 @@ th[aria-sort="descending"] .kc-sort-up {
   padding: 0;
 }
 
-.panel--narrow {
-  max-inline-size: 34rem;
-  margin-block-start: 16px;
-}
-
 .panel-title {
   margin: 0 0 12px;
   font-size: var(--ks-text-lg);
@@ -3895,14 +3878,6 @@ th[aria-sort="descending"] .kc-sort-up {
   font-weight: 400;
 }
 
-.cell-rank {
-  font-weight: 500;
-}
-
-.cell-rank--top {
-  font-weight: 700;
-}
-
 .cell-sub {
   display: block;
   color: var(--ks-text-mute);
@@ -3921,328 +3896,9 @@ th[aria-sort="descending"] .kc-sort-up {
   object-fit: cover;
 }
 
-.profile-sub {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px 14px;
-  margin: 0;
-  color: var(--ks-text-mute);
-}
-
-.profile-sub a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35em;
-  min-block-size: 32px;
-}
-
-.rank-tag {
-  display: inline-block;
-  margin-inline-start: 4px;
-  padding: 0 6px;
-  border-radius: var(--ks-radius-sm);
-  background: var(--ks-tint-info);
-  color: var(--ks-text);
-  font-size: var(--ks-text-xs);
-  font-weight: 600;
-}
-
-/* Key stats: one strip, cells divided by hairlines (the gap shows the strip's background). */
-.stat-strip {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1px;
-  margin: 16px 0 0;
-  overflow: hidden;
-  border: 1px solid var(--ks-line);
-  border-radius: var(--ks-radius);
-  background: var(--ks-line);
-}
-
-.stat {
-  padding: 10px 14px 12px;
-  background: var(--ks-panel);
-}
-
-.stat[data-stat="coordinates"] {
-  grid-column: 1 / -1;
-}
-
-.stat dt {
-  color: var(--ks-text-mute);
-  font-size: var(--ks-text-xs);
-  font-weight: 500;
-}
-
-.stat dd {
-  margin: 2px 0 0;
-  font-size: var(--ks-text-lg);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.stat dd .na {
-  font-size: var(--ks-text-md);
-}
-
-.profile-body {
-  display: grid;
-  gap: 8px 28px;
-  margin-block-start: 8px;
-}
-
-.profile-side,
-.profile-heroes {
-  min-inline-size: 0;
-}
-
-.profile-side .panel {
-  overflow-x: auto;
-}
-
-/* ------------------------------------------------------------- heroes -- */
-.hero-card {
-  min-inline-size: 0;
-  border: 1px solid var(--ks-line);
-  border-radius: var(--ks-radius);
-  background: var(--ks-panel);
-}
-
-.hero-icon {
-  flex: none;
-  inline-size: 48px;
-  block-size: 48px;
-  border-radius: 6px;
-  background: var(--ks-panel-raised);
-  object-fit: cover;
-}
-
-.hero-name {
-  margin: 0;
-  font-size: var(--ks-text-md);
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.hero-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 12px;
-  margin: 2px 0 0;
-  color: var(--ks-text-mute);
-  font-variant-numeric: tabular-nums;
-}
-
-/* Star rating drawn as five lozenges. */
-.star-pips {
-  display: inline-flex;
-  gap: 5px;
-  padding-inline: 2px;
-}
-
-.pip {
-  inline-size: 7px;
-  block-size: 7px;
-  background: var(--ks-line);
-  transform: rotate(45deg);
-}
-
-.pip--on {
-  background: var(--ks-gold);
-  box-shadow: 0 0 0 1px var(--ks-gold-bright);
-}
-
-.hero-facts {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  gap: 6px 12px;
-  margin: 0;
-  padding: 4px 12px 10px;
-}
-
-.hero-facts > div {
-  display: contents;
-}
-
-.hero-facts dt {
-  color: var(--ks-text-mute);
-  font-weight: 400;
-}
-
-.hero-facts dd {
-  margin: 0;
-}
-
-.skill-levels {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.skill-levels li {
-  min-inline-size: 24px;
-  padding-inline: 4px;
-  border-radius: var(--ks-radius-sm);
-  background: var(--ks-tint-info);
-  text-align: center;
-  font-weight: 600;
-}
-
-.gear-table {
-  border-block-start: 1px solid var(--ks-line);
-}
-
-.gear-table th,
-.gear-table td {
-  padding: 7px 8px;
-}
-
-.gear-table th:first-child,
-.gear-table td:first-child {
-  padding-inline-start: 12px;
-}
-
-.gear-table th:last-child,
-.gear-table td:last-child {
-  padding-inline-end: 12px;
-}
-
-.gear-table thead th {
-  white-space: normal;
-}
-
-.gear-name {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-}
-
-.quality-swatch {
-  flex: none;
-  display: inline-block;
-  inline-size: 10px;
-  block-size: 10px;
-  border-radius: 2px;
-}
-
-.quality-swatch--red {
-  background: var(--ks-enemy);
-}
-
-/* ------------------------------------------------------------ compare -- */
-.compare-count {
-  margin-block-end: 0;
-}
-
-.sort-hint {
-  margin-block: 16px 6px;
-}
-
-.compare-wrap {
-  margin-block-end: 20px;
-  overflow-y: hidden;
-}
-
-.compare-table th,
-.compare-table td {
-  white-space: nowrap;
-}
-
-.compare-table tbody th {
-  min-inline-size: 9rem;
-  max-inline-size: 14rem;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-
-.compare-table tbody tr:hover > * {
-  background-color: var(--ks-bg);
-}
-
-.compare-table .cell-sticky {
-  position: sticky;
-  inset-inline-start: 0;
-  z-index: var(--ks-z-raised);
-  background-color: var(--ks-panel);
-  box-shadow: inset -1px 0 0 var(--ks-line);
-}
-
-.compare-table .cell-sticky:dir(rtl) {
-  box-shadow: inset 1px 0 0 var(--ks-line);
-}
-
-.compare-table thead th {
-  padding-block: 0;
-}
-
-.sort-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-block-size: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-
-.sort-btn:hover {
-  color: var(--ks-text);
-}
-
-.sort-icon {
-  flex: none;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.sort-icon path {
-  opacity: 0.45;
-}
-
 th[aria-sort="ascending"],
 th[aria-sort="descending"] {
   color: var(--ks-text);
-}
-
-th[aria-sort="ascending"] .sort-up,
-th[aria-sort="descending"] .sort-down {
-  opacity: 1;
-  stroke: var(--ks-action);
-}
-
-th[aria-sort="ascending"] .sort-down,
-th[aria-sort="descending"] .sort-up {
-  opacity: 0.2;
-}
-
-.compare-edit {
-  margin-block-start: 16px;
-}
-
-.compare-edit summary {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-block-size: 44px;
-  margin: -8px 0;
-  color: var(--ks-action);
-  list-style: none;
-  cursor: pointer;
-}
-
-.compare-edit summary::-webkit-details-marker {
-  display: none;
 }
 
 .summary-chevron {
@@ -4259,45 +3915,10 @@ th[aria-sort="descending"] .sort-up {
   transform: scaleX(-1);
 }
 
-.compare-edit[open] .summary-chevron {
-  transform: rotate(90deg);
-}
-
-.compare-edit[open] summary {
-  margin-block-end: 8px;
-}
-
 @media (min-width: 576px) {
   .id-form-submit {
     inline-size: auto;
     min-inline-size: 10rem;
-  }
-}
-
-@media (min-width: 768px) {
-  .stat-strip {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-
-  .stat[data-stat="coordinates"] {
-    grid-column: auto;
-  }
-}
-
-@media (min-width: 1024px) {
-  .profile-body {
-    grid-template-columns: minmax(0, 1fr) minmax(19rem, 25rem);
-    align-items: start;
-  }
-
-  .profile-side {
-    grid-column: 2;
-    grid-row: 1;
-  }
-
-  .profile-heroes {
-    grid-column: 1;
-    grid-row: 1;
   }
 }
 }
@@ -4335,40 +3956,6 @@ th[aria-sort="descending"] .sort-up {
   inline-size: 100%;
 }
 
-.stat-strip--3 {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.alliance-compare th,
-.alliance-compare td {
-  white-space: normal;
-  padding-inline: 8px;
-  overflow-wrap: anywhere;
-}
-
-.alliance-compare tbody th {
-  font-weight: 500;
-  color: var(--ks-text-mute);
-  inline-size: 6rem;
-}
-
-.alliance-head-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4em;
-  min-block-size: 32px;
-  font-weight: 600;
-}
-
-.bar-cell {
-  min-inline-size: 5.5rem;
-}
-
-.ally-bar-count {
-  display: block;
-  font-variant-numeric: tabular-nums;
-}
-
 .ally-bar {
   display: block;
   inline-size: 100%;
@@ -4401,30 +3988,7 @@ th[aria-sort="descending"] .sort-up {
   }
 }
 
-.alliance-compare thead th {
-  white-space: normal;
-}
-
-.alliance-compare .game-name {
-  white-space: normal;
-}
-
-@media (min-width: 576px) {
-  .alliance-compare tbody th {
-    inline-size: 10rem;
-  }
-}
-
 /* ------------------------------------------------------------ kingdoms -- */
-.pager {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-  margin-block: 16px 8px;
-}
-
 .board-picker {
   display: grid;
   gap: 8px;
@@ -4437,87 +4001,6 @@ th[aria-sort="descending"] .sort-up {
   min-block-size: 44px;
 }
 
-.concentration {
-  display: grid;
-  gap: 14px;
-}
-
-.concentration-help {
-  max-inline-size: 65ch;
-}
-
-.concentration-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "label value" "bar bar";
-  align-items: baseline;
-  gap: 6px 12px;
-}
-
-.concentration-label { grid-area: label; font-weight: 500; }
-.concentration-row .fill { grid-area: bar; }
-.concentration-value { grid-area: value; font-weight: 600; font-variant-numeric: tabular-nums; }
-
-.fact-list {
-  display: grid;
-  gap: 0;
-  margin: 0;
-  padding-block: 4px;
-}
-
-.fact {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 2px 16px;
-  padding-block: 9px;
-  border-block-end: 1px solid var(--ks-line);
-}
-
-.fact:last-child {
-  border-block-end: 0;
-}
-
-.fact dt {
-  color: var(--ks-text-mute);
-  font-weight: 400;
-}
-
-.fact dd {
-  margin: 0;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.board-links {
-  display: grid;
-  gap: 8px;
-  margin: 12px 0 24px;
-  padding: 0;
-  list-style: none;
-}
-
-.board-link {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  min-block-size: 44px;
-  padding: 10px 14px;
-  border: 1px solid var(--ks-line);
-  border-radius: var(--ks-radius);
-  background: var(--ks-panel);
-}
-
-.board-link-name {
-  font-weight: 500;
-}
-
-.board-link-total {
-  color: var(--ks-text-mute);
-  font-variant-numeric: tabular-nums;
-}
-
 @media (min-width: 576px) {
   .board-picker {
     grid-template-columns: auto minmax(0, 1fr) auto;
@@ -4526,41 +4009,6 @@ th[aria-sort="descending"] .sort-up {
 
   .board-picker .form-label {
     margin: 0;
-  }
-
-  .concentration-row {
-    grid-template-columns: 11rem minmax(0, 1fr) 4.5rem;
-    grid-template-areas: "label bar value";
-    align-items: center;
-  }
-
-  .concentration-value {
-    text-align: end;
-  }
-
-  .fact-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 32px;
-  }
-
-  .fact:nth-last-child(2) {
-    border-block-end: 0;
-  }
-
-  .board-links {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 992px) {
-  .board-links {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 768px) {
-  .stat-strip.stat-strip--4 {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -4623,169 +4071,6 @@ th[aria-sort="descending"] .sort-up {
   }
 }
 
-/* ------------------------------------------------------------------ home -- */
-.home-block {
-  min-inline-size: 0;
-}
-
-.home-block > .section-head {
-  margin-block: 16px 8px;
-}
-
-.home-card {
-  padding: 12px;
-  border: 1px solid var(--ks-line);
-  border-radius: var(--ks-radius);
-  background: var(--ks-panel);
-}
-
-.home-card > .notice {
-  margin: 0;
-}
-
-.home-ally-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px 8px;
-}
-
-.home-ally-head .ally-swatch {
-  inline-size: 10px;
-  block-size: 10px;
-}
-
-/* The result's shape beside the numeral, in the cell's own colour. */
-.home-day-mark {
-  margin-inline-start: 3px;
-  vertical-align: -1px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.home-note {
-  margin: 10px 0 0;
-}
-
-.home-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0 12px;
-  margin-block-start: 6px;
-}
-
-.home-foot .data-status {
-  margin: 0;
-}
-
-.home-more {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 44px;
-  margin-inline-start: auto;
-  font-size: var(--ks-text-xs);
-  font-weight: 500;
-}
-
-/* Stats: one row of numbers, labels under them. */
-.home-stats {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin: 0;
-}
-
-.home-stats--3 {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.home-stat {
-  display: flex;
-  flex-direction: column-reverse;
-  justify-content: flex-end;
-  min-inline-size: 0;
-}
-
-.home-stat dt {
-  color: var(--ks-text-mute);
-  font-size: var(--ks-text-xs);
-  font-weight: 400;
-}
-
-.home-stat dd {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 6px;
-  margin: 0;
-}
-
-.home-stat-value {
-  font-size: 1.0625rem;
-  font-weight: 700;
-  line-height: 1.3;
-  font-variant-numeric: tabular-nums;
-}
-
-.home-stat-rank {
-  color: var(--ks-text-mute);
-  font-size: var(--ks-text-xs);
-  font-weight: 600;
-}
-
-.home-members {
-  margin-block-start: 10px;
-}
-
-.home-members .fill-caption {
-  margin-block-end: 4px;
-}
-
-.fill--members {
-  block-size: 10px;
-}
-
-.fill--members .fill-bar {
-  background: var(--ks-cat-teal-top);
-}
-
-/* Not configured: setup note and three searches. */
-.home-setup {
-  margin-block: 0 16px;
-}
-
-.home-search {
-  display: grid;
-  gap: 16px;
-}
-
-@media (min-width: 768px) {
-  .home-card {
-    padding: 16px;
-  }
-
-  .home-search {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 992px) {
-  .home-search {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-.home-stat-value .na {
-  color: var(--ks-text-mute);
-  font-size: var(--ks-text-xs);
-  font-weight: 500;
-}
-
 /* Owner API keys page */
 .admin-keys { margin: 16px 0 0; padding: 0; list-style: none; }
 .admin-key { display: grid; gap: 8px; padding-block: 16px; border-block-end: 1px solid var(--ks-line); }
@@ -4798,10 +4083,6 @@ th[aria-sort="descending"] .sort-up {
 .admin-data-search-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .admin-access .admin-form { display: grid; gap: 8px; max-inline-size: 28rem; }
 .admin-access .admin-submit { justify-self: start; }
-.admin-provider { gap: 12px; }
-.admin-provider-url { display: block; margin-block-start: 4px; overflow-wrap: anywhere; user-select: all; }
-.admin-provider .admin-form { display: grid; gap: 4px; }
-.admin-provider .admin-flash { margin: 0; }
 
 /* Accounts: sign-in buttons, account page, header account control */
 .signin-alt { margin-block: 24px 0; font-size: var(--ks-text-xs); }
@@ -4815,14 +4096,6 @@ th[aria-sort="descending"] .sort-up {
 .avatar--sm.avatar--initial { font-size: var(--ks-text-md); }
 .avatar--lg.avatar--initial { font-size: var(--ks-text-xl); }
 
-.acct-tag { padding: 1px 8px; border-radius: var(--ks-radius-sm); background: var(--ks-tint-info); color: var(--ks-text); font-size: var(--ks-text-xs); font-weight: 600; }
-.acct-danger { padding-inline: 14px; border: 1px solid var(--ks-line); border-radius: var(--ks-radius); background: var(--ks-panel); }
-.acct-danger summary { display: flex; align-items: center; min-block-size: 44px; color: var(--ks-enemy); font-weight: 500; cursor: pointer; }
-.acct-danger summary:focus-visible { outline: 2px solid var(--ks-focus); outline-offset: 2px; }
-.acct-danger p { max-inline-size: 65ch; }
-.acct-danger form { margin-block-end: 14px; }
-.acct-delete-btn { --btn-color: var(--ks-on-gold); --btn-bg: var(--ks-enemy); --btn-border-color: var(--ks-enemy);
-  --btn-hover-color: var(--ks-on-gold); --btn-hover-bg: var(--ks-ember); --btn-hover-border-color: var(--ks-ember); --btn-active-bg: var(--ks-ember); --btn-active-border-color: var(--ks-ember); }
 
 .acct-menu { position: relative; }
 .acct-btn { display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
@@ -4843,21 +4116,9 @@ th[aria-sort="descending"] .sort-up {
 /* Owner Users and Plans pages, public Plans page, privacy pages */
 /* Filters above a long admin list (Auto-redeem: registered IDs, proxies): search, then a few selects, then the buttons. */
 .admin-user-pager { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-block-start: 20px; }
-.admin-plan { gap: 12px; }
-.admin-plan .admin-form { display: grid; gap: 4px; }
 
-
-.admin-row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.admin-row-actions form { margin: 0; }
 
 .footer-links a { display: inline-flex; align-items: center; min-block-size: 44px; }
-.home-whose { margin: 0 0 12px; }
-.home-you { margin-block-end: 8px; }
-.home-you > .section-head { margin-block-start: 0; }
-.home-you-id { display: flex; align-items: center; gap: 12px; margin-block-end: 12px; }
-.home-you-name { margin: 0; font-size: var(--ks-text-lg); font-weight: 600; overflow-wrap: anywhere; }
-.home-you-id .meta { margin: 0; }
-.home-you-invite { margin: 0 0 12px; }
 .acct-claim-code { font-size: var(--ks-text-xl); font-weight: 700; letter-spacing: 0.15em; /* Latin code */ font-variant-numeric: tabular-nums; }
 .claim-steps { padding-inline-start: 1.25rem; }
 .claim-steps li { margin-block-end: 4px; }
@@ -4865,8 +4126,6 @@ th[aria-sort="descending"] .sort-up {
 
 /* Feature gates: the tap-to-enlarge link around a profile picture, the notice standing in for gated coordinates, plan perks. */
 .profile-avatar-link { flex: none; display: block; line-height: 0; border-radius: var(--ks-radius); }
-.stat[data-stat="coordinates"][data-gated="true"] { grid-column: 1 / -1; }
-.stat[data-gated="true"] dd { font-size: var(--ks-text-md); font-weight: 400; }
 }
 @layer pages {
 /* ---- Admin logs (audit, traffic): filter grid, dense table, long details wrap ---- */
@@ -5033,32 +4292,12 @@ th[aria-sort="descending"] .sort-up {
 }
 
 /* ---- Name search ---- */
-.search-box {
-  margin-block-end: 16px;
-}
-
-.alliance-search {
-  margin-block-start: 16px;
-  padding-block-start: 16px;
-  border-block-start: 1px solid var(--ks-line);
-}
-
-.search-note {
-  margin-block-start: 10px;
-}
 
 /* ---- Admin crawler ---- */
 .crawler-settings {
   display: grid;
   gap: 10px;
   max-inline-size: 44rem;
-}
-
-.crawler-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
-  gap: 10px 12px;
-  align-items: end;
 }
 
 }
@@ -5149,13 +4388,11 @@ th[aria-sort="descending"] .sort-up {
 /* ------------------------------------------------------- busy placeholders -- */
 /* While a refresh runs, data blocks show as placeholders instead of stale numbers. */
 main[aria-busy="true"] .panel,
-main[aria-busy="true"] .home-card,
 main[aria-busy="true"] .stat-strip {
   position: relative;
 }
 
 main[aria-busy="true"] .panel::before,
-main[aria-busy="true"] .home-card::before,
 main[aria-busy="true"] .stat-strip::before {
   content: "";
   position: absolute;
@@ -5282,39 +4519,6 @@ a.chip::after {
   }
 }
 /* Hero gear folds under each hero card: the profile reads as heroes first, gear on demand. */
-.hero-gear > summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-block-size: 44px;
-  font-weight: 600;
-  list-style: none;
-  cursor: pointer;
-}
-
-.hero-gear > summary::-webkit-details-marker {
-  display: none;
-}
-
-.hero-gear > summary:focus-visible {
-  outline: 2px solid var(--ks-focus);
-  outline-offset: 2px;
-}
-
-.hero-gear[open] > summary .summary-chevron {
-  transform: rotate(90deg);
-}
-
-/* Home fast paths: one search field and the member tools, above the kingdom story. */
-.home-find {
-  display: grid;
-  gap: 10px;
-  margin-block-end: 16px;
-}
-
-.home-find .id-form {
-  margin: 0;
-}
 
 .notice + .meta {
   margin-block-start: 12px;
@@ -6430,8 +5634,6 @@ summary.kc-btn::-webkit-details-marker {
 .h2h-track--home .h2h-bar { background: linear-gradient(90deg, var(--ks-gold-deep), var(--ks-gold-bright)); border-start-start-radius: 4px; border-end-start-radius: 4px; }
 .h2h-track--opp .h2h-bar { background: linear-gradient(90deg, var(--ks-enemy), var(--ks-cat-crimson-bottom)); border-start-end-radius: 4px; border-end-end-radius: 4px; }
 
-.kvk-go-row { display: flex; flex-wrap: wrap; gap: 8px; }
-.kvk-go .form-control { min-block-size: 44px; max-inline-size: 12rem; }
 .kvk-empty { display: grid; gap: 10px; padding: 18px 16px; }
 .kvk-empty-icon { inline-size: 48px; block-size: 48px; }
 .kvk-empty-title { margin: 0; font-family: var(--ks-font-display); font-size: 1.2rem; color: var(--ks-gold-bright); }
@@ -7046,6 +6248,29 @@ details[open] > .kc-fold-body {
 .kc-ev-sortbar a:focus-visible { outline: 2px solid var(--ks-gold); outline-offset: 2px; }
 .kc-ev-note { border: 1px solid color-mix(in srgb, var(--ks-info) 40%, var(--ks-line)); background: color-mix(in srgb, var(--ks-info) 8%, var(--ks-panel)); }
 [dir="rtl"] .kc-ev-arrow { display: inline-block; transform: scaleX(-1); }
+
+/* A kingdom's events: one fold per category, each a small table (event, starts, ends). The fold is the frame, so the table
+   sits in it without a second box; on a phone each row is a card, so the wrap shows no frame and no inner scroll. */
+.kc-ev-fold {
+  --kc-pad: 14px; /* the padding of .kc-fold-body, which a flush table cancels */
+  --kc-table-max: none;
+}
+
+.kc-ev-fold .kc-table-wrap {
+  border: 0;
+  background: none;
+}
+
+.kc-ev-fold .kc-table thead th {
+  background: var(--ks-panel);
+}
+
+@media (min-width: 640px) {
+  .kc-ev-fold .kc-fold-body > .kc-table-wrap {
+    margin-inline: calc(var(--kc-pad) * -1);
+    border-block-start: 1px solid var(--ks-line);
+  }
+}
 }
 @layer pages {
 /* The home page */
@@ -7080,12 +6305,6 @@ details[open] > .kc-fold-body {
     grid-template-rows: auto auto minmax(0, 1fr);
     row-gap: 0;
     align-items: start;
-  }
-
-  .kc-home > .home-whose {
-    grid-column: 1 / -1;
-    grid-row: 1;
-    margin-block-end: 16px;
   }
 
   .kc-home-main {
@@ -7444,6 +6663,249 @@ ol.kc-feed {
 .kc-tiles > .kc-tile:nth-child(4) { --kc-delay: 480ms; }
 .kc-tiles > .kc-tile:nth-child(5) { --kc-delay: 540ms; }
 .kc-tiles > .kc-tile:nth-child(6) { --kc-delay: 600ms; }
+
+/* Panel heads on Home: the live dot sits beside the feed's title */
+.kc-home-live {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Whose kingdom this is, under the page title */
+.kc-home-whose {
+  margin: 0;
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-xs);
+}
+
+/* A find form: a label, then the field and its button on one row that wraps on a narrow phone. KvK's go and filter
+   forms use it too. The row keeps the id-form-row class where the suggestions script anchors its list. */
+.kc-find {
+  display: grid;
+  gap: var(--ks-space-2);
+  margin: 0;
+}
+
+.kc-find-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ks-space-2);
+}
+
+.kc-find-row > .kc-input {
+  flex: 1 1 10rem;
+  inline-size: auto;
+  min-inline-size: 0;
+}
+
+.kc-find-row > .kc-btn {
+  flex: none;
+}
+
+.kc-find--narrow .kc-find-row > .kc-input {
+  max-inline-size: 12rem;
+}
+
+.kc-find-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 8rem) minmax(0, 1fr);
+  gap: var(--ks-space-3);
+}
+
+.kc-find > .kc-btn {
+  justify-self: start;
+}
+
+.kc-field-error[data-validation] {
+  margin-block-start: var(--ks-space-1);
+}
+
+/* The sidebar's quick search: one field, no label shown */
+.kc-home-find {
+  padding-block: var(--ks-space-3);
+}
+
+/* Not configured: three searches side by side where there is room */
+.kc-home-search {
+  display: grid;
+  gap: 16px;
+  margin-block-start: 16px;
+}
+
+@media (min-width: 768px) {
+  .kc-home-search {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 992px) {
+  .kc-home-search {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Your player: the avatar and name, the ids as links, then the stats */
+.kc-home-you-id {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-block-end: var(--ks-space-3);
+}
+
+.kc-home-you-who {
+  min-inline-size: 0;
+}
+
+.kc-home-you-name {
+  margin: 0;
+  font-size: var(--ks-text-lg);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.kc-home-you-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  margin: 0;
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-xs);
+}
+
+.kc-home-you-meta a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  margin-block: -12px;
+}
+
+.kc-home-stat-link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  margin-block: -12px;
+  color: var(--ks-gold-bright);
+}
+
+.kc-home-invite {
+  margin: 0;
+}
+
+.kc-home-invite a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  color: var(--ks-gold-bright);
+  font-size: var(--ks-text-xs);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Two stats to a row on a phone: a lone last one takes the whole row instead of sitting half empty */
+.kc-home .kc-stats > .kc-stat:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+/* A stat that is not available reads in mute, in the reading direction */
+.kc-stat-value .na {
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-md);
+  font-weight: 400;
+}
+
+/* The kingdom and alliance fold: two blocks, each a title, three stats and a foot */
+.kc-home-fold {
+  display: grid;
+  gap: var(--ks-space-5);
+}
+
+.kc-home-fold > section {
+  display: grid;
+  gap: var(--ks-space-3);
+  align-content: start;
+}
+
+.kc-home-fold .kc-panel-title {
+  margin: 0;
+}
+
+.kc-home-ally-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+}
+
+.kc-home-swatch {
+  inline-size: 10px;
+  block-size: 10px;
+}
+
+.kc-home-members .fill-caption {
+  margin-block-end: 4px;
+}
+
+.fill--members {
+  block-size: 10px;
+}
+
+.fill--members .fill-bar {
+  background: var(--ks-cat-teal-top);
+}
+
+/* The data-age line on the start side and the link to the full page on the end side */
+.kc-home-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
+  margin-block-start: var(--ks-space-2);
+}
+
+.kc-home-foot .data-status {
+  margin: 0;
+}
+
+.kc-home-foot > .kc-btn {
+  margin-inline-start: auto;
+}
+
+.kc-home-note {
+  margin: 10px 0 0;
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-xs);
+}
+
+/* The result's shape beside the numeral, in the cell's own colour */
+.kc-day-mark {
+  margin-inline-start: 3px;
+  vertical-align: -1px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* While a refresh runs, the stats show as placeholders instead of stale numbers (the .panel and .stat-strip rule in the
+   legacy file does the same for the older blocks) */
+main[aria-busy="true"] .kc-home .kc-stat {
+  position: relative;
+}
+
+main[aria-busy="true"] .kc-home .kc-stat::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent, var(--ks-shimmer), transparent) var(--ks-line);
+  background-size: 200% 100%;
+  opacity: 0.7;
+  animation: skeleton 1.2s linear infinite;
+  pointer-events: none;
+}
 }
 @layer pages {
 /* Scout: search, profiles, compare */
@@ -7625,10 +7087,6 @@ ol.kc-feed {
   color: var(--ks-text);
 }
 
-.sc-row-rank.cell-rank--top {
-  color: var(--ks-gold);
-}
-
 .sc-history-open {
   min-block-size: 44px;
 }
@@ -7781,21 +7239,195 @@ ol.kc-feed {
   }
 }
 
-/* Player profile, player compare and alliance compare (Task 6) */
-.sc-stat--lead dd {
-  font-family: var(--ks-font-display);
-  font-size: 1.35rem;
-  font-weight: 700;
+/* Lookup, search and compare forms: kc-field controls, then one button (full width on a phone) */
+.sc-lookup {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.sc-lookup-fields {
+  display: grid;
+  gap: 0 var(--ks-space-4);
+}
+
+.sc-pair-error,
+.sc-pair-hint {
+  margin: 0 0 var(--ks-space-3);
+}
+
+.sc-narrow,
+.sc-go {
+  max-inline-size: 34rem;
+  margin-block-start: var(--ks-space-4);
+}
+
+.sc-search {
+  margin-block-end: var(--ks-space-4);
+}
+
+.sc-note {
+  margin-block-start: 10px;
+}
+
+.sc-board-picker {
+  display: grid;
+  max-inline-size: 34rem;
+  margin-block: var(--ks-space-4);
+}
+
+/* While a refresh runs the stats show as a placeholder, as the old strip did */
+main[aria-busy="true"] .sc-stats {
+  position: relative;
+}
+
+main[aria-busy="true"] .sc-stats::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--ks-radius);
+  background: linear-gradient(90deg, transparent, var(--ks-shimmer), transparent) var(--ks-line);
+  background-size: 200% 100%;
+  opacity: 0.7;
+  animation: skeleton 1.2s linear infinite;
+  pointer-events: none;
+}
+
+/* Stats: the first numbers of a page lead in the display face */
+.sc-stats {
+  margin-block-start: var(--ks-space-4);
+}
+
+.sc-stat--lead .kc-stat-value {
   color: var(--ks-gold-bright);
+  font-family: var(--ks-font-display);
+}
+
+.sc-stat--wide {
+  grid-column: span 2;
+}
+
+.sc-stat-free {
+  direction: inherit;
+  font-size: var(--ks-text-md);
+  font-weight: 600;
+}
+
+.sc-stats .na {
+  font-size: var(--ks-text-md);
+  font-weight: 400;
+}
+
+/* The line under a profile name: id, kingdom, alliance */
+.sc-who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 14px;
+  margin: 0;
+  color: var(--ks-text-mute);
+}
+
+.sc-who a:not(.kc-chip) {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+}
+
+.sc-quiet {
+  margin-block: 0;
+}
+
+.sc-profile-body {
+  display: grid;
+  gap: 8px 28px;
+  margin-block-start: 8px;
+}
+
+.sc-profile-side,
+.sc-heroes {
+  min-inline-size: 0;
 }
 
 .sc-section-fold,
 .sc-compare-fold,
 .sc-hero-row,
-.compare-edit {
+.sc-compare-edit {
   padding: 0;
 }
 
+.sc-compare-edit {
+  margin-block-start: var(--ks-space-4);
+}
+
+/* Tables sit in a table wrap; in a fold the fold's own edge is enough */
+.sc-table-wrap {
+  margin-block-end: var(--ks-space-4);
+}
+
+.kc-fold-body .sc-table-wrap {
+  border: 0;
+  background: none;
+}
+
+.sc-rank--top {
+  color: var(--ks-gold);
+  font-weight: 700;
+}
+
+.sc-hint {
+  margin-block: var(--ks-space-4) 6px;
+}
+
+.sc-compare-table tbody th a {
+  display: inline-block;
+  overflow-wrap: anywhere;
+}
+
+.sc-compare-table tbody th .kc-small {
+  display: block;
+}
+
+.sc-ally-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-block-size: 44px;
+  font-weight: 600;
+}
+
+.sc-ally-name {
+  display: block;
+  font-weight: 400;
+}
+
+.sc-compare-table th,
+.sc-compare-table td {
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+/* On a phone the measure column is as narrow as its words, so the alliance names get the width */
+@media (max-width: 639.98px) {
+  .sc-flat .sc-compare-table th,
+  .sc-flat .sc-compare-table td {
+    padding-inline: 8px;
+  }
+
+  .sc-flat .sc-compare-table tbody th {
+    inline-size: 1%;
+    white-space: nowrap;
+  }
+}
+
+.sc-bar-cell {
+  min-inline-size: 5.5rem;
+}
+
+.sc-bar-count {
+  display: block;
+}
+
+/* Heroes: a fold per hero, gear folds inside it */
 .sc-hero-list {
   display: grid;
   gap: 10px;
@@ -7804,12 +7436,13 @@ ol.kc-feed {
   list-style: none;
 }
 
-.sc-hero-head {
-  align-items: center;
-}
-
-.sc-hero-head .hero-icon {
+.sc-hero-icon {
   flex: none;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 6px;
+  background: var(--ks-panel-raised);
+  object-fit: cover;
 }
 
 .sc-hero-title {
@@ -7820,20 +7453,89 @@ ol.kc-feed {
   min-inline-size: 0;
 }
 
-.sc-hero-head .hero-name {
+.sc-hero-name {
   font-weight: 700;
   overflow-wrap: anywhere;
 }
 
-.sc-hero-head .hero-meta {
+.sc-hero-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 10px;
-  font-size: var(--ks-text-xs);
   color: var(--ks-text-mute);
+  font-size: var(--ks-text-xs);
 }
 
+.sc-pips {
+  display: inline-flex;
+  gap: 5px;
+  padding-inline: 2px;
+}
+
+.sc-pip {
+  inline-size: 7px;
+  block-size: 7px;
+  background: var(--ks-line);
+  transform: rotate(45deg);
+}
+
+.sc-pip--on {
+  background: var(--ks-gold);
+  box-shadow: 0 0 0 1px var(--ks-gold-bright);
+}
+
+.sc-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sc-skills li {
+  min-inline-size: 24px;
+  padding-inline: 4px;
+  border-radius: var(--ks-radius-sm);
+  background: var(--ks-tint-info);
+  text-align: center;
+  font-weight: 600;
+}
+
+.sc-hero-gear {
+  margin-block-start: var(--ks-space-3);
+  border-block-start: 1px solid var(--ks-line);
+}
+
+.sc-hero-gear-head {
+  padding-inline: 0;
+  font-weight: 600;
+}
+
+.sc-hero-gear-head > span {
+  flex: 1;
+}
+
+.sc-gear-name {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.sc-gear-slot {
+  display: block;
+}
+
+.sc-quality {
+  flex: none;
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 2px;
+  background: var(--ks-enemy);
+}
+
+/* Alliance compare */
 .sc-versus {
   display: flex;
   flex-wrap: wrap;
@@ -7891,6 +7593,196 @@ ol.kc-feed {
   margin: 0;
   font-size: inherit;
   line-height: inherit;
+}
+
+/* Kingdom page: power concentration, board links, facts */
+.sc-conc {
+  display: grid;
+  gap: 14px;
+}
+
+.sc-conc-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "label value" "bar bar";
+  align-items: baseline;
+  gap: 6px 12px;
+}
+
+.sc-conc-label {
+  grid-area: label;
+  font-weight: 500;
+}
+
+.sc-conc-row .fill {
+  grid-area: bar;
+}
+
+.sc-conc-value {
+  grid-area: value;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-board-links {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sc-board-link {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-block-size: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--ks-line);
+  border-radius: var(--ks-radius);
+  background: var(--ks-panel);
+}
+
+.sc-board-name {
+  font-weight: 500;
+}
+
+.sc-board-total {
+  color: var(--ks-text-mute);
+  font-variant-numeric: tabular-nums;
+}
+
+.sc-member-name--removed {
+  color: var(--ks-text-mute);
+  font-weight: 400;
+}
+
+/* A table that fits a phone stays a table there: the card layout of kc-table would only make three short columns tall */
+@media (max-width: 639.98px) {
+  .sc-flat.kc-table-wrap {
+    overflow: auto;
+    border: 1px solid var(--ks-line);
+    background: var(--ks-panel);
+  }
+
+  .sc-flat .kc-table {
+    display: table;
+  }
+
+  .sc-flat .kc-table thead {
+    position: static;
+    display: table-header-group;
+    inline-size: auto;
+    block-size: auto;
+    margin: 0;
+    overflow: visible;
+    clip-path: none;
+  }
+
+  .sc-flat .kc-table tbody {
+    display: table-row-group;
+  }
+
+  .sc-flat .kc-table tr {
+    display: table-row;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .sc-flat .kc-table th,
+  .sc-flat .kc-table td {
+    display: table-cell;
+    padding: 10px var(--ks-space-3);
+    border-block-end: 1px solid var(--ks-line);
+    text-align: start;
+  }
+
+  .sc-flat .kc-table .kc-num {
+    text-align: end;
+  }
+
+  .sc-flat .kc-table tbody th[scope="row"] {
+    font-weight: 500;
+  }
+
+  .sc-flat .kc-table td[data-label]::before {
+    content: none;
+  }
+
+  .sc-flat .kc-table tbody tr:last-child > * {
+    border-block-end: 0;
+  }
+}
+
+@media (min-width: 576px) {
+  .sc-lookup-go {
+    justify-self: start;
+    min-inline-size: 10rem;
+  }
+
+  .sc-lookup-fields {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .sc-board-picker {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 0 var(--ks-space-3);
+  }
+
+  .sc-board-picker .kc-field {
+    margin-block-end: 0;
+  }
+
+  .sc-board-picker .sc-lookup-go {
+    min-inline-size: 0;
+  }
+
+  .sc-conc-row {
+    grid-template-columns: 11rem minmax(0, 1fr) 4.5rem;
+    grid-template-areas: "label bar value";
+    align-items: center;
+  }
+
+  .sc-conc-value {
+    text-align: end;
+  }
+
+  .sc-board-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 640px) {
+  .sc-compare-table tbody th {
+    min-inline-size: 9rem;
+  }
+}
+
+@media (min-width: 992px) {
+  .sc-board-links {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .sc-profile-body {
+    grid-template-columns: minmax(0, 1fr) minmax(19rem, 25rem);
+    align-items: start;
+  }
+
+  .sc-profile-side {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .sc-heroes {
+    grid-column: 1;
+    grid-row: 1;
+  }
 }
 }
 @layer pages {
@@ -9163,7 +9055,6 @@ ol.kc-feed {
   }
 
   main[aria-busy="true"] .panel::before,
-  main[aria-busy="true"] .home-card::before,
   main[aria-busy="true"] .stat-strip::before {
     animation: none;
   }
@@ -9245,6 +9136,17 @@ ol.kc-feed {
 :lang(ar) .h2h-value {
   font-family: var(--ks-font);
   font-variant-numeric: tabular-nums;
+}
+
+/* Reem Kufi stops at 700: a heavier weight is faked by the browser and smears the joins. These display titles take the real
+   bold with room for the marks. It sits here because the page rules that set their weight are in a layer below this one. */
+:lang(ar) .kc-fold-title,
+:lang(ar) .kc-hero-title,
+:lang(ar) .kc-kvk-title,
+:lang(ar) .kvk-hero-title,
+:lang(ar) .kvk-empty-title {
+  font-weight: 700;
+  line-height: 1.5;
 }
 
 /* The Arabic floor: no Arabic text below 13px. The caption token already is 13px under lang=ar; the sizes that are a

@@ -1,7 +1,7 @@
 using System.Net;
 using Kingshot_Utils.Accounts;
 using Kingshot_Utils.Data;
-using Kingshot_Utils.GiftCodes;
+using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
 using Kingshot_Utils.MightPulse.Keys;

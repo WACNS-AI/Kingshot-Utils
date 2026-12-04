@@ -1,8 +1,8 @@
 using System.Net;
 using System.Text.RegularExpressions;
 using Kingshot_Utils.Access;
-using Kingshot_Utils.GiftCodes;
-using Kingshot_Utils.GiftCodes.Redeem;
+using Kingshot_Utils.Features.GiftCodes;
+using Kingshot_Utils.Features.GiftCodes.Redeem;
 using Kingshot_Utils.Tests.Admin;
 using Microsoft.AspNetCore.Mvc.Testing;
 using static Kingshot_Utils.Tests.GiftCodes.GiftCodeEnv;

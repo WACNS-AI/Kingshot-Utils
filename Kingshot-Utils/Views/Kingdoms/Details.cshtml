@@ -25,7 +25,7 @@
 {
     <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Players.KingdomLink", kid].Value)' />
     <partial name="_ApiProblem" model="data.Status" view-data="@FetchingViewData.For(ViewData, data.FetchingKey)" />
-    <p class="meta"><a href="/kingdoms">@L["Kingdoms.TryAnother"]</a></p>
+    <p class="kc-panel-lede"><a href="/kingdoms">@L["Kingdoms.TryAnother"]</a></p>
     return;
 }
 
@@ -57,22 +57,22 @@
     }
     <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Players.KingdomLink", kid].Value) { TitleId = "kingdom-title", TitleContent = name(null), Media = k.BannerUrl is null ? null : banner(null), Status = data.DataStatus }' />
 
-    <dl class="stat-strip stat-strip--4" aria-label="@L["Kingdoms.Stats"]">
-        <div class="stat" data-stat="power">
-            <dt>@L["Players.Power"]</dt>
-            <dd>@Html.CompactNumber(k.Power)</dd>
+    <dl class="kc-stats sc-stats" aria-label="@L["Kingdoms.Stats"]">
+        <div class="kc-stat sc-stat--lead" data-stat="power">
+            <dt class="kc-stat-label">@L["Players.Power"]</dt>
+            <dd class="kc-stat-value">@Html.CompactNumber(k.Power)</dd>
         </div>
-        <div class="stat" data-stat="power-rank">
-            <dt>@L["Players.PowerRank"]</dt>
-            <dd>@Html.Rank(k.PowerRank)</dd>
+        <div class="kc-stat" data-stat="power-rank">
+            <dt class="kc-stat-label">@L["Players.PowerRank"]</dt>
+            <dd class="kc-stat-value">@Html.Rank(k.PowerRank)</dd>
         </div>
-        <div class="stat" data-stat="players">
-            <dt>@L["Kingdoms.Players"]</dt>
-            <dd>@Html.CompactNumber(k.PlayerCount)</dd>
+        <div class="kc-stat" data-stat="players">
+            <dt class="kc-stat-label">@L["Kingdoms.Players"]</dt>
+            <dd class="kc-stat-value">@Html.CompactNumber(k.PlayerCount)</dd>
         </div>
-        <div class="stat" data-stat="alliances">
-            <dt>@L["Kingdoms.Alliances"]</dt>
-            <dd>@Html.CompactNumber(k.AllianceCount)</dd>
+        <div class="kc-stat" data-stat="alliances">
+            <dt class="kc-stat-label">@L["Kingdoms.Alliances"]</dt>
+            <dd class="kc-stat-value">@Html.CompactNumber(k.AllianceCount)</dd>
         </div>
     </dl>
 </section>
@@ -88,24 +88,24 @@ else if (k.Concentration is { } c)
 {
     <section aria-labelledby="concentration-title" data-block="concentration">
         <h2 id="concentration-title" class="kc-section-title">@L["Kingdoms.Concentration"]</h2>
-        <p class="meta concentration-help">
+        <p class="kc-panel-lede">
             @L["Kingdoms.ConcentrationHelp"]
             @if (k.Power is not null)
             {
                 <span>@L["Kingdoms.TotalPower"] @Html.CompactNumber(k.Power)</span>
             }
         </p>
-        <div class="panel concentration">
+        <div class="kc-panel sc-conc">
             @foreach (var (key, label, share) in new (string, string, double)[]
                       {
                           ("top1", "Kingdoms.Top1", c.Top1), ("top10", "Kingdoms.Top10", c.Top10), ("top20", "Kingdoms.Top20", c.Top20),
                       })
             {
-                <div class="concentration-row" data-concentration="@key">
-                    <span class="concentration-label" id="conc-@key">@L[label]</span>
+                <div class="sc-conc-row" data-concentration="@key">
+                    <span class="sc-conc-label" id="conc-@key">@L[label]</span>
                     <div class="fill" role="meter" aria-labelledby="conc-@key" aria-valuemin="0" aria-valuemax="100"
                          aria-valuenow="@Fill(share)" aria-valuetext="@Pct(share)%" style="--fill: @(Fill(share))%"><span class="fill-bar"></span></div>
-                    <data class="concentration-value num" value="@share.ToString("0.####", CultureInfo.InvariantCulture)">@Pct(share)%</data>
+                    <data class="sc-conc-value num" value="@share.ToString("0.####", CultureInfo.InvariantCulture)">@Pct(share)%</data>
                 </div>
             }
         </div>
@@ -114,7 +114,7 @@ else if (k.Concentration is { } c)
 
 <section aria-labelledby="boards-title">
     <h2 id="boards-title" class="kc-section-title">@L["Kingdoms.BoardsTitle"]</h2>
-    <p class="meta">@L["Kingdoms.BoardsHelp"]</p>
+    <p class="kc-panel-lede">@L["Kingdoms.BoardsHelp"]</p>
     @foreach (var group in BoardGroups.All)
     {
         <details class="kc-panel kc-fold sc-fold" data-board-group="@group.Id"@(group.OpenByDefault ? " open" : "")>
@@ -125,16 +125,16 @@ else if (k.Concentration is { } c)
                 <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
             </summary>
             <div class="kc-fold-body">
-                <ul class="board-links">
+                <ul class="sc-board-links">
                     @foreach (var slug in group.Slugs)
                     {
                         var total = k.BoardTotals.FirstOrDefault(t => t.Slug == slug)?.Total;
                         <li>
-                            <a class="board-link" href="/kingdoms/@kid/boards/@slug">
-                                <span class="board-link-name">@L[$"Board.{slug}"]</span>
+                            <a class="sc-board-link" href="/kingdoms/@kid/boards/@slug">
+                                <span class="sc-board-name">@L[$"Board.{slug}"]</span>
                                 @if (total is not null)
                                 {
-                                    <span class="board-link-total">@Html.CompactNumber(total)</span>
+                                    <span class="sc-board-total">@Html.CompactNumber(total)</span>
                                 }
                             </a>
                         </li>
@@ -146,12 +146,9 @@ else if (k.Concentration is { } c)
 </section>
 
 <details class="kc-panel kc-fold sc-fold">
-    <summary class="kc-fold-head">
-        <span class="kc-fold-title">@L["Kingdoms.Facts"]</span>
-        <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
-    </summary>
+    <partial name="Kc/_FoldHead" model='(L["Kingdoms.Facts"].Value, (string?)null)' />
     <div class="kc-fold-body">
-        <dl class="fact-list">
+        <dl class="kc-facts sc-facts">
             @foreach (var (label, cell) in new (string, Microsoft.AspNetCore.Html.IHtmlContent)[]
                       {
                           ("Kingdoms.GovPower", Html.CompactNumber(k.GovPower)),
@@ -168,37 +165,31 @@ else if (k.Concentration is { } c)
                           ("Kingdoms.Age", Html.Number(k.AgeDays)),
                       })
             {
-                <div class="fact">
-                    <dt>@L[label]</dt>
-                    <dd>@cell</dd>
-                </div>
+                <dt>@L[label]</dt>
+                <dd>@cell</dd>
             }
-            <div class="fact">
-                <dt>@L["Kingdoms.OpenedOn"]</dt>
-                <dd>
-                    @if (!string.IsNullOrWhiteSpace(k.OpenedOn))
-                    {
-                        <span class="num" dir="ltr">@k.OpenedOn</span>
-                    }
-                    else
-                    {
-                        @Html.NotAvailable()
-                    }
-                </dd>
-            </div>
-            <div class="fact">
-                <dt>@L["Kingdoms.Health"]</dt>
-                <dd>
-                    @if (!string.IsNullOrWhiteSpace(k.Health))
-                    {
-                        <span class="num" dir="ltr">@k.Health</span>
-                    }
-                    else
-                    {
-                        @Html.NotAvailable()
-                    }
-                </dd>
-            </div>
+            <dt>@L["Kingdoms.OpenedOn"]</dt>
+            <dd>
+                @if (!string.IsNullOrWhiteSpace(k.OpenedOn))
+                {
+                    <span class="num" dir="ltr">@k.OpenedOn</span>
+                }
+                else
+                {
+                    @Html.NotAvailable()
+                }
+            </dd>
+            <dt>@L["Kingdoms.Health"]</dt>
+            <dd>
+                @if (!string.IsNullOrWhiteSpace(k.Health))
+                {
+                    <span class="num" dir="ltr">@k.Health</span>
+                }
+                else
+                {
+                    @Html.NotAvailable()
+                }
+            </dd>
         </dl>
     </div>
 </details>

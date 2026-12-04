@@ -17,18 +17,15 @@
     var kd = kingdomPage?.Model;
 }
 <details class="kc-panel kc-fold" open>
-    <summary class="kc-fold-head">
-        <span class="kc-fold-title">@L["HomeKc.Fold.Title"]</span>
-        <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
-    </summary>
-    <div class="kc-fold-body">
+    <partial name="Kc/_FoldHead" model='(L["HomeKc.Fold.Title"].Value, (string?)null)' />
+    <div class="kc-fold-body kc-home-fold">
     @if (alliancePage is not null)
     {
         <section data-section="alliance" aria-labelledby="home-alliance">
-            <h2 id="home-alliance" class="section-head home-ally-head">
+            <h2 id="home-alliance" class="kc-panel-title kc-home-ally-head">
                 @if (a is not null)
                 {
-                    <span class="ally-swatch @AllianceColour.CssClass(a.ColourIndex)" aria-hidden="true"></span>
+                    <span class="ally-swatch kc-home-swatch @AllianceColour.CssClass(a.ColourIndex)" aria-hidden="true"></span>
                     <span dir="ltr">[@a.Tag]</span>
                     @if (!string.IsNullOrWhiteSpace(a.Name))
                     {
@@ -48,26 +45,25 @@
             {
                 var members = a.MemberCount;
                 var cap = AllianceSummaryVm.MemberCap;
-                <dl class="home-stats home-stats--3">
-                    <div class="home-stat">
-                        <dt>@L["Home.Power"]</dt>
-                        <dd><span class="home-stat-value">@Html.CompactNumber(a.Power)</span>
-                            @if (a.PowerRank is > 0)
-                            {
-                                <span class="home-stat-rank"><span class="visually-hidden">@L["Home.RankInKingdom"]</span> @Html.Rank(a.PowerRank)</span>
-                            }
-                        </dd>
+                <dl class="kc-stats">
+                    <div class="kc-stat">
+                        <dt class="kc-stat-label">@L["Home.Power"]</dt>
+                        <dd class="kc-stat-value">@Html.CompactNumber(a.Power)</dd>
+                        @if (a.PowerRank is > 0)
+                        {
+                            <dd class="kc-stat-note">@Html.Rank(a.PowerRank) · @L["Home.RankInKingdom"]</dd>
+                        }
                     </div>
-                    <div class="home-stat">
-                        <dt>@L["Home.Kills"]</dt>
-                        <dd><span class="home-stat-value">@Html.CompactNumber(a.Kills)</span></dd>
+                    <div class="kc-stat">
+                        <dt class="kc-stat-label">@L["Home.Kills"]</dt>
+                        <dd class="kc-stat-value">@Html.CompactNumber(a.Kills)</dd>
                     </div>
-                    <div class="home-stat" data-stat="power-gain">
-                        <dt>@L["Home.PowerGain7d"]</dt>
-                        <dd><span class="home-stat-value">@Html.CompactNumber(a.PowerGain7d)</span></dd>
+                    <div class="kc-stat" data-stat="power-gain">
+                        <dt class="kc-stat-label">@L["Home.PowerGain7d"]</dt>
+                        <dd class="kc-stat-value">@Html.CompactNumber(a.PowerGain7d)</dd>
                     </div>
                 </dl>
-                <div class="home-members">
+                <div class="kc-home-members">
                     <p class="meta fill-caption" id="home-members-label">
                         <span>@L["Alliances.Members"]</span>
                         <span class="num">@(members is { } m ? L["Home.MembersOf", m.ToString(CultureInfo.CurrentCulture), cap.ToString(CultureInfo.CurrentCulture)].Value : L["NotAvailable"].Value)</span>
@@ -79,16 +75,16 @@
                              aria-valuemax="@Inv(cap)" aria-valuenow="@Inv(count)" style="--fill: @pct%"><span class="fill-bar"></span></div>
                     }
                 </div>
-                <div class="home-foot">
+                <div class="kc-home-foot">
                     <partial name="_DataStatus" model="alliancePage.DataStatus" />
-                    <a class="home-more" href="/alliances/@Inv(a.Kid)/@Uri.EscapeDataString(a.Tag)">@L["Home.OpenAlliance"]</a>
+                    <a kc-button="ghost" kc-size="sm" href="/alliances/@Inv(a.Kid)/@Uri.EscapeDataString(a.Tag)">@L["Home.OpenAlliance"]</a>
                 </div>
             }
         </section>
     }
 
     <section data-section="kingdom" aria-labelledby="home-kingdom">
-        <h2 id="home-kingdom" class="section-head">
+        <h2 id="home-kingdom" class="kc-panel-title">
             @L["Players.KingdomLink", kid]
             @if (!string.IsNullOrWhiteSpace(kd?.Name))
             {
@@ -102,28 +98,27 @@
         }
         else
         {
-            <dl class="home-stats home-stats--3">
-                <div class="home-stat">
-                    <dt>@L["Home.Power"]</dt>
-                    <dd><span class="home-stat-value">@Html.CompactNumber(kd.Power)</span>
-                        @if (kd.PowerRank is > 0)
-                        {
-                            <span class="home-stat-rank"><span class="visually-hidden">@L["Home.RankOverall"]</span> @Html.Rank(kd.PowerRank)</span>
-                        }
-                    </dd>
+            <dl class="kc-stats">
+                <div class="kc-stat">
+                    <dt class="kc-stat-label">@L["Home.Power"]</dt>
+                    <dd class="kc-stat-value">@Html.CompactNumber(kd.Power)</dd>
+                    @if (kd.PowerRank is > 0)
+                    {
+                        <dd class="kc-stat-note">@Html.Rank(kd.PowerRank) · @L["Home.RankOverall"]</dd>
+                    }
                 </div>
-                <div class="home-stat">
-                    <dt>@L["Home.Players"]</dt>
-                    <dd><span class="home-stat-value">@Html.Number(kd.PlayerCount)</span></dd>
+                <div class="kc-stat">
+                    <dt class="kc-stat-label">@L["Home.Players"]</dt>
+                    <dd class="kc-stat-value">@Html.Number(kd.PlayerCount)</dd>
                 </div>
-                <div class="home-stat">
-                    <dt>@L["Home.PowerGain7d"]</dt>
-                    <dd><span class="home-stat-value">@Html.CompactNumber(kd.PowerGain7d)</span></dd>
+                <div class="kc-stat">
+                    <dt class="kc-stat-label">@L["Home.PowerGain7d"]</dt>
+                    <dd class="kc-stat-value">@Html.CompactNumber(kd.PowerGain7d)</dd>
                 </div>
             </dl>
-            <div class="home-foot">
+            <div class="kc-home-foot">
                 <partial name="_DataStatus" model="kingdomPage!.DataStatus" />
-                <a class="home-more" href="/kingdoms/@kid">@L["Home.OpenKingdom"]</a>
+                <a kc-button="ghost" kc-size="sm" href="/kingdoms/@kid">@L["Home.OpenKingdom"]</a>
             </div>
         }
     </section>
