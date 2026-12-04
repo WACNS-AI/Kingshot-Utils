@@ -1,4 +1,4 @@
-namespace Kingshot_Utils.Events;
+namespace Kingshot_Utils.Features.Events;
 
 /// <summary>Feature access keys (Admin → Feature access) for events.</summary>
 public static class EventFeatures

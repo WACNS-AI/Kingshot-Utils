@@ -1,7 +1,7 @@
 using System.Globalization;
 using Kingshot_Utils.Settings;
 
-namespace Kingshot_Utils.Events;
+namespace Kingshot_Utils.Features.Events;
 
 /// <summary>
 /// One calendar line: an event that exists (it has a sign-up <see cref="Code"/>), or a start a repeat rule will create

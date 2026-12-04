@@ -2,7 +2,7 @@ using Kingshot_Utils.Data;
 using Kingshot_Utils.DomainEvents;
 using Kingshot_Utils.Settings;
 
-namespace Kingshot_Utils.Events;
+namespace Kingshot_Utils.Features.Events;
 
 /// <summary>
 /// Once a minute, on the node that holds the job lock: creates the next events of every enabled type with a repeat rule

@@ -3,7 +3,7 @@ using Kingshot_Utils.Data;
 using Kingshot_Utils.DomainEvents;
 using Kingshot_Utils.Paging;
 
-namespace Kingshot_Utils.Events;
+namespace Kingshot_Utils.Features.Events;
 
 /// <summary>The owner published (or re-published) an event's lineup. A bot would post its link.</summary>
 public sealed record LineupPublished(long EventId, string Code, long TypeId, DateTime OccurredUtc) : IDomainEvent;

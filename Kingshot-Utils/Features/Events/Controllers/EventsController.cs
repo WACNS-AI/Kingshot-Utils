@@ -1,16 +1,15 @@
 using System.Globalization;
 using Kingshot_Utils.Access;
 using Kingshot_Utils.BearHunt;
-using Kingshot_Utils.Events;
-using Kingshot_Utils.Features;
 using Kingshot_Utils.Features.Events;
+using Kingshot_Utils.Features;
 using Kingshot_Utils.Features.Input;
 using Kingshot_Utils.Localization;
 using Kingshot_Utils.MightPulse;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
-namespace Kingshot_Utils.Controllers;
+namespace Kingshot_Utils.Features.Events.Controllers;
 
 [Route("events")]
 [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]

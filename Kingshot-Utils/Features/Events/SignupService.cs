@@ -9,7 +9,7 @@ using Kingshot_Utils.MightPulse.Dtos;
 using Kingshot_Utils.Privacy;
 using Kingshot_Utils.Settings;
 
-namespace Kingshot_Utils.Events;
+namespace Kingshot_Utils.Features.Events;
 
 /// <summary>One member's entry. <see cref="Availability"/>: bit h set = available in UTC hour h (null: not asked).</summary>
 public sealed record Signup(

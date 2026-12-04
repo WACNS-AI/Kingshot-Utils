@@ -1,6 +1,6 @@
 using Kingshot_Utils.Data;
 using Kingshot_Utils.DomainEvents;
-using Kingshot_Utils.Events;
+using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
 using Kingshot_Utils.Settings;

@@ -3,7 +3,7 @@ using System.Text;
 using Kingshot_Utils.Admin;
 using Kingshot_Utils.BearHunt;
 using Kingshot_Utils.Diagnostics;
-using Kingshot_Utils.Events;
+using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;

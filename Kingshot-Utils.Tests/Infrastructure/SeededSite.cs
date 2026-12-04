@@ -3,7 +3,7 @@ using Kingshot_Utils.Accounts;
 using Kingshot_Utils.BearHunt;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Diagnostics;
-using Kingshot_Utils.Events;
+using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Features.GiftCodes.Runs;
 using Kingshot_Utils.History;

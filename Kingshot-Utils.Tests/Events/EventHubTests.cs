@@ -1,7 +1,7 @@
 using System.Net;
 using Kingshot_Utils.Access;
 using Kingshot_Utils.BearHunt;
-using Kingshot_Utils.Events;
+using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Tests.Infrastructure;
 
 namespace Kingshot_Utils.Tests.Events;

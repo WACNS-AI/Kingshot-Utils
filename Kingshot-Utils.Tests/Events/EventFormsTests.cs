@@ -1,6 +1,6 @@
 using System.Globalization;
 using System.Net;
-using Kingshot_Utils.Events;
+using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.Admin;
 using static Kingshot_Utils.Tests.Admin.RenderedForm;

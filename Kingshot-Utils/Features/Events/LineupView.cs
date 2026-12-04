@@ -1,4 +1,4 @@
-namespace Kingshot_Utils.Events;
+namespace Kingshot_Utils.Features.Events;
 
 public sealed record LineupMember(Signup Signup, LineupSlot Slot);
 

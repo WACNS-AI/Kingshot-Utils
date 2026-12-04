@@ -2,7 +2,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using Kingshot_Utils.Data;
 
-namespace Kingshot_Utils.Events;
+namespace Kingshot_Utils.Features.Events;
 
 /// <summary>The owner's event types. Four are seeded by migration 0024; the owner edits, adds, disables and removes them.</summary>
 public sealed class EventTypeStore(IMySqlDb db, TimeProvider time)

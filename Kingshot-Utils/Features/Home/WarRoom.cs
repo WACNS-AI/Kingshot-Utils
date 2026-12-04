@@ -1,5 +1,5 @@
 using System.Globalization;
-using Kingshot_Utils.Events;
+using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.Kvk;
 
 namespace Kingshot_Utils.Features.Home;

@@ -1,6 +1,6 @@
 using QRCoder;
 
-namespace Kingshot_Utils.Events;
+namespace Kingshot_Utils.Features.Events;
 
 /// <summary>QR codes of share links, drawn on the server as SVG (QRCoder, MIT), so no script is needed.</summary>
 public static class QrCodes

@@ -4,7 +4,7 @@ using Kingshot_Utils.DomainEvents;
 using Kingshot_Utils.Paging;
 using MySqlConnector;
 
-namespace Kingshot_Utils.Events;
+namespace Kingshot_Utils.Features.Events;
 
 /// <summary>One event: an instance of a type at a time, with its own sign-up code.</summary>
 public sealed record EventInstance(

@@ -9,6 +9,7 @@ using Kingshot_Utils.Diagnostics;
 using Kingshot_Utils.DomainEvents;
 using Kingshot_Utils.Features.AdminSite;
 using Kingshot_Utils.Features.Advisor;
+using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Features.Home;
 using Kingshot_Utils.Features.Kvk;
@@ -240,14 +241,7 @@ builder.Services.AddSingleton<Kingshot_Utils.Images.ImageStore>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Images.ImageStore>());
 builder.Services.AddGiftCodeWorkers();
 
-// Event sign-ups and the game calendar: owner-defined types, events (one-off or from a repeat rule), sign-ups.
-builder.Services.AddSingleton<Kingshot_Utils.Events.EventTypeStore>();
-builder.Services.AddSingleton<Kingshot_Utils.Events.EventStore>();
-builder.Services.AddSingleton<Kingshot_Utils.Events.SignupService>();
-builder.Services.AddSingleton<Kingshot_Utils.Events.LineupService>();
-builder.Services.AddSingleton<Kingshot_Utils.Events.GameCalendarService>();
-builder.Services.AddSingleton<Kingshot_Utils.Events.EventScheduleJob>();
-builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Events.EventScheduleJob>());
+builder.Services.AddEvents();
 
 // Bear Hunt tracker: hunts and per-player results, entered or imported by the owner.
 builder.Services.AddSingleton<Kingshot_Utils.BearHunt.BearHuntStore>();
@@ -264,7 +258,6 @@ builder.Services.AddSingleton<Kingshot_Utils.MightPulse.Keys.IApiKeyTester, King
 builder.Services.AddAdminSite();
 builder.Services.AddScout();
 builder.Services.AddKvk();
-builder.Services.AddScoped<Kingshot_Utils.Features.Events.EventsService>();
 builder.Services.AddHome();
 builder.Services.AddClaimRuns();
 builder.Services.AddMemoryCache();

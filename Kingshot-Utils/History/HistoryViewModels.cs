@@ -40,7 +40,7 @@ public sealed record AllianceHistoryVm(
 public sealed record KingdomHistoryVm(TrendVm Power, long? Change7d, long? Change30d, DateOnly From, DateOnly To);
 
 /// <summary>One member on the quiet-members list, with event reliability when the owner marked enough attendance.</summary>
-public sealed record QuietMemberVm(MemberRef Member, long? Power, QuietResult Result, Events.Reliability? Reliability);
+public sealed record QuietMemberVm(MemberRef Member, long? Power, QuietResult Result, Kingshot_Utils.Features.Events.Reliability? Reliability);
 
 /// <summary>An alliance the quiet list can show: the home alliance and watched ones.</summary>
 public sealed record QuietAllianceOption(int Kid, string Tag);

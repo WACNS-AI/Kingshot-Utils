@@ -1,4 +1,4 @@
-namespace Kingshot_Utils.Events;
+namespace Kingshot_Utils.Features.Events;
 
 /// <summary>A signed-up player the builder places. <see cref="Power"/> null: not known (MightPulse was down).</summary>
 public sealed record LineupCandidate(string GovernorId, long? Power);

@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text;
 
-namespace Kingshot_Utils.Events;
+namespace Kingshot_Utils.Features.Events;
 
 /// <summary>One troop type's counts per tier in the tier grid. <see cref="ByTier"/>[t] counts tier t (index 0 unused).</summary>
 public sealed record TierGridRow(string TroopType, IReadOnlyList<int> ByTier, int NoTier);

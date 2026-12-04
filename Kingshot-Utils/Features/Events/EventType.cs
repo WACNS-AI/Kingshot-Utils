@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Kingshot_Utils.Events;
+namespace Kingshot_Utils.Features.Events;
 
 /// <summary>An event repeats every <see cref="EveryDays"/> days at the time of day of <see cref="FirstUtc"/>, starting then.</summary>
 public sealed record RepeatRule(int EveryDays, DateTime FirstUtc)
