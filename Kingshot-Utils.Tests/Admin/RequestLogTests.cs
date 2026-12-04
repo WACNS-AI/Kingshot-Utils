@@ -258,7 +258,7 @@ public class RequestLogTests
     {
         using var f = new SiteFactory();
         // A hidden feature answers the matched profile route with a bodiless 404, which the status-page re-run replaces.
-        await f.Services.GetRequiredService<Kingshot_Utils.Access.FeatureAccessStore>().SaveAsync("player.lookup", "off");
+        await f.Services.GetRequiredService<Kingshot_Utils.Features.Access.FeatureAccessStore>().SaveAsync("player.lookup", "off");
 
         Assert.Equal(HttpStatusCode.NotFound, (await Get(f, "/players/183828662")).StatusCode);
         await f.Services.GetRequiredService<RequestLogWriter>().FlushAsync();

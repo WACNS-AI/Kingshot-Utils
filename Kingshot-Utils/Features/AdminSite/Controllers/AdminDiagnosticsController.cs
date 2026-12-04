@@ -3,6 +3,7 @@ using Kingshot_Utils.Admin;
 using Kingshot_Utils.Audit;
 using Kingshot_Utils.Diagnostics;
 using Kingshot_Utils.MightPulse.Site;
+using Kingshot_Utils.Paging;
 using Kingshot_Utils.Settings;
 using Kingshot_Utils.Traffic;
 using Microsoft.AspNetCore.Authorization;
@@ -28,15 +29,14 @@ public sealed partial class AdminDiagnosticsController(
     private static partial Regex TraceIdPattern();
 
     [HttpGet("admin/errors")]
-    public async Task<IActionResult> Errors([FromQuery(Name = "ref")] string? reference, string? q, int page, string? done, string? error, CancellationToken ct)
+    public async Task<IActionResult> Errors([FromQuery(Name = "ref")] string? reference, string? q, string? before, string? after, string? done, string? error, CancellationToken ct)
     {
         reference = Hex(reference);
         q = Trim(q, 200);
-        page = Math.Max(1, page);
-        var (rows, total) = await errors.SearchAsync(reference, q, page, ct);
         var s = await settings.GetAsync(ct);
+        var page = await errors.SearchAsync(reference, q, KeysetRequest.From(before, after, s.AdminListPageSize), ct);
         return View(
-            new AdminErrorsPageModel(rows, total, page, reference, q, s.ErrorLogRetentionDays, done == "saved" ? done : null, error == "range" ? error : null)
+            new AdminErrorsPageModel(page, reference, q, s.ErrorLogRetentionDays, done == "saved" ? done : null, error == "range" ? error : null)
         );
     }
 
@@ -61,7 +61,8 @@ public sealed partial class AdminDiagnosticsController(
         string? category,
         [FromQuery(Name = "ref")] string? reference,
         string? q,
-        int page,
+        string? before,
+        string? after,
         string? done,
         string? error,
         CancellationToken ct
@@ -71,13 +72,10 @@ public sealed partial class AdminDiagnosticsController(
         category = Trim(category, 200);
         reference = Hex(reference);
         q = Trim(q, 200);
-        page = Math.Max(1, page);
-        var (rows, total) = await logs.SearchAsync(level, category, reference, q, page, ct);
         var s = await settings.GetAsync(ct);
+        var page = await logs.SearchAsync(level, category, reference, q, KeysetRequest.From(before, after, s.AdminListPageSize), ct);
         return View(
             new AdminLogsPageModel(
-                rows,
-                total,
                 page,
                 level,
                 category,

@@ -1,9 +1,8 @@
 using System.Globalization;
-using Kingshot_Utils.Access;
-using Kingshot_Utils.Accounts;
-using Kingshot_Utils.Events;
-using Kingshot_Utils.Features.Alliances;
+using Kingshot_Utils.Features.Access;
+using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Features.Events;
+using Kingshot_Utils.Features.Alliances;
 using Kingshot_Utils.Features.Kingdoms;
 using Kingshot_Utils.Features.Kvk;
 using Kingshot_Utils.Features.GiftCodes;
@@ -37,7 +36,7 @@ public sealed class HomeService(
     HomeClaimService? claim = null,
     ISiteSettingsService? settings = null,
     IAccessService? access = null,
-    Privacy.PlayerRemovals? removals = null
+    Kingshot_Utils.Features.SitePages.PlayerRemovals? removals = null
 )
 {
     public async Task<HomeVm> GetAsync(CancellationToken ct)

@@ -1,4 +1,4 @@
-using Kingshot_Utils.BearHunt;
+using Kingshot_Utils.Features.BearHunt;
 using Kingshot_Utils.Paging;
 using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.Events;

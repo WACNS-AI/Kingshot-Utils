@@ -170,7 +170,7 @@ public class AdminDataPageTests
     public async Task Admin_refresh_works_when_data_refresh_is_off_but_the_public_endpoint_refuses_the_owner()
     {
         using var e = new Env();
-        await e.Site.Services.GetRequiredService<Kingshot_Utils.Access.FeatureAccessStore>().SaveAsync("data.refresh", "off");
+        await e.Site.Services.GetRequiredService<Kingshot_Utils.Features.Access.FeatureAccessStore>().SaveAsync("data.refresh", "off");
         var settings = e.Site.Services.GetRequiredService<ISiteSettingsService>();
         await settings.SaveAsync((await settings.GetAsync()) with { HomeKingdomId = 5, HomeAllianceTag = "ABC" });
         var owner = await AdminSession.SignedInAsync(e.Site);

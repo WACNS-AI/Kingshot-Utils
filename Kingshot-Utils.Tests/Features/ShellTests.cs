@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
-using Kingshot_Utils.Access;
-using Kingshot_Utils.Accounts;
+using Kingshot_Utils.Features.Access;
+using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.Tests.Accounts;
 using Kingshot_Utils.Tests.Infrastructure;

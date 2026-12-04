@@ -1,5 +1,6 @@
 using System.Globalization;
 using Kingshot_Utils.Admin;
+using Kingshot_Utils.Paging;
 using Kingshot_Utils.Settings;
 using Kingshot_Utils.Traffic;
 using Microsoft.AspNetCore.Authorization;
@@ -29,7 +30,7 @@ public sealed class AdminTrafficController(TrafficStats stats, RequestLogWriter 
         var open = OpenKinds(form.Open);
 
         TrafficSummary summary;
-        TrafficRows rows;
+        KeysetPage<TrafficRow> rows;
         var tooSlow = false;
         try
         {
@@ -46,7 +47,7 @@ public sealed class AdminTrafficController(TrafficStats stats, RequestLogWriter 
                 new Dictionary<TrafficTopKind, IReadOnlyList<TrafficTop>>(),
                 now
             );
-            rows = new TrafficRows([], 0, query.Page, query.Size);
+            rows = KeysetPage<TrafficRow>.Empty(query.Size);
         }
 
         // The route report has its own limit: when it runs too long, the rest of the page still shows and its fold says so.
@@ -188,11 +189,12 @@ public sealed class AdminTrafficController(TrafficStats stats, RequestLogWriter 
             f.User,
             bot,
             f.Static,
-            Clean(f.Method, 10),
-            Math.Max(1, f.Page)
+            Clean(f.Method, 10)
         )
         {
             Size = pageSize,
+            Before = f.Before,
+            After = f.After,
         };
     }
 

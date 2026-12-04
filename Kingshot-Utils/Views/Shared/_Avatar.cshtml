@@ -1,5 +1,5 @@
 @* A round avatar: the provider's picture when it is a safe https URL, otherwise the name's first letter. Model: (name, avatar URL, "sm" | "lg"). *@
-@using Kingshot_Utils.Accounts
+@using Kingshot_Utils.Features.Accounts
 @model (string? Name, string? Url, string Size)
 @{
     var url = AvatarUrl.Safe(Model.Url);

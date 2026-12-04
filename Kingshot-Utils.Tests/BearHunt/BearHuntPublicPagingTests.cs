@@ -1,6 +1,6 @@
 using System.Net;
 using System.Text.RegularExpressions;
-using Kingshot_Utils.BearHunt;
+using Kingshot_Utils.Features.BearHunt;
 using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.Events;
 using Kingshot_Utils.Tests.Infrastructure;

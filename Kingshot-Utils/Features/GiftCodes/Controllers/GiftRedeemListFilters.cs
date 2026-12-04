@@ -5,17 +5,17 @@ namespace Kingshot_Utils.Features.GiftCodes.Controllers;
 
 /// <summary>
 /// The registered-ID list's filters on Admin → Auto-redeem, read from the query string (<c>pq</c>, <c>ps</c>,
-/// <c>psrc</c>, <c>pp</c>). Unknown values are dropped, so a stale or hand-typed link shows the whole list.
+/// <c>psrc</c>; the position in the list is the shared <c>before</c> or <c>after</c> cursor). Unknown values are dropped, so a stale or hand-typed link shows the whole list.
 /// </summary>
-public sealed record PlayerListFilter(string? Q, string? State, string? Source, int Page)
+public sealed record PlayerListFilter(string? Q, string? State, string? Source)
 {
     public const int MaxQuery = 64;
     public static readonly IReadOnlyList<string> States = ["active", "paused"];
     public static readonly IReadOnlyList<string> Sources = ["self", "owner", "sync"];
 
-    public static readonly PlayerListFilter None = new(null, null, null, 1);
+    public static readonly PlayerListFilter None = new(null, null, null);
 
-    /// <summary>Any filter set (the page number alone does not count).</summary>
+    /// <summary>Any filter set (a cursor is not a filter).</summary>
     public bool Any => Q is not null || State is not null || Source is not null;
 
     public bool? Paused =>
@@ -26,7 +26,7 @@ public sealed record PlayerListFilter(string? Q, string? State, string? Source, 
             _ => null,
         };
 
-    public static PlayerListFilter From(string? q, string? state, string? source, string? page)
+    public static PlayerListFilter From(string? q, string? state, string? source)
     {
         var text = string.IsNullOrWhiteSpace(q) ? null : q.Trim();
         if (text is { Length: > MaxQuery })
@@ -34,13 +34,12 @@ public sealed record PlayerListFilter(string? Q, string? State, string? Source, 
         return new PlayerListFilter(
             text,
             States.Contains(state ?? "") ? state : null,
-            Sources.Contains(source ?? "") ? source : null,
-            int.TryParse(page, NumberStyles.None, CultureInfo.InvariantCulture, out var p) && p is >= 1 and <= 100_000 ? p : 1
+            Sources.Contains(source ?? "") ? source : null
         );
     }
 
     /// <summary>The query-string pairs that keep this filter, for links and the other list's form.</summary>
-    public IEnumerable<(string Key, string Value)> Pairs(bool withPage = false)
+    public IEnumerable<(string Key, string Value)> Pairs()
     {
         if (Q is not null)
             yield return ("pq", Q);
@@ -48,8 +47,6 @@ public sealed record PlayerListFilter(string? Q, string? State, string? Source, 
             yield return ("ps", State);
         if (Source is not null)
             yield return ("psrc", Source);
-        if (withPage && Page > 1)
-            yield return ("pp", Page.ToString(CultureInfo.InvariantCulture));
     }
 }
 

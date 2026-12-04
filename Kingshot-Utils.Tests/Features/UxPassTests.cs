@@ -1,4 +1,4 @@
-using Kingshot_Utils.Access;
+using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.MightPulse.Dtos;
 using Kingshot_Utils.MightPulse.Keys;
 using Kingshot_Utils.Settings;

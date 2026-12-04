@@ -16,6 +16,7 @@
     // A field only says it needs attention; the notice above says what is wrong.
     string? Err(params string[] codes) => codes.FirstOrDefault(Bad) is { } code ? L["Admin.Field.CheckValue"].Value : null;
     string Num(long v) => v.ToString("N0", CultureInfo.CurrentCulture);
+    var foldAt = await ListFolds.RowsAsync();
     var pf = Model.PlayerList;
     var xf = Model.ProxyList;
     var taskRunning = Model.ProxyTask is { Running: true };
@@ -25,8 +26,12 @@
         var query = string.Join("&", pairs.Select(p => p.Key + "=" + Uri.EscapeDataString(p.Value)));
         return "/admin/gift-redeem" + (query.Length > 0 ? "?" + query : "") + "#" + anchor;
     }
-    string PlayerPageUrl(int page) =>
-        ListUrl(pf.Pairs().Concat(page > 1 ? [("pp", page.ToString(inv))] : []).Concat(xf.Pairs()), "players");
+    // The registered-ID list's place (its cursor) rides along with the proxy filter, so filtering proxies does not send that list back to its newest page.
+    var idCursor = new[] { Kingshot_Utils.Paging.KeysetCursor.BeforeParam, Kingshot_Utils.Paging.KeysetCursor.AfterParam }
+        .Select(k => (Key: k, Value: Context.Request.Query[k].ToString()))
+        .Where(p => p.Value.Length > 0)
+        .Take(1)
+        .ToList();
     var minutes = RedeemEstimate.Minutes(Model.PendingWork, Model.CallsPerMinute);
 }
 
@@ -107,17 +112,17 @@
     </div>
 
     @* ------------------------------------------------------------ progress *@
-    <section class="kc-panel kc-stack" aria-labelledby="progress-title">
-        <header class="kc-panel-head">
-            <h2 class="kc-panel-title" id="progress-title">@L["Admin.GiftRedeem.Progress"]</h2>
-        </header>
+    @* Closed when many codes are listed; a code with paused rows keeps it open. *@
+    <details class="kc-panel kc-fold" id="progress-title" open="@ListFolds.IsOpen(Model.Progress.Count, foldAt, Model.Progress.Any(x => x.Paused > 0))" data-progress-fold>
+        <partial name="Kc/_FoldHeading" model='(L["Admin.GiftRedeem.Progress"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.ProgressHint"].Value, Num(Model.Progress.Count)), 2)' />
+        <div class="kc-fold-body kc-stack">
         @if (Model.Progress.Count == 0)
         {
             <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Admin.GiftCodes.ActiveEmpty"].Value) { Icon = EmptyIcon.List }' />
         }
         else
         {
-            <div class="kc-table-wrap" role="region" aria-labelledby="progress-title" tabindex="0">
+            <div class="kc-table-wrap" role="region" aria-label="@L["Admin.GiftRedeem.Progress"]" tabindex="0">
                 <table class="kc-table kc-table--wrap">
                     <thead>
                     <tr>
@@ -151,7 +156,8 @@
                 </table>
             </div>
         }
-    </section>
+        </div>
+    </details>
 
     @* ------------------------------------------------------------ proxies *@
     <section class="kc-panel kc-stack" aria-labelledby="proxies" data-redeem-proxies>
@@ -202,7 +208,7 @@
                         }
                         @if (imp.Lines.Count > 0)
                         {
-                            <details class="kc-import-lines" open="@(imp.Lines.Count <= 20)">
+                            <details class="kc-import-lines" open="@ListFolds.IsOpen(imp.Lines.Count, foldAt)">
                                 <summary>@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.ImportLines"].Value, Num(imp.Lines.Count))</summary>
                                 <ul class="kc-plain-list">
                                     @foreach (var line in imp.Lines)
@@ -266,11 +272,11 @@
                     </kc-confirm>
                 }
             </div>
-            <details class="kc-panel kc-fold" open="@(xf.Any || proxyEntries.Count <= 10)" data-proxies-fold>
+            <details class="kc-panel kc-fold" open="@ListFolds.IsOpen(proxyEntries.Count, foldAt, xf.Any)" data-proxies-fold>
                 <partial name="_AdminFold" model='(L["Admin.GiftRedeem.ProxyListTitle"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.ProxyListHint"].Value, Num(working), Num(failing), Num(proxyEntries.Count - working - failing)))' />
                 <div class="kc-fold-body kc-stack">
                     <form method="get" action="/admin/gift-redeem#proxies" class="kc-filters" role="search" data-proxies-filter>
-                        @foreach (var (key, value) in pf.Pairs(withPage: true))
+                        @foreach (var (key, value) in pf.Pairs().Concat(idCursor))
                         {
                             <input type="hidden" name="@key" value="@value" />
                         }
@@ -301,7 +307,7 @@
                             <button type="submit" kc-button="primary">@L["Admin.GiftRedeem.Filter.Apply"]</button>
                             @if (xf.Any)
                             {
-                                <a kc-button="ghost" href="@ListUrl(pf.Pairs(withPage: true), "proxies")" data-proxies-filter-clear>@L["Admin.GiftRedeem.Filter.Clear"]</a>
+                                <a kc-button="ghost" href="@ListUrl(pf.Pairs().Concat(idCursor), "proxies")" data-proxies-filter-clear>@L["Admin.GiftRedeem.Filter.Clear"]</a>
                             }
                         </div>
                     </form>
@@ -527,7 +533,7 @@
         }
         else
         {
-            <details class="kc-panel kc-fold" open="@(pf.Any || pf.Page > 1 || Model.Players <= 10)" data-players-fold>
+            <details class="kc-panel kc-fold" open="@ListFolds.IsOpen(Model.Players, foldAt, pf.Any || Model.PlayerPage?.HasNewer == true)" data-players-fold>
                 <partial name="_AdminFold" model='(L["Admin.GiftRedeem.RegisteredList"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.RegisteredHint"].Value, Num(Model.Players), Num(Model.PausedPlayers)))' />
                 <div class="kc-fold-body kc-stack">
                     <form method="get" action="/admin/gift-redeem#players" class="kc-filters" role="search" data-players-filter>
@@ -623,20 +629,7 @@
                             </table>
                         </div>
                     }
-                    @if (Model.PlayerPages > 1)
-                    {
-                        <nav class="kc-actions" aria-label="@L["Admin.Users.Pages"]" data-players-pager>
-                            @if (pf.Page > 1)
-                            {
-                                <a kc-button="secondary" kc-size="sm" href="@PlayerPageUrl(pf.Page - 1)" rel="prev">@L["Admin.Users.Prev"]</a>
-                            }
-                            <span class="kc-small">@string.Format(CultureInfo.CurrentCulture, L["Admin.Users.PageOf"].Value, Num(Math.Min(pf.Page, Model.PlayerPages)), Num(Model.PlayerPages))</span>
-                            @if (pf.Page < Model.PlayerPages)
-                            {
-                                <a kc-button="secondary" kc-size="sm" href="@PlayerPageUrl(pf.Page + 1)" rel="next">@L["Admin.Users.Next"]</a>
-                            }
-                        </nav>
-                    }
+                    <div data-players-pager><partial name="_Pager" model="Model.PlayerPager" /></div>
                 </div>
             </details>
         }

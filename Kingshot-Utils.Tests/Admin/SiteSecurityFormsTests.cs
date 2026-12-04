@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Reflection;
 using System.Text.RegularExpressions;
-using Kingshot_Utils.Accounts;
+using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Jobs;
 using Kingshot_Utils.MightPulse;
@@ -105,6 +105,7 @@ public class SiteSecurityFormsTests
         "ClaimPollSeconds",
         "ClaimResultShownMinutes",
         "HistoryCountsCacheSeconds",
+        "ListFoldRows",
         "ListPageSize",
         "AdminListPageSize",
         "SummaryCacheSeconds",
@@ -523,7 +524,7 @@ public class SiteSecurityFormsTests
 
         var first = await PageAsync(owner, "/admin/audit?action=admin.cached-only");
         Assert.Contains("data-audit-total=\"52\"", first);
-        var next = WebUtility.HtmlDecode(Regex.Match(first, "href=\"([^\"]*page=2[^\"]*)\"").Groups[1].Value);
+        var next = WebUtility.HtmlDecode(Regex.Match(first, "href=\"([^\"]*before=[^\"]*)\"").Groups[1].Value);
         Assert.Contains("action=admin.cached-only", next);
 
         var second = await PageAsync(owner, next);

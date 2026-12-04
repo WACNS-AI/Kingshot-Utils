@@ -2,7 +2,7 @@
    Both menus are in the DOM; CSS shows one per breakpoint. The sheet is a <details>, so it needs no script.
    Model: the active section id (see AdminNavigation). *@
 @using Kingshot_Utils.Admin
-@using Kingshot_Utils.Features.Admin
+@using Kingshot_Utils.Features.AdminSite
 @model string
 @{
     var current = AdminNavigation.CategoryOf(Model);

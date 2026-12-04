@@ -1,6 +1,6 @@
 using System.Net;
 using Kingshot_Utils.Data;
-using Kingshot_Utils.History;
+using Kingshot_Utils.Features.History;
 using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.Admin;
 using Kingshot_Utils.Tests.Infrastructure;

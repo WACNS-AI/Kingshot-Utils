@@ -3,8 +3,8 @@
 @using Kingshot_Utils.MightPulse.Storage
 @model Kingshot_Utils.Features.DataStatusVm
 @inject RefreshService Refresher
-@inject Kingshot_Utils.Access.IAccessService Access
-@inject Kingshot_Utils.Accounts.AuthProviderStore AuthProviders
+@inject Kingshot_Utils.Features.Access.IAccessService Access
+@inject Kingshot_Utils.Features.Accounts.AuthProviderStore AuthProviders
 @inject Kingshot_Utils.Localization.SafeSiteSettings SiteSettings
 @*
     "Last update" line for any block backed by MightPulse data: relative age, the absolute time in the viewer's zone
@@ -44,7 +44,7 @@
 
     // A refresh the visitor lane is still running when the Refresh button answered: the redirect left its key in TempData (read once).
     // The result message then polls that key and the page fills itself in; without scripts the head reloads the page without the flag.
-    var stillUpdating = flash == "pending" && TempData[Kingshot_Utils.Controllers.RefreshController.StillUpdatingKey] is string { Length: > 0 } updatingKey
+    var stillUpdating = flash == "pending" && TempData[Kingshot_Utils.Features.Refresh.Controllers.RefreshController.StillUpdatingKey] is string { Length: > 0 } updatingKey
         ? updatingKey
         : null;
 
@@ -92,10 +92,10 @@
                     <button type="submit" kc-button="secondary" kc-size="sm" class="data-status-refresh" data-refresh data-busy-label="@L["Data.Refreshing"]">@L["Data.Refresh"]</button>
                 </form>
             }
-            else if (decision.Reason == RefreshBlock.NotAllowed && await Access.GateAsync(RefreshService.Feature, Context.RequestAborted) is { } refreshGate and not Kingshot_Utils.Access.FeatureGate.Allowed)
+            else if (decision.Reason == RefreshBlock.NotAllowed && await Access.GateAsync(RefreshService.Feature, Context.RequestAborted) is { } refreshGate and not Kingshot_Utils.Features.Access.FeatureGate.Allowed)
             {
                 @* The refresh button follows the "Refresh data" access setting: sign in, a plan, or nothing at all. *@
-                if (refreshGate is Kingshot_Utils.Access.FeatureGate.NeedsSignIn)
+                if (refreshGate is Kingshot_Utils.Features.Access.FeatureGate.NeedsSignIn)
                 {
                     @* No sign-in provider is on: the link would go nowhere, so there is nothing to offer. *@
                     if (AuthProviders.GetAll().Any(p => p.Enabled))
@@ -103,7 +103,7 @@
                         <a kc-button="secondary" kc-size="sm" class="data-status-refresh" data-refresh-signin href="/signin?returnUrl=@Uri.EscapeDataString(returnUrl)">@L["Data.RefreshSignIn"]</a>
                     }
                 }
-                else if (refreshGate is Kingshot_Utils.Access.FeatureGate.NeedsPlan needsPlan)
+                else if (refreshGate is Kingshot_Utils.Features.Access.FeatureGate.NeedsPlan needsPlan)
                 {
                     <a kc-button="secondary" kc-size="sm" class="data-status-refresh" data-refresh-plan href="/plans" dir="auto">@string.Format(L["FeatureGate.Plan"].Value, needsPlan.PlanName)</a>
                 }

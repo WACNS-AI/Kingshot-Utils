@@ -1,4 +1,4 @@
-using Kingshot_Utils.Accounts;
+using Kingshot_Utils.Features.Accounts;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Policy;
@@ -66,9 +66,9 @@ public static class AdminAuth
         )
         {
             // The site-wide sign-in switch (the fallback policy): its own challenge, which answers scripts with a 401.
-            if (authorizeResult.Challenged && policy.Requirements.Any(r => r is Access.SiteAccessRequirement))
+            if (authorizeResult.Challenged && policy.Requirements.Any(r => r is Kingshot_Utils.Features.Access.SiteAccessRequirement))
             {
-                Access.SiteAccessHandler.Challenge(context);
+                Kingshot_Utils.Features.Access.SiteAccessHandler.Challenge(context);
                 return;
             }
 

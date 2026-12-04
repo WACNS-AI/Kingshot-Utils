@@ -1,3 +1,4 @@
+using Kingshot_Utils.Paging;
 using System.Net;
 using Kingshot_Utils.Audit;
 using Kingshot_Utils.Crawler;
@@ -19,7 +20,7 @@ public class AdminJobControlTests
         (await f.Services.GetRequiredService<JobStatus>().AllAsync()).SingleOrDefault(r => r.Job == job);
 
     private static Task<IReadOnlyList<AuditEntry>> Audit(SiteFactory f, string action) =>
-        f.Services.GetRequiredService<AuditLog>().SearchAsync(new AuditQuery(Action: action)).ContinueWith(t => t.Result.Rows);
+        f.Services.GetRequiredService<AuditLog>().SearchAsync(new AuditQuery(Action: action), KeysetRequest.FirstPage(50)).ContinueWith(t => t.Result.Rows);
 
     private static async Task<SiteFactory> FactoryAsync()
     {

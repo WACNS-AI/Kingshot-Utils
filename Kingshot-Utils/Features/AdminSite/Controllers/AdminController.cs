@@ -1,10 +1,10 @@
 using System.Security.Claims;
-using Kingshot_Utils.Accounts;
+using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Admin;
 using Kingshot_Utils.Audit;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Diagnostics;
-using Kingshot_Utils.Features.Admin;
+using Kingshot_Utils.Features.AdminSite;
 using Kingshot_Utils.Features.Input;
 using Kingshot_Utils.Localization;
 using Kingshot_Utils.MightPulse;
@@ -279,6 +279,8 @@ public sealed class AdminController(
             && !InRange(historyCounts, SiteSettings.MinHistoryCountsCacheSeconds, SiteSettings.MaxHistoryCountsCacheSeconds)
         )
             errors.Add("HistoryCountsCacheSecondsRange");
+        if (form.ListFoldRows is { } foldRows && !InRange(foldRows, SiteSettings.MinListFoldRows, SiteSettings.MaxListFoldRows))
+            errors.Add("ListFoldRowsRange");
 
         var cultures = (form.EnabledCultures ?? "")
             .Split(CultureSeparators, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
@@ -386,6 +388,7 @@ public sealed class AdminController(
                 ClaimPollSeconds = form.ClaimPollSeconds ?? current.ClaimPollSeconds,
                 ClaimResultShownMinutes = form.ClaimResultShownMinutes ?? current.ClaimResultShownMinutes,
                 HistoryCountsCacheSeconds = form.HistoryCountsCacheSeconds ?? current.HistoryCountsCacheSeconds,
+                ListFoldRows = form.ListFoldRows ?? current.ListFoldRows,
             },
             ct
         );
@@ -554,7 +557,7 @@ public sealed class AdminController(
 
         await throttle.ResetAsync(key, ct);
         var identity = new ClaimsIdentity(
-            [new Claim(ClaimTypes.Name, "owner"), new Claim(ClaimTypes.Role, Kingshot_Utils.Accounts.Roles.Owner)],
+            [new Claim(ClaimTypes.Name, "owner"), new Claim(ClaimTypes.Role, Kingshot_Utils.Features.Accounts.Roles.Owner)],
             AdminAuth.Scheme
         );
         await HttpContext.SignInAsync(AdminAuth.Scheme, new ClaimsPrincipal(identity));

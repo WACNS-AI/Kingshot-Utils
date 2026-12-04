@@ -1,6 +1,6 @@
-using Kingshot_Utils.Accounts;
+using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Admin;
-using Kingshot_Utils.Features.Admin;
+using Kingshot_Utils.Features.AdminSite;
 using Kingshot_Utils.Localization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;

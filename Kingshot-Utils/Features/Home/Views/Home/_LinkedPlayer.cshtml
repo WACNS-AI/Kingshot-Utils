@@ -2,12 +2,12 @@
 @using Kingshot_Utils.Features.Home
 @using Kingshot_Utils.MightPulse
 @model HomeVm
-@inject Kingshot_Utils.Accounts.CurrentVisitor Visitor
-@inject Kingshot_Utils.Access.IAccessService Access
+@inject Kingshot_Utils.Features.Accounts.CurrentVisitor Visitor
+@inject Kingshot_Utils.Features.Access.IAccessService Access
 
 @if (Model.You is { Model: { } you } youPage)
 {
-    var giftsVisible = await Access.GateAsync(Kingshot_Utils.Features.GiftCodes.GiftCodeFeatures.Redeem, Context.RequestAborted) is not Kingshot_Utils.Access.FeatureGate.Hidden;
+    var giftsVisible = await Access.GateAsync(Kingshot_Utils.Features.GiftCodes.GiftCodeFeatures.Redeem, Context.RequestAborted) is not Kingshot_Utils.Features.Access.FeatureGate.Hidden;
     <section class="kc-panel" data-section="you" aria-labelledby="home-you">
         <div class="kc-panel-head">
             <h2 id="home-you" class="kc-panel-title">@L["Home.You.Title"]</h2>

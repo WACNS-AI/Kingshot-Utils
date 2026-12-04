@@ -1,4 +1,4 @@
-using Kingshot_Utils.Events;
+using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Paging;
 
 namespace Kingshot_Utils.Tests.Events;

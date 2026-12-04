@@ -5,7 +5,7 @@
 @using Kingshot_Utils.Paging
 @model AllianceDetailsPageVm
 @inject Kingshot_Utils.Localization.SafeSiteSettings SiteSettings
-@inject Kingshot_Utils.Access.IAccessService Access
+@inject Kingshot_Utils.Features.Access.IAccessService Access
 @{
     var data = Model.Page;
     var a = data.Model;
@@ -41,7 +41,7 @@
     ], a.FlagUrl);
 
     var kidText = a.Kid.ToString(CultureInfo.InvariantCulture);
-    var compareAllowed = await Access.GateAsync("alliance.compare", Context.RequestAborted) is not Kingshot_Utils.Access.FeatureGate.Hidden;
+    var compareAllowed = await Access.GateAsync("alliance.compare", Context.RequestAborted) is not Kingshot_Utils.Features.Access.FeatureGate.Hidden;
     var compareHref = "/scout?type=alliances&a=" + kidText + ":" + Uri.EscapeDataString(a.Tag) + "#compare";
     var sortChips = new (string Key, string Label, RosterSort Sort)[]
     {
@@ -57,7 +57,7 @@
     <span class="kc-sheen" aria-hidden="true"></span>
     @{
         var showQuiet = (await SiteSettings.GetAsync(Context.RequestAborted)).QuietMembersAnyAlliance
-            && await Access.GateAsync(Kingshot_Utils.History.HistoryFeatures.Quiet, Context.RequestAborted) is not Kingshot_Utils.Access.FeatureGate.Hidden;
+            && await Access.GateAsync(Kingshot_Utils.Features.History.HistoryFeatures.Quiet, Context.RequestAborted) is not Kingshot_Utils.Features.Access.FeatureGate.Hidden;
         Func<object?, IHtmlContent> flagPicture = @<partial name="_ProfileImage" model="@((a.FlagUrl!, "profile-avatar alliance-flag", Model.FullImageAllowed))" />;
         Func<object?, IHtmlContent> name =
             @<text>
@@ -98,7 +98,7 @@
             </text>;
         Func<object?, IHtmlContent> actions =
             @<text>
-                @await Component.InvokeAsync("WatchButton", new { kind = Kingshot_Utils.History.WatchKind.Alliance, kid = a.Kid, tag = a.Tag, aid = a.Aid })
+                @await Component.InvokeAsync("WatchButton", new { kind = Kingshot_Utils.Features.History.WatchKind.Alliance, kid = a.Kid, tag = a.Tag, aid = a.Aid })
                 @if (compareAllowed)
                 {
                     <a kc-button="ghost" class="sc-compare" href="@compareHref">@L["Alliances.CompareWith"]</a>
@@ -190,7 +190,7 @@
                                 }
                                 else
                                 {
-                                    <span class="sc-member-avatar sc-member-initial" aria-hidden="true">@Kingshot_Utils.Accounts.AvatarUrl.Initial(shown)</span>
+                                    <span class="sc-member-avatar sc-member-initial" aria-hidden="true">@Kingshot_Utils.Features.Accounts.AvatarUrl.Initial(shown)</span>
                                 }
                                 <span class="sc-member-name">@Html.GameName(shown)</span>
                                 <span class="sc-member-rank">

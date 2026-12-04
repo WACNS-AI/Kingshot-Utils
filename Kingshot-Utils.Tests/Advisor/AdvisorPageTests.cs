@@ -1,10 +1,10 @@
 using System.Net;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-using Kingshot_Utils.Access;
-using Kingshot_Utils.Events;
+using Kingshot_Utils.Features.Access;
+using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Settings;
-using Kingshot_Utils.Privacy;
+using Kingshot_Utils.Features.SitePages;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
 using Kingshot_Utils.MightPulse.Keys;

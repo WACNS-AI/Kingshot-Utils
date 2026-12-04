@@ -17,7 +17,7 @@ public sealed class AdminDataController(
     MightPulseCache cache,
     ISiteSettingsService settings,
     StoredResourceSummary summary,
-    Kingshot_Utils.Images.ImageStore images
+    Kingshot_Utils.Features.Images.ImageStore images
 ) : Controller
 {
     public const string DeleteAllWord = "DELETE";

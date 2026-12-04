@@ -1,5 +1,5 @@
 @using System.Globalization
-@using Kingshot_Utils.Features.Admin
+@using Kingshot_Utils.Features.AdminSite
 @using Kingshot_Utils.Features.Input
 @using Kingshot_Utils.MightPulse
 @using Kingshot_Utils.Models
@@ -159,6 +159,9 @@
                     </kc-field>
                     <kc-field label="@L["Admin.Settings.HistoryCountsCacheSeconds"].Value" hint="@L["Admin.Settings.HistoryCountsCacheSecondsHelp"].Value">
                         <input id="HistoryCountsCacheSeconds" name="HistoryCountsCacheSeconds" type="number" inputmode="numeric" min="0" max="3600" step="1" required value="@form.HistoryCountsCacheSeconds" />
+                    </kc-field>
+                    <kc-field label="@L["Admin.Settings.ListFoldRows"].Value" hint="@L["Admin.Settings.ListFoldRowsHelp"].Value">
+                        <input id="ListFoldRows" name="ListFoldRows" type="number" inputmode="numeric" min="1" max="200" step="1" required value="@form.ListFoldRows" />
                     </kc-field>
                 </div>
             </div>

@@ -1,5 +1,5 @@
 using Kingshot_Utils.Data;
-using Kingshot_Utils.Images;
+using Kingshot_Utils.Features.Images;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Site;
 using Kingshot_Utils.MightPulse.Storage;

@@ -1,0 +1,29 @@
+@using Kingshot_Utils.Features.Accounts
+@model EmailInUseModel
+@{
+    ViewData["Title"] = L["Auth.EmailInUse.Title"].Value;
+    var usable = Model.ExistingProviders.Where(p => Model.EnabledProviders.Contains(p)).ToList();
+    ViewData[PageWidth.Key] = PageWidth.Reading;
+}
+
+<section class="kc7-signin kc-hero" aria-labelledby="signin-title" data-email-in-use>
+    <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Auth.EmailInUse.Title"].Value) { TitleId = "signin-title" }' />
+
+    <div class="notice notice--warn" role="status">
+        <span class="notice-swatch" aria-hidden="true"></span>
+        <p class="notice-text">@string.Format(L["Auth.EmailInUse.Body"].Value, Model.Attempted)</p>
+    </div>
+
+    <p class="kc-panel-lede">@L["Auth.EmailInUse.Existing"] <strong>@string.Join(" · ", Model.ExistingProviders)</strong></p>
+    <p class="kc-panel-lede">@string.Format(L["Auth.EmailInUse.Hint"].Value, Model.Attempted)</p>
+
+    @if (usable.Count > 0)
+    {
+        <div class="kc-provider-list">
+            @foreach (var provider in usable)
+            {
+                <partial name="_ProviderButton" model="@(provider, $"/signin/{provider}", "Auth.SignIn.Continue", "/account")"/>
+            }
+        </div>
+    }
+</section>

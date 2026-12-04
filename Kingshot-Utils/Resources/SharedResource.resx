@@ -784,6 +784,7 @@
   <data name="Admin.Reset.Done.nopassword" xml:space="preserve"><value>Nothing was reset: the server has no initial owner password (Admin__InitialPassword), so after a factory reset nobody could sign in as the owner. Set it on the server, restart the site, then try again.</value></data>
   <data name="Admin.Reset.Done.factory" xml:space="preserve"><value>Factory reset done. The site is restarting and will rebuild its database.</value></data>
   <data name="Admin.Reset.Kept.Heading" xml:space="preserve"><value>Always kept</value></data>
+  <data name="Admin.Reset.Kept.Hint" xml:space="preserve"><value>Tables: {0}</value></data>
   <data name="Admin.Reset.Kept.Help" xml:space="preserve"><value>These tables hold members and their subscriptions (including auto-redeem sign-ups), site setup and the player removal list. No group above clears them.</value></data>
   <data name="Admin.Reset.Factory.Title" xml:space="preserve"><value>Danger: factory reset</value></data>
   <data name="Admin.Reset.Factory.Help" xml:space="preserve"><value>A factory reset deletes everything, including members, their subscriptions, settings and keys. Only the player removal list is kept, so removed players do not come back.</value></data>
@@ -1004,6 +1005,7 @@
   <data name="Admin.Blocking.MessageLabel" xml:space="preserve"><value>What blocked visitors see</value></data>
   <data name="Admin.Blocking.MessageHelp" xml:space="preserve"><value>Leave empty for the built-in message in English and Arabic. Up to 280 characters.</value></data>
   <data name="Admin.Blocking.Accounts" xml:space="preserve"><value>Banned accounts</value></data>
+  <data name="Admin.Blocking.AccountsHint" xml:space="preserve"><value>Accounts: {0}</value></data>
   <data name="Admin.Blocking.AccountsHelp" xml:space="preserve"><value>Ban accounts from Admin → Users. A banned account is signed out and cannot sign in.</value></data>
   <data name="Admin.Blocking.NoAccounts" xml:space="preserve"><value>No accounts are banned.</value></data>
   <data name="Admin.Blocking.Unban" xml:space="preserve"><value>Unban</value></data>
@@ -1334,6 +1336,7 @@
   <data name="Admin.Removals.Accept" xml:space="preserve"><value>Accept</value></data>
   <data name="Admin.Removals.Reject" xml:space="preserve"><value>Reject</value></data>
   <data name="Admin.Removals.Removed" xml:space="preserve"><value>Removed players</value></data>
+  <data name="Admin.Removals.RemovedHint" xml:space="preserve"><value>Players: {0}</value></data>
   <data name="Admin.Removals.UndoHelp" xml:space="preserve"><value>Undo lets the site save the player again. Copies deleted when you accepted are not brought back.</value></data>
   <data name="Admin.Removals.RemovedEmpty" xml:space="preserve"><value>No players have been removed.</value></data>
   <data name="Admin.Removals.Uid" xml:space="preserve"><value>UID</value></data>
@@ -1382,6 +1385,7 @@
   <data name="Admin.GiftCodes.Published" xml:space="preserve"><value>Published</value></data>
   <data name="Admin.GiftCodes.End" xml:space="preserve"><value>End</value></data>
   <data name="Admin.GiftCodes.Inactive" xml:space="preserve"><value>Recently ended</value></data>
+  <data name="Admin.GiftCodes.InactiveHint" xml:space="preserve"><value>Codes: {0}</value></data>
   <data name="Admin.GiftCodes.InactiveHelp" xml:space="preserve"><value>Ended, expired and rejected codes. Adding one again puts it back on the list.</value></data>
   <data name="Admin.GiftCodes.Status.Pending" xml:space="preserve"><value>waiting</value></data>
   <data name="Admin.GiftCodes.Status.Active" xml:space="preserve"><value>active</value></data>
@@ -1389,6 +1393,7 @@
   <data name="Admin.GiftCodes.Status.Rejected" xml:space="preserve"><value>rejected</value></data>
   <data name="Admin.GiftCodes.Status.Expired" xml:space="preserve"><value>expired</value></data>
   <data name="Admin.GiftCodes.Sources" xml:space="preserve"><value>Sources</value></data>
+  <data name="Admin.GiftCodes.SourcesHint" xml:space="preserve"><value>Sources: {0}, failing: {1}</value></data>
   <data name="Admin.GiftCodes.SourcesHelp" xml:space="preserve"><value>Public pages that list codes. A site that blocks automated reading (refusal, a challenge page or robots.txt) is marked unavailable and skipped; the site never works around it.</value></data>
   <data name="Admin.GiftCodes.SourceName" xml:space="preserve"><value>Name</value></data>
   <data name="Admin.GiftCodes.SourceState" xml:space="preserve"><value>State</value></data>
@@ -1418,6 +1423,7 @@
   <data name="Admin.GiftCodes.MarkersHelp" xml:space="preserve"><value>For "List under a heading": the exact heading text above the active codes, and the next heading (for example "Expired codes").</value></data>
   <data name="Admin.GiftCodes.TrustedHelp" xml:space="preserve"><value>Trusted: publish its codes without review</value></data>
   <data name="Admin.GiftCodes.Runs" xml:space="preserve"><value>Check log</value></data>
+  <data name="Admin.GiftCodes.RunsHint" xml:space="preserve"><value>Runs: {0}</value></data>
   <data name="Admin.GiftCodes.CheckNow" xml:space="preserve"><value>Check the sources now</value></data>
   <data name="Admin.GiftCodes.RunsEmpty" xml:space="preserve"><value>No check has run yet.</value></data>
   <data name="Admin.GiftCodes.RunStarted" xml:space="preserve"><value>Started</value></data>
@@ -1543,6 +1549,7 @@
   <data name="Admin.GiftRedeem.Pause" xml:space="preserve"><value>Pause</value></data>
   <data name="Admin.GiftRedeem.Resume" xml:space="preserve"><value>Resume</value></data>
   <data name="Admin.GiftRedeem.Progress" xml:space="preserve"><value>Progress per code</value></data>
+  <data name="Admin.GiftRedeem.ProgressHint" xml:space="preserve"><value>Codes: {0}</value></data>
   <data name="Admin.GiftRedeem.ProgressPaused" xml:space="preserve"><value>Paused</value></data>
   <data name="Admin.GiftRedeem.ProgressPausedHint" xml:space="preserve"><value>Waiting for IDs you paused; they run again when you resume the ID.</value></data>
   <data name="Admin.GiftRedeem.ClaimsTitle" xml:space="preserve"><value>Players by gift code</value></data>
@@ -1553,6 +1560,7 @@
   <data name="Admin.GiftRedeem.ClaimsPrevious" xml:space="preserve"><value>Previous</value></data>
   <data name="Admin.GiftRedeem.ClaimsNext" xml:space="preserve"><value>Next</value></data>
   <data name="Admin.GiftRedeem.ClaimsPage" xml:space="preserve"><value>Page {0} · {1} players</value></data>
+  <data name="Admin.GiftRedeem.ClaimsCount" xml:space="preserve"><value>{0} players</value></data>
   <data name="Admin.GiftRedeem.Rosters" xml:space="preserve"><value>Alliance rosters</value></data>
   <data name="Admin.GiftRedeem.RostersHelp" xml:space="preserve"><value>Register every member of an alliance now, or add it to the scheduled sync so new members are registered too. Players on the removal list are skipped.</value></data>
   <data name="Admin.GiftRedeem.Kingdom" xml:space="preserve"><value>Kingdom</value></data>
@@ -2170,6 +2178,7 @@
   <data name="Admin.BearHunt.NotImported" xml:space="preserve"><value>Not imported</value></data>
   <data name="Admin.BearHunt.UpdatePreview" xml:space="preserve"><value>Update preview</value></data>
   <data name="Admin.BearHunt.Preview" xml:space="preserve"><value>Preview</value></data>
+  <data name="Admin.BearHunt.PreviewHint" xml:space="preserve"><value>Rows: {0}, skipped: {1}</value></data>
   <data name="Admin.BearHunt.PreviewCounts" xml:space="preserve"><value>{0} rows will be imported, {1} skipped.</value></data>
   <data name="Admin.BearHunt.PreviewFirst" xml:space="preserve"><value>Showing the first {0} rows.</value></data>
   <data name="Admin.BearHunt.Line" xml:space="preserve"><value>Line</value></data>
@@ -2317,6 +2326,7 @@
   <data name="Admin.Claims.Reject" xml:space="preserve"><value>Reject</value></data>
   <data name="Admin.Claims.RejectNote" xml:space="preserve"><value>Reason (shown to the claimant)</value></data>
   <data name="Admin.Claims.Decided" xml:space="preserve"><value>Recently decided</value></data>
+  <data name="Admin.Claims.DecidedHint" xml:space="preserve"><value>Claims: {0}</value></data>
   <data name="Admin.Claims.DecidedEmpty" xml:space="preserve"><value>Nothing decided yet.</value></data>
   <data name="Admin.Claims.Outcome" xml:space="preserve"><value>Outcome</value></data>
   <data name="Admin.Claims.DecidedAt" xml:space="preserve"><value>Decided</value></data>
@@ -2428,6 +2438,9 @@
   <data name="Pager.Next" xml:space="preserve"><value>Next page</value></data>
   <data name="Pager.First" xml:space="preserve"><value>First page</value></data>
   <data name="Pager.Last" xml:space="preserve"><value>Last page</value></data>
+  <data name="Pager.Newest" xml:space="preserve"><value>Newest rows</value></data>
+  <data name="Pager.Newer" xml:space="preserve"><value>Newer rows</value></data>
+  <data name="Pager.Older" xml:space="preserve"><value>Older rows</value></data>
   <data name="Pager.GoTo" xml:space="preserve"><value>Page {0}</value></data>
   <data name="Admin.Traffic.Clamped" xml:space="preserve"><value>The range was cut to the last {0} days. Change the limit in Admin → Settings → Lists and page weight.</value></data>
   <data name="Admin.Traffic.TooSlow" xml:space="preserve"><value>That summary took too long and was stopped to protect the server. Pick a shorter range or add a filter.</value></data>
@@ -2791,6 +2804,10 @@
   <data name="Admin.Settings.HistoryCountsCacheSeconds" xml:space="preserve"><value>Seconds to keep the history counts</value></data>
   <data name="Admin.Settings.HistoryCountsCacheSecondsHelp" xml:space="preserve"><value>How long Admin → History keeps the row counts of the snapshot tables before counting again. New snapshots and a data reset refresh them at once. 0 counts on every view. 0 to 3600.</value></data>
   <data name="Admin.Error.HistoryCountsCacheSecondsRange" xml:space="preserve"><value>The seconds to keep the history counts must be a whole number from 0 to 3600.</value></data>
+  <data name="Admin.Settings.ListFoldRows" xml:space="preserve"><value>Fold lists longer than (rows)</value></data>
+  <data name="Admin.ListFold.Count" xml:space="preserve"><value>Rows: {0}</value></data>
+  <data name="Admin.Settings.ListFoldRowsHelp" xml:space="preserve"><value>A secondary list on an admin page (inactive codes, sources, runs, decided claims and similar) starts closed when it has more rows than this, with the row count in its head. A shorter list stays open. A list also opens by itself while a filter or search is active, a form has an error, or something in it needs attention.</value></data>
+  <data name="Admin.Error.ListFoldRowsRange" xml:space="preserve"><value>The number of rows after which a list folds must be a whole number from 1 to 200.</value></data>
   <data name="Admin.Error.ClaimResultShownMinutesRange" xml:space="preserve"><value>The minutes to show a finished claim must be a whole number from 1 to 120.</value></data>
   <data name="Kc.Field.Required" xml:space="preserve"><value>Required</value></data>
   <data name="Kc.Loading" xml:space="preserve"><value>Loading…</value></data>

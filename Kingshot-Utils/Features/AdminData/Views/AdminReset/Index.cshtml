@@ -10,6 +10,7 @@
     var running = st.State == "Running";
     string Fmt(string key, params object[] args) => string.Format(CultureInfo.CurrentCulture, L[key].Value, args);
     string Mb(long bytes) => (bytes / 1048576.0).ToString("N1", CultureInfo.CurrentCulture);
+    var foldAt = await ListFolds.RowsAsync();
     string Iso(DateTimeOffset d) => d.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
     string Plain(DateTimeOffset d) => d.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + " UTC";
 }
@@ -107,10 +108,9 @@
         </form>
     </section>
 
-    <section class="kc-panel kc-data-panel" aria-labelledby="reset-kept-title">
-        <header class="kc-panel-head">
-            <h2 class="kc-panel-title" id="reset-kept-title">@L["Admin.Reset.Kept.Heading"]</h2>
-        </header>
+    <details class="kc-panel kc-data-panel kc-fold" id="reset-kept-title" open="@ListFolds.IsOpen(Model.Kept.Count, foldAt)" data-reset-kept-fold>
+        <partial name="Kc/_FoldHeading" model='(L["Admin.Reset.Kept.Heading"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.Reset.Kept.Hint"].Value, Model.Kept.Count.ToString("N0", CultureInfo.CurrentCulture)), 2)' />
+        <div class="kc-fold-body kc-stack">
         <p class="kc-panel-lede">@L["Admin.Reset.Kept.Help"]</p>
         <ul class="kc-data-kinds" data-reset-kept>
             @foreach (var table in Model.Kept)
@@ -118,7 +118,8 @@
                 <li class="kc-chip kc-chip--mute"><code dir="ltr">@table</code></li>
             }
         </ul>
-    </section>
+        </div>
+    </details>
 
     <section class="kc-panel kc-data-panel" aria-labelledby="reset-factory-title" data-reset-factory>
         <header class="kc-panel-head">

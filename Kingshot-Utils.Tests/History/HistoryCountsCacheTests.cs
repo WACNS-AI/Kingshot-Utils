@@ -1,6 +1,6 @@
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Data.Reset;
-using Kingshot_Utils.History;
+using Kingshot_Utils.Features.History;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Storage;
 using Kingshot_Utils.Settings;
@@ -40,6 +40,24 @@ public sealed class HistoryCountsCacheTests : IDisposable
 
         clock.Advance(TimeSpan.FromSeconds(2));
         Assert.Equal(2, (await store.CountsAsync(default)).Players);
+    }
+
+    [Fact]
+    public async Task Cancelling_one_caller_does_not_cancel_the_count_another_is_waiting_for()
+    {
+        var clock = new FakeTimeProvider();
+        var store = Store(clock);
+        await AddDayAsync(1);
+        await store.CountsAsync(default); // warms the settings read
+        clock.Advance(TimeSpan.FromSeconds(301)); // the cached count has expired, so the next caller starts the shared count
+
+        using var first = new CancellationTokenSource();
+        var cancelled = store.CountsAsync(first.Token);
+        var other = store.CountsAsync(default); // joins the count the first caller started
+        await first.CancelAsync();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => cancelled);
+        Assert.Equal(1, (await other).Players);
     }
 
     [Fact]

@@ -2,6 +2,7 @@ using System.Text;
 using System.Threading.Channels;
 using Dapper;
 using Kingshot_Utils.Data;
+using Kingshot_Utils.Paging;
 using Kingshot_Utils.Settings;
 
 namespace Kingshot_Utils.MightPulse.Site;
@@ -65,7 +66,6 @@ public sealed record SiteOutcomeCount(string Outcome, long Requests);
 public sealed class SiteRequestLog(IMySqlDb db, ISiteSettingsService settings, TimeProvider time, ILogger<SiteRequestLog>? logger = null)
     : BackgroundService
 {
-    public const int PageSize = 100;
     public const int MaxBodyChars = 100_000;
     private const int MaxHeaderChars = 4000;
     private static readonly TimeSpan FlushEvery = TimeSpan.FromSeconds(2);
@@ -224,8 +224,8 @@ public sealed class SiteRequestLog(IMySqlDb db, ISiteSettingsService settings, T
         + "wait_ms AS WaitMs, duration_ms AS DurationMs, response_bytes AS ResponseBytes, content_type AS ContentType, "
         + "NULL AS ResponseHeaders, NULL AS BodySample, trace_id AS TraceId";
 
-    /// <summary>Newest first, <see cref="PageSize"/> to a page.</summary>
-    public async Task<(IReadOnlyList<SiteRequest> Rows, int Total)> SearchAsync(SiteRequestFilter f, int page, CancellationToken ct)
+    /// <summary>Newest first, one keyset page at a time.</summary>
+    public async Task<KeysetPage<SiteRequest>> SearchAsync(SiteRequestFilter f, KeysetRequest request, CancellationToken ct)
     {
         await FlushAsync(ct).ConfigureAwait(false);
         var where = new List<string>();
@@ -275,19 +275,17 @@ public sealed class SiteRequestLog(IMySqlDb db, ISiteSettingsService settings, T
             args.Add("text", "%" + SqlLike.Escape(f.Text.Trim()) + "%");
         }
 
-        page = Math.Max(1, page);
-        args.Add("take", PageSize);
-        args.Add("skip", (page - 1) * PageSize);
-        var clause = where.Count == 0 ? "" : " WHERE " + string.Join(" AND ", where);
-        var total = await db.ExecuteScalarAsync<long>($"SELECT COUNT(*) FROM site_requests{clause}", args, ct).ConfigureAwait(false);
+        var total = await db.ExecuteScalarAsync<long>($"SELECT COUNT(*) FROM site_requests{KeysetRequest.WhereClause(where, null)}", args, ct).ConfigureAwait(false);
+        var (seek, order) = request.Seek("utc", "id", args);
+        args.Add("take", request.Take);
         var rows = await db.QueryAsync<Row>(
-                $"SELECT {ListColumns} FROM site_requests{clause} ORDER BY utc DESC, id DESC LIMIT @take OFFSET @skip",
+                $"SELECT {ListColumns} FROM site_requests{KeysetRequest.WhereClause(where, seek)} ORDER BY {order} LIMIT @take",
                 args,
                 readOnly: true,
                 ct: ct
             )
             .ConfigureAwait(false);
-        return (rows.Select(r => r.ToEntry()).ToList(), (int)total);
+        return request.Finish(rows.Select(r => r.ToEntry()).ToList(), e => KeysetCursor.Format(e.Utc, e.Id)).WithTotal(total);
     }
 
     public async Task<SiteRequest?> GetAsync(long id, CancellationToken ct)

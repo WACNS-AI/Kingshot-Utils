@@ -1,5 +1,5 @@
 using System.Security.Claims;
-using Kingshot_Utils.Accounts;
+using Kingshot_Utils.Features.Accounts;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;

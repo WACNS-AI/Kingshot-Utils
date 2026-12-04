@@ -1,5 +1,5 @@
 using Kingshot_Utils.Data;
-using Kingshot_Utils.History;
+using Kingshot_Utils.Features.History;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Storage;
 using Kingshot_Utils.Settings;
@@ -137,7 +137,7 @@ public class SnapshotJobTests : IClassFixture<SiteFactory>
         var userId = await _db.ExecuteScalarAsync<long>(
             "INSERT INTO users (display_name, security_stamp, created_utc) VALUES ('Linked', REPEAT('a', 32), UTC_TIMESTAMP(6)); SELECT LAST_INSERT_ID();"
         );
-        var links = new Kingshot_Utils.Accounts.GovernorLinkStore(_db, TimeProvider.System);
+        var links = new Kingshot_Utils.Features.Accounts.GovernorLinkStore(_db, TimeProvider.System);
         await links.LinkAsync(userId, "71");
         _settings.Current = _settings.Current with { HomeAllianceTag = null, SnapshotLinkedPlayers = false };
         SnapshotJob Job() =>

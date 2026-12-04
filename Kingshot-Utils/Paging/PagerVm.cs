@@ -10,10 +10,18 @@ public sealed record PagerVm(int Page, int Pages, long Total, string Param = "pa
 {
     public const int WindowSize = 5;
 
-    public static PagerVm For<T>(Paged<T> paged, string param = "page") =>
-        new(paged.Page, paged.Pages, paged.Total, param, paged.Size);
+    /// <summary>
+    /// Keyset mode: the pager shows Newest, Newer and Older links built from cursors, with no page numbers. Set by
+    /// <see cref="ForKeyset{T}"/>; null in the page-number mode.
+    /// </summary>
+    public KeysetNav? Keyset { get; init; }
 
-    public bool Visible => Pages > 1;
+    public static PagerVm ForKeyset<T>(KeysetPage<T> page, string? fragment = null) =>
+        new(1, 1, 0) { Keyset = new KeysetNav(page.NewerCursor, page.OlderCursor, fragment, page.Restart) };
+
+    public static PagerVm For<T>(Paged<T> paged, string param = "page") => new(paged.Page, paged.Pages, paged.Total, param, paged.Size);
+
+    public bool Visible => Keyset is { } k ? k.HasNewer || k.HasOlder || k.Restart : Pages > 1;
 
     /// <summary>1-based first row on this page, or 0 without a size.</summary>
     public int FirstRow => Size > 0 ? (Page - 1) * Size + 1 : 0;
@@ -59,4 +67,45 @@ public sealed record PagerVm(int Page, int Pages, long Total, string Param = "pa
 
         return parts.Count == 0 ? path : path + "?" + string.Join("&", parts);
     }
+
+    /// <summary>
+    /// The one-shot keys an action's redirect leaves on the URL (the "done" notice, its counts, an error code). They
+    /// describe the save that just happened, so a pager link must not carry them: the notice would show again on every page.
+    /// </summary>
+    private static readonly string[] FlashKeys = ["done", "saved", "error", "n", "k", "x"];
+
+    /// <summary>
+    /// The URL for a keyset move: every query parameter except the cursor ones (the old <c>page</c> too) and the one-shot
+    /// flash keys is kept, so filters travel with the cursor. A null cursor gives the first page.
+    /// </summary>
+    public static string KeysetHref(string path, IQueryCollection query, string? cursorParam, string? cursor, string? fragment = null)
+    {
+        var parts = new List<string>();
+        foreach (var (key, values) in query)
+        {
+            if (
+                string.Equals(key, KeysetCursor.BeforeParam, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(key, KeysetCursor.AfterParam, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(key, "page", StringComparison.OrdinalIgnoreCase)
+                || FlashKeys.Contains(key, StringComparer.OrdinalIgnoreCase)
+            )
+                continue;
+            foreach (var value in values)
+                parts.Add($"{Uri.EscapeDataString(key)}={Uri.EscapeDataString(value ?? string.Empty)}");
+        }
+
+        if (cursorParam is not null && cursor is not null)
+            parts.Add($"{cursorParam}={Uri.EscapeDataString(cursor)}");
+
+        var url = parts.Count == 0 ? path : path + "?" + string.Join("&", parts);
+        return fragment is null ? url : url + "#" + fragment;
+    }
+}
+
+/// <summary>The cursors a keyset pager links to; each is null at that end of the list.</summary>
+public sealed record KeysetNav(string? NewerCursor, string? OlderCursor, string? Fragment = null, bool Restart = false)
+{
+    public bool HasNewer => NewerCursor is not null;
+
+    public bool HasOlder => OlderCursor is not null;
 }

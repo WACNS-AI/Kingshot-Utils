@@ -1,6 +1,6 @@
-using Kingshot_Utils.Accounts;
+using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Features.Input;
-using Kingshot_Utils.Privacy;
+using Kingshot_Utils.Features.SitePages;
 
 namespace Kingshot_Utils.Features.AdminMembers;
 

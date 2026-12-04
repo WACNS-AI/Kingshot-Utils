@@ -1,31 +1,26 @@
-using System.Text.Encodings.Web;
-using System.Text.Unicode;
-using AspNet.Security.OAuth.Discord;
-using Kingshot_Utils.Access;
-using Kingshot_Utils.Accounts;
+using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Admin;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Diagnostics;
-using Kingshot_Utils.DomainEvents;
+using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Features.AdminSite;
 using Kingshot_Utils.Features.Advisor;
+using Kingshot_Utils.Features.BearHunt;
+using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.GiftCodes;
+using Kingshot_Utils.Features.History;
 using Kingshot_Utils.Features.Home;
+using Kingshot_Utils.Features.Images;
 using Kingshot_Utils.Features.Kvk;
+using Kingshot_Utils.Features.Plans;
+using Kingshot_Utils.Features.Refresh;
 using Kingshot_Utils.Features.Scout;
 using Kingshot_Utils.Localization;
 using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.Platform;
 using Kingshot_Utils.Security;
-using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Authentication.Facebook;
-using Microsoft.AspNetCore.Authentication.Google;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics;
-using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Options;
-using Microsoft.Extensions.WebEncoders;
 
 // The container's health check: ask the running site for /healthz and exit, before any start-up work (no database, no web host).
 if (args.Contains(SelfCheck.Flag))
@@ -45,231 +40,45 @@ builder.WebHost.ConfigureKestrel(
     }
 );
 
-// Add services to the container.
-builder.Services.AddLocalization(o => o.ResourcesPath = "Resources");
+// The table of contents: what the site is made of, in the order it is registered. The order is not free (see
+// ServiceRegistrationOrderTests): hosted services start in registration order, and AddMightPulse only TryAdds the
+// SummaryCache and TimeProvider that the platform section registers first. A new feature adds one Add<Name>() line below.
+var services = builder.Services;
 
-// Emit Arabic (and any other script) as-is instead of &#x...; entities.
-builder.Services.Configure<WebEncoderOptions>(o => o.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
-// A failing background job is logged by its loop; it must never stop the whole site.
-builder.Services.Configure<HostOptions>(o => o.BackgroundServiceExceptionBehavior = BackgroundServiceExceptionBehavior.Ignore);
-builder.Services.AddControllersWithViews(o => o.Filters.Add<Kingshot_Utils.Audit.AuditFilter>()); // every admin POST and [Audit] action lands in audit_log
-builder.Services.Configure<Microsoft.AspNetCore.Mvc.Razor.RazorViewEngineOptions>(o => o.ViewLocationExpanders.Add(new Kingshot_Utils.Features.FeatureViewLocationExpander())); // a feature's views can live in Features/<Name>/Views
+// Platform: what every feature stands on (Platform/PlatformServiceCollectionExtensions.cs).
+services.AddSiteCore();
+services.AddSiteSettings();
+services.AddSiteAccess(builder.Environment);
+services.AddSiteDiagnostics(builder.Configuration);
+services.AddLiveApiRateLimiting();
+services.AddSiteForwardedHeaders(builder.Configuration);
 
-// Resolved lazily so test hosts can override configuration; fails with a clear message when Default is missing.
-builder.Services.AddSingleton(sp => DbOptions.FromConfiguration(sp.GetRequiredService<IConfiguration>()));
-builder.Services.AddSingleton<IMySqlDb>(sp => new MySqlDb(sp.GetRequiredService<DbOptions>()));
-builder.Services.AddSingleton<MigrationRunner>();
-builder.Services.AddSingleton(sp => Kingshot_Utils.Secrets.MasterKey.FromConfiguration(sp.GetRequiredService<IConfiguration>()));
+// Features that start no background job.
+services.AddAccounts();
+services.AddPlans();
+services.AddAdvisor();
 
-// Keys in MySQL (migration 0002), so restarts don't sign the owner out or break antiforgery tokens.
-builder.Services.AddMySqlDataProtection();
-builder.Services.AddSingleton<IDomainEventPublisher, InProcessDomainEventPublisher>();
-builder.Services.AddSingleton<IAuthorizationHandler, SiteAccessHandler>();
-builder.Services.AddSingleton<IAuthorizationMiddlewareResultHandler, AdminAuth.OwnerResultHandler>();
-builder.Services.AddAuthorization(o =>
-{
-    var site = new AuthorizationPolicyBuilder().AddRequirements(new SiteAccessRequirement()).Build();
-    o.AddPolicy(AccessPolicies.Site, site);
-    o.FallbackPolicy = site;
-    o.AddPolicy(AdminAuth.OwnerPolicy, AdminAuth.BuildOwnerPolicy());
-    o.AddPolicy(AdminAuth.EventManagerPolicy, AdminAuth.BuildEventManagerPolicy());
-    o.AddPolicy(AdminAuth.HistoryManagerPolicy, AdminAuth.BuildHistoryManagerPolicy());
-    o.AddPolicy(AdminAuth.BearHuntManagerPolicy, AdminAuth.BuildBearHuntManagerPolicy());
-});
+// History's job starts before the platform's maintenance jobs, so it is registered first.
+services.AddHistory();
+services.AddSiteJobs();
+services.AddSiteTraffic();
 
-// "User" (the site cookie) is the default scheme; the owner's Admin cookie stays a separate scheme that the Owner policy names explicitly.
-builder
-    .Services.AddAuthentication(AuthSchemes.User)
-    .AddCookie(
-        AuthSchemes.User,
-        o =>
-        {
-            o.Cookie.Name = ".KingshotUtils.User";
-            o.Cookie.HttpOnly = true;
-            o.Cookie.SameSite = SameSiteMode.Lax; // OAuth providers redirect back cross-site
-            o.Cookie.SecurePolicy = builder.Environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
-            o.LoginPath = "/signin";
-            o.ReturnUrlParameter = "returnUrl";
-            o.ExpireTimeSpan = TimeSpan.FromDays(30);
-            o.SlidingExpiration = true;
-            o.Events.OnValidatePrincipal = SecurityStampValidator.ValidateAsync;
-        }
-    )
-    .AddCookie(
-        AdminAuth.Scheme,
-        o =>
-        {
-            o.Cookie.Name = AdminAuth.CookieName;
-            o.Cookie.HttpOnly = true;
-            o.Cookie.SameSite = SameSiteMode.Strict;
-            o.Cookie.SecurePolicy = builder.Environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
-            o.LoginPath = AdminAuth.LoginPath;
-            o.ExpireTimeSpan = TimeSpan.FromHours(8);
-            o.SlidingExpiration = true;
-        }
-    )
-    // Temporary cookie for the OAuth round-trip; the provider handlers sign in here and /signin/callback reads it.
-    .AddCookie(
-        AuthSchemes.External,
-        o =>
-        {
-            o.Cookie.Name = ".KingshotUtils.External";
-            o.Cookie.HttpOnly = true;
-            o.Cookie.SameSite = SameSiteMode.Lax; // the provider redirects back cross-site
-            o.Cookie.SecurePolicy = builder.Environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
-            o.ExpireTimeSpan = TimeSpan.FromMinutes(10);
-        }
-    )
-    // Client ID and secret come from AuthProviderStore (ProviderOptionsSetup); the first two lines here only shape the handlers.
-    .AddGoogle(
-        AuthProviders.Google,
-        o =>
-        {
-            o.SignInScheme = AuthSchemes.External;
-            o.CallbackPath = ProviderCallbackGuard.CallbackPath(AuthProviders.Google);
-            ProviderSignInEvents.Attach(o);
-            o.ClaimActions.MapCustomJson("email_verified", ProviderClaims.Verified("email_verified"));
-        }
-    )
-    .AddDiscord(
-        AuthProviders.Discord,
-        o =>
-        {
-            o.SignInScheme = AuthSchemes.External;
-            o.CallbackPath = ProviderCallbackGuard.CallbackPath(AuthProviders.Discord);
-            ProviderSignInEvents.Attach(o);
-            o.Scope.Clear();
-            o.Scope.Add("identify");
-            o.Scope.Add("email");
-            o.ClaimActions.MapCustomJson("urn:discord:verified", ProviderClaims.Verified("verified"));
-            o.ClaimActions.MapCustomJson(ProviderClaims.DiscordAvatarUrl, ProviderClaims.DiscordAvatar);
-        }
-    )
-    .AddFacebook(
-        AuthProviders.Facebook,
-        o =>
-        {
-            o.SignInScheme = AuthSchemes.External;
-            o.CallbackPath = ProviderCallbackGuard.CallbackPath(AuthProviders.Facebook);
-            ProviderSignInEvents.Attach(o);
-            o.Scope.Clear();
-            o.Scope.Add("email");
-            o.Fields.Clear();
-            foreach (var field in new[] { "id", "name", "email", "picture" })
-                o.Fields.Add(field);
-            o.ClaimActions.MapCustomJson("picture", ProviderClaims.FacebookPicture);
-        }
-    );
-builder.Services.AddSingleton<AuthProviderStore>();
-builder.Services.AddSingleton<ProviderOptionsSetup>();
-builder.Services.AddSingleton<IPostConfigureOptions<GoogleOptions>>(sp => sp.GetRequiredService<ProviderOptionsSetup>());
-builder.Services.AddSingleton<IPostConfigureOptions<DiscordAuthenticationOptions>>(sp => sp.GetRequiredService<ProviderOptionsSetup>());
-builder.Services.AddSingleton<IPostConfigureOptions<FacebookOptions>>(sp => sp.GetRequiredService<ProviderOptionsSetup>());
-builder.Services.TryAddSingleton(TimeProvider.System);
-builder.Services.AddHttpContextAccessor();
-builder.Services.AddScoped(sp => new CurrentVisitor(
-    sp.GetRequiredService<IHttpContextAccessor>().HttpContext?.User,
-    sp.GetRequiredService<PlanService>()
-));
-builder.Services.AddSingleton<PlanService>();
-builder.Services.AddSingleton<UserDirectory>();
-builder.Services.AddSingleton<Kingshot_Utils.Access.FeatureAccessStore>();
-builder.Services.AddScoped<Kingshot_Utils.Access.IAccessService, Kingshot_Utils.Access.AccessService>();
-builder.Services.AddScoped<Kingshot_Utils.MightPulse.Storage.RefreshService>();
-builder.Services.AddScoped<Kingshot_Utils.Accounts.UserHomeStore>();
-builder.Services.AddSingleton<Kingshot_Utils.Accounts.GovernorLinkStore>();
-builder.Services.AddSingleton<Kingshot_Utils.Accounts.GovernorClaimStore>();
-builder.Services.AddScoped<Kingshot_Utils.Accounts.HomeKingdomResolver>();
-builder.Services.AddAdvisor();
-builder.Services.AddScoped<Kingshot_Utils.Access.BrowseOtherGate>();
-builder.Services.AddSingleton<LoginThrottle>();
-builder.Services.AddSingleton<Kingshot_Utils.Admin.BackupGate>();
-builder.Services.AddSingleton<Kingshot_Utils.Admin.IBackupExport, Kingshot_Utils.Admin.MySqlBackupExport>();
-builder.Services.AddSingleton<Kingshot_Utils.Accounts.AccountService>();
-builder.Services.AddScoped<AdminCredentialService>();
-builder.Services.AddSingleton<ISiteSettingsService, SiteSettingsService>();
-builder.Services.AddSingleton<SafeSiteSettings>();
-builder.Services.AddSingleton<Kingshot_Utils.Audit.AuditLog>();
-builder.Services.AddSingleton<Kingshot_Utils.Diagnostics.ErrorLog>();
+// Game data and the features built on it (jobs here start in this order).
+services.AddGiftCodes();
+services.AddImages(); // game images are stored in the database and served from /img/<hash>; browsers never load them from elsewhere
+services.AddGiftCodeWorkers();
+services.AddEvents();
+services.AddBearHunt();
+services.AddMightPulse(builder.Configuration);
+services.AddMightPulseKeys();
+services.AddRefresh();
 
-// Warnings and errors from every category also go to the database (app_log), through a queue the writer drains.
-builder.Services.AddSingleton<Kingshot_Utils.Diagnostics.DbLogQueue>();
-builder.Services.AddSingleton<ILoggerProvider, Kingshot_Utils.Diagnostics.DbLoggerProvider>();
-builder.Services.AddSingleton<Kingshot_Utils.Diagnostics.DbLogWriter>();
-builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Diagnostics.DbLogWriter>());
-builder.Services.AddSingleton<Kingshot_Utils.Diagnostics.AppLogStore>();
-builder.Services.AddSiteTelemetry(builder.Configuration);
-builder.Services.AddSingleton<Kingshot_Utils.Traffic.RequestLogWriter>();
-builder.Services.AddSingleton<Kingshot_Utils.Traffic.TrafficStats>();
-builder.Services.AddSingleton<Kingshot_Utils.Data.SummaryCache>();
-builder.Services.AddSingleton<Kingshot_Utils.Access.IpBlockList>();
-builder.Services.AddSingleton<Kingshot_Utils.Search.SearchIndex>();
-builder.Services.AddSingleton<Kingshot_Utils.Privacy.PlayerRemovals>();
-builder.Services.AddSingleton<Kingshot_Utils.History.HistoryStore>();
-builder.Services.AddSingleton<Kingshot_Utils.History.WatchlistStore>();
-builder.Services.AddSingleton<Kingshot_Utils.History.SnapshotJob>();
-builder.Services.AddSingleton<Kingshot_Utils.History.HistoryService>();
-builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.History.SnapshotJob>());
-builder.Services.AddHostedService<Kingshot_Utils.Search.SearchBackfill>();
-
-// Several nodes may share the database: background jobs run only on the node holding the job lock.
-builder.Services.AddSingleton<Kingshot_Utils.Jobs.IJobLeadership, Kingshot_Utils.Jobs.MySqlJobLeadership>();
-builder.Services.AddSingleton<Kingshot_Utils.Jobs.JobStatus>();
-builder.Services.AddSingleton<Kingshot_Utils.Crawler.CrawlerJob>();
-builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Crawler.CrawlerJob>());
-
-// The owner's "rebuild search index" runs here, off the request (it reads every stored copy).
-builder.Services.AddSingleton<Kingshot_Utils.Search.SearchRebuildJob>();
-builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Search.SearchRebuildJob>());
-
-// The owner's "start from zero": clears chosen data groups in the background.
-builder.Services.AddSingleton<Kingshot_Utils.Data.Reset.IFactoryReset, Kingshot_Utils.Data.Reset.FactoryReset>();
-builder.Services.AddSingleton<Kingshot_Utils.Data.Reset.DataReset>();
-builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Data.Reset.DataReset>());
-builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Traffic.RequestLogWriter>());
-
-builder.Services.AddGiftCodes();
-builder.Services.AddHttpClient(Kingshot_Utils.Security.RecaptchaValidator.ClientName);
-builder.Services.AddSingleton<Kingshot_Utils.Security.RecaptchaValidator>();
-
-// Game images are stored in the database and served from /img/<hash>; browsers never load them from elsewhere.
-builder
-    .Services.AddHttpClient(Kingshot_Utils.Images.ImageStore.ClientName)
-    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
-builder.Services.AddSingleton<Kingshot_Utils.Images.ImageStore>();
-builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Images.ImageStore>());
-builder.Services.AddGiftCodeWorkers();
-
-// Event sign-ups and the game calendar: owner-defined types, events (one-off or from a repeat rule), sign-ups.
-builder.Services.AddSingleton<Kingshot_Utils.Events.EventTypeStore>();
-builder.Services.AddSingleton<Kingshot_Utils.Events.EventStore>();
-builder.Services.AddSingleton<Kingshot_Utils.Events.SignupService>();
-builder.Services.AddSingleton<Kingshot_Utils.Events.LineupService>();
-builder.Services.AddSingleton<Kingshot_Utils.Events.GameCalendarService>();
-builder.Services.AddSingleton<Kingshot_Utils.Events.EventScheduleJob>();
-builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Events.EventScheduleJob>());
-
-// Bear Hunt tracker: hunts and per-player results, entered or imported by the owner.
-builder.Services.AddSingleton<Kingshot_Utils.BearHunt.BearHuntStore>();
-builder.Services.AddSingleton<Kingshot_Utils.BearHunt.BearHuntService>();
-
-builder.Services.AddMightPulse(builder.Configuration);
-builder.Services.AddHttpClient("api-key-test").RedactLoggedHeaders(h => h.Equals("Authorization", StringComparison.OrdinalIgnoreCase));
-builder.Services.AddSingleton<Kingshot_Utils.MightPulse.Keys.ApiKeyStore>();
-builder.Services.AddSingleton<Kingshot_Utils.MightPulse.Keys.IApiKeyStore>(sp =>
-    sp.GetRequiredService<Kingshot_Utils.MightPulse.Keys.ApiKeyStore>()
-);
-builder.Services.AddSingleton<Kingshot_Utils.MightPulse.Keys.ApiKeyImporter>();
-builder.Services.AddSingleton<Kingshot_Utils.MightPulse.Keys.IApiKeyTester, Kingshot_Utils.MightPulse.Keys.ApiKeyTester>();
-builder.Services.AddAdminSite();
-builder.Services.AddScout();
-builder.Services.AddKvk();
-builder.Services.AddScoped<Kingshot_Utils.Features.Events.EventsService>();
-builder.Services.AddHome();
-builder.Services.AddClaimRuns();
-builder.Services.AddMemoryCache();
-builder.Services.AddLiveApiRateLimiting();
-builder.Services.AddSiteForwardedHeaders(builder.Configuration);
+// Admin, then the pages that read the stored data.
+services.AddAdminSite();
+services.AddScout();
+services.AddKvk();
+services.AddHome();
+services.AddClaimRuns(); // its worker is the last hosted service
 
 var app = builder.Build();
 
@@ -346,7 +155,7 @@ app.Use(
 app.UseMiddleware<Kingshot_Utils.Traffic.RequestLogMiddleware>();
 
 // Blocked addresses get a bare 403 before anything else runs (still recorded by the request log above).
-app.UseMiddleware<Kingshot_Utils.Access.IpBlockMiddleware>();
+app.UseMiddleware<Kingshot_Utils.Features.Access.IpBlockMiddleware>();
 
 // Security headers on every response from here on: pages, static files, error and status pages.
 Kingshot_Utils.Security.SecurityHeaders.UseSecurityHeaders(app, app.Environment.IsDevelopment());
@@ -404,7 +213,7 @@ app.Use(
     }
 );
 app.UseAuthorization();
-app.UseMiddleware<Kingshot_Utils.Access.HomeLimitExemptionMiddleware>(); // before the limiter: it awaits the reads the live-API partitioner must not block on
+app.UseMiddleware<Kingshot_Utils.Features.Access.HomeLimitExemptionMiddleware>(); // before the limiter: it awaits the reads the live-API partitioner must not block on
 app.UseRateLimiter();
 
 // Files are served at the client's pace, so a slow link must not be cut off by the page deadline.

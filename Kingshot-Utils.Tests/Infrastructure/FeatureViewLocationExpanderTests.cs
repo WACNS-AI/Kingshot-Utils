@@ -8,6 +8,9 @@ using Microsoft.AspNetCore.Routing;
 
 namespace Kingshot_Utils.Tests.Infrastructure
 {
+    /// <summary>A controller that lives outside Features, so it must use the default /Views locations.</summary>
+    public sealed class NonFeatureProbeController : Controller;
+
     public class FeatureViewLocationExpanderTests
     {
         private static readonly string[] Defaults = ["/Views/{1}/{0}.cshtml", "/Views/Shared/{0}.cshtml"];
@@ -41,7 +44,7 @@ namespace Kingshot_Utils.Tests.Infrastructure
         [Fact]
         public void A_controller_outside_features_keeps_the_default_locations()
         {
-            var context = ContextFor(typeof(Kingshot_Utils.Controllers.PrivacyController));
+            var context = ContextFor(typeof(NonFeatureProbeController));
             var expander = new FeatureViewLocationExpander();
 
             expander.PopulateValues(context);

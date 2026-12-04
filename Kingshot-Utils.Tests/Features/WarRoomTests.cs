@@ -1,4 +1,4 @@
-using Kingshot_Utils.Events;
+using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.Home;
 using Kingshot_Utils.Features.Kvk;
 

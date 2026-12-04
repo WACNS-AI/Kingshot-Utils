@@ -18,7 +18,7 @@
         _ when o.StartsWith("error:", StringComparison.Ordinal) || o is "exception" or "wrong-password" or "locked-out" or "403" or "400" or "404" or "500" => "kc-chip--enemy",
         _ => "kc-chip--mute",
     };
-    var pagerVm = new PagerVm(Model.Page.Page, Model.Page.Pages, Model.Page.Total, "page", AuditQuery.PageSize);
+    var pagerVm = PagerVm.ForKeyset(Model.Page);
 }
 
 <div class="admin">
@@ -134,8 +134,8 @@
                     </tbody>
                 </table>
             </div>
-            <partial name="_Pager" model="@pagerVm" />
         }
+        <partial name="_Pager" model="@pagerVm" />
     </section>
 
     <section class="kc-panel kc-stack" aria-labelledby="audit-retention">

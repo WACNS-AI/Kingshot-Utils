@@ -1,5 +1,5 @@
 using System.Text.RegularExpressions;
-using Kingshot_Utils.Accounts;
+using Kingshot_Utils.Features.Accounts;
 using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace Kingshot_Utils.Tests.Infrastructure;

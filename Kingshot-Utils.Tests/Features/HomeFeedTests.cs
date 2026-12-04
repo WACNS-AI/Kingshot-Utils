@@ -1,8 +1,8 @@
-using Kingshot_Utils.Access;
-using Kingshot_Utils.Accounts;
+using Kingshot_Utils.Features.Access;
+using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Features.Home;
 using Kingshot_Utils.Features.GiftCodes;
-using Kingshot_Utils.History;
+using Kingshot_Utils.Features.History;
 using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.GiftCodes;
 using Kingshot_Utils.Tests.History;

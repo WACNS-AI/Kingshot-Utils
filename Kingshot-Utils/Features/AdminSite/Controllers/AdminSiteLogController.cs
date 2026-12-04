@@ -1,6 +1,7 @@
 using Kingshot_Utils.Admin;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Site;
+using Kingshot_Utils.Paging;
 using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -34,7 +35,8 @@ public sealed class AdminSiteLogController(SiteRequestLog log, ISiteSettingsServ
         string? q,
         [FromQuery(Name = "ref")] string? reference,
         bool failed,
-        int page,
+        string? before,
+        string? after,
         string? done,
         string? error,
         CancellationToken ct
@@ -49,14 +51,11 @@ public sealed class AdminSiteLogController(SiteRequestLog log, ISiteSettingsServ
             Hex(reference),
             failed
         );
-        page = Math.Max(1, page);
-        var (rows, total) = await log.SearchAsync(filter, page, ct);
-        var last24 = await log.OutcomesSinceAsync(time.GetUtcNow().UtcDateTime.AddHours(-24), ct);
         var s = await settings.GetAsync(ct);
+        var page = await log.SearchAsync(filter, KeysetRequest.From(before, after, s.AdminListPageSize), ct);
+        var last24 = await log.OutcomesSinceAsync(time.GetUtcNow().UtcDateTime.AddHours(-24), ct);
         return View(
             new AdminSiteLogPageModel(
-                rows,
-                total,
                 page,
                 filter,
                 last24,

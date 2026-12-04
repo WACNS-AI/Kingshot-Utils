@@ -27,8 +27,8 @@ public sealed record KindCount(string Kind, int Count);
 public sealed class StoredResourceStore(
     IMySqlDb db,
     Search.SearchIndex? searchIndex = null,
-    Privacy.PlayerRemovals? removals = null,
-    History.SnapshotRecorder? snapshots = null
+    Kingshot_Utils.Features.SitePages.PlayerRemovals? removals = null,
+    Kingshot_Utils.Features.History.SnapshotRecorder? snapshots = null
 )
 {
     private const string Columns =
@@ -97,7 +97,7 @@ public sealed class StoredResourceStore(
     }
 
     /// <summary>True for a single-player key (<c>player:governor:{id}</c> or <c>player:uid:{id}</c>) whose player is on the list.</summary>
-    private static Task<bool> IsRemovedPlayerAsync(string key, Privacy.PlayerRemovals removals, CancellationToken ct)
+    private static Task<bool> IsRemovedPlayerAsync(string key, Kingshot_Utils.Features.SitePages.PlayerRemovals removals, CancellationToken ct)
     {
         var parts = key.Split(':', 3);
         if (parts.Length != 3 || parts[0] != "player")

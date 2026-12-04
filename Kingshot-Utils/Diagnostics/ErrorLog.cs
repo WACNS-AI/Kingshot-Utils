@@ -1,5 +1,6 @@
-using Kingshot_Utils.Access;
+using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Data;
+using Kingshot_Utils.Paging;
 using Kingshot_Utils.Settings;
 using Kingshot_Utils.Traffic;
 
@@ -27,7 +28,6 @@ public sealed record ErrorEntry(
 /// </summary>
 public sealed class ErrorLog(IMySqlDb db, ISiteSettingsService settings, TimeProvider time, ILogger<ErrorLog>? logger = null)
 {
-    public const int PageSize = 50;
     private const int MaxMessage = 2000;
     private const int MaxDetail = 8000;
     private long _lastPruneTicks;
@@ -67,10 +67,10 @@ public sealed class ErrorLog(IMySqlDb db, ISiteSettingsService settings, TimePro
         }
     }
 
-    public async Task<(IReadOnlyList<ErrorEntry> Rows, int Total)> SearchAsync(
+    public async Task<KeysetPage<ErrorEntry>> SearchAsync(
         string? traceIdPrefix,
         string? text,
-        int page,
+        KeysetRequest request,
         CancellationToken ct
     )
     {
@@ -83,23 +83,19 @@ public sealed class ErrorLog(IMySqlDb db, ISiteSettingsService settings, TimePro
             where.Add(
                 $"(message LIKE @like {SqlLike.EscapeClause} OR exception_type LIKE @like {SqlLike.EscapeClause} OR path LIKE @like {SqlLike.EscapeClause})"
             );
-        var clause = where.Count == 0 ? "" : " WHERE " + string.Join(" AND ", where);
-        page = Math.Max(1, page);
-        var args = new
-        {
-            prefix,
-            like,
-            take = PageSize,
-            skip = (page - 1) * PageSize,
-        };
-        var total = await db.ExecuteScalarAsync<long>($"SELECT COUNT(*) FROM error_log{clause}", args, ct);
+        var args = new Dapper.DynamicParameters();
+        args.Add("prefix", prefix);
+        args.Add("like", like);
+        var total = await db.ExecuteScalarAsync<long>($"SELECT COUNT(*) FROM error_log{KeysetRequest.WhereClause(where, null)}", args, ct);
+        var (seek, order) = request.Seek("utc", "id", args);
+        args.Add("take", request.Take);
         var rows = await db.QueryAsync<Row>(
-            $"SELECT {Columns} FROM error_log{clause} ORDER BY utc DESC, id DESC LIMIT @take OFFSET @skip",
+            $"SELECT {Columns} FROM error_log{KeysetRequest.WhereClause(where, seek)} ORDER BY {order} LIMIT @take",
             args,
             readOnly: true,
             ct: ct
         );
-        return (rows.Select(r => r.ToEntry()).ToList(), (int)total);
+        return request.Finish(rows.Select(r => r.ToEntry()).ToList(), e => KeysetCursor.Format(e.Utc, e.Id)).WithTotal(total);
     }
 
     public async Task<ErrorEntry?> GetAsync(long id, CancellationToken ct) =>

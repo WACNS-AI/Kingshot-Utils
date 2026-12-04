@@ -1,9 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Kingshot_Utils.Access;
-using Kingshot_Utils.Controllers;
+using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Features.GiftCodes.Controllers;
+using Kingshot_Utils.Features.Refresh.Controllers;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
 using Kingshot_Utils.MightPulse.Keys;
@@ -286,7 +286,7 @@ public class RefreshStatusTests
     public async Task A_removed_player_answers_like_a_key_the_caller_may_not_view()
     {
         using var e = new Env();
-        var removals = e.Site.Services.GetRequiredService<Kingshot_Utils.Privacy.PlayerRemovals>();
+        var removals = e.Site.Services.GetRequiredService<Kingshot_Utils.Features.SitePages.PlayerRemovals>();
         var request = await removals.RequestAsync(Id, null, "please", null);
         Assert.True(await removals.AcceptAsync(request, null));
 
@@ -329,7 +329,7 @@ public class RefreshStatusTests
         var batchKey = new PlayersBatchResource([Id, "134423818"]).Key;
         Assert.Equal(HttpStatusCode.OK, (await e.StatusAsync(batchKey)).Response.StatusCode);
 
-        var removals = e.Site.Services.GetRequiredService<Kingshot_Utils.Privacy.PlayerRemovals>();
+        var removals = e.Site.Services.GetRequiredService<Kingshot_Utils.Features.SitePages.PlayerRemovals>();
         Assert.True(await removals.AcceptAsync(await removals.RequestAsync("134423818", null, "please", null), null));
         Assert.Equal(HttpStatusCode.NotFound, (await e.StatusAsync(batchKey)).Response.StatusCode);
 
@@ -362,7 +362,7 @@ public class RefreshStatusTests
         var access = site.Services.GetRequiredService<FeatureAccessStore>();
         await access.SaveAsync("player.lookup", "off");
         var me = await UserSession.SignedInAsync(site, SignInFlowTests.Id("Google", "status-own-player"));
-        await site.Services.GetRequiredService<Kingshot_Utils.Accounts.GovernorLinkStore>().LinkAsync(me.UserId!.Value, Id);
+        await site.Services.GetRequiredService<Kingshot_Utils.Features.Accounts.GovernorLinkStore>().LinkAsync(me.UserId!.Value, Id);
         var url = "/refresh/status?resourceKey=";
 
         Assert.Equal(HttpStatusCode.OK, (await me.GetAsync(url + Uri.EscapeDataString(PlayerKey))).StatusCode);
@@ -434,7 +434,7 @@ public class RefreshStatusTests
         var me = await UserSession.SignedInAsync(site, SignInFlowTests.Id("Google", "status-own-home"));
         var other = await UserSession.SignedInAsync(site, SignInFlowTests.Id("Google", "status-other-home"));
         using (var scope = site.Services.CreateScope()) // the store is scoped
-            await scope.ServiceProvider.GetRequiredService<Kingshot_Utils.Accounts.UserHomeStore>().SetAsync(me.UserId!.Value, 1250, "QRS");
+            await scope.ServiceProvider.GetRequiredService<Kingshot_Utils.Features.Accounts.UserHomeStore>().SetAsync(me.UserId!.Value, 1250, "QRS");
 
         Assert.Equal(HttpStatusCode.OK, (await me.GetAsync(StatusUrl(new AllianceResource(1250, "QRS").Key))).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await me.GetAsync(StatusUrl(new KingdomResource(1250).Key))).StatusCode);

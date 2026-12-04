@@ -8,7 +8,7 @@
     ViewData["Title"] = L["Admin.Logs.Heading"].Value;
     string Iso(DateTime t) => t.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
     string Plain(DateTime t) => t.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + " UTC";
-    var pagerVm = new PagerVm(Model.Page, Model.Pages, Model.Total, "page", AppLogStore.PageSize);
+    var pagerVm = PagerVm.ForKeyset(Model.Page);
     string LevelChip(string level) => level switch { "Error" or "Critical" => "kc-chip--enemy", "Warning" => "kc-chip--ember", _ => "kc-chip--win" };
 }
 
@@ -47,9 +47,9 @@
             </div>
         </form>
 
-        <p class="kc-small" data-logs-total="@Model.Total">@string.Format(CultureInfo.CurrentCulture, L["Admin.Log.Total"].Value, Model.Total.ToString("N0", CultureInfo.InvariantCulture))</p>
+        <p class="kc-small" data-logs-total="@Model.Page.Total">@string.Format(CultureInfo.CurrentCulture, L["Admin.Log.Total"].Value, Model.Page.Total.ToString("N0", CultureInfo.InvariantCulture))</p>
 
-        @if (Model.Rows.Count == 0)
+        @if (Model.Page.Rows.Count == 0)
         {
             <div data-logs-empty>
                 <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Admin.Logs.None"].Value) { Icon = EmptyIcon.List }' />
@@ -68,7 +68,7 @@
                     </tr>
                     </thead>
                     <tbody>
-                    @foreach (var l in Model.Rows)
+                    @foreach (var l in Model.Page.Rows)
                     {
                         <tr data-log-level="@l.Level">
                             <td class="kc-mute" data-label="@L["Admin.Log.Time"]"><time datetime="@Iso(l.Utc)" data-local="both">@Plain(l.Utc)</time></td>
@@ -91,8 +91,8 @@
                     </tbody>
                 </table>
             </div>
-            <partial name="_Pager" model="@pagerVm" />
         }
+        <partial name="_Pager" model="@pagerVm" />
     </section>
 
     <section class="kc-panel kc-stack" aria-labelledby="logs-retention">

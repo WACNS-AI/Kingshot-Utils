@@ -1,5 +1,5 @@
 using System.Globalization;
-using Kingshot_Utils.Access;
+using Kingshot_Utils.Features.Access;
 using Kingshot_Utils.Features;
 using Kingshot_Utils.Features.Input;
 using Kingshot_Utils.Localization;
@@ -14,7 +14,7 @@ namespace Kingshot_Utils.Features.Kvk.Controllers;
 [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
 public sealed class KvkController(
     KvkService kvk,
-    Kingshot_Utils.Accounts.HomeKingdomResolver homes,
+    Kingshot_Utils.Features.Accounts.HomeKingdomResolver homes,
     BrowseOtherGate browse,
     Kingshot_Utils.Settings.ISiteSettingsService settings
 ) : Controller

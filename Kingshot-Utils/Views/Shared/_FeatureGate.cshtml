@@ -1,7 +1,7 @@
 @* In-page notice for a gated spot. Model: FeatureGate. Allowed and Hidden render nothing. *@
-@using Kingshot_Utils.Access
+@using Kingshot_Utils.Features.Access
 @model FeatureGate
-@inject Kingshot_Utils.Accounts.AuthProviderStore AuthProviders
+@inject Kingshot_Utils.Features.Accounts.AuthProviderStore AuthProviders
 @{
     // With no sign-in provider switched on, the button would lead nowhere: keep the notice, drop the link.
     var canSignIn = AuthProviders.GetAll().Any(p => p.Enabled);

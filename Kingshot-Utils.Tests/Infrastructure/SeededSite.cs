@@ -1,13 +1,14 @@
+using Kingshot_Utils.Paging;
 using System.Text.Json;
-using Kingshot_Utils.Accounts;
-using Kingshot_Utils.BearHunt;
+using Kingshot_Utils.Features.Accounts;
+using Kingshot_Utils.Features.BearHunt;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Diagnostics;
-using Kingshot_Utils.Events;
+using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Features.GiftCodes.Runs;
-using Kingshot_Utils.History;
-using Kingshot_Utils.Images;
+using Kingshot_Utils.Features.History;
+using Kingshot_Utils.Features.Images;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
 using Kingshot_Utils.MightPulse.Keys;
@@ -335,7 +336,7 @@ public sealed class SeededSite : IAsyncDisposable
         );
         var errors = Get<ErrorLog>();
         await errors.RecordAsync(new InvalidOperationException("seeded-failure"), TraceId, "request", null, CancellationToken.None);
-        ErrorId = (await errors.SearchAsync(null, null, 1, CancellationToken.None)).Rows[0].Id;
+        ErrorId = (await errors.SearchAsync(null, null, KeysetRequest.FirstPage(50), CancellationToken.None)).Rows[0].Id;
 
         var siteLog = Get<SiteRequestLog>();
         siteLog.Record(
@@ -362,7 +363,7 @@ public sealed class SeededSite : IAsyncDisposable
             )
         );
         await siteLog.FlushAsync();
-        SiteLogId = (await siteLog.SearchAsync(new SiteRequestFilter(), 1, CancellationToken.None)).Rows[0].Id;
+        SiteLogId = (await siteLog.SearchAsync(new SiteRequestFilter(), KeysetRequest.FirstPage(50), CancellationToken.None)).Rows[0].Id;
     }
 
     public long ErrorId { get; private set; }
@@ -417,7 +418,7 @@ public sealed class SeededSite : IAsyncDisposable
     /// <summary>One pending removal request and one removed player (ids of nobody else on the site), so the owner's Removals page has rows.</summary>
     private async Task SeedRemovalsAsync()
     {
-        var removals = Get<Kingshot_Utils.Privacy.PlayerRemovals>();
+        var removals = Get<Kingshot_Utils.Features.SitePages.PlayerRemovals>();
         await removals.RequestAsync("100000777", "someone@example.test", "Please remove my profile.", null);
         var done = await removals.RequestAsync("100000778", null, "Already handled.", null);
         await removals.AcceptAsync(done, null);

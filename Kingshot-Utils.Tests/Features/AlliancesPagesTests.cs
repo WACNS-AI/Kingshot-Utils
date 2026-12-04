@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;
-using Kingshot_Utils.Privacy;
+using Kingshot_Utils.Features.SitePages;
 using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.History;
 using Kingshot_Utils.Tests.Infrastructure;

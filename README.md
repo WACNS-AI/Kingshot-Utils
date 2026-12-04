@@ -130,6 +130,10 @@ With compose, set `FORWARDED_NETWORK` in `.env` to the CIDR of the Docker networ
 header. For region and city too, turn on **Cloudflare → Rules → Managed Transforms → "Add visitor location headers"**.
 Location headers are only believed on requests that came through a trusted proxy.
 
+## Contributing
+
+Adding a page or a whole feature: see [docs/adding-a-feature.md](docs/adding-a-feature.md) (folder layout, the owner's rules, a checklist).
+
 ## Owner tools
 
 All under **Admin** (in the top menu for owners). Every setting below lives on its page.

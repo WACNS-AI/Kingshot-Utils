@@ -1,6 +1,8 @@
+using Dapper;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.MightPulse;
-using Kingshot_Utils.Privacy;
+using Kingshot_Utils.Paging;
+using Kingshot_Utils.Features.SitePages;
 using Kingshot_Utils.Settings;
 
 namespace Kingshot_Utils.Features.GiftCodes.Redeem;
@@ -582,42 +584,41 @@ public sealed class GiftRedeemService(
             ct: ct
         );
 
-    /// <summary>Players with a successful or already-claimed result for one code, newest first.</summary>
-    public async Task<IReadOnlyList<CodeClaimPlayer>> ClaimedPlayersAsync(
+    /// <summary>Players with a successful or already-claimed result for one code, newest first; ties on the time break by governor ID.</summary>
+    public async Task<KeysetPage<CodeClaimPlayer>> ClaimedPlayersAsync(
         long codeId,
         string status,
-        int skip,
-        int take,
+        KeysetRequest request,
         CancellationToken ct = default
     )
     {
         if (status is not ("success" or "already"))
             throw new ArgumentOutOfRangeException(nameof(status));
+        var args = new DynamicParameters();
+        args.Add("codeId", codeId);
+        args.Add("status", status);
+        var (seek, order) = request.Seek("r.updated_utc", "r.governor_id", args);
+        args.Add("take", request.Take);
         var rows = await db.QueryAsync<ClaimPlayerRow>(
-            """
+            $"""
             SELECT r.governor_id AS GovernorId, p.nickname AS Nickname, p.alliance_tag AS AllianceTag, r.updated_utc AS UpdatedUtc
             FROM gift_code_redemptions r
             LEFT JOIN gift_code_players p ON p.governor_id = r.governor_id
-            WHERE r.code_id = @codeId AND r.status = @status
-            ORDER BY r.updated_utc DESC, r.governor_id
-            LIMIT @take OFFSET @skip
+            WHERE r.code_id = @codeId AND r.status = @status{(seek is null ? "" : " AND " + seek)}
+            ORDER BY {order}
+            LIMIT @take
             """,
-            new
-            {
-                codeId,
-                status,
-                skip,
-                take,
-            },
+            args,
             ct: ct
         );
-        return rows.Select(r => new CodeClaimPlayer(
+        var players = rows.Select(r => new CodeClaimPlayer(
                 r.GovernorId,
                 r.Nickname,
                 r.AllianceTag,
                 DateTime.SpecifyKind(r.UpdatedUtc, DateTimeKind.Utc)
             ))
             .ToList();
+        return request.Finish(players, p => KeysetCursor.Format(p.UpdatedUtc, p.GovernorId));
     }
 
     private sealed class ClaimPlayerRow

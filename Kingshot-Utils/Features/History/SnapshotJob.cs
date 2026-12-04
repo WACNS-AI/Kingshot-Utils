@@ -1,0 +1,177 @@
+using System.Globalization;
+using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.MightPulse.Storage;
+using Kingshot_Utils.Settings;
+
+namespace Kingshot_Utils.Features.History;
+
+/// <summary>
+/// Once per UTC day, from <see cref="SiteSettings.SnapshotHourUtc"/>, makes sure the tracked set has a snapshot for
+/// today: the home alliance, watched alliances, then watched players and members who left the home or a watched alliance
+/// within <see cref="SiteSettings.DepartedTrackDays"/>, in batches of <see cref="PlayerBatch.MaxIds"/>. Anything already
+/// recorded today (passively, from a visitor's lookup) is skipped, and so is anything already tried today, so a tick
+/// that stops at the background budget resumes where it left off. A finished day is remembered in <c>crawl_state</c>, then
+/// history older than <see cref="SiteSettings.SnapshotRetentionDays"/> is pruned (0 keeps it).
+/// </summary>
+public sealed class SnapshotJob(
+    IMightPulseRefresher refresher,
+    StoredResourceStore store,
+    HistoryStore history,
+    WatchlistStore watchlist,
+    ISiteSettingsService settings,
+    TimeProvider time,
+    ILogger<SnapshotJob>? logger = null,
+    ApiCallLog? callLog = null,
+    Jobs.IJobLeadership? leadership = null,
+    Accounts.GovernorLinkStore? links = null
+) : BackgroundService
+{
+    public static readonly TimeSpan Tick = TimeSpan.FromMinutes(1);
+
+    private readonly HashSet<string> _tried = new(StringComparer.Ordinal);
+    private DateOnly? _triedDay;
+
+    protected override Task ExecuteAsync(CancellationToken stoppingToken) =>
+        Jobs.JobLoop.RunAsync("snapshot", Tick, time, logger, ct => RunOnceAsync(time.GetUtcNow(), ct), stoppingToken);
+
+    internal async Task RunOnceAsync(DateTimeOffset now, CancellationToken ct)
+    {
+        if (leadership is not null && !await leadership.IsLeaderAsync(ct).ConfigureAwait(false))
+            return;
+        var s = await settings.GetAsync(ct).ConfigureAwait(false);
+        var utc = now.UtcDateTime;
+        var today = DateOnly.FromDateTime(utc);
+        if (!s.SnapshotJobEnabled || utc.Hour < s.SnapshotHourUtc)
+            return;
+        if (await history.LastJobDayAsync(ct).ConfigureAwait(false) is { } last && last >= today)
+            return;
+        if (_triedDay != today)
+        {
+            _tried.Clear();
+            _triedDay = today;
+        }
+
+        using var activity = Diagnostics.Telemetry.StartRoot("SnapshotJob tick");
+        using var source = ApiCallSource.Use(ApiCallSource.SnapshotJob);
+        var entries = await watchlist.ListAsync(ct).ConfigureAwait(false);
+
+        // Alliances: the home one, then the watched ones.
+        var alliances = new List<(int Kid, string Tag, long? Aid)>();
+        if (s.HomeKingdomId is { } homeKid && !string.IsNullOrWhiteSpace(s.HomeAllianceTag))
+            alliances.Add((homeKid, s.HomeAllianceTag, null));
+        foreach (var e in entries.Where(e => e.Kind == WatchKind.Alliance && e.Kid is not null && !string.IsNullOrEmpty(e.Tag)))
+        {
+            if (!alliances.Any(a => a.Kid == e.Kid && a.Tag == e.Tag))
+                alliances.Add((e.Kid!.Value, e.Tag!, e.Aid));
+        }
+
+        var trackedAids = new List<long>();
+        foreach (var (kid, tag, knownAid) in alliances)
+        {
+            ct.ThrowIfCancellationRequested();
+            var aid = knownAid ?? await history.AidOfAsync(kid, tag, ct).ConfigureAwait(false);
+            if (aid is { } a)
+                trackedAids.Add(a);
+            var resource = new AllianceResource(kid, tag);
+            if (_tried.Contains(resource.Key) || (aid is { } id && await history.HasAllianceDayAsync(id, today, ct).ConfigureAwait(false)))
+                continue;
+            if (await BudgetUsedUpAsync(s, ct).ConfigureAwait(false))
+                return;
+            _tried.Add(resource.Key);
+            try
+            {
+                await refresher.RefreshAsync(resource, CallPriority.Background, null, ct).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                logger?.LogWarning(ex, "Snapshot of {ResourceKey} failed", resource.Key);
+            }
+
+            if (aid is null && await history.AidOfAsync(kid, tag, ct).ConfigureAwait(false) is { } fetched)
+                trackedAids.Add(fetched);
+        }
+
+        // Players: watched ones, linked ones ("Your player"), then members who left a tracked alliance within the follow window.
+        var players = new List<(long GovernorId, long? Uid)>();
+        foreach (var e in entries.Where(e => e.Kind == WatchKind.Player && e.GovernorId is not null))
+            players.Add((e.GovernorId!.Value, e.Uid));
+        if (s.SnapshotLinkedPlayers && links is not null)
+        {
+            foreach (var linked in await links.AllGovernorIdsAsync(ct).ConfigureAwait(false))
+            {
+                if (long.TryParse(linked, NumberStyles.None, CultureInfo.InvariantCulture, out var gid) && players.All(p => p.GovernorId != gid))
+                    players.Add((gid, null));
+            }
+        }
+        var departed = await DepartedAsync(trackedAids.Distinct().ToList(), today, s.DepartedTrackDays, ct).ConfigureAwait(false);
+        var gids = await history.GovernorIdsOfAsync(departed, ct).ConfigureAwait(false);
+        foreach (var uid in departed)
+        {
+            if (gids.TryGetValue(uid, out var gid) && players.All(p => p.GovernorId != gid))
+                players.Add((gid, uid));
+        }
+
+        var due = new List<string>();
+        foreach (var (gid, uid) in players)
+        {
+            var id = gid.ToString(CultureInfo.InvariantCulture);
+            if (!_tried.Contains("player:" + id) && !await history.HasPlayerDayAsync(uid, gid, today, ct).ConfigureAwait(false))
+                due.Add(id);
+        }
+
+        foreach (var chunk in due.Chunk(PlayerBatch.MaxIds))
+        {
+            ct.ThrowIfCancellationRequested();
+            if (await BudgetUsedUpAsync(s, ct).ConfigureAwait(false))
+                return;
+            foreach (var id in chunk)
+                _tried.Add("player:" + id);
+            try
+            {
+                await PlayerBatch.RefreshAsync(refresher, store, chunk, now, ct).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                logger?.LogWarning(ex, "Snapshot of a batch of {Count} players failed", chunk.Length);
+            }
+        }
+
+        await history.SetLastJobDayAsync(today, now, ct).ConfigureAwait(false);
+        if (s.SnapshotRetentionDays > 0)
+        {
+            var pruned = await history.PruneAsync(today.AddDays(-s.SnapshotRetentionDays), ct).ConfigureAwait(false);
+            if (pruned > 0)
+                logger?.LogInformation("Pruned {Rows} history rows older than {Days} days", pruned, s.SnapshotRetentionDays);
+        }
+    }
+
+    /// <summary>Members of an earlier complete roster in the window who are not in the latest one.</summary>
+    private async Task<IReadOnlyList<long>> DepartedAsync(IReadOnlyList<long> aids, DateOnly today, int days, CancellationToken ct)
+    {
+        var departed = new HashSet<long>();
+        if (days <= 0)
+            return [];
+        foreach (var aid in aids)
+        {
+            var rosters = await history.RosterDaysAsync(aid, today.AddDays(-days), ct).ConfigureAwait(false);
+            if (rosters.Count < 2)
+                continue;
+            var latest = rosters[^1].Members;
+            foreach (var (_, members) in rosters.Take(rosters.Count - 1))
+                departed.UnionWith(members.Where(u => !latest.Contains(u)));
+        }
+
+        return departed.Order().ToList();
+    }
+
+    private async Task<bool> BudgetUsedUpAsync(SiteSettings s, CancellationToken ct)
+    {
+        if (
+            callLog is null
+            || await callLog.CallsTodayAsync(ApiCallSource.Background, ct).ConfigureAwait(false) < s.BackgroundMaxCallsPerDay
+        )
+            return false;
+        logger?.LogInformation("The background daily budget ({Budget}) is used up; the snapshot job waits", s.BackgroundMaxCallsPerDay);
+        return true;
+    }
+}

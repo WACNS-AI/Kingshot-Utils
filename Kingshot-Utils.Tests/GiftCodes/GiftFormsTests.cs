@@ -295,6 +295,9 @@ public class GiftFormsTests
     public async Task The_redeem_page_forms_add_ids_a_roster_a_sync_and_manage_each_id()
     {
         using var env = new RedeemEnv();
+        // The roster adds more IDs than one default page holds, and the first-registered ID is the oldest.
+        var pageSettings = env.Get<ISiteSettingsService>();
+        await pageSettings.SaveAsync((await pageSettings.GetAsync()) with { AdminListPageSize = SiteSettings.MaxListPageSize });
         env.MightPulse.Alliance.Returns(TestFixtures.Load<Kingshot_Utils.MightPulse.Dtos.AllianceDto>("alliance_full.json"));
         env.KnowPlayer(Gid, name: "Ann");
         var owner = await AdminSession.SignedInAsync(env.Site);

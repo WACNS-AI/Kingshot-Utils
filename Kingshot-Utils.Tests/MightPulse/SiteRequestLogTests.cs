@@ -1,3 +1,4 @@
+using Kingshot_Utils.Paging;
 using System.Net;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.MightPulse;
@@ -59,7 +60,7 @@ public class SiteRequestLogTests : IClassFixture<SiteFactory>
 
     private async Task<IReadOnlyList<SiteRequest>> Logged(SiteRequestFilter? filter = null)
     {
-        var (rows, _) = await _log.SearchAsync(filter ?? new SiteRequestFilter(), 1, CancellationToken.None);
+        var (rows, _) = await _log.SearchAsync(filter ?? new SiteRequestFilter(), KeysetRequest.FirstPage(50), CancellationToken.None);
         // The list leaves headers and body out; read each in full, oldest first.
         var full = new List<SiteRequest>();
         foreach (var r in rows.Reverse())
@@ -275,7 +276,7 @@ public class SiteRequestLogPageTests
         Assert.Contains("site_http_403", list);
         Assert.Contains("href=\"/admin/site-log\" aria-current=page", list);
 
-        var id = (await log.SearchAsync(new SiteRequestFilter(), 1, default)).Rows[0].Id;
+        var id = (await log.SearchAsync(new SiteRequestFilter(), KeysetRequest.FirstPage(50), default)).Rows[0].Id;
         var detail = await (await owner.GetAsync($"/admin/site-log/{id}")).Content.ReadAsStringAsync();
         Assert.Contains(MightPulseSiteSource.UserAgent, detail);
         Assert.Contains("Server: cloudflare", detail);

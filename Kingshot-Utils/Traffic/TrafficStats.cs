@@ -19,8 +19,7 @@ public sealed record TrafficQuery(
     long? UserId = null,
     bool? Bot = null,
     bool IncludeStatic = false,
-    string? Method = null,
-    int Page = 1
+    string? Method = null
 )
 {
     /// <summary>Only the fallback; the admin page passes its configured page size.</summary>
@@ -28,6 +27,11 @@ public sealed record TrafficQuery(
 
     /// <summary>Rows per page of the request-log table.</summary>
     public int Size { get; init; } = DefaultSize;
+
+    /// <summary>The <c>before</c> and <c>after</c> cursors of the table (see <see cref="KeysetCursor"/>); garbage means the first page.</summary>
+    public string? Before { get; init; }
+
+    public string? After { get; init; }
 }
 
 public enum TrafficTopKind
@@ -83,11 +87,6 @@ public sealed record TrafficSummary(
     IReadOnlyDictionary<TrafficTopKind, IReadOnlyList<TrafficTop>> Tops,
     DateTime AsOfUtc
 );
-
-public sealed record TrafficRows(IReadOnlyList<TrafficRow> Rows, long Total, int Page, int Size)
-{
-    public int Pages => (int)Math.Max(1L, (Total + Size - 1) / Size);
-}
 
 /// <summary>One route template's durations in the window: nearest-rank p50 and p95, and the slowest request.</summary>
 public sealed record RouteLatency(string Route, long Samples, int P50Ms, int P95Ms, int MaxMs);
@@ -216,8 +215,8 @@ public sealed class TrafficStats(IMySqlDb db, ISiteSettingsService settings, Sum
 
     private static string CountSql(string where) => $"SELECT COUNT(*) FROM request_log {where}";
 
-    private static string IdsSql(string where) =>
-        $"SELECT id AS Id FROM request_log {where} ORDER BY utc DESC, id DESC LIMIT @take OFFSET @skip";
+    private static string IdsSql(string where, string order) =>
+        $"SELECT id AS Id, utc AS Utc FROM request_log {where} ORDER BY {order} LIMIT @take";
 
     private static string RowsSql(string where) =>
         $"SELECT {RowColumns} FROM request_log {where} AND id IN @ids ORDER BY utc DESC, id DESC";
@@ -231,7 +230,7 @@ public sealed class TrafficStats(IMySqlDb db, ISiteSettingsService settings, Sum
         sql.AddRange(Enum.GetValues<TrafficTopKind>().Select(kind => TopSql(kind, where)));
         sql.Add(RouteLatencySql(where));
         sql.Add(CountSql(where));
-        sql.Add(IdsSql(where));
+        sql.Add(IdsSql(where, "utc DESC, id DESC"));
         sql.Add(RowsSql(where));
         return sql;
     }
@@ -410,30 +409,33 @@ public sealed class TrafficStats(IMySqlDb db, ISiteSettingsService settings, Sum
     // ------------------------------------------------------------------ rows
 
     /// <summary>
-    /// One page of the request log, newest first. Counts first and clamps a stale page, then selects only the ids of the
-    /// page and fetches those rows, so the wide columns are never sorted.
+    /// One page of the request log, newest first, read from the cursor in <see cref="TrafficQuery.Before"/> or
+    /// <see cref="TrafficQuery.After"/>. Selects only the (utc, id) of the page and then fetches those rows, so the wide
+    /// columns are never sorted. The total counts every row the filters match.
     /// </summary>
-    public async Task<TrafficRows> RowsAsync(TrafficQuery q, CancellationToken ct = default)
+    public async Task<KeysetPage<TrafficRow>> RowsAsync(TrafficQuery q, CancellationToken ct = default)
     {
         var (where, args) = Filter(q);
         var d = new QueryLimit(ct, (await settings.GetAsync(ct)).SummaryTimeoutSeconds);
 
         var total = await d.RunAsync(t => db.ExecuteScalarAsync<long>(Hinted(CountSql(where), d.Seconds), args, t));
-        var request = PageRequest.From(q.Page, q.Size).ClampTo(total);
+        var request = KeysetRequest.From(q.Before, q.After, q.Size);
         if (total == 0)
-            return new TrafficRows([], 0, request.Page, request.Size);
+            return KeysetPage<TrafficRow>.Empty(request.Size);
 
         var pageArgs = new DynamicParameters(args);
-        pageArgs.Add("skip", request.Offset);
-        pageArgs.Add("take", request.Size);
-        var ids = await d.RunAsync(t => db.QueryAsync<IdRow>(Hinted(IdsSql(where), d.Seconds), pageArgs, readOnly: true, ct: t));
-        if (ids.Count == 0)
-            return new TrafficRows([], total, request.Page, request.Size);
+        var (seek, order) = request.Seek("utc", "id", pageArgs);
+        pageArgs.Add("take", request.Take);
+        var pageWhere = seek is null ? where : $"{where} AND {seek}";
+        var ids = await d.RunAsync(t => db.QueryAsync<IdRow>(Hinted(IdsSql(pageWhere, order), d.Seconds), pageArgs, readOnly: true, ct: t));
+        var page = request.Finish(ids, i => KeysetCursor.Format(i.Utc, i.Id)).WithTotal(total);
+        if (page.IsEmpty)
+            return page.With<TrafficRow>([]);
 
         var rowArgs = new DynamicParameters(args);
-        rowArgs.Add("ids", ids.Select(i => i.Id).ToList());
+        rowArgs.Add("ids", page.Items.Select(i => i.Id).ToList());
         var rows = await d.RunAsync(t => db.QueryAsync<Row>(Hinted(RowsSql(where), d.Seconds), rowArgs, readOnly: true, ct: t));
-        return new TrafficRows(rows.Select(r => r.ToRow()).ToList(), total, request.Page, request.Size);
+        return page.With(rows.Select(r => r.ToRow()).ToList());
     }
 
     private sealed class TotalsRow
@@ -470,6 +472,7 @@ public sealed class TrafficStats(IMySqlDb db, ISiteSettingsService settings, Sum
     private sealed class IdRow
     {
         public long Id { get; set; }
+        public DateTime Utc { get; set; }
     }
 
     private sealed class Row

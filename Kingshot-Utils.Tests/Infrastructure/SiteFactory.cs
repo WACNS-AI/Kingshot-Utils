@@ -114,7 +114,7 @@ public sealed class SiteFactory : WebApplicationFactory<Program>
                 .AddHttpClient(Kingshot_Utils.Security.RecaptchaValidator.ClientName)
                 .ConfigurePrimaryHttpMessageHandler(() => new OfflineHttpHandler());
             services
-                .AddHttpClient(Kingshot_Utils.Images.ImageStore.ClientName)
+                .AddHttpClient(Kingshot_Utils.Features.Images.ImageStore.ClientName)
                 .ConfigurePrimaryHttpMessageHandler(() => new OfflineHttpHandler());
             services
                 .AddHttpClient(Kingshot_Utils.MightPulse.Site.MightPulseSiteSource.ClientName)

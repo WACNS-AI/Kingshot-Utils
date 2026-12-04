@@ -101,7 +101,8 @@ public class TrafficBoundsTests
         var tops = sql.Where(s => s.Contains("GROUP BY Name", StringComparison.Ordinal)).ToList();
         Assert.Equal(8, tops.Count);
         Assert.All(tops, s => Assert.Contains("LIMIT 10", s));
-        Assert.Single(sql, s => s.Contains("LIMIT @take OFFSET @skip", StringComparison.Ordinal));
+        Assert.Single(sql, s => s.Contains("ORDER BY utc DESC, id DESC LIMIT @take", StringComparison.Ordinal));
+        Assert.DoesNotContain(sql, s => s.Contains("OFFSET", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -119,22 +120,26 @@ public class TrafficBoundsTests
         var stats = f.Services.GetRequiredService<TrafficStats>();
         var q = Window(now) with { Size = 50 };
 
-        var p1 = await stats.RowsAsync(q with { Page = 1 });
+        var p1 = await stats.RowsAsync(q);
         Assert.Equal(50, p1.Rows.Count);
         Assert.Equal(120, p1.Total);
-        Assert.Equal(3, p1.Pages);
         Assert.True(p1.Rows.Zip(p1.Rows.Skip(1)).All(pair => pair.First.Utc >= pair.Second.Utc), "newest first");
+        Assert.False(p1.HasNewer);
+        Assert.True(p1.HasOlder);
 
-        var p3 = await stats.RowsAsync(q with { Page = 3 });
+        var p2 = await stats.RowsAsync(q with { Before = p1.OlderCursor });
+        var p3 = await stats.RowsAsync(q with { Before = p2.OlderCursor });
+        Assert.Equal(50, p2.Rows.Count);
         Assert.Equal(20, p3.Rows.Count);
-        Assert.Equal(3, p3.Page);
+        Assert.True(p3.HasNewer);
+        Assert.False(p3.HasOlder);
 
-        var stale = await stats.RowsAsync(q with { Page = 99 });
-        Assert.Equal(3, stale.Page);
-        Assert.Equal(20, stale.Rows.Count);
-
-        var ids = new[] { p1, await stats.RowsAsync(q with { Page = 2 }), p3 }.SelectMany(r => r.Rows).Select(r => r.Id).ToList();
+        var ids = new[] { p1, p2, p3 }.SelectMany(r => r.Rows).Select(r => r.Id).ToList();
         Assert.Equal(120, ids.Distinct().Count());
+
+        // A garbage cursor is the first page, not an error.
+        var garbage = await stats.RowsAsync(q with { Before = "not-a-cursor" });
+        Assert.Equal(p1.Rows.Select(r => r.Id), garbage.Rows.Select(r => r.Id));
     }
 
     [Fact]

@@ -134,6 +134,7 @@ public class MigrationRunnerTests
                 "0046_job_status",
                 "0047_claim_runs",
                 "0048_request_log_route",
+                "0049_keyset_paging_indexes",
             ],
             await runner.ApplyPendingAsync(CancellationToken.None)
         );
