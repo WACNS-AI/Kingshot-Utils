@@ -814,8 +814,7 @@ textarea.form-control-sm {
   display: block;
   inline-size: 100%;
   min-block-size: 44px;
-  padding-block: 0.375rem;
-  padding-inline: 0.75rem 2.25rem;
+  padding: 0.375rem 2.25rem 0.375rem 0.75rem;
   font-size: 1rem;
   font-weight: 400;
   line-height: 1.5;
@@ -831,7 +830,11 @@ textarea.form-control-sm {
   transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
 }
 
+/* The arrow is a background image placed by the page's direction, so the padding that clears it follows the page's direction
+   too (not the select's own): physical sides on purpose. */
 [dir="rtl"] .form-select {
+  padding-left: 2.25rem;
+  padding-right: 0.75rem;
   background-position: left 0.75rem center;
 }
 
@@ -843,8 +846,13 @@ textarea.form-control-sm {
 
 .form-select[multiple],
 .form-select[size]:not([size="1"]) {
-  padding-inline-end: 0.75rem;
+  padding-right: 0.75rem;
   background-image: none;
+}
+
+[dir="rtl"] .form-select[multiple],
+[dir="rtl"] .form-select[size]:not([size="1"]) {
+  padding-left: 0.75rem;
 }
 
 .form-select:disabled {
@@ -858,9 +866,14 @@ textarea.form-control-sm {
 
 .form-select-sm {
   padding-block: 0.25rem;
-  padding-inline-start: 0.5rem;
+  padding-left: 0.5rem;
   font-size: 0.875rem;
   border-radius: var(--ks-radius-sm);
+}
+
+[dir="rtl"] .form-select-sm {
+  padding-left: 2.25rem;
+  padding-right: 0.5rem;
 }
 
 /* Check boxes and radios: a 44px-tall row; the box is drawn here (gold when checked, dark ink tick) */
@@ -885,7 +898,7 @@ textarea.form-control-sm {
   margin: 0;
   vertical-align: top;
   appearance: none;
-  background-color: var(--ks-panel);
+  background-color: var(--ks-bg);
   background-image: var(--check-bg-image);
   background-repeat: no-repeat;
   background-position: center;
@@ -979,7 +992,7 @@ textarea.form-control-sm {
 }
 
 .dropdown > summary {
-  list-style: none;
+  text-align: center;
 }
 
 .dropdown > summary::-webkit-details-marker {
@@ -1077,7 +1090,7 @@ textarea.form-control-sm {
   border: 1px solid transparent;
   border-radius: var(--ks-radius);
 }
-/* ------------------------------------------------- grid and utilities -- */
+/* ------------------------------------------------------------- layout -- */
 /* The twelve-column grid the advisor page lays its fields out on: .row with .col-12, .col-sm-6 and .col-lg-4 children.
    --gutter-x and --gutter-y are the gaps between columns and rows; .g-3 sets both to 1rem. */
 .row {
@@ -1112,42 +1125,6 @@ textarea.form-control-sm {
 .list-unstyled {
   padding-inline-start: 0;
   list-style: none;
-}
-
-/* Present to screen readers and keyboards, gone from the screen */
-.visually-hidden {
-  inline-size: 1px !important;
-  block-size: 1px !important;
-  padding: 0 !important;
-  margin: -1px !important;
-  overflow: hidden !important;
-  clip: rect(0, 0, 0, 0) !important;
-  white-space: nowrap !important;
-  border: 0 !important;
-}
-
-.visually-hidden:not(caption) {
-  position: absolute !important;
-}
-
-.d-block {
-  display: block !important;
-}
-
-.mt-2 {
-  margin-block-start: 0.5rem !important;
-}
-
-.mt-3 {
-  margin-block-start: 1rem !important;
-}
-
-.mb-0 {
-  margin-block-end: 0 !important;
-}
-
-.align-self-end {
-  align-self: flex-end !important;
 }
 /* ------------------------------------------------------ base and browser -- */
 html {
@@ -7289,6 +7266,43 @@ ol.kc-feed {
 .kc-job-confirm-body { display: grid; gap: 8px; max-inline-size: 22rem; padding: 10px 12px; border: 1px solid var(--ks-line); border-radius: var(--ks-radius); background: var(--ks-panel); }
 .kc-job-confirm-body p { margin: 0; }
 .kc-jobs-unknown { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+/* ----------------------------------------------------------- utilities -- */
+/* Single-purpose helpers the views use. They state !important so a page rule never undoes them. */
+/* Present to screen readers and keyboards, gone from the screen */
+.visually-hidden {
+  inline-size: 1px !important;
+  block-size: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.visually-hidden:not(caption) {
+  position: absolute !important;
+}
+
+.d-block {
+  display: block !important;
+}
+
+.mt-2 {
+  margin-block-start: 0.5rem !important;
+}
+
+.mt-3 {
+  margin-block-start: 1rem !important;
+}
+
+.mb-0 {
+  margin-block-end: 0 !important;
+}
+
+.align-self-end {
+  align-self: flex-end !important;
+}
 /* Reduced motion, in one place. The first rule switches off every animation and transition; the rest are the rules the
    old per-area blocks held, kept as they were (a pressed admin item also drops its lift, which the first rule cannot). */
 @media (prefers-reduced-motion: reduce) {
