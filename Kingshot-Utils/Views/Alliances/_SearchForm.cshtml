@@ -4,11 +4,9 @@
 @{
     var inputId = Model is null ? "alliance-q-box" : "alliance-q-results";
 }
-<form class="id-form alliance-search" method="get" action="/alliances/search" role="search">
-    <label class="form-label" for="@inputId">@L["Alliances.SearchLabel"]</label>
-    <div class="id-form-row">
-        <input class="form-control" id="@inputId" name="q" type="search" data-suggest-url="/alliances/suggest" autocomplete="off" spellcheck="false"
-               dir="auto" maxlength="100" required value="@Model" />
-        <button type="submit" class="btn btn-outline-primary">@L["Search.Submit"]</button>
-    </div>
+<form class="sc-lookup" method="get" action="/alliances/search" role="search">
+    <kc-field label="@L["Alliances.SearchLabel"]">
+        <input id="@inputId" name="q" type="search" data-suggest-url="/alliances/suggest" autocomplete="off" spellcheck="false" dir="auto" maxlength="100" required value="@Model" />
+    </kc-field>
+    <button type="submit" kc-button="primary" class="sc-lookup-go">@L["Search.Submit"]</button>
 </form>

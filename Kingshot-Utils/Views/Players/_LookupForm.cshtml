@@ -1,18 +1,13 @@
 @using Kingshot_Utils.Features.Players
 @model LookupFormVm
 @{ PageModules.Use(Context, PageModules.LiveSearch); }
-<form class="id-form" method="get" action="/players/lookup" role="search" novalidate>
-    <label class="form-label" for="lookup-id">@L["Players.IdOrName"]</label>
-    <div class="id-form-row">
-        <input class="form-control@(Model.Invalid ? " is-invalid" : "")" id="lookup-id" name="id" type="text" data-suggest-url="/players/suggest"
-               autocomplete="off" spellcheck="false" dir="auto" maxlength="100"
-               value="@Model.Input" aria-describedby="@(Model.Invalid ? "lookup-error " : "")lookup-help"
-               aria-invalid="@(Model.Invalid ? "true" : null)" />
-        <button type="submit" class="btn btn-primary">@L["Players.LookupSubmit"]</button>
-    </div>
+<form class="sc-lookup" method="get" action="/players/lookup" role="search" novalidate>
     @if (Model.Invalid)
     {
-        <p class="field-error" id="lookup-error" data-validation="GovernorId">@L["Validation.GovernorIdOrName"]</p>
+        <span hidden data-validation="GovernorId"></span>
     }
-    <p class="meta field-help" id="lookup-help">@L["Players.IdOrNameHelp"]</p>
+    <kc-field label="@L["Players.IdOrName"]" hint="@L["Players.IdOrNameHelp"]" error="@(Model.Invalid ? L["Validation.GovernorIdOrName"].Value : null)">
+        <input id="lookup-id" name="id" type="text" data-suggest-url="/players/suggest" autocomplete="off" spellcheck="false" dir="auto" maxlength="100" value="@Model.Input" />
+    </kc-field>
+    <button type="submit" kc-button="primary" class="sc-lookup-go">@L["Players.LookupSubmit"]</button>
 </form>
