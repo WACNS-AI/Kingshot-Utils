@@ -3177,6 +3177,13 @@ th[aria-sort="descending"] .kc-sort-up {
   text-transform: none;
 }
 
+/* Reem Kufi smears at heading size: the Arabic title takes the body face (as the fold title does). */
+:lang(ar) .kc-page-title {
+  font-family: var(--ks-font);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
 /* Layout helpers shared by the owner pages: a stack of blocks, a lede, a row of actions, facts, a form grid. They only space
    components; they draw nothing of their own. */
 .kc-stack {
@@ -6749,8 +6756,7 @@ summary.kc-btn::-webkit-details-marker {
   font-family: var(--ks-font-display);
 }
 
-/* Reem Kufi is a tight Kufi: at the size of a fold title its joined letters run into each other and read as a smear. In Arabic
-   the title takes the body face (Readex Pro, a real weight it ships) with room between the lines. */
+/* Reem Kufi is a tight Kufi: at this size its joined letters read as a smear, so Arabic takes the body face. */
 :lang(ar) .kc-fold-title {
   font-family: var(--ks-font);
   font-weight: 600;
@@ -7002,7 +7008,7 @@ details[open] > .kc-fold-body {
   font-family: var(--ks-font-display);
 }
 
-/* The same reason as the fold title (20-kc-lists.css): the Arabic page name is set in the body face, in its real bold. */
+/* As the fold title (20-kc-lists.css): Arabic takes the body face. */
 :lang(ar) .admin-head .page-title {
   font-family: var(--ks-font);
   font-weight: 700;

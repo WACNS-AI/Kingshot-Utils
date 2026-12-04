@@ -206,7 +206,7 @@
   font-family: var(--ks-font-display);
 }
 
-/* The same reason as the fold title (20-kc-lists.css): the Arabic page name is set in the body face, in its real bold. */
+/* As the fold title (20-kc-lists.css): Arabic takes the body face. */
 :lang(ar) .admin-head .page-title {
   font-family: var(--ks-font);
   font-weight: 700;
