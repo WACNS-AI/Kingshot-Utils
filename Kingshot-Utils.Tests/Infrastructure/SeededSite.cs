@@ -1,3 +1,4 @@
+using Kingshot_Utils.Paging;
 using System.Text.Json;
 using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Features.BearHunt;
@@ -335,7 +336,7 @@ public sealed class SeededSite : IAsyncDisposable
         );
         var errors = Get<ErrorLog>();
         await errors.RecordAsync(new InvalidOperationException("seeded-failure"), TraceId, "request", null, CancellationToken.None);
-        ErrorId = (await errors.SearchAsync(null, null, 1, CancellationToken.None)).Rows[0].Id;
+        ErrorId = (await errors.SearchAsync(null, null, KeysetRequest.FirstPage(50), CancellationToken.None)).Rows[0].Id;
 
         var siteLog = Get<SiteRequestLog>();
         siteLog.Record(
@@ -362,7 +363,7 @@ public sealed class SeededSite : IAsyncDisposable
             )
         );
         await siteLog.FlushAsync();
-        SiteLogId = (await siteLog.SearchAsync(new SiteRequestFilter(), 1, CancellationToken.None)).Rows[0].Id;
+        SiteLogId = (await siteLog.SearchAsync(new SiteRequestFilter(), KeysetRequest.FirstPage(50), CancellationToken.None)).Rows[0].Id;
     }
 
     public long ErrorId { get; private set; }

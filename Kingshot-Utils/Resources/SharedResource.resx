@@ -1560,6 +1560,7 @@
   <data name="Admin.GiftRedeem.ClaimsPrevious" xml:space="preserve"><value>Previous</value></data>
   <data name="Admin.GiftRedeem.ClaimsNext" xml:space="preserve"><value>Next</value></data>
   <data name="Admin.GiftRedeem.ClaimsPage" xml:space="preserve"><value>Page {0} · {1} players</value></data>
+  <data name="Admin.GiftRedeem.ClaimsCount" xml:space="preserve"><value>{0} players</value></data>
   <data name="Admin.GiftRedeem.Rosters" xml:space="preserve"><value>Alliance rosters</value></data>
   <data name="Admin.GiftRedeem.RostersHelp" xml:space="preserve"><value>Register every member of an alliance now, or add it to the scheduled sync so new members are registered too. Players on the removal list are skipped.</value></data>
   <data name="Admin.GiftRedeem.Kingdom" xml:space="preserve"><value>Kingdom</value></data>
@@ -2437,6 +2438,9 @@
   <data name="Pager.Next" xml:space="preserve"><value>Next page</value></data>
   <data name="Pager.First" xml:space="preserve"><value>First page</value></data>
   <data name="Pager.Last" xml:space="preserve"><value>Last page</value></data>
+  <data name="Pager.Newest" xml:space="preserve"><value>Newest rows</value></data>
+  <data name="Pager.Newer" xml:space="preserve"><value>Newer rows</value></data>
+  <data name="Pager.Older" xml:space="preserve"><value>Older rows</value></data>
   <data name="Pager.GoTo" xml:space="preserve"><value>Page {0}</value></data>
   <data name="Admin.Traffic.Clamped" xml:space="preserve"><value>The range was cut to the last {0} days. Change the limit in Admin → Settings → Lists and page weight.</value></data>
   <data name="Admin.Traffic.TooSlow" xml:space="preserve"><value>That summary took too long and was stopped to protect the server. Pick a shorter range or add a filter.</value></data>

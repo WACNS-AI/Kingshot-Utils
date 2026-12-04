@@ -39,7 +39,7 @@
         (TrafficTopKind.Referers, "Admin.Traffic.Referers", n => n, null),
     };
     var openLists = AdminTrafficController.OpenKinds(f.Open);
-    var pagerVm = PagerVm.For(new Paged<TrafficRow>(Model.Rows.Rows, Model.Rows.Page, Model.Rows.Size, Model.Rows.Total));
+    var pagerVm = PagerVm.ForKeyset(Model.Rows);
 }
 
 <div class="admin">
@@ -296,11 +296,12 @@
         </header>
         <p class="kc-small" data-traffic-total="@Model.Rows.Total">@string.Format(CultureInfo.CurrentCulture, L["Admin.Log.Total"].Value, N(Model.Rows.Total))</p>
 
-        @if (Model.Rows.Rows.Count == 0)
+        @if (Model.Rows.Items.Count == 0)
         {
             <div data-traffic-empty>
                 <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Admin.Traffic.None"].Value) { Icon = EmptyIcon.Search }' />
             </div>
+            <partial name="_Pager" model="@pagerVm" />
         }
         else
         {
@@ -318,7 +319,7 @@
                     </tr>
                     </thead>
                     <tbody>
-                    @foreach (var r in Model.Rows.Rows)
+                    @foreach (var r in Model.Rows.Items)
                     {
                         <tr data-traffic-row data-request-path="@r.Path">
                             <td class="kc-mute" data-label="@L["Admin.Log.Time"]">

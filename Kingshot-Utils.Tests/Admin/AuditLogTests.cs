@@ -1,3 +1,4 @@
+using Kingshot_Utils.Paging;
 using System.Net;
 using Kingshot_Utils.Audit;
 using Kingshot_Utils.Data;
@@ -10,7 +11,7 @@ namespace Kingshot_Utils.Tests.Admin;
 public class AuditLogTests
 {
     private static Task<IReadOnlyList<AuditEntry>> Rows(SiteFactory f, string action) =>
-        f.Services.GetRequiredService<AuditLog>().SearchAsync(new AuditQuery(Action: action)).ContinueWith(t => t.Result.Rows);
+        f.Services.GetRequiredService<AuditLog>().SearchAsync(new AuditQuery(Action: action), KeysetRequest.FirstPage(50)).ContinueWith(t => t.Result.Rows);
 
     [Fact]
     public async Task Admin_post_is_recorded_with_actor_outcome_and_form()

@@ -1,5 +1,6 @@
 using Kingshot_Utils.Features.GiftCodes.Controllers;
 using Kingshot_Utils.Features.GiftCodes.Redeem;
+using Kingshot_Utils.Paging;
 using Kingshot_Utils.Settings;
 
 namespace Kingshot_Utils.Features.GiftCodes;
@@ -90,25 +91,20 @@ public sealed record AdminGiftRedeemPageModel(
     long PlayerMatches = 0,
     ProxyListFilter? ProxyFilter = null,
     IReadOnlyList<GiftProxyEntry>? ProxiesShown = null,
-    int CallsPerMinute = 1
+    int CallsPerMinute = 1,
+    KeysetPage<GiftCodePlayer>? PlayerPage = null
 )
 {
     public PlayerListFilter PlayerList => PlayerFilter ?? PlayerListFilter.None;
     public ProxyListFilter ProxyList => ProxyFilter ?? ProxyListFilter.None;
 
-    /// <summary>Pages of the filtered registered-ID list.</summary>
-    public int PlayerPages =>
-        (int)Math.Max(1, (PlayerMatches + AdminGiftRedeemController.PlayersPageSize - 1) / AdminGiftRedeemController.PlayersPageSize);
+    /// <summary>The newer/older links of the filtered registered-ID list; it opens at the fragment of its own fold.</summary>
+    public PagerVm PlayerPager =>
+        PlayerPage is null ? new PagerVm(1, 1, 0) : PagerVm.ForKeyset(PlayerPage, "players");
 }
 
-public sealed record CodeClaimsPageModel(
-    CodeProgress Progress,
-    string Status,
-    IReadOnlyList<CodeClaimPlayer> Players,
-    int Page,
-    int PageSize
-)
+public sealed record CodeClaimsPageModel(CodeProgress Progress, string Status, KeysetPage<CodeClaimPlayer> Page)
 {
+    public IReadOnlyList<CodeClaimPlayer> Players => Page.Items;
     public long Count => Status == "success" ? Progress.Success : Progress.Already;
-    public bool HasNext => (long)Page * PageSize < Count;
 }

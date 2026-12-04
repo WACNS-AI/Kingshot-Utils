@@ -1,12 +1,11 @@
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Site;
+using Kingshot_Utils.Paging;
 
 namespace Kingshot_Utils.Features.AdminSite;
 
 public sealed record AdminSiteLogPageModel(
-    IReadOnlyList<SiteRequest> Rows,
-    int Total,
-    int Page,
+    KeysetPage<SiteRequest> Page,
     SiteRequestFilter Filter,
     IReadOnlyList<SiteOutcomeCount> Last24Hours,
     bool Enabled,
@@ -14,7 +13,4 @@ public sealed record AdminSiteLogPageModel(
     int BodyChars,
     string? Done,
     string? Error
-)
-{
-    public int Pages => Math.Max(1, (Total + SiteRequestLog.PageSize - 1) / SiteRequestLog.PageSize);
-}
+);

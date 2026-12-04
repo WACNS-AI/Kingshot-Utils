@@ -4,6 +4,7 @@ using Kingshot_Utils.Diagnostics;
 using Kingshot_Utils.Features.Input;
 using Kingshot_Utils.Features.GiftCodes.Redeem;
 using Kingshot_Utils.MightPulse;
+using Kingshot_Utils.Paging;
 using Kingshot_Utils.Secrets;
 using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Authorization;
@@ -29,8 +30,6 @@ public sealed class AdminGiftRedeemController(
     TimeProvider time
 ) : Controller
 {
-    public const int PlayersPageSize = 100;
-    public const int ClaimsPageSize = 100;
     public const int MaxTags = 20;
     public const int MaxSyncAlliances = 20;
 
@@ -84,7 +83,8 @@ public sealed class AdminGiftRedeemController(
         string? pq,
         string? ps,
         string? psrc,
-        string? pp,
+        string? before,
+        string? after,
         string? xq,
         string? xs,
         string? xt,
@@ -102,23 +102,24 @@ public sealed class AdminGiftRedeemController(
                 ct,
                 Digits(k),
                 Digits(x),
-                PlayerListFilter.From(pq, ps, psrc, pp),
-                ProxyListFilter.From(xq, xs, xt)
+                PlayerListFilter.From(pq, ps, psrc),
+                ProxyListFilter.From(xq, xs, xt),
+                KeysetRequest.From(before, after, s.AdminListPageSize, numericId: false)
             )
         );
     }
 
     [HttpGet("code/{codeId:long}/claims")]
-    public async Task<IActionResult> Claims(long codeId, string? status, int page, CancellationToken ct)
+    public async Task<IActionResult> Claims(long codeId, string? status, string? before, string? after, CancellationToken ct)
     {
         if (codeId <= 0 || status is not ("success" or "already"))
             return BadRequest();
         var progress = await redeem.ProgressForCodeAsync(codeId, ct);
         if (progress is null)
             return NotFound();
-        page = Math.Clamp(page, 1, 100_000);
-        var playersForCode = await redeem.ClaimedPlayersAsync(codeId, status, (page - 1) * ClaimsPageSize, ClaimsPageSize, ct);
-        return View("CodeClaims", new CodeClaimsPageModel(progress, status, playersForCode, page, ClaimsPageSize));
+        var size = (await settings.GetAsync(ct)).AdminListPageSize;
+        var playersForCode = await redeem.ClaimedPlayersAsync(codeId, status, KeysetRequest.From(before, after, size, numericId: false), ct);
+        return View("CodeClaims", new CodeClaimsPageModel(progress, status, playersForCode));
     }
 
     private static string? Digits(string? v) => v is { Length: <= 12 } && v.All(char.IsAsciiDigit) ? v : null;
@@ -133,19 +134,19 @@ public sealed class AdminGiftRedeemController(
         string? detail2 = null,
         string? detail3 = null,
         PlayerListFilter? playerFilter = null,
-        ProxyListFilter? proxyFilter = null
+        ProxyListFilter? proxyFilter = null,
+        KeysetRequest? playersRequest = null
     )
     {
         var state = await redeem.StateAsync(ct);
         var (total, paused) = await players.CountsAsync(ct);
         playerFilter ??= PlayerListFilter.None;
         proxyFilter ??= ProxyListFilter.None;
-        var (shown, matches) = await players.SearchAsync(
+        var playerPage = await players.SearchAsync(
             playerFilter.Q,
             playerFilter.Paused,
             playerFilter.Source,
-            playerFilter.Page,
-            PlayersPageSize,
+            playersRequest ?? KeysetRequest.FirstPage(s.AdminListPageSize, numericId: false),
             ct
         );
         var proxies = proxyList.Entries(s);
@@ -158,7 +159,7 @@ public sealed class AdminGiftRedeemController(
             await redeem.PendingWorkAsync(ct),
             total,
             paused,
-            shown,
+            playerPage.Items,
             s.RecaptchaSecretProtected is not null,
             errors,
             done,
@@ -169,10 +170,11 @@ public sealed class AdminGiftRedeemController(
             proxies,
             proxyTasks.Status,
             playerFilter,
-            matches,
+            playerPage.Total,
             proxyFilter,
             proxyFilter.Apply(proxies),
-            RedeemEstimate.CallsPerMinute(exits.ReadyCount(s), s.GiftRedeemPerMinute, RedeemLimits.Parallel(s), exits.AverageCallSeconds())
+            RedeemEstimate.CallsPerMinute(exits.ReadyCount(s), s.GiftRedeemPerMinute, RedeemLimits.Parallel(s), exits.AverageCallSeconds()),
+            playerPage
         );
     }
 

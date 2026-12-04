@@ -1,3 +1,4 @@
+using Kingshot_Utils.Paging;
 using Kingshot_Utils.Data;
 
 namespace Kingshot_Utils.Diagnostics;
@@ -16,18 +17,16 @@ public sealed record AppLogEntry(
 /// <summary>Reads <c>app_log</c>, newest first, filtered by level, category prefix, trace id prefix and text.</summary>
 public sealed class AppLogStore(IMySqlDb db)
 {
-    public const int PageSize = 100;
-
     private const string Columns =
         "id AS Id, utc AS Utc, level AS Level, category AS Category, event_id AS EventId, message AS Message, "
         + "exception AS Exception, trace_id AS TraceId";
 
-    public async Task<(IReadOnlyList<AppLogEntry> Rows, int Total)> SearchAsync(
+    public async Task<KeysetPage<AppLogEntry>> SearchAsync(
         string? level,
         string? category,
         string? traceIdPrefix,
         string? text,
-        int page,
+        KeysetRequest request,
         CancellationToken ct
     )
     {
@@ -57,18 +56,16 @@ public sealed class AppLogStore(IMySqlDb db)
             args.Add("text", "%" + Escape(text.Trim()) + "%");
         }
 
-        page = Math.Max(1, page);
-        args.Add("take", PageSize);
-        args.Add("skip", (page - 1) * PageSize);
-        var clause = where.Count == 0 ? "" : " WHERE " + string.Join(" AND ", where);
-        var total = await db.ExecuteScalarAsync<long>($"SELECT COUNT(*) FROM app_log{clause}", args, ct);
+        var total = await db.ExecuteScalarAsync<long>($"SELECT COUNT(*) FROM app_log{KeysetRequest.WhereClause(where, null)}", args, ct);
+        var (seek, order) = request.Seek("utc", "id", args);
+        args.Add("take", request.Take);
         var rows = await db.QueryAsync<Row>(
-            $"SELECT {Columns} FROM app_log{clause} ORDER BY utc DESC, id DESC LIMIT @take OFFSET @skip",
+            $"SELECT {Columns} FROM app_log{KeysetRequest.WhereClause(where, seek)} ORDER BY {order} LIMIT @take",
             args,
             readOnly: true,
             ct: ct
         );
-        return (rows.Select(r => r.ToEntry()).ToList(), (int)total);
+        return request.Finish(rows.Select(r => r.ToEntry()).ToList(), e => KeysetCursor.Format(e.Utc, e.Id)).WithTotal(total);
     }
 
     public async Task<IReadOnlyList<AppLogEntry>> ForTraceAsync(string traceId, CancellationToken ct) =>

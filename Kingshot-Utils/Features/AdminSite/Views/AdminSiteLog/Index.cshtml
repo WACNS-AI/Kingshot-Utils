@@ -10,7 +10,7 @@
     var f = Model.Filter;
     string Iso(DateTime t) => t.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", inv);
     string Plain(DateTime t) => t.ToString("yyyy-MM-dd HH:mm:ss", inv) + " UTC";
-    var pagerVm = new PagerVm(Model.Page, Model.Pages, Model.Total, "page", SiteRequestLog.PageSize);
+    var pagerVm = PagerVm.ForKeyset(Model.Page);
     string StateChip(SiteRequest r) => r.IsOk ? "kc-chip--win" : r.Outcome == SiteOutcome.NotIndexed ? "kc-chip--mute" : "kc-chip--enemy";
     string Bytes(int? n) => n is null ? "" : n < 1024 ? n.Value.ToString("N0", inv) + " B" : (n.Value / 1024.0).ToString("N1", inv) + " KB";
 }
@@ -101,9 +101,9 @@
             </div>
         </form>
 
-        <p class="kc-small" data-sitelog-total="@Model.Total">@string.Format(CultureInfo.CurrentCulture, L["Admin.Log.Total"].Value, Model.Total.ToString("N0", inv))</p>
+        <p class="kc-small" data-sitelog-total="@Model.Page.Total">@string.Format(CultureInfo.CurrentCulture, L["Admin.Log.Total"].Value, Model.Page.Total.ToString("N0", inv))</p>
 
-        @if (Model.Rows.Count == 0)
+        @if (Model.Page.Rows.Count == 0)
         {
             <div data-sitelog-empty>
                 <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Admin.SiteLog.None"].Value) { Icon = EmptyIcon.Search }' />
@@ -123,7 +123,7 @@
                     </tr>
                     </thead>
                     <tbody>
-                    @foreach (var r in Model.Rows)
+                    @foreach (var r in Model.Page.Rows)
                     {
                         <tr data-sitelog-outcome="@r.Outcome" data-sitelog-id="@r.Id">
                             <td class="kc-mute" data-label="@L["Admin.Log.Time"]"><a href="/admin/site-log/@r.Id"><time datetime="@Iso(r.Utc)" data-local="both">@Plain(r.Utc)</time></a></td>
@@ -168,8 +168,8 @@
                     </tbody>
                 </table>
             </div>
-            <partial name="_Pager" model="@pagerVm" />
         }
+        <partial name="_Pager" model="@pagerVm" />
     </section>
 
     <section class="kc-panel kc-stack" aria-labelledby="sitelog-settings">

@@ -1,3 +1,4 @@
+using Kingshot_Utils.Paging;
 using System.Net;
 using System.Text.RegularExpressions;
 using Kingshot_Utils.Data;
@@ -77,7 +78,7 @@ public class ErrorLogTests
     }
 
     private static async Task<IReadOnlyList<ErrorEntry>> RowsAsync(SiteFactory f) =>
-        (await f.Services.GetRequiredService<ErrorLog>().SearchAsync(null, null, 1, CancellationToken.None)).Rows;
+        (await f.Services.GetRequiredService<ErrorLog>().SearchAsync(null, null, KeysetRequest.FirstPage(50), CancellationToken.None)).Rows;
 
     [Fact]
     public async Task Unhandled_error_is_recorded_and_the_page_shows_its_reference()

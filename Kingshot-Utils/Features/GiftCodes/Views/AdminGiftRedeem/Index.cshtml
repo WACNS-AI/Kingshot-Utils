@@ -26,8 +26,6 @@
         var query = string.Join("&", pairs.Select(p => p.Key + "=" + Uri.EscapeDataString(p.Value)));
         return "/admin/gift-redeem" + (query.Length > 0 ? "?" + query : "") + "#" + anchor;
     }
-    string PlayerPageUrl(int page) =>
-        ListUrl(pf.Pairs().Concat(page > 1 ? [("pp", page.ToString(inv))] : []).Concat(xf.Pairs()), "players");
     var minutes = RedeemEstimate.Minutes(Model.PendingWork, Model.CallsPerMinute);
 }
 
@@ -272,7 +270,7 @@
                 <partial name="_AdminFold" model='(L["Admin.GiftRedeem.ProxyListTitle"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.ProxyListHint"].Value, Num(working), Num(failing), Num(proxyEntries.Count - working - failing)))' />
                 <div class="kc-fold-body kc-stack">
                     <form method="get" action="/admin/gift-redeem#proxies" class="kc-filters" role="search" data-proxies-filter>
-                        @foreach (var (key, value) in pf.Pairs(withPage: true))
+                        @foreach (var (key, value) in pf.Pairs())
                         {
                             <input type="hidden" name="@key" value="@value" />
                         }
@@ -303,7 +301,7 @@
                             <button type="submit" kc-button="primary">@L["Admin.GiftRedeem.Filter.Apply"]</button>
                             @if (xf.Any)
                             {
-                                <a kc-button="ghost" href="@ListUrl(pf.Pairs(withPage: true), "proxies")" data-proxies-filter-clear>@L["Admin.GiftRedeem.Filter.Clear"]</a>
+                                <a kc-button="ghost" href="@ListUrl(pf.Pairs(), "proxies")" data-proxies-filter-clear>@L["Admin.GiftRedeem.Filter.Clear"]</a>
                             }
                         </div>
                     </form>
@@ -529,7 +527,7 @@
         }
         else
         {
-            <details class="kc-panel kc-fold" open="@ListFolds.IsOpen(Model.Players, foldAt, pf.Any || pf.Page > 1)" data-players-fold>
+            <details class="kc-panel kc-fold" open="@ListFolds.IsOpen(Model.Players, foldAt, pf.Any || Model.PlayerPage?.HasNewer == true)" data-players-fold>
                 <partial name="_AdminFold" model='(L["Admin.GiftRedeem.RegisteredList"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.RegisteredHint"].Value, Num(Model.Players), Num(Model.PausedPlayers)))' />
                 <div class="kc-fold-body kc-stack">
                     <form method="get" action="/admin/gift-redeem#players" class="kc-filters" role="search" data-players-filter>
@@ -625,20 +623,7 @@
                             </table>
                         </div>
                     }
-                    @if (Model.PlayerPages > 1)
-                    {
-                        <nav class="kc-actions" aria-label="@L["Admin.Users.Pages"]" data-players-pager>
-                            @if (pf.Page > 1)
-                            {
-                                <a kc-button="secondary" kc-size="sm" href="@PlayerPageUrl(pf.Page - 1)" rel="prev">@L["Admin.Users.Prev"]</a>
-                            }
-                            <span class="kc-small">@string.Format(CultureInfo.CurrentCulture, L["Admin.Users.PageOf"].Value, Num(Math.Min(pf.Page, Model.PlayerPages)), Num(Model.PlayerPages))</span>
-                            @if (pf.Page < Model.PlayerPages)
-                            {
-                                <a kc-button="secondary" kc-size="sm" href="@PlayerPageUrl(pf.Page + 1)" rel="next">@L["Admin.Users.Next"]</a>
-                            }
-                        </nav>
-                    }
+                    <div data-players-pager><partial name="_Pager" model="Model.PlayerPager" /></div>
                 </div>
             </details>
         }

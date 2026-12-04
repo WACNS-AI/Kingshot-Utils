@@ -1,3 +1,4 @@
+using Kingshot_Utils.Paging;
 using Kingshot_Utils.Settings;
 using Kingshot_Utils.Traffic;
 
@@ -17,7 +18,8 @@ public sealed class TrafficFilterForm
     public string? Bot { get; set; }
     public bool Static { get; set; }
     public string? Method { get; set; }
-    public int Page { get; set; }
+    public string? Before { get; set; }
+    public string? After { get; set; }
 
     /// <summary>Comma list of the ranked lists that are open (kind names, case-insensitive). Unknown names are ignored.</summary>
     public string? Open { get; set; }
@@ -27,7 +29,7 @@ public sealed record AdminTrafficPageModel(
     TrafficFilterForm Form,
     TrafficQuery Query,
     TrafficSummary Summary,
-    TrafficRows Rows,
+    KeysetPage<TrafficRow> Rows,
     IReadOnlyList<RouteLatency> Routes,
     SiteSettings Settings,
     string? Done,

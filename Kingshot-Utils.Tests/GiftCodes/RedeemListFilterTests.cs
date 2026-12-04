@@ -80,32 +80,37 @@ public partial class RedeemListFilterTests
         Assert.Matches("<details class=\"kc-panel kc-fold\" open=\"open\" data-players-fold", none);
 
         // Unknown values are ignored: the whole list.
-        Assert.Equal(3, (await PlayersAsync(owner, "?ps=gone&psrc=robot&pp=-4")).Rows.Count);
+        Assert.Equal(3, (await PlayersAsync(owner, "?ps=gone&psrc=robot&before=-4")).Rows.Count);
     }
 
     [Fact]
     public async Task Registered_ids_come_in_pages_and_a_big_list_starts_folded()
     {
+        const int pageSize = 50; // the admin list size setting's default
         using var env = new RedeemEnv();
-        for (var i = 0; i < AdminGiftRedeemController.PlayersPageSize + 5; i++)
+        for (var i = 0; i < pageSize + 5; i++)
             await AddPlayerAsync(env, (100000000 + i).ToString(System.Globalization.CultureInfo.InvariantCulture), minutesAgo: i);
         var owner = await AdminSession.SignedInAsync(env.Site);
 
         var (first, rows) = await PlayersAsync(owner);
-        Assert.Equal(AdminGiftRedeemController.PlayersPageSize, rows.Count);
+        Assert.Equal(pageSize, rows.Count);
         Assert.Equal("100000000", rows[0]);
         Assert.Contains("data-players-pager", first);
-        Assert.Contains("href=\"/admin/gift-redeem?pp=2#players\" rel=\"next\"", first);
+        var older = Regex.Match(first, "rel=\"next\" href=\"(/admin/gift-redeem[?]before=[0-9]+-100000049#players)\"");
+        Assert.True(older.Success, "an Older link on the first page");
+        Assert.DoesNotContain("data-pager-newer", first);
         Assert.Matches("<details class=\"kc-panel kc-fold\" data-players-fold", first); // closed: no open attribute
 
-        var (second, rows2) = await PlayersAsync(owner, "?pp=2");
+        var (second, rows2) = await PlayersAsync(owner, older.Groups[1].Value["/admin/gift-redeem".Length..].Replace("#players", ""));
         Assert.Equal(5, rows2.Count);
-        Assert.Equal("100000104", rows2[^1]);
-        Assert.Contains("href=\"/admin/gift-redeem#players\" rel=\"prev\"", second);
+        Assert.Equal("100000050", rows2[0]);
+        Assert.Equal("100000054", rows2[^1]);
+        Assert.Contains("href=\"/admin/gift-redeem#players\"", second); // Newest
+        Assert.DoesNotContain("data-pager-older", second);
 
-        // Filters and pages travel together, and a page past the end is simply empty.
-        Assert.Single((await PlayersAsync(owner, "?pq=104&pp=1")).Rows);
-        Assert.Empty((await PlayersAsync(owner, "?pp=9")).Rows);
+        // Filters and cursors travel together, and a cursor past the end is simply empty.
+        Assert.Single((await PlayersAsync(owner, "?pq=054")).Rows);
+        Assert.Empty((await PlayersAsync(owner, "?before=1-100000000")).Rows);
     }
 
     [Fact]
@@ -150,16 +155,15 @@ public partial class RedeemListFilterTests
     }
 
     [Theory]
-    [InlineData(null, null, null, null, false)]
-    [InlineData("  ", "", "", "0", false)]
-    [InlineData("x", null, null, null, true)]
-    [InlineData(null, "paused", null, null, true)]
-    [InlineData(null, null, "sync", "3", true)]
-    public void Player_filter_reads_only_known_values(string? q, string? state, string? source, string? page, bool any)
+    [InlineData(null, null, null, false)]
+    [InlineData("  ", "", "", false)]
+    [InlineData("x", null, null, true)]
+    [InlineData(null, "paused", null, true)]
+    [InlineData(null, null, "sync", true)]
+    public void Player_filter_reads_only_known_values(string? q, string? state, string? source, bool any)
     {
-        var f = PlayerListFilter.From(q, state, source, page);
+        var f = PlayerListFilter.From(q, state, source);
         Assert.Equal(any, f.Any);
-        Assert.True(f.Page >= 1);
     }
 
     [Fact]

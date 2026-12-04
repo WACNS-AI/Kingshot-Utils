@@ -1,8 +1,10 @@
 using System.Text;
+using Dapper;
 using Kingshot_Utils.Access;
 using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Admin;
 using Kingshot_Utils.Data;
+using Kingshot_Utils.Paging;
 using Kingshot_Utils.Settings;
 
 namespace Kingshot_Utils.Audit;
@@ -27,17 +29,8 @@ public sealed record AuditQuery(
     string? Actor = null,
     string? Ip = null,
     DateTime? FromUtc = null,
-    DateTime? ToUtc = null,
-    int Page = 1
-)
-{
-    public const int PageSize = 50;
-}
-
-public sealed record AuditPage(IReadOnlyList<AuditEntry> Rows, int Total, int Page)
-{
-    public int Pages => Math.Max(1, (Total + AuditQuery.PageSize - 1) / AuditQuery.PageSize);
-}
+    DateTime? ToUtc = null
+);
 
 /// <summary>
 /// Writes and reads <c>audit_log</c>. Writing never fails the request it describes: a database error is logged and swallowed.
@@ -129,7 +122,7 @@ public sealed class AuditLog(IMySqlDb db, ISiteSettingsService settings, TimePro
         }
     }
 
-    public async Task<AuditPage> SearchAsync(AuditQuery q, CancellationToken ct = default)
+    public async Task<KeysetPage<AuditEntry>> SearchAsync(AuditQuery q, KeysetRequest request, CancellationToken ct = default)
     {
         var where = new StringBuilder("WHERE 1=1");
         if (!string.IsNullOrWhiteSpace(q.Action))
@@ -143,8 +136,8 @@ public sealed class AuditLog(IMySqlDb db, ISiteSettingsService settings, TimePro
         if (q.ToUtc is not null)
             where.Append(" AND utc < @to");
 
-        var page = Math.Max(1, q.Page);
-        var args = new
+        var args = new DynamicParameters();
+        var named = new
         {
             action = q.Action is null ? null : SqlLike.Escape(q.Action.Trim()),
             actor = q.Actor is null ? null : SqlLike.Escape(q.Actor.Trim()),
@@ -152,19 +145,22 @@ public sealed class AuditLog(IMySqlDb db, ISiteSettingsService settings, TimePro
             ip = q.Ip?.Trim(),
             from = q.FromUtc,
             to = q.ToUtc,
-            skip = (page - 1) * AuditQuery.PageSize,
-            take = AuditQuery.PageSize,
         };
-        var total = await db.ExecuteScalarAsync<int>($"SELECT COUNT(*) FROM audit_log {where}", args, ct);
+        args.AddDynamicParams(named);
+        var total = await db.ExecuteScalarAsync<long>($"SELECT COUNT(*) FROM audit_log {where}", args, ct);
+        var (seek, order) = request.Seek("utc", "id", args);
+        args.Add("take", request.Take);
+        if (seek is not null)
+            where.Append($" AND {seek}");
         var rows = await db.QueryAsync<Row>(
             "SELECT id AS Id, utc AS Utc, actor_user_id AS ActorUserId, actor_name AS ActorName, actor_admin_cookie AS ActorAdminCookie, "
                 + $"ip AS Ip, action AS Action, target AS Target, details AS Details, outcome AS Outcome, trace_id AS TraceId FROM audit_log {where} "
-                + "ORDER BY id DESC LIMIT @skip, @take",
+                + $"ORDER BY {order} LIMIT @take",
             args,
             readOnly: true,
             ct: ct
         );
-        return new AuditPage(rows.Select(r => r.ToEntry()).ToList(), total, page);
+        return request.Finish(rows.Select(r => r.ToEntry()).ToList(), e => KeysetCursor.Format(e.Utc, e.Id)).WithTotal(total);
     }
 
     /// <summary>Every audit row written under <paramref name="traceId"/>, oldest first.</summary>

@@ -1,3 +1,4 @@
+@using Kingshot_Utils.Paging
 @using System.Globalization
 @using Kingshot_Utils.Features.GiftCodes
 @model CodeClaimsPageModel
@@ -44,17 +45,8 @@
                 </table>
             </div>
         }
-        <nav class="kc-actions" aria-label="@L["Admin.GiftRedeem.ClaimsPages"]">
-            @if (Model.Page > 1)
-            {
-                <a kc-button="secondary" kc-size="sm" href="/admin/gift-redeem/code/@Model.Progress.CodeId/claims?status=@Model.Status&amp;page=@(Model.Page - 1)">@L["Admin.GiftRedeem.ClaimsPrevious"]</a>
-            }
-            <span class="kc-small">@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.ClaimsPage"].Value, Model.Page, Num(Model.Count))</span>
-            @if (Model.HasNext)
-            {
-                <a kc-button="secondary" kc-size="sm" href="/admin/gift-redeem/code/@Model.Progress.CodeId/claims?status=@Model.Status&amp;page=@(Model.Page + 1)">@L["Admin.GiftRedeem.ClaimsNext"]</a>
-            }
-        </nav>
+        <p class="kc-small">@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.ClaimsCount"].Value, Num(Model.Count))</p>
+        <partial name="_Pager" model="PagerVm.ForKeyset(Model.Page)" />
     </section>
 </div>
 </div>
