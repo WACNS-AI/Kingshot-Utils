@@ -362,7 +362,7 @@ public class RefreshStatusTests
         var access = site.Services.GetRequiredService<FeatureAccessStore>();
         await access.SaveAsync("player.lookup", "off");
         var me = await UserSession.SignedInAsync(site, SignInFlowTests.Id("Google", "status-own-player"));
-        await site.Services.GetRequiredService<Kingshot_Utils.Accounts.GovernorLinkStore>().LinkAsync(me.UserId!.Value, Id);
+        await site.Services.GetRequiredService<Kingshot_Utils.Features.Accounts.GovernorLinkStore>().LinkAsync(me.UserId!.Value, Id);
         var url = "/refresh/status?resourceKey=";
 
         Assert.Equal(HttpStatusCode.OK, (await me.GetAsync(url + Uri.EscapeDataString(PlayerKey))).StatusCode);
@@ -434,7 +434,7 @@ public class RefreshStatusTests
         var me = await UserSession.SignedInAsync(site, SignInFlowTests.Id("Google", "status-own-home"));
         var other = await UserSession.SignedInAsync(site, SignInFlowTests.Id("Google", "status-other-home"));
         using (var scope = site.Services.CreateScope()) // the store is scoped
-            await scope.ServiceProvider.GetRequiredService<Kingshot_Utils.Accounts.UserHomeStore>().SetAsync(me.UserId!.Value, 1250, "QRS");
+            await scope.ServiceProvider.GetRequiredService<Kingshot_Utils.Features.Accounts.UserHomeStore>().SetAsync(me.UserId!.Value, 1250, "QRS");
 
         Assert.Equal(HttpStatusCode.OK, (await me.GetAsync(StatusUrl(new AllianceResource(1250, "QRS").Key))).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await me.GetAsync(StatusUrl(new KingdomResource(1250).Key))).StatusCode);

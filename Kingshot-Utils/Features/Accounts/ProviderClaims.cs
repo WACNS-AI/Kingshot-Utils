@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace Kingshot_Utils.Accounts;
+namespace Kingshot_Utils.Features.Accounts;
 
 /// <summary>JSON-to-claim mappers for the provider handlers, producing the exact strings <see cref="ExternalIdentity.FromPrincipal"/> reads.</summary>
 public static class ProviderClaims

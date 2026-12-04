@@ -1,8 +1,8 @@
 @using System.Globalization
-@using Kingshot_Utils.Controllers
+@using Kingshot_Utils.Features.Plans
 @model PlansPageModel
 @inject Kingshot_Utils.Localization.SafeSiteSettings SafeSettings
-@inject Kingshot_Utils.Accounts.CurrentVisitor Visitor
+@inject Kingshot_Utils.Features.Accounts.CurrentVisitor Visitor
 @{
     ViewData["Title"] = L["Plans.Title"].Value;
     ViewData[PageWidth.Key] = PageWidth.Reading;

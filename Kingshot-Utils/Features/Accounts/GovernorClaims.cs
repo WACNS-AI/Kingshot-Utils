@@ -3,7 +3,7 @@ using Dapper;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Paging;
 
-namespace Kingshot_Utils.Accounts;
+namespace Kingshot_Utils.Features.Accounts;
 
 public enum GovernorClaimStatus
 {

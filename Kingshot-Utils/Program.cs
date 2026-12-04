@@ -2,7 +2,7 @@ using System.Text.Encodings.Web;
 using System.Text.Unicode;
 using AspNet.Security.OAuth.Discord;
 using Kingshot_Utils.Access;
-using Kingshot_Utils.Accounts;
+using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Admin;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Diagnostics;
@@ -13,6 +13,7 @@ using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Features.History;
 using Kingshot_Utils.Features.Home;
 using Kingshot_Utils.Features.Kvk;
+using Kingshot_Utils.Features.Plans;
 using Kingshot_Utils.Features.Scout;
 using Kingshot_Utils.Localization;
 using Kingshot_Utils.MightPulse;
@@ -161,32 +162,18 @@ builder
             o.ClaimActions.MapCustomJson("picture", ProviderClaims.FacebookPicture);
         }
     );
-builder.Services.AddSingleton<AuthProviderStore>();
-builder.Services.AddSingleton<ProviderOptionsSetup>();
-builder.Services.AddSingleton<IPostConfigureOptions<GoogleOptions>>(sp => sp.GetRequiredService<ProviderOptionsSetup>());
-builder.Services.AddSingleton<IPostConfigureOptions<DiscordAuthenticationOptions>>(sp => sp.GetRequiredService<ProviderOptionsSetup>());
-builder.Services.AddSingleton<IPostConfigureOptions<FacebookOptions>>(sp => sp.GetRequiredService<ProviderOptionsSetup>());
+builder.Services.AddAccounts();
+builder.Services.AddPlans();
 builder.Services.TryAddSingleton(TimeProvider.System);
 builder.Services.AddHttpContextAccessor();
-builder.Services.AddScoped(sp => new CurrentVisitor(
-    sp.GetRequiredService<IHttpContextAccessor>().HttpContext?.User,
-    sp.GetRequiredService<PlanService>()
-));
-builder.Services.AddSingleton<PlanService>();
-builder.Services.AddSingleton<UserDirectory>();
 builder.Services.AddSingleton<Kingshot_Utils.Access.FeatureAccessStore>();
 builder.Services.AddScoped<Kingshot_Utils.Access.IAccessService, Kingshot_Utils.Access.AccessService>();
 builder.Services.AddScoped<Kingshot_Utils.MightPulse.Storage.RefreshService>();
-builder.Services.AddScoped<Kingshot_Utils.Accounts.UserHomeStore>();
-builder.Services.AddSingleton<Kingshot_Utils.Accounts.GovernorLinkStore>();
-builder.Services.AddSingleton<Kingshot_Utils.Accounts.GovernorClaimStore>();
-builder.Services.AddScoped<Kingshot_Utils.Accounts.HomeKingdomResolver>();
 builder.Services.AddAdvisor();
 builder.Services.AddScoped<Kingshot_Utils.Access.BrowseOtherGate>();
 builder.Services.AddSingleton<LoginThrottle>();
 builder.Services.AddSingleton<Kingshot_Utils.Admin.BackupGate>();
 builder.Services.AddSingleton<Kingshot_Utils.Admin.IBackupExport, Kingshot_Utils.Admin.MySqlBackupExport>();
-builder.Services.AddSingleton<Kingshot_Utils.Accounts.AccountService>();
 builder.Services.AddScoped<AdminCredentialService>();
 builder.Services.AddSingleton<ISiteSettingsService, SiteSettingsService>();
 builder.Services.AddSingleton<SafeSiteSettings>();

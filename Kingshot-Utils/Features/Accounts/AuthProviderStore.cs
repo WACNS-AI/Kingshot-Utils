@@ -1,7 +1,7 @@
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Secrets;
 
-namespace Kingshot_Utils.Accounts;
+namespace Kingshot_Utils.Features.Accounts;
 
 public static class AuthProviders
 {

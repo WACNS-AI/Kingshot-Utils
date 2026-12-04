@@ -1,4 +1,4 @@
-using Kingshot_Utils.Accounts;
+using Kingshot_Utils.Features.Accounts;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Policy;

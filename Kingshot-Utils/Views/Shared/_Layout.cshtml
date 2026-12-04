@@ -2,12 +2,12 @@
 @using Microsoft.AspNetCore.Http.Extensions
 @using System.Globalization
 @using Kingshot_Utils.Features
-@inject Kingshot_Utils.Accounts.HomeKingdomResolver HomeResolver
-@inject Microsoft.Extensions.Logging.ILogger<Kingshot_Utils.Accounts.HomeKingdomResolver> LayoutLog
+@inject Kingshot_Utils.Features.Accounts.HomeKingdomResolver HomeResolver
+@inject Microsoft.Extensions.Logging.ILogger<Kingshot_Utils.Features.Accounts.HomeKingdomResolver> LayoutLog
 @inject SafeSiteSettings SiteSettings
 @inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider FileVersions
-@inject Kingshot_Utils.Accounts.CurrentVisitor Visitor
-@inject Kingshot_Utils.Accounts.AuthProviderStore AuthProviders
+@inject Kingshot_Utils.Features.Accounts.CurrentVisitor Visitor
+@inject Kingshot_Utils.Features.Accounts.AuthProviderStore AuthProviders
 @inject Kingshot_Utils.Access.IAccessService Access
 @{
     var site = await SiteSettings.GetAsync(Context.RequestAborted);
@@ -81,7 +81,7 @@
     IEnumerable<NavLink> Visible(NavTab tab) => tab.Links.Where(l => l.Section != "account" || Visitor.UserId is not null);
     // The player's own home kingdom (or the site's); no home means no chip.
     // A failed lookup only costs the chip: the page still renders. An aborted request is not a failure and is rethrown.
-    Kingshot_Utils.Accounts.HomeChoice? home = null;
+    Kingshot_Utils.Features.Accounts.HomeChoice? home = null;
     try
     {
         home = await HomeResolver.ResolveAsync(Context.RequestAborted);

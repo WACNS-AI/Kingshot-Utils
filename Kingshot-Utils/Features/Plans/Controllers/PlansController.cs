@@ -1,8 +1,8 @@
 using Kingshot_Utils.Access;
-using Kingshot_Utils.Accounts;
+using Kingshot_Utils.Features.Accounts;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Kingshot_Utils.Controllers;
+namespace Kingshot_Utils.Features.Plans.Controllers;
 
 /// <summary>
 /// Public Plans page (hidden with the rest of the site when it is behind sign-in). Shows names, prices, limits and the
@@ -60,9 +60,3 @@ public sealed class PlansController(PlanService plans, CurrentVisitor visitor, F
         return result;
     }
 }
-
-public sealed record PlansPageModel(
-    IReadOnlyList<Plan> Plans,
-    int? CurrentPlanId,
-    IReadOnlyDictionary<int, IReadOnlyList<string>> PerkKeys
-);

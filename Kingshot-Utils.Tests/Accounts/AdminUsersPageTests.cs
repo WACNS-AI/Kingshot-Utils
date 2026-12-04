@@ -1,5 +1,6 @@
+using Kingshot_Utils.Features.Plans;
 using System.Net;
-using Kingshot_Utils.Accounts;
+using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Tests.Admin;
 using Kingshot_Utils.Tests.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;

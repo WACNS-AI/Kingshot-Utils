@@ -1,5 +1,6 @@
+using Kingshot_Utils.Features.Plans;
 using System.Globalization;
-using Kingshot_Utils.Accounts;
+using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Audit;
 using Kingshot_Utils.Features.Input;
 using Kingshot_Utils.Localization;
@@ -10,7 +11,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
-namespace Kingshot_Utils.Controllers;
+namespace Kingshot_Utils.Features.Accounts.Controllers;
 
 /// <summary>Sign-in with Google, Discord or Facebook, and the page where a person manages their linked logins.</summary>
 public sealed class AccountController(
@@ -482,40 +483,3 @@ public sealed class AccountController(
         return props;
     }
 }
-
-public sealed record SignInModel(IReadOnlyList<string> Providers, string ReturnUrl, string? Error);
-
-public sealed record EmailInUseModel(string Attempted, IReadOnlyList<string> ExistingProviders, IReadOnlyList<string> EnabledProviders);
-
-public sealed record AccountModel(
-    UserAccount User,
-    IReadOnlyList<string> AddableProviders,
-    string? Done,
-    string? Error,
-    Plan Plan,
-    DateTime? PlanEndsUtc,
-    (int Kid, string? Tag)? Home = null,
-    int? SiteHomeKid = null,
-    GovernorLink? Player = null
-)
-{
-    /// <summary>The ID the player just tried to link that another account holds (offered as a claim).</summary>
-    public string? HeldId { get; init; }
-
-    /// <summary>Claims are switched on and the owner's contact governor is set.</summary>
-    public bool ClaimsOpen { get; init; }
-
-    /// <summary>The owner's governor ID, to message in-game about a claim.</summary>
-    public string? ContactGovernorId { get; init; }
-
-    /// <summary>The page of the account's own claims shown on the account page.</summary>
-    public Paged<GovernorClaim> ClaimsPage { get; init; } = new([], 1, 1, 0);
-
-    public IReadOnlyList<GovernorClaim> Claims => ClaimsPage.Items;
-
-    /// <summary>Approved claims that recently took this account's player.</summary>
-    public IReadOnlyList<GovernorClaim> MovedAway { get; init; } = [];
-}
-
-/// <summary>The claim form for <see cref="GovernorId"/>. <see cref="Error"/> is a whitelisted code from the last try.</summary>
-public sealed record ClaimPageModel(string GovernorId, string ContactGovernorId, int MaxKb, string? Error);

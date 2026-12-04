@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Kingshot_Utils.Accounts;
+namespace Kingshot_Utils.Features.Accounts;
 
 /// <summary>Avatar URLs come from providers unvalidated; only an absolute https URL is ever rendered.</summary>
 public static class AvatarUrl

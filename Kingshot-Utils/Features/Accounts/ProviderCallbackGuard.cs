@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.OAuth;
 
-namespace Kingshot_Utils.Accounts;
+namespace Kingshot_Utils.Features.Accounts;
 
 /// <summary>
 /// Answers 404 on the callback path of a provider that is switched off. The OAuth handlers are always registered, so without

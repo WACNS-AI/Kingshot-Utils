@@ -2,7 +2,7 @@ using Dapper;
 using Kingshot_Utils.Data;
 using MySqlConnector;
 
-namespace Kingshot_Utils.Accounts;
+namespace Kingshot_Utils.Features.Accounts;
 
 /// <summary>An account's own governor. Never verified: it is shown as "Your player", never as proof of ownership.</summary>
 public sealed record GovernorLink(long UserId, string GovernorId, DateTime LinkedUtc);

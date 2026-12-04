@@ -5,7 +5,7 @@ using System.Text;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 
-namespace Kingshot_Utils.Accounts;
+namespace Kingshot_Utils.Features.Accounts;
 
 /// <summary>
 /// Keeps the site cookie honest: at most every five minutes it re-reads the account's security stamp, so a ban, a deletion or a

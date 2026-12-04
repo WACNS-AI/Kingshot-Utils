@@ -2,7 +2,7 @@ using Dapper;
 using Kingshot_Utils.Data;
 using MySqlConnector;
 
-namespace Kingshot_Utils.Accounts;
+namespace Kingshot_Utils.Features.Accounts;
 
 public sealed record UserLogin(string Provider, string? Email, bool EmailVerified, DateTime CreatedUtc);
 

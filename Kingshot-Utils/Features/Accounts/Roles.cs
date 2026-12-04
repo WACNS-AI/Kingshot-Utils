@@ -1,4 +1,4 @@
-namespace Kingshot_Utils.Accounts;
+namespace Kingshot_Utils.Features.Accounts;
 
 public static class Roles
 {

@@ -1,6 +1,6 @@
 using System.Security.Claims;
 
-namespace Kingshot_Utils.Accounts;
+namespace Kingshot_Utils.Features.Accounts;
 
 /// <summary>What an OAuth provider told us about the person who just signed in.</summary>
 public sealed record ExternalIdentity(

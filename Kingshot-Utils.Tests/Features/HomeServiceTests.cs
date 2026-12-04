@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Security.Claims;
 using Kingshot_Utils.Access;
-using Kingshot_Utils.Accounts;
+using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Events;
 using Kingshot_Utils.Features;
 using Kingshot_Utils.Features.Alliances;
@@ -56,10 +56,10 @@ public class HomeServiceTests
     {
         var options = Options.Create(new MightPulseOptions());
         return new HomeService(
-            new Kingshot_Utils.Accounts.HomeKingdomResolver(
+            new Kingshot_Utils.Features.Accounts.HomeKingdomResolver(
                 new MemorySettings(settings),
-                new Kingshot_Utils.Accounts.CurrentVisitor(null),
-                new Kingshot_Utils.Accounts.UserHomeStore(null!)
+                new Kingshot_Utils.Features.Accounts.CurrentVisitor(null),
+                new Kingshot_Utils.Features.Accounts.UserHomeStore(null!)
             ),
             new AllianceService(fake, options),
             new KingdomService(fake, options),

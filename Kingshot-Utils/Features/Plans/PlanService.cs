@@ -1,7 +1,7 @@
 using Dapper;
 using Kingshot_Utils.Data;
 
-namespace Kingshot_Utils.Accounts;
+namespace Kingshot_Utils.Features.Plans;
 
 public sealed record Plan(
     int Id,

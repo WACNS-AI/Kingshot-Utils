@@ -1,7 +1,7 @@
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Settings;
 
-namespace Kingshot_Utils.Accounts;
+namespace Kingshot_Utils.Features.Accounts;
 
 /// <summary>The kingdom (and optional alliance tag) a page treats as home. <see cref="Personal"/>: the player chose it.</summary>
 public sealed record HomeChoice(int Kid, string? Tag, bool Personal);

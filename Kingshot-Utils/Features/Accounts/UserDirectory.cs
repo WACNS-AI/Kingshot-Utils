@@ -1,6 +1,6 @@
 using Kingshot_Utils.Data;
 
-namespace Kingshot_Utils.Accounts;
+namespace Kingshot_Utils.Features.Accounts;
 
 public sealed record UserListRow(
     long Id,

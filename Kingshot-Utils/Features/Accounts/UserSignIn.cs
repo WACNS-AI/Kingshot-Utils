@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 
-namespace Kingshot_Utils.Accounts;
+namespace Kingshot_Utils.Features.Accounts;
 
 /// <summary>Builds the site-cookie principal for an account and signs it in. The one place the cookie's claims are defined.</summary>
 public static class UserSignIn

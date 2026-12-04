@@ -1,8 +1,9 @@
+using Kingshot_Utils.Features.Plans;
 using System.Globalization;
 using System.Security.Claims;
 using Kingshot_Utils.Admin;
 
-namespace Kingshot_Utils.Accounts;
+namespace Kingshot_Utils.Features.Accounts;
 
 /// <summary>
 /// Who is making this request, read from the authenticated principal. The owner's break-glass Admin cookie counts as
