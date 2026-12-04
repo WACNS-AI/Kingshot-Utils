@@ -12,6 +12,8 @@ public static class AdminSiteServiceCollectionExtensions
         services.AddScoped<AdminOverviewService>();
         services.AddScoped<JobControl>();
         services.AddSingleton<BannedUserStore>();
+        services.AddSingleton<Kingshot_Utils.Admin.BackupGate>();
+        services.AddSingleton<Kingshot_Utils.Admin.IBackupExport, Kingshot_Utils.Admin.MySqlBackupExport>();
         return services;
     }
 }

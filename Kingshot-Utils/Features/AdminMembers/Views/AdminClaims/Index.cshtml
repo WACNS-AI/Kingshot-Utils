@@ -8,6 +8,7 @@
     var f = Model.Form;
     string Iso(DateTime d) => d.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", inv);
     string Plain(DateTime d) => d.ToString("yyyy-MM-dd HH:mm", inv) + " UTC";
+    var foldAt = await ListFolds.RowsAsync();
     bool Bad(string name) => Model.Errors.Contains(name);
     string? RangeError(string name)
     {
@@ -136,17 +137,16 @@
         }
     </section>
 
-    <section class="kc-panel" aria-labelledby="claims-decided">
-        <header class="kc-panel-head">
-            <h2 class="kc-panel-title" id="claims-decided">@L["Admin.Claims.Decided"]</h2>
-        </header>
+    <details class="kc-panel kc-fold" id="claims-decided" open="@ListFolds.IsOpen(Model.Decided.Count, foldAt)" data-decided-fold>
+        <partial name="Kc/_FoldHeading" model='(L["Admin.Claims.Decided"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.Claims.DecidedHint"].Value, Model.Decided.Count.ToString("N0", CultureInfo.CurrentCulture)), 2)' />
+        <div class="kc-fold-body">
         @if (Model.Decided.Count == 0)
         {
             <partial name="Kc/_EmptyState" model="emptyDecided" />
         }
         else
         {
-            <div class="kc-table-wrap" role="region" aria-labelledby="claims-decided" tabindex="0">
+            <div class="kc-table-wrap" role="region" aria-label="@L["Admin.Claims.Decided"]" tabindex="0">
                 <table class="kc-table">
                     <thead>
                     <tr>
@@ -182,7 +182,8 @@
                 </table>
             </div>
         }
-    </section>
+        </div>
+    </details>
 
     <section class="kc-panel" aria-labelledby="claims-settings">
         <header class="kc-panel-head">

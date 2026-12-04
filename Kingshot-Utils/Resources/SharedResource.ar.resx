@@ -784,6 +784,7 @@
   <data name="Admin.Reset.Done.nopassword" xml:space="preserve"><value>لم تتم إعادة الضبط: لا توجد على الخادم كلمة مرور أولية للمالك (Admin__InitialPassword)، فبعد إعادة ضبط المصنع لن يستطيع أحد تسجيل الدخول كمالك. عيّنها على الخادم، وأعد تشغيل الموقع، ثم حاول مرة أخرى.</value></data>
   <data name="Admin.Reset.Done.factory" xml:space="preserve"><value>تمت إعادة ضبط المصنع. يُعاد تشغيل الموقع الآن وسيبني قاعدة بياناته من جديد.</value></data>
   <data name="Admin.Reset.Kept.Heading" xml:space="preserve"><value>ما يبقى دائمًا</value></data>
+  <data name="Admin.Reset.Kept.Hint" xml:space="preserve"><value>الجداول: {0}</value></data>
   <data name="Admin.Reset.Kept.Help" xml:space="preserve"><value>تحتوي هذه الجداول على الأعضاء واشتراكاتهم (بما فيها التسجيل في الاستبدال التلقائي) وإعدادات الموقع وقائمة إزالة اللاعبين. لا تمسحها أي من المجموعات أعلاه.</value></data>
   <data name="Admin.Reset.Factory.Title" xml:space="preserve"><value>خطر: إعادة ضبط المصنع</value></data>
   <data name="Admin.Reset.Factory.Help" xml:space="preserve"><value>تحذف إعادة ضبط المصنع كل شيء، بما في ذلك الأعضاء واشتراكاتهم والإعدادات والمفاتيح. لا يبقى إلا قائمة إزالة اللاعبين حتى لا يعود اللاعبون المُزالون.</value></data>
@@ -1004,6 +1005,7 @@
   <data name="Admin.Blocking.MessageLabel" xml:space="preserve"><value>ما يراه الزوار المحظورون</value></data>
   <data name="Admin.Blocking.MessageHelp" xml:space="preserve"><value>اتركه فارغًا لاستخدام الرسالة المدمجة بالعربية والإنجليزية. حتى 280 حرفًا.</value></data>
   <data name="Admin.Blocking.Accounts" xml:space="preserve"><value>الحسابات المحظورة</value></data>
+  <data name="Admin.Blocking.AccountsHint" xml:space="preserve"><value>الحسابات: {0}</value></data>
   <data name="Admin.Blocking.AccountsHelp" xml:space="preserve"><value>احظر الحسابات من الإدارة ← المستخدمون. يُسجَّل خروج الحساب المحظور ولا يمكنه تسجيل الدخول.</value></data>
   <data name="Admin.Blocking.NoAccounts" xml:space="preserve"><value>لا توجد حسابات محظورة.</value></data>
   <data name="Admin.Blocking.Unban" xml:space="preserve"><value>إلغاء الحظر</value></data>
@@ -1334,6 +1336,7 @@
   <data name="Admin.Removals.Accept" xml:space="preserve"><value>قبول</value></data>
   <data name="Admin.Removals.Reject" xml:space="preserve"><value>رفض</value></data>
   <data name="Admin.Removals.Removed" xml:space="preserve"><value>اللاعبون المحذوفون</value></data>
+  <data name="Admin.Removals.RemovedHint" xml:space="preserve"><value>اللاعبون: {0}</value></data>
   <data name="Admin.Removals.UndoHelp" xml:space="preserve"><value>التراجع يسمح للموقع بحفظ اللاعب من جديد. النسخ التي حُذفت عند القبول لا تعود.</value></data>
   <data name="Admin.Removals.RemovedEmpty" xml:space="preserve"><value>لم يُحذف أي لاعب.</value></data>
   <data name="Admin.Removals.Uid" xml:space="preserve"><value>UID</value></data>
@@ -1382,6 +1385,7 @@
   <data name="Admin.GiftCodes.Published" xml:space="preserve"><value>نُشر</value></data>
   <data name="Admin.GiftCodes.End" xml:space="preserve"><value>إنهاء</value></data>
   <data name="Admin.GiftCodes.Inactive" xml:space="preserve"><value>انتهت مؤخرًا</value></data>
+  <data name="Admin.GiftCodes.InactiveHint" xml:space="preserve"><value>الرموز: {0}</value></data>
   <data name="Admin.GiftCodes.InactiveHelp" xml:space="preserve"><value>رموز منتهية أو منتهية الصلاحية أو مرفوضة. إضافتها من جديد تعيدها إلى القائمة.</value></data>
   <data name="Admin.GiftCodes.Status.Pending" xml:space="preserve"><value>بانتظار المراجعة</value></data>
   <data name="Admin.GiftCodes.Status.Active" xml:space="preserve"><value>فعّال</value></data>
@@ -1389,6 +1393,7 @@
   <data name="Admin.GiftCodes.Status.Rejected" xml:space="preserve"><value>مرفوض</value></data>
   <data name="Admin.GiftCodes.Status.Expired" xml:space="preserve"><value>منتهي الصلاحية</value></data>
   <data name="Admin.GiftCodes.Sources" xml:space="preserve"><value>المصادر</value></data>
+  <data name="Admin.GiftCodes.SourcesHint" xml:space="preserve"><value>المصادر: {0}، المتعثرة: {1}</value></data>
   <data name="Admin.GiftCodes.SourcesHelp" xml:space="preserve"><value>صفحات عامة تعرض الرموز. الموقع الذي يمنع القراءة الآلية (رفض أو صفحة تحقق أو ملف robots.txt) يُعلَّم بأنه غير متاح ويُتخطّى، ولا يحاول الموقع الالتفاف عليه أبدًا.</value></data>
   <data name="Admin.GiftCodes.SourceName" xml:space="preserve"><value>الاسم</value></data>
   <data name="Admin.GiftCodes.SourceState" xml:space="preserve"><value>الحالة</value></data>
@@ -1418,6 +1423,7 @@
   <data name="Admin.GiftCodes.MarkersHelp" xml:space="preserve"><value>لطريقة "قائمة تحت عنوان": نص العنوان كما هو فوق الرموز الفعّالة، والعنوان التالي (مثل "Expired codes").</value></data>
   <data name="Admin.GiftCodes.TrustedHelp" xml:space="preserve"><value>موثوق: انشر رموزه دون مراجعة</value></data>
   <data name="Admin.GiftCodes.Runs" xml:space="preserve"><value>سجل الفحص</value></data>
+  <data name="Admin.GiftCodes.RunsHint" xml:space="preserve"><value>التشغيلات: {0}</value></data>
   <data name="Admin.GiftCodes.CheckNow" xml:space="preserve"><value>افحص المصادر الآن</value></data>
   <data name="Admin.GiftCodes.RunsEmpty" xml:space="preserve"><value>لم يجرِ أي فحص بعد.</value></data>
   <data name="Admin.GiftCodes.RunStarted" xml:space="preserve"><value>البدء</value></data>
@@ -1543,6 +1549,7 @@
   <data name="Admin.GiftRedeem.Pause" xml:space="preserve"><value>إيقاف مؤقت</value></data>
   <data name="Admin.GiftRedeem.Resume" xml:space="preserve"><value>استئناف</value></data>
   <data name="Admin.GiftRedeem.Progress" xml:space="preserve"><value>التقدم لكل رمز</value></data>
+  <data name="Admin.GiftRedeem.ProgressHint" xml:space="preserve"><value>الرموز: {0}</value></data>
   <data name="Admin.GiftRedeem.ProgressPaused" xml:space="preserve"><value>متوقفة</value></data>
   <data name="Admin.GiftRedeem.ProgressPausedHint" xml:space="preserve"><value>بانتظار معرّفات أوقفتها؛ تُستكمل عند استئناف المعرّف.</value></data>
   <data name="Admin.GiftRedeem.ClaimsTitle" xml:space="preserve"><value>اللاعبون حسب رمز الهدية</value></data>
@@ -2171,6 +2178,7 @@
   <data name="Admin.BearHunt.NotImported" xml:space="preserve"><value>لا يُستورد</value></data>
   <data name="Admin.BearHunt.UpdatePreview" xml:space="preserve"><value>تحديث المعاينة</value></data>
   <data name="Admin.BearHunt.Preview" xml:space="preserve"><value>المعاينة</value></data>
+  <data name="Admin.BearHunt.PreviewHint" xml:space="preserve"><value>الصفوف: {0}، المتجاوزة: {1}</value></data>
   <data name="Admin.BearHunt.PreviewCounts" xml:space="preserve"><value>سيُستورد {0} من الصفوف، ويُتخطى {1}.</value></data>
   <data name="Admin.BearHunt.PreviewFirst" xml:space="preserve"><value>تُعرض أول {0} من الصفوف.</value></data>
   <data name="Admin.BearHunt.Line" xml:space="preserve"><value>السطر</value></data>
@@ -2318,6 +2326,7 @@
   <data name="Admin.Claims.Reject" xml:space="preserve"><value>رفض</value></data>
   <data name="Admin.Claims.RejectNote" xml:space="preserve"><value>السبب (يظهر لصاحب المطالبة)</value></data>
   <data name="Admin.Claims.Decided" xml:space="preserve"><value>ما بُتّ فيه مؤخرًا</value></data>
+  <data name="Admin.Claims.DecidedHint" xml:space="preserve"><value>الطلبات: {0}</value></data>
   <data name="Admin.Claims.DecidedEmpty" xml:space="preserve"><value>لم يُبتّ في شيء بعد.</value></data>
   <data name="Admin.Claims.Outcome" xml:space="preserve"><value>النتيجة</value></data>
   <data name="Admin.Claims.DecidedAt" xml:space="preserve"><value>تاريخ القرار</value></data>
@@ -2795,6 +2804,10 @@
   <data name="Admin.Settings.HistoryCountsCacheSeconds" xml:space="preserve"><value>مدة حفظ أعداد السجل (بالثواني)</value></data>
   <data name="Admin.Settings.HistoryCountsCacheSecondsHelp" xml:space="preserve"><value>المدة التي تحتفظ فيها صفحة السجل في لوحة الإدارة بأعداد صفوف جداول اللقطات قبل إعادة العد. تُحدَّث الأعداد فورًا عند حفظ لقطات جديدة أو إعادة ضبط البيانات. القيمة 0 تعني العد عند كل عرض. من 0 إلى 3600.</value></data>
   <data name="Admin.Error.HistoryCountsCacheSecondsRange" xml:space="preserve"><value>يجب أن تكون ثواني حفظ أعداد السجل عددًا صحيحًا من 0 إلى 3600.</value></data>
+  <data name="Admin.Settings.ListFoldRows" xml:space="preserve"><value>طيّ القوائم الأطول من (صفوف)</value></data>
+  <data name="Admin.ListFold.Count" xml:space="preserve"><value>الصفوف: {0}</value></data>
+  <data name="Admin.Settings.ListFoldRowsHelp" xml:space="preserve"><value>تبدأ القائمة الثانوية في صفحات الإدارة (الرموز غير الفعّالة، المصادر، التشغيلات، الطلبات المحسومة وغيرها) مطويّة إذا زادت صفوفها عن هذا العدد، ويظهر عدد الصفوف في رأسها. أما القائمة الأقصر فتبقى مفتوحة. وتُفتح القائمة تلقائيًا عند وجود تصفية أو بحث أو خطأ في نموذج أو أمر يحتاج إلى انتباه.</value></data>
+  <data name="Admin.Error.ListFoldRowsRange" xml:space="preserve"><value>يجب أن يكون عدد الصفوف الذي تُطوى بعده القائمة عددًا صحيحًا من 1 إلى 200.</value></data>
   <data name="Admin.Error.ClaimResultShownMinutesRange" xml:space="preserve"><value>يجب أن تكون دقائق عرض نتيجة الاستلام المنتهي عددًا صحيحًا من 1 إلى 120.</value></data>
   <data name="Kc.Field.Required" xml:space="preserve"><value>مطلوب</value></data>
   <data name="Kc.Loading" xml:space="preserve"><value>جارٍ التحميل…</value></data>
