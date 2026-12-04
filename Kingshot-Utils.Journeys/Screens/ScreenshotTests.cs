@@ -22,10 +22,15 @@ public sealed class ScreenshotTests(JourneySite site, Browser browser)
 
     private static readonly byte[] PngSignature = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
 
+    /// <summary>The width where the admin rail has just appeared and the pages go two columns.</summary>
+    private const int TabletWidth = 1024;
+
     private static readonly (int Width, string Language)[] Layouts =
     [
         (JourneyPage.PhoneWidth, "en"),
         (JourneyPage.PhoneWidth, "ar"),
+        (TabletWidth, "en"),
+        (TabletWidth, "ar"),
         (JourneyPage.DesktopWidth, "en"),
         (JourneyPage.DesktopWidth, "ar"),
     ];
@@ -37,6 +42,13 @@ public sealed class ScreenshotTests(JourneySite site, Browser browser)
         Directory.CreateDirectory(folder);
 
         var targets = ScreenList.Read(Path.Combine(AppContext.BaseDirectory, "Screens", "screens.txt"));
+        // SCREENS_MATCH narrows a run to the lines that contain one of the comma-separated texts (a redesign of one group re-captures only that group).
+        var only = Environment.GetEnvironmentVariable("SCREENS_MATCH");
+        if (!string.IsNullOrWhiteSpace(only))
+        {
+            var parts = only.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            targets = targets.Where(t => parts.Any(part => t.Path.Contains(part, StringComparison.Ordinal))).ToList();
+        }
         var values = PlaceholderValues(site.Seeded);
         var written = new List<(ScreenList.Target Target, string Slug, int Width, string Language, string File)>();
 
@@ -90,6 +102,10 @@ public sealed class ScreenshotTests(JourneySite site, Browser browser)
             ["kid"] = SeededSite.KingdomId.ToString(System.Globalization.CultureInfo.InvariantCulture),
             ["tag"] = SeededSite.AllianceTag,
             ["code"] = seeded.SignupCode,
+            ["eventid"] = seeded.EventId.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ["signupid"] = seeded.SignupId.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ["huntid"] = seeded.HuntId.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ["codeid"] = seeded.GiftCodeId.ToString(System.Globalization.CultureInfo.InvariantCulture),
         };
 
     /// <summary>Signs the visitor in for a <c>user:</c> or <c>owner:</c> line; a guest line is left as it is.</summary>
@@ -188,7 +204,7 @@ public sealed class ScreenshotTests(JourneySite site, Browser browser)
             </head>
             <body>
             <h1>Page screenshots</h1>
-            <p>Full-page captures at 390 px and 1280 px, in English and Arabic. Clocks are masked.</p>
+            <p>Full-page captures at 390 px, 1024 px and 1280 px, in English and Arabic. Clocks are masked.</p>
 
             """
         );
