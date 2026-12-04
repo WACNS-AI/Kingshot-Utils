@@ -2923,4 +2923,6 @@
   <data name="StyleGuide.Confirm.OpenTrigger" xml:space="preserve"><value>تشغيل الفحص</value></data>
   <data name="StyleGuide.Confirm.OpenQuestion" xml:space="preserve"><value>تشغيل فحص رموز الهدايا الآن؟ يبدأ أول فحص خلال دقيقة.</value></data>
   <data name="StyleGuide.Confirm.OpenYes" xml:space="preserve"><value>نعم، شغّله</value></data>
+  <data name="StyleGuide.Check.Rules" xml:space="preserve"><value>قرأتُ قواعد الفعالية</value></data>
+  <data name="StyleGuide.Check.RulesError" xml:space="preserve"><value>ضع علامة في هذا المربع لإتمام التسجيل.</value></data>
 </root>

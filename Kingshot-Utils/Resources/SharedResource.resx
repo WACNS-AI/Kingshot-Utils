@@ -2923,4 +2923,6 @@
   <data name="StyleGuide.Confirm.OpenTrigger" xml:space="preserve"><value>Turn on checks</value></data>
   <data name="StyleGuide.Confirm.OpenQuestion" xml:space="preserve"><value>Turn gift code checks on now? The first check runs within a minute.</value></data>
   <data name="StyleGuide.Confirm.OpenYes" xml:space="preserve"><value>Yes, turn on</value></data>
+  <data name="StyleGuide.Check.Rules" xml:space="preserve"><value>I have read the event rules</value></data>
+  <data name="StyleGuide.Check.RulesError" xml:space="preserve"><value>Tick this box to sign up.</value></data>
 </root>

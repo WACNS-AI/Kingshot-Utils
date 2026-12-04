@@ -279,11 +279,38 @@ textarea.kc-input {
   cursor: pointer;
 }
 
-.kc-check-hint {
+.kc-check-hint,
+.kc-check-error {
   grid-column: 2;
-  margin: calc(var(--ks-space-2) * -1) 0 var(--ks-space-2);
-  color: var(--ks-text-mute);
+  margin: 0 0 var(--ks-space-2);
   font-size: var(--ks-text-sm);
+}
+
+/* The first line under the label tucks up into the label's own 44px padding */
+.kc-check-label + .kc-check-hint,
+.kc-check-label + .kc-check-error {
+  margin-block-start: calc(var(--ks-space-2) * -1);
+}
+
+.kc-check-hint {
+  color: var(--ks-text-mute);
+}
+
+.kc-check-error {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ks-space-2);
+  color: var(--ks-enemy-text);
+  font-weight: 600;
+}
+
+.kc-check-error::before {
+  content: "";
+  flex: none;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 2px;
+  background: var(--ks-enemy);
 }
 
 /* The tick: a clipped square in dark ink, shown when checked */
