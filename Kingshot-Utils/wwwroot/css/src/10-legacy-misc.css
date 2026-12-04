@@ -360,10 +360,6 @@ a.chip::after {
   margin-block-start: 16px;
 }
 
-.admin-fold-list > .notice {
-  margin-block: 0 12px;
-}
-
 .admin-card > .admin-fold:first-child {
   border-block-start: 0;
 }
@@ -380,22 +376,6 @@ a.chip::after {
 .admin-card > .admin-fold:last-child > .admin-fold-body,
 .admin-card > form:last-child > .admin-fold:last-child > .admin-fold-body {
   padding-block-end: 0;
-}
-
-/* Feature access: the audience picker and its save button share a row. */
-.admin-access-form {
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  column-gap: 8px;
-  max-inline-size: 32rem;
-}
-
-.admin-access-form > .form-label {
-  grid-column: 1 / -1;
-}
-
-.admin-access-form > .admin-submit {
-  inline-size: auto;
 }
 
 /* Traffic: the less-used filters fold away under the period picker. */

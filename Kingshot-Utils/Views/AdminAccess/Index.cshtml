@@ -25,79 +25,92 @@
         </div>
     }
 
-    <section class="admin-card" aria-labelledby="access-signin" data-require-signin="@(Model.RequireSignIn ? "on" : "off")">
-    <div class="admin-card-head">
-        <h2 class="admin-card-title" id="access-signin">@L["Admin.Access.SignIn.Title"]
-            <span class="chip @(Model.RequireSignIn ? "chip--milestone" : "chip--info")">@L[Model.RequireSignIn ? "Admin.Controls.On" : "Admin.Controls.Off"]</span>
-        </h2>
-    </div>
-    <p class="meta admin-card-lede">@L["Admin.Access.SignIn.Help"]</p>
-    <p class="meta">@L["Admin.Access.SignIn.Public"]</p>
-    <div class="notice notice--warn">
-        <span class="notice-swatch" aria-hidden="true"></span>
-        <p class="notice-text">@L["Admin.Access.SignIn.Warning"]</p>
-    </div>
-    <form method="post" action="/admin/access/sign-in" class="admin-form">
-        @Html.AntiForgeryToken()
-        <input type="hidden" name="requireSignIn" value="@(Model.RequireSignIn ? "false" : "true")" />
-        <button type="submit" class="btn btn-primary admin-submit">@L[Model.RequireSignIn ? "Admin.Access.SignIn.TurnOff" : "Admin.Access.SignIn.TurnOn"]</button>
-    </form>
+    <section class="kc-panel" aria-labelledby="access-signin" data-require-signin="@(Model.RequireSignIn ? "on" : "off")">
+        <header class="kc-panel-head">
+            <h2 class="kc-panel-title" id="access-signin">@L["Admin.Access.SignIn.Title"]</h2>
+            <span class="kc-chip @(Model.RequireSignIn ? "" : "kc-chip--mute")">@L[Model.RequireSignIn ? "Admin.Controls.On" : "Admin.Controls.Off"]</span>
+        </header>
+        <div class="kc-stack">
+            <p class="kc-panel-lede">@L["Admin.Access.SignIn.Help"]</p>
+            <p class="kc-panel-lede">@L["Admin.Access.SignIn.Public"]</p>
+            <div class="notice notice--warn">
+                <span class="notice-swatch" aria-hidden="true"></span>
+                <p class="notice-text">@L["Admin.Access.SignIn.Warning"]</p>
+            </div>
+            <div class="kc-actions">
+                @if (Model.RequireSignIn)
+                {
+                    <form method="post" action="/admin/access/sign-in">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="requireSignIn" value="false" />
+                        <button type="submit" kc-button="primary">@L["Admin.Access.SignIn.TurnOff"]</button>
+                    </form>
+                }
+                else
+                {
+                    <kc-confirm trigger="@L["Admin.Access.SignIn.TurnOn"].Value" question="@L["Admin.Access.SignIn.TurnOnConfirm"].Value" variant="primary">
+                        <form method="post" action="/admin/access/sign-in">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="requireSignIn" value="true" />
+                            <button type="submit" kc-button="primary">@L["Admin.Access.SignIn.TurnOn"]</button>
+                        </form>
+                    </kc-confirm>
+                }
+            </div>
+        </div>
     </section>
 
-    <section class="admin-card" aria-labelledby="access-list">
-
-    <div class="admin-card-head">
-
-        <h2 class="admin-card-title" id="access-list">@L["Admin.Access.ListTitle"]</h2>
-
-    </div>
-
-    <p class="meta admin-card-lede">@L["Admin.Access.Help"]</p>
-
+    <section class="kc-panel" aria-labelledby="access-list">
+        <header class="kc-panel-head">
+            <h2 class="kc-panel-title" id="access-list">@L["Admin.Access.ListTitle"]</h2>
+        </header>
+        <p class="kc-panel-lede">@L["Admin.Access.Help"]</p>
     </section>
 
     @foreach (var group in Model.Features.GroupBy(x => x.Key.Split('.')[0]))
     {
-    <section class="admin-card" data-feature-group="@group.Key">
-    <div class="admin-card-head">
-        <h2 class="admin-card-title">@(L[$"Admin.Access.Group.{group.Key}"].ResourceNotFound ? group.Key : L[$"Admin.Access.Group.{group.Key}"].Value)</h2>
-    </div>
-    <ul class="admin-keys">
-        @foreach (var feature in group)
-        {
-            var id = "audience-" + feature.Key.Replace('.', '-');
-            var planKey = Audiences.PlanKeyOf(feature.Audience);
-            var orphan = planKey is not null && Model.Plans.All(p => p.Key != planKey);
-            <li class="admin-key admin-access" data-feature="@feature.Key" data-current="@feature.Audience">
-                <div class="admin-key-main">
-                    <strong class="admin-key-label">@L[$"Feature.{feature.Key}.Name"]</strong>
-                    <code dir="ltr">@feature.Key</code>
-                </div>
-                <p class="meta">@L[$"Feature.{feature.Key}.Description"]</p>
-                <form method="post" action="/admin/access/save" class="admin-form admin-access-form">
-                    @Html.AntiForgeryToken()
-                    <input type="hidden" name="featureKey" value="@feature.Key" />
-                    <label class="form-label" for="@id">@L["Admin.Access.Audience"]</label>
-                    <select class="form-select" id="@id" name="audience">
-                        <option value="everyone" selected="@(feature.Audience == Audiences.Everyone)">@L["Admin.Access.Audience.everyone"]</option>
-                        <option value="signed-in" selected="@(feature.Audience == Audiences.SignedIn)">@L["Admin.Access.Audience.signed-in"]</option>
-                        @foreach (var plan in Model.Plans)
-                        {
-                            <option value="plan:@plan.Key" selected="@(feature.Audience == Audiences.Plan(plan.Key))">@(plan.Enabled ? string.Format(L["Admin.Access.Audience.plan"].Value, plan.Name) : string.Format(L["Admin.Access.PlanHidden"].Value, string.Format(L["Admin.Access.Audience.plan"].Value, plan.Name)))</option>
-                        }
-                        @if (orphan)
-                        {
-                            <option value="@feature.Audience" selected>@string.Format(L["Admin.Access.Audience.missing"].Value, planKey)</option>
-                        }
-                        <option value="owner" selected="@(feature.Audience == Audiences.Owner)">@L["Admin.Access.Audience.owner"]</option>
-                        <option value="off" selected="@(feature.Audience == Audiences.Off)">@L["Admin.Access.Audience.off"]</option>
-                    </select>
-                    <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Access.Save"]</button>
-                </form>
-            </li>
-        }
-    </ul>
-    </section>
+        var groupTitle = L[$"Admin.Access.Group.{group.Key}"].ResourceNotFound ? group.Key : L[$"Admin.Access.Group.{group.Key}"].Value;
+        <section class="kc-panel" aria-labelledby="access-group-@group.Key" data-feature-group="@group.Key">
+            <header class="kc-panel-head">
+                <h2 class="kc-panel-title" id="access-group-@group.Key">@groupTitle</h2>
+            </header>
+            <ul class="kc-items">
+                @foreach (var feature in group)
+                {
+                    var id = "audience-" + feature.Key.Replace('.', '-');
+                    var planKey = Audiences.PlanKeyOf(feature.Audience);
+                    var orphan = planKey is not null && Model.Plans.All(p => p.Key != planKey);
+                    <li class="kc-item" data-feature="@feature.Key" data-current="@feature.Audience">
+                        <div class="kc-item-head">
+                            <strong class="kc-item-name">@L[$"Feature.{feature.Key}.Name"]</strong>
+                            <code dir="ltr">@feature.Key</code>
+                        </div>
+                        <p class="kc-panel-lede">@L[$"Feature.{feature.Key}.Description"]</p>
+                        <form method="post" action="/admin/access/save" class="kc-inline-form">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="featureKey" value="@feature.Key" />
+                            <kc-field label="@L["Admin.Access.Audience"].Value">
+                                <select id="@id" name="audience">
+                                    <option value="everyone" selected="@(feature.Audience == Audiences.Everyone)">@L["Admin.Access.Audience.everyone"]</option>
+                                    <option value="signed-in" selected="@(feature.Audience == Audiences.SignedIn)">@L["Admin.Access.Audience.signed-in"]</option>
+                                    @foreach (var plan in Model.Plans)
+                                    {
+                                        <option value="plan:@plan.Key" selected="@(feature.Audience == Audiences.Plan(plan.Key))">@(plan.Enabled ? string.Format(L["Admin.Access.Audience.plan"].Value, plan.Name) : string.Format(L["Admin.Access.PlanHidden"].Value, string.Format(L["Admin.Access.Audience.plan"].Value, plan.Name)))</option>
+                                    }
+                                    @if (orphan)
+                                    {
+                                        <option value="@feature.Audience" selected>@string.Format(L["Admin.Access.Audience.missing"].Value, planKey)</option>
+                                    }
+                                    <option value="owner" selected="@(feature.Audience == Audiences.Owner)">@L["Admin.Access.Audience.owner"]</option>
+                                    <option value="off" selected="@(feature.Audience == Audiences.Off)">@L["Admin.Access.Audience.off"]</option>
+                                </select>
+                            </kc-field>
+                            <button type="submit" kc-button="primary">@L["Admin.Access.Save"]</button>
+                        </form>
+                    </li>
+                }
+            </ul>
+        </section>
     }
 </div>
 </div>
