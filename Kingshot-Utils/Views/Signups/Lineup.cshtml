@@ -23,13 +23,18 @@
     }
 }
 
-<h1 class="page-title" dir="auto">@L["Lineup.PageTitle", name]</h1>
-<p class="kc-ev-meta">
-    <span class="event-time-label">@L["Events.Starts"]</span> @Html.LocalTime(UtcTime.Iso(ev.StartsUtc))
-    <span class="meta">(@ev.StartsUtc.ToString("yyyy-MM-dd HH:mm", inv) UTC)</span>
-</p>
-<p class="meta">@L["Lineup.HowMade"]</p>
-<p class="meta"><a href="/sign-ups/@ev.Code">@L["Lineup.BackToSignup"]</a></p>
+@{
+    Func<object?, IHtmlContent> back = @<a href="/sign-ups/@ev.Code">@L["Lineup.BackToSignup"]</a>;
+    Func<object?, IHtmlContent> facts =
+        @<text>
+            <p class="kc-ev-meta">
+                <span class="event-time-label">@L["Events.Starts"]</span> @Html.LocalTime(UtcTime.Iso(ev.StartsUtc))
+                <span class="meta">(@ev.StartsUtc.ToString("yyyy-MM-dd HH:mm", inv) UTC)</span>
+            </p>
+            <p class="meta">@L["Lineup.HowMade"]</p>
+        </text>;
+}
+<partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Lineup.PageTitle", name].Value) { Above = back(null), TitleDir = "auto", Below = facts(null) }' />
 
 <div class="kc-ev-teams">
     @foreach (var team in Model.Lineup.Teams)

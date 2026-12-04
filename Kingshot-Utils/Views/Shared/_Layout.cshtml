@@ -1,4 +1,5 @@
 @using Microsoft.AspNetCore.Http
+@using Microsoft.AspNetCore.Http.Extensions
 @using System.Globalization
 @using Kingshot_Utils.Features
 @inject Kingshot_Utils.Accounts.HomeKingdomResolver HomeResolver
@@ -22,6 +23,25 @@
     // Link preview (og: tags): pages set a one-line summary and an image; others get the site's own line.
     var description = ViewData[PreviewKeys.Description] as string ?? L["Preview.Site"].Value;
     var pageUrl = $"{Context.Request.Scheme}://{Context.Request.Host}{Context.Request.PathBase}{Context.Request.Path}";
+    // The page's one address for search engines: scheme, host and path as the visitor asked for them (the forwarded-headers
+    // middleware has already put Cloudflare's https back) and the query, because the query picks what a page shows (a scout
+    // type, a kingdom, a page of a list). Tracking tags, the culture and the one-time refresh flag are left out, and the rest
+    // is sorted, so the same page always names the same address. A status page shown in place of the page asked for (404,
+    // 429) names the address that was asked for.
+    var reExecuted = Context.Features.Get<Microsoft.AspNetCore.Diagnostics.IStatusCodeReExecuteFeature>();
+    var canonicalQuery = reExecuted is not null
+        ? QueryString.FromUriComponent(reExecuted.OriginalQueryString ?? "")
+        : Context.Request.QueryString;
+    var keptQuery = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(canonicalQuery.Value)
+        .Where(q => !q.Key.StartsWith("utm_", StringComparison.OrdinalIgnoreCase)
+            && q.Key.ToLowerInvariant() is not ("fbclid" or "gclid" or "culture" or "ui-culture" or "refreshed"))
+        .OrderBy(q => q.Key, StringComparer.Ordinal)
+        .SelectMany(q => q.Value.OrderBy(v => v, StringComparer.Ordinal).Select(v => new KeyValuePair<string, string?>(q.Key, v)));
+    var canonical = reExecuted is not null
+        ? UriHelper.BuildAbsolute(Context.Request.Scheme, Context.Request.Host, reExecuted.OriginalPathBase, reExecuted.OriginalPath, QueryString.Create(keptQuery))
+        : UriHelper.BuildAbsolute(Context.Request.Scheme, Context.Request.Host, Context.Request.PathBase, Context.Request.Path, QueryString.Create(keptQuery));
+    // Reading pages (forms, account, privacy, status) sit in the 48rem column; every other page uses the content maximum.
+    var reading = ViewData[Kingshot_Utils.Components.PageWidth.Key] is Kingshot_Utils.Components.PageWidth.Reading;
 
     var previewKeys = Context.Request.Path.Value?.TrimEnd('/').ToLowerInvariant() switch
     {
@@ -91,6 +111,7 @@
     <meta property="og:title" content="@(ViewData["Title"] as string ?? siteName)"/>
     <meta property="og:description" content="@description"/>
     <meta property="og:url" content="@pageUrl"/>
+    <link rel="canonical" href="@canonical"/>
     @{
         // A page's own image (a player's avatar, an alliance flag) wins; every other page shares the brand card.
         var ownImage = ViewData[PreviewKeys.Image] as string;
@@ -135,7 +156,7 @@
             <span class="brand-name">@siteName</span>
         </a>
 
-        <nav class="topnav" aria-label="@L["Nav.Main"]">
+        <nav class="topnav" aria-label="@L["Nav.Main.Header"]">
             @foreach (var tab in tabs)
             {
                 var items = Visible(tab).ToList();
@@ -146,15 +167,20 @@
                 }
                 else
                 {
-                    <details class="dropdown topnav-item">
-                        <summary class="topnav-link topnav-btn" data-tab="@tab.Id" aria-current="@tabCurrent">@L[tab.LabelKey]<span class="topnav-caret" aria-hidden="true"></span></summary>
-                        <ul class="dropdown-menu">
-                            @foreach (var item in items)
-                            {
-                                <li><a class="dropdown-item" href="@Url.Content("~" + item.Href)" data-nav="@item.Section" aria-current="@Current(item.Section)">@L[item.LabelKey]</a></li>
-                            }
-                        </ul>
-                    </details>
+                    @* A native popover: Escape and a click outside close it, one is open at a time, and the same links are in the
+                       More sheet below 1024px. site.js only places it under its button where CSS anchoring is missing. *@
+                    var popId = "nav-pop-" + tab.Id;
+                    <div class="topnav-item">
+                        <button type="button" class="topnav-link topnav-btn" popovertarget="@popId" aria-controls="@popId" aria-expanded="false" data-tab="@tab.Id" aria-current="@tabCurrent">@L[tab.LabelKey]<span class="topnav-caret" aria-hidden="true"></span></button>
+                        <div class="kc-pop topnav-pop" id="@popId" popover>
+                            <ul class="kc-pop-list">
+                                @foreach (var item in items)
+                                {
+                                    <li><a class="kc-pop-link" href="@Url.Content("~" + item.Href)" data-nav="@item.Section" aria-current="@Current(item.Section)">@L[item.LabelKey]</a></li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
                 }
             }
         </nav>
@@ -191,26 +217,28 @@
 
             @if (Visitor.UserId is not null)
             {
-                <details class="dropdown acct-menu" data-account-menu>
-                    <summary class="acct-btn" aria-label="@L["Auth.Nav.Menu"]: @Visitor.DisplayName">
+                <div class="acct-menu" data-account-menu>
+                    <button type="button" class="acct-btn" popovertarget="acct-pop" aria-controls="acct-pop" aria-expanded="false" aria-label="@L["Auth.Nav.Menu"]: @Visitor.DisplayName">
                         <partial name="_Avatar" model="@((Visitor.DisplayName, Visitor.AvatarUrl, "sm"))"/>
-                    </summary>
-                    <ul class="dropdown-menu dropdown-menu-end acct-dropdown">
-                        <li class="acct-dropdown-name" dir="auto">@Visitor.DisplayName</li>
-                        <li><a class="dropdown-item" href="~/account">@L["Auth.Nav.Account"]</a></li>
-                        <li><a class="dropdown-item" href="~/advisor">@L["Advisor.Title"]</a></li>
-                        @if (Visitor.IsOwner)
-                        {
-                            <li><a class="dropdown-item" href="~/admin" data-admin-link>@L["Auth.Nav.Admin"]</a></li>
-                        }
-                        <li>
-                            <form method="post" action="~/signout">
-                                @Html.AntiForgeryToken()
-                                <button type="submit" class="dropdown-item">@L["Auth.Nav.SignOut"]</button>
-                            </form>
-                        </li>
-                    </ul>
-                </details>
+                    </button>
+                    <div class="kc-pop acct-pop" id="acct-pop" popover>
+                        <p class="kc-pop-head" dir="auto">@Visitor.DisplayName</p>
+                        <ul class="kc-pop-list">
+                            <li><a class="kc-pop-link" href="~/account">@L["Auth.Nav.Account"]</a></li>
+                            <li><a class="kc-pop-link" href="~/advisor">@L["Advisor.Title"]</a></li>
+                            @if (Visitor.IsOwner)
+                            {
+                                <li><a class="kc-pop-link" href="~/admin" data-admin-link>@L["Auth.Nav.Admin"]</a></li>
+                            }
+                            <li>
+                                <form method="post" action="~/signout">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="kc-pop-link">@L["Auth.Nav.SignOut"]</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
             }
             else if (Visitor.IsOwner)
             {
@@ -240,56 +268,23 @@
     </div>
 }
 
-@if (chronicle is { Count: > 0 })
-{
-    <section class="chronicle" aria-labelledby="chronicle-title">
-        <h2 id="chronicle-title" class="chronicle-title">@L["Chronicle.Title"]</h2>
-        <ol class="chronicle-strip" tabindex="0" aria-labelledby="chronicle-title">
-            @foreach (var item in chronicle)
-            {
-                var kind = item.Kind.ToString().ToLowerInvariant();
-                var chipClass = $"chip chip--{kind}{(item.IsNew ? " chip--new" : "")}";
-                <li class="chronicle-item">
-                    @if (item.SafeHref(Url) is { } href)
-                    {
-                        <a class="@chipClass" href="@href">
-                            <span class="chip-swatch" aria-hidden="true"></span>
-                            <span class="visually-hidden">@L[$"Chronicle.Kind.{item.Kind}"]:</span>
-                            @if (item.WhenUtc is { } when)
-                            {
-                                <time class="chip-when" datetime="@when.ToString("O", CultureInfo.InvariantCulture)" data-local="date">@when.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</time>
-                            }
-                            <span class="chip-text" dir="auto">@item.Text</span>
-                        </a>
-                    }
-                    else
-                    {
-                        <span class="@chipClass">
-                            <span class="chip-swatch" aria-hidden="true"></span>
-                            <span class="visually-hidden">@L[$"Chronicle.Kind.{item.Kind}"]:</span>
-                            @if (item.WhenUtc is { } when)
-                            {
-                                <time class="chip-when" datetime="@when.ToString("O", CultureInfo.InvariantCulture)" data-local="date">@when.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</time>
-                            }
-                            <span class="chip-text" dir="auto">@item.Text</span>
-                        </span>
-                    }
-                </li>
-            }
-        </ol>
-    </section>
-}
-
-<main id="main" class="page" tabindex="-1">
+<main id="main" class="page@(reading ? " page--reading" : "")" tabindex="-1">
     @RenderBody()
 </main>
+
+@* The chronicle strip follows the page's h1 in reading order: the page header draws it under itself. A page without the
+   page header (the owner area) gets it here, after its content, so its heading never comes before the page's h1. *@
+@if (chronicle is { Count: > 0 } && !Context.Items.ContainsKey(Kingshot_Utils.Models.ChronicleItem.ShownItem))
+{
+    <partial name="_Chronicle" model="chronicle"/>
+}
 
 <footer class="site-footer">
     <p>@L["Footer.Unofficial"]</p>
     <p class="footer-links"><a href="~/plans">@L["Nav.Plans"]</a> <span aria-hidden="true">·</span> <a href="~/privacy">@L["Footer.Privacy"]</a></p>
 </footer>
 
-<nav class="tabbar" aria-label="@L["Nav.Main"]">
+<nav class="tabbar" aria-label="@L["Nav.Main.TabBar"]">
     @foreach (var tab in tabs.Where(t => t.Id != "more"))
     {
         <a class="tab" href="@Url.Content("~" + tab.Href)" data-tab="@tab.Id" aria-current="@(tab.Id == activeTab ? "page" : null)">
@@ -325,6 +320,23 @@
                         <li><a class="kc-more-link" href="@Url.Content("~" + item.Href)" data-nav="@item.Section" aria-current="@Current(item.Section)">@L[item.LabelKey]</a></li>
                     }
                 </ul>
+                @* The account menu's links that More does not already hold (Account and Admin are in its list above), so every link
+                   of the header's popovers is also reachable here, in a browser without popovers too. *@
+                @if (Visitor.UserId is not null)
+                {
+                    <section class="kc-more-group" aria-labelledby="kc-more-account" data-more-account>
+                        <h2 id="kc-more-account" class="kc-more-heading">@L["Auth.Nav.Menu"]</h2>
+                        <ul class="kc-more-list">
+                            <li><a class="kc-more-link" href="~/advisor">@L["Advisor.Title"]</a></li>
+                            <li>
+                                <form method="post" action="~/signout">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="kc-more-link">@L["Auth.Nav.SignOut"]</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </section>
+                }
             </div>
         </details>
     }

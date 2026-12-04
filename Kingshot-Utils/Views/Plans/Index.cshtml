@@ -5,21 +5,26 @@
 @inject Kingshot_Utils.Accounts.CurrentVisitor Visitor
 @{
     ViewData["Title"] = L["Plans.Title"].Value;
+    ViewData[PageWidth.Key] = PageWidth.Reading;
     var siteName = (await SafeSettings.GetAsync(Context.RequestAborted)).NameFor(CultureInfo.CurrentUICulture.Name);
     var currentName = Model.Plans.FirstOrDefault(p => p.Id == Model.CurrentPlanId)?.Name;
 }
 
 <section class="kc-hero plans" aria-labelledby="plans-title">
-    <h1 id="plans-title" class="page-title">@L["Plans.Title"]</h1>
-    <p>@L["Plans.Intro", siteName]</p>
-    @if (Visitor.UserId is null)
-    {
-        <p class="meta">@L["Kc7.Plans.SignInHint"]</p>
+    @{
+        Func<object?, IHtmlContent> who =
+            @<text>
+                @if (Visitor.UserId is null)
+                {
+                    <p class="meta">@L["Kc7.Plans.SignInHint"]</p>
+                }
+                else if (currentName is not null)
+                {
+                    <p><span>@L["Kc7.Plans.YourPlan"]</span> <strong dir="auto">@currentName</strong></p>
+                }
+            </text>;
     }
-    else if (currentName is not null)
-    {
-        <p><span>@L["Kc7.Plans.YourPlan"]</span> <strong dir="auto">@currentName</strong></p>
-    }
+    <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Plans.Title"].Value) { TitleId = "plans-title", Lede = L["Plans.Intro", siteName].Value, Below = who(null) }' />
 </section>
 
 <ul class="kc7-plans">

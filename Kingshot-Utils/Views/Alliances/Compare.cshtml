@@ -19,7 +19,7 @@
 
 <section class="kc-hero kc-rise" aria-labelledby="compare-title">
     <span class="kc-sheen" aria-hidden="true"></span>
-    <h1 id="compare-title" class="page-title">@L["Alliances.CompareTitle"]</h1>
+    <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Alliances.CompareTitle"].Value) { TitleId = "compare-title", Status = vm is null ? null : data.DataStatus }' />
 
     @if (vm is null)
     {
@@ -28,7 +28,6 @@
     else
     {
         var sides = new[] { vm.A, vm.B };
-        <partial name="_DataStatus" model="data.DataStatus" />
 
         <div class="sc-versus">
             @for (var i = 0; i < sides.Length; i++)

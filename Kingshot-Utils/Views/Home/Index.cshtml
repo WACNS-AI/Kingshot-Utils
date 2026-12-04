@@ -35,7 +35,7 @@
 
 @if (!Model.Configured)
 {
-    <h1 class="page-title">@L["Home.SearchTitle"]</h1>
+    <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Home.SearchTitle"].Value)' />
     <div class="notice notice--info home-setup kc-panel" data-state="not-configured">
         <span class="notice-swatch" aria-hidden="true"></span>
         @if (Visitor.IsOwner)
@@ -105,17 +105,17 @@
     return;
 }
 
-<div class="kc-home">
-<h1 class="visually-hidden">@L["Home.Title"]</h1>
-
-@if (Visitor.IsSignedIn && Visitor.UserId is not null)
-{
-    var kid = Inv(Model.Kid!.Value);
-    <p class="meta home-whose" data-home-personal="@(Model.Personal ? "true" : "false")">
-        @L[Model.Personal ? "Home.Whose.Yours" : "Home.Whose.Site", kid]
-        <a href="/account#acct-home">@L[Model.Personal ? "Home.Whose.Change" : "Home.Whose.Set"]</a>
-    </p>
+@{
+    // A signed-in visitor is told whose kingdom this is (theirs or the site's) and where to change it.
+    Func<object?, IHtmlContent> whose =
+        @<p class="meta home-whose" data-home-personal="@(Model.Personal ? "true" : "false")">
+            @L[Model.Personal ? "Home.Whose.Yours" : "Home.Whose.Site", Inv(Model.Kid!.Value)]
+            <a href="/account#acct-home">@L[Model.Personal ? "Home.Whose.Change" : "Home.Whose.Set"]</a>
+        </p>;
 }
+<partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Home.Title"].Value) { Below = Visitor.IsSignedIn && Visitor.UserId is not null ? whose(null) : null }' />
+
+<div class="kc-home">
 
 @* ---------------------------------------------------------------- the War Room: status, countdowns, KvK *@
 <div class="kc-home-main">

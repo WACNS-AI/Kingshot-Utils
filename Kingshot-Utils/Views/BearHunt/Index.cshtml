@@ -28,19 +28,21 @@
     }
 }
 
-<h1 class="page-title">@L["BearHunt.Title"]</h1>
-@if (Model.Intro is { } intro)
-{
-    <p class="lede" dir="auto" data-bearhunt-intro>@intro</p>
+@{
+    // The owner's own intro replaces the standard lede; it is their text, so it reads in its own direction.
+    Func<object?, IHtmlContent> below =
+        @<text>
+            @if (Model.Intro is { } intro)
+            {
+                <p class="kc-page-lede lede" dir="auto" data-bearhunt-intro>@intro</p>
+            }
+            @if (Model.CanManage)
+            {
+                <p class="meta"><a href="/admin/bear-hunt" data-bearhunt-manage>@L["BearHunt.Manage"]</a></p>
+            }
+        </text>;
 }
-else
-{
-    <p class="lede">@L["BearHunt.Lede"]</p>
-}
-@if (Model.CanManage)
-{
-    <p class="meta"><a href="/admin/bear-hunt" data-bearhunt-manage>@L["BearHunt.Manage"]</a></p>
-}
+<partial name="Kc/_PageHeader" model='new PageHeaderVm(L["BearHunt.Title"].Value) { Lede = Model.Intro is null ? L["BearHunt.Lede"].Value : null, Below = below(null) }' />
 
 @if (r.Hunts.Count == 0 && Model.Hunts.Total == 0)
 {

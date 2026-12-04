@@ -1,12 +1,12 @@
 @model ErrorViewModel
 @{
     ViewData["Title"] = L["Status.TakingTooLong.Title"].Value;
+    ViewData[PageWidth.Key] = PageWidth.Reading;
+    Func<object?, IHtmlContent> code = @<p class="kc7-status-code" aria-hidden="true">503</p>;
 }
 
 <div class="kc7-status kc-hero" data-status-page="503">
-    <p class="kc7-status-code" aria-hidden="true">503</p>
-    <h1 class="page-title">@L["Status.TakingTooLong.Title"]</h1>
-    <p class="lede">@L["Status.TakingTooLong.Body"]</p>
+    <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Status.TakingTooLong.Title"].Value) { Above = code(null), Lede = L["Status.TakingTooLong.Body"].Value }' />
     <p class="kc7-status-actions">
         @if (Model.RetryPath is { } retry)
         {

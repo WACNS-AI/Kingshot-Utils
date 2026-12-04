@@ -1,6 +1,6 @@
 @layer components {
 /* ------------------------------------------------------------- controls -- */
-/* Buttons, form fields, tables, the dropdown menus, the badge and the alert. Every control is at least 44px tall.
+/* Buttons, form fields, tables, the badge and the alert. Every control is at least 44px tall.
    A button reads its colours from --btn-* custom properties, so a page can recolour one with a few lines
    (see .acct-delete-btn, .plan-soon). */
 .btn {
@@ -179,7 +179,7 @@ fieldset:disabled .btn {
   appearance: none;
   background-color: var(--ks-panel);
   background-clip: padding-box;
-  border: 1px solid var(--ks-line);
+  border: 1px solid var(--ks-line-input);
   border-radius: var(--ks-radius);
   transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
 }
@@ -277,7 +277,7 @@ textarea.form-control-sm {
   background-repeat: no-repeat;
   background-position: right 0.75rem center;
   background-size: 16px 12px;
-  border: 1px solid var(--ks-line);
+  border: 1px solid var(--ks-line-input);
   border-radius: var(--ks-radius);
   transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
 }
@@ -367,7 +367,7 @@ textarea.form-control-sm {
   background-repeat: no-repeat;
   background-position: center;
   background-size: contain;
-  border: 1px solid var(--ks-line);
+  border: 1px solid var(--ks-line-input);
   print-color-adjust: exact;
 }
 
@@ -447,84 +447,6 @@ textarea.form-control-sm {
 .table-responsive {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
-}
-
-/* The menus behind the top navigation's multi-link tabs and the account button. They are <details> elements: the
-   <summary> is the button, the <ul class="dropdown-menu"> shows while the details is open. */
-.dropdown {
-  position: relative;
-}
-
-.dropdown > summary {
-  text-align: center;
-}
-
-.dropdown > summary::-webkit-details-marker {
-  display: none;
-}
-
-.dropdown-menu {
-  --dd-bg: var(--ks-panel);
-  --dd-border-color: var(--ks-line);
-  --dd-link-color: var(--ks-text);
-  --dd-link-hover-color: var(--ks-text);
-  --dd-link-hover-bg: var(--ks-panel-raised);
-  --dd-link-active-color: var(--ks-text);
-  --dd-link-active-bg: var(--ks-tint-info);
-  position: absolute;
-  inset-block-start: 100%;
-  inset-inline-start: 0;
-  z-index: var(--ks-z-popover);
-  display: none;
-  min-inline-size: 10rem;
-  padding: 0.5rem 0;
-  margin: 0;
-  margin-block-start: 0.125rem;
-  font-size: 1rem;
-  color: var(--ks-text);
-  text-align: start;
-  list-style: none;
-  background-color: var(--dd-bg);
-  background-clip: padding-box;
-  border: 1px solid var(--dd-border-color);
-  border-radius: var(--ks-radius);
-  box-shadow: var(--ks-shadow-raised);
-}
-
-.dropdown[open] > .dropdown-menu {
-  display: block;
-}
-
-.dropdown-menu-end {
-  inset-inline-start: auto;
-  inset-inline-end: 0;
-}
-
-.dropdown-item {
-  display: block;
-  inline-size: 100%;
-  padding: 0.6rem 1rem;
-  clear: both;
-  font-weight: 400;
-  color: var(--dd-link-color);
-  text-align: inherit;
-  text-decoration: none;
-  white-space: nowrap;
-  background-color: transparent;
-  border: 0;
-}
-
-.dropdown-item:hover,
-.dropdown-item:focus {
-  color: var(--dd-link-hover-color);
-  background-color: var(--dd-link-hover-bg);
-}
-
-.dropdown-item.active,
-.dropdown-item:active {
-  color: var(--dd-link-active-color);
-  text-decoration: none;
-  background-color: var(--dd-link-active-bg);
 }
 
 /* Small labels and banners */

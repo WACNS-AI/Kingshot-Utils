@@ -89,7 +89,7 @@
   gap: 4px;
   margin: 0 0 14px;
   color: var(--ks-text-mute);
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
 }
 
 .kc-lead {
@@ -102,7 +102,7 @@
 /* "None scheduled" is words, not a countdown: the body font and the reading direction, not the mono numbers */
 .kc-count-none {
   font-family: inherit;
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
   font-weight: 600;
   direction: inherit;
   unicode-bidi: normal;
@@ -217,7 +217,7 @@
   background: var(--ks-line);
   color: var(--ks-text-mute);
   font-family: var(--ks-font-mono);
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -287,7 +287,7 @@
   border-radius: var(--ks-radius);
   background: color-mix(in srgb, var(--ks-win) 12%, var(--ks-panel));
   color: var(--ks-text);
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
 }
 
 .kc-claim-result p {

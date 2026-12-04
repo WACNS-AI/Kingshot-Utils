@@ -16,7 +16,7 @@
 .shell-bar {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--ks-space-3);
   min-block-size: var(--ks-header-h);
   max-inline-size: var(--ks-content-max);
   margin-inline: auto;
@@ -72,7 +72,7 @@
 .shell-tools {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--ks-space-2);
   flex-shrink: 0;
 }
 
@@ -84,11 +84,11 @@
   min-block-size: 44px;
   padding-inline: 10px;
   border: 1px solid var(--ks-line-gold);
-  border-radius: var(--ks-radius);
+  border-radius: var(--ks-radius-md);
   background: color-mix(in srgb, var(--ks-panel) 80%, transparent);
   color: var(--ks-text);
   font-family: var(--ks-font-mono);
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
   font-weight: 600;
   white-space: nowrap;
   text-decoration: none;
@@ -110,10 +110,10 @@
   align-items: flex-end;
   justify-content: center;
   min-block-size: 44px;
-  padding-inline: 8px;
+  padding-inline: 10px;
   border: 1px solid var(--ks-line-gold);
-  border-radius: 6px;
-  font-size: var(--ks-text-sm);
+  border-radius: var(--ks-radius-md);
+  font-size: var(--ks-text-xs);
   line-height: 1.25;
   white-space: nowrap;
 }
@@ -142,11 +142,11 @@
   min-block-size: 44px;
   padding-block: 0;
   padding-inline: 10px 26px;
-  border: 1px solid var(--ks-line-gold);
-  border-radius: 6px;
+  border: 1px solid var(--ks-line-input);
+  border-radius: var(--ks-radius-md);
   color: var(--ks-text);
   font: inherit;
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
   font-weight: 500;
   cursor: pointer;
   /* SVG chevron, positioned at the inline end */
@@ -158,7 +158,7 @@
 }
 
 .lang-select:hover {
-  border-color: var(--ks-text-mute);
+  border-color: var(--ks-gold);
 }
 
 .lang-select option {
@@ -170,12 +170,12 @@
   margin-inline-start: 4px;
   min-block-size: 44px;
   padding-inline: 10px;
-  border: 1px solid var(--ks-line-gold);
-  border-radius: 6px;
+  border: 1px solid var(--ks-line-input);
+  border-radius: var(--ks-radius-md);
   background: transparent;
   color: var(--ks-text);
   font: inherit;
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
 }
 
 /* With scripts, a pointer choice switches at once; the button appears only after a keyboard change. */
@@ -242,6 +242,14 @@
   --chronicle-pad: max(var(--ks-gutter), calc((100% - var(--ks-content-max)) / 2 + var(--ks-gutter)));
 }
 
+/* Under a page header the band sits inside the page column: a framed strip instead of a full-width band. */
+.page .chronicle {
+  --chronicle-pad: var(--ks-space-4);
+  margin-block: 0 var(--ks-space-5);
+  border: 1px solid var(--ks-line);
+  border-radius: var(--ks-radius);
+}
+
 .chronicle-title {
   margin: 0 0 6px;
   padding-inline: var(--chronicle-pad);
@@ -301,7 +309,7 @@
   border-radius: var(--ks-radius-sm);
   background: var(--ks-panel);
   color: var(--ks-text);
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
   font-weight: 500;
   white-space: nowrap;
   text-decoration: none;
@@ -377,6 +385,11 @@ a.chip:hover .chip-text {
   padding-inline: var(--ks-gutter);
 }
 
+/* A reading page (forms, account, privacy, status): the 48rem column, centred, so lines and fields keep a readable length. */
+.page--reading {
+  max-inline-size: calc(var(--ks-reading-max) + 2 * var(--ks-gutter));
+}
+
 .page:focus {
   outline: none;
 }
@@ -403,7 +416,7 @@ a.chip:hover .chip-text {
 .section-head {
   margin-block: 20px 8px;
   color: var(--ks-text-mute);
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
   font-weight: 600;
   letter-spacing: var(--ks-tracking-label);
   text-transform: uppercase;
@@ -411,7 +424,7 @@ a.chip:hover .chip-text {
 
 .meta {
   color: var(--ks-text-mute);
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
 }
 
 /* Bidi isolation for user-supplied names. */
@@ -503,7 +516,7 @@ a.chip:hover .chip-text {
   padding-inline: var(--ks-gutter);
   border-block-start: 1px solid var(--ks-line);
   color: var(--ks-text-mute);
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
   line-height: 1.6;
 }
 
@@ -649,6 +662,21 @@ a.chip:hover .chip-text {
   text-decoration: none;
 }
 
+/* Sign out is a form button in the sheet: it reads as one more row. */
+button.kc-more-link {
+  inline-size: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: var(--ks-text-md);
+  text-align: start;
+  cursor: pointer;
+}
+
+.kc-more-list form {
+  margin: 0;
+}
+
 .kc-more-link:hover {
   background: var(--ks-panel-raised);
 }
@@ -657,6 +685,134 @@ a.chip:hover .chip-text {
   color: var(--ks-gold-bright);
   font-weight: 600;
   background: var(--ks-tint-gold);
+}
+
+/* ----------------------------------------------------------------- popovers -- */
+/* The menus behind the top navigation's multi-link tabs and the account button: native popovers (popover +
+   popovertarget), so Escape and a click outside close them and only one is open at a time, with no script. Each is a
+   raised sheet under its button: CSS anchor positioning places it where the browser has it; site.js places it where it
+   does not; with neither, it opens under the header at the end side. */
+.kc-pop {
+  position: fixed;
+  inset: auto;
+  inset-block-start: calc(var(--ks-header-h) + var(--ks-space-1));
+  inset-inline-end: var(--ks-gutter);
+  z-index: var(--ks-z-popover);
+  box-sizing: border-box;
+  min-inline-size: 12rem;
+  max-inline-size: min(20rem, calc(100vw - 2 * var(--ks-gutter)));
+  max-block-size: calc(100dvh - var(--ks-header-h) - var(--ks-space-5));
+  margin: 0;
+  padding: var(--ks-space-2);
+  overflow-y: auto;
+  border: 1px solid var(--ks-line-gold);
+  border-radius: var(--ks-radius);
+  background: var(--ks-panel);
+  color: var(--ks-text);
+  box-shadow: var(--ks-shadow-raised);
+  opacity: 1;
+  transform: none;
+  transition: opacity var(--ks-dur-fast) var(--ks-ease-out), transform var(--ks-dur-fast) var(--ks-ease-out);
+}
+
+@starting-style {
+  .kc-pop:popover-open {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* Placed by site.js where CSS anchoring is missing: it writes the button's edges into these properties. */
+.kc-pop[data-placed] {
+  inset-block-start: var(--kc-pop-top);
+  inset-inline-start: var(--kc-pop-start, auto);
+  inset-inline-end: var(--kc-pop-end, auto);
+}
+
+@supports (position-area: block-end) {
+  .kc-pop,
+  .kc-pop[data-placed] {
+    inset: auto;
+    margin-block-start: var(--ks-space-1);
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-inline;
+  }
+
+  /* The account menu hangs from the button's end edge, so it opens towards the page. */
+  .acct-pop,
+  .acct-pop[data-placed] {
+    position-area: block-end span-inline-start;
+  }
+
+  .topnav-btn[data-tab="scout"] { anchor-name: --kc-nav-scout; }
+  .topnav-btn[data-tab="events"] { anchor-name: --kc-nav-events; }
+  .topnav-btn[data-tab="more"] { anchor-name: --kc-nav-more; }
+  .acct-btn { anchor-name: --kc-acct; }
+  #nav-pop-scout { position-anchor: --kc-nav-scout; }
+  #nav-pop-events { position-anchor: --kc-nav-events; }
+  #nav-pop-more { position-anchor: --kc-nav-more; }
+  #acct-pop { position-anchor: --kc-acct; }
+}
+
+.kc-pop-head {
+  margin: 0 0 var(--ks-space-1);
+  padding: var(--ks-space-2) var(--ks-space-3);
+  border-block-end: 1px solid var(--ks-line);
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-xs);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.kc-pop-list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kc-pop-list form {
+  margin: 0;
+}
+
+.kc-pop-link {
+  display: flex;
+  align-items: center;
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding-inline: var(--ks-space-3);
+  border: 0;
+  border-radius: var(--ks-radius-md);
+  background: transparent;
+  color: var(--ks-text);
+  font: inherit;
+  font-size: var(--ks-text-md);
+  text-align: start;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.kc-pop-link:hover {
+  background: var(--ks-panel-raised);
+  color: var(--ks-gold-bright);
+}
+
+.kc-pop-link:focus-visible {
+  outline-offset: -2px;
+}
+
+/* The page you are on: gold, with the gold bar on its start edge that the tabs use under them. */
+.kc-pop-link[aria-current="page"] {
+  background: var(--ks-tint-gold);
+  color: var(--ks-gold-bright);
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--ks-gold);
+}
+
+.kc-pop-link[aria-current="page"]:dir(rtl) {
+  box-shadow: inset -3px 0 0 var(--ks-gold);
 }
 
 /* ------------------------------------------------------------- ≥ 768px -- */
@@ -670,8 +826,9 @@ a.chip:hover .chip-text {
   }
 }
 
-/* Keep the bottom navigation available until there is room for the full header. */
-@media (min-width: 1200px) {
+/* ------------------------------------------------------------ ≥ 1024px -- */
+/* From 1024px (tablets held sideways and up) the five destinations move into the header and the tab bar goes. */
+@media (min-width: 1024px) {
   .tabbar {
     display: none;
   }
@@ -680,23 +837,28 @@ a.chip:hover .chip-text {
     padding-block-end: 0;
   }
 
+  /* The name gives way first (it ends in an ellipsis) when the tools need the room; the tabs never shrink. */
   .brand {
-    flex-shrink: 0;
-    max-inline-size: min(20%, 16rem);
+    flex: 0 1 auto;
+    max-inline-size: none;
     margin-inline-end: 0;
   }
 
-  /* A destination with several pages opens a dropdown of them. */
+  .shell-tools {
+    margin-inline-start: auto;
+  }
+
+  /* The five destinations in one row; a destination with several pages opens a popover of them. */
   .topnav {
     display: flex;
-    flex: 1 1 0;
-    flex-wrap: wrap;
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
     align-items: stretch;
-    min-inline-size: 0;
-    gap: 0 2px;
-    margin-inline-start: 16px;
     align-self: stretch;
+    min-inline-size: 0;
+    gap: 0 var(--ks-space-1);
     margin-block: -6px;
+    margin-inline-start: var(--ks-space-4);
   }
 
   .topnav-item {
@@ -711,7 +873,7 @@ a.chip:hover .chip-text {
     align-items: center;
     gap: 6px;
     min-block-size: 44px;
-    padding-inline: 10px;
+    padding-inline: var(--ks-space-3);
     border: 0;
     background: none;
     color: var(--ks-text-mute);
@@ -723,32 +885,36 @@ a.chip:hover .chip-text {
     cursor: pointer;
   }
 
+  /* The underline that marks a tab: a line-gold hint on hover or while its menu is open, solid gold on the current one.
+     It sits on the header's bottom hairline. */
   .topnav-link::after,
   .topnav-btn::after {
     content: "";
     position: absolute;
-    inset-inline: 10px;
+    inset-inline: var(--ks-space-3);
     inset-block-end: 0;
-    block-size: 2px;
+    block-size: 3px;
+    border-start-start-radius: 2px;
+    border-start-end-radius: 2px;
     background: transparent;
-    transition: background-color 200ms var(--ks-ease-out);
+    transition: background-color var(--ks-dur) var(--ks-ease-out);
   }
 
   .topnav-link:hover,
   .topnav-btn:hover,
-  .topnav-item[open] > .topnav-btn,
-  .topnav-link[aria-current="page"],
-  .topnav-btn[aria-current="page"] {
+  .topnav-item:has(> .kc-pop:popover-open) > .topnav-btn:not([aria-current="page"]) {
     color: var(--ks-text);
   }
 
   .topnav-link[aria-current="page"],
   .topnav-btn[aria-current="page"] {
     color: var(--ks-gold-bright);
+    font-weight: 600;
   }
 
-  .topnav-link:hover::after,
-  .topnav-btn:hover::after {
+  .topnav-link:not([aria-current="page"]):hover::after,
+  .topnav-btn:not([aria-current="page"]):hover::after,
+  .topnav-item:has(> .kc-pop:popover-open) > .topnav-btn:not([aria-current="page"])::after {
     background: var(--ks-line-gold);
   }
 
@@ -757,37 +923,66 @@ a.chip:hover .chip-text {
     background: var(--ks-gold);
   }
 
+  .topnav-link:focus-visible,
+  .topnav-btn:focus-visible {
+    outline-offset: -4px;
+  }
+
   .topnav-caret {
     inline-size: 0;
     block-size: 0;
     border-inline: 4px solid transparent;
     border-block-start: 5px solid currentColor;
+    transition: transform var(--ks-dur-fast) var(--ks-ease-out);
   }
 
-  .topnav .dropdown-menu {
-    --dd-bg: var(--ks-panel);
-    --dd-border-color: var(--ks-line-gold);
-    --dd-link-color: var(--ks-text);
-    --dd-link-hover-color: var(--ks-gold-bright);
-    --dd-link-hover-bg: var(--ks-panel-raised);
-    --dd-link-active-color: var(--ks-gold-bright);
-    --dd-link-active-bg: var(--ks-tint-gold);
-  }
-
-  .topnav .dropdown-item {
-    display: flex;
-    align-items: center;
-    min-block-size: 44px;
-  }
-
-  .topnav .dropdown-item[aria-current="page"] {
-    font-weight: 600;
+  .topnav-item:has(> .kc-pop:popover-open) .topnav-caret {
+    transform: rotate(180deg);
   }
 
   .clock {
     flex-direction: row;
     align-items: center;
     gap: 10px;
+  }
+}
+
+/* 1024 to 1279px: the header holds the crest, five tabs and the tools on one row in both languages by dropping the
+   secondary pieces: the site name (the crest still links home and keeps the name for screen readers), the kingdom's
+   tag and the local-time line. They come back from 1280px. */
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .brand-name {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .brand {
+    column-gap: 0;
+  }
+
+  .kingdom-chip-tag,
+  .clock-local {
+    display: none;
+  }
+}
+
+/* A browser without popovers (older than 2024) opens no menus, so it keeps the tab bar at every width: its More sheet
+   holds the same links. */
+@supports not selector(:popover-open) {
+  .kc-pop {
+    display: none;
+  }
+
+  .tabbar {
+    display: grid;
+  }
+
+  body {
+    padding-block-end: calc(var(--ks-tabbar-h) + env(safe-area-inset-bottom, 0px));
   }
 }
 

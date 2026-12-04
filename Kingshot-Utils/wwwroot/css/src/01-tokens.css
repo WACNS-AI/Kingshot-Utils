@@ -15,7 +15,7 @@
   /* Text. --ks-on-gold is the dark ink used on gold buttons */
   --ks-text: #F1EBDD;
   --ks-text-mute: #BDB4A1;
-  --ks-text-faint: #8C8576;
+  --ks-text-faint: #968F80; /* 4.5:1 or better on the ground, the panel and the raised panel */
   --ks-on-gold: #1A1610;
 
   /* Gold and the semantic colours */
@@ -94,8 +94,7 @@
   --ks-font-display: "Cinzel", "Reem Kufi", serif;
   --ks-font-mono: "JetBrains Mono", ui-monospace, monospace;
   --ks-font-code: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; /* inline code and pre blocks keep the system stack: the display mono is wider and wraps table cells */
-  --ks-text-xs: 0.75rem;    /* 12px: the caption floor */
-  --ks-text-sm: 0.75rem;    /* 12px, and it stays 12px in Arabic, where --ks-text-xs grows to 13px; not an alias */
+  --ks-text-xs: 0.75rem;    /* 12px captions; 13px in Arabic (the Arabic floor, see the reach-and-read rules) */
   --ks-text-md: 0.9375rem;  /* 15px body */
   --ks-text-lg: 1.125rem;   /* 18px */
   --ks-text-xl: 1.5rem;     /* 24px */
@@ -108,6 +107,7 @@
   --ks-radius-sm: 4px;
   --ks-gutter: 16px;
   --ks-content-max: 1200px;
+  --ks-reading-max: 48rem; /* the reading width: forms, account, privacy, status pages */
   --ks-header-h: 56px;
   --ks-tabbar-h: 72px;
   --ks-rule: 4px;

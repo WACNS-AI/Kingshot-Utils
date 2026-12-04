@@ -8,7 +8,7 @@
 #   {tag}     the home alliance tag
 #   {code}    the seeded event's sign-up code
 #
-# Each path is saved at 390 x 844, 1024 x 800 and 1280 x 800, in en and ar: <slug>-<width>-<lang>.png.
+# Each path is saved at 390 x 844, 1024 x 768 and 1280 x 800, in en and ar: <slug>-<width>-<lang>.png.
 
 /
 /scout
@@ -21,6 +21,8 @@
 /gift-codes
 /plans
 /privacy
+/signin
+/status/404
 user:/account
 user:/advisor
 owner:/admin

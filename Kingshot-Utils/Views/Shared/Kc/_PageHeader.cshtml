@@ -1,15 +1,29 @@
-@* The page header: the top of every page and the home of its single h1. Optional eyebrow (where you are), the title, an
-   optional lede, optional actions on the end side, and the data-age line of a page that shows game data.
+@* The page header: the top of every page and the home of its single h1. An optional line above the title (a way back
+   up, a live state), an optional eyebrow (where you are), the title, an optional lede, lines under it, a picture at the
+   start, actions on the end side, and the data-age line of a page that shows game data.
    Usage: <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["X.Title"].Value) { Lede = L["X.Lede"].Value, Status = data.DataStatus }' />
-   Actions are any markup, usually one or two kc-button links: build them with a Razor template (see the style guide). *@
+   Actions, a title with markup, a picture or extra lines are Razor templates (Func<object?, IHtmlContent> x = @<text>…</text>).
+   It holds the h1 where the h1 was: as the first child of a hero that framed the title, otherwise first in the page (above
+   a hero that shows content). The chronicle strip, when a page has one, follows the header so its heading comes after the h1. *@
 @model PageHeaderVm
-<header class="kc-page-head">
+@{
+    var chronicle = ViewData[ChronicleItem.ViewDataKey] as IReadOnlyList<ChronicleItem>;
+}
+<header class="kc-page-head@(Model.Media is null ? "" : " kc-page-head--media")">
+    @if (Model.Media is { } media)
+    {
+        <div class="kc-page-media">@media</div>
+    }
     <div class="kc-page-head-main">
+        @if (Model.Above is { } above)
+        {
+            <div class="kc-page-above">@above</div>
+        }
         @if (!string.IsNullOrWhiteSpace(Model.Eyebrow))
         {
             <p class="kc-page-eyebrow">@Model.Eyebrow</p>
         }
-        <h1 class="kc-page-title" id="@Model.TitleId">@Model.Title</h1>
+        <h1 class="kc-page-title" id="@Model.TitleId" dir="@Model.TitleDir">@(Model.TitleContent ?? (object)Model.Title)</h1>
         @if (Model.LedeContent is { } ledeContent)
         {
             <p class="kc-page-lede">@ledeContent</p>
@@ -18,6 +32,7 @@
         {
             <p class="kc-page-lede">@Model.Lede</p>
         }
+        @Model.Below
     </div>
     @if (Model.Actions is { } actions)
     {
@@ -28,3 +43,7 @@
         <div class="kc-page-status"><partial name="_DataStatus" model="status" /></div>
     }
 </header>
+@if (chronicle is { Count: > 0 } && !Context.Items.ContainsKey(ChronicleItem.ShownItem))
+{
+    <partial name="/Views/Shared/_Chronicle.cshtml" model="chronicle" />
+}

@@ -32,10 +32,27 @@
   gap: var(--ks-space-2);
   margin: 0 0 var(--ks-space-1);
   color: var(--ks-text-mute);
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
   font-weight: 600;
   letter-spacing: var(--ks-tracking-label);
   text-transform: uppercase;
+}
+
+/* The line above the title: a way back up (a quiet link with room for a thumb) or a live state. */
+.kc-page-above {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ks-space-2);
+  margin-block-end: var(--ks-space-1);
+  font-size: var(--ks-text-xs);
+}
+
+.kc-page-above a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ks-space-1);
+  min-block-size: 44px;
 }
 
 /* The status swatch, the system's recurring mark, in gold: this is where you are */
@@ -81,6 +98,38 @@
   margin: 0;
 }
 
+/* A page about one player, alliance or kingdom: its picture at the start, beside the title. */
+.kc-page-head--media {
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "media main"
+    "actions actions"
+    "status status";
+  column-gap: var(--ks-space-4);
+  align-items: center;
+}
+
+.kc-page-media {
+  grid-area: media;
+  line-height: 0;
+}
+
+/* Lines under the lede (meta, chips, a switch) sit a step below the title. */
+.kc-page-head-main > .kc-page-title ~ :not(.kc-page-lede) {
+  margin-block-start: var(--ks-space-2);
+}
+
+/* Inside a hero the hero is the frame: the page header drops its rule and sits flush at the top. */
+.kc-hero > .kc-page-head {
+  margin-block-end: var(--ks-space-4);
+  padding-block-end: 0;
+  border-block-end: 0;
+}
+
+.kc-hero > .kc-page-head:last-child {
+  margin-block-end: 0;
+}
+
 @media (min-width: 768px) {
   .kc-page-head {
     grid-template-columns: minmax(0, 1fr) auto;
@@ -97,6 +146,13 @@
   .kc-page-actions {
     align-self: end;
     justify-content: flex-end;
+  }
+
+  .kc-page-head--media {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "media main actions"
+      "status status status";
   }
 }
 
@@ -121,7 +177,7 @@
 
 .kc-field-req {
   color: var(--ks-text-mute);
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
   font-weight: 500;
 }
 
@@ -129,7 +185,7 @@
   margin: 0;
   max-inline-size: 70ch;
   color: var(--ks-text-mute);
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
 }
 
 .kc-field-error {
@@ -138,7 +194,7 @@
   gap: var(--ks-space-2);
   margin: 0;
   color: var(--ks-enemy-text);
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
   font-weight: 600;
 }
 
@@ -283,7 +339,7 @@ textarea.kc-input {
 .kc-check-error {
   grid-column: 2;
   margin: 0 0 var(--ks-space-2);
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
 }
 
 /* The first line under the label tucks up into the label's own 44px padding */
@@ -551,7 +607,7 @@ textarea.kc-input {
 .kc-table-caption {
   padding: var(--ks-space-3) var(--ks-space-3) 0;
   color: var(--ks-text-mute);
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
   text-align: start;
   caption-side: top;
 }
@@ -833,7 +889,7 @@ th[aria-sort="descending"] .kc-sort-up {
 
 .kc-stat-label {
   color: var(--ks-text-mute);
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
   font-weight: 500;
 }
 
@@ -859,7 +915,7 @@ th[aria-sort="descending"] .kc-sort-up {
 .kc-stat-note {
   margin: 0;
   color: var(--ks-text-mute);
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
 }
 
 .kc-stat-note--up {

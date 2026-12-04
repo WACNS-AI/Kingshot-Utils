@@ -8,7 +8,7 @@
     var foldOpen = Model.GoInvalid || Model.HomeKid is null;
 }
 
-<h1 class="page-title">@L["Events.Title"]</h1>
+<partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Events.Title"].Value)' />
 
 @await Component.InvokeAsync("GameCalendar", new { hero = true })
 

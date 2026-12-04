@@ -1,52 +1,72 @@
-// Runs site.js in a stub DOM holding two details.dropdown menus (a top navigation tab and the account button) and
-// replays clicks, Escape and focus moves against them: an outside click, Escape and Tab leaving close an open menu;
-// a click or focus inside it does not; Escape from inside the menu puts focus back on its button.
+// Runs site.js in a stub DOM holding two popover menus (a top navigation tab and the account button) and replays their
+// toggle and focus events. The browser itself opens and closes popovers (Escape, a click outside); site.js keeps the
+// button's aria-expanded in step, places a menu under its button where CSS anchor positioning is missing, and closes it
+// when Tab moves the focus out of it.
 const fs = require('fs'); const vm = require('vm');
 const src = fs.readFileSync(process.argv[2], 'utf8').replace(/^﻿/, '');
 
-function load() {
-  const listeners = {};
-  const state = { focused: null };
+function load(opts) {
+  const o = Object.assign({ anchored: false, dir: 'ltr', width: 1280 }, opts || {});
   const doc = {
-    readyState: 'complete', documentElement: { lang: 'en' }, activeElement: null,
-    querySelector: () => null, getElementById: () => null,
-    addEventListener(t, f) { (listeners[t] = listeners[t] || []).push(f); },
+    readyState: 'complete', documentElement: { lang: 'en', dir: o.dir, clientWidth: o.width }, activeElement: null,
+    getElementById: () => null, addEventListener() {},
   };
-  const menu = (name) => {
-    const own = new Set();
-    const summary = { name: name + '-summary', focus() { state.focused = this.name; doc.activeElement = this; } };
-    const item = { name: name + '-item' };
-    own.add(summary); own.add(item);
-    const m = { name, open: false, contains: n => own.has(n) || n === m, querySelector: s => (s === 'summary' ? summary : null), listeners: {}, addEventListener(t, f) { (m.listeners[t] = m.listeners[t] || []).push(f); } };
-    return { m, summary, item };
+  const pop = (id, cls, button, popWidth) => {
+    const props = {}; const attrs = {}; const listeners = {}; const own = new Set();
+    const p = {
+      id, open: false, hidden: 0,
+      classList: { contains: c => cls.includes(c) },
+      style: { setProperty(k, v) { props[k] = v; }, removeProperty(k) { delete props[k]; } },
+      setAttribute(k, v) { attrs[k] = v; },
+      getBoundingClientRect: () => ({ width: popWidth }),
+      matches: s => (s === ':popover-open' ? p.open : false),
+      hidePopover() { p.open = false; p.hidden++; },
+      contains: n => n === p || own.has(n),
+      addEventListener(t, f) { (listeners[t] = listeners[t] || []).push(f); },
+      fire(t, ev) { (listeners[t] || []).forEach(f => f(Object.assign({ type: t }, ev || {}))); },
+      props, attrs, own, button,
+    };
+    p.item = { name: id + '-item' }; own.add(p.item);
+    return p;
   };
-  const a = menu('tab'), b = menu('account');
-  doc.querySelectorAll = s => (s === 'details.dropdown' ? [a.m, b.m] : []);
-  const win = { location: { pathname: '/', search: '' }, sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} }, addEventListener() {} };
+  const button = (name, rect) => { const b = { name, attrs: {}, getBoundingClientRect: () => rect }; b.setAttribute = (k, v) => { b.attrs[k] = v; }; return b; };
+  const tabButton = button('tab', { left: 300, right: 380, bottom: 56 });
+  const acctButton = button('acct', { left: 1200, right: 1244, bottom: 52 });
+  const tab = pop('nav-pop-scout', ['kc-pop', 'topnav-pop'], tabButton, 192);
+  const acct = pop('acct-pop', ['kc-pop', 'acct-pop'], acctButton, 192);
+  doc.querySelectorAll = s => (s === '.kc-pop[popover]' ? [tab, acct] : []);
+  doc.querySelector = s => (s === "[popovertarget='nav-pop-scout']" ? tabButton : s === "[popovertarget='acct-pop']" ? acctButton : null);
+  const win = {
+    location: { pathname: '/', search: '' }, sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} }, addEventListener() {},
+    CSS: { supports: q => o.anchored && q === 'position-area: block-end' },
+  };
   const ctx = { window: win, document: doc, setTimeout: () => 0, setInterval: () => 0, Intl, Date, Math, parseInt, isNaN, String, Object, Array, navigator: { language: 'en' }, console };
   vm.runInNewContext(src, ctx);
-  const fire = (type, ev) => (listeners[type] || []).forEach(f => f(Object.assign({ type }, ev || {})));
-  const focusout = (m, relatedTarget) => (m.listeners.focusout || []).forEach(f => f({ type: 'focusout', relatedTarget }));
-  return { a, b, doc, state, fire, focusout };
+  return { tab, acct, tabButton, acctButton };
 }
 
 const results = {};
 let ok = true;
 function check(name, run, want) {
-  const p = load();
-  const got = run(p);
+  const got = run();
   results[name] = got;
   if (JSON.stringify(got) !== JSON.stringify(want)) ok = false;
 }
 
-check('outsideClickClosesBoth', p => { p.a.m.open = true; p.b.m.open = true; p.fire('click', { target: { name: 'page' } }); return [p.a.m.open, p.b.m.open]; }, [false, false]);
-check('clickInsideKeepsThatMenuOnly', p => { p.a.m.open = true; p.b.m.open = true; p.fire('click', { target: p.a.item }); return [p.a.m.open, p.b.m.open]; }, [true, false]);
-check('escapeClosesAndRefocusesWhenFocusWasInside', p => { p.a.m.open = true; p.doc.activeElement = p.a.item; p.fire('keydown', { key: 'Escape' }); return [p.a.m.open, p.state.focused]; }, [false, 'tab-summary']);
-check('escapeClosesWithoutStealingFocus', p => { p.a.m.open = true; p.doc.activeElement = { name: 'elsewhere' }; p.fire('keydown', { key: 'Escape' }); return [p.a.m.open, p.state.focused]; }, [false, null]);
-check('otherKeysDoNothing', p => { p.a.m.open = true; p.fire('keydown', { key: 'Tab' }); return [p.a.m.open]; }, [true]);
-check('tabLeavingClosesTheMenu', p => { p.a.m.open = true; p.focusout(p.a.m, { name: 'page-link' }); return [p.a.m.open]; }, [false]);
-check('focusMovingInsideKeepsTheMenu', p => { p.a.m.open = true; p.focusout(p.a.m, p.a.item); return [p.a.m.open]; }, [true]);
-check('focusLeavingTheWindowKeepsTheMenu', p => { p.a.m.open = true; p.focusout(p.a.m, null); return [p.a.m.open]; }, [true]);
+const open = p => { p.open = true; p.fire('toggle', { newState: 'open' }); };
+
+check('tabMenuOpensUnderItsButtonAtItsStartEdge', () => { const p = load(); open(p.tab); return [p.tab.props['--kc-pop-top'], p.tab.props['--kc-pop-start'], p.tab.props['--kc-pop-end'], 'data-placed' in p.tab.attrs]; }, ['60px', '300px', undefined, true]);
+check('rightToLeftMeasuresFromTheRightEdge', () => { const p = load({ dir: 'rtl' }); open(p.tab); return [p.tab.props['--kc-pop-start']]; }, ['900px']);
+check('menuNearTheEndStaysOnScreen', () => { const p = load({ width: 400 }); open(p.tab); return [p.tab.props['--kc-pop-start']]; }, ['200px']);
+check('accountMenuHangsFromTheButtonsEndEdge', () => { const p = load(); open(p.acct); return [p.acct.props['--kc-pop-end'], p.acct.props['--kc-pop-start']]; }, ['36px', undefined]);
+check('anchoringBrowsersArePlacedByCssAlone', () => { const p = load({ anchored: true }); open(p.tab); return [Object.keys(p.tab.props).length, 'data-placed' in p.tab.attrs]; }, [0, false]);
+check('closingDoesNotPlace', () => { const p = load(); p.tab.fire('toggle', { newState: 'closed' }); return [Object.keys(p.tab.props).length]; }, [0]);
+check('buttonSaysWhetherItsMenuIsOpen', () => { const p = load({ anchored: true }); open(p.tab); const opened = p.tabButton.attrs['aria-expanded']; p.tab.open = false; p.tab.fire('toggle', { newState: 'closed' }); return [opened, p.tabButton.attrs['aria-expanded']]; }, ['true', 'false']);
+check('tabLeavingClosesTheMenu', () => { const p = load(); p.tab.open = true; p.tab.fire('focusout', { relatedTarget: { name: 'page-link' } }); return [p.tab.open]; }, [false]);
+check('focusMovingInsideKeepsTheMenu', () => { const p = load(); p.tab.open = true; p.tab.fire('focusout', { relatedTarget: p.tab.item }); return [p.tab.open]; }, [true]);
+check('shiftTabBackToItsButtonKeepsTheMenu', () => { const p = load(); p.tab.open = true; p.tab.fire('focusout', { relatedTarget: p.tabButton }); return [p.tab.open]; }, [true]);
+check('focusLeavingTheWindowKeepsTheMenu', () => { const p = load(); p.tab.open = true; p.tab.fire('focusout', { relatedTarget: null }); return [p.tab.open]; }, [true]);
+check('aClosedMenuIsNotClosedAgain', () => { const p = load(); p.tab.fire('focusout', { relatedTarget: { name: 'x' } }); return [p.tab.hidden]; }, [0]);
 
 console.log(JSON.stringify(results));
 process.exit(ok ? 0 : 1);

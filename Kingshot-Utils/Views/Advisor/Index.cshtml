@@ -7,12 +7,14 @@
         ? $"https://kingshotoptimizer.com/kingdom-calendar/{kingdom}/"
         : "https://kingshotoptimizer.com/kingdom-calendar/";
     var troopCounts = Model.Account.Troops.SelectMany(tier => new[] { tier.Infantry, tier.Cavalry, tier.Archers }).ToArray();
+    ViewData[PageWidth.Key] = PageWidth.Reading;
+    Func<object?, IHtmlContent> sections =
+        @<nav aria-label="Advisor sections">
+            <a href="#plan">My Plan</a> · <a href="#events">Upcoming Events</a> · <a href="#account">My Account</a>
+        </nav>;
 }
 
-<h1 class="page-title">Kingshot Advisor</h1>
-<nav aria-label="Advisor sections">
-    <a href="#plan">My Plan</a> · <a href="#events">Upcoming Events</a> · <a href="#account">My Account</a>
-</nav>
+<partial name="Kc/_PageHeader" model='new PageHeaderVm("Kingshot Advisor") { Below = sections(null) }' />
 
 <section id="plan" aria-labelledby="advisor-plan-title">
     <h2 id="advisor-plan-title" class="section-head">My Plan</h2>

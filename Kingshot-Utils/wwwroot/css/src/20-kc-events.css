@@ -4,7 +4,7 @@
 .kc-ev-left { margin-inline-start: auto; font-family: var(--ks-font-mono); font-variant-numeric: tabular-nums; color: var(--ks-gold-bright); white-space: nowrap; }
 .kc-feed-row.kc-ev-row--plain { cursor: default; }
 .kc-feed-icon--sage { --kc-tone: var(--ks-cat-sage-edge); }
-.kc-ev-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; color: var(--ks-text-mute); font-size: var(--ks-text-sm); }
+.kc-ev-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; color: var(--ks-text-mute); font-size: var(--ks-text-xs); }
 .kc-ev-teams { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
 .kc-ev-stats { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin-block: 12px; }
 .kc-ev-sortbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-block: 8px; }

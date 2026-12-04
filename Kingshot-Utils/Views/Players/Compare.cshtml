@@ -20,7 +20,10 @@
 
 <section class="kc-hero kc-rise" aria-labelledby="compare-title">
     <span class="kc-sheen" aria-hidden="true"></span>
-    <h1 id="compare-title" class="page-title">@L["Players.CompareTitle"]</h1>
+    @{
+        Func<object?, IHtmlContent> found = @<p class="meta compare-count">@L["Players.CompareFound", vm!.Rows.Count.ToString(CultureInfo.CurrentCulture), Model.Ids.Count.ToString(CultureInfo.CurrentCulture)]</p>;
+    }
+    <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Players.CompareTitle"].Value) { TitleId = "compare-title", Below = vm is null ? null : found(null), Status = vm is null ? null : data.DataStatus }' />
 
     @if (vm is null)
     {
@@ -28,8 +31,6 @@
     }
     else
     {
-        <p class="meta compare-count">@L["Players.CompareFound", vm.Rows.Count.ToString(CultureInfo.CurrentCulture), Model.Ids.Count.ToString(CultureInfo.CurrentCulture)]</p>
-        <partial name="_DataStatus" model="data.DataStatus" />
 
         <dl class="stat-strip" aria-label="@L["Players.CompareTitle"]">
             <div class="stat sc-stat--lead" data-stat="total-power">

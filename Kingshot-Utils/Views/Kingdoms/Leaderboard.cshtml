@@ -21,17 +21,15 @@
 
 <section class="kc-hero kc-rise" aria-labelledby="board-title">
     <span class="kc-sheen" aria-hidden="true"></span>
-    <h1 id="board-title" class="page-title">@boardName</h1>
-    <p class="profile-sub">
-        <a href="/kingdoms/@kid">@L["Kingdoms.BackToKingdom", kid]</a>
-    </p>
-    @if (b?.CapturedAt is { } captured)
-    {
-        <p class="meta">
-            @L["Kingdoms.CapturedAt"]
-            <time datetime="@captured.UtcDateTime.ToString("O", CultureInfo.InvariantCulture)" data-local="both">@captured.UtcDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) UTC</time>
-        </p>
+    @{
+        Func<object?, IHtmlContent> back = @<a href="/kingdoms/@kid">@L["Kingdoms.BackToKingdom", kid]</a>;
+        Func<object?, IHtmlContent> capturedLine =
+            @<p class="meta">
+                @L["Kingdoms.CapturedAt"]
+                <time datetime="@b!.CapturedAt!.Value.UtcDateTime.ToString("O", CultureInfo.InvariantCulture)" data-local="both">@b!.CapturedAt!.Value.UtcDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) UTC</time>
+            </p>;
     }
+    <partial name="Kc/_PageHeader" model='new PageHeaderVm(boardName) { TitleId = "board-title", Above = back(null), Below = b?.CapturedAt is null ? null : capturedLine(null), Status = data.DataStatus }' />
     <form class="board-picker" method="get" action="/kingdoms/@kid/boards">
         <label class="form-label" for="board-slug">@L["Kingdoms.BoardPicker"]</label>
         <select class="form-select" id="board-slug" name="slug">
@@ -44,7 +42,6 @@
     </form>
 </section>
 
-<partial name="_DataStatus" model="data.DataStatus" />
 <partial name="_ApiProblem" model="data.Status" view-data="@FetchingViewData.For(ViewData, data.FetchingKey)" />
 
 @if (b is not null && Model.Rows is { } rows)

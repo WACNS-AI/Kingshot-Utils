@@ -51,10 +51,6 @@ public class NoBootstrapTests
             "mt-3",
             "mb-0",
             "align-self-end",
-            "dropdown",
-            "dropdown-menu",
-            "dropdown-menu-end",
-            "dropdown-item",
         };
 
     [Theory]

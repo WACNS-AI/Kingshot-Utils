@@ -10,7 +10,7 @@ using static Microsoft.Playwright.Assertions;
 namespace Kingshot_Utils.Journeys.Screens;
 
 /// <summary>
-/// Saves a full-page screenshot of each page in <c>screens.txt</c> at a phone and a desktop width, in English and Arabic, so a
+/// Saves a full-page screenshot of each page in <c>screens.txt</c> at a phone, a tablet and a desktop width, in English and Arabic, so a
 /// redesign can be compared before and after. Opt-in: it runs only when <c>SCREENSHOTS_DIR</c> names a folder, and is skipped
 /// otherwise (see <see cref="ScreenshotFactAttribute"/>).
 /// </summary>
@@ -22,15 +22,12 @@ public sealed class ScreenshotTests(JourneySite site, Browser browser)
 
     private static readonly byte[] PngSignature = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
 
-    /// <summary>The width where the admin rail has just appeared and the pages go two columns.</summary>
-    private const int TabletWidth = 1024;
-
     private static readonly (int Width, string Language)[] Layouts =
     [
         (JourneyPage.PhoneWidth, "en"),
         (JourneyPage.PhoneWidth, "ar"),
-        (TabletWidth, "en"),
-        (TabletWidth, "ar"),
+        (JourneyPage.TabletWidth, "en"),
+        (JourneyPage.TabletWidth, "ar"),
         (JourneyPage.DesktopWidth, "en"),
         (JourneyPage.DesktopWidth, "ar"),
     ];
@@ -42,13 +39,6 @@ public sealed class ScreenshotTests(JourneySite site, Browser browser)
         Directory.CreateDirectory(folder);
 
         var targets = ScreenList.Read(Path.Combine(AppContext.BaseDirectory, "Screens", "screens.txt"));
-        // SCREENS_MATCH narrows a run to the lines that contain one of the comma-separated texts (a redesign of one group re-captures only that group).
-        var only = Environment.GetEnvironmentVariable("SCREENS_MATCH");
-        if (!string.IsNullOrWhiteSpace(only))
-        {
-            var parts = only.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            targets = targets.Where(t => parts.Any(part => t.Path.Contains(part, StringComparison.Ordinal))).ToList();
-        }
         var values = PlaceholderValues(site.Seeded);
         var written = new List<(ScreenList.Target Target, string Slug, int Width, string Language, string File)>();
 
@@ -102,10 +92,6 @@ public sealed class ScreenshotTests(JourneySite site, Browser browser)
             ["kid"] = SeededSite.KingdomId.ToString(System.Globalization.CultureInfo.InvariantCulture),
             ["tag"] = SeededSite.AllianceTag,
             ["code"] = seeded.SignupCode,
-            ["eventid"] = seeded.EventId.ToString(System.Globalization.CultureInfo.InvariantCulture),
-            ["signupid"] = seeded.SignupId.ToString(System.Globalization.CultureInfo.InvariantCulture),
-            ["huntid"] = seeded.HuntId.ToString(System.Globalization.CultureInfo.InvariantCulture),
-            ["codeid"] = seeded.GiftCodeId.ToString(System.Globalization.CultureInfo.InvariantCulture),
         };
 
     /// <summary>Signs the visitor in for a <c>user:</c> or <c>owner:</c> line; a guest line is left as it is.</summary>

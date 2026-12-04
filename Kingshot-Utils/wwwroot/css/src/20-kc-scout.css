@@ -6,7 +6,7 @@
 
 .sc-switch-label {
   margin: 0 0 8px;
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
   color: var(--ks-text-mute);
 }
 
@@ -165,7 +165,7 @@
 
 .sc-row-sub {
   overflow-wrap: anywhere;
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
   color: var(--ks-text-mute);
 }
 
@@ -205,7 +205,7 @@
 
 .sc-sort-label {
   margin: 0 0 6px;
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
   color: var(--ks-text-mute);
 }
 
@@ -313,7 +313,7 @@
 
 .sc-member-label {
   margin-inline-end: 4px;
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
   color: var(--ks-text-mute);
 }
 
@@ -392,7 +392,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 10px;
-  font-size: var(--ks-text-sm);
+  font-size: var(--ks-text-xs);
   color: var(--ks-text-mute);
 }
 

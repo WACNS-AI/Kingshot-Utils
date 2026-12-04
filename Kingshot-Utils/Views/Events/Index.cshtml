@@ -16,8 +16,11 @@
     }
 }
 
-<p class="kc-ev-meta"><a href="/events"><span aria-hidden="true" class="kc-ev-arrow">←</span> @L["Nav.Events"]</a></p>
-<h1 class="page-title">@L["Events.ForKingdom", Model.Kid!.Value.ToString(inv)]</h1>
+@{
+    Func<object?, IHtmlContent> back = @<a href="/events"><span aria-hidden="true" class="kc-ev-arrow">←</span> @L["Nav.Events"]</a>;
+    Func<object?, IHtmlContent> localTimes = @<p class="kc-feed-meta">@L["Events.LocalTimes"]</p>;
+}
+<partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Events.ForKingdom", Model.Kid!.Value.ToString(inv)].Value) { Above = back(null), Below = e is null ? null : localTimes(null), Status = e is null ? null : data!.DataStatus }' />
 
 @if (e is null)
 {
@@ -26,8 +29,6 @@
     return;
 }
 
-<p class="kc-feed-meta">@L["Events.LocalTimes"]</p>
-<partial name="_DataStatus" model="data.DataStatus" />
 
 @if (e.Categories.Count == 0)
 {
