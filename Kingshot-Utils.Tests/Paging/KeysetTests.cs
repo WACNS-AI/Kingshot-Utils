@@ -138,6 +138,14 @@ public class KeysetTests
     }
 
     [Fact]
+    public void Keyset_links_do_not_carry_one_shot_flash_keys()
+    {
+        var query = Query("?done=saved&saved=1&error=bad&n=3&k=1&x=2&path=%2Fa&before=5-1");
+        Assert.Equal("/admin/gift-redeem?path=%2Fa&before=9-9#players", PagerVm.KeysetHref("/admin/gift-redeem", query, "before", "9-9", "players"));
+        Assert.Equal("/admin/gift-redeem?path=%2Fa#players", PagerVm.KeysetHref("/admin/gift-redeem", query, null, null, "players"));
+    }
+
+    [Fact]
     public void Keyset_links_keep_filters_swap_the_cursor_and_drop_the_old_page_number()
     {
         var query = Query("?path=%2Fa%20b&status=200&before=5-1&after=6-2&page=3");

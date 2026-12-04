@@ -154,6 +154,32 @@ public partial class RedeemListFilterTests
         Assert.Contains("<input type=\"hidden\" name=\"xt\" value=\"socks4\" />", html);
     }
 
+    [Fact]
+    public async Task Filtering_proxies_keeps_the_registered_id_lists_cursor()
+    {
+        using var env = new RedeemEnv();
+        await AddPlayerAsync(env, "111111111", "Hero");
+        var owner = await AdminSession.SignedInAsync(env.Site);
+        await owner.PostFormAsync(
+            "/admin/gift-redeem",
+            "/admin/gift-redeem/proxies/import",
+            new() { ["proxies"] = "socks5://203.0.113.7:1080", ["type"] = "http" }
+        );
+        await env.Get<RedeemProxyTasks>().Completion;
+
+        var html = await (await owner.GetAsync("/admin/gift-redeem?xt=socks5&before=1-100000000")).Content.ReadAsStringAsync();
+        // The proxy filter form posts the cursor back, and clearing the proxy filter keeps it too.
+        Assert.Contains("<input type=\"hidden\" name=\"before\" value=\"1-100000000\" />", html);
+        Assert.Contains("href=\"/admin/gift-redeem?before=1-100000000#proxies\" data-proxies-filter-clear", html);
+
+        var newer = await (await owner.GetAsync("/admin/gift-redeem?xt=socks5&after=1-100000000")).Content.ReadAsStringAsync();
+        Assert.Contains("<input type=\"hidden\" name=\"after\" value=\"1-100000000\" />", newer);
+
+        // No cursor: nothing is added.
+        var plain = await (await owner.GetAsync("/admin/gift-redeem?xt=socks5")).Content.ReadAsStringAsync();
+        Assert.DoesNotContain("name=\"before\"", plain);
+    }
+
     [Theory]
     [InlineData(null, null, null, false)]
     [InlineData("  ", "", "", false)]

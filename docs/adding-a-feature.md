@@ -14,7 +14,7 @@ Features/Events/
   Views/Shared/       partials only this feature uses (optional)
   EventsHubVm.cs      view models, next to the code that builds them
   EventStore.cs       stores: all SQL lives here (Dapper through IMySqlDb)
-  EventsService.cs    services: rules, no SQL, no HTTP
+  EventsService.cs    services: rules and orchestration; new code keeps SQL in the store, no HTTP
   EventScheduleJob.cs a background job, if there is one
   EventsServiceCollectionExtensions.cs   public static IServiceCollection AddEvents(...)
 ```
@@ -26,16 +26,22 @@ Features/Events/
   `builder.Build()` is never reordered. `Kingshot-Utils.Tests/Features/ServiceRegistrationOrderTests.cs` pins the
   registrations and the hosted start order; if you add a job, update its snapshot on purpose (run that test once with
   `KS_WRITE_SNAPSHOT=1`) and say so in the PR.
-- Cross-cutting registrations (database, settings, access, diagnostics, jobs, traffic) are the `AddSite...()` methods in
-  `Platform/PlatformServiceCollectionExtensions.cs`. A feature does not add to them.
+- Cross-cutting registrations (database, settings, diagnostics, jobs, traffic) are the `AddSite...()` methods in
+  `Platform/PlatformServiceCollectionExtensions.cs`. Access is shared by every area, so it is a feature folder of its own:
+  `Features/Access/` holds the gate, rate limiting and block list, and `AddSiteAccess()` (called from the platform section of
+  `Program.cs`). A feature does not add to either.
 
 ## How views are found
 
 `Features/FeatureViewLocationExpander.cs` takes the first namespace segment after `Kingshot_Utils.Features.` and looks, before
-the default folders, in `/Features/<Name>/Views/{controller}/{view}.cshtml` and `/Features/<Name>/Views/Shared/{view}.cshtml`.
+the default folders (`Views/...`), in `/Features/<Name>/Views/{controller}/{view}.cshtml` and `/Features/<Name>/Views/Shared/{view}.cshtml`.
 So `EventsController.Index` renders `Features/Events/Views/Events/Index.cshtml`. A view that is not found there falls
-through to `Views/Shared`. View components rendered from a feature controller find `Features/<Name>/Views/Shared/Components/...`
-the same way; from the layout they stay in `Views/Shared/Components`.
+through to `Views/Shared`. Because the feature folders come first, a `Features/<Name>/Views/Shared/_X.cshtml` shadows a shared
+`Views/Shared/_X.cshtml` of the same name on that feature's pages, so give feature partials their own names.
+View components rendered from a feature controller find `Features/<Name>/Views/Shared/Components/...` the same way. A view
+component that the layout renders, or that more than one feature renders, keeps its views in `Views/Shared/Components`: the
+layout searches the current request's feature folder first, so a component whose views live in one feature's folder is not
+found on another feature's pages.
 
 ## What stays shared
 
@@ -62,7 +68,7 @@ the same way; from the layout they stay in `Views/Shared/Components`.
    in Arabic (RTL) and at 390 px wide.
 3. **Logical CSS properties only:** `margin-inline-start`, `padding-block`, `inset-inline-end`, `text-align: start`; never
    `left`/`right` for layout. This is what makes RTL work.
-4. **SQL lives in stores, never in controllers** (or views, or services). A controller calls a service or store and shapes the result.
+4. **SQL lives in stores or services, never in controllers** (or views). A controller calls a service or store and shapes the result.
 5. **Tests run on throwaway databases.** Use `SiteFactory` (a `kingshot_test_*` database per instance, reads
    `ConnectionStrings:TestServer`); never touch the `kingshot` schema. Wait with `FakeTimeProvider` or `Eventually.UntilAsync`,
    never a fixed sleep. Locally run small `--filter` runs with `--artifacts-path .testbuild` and `-- xUnit.MaxParallelThreads=2`.

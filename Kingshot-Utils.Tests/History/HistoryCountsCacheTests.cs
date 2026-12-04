@@ -43,6 +43,24 @@ public sealed class HistoryCountsCacheTests : IDisposable
     }
 
     [Fact]
+    public async Task Cancelling_one_caller_does_not_cancel_the_count_another_is_waiting_for()
+    {
+        var clock = new FakeTimeProvider();
+        var store = Store(clock);
+        await AddDayAsync(1);
+        await store.CountsAsync(default); // warms the settings read
+        clock.Advance(TimeSpan.FromSeconds(301)); // the cached count has expired, so the next caller starts the shared count
+
+        using var first = new CancellationTokenSource();
+        var cancelled = store.CountsAsync(first.Token);
+        var other = store.CountsAsync(default); // joins the count the first caller started
+        await first.CancelAsync();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => cancelled);
+        Assert.Equal(1, (await other).Players);
+    }
+
+    [Fact]
     public async Task The_lifetime_is_the_admin_setting()
     {
         await SetSecondsAsync(10);
