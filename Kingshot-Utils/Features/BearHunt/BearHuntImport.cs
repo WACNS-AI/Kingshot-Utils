@@ -3,7 +3,7 @@ using System.IO.Compression;
 using System.Text;
 using System.Xml.Linq;
 
-namespace Kingshot_Utils.BearHunt;
+namespace Kingshot_Utils.Features.BearHunt;
 
 /// <summary>A file the importer could not read (not a spreadsheet, a legacy .xls, too many rows).</summary>
 public sealed class BearHuntImportException(string code) : Exception(code)

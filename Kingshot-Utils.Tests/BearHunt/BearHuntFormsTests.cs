@@ -1,6 +1,6 @@
 using System.Globalization;
 using System.Net;
-using Kingshot_Utils.BearHunt;
+using Kingshot_Utils.Features.BearHunt;
 using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.Admin;
 using Kingshot_Utils.Tests.Events;

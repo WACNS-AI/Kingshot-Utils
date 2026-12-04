@@ -9,6 +9,7 @@ using Kingshot_Utils.Diagnostics;
 using Kingshot_Utils.DomainEvents;
 using Kingshot_Utils.Features.AdminSite;
 using Kingshot_Utils.Features.Advisor;
+using Kingshot_Utils.Features.BearHunt;
 using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Features.Home;
@@ -243,9 +244,7 @@ builder.Services.AddGiftCodeWorkers();
 
 builder.Services.AddEvents();
 
-// Bear Hunt tracker: hunts and per-player results, entered or imported by the owner.
-builder.Services.AddSingleton<Kingshot_Utils.BearHunt.BearHuntStore>();
-builder.Services.AddSingleton<Kingshot_Utils.BearHunt.BearHuntService>();
+builder.Services.AddBearHunt();
 
 builder.Services.AddMightPulse(builder.Configuration);
 builder.Services.AddHttpClient("api-key-test").RedactLoggedHeaders(h => h.Equals("Authorization", StringComparison.OrdinalIgnoreCase));

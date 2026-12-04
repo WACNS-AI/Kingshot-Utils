@@ -1,6 +1,6 @@
 using System.Text.Json;
 using Kingshot_Utils.Accounts;
-using Kingshot_Utils.BearHunt;
+using Kingshot_Utils.Features.BearHunt;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Diagnostics;
 using Kingshot_Utils.Features.Events;

@@ -61,7 +61,7 @@
         if (await Access.GateAsync("alliance.lookup", Context.RequestAborted) is Kingshot_Utils.Access.FeatureGate.Hidden) hidden.Add("alliances");
         if (await Access.GateAsync(Kingshot_Utils.Features.GiftCodes.GiftCodeFeatures.List, Context.RequestAborted) is Kingshot_Utils.Access.FeatureGate.Hidden) hidden.Add("gift-codes");
         if (await Access.GateAsync(Kingshot_Utils.Features.Events.EventFeatures.Signups, Context.RequestAborted) is Kingshot_Utils.Access.FeatureGate.Hidden) hidden.Add("sign-ups");
-        if (await Access.GateAsync(Kingshot_Utils.BearHunt.BearHuntFeatures.View, Context.RequestAborted) is Kingshot_Utils.Access.FeatureGate.Hidden) hidden.Add("bear-hunt");
+        if (await Access.GateAsync(Kingshot_Utils.Features.BearHunt.BearHuntFeatures.View, Context.RequestAborted) is Kingshot_Utils.Access.FeatureGate.Hidden) hidden.Add("bear-hunt");
         if (await Access.GateAsync(Kingshot_Utils.History.HistoryFeatures.Watchlist, Context.RequestAborted) is Kingshot_Utils.Access.FeatureGate.Hidden) hidden.Add("watchlist");
     }
     catch (Exception ex) when (ex is not OperationCanceledException)

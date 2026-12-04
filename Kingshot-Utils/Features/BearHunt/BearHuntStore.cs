@@ -5,7 +5,7 @@ using Kingshot_Utils.Paging;
 using Kingshot_Utils.Privacy;
 using Kingshot_Utils.Settings;
 
-namespace Kingshot_Utils.BearHunt;
+namespace Kingshot_Utils.Features.BearHunt;
 
 /// <summary>A hunt's results were saved (typed or imported). A bot would announce them; nothing consumes it yet.</summary>
 public sealed record BearHuntResultsSaved(long HuntId, DateTime HuntUtc, long? TotalDamage, int Joined, DateTime OccurredUtc)

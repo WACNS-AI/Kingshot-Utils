@@ -1,7 +1,7 @@
 using Kingshot_Utils.Paging;
 using Kingshot_Utils.Settings;
 
-namespace Kingshot_Utils.BearHunt;
+namespace Kingshot_Utils.Features.BearHunt;
 
 /// <summary>The public report and one hunt's results, read for the website (and later a bot).</summary>
 public sealed class BearHuntService(BearHuntStore store, ISiteSettingsService settings)

@@ -1,6 +1,6 @@
 using Kingshot_Utils.History;
 
-namespace Kingshot_Utils.BearHunt;
+namespace Kingshot_Utils.Features.BearHunt;
 
 /// <summary>One recorded hunt. <see cref="Trap"/> is the owner's trap number, when the alliance runs more than one.</summary>
 public sealed record Hunt(long Id, DateTime HuntUtc, long? EventId, int? Trap, string? Note, DateTime UpdatedUtc);

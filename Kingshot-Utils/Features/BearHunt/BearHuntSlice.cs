@@ -1,9 +1,9 @@
 using Kingshot_Utils.Paging;
 
-namespace Kingshot_Utils.BearHunt;
+namespace Kingshot_Utils.Features.BearHunt;
 
 /// <summary>Pages a list that is already in memory (the per-player aggregates over the report window).</summary>
-internal static class ListSlice
+internal static class BearHuntSlice
 {
     public static Paged<T> Of<T>(IReadOnlyList<T> all, PageRequest page)
     {
