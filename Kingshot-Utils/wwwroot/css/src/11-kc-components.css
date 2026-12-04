@@ -1,6 +1,7 @@
-@layer pages {
+@layer components {
 /* --- kc components --- */
-/* The Kingdom Command vocabulary. Later page redesigns build from these classes; colours come from the tokens. */
+/* The Kingdom Command vocabulary. Later page redesigns build from these classes; colours come from the tokens. It sits last in
+   the components layer, so it still wins over the component rules before it at equal weight, as it did from the pages layer. */
 
 /* Containers */
 .kc-panel {
@@ -200,36 +201,6 @@ summary.kc-btn::-webkit-details-marker {
 .kc-btn:disabled > .kc-glint,
 .kc-btn[aria-disabled="true"] > .kc-glint {
   display: none;
-}
-
-/* The primary and outline buttons take the same gold and the same pressed edge.
-   The gold gradient and the edge apply only to enabled buttons; a disabled one lies flat and muted. */
-.btn-primary:not(:disabled):not(.disabled) {
-  background-image: linear-gradient(180deg, var(--ks-gold-bright), var(--ks-gold-deep));
-  box-shadow: 0 4px 0 var(--ks-gold-edge);
-  transition: transform 0.08s, box-shadow 0.08s, filter 0.08s;
-}
-
-.btn-primary:not(:disabled):not(.disabled):hover {
-  filter: brightness(1.06);
-}
-
-.btn-primary:not(:disabled):not(.disabled):active {
-  transform: translateY(4px);
-  box-shadow: 0 0 0 var(--ks-gold-edge);
-}
-
-.btn-primary:disabled,
-.btn-primary.disabled {
-  background-color: var(--ks-panel-raised);
-  background-image: none;
-  border-color: var(--ks-line);
-  color: var(--ks-text-faint);
-  box-shadow: none;
-}
-
-.btn-outline-primary:not(:disabled):not(.disabled):active {
-  transform: translateY(2px);
 }
 
 /* Countdowns: a <time data-countdown> inside .kc-count-value ticks once a second */
@@ -506,29 +477,6 @@ summary.kc-btn::-webkit-details-marker {
   font-family: var(--ks-font-mono); /* Latin code */
   font-size: 0.92em;
   color: var(--ks-gold-bright);
-}
-
-/* Tables, form controls and notices pick up the same tokens */
-.table thead th {
-  font-size: var(--ks-text-xs);
-  letter-spacing: var(--ks-tracking-label);
-  color: var(--ks-gold-bright);
-  border-bottom-color: var(--ks-line-gold);
-}
-
-.form-label {
-  color: var(--ks-text-mute);
-  font-size: 13px;
-}
-
-.form-control::placeholder {
-  color: var(--ks-text-faint);
-}
-
-.form-control:focus-visible,
-.form-select:focus-visible {
-  outline: 2px solid var(--ks-focus);
-  outline-offset: 2px;
 }
 
 /* --- kc motion --- */

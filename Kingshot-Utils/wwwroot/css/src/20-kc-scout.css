@@ -1,5 +1,23 @@
 @layer pages {
 /* Scout: search, profiles, compare */
+
+/* Profile pictures (player, alliance flag, kingdom banner) and their tap-to-enlarge link. */
+.profile-avatar {
+  flex: none;
+  inline-size: 72px;
+  block-size: 72px;
+  border: 1px solid var(--ks-line);
+  border-radius: var(--ks-radius);
+  background: var(--ks-panel-raised);
+  object-fit: cover;
+}
+
+.alliance-flag {
+  border-block-end: 4px solid var(--ally, var(--ks-line));
+}
+
+.profile-avatar-link { flex: none; display: block; line-height: 0; border-radius: var(--ks-radius); }
+
 .sc-hub {
   margin-bottom: 16px;
 }

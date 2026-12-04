@@ -404,21 +404,6 @@ a.chip:hover .chip-text {
   max-inline-size: 75ch;
 }
 
-.lede {
-  max-inline-size: 65ch;
-  color: var(--ks-text-mute);
-}
-
-/* .section-head: h2 style for content sections. */
-.section-head {
-  margin-block: 20px 8px;
-  color: var(--ks-text-mute);
-  font-size: var(--ks-text-xs);
-  font-weight: 600;
-  letter-spacing: var(--ks-tracking-label);
-  text-transform: uppercase;
-}
-
 .meta {
   color: var(--ks-text-mute);
   font-size: var(--ks-text-xs);
@@ -454,13 +439,6 @@ a.chip:hover .chip-text {
   max-inline-size: 100%;
   white-space: normal;
   text-align: center;
-}
-
-.data-status-refresh:disabled {
-  --btn-disabled-color: var(--ks-text-mute);
-  --btn-disabled-border-color: var(--ks-line);
-  --btn-disabled-bg: transparent;
-  --btn-disabled-opacity: 1;
 }
 
 /* Why a refresh isn't possible right now: plain readable text, not a disabled control. */
@@ -637,8 +615,6 @@ a.chip:hover .chip-text {
   letter-spacing: var(--ks-tracking-label);
   text-transform: uppercase;
 }
-
-
 
 .kc-more-link {
   display: flex;

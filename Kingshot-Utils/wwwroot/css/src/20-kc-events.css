@@ -1,5 +1,9 @@
 @layer pages {
 /* Event pages */
+
+/* Sign-up hours. */
+.signup-hours { margin: 0; padding: 0; border: 0; }
+
 .kc-ev-counts { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-block: 12px; }
 .kc-ev-left { margin-inline-start: auto; font-family: var(--ks-font-mono); font-variant-numeric: tabular-nums; color: var(--ks-gold-bright); white-space: nowrap; }
 .kc-feed-row.kc-ev-row--plain { cursor: default; }

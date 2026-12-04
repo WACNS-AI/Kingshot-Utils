@@ -68,6 +68,13 @@
 .kvk-empty { display: grid; gap: 10px; padding: 18px 16px; }
 .kvk-empty-icon { inline-size: 48px; block-size: 48px; }
 .kvk-empty-title { margin: 0; font-family: var(--ks-font-display); font-size: 1.2rem; color: var(--ks-gold-bright); }
+
+/* In Arabic the display titles take Reem Kufi's real bold (it stops at 700) with room for the marks. */
+:lang(ar) .kvk-hero-title,
+:lang(ar) .kvk-empty-title {
+  font-weight: 700;
+  line-height: 1.5;
+}
 .kvk-empty-body, .kvk-empty-fact { margin: 0; color: var(--ks-text-mute); }
 .kvk-empty-fact { color: var(--ks-text); }
 .kvk-empty-tiles { margin-block-start: 12px; }

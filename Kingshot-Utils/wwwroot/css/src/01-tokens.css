@@ -136,4 +136,10 @@
   --ks-z-popover: 1050;
   --ks-z-skip: 1100;
 }
+
+/* Arabic captions read one step larger: joined letters lose detail first in sunlight on small screens. */
+:lang(ar) {
+  --ks-text-xs: 0.8125rem;
+  --ks-font-display: "Reem Kufi", sans-serif;
+}
 }

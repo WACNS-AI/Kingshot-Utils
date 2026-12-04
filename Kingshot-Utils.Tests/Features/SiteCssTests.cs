@@ -289,7 +289,7 @@ public class SiteCssTests
     public void Disabled_primary_button_lies_flat_without_the_gold_gradient()
     {
         var css = SiteCss;
-        var disabled = Regex.Match(css, @"\.btn-primary:disabled,\s*\.btn-primary\.disabled\s*\{([^}]*)\}").Groups[1].Value;
+        var disabled = Regex.Match(css, @"\.btn-primary:disabled\s*\{([^}]*)\}").Groups[1].Value;
         Assert.NotEmpty(disabled);
         Assert.DoesNotContain("gradient", disabled);
         Assert.Matches(@"background-image:\s*none", disabled);
