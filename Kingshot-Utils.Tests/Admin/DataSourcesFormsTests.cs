@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.RegularExpressions;
+using Kingshot_Utils.Controllers;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Data.Reset;
 using Kingshot_Utils.MightPulse;
@@ -506,7 +507,7 @@ public class DataSourcesFormsTests
         var wipe = RenderedForm.One(html, "/admin/data/reset");
         Assert.Equal([Token, "all", "confirm", "groups"], wipe.Names);
         // The submit sits behind a confirm that holds the typed word: the checkboxes stay visible, the button asks first.
-        var wipeConfirm = Assert.Single(RenderedForm.Confirms(html), c => c.Contains("name=\"confirm\"", StringComparison.Ordinal));
+        var wipeConfirm = Assert.Single(RenderedForm.Confirms(html), c => c.Contains("name=\"confirm\"", StringComparison.Ordinal) && !c.Contains("<form", StringComparison.Ordinal));
         Assert.Contains("type=\"submit\"", wipeConfirm);
         Assert.DoesNotContain("name=\"groups\"", wipeConfirm);
         foreach (var group in Enum.GetValues<DataGroup>())
