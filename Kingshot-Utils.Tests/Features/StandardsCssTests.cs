@@ -105,6 +105,40 @@ public class StandardsCssTests
         );
     }
 
+    [Fact]
+    public void Arabic_text_never_sits_in_the_mono_face()
+    {
+        // JetBrains Mono has no Arabic: a mono element that can hold an Arabic word must switch to the body face under lang=ar.
+        var arabicBody = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var (_, selector, body) in Rules())
+        {
+            if (!Regex.IsMatch(body, @"font-family:\s*var\(--ks-font\)\s*;"))
+                continue;
+            foreach (var part in selector.Split(','))
+            {
+                var m = Regex.Match(part.Trim(), @"^:lang\(ar\)\s+(.+)$");
+                if (m.Success)
+                    arabicBody.Add(m.Groups[1].Value.Trim());
+            }
+        }
+
+        var missing = new List<string>();
+        foreach (var (file, selector, body) in Rules())
+        {
+            if (file == "01-tokens.css" || selector.Contains(":lang(ar)", StringComparison.Ordinal))
+                continue;
+            var mono = Regex.Matches(body, @"font-family:\s*var\(--ks-font-mono\)\s*;[^
+]*");
+            if (mono.Count == 0 || mono.All(m => m.Value.Contains(LatinCode, StringComparison.Ordinal)))
+                continue;
+            foreach (var part in selector.Split(',').Select(p => p.Trim()))
+                if (!arabicBody.Contains(part))
+                    missing.Add($"{part} ({file})");
+        }
+
+        Assert.True(missing.Count == 0, "mono elements with no Arabic body-face rule: " + string.Join(", ", missing));
+    }
+
     [Theory]
     [InlineData("02-controls.css", ".form-control")]
     [InlineData("02-controls.css", ".form-select")]

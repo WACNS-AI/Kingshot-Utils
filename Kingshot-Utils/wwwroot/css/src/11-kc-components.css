@@ -499,7 +499,7 @@ summary.kc-btn::-webkit-details-marker {
   padding: 2px 6px;
   border-radius: var(--ks-radius-sm);
   background: color-mix(in srgb, var(--ks-gold) 10%, var(--ks-panel));
-  font-family: var(--ks-font-mono);
+  font-family: var(--ks-font-mono); /* Latin code */
   font-size: 0.92em;
   color: var(--ks-gold-bright);
 }

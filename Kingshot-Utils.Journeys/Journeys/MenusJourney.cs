@@ -40,9 +40,11 @@ public sealed class MenusJourney(JourneySite site, Browser browser)
                 // Mouse: a click opens the menu and shows its links; a click elsewhere closes it.
                 await scoutButton.ClickAsync();
                 Assert.True(await IsOpenAsync(scout), "Scout menu should be open after a click");
+                await Expect(scoutButton).ToHaveAttributeAsync("aria-expanded", "true");
                 await Expect(scoutLinks.First).ToBeVisibleAsync();
                 await page.Mouse.ClickAsync(2, 400); // the empty margin beside the page
                 Assert.False(await IsOpenAsync(scout), "a click outside should close the Scout menu");
+                await Expect(scoutButton).ToHaveAttributeAsync("aria-expanded", "false");
                 await Expect(scoutLinks.First).Not.ToBeVisibleAsync();
 
                 // Keyboard: Enter opens it, Tab reaches its first link, Escape closes it and gives the focus back to the button.

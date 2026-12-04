@@ -679,8 +679,8 @@
         });
     }
     // --- Menus (top navigation tabs, account button): native popovers. The browser opens and closes them (Escape, a click
-    // outside, one at a time). Two additions: where CSS anchor positioning is missing the menu is placed under its button,
-    // and Tab leaving an open menu closes it, as a click outside would. ------------------------------------------------
+    // outside, one at a time). Three additions: the button's aria-expanded follows the menu, where CSS anchor positioning
+    // is missing the menu is placed under its button, and Tab leaving an open menu closes it, as a click outside would. ------------------------------------------------
     var pops = document.querySelectorAll(".kc-pop[popover]");
     var anchored = !!(window.CSS && window.CSS.supports && window.CSS.supports("position-area: block-end"));
     function placePop(pop, button) {
@@ -709,6 +709,8 @@
             return;
         }
         pop.addEventListener("toggle", function (e) {
+            // The button says whether its menu is open, as a disclosure button does.
+            button.setAttribute("aria-expanded", e.newState === "open" ? "true" : "false");
             if (e.newState === "open" && !anchored) {
                 placePop(pop, button);
             }

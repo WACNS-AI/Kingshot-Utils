@@ -662,6 +662,21 @@ a.chip:hover .chip-text {
   text-decoration: none;
 }
 
+/* Sign out is a form button in the sheet: it reads as one more row. */
+button.kc-more-link {
+  inline-size: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: var(--ks-text-md);
+  text-align: start;
+  cursor: pointer;
+}
+
+.kc-more-list form {
+  margin: 0;
+}
+
 .kc-more-link:hover {
   background: var(--ks-panel-raised);
 }

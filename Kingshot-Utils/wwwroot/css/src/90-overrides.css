@@ -85,6 +85,28 @@
   text-transform: none;
 }
 
+/* The mono face (JetBrains Mono) has no Arabic: an Arabic word set in it falls back to a fixed-width Arabic face whose
+   letters sit apart and do not join ("مليار" under a score). Under lang=ar every mono element that can hold an Arabic word
+   (unit words after numbers, countdown fallbacks, plan limits, alliance tags) reads in the body face, which has Arabic
+   and tabular figures. Only Latin codes (gift codes) stay mono. */
+:lang(ar) .kingdom-chip,
+:lang(ar) .kc-count-value,
+:lang(ar) .kc7-limit dd,
+:lang(ar) .kc7-status-code,
+:lang(ar) .admin-item-count,
+:lang(ar) .kc-watch-power,
+:lang(ar) .kc-split-totals,
+:lang(ar) .kc-day,
+:lang(ar) .kc-pager-link,
+:lang(ar) .sc-versus-tag,
+:lang(ar) .kc-ev-left,
+:lang(ar) .kvk-side-score,
+:lang(ar) .prep-scores,
+:lang(ar) .h2h-value {
+  font-family: var(--ks-font);
+  font-variant-numeric: tabular-nums;
+}
+
 /* The Arabic floor: no Arabic text below 13px. The caption token already is 13px under lang=ar; the sizes that are a
    fraction of their parent (small print, form hints, badges) are held at 13px too. */
 :lang(ar) small,

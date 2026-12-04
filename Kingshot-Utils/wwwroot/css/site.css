@@ -1822,6 +1822,21 @@ a.chip:hover .chip-text {
   text-decoration: none;
 }
 
+/* Sign out is a form button in the sheet: it reads as one more row. */
+button.kc-more-link {
+  inline-size: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: var(--ks-text-md);
+  text-align: start;
+  cursor: pointer;
+}
+
+.kc-more-list form {
+  margin: 0;
+}
+
 .kc-more-link:hover {
   background: var(--ks-panel-raised);
 }
@@ -6258,7 +6273,7 @@ summary.kc-btn::-webkit-details-marker {
   padding: 2px 6px;
   border-radius: var(--ks-radius-sm);
   background: color-mix(in srgb, var(--ks-gold) 10%, var(--ks-panel));
-  font-family: var(--ks-font-mono);
+  font-family: var(--ks-font-mono); /* Latin code */
   font-size: 0.92em;
   color: var(--ks-gold-bright);
 }
@@ -8423,7 +8438,7 @@ ol.kc-feed {
 
 /* The wrap fix: a mono glyph is about .6em wide plus .02em spacing, so the code fits the card's inner width on one line. */
 .kc-code-text {
-  font-family: var(--ks-font-mono);
+  font-family: var(--ks-font-mono); /* Latin code */
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   letter-spacing: .02em; /* Latin code */
@@ -8741,6 +8756,28 @@ ol.kc-feed {
 :lang(ar) .table thead th {
   letter-spacing: 0;
   text-transform: none;
+}
+
+/* The mono face (JetBrains Mono) has no Arabic: an Arabic word set in it falls back to a fixed-width Arabic face whose
+   letters sit apart and do not join ("مليار" under a score). Under lang=ar every mono element that can hold an Arabic word
+   (unit words after numbers, countdown fallbacks, plan limits, alliance tags) reads in the body face, which has Arabic
+   and tabular figures. Only Latin codes (gift codes) stay mono. */
+:lang(ar) .kingdom-chip,
+:lang(ar) .kc-count-value,
+:lang(ar) .kc7-limit dd,
+:lang(ar) .kc7-status-code,
+:lang(ar) .admin-item-count,
+:lang(ar) .kc-watch-power,
+:lang(ar) .kc-split-totals,
+:lang(ar) .kc-day,
+:lang(ar) .kc-pager-link,
+:lang(ar) .sc-versus-tag,
+:lang(ar) .kc-ev-left,
+:lang(ar) .kvk-side-score,
+:lang(ar) .prep-scores,
+:lang(ar) .h2h-value {
+  font-family: var(--ks-font);
+  font-variant-numeric: tabular-nums;
 }
 
 /* The Arabic floor: no Arabic text below 13px. The caption token already is 13px under lang=ar; the sizes that are a

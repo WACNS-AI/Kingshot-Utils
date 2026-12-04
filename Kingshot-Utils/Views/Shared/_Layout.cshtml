@@ -24,12 +24,22 @@
     var description = ViewData[PreviewKeys.Description] as string ?? L["Preview.Site"].Value;
     var pageUrl = $"{Context.Request.Scheme}://{Context.Request.Host}{Context.Request.PathBase}{Context.Request.Path}";
     // The page's one address for search engines: scheme, host and path as the visitor asked for them (the forwarded-headers
-    // middleware has already put Cloudflare's https back), never the query, so sorted or paged copies count as this page.
-    // A status page shown in place of the page asked for (404, 429) names the address that was asked for.
+    // middleware has already put Cloudflare's https back) and the query, because the query picks what a page shows (a scout
+    // type, a kingdom, a page of a list). Tracking tags, the culture and the one-time refresh flag are left out, and the rest
+    // is sorted, so the same page always names the same address. A status page shown in place of the page asked for (404,
+    // 429) names the address that was asked for.
     var reExecuted = Context.Features.Get<Microsoft.AspNetCore.Diagnostics.IStatusCodeReExecuteFeature>();
+    var canonicalQuery = reExecuted is not null
+        ? QueryString.FromUriComponent(reExecuted.OriginalQueryString ?? "")
+        : Context.Request.QueryString;
+    var keptQuery = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(canonicalQuery.Value)
+        .Where(q => !q.Key.StartsWith("utm_", StringComparison.OrdinalIgnoreCase)
+            && q.Key.ToLowerInvariant() is not ("fbclid" or "gclid" or "culture" or "ui-culture" or "refreshed"))
+        .OrderBy(q => q.Key, StringComparer.Ordinal)
+        .SelectMany(q => q.Value.OrderBy(v => v, StringComparer.Ordinal).Select(v => new KeyValuePair<string, string?>(q.Key, v)));
     var canonical = reExecuted is not null
-        ? UriHelper.BuildAbsolute(Context.Request.Scheme, Context.Request.Host, reExecuted.OriginalPathBase, reExecuted.OriginalPath)
-        : UriHelper.BuildAbsolute(Context.Request.Scheme, Context.Request.Host, Context.Request.PathBase, Context.Request.Path);
+        ? UriHelper.BuildAbsolute(Context.Request.Scheme, Context.Request.Host, reExecuted.OriginalPathBase, reExecuted.OriginalPath, QueryString.Create(keptQuery))
+        : UriHelper.BuildAbsolute(Context.Request.Scheme, Context.Request.Host, Context.Request.PathBase, Context.Request.Path, QueryString.Create(keptQuery));
     // Reading pages (forms, account, privacy, status) sit in the 48rem column; every other page uses the content maximum.
     var reading = ViewData[Kingshot_Utils.Components.PageWidth.Key] is Kingshot_Utils.Components.PageWidth.Reading;
 
@@ -161,7 +171,7 @@
                        More sheet below 1024px. site.js only places it under its button where CSS anchoring is missing. *@
                     var popId = "nav-pop-" + tab.Id;
                     <div class="topnav-item">
-                        <button type="button" class="topnav-link topnav-btn" popovertarget="@popId" data-tab="@tab.Id" aria-current="@tabCurrent">@L[tab.LabelKey]<span class="topnav-caret" aria-hidden="true"></span></button>
+                        <button type="button" class="topnav-link topnav-btn" popovertarget="@popId" aria-controls="@popId" aria-expanded="false" data-tab="@tab.Id" aria-current="@tabCurrent">@L[tab.LabelKey]<span class="topnav-caret" aria-hidden="true"></span></button>
                         <div class="kc-pop topnav-pop" id="@popId" popover>
                             <ul class="kc-pop-list">
                                 @foreach (var item in items)
@@ -208,7 +218,7 @@
             @if (Visitor.UserId is not null)
             {
                 <div class="acct-menu" data-account-menu>
-                    <button type="button" class="acct-btn" popovertarget="acct-pop" aria-label="@L["Auth.Nav.Menu"]: @Visitor.DisplayName">
+                    <button type="button" class="acct-btn" popovertarget="acct-pop" aria-controls="acct-pop" aria-expanded="false" aria-label="@L["Auth.Nav.Menu"]: @Visitor.DisplayName">
                         <partial name="_Avatar" model="@((Visitor.DisplayName, Visitor.AvatarUrl, "sm"))"/>
                     </button>
                     <div class="kc-pop acct-pop" id="acct-pop" popover>
@@ -310,6 +320,23 @@
                         <li><a class="kc-more-link" href="@Url.Content("~" + item.Href)" data-nav="@item.Section" aria-current="@Current(item.Section)">@L[item.LabelKey]</a></li>
                     }
                 </ul>
+                @* The account menu's links that More does not already hold (Account and Admin are in its list above), so every link
+                   of the header's popovers is also reachable here, in a browser without popovers too. *@
+                @if (Visitor.UserId is not null)
+                {
+                    <section class="kc-more-group" aria-labelledby="kc-more-account" data-more-account>
+                        <h2 id="kc-more-account" class="kc-more-heading">@L["Auth.Nav.Menu"]</h2>
+                        <ul class="kc-more-list">
+                            <li><a class="kc-more-link" href="~/advisor">@L["Advisor.Title"]</a></li>
+                            <li>
+                                <form method="post" action="~/signout">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="kc-more-link">@L["Auth.Nav.SignOut"]</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </section>
+                }
             </div>
         </details>
     }

@@ -113,14 +113,38 @@ public class ShellTests
     }
 
     [Fact]
-    public async Task Signed_in_visitor_sees_the_account_link_in_the_more_sheet()
+    public async Task Signed_in_visitor_reaches_every_account_menu_link_in_the_more_sheet()
     {
         using var f = PersonalHomeTests.NewSite(new FakeMightPulseClient());
         var player = await PersonalHomeTests.PlayerAsync(f);
 
         var html = await (await player.GetAsync("/")).Content.ReadAsStringAsync();
+        var sheet = TabBar(html);
 
-        Assert.Contains("data-nav=\"account\"", TabBar(html));
+        // Everything the account popover holds is also in the sheet, so it works in a browser without popovers.
+        var menu = Regex
+            .Match(html, "<div class=\"kc-pop acct-pop\" id=\"acct-pop\" popover>.*?</div>\\s*</div>", RegexOptions.Singleline)
+            .Value;
+        foreach (var href in Regex.Matches(menu, "<a [^>]*href=\"([^\"]+)\"").Select(m => m.Groups[1].Value))
+            Assert.Contains($"href=\"{href}\"", sheet);
+        Assert.Contains("data-nav=\"account\"", sheet);
+        Assert.Contains("data-more-account", sheet);
+        // Sign out stays a POST with its antiforgery token.
+        var signOut = Regex
+            .Match(sheet, "<form method=\"post\" action=\"/signout\">(?:(?!</form>).)*</form>", RegexOptions.Singleline)
+            .Value;
+        Assert.Contains("<button type=\"submit\" class=\"kc-more-link\">Sign out</button>", signOut);
+        Assert.Contains("name=\"__RequestVerificationToken\"", signOut);
+    }
+
+    [Fact]
+    public async Task Guest_more_sheet_has_no_account_menu_group()
+    {
+        using var f = new SiteFactory();
+        var html = await Page(f.CreateClient(), "/");
+
+        Assert.DoesNotContain("data-more-account", TabBar(html));
+        Assert.DoesNotContain("action=\"/signout\"", html);
     }
 
     [Fact]
@@ -217,7 +241,10 @@ public class ShellTests
         // Each multi-link tab is a button that opens the popover holding its links; ids pair them up.
         foreach (var id in new[] { "scout", "events", "more" })
         {
-            Assert.Matches($"<button type=\"button\" class=\"topnav-link topnav-btn\" popovertarget=\"nav-pop-{id}\" data-tab=\"{id}\"", nav);
+            Assert.Matches(
+                $"<button type=\"button\" class=\"topnav-link topnav-btn\" popovertarget=\"nav-pop-{id}\" aria-controls=\"nav-pop-{id}\" aria-expanded=\"false\" data-tab=\"{id}\"",
+                nav
+            );
             Assert.Matches($"<div class=\"kc-pop topnav-pop\" id=\"nav-pop-{id}\" popover>", nav);
         }
         Assert.Contains("class=\"kc-pop-link\" href=\"/players\" data-nav=\"players\"", nav);
@@ -248,8 +275,13 @@ public class ShellTests
 
         var html = await (await player.GetAsync("/")).Content.ReadAsStringAsync();
 
-        Assert.Matches("<button type=\"button\" class=\"acct-btn\" popovertarget=\"acct-pop\" aria-label=\"Account menu: [^\"]+\">", html);
-        var menu = Regex.Match(html, "<div class=\"kc-pop acct-pop\" id=\"acct-pop\" popover>.*?</div>\\s*</div>", RegexOptions.Singleline).Value;
+        Assert.Matches(
+            "<button type=\"button\" class=\"acct-btn\" popovertarget=\"acct-pop\" aria-controls=\"acct-pop\" aria-expanded=\"false\" aria-label=\"Account menu: [^\"]+\">",
+            html
+        );
+        var menu = Regex
+            .Match(html, "<div class=\"kc-pop acct-pop\" id=\"acct-pop\" popover>.*?</div>\\s*</div>", RegexOptions.Singleline)
+            .Value;
         Assert.Contains("href=\"/account\"", menu);
         Assert.Contains("href=\"/advisor\"", menu);
         Assert.Matches("<form method=\"post\" action=\"/signout\">", menu);
@@ -270,15 +302,20 @@ public class ShellTests
 
     [Theory]
     [InlineData("/", "http://localhost/")]
-    [InlineData("/players/search?q=abc&page=2", "http://localhost/players/search")]
-    [InlineData("/no/such/page", "http://localhost/no/such/page")]
-    public async Task Every_page_names_its_canonical_address_without_the_query(string path, string canonical)
+    [InlineData("/players/search?q=abc&page=2", "http://localhost/players/search?page=2&q=abc")]
+    [InlineData("/scout?utm_source=chat&type=alliances&fbclid=x1&gclid=y2&utm_medium=post", "http://localhost/scout?type=alliances")]
+    [InlineData("/privacy?culture=ar&refreshed=1", "http://localhost/privacy")]
+    [InlineData("/no/such/page?b=2&a=1", "http://localhost/no/such/page?a=1&b=2")]
+    public async Task Every_page_names_its_canonical_address_with_its_sorted_query_minus_tracking(string path, string canonical)
     {
         using var f = new SiteFactory();
         var html = await Page(f.CreateClient(), path);
 
-        Assert.Single(Regex.Matches(html, "<link rel=\"canonical\""));
-        Assert.Contains($"<link rel=\"canonical\" href=\"{canonical}\"/>", html);
+        var links = Regex
+            .Matches(html, "<link rel=\"canonical\" href=\"([^\"]*)\"/>")
+            .Select(m => System.Net.WebUtility.HtmlDecode(m.Groups[1].Value))
+            .ToList();
+        Assert.Equal([canonical], links);
     }
 
     [Fact]
@@ -317,7 +354,10 @@ public class ShellTests
     {
         var shell = File.ReadAllText(Path.Combine(CssSourceDir(), "03-shell.css"));
 
-        Assert.Matches(@"\.kc-pop\s*\{[^}]*position:\s*fixed[^}]*background:\s*var\(--ks-panel\)[^}]*box-shadow:\s*var\(--ks-shadow-raised\)", shell);
+        Assert.Matches(
+            @"\.kc-pop\s*\{[^}]*position:\s*fixed[^}]*background:\s*var\(--ks-panel\)[^}]*box-shadow:\s*var\(--ks-shadow-raised\)",
+            shell
+        );
         var anchored = Regex.Match(shell, @"@supports \(position-area: block-end\) \{(.*?)\n\}", RegexOptions.Singleline).Groups[1].Value;
         Assert.Contains("position-area: block-end span-inline-end", anchored);
         Assert.Contains("position-try-fallbacks: flip-inline", anchored);
@@ -328,7 +368,10 @@ public class ShellTests
         }
         Assert.Contains("#acct-pop { position-anchor: --kc-acct; }", anchored);
         // Without popovers at all, the tab bar stays so its More sheet still reaches every page.
-        Assert.Matches(@"@supports not selector\(:popover-open\)\s*\{\s*\.kc-pop\s*\{\s*display:\s*none;\s*\}\s*\.tabbar\s*\{\s*display:\s*grid", shell);
+        Assert.Matches(
+            @"@supports not selector\(:popover-open\)\s*\{\s*\.kc-pop\s*\{\s*display:\s*none;\s*\}\s*\.tabbar\s*\{\s*display:\s*grid",
+            shell
+        );
     }
 
     /// <summary>Pretends the TCP peer is <paramref name="peer"/> (TestServer has no real socket), as the tunnel's proxy would be.</summary>
