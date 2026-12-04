@@ -1,8 +1,8 @@
 using System.Net;
 using System.Text.RegularExpressions;
 using Kingshot_Utils.Access;
-using Kingshot_Utils.Controllers;
-using Kingshot_Utils.Events;
+using Kingshot_Utils.Features.Events;
+using Kingshot_Utils.Features.Events.Controllers;
 using Kingshot_Utils.Tests.Admin;
 using Kingshot_Utils.Tests.Infrastructure;
 

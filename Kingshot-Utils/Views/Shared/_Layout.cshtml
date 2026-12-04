@@ -60,8 +60,8 @@
         if (await Access.GateAsync("player.lookup", Context.RequestAborted) is Kingshot_Utils.Access.FeatureGate.Hidden) hidden.Add("players");
         if (await Access.GateAsync("alliance.lookup", Context.RequestAborted) is Kingshot_Utils.Access.FeatureGate.Hidden) hidden.Add("alliances");
         if (await Access.GateAsync(Kingshot_Utils.Features.GiftCodes.GiftCodeFeatures.List, Context.RequestAborted) is Kingshot_Utils.Access.FeatureGate.Hidden) hidden.Add("gift-codes");
-        if (await Access.GateAsync(Kingshot_Utils.Events.EventFeatures.Signups, Context.RequestAborted) is Kingshot_Utils.Access.FeatureGate.Hidden) hidden.Add("sign-ups");
-        if (await Access.GateAsync(Kingshot_Utils.BearHunt.BearHuntFeatures.View, Context.RequestAborted) is Kingshot_Utils.Access.FeatureGate.Hidden) hidden.Add("bear-hunt");
+        if (await Access.GateAsync(Kingshot_Utils.Features.Events.EventFeatures.Signups, Context.RequestAborted) is Kingshot_Utils.Access.FeatureGate.Hidden) hidden.Add("sign-ups");
+        if (await Access.GateAsync(Kingshot_Utils.Features.BearHunt.BearHuntFeatures.View, Context.RequestAborted) is Kingshot_Utils.Access.FeatureGate.Hidden) hidden.Add("bear-hunt");
         if (await Access.GateAsync(Kingshot_Utils.Features.History.HistoryFeatures.Watchlist, Context.RequestAborted) is Kingshot_Utils.Access.FeatureGate.Hidden) hidden.Add("watchlist");
     }
     catch (Exception ex) when (ex is not OperationCanceledException)
@@ -99,7 +99,7 @@
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
-    <meta name="theme-color" content="@Kingshot_Utils.Controllers.BrandController.ThemeColor"/>
+    <meta name="theme-color" content="@Kingshot_Utils.Features.SitePages.Controllers.BrandController.ThemeColor"/>
     <link rel="icon" href="~/favicon.ico" sizes="16x16 32x32 48x48" asp-append-version="true"/>
     <link rel="icon" href="~/img/brand/favicon.svg" type="image/svg+xml" asp-append-version="true"/>
     <link rel="apple-touch-icon" href="~/img/brand/apple-touch-icon.png" asp-append-version="true"/>

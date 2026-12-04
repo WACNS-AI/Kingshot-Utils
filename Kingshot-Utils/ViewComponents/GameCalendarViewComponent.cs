@@ -1,6 +1,6 @@
 using System.Globalization;
 using Kingshot_Utils.Access;
-using Kingshot_Utils.Events;
+using Kingshot_Utils.Features.Events;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Kingshot_Utils.ViewComponents;

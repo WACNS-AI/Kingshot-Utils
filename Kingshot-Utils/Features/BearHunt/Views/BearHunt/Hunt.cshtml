@@ -1,0 +1,96 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.BearHunt
+@using Kingshot_Utils.Features
+@using Kingshot_Utils.Paging
+@model BearHuntHuntVm
+@{
+    ViewData["Title"] = L["BearHunt.HuntTitle"].Value;
+    var inv = CultureInfo.InvariantCulture;
+    var h = Model.Hunt;
+    var s = Model.Summary;
+    var sort = Model.Sort;
+    string N(long n) => n.ToString("N0", NumberHtmlExtensions.DisplayFormat());
+    string SortHref(string key) => key == "damage" ? "/bear-hunt/" + h.Id.ToString(inv) : "/bear-hunt/" + h.Id.ToString(inv) + "?sort=" + key;
+}
+@{
+    Func<object?, IHtmlContent> back = @<a href="/bear-hunt">@L["BearHunt.BackToReport"]</a>;
+    Func<object?, IHtmlContent> below =
+        @<text>
+            <p>
+                @Html.LocalTime(UtcTime.Iso(h.HuntUtc))
+                @if (h.Trap is { } trap) { <span class="kc-small">· @L["BearHunt.TrapNumber", trap.ToString(inv)]</span> }
+            </p>
+            @if (h.Note is { } note)
+            {
+                <p class="kc-page-lede" dir="auto">@note</p>
+            }
+            @if (Model.CanManage)
+            {
+                <p class="kc-small"><a href="/admin/bear-hunt/@h.Id.ToString(inv)" data-bearhunt-manage>@L["BearHunt.ManageHunt"]</a></p>
+            }
+        </text>;
+}
+<partial name="Kc/_PageHeader" model='new PageHeaderVm(L["BearHunt.HuntTitle"].Value) { Above = back(null), Below = below(null) }' />
+<div class="kc-stack">
+
+<dl class="kc-stats">
+    <partial name="Kc/_Stat" model='new StatVm(L["BearHunt.Expected"].Value, N(s.Expected))' />
+    <partial name="Kc/_Stat" model='new StatVm(L["BearHunt.JoinedOfMarked"].Value, s.Marked == 0 ? null : $"{N(s.Joined)} / {N(s.Marked)}")' />
+    <div class="kc-stat" data-hunt-total>
+        <dt class="kc-stat-label">@L["BearHunt.TotalDamage"]</dt>
+        <dd class="kc-stat-value">@Html.CompactNumber(s.TotalDamage)</dd>
+    </div>
+</dl>
+
+<nav class="kc-ev-sortbar" aria-label="@L["KcEv.SortBy"]">
+    <a href="@SortHref("damage")" aria-current="@(sort == "damage" ? "true" : null)">@L["BearHunt.Damage"]</a>
+    <a href="@SortHref("rank")" aria-current="@(sort == "rank" ? "true" : null)">@L["BearHunt.Rank"]</a>
+    <a href="@SortHref("row")" aria-current="@(sort == "row" ? "true" : null)">@L["BearHunt.Row"]</a>
+</nav>
+
+@if (Model.Entries.Total == 0)
+{
+    <div data-entries-empty>
+        <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["BearHunt.NoResults"].Value) { Icon = EmptyIcon.Search }' />
+    </div>
+}
+else
+{
+    <div class="kc-table-wrap" role="region" aria-label="@L["BearHunt.HuntTitle"]" tabindex="0">
+        <table class="kc-table" data-hunt-results>
+            <thead>
+            <tr>
+                <th scope="col">@L["BearHunt.Player"]</th>
+                <th scope="col" class="kc-num" aria-sort="@(sort == "damage" ? "descending" : null)">@L["BearHunt.Damage"]</th>
+                <th scope="col" class="kc-num" aria-sort="@(sort == "rank" ? "ascending" : null)">@L["BearHunt.Rank"]</th>
+                <th scope="col" class="kc-num" aria-sort="@(sort == "row" ? "ascending" : null)">@L["BearHunt.Row"]</th>
+                <th scope="col">@L["BearHunt.Joined"]</th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var e in Model.Entries.Items)
+            {
+                <tr data-hunt-entry="@e.PlayerKey">
+                    <th scope="row" data-label="@L["BearHunt.Player"]">
+                        @if (e.GovernorId is { } gid)
+                        {
+                            <a href="/players/@gid">@Html.GameName(e.Name ?? gid)</a>
+                        }
+                        else
+                        {
+                            @Html.GameName(e.Name ?? "—")
+                        }
+                        @if (!e.Expected) { <span class="kc-small">· @L["BearHunt.NotExpected"]</span> }
+                    </th>
+                    <td class="kc-num" data-label="@L["BearHunt.Damage"]" data-value="@(e.Damage?.ToString(inv))">@Html.CompactNumber(e.Damage)</td>
+                    <td class="kc-num" data-label="@L["BearHunt.Rank"]" data-value="@(e.Rank?.ToString(inv))">@(e.Rank?.ToString(inv) ?? "—")</td>
+                    <td class="kc-num" data-label="@L["BearHunt.Row"]" data-value="@(e.Row?.ToString(inv))">@(e.Row?.ToString(inv) ?? "—")</td>
+                    <td data-label="@L["BearHunt.Joined"]">@(e.Joined is { } j ? L[j ? "BearHunt.Yes" : "BearHunt.No"].Value : "—")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <partial name="_Pager" model='PagerVm.For(Model.Entries, "page")' />
+}
+</div>

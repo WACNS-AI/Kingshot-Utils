@@ -44,7 +44,7 @@
 
     // A refresh the visitor lane is still running when the Refresh button answered: the redirect left its key in TempData (read once).
     // The result message then polls that key and the page fills itself in; without scripts the head reloads the page without the flag.
-    var stillUpdating = flash == "pending" && TempData[Kingshot_Utils.Controllers.RefreshController.StillUpdatingKey] is string { Length: > 0 } updatingKey
+    var stillUpdating = flash == "pending" && TempData[Kingshot_Utils.Features.Refresh.Controllers.RefreshController.StillUpdatingKey] is string { Length: > 0 } updatingKey
         ? updatingKey
         : null;
 

@@ -4,7 +4,7 @@ using System.Reflection;
 using System.Text.Json;
 using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Data;
-using Kingshot_Utils.Events;
+using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.Advisor;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Storage;
