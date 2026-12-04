@@ -1,26 +1,36 @@
 @using Kingshot_Utils.Features.Alliances
 @model AlliancesIndexVm
-<form class="id-form" method="get" action="/alliances/lookup" role="search" novalidate>
-    <div class="alliance-fields">
-        <div class="alliance-field alliance-field--kid">
-            <label class="form-label" for="alliance-kid">@L["Alliances.KingdomId"]</label>
-            <input class="form-control num@(Model.LookupInvalid ? " is-invalid" : "")" id="alliance-kid" name="kid" type="text"
-                   inputmode="numeric" autocomplete="off" spellcheck="false" dir="ltr" maxlength="12"
-                   value="@Model.Kid" aria-describedby="@(Model.LookupInvalid ? "lookup-error " : "")lookup-help"
-                   aria-invalid="@(Model.LookupInvalid ? "true" : null)" />
-        </div>
-        <div class="alliance-field">
-            <label class="form-label" for="alliance-tag">@L["Alliances.Tag"]</label>
-            <input class="form-control num@(Model.LookupInvalid ? " is-invalid" : "")" id="alliance-tag" name="tag" type="text"
-                   autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" maxlength="24"
-                   value="@Model.Tag" aria-describedby="@(Model.LookupInvalid ? "lookup-error " : "")lookup-help"
-                   aria-invalid="@(Model.LookupInvalid ? "true" : null)" />
-        </div>
+@* The one message of the pair sits under both fields; each field names it as its description and is marked invalid. *@
+<form class="sc-lookup" method="get" action="/alliances/lookup" role="search" novalidate>
+    @if (Model.LookupInvalid)
+    {
+        <span hidden data-validation="AllianceLookup"></span>
+    }
+    <div class="sc-lookup-fields">
+        <kc-field label="@L["Alliances.KingdomId"]">
+            @if (Model.LookupInvalid)
+            {
+                <input id="alliance-kid" name="kid" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" dir="ltr" maxlength="12" value="@Model.Kid" aria-describedby="lookup-error" aria-invalid="true" />
+            }
+            else
+            {
+                <input id="alliance-kid" name="kid" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" dir="ltr" maxlength="12" value="@Model.Kid" />
+            }
+        </kc-field>
+        <kc-field label="@L["Alliances.Tag"]" hint="@L["Alliances.TagHelp"]">
+            @if (Model.LookupInvalid)
+            {
+                <input id="alliance-tag" name="tag" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" maxlength="24" value="@Model.Tag" aria-describedby="lookup-error" aria-invalid="true" />
+            }
+            else
+            {
+                <input id="alliance-tag" name="tag" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" maxlength="24" value="@Model.Tag" />
+            }
+        </kc-field>
     </div>
     @if (Model.LookupInvalid)
     {
-        <p class="field-error" id="lookup-error" data-validation="AllianceLookup">@L["Validation.AllianceLookup"]</p>
+        <p class="kc-field-error sc-pair-error" id="lookup-error">@L["Validation.AllianceLookup"]</p>
     }
-    <p class="meta field-help" id="lookup-help">@L["Alliances.TagHelp"]</p>
-    <button type="submit" class="btn btn-primary id-form-submit">@L["Alliances.LookupSubmit"]</button>
+    <button type="submit" kc-button="primary" class="sc-lookup-go">@L["Alliances.LookupSubmit"]</button>
 </form>

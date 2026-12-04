@@ -27,19 +27,15 @@
             </p>;
     }
     <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Kingdoms.Title"].Value) { TitleId = "kingdoms-title-hero", Lede = L["Kingdoms.Lede"].Value, Below = Model.Home is null ? null : homeChip(null) }' />
-    <form class="id-form" method="get" action="/kingdoms/go" role="search" novalidate>
-        <div class="id-form-row">
-            <label class="form-label" for="kingdom-kid">@L["Kingdoms.GoLabel"]</label>
-            <input class="form-control num@(Model.GoInvalid ? " is-invalid" : "")" id="kingdom-kid" name="kid" type="text"
-                   inputmode="numeric" autocomplete="off" spellcheck="false" dir="ltr" maxlength="12"
-                   value="@Model.GoValue" aria-describedby="@(Model.GoInvalid ? "go-error" : null)"
-                   aria-invalid="@(Model.GoInvalid ? "true" : null)" />
-        </div>
+    <form class="sc-lookup" method="get" action="/kingdoms/go" role="search" novalidate>
         @if (Model.GoInvalid)
         {
-            <p class="field-error" id="go-error" data-validation="KingdomGo">@L["Validation.KingdomGo"]</p>
+            <span hidden data-validation="KingdomGo"></span>
         }
-        <button type="submit" class="btn btn-primary id-form-submit">@L["Kingdoms.GoSubmit"]</button>
+        <kc-field label="@L["Kingdoms.GoLabel"]" error="@(Model.GoInvalid ? L["Validation.KingdomGo"].Value : null)">
+            <input id="kingdom-kid" name="kid" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" dir="ltr" maxlength="12" value="@Model.GoValue" />
+        </kc-field>
+        <button type="submit" kc-button="primary" class="sc-lookup-go">@L["Kingdoms.GoSubmit"]</button>
     </form>
 </section>
 
@@ -51,7 +47,7 @@
 {
     @if (list.IsEmpty)
     {
-        <p class="meta">@L["Kingdoms.NoRows"]</p>
+        <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Kingdoms.NoRows"].Value) { Icon = EmptyIcon.List }' />
     }
     else
     {

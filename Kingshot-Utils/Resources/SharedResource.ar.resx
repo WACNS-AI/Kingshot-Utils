@@ -1587,6 +1587,7 @@
   <data name="Admin.GiftRedeem.PauseReason.exits" xml:space="preserve"><value>كل الاتصالات في استراحة بعد ردود الإبطاء أو أعطال الوكلاء.</value></data>
   <data name="Admin.GiftRedeem.Exits" xml:space="preserve"><value>الاتصالات</value></data>
   <data name="Admin.GiftRedeem.ExitsHelp" xml:space="preserve"><value>منذ آخر تشغيل للموقع. يستريح الاتصال مدة تأخير إعادة المحاولة بعد ردّ إبطاء أو عطل في الوكيل، وتنتقل صفوفه إلى الاتصال التالي دون احتساب محاولة. الاستئناف يسمح بتجربة كل الاتصالات من جديد.</value></data>
+  <data name="Admin.GiftRedeem.ExitsHint" xml:space="preserve"><value>{0} اتصال، {1} في استراحة</value></data>
   <data name="Admin.GiftRedeem.Exit" xml:space="preserve"><value>الاتصال</value></data>
   <data name="Admin.GiftRedeem.ExitDirect" xml:space="preserve"><value>اتصال الخادم نفسه</value></data>
   <data name="Admin.GiftRedeem.ExitReady" xml:space="preserve"><value>جاهز</value></data>

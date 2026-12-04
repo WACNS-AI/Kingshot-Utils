@@ -24,21 +24,22 @@
     @{
         Func<object?, IHtmlContent> back = @<a href="/kingdoms/@kid">@L["Kingdoms.BackToKingdom", kid]</a>;
         Func<object?, IHtmlContent> capturedLine =
-            @<p class="meta">
+            @<p class="kc-small">
                 @L["Kingdoms.CapturedAt"]
                 <time datetime="@b!.CapturedAt!.Value.UtcDateTime.ToString("O", CultureInfo.InvariantCulture)" data-local="both">@b!.CapturedAt!.Value.UtcDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) UTC</time>
             </p>;
     }
     <partial name="Kc/_PageHeader" model='new PageHeaderVm(boardName) { TitleId = "board-title", Above = back(null), Below = b?.CapturedAt is null ? null : capturedLine(null), Status = data.DataStatus }' />
-    <form class="board-picker" method="get" action="/kingdoms/@kid/boards">
-        <label class="form-label" for="board-slug">@L["Kingdoms.BoardPicker"]</label>
-        <select class="form-select" id="board-slug" name="slug">
-            @foreach (var info in LeaderboardCatalog.All)
-            {
-                <option value="@info.Slug" selected="@(info.Slug == Model.Slug)">@L[$"Board.{info.Slug}"]</option>
-            }
-        </select>
-        <button type="submit" class="btn btn-primary">@L["Kingdoms.BoardShow"]</button>
+    <form class="sc-board-picker" method="get" action="/kingdoms/@kid/boards">
+        <kc-field label="@L["Kingdoms.BoardPicker"]">
+            <select id="board-slug" name="slug">
+                @foreach (var info in LeaderboardCatalog.All)
+                {
+                    <option value="@info.Slug" selected="@(info.Slug == Model.Slug)">@L[$"Board.{info.Slug}"]</option>
+                }
+            </select>
+        </kc-field>
+        <button type="submit" kc-button="primary" class="sc-lookup-go">@L["Kingdoms.BoardShow"]</button>
     </form>
 </section>
 
@@ -48,7 +49,7 @@
 {
     @if (b.Rows.Count == 0)
     {
-        <p class="meta">@L["Kingdoms.NoRows"]</p>
+        <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Kingdoms.NoRows"].Value) { Icon = EmptyIcon.List }' />
     }
     else
     {
@@ -56,7 +57,7 @@
             @foreach (var r in rows.Items)
             {
                 <li class="sc-row">
-                    <span class="sc-row-rank cell-rank num@(r.Rank <= 3 ? " cell-rank--top" : "")" dir="ltr">@Html.Rank(r.Rank, nullMark: true)</span>
+                    <span class="sc-row-rank sc-rank num@(r.Rank <= 3 ? " sc-rank--top" : "")" dir="ltr">@Html.Rank(r.Rank, nullMark: true)</span>
                     <div class="sc-row-body">
                         @if (b.IsAllianceBoard)
                         {
@@ -89,7 +90,7 @@
                         {
                             @if (Model.IsRemoved(r.GovernorId))
                             {
-                                <span class="sc-row-name" data-removed-player><span class="cell-mute">@L["Players.RemovedName"]</span></span>
+                                <span class="sc-row-name" data-removed-player><span class="kc-small">@L["Players.RemovedName"]</span></span>
                             }
                             else if (r.GovernorId is { } gid)
                             {

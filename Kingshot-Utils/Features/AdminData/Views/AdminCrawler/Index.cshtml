@@ -1,0 +1,374 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.AdminData
+@using Kingshot_Utils.Features.AdminData.Controllers
+@using Kingshot_Utils.Crawler
+@using Kingshot_Utils.MightPulse
+@using Kingshot_Utils.Search
+@using Kingshot_Utils.Settings
+@model AdminCrawlerPageModel
+@{ PageModules.Use(Context, PageModules.Admin); }
+@{
+    ViewData["Title"] = L["Admin.Crawler.Title"].Value;
+    var f = Model.Form;
+    var st = Model.Stats;
+    var s = Model.Settings;
+    var inv = CultureInfo.InvariantCulture;
+    string Iso(DateTimeOffset d) => d.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", inv);
+    string Plain(DateTimeOffset d) => d.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss", inv) + " UTC";
+    bool Bad(string code) => Model.Errors.Contains(code);
+    bool AnyBad(params string[] codes) => codes.Any(Bad);
+    string? Err(params string[] codes) => codes.FirstOrDefault(Bad) is { } code ? L[$"Admin.Crawler.Error.{code}"].Value : null;
+    string RangeMsg(string code) => string.Format(CultureInfo.CurrentCulture, L["Admin.Field.RangeError"].Value, CrawlerForm.Ranges[code].Min, CrawlerForm.Ranges[code].Max);
+    string Fmt(string key, params object[] args) => string.Format(CultureInfo.CurrentCulture, L[key].Value, args);
+    var scheduleHint = L[$"Admin.Crawler.Scope.{s.CrawlerScope}"].Value + " · " + Fmt("Admin.Crawler.Fold.ScheduleHint", AdminCrawlerController.Num(s.CrawlerIntervalHours));
+    var budgetHint = Fmt("Admin.Crawler.Fold.BudgetHint", AdminCrawlerController.Num(s.CrawlerMaxCallsPerDay), AdminCrawlerController.Num(s.CrawlerMaxCallsPerMinute));
+    var fetchHint = Fmt("Admin.Crawler.Fold.FetchHint", AdminCrawlerController.Num(s.CrawlerAlliancesPerKingdom));
+    var searchHint = Fmt("Admin.Crawler.Fold.SearchHint", AdminCrawlerController.Num(s.SearchMinChars), AdminCrawlerController.Num(s.SearchMaxResults));
+    var queued = st.Kinds.Sum(k => k.Total);
+    var dueNow = st.Kinds.Sum(k => k.Due);
+    var limit = s.CrawlerMaxCallsPerDay;
+    var pct = limit > 0 ? Math.Clamp((int)Math.Round(100.0 * st.CallsToday / limit), 0, 100) : 100;
+    var tone = pct >= 95 ? " fill--full" : pct >= 80 ? " fill--high" : "";
+    var rb = Model.Rebuild;
+    var rebuilding = rb.State == SearchRebuildState.Running;
+}
+
+<div class="admin">
+<partial name="_AdminNav" model="@("crawler")" />
+
+@if (Model.Done is { } done)
+{
+    <div class="notice notice--info admin-flash" role="status" data-admin-done="@done">
+        <span class="notice-swatch" aria-hidden="true"></span>
+        <p class="notice-text">@L[$"Admin.Crawler.Done.{done}"]</p>
+    </div>
+}
+
+<div class="admin-panes">
+    @if (Model.Errors.Count > 0)
+    {
+        <div class="notice notice--error admin-flash" role="alert" data-admin-errors="@string.Join(' ', Model.Errors)">
+            <span class="notice-swatch" aria-hidden="true"></span>
+            <ul class="notice-text">
+                @foreach (var e in Model.Errors)
+                {
+                    <li>@L[$"Admin.Crawler.Error.{e}"]</li>
+                }
+            </ul>
+        </div>
+    }
+
+    @* ---- Status: is it running, how much of today's budget it has spent, what happened last. ---- *@
+    <section class="kc-panel kc-data-panel" aria-labelledby="crawler-status" data-crawler-state="@(s.CrawlerEnabled ? "on" : "off")">
+        <header class="kc-panel-head">
+            <h2 class="kc-panel-title" id="crawler-status">@L["Admin.Crawler.Card.Status"]</h2>
+            <span class="kc-chip @(s.CrawlerEnabled ? "kc-chip--win" : "kc-chip--mute")">@L[s.CrawlerEnabled ? "Admin.Crawler.On" : "Admin.Crawler.Off"]</span>
+        </header>
+        <p class="kc-panel-lede">@L["Admin.Crawler.Help"]</p>
+
+        <div class="kc-data-meter">
+            <p class="fill-caption" id="crawler-calls-label" data-stat="calls-today">
+                <span>@L["Admin.Crawler.CallsToday"]</span>
+                <span class="num">@AdminCrawlerController.Num(st.CallsToday)@if (!s.CrawlerAutoScale) { <small> / @AdminCrawlerController.Num(limit)</small> }</span>
+            </p>
+            @if (!s.CrawlerAutoScale)
+            {
+                <div class="fill@(tone)" role="meter" aria-labelledby="crawler-calls-label" aria-valuemin="0" aria-valuemax="@limit"
+                     aria-valuenow="@Math.Min(st.CallsToday, limit)" style="--fill: @pct.ToString(inv)%"><span class="fill-bar"></span></div>
+            }
+        </div>
+
+        <dl class="kc-facts">
+            <dt>@L["Admin.Crawler.LastRunLabel"]</dt>
+            <dd data-crawler-last>
+                @if (st.LastTickUtc is { } last)
+                {
+                    <time datetime="@Iso(last)" data-local="both">@Plain(last)</time>
+                    <span>· @Fmt("Admin.Crawler.LastCalls", st.LastTickCalls)</span>
+                    @if (st.LastStop is { } stop)
+                    {
+                        <span>· @(L[$"Admin.Crawler.Stop.{stop}"].ResourceNotFound ? stop : L[$"Admin.Crawler.Stop.{stop}"].Value)</span>
+                    }
+                }
+                else
+                {
+                    @L["Admin.Crawler.NotRunYet"]
+                }
+                @if (st.LastError is { } err)
+                {
+                    <span class="kc-chip kc-chip--enemy" dir="ltr">@err</span>
+                }
+            </dd>
+            @if (s.CrawlerAutoScale && Model.Capacity is { } cap)
+            {
+                <dt>@L["Admin.Crawler.CapacityLabel"]</dt>
+                <dd data-crawler-capacity>
+                    @Fmt("Admin.Crawler.Capacity", cap.Keys, AdminCrawlerController.Num(cap.PerMinute), AdminCrawlerController.Num(cap.LeftToday), cap.Parallelism)
+                    @if (cap.LeftToday == 0)
+                    {
+                        <span class="kc-chip kc-chip--enemy" data-crawler-no-capacity>@L["Admin.Crawler.NoCapacity"]</span>
+                    }
+                </dd>
+            }
+            @if (s.CrawlerScope == CrawlerScope.All)
+            {
+                <dt>@L["Admin.Crawler.ListLabel"]</dt>
+                <dd data-crawler-listing>
+                    @if (st.AllKingdomsListedUtc is { } listed)
+                    {
+                        <time datetime="@Iso(listed)" data-local="both">@Plain(listed)</time>
+                    }
+                    else
+                    {
+                        @Fmt("Admin.Crawler.Listing", st.AllKingdomsNextPage ?? 1)
+                    }
+                </dd>
+            }
+        </dl>
+
+        <div class="kc-actions">
+            <form method="post" action="/admin/crawler/run">
+                @Html.AntiForgeryToken()
+                <button type="submit" kc-button="primary" disabled="@(!s.CrawlerEnabled)">@L["Admin.Crawler.RunNow"]</button>
+            </form>
+        </div>
+    </section>
+
+    @* ---- Queue: what is waiting, by kind, and the two ways to reset it. ---- *@
+    <section class="kc-panel kc-data-panel" aria-labelledby="crawler-queue">
+        <header class="kc-panel-head">
+            <h2 class="kc-panel-title" id="crawler-queue">@L["Admin.Crawler.Card.Queue"]</h2>
+        </header>
+        <dl class="kc-stats" aria-label="@L["Admin.Crawler.Status"]">
+            <div class="kc-stat" data-stat="queued"><dt class="kc-stat-label">@L["Admin.Crawler.Queued"]</dt><dd class="kc-stat-value">@AdminCrawlerController.Num(queued)</dd></div>
+            <div class="kc-stat" data-stat="due"><dt class="kc-stat-label">@L["Admin.Crawler.DueNow"]</dt><dd class="kc-stat-value">@AdminCrawlerController.Num(dueNow)</dd></div>
+        </dl>
+        <p class="kc-mute">@L["Admin.Crawler.StatsSnapshot"]</p>
+
+        @if (st.Kinds.Count > 0)
+        {
+            <div class="kc-table-wrap" role="region" aria-label="@L["Admin.Crawler.Queued"]" tabindex="0">
+                <table class="kc-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">@L["Admin.Crawler.Kind"]</th>
+                            <th scope="col" class="kc-num">@L["Admin.Crawler.Queued"]</th>
+                            <th scope="col" class="kc-num">@L["Admin.Crawler.DueNow"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var k in st.Kinds)
+                        {
+                            <tr data-queue-kind="@k.Kind">
+                                <th scope="row" data-label="@L["Admin.Crawler.Kind"]"><code dir="ltr">@k.Kind</code></th>
+                                <td class="kc-num" data-label="@L["Admin.Crawler.Queued"]">@AdminCrawlerController.Num(k.Total)</td>
+                                <td class="kc-num" data-label="@L["Admin.Crawler.DueNow"]">@Fmt("Admin.Crawler.DueCount", AdminCrawlerController.Num(k.Due))</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        <div class="kc-actions">
+            <form method="post" action="/admin/crawler/reseed">
+                @Html.AntiForgeryToken()
+                <button type="submit" kc-button="secondary">@L["Admin.Crawler.Reseed"]</button>
+            </form>
+            <kc-confirm trigger="@L["Admin.Crawler.Clear"].Value" question="@L["Admin.Crawler.ClearConfirm"].Value">
+                <form method="post" action="/admin/crawler/clear">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" kc-button="danger">@L["Admin.Crawler.Clear"]</button>
+                </form>
+            </kc-confirm>
+        </div>
+    </section>
+
+    @* ---- Search index: what name search can find today. ---- *@
+    <section class="kc-panel kc-data-panel" aria-labelledby="crawler-search">
+        <header class="kc-panel-head">
+            <h2 class="kc-panel-title" id="crawler-search">@L["Admin.Crawler.Card.Search"]</h2>
+        </header>
+        <dl class="kc-stats">
+            <div class="kc-stat" data-stat="indexed-players"><dt class="kc-stat-label">@L["Admin.Crawler.IndexedPlayers"]</dt><dd class="kc-stat-value">@AdminCrawlerController.Num(Model.IndexedPlayers)</dd></div>
+            <div class="kc-stat" data-stat="indexed-alliances"><dt class="kc-stat-label">@L["Admin.Crawler.IndexedAlliances"]</dt><dd class="kc-stat-value">@AdminCrawlerController.Num(Model.IndexedAlliances)</dd></div>
+        </dl>
+        @* While a rebuild runs, js/features/admin.js polls data-rebuild-url, fills [data-rebuild-progress] from the template and reloads when it ends. *@
+        <dl class="kc-facts" data-rebuild-status="@rb.State.ToString().ToLowerInvariant()" data-rebuild-url="/admin/crawler/rebuild-status"
+            data-rebuild-template="@L["Admin.Crawler.Rebuild.Progress"]" data-rebuild-rate-template="@L["Admin.Crawler.Rebuild.Rate"]">
+            <dt>@L["Admin.Crawler.Rebuild.Label"]</dt>
+            <dd>
+                @switch (rb.State)
+                {
+                    case SearchRebuildState.Running:
+                        <span class="kc-chip kc-chip--ember">@L["Admin.Crawler.Rebuild.Running"]</span>
+                        <span data-rebuild-progress>@(rb.Total is { } total
+                            ? Fmt("Admin.Crawler.Rebuild.Progress", AdminCrawlerController.Num(rb.Processed), AdminCrawlerController.Num(total))
+                            : L["Admin.Crawler.Rebuild.Counting"].Value)</span>
+                        <span data-rebuild-rate hidden="@(rb.RatePerMinute is null)">· @(rb.RatePerMinute is { } rate ? Fmt("Admin.Crawler.Rebuild.Rate", AdminCrawlerController.Num((long)Math.Round(rate))) : "")</span>
+                        <span data-rebuild-eta-wrap hidden="@(rb.EtaUtc is null)">· @L["Admin.Crawler.Rebuild.Eta"] <time data-rebuild-eta datetime="@(rb.EtaUtc is { } eta ? Iso(eta) : "")" data-local="both">@(rb.EtaUtc is { } eta2 ? Plain(eta2) : "")</time></span>
+                        break;
+                    case SearchRebuildState.Stopped:
+                        <time datetime="@Iso(rb.FinishedUtc!.Value)" data-local="both">@Plain(rb.FinishedUtc!.Value)</time>
+                        <span>· @Fmt("Admin.Crawler.Rebuild.Read", AdminCrawlerController.Num(rb.Processed))</span>
+                        <span class="kc-chip kc-chip--ember" data-rebuild-stopped>@L["Admin.Crawler.Rebuild.Stopped"]</span>
+                        break;
+                    case SearchRebuildState.Done:
+                        <time datetime="@Iso(rb.FinishedUtc!.Value)" data-local="both">@Plain(rb.FinishedUtc!.Value)</time>
+                        <span>· @Fmt("Admin.Crawler.Rebuild.Read", AdminCrawlerController.Num(rb.Processed))</span>
+                        break;
+                    case SearchRebuildState.Failed:
+                        <time datetime="@Iso(rb.FinishedUtc!.Value)" data-local="both">@Plain(rb.FinishedUtc!.Value)</time>
+                        <span>· @Fmt("Admin.Crawler.Rebuild.Read", AdminCrawlerController.Num(rb.Processed))</span>
+                        <span class="kc-chip kc-chip--enemy">@L["Admin.Crawler.Rebuild.Failed"]</span>
+                        <span class="kc-chip kc-chip--enemy" dir="ltr" data-rebuild-error>@rb.Error</span>
+                        break;
+                    default:
+                        @L["Admin.Crawler.Rebuild.Idle"]
+                        break;
+                }
+            </dd>
+        </dl>
+        <div class="kc-actions">
+            <form method="post" action="/admin/crawler/rebuild-search">
+                @Html.AntiForgeryToken()
+                <button type="submit" kc-button="secondary" disabled="@rebuilding">@L["Admin.Crawler.Rebuild"]</button>
+            </form>
+            @if (rebuilding)
+            {
+                <kc-confirm trigger="@L["Admin.Crawler.Rebuild.Stop"].Value" question="@L["Admin.Crawler.Rebuild.StopConfirm"].Value">
+                    <form method="post" action="/admin/crawler/rebuild-search/stop" data-rebuild-stop>
+                        @Html.AntiForgeryToken()
+                        <button type="submit" kc-button="danger">@L["Admin.Crawler.Rebuild.Stop"]</button>
+                    </form>
+                </kc-confirm>
+            }
+        </div>
+    </section>
+
+    @* ---- Settings, folded by topic. A group with an error opens on load. ---- *@
+    <section class="kc-panel kc-data-panel" aria-labelledby="crawler-settings">
+        <header class="kc-panel-head">
+            <h2 class="kc-panel-title" id="crawler-settings">@L["Admin.Crawler.Settings"]</h2>
+        </header>
+        <form method="post" action="/admin/crawler/settings" class="kc-stack" data-crawler-settings>
+            @Html.AntiForgeryToken()
+
+            <details class="kc-panel kc-fold admin-fold" open="@AnyBad("Scope", "Kingdoms", "KingdomsEmpty", "NoHome", "Interval", "PriorityAfterFetch", "PriorityAfterOverdue")">
+                <partial name="_AdminFold" model='(L["Admin.Crawler.Fold.Schedule"].Value, scheduleHint)' />
+                <div class="kc-fold-body kc-stack">
+                    <kc-check kind="switch" id="c-enabled" name="enabled" value="true" label="@L["Admin.Crawler.Set.Enabled"].Value" checked="@f.Enabled" error="@Err("NoHome")" />
+
+                    <fieldset class="kc-choices">
+                        <legend>@L["Admin.Crawler.Set.Scope"]</legend>
+                        @foreach (var scope in Enum.GetValues<CrawlerScope>())
+                        {
+                            var id = "c-scope-" + scope.ToString().ToLowerInvariant();
+                            <kc-check kind="radio" id="@id" name="scope" value="@scope.ToString()" label="@L[$"Admin.Crawler.Scope.{scope}"].Value" checked="@(f.Scope == scope.ToString())" />
+                        }
+                    </fieldset>
+
+                    <kc-field label="@L["Admin.Crawler.Set.Kingdoms"].Value" hint="@L["Admin.Crawler.Set.KingdomsHelp"].Value" error="@Err("Kingdoms", "KingdomsEmpty")">
+                        <textarea id="c-kingdoms" name="kingdoms" dir="ltr" rows="2" spellcheck="false" placeholder="2585, 1241">@f.Kingdoms</textarea>
+                    </kc-field>
+
+                    <div class="kc-form-grid">
+                        <kc-field label="@L["Admin.Crawler.Set.Interval"].Value" error="@(Bad("Interval") ? RangeMsg("Interval") : null)">
+                            <input id="c-interval" name="intervalHours" type="number" inputmode="numeric" dir="ltr" min="@CrawlerForm.Ranges["Interval"].Min" max="@CrawlerForm.Ranges["Interval"].Max" required value="@f.IntervalHours" list="c-interval-presets" />
+                        </kc-field>
+                        <kc-field label="@L["Admin.Crawler.Set.PriorityAfterOverdue"].Value" error="@(Bad("PriorityAfterOverdue") ? RangeMsg("PriorityAfterOverdue") : null)">
+                            <input id="c-priority-overdue" name="priorityAfterOverdueHours" type="number" inputmode="numeric" dir="ltr" min="@CrawlerForm.Ranges["PriorityAfterOverdue"].Min" max="@CrawlerForm.Ranges["PriorityAfterOverdue"].Max" required value="@f.PriorityAfterOverdueHours" />
+                        </kc-field>
+                        <kc-field label="@L["Admin.Crawler.Set.PriorityAfterFetch"].Value" error="@(Bad("PriorityAfterFetch") ? RangeMsg("PriorityAfterFetch") : null)">
+                            <input id="c-priority-fetch" name="priorityAfterFetchHours" type="number" inputmode="numeric" dir="ltr" min="@CrawlerForm.Ranges["PriorityAfterFetch"].Min" max="@CrawlerForm.Ranges["PriorityAfterFetch"].Max" required value="@f.PriorityAfterFetchHours" />
+                        </kc-field>
+                    </div>
+                    <datalist id="c-interval-presets"><option value="6"></option><option value="12"></option><option value="24"></option><option value="48"></option><option value="168"></option></datalist>
+                    <p class="kc-mute">@L["Admin.Crawler.Set.PriorityHelp"]</p>
+                </div>
+            </details>
+
+            <details class="kc-panel kc-fold admin-fold" open="@AnyBad("PerDay", "PerMinute", "Tick", "Parallelism", "Reserve", "Retry", "KeyShare", "PerKey")">
+                <partial name="_AdminFold" model='(L["Admin.Crawler.Fold.Budget"].Value, budgetHint)' />
+                <div class="kc-fold-body kc-stack">
+                    <kc-check kind="switch" id="c-autoscale" name="autoScale" value="true" label="@L["Admin.Crawler.Set.AutoScale"].Value" hint="@L["Admin.Crawler.Set.AutoScaleHelp"].Value" checked="@f.AutoScale" />
+                    <div class="kc-form-grid">
+                        <kc-field label="@L["Admin.Crawler.Set.KeyShare"].Value" error="@(Bad("KeyShare") ? RangeMsg("KeyShare") : null)">
+                            <input id="c-keyshare" name="keySharePercent" type="number" inputmode="numeric" dir="ltr" min="@CrawlerForm.Ranges["KeyShare"].Min" max="@CrawlerForm.Ranges["KeyShare"].Max" required value="@f.KeySharePercent" />
+                        </kc-field>
+                        <kc-field label="@L["Admin.Crawler.Set.PerKey"].Value" error="@(Bad("PerKey") ? RangeMsg("PerKey") : null)">
+                            <input id="c-perkey" name="parallelPerKey" type="number" inputmode="numeric" dir="ltr" min="@CrawlerForm.Ranges["PerKey"].Min" max="@CrawlerForm.Ranges["PerKey"].Max" required value="@f.ParallelPerKey" />
+                        </kc-field>
+                        <kc-field label="@L["Admin.Crawler.Set.PerDay"].Value" error="@(Bad("PerDay") ? RangeMsg("PerDay") : null)">
+                            <input id="c-perday" name="maxCallsPerDay" type="number" inputmode="numeric" dir="ltr" min="@CrawlerForm.Ranges["PerDay"].Min" max="@CrawlerForm.Ranges["PerDay"].Max" required value="@f.MaxCallsPerDay" />
+                        </kc-field>
+                        <kc-field label="@L["Admin.Crawler.Set.PerMinute"].Value" error="@(Bad("PerMinute") ? RangeMsg("PerMinute") : null)">
+                            <input id="c-perminute" name="maxCallsPerMinute" type="number" inputmode="numeric" dir="ltr" min="@CrawlerForm.Ranges["PerMinute"].Min" max="@CrawlerForm.Ranges["PerMinute"].Max" required value="@f.MaxCallsPerMinute" />
+                        </kc-field>
+                        <kc-field label="@L["Admin.Crawler.Set.Parallelism"].Value" error="@(Bad("Parallelism") ? RangeMsg("Parallelism") : null)">
+                            <input id="c-parallel" name="parallelism" type="number" inputmode="numeric" dir="ltr" min="@CrawlerForm.Ranges["Parallelism"].Min" max="@CrawlerForm.Ranges["Parallelism"].Max" required value="@f.Parallelism" />
+                        </kc-field>
+                        <kc-field label="@L["Admin.Crawler.Set.Tick"].Value" error="@(Bad("Tick") ? RangeMsg("Tick") : null)">
+                            <input id="c-tick" name="tickSeconds" type="number" inputmode="numeric" dir="ltr" min="@CrawlerForm.Ranges["Tick"].Min" max="@CrawlerForm.Ranges["Tick"].Max" required value="@f.TickSeconds" />
+                        </kc-field>
+                        <kc-field label="@L["Admin.Crawler.Set.Retry"].Value" error="@(Bad("Retry") ? RangeMsg("Retry") : null)">
+                            <input id="c-retry" name="retryMinutes" type="number" inputmode="numeric" dir="ltr" min="@CrawlerForm.Ranges["Retry"].Min" max="@CrawlerForm.Ranges["Retry"].Max" required value="@f.RetryMinutes" />
+                        </kc-field>
+                        <kc-field label="@L["Admin.Crawler.Set.Reserve"].Value" hint="@L["Admin.Crawler.Set.ReserveHelp"].Value" error="@(Bad("Reserve") ? RangeMsg("Reserve") : null)">
+                            <input id="c-reserve" name="visitorReserve" type="number" inputmode="numeric" dir="ltr" min="@CrawlerForm.Ranges["Reserve"].Min" max="@CrawlerForm.Ranges["Reserve"].Max" required value="@f.VisitorReserve" />
+                        </kc-field>
+                    </div>
+                </div>
+            </details>
+
+            <details class="kc-panel kc-fold admin-fold" open="@AnyBad("Alliances", "PageSize", "Wait")">
+                <partial name="_AdminFold" model='(L["Admin.Crawler.Fold.Fetch"].Value, fetchHint)' />
+                <div class="kc-fold-body kc-stack">
+                    <div class="kc-form-grid">
+                        <kc-field label="@L["Admin.Crawler.Set.Alliances"].Value" error="@(Bad("Alliances") ? RangeMsg("Alliances") : null)">
+                            <input id="c-alliances" name="alliancesPerKingdom" type="number" inputmode="numeric" dir="ltr" min="@CrawlerForm.Ranges["Alliances"].Min" max="@CrawlerForm.Ranges["Alliances"].Max" required value="@f.AlliancesPerKingdom" />
+                        </kc-field>
+                        <kc-field label="@L["Admin.Crawler.Set.PageSize"].Value" error="@(Bad("PageSize") ? RangeMsg("PageSize") : null)">
+                            <input id="c-pagesize" name="kingdomPageSize" type="number" inputmode="numeric" dir="ltr" min="@CrawlerForm.Ranges["PageSize"].Min" max="@CrawlerForm.Ranges["PageSize"].Max" required value="@f.KingdomPageSize" />
+                        </kc-field>
+                        <kc-field label="@L["Admin.Crawler.Set.Wait"].Value" hint="@L["Admin.Crawler.Set.WaitHelp"].Value" error="@(Bad("Wait") ? RangeMsg("Wait") : null)">
+                            <input id="c-wait" name="waitSeconds" type="number" inputmode="numeric" dir="ltr" min="@CrawlerForm.Ranges["Wait"].Min" max="@CrawlerForm.Ranges["Wait"].Max" required value="@f.WaitSeconds" />
+                        </kc-field>
+                    </div>
+                    <kc-check kind="checkbox" id="c-followup" name="followUp" value="true" label="@L["Admin.Crawler.Set.FollowUp"].Value" checked="@f.FollowUp" />
+                    <kc-check kind="checkbox" id="c-top" name="topPlayers" value="true" label="@L["Admin.Crawler.Set.TopPlayers"].Value" checked="@f.TopPlayers" />
+                    <kc-check kind="checkbox" id="c-details" name="playerDetails" value="true" label="@L["Admin.Crawler.Set.PlayerDetails"].Value" checked="@f.PlayerDetails" />
+                    <kc-check kind="checkbox" id="c-membersfull" name="membersFull" value="true" label="@L["Admin.Crawler.Set.MembersFull"].Value" checked="@f.MembersFull" />
+                    <kc-check kind="checkbox" id="c-unaffiliated" name="unaffiliated" value="true" label="@L["Admin.Crawler.Set.Unaffiliated"].Value" checked="@f.Unaffiliated" />
+                    <kc-check kind="checkbox" id="c-stored" name="refreshStored" value="true" label="@L["Admin.Crawler.Set.RefreshStored"].Value" checked="@f.RefreshStored" />
+                    <p class="kc-mute">@L["Admin.Crawler.Set.Cost"]</p>
+                </div>
+            </details>
+
+            <details class="kc-panel kc-fold admin-fold" open="@AnyBad("MinChars", "MaxResults", "SuggestResults", "Workers")">
+                <partial name="_AdminFold" model='(L["Admin.Crawler.SearchSettings"].Value, searchHint)' />
+                <div class="kc-fold-body kc-stack">
+                    <div class="kc-form-grid">
+                        <kc-field label="@L["Admin.Crawler.Set.MinChars"].Value" error="@(Bad("MinChars") ? RangeMsg("MinChars") : null)">
+                            <input id="c-minchars" name="searchMinChars" type="number" inputmode="numeric" dir="ltr" min="@CrawlerForm.Ranges["MinChars"].Min" max="@CrawlerForm.Ranges["MinChars"].Max" required value="@f.SearchMinChars" />
+                        </kc-field>
+                        <kc-field label="@L["Admin.Crawler.Set.MaxResults"].Value" error="@(Bad("MaxResults") ? RangeMsg("MaxResults") : null)">
+                            <input id="c-maxresults" name="searchMaxResults" type="number" inputmode="numeric" dir="ltr" min="@CrawlerForm.Ranges["MaxResults"].Min" max="@CrawlerForm.Ranges["MaxResults"].Max" required value="@f.SearchMaxResults" />
+                        </kc-field>
+                        <kc-field label="@L["Admin.Crawler.Set.SuggestResults"].Value" error="@(Bad("SuggestResults") ? RangeMsg("SuggestResults") : null)">
+                            <input id="c-suggest" name="searchSuggestResults" type="number" inputmode="numeric" dir="ltr" min="@CrawlerForm.Ranges["SuggestResults"].Min" max="@CrawlerForm.Ranges["SuggestResults"].Max" required value="@f.SearchSuggestResults" />
+                        </kc-field>
+                        <kc-field label="@L["Admin.Crawler.Set.Workers"].Value" error="@(Bad("Workers") ? RangeMsg("Workers") : null)">
+                            <input id="c-workers" name="searchRebuildWorkers" type="number" inputmode="numeric" dir="ltr" min="@CrawlerForm.Ranges["Workers"].Min" max="@CrawlerForm.Ranges["Workers"].Max" required value="@f.SearchRebuildWorkers" />
+                        </kc-field>
+                    </div>
+                </div>
+            </details>
+
+            <div class="admin-actionbar">
+                <button type="submit" kc-button="primary">@L["Admin.Settings.Save"]</button>
+            </div>
+        </form>
+    </section>
+</div>
+</div>

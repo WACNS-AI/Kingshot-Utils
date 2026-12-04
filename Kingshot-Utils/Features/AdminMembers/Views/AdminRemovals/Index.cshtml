@@ -1,0 +1,154 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.AdminMembers
+@model AdminRemovalsPageModel
+@{
+    ViewData["Title"] = L["Admin.Removals.Title"].Value;
+    var inv = CultureInfo.InvariantCulture;
+    string Iso(DateTime d) => d.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", inv);
+    string Plain(DateTime d) => d.ToString("yyyy-MM-dd HH:mm", inv) + " UTC";
+    var foldAt = await ListFolds.RowsAsync();
+    var emptyPending = new EmptyStateVm(L["Admin.Removals.PendingEmpty"].Value) { Icon = EmptyIcon.Inbox };
+    var emptyRemoved = new EmptyStateVm(L["Admin.Removals.RemovedEmpty"].Value) { Icon = EmptyIcon.List };
+}
+
+<div class="admin">
+<partial name="_AdminNav" model="@("removals")" />
+
+@if (Model.Done is { } done)
+{
+    <div class="notice notice--info admin-flash" role="status" data-admin-done="@done">
+        <span class="notice-swatch" aria-hidden="true"></span>
+        <p class="notice-text">@L[$"Admin.Removals.Done.{done}"]</p>
+    </div>
+}
+
+<div class="admin-panes">
+    @if (Model.Error is { } error)
+    {
+        <div class="notice notice--error admin-flash" role="alert" data-admin-error="@error">
+            <span class="notice-swatch" aria-hidden="true"></span>
+            <p class="notice-text">@L[$"Admin.Removals.Error.{error}"]</p>
+        </div>
+    }
+
+    <section class="kc-panel" aria-labelledby="removals-pending">
+        <header class="kc-panel-head">
+            <h2 class="kc-panel-title" id="removals-pending">@L["Admin.Removals.Pending"]</h2>
+            <span class="kc-chip @(Model.Pending.Count > 0 ? "" : "kc-chip--mute")">@Model.Pending.Count.ToString(CultureInfo.CurrentCulture)</span>
+        </header>
+        <p class="kc-panel-lede">@L["Admin.Removals.AcceptHelp"]</p>
+        @if (Model.Pending.Count == 0)
+        {
+            <div data-removals-pending-empty>
+                <partial name="Kc/_EmptyState" model="emptyPending" />
+            </div>
+        }
+        else
+        {
+            <div class="kc-table-wrap" role="region" aria-labelledby="removals-pending" tabindex="0">
+                <table class="kc-table">
+                    <thead>
+                    <tr>
+                        <th scope="col">@L["Admin.Removals.GovernorId"]</th>
+                        <th scope="col">@L["Admin.Removals.Reason"]</th>
+                        <th scope="col">@L["Admin.Removals.Contact"]</th>
+                        <th scope="col">@L["Admin.Removals.Received"]</th>
+                        <th scope="col"><span class="visually-hidden">@L["Admin.Removals.Decide"]</span></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var r in Model.Pending)
+                    {
+                        <tr data-removal-request="@r.Id.ToString(inv)">
+                            <th scope="row" dir="ltr" data-label="@L["Admin.Removals.GovernorId"]"><a href="/players/@r.GovernorId"><code>@r.GovernorId</code></a></th>
+                            <td dir="auto" data-label="@L["Admin.Removals.Reason"]">@r.Reason</td>
+                            <td dir="auto" data-label="@L["Admin.Removals.Contact"]">
+                                @if (r.Contact is { } contact)
+                                {
+                                    @contact
+                                }
+                                else
+                                {
+                                    <span class="kc-mute">—</span>
+                                }
+                            </td>
+                            <td class="kc-mute" data-label="@L["Admin.Removals.Received"]"><time datetime="@Iso(r.CreatedUtc)" data-local="both">@Plain(r.CreatedUtc)</time></td>
+                            <td data-label="@L["Admin.Removals.Decide"]">
+                                <div class="kc-actions">
+                                    <kc-confirm trigger="@L["Admin.Removals.Accept"].Value" question="@L["Admin.Removals.AcceptConfirm"].Value" variant="primary">
+                                        <form method="post" action="/admin/removals/@r.Id.ToString(inv)/accept">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" kc-button="primary" data-removal-accept>@L["Admin.Removals.Accept"]</button>
+                                        </form>
+                                    </kc-confirm>
+                                    <kc-confirm trigger="@L["Admin.Removals.Reject"].Value" question="@L["Admin.Removals.RejectConfirm"].Value">
+                                        <form method="post" action="/admin/removals/@r.Id.ToString(inv)/reject">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" kc-button="danger" data-removal-reject>@L["Admin.Removals.Reject"]</button>
+                                        </form>
+                                    </kc-confirm>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <details class="kc-panel kc-fold" id="removals-removed" open="@ListFolds.IsOpen(Model.Removed.Count, foldAt)" data-removed-fold>
+        <partial name="_AdminFold" model='(L["Admin.Removals.Removed"].Value, string.Format(CultureInfo.CurrentCulture, L["Admin.Removals.RemovedHint"].Value, Model.Removed.Count.ToString("N0", CultureInfo.CurrentCulture)))' />
+        <div class="kc-fold-body kc-stack">
+        <p class="kc-panel-lede">@L["Admin.Removals.UndoHelp"]</p>
+        @if (Model.Removed.Count == 0)
+        {
+            <div data-removals-empty>
+                <partial name="Kc/_EmptyState" model="emptyRemoved" />
+            </div>
+        }
+        else
+        {
+            <div class="kc-table-wrap" role="region" aria-label="@L["Admin.Removals.Removed"]" tabindex="0">
+                <table class="kc-table">
+                    <thead>
+                    <tr>
+                        <th scope="col">@L["Admin.Removals.GovernorId"]</th>
+                        <th scope="col">@L["Admin.Removals.Uid"]</th>
+                        <th scope="col">@L["Admin.Removals.Since"]</th>
+                        <th scope="col"><span class="visually-hidden">@L["Admin.Removals.Undo"]</span></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var p in Model.Removed)
+                    {
+                        <tr data-removed="@p.GovernorId">
+                            <th scope="row" dir="ltr" data-label="@L["Admin.Removals.GovernorId"]"><code>@p.GovernorId</code></th>
+                            <td dir="ltr" data-label="@L["Admin.Removals.Uid"]">
+                                @if (p.Uid is { } uid)
+                                {
+                                    <code>@uid</code>
+                                }
+                                else
+                                {
+                                    <span class="kc-mute">—</span>
+                                }
+                            </td>
+                            <td class="kc-mute" data-label="@L["Admin.Removals.Since"]"><time datetime="@Iso(p.RemovedUtc)" data-local="both">@Plain(p.RemovedUtc)</time></td>
+                            <td data-label="@L["Admin.Removals.Undo"]">
+                                <form method="post" action="/admin/removals/undo">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="governorId" value="@p.GovernorId" />
+                                    <button type="submit" kc-button="secondary" kc-size="sm" data-removal-undo>@L["Admin.Removals.Undo"]</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+        </div>
+    </details>
+</div>
+</div>

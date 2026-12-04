@@ -24,8 +24,8 @@
     <partial name="_ApiProblem" model="data.Status" view-data="@FetchingViewData.For(ViewData, data.FetchingKey)" />
     @if (data.Status == MightPulseStatus.NotFound)
     {
-        <section class="panel panel--narrow" aria-labelledby="lookup-title">
-            <h2 id="lookup-title" class="panel-title">@L["Players.TryAnother"]</h2>
+        <section class="kc-panel sc-narrow" aria-labelledby="lookup-title">
+            <h2 id="lookup-title" class="kc-panel-title">@L["Players.TryAnother"]</h2>
             <partial name="_LookupForm" model="new LookupFormVm()" />
         </section>
     }
@@ -51,7 +51,7 @@
         Func<object?, IHtmlContent> name = @<text>@Html.GameName(p.NickName ?? governorTitle)</text>;
         Func<object?, IHtmlContent> facts =
             @<text>
-            <p class="profile-sub">
+            <p class="sc-who">
                 <span>@L["Players.Id"] <span class="num" dir="ltr">@p.GovernorId</span><partial name="_CopyButton" model="@p.GovernorId.ToString()" /></span>
                 @if (p.Kid is { } kid)
                 {
@@ -62,7 +62,7 @@
                     <a class="kc-chip" href="/alliances/@akid.ToString(CultureInfo.InvariantCulture)/@Uri.EscapeDataString(a.Tag)"><bdi dir="auto">[@a.Tag]</bdi> @Html.GameName(a.Name)</a>
                     @if (!string.IsNullOrEmpty(a.RankLabel))
                     {
-                        <span class="rank-tag" dir="ltr">@a.RankLabel</span>
+                        <span class="kc-chip kc-chip--mute" dir="ltr">@a.RankLabel</span>
                     }
                 }
                 else if (p.Alliance is { } plain)
@@ -72,13 +72,13 @@
                         <bdi dir="auto">[@plain.Tag]</bdi> @Html.GameName(plain.Name)
                         @if (!string.IsNullOrEmpty(plain.RankLabel))
                         {
-                            <span class="rank-tag" dir="ltr">@plain.RankLabel</span>
+                            <span class="kc-chip kc-chip--mute" dir="ltr">@plain.RankLabel</span>
                         }
                     </span>
                 }
                 else
                 {
-                    <span class="cell-mute">@L["Players.NoAlliance"]</span>
+                    <span class="kc-small">@L["Players.NoAlliance"]</span>
                 }
             </p>
             </text>;
@@ -92,28 +92,28 @@
     }
     <partial name="Kc/_PageHeader" model='new PageHeaderVm(p.NickName ?? governorTitle) { TitleId = "profile-title", TitleContent = name(null), Media = p.AvatarUrl is null ? null : picture(null), Below = facts(null), Actions = watch(null), Status = data.DataStatus }' />
 
-    <dl class="stat-strip@(Model.LocationGate is FeatureGate.Hidden ? " stat-strip--4" : "")" aria-label="@L["Players.Stats"]">
-        <div class="stat sc-stat--lead" data-stat="power">
-            <dt>@L["Players.Power"]</dt>
-            <dd>@Html.CompactNumber(p.Power)</dd>
+    <dl class="kc-stats sc-stats" aria-label="@L["Players.Stats"]">
+        <div class="kc-stat sc-stat--lead" data-stat="power">
+            <dt class="kc-stat-label">@L["Players.Power"]</dt>
+            <dd class="kc-stat-value">@Html.CompactNumber(p.Power)</dd>
         </div>
-        <div class="stat sc-stat--lead" data-stat="kills">
-            <dt>@L["Players.Kills"]</dt>
-            <dd>@Html.CompactNumber(p.Kills)</dd>
+        <div class="kc-stat sc-stat--lead" data-stat="kills">
+            <dt class="kc-stat-label">@L["Players.Kills"]</dt>
+            <dd class="kc-stat-value">@Html.CompactNumber(p.Kills)</dd>
         </div>
-        <div class="stat sc-stat--lead" data-stat="town-center">
-            <dt>@L["Players.TownCenter"]</dt>
-            <dd>@Html.Number(p.TownCenterLevel)</dd>
+        <div class="kc-stat sc-stat--lead" data-stat="town-center">
+            <dt class="kc-stat-label">@L["Players.TownCenter"]</dt>
+            <dd class="kc-stat-value">@Html.Number(p.TownCenterLevel)</dd>
         </div>
-        <div class="stat" data-stat="vip">
-            <dt>@L["Players.Vip"]</dt>
-            <dd>@Html.Number(p.Vip)</dd>
+        <div class="kc-stat" data-stat="vip">
+            <dt class="kc-stat-label">@L["Players.Vip"]</dt>
+            <dd class="kc-stat-value">@Html.Number(p.Vip)</dd>
         </div>
         @if (Model.LocationGate is not FeatureGate.Hidden)
         {
-            <div class="stat" data-stat="coordinates" data-gated="@(Model.LocationGate is null ? "false" : "true")">
-                <dt>@L["Players.Coordinates"]</dt>
-                <dd>
+            <div class="kc-stat sc-stat--wide" data-stat="coordinates" data-gated="@(Model.LocationGate is null ? "false" : "true")">
+                <dt class="kc-stat-label">@L["Players.Coordinates"]</dt>
+                <dd class="kc-stat-value sc-stat-free">
                     @if (Model.LocationGate is { } locationGate)
                     {
                         <partial name="_FeatureGate" model="locationGate" />
@@ -133,19 +133,19 @@
     </dl>
 </section>
 
-<div class="profile-body">
-    <div class="profile-side">
+<div class="sc-profile-body">
+    <div class="sc-profile-side">
         <section aria-labelledby="ranks-title">
-            <h2 id="ranks-title" class="section-head">@L["Players.Ranks"]</h2>
+            <h2 id="ranks-title" class="kc-section-title">@L["Players.Ranks"]</h2>
             @if (p.Ranks.Count > 0)
             {
-                <div class="panel panel--flush">
-                    <table class="data-table rank-table">
+                <div class="kc-table-wrap sc-table-wrap sc-flat">
+                    <table class="kc-table">
                         <thead>
                         <tr>
                             <th scope="col">@L["Players.Board"]</th>
-                            <th scope="col" class="cell-num">@L["Players.Value"]</th>
-                            <th scope="col" class="cell-num">@L["Players.Rank"]</th>
+                            <th scope="col" class="kc-num">@L["Players.Value"]</th>
+                            <th scope="col" class="kc-num">@L["Players.Rank"]</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -153,7 +153,7 @@
                         {
                             <tr>
                                 <th scope="row">@(r.BoardSlug is { } slug ? L[$"Board.{slug}"].Value : r.ApiName ?? L["NotAvailable"].Value)</th>
-                                <td class="cell-num">
+                                <td class="kc-num" data-label="@L["Players.Value"]">
                                     @if (!string.IsNullOrWhiteSpace(r.ValueLabel))
                                     {
                                         <span class="num" dir="ltr" title="@(r.Value is { } v ? NumberHtmlExtensions.Exact(v) : null)">@r.ValueLabel</span>
@@ -163,7 +163,7 @@
                                         @Html.CompactNumber(r.Value)
                                     }
                                 </td>
-                                <td class="cell-num cell-rank@(r.KingdomRank is >= 1 and <= 3 ? " cell-rank--top" : "")">@Html.Rank(r.KingdomRank)</td>
+                                <td class="kc-num sc-rank@(r.KingdomRank is >= 1 and <= 3 ? " sc-rank--top" : "")" data-label="@L["Players.Rank"]">@Html.Rank(r.KingdomRank)</td>
                             </tr>
                         }
                         </tbody>
@@ -172,7 +172,7 @@
             }
             else
             {
-                <p class="meta">@L["Players.NoRanks"]</p>
+                <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Players.NoRanks"].Value) { Icon = EmptyIcon.List }' />
             }
         </section>
 
@@ -183,41 +183,41 @@
                     <span class="kc-fold-title" id="govgear-title">@L["Scout.Profile.GearFold"]</span>
                     @if (gearCount is not null)
                     {
-                        <span class="kc-chip num" dir="ltr">@gearCount</span>
+                        <span class="kc-chip kc-fold-count num" dir="ltr">@gearCount</span>
                     }
                     <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
                 </summary>
                 <div class="kc-fold-body">
                     @if (p.GovGear is null)
                     {
-                        <p class="meta">@Html.NotAvailable()</p>
+                        <p class="kc-small">@Html.NotAvailable()</p>
                     }
                     else if (p.GovGear.Hidden)
                     {
-                        <p class="meta" data-govgear="hidden">@L["Players.GovGearHidden"]</p>
+                        <p class="kc-small" data-govgear="hidden">@L["Players.GovGearHidden"]</p>
                     }
                     else if (p.GovGear.Items.Count == 0)
                     {
-                        <p class="meta">@L["Players.GovGearEmpty"]</p>
+                        <p class="kc-small">@L["Players.GovGearEmpty"]</p>
                     }
                     else
                     {
-                        <div class="panel panel--flush">
-                            <table class="data-table">
+                        <div class="kc-table-wrap sc-table-wrap sc-flat">
+                            <table class="kc-table">
                                 <thead>
                                 <tr>
                                     <th scope="col">@L["Players.GearSlot"]</th>
                                     <th scope="col">@L["Players.GearItem"]</th>
-                                    <th scope="col" class="cell-num">@L["Players.Enhancement"]</th>
+                                    <th scope="col" class="kc-num">@L["Players.Enhancement"]</th>
                                 </tr>
                                 </thead>
                                 <tbody>
                                 @foreach (var item in p.GovGear.Items)
                                 {
                                     <tr>
-                                        <th scope="row" class="cell-mute" dir="auto">@(item.Slot ?? L["NotAvailable"].Value)</th>
-                                        <td dir="auto">@(item.Name ?? L["NotAvailable"].Value)</td>
-                                        <td class="cell-num">@Html.Number(item.Level)</td>
+                                        <th scope="row" dir="auto">@(item.Slot ?? L["NotAvailable"].Value)</th>
+                                        <td dir="auto" data-label="@L["Players.GearItem"]">@(item.Name ?? L["NotAvailable"].Value)</td>
+                                        <td class="kc-num" data-label="@L["Players.Enhancement"]">@Html.Number(item.Level)</td>
                                     </tr>
                                 }
                                 </tbody>
@@ -231,12 +231,12 @@
 
     @if (Model.HeroesGate is not FeatureGate.Hidden)
     {
-        <details class="kc-panel kc-fold sc-section-fold profile-heroes" data-section="heroes">
+        <details class="kc-panel kc-fold sc-section-fold sc-heroes" data-section="heroes">
             <summary class="kc-fold-head">
                 <span class="kc-fold-title" id="heroes-title">@L["Scout.Profile.HeroesFold"]</span>
                 @if (Model.HeroesGate is null)
                 {
-                    <span class="kc-chip num" dir="ltr">@heroCount</span>
+                    <span class="kc-chip kc-fold-count num" dir="ltr">@heroCount</span>
                 }
                 <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
             </summary>
@@ -258,7 +258,7 @@
                 }
                 else
                 {
-                    <p class="meta">@L["Players.NoHeroes"]</p>
+                    <p class="kc-small">@L["Players.NoHeroes"]</p>
                 }
             </div>
         </details>

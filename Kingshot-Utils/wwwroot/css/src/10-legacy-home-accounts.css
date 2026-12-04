@@ -128,6 +128,4 @@
 
 /* Feature gates: the tap-to-enlarge link around a profile picture, the notice standing in for gated coordinates, plan perks. */
 .profile-avatar-link { flex: none; display: block; line-height: 0; border-radius: var(--ks-radius); }
-.stat[data-stat="coordinates"][data-gated="true"] { grid-column: 1 / -1; }
-.stat[data-gated="true"] dd { font-size: var(--ks-text-md); font-weight: 400; }
 }
