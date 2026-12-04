@@ -27,42 +27,46 @@
     }
 
     @* ---- Each plan folds to one line: its name, key and whether it is shown. ---- *@
-    <section class="admin-card" aria-labelledby="plans-list">
-        <div class="admin-card-head">
-            <h2 class="admin-card-title" id="plans-list">@L["Admin.Plans.ListTitle"]</h2>
-        </div>
-        <p class="meta admin-card-lede">@L["Admin.Plans.Help"]</p>
+    <section class="kc-panel" aria-labelledby="plans-list">
+        <header class="kc-panel-head">
+            <h2 class="kc-panel-title" id="plans-list">@L["Admin.Plans.ListTitle"]</h2>
+        </header>
+        <p class="kc-panel-lede">@L["Admin.Plans.Help"]</p>
 
-        <div class="admin-fold-list">
+        <div class="kc-stack">
             @foreach (var p in Model.Plans)
             {
-                <details class="admin-fold admin-plan" data-plan="@p.Key" data-plan-default="@(p.IsDefault ? "true" : "false")" open="@(Model.ErrorPlanId == p.Id)">
-                    <summary>
-                        <span class="admin-fold-text">
-                            <span class="admin-fold-title" dir="auto">@p.Name</span>
-                            <span class="admin-fold-hint">
-                                <code dir="ltr">@p.Key</code>
-                                @if (p.IsDefault)
-                                {
-                                    <span class="acct-tag">@L["Admin.Plans.Default"]</span>
-                                }
-                                <span class="admin-state @(p.Enabled ? "admin-state--ok" : "")">@L[p.Enabled ? "Admin.Plans.Shown" : "Admin.Plans.Hidden"]</span>
-                            </span>
+                <details class="kc-panel kc-fold" data-plan="@p.Key" data-plan-default="@(p.IsDefault ? "true" : "false")" open="@(Model.ErrorPlanId == p.Id)">
+                    <summary class="kc-fold-head">
+                        <span class="kc-fold-title" dir="auto">@p.Name</span>
+                        <span class="kc-fold-tags">
+                            <code dir="ltr">@p.Key</code>
+                            @if (p.IsDefault)
+                            {
+                                <span class="kc-chip">@L["Admin.Plans.Default"]</span>
+                            }
+                            <span class="kc-chip @(p.Enabled ? "kc-chip--win" : "kc-chip--mute")">@L[p.Enabled ? "Admin.Plans.Shown" : "Admin.Plans.Hidden"]</span>
                         </span>
-                        <svg class="summary-chevron" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" /></svg>
+                        <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
                     </summary>
-                    <div class="admin-fold-body">
-                        <form method="post" action="/admin/plans/@p.Id/save" class="admin-form" novalidate>
+                    <div class="kc-fold-body kc-stack">
+                        <form method="post" action="/admin/plans/@p.Id/save" class="kc-form-grid" novalidate>
                             @Html.AntiForgeryToken()
                             <partial name="_PlanFields" model="@((p, p.Id.ToString()))" />
-                            <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Plans.Save"]</button>
+                            <div class="admin-actionbar kc-span-all">
+                                <button type="submit" kc-button="primary">@L["Admin.Plans.Save"]</button>
+                            </div>
                         </form>
                         @if (!p.IsDefault)
                         {
-                            <form method="post" action="/admin/plans/@p.Id/delete">
-                                @Html.AntiForgeryToken()
-                                <button type="submit" class="btn btn-outline-primary admin-btn-danger">@L["Admin.Plans.Delete"]</button>
-                            </form>
+                            <div class="kc-actions">
+                                <kc-confirm trigger="@L["Admin.Plans.Delete"].Value" question="@L["Admin.Plans.DeleteConfirm"].Value">
+                                    <form method="post" action="/admin/plans/@p.Id/delete">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" kc-button="danger">@L["Admin.Plans.Delete"]</button>
+                                    </form>
+                                </kc-confirm>
+                            </div>
                         }
                     </div>
                 </details>
@@ -71,21 +75,20 @@
     </section>
 
     @* ---- New plan: closed until needed, open when the last try came back with errors. ---- *@
-    <section class="admin-card">
-        <form method="post" action="/admin/plans/add" class="admin-form" novalidate>
-            @Html.AntiForgeryToken()
-            <details class="admin-fold" open="@(Model.NewPlan is not null && Model.Errors.Count > 0)">
-                <partial name="_AdminFold" model='(L["Admin.Plans.AddTitle"].Value, (string?)null)' />
-                <fieldset class="admin-group admin-fold-body">
-                    <legend class="visually-hidden">@L["Admin.Plans.AddTitle"]</legend>
-                    <label class="form-label" for="plan-key-new">@L["Admin.Plans.Key"]</label>
-                    <input class="form-control" id="plan-key-new" name="key" type="text" dir="ltr" maxlength="@PlanService.KeyMaxLength" autocomplete="off" required value="@blank.Key" />
-                    <p class="meta">@L["Admin.Plans.KeyHelp"]</p>
-                    <partial name="_PlanFields" model="@((blank, "new"))" />
-                    <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Plans.Add"]</button>
-                </fieldset>
-            </details>
-        </form>
-    </section>
+    <details class="kc-panel kc-fold" open="@(Model.NewPlan is not null && Model.Errors.Count > 0)">
+        <partial name="Kc/_FoldHead" model='(L["Admin.Plans.AddTitle"].Value, (string?)null)' />
+        <div class="kc-fold-body">
+            <form method="post" action="/admin/plans/add" class="kc-form-grid" novalidate>
+                @Html.AntiForgeryToken()
+                <kc-field label="@L["Admin.Plans.Key"].Value" hint="@L["Admin.Plans.KeyHelp"].Value">
+                    <input id="plan-key-new" name="key" type="text" dir="ltr" maxlength="@PlanService.KeyMaxLength" autocomplete="off" required value="@blank.Key" />
+                </kc-field>
+                <partial name="_PlanFields" model="@((blank, "new"))" />
+                <div class="admin-actionbar kc-span-all">
+                    <button type="submit" kc-button="primary">@L["Admin.Plans.Add"]</button>
+                </div>
+            </form>
+        </div>
+    </details>
 </div>
 </div>

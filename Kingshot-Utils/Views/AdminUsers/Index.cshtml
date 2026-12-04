@@ -1,13 +1,14 @@
 @using System.Globalization
 @using Kingshot_Utils.Accounts
 @using Kingshot_Utils.Controllers
+@using Kingshot_Utils.Paging
 @model AdminUsersPageModel
 @{
     ViewData["Title"] = L["Admin.Users.Title"].Value;
     var users = Model.Users;
     var q = Model.Query ?? "";
     var today = Model.NowUtc.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-    string PageUrl(int page) => "/admin/users?" + (q.Length > 0 ? "q=" + Uri.EscapeDataString(q) + "&" : "") + "page=" + page.ToString(CultureInfo.InvariantCulture);
+    var emptyUsers = new EmptyStateVm(L["Admin.Users.Empty"].Value) { Icon = EmptyIcon.Search };
 }
 
 <div class="admin">
@@ -30,185 +31,203 @@
         </div>
     }
 
-    <section class="admin-card" aria-labelledby="users-list">
+    <section class="kc-panel" aria-labelledby="users-list">
+        <header class="kc-panel-head">
+            <h2 class="kc-panel-title" id="users-list">@L["Admin.Users.ListTitle"]</h2>
+            <span class="kc-chip kc-chip--mute" data-users-count="@users.Total">@string.Format(L["Admin.Users.Count"].Value, users.Total)</span>
+        </header>
 
-    <div class="admin-card-head">
+        <p class="kc-panel-lede">@L["Admin.Users.Help"]</p>
 
-        <h2 class="admin-card-title" id="users-list">@L["Admin.Users.ListTitle"]</h2>
+        <form method="get" action="/admin/users" role="search" class="kc-inline-form">
+            <kc-field label="@L["Admin.Users.Search"].Value">
+                <input id="user-q" name="q" type="search" maxlength="100" dir="auto" autocomplete="off" value="@q" placeholder="@L["Admin.Users.SearchHint"]" />
+            </kc-field>
+            <button type="submit" kc-button="primary">@L["Admin.Users.SearchButton"]</button>
+        </form>
 
-    </div>
-
-    <p class="meta admin-card-lede">@L["Admin.Users.Help"]</p>
-
-    <form method="get" action="/admin/users" role="search" class="admin-user-search">
-        <label class="visually-hidden" for="user-q">@L["Admin.Users.Search"]</label>
-        <input class="form-control" id="user-q" name="q" type="search" maxlength="100" dir="auto" autocomplete="off" value="@q" placeholder="@L["Admin.Users.SearchHint"]" />
-        <button type="submit" class="btn btn-primary">@L["Admin.Users.SearchButton"]</button>
-    </form>
-
-    <p class="meta" data-users-count="@users.Total">@string.Format(L["Admin.Users.Count"].Value, users.Total)</p>
-
-    @if (users.Rows.Count == 0)
-    {
-        <p class="meta" data-users-empty>@L["Admin.Users.Empty"]</p>
-    }
-    else
-    {
-        <ul class="admin-keys admin-users">
-            @foreach (var u in users.Rows)
-            {
-                var planName = Model.Plans.FirstOrDefault(p => p.Id == u.PlanId)?.Name;
-                var isSelf = Model.ViewerUserId == u.Id;
-                <li class="admin-key admin-user" data-user-row="@u.Id" data-user-banned="@(u.BannedUtc is null ? "false" : "true")" data-user-plan="@(Model.Plans.FirstOrDefault(p => p.Id == u.PlanId)?.Key ?? "")">
-                    <div class="admin-user-head">
-                        <partial name="_Avatar" model="@((u.DisplayName, u.AvatarUrl, "sm"))" />
-                        <div class="admin-user-id">
-                            <strong class="admin-key-label" dir="auto" data-user-name>@u.DisplayName</strong>
-                            <span class="admin-user-tags">
+        @if (users.Rows.Count == 0)
+        {
+            <div data-users-empty>
+                <partial name="Kc/_EmptyState" model="emptyUsers" />
+            </div>
+        }
+        else
+        {
+            <ul class="kc-items">
+                @foreach (var u in users.Rows)
+                {
+                    var plan = Model.Plans.FirstOrDefault(p => p.Id == u.PlanId);
+                    var planName = plan?.Name;
+                    <li class="kc-item" data-user-row="@u.Id" data-user-banned="@(u.BannedUtc is null ? "false" : "true")" data-user-plan="@(plan?.Key ?? "")">
+                        <div class="kc-item-head">
+                            <partial name="_Avatar" model="@((u.DisplayName, u.AvatarUrl, "sm"))" />
+                            <strong class="kc-item-name" dir="auto" data-user-name>@u.DisplayName</strong>
+                            <span class="kc-item-tags">
                                 @if (u.IsOwner)
                                 {
-                                    <span class="acct-tag" data-owner-badge>@L["Admin.Users.Owner"]</span>
+                                    <span class="kc-chip" data-owner-badge>@L["Admin.Users.Owner"]</span>
                                 }
                                 @if (u.BannedUtc is not null)
                                 {
-                                    <span class="admin-state admin-state--bad" data-banned-badge>@L["Admin.Users.Banned"]</span>
+                                    <span class="kc-chip kc-chip--enemy" data-banned-badge>@L["Admin.Users.Banned"]</span>
                                 }
                             </span>
                         </div>
-                    </div>
 
-                    <p class="meta admin-user-email">
-                        @if (u.Email is not null)
-                        {
-                            <span dir="ltr" data-user-email>@u.Email</span>
-                            <span class="acct-tag" data-email-verified="@(u.EmailVerified ? "true" : "false")">@L[u.EmailVerified ? "Account.Email.Verified" : "Account.Email.Unverified"]</span>
-                        }
-                        else
-                        {
-                            <span data-user-email-none>@L["Account.Email.None"]</span>
-                        }
-                    </p>
+                        <dl class="kc-facts">
+                            <dt>@L["Admin.Users.Email"]</dt>
+                            <dd>
+                                @if (u.Email is not null)
+                                {
+                                    <span dir="ltr" data-user-email>@u.Email</span>
+                                    <span class="kc-chip @(u.EmailVerified ? "kc-chip--win" : "kc-chip--mute")" data-email-verified="@(u.EmailVerified ? "true" : "false")">@L[u.EmailVerified ? "Account.Email.Verified" : "Account.Email.Unverified"]</span>
+                                }
+                                else
+                                {
+                                    <span data-user-email-none>@L["Account.Email.None"]</span>
+                                }
+                            </dd>
+                            <dt>@L["Admin.Users.Providers"]</dt>
+                            <dd data-user-providers>@(u.Providers.Length > 0 ? u.Providers.Replace(",", ", ") : "–")</dd>
+                            <dt>@L["Admin.Users.Plan"]</dt>
+                            <dd data-user-plan-line>
+                                <strong>@(planName ?? L["Admin.Users.PlanDefault"].Value)</strong>
+                                @if (u.PlanEndsUtc is { } ends)
+                                {
+                                    <span>·</span> @L["Admin.Users.PlanUntil"]
+                                    <time datetime="@ends.ToString("O", CultureInfo.InvariantCulture)" data-local="both">@ends.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) UTC</time>
+                                }
+                            </dd>
+                            <dt>@L["Admin.Users.LastSeen"]</dt>
+                            <dd>
+                                @if (u.LastSeenUtc is { } seen)
+                                {
+                                    <time datetime="@seen.ToString("O", CultureInfo.InvariantCulture)" data-local="both">@seen.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) UTC</time>
+                                }
+                                else
+                                {
+                                    <span>@L["Admin.Users.Never"]</span>
+                                }
+                            </dd>
+                            <dt>@L["Admin.Users.Refreshes24h"]</dt>
+                            <dd><span data-user-refreshes="@u.Refreshes24h">@u.Refreshes24h.ToString(CultureInfo.CurrentCulture)</span></dd>
+                        </dl>
 
-                    <p class="meta">
-                        @L["Admin.Users.Providers"]: <span data-user-providers>@(u.Providers.Length > 0 ? u.Providers.Replace(",", ", ") : "–")</span>
-                    </p>
-                    <p class="meta" data-user-plan-line>
-                        @L["Admin.Users.Plan"]: <strong>@(planName ?? L["Admin.Users.PlanDefault"].Value)</strong>
-                        @if (u.PlanEndsUtc is { } ends)
-                        {
-                            <span>·</span> @L["Admin.Users.PlanUntil"]
-                            <time datetime="@ends.ToString("O", CultureInfo.InvariantCulture)" data-local="both">@ends.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) UTC</time>
-                        }
-                    </p>
-                    <p class="meta">
-                        @L["Admin.Users.LastSeen"]:
-                        @if (u.LastSeenUtc is { } seen)
-                        {
-                            <time datetime="@seen.ToString("O", CultureInfo.InvariantCulture)" data-local="both">@seen.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) UTC</time>
-                        }
-                        else
-                        {
-                            <span>@L["Admin.Users.Never"]</span>
-                        }
-                    </p>
+                        <div class="kc-actions">
+                            <a kc-button="secondary" href="/admin/traffic?range=30d&amp;user=@u.Id" data-user-traffic>@L["Admin.Users.Requests"]</a>
+                            @if (!u.IsOwner)
+                            {
+                                if (u.BannedUtc is null)
+                                {
+                                    <kc-confirm trigger="@L["Admin.Users.Ban"].Value" question="@L["Admin.Users.BanConfirm"].Value">
+                                        <form method="post" action="/admin/users/@u.Id/ban">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="banned" value="true" />
+                                            <input type="hidden" name="q" value="@q" />
+                                            <input type="hidden" name="page" value="@users.Page" />
+                                            <button type="submit" kc-button="danger" data-action="ban">@L["Admin.Users.Ban"]</button>
+                                        </form>
+                                    </kc-confirm>
+                                }
+                                else
+                                {
+                                    <form method="post" action="/admin/users/@u.Id/ban">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="banned" value="false" />
+                                        <input type="hidden" name="q" value="@q" />
+                                        <input type="hidden" name="page" value="@users.Page" />
+                                        <button type="submit" kc-button="secondary" data-action="unban">@L["Admin.Users.Unban"]</button>
+                                    </form>
+                                }
+                            }
+                        </div>
 
-                    <p class="meta">
-                        @L["Admin.Users.Refreshes24h"]: <span data-user-refreshes="@u.Refreshes24h">@u.Refreshes24h.ToString(CultureInfo.CurrentCulture)</span>
-                    </p>
+                        <details class="kc-panel kc-fold" data-user-plan-form>
+                            <partial name="Kc/_FoldHead" model='(L["Admin.Users.PlanSummary"].Value, (string?)null)' />
+                            <div class="kc-fold-body kc-stack">
+                                <form method="post" action="/admin/users/@u.Id/plan" class="kc-form-grid" novalidate>
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="q" value="@q" />
+                                    <input type="hidden" name="page" value="@users.Page" />
+                                    <kc-field label="@L["Admin.Users.PlanLabel"].Value">
+                                        <select id="plan-@u.Id" name="planId">
+                                            @foreach (var p in Model.Plans)
+                                            {
+                                                <option value="@p.Id" selected="@(p.Id == u.PlanId)">@p.Name</option>
+                                            }
+                                        </select>
+                                    </kc-field>
+                                    <kc-field label="@L["Admin.Users.EndDate"].Value" hint="@L["Admin.Users.EndDateHelp"].Value">
+                                        <input id="end-@u.Id" name="endDate" type="date" min="@today" dir="ltr" />
+                                    </kc-field>
+                                    <div class="kc-span-all">
+                                        <kc-field label="@L["Admin.Users.Note"].Value">
+                                            <input id="note-@u.Id" name="note" type="text" maxlength="@PlanService.NoteMaxLength" dir="auto" autocomplete="off" />
+                                        </kc-field>
+                                    </div>
+                                    <div class="kc-actions kc-span-all">
+                                        <button type="submit" kc-button="primary">@L["Admin.Users.PlanAssign"]</button>
+                                    </div>
+                                </form>
+                                @if (u.PlanId is not null)
+                                {
+                                    <div class="kc-actions">
+                                        <kc-confirm trigger="@L["Admin.Users.PlanEnd"].Value" question="@L["Admin.Users.PlanEndConfirm"].Value" variant="secondary">
+                                            <form method="post" action="/admin/users/@u.Id/plan/end">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="q" value="@q" />
+                                                <input type="hidden" name="page" value="@users.Page" />
+                                                <button type="submit" kc-button="primary">@L["Admin.Users.PlanEnd"]</button>
+                                            </form>
+                                        </kc-confirm>
+                                    </div>
+                                }
+                            </div>
+                        </details>
 
-                    <div class="admin-key-actions">
-                        <a class="btn btn-outline-primary" href="/admin/traffic?range=30d&amp;user=@u.Id" data-user-traffic>@L["Admin.Users.Requests"]</a>
+                        @if (!u.IsOwner && u.BannedUtc is null)
+                        {
+                            <details class="kc-panel kc-fold" data-user-owner-form>
+                                <partial name="Kc/_FoldHead" model='(L["Admin.Users.MakeOwner"].Value, (string?)null)' />
+                                <div class="kc-fold-body">
+                                    <form method="post" action="/admin/users/@u.Id/owner" class="kc-form-grid" novalidate>
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="q" value="@q" />
+                                        <input type="hidden" name="page" value="@users.Page" />
+                                        <p class="kc-panel-lede kc-span-all">@L[Model.ViewerIsOwnerAccount ? "Admin.Users.MakeOwnerHelpOwner" : "Admin.Users.MakeOwnerHelpBreakGlass"]</p>
+                                        <div class="kc-span-all">
+                                            <kc-field label="@string.Format(L["Admin.Users.MakeOwnerConfirm"].Value, AdminUsersController.TransferWord)">
+                                                <input id="confirm-@u.Id" name="confirm" type="text" dir="auto" autocomplete="off" required />
+                                            </kc-field>
+                                        </div>
+                                        <div class="kc-actions kc-span-all">
+                                            <button type="submit" kc-button="primary">@L["Admin.Users.MakeOwnerButton"]</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </details>
+                        }
+
                         @if (!u.IsOwner)
                         {
-                            <form method="post" action="/admin/users/@u.Id/ban">
-                                @Html.AntiForgeryToken()
-                                <input type="hidden" name="banned" value="@(u.BannedUtc is null ? "true" : "false")" />
-                                <input type="hidden" name="q" value="@q" />
-                                <input type="hidden" name="page" value="@users.Page" />
-                                <button type="submit" class="btn btn-outline-primary" data-action="@(u.BannedUtc is null ? "ban" : "unban")">@L[u.BannedUtc is null ? "Admin.Users.Ban" : "Admin.Users.Unban"]</button>
-                            </form>
+                            <div class="kc-actions" data-user-delete-form>
+                                <kc-confirm trigger="@L["Admin.Users.Delete"].Value" question="@L["Admin.Users.DeleteWarning"].Value">
+                                    <form method="post" action="/admin/users/@u.Id/delete">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="q" value="@q" />
+                                        <input type="hidden" name="page" value="@users.Page" />
+                                        <button type="submit" kc-button="danger">@L["Admin.Users.DeleteButton"]</button>
+                                    </form>
+                                </kc-confirm>
+                            </div>
                         }
-                    </div>
-
-                    <details class="admin-disclosure" data-user-plan-form>
-                        <summary>@L["Admin.Users.PlanSummary"]</summary>
-                        <form method="post" action="/admin/users/@u.Id/plan" class="admin-form" novalidate>
-                            @Html.AntiForgeryToken()
-                            <input type="hidden" name="q" value="@q" />
-                            <input type="hidden" name="page" value="@users.Page" />
-                            <label class="form-label" for="plan-@u.Id">@L["Admin.Users.PlanLabel"]</label>
-                            <select class="form-select" id="plan-@u.Id" name="planId">
-                                @foreach (var p in Model.Plans)
-                                {
-                                    <option value="@p.Id" selected="@(p.Id == u.PlanId)">@p.Name</option>
-                                }
-                            </select>
-                            <label class="form-label" for="end-@u.Id">@L["Admin.Users.EndDate"]</label>
-                            <input class="form-control" id="end-@u.Id" name="endDate" type="date" min="@today" dir="ltr" />
-                            <p class="meta">@L["Admin.Users.EndDateHelp"]</p>
-                            <label class="form-label" for="note-@u.Id">@L["Admin.Users.Note"]</label>
-                            <input class="form-control" id="note-@u.Id" name="note" type="text" maxlength="@PlanService.NoteMaxLength" dir="auto" autocomplete="off" />
-                            <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Users.PlanAssign"]</button>
-                        </form>
-                        @if (u.PlanId is not null)
-                        {
-                            <form method="post" action="/admin/users/@u.Id/plan/end" class="admin-form">
-                                @Html.AntiForgeryToken()
-                                <input type="hidden" name="q" value="@q" />
-                                <input type="hidden" name="page" value="@users.Page" />
-                                <button type="submit" class="btn btn-outline-primary">@L["Admin.Users.PlanEnd"]</button>
-                            </form>
-                        }
-                    </details>
-
-                    @if (!u.IsOwner && u.BannedUtc is null)
-                    {
-                        <details class="admin-disclosure" data-user-owner-form>
-                            <summary>@L["Admin.Users.MakeOwner"]</summary>
-                            <form method="post" action="/admin/users/@u.Id/owner" class="admin-form" novalidate>
-                                @Html.AntiForgeryToken()
-                                <input type="hidden" name="q" value="@q" />
-                                <input type="hidden" name="page" value="@users.Page" />
-                                <p class="meta">@L[Model.ViewerIsOwnerAccount ? "Admin.Users.MakeOwnerHelpOwner" : "Admin.Users.MakeOwnerHelpBreakGlass"]</p>
-                                <label class="form-label" for="confirm-@u.Id">@string.Format(L["Admin.Users.MakeOwnerConfirm"].Value, AdminUsersController.TransferWord)</label>
-                                <input class="form-control" id="confirm-@u.Id" name="confirm" type="text" dir="auto" autocomplete="off" required />
-                                <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Users.MakeOwnerButton"]</button>
-                            </form>
-                        </details>
-                    }
-
-                    @if (!u.IsOwner)
-                    {
-                        <details class="admin-disclosure acct-danger" data-user-delete-form>
-                            <summary>@L["Admin.Users.Delete"]</summary>
-                            <p>@L["Admin.Users.DeleteWarning"]</p>
-                            <form method="post" action="/admin/users/@u.Id/delete">
-                                @Html.AntiForgeryToken()
-                                <input type="hidden" name="q" value="@q" />
-                                <input type="hidden" name="page" value="@users.Page" />
-                                <button type="submit" class="btn acct-delete-btn">@L["Admin.Users.DeleteButton"]</button>
-                            </form>
-                        </details>
-                    }
-                </li>
-            }
-        </ul>
-
-        @if (users.PageCount > 1)
-        {
-            <nav class="admin-user-pager" aria-label="@L["Admin.Users.Pages"]">
-                @if (users.Page > 1)
-                {
-                    <a class="btn btn-outline-primary" href="@PageUrl(users.Page - 1)" rel="prev">@L["Admin.Users.Prev"]</a>
+                    </li>
                 }
-                <span class="meta">@string.Format(L["Admin.Users.PageOf"].Value, users.Page, users.PageCount)</span>
-                @if (users.Page < users.PageCount)
-                {
-                    <a class="btn btn-outline-primary" href="@PageUrl(users.Page + 1)" rel="next">@L["Admin.Users.Next"]</a>
-                }
-            </nav>
+            </ul>
+
+            <partial name="_Pager" model='new PagerVm(users.Page, users.PageCount, users.Total, "page", users.PageSize)' />
         }
-    }
     </section>
 </div>
 </div>

@@ -2925,4 +2925,15 @@
   <data name="StyleGuide.Confirm.OpenYes" xml:space="preserve"><value>Yes, turn on</value></data>
   <data name="StyleGuide.Check.Rules" xml:space="preserve"><value>I have read the event rules</value></data>
   <data name="StyleGuide.Check.RulesError" xml:space="preserve"><value>Tick this box to sign up.</value></data>
+  <data name="Admin.Users.BanConfirm" xml:space="preserve"><value>Ban this account? Its owner will not be able to sign in.</value></data>
+  <data name="Admin.Users.PlanEndConfirm" xml:space="preserve"><value>End this plan now? The account goes back to the default plan.</value></data>
+  <data name="Admin.Plans.DeleteConfirm" xml:space="preserve"><value>Delete this plan? This cannot be undone.</value></data>
+  <data name="Admin.Claims.RejectConfirm" xml:space="preserve"><value>Reject this claim? The ID stays with its current holder.</value></data>
+  <data name="Admin.Removals.AcceptConfirm" xml:space="preserve"><value>Remove this player from the site? Their stored data is deleted and they are no longer tracked.</value></data>
+  <data name="Admin.Removals.RejectConfirm" xml:space="preserve"><value>Reject this removal request?</value></data>
+  <data name="Admin.Providers.DisableConfirm" xml:space="preserve"><value>Turn this sign-in off? Accounts that can only sign in with it are locked out.</value></data>
+  <data name="Admin.Access.SignIn.TurnOnConfirm" xml:space="preserve"><value>Hide the whole site behind sign-in?</value></data>
+  <data name="Admin.Users.Email" xml:space="preserve"><value>Email</value></data>
+  <data name="Admin.Claims.Set.RangeError" xml:space="preserve"><value>Enter a whole number from {0} to {1}.</value></data>
+  <data name="Admin.Claims.Set.ContactError" xml:space="preserve"><value>Enter a governor ID, digits only.</value></data>
 </root>

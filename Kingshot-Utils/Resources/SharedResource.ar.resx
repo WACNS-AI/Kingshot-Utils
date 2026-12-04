@@ -2925,4 +2925,15 @@
   <data name="StyleGuide.Confirm.OpenYes" xml:space="preserve"><value>نعم، شغّله</value></data>
   <data name="StyleGuide.Check.Rules" xml:space="preserve"><value>قرأتُ قواعد الفعالية</value></data>
   <data name="StyleGuide.Check.RulesError" xml:space="preserve"><value>ضع علامة في هذا المربع لإتمام التسجيل.</value></data>
+  <data name="Admin.Users.BanConfirm" xml:space="preserve"><value>حظر هذا الحساب؟ لن يتمكن صاحبه من تسجيل الدخول.</value></data>
+  <data name="Admin.Users.PlanEndConfirm" xml:space="preserve"><value>إنهاء هذه الخطة الآن؟ سيعود الحساب إلى الخطة الافتراضية.</value></data>
+  <data name="Admin.Plans.DeleteConfirm" xml:space="preserve"><value>حذف هذه الخطة؟ لا يمكن التراجع عن ذلك.</value></data>
+  <data name="Admin.Claims.RejectConfirm" xml:space="preserve"><value>رفض هذا الطلب؟ يبقى المعرّف لدى صاحبه الحالي.</value></data>
+  <data name="Admin.Removals.AcceptConfirm" xml:space="preserve"><value>إزالة هذا اللاعب من الموقع؟ تُحذف بياناته المخزّنة ولا يُتتبَّع بعد ذلك.</value></data>
+  <data name="Admin.Removals.RejectConfirm" xml:space="preserve"><value>رفض طلب الإزالة هذا؟</value></data>
+  <data name="Admin.Providers.DisableConfirm" xml:space="preserve"><value>إيقاف طريقة الدخول هذه؟ سيُحظر الدخول على الحسابات التي لا تملك غيرها.</value></data>
+  <data name="Admin.Access.SignIn.TurnOnConfirm" xml:space="preserve"><value>إخفاء الموقع كله خلف تسجيل الدخول؟</value></data>
+  <data name="Admin.Users.Email" xml:space="preserve"><value>البريد الإلكتروني</value></data>
+  <data name="Admin.Claims.Set.RangeError" xml:space="preserve"><value>أدخل عددًا صحيحًا من {0} إلى {1}.</value></data>
+  <data name="Admin.Claims.Set.ContactError" xml:space="preserve"><value>أدخل معرّف حاكم، أرقام فقط.</value></data>
 </root>
