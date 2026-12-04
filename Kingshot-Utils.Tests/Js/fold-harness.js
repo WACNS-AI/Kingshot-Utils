@@ -8,18 +8,17 @@ const src = bundle(process.argv[2], ["core.js"]);
 function load(hash) {
   const listeners = {};
   const details = (id, open, parent) => {
-    const d = { id, open, parentElement: parent || null, scrolled: 0 };
+    const d = { id, open, parentElement: parent || { closest: () => null }, scrolled: 0 };
     d.closest = s => (s === 'details' ? d : null);
     d.scrollIntoView = () => { d.scrolled++; };
-    d.parentElement && (d.parentElement.child = d);
-    return d;
+        return d;
   };
   const outer = details('runs', false);
   const inner = details('runs-list', false, outer);
   const other = details('sources', false);
   const open = details('players', true);
   // closest('details') of a plain element finds its nearest fold; of a fold, itself; a fold's parentElement is the nearest ancestor.
-  outer.parentElement = null;
+  outer.parentElement = { closest: () => null };
   inner.parentElement = { closest: s => (s === 'details' ? outer : null) };
   const row = { id: 'row', scrolled: 0, closest: s => (s === 'details' ? inner : null), scrollIntoView() { row.scrolled++; } };
   const byId = { runs: outer, 'runs-list': inner, sources: other, players: open, row };

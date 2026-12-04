@@ -319,7 +319,7 @@ document.addEventListener("keydown", (e) => {
     }
 });
 
-// A folded group (admin-fold, kc-fold) opens when one of its fields fails validation, so the browser can show it.
+// A fold opens when one of its fields fails validation.
 document.addEventListener("invalid", (e) => {
     const fold = e.target && e.target.closest && e.target.closest("details.admin-fold, details.kc-fold");
     if (fold && !fold.open) {
@@ -327,18 +327,15 @@ document.addEventListener("invalid", (e) => {
     }
 }, true);
 
-// A link or redirect to #id opens the closed folds around that element (or the fold itself), then scrolls it into view.
-function openHashFolds() {
-    const id = decodeURIComponent(window.location.hash.slice(1));
-    const target = id && document.getElementById(id);
-    let opened = false;
-    for (let d = target && target.closest("details"); d; d = d.parentElement && d.parentElement.closest("details")) {
-        if (!d.open) { d.open = opened = true; }
-    }
-    if (opened) target.scrollIntoView();
-}
-openHashFolds();
-window.addEventListener("hashchange", openHashFolds);
+// #fragment: open the folds around its target.
+const openFolds = () => {
+    const t = document.getElementById((window.location.hash + "").slice(1));
+    let n = 0;
+    for (let d = t && t.closest("details"); d; d = d.parentElement.closest("details")) n += !d.open && (d.open = true);
+    if (n) t.scrollIntoView();
+};
+openFolds();
+window.addEventListener("hashchange", openFolds);
 
 // Back-forward cache: a restored page would come back with the sheet or a menu still open.
 window.addEventListener("pageshow", () => {
