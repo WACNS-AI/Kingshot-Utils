@@ -1,0 +1,60 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.GiftCodes
+@model CodeClaimsPageModel
+@{
+    ViewData["Title"] = L["Admin.GiftRedeem.ClaimsTitle"].Value;
+    var inv = CultureInfo.InvariantCulture;
+    string Num(long value) => value.ToString("N0", CultureInfo.CurrentCulture);
+    string Iso(DateTime value) => value.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", inv);
+}
+
+<div class="admin">
+<partial name="_AdminNav" model="@("giftredeem")" />
+<div class="admin-panes kc-community">
+    <section class="kc-panel kc-stack" aria-labelledby="claims-title">
+        <header class="kc-panel-head">
+            <h2 class="kc-panel-title" id="claims-title">@L["Admin.GiftRedeem.ClaimsTitle"] · <code dir="ltr">@Model.Progress.Code</code></h2>
+        </header>
+        <p class="kc-panel-lede"><a href="/admin/gift-redeem">@L["Admin.GiftRedeem.BackToProgress"]</a></p>
+        <nav class="kc-actions" aria-label="@L["Admin.GiftRedeem.ClaimsTitle"]">
+            <a kc-button="@(Model.Status == "success" ? "primary" : "secondary")" href="/admin/gift-redeem/code/@Model.Progress.CodeId/claims?status=success" aria-current="@(Model.Status == "success" ? "page" : null)">@L["GiftCodes.Me.Status.success"] (@Num(Model.Progress.Success))</a>
+            <a kc-button="@(Model.Status == "already" ? "primary" : "secondary")" href="/admin/gift-redeem/code/@Model.Progress.CodeId/claims?status=already" aria-current="@(Model.Status == "already" ? "page" : null)">@L["GiftCodes.Me.Status.already"] (@Num(Model.Progress.Already))</a>
+        </nav>
+        @if (Model.Players.Count == 0)
+        {
+            <div data-claims-empty>
+                <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Admin.GiftRedeem.ClaimsEmpty"].Value) { Icon = EmptyIcon.Inbox }' />
+            </div>
+        }
+        else
+        {
+            <div class="kc-table-wrap" role="region" aria-labelledby="claims-title" tabindex="0">
+                <table class="kc-table">
+                    <thead><tr><th scope="col">@L["Admin.Removals.GovernorId"]</th><th scope="col">@L["Admin.GiftRedeem.Name"]</th><th scope="col">@L["Admin.GiftRedeem.ClaimsUpdated"]</th></tr></thead>
+                    <tbody>
+                    @foreach (var player in Model.Players)
+                    {
+                        <tr data-claim-player="@player.GovernorId" data-claim-status="@Model.Status">
+                            <th scope="row" dir="ltr" data-label="@L["Admin.Removals.GovernorId"]"><a href="/players/@player.GovernorId"><code>@player.GovernorId</code></a></th>
+                            <td dir="auto" data-label="@L["Admin.GiftRedeem.Name"]">@(player.Nickname ?? "—")@if (player.AllianceTag is { } tag) { <span class="kc-small" dir="ltr"> [@tag]</span> }</td>
+                            <td data-label="@L["Admin.GiftRedeem.ClaimsUpdated"]"><time datetime="@Iso(player.UpdatedUtc)" data-local="both">@player.UpdatedUtc.ToString("yyyy-MM-dd HH:mm", inv) UTC</time></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+        <nav class="kc-actions" aria-label="@L["Admin.GiftRedeem.ClaimsPages"]">
+            @if (Model.Page > 1)
+            {
+                <a kc-button="secondary" kc-size="sm" href="/admin/gift-redeem/code/@Model.Progress.CodeId/claims?status=@Model.Status&amp;page=@(Model.Page - 1)">@L["Admin.GiftRedeem.ClaimsPrevious"]</a>
+            }
+            <span class="kc-small">@string.Format(CultureInfo.CurrentCulture, L["Admin.GiftRedeem.ClaimsPage"].Value, Model.Page, Num(Model.Count))</span>
+            @if (Model.HasNext)
+            {
+                <a kc-button="secondary" kc-size="sm" href="/admin/gift-redeem/code/@Model.Progress.CodeId/claims?status=@Model.Status&amp;page=@(Model.Page + 1)">@L["Admin.GiftRedeem.ClaimsNext"]</a>
+            }
+        </nav>
+    </section>
+</div>
+</div>

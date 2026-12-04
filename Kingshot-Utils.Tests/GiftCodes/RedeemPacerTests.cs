@@ -1,4 +1,4 @@
-using Kingshot_Utils.GiftCodes.Redeem;
+using Kingshot_Utils.Features.GiftCodes.Redeem;
 using Microsoft.Extensions.Time.Testing;
 
 namespace Kingshot_Utils.Tests.GiftCodes;
