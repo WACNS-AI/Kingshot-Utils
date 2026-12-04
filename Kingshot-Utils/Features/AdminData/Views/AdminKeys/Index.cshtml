@@ -1,0 +1,165 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.AdminData
+@using Kingshot_Utils.Features.AdminData.Controllers
+@model AdminKeysPageModel
+@{
+    ViewData["Title"] = L["Admin.Keys.Title"].Value;
+    string? Err(string code) => Model.Errors.Contains(code) ? L[$"Admin.Keys.Error.{code}"].Value : null;
+    var emptyKeys = new EmptyStateVm(L["Admin.Keys.Empty"].Value);
+}
+
+<div class="admin">
+<partial name="_AdminNav" model="@("keys")" />
+
+@if (Model.Done is { } done)
+{
+    <div class="notice notice--info admin-flash" role="status" data-admin-done="@done">
+        <span class="notice-swatch" aria-hidden="true"></span>
+        <p class="notice-text">@L[$"Admin.Keys.Done.{done}"]</p>
+    </div>
+}
+
+<div class="admin-panes">
+    @foreach (var code in Model.Errors)
+    {
+        <div class="notice notice--error admin-flash" role="alert" data-admin-error="@code">
+            <span class="notice-swatch" aria-hidden="true"></span>
+            <p class="notice-text">@L[$"Admin.Keys.Error.{code}"]</p>
+        </div>
+    }
+
+    <section class="kc-panel kc-data-panel" aria-labelledby="keys-list">
+        <header class="kc-panel-head">
+            <h2 class="kc-panel-title" id="keys-list">@L["Admin.Keys.ListTitle"]</h2>
+            <a kc-button="ghost" kc-size="sm" href="/admin/api-accounts">@L["Admin.Keys.ManageAccounts"]</a>
+        </header>
+        <p class="kc-panel-lede">@L["Admin.Keys.Help"]</p>
+        <partial name="_UsageCheck" model='(Model.Check, "/admin/keys/check", (string?)null)' />
+        @if (Model.Usage.ReportedKeys > 0)
+        {
+            <p class="kc-mute" data-keys-total-quota>
+                @L["Admin.Usage.LiveDay"]: @Model.Usage.DailyUsed.ToString("N0", CultureInfo.InvariantCulture) / @Model.Usage.DailyLimit.ToString("N0", CultureInfo.InvariantCulture)
+                · @L["Admin.Usage.LiveMinute"]: @Model.Usage.MinuteUsed.ToString("N0", CultureInfo.InvariantCulture) / @Model.Usage.MinuteLimit.ToString("N0", CultureInfo.InvariantCulture)
+            </p>
+        }
+        @if (Model.Usage.ReportedKeys < Model.Usage.Keys.Count)
+        {
+            <p class="kc-mute">@string.Format(CultureInfo.CurrentCulture, L["Admin.Usage.KeysReported"].Value, Model.Usage.ReportedKeys, Model.Usage.Keys.Count)</p>
+        }
+
+        @if (Model.Keys.Count == 0)
+        {
+            <div data-keys-empty>
+                <partial name="Kc/_EmptyState" model="emptyKeys" />
+            </div>
+        }
+        else
+        {
+            <ul class="kc-items">
+                @foreach (var k in Model.Keys)
+                {
+                    var state = k.Invalid ? "invalid" : k.Undecryptable ? "undecryptable" : k.Enabled ? "on" : "off";
+                    var tier = k.Mighty switch { true => "mighty", false => "free", null => "unknown" };
+                    var health = Model.Health.FirstOrDefault(h => h.KeyId == k.Id);
+                    <li class="kc-item" data-key-id="@k.Id" data-key-state="@state">
+                        <div class="kc-item-head">
+                            <strong class="kc-item-name" dir="auto">@k.Label</strong>
+                            <code dir="ltr" class="kc-code">kss_••••@k.Last4</code>
+                            <span class="kc-item-tags">
+                                <span class="kc-chip @(k.Invalid || k.Undecryptable ? "kc-chip--enemy" : k.Enabled ? "kc-chip--win" : "kc-chip--mute")">@L[$"Admin.Keys.State.{state}"]</span>
+                                <span class="kc-chip @(k.Mighty == true ? "kc-chip--win" : "kc-chip--mute")" data-key-tier="@tier">@L[$"Admin.Keys.Tier.{tier}"]</span>
+                            </span>
+                            <span class="kc-mute" data-key-account="@k.AccountId">@L["Admin.Keys.Account"]: @k.AccountName</span>
+                        </div>
+                        @if (k.Undecryptable && !k.Invalid)
+                        {
+                            <p class="kc-mute" role="alert" data-key-undecryptable>@L["Admin.Keys.UndecryptableNote"]</p>
+                        }
+                        <p class="kc-mute">
+                            @L["Admin.Keys.LastUsed"]
+                            @if (k.LastUsedUtc is { } used)
+                            {
+                                <time datetime="@used.ToString("O", CultureInfo.InvariantCulture)" data-local="both">@used.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) UTC</time>
+                            }
+                            else
+                            {
+                                <span>@L["Admin.Keys.NeverUsed"]</span>
+                            }
+                        </p>
+                        @if (health is not null)
+                        {
+                            <partial name="_KeyHealth" model="health" />
+                        }
+                        <div class="kc-data-item-actions">
+                            <form method="post" action="/admin/keys/@k.Id/account" class="kc-inline-form">
+                                @Html.AntiForgeryToken()
+                                <kc-field label="@L["Admin.Keys.Account"].Value">
+                                    <select id="account-@k.Id" name="accountId" required>
+                                        @foreach (var account in Model.Accounts)
+                                        {
+                                            <option value="@account.Id" selected="@(account.Id == k.AccountId)">@account.Name</option>
+                                        }
+                                    </select>
+                                </kc-field>
+                                <button type="submit" kc-button="secondary">@L["Admin.Keys.SaveAccount"]</button>
+                            </form>
+                            <div class="kc-actions">
+                                @* A rejected key can be turned back on (e.g. after a 403 the old code took for a bad key); a 401 flags it again. *@
+                                @if (!k.Undecryptable)
+                                {
+                                    <form method="post" action="/admin/keys/@k.Id/enabled">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="enabled" value="@(k.Enabled ? "false" : "true")" />
+                                        <button type="submit" kc-button="secondary">@L[k.Enabled ? "Admin.Keys.Disable" : "Admin.Keys.Enable"]</button>
+                                    </form>
+                                    <form method="post" action="/admin/keys/@k.Id/check">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" kc-button="secondary">@L["Admin.Keys.CheckTier"]</button>
+                                    </form>
+                                }
+                                <kc-confirm trigger="@L["Admin.Keys.Delete"].Value" trigger-label="@($"{L["Admin.Keys.Delete"].Value}: {k.Label}")" question="@L["Admin.Keys.DeleteConfirm"].Value">
+                                    <form method="post" action="/admin/keys/@k.Id/delete">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" kc-button="danger">@L["Admin.Keys.Delete"]</button>
+                                    </form>
+                                </kc-confirm>
+                            </div>
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+
+    <section class="kc-panel kc-data-panel" aria-labelledby="keys-add">
+        <header class="kc-panel-head">
+            <h2 class="kc-panel-title" id="keys-add">@L["Admin.Keys.AddTitle"]</h2>
+            <a kc-button="ghost" kc-size="sm" href="/admin/api-accounts">@L["Admin.Keys.ManageAccounts"]</a>
+        </header>
+        <p class="kc-panel-lede">@L["Admin.Keys.AddHelp"]</p>
+        <form method="post" action="/admin/keys/add" class="kc-form-grid" novalidate>
+            @Html.AntiForgeryToken()
+            <kc-field label="@L["Admin.Keys.Label"].Value" error="@Err("KeyLabel")">
+                <input id="label" name="label" type="text" maxlength="@AdminKeysController.LabelMaxLength" dir="auto" autocomplete="off" value="@Model.Label" />
+            </kc-field>
+            <kc-field label="@L["Admin.Keys.Account"].Value" hint="@L["Admin.Keys.AccountHelp"].Value" error="@Err("AccountRequired")">
+                <select id="accountId" name="accountId" required>
+                    @foreach (var account in Model.Accounts)
+                    {
+                        <option value="@account.Id" selected="@(account.Id == Model.SelectedAccountId)">@account.Name</option>
+                    }
+                </select>
+            </kc-field>
+            <div class="kc-span-all">
+                <kc-field label="@L["Admin.Keys.Key"].Value" error="@Err("KeyLength")">
+                    <input id="key" name="key" type="password" dir="ltr" autocomplete="off" spellcheck="false"
+                           minlength="@AdminKeysController.KeyMinLength" maxlength="@AdminKeysController.KeyMaxLength" required />
+                </kc-field>
+            </div>
+            <div class="kc-actions kc-span-all">
+                <button type="submit" kc-button="primary">@L["Admin.Keys.Add"]</button>
+            </div>
+        </form>
+    </section>
+</div>
+</div>

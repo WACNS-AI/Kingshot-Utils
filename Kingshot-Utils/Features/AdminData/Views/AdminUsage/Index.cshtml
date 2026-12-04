@@ -1,0 +1,354 @@
+@using System.Globalization
+@using Kingshot_Utils.Features.AdminData
+@using Kingshot_Utils.Features.AdminData.Controllers
+@using Kingshot_Utils.MightPulse
+@model AdminUsagePageModel
+@{
+    ViewData["Title"] = L["Admin.Usage.Title"].Value;
+    var sum = Model.Summary;
+    var f = Model.Form;
+    var s = Model.Settings;
+    var inv = CultureInfo.InvariantCulture;
+    string N(long v) => v.ToString("N0", inv);
+    string Hour(DateTime d) => d.ToString("MM-dd HH:00", inv);
+    bool Bad(string name) => Model.Errors.Contains(name);
+    // A number field's range message, only when the save refused that field.
+    string? RangeErr(string name) => Bad(name) ? string.Format(CultureInfo.CurrentCulture, L["Admin.Field.RangeError"].Value, QuotaForm.Ranges[name].Min, QuotaForm.Ranges[name].Max) : null;
+    // Show at most the last 7 days hour by hour; longer ranges stay readable as daily totals in the table view.
+    var buckets = sum.PerHour.Count > 24 * 7 ? sum.PerHour.Skip(sum.PerHour.Count - 24 * 7).ToList() : sum.PerHour;
+    var maxBucket = Math.Max(1, buckets.Count == 0 ? 1 : buckets.Max(b => b.Calls));
+    string SourceName(string src) => L[$"Admin.Usage.Source.{src}"].ResourceNotFound ? src : L[$"Admin.Usage.Source.{src}"].Value;
+    var lists = new (string Title, IReadOnlyList<ApiUsageRow> Rows, Func<string, string> Label)[]
+    {
+        ("Admin.Usage.BySource", sum.BySource, SourceName),
+        ("Admin.Usage.ByKind", sum.ByKind, n => n),
+        ("Admin.Usage.ByStatus", sum.ByStatus, n => n),
+        ("Admin.Usage.TopResources", sum.TopResources, n => n),
+    };
+    var hourRows = sum.PerHour.Where(b => b.Calls > 0).ToList();
+    var emptyHours = new EmptyStateVm(L["Admin.Usage.None"].Value);
+    var open = Model.Errors.Count > 0;
+
+    // The number fields of each settings group: the form property (also the posted name), its label, its optional help.
+    (string Name, string Label, string? Help)[] siteNumbers =
+    [
+        (nameof(QuotaForm.SiteSourcePerMinute), "Admin.Usage.Set.SitePerMinute", null),
+        (nameof(QuotaForm.SiteSourceMaxAgeMinutes), "Admin.Usage.Set.SiteMaxAge", null),
+        (nameof(QuotaForm.SiteSourceTimeoutSeconds), "Admin.Usage.Set.SiteTimeout", null),
+        (nameof(QuotaForm.SiteSourceMaxWaitSeconds), "Admin.Usage.Set.SiteMaxWait", null),
+    ];
+    (string Name, string Label, string? Help)[] budgetNumbers =
+    [
+        (nameof(QuotaForm.InteractiveDailyReserve), "Admin.Usage.Set.Reserve", null),
+        (nameof(QuotaForm.BackgroundMaxCallsPerDay), "Admin.Usage.Set.BackgroundPerDay", null),
+    ];
+    (string Name, string Label, string? Help)[] onViewNumbers =
+    [
+        (nameof(QuotaForm.RefreshHotViews), "Admin.Usage.Set.HotViews", null),
+        (nameof(QuotaForm.RefreshHotMinutes), "Admin.Usage.Set.HotMinutes", null),
+        (nameof(QuotaForm.RefreshWarmDays), "Admin.Usage.Set.WarmDays", null),
+        (nameof(QuotaForm.RefreshWarmHours), "Admin.Usage.Set.WarmHours", null),
+        (nameof(QuotaForm.AutoRefreshAgeHours), "Admin.Usage.Set.ColdHours", null),
+        (nameof(QuotaForm.AutoRefreshBatchSeconds), "Admin.Usage.Set.BatchSeconds", null),
+    ];
+    (string Name, string Label, string? Help)[] freshnessNumbers =
+    [
+        (nameof(QuotaForm.BackgroundMaxAgeMinutes), "Admin.Usage.Set.BackgroundMaxAge", null),
+        (nameof(QuotaForm.RefreshButtonMaxAgeSeconds), "Admin.Usage.Set.ButtonMaxAge", null),
+    ];
+    (string Name, string Label, string? Help)[] homeNumbers =
+    [
+        (nameof(QuotaForm.HomeScoresRefreshMinutes), "Admin.Usage.Set.ScoresDuring", null),
+        (nameof(QuotaForm.HomeScoresIdleMinutes), "Admin.Usage.Set.ScoresIdle", null),
+        (nameof(QuotaForm.KvkGraceMinutes), "Admin.Usage.Set.KvkGrace", null),
+        (nameof(QuotaForm.HomeDataRefreshMinutes), "Admin.Usage.Set.HomeData", null),
+    ];
+    (string Name, string Label, string? Help)[] retentionNumbers =
+    [
+        (nameof(QuotaForm.ApiCallLogRetentionDays), "Admin.Log.RetentionDays", "Admin.Log.RetentionHelp"),
+    ];
+}
+
+<div class="admin">
+<partial name="_AdminNav" model="@("usage")" />
+
+@if (Model.Done is not null)
+{
+    <div class="notice notice--info admin-flash" role="status" data-admin-done="@Model.Done">
+        <span class="notice-swatch" aria-hidden="true"></span>
+        <p class="notice-text">@L[$"Admin.Done.{Model.Done}"]</p>
+    </div>
+}
+
+<div class="admin-panes">
+    @if (Model.Errors.Count > 0)
+    {
+        <div class="notice notice--error admin-flash" role="alert" data-admin-errors="@string.Join(' ', Model.Errors)">
+            <span class="notice-swatch" aria-hidden="true"></span>
+            <p class="notice-text">@L["Admin.Usage.Invalid"]</p>
+        </div>
+    }
+
+    <section class="kc-panel kc-data-panel" aria-labelledby="usage-today">
+        <header class="kc-panel-head">
+            <h2 class="kc-panel-title" id="usage-today">@L["Admin.Usage.Heading"]</h2>
+        </header>
+        <p class="kc-panel-lede">@L["Admin.Usage.Help"]</p>
+        <partial name="_UsageCheck" model='(Model.Check, "/admin/usage/check", (string?)null)' />
+
+        <dl class="kc-stats" aria-label="@L["Admin.Usage.Today"]">
+            @if (Model.Live.ReportedKeys > 0)
+            {
+                <div class="kc-stat" data-stat="live-day"><dt class="kc-stat-label">@L["Admin.Usage.LiveDay"]</dt>
+                    <dd class="kc-stat-value">@N(Model.Live.DailyUsed) <small>/ @N(Model.Live.DailyLimit)</small></dd></div>
+                <div class="kc-stat" data-stat="live-minute"><dt class="kc-stat-label">@L["Admin.Usage.LiveMinute"]</dt>
+                    <dd class="kc-stat-value">@N(Model.Live.MinuteUsed) <small>/ @N(Model.Live.MinuteLimit)</small></dd></div>
+            }
+            <div class="kc-stat" data-stat="background-today"><dt class="kc-stat-label">@L["Admin.Usage.BackgroundToday"]</dt>
+                <dd class="kc-stat-value">@N(Model.BackgroundToday) <small>/ @N(s.BackgroundMaxCallsPerDay)</small></dd></div>
+            <div class="kc-stat" data-stat="calls"><dt class="kc-stat-label">@L["Admin.Usage.Calls"]</dt><dd class="kc-stat-value">@N(sum.Calls)</dd></div>
+            <div class="kc-stat" data-stat="charged"><dt class="kc-stat-label">@L["Admin.Usage.Charged"]</dt><dd class="kc-stat-value">@N(sum.Charged)</dd></div>
+        </dl>
+        <p class="kc-mute">@L["Admin.Usage.ChargedHelp"]</p>
+
+        @if (Model.Live.Keys.Count > 0)
+        {
+            <p class="kc-mute" data-usage-keys-reported="@Model.Live.ReportedKeys">@string.Format(CultureInfo.CurrentCulture, L["Admin.Usage.KeysReported"].Value, Model.Live.ReportedKeys, Model.Live.Keys.Count)</p>
+            <div class="kc-table-wrap" role="region" aria-label="@L["Admin.Usage.KeyBreakdown"]" tabindex="0">
+                <table class="kc-table">
+                    <thead><tr><th scope="col">@L["Admin.Usage.KeyBreakdown"]</th><th scope="col" class="kc-num">@L["Admin.Usage.LiveDay"]</th><th scope="col" class="kc-num">@L["Admin.Usage.LiveMinute"]</th></tr></thead>
+                    <tbody>
+                    @foreach (var key in Model.Live.Keys)
+                    {
+                        <tr data-usage-key="@key.KeyId">
+                            <th scope="row" dir="auto" data-label="@L["Admin.Usage.KeyBreakdown"]">@key.Label <small class="kc-mute">(@key.AccountName)</small></th>
+                            @if (key.Usage is { } usage)
+                            {
+                                <td class="kc-num" data-label="@L["Admin.Usage.LiveDay"]">@N(usage.Daily!.Used!.Value) / @N(usage.Daily.Limit!.Value)</td>
+                                <td class="kc-num" data-label="@L["Admin.Usage.LiveMinute"]">@N(usage.Minute!.Used!.Value) / @N(usage.Minute.Limit!.Value)</td>
+                            }
+                            else
+                            {
+                                <td colspan="2" data-label="@L["Admin.Usage.KeyBreakdown"]">@L["Admin.Usage.KeyUnavailable"]</td>
+                            }
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <section class="kc-panel kc-data-panel" aria-labelledby="usage-chart-title">
+        <header class="kc-panel-head">
+            <h2 class="kc-panel-title" id="usage-chart-title">@L["Admin.Usage.PerHour"]</h2>
+        </header>
+        <form method="get" action="/admin/usage" class="kc-inline-form kc-data-range">
+            <kc-field label="@L["Admin.Traffic.Range"].Value">
+                <select id="u-range" name="range">
+                    @foreach (var r in AdminUsageController.RangeOptions)
+                    {
+                        <option value="@r" selected="@(Model.Range == r)">@L[$"Admin.Traffic.Range.{r}"]</option>
+                    }
+                </select>
+            </kc-field>
+            <button type="submit" kc-button="secondary">@L["Admin.Log.Filter"]</button>
+        </form>
+        <div class="col-chart" role="img" aria-label="@L["Admin.Usage.PerHour"]">
+            <span class="col-chart-max" aria-hidden="true">@N(maxBucket)</span>
+            <ol class="col-chart-bars">
+                @foreach (var b in buckets)
+                {
+                    var pct = b.Calls == 0 ? 0 : Math.Max(1.5, b.Calls * 100.0 / maxBucket);
+                    <li class="col-chart-slot" tabindex="0" data-tip="@Hour(b.StartUtc) · @N(b.Calls) (@N(b.Charged))" aria-label="@Hour(b.StartUtc): @N(b.Calls)">
+                        <span class="col-chart-bar" style="block-size: @pct.ToString("0.##", inv)%"></span>
+                    </li>
+                }
+            </ol>
+            @if (buckets.Count > 0)
+            {
+                <div class="col-chart-axis" aria-hidden="true"><span>@Hour(buckets[0].StartUtc)</span><span>@Hour(buckets[^1].StartUtc)</span></div>
+            }
+        </div>
+        <details class="traffic-table-view">
+            <summary>@L["Admin.Traffic.AsTable"]</summary>
+            @if (hourRows.Count == 0)
+            {
+                <partial name="Kc/_EmptyState" model="emptyHours" />
+            }
+            else
+            {
+                <div class="kc-table-wrap" role="region" aria-label="@L["Admin.Usage.PerHour"]" tabindex="0">
+                    <table class="kc-table">
+                        <thead><tr><th scope="col">@L["Admin.Log.Time"] (UTC)</th><th scope="col" class="kc-num">@L["Admin.Usage.Calls"]</th><th scope="col" class="kc-num">@L["Admin.Usage.Charged"]</th></tr></thead>
+                        <tbody>
+                        @foreach (var b in hourRows)
+                        {
+                            <tr><th scope="row" dir="ltr" data-label="@L["Admin.Log.Time"] (UTC)">@Hour(b.StartUtc)</th><td class="kc-num" data-label="@L["Admin.Usage.Calls"]">@N(b.Calls)</td><td class="kc-num" data-label="@L["Admin.Usage.Charged"]">@N(b.Charged)</td></tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </details>
+    </section>
+
+    <div class="kc-data-ranks">
+        @foreach (var list in lists)
+        {
+            var max = Math.Max(1, list.Rows.Count == 0 ? 1 : list.Rows.Max(r => r.Calls));
+            <section class="kc-panel kc-data-panel rank-list" aria-label="@L[list.Title]">
+                <header class="kc-panel-head">
+                    <h2 class="kc-panel-title">@L[list.Title]</h2>
+                </header>
+                @if (list.Rows.Count == 0)
+                {
+                    <p class="kc-mute">@L["Admin.Usage.None"]</p>
+                }
+                else
+                {
+                    <ol class="rank-rows">
+                        @foreach (var r in list.Rows)
+                        {
+                            <li class="rank-row" data-usage-row="@r.Name">
+                                <span class="rank-name" dir="ltr" title="@r.Name">@list.Label(r.Name)</span>
+                                <span class="rank-figure">@N(r.Calls) <span class="kc-mute">(@N(r.Charged))</span></span>
+                                <span class="rank-track" aria-hidden="true"><span class="rank-bar" style="inline-size: @((r.Calls * 100.0 / max).ToString("0.##", inv))%"></span></span>
+                            </li>
+                        }
+                    </ol>
+                }
+            </section>
+        }
+    </div>
+
+    <section class="kc-panel kc-data-panel" aria-labelledby="usage-settings">
+        <header class="kc-panel-head">
+            <h2 class="kc-panel-title" id="usage-settings">@L["Admin.Usage.Settings"]</h2>
+        </header>
+        <form method="post" action="/admin/usage/settings" class="kc-stack" data-quota-settings>
+            @Html.AntiForgeryToken()
+
+            <details class="kc-panel kc-fold admin-fold" open data-data-sources>
+                <partial name="_AdminFold" model='(L["Admin.Usage.Group.Sources"].Value, (string?)null)' />
+                <div class="kc-fold-body kc-stack">
+                    <kc-check kind="switch" id="q-api" name="MightPulseApiEnabled" value="true" label="@L["Admin.Usage.Set.ApiEnabled"].Value" checked="@f.MightPulseApiEnabled" />
+                    <kc-check kind="switch" id="q-site" name="SiteSourceEnabled" value="true" label="@L["Admin.Usage.Set.SiteEnabled"].Value" hint="@L["Admin.Usage.Set.SiteEnabledHelp"].Value" checked="@f.SiteSourceEnabled" />
+                    <p class="kc-mute" data-stat="site-today">@string.Format(inv, L["Admin.Usage.SiteToday"].Value, Model.SiteToday.Answered.ToString("N0", inv), Model.SiteToday.NotUsed.ToString("N0", inv)) <a href="/admin/site-log">@L["Admin.SiteLog.Open"]</a></p>
+                    <kc-field label="@L["Admin.Usage.Set.SiteUrl"].Value" error="@(Bad(nameof(QuotaForm.SiteSourceBaseUrl)) ? L["Admin.Usage.Set.SiteUrlError"].Value : null)">
+                        <input id="q-SiteSourceBaseUrl" name="SiteSourceBaseUrl" type="url" required dir="ltr" value="@f.SiteSourceBaseUrl" />
+                    </kc-field>
+                    <fieldset class="kc-data-checkrow">
+                        <legend>@L["Admin.Usage.Set.SiteKinds"]</legend>
+                        <kc-check kind="checkbox" id="q-site-players" name="SiteSourcePlayers" value="true" label="@L["Admin.Usage.Set.SitePlayers"].Value" checked="@f.SiteSourcePlayers" />
+                        <kc-check kind="checkbox" id="q-site-alliances" name="SiteSourceAlliances" value="true" label="@L["Admin.Usage.Set.SiteAlliances"].Value" checked="@f.SiteSourceAlliances" />
+                        <kc-check kind="checkbox" id="q-site-kvk" name="SiteSourceKvkScores" value="true" label="@L["Admin.Usage.Set.SiteKvk"].Value" checked="@f.SiteSourceKvkScores" />
+                    </fieldset>
+                    <div class="kc-form-grid">
+                        @foreach (var (name, label, help) in siteNumbers)
+                        {
+                            var (min, max) = QuotaForm.Ranges[name];
+                            <kc-field label="@L[label].Value" error="@RangeErr(name)">
+                                <input id="q-@name" name="@name" type="number" inputmode="numeric" dir="ltr" min="@min" max="@max" required value="@f.Value(name)?.ToString(inv)" />
+                            </kc-field>
+                        }
+                    </div>
+                    <kc-check kind="checkbox" id="q-site-robots" name="SiteSourceRespectRobots" value="true" label="@L["Admin.Usage.Set.SiteRobots"].Value" checked="@f.SiteSourceRespectRobots" />
+                    <p class="kc-mute">@L["Admin.Usage.Set.SourcesHelp"]</p>
+                </div>
+            </details>
+
+            <details class="kc-panel kc-fold admin-fold" open="@open">
+                <partial name="_AdminFold" model='(L["Admin.Usage.Group.Budget"].Value, (string?)null)' />
+                <div class="kc-fold-body kc-stack">
+                    <div class="kc-form-grid">
+                        @foreach (var (name, label, help) in budgetNumbers)
+                        {
+                            var (min, max) = QuotaForm.Ranges[name];
+                            <kc-field label="@L[label].Value" error="@RangeErr(name)">
+                                <input id="q-@name" name="@name" type="number" inputmode="numeric" dir="ltr" min="@min" max="@max" required value="@f.Value(name)?.ToString(inv)" />
+                            </kc-field>
+                        }
+                    </div>
+                    <p class="kc-mute">@L["Admin.Usage.Set.BudgetHelp"]</p>
+                </div>
+            </details>
+
+            <details class="kc-panel kc-fold admin-fold" open="@open">
+                <partial name="_AdminFold" model='(L["Admin.Usage.Group.OnView"].Value, (string?)null)' />
+                <div class="kc-fold-body kc-stack">
+                    <kc-check kind="switch" id="q-onview" name="RefreshOnView" value="true" label="@L["Admin.Usage.Set.OnView"].Value" checked="@f.RefreshOnView" />
+                    <div class="kc-form-grid">
+                        @foreach (var (name, label, help) in onViewNumbers)
+                        {
+                            var (min, max) = QuotaForm.Ranges[name];
+                            <kc-field label="@L[label].Value" error="@RangeErr(name)">
+                                <input id="q-@name" name="@name" type="number" inputmode="numeric" dir="ltr" min="@min" max="@max" required value="@f.Value(name)?.ToString(inv)" />
+                            </kc-field>
+                        }
+                    </div>
+                    <p class="kc-mute">@L["Admin.Usage.Set.OnViewHelp"]</p>
+                </div>
+            </details>
+
+            <details class="kc-panel kc-fold admin-fold" open="@open">
+                <partial name="_AdminFold" model='(L["Admin.Usage.Group.Freshness"].Value, (string?)null)' />
+                <div class="kc-fold-body kc-stack">
+                    <div class="kc-form-grid">
+                        @foreach (var (name, label, help) in freshnessNumbers)
+                        {
+                            var (min, max) = QuotaForm.Ranges[name];
+                            <kc-field label="@L[label].Value" error="@RangeErr(name)">
+                                <input id="q-@name" name="@name" type="number" inputmode="numeric" dir="ltr" min="@min" max="@max" required value="@f.Value(name)?.ToString(inv)" />
+                            </kc-field>
+                        }
+                    </div>
+                    <p class="kc-mute">@L["Admin.Usage.Set.FreshnessHelp"]</p>
+                </div>
+            </details>
+
+            <details class="kc-panel kc-fold admin-fold" open="@open">
+                <partial name="_AdminFold" model='(L["Admin.Usage.Group.Home"].Value, (string?)null)' />
+                <div class="kc-fold-body kc-stack">
+                    <div class="kc-form-grid">
+                        @foreach (var (name, label, help) in homeNumbers)
+                        {
+                            var (min, max) = QuotaForm.Ranges[name];
+                            <kc-field label="@L[label].Value" error="@RangeErr(name)">
+                                <input id="q-@name" name="@name" type="number" inputmode="numeric" dir="ltr" min="@min" max="@max" required value="@f.Value(name)?.ToString(inv)" />
+                            </kc-field>
+                        }
+                    </div>
+                </div>
+            </details>
+
+            <details class="kc-panel kc-fold admin-fold" open="@open">
+                <partial name="_AdminFold" model='(L["Admin.Usage.Group.Bots"].Value, (string?)null)' />
+                <div class="kc-fold-body kc-stack">
+                    <kc-check kind="checkbox" id="q-botslive" name="BotsMayFetchLive" value="true" label="@L["Admin.Usage.Set.BotsLive"].Value" checked="@f.BotsMayFetchLive" />
+                    <kc-check kind="checkbox" id="q-botsrefresh" name="BotsTriggerRefresh" value="true" label="@L["Admin.Usage.Set.BotsRefresh"].Value" checked="@f.BotsTriggerRefresh" />
+                </div>
+            </details>
+
+            <details class="kc-panel kc-fold admin-fold" open="@open">
+                <partial name="_AdminFold" model='(L["Admin.Log.Retention"].Value, (string?)null)' />
+                <div class="kc-fold-body kc-stack">
+                    <div class="kc-form-grid">
+                        @foreach (var (name, label, help) in retentionNumbers)
+                        {
+                            var (min, max) = QuotaForm.Ranges[name];
+                            <kc-field label="@L[label].Value" hint="@(help is null ? null : L[help].Value)" error="@RangeErr(name)">
+                                <input id="q-@name" name="@name" type="number" inputmode="numeric" dir="ltr" min="@min" max="@max" required value="@f.Value(name)?.ToString(inv)" />
+                            </kc-field>
+                        }
+                    </div>
+                </div>
+            </details>
+
+            <div class="admin-actionbar">
+                <button type="submit" kc-button="primary">@L["Admin.Settings.Save"]</button>
+            </div>
+        </form>
+    </section>
+</div>
+</div>
