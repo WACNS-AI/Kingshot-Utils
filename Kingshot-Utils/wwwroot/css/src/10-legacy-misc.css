@@ -148,10 +148,6 @@ main[aria-busy="true"] .stat-strip::before {
 .lineup-move { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .lineup-move .form-select { inline-size: auto; max-inline-size: 14rem; }
 
-@media (min-width: 768px) {
-  .lineup-teams { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
 /* ---------------------------------------------------------- history -- */
 /* Trend lines are drawn on the server; time runs left to right in both languages (the SVG is dir="ltr"). */
 .history {
@@ -350,10 +346,6 @@ a.chip::after {
   margin-block-start: 16px;
 }
 
-.admin-fold-list > .notice {
-  margin-block: 0 12px;
-}
-
 .admin-card > .admin-fold:first-child {
   border-block-start: 0;
 }
@@ -370,22 +362,6 @@ a.chip::after {
 .admin-card > .admin-fold:last-child > .admin-fold-body,
 .admin-card > form:last-child > .admin-fold:last-child > .admin-fold-body {
   padding-block-end: 0;
-}
-
-/* Feature access: the audience picker and its save button share a row. */
-.admin-access-form {
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  column-gap: 8px;
-  max-inline-size: 32rem;
-}
-
-.admin-access-form > .form-label {
-  grid-column: 1 / -1;
-}
-
-.admin-access-form > .admin-submit {
-  inline-size: auto;
 }
 
 /* Live search: stored matches listed under a search field while the visitor types. */

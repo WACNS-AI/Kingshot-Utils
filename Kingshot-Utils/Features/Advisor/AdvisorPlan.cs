@@ -1,3 +1,4 @@
+using System.Globalization;
 using Kingshot_Utils.MightPulse.Dtos;
 
 namespace Kingshot_Utils.Features.Advisor;
@@ -49,64 +50,60 @@ public sealed record AdvisorPlan(string NextAction, AdvisorStep[] Steps, Advisor
             : plan with { FollowUp = recommendation.Action };
     }
 
-    private static readonly string[] KvkStages =
-    [
-        "Construction — compare build speedups and eligible upgrades with your in-game scoring.",
-        "Research — check which research upgrades and speedups score.",
-        "Heroes and pets — check eligible shards and pet materials before spending.",
-        "Troop training — check whether promotions score and use your highest unlocked tier.",
-        "Gear and final points — compare eligible upgrades with the next reward milestone.",
-    ];
+    // One line of guidance per KvK prep day, in order (Advisor.KvkStage.1 to 5 in the string table).
+    private const int KvkStages = 5;
 
     private static AdvisorPlan BuildProgression(AdvisorAccount account, DateTimeOffset now)
     {
         if (account.TownCenter is null)
-            return new("Enter your Town Center level to see your next building step.", [], [], EventAdvice(account, now));
+            return new(AdvisorText.Get("Advisor.Plan.EnterTownCenter"), [], [], EventAdvice(account, now));
 
         if (account.TownCenter is < 24 or > 26)
-            return new("Check the next Town Center requirements in game. This build checklist covers TC24 through TC26.", [], [], EventAdvice(account, now));
+            return new(AdvisorText.Get("Advisor.Plan.OutsideChecklist"), [], [], EventAdvice(account, now));
 
         AdvisorStep[] steps =
         [
-            new("Range 24", account.Range >= 24),
-            new("Town Center 25", account.TownCenter >= 25),
-            new("Embassy 25", account.Embassy >= 25),
-            new("Range 25", account.Range >= 25),
-            new("Town Center 26", account.TownCenter >= 26),
+            new(Step(AdvisorBuilding.Range, 24), account.Range >= 24),
+            new(Step(AdvisorBuilding.TownCenter, 25), account.TownCenter >= 25),
+            new(Step(AdvisorBuilding.Embassy, 25), account.Embassy >= 25),
+            new(Step(AdvisorBuilding.Range, 25), account.Range >= 25),
+            new(Step(AdvisorBuilding.TownCenter, 26), account.TownCenter >= 26),
         ];
         AdvisorShortfall[] shortfalls =
         [
-            new("Bread", Gap(100_000_000, account.Bread, account.BreadInChests)),
-            new("Wood", Gap(100_000_000, account.Wood, account.WoodInChests)),
-            new("Stone", Gap(21_000_000, account.Stone, account.StoneInChests)),
-            new("Iron", Gap(5_200_000, account.Iron, account.IronInChests)),
+            new(AdvisorText.Get("Advisor.Resource.Bread"), Gap(100_000_000, account.Bread, account.BreadInChests)),
+            new(AdvisorText.Get("Advisor.Resource.Wood"), Gap(100_000_000, account.Wood, account.WoodInChests)),
+            new(AdvisorText.Get("Advisor.Resource.Stone"), Gap(21_000_000, account.Stone, account.StoneInChests)),
+            new(AdvisorText.Get("Advisor.Resource.Iron"), Gap(5_200_000, account.Iron, account.IronInChests)),
         ];
 
         string next;
         if (account.TownCenter == 26)
-            return new("Town Center 26 is complete.", steps, [], EventAdvice(account, now));
+            return new(AdvisorText.Get("Advisor.Plan.Tc26Done"), steps, [], EventAdvice(account, now));
 
         if (account.UpgradeTarget > account.TownCenter && AsUtc(account.UpgradeEndsUtc) <= now)
-            next = "Check whether your Town Center upgrade finished, then update its level.";
+            next = AdvisorText.Get("Advisor.Plan.CheckTcFinished");
         else if (account.TownCenter == 24 && account.Range is null)
-            next = "Enter your Range level to see whether it needs an upgrade.";
+            next = AdvisorText.Get("Advisor.Plan.EnterRange");
         else if (account.TownCenter == 24 && account.Range < 24 && account.BuilderAvailable)
-            next = "Check the Range 24 cost, gather the missing resources, and start it with your free builder.";
+            next = AdvisorText.Get("Advisor.Plan.StartRange24");
         else if (account.UpgradeTarget > account.TownCenter)
-            next = "Let the Town Center upgrade run. Gather resources and keep gems and speedups for a specific event reward.";
+            next = AdvisorText.Get("Advisor.Plan.LetTcRun");
         else if (account.TownCenter == 24)
-            next = "Check the Town Center 25 prerequisites and start the upgrade when ready.";
+            next = AdvisorText.Get("Advisor.Plan.StartTc25");
         else if (account.Embassy is null || account.Range is null)
-            next = "Enter your Embassy and Range levels to check the TC26 prerequisites.";
+            next = AdvisorText.Get("Advisor.Plan.EnterEmbassyRange");
         else if (account.Embassy < 25 || account.Range < 25)
-            next = "Bring Embassy and Range to level 25. Check their costs before reserving resources for TC26.";
+            next = AdvisorText.Get("Advisor.Plan.Bring25");
         else if (shortfalls.Any(s => s.Amount is null or > 0))
-            next = "Update your resource totals and gather the remaining TC26 shortfall.";
+            next = AdvisorText.Get("Advisor.Plan.GatherShortfall");
         else
-            next = "Your recorded prerequisites and resources are ready. Check the in-game cost and start TC26.";
+            next = AdvisorText.Get("Advisor.Plan.ReadyTc26");
 
         return new(next, steps, shortfalls, EventAdvice(account, now));
     }
+
+    private static string Step(AdvisorBuilding building, int level) => AdvisorText.Level(AdvisorUpgradeCatalog.Label(building), level);
 
     public static DateTimeOffset? AsUtc(DateTime? value) =>
         value is { } date ? new DateTimeOffset(DateTime.SpecifyKind(date, DateTimeKind.Utc)) : null;
@@ -123,14 +120,14 @@ public sealed record AdvisorPlan(string NextAction, AdvisorStep[] Steps, Advisor
             return null;
 
         if (now < start)
-            return "Before the event, check your scoring and save eligible speedups and materials for the relevant stage.";
+            return AdvisorText.Get("Advisor.Event.Before");
 
         if (!account.IsKvkPrep)
             return account.EventEndUtc is null
-                ? "Check whether the event is still active and verify its scoring in game."
-                : "Check the active stage and reward milestones in game before spending.";
+                ? AdvisorText.Get("Advisor.Event.StillActive")
+                : AdvisorText.Get("Advisor.Event.ActiveStage");
 
         var day = (now - start).TotalDays;
-        return day < KvkStages.Length ? KvkStages[(int)day] : null;
+        return day < KvkStages ? AdvisorText.Get("Advisor.KvkStage." + ((int)day + 1).ToString(CultureInfo.InvariantCulture)) : null;
     }
 }

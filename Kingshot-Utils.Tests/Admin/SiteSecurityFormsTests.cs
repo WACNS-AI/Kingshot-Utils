@@ -104,6 +104,7 @@ public class SiteSecurityFormsTests
         "ClaimRunKeepDays",
         "ClaimPollSeconds",
         "ClaimResultShownMinutes",
+        "HistoryCountsCacheSeconds",
         "ListPageSize",
         "AdminListPageSize",
         "SummaryCacheSeconds",

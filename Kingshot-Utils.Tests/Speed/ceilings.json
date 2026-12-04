@@ -112,7 +112,7 @@
     "ms": 250
   },
   "admin/history": {
-    "queries": 5,
+    "queries": 4,
     "ms": 250
   },
   "admin/keys": {

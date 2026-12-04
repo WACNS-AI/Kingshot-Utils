@@ -1,0 +1,45 @@
+@* What the visitor gets: the next step (gold, the one thing that matters most), what comes after it, and the parts of the plan
+   their entries reach: the upgrade route, the promotion comparison, or the TC26 checklist. *@
+@model Kingshot_Utils.Controllers.AdvisorPage
+@{
+    var plan = Model.Plan;
+    var troops = Model.Account.Troops.SelectMany(tier => new[] { tier.Infantry, tier.Cavalry, tier.Archers }).ToArray();
+}
+<section id="plan" aria-labelledby="advisor-plan-title">
+    <h2 id="advisor-plan-title" class="kc-section-title">@L["Advisor.Plan.Title"]</h2>
+    <div class="kc-stack">
+        <div class="kc-panel kc-panel--gold kc-advisor-next">
+            <p class="kc-advisor-label">@L["Advisor.Plan.Next"]</p>
+            <p class="kc-advisor-action">@plan.NextAction</p>
+            @if (plan.FollowUp is { } followUp)
+            {
+                <p class="kc-advisor-label">@L["Advisor.Plan.Then"]</p>
+                <p>@followUp</p>
+            }
+            @if (troops.Any(count => count.HasValue))
+            {
+                <dl class="kc-facts">
+                    <dt>@L["Advisor.Plan.RecordedTroops"]</dt>
+                    <dd>@Html.Number(troops.Sum(count => (long)(count ?? 0)))</dd>
+                </dl>
+            }
+            <div class="kc-actions">
+                <a kc-button="ghost" kc-size="sm" href="#advisor-preferences">@L["Advisor.Plan.ChangePreferences"]</a>
+                <a kc-button="ghost" kc-size="sm" href="#advisor-upgrade-goal">@L["Advisor.Plan.SetGoal"]</a>
+                <a kc-button="ghost" kc-size="sm" href="#advisor-promotion">@L["Advisor.Plan.ComparePromotion"]</a>
+            </div>
+        </div>
+        @if (plan.UpgradeGoal is { } goal)
+        {
+            <partial name="_PlanRoute" model="Model" />
+        }
+        @if (plan.Promotion is not null)
+        {
+            <partial name="_PlanPromotion" model="Model" />
+        }
+        @if (plan.UpgradeGoal is null && (plan.Steps.Length > 0 || plan.Shortfalls.Length > 0))
+        {
+            <partial name="_PlanChecklist" model="Model" />
+        }
+    </div>
+</section>

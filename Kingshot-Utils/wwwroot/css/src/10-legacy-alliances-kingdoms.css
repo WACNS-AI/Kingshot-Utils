@@ -122,12 +122,6 @@
   margin-block: 16px 8px;
 }
 
-.pager-link--off {
-  color: var(--ks-text-mute);
-  background: transparent;
-  border-style: dashed;
-}
-
 .board-picker {
   display: grid;
   gap: 8px;

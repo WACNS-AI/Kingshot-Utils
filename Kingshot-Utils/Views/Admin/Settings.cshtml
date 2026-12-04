@@ -157,6 +157,9 @@
                     <kc-field label="@L["Admin.Settings.ClaimResultShownMinutes"].Value" hint="@L["Admin.Settings.ClaimResultShownMinutesHelp"].Value">
                         <input id="ClaimResultShownMinutes" name="ClaimResultShownMinutes" type="number" inputmode="numeric" min="1" max="120" step="1" required value="@form.ClaimResultShownMinutes" />
                     </kc-field>
+                    <kc-field label="@L["Admin.Settings.HistoryCountsCacheSeconds"].Value" hint="@L["Admin.Settings.HistoryCountsCacheSecondsHelp"].Value">
+                        <input id="HistoryCountsCacheSeconds" name="HistoryCountsCacheSeconds" type="number" inputmode="numeric" min="0" max="3600" step="1" required value="@form.HistoryCountsCacheSeconds" />
+                    </kc-field>
                 </div>
             </div>
         </details>

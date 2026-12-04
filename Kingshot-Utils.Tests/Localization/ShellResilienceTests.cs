@@ -118,6 +118,6 @@ public sealed class ChronicleProbeController : Controller
             new("Local chip", ChronicleKind.Win, "/kvk"),
             new("External chip", ChronicleKind.Info, "https://example.com/x"),
         };
-        return View("~/Views/Home/Index.cshtml", Kingshot_Utils.Features.Home.HomeVm.NotConfigured);
+        return View(RepoPaths.ViewVirtualPath("Home/Index.cshtml"), Kingshot_Utils.Features.Home.HomeVm.NotConfigured);
     }
 }

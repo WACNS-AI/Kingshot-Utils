@@ -2,7 +2,7 @@
    visitor's language and in the other one. ViewData["sg-lang"] prefixes every id, so the two copies never share one. *@
 @using System.Globalization
 @using Kingshot_Utils.Paging
-@model Kingshot_Utils.Controllers.StyleGuideSamples
+@model Kingshot_Utils.Features.StyleGuide.Controllers.StyleGuideSamples
 @{ PageModules.Use(Context, PageModules.Sort); PageModules.Use(Context, PageModules.Countdown); }
 @{
     var p = "sg-" + (ViewData["sg-lang"] as string ?? "x") + "-";
