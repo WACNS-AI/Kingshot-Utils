@@ -37,48 +37,57 @@
 }
 
 <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Quiet.Title"].Value) { Lede = L["Quiet.Lede", days].Value }' />
-<div class="notice notice--info" role="note">
-    <span class="notice-swatch" aria-hidden="true"></span>
-    <p class="notice-text">@L["Quiet.SignalsNotLogins"]</p>
-</div>
+<div class="kc-stack">
+<partial name="Kc/_Notice" model='new NoticeVm(NoticeTone.Info, L["Quiet.SignalsNotLogins"].Value)' />
 
 @if (Model.Options.Count == 0)
 {
-    <p class="meta" data-quiet-none>@L["Quiet.NoAlliance"]</p>
+    <div data-quiet-none>
+        <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Quiet.NoAlliance"].Value) { Icon = EmptyIcon.Search }' />
+    </div>
+    @:</div>
     return;
 }
 
 @if (Model.Options.Count > 1)
 {
-    <form method="get" action="/history/quiet" class="admin-form">
-        <label class="form-label" for="quiet-a">@L["Quiet.Alliance"]</label>
-        <div class="admin-data-search-row">
-            <select class="form-select" id="quiet-a" name="a">
+    <form method="get" action="/history/quiet" class="kc-panel kc-filters">
+        <kc-field label="@L["Quiet.Alliance"]">
+            <select id="quiet-a" name="a">
                 @foreach (var o in Model.Options)
                 {
                     <option value="@HistoryService.Key(o)" selected="@(o == Model.Selected)">[@o.Tag] #@o.Kid.ToString(inv)</option>
                 }
             </select>
-            <button type="submit" class="btn btn-outline-primary">@L["Quiet.Show"]</button>
+        </kc-field>
+        <div class="kc-filters-actions">
+            <button type="submit" kc-button="secondary">@L["Quiet.Show"]</button>
         </div>
     </form>
 }
 
 @if (Model.Selected is { } sel)
 {
-    <section class="kc-hero kc-rise" aria-labelledby="quiet-hero">
-        <span class="kc-sheen" aria-hidden="true"></span>
-        <h2 id="quiet-hero" class="section-head"><a href="/alliances/@sel.Kid.ToString(inv)/@Uri.EscapeDataString(sel.Tag)"><bdi dir="auto">[@sel.Tag]</bdi></a></h2>
-        <p class="kc-feed-meta" data-quiet-summary>@string.Format(inv, L["Quiet.Hero.Summary"].Value!, Model.Groups[0].Total, Model.Groups[1].Total, Model.Groups[2].Total)</p>
+    <section class="kc-panel kc-stack" aria-labelledby="quiet-hero">
+        <header class="kc-panel-head">
+            <h2 id="quiet-hero" class="kc-panel-title"><a href="/alliances/@sel.Kid.ToString(inv)/@Uri.EscapeDataString(sel.Tag)"><bdi dir="auto">[@sel.Tag]</bdi></a></h2>
+        </header>
+        <dl class="kc-stats" data-quiet-summary>
+            <partial name="Kc/_Stat" model='new StatVm(L["Quiet.Group.Quiet"].Value, Model.Groups[0].Total.ToString("N0", inv))' />
+            <partial name="Kc/_Stat" model='new StatVm(L["Quiet.Group.Signals"].Value, Model.Groups[1].Total.ToString("N0", inv))' />
+            <partial name="Kc/_Stat" model='new StatVm(L["Quiet.Group.NoData"].Value, Model.Groups[2].Total.ToString("N0", inv))' />
+        </dl>
     </section>
 }
 @if (total == 0)
 {
-    <p class="meta" data-quiet-empty>@L["Quiet.NoMembers"]</p>
+    <div data-quiet-empty>
+        <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Quiet.NoMembers"].Value) { Icon = EmptyIcon.Inbox }' />
+    </div>
 }
 else if (!Model.HasRoster)
 {
-    <p class="meta">@L["Quiet.NoRoster"]</p>
+    <partial name="Kc/_Notice" model='new NoticeVm(NoticeTone.Warn, L["Quiet.NoRoster"].Value)' />
 }
 
 @foreach (var (g, def) in Model.Groups.Zip(groupDefs))
@@ -88,13 +97,9 @@ else if (!Model.HasRoster)
         continue; // nothing to fold: the no-members line above covers an empty alliance
     }
     <details class="kc-panel kc-fold" data-quiet-group="@def.Id" @(g.Page is not null ? "open" : "")>
-        <summary class="kc-fold-head">
-            <span class="kc-fold-title">@L[def.TitleKey]</span>
-            <span class="kc-chip kc-fold-count">(@g.Total.ToString(inv))</span>
-            <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
-        </summary>
+        <partial name="Kc/_FoldHead" model='(L[def.TitleKey].Value, g.Total.ToString("N0", inv))' />
         <div class="kc-fold-body">
-            <p class="kc-feed-meta">@L[def.HelpKey, days]</p>
+            <p class="kc-small">@L[def.HelpKey, days]</p>
             @if (g.Page is not { } page)
             {
                 <a class="kc-fold-link" href="@LoadHref(def.Id)">@L["Quiet.Fold.Load", g.Total.ToString(inv)]</a>
@@ -135,3 +140,4 @@ else if (!Model.HasRoster)
         </div>
     </details>
 }
+</div>
