@@ -32,6 +32,17 @@ owner:/admin/traffic
 owner:/admin/gift-redeem
 owner:/admin/users
 owner:/admin/style
+
+# data sources
+owner:/admin/api-accounts
+owner:/admin/keys
+owner:/admin/usage
+owner:/admin/crawler
+owner:/admin/data
+owner:/admin/data/reset
+owner:/admin/history
+
+# community
 owner:/admin/events
 owner:/admin/events/{eventid}
 owner:/admin/events/{eventid}/signups/{signupid}
