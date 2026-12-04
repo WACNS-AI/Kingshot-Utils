@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using Kingshot_Utils.Access;
 using Kingshot_Utils.Accounts;
-using Kingshot_Utils.GiftCodes;
+using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;

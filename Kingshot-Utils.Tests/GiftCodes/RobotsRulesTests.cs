@@ -1,4 +1,4 @@
-using Kingshot_Utils.GiftCodes.Sources;
+using Kingshot_Utils.Features.GiftCodes.Sources;
 
 namespace Kingshot_Utils.Tests.GiftCodes;
 

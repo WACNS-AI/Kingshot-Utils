@@ -8,6 +8,7 @@ using Kingshot_Utils.Data;
 using Kingshot_Utils.Diagnostics;
 using Kingshot_Utils.DomainEvents;
 using Kingshot_Utils.Features.Advisor;
+using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Features.Home;
 using Kingshot_Utils.Features.Kvk;
 using Kingshot_Utils.Localization;
@@ -226,37 +227,8 @@ builder.Services.AddSingleton<Kingshot_Utils.Data.Reset.DataReset>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Data.Reset.DataReset>());
 builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Traffic.RequestLogWriter>());
 
-// Gift codes: sources read through one fetcher (robots.txt, User-Agent, limits), checked on the owner's schedule.
-builder
-    .Services.AddHttpClient(Kingshot_Utils.GiftCodes.Sources.GiftCodeFetcher.ClientName)
-    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
-builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Sources.IGiftCodeParser, Kingshot_Utils.GiftCodes.Sources.KingshotNetParser>();
-builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Sources.IGiftCodeParser, Kingshot_Utils.GiftCodes.Sources.SectionListParser>();
-builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Sources.IGiftCodeParser, Kingshot_Utils.GiftCodes.Sources.KingshotOptimizerParser>();
-builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Sources.GiftCodeParsers>();
-builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Sources.GiftCodeFetcher>();
-builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.GiftCodeStore>();
-builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.GiftCodeSourceStore>();
-builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.GiftCodeCheckService>();
-builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.GiftCodeJob>();
-builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.GiftCodes.GiftCodeJob>());
-
-// Gift-code auto-redeem: isolated and best-effort; a broken game service only fills the queue's results.
-builder.Services.AddHttpClient(Kingshot_Utils.GiftCodes.Redeem.CenturyGamesRedeemer.ClientName);
+builder.Services.AddGiftCodes();
 builder.Services.AddHttpClient(Kingshot_Utils.Security.RecaptchaValidator.ClientName);
-builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.IGiftCodeRedeemer, Kingshot_Utils.GiftCodes.Redeem.CenturyGamesRedeemer>();
-builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.IRedeemPacer, Kingshot_Utils.GiftCodes.Redeem.RedeemPacer>();
-builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.IRedeemExits, Kingshot_Utils.GiftCodes.Redeem.RedeemExits>();
-builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.IRedeemProxyChecker, Kingshot_Utils.GiftCodes.Redeem.RedeemProxyChecker>();
-builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.RedeemProxyList>();
-builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.RedeemProxyTasks>();
-builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.RedeemProxySources>();
-builder
-    // The owner's download wait (up to 120 s) is the only deadline, not HttpClient's default 100 s.
-    .Services.AddHttpClient(Kingshot_Utils.GiftCodes.Redeem.RedeemProxySources.ClientName, c => c.Timeout = Timeout.InfiniteTimeSpan)
-    .ConfigurePrimaryHttpMessageHandler(Kingshot_Utils.GiftCodes.Redeem.RedeemProxySources.PublicOnlyHandler);
-builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.GiftRedeemService>();
-builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.GiftCodePlayers>();
 builder.Services.AddSingleton<Kingshot_Utils.Security.RecaptchaValidator>();
 
 // Game images are stored in the database and served from /img/<hash>; browsers never load them from elsewhere.
@@ -265,17 +237,7 @@ builder
     .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
 builder.Services.AddSingleton<Kingshot_Utils.Images.ImageStore>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Images.ImageStore>());
-builder.Services.AddScoped<
-    Kingshot_Utils.DomainEvents.IDomainEventHandler<Kingshot_Utils.GiftCodes.GiftCodePublished>,
-    Kingshot_Utils.GiftCodes.Redeem.QueueOnGiftCodePublished
->();
-builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.GiftCodeRedeemJob>();
-builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.GiftCodes.Redeem.GiftCodeRedeemJob>());
-builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.GiftCodeExpiryCheck>();
-builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.GiftCodeExpiryJob>();
-builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.GiftCodes.Redeem.GiftCodeExpiryJob>());
-builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Redeem.GiftCodeRosterSync>();
-builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.GiftCodes.Redeem.GiftCodeRosterSync>());
+builder.Services.AddGiftCodeWorkers();
 
 // Event sign-ups and the game calendar: owner-defined types, events (one-off or from a repeat rule), sign-ups.
 builder.Services.AddSingleton<Kingshot_Utils.Events.EventTypeStore>();
@@ -308,9 +270,7 @@ builder.Services.AddScoped<Kingshot_Utils.Features.Kingdoms.KingdomService>();
 builder.Services.AddKvk();
 builder.Services.AddScoped<Kingshot_Utils.Features.Events.EventsService>();
 builder.Services.AddHome();
-builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Runs.ClaimRunStore>();
-builder.Services.AddSingleton<Kingshot_Utils.GiftCodes.Runs.ClaimRunWorker>();
-builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.GiftCodes.Runs.ClaimRunWorker>());
+builder.Services.AddClaimRuns();
 builder.Services.AddMemoryCache();
 builder.Services.AddLiveApiRateLimiting();
 builder.Services.AddSiteForwardedHeaders(builder.Configuration);

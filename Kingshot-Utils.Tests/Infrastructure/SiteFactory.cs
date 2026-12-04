@@ -105,10 +105,10 @@ public sealed class SiteFactory : WebApplicationFactory<Program>
         {
             // Tests never reach the internet: outside sites answer through an offline handler unless a test swaps it.
             services
-                .AddHttpClient(Kingshot_Utils.GiftCodes.Sources.GiftCodeFetcher.ClientName)
+                .AddHttpClient(Kingshot_Utils.Features.GiftCodes.Sources.GiftCodeFetcher.ClientName)
                 .ConfigurePrimaryHttpMessageHandler(() => new OfflineHttpHandler());
             services
-                .AddHttpClient(Kingshot_Utils.GiftCodes.Redeem.CenturyGamesRedeemer.ClientName)
+                .AddHttpClient(Kingshot_Utils.Features.GiftCodes.Redeem.CenturyGamesRedeemer.ClientName)
                 .ConfigurePrimaryHttpMessageHandler(() => new OfflineHttpHandler());
             services
                 .AddHttpClient(Kingshot_Utils.Security.RecaptchaValidator.ClientName)
