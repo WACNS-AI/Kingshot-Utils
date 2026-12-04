@@ -21,7 +21,8 @@ public sealed class AllianceSignUpJourney(JourneySite site, Browser browser)
             var page = journey.Page;
             await journey.GotoAsync("/alliances");
 
-            await page.GetByLabel(journey.Pick("Or find by name or tag", "أو ابحث بالاسم أو الوسم"), new() { Exact = true })
+            // The field's label now carries the visible "Required" mark, so it is matched by its start, not exactly.
+            await page.GetByLabel(new Regex(journey.Pick("^Or find by name or tag", "^أو ابحث بالاسم أو الوسم")))
                 .FillAsync(SeededSite.AllianceTag);
             await page.GetByRole(AriaRole.Option, new() { Name = SeededSite.AllianceName }).ClickAsync();
 
