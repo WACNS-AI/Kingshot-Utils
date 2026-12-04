@@ -274,6 +274,11 @@ public sealed class AdminController(
             errors.Add("ClaimPollSecondsRange");
         if (form.ClaimResultShownMinutes is { } claimShown && !InRange(claimShown, SiteSettings.MinClaimResultShownMinutes, SiteSettings.MaxClaimResultShownMinutes))
             errors.Add("ClaimResultShownMinutesRange");
+        if (
+            form.HistoryCountsCacheSeconds is { } historyCounts
+            && !InRange(historyCounts, SiteSettings.MinHistoryCountsCacheSeconds, SiteSettings.MaxHistoryCountsCacheSeconds)
+        )
+            errors.Add("HistoryCountsCacheSecondsRange");
 
         var cultures = (form.EnabledCultures ?? "")
             .Split(CultureSeparators, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
@@ -380,6 +385,7 @@ public sealed class AdminController(
                 ClaimRunKeepDays = form.ClaimRunKeepDays ?? current.ClaimRunKeepDays,
                 ClaimPollSeconds = form.ClaimPollSeconds ?? current.ClaimPollSeconds,
                 ClaimResultShownMinutes = form.ClaimResultShownMinutes ?? current.ClaimResultShownMinutes,
+                HistoryCountsCacheSeconds = form.HistoryCountsCacheSeconds ?? current.HistoryCountsCacheSeconds,
             },
             ct
         );

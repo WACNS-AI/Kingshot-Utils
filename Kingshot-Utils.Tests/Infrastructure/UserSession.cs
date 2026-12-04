@@ -62,6 +62,24 @@ public sealed class UserSession
         return await PostAsync(postUrl, body);
     }
 
+    /// <summary>Like <see cref="PostFormAsync"/>, with a field that may repeat (a checkbox and its hidden twin), in the order given.</summary>
+    public async Task<HttpResponseMessage> PostFormPairsAsync(
+        string formUrl,
+        string postUrl,
+        IEnumerable<KeyValuePair<string, string>> fields
+    )
+    {
+        var html = await (await GetAsync(formUrl)).Content.ReadAsStringAsync();
+        var token = TokenPattern.Match(html).Groups[1].Value;
+        Assert.NotEmpty(token);
+
+        using var req = new HttpRequestMessage(HttpMethod.Post, postUrl)
+        {
+            Content = new FormUrlEncodedContent(fields.Append(new("__RequestVerificationToken", token))),
+        };
+        return await SendAsync(req);
+    }
+
     /// <summary>Like <see cref="PostFormAsync"/>, as multipart/form-data with one file (an upload form).</summary>
     public async Task<HttpResponseMessage> PostFileAsync(
         string formUrl,

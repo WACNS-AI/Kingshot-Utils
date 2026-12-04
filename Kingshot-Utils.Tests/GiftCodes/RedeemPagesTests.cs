@@ -309,11 +309,8 @@ public class RedeemPagesTests
         );
 
         // The migration that moved registering behind sign-in.
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (!File.Exists(Path.Combine(dir!.FullName, "Kingshot-Utils.slnx")))
-            dir = dir.Parent;
         await env.Db.ExecuteAsync(
-            File.ReadAllText(Path.Combine(dir.FullName, "Kingshot-Utils", "Data", "Migrations", "0032_gift_redeem_reregister.sql"))
+            File.ReadAllText(Path.Combine(RepoPaths.AppRoot(), "Data", "Migrations", "0032_gift_redeem_reregister.sql"))
         );
         var self = (await env.Players.GetAsync(Gid))!;
         Assert.True(self.Paused);

@@ -1,6 +1,7 @@
 using System.Reflection;
 using Kingshot_Utils.Controllers;
 using Kingshot_Utils.Diagnostics;
+using Kingshot_Utils.Features.Advisor.Controllers;
 using Kingshot_Utils.Tests.Infrastructure;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;

@@ -7,6 +7,7 @@ using Kingshot_Utils.Admin;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Diagnostics;
 using Kingshot_Utils.DomainEvents;
+using Kingshot_Utils.Features.Advisor;
 using Kingshot_Utils.Localization;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.Security;
@@ -47,6 +48,7 @@ builder.Services.Configure<WebEncoderOptions>(o => o.TextEncoderSettings = new T
 // A failing background job is logged by its loop; it must never stop the whole site.
 builder.Services.Configure<HostOptions>(o => o.BackgroundServiceExceptionBehavior = BackgroundServiceExceptionBehavior.Ignore);
 builder.Services.AddControllersWithViews(o => o.Filters.Add<Kingshot_Utils.Audit.AuditFilter>()); // every admin POST and [Audit] action lands in audit_log
+builder.Services.Configure<Microsoft.AspNetCore.Mvc.Razor.RazorViewEngineOptions>(o => o.ViewLocationExpanders.Add(new Kingshot_Utils.Features.FeatureViewLocationExpander())); // a feature's views can live in Features/<Name>/Views
 
 // Resolved lazily so test hosts can override configuration; fails with a clear message when Default is missing.
 builder.Services.AddSingleton(sp => DbOptions.FromConfiguration(sp.GetRequiredService<IConfiguration>()));
@@ -174,6 +176,7 @@ builder.Services.AddSingleton<Kingshot_Utils.Accounts.GovernorLinkStore>();
 builder.Services.AddSingleton<Kingshot_Utils.Accounts.GovernorClaimStore>();
 builder.Services.AddScoped<Kingshot_Utils.Accounts.HomeKingdomResolver>();
 builder.Services.AddScoped<Kingshot_Utils.Features.Scout.ScoutHubBuilder>();
+builder.Services.AddAdvisor();
 builder.Services.AddScoped<Kingshot_Utils.Access.BrowseOtherGate>();
 builder.Services.AddSingleton<LoginThrottle>();
 builder.Services.AddSingleton<Kingshot_Utils.Admin.BackupGate>();

@@ -344,7 +344,6 @@ a.chip:hover .chip-text {
   color: var(--ks-text-mute);
 }
 
-.chip--join { --chip-tone: var(--ks-state-join); }
 .chip--milestone { --chip-tone: var(--ks-state-milestone); }
 .chip--info { --chip-tone: var(--ks-state-info); }
 

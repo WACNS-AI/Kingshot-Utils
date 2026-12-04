@@ -16,7 +16,12 @@ namespace Kingshot_Utils.History;
 /// is stored as a membership set only when it is complete. Players on the removal list get no row. Recording never fails
 /// the save that triggered it.
 /// </summary>
-public sealed class SnapshotRecorder(IMySqlDb db, ILogger<SnapshotRecorder>? logger = null, Privacy.PlayerRemovals? removals = null)
+public sealed class SnapshotRecorder(
+    IMySqlDb db,
+    ILogger<SnapshotRecorder>? logger = null,
+    Privacy.PlayerRemovals? removals = null,
+    HistoryStore? history = null
+)
 {
     private const int Chunk = 200;
 
@@ -56,6 +61,9 @@ public sealed class SnapshotRecorder(IMySqlDb db, ILogger<SnapshotRecorder>? log
                     await KingdomAsync(JsonSerializer.Deserialize<KingdomDetailDto>(copy.Json, MightPulseJson.Options), day, dataUtc, ct);
                     break;
             }
+
+            // The Admin → History counts change with every snapshot row written.
+            history?.InvalidateCounts();
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

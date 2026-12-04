@@ -33,26 +33,26 @@ public sealed class WatchlistController(
         var alliancePage = await watchlist.ListPagedAsync(WatchKind.Alliance, PageRequest.From(ap, size), ct);
         var playerPage = await watchlist.ListPagedAsync(WatchKind.Player, PageRequest.From(pp, size), ct);
 
-        // Only the rows on the two visible pages cost a history lookup.
-        var alliances = new List<WatchRowVm>();
-        foreach (var e in alliancePage.Items)
-        {
-            if (e.Kid is { } kid && e.Tag is { } tag)
+        // Only the rows on the two visible pages cost a history lookup, and each page takes one batch of queries, not one per row.
+        var allianceEntries = alliancePage.Items.Where(e => e.Kid is not null && e.Tag is not null).ToList();
+        var allianceHistory = await history.WatchedAlliancesAsync(allianceEntries.Select(e => (e.Kid!.Value, e.Tag!, e.Aid)).ToList(), ct);
+        var alliances = allianceEntries
+            .Select(e =>
             {
-                var (name, power, change) = await history.WatchedAllianceAsync(kid, tag, e.Aid, ct);
-                alliances.Add(new WatchRowVm(e, name, power, change));
-            }
-        }
+                var (name, power, change) = allianceHistory[(e.Kid!.Value, e.Tag!)];
+                return new WatchRowVm(e, name, power, change);
+            })
+            .ToList();
 
-        var players = new List<WatchRowVm>();
-        foreach (var e in playerPage.Items)
-        {
-            if (e.GovernorId is { } gid)
+        var playerEntries = playerPage.Items.Where(e => e.GovernorId is not null).ToList();
+        var playerHistory = await history.WatchedPlayersAsync(playerEntries.Select(e => (e.GovernorId!.Value, e.Uid)).ToList(), ct);
+        var players = playerEntries
+            .Select(e =>
             {
-                var (member, power, change) = await history.WatchedPlayerAsync(gid, e.Uid, ct);
-                players.Add(new WatchRowVm(e, member?.Name, power, change));
-            }
-        }
+                var (member, power, change) = playerHistory[e.GovernorId!.Value];
+                return new WatchRowVm(e, member?.Name, power, change);
+            })
+            .ToList();
 
         var canManage = (await authorization.AuthorizeAsync(User, AdminAuth.HistoryManagerPolicy)).Succeeded;
         return View(

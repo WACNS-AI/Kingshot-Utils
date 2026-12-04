@@ -656,6 +656,11 @@ textarea.kc-input {
   font-variant-numeric: tabular-nums;
 }
 
+/* Quiet text, in a table or anywhere else. */
+.kc-mute {
+  color: var(--ks-text-mute);
+}
+
 .kc-table .kc-mute {
   color: var(--ks-text-mute);
   font-weight: 400;
@@ -1051,6 +1056,13 @@ th[aria-sort="descending"] .kc-sort-up {
   text-transform: none;
 }
 
+/* Reem Kufi smears at heading size: the Arabic title takes the body face (as the fold title does). */
+:lang(ar) .kc-page-title {
+  font-family: var(--ks-font);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
 /* Layout helpers shared by the owner pages: a stack of blocks, a lede, a row of actions, facts, a form grid. They only space
    components; they draw nothing of their own. */
 .kc-stack {
@@ -1232,5 +1244,117 @@ th[aria-sort="descending"] .kc-sort-up {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* A form of fields in a grid: one column on a phone, two from 768px. A field that needs the whole row takes .kc-span-all.
+   Each field spans four rows of the grid (label, control, error, hint) through a subgrid, so the controls of one row line up
+   even when a label wraps to two lines; rows nobody fills take no height. */
+.kc-form-grid {
+  display: grid;
+  column-gap: var(--ks-space-3);
+  row-gap: 0;
+  min-inline-size: 0;
+}
+
+.kc-form-grid > * {
+  min-inline-size: 0;
+  margin-block-end: var(--ks-space-3);
+}
+
+.kc-form-grid > .kc-span-all {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 768px) {
+  .kc-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.kc-form-grid > .kc-field {
+  align-content: start;
+  row-gap: 0;
+}
+
+.kc-form-grid > .kc-field > * + * {
+  margin-block-start: 6px;
+}
+
+@supports (grid-template-rows: subgrid) {
+  .kc-form-grid > .kc-field {
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+  }
+}
+
+/* Without subgrid the label row reserves two lines, so a wrapped label does not push its control out of line. */
+@supports not (grid-template-rows: subgrid) {
+  .kc-form-grid > .kc-field > .kc-field-label {
+    min-block-size: 2lh;
+  }
+}
+
+.kc-inline-form .kc-field {
+  margin-block-end: 0;
+}
+
+/* One field and its button on a row (a rename, a select and Save); the button sits level with the control, not the label. */
+.kc-inline-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--ks-space-2) var(--ks-space-3);
+  max-inline-size: 36rem;
+  margin: 0;
+}
+
+/* A record on the page (an account, a key): a raised card inside a panel. */
+.kc-items {
+  display: grid;
+  gap: var(--ks-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kc-item {
+  display: grid;
+  gap: var(--ks-space-3);
+  min-inline-size: 0;
+  padding: var(--ks-space-3);
+  border: 1px solid var(--ks-line);
+  border-radius: var(--ks-radius);
+  background: var(--ks-panel-raised);
+}
+
+.kc-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ks-space-2) var(--ks-space-3);
+  min-inline-size: 0;
+}
+
+.kc-item-name {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.kc-item-tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--ks-space-1) var(--ks-space-2);
+}
+
+/* A fold inside a record sits on the panel colour so it reads as a step down from the card. */
+.kc-item .kc-fold {
+  background: var(--ks-panel);
+}
+
+/* A stat's "of the limit" part, in the same line as the number. */
+.kc-stat-value small {
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-xs);
+  font-weight: 400;
 }
 }

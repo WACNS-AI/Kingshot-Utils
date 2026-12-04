@@ -346,7 +346,8 @@ public class SiteCssTests
         string[] areas =
         [
             "20-kc-kvk.css", "20-kc-lists.css", "20-kc-admin-shell.css", "20-kc-events.css", "20-kc-home.css",
-            "20-kc-scout.css", "20-kc-account-system.css", "20-kc-gifts.css", "20-kc-job-status.css", "20-admin-community.css", "80-utilities.css",
+            "20-kc-scout.css", "20-kc-account-system.css", "20-kc-gifts.css", "20-kc-job-status.css", "20-admin-community.css", "20-admin-site.css", "20-kc-advisor.css",
+            "80-utilities.css",
             "90-overrides.css",
         ];
         Assert.Equal(areas, SourceOrder().TakeLast(areas.Length).ToArray());
@@ -535,13 +536,17 @@ public class SiteCssTests
 
     /// <summary>Every Razor view in Views/Home, as one string.</summary>
     private static string HomeViews =>
-        string.Concat(Directory.GetFiles(Path.Combine(RepoRoot(), "Kingshot-Utils", "Views", "Home"), "*.cshtml").Select(File.ReadAllText));
+        string.Concat(
+            Infrastructure.RepoPaths.ViewRoots()
+                .Select(r => Path.Combine(r, "Home"))
+                .Where(Directory.Exists)
+                .SelectMany(d => Directory.GetFiles(d, "*.cshtml"))
+                .Select(File.ReadAllText)
+        );
 
     /// <summary>Every Razor view, as one string.</summary>
     private static string AllViews =>
-        string.Concat(
-            Directory.GetFiles(Path.Combine(RepoRoot(), "Kingshot-Utils", "Views"), "*.cshtml", SearchOption.AllDirectories).Select(File.ReadAllText)
-        );
+        string.Concat(Infrastructure.RepoPaths.ViewFiles().Select(File.ReadAllText));
 
     private static bool HasSelector(string css, string className) => Regex.IsMatch(css, Regex.Escape("." + className) + @"(?![\w-])");
 

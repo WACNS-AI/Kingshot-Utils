@@ -1,0 +1,54 @@
+@* What the visitor enters: one form (POST /advisor) in folds. First the sections the plan reads, in the order a player fills
+   them (governor, buildings, resources, troops, the event, preferences, the goal, the promotion quote), then the optional
+   details the plan does not read. Every button saves the whole form; "refresh" also fills what MightPulse reports.
+   From 1280px a list of the sections stays in view beside the form. *@
+@using Kingshot_Utils.Features.Advisor
+@model Kingshot_Utils.Features.Advisor.AdvisorPage
+@{
+    (string Id, string Key)[] planned =
+    [
+        ("governor", "Governor"), ("buildings", "Buildings"), ("resources", "Resources"), ("troops", "Troops"), ("event", "Event"),
+        ("preferences", "Preferences"), ("upgrade-goal", "Goal"), ("promotion", "Promotion"),
+    ];
+    string[] optional = ["Heroes", "Profile", "City", "Inventory", "Bonuses", "Roster"];
+}
+<section id="account" aria-labelledby="advisor-account-title">
+    <h2 id="advisor-account-title" class="kc-section-title">@L["Advisor.Account.Title"]</h2>
+    <div class="kc-advisor-account-layout">
+        <form method="post" asp-controller="Advisor" asp-action="Save" class="kc-stack kc-advisor-form">
+            <p class="kc-panel-lede">@L["Advisor.Account.Lede"]</p>
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <partial name="Kc/_Notice" model='new NoticeVm(NoticeTone.Error, L["Advisor.Account.Invalid"].Value)' />
+            }
+            @if (TempData["AdvisorRefresh"] is string refreshStatus)
+            {
+                <partial name="Kc/_Notice" model='new NoticeVm(NoticeTone.Info, refreshStatus)' />
+            }
+            @foreach (var (_, key) in planned)
+            {
+                <partial name="@("_Section" + key)" model="Model" />
+            }
+            <div class="kc-stack kc-advisor-more" id="advisor-more">
+                <h3 class="kc-panel-title">@L["Advisor.Account.More"]</h3>
+                <p class="kc-small">@L["Advisor.Account.MoreLede"]</p>
+            </div>
+            @foreach (var key in optional)
+            {
+                <partial name="@("_Section" + key)" model="Model" />
+            }
+            <div class="kc-form-actions">
+                <button type="submit" kc-button="primary">@L["Advisor.Save.Plan"]</button>
+            </div>
+        </form>
+        <nav class="kc-advisor-toc" aria-label="@L["Advisor.Account.SectionsNav"]">
+            <ul class="kc-plain-list">
+                @foreach (var (id, key) in planned)
+                {
+                    <li><a href="#advisor-@id">@L["Advisor.Section." + key]</a></li>
+                }
+                <li><a href="#advisor-more">@L["Advisor.Account.More"]</a></li>
+            </ul>
+        </nav>
+    </div>
+</section>

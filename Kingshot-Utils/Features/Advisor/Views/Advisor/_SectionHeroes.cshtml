@@ -1,0 +1,21 @@
+@* Advisor form section "Heroes and equipment": Heroes, Gear. Posts the same names as before (Account.*). *@
+@using Kingshot_Utils.Features.Advisor
+@model Kingshot_Utils.Features.Advisor.AdvisorPage
+@{
+    var a = Model.Account;
+    var filled = AdvisorFormView.Filled(a.Heroes, a.Gear);
+    var open = AdvisorFormView.HasError(ViewData.ModelState, "Account.Heroes", "Account.Gear");
+}
+<details class="kc-panel kc-fold" id="advisor-heroes" open="@open">
+    <partial name="Kc/_FoldHead" model='(L["Advisor.Section.Heroes"].Value, (string?)L["Advisor.Fold.Filled", filled, 2].Value)' />
+    <div class="kc-fold-body kc-stack">
+        <div class="kc-form-grid">
+            <kc-field class="kc-span-all" label="@L["Advisor.Field.Heroes"].Value">
+                <textarea asp-for="Account.Heroes" rows="2"></textarea>
+            </kc-field>
+            <kc-field class="kc-span-all" label="@L["Advisor.Field.Gear"].Value">
+                <textarea asp-for="Account.Gear" rows="2"></textarea>
+            </kc-field>
+        </div>
+    </div>
+</details>

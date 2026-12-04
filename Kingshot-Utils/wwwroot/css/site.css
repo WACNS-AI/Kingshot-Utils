@@ -677,45 +677,6 @@ fieldset:disabled .btn {
   --btn-focus-color: var(--ks-action);
 }
 
-.btn-outline-danger {
-  --btn-color: var(--ks-enemy-text);
-  --btn-border-color: var(--ks-enemy);
-  --btn-hover-color: var(--ks-on-gold);
-  --btn-hover-bg: var(--ks-enemy);
-  --btn-hover-border-color: var(--ks-enemy);
-  --btn-active-color: var(--ks-on-gold);
-  --btn-active-bg: var(--ks-enemy);
-  --btn-active-border-color: var(--ks-enemy);
-  --btn-disabled-color: var(--ks-text-mute);
-  --btn-disabled-bg: transparent;
-  --btn-disabled-border-color: var(--ks-line);
-  --btn-disabled-opacity: 1;
-  --btn-focus-color: var(--ks-enemy);
-}
-
-.btn-link {
-  --btn-font-weight: 400;
-  --btn-color: var(--ks-action);
-  --btn-bg: transparent;
-  --btn-border-color: transparent;
-  --btn-hover-color: var(--ks-action-hover);
-  --btn-hover-border-color: transparent;
-  --btn-active-color: var(--ks-action-hover);
-  --btn-active-border-color: transparent;
-  --btn-disabled-color: var(--ks-text-mute);
-  --btn-disabled-border-color: transparent;
-  --btn-focus-color: var(--ks-action);
-  text-decoration: underline;
-}
-
-.btn-link:focus-visible {
-  color: var(--btn-color);
-}
-
-.btn-link:hover {
-  color: var(--btn-hover-color);
-}
-
 .btn-sm {
   --btn-padding-y: 0.25rem;
   --btn-padding-x: 0.5rem;
@@ -726,12 +687,6 @@ fieldset:disabled .btn {
 /* Form fields: panel fill, hairline border, 8px-class corners, gold focus border with a gold halo */
 .form-label {
   margin-block-end: 0.5rem;
-}
-
-.form-text {
-  margin-block-start: 0.25rem;
-  font-size: 0.875em;
-  color: var(--ks-text-mute);
 }
 
 .form-control {
@@ -883,18 +838,6 @@ textarea.form-control-sm {
   text-shadow: 0 0 0 var(--ks-text);
 }
 
-.form-select-sm {
-  padding-block: 0.25rem;
-  padding-left: 0.5rem;
-  font-size: 0.875rem;
-  border-radius: var(--ks-radius-sm);
-}
-
-[dir="rtl"] .form-select-sm {
-  padding-left: 2.25rem;
-  padding-right: 0.5rem;
-}
-
 /* Check boxes and radios: a 44px-tall row; the box is drawn here (gold when checked, dark ink tick). The box floats to the
    start edge and the row keeps its own padding, so a hint or another line inside the row still flows below the label. */
 .form-check {
@@ -914,11 +857,6 @@ textarea.form-control-sm {
 .form-check-label {
   padding-block: 0.5rem;
   padding-block: calc((44px - 1lh) / 2);
-}
-
-.form-check-inline {
-  display: inline-block;
-  margin-inline-end: 1rem;
 }
 
 .form-check-input {
@@ -1026,51 +964,6 @@ textarea.form-control-sm {
   background-color: transparent;
   border: 1px solid transparent;
   border-radius: var(--ks-radius);
-}
-}
-@layer components {
-/* ------------------------------------------------------------- layout -- */
-/* The twelve-column grid the advisor page lays its fields out on: .row with .col-12, .col-sm-6 and .col-lg-4 children.
-   --gutter-x is the gap between columns; --gutter-y is the space above each row of columns, taken back from the grid's own
-   top margin (so the first row sits where the grid starts, as it always did, and a grid placed under a legend keeps its
-   old extra space). .g-3 sets both to 1rem. */
-.row {
-  --gutter-x: 1.5rem;
-  --gutter-y: 0;
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--gutter-x);
-  margin-block-start: calc(-1 * var(--gutter-y));
-}
-
-.row > * {
-  margin-block-start: var(--gutter-y);
-}
-
-.g-3 {
-  --gutter-x: 1rem;
-  --gutter-y: 1rem;
-}
-
-.col-12 {
-  grid-column: span 12;
-}
-
-@media (min-width: 576px) {
-  .col-sm-6 {
-    grid-column: span 6;
-  }
-}
-
-@media (min-width: 992px) {
-  .col-lg-4 {
-    grid-column: span 4;
-  }
-}
-
-.list-unstyled {
-  padding-inline-start: 0;
-  list-style: none;
 }
 }
 @layer base {
@@ -1489,7 +1382,6 @@ a.chip:hover .chip-text {
   color: var(--ks-text-mute);
 }
 
-.chip--join { --chip-tone: var(--ks-state-join); }
 .chip--milestone { --chip-tone: var(--ks-state-milestone); }
 .chip--info { --chip-tone: var(--ks-state-info); }
 
@@ -2816,6 +2708,11 @@ textarea.kc-input {
   font-variant-numeric: tabular-nums;
 }
 
+/* Quiet text, in a table or anywhere else. */
+.kc-mute {
+  color: var(--ks-text-mute);
+}
+
 .kc-table .kc-mute {
   color: var(--ks-text-mute);
   font-weight: 400;
@@ -3211,6 +3108,13 @@ th[aria-sort="descending"] .kc-sort-up {
   text-transform: none;
 }
 
+/* Reem Kufi smears at heading size: the Arabic title takes the body face (as the fold title does). */
+:lang(ar) .kc-page-title {
+  font-family: var(--ks-font);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
 /* Layout helpers shared by the owner pages: a stack of blocks, a lede, a row of actions, facts, a form grid. They only space
    components; they draw nothing of their own. */
 .kc-stack {
@@ -3393,6 +3297,118 @@ th[aria-sort="descending"] .kc-sort-up {
   padding: 0;
   list-style: none;
 }
+
+/* A form of fields in a grid: one column on a phone, two from 768px. A field that needs the whole row takes .kc-span-all.
+   Each field spans four rows of the grid (label, control, error, hint) through a subgrid, so the controls of one row line up
+   even when a label wraps to two lines; rows nobody fills take no height. */
+.kc-form-grid {
+  display: grid;
+  column-gap: var(--ks-space-3);
+  row-gap: 0;
+  min-inline-size: 0;
+}
+
+.kc-form-grid > * {
+  min-inline-size: 0;
+  margin-block-end: var(--ks-space-3);
+}
+
+.kc-form-grid > .kc-span-all {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 768px) {
+  .kc-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.kc-form-grid > .kc-field {
+  align-content: start;
+  row-gap: 0;
+}
+
+.kc-form-grid > .kc-field > * + * {
+  margin-block-start: 6px;
+}
+
+@supports (grid-template-rows: subgrid) {
+  .kc-form-grid > .kc-field {
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+  }
+}
+
+/* Without subgrid the label row reserves two lines, so a wrapped label does not push its control out of line. */
+@supports not (grid-template-rows: subgrid) {
+  .kc-form-grid > .kc-field > .kc-field-label {
+    min-block-size: 2lh;
+  }
+}
+
+.kc-inline-form .kc-field {
+  margin-block-end: 0;
+}
+
+/* One field and its button on a row (a rename, a select and Save); the button sits level with the control, not the label. */
+.kc-inline-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--ks-space-2) var(--ks-space-3);
+  max-inline-size: 36rem;
+  margin: 0;
+}
+
+/* A record on the page (an account, a key): a raised card inside a panel. */
+.kc-items {
+  display: grid;
+  gap: var(--ks-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kc-item {
+  display: grid;
+  gap: var(--ks-space-3);
+  min-inline-size: 0;
+  padding: var(--ks-space-3);
+  border: 1px solid var(--ks-line);
+  border-radius: var(--ks-radius);
+  background: var(--ks-panel-raised);
+}
+
+.kc-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ks-space-2) var(--ks-space-3);
+  min-inline-size: 0;
+}
+
+.kc-item-name {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.kc-item-tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--ks-space-1) var(--ks-space-2);
+}
+
+/* A fold inside a record sits on the panel colour so it reads as a step down from the card. */
+.kc-item .kc-fold {
+  background: var(--ks-panel);
+}
+
+/* A stat's "of the limit" part, in the same line as the number. */
+.kc-stat-value small {
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-xs);
+  font-weight: 400;
+}
 }
 @layer pages {
 /* ------------------------------------------------------------ sign-in -- */
@@ -3478,7 +3494,6 @@ th[aria-sort="descending"] .kc-sort-up {
   margin-block-end: 12px;
 }
 
-.admin-card-head > .admin-group-title,
 .admin-card-title {
   margin: 0;
   font-size: var(--ks-text-lg);
@@ -3553,21 +3568,6 @@ th[aria-sort="descending"] .kc-sort-up {
 }
 
 /* Buttons that act on the page's data: two across on phones, a row on wider screens. */
-.admin-actions {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
-  gap: 8px;
-  margin-block: 12px 0;
-}
-
-.admin-actions form {
-  margin: 0;
-}
-
-.admin-actions .btn {
-  inline-size: 100%;
-}
-
 .btn.admin-btn-danger {
   border-color: var(--ks-enemy);
   color: var(--ks-enemy);
@@ -3581,23 +3581,6 @@ th[aria-sort="descending"] .kc-sort-up {
 }
 
 /* A label and a value per line, for small status facts inside a card. */
-.admin-kv {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  gap: 6px 16px;
-  margin: 12px 0 0;
-}
-
-.admin-kv dt {
-  color: var(--ks-text-mute);
-  font-weight: 500;
-}
-
-.admin-kv dd {
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-}
-
 /* A table inside a card runs edge to edge between two hairlines instead of nesting a second box. */
 .admin-card .panel {
   margin-inline: -12px;
@@ -3630,28 +3613,9 @@ th[aria-sort="descending"] .kc-sort-up {
   border: 0;
 }
 
-.admin-group-title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 10px;
-  float: none;
-  inline-size: auto;
-  margin: 0 0 4px;
-  padding: 0;
-  font-size: var(--ks-text-lg);
-  font-weight: 600;
-  line-height: 1.3;
-}
-
 .admin-group .form-label {
   margin-block: 14px 4px;
   font-weight: 500;
-}
-
-.admin-group-title + .form-label,
-.admin-group-title + .meta + .admin-pair .form-label {
-  margin-block-start: 8px;
 }
 
 .admin-group .meta {
@@ -3709,77 +3673,6 @@ th[aria-sort="descending"] .kc-sort-up {
   font-size: var(--ks-text-xs);
 }
 
-.admin-row {
-  display: grid;
-  gap: 14px;
-  padding-block: 20px;
-  border-block-end: 1px solid var(--ks-line);
-}
-
-.admin-row:first-child {
-  padding-block-start: 0;
-}
-
-.admin-row:last-child {
-  padding-block-end: 0;
-  border-block-end: 0;
-}
-
-.admin-row form {
-  margin: 0;
-}
-
-.admin-row .btn {
-  inline-size: 100%;
-}
-
-.admin-row .meta {
-  max-inline-size: 65ch;
-  margin-block: 0;
-}
-
-.admin-row .notice {
-  margin-block-start: 12px;
-}
-
-.admin-status {
-  margin: 0;
-}
-
-.admin-status-item {
-  padding-block: 16px;
-  border-block-end: 1px solid var(--ks-line);
-}
-
-.admin-status-item:first-child {
-  padding-block-start: 0;
-}
-
-.admin-status-item:last-child {
-  padding-block-end: 0;
-  border-block-end: 0;
-}
-
-.admin-status dt {
-  margin-block-end: 6px;
-  font-size: var(--ks-text-md);
-  font-weight: 600;
-}
-
-.admin-status dd {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 12px;
-  margin: 0;
-}
-
-.admin-status code {
-  color: var(--ks-text);
-  font-size: var(--ks-text-md);
-  letter-spacing: 0.02em; /* Latin code */
-}
-
 .admin-state {
   display: inline-flex;
   align-items: baseline;
@@ -3835,17 +3728,6 @@ th[aria-sort="descending"] .kc-sort-up {
 }
 
 @media (min-width: 576px) {
-  .admin-row {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: start;
-    gap: 24px;
-  }
-
-  .admin-row .btn {
-    inline-size: auto;
-    min-inline-size: 11rem;
-  }
-
   .admin-submit {
     inline-size: auto;
     min-inline-size: 12rem;
@@ -4029,12 +3911,6 @@ th[aria-sort="descending"] .kc-sort-up {
 }
 @layer pages {
 /* ------------------------------------------------------------ profile -- */
-.profile-head {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
 .profile-avatar {
   flex: none;
   inline-size: 72px;
@@ -4043,15 +3919,6 @@ th[aria-sort="descending"] .kc-sort-up {
   border-radius: var(--ks-radius);
   background: var(--ks-panel-raised);
   object-fit: cover;
-}
-
-.profile-who {
-  min-inline-size: 0;
-}
-
-.profile-who .page-title {
-  margin-block: 0 4px;
-  overflow-wrap: anywhere;
 }
 
 .profile-sub {
@@ -4135,24 +4002,11 @@ th[aria-sort="descending"] .kc-sort-up {
 }
 
 /* ------------------------------------------------------------- heroes -- */
-.hero-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
-  gap: 12px;
-}
-
 .hero-card {
   min-inline-size: 0;
   border: 1px solid var(--ks-line);
   border-radius: var(--ks-radius);
   background: var(--ks-panel);
-}
-
-.hero-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 12px 8px;
 }
 
 .hero-icon {
@@ -4162,10 +4016,6 @@ th[aria-sort="descending"] .kc-sort-up {
   border-radius: 6px;
   background: var(--ks-panel-raised);
   object-fit: cover;
-}
-
-.hero-title {
-  min-inline-size: 0;
 }
 
 .hero-name {
@@ -4489,16 +4339,6 @@ th[aria-sort="descending"] .sort-up {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.compare-link {
-  margin-block: 10px 0;
-}
-
-.compare-link a {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 44px;
-}
-
 .alliance-compare th,
 .alliance-compare td {
   white-space: normal;
@@ -4583,27 +4423,6 @@ th[aria-sort="descending"] .sort-up {
   justify-content: space-between;
   gap: 8px 16px;
   margin-block: 16px 8px;
-}
-
-.pager-link {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 44px;
-  padding-inline: 14px;
-  border: 1px solid var(--ks-line);
-  border-radius: var(--ks-radius);
-  background: var(--ks-panel);
-  font-weight: 600;
-}
-
-.pager-link--off {
-  color: var(--ks-text-mute);
-  background: transparent;
-  border-style: dashed;
-}
-
-.pager-where {
-  color: var(--ks-text-mute);
 }
 
 .board-picker {
@@ -4973,18 +4792,9 @@ th[aria-sort="descending"] .sort-up {
 .admin-key-main { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-inline-size: 0; }
 .admin-key-label { overflow-wrap: anywhere; }
 .admin-key .meta { margin: 0; }
-.admin-key-health { display: grid; gap: 4px; min-inline-size: 0; }
-.admin-key-health .meta { margin: 0; }
 .admin-key-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 8px; }
 .admin-key-actions form { margin: 0; }
 .admin-key-actions .btn { inline-size: 100%; }
-.admin-keys-add { margin-block-start: 28px; }
-.admin-data-stats { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 12px 0 0; font-variant-numeric: tabular-nums; }
-.admin-data-stats strong { font-size: 1.25rem; }
-.admin-data-stats .meta, .admin-data-range { margin: 0; }
-.admin-data-range { margin-block-start: 4px; }
-.admin-data-kinds { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 20px; padding: 0; list-style: none; }
-.admin-data-search { margin-block: 20px 8px; }
 .admin-data-search-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .admin-access .admin-form { display: grid; gap: 8px; max-inline-size: 28rem; }
 .admin-access .admin-submit { justify-self: start; }
@@ -5031,18 +4841,6 @@ th[aria-sort="descending"] .sort-up {
 }
 
 /* Owner Users and Plans pages, public Plans page, privacy pages */
-.admin-user-search { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-block: 12px 0; max-inline-size: 36rem; }
-.admin-user-search .btn { min-block-size: 44px; }
-.admin-user-head { display: flex; align-items: center; gap: 12px; min-inline-size: 0; }
-.admin-user-id { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-inline-size: 0; }
-.admin-user-tags { display: inline-flex; flex-wrap: wrap; gap: 6px; }
-.admin-user-email { overflow-wrap: anywhere; }
-.admin-disclosure { padding-inline: 14px; border: 1px solid var(--ks-line); border-radius: var(--ks-radius); background: var(--ks-panel); }
-.admin-disclosure > summary { display: flex; align-items: center; min-block-size: 44px; font-weight: 500; cursor: pointer; }
-.admin-disclosure > summary:focus-visible { outline: 2px solid var(--ks-focus); outline-offset: 2px; }
-.admin-disclosure .admin-form { display: grid; gap: 4px; margin-block-end: 14px; }
-.admin-disclosure .meta { margin: 0; }
-.admin-disclosure .btn { min-block-size: 44px; }
 /* Filters above a long admin list (Auto-redeem: registered IDs, proxies): search, then a few selects, then the buttons. */
 .admin-user-pager { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-block-start: 20px; }
 .admin-plan { gap: 12px; }
@@ -5063,10 +4861,6 @@ th[aria-sort="descending"] .sort-up {
 .acct-claim-code { font-size: var(--ks-text-xl); font-weight: 700; letter-spacing: 0.15em; /* Latin code */ font-variant-numeric: tabular-nums; }
 .claim-steps { padding-inline-start: 1.25rem; }
 .claim-steps li { margin-block-end: 4px; }
-.admin-claim { display: grid; gap: 10px; padding-block: 12px; border-block-start: 1px solid var(--ks-line); }
-.admin-claim:first-of-type { border-block-start: 0; }
-.admin-claim-reject { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.admin-claim-reject .form-control { inline-size: auto; min-inline-size: 12rem; flex: 1 1 12rem; }
 .claim-shot { max-inline-size: 100%; max-block-size: 480px; border: 1px solid var(--ks-line); border-radius: var(--ks-radius); }
 
 /* Feature gates: the tap-to-enlarge link around a profile picture, the notice standing in for gated coordinates, plan perks. */
@@ -5076,24 +4870,6 @@ th[aria-sort="descending"] .sort-up {
 }
 @layer pages {
 /* ---- Admin logs (audit, traffic): filter grid, dense table, long details wrap ---- */
-.log-filters {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr));
-  gap: 10px 12px;
-  align-items: end;
-  margin-block: 12px;
-}
-
-.log-filter {
-  min-inline-size: 0;
-}
-
-.log-filter--actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
 .log-table {
   font-size: var(--ks-text-xs);
 }
@@ -5108,83 +4884,11 @@ th[aria-sort="descending"] .sort-up {
   overflow-wrap: anywhere;
 }
 
-.log-details {
-  min-inline-size: 16rem;
-  max-inline-size: 32rem;
-  color: var(--ks-text-mute);
-}
-
-.log-settings {
-  max-inline-size: 32rem;
-}
-
-.admin-state--warn { --state-tone: var(--ks-state-stale); }
-
-.log-check {
-  align-self: center;
-}
-
-.log-ua summary {
-  color: var(--ks-text-mute);
-  font-size: var(--ks-text-xs);
-  cursor: pointer;
-}
-
 /* ---- Traffic: KPI tiles, a one-series column chart, ranked bar lists (one hue: --ks-info) ---- */
-/* Stat strip: key numbers in one bordered strip, cells split by hairline gaps; two across on phones. */
-.stat-row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1px;
-  margin: 12px 0;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid var(--ks-line);
-  border-radius: var(--ks-radius);
-  background: var(--ks-line);
-  list-style: none;
-}
-
-.stat-tile {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-inline-size: 0;
-  padding: 10px 12px;
-  background: var(--ks-panel);
-}
-
-.stat-label {
-  color: var(--ks-text-mute);
-  font-size: var(--ks-text-xs);
-}
-
-.stat-value {
-  color: var(--ks-text);
-  font-size: var(--ks-text-lg);
-  font-weight: 700;
-  line-height: 1.3;
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-}
-
-@media (min-width: 768px) {
-  .stat-row {
-    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-  }
-}
-
-.stat-value small {
-  color: var(--ks-text-mute);
-  font-size: var(--ks-text-xs);
-  font-weight: 400;
-}
-
 .traffic-chart {
   margin-block-end: 16px;
 }
 
-.traffic-chart-title,
 .rank-title {
   margin: 0 0 10px;
   font-size: var(--ks-text-md);
@@ -5350,12 +5054,6 @@ th[aria-sort="descending"] .sort-up {
   max-inline-size: 44rem;
 }
 
-.crawler-scope {
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
 .crawler-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
@@ -5363,10 +5061,6 @@ th[aria-sort="descending"] .sort-up {
   align-items: end;
 }
 
-.usage-range {
-  max-inline-size: 24rem;
-  margin-block-end: 12px;
-}
 }
 @layer pages {
 /* ---------------------------------------------------------- diagnostics -- */
@@ -5389,20 +5083,6 @@ th[aria-sort="descending"] .sort-up {
 
 .admin-facts dd {
   margin: 0;
-  overflow-wrap: anywhere;
-}
-
-.admin-stack {
-  max-block-size: 60vh;
-  overflow: auto;
-  padding: 12px;
-  border: 1px solid var(--ks-line);
-  border-radius: 8px;
-  background: var(--ks-panel);
-  color: var(--ks-text);
-  font-size: 0.8125rem;
-  line-height: 1.45;
-  white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
@@ -5657,10 +5337,6 @@ a.chip::after {
   margin-block-start: 16px;
 }
 
-.admin-fold-list > .notice {
-  margin-block: 0 12px;
-}
-
 .admin-card > .admin-fold:first-child {
   border-block-start: 0;
 }
@@ -5677,31 +5353,6 @@ a.chip::after {
 .admin-card > .admin-fold:last-child > .admin-fold-body,
 .admin-card > form:last-child > .admin-fold:last-child > .admin-fold-body {
   padding-block-end: 0;
-}
-
-/* Feature access: the audience picker and its save button share a row. */
-.admin-access-form {
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  column-gap: 8px;
-  max-inline-size: 32rem;
-}
-
-.admin-access-form > .form-label {
-  grid-column: 1 / -1;
-}
-
-.admin-access-form > .admin-submit {
-  inline-size: auto;
-}
-
-/* Traffic: the less-used filters fold away under the period picker. */
-.log-filters > .log-more {
-  grid-column: 1 / -1;
-}
-
-.log-more > .admin-fold-body.log-filters {
-  margin-block: 0;
 }
 
 /* Live search: stored matches listed under a search field while the visitor types. */
@@ -6247,6 +5898,10 @@ summary.kc-btn::-webkit-details-marker {
   color: var(--ks-enemy-text);
 }
 
+/* Win and info tones (moved here from the events source: the chip is not an events-only part). */
+.kc-chip--win { color: var(--ks-win); border-color: color-mix(in srgb, var(--ks-win) 45%, transparent); background: color-mix(in srgb, var(--ks-win) 14%, transparent); }
+.kc-chip--info { color: var(--ks-info); border-color: color-mix(in srgb, var(--ks-info) 45%, transparent); background: color-mix(in srgb, var(--ks-info) 14%, transparent); }
+
 .kc-chip--mute {
   border-color: var(--ks-line);
   background: var(--ks-panel-raised);
@@ -6537,6 +6192,178 @@ summary.kc-btn::-webkit-details-marker {
 }
 }
 @layer pages {
+/* The owner's members and access pages (users, claims, plans, access, providers, removals): only what is particular to them.
+   The stack, lede, actions, facts, form grid, inline form and item cards are components (04-components.css). */
+
+.kc-facts-url {
+  display: block;
+  margin-block-start: var(--ks-space-1);
+  overflow-wrap: anywhere;
+}
+
+/* A fold's one-line hint beside its title: the key, the state chips. */
+.kc-fold-tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ks-space-1) var(--ks-space-2);
+}
+
+/* Several kc-confirm and form buttons in a table cell stay on one row when they fit. */
+.kc-table .kc-actions {
+  justify-content: flex-end;
+}
+
+.kc-table .kc-actions .kc-confirm {
+  text-align: start;
+}
+
+.kc-claim-shot-link {
+  justify-self: start;
+}
+
+.kc-claim-steps {
+  margin: 0;
+  padding-inline-start: var(--ks-space-5);
+}
+}
+@layer pages {
+/* The owner's data-source pages (API accounts, keys, usage, crawler, stored data, start from zero, history): layout between
+   the components only. Fields, checks, buttons, tables, chips, folds and confirms bring their own look. The layout helpers
+   (stack, actions, facts, form grid, items) live with the components. */
+
+/* A data panel spaces its head, text, stats, tables and buttons evenly; each part drops its own outer margin. */
+.kc-data-panel {
+  display: grid;
+  gap: var(--ks-space-3);
+  align-content: start;
+  min-inline-size: 0;
+}
+
+.kc-data-panel > * {
+  min-inline-size: 0;
+  margin-block: 0;
+}
+
+/* A key's or an account's own forms: each takes its natural width and wraps; the rename row keeps its field wide. */
+.kc-data-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--ks-space-3);
+}
+
+.kc-data-item-actions > form {
+  margin: 0;
+}
+
+.kc-data-item-actions > .kc-inline-form {
+  flex: 1 1 18rem;
+}
+
+/* A key's health: breaker and quota lines in the facts grid, with the breaker chip first. */
+.kc-data-health {
+  display: grid;
+  gap: var(--ks-space-2);
+  min-inline-size: 0;
+}
+
+/* Tick boxes that sit in one row (the website kinds) wrap instead of overflowing. */
+.kc-data-checkrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ks-space-1) var(--ks-space-5);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.kc-data-checkrow > legend {
+  float: none;
+  inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-xs);
+  font-weight: 500;
+}
+
+/* The key-count, deadline or per-kind lines of a status block. */
+.kc-data-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ks-space-1) var(--ks-space-2);
+  margin: 0;
+}
+
+/* A count caption with the meter under it (calls today). */
+.kc-data-meter {
+  display: grid;
+  gap: var(--ks-space-1);
+}
+
+/* A kind of stored copy: its code and how many. */
+.kc-data-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ks-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* One data group on the start-from-zero page: the box, its size, and the tables it clears. */
+.kc-reset-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 var(--ks-space-3);
+  padding-block-end: var(--ks-space-2);
+  border-block-end: 1px solid var(--ks-line);
+}
+
+.kc-reset-group:last-child {
+  border-block-end: 0;
+}
+
+.kc-reset-group .kc-check {
+  min-inline-size: 0;
+}
+
+/* On a phone the size chip drops under the label so the label keeps the whole row. */
+@media (max-width: 639px) {
+  .kc-reset-group {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kc-reset-group > .kc-chip {
+    justify-self: start;
+    margin-inline-start: var(--ks-space-6);
+  }
+}
+
+.kc-reset-tables {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding-inline-start: var(--ks-space-6);
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-xs);
+  overflow-wrap: anywhere;
+}
+
+/* The usage page's chart and ranked lists: panels the legacy chart and bar rules sit inside. */
+.kc-data-ranks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--ks-space-3);
+}
+
+.kc-data-range {
+  max-inline-size: 24rem;
+}
+}
+@layer pages {
 /* KvK pages (head to head, prep scores, result rows) */
 .kvk-hero { padding: 18px 16px 16px; }
 .kvk-hero--slim { padding-block: 14px; }
@@ -6738,6 +6565,13 @@ summary.kc-btn::-webkit-details-marker {
 .kc-fold-title {
   flex: 1;
   font-family: var(--ks-font-display);
+}
+
+/* Reem Kufi is a tight Kufi: at this size its joined letters read as a smear, so Arabic takes the body face. */
+:lang(ar) .kc-fold-title {
+  font-family: var(--ks-font);
+  font-weight: 600;
+  line-height: 1.5;
 }
 
 .kc-fold-chevron {
@@ -6985,6 +6819,13 @@ details[open] > .kc-fold-body {
   font-family: var(--ks-font-display);
 }
 
+/* As the fold title (20-kc-lists.css): Arabic takes the body face. */
+:lang(ar) .admin-head .page-title {
+  font-family: var(--ks-font);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
 .admin-head-tools {
   display: flex;
   flex-wrap: wrap;
@@ -7153,16 +6994,6 @@ details[open] > .kc-fold-body {
   color: var(--ks-gold);
 }
 
-.admin-board-empty {
-  margin: 0 0 16px;
-  padding: 14px 16px;
-  border-color: var(--ks-line-gold);
-}
-
-.admin-board-empty p {
-  margin: 0;
-}
-
 /* Action bar: the page's save and cancel, kept in reach. Above the phone tab bar; 12px from the edge once the tab bar is hidden (1024px). */
 .admin-actionbar {
   position: sticky;
@@ -7208,8 +7039,6 @@ details[open] > .kc-fold-body {
 .kc-ev-left { margin-inline-start: auto; font-family: var(--ks-font-mono); font-variant-numeric: tabular-nums; color: var(--ks-gold-bright); white-space: nowrap; }
 .kc-feed-row.kc-ev-row--plain { cursor: default; }
 .kc-feed-icon--sage { --kc-tone: var(--ks-cat-sage-edge); }
-.kc-chip--win { color: var(--ks-win); border-color: color-mix(in srgb, var(--ks-win) 45%, transparent); background: color-mix(in srgb, var(--ks-win) 14%, transparent); }
-.kc-chip--info { color: var(--ks-info); border-color: color-mix(in srgb, var(--ks-info) 45%, transparent); background: color-mix(in srgb, var(--ks-info) 14%, transparent); }
 .kc-ev-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; color: var(--ks-text-mute); font-size: var(--ks-text-xs); }
 .kc-ev-sortbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-block: 8px; }
 .kc-ev-sortbar a { min-block-size: 44px; display: inline-flex; align-items: center; padding-inline: 12px; border: 1px solid var(--ks-line); border-radius: 999px; color: var(--ks-text); text-decoration: none; }
@@ -7804,14 +7633,6 @@ ol.kc-feed {
   min-block-size: 44px;
 }
 
-.sc-hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-  margin-block: 12px;
-}
-
 .sc-watch,
 .sc-compare {
   min-block-size: 44px;
@@ -7858,7 +7679,6 @@ ol.kc-feed {
 }
 
 .sc-sort-list .kc-chip:focus-visible,
-.sc-hero-actions a:focus-visible,
 .sc-member-open:focus-visible {
   outline: 2px solid var(--ks-focus);
   outline-offset: 2px;
@@ -8697,13 +8517,6 @@ ol.kc-feed {
 .kc-job-facts dd { margin: 0; overflow-wrap: anywhere; }
 .kc-job-error-text { margin: 0; color: var(--ks-text-mute); font-size: var(--ks-text-xs); overflow-wrap: anywhere; white-space: pre-wrap; }
 .kc-job-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
-.kc-job-link { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--ks-gold-bright); }
-.kc-job-confirm { position: relative; }
-.kc-job-confirm > summary { list-style: none; cursor: pointer; }
-.kc-job-confirm > summary::-webkit-details-marker { display: none; }
-.kc-job-confirm[open] > summary { margin-block-end: 8px; }
-.kc-job-confirm-body { display: grid; gap: 8px; max-inline-size: 22rem; padding: 10px 12px; border: 1px solid var(--ks-line); border-radius: var(--ks-radius); background: var(--ks-panel); }
-.kc-job-confirm-body p { margin: 0; }
 .kc-jobs-unknown { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
 }
 @layer pages {
@@ -8723,10 +8536,7 @@ ol.kc-feed {
   --kc-qr-size: 180px;
 }
 
-/* In a stack on these pages a child brings no margin of its own: the stack's gap spaces it. */
-.kc-community .kc-stack > * {
-  margin-block: 0;
-}
+/* (the rule that takes a stack child's own margin away for these pages is with the site pages: 20-admin-site.css) */
 
 .kc-community .kc-stack > h3.kc-panel-title {
   margin-block-start: var(--ks-space-3);
@@ -8992,6 +8802,324 @@ ol.kc-feed {
   }
 }
 }
+@layer pages {
+/* The owner's site and security pages (overview, status, settings, controls, password, traffic, blocking, audit, errors, logs,
+   trace, site log, sign-in): only what belongs to these pages. The neutral layout helpers (stack, lede, actions, facts, form
+   grid, filters, chip list, items) are in 04-components.css. */
+
+.kc-site {
+  --kc-site-reach: 44px; /* the touch target of a link that is only a chip or a line of text */
+}
+
+/* In a stack on the community and the site pages a child brings no margin of its own: the stack's gap spaces it. */
+.kc-community .kc-stack > *,
+.kc-site .kc-stack > * {
+  margin-block: 0;
+}
+
+/* A fold inside a panel is a step down from it, not a second panel of the same colour. */
+.kc-site .kc-panel .kc-panel {
+  background: var(--ks-panel-raised);
+}
+
+/* A line under another line in a table cell or a list (a path under a time, a count under an outcome) */
+.kc-site-sub {
+  display: block;
+  margin-block-start: 2px;
+  overflow-wrap: anywhere;
+}
+
+/* A setting: its name and what it does on one side, its button on the other; the next setting sits under a hairline. */
+.kc-site-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ks-space-3);
+}
+
+.kc-site-row + .kc-site-row {
+  padding-block-start: var(--ks-space-3);
+  border-block-start: 1px solid var(--ks-line);
+}
+
+.kc-site-row-text {
+  flex: 1 1 18rem;
+  min-inline-size: 0;
+}
+
+.kc-site-row-text > p {
+  margin: 0;
+}
+
+.kc-site-row-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ks-space-1) var(--ks-space-2);
+  margin: 0 0 var(--ks-space-1);
+  font-size: var(--ks-text-md);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ks-text);
+}
+
+.kc-site-row .notice {
+  margin-block-start: var(--ks-space-2);
+}
+
+/* Status: the quota meters and the tier sit in facts; a meter is as wide as the facts' value column allows. */
+.kc-site-facts .fill {
+  max-inline-size: 28rem;
+}
+
+.kc-site-facts .fill-caption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ks-space-1) var(--ks-space-3);
+  margin: var(--ks-space-1) 0 0;
+}
+
+/* A key's name and its masked tail in a fold head */
+.kc-site-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ks-space-1) var(--ks-space-3);
+  min-inline-size: 0;
+}
+
+/* Chips that link to a filter, in a row; each is a full touch target. */
+.kc-site-last24 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ks-space-2);
+}
+
+.kc-site-last24 a.kc-chip {
+  min-block-size: var(--kc-site-reach);
+  text-decoration: none;
+}
+
+/* The request log: long paths, referers and user agents wrap inside their cell instead of widening the table. */
+.kc-site-path,
+.kc-site-details {
+  overflow-wrap: anywhere;
+}
+
+.kc-site-details {
+  max-inline-size: 26rem;
+}
+
+.kc-site-ua,
+.kc-site-trace {
+  margin-block-start: var(--ks-space-1);
+  font-size: var(--ks-text-xs);
+}
+
+.kc-site-ua > summary,
+.kc-site-trace > summary {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--kc-site-reach);
+  color: var(--ks-gold-bright);
+  cursor: pointer;
+}
+
+.kc-site-ua > span {
+  display: block;
+  color: var(--ks-text-mute);
+  overflow-wrap: anywhere;
+}
+
+/* A stack trace, headers or a body sample */
+.kc-site-pre {
+  max-block-size: 28rem;
+  margin: 0;
+  padding: var(--ks-space-3);
+  overflow: auto;
+  border: 1px solid var(--ks-line);
+  border-radius: var(--ks-radius);
+  background: var(--ks-panel-raised);
+  color: var(--ks-text);
+  font-size: var(--ks-text-xs);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Traffic: the chart and its table view */
+.kc-site-chart {
+  display: grid;
+  gap: var(--ks-space-3);
+  min-inline-size: 0;
+}
+
+.kc-site-chart > h3 {
+  margin: 0;
+}
+
+@media (max-width: 639.98px) {
+  .kc-site .kc-table td > .kc-actions {
+    justify-content: flex-end;
+  }
+}
+}
+@layer pages {
+/* The advisor: plan and events at the content width, the form at the reading width */
+.kc-advisor,
+.kc-advisor-results {
+  display: grid;
+  gap: var(--ks-space-6);
+  min-inline-size: 0;
+}
+
+.kc-advisor p,
+.kc-advisor .kc-stack > * {
+  margin: 0;
+}
+
+.kc-advisor .kc-section-title {
+  margin: 0 0 var(--ks-space-3);
+}
+
+.kc-advisor-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--ks-space-4);
+}
+
+.kc-advisor-jump a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+}
+
+@media (min-width: 1024px) {
+  .kc-advisor-results {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.kc-advisor-label {
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.kc-advisor-next > * + .kc-advisor-label,
+.kc-advisor-next > .kc-facts,
+.kc-advisor-next > .kc-actions {
+  margin-block-start: var(--ks-space-4);
+}
+
+.kc-advisor-action {
+  font-size: var(--ks-text-lg);
+  font-weight: 600;
+}
+
+.kc-advisor p {
+  max-inline-size: 65ch;
+}
+
+.kc-advisor-steps {
+  border: 1px solid var(--ks-line);
+  border-radius: var(--ks-radius);
+  background: var(--ks-panel-raised);
+}
+
+.kc-advisor-when {
+  display: inline-block;
+  margin-inline-end: var(--ks-space-2);
+}
+
+.kc-advisor-checklist {
+  padding: 0;
+  list-style: none;
+}
+
+.kc-advisor-checklist > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: 44px;
+  border-block-end: 1px solid var(--ks-line);
+}
+
+.kc-advisor-event {
+  display: grid;
+  gap: var(--ks-space-1);
+  padding-block-end: var(--ks-space-3);
+  border-block-end: 1px solid var(--ks-line);
+}
+
+.kc-advisor-form {
+  max-inline-size: var(--ks-reading-max);
+}
+
+/* From 1280px the list of the form's sections stays in view beside it */
+.kc-advisor-toc {
+  display: none;
+}
+
+@media (min-width: 1280px) {
+  .kc-advisor-account-layout {
+    display: grid;
+    grid-template-columns: minmax(0, var(--ks-reading-max)) 14rem;
+    gap: var(--ks-space-5);
+    align-items: start;
+  }
+
+  .kc-advisor-toc {
+    display: block;
+    position: sticky;
+    inset-block-start: calc(var(--ks-header-h) + var(--ks-space-4));
+  }
+
+  .kc-advisor-toc a {
+    display: flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding-inline: var(--ks-space-3);
+    border-inline-start: 2px solid var(--ks-line);
+    color: var(--ks-text-mute);
+  }
+
+  .kc-advisor-toc a:hover {
+    border-color: var(--ks-gold);
+    color: var(--ks-gold-bright);
+  }
+}
+
+/* A section's fill count is information, not a milestone: the quiet chip */
+.kc-advisor-form .kc-fold-count {
+  border-color: var(--ks-line);
+  background: var(--ks-panel-raised);
+  color: var(--ks-text-mute);
+}
+
+.kc-advisor-more {
+  padding-block-start: var(--ks-space-4);
+  border-block-start: 1px solid var(--ks-line);
+}
+
+/* The troops grid stays a table: four narrow columns fit 390px */
+.kc-advisor-troops {
+  inline-size: 100%;
+  table-layout: fixed;
+}
+
+.kc-advisor-troops th:first-child {
+  inline-size: 3rem;
+}
+
+.kc-advisor-troops .kc-input {
+  padding-inline: var(--ks-space-2);
+}
+}
 @layer overrides {
 /* ----------------------------------------------------------- utilities -- */
 /* Single-purpose helpers the views use. They state !important so a page rule never undoes them. */
@@ -9009,26 +9137,6 @@ ol.kc-feed {
 
 .visually-hidden:not(caption) {
   position: absolute !important;
-}
-
-.d-block {
-  display: block !important;
-}
-
-.mt-2 {
-  margin-block-start: 0.5rem !important;
-}
-
-.mt-3 {
-  margin-block-start: 1rem !important;
-}
-
-.mb-0 {
-  margin-block-end: 0 !important;
-}
-
-.align-self-end {
-  align-self: flex-end !important;
 }
 }
 @layer overrides {
@@ -9108,6 +9216,7 @@ ol.kc-feed {
 :lang(ar) .admin-sheet-label,
 :lang(ar) .kc-more-heading,
 :lang(ar) .kc-page-eyebrow,
+:lang(ar) .kc-advisor-label,
 :lang(ar) .kc-count-label,
 :lang(ar) .kc-live,
 :lang(ar) .kvk-vs,

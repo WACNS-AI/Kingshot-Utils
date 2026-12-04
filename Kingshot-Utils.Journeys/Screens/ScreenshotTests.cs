@@ -103,6 +103,9 @@ public sealed class ScreenshotTests(JourneySite site, Browser browser)
             ["signupid"] = seeded.SignupId.ToString(System.Globalization.CultureInfo.InvariantCulture),
             ["huntid"] = seeded.HuntId.ToString(System.Globalization.CultureInfo.InvariantCulture),
             ["codeid"] = seeded.GiftCodeId.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ["errorid"] = seeded.ErrorId.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ["sitelogid"] = seeded.SiteLogId.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ["traceid"] = SeededSite.TraceId,
         };
 
     /// <summary>Signs the visitor in for a <c>user:</c> or <c>owner:</c> line; a guest line is left as it is.</summary>
@@ -123,7 +126,7 @@ public sealed class ScreenshotTests(JourneySite site, Browser browser)
     {
         var page = journey.Page;
         await journey.GotoAsync("/admin/login");
-        await page.GetByLabel(journey.Pick("Password", "كلمة المرور"), new() { Exact = true }).FillAsync(AdminSession.OwnerPassword);
+        await journey.PasswordField.FillAsync(AdminSession.OwnerPassword);
         await page.GetByRole(AriaRole.Button, new() { Name = journey.Pick("Sign in", "تسجيل الدخول"), Exact = true }).ClickAsync();
         await Expect(page).ToHaveURLAsync(new Regex("/admin$"));
     }

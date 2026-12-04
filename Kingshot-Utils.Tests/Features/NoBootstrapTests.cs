@@ -11,8 +11,7 @@ public class NoBootstrapTests
 {
     private static string Root => Path.Combine(SiteCssTests.RepoRoot(), "Kingshot-Utils");
 
-    private static IEnumerable<string> Views() =>
-        Directory.EnumerateFiles(Path.Combine(Root, "Views"), "*.cshtml", SearchOption.AllDirectories);
+    private static IEnumerable<string> Views() => Infrastructure.RepoPaths.ViewFiles();
 
     /// <summary>The class names the views use that used to come from the framework.</summary>
     public static TheoryData<string> FrameworkClasses() =>
@@ -21,35 +20,20 @@ public class NoBootstrapTests
             "btn",
             "btn-primary",
             "btn-outline-primary",
-            "btn-outline-danger",
             "btn-sm",
-            "btn-link",
             "form-label",
             "form-control",
             "form-control-sm",
             "is-invalid",
             "form-select",
-            "form-select-sm",
             "form-check",
             "form-check-input",
             "form-check-label",
-            "form-check-inline",
             "form-text",
             "table",
             "table-responsive",
             "visually-hidden",
-            "row",
-            "g-3",
-            "col-12",
-            "col-sm-6",
-            "col-lg-4",
             "alert",
-            "list-unstyled",
-            "d-block",
-            "mt-2",
-            "mt-3",
-            "mb-0",
-            "align-self-end",
         };
 
     [Theory]
