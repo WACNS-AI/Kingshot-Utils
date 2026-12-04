@@ -157,21 +157,6 @@
 }
 
 /* Buttons that act on the page's data: two across on phones, a row on wider screens. */
-.admin-actions {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
-  gap: 8px;
-  margin-block: 12px 0;
-}
-
-.admin-actions form {
-  margin: 0;
-}
-
-.admin-actions .btn {
-  inline-size: 100%;
-}
-
 .btn.admin-btn-danger {
   border-color: var(--ks-enemy);
   color: var(--ks-enemy);
@@ -185,23 +170,6 @@
 }
 
 /* A label and a value per line, for small status facts inside a card. */
-.admin-kv {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  gap: 6px 16px;
-  margin: 12px 0 0;
-}
-
-.admin-kv dt {
-  color: var(--ks-text-mute);
-  font-weight: 500;
-}
-
-.admin-kv dd {
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-}
-
 /* A table inside a card runs edge to edge between two hairlines instead of nesting a second box. */
 .admin-card .panel {
   margin-inline: -12px;

@@ -13,7 +13,7 @@ namespace Kingshot_Utils.TagHelpers;
 /// renders <c>details.kc-confirm</c>: the summary is the button (<c>variant</c>: danger by default, or primary, secondary,
 /// ghost), and opening it shows the question above the real action, which is the content. A danger confirm
 /// (<c>kc-confirm--danger</c>) asks on the enemy tint. Pressing the button again closes it.
-/// <c>trigger-label</c> gives the summary a fuller accessible name ("Delete Sample alliance"). Other attributes stay on the details.
+/// <c>trigger-label</c> gives the summary a fuller accessible name ("Delete Sample alliance"). <c>open</c> renders it already open. Other attributes stay on the details.
 /// </summary>
 [HtmlTargetElement("kc-confirm")]
 public sealed class KcConfirmTagHelper : TagHelper
@@ -29,6 +29,10 @@ public sealed class KcConfirmTagHelper : TagHelper
 
     [HtmlAttributeName("variant")]
     public string Variant { get; set; } = "danger";
+
+    /// <summary>Render it already open: a page that sends the owner back to the question (a typed word that did not match).</summary>
+    [HtmlAttributeName("open")]
+    public bool Open { get; set; }
 
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
@@ -53,6 +57,8 @@ public sealed class KcConfirmTagHelper : TagHelper
         output.TagName = "details";
         output.TagMode = TagMode.StartTagAndEndTag;
         output.Attributes.SetAttribute("class", Variant == "danger" ? "kc-confirm kc-confirm--danger" : "kc-confirm");
+        if (Open)
+            output.Attributes.SetAttribute("open", "open");
         output.Content.SetHtmlContent(summary);
         output.Content.AppendHtml(body);
     }

@@ -205,4 +205,28 @@ public class ScriptModuleTests
         Assert.True(p.WaitForExit(30_000));
         Assert.True(p.ExitCode == 0, output);
     }
+
+    /// <summary>
+    /// A tab opened before a deploy swaps in a page that names the same modules with a newer ?v=: no second copy of a module the page
+    /// already runs (core.js never), one tag for a module it lacks, and a sort module loaded twice wires a header once.
+    /// </summary>
+    [NodeFact]
+    public void A_swap_never_loads_a_module_twice_and_sorting_wires_a_header_once()
+    {
+        var node = NodeRuntime.Require();
+
+        var harness = Path.Combine(RepoRoot(), "Kingshot-Utils.Tests", "Js", "swap-dedupe-harness.js");
+        var psi = new ProcessStartInfo(node)
+        {
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+        };
+        psi.ArgumentList.Add(harness);
+        psi.ArgumentList.Add(JsRoot);
+        using var p = Process.Start(psi)!;
+        var output = p.StandardOutput.ReadToEnd() + p.StandardError.ReadToEnd();
+        Assert.True(p.WaitForExit(30_000));
+        Assert.True(p.ExitCode == 0, output);
+    }
 }

@@ -186,14 +186,6 @@
   min-block-size: 44px;
 }
 
-.sc-hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-  margin-block: 12px;
-}
-
 .sc-watch,
 .sc-compare {
   min-block-size: 44px;

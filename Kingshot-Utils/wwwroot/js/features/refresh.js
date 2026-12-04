@@ -6,88 +6,92 @@
 import { pollable } from "../shared/pending.js";
 import { startPolling, stopPolling } from "../shared/poll.js";
 import { swapMain } from "../shared/swap.js";
+import { first } from "../shared/once.js";
 
 // A page opened on a Refresh result that is still updating polls for it, as a fetching page does.
-if (pollable(document)) {
-    startPolling();
-}
 
-document.addEventListener("submit", (e) => {
-    const form = e.target;
-    if (!form || !form.classList || !form.classList.contains("data-status-form") || !window.fetch || !window.DOMParser) {
-        return;
+if (first("refresh")) {
+    if (pollable(document)) {
+        startPolling();
     }
-    e.preventDefault();
-    if (form.getAttribute("aria-busy") === "true") {
-        return;
-    }
-    const button = form.querySelector("button[type=submit]");
-    const label = button ? button.textContent : "";
-    // The whole page content is busy too: assistive tech is told, and CSS shows the data blocks as placeholders.
-    const page = document.getElementById("main");
-    form.setAttribute("aria-busy", "true");
-    if (page) {
-        page.setAttribute("aria-busy", "true");
-    }
-    if (button) {
-        button.disabled = true;
-        button.classList.add("is-busy");
-        if (button.getAttribute("data-busy-label")) {
-            button.textContent = button.getAttribute("data-busy-label");
+
+    document.addEventListener("submit", (e) => {
+        const form = e.target;
+        if (!form || !form.classList || !form.classList.contains("data-status-form") || !window.fetch || !window.DOMParser) {
+            return;
         }
-    }
-
-    function restore() {
-        form.removeAttribute("aria-busy");
+        e.preventDefault();
+        if (form.getAttribute("aria-busy") === "true") {
+            return;
+        }
+        const button = form.querySelector("button[type=submit]");
+        const label = button ? button.textContent : "";
+        // The whole page content is busy too: assistive tech is told, and CSS shows the data blocks as placeholders.
+        const page = document.getElementById("main");
+        form.setAttribute("aria-busy", "true");
         if (page) {
-            page.removeAttribute("aria-busy");
+            page.setAttribute("aria-busy", "true");
         }
         if (button) {
-            button.disabled = false;
-            button.classList.remove("is-busy");
-            button.textContent = label;
+            button.disabled = true;
+            button.classList.add("is-busy");
+            if (button.getAttribute("data-busy-label")) {
+                button.textContent = button.getAttribute("data-busy-label");
+            }
         }
-    }
 
-    fetch(form.action, {
-        method: "POST",
-        body: new FormData(form),
-        credentials: "same-origin",
-        headers: { "Accept": "text/html" }
-    }).then((response) => {
-        // The refresh ran and the page behind the redirect failed to render: show that page the normal way.
-        if (!response.ok) {
-            if (response.redirected) {
-                window.location.assign(response.url);
-            } else {
-                restore();
-                form.submit();
+        function restore() {
+            form.removeAttribute("aria-busy");
+            if (page) {
+                page.removeAttribute("aria-busy");
             }
-            return null;
+            if (button) {
+                button.disabled = false;
+                button.classList.remove("is-busy");
+                button.textContent = label;
+            }
         }
-        return response.text().then((html) => {
-            // A page that wants to reload itself later (a retry-after meta) is navigated to, unless every notice that waits on it
-            // is one the poller handles: this answer is the only one that still carries the "still updating" marker (a second GET
-            // would not), so it is swapped in and the poller takes over. A page that cannot be swapped is navigated to as well.
-            const swapped = swapMain(html, response.url, true);
-            if (swapped === false) {
-                window.location.assign(response.url);
+
+        fetch(form.action, {
+            method: "POST",
+            body: new FormData(form),
+            credentials: "same-origin",
+            headers: { "Accept": "text/html" }
+        }).then((response) => {
+            // The refresh ran and the page behind the redirect failed to render: show that page the normal way.
+            if (!response.ok) {
+                if (response.redirected) {
+                    window.location.assign(response.url);
+                } else {
+                    restore();
+                    form.submit();
+                }
+                return null;
             }
-            if (swapped !== true) {
-                return;
-            }
-            // The answer may say the refresh is still updating: its result message then carries the poller's attributes, and the
-            // one poller (never a second timer) takes over from here. A poller left over from the old content is replaced.
-            stopPolling();
-            startPolling();
-            const result = document.getElementById("main").querySelector("[data-refresh-result]");
-            if (result) {
-                result.setAttribute("tabindex", "-1");
-                result.focus({ preventScroll: true });
-            }
+            return response.text().then((html) => {
+                // A page that wants to reload itself later (a retry-after meta) is navigated to, unless every notice that waits on it
+                // is one the poller handles: this answer is the only one that still carries the "still updating" marker (a second GET
+                // would not), so it is swapped in and the poller takes over. A page that cannot be swapped is navigated to as well.
+                const swapped = swapMain(html, response.url, true);
+                if (swapped === false) {
+                    window.location.assign(response.url);
+                }
+                if (swapped !== true) {
+                    return;
+                }
+                // The answer may say the refresh is still updating: its result message then carries the poller's attributes, and the
+                // one poller (never a second timer) takes over from here. A poller left over from the old content is replaced.
+                stopPolling();
+                startPolling();
+                const result = document.getElementById("main").querySelector("[data-refresh-result]");
+                if (result) {
+                    result.setAttribute("tabindex", "-1");
+                    result.focus({ preventScroll: true });
+                }
+            });
+        }).catch(() => {
+            restore();
+            form.submit(); // HTMLFormElement.submit() does not fire "submit", so this is the plain post
         });
-    }).catch(() => {
-        restore();
-        form.submit(); // HTMLFormElement.submit() does not fire "submit", so this is the plain post
     });
-});
+}

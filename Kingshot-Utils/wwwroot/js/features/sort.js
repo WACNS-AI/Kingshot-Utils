@@ -14,9 +14,10 @@ function sortValue(cell) {
 function sortables(root) {
     root.querySelectorAll("table[data-sortable]").forEach((table) => {
         const body = table.tBodies[0];
-        if (!body) {
-            return;
+        if (!body || table.hasAttribute("data-ks-sort-wired")) {
+            return; // nothing to sort, or already wired (a swap announced it again, or this file ran twice)
         }
+        table.setAttribute("data-ks-sort-wired", "");
         const headers = table.querySelectorAll("thead th[data-sort]");
         const collator = new Intl.Collator(lang, { numeric: true, sensitivity: "base" });
 
@@ -75,6 +76,10 @@ function syncProxies(table) {
 
 function sortProxies(root) {
     root.querySelectorAll("button[data-sort-proxy][aria-controls]").forEach((proxy) => {
+        if (proxy.hasAttribute("data-ks-sort-wired")) {
+            return;
+        }
+        proxy.setAttribute("data-ks-sort-wired", "");
         proxy.addEventListener("click", () => {
             const th = headerCell(document.getElementById(proxy.getAttribute("aria-controls")), proxy);
             const button = th && th.querySelector("button");

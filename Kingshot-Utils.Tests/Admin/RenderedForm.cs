@@ -61,6 +61,11 @@ internal sealed class RenderedForm
             })
             .ToList();
 
+    /// <summary>The inside of every <c>details.kc-confirm</c> on the page, closed or open, in page order (a confirm that holds the
+    /// typed word and the submit button of a form that encloses it).</summary>
+    public static List<string> Confirms(string html) =>
+        Regex.Matches(html, "<details class=\"kc-confirm[^\"]*\"[^>]*>(.*?)</details>", RegexOptions.Singleline).Select(m => m.Groups[1].Value).ToList();
+
     /// <summary>True when the form sits inside a <c>details.kc-confirm</c>, so the button asks before it acts.</summary>
     public bool InsideConfirm { get; private set; }
 
