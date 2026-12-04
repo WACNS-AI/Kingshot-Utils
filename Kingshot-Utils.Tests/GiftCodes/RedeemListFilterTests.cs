@@ -96,7 +96,7 @@ public partial class RedeemListFilterTests
         Assert.Equal(pageSize, rows.Count);
         Assert.Equal("100000000", rows[0]);
         Assert.Contains("data-players-pager", first);
-        var older = Regex.Match(first, "href=\"(/admin/gift-redeem[?]before=[0-9]+-100000049#players)\" rel=\"next\"");
+        var older = Regex.Match(first, "rel=\"next\" href=\"(/admin/gift-redeem[?]before=[0-9]+-100000049#players)\"");
         Assert.True(older.Success, "an Older link on the first page");
         Assert.DoesNotContain("data-pager-newer", first);
         Assert.Matches("<details class=\"kc-panel kc-fold\" data-players-fold", first); // closed: no open attribute
@@ -109,7 +109,7 @@ public partial class RedeemListFilterTests
         Assert.DoesNotContain("data-pager-older", second);
 
         // Filters and cursors travel together, and a cursor past the end is simply empty.
-        Assert.Single((await PlayersAsync(owner, "?pq=104")).Rows);
+        Assert.Single((await PlayersAsync(owner, "?pq=054")).Rows);
         Assert.Empty((await PlayersAsync(owner, "?before=1-100000000")).Rows);
     }
 

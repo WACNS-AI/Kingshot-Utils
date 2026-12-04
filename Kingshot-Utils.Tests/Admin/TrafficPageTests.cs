@@ -309,7 +309,7 @@ public class TrafficPageTests
 
         var html = await (await admin.GetAsync("/admin/traffic?path=%2Fpage%2F")).Content.ReadAsStringAsync();
 
-        Assert.Contains("الصفوف 1–25 من 120", html);
+        Assert.Contains("aria-label=\"سجلات أقدم\"", html);
         Assert.Contains("dir=\"rtl\"", html);
     }
 
