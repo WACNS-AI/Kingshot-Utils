@@ -129,6 +129,116 @@ public sealed class HistoryStore(IMySqlDb db)
             ct
         );
 
+    private sealed class GovernorUidRow
+    {
+        public long GovernorId { get; set; }
+        public long Uid { get; set; }
+    }
+
+    /// <summary>The uid last seen with each of these governor IDs, in one query (governor IDs never seen are left out).</summary>
+    public async Task<IReadOnlyDictionary<long, long>> UidsOfGovernorsAsync(IReadOnlyCollection<long> governorIds, CancellationToken ct)
+    {
+        if (governorIds.Count == 0)
+            return new Dictionary<long, long>();
+        var rows = await db.QueryAsync<GovernorUidRow>(
+            "SELECT s.governor_id AS GovernorId, s.uid AS Uid FROM player_snapshots s "
+                + "JOIN (SELECT governor_id, MAX(day) AS day FROM player_snapshots WHERE governor_id IN @governorIds GROUP BY governor_id) m "
+                + "ON m.governor_id = s.governor_id AND m.day = s.day ORDER BY s.uid",
+            new { governorIds },
+            readOnly: true,
+            ct: ct
+        );
+        return rows.GroupBy(r => r.GovernorId).ToDictionary(g => g.Key, g => g.First().Uid);
+    }
+
+    private sealed class PlayerSeriesRow
+    {
+        public long Uid { get; set; }
+        public DateTime Day { get; set; }
+        public string? Name { get; set; }
+        public long? Power { get; set; }
+    }
+
+    /// <summary>The name and power series of these players since <paramref name="from"/>, oldest first, in one query.</summary>
+    public async Task<IReadOnlyDictionary<long, IReadOnlyList<(DateOnly Day, string? Name, long? Power)>>> PlayerSeriesAsync(
+        IReadOnlyCollection<long> uids,
+        DateOnly from,
+        CancellationToken ct
+    )
+    {
+        if (uids.Count == 0)
+            return new Dictionary<long, IReadOnlyList<(DateOnly, string?, long?)>>();
+        var rows = await db.QueryAsync<PlayerSeriesRow>(
+            "SELECT uid AS Uid, day AS Day, nick_name AS Name, power AS Power FROM player_snapshots WHERE uid IN @uids AND day >= @from ORDER BY uid, day",
+            new { uids, from = At(from) },
+            readOnly: true,
+            ct: ct
+        );
+        return rows.GroupBy(r => r.Uid)
+            .ToDictionary(g => g.Key, g => (IReadOnlyList<(DateOnly, string?, long?)>)g.Select(r => (Day(r.Day), r.Name, r.Power)).ToList());
+    }
+
+    private sealed class AllianceAidRow
+    {
+        public int Kid { get; set; }
+        public string Tag { get; set; } = "";
+        public long Aid { get; set; }
+    }
+
+    /// <summary>
+    /// The aid of the alliance most recently seen with each of these kingdom and tag pairs, in one query (the tag is matched
+    /// without regard to case, as <see cref="AidOfAsync"/> does). Pairs never seen are left out. The keys carry the tag in upper case.
+    /// </summary>
+    public async Task<IReadOnlyDictionary<(int Kid, string Tag), long>> AidsOfAsync(
+        IReadOnlyCollection<(int Kid, string Tag)> alliances,
+        CancellationToken ct
+    )
+    {
+        if (alliances.Count == 0)
+            return new Dictionary<(int, string), long>();
+        var kids = alliances.Select(a => a.Kid).Distinct().ToList();
+        var tags = alliances.Select(a => a.Tag).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        var rows = await db.QueryAsync<AllianceAidRow>(
+            "SELECT s.kid AS Kid, s.tag AS Tag, s.aid AS Aid FROM alliance_snapshots s "
+                + "JOIN (SELECT kid, tag, MAX(day) AS day FROM alliance_snapshots WHERE kid IN @kids AND tag IN @tags GROUP BY kid, tag) m "
+                + "ON m.kid = s.kid AND m.tag = s.tag AND m.day = s.day ORDER BY s.aid",
+            new { kids, tags },
+            readOnly: true,
+            ct: ct
+        );
+        var wanted = alliances.Select(a => (a.Kid, a.Tag.ToUpperInvariant())).ToHashSet();
+        return rows.Where(r => wanted.Contains((r.Kid, r.Tag.ToUpperInvariant())))
+            .GroupBy(r => (r.Kid, r.Tag.ToUpperInvariant()))
+            .ToDictionary(g => g.Key, g => g.First().Aid);
+    }
+
+    private sealed class AllianceSeriesRow
+    {
+        public long Aid { get; set; }
+        public DateTime Day { get; set; }
+        public string? Name { get; set; }
+        public long? Power { get; set; }
+    }
+
+    /// <summary>The name and power series of these alliances since <paramref name="from"/>, oldest first, in one query.</summary>
+    public async Task<IReadOnlyDictionary<long, IReadOnlyList<(DateOnly Day, string? Name, long? Power)>>> AllianceSeriesAsync(
+        IReadOnlyCollection<long> aids,
+        DateOnly from,
+        CancellationToken ct
+    )
+    {
+        if (aids.Count == 0)
+            return new Dictionary<long, IReadOnlyList<(DateOnly, string?, long?)>>();
+        var rows = await db.QueryAsync<AllianceSeriesRow>(
+            "SELECT aid AS Aid, day AS Day, name AS Name, power AS Power FROM alliance_snapshots WHERE aid IN @aids AND day >= @from ORDER BY aid, day",
+            new { aids, from = At(from) },
+            readOnly: true,
+            ct: ct
+        );
+        return rows.GroupBy(r => r.Aid)
+            .ToDictionary(g => g.Key, g => (IReadOnlyList<(DateOnly, string?, long?)>)g.Select(r => (Day(r.Day), r.Name, r.Power)).ToList());
+    }
+
     public async Task<IReadOnlyList<KingdomDay>> KingdomAsync(int kid, DateOnly from, CancellationToken ct)
     {
         var rows = await db.QueryAsync<KingdomRow>(

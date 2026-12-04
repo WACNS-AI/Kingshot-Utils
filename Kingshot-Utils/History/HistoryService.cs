@@ -176,6 +176,76 @@ public sealed class HistoryService(
         return (change.Name, change.Power, change.Change7d);
     }
 
+    /// <summary>
+    /// The watchlist's players in a fixed number of queries however many are watched: the same name, power and 7-day change
+    /// as <see cref="WatchedPlayerAsync"/> for each. Keyed by governor ID; a player with no snapshot has a null member.
+    /// </summary>
+    public async Task<IReadOnlyDictionary<long, (MemberRef? Member, long? Power, long? Change7d)>> WatchedPlayersAsync(
+        IReadOnlyCollection<(long GovernorId, long? Uid)> players,
+        CancellationToken ct
+    )
+    {
+        var result = new Dictionary<long, (MemberRef?, long?, long?)>();
+        if (players.Count == 0)
+            return result;
+        var unknown = players.Where(p => p.Uid is null).Select(p => p.GovernorId).Distinct().ToList();
+        var found = await store.UidsOfGovernorsAsync(unknown, ct);
+        var uidOf = players.DistinctBy(p => p.GovernorId).ToDictionary(p => p.GovernorId, p => p.Uid ?? (found.TryGetValue(p.GovernorId, out var u) ? u : (long?)null));
+        var s = await settings.GetAsync(ct);
+        var series = await store.PlayerSeriesAsync(uidOf.Values.OfType<long>().Distinct().ToList(), Today.AddDays(-7 - s.HistoryBaselineToleranceDays), ct);
+        foreach (var (gid, uid) in uidOf)
+        {
+            if (uid is not { } u)
+            {
+                result[gid] = (null, null, null);
+                continue;
+            }
+
+            var days = series.TryGetValue(u, out var d) ? d : [];
+            var last = days.Count > 0 ? days[^1] : default;
+            var change = HistoryMath.Change(days.Select(x => new Point(x.Day, x.Power)).ToList(), Today, 7, s.HistoryBaselineToleranceDays);
+            result[gid] = (new MemberRef(u, gid, days.Count > 0 ? last.Name : null), days.Count > 0 ? last.Power : null, change);
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// The watchlist's alliances in a fixed number of queries: the same latest name, power and 7-day change as
+    /// <see cref="WatchedAllianceAsync"/> for each. Keyed by kingdom and tag (tag compared without regard to case).
+    /// </summary>
+    public async Task<IReadOnlyDictionary<(int Kid, string Tag), (string? Name, long? Power, long? Change7d)>> WatchedAlliancesAsync(
+        IReadOnlyCollection<(int Kid, string Tag, long? Aid)> alliances,
+        CancellationToken ct
+    )
+    {
+        var result = new Dictionary<(int, string), (string?, long?, long?)>();
+        if (alliances.Count == 0)
+            return result;
+        var found = await store.AidsOfAsync(alliances.Where(a => a.Aid is null).Select(a => (a.Kid, a.Tag)).Distinct().ToList(), ct);
+        var aidOf = alliances
+            .GroupBy(a => (a.Kid, a.Tag.ToUpperInvariant()))
+            .ToDictionary(
+                g => g.Key,
+                g => g.First().Aid ?? (found.TryGetValue((g.Key.Kid, g.Key.Item2), out var a) ? a : (long?)null)
+            );
+        var s = await settings.GetAsync(ct);
+        var series = await store.AllianceSeriesAsync(aidOf.Values.OfType<long>().Distinct().ToList(), Today.AddDays(-7 - s.HistoryBaselineToleranceDays), ct);
+        foreach (var ((kid, tag), aid) in aidOf)
+        {
+            if (aid is not { } a || !series.TryGetValue(a, out var days) || days.Count == 0)
+            {
+                result[(kid, tag)] = (null, null, null);
+                continue;
+            }
+
+            var change = HistoryMath.Change(days.Select(x => new Point(x.Day, x.Power)).ToList(), Today, 7, s.HistoryBaselineToleranceDays);
+            result[(kid, tag)] = (days[^1].Name, days[^1].Power, change);
+        }
+
+        return result;
+    }
+
     /// <summary>A watched player's latest name and power, 7-day change and latest snapshot day (Home and the watchlist).</summary>
     public async Task<WatchedChange> WatchedPlayerChangeAsync(long governorId, long? uid, CancellationToken ct)
     {
