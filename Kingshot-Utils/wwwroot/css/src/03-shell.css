@@ -344,8 +344,6 @@ a.chip:hover .chip-text {
   color: var(--ks-text-mute);
 }
 
-.chip--loss { --chip-tone: var(--ks-state-loss); }
-.chip--win { --chip-tone: var(--ks-state-win); }
 .chip--join { --chip-tone: var(--ks-state-join); }
 .chip--milestone { --chip-tone: var(--ks-state-milestone); }
 .chip--info { --chip-tone: var(--ks-state-info); }
@@ -499,12 +497,6 @@ a.chip:hover .chip-text {
 
 @keyframes ks-spin {
   to { transform: rotate(360deg); }
-}
-
-.badge-stale {
-  background: var(--ks-state-stale);
-  color: var(--ks-on-gold);
-  font-size: var(--ks-text-xs);
 }
 
 /* ---------------------------------------------------------------- footer -- */

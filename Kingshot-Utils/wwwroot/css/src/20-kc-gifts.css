@@ -114,15 +114,20 @@
   min-block-size: 2.75rem;
 }
 
-.giftcode-redeem {
-  margin-block-start: 8px;
+/* Expiry line of a code card: the label small, the time in the viewer's zone */
+.kc-code-expiry {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ks-space-1) var(--ks-space-2);
 }
 
-/* Hero facts: a responsive row of stat cells inside .kc-hero. */
-.kc-hero-stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-  gap: 12px;
+/* "Claimed 3 of 12" on the player's own page */
+.kc-me-progress {
+  margin: 0;
+  font-size: var(--ks-text-lg);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Fold head that is a link: a closed fold with nothing loaded yet. */

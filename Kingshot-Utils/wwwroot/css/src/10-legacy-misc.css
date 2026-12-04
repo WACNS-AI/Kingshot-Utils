@@ -129,55 +129,10 @@ main[aria-busy="true"] .stat-strip::before {
 }
 
 /* ---------------------------------------------------------------- event sign-ups and the game calendar */
-.signup-withdraw { margin-block: 8px 24px; }
-.signup-qr { display: block; inline-size: 180px; block-size: 180px; padding: 8px; background: var(--ks-qr-paper); border: 1px solid var(--ks-line); border-radius: var(--ks-radius-sm); }
 
 .signup-hours { margin: 0; padding: 0; border: 0; }
-.hour-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
-.hour-chip { position: relative; display: block; }
-.hour-chip input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-.hour-chip span {
-  display: block;
-  padding-block: 10px;
-  text-align: center;
-  border: 1px solid var(--ks-line);
-  border-radius: var(--ks-radius-sm);
-  background: var(--ks-panel);
-  font-variant-numeric: tabular-nums;
-}
-.hour-chip input:checked + span { background: var(--ks-action); border-color: var(--ks-action); color: var(--ks-on-gold); font-weight: 600; }
-.hour-chip input:focus-visible + span { outline: 2px solid var(--ks-focus); outline-offset: 2px; }
-
-
-@media (min-width: 768px) {
-  .hour-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-}
-
-/* ---------------------------------------------------------------- lineups */
-.lineup-teams { display: grid; gap: 16px; margin-block: 16px; }
-.lineup-team .panel-title { display: flex; justify-content: space-between; gap: 8px; }
-.lineup-list { display: grid; gap: 6px; margin: 0 0 12px; padding: 0; list-style: none; }
-.lineup-member { display: grid; gap: 2px 12px; padding-block: 6px; border-block-end: 1px solid var(--ks-line); }
-.lineup-member:last-child { border-block-end: 0; }
-.lineup-name { font-weight: 600; }
-.lineup-move { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.lineup-move .form-select { inline-size: auto; max-inline-size: 14rem; }
-
-@media (min-width: 768px) {
-  .lineup-teams { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
 /* ---------------------------------------------------------- history -- */
 /* Trend lines are drawn on the server; time runs left to right in both languages (the SVG is dir="ltr"). */
-.history {
-  margin-block: 24px;
-}
-
-.history > .panel + .rank-grid,
-.history > .rank-grid + .panel {
-  margin-block-start: 16px;
-}
-
 .history-changes {
   display: flex;
   flex-wrap: wrap;
@@ -223,24 +178,6 @@ main[aria-busy="true"] .stat-strip::before {
   display: flex;
   justify-content: space-between;
   margin-block-start: 4px;
-}
-
-.history-sub {
-  margin-block: 16px 6px;
-  font-size: var(--ks-text-md);
-}
-
-.history-list {
-  margin: 0;
-  padding-inline-start: 1.25em;
-}
-
-.history-list > li + li {
-  margin-block-start: 4px;
-}
-
-.history-renamed {
-  font-weight: 600;
 }
 
 .change--up {
@@ -294,21 +231,6 @@ a.chip::after {
     display: none !important;
   }
 }
-.hour-local {
-  display: block;
-  color: var(--ks-text-mute);
-  font-size: var(--ks-text-xs);
-  font-weight: 400;
-}
-
-.hour-local:empty {
-  display: none;
-}
-
-.hour-chip input:checked + span .hour-local {
-  color: var(--ks-text);
-}
-
 /* Hero gear folds under each hero card: the profile reads as heroes first, gear on demand. */
 .hero-gear > summary {
   display: flex;

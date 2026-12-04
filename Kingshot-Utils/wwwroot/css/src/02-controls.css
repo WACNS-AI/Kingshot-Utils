@@ -2,7 +2,7 @@
 /* ------------------------------------------------------------- controls -- */
 /* Buttons, form fields, tables, the badge and the alert. Every control is at least 44px tall.
    A button reads its colours from --btn-* custom properties, so a page can recolour one with a few lines
-   (see .acct-delete-btn, .plan-soon). */
+   (see .acct-delete-btn). */
 .btn {
   --btn-padding-x: 0.75rem;
   --btn-padding-y: 0.375rem;
@@ -451,24 +451,7 @@ textarea.form-control-sm {
   -webkit-overflow-scrolling: touch;
 }
 
-/* Small labels and banners */
-.badge {
-  display: inline-block;
-  padding: 0.35em 0.65em;
-  font-size: 0.75em;
-  font-weight: 600;
-  line-height: 1;
-  color: var(--ks-text);
-  text-align: center;
-  white-space: nowrap;
-  vertical-align: baseline;
-  border-radius: var(--ks-radius-sm);
-}
-
-.badge:empty {
-  display: none;
-}
-
+/* Banners */
 .alert {
   position: relative;
   padding: 1rem;
