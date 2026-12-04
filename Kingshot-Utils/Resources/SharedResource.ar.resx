@@ -3179,7 +3179,7 @@
   <data name="Advisor.Events.EmptyAction" xml:space="preserve"><value>إدخال فعالية</value></data>
   <data name="Advisor.Events.Optimizer" xml:space="preserve"><value>تحقّق من مملكتك على Kingshot Optimizer</value></data>
   <data name="Advisor.Account.Title" xml:space="preserve"><value>حسابي</value></data>
-  <data name="Advisor.Account.Lede" xml:space="preserve"><value>أدخل ما تعرفه. الأقسام الأولى تبني الخطة، وما تحت “المزيد عن حسابك” اختياري.</value></data>
+  <data name="Advisor.Account.Lede" xml:space="preserve"><value>أدخل ما تعرفه. الأقسام الأولى تبني الخطة، وما تحت «المزيد عن حسابك» اختياري.</value></data>
   <data name="Advisor.Account.Invalid" xml:space="preserve"><value>بعض المدخلات تحتاج إلى تصحيح. الأقسام التي فيها خطأ مفتوحة أدناه.</value></data>
   <data name="Advisor.Account.More" xml:space="preserve"><value>المزيد عن حسابك</value></data>
   <data name="Advisor.Account.MoreLede" xml:space="preserve"><value>اختياري. الخطة لا تعتمد على هذه الحقول، وهي تحفظ تفاصيل حسابك في مكان واحد.</value></data>
