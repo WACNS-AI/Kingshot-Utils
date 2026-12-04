@@ -302,6 +302,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 10px;
+  padding-block: 0; /* the row above already makes it a 44px target */
   color: var(--ks-text);
   opacity: 0.85;
 }
