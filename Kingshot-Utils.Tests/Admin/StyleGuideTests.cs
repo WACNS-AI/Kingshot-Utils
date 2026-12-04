@@ -45,8 +45,6 @@ public class StyleGuideTests
         "kc-live",
         "kc-code",
         "kc-ember-field",
-        "table",
-        "form-control",
         "notice",
         "kc-rise",
         "kc-slide",
@@ -58,6 +56,88 @@ public class StyleGuideTests
         "kc-pager",
         "kc-pager-link",
         "kc-fold",
+        "kc-fold-head",
+        // The shared component set (stage 3): page header, buttons, field, choices, segmented, table, panel head, stats,
+        // chip tones, notices, empty state, confirm and skeleton.
+        "kc-page-head",
+        "kc-page-eyebrow",
+        "kc-page-title",
+        "kc-page-lede",
+        "kc-page-actions",
+        "kc-page-status",
+        "kc-btn--secondary",
+        "kc-btn--sm",
+        "kc-field",
+        "kc-field-label",
+        "kc-field-req",
+        "kc-field-hint",
+        "kc-field-error",
+        "kc-input",
+        "kc-select",
+        "kc-check",
+        "kc-check--switch",
+        "kc-check-input",
+        "kc-check-label",
+        "kc-check-hint",
+        "kc-choices",
+        "kc-seg",
+        "kc-seg-option",
+        "kc-seg-input",
+        "kc-seg-text",
+        "kc-table-wrap",
+        "kc-table",
+        "kc-table-caption",
+        "kc-num",
+        "kc-mute",
+        "kc-sort",
+        "kc-sort-icon",
+        "kc-panel-head",
+        "kc-panel-title",
+        "kc-stats",
+        "kc-stat",
+        "kc-stat-label",
+        "kc-stat-value",
+        "kc-stat-note--up",
+        "kc-stat-note--down",
+        "kc-chip--win",
+        "kc-chip--info",
+        "kc-chip--ember",
+        "kc-chip--enemy",
+        "kc-chip--mute",
+        "notice--info",
+        "notice--wait",
+        "notice--warn",
+        "notice--error",
+        "kc-empty",
+        "kc-empty-icon",
+        "kc-empty-text",
+        "kc-confirm",
+        "kc-confirm--danger",
+        "kc-confirm-body",
+        "kc-confirm-question",
+        "kc-skeleton",
+        "kc-skeleton-line",
+    ];
+
+    /// <summary>The sections of the samples partial; the page renders each one twice, once per language.</summary>
+    private static readonly string[] Sections =
+    [
+        "button",
+        "button-disabled",
+        "field",
+        "check",
+        "segmented",
+        "table",
+        "panel",
+        "stat",
+        "chip",
+        "notice",
+        "empty",
+        "confirm",
+        "skeleton",
+        "fold",
+        "pager",
+        "vocabulary",
     ];
 
     [Fact]
@@ -102,8 +182,8 @@ public class StyleGuideTests
         Assert.Contains("class=\"kc-pager-link kc-pager-edge kc-pager-flip\"", arabic);
 
         // The arrows are glyphs that the browser would mirror in RTL text; dir="ltr" keeps the CSS flip the only mirroring.
-        AssertEdgesAreLtr(arabic, 8); // two pagers on this page
-        AssertEdgesAreLtr(first, 8);
+        AssertEdgesAreLtr(arabic, 16); // two pagers in each language's copy of the samples
+        AssertEdgesAreLtr(first, 16);
     }
 
     private static void AssertEdgesAreLtr(string html, int expected)
@@ -111,6 +191,99 @@ public class StyleGuideTests
         var tags = Regex.Matches(html, "<(?:a|span) class=\"kc-pager-link kc-pager-edge[^>]*>").Select(m => m.Value).ToList();
         Assert.Equal(expected, tags.Count);
         Assert.All(tags, t => Assert.Contains("dir=\"ltr\"", t));
+    }
+
+    [Fact]
+    public async Task Every_section_shows_in_the_page_language_then_in_the_other_one()
+    {
+        using var factory = new SiteFactory();
+        var owner = await AdminSession.SignedInAsync(factory);
+
+        var english = await (await owner.GetAsync("/admin/style")).Content.ReadAsStringAsync();
+        AssertBothCopies(english, "en", "ar", "Buttons", "الأزرار");
+
+        owner.SetCookie(".AspNetCore.Culture", "c=ar|uic=ar");
+        var arabic = await (await owner.GetAsync("/admin/style")).Content.ReadAsStringAsync();
+        AssertBothCopies(arabic, "ar", "en", "الأزرار", "Buttons");
+    }
+
+    private static void AssertBothCopies(string html, string here, string other, string hereWord, string otherWord)
+    {
+        var split = html.IndexOf("id=\"sg-other\"", StringComparison.Ordinal);
+        Assert.True(split > 0, "no second-language copy");
+        var (first, second) = (html[..split], html[split..]);
+        foreach (var section in Sections)
+        {
+            Assert.Contains($"data-sg=\"{section}\"", first);
+            Assert.Contains($"data-sg=\"{section}\"", second);
+        }
+        Assert.Contains($"<div lang=\"{here}\">", first);
+        Assert.Contains($"<div lang=\"{other}\" dir=\"{(other == "ar" ? "rtl" : "ltr")}\">", second);
+        Assert.Contains(hereWord, first);
+        Assert.Contains(otherWord, second);
+        // Ids carry the language, so the two copies never share one.
+        Assert.Contains($"id=\"sg-{here}-kingdom\"", first);
+        Assert.Contains($"id=\"sg-{other}-kingdom\"", second);
+        var ids = Regex.Matches(html, "\\sid=\"([^\"]+)\"").Select(m => m.Groups[1].Value).ToList();
+        Assert.Equal(ids.Count, ids.Distinct().Count());
+    }
+
+    [Fact]
+    public async Task Components_show_their_states()
+    {
+        using var factory = new SiteFactory();
+        var owner = await AdminSession.SignedInAsync(factory);
+        var html = await (await owner.GetAsync("/admin/style")).Content.ReadAsStringAsync();
+
+        // Page header: the page's one h1, with an eyebrow, a lede, actions and the age line.
+        Assert.Single(Regex.Matches(html, "<h1[ >]"));
+        Assert.Matches("<h1 class=\"kc-page-title\" id=\"page-title\">Style guide</h1>", html);
+        Assert.Contains("class=\"data-status\"", html);
+
+        // Field: the invalid one names its error first, then its hint; the required mark is for the eye only.
+        var kingdom = Regex.Match(html, "<input[^>]*id=\"sg-en-kingdom\"[^>]*>").Value;
+        Assert.Contains("aria-invalid=\"true\"", kingdom);
+        Assert.Contains("aria-describedby=\"sg-en-kingdom-error sg-en-kingdom-hint\"", kingdom);
+        Assert.Contains("required", kingdom);
+        Assert.Contains("<p class=\"kc-field-error\" id=\"sg-en-kingdom-error\">Enter a whole number from 1 to 9999.</p>", html);
+        Assert.Contains("<span aria-hidden=\"true\" class=\"kc-field-req\">Required</span>", html);
+        var name = Regex.Match(html, "<input[^>]*id=\"sg-en-name\"[^>]*>").Value;
+        Assert.DoesNotContain("aria-invalid", name);
+        Assert.Contains("aria-describedby=\"sg-en-name-hint\"", name);
+        Assert.Matches("<input[^>]*id=\"sg-en-locked\"[^>]*disabled", html);
+
+        // Disabled button and disabled link.
+        Assert.Matches("<button type=\"button\" class=\"kc-btn\" disabled=\"disabled\">", html);
+        Assert.Matches("<a class=\"kc-btn kc-btn--secondary\" aria-disabled=\"true\" role=\"link\">", html);
+
+        // Switch, check box and radio, on, off and disabled.
+        Assert.Matches("<input[^>]*checked=\"checked\"[^>]*id=\"sg-en-public\"[^>]*role=\"switch\"", html);
+        Assert.Matches("<input[^>]*disabled=\"disabled\"[^>]*id=\"sg-en-checksOff\"", html);
+        Assert.Matches("<input[^>]*id=\"sg-en-utc\"[^>]*type=\"radio\"", html);
+
+        // Segmented: one chosen, one unavailable.
+        Assert.Matches("<input class=\"kc-seg-input\" type=\"radio\" id=\"sg-en-range-week\"[^>]*checked", html);
+        Assert.Matches("<input class=\"kc-seg-input\" type=\"radio\" id=\"sg-en-range-season\"[^>]*disabled", html);
+
+        // Table: the sort hook's markup, a label on every body cell, numbers end-aligned, a missing value said in words.
+        Assert.Contains("<table class=\"kc-table\" data-sortable>", html);
+        Assert.Matches("<th class=\"kc-num\" data-sort=\"num\" data-sort-first=\"ascending\" aria-sort=\"none\" scope=\"col\"><button type=\"button\" class=\"kc-sort\">", html);
+        var body = Regex.Match(html, "<tbody>(.*?)</tbody>", RegexOptions.Singleline).Groups[1].Value;
+        Assert.All(Regex.Matches(body, "<td[^>]*>").Select(m => m.Value), td => Assert.Contains("data-label=", td));
+        Assert.Contains("class=\"kc-num kc-mute\" data-label=\"Level\">Not available</td>", html);
+
+        // Stat: a missing value reads Not available, never 0.
+        Assert.Contains("<dd class=\"kc-stat-value is-missing\">Not available</dd>", html);
+
+        // Notices: an error is an alert, the rest are status messages.
+        Assert.Contains("<div class=\"notice notice--error\" role=\"alert\">", html);
+        Assert.Contains("<div class=\"notice notice--warn\" role=\"status\">", html);
+
+        // Empty state, confirm and skeleton.
+        Assert.Contains("<p class=\"kc-empty-text\">No one is on your watchlist yet.</p>", html);
+        Assert.Matches("<details class=\"kc-confirm kc-confirm--danger\"><summary class=\"kc-btn kc-btn--danger\">Remove alliance</summary>", html);
+        Assert.Contains("<p class=\"visually-hidden\" role=\"status\">Loading…</p>", html);
+        Assert.Matches("<details open class=\"kc-confirm\"><summary class=\"kc-btn\">Turn on checks</summary>", html);
     }
 
     [Fact]

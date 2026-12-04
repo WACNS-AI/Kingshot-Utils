@@ -15,7 +15,6 @@ public sealed class AdminStyleGuideController : Controller
     [HttpGet("")]
     public IActionResult Index([FromQuery] int? sgpage, [FromQuery] int? sgother)
     {
-        ViewData["Title"] = "Style guide";
         return View(new StyleGuideSamples(SamplePage(sgpage, 312), SamplePage(sgother, 40)));
     }
 

@@ -1,0 +1,319 @@
+@* Every component in its states, in the language the page renders this partial in. Index renders it twice: in the
+   visitor's language and in the other one. ViewData["sg-lang"] prefixes every id, so the two copies never share one. *@
+@using System.Globalization
+@using Kingshot_Utils.Paging
+@model Kingshot_Utils.Controllers.StyleGuideSamples
+@{
+    var p = "sg-" + (ViewData["sg-lang"] as string ?? "x") + "-";
+    // Countdown samples sit two and fourteen hours ahead, in the whole-second UTC form the countdown script reads.
+    string Ahead(int hours) => DateTime.UtcNow.AddHours(hours).ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
+    string N(long n) => n.ToString("N0", CultureInfo.InvariantCulture);
+    var players = new[]
+    {
+        (Name: L["StyleGuide.Table.Row1"].Value, Power: 412_880_310L, Rank: 1, Level: (int?)30),
+        (Name: L["StyleGuide.Table.Row2"].Value, Power: 96_004_120L, Rank: 3, Level: (int?)null),
+        (Name: L["StyleGuide.Table.Row3"].Value, Power: 188_250_900L, Rank: 2, Level: (int?)27),
+    };
+    var segOptions = new[]
+    {
+        new SegmentedOption("day", L["StyleGuide.Seg.Day"].Value),
+        new SegmentedOption("week", L["StyleGuide.Seg.Week"].Value),
+        new SegmentedOption("month", L["StyleGuide.Seg.Month"].Value),
+        new SegmentedOption("season", L["StyleGuide.Seg.Season"].Value, Disabled: true),
+    };
+}
+
+<section class="sg-section" aria-labelledby="@(p)buttons" data-sg="button">
+    <h2 class="kc-section-title" id="@(p)buttons">@L["StyleGuide.Buttons"]</h2>
+    <div class="kc-panel">
+        <p class="kc-feed-meta">@L["StyleGuide.Buttons.Note"]</p>
+        <div class="sg-row">
+            <a kc-button="primary" href="#@(p)buttons">@L["StyleGuide.Btn.Primary"] <span class="kc-glint" aria-hidden="true"></span></a>
+            <button kc-button="secondary" type="button">@L["StyleGuide.Btn.Secondary"]</button>
+            <button kc-button="ghost" type="button">@L["StyleGuide.Btn.Ghost"]</button>
+            <button kc-button="danger" type="button">@L["StyleGuide.Btn.Danger"]</button>
+        </div>
+        <div class="sg-row">
+            <button kc-button="primary" kc-size="sm" type="button">@L["StyleGuide.Btn.Primary"]</button>
+            <button kc-button="secondary" kc-size="sm" type="button">@L["StyleGuide.Btn.Secondary"]</button>
+            <button kc-button="ghost" kc-size="sm" type="button">@L["StyleGuide.Btn.Ghost"]</button>
+            <button kc-button="danger" kc-size="sm" type="button">@L["StyleGuide.Btn.Danger"]</button>
+        </div>
+        <p class="kc-feed-meta">@L["StyleGuide.Disabled.Note"]</p>
+        <div class="sg-row" data-sg="button-disabled">
+            <button kc-button="primary" kc-disabled="true" type="button">@L["StyleGuide.Btn.Disabled"]</button>
+            <a kc-button="secondary" kc-disabled="true" href="#@(p)buttons">@L["StyleGuide.Btn.Disabled"]</a>
+        </div>
+        <p class="kc-feed-meta">@L["StyleGuide.Btn.Older"]</p>
+        <div class="sg-row">
+            <button class="btn btn-primary" type="button">@L["StyleGuide.Btn.OldPrimary"]</button>
+            <button class="btn btn-outline-primary" type="button">@L["StyleGuide.Btn.OldOutline"]</button>
+        </div>
+    </div>
+</section>
+
+<section class="sg-section" aria-labelledby="@(p)fields" data-sg="field">
+    <h2 class="kc-section-title" id="@(p)fields">@L["StyleGuide.Fields"]</h2>
+    <div class="kc-panel sg-form">
+        <kc-field label="@L["StyleGuide.Field.Name"].Value" hint="@L["StyleGuide.Field.NameHint"].Value">
+            <input id="@(p)name" name="sgName" type="text" dir="auto" placeholder="@L["StyleGuide.Field.Placeholder"]" />
+        </kc-field>
+        <kc-field label="@L["StyleGuide.Field.Kingdom"].Value" hint="@L["StyleGuide.Field.KingdomHint"].Value" error="@L["StyleGuide.Field.KingdomError"].Value">
+            <input id="@(p)kingdom" name="sgKingdom" type="number" inputmode="numeric" min="1" max="9999" required value="12345" />
+        </kc-field>
+        <kc-field label="@L["StyleGuide.Field.Role"].Value">
+            <select id="@(p)role" name="sgRole">
+                <option value="r5">@L["StyleGuide.Field.RoleR5"]</option>
+                <option value="r4" selected>@L["StyleGuide.Field.RoleR4"]</option>
+                <option value="member">@L["StyleGuide.Field.RoleMember"]</option>
+            </select>
+        </kc-field>
+        <kc-field label="@L["StyleGuide.Field.Note"].Value" hint="@L["StyleGuide.Field.NoteHint"].Value">
+            <textarea id="@(p)note" name="sgNote" rows="3" maxlength="280" dir="auto"></textarea>
+        </kc-field>
+        <kc-field label="@L["StyleGuide.Field.Locked"].Value" hint="@L["StyleGuide.Field.LockedHint"].Value">
+            <input id="@(p)locked" name="sgLocked" type="text" value="1241" disabled />
+        </kc-field>
+    </div>
+</section>
+
+<section class="sg-section" aria-labelledby="@(p)choices" data-sg="check">
+    <h2 class="kc-section-title" id="@(p)choices">@L["StyleGuide.Choices"]</h2>
+    <div class="kc-panel sg-form">
+        <kc-check kind="checkbox" id="@(p)alerts" name="sgAlerts" value="true" checked="true" label="@L["StyleGuide.Check.Alerts"].Value" hint="@L["StyleGuide.Check.AlertsHint"].Value" />
+        <kc-check kind="checkbox" id="@(p)digest" name="sgDigest" value="true" label="@L["StyleGuide.Check.Digest"].Value" />
+        <kc-check kind="checkbox" id="@(p)ownerOnly" name="sgOwnerOnly" value="true" checked="true" disabled="true" label="@L["StyleGuide.Check.Locked"].Value" />
+        <fieldset class="kc-choices">
+            <legend>@L["StyleGuide.Radio.Legend"]</legend>
+            <kc-check kind="radio" id="@(p)utc" name="@(p)zone" value="utc" checked="true" label="@L["StyleGuide.Radio.Utc"].Value" />
+            <kc-check kind="radio" id="@(p)local" name="@(p)zone" value="local" label="@L["StyleGuide.Radio.Local"].Value" />
+        </fieldset>
+        <kc-check kind="switch" id="@(p)public" name="sgPublic" value="true" checked="true" label="@L["StyleGuide.Switch.Public"].Value" hint="@L["StyleGuide.Switch.PublicHint"].Value" />
+        <kc-check kind="switch" id="@(p)checks" name="sgChecks" value="true" label="@L["StyleGuide.Switch.Checks"].Value" />
+        <kc-check kind="switch" id="@(p)checksOff" name="sgChecksOff" value="true" disabled="true" label="@L["StyleGuide.Check.Locked"].Value" />
+    </div>
+</section>
+
+<section class="sg-section" aria-labelledby="@(p)seg" data-sg="segmented">
+    <h2 class="kc-section-title" id="@(p)seg">@L["StyleGuide.Segmented"]</h2>
+    <div class="kc-panel">
+        <partial name="Kc/_Segmented" model='new SegmentedVm(p + "range", L["StyleGuide.Seg.Legend"].Value, segOptions, "week")' />
+    </div>
+</section>
+
+<section class="sg-section" aria-labelledby="@(p)table" data-sg="table">
+    <h2 class="kc-section-title" id="@(p)table">@L["StyleGuide.Table"]</h2>
+    <p class="kc-feed-meta">@L["StyleGuide.Table.Note"]</p>
+    <div class="kc-table-wrap" role="region" aria-labelledby="@(p)table-caption" tabindex="0">
+        <table class="kc-table" data-sortable>
+            <caption class="kc-table-caption" id="@(p)table-caption">@L["StyleGuide.Table.Caption"]</caption>
+            <thead>
+                <tr>
+                    <th kc-sort="text">@L["StyleGuide.Table.Player"]</th>
+                    <th kc-sort="num" class="kc-num">@L["StyleGuide.Table.Power"]</th>
+                    <th kc-sort="num" kc-sort-first="ascending" class="kc-num">@L["StyleGuide.Table.Rank"]</th>
+                    <th scope="col" class="kc-num">@L["StyleGuide.Table.Level"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in players)
+                {
+                    <tr>
+                        <th scope="row" data-label="@L["StyleGuide.Table.Player"]"><span class="game-name" dir="auto">@row.Name</span></th>
+                        <td class="kc-num" data-label="@L["StyleGuide.Table.Power"]" data-value="@row.Power.ToString(CultureInfo.InvariantCulture)">@N(row.Power)</td>
+                        <td class="kc-num" data-label="@L["StyleGuide.Table.Rank"]" data-value="@row.Rank.ToString(CultureInfo.InvariantCulture)">@row.Rank.ToString(CultureInfo.InvariantCulture)</td>
+                        @if (row.Level is { } level)
+                        {
+                            <td class="kc-num" data-label="@L["StyleGuide.Table.Level"]">@level.ToString(CultureInfo.InvariantCulture)</td>
+                        }
+                        else
+                        {
+                            <td class="kc-num kc-mute" data-label="@L["StyleGuide.Table.Level"]">@L["NotAvailable"]</td>
+                        }
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th scope="row">@L["StyleGuide.Table.Total"]</th>
+                    <td class="kc-num" data-label="@L["StyleGuide.Table.Power"]">@N(players.Sum(r => r.Power))</td>
+                    <td></td>
+                    <td></td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</section>
+
+<section class="sg-section" aria-labelledby="@(p)panels" data-sg="panel">
+    <h2 class="kc-section-title" id="@(p)panels">@L["StyleGuide.Panels"]</h2>
+    <section class="kc-panel" aria-labelledby="@(p)panel-title">
+        <header class="kc-panel-head">
+            <h3 class="kc-panel-title" id="@(p)panel-title">@L["StyleGuide.Panel.Title"]</h3>
+            <a kc-button="ghost" kc-size="sm" href="#@(p)panels">@L["StyleGuide.Panel.Action"]</a>
+        </header>
+        <p>@L["StyleGuide.Panel.Body"]</p>
+    </section>
+    <div class="kc-panel kc-panel--gold sg-gap">@L["StyleGuide.Panel.Gold"]</div>
+</section>
+
+<section class="sg-section" aria-labelledby="@(p)stats" data-sg="stat">
+    <h2 class="kc-section-title" id="@(p)stats">@L["StyleGuide.Stats"]</h2>
+    <dl class="kc-stats">
+        <partial name="Kc/_Stat" model='new StatVm(L["StyleGuide.Stat.Power"].Value, N(697_135_330)) { Note = L["StyleGuide.Stat.PowerNote"].Value, Trend = StatTrend.Up }' />
+        <partial name="Kc/_Stat" model='new StatVm(L["StyleGuide.Stat.Kills"].Value, N(18_204_551)) { Note = L["StyleGuide.Stat.KillsNote"].Value, Trend = StatTrend.Down }' />
+        <partial name="Kc/_Stat" model='new StatVm(L["StyleGuide.Stat.Members"].Value, "98")' />
+        <partial name="Kc/_Stat" model='new StatVm(L["StyleGuide.Stat.Gear"].Value, null)' />
+    </dl>
+</section>
+
+<section class="sg-section" aria-labelledby="@(p)chips" data-sg="chip">
+    <h2 class="kc-section-title" id="@(p)chips">@L["StyleGuide.Chips"]</h2>
+    <div class="kc-panel">
+        <div class="sg-row">
+            <span class="kc-chip">@L["StyleGuide.Chip.Milestone"]</span>
+            <span class="kc-chip kc-chip--win">@L["StyleGuide.Chip.Win"]</span>
+            <span class="kc-chip kc-chip--info">@L["StyleGuide.Chip.Info"]</span>
+            <span class="kc-chip kc-chip--ember">@L["StyleGuide.Chip.Stale"]</span>
+            <span class="kc-chip kc-chip--enemy">@L["StyleGuide.Chip.Loss"]</span>
+            <span class="kc-chip kc-chip--mute">@L["StyleGuide.Chip.Mute"]</span>
+        </div>
+        <div class="sg-row">
+            <span class="kc-live">@L["StyleGuide.Live"]</span>
+            <code class="kc-code">KSWINTER26</code>
+        </div>
+    </div>
+</section>
+
+<section class="sg-section" aria-labelledby="@(p)notices" data-sg="notice">
+    <h2 class="kc-section-title" id="@(p)notices">@L["StyleGuide.Notices"]</h2>
+    <div class="sg-stack">
+        <partial name="Kc/_Notice" model='new NoticeVm(NoticeTone.Info, L["StyleGuide.Notice.Info"].Value)' />
+        <partial name="Kc/_Notice" model='new NoticeVm(NoticeTone.Wait, L["StyleGuide.Notice.Wait"].Value)' />
+        <partial name="Kc/_Notice" model='new NoticeVm(NoticeTone.Warn, L["StyleGuide.Notice.Warn"].Value) { ActionText = L["StyleGuide.Notice.WarnAction"].Value, ActionHref = "#" + p + "notices" }' />
+        <partial name="Kc/_Notice" model='new NoticeVm(NoticeTone.Error, L["StyleGuide.Notice.Error"].Value)' />
+    </div>
+</section>
+
+<section class="sg-section" aria-labelledby="@(p)empty" data-sg="empty">
+    <h2 class="kc-section-title" id="@(p)empty">@L["StyleGuide.Empty"]</h2>
+    <div class="sg-stack">
+        <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["StyleGuide.Empty.List"].Value) { ActionText = L["StyleGuide.Empty.ListAction"].Value, ActionHref = "#" + p + "empty" }' />
+        <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["StyleGuide.Empty.Search"].Value) { Icon = EmptyIcon.Search }' />
+    </div>
+</section>
+
+<section class="sg-section" aria-labelledby="@(p)confirm" data-sg="confirm">
+    <h2 class="kc-section-title" id="@(p)confirm">@L["StyleGuide.Confirm"]</h2>
+    <div class="kc-panel sg-confirms">
+        <p class="kc-feed-meta">@L["StyleGuide.Confirm.Note"]</p>
+        <kc-confirm trigger="@L["StyleGuide.Confirm.Trigger"].Value" question="@L["StyleGuide.Confirm.Question"].Value">
+            <form method="get" action="/admin/style">
+                <input type="hidden" name="confirmed" value="1" />
+                <button kc-button="danger" kc-size="sm" type="submit">@L["StyleGuide.Confirm.Yes"]</button>
+            </form>
+        </kc-confirm>
+        <kc-confirm open variant="primary" trigger="@L["StyleGuide.Confirm.OpenTrigger"].Value" question="@L["StyleGuide.Confirm.OpenQuestion"].Value">
+            <form method="get" action="/admin/style">
+                <input type="hidden" name="confirmed" value="2" />
+                <button kc-button="primary" kc-size="sm" type="submit">@L["StyleGuide.Confirm.OpenYes"]</button>
+            </form>
+        </kc-confirm>
+    </div>
+</section>
+
+<section class="sg-section" aria-labelledby="@(p)skeleton" data-sg="skeleton">
+    <h2 class="kc-section-title" id="@(p)skeleton">@L["StyleGuide.Skeleton"]</h2>
+    <div class="kc-panel">
+        <partial name="Kc/_Skeleton" model="3" />
+    </div>
+</section>
+
+<section class="sg-section" aria-labelledby="@(p)folds" data-sg="fold">
+    <h2 class="kc-section-title" id="@(p)folds">@L["StyleGuide.Fold"]</h2>
+    <p class="kc-feed-meta">@L["StyleGuide.Fold.Note"]</p>
+    <details class="kc-panel kc-fold" open>
+        <partial name="Kc/_FoldHead" model='(L["StyleGuide.Fold.Open"].Value, (string?)N(128))' />
+        <div class="kc-fold-body"><p class="kc-feed-meta">@L["StyleGuide.Fold.Rows"]</p></div>
+    </details>
+    <details class="kc-panel kc-fold">
+        <partial name="Kc/_FoldHead" model='(L["StyleGuide.Fold.Closed"].Value, (string?)null)' />
+        <div class="kc-fold-body"><p class="kc-feed-meta">@L["StyleGuide.Fold.Cheap"]</p></div>
+    </details>
+    <details class="kc-panel kc-fold">
+        <partial name="Kc/_FoldHead" model='(L["StyleGuide.Fold.Lazy"].Value, (string?)N(4096))' />
+        <div class="kc-fold-body"><a kc-button="ghost" href="?open=lazy-sample">@L["StyleGuide.Fold.Load"]</a></div>
+    </details>
+</section>
+
+<section class="sg-section" aria-labelledby="@(p)pager" data-sg="pager">
+    <h2 class="kc-section-title" id="@(p)pager">@L["StyleGuide.Pager"]</h2>
+    <p class="kc-feed-meta">@L["StyleGuide.Pager.Note"]</p>
+    <partial name="_Pager" model='PagerVm.For(Model.SamplePager, "sgpage")' />
+    <partial name="_Pager" model='PagerVm.For(Model.OtherPager, "sgother")' />
+</section>
+
+<section class="sg-section" aria-labelledby="@(p)vocab" data-sg="vocabulary">
+    <h2 class="kc-section-title" id="@(p)vocab">@L["StyleGuide.Vocabulary"]</h2>
+    <p class="kc-feed-meta">@L["StyleGuide.Motion"]</p>
+    <section class="kc-hero kc-rise" aria-labelledby="@(p)hero">
+        <span class="kc-sheen" aria-hidden="true"></span>
+        <div class="kc-ember-field" aria-hidden="true">
+            <span class="kc-ember" style="inset-inline-start: 12%; inset-block-start: 80%"></span>
+            <span class="kc-ember" style="inset-inline-start: 60%; inset-block-start: 85%; animation-delay: 1.8s"></span>
+            <span class="kc-ember" style="inset-inline-start: 88%; inset-block-start: 75%; animation-delay: 3.1s"></span>
+        </div>
+        <span class="kc-live">@L["StyleGuide.Hero.Live"]</span>
+        <h3 id="@(p)hero" class="kc-section-title">@L["StyleGuide.Hero.Title"]</h3>
+        <p class="kc-feed-meta">@L["StyleGuide.Hero.Text"]</p>
+    </section>
+    <div class="kc-panel kc-slide sg-gap" style="--kc-delay: 80ms">
+        <div class="kc-count">
+            <span class="kc-count-label">@L["StyleGuide.Count.Reset"]</span>
+            <span class="kc-count-value"><time data-countdown datetime="@Ahead(14)">--:--:--</time></span>
+        </div>
+        <div class="kc-count sg-gap">
+            <span class="kc-count-label">@L["StyleGuide.Count.Bear"]</span>
+            <span class="kc-count-value"><time data-countdown datetime="@Ahead(2)">--:--:--</time></span>
+        </div>
+        <div class="kc-split sg-gap" style="--kc-split: 55%" role="img" aria-label="@L["StyleGuide.Split.Label"]">
+            <span class="kc-split-us"></span>
+            <span class="kc-split-them"></span>
+        </div>
+        <p class="kc-feed-meta"><span class="kc-chip">@L["StyleGuide.Split.Us"]</span> <span class="kc-chip kc-chip--enemy">@L["StyleGuide.Split.Them"]</span></p>
+    </div>
+    <div class="kc-feed sg-gap">
+        <a class="kc-feed-row kc-slide" href="#@(p)vocab" style="--kc-delay: 0ms">
+            <span class="kc-feed-icon kc-feed-icon--win" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18"/></svg></span>
+            <span><span class="kc-feed-title">@L["StyleGuide.Feed.Gift"]</span><span class="kc-feed-meta">@L["StyleGuide.Feed.GiftMeta"]</span></span>
+        </a>
+        <a class="kc-feed-row kc-slide" href="#@(p)vocab" style="--kc-delay: 100ms">
+            <span class="kc-feed-icon kc-feed-icon--enemy" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m3 17 6-6 4 4 8-8M15 7h6v6"/></svg></span>
+            <span><span class="kc-feed-title">@L["StyleGuide.Feed.Rival"]</span><span class="kc-feed-meta">@L["StyleGuide.Feed.RivalMeta"]</span></span>
+        </a>
+        <a class="kc-feed-row kc-slide" href="#@(p)vocab" style="--kc-delay: 200ms">
+            <span class="kc-feed-icon kc-feed-icon--info" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span>
+            <span><span class="kc-feed-title">@L["StyleGuide.Feed.Roster"]</span><span class="kc-feed-meta">@L["StyleGuide.Feed.RosterMeta"]</span></span>
+        </a>
+        <a class="kc-feed-row kc-slide" href="#@(p)vocab" style="--kc-delay: 300ms">
+            <span class="kc-feed-icon kc-feed-icon--ember" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v18M3 12h18"/></svg></span>
+            <span><span class="kc-feed-title">@L["StyleGuide.Feed.Event"]</span><span class="kc-feed-meta">@L["StyleGuide.Feed.EventMeta"]</span></span>
+        </a>
+        <a class="kc-feed-row kc-slide" href="#@(p)vocab" style="--kc-delay: 400ms">
+            <span class="kc-feed-icon kc-feed-icon--gold" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m12 3 2.6 5.5 6 .8-4.4 4.2 1.1 6L12 16.6 6.7 19.5l1.1-6L3.4 9.3l6-.8z"/></svg></span>
+            <span><span class="kc-feed-title">@L["StyleGuide.Feed.Milestone"]</span><span class="kc-feed-meta">@L["StyleGuide.Feed.MilestoneMeta"]</span></span>
+        </a>
+    </div>
+    <div class="kc-tiles sg-gap">
+        <a class="kc-tile kc-rise" href="#@(p)vocab" style="--kc-delay: 0ms"><span class="kc-tile-icon kc-tile-icon--gold" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/></svg></span>@L["StyleGuide.Tile.Roster"]</a>
+        <a class="kc-tile kc-rise" href="#@(p)vocab" style="--kc-delay: 60ms"><span class="kc-tile-icon kc-tile-icon--ember" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="14" r="7"/></svg></span>@L["StyleGuide.Count.Bear"]</a>
+        <a class="kc-tile kc-rise" href="#@(p)vocab" style="--kc-delay: 120ms"><span class="kc-tile-icon kc-tile-icon--sage" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16"/></svg></span>@L["StyleGuide.Tile.Signups"]</a>
+        <a class="kc-tile kc-rise" href="#@(p)vocab" style="--kc-delay: 180ms"><span class="kc-tile-icon kc-tile-icon--crimson" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m4 20 8-8M14 4l6 6-8 8-6-6Z"/></svg></span>@L["StyleGuide.Tile.Kvk"]</a>
+        <a class="kc-tile kc-rise" href="#@(p)vocab" style="--kc-delay: 240ms"><span class="kc-tile-icon kc-tile-icon--violet" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/></svg></span>@L["StyleGuide.Tile.Watchlist"]</a>
+        <a class="kc-tile kc-rise" href="#@(p)vocab" style="--kc-delay: 300ms"><span class="kc-tile-icon kc-tile-icon--teal" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></span>@L["StyleGuide.Tile.History"]</a>
+    </div>
+    <div class="sg-row sg-gap" aria-hidden="true">
+        <svg class="kc-bob" width="48" height="48" viewBox="0 0 48 48"><rect x="6" y="18" width="36" height="24" rx="4" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        <span class="kc-pulse sg-dot"></span>
+    </div>
+</section>
