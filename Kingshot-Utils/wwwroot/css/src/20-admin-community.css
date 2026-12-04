@@ -1,0 +1,286 @@
+@layer pages {
+/* The owner's community and gift-code pages (events, event types, Bear Hunt, gift codes, redeem): only what belongs to these
+   pages. The neutral layout helpers (stack, lede, actions, facts, form grid, filters, chip list) are in 04-components.css. */
+
+.kc-community {
+  --kc-pad: 14px; /* the padding of .kc-panel, which a flush table or fold cancels */
+  --kc-small-height: 36px; /* a small button, as .kc-btn--sm draws it */
+  --kc-small-text: 13px;
+  --kc-reach: 4px; /* a small button's touch target reaches this far above and below */
+  --kc-cell-wide: 11rem;
+  --kc-cell-narrow: 6rem;
+  --kc-name-min: 11rem;
+  --kc-team-min: 20rem;
+  --kc-move-min: 10rem;
+  --kc-qr-size: 180px;
+}
+
+/* In a stack on these pages a child brings no margin of its own: the stack's gap spaces it. */
+.kc-community .kc-stack > * {
+  margin-block: 0;
+}
+
+.kc-community .kc-stack > h3.kc-panel-title {
+  margin-block-start: var(--ks-space-3);
+}
+
+/* A table or a fold inside a panel runs edge to edge between two lines instead of nesting a second box */
+@media (min-width: 640px) {
+  .kc-community .kc-panel > .kc-table-wrap,
+  .kc-community .kc-fold-body > .kc-table-wrap {
+    margin-inline: calc(var(--kc-pad) * -1);
+    border-inline: 0;
+    border-radius: 0;
+  }
+}
+
+.kc-community .kc-stack > .kc-fold,
+.kc-community .kc-form > .kc-fold {
+  margin-inline: calc(var(--kc-pad) * -1);
+  border-inline: 0;
+  border-radius: 0;
+  background: none;
+}
+
+/* A table row's actions sit at the end of the card on a phone */
+@media (max-width: 639.98px) {
+  .kc-community .kc-table td > .kc-actions,
+  .kc-community .kc-table td > .kc-attendance {
+    justify-content: flex-end;
+  }
+}
+
+/* A box or a number inside a table cell: no label of its own, the column names it */
+.kc-cell-input {
+  display: inline-block;
+  inline-size: min(100%, var(--kc-cell-wide));
+  vertical-align: middle;
+}
+
+.kc-cell-input--narrow {
+  inline-size: min(100%, var(--kc-cell-narrow));
+}
+
+.kc-check--bare {
+  display: inline-grid;
+  grid-template-columns: 44px;
+  justify-items: center;
+  vertical-align: middle;
+}
+
+.kc-check--bare .kc-check-input {
+  justify-self: center;
+}
+
+.kc-check--bare .kc-check-label {
+  grid-area: 1 / 1;
+  inline-size: 44px;
+  padding: 0;
+  overflow: hidden;
+  text-indent: 100%;
+  white-space: nowrap;
+}
+
+/* An attendance form: three small buttons in a row */
+.kc-attendance {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ks-space-2);
+  margin: 0;
+}
+
+/* The lineup: teams side by side, each member a row with the move form beside the name */
+.kc-lineup-teams {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--kc-team-min)), 1fr));
+  gap: var(--ks-space-3);
+}
+
+.kc-lineup-team {
+  display: grid;
+  gap: var(--ks-space-3);
+  align-content: start;
+  min-inline-size: 0;
+  padding: var(--ks-space-3);
+  border: 1px solid var(--ks-line);
+  border-radius: var(--ks-radius);
+  background: var(--ks-panel-raised);
+}
+
+.kc-lineup-team > * {
+  margin: 0;
+}
+
+.kc-lineup-list {
+  display: grid;
+  gap: var(--ks-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kc-lineup-member {
+  display: grid;
+  gap: var(--ks-space-2);
+  padding: var(--ks-space-2) var(--ks-space-3);
+  border: 1px solid var(--ks-line);
+  border-radius: var(--ks-radius);
+  background: var(--ks-panel);
+}
+
+.kc-lineup-move {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ks-space-2);
+  align-items: center;
+  margin: 0;
+}
+
+.kc-lineup-move > .kc-select {
+  flex: 1 1 var(--kc-move-min);
+  inline-size: auto;
+}
+
+/* The sign-up QR on the share panel */
+.kc-qr {
+  display: block;
+  inline-size: var(--kc-qr-size);
+  block-size: var(--kc-qr-size);
+  padding: var(--ks-space-2);
+  background: var(--ks-qr-paper);
+  border: 1px solid var(--ks-line);
+  border-radius: var(--ks-radius-sm);
+}
+
+/* An address that stays left to right and breaks only where it must (inside Arabic text it must not split at a hyphen) */
+.kc-path {
+  display: inline-block;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  unicode-bidi: isolate;
+}
+
+/* The 24 hours of a sign-up, as small tick boxes */
+.kc-hours {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--ks-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .kc-hours {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+
+.kc-hours label {
+  position: relative;
+  display: block;
+}
+
+.kc-hours input {
+  position: absolute;
+  inset: 0;
+  z-index: var(--ks-z-raised);
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.kc-hours span {
+  display: grid;
+  place-items: center;
+  min-block-size: 44px;
+  border: 1px solid var(--ks-line-input);
+  border-radius: var(--ks-radius-sm);
+  background: var(--ks-bg);
+  font-variant-numeric: tabular-nums;
+}
+
+.kc-hours input:checked + span {
+  border-color: var(--ks-gold);
+  background: color-mix(in srgb, var(--ks-gold) 18%, var(--ks-bg));
+  color: var(--ks-gold-bright);
+  font-weight: 600;
+}
+
+.kc-hours input:focus-visible + span {
+  outline: 2px solid var(--ks-focus);
+  outline-offset: 2px;
+}
+
+/* The import log: a closed line inside a notice */
+.kc-import-lines > summary {
+  min-block-size: 44px;
+  cursor: pointer;
+}
+
+/* A confirm beside other small buttons (a table row, a row of actions, a chip): the summary is small like them, and a removal
+   asks from an outlined button, so a column of "Remove" does not shout. The question and its real button keep the danger look. */
+.kc-community .kc-actions > .kc-confirm > summary,
+.kc-community .kc-chip-list > li > .kc-confirm > summary,
+.kc-community .kc-table td > .kc-confirm > summary {
+  overflow: visible;
+  min-block-size: var(--kc-small-height);
+  padding-inline: var(--ks-space-3);
+  border-radius: var(--ks-radius-md);
+  font-size: var(--kc-small-text);
+}
+
+.kc-community .kc-actions > .kc-confirm > summary::before,
+.kc-community .kc-chip-list > li > .kc-confirm > summary::before,
+.kc-community .kc-table td > .kc-confirm > summary::before {
+  content: "";
+  position: absolute;
+  inset-block: calc(var(--kc-reach) * -1);
+  inset-inline: 0;
+}
+
+.kc-community .kc-actions > .kc-confirm--danger > summary,
+.kc-community .kc-chip-list > li > .kc-confirm--danger > summary,
+.kc-community .kc-table td > .kc-confirm--danger > summary {
+  border: 1px solid color-mix(in srgb, var(--ks-enemy) 55%, transparent);
+  background: var(--ks-panel-raised);
+  color: var(--ks-enemy-text);
+  box-shadow: 0 2px 0 var(--ks-line);
+}
+
+.kc-community .kc-actions > .kc-confirm--danger > summary:hover,
+.kc-community .kc-chip-list > li > .kc-confirm--danger > summary:hover,
+.kc-community .kc-table td > .kc-confirm--danger > summary:hover {
+  border-color: var(--ks-enemy);
+  color: var(--ks-enemy-text);
+  filter: none;
+}
+
+/* A name cell that holds a name, a tag, an id and chips: wide enough that the name does not wrap letter by letter */
+.kc-table th.kc-cell-name {
+  min-inline-size: var(--kc-name-min);
+}
+
+.kc-table th.kc-cell-name .kc-chip {
+  white-space: nowrap;
+}
+
+/* A table with many short number columns: the heads may wrap so every column stays on screen */
+.kc-table--wrap thead th {
+  white-space: normal;
+  vertical-align: bottom;
+}
+
+/* A state chip in a table cell stays on one line on a wide table; on a phone card it may wrap */
+.kc-community .kc-table td .kc-chip,
+.kc-community .kc-table th .kc-chip {
+  white-space: nowrap;
+}
+
+@media (max-width: 639.98px) {
+  .kc-community .kc-table td .kc-chip,
+  .kc-community .kc-table th .kc-chip {
+    white-space: normal;
+  }
+}
+}

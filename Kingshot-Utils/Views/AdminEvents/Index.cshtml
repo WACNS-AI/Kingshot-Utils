@@ -9,10 +9,12 @@
     var culture = CultureInfo.CurrentUICulture;
     var f = Model.Form;
     bool Bad(string code) => Model.Errors.Contains(code);
+    // A field only says it needs attention; the notice above says what is wrong.
+    string? Err(string code) => Bad(code) ? L["Admin.Field.CheckValue"].Value : null;
 }
 <div class="admin">
 <partial name="_AdminHead" model='("events", Model.Done is { } d ? $"Admin.Events.Done.{d}" : (string?)null)' />
-<div class="admin-panes">
+<div class="admin-panes kc-community">
     @if (Model.Errors.Count > 0)
     {
         <div class="notice notice--error admin-flash" role="alert" data-admin-errors="@string.Join(' ', Model.Errors)">
@@ -26,121 +28,119 @@
         </div>
     }
 
-
-    <section class="admin-card" id="list">
-    <div class="admin-card-head">
-        <h2 class="admin-card-title">@L["Admin.Events.List"]</h2>
-    </div>
-    <p class="meta admin-card-lede">@L["Admin.Events.Help"] <a href="/sign-ups">@L["Admin.Events.PublicPage"]</a> · <a href="/admin/event-types" data-types-link>@L["Admin.Events.TypesLink"]</a></p>
-    @if (Model.Events.Count == 0)
-    {
-        <p class="meta" data-events-empty>@L["Admin.Events.Empty"]</p>
-    }
-    else
-    {
-        <div class="table-responsive panel panel--flush">
-            <table class="data-table log-table">
-                <thead>
-                <tr>
-                    <th scope="col">@L["Admin.Events.Type"]</th>
-                    <th scope="col">@L["Admin.Events.Starts"]</th>
-                    <th scope="col">@L["Admin.Events.Signups"]</th>
-                    <th scope="col">@L["Admin.Events.State"]</th>
-                </tr>
-                </thead>
-                <tbody>
-                @foreach (var r in Model.Events)
-                {
-                    var e = r.Event;
-                    <tr data-admin-event="@e.Code">
-                        <td><a href="/admin/events/@e.Id.ToString(inv)" dir="auto">@(r.Type?.Name(culture) ?? "—")</a></td>
-                        <td class="cell-mute">@Html.LocalTime(UtcTime.Iso(e.StartsUtc))</td>
-                        <td class="num">@r.Count.ToString("N0", NumberHtmlExtensions.DisplayFormat())</td>
-                        <td class="cell-mute">@L[e.Cancelled ? "Admin.Events.State.cancelled" : e.Closed ? "Admin.Events.State.closed" : e.FromRule ? "Admin.Events.State.rule" : "Admin.Events.State.open"]</td>
+    <section class="kc-panel kc-stack" id="list" aria-labelledby="events-list-title">
+        <header class="kc-panel-head">
+            <h2 class="kc-panel-title" id="events-list-title">@L["Admin.Events.List"]</h2>
+        </header>
+        <p class="kc-panel-lede">@L["Admin.Events.Help"] <a href="/sign-ups">@L["Admin.Events.PublicPage"]</a> · <a href="/admin/event-types" data-types-link>@L["Admin.Events.TypesLink"]</a></p>
+        @if (Model.Events.Count == 0)
+        {
+            <div data-events-empty>
+                <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Admin.Events.Empty"].Value) { Icon = EmptyIcon.Calendar }' />
+            </div>
+        }
+        else
+        {
+            <div class="kc-table-wrap" role="region" aria-labelledby="events-list-title" tabindex="0">
+                <table class="kc-table">
+                    <thead>
+                    <tr>
+                        <th scope="col">@L["Admin.Events.Type"]</th>
+                        <th scope="col">@L["Admin.Events.Starts"]</th>
+                        <th scope="col" class="kc-num">@L["Admin.Events.Signups"]</th>
+                        <th scope="col">@L["Admin.Events.State"]</th>
                     </tr>
-                }
-                </tbody>
-            </table>
-        </div>
-    }
-    </section>
-
-    <section class="admin-card" id="create">
-    <details class="admin-fold" open="@(Model.Events.Count == 0)">
-        <partial name="_AdminFold" model='(L["Admin.Events.Create"].Value, (string?)null)' />
-    <form method="post" action="/admin/events" class="admin-form admin-fold-body" data-event-create>
-        @Html.AntiForgeryToken()
-        <div class="giftcode-admin-grid">
-            <div>
-                <label class="form-label" for="ev-type">@L["Admin.Events.Type"]</label>
-                <select class="form-select" id="ev-type" name="typeId" required>
-                    @foreach (var t in Model.Types.Where(t => t.Enabled))
+                    </thead>
+                    <tbody>
+                    @foreach (var r in Model.Events)
                     {
-                        <option value="@t.Id.ToString(inv)">@t.Name(culture)</option>
+                        var e = r.Event;
+                        var state = e.Cancelled ? "cancelled" : e.Closed ? "closed" : e.FromRule ? "rule" : "open";
+                        <tr data-admin-event="@e.Code">
+                            <th scope="row" data-label="@L["Admin.Events.Type"]"><a href="/admin/events/@e.Id.ToString(inv)" dir="auto">@(r.Type?.Name(culture) ?? "—")</a></th>
+                            <td class="kc-mute" data-label="@L["Admin.Events.Starts"]">@Html.LocalTime(UtcTime.Iso(e.StartsUtc))</td>
+                            <td class="kc-num" data-label="@L["Admin.Events.Signups"]">@r.Count.ToString("N0", NumberHtmlExtensions.DisplayFormat())</td>
+                            <td data-label="@L["Admin.Events.State"]"><span class="kc-chip @(state switch { "cancelled" => "kc-chip--enemy", "closed" => "kc-chip--mute", "rule" => "kc-chip--info", _ => "kc-chip--win" })">@L[$"Admin.Events.State.{state}"]</span></td>
+                        </tr>
                     }
-                </select>
+                    </tbody>
+                </table>
             </div>
-            <div>
-                <label class="form-label" for="ev-starts">@L["Admin.Events.StartsUtc"]</label>
-                <input class="form-control" id="ev-starts" name="starts" type="datetime-local" dir="ltr" required />
-                <p class="meta">@L["Admin.Events.StartsHelp"]</p>
-            </div>
-        </div>
-        <label class="form-label" for="ev-note">@L["Admin.Events.Note"]</label>
-        <textarea class="form-control" id="ev-note" name="note" rows="2" dir="auto" maxlength="500"></textarea>
-        <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Events.CreateSubmit"]</button>
-    </form>
-    </details>
+        }
     </section>
 
-    <section class="admin-card" id="settings">
-    <details class="admin-fold" open="@(Model.Errors.Count > 0)">
-        <partial name="_AdminFold" model='(L["Admin.Events.Settings"].Value, (string?)null)' />
-    <form method="post" action="/admin/events/settings" class="admin-form admin-fold-body" data-events-settings>
-        @Html.AntiForgeryToken()
-        <label class="form-label" for="es-who">@L["Admin.Events.Set.WhoMay"]</label>
-        <select class="form-select@(Bad("WhoMay") ? " is-invalid" : "")" id="es-who" name="whoMay">
-            @foreach (var a in Enum.GetValues<GiftRedeemAudience>())
-            {
-                <option value="@a" selected="@(f.WhoMay == a)">@L[$"Admin.Events.Set.WhoMay.{a}"]</option>
-            }
-        </select>
-        <p class="meta">@L["Admin.Events.Set.WhoMayHelp"]</p>
-        <label class="form-label" for="es-tags">@L["Admin.Events.Set.Tags"]</label>
-        <input class="form-control@(Bad("Tags") ? " is-invalid" : "")" id="es-tags" name="allianceTags" type="text" dir="ltr" value="@f.AllianceTags" />
-        <p class="meta">@L["Admin.Events.Set.TagsHelp"]</p>
-        <div class="giftcode-admin-grid">
-            <div>
-                <label class="form-label" for="es-ahead">@L["Admin.Events.Set.Ahead"]</label>
-                <input class="form-control@(Bad("Ahead") ? " is-invalid" : "")" id="es-ahead" name="createAheadHours" type="number" min="1" max="1440" required value="@f.CreateAheadHours" />
-            </div>
-            <div>
-                <label class="form-label" for="es-remind">@L["Admin.Events.Set.Reminder"]</label>
-                <input class="form-control@(Bad("Reminder") ? " is-invalid" : "")" id="es-remind" name="reminderMinutes" type="number" min="1" max="1440" required value="@f.ReminderMinutes" />
-            </div>
-            <div>
-                <label class="form-label" for="es-days">@L["Admin.Events.Set.Days"]</label>
-                <input class="form-control@(Bad("Days") ? " is-invalid" : "")" id="es-days" name="calendarDays" type="number" min="1" max="60" required value="@f.CalendarDays" />
-            </div>
-            <div>
-                <label class="form-label" for="es-reset">@L["Admin.Events.Set.Reset"]</label>
-                <input class="form-control@(Bad("Reset") ? " is-invalid" : "")" id="es-reset" name="dailyReset" type="time" dir="ltr" required value="@f.DailyReset" />
-            </div>
-            <div>
-                <label class="form-label" for="es-rel">@L["Admin.Events.Set.Reliability"]</label>
-                <input class="form-control@(Bad("Reliability") ? " is-invalid" : "")" id="es-rel" name="reliabilityMinEvents" type="number" min="1" max="100" required value="@f.ReliabilityMinEvents" />
-            </div>
+    <details class="kc-panel kc-fold" id="create" open="@(Model.Events.Count == 0)">
+        <partial name="_AdminFold" model='(L["Admin.Events.Create"].Value, (string?)null)' />
+        <div class="kc-fold-body">
+            <form method="post" action="/admin/events" class="kc-form" data-event-create>
+                @Html.AntiForgeryToken()
+                <kc-field label="@L["Admin.Events.Type"].Value">
+                    <select id="ev-type" name="typeId" required>
+                        @foreach (var t in Model.Types.Where(t => t.Enabled))
+                        {
+                            <option value="@t.Id.ToString(inv)">@t.Name(culture)</option>
+                        }
+                    </select>
+                </kc-field>
+                <kc-field label="@L["Admin.Events.StartsUtc"].Value" hint="@L["Admin.Events.StartsHelp"].Value">
+                    <input id="ev-starts" name="starts" type="datetime-local" dir="ltr" required />
+                </kc-field>
+                <div class="kc-form-wide">
+                    <kc-field label="@L["Admin.Events.Note"].Value">
+                        <textarea id="ev-note" name="note" rows="2" dir="auto" maxlength="500"></textarea>
+                    </kc-field>
+                </div>
+                <div class="kc-form-actions">
+                    <button type="submit" kc-button="primary">@L["Admin.Events.CreateSubmit"]</button>
+                </div>
+            </form>
         </div>
-        <div class="form-check">
-            <input class="form-check-input" id="es-captcha" name="recaptcha" type="checkbox" value="true" checked="@f.Recaptcha" />
-            <label class="form-check-label" for="es-captcha">@L["Admin.Events.Set.Recaptcha"]</label>
-        </div>
-        <label class="form-label" for="es-intro">@L["Admin.Events.Set.Intro"]</label>
-        <textarea class="form-control@(Bad("Intro") ? " is-invalid" : "")" id="es-intro" name="intro" dir="auto" rows="2" maxlength="@AdminEventsController.MaxIntro">@f.Intro</textarea>
-        <p class="meta">@L["Admin.Events.Set.IntroHelp"]</p>
-        <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Settings.Save"]</button>
-    </form>
     </details>
-    </section>
+
+    <details class="kc-panel kc-fold" id="settings" open="@(Model.Errors.Count > 0)">
+        <partial name="_AdminFold" model='(L["Admin.Events.Settings"].Value, (string?)null)' />
+        <div class="kc-fold-body">
+            <form method="post" action="/admin/events/settings" class="kc-form" data-events-settings>
+                @Html.AntiForgeryToken()
+                <kc-field label="@L["Admin.Events.Set.WhoMay"].Value" hint="@L["Admin.Events.Set.WhoMayHelp"].Value" error="@Err("WhoMay")">
+                    <select id="es-who" name="whoMay">
+                        @foreach (var a in Enum.GetValues<GiftRedeemAudience>())
+                        {
+                            <option value="@a" selected="@(f.WhoMay == a)">@L[$"Admin.Events.Set.WhoMay.{a}"]</option>
+                        }
+                    </select>
+                </kc-field>
+                <kc-field label="@L["Admin.Events.Set.Tags"].Value" hint="@L["Admin.Events.Set.TagsHelp"].Value" error="@Err("Tags")">
+                    <input id="es-tags" name="allianceTags" type="text" dir="ltr" value="@f.AllianceTags" />
+                </kc-field>
+                <kc-field label="@L["Admin.Events.Set.Ahead"].Value" error="@Err("Ahead")">
+                    <input id="es-ahead" name="createAheadHours" type="number" min="1" max="1440" required value="@f.CreateAheadHours" />
+                </kc-field>
+                <kc-field label="@L["Admin.Events.Set.Reminder"].Value" error="@Err("Reminder")">
+                    <input id="es-remind" name="reminderMinutes" type="number" min="1" max="1440" required value="@f.ReminderMinutes" />
+                </kc-field>
+                <kc-field label="@L["Admin.Events.Set.Days"].Value" error="@Err("Days")">
+                    <input id="es-days" name="calendarDays" type="number" min="1" max="60" required value="@f.CalendarDays" />
+                </kc-field>
+                <kc-field label="@L["Admin.Events.Set.Reset"].Value" error="@Err("Reset")">
+                    <input id="es-reset" name="dailyReset" type="time" dir="ltr" required value="@f.DailyReset" />
+                </kc-field>
+                <kc-field label="@L["Admin.Events.Set.Reliability"].Value" error="@Err("Reliability")">
+                    <input id="es-rel" name="reliabilityMinEvents" type="number" min="1" max="100" required value="@f.ReliabilityMinEvents" />
+                </kc-field>
+                <div class="kc-form-wide">
+                    <kc-check kind="switch" id="es-captcha" name="recaptcha" value="true" checked="@f.Recaptcha" label="@L["Admin.Events.Set.Recaptcha"].Value" />
+                </div>
+                <div class="kc-form-wide">
+                    <kc-field label="@L["Admin.Events.Set.Intro"].Value" hint="@L["Admin.Events.Set.IntroHelp"].Value" error="@Err("Intro")">
+                        <textarea id="es-intro" name="intro" dir="auto" rows="2" maxlength="@AdminEventsController.MaxIntro">@f.Intro</textarea>
+                    </kc-field>
+                </div>
+                <div class="admin-actionbar">
+                    <button type="submit" kc-button="primary">@L["Admin.Settings.Save"]</button>
+                </div>
+            </form>
+        </div>
+    </details>
 </div>
 </div>

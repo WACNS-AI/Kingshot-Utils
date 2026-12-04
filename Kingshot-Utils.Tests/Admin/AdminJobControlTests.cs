@@ -193,8 +193,10 @@ public class AdminJobControlTests
         Assert.True((await settings.GetAsync()).RosterSyncPaused);
 
         html = await (await owner.GetAsync("/admin/gift-redeem")).Content.ReadAsStringAsync();
-        var box = html[html.IndexOf("id=\"gr-sync-paused\"", StringComparison.Ordinal)..];
-        Assert.Contains("checked", box[..box.IndexOf('>', StringComparison.Ordinal)]);
+        // The switch component writes its attributes in alphabetical order, so "checked" comes before the id: read the whole tag.
+        var at = html.IndexOf("id=\"gr-sync-paused\"", StringComparison.Ordinal);
+        var tagStart = html.LastIndexOf("<input", at, StringComparison.Ordinal);
+        Assert.Contains("checked", html[tagStart..html.IndexOf('>', at)]);
 
         // Unticked: only the hidden field arrives.
         await owner.PostFormPairsAsync(

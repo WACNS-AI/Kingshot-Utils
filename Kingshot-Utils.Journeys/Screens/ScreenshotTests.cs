@@ -39,6 +39,13 @@ public sealed class ScreenshotTests(JourneySite site, Browser browser)
         Directory.CreateDirectory(folder);
 
         var targets = ScreenList.Read(Path.Combine(AppContext.BaseDirectory, "Screens", "screens.txt"));
+        // SCREENS_MATCH narrows a run to the lines that contain one of the comma-separated texts (a redesign of one group re-captures only that group).
+        var only = Environment.GetEnvironmentVariable("SCREENS_MATCH");
+        if (!string.IsNullOrWhiteSpace(only))
+        {
+            var parts = only.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            targets = targets.Where(t => parts.Any(part => t.Path.Contains(part, StringComparison.Ordinal))).ToList();
+        }
         var values = PlaceholderValues(site.Seeded);
         var written = new List<(ScreenList.Target Target, string Slug, int Width, string Language, string File)>();
 
@@ -92,6 +99,10 @@ public sealed class ScreenshotTests(JourneySite site, Browser browser)
             ["kid"] = SeededSite.KingdomId.ToString(System.Globalization.CultureInfo.InvariantCulture),
             ["tag"] = SeededSite.AllianceTag,
             ["code"] = seeded.SignupCode,
+            ["eventid"] = seeded.EventId.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ["signupid"] = seeded.SignupId.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ["huntid"] = seeded.HuntId.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ["codeid"] = seeded.GiftCodeId.ToString(System.Globalization.CultureInfo.InvariantCulture),
         };
 
     /// <summary>Signs the visitor in for a <c>user:</c> or <c>owner:</c> line; a guest line is left as it is.</summary>
