@@ -11,6 +11,7 @@ public static class AdminSiteServiceCollectionExtensions
         services.AddScoped<AdminOverviewStore>();
         services.AddScoped<AdminOverviewService>();
         services.AddScoped<JobControl>();
+        services.AddSingleton<BannedUserStore>();
         return services;
     }
 }
