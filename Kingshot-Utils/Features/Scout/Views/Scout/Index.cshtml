@@ -29,7 +29,7 @@
 {
     <h2 class="kc-section-title" id="lookup-title">@L["Players.LookupTitle"]</h2>
     <section class="kc-panel sc-panel" aria-labelledby="lookup-title">
-        <partial name="~/Views/Players/_LookupForm.cshtml" model="new LookupFormVm(Model.Players.LookupInput, Model.Players.LookupInvalid)" />
+        <partial name="~/Features/Players/Views/Players/_LookupForm.cshtml" model="new LookupFormVm(Model.Players.LookupInput, Model.Players.LookupInvalid)" />
     </section>
 
     @if (Model.ComparePlayers)
@@ -37,7 +37,7 @@
         <details class="kc-panel kc-fold sc-fold"@(playersCompareOpen ? " open" : "")>
             <partial name="Kc/_FoldHead" model='(L["Players.CompareTitle"].Value, (string?)null)' />
             <div class="kc-fold-body">
-                <partial name="~/Views/Players/_CompareForm.cshtml" model="new LookupFormVm(Model.Players.CompareInput, Model.Players.CompareInvalid)" />
+                <partial name="~/Features/Players/Views/Players/_CompareForm.cshtml" model="new LookupFormVm(Model.Players.CompareInput, Model.Players.CompareInvalid)" />
             </div>
         </details>
     }
@@ -46,13 +46,13 @@ else if (Model.Type == "alliances")
 {
     <h2 class="kc-section-title" id="search-title">@L["Alliances.LookupTitle"]</h2>
     <section class="kc-panel sc-panel" aria-labelledby="search-title">
-        <partial name="~/Views/Alliances/_SearchForm.cshtml" model="@((string?)null)" />
+        <partial name="~/Features/Alliances/Views/Alliances/_SearchForm.cshtml" model="@((string?)null)" />
     </section>
 
     <details class="kc-panel kc-fold sc-fold"@(allianceLookupOpen ? " open" : "")>
         <partial name="Kc/_FoldHead" model='(L["Scout.Fold.ExactLookup"].Value, (string?)null)' />
         <div class="kc-fold-body">
-            <partial name="~/Views/Alliances/_LookupForm.cshtml" model="Model.Alliances" />
+            <partial name="~/Features/Alliances/Views/Alliances/_LookupForm.cshtml" model="Model.Alliances" />
         </div>
     </details>
 
@@ -61,7 +61,7 @@ else if (Model.Type == "alliances")
         <details class="kc-panel kc-fold sc-fold" id="compare"@(allianceCompareOpen ? " open" : "")>
             <partial name="Kc/_FoldHead" model='(L["Alliances.CompareTitle"].Value, (string?)null)' />
             <div class="kc-fold-body">
-                <partial name="~/Views/Alliances/_CompareForm.cshtml" model="Model.Alliances" />
+                <partial name="~/Features/Alliances/Views/Alliances/_CompareForm.cshtml" model="Model.Alliances" />
             </div>
         </details>
     }
@@ -70,7 +70,7 @@ else
 {
     <h2 class="kc-section-title" id="go-title">@L["Kingdoms.GoTitle"]</h2>
     <section class="kc-panel sc-panel" aria-labelledby="go-title">
-        <partial name="~/Views/Scout/_KingdomGo.cshtml" model="Model" />
+        <partial name="~/Features/Scout/Views/Scout/_KingdomGo.cshtml" model="Model" />
         <a kc-button="ghost" class="sc-browse" href="/kingdoms">@L["Scout.Jump.Browse"]</a>
     </section>
 }

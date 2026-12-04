@@ -267,5 +267,5 @@
 
 @if (long.TryParse(p.GovernorId, NumberStyles.None, CultureInfo.InvariantCulture, out var historyGid))
 {
-    <partial name="~/Views/Scout/_HistoryFold.cshtml" model='new HistoryFoldVm(Model.OpenHistory, "player", GovernorId: historyGid, Uid: p.Uid)' />
+    <partial name="~/Features/Scout/Views/Scout/_HistoryFold.cshtml" model='new HistoryFoldVm(Model.OpenHistory, "player", GovernorId: historyGid, Uid: p.Uid)' />
 }
