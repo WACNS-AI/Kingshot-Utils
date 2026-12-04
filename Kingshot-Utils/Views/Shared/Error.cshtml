@@ -1,13 +1,16 @@
 @model ErrorViewModel
 @{
     ViewData["Title"] = L["Error.Title"].Value;
+    ViewData[PageWidth.Key] = PageWidth.Reading;
+    Func<object?, IHtmlContent> code =
+        @<text>
+            <p class="kc7-status-code" aria-hidden="true">@Context.Response.StatusCode</p>
+            <p class="meta">@L["Kc7.Status.Code", Context.Response.StatusCode]</p>
+        </text>;
 }
 
 <div class="kc7-status kc-hero" data-status-page="error">
-    <p class="kc7-status-code" aria-hidden="true">@Context.Response.StatusCode</p>
-    <p class="meta">@L["Kc7.Status.Code", Context.Response.StatusCode]</p>
-    <h1 class="page-title">@L["Error.Title"]</h1>
-    <p class="lede">@L["Error.Body"]</p>
+    <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Error.Title"].Value) { Above = code(null), Lede = L["Error.Body"].Value }' />
 
     @if (Model.ShowRequestId)
     {

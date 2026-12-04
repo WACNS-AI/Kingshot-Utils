@@ -124,6 +124,19 @@ public sealed class EveryRouteTests(EveryRouteSite env) : IClassFixture<EveryRou
         Assert.True(Regex.Count(html, @"<h1[\s>]") == 1, $"{where}: {Regex.Count(html, @"<h1[\s>]")} <h1> elements, expected 1");
         Assert.True(Regex.Count(html, @"<main[\s>]") == 1, $"{where}: {Regex.Count(html, @"<main[\s>]")} <main> elements, expected 1");
         Assert.True(!html.Contains("bootstrap", StringComparison.OrdinalIgnoreCase) && !html.Contains("data-bs-"), $"{where}: the page still refers to the CSS framework");
+        // The canonical address is the page's own path on this host, never its query.
+        var path = RouteCatalog.UrlFor(sample, env.Site).Split('?')[0];
+        var canonical = Regex.Matches(html, @"<link rel=""canonical"" href=""([^""]*)""/>").Select(m => m.Groups[1].Value).ToList();
+        Assert.True(
+            canonical.Count == 1 && canonical[0] == "http://localhost" + path,
+            $"{where}: canonical {string.Join(", ", canonical)}, expected one http://localhost{path}"
+        );
+        // Every page outside the owner's admin shell opens with the page header, which holds its h1.
+        if (!InAdminShell(template))
+            Assert.True(
+                Regex.IsMatch(html, @"<header class=""kc-page-head[^""]*"">(?:(?!</header>).)*<h1 class=""kc-page-title""", RegexOptions.Singleline),
+                $"{where}: the h1 is not in the page header (Kc/_PageHeader)"
+            );
         var dir = culture == "ar" ? "rtl" : "ltr";
         var tag = Regex.Match(html, @"<html[^>]*>").Value;
         Assert.True(
@@ -131,6 +144,9 @@ public sealed class EveryRouteTests(EveryRouteSite env) : IClassFixture<EveryRou
             $"{where}: expected lang=\"{culture}\" dir=\"{dir}\" on <html>, found: {tag}"
         );
     }
+
+    /// <summary>Pages drawn in the owner's admin shell (its h1 comes from the admin nav); the owner sign-in is not one of them.</summary>
+    private static bool InAdminShell(string template) => template.StartsWith("admin", StringComparison.Ordinal) && template != "admin/login";
 
     [Theory]
     [MemberData(nameof(NonHtmlRoutes))]

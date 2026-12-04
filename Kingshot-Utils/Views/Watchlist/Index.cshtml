@@ -11,13 +11,11 @@
 
 <section class="kc-hero kc-rise" aria-labelledby="watch-title">
     <span class="kc-sheen" aria-hidden="true"></span>
-    <h1 class="page-title" id="watch-title">@L["Watchlist.Title"]</h1>
-    <p class="lede">@L["Watchlist.Lede"]</p>
-    <p class="kc-feed-meta" data-watchlist-summary>@string.Format(inv, L["Watchlist.Hero.Summary"].Value!, Model.Alliances.Total, Model.Players.Total)</p>
-    @if (quiet)
-    {
-        <a class="kc-btn kc-btn--ghost" href="/history/quiet" data-quiet-link>@L["Quiet.Title"]</a>
+    @{
+        Func<object?, IHtmlContent> summary = @<p class="kc-feed-meta" data-watchlist-summary>@string.Format(inv, L["Watchlist.Hero.Summary"].Value!, Model.Alliances.Total, Model.Players.Total)</p>;
+        Func<object?, IHtmlContent> quietLink = @<a class="kc-btn kc-btn--ghost" href="/history/quiet" data-quiet-link>@L["Quiet.Title"]</a>;
     }
+    <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Watchlist.Title"].Value) { TitleId = "watch-title", Lede = L["Watchlist.Lede"].Value, Below = summary(null), Actions = quiet ? quietLink(null) : null }' />
 </section>
 
 @if (Model.Alliances.Total == 0 && Model.Players.Total == 0)

@@ -3,12 +3,12 @@
 @model RemovePlayerFormVm
 @{
     ViewData["Title"] = L["RemovePlayer.Title"].Value;
+    ViewData[PageWidth.Key] = PageWidth.Reading;
 }
 
 <article class="kc7-legal" aria-labelledby="remove-title">
     <section class="kc-hero" aria-labelledby="remove-title">
-        <h1 id="remove-title" class="page-title">@L["RemovePlayer.Title"]</h1>
-        <p>@L["RemovePlayer.Intro"]</p>
+        <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["RemovePlayer.Title"].Value) { TitleId = "remove-title", Lede = L["RemovePlayer.Intro"].Value }' />
     </section>
 
     @if (Model.Sent)

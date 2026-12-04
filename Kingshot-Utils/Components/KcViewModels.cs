@@ -6,18 +6,39 @@ namespace Kingshot_Utils.Components;
 /// <summary>
 /// What <c>Views/Shared/Kc/_PageHeader</c> shows at the top of a page: an optional eyebrow (where you are), the page's single
 /// <c>h1</c>, an optional lede, optional actions on the end side, and the data-age line of a page that shows game data.
-/// <see cref="LedeContent"/> replaces <see cref="Lede"/> when the lede carries links.
+/// <see cref="LedeContent"/> replaces <see cref="Lede"/> when the lede carries links; <see cref="TitleContent"/> replaces
+/// <see cref="Title"/> when the title carries markup (a game name, a copy button). <see cref="Media"/> (a picture) sits at the
+/// start of the header and <see cref="Below"/> (meta lines, chips, a switch) follows the lede inside the title column.
+/// <see cref="Above"/> is a line above the title: a way back up (a link to the parent page) or a live state.
 /// </summary>
 public sealed record PageHeaderVm(string Title)
 {
+    public IHtmlContent? Above { get; init; }
     public string? Eyebrow { get; init; }
+    public IHtmlContent? TitleContent { get; init; }
+
+    /// <summary>The h1's <c>dir</c>, e.g. <c>auto</c> for a title that is a player's own name.</summary>
+    public string? TitleDir { get; init; }
+
     public string? Lede { get; init; }
     public IHtmlContent? LedeContent { get; init; }
+    public IHtmlContent? Media { get; init; }
+    public IHtmlContent? Below { get; init; }
     public IHtmlContent? Actions { get; init; }
     public DataStatusVm? Status { get; init; }
 
     /// <summary>The h1's id, for an <c>aria-labelledby</c> elsewhere on the page.</summary>
     public string TitleId { get; init; } = "page-title";
+}
+
+/// <summary>
+/// The two page widths (DESIGN.md, Layout). A reading page sets <c>ViewData[PageWidth.Key] = PageWidth.Reading</c> and sits in
+/// the 48rem column; every other page is a data page at the content maximum.
+/// </summary>
+public static class PageWidth
+{
+    public const string Key = "PageWidth";
+    public const string Reading = "reading";
 }
 
 /// <summary>The quiet pictures an empty state can show; each is a 24px line icon.</summary>

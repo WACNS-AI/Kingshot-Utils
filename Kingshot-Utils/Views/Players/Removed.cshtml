@@ -1,9 +1,9 @@
 @{
     ViewData["Title"] = L["Players.Removed.Title"].Value;
+    ViewData[PageWidth.Key] = PageWidth.Reading;
+    Func<object?, IHtmlContent> home = @<a class="kc-btn kc-btn--ghost" href="~/">@L["Error.Home"]</a>;
 }
 
 <section class="kc-panel kc-panel--gold" data-player-removed>
-    <h1 class="page-title">@L["Players.Removed.Title"]</h1>
-    <p class="lede">@L["Players.Removed.Body"]</p>
-    <p><a class="kc-btn kc-btn--ghost" href="~/">@L["Error.Home"]</a></p>
+    <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Players.Removed.Title"].Value) { Lede = L["Players.Removed.Body"].Value, Actions = home(null) }' />
 </section>

@@ -3,10 +3,11 @@
 @{
     ViewData["Title"] = L["Auth.EmailInUse.Title"].Value;
     var usable = Model.ExistingProviders.Where(p => Model.EnabledProviders.Contains(p)).ToList();
+    ViewData[PageWidth.Key] = PageWidth.Reading;
 }
 
 <section class="kc7-signin kc-hero" aria-labelledby="signin-title" data-email-in-use>
-    <h1 id="signin-title" class="page-title">@L["Auth.EmailInUse.Title"]</h1>
+    <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Auth.EmailInUse.Title"].Value) { TitleId = "signin-title" }' />
 
     <div class="notice notice--warn" role="status">
         <span class="notice-swatch" aria-hidden="true"></span>

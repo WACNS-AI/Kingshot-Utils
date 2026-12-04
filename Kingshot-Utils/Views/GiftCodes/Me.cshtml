@@ -22,9 +22,10 @@
     <partial name="_RecaptchaScript" model="Model.Recaptcha" />
 }
 
-<h1 class="page-title">@L["GiftCodes.Me.Title"]</h1>
-<p class="lede">@L["GiftCodes.Me.Lede"]</p>
-<p class="meta"><a href="/gift-codes">@L["GiftCodes.Me.BackToList"]</a></p>
+@{
+    Func<object?, IHtmlContent> back = @<a href="/gift-codes">@L["GiftCodes.Me.BackToList"]</a>;
+}
+<partial name="Kc/_PageHeader" model='new PageHeaderVm(L["GiftCodes.Me.Title"].Value) { Above = back(null), Lede = L["GiftCodes.Me.Lede"].Value }' />
 
 @if (Model.Run is { } run)
 {
