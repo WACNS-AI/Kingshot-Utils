@@ -220,11 +220,10 @@ every component in every theme (exists today, rebuilt).
 - **Theme preference:** new table `user_preference (user_id, theme)`. Signed in: the account wins and the cookie is
   rewritten to match on sign-in and on change. Signed out: the cookie. Neither: the site default.
 - **Site-wide search page:** `/search?q=` is in scope (the no-JS fallback for spotlight).
-- **`main` keeps moving (owner: "No, keep both going").** Page and design work continues on `main` in the old look
-  while v2 is built. Every day a "sync" task merges `main` into `v2`. Any view or CSS that changed on `main` since the
-  last sync is redone in the Aurora language in that same sync PR (a ported view must match `main`'s behaviour and
-  markup hooks). A view already moved to v2 takes `main`'s logic changes and keeps v2's look. The final `v2` → `main`
-  PR starts with one last sync.
+- **Page freeze on `main` (owner: "freeze pages").** Until v2 lands, no view, layout, CSS or front-end script changes
+  go to `main`; bug fixes and back-end work (services, jobs, data, migrations) continue there as usual. A page bug that
+  must be fixed live is fixed on `main` minimally and the same fix is carried into v2. Every day a "sync" task merges
+  `main` into `v2`, so back-end changes never drift; the final `v2` → `main` PR starts with one last sync.
 - **Migrations:** numbered from the current highest on `main` at the time each PR is opened; the merge of `main` into
   `v2` resolves clashes by renumbering the `v2` one.
 
