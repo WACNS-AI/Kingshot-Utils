@@ -230,12 +230,6 @@ if (moreSheet) {
             moreSheet.open = false;
         }
     });
-    document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && moreSheet.open) {
-            moreSheet.open = false;
-            moreSheet.querySelector("summary").focus();
-        }
-    });
 }
 
 // --- Menus (top tabs, account button): native popovers, opened and closed by the browser. Added here: aria-expanded follows
@@ -269,6 +263,12 @@ pops.forEach((pop) => {
     if (!button) {
         return;
     }
+    // The markup leaves aria-expanded out (a button without script keeps the state the browser gives it): say it from the real state.
+    let isOpen = false;
+    try {
+        isOpen = pop.matches(":popover-open");
+    } catch (e) { /* no popover support: closed */ }
+    button.setAttribute("aria-expanded", isOpen ? "true" : "false");
     pop.addEventListener("toggle", (e) => {
         // The button says whether its menu is open, as a disclosure button does.
         button.setAttribute("aria-expanded", e.newState === "open" ? "true" : "false");
@@ -284,18 +284,30 @@ pops.forEach((pop) => {
     });
 });
 
-// --- Confirm (details.kc-confirm): Escape backs out of an open one (delegated, so swapped-in ones work), focus back on its button. ---
+// --- Escape: one press backs out of one thing, the innermost. The More sheet first; an open menu is closed by the browser itself
+// (nothing else closes with it); then a confirm (details.kc-confirm, delegated so swapped-in ones work): the one holding the
+// focus, else the last one open. Focus goes back to the confirm's button. An Escape another script already used is left alone. ---
 document.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape") {
+    if (e.key !== "Escape" || e.defaultPrevented) {
         return;
     }
-    document.querySelectorAll("details.kc-confirm[open]").forEach((confirm) => {
+    if (moreSheet && moreSheet.open) {
+        moreSheet.open = false;
+        moreSheet.querySelector("summary").focus();
+        return;
+    }
+    if (Array.prototype.some.call(pops, (pop) => pop.matches(":popover-open"))) {
+        return;
+    }
+    const open = Array.prototype.slice.call(document.querySelectorAll("details.kc-confirm[open]"));
+    const confirm = open.find((c) => c.contains(document.activeElement)) || open[open.length - 1];
+    if (confirm) {
         const hadFocus = confirm.contains(document.activeElement);
         confirm.open = false;
         if (hadFocus) {
             confirm.querySelector("summary").focus();
         }
-    });
+    }
 });
 
 // A folded group (admin-fold, kc-fold) opens when one of its fields fails validation, so the browser can show it.

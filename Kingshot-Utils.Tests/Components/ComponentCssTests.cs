@@ -77,6 +77,18 @@ public class ComponentCssTests
         Assert.Matches(@"outline:\s*2px solid var\(--ks-focus\)", block);
     }
 
+    [Theory]
+    [InlineData(".btn:focus-visible")]
+    [InlineData(".form-check-input:focus-visible")]
+    public void Legacy_buttons_and_checkboxes_use_the_site_focus_ring(string selector)
+    {
+        var controls = SiteCssTests.Source("02-controls.css");
+        var block = Regex.Match(controls, Regex.Escape(selector) + @"\s*\{([^}]*)\}").Groups[1].Value;
+        Assert.Matches(@"outline:\s*2px solid var\(--ks-focus\)", block);
+        Assert.Matches(@"outline-offset:\s*2px", block);
+        Assert.DoesNotContain("--btn-focus-box-shadow", block); // not the framework's translucent ring
+    }
+
     [Fact]
     public void Control_edge_holds_three_to_one_on_the_ground_and_both_panels()
     {
