@@ -22,7 +22,6 @@
   }
 
   main[aria-busy="true"] .panel::before,
-  main[aria-busy="true"] .home-card::before,
   main[aria-busy="true"] .stat-strip::before {
     animation: none;
   }

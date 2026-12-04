@@ -37,17 +37,18 @@
 @if (!Model.Configured)
 {
     <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Home.SearchTitle"].Value)' />
-    <div class="notice notice--info home-setup kc-panel" data-state="not-configured">
-        <span class="notice-swatch" aria-hidden="true"></span>
-        @if (Visitor.IsOwner)
-        {
-            <p class="notice-text">@L["Home.NotConfigured"] <a href="/admin">@L["Home.SetUpLink"]</a></p>
-        }
-        else
-        {
-            <p class="notice-text">@L["Home.NotConfiguredVisitor"]</p>
-        }
-    </div>
+    @if (Visitor.IsOwner)
+    {
+        <div data-state="not-configured">
+            <partial name="Kc/_Notice" model='new NoticeVm(NoticeTone.Info, L["Home.NotConfigured"].Value) { ActionText = L["Home.SetUpLink"].Value, ActionHref = "/admin" }' />
+        </div>
+    }
+    else
+    {
+        <div data-state="not-configured">
+            <partial name="Kc/_Notice" model='new NoticeVm(NoticeTone.Info, L["Home.NotConfiguredVisitor"].Value)' />
+        </div>
+    }
 
     @await Component.InvokeAsync("GameCalendar")
 
@@ -58,47 +59,47 @@
         </div>
     }
 
-    <div class="home-search">
+    <div class="kc-home-search">
         <section class="kc-panel" aria-labelledby="find-player">
-            <h2 id="find-player" class="panel-title">@L["Home.SearchPlayer"]</h2>
-            <form class="id-form" method="get" action="/players/lookup" role="search">
-                <label class="form-label" for="home-player">@L["Players.IdOrName"]</label>
-                <div class="id-form-row">
-                    <input class="form-control" id="home-player" name="id" type="text" data-suggest-url="/players/suggest"
+            <div class="kc-panel-head"><h2 id="find-player" class="kc-panel-title">@L["Home.SearchPlayer"]</h2></div>
+            <form class="kc-find" method="get" action="/players/lookup" role="search">
+                <label class="kc-field-label" for="home-player">@L["Players.IdOrName"]</label>
+                <div class="kc-find-row id-form-row">
+                    <input class="kc-input" id="home-player" name="id" type="text" data-suggest-url="/players/suggest"
                            autocomplete="off" spellcheck="false" dir="auto" maxlength="100" required />
-                    <button type="submit" class="btn btn-primary">@L["Players.LookupSubmit"]</button>
+                    <button type="submit" kc-button="primary">@L["Players.LookupSubmit"]</button>
                 </div>
             </form>
         </section>
 
         <section class="kc-panel" aria-labelledby="find-alliance">
-            <h2 id="find-alliance" class="panel-title">@L["Home.SearchAlliance"]</h2>
-            <form class="id-form" method="get" action="/alliances/lookup" role="search">
-                <div class="alliance-fields">
-                    <div class="alliance-field alliance-field--kid">
-                        <label class="form-label" for="home-alliance-kid">@L["Alliances.KingdomId"]</label>
-                        <input class="form-control num" id="home-alliance-kid" name="kid" type="text" inputmode="numeric"
+            <div class="kc-panel-head"><h2 id="find-alliance" class="kc-panel-title">@L["Home.SearchAlliance"]</h2></div>
+            <form class="kc-find" method="get" action="/alliances/lookup" role="search">
+                <div class="kc-find-fields">
+                    <div>
+                        <label class="kc-field-label" for="home-alliance-kid">@L["Alliances.KingdomId"]</label>
+                        <input class="kc-input num" id="home-alliance-kid" name="kid" type="text" inputmode="numeric"
                                autocomplete="off" spellcheck="false" dir="ltr" maxlength="12" required />
                     </div>
-                    <div class="alliance-field">
-                        <label class="form-label" for="home-alliance-tag">@L["Alliances.Tag"]</label>
-                        <input class="form-control num" id="home-alliance-tag" name="tag" type="text" autocomplete="off"
+                    <div>
+                        <label class="kc-field-label" for="home-alliance-tag">@L["Alliances.Tag"]</label>
+                        <input class="kc-input num" id="home-alliance-tag" name="tag" type="text" autocomplete="off"
                                autocapitalize="off" spellcheck="false" dir="ltr" maxlength="24" required />
                     </div>
                 </div>
-                <button type="submit" class="btn btn-primary id-form-submit">@L["Alliances.LookupSubmit"]</button>
+                <button type="submit" kc-button="primary">@L["Alliances.LookupSubmit"]</button>
             </form>
             <partial name="~/Views/Alliances/_SearchForm.cshtml" model="@((string?)null)" />
         </section>
 
         <section class="kc-panel" aria-labelledby="find-kingdom">
-            <h2 id="find-kingdom" class="panel-title">@L["Home.SearchKingdom"]</h2>
-            <form class="id-form" method="get" action="/kingdoms/go" role="search">
-                <label class="form-label" for="home-kingdom">@L["Kingdoms.GoLabel"]</label>
-                <div class="id-form-row">
-                    <input class="form-control num" id="home-kingdom" name="kid" type="text" inputmode="numeric"
+            <div class="kc-panel-head"><h2 id="find-kingdom" class="kc-panel-title">@L["Home.SearchKingdom"]</h2></div>
+            <form class="kc-find" method="get" action="/kingdoms/go" role="search">
+                <label class="kc-field-label" for="home-kingdom">@L["Kingdoms.GoLabel"]</label>
+                <div class="kc-find-row">
+                    <input class="kc-input num" id="home-kingdom" name="kid" type="text" inputmode="numeric"
                            autocomplete="off" spellcheck="false" dir="ltr" maxlength="12" required />
-                    <button type="submit" class="btn btn-primary">@L["Kingdoms.GoSubmit"]</button>
+                    <button type="submit" kc-button="primary">@L["Kingdoms.GoSubmit"]</button>
                 </div>
             </form>
         </section>
@@ -109,7 +110,7 @@
 @{
     // A signed-in visitor is told whose kingdom this is (theirs or the site's) and where to change it.
     Func<object?, IHtmlContent> whose =
-        @<p class="meta home-whose" data-home-personal="@(Model.Personal ? "true" : "false")">
+        @<p class="kc-home-whose" data-home-personal="@(Model.Personal ? "true" : "false")">
             @L[Model.Personal ? "Home.Whose.Yours" : "Home.Whose.Site", Inv(Model.Kid!.Value)]
             <a href="/account#acct-home">@L[Model.Personal ? "Home.Whose.Change" : "Home.Whose.Set"]</a>
         </p>;
@@ -130,13 +131,13 @@
 }
 @if (canLookUp)
 {
-    <section class="kc-panel home-find" aria-label="@L["Home.FindTitle"]" data-home-find>
-        <form class="id-form" method="get" action="/players/lookup" role="search">
+    <section class="kc-panel kc-home-find" aria-label="@L["Home.FindTitle"]" data-home-find>
+        <form class="kc-find" method="get" action="/players/lookup" role="search">
             <label class="visually-hidden" for="home-find">@L["Players.IdOrName"]</label>
-            <div class="id-form-row">
-                <input class="form-control" id="home-find" name="id" type="search" autocomplete="off" spellcheck="false" dir="auto"
+            <div class="kc-find-row id-form-row">
+                <input class="kc-input" id="home-find" name="id" type="search" autocomplete="off" spellcheck="false" dir="auto"
                        maxlength="100" required placeholder="@L["Home.FindPlaceholder"]" data-suggest-url="/players/suggest" />
-                <button type="submit" class="btn btn-primary">@L["Players.LookupSubmit"]</button>
+                <button type="submit" kc-button="primary">@L["Players.LookupSubmit"]</button>
             </div>
         </form>
     </section>
