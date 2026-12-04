@@ -727,7 +727,7 @@ public class RedeemPagesTests
     }
 
     [Fact]
-    public async Task Connections_list_is_a_fold_closed_until_a_connection_is_resting()
+    public async Task Connections_list_is_a_fold_closed_past_the_fold_limit_until_a_connection_is_resting()
     {
         using var env = new RedeemEnv();
         var protector = env.Get<ISecretProtector>();
@@ -749,6 +749,10 @@ public class RedeemPagesTests
             return html[start..(html.IndexOf('>', at) + 1)];
         }
 
+        // A short list (three connections, under the default limit of ten) stays open.
+        Assert.Contains(" open", FoldTag(await (await owner.GetAsync("/admin/gift-redeem")).Content.ReadAsStringAsync()));
+
+        await env.Configure(c => c with { ListFoldRows = 2 });
         var calm = FoldTag(await (await owner.GetAsync("/admin/gift-redeem")).Content.ReadAsStringAsync());
         Assert.Contains("id=\"redeem-exits\"", calm);
         Assert.DoesNotContain(" open", calm);
