@@ -1,4 +1,4 @@
-using Kingshot_Utils.BearHunt;
+using Kingshot_Utils.Features.BearHunt;
 using Kingshot_Utils.History;
 
 namespace Kingshot_Utils.Tests.BearHunt;
