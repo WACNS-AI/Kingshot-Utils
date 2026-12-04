@@ -7,9 +7,7 @@
 }
 
 <article class="kc7-legal" aria-labelledby="remove-title">
-    <section class="kc-hero" aria-labelledby="remove-title">
-        <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["RemovePlayer.Title"].Value) { TitleId = "remove-title", Lede = L["RemovePlayer.Intro"].Value }' />
-    </section>
+    <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["RemovePlayer.Title"].Value) { TitleId = "remove-title", Lede = L["RemovePlayer.Intro"].Value }' />
 
     @if (Model.Sent)
     {
@@ -20,52 +18,28 @@
     }
     else
     {
-        <section class="kc-panel" aria-labelledby="remove-what-title">
-            <h2 id="remove-what-title" class="section-head">@L["RemovePlayer.What.Title"]</h2>
+        <section class="kc-panel kc-stack" aria-labelledby="remove-what-title">
+            <header class="kc-panel-head"><h2 id="remove-what-title" class="kc-panel-title">@L["RemovePlayer.What.Title"]</h2></header>
             <p>@L["RemovePlayer.What.Body"]</p>
         </section>
 
-        <section class="kc-panel" aria-label="@L["RemovePlayer.Title"]">
-        <form class="removal-form" method="post" action="/privacy/remove-player" novalidate data-removal-form>
+        <form class="kc-panel kc-acct-form" method="post" action="/privacy/remove-player" novalidate data-removal-form aria-label="@L["RemovePlayer.Title"]">
             @Html.AntiForgeryToken()
-            <div class="removal-field">
-                <label class="form-label" for="rm-id">@L["RemovePlayer.GovernorId"]</label>
-                <input class="form-control@(Model.GovernorIdInvalid ? " is-invalid" : "")" id="rm-id" name="governorId" type="text"
-                       inputmode="numeric" autocomplete="off" spellcheck="false" dir="ltr" maxlength="20" required
-                       value="@Model.GovernorId" aria-invalid="@(Model.GovernorIdInvalid ? "true" : null)"
-                       aria-describedby="@(Model.GovernorIdInvalid ? "rm-id-error" : null)" />
-                @if (Model.GovernorIdInvalid)
-                {
-                    <p class="field-error" id="rm-id-error" data-validation="GovernorId">@L["Validation.GovernorId"]</p>
-                }
+            <kc-field label="@L["RemovePlayer.GovernorId"]" error="@(Model.GovernorIdInvalid ? L["Validation.GovernorId"].Value : null)">
+                <input id="rm-id" name="governorId" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" dir="ltr"
+                       maxlength="20" required value="@Model.GovernorId" />
+            </kc-field>
+            <kc-field label="@L["RemovePlayer.Reason"]" hint="@L["RemovePlayer.ReasonHelp"]" error="@(Model.ReasonInvalid ? L["RemovePlayer.Error.Reason"].Value : null)">
+                <textarea id="rm-reason" name="reason" dir="auto" rows="4" maxlength="@PlayerRemovals.MaxReason" required>@Model.Reason</textarea>
+            </kc-field>
+            <kc-field label="@L["RemovePlayer.Contact"]" hint="@L["RemovePlayer.ContactHelp"]" error="@(Model.ContactInvalid ? L["RemovePlayer.Error.Contact"].Value : null)">
+                <input id="rm-contact" name="contact" type="text" autocomplete="email" dir="auto" maxlength="@PlayerRemovals.MaxContact" value="@Model.Contact" />
+            </kc-field>
+            <div class="kc-actions">
+                <button type="submit" kc-button="primary">@L["RemovePlayer.Submit"]</button>
             </div>
-            <div class="removal-field">
-                <label class="form-label" for="rm-reason">@L["RemovePlayer.Reason"]</label>
-                <textarea class="form-control@(Model.ReasonInvalid ? " is-invalid" : "")" id="rm-reason" name="reason" dir="auto" rows="4"
-                          maxlength="@PlayerRemovals.MaxReason" required aria-invalid="@(Model.ReasonInvalid ? "true" : null)"
-                          aria-describedby="rm-reason-help@(Model.ReasonInvalid ? " rm-reason-error" : "")">@Model.Reason</textarea>
-                <p class="meta field-help" id="rm-reason-help">@L["RemovePlayer.ReasonHelp"]</p>
-                @if (Model.ReasonInvalid)
-                {
-                    <p class="field-error" id="rm-reason-error" data-validation="Reason">@L["RemovePlayer.Error.Reason"]</p>
-                }
-            </div>
-            <div class="removal-field">
-                <label class="form-label" for="rm-contact">@L["RemovePlayer.Contact"]</label>
-                <input class="form-control@(Model.ContactInvalid ? " is-invalid" : "")" id="rm-contact" name="contact" type="text"
-                       autocomplete="email" dir="auto" maxlength="@PlayerRemovals.MaxContact" value="@Model.Contact"
-                       aria-invalid="@(Model.ContactInvalid ? "true" : null)"
-                       aria-describedby="rm-contact-help@(Model.ContactInvalid ? " rm-contact-error" : "")" />
-                <p class="meta field-help" id="rm-contact-help">@L["RemovePlayer.ContactHelp"]</p>
-                @if (Model.ContactInvalid)
-                {
-                    <p class="field-error" id="rm-contact-error" data-validation="Contact">@L["RemovePlayer.Error.Contact"]</p>
-                }
-            </div>
-            <button type="submit" class="kc-btn kc7-submit">@L["RemovePlayer.Submit"]</button>
         </form>
-        </section>
     }
 
-    <p class="meta"><a href="~/privacy">@L["DeleteData.BackToPrivacy"]</a></p>
+    <p class="kc-small"><a href="~/privacy">@L["DeleteData.BackToPrivacy"]</a></p>
 </article>

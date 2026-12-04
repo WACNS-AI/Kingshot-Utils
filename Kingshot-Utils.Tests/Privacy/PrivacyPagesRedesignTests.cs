@@ -59,7 +59,7 @@ public class PrivacyPagesRedesignTests
         var html = await Body(await new UserSession(f).GetAsync("/privacy"));
 
         Assert.Contains("href=\"/privacy/delete-data\"", html);
-        Assert.Matches(new Regex("<a class=\"kc-btn kc-btn--ghost\" href=\"/privacy/delete-data\""), html);
+        Assert.Matches(new Regex("<a [^>]*kc-btn kc-btn--secondary[^>]*href=\"/privacy/delete-data\"|<a [^>]*href=\"/privacy/delete-data\"[^>]*kc-btn kc-btn--secondary"), html);
     }
 
     [Fact]
@@ -124,8 +124,11 @@ public class PrivacyPagesRedesignTests
 
         Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
         var html = await Body(res);
-        Assert.Contains("data-validation=\"Reason\"", html);
-        Assert.Contains("aria-invalid=\"true\"", html);
+        // The reason box says it needs attention and the error sits under it; the id box, which was fine, does not.
+        var reason = Regex.Match(html, "<textarea[^>]*name=\"reason\"[^>]*>").Value;
+        Assert.Contains("aria-invalid=\"true\"", reason);
+        Assert.Contains("kc-field-error", html);
+        Assert.DoesNotContain("aria-invalid", Regex.Match(html, "<input[^>]*name=\"governorId\"[^>]*>").Value);
     }
 
     [Fact]
