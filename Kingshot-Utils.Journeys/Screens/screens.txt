@@ -29,3 +29,10 @@ owner:/admin/traffic
 owner:/admin/gift-redeem
 owner:/admin/users
 owner:/admin/style
+
+# members
+owner:/admin/claims
+owner:/admin/plans
+owner:/admin/access
+owner:/admin/providers
+owner:/admin/removals
