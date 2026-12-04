@@ -135,6 +135,7 @@ public class AccountRenderedFormsTests
 
         var page = await PageAsync(s, "/account?claims=1");
         var withdraw = RenderedForm.One(page, $"/account/claim/{claim!.Id}/withdraw");
+        Assert.True(withdraw.InsideConfirm, "Withdraw asks before it acts: the first press only opens the confirm");
         Assert.Equal("/account?r=withdrawn#acct-claims", Loc(await withdraw.SubmitAsync(s)));
         Assert.Equal(GovernorClaimStatus.Withdrawn, (await claims.GetAsync(claim.Id))!.Status);
     }

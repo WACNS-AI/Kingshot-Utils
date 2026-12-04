@@ -212,10 +212,12 @@
                                 <p class="kc-small">@L["Account.Claims.SendCode", Model.ContactGovernorId ?? ""]</p>
                                 <code class="kc-code" dir="ltr" data-claim-code>@c.Code</code>
                                 <p class="kc-small">@L["Account.Claims.Waiting"]</p>
-                                <form method="post" action="/account/claim/@c.Id/withdraw" class="kc-actions">
-                                    @Html.AntiForgeryToken()
-                                    <button type="submit" kc-button="ghost" kc-size="sm" data-claim-withdraw>@L["Account.Claims.Withdraw"]</button>
-                                </form>
+                                <kc-confirm trigger="@L["Account.Claims.Withdraw"].Value" question="@L["Account.Claims.Withdraw.Ask"].Value">
+                                    <form method="post" action="/account/claim/@c.Id/withdraw" class="kc-actions">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" kc-button="danger" kc-size="sm" data-claim-withdraw>@L["Account.Claims.Withdraw"]</button>
+                                    </form>
+                                </kc-confirm>
                             }
                             else if (c.DecisionNote is { } why)
                             {

@@ -1762,6 +1762,7 @@
   <data name="Signups.Submit" xml:space="preserve"><value>Sign up</value></data>
   <data name="Signups.SaveChanges" xml:space="preserve"><value>Save changes</value></data>
   <data name="Signups.Withdraw" xml:space="preserve"><value>Withdraw my entry</value></data>
+  <data name="Signups.Withdraw.Ask" xml:space="preserve"><value>Withdraw your sign-up for this event? You can sign up again while sign-ups are open.</value></data>
   <data name="Signups.ShareTitle" xml:space="preserve"><value>Share this event</value></data>
   <data name="Signups.QrAlt" xml:space="preserve"><value>QR code of the sign-up link for {0}</value></data>
   <data name="Signups.Troop.infantry" xml:space="preserve"><value>Infantry</value></data>
@@ -2288,6 +2289,7 @@
   <data name="Account.Claims.SendCode" xml:space="preserve"><value>From that governor's account in the game, send this code in a mail to governor {0}:</value></data>
   <data name="Account.Claims.Waiting" xml:space="preserve"><value>The account that holds the ID keeps it until the site owner checks your screenshot and the code.</value></data>
   <data name="Account.Claims.Withdraw" xml:space="preserve"><value>Withdraw claim</value></data>
+  <data name="Account.Claims.Withdraw.Ask" xml:space="preserve"><value>Withdraw this claim? You can submit a new one later.</value></data>
   <data name="Claim.Title" xml:space="preserve"><value>Claim a governor ID</value></data>
   <data name="Claim.Lede" xml:space="preserve"><value>Another account has linked governor {0}. If it is yours, prove it and the site owner will move it to you.</value></data>
   <data name="Claim.Steps" xml:space="preserve"><value>How it works</value></data>
