@@ -1,5 +1,5 @@
 using System.Net;
-using Kingshot_Utils.GiftCodes;
+using Kingshot_Utils.Features.GiftCodes;
 using static Kingshot_Utils.Tests.GiftCodes.GiftCodeEnv;
 
 namespace Kingshot_Utils.Tests.GiftCodes;

@@ -57,7 +57,7 @@ public class UxPassTests
     public async Task Home_leaves_out_hidden_member_tools()
     {
         using var f = await SiteAsync();
-        await f.Services.GetRequiredService<FeatureAccessStore>().SaveAsync(Kingshot_Utils.GiftCodes.GiftCodeFeatures.List, "off");
+        await f.Services.GetRequiredService<FeatureAccessStore>().SaveAsync(Kingshot_Utils.Features.GiftCodes.GiftCodeFeatures.List, "off");
         var html = await GetAsync(f, "/");
         Assert.DoesNotContain("id=\"gift-card\"", html);
     }

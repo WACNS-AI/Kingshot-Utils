@@ -1,5 +1,5 @@
 using Kingshot_Utils.Features.Home;
-using Kingshot_Utils.GiftCodes.Runs;
+using Kingshot_Utils.Features.GiftCodes.Runs;
 using Kingshot_Utils.Tests.Accounts;
 using Kingshot_Utils.Tests.Infrastructure;
 
