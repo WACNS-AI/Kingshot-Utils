@@ -1,0 +1,47 @@
+using System.Text.RegularExpressions;
+using Kingshot_Utils.Tests.Infrastructure;
+using Microsoft.Playwright;
+using static Microsoft.Playwright.Assertions;
+
+namespace Kingshot_Utils.Journeys.Journeys;
+
+/// <summary>
+/// A visitor finds the seeded alliance, opens its page, then goes on to the event sign-up and sees the form. The alliance page
+/// has no link to a sign-up, so the journey reaches the sign-up through the Sign-ups list, which is where the home page's
+/// alliance tools send an alliance member.
+/// </summary>
+[Collection(JourneyCollection.Name)]
+public sealed class AllianceSignUpJourney(JourneySite site, Browser browser)
+{
+    [JourneyTheory]
+    [MemberData(nameof(JourneyLayouts.All), MemberType = typeof(JourneyLayouts))]
+    public Task Alliance_page_leads_to_the_event_sign_up_form(int width, string language) =>
+        JourneyPage.RunAsync(browser, site.BaseUrl, width, language, nameof(AllianceSignUpJourney), async journey =>
+        {
+            var page = journey.Page;
+            await journey.GotoAsync("/alliances");
+
+            await page.GetByLabel(journey.Pick("Or find by name or tag", "أو ابحث بالاسم أو الوسم"), new() { Exact = true })
+                .FillAsync(SeededSite.AllianceTag);
+            await page.GetByRole(AriaRole.Option, new() { Name = SeededSite.AllianceName }).ClickAsync();
+
+            await Expect(page).ToHaveURLAsync(new Regex($"/alliances/{SeededSite.KingdomId}/{SeededSite.AllianceTag}$"));
+            await journey.CheckPageAsync();
+            await Expect(page.GetByText(SeededSite.AllianceName, new() { Exact = true }).First).ToBeVisibleAsync();
+
+            await journey.GotoAsync("/sign-ups");
+            await page.Locator($"a[data-signup-event='{site.Seeded.SignupCode}']").ClickAsync();
+
+            await Expect(page).ToHaveURLAsync(new Regex($"/sign-ups/{site.Seeded.SignupCode}$"));
+            await journey.CheckPageAsync();
+            var form = page.Locator("[data-signup-form]");
+            await Expect(form).ToBeVisibleAsync();
+            await Expect(form.GetByLabel(journey.Pick("Governor ID", "معرّف الحاكم"), new() { Exact = true })).ToBeVisibleAsync();
+            await Expect(form.GetByLabel(journey.Pick("Troop type", "نوع القوات"), new() { Exact = true })).ToBeVisibleAsync();
+            await Expect(form.GetByLabel(journey.Pick("Troop tier", "مستوى القوات"), new() { Exact = true })).ToBeVisibleAsync();
+            await Expect(form.GetByLabel(journey.Pick("Truegold level", "مستوى الذهب الحقيقي"), new() { Exact = true })).ToBeVisibleAsync();
+            await Expect(form.GetByLabel(journey.Pick("Note for the organizer (optional)", "ملاحظة للمنظّم (اختيارية)"), new() { Exact = true })).ToBeVisibleAsync();
+
+            await journey.AssertCleanAsync();
+        });
+}

@@ -1,0 +1,227 @@
+using Microsoft.Playwright;
+
+namespace Kingshot_Utils.Journeys;
+
+/// <summary>
+/// One visitor in one browser context, at one width and language. It records what a visitor would be shown wrong: console
+/// errors, uncaught page errors, responses that failed with a 500 or above, horizontal scrolling and the wrong text direction.
+/// <see cref="AssertCleanAsync"/> fails with every recorded problem, so a journey ends by checking all the pages it visited.
+/// </summary>
+public sealed class JourneyPage
+{
+    public const int PhoneWidth = 390;
+    public const int DesktopWidth = 1280;
+
+    /// <summary>The culture cookie the site reads (what the language switcher sets); the value is URL-encoded as a browser sends it.</summary>
+    private const string CultureCookie = ".AspNetCore.Culture";
+
+    private readonly IBrowserContext _context;
+    private readonly List<string> _problems = [];
+    private readonly int _width;
+
+    /// <summary>The width this visit runs at (<see cref="PhoneWidth"/> or <see cref="DesktopWidth"/>).</summary>
+    public int Width => _width;
+    private string? _checkedUrl;
+
+    private JourneyPage(IBrowserContext context, IPage page, string baseUrl, int width, string language)
+    {
+        _context = context;
+        Page = page;
+        BaseUrl = baseUrl;
+        _width = width;
+        Language = language;
+    }
+
+    public IPage Page { get; }
+
+    public string BaseUrl { get; }
+
+    /// <summary>The language this visit is in (<c>en</c> or <c>ar</c>); changes when the visitor switches language.</summary>
+    public string Language { get; private set; }
+
+    /// <summary>
+    /// Runs one journey in its own context and page. A failing journey keeps a trace and a screenshot under
+    /// <c>TestResults/journey-traces</c> for CI to upload; a passing one keeps nothing.
+    /// </summary>
+    public static async Task RunAsync(
+        Browser browser,
+        string baseUrl,
+        int width,
+        string language,
+        string journeyName,
+        Func<JourneyPage, Task> journey
+    )
+    {
+        var page = await OpenAsync(browser, baseUrl, width, language);
+        try
+        {
+            await journey(page);
+            await page._context.Tracing.StopAsync();
+        }
+        catch
+        {
+            await page.SaveFailureAsync(journeyName);
+            throw;
+        }
+        finally
+        {
+            await page._context.CloseAsync();
+        }
+    }
+
+    /// <summary>Opens a page in a fresh context of the given width, with the culture cookie that sets the language.</summary>
+    public static async Task<JourneyPage> OpenAsync(Browser browser, string baseUrl, int width, string language)
+    {
+        var height = width == PhoneWidth ? 844 : 800;
+        var context = await browser.Instance.NewContextAsync(
+            new BrowserNewContextOptions
+            {
+                ViewportSize = new ViewportSize { Width = width, Height = height },
+            }
+        );
+        var culture = language == "ar" ? "c%3Dar%7Cuic%3Dar" : "c%3Den%7Cuic%3Den";
+        await context.AddCookiesAsync([
+            new Cookie
+            {
+                Name = CultureCookie,
+                Value = culture,
+                Url = baseUrl,
+            },
+        ]);
+        await context.Tracing.StartAsync(new TracingStartOptions { Screenshots = true, Snapshots = true });
+
+        var page = await context.NewPageAsync();
+        var journeyPage = new JourneyPage(context, page, baseUrl, width, language);
+        journeyPage.Watch(page);
+        return journeyPage;
+    }
+
+    /// <summary>Text in the language of this visit, so one journey can check both languages.</summary>
+    public string Pick(string english, string arabic) => Language == "ar" ? arabic : english;
+
+    /// <summary>Opens <paramref name="path"/> (a path on the site) and checks the page.</summary>
+    public async Task GotoAsync(string path)
+    {
+        await Page.GotoAsync(BaseUrl + path, new PageGotoOptions { WaitUntil = WaitUntilState.Load });
+        await CheckPageAsync();
+    }
+
+    /// <summary>
+    /// Opens a destination of the main menu the way a visitor does. A tab that is a link is clicked; a tab that opens a menu (the
+    /// dropdown at a desktop width, the More sheet on a phone) is opened and then its <paramref name="pageSection"/> link is clicked.
+    /// Tabs are found by their <c>data-tab</c> attribute, so the same call works at both widths.
+    /// </summary>
+    public async Task OpenTabAsync(string tabId, string pageSection)
+    {
+        var tab = VisibleIn($"[data-tab='{tabId}']");
+        var isLink = await tab.EvaluateAsync<bool>("element => element.tagName === 'A'");
+        await tab.ClickAsync();
+        if (!isLink)
+            await VisibleIn($"a[data-nav='{pageSection}']").ClickAsync();
+
+        await Assertions.Expect(VisibleIn($"[data-tab='{tabId}']")).ToHaveAttributeAsync("aria-current", "page");
+        await CheckPageAsync();
+    }
+
+    /// <summary>
+    /// Changes the language with the site's own switcher (a select in the header that submits itself). Waits for the page
+    /// in the new language, then checks it.
+    /// </summary>
+    public async Task SwitchLanguageAsync(string language)
+    {
+        var label = Pick("Language", "اللغة");
+        await Page.GetByLabel(label, new() { Exact = true }).SelectOptionAsync(language);
+        await Page.WaitForFunctionAsync($"document.documentElement.lang === '{language}'");
+        Language = language;
+        await CheckPageAsync();
+    }
+
+    /// <summary>
+    /// Fails with every problem recorded in this run: console errors, uncaught page errors, 500-and-above responses, and
+    /// on each page visited, horizontal scrolling and the wrong <c>dir</c> for the language.
+    /// </summary>
+    public async Task AssertCleanAsync()
+    {
+        if (Page.Url != _checkedUrl)
+            await CheckPageAsync();
+        // Every problem is printed, so a failure names the page and the message, not just a count.
+        Assert.True(_problems.Count == 0, "Recorded problems:\n" + string.Join("\n", _problems));
+    }
+
+    /// <summary>
+    /// Checks the page that is showing now: its text direction and whether it scrolls sideways at this width. Call it after
+    /// every navigation; the problems stay recorded until <see cref="AssertCleanAsync"/>.
+    /// </summary>
+    public async Task CheckPageAsync()
+    {
+        await Page.WaitForLoadStateAsync(LoadState.Load);
+        var url = Page.Url;
+        _checkedUrl = url;
+
+        var dir = await Page.EvaluateAsync<string>("document.documentElement.dir");
+        var expected = Language == "ar" ? "rtl" : "ltr";
+        if (dir != expected)
+            Record($"wrong text direction on {url}: html dir is '{dir}', expected '{expected}' for {Language}");
+
+        var scrollWidth = await Page.EvaluateAsync<int>("document.documentElement.scrollWidth");
+        var clientWidth = await Page.EvaluateAsync<int>("document.documentElement.clientWidth");
+        // One pixel of rounding is not sideways scrolling: a fraction of a pixel can make the two differ by one.
+        if (scrollWidth > clientWidth + 1)
+            Record($"horizontal scroll on {url} at {_width}px: scrollWidth {scrollWidth} is wider than clientWidth {clientWidth}");
+    }
+
+    /// <summary>The first element matching <paramref name="selector"/> that is shown; the phone and desktop menus both exist in the page.</summary>
+    private ILocator VisibleIn(string selector) => Page.Locator(selector).Filter(new LocatorFilterOptions { Visible = true }).First;
+
+    private void Watch(IPage page)
+    {
+        page.Console += (_, message) =>
+        {
+            if (message.Type == "error")
+                Record($"console error on {page.Url}: {message.Text} (from {message.Location})");
+        };
+        page.PageError += (_, error) => Record($"uncaught page error on {page.Url}: {error}");
+        page.Response += (_, response) =>
+        {
+            if (response.Status >= 500)
+                Record($"HTTP {response.Status} for {response.Url}");
+        };
+    }
+
+    private void Record(string problem)
+    {
+        if (!_problems.Contains(problem))
+            _problems.Add(problem);
+    }
+
+    /// <summary>
+    /// The folder with the solution file. A test run's current folder is its output folder, so the traces would land somewhere
+    /// CI does not look; the solution folder is where CI uploads <c>TestResults</c> from.
+    /// </summary>
+    private static string RepositoryRoot()
+    {
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
+        {
+            if (File.Exists(Path.Combine(dir.FullName, "Kingshot-Utils.slnx")))
+                return dir.FullName;
+        }
+        return Directory.GetCurrentDirectory();
+    }
+
+    private async Task SaveFailureAsync(string journeyName)
+    {
+        // Best effort: a failed diagnostic must not hide the journey's own failure.
+        try
+        {
+            var folder = Path.Combine(RepositoryRoot(), "TestResults", "journey-traces");
+            Directory.CreateDirectory(folder);
+            var name = $"{journeyName}-{_width}-{Language}";
+            await Page.ScreenshotAsync(new PageScreenshotOptions { Path = Path.Combine(folder, name + ".png"), FullPage = true });
+            await _context.Tracing.StopAsync(new TracingStopOptions { Path = Path.Combine(folder, name + ".zip") });
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Could not save the trace for {journeyName}: {ex.Message}");
+        }
+    }
+}
