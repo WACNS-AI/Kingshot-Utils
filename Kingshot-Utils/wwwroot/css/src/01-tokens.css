@@ -90,6 +90,7 @@
   --ks-font: "Readex Pro", system-ui, "Segoe UI", Tahoma, sans-serif;
   --ks-font-display: "Cinzel", "Reem Kufi", serif;
   --ks-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --ks-font-code: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; /* inline code and pre blocks keep the system stack: the display mono is wider and wraps table cells */
   --ks-text-xs: 0.75rem;    /* 12px: the caption floor */
   --ks-text-sm: 0.75rem;    /* 12px, and it stays 12px in Arabic, where --ks-text-xs grows to 13px; not an alias */
   --ks-text-md: 0.9375rem;  /* 15px body */

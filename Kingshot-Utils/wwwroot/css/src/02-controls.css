@@ -328,17 +328,29 @@ textarea.form-control-sm {
   padding-right: 0.5rem;
 }
 
-/* Check boxes and radios: a 44px-tall row; the box is drawn here (gold when checked, dark ink tick) */
+/* Check boxes and radios: a 44px-tall row; the box is drawn here (gold when checked, dark ink tick). The box floats to the
+   start edge and the row keeps its own padding, so a hint or another line inside the row still flows below the label. */
 .form-check {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  display: block;
   min-block-size: 44px;
+  padding-inline-start: 1.75rem;
   margin-block-end: 0.125rem;
 }
 
+.form-check .form-check-input {
+  float: inline-start;
+  margin-inline-start: -1.75rem;
+  margin-block-start: 0.75rem;
+}
+
+/* The label is the 44px target: its padding makes a one-line label 44px tall */
+.form-check-label {
+  padding-block: 0.5rem;
+  padding-block: calc((44px - 1lh) / 2);
+}
+
 .form-check-inline {
-  display: inline-flex;
+  display: inline-block;
   margin-inline-end: 1rem;
 }
 

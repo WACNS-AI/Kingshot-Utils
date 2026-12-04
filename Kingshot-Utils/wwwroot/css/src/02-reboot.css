@@ -150,7 +150,7 @@ pre,
 code,
 kbd,
 samp {
-  font-family: var(--ks-font-mono);
+  font-family: var(--ks-font-code);
   font-size: 1em;
 }
 
