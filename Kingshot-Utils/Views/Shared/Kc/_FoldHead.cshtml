@@ -1,0 +1,16 @@
+@* The head of a fold (a collapsible panel): its name, a one-line hint of what it holds (a chip), and a chevron that turns
+   when it opens. Native details, no script:
+   <details class="kc-panel kc-fold" open="@isOpen">
+       <partial name="Kc/_FoldHead" model='(L["X"].Value, hintOrNull)' />
+       <div class="kc-fold-body">…</div>
+   </details>
+   A heavy section that starts closed renders a link that reloads the page with it open, instead of its rows. *@
+@model (string Title, string? Hint)
+<summary class="kc-fold-head">
+    <span class="kc-fold-title">@Model.Title</span>
+    @if (!string.IsNullOrWhiteSpace(Model.Hint))
+    {
+        <span class="kc-chip kc-fold-count" dir="auto">@Model.Hint</span>
+    }
+    <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
+</summary>

@@ -247,7 +247,7 @@ public class SiteCssTests
     {
         var css = SiteCss;
         var keyframes = Regex.Matches(css, @"@keyframes (kc-[\w-]+)").Select(m => m.Groups[1].Value).ToList();
-        Assert.Equal(8, keyframes.Count);
+        Assert.Equal(9, keyframes.Count); // kc-shimmer (the skeleton) is the ninth
 
         foreach (var name in keyframes)
             Assert.Matches($@"animation(-name)?:[^;}}]*\b{name}\b", css);

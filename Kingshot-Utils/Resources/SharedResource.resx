@@ -2786,4 +2786,141 @@
   <data name="Admin.Settings.ClaimResultShownMinutes" xml:space="preserve"><value>Show a finished claim for (minutes)</value></data>
   <data name="Admin.Settings.ClaimResultShownMinutesHelp" xml:space="preserve"><value>How long the Home card keeps showing the result of a finished claim. 1 to 120.</value></data>
   <data name="Admin.Error.ClaimResultShownMinutesRange" xml:space="preserve"><value>The minutes to show a finished claim must be a whole number from 1 to 120.</value></data>
+  <data name="Kc.Field.Required" xml:space="preserve"><value>Required</value></data>
+  <data name="Kc.Loading" xml:space="preserve"><value>Loading…</value></data>
+  <data name="StyleGuide.Title" xml:space="preserve"><value>Style guide</value></data>
+  <data name="StyleGuide.Eyebrow" xml:space="preserve"><value>Owner tools</value></data>
+  <data name="StyleGuide.Lede" xml:space="preserve"><value>Every shared component in its states, in both languages. Sample text only, no game data.</value></data>
+  <data name="StyleGuide.Action.Admin" xml:space="preserve"><value>Back to admin</value></data>
+  <data name="StyleGuide.Action.Other" xml:space="preserve"><value>Show Arabic</value></data>
+  <data name="StyleGuide.OtherLanguage" xml:space="preserve"><value>The same components in Arabic</value></data>
+  <data name="StyleGuide.HeaderNote" xml:space="preserve"><value>Page header: the top of this page. Eyebrow, the page's only h1, a lede, actions at the end, and the data age line.</value></data>
+  <data name="StyleGuide.Buttons" xml:space="preserve"><value>Buttons</value></data>
+  <data name="StyleGuide.Buttons.Note" xml:space="preserve"><value>Gold is the main action and the only one you press first. Secondary sits beside it, ghost on busy surfaces, danger removes. Hover lightens, keyboard focus shows a gold ring, a press drops the edge. Small buttons are drawn 36px tall and keep a 44px target.</value></data>
+  <data name="StyleGuide.Disabled.Note" xml:space="preserve"><value>Disabled: flat, dashed and muted, still readable.</value></data>
+  <data name="StyleGuide.Btn.Primary" xml:space="preserve"><value>Claim</value></data>
+  <data name="StyleGuide.Btn.Secondary" xml:space="preserve"><value>Export</value></data>
+  <data name="StyleGuide.Btn.Ghost" xml:space="preserve"><value>Details</value></data>
+  <data name="StyleGuide.Btn.Danger" xml:space="preserve"><value>Remove</value></data>
+  <data name="StyleGuide.Btn.Disabled" xml:space="preserve"><value>Not yet</value></data>
+  <data name="StyleGuide.Btn.Older" xml:space="preserve"><value>Older buttons, until their pages move to the components.</value></data>
+  <data name="StyleGuide.Btn.OldPrimary" xml:space="preserve"><value>Primary button</value></data>
+  <data name="StyleGuide.Btn.OldOutline" xml:space="preserve"><value>Outline button</value></data>
+  <data name="StyleGuide.Fields" xml:space="preserve"><value>Fields</value></data>
+  <data name="StyleGuide.Field.Name" xml:space="preserve"><value>Governor name</value></data>
+  <data name="StyleGuide.Field.NameHint" xml:space="preserve"><value>As it shows in the game, in any script.</value></data>
+  <data name="StyleGuide.Field.Placeholder" xml:space="preserve"><value>Sample Lord</value></data>
+  <data name="StyleGuide.Field.Kingdom" xml:space="preserve"><value>Kingdom number</value></data>
+  <data name="StyleGuide.Field.KingdomHint" xml:space="preserve"><value>1 to 9999.</value></data>
+  <data name="StyleGuide.Field.KingdomError" xml:space="preserve"><value>Enter a whole number from 1 to 9999.</value></data>
+  <data name="StyleGuide.Field.Role" xml:space="preserve"><value>Role</value></data>
+  <data name="StyleGuide.Field.RoleR5" xml:space="preserve"><value>R5 leader</value></data>
+  <data name="StyleGuide.Field.RoleR4" xml:space="preserve"><value>R4 officer</value></data>
+  <data name="StyleGuide.Field.RoleMember" xml:space="preserve"><value>Member</value></data>
+  <data name="StyleGuide.Field.Note" xml:space="preserve"><value>Note</value></data>
+  <data name="StyleGuide.Field.NoteHint" xml:space="preserve"><value>Up to 280 characters.</value></data>
+  <data name="StyleGuide.Field.Locked" xml:space="preserve"><value>Home kingdom</value></data>
+  <data name="StyleGuide.Field.LockedHint" xml:space="preserve"><value>Set in Settings.</value></data>
+  <data name="StyleGuide.Choices" xml:space="preserve"><value>Check boxes, radios and switches</value></data>
+  <data name="StyleGuide.Check.Alerts" xml:space="preserve"><value>Rival alerts</value></data>
+  <data name="StyleGuide.Check.AlertsHint" xml:space="preserve"><value>When a watched rival gains power fast.</value></data>
+  <data name="StyleGuide.Check.Digest" xml:space="preserve"><value>Weekly summary</value></data>
+  <data name="StyleGuide.Check.Locked" xml:space="preserve"><value>Owner only</value></data>
+  <data name="StyleGuide.Radio.Legend" xml:space="preserve"><value>Show times in</value></data>
+  <data name="StyleGuide.Radio.Utc" xml:space="preserve"><value>UTC (game time)</value></data>
+  <data name="StyleGuide.Radio.Local" xml:space="preserve"><value>My local time</value></data>
+  <data name="StyleGuide.Switch.Public" xml:space="preserve"><value>Public roster</value></data>
+  <data name="StyleGuide.Switch.PublicHint" xml:space="preserve"><value>Anyone with the link can see it.</value></data>
+  <data name="StyleGuide.Switch.Checks" xml:space="preserve"><value>Gift code checks</value></data>
+  <data name="StyleGuide.Segmented" xml:space="preserve"><value>Segmented control</value></data>
+  <data name="StyleGuide.Seg.Legend" xml:space="preserve"><value>Range</value></data>
+  <data name="StyleGuide.Seg.Day" xml:space="preserve"><value>Day</value></data>
+  <data name="StyleGuide.Seg.Week" xml:space="preserve"><value>Week</value></data>
+  <data name="StyleGuide.Seg.Month" xml:space="preserve"><value>Month</value></data>
+  <data name="StyleGuide.Seg.Season" xml:space="preserve"><value>Season</value></data>
+  <data name="StyleGuide.Table" xml:space="preserve"><value>Table</value></data>
+  <data name="StyleGuide.Table.Note" xml:space="preserve"><value>Press a column head to sort. Below 640px each row becomes a card and every value shows its column name.</value></data>
+  <data name="StyleGuide.Table.Caption" xml:space="preserve"><value>Sample roster</value></data>
+  <data name="StyleGuide.Table.Player" xml:space="preserve"><value>Player</value></data>
+  <data name="StyleGuide.Table.Power" xml:space="preserve"><value>Power</value></data>
+  <data name="StyleGuide.Table.Rank" xml:space="preserve"><value>Rank</value></data>
+  <data name="StyleGuide.Table.Level" xml:space="preserve"><value>Level</value></data>
+  <data name="StyleGuide.Table.Total" xml:space="preserve"><value>Total</value></data>
+  <data name="StyleGuide.Table.Row1" xml:space="preserve"><value>Sample Lord</value></data>
+  <data name="StyleGuide.Table.Row2" xml:space="preserve"><value>Second Sample</value></data>
+  <data name="StyleGuide.Table.Row3" xml:space="preserve"><value>Third Sample</value></data>
+  <data name="StyleGuide.Panels" xml:space="preserve"><value>Panels</value></data>
+  <data name="StyleGuide.Panel.Title" xml:space="preserve"><value>Alliance roster</value></data>
+  <data name="StyleGuide.Panel.Body" xml:space="preserve"><value>A panel holds one form or one table. Panels never nest and never take a shadow.</value></data>
+  <data name="StyleGuide.Panel.Action" xml:space="preserve"><value>Open</value></data>
+  <data name="StyleGuide.Panel.Gold" xml:space="preserve"><value>Gold panel: the one thing on the page that matters most.</value></data>
+  <data name="StyleGuide.Stats" xml:space="preserve"><value>Stats</value></data>
+  <data name="StyleGuide.Stat.Power" xml:space="preserve"><value>Total power</value></data>
+  <data name="StyleGuide.Stat.PowerNote" xml:space="preserve"><value>+4.2% this week</value></data>
+  <data name="StyleGuide.Stat.Kills" xml:space="preserve"><value>Troops killed</value></data>
+  <data name="StyleGuide.Stat.KillsNote" xml:space="preserve"><value>−1.1% this week</value></data>
+  <data name="StyleGuide.Stat.Members" xml:space="preserve"><value>Members</value></data>
+  <data name="StyleGuide.Stat.Gear" xml:space="preserve"><value>Gear power</value></data>
+  <data name="StyleGuide.Chips" xml:space="preserve"><value>Chips, live and codes</value></data>
+  <data name="StyleGuide.Chip.Milestone" xml:space="preserve"><value>Milestone</value></data>
+  <data name="StyleGuide.Chip.Win" xml:space="preserve"><value>Joined</value></data>
+  <data name="StyleGuide.Chip.Info" xml:space="preserve"><value>New</value></data>
+  <data name="StyleGuide.Chip.Stale" xml:space="preserve"><value>Outdated</value></data>
+  <data name="StyleGuide.Chip.Loss" xml:space="preserve"><value>Lost</value></data>
+  <data name="StyleGuide.Chip.Mute" xml:space="preserve"><value>Paused</value></data>
+  <data name="StyleGuide.Live" xml:space="preserve"><value>Live</value></data>
+  <data name="StyleGuide.Notices" xml:space="preserve"><value>Notices</value></data>
+  <data name="StyleGuide.Notice.Info" xml:space="preserve"><value>The roster refreshes every hour.</value></data>
+  <data name="StyleGuide.Notice.Wait" xml:space="preserve"><value>Fetching the latest numbers…</value></data>
+  <data name="StyleGuide.Notice.Warn" xml:space="preserve"><value>The game data service is busy. Showing saved data from 2 hours ago.</value></data>
+  <data name="StyleGuide.Notice.WarnAction" xml:space="preserve"><value>Try again</value></data>
+  <data name="StyleGuide.Notice.Error" xml:space="preserve"><value>That kingdom number does not exist.</value></data>
+  <data name="StyleGuide.Empty" xml:space="preserve"><value>Empty states</value></data>
+  <data name="StyleGuide.Empty.List" xml:space="preserve"><value>No one is on your watchlist yet.</value></data>
+  <data name="StyleGuide.Empty.ListAction" xml:space="preserve"><value>Find a player</value></data>
+  <data name="StyleGuide.Empty.Search" xml:space="preserve"><value>No player has that name. Check the spelling, or search by ID.</value></data>
+  <data name="StyleGuide.Confirm" xml:space="preserve"><value>Confirm</value></data>
+  <data name="StyleGuide.Confirm.Note" xml:space="preserve"><value>The button opens the question beside the real action; press it again to back out.</value></data>
+  <data name="StyleGuide.Confirm.Trigger" xml:space="preserve"><value>Remove alliance</value></data>
+  <data name="StyleGuide.Confirm.Question" xml:space="preserve"><value>Remove Sample alliance from the watchlist? Its saved history stays.</value></data>
+  <data name="StyleGuide.Confirm.Yes" xml:space="preserve"><value>Yes, remove</value></data>
+  <data name="StyleGuide.Skeleton" xml:space="preserve"><value>Loading</value></data>
+  <data name="StyleGuide.Fold" xml:space="preserve"><value>Folds</value></data>
+  <data name="StyleGuide.Fold.Note" xml:space="preserve"><value>Native details, no script. A heavy section that starts closed renders a link that reloads the page with it open.</value></data>
+  <data name="StyleGuide.Fold.Open" xml:space="preserve"><value>Open section</value></data>
+  <data name="StyleGuide.Fold.Closed" xml:space="preserve"><value>Closed section</value></data>
+  <data name="StyleGuide.Fold.Lazy" xml:space="preserve"><value>Heavy section</value></data>
+  <data name="StyleGuide.Fold.Rows" xml:space="preserve"><value>Rows render here.</value></data>
+  <data name="StyleGuide.Fold.Cheap" xml:space="preserve"><value>Light content that is always rendered.</value></data>
+  <data name="StyleGuide.Fold.Load" xml:space="preserve"><value>Load this section</value></data>
+  <data name="StyleGuide.Pager" xml:space="preserve"><value>Pager</value></data>
+  <data name="StyleGuide.Pager.Note" xml:space="preserve"><value>Two pagers on one page, each with its own parameter. The other query values survive every link.</value></data>
+  <data name="StyleGuide.Vocabulary" xml:space="preserve"><value>Kingdom Command pieces</value></data>
+  <data name="StyleGuide.Motion" xml:space="preserve"><value>All motion stops when the device asks for reduced motion.</value></data>
+  <data name="StyleGuide.Hero.Live" xml:space="preserve"><value>Live sample</value></data>
+  <data name="StyleGuide.Hero.Title" xml:space="preserve"><value>War Room</value></data>
+  <data name="StyleGuide.Hero.Text" xml:space="preserve"><value>Hero with a gold border, a sheen and embers.</value></data>
+  <data name="StyleGuide.Count.Reset" xml:space="preserve"><value>Daily reset</value></data>
+  <data name="StyleGuide.Count.Bear" xml:space="preserve"><value>Bear Hunt</value></data>
+  <data name="StyleGuide.Split.Label" xml:space="preserve"><value>Sample split: 55 percent to us</value></data>
+  <data name="StyleGuide.Split.Us" xml:space="preserve"><value>Us</value></data>
+  <data name="StyleGuide.Split.Them" xml:space="preserve"><value>Them</value></data>
+  <data name="StyleGuide.Feed.Gift" xml:space="preserve"><value>Sample gift code</value></data>
+  <data name="StyleGuide.Feed.GiftMeta" xml:space="preserve"><value>2 min ago · gift codes</value></data>
+  <data name="StyleGuide.Feed.Rival" xml:space="preserve"><value>Sample rival alert</value></data>
+  <data name="StyleGuide.Feed.RivalMeta" xml:space="preserve"><value>1 h ago · watchlist</value></data>
+  <data name="StyleGuide.Feed.Roster" xml:space="preserve"><value>Sample roster note</value></data>
+  <data name="StyleGuide.Feed.RosterMeta" xml:space="preserve"><value>signals, not login times</value></data>
+  <data name="StyleGuide.Feed.Event" xml:space="preserve"><value>Sample event</value></data>
+  <data name="StyleGuide.Feed.EventMeta" xml:space="preserve"><value>soon · events</value></data>
+  <data name="StyleGuide.Feed.Milestone" xml:space="preserve"><value>Sample milestone</value></data>
+  <data name="StyleGuide.Feed.MilestoneMeta" xml:space="preserve"><value>today · history</value></data>
+  <data name="StyleGuide.Tile.Roster" xml:space="preserve"><value>Roster</value></data>
+  <data name="StyleGuide.Tile.Signups" xml:space="preserve"><value>Sign-ups</value></data>
+  <data name="StyleGuide.Tile.Kvk" xml:space="preserve"><value>KvK</value></data>
+  <data name="StyleGuide.Tile.Watchlist" xml:space="preserve"><value>Watchlist</value></data>
+  <data name="StyleGuide.Tile.History" xml:space="preserve"><value>History</value></data>
+  <data name="StyleGuide.Confirm.OpenTrigger" xml:space="preserve"><value>Turn on checks</value></data>
+  <data name="StyleGuide.Confirm.OpenQuestion" xml:space="preserve"><value>Turn gift code checks on now? The first check runs within a minute.</value></data>
+  <data name="StyleGuide.Confirm.OpenYes" xml:space="preserve"><value>Yes, turn on</value></data>
 </root>

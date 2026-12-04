@@ -1,0 +1,19 @@
+@* One stat: a label, the one number, and an optional note. Place stats in <dl class="kc-stats">. A missing value reads
+   "Not available" in mute, never 0. Values are LTR so digits and signs keep their order in Arabic.
+   Usage: <partial name="Kc/_Stat" model='new StatVm(L["X"].Value, value?.ToString("N0")) { Note = …, Trend = StatTrend.Up }' /> *@
+@model StatVm
+<div class="kc-stat">
+    <dt class="kc-stat-label">@Model.Label</dt>
+    @if (Model.Value is { Length: > 0 } value)
+    {
+        <dd class="kc-stat-value">@value</dd>
+    }
+    else
+    {
+        <dd class="kc-stat-value is-missing">@L["NotAvailable"]</dd>
+    }
+    @if (!string.IsNullOrWhiteSpace(Model.Note))
+    {
+        <dd class="kc-stat-note@(Model.Trend switch { StatTrend.Up => " kc-stat-note--up", StatTrend.Down => " kc-stat-note--down", _ => "" })">@Model.Note</dd>
+    }
+</div>

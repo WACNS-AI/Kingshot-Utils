@@ -1,11 +1,4 @@
-@* The summary row of a foldable owner settings group: its name, a one-line hint of what it holds (a chip), and a chevron.
-   Model: (title, hint or null). Use inside <details class="kc-panel kc-fold admin-fold">, the same markup as the kc-fold sample. *@
+@* The summary row of a foldable owner settings group. Kept under its old name for the admin pages; the markup is the
+   shared fold head (Kc/_FoldHead). Model: (title, hint or null). Use inside <details class="kc-panel kc-fold admin-fold">. *@
 @model (string Title, string? Hint)
-<summary class="kc-fold-head">
-    <span class="kc-fold-title">@Model.Title</span>
-    @if (!string.IsNullOrWhiteSpace(Model.Hint))
-    {
-        <span class="kc-chip kc-fold-count" dir="auto">@Model.Hint</span>
-    }
-    <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
-</summary>
+<partial name="Kc/_FoldHead" model="Model" />

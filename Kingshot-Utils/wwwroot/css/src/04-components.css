@@ -1,0 +1,970 @@
+@layer components {
+/* ----------------------------------------------------------- components -- */
+/* The shared component set (DESIGN.md, Components): page header, field and its controls, check box, radio and switch,
+   segmented control, table, empty state, panel head, stat, confirm and skeleton. Every page builds from these; a page
+   rule (the pages layer) may adjust one, never the other way round. Tokens only, logical properties, 44px targets.
+   The older kc- classes (button, panel, chip, fold, pager) keep their rules in the pages layer for now: moving them here
+   would let the legacy page rules they are mixed with win where they lose today. */
+
+/* Page header: the top of every page. Eyebrow, the page's single h1, a lede, actions on the end side, then the data-age
+   line of a page that shows game data. One column on phones; actions move beside the title from 768px. */
+.kc-page-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "main"
+    "actions"
+    "status";
+  gap: var(--ks-space-3);
+  margin-block-end: var(--ks-space-5);
+  padding-block-end: var(--ks-space-4);
+  border-block-end: 1px solid var(--ks-line);
+}
+
+.kc-page-head-main {
+  grid-area: main;
+  min-inline-size: 0;
+}
+
+.kc-page-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--ks-space-2);
+  margin: 0 0 var(--ks-space-1);
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-sm);
+  font-weight: 600;
+  letter-spacing: var(--ks-tracking-label);
+  text-transform: uppercase;
+}
+
+/* The status swatch, the system's recurring mark, in gold: this is where you are */
+.kc-page-eyebrow::before {
+  content: "";
+  flex: none;
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 2px;
+  background: var(--ks-gold);
+}
+
+.kc-page-title {
+  margin: 0;
+  font-family: var(--ks-font-display);
+  font-size: var(--ks-text-xl);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ks-text);
+  overflow-wrap: anywhere;
+}
+
+.kc-page-lede {
+  margin: var(--ks-space-2) 0 0;
+  max-inline-size: 65ch;
+  color: var(--ks-text-mute);
+}
+
+.kc-page-actions {
+  grid-area: actions;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ks-space-2);
+}
+
+.kc-page-status {
+  grid-area: status;
+  min-inline-size: 0;
+}
+
+.kc-page-status > .data-status {
+  margin: 0;
+}
+
+@media (min-width: 768px) {
+  .kc-page-head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "main actions"
+      "status status";
+    column-gap: var(--ks-space-5);
+  }
+
+  .kc-page-title {
+    font-size: 1.75rem;
+  }
+
+  .kc-page-actions {
+    align-self: end;
+    justify-content: flex-end;
+  }
+}
+
+/* Field: label, control, error, hint. The control's aria-describedby names the error and the hint; aria-invalid marks a
+   bad value. The required mark is a word, hidden from screen readers because the control's own required attribute says it. */
+.kc-field {
+  display: grid;
+  gap: 6px;
+  min-inline-size: 0;
+  margin-block-end: var(--ks-space-4);
+}
+
+.kc-field-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ks-space-2);
+  color: var(--ks-text);
+  font-size: var(--ks-text-md);
+  font-weight: 600;
+}
+
+.kc-field-req {
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-sm);
+  font-weight: 500;
+}
+
+.kc-field-hint {
+  margin: 0;
+  max-inline-size: 70ch;
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-sm);
+}
+
+.kc-field-error {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ks-space-2);
+  margin: 0;
+  color: var(--ks-enemy-text);
+  font-size: var(--ks-text-sm);
+  font-weight: 600;
+}
+
+.kc-field-error::before {
+  content: "";
+  flex: none;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 2px;
+  background: var(--ks-enemy);
+}
+
+/* Text inputs, text areas and selects: a dark well with an edge that holds 3:1, so the control reads as a control */
+.kc-input,
+.kc-select {
+  display: block;
+  inline-size: 100%;
+  min-block-size: 44px;
+  margin: 0;
+  padding-block: var(--ks-space-2);
+  padding-inline: var(--ks-space-3);
+  border: 1px solid var(--ks-line-input);
+  border-radius: var(--ks-radius-md);
+  background-color: var(--ks-bg);
+  color: var(--ks-text);
+  font: inherit;
+  font-size: var(--ks-text-md);
+  line-height: 1.5;
+  appearance: none;
+  transition: border-color var(--ks-dur-fast), box-shadow var(--ks-dur-fast);
+}
+
+textarea.kc-input {
+  min-block-size: 88px;
+  resize: vertical;
+}
+
+.kc-input::placeholder {
+  color: var(--ks-text-faint);
+  opacity: 1;
+}
+
+.kc-input:hover,
+.kc-select:hover {
+  border-color: var(--ks-text-mute);
+}
+
+.kc-input:focus-visible,
+.kc-select:focus-visible {
+  border-color: var(--ks-action);
+  outline: 2px solid var(--ks-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ks-action) 25%, transparent);
+}
+
+.kc-input[aria-invalid="true"],
+.kc-select[aria-invalid="true"] {
+  border-color: var(--ks-enemy);
+}
+
+.kc-input[aria-invalid="true"]:focus-visible,
+.kc-select[aria-invalid="true"]:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ks-enemy) 30%, transparent);
+}
+
+.kc-input:disabled,
+.kc-select:disabled {
+  border-style: dashed;
+  border-color: var(--ks-line-input);
+  background-color: var(--ks-panel-raised);
+  color: var(--ks-text-mute);
+  cursor: not-allowed;
+}
+
+.kc-input[readonly] {
+  background-color: var(--ks-panel-raised);
+}
+
+/* The select's chevron is two token-coloured triangles, so it follows the theme; it sits on the select's end side. */
+.kc-select {
+  padding-inline-end: 40px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--ks-text-mute) 50%),
+    linear-gradient(135deg, var(--ks-text-mute) 50%, transparent 50%);
+  background-position:
+    calc(100% - 20px) 50%,
+    calc(100% - 15px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
+/* Background positions have no logical form: right to left the chevron moves to the left edge. */
+.kc-select:dir(rtl) {
+  background-position:
+    15px 50%,
+    20px 50%;
+}
+
+.kc-select[multiple],
+.kc-select[size]:not([size="1"]) {
+  padding-inline-end: var(--ks-space-3);
+  background-image: none;
+}
+
+/* Check box, radio and switch: the whole 44px row is the target (the label spans it, the box sits over its start). */
+.kc-check {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--ks-space-3);
+  align-items: center;
+  min-block-size: 44px;
+}
+
+.kc-check-input {
+  position: relative;
+  z-index: var(--ks-z-raised);
+  grid-area: 1 / 1;
+  display: grid;
+  place-content: center;
+  inline-size: 22px;
+  block-size: 22px;
+  margin: 0;
+  border: 1px solid var(--ks-line-input);
+  border-radius: var(--ks-radius-sm);
+  background: var(--ks-bg);
+  appearance: none;
+  cursor: pointer;
+  transition: background-color var(--ks-dur-fast), border-color var(--ks-dur-fast);
+}
+
+.kc-check-label {
+  grid-area: 1 / 1 / 2 / 3;
+  min-block-size: 44px;
+  padding-block: calc((44px - 1lh) / 2);
+  padding-inline-start: calc(22px + var(--ks-space-3));
+  color: var(--ks-text);
+  cursor: pointer;
+}
+
+.kc-check-hint {
+  grid-column: 2;
+  margin: calc(var(--ks-space-2) * -1) 0 var(--ks-space-2);
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-sm);
+}
+
+/* The tick: a clipped square in dark ink, shown when checked */
+.kc-check-input[type="checkbox"]::before {
+  content: "";
+  inline-size: 12px;
+  block-size: 12px;
+  background: var(--ks-on-gold);
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0, 43% 62%);
+  transform: scale(0);
+  transition: transform var(--ks-dur-fast) var(--ks-ease-out);
+}
+
+.kc-check-input[type="radio"] {
+  border-radius: 50%;
+}
+
+.kc-check-input[type="radio"]::before {
+  content: "";
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 50%;
+  background: var(--ks-on-gold);
+  transform: scale(0);
+  transition: transform var(--ks-dur-fast) var(--ks-ease-out);
+}
+
+.kc-check-input:checked {
+  border-color: var(--ks-gold-deep);
+  background: var(--ks-action);
+}
+
+.kc-check-input:checked::before {
+  transform: scale(1);
+}
+
+.kc-check-input:hover:not(:disabled) {
+  border-color: var(--ks-text-mute);
+}
+
+.kc-check-input:checked:hover:not(:disabled) {
+  border-color: var(--ks-gold-deep);
+  background: var(--ks-action-hover);
+}
+
+.kc-check-input:focus-visible {
+  outline: 2px solid var(--ks-focus);
+  outline-offset: 2px;
+}
+
+.kc-check-input[aria-invalid="true"] {
+  border-color: var(--ks-enemy);
+}
+
+/* A disabled option stays readable: muted text at full opacity on a dashed, raised box */
+.kc-check-input:disabled {
+  border-style: dashed;
+  background: var(--ks-panel-raised);
+  cursor: not-allowed;
+}
+
+.kc-check-input:disabled:checked {
+  border-style: solid;
+  border-color: var(--ks-line-input);
+  background: var(--ks-text-faint);
+}
+
+.kc-check-input:disabled ~ .kc-check-label {
+  color: var(--ks-text-mute);
+  cursor: not-allowed;
+}
+
+/* Switch: a 44 x 24 track with a knob that slides to the end side when on; the knob mirrors right to left. */
+.kc-check--switch .kc-check-input {
+  --kc-knob-dir: 1;
+  inline-size: 44px;
+  block-size: 24px;
+  border-radius: 12px;
+  place-content: center start;
+  padding-inline: 2px;
+}
+
+.kc-check--switch .kc-check-input:dir(rtl) {
+  --kc-knob-dir: -1;
+}
+
+.kc-check--switch .kc-check-input::before {
+  content: "";
+  inline-size: 18px;
+  block-size: 18px;
+  border-radius: 50%;
+  background: var(--ks-text-mute);
+  clip-path: none;
+  transform: none;
+  transition: transform var(--ks-dur) var(--ks-ease-out), background-color var(--ks-dur);
+}
+
+.kc-check--switch .kc-check-input:checked::before {
+  background: var(--ks-on-gold);
+  transform: translateX(calc(var(--kc-knob-dir) * 20px));
+}
+
+.kc-check--switch .kc-check-label {
+  padding-inline-start: calc(44px + var(--ks-space-3));
+}
+
+.kc-check--switch .kc-check-input:disabled::before {
+  background: var(--ks-text-faint);
+}
+
+/* A group of check boxes or radios under one legend */
+.kc-choices {
+  margin: var(--ks-space-2) 0 var(--ks-space-4);
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+
+.kc-choices > legend {
+  margin-block-end: var(--ks-space-1);
+  padding: 0;
+  color: var(--ks-text);
+  font-size: var(--ks-text-md);
+  font-weight: 600;
+}
+
+/* Segmented control: radios drawn as one row of options; the chosen one is the current place, so it is gold. */
+.kc-seg {
+  margin: 0 0 var(--ks-space-4);
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+
+.kc-seg-legend {
+  margin-block-end: 6px;
+  padding: 0;
+  color: var(--ks-text);
+  font-size: var(--ks-text-md);
+  font-weight: 600;
+}
+
+.kc-seg-options {
+  display: inline-flex;
+  flex-wrap: wrap;
+  max-inline-size: 100%;
+  gap: var(--ks-space-1);
+  padding: var(--ks-space-1);
+  border: 1px solid var(--ks-line);
+  border-radius: var(--ks-radius);
+  background: var(--ks-bg);
+}
+
+.kc-seg-option {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+}
+
+/* The radio stays in the page for the keyboard and screen readers; the text beside it is what you see and press */
+.kc-seg-input {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.kc-seg-text {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 44px;
+  padding-inline: var(--ks-space-4);
+  border: 1px solid transparent;
+  border-radius: var(--ks-radius-md);
+  color: var(--ks-text-mute);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color var(--ks-dur-fast), color var(--ks-dur-fast);
+}
+
+.kc-seg-input:hover + .kc-seg-text {
+  color: var(--ks-text);
+  background: var(--ks-panel-raised);
+}
+
+.kc-seg-input:checked + .kc-seg-text {
+  border-color: var(--ks-line-gold);
+  background: var(--ks-tint-gold);
+  color: var(--ks-gold-bright);
+}
+
+.kc-seg-input:focus-visible + .kc-seg-text {
+  outline: 2px solid var(--ks-focus);
+  outline-offset: 2px;
+}
+
+.kc-seg-input:disabled {
+  cursor: not-allowed;
+}
+
+.kc-seg-input:disabled + .kc-seg-text {
+  color: var(--ks-text-faint);
+  background: none;
+}
+
+/* Table: body size throughout, rank by weight. The wrap scrolls both ways inside its panel, so the head can stay in view
+   (sticky) on long tables; numbers end-align in tabular figures. Below 640px each row becomes a card: every cell shows
+   its column name from data-label, and a sortable head becomes a row of sort buttons. */
+.kc-table-wrap {
+  position: relative;
+  max-block-size: var(--kc-table-max, 75vh);
+  overflow: auto;
+  border: 1px solid var(--ks-line);
+  border-radius: var(--ks-radius);
+  background: var(--ks-panel);
+}
+
+.kc-table-wrap:focus-visible {
+  outline: 2px solid var(--ks-focus);
+  outline-offset: 2px;
+}
+
+.kc-table {
+  inline-size: 100%;
+  margin: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--ks-text-md);
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.kc-table-caption {
+  padding: var(--ks-space-3) var(--ks-space-3) 0;
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-sm);
+  text-align: start;
+  caption-side: top;
+}
+
+.kc-table th,
+.kc-table td {
+  padding: 10px var(--ks-space-3);
+  border-block-end: 1px solid var(--ks-line);
+  text-align: start;
+  vertical-align: middle;
+}
+
+.kc-table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--ks-z-sticky);
+  background: var(--ks-panel);
+  border-block-end-color: var(--ks-line-gold);
+  color: var(--ks-text-mute);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.kc-table tbody th {
+  font-weight: 500;
+}
+
+.kc-table tbody tr:hover > * {
+  background: var(--ks-panel-raised);
+}
+
+.kc-table tbody tr:last-child > * {
+  border-block-end: 0;
+}
+
+.kc-table tfoot th,
+.kc-table tfoot td {
+  border-block-start: 1px solid var(--ks-text);
+  border-block-end: 0;
+  font-weight: 700;
+}
+
+.kc-table .kc-num {
+  text-align: end;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.kc-table .kc-mute {
+  color: var(--ks-text-mute);
+  font-weight: 400;
+}
+
+/* Sort buttons: the whole head cell is the button; the active direction strokes gold (Gold Is Pressable). */
+.kc-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 44px;
+  margin-block: -10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.kc-num > .kc-sort {
+  flex-direction: row-reverse;
+}
+
+.kc-sort:hover {
+  color: var(--ks-text);
+}
+
+.kc-sort:focus-visible {
+  outline: 2px solid var(--ks-focus);
+  outline-offset: 2px;
+}
+
+.kc-sort-icon {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.kc-sort-icon path {
+  opacity: 0.45;
+}
+
+th[aria-sort="ascending"] .kc-sort-up,
+th[aria-sort="descending"] .kc-sort-down {
+  opacity: 1;
+  stroke: var(--ks-action);
+}
+
+th[aria-sort="ascending"] .kc-sort-down,
+th[aria-sort="descending"] .kc-sort-up {
+  opacity: 0.2;
+}
+
+@media (max-width: 639.98px) {
+  .kc-table-wrap {
+    max-block-size: none;
+    overflow: visible;
+    border: 0;
+    background: none;
+  }
+
+  /* The table is a block here, so the caption is too: full width, not squeezed to its longest word */
+  .kc-table-caption {
+    display: block;
+    padding: 0 0 var(--ks-space-2);
+  }
+
+  .kc-table,
+  .kc-table tbody,
+  .kc-table tfoot,
+  .kc-table tr,
+  .kc-table th,
+  .kc-table td {
+    display: block;
+  }
+
+  /* A table nobody can sort keeps its head for screen readers only: each cell already names its column */
+  .kc-table:not([data-sortable]) thead {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .kc-table[data-sortable] thead {
+    display: block;
+    margin-block-end: var(--ks-space-3);
+  }
+
+  .kc-table[data-sortable] thead tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ks-space-2);
+  }
+
+  .kc-table[data-sortable] thead th {
+    position: static;
+    display: block;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .kc-table[data-sortable] thead th:not([data-sort]) {
+    display: none;
+  }
+
+  .kc-table[data-sortable] .kc-sort,
+  .kc-table[data-sortable] .kc-num > .kc-sort {
+    flex-direction: row;
+    margin: 0;
+    padding-inline: var(--ks-space-3);
+    border: 1px solid var(--ks-line);
+    border-radius: var(--ks-radius-md);
+    background: var(--ks-panel);
+  }
+
+  .kc-table[data-sortable] th[aria-sort="ascending"] .kc-sort,
+  .kc-table[data-sortable] th[aria-sort="descending"] .kc-sort {
+    border-color: var(--ks-line-gold);
+  }
+
+  .kc-table tbody tr,
+  .kc-table tfoot tr {
+    margin-block-end: var(--ks-space-2);
+    padding-block: var(--ks-space-1);
+    border: 1px solid var(--ks-line);
+    border-radius: var(--ks-radius);
+    background: var(--ks-panel);
+  }
+
+  .kc-table tbody tr:hover > * {
+    background: none;
+  }
+
+  .kc-table tbody th,
+  .kc-table tbody td,
+  .kc-table tfoot th,
+  .kc-table tfoot td {
+    display: flow-root;
+    padding: var(--ks-space-2) var(--ks-space-3);
+    border: 0;
+    border-block-end: 1px solid var(--ks-line);
+    text-align: end;
+    white-space: normal;
+  }
+
+  .kc-table tbody tr > :last-child,
+  .kc-table tfoot tr > :last-child {
+    border-block-end: 0;
+  }
+
+  /* The column name floats to the start; the value flows to the end beside it */
+  .kc-table td[data-label]::before,
+  .kc-table th[data-label]::before {
+    content: attr(data-label);
+    float: inline-start;
+    margin-inline-end: var(--ks-space-3);
+    color: var(--ks-text-mute);
+    font-weight: 400;
+    text-align: start;
+  }
+
+  /* The row's own name is the card's title: start-aligned and without a column label */
+  .kc-table tbody th[scope="row"] {
+    text-align: start;
+    font-weight: 600;
+  }
+
+  .kc-table tbody th[scope="row"]::before {
+    content: none;
+  }
+
+  .kc-table tfoot th[scope="row"] {
+    text-align: start;
+  }
+
+  /* A cell with nothing in it (a total row's blank columns) has nothing to say on a card */
+  .kc-table td:empty {
+    display: none;
+  }
+}
+
+/* Panel head: a panel's title and its one or two actions */
+.kc-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ks-space-2) var(--ks-space-3);
+  margin-block-end: var(--ks-space-3);
+}
+
+.kc-panel-title {
+  margin: 0;
+  font-size: var(--ks-text-lg);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ks-text);
+}
+
+/* Stats: a label, the one number, and an optional note; a missing value reads "Not available" in mute, never 0. */
+.kc-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  gap: var(--ks-space-2);
+  margin: 0;
+}
+
+.kc-stat {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  min-inline-size: 0;
+  padding: var(--ks-space-3);
+  border: 1px solid var(--ks-line);
+  border-radius: var(--ks-radius);
+  background: var(--ks-panel);
+}
+
+.kc-stat-label {
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-sm);
+  font-weight: 500;
+}
+
+.kc-stat-value {
+  margin: 0;
+  direction: ltr;
+  unicode-bidi: isolate;
+  justify-self: start;
+  color: var(--ks-text);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.kc-stat-value.is-missing {
+  direction: inherit;
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-md);
+  font-weight: 400;
+}
+
+.kc-stat-note {
+  margin: 0;
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-sm);
+}
+
+.kc-stat-note--up {
+  color: var(--ks-win);
+}
+
+.kc-stat-note--down {
+  color: var(--ks-enemy-text);
+}
+
+@media (min-width: 768px) {
+  .kc-stat-value {
+    font-size: 1.5rem;
+  }
+}
+
+/* Empty state: an empty slot, not an error. A quiet icon, one line, and at most one action. */
+.kc-empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--ks-space-3);
+  padding: var(--ks-space-6) var(--ks-space-4);
+  border: 1px dashed var(--ks-line-input);
+  border-radius: var(--ks-radius);
+  text-align: center;
+}
+
+.kc-empty-icon {
+  display: grid;
+  place-items: center;
+  inline-size: 48px;
+  block-size: 48px;
+  border: 1px solid var(--ks-line);
+  border-radius: var(--ks-radius);
+  background: var(--ks-panel-raised);
+  color: var(--ks-text-mute);
+}
+
+.kc-empty-text {
+  margin: 0;
+  max-inline-size: 40ch;
+  color: var(--ks-text);
+}
+
+/* Confirm: a details element whose summary is the button; opening it asks once more, beside the real action. */
+.kc-confirm {
+  position: relative;
+  display: inline-block;
+  max-inline-size: 100%;
+}
+
+.kc-confirm > summary {
+  list-style: none;
+}
+
+.kc-confirm > summary::-webkit-details-marker {
+  display: none;
+}
+
+.kc-confirm[open] > summary {
+  margin-block-end: var(--ks-space-2);
+}
+
+.kc-confirm-body {
+  display: grid;
+  gap: var(--ks-space-3);
+  max-inline-size: 24rem;
+  padding: var(--ks-space-3);
+  border: 1px solid var(--ks-line-gold);
+  border-radius: var(--ks-radius);
+  background: var(--ks-panel-raised);
+}
+
+/* Asking before something is removed: the question sits on the enemy tint */
+.kc-confirm--danger > .kc-confirm-body {
+  border-color: color-mix(in srgb, var(--ks-enemy) 45%, transparent);
+  background: var(--ks-tint-enemy);
+}
+
+.kc-confirm-question {
+  margin: 0;
+  color: var(--ks-text);
+}
+
+.kc-confirm-body > form {
+  margin: 0;
+}
+
+/* Skeleton: grey bars where content will be, with one soft band sweeping across them (transform only). */
+.kc-skeleton {
+  display: grid;
+  gap: var(--ks-space-2);
+  padding-block: var(--ks-space-1);
+}
+
+.kc-skeleton-line {
+  --kc-sweep-dir: 1;
+  position: relative;
+  display: block;
+  overflow: hidden;
+  block-size: 14px;
+  border-radius: var(--ks-radius-sm);
+  background: var(--ks-line);
+}
+
+.kc-skeleton-line:nth-child(3n + 2) {
+  inline-size: 82%;
+}
+
+.kc-skeleton-line:nth-child(3n) {
+  inline-size: 56%;
+}
+
+.kc-skeleton-line:dir(rtl) {
+  --kc-sweep-dir: -1;
+}
+
+.kc-skeleton-line::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 40%;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ks-text) 8%, transparent), transparent);
+  transform: translateX(calc(var(--kc-sweep-dir) * -100%));
+  animation: kc-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes kc-shimmer {
+  to {
+    transform: translateX(calc(var(--kc-sweep-dir) * 250%));
+  }
+}
+
+/* The Arabic Joining Rule for the labels above: no tracking, no capitals. */
+:lang(ar) .kc-page-eyebrow {
+  letter-spacing: 0;
+  text-transform: none;
+}
+}
