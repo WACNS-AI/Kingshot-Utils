@@ -33,6 +33,12 @@ owner:/admin/gift-redeem
 owner:/admin/users
 owner:/admin/style
 
+# members
+owner:/admin/claims
+owner:/admin/plans
+owner:/admin/access
+owner:/admin/providers
+owner:/admin/removals
 # data sources
 owner:/admin/api-accounts
 owner:/admin/keys

@@ -2929,6 +2929,17 @@
   <data name="StyleGuide.Confirm.OpenYes" xml:space="preserve"><value>نعم، شغّله</value></data>
   <data name="StyleGuide.Check.Rules" xml:space="preserve"><value>قرأتُ قواعد الفعالية</value></data>
   <data name="StyleGuide.Check.RulesError" xml:space="preserve"><value>ضع علامة في هذا المربع لإتمام التسجيل.</value></data>
+  <data name="Admin.Users.BanConfirm" xml:space="preserve"><value>حظر هذا الحساب؟ لن يتمكن صاحبه من تسجيل الدخول.</value></data>
+  <data name="Admin.Users.PlanEndConfirm" xml:space="preserve"><value>إنهاء هذه الخطة الآن؟ سيعود الحساب إلى الخطة الافتراضية.</value></data>
+  <data name="Admin.Plans.DeleteConfirm" xml:space="preserve"><value>حذف هذه الخطة؟ لا يمكن التراجع عن ذلك.</value></data>
+  <data name="Admin.Claims.RejectConfirm" xml:space="preserve"><value>رفض هذا الطلب؟ يبقى المعرّف لدى صاحبه الحالي.</value></data>
+  <data name="Admin.Removals.AcceptConfirm" xml:space="preserve"><value>إزالة هذا اللاعب من الموقع؟ تُحذف بياناته المخزّنة ولا يُتتبَّع بعد ذلك.</value></data>
+  <data name="Admin.Removals.RejectConfirm" xml:space="preserve"><value>رفض طلب الإزالة هذا؟</value></data>
+  <data name="Admin.Providers.DisableConfirm" xml:space="preserve"><value>إيقاف طريقة الدخول هذه؟ سيُحظر الدخول على الحسابات التي لا تملك غيرها.</value></data>
+  <data name="Admin.Access.SignIn.TurnOnConfirm" xml:space="preserve"><value>إخفاء الموقع كله خلف تسجيل الدخول؟</value></data>
+  <data name="Admin.Users.Email" xml:space="preserve"><value>البريد الإلكتروني</value></data>
+  <data name="Admin.Claims.Set.RangeError" xml:space="preserve"><value>أدخل عددًا صحيحًا من {0} إلى {1}.</value></data>
+  <data name="Admin.Claims.Set.ContactError" xml:space="preserve"><value>أدخل معرّف حاكم، أرقام فقط.</value></data>
   <data name="Admin.Accounts.DeleteConfirm" xml:space="preserve"><value>حذف هذا الحساب؟ لا توجد مفاتيح عليه. لا يمكن التراجع.</value></data>
   <data name="Admin.Keys.DeleteConfirm" xml:space="preserve"><value>حذف هذا المفتاح؟ يتوقف الموقع عن استخدامه فورًا ولا يمكن استرجاع السر.</value></data>
   <data name="Admin.Crawler.ClearConfirm" xml:space="preserve"><value>إفراغ قائمة الانتظار؟ يُحذف كل ما ينتظر. ويعيد «جعل كل شيء مستحقًا الآن» ملأها.</value></data>
@@ -2954,4 +2965,369 @@
   <data name="Admin.GiftRedeem.SyncRemoveQuestion" xml:space="preserve"><value>هل تريد إيقاف مزامنة هذا التحالف؟</value></data>
   <data name="Admin.GiftRedeem.StopQuestion" xml:space="preserve"><value>هل تريد إيقاف العملية؟ يبقى ما وجدته حتى الآن.</value></data>
   <data name="Admin.Field.CheckValue" xml:space="preserve"><value>تحقق من هذه القيمة.</value></data>
+  <!-- advisor (stage 4, task 5) -->
+  <data name="Advisor.Section.Governor" xml:space="preserve"><value>الحاكم</value></data>
+  <data name="Advisor.Section.Buildings" xml:space="preserve"><value>المباني</value></data>
+  <data name="Advisor.Section.Resources" xml:space="preserve"><value>الموارد والتسريعات</value></data>
+  <data name="Advisor.Section.Troops" xml:space="preserve"><value>القوات</value></data>
+  <data name="Advisor.Section.Event" xml:space="preserve"><value>فعالية المملكة</value></data>
+  <data name="Advisor.Section.Preferences" xml:space="preserve"><value>تفضيلات التخطيط</value></data>
+  <data name="Advisor.Section.Goal" xml:space="preserve"><value>هدف الترقية</value></data>
+  <data name="Advisor.Section.Promotion" xml:space="preserve"><value>عرض ترقية القوات</value></data>
+  <data name="Advisor.Section.Heroes" xml:space="preserve"><value>الأبطال والعتاد</value></data>
+  <data name="Advisor.Section.Profile" xml:space="preserve"><value>الملف الشخصي وسجل المعارك</value></data>
+  <data name="Advisor.Section.City" xml:space="preserve"><value>مباني المدينة</value></data>
+  <data name="Advisor.Section.Inventory" xml:space="preserve"><value>المخزون</value></data>
+  <data name="Advisor.Section.Bonuses" xml:space="preserve"><value>القدرات العسكرية والنمو</value></data>
+  <data name="Advisor.Section.Roster" xml:space="preserve"><value>قائمة الأبطال والترقيات</value></data>
+  <data name="Advisor.Field.Kingdom" xml:space="preserve"><value>المملكة</value></data>
+  <data name="Advisor.Field.GovernorId" xml:space="preserve"><value>معرّف الحاكم</value></data>
+  <data name="Advisor.Field.GovernorName" xml:space="preserve"><value>اسم الحاكم</value></data>
+  <data name="Advisor.Field.Power" xml:space="preserve"><value>القوة</value></data>
+  <data name="Advisor.Field.Goal" xml:space="preserve"><value>الهدف الحالي</value></data>
+  <data name="Advisor.Field.TownCenter" xml:space="preserve"><value>مركز المدينة</value></data>
+  <data name="Advisor.Field.Embassy" xml:space="preserve"><value>السفارة</value></data>
+  <data name="Advisor.Field.Range" xml:space="preserve"><value>ميدان الرماية</value></data>
+  <data name="Advisor.Field.Barracks" xml:space="preserve"><value>الثكنات</value></data>
+  <data name="Advisor.Field.Stable" xml:space="preserve"><value>الإسطبل</value></data>
+  <data name="Advisor.Field.Academy" xml:space="preserve"><value>الأكاديمية</value></data>
+  <data name="Advisor.Field.CommandCenter" xml:space="preserve"><value>مركز القيادة</value></data>
+  <data name="Advisor.Field.UpgradeTarget" xml:space="preserve"><value>المستوى الذي يُرقّى إليه مركز المدينة</value></data>
+  <data name="Advisor.Field.UpgradeEndsUtc" xml:space="preserve"><value>انتهاء الترقية (UTC)</value></data>
+  <data name="Advisor.Field.ConstructionSpeed" xml:space="preserve"><value>سرعة البناء (%)</value></data>
+  <data name="Advisor.Field.BuilderAvailable" xml:space="preserve"><value>يوجد بنّاء متفرّغ</value></data>
+  <data name="Advisor.Field.Bread" xml:space="preserve"><value>الخبز</value></data>
+  <data name="Advisor.Field.Wood" xml:space="preserve"><value>الخشب</value></data>
+  <data name="Advisor.Field.Stone" xml:space="preserve"><value>الحجر</value></data>
+  <data name="Advisor.Field.Iron" xml:space="preserve"><value>الحديد</value></data>
+  <data name="Advisor.Field.BreadInChests" xml:space="preserve"><value>الخبز في الصناديق</value></data>
+  <data name="Advisor.Field.WoodInChests" xml:space="preserve"><value>الخشب في الصناديق</value></data>
+  <data name="Advisor.Field.StoneInChests" xml:space="preserve"><value>الحجر في الصناديق</value></data>
+  <data name="Advisor.Field.IronInChests" xml:space="preserve"><value>الحديد في الصناديق</value></data>
+  <data name="Advisor.Field.Gems" xml:space="preserve"><value>الجواهر</value></data>
+  <data name="Advisor.Field.GeneralMinutes" xml:space="preserve"><value>التسريعات العامة (دقائق)</value></data>
+  <data name="Advisor.Field.ConstructionMinutes" xml:space="preserve"><value>تسريعات البناء (دقائق)</value></data>
+  <data name="Advisor.Field.ResearchMinutes" xml:space="preserve"><value>تسريعات البحث (دقائق)</value></data>
+  <data name="Advisor.Field.TrainingMinutes" xml:space="preserve"><value>تسريعات التدريب (دقائق)</value></data>
+  <data name="Advisor.Field.HealingMinutes" xml:space="preserve"><value>تسريعات العلاج (دقائق)</value></data>
+  <data name="Advisor.Field.Chests" xml:space="preserve"><value>صناديق الموارد المخصّصة</value></data>
+  <data name="Advisor.Field.EventName" xml:space="preserve"><value>اسم الفعالية</value></data>
+  <data name="Advisor.Field.EventStartUtc" xml:space="preserve"><value>بداية الفعالية (UTC)</value></data>
+  <data name="Advisor.Field.EventEndUtc" xml:space="preserve"><value>نهاية الفعالية (UTC)</value></data>
+  <data name="Advisor.Field.EventConfirmed" xml:space="preserve"><value>مؤكدة في اللعبة</value></data>
+  <data name="Advisor.Field.IsKvkPrep" xml:space="preserve"><value>استخدم إرشادات تحضيرات حرب الممالك ذات الأيام الخمسة</value></data>
+  <data name="Advisor.Field.Priority" xml:space="preserve"><value>الأولوية الرئيسية</value></data>
+  <data name="Advisor.Field.ScoringActivity" xml:space="preserve"><value>النشاط المفضّل لجمع نقاط الفعالية</value></data>
+  <data name="Advisor.Field.EventPlanningHours" xml:space="preserve"><value>ابدأ التحضير للفعالية قبلها بهذا العدد من الساعات</value></data>
+  <data name="Advisor.Field.GeneralReserveMinutes" xml:space="preserve"><value>احتفظ بتسريعات عامة (دقائق)</value></data>
+  <data name="Advisor.Field.ConstructionReserveMinutes" xml:space="preserve"><value>احتفظ بتسريعات البناء (دقائق)</value></data>
+  <data name="Advisor.Field.ResearchReserveMinutes" xml:space="preserve"><value>احتفظ بتسريعات البحث (دقائق)</value></data>
+  <data name="Advisor.Field.TrainingReserveMinutes" xml:space="preserve"><value>احتفظ بتسريعات التدريب (دقائق)</value></data>
+  <data name="Advisor.Field.UpgradeGoal.Target" xml:space="preserve"><value>الهدف</value></data>
+  <data name="Advisor.Field.UpgradeGoal.TroopType" xml:space="preserve"><value>نوع القوات لأهداف المستوى</value></data>
+  <data name="Advisor.Field.UpgradeGoal.Builders" xml:space="preserve"><value>طوابير البنّائين</value></data>
+  <data name="Advisor.Field.UpgradeGoal.BuilderReadyUtc" xml:space="preserve"><value>يتفرّغ البنّاء 1 (UTC)</value></data>
+  <data name="Advisor.Field.UpgradeGoal.SecondBuilderReadyUtc" xml:space="preserve"><value>يتفرّغ البنّاء 2 (UTC)</value></data>
+  <data name="Advisor.Field.UpgradeGoal.DeadlineUtc" xml:space="preserve"><value>موعد الهدف أو الفعالية (UTC)</value></data>
+  <data name="Advisor.Field.Promotion.TroopType" xml:space="preserve"><value>نوع القوات</value></data>
+  <data name="Advisor.Field.Promotion.SourceTier" xml:space="preserve"><value>المستوى الحالي</value></data>
+  <data name="Advisor.Field.Promotion.TargetTier" xml:space="preserve"><value>المستوى المطلوب</value></data>
+  <data name="Advisor.Field.Promotion.Count" xml:space="preserve"><value>عدد القوات في الدفعة</value></data>
+  <data name="Advisor.Field.Promotion.Bread" xml:space="preserve"><value>الخبز المطلوب</value></data>
+  <data name="Advisor.Field.Promotion.Wood" xml:space="preserve"><value>الخشب المطلوب</value></data>
+  <data name="Advisor.Field.Promotion.Stone" xml:space="preserve"><value>الحجر المطلوب</value></data>
+  <data name="Advisor.Field.Promotion.Iron" xml:space="preserve"><value>الحديد المطلوب</value></data>
+  <data name="Advisor.Field.Promotion.DurationMinutes" xml:space="preserve"><value>المدة بالدقائق، مقرّبة للأعلى</value></data>
+  <data name="Advisor.Field.Promotion.PointsPerTroop" xml:space="preserve"><value>نقاط الفعالية لكل ترقية</value></data>
+  <data name="Advisor.Field.Promotion.CurrentPoints" xml:space="preserve"><value>نقاط الفعالية الحالية</value></data>
+  <data name="Advisor.Field.Promotion.TargetPoints" xml:space="preserve"><value>حدّ المكافأة</value></data>
+  <data name="Advisor.Field.Promotion.StartsUtc" xml:space="preserve"><value>بداية مرحلة احتساب النقاط (UTC)</value></data>
+  <data name="Advisor.Field.Promotion.EndsUtc" xml:space="preserve"><value>نهاية مرحلة احتساب النقاط (UTC)</value></data>
+  <data name="Advisor.Field.Promotion.ScoringConfirmed" xml:space="preserve"><value>تؤكد اللعبة أن هذه الترقيات تُحتسب عند اكتمالها</value></data>
+  <data name="Advisor.Field.Heroes" xml:space="preserve"><value>الأبطال ومستوياتهم ونجومهم</value></data>
+  <data name="Advisor.Field.Gear" xml:space="preserve"><value>العتاد والتمائم ومواد الترقية</value></data>
+  <data name="Advisor.Field.AllianceTag" xml:space="preserve"><value>وسم التحالف</value></data>
+  <data name="Advisor.Field.AllianceName" xml:space="preserve"><value>اسم التحالف</value></data>
+  <data name="Advisor.Field.PreferredLanguage" xml:space="preserve"><value>اللغة المفضّلة</value></data>
+  <data name="Advisor.Field.GovernorOffice" xml:space="preserve"><value>منصب الحاكم</value></data>
+  <data name="Advisor.Field.GovernorSkins" xml:space="preserve"><value>أزياء الحاكم</value></data>
+  <data name="Advisor.Field.Kills" xml:space="preserve"><value>القتلى</value></data>
+  <data name="Advisor.Field.TroopLosses" xml:space="preserve"><value>خسائر القوات</value></data>
+  <data name="Advisor.Field.TroopPower" xml:space="preserve"><value>قوة القوات</value></data>
+  <data name="Advisor.Field.BuildingPower" xml:space="preserve"><value>قوة المباني</value></data>
+  <data name="Advisor.Field.ResearchPower" xml:space="preserve"><value>قوة الأبحاث</value></data>
+  <data name="Advisor.Field.GovernorGearPower" xml:space="preserve"><value>قوة عتاد الحاكم</value></data>
+  <data name="Advisor.Field.HeroPower" xml:space="preserve"><value>قوة الأبطال</value></data>
+  <data name="Advisor.Field.Vip" xml:space="preserve"><value>VIP</value></data>
+  <data name="Advisor.Field.TruegoldLevel" xml:space="preserve"><value>مستوى الذهب الحقيقي</value></data>
+  <data name="Advisor.Field.AllianceRank" xml:space="preserve"><value>الرتبة في التحالف</value></data>
+  <data name="Advisor.Field.PowerRank" xml:space="preserve"><value>ترتيب القوة</value></data>
+  <data name="Advisor.Field.KillsRank" xml:space="preserve"><value>ترتيب القتلى</value></data>
+  <data name="Advisor.Field.TownCenterRank" xml:space="preserve"><value>ترتيب مركز المدينة</value></data>
+  <data name="Advisor.Field.MysticTrialsStage" xml:space="preserve"><value>مرحلة التجربة الغامضة</value></data>
+  <data name="Advisor.Field.MigrantScore" xml:space="preserve"><value>نقاط المهاجرين</value></data>
+  <data name="Advisor.Field.BattleVictories" xml:space="preserve"><value>انتصارات المعارك</value></data>
+  <data name="Advisor.Field.BattleDefeats" xml:space="preserve"><value>هزائم المعارك</value></data>
+  <data name="Advisor.Field.AttackerVictories" xml:space="preserve"><value>انتصارات الهجوم</value></data>
+  <data name="Advisor.Field.AttackerDefeats" xml:space="preserve"><value>هزائم الهجوم</value></data>
+  <data name="Advisor.Field.DefenderVictories" xml:space="preserve"><value>انتصارات الدفاع</value></data>
+  <data name="Advisor.Field.DefenderDefeats" xml:space="preserve"><value>هزائم الدفاع</value></data>
+  <data name="Advisor.Field.SuccessfulScouts" xml:space="preserve"><value>عمليات الاستطلاع الناجحة</value></data>
+  <data name="Advisor.Field.MapX" xml:space="preserve"><value>الخريطة X</value></data>
+  <data name="Advisor.Field.MapY" xml:space="preserve"><value>الخريطة Y</value></data>
+  <data name="Advisor.Field.Mill" xml:space="preserve"><value>المطحنة</value></data>
+  <data name="Advisor.Field.Sawmill" xml:space="preserve"><value>المنشرة</value></data>
+  <data name="Advisor.Field.Quarry" xml:space="preserve"><value>المحجر</value></data>
+  <data name="Advisor.Field.IronMine" xml:space="preserve"><value>منجم الحديد</value></data>
+  <data name="Advisor.Field.Infirmary" xml:space="preserve"><value>المستوصف</value></data>
+  <data name="Advisor.Field.Storehouse" xml:space="preserve"><value>المخزن</value></data>
+  <data name="Advisor.Field.Arena" xml:space="preserve"><value>الساحة</value></data>
+  <data name="Advisor.Field.Watchtower" xml:space="preserve"><value>برج المراقبة</value></data>
+  <data name="Advisor.Field.Monument" xml:space="preserve"><value>النصب التذكاري</value></data>
+  <data name="Advisor.Field.GuardStation" xml:space="preserve"><value>مركز الحراسة</value></data>
+  <data name="Advisor.Field.DrillCamp" xml:space="preserve"><value>معسكر التدريب</value></data>
+  <data name="Advisor.Field.EnlistmentOffice" xml:space="preserve"><value>مكتب التجنيد</value></data>
+  <data name="Advisor.Field.HeroHall" xml:space="preserve"><value>قاعة الأبطال</value></data>
+  <data name="Advisor.Field.CourtOfJustice" xml:space="preserve"><value>دار العدل</value></data>
+  <data name="Advisor.Field.WarAcademy" xml:space="preserve"><value>أكاديمية الحرب</value></data>
+  <data name="Advisor.Field.Barrier" xml:space="preserve"><value>الحاجز</value></data>
+  <data name="Advisor.Field.DefenseTower" xml:space="preserve"><value>برج الدفاع</value></data>
+  <data name="Advisor.Field.House" xml:space="preserve"><value>المنزل</value></data>
+  <data name="Advisor.Field.Gold" xml:space="preserve"><value>الذهب</value></data>
+  <data name="Advisor.Field.GovernorStamina" xml:space="preserve"><value>طاقة الحاكم</value></data>
+  <data name="Advisor.Field.Truegold" xml:space="preserve"><value>الذهب الحقيقي</value></data>
+  <data name="Advisor.Field.TemperedTruegold" xml:space="preserve"><value>الذهب الحقيقي المُقسّى</value></data>
+  <data name="Advisor.Field.UniversalHeroShards" xml:space="preserve"><value>شظايا الأبطال العامة</value></data>
+  <data name="Advisor.Field.HeroXp" xml:space="preserve"><value>خبرة الأبطال</value></data>
+  <data name="Advisor.Field.HeroGearXp" xml:space="preserve"><value>خبرة عتاد الأبطال</value></data>
+  <data name="Advisor.Field.Forgehammers" xml:space="preserve"><value>مطارق الحدادة</value></data>
+  <data name="Advisor.Field.Mithril" xml:space="preserve"><value>الميثريل</value></data>
+  <data name="Advisor.Field.Satin" xml:space="preserve"><value>الساتان</value></data>
+  <data name="Advisor.Field.GildedThreads" xml:space="preserve"><value>الخيوط المذهّبة</value></data>
+  <data name="Advisor.Field.ArtisansVision" xml:space="preserve"><value>رؤية الحرفي</value></data>
+  <data name="Advisor.Field.CharmGuides" xml:space="preserve"><value>أدلّة التمائم</value></data>
+  <data name="Advisor.Field.CharmDesigns" xml:space="preserve"><value>تصاميم التمائم</value></data>
+  <data name="Advisor.Field.PetFood" xml:space="preserve"><value>طعام الحيوانات الأليفة</value></data>
+  <data name="Advisor.Field.PetMarks" xml:space="preserve"><value>شارات الحيوانات الأليفة</value></data>
+  <data name="Advisor.Field.PetSerum" xml:space="preserve"><value>مصل الحيوانات الأليفة</value></data>
+  <data name="Advisor.Field.MarchQueue" xml:space="preserve"><value>طوابير الزحف</value></data>
+  <data name="Advisor.Field.DeploymentCapacity" xml:space="preserve"><value>سعة الانتشار</value></data>
+  <data name="Advisor.Field.TrainingCapacity" xml:space="preserve"><value>سعة التدريب</value></data>
+  <data name="Advisor.Field.TroopCapacity" xml:space="preserve"><value>سعة القوات</value></data>
+  <data name="Advisor.Field.InjuredTroops" xml:space="preserve"><value>القوات الجريحة</value></data>
+  <data name="Advisor.Field.InfirmaryCapacity" xml:space="preserve"><value>سعة المستوصف</value></data>
+  <data name="Advisor.Field.MarchSpeed" xml:space="preserve"><value>سرعة الزحف (%)</value></data>
+  <data name="Advisor.Field.TrainingSpeed" xml:space="preserve"><value>سرعة التدريب (%)</value></data>
+  <data name="Advisor.Field.HealingSpeed" xml:space="preserve"><value>سرعة العلاج (%)</value></data>
+  <data name="Advisor.Field.SquadAttack" xml:space="preserve"><value>هجوم الفرقة (%)</value></data>
+  <data name="Advisor.Field.SquadDefense" xml:space="preserve"><value>دفاع الفرقة (%)</value></data>
+  <data name="Advisor.Field.SquadLethality" xml:space="preserve"><value>فتك الفرقة (%)</value></data>
+  <data name="Advisor.Field.SquadHealth" xml:space="preserve"><value>صحة الفرقة (%)</value></data>
+  <data name="Advisor.Field.InfantryAttack" xml:space="preserve"><value>هجوم المشاة (%)</value></data>
+  <data name="Advisor.Field.InfantryDefense" xml:space="preserve"><value>دفاع المشاة (%)</value></data>
+  <data name="Advisor.Field.InfantryHealth" xml:space="preserve"><value>صحة المشاة (%)</value></data>
+  <data name="Advisor.Field.InfantryLethality" xml:space="preserve"><value>فتك المشاة (%)</value></data>
+  <data name="Advisor.Field.CavalryAttack" xml:space="preserve"><value>هجوم الفرسان (%)</value></data>
+  <data name="Advisor.Field.CavalryDefense" xml:space="preserve"><value>دفاع الفرسان (%)</value></data>
+  <data name="Advisor.Field.CavalryHealth" xml:space="preserve"><value>صحة الفرسان (%)</value></data>
+  <data name="Advisor.Field.CavalryLethality" xml:space="preserve"><value>فتك الفرسان (%)</value></data>
+  <data name="Advisor.Field.ArcherAttack" xml:space="preserve"><value>هجوم الرماة (%)</value></data>
+  <data name="Advisor.Field.ArcherDefense" xml:space="preserve"><value>دفاع الرماة (%)</value></data>
+  <data name="Advisor.Field.ArcherHealth" xml:space="preserve"><value>صحة الرماة (%)</value></data>
+  <data name="Advisor.Field.ArcherLethality" xml:space="preserve"><value>فتك الرماة (%)</value></data>
+  <data name="Advisor.Field.DefenderAttack" xml:space="preserve"><value>هجوم المدافعين (%)</value></data>
+  <data name="Advisor.Field.DefenderDefense" xml:space="preserve"><value>دفاع المدافعين (%)</value></data>
+  <data name="Advisor.Field.TerritoryDefenderAttack" xml:space="preserve"><value>هجوم مدافعي الإقليم (%)</value></data>
+  <data name="Advisor.Field.TerritoryDefenderDefense" xml:space="preserve"><value>دفاع مدافعي الإقليم (%)</value></data>
+  <data name="Advisor.Field.BreadGatheringSpeed" xml:space="preserve"><value>سرعة جمع الخبز (%)</value></data>
+  <data name="Advisor.Field.WoodGatheringSpeed" xml:space="preserve"><value>سرعة جمع الخشب (%)</value></data>
+  <data name="Advisor.Field.StoneGatheringSpeed" xml:space="preserve"><value>سرعة جمع الحجر (%)</value></data>
+  <data name="Advisor.Field.IronGatheringSpeed" xml:space="preserve"><value>سرعة جمع الحديد (%)</value></data>
+  <data name="Advisor.Field.ResearchSpeed" xml:space="preserve"><value>سرعة البحث (%)</value></data>
+  <data name="Advisor.Field.HuntingMarchSpeed" xml:space="preserve"><value>سرعة زحف الصيد (%)</value></data>
+  <data name="Advisor.Field.TrackedHeroes" xml:space="preserve"><value>الأبطال من MightPulse</value></data>
+  <data name="Advisor.Field.TrackedGovernorGear" xml:space="preserve"><value>عتاد الحاكم من MightPulse</value></data>
+  <data name="Advisor.Field.HeroSkills" xml:space="preserve"><value>مهارات الأبطال</value></data>
+  <data name="Advisor.Field.HeroEquipment" xml:space="preserve"><value>معدات الأبطال</value></data>
+  <data name="Advisor.Field.GovernorCharms" xml:space="preserve"><value>تمائم الحاكم</value></data>
+  <data name="Advisor.Field.Pets" xml:space="preserve"><value>الحيوانات الأليفة</value></data>
+  <data name="Advisor.Field.Research" xml:space="preserve"><value>الأبحاث</value></data>
+  <data name="Advisor.Field.AdditionalAccountDetails" xml:space="preserve"><value>تفاصيل إضافية عن الحساب</value></data>
+  <data name="Advisor.Lede" xml:space="preserve"><value>خطواتك التالية، محسوبة مما تُدخله عن حسابك. أدخل ما تعرفه واحفظ، فتتحدّث الخطة.</value></data>
+  <data name="Advisor.Sections" xml:space="preserve"><value>أقسام المستشار</value></data>
+  <data name="Advisor.Nav.Plan" xml:space="preserve"><value>خطتي</value></data>
+  <data name="Advisor.Nav.Events" xml:space="preserve"><value>الفعاليات القادمة</value></data>
+  <data name="Advisor.Nav.Account" xml:space="preserve"><value>حسابي</value></data>
+  <data name="Advisor.Plan.Title" xml:space="preserve"><value>خطتي</value></data>
+  <data name="Advisor.Plan.Next" xml:space="preserve"><value>الخطوة التالية</value></data>
+  <data name="Advisor.Plan.Then" xml:space="preserve"><value>ثم</value></data>
+  <data name="Advisor.Plan.ChangePreferences" xml:space="preserve"><value>تغيير تفضيلات التخطيط</value></data>
+  <data name="Advisor.Plan.SetGoal" xml:space="preserve"><value>تحديد هدف ترقية</value></data>
+  <data name="Advisor.Plan.ComparePromotion" xml:space="preserve"><value>مقارنة ترقية قوات</value></data>
+  <data name="Advisor.Plan.RecordedTroops" xml:space="preserve"><value>القوات المسجّلة</value></data>
+  <data name="Advisor.Plan.Complete" xml:space="preserve"><value>مكتملة</value></data>
+  <data name="Advisor.Plan.Pending" xml:space="preserve"><value>قيد الانتظار</value></data>
+  <data name="Advisor.Plan.Checklist" xml:space="preserve"><value>قائمة متطلبات TC26</value></data>
+  <data name="Advisor.Plan.Tc26Shortfall" xml:space="preserve"><value>نقص الموارد لـ TC26</value></data>
+  <data name="Advisor.Plan.Tc26ShortfallNote" xml:space="preserve"><value>محسوب من مخزونك المسجّل وكميات الصناديق. تكاليف السفارة وميدان الرماية منفصلة.</value></data>
+  <data name="Advisor.Plan.EnterStock" xml:space="preserve"><value>أدخل المخزون</value></data>
+  <data name="Advisor.Plan.Route" xml:space="preserve"><value>مسار الترقية</value></data>
+  <data name="Advisor.Plan.EstimatedUnlock" xml:space="preserve"><value>الفتح المتوقع</value></data>
+  <data name="Advisor.Plan.Assumes" xml:space="preserve"><value>على افتراض أن الموارد جاهزة، وأن أوقات البنّائين المُدخلة صحيحة، وأن سرعة البناء الحالية لا تتغيّر.</value></data>
+  <data name="Advisor.Plan.ShowSteps" xml:space="preserve"><value>عرض {0} خطوات ترقية</value></data>
+  <data name="Advisor.Plan.InProgress" xml:space="preserve"><value>قيد التنفيذ.</value></data>
+  <data name="Advisor.Plan.StageStart" xml:space="preserve"><value>البدء {0}.</value></data>
+  <data name="Advisor.Plan.StageFinish" xml:space="preserve"><value>الانتهاء {0}.</value></data>
+  <data name="Advisor.Plan.NextShortfall" xml:space="preserve"><value>نقص الموارد للترقية التالية</value></data>
+  <data name="Advisor.Plan.CompareQuote" xml:space="preserve"><value>قارن التقدير بالتكلفة الظاهرة في اللعبة.</value></data>
+  <data name="Advisor.Plan.Requirements" xml:space="preserve"><value>متطلبات المباني وأوقاتها الأساسية</value></data>
+  <data name="Advisor.Plan.Promotion" xml:space="preserve"><value>مقارنة الترقية</value></data>
+  <data name="Advisor.Plan.BatchPoints" xml:space="preserve"><value>نقاط الدفعة المتوقعة</value></data>
+  <data name="Advisor.Plan.PointsAfter" xml:space="preserve"><value>النقاط المتبقية بعد الدفعة</value></data>
+  <data name="Advisor.Plan.MinimumTroops" xml:space="preserve"><value>أقل عدد من القوات بهذا المعدل</value></data>
+  <data name="Advisor.Plan.SpeedupsNeeded" xml:space="preserve"><value>التسريعات اللازمة</value></data>
+  <data name="Advisor.Plan.AboveReserves" xml:space="preserve"><value>التسريعات فوق الاحتياطي</value></data>
+  <data name="Advisor.Plan.Minutes" xml:space="preserve"><value>دقيقة</value></data>
+  <data name="Advisor.Plan.T9Note" xml:space="preserve"><value>الادخار يُبقي هذه القوات متاحة لـ T9. يتطلب T9 مركز المدينة 26 و{0} 26. المستويات المسجّلة: TC {1} و{0} {2}.</value></data>
+  <data name="Advisor.Plan.Unknown" xml:space="preserve"><value>غير معروف</value></data>
+  <data name="Advisor.Events.Title" xml:space="preserve"><value>الفعاليات القادمة</value></data>
+  <data name="Advisor.Events.Alliance" xml:space="preserve"><value>الفعالية التالية في تقويم التحالف</value></data>
+  <data name="Advisor.Events.Kingdom" xml:space="preserve"><value>فعالية المملكة التالية من MightPulse</value></data>
+  <data name="Advisor.Events.Stale" xml:space="preserve"><value>جدول محفوظ مسبقًا. تحقّق منه في اللعبة.</value></data>
+  <data name="Advisor.Events.CheckStages" xml:space="preserve"><value>راجع مراحل الفعالية في اللعبة واحتفظ بالعناصر المؤهلة حتى تُحتسب.</value></data>
+  <data name="Advisor.Events.Yours" xml:space="preserve"><value>فعاليتك</value></data>
+  <data name="Advisor.Events.DefaultName" xml:space="preserve"><value>فعالية المملكة</value></data>
+  <data name="Advisor.Events.Confirmed" xml:space="preserve"><value>مؤكدة في اللعبة</value></data>
+  <data name="Advisor.Events.Provisional" xml:space="preserve"><value>مبدئية</value></data>
+  <data name="Advisor.Events.Empty" xml:space="preserve"><value>أدخل فعالية مملكتك التالية أدناه لتحصل على إرشادات لها.</value></data>
+  <data name="Advisor.Events.EmptyAction" xml:space="preserve"><value>إدخال فعالية</value></data>
+  <data name="Advisor.Events.Optimizer" xml:space="preserve"><value>تحقّق من مملكتك على Kingshot Optimizer</value></data>
+  <data name="Advisor.Account.Title" xml:space="preserve"><value>حسابي</value></data>
+  <data name="Advisor.Account.Lede" xml:space="preserve"><value>أدخل ما تعرفه. الأقسام الأولى تبني الخطة، وما تحت «المزيد عن حسابك» اختياري.</value></data>
+  <data name="Advisor.Account.Invalid" xml:space="preserve"><value>بعض المدخلات تحتاج إلى تصحيح. الأقسام التي فيها خطأ مفتوحة أدناه.</value></data>
+  <data name="Advisor.Account.More" xml:space="preserve"><value>المزيد عن حسابك</value></data>
+  <data name="Advisor.Account.MoreLede" xml:space="preserve"><value>اختياري. الخطة لا تعتمد على هذه الحقول، وهي تحفظ تفاصيل حسابك في مكان واحد.</value></data>
+  <data name="Advisor.Account.SectionsNav" xml:space="preserve"><value>أقسام الحساب</value></data>
+  <data name="Advisor.Fold.Filled" xml:space="preserve"><value>{0} من {1}</value></data>
+  <data name="Advisor.Refresh" xml:space="preserve"><value>حفظ وتحديث من MightPulse</value></data>
+  <data name="Advisor.Refresh.Help" xml:space="preserve"><value>أدخل معرّف الحاكم من اللعبة أو اربط حاكمك من صفحة الحساب. يحدّث التحديث الحقول التي يوفّرها MightPulse ويحفظ بقية النموذج.</value></data>
+  <data name="Advisor.Save.Plan" xml:space="preserve"><value>حفظ وتحديث الخطة</value></data>
+  <data name="Advisor.Save.Route" xml:space="preserve"><value>حفظ وحساب المسار</value></data>
+  <data name="Advisor.Save.Promotion" xml:space="preserve"><value>حفظ ومقارنة الترقية</value></data>
+  <data name="Advisor.Goal.Help" xml:space="preserve"><value>اترك وقت البنّاء فارغًا إن كان الطابور متفرّغًا. ترقية مركز المدينة الجارية تشغل البنّاء 1. إن لم تحدد موعدًا، يعتمد المخطِّط بداية مرحلة الترقية المؤكدة إن وُجدت.</value></data>
+  <data name="Advisor.Promotion.Help" xml:space="preserve"><value>انسخ تكلفة الدفعة ومدتها من مبنى التدريب. واستخدم من شاشة الفعالية نافذة مرحلة احتساب النقاط بتوقيت UTC بدقة، ونقاط كل ترقية.</value></data>
+  <data name="Advisor.Buildings.SpeedHelp" xml:space="preserve"><value>يستخدمه مسار الترقية لتقصير أوقات البناء.</value></data>
+  <data name="Advisor.Resources.ChestsHelp" xml:space="preserve"><value>تُحتسب كميات الصناديق ضمن تغطية النقص.</value></data>
+  <data name="Advisor.Troops.Tier" xml:space="preserve"><value>المستوى</value></data>
+  <data name="Advisor.Troops.Cell" xml:space="preserve"><value>المستوى {0} {1}</value></data>
+  <data name="Advisor.Troops.Caption" xml:space="preserve"><value>القوات حسب المستوى</value></data>
+  <data name="Advisor.Troop.Infantry" xml:space="preserve"><value>مشاة</value></data>
+  <data name="Advisor.Troop.Cavalry" xml:space="preserve"><value>فرسان</value></data>
+  <data name="Advisor.Troop.Archers" xml:space="preserve"><value>رماة</value></data>
+  <data name="Advisor.Error.Troops" xml:space="preserve"><value>أدخل القوات في صفوف المستويات الأحد عشر.</value></data>
+  <data name="Advisor.Error.EventEnd" xml:space="preserve"><value>يجب أن تأتي نهاية الفعالية بعد بدايتها.</value></data>
+  <data name="Advisor.Error.GovernorId" xml:space="preserve"><value>أدخل معرّف حاكم صحيحًا من اللعبة للتحديث.</value></data>
+  <data name="Advisor.Error.Range" xml:space="preserve"><value>أدخل رقمًا من {0} إلى {1}.</value></data>
+  <data name="Advisor.Error.Length" xml:space="preserve"><value>استخدم {0} حرفًا على الأكثر.</value></data>
+  <data name="Advisor.Error.Check" xml:space="preserve"><value>تحقّق من هذه القيمة.</value></data>
+  <data name="Advisor.Refresh.Filled" xml:space="preserve"><value>حُفظت مدخلاتك ومُلئت الحقول المتاحة من MightPulse.</value></data>
+  <data name="Advisor.Refresh.Updating" xml:space="preserve"><value>حُفظت مدخلاتك. ما زال MightPulse يحدّث بيانات هذا الحاكم. حاول بعد قليل.</value></data>
+  <data name="Advisor.Refresh.NoProfile" xml:space="preserve"><value>حُفظت مدخلاتك. لم يُرجع MightPulse ملفًا حديثًا.</value></data>
+  <data name="Advisor.Refresh.Unavailable" xml:space="preserve"><value>حُفظت مدخلاتك. ملف هذا الحاكم غير متاح للاستيراد.</value></data>
+  <data name="Advisor.TimeFormat" xml:space="preserve"><value>yyyy-MM-dd HH:mm</value></data>
+  <data name="Advisor.Level" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="Advisor.ListSeparator" xml:space="preserve"><value>، </value></data>
+  <data name="Advisor.Building.TownCenter" xml:space="preserve"><value>مركز المدينة</value></data>
+  <data name="Advisor.Building.Embassy" xml:space="preserve"><value>السفارة</value></data>
+  <data name="Advisor.Building.Barracks" xml:space="preserve"><value>الثكنات</value></data>
+  <data name="Advisor.Building.Range" xml:space="preserve"><value>ميدان الرماية</value></data>
+  <data name="Advisor.Building.Stable" xml:space="preserve"><value>الإسطبل</value></data>
+  <data name="Advisor.Building.Academy" xml:space="preserve"><value>الأكاديمية</value></data>
+  <data name="Advisor.Resource.Bread" xml:space="preserve"><value>الخبز</value></data>
+  <data name="Advisor.Resource.Wood" xml:space="preserve"><value>الخشب</value></data>
+  <data name="Advisor.Resource.Stone" xml:space="preserve"><value>الحجر</value></data>
+  <data name="Advisor.Resource.Iron" xml:space="preserve"><value>الحديد</value></data>
+  <data name="Advisor.Plan.EnterTownCenter" xml:space="preserve"><value>أدخل مستوى مركز المدينة لترى خطوة البناء التالية.</value></data>
+  <data name="Advisor.Plan.OutsideChecklist" xml:space="preserve"><value>راجع متطلبات مركز المدينة التالية في اللعبة. قائمة البناء هذه تغطي TC24 حتى TC26.</value></data>
+  <data name="Advisor.Plan.Tc26Done" xml:space="preserve"><value>اكتمل مركز المدينة 26.</value></data>
+  <data name="Advisor.Plan.CheckTcFinished" xml:space="preserve"><value>تحقّق من انتهاء ترقية مركز المدينة، ثم حدّث مستواه.</value></data>
+  <data name="Advisor.Plan.EnterRange" xml:space="preserve"><value>أدخل مستوى ميدان الرماية لترى إن كان يحتاج إلى ترقية.</value></data>
+  <data name="Advisor.Plan.StartRange24" xml:space="preserve"><value>راجع تكلفة ميدان الرماية 24، واجمع الموارد الناقصة، وابدأها بالبنّاء المتفرّغ.</value></data>
+  <data name="Advisor.Plan.LetTcRun" xml:space="preserve"><value>دع ترقية مركز المدينة تكتمل. اجمع الموارد واحتفظ بالجواهر والتسريعات لمكافأة فعالية محددة.</value></data>
+  <data name="Advisor.Plan.StartTc25" xml:space="preserve"><value>راجع متطلبات مركز المدينة 25 وابدأ الترقية حين تكتمل.</value></data>
+  <data name="Advisor.Plan.EnterEmbassyRange" xml:space="preserve"><value>أدخل مستويي السفارة وميدان الرماية للتحقق من متطلبات TC26.</value></data>
+  <data name="Advisor.Plan.Bring25" xml:space="preserve"><value>ارفع السفارة وميدان الرماية إلى المستوى 25. راجع تكلفتهما قبل حجز الموارد لـ TC26.</value></data>
+  <data name="Advisor.Plan.GatherShortfall" xml:space="preserve"><value>حدّث مجاميع مواردك واجمع ما ينقص لـ TC26.</value></data>
+  <data name="Advisor.Plan.ReadyTc26" xml:space="preserve"><value>متطلباتك ومواردك المسجّلة جاهزة. راجع التكلفة في اللعبة وابدأ TC26.</value></data>
+  <data name="Advisor.Event.Before" xml:space="preserve"><value>قبل الفعالية، راجع طريقة احتساب النقاط واحتفظ بالتسريعات والمواد المؤهلة للمرحلة المناسبة.</value></data>
+  <data name="Advisor.Event.StillActive" xml:space="preserve"><value>تحقّق من أن الفعالية ما زالت جارية، وراجع طريقة احتساب نقاطها في اللعبة.</value></data>
+  <data name="Advisor.Event.ActiveStage" xml:space="preserve"><value>راجع المرحلة الجارية وعتبات المكافآت في اللعبة قبل الإنفاق.</value></data>
+  <data name="Advisor.KvkStage.1" xml:space="preserve"><value>البناء — قارن تسريعات البناء والترقيات المؤهلة بنقاط اللعبة.</value></data>
+  <data name="Advisor.KvkStage.2" xml:space="preserve"><value>البحث — تحقّق من الأبحاث والتسريعات التي تُحتسب نقاطها.</value></data>
+  <data name="Advisor.KvkStage.3" xml:space="preserve"><value>الأبطال والحيوانات الأليفة — راجع الشظايا ومواد الحيوانات المؤهلة قبل الإنفاق.</value></data>
+  <data name="Advisor.KvkStage.4" xml:space="preserve"><value>تدريب القوات — تحقّق من احتساب الترقيات واستخدم أعلى مستوى مفتوح لديك.</value></data>
+  <data name="Advisor.KvkStage.5" xml:space="preserve"><value>العتاد والنقاط الأخيرة — قارن الترقيات المؤهلة بعتبة المكافأة التالية.</value></data>
+  <data name="Advisor.Advice.SetWindow" xml:space="preserve"><value>حدّد موعد الفعالية التالية من تقويم اللعبة ليخطط المستشار لموعد الإنفاق.</value></data>
+  <data name="Advisor.Advice.EnterKvkStart" xml:space="preserve"><value>أدخل بداية تحضيرات حرب الممالك التالية من تقويم اللعبة، وأبقِ التسريعات فوق الاحتياطي الذي اخترته.</value></data>
+  <data name="Advisor.Advice.KvkPrep" xml:space="preserve"><value>تحضيرات حرب الممالك</value></data>
+  <data name="Advisor.Advice.TheEvent" xml:space="preserve"><value>الفعالية</value></data>
+  <data name="Advisor.Advice.Recheck" xml:space="preserve"><value>أعد التحقق من {0} في {1}. واصل التقدّم حتى تدخل نافذة التخطيط.</value></data>
+  <data name="Advisor.Advice.Confirm" xml:space="preserve"><value>تأكّد من مواعيد {0} وطريقة احتساب نقاطها في اللعبة قبل إنفاق المخزون أو التسريعات.</value></data>
+  <data name="Advisor.Advice.Prepare" xml:space="preserve"><value>استعد لـ {0} في {1}. اجمع الموارد واحتفظ بالترقيات المؤهلة لمرحلة احتسابها.</value></data>
+  <data name="Advisor.Advice.Research" xml:space="preserve"><value>{0}: ابدأ الأبحاث التي تمنح نقاطًا وقارن المكافأة بميزانية التسريعات. {1}</value></data>
+  <data name="Advisor.Advice.Training" xml:space="preserve"><value>{0}: تحقّق من احتساب ترقيات القوات قبل تدريب دفعات جديدة. {1} {2}</value></data>
+  <data name="Advisor.Advice.HeroesAndPets" xml:space="preserve"><value>{0}: قارن شظايا الأبطال ومواد الحيوانات المؤهلة بعتبة المكافأة التالية.</value></data>
+  <data name="Advisor.Advice.Gear" xml:space="preserve"><value>{0}: تحقّق من مواد العتاد أو التمائم التي تمنح نقاطًا واستخدمها في ترقية تحتاجها أصلًا.</value></data>
+  <data name="Advisor.Advice.OtherActivity" xml:space="preserve"><value>{0}: أدخل نشاط احتساب النقاط الحالي وراجع عتبة المكافأة التالية قبل الإنفاق.</value></data>
+  <data name="Advisor.Advice.BuildingDue" xml:space="preserve"><value>{0}: تنتهي ترقية مركز المدينة في {1}. تحقّق إن كان إنهاؤها في هذه المرحلة يمنح نقاطًا. {2}</value></data>
+  <data name="Advisor.Advice.Building" xml:space="preserve"><value>{0}: تحقّق إن كان بدء ترقية مبنى مخطط لها أو إنهاؤها يمنح نقاطًا. {1}</value></data>
+  <data name="Advisor.Advice.BelowTopTier" xml:space="preserve"><value>{0:N0} من القوات المسجّلة دون أعلى مستوى تملكه من نوعها.</value></data>
+  <data name="Advisor.Advice.CheckTiers" xml:space="preserve"><value>راجع مستويات القوات المفتوحة لديك وأدخل أعداد المستويات الأدنى لمعرفة المرشحين للترقية.</value></data>
+  <data name="Advisor.Advice.EnterSpeedups" xml:space="preserve"><value>أدخل مخزون التسريعات لترى ما يتوفر فوق احتياطيك.</value></data>
+  <data name="Advisor.Advice.Spendable" xml:space="preserve"><value>لديك {0:N0} دقيقة مسجّلة فوق احتياطيك.</value></data>
+  <data name="Advisor.Goal.EnterTownCenter" xml:space="preserve"><value>أدخل مستوى مركز المدينة من 24 إلى 30 لتخطيط هذا الهدف.</value></data>
+  <data name="Advisor.Goal.EnterLevels" xml:space="preserve"><value>أدخل المستويات الحالية لـ {0} لحساب هذا المسار.</value></data>
+  <data name="Advisor.Goal.AlreadyMet" xml:space="preserve"><value>مستويات مبانيك المسجّلة تحقق هذا الهدف بالفعل.</value></data>
+  <data name="Advisor.Goal.UpdateActive" xml:space="preserve"><value>حدّث وقت انتهاء ترقية مركز المدينة الجارية أو سجّل مستواه بعد اكتمالها لتقدير المسار.</value></data>
+  <data name="Advisor.Goal.Unrealistic" xml:space="preserve"><value>أدخل موعدًا واقعيًا لتفرّغ البنّاء لتقدير هذا المسار.</value></data>
+  <data name="Advisor.Goal.ByDeadline" xml:space="preserve"><value>الفتح المتوقع قبل الموعد المحدد، {0}.</value></data>
+  <data name="Advisor.Goal.AfterDeadline" xml:space="preserve"><value>الفتح المتوقع بعد الموعد المحدد، {0}.</value></data>
+  <data name="Advisor.Goal.LetFinish" xml:space="preserve"><value>دع الترقية المسجّلة تكتمل، ثم أكّد مستوى المبنى الجديد.</value></data>
+  <data name="Advisor.Goal.CheckQuote" xml:space="preserve"><value>راجع التكلفة في اللعبة واستعد لبدء {0}.</value></data>
+  <data name="Advisor.Goal.PrepareFor" xml:space="preserve"><value>استعد لـ {0}، ومن المتوقع أن تبدأ {1}.</value></data>
+  <data name="Advisor.Promotion.EnterQuote" xml:space="preserve"><value>أدخل مستوى حاليًا صحيحًا، ومستوى مطلوبًا أعلى، وحجم الدفعة، ومدة الترقية.</value></data>
+  <data name="Advisor.Promotion.EnterPoints" xml:space="preserve"><value>أدخل من شاشة النقاط نقاطك الحالية، وحدّ المكافأة، ونقاط كل جندي يُرقّى.</value></data>
+  <data name="Advisor.Promotion.CheckQuote" xml:space="preserve"><value>راجع تكلفة الترقية.</value></data>
+  <data name="Advisor.Promotion.Reached" xml:space="preserve"><value>وصلت إلى هذه المكافأة بالفعل. احتفظ بالترقيات والتسريعات لهدف آخر.</value></data>
+  <data name="Advisor.Promotion.ConfirmWindow" xml:space="preserve"><value>تأكّد أن الترقيات تُحتسب عند اكتمالها، وأدخل نافذة مرحلة احتساب النقاط بدقة.</value></data>
+  <data name="Advisor.Promotion.Ended" xml:space="preserve"><value>انتهت مرحلة احتساب النقاط هذه. احتفظ بالدفعة لفعالية أخرى أو لمستوى أعلى.</value></data>
+  <data name="Advisor.Promotion.Short" xml:space="preserve"><value>تنقص هذه الدفعة {0:N0} نقطة. احتفظ بها ما لم يغطِّ الفرق إجراء آخر مخطط له.</value></data>
+  <data name="Advisor.Promotion.UpdateRoster" xml:space="preserve"><value>حدّث عدد قوات المستوى الحالي. القوات المسجّلة لا تكفي لهذه الدفعة.</value></data>
+  <data name="Advisor.Promotion.CheckCosts" xml:space="preserve"><value>راجع التكاليف الأربع والموارد المتاحة قبل اعتماد هذه الدفعة.</value></data>
+  <data name="Advisor.Promotion.CannotFinish" xml:space="preserve"><value>احتفظ بهذه الدفعة. لا يمكن إنهاؤها داخل نافذة احتساب النقاط بالتسريعات التي فوق احتياطيك.</value></data>
+  <data name="Advisor.Promotion.Promote" xml:space="preserve"><value>رقِّ {0:N0} من {1} من T{2} إلى T{3} عند {4} أو بعده إن كان طابور التدريب متفرّغًا. {5}</value></data>
+  <data name="Advisor.Promotion.Troops.Infantry" xml:space="preserve"><value>المشاة</value></data>
+  <data name="Advisor.Promotion.Troops.Cavalry" xml:space="preserve"><value>الفرسان</value></data>
+  <data name="Advisor.Promotion.Troops.Archers" xml:space="preserve"><value>الرماة</value></data>
+  <data name="Advisor.Promotion.NoSpeedups" xml:space="preserve"><value>تكتمل الدفعة دون تسريعات.</value></data>
+  <data name="Advisor.Promotion.Speedups" xml:space="preserve"><value>خصّص {0:N0} دقيقة من التسريعات على الأقل.</value></data>
+  <data name="Advisor.Enum.AdvisorPriority.Balanced" xml:space="preserve"><value>متوازنة</value></data>
+  <data name="Advisor.Enum.AdvisorPriority.Progression" xml:space="preserve"><value>التقدّم</value></data>
+  <data name="Advisor.Enum.AdvisorPriority.EventRewards" xml:space="preserve"><value>مكافآت الفعاليات</value></data>
+  <data name="Advisor.Enum.AdvisorPriority.KvkReadiness" xml:space="preserve"><value>الجاهزية لحرب الممالك</value></data>
+  <data name="Advisor.Enum.AdvisorActivity.Automatic" xml:space="preserve"><value>حسب الفعالية</value></data>
+  <data name="Advisor.Enum.AdvisorActivity.Building" xml:space="preserve"><value>البناء</value></data>
+  <data name="Advisor.Enum.AdvisorActivity.Research" xml:space="preserve"><value>البحث</value></data>
+  <data name="Advisor.Enum.AdvisorActivity.Training" xml:space="preserve"><value>تدريب القوات وترقيتها</value></data>
+  <data name="Advisor.Enum.AdvisorActivity.HeroesAndPets" xml:space="preserve"><value>الأبطال والحيوانات الأليفة</value></data>
+  <data name="Advisor.Enum.AdvisorActivity.Gear" xml:space="preserve"><value>العتاد</value></data>
+  <data name="Advisor.Enum.AdvisorGoalTarget.None" xml:space="preserve"><value>بلا هدف ترقية</value></data>
+  <data name="Advisor.Enum.AdvisorGoalTarget.T9" xml:space="preserve"><value>قوات المستوى 9</value></data>
+  <data name="Advisor.Enum.AdvisorGoalTarget.T10" xml:space="preserve"><value>قوات المستوى 10</value></data>
+  <data name="Advisor.Enum.AdvisorGoalTarget.TownCenter26" xml:space="preserve"><value>مركز المدينة 26</value></data>
+  <data name="Advisor.Enum.AdvisorGoalTarget.TownCenter30" xml:space="preserve"><value>مركز المدينة 30</value></data>
+  <data name="Advisor.Enum.AdvisorTroopType.Infantry" xml:space="preserve"><value>مشاة</value></data>
+  <data name="Advisor.Enum.AdvisorTroopType.Cavalry" xml:space="preserve"><value>فرسان</value></data>
+  <data name="Advisor.Enum.AdvisorTroopType.Archers" xml:space="preserve"><value>رماة</value></data>
+  <!-- end advisor -->
 </root>

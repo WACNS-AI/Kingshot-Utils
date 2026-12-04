@@ -266,18 +266,6 @@
 }
 
 /* Owner Users and Plans pages, public Plans page, privacy pages */
-.admin-user-search { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-block: 12px 0; max-inline-size: 36rem; }
-.admin-user-search .btn { min-block-size: 44px; }
-.admin-user-head { display: flex; align-items: center; gap: 12px; min-inline-size: 0; }
-.admin-user-id { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-inline-size: 0; }
-.admin-user-tags { display: inline-flex; flex-wrap: wrap; gap: 6px; }
-.admin-user-email { overflow-wrap: anywhere; }
-.admin-disclosure { padding-inline: 14px; border: 1px solid var(--ks-line); border-radius: var(--ks-radius); background: var(--ks-panel); }
-.admin-disclosure > summary { display: flex; align-items: center; min-block-size: 44px; font-weight: 500; cursor: pointer; }
-.admin-disclosure > summary:focus-visible { outline: 2px solid var(--ks-focus); outline-offset: 2px; }
-.admin-disclosure .admin-form { display: grid; gap: 4px; margin-block-end: 14px; }
-.admin-disclosure .meta { margin: 0; }
-.admin-disclosure .btn { min-block-size: 44px; }
 /* Filters above a long admin list (Auto-redeem: registered IDs, proxies): search, then a few selects, then the buttons. */
 .admin-user-pager { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-block-start: 20px; }
 .admin-plan { gap: 12px; }
@@ -321,10 +309,6 @@
 .claim-steps li { margin-block-end: 4px; }
 .claim-form { display: grid; gap: 12px; justify-items: start; }
 .claim-form > div { inline-size: 100%; max-inline-size: 32rem; }
-.admin-claim { display: grid; gap: 10px; padding-block: 12px; border-block-start: 1px solid var(--ks-line); }
-.admin-claim:first-of-type { border-block-start: 0; }
-.admin-claim-reject { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.admin-claim-reject .form-control { inline-size: auto; min-inline-size: 12rem; flex: 1 1 12rem; }
 .claim-shot { max-inline-size: 100%; max-block-size: 480px; border: 1px solid var(--ks-line); border-radius: var(--ks-radius); }
 
 /* Feature gates: the tap-to-enlarge link around a profile picture, the notice standing in for gated coordinates, plan perks. */

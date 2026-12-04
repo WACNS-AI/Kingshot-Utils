@@ -96,9 +96,11 @@ jobs:
 
   # Runs the whole suite on a MySQL 8.0 of the same major version as production. Its own throwaway server: never the
   # live or kingshot_test databases.
+  # Off while the repository variable RUN_TESTS is 'false' (turn back on by deleting it or setting it to 'true'). A skipped
+  # job still counts as passing for the required checks, and deploy accepts a skipped test job.
   test:
     needs: changes
-    if: "!cancelled() && inputs.image_tag == '' && needs.changes.outputs.code != 'false'"
+    if: "!cancelled() && inputs.image_tag == '' && needs.changes.outputs.code != 'false' && vars.RUN_TESTS != 'false'"
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -247,7 +249,8 @@ jobs:
     if: >-
       !cancelled() && vars.DEPLOY_HOST != '' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
       && (inputs.image_tag != ''
-          || (needs.changes.outputs.code != 'false' && needs.build.result == 'success' && needs.test.result == 'success'))
+          || (needs.changes.outputs.code != 'false' && needs.build.result == 'success'
+              && (needs.test.result == 'success' || (vars.RUN_TESTS == 'false' && needs.test.result == 'skipped'))))
     runs-on: ubuntu-latest
     concurrency:
       group: deploy

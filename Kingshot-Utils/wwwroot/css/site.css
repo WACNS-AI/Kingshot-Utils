@@ -983,47 +983,6 @@ textarea.form-control-sm {
   border-radius: var(--ks-radius);
 }
 }
-@layer components {
-/* ------------------------------------------------------------- layout -- */
-/* The twelve-column grid the advisor page lays its fields out on: .row with .col-12, .col-sm-6 and .col-lg-4 children.
-   --gutter-x is the gap between columns; --gutter-y is the space above each row of columns, taken back from the grid's own
-   top margin (so the first row sits where the grid starts, as it always did, and a grid placed under a legend keeps its
-   old extra space). .g-3 sets both to 1rem. */
-.row {
-  --gutter-x: 1.5rem;
-  --gutter-y: 0;
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--gutter-x);
-  margin-block-start: calc(-1 * var(--gutter-y));
-}
-
-.row > * {
-  margin-block-start: var(--gutter-y);
-}
-
-.g-3 {
-  --gutter-x: 1rem;
-  --gutter-y: 1rem;
-}
-
-.col-12 {
-  grid-column: span 12;
-}
-
-@media (min-width: 576px) {
-  .col-sm-6 {
-    grid-column: span 6;
-  }
-}
-
-@media (min-width: 992px) {
-  .col-lg-4 {
-    grid-column: span 4;
-  }
-}
-
-}
 @layer base {
 /* ------------------------------------------------------ base and browser -- */
 html {
@@ -4589,12 +4548,6 @@ th[aria-sort="descending"] .sort-up {
   margin-block: 16px 8px;
 }
 
-.pager-link--off {
-  color: var(--ks-text-mute);
-  background: transparent;
-  border-style: dashed;
-}
-
 .board-picker {
   display: grid;
   gap: 8px;
@@ -5029,18 +4982,6 @@ th[aria-sort="descending"] .sort-up {
 }
 
 /* Owner Users and Plans pages, public Plans page, privacy pages */
-.admin-user-search { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-block: 12px 0; max-inline-size: 36rem; }
-.admin-user-search .btn { min-block-size: 44px; }
-.admin-user-head { display: flex; align-items: center; gap: 12px; min-inline-size: 0; }
-.admin-user-id { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-inline-size: 0; }
-.admin-user-tags { display: inline-flex; flex-wrap: wrap; gap: 6px; }
-.admin-user-email { overflow-wrap: anywhere; }
-.admin-disclosure { padding-inline: 14px; border: 1px solid var(--ks-line); border-radius: var(--ks-radius); background: var(--ks-panel); }
-.admin-disclosure > summary { display: flex; align-items: center; min-block-size: 44px; font-weight: 500; cursor: pointer; }
-.admin-disclosure > summary:focus-visible { outline: 2px solid var(--ks-focus); outline-offset: 2px; }
-.admin-disclosure .admin-form { display: grid; gap: 4px; margin-block-end: 14px; }
-.admin-disclosure .meta { margin: 0; }
-.admin-disclosure .btn { min-block-size: 44px; }
 /* Filters above a long admin list (Auto-redeem: registered IDs, proxies): search, then a few selects, then the buttons. */
 .admin-user-pager { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-block-start: 20px; }
 .admin-plan { gap: 12px; }
@@ -5084,10 +5025,6 @@ th[aria-sort="descending"] .sort-up {
 .claim-steps li { margin-block-end: 4px; }
 .claim-form { display: grid; gap: 12px; justify-items: start; }
 .claim-form > div { inline-size: 100%; max-inline-size: 32rem; }
-.admin-claim { display: grid; gap: 10px; padding-block: 12px; border-block-start: 1px solid var(--ks-line); }
-.admin-claim:first-of-type { border-block-start: 0; }
-.admin-claim-reject { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.admin-claim-reject .form-control { inline-size: auto; min-inline-size: 12rem; flex: 1 1 12rem; }
 .claim-shot { max-inline-size: 100%; max-block-size: 480px; border: 1px solid var(--ks-line); border-radius: var(--ks-radius); }
 
 /* Feature gates: the tap-to-enlarge link around a profile picture, the notice standing in for gated coordinates, plan perks. */
@@ -5543,10 +5480,6 @@ main[aria-busy="true"] .stat-strip::before {
 .lineup-move { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .lineup-move .form-select { inline-size: auto; max-inline-size: 14rem; }
 
-@media (min-width: 768px) {
-  .lineup-teams { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
 /* ---------------------------------------------------------- history -- */
 /* Trend lines are drawn on the server; time runs left to right in both languages (the SVG is dir="ltr"). */
 .history {
@@ -5745,10 +5678,6 @@ a.chip::after {
   margin-block-start: 16px;
 }
 
-.admin-fold-list > .notice {
-  margin-block: 0 12px;
-}
-
 .admin-card > .admin-fold:first-child {
   border-block-start: 0;
 }
@@ -5765,22 +5694,6 @@ a.chip::after {
 .admin-card > .admin-fold:last-child > .admin-fold-body,
 .admin-card > form:last-child > .admin-fold:last-child > .admin-fold-body {
   padding-block-end: 0;
-}
-
-/* Feature access: the audience picker and its save button share a row. */
-.admin-access-form {
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  column-gap: 8px;
-  max-inline-size: 32rem;
-}
-
-.admin-access-form > .form-label {
-  grid-column: 1 / -1;
-}
-
-.admin-access-form > .admin-submit {
-  inline-size: auto;
 }
 
 /* Traffic: the less-used filters fold away under the period picker. */
@@ -6335,6 +6248,10 @@ summary.kc-btn::-webkit-details-marker {
   color: var(--ks-enemy-text);
 }
 
+/* Win and info tones (moved here from the events source: the chip is not an events-only part). */
+.kc-chip--win { color: var(--ks-win); border-color: color-mix(in srgb, var(--ks-win) 45%, transparent); background: color-mix(in srgb, var(--ks-win) 14%, transparent); }
+.kc-chip--info { color: var(--ks-info); border-color: color-mix(in srgb, var(--ks-info) 45%, transparent); background: color-mix(in srgb, var(--ks-info) 14%, transparent); }
+
 .kc-chip--mute {
   border-color: var(--ks-line);
   background: var(--ks-panel-raised);
@@ -6622,6 +6539,42 @@ summary.kc-btn::-webkit-details-marker {
   font-size: var(--ks-text-xl);
   font-weight: 700;
   color: var(--ks-text);
+}
+}
+@layer pages {
+/* The owner's members and access pages (users, claims, plans, access, providers, removals): only what is particular to them.
+   The stack, lede, actions, facts, form grid, inline form and item cards are components (04-components.css). */
+
+.kc-facts-url {
+  display: block;
+  margin-block-start: var(--ks-space-1);
+  overflow-wrap: anywhere;
+}
+
+/* A fold's one-line hint beside its title: the key, the state chips. */
+.kc-fold-tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ks-space-1) var(--ks-space-2);
+}
+
+/* Several kc-confirm and form buttons in a table cell stay on one row when they fit. */
+.kc-table .kc-actions {
+  justify-content: flex-end;
+}
+
+.kc-table .kc-actions .kc-confirm {
+  text-align: start;
+}
+
+.kc-claim-shot-link {
+  justify-self: start;
+}
+
+.kc-claim-steps {
+  margin: 0;
+  padding-inline-start: var(--ks-space-5);
 }
 }
 @layer pages {
@@ -7432,8 +7385,6 @@ details[open] > .kc-fold-body {
 .kc-ev-left { margin-inline-start: auto; font-family: var(--ks-font-mono); font-variant-numeric: tabular-nums; color: var(--ks-gold-bright); white-space: nowrap; }
 .kc-feed-row.kc-ev-row--plain { cursor: default; }
 .kc-feed-icon--sage { --kc-tone: var(--ks-cat-sage-edge); }
-.kc-chip--win { color: var(--ks-win); border-color: color-mix(in srgb, var(--ks-win) 45%, transparent); background: color-mix(in srgb, var(--ks-win) 14%, transparent); }
-.kc-chip--info { color: var(--ks-info); border-color: color-mix(in srgb, var(--ks-info) 45%, transparent); background: color-mix(in srgb, var(--ks-info) 14%, transparent); }
 .kc-ev-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; color: var(--ks-text-mute); font-size: var(--ks-text-xs); }
 .kc-ev-teams { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
 .kc-ev-stats { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin-block: 12px; }
@@ -8078,7 +8029,6 @@ ol.kc-feed {
 }
 
 .sc-sort-list .kc-chip:focus-visible,
-.sc-hero-actions a:focus-visible,
 .sc-member-open:focus-visible {
   outline: 2px solid var(--ks-focus);
   outline-offset: 2px;
@@ -9140,6 +9090,161 @@ ol.kc-feed {
   }
 }
 }
+@layer pages {
+/* The advisor: plan and events at the content width, the form at the reading width */
+.kc-advisor,
+.kc-advisor-results {
+  display: grid;
+  gap: var(--ks-space-6);
+  min-inline-size: 0;
+}
+
+.kc-advisor p,
+.kc-advisor .kc-stack > * {
+  margin: 0;
+}
+
+.kc-advisor .kc-section-title {
+  margin: 0 0 var(--ks-space-3);
+}
+
+.kc-advisor-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--ks-space-4);
+}
+
+.kc-advisor-jump a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+}
+
+@media (min-width: 1024px) {
+  .kc-advisor-results {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.kc-advisor-label {
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.kc-advisor-next > * + .kc-advisor-label,
+.kc-advisor-next > .kc-facts,
+.kc-advisor-next > .kc-actions {
+  margin-block-start: var(--ks-space-4);
+}
+
+.kc-advisor-action {
+  font-size: var(--ks-text-lg);
+  font-weight: 600;
+}
+
+.kc-advisor p {
+  max-inline-size: 65ch;
+}
+
+.kc-advisor-steps {
+  border: 1px solid var(--ks-line);
+  border-radius: var(--ks-radius);
+  background: var(--ks-panel-raised);
+}
+
+.kc-advisor-when {
+  display: inline-block;
+  margin-inline-end: var(--ks-space-2);
+}
+
+.kc-advisor-checklist {
+  padding: 0;
+  list-style: none;
+}
+
+.kc-advisor-checklist > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: 44px;
+  border-block-end: 1px solid var(--ks-line);
+}
+
+.kc-advisor-event {
+  display: grid;
+  gap: var(--ks-space-1);
+  padding-block-end: var(--ks-space-3);
+  border-block-end: 1px solid var(--ks-line);
+}
+
+.kc-advisor-form {
+  max-inline-size: var(--ks-reading-max);
+}
+
+/* From 1280px the list of the form's sections stays in view beside it */
+.kc-advisor-toc {
+  display: none;
+}
+
+@media (min-width: 1280px) {
+  .kc-advisor-account-layout {
+    display: grid;
+    grid-template-columns: minmax(0, var(--ks-reading-max)) 14rem;
+    gap: var(--ks-space-5);
+    align-items: start;
+  }
+
+  .kc-advisor-toc {
+    display: block;
+    position: sticky;
+    inset-block-start: calc(var(--ks-header-h) + var(--ks-space-4));
+  }
+
+  .kc-advisor-toc a {
+    display: flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding-inline: var(--ks-space-3);
+    border-inline-start: 2px solid var(--ks-line);
+    color: var(--ks-text-mute);
+  }
+
+  .kc-advisor-toc a:hover {
+    border-color: var(--ks-gold);
+    color: var(--ks-gold-bright);
+  }
+}
+
+/* A section's fill count is information, not a milestone: the quiet chip */
+.kc-advisor-form .kc-fold-count {
+  border-color: var(--ks-line);
+  background: var(--ks-panel-raised);
+  color: var(--ks-text-mute);
+}
+
+.kc-advisor-more {
+  padding-block-start: var(--ks-space-4);
+  border-block-start: 1px solid var(--ks-line);
+}
+
+/* The troops grid stays a table: four narrow columns fit 390px */
+.kc-advisor-troops {
+  inline-size: 100%;
+  table-layout: fixed;
+}
+
+.kc-advisor-troops th:first-child {
+  inline-size: 3rem;
+}
+
+.kc-advisor-troops .kc-input {
+  padding-inline: var(--ks-space-2);
+}
+}
 @layer overrides {
 /* ----------------------------------------------------------- utilities -- */
 /* Single-purpose helpers the views use. They state !important so a page rule never undoes them. */
@@ -9157,26 +9262,6 @@ ol.kc-feed {
 
 .visually-hidden:not(caption) {
   position: absolute !important;
-}
-
-.d-block {
-  display: block !important;
-}
-
-.mt-2 {
-  margin-block-start: 0.5rem !important;
-}
-
-.mt-3 {
-  margin-block-start: 1rem !important;
-}
-
-.mb-0 {
-  margin-block-end: 0 !important;
-}
-
-.align-self-end {
-  align-self: flex-end !important;
 }
 }
 @layer overrides {
@@ -9258,6 +9343,7 @@ ol.kc-feed {
 :lang(ar) .admin-sheet-label,
 :lang(ar) .kc-more-heading,
 :lang(ar) .kc-page-eyebrow,
+:lang(ar) .kc-advisor-label,
 :lang(ar) .kc-count-label,
 :lang(ar) .kc-live,
 :lang(ar) .kvk-vs,

@@ -232,7 +232,6 @@
 }
 
 .sc-sort-list .kc-chip:focus-visible,
-.sc-hero-actions a:focus-visible,
 .sc-member-open:focus-visible {
   outline: 2px solid var(--ks-focus);
   outline-offset: 2px;
