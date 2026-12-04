@@ -228,21 +228,21 @@ public class ClaimRunWorkerTests
         env.Db.ExecuteScalarAsync<DateTime>("SELECT lease_until_utc FROM claim_runs WHERE id = @runId", new { runId });
 
     /// <summary>
-    /// Moves the fake clock one tick and waits for the worker's tick to land (<paramref name="landed"/>). A step is lost when it
-    /// is taken before the tick loop has set its next delay on the clock, so after a short real wait without a result the clock
-    /// moves one more step instead of waiting on a tick that will not come. Never a step more than that, so the other node on
-    /// this clock (the site's own worker) does not see a lease run out because the runner was slow.
+    /// Moves the fake clock one tick and waits for the worker's tick to land (<paramref name="landed"/>). The step can be lost
+    /// when it is taken before the tick loop has set its next delay on the clock, so after a short real wait without a result
+    /// the clock moves exactly one more step; then it only waits. Never more than two steps, so the other node on this clock
+    /// (the site's own worker) does not see a lease run out because the runner was slow.
     /// </summary>
     private static async Task<bool> TickAsync(RedeemEnv env, TimeSpan step, Func<Task<bool>> landed)
     {
         var start = TimeProvider.System.GetTimestamp();
-        while (TimeProvider.System.GetElapsedTime(start) < Eventually.Cap)
-        {
-            env.Clock.Advance(step);
-            if (await Eventually.UntilAsync(landed, TimeSpan.FromSeconds(2)))
-                return true;
-        }
-        return false;
+        env.Clock.Advance(step);
+        if (await Eventually.UntilAsync(landed, TimeSpan.FromSeconds(2)))
+            return true;
+        // Two steps are enough: only the first can be lost (before the loop set its delay); by the second the delay is set.
+        env.Clock.Advance(step);
+        var remaining = Eventually.Cap - TimeProvider.System.GetElapsedTime(start);
+        return await Eventually.UntilAsync(landed, remaining > TimeSpan.Zero ? remaining : TimeSpan.FromSeconds(1));
     }
 
     [Fact]
@@ -281,7 +281,8 @@ public class ClaimRunWorkerTests
         var user = await UserAsync(env, "a");
         var orphan = (await store.TryStartAsync(user, Gid, [(a, "AAA111")], false, CancellationToken.None))!.Value; // its node is gone: nobody enqueued it
 
-        Assert.True(await TickAsync(env, TimeSpan.FromSeconds(30), async () => (await store.GetAsync(orphan, CancellationToken.None))!.Status == "interrupted"));
+        // One jump past the lease: the orphan has nobody to renew it, and a single tick then sees it expired.
+        Assert.True(await TickAsync(env, ClaimRunStore.LeaseFor + TimeSpan.FromSeconds(30), async () => (await store.GetAsync(orphan, CancellationToken.None))!.Status == "interrupted"));
         Assert.NotNull(await store.TryStartAsync(user, Gid, [(a, "AAA111")], false, CancellationToken.None));
         Assert.Empty(env.Game.Calls);
     }
