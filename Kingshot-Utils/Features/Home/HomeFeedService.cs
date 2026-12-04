@@ -148,7 +148,7 @@ public sealed class HomeFeedService(
             }
             else if (e.Kind == WatchKind.Alliance && e.Kid is { } kid && e.Tag is { } tag)
             {
-                var change = allianceChanges[(kid, tag.ToUpperInvariant())];
+                var change = allianceChanges[(kid, tag)];
                 var label = string.IsNullOrWhiteSpace(change.Name) ? $"[{tag}]" : $"[{tag}] {change.Name}";
                 row = ChangeRow(s, change, label, $"/alliances/{kid}/{Uri.EscapeDataString(tag)}");
             }

@@ -112,4 +112,37 @@ public sealed class HomeFeedQueryCountTests : IDisposable
 
         Assert.Equal(few, many);
     }
+
+    // Tags are stored case-sensitively: ABC and abc in one kingdom are two alliances, each with its own history.
+    [Fact]
+    public async Task Tags_that_differ_only_in_case_are_separate_alliances_in_the_feed_and_the_batches()
+    {
+        var db = Get<Kingshot_Utils.Data.IMySqlDb>();
+        var store = Get<WatchlistStore>();
+        await HistoryStoreTests.SeedAlliance(db, 801, T.AddDays(-7), "ABC", 100_000, name: "Upper");
+        await HistoryStoreTests.SeedAlliance(db, 801, T, "ABC", 110_000, name: "Upper");
+        await HistoryStoreTests.SeedAlliance(db, 802, T.AddDays(-7), "abc", 100_000, name: "Lower");
+        await HistoryStoreTests.SeedAlliance(db, 802, T, "abc", 150_000, name: "Lower");
+        await store.AddAllianceAsync(1241, "ABC", null, null); // no aid stored: looked up by the exact tag
+        await store.AddAllianceAsync(1241, "abc", 802, null); // aid stored
+
+        var history = Get<HistoryService>();
+        var batch = await history.WatchedAllianceChangesAsync([(1241, "ABC", null), (1241, "abc", 802L)], CancellationToken.None);
+        Assert.Equal(("Upper", 110_000L, 10_000L), (batch[(1241, "ABC")].Name, batch[(1241, "ABC")].Power, batch[(1241, "ABC")].Change7d));
+        Assert.Equal(("Lower", 150_000L, 50_000L), (batch[(1241, "abc")].Name, batch[(1241, "abc")].Power, batch[(1241, "abc")].Change7d));
+        // The reverse: the first entry has no aid and the second does; each keeps its own.
+        var reversed = await history.WatchedAlliancesAsync([(1241, "abc", null), (1241, "ABC", 801L)], CancellationToken.None);
+        Assert.Equal("Lower", reversed[(1241, "abc")].Name);
+        Assert.Equal("Upper", reversed[(1241, "ABC")].Name);
+
+        await _site.Services.GetRequiredService<ISiteSettingsService>().SaveAsync(
+            (await Get<ISiteSettingsService>().GetAsync()) with { HomeFeedCacheMinutes = 0, HomeFeedMinChangePercent = 0.1 }
+        );
+        using var counter = QueryCounter.Start(new MySqlConnectionStringBuilder(_site.DefaultConnectionString).Database);
+        var (_, rows) = await FeedAsync(counter);
+        Assert.Equal(2, rows.Count);
+        var day = T.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc).ToString("O");
+        Assert.Contains($"/alliances/1241/ABC|[ABC] Upper,+10%|{day}", rows);
+        Assert.Contains($"/alliances/1241/abc|[abc] Lower,+50%|{day}", rows);
+    }
 }

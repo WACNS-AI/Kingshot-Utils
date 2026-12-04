@@ -200,7 +200,7 @@ public sealed class HistoryStore(IMySqlDb db, SummaryCache? cache = null, ISiteS
         if (alliances.Count == 0)
             return new Dictionary<(int, string), long>();
         var kids = alliances.Select(a => a.Kid).Distinct().ToList();
-        var tags = alliances.Select(a => a.Tag).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        var tags = alliances.Select(a => a.Tag).Distinct(StringComparer.Ordinal).ToList();
         var rows = await db.QueryAsync<AllianceAidRow>(
             "SELECT s.kid AS Kid, s.tag AS Tag, s.aid AS Aid FROM alliance_snapshots s "
                 + "JOIN (SELECT kid, tag, MAX(day) AS day FROM alliance_snapshots WHERE kid IN @kids AND tag IN @tags GROUP BY kid, tag) m "
@@ -209,9 +209,9 @@ public sealed class HistoryStore(IMySqlDb db, SummaryCache? cache = null, ISiteS
             readOnly: true,
             ct: ct
         );
-        var wanted = alliances.Select(a => (a.Kid, a.Tag.ToUpperInvariant())).ToHashSet();
-        return rows.Where(r => wanted.Contains((r.Kid, r.Tag.ToUpperInvariant())))
-            .GroupBy(r => (r.Kid, r.Tag.ToUpperInvariant()))
+        var wanted = alliances.Select(a => (a.Kid, a.Tag)).ToHashSet();
+        return rows.Where(r => wanted.Contains((r.Kid, r.Tag)))
+            .GroupBy(r => (r.Kid, r.Tag))
             .ToDictionary(g => g.Key, g => g.First().Aid);
     }
 

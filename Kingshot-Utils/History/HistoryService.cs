@@ -212,7 +212,7 @@ public sealed class HistoryService(
 
     /// <summary>
     /// The watchlist's alliances in a fixed number of queries: the same latest name, power and 7-day change as
-    /// <see cref="WatchedAllianceAsync"/> for each. Keyed by kingdom and tag (tag compared without regard to case).
+    /// <see cref="WatchedAllianceAsync"/> for each. Keyed by kingdom and tag (tag compared exactly: the stored tags are case-sensitive, so ABC and abc are two alliances).
     /// </summary>
     public async Task<IReadOnlyDictionary<(int Kid, string Tag), (string? Name, long? Power, long? Change7d)>> WatchedAlliancesAsync(
         IReadOnlyCollection<(int Kid, string Tag, long? Aid)> alliances,
@@ -224,10 +224,10 @@ public sealed class HistoryService(
             return result;
         var found = await store.AidsOfAsync(alliances.Where(a => a.Aid is null).Select(a => (a.Kid, a.Tag)).Distinct().ToList(), ct);
         var aidOf = alliances
-            .GroupBy(a => (a.Kid, a.Tag.ToUpperInvariant()))
+            .GroupBy(a => (a.Kid, a.Tag))
             .ToDictionary(
                 g => g.Key,
-                g => g.First().Aid ?? (found.TryGetValue((g.Key.Kid, g.Key.Item2), out var a) ? a : (long?)null)
+                g => g.Select(a => a.Aid).FirstOrDefault(x => x is not null) ?? (found.TryGetValue((g.Key.Kid, g.Key.Tag), out var f) ? f : (long?)null)
             );
         var s = await settings.GetAsync(ct);
         var series = await store.AllianceSeriesAsync(aidOf.Values.OfType<long>().Distinct().ToList(), Today.AddDays(-7 - s.HistoryBaselineToleranceDays), ct);
@@ -286,7 +286,7 @@ public sealed class HistoryService(
 
     /// <summary>
     /// Several watched alliances' changes in a fixed number of queries: the same as <see cref="WatchedAllianceChangeAsync"/>
-    /// for each (Home's feed). Keyed by kingdom and upper-cased tag.
+    /// for each (Home's feed). Keyed by kingdom and tag, compared exactly (case-sensitive, as the stored tags are).
     /// </summary>
     public async Task<IReadOnlyDictionary<(int Kid, string Tag), WatchedChange>> WatchedAllianceChangesAsync(
         IReadOnlyCollection<(int Kid, string Tag, long? Aid)> alliances,
@@ -298,10 +298,10 @@ public sealed class HistoryService(
             return result;
         var found = await store.AidsOfAsync(alliances.Where(a => a.Aid is null).Select(a => (a.Kid, a.Tag)).Distinct().ToList(), ct);
         var aidOf = alliances
-            .GroupBy(a => (a.Kid, a.Tag.ToUpperInvariant()))
+            .GroupBy(a => (a.Kid, a.Tag))
             .ToDictionary(
                 g => g.Key,
-                g => g.First().Aid ?? (found.TryGetValue((g.Key.Kid, g.Key.Item2), out var a) ? a : (long?)null)
+                g => g.Select(a => a.Aid).FirstOrDefault(x => x is not null) ?? (found.TryGetValue((g.Key.Kid, g.Key.Tag), out var f) ? f : (long?)null)
             );
         var s = await settings.GetAsync(ct);
         var series = await store.AllianceSeriesAsync(aidOf.Values.OfType<long>().Distinct().ToList(), Today.AddDays(-7 - s.HistoryBaselineToleranceDays), ct);
