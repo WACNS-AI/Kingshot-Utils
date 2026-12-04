@@ -13,6 +13,7 @@
     ViewData["Title"] = name;
     var maxHour = Math.Max(1, Model.Heatmap.Max());
     string N(long n) => n.ToString("N0", NumberHtmlExtensions.DisplayFormat());
+    var state = ev.Cancelled ? "cancelled" : ev.Closed ? "closed" : "open";
 }
 <div class="admin">
 <partial name="_AdminHead" model='("events", Model.Done is { } d ? $"Admin.Events.Done.{d}" : (string?)null)' />
@@ -29,164 +30,185 @@
             </ul>
         </div>
     }
-    <p class="meta admin-keys-help"><a href="/admin/events">@L["Admin.Events.Back"]</a></p>
+    <p class="kc-note"><a href="/admin/events">@L["Admin.Events.Back"]</a></p>
 
-    <section class="admin-card">
-    <div class="admin-card-head">
-        <h2 class="admin-card-title" dir="auto">@name</h2>
-    </div>
-    <p>
-        @L["Events.Starts"] @Html.LocalTime(UtcTime.Iso(ev.StartsUtc)) <span class="meta">(@ev.StartsUtc.ToString("yyyy-MM-dd HH:mm", inv) UTC)</span>
-        <br/><span class="meta">@L["Signups.Deadline"] @Html.LocalTime(UtcTime.Iso(ev.DeadlineUtc))</span>
-        <br/><span class="meta" data-admin-event-state>@L[ev.Cancelled ? "Admin.Events.State.cancelled" : ev.Closed ? "Admin.Events.State.closed" : "Admin.Events.State.open"]</span>
-    </p>
-
-    <div class="giftcode-admin-actions">
-        <a class="btn btn-outline-primary btn-sm" href="/sign-ups/@ev.Code">@L["Admin.Events.OpenPublic"]</a>
-        <form method="post" action="/admin/events/@id/state/@(ev.Closed ? "reopen" : "close")">
-            @Html.AntiForgeryToken()
-            <button type="submit" class="btn btn-outline-primary btn-sm" data-event-close>@L[ev.Closed ? "Admin.Events.Reopen" : "Admin.Events.Close"]</button>
-        </form>
-        <form method="post" action="/admin/events/@id/state/@(ev.Cancelled ? "uncancel" : "cancel")">
-            @Html.AntiForgeryToken()
-            <button type="submit" class="btn btn-outline-danger btn-sm" data-event-cancel>@L[ev.Cancelled ? "Admin.Events.Uncancel" : "Admin.Events.Cancel"]</button>
-        </form>
-    </div>
-
-    @* ------------------------------------------------------------ share *@
-    </section>
-
-    <section class="admin-card">
-    <div class="admin-card-head">
-        <h2 class="admin-card-title">@L["Admin.Events.Share"]</h2>
-    </div>
-    <p class="meta"><a href="@Model.PageUrl" dir="ltr">@Model.PageUrl</a> <partial name="_CopyButton" model="@Model.PageUrl" /></p>
-    <p class="meta">@L["Admin.Events.NextLinkHelp"] <a href="/sign-ups/next/@t.Slug" dir="ltr">/sign-ups/next/@t.Slug</a></p>
-    <img class="signup-qr" src="/sign-ups/@ev.Code/qr.svg" width="180" height="180" alt="@L["Signups.QrAlt", name]" loading="lazy" />
-    <div class="giftcode-admin-actions">
-        <button type="button" class="btn btn-primary btn-sm" data-copy="@Model.ChatSummary" data-chat-summary>@L["Admin.Events.CopySummary"]</button>
-        <a class="btn btn-outline-primary btn-sm" href="/admin/events/@id/signups.csv" data-csv-link>@L["Admin.Events.Csv"]</a>
-    </div>
-
-    <form method="post" action="/admin/events/@id/note" class="admin-form">
-        @Html.AntiForgeryToken()
-        <label class="form-label" for="ev-note">@L["Admin.Events.Note"]</label>
-        <textarea class="form-control" id="ev-note" name="note" rows="2" dir="auto" maxlength="@EventStore.MaxNote">@ev.Note</textarea>
-        <button type="submit" class="btn btn-outline-primary btn-sm admin-submit">@L["Admin.Events.SaveNote"]</button>
-    </form>
-
-    @* ------------------------------------------------------------ sign-ups *@
-    </section>
-
-    <section class="admin-card">
-    <div class="admin-card-head">
-        <h2 class="admin-card-title" id="signups">@L["Admin.Events.SignupsTitle", N(Model.Signups.Count)]</h2>
-    </div>
-    <form method="post" action="/admin/events/@id/signups" class="admin-form admin-inline-form" data-signup-add>
-        @Html.AntiForgeryToken()
-        <label class="form-label" for="ev-add">@L["Admin.Events.AddPlayer"]</label>
-        <div class="id-form-row">
-            <input class="form-control" id="ev-add" name="governorId" type="text" inputmode="numeric" dir="ltr" maxlength="20" required />
-            <button type="submit" class="btn btn-primary">@L["Admin.Events.Add"]</button>
+    <section class="kc-panel kc-stack" aria-labelledby="event-title">
+        <header class="kc-panel-head">
+            <h2 class="kc-panel-title" id="event-title" dir="auto">@name</h2>
+            <span class="kc-chip @(state switch { "cancelled" => "kc-chip--enemy", "closed" => "kc-chip--mute", _ => "kc-chip--win" })" data-admin-event-state>@L[$"Admin.Events.State.{state}"]</span>
+        </header>
+        <dl class="kc-facts">
+            <dt>@L["Events.Starts"]</dt>
+            <dd>@Html.LocalTime(UtcTime.Iso(ev.StartsUtc)) <span class="kc-note">(@ev.StartsUtc.ToString("yyyy-MM-dd HH:mm", inv) UTC)</span></dd>
+            <dt>@L["Signups.Deadline"]</dt>
+            <dd>@Html.LocalTime(UtcTime.Iso(ev.DeadlineUtc))</dd>
+        </dl>
+        <div class="kc-row-actions">
+            <a kc-button="secondary" kc-size="sm" href="/sign-ups/@ev.Code">@L["Admin.Events.OpenPublic"]</a>
+            <form method="post" action="/admin/events/@id/state/@(ev.Closed ? "reopen" : "close")">
+                @Html.AntiForgeryToken()
+                <button type="submit" kc-button="secondary" kc-size="sm" data-event-close>@L[ev.Closed ? "Admin.Events.Reopen" : "Admin.Events.Close"]</button>
+            </form>
+            @if (ev.Cancelled)
+            {
+                <form method="post" action="/admin/events/@id/state/uncancel">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" kc-button="secondary" kc-size="sm" data-event-cancel>@L["Admin.Events.Uncancel"]</button>
+                </form>
+            }
+            else
+            {
+                <kc-confirm trigger="@L["Admin.Events.Cancel"].Value" question="@L["Admin.Events.CancelQuestion"].Value">
+                    <form method="post" action="/admin/events/@id/state/cancel">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" kc-button="danger" kc-size="sm" data-event-cancel>@L["Admin.Events.Cancel"]</button>
+                    </form>
+                </kc-confirm>
+            }
         </div>
-    </form>
-    @if (Model.Signups.Count == 0)
-    {
-        <p class="meta" data-signups-empty>@L["Admin.Events.NoSignups"]</p>
-    }
-    else
-    {
-        <div class="table-responsive panel panel--flush">
-            <table class="data-table log-table" data-sortable>
-                <thead>
-                <tr>
-                    <th scope="col">@L["Admin.Events.Player"]</th>
-                    <th scope="col" data-sort="num"><button type="button">@L["Admin.Events.Power"]</button></th>
-                    @if (t.AskTroopType || t.AskTroopTier)
-                    {
-                        <th scope="col">@L["Signups.TroopType"]</th>
-                    }
-                    @if (t.AskTruegold)
-                    {
-                        <th scope="col" data-sort="num"><button type="button">@L["Signups.Truegold"]</button></th>
-                    }
-                    @if (t.AskAvailability)
-                    {
-                        <th scope="col">@L["Signups.Hours"]</th>
-                    }
-                    <th scope="col">@L["Admin.Events.Attendance"]</th>
-                    <th scope="col"><span class="visually-hidden">@L["Admin.Events.Actions"]</span></th>
-                </tr>
-                </thead>
-                <tbody>
-                @foreach (var s in Model.Signups)
-                {
-                    var sid = s.Id.ToString(inv);
-                    <tr data-admin-signup="@s.GovernorId">
-                        <td>
-                            <span dir="auto">@(s.Nickname ?? "—")</span>
-                            @if (s.AllianceTag is { } tag) { <span class="meta" dir="ltr">[@tag]</span> }
-                            <br/><span class="meta" dir="ltr">@s.GovernorId</span>
-                            @if (!s.Verified) { <span class="meta" data-unverified>· @L["Admin.Events.Unverified"]</span> }
-                            @if (s.Source == SignupService.SourceOwner) { <span class="meta">· @L["Admin.Events.AddedByOwner"]</span> }
-                            @if (s.Note is { } note) { <br/><span class="meta" dir="auto">@note</span> }
-                        </td>
-                        <td class="num" data-value="@(s.Power?.ToString(inv))">@Html.CompactNumber(s.Power)</td>
+    </section>
+
+    <section class="kc-panel kc-stack" aria-labelledby="share-title">
+        <header class="kc-panel-head">
+            <h2 class="kc-panel-title" id="share-title">@L["Admin.Events.Share"]</h2>
+        </header>
+        <p class="kc-note"><a href="@Model.PageUrl" dir="ltr">@Model.PageUrl</a> <partial name="_CopyButton" model="@Model.PageUrl" /></p>
+        <p class="kc-note">@L["Admin.Events.NextLinkHelp"] <a href="/sign-ups/next/@t.Slug" dir="ltr">/sign-ups/next/@t.Slug</a></p>
+        <div>
+            <img class="kc-qr" src="/sign-ups/@ev.Code/qr.svg" width="180" height="180" alt="@L["Signups.QrAlt", name]" loading="lazy" />
+        </div>
+        <div class="kc-row-actions">
+            <button type="button" kc-button="primary" kc-size="sm" data-copy="@Model.ChatSummary" data-chat-summary>@L["Admin.Events.CopySummary"]</button>
+            <a kc-button="secondary" kc-size="sm" href="/admin/events/@id/signups.csv" data-csv-link>@L["Admin.Events.Csv"]</a>
+        </div>
+        <form method="post" action="/admin/events/@id/note" class="kc-stack">
+            @Html.AntiForgeryToken()
+            <kc-field label="@L["Admin.Events.Note"].Value">
+                <textarea id="ev-note" name="note" rows="2" dir="auto" maxlength="@EventStore.MaxNote">@ev.Note</textarea>
+            </kc-field>
+            <div class="kc-form-actions">
+                <button type="submit" kc-button="secondary" kc-size="sm">@L["Admin.Events.SaveNote"]</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="kc-panel kc-stack" aria-labelledby="signups">
+        <header class="kc-panel-head">
+            <h2 class="kc-panel-title" id="signups">@L["Admin.Events.SignupsTitle", N(Model.Signups.Count)]</h2>
+        </header>
+        <form method="post" action="/admin/events/@id/signups" class="kc-stack" data-signup-add>
+            @Html.AntiForgeryToken()
+            <kc-field label="@L["Admin.Events.AddPlayer"].Value">
+                <input id="ev-add" name="governorId" type="text" inputmode="numeric" dir="ltr" maxlength="20" required />
+            </kc-field>
+            <div class="kc-form-actions">
+                <button type="submit" kc-button="primary">@L["Admin.Events.Add"]</button>
+            </div>
+        </form>
+        @if (Model.Signups.Count == 0)
+        {
+            <div data-signups-empty>
+                <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Admin.Events.NoSignups"].Value) { Icon = EmptyIcon.Inbox }' />
+            </div>
+        }
+        else
+        {
+            <div class="kc-table-wrap" role="region" aria-labelledby="signups" tabindex="0">
+                <table class="kc-table" data-sortable>
+                    <thead>
+                    <tr>
+                        <th scope="col">@L["Admin.Events.Player"]</th>
+                        <th kc-sort="num" class="kc-num">@L["Admin.Events.Power"]</th>
                         @if (t.AskTroopType || t.AskTroopTier)
                         {
-                            <td>@(s.TroopType is { } tt ? L[$"Signups.Troop.{tt}"].Value : "—")@if (s.TroopTier is { } tier) { <span dir="ltr"> T@(tier.ToString(inv))</span> }</td>
+                            <th scope="col">@L["Signups.TroopType"]</th>
                         }
                         @if (t.AskTruegold)
                         {
-                            <td class="num" data-value="@(s.Truegold?.ToString(inv))">@(s.Truegold?.ToString(inv) ?? "—")</td>
+                            <th kc-sort="num" class="kc-num">@L["Signups.Truegold"]</th>
                         }
                         @if (t.AskAvailability)
                         {
-                            <td class="cell-mute" dir="ltr">@(s.Availability is null || s.Hours.Count == 0 ? "—" : string.Join(" ", s.Hours.Select(h => h.ToString("00", inv))))</td>
+                            <th scope="col">@L["Signups.Hours"]</th>
                         }
-                        <td>
-                            <form method="post" action="/admin/events/@id/signups/@sid/attendance" class="attendance-form" data-attendance="@(s.Attendance ?? "")">
-                                @Html.AntiForgeryToken()
-                                <button type="submit" name="attendance" value="joined" class="btn btn-sm @(s.Attendance == "joined" ? "btn-primary" : "btn-outline-primary")" aria-pressed="@(s.Attendance == "joined" ? "true" : "false")">@L["Admin.Events.Joined"]</button>
-                                <button type="submit" name="attendance" value="no_show" class="btn btn-sm @(s.Attendance == "no_show" ? "btn-danger" : "btn-outline-danger")" aria-pressed="@(s.Attendance == "no_show" ? "true" : "false")">@L["Admin.Events.NoShow"]</button>
-                                @if (s.Attendance is not null)
-                                {
-                                    <button type="submit" name="attendance" value="" class="btn btn-sm btn-link">@L["Admin.Events.ClearAttendance"]</button>
-                                }
-                            </form>
-                            <span class="meta" data-reliability>
-                                @if (Model.Reliability.TryGetValue(s.GovernorId, out var r))
-                                {
-                                    @L["Admin.Events.ReliabilityValue", N(r.Joined), N(r.Marked)]
-                                }
-                                else
-                                {
-                                    <text>@L["Admin.Events.ReliabilityLabel"] —</text>
-                                }
-                            </span>
-                        </td>
-                        <td>
-                            <div class="giftcode-admin-actions">
-                                <a class="btn btn-outline-primary btn-sm" href="/admin/events/@id/signups/@sid">@L["Admin.Events.Edit"]</a>
-                                <form method="post" action="/admin/events/@id/signups/@sid/remove">
-                                    @Html.AntiForgeryToken()
-                                    <button type="submit" class="btn btn-outline-danger btn-sm" data-signup-remove>@L["Admin.Events.Remove"]</button>
-                                </form>
-                            </div>
-                        </td>
+                        <th scope="col">@L["Admin.Events.Attendance"]</th>
+                        <th scope="col"><span class="visually-hidden">@L["Admin.Events.Actions"]</span></th>
                     </tr>
-                }
-                </tbody>
-            </table>
-        </div>
-    }
+                    </thead>
+                    <tbody>
+                    @foreach (var s in Model.Signups)
+                    {
+                        var sid = s.Id.ToString(inv);
+                        var who = s.Nickname ?? s.GovernorId;
+                        <tr data-admin-signup="@s.GovernorId">
+                            <th scope="row" data-label="@L["Admin.Events.Player"]">
+                                <span dir="auto">@(s.Nickname ?? "—")</span>
+                                @if (s.AllianceTag is { } tag) { <span class="kc-note" dir="ltr">[@tag]</span> }
+                                <br/><span class="kc-note" dir="ltr">@s.GovernorId</span>
+                                @if (!s.Verified) { <span class="kc-chip kc-chip--ember" data-unverified>@L["Admin.Events.Unverified"]</span> }
+                                @if (s.Source == SignupService.SourceOwner) { <span class="kc-chip kc-chip--mute">@L["Admin.Events.AddedByOwner"]</span> }
+                                @if (s.Note is { } note) { <br/><span class="kc-note" dir="auto">@note</span> }
+                            </th>
+                            <td class="kc-num" data-label="@L["Admin.Events.Power"]" data-value="@(s.Power?.ToString(inv))">@Html.CompactNumber(s.Power)</td>
+                            @if (t.AskTroopType || t.AskTroopTier)
+                            {
+                                <td data-label="@L["Signups.TroopType"]">@(s.TroopType is { } tt ? L[$"Signups.Troop.{tt}"].Value : "—")@if (s.TroopTier is { } tier) { <span dir="ltr"> T@(tier.ToString(inv))</span> }</td>
+                            }
+                            @if (t.AskTruegold)
+                            {
+                                <td class="kc-num" data-label="@L["Signups.Truegold"]" data-value="@(s.Truegold?.ToString(inv))">@(s.Truegold?.ToString(inv) ?? "—")</td>
+                            }
+                            @if (t.AskAvailability)
+                            {
+                                <td class="kc-mute" dir="ltr" data-label="@L["Signups.Hours"]">@(s.Availability is null || s.Hours.Count == 0 ? "—" : string.Join(" ", s.Hours.Select(h => h.ToString("00", inv))))</td>
+                            }
+                            <td data-label="@L["Admin.Events.Attendance"]">
+                                <form method="post" action="/admin/events/@id/signups/@sid/attendance" class="kc-attendance" data-attendance="@(s.Attendance ?? "")">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" name="attendance" value="joined" kc-button="@(s.Attendance == "joined" ? "primary" : "secondary")" kc-size="sm" aria-pressed="@(s.Attendance == "joined" ? "true" : "false")">@L["Admin.Events.Joined"]</button>
+                                    <button type="submit" name="attendance" value="no_show" kc-button="@(s.Attendance == "no_show" ? "danger" : "secondary")" kc-size="sm" aria-pressed="@(s.Attendance == "no_show" ? "true" : "false")">@L["Admin.Events.NoShow"]</button>
+                                    @if (s.Attendance is not null)
+                                    {
+                                        <button type="submit" name="attendance" value="" kc-button="ghost" kc-size="sm">@L["Admin.Events.ClearAttendance"]</button>
+                                    }
+                                </form>
+                                <span class="kc-note" data-reliability>
+                                    @if (Model.Reliability.TryGetValue(s.GovernorId, out var r))
+                                    {
+                                        @L["Admin.Events.ReliabilityValue", N(r.Joined), N(r.Marked)]
+                                    }
+                                    else
+                                    {
+                                        <text>@L["Admin.Events.ReliabilityLabel"] —</text>
+                                    }
+                                </span>
+                            </td>
+                            <td>
+                                <div class="kc-row-actions">
+                                    <a kc-button="secondary" kc-size="sm" href="/admin/events/@id/signups/@sid">@L["Admin.Events.Edit"]</a>
+                                    <kc-confirm trigger="@L["Admin.Events.Remove"].Value" trigger-label="@($"{L["Admin.Events.Remove"].Value} {who}")" question="@L["Admin.Events.RemoveSignupQuestion"].Value">
+                                        <form method="post" action="/admin/events/@id/signups/@sid/remove">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" kc-button="danger" kc-size="sm" data-signup-remove>@L["Admin.Events.Remove"]</button>
+                                        </form>
+                                    </kc-confirm>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
 
-    @* ------------------------------------------------------------ heatmap and tier grid *@
     @if (t.AskAvailability && Model.Signups.Count > 0)
     {
-        <section class="panel traffic-chart" aria-labelledby="heat-title" data-heatmap>
-            <h3 id="heat-title" class="traffic-chart-title">@L["Admin.Events.Heatmap"]</h3>
-            <p class="meta">@L["Admin.Events.HeatmapHelp"]</p>
+        <section class="kc-panel kc-stack" aria-labelledby="heat-title" data-heatmap>
+            <header class="kc-panel-head">
+                <h2 class="kc-panel-title" id="heat-title">@L["Admin.Events.Heatmap"]</h2>
+            </header>
+            <p class="kc-note">@L["Admin.Events.HeatmapHelp"]</p>
             <div class="col-chart" role="img" aria-label="@L["Admin.Events.Heatmap"]">
                 <span class="col-chart-max" aria-hidden="true">@N(Model.Heatmap.Max())</span>
                 <ol class="col-chart-bars">
@@ -206,40 +228,43 @@
     }
     @if ((t.AskTroopType || t.AskTroopTier) && Model.TierGrid.Count > 0)
     {
-        <h3 class="admin-group-title">@L["Admin.Events.TierGrid"]</h3>
-        <div class="table-responsive panel panel--flush" data-tier-grid>
-            <table class="data-table log-table">
-                <thead>
-                <tr>
-                    <th scope="col">@L["Signups.TroopType"]</th>
-                    @for (var i = t.TroopTierMax; i >= 1; i--)
-                    {
-                        <th scope="col" class="num" dir="ltr">T@(i.ToString(inv))</th>
-                    }
-                    <th scope="col" class="num">—</th>
-                </tr>
-                </thead>
-                <tbody>
-                @foreach (var g in Model.TierGrid)
-                {
-                    <tr data-tier-row="@g.TroopType">
-                        <th scope="row">@(g.TroopType == "" ? "—" : L[$"Signups.Troop.{g.TroopType}"].Value)</th>
+        <section class="kc-panel kc-stack" aria-labelledby="tier-title" data-tier-grid>
+            <header class="kc-panel-head">
+                <h2 class="kc-panel-title" id="tier-title">@L["Admin.Events.TierGrid"]</h2>
+            </header>
+            <div class="kc-table-wrap" role="region" aria-labelledby="tier-title" tabindex="0">
+                <table class="kc-table">
+                    <thead>
+                    <tr>
+                        <th scope="col">@L["Signups.TroopType"]</th>
                         @for (var i = t.TroopTierMax; i >= 1; i--)
                         {
-                            <td class="num">@N(g.ByTier[i])</td>
+                            <th scope="col" class="kc-num" dir="ltr">T@(i.ToString(inv))</th>
                         }
-                        <td class="num">@N(g.NoTier)</td>
+                        <th scope="col" class="kc-num">—</th>
                     </tr>
-                }
-                </tbody>
-            </table>
-        </div>
+                    </thead>
+                    <tbody>
+                    @foreach (var g in Model.TierGrid)
+                    {
+                        <tr data-tier-row="@g.TroopType">
+                            <th scope="row">@(g.TroopType == "" ? "—" : L[$"Signups.Troop.{g.TroopType}"].Value)</th>
+                            @for (var i = t.TroopTierMax; i >= 1; i--)
+                            {
+                                <td class="kc-num" data-label="T@(i.ToString(inv))">@N(g.ByTier[i])</td>
+                            }
+                            <td class="kc-num" data-label="—">@N(g.NoTier)</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </section>
     }
 
     @if (Model.Lineup is { } lineup)
     {
         <partial name="_Lineup" model="Model" />
     }
-    </section>
 </div>
 </div>

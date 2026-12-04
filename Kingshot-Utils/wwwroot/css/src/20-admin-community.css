@@ -1,0 +1,323 @@
+@layer pages {
+/* The owner's community and gift-code pages (events, event types, Bear Hunt, gift codes, redeem). The look comes from the
+   components; this file only lays them out: a stack of blocks inside a panel, a two-column form from 768px, a row of actions. */
+
+/* A panel's blocks (note, form, table, filters) one under another */
+.kc-stack {
+  display: grid;
+  gap: var(--ks-space-3);
+  min-inline-size: 0;
+}
+
+.kc-stack > * {
+  min-inline-size: 0;
+  margin-block: 0;
+}
+
+/* The one-line help under a panel title or beside a form */
+.kc-note {
+  max-inline-size: 70ch;
+  margin: 0;
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-sm);
+}
+
+/* A table inside a panel runs edge to edge between two lines instead of nesting a second box */
+@media (min-width: 640px) {
+  .kc-panel > .kc-table-wrap,
+  .kc-fold-body > .kc-table-wrap {
+    margin-inline: -14px;
+    border-inline: 0;
+    border-radius: 0;
+  }
+}
+
+/* A form: one column on a phone, two from 768px. Wide things (a note, a text area, a group of boxes, the buttons) take both. */
+.kc-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: var(--ks-space-4);
+  align-items: start;
+  min-inline-size: 0;
+}
+
+.kc-form > * {
+  min-inline-size: 0;
+}
+
+@media (min-width: 768px) {
+  .kc-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.kc-form > .kc-form-wide,
+.kc-form > .kc-choices,
+.kc-form > .kc-form-title,
+.kc-form > .kc-form-actions,
+.kc-form > .kc-note,
+.kc-form > .admin-actionbar,
+.kc-form > input[type="hidden"] {
+  grid-column: 1 / -1;
+}
+
+.kc-form > input[type="hidden"] {
+  display: none;
+}
+
+/* A group inside a long form: its own small title */
+.kc-form-title {
+  margin: var(--ks-space-3) 0 var(--ks-space-3);
+  padding-block-start: var(--ks-space-4);
+  border-block-start: 1px solid var(--ks-line);
+  color: var(--ks-text);
+  font-size: var(--ks-text-lg);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.kc-form > .kc-form-title:first-child {
+  margin-block-start: 0;
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+
+/* Buttons that belong together, on one line, wrapping on a phone */
+.kc-form-actions,
+.kc-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ks-space-2) var(--ks-space-3);
+}
+
+.kc-form-actions {
+  margin-block-start: var(--ks-space-2);
+}
+
+.kc-row-actions > form,
+.kc-form-actions > form {
+  margin: 0;
+}
+
+/* A table row's actions sit at the end of the card on a phone */
+@media (max-width: 639.98px) {
+  .kc-table td > .kc-row-actions {
+    justify-content: flex-end;
+  }
+}
+
+/* A filter: search and choices in a row, the button at the end */
+.kc-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0 var(--ks-space-4);
+  align-items: end;
+}
+
+.kc-filters > .kc-field-wide {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 768px) {
+  .kc-filters > .kc-field-wide {
+    grid-column: span 2;
+  }
+}
+
+/* A row of small chips with a button each (inactive codes, synced alliances) */
+.kc-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ks-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kc-chip-list > li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ks-space-2);
+}
+
+.kc-chip-list form {
+  margin: 0;
+}
+
+/* A box or a number inside a table cell: no label of its own, the column names it */
+.kc-cell-input {
+  inline-size: min(100%, 11rem);
+}
+
+.kc-cell-input--narrow {
+  inline-size: min(100%, 6rem);
+}
+
+.kc-check--bare {
+  grid-template-columns: 44px;
+  justify-items: center;
+}
+
+.kc-check--bare .kc-check-input {
+  justify-self: center;
+}
+
+.kc-check--bare .kc-check-label {
+  grid-area: 1 / 1;
+  inline-size: 44px;
+  padding: 0;
+  overflow: hidden;
+  text-indent: 100%;
+  white-space: nowrap;
+}
+
+/* A hunt entry's check box: on a phone the column name stays at the start, the box at the end */
+@media (max-width: 639.98px) {
+  .kc-table td > .kc-check--bare {
+    margin-inline-start: auto;
+  }
+}
+
+/* An attendance form: three small buttons in a row */
+.kc-attendance {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ks-space-2);
+  margin: 0;
+}
+
+@media (max-width: 639.98px) {
+  .kc-table td > .kc-attendance {
+    justify-content: flex-end;
+  }
+}
+
+/* The lineup: teams as panels side by side, each member a row with the move form beside the name */
+.kc-lineup-teams {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--ks-space-3);
+}
+
+.kc-lineup-list {
+  display: grid;
+  gap: var(--ks-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kc-lineup-member {
+  display: grid;
+  gap: var(--ks-space-2);
+  padding: var(--ks-space-2) var(--ks-space-3);
+  border: 1px solid var(--ks-line);
+  border-radius: var(--ks-radius);
+  background: var(--ks-panel-raised);
+}
+
+.kc-lineup-move {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ks-space-2);
+  align-items: center;
+  margin: 0;
+}
+
+.kc-lineup-move > .kc-select {
+  flex: 1 1 10rem;
+  inline-size: auto;
+}
+
+/* The sign-up QR on the share panel */
+.kc-qr {
+  display: block;
+  inline-size: 180px;
+  block-size: 180px;
+  padding: var(--ks-space-2);
+  background: var(--ks-qr-paper);
+  border: 1px solid var(--ks-line);
+  border-radius: var(--ks-radius-sm);
+}
+
+/* The 24 hours of a sign-up, as small tick boxes */
+.kc-hours {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--ks-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .kc-hours {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+
+.kc-hours label {
+  position: relative;
+  display: block;
+}
+
+.kc-hours input {
+  position: absolute;
+  inset: 0;
+  z-index: var(--ks-z-raised);
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.kc-hours span {
+  display: grid;
+  place-items: center;
+  min-block-size: 44px;
+  border: 1px solid var(--ks-line-input);
+  border-radius: var(--ks-radius-sm);
+  background: var(--ks-bg);
+  font-variant-numeric: tabular-nums;
+}
+
+.kc-hours input:checked + span {
+  border-color: var(--ks-gold);
+  background: color-mix(in srgb, var(--ks-gold) 18%, var(--ks-bg));
+  color: var(--ks-gold-bright);
+  font-weight: 600;
+}
+
+.kc-hours input:focus-visible + span {
+  outline: 2px solid var(--ks-focus);
+  outline-offset: 2px;
+}
+
+/* A few facts about one thing (when it starts, its deadline): the name above its value on a phone, side by side after */
+.kc-facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ks-space-1) var(--ks-space-4);
+  margin: 0;
+}
+
+.kc-facts dt {
+  color: var(--ks-text-mute);
+  font-size: var(--ks-text-sm);
+  font-weight: 500;
+}
+
+.kc-facts dd {
+  margin: 0 0 var(--ks-space-2);
+}
+
+@media (min-width: 640px) {
+  .kc-facts {
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+
+  .kc-facts dd {
+    margin: 0;
+  }
+}
+}

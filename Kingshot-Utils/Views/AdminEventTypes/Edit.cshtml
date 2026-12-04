@@ -7,6 +7,8 @@
     var inv = CultureInfo.InvariantCulture;
     var f = Model.Form;
     bool Bad(string code) => Model.Errors.Contains(code);
+    // The field's own message is the same text the notice above lists for its code.
+    string? Err(params string[] codes) => codes.FirstOrDefault(Bad) is { } code ? L[$"Admin.EventTypes.Error.{code}"].Value : null;
     var action = Model.Id is { } id ? $"/admin/event-types/{id.ToString(inv)}" : "/admin/event-types/new";
 }
 <div class="admin">
@@ -24,129 +26,85 @@
             </ul>
         </div>
     }
-    <p class="meta admin-keys-help"><a href="/admin/event-types">@L["Admin.EventTypes.Back"]</a></p>
-    <section class="admin-card">
-    <div class="admin-card-head">
-        <h2 class="admin-card-title">@(Model.Id is null ? L["Admin.EventTypes.Add"] : L["Admin.EventTypes.Edit"])</h2>
-    </div>
+    <p class="kc-note"><a href="/admin/event-types">@L["Admin.EventTypes.Back"]</a></p>
+    <section class="kc-panel kc-stack" aria-labelledby="type-title">
+        <header class="kc-panel-head">
+            <h2 class="kc-panel-title" id="type-title">@(Model.Id is null ? L["Admin.EventTypes.Add"] : L["Admin.EventTypes.Edit"])</h2>
+        </header>
 
-    <form method="post" action="@action" class="admin-form" data-type-form>
-        @Html.AntiForgeryToken()
-        <div class="giftcode-admin-grid">
+        <form method="post" action="@action" class="kc-form" data-type-form>
+            @Html.AntiForgeryToken()
             @foreach (var c in Model.Cultures)
             {
-                <div>
-                    <label class="form-label" for="et-name-@c.Name">@L["Admin.EventTypes.NameIn", c.NativeName]</label>
-                    <input class="form-control@(Bad("Name") || Bad("NameLength") ? " is-invalid" : "")" id="et-name-@c.Name" name="Name[@c.Name]" lang="@c.Name" dir="auto"
-                           type="text" maxlength="@EventTypeStore.MaxName" value="@f.Name.GetValueOrDefault(c.Name)" />
-                </div>
+                <kc-field label="@L["Admin.EventTypes.NameIn", c.NativeName].Value" error="@Err("Name", "NameLength")">
+                    <input id="et-name-@c.Name" name="Name[@c.Name]" lang="@c.Name" dir="auto" type="text" maxlength="@EventTypeStore.MaxName" value="@f.Name.GetValueOrDefault(c.Name)" />
+                </kc-field>
             }
-        </div>
-        @foreach (var c in Model.Cultures)
-        {
-            <label class="form-label" for="et-desc-@c.Name">@L["Admin.EventTypes.DescriptionIn", c.NativeName]</label>
-            <textarea class="form-control@(Bad("Description") ? " is-invalid" : "")" id="et-desc-@c.Name" name="Description[@c.Name]" lang="@c.Name" dir="auto" rows="2"
-                      maxlength="@EventTypeStore.MaxDescription">@f.Description.GetValueOrDefault(c.Name)</textarea>
-        }
-        <div class="giftcode-admin-grid">
-            <div>
-                <label class="form-label" for="et-slug">@L["Admin.EventTypes.Slug"]</label>
-                <input class="form-control@(Bad("Slug") || Bad("SlugTaken") ? " is-invalid" : "")" id="et-slug" name="Slug" type="text" dir="ltr"
-                       maxlength="@EventTypeStore.MaxSlug" value="@f.Slug" aria-describedby="et-slug-help" />
-                <p class="meta" id="et-slug-help">@L["Admin.EventTypes.SlugHelp"]</p>
+            @foreach (var c in Model.Cultures)
+            {
+                <kc-field label="@L["Admin.EventTypes.DescriptionIn", c.NativeName].Value" error="@Err("Description")">
+                    <textarea id="et-desc-@c.Name" name="Description[@c.Name]" lang="@c.Name" dir="auto" rows="2" maxlength="@EventTypeStore.MaxDescription">@f.Description.GetValueOrDefault(c.Name)</textarea>
+                </kc-field>
+            }
+            <kc-field label="@L["Admin.EventTypes.Slug"].Value" hint="@L["Admin.EventTypes.SlugHelp"].Value" error="@Err("Slug", "SlugTaken")">
+                <input id="et-slug" name="Slug" type="text" dir="ltr" maxlength="@EventTypeStore.MaxSlug" value="@f.Slug" />
+            </kc-field>
+            <kc-field label="@L["Admin.EventTypes.Sort"].Value" error="@Err("Sort")">
+                <input id="et-sort" name="SortOrder" type="number" min="0" max="10000" required value="@f.SortOrder" />
+            </kc-field>
+            <div class="kc-form-wide">
+                <kc-check kind="switch" id="et-enabled" name="Enabled" value="true" checked="@f.Enabled" label="@L["Admin.EventTypes.Enabled"].Value" />
             </div>
-            <div>
-                <label class="form-label" for="et-sort">@L["Admin.EventTypes.Sort"]</label>
-                <input class="form-control@(Bad("Sort") ? " is-invalid" : "")" id="et-sort" name="SortOrder" type="number" min="0" max="10000" required value="@f.SortOrder" />
-            </div>
-        </div>
-        <div class="form-check">
-            <input class="form-check-input" id="et-enabled" name="Enabled" type="checkbox" value="true" checked="@f.Enabled" />
-            <label class="form-check-label" for="et-enabled">@L["Admin.EventTypes.Enabled"]</label>
-        </div>
 
-        <h3 class="admin-group-title">@L["Admin.EventTypes.TimesTitle"]</h3>
-        <div class="giftcode-admin-grid">
-            <div>
-                <label class="form-label" for="et-deadline">@L["Admin.EventTypes.Deadline"]</label>
-                <input class="form-control@(Bad("Deadline") ? " is-invalid" : "")" id="et-deadline" name="DeadlineMinutes" type="number" min="0" max="20160" required value="@f.DeadlineMinutes" />
-            </div>
-            <div>
-                <label class="form-label" for="et-duration">@L["Admin.EventTypes.Duration"]</label>
-                <input class="form-control@(Bad("Duration") ? " is-invalid" : "")" id="et-duration" name="DurationMinutes" type="number" min="1" max="20160" required value="@f.DurationMinutes" />
-            </div>
-            <div>
-                <label class="form-label" for="et-cap">@L["Admin.EventTypes.Cap"]</label>
-                <input class="form-control@(Bad("Cap") ? " is-invalid" : "")" id="et-cap" name="MaxSignups" type="number" min="0" max="5000" required value="@f.MaxSignups" />
-                <p class="meta">@L["Admin.EventTypes.CapHelp"]</p>
-            </div>
-        </div>
-        <div class="giftcode-admin-grid">
-            <div>
-                <label class="form-label" for="et-every">@L["Admin.EventTypes.RepeatEveryDays"]</label>
-                <input class="form-control@(Bad("Repeat") ? " is-invalid" : "")" id="et-every" name="RepeatEveryDays" type="number" min="1" max="90" value="@f.RepeatEveryDays" />
-            </div>
-            <div>
-                <label class="form-label" for="et-first">@L["Admin.EventTypes.RepeatFirst"]</label>
-                <input class="form-control@(Bad("Repeat") ? " is-invalid" : "")" id="et-first" name="RepeatFirst" type="datetime-local" dir="ltr" value="@f.RepeatFirst" />
-            </div>
-        </div>
-        <p class="meta">@L["Admin.EventTypes.RepeatHelp"]</p>
+            <h3 class="kc-form-title">@L["Admin.EventTypes.TimesTitle"]</h3>
+            <kc-field label="@L["Admin.EventTypes.Deadline"].Value" error="@Err("Deadline")">
+                <input id="et-deadline" name="DeadlineMinutes" type="number" min="0" max="20160" required value="@f.DeadlineMinutes" />
+            </kc-field>
+            <kc-field label="@L["Admin.EventTypes.Duration"].Value" error="@Err("Duration")">
+                <input id="et-duration" name="DurationMinutes" type="number" min="1" max="20160" required value="@f.DurationMinutes" />
+            </kc-field>
+            <kc-field label="@L["Admin.EventTypes.Cap"].Value" hint="@L["Admin.EventTypes.CapHelp"].Value" error="@Err("Cap")">
+                <input id="et-cap" name="MaxSignups" type="number" min="0" max="5000" required value="@f.MaxSignups" />
+            </kc-field>
+            <kc-field label="@L["Admin.EventTypes.RepeatEveryDays"].Value" error="@Err("Repeat")">
+                <input id="et-every" name="RepeatEveryDays" type="number" min="1" max="90" value="@f.RepeatEveryDays" />
+            </kc-field>
+            <kc-field label="@L["Admin.EventTypes.RepeatFirst"].Value" error="@Err("Repeat")">
+                <input id="et-first" name="RepeatFirst" type="datetime-local" dir="ltr" value="@f.RepeatFirst" />
+            </kc-field>
+            <p class="kc-note">@L["Admin.EventTypes.RepeatHelp"]</p>
 
-        <h3 class="admin-group-title">@L["Admin.EventTypes.TeamsTitle"]</h3>
-        <div class="form-check">
-            <input class="form-check-input" id="et-teams-on" name="HasTeams" type="checkbox" value="true" checked="@f.HasTeams" />
-            <label class="form-check-label" for="et-teams-on">@L["Admin.EventTypes.HasTeams"]</label>
-        </div>
-        <div class="giftcode-admin-grid">
-            <div>
-                <label class="form-label" for="et-teams">@L["Admin.EventTypes.Teams"]</label>
-                <input class="form-control@(Bad("Teams") ? " is-invalid" : "")" id="et-teams" name="Teams" type="number" min="1" max="20" value="@f.Teams" />
+            <h3 class="kc-form-title">@L["Admin.EventTypes.TeamsTitle"]</h3>
+            <div class="kc-form-wide">
+                <kc-check kind="switch" id="et-teams-on" name="HasTeams" value="true" checked="@f.HasTeams" label="@L["Admin.EventTypes.HasTeams"].Value" />
             </div>
-            <div>
-                <label class="form-label" for="et-rows">@L["Admin.EventTypes.Rows"]</label>
-                <input class="form-control@(Bad("Teams") ? " is-invalid" : "")" id="et-rows" name="RowsPerTeam" type="number" min="1" max="20" value="@f.RowsPerTeam" />
-            </div>
-            <div>
-                <label class="form-label" for="et-rowsize">@L["Admin.EventTypes.RowSize"]</label>
-                <input class="form-control@(Bad("Teams") ? " is-invalid" : "")" id="et-rowsize" name="RowSize" type="number" min="1" max="100" value="@f.RowSize" />
-            </div>
-        </div>
-        <p class="meta">@L["Admin.EventTypes.TeamsHelp"]</p>
+            <kc-field label="@L["Admin.EventTypes.Teams"].Value" error="@Err("Teams")">
+                <input id="et-teams" name="Teams" type="number" min="1" max="20" value="@f.Teams" />
+            </kc-field>
+            <kc-field label="@L["Admin.EventTypes.Rows"].Value" error="@Err("Teams")">
+                <input id="et-rows" name="RowsPerTeam" type="number" min="1" max="20" value="@f.RowsPerTeam" />
+            </kc-field>
+            <kc-field label="@L["Admin.EventTypes.RowSize"].Value" error="@Err("Teams")">
+                <input id="et-rowsize" name="RowSize" type="number" min="1" max="100" value="@f.RowSize" />
+            </kc-field>
+            <p class="kc-note">@L["Admin.EventTypes.TeamsHelp"]</p>
 
-        <h3 class="admin-group-title">@L["Admin.EventTypes.QuestionsTitle"]</h3>
-        <div class="form-check">
-            <input class="form-check-input" id="et-q-hours" name="AskAvailability" type="checkbox" value="true" checked="@f.AskAvailability" />
-            <label class="form-check-label" for="et-q-hours">@L["Admin.EventTypes.AskAvailability"]</label>
-        </div>
-        <div class="form-check">
-            <input class="form-check-input" id="et-q-troop" name="AskTroopType" type="checkbox" value="true" checked="@f.AskTroopType" />
-            <label class="form-check-label" for="et-q-troop">@L["Admin.EventTypes.AskTroopType"]</label>
-        </div>
-        <div class="form-check">
-            <input class="form-check-input" id="et-q-tier" name="AskTroopTier" type="checkbox" value="true" checked="@f.AskTroopTier" />
-            <label class="form-check-label" for="et-q-tier">@L["Admin.EventTypes.AskTroopTier"]</label>
-        </div>
-        <div class="form-check">
-            <input class="form-check-input" id="et-q-tg" name="AskTruegold" type="checkbox" value="true" checked="@f.AskTruegold" />
-            <label class="form-check-label" for="et-q-tg">@L["Admin.EventTypes.AskTruegold"]</label>
-        </div>
-        <div class="form-check">
-            <input class="form-check-input" id="et-q-note" name="AskNote" type="checkbox" value="true" checked="@f.AskNote" />
-            <label class="form-check-label" for="et-q-note">@L["Admin.EventTypes.AskNote"]</label>
-        </div>
-        <div class="giftcode-admin-grid">
-            <div>
-                <label class="form-label" for="et-tiermax">@L["Admin.EventTypes.TierMax"]</label>
-                <input class="form-control@(Bad("TierMax") ? " is-invalid" : "")" id="et-tiermax" name="TroopTierMax" type="number" min="1" max="30" required value="@f.TroopTierMax" />
+            <h3 class="kc-form-title">@L["Admin.EventTypes.QuestionsTitle"]</h3>
+            <kc-check kind="checkbox" id="et-q-hours" name="AskAvailability" value="true" checked="@f.AskAvailability" label="@L["Admin.EventTypes.AskAvailability"].Value" />
+            <kc-check kind="checkbox" id="et-q-troop" name="AskTroopType" value="true" checked="@f.AskTroopType" label="@L["Admin.EventTypes.AskTroopType"].Value" />
+            <kc-check kind="checkbox" id="et-q-tier" name="AskTroopTier" value="true" checked="@f.AskTroopTier" label="@L["Admin.EventTypes.AskTroopTier"].Value" />
+            <kc-check kind="checkbox" id="et-q-tg" name="AskTruegold" value="true" checked="@f.AskTruegold" label="@L["Admin.EventTypes.AskTruegold"].Value" />
+            <kc-check kind="checkbox" id="et-q-note" name="AskNote" value="true" checked="@f.AskNote" label="@L["Admin.EventTypes.AskNote"].Value" />
+            <kc-field label="@L["Admin.EventTypes.TierMax"].Value" error="@Err("TierMax")">
+                <input id="et-tiermax" name="TroopTierMax" type="number" min="1" max="30" required value="@f.TroopTierMax" />
+            </kc-field>
+            <kc-field label="@L["Admin.EventTypes.TruegoldMax"].Value" error="@Err("TruegoldMax")">
+                <input id="et-tgmax" name="TruegoldMax" type="number" min="1" max="30" required value="@f.TruegoldMax" />
+            </kc-field>
+            <div class="admin-actionbar">
+                <button type="submit" kc-button="primary">@L["Admin.Settings.Save"]</button>
             </div>
-            <div>
-                <label class="form-label" for="et-tgmax">@L["Admin.EventTypes.TruegoldMax"]</label>
-                <input class="form-control@(Bad("TruegoldMax") ? " is-invalid" : "")" id="et-tgmax" name="TruegoldMax" type="number" min="1" max="30" required value="@f.TruegoldMax" />
-            </div>
-        </div>
-        <button type="submit" class="btn btn-primary admin-submit">@L["Admin.Settings.Save"]</button>
-    </form>
+        </form>
     </section>
 </div>
 </div>
