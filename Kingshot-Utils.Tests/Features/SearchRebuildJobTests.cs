@@ -183,17 +183,22 @@ public class SearchRebuildJobTests
         );
         await StoreUnindexed(f, 3);
         var admin = await AdminSession.SignedInAsync(f);
-        Assert.Contains("data-rebuild-status=\"idle\"", await (await admin.GetAsync("/admin/crawler")).Content.ReadAsStringAsync());
+        var idlePage = await (await admin.GetAsync("/admin/crawler")).Content.ReadAsStringAsync();
+        Assert.Contains("data-rebuild-status=\"idle\"", idlePage);
+        Assert.Empty(RenderedForm.With(idlePage, "/admin/crawler/rebuild-search/stop"));
 
-        // The rebuild is held at its first page: the request must not wait for it.
-        var started = await admin.PostFormAsync("/admin/crawler", "/admin/crawler/rebuild-search", []).WaitAsync(Patience);
+        // The rebuild is held at its first page: the request must not wait for it. The page's own button posts it.
+        var started = await RenderedForm.One(idlePage, "/admin/crawler/rebuild-search").SubmitAsync(admin, "/admin/crawler").WaitAsync(Patience);
         Assert.Equal(HttpStatusCode.Redirect, started.StatusCode);
         Assert.Equal("/admin/crawler?done=rebuilding", started.Headers.Location!.OriginalString);
 
         var page = await (await admin.GetAsync("/admin/crawler?done=rebuilding")).Content.ReadAsStringAsync();
         Assert.Contains("data-admin-done=\"rebuilding\"", page);
         Assert.Contains("data-rebuild-status=\"running\"", page);
-        Assert.Contains("disabled=\"disabled\">Rebuild search index", page);
+        Assert.Matches(new System.Text.RegularExpressions.Regex("<button[^>]*disabled=\"disabled\"[^>]*>Rebuild search index</button>"), page);
+        var runningStop = RenderedForm.One(page, "/admin/crawler/rebuild-search/stop");
+        Assert.True(runningStop.InsideConfirm, "stopping the rebuild must ask first");
+        Assert.Equal(["__RequestVerificationToken"], runningStop.Names);
 
         var again = await admin.PostFormAsync("/admin/crawler", "/admin/crawler/rebuild-search", []).WaitAsync(Patience);
         Assert.Equal("/admin/crawler?done=already", again.Headers.Location!.OriginalString);
@@ -213,7 +218,7 @@ public class SearchRebuildJobTests
 
         var after = await (await admin.GetAsync("/admin/crawler")).Content.ReadAsStringAsync();
         Assert.Contains("data-rebuild-status=\"done\"", after);
-        Assert.DoesNotContain("disabled=\"disabled\">Rebuild search index", after);
+        Assert.DoesNotMatch(new System.Text.RegularExpressions.Regex("<button[^>]*disabled=\"disabled\"[^>]*>Rebuild search index</button>"), after);
     }
 
     /// <summary>Stores alliance copies and player copies without indexing them.</summary>
@@ -572,7 +577,9 @@ public class SearchRebuildJobTests
         Assert.Contains("data-rebuild-stop", page); // the Stop button shows while running
 
         // Stopping through the page when it is running, and when it is not.
-        var stop = await admin.PostFormAsync("/admin/crawler", "/admin/crawler/rebuild-search/stop", []);
+        var stopForm = RenderedForm.One(page, "/admin/crawler/rebuild-search/stop");
+        Assert.True(stopForm.InsideConfirm, "stopping the rebuild must ask first");
+        var stop = await stopForm.SubmitAsync(admin, "/admin/crawler");
         Assert.Equal("/admin/crawler?done=stopping", stop.Headers.Location!.OriginalString);
         Assert.Equal(1, await sql.ExecuteScalarAsync<int>("SELECT stop_requested FROM search_rebuild_state WHERE id = 1"));
 

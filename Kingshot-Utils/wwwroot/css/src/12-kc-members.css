@@ -1,63 +1,6 @@
 @layer pages {
 /* The owner's members and access pages (users, claims, plans, access, providers, removals): only what is particular to them.
-   The stack, lede, actions, facts and form grid are components (04-components.css). */
-
-/* One field and its button on a row (a search, a select and Save); the button sits level with the control, not the label. */
-.kc-inline-form {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: var(--ks-space-2) var(--ks-space-3);
-  max-inline-size: 36rem;
-  margin: 0;
-}
-
-.kc-inline-form .kc-field {
-  margin-block-end: 0;
-}
-
-/* A record on the page (an account, a claim, a feature): a raised card inside a panel. */
-.kc-items {
-  display: grid;
-  gap: var(--ks-space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.kc-item {
-  display: grid;
-  gap: var(--ks-space-3);
-  min-inline-size: 0;
-  padding: var(--ks-space-3);
-  border: 1px solid var(--ks-line);
-  border-radius: var(--ks-radius);
-  background: var(--ks-panel-raised);
-}
-
-.kc-item-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--ks-space-2) var(--ks-space-3);
-  min-inline-size: 0;
-}
-
-.kc-item-name {
-  overflow-wrap: anywhere;
-  font-weight: 600;
-}
-
-.kc-item-tags {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: var(--ks-space-1) var(--ks-space-2);
-}
-
-/* A fold inside a record sits on the panel colour so it reads as a step down from the card. */
-.kc-item .kc-fold {
-  background: var(--ks-panel);
-}
+   The stack, lede, actions, facts, form grid, inline form and item cards are components (04-components.css). */
 
 .kc-facts-url {
   display: block;

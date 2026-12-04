@@ -154,7 +154,6 @@ main[aria-busy="true"] .stat-strip::before {
 }
 
 /* ---------------------------------------------------------------- lineups */
-.lineup-teams { display: grid; gap: 16px; margin-block: 16px; }
 .lineup-team .panel-title { display: flex; justify-content: space-between; gap: 8px; }
 .lineup-list { display: grid; gap: 6px; margin: 0 0 12px; padding: 0; list-style: none; }
 .lineup-member { display: grid; gap: 2px 12px; padding-block: 6px; border-block-end: 1px solid var(--ks-line); }

@@ -43,6 +43,32 @@ public sealed class CrawlerForm
     public int? SearchMaxResults { get; set; }
     public int? SearchRebuildWorkers { get; set; }
 
+    /// <summary>Error code → (min, max) for every number on the form: the check in the controller and the field's range and
+    /// message on the page read the same limits.</summary>
+    public static readonly IReadOnlyDictionary<string, (int Min, int Max)> Ranges = new Dictionary<string, (int, int)>
+    {
+        ["Interval"] = (1, 720),
+        ["PriorityAfterFetch"] = (0, 8760),
+        ["PriorityAfterOverdue"] = (0, 8760),
+        ["PerDay"] = (0, 1_000_000),
+        ["PerMinute"] = (1, 1000),
+        ["Tick"] = (5, 3600),
+        ["Alliances"] = (0, 100),
+        ["PageSize"] = (1, 100),
+        ["Parallelism"] = (1, CrawlerJob.MaxParallelism),
+        ["Reserve"] = (0, 1_000_000),
+        ["Retry"] = (1, 1440),
+        ["KeyShare"] = (1, 100),
+        ["PerKey"] = (1, CrawlerJob.MaxParallelism),
+        ["Wait"] = (0, MightPulseHttpClient.MaxWaitSeconds),
+        ["MinChars"] = (1, 20),
+        ["SuggestResults"] = (1, 20),
+        ["Workers"] = (SearchRebuildJob.MinWorkers, SearchRebuildJob.MaxWorkers),
+        ["MaxResults"] = (5, 200),
+    };
+
+    public static bool Fits(string code, int? value) => value is { } v && v >= Ranges[code].Min && v <= Ranges[code].Max;
+
     public static CrawlerForm From(SiteSettings s) =>
         new()
         {
@@ -169,50 +195,50 @@ public sealed class AdminCrawlerController(
             errors.Add("KingdomsEmpty");
         if (scope == CrawlerScope.Home && current.HomeKingdomId is null && form.Enabled)
             errors.Add("NoHome");
-        if (form.IntervalHours is not (>= 1 and <= 720))
+        if (!CrawlerForm.Fits("Interval", form.IntervalHours))
             errors.Add("Interval");
         form.PriorityAfterFetchHours ??= current.CrawlerPriorityAfterFetchHours;
         form.PriorityAfterOverdueHours ??= current.CrawlerPriorityAfterOverdueHours;
-        if (form.PriorityAfterFetchHours is not (>= 0 and <= 8760))
+        if (!CrawlerForm.Fits("PriorityAfterFetch", form.PriorityAfterFetchHours))
             errors.Add("PriorityAfterFetch");
-        if (form.PriorityAfterOverdueHours is not (>= 0 and <= 8760))
+        if (!CrawlerForm.Fits("PriorityAfterOverdue", form.PriorityAfterOverdueHours))
             errors.Add("PriorityAfterOverdue");
-        if (form.MaxCallsPerDay is not (>= 0 and <= 1_000_000))
+        if (!CrawlerForm.Fits("PerDay", form.MaxCallsPerDay))
             errors.Add("PerDay");
-        if (form.MaxCallsPerMinute is not (>= 1 and <= 1000))
+        if (!CrawlerForm.Fits("PerMinute", form.MaxCallsPerMinute))
             errors.Add("PerMinute");
-        if (form.TickSeconds is not (>= 5 and <= 3600))
+        if (!CrawlerForm.Fits("Tick", form.TickSeconds))
             errors.Add("Tick");
-        if (form.AlliancesPerKingdom is not (>= 0 and <= 100))
+        if (!CrawlerForm.Fits("Alliances", form.AlliancesPerKingdom))
             errors.Add("Alliances");
-        if (form.KingdomPageSize is not (>= 1 and <= 100))
+        if (!CrawlerForm.Fits("PageSize", form.KingdomPageSize))
             errors.Add("PageSize");
-        if (form.Parallelism is not (>= 1 and <= CrawlerJob.MaxParallelism))
+        if (!CrawlerForm.Fits("Parallelism", form.Parallelism))
             errors.Add("Parallelism");
         // Left out of the form (an older page): keep the current reserve.
         form.VisitorReserve ??= current.InteractiveDailyReserve;
-        if (form.VisitorReserve is not (>= 0 and <= 1_000_000))
+        if (!CrawlerForm.Fits("Reserve", form.VisitorReserve))
             errors.Add("Reserve");
-        if (form.RetryMinutes is not (>= 1 and <= 1440))
+        if (!CrawlerForm.Fits("Retry", form.RetryMinutes))
             errors.Add("Retry");
         // Left out of the form (an older page): keep them.
         form.KeySharePercent ??= current.CrawlerKeySharePercent;
         form.ParallelPerKey ??= current.CrawlerParallelPerKey;
-        if (form.KeySharePercent is not (>= 1 and <= 100))
+        if (!CrawlerForm.Fits("KeyShare", form.KeySharePercent))
             errors.Add("KeyShare");
-        if (form.ParallelPerKey is not (>= 1 and <= CrawlerJob.MaxParallelism))
+        if (!CrawlerForm.Fits("PerKey", form.ParallelPerKey))
             errors.Add("PerKey");
         form.WaitSeconds ??= current.CrawlerWaitSeconds; // left out of the form (an older page): keep it
-        if (form.WaitSeconds is not (>= 0 and <= MightPulseHttpClient.MaxWaitSeconds))
+        if (!CrawlerForm.Fits("Wait", form.WaitSeconds))
             errors.Add("Wait");
-        if (form.SearchMinChars is not (>= 1 and <= 20))
+        if (!CrawlerForm.Fits("MinChars", form.SearchMinChars))
             errors.Add("MinChars");
-        if (form.SearchSuggestResults is not (>= 1 and <= 20))
+        if (!CrawlerForm.Fits("SuggestResults", form.SearchSuggestResults))
             errors.Add("SuggestResults");
         form.SearchRebuildWorkers ??= current.SearchRebuildWorkers; // left out of the form (an older page): keep it
-        if (form.SearchRebuildWorkers is not (>= SearchRebuildJob.MinWorkers and <= SearchRebuildJob.MaxWorkers))
+        if (!CrawlerForm.Fits("Workers", form.SearchRebuildWorkers))
             errors.Add("Workers");
-        if (form.SearchMaxResults is not (>= 5 and <= 200))
+        if (!CrawlerForm.Fits("MaxResults", form.SearchMaxResults))
             errors.Add("MaxResults");
 
         if (errors.Count > 0)

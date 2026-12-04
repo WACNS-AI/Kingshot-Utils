@@ -199,18 +199,9 @@
 .admin-key-main { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-inline-size: 0; }
 .admin-key-label { overflow-wrap: anywhere; }
 .admin-key .meta { margin: 0; }
-.admin-key-health { display: grid; gap: 4px; min-inline-size: 0; }
-.admin-key-health .meta { margin: 0; }
 .admin-key-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 8px; }
 .admin-key-actions form { margin: 0; }
 .admin-key-actions .btn { inline-size: 100%; }
-.admin-keys-add { margin-block-start: 28px; }
-.admin-data-stats { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 12px 0 0; font-variant-numeric: tabular-nums; }
-.admin-data-stats strong { font-size: 1.25rem; }
-.admin-data-stats .meta, .admin-data-range { margin: 0; }
-.admin-data-range { margin-block-start: 4px; }
-.admin-data-kinds { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 20px; padding: 0; list-style: none; }
-.admin-data-search { margin-block: 20px 8px; }
 .admin-data-search-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .admin-access .admin-form { display: grid; gap: 8px; max-inline-size: 28rem; }
 .admin-access .admin-submit { justify-self: start; }
