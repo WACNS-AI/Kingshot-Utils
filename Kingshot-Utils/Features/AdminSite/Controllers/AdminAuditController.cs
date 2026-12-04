@@ -5,18 +5,7 @@ using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Kingshot_Utils.Controllers;
-
-public sealed record AdminAuditPageModel(
-    AuditPage Page,
-    AuditQuery Query,
-    IReadOnlyList<string> Actions,
-    int RetentionDays,
-    string? Done,
-    string? Error,
-    string? From,
-    string? To
-);
+namespace Kingshot_Utils.Features.AdminSite.Controllers;
 
 /// <summary>Owner-only view of the audit log, with its retention setting.</summary>
 [Route("admin/audit")]

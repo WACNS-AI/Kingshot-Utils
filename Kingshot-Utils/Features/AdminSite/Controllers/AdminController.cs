@@ -17,7 +17,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MySqlConnector;
 
-namespace Kingshot_Utils.Controllers;
+namespace Kingshot_Utils.Features.AdminSite.Controllers;
 
 [Route("admin")]
 [Authorize(Policy = AdminAuth.OwnerPolicy)]
@@ -643,12 +643,3 @@ public sealed class AdminController(
     private async Task<LoginViewModel> BuildAsync(string? returnUrl, LoginOutcome outcome, CancellationToken ct) =>
         new(await credentials.IsConfiguredAsync(ct), outcome, Url.IsLocalUrl(returnUrl) ? returnUrl : null);
 }
-
-public enum LoginOutcome
-{
-    None,
-    WrongPassword,
-    LockedOut,
-}
-
-public sealed record LoginViewModel(bool IsConfigured, LoginOutcome Outcome, string? ReturnUrl);

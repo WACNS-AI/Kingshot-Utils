@@ -6,19 +6,7 @@ using Kingshot_Utils.Settings;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Kingshot_Utils.Controllers;
-
-public sealed record BannedAccount(long Id, string DisplayName, DateTime BannedUtc);
-
-public sealed record AdminBlockingPageModel(
-    IReadOnlyList<IpBlock> Blocks,
-    IReadOnlyList<BannedAccount> Banned,
-    string? Message,
-    string? YourIp,
-    string? Prefill,
-    string? Done,
-    string? Error
-);
+namespace Kingshot_Utils.Features.AdminSite.Controllers;
 
 /// <summary>Owner-only blocking: IP addresses and ranges, the blocked-page message, and the list of banned accounts.</summary>
 [Route("admin/blocking")]
