@@ -128,19 +128,6 @@ main[aria-busy="true"] .stat-strip::before {
   }
 }
 
-/* Admin: review queue and source tables wrap their action buttons. */
-.giftcode-admin-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.giftcode-admin-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
-  gap: 12px;
-}
-
 /* ---------------------------------------------------------------- event sign-ups and the game calendar */
 .signup-withdraw { margin-block: 8px 24px; }
 .signup-qr { display: block; inline-size: 180px; block-size: 180px; padding: 8px; background: var(--ks-qr-paper); border: 1px solid var(--ks-line); border-radius: var(--ks-radius-sm); }
@@ -161,8 +148,6 @@ main[aria-busy="true"] .stat-strip::before {
 .hour-chip input:checked + span { background: var(--ks-action); border-color: var(--ks-action); color: var(--ks-on-gold); font-weight: 600; }
 .hour-chip input:focus-visible + span { outline: 2px solid var(--ks-focus); outline-offset: 2px; }
 
-.attendance-form { display: flex; flex-wrap: wrap; gap: 4px; }
-.admin-inline-form .id-form-row { max-inline-size: 28rem; }
 
 @media (min-width: 768px) {
   .hour-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }

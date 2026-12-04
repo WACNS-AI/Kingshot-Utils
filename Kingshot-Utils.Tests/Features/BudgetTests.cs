@@ -21,7 +21,9 @@ public class BudgetTests
     /// target: it fails when the file grows more than <see cref="StylesheetSlackBytes"/> past this value. Lowered as stage 4 deletes
     /// legacy CSS; target 70 KB.
     /// </summary>
-    private const int RecordedStylesheetBytes = 205_900;
+    // Raised by the community pages task: the shared layout helpers (04-components) and the page rules came before the legacy rules they
+    // replace can be deleted (stage 4 task 7 deletes them and lowers this again).
+    private const int RecordedStylesheetBytes = 216_200;
 
     private const int StylesheetSlackBytes = 2 * 1024;
 
