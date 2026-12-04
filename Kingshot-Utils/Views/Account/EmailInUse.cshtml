@@ -14,12 +14,12 @@
         <p class="notice-text">@string.Format(L["Auth.EmailInUse.Body"].Value, Model.Attempted)</p>
     </div>
 
-    <p class="signin-intro">@L["Auth.EmailInUse.Existing"] <strong>@string.Join(" · ", Model.ExistingProviders)</strong></p>
-    <p class="signin-intro">@string.Format(L["Auth.EmailInUse.Hint"].Value, Model.Attempted)</p>
+    <p class="kc-panel-lede">@L["Auth.EmailInUse.Existing"] <strong>@string.Join(" · ", Model.ExistingProviders)</strong></p>
+    <p class="kc-panel-lede">@string.Format(L["Auth.EmailInUse.Hint"].Value, Model.Attempted)</p>
 
     @if (usable.Count > 0)
     {
-        <div class="provider-list">
+        <div class="kc-provider-list">
             @foreach (var provider in usable)
             {
                 <partial name="_ProviderButton" model="@(provider, $"/signin/{provider}", "Auth.SignIn.Continue", "/account")"/>

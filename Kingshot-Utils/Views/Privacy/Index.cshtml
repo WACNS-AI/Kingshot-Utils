@@ -7,16 +7,15 @@
 }
 
 <article class="kc7-legal" aria-labelledby="privacy-title">
-    <section class="kc-hero" aria-labelledby="privacy-title">
-        <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Privacy.Title"].Value) { TitleId = "privacy-title", Lede = L["Privacy.Intro", siteName].Value }' />
-        <div class="kc-panel">
-            <h2 class="section-head">@L["Kc7.Privacy.Summary.Title"]</h2>
-            <p>@L["Kc7.Privacy.Summary.Body"]</p>
-        </div>
+    <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Privacy.Title"].Value) { TitleId = "privacy-title", Lede = L["Privacy.Intro", siteName].Value }' />
+
+    <section class="kc-panel kc-panel--gold kc-stack" aria-labelledby="privacy-summary-title">
+        <header class="kc-panel-head"><h2 id="privacy-summary-title" class="kc-panel-title">@L["Kc7.Privacy.Summary.Title"]</h2></header>
+        <p>@L["Kc7.Privacy.Summary.Body"]</p>
     </section>
 
-    <section class="kc-panel" aria-labelledby="privacy-stored-title">
-        <h2 id="privacy-stored-title" class="section-head">@L["Privacy.Stored.Title"]</h2>
+    <section class="kc-panel kc-stack" aria-labelledby="privacy-stored-title">
+        <header class="kc-panel-head"><h2 id="privacy-stored-title" class="kc-panel-title">@L["Privacy.Stored.Title"]</h2></header>
         <p>@L["Privacy.Stored.Lead"]</p>
         <ul class="kc7-legal-list" data-privacy-stored>
             <li>@L["Privacy.Stored.Name"]</li>
@@ -29,43 +28,31 @@
     </section>
 
     <details class="kc-panel kc-fold">
-        <summary class="kc-fold-head">
-            <span class="kc-fold-title">@L["Privacy.NotStored.Title"]</span>
-            <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
-        </summary>
+        <partial name="Kc/_FoldHead" model='(L["Privacy.NotStored.Title"].Value, (string?)null)' />
         <div class="kc-fold-body">
             <p>@L["Privacy.NotStored.Body"]</p>
         </div>
     </details>
 
     <details class="kc-panel kc-fold">
-        <summary class="kc-fold-head">
-            <span class="kc-fold-title">@L["Privacy.Use.Title"]</span>
-            <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
-        </summary>
+        <partial name="Kc/_FoldHead" model='(L["Privacy.Use.Title"].Value, (string?)null)' />
         <div class="kc-fold-body">
             <p>@L["Privacy.Use.Body"]</p>
         </div>
     </details>
 
     <details class="kc-panel kc-fold">
-        <summary class="kc-fold-head">
-            <span class="kc-fold-title">@L["Privacy.Cookies.Title"]</span>
-            <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
-        </summary>
+        <partial name="Kc/_FoldHead" model='(L["Privacy.Cookies.Title"].Value, (string?)null)' />
         <div class="kc-fold-body">
             <p>@L["Privacy.Cookies.Body"]</p>
         </div>
     </details>
 
     <details class="kc-panel kc-fold">
-        <summary class="kc-fold-head">
-            <span class="kc-fold-title">@L["Privacy.Delete.Title"]</span>
-            <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
-        </summary>
+        <partial name="Kc/_FoldHead" model='(L["Privacy.Delete.Title"].Value, (string?)null)' />
         <div class="kc-fold-body">
             <p>@L["Privacy.Delete.Body"]</p>
-            <p><a class="kc-btn kc-btn--ghost" href="~/privacy/delete-data">@L["Privacy.Delete.Link"]</a></p>
+            <div class="kc-actions"><a kc-button="secondary" href="~/privacy/delete-data">@L["Privacy.Delete.Link"]</a></div>
         </div>
     </details>
 </article>

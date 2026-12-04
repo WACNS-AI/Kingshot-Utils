@@ -15,9 +15,10 @@
 
 @{
     // The owner's own intro replaces the standard lede; it is their text, so it reads in its own direction.
-    Func<object?, IHtmlContent> intro = @<p class="kc-page-lede lede" dir="auto" data-signups-intro>@Model.Intro</p>;
+    Func<object?, IHtmlContent> intro = @<p class="kc-page-lede" dir="auto" data-signups-intro>@Model.Intro</p>;
 }
 <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Signups.Title"].Value) { Lede = Model.Intro is null ? L["Signups.Lede"].Value : null, Below = Model.Intro is null ? null : intro(null) }' />
+<div class="kc-stack">
 
 @if (Model.Notice is { } notice)
 {
@@ -27,12 +28,12 @@
     </div>
 }
 
-<h2 class="kc-section-title">@L["KcEv.Upcoming"]</h2>
+<section class="kc-stack" aria-labelledby="su-upcoming">
+<h2 class="kc-panel-title" id="su-upcoming">@L["KcEv.Upcoming"]</h2>
 @if (Model.Events.Items.Count == 0)
 {
-    <div class="notice notice--info" role="status" data-signups-empty data-signup-empty>
-        <span class="notice-swatch" aria-hidden="true"></span>
-        <p class="notice-text">@L["Signups.Empty"]</p>
+    <div data-signups-empty data-signup-empty>
+        <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["Signups.Empty"].Value) { Icon = EmptyIcon.Calendar }' />
     </div>
 }
 else
@@ -45,7 +46,7 @@ else
                 <span>
                     <span class="kc-feed-title" dir="auto">@item.Type.Name(culture)</span>
                     <span class="kc-feed-meta">
-                        <span class="event-time"><span class="event-time-label">@L["Events.Starts"]</span> @Html.LocalTime(UtcTime.Iso(item.Event.StartsUtc))</span>
+                        <span><span class="kc-small">@L["Events.Starts"]</span> @Html.LocalTime(UtcTime.Iso(item.Event.StartsUtc))</span>
                         <span>@L["Signups.Count", item.Count.ToString("N0", NumberHtmlExtensions.DisplayFormat())]</span>
                         @if (item.Open)
                         {
@@ -62,11 +63,13 @@ else
     </div>
     <partial name="_Pager" model='PagerVm.For(Model.Events, "page")' />
 }
+</section>
 
 @if (Model.Next.Count > 0)
 {
-    <h2 class="section-head">@L["Signups.NextTitle"]</h2>
-    <p class="meta">@L["Signups.NextHelp"]</p>
+    <section class="kc-stack" aria-labelledby="su-next">
+    <h2 class="kc-panel-title" id="su-next">@L["Signups.NextTitle"]</h2>
+    <p class="kc-panel-lede">@L["Signups.NextHelp"]</p>
     <div class="kc-tiles">
         @foreach (var n in Model.Next)
         {
@@ -76,19 +79,17 @@ else
             </a>
         }
     </div>
+    </section>
 }
 
 <details class="kc-panel kc-fold" id="past" data-past-fold@(Model.PastOpen ? " open" : "")>
-    <summary class="kc-fold-head">
-        <span class="kc-fold-title">@L["KcEv.Past"]</span>
-        <svg class="kc-fold-chevron" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 6 6 6-6 6"/></svg>
-    </summary>
+    <partial name="Kc/_FoldHead" model='(L["KcEv.Past"].Value, (string?)null)' />
     <div class="kc-fold-body">
         @if (Model.PastOpen && Model.Past is { } past)
         {
             if (past.Items.Count == 0)
             {
-                <p class="meta">@L["KcEv.PastNone"]</p>
+                <p class="kc-small">@L["KcEv.PastNone"]</p>
             }
             else
             {
@@ -100,7 +101,7 @@ else
                             <span>
                                 <a class="kc-feed-title" href="/sign-ups/@item.Event.Code" dir="auto">@item.Type.Name(culture)</a>
                                 <span class="kc-feed-meta">
-                                    <span class="event-time"><span class="event-time-label">@L["Events.Starts"]</span> @Html.LocalTime(UtcTime.Iso(item.Event.StartsUtc))</span>
+                                    <span><span class="kc-small">@L["Events.Starts"]</span> @Html.LocalTime(UtcTime.Iso(item.Event.StartsUtc))</span>
                                     <span>@L["Signups.Count", item.Count.ToString("N0", NumberHtmlExtensions.DisplayFormat())]</span>
                                     @if (item.Event.LineupPublishedUtc is not null)
                                     {
@@ -116,7 +117,8 @@ else
         }
         else
         {
-            <a class="kc-btn kc-btn--ghost" href="@pastLoadHref" data-past-load>@L["KcEv.LoadPast"]</a>
+            <a kc-button="secondary" href="@pastLoadHref" data-past-load>@L["KcEv.LoadPast"]</a>
         }
     </div>
 </details>
+</div>

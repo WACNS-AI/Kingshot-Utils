@@ -125,6 +125,31 @@ public class WatchlistTests(WatchlistSite site) : IClassFixture<WatchlistSite>, 
     }
 
     [Fact]
+    public async Task Owner_adds_from_the_watch_button_form_and_removes_from_the_watchlist_form()
+    {
+        var owner = await AdminSession.SignedInAsync(Env.Site);
+
+        // The Watch button on a player and on an alliance page is a form; the page's own fields are what get posted.
+        var playerPage = (await owner.GetAsync("/players/183828662")).Content.ReadAsStringAsync().Result;
+        var watchPlayer = RenderedForm.One(playerPage, "/watchlist/add");
+        Assert.Equal(["governorId", "kind", "returnUrl", "uid"], watchPlayer.Offered);
+        Assert.Equal(HttpStatusCode.Redirect, (await watchPlayer.SubmitAsync(owner, "/players/183828662")).StatusCode);
+        var alliancePage = (await owner.GetAsync("/alliances/1241/NAM")).Content.ReadAsStringAsync().Result;
+        var watchAlliance = RenderedForm.One(alliancePage, "/watchlist/add");
+        Assert.Equal(HttpStatusCode.Redirect, (await watchAlliance.SubmitAsync(owner, "/alliances/1241/NAM")).StatusCode);
+        Assert.Equal(2, (await Store.ListAsync()).Count);
+
+        // Each row of the watchlist has a remove form carrying its id and where to come back to.
+        var list = (await owner.GetAsync("/watchlist")).Content.ReadAsStringAsync().Result;
+        var removes = RenderedForm.With(list, "/watchlist/remove");
+        Assert.Equal(2, removes.Count);
+        Assert.All(removes, r => Assert.Equal(["id", "returnUrl"], r.Offered));
+        foreach (var remove in removes)
+            Assert.Equal(HttpStatusCode.Redirect, (await remove.SubmitAsync(owner, "/watchlist")).StatusCode);
+        Assert.Empty(await Store.ListAsync());
+    }
+
+    [Fact]
     public async Task Watchlist_shows_7_day_change_or_not_available()
     {
         await Store.AddPlayerAsync(183828662, 45100435, null);

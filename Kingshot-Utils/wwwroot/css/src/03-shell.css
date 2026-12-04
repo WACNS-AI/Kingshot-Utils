@@ -344,8 +344,6 @@ a.chip:hover .chip-text {
   color: var(--ks-text-mute);
 }
 
-.chip--loss { --chip-tone: var(--ks-state-loss); }
-.chip--win { --chip-tone: var(--ks-state-win); }
 .chip--milestone { --chip-tone: var(--ks-state-milestone); }
 .chip--info { --chip-tone: var(--ks-state-info); }
 
@@ -451,11 +449,8 @@ a.chip:hover .chip-text {
   margin: 0;
 }
 
-/* Small outline control that still meets the 44px touch target (.btn). Wraps on 360px rather than overflowing. */
+/* The small refresh control (kc-button sm). Wraps on 360px rather than overflowing. */
 .data-status-refresh {
-  --btn-padding-x: 0.75rem;
-  --btn-padding-y: 0.25rem;
-  --btn-font-size: var(--ks-text-xs);
   max-inline-size: 100%;
   white-space: normal;
   text-align: center;
@@ -498,12 +493,6 @@ a.chip:hover .chip-text {
 
 @keyframes ks-spin {
   to { transform: rotate(360deg); }
-}
-
-.badge-stale {
-  background: var(--ks-state-stale);
-  color: var(--ks-on-gold);
-  font-size: var(--ks-text-xs);
 }
 
 /* ---------------------------------------------------------------- footer -- */

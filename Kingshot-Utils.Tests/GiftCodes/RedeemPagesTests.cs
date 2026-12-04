@@ -253,7 +253,7 @@ public class RedeemPagesTests
     }
 
     [Fact]
-    public async Task Remove_form_lives_in_a_closed_fold()
+    public async Task Remove_form_lives_in_a_closed_confirm()
     {
         using var env = new RedeemEnv();
         await env.PublishAsync("VIP777");
@@ -262,14 +262,13 @@ public class RedeemPagesTests
         var s = await env.PlayerAsync(Gid);
 
         var page = await (await s.GetAsync("/gift-codes/me")).Content.ReadAsStringAsync();
-        var removeAt = page.IndexOf("data-me-remove", StringComparison.Ordinal);
-        Assert.True(removeAt > 0);
+        var remove = RenderedForm.One(page, "/gift-codes/me/remove");
+        Assert.True(remove.InsideConfirm, "removing the ID asks first");
+        var removeAt = page.IndexOf("action=\"/gift-codes/me/remove\"", StringComparison.Ordinal);
         var start = page.LastIndexOf("<details", removeAt, StringComparison.Ordinal);
-        Assert.True(start >= 0);
         var tag = page[start..page.IndexOf('>', start)];
-        Assert.StartsWith("<details class=\"kc-panel kc-fold\"", tag);
+        Assert.StartsWith("<details class=\"kc-confirm kc-confirm--danger\"", tag);
         Assert.DoesNotContain(" open", tag);
-        Assert.True(page.IndexOf("</details>", removeAt, StringComparison.Ordinal) > removeAt);
     }
 
     [Fact]

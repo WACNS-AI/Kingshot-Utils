@@ -217,7 +217,7 @@ public class QuietMembersTests(HistorySite env) : IClassFixture<HistorySite>, IA
         var p3 = await Html(owner, "/history/quiet?a=1241/NAM&sp=3"); // page param loads it too
         Assert.Equal(10, Rows(Group(p3, "signals")));
 
-        Assert.Contains("(60)", Group(closed, "signals")); // the count is known without loading rows
+        Assert.Contains(">60</span>", Group(closed, "signals")); // the count is known without loading rows
     }
 
     [Fact]

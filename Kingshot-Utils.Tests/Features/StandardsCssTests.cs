@@ -100,7 +100,7 @@ public class StandardsCssTests
         // Sizes that are a fraction of their parent are held at 13px in Arabic.
         var floor = SiteCssTests.Source("90-overrides.css");
         Assert.Matches(
-            @":lang\(ar\) small,\s*:lang\(ar\) \.form-text,\s*:lang\(ar\) \.badge\s*\{\s*font-size:\s*max\(0\.8125rem, 0\.875em\);",
+            @":lang\(ar\) small,\s*:lang\(ar\) \.form-text,\s*:lang\(ar\) \.kc-chip\s*\{\s*font-size:\s*max\(0\.8125rem, 0\.875em\);",
             floor
         );
     }

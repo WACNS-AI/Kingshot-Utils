@@ -25,14 +25,14 @@
     }
     else
     {
-        <p class="signin-intro">@L["Auth.SignIn.Intro"]</p>
-        <div class="provider-list">
+        <p class="kc-panel-lede">@L["Auth.SignIn.Intro"]</p>
+        <div class="kc-provider-list">
             @foreach (var provider in Model.Providers)
             {
                 <partial name="_ProviderButton" model="@(provider, $"/signin/{provider}", "Auth.SignIn.Continue", Model.ReturnUrl)"/>
             }
         </div>
-        <p class="meta">@L["Kc7.SignIn.NoPassword"]</p>
+        <p class="kc-small">@L["Kc7.SignIn.NoPassword"]</p>
     }
 
 </section>

@@ -42,25 +42,11 @@
 .admin-data-search-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .admin-access .admin-form { display: grid; gap: 8px; max-inline-size: 28rem; }
 .admin-access .admin-submit { justify-self: start; }
-.feature-gate-body { display: grid; gap: 12px; justify-items: start; min-inline-size: 0; }
 
 /* Accounts: sign-in buttons, account page, header account control */
 .signin-alt { margin-block: 24px 0; font-size: var(--ks-text-xs); }
 .signin-alt a { display: inline-flex; align-items: center; min-block-size: 44px; }
 .signin-intro { margin-block: 0 16px; color: var(--ks-text-mute); max-inline-size: 65ch; }
-.provider-list { display: grid; gap: 12px; }
-.provider-form { margin: 0; }
-.provider-btn {
-  display: flex; align-items: center; justify-content: center; gap: 12px;
-  inline-size: 100%; min-block-size: 48px; padding: 8px 16px;
-  border: 1px solid var(--ks-text-faint); border-radius: var(--ks-radius);
-  background: var(--ks-panel); color: var(--ks-text);
-  font: inherit; font-weight: 500; line-height: 1.3; cursor: pointer;
-}
-.provider-btn:hover { border-color: var(--ks-action); background: var(--ks-tint-info); }
-.provider-btn:focus-visible { outline: 2px solid var(--ks-focus); outline-offset: 2px; }
-.provider-mark { flex: none; }
-.provider-btn-text { min-inline-size: 0; overflow-wrap: anywhere; }
 
 .avatar { flex: none; border-radius: 50%; object-fit: cover; background: var(--ks-panel-raised); }
 .avatar--sm { inline-size: 36px; block-size: 36px; }
@@ -69,11 +55,6 @@
 .avatar--sm.avatar--initial { font-size: var(--ks-text-md); }
 .avatar--lg.avatar--initial { font-size: var(--ks-text-xl); }
 
-.acct { inline-size: 100%; max-inline-size: 40rem; margin-inline: auto; display: grid; gap: 16px; }
-.acct-section .section-head { margin-block-start: 8px; }
-.acct-section .meta { margin-block: 8px 0; }
-.acct-logins { margin: 0; padding: 0; list-style: none; border-block-start: 1px solid var(--ks-line); }
-  --btn-hover-color: var(--ks-on-gold); --btn-hover-bg: var(--ks-ember); --btn-hover-border-color: var(--ks-ember); --btn-active-bg: var(--ks-ember); --btn-active-border-color: var(--ks-ember); }
 
 .acct-menu { position: relative; }
 .acct-btn { display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
@@ -95,35 +76,11 @@
 /* Filters above a long admin list (Auto-redeem: registered IDs, proxies): search, then a few selects, then the buttons. */
 .admin-user-pager { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-block-start: 20px; }
 
-.plan-limits { display: grid; gap: 8px; margin: 0; }
-.plan-limits > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; }
-.plan-limits dt { color: var(--ks-text-mute); font-weight: 400; }
-.plan-limits dd { margin: 0; font-weight: 600; }
-.plan-soon { min-block-size: 44px; }
-/* Disabled "coming soon": readable muted text, not the faded primary blue (opacity .65 on dark failed AA) */
-.plan-soon:disabled {
-  --btn-disabled-color: var(--ks-text-mute);
-  --btn-disabled-border-color: var(--ks-line);
-  --btn-disabled-bg: transparent;
-  --btn-disabled-opacity: 1;
-}
-.plans-note { margin-block-start: 16px; }
-
-.removal-form { display: grid; gap: 16px; margin-block: 16px; max-inline-size: 36rem; }
-.removal-form .btn { justify-self: start; }
 
 .footer-links a { display: inline-flex; align-items: center; min-block-size: 44px; }
-.acct-home-form { display: grid; gap: 8px; max-inline-size: 32rem; margin-block-end: 8px; }
-.acct-home-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
-.acct-home-form .btn { justify-self: start; }
-.acct-claims { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.acct-claim { padding: 12px; border: 1px solid var(--ks-line); border-radius: var(--ks-radius); background: var(--ks-panel); }
-.acct-claim p { margin: 0 0 6px; }
 .acct-claim-code { font-size: var(--ks-text-xl); font-weight: 700; letter-spacing: 0.15em; /* Latin code */ font-variant-numeric: tabular-nums; }
 .claim-steps { padding-inline-start: 1.25rem; }
 .claim-steps li { margin-block-end: 4px; }
-.claim-form { display: grid; gap: 12px; justify-items: start; }
-.claim-form > div { inline-size: 100%; max-inline-size: 32rem; }
 .claim-shot { max-inline-size: 100%; max-block-size: 480px; border: 1px solid var(--ks-line); border-radius: var(--ks-radius); }
 
 /* Feature gates: the tap-to-enlarge link around a profile picture, the notice standing in for gated coordinates, plan perks. */

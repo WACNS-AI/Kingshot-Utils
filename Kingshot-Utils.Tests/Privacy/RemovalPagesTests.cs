@@ -66,11 +66,17 @@ public class RemovalPagesTests
 
         var badId = await s.PostFormAsync("/privacy/remove-player", "/privacy/remove-player", Form("12ab", "mine"));
         Assert.Equal(HttpStatusCode.BadRequest, badId.StatusCode);
-        Assert.Contains("data-validation=\"GovernorId\"", await badId.Content.ReadAsStringAsync());
+        var badIdHtml = await badId.Content.ReadAsStringAsync();
+        Assert.Contains("aria-invalid=\"true\"", System.Text.RegularExpressions.Regex.Match(badIdHtml, "<input[^>]*name=\"governorId\"[^>]*>").Value);
+        Assert.Contains("data-validation=\"GovernorId\"", badIdHtml);
+        Assert.Contains("kc-field-error", badIdHtml);
 
         var longReason = await s.PostFormAsync("/privacy/remove-player", "/privacy/remove-player", Form(Gid, new string('x', 501)));
         Assert.Equal(HttpStatusCode.BadRequest, longReason.StatusCode);
-        Assert.Contains("data-validation=\"Reason\"", await longReason.Content.ReadAsStringAsync());
+        var longReasonHtml = await longReason.Content.ReadAsStringAsync();
+        Assert.Contains("aria-invalid=\"true\"", System.Text.RegularExpressions.Regex.Match(longReasonHtml, "<textarea[^>]*name=\"reason\"[^>]*>").Value);
+        Assert.Contains("data-validation=\"Reason\"", longReasonHtml);
+        Assert.Contains("kc-field-error", longReasonHtml);
 
         Assert.Empty(await Removals(f).PendingAsync(CancellationToken.None));
     }

@@ -27,7 +27,7 @@ public class PlansPageRedesignTests
         using var f = NewFactory();
         var html = await Body(await new UserSession(f).GetAsync("/plans"));
 
-        Assert.Contains("kc-hero", html);
+        Assert.Contains("kc-page-head", html);
         Assert.Contains("kc7-plans", html);
         Assert.Single(html.Split("data-plan=\"free\"", StringSplitOptions.None).Skip(1));
         Assert.Contains("data-plan-wait", html);
