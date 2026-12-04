@@ -1,4 +1,6 @@
+using System.ComponentModel.DataAnnotations;
 using System.Globalization;
+using System.Reflection;
 using System.Text.Json;
 using Kingshot_Utils.Accounts;
 using Kingshot_Utils.Data;
@@ -13,6 +15,7 @@ using Kingshot_Utils.Access;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
 
 namespace Kingshot_Utils.Controllers;
 
@@ -24,7 +27,8 @@ public sealed record AdvisorPage(AdvisorAccount Account, AdvisorPlan Plan, Calen
 [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
 public sealed class AdvisorController(
     IMySqlDb db, CurrentVisitor visitor, UserHomeStore home, GameCalendarService calendar, TimeProvider time,
-    GovernorLinkStore links, IMightPulseClient mightPulse, RefreshService refresh, IAccessService access, BrowseOtherGate browse, PlayerRemovals removals
+    GovernorLinkStore links, IMightPulseClient mightPulse, RefreshService refresh, IAccessService access, BrowseOtherGate browse, PlayerRemovals removals,
+    IStringLocalizer<SharedResource> l
 ) : Controller
 {
     [HttpGet]
@@ -50,14 +54,15 @@ public sealed class AdvisorController(
         if (visitor.UserId is not { } userId)
             return Forbid(AuthSchemes.User);
 
+        LocalizeBindingErrors();
         if (account.Troops.Length != 11 || account.Troops.Any(tier => tier is null))
         {
-            ModelState.AddModelError("Account.Troops", "Enter troops in the eleven tier rows.");
+            ModelState.AddModelError("Account.Troops", l["Advisor.Error.Troops"]);
             account.Troops = new AdvisorAccount().Troops;
         }
 
         if (account.EventEndUtc is { } end && (account.EventStartUtc is not { } start || end <= start))
-            ModelState.AddModelError("Account.EventEndUtc", "The event end must come after its start.");
+            ModelState.AddModelError("Account.EventEndUtc", l["Advisor.Error.EventEnd"]);
 
         if (!ModelState.IsValid)
             return await Render(account, ct);
@@ -69,7 +74,7 @@ public sealed class AdvisorController(
                 requestedId = (await links.GetAsync(userId, ct))?.GovernorId;
             if (!IdParsing.TryParseGovernorId(requestedId, out var governorId))
             {
-                ModelState.AddModelError("Account.GovernorId", "Enter a valid in-game Governor ID to refresh.");
+                ModelState.AddModelError("Account.GovernorId", l["Advisor.Error.GovernorId"]);
                 return await Render(account, ct);
             }
 
@@ -81,18 +86,18 @@ public sealed class AdvisorController(
                 if (AdvisorImport.CurrentProfile(result, outcome.Outcome) is { } profile)
                 {
                     await ApplyVisibleProfileAsync(account, profile, ct);
-                    TempData["AdvisorRefresh"] = "Saved your entries and filled the available MightPulse fields.";
+                    TempData["AdvisorRefresh"] = l["Advisor.Refresh.Filled"].Value;
                 }
                 else
                 {
                     TempData["AdvisorRefresh"] = outcome.Outcome == RefreshService.ApiPending || result.UpdateQueued || result.Value?.Fresh == false
-                        ? "Saved your entries. MightPulse is still updating this governor. Try again shortly."
-                        : "Saved your entries. MightPulse did not return a current profile.";
+                        ? l["Advisor.Refresh.Updating"].Value
+                        : l["Advisor.Refresh.NoProfile"].Value;
                 }
             }
             else
             {
-                TempData["AdvisorRefresh"] = "Saved your entries. This governor profile is unavailable for import.";
+                TempData["AdvisorRefresh"] = l["Advisor.Refresh.Unavailable"].Value;
             }
         }
 
@@ -106,6 +111,50 @@ public sealed class AdvisorController(
             ct
         );
         return RedirectToAction(nameof(Index));
+    }
+
+    /// <summary>
+    /// The framework's own messages for a value that does not fit (a word in a number box, a number out of range) are English
+    /// sentences naming the property. Each is replaced with the reader's-language message for the field's rule: the range or
+    /// the length from the field's attribute, or a plain "check this value".
+    /// </summary>
+    private void LocalizeBindingErrors()
+    {
+        foreach (var (key, entry) in ModelState)
+        {
+            if (entry.Errors.Count == 0)
+                continue;
+            var message = AdvisorFieldRule(key) switch
+            {
+                RangeAttribute range => l["Advisor.Error.Range", Shown(range.Minimum), Shown(range.Maximum)].Value,
+                StringLengthAttribute length => l["Advisor.Error.Length", length.MaximumLength].Value,
+                _ => l["Advisor.Error.Check"].Value,
+            };
+            entry.Errors.Clear();
+            entry.Errors.Add(message);
+        }
+
+        static string Shown(object bound) =>
+            Convert.ToDecimal(bound, CultureInfo.InvariantCulture).ToString("N0", Localization.NumberHtmlExtensions.DisplayFormat());
+    }
+
+    /// <summary>The range or length rule on the field a model-state key names ("Account.Promotion.Count", "Account.Troops[3].Archers").</summary>
+    private static ValidationAttribute? AdvisorFieldRule(string key)
+    {
+        if (!key.StartsWith("Account.", StringComparison.Ordinal))
+            return null;
+        var type = typeof(AdvisorAccount);
+        PropertyInfo? property = null;
+        foreach (var part in key["Account.".Length..].Split('.'))
+        {
+            var bracket = part.IndexOf('[', StringComparison.Ordinal);
+            property = type.GetProperty(bracket < 0 ? part : part[..bracket]);
+            if (property is null)
+                return null;
+            type = property.PropertyType.IsArray ? property.PropertyType.GetElementType()! : property.PropertyType;
+            type = Nullable.GetUnderlyingType(type) ?? type;
+        }
+        return property?.GetCustomAttributes<ValidationAttribute>().FirstOrDefault(a => a is RangeAttribute or StringLengthAttribute);
     }
 
     private async Task<AdvisorAccount> Prefill(long userId, CancellationToken ct)

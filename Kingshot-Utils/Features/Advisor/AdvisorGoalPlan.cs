@@ -33,7 +33,7 @@ public sealed record AdvisorGoalPlan(
 {
     private readonly record struct Upgrade(AdvisorBuilding Building, int Level)
     {
-        public string Label => $"{AdvisorUpgradeCatalog.Label(Building)} {Level}";
+        public string Label => AdvisorText.Level(AdvisorUpgradeCatalog.Label(Building), Level);
     }
 
     public static AdvisorGoalPlan? Build(AdvisorAccount account, DateTimeOffset now)
@@ -42,7 +42,7 @@ public sealed record AdvisorGoalPlan(
             return null;
 
         if (account.TownCenter is not (>= 24 and <= 30))
-            return new("Enter a Town Center level from 24 to 30 to plan this goal.", [], []);
+            return new(AdvisorText.Get("Advisor.Goal.EnterTownCenter"), [], []);
 
         var targetLevel = goal.Target is AdvisorGoalTarget.T9 or AdvisorGoalTarget.TownCenter26 ? 26 : 30;
         var finalBuilding = goal.Target is AdvisorGoalTarget.TownCenter26 or AdvisorGoalTarget.TownCenter30
@@ -62,12 +62,12 @@ public sealed record AdvisorGoalPlan(
         var missing = new HashSet<AdvisorBuilding>();
         Add(new Upgrade(finalBuilding, targetLevel));
         if (missing.Count > 0)
-            return new($"Enter the current levels for {string.Join(", ", missing.Select(AdvisorUpgradeCatalog.Label))} to calculate this route.", [], []);
+            return new(AdvisorText.Format("Advisor.Goal.EnterLevels", AdvisorText.List(missing.Select(AdvisorUpgradeCatalog.Label))), [], []);
         if (jobs.Count == 0)
-            return new("Your recorded building levels already meet this goal.", [], [], now);
+            return new(AdvisorText.Get("Advisor.Goal.AlreadyMet"), [], [], now);
 
         if (active is not null && (activeEnd is null || activeEnd <= now))
-            return new("Update the active Town Center finish time or record its completed level to estimate the route.",
+            return new(AdvisorText.Get("Advisor.Goal.UpdateActive"),
                 jobs.Keys.Select(job => new AdvisorGoalStage(job.Label, null, null, job == active)).ToArray(), []);
 
         var lanes = new[] { Ready(goal.BuilderReadyUtc), Ready(goal.SecondBuilderReadyUtc) };
@@ -99,7 +99,7 @@ public sealed record AdvisorGoalPlan(
             var multiplier = 1 + Math.Max(0m, account.ConstructionSpeed ?? 0m) / 100;
             var duration = TimeSpan.FromSeconds((double)decimal.Ceiling(rule.BaseSeconds / multiplier));
             if (DateTimeOffset.MaxValue - next.Starts < duration)
-                return new("Enter a realistic builder availability date to estimate this route.", [], []);
+                return new(AdvisorText.Get("Advisor.Goal.Unrealistic"), [], []);
 
             var finish = next.Starts + duration;
             lanes[lane] = finish;
@@ -112,14 +112,14 @@ public sealed record AdvisorGoalPlan(
         var deadline = AdvisorPlan.AsUtc(goal.DeadlineUtc)
             ?? (account.Promotion is { ScoringConfirmed: true } quote ? AdvisorPlan.AsUtc(quote.StartsUtc) : null);
         var deadlineStatus = deadline is { } end
-            ? $"Estimated unlock is {(finishAt <= end ? "by" : "after")} the deadline, {end:MMM d, HH:mm} UTC."
+            ? AdvisorText.Format(finishAt <= end ? "Advisor.Goal.ByDeadline" : "Advisor.Goal.AfterDeadline", AdvisorText.When(end))
             : null;
         var nextStage = stages.FirstOrDefault(stage => !stage.InProgress);
         var advice = nextStage is null
-            ? "Let the recorded upgrade finish, then confirm the new building level."
+            ? AdvisorText.Get("Advisor.Goal.LetFinish")
             : nextStage.Starts == now
-                ? $"Check the in-game quote and prepare to start {nextStage.Label}."
-                : $"Prepare for {nextStage.Label}, estimated to start {nextStage.Starts:MMM d, HH:mm} UTC.";
+                ? AdvisorText.Format("Advisor.Goal.CheckQuote", nextStage.Label)
+                : AdvisorText.Format("Advisor.Goal.PrepareFor", nextStage.Label, AdvisorText.When(nextStage.Starts!.Value));
         return new(advice, stages.ToArray(), firstBuild is { } first ? Gaps(first) : [], finishAt, deadlineStatus);
 
         DateTimeOffset Ready(DateTime? value) => AdvisorPlan.AsUtc(value) is { } at && at > now ? at : now;
@@ -176,10 +176,10 @@ public sealed record AdvisorGoalPlan(
             var cost = AdvisorUpgradeCatalog.Get(job.Building, job.Level);
             return
             [
-                new("Bread", Gap(cost.Bread, account.Bread, account.BreadInChests)),
-                new("Wood", Gap(cost.Wood, account.Wood, account.WoodInChests)),
-                new("Stone", Gap(cost.Stone, account.Stone, account.StoneInChests)),
-                new("Iron", Gap(cost.Iron, account.Iron, account.IronInChests)),
+                new(AdvisorText.Get("Advisor.Resource.Bread"), Gap(cost.Bread, account.Bread, account.BreadInChests)),
+                new(AdvisorText.Get("Advisor.Resource.Wood"), Gap(cost.Wood, account.Wood, account.WoodInChests)),
+                new(AdvisorText.Get("Advisor.Resource.Stone"), Gap(cost.Stone, account.Stone, account.StoneInChests)),
+                new(AdvisorText.Get("Advisor.Resource.Iron"), Gap(cost.Iron, account.Iron, account.IronInChests)),
             ];
         }
     }
