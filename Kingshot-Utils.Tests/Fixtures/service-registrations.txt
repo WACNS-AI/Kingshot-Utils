@@ -242,40 +242,13 @@ Kingshot_Utils.Traffic.RequestLogWriter
 Kingshot_Utils.Traffic.TrafficStats
     Singleton Kingshot_Utils.Traffic.TrafficStats
 Microsoft.AspNetCore.Authorization.IAuthorizationHandler
-    Transient Microsoft.AspNetCore.Authorization.Infrastructure.PassThroughAuthorizationHandler
     Singleton Kingshot_Utils.Features.Access.SiteAccessHandler
 Microsoft.AspNetCore.Authorization.IAuthorizationMiddlewareResultHandler
-    Transient Microsoft.AspNetCore.Authorization.Policy.AuthorizationMiddlewareResultHandler
     Singleton Kingshot_Utils.Admin.AdminAuth+OwnerResultHandler
 Microsoft.Extensions.Hosting.IHostedService
-    Singleton OpenTelemetry.Extensions.Hosting.Implementation.TelemetryHostedService
-    Singleton Microsoft.AspNetCore.DataProtection.Internal.DataProtectionHostedService
-    Singleton factory
-    Singleton factory
     Singleton Kingshot_Utils.Search.SearchBackfill
-    Singleton factory
-    Singleton factory
-    Singleton factory
-    Singleton factory
-    Singleton factory
-    Singleton factory
-    Singleton factory
-    Singleton factory
-    Singleton factory
-    Singleton factory
-    Singleton factory
-    Singleton factory
-    Singleton factory
-    Singleton factory
     Singleton Kingshot_Utils.MightPulse.Storage.HomeRefreshJob
-    Singleton factory
-    Singleton factory
-    Singleton Microsoft.AspNetCore.Hosting.GenericWebHostService
 Microsoft.Extensions.Logging.ILoggerProvider
-    Singleton Microsoft.Extensions.Logging.Console.ConsoleLoggerProvider
-    Singleton Microsoft.Extensions.Logging.Debug.DebugLoggerProvider
-    Singleton Microsoft.Extensions.Logging.EventSource.EventSourceLoggerProvider
-    Singleton Microsoft.Extensions.Logging.EventLog.EventLogLoggerProvider
     Singleton Kingshot_Utils.Diagnostics.DbLoggerProvider
 Microsoft.Extensions.Options.IConfigureOptions`1<Kingshot_Utils.MightPulse.MightPulseOptions>
     Singleton Microsoft.Extensions.Options.NamedConfigureFromConfigurationOptions`1<Kingshot_Utils.MightPulse.MightPulseOptions> (instance)

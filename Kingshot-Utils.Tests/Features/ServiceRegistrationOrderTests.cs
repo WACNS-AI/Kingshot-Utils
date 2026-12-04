@@ -28,8 +28,11 @@ public class ServiceRegistrationOrderTests
         {
             var registrations = group.Select(d => "    " + d.Lifetime + " " + Implementation(d)).ToList();
             // Only what involves our code: the framework's own registrations differ by operating system (Kestrel adds a
-            // named-pipe transport on Windows only), which would make the snapshot fail on the Linux runner.
-            if (!group.Key.StartsWith(OurNamespace, StringComparison.Ordinal) && !registrations.Any(r => r.Contains(OurNamespace, StringComparison.Ordinal)))
+            // named-pipe transport and logging an event-log provider on Windows only), which would make the snapshot fail
+            // on the Linux runner. A framework service type keeps only our own implementations, in their order.
+            if (!group.Key.StartsWith(OurNamespace, StringComparison.Ordinal))
+                registrations = registrations.Where(r => r.Contains(OurNamespace, StringComparison.Ordinal)).ToList();
+            if (registrations.Count == 0)
                 continue;
             lines.Add(group.Key);
             lines.AddRange(registrations);
