@@ -29,6 +29,10 @@ public sealed class SpeedSite : IAsyncLifetime
         await settings.SaveAsync(
             (await settings.GetAsync()) with
             {
+                // The summary caches (traffic, usage, crawler) keep a result for this many seconds, and a measured request
+                // that lands on a cache miss does the whole query, so a page's count would depend on the clock. Zero runs
+                // the full work on every request, which is the case the ceiling must hold for.
+                SummaryCacheSeconds = 0,
                 GlobalPerIpPermitsPerMinute = SiteSettings.MaxGlobalPerIpPermitsPerMinute,
                 PerIpPermitsPerMinute = SiteSettings.MaxPerIpPermitsPerMinute,
                 // The log writers prune their old rows on their first timer tick after start (then hourly), and that
