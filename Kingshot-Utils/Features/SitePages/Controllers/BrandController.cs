@@ -2,7 +2,7 @@ using Kingshot_Utils.Localization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Kingshot_Utils.Controllers;
+namespace Kingshot_Utils.Features.SitePages.Controllers;
 
 /// <summary>
 /// The web app manifest, so a phone's "Add to home screen" shows the stitched shield and the site's name. Served from

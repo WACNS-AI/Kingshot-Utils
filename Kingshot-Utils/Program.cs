@@ -11,6 +11,7 @@ using Kingshot_Utils.Features.AdminSite;
 using Kingshot_Utils.Features.Advisor;
 using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Features.Home;
+using Kingshot_Utils.Features.Images;
 using Kingshot_Utils.Features.Kvk;
 using Kingshot_Utils.Features.Scout;
 using Kingshot_Utils.Localization;
@@ -233,11 +234,7 @@ builder.Services.AddHttpClient(Kingshot_Utils.Security.RecaptchaValidator.Client
 builder.Services.AddSingleton<Kingshot_Utils.Security.RecaptchaValidator>();
 
 // Game images are stored in the database and served from /img/<hash>; browsers never load them from elsewhere.
-builder
-    .Services.AddHttpClient(Kingshot_Utils.Images.ImageStore.ClientName)
-    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
-builder.Services.AddSingleton<Kingshot_Utils.Images.ImageStore>();
-builder.Services.AddHostedService(sp => sp.GetRequiredService<Kingshot_Utils.Images.ImageStore>());
+builder.Services.AddImages();
 builder.Services.AddGiftCodeWorkers();
 
 // Event sign-ups and the game calendar: owner-defined types, events (one-off or from a repeat rule), sign-ups.

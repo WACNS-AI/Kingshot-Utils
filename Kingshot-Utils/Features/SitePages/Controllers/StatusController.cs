@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Kingshot_Utils.Controllers;
+namespace Kingshot_Utils.Features.SitePages.Controllers;
 
 /// <summary>
 /// Target of <c>UseStatusCodePagesWithReExecute("/status/{0}")</c>: a bodiless error response (an unmatched route,

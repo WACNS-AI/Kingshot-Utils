@@ -5,18 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
-namespace Kingshot_Utils.Controllers;
-
-/// <summary>The form a tracked player uses to ask to be removed. Invalid fields come back flagged; values are kept.</summary>
-public sealed record RemovePlayerFormVm(
-    string? GovernorId = null,
-    string? Contact = null,
-    string? Reason = null,
-    bool Sent = false,
-    bool GovernorIdInvalid = false,
-    bool ReasonInvalid = false,
-    bool ContactInvalid = false
-);
+namespace Kingshot_Utils.Features.SitePages.Controllers;
 
 /// <summary>
 /// The privacy policy and data-deletion instructions that Google and Facebook require sign-in apps to publish, and the
