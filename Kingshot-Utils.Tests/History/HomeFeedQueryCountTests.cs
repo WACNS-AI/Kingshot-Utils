@@ -1,7 +1,7 @@
 using Kingshot_Utils.Access;
-using Kingshot_Utils.Accounts;
+using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Features.Home;
-using Kingshot_Utils.History;
+using Kingshot_Utils.Features.History;
 using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.Infrastructure;
 using Kingshot_Utils.Tests.Speed;

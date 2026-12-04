@@ -1,7 +1,7 @@
 @* A server-drawn trend line (no script, CSP-safe). Time runs left to right in both languages, so the SVG is dir="ltr";
    the labels around it follow the page. Model: TrendVm. *@
 @using System.Globalization
-@using Kingshot_Utils.History
+@using Kingshot_Utils.Features.History
 @model TrendVm
 @{
     var known = Model.Points.Where(p => p.Value is not null).ToList();

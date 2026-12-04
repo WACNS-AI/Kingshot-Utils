@@ -1,4 +1,4 @@
-using Kingshot_Utils.Accounts;
+using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Localization;
 
 namespace Kingshot_Utils.Access;

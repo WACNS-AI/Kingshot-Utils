@@ -1,7 +1,7 @@
 using System.Net;
 using System.Security.Claims;
 using Kingshot_Utils.Access;
-using Kingshot_Utils.Accounts;
+using Kingshot_Utils.Features.Accounts;
 using Microsoft.AspNetCore.Http;
 
 namespace Kingshot_Utils.Tests.Access;

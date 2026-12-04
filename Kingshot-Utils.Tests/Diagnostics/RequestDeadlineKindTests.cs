@@ -1,6 +1,6 @@
 using System.Reflection;
-using Kingshot_Utils.Controllers;
 using Kingshot_Utils.Diagnostics;
+using Kingshot_Utils.Features.Accounts.Controllers;
 using Kingshot_Utils.Features.AdminData;
 using Kingshot_Utils.Features.AdminData.Controllers;
 using Kingshot_Utils.Features.AdminSite.Controllers;

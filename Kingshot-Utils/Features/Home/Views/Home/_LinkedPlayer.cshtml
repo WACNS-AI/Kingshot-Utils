@@ -2,7 +2,7 @@
 @using Kingshot_Utils.Features.Home
 @using Kingshot_Utils.MightPulse
 @model HomeVm
-@inject Kingshot_Utils.Accounts.CurrentVisitor Visitor
+@inject Kingshot_Utils.Features.Accounts.CurrentVisitor Visitor
 @inject Kingshot_Utils.Access.IAccessService Access
 
 @if (Model.You is { Model: { } you } youPage)

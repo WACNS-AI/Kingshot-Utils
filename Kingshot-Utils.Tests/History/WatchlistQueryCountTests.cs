@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Text.RegularExpressions;
 using Kingshot_Utils.Diagnostics;
-using Kingshot_Utils.History;
+using Kingshot_Utils.Features.History;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Site;
 using Kingshot_Utils.MightPulse.Storage;

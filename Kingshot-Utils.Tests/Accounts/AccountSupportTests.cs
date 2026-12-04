@@ -1,5 +1,5 @@
 using System.Security.Claims;
-using Kingshot_Utils.Accounts;
+using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Admin;
 
 namespace Kingshot_Utils.Tests.Accounts;

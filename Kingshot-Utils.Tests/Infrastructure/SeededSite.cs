@@ -1,12 +1,12 @@
 using System.Text.Json;
-using Kingshot_Utils.Accounts;
+using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Features.BearHunt;
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Diagnostics;
 using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Features.GiftCodes;
 using Kingshot_Utils.Features.GiftCodes.Runs;
-using Kingshot_Utils.History;
+using Kingshot_Utils.Features.History;
 using Kingshot_Utils.Images;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Dtos;

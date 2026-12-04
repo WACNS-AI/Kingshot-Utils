@@ -1,5 +1,6 @@
+using Kingshot_Utils.Features.Plans;
 using System.Collections.Frozen;
-using Kingshot_Utils.Accounts;
+using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Data;
 
 namespace Kingshot_Utils.Access;

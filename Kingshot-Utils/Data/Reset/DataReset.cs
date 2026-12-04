@@ -109,7 +109,7 @@ public sealed class DataReset(
     AuditLog audit,
     TimeProvider time,
     ILogger<DataReset>? logger = null,
-    History.HistoryStore? history = null
+    Kingshot_Utils.Features.History.HistoryStore? history = null
 )
     : IHostedService,
         IDisposable

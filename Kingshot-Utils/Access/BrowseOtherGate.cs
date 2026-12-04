@@ -7,7 +7,7 @@ namespace Kingshot_Utils.Access;
 /// The <c>kingdom.browse-other</c> rule: opening a kingdom other than the site's home kingdom may be limited. With no home
 /// kingdom configured nothing is "other", so nothing is restricted. A signed-in player's own home kingdom is never "other" for them.
 /// </summary>
-public sealed class BrowseOtherGate(IAccessService access, SafeSiteSettings settings, Accounts.HomeKingdomResolver? homes = null)
+public sealed class BrowseOtherGate(IAccessService access, SafeSiteSettings settings, Kingshot_Utils.Features.Accounts.HomeKingdomResolver? homes = null)
 {
     public const string Feature = "kingdom.browse-other";
 

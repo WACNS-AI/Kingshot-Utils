@@ -187,8 +187,8 @@ public sealed class RedeemEnv : IDisposable
     {
         var session = await UserSession.SignedInAsync(Site, SignInFlowTests.Id("Google", key, name: "Gift " + key));
         Assert.Equal(
-            Kingshot_Utils.Accounts.GovernorLinkResult.Linked,
-            await Get<Kingshot_Utils.Accounts.GovernorLinkStore>().LinkAsync(session.UserId!.Value, governorId)
+            Kingshot_Utils.Features.Accounts.GovernorLinkResult.Linked,
+            await Get<Kingshot_Utils.Features.Accounts.GovernorLinkStore>().LinkAsync(session.UserId!.Value, governorId)
         );
         return session;
     }

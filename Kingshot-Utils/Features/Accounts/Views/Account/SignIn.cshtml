@@ -1,0 +1,38 @@
+@using Kingshot_Utils.Features.Accounts
+@model SignInModel
+@{
+    ViewData["Title"] = L["Auth.SignIn.Title"].Value;
+    ViewData[PageWidth.Key] = PageWidth.Reading;
+}
+
+<section class="kc7-signin kc-hero" aria-labelledby="signin-title">
+    <partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Auth.SignIn.Title"].Value) { TitleId = "signin-title", Lede = L["Kc7.SignIn.Tagline"].Value }' />
+
+    @if (Model.Error is { } error)
+    {
+        <div class="notice notice--error" role="alert" data-signin-error="@error">
+            <span class="notice-swatch" aria-hidden="true"></span>
+            <p class="notice-text">@L[$"Auth.SignIn.Error.{error}"]</p>
+        </div>
+    }
+
+    @if (Model.Providers.Count == 0)
+    {
+        <div class="notice notice--warn" role="status" data-no-providers>
+            <span class="notice-swatch" aria-hidden="true"></span>
+            <p class="notice-text">@L["Auth.SignIn.None"]</p>
+        </div>
+    }
+    else
+    {
+        <p class="kc-panel-lede">@L["Auth.SignIn.Intro"]</p>
+        <div class="kc-provider-list">
+            @foreach (var provider in Model.Providers)
+            {
+                <partial name="_ProviderButton" model="@(provider, $"/signin/{provider}", "Auth.SignIn.Continue", Model.ReturnUrl)"/>
+            }
+        </div>
+        <p class="kc-small">@L["Kc7.SignIn.NoPassword"]</p>
+    }
+
+</section>

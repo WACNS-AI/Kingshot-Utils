@@ -1,5 +1,5 @@
 using System.Security.Claims;
-using Kingshot_Utils.Accounts;
+using Kingshot_Utils.Features.Accounts;
 using Kingshot_Utils.Admin;
 using Kingshot_Utils.Audit;
 using Kingshot_Utils.Data;
@@ -554,7 +554,7 @@ public sealed class AdminController(
 
         await throttle.ResetAsync(key, ct);
         var identity = new ClaimsIdentity(
-            [new Claim(ClaimTypes.Name, "owner"), new Claim(ClaimTypes.Role, Kingshot_Utils.Accounts.Roles.Owner)],
+            [new Claim(ClaimTypes.Name, "owner"), new Claim(ClaimTypes.Role, Kingshot_Utils.Features.Accounts.Roles.Owner)],
             AdminAuth.Scheme
         );
         await HttpContext.SignInAsync(AdminAuth.Scheme, new ClaimsPrincipal(identity));

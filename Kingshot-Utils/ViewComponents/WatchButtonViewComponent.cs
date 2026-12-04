@@ -1,6 +1,6 @@
 using Kingshot_Utils.Admin;
 using Microsoft.AspNetCore.Authorization;
-using Kingshot_Utils.History;
+using Kingshot_Utils.Features.History;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Kingshot_Utils.ViewComponents;

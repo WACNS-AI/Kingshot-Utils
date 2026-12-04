@@ -14,7 +14,7 @@ namespace Kingshot_Utils.Features.Kvk.Controllers;
 [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
 public sealed class KvkController(
     KvkService kvk,
-    Kingshot_Utils.Accounts.HomeKingdomResolver homes,
+    Kingshot_Utils.Features.Accounts.HomeKingdomResolver homes,
     BrowseOtherGate browse,
     Kingshot_Utils.Settings.ISiteSettingsService settings
 ) : Controller

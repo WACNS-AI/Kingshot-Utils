@@ -1,6 +1,6 @@
 using Kingshot_Utils.Data;
 using Kingshot_Utils.Data.Reset;
-using Kingshot_Utils.History;
+using Kingshot_Utils.Features.History;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.MightPulse.Storage;
 using Kingshot_Utils.Settings;

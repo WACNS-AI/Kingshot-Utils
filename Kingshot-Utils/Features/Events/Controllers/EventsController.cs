@@ -15,7 +15,7 @@ namespace Kingshot_Utils.Features.Events.Controllers;
 [EnableRateLimiting(LiveApiRateLimiting.PolicyName)]
 public sealed class EventsController(
     EventsService events,
-    Kingshot_Utils.Accounts.HomeKingdomResolver homes,
+    Kingshot_Utils.Features.Accounts.HomeKingdomResolver homes,
     BrowseOtherGate browse,
     IAccessService access,
     EventStore eventStore,
