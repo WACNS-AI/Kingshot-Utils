@@ -1,0 +1,31 @@
+# Pages the screenshot test saves (see ScreenshotTests.cs). One path per line; blank lines and # comments are skipped.
+#
+# A line may start with user: (signed in as the seeded visitor) or owner: (signed in as the site owner). No prefix is a guest.
+#
+# Placeholders, resolved from the seeded site:
+#   {player}  the seeded player's governor id
+#   {kid}     the home kingdom id
+#   {tag}     the home alliance tag
+#   {code}    the seeded event's sign-up code
+#
+# Each path is saved at 390 x 844 and 1280 x 800, in en and ar: <slug>-<width>-<lang>.png.
+
+/
+/scout
+/players/{player}
+/alliances/{kid}/{tag}
+/kingdoms/{kid}
+/kvk
+/events
+/sign-ups/{code}
+/gift-codes
+/plans
+/privacy
+user:/account
+user:/advisor
+owner:/admin
+owner:/admin/settings
+owner:/admin/traffic
+owner:/admin/gift-redeem
+owner:/admin/users
+owner:/admin/style
