@@ -1,4 +1,4 @@
-using Kingshot_Utils.Events;
+using Kingshot_Utils.Features.Events;
 
 namespace Kingshot_Utils.Features.Advisor;
 

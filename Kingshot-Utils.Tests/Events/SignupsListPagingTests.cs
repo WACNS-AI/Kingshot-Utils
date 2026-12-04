@@ -1,6 +1,6 @@
 using System.Net;
 using System.Text.RegularExpressions;
-using Kingshot_Utils.Events;
+using Kingshot_Utils.Features.Events;
 using Kingshot_Utils.Settings;
 using Kingshot_Utils.Tests.Infrastructure;
 

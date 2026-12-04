@@ -1,6 +1,6 @@
 using System.IO.Compression;
 using System.Text;
-using Kingshot_Utils.BearHunt;
+using Kingshot_Utils.Features.BearHunt;
 
 namespace Kingshot_Utils.Tests.BearHunt;
 
