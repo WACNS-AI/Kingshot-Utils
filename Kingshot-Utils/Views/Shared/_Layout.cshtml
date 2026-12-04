@@ -154,15 +154,15 @@
                 }
                 else
                 {
-                    <div class="dropdown topnav-item">
-                        <button type="button" class="topnav-link topnav-btn" data-tab="@tab.Id" data-bs-toggle="dropdown" aria-expanded="false" aria-current="@tabCurrent">@L[tab.LabelKey]<span class="topnav-caret" aria-hidden="true"></span></button>
+                    <details class="dropdown topnav-item">
+                        <summary class="topnav-link topnav-btn" data-tab="@tab.Id" aria-current="@tabCurrent">@L[tab.LabelKey]<span class="topnav-caret" aria-hidden="true"></span></summary>
                         <ul class="dropdown-menu">
                             @foreach (var item in items)
                             {
                                 <li><a class="dropdown-item" href="@Url.Content("~" + item.Href)" data-nav="@item.Section" aria-current="@Current(item.Section)">@L[item.LabelKey]</a></li>
                             }
                         </ul>
-                    </div>
+                    </details>
                 }
             }
         </nav>
@@ -199,10 +199,10 @@
 
             @if (Visitor.UserId is not null)
             {
-                <div class="dropdown acct-menu" data-account-menu>
-                    <button type="button" class="acct-btn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="@L["Auth.Nav.Menu"]: @Visitor.DisplayName">
+                <details class="dropdown acct-menu" data-account-menu>
+                    <summary class="acct-btn" aria-label="@L["Auth.Nav.Menu"]: @Visitor.DisplayName">
                         <partial name="_Avatar" model="@((Visitor.DisplayName, Visitor.AvatarUrl, "sm"))"/>
-                    </button>
+                    </summary>
                     <ul class="dropdown-menu dropdown-menu-end acct-dropdown">
                         <li class="acct-dropdown-name" dir="auto">@Visitor.DisplayName</li>
                         <li><a class="dropdown-item" href="~/account">@L["Auth.Nav.Account"]</a></li>
@@ -218,7 +218,7 @@
                             </form>
                         </li>
                     </ul>
-                </div>
+                </details>
             }
             else if (Visitor.IsOwner)
             {

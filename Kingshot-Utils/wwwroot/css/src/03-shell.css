@@ -448,19 +448,19 @@ a.chip:hover .chip-text {
 
 /* Small outline control that still meets the 44px touch target (.btn). Wraps on 360px rather than overflowing. */
 .data-status-refresh {
-  --bs-btn-padding-x: 0.75rem;
-  --bs-btn-padding-y: 0.25rem;
-  --bs-btn-font-size: var(--ks-text-xs);
+  --btn-padding-x: 0.75rem;
+  --btn-padding-y: 0.25rem;
+  --btn-font-size: var(--ks-text-xs);
   max-inline-size: 100%;
   white-space: normal;
   text-align: center;
 }
 
 .data-status-refresh:disabled {
-  --bs-btn-disabled-color: var(--ks-text-mute);
-  --bs-btn-disabled-border-color: var(--ks-line);
-  --bs-btn-disabled-bg: transparent;
-  --bs-btn-disabled-opacity: 1;
+  --btn-disabled-color: var(--ks-text-mute);
+  --btn-disabled-border-color: var(--ks-line);
+  --btn-disabled-bg: transparent;
+  --btn-disabled-opacity: 1;
 }
 
 /* Why a refresh isn't possible right now: plain readable text, not a disabled control. */
@@ -747,7 +747,7 @@ a.chip:hover .chip-text {
 
   .topnav-link:hover,
   .topnav-btn:hover,
-  .topnav-btn[aria-expanded="true"],
+  .topnav-item[open] > .topnav-btn,
   .topnav-link[aria-current="page"],
   .topnav-btn[aria-current="page"] {
     color: var(--ks-text);
@@ -776,13 +776,13 @@ a.chip:hover .chip-text {
   }
 
   .topnav .dropdown-menu {
-    --bs-dropdown-bg: var(--ks-panel);
-    --bs-dropdown-border-color: var(--ks-line-gold);
-    --bs-dropdown-link-color: var(--ks-text);
-    --bs-dropdown-link-hover-color: var(--ks-gold-bright);
-    --bs-dropdown-link-hover-bg: var(--ks-panel-raised);
-    --bs-dropdown-link-active-color: var(--ks-gold-bright);
-    --bs-dropdown-link-active-bg: var(--ks-tint-gold);
+    --dd-bg: var(--ks-panel);
+    --dd-border-color: var(--ks-line-gold);
+    --dd-link-color: var(--ks-text);
+    --dd-link-hover-color: var(--ks-gold-bright);
+    --dd-link-hover-bg: var(--ks-panel-raised);
+    --dd-link-active-color: var(--ks-gold-bright);
+    --dd-link-active-bg: var(--ks-tint-gold);
   }
 
   .topnav .dropdown-item {

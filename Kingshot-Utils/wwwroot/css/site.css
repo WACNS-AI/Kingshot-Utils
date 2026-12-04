@@ -1788,19 +1788,19 @@ a.chip:hover .chip-text {
 
 /* Small outline control that still meets the 44px touch target (.btn). Wraps on 360px rather than overflowing. */
 .data-status-refresh {
-  --bs-btn-padding-x: 0.75rem;
-  --bs-btn-padding-y: 0.25rem;
-  --bs-btn-font-size: var(--ks-text-xs);
+  --btn-padding-x: 0.75rem;
+  --btn-padding-y: 0.25rem;
+  --btn-font-size: var(--ks-text-xs);
   max-inline-size: 100%;
   white-space: normal;
   text-align: center;
 }
 
 .data-status-refresh:disabled {
-  --bs-btn-disabled-color: var(--ks-text-mute);
-  --bs-btn-disabled-border-color: var(--ks-line);
-  --bs-btn-disabled-bg: transparent;
-  --bs-btn-disabled-opacity: 1;
+  --btn-disabled-color: var(--ks-text-mute);
+  --btn-disabled-border-color: var(--ks-line);
+  --btn-disabled-bg: transparent;
+  --btn-disabled-opacity: 1;
 }
 
 /* Why a refresh isn't possible right now: plain readable text, not a disabled control. */
@@ -2087,7 +2087,7 @@ a.chip:hover .chip-text {
 
   .topnav-link:hover,
   .topnav-btn:hover,
-  .topnav-btn[aria-expanded="true"],
+  .topnav-item[open] > .topnav-btn,
   .topnav-link[aria-current="page"],
   .topnav-btn[aria-current="page"] {
     color: var(--ks-text);
@@ -2116,13 +2116,13 @@ a.chip:hover .chip-text {
   }
 
   .topnav .dropdown-menu {
-    --bs-dropdown-bg: var(--ks-panel);
-    --bs-dropdown-border-color: var(--ks-line-gold);
-    --bs-dropdown-link-color: var(--ks-text);
-    --bs-dropdown-link-hover-color: var(--ks-gold-bright);
-    --bs-dropdown-link-hover-bg: var(--ks-panel-raised);
-    --bs-dropdown-link-active-color: var(--ks-gold-bright);
-    --bs-dropdown-link-active-bg: var(--ks-tint-gold);
+    --dd-bg: var(--ks-panel);
+    --dd-border-color: var(--ks-line-gold);
+    --dd-link-color: var(--ks-text);
+    --dd-link-hover-color: var(--ks-gold-bright);
+    --dd-link-hover-bg: var(--ks-panel-raised);
+    --dd-link-active-color: var(--ks-gold-bright);
+    --dd-link-active-bg: var(--ks-tint-gold);
   }
 
   .topnav .dropdown-item {
@@ -3816,8 +3816,8 @@ th[aria-sort="descending"] .sort-up {
 .acct-danger summary:focus-visible { outline: 2px solid var(--ks-focus); outline-offset: 2px; }
 .acct-danger p { max-inline-size: 65ch; }
 .acct-danger form { margin-block-end: 14px; }
-.acct-delete-btn { --bs-btn-color: var(--ks-on-gold); --bs-btn-bg: var(--ks-enemy); --bs-btn-border-color: var(--ks-enemy);
-  --bs-btn-hover-color: var(--ks-on-gold); --bs-btn-hover-bg: var(--ks-ember); --bs-btn-hover-border-color: var(--ks-ember); --bs-btn-active-bg: var(--ks-ember); --bs-btn-active-border-color: var(--ks-ember); }
+.acct-delete-btn { --btn-color: var(--ks-on-gold); --btn-bg: var(--ks-enemy); --btn-border-color: var(--ks-enemy);
+  --btn-hover-color: var(--ks-on-gold); --btn-hover-bg: var(--ks-ember); --btn-hover-border-color: var(--ks-ember); --btn-active-bg: var(--ks-ember); --btn-active-border-color: var(--ks-ember); }
 
 .acct-menu { position: relative; }
 .acct-btn { display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
@@ -3869,10 +3869,10 @@ th[aria-sort="descending"] .sort-up {
 .plan-soon { min-block-size: 44px; }
 /* Disabled "coming soon": readable muted text, not the faded primary blue (opacity .65 on dark failed AA) */
 .plan-soon:disabled {
-  --bs-btn-disabled-color: var(--ks-text-mute);
-  --bs-btn-disabled-border-color: var(--ks-line);
-  --bs-btn-disabled-bg: transparent;
-  --bs-btn-disabled-opacity: 1;
+  --btn-disabled-color: var(--ks-text-mute);
+  --btn-disabled-border-color: var(--ks-line);
+  --btn-disabled-bg: transparent;
+  --btn-disabled-opacity: 1;
 }
 .plans-note { margin-block-start: 16px; }
 
