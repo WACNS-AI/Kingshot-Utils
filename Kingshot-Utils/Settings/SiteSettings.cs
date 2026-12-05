@@ -244,6 +244,12 @@ public sealed record SiteSettings
     /// <summary>Hours a rendered share card is kept before it is drawn again.</summary>
     public int ShareCardMaxAgeHours { get; init; } = 24;
 
+    public const int MinShareCardRenderSlots = 1;
+    public const int MaxShareCardRenderSlots = 8;
+
+    /// <summary>Share cards drawn at the same time; more visitors wait for a free slot.</summary>
+    public int ShareCardRenderSlots { get; init; } = 2;
+
     /// <summary>Seconds between the Home card's checks on a running claim.</summary>
     public int ClaimPollSeconds { get; init; } = 2;
 
