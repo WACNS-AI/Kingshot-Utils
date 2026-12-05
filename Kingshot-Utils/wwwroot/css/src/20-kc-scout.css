@@ -12,10 +12,6 @@
   object-fit: cover;
 }
 
-.alliance-flag {
-  border-block-end: 4px solid var(--ally, var(--ks-line));
-}
-
 .profile-avatar-link { flex: none; display: block; line-height: 0; border-radius: var(--ks-radius); }
 
 .sc-count {
@@ -101,142 +97,6 @@
   margin-block: 12px 0;
 }
 
-.sc-compare {
-  min-block-size: 44px;
-}
-
-.sc-sort {
-  margin-block: 12px 8px;
-}
-
-.sc-sort-label {
-  margin: 0 0 6px;
-  font-size: var(--ks-text-xs);
-  color: var(--ks-text-mute);
-}
-
-.sc-sort-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.sc-sort-list .kc-chip {
-  min-block-size: 44px;
-  padding: 0 14px;
-  text-decoration: none;
-  transition: border-color 0.2s, background-color 0.2s;
-}
-
-.sc-sort-list .kc-chip:hover {
-  border-color: var(--ks-gold);
-}
-
-.sc-sort-list .kc-chip[aria-current="true"] {
-  border-color: var(--ks-gold);
-  background: var(--ks-gold);
-  color: var(--ks-on-gold);
-}
-
-.sc-sort-dir {
-  font-weight: 700;
-}
-
-.sc-sort-list .kc-chip:focus-visible,
-.sc-member-open:focus-visible {
-  outline: 2px solid var(--ks-focus);
-  outline-offset: 2px;
-}
-
-.sc-roster {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.sc-member {
-  padding: 0;
-}
-
-.sc-member--removed {
-  padding: 10px 14px;
-}
-
-.sc-member-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-block-size: 44px;
-}
-
-.sc-member-avatar {
-  flex: none;
-  inline-size: 44px;
-  block-size: 44px;
-  border-radius: var(--ks-radius);
-  object-fit: cover;
-}
-
-.sc-member-initial,
-.sc-member-avatar--empty {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid var(--ks-line-gold);
-  background: var(--ks-panel);
-  color: var(--ks-gold-bright);
-  font-weight: 700;
-}
-
-.sc-member-name {
-  flex: 1 1 0;
-  min-inline-size: 0;
-  overflow-wrap: anywhere;
-  font-weight: 700;
-  color: var(--ks-text);
-}
-
-.sc-member-rank,
-.sc-member-power,
-.sc-member-stat {
-  flex: none;
-  white-space: nowrap;
-}
-
-.sc-member-power {
-  font-weight: 700;
-}
-
-.sc-member-stat {
-  display: none;
-}
-
-.sc-member-label {
-  margin-inline-end: 4px;
-  font-size: var(--ks-text-xs);
-  color: var(--ks-text-mute);
-}
-
-.sc-member-facts {
-  margin-block: 0 12px;
-}
-
-.sc-member-open {
-  min-block-size: 44px;
-}
-
-@media (min-width: 768px) {
-  .sc-member-stat {
-    display: inline-flex;
-    align-items: baseline;
-  }
-}
-
 @media (max-width: 575.98px) {
   .sc-row {
     grid-template-columns: auto minmax(0, 1fr);
@@ -252,16 +112,6 @@
 .sc-lookup {
   display: grid;
   min-inline-size: 0;
-}
-
-.sc-lookup-fields {
-  display: grid;
-  gap: 0 var(--ks-space-4);
-}
-
-.sc-pair-error,
-.sc-pair-hint {
-  margin: 0 0 var(--ks-space-3);
 }
 
 .sc-narrow,
@@ -336,10 +186,6 @@ main[aria-busy="true"] .sc-stats::before {
   min-block-size: 44px;
 }
 
-.sc-quiet {
-  margin-block: 0;
-}
-
 .sc-profile-body {
   display: grid;
   gap: 8px 28px;
@@ -352,7 +198,6 @@ main[aria-busy="true"] .sc-stats::before {
 }
 
 .sc-section-fold,
-.sc-compare-fold,
 .sc-hero-row,
 .sc-compare-edit {
   padding: 0;
@@ -390,19 +235,6 @@ main[aria-busy="true"] .sc-stats::before {
   display: block;
 }
 
-.sc-ally-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4em;
-  min-block-size: 44px;
-  font-weight: 600;
-}
-
-.sc-ally-name {
-  display: block;
-  font-weight: 400;
-}
-
 .sc-compare-table th,
 .sc-compare-table td {
   white-space: normal;
@@ -420,14 +252,6 @@ main[aria-busy="true"] .sc-stats::before {
     inline-size: 1%;
     white-space: nowrap;
   }
-}
-
-.sc-bar-cell {
-  min-inline-size: 5.5rem;
-}
-
-.sc-bar-count {
-  display: block;
 }
 
 /* Heroes: a fold per hero, gear folds inside it */
@@ -538,72 +362,6 @@ main[aria-busy="true"] .sc-stats::before {
   background: var(--ks-enemy);
 }
 
-/* Alliance compare */
-.sc-versus {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
-  gap: 10px 14px;
-  margin-block: 14px 10px;
-}
-
-.sc-versus-side {
-  display: flex;
-  flex: 1 1 12rem;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 8px;
-  min-block-size: 44px;
-  min-inline-size: 0;
-  padding: 8px 12px;
-  border: 1px solid var(--ks-line);
-  border-radius: var(--ks-radius);
-  color: var(--ks-text);
-  text-decoration: none;
-}
-
-.sc-versus-side:hover {
-  border-color: var(--ally, var(--ks-gold));
-}
-
-.sc-versus-side:focus-visible {
-  outline: 2px solid var(--ks-focus);
-  outline-offset: 2px;
-}
-
-.sc-versus-tag {
-  font-family: var(--ks-font-mono);
-  font-weight: 700;
-  direction: ltr;
-}
-
-.sc-versus-name {
-  color: var(--ks-text-mute);
-  overflow-wrap: anywhere;
-}
-
-.sc-versus-mid {
-  align-self: center;
-  font-family: var(--ks-font-display);
-  color: var(--ks-text-mute);
-}
-
-.sc-split {
-  margin-block: 0 4px;
-}
-
-.sc-fold-heading {
-  margin: 0;
-  font-size: inherit;
-  line-height: inherit;
-}
-
-/* Kingdom page: power concentration, board links, facts */
-.sc-member-name--removed {
-  color: var(--ks-text-mute);
-  font-weight: 400;
-}
-
 /* A table that fits a phone stays a table there: the card layout of kc-table would only make three short columns tall */
 @media (max-width: 639.98px) {
   .sc-flat.kc-table-wrap {
@@ -667,10 +425,6 @@ main[aria-busy="true"] .sc-stats::before {
   .sc-lookup-go {
     justify-self: start;
     min-inline-size: 10rem;
-  }
-
-  .sc-lookup-fields {
-    grid-template-columns: 1fr 1fr;
   }
 
 }

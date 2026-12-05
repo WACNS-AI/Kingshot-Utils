@@ -38,10 +38,6 @@
   .kc-fold-chevron { transition: none; }
   details[open] > .kc-fold-body { animation: none; }
 
-  .sc-sort-list .kc-chip {
-    transition: none;
-  }
-
 }
 
 /* The Arabic Joining Rule: tracking and capitals break Arabic joining, so every Latin label style that sets letter-spacing
@@ -71,7 +67,6 @@
 :lang(ar) .kc-split-totals,
 :lang(ar) .kc-day,
 :lang(ar) .kc-pager-link,
-:lang(ar) .sc-versus-tag,
 :lang(ar) .kc-ev-left,
 :lang(ar) .kvk-side-score,
 :lang(ar) .prep-scores,
