@@ -1,0 +1,49 @@
+@using Kingshot_Utils.Features.AdminData
+@model AdminAllianceAccentPageModel
+@{
+    ViewData["Title"] = L["Admin.AllianceAccent.Title"].Value;
+}
+
+<div class="admin">
+<partial name="_AdminNav" model='"data"' />
+
+@if (Model.Saved)
+{
+    <div class="notice notice--info admin-flash" role="status" data-admin-done="saved">
+        <span class="notice-swatch" aria-hidden="true"></span>
+        <p class="notice-text">@L["Admin.Done.saved"]</p>
+    </div>
+}
+
+<div class="admin-panes">
+    @if (Model.Invalid)
+    {
+        <div class="notice notice--error admin-flash" role="alert" data-admin-errors="hue">
+            <span class="notice-swatch" aria-hidden="true"></span>
+            <p class="notice-text">@L["Admin.AllianceAccent.Invalid"]</p>
+        </div>
+    }
+
+    <section class="kc-panel kc-data-panel" aria-labelledby="accent-heading">
+        <header class="kc-panel-head">
+            <h2 class="kc-panel-title" id="accent-heading">@L["Admin.AllianceAccent.Heading"]</h2>
+        </header>
+        <p class="kc-panel-lede">@L["Admin.AllianceAccent.Help"]</p>
+        <dl class="kc-facts">
+            <dt>@L["Admin.AllianceAccent.Kingdom"]</dt>
+            <dd dir="ltr">@Model.Kid</dd>
+            <dt>@L["Admin.AllianceAccent.Tag"]</dt>
+            <dd dir="auto">@Model.Tag</dd>
+        </dl>
+        <form method="post" class="kc-form-grid" data-alliance-accent>
+            @Html.AntiForgeryToken()
+            <kc-field label="@L["Admin.AllianceAccent.Hue"].Value" hint="@L["Admin.AllianceAccent.HueHelp"].Value" error="@(Model.Invalid ? L["Admin.AllianceAccent.Invalid"].Value : null)">
+                <input id="accent-hue" name="hue" type="number" inputmode="numeric" dir="ltr" min="0" max="359" value="@Model.Hue" />
+            </kc-field>
+            <div class="admin-actionbar kc-span-all">
+                <button type="submit" kc-button="primary">@L["Admin.Settings.Save"]</button>
+            </div>
+        </form>
+    </section>
+</div>
+</div>

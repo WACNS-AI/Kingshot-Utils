@@ -1,0 +1,165 @@
+/* The owner's style guide (/admin/style): a panel per theme, each holding every component. Only the stage and the spacing between
+   samples live here; the components bring their own look. A panel sets data-theme, so its tokens resolve inside it alone. */
+@layer k-pages {
+  .k-sg {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--k-space-5);
+  }
+
+  .k-sg-themes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-2);
+  }
+
+  .k-sg-panel {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--k-space-6);
+    padding: var(--k-space-5);
+    border: 1px solid var(--k-line);
+    border-radius: calc(var(--k-radius-lg) * 1.4);
+    background:
+      radial-gradient(70% 40% at 10% 0%, color-mix(in srgb, var(--k-aurora-1) 22%, transparent), transparent 70%),
+      radial-gradient(60% 35% at 95% 8%, color-mix(in srgb, var(--k-aurora-2) 16%, transparent), transparent 70%),
+      var(--k-bg);
+    color: var(--k-text);
+    scroll-margin-block-start: calc(var(--k-topbar-h) + var(--k-space-4));
+  }
+
+  .k-sg-panel-title {
+    font-size: var(--k-text-3xl);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .k-sg-section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--k-space-3);
+    min-inline-size: 0;
+    align-content: start;
+  }
+
+  .k-sg-title {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .k-sg-note {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-sg-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-3);
+  }
+
+  .k-sg-stack {
+    display: grid;
+    gap: var(--k-space-3);
+  }
+
+  .k-sg-grid {
+    display: grid;
+    gap: var(--k-space-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  }
+
+  .k-sg-form {
+    display: grid;
+    gap: var(--k-space-4);
+    max-inline-size: 30rem;
+  }
+
+  /* A colour blob behind the cards, so the glass card has something to frost. */
+  .k-sg-stage {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .k-sg-stage::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-block: -15%;
+    inset-inline: 30% 25%;
+    border-radius: 50%;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--k-aurora-3) 70%, transparent), color-mix(in srgb, var(--k-aurora-2) 60%, transparent));
+    filter: blur(40px);
+  }
+
+  /* The sample chart is a short strip, not as tall as it is wide. */
+  .k-sg .k-chart-plot svg {
+    block-size: 9rem;
+  }
+
+  .k-sg-card-title {
+    margin-block-end: var(--k-space-1);
+    font-weight: 650;
+  }
+
+  .k-sg-crest {
+    --k-crest-size: 3rem;
+    display: inline-flex;
+  }
+
+  /* Colour tokens: a swatch is the colour with its name under it. */
+  .k-sg-swatches {
+    display: grid;
+    gap: var(--k-space-2);
+    grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  }
+
+  .k-sg-swatch {
+    display: grid;
+    align-content: end;
+    min-block-size: 4.5rem;
+    padding: var(--k-space-2) var(--k-space-3);
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-md);
+    background: linear-gradient(160deg, var(--sw), color-mix(in srgb, var(--sw) 55%, var(--k-bg)));
+  }
+
+  .k-sg-swatch > span {
+    justify-self: start;
+    padding: 0 var(--k-space-2);
+    border-radius: var(--k-radius-pill);
+    background: var(--k-surface-glass);
+    color: var(--k-text);
+    font-size: var(--k-text-xs);
+    font-weight: 600;
+  }
+
+  .k-sg-type {
+    display: grid;
+    gap: var(--k-space-1);
+    margin-block-start: var(--k-space-4);
+  }
+
+  .k-sg-type-display {
+    font-size: var(--k-text-3xl);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: var(--k-lh-tight);
+  }
+
+  .k-sg-type-title {
+    font-size: var(--k-text-xl);
+    font-weight: 650;
+  }
+
+  @media (min-width: 40rem) {
+    .k-sg-panel {
+      padding: var(--k-space-6);
+    }
+  }
+}

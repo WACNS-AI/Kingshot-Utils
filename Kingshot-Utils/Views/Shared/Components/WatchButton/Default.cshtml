@@ -3,22 +3,23 @@
 @{
     string? Inv(long? v) => v?.ToString(CultureInfo.InvariantCulture);
 }
+@* The watch button's forms and fields are the contract (POST /watchlist/add and /remove); only the markup is v2. *@
 @if (Model.WatchId is { } id)
 {
-    <form method="post" action="/watchlist/remove" class="watch-form" data-watch="on">
+    <form method="post" action="/watchlist/remove" class="k-watch" data-watch="on">
         @Html.AntiForgeryToken()
         <input type="hidden" name="id" value="@id.ToString(CultureInfo.InvariantCulture)" />
         <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
-        <button type="submit" class="kc-btn kc-btn--ghost sc-watch">@L["Watch.Remove"]</button>
+        <k-button kind="glass" type="submit">@L["Watch.Remove"]</k-button>
     </form>
     @if (Model.QuietLink && Model.Kind == Kingshot_Utils.Features.History.WatchKind.Alliance && Model.Kid is { } qk && Model.Tag is { } qt)
     {
-        <p class="meta watch-quiet"><a href="/history/quiet?a=@Uri.EscapeDataString(qk.ToString(CultureInfo.InvariantCulture) + "/" + qt)" data-quiet-link>@L["Watch.QuietLink"]</a></p>
+        <p class="k-watch-quiet"><a href="/history/quiet?a=@Uri.EscapeDataString(qk.ToString(CultureInfo.InvariantCulture) + "/" + qt)" data-quiet-link>@L["Watch.QuietLink"]</a></p>
     }
 }
 else
 {
-    <form method="post" action="/watchlist/add" class="watch-form" data-watch="off">
+    <form method="post" action="/watchlist/add" class="k-watch" data-watch="off">
         @Html.AntiForgeryToken()
         <input type="hidden" name="kind" value="@Model.Kind" />
         @if (Model.GovernorId is not null) { <input type="hidden" name="governorId" value="@Inv(Model.GovernorId)" /> }
@@ -27,6 +28,6 @@ else
         @if (Model.Tag is not null) { <input type="hidden" name="tag" value="@Model.Tag" /> }
         @if (Model.Aid is not null) { <input type="hidden" name="aid" value="@Inv(Model.Aid)" /> }
         <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
-        <button type="submit" class="kc-btn kc-btn--ghost sc-watch">@L["Watch.Add"]</button>
+        <k-button kind="glass" type="submit">@L["Watch.Add"]</k-button>
     </form>
 }
