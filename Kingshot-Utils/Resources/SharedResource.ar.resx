@@ -290,6 +290,7 @@
   <data name="Alliances.Leader" xml:space="preserve"><value>القائد</value></data>
   <data name="Alliances.Members" xml:space="preserve"><value>الأعضاء</value></data>
   <data name="Alliances.Roster" xml:space="preserve"><value>قائمة الأعضاء</value></data>
+  <data name="Alliances.AccentLink" xml:space="preserve"><value>غيّر لون هذا التحالف</value></data>
   <data name="Alliances.Rank" xml:space="preserve"><value>الرتبة</value></data>
   <data name="Alliances.NoRoster" xml:space="preserve"><value>لا توجد بيانات أعضاء لهذا التحالف.</value></data>
   <data name="Alliances.Overview" xml:space="preserve"><value>نظرة عامة</value></data>

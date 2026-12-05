@@ -5,7 +5,7 @@
 <header class="k-page-header k-page-header--tuck">
     <div class="k-title-bar" aria-hidden="true"><span class="k-title-bar-text" dir="auto">@Model.Title</span></div>
     <div class="k-page-header-text">
-        <h1 class="k-page-title" id="@Model.TitleId" dir="auto">@Model.Title</h1>
+        <h1 class="k-page-title" id="@Model.TitleId" dir="auto" style="@(string.IsNullOrWhiteSpace(Model.TitleVtName) ? null : "view-transition-name:" + Model.TitleVtName)">@Model.Title</h1>
         @if (Model.LeadContent is not null)
         {
             <p class="k-page-lead">@Model.LeadContent</p>

@@ -52,4 +52,7 @@ public static class AllianceColour
 
     /// <summary>The CSS class that sets <c>--ally</c> for an index (out-of-range values wrap), e.g. <c>ally-c3</c>.</summary>
     public static string CssClass(int index) => $"ally-c{((index - 1) % Count + Count) % Count + 1}";
+
+    /// <summary>The inline style of a v2 swatch or bar: <c>--ally</c> set to one of the six <c>--k-series-n</c> tokens (the seventh wool colour wraps onto the first).</summary>
+    public static string SwatchStyle(int index) => $"--ally: var(--k-series-{((index - 1) % 6 + 6) % 6 + 1})";
 }

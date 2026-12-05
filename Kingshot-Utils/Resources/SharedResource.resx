@@ -290,6 +290,7 @@
   <data name="Alliances.Leader" xml:space="preserve"><value>Leader</value></data>
   <data name="Alliances.Members" xml:space="preserve"><value>Members</value></data>
   <data name="Alliances.Roster" xml:space="preserve"><value>Roster</value></data>
+  <data name="Alliances.AccentLink" xml:space="preserve"><value>Change this alliance's colour</value></data>
   <data name="Alliances.Rank" xml:space="preserve"><value>Rank</value></data>
   <data name="Alliances.NoRoster" xml:space="preserve"><value>No roster data for this alliance.</value></data>
   <data name="Alliances.Overview" xml:space="preserve"><value>Overview</value></data>

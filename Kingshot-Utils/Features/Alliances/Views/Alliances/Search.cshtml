@@ -1,6 +1,6 @@
 @using System.Globalization
-@using Kingshot_Utils.Features.Accounts
 @using Kingshot_Utils.Features.Alliances
+@using Kingshot_Utils.Features.Shell
 @model AllianceSearchVm
 @{
     ViewData["Title"] = L["Search.AlliancesTitle"].Value;
@@ -8,25 +8,25 @@
     var capped = Model.Hits.Total >= Model.MaxResults;
 }
 
-<partial name="Kc/_PageHeader" model='new PageHeaderVm(L["Search.AlliancesTitle"].Value)' />
+<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Search.AlliancesTitle"].Value)' />
 
-<section class="kc-panel sc-search">
+<k-card kind="glass" class="k-ally-search">
     <partial name="_SearchForm" model="@Model.Query" />
-</section>
+</k-card>
 
 @if (Model.Empty)
 {
-    <p class="kc-panel-lede" data-search-short>@L["Search.EnterAlliance"]</p>
+    <p class="k-ally-lede" data-search-short>@L["Search.EnterAlliance"]</p>
 }
 else if (Model.Hits.IsEmpty)
 {
     <div role="status" data-search-empty>
-        <partial name="Kc/_EmptyState" model='new EmptyStateVm(string.Format(CultureInfo.CurrentCulture, L["Search.NoAlliances"].Value, Model.Query)) { Icon = EmptyIcon.Search }' />
+        <partial name="K/_Empty" model='new KEmptyVm(string.Format(CultureInfo.CurrentCulture, L["Search.NoAlliances"].Value, Model.Query), null, null, null)' />
     </div>
 }
 else
 {
-    <p class="kc-small sc-count" data-search-count="@Model.Hits.Total.ToString(inv)">
+    <p class="k-ally-count" data-search-count="@Model.Hits.Total.ToString(inv)">
         @if (capped)
         {
             @string.Format(CultureInfo.CurrentCulture, L["Search.ShowingFirst"].Value, Model.Hits.Total.ToString(inv))
@@ -36,49 +36,30 @@ else
             @string.Format(CultureInfo.CurrentCulture, L["Search.Found"].Value, Model.Hits.Total.ToString(inv))
         }
     </p>
-    <ul class="kc-feed sc-results" aria-label="@L["Search.AlliancesTitle"]">
+    <ul class="k-ally-list" aria-label="@L["Search.AlliancesTitle"]">
         @foreach (var h in Model.Hits.Items)
         {
             var kid = h.Kid.ToString(inv);
-            var href = "/alliances/" + kid + "/" + Uri.EscapeDataString(h.Tag);
-            <li class="sc-row" data-search-alliance="@kid:@h.Tag">
-                <span class="kc-feed-icon kc-feed-icon--ember sc-row-icon" aria-hidden="true">@AvatarUrl.Initial(string.IsNullOrWhiteSpace(h.Name) ? h.Tag : h.Name)</span>
-                <div class="sc-row-body">
-                    <a class="sc-row-name" href="@href" dir="auto">@(string.IsNullOrWhiteSpace(h.Name) ? h.Tag : h.Name)</a>
-                    <div class="kc-feed-meta sc-row-meta">
-                        <span class="sc-row-kingdom">
-                            @L["Search.Kingdom"]
-                            <a href="/kingdoms/@kid" class="num" dir="ltr">@kid</a>
-                        </span>
-                        @* The name is the link when there is one; without a name the tag stays the link. *@
-                        @if (string.IsNullOrWhiteSpace(h.Name))
-                        {
-                            <a href="@href" dir="ltr">[@h.Tag]</a>
-                        }
-                        else
-                        {
-                            <span dir="ltr">[@h.Tag]</span>
-                        }
-                        @if (h.MemberCount is { } m)
-                        {
-                            <span class="sc-row-members">@L["Search.Members"] <span class="num" dir="ltr">@m.ToString(inv)</span></span>
-                        }
-                    </div>
-                </div>
-                <span class="sc-row-aside num">
-                    <span class="visually-hidden">@L["Search.Power"]</span>
-                    @Html.CompactNumber(h.Power, nullMark: true)
-                </span>
+            var title = string.IsNullOrWhiteSpace(h.Name) ? h.Tag : h.Name;
+            var meta = string.Join(" · ", new[]
+            {
+                $"{L["Search.Kingdom"]} {kid}",
+                string.IsNullOrWhiteSpace(h.Name) ? null : "[" + h.Tag + "]",
+                h.MemberCount is { } m ? $"{L["Search.Members"]} {m.ToString(inv)}" : null,
+            }.Where(part => part is not null));
+            var power = h.Power is { } p ? Html.CompactPlain(p) : null;
+            <li data-search-alliance="@kid:@h.Tag">
+                <partial name="K/_Row" model='new KRowVm("/alliances/" + kid + "/" + Uri.EscapeDataString(h.Tag), new KAvatarVm(null, title, 44), title, meta, power, "alliance-" + kid + "-" + h.Tag)' />
             </li>
         }
     </ul>
-    <partial name="_Pager" model='Kingshot_Utils.Paging.PagerVm.For(Model.Hits, "page")' />
-    <p class="kc-small sc-note">@L["Search.StoredOnly"]</p>
+    <partial name="K/_Pager" model='Kingshot_Utils.Paging.PagerVm.For(Model.Hits, "page")' />
+    <p class="k-ally-note">@L["Search.StoredOnly"]</p>
 }
 
 @if (!Model.Empty)
 {
-    <p class="sc-cross">
+    <p class="k-ally-cross">
         <a href="/players/search?q=@Uri.EscapeDataString(Model.Query)">@string.Format(CultureInfo.CurrentCulture, L["Scout.Results.CrossPlayers"].Value, Model.Query)</a>
     </p>
 }
