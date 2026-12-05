@@ -36,10 +36,10 @@
                 @Html.AntiForgeryToken()
                 <fieldset class="k-bh-choices">
                     <legend>@L["Admin.BearHunt.Source"]</legend>
-                    <k-check type="radio" id="bh-src-empty" name="source" value="empty" checked="true" label="@L["Admin.BearHunt.Source.empty"].Value" />
-                    <k-check type="radio" id="bh-src-previous" name="source" value="previous" label="@L["Admin.BearHunt.Source.previous"].Value" />
-                    <k-check type="radio" id="bh-src-alliance" name="source" value="alliance" label="@L["Admin.BearHunt.Source.alliance"].Value" />
-                    <k-check type="radio" id="bh-src-event" name="source" value="event" disabled="@(Model.Events.Count == 0)" label="@L["Admin.BearHunt.Source.event"].Value" />
+                    <label class="k-bh-choice" for="bh-src-empty"><input type="radio" id="bh-src-empty" name="source" value="empty" checked /> <span>@L["Admin.BearHunt.Source.empty"]</span></label>
+                    <label class="k-bh-choice" for="bh-src-previous"><input type="radio" id="bh-src-previous" name="source" value="previous" /> <span>@L["Admin.BearHunt.Source.previous"]</span></label>
+                    <label class="k-bh-choice" for="bh-src-alliance"><input type="radio" id="bh-src-alliance" name="source" value="alliance" /> <span>@L["Admin.BearHunt.Source.alliance"]</span></label>
+                    <label class="k-bh-choice" for="bh-src-event"><input type="radio" id="bh-src-event" name="source" value="event" disabled="@(Model.Events.Count == 0)" /> <span>@L["Admin.BearHunt.Source.event"]</span></label>
                 </fieldset>
                 <div class="k-bh-wide">
                     <k-field label="@L["Admin.BearHunt.Event"].Value">
