@@ -5,23 +5,30 @@
 @using Kingshot_Utils.Features.AdminSite
 @using Kingshot_Utils.Features.Shell
 @using Kingshot_Utils.Features.Theming
+@using Microsoft.AspNetCore.Authorization
 @inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider FileVersions
+@inject IAuthorizationService Authorization
 @{
     // The owner shell of v2: the page frame of every owner page. Same ShellModel as _AppLayout (language, theme, clocks), then
     // its own chrome: a top bar (back to the site, where you are, status, sign-out), the owner menu as a sidebar from 64rem and as
     // a sheet behind a Menu button below it, and a "done" flash. The page brings its own K/_PageHeader (the h1); the layout adds none.
     // Links app.min.css then admin.min.css: only this layout loads the admin bundle.
+    // Owner-only chrome: the menu, the "Owner" label, the status chip and sign-out show only to someone who passes
+    // AdminAuth.OwnerPolicy (the sign-in and claim pages use this layout too, for anyone); everyone else gets a bare top bar.
+    // The event, history and bear-hunt manager policies are owner-only as well, so the owner policy is the one gate.
+    // Deliberately no K/_LayoutHook* partials (search, aurora, studio, transitions): they are visitor-site pieces.
     var shell = await ShellModelFactory.BuildAsync(Context, Context.RequestAborted);
     var pathBase = Context.Request.PathBase;
     var rtl = shell.Rtl;
-    var section = ViewData[AdminShellKeys.Section] as string ?? AdminSectionLocator.IdFor(Context.Request.Path.Value);
+    var isOwner = (await Authorization.AuthorizeAsync(Context.User, AdminAuth.OwnerPolicy)).Succeeded;
+    var section = !isOwner ? null : ViewData[AdminShellKeys.Section] as string ?? AdminSectionLocator.IdFor(Context.Request.Path.Value);
     var category = section is null ? null : AdminNavigation.Categories.FirstOrDefault(c => c.Sections.Any(s => s.Id == section));
-    var status = ViewData[AdminHeadStatus.ViewDataKey] as AdminHeadStatus;
+    var status = isOwner ? ViewData[AdminHeadStatus.ViewDataKey] as AdminHeadStatus : null;
     var done = ViewData[AdminShellKeys.Done] as (string Code, string Key)?;
     var wide = ViewData[PageWidth.Key] is PageWidth.Reading ? " k-adm-main--reading" : "";
     var nowUtc = shell.NowUtc.ToString("HH:mm", CultureInfo.InvariantCulture);
     PageModules.Use(Context, PageModules.KSheet);
-    var menu = await Html.PartialAsync("K/_AdminNav", (section, true));
+    var menu = isOwner ? await Html.PartialAsync("K/_AdminNav", (section, true)) : null;
 }
 <!DOCTYPE html>
 <html lang="@shell.Culture" dir="@(rtl ? "rtl" : "ltr")" data-theme="@ThemeIds.ToAttr(shell.Theme)" data-mood="@shell.Mood">
@@ -51,14 +58,19 @@
 
 <header class="k-adm-top">
     <div class="k-adm-top-in">
+        @if (isOwner)
+        {
         <button type="button" class="k-adm-menu-btn" data-k-sheet="admin-menu" commandfor="admin-menu" command="show-modal" aria-haspopup="dialog">
             <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
             <span class="k-adm-menu-label">@L["Admin.Menu.Open"]</span>
         </button>
-        <a class="k-brand" href="~/admin" aria-label="@L["Admin.Title"]">
+        }
+        <a class="k-brand" href="@Url.Content(isOwner ? "~/admin" : "~/")">
             <img class="k-brand-mark" src="~/img/k/mark-on-dark.svg" alt="" width="32" height="32" asp-append-version="true"/>
             <span class="k-brand-name">@shell.SiteName</span>
         </a>
+        @if (isOwner)
+        {
         <p class="k-adm-where" dir="auto">
             <span class="k-adm-where-root">@L["Admin.Title"]</span>
             @if (category is not null)
@@ -67,6 +79,7 @@
                 <span class="k-adm-where-cat" data-admin-where>@L[category.LabelKey]</span>
             }
         </p>
+        }
         <div class="k-adm-tools">
             @if (status is not null)
             {
@@ -87,19 +100,25 @@
                 </select>
                 <button type="submit" class="k-lang-go" data-autosubmit-go>@L["Shell.ChangeLanguage"]</button>
             </form>
-            <a class="k-adm-site" href="~/">@L["Admin.BackToSite"]</a>
-            <form method="post" action="~/admin/logout">
-                @Html.AntiForgeryToken()
-                <button type="submit" class="k-adm-out">@L["Admin.SignOut"]</button>
-            </form>
+            @if (isOwner)
+            {
+                <a class="k-adm-site" href="~/">@L["Admin.BackToSite"]</a>
+                <form method="post" action="~/admin/logout">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="k-adm-out">@L["Admin.SignOut"]</button>
+                </form>
+            }
         </div>
     </div>
 </header>
 
-<div class="k-adm-frame">
-    <aside class="k-adm-side">
-        <partial name="K/_AdminNav" model="(section, false)"/>
-    </aside>
+<div class="k-adm-frame@(isOwner ? "" : " k-adm-frame--bare")">
+    @if (isOwner)
+    {
+        <aside class="k-adm-side">
+            <partial name="K/_AdminNav" model="(section, false)"/>
+        </aside>
+    }
     <main id="main" class="k-adm-main@(wide)" tabindex="-1">
         @if (done is { } flash)
         {
@@ -112,7 +131,10 @@
     </main>
 </div>
 
-<partial name="K/_Sheet" model="@(new KSheetVm("admin-menu", L["Admin.Menu.Open"].Value, menu))"/>
+@if (menu is not null)
+{
+    <partial name="K/_Sheet" model="@(new KSheetVm("admin-menu", L["Admin.Menu.Open"].Value, menu))"/>
+}
 
 @* Spoken result of a copy button (core.js fills it from these texts). *@
 <p id="copy-status" class="k-sr" aria-live="polite" data-copied="@L["Copy.Done"]" data-copy-failed="@L["Copy.Failed"]"></p>

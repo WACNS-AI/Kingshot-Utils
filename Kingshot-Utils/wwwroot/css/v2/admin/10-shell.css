@@ -172,6 +172,11 @@
     padding-inline: max(var(--k-space-4), env(safe-area-inset-left, 0px)) max(var(--k-space-4), env(safe-area-inset-right, 0px));
   }
 
+  .k-adm-frame--bare .k-adm-main {
+    margin-inline: auto;
+    inline-size: 100%;
+  }
+
   .k-adm-main--reading {
     max-inline-size: var(--k-reading-max);
   }
@@ -364,6 +369,10 @@
 
     .k-adm-main {
       padding-inline: 0 var(--k-space-4);
+    }
+
+    .k-adm-frame--bare {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 

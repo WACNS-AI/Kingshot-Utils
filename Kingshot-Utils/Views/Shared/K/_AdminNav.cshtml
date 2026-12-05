@@ -6,7 +6,7 @@
 @{
     var current = Model.Section is null ? null : AdminNavigation.Categories.FirstOrDefault(c => c.Sections.Any(s => s.Id == Model.Section));
 }
-<nav class="k-adm-nav@(Model.Sheet ? " k-adm-nav--sheet" : "")" aria-label="@L["Admin.Tabs"]">
+<nav class="k-adm-nav@(Model.Sheet ? " k-adm-nav--sheet" : "")" aria-label="@(Model.Sheet ? L["Admin.Menu.Open"] : L["Admin.Tabs"])">
     @foreach (var c in AdminNavigation.Categories)
     {
         var here = c == current;

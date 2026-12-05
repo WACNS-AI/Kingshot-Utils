@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.RegularExpressions;
 using Kingshot_Utils.Admin;
+using Kingshot_Utils.Tests.Accounts;
 using Kingshot_Utils.Tests.Admin;
 using Kingshot_Utils.Tests.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
@@ -24,7 +25,7 @@ public class AdminShellTests
     private static string CssDir => Path.Combine(Features.SiteCssTests.RepoRoot(), "Kingshot-Utils", "wwwroot", "css");
 
     private static SiteFactory NewFactory() =>
-        new SiteFactory().ConfigureTestServices(s => s.AddControllersWithViews().AddApplicationPart(typeof(AdminNavProbeController).Assembly));
+        new SiteFactory().ConfigureTestServices(s => s.AddShellProbes());
 
     private static async Task<string> OwnerPageAsync(SiteFactory f, string path = "/admin/style", string? cookie = null)
     {
@@ -51,8 +52,109 @@ public class AdminShellTests
         Assert.Contains("class=\"k-adm-side\"", html);
         Assert.Contains("data-k-sheet=\"admin-menu\"", html);
         Assert.Contains("<dialog class=\"k-sheet\" id=\"admin-menu\"", html);
+        // The two copies of the menu are told apart for a screen reader.
+        Assert.Contains("aria-label=\"Owner sections\"", html);
+        Assert.Contains("aria-label=\"Owner menu\"", html);
         Assert.Contains("action=\"/admin/logout\"", html);
         Assert.All(Regex.Matches(html, "<nav [^>]*>").Select(m => m.Value), tag => Assert.Contains("aria-label=\"", tag));
+    }
+
+    private static SiteFactory SignInFactory() =>
+        Infrastructure.TestSignInStartupFilter.UseTestSignIn(NewFactory());
+
+    [Fact]
+    public async Task Anonymous_visitors_get_a_bare_bar_without_the_owner_chrome()
+    {
+        using var f = NewFactory();
+        var res = await f.CreateClient().GetAsync("/admin/__probe/x");
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        AssertBare(await res.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task Signed_in_non_owners_get_a_bare_bar_without_the_owner_chrome()
+    {
+        using var f = SignInFactory();
+        var user = await UserSession.SignedInAsync(f, SignInFlowTests.Id("Google", "plain", name: "Plain"));
+        var res = await user.GetAsync("/admin/users/__probe?status=1&done=1");
+        Assert.Equal(HttpStatusCode.OK, res.StatusCode);
+        var html = await res.Content.ReadAsStringAsync();
+        AssertBare(html);
+        Assert.DoesNotContain("data-admin-status", html);
+    }
+
+    private static void AssertBare(string html)
+    {
+        Assert.Contains("class=\"k-adm-top\"", html);
+        Assert.Contains("k-brand", html);
+        Assert.Contains("Probe page", html);
+        Assert.DoesNotContain("k-adm-side", html);
+        Assert.DoesNotContain("admin-menu", html);
+        Assert.DoesNotContain("k-adm-nav", html);
+        Assert.DoesNotContain("/admin/logout", html);
+        Assert.DoesNotContain("k-adm-where", html);
+        Assert.DoesNotContain("k-adm-menu-btn", html);
+        Assert.DoesNotContain("href=\"/admin/users\"", html);
+    }
+
+    [Fact]
+    public async Task Shell_derives_the_section_from_the_path_and_labels_the_area()
+    {
+        using var f = NewFactory();
+        var html = await OwnerPageAsync(f, "/admin/users/__probe");
+
+        // One in the sidebar, one in the phone sheet: the same page.
+        var current = Regex.Matches(html, "<a [^>]*aria-current=\"page\"[^>]*>").Select(m => m.Value).ToList();
+        Assert.Equal(2, current.Count);
+        Assert.All(current, c => Assert.Contains("href=\"/admin/users\"", c));
+        Assert.Matches("<span class=\"k-adm-where-cat\" data-admin-where>Members &amp; access</span>", html);
+        Assert.Contains("<span class=\"k-adm-where-root\">Owner</span>", html);
+    }
+
+    [Fact]
+    public async Task Section_viewdata_overrides_the_path()
+    {
+        using var f = NewFactory();
+        var html = await OwnerPageAsync(f, "/admin/__probe/x?section=traffic");
+
+        // One in the sidebar, one in the phone sheet: the same page.
+        var current = Regex.Matches(html, "<a [^>]*aria-current=\"page\"[^>]*>").Select(m => m.Value).ToList();
+        Assert.Equal(2, current.Count);
+        Assert.All(current, c => Assert.Contains("href=\"/admin/traffic\"", c));
+        Assert.Contains("data-admin-where>Site &amp; security</span>", html);
+    }
+
+    [Fact]
+    public async Task Done_flash_carries_its_code_and_message()
+    {
+        using var f = NewFactory();
+        var with = await OwnerPageAsync(f, "/admin/__probe/x?done=1");
+        Assert.Matches("<div class=\"k-adm-flash\" role=\"status\" data-admin-done=\"probe-saved\">", with);
+        Assert.Contains("Settings saved.", with);
+
+        var without = await OwnerPageAsync(f, "/admin/__probe/x");
+        Assert.DoesNotContain("data-admin-done", without);
+    }
+
+    [Fact]
+    public async Task Status_chip_shows_its_tone_and_text()
+    {
+        using var f = NewFactory();
+        var html = await OwnerPageAsync(f, "/admin/__probe/x?status=1");
+
+        Assert.Contains("<span class=\"k-adm-status k-adm-status--ok\" data-admin-status=\"ok\" role=\"status\">All good</span>", html);
+        Assert.DoesNotContain("data-admin-status", await OwnerPageAsync(f, "/admin/__probe/x"));
+    }
+
+    [Fact]
+    public async Task Admin_shell_renders_no_layout_hooks()
+    {
+        using var f = NewFactory();
+        var html = await OwnerPageAsync(f, "/admin/__probe/x");
+
+        Assert.DoesNotContain("LayoutHook", html);
+        Assert.DoesNotContain("data-slot", html);
+        Assert.DoesNotContain("k-search-slot", html);
     }
 
     [Fact]

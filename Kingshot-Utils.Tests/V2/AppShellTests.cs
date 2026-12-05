@@ -29,7 +29,7 @@ public class AppShellTests
     }
 
     private static SiteFactory NewFactory() =>
-        new SiteFactory().ConfigureTestServices(s => s.AddControllersWithViews().AddApplicationPart(typeof(Kingshot_Utils.Features.StyleGuide.ShellProbe.AdminStyleGuideController).Assembly));
+        new SiteFactory().ConfigureTestServices(s => s.AddShellProbes());
 
     private static async Task<string> ShellAsync(SiteFactory f, bool arabic = false, string path = "/__test/k/app-shell")
     {
