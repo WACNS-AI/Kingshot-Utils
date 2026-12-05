@@ -1,0 +1,74 @@
+/* Row: a whole-row link in a list. The avatar here is a minimal stand-in (an image or an initial). */
+@layer k-components {
+  .k-row {
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-3);
+    min-block-size: var(--k-tap);
+    padding: var(--k-space-3) var(--k-space-4);
+    border-radius: var(--k-radius-md);
+    color: var(--k-text);
+    text-decoration: none;
+    transition: background-color var(--k-dur-fast) var(--k-ease-out);
+  }
+
+  .k-row:hover {
+    background: color-mix(in srgb, var(--k-text) 6%, transparent);
+  }
+
+  .k-row:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 2px;
+  }
+
+  .k-row__avatar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    border-radius: var(--k-radius-sm);
+    background: color-mix(in srgb, var(--k-accent) 22%, var(--k-surface));
+    color: var(--k-text);
+    font-weight: 700;
+    object-fit: cover;
+  }
+
+  .k-row__text {
+    flex: 1;
+    display: grid;
+    min-inline-size: 0;
+  }
+
+  .k-row__title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+  }
+
+  .k-row__meta {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-row__trailing {
+    flex: none;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+    font-weight: 600;
+  }
+
+  .k-row__chevron {
+    flex: none;
+    color: var(--k-text-2);
+  }
+
+  /* The chevron points the way the reading direction goes. */
+  [dir="rtl"] .k-row__chevron {
+    transform: scaleX(-1);
+  }
+}

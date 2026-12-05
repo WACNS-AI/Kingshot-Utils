@@ -375,3 +375,351 @@
     }
   }
 }
+/* Cards: the container every content block sits in. Solid is an opaque surface; glass is frosted where the browser can blur
+   what is behind it and stays opaque everywhere else; hero is the big feature card with an aurora wash. */
+@layer k-components {
+  .k-card {
+    position: relative;
+    padding: var(--k-space-5);
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-lg);
+    background: var(--k-surface);
+    color: var(--k-text);
+    box-shadow: var(--k-shadow-1);
+  }
+
+  .k-card--glass {
+    background: var(--k-surface);
+  }
+
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .k-card--glass {
+      background: var(--k-surface-glass);
+      -webkit-backdrop-filter: blur(var(--k-blur)) saturate(1.4);
+      backdrop-filter: blur(var(--k-blur)) saturate(1.4);
+    }
+  }
+
+  .k-card--hero {
+    --k-card-wash-1: color-mix(in srgb, var(--k-aurora-1) 38%, transparent);
+    --k-card-wash-2: color-mix(in srgb, var(--k-aurora-2) 28%, transparent);
+    --k-card-wash-3: color-mix(in srgb, var(--k-aurora-3) 24%, transparent);
+    padding: var(--k-space-6);
+    overflow: hidden;
+    border-radius: calc(var(--k-radius-lg) * 1.4);
+    background:
+      radial-gradient(60% 70% at 15% 10%, var(--k-card-wash-1), transparent 70%),
+      radial-gradient(55% 60% at 90% 20%, var(--k-card-wash-2), transparent 70%),
+      radial-gradient(60% 60% at 60% 100%, var(--k-card-wash-3), transparent 70%),
+      var(--k-surface);
+    box-shadow: var(--k-shadow-2);
+  }
+}
+/* Stat: a label, one big number, an optional change note and sparkline. On a hero card the number is filled with the aurora
+   gradient. The sparkline is drawn on the server; it only needs its colour and size here. */
+@layer k-components {
+  .k-stat {
+    display: grid;
+    gap: var(--k-space-1);
+    min-inline-size: 0;
+  }
+
+  .k-stat__label {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+    line-height: var(--k-lh-snug);
+  }
+
+  .k-stat__value {
+    font-size: var(--k-text-2xl);
+    font-weight: 700;
+    line-height: var(--k-lh-tight);
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+  }
+
+  .k-card--hero .k-stat__value {
+    font-size: var(--k-text-4xl);
+    color: var(--k-text);
+    background-image: linear-gradient(100deg, var(--k-text) 10%, var(--k-accent-2) 55%, var(--k-accent) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .k-stat__delta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--k-space-1);
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .k-stat__delta[data-sign="1"] {
+    color: var(--k-win);
+  }
+
+  .k-stat__delta[data-sign="-1"] {
+    color: var(--k-loss);
+  }
+
+  .k-stat__delta > [aria-hidden="true"] {
+    font-size: 0.7em;
+  }
+
+  .k-spark {
+    inline-size: 100%;
+    max-inline-size: 8rem;
+    block-size: 1.75rem;
+    margin-block-start: var(--k-space-2);
+    color: var(--k-accent-2);
+    overflow: visible;
+  }
+
+  .k-stat__sr {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (forced-colors: active) {
+    .k-card--hero .k-stat__value {
+      background-image: none;
+      -webkit-text-fill-color: currentColor;
+      color: CanvasText;
+    }
+  }
+}
+/* Row: a whole-row link in a list. The avatar here is a minimal stand-in (an image or an initial). */
+@layer k-components {
+  .k-row {
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-3);
+    min-block-size: var(--k-tap);
+    padding: var(--k-space-3) var(--k-space-4);
+    border-radius: var(--k-radius-md);
+    color: var(--k-text);
+    text-decoration: none;
+    transition: background-color var(--k-dur-fast) var(--k-ease-out);
+  }
+
+  .k-row:hover {
+    background: color-mix(in srgb, var(--k-text) 6%, transparent);
+  }
+
+  .k-row:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 2px;
+  }
+
+  .k-row__avatar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    border-radius: var(--k-radius-sm);
+    background: color-mix(in srgb, var(--k-accent) 22%, var(--k-surface));
+    color: var(--k-text);
+    font-weight: 700;
+    object-fit: cover;
+  }
+
+  .k-row__text {
+    flex: 1;
+    display: grid;
+    min-inline-size: 0;
+  }
+
+  .k-row__title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+  }
+
+  .k-row__meta {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-row__trailing {
+    flex: none;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+    font-weight: 600;
+  }
+
+  .k-row__chevron {
+    flex: none;
+    color: var(--k-text-2);
+  }
+
+  /* The chevron points the way the reading direction goes. */
+  [dir="rtl"] .k-row__chevron {
+    transform: scaleX(-1);
+  }
+}
+/* Notice: a tinted row with a tone dot, one message and an optional link. */
+@layer k-components {
+  .k-notice {
+    --k-notice-tone: var(--k-info);
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-3);
+    padding: var(--k-space-3) var(--k-space-4);
+    border: 1px solid color-mix(in srgb, var(--k-notice-tone) 45%, var(--k-line));
+    border-radius: var(--k-radius-md);
+    background: color-mix(in srgb, var(--k-notice-tone) 12%, var(--k-surface));
+    color: var(--k-text);
+  }
+
+  .k-notice--warn {
+    --k-notice-tone: var(--k-warn);
+  }
+
+  .k-notice--error {
+    --k-notice-tone: var(--k-loss);
+  }
+
+  .k-notice--success {
+    --k-notice-tone: var(--k-win);
+  }
+
+  .k-notice__dot {
+    flex: none;
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    border-radius: var(--k-radius-pill);
+    background: var(--k-notice-tone);
+  }
+
+  .k-notice__text {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .k-notice__link {
+    flex: none;
+    color: var(--k-text);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .k-notice__link:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 2px;
+  }
+}
+/* Empty state: centred, quiet, one optional action. */
+@layer k-components {
+  .k-empty {
+    display: grid;
+    justify-items: center;
+    gap: var(--k-space-2);
+    padding: var(--k-space-7) var(--k-space-5);
+    text-align: center;
+  }
+
+  .k-empty__icon {
+    display: grid;
+    place-items: center;
+    inline-size: 3.5rem;
+    block-size: 3.5rem;
+    margin-block-end: var(--k-space-2);
+    border-radius: var(--k-radius-lg);
+    background: color-mix(in srgb, var(--k-accent) 16%, var(--k-surface));
+    color: var(--k-accent-2);
+  }
+
+  .k-empty__title {
+    font-size: var(--k-text-lg);
+    font-weight: 600;
+  }
+
+  .k-empty__body {
+    max-inline-size: 28rem;
+    color: var(--k-text-2);
+  }
+
+  .k-empty__action {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--k-tap);
+    margin-block-start: var(--k-space-3);
+    padding-inline: var(--k-space-5);
+    border-radius: var(--k-radius-pill);
+    background: var(--k-accent);
+    color: var(--k-on-accent);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .k-empty__action:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 3px;
+  }
+}
+/* Skeleton: bars with a soft shimmer where content will be. */
+@layer k-components {
+  .k-skel {
+    display: grid;
+    gap: var(--k-space-3);
+  }
+
+  .k-skel__bar {
+    display: block;
+    block-size: 1rem;
+    border-radius: var(--k-radius-sm);
+    background-color: color-mix(in srgb, var(--k-text) 8%, transparent);
+    background-image: linear-gradient(90deg, transparent, color-mix(in srgb, var(--k-text) 10%, transparent), transparent);
+    background-repeat: no-repeat;
+    background-size: 50% 100%;
+    animation: k-skel-shimmer 1.4s var(--k-ease-in-out) infinite;
+  }
+
+  .k-skel__bar:nth-of-type(3n + 2) {
+    inline-size: 80%;
+  }
+
+  .k-skel__bar:nth-of-type(3n) {
+    inline-size: 60%;
+  }
+
+  .k-skel__sr {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @keyframes k-skel-shimmer {
+    from {
+      background-position: -100% 0;
+    }
+    to {
+      background-position: 200% 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .k-skel__bar {
+      animation: none;
+    }
+  }
+}

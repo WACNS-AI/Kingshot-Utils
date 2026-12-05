@@ -1,0 +1,19 @@
+@* A notice: a tinted row with one message and an optional link. Kinds: info, warn, error, success. Error is an alert (read out
+   at once); the rest are status messages. An unknown kind throws, so a typo shows up the first time the page renders.
+   Usage: <partial name="K/_Notice" model='new KNoticeVm("warn", L["X.Stale"].Value, null)' /> *@
+@model KNoticeVm
+@{
+    var kind = (Model.Kind ?? "").Trim().ToLowerInvariant();
+    if (kind is not ("info" or "warn" or "error" or "success"))
+    {
+        throw new InvalidOperationException($"Notice kind \"{Model.Kind}\" is not one of info, warn, error, success.");
+    }
+}
+<div class="k-notice k-notice--@kind" role="@(kind == "error" ? "alert" : "status")">
+    <span class="k-notice__dot" aria-hidden="true"></span>
+    <p class="k-notice__text">@Model.Text</p>
+    @if (!string.IsNullOrWhiteSpace(Model.Href))
+    {
+        <a class="k-notice__link" href="@Model.Href">@L["K.Notice.More"]</a>
+    }
+</div>
