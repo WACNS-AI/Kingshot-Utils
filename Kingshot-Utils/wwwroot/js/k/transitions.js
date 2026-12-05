@@ -26,7 +26,7 @@ function clear() {
     while (named.length) named.pop().style.removeProperty('view-transition-name');
 }
 
-function name(el, value) {
+export function name(el, value) {
     if (!el) return;
     el.style.setProperty('view-transition-name', value);
     named.push(el);
@@ -44,8 +44,35 @@ function onClick(e) {
     name(row.querySelector('.k-row__title'), hero + '-n');
 }
 
+// A cross-document transition is aborted when the other page does not opt in (the old layout, reduced motion) or when the
+// navigation is cut short. That is expected, not an error: each of its promises rejects, and an unhandled rejection would be
+// reported as a page error. Every one gets a handler here.
+export function swallow(transition) {
+    if (!transition) return;
+    for (const key of ['ready', 'finished', 'updateCallbackDone']) {
+        try {
+            transition[key]?.then?.(undefined, () => {});
+        } catch {
+            // Reading a promise of a transition that is already gone is not worth reporting either.
+        }
+    }
+}
+
+// Leaving the page. The other page may not opt in to cross-document transitions (a page still on the old layout): the browser
+// then aborts the transition on THAT page, where no script of ours runs, and reports an uncaught InvalidStateError. So the morph
+// goes ahead only when a row was clicked (its target is a detail page that opts in); every other departure is skipped before it
+// starts, which leaves the destination nothing to abort.
+export function onPageSwap(e) {
+    const transition = e.viewTransition;
+    if (!transition) return;
+    swallow(transition);
+    if (!named.length) transition.skipTransition?.();
+}
+
 if (typeof document !== 'undefined' && 'startViewTransition' in document) {
     document.addEventListener('click', onClick);
+    addEventListener('pageswap', onPageSwap);
+    addEventListener('pagereveal', (e) => swallow(e.viewTransition));
     // Back to a page kept in memory: nothing stays named from the click that left it.
     addEventListener('pageshow', clear);
 }

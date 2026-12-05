@@ -4,8 +4,8 @@ using Kingshot_Utils.Paging;
 
 namespace Kingshot_Utils.Features.GiftCodes;
 
-/// <summary>One code on the public list. <see cref="IsNew"/>: published within the owner's "new" window.</summary>
-public sealed record GiftCodeCard(string Code, DateTime? ExpiresUtc, bool IsNew);
+/// <summary>One code on the public list. <see cref="IsNew"/>: published within the owner's "new" window. <see cref="FoundUtc"/>: when it was published (first seen when it has no publish time).</summary>
+public sealed record GiftCodeCard(string Code, DateTime? ExpiresUtc, bool IsNew, DateTime FoundUtc);
 
 /// <param name="Codes">The active codes, one page.</param>
 /// <param name="Summary">The hero numbers: how many are active and when the first expires.</param>
@@ -24,7 +24,8 @@ public sealed record GiftCodesPageVm(
     long? PastTotal,
     string RedeemPageUrl,
     string? Intro,
-    bool AutoRedeem
+    bool AutoRedeem,
+    DataStatusVm Freshness
 );
 
 /// <summary>One active code on a player's status page, with that player's result. Status: none, or a redemption status.</summary>
