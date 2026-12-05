@@ -47,8 +47,20 @@ else
             if (kingdom is not null) metaHtml.Append(kingdom).Append(" · ");
             if (h.AllianceTag is { } tag) metaHtml.AppendHtml("<bdi dir=\"ltr\">[").Append(tag).AppendHtml("]</bdi>").Append(" · ");
             metaHtml.Append(gid);
-            <li data-search-player="@gid">
-                <partial name="K/_Row" model='new KRowVm("/players/" + gid, new KAvatarVm(null, name, 44), h.NickName ?? "", null, h.Power is { } power ? Html.CompactPlain(power) : null, "player-" + gid, metaHtml)' />
+            // The row is one link to the player; the kingdom and alliance links and the copy button sit beside it (a link inside a link is invalid), as on the watchlist.
+            <li class="k-player-hit" data-search-player="@gid">
+                <partial name="K/_Row" model='new KRowVm("/players/" + gid, new KAvatarVm(null, name, 44), h.NickName ?? "", null, h.Power is { } power ? Html.CompactPlain(power) : null, "player-" + gid, metaHtml, L["Search.Power"].Value)' />
+                <div class="k-player-hit__actions">
+                    @if (h.Kid is { } hitKid)
+                    {
+                        <a class="k-chip" href="/kingdoms/@hitKid.ToString(inv)" data-hit-kingdom>@L["Search.Kingdom"] <span class="k-num" dir="ltr">@hitKid.ToString(inv)</span></a>
+                        @if (h.AllianceTag is { } hitTag)
+                        {
+                            <a class="k-chip" href="/alliances/@hitKid.ToString(inv)/@Uri.EscapeDataString(hitTag)" dir="ltr" data-hit-alliance>[@hitTag]</a>
+                        }
+                    }
+                    <partial name="K/_CopyButton" model="gid" />
+                </div>
             </li>
         }
     </ul>

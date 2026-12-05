@@ -2789,6 +2789,7 @@
   <data name="GiftCodes.Past.ListLabel" xml:space="preserve"><value>رموز الهدايا السابقة</value></data>
   <data name="GiftCodes.Me.CodesTitle" xml:space="preserve"><value>رموزك</value></data>
   <data name="GiftCodes.Me.Progress" xml:space="preserve"><value>تمت المطالبة بـ {0} من {1} رمزًا</value></data>
+  <data name="Watchlist.Lede" xml:space="preserve"><value>لاعبون وتحالفات يتابعها الموقع كل يوم، مع قوتهم والتغيّر خلال آخر 7 أيام.</value></data>
   <data name="Watchlist.Hero.Summary" xml:space="preserve"><value>تتم متابعة {0} تحالفًا و{1} لاعبًا</value></data>
   <data name="Watchlist.Rank" xml:space="preserve"><value>القوة {0}</value></data>
   <data name="Admin.GiftCodes.Set.ShowPast" xml:space="preserve"><value>عرض الرموز السابقة في الصفحة العامة</value></data>

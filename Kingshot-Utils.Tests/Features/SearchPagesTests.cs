@@ -81,6 +81,25 @@ public class SearchPagesTests
     }
 
     [Fact]
+    public async Task Search_hit_keeps_the_copy_button_and_the_kingdom_and_alliance_links_outside_the_row_link()
+    {
+        using var f = new SiteFactory();
+        await Save(f, "alliance:1241:NAM", Fixture("alliance_full.json"));
+
+        var html = await GetAsync(f, "/players/search?q=Scorpio");
+
+        var hit = html[html.IndexOf("data-search-player=\"182042648\"", StringComparison.Ordinal)..];
+        hit = hit[..hit.IndexOf("</li>", StringComparison.Ordinal)];
+        var row = hit[hit.IndexOf("<a class=\"k-row\"", StringComparison.Ordinal)..];
+        row = row[..row.IndexOf("</a>", StringComparison.Ordinal)];
+        Assert.DoesNotContain("<a ", row[3..]); // no link inside the row link
+        Assert.Contains("data-copy=\"182042648\"", hit);
+        Assert.Matches("<a [^>]*href=\"/kingdoms/\\d+\"", hit);
+        Assert.Matches("<a [^>]*href=\"/alliances/\\d+/NAM\"", hit);
+        Assert.Matches("k-row__trailing[^>]*><span class=\"k-sr\"[^>]*>Power ", hit);
+    }
+
+    [Fact]
     public async Task Pager_hidden_for_few_results()
     {
         using var f = new SiteFactory();

@@ -66,6 +66,21 @@ public class KingdomsPagesTests
     }
 
     [Fact]
+    public async Task Kingdom_page_shows_the_full_player_count_and_the_exact_value_of_a_compact_stat()
+    {
+        var dto = TestFixtures.Load<KingdomDetailDto>("kingdom_boards.json");
+        var fake = new FakeMightPulseClient();
+        fake.Kingdom.Returns(dto with { Kingdom = dto.Kingdom! with { PlayerCount = 18982, AllianceCount = 12345 } });
+        fake.Ranks.Returns(TestFixtures.Load<RanksDto>("ranks_personal_power.json"));
+        using var f = FactoryWith(fake);
+
+        var (_, html) = await GetAsync(f, "/kingdoms/1241");
+
+        Assert.Matches(@"data-stat=""players""[^>]*>\s*<div[\s\S]*?<span dir=""ltr"">18,982</span>", html);
+        Assert.Contains("data-stat=\"alliances\" title=\"12,345\"", html);
+    }
+
+    [Fact]
     public async Task Kingdom_page_counts_up_its_concentration_and_uses_the_v2_shell()
     {
         using var f = FactoryWith(WithKingdom());

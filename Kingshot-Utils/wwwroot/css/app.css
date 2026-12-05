@@ -2605,8 +2605,17 @@
       gap: var(--k-space-1) var(--k-space-3);
     }
 
+    /* A head that cannot be sorted is hidden visually only: hiding it outright would take it out of the accessibility tree and the
+       cells below would lose their column header. The cells also carry data-label, which the stylesheet shows. */
     .k-table--stack thead th:not([aria-sort]) {
-      display: none;
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
 
     .k-table--stack thead th {
@@ -5592,6 +5601,15 @@
     }
   }
 
+  /* The 7-day change in a row's meta line: green up, red down (the sign and a hidden word say it too). */
+  .k-hist-change[data-sign="1"] {
+    color: var(--k-win);
+  }
+
+  .k-hist-change[data-sign="-1"] {
+    color: var(--k-loss);
+  }
+
   .k-quiet-row {
     display: grid;
     gap: var(--k-space-1);
@@ -7056,6 +7074,28 @@
 
   .k-hero-list {
     gap: var(--k-space-3);
+  }
+
+  /* A search hit: the row link, then (outside it) the kingdom and alliance links and the copy button. */
+  .k-player-hit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-1) var(--k-space-2);
+  }
+
+  .k-player-hit > .k-row {
+    flex: 1 1 14rem;
+    min-inline-size: 0;
+  }
+
+  .k-player-hit__actions {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2);
+    margin-inline-start: auto;
   }
 
   /* Profile */

@@ -42,6 +42,28 @@
     gap: var(--k-space-3);
   }
 
+  /* A search hit: the row link, then (outside it) the kingdom and alliance links and the copy button. */
+  .k-player-hit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-1) var(--k-space-2);
+  }
+
+  .k-player-hit > .k-row {
+    flex: 1 1 14rem;
+    min-inline-size: 0;
+  }
+
+  .k-player-hit__actions {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2);
+    margin-inline-start: auto;
+  }
+
   /* Profile */
   .k-player-facts {
     display: inline-flex;

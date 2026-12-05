@@ -118,6 +118,10 @@ public class HomePageTests
         // Alliance card: the 7-day growth stat is held for snapshots and says so.
         Assert.Matches(@"data-stat=""power-gain""[\s\S]*?k-stat__value[^>]*><span dir=""ltr"">Not available</span>", html);
         Assert.DoesNotContain("data-problem", html);
+        // The alliance swatch never names series 0 (a colour index below 1 would drop the swatch).
+        Assert.DoesNotContain("--k-series-0", html);
+        // The kingdom's player count is shown whole, and its power carries the exact value.
+        Assert.Matches(@"data-stat=""players""[\s\S]*?k-stat__value[^>]*><span dir=""ltr"">2,245</span>", html);
     }
 
     [Fact]

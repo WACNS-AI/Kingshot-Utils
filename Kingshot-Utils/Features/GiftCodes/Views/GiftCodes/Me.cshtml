@@ -30,7 +30,7 @@
         <form method="post" action="/gift-codes/me/remove">
             @Html.AntiForgeryToken()
             <input type="hidden" name="governorId" value="@p?.GovernorId" />
-            <k-button kind="glass" type="submit" data-me-remove>@L["GiftCodes.Me.Remove"]</k-button>
+            <k-button kind="glass" type="submit" class="k-danger" data-me-remove>@L["GiftCodes.Me.Remove"]</k-button>
         </form>
     </text>;
 }

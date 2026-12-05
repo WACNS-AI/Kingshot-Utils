@@ -181,6 +181,21 @@ public class GiftCodesPagesTests
     }
 
     [Fact]
+    public async Task A_past_code_says_when_it_was_found_once()
+    {
+        using var env = new GiftCodeEnv();
+        await env.Codes.AddByOwnerAsync("OLD0002", null);
+        var old = await env.Codes.FindAsync("OLD0002");
+        await env.Codes.EndAsync(old!.Id);
+
+        var open = await GetHtml(env, "/gift-codes?open=past");
+        var row = open[open.IndexOf("data-giftcode-past=\"OLD0002\"", StringComparison.Ordinal)..];
+        row = row[..row.IndexOf("</li>", StringComparison.Ordinal)];
+
+        Assert.Single(Regex.Matches(row, "k-code__found"));
+    }
+
+    [Fact]
     public async Task Past_fold_is_hidden_when_the_owner_turns_it_off()
     {
         using var env = new GiftCodeEnv();

@@ -64,7 +64,7 @@
                     $"{L["Players.PowerRank"]} {RankText(k.PowerRank)}",
                 }.Where(part => part is not null));
                 <li data-kingdom-row="@kid">
-                    <partial name="K/_Row" model='new KRowVm("/kingdoms/" + kid, new KAvatarVm(k.BannerUrl, kid, 44), L["Players.KingdomLink", kid].Value, meta, Count(k.Power), "kingdom-" + kid)' />
+                    <partial name="K/_Row" model='new KRowVm("/kingdoms/" + kid, new KAvatarVm(k.BannerUrl, kid, 44), L["Players.KingdomLink", kid].Value, meta, Count(k.Power), "kingdom-" + kid, null, L["Players.Power"].Value)' />
                 </li>
             }
         </ul>

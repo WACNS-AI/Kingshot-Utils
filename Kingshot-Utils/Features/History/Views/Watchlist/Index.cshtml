@@ -10,10 +10,26 @@
     string Change(long? v) => v is { } c ? (c > 0 ? "+" : "") + Html.CompactPlain(c) : L["NotAvailable"].Value!; // no baseline is words, never 0
     // The power label stays in the meta line: K/_Row puts its trailing value in a dir="ltr" span, which would reorder an Arabic label.
     IEnumerable<string> PowerPart(long? power) => power is { } p ? [string.Format(inv, L["Watchlist.Rank"].Value!, Html.CompactPlain(p))] : [];
+    // The line under a name is markup: the 7-day change sits in its own ltr isolate so its sign stays at the front in Arabic, carries a tone (data-sign) and says up or down in words for screen readers.
+    IHtmlContent Meta(IEnumerable<string> head, long? change)
+    {
+        var html = new Microsoft.AspNetCore.Html.HtmlContentBuilder();
+        foreach (var part in head)
+            html.Append(part).Append(" · ");
+        if (change is { } c && c != 0)
+        {
+            var sign = c > 0 ? 1 : -1;
+            html.AppendHtml("<bdi dir=\"ltr\" class=\"k-hist-change\" data-sign=\"" + sign + "\"><span class=\"k-sr\">")
+                .Append(L[sign > 0 ? "K.Stat.Up" : "K.Stat.Down"].Value!).AppendHtml("</span>").Append(Change(c)).AppendHtml("</bdi>");
+        }
+        else
+            html.AppendHtml("<bdi dir=\"ltr\" class=\"k-hist-change\" data-sign=\"0\">").Append(Change(change)).AppendHtml("</bdi>");
+        return html;
+    }
     var summary = string.Format(inv, L["Watchlist.Hero.Summary"].Value!, Model.Alliances.Total, Model.Players.Total);
     Func<object?, IHtmlContent> quietLink = @<k-button kind="glass" href="/history/quiet" data-quiet-link>@L["Quiet.Title"]</k-button>;
 }
-<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Watchlist.Title"].Value, summary, null, quiet ? quietLink(null) : null)' />
+<partial name="K/_PageHeader" model='new KPageHeaderVm(L["Watchlist.Title"].Value, L["Watchlist.Lede"].Value + " " + summary, null, quiet ? quietLink(null) : null)' />
 <div class="k-hist-stack">
 
 @if (Model.Alliances.Total == 0 && Model.Players.Total == 0)
@@ -47,14 +63,13 @@
                 {
                     var gid = e.GovernorId!.Value.ToString(inv);
                     var title = r.Name ?? gid;
-                    row = new KRowVm("/players/" + gid, new KAvatarVm(null, title, 40), title, string.Join(" · ", PowerPart(r.Power).Append(Change(r.Change7d))), null, "player-" + gid);
+                    row = new KRowVm("/players/" + gid, new KAvatarVm(null, title, 40), title, null, null, "player-" + gid, Meta(PowerPart(r.Power), r.Change7d));
                 }
                 else
                 {
-                    var change = Change(r.Change7d);
-                    var meta = string.Join(" · ", PowerPart(r.Power).Prepend("#" + e.Kid!.Value.ToString(inv)).Append(change));
+                    var meta = Meta(PowerPart(r.Power).Prepend("#" + e.Kid!.Value.ToString(inv)), r.Change7d);
                     row = new KRowVm("/alliances/" + e.Kid!.Value.ToString(inv) + "/" + Uri.EscapeDataString(e.Tag!), new KAvatarVm(null, e.Tag!, 40),
-                        "[" + e.Tag + "] " + r.Name, meta, null, null);
+                        "[" + e.Tag + "] " + r.Name, null, null, null, meta);
                 }
                 <div class="k-watch-item">
                     <partial name="K/_Row" model="row" />

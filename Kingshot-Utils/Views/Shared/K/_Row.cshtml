@@ -14,7 +14,7 @@
     {
         if (!string.IsNullOrWhiteSpace(avatar.Url))
         {
-            <img class="k-avatar k-row__avatar" src="@avatar.Url" alt="" style="--k-avatar-size:@(avatar.Size)px" loading="lazy" decoding="async" />
+            <img class="k-avatar k-row__avatar" src="@avatar.Url" alt="" style="--k-avatar-size:@(avatar.Size)px" width="@avatar.Size" height="@avatar.Size" referrerpolicy="no-referrer" loading="lazy" decoding="async" />
         }
         else
         {
@@ -37,7 +37,7 @@
     </span>
     @if (!string.IsNullOrWhiteSpace(Model.Trailing))
     {
-        <span class="k-row__trailing k-num" dir="ltr">@Model.Trailing</span>
+        <span class="k-row__trailing k-num" dir="ltr">@if (!string.IsNullOrWhiteSpace(Model.TrailingLabel)) {<span class="k-sr" dir="auto">@Model.TrailingLabel </span>}@Model.Trailing</span>
     }
     <svg class="k-row__chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6" /></svg>
 </a>

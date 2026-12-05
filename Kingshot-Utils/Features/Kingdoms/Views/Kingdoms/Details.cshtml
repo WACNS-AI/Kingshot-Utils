@@ -43,6 +43,8 @@
 
     var na = L["NotAvailable"].Value;
     string Count(long? n) => n is { } v ? Html.CompactPlain(v) : na;
+    string? Exact(long? n) => n is { } v ? NumberHtmlExtensions.Exact(v) : null;
+    string Whole(long? n) => n is { } v ? NumberHtmlExtensions.Exact(v) : na;
     string RankText(int? r) => r is > 0 ? "#" + r.Value.ToString(CultureInfo.InvariantCulture) : na;
     var copy = await Html.PartialAsync("K/_CopyButton", kid);
 }
@@ -58,10 +60,10 @@
     <partial name="K/_DataStatus" model="data.DataStatus" />
 
     <div class="k-kingdom-stats" role="group" aria-label="@L["Kingdoms.Stats"]">
-        <div data-stat="power"><partial name="K/_Stat" model='new KStatVm(L["Players.Power"].Value, Count(k.Power), null, 0, null)' /></div>
+        <div data-stat="power" title="@Exact(k.Power)"><partial name="K/_Stat" model='new KStatVm(L["Players.Power"].Value, Count(k.Power), null, 0, null)' /></div>
         <div data-stat="power-rank"><partial name="K/_Stat" model='new KStatVm(L["Players.PowerRank"].Value, RankText(k.PowerRank), null, 0, null)' /></div>
-        <div data-stat="players"><partial name="K/_Stat" model='new KStatVm(L["Kingdoms.Players"].Value, Count(k.PlayerCount), null, 0, null)' /></div>
-        <div data-stat="alliances"><partial name="K/_Stat" model='new KStatVm(L["Kingdoms.Alliances"].Value, Count(k.AllianceCount), null, 0, null)' /></div>
+        <div data-stat="players"><partial name="K/_Stat" model='new KStatVm(L["Kingdoms.Players"].Value, Whole(k.PlayerCount), null, 0, null)' /></div>
+        <div data-stat="alliances" title="@Exact(k.AllianceCount)"><partial name="K/_Stat" model='new KStatVm(L["Kingdoms.Alliances"].Value, Count(k.AllianceCount), null, 0, null)' /></div>
     </div>
 </k-card>
 

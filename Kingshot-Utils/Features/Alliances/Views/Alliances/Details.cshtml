@@ -13,6 +13,14 @@
     var data = Model.Page;
     var a = data.Model;
     ViewData["Title"] = a is null ? $"[{Model.Tag}]" : $"[{a.Tag}] {a.Name}".TrimEnd();
+    // The tab title is plain text; the heading keeps the tag and the name in their own isolates so an Arabic name beside a Latin tag (or the reverse) cannot swap the brackets or the order.
+    static IHtmlContent TitleContent(string tag, string? name)
+    {
+        var html = new Microsoft.AspNetCore.Html.HtmlContentBuilder();
+        html.AppendHtml("<bdi dir=\"ltr\">[").Append(tag).AppendHtml("]</bdi>");
+        if (!string.IsNullOrWhiteSpace(name)) html.AppendHtml(" <bdi dir=\"auto\">").Append(name.Trim()).AppendHtml("</bdi>");
+        return html;
+    }
 }
 @section Head {
     @if (data.Status == MightPulseStatus.Pending)
@@ -115,7 +123,7 @@
             {
                 <span class="k-avatar k-avatar--initial k-ally-flag" aria-hidden="true" data-avatar-initials>@Kingshot_Utils.Features.Accounts.AvatarUrl.Initial(avatarName)</span>
             }
-            <partial name="K/_PageHeader" model='new KPageHeaderVm(ViewData["Title"] as string ?? a.Tag, null, null, actions(null), "alliance-title", facts(null), hero + VtNames.NameSuffix)' />
+            <partial name="K/_PageHeader" model='new KPageHeaderVm(ViewData["Title"] as string ?? a.Tag, null, null, actions(null), "alliance-title", facts(null), hero + VtNames.NameSuffix, TitleContent(a.Tag, a.Name))' />
         </div>
         <partial name="K/_DataStatus" model="data.DataStatus" />
         <partial name="K/_Pass" model='new KPassVm("alliance", avatarName, a.Tag, a.Kid, a.FlagUrl, L["Players.Power"].Value, a.Power is { } passPower ? Html.CompactPlain(passPower) : rankNa, $"/alliances/{kidText}/{tagPath}", null)' />

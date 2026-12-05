@@ -66,6 +66,18 @@ public class ControlComponentTests
     }
 
     [Fact]
+    public void Link_button_keeps_target_and_rel()
+    {
+        var output = Output("k-button", new TagHelperAttributeList { { "target", "_blank" }, { "rel", "noopener noreferrer" } }, "Open");
+        new KButtonTagHelper { Href = "/img/a.png" }.Process(Context(), output);
+        var html = Html(output);
+
+        Assert.StartsWith("<a", html);
+        Assert.Contains("target=\"_blank\"", html);
+        Assert.Contains("rel=\"noopener noreferrer\"", html);
+    }
+
+    [Fact]
     public void Button_keeps_a_type_the_page_gives_it()
     {
         var output = Output("k-button", new TagHelperAttributeList { { "type", "submit" }, { "data-x", "1" } }, "Go");

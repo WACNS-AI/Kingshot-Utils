@@ -46,6 +46,7 @@ public class MeRenderedFormsTests
 
         var after = await (await s.GetAsync("/gift-codes/me")).Content.ReadAsStringAsync();
         var remove = RenderedForm.One(after, "/gift-codes/me/remove");
+        Assert.Matches("<button[^>]*k-danger[^>]*data-me-remove|<button[^>]*data-me-remove[^>]*k-danger", after); // the last confirm looks dangerous
         // The form sits in a closed k-confirm, so the first press only asks; the second press submits.
         var removeAt = after.IndexOf("action=\"/gift-codes/me/remove\"", StringComparison.Ordinal);
         var confirm = after.LastIndexOf("<details", removeAt, StringComparison.Ordinal);
