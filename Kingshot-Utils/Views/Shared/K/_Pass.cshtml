@@ -16,13 +16,21 @@
     var vt = string.IsNullOrWhiteSpace(Model.VtKey)
         ? HtmlString.Empty
         : new HtmlString("data-vt=\"" + System.Text.Encodings.Web.HtmlEncoder.Default.Encode(Model.VtKey) + "\"");
+    // The shared-element names of the row-to-hero transition: the key is "kind-id", split at its first hyphen like transitions.js does.
+    string? vtAvatar = null, vtName = null;
+    if (!string.IsNullOrWhiteSpace(Model.VtKey) && Model.VtKey.IndexOf('-') is > 0 and var cut)
+    {
+        var hero = Kingshot_Utils.Features.Shell.VtNames.Hero(Model.VtKey[..cut], Model.VtKey[(cut + 1)..]);
+        vtAvatar = "view-transition-name:" + hero + Kingshot_Utils.Features.Shell.VtNames.AvatarSuffix;
+        vtName = "view-transition-name:" + hero + Kingshot_Utils.Features.Shell.VtNames.NameSuffix;
+    }
     var qr = new HtmlString(QrCodes.Svg(absolute));
 }
 <article class="k-pass" data-kind="@Model.Kind" @vt>
     <div class="k-pass__top">
-        <partial name="K/_Avatar" model="new KAvatarVm(Model.AvatarUrl, Model.Title, 64)" />
+        <span class="k-pass__avatar" style="@vtAvatar"><partial name="K/_Avatar" model="new KAvatarVm(Model.AvatarUrl, Model.Title, 64)" /></span>
         <div class="k-pass__who">
-            <h2 class="k-pass__name" dir="auto">@Model.Title</h2>
+            <h2 class="k-pass__name" dir="auto" style="@vtName">@Model.Title</h2>
             <p class="k-pass__line">
                 @if (!string.IsNullOrWhiteSpace(Model.Tag))
                 {

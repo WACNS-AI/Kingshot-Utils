@@ -4830,6 +4830,243 @@
     justify-self: start;
   }
 }
+/* Players pages: search results, the profile (pass, stats, ranks, heroes) and compare. Cards, rows, folds, tables, pager and
+   stats come from the shared components; this is only how they are arranged here. */
+@layer k-pages {
+  .k-players-search {
+    margin-block: var(--k-space-4);
+    display: grid;
+    gap: var(--k-space-3);
+  }
+
+  .k-players-title {
+    margin-block: var(--k-space-5) var(--k-space-3);
+    font-size: var(--k-text-lg);
+    font-weight: 650;
+  }
+
+  .k-players-search .k-players-title {
+    margin-block: 0;
+  }
+
+  .k-players-note,
+  .k-players-sub,
+  .k-players-cross {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-players-note,
+  .k-players-cross {
+    margin-block: var(--k-space-3);
+  }
+
+  .k-players-list,
+  .k-hero-list {
+    display: grid;
+    gap: var(--k-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-hero-list {
+    gap: var(--k-space-3);
+  }
+
+  /* Profile */
+  .k-player-facts {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2) var(--k-space-3);
+  }
+
+  .k-player-hero {
+    display: grid;
+    gap: var(--k-space-4);
+    margin-block: var(--k-space-4);
+  }
+
+  .k-player-pass {
+    display: grid;
+    gap: var(--k-space-2);
+    justify-items: start;
+    min-inline-size: 0;
+  }
+
+  .k-player-stats {
+    display: grid;
+    gap: var(--k-space-5);
+    align-content: start;
+  }
+
+  .k-player-stat-grid,
+  .k-compare-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+    gap: var(--k-space-5);
+  }
+
+  .k-compare-hero {
+    margin-block: var(--k-space-4);
+  }
+
+  .k-player-coords__value {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2);
+    font-weight: 650;
+  }
+
+  .k-player-body {
+    display: grid;
+    gap: var(--k-space-4);
+    margin-block-start: var(--k-space-4);
+  }
+
+  .k-player-side,
+  .k-player-heroes {
+    display: grid;
+    gap: var(--k-space-4);
+    align-content: start;
+    min-inline-size: 0;
+  }
+
+  .k-rank--top {
+    color: var(--k-accent);
+    font-weight: 700;
+  }
+
+  .k-compare-edit {
+    margin-block-start: var(--k-space-5);
+  }
+
+  .k-players-facts {
+    display: grid;
+    gap: var(--k-space-2);
+    margin: 0 0 var(--k-space-3);
+  }
+
+  .k-players-facts dt {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-players-facts dd {
+    margin: 0;
+  }
+
+  /* Heroes: a fold per hero, gear fold inside it */
+  .k-hero-row .k-fold-head {
+    padding-block: var(--k-space-2);
+  }
+
+  .k-hero-icon {
+    flex: none;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border-radius: var(--k-radius-sm);
+    background: var(--k-line);
+    object-fit: cover;
+  }
+
+  .k-hero-title {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-inline-size: 0;
+  }
+
+  .k-hero-name {
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .k-hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-1) var(--k-space-3);
+    color: var(--k-text-2);
+    font-size: var(--k-text-xs);
+  }
+
+  .k-pips {
+    display: inline-flex;
+    gap: 5px;
+    padding-inline: 2px;
+  }
+
+  .k-pip {
+    inline-size: 7px;
+    block-size: 7px;
+    background: var(--k-line-strong);
+    transform: rotate(45deg);
+  }
+
+  .k-pip--on {
+    background: var(--k-accent);
+  }
+
+  .k-skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--k-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .k-skills li {
+    min-inline-size: 1.5rem;
+    padding-inline: var(--k-space-1);
+    border-radius: var(--k-radius-sm);
+    background: color-mix(in srgb, var(--k-info) 16%, transparent);
+    text-align: center;
+    font-weight: 600;
+  }
+
+  .k-hero-gear {
+    margin-block-start: var(--k-space-3);
+    border-radius: var(--k-radius-md);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: transparent;
+  }
+
+  .k-gear-name {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--k-space-2);
+  }
+
+  .k-gear-slot {
+    display: block;
+  }
+
+  .k-quality {
+    flex: none;
+    inline-size: 0.65rem;
+    block-size: 0.65rem;
+    border-radius: 2px;
+    background: var(--k-loss);
+  }
+
+  @media (min-width: 52rem) {
+    .k-player-hero {
+      grid-template-columns: minmax(16rem, 22rem) 1fr;
+      align-items: start;
+    }
+
+    .k-player-body {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+}
 /* Scout hub and the history component (Views/Shared/Components/History). Small on purpose: cards, rows, folds, the chart frame
    and the table do the work; this only lays the pieces out. */
 @layer k-pages {
