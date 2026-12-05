@@ -433,6 +433,31 @@
     }
   }
 }
+/* Page morphs: a same-origin navigation fades the old page into the new one instead of cutting. A list row's avatar and name
+   (named by js/k/transitions.js at the click) grow into the detail page's hero. Everything is off under reduced motion. */
+@view-transition {
+  navigation: auto;
+}
+
+@layer k-base {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: var(--k-dur-base);
+    animation-timing-function: var(--k-ease-out);
+  }
+
+  /* The shared elements travel a little slower than the page fade, so the eye can follow them. */
+  ::view-transition-group(*) {
+    animation-duration: var(--k-dur-slow);
+    animation-timing-function: var(--k-ease-out);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
 /* Shell: the page frame (_AppLayout). A slim glass top bar (brand, five destinations, tools) from 1024px; below that a floating
    glass pill tab bar with a More sheet. Everything sits on semantic tokens and logical properties, so Arabic mirrors for free. */
 @layer k-components {
@@ -2688,5 +2713,123 @@
 
   .k-chart-data-body {
     margin-block-start: var(--k-space-3);
+  }
+}
+/* Large titles that tuck away: a page's display title shrinks into a slim glass pill under the top bar over the first ~120px of
+   scroll. Without scroll-driven animations (or with reduced motion) nothing animates and there is no pill: the display title just
+   scrolls away and the shell's top bar is the always-shown compact bar. The pill is a decorative copy of the h1 (aria-hidden), so
+   there is still exactly one heading. */
+@layer k-components {
+  :root {
+    --k-title-bar-h: 2rem;
+    --k-title-tuck: 120px;
+  }
+
+  /* The pill hangs at a fixed offset, so the top bar gets a guaranteed height (border included, in rem so zoom and large text scale
+     both) instead of a minimum that wrapping content could exceed. */
+  .k-topbar {
+    block-size: var(--k-topbar-h);
+  }
+
+  .k-topbar-in {
+    block-size: 100%;
+  }
+
+  .k-title-bar {
+    display: none;
+    position: fixed;
+    inset-block-start: calc(var(--k-topbar-h) + var(--k-space-2));
+    inset-inline: 0;
+    z-index: calc(var(--k-z-nav) - 1);
+    inline-size: fit-content;
+    max-inline-size: calc(100% - var(--k-space-6));
+    block-size: var(--k-title-bar-h);
+    margin-inline: auto;
+    padding-inline: var(--k-space-4);
+    align-items: center;
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-pill);
+    background: var(--k-surface);
+    color: var(--k-text);
+    font-size: var(--k-text-sm);
+    font-weight: 600;
+    pointer-events: none;
+  }
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .k-title-bar {
+      background: var(--k-surface-glass);
+      -webkit-backdrop-filter: saturate(160%) blur(var(--k-blur));
+      backdrop-filter: saturate(160%) blur(var(--k-blur));
+    }
+  }
+
+  .k-title-bar-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @keyframes k-title-tuck-out {
+    to {
+      opacity: 0;
+      transform: translateY(calc(var(--k-space-2) * -1)) scale(0.92);
+    }
+  }
+
+  @keyframes k-title-tuck-in {
+    from {
+      opacity: 0;
+      transform: translateY(calc(var(--k-space-2) * -1));
+    }
+  }
+
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .k-title-bar {
+        display: flex;
+        animation: k-title-tuck-in linear both;
+        animation-timeline: scroll(root block);
+        animation-range: calc(var(--k-title-tuck) * 0.6) var(--k-title-tuck);
+      }
+
+      .k-page-header--tuck .k-page-title {
+        animation: k-title-tuck-out linear both;
+        animation-timeline: scroll(root block);
+        animation-range: 0 var(--k-title-tuck);
+      }
+    }
+  }
+}
+/* Reveal: the drawing half of js/k/reveal.js. The script only sets data-reveal-state on a [data-reveal="draw"] element once it
+   has marked its lines pathLength=1: "armed" hides the lines, "running" draws them in. Without the script (or under reduced
+   motion, where it does nothing) the state is never set and the lines are simply there. */
+@layer k-components {
+  /* The one length of a reveal: the draw below and the count in js/k/reveal.js (which never goes above 600ms). */
+  :root {
+    --k-reveal-ms: 600ms;
+  }
+
+  [data-reveal="draw"][data-reveal-state] :is(polyline, path)[pathLength] {
+    stroke-dasharray: 1 2;
+  }
+
+  [data-reveal="draw"][data-reveal-state="armed"] :is(polyline, path)[pathLength] {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+
+  [data-reveal="draw"][data-reveal-state="running"] :is(polyline, path)[pathLength] {
+    stroke-dashoffset: 0;
+    opacity: 1;
+    transition: stroke-dashoffset var(--k-reveal-ms) cubic-bezier(0.2, 0.7, 0.2, 1), opacity 80ms linear;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-reveal="draw"][data-reveal-state] :is(polyline, path)[pathLength] {
+      stroke-dasharray: none;
+      stroke-dashoffset: 0;
+      opacity: 1;
+    }
   }
 }
