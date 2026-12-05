@@ -447,13 +447,6 @@
     font-weight: 600;
   }
 
-  .k-bh-choice {
-    display: flex;
-    align-items: center;
-    gap: var(--k-space-2);
-    cursor: pointer;
-  }
-
   .k-bh-actions {
     display: flex;
     flex-wrap: wrap;

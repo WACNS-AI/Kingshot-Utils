@@ -60,17 +60,15 @@
     <div data-admin-errors="@string.Join(' ', Model.Errors)">
         @foreach (var e in Model.Errors)
         {
-            <k-card kind="solid">
                 <div class="k-notice k-notice--error" role="alert">
                     <span class="k-notice__dot" aria-hidden="true"></span>
                     <p class="k-notice__text">@L[$"Admin.BearHunt.Error.{e}"]@if (e == "numbers" && Model.BadLines.Count > 0) { <text>: </text><bdi dir="auto" data-bad-lines>@string.Join(", ", Model.BadLines)</bdi> }</p>
                 </div>
-            </k-card>
         }
     </div>
 }
 
-<div class="k-bh-stats" aria-label="@L["Admin.BearHunt.HuntTitle"]">
+<div class="k-bh-stats" role="group" aria-label="@L["Admin.BearHunt.HuntTitle"]">
     <k-card data-stat="expected"><partial name="K/_Stat" model='new KStatVm(L["BearHunt.Expected"].Value, N(s.Expected), null, 0, null)' /></k-card>
     <k-card data-stat="joined"><partial name="K/_Stat" model='new KStatVm(L["BearHunt.JoinedOfMarked"].Value, s.Marked == 0 ? L["NotAvailable"].Value : $"{N(s.Joined)} / {N(s.Marked)}", null, 0, null)' /></k-card>
     <k-card data-stat="damage"><partial name="K/_Stat" model='new KStatVm(L["BearHunt.TotalDamage"].Value, s.TotalDamage is null ? L["NotAvailable"].Value : Html.CompactNumber(s.TotalDamage).ToString(), null, 0, null)' /></k-card>
@@ -143,7 +141,7 @@
                     <td>
                         <div class="k-check k-bh-bare">
                             <input class="k-check-input" id="@(rowId)-expected" type="checkbox" form="entries-form" name="@(p).Expected" value="true" checked="@e.Expected" />
-                            <label class="k-check-label" for="@(rowId)-expected">@L["BearHunt.Expected"]: @who</label>
+                            <label class="k-check-label" for="@(rowId)-expected"><span class="k-sr">@L["BearHunt.Expected"]: @who</span></label>
                         </div>
                         <input type="hidden" form="entries-form" name="@(p).Expected" value="false" />
                     </td>
