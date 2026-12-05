@@ -6,60 +6,61 @@
     var filled = AdvisorFormView.Filled(a.Promotion?.SourceTier, a.Promotion?.TargetTier, a.Promotion?.Count, a.Promotion?.Bread, a.Promotion?.Wood, a.Promotion?.Stone, a.Promotion?.Iron, a.Promotion?.DurationMinutes, a.Promotion?.PointsPerTroop, a.Promotion?.CurrentPoints, a.Promotion?.TargetPoints, a.Promotion?.StartsUtc, a.Promotion?.EndsUtc);
     var open = AdvisorFormView.HasError(ViewData.ModelState, "Account.Promotion.TroopType", "Account.Promotion.SourceTier", "Account.Promotion.TargetTier", "Account.Promotion.Count", "Account.Promotion.Bread", "Account.Promotion.Wood", "Account.Promotion.Stone", "Account.Promotion.Iron", "Account.Promotion.DurationMinutes", "Account.Promotion.PointsPerTroop", "Account.Promotion.CurrentPoints", "Account.Promotion.TargetPoints", "Account.Promotion.StartsUtc", "Account.Promotion.EndsUtc", "Account.Promotion.ScoringConfirmed");
 }
-<details class="kc-panel kc-fold" id="advisor-promotion" open="@open">
-    <partial name="Kc/_FoldHead" model='(L["Advisor.Section.Promotion"].Value, (string?)L["Advisor.Fold.Filled", filled, 13].Value)' />
-    <div class="kc-fold-body kc-stack">
-        <p class="kc-panel-lede">@L["Advisor.Promotion.Help"]</p>
-        <div class="kc-form-grid">
-            <kc-field label="@L["Advisor.Field.Promotion.TroopType"].Value">
+@{
+    Func<object?, IHtmlContent> body =
+        @<div class="adv-stack">
+        <p class="adv-note">@L["Advisor.Promotion.Help"]</p>
+        <div class="adv-grid">
+            <k-field label="@L["Advisor.Field.Promotion.TroopType"].Value">
                 <select asp-for="Account.Promotion!.TroopType" asp-items="AdvisorFormView.Options<AdvisorTroopType>(L)"></select>
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.Promotion.SourceTier"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.Promotion.SourceTier"].Value">
                 <input asp-for="Account.Promotion!.SourceTier" type="number" min="0" step="1" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.Promotion.TargetTier"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.Promotion.TargetTier"].Value">
                 <input asp-for="Account.Promotion!.TargetTier" type="number" min="0" step="1" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.Promotion.Count"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.Promotion.Count"].Value">
                 <input asp-for="Account.Promotion!.Count" type="number" min="0" step="1" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.Promotion.Bread"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.Promotion.Bread"].Value">
                 <input asp-for="Account.Promotion!.Bread" type="number" min="0" step="1" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.Promotion.Wood"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.Promotion.Wood"].Value">
                 <input asp-for="Account.Promotion!.Wood" type="number" min="0" step="1" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.Promotion.Stone"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.Promotion.Stone"].Value">
                 <input asp-for="Account.Promotion!.Stone" type="number" min="0" step="1" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.Promotion.Iron"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.Promotion.Iron"].Value">
                 <input asp-for="Account.Promotion!.Iron" type="number" min="0" step="1" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.Promotion.DurationMinutes"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.Promotion.DurationMinutes"].Value">
                 <input asp-for="Account.Promotion!.DurationMinutes" type="number" min="0" step="1" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.Promotion.PointsPerTroop"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.Promotion.PointsPerTroop"].Value">
                 <input asp-for="Account.Promotion!.PointsPerTroop" type="number" min="0" step="1" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.Promotion.CurrentPoints"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.Promotion.CurrentPoints"].Value">
                 <input asp-for="Account.Promotion!.CurrentPoints" type="number" min="0" step="1" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.Promotion.TargetPoints"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.Promotion.TargetPoints"].Value">
                 <input asp-for="Account.Promotion!.TargetPoints" type="number" min="0" step="1" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.Promotion.StartsUtc"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.Promotion.StartsUtc"].Value">
                 <input asp-for="Account.Promotion!.StartsUtc" type="datetime-local" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.Promotion.EndsUtc"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.Promotion.EndsUtc"].Value">
                 <input asp-for="Account.Promotion!.EndsUtc" type="datetime-local" />
-            </kc-field>
-            <div class="kc-check kc-span-all">
-                <input asp-for="Account.Promotion!.ScoringConfirmed" class="kc-check-input" />
-                <label asp-for="Account.Promotion!.ScoringConfirmed" class="kc-check-label">@L["Advisor.Field.Promotion.ScoringConfirmed"]</label>
+            </k-field>
+            <div class="adv-span">
+                <k-check id="Account_Promotion_ScoringConfirmed" name="Account.Promotion.ScoringConfirmed" value="true" label="@L["Advisor.Field.Promotion.ScoringConfirmed"].Value" checked="@(Model.Account.Promotion?.ScoringConfirmed == true)" />
+                <input type="hidden" name="Account.Promotion.ScoringConfirmed" value="false" />
             </div>
         </div>
-        <div class="kc-form-actions">
-            <button type="submit" kc-button="primary">@L["Advisor.Save.Promotion"]</button>
+        <div class="adv-actions">
+            <k-button type="submit" kind="filled">@L["Advisor.Save.Promotion"]</k-button>
         </div>
-    </div>
-</details>
+        </div>;
+}
+<partial name="K/_Fold" model='new KFoldVm("advisor-promotion", L["Advisor.Section.Promotion"].Value, open, body(null), L["Advisor.Fold.Filled", filled, 13].Value)' />

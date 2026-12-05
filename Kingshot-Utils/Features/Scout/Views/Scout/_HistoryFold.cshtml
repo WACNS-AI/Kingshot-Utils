@@ -2,39 +2,14 @@
 @using Kingshot_Utils.Features.History
 @inject Kingshot_Utils.Features.Access.IAccessService Access
 @model HistoryFoldVm
-@{
-    // The fold is shown only when the visitor may see history. Closed, it holds a link that opens it (?open=history);
-    // the link keeps the rest of the query string (sort, dir, page) so the page does not lose its place.
-    // Encoded path: a tag such as A#B is stored as A%23B, and the decoded Path.Value would cut the link there.
-    var path = (Context.Request.PathBase + Context.Request.Path).ToUriComponent();
-    if (path.Length == 0)
-        path = "/";
-    string OpenHref()
-    {
-        var parts = Context.Request.Query
-            .Where(q => !string.Equals(q.Key, "open", StringComparison.Ordinal))
-            .SelectMany(q => q.Value.Select(v => $"{Uri.EscapeDataString(q.Key)}={Uri.EscapeDataString(v ?? string.Empty)}"))
-            .ToList();
-        parts.Add("open=history");
-        return path + "?" + string.Join("&", parts) + "#history";
-    }
-}
+@* The fold is shown only when the visitor may see history. Closed, K/_Fold holds a link that opens it (?open=history#history, the
+   rest of the query string kept); the history query runs only when it is open. It is self-contained: the old pages render it too. *@
 @if (await Access.CanAsync(HistoryFeatures.View, Context.RequestAborted))
 {
-    <details id="history" class="kc-panel kc-fold sc-fold" data-history-fold="@Model.Kind"@(Model.Open ? " open" : "")>
-        <summary class="kc-fold-head">
-            <span class="kc-fold-title">@L["Scout.Fold.History"]</span>
-        </summary>
-        <div class="kc-fold-body">
-            @if (Model.Open)
-            {
-                @await Component.InvokeAsync("History", new { kind = Model.Kind, governorId = Model.GovernorId, uid = Model.Uid, kid = Model.Kid, tag = Model.Tag, aid = Model.Aid })
-            }
-            else
-            {
-                <p class="kc-small">@L["Scout.History.Hint"]</p>
-                <a kc-button="ghost" class="sc-history-open" href="@OpenHref()" data-history-load>@L["Scout.History.Load"]</a>
-            }
-        </div>
-    </details>
+    var body = Model.Open
+        ? await Component.InvokeAsync("History", new { kind = Model.Kind, governorId = Model.GovernorId, uid = Model.Uid, kid = Model.Kid, tag = Model.Tag, aid = Model.Aid })
+        : HtmlString.Empty;
+    <div class="k-scout-history" data-history-fold="@Model.Kind">
+        <partial name="K/_Fold" model='new KFoldVm("history", L["Scout.Fold.History"].Value, Model.Open, body, null, "history")' />
+    </div>
 }

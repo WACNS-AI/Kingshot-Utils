@@ -6,64 +6,65 @@
     var filled = AdvisorFormView.Filled(a.Mill, a.Sawmill, a.Quarry, a.IronMine, a.Infirmary, a.Storehouse, a.Arena, a.Watchtower, a.Monument, a.GuardStation, a.DrillCamp, a.EnlistmentOffice, a.HeroHall, a.CourtOfJustice, a.WarAcademy, a.Barrier, a.DefenseTower, a.House);
     var open = AdvisorFormView.HasError(ViewData.ModelState, "Account.Mill", "Account.Sawmill", "Account.Quarry", "Account.IronMine", "Account.Infirmary", "Account.Storehouse", "Account.Arena", "Account.Watchtower", "Account.Monument", "Account.GuardStation", "Account.DrillCamp", "Account.EnlistmentOffice", "Account.HeroHall", "Account.CourtOfJustice", "Account.WarAcademy", "Account.Barrier", "Account.DefenseTower", "Account.House");
 }
-<details class="kc-panel kc-fold" id="advisor-city" open="@open">
-    <partial name="Kc/_FoldHead" model='(L["Advisor.Section.City"].Value, (string?)L["Advisor.Fold.Filled", filled, 18].Value)' />
-    <div class="kc-fold-body kc-stack">
-        <div class="kc-form-grid">
-            <kc-field label="@L["Advisor.Field.Mill"].Value">
+@{
+    Func<object?, IHtmlContent> body =
+        @<div class="adv-stack">
+        <div class="adv-grid">
+            <k-field label="@L["Advisor.Field.Mill"].Value">
                 <input asp-for="Account.Mill" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.Sawmill"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.Sawmill"].Value">
                 <input asp-for="Account.Sawmill" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.Quarry"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.Quarry"].Value">
                 <input asp-for="Account.Quarry" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.IronMine"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.IronMine"].Value">
                 <input asp-for="Account.IronMine" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.Infirmary"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.Infirmary"].Value">
                 <input asp-for="Account.Infirmary" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.Storehouse"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.Storehouse"].Value">
                 <input asp-for="Account.Storehouse" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.Arena"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.Arena"].Value">
                 <input asp-for="Account.Arena" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.Watchtower"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.Watchtower"].Value">
                 <input asp-for="Account.Watchtower" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.Monument"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.Monument"].Value">
                 <input asp-for="Account.Monument" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.GuardStation"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.GuardStation"].Value">
                 <input asp-for="Account.GuardStation" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.DrillCamp"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.DrillCamp"].Value">
                 <input asp-for="Account.DrillCamp" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.EnlistmentOffice"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.EnlistmentOffice"].Value">
                 <input asp-for="Account.EnlistmentOffice" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.HeroHall"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.HeroHall"].Value">
                 <input asp-for="Account.HeroHall" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.CourtOfJustice"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.CourtOfJustice"].Value">
                 <input asp-for="Account.CourtOfJustice" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.WarAcademy"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.WarAcademy"].Value">
                 <input asp-for="Account.WarAcademy" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.Barrier"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.Barrier"].Value">
                 <input asp-for="Account.Barrier" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.DefenseTower"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.DefenseTower"].Value">
                 <input asp-for="Account.DefenseTower" />
-            </kc-field>
-            <kc-field label="@L["Advisor.Field.House"].Value">
+            </k-field>
+            <k-field label="@L["Advisor.Field.House"].Value">
                 <input asp-for="Account.House" />
-            </kc-field>
+            </k-field>
         </div>
-    </div>
-</details>
+        </div>;
+}
+<partial name="K/_Fold" model='new KFoldVm("advisor-city", L["Advisor.Section.City"].Value, open, body(null), L["Advisor.Fold.Filled", filled, 18].Value)' />

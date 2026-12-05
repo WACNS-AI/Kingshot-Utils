@@ -350,29 +350,6 @@ a.chip::after {
 
 /* History: changes, trend lines and the watch form (history, watchlist and Bear Hunt partials). */
 /* Trend lines are drawn on the server; time runs left to right in both languages (the SVG is dir="ltr"). */
-.history-changes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 24px;
-  margin: 8px 0 12px;
-}
-
-.history-changes > div {
-  display: flex;
-  flex-direction: column;
-}
-
-.history-changes dt {
-  color: var(--ks-text-mute);
-  font-size: var(--ks-text-xs);
-  font-weight: 600;
-}
-
-.history-changes dd {
-  margin: 0;
-  font-size: var(--ks-text-md);
-}
-
 .trend {
   margin: 0;
 }

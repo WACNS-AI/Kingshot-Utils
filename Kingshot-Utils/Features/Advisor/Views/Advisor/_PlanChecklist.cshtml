@@ -3,35 +3,31 @@
 @{
     var plan = Model.Plan;
 }
-<section class="kc-panel" aria-labelledby="advisor-checklist-title">
-    <header class="kc-panel-head">
-        <h3 class="kc-panel-title" id="advisor-checklist-title">@L["Advisor.Plan.Checklist"]</h3>
-    </header>
-    <div class="kc-stack">
-        @if (plan.Steps.Length > 0)
-        {
-            <ul class="kc-advisor-checklist">
-                @foreach (var step in plan.Steps)
-                {
-                    <li>
-                        <span>@step.Label</span>
-                        @if (step.Done)
-                        {
-                            <span class="kc-chip kc-chip--win">@L["Advisor.Plan.Complete"]</span>
-                        }
-                        else
-                        {
-                            <span class="kc-chip kc-chip--mute">@L["Advisor.Plan.Pending"]</span>
-                        }
-                    </li>
-                }
-            </ul>
-        }
-        @if (plan.Shortfalls.Length > 0)
-        {
-            <h4 class="kc-panel-title">@L["Advisor.Plan.Tc26Shortfall"]</h4>
-            <p class="kc-small">@L["Advisor.Plan.Tc26ShortfallNote"]</p>
-            <partial name="_Shortfalls" model="plan.Shortfalls" />
-        }
-    </div>
-</section>
+<k-card class="adv-stack" aria-labelledby="advisor-checklist-title" role="region">
+    <h3 class="adv-subtitle" id="advisor-checklist-title">@L["Advisor.Plan.Checklist"]</h3>
+    @if (plan.Steps.Length > 0)
+    {
+        <ul class="adv-checklist">
+            @foreach (var step in plan.Steps)
+            {
+                <li>
+                    <span>@step.Label</span>
+                    @if (step.Done)
+                    {
+                        <span class="k-badge k-badge--win">@L["Advisor.Plan.Complete"]</span>
+                    }
+                    else
+                    {
+                        <span class="k-badge">@L["Advisor.Plan.Pending"]</span>
+                    }
+                </li>
+            }
+        </ul>
+    }
+    @if (plan.Shortfalls.Length > 0)
+    {
+        <h4 class="adv-subtitle">@L["Advisor.Plan.Tc26Shortfall"]</h4>
+        <p class="adv-note">@L["Advisor.Plan.Tc26ShortfallNote"]</p>
+        <partial name="_Shortfalls" model="plan.Shortfalls" />
+    }
+</k-card>

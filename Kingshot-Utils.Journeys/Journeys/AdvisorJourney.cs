@@ -61,7 +61,7 @@ public sealed class AdvisorJourney(JourneySite site, Browser browser)
                         new PageAddStyleTagOptions
                         {
                             Content =
-                                ".tabbar { position: sticky !important; top: auto !important; bottom: auto !important; } .shell { position: static !important; }",
+                                ".k-tabbar, .k-topbar { position: static !important; }",
                         }
                     );
                     await journey.Page.ScreenshotAsync(
@@ -70,7 +70,7 @@ public sealed class AdvisorJourney(JourneySite site, Browser browser)
                             Path = Path.Combine(folder, $"advisor-results-{width}-{language}.png"),
                             FullPage = true,
                             Animations = ScreenshotAnimations.Disabled,
-                            Mask = [journey.Page.Locator(".clock"), journey.Page.Locator("time[data-local]")],
+                            Mask = [journey.Page.Locator(".k-clock"), journey.Page.Locator("time[data-local]")],
                         }
                     );
                     // The same page with every section unfolded, to check the fields, the troops grid and the buttons.
@@ -81,7 +81,7 @@ public sealed class AdvisorJourney(JourneySite site, Browser browser)
                             Path = Path.Combine(folder, $"advisor-form-open-{width}-{language}.png"),
                             FullPage = true,
                             Animations = ScreenshotAnimations.Disabled,
-                            Mask = [journey.Page.Locator(".clock"), journey.Page.Locator("time[data-local]")],
+                            Mask = [journey.Page.Locator(".k-clock"), journey.Page.Locator("time[data-local]")],
                         }
                     );
                 }
