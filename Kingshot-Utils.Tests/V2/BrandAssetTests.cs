@@ -51,4 +51,30 @@ public class BrandAssetTests
         var sizes = Enumerable.Range(0, count).Select(i => (int)b[6 + i * 16]).Order().ToArray();
         Assert.Equal([16, 32, 48], sizes);
     }
+
+    private static readonly string[] Svgs = ["mark.svg", "mark-on-dark.svg", "favicon.svg"];
+
+    private static string[] Ids(string file) =>
+        Regex.Matches(File.ReadAllText(Path.Combine(KDir, file)), @"\sid=""([^""]+)""").Select(m => m.Groups[1].Value).ToArray();
+
+    [Fact]
+    public void Svg_ids_are_unique_across_the_three_files()
+    {
+        var all = Svgs.SelectMany(Ids).ToArray();
+        Assert.Equal(all.Length, all.Distinct().Count());
+    }
+
+    [Theory]
+    [InlineData("mark.svg")]
+    [InlineData("mark-on-dark.svg")]
+    [InlineData("favicon.svg")]
+    public void Svg_references_resolve_within_the_file(string file)
+    {
+        var ids = Ids(file);
+        var text = File.ReadAllText(Path.Combine(KDir, file));
+        var refs = Regex.Matches(text, @"url\(#([^)]+)\)").Select(m => m.Groups[1].Value)
+            .Concat(Regex.Matches(text, @"aria-labelledby=""([^""]+)""").Select(m => m.Groups[1].Value)).ToArray();
+        Assert.NotEmpty(refs);
+        Assert.All(refs, r => Assert.Contains(r, ids));
+    }
 }

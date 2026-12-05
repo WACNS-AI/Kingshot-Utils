@@ -1,4 +1,5 @@
-# Rebuilds the Kingdom Command brand rasters from their SVG sources.
+# Rebuilds the Kingdom Command v2 brand rasters from their SVG sources.
+# NOTE: Kingshot-Utils/wwwroot/img/brand is FROZEN (old identity, kept until Wave 4, no longer regenerated). This writes img/k only.
 #
 # Sources (edit these, then run this script):
 #   Kingshot-Utils/wwwroot/img/k/mark.svg, mark-on-dark.svg, favicon.svg  (crest)
@@ -9,9 +10,9 @@
 #
 # Tools (installed into %TEMP%\kc-brand-build, nothing is added to the repo):
 #   Node 18+ with npm:  @resvg/resvg-js@2 renders SVG to PNG.
-#   Python 3.11+:       pillow builds the ICO; fonttools + brotli convert the OFL woff2 fonts to TTF,
-#                       because the rasteriser reads TTF/OTF only. The text in og-default.svg uses
-#                       Cinzel and Readex Pro from wwwroot/fonts.
+#   Python 3.11+:       pillow builds the ICO; fonttools + brotli convert the OFL woff2 wordmark font to TTF,
+#                       because the rasteriser reads TTF/OTF only. og-default.svg uses Readex Pro from
+#                       wwwroot/fonts; to switch face change $wordmarkWoff2 / $wordmarkFamily below.
 #
 # Usage (from the repo root):  powershell -ExecutionPolicy Bypass -File scripts/brand/render.ps1
 $ErrorActionPreference = 'Stop'
@@ -26,13 +27,13 @@ try {
         npm install '@resvg/resvg-js@2'
     }
     python -m pip install --quiet pillow fonttools brotli
-    python -m fontTools.ttLib.woff2 decompress -o (Join-Path $work 'cinzel.ttf') (Join-Path $fonts 'Cinzel-Variable.woff2')
-    python -m fontTools.ttLib.woff2 decompress -o (Join-Path $work 'readex.ttf') (Join-Path $fonts 'ReadexPro-Variable.woff2')
+    $wordmarkWoff2 = 'ReadexPro-Variable.woff2'; $wordmarkFamily = 'Readex Pro'
+    python -m fontTools.ttLib.woff2 decompress -o (Join-Path $work 'wordmark.ttf') (Join-Path $fonts $wordmarkWoff2)
 
     # PNGs (crest at 62% of the canvas on #000000) and the OG card; ICO frames go to $work\png.
     $env:NODE_PATH = Join-Path $work 'node_modules'
     $env:KC_SCRATCH = $work
-    node (Join-Path $PSScriptRoot 'render.cjs') $repo $work
+    node (Join-Path $PSScriptRoot 'render.cjs') $repo (Join-Path $work 'wordmark.ttf') $wordmarkFamily
     if ($LASTEXITCODE -ne 0) { throw "render.cjs failed" }
 
     # Multi-size ICO from the 16/32/48 frames, then compress the OG card.

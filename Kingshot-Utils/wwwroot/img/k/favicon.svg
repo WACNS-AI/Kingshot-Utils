@@ -1,12 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 72" role="img" aria-labelledby="t">
-  <title id="t">Kingdom Command</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 72" role="img" aria-labelledby="kfv-t">
+  <title id="kfv-t">Kingdom Command</title>
   <defs>
-    <linearGradient id="rim" x1="6" y1="2" x2="58" y2="70" gradientUnits="userSpaceOnUse">
+    <linearGradient id="kfv-rim" x1="6" y1="2" x2="58" y2="70" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="0.5" stop-color="#a9b5d6"/>
       <stop offset="1" stop-color="#8b97bd"/>
     </linearGradient>
+    <linearGradient id="kfv-face" x1="14" y1="8" x2="50" y2="66" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3b4a9a"/>
+      <stop offset="1" stop-color="#1c2560"/>
+    </linearGradient>
   </defs>
-  <path d="M32 2 L61 12 V42 C61 54 47 63 32 70 C17 63 3 54 3 42 V12 Z" fill="url(#rim)"/>
-  <path d="M18 17 H26.5 V30 L38 17 H48 L33.5 33 L49 51 H39 L28.5 38.5 L26.5 40.5 V51 H18 Z" fill="#0a0d1c"/>
+  <path d="M32 2 L61 12 V42 C61 54 47 63 32 70 C17 63 3 54 3 42 V12 Z" fill="url(#kfv-rim)"/>
+  <path d="M32 6.6 L57 15.2 V41.4 C57 51.6 44.6 59.4 32 65.4 C19.4 59.4 7 51.6 7 41.4 V15.2 Z" fill="url(#kfv-face)"/>
+  <path d="M18 17 H26.5 V30 L38 17 H48 L33.5 33 L49 51 H39 L28.5 38.5 L26.5 40.5 V51 H18 Z" fill="#ffffff"/>
 </svg>
