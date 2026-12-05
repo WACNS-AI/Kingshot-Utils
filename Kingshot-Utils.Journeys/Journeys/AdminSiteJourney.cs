@@ -62,7 +62,7 @@ public sealed class AdminSiteJourney(JourneySite site, Browser browser)
                         : (0, 0);
                     Assert.True(
                         scroll <= inner,
-                        $"{path} at {width}px in {language}: scrollWidth {scroll} is wider than the window {inner}"
+                        $"{path} at {width}px in {language}: scrollWidth {scroll} is wider than the window {inner} ({await journey.WideElementsAsync()})"
                     );
                 }
 
