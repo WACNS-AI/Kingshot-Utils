@@ -20,6 +20,15 @@ public static class SiteCss
         return sb.ToString();
     }
 
+    /// <summary>The same readable stylesheet from a folder: every *.css in it, in ordinal file-name order (no order file), same header, LF.</summary>
+    public static string ConcatFolder(string dir)
+    {
+        var sb = new StringBuilder(Header);
+        foreach (var file in Directory.GetFiles(dir, "*.css").OrderBy(f => Path.GetFileName(f), StringComparer.Ordinal))
+            sb.Append(File.ReadAllText(file).Replace("\r\n", "\n"));
+        return sb.ToString();
+    }
+
     /// <summary>
     /// The served stylesheet: <paramref name="css"/> without comments and without the whitespace CSS does not need.
     /// Conservative on purpose: text inside strings is copied as is, a run of whitespace becomes one space, and a space is
@@ -88,9 +97,12 @@ public class BuildSiteCss : Microsoft.Build.Utilities.Task
     [Microsoft.Build.Framework.Required]
     public string MinifiedFile { get; set; }
 
+    /// <summary>True when SourceDir is a folder of NN-*.css files built with ConcatFolder instead of an _order.txt list.</summary>
+    public bool FromFolder { get; set; }
+
     public override bool Execute()
     {
-        var text = SiteCss.Concat(SourceDir);
+        var text = FromFolder ? SiteCss.ConcatFolder(SourceDir) : SiteCss.Concat(SourceDir);
         WriteIfChanged(OutputFile, text);
         WriteIfChanged(MinifiedFile, SiteCss.Minify(text));
         return true;

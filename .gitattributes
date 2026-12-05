@@ -4,3 +4,8 @@
 Kingshot-Utils/wwwroot/css/site.css text eol=lf
 Kingshot-Utils/wwwroot/css/src/* text eol=lf
 Kingshot-Utils/wwwroot/css/site.min.css text eol=lf
+Kingshot-Utils/wwwroot/css/v2/**/*.css text eol=lf
+Kingshot-Utils/wwwroot/css/app.css text eol=lf
+Kingshot-Utils/wwwroot/css/app.min.css text eol=lf
+Kingshot-Utils/wwwroot/css/admin.css text eol=lf
+Kingshot-Utils/wwwroot/css/admin.min.css text eol=lf

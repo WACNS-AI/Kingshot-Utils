@@ -15,6 +15,7 @@ using Kingshot_Utils.Features.Kvk;
 using Kingshot_Utils.Features.Plans;
 using Kingshot_Utils.Features.Refresh;
 using Kingshot_Utils.Features.Scout;
+using Kingshot_Utils.Features.Theming;
 using Kingshot_Utils.Localization;
 using Kingshot_Utils.MightPulse;
 using Kingshot_Utils.Platform;
@@ -57,6 +58,7 @@ services.AddSiteForwardedHeaders(builder.Configuration);
 services.AddAccounts();
 services.AddPlans();
 services.AddAdvisor();
+services.AddTheming();
 
 // History's job starts before the platform's maintenance jobs, so it is registered first.
 services.AddHistory();
