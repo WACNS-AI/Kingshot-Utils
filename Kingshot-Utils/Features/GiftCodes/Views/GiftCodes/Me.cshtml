@@ -25,9 +25,8 @@
 
 @{
     Func<object?, IHtmlContent> back = @<k-button kind="glass" size="sm" href="/gift-codes">@L["GiftCodes.Me.BackToList"]</k-button>;
-    // The remove question and its form, inside a fold that starts closed: removing the ID asks first.
+    // The remove form sits inside a k-confirm: removing the ID asks first (the question is the help text).
     Func<object?, IHtmlContent> removeBody = @<text>
-        <p class="k-gifts__note">@L["GiftCodes.Me.RemoveHelp"]</p>
         <form method="post" action="/gift-codes/me/remove">
             @Html.AntiForgeryToken()
             <input type="hidden" name="governorId" value="@p?.GovernorId" />
@@ -162,7 +161,9 @@ else
     }
 
     <div data-me-remove-fold>
-        <partial name="K/_Fold" model='new KFoldVm("gift-me-remove", L["GiftCodes.Me.RemoveTitle"].Value!, false, removeBody(null))' />
+        <k-confirm trigger="@L["GiftCodes.Me.RemoveTitle"].Value" question="@L["GiftCodes.Me.RemoveHelp"].Value">
+            @removeBody(null)
+        </k-confirm>
     </div>
 }
 </div>
