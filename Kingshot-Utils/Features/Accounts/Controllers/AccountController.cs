@@ -161,19 +161,7 @@ public sealed class AccountController(
         {
             if (await preferences.GetThemeAsync(userId, ct) is { } saved)
             {
-                Response.Cookies.Append(
-                    ThemeResolver.CookieName,
-                    ThemeIds.ToAttr(saved),
-                    new CookieOptions
-                    {
-                        Expires = DateTimeOffset.UtcNow.AddYears(1),
-                        IsEssential = true,
-                        HttpOnly = true,
-                        Secure = Request.IsHttps,
-                        SameSite = SameSiteMode.Lax,
-                        Path = "/",
-                    }
-                );
+                ThemeCookie.Write(Response, Request, saved);
             }
         }
         catch (Exception ex) when (ex is not OperationCanceledException)

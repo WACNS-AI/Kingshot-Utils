@@ -10,7 +10,7 @@ namespace Kingshot_Utils.Features.Theming;
 /// </summary>
 public sealed class ThemeResolver(SafeSiteSettings settings, IUserPreferenceStore preferences) : IThemeResolver
 {
-    public const string CookieName = "k_theme";
+    public const string CookieName = ThemeCookie.Name;
 
     public async Task<ThemeId> ResolveAsync(HttpContext ctx, CancellationToken ct)
     {

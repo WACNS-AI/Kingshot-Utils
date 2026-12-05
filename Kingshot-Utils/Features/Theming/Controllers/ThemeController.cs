@@ -18,19 +18,7 @@ public sealed class ThemeController(SafeSiteSettings settings, IUserPreferenceSt
             return BadRequest();
         }
 
-        Response.Cookies.Append(
-            ThemeResolver.CookieName,
-            ThemeIds.ToAttr(id),
-            new CookieOptions
-            {
-                Expires = DateTimeOffset.UtcNow.AddYears(1),
-                IsEssential = true,
-                HttpOnly = true,
-                Secure = Request.IsHttps,
-                SameSite = SameSiteMode.Lax,
-                Path = "/",
-            }
-        );
+        ThemeCookie.Write(Response, Request, id);
 
         if (visitor.UserId is { } userId)
         {
