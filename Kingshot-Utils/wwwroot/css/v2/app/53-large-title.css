@@ -60,10 +60,13 @@
     }
   }
 
+  /* The pill's own style is hidden; the animation only ever reveals it. So whenever the scroll timeline is not running (a full-page
+     screenshot that grows the viewport until nothing scrolls, a page too short to scroll) the pill stays hidden instead of
+     sitting on top of the large title. */
   @keyframes k-title-tuck-in {
-    from {
-      opacity: 0;
-      transform: translateY(calc(var(--k-space-2) * -1));
+    to {
+      opacity: 1;
+      transform: none;
     }
   }
 
@@ -71,6 +74,8 @@
     @media (prefers-reduced-motion: no-preference) {
       .k-title-bar {
         display: flex;
+        opacity: 0;
+        transform: translateY(calc(var(--k-space-2) * -1));
         animation: k-title-tuck-in linear both;
         animation-timeline: scroll(root block);
         animation-range: calc(var(--k-title-tuck) * 0.6) var(--k-title-tuck);
