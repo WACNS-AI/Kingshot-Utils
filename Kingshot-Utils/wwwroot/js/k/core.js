@@ -275,7 +275,7 @@ pops.forEach((pop) => {
 });
 
 // --- Escape: one press backs out of one thing, the innermost. An open menu is closed by the browser itself (nothing else closes
-// with it); then a confirm (details.kc-confirm, delegated so swapped-in ones work): the one holding the focus, else the last one
+// with it); then a confirm (details.kc-confirm or details.k-confirm, delegated so swapped-in ones work): the one holding the focus, else the last one
 // open. Focus goes back to the confirm's button. An Escape another script already used is left alone. ---
 const popoverOpen = (pop) => {
     try {
@@ -292,7 +292,7 @@ document.addEventListener("keydown", (e) => {
     if (Array.prototype.some.call(pops, (pop) => popoverOpen(pop))) {
         return;
     }
-    const open = Array.prototype.slice.call(document.querySelectorAll("details.kc-confirm[open]"));
+    const open = Array.prototype.slice.call(document.querySelectorAll("details.kc-confirm[open], details.k-confirm[open]"));
     const confirm = open.find((c) => c.contains(document.activeElement)) || open[open.length - 1];
     if (confirm) {
         const hadFocus = confirm.contains(document.activeElement);

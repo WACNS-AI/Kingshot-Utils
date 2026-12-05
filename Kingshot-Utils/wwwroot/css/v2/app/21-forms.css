@@ -157,6 +157,13 @@
     transition: transform var(--k-dur-fast) var(--k-ease-out);
   }
 
+  /* The tick is a bottom and a start border turned -45deg: right to left the start border is the right one and the tick would
+     read mirrored, so there the bottom and the END border make it (the left one). */
+  .k-check-input:dir(rtl)::before {
+    border-inline-start: 0;
+    border-inline-end: 2px solid var(--k-on-accent);
+  }
+
   .k-check-input:checked {
     border-color: var(--k-accent);
     background-color: var(--k-accent);

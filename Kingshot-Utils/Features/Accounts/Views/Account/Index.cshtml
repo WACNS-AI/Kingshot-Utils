@@ -1,6 +1,10 @@
+@using System.Globalization
 @using Kingshot_Utils.Features.Plans
 @using Kingshot_Utils.Features.Accounts
+@using Kingshot_Utils.Features.Theming
 @using Kingshot_Utils.Paging
+@inject Kingshot_Utils.Localization.SafeSiteSettings SafeSettings
+@inject IThemeResolver Themes
 @model AccountModel
 @{
     ViewData["Title"] = L["Account.Title"].Value;
@@ -11,258 +15,261 @@
         || Context.Request.Query.ContainsKey("claims")
         || Model.Done is "claimed" or "withdrawn";
     var planEnds = Model.PlanEndsUtc;
+    string Kid(int kid) => kid.ToString(CultureInfo.InvariantCulture);
+    var notSet = L["Kc7.Account.Summary.NotSet"].Value;
+
+    // The theme the visitor has now and the ones the owner offers (Automatic first, then the enabled ones in the usual order).
+    var site = await SafeSettings.GetAsync(Context.RequestAborted);
+    var currentTheme = await Themes.ResolveAsync(Context, Context.RequestAborted);
+    var themeChoices = ThemeIds.All.Where(t => ThemeResolver.IsAllowed(site, t)).ToList();
+
+    var homeValue = Model.Home is { } h
+        ? Kid(h.Kid) + (h.Tag is null ? "" : " · " + h.Tag)
+        : Model.SiteHomeKid is { } s ? Kid(s) : notSet;
+
+    Func<object?, IHtmlContent> claimsBody =
+        @<div class="k-account-stack">
+            <ul class="k-claims">
+                @foreach (var c in Model.Claims)
+                {
+                    var status = c.Status.ToString().ToLowerInvariant();
+                    <li class="k-claim" data-claim="@c.Id" data-claim-status="@status">
+                        <p class="k-claim-head">
+                            <strong dir="ltr" class="k-num">@c.GovernorId</strong>
+                            <span class="k-chip">@L[$"Account.Claims.Status.{status}"]</span>
+                        </p>
+                        @if (c.Status == GovernorClaimStatus.Open)
+                        {
+                            <p class="k-account-help">@L["Account.Claims.SendCode", Model.ContactGovernorId ?? ""]</p>
+                            <code class="k-code" dir="ltr" data-claim-code>@c.Code</code>
+                            <p class="k-account-help">@L["Account.Claims.Waiting"]</p>
+                            <k-confirm trigger="@L["Account.Claims.Withdraw"].Value" question="@L["Account.Claims.Withdraw.Ask"].Value">
+                                <form method="post" action="/account/claim/@c.Id/withdraw">
+                                    @Html.AntiForgeryToken()
+                                    <k-button type="submit" kind="glass" size="sm" class="k-danger" data-claim-withdraw>@L["Account.Claims.Withdraw"]</k-button>
+                                </form>
+                            </k-confirm>
+                        }
+                        else if (c.DecisionNote is { } why)
+                        {
+                            <p class="k-account-help" dir="auto">@why</p>
+                        }
+                    </li>
+                }
+            </ul>
+            <partial name="K/_Pager" model='PagerVm.For(Model.ClaimsPage, "claims")' />
+        </div>;
 }
 
-<div class="kc-stack">
-    <section class="kc-hero kc7-acct-hero" aria-labelledby="acct-hero-title">
-        @{
-            Func<object?, IHtmlContent> avatar = @<partial name="_Avatar" model="@((user.DisplayName, user.AvatarUrl, "lg"))"/>;
-            Func<object?, IHtmlContent> email =
-                @<text>
-                    @if (user.Email is not null)
-                    {
-                        <p class="kc-small kc7-email">
-                            <span dir="ltr">@user.Email</span>
-                            <span class="kc-chip">@L[user.EmailVerified ? "Account.Email.Verified" : "Account.Email.Unverified"]</span>
-                        </p>
-                    }
-                    else
-                    {
-                        <p class="kc-small">@L["Account.Email.None"]</p>
-                    }
-                </text>;
-        }
-        <partial name="Kc/_PageHeader" model='new PageHeaderVm(user.DisplayName) { TitleId = "acct-hero-title", TitleDir = "auto", Eyebrow = L["Kc7.Account.Eyebrow"].Value, Media = avatar(null), Below = email(null) }' />
+<div class="k-account-stack">
+    <partial name="K/_PageHeader" model='new KPageHeaderVm(user.DisplayName, L["Kc7.Account.Eyebrow"].Value)' />
 
-        <dl class="kc-stats">
-            <div class="kc-stat">
-                <dt class="kc-stat-label">@L["Kc7.Account.Summary.Player"]</dt>
-                @if (Model.Player is { } summaryPlayer)
+    <k-card kind="hero" class="k-account-hero">
+        <div class="k-account-who">
+            <partial name="K/_Avatar" model="new KAvatarVm(user.AvatarUrl, user.DisplayName, 64)" />
+            <div class="k-account-contact">
+                @if (user.Email is not null)
                 {
-                    <dd class="kc-stat-value"><a href="/players/@summaryPlayer.GovernorId" dir="ltr">@summaryPlayer.GovernorId</a></dd>
+                    <p><span dir="ltr">@user.Email</span></p>
+                    <span class="k-chip">@L[user.EmailVerified ? "Account.Email.Verified" : "Account.Email.Unverified"]</span>
                 }
                 else
                 {
-                    <dd class="kc-stat-value is-missing">@L["Kc7.Account.Summary.NotSet"]</dd>
+                    <p>@L["Account.Email.None"]</p>
                 }
             </div>
-            <div class="kc-stat">
-                <dt class="kc-stat-label">@L["Kc7.Account.Summary.Home"]</dt>
-                @if (Model.Home is { } summaryHome)
-                {
-                    <dd class="kc-stat-value">
-                        <span dir="ltr">@summaryHome.Kid.ToString(System.Globalization.CultureInfo.InvariantCulture)</span>
-                    </dd>
-                    @if (summaryHome.Tag is not null)
-                    {
-                        <dd class="kc-stat-note" dir="auto">@summaryHome.Tag</dd>
-                    }
-                }
-                else if (Model.SiteHomeKid is { } summarySite)
-                {
-                    <dd class="kc-stat-value"><span dir="ltr">@summarySite.ToString(System.Globalization.CultureInfo.InvariantCulture)</span></dd>
-                }
-                else
-                {
-                    <dd class="kc-stat-value is-missing">@L["Kc7.Account.Summary.NotSet"]</dd>
-                }
-            </div>
-            <div class="kc-stat">
-                <dt class="kc-stat-label">@L["Kc7.Account.Summary.Plan"]</dt>
-                <dd class="kc-stat-value"><span dir="auto">@Model.Plan.Name</span></dd>
+        </div>
+        <div class="k-account-stats">
+            @{
+                var playerStat = new KStatVm(L["Kc7.Account.Summary.Player"].Value, Model.Player?.GovernorId ?? notSet, null, 0, null);
+            }
+            @if (Model.Player is { } statPlayer)
+            {
+                <div class="k-account-stat k-account-stat--link">
+                    <partial name="K/_Stat" model="playerStat" />
+                    @* The whole stat is the link: an empty anchor stretched over it, with its own name and left-to-right id. *@
+                    <a class="k-account-stat-cover" dir="ltr" href="/players/@statPlayer.GovernorId" aria-label="@(L["Account.Player.Linked"].Value) @statPlayer.GovernorId"></a>
+                </div>
+            }
+            else
+            {
+                <partial name="K/_Stat" model="playerStat" />
+            }
+            <partial name="K/_Stat" model='new KStatVm(L["Kc7.Account.Summary.Home"].Value, homeValue, null, 0, null)' />
+            <div class="k-account-stat">
+                <partial name="K/_Stat" model='new KStatVm(L["Kc7.Account.Summary.Plan"].Value, Model.Plan.Name, null, 0, null)' />
                 @if (planEnds is { } summaryEnds)
                 {
-                    <dd class="kc-stat-note" dir="ltr">@summaryEnds.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)</dd>
+                    <p class="k-account-help" dir="ltr">@summaryEnds.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</p>
                 }
             </div>
-        </dl>
-    </section>
+        </div>
+    </k-card>
 
     @if (Model.Done is { } done)
     {
-        <div class="notice notice--info" role="status" data-account-done="@done">
-            <span class="notice-swatch" aria-hidden="true"></span>
-            <p class="notice-text">@L[$"Account.Done.{done}"]</p>
-        </div>
+        <div data-account-done="@done"><partial name="K/_Notice" model='new KNoticeVm("info", L[$"Account.Done.{done}"].Value, null)' /></div>
     }
 
     @if (Model.Error is { } error)
     {
-        <div class="notice notice--error" role="alert" data-account-error="@error">
-            <span class="notice-swatch" aria-hidden="true"></span>
-            <p class="notice-text">@L[$"Account.Error.{error}"]</p>
-        </div>
+        <div data-account-error="@error"><partial name="K/_Notice" model='new KNoticeVm("error", L[$"Account.Error.{error}"].Value, null)' /></div>
     }
 
-    <section id="acct-player" class="kc-panel kc-stack" aria-labelledby="acct-player-title" data-account-player="@(Model.Player is null ? "none" : "linked")">
-        <header class="kc-panel-head"><h2 id="acct-player-title" class="kc-panel-title">@L["Account.Player.Title"]</h2></header>
+    <section id="acct-player" class="k-card k-account-sec" aria-labelledby="acct-player-title" data-account-player="@(Model.Player is null ? "none" : "linked")">
+        <h2 id="acct-player-title" class="k-account-title">@L["Account.Player.Title"]</h2>
         @foreach (var moved in Model.MovedAway)
         {
-            <div class="notice notice--warn" role="status" data-account-player-moved="@moved.GovernorId">
-                <span class="notice-swatch" aria-hidden="true"></span>
-                <p class="notice-text">@L["Account.Player.MovedAway", moved.GovernorId]</p>
-            </div>
+            <div data-account-player-moved="@moved.GovernorId"><partial name="K/_Notice" model='new KNoticeVm("warn", L["Account.Player.MovedAway", moved.GovernorId].Value, null)' /></div>
         }
         @if (Model.HeldId is { } heldId)
         {
-            <div class="notice notice--info" data-account-player-held="@heldId">
-                <span class="notice-swatch" aria-hidden="true"></span>
-                <p class="notice-text">
-                    @if (Model.ClaimsOpen)
-                    {
-                        <a href="/account/claim?id=@heldId" data-account-claim-link>@L["Account.Player.ClaimIt"]</a>
-                        <span>@L["Account.Player.Contact"]</span> <span dir="ltr" class="num">@Model.ContactGovernorId</span>
-                    }
-                    else
-                    {
-                        @L["Account.Player.ClaimsClosed"]
-                    }
-                </p>
+            <div class="k-account-held" data-account-player-held="@heldId">
+                @if (Model.ClaimsOpen)
+                {
+                    @* The notice carries a number in its own left-to-right span, so it is the notice's markup rather than its plain-text model. *@
+                    <div class="k-notice k-notice--info" role="status">
+                        <span class="k-notice__dot" aria-hidden="true"></span>
+                        <p class="k-notice__text">@L["Account.Player.Contact"] <span dir="ltr" class="k-num">@Model.ContactGovernorId</span></p>
+                    </div>
+                    <k-button kind="glass" size="sm" href="/account/claim?id=@heldId" data-account-claim-link>@L["Account.Player.ClaimIt"]</k-button>
+                }
+                else
+                {
+                    <partial name="K/_Notice" model='new KNoticeVm("info", L["Account.Player.ClaimsClosed"].Value, null)' />
+                }
             </div>
         }
         @if (Model.Player is { } linked)
         {
-            <p class="kc-small" data-account-player-id="@linked.GovernorId">
-                @L["Account.Player.Linked"] <a class="num" href="/players/@linked.GovernorId" dir="ltr">@linked.GovernorId</a>
+            <p class="k-account-help" data-account-player-id="@linked.GovernorId">
+                @L["Account.Player.Linked"] <a class="k-num" href="/players/@linked.GovernorId" dir="ltr">@linked.GovernorId</a>
             </p>
         }
         else
         {
-            <p class="kc-small">@L["Account.Player.None"]</p>
+            <p class="k-account-help">@L["Account.Player.None"]</p>
         }
-        <form method="post" action="/account/player" class="kc-acct-form">
+        <form method="post" action="/account/player" class="k-account-form">
             @Html.AntiForgeryToken()
-            <kc-field label="@L["Account.Player.Id"]" hint="@L["Account.Player.Help"]">
-                <input class="num" id="player-id" name="governorId" type="text" inputmode="numeric" dir="ltr" autocomplete="off"
+            <k-field label="@L["Account.Player.Id"]" hint="@L["Account.Player.Help"]">
+                <input class="k-input k-num" id="player-id" name="governorId" type="text" inputmode="numeric" dir="ltr" autocomplete="off"
                        maxlength="20" required value="@Model.Player?.GovernorId" />
-            </kc-field>
-            <div class="kc-actions">
-                <button type="submit" kc-button="primary">@L["Account.Player.Save"]</button>
+            </k-field>
+            <div class="k-account-actions">
+                <k-button type="submit">@L["Account.Player.Save"]</k-button>
             </div>
         </form>
         @if (Model.Player is not null)
         {
-            <form method="post" action="/account/player" class="kc-actions">
+            <form method="post" action="/account/player" class="k-account-actions">
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="clear" value="true" />
-                <button type="submit" kc-button="ghost" data-account-player-clear>@L["Account.Player.Clear"]</button>
+                <k-button type="submit" kind="plain" data-account-player-clear>@L["Account.Player.Clear"]</k-button>
             </form>
         }
     </section>
 
-    <section id="acct-home" class="kc-panel kc-stack" aria-labelledby="acct-home-title" data-account-home="@(Model.Home is null ? "site" : "own")">
-        <header class="kc-panel-head"><h2 id="acct-home-title" class="kc-panel-title">@L["Account.Home.Title"]</h2></header>
-        <p class="kc-small">
+    <section id="acct-home" class="k-card k-account-sec" aria-labelledby="acct-home-title" data-account-home="@(Model.Home is null ? "site" : "own")">
+        <h2 id="acct-home-title" class="k-account-title">@L["Account.Home.Title"]</h2>
+        <p class="k-account-help">
             @if (Model.Home is { } mine)
             {
-                @L["Account.Home.Yours", mine.Kid.ToString(System.Globalization.CultureInfo.InvariantCulture) + (mine.Tag is null ? "" : " · " + mine.Tag)]
+                @L["Account.Home.Yours", Kid(mine.Kid) + (mine.Tag is null ? "" : " · " + mine.Tag)]
             }
-            else if (Model.SiteHomeKid is { } site)
+            else if (Model.SiteHomeKid is { } site2)
             {
-                @L["Account.Home.FollowsSite", site.ToString(System.Globalization.CultureInfo.InvariantCulture)]
+                @L["Account.Home.FollowsSite", Kid(site2)]
             }
             else
             {
                 @L["Account.Home.None"]
             }
         </p>
-        <form method="post" action="/account/home" class="kc-acct-form">
+        <form method="post" action="/account/home" class="k-account-form">
             @Html.AntiForgeryToken()
-            <div class="kc-acct-fields">
-                <kc-field label="@L["Account.Home.Kingdom"]">
-                    <input class="num" id="home-kingdom" name="kingdom" type="text" inputmode="numeric" dir="ltr" autocomplete="off"
+            <div class="k-account-fields">
+                <k-field label="@L["Account.Home.Kingdom"]">
+                    <input class="k-input k-num" id="home-kingdom" name="kingdom" type="text" inputmode="numeric" dir="ltr" autocomplete="off"
                            maxlength="6" required value="@Model.Home?.Kid" placeholder="@Model.SiteHomeKid" />
-                </kc-field>
-                <kc-field label="@L["Account.Home.Tag"]">
+                </k-field>
+                <k-field label="@L["Account.Home.Tag"]">
                     <input id="home-tag" name="tag" type="text" dir="auto" autocomplete="off" autocapitalize="characters"
                            maxlength="@Kingshot_Utils.Features.Input.IdParsing.AllianceTagMaxLength" value="@Model.Home?.Tag" />
-                </kc-field>
+                </k-field>
             </div>
-            <p class="kc-small">@L["Account.Home.Help"]</p>
-            <div class="kc-actions">
-                <button type="submit" kc-button="primary">@L["Account.Home.Save"]</button>
+            <p class="k-account-help">@L["Account.Home.Help"]</p>
+            <div class="k-account-actions">
+                <k-button type="submit">@L["Account.Home.Save"]</k-button>
             </div>
         </form>
         @if (Model.Home is not null)
         {
-            <form method="post" action="/account/home" class="kc-actions">
+            <form method="post" action="/account/home" class="k-account-actions">
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="clear" value="true" />
-                <button type="submit" kc-button="ghost" data-account-home-clear>@L["Account.Home.Clear"]</button>
+                <k-button type="submit" kind="plain" data-account-home-clear>@L["Account.Home.Clear"]</k-button>
             </form>
         }
     </section>
 
     @if (Model.ClaimsPage.Total > 0)
     {
-        <details id="acct-claims" class="kc-panel kc-fold" data-account-claims open="@(claimsOpen ? "open" : null)">
-            <partial name="Kc/_FoldHead" model='(L["Account.Claims.Title"].Value, Model.ClaimsPage.Total.ToString(System.Globalization.CultureInfo.InvariantCulture))' />
-            <div class="kc-fold-body kc-stack">
-                <ul class="kc-claims">
-                    @foreach (var c in Model.Claims)
-                    {
-                        var status = c.Status.ToString().ToLowerInvariant();
-                        <li class="kc-claim" data-claim="@c.Id" data-claim-status="@status">
-                            <p class="kc-claim-head">
-                                <strong dir="ltr" class="num">@c.GovernorId</strong>
-                                <span class="kc-chip">@L[$"Account.Claims.Status.{status}"]</span>
-                            </p>
-                            @if (c.Status == GovernorClaimStatus.Open)
-                            {
-                                <p class="kc-small">@L["Account.Claims.SendCode", Model.ContactGovernorId ?? ""]</p>
-                                <code class="kc-code" dir="ltr" data-claim-code>@c.Code</code>
-                                <p class="kc-small">@L["Account.Claims.Waiting"]</p>
-                                <kc-confirm trigger="@L["Account.Claims.Withdraw"].Value" question="@L["Account.Claims.Withdraw.Ask"].Value">
-                                    <form method="post" action="/account/claim/@c.Id/withdraw" class="kc-actions">
-                                        @Html.AntiForgeryToken()
-                                        <button type="submit" kc-button="danger" kc-size="sm" data-claim-withdraw>@L["Account.Claims.Withdraw"]</button>
-                                    </form>
-                                </kc-confirm>
-                            }
-                            else if (c.DecisionNote is { } why)
-                            {
-                                <p class="kc-small" dir="auto">@why</p>
-                            }
-                        </li>
-                    }
-                </ul>
-                <partial name="_Pager" model='PagerVm.For(Model.ClaimsPage, "claims")' />
-            </div>
-        </details>
+        <div data-account-claims>
+            <partial name="K/_Fold" model='new KFoldVm("acct-claims", L["Account.Claims.Title"].Value, claimsOpen, claimsBody(null), Model.ClaimsPage.Total.ToString(CultureInfo.InvariantCulture))' />
+        </div>
     }
 
-    <section id="acct-plan" class="kc-panel kc-stack" aria-labelledby="acct-plan-title" data-account-plan="@Model.Plan.Key">
-        <header class="kc-panel-head"><h2 id="acct-plan-title" class="kc-panel-title">@L["Account.Plan.Title"]</h2></header>
+    <section id="acct-plan" class="k-card k-account-sec" aria-labelledby="acct-plan-title" data-account-plan="@Model.Plan.Key">
+        <h2 id="acct-plan-title" class="k-account-title">@L["Account.Plan.Title"]</h2>
         <p>
             <strong dir="auto">@Model.Plan.Name</strong>
             @if (planEnds is { } planEndsAt)
             {
-                <span class="kc-small" data-account-plan-ends>@L["Account.Plan.Until"]
-                    <time datetime="@planEndsAt.ToString("O", System.Globalization.CultureInfo.InvariantCulture)" data-local="both">@planEndsAt.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture) UTC</time></span>
+                <span class="k-account-help" data-account-plan-ends>@L["Account.Plan.Until"]
+                    <time datetime="@planEndsAt.ToString("O", CultureInfo.InvariantCulture)" data-local="both">@planEndsAt.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) UTC</time></span>
             }
             else
             {
-                <span class="kc-small" data-account-plan-ends>@L[Model.Plan.IsDefault ? "Account.Plan.Default" : "Account.Plan.NoEnd"]</span>
+                <span class="k-account-help" data-account-plan-ends>@L[Model.Plan.IsDefault ? "Account.Plan.Default" : "Account.Plan.NoEnd"]</span>
             }
         </p>
-        <p class="kc-small"><a href="~/plans">@L["Account.Plan.SeeAll"]</a></p>
+        <p class="k-account-help"><a href="~/plans">@L["Account.Plan.SeeAll"]</a></p>
     </section>
 
-    <section id="acct-logins" class="kc-panel kc-stack" aria-labelledby="acct-logins-title">
-        <header class="kc-panel-head"><h2 id="acct-logins-title" class="kc-panel-title">@L["Account.Logins.Title"]</h2></header>
-        <ul class="kc7-logins">
+    <section id="acct-theme" class="k-card k-account-sec" aria-labelledby="acct-theme-title" data-account-theme="@ThemeIds.ToAttr(currentTheme)">
+        <h2 id="acct-theme-title" class="k-account-title">@L["Account.Theme.Title"]</h2>
+        <p class="k-account-help">@L["Account.Theme.Help"]</p>
+        <form method="post" action="~/theme" class="k-account-form">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="returnUrl" value="@Context.Request.PathBase/account#acct-theme" />
+            <k-segmented name="theme" label="@L["Account.Theme.Title"].Value">
+                @foreach (var choice in themeChoices)
+                {
+                    <k-option value="@ThemeIds.ToAttr(choice)" checked="@(choice == currentTheme)">@L[$"Account.Theme.Name.{ThemeIds.ToAttr(choice)}"]</k-option>
+                }
+            </k-segmented>
+            <div class="k-account-actions">
+                <k-button type="submit">@L["Account.Theme.Apply"]</k-button>
+            </div>
+        </form>
+    </section>
+
+    <section id="acct-logins" class="k-card k-account-sec" aria-labelledby="acct-logins-title">
+        <h2 id="acct-logins-title" class="k-account-title">@L["Account.Logins.Title"]</h2>
+        <ul class="k-logins">
             @foreach (var login in user.Logins)
             {
                 var isPrimary = login.Email is not null && string.Equals(login.Email, user.Email, StringComparison.Ordinal);
-                <li class="kc7-login" data-login="@login.Provider">
-                    <div class="kc7-login-main">
+                <li class="k-login" data-login="@login.Provider">
+                    <div class="k-login-main">
                         <partial name="_ProviderMark" model="login.Provider"/>
                         <strong>@login.Provider</strong>
                         @if (isPrimary)
                         {
-                            <span class="kc-chip">@L["Account.Email.Primary"]</span>
+                            <span class="k-chip">@L["Account.Email.Primary"]</span>
                         }
-                        <span class="kc-small kc7-login-email">
+                        <span class="k-account-help k-login-email">
                             @if (login.Email is not null)
                             {
                                 <span dir="ltr">@login.Email</span>
@@ -274,23 +281,23 @@
                             }
                         </span>
                     </div>
-                    <div class="kc7-login-actions">
+                    <div class="k-login-actions">
                         @if (login.Email is not null && !isPrimary)
                         {
                             <form method="post" action="/account/primary-email/@login.Provider">
                                 @Html.AntiForgeryToken()
-                                <button type="submit" kc-button="ghost" kc-size="sm">@L["Account.MakePrimary"]</button>
+                                <k-button type="submit" kind="plain" size="sm">@L["Account.MakePrimary"]</k-button>
                             </form>
                         }
                         @if (canUnlink)
                         {
-                            <kc-confirm trigger="@L["Account.Unlink"]" trigger-label="@($"{L["Account.Unlink"].Value} {login.Provider}")" question="@L["Kc7.Account.Unlink.Ask", login.Provider]">
-                                <p class="kc-small">@L["Kc7.Account.Unlink.Body"]</p>
+                            <k-confirm trigger="@L["Account.Unlink"].Value" trigger-label="@($"{L["Account.Unlink"].Value} {login.Provider}")" question="@L["Kc7.Account.Unlink.Ask", login.Provider].Value">
+                                <p class="k-account-help">@L["Kc7.Account.Unlink.Body"]</p>
                                 <form method="post" action="/account/unlink/@login.Provider">
                                     @Html.AntiForgeryToken()
-                                    <button type="submit" kc-button="danger">@L["Kc7.Account.Unlink.Confirm", login.Provider]</button>
+                                    <k-button type="submit" kind="glass" class="k-danger">@L["Kc7.Account.Unlink.Confirm", login.Provider]</k-button>
                                 </form>
-                            </kc-confirm>
+                            </k-confirm>
                         }
                     </div>
                 </li>
@@ -298,16 +305,16 @@
         </ul>
         @if (!canUnlink)
         {
-            <p class="kc-small">@L["Account.Unlink.Last"]</p>
+            <p class="k-account-help">@L["Account.Unlink.Last"]</p>
         }
     </section>
 
     @if (Model.AddableProviders.Count > 0)
     {
-        <section id="acct-link" class="kc-panel kc-stack" aria-labelledby="acct-link-title">
-            <header class="kc-panel-head"><h2 id="acct-link-title" class="kc-panel-title">@L["Account.Link.Title"]</h2></header>
-            <p class="kc-small">@L["Account.Link.Help"]</p>
-            <div class="kc-provider-list">
+        <section id="acct-link" class="k-card k-account-sec" aria-labelledby="acct-link-title">
+            <h2 id="acct-link-title" class="k-account-title">@L["Account.Link.Title"]</h2>
+            <p class="k-account-help">@L["Account.Link.Help"]</p>
+            <div class="k-provider-list">
                 @foreach (var provider in Model.AddableProviders)
                 {
                     <partial name="_ProviderButton" model="@(provider, $"/account/link/{provider}", "Account.Link.Button", (string?)null)"/>
@@ -316,14 +323,14 @@
         </section>
     }
 
-    <section id="acct-delete" class="kc-panel kc-stack kc7-danger" aria-labelledby="acct-delete-title">
-        <header class="kc-panel-head"><h2 id="acct-delete-title" class="kc-panel-title">@L["Kc7.Account.Danger.Title"]</h2></header>
-        <p class="kc-small">@L["Kc7.Delete.Irreversible"]</p>
-        <kc-confirm trigger="@L["Account.Delete.Open"]" question="@L["Account.Delete.Warning"]">
+    <section id="acct-delete" class="k-card k-account-sec k-account-danger" aria-labelledby="acct-delete-title">
+        <h2 id="acct-delete-title" class="k-account-title">@L["Kc7.Account.Danger.Title"]</h2>
+        <p class="k-account-help">@L["Kc7.Delete.Irreversible"]</p>
+        <k-confirm trigger="@L["Account.Delete.Open"].Value" question="@L["Account.Delete.Warning"].Value">
             <form method="post" action="/account/delete">
                 @Html.AntiForgeryToken()
-                <button type="submit" kc-button="danger">@L["Account.Delete.Button"]</button>
+                <k-button type="submit" kind="glass" class="k-danger">@L["Account.Delete.Button"]</k-button>
             </form>
-        </kc-confirm>
+        </k-confirm>
     </section>
 </div>

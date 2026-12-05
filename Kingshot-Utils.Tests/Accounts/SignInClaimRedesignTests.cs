@@ -47,10 +47,10 @@ public class SignInClaimRedesignTests
         await EnableAsync(f, "Google");
         var html = await (await new UserSession(f).GetAsync("/signin")).Content.ReadAsStringAsync();
 
-        Assert.Contains("kc7-signin", html);
-        Assert.Contains("kc-hero", html);
+        Assert.Contains("k-auth", html);
+        Assert.Contains("k-card--hero", html);
         Assert.Contains("data-provider=\"Google\"", html);
-        Assert.Matches("<button[^>]*class=\"kc7-provider-btn kc-btn kc-btn--secondary\"", html);
+        Assert.Matches("<button[^>]*class=\"[^\"]*k-btn k-btn--glass[^\"]*\"", html);
         Assert.Contains("Sign in to keep your player, home kingdom and plan on every device.", html);
     }
 
@@ -87,7 +87,7 @@ public class SignInClaimRedesignTests
         var html = await res.Content.ReadAsStringAsync();
 
         Assert.Contains("data-email-in-use", html);
-        Assert.Contains("kc7-signin", html);
+        Assert.Contains("k-auth", html);
     }
 
     [Fact]
@@ -97,8 +97,8 @@ public class SignInClaimRedesignTests
         var claimant = await ClaimantAsync(f);
         var html = await (await claimant.GetAsync($"/account/claim?id={Gid}")).Content.ReadAsStringAsync();
 
-        var from = html.IndexOf("kc7-steps", StringComparison.Ordinal);
-        Assert.True(from >= 0, "kc7-steps missing");
+        var from = html.IndexOf("k-steps", StringComparison.Ordinal);
+        Assert.True(from >= 0, "k-steps missing");
         var list = html[from..html.IndexOf("</ol>", from, StringComparison.Ordinal)];
         Assert.Equal(4, list.Split("<li").Length - 1);
 
@@ -107,7 +107,7 @@ public class SignInClaimRedesignTests
         Assert.Contains("name=\"screenshot\"", html);
         Assert.Contains("name=\"note\"", html);
         Assert.Contains("name=\"governorId\"", html);
-        Assert.Contains($"<span dir=\"ltr\" class=\"num\">{OwnerGovernor}</span>", html);
+        Assert.Contains($"<span dir=\"ltr\" class=\"k-num\">{OwnerGovernor}</span>", html);
     }
 
     [Fact]
@@ -117,10 +117,10 @@ public class SignInClaimRedesignTests
         var claimant = await ClaimantAsync(f);
         var html = await (await claimant.GetAsync($"/account/claim?id={Gid}")).Content.ReadAsStringAsync();
 
-        var steps = html[html.IndexOf("kc7-steps", StringComparison.Ordinal)..];
+        var steps = html[html.IndexOf("k-steps", StringComparison.Ordinal)..];
         steps = steps[..steps.IndexOf("</ol>", StringComparison.Ordinal)];
         for (var n = 1; n <= 4; n++)
-            Assert.Contains($"<span class=\"kc-chip\">Step {n}</span>", steps);
+            Assert.Contains($"<span class=\"k-chip\">Step {n}</span>", steps);
     }
 
     [Fact]
@@ -130,7 +130,7 @@ public class SignInClaimRedesignTests
         var claimant = await ClaimantAsync(f);
         var html = await (await claimant.GetAsync($"/account/claim?id={Gid}")).Content.ReadAsStringAsync();
 
-        Assert.Contains($"<span dir=\"ltr\" class=\"num\">{Gid}</span>", html);
+        Assert.Contains($"<span dir=\"ltr\" class=\"k-num\">{Gid}</span>", html);
         Assert.DoesNotContain("&lt;span", html);
     }
 }

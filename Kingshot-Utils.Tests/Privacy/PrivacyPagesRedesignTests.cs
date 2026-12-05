@@ -48,7 +48,8 @@ public class PrivacyPagesRedesignTests
 
         var stored = Between(html, "data-privacy-stored", "</ul>");
         Assert.Equal(6, Count(stored, "<li"));
-        Assert.Equal(4, Count(html, "<details class=\"kc-panel kc-fold\""));
+        Assert.Equal(4, Count(html, "class=\"k-fold\""));
+        Assert.DoesNotContain("kc-", html);
         Assert.DoesNotMatch(new Regex("<details[^>]* open[\\s>]"), html);
     }
 
@@ -59,7 +60,7 @@ public class PrivacyPagesRedesignTests
         var html = await Body(await new UserSession(f).GetAsync("/privacy"));
 
         Assert.Contains("href=\"/privacy/delete-data\"", html);
-        Assert.Matches(new Regex("<a [^>]*kc-btn kc-btn--secondary[^>]*href=\"/privacy/delete-data\"|<a [^>]*href=\"/privacy/delete-data\"[^>]*kc-btn kc-btn--secondary"), html);
+        Assert.Matches(new Regex("<a [^>]*k-btn k-btn--glass[^>]*href=\"/privacy/delete-data\"|<a [^>]*href=\"/privacy/delete-data\"[^>]*k-btn k-btn--glass"), html);
     }
 
     [Fact]
@@ -105,7 +106,7 @@ public class PrivacyPagesRedesignTests
         Assert.Contains("rm-reason", html);
         Assert.Contains("rm-contact", html);
         Assert.Contains("__RequestVerificationToken", html);
-        Assert.DoesNotContain("kc-btn--danger", html);
+        Assert.DoesNotContain("k-btn--danger", html);
     }
 
     [Fact]
@@ -128,7 +129,7 @@ public class PrivacyPagesRedesignTests
         Assert.Contains("data-validation=\"Reason\"", html);
         var reason = Regex.Match(html, "<textarea[^>]*name=\"reason\"[^>]*>").Value;
         Assert.Contains("aria-invalid=\"true\"", reason);
-        Assert.Contains("kc-field-error", html);
+        Assert.Contains("k-field-error", html);
         Assert.DoesNotContain("aria-invalid", Regex.Match(html, "<input[^>]*name=\"governorId\"[^>]*>").Value);
     }
 
