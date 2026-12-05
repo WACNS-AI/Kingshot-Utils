@@ -40,7 +40,23 @@ public class KCountdownScriptTests
     [NodeFact]
     public void Reduced_motion_swaps_text() => RunScenario("reduced");
 
-    /// <summary>Crossing zero reloads once; a page that loads already at zero does not reload.</summary>
+    /// <summary>Crossing zero reloads once (after its jitter); a page that loads already at zero, or with data-reload="0", does not reload.</summary>
     [NodeFact]
     public void Reaching_zero_reloads_once() => RunScenario("zero");
+
+    /// <summary>The reload waits a random 0 to 3 seconds: the shortest draw fires at 0 ms, the longest at 3000 ms, never a reload before its timer.</summary>
+    [NodeFact]
+    public void Reload_jitter_stays_within_three_seconds()
+    {
+        RunScenario("zero");
+        RunScenario("zero-late");
+    }
+
+    /// <summary>A repeating countdown (data-repeat) moves its target forward by whole periods at zero, keeps counting and never reloads.</summary>
+    [NodeFact]
+    public void Daily_reset_rolls_forward_without_reload() => RunScenario("repeat");
+
+    /// <summary>A device clock a day wrong changes neither the digits at first paint nor the moment of the reload: data-now rules.</summary>
+    [NodeFact]
+    public void A_skewed_device_clock_does_not_change_the_digits() => RunScenario("skew");
 }

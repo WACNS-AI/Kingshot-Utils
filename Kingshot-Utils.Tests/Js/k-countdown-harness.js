@@ -23,11 +23,12 @@ class El {
 
 const start = Date.parse('2026-12-05T12:00:00Z');
 let now = start;
-class FakeDate extends Date { static now() { return now; } }
+let skew = 0; // how far the device clock is from the server's
+class FakeDate extends Date { static now() { return now + skew; } }
 
-function countdown(target, units) {
+function countdown(target, units, extra = {}) {
   const t = new El('time');
-  t.attrs = { datetime: new Date(target).toISOString(), 'data-label': 'Ends in', 'data-sep': ', ' };
+  t.attrs = { datetime: new Date(target).toISOString(), 'data-label': 'Ends in', 'data-sep': ', ', 'data-now': new Date(now).toISOString(), ...extra };
   const vals = units.map(([k, name, text]) => { const v = new El('b'); v.attrs['data-k-cd-val'] = k; v._text = text; return v; });
   const names = units.map(([k, name]) => { const n = new El('small'); n._text = name; return n; });
   const sr = new El('span');
@@ -37,7 +38,8 @@ function countdown(target, units) {
   return t;
 }
 
-const reduced = scenario !== 'roll'; // the zero scenario does not need the rolls
+const reduced = scenario !== 'roll'; // the other scenarios do not need the rolls
+const random = scenario === 'zero-late' ? 0.9999 : 0;
 let live = [];
 let timeouts = []; // [delay, fn] in the order set; the last one is the pending tick
 let reloads = 0;
@@ -55,11 +57,19 @@ const win = {
   matchMedia: () => ({ matches: reduced }),
   addEventListener() {},
 };
-const ctx = { window: win, document: doc, Date: FakeDate, Math, isNaN, String, Number, WeakMap, Array,
+const fakeMath = Object.create(Math); fakeMath.random = () => random;
+const ctx = { window: win, document: doc, Date: FakeDate, Math: fakeMath, isNaN, parseInt, parseFloat, String, Number, WeakMap, Array,
   setTimeout: (f, d) => { timeouts.push([d, f]); return timeouts.length; }, clearTimeout() {}, console };
 
 function load(elements) { live = elements; vm.runInNewContext(src, ctx); }
-function advance(ms) { now += ms; const [, fn] = timeouts[timeouts.length - 1]; fn(); }
+// Moves the clock and runs the pending tick. Returns the other timers that tick set (the reload's jitter).
+function advance(ms) {
+  now += ms;
+  const before = timeouts.length;
+  const [, fn] = timeouts[timeouts.length - 1];
+  fn();
+  return timeouts.slice(before, -1);
+}
 const pendingDelay = () => timeouts[timeouts.length - 1][0];
 const cellsOf = (t, i) => t.vals[i].children; // the digit cells of tile i
 const rolling = (cell) => cell.children[0].getAttribute('data-roll') !== null;
@@ -92,18 +102,43 @@ if (scenario === 'roll' || scenario === 'reduced') {
   const s = countdown(start + 90 * 1000, [['m', 'Minutes', '01'], ['s', 'Seconds', '30']]);
   timeouts = []; load([s]);
   expect('secondsTickEverySecond', pendingDelay() >= 1 && pendingDelay() <= 1005);
-} else if (scenario === 'zero') {
+} else if (scenario === 'zero' || scenario === 'zero-late') {
   const t = countdown(start + 10000, [['m', 'Minutes', '00'], ['s', 'Seconds', '10']]);
   load([t]);
-  advance(5000);
-  expect('noReloadBeforeZero', reloads === 0);
-  advance(6000);
-  expect('reloadsAtZero', reloads === 1 && t.vals[1].textContent === '00');
-  advance(1000);
-  expect('reloadsOnlyOnce', reloads === 1);
+  expect('noJitterTimerYet', advance(5000).length === 0 && reloads === 0);
+  const jitter = advance(6000);
+  expect('oneJitterTimer', jitter.length === 1 && reloads === 0 && t.vals[1].textContent === '00');
+  const delay = jitter[0] ? jitter[0][0] : -1;
+  expect('jitterWithinBounds', scenario === 'zero' ? delay === 0 : delay === 3000);
+  jitter[0][1]();
+  expect('reloadsAtZero', reloads === 1);
+  expect('reloadsOnlyOnce', advance(1000).length === 0 && reloads === 1);
   // After the reload the page still shows a past target: it stays at zero and does not reload again.
   reloads = 0; timeouts = []; load([countdown(start + 10000, [['m', 'Minutes', '00'], ['s', 'Seconds', '00']])]);
-  expect('loadedAtZeroDoesNotReload', reloads === 0);
+  expect('loadedAtZeroDoesNotReload', advance(1000).length === 0 && reloads === 0);
+  // reload="0": sits at 00.
+  now = start; timeouts = [];
+  load([countdown(start + 3000, [['s', 'Seconds', '03']], { 'data-reload': '0' })]);
+  expect('noReloadWhenTurnedOff', advance(4000).length === 0 && reloads === 0);
+} else if (scenario === 'repeat') {
+  const t = countdown(start + 10000, [['h', 'Hours', '00'], ['m', 'Minutes', '00'], ['s', 'Seconds', '10']], { 'data-repeat': '86400' });
+  load([t]);
+  const extra = advance(11000); // one second past the reset
+  expect('noReloadTimer', extra.length === 0 && reloads === 0);
+  expect('targetRolledAPeriod', Date.parse(t.getAttribute('datetime')) === start + 10000 + 86400000);
+  expect('keepsCounting', t.vals[0].textContent.endsWith('23') || t.vals[0].textContent === '23');
+  advance(86400000 * 2);
+  expect('rollsEveryPeriod', Date.parse(t.getAttribute('datetime')) === start + 10000 + 86400000 * 3 && reloads === 0);
+} else if (scenario === 'skew') {
+  skew = 86400000; // the device is a day ahead of the server
+  const t = countdown(start + 90000, [['m', 'Minutes', '01'], ['s', 'Seconds', '30']]);
+  load([t]);
+  expect('digitsFollowTheServer', t.vals[0].textContent === '01' && t.vals[1].textContent === '30' && !rolling(cellsOf(t, 1)[0]));
+  expect('noReloadFromSkew', reloads === 0 && timeouts.length === 1);
+  advance(31000);
+  expect('countsOnServerTime', faces(cellsOf(t, 1)[0]).slice(-1)[0] === '5' || t.vals[1].textContent === '59');
+  const jitter = advance(60000);
+  expect('reloadAtServerZero', jitter.length === 1);
 }
 console.log(JSON.stringify(out));
 process.exit(ok ? 0 : 1);

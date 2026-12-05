@@ -2685,17 +2685,21 @@
 
   .k-cd__tiles {
     display: flex;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     justify-content: center;
     gap: var(--k-space-2);
   }
 
   .k-cd__tile {
+    /* The tiles share the row and shrink with it (320 px, zoomed text, three-digit days); when even that is too tight they wrap
+       to a second row rather than spill out. */
+    flex: 1 1 3.5rem;
+    min-inline-size: 0;
+    max-inline-size: 6rem;
     display: grid;
     justify-items: center;
     gap: var(--k-space-1);
-    min-inline-size: 4.25rem;
-    padding: var(--k-space-3) var(--k-space-2) var(--k-space-2);
+    padding: var(--k-space-3) var(--k-space-1) var(--k-space-2);
     border: 1px solid var(--k-line-strong);
     border-radius: var(--k-radius-lg);
     background: var(--k-surface);
@@ -2714,7 +2718,7 @@
   .k-cd__val {
     display: inline-flex;
     font-family: var(--k-font-display);
-    font-size: var(--k-text-2xl);
+    font-size: clamp(var(--k-text-lg), 7vw, var(--k-text-2xl));
     font-weight: 700;
     line-height: var(--k-cd-digit-h);
     letter-spacing: -0.02em;
@@ -2756,8 +2760,10 @@
     color: var(--k-text-2);
     font-size: var(--k-text-xs);
     font-weight: 600;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
+    text-align: center;
+    overflow-wrap: anywhere;
   }
 
   /* Arabic has no capitals and joins its letters: spacing them out would break the words. */

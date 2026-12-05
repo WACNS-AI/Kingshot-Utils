@@ -2852,6 +2852,7 @@
   <data name="K.Loading" xml:space="preserve"><value>جارٍ التحميل…</value></data>
   <data name="K.Notice.More" xml:space="preserve"><value>التفاصيل</value></data>
   <data name="K.Phase.Done" xml:space="preserve"><value>منتهية</value></data>
+  <data name="K.Phase.Now" xml:space="preserve"><value>الحالية</value></data>
   <data name="K.Phase.Upcoming" xml:space="preserve"><value>القادمة</value></data>
   <data name="K.Spark.Alt" xml:space="preserve"><value>الاتجاه عبر {0} قراءات: من {1} إلى {2}</value></data>
   <data name="K.Stat.Down" xml:space="preserve"><value>انخفاض</value></data>

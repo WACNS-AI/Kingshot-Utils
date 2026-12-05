@@ -24,6 +24,14 @@ public sealed class CountdownProbeController : Controller
     public IActionResult CountdownPast() =>
         PartialView("K/_Countdown", new KCountdownVm(new DateTime(2026, 12, 1, 0, 0, 0, DateTimeKind.Utc), true, "Ended"));
 
+    // Reset every day at 00:00 UTC, first on 2026-12-01: with the clock at 2026-12-05 12:00 the next one is 12 hours away.
+    [HttpGet("/__test/k/countdown-repeat")]
+    public IActionResult CountdownRepeat() =>
+        PartialView("K/_Countdown", new KCountdownVm(new DateTime(2026, 12, 1, 0, 0, 0, DateTimeKind.Utc), false, "Resets in", 86400));
+
+    [HttpGet("/__test/k/countdown-noreload")]
+    public IActionResult CountdownNoReload() => PartialView("K/_Countdown", new KCountdownVm(Target, false, "Ends in", null, false));
+
     [HttpGet("/__test/k/phases")]
     public IActionResult Phases() =>
         PartialView(
@@ -75,6 +83,25 @@ public class CountdownTests
     }
 
     [Fact]
+    public async Task Server_clock_and_zero_behaviour_are_written_for_the_script()
+    {
+        // The server's own now rides on the element, so the script never trusts the device clock.
+        var once = await RenderAsync("/__test/k/countdown");
+        Assert.Contains("data-now=\"2026-12-05T12:00:00.000Z\"", once);
+        Assert.DoesNotContain("data-repeat", once);
+        Assert.DoesNotContain("data-reload", once);
+
+        // A repeating countdown counts to the next period (the period comes from the caller) and says so.
+        var repeat = await RenderAsync("/__test/k/countdown-repeat");
+        Assert.Contains("data-repeat=\"86400\"", repeat);
+        Assert.Contains("datetime=\"2026-12-06T00:00:00Z\"", repeat);
+        Assert.Equal("00", Tile(repeat, "d"));
+        Assert.Equal("12", Tile(repeat, "h"));
+
+        Assert.Contains("data-reload=\"0\"", await RenderAsync("/__test/k/countdown-noreload"));
+    }
+
+    [Fact]
     public async Task Tiles_readable_without_js()
     {
         var html = await RenderAsync("/__test/k/countdown");
@@ -113,14 +140,16 @@ public class CountdownTests
     public async Task Phase_bar_marks_current_step()
     {
         var html = await RenderAsync("/__test/k/phases");
-        Assert.Matches(@"<ol class=""k-phase"">", html);
+        Assert.Matches(@"<ol class=""k-phase"" role=""list"">", html);
         var steps = Regex.Matches(html, @"<li class=""k-phase__step"" data-state=""(\w+)""([^>]*)>");
         Assert.Equal(new[] { "done", "now", "next", "next" }, steps.Select(m => m.Groups[1].Value).ToArray());
         // Only the current one is aria-current="step"; the others say their state in words.
         Assert.Single(Regex.Matches(html, @"aria-current=""step"""));
         Assert.Contains("data-state=\"now\" aria-current=\"step\"", html);
+        // Every step, the current one too, says its state in words.
         Assert.Contains("<span class=\"k-sr\">Done</span>", html);
-        Assert.Contains("<span class=\"k-sr\">Upcoming</span>", html);
+        Assert.Contains("<span class=\"k-sr\">Current</span>", html);
+        Assert.Equal(2, Regex.Matches(html, "<span class=\"k-sr\">Upcoming</span>").Count);
         Assert.Matches(@"<span class=""k-phase__label"" dir=""auto"">Battle</span>", html);
     }
 
@@ -130,5 +159,12 @@ public class CountdownTests
         var css = File.ReadAllText(Path.Combine(Features.SiteCssTests.RepoRoot(), "Kingshot-Utils", "wwwroot", "css", "v2", "app", "50-countdown.css"));
         Assert.Contains("translateY", css);
         Assert.Contains("@keyframes k-cd-roll", css);
+        // Tiles share the row and may shrink (320 px, zoom, long Arabic unit names) or wrap; they never keep a fixed minimum width.
+        Assert.Matches(@"\.k-cd__tile\s*\{[^}]*flex:\s*1 1 [^;]+;[^}]*min-inline-size:\s*0", css);
+        Assert.Contains("flex-wrap: wrap", css);
+        // The roll's fallback timer reads the animation's duration (the --k-dur-base token) instead of its own number.
+        var js = File.ReadAllText(Path.Combine(Features.SiteCssTests.RepoRoot(), "Kingshot-Utils", "wwwroot", "js", "k", "countdown.js"));
+        Assert.Contains("animationDuration", js);
+        Assert.Contains("--k-dur-base", css);
     }
 }

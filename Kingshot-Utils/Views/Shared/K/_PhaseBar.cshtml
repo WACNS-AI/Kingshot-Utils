@@ -1,22 +1,15 @@
-@* The phases of an event as an ordered list: done, now (aria-current="step"), next. The state also shows in words for screen
+@* The phases of an event as an ordered list: done, now (aria-current="step"), next. Every step also says its state in words for screen
    readers, since the colour and the filled dot are only decoration. Usage:
    <partial name="K/_PhaseBar" model='new KPhaseBarVm([new KPhaseStep("Prep", "done"), new KPhaseStep("Battle", "now"), new KPhaseStep("Rewards", "next")])' /> *@
 @model KPhaseBarVm
-<ol class="k-phase">
+<ol class="k-phase" role="list">
     @foreach (var step in Model.Steps)
     {
         var state = step.State is "done" or "now" ? step.State : "next";
         <li class="k-phase__step" data-state="@state" aria-current="@(state == "now" ? "step" : null)">
             <span class="k-phase__dot" aria-hidden="true"></span>
             <span class="k-phase__label" dir="auto">@step.Label</span>
-            @if (state == "done")
-            {
-                <span class="k-sr">@L["K.Phase.Done"]</span>
-            }
-            else if (state == "next")
-            {
-                <span class="k-sr">@L["K.Phase.Upcoming"]</span>
-            }
+            <span class="k-sr">@(state switch { "done" => L["K.Phase.Done"].Value, "now" => L["K.Phase.Now"].Value, _ => L["K.Phase.Upcoming"].Value })</span>
         </li>
     }
 </ol>
