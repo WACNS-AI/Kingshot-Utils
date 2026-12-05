@@ -81,6 +81,40 @@ public class SiteCssTests
     }
 
     [Fact]
+    public void Reduced_motion_stops_all_animation_and_transition_site_wide()
+    {
+        // v2 shortens every animation and transition to one frame (so end states and animationend still fire) instead of removing them.
+        var reset = Source("03-reset.css");
+        var block = Regex
+            .Match(reset, @"@media \(prefers-reduced-motion: reduce\) \{(.*?)\n  \}\n", RegexOptions.Singleline)
+            .Groups[1]
+            .Value;
+        Assert.Matches(@"\*,\s*\*::before,\s*\*::after\s*\{", block);
+        Assert.Contains("animation-duration: 0.001ms !important;", block);
+        Assert.Contains("animation-iteration-count: 1 !important;", block);
+        Assert.Contains("transition-duration: 0.001ms !important;", block);
+        Assert.Contains("scroll-behavior: auto", block);
+        // One site-wide block: the built stylesheet carries the global switch once.
+        Assert.Equal(1, Regex.Matches(SiteCss, @"\*,\s*\*::before,\s*\*::after\s*\{\s*animation-duration: 0\.001ms !important").Count);
+    }
+
+    [Fact]
+    public void Admin_menu_is_a_sheet_on_phones_and_a_sidebar_from_64rem()
+    {
+        // admin.css has no rail: the owner menu is a sheet (opened by .k-adm-menu-btn) below 64rem and a sticky sidebar (.k-adm-side) from it.
+        var css = File.ReadAllText(Path.Combine(CssDir, "admin.css")).Replace("\r\n", "\n");
+        var query = css.IndexOf("@media (min-width: 64rem)", StringComparison.Ordinal);
+        Assert.True(query > 0, "no 64rem query");
+        var before = css[..query];
+        var wide = css[query..];
+        Assert.Matches(@"\.k-adm-side\s*\{\s*display:\s*none", before);
+        Assert.Matches(@"\.k-adm-frame\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\)", before);
+        Assert.Matches(@"\.k-adm-menu-btn,\s*#admin-menu\s*\{\s*display:\s*none", wide);
+        Assert.Matches(@"\.k-adm-frame\s*\{[^}]*grid-template-columns:\s*var\(--k-adm-side-w\) minmax\(0, 1fr\)", wide);
+        Assert.Matches(@"\.k-adm-side\s*\{[^}]*position:\s*sticky[^}]*display:\s*block", wide);
+    }
+
+    [Fact]
     public void Tap_size_is_44_pixels()
     {
         Assert.Matches(@"--k-tap:\s*2\.75rem\s*;", Source("01-primitives.css")); // 44px at the 16px root

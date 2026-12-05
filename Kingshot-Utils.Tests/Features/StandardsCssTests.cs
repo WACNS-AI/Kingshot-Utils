@@ -11,7 +11,27 @@ public class StandardsCssTests
 {
     private const string LatinCode = "/* Latin code */";
 
-    /// <summary>The selectors that a <c>:lang(ar)</c> rule resets, by the given declaration pattern.</summary>
+    /// <summary>Splits a selector list at its top-level commas (a comma inside :is(...) stays).</summary>
+    private static IEnumerable<string> TopLevel(string selector)
+    {
+        var depth = 0;
+        var start = 0;
+        for (var i = 0; i < selector.Length; i++)
+        {
+            if (selector[i] == '(')
+                depth++;
+            else if (selector[i] == ')')
+                depth--;
+            else if (selector[i] == ',' && depth == 0)
+            {
+                yield return selector[start..i].Trim();
+                start = i + 1;
+            }
+        }
+        yield return selector[start..].Trim();
+    }
+
+    /// <summary>The selectors that a <c>:lang(ar)</c> rule sets by the given declaration pattern (a <c>:lang(ar) :is(a, b)</c> counts for a and b).</summary>
     private static HashSet<string> ArabicRules(string declaration)
     {
         var resets = new HashSet<string>(StringComparer.Ordinal);
@@ -19,15 +39,26 @@ public class StandardsCssTests
         {
             if (!Regex.IsMatch(body, declaration))
                 continue;
-            foreach (var part in selector.Split(','))
+            foreach (var part in TopLevel(selector))
             {
-                var m = Regex.Match(part.Trim(), @"^:lang\(ar\)\s+(.+)$");
+                var inner = Regex.Match(part, @"^:lang\(ar\)\s+:is\((.+)\)$");
+                if (inner.Success)
+                {
+                    foreach (var name in TopLevel(inner.Groups[1].Value))
+                        resets.Add(name);
+                    continue;
+                }
+                var m = Regex.Match(part, @"^:lang\(ar\)\s+(.+)$");
                 if (m.Success)
                     resets.Add(m.Groups[1].Value.Trim());
             }
         }
         return resets;
     }
+
+    // Tightened tracking on numerals (Western digits in every language), not on words.
+    private static readonly string[] NumeralSelectors =
+        [".k-stat__value", ".k-cd__val", ".k-status__code", ".k-home-gift-count", ".k-plan-price"];
 
     [Fact]
     public void Every_rule_that_tracks_letters_is_reset_under_Arabic()
@@ -38,18 +69,18 @@ public class StandardsCssTests
         {
             if (selector.Contains(":lang(ar)", StringComparison.Ordinal))
                 continue;
-            // Only open tracking: a tightened display title (negative em) is reset for headings by the type scale.
-            var tracking = Regex.Matches(body, @"letter-spacing:\s*([^;]+);[^\n]*");
+            var tracking = Regex.Matches(body, @"letter-spacing:\s*([^;]+);[^
+]*");
             if (
                 tracking.Count == 0
                 || tracking.All(t =>
                     t.Value.Contains(LatinCode, StringComparison.Ordinal)
-                    || Regex.IsMatch(t.Groups[1].Value.Trim(), @"^(0|normal|inherit|-.*)$")
+                    || Regex.IsMatch(t.Groups[1].Value.Trim(), @"^(0|normal|inherit)$")
                 )
             )
                 continue;
-            foreach (var part in selector.Split(',').Select(p => p.Trim()))
-                if (!resets.Contains(part))
+            foreach (var part in TopLevel(selector))
+                if (!resets.Contains(part) && !NumeralSelectors.Contains(part))
                     missing.Add($"{part} ({file})");
         }
 
@@ -57,27 +88,51 @@ public class StandardsCssTests
     }
 
     [Fact]
-    public void Arabic_captions_never_drop_below_13px()
+    public void Headings_and_display_titles_drop_their_tight_tracking_in_Arabic()
     {
-        // No fixed size under 13px, unless it is a Latin code; the type scale's smallest step is the floor.
-        // Known gaps, not yet resized for Arabic: the phone tab bar label and the home countdown unit label (both short, fixed-size captions).
-        string[] knownSmall = [".k-tabbar .k-tab", ".k-home-count .k-cd__unit"];
+        var resets = ArabicRules(@"letter-spacing:\s*0\s*;");
+        foreach (var name in new[] { "h1", "h2", "h3", "h4", "body", ".k-page-title", ".k-home-hero-title" })
+            Assert.Contains(name, resets);
+    }
+
+    [Fact]
+    public void Arabic_keeps_the_type_scale_floor()
+    {
+        // The smallest step is 0.75rem (12px) in Latin and 0.8125rem (13px) under :lang(ar); no other :lang(ar) rule lowers a text step.
+        var primitives = SiteCssTests.Source("01-primitives.css");
+        Assert.Matches(@":root\s*\{[^}]*--k-text-xs:\s*0\.75rem\s*;", primitives);
+        Assert.Matches(@":lang\(ar\)\s*\{\s*--k-text-xs:\s*0\.8125rem\s*;\s*\}", primitives);
+        var lowered = SiteCssTests
+            .Rules()
+            .Where(r => r.Selector.Contains(":lang(ar)", StringComparison.Ordinal))
+            .SelectMany(r => Regex.Matches(r.Body, @"--k-text-\w+:\s*([\d.]+)rem").Select(m => (r.File, Size: double.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture))))
+            .Where(x => x.Size < 0.8125)
+            .ToList();
+        Assert.Empty(lowered);
+    }
+
+    [Fact]
+    public void No_fixed_font_size_is_under_13px()
+    {
+        // Sizes come from the type scale (whose smallest step is 13px in Arabic); a fixed size under 13px fails, unless it is a Latin code.
         var small = new List<string>();
         foreach (var (file, selector, body) in SiteCssTests.Rules())
         {
             if (file == "01-primitives.css")
                 continue;
-            foreach (Match size in Regex.Matches(body, @"font-size:\s*([^;]+);[^\n]*"))
+            foreach (Match size in Regex.Matches(body, @"font-size:\s*([^;]+);[^
+]*"))
             {
                 if (size.Value.Contains(LatinCode, StringComparison.Ordinal))
                     continue;
-                foreach (Match v in Regex.Matches(size.Groups[1].Value, @"(?<![\w.-])(\d*\.?\d+)(px|rem)\b"))
+                var value = size.Groups[1].Value.Trim();
+                foreach (Match v in Regex.Matches(value, @"(?<![\w.-])(\d*\.?\d+)(px|rem)"))
                 {
                     var px =
                         double.Parse(v.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture)
                         * (v.Groups[2].Value == "rem" ? 16 : 1);
-                    if (px < 13 && !knownSmall.Contains(selector))
-                        small.Add($"{selector} {size.Groups[1].Value.Trim()} ({file})");
+                    if (px < 13)
+                        small.Add($"{selector} {value} ({file})");
                 }
             }
         }

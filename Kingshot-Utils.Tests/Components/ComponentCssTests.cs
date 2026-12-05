@@ -142,6 +142,80 @@ public class ComponentCssTests
         Assert.Contains("text-transform: none", arabic);
     }
 
+    // Covered elsewhere, so not repeated here: V2.ControlComponentTests.Every_control_is_at_least_44px (.k-btn, .k-input, .k-select,
+    // .k-check, .k-check-label, .k-seg-opt), .The_tap_token_is_44px_and_the_small_button_never_shrinks_below_it (the small button keeps
+    // its 44px hit area) and .Focus_ring_uses_the_focus_token (buttons, inputs, checks, segmented options).
+    [Fact]
+    public void Sort_control_is_44_pixels_tall()
+    {
+        Assert.Matches(@"min-block-size:\s*var\(--k-tap\)\s*;", Rule(SiteCssTests.Source("40-table.css"), ".k-sort"));
+    }
+
+    [Theory]
+    [InlineData("21-forms.css", ".k-input:focus-visible")]
+    [InlineData("21-forms.css", ".k-check-input:focus-visible")]
+    [InlineData("21-forms.css", ".k-seg-input:focus-visible + .k-seg-text")]
+    [InlineData("40-table.css", ".k-sort:focus-visible")]
+    public void Form_and_sort_controls_show_the_focus_ring(string file, string selector)
+    {
+        var css = SiteCssTests.Source(file);
+        Assert.Contains(selector, css);
+        var block = Regex.Match(css, Regex.Escape(selector) + @"[^{]*\{([^}]*)\}").Groups[1].Value;
+        Assert.Matches(@"outline:\s*var\(--k-focus-width\) solid var\(--k-focus\)", block);
+        Assert.Matches(@"outline-offset:\s*\dpx", block);
+    }
+
+    [Fact]
+    public void Table_figures_are_tabular_and_the_sticky_head_sticks_at_the_page_offset()
+    {
+        var css = SiteCssTests.Source("40-table.css");
+        Assert.Contains("font-variant-numeric: tabular-nums", Rule(css, ".k-table"));
+        Assert.Contains("inset-block-start: var(--k-sticky-top, 0);", Rule(css, ".k-table--sticky thead th"));
+    }
+
+    [Fact]
+    public void Phone_stacked_table_rows_are_blocks_and_cells_are_label_value_rows()
+    {
+        var css = SiteCssTests.Source("40-table.css");
+        var phone = Regex.Match(css, @"@media \(max-width: 639\.98px\) \{(.*?)\n  \}\n", RegexOptions.Singleline).Groups[1].Value;
+        Assert.Matches(@"\.k-table--stack,\s*\.k-table--stack :is\(tbody, tfoot, tr, th, td\)\s*\{\s*display:\s*block", phone);
+        var cell = Regex.Match(phone, @"\.k-table--stack td\s*\{([^}]*)\}").Groups[1].Value;
+        Assert.Contains("display: flex", cell);
+        Assert.Contains("justify-content: space-between", cell);
+        Assert.Matches(@"\.k-table--stack tbody tr\s*\{[^}]*border-block-start", phone);
+    }
+
+    [Fact]
+    public void Skeleton_shimmer_animates_only_the_background_sweep()
+    {
+        // v2 sweeps a gradient by background-position (no layout property moves), so it needs no right-to-left mirror: the sweep is symmetric.
+        var keyframes = Regex
+            .Match(SiteCssTests.Source("35-skeleton.css"), @"@keyframes k-skel-shimmer\s*\{(.*?)\n  \}", RegexOptions.Singleline)
+            .Groups[1]
+            .Value;
+        Assert.Contains("background-position", keyframes);
+        Assert.DoesNotMatch(@"inset|inline-size|block-size|margin|padding|(?<![\w-])(left|right|top|bottom|width|height)\s*:", keyframes);
+    }
+
+    [Fact]
+    public void No_physical_width_or_height_in_components()
+    {
+        var css = Regex.Replace(Components, @"/\*.*?\*/", "", RegexOptions.Singleline);
+        // Declarations only: a media query's (min-width: ...) is a feature, not a property.
+        Assert.DoesNotMatch(@"(?m)^\s*(min-|max-)?(width|height)\s*:", css);
+    }
+
+    [Fact]
+    public void The_danger_button_is_an_edge_and_text_never_a_fill()
+    {
+        var css = SiteCssTests.Source("24-confirm.css");
+        var danger = Rule(css, ".k-btn.k-danger");
+        Assert.NotEmpty(danger);
+        Assert.DoesNotContain("gradient", danger);
+        Assert.DoesNotContain("background", danger);
+        Assert.Contains("border-color", danger);
+    }
+
     [Fact]
     public void A_card_is_a_solid_surface_with_the_token_shadow()
     {
