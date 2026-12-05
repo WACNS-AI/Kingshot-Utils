@@ -3535,10 +3535,6 @@ a.chip::after {
   color: var(--ks-text-mute);
 }
 
-.watch-form {
-  margin-block: 0 12px;
-}
-
 /* v3 keys: Google's floating badge would cover the phone tab bar. Google allows hiding it when the form shows its
    notice with links to the privacy policy and terms (Views/Shared/_RecaptchaField.cshtml). */
 .grecaptcha-badge {
@@ -6250,7 +6246,6 @@ main[aria-busy="true"] .kc-home .kc-stat::before {
   min-block-size: 44px;
 }
 
-.sc-watch,
 .sc-compare {
   min-block-size: 44px;
 }
@@ -7500,84 +7495,6 @@ main[aria-busy="true"] .sc-stats::before {
   outline-offset: 2px;
 }
 
-/* Watchlist rows: the .kc-feed-row look with power and remove columns; the name is the row's link (its ::after covers the row) and the remove form sits above that cover. */
-.kc-watch-row {
-  position: relative;
-  display: grid;
-  grid-template-columns: auto 1fr auto auto;
-}
-
-.kc-watch-row:hover {
-  border-color: var(--ks-line-gold);
-}
-
-.kc-watch-row:focus-within {
-  outline: 2px solid var(--ks-focus);
-  outline-offset: 2px;
-}
-
-.kc-watch-who {
-  min-inline-size: 0;
-  overflow-wrap: anywhere;
-}
-
-.kc-watch-name {
-  color: var(--ks-text);
-  text-decoration: none;
-}
-
-.kc-watch-name:focus-visible {
-  outline: none;
-}
-
-.kc-watch-name::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-}
-
-.kc-watch-power {
-  font-family: var(--ks-font-mono);
-  font-variant-numeric: tabular-nums;
-  color: var(--ks-text-mute);
-}
-
-.kc-watch-remove {
-  position: relative;
-  z-index: var(--ks-z-raised);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-inline-size: 44px;
-  min-block-size: 44px;
-  margin: 0;
-}
-
-@media (max-width: 30rem) {
-  .kc-watch-row {
-    grid-template-columns: auto 1fr;
-  }
-
-  .kc-watch-power,
-  .kc-watch-remove {
-    grid-column: 2;
-    justify-self: start;
-  }
-}
-
-/* Quiet members: a feed-style row, name first, then a meta line. */
-.kc-quiet-row {
-  flex-direction: column;
-  justify-content: center;
-  gap: 4px;
-  min-block-size: 56px;
-}
-
-.kc-quiet-meta {
-  font-size: var(--ks-text-xs);
-  color: var(--ks-text-mute);
-}
 }
 @layer pages {
 /* The job status panel */
@@ -8300,7 +8217,6 @@ main[aria-busy="true"] .sc-stats::before {
 :lang(ar) .kc7-plans .kc-facts dd,
 :lang(ar) .kc7-status-code,
 :lang(ar) .admin-item-count,
-:lang(ar) .kc-watch-power,
 :lang(ar) .kc-split-totals,
 :lang(ar) .kc-day,
 :lang(ar) .kc-pager-link,

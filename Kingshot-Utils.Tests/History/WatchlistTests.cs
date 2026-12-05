@@ -44,6 +44,21 @@ public class WatchlistTests(WatchlistSite site) : IClassFixture<WatchlistSite>, 
     }
 
     [Fact]
+    public async Task Watchlist_and_quiet_pages_use_the_v2_shell_with_no_old_markup()
+    {
+        await Store.AddPlayerAsync(183828662, 45100435, null);
+        var owner = await AdminSession.SignedInAsync(Env.Site);
+
+        foreach (var url in new[] { "/watchlist", "/history/quiet" })
+        {
+            var html = await (await owner.GetAsync(url)).Content.ReadAsStringAsync();
+
+            Assert.Contains("class=\"k-page-header\"", html);
+            Assert.DoesNotContain("kc-", html);
+        }
+    }
+
+    [Fact]
     public async Task Watched_change_carries_the_latest_snapshot_day()
     {
         await HistoryStoreTests.SeedPlayer(Env.Db, 45100435, T.AddDays(-7), 1_000_000, gid: 183828662, name: "ManOfSteel");
@@ -160,8 +175,8 @@ public class WatchlistTests(WatchlistSite site) : IClassFixture<WatchlistSite>, 
 
         var html = (await Env.GetAsync("/watchlist")).Html;
 
-        Assert.Contains("value=\"500000\"", html);
-        Assert.Matches("OnlyToday.*?class=\"na", html.Replace("\n", " "));
+        Assert.Contains("&#x2B;500K", html);
+        Assert.Matches("OnlyToday</span>\\s*<span class=\"k-row__meta\" dir=\"auto\">—<", html);
     }
 
     [Fact]
@@ -201,6 +216,6 @@ public class WatchlistTests(WatchlistSite site) : IClassFixture<WatchlistSite>, 
         if (start < 0)
             return 0;
         var end = html.IndexOf("</section>", start, StringComparison.Ordinal);
-        return Regex.Matches(html[start..end], "<div class=\"kc-feed-row kc-watch-row").Count;
+        return Regex.Matches(html[start..end], "<div class=\"k-watch-item").Count;
     }
 }

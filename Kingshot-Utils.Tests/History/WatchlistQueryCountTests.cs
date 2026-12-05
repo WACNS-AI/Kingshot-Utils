@@ -83,8 +83,8 @@ public sealed class WatchlistQueryCountTests : IDisposable
     {
         var section = Regex.Match(html, $"<section[^>]*data-watchlist=\"{kind}\".*?</section>", RegexOptions.Singleline).Value;
         return Regex
-            .Matches(section, "<div class=\"kc-feed-row kc-watch-row\">(.*?)</div>", RegexOptions.Singleline)
-            .Select(m => Regex.Replace(Regex.Replace(m.Groups[1].Value, "<[^>]+>", " "), @"\s+", " ").Trim())
+            .Matches(section, "<div class=\"k-watch-item\">(.*?)</div>", RegexOptions.Singleline)
+            .Select(m => Regex.Replace(Regex.Replace(System.Net.WebUtility.HtmlDecode(m.Groups[1].Value), "<[^>]+>", " "), @"\s+", " ").Trim())
             .ToList();
     }
 
@@ -116,10 +116,10 @@ public sealed class WatchlistQueryCountTests : IDisposable
         }
 
         // The 7-day change and the latest power as the page prints them.
-        Assert.Equal("Player1 + 1.2M Power 2.3M", players[1]);
-        Assert.Equal("Player9 + 2.8M Power 4.7M", players[9]);
-        Assert.Equal("[AL1] Alliance1 #1241 + 15K Power 25K", alliances[1]);
-        Assert.Equal("[AL9] Alliance9 #1241 + 135K Power 225K", alliances[9]);
+        Assert.Equal("P Player1 +1.2M Power 2.3M", players[1]);
+        Assert.Equal("P Player9 +2.8M Power 4.7M", players[9]);
+        Assert.Equal("A [AL1] Alliance1 #1241 · +15K Power 25K", alliances[1]);
+        Assert.Equal("A [AL9] Alliance9 #1241 · +135K Power 225K", alliances[9]);
 
         Assert.Equal(few, many);
         Assert.True(many <= 12, $"the watchlist ran {many} SQL commands for 10 players and 10 alliances");

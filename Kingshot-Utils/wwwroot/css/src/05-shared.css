@@ -405,10 +405,6 @@ a.chip::after {
   color: var(--ks-text-mute);
 }
 
-.watch-form {
-  margin-block: 0 12px;
-}
-
 /* v3 keys: Google's floating badge would cover the phone tab bar. Google allows hiding it when the form shows its
    notice with links to the privacy policy and terms (Views/Shared/_RecaptchaField.cshtml). */
 .grecaptcha-badge {

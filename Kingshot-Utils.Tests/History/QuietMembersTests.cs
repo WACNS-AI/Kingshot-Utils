@@ -35,7 +35,7 @@ public class QuietMembersTests(HistorySite env) : IClassFixture<HistorySite>, IA
     private static string Group(string html, string status) =>
         Regex.Match(html, $"data-quiet-group=\"{status}\".*?</(section|details)>", RegexOptions.Singleline).Value;
 
-    private static int Rows(string group) => Regex.Matches(group, "kc-quiet-row").Count;
+    private static int Rows(string group) => Regex.Matches(group, "k-quiet-row").Count;
 
     private static async Task<string> Html(AdminSession owner, string url) => await (await owner.GetAsync(url)).Content.ReadAsStringAsync();
 

@@ -2672,3 +2672,98 @@
     margin-block-start: var(--k-space-3);
   }
 }
+/* History pages (watchlist, quiet members) and the watch button. Small: cards, rows, folds and stats do the work. */
+@layer k-pages {
+  .k-hist-stack {
+    display: grid;
+    gap: var(--k-space-5);
+    align-content: start;
+  }
+
+  .k-hist-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--k-space-3);
+  }
+
+  .k-hist-title {
+    margin: 0;
+    font-size: var(--k-text-lg);
+    font-weight: 700;
+  }
+
+  .k-hist-title a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .k-hist-help {
+    margin: 0 0 var(--k-space-3);
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-hist-list {
+    display: grid;
+    gap: var(--k-space-1);
+  }
+
+  .k-hist-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: var(--k-space-4);
+  }
+
+  .k-hist-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--k-space-4);
+  }
+
+  /* A watched row: the whole row is the link; the remove form sits at its end, outside the link. */
+  .k-watch-item {
+    display: flex;
+    align-items: center;
+    gap: var(--k-space-2);
+  }
+
+  .k-watch-item > .k-row {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .k-watch-remove {
+    flex: none;
+    margin: 0;
+  }
+
+  .k-quiet-row {
+    display: grid;
+    gap: var(--k-space-1);
+    min-block-size: var(--k-tap);
+    padding: var(--k-space-3) var(--k-space-4);
+    border-radius: var(--k-radius-md);
+  }
+
+  .k-quiet-name {
+    color: var(--k-text);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .k-quiet-meta {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-watch {
+    margin-block: 0 var(--k-space-3);
+  }
+
+  .k-watch-quiet {
+    margin: 0;
+    font-size: var(--k-text-sm);
+  }
+}
