@@ -2812,6 +2812,7 @@
   <data name="Admin.Error.ListFoldRowsRange" xml:space="preserve"><value>The number of rows after which a list folds must be a whole number from 1 to 200.</value></data>
   <data name="Admin.Error.ClaimResultShownMinutesRange" xml:space="preserve"><value>The minutes to show a finished claim must be a whole number from 1 to 120.</value></data>
   <data name="Kc.Field.Required" xml:space="preserve"><value>Required</value></data>
+  <data name="K.Field.Required" xml:space="preserve"><value>Required</value></data>
   <data name="Kc.Loading" xml:space="preserve"><value>Loading…</value></data>
   <data name="StyleGuide.Title" xml:space="preserve"><value>Style guide</value></data>
   <data name="StyleGuide.Eyebrow" xml:space="preserve"><value>Owner tools</value></data>

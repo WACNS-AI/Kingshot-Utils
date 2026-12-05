@@ -2812,6 +2812,7 @@
   <data name="Admin.Error.ListFoldRowsRange" xml:space="preserve"><value>يجب أن يكون عدد الصفوف الذي تُطوى بعده القائمة عددًا صحيحًا من 1 إلى 200.</value></data>
   <data name="Admin.Error.ClaimResultShownMinutesRange" xml:space="preserve"><value>يجب أن تكون دقائق عرض نتيجة الاستلام المنتهي عددًا صحيحًا من 1 إلى 120.</value></data>
   <data name="Kc.Field.Required" xml:space="preserve"><value>مطلوب</value></data>
+  <data name="K.Field.Required" xml:space="preserve"><value>مطلوب</value></data>
   <data name="Kc.Loading" xml:space="preserve"><value>جارٍ التحميل…</value></data>
   <data name="StyleGuide.Title" xml:space="preserve"><value>دليل الأسلوب</value></data>
   <data name="StyleGuide.Eyebrow" xml:space="preserve"><value>أدوات المالك</value></data>

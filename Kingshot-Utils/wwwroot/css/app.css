@@ -415,3 +415,586 @@
     }
   }
 }
+/* Buttons: filled (accent gradient), glass, plain. Every size keeps the 44px tap height; "sm" only tightens the padding. */
+@layer k-components {
+  .k-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--k-space-2);
+    min-block-size: var(--k-tap);
+    padding-block: var(--k-space-2);
+    padding-inline: var(--k-space-5);
+    border: 1px solid transparent;
+    border-radius: var(--k-radius-pill);
+    font: inherit;
+    font-size: var(--k-text-md);
+    font-weight: 600;
+    line-height: var(--k-lh-snug);
+    text-decoration: none;
+    text-align: center;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      transform var(--k-dur-fast) var(--k-ease-out),
+      box-shadow var(--k-dur-base) var(--k-ease-out),
+      background-color var(--k-dur-base) var(--k-ease-out),
+      border-color var(--k-dur-base) var(--k-ease-out);
+  }
+
+  .k-btn:active {
+    transform: scale(0.97);
+  }
+
+  .k-btn--sm {
+    padding-inline: var(--k-space-4);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-btn--filled {
+    background-color: var(--k-accent);
+    background-image: linear-gradient(135deg, var(--k-accent), var(--k-accent-2));
+    color: var(--k-on-accent);
+    box-shadow: var(--k-shadow-1);
+  }
+
+  .k-btn--filled:hover {
+    box-shadow:
+      var(--k-shadow-2),
+      0 0 0 1px var(--k-accent-2);
+  }
+
+  .k-btn--glass {
+    background-color: var(--k-surface);
+    border-color: var(--k-line-strong);
+    color: var(--k-text);
+  }
+
+  .k-btn--glass:hover {
+    border-color: var(--k-text);
+  }
+
+  .k-btn--plain {
+    background-color: transparent;
+    color: var(--k-text);
+  }
+
+  .k-btn--plain:hover {
+    background-color: var(--k-line);
+  }
+
+  .k-btn:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 2px;
+  }
+
+  .k-btn:disabled,
+  .k-btn[aria-disabled="true"] {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+  }
+
+  .k-btn[aria-disabled="true"] {
+    pointer-events: none;
+  }
+
+  @supports (backdrop-filter: blur(1px)) {
+    .k-btn--glass {
+      background-color: var(--k-surface-glass);
+      backdrop-filter: blur(var(--k-blur));
+    }
+  }
+
+  @media (forced-colors: active) {
+    .k-btn {
+      border-color: ButtonText;
+    }
+
+    .k-btn:focus-visible {
+      outline-color: Highlight;
+    }
+
+    .k-btn:disabled,
+    .k-btn[aria-disabled="true"] {
+      border-color: GrayText;
+      color: GrayText;
+      opacity: 1;
+    }
+  }
+}
+/* Forms: field, input, select, checkbox, switch and the segmented pill. Edges use --k-line-strong (3:1), every control is 44px tall. */
+@layer k-components {
+  .k-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--k-space-2);
+  }
+
+  .k-field-label {
+    display: flex;
+    align-items: baseline;
+    gap: var(--k-space-2);
+    font-size: var(--k-text-sm);
+    font-weight: 600;
+    color: var(--k-text);
+  }
+
+  .k-field-req {
+    font-size: var(--k-text-xs);
+    font-weight: 500;
+    color: var(--k-text-2);
+  }
+
+  .k-field-hint,
+  .k-check-hint {
+    margin: 0;
+    font-size: var(--k-text-sm);
+    color: var(--k-text-2);
+  }
+
+  .k-field-error,
+  .k-check-error {
+    margin: 0;
+    font-size: var(--k-text-sm);
+    font-weight: 600;
+    color: var(--k-loss);
+  }
+
+  .k-input,
+  .k-select {
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: var(--k-tap);
+    padding-block: var(--k-space-2);
+    padding-inline: var(--k-space-4);
+    border: 1px solid var(--k-line-strong);
+    border-radius: var(--k-radius-md);
+    background-color: var(--k-surface);
+    color: var(--k-text);
+    font: inherit;
+    font-size: var(--k-text-md);
+    transition:
+      border-color var(--k-dur-base) var(--k-ease-out),
+      box-shadow var(--k-dur-base) var(--k-ease-out);
+  }
+
+  textarea.k-input {
+    min-block-size: calc(var(--k-tap) * 2);
+    resize: vertical;
+  }
+
+  .k-input::placeholder {
+    color: var(--k-text-2);
+  }
+
+  .k-select {
+    appearance: none;
+    padding-inline-end: var(--k-space-7);
+    background-image:
+      linear-gradient(45deg, transparent 50%, var(--k-text-2) 50%), linear-gradient(135deg, var(--k-text-2) 50%, transparent 50%);
+    background-position:
+      calc(100% - 1.4rem) 50%,
+      calc(100% - 1.05rem) 50%;
+    background-size:
+      0.35rem 0.35rem,
+      0.35rem 0.35rem;
+    background-repeat: no-repeat;
+  }
+
+  .k-select:dir(rtl) {
+    background-position:
+      1.05rem 50%,
+      1.4rem 50%;
+  }
+
+  .k-input:hover,
+  .k-select:hover {
+    border-color: var(--k-text-2);
+  }
+
+  .k-input:focus-visible,
+  .k-select:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 1px;
+  }
+
+  .k-field.is-invalid .k-input,
+  .k-field.is-invalid .k-select,
+  .k-input[aria-invalid="true"],
+  .k-select[aria-invalid="true"] {
+    border-color: var(--k-loss);
+  }
+
+  .k-input:disabled,
+  .k-select:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* Check box and switch: the input and its label share a 44px row; the label is the big tap target. */
+  .k-check {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: var(--k-space-3);
+    min-block-size: var(--k-tap);
+  }
+
+  .k-check-label {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--k-tap);
+    font-size: var(--k-text-md);
+    color: var(--k-text);
+    cursor: pointer;
+  }
+
+  .k-check-hint,
+  .k-check-error {
+    grid-column: 2;
+  }
+
+  .k-check-input {
+    appearance: none;
+    position: relative;
+    display: grid;
+    place-content: center;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    margin: 0;
+    border: 2px solid var(--k-line-strong);
+    border-radius: var(--k-radius-sm);
+    background-color: var(--k-surface);
+    cursor: pointer;
+    transition:
+      background-color var(--k-dur-base) var(--k-ease-out),
+      border-color var(--k-dur-base) var(--k-ease-out);
+  }
+
+  .k-check-input::before {
+    content: "";
+    inline-size: 0.75rem;
+    block-size: 0.4rem;
+    border-block-end: 2px solid var(--k-on-accent);
+    border-inline-start: 2px solid var(--k-on-accent);
+    transform: translateY(-1px) rotate(-45deg) scale(0);
+    transition: transform var(--k-dur-fast) var(--k-ease-out);
+  }
+
+  .k-check-input:checked {
+    border-color: var(--k-accent);
+    background-color: var(--k-accent);
+    background-image: linear-gradient(135deg, var(--k-accent), var(--k-accent-2));
+  }
+
+  .k-check-input:checked::before {
+    transform: translateY(-1px) rotate(-45deg) scale(1);
+  }
+
+  .k-switch .k-check-input {
+    inline-size: 3rem;
+    block-size: 1.75rem;
+    border-radius: var(--k-radius-pill);
+    place-content: center start;
+  }
+
+  .k-switch .k-check-input::before {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    border: 0;
+    border-radius: 50%;
+    background-color: var(--k-text);
+    transform: translateX(0.125rem);
+    transition: transform var(--k-dur-base) var(--k-ease-out);
+  }
+
+  .k-switch .k-check-input:checked::before {
+    background-color: var(--k-on-accent);
+    transform: translateX(1.375rem);
+  }
+
+  .k-switch .k-check-input:dir(rtl)::before {
+    transform: translateX(-0.125rem);
+  }
+
+  .k-switch .k-check-input:dir(rtl):checked::before {
+    transform: translateX(-1.375rem);
+  }
+
+  .k-check-input:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 2px;
+  }
+
+  .k-check-input:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .k-check-input:disabled + .k-check-label {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  /* Segmented: one pill; the chosen option is a filled accent pill. The radio inputs are visually hidden but stay focusable. */
+  .k-seg {
+    display: inline-flex;
+    max-inline-size: 100%;
+    padding: var(--k-space-1);
+    gap: var(--k-space-1);
+    border: 1px solid var(--k-line-strong);
+    border-radius: var(--k-radius-pill);
+    background-color: var(--k-surface);
+  }
+
+  .k-seg-opt {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    min-block-size: var(--k-tap);
+    cursor: pointer;
+  }
+
+  .k-seg-input {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: 0;
+    opacity: 0;
+    overflow: hidden;
+  }
+
+  .k-seg-text {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    padding-inline: var(--k-space-4);
+    border-radius: var(--k-radius-pill);
+    font-size: var(--k-text-sm);
+    font-weight: 600;
+    color: var(--k-text-2);
+    white-space: nowrap;
+    transition:
+      background-color var(--k-dur-base) var(--k-ease-out),
+      color var(--k-dur-base) var(--k-ease-out);
+  }
+
+  .k-seg-opt:hover .k-seg-text {
+    color: var(--k-text);
+  }
+
+  .k-seg-input:checked + .k-seg-text {
+    background-color: var(--k-accent);
+    background-image: linear-gradient(135deg, var(--k-accent), var(--k-accent-2));
+    color: var(--k-on-accent);
+  }
+
+  .k-seg-input:focus-visible + .k-seg-text {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 2px;
+  }
+
+  .k-seg-input:disabled + .k-seg-text {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  @supports (backdrop-filter: blur(1px)) {
+    .k-seg {
+      background-color: var(--k-surface-glass);
+      backdrop-filter: blur(var(--k-blur));
+    }
+  }
+
+  @media (forced-colors: active) {
+    .k-seg-input:checked + .k-seg-text {
+      background-color: Highlight;
+      background-image: none;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+
+    .k-check-input:checked {
+      border-color: Highlight;
+      background-color: Highlight;
+      background-image: none;
+    }
+
+    .k-check-input:checked::before {
+      border-color: HighlightText;
+    }
+
+    .k-switch .k-check-input::before {
+      background-color: CanvasText;
+    }
+
+    .k-switch .k-check-input:checked::before {
+      background-color: HighlightText;
+    }
+
+    .k-input:focus-visible,
+    .k-select:focus-visible,
+    .k-check-input:focus-visible,
+    .k-seg-input:focus-visible + .k-seg-text {
+      outline-color: Highlight;
+    }
+  }
+}
+/* Chips and badges: small pills. A chip that is a link or a button gets the 44px tap height; a plain one is a label. */
+@layer k-components {
+  .k-chip,
+  .k-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--k-space-1);
+    border: 1px solid var(--k-line);
+    border-radius: var(--k-radius-pill);
+    background-color: var(--k-surface);
+    color: var(--k-text);
+    font: inherit;
+    font-size: var(--k-text-sm);
+    line-height: var(--k-lh-snug);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .k-chip {
+    padding-block: var(--k-space-1);
+    padding-inline: var(--k-space-3);
+  }
+
+  a.k-chip,
+  button.k-chip {
+    min-block-size: var(--k-tap);
+    padding-inline: var(--k-space-4);
+    cursor: pointer;
+    transition: border-color var(--k-dur-base) var(--k-ease-out);
+  }
+
+  a.k-chip,
+  button.k-chip {
+    border-color: var(--k-line-strong);
+  }
+
+  a.k-chip:hover,
+  button.k-chip:hover {
+    border-color: var(--k-text);
+  }
+
+  .k-chip[aria-pressed="true"],
+  .k-chip[aria-current="true"],
+  .k-chip.is-active {
+    border-color: transparent;
+    background-color: var(--k-accent);
+    background-image: linear-gradient(135deg, var(--k-accent), var(--k-accent-2));
+    color: var(--k-on-accent);
+  }
+
+  a.k-chip:focus-visible,
+  button.k-chip:focus-visible {
+    outline: var(--k-focus-width) solid var(--k-focus);
+    outline-offset: 2px;
+  }
+
+  .k-chip:disabled,
+  .k-chip[aria-disabled="true"] {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .k-badge {
+    padding-block: 0.125rem;
+    padding-inline: var(--k-space-2);
+    font-size: var(--k-text-xs);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--k-text-2);
+  }
+
+  .k-badge--win {
+    color: var(--k-win);
+    border-color: currentcolor;
+  }
+
+  .k-badge--loss {
+    color: var(--k-loss);
+    border-color: currentcolor;
+  }
+
+  .k-badge--warn {
+    color: var(--k-warn);
+    border-color: currentcolor;
+  }
+
+  .k-badge--info {
+    color: var(--k-info);
+    border-color: currentcolor;
+  }
+
+  @supports (background-color: color-mix(in srgb, red 10%, transparent)) {
+    .k-badge--win {
+      background-color: color-mix(in srgb, var(--k-win) 14%, transparent);
+    }
+
+    .k-badge--loss {
+      background-color: color-mix(in srgb, var(--k-loss) 14%, transparent);
+    }
+
+    .k-badge--warn {
+      background-color: color-mix(in srgb, var(--k-warn) 14%, transparent);
+    }
+
+    .k-badge--info {
+      background-color: color-mix(in srgb, var(--k-info) 14%, transparent);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .k-chip.is-active,
+    .k-chip[aria-pressed="true"],
+    .k-chip[aria-current="true"] {
+      border-color: Highlight;
+      background-color: Highlight;
+      background-image: none;
+      color: HighlightText;
+    }
+  }
+}
+/* Avatar and crest. Size an avatar with --k-avatar-size (the partial sets it); the crest with --k-crest-size. */
+@layer k-components {
+  .k-avatar {
+    flex: none;
+    box-sizing: border-box;
+    inline-size: var(--k-avatar-size, 2.5rem);
+    block-size: var(--k-avatar-size, 2.5rem);
+    border-radius: 50%;
+    border: 1px solid var(--k-line);
+    background-color: var(--k-surface);
+    object-fit: cover;
+  }
+
+  .k-avatar--initial {
+    display: inline-grid;
+    place-items: center;
+    border-color: transparent;
+    background-color: var(--k-accent);
+    background-image: linear-gradient(135deg, var(--k-accent), var(--k-accent-2));
+    color: var(--k-on-accent);
+    font-size: calc(var(--k-avatar-size, 2.5rem) * 0.42);
+    font-weight: 700;
+    line-height: 1;
+    user-select: none;
+  }
+
+  .k-crest {
+    flex: none;
+    inline-size: var(--k-crest-size, 2rem);
+    block-size: auto;
+    filter: drop-shadow(0 0 0.75rem var(--k-accent));
+  }
+}
