@@ -601,6 +601,15 @@
   <data name="Account.Plan.Default" xml:space="preserve"><value>Included with every account</value></data>
   <data name="Account.Plan.NoEnd" xml:space="preserve"><value>No end date</value></data>
   <data name="Account.Plan.SeeAll" xml:space="preserve"><value>Compare plans</value></data>
+  <data name="Account.Theme.Title" xml:space="preserve"><value>Theme</value></data>
+  <data name="Account.Theme.Help" xml:space="preserve"><value>Choose how the site looks for you. It is saved to your account and follows you to every device.</value></data>
+  <data name="Account.Theme.Apply" xml:space="preserve"><value>Apply theme</value></data>
+  <data name="Account.Theme.Name.auto" xml:space="preserve"><value>Automatic</value></data>
+  <data name="Account.Theme.Name.night" xml:space="preserve"><value>Night</value></data>
+  <data name="Account.Theme.Name.day" xml:space="preserve"><value>Day</value></data>
+  <data name="Account.Theme.Name.ember" xml:space="preserve"><value>Ember</value></data>
+  <data name="Account.Theme.Name.jade" xml:space="preserve"><value>Jade</value></data>
+  <data name="Account.Theme.Name.contrast" xml:space="preserve"><value>High contrast</value></data>
   <data name="Admin.Users.Title" xml:space="preserve"><value>Users</value></data>
   <data name="Admin.Users.ListTitle" xml:space="preserve"><value>Accounts</value></data>
   <data name="Admin.Users.Help" xml:space="preserve"><value>Search by display name or email. Emails are private and shown only here.</value></data>
