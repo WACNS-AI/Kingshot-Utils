@@ -2,151 +2,111 @@
 @using Kingshot_Utils.Features.GiftCodes
 @using Kingshot_Utils.Paging
 @model GiftCodesPageVm
-@{ PageModules.Use(Context, PageModules.Countdown); }
 @{
+    PageModules.Use(Context, PageModules.Countdown);
+    PageModules.Use(Context, "k/copy-state");
     ViewData["Title"] = L["GiftCodes.Title"].Value;
     ViewData[PreviewKeys.Description] = L["GiftCodes.Preview"].Value;
     var inv = CultureInfo.InvariantCulture;
     const string ExpiryFormat = "yyyy-MM-dd'T'HH:mm:ss'Z'";
-    // The past fold's link: this page with open=past added, every other query parameter (the page number) kept.
-    var pastParts = Context.Request.Query
-        .Where(q => q.Key != "open")
-        .SelectMany(q => q.Value.Select(v => Uri.EscapeDataString(q.Key) + "=" + Uri.EscapeDataString(v ?? string.Empty)))
-        .Append("open=past");
-    var pastHref = (Context.Request.PathBase + Context.Request.Path).Value + "?" + string.Join("&", pastParts);
+
+    // The past fold's body: the ended codes, or why there are none. The fold itself decides whether it shows this or its load link.
+    Func<object?, IHtmlContent> pastBody = @<text>
+        @if (Model.Past is { } past)
+        {
+            if (past.IsEmpty)
+            {
+                <p class="k-gifts__note">@L["GiftCodes.Past.Empty"]</p>
+            }
+            else
+            {
+                <p class="k-gifts__note">@L["GiftCodes.Past.Help"]</p>
+                <ul class="k-codes" aria-label="@L["GiftCodes.Past.ListLabel"]">
+                    @foreach (var c in past.Items)
+                    {
+                        <li class="k-code k-code--past" data-giftcode-past="@c.Code">
+                            <partial name="_CodeCopy" model="c.Code" />
+                            <p class="k-code__meta">
+                                <span class="k-badge" data-giftcode-ended>@L["GiftCodes.Past.Ended"]</span>
+                                <partial name="_CodeExpiry" model="c.ExpiresUtc" />
+                            </p>
+                        </li>
+                    }
+                </ul>
+                <partial name="K/_Pager" model='PagerVm.For(past, "past")' />
+            }
+        }
+    </text>;
 }
 
-@{
-    // The owner's own intro replaces the standard lede; it is their text, so it reads in its own direction.
-    Func<object?, IHtmlContent> intro = @<p class="kc-page-lede" dir="auto" data-giftcodes-intro>@Model.Intro</p>;
-}
-<partial name="Kc/_PageHeader" model='new PageHeaderVm(L["GiftCodes.Title"].Value) { TitleId = "gc-title", Lede = Model.Intro is null ? L["GiftCodes.Lede"].Value : null, Below = Model.Intro is null ? null : intro(null) }' />
-<div class="kc-stack">
+<partial name="K/_PageHeader" model='new KPageHeaderVm(L["GiftCodes.Title"].Value, Model.Intro is null ? L["GiftCodes.Lede"].Value : null)' />
+<div class="k-gifts">
 
-<dl class="kc-stats">
-    <div class="kc-stat">
-        <dt class="kc-stat-label">@L["GiftCodes.Hero.Active"]</dt>
-        <dd class="kc-stat-value">@Model.Summary.Total.ToString(inv)</dd>
-    </div>
-    <div class="kc-stat">
-        <dt class="kc-stat-label">@L["GiftCodes.Hero.Soonest"]</dt>
+@if (Model.Intro is not null)
+{
+    @* The owner's own intro replaces the standard lede; it is their text, so it reads in its own direction. *@
+    <p class="k-page-lead" dir="auto" data-giftcodes-intro>@Model.Intro</p>
+}
+
+<k-card kind="hero">
+    <div class="k-gifts__stats" data-reveal="count">
+        <partial name="K/_Stat" model='new KStatVm(L["GiftCodes.Hero.Active"].Value!, Model.Summary.Total.ToString(inv), null, 0, null)' />
         @if (Model.Summary.SoonestExpiryUtc is { } soonest)
         {
-            <dd class="kc-stat-value"><time data-countdown datetime="@soonest.ToString(ExpiryFormat, inv)" dir="ltr">--:--:--</time></dd>
+            <div class="k-stat">
+                <p class="k-stat__label">@L["GiftCodes.Hero.Soonest"]</p>
+                <p class="k-stat__value k-num"><time data-countdown datetime="@soonest.ToString(ExpiryFormat, inv)" dir="ltr">--:--:--</time></p>
+            </div>
         }
         else
         {
-            <dd class="kc-stat-value is-missing">@L["GiftCodes.Hero.NoneExpire"]</dd>
+            <partial name="K/_Stat" model='new KStatVm(L["GiftCodes.Hero.Soonest"].Value!, L["GiftCodes.Hero.NoneExpire"].Value!, null, 0, null)' />
         }
     </div>
-</dl>
+</k-card>
 
 @if (Model.Codes.Total == 0)
 {
     <div data-giftcodes-empty>
-        <partial name="Kc/_EmptyState" model='new EmptyStateVm(L["GiftCodes.Empty"].Value) { Icon = EmptyIcon.Inbox }' />
+        <partial name="K/_Empty" model='new KEmptyVm(L["GiftCodes.Empty"].Value!, null, null, null)' />
     </div>
 }
 else
 {
-    <ul class="kc-codes" aria-label="@L["GiftCodes.ListLabel"]">
-        @foreach (var (c, i) in Model.Codes.Items.Select((item, n) => (item, n)))
+    <ul class="k-codes" aria-label="@L["GiftCodes.ListLabel"]">
+        @foreach (var c in Model.Codes.Items)
         {
-            <li class="kc-code-card kc-rise @(c.IsNew ? "kc-code-card--new" : "")" data-giftcode="@c.Code" style="--kc-delay:@(Math.Min(i * 40, 400))ms">
-                <button type="button" class="kc-code-copy" data-copy="@c.Code" aria-label="@L["Copy.Label", c.Code]">
-                    <code class="kc-code-text" dir="ltr" style="--kc-len:@c.Code.Length">@c.Code</code>
-                    <span class="kc-code-hint" aria-hidden="true">
-                        <svg class="copy-icon" viewBox="0 0 16 16" width="16" height="16" focusable="false"><rect x="5" y="5" width="8.5" height="9" rx="1.5"/><path d="M3 10.5V3.5A1.5 1.5 0 0 1 4.5 2H10"/></svg>
-                        <svg class="copy-done" viewBox="0 0 16 16" width="16" height="16" focusable="false"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>
-                        <span>@L["GiftCodes.TapToCopy"]</span>
-                    </span>
-                </button>
-                <p class="kc-code-meta">
+            <li class="k-code@(c.IsNew ? " k-code--new" : "")" data-giftcode="@c.Code">
+                <partial name="_CodeCopy" model="c.Code" />
+                <p class="k-code__meta">
                     @if (c.IsNew)
                     {
-                        <span class="kc-chip kc-chip--win" data-giftcode-new>@L["GiftCodes.New"]</span>
+                        <span class="k-badge k-badge--win" data-giftcode-new>@L["GiftCodes.New"]</span>
                     }
-                    <span class="kc-code-expiry">
-                        <span class="kc-small">@L["GiftCodes.Expires"]</span>
-                        @if (c.ExpiresUtc is { } exp)
-                        {
-                            <time class="num" datetime="@exp.ToString(ExpiryFormat, inv)" data-local="both">@exp.ToString("yyyy-MM-dd HH:mm", inv) UTC</time>
-                        }
-                        else
-                        {
-                            <span data-giftcode-no-expiry title="@L["GiftCodes.NoExpiry"]">—</span>
-                            <span class="visually-hidden">@L["GiftCodes.NoExpiry"]</span>
-                        }
-                    </span>
+                    <partial name="_CodeExpiry" model="c.ExpiresUtc" />
                 </p>
             </li>
         }
     </ul>
-    <partial name="_Pager" model='PagerVm.For(Model.Codes, "page")' />
+    <partial name="K/_Pager" model='PagerVm.For(Model.Codes, "page")' />
 }
 
 @if (Model.AutoRedeem)
 {
-    <div class="notice notice--info" data-giftcodes-auto>
-        <span class="notice-swatch" aria-hidden="true"></span>
-        <p class="notice-text">@L["GiftCodes.AutoRedeem"] <a href="/gift-codes/me">@L["GiftCodes.AutoRedeemLink"]</a></p>
+    <div data-giftcodes-auto>
+        <partial name="K/_Notice" model='new KNoticeVm("info", L["GiftCodes.AutoRedeem"].Value!, "/gift-codes/me", L["GiftCodes.AutoRedeemLink"].Value)' />
     </div>
 }
 
-<p class="kc-panel-lede">
+<p class="k-gifts__note">
     @L["GiftCodes.RedeemHow"]
     <a href="@Model.RedeemPageUrl" rel="noopener noreferrer" target="_blank" data-giftcodes-official>@L["GiftCodes.RedeemLink"]</a>
 </p>
 
 @if (Model.ShowPast)
 {
-    <details class="kc-panel kc-fold" data-giftcodes-past @(Model.PastOpen ? "open" : "")>
-        <partial name="Kc/_FoldHead" model='(L["GiftCodes.Past.Title"].Value, Model.PastTotal?.ToString(inv))' />
-        <div class="kc-fold-body">
-            @if (Model.Past is not { } past)
-            {
-                <a class="kc-fold-link" href="@pastHref">@L["GiftCodes.Past.Show"]</a>
-            }
-            else if (past.IsEmpty)
-            {
-                <p class="kc-small">@L["GiftCodes.Past.Empty"]</p>
-            }
-            else
-            {
-                <p class="kc-small">@L["GiftCodes.Past.Help"]</p>
-                <ul class="kc-codes" aria-label="@L["GiftCodes.Past.ListLabel"]">
-                    @foreach (var (c, i) in past.Items.Select((item, n) => (item, n)))
-                    {
-                        <li class="kc-code-card kc-code-card--past kc-rise" data-giftcode-past="@c.Code" style="--kc-delay:@(Math.Min(i * 40, 400))ms">
-                            <button type="button" class="kc-code-copy" data-copy="@c.Code" aria-label="@L["Copy.Label", c.Code]">
-                                <code class="kc-code-text" dir="ltr" style="--kc-len:@c.Code.Length">@c.Code</code>
-                                <span class="kc-code-hint" aria-hidden="true">
-                                    <svg class="copy-icon" viewBox="0 0 16 16" width="16" height="16" focusable="false"><rect x="5" y="5" width="8.5" height="9" rx="1.5"/><path d="M3 10.5V3.5A1.5 1.5 0 0 1 4.5 2H10"/></svg>
-                                    <svg class="copy-done" viewBox="0 0 16 16" width="16" height="16" focusable="false"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>
-                                    <span>@L["GiftCodes.TapToCopy"]</span>
-                                </span>
-                            </button>
-                            <p class="kc-code-meta">
-                                <span class="kc-chip kc-chip--mute" data-giftcode-ended>@L["GiftCodes.Past.Ended"]</span>
-                                <span class="kc-code-expiry">
-                                    <span class="kc-small">@L["GiftCodes.Expires"]</span>
-                                    @if (c.ExpiresUtc is { } exp)
-                                    {
-                                        <time class="num" datetime="@exp.ToString(ExpiryFormat, inv)" data-local="both">@exp.ToString("yyyy-MM-dd HH:mm", inv) UTC</time>
-                                    }
-                                    else
-                                    {
-                                        <span data-giftcode-no-expiry title="@L["GiftCodes.NoExpiry"]">—</span>
-                                        <span class="visually-hidden">@L["GiftCodes.NoExpiry"]</span>
-                                    }
-                                </span>
-                            </p>
-                        </li>
-                    }
-                </ul>
-                <partial name="_Pager" model='PagerVm.For(past, "past")' />
-            }
-        </div>
-    </details>
+    <div data-giftcodes-past>
+        <partial name="K/_Fold" model='new KFoldVm("gift-past", L["GiftCodes.Past.Title"].Value!, Model.PastOpen, pastBody(null), Model.PastTotal?.ToString(inv), "past")' />
+    </div>
 }
 </div>

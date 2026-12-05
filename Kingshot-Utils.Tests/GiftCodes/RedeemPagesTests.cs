@@ -89,7 +89,7 @@ public class RedeemPagesTests
         var page = await (await s.GetAsync("/gift-codes/me")).Content.ReadAsStringAsync();
         Assert.Contains($"data-me-player=\"{Gid}\"", page);
         Assert.Contains("data-me-code=\"KS1025\" data-me-status=\"queued\"", page);
-        Assert.Contains("kc-code-card--claimed\" data-me-code=\"VIP777\" data-me-status=\"success\"", page);
+        Assert.Contains("k-code--claimed\" data-me-code=\"VIP777\" data-me-status=\"success\"", page);
         Assert.Equal(1, page.Split("data-me-redeem").Length - 1); // only the unclaimed code offers "redeem now"
         Assert.Equal("success", await env.StatusAsync(code, Gid));
     }
@@ -267,7 +267,7 @@ public class RedeemPagesTests
         var removeAt = page.IndexOf("action=\"/gift-codes/me/remove\"", StringComparison.Ordinal);
         var start = page.LastIndexOf("<details", removeAt, StringComparison.Ordinal);
         var tag = page[start..page.IndexOf('>', start)];
-        Assert.StartsWith("<details class=\"kc-confirm kc-confirm--danger\"", tag);
+        Assert.StartsWith("<details id=\"gift-me-remove\" class=\"k-fold\"", tag);
         Assert.DoesNotContain(" open", tag);
     }
 

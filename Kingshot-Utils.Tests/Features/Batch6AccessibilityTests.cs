@@ -56,7 +56,7 @@ public class Batch6AccessibilityTests(HistorySite env) : IClassFixture<HistorySi
         Assert.Contains("dir=\"rtl\"", html);
         if (url == "/gift-codes")
         {
-            var codes = Regex.Matches(html, "<code class=\"kc-code-text\"[^>]*>").Select(m => m.Value).ToList();
+            var codes = Regex.Matches(html, "<code class=\"k-code__text\"[^>]*>").Select(m => m.Value).ToList();
             Assert.Single(codes);
             Assert.All(codes, code => Assert.Contains("dir=\"ltr\"", code));
         }

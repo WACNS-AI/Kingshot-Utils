@@ -55,7 +55,8 @@ internal sealed class RenderedForm
                     form.Controls.AddRange(Parse(formAttributes, html.Remove(m.Index, m.Length), formId).Controls);
                 // Inside a confirm when the nearest confirm opened before this form has not been closed yet.
                 var before = html[..m.Index];
-                var open = before.LastIndexOf("<details class=\"kc-confirm", StringComparison.Ordinal);
+                // A v2 page asks inside a closed fold (details.k-fold) the same way.
+                var open = Regex.Matches(before, @"<details[^>]*class=""(?:kc-confirm|k-fold)").Select(d => d.Index).DefaultIfEmpty(-1).Max();
                 form.InsideConfirm = open >= 0 && !before[open..].Contains("</details>", StringComparison.Ordinal);
                 return form;
             })

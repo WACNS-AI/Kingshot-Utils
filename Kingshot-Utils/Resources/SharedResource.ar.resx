@@ -1356,6 +1356,7 @@
   <data name="GiftCodes.Empty" xml:space="preserve"><value>لا توجد رموز فعّالة الآن. تظهر الرموز الجديدة هنا فور العثور عليها.</value></data>
   <data name="GiftCodes.ListLabel" xml:space="preserve"><value>رموز الهدايا الفعّالة</value></data>
   <data name="GiftCodes.TapToCopy" xml:space="preserve"><value>نسخ</value></data>
+  <data name="GiftCodes.CopyFailedHint" xml:space="preserve"><value>حدّده ثم انسخه</value></data>
   <data name="GiftCodes.New" xml:space="preserve"><value>جديد</value></data>
   <data name="GiftCodes.Expires" xml:space="preserve"><value>ينتهي</value></data>
   <data name="GiftCodes.NoExpiry" xml:space="preserve"><value>لم يُعلن تاريخ انتهاء</value></data>
