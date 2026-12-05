@@ -17,13 +17,11 @@ namespace Kingshot_Utils.Tests.Features;
 public class BudgetTests
 {
     /// <summary>
-    /// The served stylesheet's size today (site.min.css, the minified build output). A ratchet, not a target: it fails when the
+    /// The served stylesheet's size today (app.min.css, the minified build output). A ratchet, not a target: it fails when the
     /// file grows more than <see cref="StylesheetSlackBytes"/> past this value, and is lowered whenever rules are deleted.
     /// </summary>
-    // Stage 4 task 7 deleted every unused rule (SiteCssClassUsageTests keeps it that way): 213,375 to 193,827 bytes of site.css.
-    // Serving the minified output (no comments or spare whitespace) took what a visitor downloads to 132,907 bytes. The rest of the
-    // way to 70 KB is fewer page-specific rules: see docs/css-budget.md.
-    private const int RecordedStylesheetBytes = 132_950;
+    // The v2 stylesheet (css/v2/app, built into app.min.css) replaced the 132,907-byte site.min.css. See docs/css-budget.md.
+    private const int RecordedStylesheetBytes = 117_450;
 
     private const int StylesheetSlackBytes = 2 * 1024;
 
@@ -89,11 +87,11 @@ public class BudgetTests
     [Fact]
     public void The_stylesheet_does_not_grow()
     {
-        var bytes = LfBytes(Path.Combine(Wwwroot, "css", "site.min.css"));
+        var bytes = LfBytes(Path.Combine(Wwwroot, "css", "app.min.css"));
 
         Assert.True(
             bytes <= RecordedStylesheetBytes + StylesheetSlackBytes,
-            $"site.min.css is {bytes} bytes; the recorded size is {RecordedStylesheetBytes} (+{StylesheetSlackBytes} allowed). Delete or share rules rather than add them, and lower RecordedStylesheetBytes when the file shrinks."
+            $"app.min.css is {bytes} bytes; the recorded size is {RecordedStylesheetBytes} (+{StylesheetSlackBytes} allowed). Delete or share rules rather than add them, and lower RecordedStylesheetBytes when the file shrinks."
         );
     }
 

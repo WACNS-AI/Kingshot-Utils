@@ -86,8 +86,8 @@ public class RequireSignInTests
     [InlineData("/admin/login")]
     [InlineData("/Home/Error")]
     [InlineData("/site.webmanifest")]
-    [InlineData("/css/site.css")]
-    [InlineData("/img/brand/og-default.png")]
+    [InlineData("/css/app.css")]
+    [InlineData("/img/k/og-default.png")]
     [InlineData("/favicon.ico")]
     public async Task On_keeps_sign_in_and_public_pages_reachable(string url)
     {

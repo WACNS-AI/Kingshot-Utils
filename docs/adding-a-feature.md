@@ -51,7 +51,7 @@ found on another feature's pages.
 | Components and tag helpers (`<kc-field>`, `<kc-table>`, `<kc-button>` ...) | `Components/`, `TagHelpers/`, `ViewComponents/` |
 | Text, English and Arabic | `Resources/SharedResource.resx` and `SharedResource.ar.resx` |
 | SQL migrations (forward only, run at start-up) | `Data/Migrations/NNNN_snake_name.sql` |
-| Styles | `wwwroot/css/src/*.css`, joined in the order of `wwwroot/css/src/_order.txt` (add your file there) |
+| Styles | `wwwroot/css/v2/app/NN-name.css` (public) or `wwwroot/css/v2/admin/` (admin), joined into `app.css` and `admin.css` in file-name order by the build |
 | Scripts | `wwwroot/js/core.js` plus `wwwroot/js/features/<module>.js`, loaded per page with `Html.UseModule(PageModules.X)` (add the constant to `Features/PageModules.cs`; the view that renders the markup names it) |
 
 ## The owner's standing rules
@@ -79,7 +79,7 @@ found on another feature's pages.
 - [ ] `Add<Name>()` in `<Name>ServiceCollectionExtensions.cs`, one line in the right section of `Program.cs`
 - [ ] No SQL outside the stores; every limit is an admin setting, added end to end
 - [ ] Resource keys in both `.resx` files; checked in Arabic and at 390 px
-- [ ] Styles in `wwwroot/css/src/` (listed in `_order.txt`), logical properties only; script via `PageModules`
+- [ ] Styles in `wwwroot/css/v2/app/` (or `v2/admin/`), tokens and logical properties only; script via `PageModules`
 - [ ] Migration, if the schema changes: next free number in `Data/Migrations/`, forward only
 - [ ] Route and access: `[RequireFeature]` and the admin feature-access list, if the feature can be hidden or gated
 - [ ] Tests on `SiteFactory`; `EveryRouteTests`, `FeatureViewLocationExpanderTests` and `ServiceRegistrationOrderTests` still pass
