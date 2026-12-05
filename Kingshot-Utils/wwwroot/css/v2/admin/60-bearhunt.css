@@ -1,0 +1,106 @@
+/* Owner Bear Hunt pages (list, hunt, import): a column of sections, two-column forms, inline cell inputs. Tokens and logical
+   properties only. Cards, tables, folds, fields and buttons come from the app components. */
+@layer k-pages {
+  .k-bh {
+    display: grid;
+    gap: var(--k-space-5);
+    min-inline-size: 0;
+  }
+
+  .k-bh-section,
+  .k-bh-stack {
+    display: grid;
+    gap: var(--k-space-3);
+    min-inline-size: 0;
+  }
+
+  .k-bh-h2 {
+    margin: 0;
+    font-size: var(--k-text-lg);
+    font-weight: 700;
+  }
+
+  .k-bh-note {
+    margin: 0;
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-bh-mute {
+    color: var(--k-text-2);
+    font-size: var(--k-text-sm);
+  }
+
+  .k-bh-form {
+    display: grid;
+    gap: var(--k-space-4);
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    align-items: start;
+  }
+
+  .k-bh-wide {
+    grid-column: 1 / -1;
+  }
+
+  .k-bh-choices {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: var(--k-space-2);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-inline-size: 0;
+  }
+
+  .k-bh-choices > legend {
+    padding: 0;
+    margin-block-end: var(--k-space-2);
+    font-weight: 600;
+  }
+
+  .k-bh-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-2);
+  }
+
+  .k-bh-danger {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--k-space-3);
+    margin-block-start: var(--k-space-4);
+  }
+
+  /* Save bar under a long table: stays in reach on a phone. */
+  .k-bh-bar {
+    position: sticky;
+    inset-block-end: var(--k-space-3);
+    justify-content: flex-end;
+    padding: var(--k-space-2) var(--k-space-3);
+    border: 1px solid var(--k-line-strong);
+    border-radius: var(--k-radius-lg);
+    background: var(--k-surface);
+    box-shadow: var(--k-shadow-1);
+  }
+
+  .k-bh-stats {
+    display: grid;
+    gap: var(--k-space-3);
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  }
+
+  .k-bh-cell {
+    inline-size: 100%;
+    min-inline-size: 5rem;
+  }
+
+  .k-bh-cell--narrow {
+    max-inline-size: 6rem;
+  }
+
+  .k-bh-bare {
+    margin: 0;
+  }
+}

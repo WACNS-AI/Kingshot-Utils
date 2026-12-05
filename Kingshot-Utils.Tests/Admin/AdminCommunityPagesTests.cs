@@ -52,6 +52,23 @@ public class AdminCommunityPagesTests(SeededSiteFixture fixture) : IClassFixture
     }
 
     [Fact]
+    public async Task Hunt_source_radios_are_a_named_group_and_the_expected_label_is_screen_reader_only()
+    {
+        var index = await PageAsync("/admin/bear-hunt");
+        var group = Regex.Match(
+            index,
+            "<fieldset class=\"k-bh-choices\">\\s*<legend>.+?</legend>.*?role=\"radiogroup\".*?</fieldset>",
+            RegexOptions.Singleline
+        );
+        Assert.True(group.Success, "the source radios sit in a fieldset with a legend and a k-segmented radiogroup");
+        Assert.Equal(4, Regex.Matches(group.Value, "name=\"source\"").Count);
+
+        var hunt = await PageAsync($"/admin/bear-hunt/{Site.HuntId}");
+        Assert.Matches("<label class=\"k-check-label\" for=\"[^\"]+-expected\"><span class=\"k-sr\">[^<]+</span></label>", hunt);
+        Assert.Contains("role=\"group\"", hunt);
+    }
+
+    [Fact]
     public async Task Ending_a_code_and_removing_a_source_ask_first()
     {
         var html = await PageAsync("/admin/gift-codes");
@@ -90,7 +107,7 @@ public class AdminCommunityPagesTests(SeededSiteFixture fixture) : IClassFixture
             Assert.DoesNotContain("table-responsive", html);
             Assert.DoesNotContain("data-table log-table", html);
             // Every table body cell names its column for the phone cards, or is the row's actions.
-            foreach (Match table in Regex.Matches(html, "<table class=\"k-table[ \"][^>]*>.*?</table>", RegexOptions.Singleline))
+            foreach (Match table in Regex.Matches(html, "<table class=\"(?:kc|k)-table[ \"][^>]*>.*?</table>", RegexOptions.Singleline))
             {
                 var body = Regex.Match(table.Value, "<tbody>.*?</tbody>", RegexOptions.Singleline).Value;
                 foreach (Match cell in Regex.Matches(body, "<(td|th)\\b([^>]*)>(.*?)</\\1>", RegexOptions.Singleline))

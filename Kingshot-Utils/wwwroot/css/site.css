@@ -6361,37 +6361,6 @@ main[aria-busy="true"] .sc-stats::before {
   }
 }
 
-/* A box or a number inside a table cell: no label of its own, the column names it */
-.kc-cell-input {
-  display: inline-block;
-  inline-size: min(100%, var(--kc-cell-wide));
-  vertical-align: middle;
-}
-
-.kc-cell-input--narrow {
-  inline-size: min(100%, var(--kc-cell-narrow));
-}
-
-.kc-check--bare {
-  display: inline-grid;
-  grid-template-columns: 44px;
-  justify-items: center;
-  vertical-align: middle;
-}
-
-.kc-check--bare .kc-check-input {
-  justify-self: center;
-}
-
-.kc-check--bare .kc-check-label {
-  grid-area: 1 / 1;
-  inline-size: 44px;
-  padding: 0;
-  overflow: hidden;
-  text-indent: 100%;
-  white-space: nowrap;
-}
-
 /* The lineup: teams side by side, each member a row with the move form beside the name */
 .kc-lineup-teams {
   display: grid;
