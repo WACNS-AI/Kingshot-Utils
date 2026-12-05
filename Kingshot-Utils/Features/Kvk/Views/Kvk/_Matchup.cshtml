@@ -120,8 +120,7 @@
         }
         @if (Model.Countdown is { } c)
         {
-            var until = DateTime.Parse(c.Iso, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal);
-            var countdown = new KCountdownVm(until, true, L[c.Live ? "Kvk.Countdown.EndsIn" : "Kvk.Countdown.StartsIn", c.Numeral].Value);
+            var countdown = new KCountdownVm(c.Target, true, L[c.Live ? "Kvk.Countdown.EndsIn" : "Kvk.Countdown.StartsIn", c.Numeral].Value);
             <div class="k-kvk-countdown">
                 <span class="k-kvk-countdown__label" aria-hidden="true">@countdown.Label</span>
                 <partial name="K/_Countdown" model="countdown" />

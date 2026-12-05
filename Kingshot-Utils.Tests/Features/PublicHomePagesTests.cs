@@ -155,12 +155,13 @@ public class PublicHomePagesTests
     {
         using var f = FactoryWith(Fake());
         var (_, bad) = await GetAsync(f, "/kvk/matchups?kid=abc");
-        Assert.Matches("<input[^>]*id=\"matchup-kid\"[^>]*aria-invalid=\"true\"", bad);
-        Assert.Contains("data-validation=\"KingdomGo\"", bad);
+        Assert.Matches("<input[^>]*id=\"matchup-kid\"[^>]*aria-describedby=\"matchup-kid-error\"[^>]*aria-invalid=\"true\"", bad);
+        Assert.Matches("<form[^>]*data-validation=\"KingdomGo\"", bad);
         Assert.Contains("<p class=\"k-field-error\" id=\"matchup-kid-error\">", bad);
 
         var (_, go) = await GetAsync(f, "/kvk/go?kid=abc");
-        Assert.Contains("data-validation=\"KingdomGo\"", go);
+        Assert.Matches("<form[^>]*data-validation=\"KingdomGo\"", go);
+        Assert.Matches("<input[^>]*id=\"kvk-go-kid\"[^>]*aria-describedby=\"kvk-go-kid-error\"[^>]*aria-invalid=\"true\"", go);
         Assert.Contains("<p class=\"k-field-error\" id=\"kvk-go-kid-error\">", go);
     }
 

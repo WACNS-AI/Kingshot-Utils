@@ -1,10 +1,6 @@
 @using Kingshot_Utils.Features
 @model KingdomGoFormVm
-<form class="k-kvk-form" method="get" action="@Model.Action" role="search" novalidate>
-    @if (Model.Invalid)
-    {
-        <span hidden data-validation="KingdomGo"></span>
-    }
+<form class="k-kvk-form" method="get" action="@Model.Action" role="search" data-validation="@(Model.Invalid ? "KingdomGo" : null)" novalidate>
     <k-field label="@L["Kingdoms.GoLabel"]" error="@(Model.Invalid ? L["Validation.KingdomGo"].Value : null)">
         <input id="kvk-go-kid" name="kid" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" dir="ltr" maxlength="12" value="@Model.Value" />
     </k-field>

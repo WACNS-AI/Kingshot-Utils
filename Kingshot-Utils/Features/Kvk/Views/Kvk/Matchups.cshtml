@@ -55,11 +55,7 @@
 @if (isOk)
 {
     <k-card class="k-kvk-filter">
-        <form class="k-kvk-form" method="get" action="/kvk/matchups" role="search" novalidate>
-            @if (Model.FilterInvalid)
-            {
-                <span hidden data-validation="KingdomGo"></span>
-            }
+        <form class="k-kvk-form" method="get" action="/kvk/matchups" role="search" data-validation="@(Model.FilterInvalid ? "KingdomGo" : null)" novalidate>
             <k-field label="@L["Kvk.FilterLabel"]" error="@(Model.FilterInvalid ? L["Validation.KingdomGo"].Value : null)">
                 <input id="matchup-kid" name="kid" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" dir="ltr" maxlength="12" value="@Model.FilterValue" />
             </k-field>

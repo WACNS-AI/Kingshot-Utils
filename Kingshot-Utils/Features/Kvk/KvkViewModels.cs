@@ -249,7 +249,11 @@ public static class KvkRefresh
 }
 
 /// <summary>The prep day a countdown points at: the live day's end, else the next day's start.</summary>
-public sealed record KvkCountdownVm(int Day, string Numeral, bool Live, string Iso);
+public sealed record KvkCountdownVm(int Day, string Numeral, bool Live, string Iso)
+{
+    /// <summary>The moment <see cref="Iso"/> names, as a UTC DateTime.</summary>
+    public DateTime Target => DateTime.Parse(Iso, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal);
+}
 
 public sealed record KvkMatchupRowVm(int Kid, string? Name, int? OpponentKid, string? OpponentName);
 
