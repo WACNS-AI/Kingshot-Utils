@@ -133,7 +133,7 @@ public sealed class JourneyPage
     public async Task OpenTabAsync(string tabId, string pageSection)
     {
         var tab = VisibleIn($"[data-tab='{tabId}']");
-        var isLink = await tab.EvaluateAsync<bool>("element => element.tagName === 'A'");
+        var isLink = await tab.EvaluateAsync<bool>("element => element.tagName === 'A' && !element.hasAttribute('data-k-sheet')");
         await tab.ClickAsync();
         if (!isLink)
             await VisibleIn($"a[data-nav='{pageSection}']").ClickAsync();

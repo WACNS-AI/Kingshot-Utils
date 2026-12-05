@@ -2846,7 +2846,8 @@
   .k-fold-head {
     display: flex;
     align-items: center;
-    gap: var(--k-space-3);
+    flex-wrap: wrap; /* on a phone the badge drops below the title: the head's minimum width is its widest item, not their sum */
+    gap: var(--k-space-1) var(--k-space-3);
     min-block-size: var(--k-tap);
     padding-inline: var(--k-space-4);
     cursor: pointer;
@@ -2864,19 +2865,15 @@
   }
 
   .k-fold-title {
-    flex: 1 1 auto;
-    min-inline-size: min-content; /* the longest word stays whole; the badge yields instead */
+    flex: 1 1 8ch;
+    min-inline-size: min-content; /* the longest word stays whole; the badge wraps below instead */
     font-weight: 650;
     overflow-wrap: break-word;
   }
 
   .k-fold-count {
     flex: 0 1 auto;
-    min-inline-size: 0;
-    max-inline-size: 45%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    max-inline-size: 100%;
     padding-inline: var(--k-space-3);
     border: 1px solid var(--k-line);
     border-radius: var(--k-radius-pill);
@@ -2887,6 +2884,7 @@
 
   .k-fold-chevron {
     flex: none;
+    margin-inline-start: auto;
     color: var(--k-text-2);
     transition: transform var(--k-dur-base) var(--k-ease-out);
   }

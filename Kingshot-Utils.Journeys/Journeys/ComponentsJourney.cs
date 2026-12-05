@@ -64,8 +64,19 @@ public sealed class ComponentsJourney(JourneySite site, Browser browser)
                 var sheet = page.Locator("dialog#sg-night-sheet-demo");
                 await page.Locator("section[data-sg='sheet']").First.Locator("[data-k-sheet]").ClickAsync();
                 await Expect(sheet).ToBeVisibleAsync();
-                await sheet.GetByRole(AriaRole.Button, new() { Name = journey.Pick("Close", "إغلاق") }).ClickAsync();
+                await sheet.GetByRole(AriaRole.Link, new() { Name = journey.Pick("Close", "إغلاق") }).ClickAsync();
                 await Expect(sheet).Not.ToBeVisibleAsync();
+
+                // The trigger is a link: by keyboard, Enter opens the same modal (showModal, not the no-script :target view), Escape
+                // closes it and the focus returns to the link.
+                var trigger = page.Locator("section[data-sg='sheet']").First.Locator("[data-k-sheet]");
+                await trigger.FocusAsync();
+                await page.Keyboard.PressAsync("Enter");
+                await Expect(sheet).ToBeVisibleAsync();
+                Assert.True(await sheet.EvaluateAsync<bool>("d => d.matches(':modal')"), "the sheet did not open as a modal dialog");
+                await page.Keyboard.PressAsync("Escape");
+                await Expect(sheet).Not.ToBeVisibleAsync();
+                await Expect(trigger).ToBeFocusedAsync();
 
                 await journey.AssertCleanAsync();
             }

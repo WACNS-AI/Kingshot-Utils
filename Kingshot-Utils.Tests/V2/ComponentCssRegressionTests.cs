@@ -57,12 +57,15 @@ public class ComponentCssRegressionTests
     }
 
     [Fact]
-    public void A_fold_title_keeps_its_longest_word_whole_and_the_count_badge_yields()
+    public void A_fold_title_keeps_its_longest_word_whole_and_the_count_badge_wraps_below()
     {
         var css = Css("42-tabs.css");
         Assert.Matches(@"\.k-fold-title\s*\{[^}]*min-inline-size:\s*min-content", css);
         Assert.DoesNotMatch(@"\.k-fold-title\s*\{[^}]*overflow-wrap:\s*anywhere", css);
-        Assert.Matches(@"\.k-fold-count\s*\{[^}]*flex:\s*0 1 auto[^}]*text-overflow:\s*ellipsis", css);
+        // The head wraps, so the badge drops below the title on a phone: the fold's minimum width is its widest item, not their sum.
+        Assert.Matches(@"\.k-fold-head\s*\{[^}]*flex-wrap:\s*wrap", css);
+        Assert.Matches(@"\.k-fold-count\s*\{[^}]*flex:\s*0 1 auto[^}]*max-inline-size:\s*100%", css);
+        Assert.DoesNotMatch(@"\.k-fold-count\s*\{[^}]*white-space:\s*nowrap", css);
         Assert.Matches(@"\.k-fold-title\s*\{[^}]*min-inline-size:\s*min-content", Built("app.css"));
     }
 

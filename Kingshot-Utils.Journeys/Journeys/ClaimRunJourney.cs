@@ -19,8 +19,9 @@ public sealed class ClaimRunJourney(JourneySite site, Browser browser)
             await journey.GotoAsync("/");
             await SignInJourney.SignInAsSeededUserAsync(journey);
 
-            // The run is queued in the seeded site (its jobs are off), so the card keeps asking for it.
-            var asked = page.WaitForResponseAsync(r => r.Url.EndsWith($"/claims/run/{site.Seeded.ClaimRunId}"), new() { Timeout = 15_000 });
+            // The run is queued in the seeded site (its jobs are off), so the card keeps asking for it. The wait names the run's own
+            // request and allows for a loaded machine (the card polls every few seconds, and a first request can queue behind others).
+            var asked = page.WaitForResponseAsync(r => r.Url.EndsWith($"/claims/run/{site.Seeded.ClaimRunId}"), new() { Timeout = 45_000 });
             await journey.GotoAsync("/");
             await Expect(page.Locator("[data-claim-run][data-claim-status]").First).ToBeVisibleAsync();
             var response = await asked;

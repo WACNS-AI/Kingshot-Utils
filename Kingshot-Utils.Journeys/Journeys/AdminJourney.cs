@@ -53,7 +53,7 @@ public sealed class AdminJourney(JourneySite site, Browser browser)
         await Expect(page.Locator("main h1").First).ToContainTextAsync(title);
         Assert.True(await page.Locator("nav.k-adm-nav a[aria-current='page']").CountAsync() > 0, $"the owner menu does not mark {title} as the open page");
         if (journey.Width == JourneyPage.PhoneWidth)
-            await page.GetByRole(AriaRole.Button, new() { Name = journey.Pick("Owner menu", "قائمة المالك"), Exact = true }).ClickAsync();
+            await page.GetByRole(AriaRole.Link, new() { Name = journey.Pick("Owner menu", "قائمة المالك"), Exact = true }).ClickAsync();
         await Expect(page.Locator("nav.k-adm-nav").Filter(new LocatorFilterOptions { Visible = true }).First).ToBeVisibleAsync();
     }
 }
