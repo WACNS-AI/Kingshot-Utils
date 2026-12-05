@@ -254,22 +254,22 @@
                         </select>
                     </k-field>
                     <k-field label="@L["Admin.Settings.KvkBattleStages"].Value" hint="@L["Admin.Settings.KvkBattleStagesHelp"].Value">
-                        <input id="KvkBattleStages" name="KvkBattleStages" type="text" dir="ltr" autocomplete="off" maxlength="400" value="@form.KvkBattleStages" />
+                        <input id="KvkBattleStages" name="KvkBattleStages" type="text" dir="ltr" autocomplete="off" maxlength="@SiteSettings.MaxKvkBattleStagesText.ToString(CultureInfo.InvariantCulture)" value="@form.KvkBattleStages" />
                     </k-field>
                     <k-field label="@L["Admin.Settings.GiftMoodHours"].Value" hint="@L["Admin.Settings.GiftMoodHoursHelp"].Value">
-                        <input id="GiftMoodHours" name="GiftMoodHours" type="number" inputmode="numeric" min="1" max="168" step="1" required value="@form.GiftMoodHours" />
+                        <input id="GiftMoodHours" name="GiftMoodHours" type="number" inputmode="numeric" min="@SiteSettings.MinGiftMoodHours.ToString(CultureInfo.InvariantCulture)" max="@SiteSettings.MaxGiftMoodHours.ToString(CultureInfo.InvariantCulture)" step="1" required value="@form.GiftMoodHours" />
                     </k-field>
                     <k-field label="@L["Admin.Settings.MoodCacheSeconds"].Value" hint="@L["Admin.Settings.MoodCacheSecondsHelp"].Value">
-                        <input id="MoodCacheSeconds" name="MoodCacheSeconds" type="number" inputmode="numeric" min="10" max="3600" step="1" required value="@form.MoodCacheSeconds" />
+                        <input id="MoodCacheSeconds" name="MoodCacheSeconds" type="number" inputmode="numeric" min="@SiteSettings.MinMoodCacheSeconds.ToString(CultureInfo.InvariantCulture)" max="@SiteSettings.MaxMoodCacheSeconds.ToString(CultureInfo.InvariantCulture)" step="1" required value="@form.MoodCacheSeconds" />
                     </k-field>
                     <k-field label="@L["Admin.Settings.ShareCardCacheMb"].Value" hint="@L["Admin.Settings.ShareCardCacheMbHelp"].Value">
-                        <input id="ShareCardCacheMb" name="ShareCardCacheMb" type="number" inputmode="numeric" min="8" max="1024" step="1" required value="@form.ShareCardCacheMb" />
+                        <input id="ShareCardCacheMb" name="ShareCardCacheMb" type="number" inputmode="numeric" min="@SiteSettings.MinShareCardCacheMb.ToString(CultureInfo.InvariantCulture)" max="@SiteSettings.MaxShareCardCacheMb.ToString(CultureInfo.InvariantCulture)" step="1" required value="@form.ShareCardCacheMb" />
                     </k-field>
                     <k-field label="@L["Admin.Settings.ShareCardMaxAgeHours"].Value" hint="@L["Admin.Settings.ShareCardMaxAgeHoursHelp"].Value">
-                        <input id="ShareCardMaxAgeHours" name="ShareCardMaxAgeHours" type="number" inputmode="numeric" min="1" max="720" step="1" required value="@form.ShareCardMaxAgeHours" />
+                        <input id="ShareCardMaxAgeHours" name="ShareCardMaxAgeHours" type="number" inputmode="numeric" min="@SiteSettings.MinShareCardMaxAgeHours.ToString(CultureInfo.InvariantCulture)" max="@SiteSettings.MaxShareCardMaxAgeHours.ToString(CultureInfo.InvariantCulture)" step="1" required value="@form.ShareCardMaxAgeHours" />
                     </k-field>
                     <k-field label="@L["Admin.Settings.ShareCardRenderSlots"].Value" hint="@L["Admin.Settings.ShareCardRenderSlotsHelp"].Value">
-                        <input id="ShareCardRenderSlots" name="ShareCardRenderSlots" type="number" inputmode="numeric" min="1" max="8" step="1" required value="@form.ShareCardRenderSlots" />
+                        <input id="ShareCardRenderSlots" name="ShareCardRenderSlots" type="number" inputmode="numeric" min="@SiteSettings.MinShareCardRenderSlots.ToString(CultureInfo.InvariantCulture)" max="@SiteSettings.MaxShareCardRenderSlots.ToString(CultureInfo.InvariantCulture)" step="1" required value="@form.ShareCardRenderSlots" />
                     </k-field>
                 </div>
             </div>

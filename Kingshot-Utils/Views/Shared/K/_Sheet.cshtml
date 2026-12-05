@@ -1,19 +1,18 @@
 @* A sheet: a native dialog (a bottom sheet on a phone, a centred panel on a wide screen). Model: KSheetVm.
-   Opening it (the contract Task 0.6's wwwroot/js/k/sheet.js and the browser's own invoker commands share):
-       <button type="button" data-k-sheet="ID" commandfor="ID" command="show-modal">Open</button>
-   A browser with invoker commands opens the dialog with no script; otherwise sheet.js reads [data-k-sheet] and calls
-   document.getElementById(ID).showModal(). The dialog carries data-k-sheet-dialog (sheet.js closes it on a click on the backdrop
-   and returns focus to the trigger) and closedby="any" (the browsers that support it light-dismiss natively). The close button is
-   a form method="dialog", so it closes the sheet with no script at all. Put nothing in a sheet that has no other route on the page. *@
+   Opening it (the contract Task 0.6's wwwroot/js/k/sheet.js and the no-script path share):
+       <a href="#ID" data-k-sheet="ID">Open</a>
+   Without scripts the link goes to #ID and the :target rule of 43-sheet.css shows the dialog where it sits (any browser; no invoker
+   commands needed). With sheet.js the click is intercepted and the dialog opens with showModal() (focus trap, Escape, backdrop),
+   and closing returns the focus to the link. The dialog carries data-k-sheet-dialog (sheet.js closes it on a click on the backdrop)
+   and closedby="any" (the browsers that support it light-dismiss natively). The close control is a link to "#" (it clears the
+   target without scripts; sheet.js closes the dialog). Put nothing in a sheet that has no other route on the page. *@
 @model KSheetVm
 <dialog class="k-sheet" id="@Model.Id" aria-labelledby="@(Model.Id)-title" closedby="any" data-k-sheet-dialog>
     <header class="k-sheet-head">
         <h2 class="k-sheet-title" id="@(Model.Id)-title" dir="auto">@Model.Title</h2>
-        <form method="dialog" class="k-sheet-close-form">
-            <button type="submit" class="k-sheet-close" aria-label="@L["Sheet.Close"]">
-                <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
-            </button>
-        </form>
+        <a class="k-sheet-close" href="#" data-k-sheet-close aria-label="@L["Sheet.Close"]">
+            <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </a>
     </header>
     <div class="k-sheet-body">@Model.Body</div>
 </dialog>

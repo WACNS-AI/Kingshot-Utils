@@ -233,8 +233,8 @@ public class DataComponentTests
         Assert.Contains("<dialog class=\"k-sheet\" id=\"more\" aria-labelledby=\"more-title\"", html);
         Assert.Contains("data-k-sheet-dialog", html);
         Assert.Contains("<h2 class=\"k-sheet-title\" id=\"more-title\" dir=\"auto\">More</h2>", html);
-        // The close button needs no script: a form with method="dialog".
-        Assert.Matches("<form method=\"dialog\"[^>]*>\\s*<button type=\"submit\" class=\"k-sheet-close\" aria-label=\"Close\"", html);
+        // The close control needs no script: a link to "#" (clears :target); sheet.js turns it into dialog.close().
+        Assert.Contains("<a class=\"k-sheet-close\" href=\"#\" data-k-sheet-close aria-label=\"Close\"", html);
         Assert.Contains("<p id=\"inside\">hello</p>", html);
 
         var ar = await RenderAsync(site, "K/_Sheet", vm, "", culture: "ar");

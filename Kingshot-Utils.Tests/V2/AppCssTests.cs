@@ -200,9 +200,12 @@ public class AppCssTests
             @"\b(margin|padding|border)-(left|right)\b|(^|[;{\s])(left|right)\s*:|text-align\s*:\s*(left|right)\b|\bfloat\s*:\s*(left|right)\b",
             RegexOptions.Multiline
         );
+        // The one allowed case: a safe-area inset is a physical edge of the device (the notch is on the left or right whichever way
+        // the text runs), so its env(safe-area-inset-left|right) declarations are physical on purpose.
+        var safeArea = new Regex(@"[^;{}]*:[^;{}]*safe-area-inset-(left|right)[^;{}]*;");
         foreach (var file in V2Files())
         {
-            var m = physical.Match(StripComments(File.ReadAllText(file)));
+            var m = physical.Match(safeArea.Replace(StripComments(File.ReadAllText(file)), ""));
             Assert.False(m.Success, $"{Path.GetRelativePath(CssDir, file)} uses a physical direction ({m.Value.Trim()}); use the logical property");
         }
     }

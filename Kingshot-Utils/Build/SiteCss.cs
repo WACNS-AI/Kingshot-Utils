@@ -9,7 +9,7 @@ using System.Text;
 public static class SiteCss
 {
     public const string Header =
-        "/* GENERATED FILE: do not edit. Built from wwwroot/css/src (file order in _order.txt): edit the sources, then build. */\n\n";
+        "/* GENERATED FILE: do not edit. Built from the *.css files of wwwroot/css/v2/app (app.css) or wwwroot/css/v2/admin (admin.css), in file-name order: edit the sources, then build. */\n\n";
 
     /// <summary>The readable stylesheet: the header, then every *.css in the folder in ordinal file-name order, LF line ends.</summary>
     public static string ConcatFolder(string dir)

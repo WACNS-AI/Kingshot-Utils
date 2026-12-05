@@ -89,6 +89,6 @@ public class ThemeStudioTests
 
         var html = await PageAsync(f);
 
-        Assert.Matches("<button[^>]*data-k-sheet=\"studio-sheet\"[^>]*commandfor=\"studio-sheet\"", html);
+        Assert.Matches("<a[^>]*href=\"#studio-sheet\"[^>]*data-k-sheet=\"studio-sheet\"", html);
     }
 }

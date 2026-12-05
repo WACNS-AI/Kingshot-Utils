@@ -220,6 +220,15 @@ public sealed record SiteSettings
 
     public const int MaxKvkBattleStages = 10;
 
+    /// <summary>The longest one stage name may be.</summary>
+    public const int MaxKvkBattleStageLength = 40;
+
+    /// <summary>
+    /// The longest the stage list may be as typed: every stage at its longest, each followed by a comma and a space. The Settings
+    /// input's maxlength, so the browser never cuts a list the server accepts.
+    /// </summary>
+    public const int MaxKvkBattleStagesText = MaxKvkBattleStages * (MaxKvkBattleStageLength + 2);
+
     public const int MinGiftMoodHours = 1;
     public const int MaxGiftMoodHours = 168;
 

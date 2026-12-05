@@ -282,7 +282,7 @@
 <section class="k-sg-section" aria-labelledby="@(p)sheet" data-sg="sheet">
     <h3 class="k-sg-title" id="@(p)sheet">@L["StyleGuide.K.Sheet"]</h3>
     <div class="k-sg-row">
-        <k-button kind="glass" data-k-sheet="@(p)sheet-demo" commandfor="@(p)sheet-demo" command="show-modal">@L["StyleGuide.K.Sheet.Open"]</k-button>
+        <k-button kind="glass" href="#@(p)sheet-demo" data-k-sheet="@(p)sheet-demo">@L["StyleGuide.K.Sheet.Open"]</k-button>
     </div>
     <partial name="K/_Sheet" model='new KSheetVm(p + "sheet-demo", L["StyleGuide.K.Sheet.Title"].Value, sheetBody)' />
 </section>

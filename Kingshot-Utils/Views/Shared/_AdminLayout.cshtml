@@ -29,6 +29,18 @@
     var nowUtc = shell.NowUtc.ToString("HH:mm", CultureInfo.InvariantCulture);
     PageModules.Use(Context, PageModules.KSheet);
     var menu = isOwner ? await Html.PartialAsync("K/_AdminNav", (section, true)) : null;
+    // The head chip is hidden on a phone (no room); the menu sheet carries the same text and tone instead, so the home-set warning
+    // is never lost. It is a plain line (no role="status", no data-admin-status): the head chip stays the one live region.
+    if (menu is not null && status is not null)
+    {
+        var line = new Microsoft.AspNetCore.Html.HtmlContentBuilder();
+        line.AppendHtml("<p class=\"k-adm-status k-adm-status--" + System.Net.WebUtility.HtmlEncode(status.Tone) + " k-adm-sheet-status\" data-admin-sheet-status=\"" + System.Net.WebUtility.HtmlEncode(status.Tone) + "\">");
+        line.Append(status.Text);
+        line.AppendHtml("</p>");
+        line.AppendHtml(menu);
+        menu = line;
+    }
+
 }
 <!DOCTYPE html>
 <html lang="@shell.Culture" dir="@(rtl ? "rtl" : "ltr")" data-theme="@ThemeIds.ToAttr(shell.Theme)" data-mood="@shell.Mood">
@@ -60,13 +72,13 @@
     <div class="k-adm-top-in">
         @if (isOwner)
         {
-        <button type="button" class="k-adm-menu-btn" data-k-sheet="admin-menu" commandfor="admin-menu" command="show-modal" aria-haspopup="dialog">
+        <a class="k-adm-menu-btn" href="#admin-menu" data-k-sheet="admin-menu" aria-haspopup="dialog">
             <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
             <span class="k-adm-menu-label">@L["Admin.Menu.Open"]</span>
-        </button>
+        </a>
         }
         <a class="k-brand" href="@Url.Content(isOwner ? "~/admin" : "~/")">
-            <img class="k-brand-mark" src="~/img/k/mark-on-dark.svg" alt="" width="32" height="32" asp-append-version="true"/>
+            <partial name="K/_BrandMark" model="shell.Theme"/>
             <span class="k-brand-name">@shell.SiteName</span>
         </a>
         @if (isOwner)

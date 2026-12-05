@@ -159,7 +159,7 @@
 
   /* The tick is a bottom and a start border turned -45deg: right to left the start border is the right one and the tick would
      read mirrored, so there the bottom and the END border make it (the left one). */
-  .k-check-input:dir(rtl)::before {
+  [dir="rtl"] .k-check-input::before {
     border-inline-start: 0;
     border-inline-end: 2px solid var(--k-on-accent);
   }
@@ -196,11 +196,12 @@
     transform: translateX(1.375rem);
   }
 
-  .k-switch .k-check-input:dir(rtl)::before {
+  /* [dir="rtl"] on an ancestor (the page's html), not :dir(): older browsers lack :dir() and would slide the thumb out of the track. */
+  [dir="rtl"] .k-switch .k-check-input::before {
     transform: translateX(-0.125rem);
   }
 
-  .k-switch .k-check-input:dir(rtl):checked::before {
+  [dir="rtl"] .k-switch .k-check-input:checked::before {
     transform: translateX(-1.375rem);
   }
 

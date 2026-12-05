@@ -60,7 +60,7 @@ public sealed class V2ShellJourneys(JourneySite site, Browser browser)
                     Assert.Equal(5, await tabbar.Locator(".k-tab").CountAsync());
 
                     var more = page.Locator("#more-sheet");
-                    var summary = page.Locator("button[data-k-sheet='more-sheet']");
+                    var summary = page.Locator("a[data-k-sheet='more-sheet']");
                     var sheet = more;
                     await summary.ClickAsync();
                     Assert.True(await IsOpenAsync(more), "More should open");

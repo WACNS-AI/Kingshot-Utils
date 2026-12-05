@@ -32,7 +32,7 @@ else if (Model == "body")
     var returnUrl = "~" + Context.Request.Path + Context.Request.QueryString;
     var body = await Html.PartialAsync("K/_ThemeStudio", new ThemeStudioVm(themes, current, returnUrl));
     <div class="k-studio-foot">
-        <button type="button" class="k-studio-open" data-k-sheet="studio-sheet" commandfor="studio-sheet" command="show-modal" aria-haspopup="dialog">@L["Studio.Open"]</button>
+        <a class="k-studio-open" href="#studio-sheet" data-k-sheet="studio-sheet" aria-haspopup="dialog">@L["Studio.Open"]</a>
     </div>
     @await Html.PartialAsync("K/_Sheet", new KSheetVm("studio-sheet", L["Studio.Title"].Value, body))
 }

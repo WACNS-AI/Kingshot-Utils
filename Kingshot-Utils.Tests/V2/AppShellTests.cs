@@ -78,7 +78,8 @@ public class AppShellTests
         var ids = Regex.Matches(bar, "class=\"k-tab\"[^>]*data-tab=\"(\\w+)\"").Select(m => m.Groups[1].Value).ToArray();
         Assert.Equal(TabIds, ids);
         // The trigger is in the bar; the sheet is a dialog right after it, not inside it.
-        Assert.Contains("data-k-sheet=\"more-sheet\" commandfor=\"more-sheet\" command=\"show-modal\"", bar);
+        Assert.Contains("href=\"#more-sheet\"", bar);
+        Assert.Contains("data-k-sheet=\"more-sheet\"", bar);
         Assert.DoesNotContain("<dialog", bar);
         var afterBar = html[
             (html.IndexOf("</nav>", html.IndexOf("<nav class=\"k-tabbar\"", StringComparison.Ordinal), StringComparison.Ordinal) + 6)..

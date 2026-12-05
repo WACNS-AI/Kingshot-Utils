@@ -131,8 +131,9 @@ public sealed class KFieldControlTagHelper : TagHelper
         if (describedBy.Count > 0)
             output.Attributes.SetAttribute("aria-describedby", string.Join(' ', describedBy.Distinct()));
 
-        // A control that already carries a k- class (a page's own variant) keeps it; any other gets the component class.
-        if (!(Value(output, "class") ?? "").Split(' ').Any(c => c.StartsWith("k-", StringComparison.Ordinal)))
+        // Only a control that already carries the component class itself (k-input or k-select) is left alone; a utility class such as
+        // k-num beside it must not cost the control its styling.
+        if (!(Value(output, "class") ?? "").Split(' ').Any(c => c is "k-input" or "k-select"))
             output.AddClass(output.TagName == "select" ? "k-select" : "k-input", HtmlEncoder.Default);
     }
 

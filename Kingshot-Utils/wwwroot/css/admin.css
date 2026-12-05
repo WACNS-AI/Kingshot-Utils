@@ -1,4 +1,4 @@
-/* GENERATED FILE: do not edit. Built from wwwroot/css/src (file order in _order.txt): edit the sources, then build. */
+/* GENERATED FILE: do not edit. Built from the *.css files of wwwroot/css/v2/app (app.css) or wwwroot/css/v2/admin (admin.css), in file-name order: edit the sources, then build. */
 
 /* Owner shell (_AdminLayout, K/_AdminNav): a slim glass top bar, the owner menu as a sticky sidebar from 64rem and as a sheet
    behind a Menu button below it, and the page column. Loaded after app.css, in the pages layer, so it only adds to the app
@@ -41,7 +41,8 @@
     align-items: center;
     gap: var(--k-space-3);
     min-block-size: var(--k-adm-top-h);
-    padding-inline: max(var(--k-space-4), env(safe-area-inset-left, 0px)) max(var(--k-space-4), env(safe-area-inset-right, 0px));
+    padding-left: max(var(--k-space-4), env(safe-area-inset-left, 0px));
+    padding-right: max(var(--k-space-4), env(safe-area-inset-right, 0px));
   }
 
   .k-adm-menu-btn {
@@ -56,6 +57,7 @@
     color: var(--k-text);
     font-size: var(--k-text-sm);
     font-weight: 600;
+    text-decoration: none;
     cursor: pointer;
   }
 
@@ -142,6 +144,19 @@
     background: var(--k-info);
   }
 
+  /* The same status inside the phone menu sheet (the head chip is hidden below 48rem). */
+  .k-adm-sheet-status {
+    margin: 0 0 var(--k-space-4);
+    inline-size: fit-content;
+    white-space: normal;
+  }
+
+  @media (min-width: 48rem) {
+    .k-adm-sheet-status {
+      display: none;
+    }
+  }
+
   .k-adm-status--ok::before,
   .k-adm-status--good::before {
     background: var(--k-win);
@@ -171,7 +186,8 @@
     min-inline-size: 0;
     max-inline-size: 80rem;
     padding-block: var(--k-space-5) 0;
-    padding-inline: max(var(--k-space-4), env(safe-area-inset-left, 0px)) max(var(--k-space-4), env(safe-area-inset-right, 0px));
+    padding-left: max(var(--k-space-4), env(safe-area-inset-left, 0px));
+    padding-right: max(var(--k-space-4), env(safe-area-inset-right, 0px));
   }
 
   .k-adm-frame--bare .k-adm-main {
@@ -350,7 +366,8 @@
     .k-adm-frame {
       grid-template-columns: var(--k-adm-side-w) minmax(0, 1fr);
       gap: var(--k-space-6);
-      padding-inline: max(var(--k-space-2), env(safe-area-inset-left, 0px)) max(var(--k-space-2), env(safe-area-inset-right, 0px));
+      padding-left: max(var(--k-space-2), env(safe-area-inset-left, 0px));
+      padding-right: max(var(--k-space-2), env(safe-area-inset-right, 0px));
     }
 
     .k-adm-side {
@@ -386,6 +403,13 @@
       transition: none;
     }
   }
+}
+
+/* The admin pages carry no js/k/transitions.js, so they must not opt into the page fade app.css switches on (a transition with
+   nobody naming its elements, and an unhandled ViewTransition rejection at worst). admin.css comes after app.css, so this wins;
+   a navigation needs both pages to opt in, so admin to site is a plain load too. At-rule at the top level, as in app.css. */
+@view-transition {
+  navigation: none;
 }
 /* Owner data pages (api accounts, keys, usage, crawler, data, history, reset, alliance accent): panels on k-card, with the small
    pieces they share (facts, stat grids, item lists, form grids, a meter, bars and ranked lists). Tokens and logical properties

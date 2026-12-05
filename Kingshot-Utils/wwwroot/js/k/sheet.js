@@ -1,7 +1,7 @@
-// Sheets: native <dialog class="k-sheet" data-k-sheet-dialog> (K/_Sheet, and the More sheet of the tab bar). A browser with invoker
-// commands opens one from <button commandfor command="show-modal"> with no script; this file covers the rest and adds what is
-// common to all: [data-k-sheet="ID"] opens the dialog with that id, a click on the backdrop closes it, and closing returns the
-// focus to the button that opened it. Escape and the form method="dialog" close button are the browser's own.
+// Sheets: native <dialog class="k-sheet" data-k-sheet-dialog> (K/_Sheet, and the More sheet of the tab bar). The trigger is a link,
+// <a href="#ID" data-k-sheet="ID">: without scripts the :target rule of 43-sheet.css shows the dialog (any browser). This file turns
+// the click into showModal() (focus trap, Escape, backdrop) and adds what is common to all: a click on the backdrop or on
+// [data-k-sheet-close] closes it, and closing returns the focus to the link that opened it. Escape is the browser's own.
 const triggers = new WeakMap();
 
 function open(dialog, trigger) {
@@ -20,8 +20,17 @@ document.addEventListener("click", (e) => {
     if (trigger) {
         const dialog = document.getElementById(trigger.getAttribute("data-k-sheet"));
         if (dialog) {
-            // Browsers with invoker commands have already opened it from the same click.
+            e.preventDefault();
             open(dialog, trigger);
+        }
+        return;
+    }
+    const closer = target.closest("[data-k-sheet-close]");
+    if (closer) {
+        const dialog = closer.closest("dialog");
+        if (dialog) {
+            e.preventDefault();
+            dialog.close();
         }
         return;
     }
@@ -51,3 +60,11 @@ document.addEventListener(
 window.addEventListener("pageshow", () => {
     document.querySelectorAll("dialog[data-k-sheet-dialog][open]").forEach((d) => d.close());
 });
+
+// An address that names a sheet (a reload or a shared link while the no-script :target view was showing) opens it as a modal
+// and drops the hash, so the :target view and the modal never show at once.
+const named = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+if (named && named.matches("dialog[data-k-sheet-dialog]")) {
+    history.replaceState(null, "", location.pathname + location.search);
+    open(named, document.querySelector(`[data-k-sheet="${CSS.escape(named.id)}"]`));
+}

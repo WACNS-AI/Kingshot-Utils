@@ -73,7 +73,7 @@
 <header class="k-topbar">
     <div class="k-topbar-in">
         <a class="k-brand" href="~/">
-            <img class="k-brand-mark" src="~/img/k/mark-on-dark.svg" alt="" width="32" height="32" asp-append-version="true"/>
+            <partial name="K/_BrandMark" model="shell.Theme"/>
             <span class="k-brand-name">@shell.SiteName</span>
         </a>
 
@@ -215,14 +215,14 @@
             <span class="k-tab-label">@L[tab.LabelKey]</span>
         </a>
     }
-    @* "More" opens the dialog after this nav (the bottom sheet contract of K/_Sheet): browsers with invoker commands need no
-       script; sheet.js covers the others. *@
+    @* "More" is a link to the dialog after this nav (the bottom sheet contract of K/_Sheet): without scripts the #more-sheet
+       address shows it (:target); sheet.js turns the click into showModal(). *@
     @if (moreTab is not null)
     {
-        <button type="button" class="k-tab" data-tab="more" data-k-sheet="more-sheet" commandfor="more-sheet" command="show-modal" aria-haspopup="dialog" aria-current="@(shell.ActiveTab == "more" ? "page" : null)">
+        <a class="k-tab" href="#more-sheet" data-tab="more" data-k-sheet="more-sheet" aria-haspopup="dialog" aria-current="@(shell.ActiveTab == "more" ? "page" : null)">
             <span class="k-tab-ico"><partial name="_NavIcon" model="@moreTab.IconId"/></span>
             <span class="k-tab-label">@L[moreTab.LabelKey]</span>
-        </button>
+        </a>
     }
 </nav>
 
@@ -232,11 +232,9 @@
     <dialog class="k-sheet" id="more-sheet" aria-labelledby="more-sheet-title" closedby="any" data-k-sheet-dialog>
         <header class="k-sheet-head">
             <h2 class="k-sheet-title" id="more-sheet-title">@L[moreTab.LabelKey]</h2>
-            <form method="dialog" class="k-sheet-close-form">
-                <button type="submit" class="k-sheet-close" aria-label="@L["Shell.MoreClose"]">
-                    <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
-                </button>
-            </form>
+            <a class="k-sheet-close" href="#" data-k-sheet-close aria-label="@L["Shell.MoreClose"]">
+                <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </a>
         </header>
         <div class="k-sheet-body k-more">
             @* Pages of the other tabs that have more than one page: each gets a labelled group, so the phone can reach them. *@

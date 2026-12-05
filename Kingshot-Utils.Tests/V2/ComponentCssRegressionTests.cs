@@ -16,7 +16,7 @@ public class ComponentCssRegressionTests
         // so there the end (left) border is used instead.
         var css = Css("21-forms.css");
         Assert.Matches(@"\.k-check-input::before\s*\{[^}]*border-inline-start:\s*2px solid", css);
-        Assert.Matches(@"\.k-check-input:dir\(rtl\)::before\s*\{[^}]*border-inline-start:\s*0;[^}]*border-inline-end:\s*2px solid", css);
+        Assert.Matches(@"\[dir=""rtl""\] \.k-check-input::before\s*\{[^}]*border-inline-start:\s*0;[^}]*border-inline-end:\s*2px solid", css);
     }
 
     [Fact]

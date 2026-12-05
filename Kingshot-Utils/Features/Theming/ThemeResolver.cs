@@ -12,7 +12,27 @@ public sealed class ThemeResolver(SafeSiteSettings settings, IUserPreferenceStor
 {
     public const string CookieName = ThemeCookie.Name;
 
+    /// <summary>The <see cref="HttpContext.Items"/> key of the theme worked out for this request.</summary>
+    public const string ItemKey = "k.theme";
+
+    /// <summary>
+    /// The theme of the request, worked out once: the shell, the theme studio hook and the account page all ask, and a signed-in
+    /// visitor would otherwise cost a <c>user_preference</c> read each time. A failed read is not kept, so a caller that survives it
+    /// can try again.
+    /// </summary>
     public async Task<ThemeId> ResolveAsync(HttpContext ctx, CancellationToken ct)
+    {
+        if (ctx.Items.TryGetValue(ItemKey, out var kept) && kept is ThemeId known)
+        {
+            return known;
+        }
+
+        var theme = await ResolveCoreAsync(ctx, ct);
+        ctx.Items[ItemKey] = theme;
+        return theme;
+    }
+
+    private async Task<ThemeId> ResolveCoreAsync(HttpContext ctx, CancellationToken ct)
     {
         var site = await settings.GetAsync(ct);
 
