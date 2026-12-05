@@ -12,7 +12,7 @@ function setup(input) {
     var form = input.form;
     var id = "suggest-" + (++seq);
     var box = document.createElement("div");
-    box.className = "suggest";
+    box.className = "suggest k-suggest";
     box.id = id;
     box.hidden = true;
     var status = document.createElement("p");

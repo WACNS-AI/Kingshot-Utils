@@ -3371,6 +3371,12 @@
     display: contents;
   }
 
+  .k-spot-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
   .k-spot-list[hidden],
   .k-spot-hint[hidden] {
     display: none;
@@ -3411,10 +3417,12 @@
   }
 
   .k-spot-opt:hover,
+  .k-spot-opt.is-active,
   .k-spot-opt[aria-selected="true"] {
     background: color-mix(in srgb, var(--k-accent) 18%, var(--k-surface));
   }
 
+  .k-spot-opt.is-active,
   .k-spot-opt[aria-selected="true"] {
     outline: 2px solid var(--k-focus);
     outline-offset: -2px;
@@ -3435,6 +3443,20 @@
   .k-spot-opt--more .k-spot-title {
     color: var(--k-accent-2);
     font-weight: 600;
+  }
+
+  /* The per-type suggestion popup under a search field (js/features/live-search.js); its rows reuse .k-spot-opt. */
+  .k-suggest {
+    margin-block-start: var(--k-space-2);
+    padding: var(--k-space-1);
+    overflow: hidden;
+    border: 1px solid var(--k-line-strong);
+    border-radius: var(--k-radius-md);
+    background: var(--k-surface);
+  }
+
+  .k-suggest[hidden] {
+    display: none;
   }
 
   .k-spot-keys {

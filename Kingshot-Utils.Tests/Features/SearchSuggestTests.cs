@@ -46,6 +46,17 @@ public class SearchSuggestTests
     }
 
     [Fact]
+    public async Task Suggestions_reuse_the_spotlight_option_classes()
+    {
+        using var f = await WithAllianceAsync();
+        var html = await GetAsync(f, "/players/suggest?q=ungfu");
+        Assert.Contains("k-spot-opt", html);
+        Assert.Contains("k-spot-title", html);
+        Assert.Contains("k-spot-meta", html);
+        Assert.Contains("k-spot-opt--more", html);
+    }
+
+    [Fact]
     public async Task Typing_a_governor_id_offers_to_open_that_player()
     {
         using var f = await WithAllianceAsync();
