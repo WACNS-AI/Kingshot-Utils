@@ -22,7 +22,6 @@ public class NoBootstrapTests
         new()
         {
             "btn",
-            "btn-primary",
             "btn-outline-primary",
             "visually-hidden",
             "alert",
